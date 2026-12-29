@@ -9,7 +9,7 @@ export type SiteId =
   | 'livedesign.app'
   | 'livehuddle.app'
   | 'liveknowledge.app'
-  | 'livesite.app';
+  | 'livesites.app';
 
 export type Site = {
   id: SiteId;
@@ -38,7 +38,7 @@ export const LOCAL_PORTS: Record<SiteId, number> = {
   'livedesign.app': 3400,
   'livehuddle.app': 3500,
   'liveknowledge.app': 3600,
-  'livesite.app': 3700,
+  'livesites.app': 3700,
 };
 
 // Declared here rather than through @types/node: the apps that compile this source don't all load
@@ -172,9 +172,9 @@ export const APP_SITES: readonly Site[] = [
     light: '#a3e635',
   },
   {
-    id: 'livesite.app',
-    name: 'livesite',
-    url: siteUrl('livesite.app', 'https://www.livesite.app'),
+    id: 'livesites.app',
+    name: 'livesites',
+    url: siteUrl('livesites.app', 'https://www.livesites.app'),
     pitch: 'Build and publish websites from your work',
     accent: '#06b6d4',
     deep: '#155e75',
@@ -184,8 +184,8 @@ export const APP_SITES: readonly Site[] = [
 
 // Apps held in production alone (liveworkspace/docs/specs/002-architecture/integrating-an-app.md "Held in production
 // only"): deployed to both environments, listed only on staging and in a local stack. Launch in production removes the
-// id here. livesite until its production launch.
-export const HELD_IN_PRODUCTION: ReadonlySet<SiteId> = new Set<SiteId>(['livesite.app']);
+// id here. livesites until its production launch.
+export const HELD_IN_PRODUCTION: ReadonlySet<SiteId> = new Set<SiteId>(['livesites.app']);
 
 /** The environment a build or Worker is for: `NEXT_PUBLIC_DEPLOY_ENV` (a site's build) or `DEPLOY_ENV` (a Worker's
  *  bundle, where the bundler defines it), both set by deploy-group.mjs; unset in a local stack and a fork's deploy. */
@@ -234,7 +234,7 @@ export type AppName =
   | 'livedesign'
   | 'livehuddle'
   | 'liveknowledge'
-  | 'livesite';
+  | 'livesites';
 
 export type AppItems = {
   // The site, for its name, address and colours.
@@ -480,9 +480,9 @@ export const APP_ITEMS: Record<AppName, AppItems> = {
     share: shareOf(itemTabsPath('documents'), 'liveknowledge tab', itemCommunityPath('documents')),
   },
   // Forked from livedesign, so its addresses are livedesign's; a person reads "Site", and what is inside one is a page,
-  // one per route (livesite/docs/specs/016-platform/platform-registration.md).
-  livesite: {
-    site: 'livesite.app',
+  // one per route (livesites/docs/specs/016-platform/platform-registration.md).
+  livesites: {
+    site: 'livesites.app',
     noun: 'Site',
     nouns: 'Sites',
     apiNoun: 'design',
@@ -491,7 +491,7 @@ export const APP_ITEMS: Record<AppName, AppItems> = {
     offlinePath: '/explorer/offline',
     offlineConversions: true,
     offlineNew: true,
-    offlineStore: { db: 'livesite-offline', store: 'designs' },
+    offlineStore: { db: 'livesites-offline', store: 'designs' },
     sharePath: '/design/shared?s=',
     imagesPath: '/api/images',
     shapeLibrariesPath: null,
@@ -499,7 +499,7 @@ export const APP_ITEMS: Record<AppName, AppItems> = {
     libraryPath: '/api/library',
     imports: [],
     importPath: null,
-    share: shareOf(itemTabsPath('designs'), 'livesite tab', itemCommunityPath('designs')),
+    share: shareOf(itemTabsPath('designs'), 'livesites tab', itemCommunityPath('designs')),
   },
 };
 

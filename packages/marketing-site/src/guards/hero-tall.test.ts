@@ -16,7 +16,7 @@ const HEROES = [
     'livedesign',
     'livehuddle',
     'liveknowledge',
-    'livesite',
+    'livesites',
   ].map((p) => ({
     name: p,
     hero: `${p}/apps/marketing/components/Hero.tsx`,

@@ -17,7 +17,7 @@ const HELP_SCOPES = [
   'livedesign',
   'livehuddle',
   'liveknowledge',
-  'livesite',
+  'livesites',
   'all',
 ] as const;
 export type Scope = (typeof HELP_SCOPES)[number];

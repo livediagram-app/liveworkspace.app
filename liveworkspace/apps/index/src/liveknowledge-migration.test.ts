@@ -21,7 +21,7 @@ const MIGRATIONS = fileURLToPath(new URL('../migrations/', import.meta.url).href
 const FILES = readdirSync(MIGRATIONS)
   .filter((f) => f.endsWith('.sql'))
   .sort();
-// Pinned to its own file: livesite's 0045_items_livesite.sql is the newest rebuild since (livesite-migration.test.ts).
+// Pinned to its own file: livesites's 0045_items_livesites.sql is the newest rebuild since (livesites-migration.test.ts).
 const LIVEKNOWLEDGE_REBUILD = '0026_items_liveknowledge.sql';
 const REBUILD = readFileSync(MIGRATIONS + LIVEKNOWLEDGE_REBUILD, 'utf8');
 

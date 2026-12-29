@@ -14,12 +14,12 @@ import { proOn } from '@liveworkspace/subscription-ui/flag';
 export const metadata: Metadata = {
   title: 'Terms of Use · liveworkspace',
   description:
-    'The terms for liveworkspace and its apps (livediagram, liveplanner, livedocuments, livedesign, livehuddle, liveknowledge and livesite): what you agree to, and what the free service promises.',
+    'The terms for liveworkspace and its apps (livediagram, liveplanner, livedocuments, livedesign, livehuddle, liveknowledge and livesites): what you agree to, and what the free service promises.',
   alternates: { canonical: '/terms' },
   openGraph: {
     title: 'Terms of Use · liveworkspace',
     description:
-      'The terms for liveworkspace and its apps (livediagram, liveplanner, livedocuments, livedesign, livehuddle, liveknowledge and livesite): what you agree to, and what the free service promises.',
+      'The terms for liveworkspace and its apps (livediagram, liveplanner, livedocuments, livedesign, livehuddle, liveknowledge and livesites): what you agree to, and what the free service promises.',
     url: '/terms',
     siteName: 'liveworkspace',
     type: 'website',
@@ -28,7 +28,7 @@ export const metadata: Metadata = {
     card: 'summary',
     title: 'Terms of Use · liveworkspace',
     description:
-      'The terms for liveworkspace and its apps (livediagram, liveplanner, livedocuments, livedesign, livehuddle, liveknowledge and livesite): what you agree to, and what the free service promises.',
+      'The terms for liveworkspace and its apps (livediagram, liveplanner, livedocuments, livedesign, livehuddle, liveknowledge and livesites): what you agree to, and what the free service promises.',
   },
 };
 
@@ -257,12 +257,12 @@ const SECTIONS: LegalSection[] = [
     body: (
       <>
         <p>
-          In livesite, a site you publish is public web content: anyone can visit it at its address,
-          and search engines can index it. Publishing at a lasting address needs an account, so
-          every published site has an owner we can reach. You are responsible for what your site
-          says and shows, as for anything else you make, and the acceptable use rules below apply to
-          it. A site on a free address may not ask visitors for passwords or card details, or use an
-          address made to look like another company&rsquo;s.
+          In livesites, a site you publish is public web content: anyone can visit it at its
+          address, and search engines can index it. Publishing at a lasting address needs an
+          account, so every published site has an owner we can reach. You are responsible for what
+          your site says and shows, as for anything else you make, and the acceptable use rules
+          below apply to it. A site on a free address may not ask visitors for passwords or card
+          details, or use an address made to look like another company&rsquo;s.
         </p>
         <p>
           Anyone can report a published site from the Report page every site has. A site on a free
@@ -393,9 +393,9 @@ const SECTIONS: LegalSection[] = [
     body: (
       <p>
         The apps&rsquo; source code (livediagram, liveplanner, livedocuments, livedesign,
-        livehuddle, liveknowledge and livesite) is public and MIT-licensed, and that licence governs
-        the code itself. These terms cover your use of the hosted apps on their .app addresses and
-        liveworkspace.app.
+        livehuddle, liveknowledge and livesites) is public and MIT-licensed, and that licence
+        governs the code itself. These terms cover your use of the hosted apps on their .app
+        addresses and liveworkspace.app.
       </p>
     ),
   },
@@ -415,7 +415,7 @@ export default function Terms() {
           liveworkspace account, and the hosted apps <strong>livediagram.app</strong>,{' '}
           <strong>liveplanner.app</strong>, <strong>livedocuments.app</strong>,{' '}
           <strong>livedesign.app</strong>, <strong>livehuddle.app</strong>,{' '}
-          <strong>liveknowledge.app</strong> and <strong>livesite.app</strong> (together, the
+          <strong>liveknowledge.app</strong> and <strong>livesites.app</strong> (together, the
           &ldquo;Service&rdquo;), operated by the liveworkspace team (&ldquo;we&rdquo;,
           &ldquo;us&rdquo;). By using the Service you agree to them. If you do not agree, please do
           not use it. They are the same for every app, and work alongside our{' '}

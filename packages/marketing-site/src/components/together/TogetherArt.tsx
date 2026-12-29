@@ -88,7 +88,7 @@ const TONE: Record<string, { label: string; border: string; wash: string }> = {
     border: 'border-lime-600 dark:border-lime-400',
     wash: 'bg-lime-50 dark:bg-lime-950/40',
   },
-  'livesite.app': {
+  'livesites.app': {
     label: 'text-cyan-800 dark:text-cyan-300',
     border: 'border-cyan-600 dark:border-cyan-400',
     wash: 'bg-cyan-50 dark:bg-cyan-950/40',
@@ -147,7 +147,7 @@ function Glimpse({ app }: { app: SiteId }) {
           </span>
         </span>
       );
-    case 'livesite.app':
+    case 'livesites.app':
       return (
         <span className="flex w-24 flex-col overflow-hidden rounded-sm ring-1 ring-cyan-300 dark:ring-cyan-700">
           <span className="flex h-2 items-center gap-0.5 bg-cyan-100 px-1 dark:bg-cyan-950">
@@ -182,7 +182,7 @@ const PLAN_SOURCE: Record<string, string> = {
   'livedesign.app': 'Comment',
   'livehuddle.app': 'Meeting action',
   'liveknowledge.app': 'Highlighted text',
-  'livesite.app': 'Comment',
+  'livesites.app': 'Comment',
 };
 
 function StatusPill() {

@@ -1,4 +1,4 @@
-// The card a livesite Contact form makes (docs/specs/015-api/api.md "Internal", POST /api/internal/site-contact):
+// The card a livesites Contact form makes (docs/specs/015-api/api.md "Internal", POST /api/internal/site-contact):
 // the visitor's name (or first answer) as its title, every answer as its description, the visitor's address in its
 // From email field, in the card type and status the site chose. Pure.
 import {
@@ -15,7 +15,7 @@ const cut = (text: string, max: number): string => {
   return chars.length <= max ? text : chars.slice(0, max).join('');
 };
 
-// The colour a site's contact form is drawn in (livesite's cyan).
+// The colour a site's contact form is drawn in (livesites's cyan).
 const SITE_PERSON_COLOR = '#0891b2';
 const PERSON_NAME_MAX = 80;
 

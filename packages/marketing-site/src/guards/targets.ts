@@ -13,7 +13,7 @@ export const PRODUCTS = [
   'livedesign',
   'livehuddle',
   'liveknowledge',
-  'livesite',
+  'livesites',
 ] as const;
 
 type GuardTarget = {

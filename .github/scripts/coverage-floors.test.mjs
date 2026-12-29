@@ -157,7 +157,7 @@ test('the committed floors name the seven editors, each a number with one decima
     'livehuddle',
     'liveknowledge',
     'liveplanner',
-    'livesite',
+    'livesites',
   ]);
   for (const f of Object.values(floors))
     for (const v of [f.lines, f.branches]) {

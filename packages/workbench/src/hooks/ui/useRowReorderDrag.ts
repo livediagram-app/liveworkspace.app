@@ -15,7 +15,7 @@ import { useLatest } from './useLatest';
 export const DRAG_CLICK_WINDOW_MS = 250;
 
 /** Where a dropped row lands: beside the row at `index`, in the half the pointer is over; or, in a list that nests
- *  (`nest`), inside it, from the row's middle (livesite's site map). */
+ *  (`nest`), inside it, from the row's middle (livesites's site map). */
 export type RowDrop = { index: number; side: 'before' | 'after' | 'inside' };
 
 // The share of a row's height, round its middle, that drops inside it in a list that nests.

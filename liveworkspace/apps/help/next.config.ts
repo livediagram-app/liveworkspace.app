@@ -17,7 +17,7 @@ const config: NextConfig = withHelpSite({
     '@livedesign/ui',
     '@livehuddle/ui',
     '@liveknowledge/ui',
-    '@livesite/ui',
+    '@livesites/ui',
     '@liveworkspace/ui',
   ],
 });

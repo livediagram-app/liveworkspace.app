@@ -159,7 +159,7 @@ export function PreviewCardGrid({
   hug = false,
 }: {
   children: ReactNode;
-  // Each row as tall as its own card (livesite's sections, whose pictures each set their own height), never stretched
+  // Each row as tall as its own card (livesites's sections, whose pictures each set their own height), never stretched
   // to the pane or to the tallest card.
   hug?: boolean;
 }) {
@@ -213,7 +213,7 @@ export function PreviewCard({
   // A picture much wider than tall (a row of chevrons, a timeline): the card takes the row, so it reads at twice the
   // size.
   wide?: boolean;
-  // The plate's height in px where the host knows the picture's shape (livesite's short header and footer sections), in
+  // The plate's height in px where the host knows the picture's shape (livesites's short header and footer sections), in
   // place of the default, so a short picture is not lost in a tall plate.
   // 'auto': the picture sets the plate's height.
   plateHeight?: number | 'auto';

@@ -45,7 +45,7 @@ export type PaletteDropdownOption = {
   // option that belongs above the bands rather than inside one (docs/specs/010-palette/palette-top-level-categories.md —
   // Popular is every category at once, so it has no band of its own).
   fullWidth?: boolean;
-  // List layout only: a quiet second value at the row's right end (livesite's device sizes, "402 × 874").
+  // List layout only: a quiet second value at the row's right end (livesites's device sizes, "402 × 874").
   detail?: string;
 };
 
@@ -181,18 +181,18 @@ export function PaletteDropdown({
   // category opens (docs/specs/007-editor/toolbar-layout.md "One popover at a time"). Its own state otherwise.
   open?: boolean;
   onOpenChange?: (open: boolean) => void;
-  // What the trigger shows in place of the selected option's label (livesite's device and its width).
+  // What the trigger shows in place of the selected option's label (livesites's device and its width).
   triggerLabel?: ReactNode;
   // List layout: a quiet line at the right of a band's title, keyed like groupLabels ("1024 and wider").
   groupDetails?: Record<number, string>;
-  // Controls under the options, outside the listbox (livesite's device menu: Portrait and Landscape, a custom size).
+  // Controls under the options, outside the listbox (livesites's device menu: Portrait and Landscape, a custom size).
   footer?: ReactNode;
-  // Controls over the options, with a footer (livesite's device menu: its Desktop, Tablet and Phone tiles).
+  // Controls over the options, with a footer (livesites's device menu: its Desktop, Tablet and Phone tiles).
   header?: ReactNode;
-  // The menu's width in px, connected or not (livesite's device menu); else it follows its options.
+  // The menu's width in px, connected or not (livesites's device menu); else it follows its options.
   menuWidth?: number;
   // List layout: rows at the text size of the strip's labels, rounded inside the menu's padding, for a long list read
-  // by name (livesite's devices); the compact rows otherwise.
+  // by name (livesites's devices); the compact rows otherwise.
   comfortable?: boolean;
 }) {
   const [localOpen, setLocalOpen] = useState(false);

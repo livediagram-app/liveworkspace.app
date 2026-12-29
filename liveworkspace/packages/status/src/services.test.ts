@@ -131,9 +131,9 @@ describe('the page’s groups', () => {
   it('leave out an app held in production there, and list every app elsewhere', () => {
     const ids = (env: 'production' | 'staging') => shownStatusGroups(env).map((g) => g.id);
     expect(ids('production')[0]).toBe('liveworkspace');
-    expect(ids('production')).not.toContain('livesite');
+    expect(ids('production')).not.toContain('livesites');
     expect(ids('staging')).toEqual(statusGroups('staging').map((g) => g.id));
     // The service still checks the held app.
-    expect(statusGroups('production').map((g) => g.id)).toContain('livesite');
+    expect(statusGroups('production').map((g) => g.id)).toContain('livesites');
   });
 });

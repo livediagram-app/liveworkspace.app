@@ -16,7 +16,7 @@ export function describeBrandIcon(f: {
   editorApp: string;
   brandMarkSvg: (options: { variant: 'compact' | 'full'; scheme: 'auto' | Scheme }) => string;
   brandLogoSvg: (scheme: Scheme) => string;
-  /** Whether the one help centre has an edition of this app yet (livesite does not: help-centre.md "livesite"). */
+  /** Whether the one help centre has an edition of this app yet (livesites does not: help-centre.md "livesites"). */
   helpEdition?: boolean;
 }): void {
   const helpEdition = f.helpEdition ?? true;

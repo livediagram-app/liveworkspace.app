@@ -22,7 +22,7 @@ describe('appKeys', () => {
             TELEMETRY_KEY_LIVEDESIGN: 'design',
             TELEMETRY_KEY_LIVEHUDDLE: 'huddle',
             TELEMETRY_KEY_LIVEKNOWLEDGE: 'knowledge',
-            TELEMETRY_KEY_LIVESITE: 'site',
+            TELEMETRY_KEY_LIVESITES: 'site',
           },
           app,
         )[0],

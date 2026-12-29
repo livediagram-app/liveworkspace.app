@@ -81,7 +81,7 @@ describe('a tap on the logo', () => {
       'https://www.livedesign.app',
       'https://www.livehuddle.app',
       'https://www.liveknowledge.app',
-      'https://www.livesite.app',
+      'https://www.livesites.app',
       'https://www.liveworkspace.app',
     ]);
   });

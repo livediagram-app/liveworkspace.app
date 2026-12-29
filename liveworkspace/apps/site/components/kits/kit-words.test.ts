@@ -39,7 +39,7 @@ describe('a run’s tile', () => {
       'Space in livehuddle',
     ]);
     expect(partLine('livedesign')).toBe('Design in livedesign');
-    expect(partLine('livesite')).toBe('Site in livesite');
+    expect(partLine('livesites')).toBe('Site in livesites');
   });
 });
 

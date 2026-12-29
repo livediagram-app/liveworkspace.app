@@ -140,7 +140,7 @@ export const APP_LINES: Record<App, string> = {
   livedesign: 'Graphics, photos and 3D',
   livehuddle: 'Rooms for calls and huddles',
   liveknowledge: 'Pages your team can search',
-  livesite: 'Websites from your work',
+  livesites: 'Websites from your work',
 };
 
 /** Where a New menu files what it makes: a team's (shared with it), inside a folder, and whether the view holds

@@ -288,7 +288,7 @@ it out of every list above, exactly as a held app is held.
   Pick an App, other products' Together cards and the create-beside menu) filter through `isListedApp`.
 - **Launch** in production is one line: its id leaves `HELD_IN_PRODUCTION`. As every site and Worker that lists apps
   depends on `@liveworkspace/sites`, that change rebuilds and redeploys each of them.
-- **Today:** livesite, until its production launch.
+- **Today:** livesites, until its production launch.
 
 **liveknowledge** (`liveknowledge.app`, port block 3600, its item a **Knowledgebase**, its index kind
 `knowledgebase`) was registered listed, never held, by
@@ -298,18 +298,18 @@ front-door window and its Explorer hero pictures in the same change. What waits 
 keys and KV namespaces), so its CI group is `held: true` until they exist and none of its Workers deploy. It is not a
 help scope yet ([help-centre.md](../017-help/help-centre.md#liveknowledge)).
 
-**livesite** (`livesite.app`, port block 3700, its item a **Site**, its index kind `site`) was registered the same way,
-listed but held, by [livesite's platform registration](../../../../livesite/docs/specs/016-platform/platform-registration.md):
+**livesites** (`livesites.app`, port block 3700, its item a **Site**, its index kind `site`) was registered the same way,
+listed but held, by [livesites's platform registration](../../../../livesites/docs/specs/016-platform/platform-registration.md):
 its row went straight into `APP_SITES`, `TELEMETRY_APPS` and every other list, with its telemetry dashboard and its
 Explorer hero pictures in the same change. It was forked from livedesign, so its code keeps livedesign's apiNoun
-(`design`) and editor route (`/design/<id>`). Its API resource (`https://livesite.app/api`) is in every
-`INDEX_AUDIENCES`, and the index, media, Drive, Community and export services name its keys (`INDEX_KEY_LIVESITE`,
-`MEDIA_KEY_LIVESITE`, `DRIVE_KEY_LIVESITE`, `COMMUNITY_KEY_LIVESITE`, `DATA_EXPORT_KEY_LIVESITE`, with
-`TELEMETRY_KEY_LIVESITE` on telemetry and media) and its `APP_ORIGIN_LIVESITE`. What waited was the owner's (its domain, accounts client, KV namespaces and R2), so its CI group was `held: true`
+(`design`) and editor route (`/design/<id>`). Its API resource (`https://livesites.app/api`) is in every
+`INDEX_AUDIENCES`, and the index, media, Drive, Community and export services name its keys (`INDEX_KEY_LIVESITES`,
+`MEDIA_KEY_LIVESITES`, `DRIVE_KEY_LIVESITES`, `COMMUNITY_KEY_LIVESITES`, `DATA_EXPORT_KEY_LIVESITES`, with
+`TELEMETRY_KEY_LIVESITES` on telemetry and media) and its `APP_ORIGIN_LIVESITES`. What waited was the owner's (its domain, accounts client, KV namespaces and R2), so its CI group was `held: true`
 until its launch change lifted the hold and folded it into the one MCP and the one CLI. It is a help scope of its own
-([help-centre.md](../017-help/help-centre.md#livesite)).
+([help-centre.md](../017-help/help-centre.md#livesites)).
 
-No app is held in both environments today; livesite is held in production only ([above](#held-in-production-only)). **livehuddle** (`livehuddle.app`, port block 3500, its item a **Space**, its index kind
+No app is held in both environments today; livesites is held in production only ([above](#held-in-production-only)). **livehuddle** (`livehuddle.app`, port block 3500, its item a **Space**, its index kind
 `space`) was registered this way, by
 [livehuddle's platform registration](../../../../livehuddle/docs/specs/016-platform/platform-registration.md), and
 launched with Work Tracker #189: its row is in `APP_SITES`. Its telemetry was held until its dashboard was built

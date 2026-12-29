@@ -24,7 +24,7 @@ import {
 // the side panel a tile opens beside it, with the hover intent and the keyboard that move between the two. The tiles
 // are the editor's (its kit), and so is what a side panel holds for a tile without presets (`sideExtra`). An editor may
 // also have a tile that places show a preview beside the flyout while it is pointed at or focused (`preview`,
-// livesite's section cards): the same side panel, opened by the rest alone, never by a press, which still places.
+// livesites's section cards): the same side panel, opened by the rest alone, never by a press, which still places.
 // A touch screen has no pointing, so no preview.
 
 // Resting on a side-panel tile this long opens its panel; a click opens it at once.

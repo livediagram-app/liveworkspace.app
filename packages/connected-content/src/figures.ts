@@ -1,4 +1,4 @@
-// The pictures in an article's writing (livesite/docs/specs/050-connected-content/connected-content.md "Pictures in
+// The pictures in an article's writing (livesites/docs/specs/050-connected-content/connected-content.md "Pictures in
 // the writing"): each zone that holds pictures and nothing else, as a figure laid out the way the article lays it
 // (full width, inset, or beside the writing), with its pictures' descriptions and captions. Pure: the reader hands in
 // the stored tab it read; it never sees the source app's page layout, so it finds where each page stands from the

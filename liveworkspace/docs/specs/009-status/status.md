@@ -163,12 +163,12 @@ public MCP host. No app group has an MCP row. The per-app hosts (`mcp.<app>`) ar
 five rows for them always moved together and none named the real endpoint; they are no longer probed. The old
 `<app>:mcp` services are retired: they are off the list, their open incidents are closed on the next run, and their history
 is left out of the page (the retired-service path in "Behaviour and state"). Every listed app is on the page, in `APP_SITES`'
-order, so livesite's group is last
-([livesite's platform registration](../../../../livesite/docs/specs/016-platform/platform-registration.md)). A held app
+order, so livesites's group is last
+([livesites's platform registration](../../../../livesites/docs/specs/016-platform/platform-registration.md)). A held app
 ([Registered before launch](../002-architecture/integrating-an-app.md#registered-before-launch)) is not on the page
-until it launches; none is held today (livesite's row went into `APP_SITES` at its registration, so its group showed,
+until it launches; none is held today (livesites's row went into `APP_SITES` at its registration, so its group showed,
 down, until its Workers first deployed at its launch). One round probes 30 services in production (29 on
-staging, which has no public MCP host; 27 and 26 before livesite) and stores 44 checks, under a Worker's 50
+staging, which has no public MCP host; 27 and 26 before livesites) and stores 44 checks, under a Worker's 50
 subrequests.
 
 ## The database

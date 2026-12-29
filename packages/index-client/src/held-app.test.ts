@@ -46,14 +46,14 @@ describe('liveknowledge in the index', () => {
   });
 });
 
-// livesite (livesite/docs/specs/016-platform/platform-registration.md).
-describe('livesite in the index', () => {
+// livesites (livesites/docs/specs/016-platform/platform-registration.md).
+describe('livesites in the index', () => {
   it('is the seventh app, making Sites, with every link level', () => {
-    expect(APPS.at(-1)).toBe('livesite');
-    expect(isApp('livesite')).toBe(true);
-    expect(APP_KINDS.livesite).toBe('site');
+    expect(APPS.at(-1)).toBe('livesites');
+    expect(isApp('livesites')).toBe(true);
+    expect(APP_KINDS.livesites).toBe('site');
     expect(KINDS.at(-1)).toBe('site');
-    expect(APP_LINK_LEVELS.livesite).toEqual(['edit', 'participate', 'view']);
-    expect(APP_DEFAULT_LINK_LEVEL.livesite).toBe('edit');
+    expect(APP_LINK_LEVELS.livesites).toEqual(['edit', 'participate', 'view']);
+    expect(APP_DEFAULT_LINK_LEVEL.livesites).toBe('edit');
   });
 });

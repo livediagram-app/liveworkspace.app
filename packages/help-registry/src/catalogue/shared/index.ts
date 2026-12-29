@@ -13,7 +13,7 @@ import { articles as b3Collaboration } from './b3-collaboration';
 import { articles as b4ExplorerTabsAccount } from './b4-explorer-tabs-account';
 import { articles as b5DevUiTips } from './b5-dev-ui-tips';
 import { articles as b6Support } from './b6-support';
-import { articles as b7LivedesignLivesite } from './b7-livedesign-livesite';
+import { articles as b7LivedesignLivesites } from './b7-livedesign-livesites';
 
 export const sharedArticles: readonly Article[] = [
   ...b1Palette,
@@ -22,5 +22,5 @@ export const sharedArticles: readonly Article[] = [
   ...b4ExplorerTabsAccount,
   ...b5DevUiTips,
   ...b6Support,
-  ...b7LivedesignLivesite,
+  ...b7LivedesignLivesites,
 ];

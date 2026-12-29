@@ -1,6 +1,6 @@
-// The foot of a docked contents sidebar (each product's docs/specs/007-editor/pages-mode.md "Contents"; livesite's
+// The foot of a docked contents sidebar (each product's docs/specs/007-editor/pages-mode.md "Contents"; livesites's
 // site-editor.md "Pages sidebar"): one row pinned under the list, a wide Add Page in an outline and a square control
-// at its right (Contents Options in livedocuments and livedesign, Collapse Pages in livesite), both 38 px tall.
+// at its right (Contents Options in livedocuments and livedesign, Collapse Pages in livesites), both 38 px tall.
 
 /** The row: pinned under the scrolling list, a hairline above it. */
 export const CONTENTS_FOOT_ROW =

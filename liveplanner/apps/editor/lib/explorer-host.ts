@@ -28,7 +28,7 @@ const ITEM_PATHS: Record<App, string> = {
   livedesign: '/design/',
   livehuddle: '/document/',
   liveknowledge: '/document/',
-  livesite: '/design/',
+  livesites: '/design/',
 };
 
 const siteOf = (app: App) => APP_SITES.find((site) => site.id === `${app}.app`)?.url ?? '';

@@ -62,7 +62,7 @@ const EXPECTED: Record<App, { labels: string[]; queries: string[] }> = {
     ],
   },
   liveknowledge: { labels: ['Company Wiki'], queries: ['category=team'] },
-  livesite: {
+  livesites: {
     labels: ['Website', 'Landing Page', 'Portfolio', 'Blog'],
     queries: [
       'category=blank-pages&card=blank-wireframe-browser',
@@ -82,7 +82,7 @@ const BEST: Record<App, string[]> = {
   livedesign: ['Logo', 'Web Wireframe', 'App Wireframe', 'Photo'],
   livehuddle: ['Virtual Office', 'All-Hands Hall', 'Team Pod', 'Coworking Space'],
   liveknowledge: ['Knowledgebase'],
-  livesite: ['Website', 'Blog', 'Landing Page', 'Portfolio'],
+  livesites: ['Website', 'Blog', 'Landing Page', 'Portfolio'],
 };
 const FOUR = APPS.filter((a) => a !== 'liveknowledge');
 

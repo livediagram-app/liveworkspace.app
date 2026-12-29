@@ -229,7 +229,7 @@ export const FolderIcon = lucide(
   <path d="M20 20a2 2 0 002-2V8a2 2 0 00-2-2h-7.9a2 2 0 01-1.69-.9L9.6 3.9A2 2 0 007.93 3H4a2 2 0 00-2 2v13a2 2 0 002 2z" />,
 );
 
-// livesite's site builders: building blocks (a visual builder with a CMS), layers (a design-led builder), a page
+// livesites's site builders: building blocks (a visual builder with a CMS), layers (a design-led builder), a page
 // template (an all-in-one builder that starts from a template) and a shop front (an all-in-one builder with commerce).
 export const BlocksIcon = lucide(
   <>

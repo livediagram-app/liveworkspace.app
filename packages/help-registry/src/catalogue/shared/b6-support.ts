@@ -13,12 +13,19 @@ export const articles: Article[] = [
     category: 'About',
     categorySlug: 'about',
     parentSlug: 'about',
-    apps: ['livediagram', 'livedocuments', 'livedesign', 'livehuddle', 'liveknowledge', 'livesite'],
+    apps: [
+      'livediagram',
+      'livedocuments',
+      'livedesign',
+      'livehuddle',
+      'liveknowledge',
+      'livesites',
+    ],
     byApp: {
       livediagram: { category: 'About livediagram' },
       livedocuments: { category: 'About livedocuments' },
       livedesign: { category: 'About livedesign' },
-      livesite: { category: 'About livesite' },
+      livesites: { category: 'About livesites' },
       livehuddle: { category: 'About livehuddle' },
     },
   },
@@ -39,14 +46,14 @@ export const articles: Article[] = [
       'livedesign',
       'livehuddle',
       'liveknowledge',
-      'livesite',
+      'livesites',
     ],
     byApp: {
       livediagram: { title: 'Who Is livediagram For?', category: 'About livediagram' },
       liveplanner: { title: 'Who Is liveplanner For?', category: 'About liveplanner' },
       livedocuments: { title: 'Who Is livedocuments For?', category: 'About livedocuments' },
       livedesign: { title: 'Who Is livedesign For?', category: 'About livedesign' },
-      livesite: { title: 'Who Is livesite For?', category: 'About livesite' },
+      livesites: { title: 'Who Is livesites For?', category: 'About livesites' },
       livehuddle: { title: 'Who Is livehuddle For?', category: 'About livehuddle' },
     },
   },
@@ -66,7 +73,7 @@ export const articles: Article[] = [
       'livedesign',
       'livehuddle',
       'liveknowledge',
-      'livesite',
+      'livesites',
     ],
   },
   {
@@ -93,7 +100,7 @@ export const articles: Article[] = [
       'livedesign',
       'livehuddle',
       'liveknowledge',
-      'livesite',
+      'livesites',
     ],
   },
   {
@@ -112,7 +119,7 @@ export const articles: Article[] = [
       'livedesign',
       'livehuddle',
       'liveknowledge',
-      'livesite',
+      'livesites',
     ],
   },
   {
@@ -130,7 +137,7 @@ export const articles: Article[] = [
       'livedesign',
       'livehuddle',
       'liveknowledge',
-      'livesite',
+      'livesites',
     ],
   },
   {
@@ -213,7 +220,7 @@ export const articles: Article[] = [
       'livedesign',
       'livehuddle',
       'liveknowledge',
-      'livesite',
+      'livesites',
     ],
   },
   {
@@ -233,7 +240,7 @@ export const articles: Article[] = [
       'livedesign',
       'livehuddle',
       'liveknowledge',
-      'livesite',
+      'livesites',
     ],
   },
   {
@@ -253,7 +260,7 @@ export const articles: Article[] = [
       'livedesign',
       'livehuddle',
       'liveknowledge',
-      'livesite',
+      'livesites',
     ],
   },
   {
@@ -265,7 +272,14 @@ export const articles: Article[] = [
     category: 'Privacy and Security',
     categorySlug: 'privacy-and-security',
     parentSlug: 'privacy-and-security',
-    apps: ['livediagram', 'livedocuments', 'livedesign', 'livehuddle', 'liveknowledge', 'livesite'],
+    apps: [
+      'livediagram',
+      'livedocuments',
+      'livedesign',
+      'livehuddle',
+      'liveknowledge',
+      'livesites',
+    ],
   },
   {
     slug: 'share-link-security',
@@ -284,7 +298,7 @@ export const articles: Article[] = [
       'livedesign',
       'livehuddle',
       'liveknowledge',
-      'livesite',
+      'livesites',
     ],
   },
   {
@@ -304,7 +318,7 @@ export const articles: Article[] = [
       'livedesign',
       'livehuddle',
       'liveknowledge',
-      'livesite',
+      'livesites',
     ],
   },
   {
@@ -324,7 +338,7 @@ export const articles: Article[] = [
       'livedesign',
       'livehuddle',
       'liveknowledge',
-      'livesite',
+      'livesites',
     ],
   },
   {
@@ -341,7 +355,7 @@ export const articles: Article[] = [
       'livedesign',
       'livehuddle',
       'liveknowledge',
-      'livesite',
+      'livesites',
     ],
   },
   {
@@ -360,7 +374,7 @@ export const articles: Article[] = [
       'livedesign',
       'livehuddle',
       'liveknowledge',
-      'livesite',
+      'livesites',
     ],
   },
   {
@@ -377,7 +391,7 @@ export const articles: Article[] = [
       'livedesign',
       'livehuddle',
       'liveknowledge',
-      'livesite',
+      'livesites',
     ],
   },
   {
@@ -396,7 +410,7 @@ export const articles: Article[] = [
       'livedesign',
       'livehuddle',
       'liveknowledge',
-      'livesite',
+      'livesites',
     ],
   },
 
@@ -416,7 +430,7 @@ export const articles: Article[] = [
       'livedesign',
       'livehuddle',
       'liveknowledge',
-      'livesite',
+      'livesites',
     ],
     byApp: {
       liveknowledge: {
@@ -474,7 +488,7 @@ export const articles: Article[] = [
     keywords: 'distraction free fullscreen hide ui focus clean minimal presentation screen share',
     category: 'Tools',
     categorySlug: 'tools',
-    apps: ['livediagram', 'liveplanner', 'livedocuments', 'livedesign', 'livesite'],
+    apps: ['livediagram', 'liveplanner', 'livedocuments', 'livedesign', 'livesites'],
   },
   {
     slug: 'automations',
@@ -485,7 +499,14 @@ export const articles: Article[] = [
       'automation automations automate rule rules trigger condition step workflow schedule scheduled recurring nightly reset revert snapshot slack microsoft teams connection connections webhook incoming signed hmac email notify audit trail template templates ai summarise describe zapier review due verified owner unanswered question disagree',
     category: 'Tools',
     categorySlug: 'tools',
-    apps: ['livediagram', 'livedocuments', 'livedesign', 'livehuddle', 'liveknowledge', 'livesite'],
+    apps: [
+      'livediagram',
+      'livedocuments',
+      'livedesign',
+      'livehuddle',
+      'liveknowledge',
+      'livesites',
+    ],
   },
   {
     slug: 'ask-ai',
@@ -496,7 +517,7 @@ export const articles: Article[] = [
       'ask ai question answer chat assistant summarise summarize citations sources built-in ai own key answer with copy answer send to plan send to knowledge base new chat',
     category: 'Tools',
     categorySlug: 'tools',
-    apps: ['livediagram', 'liveplanner', 'livedocuments', 'livedesign', 'livehuddle', 'livesite'],
+    apps: ['livediagram', 'liveplanner', 'livedocuments', 'livedesign', 'livehuddle', 'livesites'],
   },
   {
     slug: 'browser-compatibility',
@@ -512,7 +533,7 @@ export const articles: Article[] = [
       'livedesign',
       'livehuddle',
       'liveknowledge',
-      'livesite',
+      'livesites',
     ],
   },
   {
@@ -530,7 +551,7 @@ export const articles: Article[] = [
       'livedesign',
       'livehuddle',
       'liveknowledge',
-      'livesite',
+      'livesites',
     ],
   },
   {
@@ -548,7 +569,7 @@ export const articles: Article[] = [
       'livedesign',
       'livehuddle',
       'liveknowledge',
-      'livesite',
+      'livesites',
     ],
   },
   {
@@ -565,7 +586,7 @@ export const articles: Article[] = [
       'livedesign',
       'livehuddle',
       'liveknowledge',
-      'livesite',
+      'livesites',
     ],
   },
   {
@@ -593,7 +614,7 @@ export const articles: Article[] = [
       'lost work autosave recover restore disappeared gone save history new version reload update no longer supported chart checklist embed placeholder',
     category: 'Troubleshooting',
     categorySlug: 'troubleshooting',
-    apps: ['livediagram', 'liveplanner', 'livedocuments', 'livedesign', 'livehuddle', 'livesite'],
+    apps: ['livediagram', 'liveplanner', 'livedocuments', 'livedesign', 'livehuddle', 'livesites'],
   },
   {
     slug: 'repair-this-browser',
@@ -610,7 +631,7 @@ export const articles: Article[] = [
       'livedesign',
       'livehuddle',
       'liveknowledge',
-      'livesite',
+      'livesites',
     ],
   },
 ];

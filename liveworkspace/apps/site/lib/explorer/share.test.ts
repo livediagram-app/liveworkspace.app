@@ -199,7 +199,7 @@ describe('the Community tab on liveworkspace.app', () => {
       'livedesign',
       'livehuddle',
       'liveknowledge',
-      'livesite',
+      'livesites',
     ]);
   });
 });

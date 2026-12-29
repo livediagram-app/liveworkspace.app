@@ -40,7 +40,7 @@ export type Limits = {
   /** Whether the owner's liveplanner calendar feeds answer (Subscribe to Calendar, a plan's and My Work's). Pro only
    *  (owner, 2026-12-10, Work Tracker 1666): on Free a feed cannot be made, and one made before answers empty. */
   calendarFeeds: boolean;
-  /** Whether the owner's livesite sites may answer at a domain of their own (livesite/docs/specs/040-publishing/
+  /** Whether the owner's livesites sites may answer at a domain of their own (livesites/docs/specs/040-publishing/
    *  custom-domains.md). Pro only: on Free a domain cannot be added, and one added before stays (it follows the site's
    *  owner, and a downgrade takes no site offline). */
   customDomains: boolean;

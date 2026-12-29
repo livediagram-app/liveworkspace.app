@@ -325,12 +325,12 @@ jobs:
         ../liveworkspace/apps/help/.next/cache
         apps/marketing/.next/cache
 
-  livesite:
-    name: livesite
+  livesites:
+    name: livesites
     needs: [plan, mirror]
     if: >-
-      contains(fromJSON(needs.plan.outputs.e2e), 'livesite') ||
-      contains(fromJSON(needs.plan.outputs.sites), 'livesite')
+      contains(fromJSON(needs.plan.outputs.e2e), 'livesites') ||
+      contains(fromJSON(needs.plan.outputs.sites), 'livesites')
     # A called workflow gets at most what its caller grants: actions: write, to fail fast; packages: read,
     # to pull the mirrored Playwright image.
     permissions:
@@ -340,10 +340,10 @@ jobs:
     uses: ./.github/workflows/e2e-product.yml
     with:
       playwright-image: ${{ needs.mirror.outputs.image }}
-      product: livesite
-      editor-suites: ${{ contains(fromJSON(needs.plan.outputs.e2e), 'livesite') }}
-      sites: ${{ contains(fromJSON(needs.plan.outputs.sites), 'livesite') }}
-      editor: '@livesite/live'
+      product: livesites
+      editor-suites: ${{ contains(fromJSON(needs.plan.outputs.e2e), 'livesites') }}
+      sites: ${{ contains(fromJSON(needs.plan.outputs.sites), 'livesites') }}
+      editor: '@livesites/live'
       editor-dir: apps/live
       sites-cache: |
         apps/live/.next/cache
@@ -367,7 +367,7 @@ jobs:
         livedocuments,
         livehuddle,
         liveknowledge,
-        livesite,
+        livesites,
       ]
     if: always()
     runs-on: ubuntu-latest

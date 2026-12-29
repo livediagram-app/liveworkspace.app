@@ -11,7 +11,7 @@ export const COMMUNITY_APPS = [
   'livedesign.app',
   'livehuddle.app',
   'liveknowledge.app',
-  'livesite.app',
+  'livesites.app',
 ] as const;
 
 export type CommunityApp = (typeof COMMUNITY_APPS)[number];
@@ -42,7 +42,7 @@ export const COMMUNITY_APP_ORIGINS: Record<CommunityApp, readonly string[]> = {
   'livedesign.app': originsOf('livedesign.app'),
   'livehuddle.app': originsOf('livehuddle.app'),
   'liveknowledge.app': originsOf('liveknowledge.app'),
-  'livesite.app': originsOf('livesite.app'),
+  'livesites.app': originsOf('livesites.app'),
 };
 
 // The app an origin belongs to, or null for one no app serves.

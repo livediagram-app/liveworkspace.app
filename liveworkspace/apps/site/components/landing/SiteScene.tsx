@@ -3,9 +3,9 @@ import { BrowserWindow, workAddress } from '@liveworkspace/marketing-site/compon
 import { MockText } from '@liveworkspace/marketing-site/components/MockText';
 import type { CSSProperties, ReactNode } from 'react';
 
-// livesite's work on the front door (liveworkspace/docs/specs/010-site/site.md "The front door"), in its section's
-// place for a tour until livesite's tour is cut: a bakery's site being built in the editor, the same Harbour & Hearth
-// the livesite marketing site builds. The home page at two of its breakpoints side by side, Desktop and Phone, the
+// livesites's work on the front door (liveworkspace/docs/specs/010-site/site.md "The front door"), in its section's
+// place for a tour until livesites's tour is cut: a bakery's site being built in the editor, the same Harbour & Hearth
+// the livesites marketing site builds. The home page at two of its breakpoints side by side, Desktop and Phone, the
 // same sections reflowed down to the order band; the hero's heading selected, with Kai editing it. Drawn on a 640-wide grid in `em` (the screen's font size is a 64th of the window's width, so 1em is 10
 // design pixels) and scales as one picture. Decorative: the window is one image to assistive tech, named by its label,
 // and every word inside is drawn from an attribute (MockText).
@@ -14,7 +14,7 @@ const SCREEN: CSSProperties = { fontSize: 'calc(100cqw / 64)' };
 
 const NAME = 'Harbour & Hearth';
 const LABEL =
-  'A bakery’s website being built in livesite: its home page at Desktop and Phone side by side, with Kai editing the heading';
+  'A bakery’s website being built in livesites: its home page at Desktop and Phone side by side, with Kai editing the heading';
 
 // The site's pages, in its nav.
 const NAV = ['Menu', 'Visit', 'Journal'];
@@ -250,11 +250,11 @@ function PhonePage() {
 
 export function SiteScene() {
   return (
-    <BrowserWindow address={workAddress('livesite.app', 'design', NAME)} label={LABEL}>
+    <BrowserWindow address={workAddress('livesites.app', 'design', NAME)} label={LABEL}>
       <div style={SCREEN} className="relative">
-        {/* livesite's bar: the site's name, who is here, and Publish. */}
+        {/* livesites's bar: the site's name, who is here, and Publish. */}
         <div className="flex h-[3.6em] items-center gap-[0.8em] border-b border-slate-200 bg-white px-[1.4em] dark:border-slate-800 dark:bg-slate-900">
-          <BrandMark app="livesite" className="size-[2em] shrink-0" />
+          <BrandMark app="livesites" className="size-[2em] shrink-0" />
           <span className="flex min-w-0 flex-col leading-tight">
             <MockText
               text={NAME}

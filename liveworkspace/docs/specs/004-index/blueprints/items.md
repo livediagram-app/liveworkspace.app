@@ -27,7 +27,7 @@ Scope, by file:
 | `packages/index-client/src/client.ts`                              | `listItems`, `createItem`, `getItem`, `updateItem`, `copyItem`, `recordOpen`, `grant`, folder and Hide from Recent calls, `listPins`, `pinItem`, `unpinItem`, `orderPins`, `saveHomeLayout`, `resetHomeLayout`  |
 | `liveworkspace/apps/index/migrations/0009_items_livehuddle.sql`    | The items rebuild that let in livehuddle's Spaces ([Rebuilding items](#rebuilding-items))                                                                                                                       |
 | `liveworkspace/apps/index/migrations/0026_items_liveknowledge.sql` | The second rebuild, which let in liveknowledge's Knowledgebases                                                                                                                                                 |
-| `liveworkspace/apps/index/migrations/0045_items_livesite.sql`      | The third rebuild, which let in livesite's Sites; `LATEST_REBUILD_MIGRATION`, the one the rehearsal runs                                                                                                        |
+| `liveworkspace/apps/index/migrations/0045_items_livesites.sql`     | The third rebuild, which let in livesites's Sites; `LATEST_REBUILD_MIGRATION`, the one the rehearsal runs                                                                                                       |
 | `liveworkspace/apps/index/scripts/items-rebuild-check.ts`          | `snapshot`, `compare`, `foreignKeyProblems`, `itemsDescendants`: what a rebuild must leave unchanged                                                                                                            |
 | `liveworkspace/apps/index/scripts/items-rebuild-counts.ts`         | The rehearsal CLI: `rehearse <export.sql>`, `snapshot`, `compare`                                                                                                                                               |
 
@@ -214,7 +214,7 @@ account purge deletes both (`byPerson`).
 | `use_days`     | `(person_id, item_id, day)` | `use_days_person_day (person_id, day)`; `use_days_item`                                                                                                                                                                                                                                                                                                                                                                                                                | open (`opens + 1`), `edited` reports (the day only), merge (summed) | Most Used                          |
 
 `items` columns: `id`, `app` (CHECK the seven apps), `kind` (CHECK the seven kinds, `space` livehuddle's, `knowledgebase`
-liveknowledge's and `site` livesite's), `owner_id`,
+liveknowledge's and `site` livesites's), `owner_id`,
 `team_id`, `scope`, `folder_id` (`ON DELETE SET NULL`), `title`, `source` (CHECK), `intent`, `summary` (JSON ≤ 2 KB,
 default `'{}'`), `created_at`, `updated_at`, `trashed_at`, `trash_reason` (CHECK `deleted`/`empty`), `empty_swept_for`.
 Foreign keys from `opens`, `use_days` and `pins` cascade. The `favourites` table, unread since Favourites were removed
@@ -252,7 +252,7 @@ each made again with the DDL it has by then (`collab_suggestions`, made later by
 the next rebuild's list); `liveknowledge-migration.test.ts` fails if a table that references
 `items` before it is not in it, and stays pinned to 0026.
 
-The third rebuild, `0045_items_livesite.sql`, lets in livesite's Sites (`items.app` takes `livesite` and `items.kind`
+The third rebuild, `0045_items_livesites.sql`, lets in livesites's Sites (`items.app` takes `livesites` and `items.kind`
 `site`). It carries the 32 tables that reference `items` today, directly or through another of them
 (`access_requests`, `approvals`, `automation_notices`, `collab_actions`, `collab_form_reads`, `collab_forms`,
 `collab_suggestions`, `collab_thread_people`, `collab_threads`, `diagram_sends`, `events`, `item_courses`,
@@ -261,7 +261,7 @@ The third rebuild, `0045_items_livesite.sql`, lets in livesite's Sites (`items.a
 `item_course_learners`, `item_course_sign_offs`, `item_update_people`, `webhook_deliveries`, `item_call_invites`). It
 was generated from the schema every earlier migration leaves (each child's `CREATE TABLE` as SQLite keeps it), so
 each child is made again with the DDL it has today. `pins` is the first child with a trigger: `pins_max` is dropped
-with its table and made again after the refill, beside the indexes. `livesite-migration.test.ts` fails if a table
+with its table and made again after the refill, beside the indexes. `livesites-migration.test.ts` fails if a table
 that references `items` is missing from it or one that doesn't is in it, and the rehearsal CLI runs this one
 (`LATEST_REBUILD_MIGRATION` in `scripts/items-rebuild-check.ts`). The owner rehearses it on a production export
 before it deploys. Before such a migration deploys it is rehearsed on a copy of
@@ -305,7 +305,7 @@ in 51 scopes and 30,000 events: about 20 ms CPU locally, `home-dash.test.ts`). A
 | `liveworkspace/apps/index/src/lists.test.ts` (20)                  | views and filters (the `modes` lens included); search, merged from scopes and links; query plans, after ANALYZE too; at 2,000 items                                                                                                                                                           |
 | `liveworkspace/apps/index/src/livehuddle-migration.test.ts` (11)   | the items rebuild keeps every row, index, key and cascade; Spaces go in, unknown apps don't                                                                                                                                                                                                   |
 | `liveworkspace/apps/index/src/liveknowledge-migration.test.ts` (6) | the second rebuild (pinned to 0026) keeps every row, index, key and cascade; Knowledgebases go in, unknown apps and kinds don't                                                                                                                                                               |
-| `liveworkspace/apps/index/src/livesite-migration.test.ts` (6)      | the third rebuild carries every table that references items and no other, keeps every row, index, key, CHECK and cascade, runs on D1; Sites go in, unknown apps and kinds don't                                                                                                               |
+| `liveworkspace/apps/index/src/livesites-migration.test.ts` (6)     | the third rebuild carries every table that references items and no other, keeps every row, index, key, CHECK and cascade, runs on D1; Sites go in, unknown apps and kinds don't                                                                                                               |
 | `liveworkspace/apps/index/src/home-reads.test.ts` (5)              | Home's reads beside the first page, and their bound                                                                                                                                                                                                                                           |
 | `liveworkspace/apps/index/src/newest.test.ts` (5)                  | Home's New: newest made first, the app filter, team items, reach (left team, Trash, Archived, links), the bound and its plan                                                                                                                                                                  |
 | `liveworkspace/apps/index/src/most-used.test.ts` (8)               | recording use days; Most Used beside Recent; the bound; Hide from Recent                                                                                                                                                                                                                      |

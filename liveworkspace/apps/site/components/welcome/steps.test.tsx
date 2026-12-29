@@ -362,7 +362,7 @@ describe('Start', () => {
     expect(startQuery('livedesign')).toBe('template=logo-design');
     expect(startQuery('livehuddle')).toBe('template=virtual-office');
     expect(startQuery('liveknowledge')).toBe('structure=company-knowledgebase');
-    expect(startQuery('livesite')).toBe('template=blank-wireframe-browser');
+    expect(startQuery('livesites')).toBe('template=blank-wireframe-browser');
   });
 
   it('offers each app in the picture, none chosen at first; the chosen one again shows every app', async () => {

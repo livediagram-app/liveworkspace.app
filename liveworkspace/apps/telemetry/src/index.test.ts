@@ -45,7 +45,7 @@ describe('telemetry worker', () => {
     await send('livedesign.app');
     await send('livehuddle.app');
     await send('liveknowledge.app');
-    await send('livesite.app');
+    await send('livesites.app');
     await send('liveworkspace.app');
 
     const all = (await (
@@ -60,7 +60,7 @@ describe('telemetry worker', () => {
       'livedesign.app': 1,
       'livehuddle.app': 1,
       'liveknowledge.app': 1,
-      'livesite.app': 1,
+      'livesites.app': 1,
       // The Explorer on liveworkspace.app, filtered to All Apps.
       'liveworkspace.app': 1,
     });

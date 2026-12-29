@@ -65,7 +65,7 @@ describe("the Connect File wizard's kinds (Work Tracker 1814)", () => {
       'liveplanner',
       'livedesign',
       'liveknowledge',
-      'livesite',
+      'livesites',
     ]);
     for (const id of BESIDE_KIND_IDS) {
       const kind = BESIDE_KINDS[id];
@@ -83,7 +83,7 @@ describe("the Connect File wizard's kinds (Work Tracker 1814)", () => {
     expect(BESIDE_SUGGESTED.liveplanner).toBe('slide-deck');
     expect(BESIDE_SUGGESTED.livediagram).toBe('plan');
     // A site beside an article, to publish it.
-    expect(BESIDE_SUGGESTED.livesite).toBe('article');
+    expect(BESIDE_SUGGESTED.livesites).toBe('article');
   });
 
   it('names the file after its host and the kind, within a title', () => {

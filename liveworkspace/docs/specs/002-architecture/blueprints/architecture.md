@@ -107,7 +107,7 @@ A handler that catches broadly and would turn an outage into another answer reth
 ### One room, six products (`packages/index-app/src/room/`, `packages/api-kit/src/room/`, `packages/automations/src/room/`)
 
 The rooms: livediagram, livehuddle, livedocuments, liveknowledge `apps/api/src/document-room/`, livedesign and
-livesite `apps/api/src/design-room/` (livesite's a fork of livedesign's, with livedesign's hooks). A shared module imports no product package; it takes `RoomHost` (structural: the room's
+livesites `apps/api/src/design-room/` (livesites's a fork of livedesign's, with livedesign's hooks). A shared module imports no product package; it takes `RoomHost` (structural: the room's
 `state`, `readSession(ws)`, `opRates`, and its send and close) and per-product hooks. A product calls a shared
 function straight from where it is used; a product file stays only to hold what is its own (its hooks, its frame
 rules, its session attachment).
@@ -184,11 +184,11 @@ accounts Worker with the env's own credentials; parked keys are always tended; t
 | `anonymise.ts` | `anonymiseRoom`: every id they had off the tabs, changesets, owner, email claims and snapshots' authors in one batch; with `versions`, Version History's authors in the batch and its bodies after it (`tabVersionAuthorsWrite`, `anonymiseTabVersions`).                                                                                                                                                                                                                                                        | `clearSnapshotAuthors` (snapshots'), `item`, `writes` (rows only the product keeps, in the batch), `versions` (livedocuments' and liveknowledge's named versions, last).                                                                                                                                      |
 | `route.ts`     | `roomRouteIdentity` (the caller as plain data across the RPC), `roomRouteContext` (rebuilt in the room), `isItemCreate`.                                                                                                                                                                                                                                                                                                                                                                                         | None: the product's own context type receives it.                                                                                                                                                                                                                                                             |
 
-Every room uses each module (livediagram, livehuddle, livedocuments, liveknowledge, livedesign, livesite). What each product
+Every room uses each module (livediagram, livehuddle, livedocuments, liveknowledge, livedesign, livesites). What each product
 keeps on its own:
 
 - livediagram and livehuddle count an article's writing and a former Form tab's form as content; livedocuments and
-  liveknowledge an article's writing; livedesign and livesite only their elements. Each names its own Details mode.
+  liveknowledge an article's writing; livedesign and livesites only their elements. Each names its own Details mode.
 - livehuddle has no Inbox (`collab: null`); livedesign names the tab on its Inbox rows and keys its images push
   `media`; liveknowledge titles a note by its words, pushes its pages' suggestions and its sources folder, and exports
   its page threads.
@@ -213,7 +213,7 @@ can't import the engine, so what needs the engine's classes lives beside them.
 - **`@liveworkspace/api-kit/room/automations/kit-text`**: `itemText({ tabs, tab, render, max }, tabId?)` is Summarise
   with AI's text: one tab's render, or every tab under `# <name>` in order, a tab at a time, stopped once `max`
   (`AI_SUMMARISE_TEXT_MAX`) is held. `pagesWords(rendered)` keeps only the words of a `pages` view (no header, no
-  layouts line, no coordinates note), for livedocuments, liveknowledge, livedesign and livesite; livediagram and livehuddle
+  layouts line, no coordinates note), for livedocuments, liveknowledge, livedesign and livesites; livediagram and livehuddle
   render their `outline` view whole.
 - **`@liveworkspace/automations/room` `room-wiring.ts`** (`src/room/app/`): the room through one structural shape,
   `AutomationsRoom` (`state` with its SQL, `put` and `waitUntil`; `schemaReady`; `armAlarm`; `tier`; `standing`;

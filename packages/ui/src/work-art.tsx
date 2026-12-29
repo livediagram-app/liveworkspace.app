@@ -1,7 +1,7 @@
 // Every product's work in miniature: a board, a sheet, a dashboard and a form (liveplanner), a flowchart, a mind map,
 // a whiteboard and a workshop (livediagram), an article, a slide, an infographic and a poster (livedocuments), a logo,
 // a phone and a website wireframe and a photo (livedesign), livehuddle's Spaces (work-art-spaces.tsx), and a landing
-// page, a portfolio and a blog (livesite, work-art-site.tsx). Each draws
+// page, a portfolio and a blog (livesites, work-art-site.tsx). Each draws
 // into the box it is handed, in SVG user units, and scales to it, so it reads the same on a laptop's screen in a help scene and in a tile on Explorer Home.
 //
 // Drawn in the house style of the help centres' illustration kit (@liveworkspace/help-site art/primitives): white

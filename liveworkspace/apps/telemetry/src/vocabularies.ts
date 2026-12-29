@@ -27,9 +27,9 @@ import {
   isValidTelemetryEvent as isLiveplannerEvent,
 } from '@liveplanner/api-schema';
 import {
-  isServerEmittedEvent as isLivesiteServerEvent,
-  isValidTelemetryEvent as isLivesiteEvent,
-} from '@livesite/api-schema';
+  isServerEmittedEvent as isLivesitesServerEvent,
+  isValidTelemetryEvent as isLivesitesEvent,
+} from '@livesites/api-schema';
 import {
   catalogueEvents,
   sharedCatalogueEvents,
@@ -41,7 +41,7 @@ import { CATALOGUE as LIVEDOCUMENTS_SETTINGS } from '@liveworkspace/settings/cat
 import { CATALOGUE as LIVEHUDDLE_SETTINGS } from '@liveworkspace/settings/catalogues/livehuddle';
 import { CATALOGUE as LIVEKNOWLEDGE_SETTINGS } from '@liveworkspace/settings/catalogues/liveknowledge';
 import { CATALOGUE as LIVEPLANNER_SETTINGS } from '@liveworkspace/settings/catalogues/liveplanner';
-import { CATALOGUE as LIVESITE_SETTINGS } from '@liveworkspace/settings/catalogues/livesite';
+import { CATALOGUE as LIVESITES_SETTINGS } from '@liveworkspace/settings/catalogues/livesites';
 import {
   isExplorerTelemetryEvent,
   isPlatformOwnTelemetryEvent,
@@ -102,10 +102,10 @@ export const VOCABULARIES: Record<TelemetrySender, Vocabulary> = {
     isValid: isLiveknowledgeEvent as Vocabulary['isValid'],
     isServerOnly: isLiveknowledgeServerEvent,
   },
-  // livesite is checked against its own api-schema (forked from livedesign's, cut to wireframe pages).
-  'livesite.app': {
-    isValid: isLivesiteEvent as Vocabulary['isValid'],
-    isServerOnly: isLivesiteServerEvent,
+  // livesites is checked against its own api-schema (forked from livedesign's, cut to wireframe pages).
+  'livesites.app': {
+    isValid: isLivesitesEvent as Vocabulary['isValid'],
+    isServerOnly: isLivesitesServerEvent,
   },
 };
 
@@ -122,7 +122,7 @@ const CATALOGUES = [
   LIVEDESIGN_SETTINGS,
   LIVEHUDDLE_SETTINGS,
   LIVEKNOWLEDGE_SETTINGS,
-  LIVESITE_SETTINGS,
+  LIVESITES_SETTINGS,
 ];
 const SITE_SETTINGS: Partial<Record<TelemetrySender, Set<string>>> = {
   // A shared switch flipped on the settings page opened for no app: once, in liveworkspace.app's own name.
@@ -133,7 +133,7 @@ const SITE_SETTINGS: Partial<Record<TelemetrySender, Set<string>>> = {
   'livedesign.app': settingsSet(LIVEDESIGN_SETTINGS),
   'livehuddle.app': settingsSet(LIVEHUDDLE_SETTINGS),
   'liveknowledge.app': settingsSet(LIVEKNOWLEDGE_SETTINGS),
-  'livesite.app': settingsSet(LIVESITE_SETTINGS),
+  'livesites.app': settingsSet(LIVESITES_SETTINGS),
 };
 
 export function isSiteSettingsEvent(app: TelemetrySender, event: TelemetryWireEvent): boolean {

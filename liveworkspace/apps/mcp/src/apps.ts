@@ -2,13 +2,13 @@
 // the tools the core verbs map to and how its tools are renamed. livehuddle has no MCP, so it is not here.
 
 export type AppId =
-  'livediagram' | 'livedocuments' | 'liveplanner' | 'livedesign' | 'liveknowledge' | 'livesite';
+  'livediagram' | 'livedocuments' | 'liveplanner' | 'livedesign' | 'liveknowledge' | 'livesites';
 
 /** What `<kind>:<id>` refs name, one per app. */
 export type Kind = 'diagram' | 'doc' | 'plan' | 'design' | 'knowledgebase' | 'site';
 
 export type Binding =
-  'LIVEDIAGRAM' | 'LIVEDOCUMENTS' | 'LIVEPLANNER' | 'LIVEDESIGN' | 'LIVEKNOWLEDGE' | 'LIVESITE';
+  'LIVEDIAGRAM' | 'LIVEDOCUMENTS' | 'LIVEPLANNER' | 'LIVEDESIGN' | 'LIVEKNOWLEDGE' | 'LIVESITES';
 
 export type AppSpec = {
   app: AppId;
@@ -141,11 +141,11 @@ export const APPS: readonly AppSpec[] = [
     },
   },
   {
-    // A fork of livedesign's (livesite/docs/specs/016-platform/platform-registration.md): its tools keep the fork's
+    // A fork of livedesign's (livesites/docs/specs/016-platform/platform-registration.md): its tools keep the fork's
     // `design` word and `designId`, so a site's are named for a site (`create_design` is `create_site`).
-    app: 'livesite',
+    app: 'livesites',
     kind: 'site',
-    binding: 'LIVESITE',
+    binding: 'LIVESITES',
     nounPhrase: 'a site: a website of pages, one per route',
     itemWord: 'design',
     itemNoun: 'site',

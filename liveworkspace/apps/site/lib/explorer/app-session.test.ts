@@ -48,7 +48,7 @@ describe('every product has its own auth cookies', () => {
         'livehuddle',
         'liveknowledge',
         'liveplanner',
-        'livesite',
+        'livesites',
       ].sort(),
     );
   });

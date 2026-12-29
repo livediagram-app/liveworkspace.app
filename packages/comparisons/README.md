@@ -36,7 +36,7 @@ the app's `brand-*` Tailwind ramp, so the accent is the app's; each app's `globa
 | livedesign    | Figma                                                                      | [marketing-site.md](../../livedesign/docs/specs/019-marketing/marketing-site.md)    |
 | livehuddle    | Gather, Kumospace                                                          | [marketing-site.md](../../livehuddle/docs/specs/019-marketing/marketing-site.md)    |
 | liveknowledge | Notion, Confluence, Slite, Guru, GitBook, Outline                          | [marketing-site.md](../../liveknowledge/docs/specs/019-marketing/marketing-site.md) |
-| livesite      | Webflow, Framer, Squarespace, Wix                                          | [marketing-site.md](../../livesite/docs/specs/019-marketing/marketing-site.md)      |
+| livesites     | Webflow, Framer, Squarespace, Wix                                          | [marketing-site.md](../../livesites/docs/specs/019-marketing/marketing-site.md)     |
 
 liveworkspace.app keeps none. Its old `/alternatives/<slug>` addresses redirect permanently (301) to the
 same slug on the app that answers it, and its `/alternatives` to `/compare`, a page that points at
@@ -46,7 +46,7 @@ each app's comparisons ([site.md](../../liveworkspace/docs/specs/010-site/site.m
 
 In the rules below, "us" is the app, and "document" is whatever that app calls the thing a person
 makes: a document (livediagram, livedocuments), a plan (liveplanner), a design (livedesign), a knowledgebase
-(liveknowledge) or a site (livesite).
+(liveknowledge) or a site (livesites).
 
 ## Why they exist
 
@@ -217,22 +217,22 @@ Miro and FigJam remain livediagram's comparisons.
 Slides, which the fork brought from livedocuments and liveknowledge never answered (it has no slides); it is
 livedocuments' page.
 
-## livesite
+## livesites
 
 - **Compete on their ground**: each is compared as a site builder, the job it does. Webflow as a visual site builder
   with a CMS and hosting, Framer as a design-led site builder with a CMS and animation, Squarespace and Wix as
   all-in-one website builders for small businesses (templates, commerce, bookings, marketing). Figma, which the fork
-  brought from livedesign, is not compared: it is livedesign's design tool, and livesite's page for it never went live.
-- **Where livesite differs** (each from its specs: [Purpose](../../livesite/docs/specs/001-project-vision/purpose.md),
-  [Scope](../../livesite/docs/specs/002-project-scope/scope.md),
-  [Site editor](../../livesite/docs/specs/004-interface-design/site-editor.md)): every page at Desktop, Tablet and
+  brought from livedesign, is not compared: it is livedesign's design tool, and livesites's page for it never went live.
+- **Where livesites differs** (each from its specs: [Purpose](../../livesites/docs/specs/001-project-vision/purpose.md),
+  [Scope](../../livesites/docs/specs/002-project-scope/scope.md),
+  [Site editor](../../livesites/docs/specs/004-interface-design/site-editor.md)): every page at Desktop, Tablet and
   Phone side by side with overrides marked; Theme Studio; a Section Library previewed in the site's theme; connected
   content (livedocuments articles, a liveknowledge knowledgebase, liveplanner forms, livedesign designs) in place of a
-  CMS of its own; real-time multiplayer for anyone with the link; a free `<name>.livesite.app` address; free and MIT.
-- **Where livesite is behind**, said on the pages it bears on: e-commerce, bookings, payments and email campaigns
+  CMS of its own; real-time multiplayer for anyone with the link; a free `<name>.livesites.app` address; free and MIT.
+- **Where livesites is behind**, said on the pages it bears on: e-commerce, bookings, payments and email campaigns
   (Squarespace, Wix), a CMS with collections of its own (Webflow, Framer, Wix), localisation, analytics and A/B
   testing (Webflow, Framer), app markets and plugins (Wix, Framer), fine-grained interactions and code export
-  (Webflow), and years of production hosting behind them all. livesite has no shop beyond a link out, no visitor
+  (Webflow), and years of production hosting behind them all. livesites has no shop beyond a link out, no visitor
   accounts or members' areas and no database for a site's visitors (Scope "Out of scope").
 - **Our price, straight**: building and publishing at the free address cost nothing; Pro adds custom domains and
   raises a few limits. The app's `lib/alternatives.test.ts` holds every Price row to that.
@@ -243,7 +243,7 @@ livedocuments' page.
   articles, help and forms are connected rather than copied once they live in the other apps.
 - **Words**: the item is a **Site**, never a design or a document; repeated facts live in the app's
   `lib/alternatives-facts.ts` (`US`, `CONNECTED_SECTION`, `BREAKPOINTS_SECTION`, `FREE_FAQ`, `MOVE_FAQ`).
-- **CTA** is the app's `TryItCard`, in the words its [marketing-site spec](../../livesite/docs/specs/019-marketing/marketing-site.md) gives it.
+- **CTA** is the app's `TryItCard`, in the words its [marketing-site spec](../../livesites/docs/specs/019-marketing/marketing-site.md) gives it.
 
 **The set**: Webflow, Framer, Squarespace and Wix. **Candidates** for later: Carrd (one-page sites), WordPress.com
 (blogs and sites) and Google Sites (team sites), each needing an honest angle first.

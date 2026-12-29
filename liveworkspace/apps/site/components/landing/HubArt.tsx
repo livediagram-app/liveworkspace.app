@@ -52,7 +52,7 @@ const PLACES: Partial<Record<SiteId, { makes: string; glow: string }>> = {
     makes: 'Knowledgebases · pages · answers',
     glow: 'from-lime-400/20 dark:from-lime-500/16',
   },
-  'livesite.app': {
+  'livesites.app': {
     makes: 'Sites · pages · publishing',
     glow: 'from-cyan-400/20 dark:from-cyan-500/16',
   },

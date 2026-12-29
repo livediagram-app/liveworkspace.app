@@ -124,12 +124,12 @@ export const DATA_SECTIONS: LegalSection[] = [
         <li>
           <strong>Walkthroughs you record.</strong> Calls are never recorded. A walkthrough is
           different: in livediagram, livedocuments, livedesign, liveplanner, liveknowledge and
-          livesite you can choose to record one, a narrated tour of a document. Only after you press
-          Start Recording does the app record your voice, and your camera if you leave it on, with
-          where you move around the document and point. The recording is stored in Cloudflare object
-          storage with the document, for the people who can open it. Elements you hide from it are
-          left out of what is stored. Deleting the walkthrough, purging its document from the Trash
-          or deleting your account deletes it.
+          livesites you can choose to record one, a narrated tour of a document. Only after you
+          press Start Recording does the app record your voice, and your camera if you leave it on,
+          with where you move around the document and point. The recording is stored in Cloudflare
+          object storage with the document, for the people who can open it. Elements you hide from
+          it are left out of what is stored. Deleting the walkthrough, purging its document from the
+          Trash or deleting your account deletes it.
         </li>
         <li>
           <strong>A guest id.</strong> If you use an app without an account, liveworkspace.app gives
@@ -364,7 +364,7 @@ export const DATA_SECTIONS: LegalSection[] = [
     title: 'Image search',
     body: (
       <p>
-        In livediagram, livedocuments, livedesign, livehuddle, liveknowledge and livesite, and in
+        In livediagram, livedocuments, livedesign, livehuddle, liveknowledge and livesites, and in
         liveplanner Forms, the image picker&rsquo;s Search tab sends your search words from your
         browser to <strong>Openverse</strong>, run by the WordPress Foundation, which sees them and
         your IP address under its own privacy policy; our servers never see the search. A picture

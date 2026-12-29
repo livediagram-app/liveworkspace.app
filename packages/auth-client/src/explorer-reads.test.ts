@@ -14,7 +14,7 @@ describe('appApiResources', () => {
       'https://livedesign.app/api',
       'https://livehuddle.app/api',
       'https://liveknowledge.app/api',
-      'https://livesite.app/api',
+      'https://livesites.app/api',
     ]);
   });
 
@@ -26,7 +26,7 @@ describe('appApiResources', () => {
       'https://staging.livedesign.app/api',
       'https://staging.livehuddle.app/api',
       'https://staging.liveknowledge.app/api',
-      'https://staging.livesite.app/api',
+      'https://staging.livesites.app/api',
     ]);
   });
 

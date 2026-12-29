@@ -19,7 +19,7 @@ export type FlyoutTile<T> = {
   variants?: readonly T[] | undefined;
   variantsHint?: string | undefined;
   parentOf?: string | undefined;
-  // A short state after a card's name, a pill (livesite's In Use).
+  // A short state after a card's name, a pill (livesites's In Use).
   badge?: string | undefined;
 };
 

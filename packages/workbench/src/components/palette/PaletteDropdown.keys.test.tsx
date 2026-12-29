@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-// The dropdown's keys and its foot (livesite's device selector is its heaviest use): Down on the trigger opens it on
+// The dropdown's keys and its foot (livesites's device selector is its heaviest use): Down on the trigger opens it on
 // the chosen option, arrows, Home and End walk the options skipping disabled ones, Escape closes it back onto the
 // trigger, and a footer turns the menu into a dialog whose listbox scrolls above it.
 import { act, fireEvent, render, screen } from '@testing-library/react';

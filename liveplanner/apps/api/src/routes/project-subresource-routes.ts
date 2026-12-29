@@ -278,7 +278,7 @@ export async function handleProjectSubresources(ctx: PlanRouteContext): Promise<
   // The plan's board addresses (docs/specs/026-plan/email-to-board.md "Managing an address").
   const emailIntake = await handleEmailIntakeRoutes(ctx);
   if (emailIntake) return emailIntake;
-  // The card types and columns another app may make cards in (a livesite Contact form's).
+  // The card types and columns another app may make cards in (a livesites Contact form's).
   const cardTargets = await handleCardTargets(ctx);
   if (cardTargets) return cardTargets;
 

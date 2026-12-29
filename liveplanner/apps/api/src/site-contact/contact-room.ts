@@ -1,4 +1,4 @@
-// The plan room's side of a livesite Contact form's card (plan-room.ts `siteContact`), against the room's own
+// The plan room's side of a livesites Contact form's card (plan-room.ts `siteContact`), against the room's own
 // storage and env. An id nothing has written answers `gone` and stays empty.
 import type { PlanRoom } from '../plan-room/plan-room';
 import { bindStoredPlan, noteWrite } from '../plan-room/plan-room-content';

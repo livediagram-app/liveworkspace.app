@@ -74,16 +74,16 @@ livedesign design view "Brand kit"       # one line per tab: its counts and revi
 
 </AppNote>
 
-<AppNote app="livesite">
+<AppNote app="livesites">
 
 ```bash
-livesite site ls                       # newest first; design and doc work too
-livesite site ls studio                # names, or folder names, containing "studio"
-livesite site ls --archived            # what you put away in Archived
-livesite site ls --trash               # what you deleted, with how long each has left
-livesite folder ls                     # your folders, as paths with their ids
-livesite tab ls "Harbour Studio"       # a site's tabs
-livesite site view "Harbour Studio"    # one line per tab: its counts and revision
+livesites site ls                       # newest first; design and doc work too
+livesites site ls studio                # names, or folder names, containing "studio"
+livesites site ls --archived            # what you put away in Archived
+livesites site ls --trash               # what you deleted, with how long each has left
+livesites folder ls                     # your folders, as paths with their ids
+livesites tab ls "Harbour Studio"       # a site's tabs
+livesites site view "Harbour Studio"    # one line per tab: its counts and revision
 ```
 
 </AppNote>
@@ -121,7 +121,7 @@ A plan's tabs take `outline`, `comments`, `show` and `find`.
 
 </AppNote>
 
-<ForApps app="livedocuments,livedesign,livesite">
+<ForApps app="livedocuments,livedesign,livesites">
 
 `pages` adds a Pages tab's pages<ForApps app="livedocuments"> and articles</ForApps>.
 
@@ -164,11 +164,11 @@ livedesign tab view "Brand kit" --tab Logos --view pages
 
 </AppNote>
 
-<AppNote app="livesite">
+<AppNote app="livesites">
 
 ```bash
-livesite tab view "Harbour Studio"                     # the first tab, as an outline
-livesite tab view "Harbour Studio" --tab Home --view pages
+livesites tab view "Harbour Studio"                     # the first tab, as an outline
+livesites tab view "Harbour Studio" --tab Home --view pages
 ```
 
 </AppNote>
@@ -230,13 +230,13 @@ livedesign schema sticky                       # the element kinds, or one kind'
 
 </AppNote>
 
-<AppNote app="livesite">
+<AppNote app="livesites">
 
 ```bash
-livesite template ls                       # the templates a site or tab can start from
-livesite template view wireframe-website   # one template's outline (--template makes its closest site)
-livesite icon search "message queue"       # icons by name, best match first, for iconId=
-livesite schema sticky                     # the element kinds, or one kind's fields and values
+livesites template ls                       # the templates a site or tab can start from
+livesites template view wireframe-website   # one template's outline (--template makes its closest site)
+livesites icon search "message queue"       # icons by name, best match first, for iconId=
+livesites schema sticky                     # the element kinds, or one kind's fields and values
 ```
 
 </AppNote>

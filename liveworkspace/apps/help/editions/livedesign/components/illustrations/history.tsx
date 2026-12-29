@@ -16,9 +16,9 @@ type Entry = {
   when: string;
 };
 
-// The item's word in the app's history rows: a site in livesite.
+// The item's word in the app's history rows: a site in livesites.
 function entries(): Entry[] {
-  const noun = artApp() === 'livesite' ? 'Site' : 'Design';
+  const noun = artApp() === 'livesites' ? 'Site' : 'Design';
   return [
     { y: 150, who: 'You', colour: 'emerald', what: `${noun} Edited`, when: '14:32' },
     { y: 206, who: 'Sam', colour: 'violet', what: `${noun} Renamed`, when: '11:05' },

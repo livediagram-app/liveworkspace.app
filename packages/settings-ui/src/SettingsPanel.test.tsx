@@ -187,7 +187,7 @@ describe('SettingsPanel', () => {
       '/settings/livedocuments.app',
       '/settings/livehuddle.app',
       '/settings/liveknowledge.app',
-      '/settings/livesite.app',
+      '/settings/livesites.app',
     ]);
     // Account, Apps and Developers; no app has a group of its own.
     expect(headings()).toEqual(['Account', 'Apps', 'Developers']);
@@ -212,7 +212,7 @@ describe('SettingsPanel', () => {
     fireEvent.click(within(apps).getByRole('button', { name: /^Editor/ }));
     expect(pane().querySelector('[data-settings-app-heading]')).toBeNull();
     const guides = within(pane()).getByRole('switch', { name: 'Alignment Guides' });
-    // livesite lays sections out by layout, not by dragging on a canvas, so it has no Alignment Guides.
+    // livesites lays sections out by layout, not by dragging on a canvas, so it has no Alignment Guides.
     expect(marksOf(guides)).toBe(
       'livediagram, liveplanner, livedocuments, livedesign and livehuddle',
     );

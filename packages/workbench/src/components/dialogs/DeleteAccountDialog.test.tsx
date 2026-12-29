@@ -90,7 +90,7 @@ describe('DeleteAccountDialog', () => {
     // Every app's work goes, so every app is named: the five that share the account today.
     expect(
       screen.getByText(
-        /every canvas, plan, document, design, space, knowledgebase and site in livediagram, liveplanner, livedocuments, livedesign, livehuddle, liveknowledge and livesite/,
+        /every canvas, plan, document, design, space, knowledgebase and site in livediagram, liveplanner, livedocuments, livedesign, livehuddle, liveknowledge and livesites/,
       ),
     ).toBeTruthy();
   });

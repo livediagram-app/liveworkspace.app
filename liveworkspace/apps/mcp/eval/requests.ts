@@ -31,7 +31,7 @@ export const ITEMS = [
     id: 'K-hb',
     name: 'Team handbook (knowledgebase)',
   },
-  { app: 'livesite', kind: 'site', id: 'S-bakery', name: 'Bakery website (site)' },
+  { app: 'livesites', kind: 'site', id: 'S-bakery', name: 'Bakery website (site)' },
 ] as const;
 
 const D = { documentId: 'D-checkout' };
@@ -89,7 +89,7 @@ export const REQUESTS: readonly EvalRequest[] = [
   {
     id: 'find-site',
     ask: 'Do I have a website for the bakery?',
-    expect: [e('livesite', 'find_designs', { query: 'bakery' })],
+    expect: [e('livesites', 'find_designs', { query: 'bakery' })],
   },
   {
     id: 'read-diagram',
@@ -114,7 +114,7 @@ export const REQUESTS: readonly EvalRequest[] = [
   {
     id: 'read-site',
     ask: 'Which pages does the Bakery website have?',
-    expect: [e('livesite', 'read_design', BAKERY)],
+    expect: [e('livesites', 'read_design', BAKERY)],
   },
   {
     id: 'kb-ask',
@@ -203,7 +203,7 @@ export const REQUESTS: readonly EvalRequest[] = [
   {
     id: 'make-site',
     ask: 'Build me a website for my photography portfolio.',
-    expect: [e('livesite', 'create_design')],
+    expect: [e('livesites', 'create_design')],
   },
   {
     id: 'make-kb',
@@ -341,27 +341,27 @@ export const REQUESTS: readonly EvalRequest[] = [
   {
     id: 'edit-site',
     ask: 'Add a Contact page to the Bakery website.',
-    expect: [e('livesite', 'change_site', BAKERY)],
+    expect: [e('livesites', 'change_site', BAKERY)],
   },
   {
     id: 'site-section',
     ask: 'Put a testimonials section under the hero on the Bakery website’s home page.',
-    expect: [e('livesite', 'change_site', BAKERY)],
+    expect: [e('livesites', 'change_site', BAKERY)],
   },
   {
     id: 'site-theme',
     ask: 'Give the Bakery website a darker theme with rounder corners.',
-    expect: [e('livesite', 'change_site', BAKERY)],
+    expect: [e('livesites', 'change_site', BAKERY)],
   },
   {
     id: 'site-read',
     ask: 'What pages does the Bakery website have, and is it live?',
-    expect: [e('livesite', 'read_design', BAKERY)],
+    expect: [e('livesites', 'read_design', BAKERY)],
   },
   {
     id: 'site-publish',
     ask: 'Publish the Bakery website.',
-    expect: [e('livesite', 'publish_site', BAKERY)],
+    expect: [e('livesites', 'publish_site', BAKERY)],
   },
   {
     id: 'kb-write',

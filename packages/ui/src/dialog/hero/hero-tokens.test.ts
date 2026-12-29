@@ -85,7 +85,7 @@ describe('the hero header’s colours', () => {
       'livehuddle',
       'liveknowledge',
       'liveplanner',
-      'livesite',
+      'livesites',
       'platform',
     ]);
     for (const { name, light, dark } of [...products, ...siteApps]) {

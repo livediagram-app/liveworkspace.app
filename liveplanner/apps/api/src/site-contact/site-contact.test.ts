@@ -1,5 +1,5 @@
-// A published livesite Contact form's card (docs/specs/015-api/api.md "Internal", POST /api/internal/site-contact):
-// livesite's key, the site owner still an Editor of the whole plan, then one card as the form's.
+// A published livesites Contact form's card (docs/specs/015-api/api.md "Internal", POST /api/internal/site-contact):
+// livesites's key, the site owner still an Editor of the whole plan, then one card as the form's.
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import type { Env } from '../types';
 
@@ -11,7 +11,7 @@ vi.mock('../plan-client', () => ({ planRoom: () => ({ siteContact }) }));
 const { handleSiteContact } = await import('./contact-route');
 const { siteContactCardCreate, sitePerson } = await import('./contact-card');
 
-const env = { LIVEPLANNER_KEY_LIVESITE: 'k-live' } as unknown as Env;
+const env = { LIVEPLANNER_KEY_LIVESITES: 'k-live' } as unknown as Env;
 const BODY = {
   owner: 'u1',
   planId: 'p1',

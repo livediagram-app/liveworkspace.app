@@ -1,5 +1,5 @@
-// POST /api/internal/site-contact (docs/specs/015-api/api.md "Internal"): a published livesite Contact form's card,
-// from livesite's api with its key (LIVEPLANNER_KEY_LIVESITE), never a person's identity. The site's owner must still
+// POST /api/internal/site-contact (docs/specs/015-api/api.md "Internal"): a published livesites Contact form's card,
+// from livesites's api with its key (LIVEPLANNER_KEY_LIVESITES), never a person's identity. The site's owner must still
 // edit the plan whole (the index's grant for them, asked with this app's key): a plan they lost, or one in the Trash,
 // takes nothing. Then the plan's room makes one card in the type and status the site chose.
 //
@@ -23,7 +23,7 @@ const text = (v: unknown, max: number): string => (typeof v === 'string' ? v.sli
 export async function handleSiteContact(request: Request, env: Env): Promise<Response> {
   if (request.method !== 'POST') return methodNotAllowed();
   const sent = (request.headers.get('authorization') ?? '').replace(/^Bearer\s+/i, '');
-  if (!(await matchesServiceKey(sent, serviceKeys(env, 'LIVEPLANNER_KEY_LIVESITE'))))
+  if (!(await matchesServiceKey(sent, serviceKeys(env, 'LIVEPLANNER_KEY_LIVESITES'))))
     return refuse(401, 'unauthorized');
   let body: Record<string, unknown>;
   try {

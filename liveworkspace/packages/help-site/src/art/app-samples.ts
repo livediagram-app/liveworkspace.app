@@ -105,7 +105,7 @@ const SAMPLES: Record<ArtApp, AppSamples> = {
     folders: ['Engineering', 'People'],
     element: 'Heading',
   },
-  livesite: {
+  livesites: {
     work: [
       'Studio Site',
       'Spring Launch',

@@ -23,15 +23,15 @@ stalled package download has no timeout of its own.
 | livedocuments | `livedocuments/`              | `@livedocuments/editor` |
 | livehuddle    | `livehuddle/`                 | `@livehuddle/editor`    |
 | liveknowledge | `liveknowledge/`              | `@liveknowledge/editor` |
-| livesite      | `livesite/`                   | `@livesite/live`        |
+| livesites     | `livesites/`                  | `@livesites/live`       |
 | platform      | `packages/`, `liveworkspace/` |                         |
 
 A group the change never reached runs no jobs. A product forked in-tree before its launch can be **held**
 (`held: true` on its group in `ci-plan.mjs`): its group then runs only when a change touches its folder itself or
 everything runs, never because a shared package it uses changed (its E2E the same way), and none of its Workers
 deploy. No product is held today. livehuddle was held until its launch (Work Tracker #189), liveknowledge until
-2026-11-22 and livesite until its launch change
-([livesite's platform registration](../livesite/docs/specs/016-platform/platform-registration.md) "Launch"), and
+2026-11-22 and livesites until its launch change
+([livesites's platform registration](../livesites/docs/specs/016-platform/platform-registration.md) "Launch"), and
 each now runs, tests, runs its E2E and deploys like any product. The base is the pull request's base, or for a push to
 `main` the commit before it. Everything runs when there is no base to compare with, or when the
 change touches something every workspace leans on without turbo seeing it as theirs: the parts of
@@ -441,7 +441,7 @@ as `@liveworkspace/*` ([structure.md](structure.md), "Getting there, safest firs
 new copies across products** step (`.github/scripts/duplicate-guard.mjs`, also the pre-push hook's first
 step) lists the non-test source files (`.ts`, `.tsx`, `.js`, `.mjs` and the rest) that are byte-identical
 in two or more of `livediagram/`, `liveplanner/`, `livedocuments/`, `livedesign/`, `livehuddle/`,
-`liveknowledge/` and `livesite/`, and
+`liveknowledge/` and `livesites/`, and
 compares them with the committed baseline, `.github/scripts/duplicate-baseline.txt` (the copies that
 existed when it came in, one group per line). It leaves out generated files, each workspace's tool configs
 (`oxlint.config.ts`, `vitest.config.ts` and the like, a few lines over the shared config packages that every
@@ -548,7 +548,7 @@ text around it; an unchanged report writes nothing.
 ## Editor coverage floors
 
 The seven editors (livediagram, liveplanner, livedocuments, livehuddle and liveknowledge's `apps/editor`, livedesign's
-and livesite's `apps/live`) hold most of each product's tests and have no per-file thresholds. Their coverage is held by a
+and livesites's `apps/live`) hold most of each product's tests and have no per-file thresholds. Their coverage is held by a
 ratchet instead: it may never fall, and its floor rises as tests are added.
 
 - **Where it runs:** the `editor-coverage` job in `ci.yml` (**Editor coverage floors**), after the editor
@@ -653,7 +653,7 @@ package (41 s, its thresholds), and a note box already on `main` (85 s, the merg
     place of the related run, so a new function without a test fails here. Measured on a machine at a
     load of 50 on 10 cores: `@liveplanner/items`, the largest (182 test files), 31 s and 57 s of CPU
     time; `@livehuddle/avatar` 24 s; a product's `agent-verbs` 26 s of CPU time. Left to CI, each
-    keeping its related run: every product api (140 to 252 test files, 46 s to 176 s measured before livesite:
+    keeping its related run: every product api (140 to 252 test files, 46 s to 176 s measured before livesites:
     `COVERAGE_ON_CI`), any suite over 200 test files (`COVERAGE_MAX_FILES`: `@liveworkspace/workbench`,
     546), and the editors, whose floors CI checks across three shards. This run judges no speed budget:
     it is `vitest run --coverage` without the `vitest-budgets` rerun, and under coverage `cpuBudgetMs`

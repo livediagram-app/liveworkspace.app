@@ -5,10 +5,10 @@
 import type { ReactNode } from 'react';
 import { artApp, Label } from '@liveworkspace/help-site/art/primitives';
 
-/** The item's word and the address a pass opens on, in the help being built: livesite's items are sites. */
+/** The item's word and the address a pass opens on, in the help being built: livesites's items are sites. */
 export function shareWords(): { noun: string; host: string } {
-  return artApp() === 'livesite'
-    ? { noun: 'Site', host: 'livesite.app' }
+  return artApp() === 'livesites'
+    ? { noun: 'Site', host: 'livesites.app' }
     : { noun: 'Design', host: 'livedesign.app' };
 }
 

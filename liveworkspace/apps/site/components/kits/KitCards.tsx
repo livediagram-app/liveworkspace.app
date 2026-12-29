@@ -9,7 +9,7 @@ import { KITS as ALL_KITS, type KitId } from '@liveworkspace/index-client';
 import { isListedApp } from '@liveworkspace/sites';
 
 // The kits the page offers: each whose every part's app is listed in this build's environment, so a kit that makes
-// something in an app held there (Website Build's livesite Site, in production) is not offered.
+// something in an app held there (Website Build's livesites Site, in production) is not offered.
 export const KITS = ALL_KITS.filter((kit) => kit.parts.every((part) => isListedApp(part.app)));
 import { BrandMark } from '@liveworkspace/brand';
 import { lucideGlyph } from '@liveworkspace/ui';

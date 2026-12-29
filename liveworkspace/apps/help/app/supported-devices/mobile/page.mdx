@@ -5,7 +5,7 @@ import {
   MobileEditor as DocumentsMobileEditor,
   TouchGestures as DocumentsTouchGestures,
 } from '@/editions/livedocuments/components/illustrations/devices';
-import { SitePhoneEditor } from '@/editions/livesite/components/illustrations/editor';
+import { SitePhoneEditor } from '@/editions/livesites/components/illustrations/editor';
 import { MobileEditor as DesignMobileEditor } from '@/editions/livedesign/components/illustrations/devices';
 import { MobileEditor as HuddleMobileEditor } from '@/editions/livehuddle/components/illustrations/devices';
 
@@ -28,7 +28,7 @@ shorter than 500 pixels, so a phone held sideways counts too).
   You can [add it to your Home Screen](/help/account-and-data/phone-notifications/) to open it like
   an app and get phone notifications.{' '}
 </ForApps>
-<ForApps app="livediagram,livedocuments,livedesign,livehuddle,livesite">
+<ForApps app="livediagram,livedocuments,livedesign,livehuddle,livesites">
   The canvas stays the star and everything is reachable with a thumb.{' '}
 </ForApps>
 It is great for
@@ -37,7 +37,7 @@ It is great for
   liveplanner="checking where the work stands, moving a card or two, filling in a form, and following along live"
   livedocuments="viewing a document, making quick edits, and joining a live session on the go"
   livedesign="viewing a design, making quick edits, and joining a live session on the go"
-  livesite="viewing a site, making quick edits, and joining a live session on the go"
+  livesites="viewing a site, making quick edits, and joining a live session on the go"
   livehuddle="viewing a board, making quick edits, and joining a live session on the go"
   all="viewing your work, making quick edits, and following along live"
 />
@@ -68,9 +68,9 @@ Menus open as a sheet from the bottom of the screen; drag it down to close it.
 
 </AppNote>
 
-<ForApps app="livediagram,livedesign,livedocuments,livehuddle,livesite">
+<ForApps app="livediagram,livedesign,livedocuments,livehuddle,livesites">
 
-<ForApps app="livediagram,livedesign,livedocuments,livesite">
+<ForApps app="livediagram,livedesign,livedocuments,livesites">
   A few panels are simplified to fit: they stay where they are rather than being dragged around
   (they start collapsed; tap a panel's header to expand or collapse it).{' '}
 </ForApps>
@@ -78,7 +78,7 @@ The zoom controls' − and + buttons give way to a single **Fit** button, since 
 
 </ForApps>
 
-<ForApps app="livedesign,livedocuments,livesite">
+<ForApps app="livedesign,livedocuments,livesites">
   **Collaborate**, once the tab has a comment or an action, opens as a drawer from the bottom of the
   screen.{' '}
 </ForApps>
@@ -121,7 +121,7 @@ The palette strip, Undo and Redo, and Fit stay where they are.<ForApps app="live
 </Figure>
 
 <Figure
-  app="livesite"
+  app="livesites"
   caption="On a phone the page is drawn on iPhone 17, with the device selector, Pages and the galleries of sections across the top and Style at the bottom right."
 >
   <SitePhoneEditor />
@@ -174,7 +174,7 @@ Your fingers do the work a mouse would on a computer:
   selection box.
 </AppNote>
 
-<AppNote app="livesite">
+<AppNote app="livesites">
   **Pinch** with two fingers to zoom in and out. The canvas draws one frame of the current page, on iPhone 17 to begin with. **Drag** empty
   canvas to move around, and pick another device, such as an iPad or a desktop, from the device selector at the
   left of the toolbar. **Tap**
@@ -226,7 +226,7 @@ A phone has a small screen, no mouse pointer and usually no keyboard, so a few t
       <strong>Spotlight</strong> is
     </>
   }
-  livesite={
+  livesites={
     <>
       <strong>Spotlight</strong> is
     </>
@@ -238,7 +238,7 @@ A phone has a small screen, no mouse pointer and usually no keyboard, so a few t
   }
 />
 reserved for larger screens, and **UI Scale** is desktop only
-<ForApps app="livediagram,livedesign,livesite">, as is **the Map**</ForApps>.
+<ForApps app="livediagram,livedesign,livesites">, as is **the Map**</ForApps>.
 
 </ForApps>
 

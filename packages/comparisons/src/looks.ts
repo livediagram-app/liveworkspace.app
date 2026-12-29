@@ -186,7 +186,7 @@ export const COMPETITOR_LOOK: Record<string, CompetitorLook> = {
     glyph: 'text-indigo-700 dark:text-indigo-300',
   },
 
-  // livesite's: site builders, each drawn as what it is (building blocks for a visual builder with a CMS, layers for
+  // livesites's: site builders, each drawn as what it is (building blocks for a visual builder with a CMS, layers for
   // a design-led builder, a page template for an all-in-one builder that starts from one, a shop front for an
   // all-in-one builder with commerce and an app market).
   webflow: {

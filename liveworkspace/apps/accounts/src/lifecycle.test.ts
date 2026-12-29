@@ -106,7 +106,7 @@ describe('the welcome', () => {
     // The count follows the apps one account signs in to, never a number typed in the copy.
     expect(sent[0]!.text).toContain(`signs you in to ${appCountWord(LISTED)} apps`);
     expect(appCountWord()).toBe('seven');
-    // livesite is held in production (HELD_IN_PRODUCTION): production's welcome counts six.
+    // livesites is held in production (HELD_IN_PRODUCTION): production's welcome counts six.
     expect(appCountWord(LISTED)).toBe('six');
     expect(appCountWord(12)).toBe('12');
     // The welcome carries no opt-out: nothing could have been turned off yet.

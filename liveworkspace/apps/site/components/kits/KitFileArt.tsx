@@ -172,7 +172,7 @@ const LOOKS: Record<App, () => ReactNode> = {
   livedesign: Wireframe,
   livehuddle: Room,
   liveknowledge: Page,
-  livesite: Site,
+  livesites: Site,
 };
 
 /** One part's first look, on its app's wash. */

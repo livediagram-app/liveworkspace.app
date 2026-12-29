@@ -71,9 +71,9 @@ export const KITS: readonly Kit[] = [
     parts: [
       { slot: 'board', app: 'liveplanner', template: 'kanban', name: 'Build Board' },
       { slot: 'wireframes', app: 'livedesign', template: 'wireframe-website', name: 'Wireframes' },
-      // The website the wireframes become (kits.md "The catalogue"): livesite's Shiftwell site template, a whole
+      // The website the wireframes become (kits.md "The catalogue"): livesites's Shiftwell site template, a whole
       // product site (features, pricing, customers, contact) that opens as a site, not on Start a Site.
-      { slot: 'site', app: 'livesite', template: 'saas', name: 'Site' },
+      { slot: 'site', app: 'livesites', template: 'saas', name: 'Site' },
       { slot: 'brief', app: 'livedocuments', template: 'article', name: 'Site Brief' },
     ],
   },

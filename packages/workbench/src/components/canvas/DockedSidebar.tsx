@@ -1,12 +1,12 @@
 'use client';
 
-// A sidebar docked down one side of the canvas (docs/specs/007-editor/pages-mode.md "Contents", livesite's site-editor.md
+// A sidebar docked down one side of the canvas (docs/specs/007-editor/pages-mode.md "Contents", livesites's site-editor.md
 // "Joined to the corners"): opaque, flush against its side and down to the canvas's foot, its inner top corner
 // rounded and a soft shadow on its inner edge. Joined, it rises to the canvas's top and its first `top` px are the
 // corner card's row (the menu box at the left, the Share card at the right), drawn over it, so the two read as one
 // surface. It slides in from its side as it docks, and simply appears under reduced motion.
 //
-// livedocuments' and livedesign's Contents (PageContentsSidebar) and livesite's Pages sidebar and right panel all draw
+// livedocuments' and livedesign's Contents (PageContentsSidebar) and livesites's Pages sidebar and right panel all draw
 // through this, so the joined treatment is one piece, mirrored for the right.
 import type { CSSProperties, ReactNode, Ref } from 'react';
 import { toSurfacePx, uiScaleStyle } from '../../lib/ui-scale';

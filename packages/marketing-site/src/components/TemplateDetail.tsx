@@ -67,7 +67,7 @@ export function TemplateDetail({
   /** The templates' photographs, for a product whose templates are pictured rather than drawn: the hero's `Preview`
    *  then stands on a plain plate (never re-lit in dark), and every other picture is the photograph. */
   pictureOf?: TemplatePictureOf;
-  /** What the template holds, after About (livesite's pages and sections). */
+  /** What the template holds, after About (livesites's pages and sections). */
   inside?: ReactNode;
 }) {
   const category = page.categories[0];

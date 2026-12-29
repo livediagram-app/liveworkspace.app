@@ -41,7 +41,7 @@ export function exportTabDialogFrame<F extends string>({
   cards: readonly FormatCardCopy<F>[];
   onPick: (kind: F) => void;
   FormatIcon: ComponentType<{ kind: F }>;
-  // A line under the grid, for what the grid leaves out and why (livesite's site tab: no SVG).
+  // A line under the grid, for what the grid leaves out and why (livesites's site tab: no SVG).
   footnote?: ReactNode;
 }): ReactElement {
   return (

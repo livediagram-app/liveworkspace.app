@@ -27,7 +27,7 @@ const LABELS: Record<AppTourSite, string> = {
 
 // An app whose tour is not cut yet shows a drawing of its work in the tour's place, until it is.
 export const SCENES: Partial<Record<string, ReactNode>> = {
-  livesite: <SiteScene />,
+  livesites: <SiteScene />,
 };
 
 const hasTour = (name: string): name is AppTourSite => name in TOURS;

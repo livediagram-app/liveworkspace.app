@@ -182,7 +182,7 @@ describe('scope words', () => {
           'livedesign',
           'livehuddle',
           'liveknowledge',
-          'livesite',
+          'livesites',
         ],
         'all',
       ),

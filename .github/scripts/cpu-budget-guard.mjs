@@ -55,7 +55,7 @@ const PRODUCTS = [
   'livedesign',
   'livehuddle',
   'liveknowledge',
-  'livesite',
+  'livesites',
 ];
 
 /**

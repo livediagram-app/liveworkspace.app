@@ -37,7 +37,7 @@ const EVERY_APP: readonly SiteId[] = [
   'livedesign.app',
   'livehuddle.app',
   'liveknowledge.app',
-  'livesite.app',
+  'livesites.app',
 ];
 
 export const TOGETHER: readonly TogetherCard[] = [
@@ -51,7 +51,7 @@ export const TOGETHER: readonly TogetherCard[] = [
       'livedesign.app',
       'livehuddle.app',
       'liveknowledge.app',
-      'livesite.app',
+      'livesites.app',
     ],
     to: ['liveplanner.app'],
     link: {
@@ -111,7 +111,7 @@ export const TOGETHER: readonly TogetherCard[] = [
       'livedocuments.app',
       'livedesign.app',
       'liveknowledge.app',
-      'livesite.app',
+      'livesites.app',
     ],
     link: {
       kind: 'help',
@@ -130,7 +130,7 @@ export const TOGETHER: readonly TogetherCard[] = [
       'livedocuments.app',
       'livedesign.app',
       'liveknowledge.app',
-      'livesite.app',
+      'livesites.app',
     ],
     to: ['livehuddle.app'],
     link: {
@@ -202,7 +202,7 @@ const SUITE_ORDER: readonly string[] = ['ask-ai', 'automations', 'start-a-projec
 export const PRODUCT_HANDOFF_LIMIT = 5;
 
 // A card as this build's environment shows it: an app held there (HELD_IN_PRODUCTION in @liveworkspace/sites) left out
-// of its ends, but for `own`, the product whose page it is (livesite's own landing page names livesite). A card left
+// of its ends, but for `own`, the product whose page it is (livesites's own landing page names livesites). A card left
 // with nothing to come from is not shown.
 function listedCard(card: TogetherCard, own?: SiteId): TogetherCard | null {
   const shows = (id: SiteId) => id === own || isListedApp(id);

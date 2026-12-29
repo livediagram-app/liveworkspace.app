@@ -31,7 +31,7 @@ const ALL_APPS: readonly HelpApp[] = [
   'livedesign',
   'livehuddle',
   'liveknowledge',
-  'livesite',
+  'livesites',
 ];
 
 const SEND_TO: WorkbenchHelpArticle = {
@@ -41,7 +41,7 @@ const SEND_TO: WorkbenchHelpArticle = {
   apps: ['livediagram', 'livedocuments', 'livedesign', 'liveknowledge'],
 };
 
-// livesite's help holds none of the canvas, tab or Send To articles: a site is pages and sections, one tab.
+// livesites's help holds none of the canvas, tab or Send To articles: a site is pages and sections, one tab.
 const CANVAS_APPS: readonly HelpApp[] = ['livediagram', 'livedocuments', 'livedesign'];
 
 const DATA_ELEMENTS: WorkbenchHelpArticle = {
@@ -130,7 +130,7 @@ export const WORKBENCH_HELP = {
       path: 'collaboration/send-to-plan',
       title: 'Learn about Send to Plan',
       description: 'Turn what you are reading into cards on a plan.',
-      apps: ALL_APPS.filter((app) => app !== 'livesite'),
+      apps: ALL_APPS.filter((app) => app !== 'livesites'),
     },
   ],
   sendToKnowledge: [

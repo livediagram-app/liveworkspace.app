@@ -367,14 +367,14 @@ Each app's spec holds its own tables; in short:
 | livedocuments | Version Named, Version Restored, Agent Made Changes | Name This Version, Restore a Version, Add a Tab from a Template              |
 | livedesign    | Component Changed, Agent Made Changes               | Add a Tab from a Template                                                    |
 | livehuddle    | Someone Arrived, Everyone Left, Suggestion Dropped  | Clear the Suggestion Box, Add a Tab from a Template                          |
-| livesite      | Agent Made Changes                                  | none: Add a Tab from a Template is not available (a site has one tab)        |
+| livesites     | Agent Made Changes                                  | none: Add a Tab from a Template is not available (a site has one tab)        |
 
 Each app also ships its own **Templates** (ready-made rules, opened in the builder to finish and save) and the
 pictures on its trigger and step tiles.
 
 ### A step an app no longer offers
 
-An app may stop offering a step its rules could once hold (livesite, a site of one tab, offers no Add a Tab from a
+An app may stop offering a step its rules could once hold (livesites, a site of one tab, offers no Add a Tab from a
 Template). It names the step and says why (`unavailableSteps` in its kinds), and a rule saved before still holding
 one:
 

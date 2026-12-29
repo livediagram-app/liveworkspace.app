@@ -27,14 +27,14 @@ import * as livedocuments from './livedocuments';
 import * as livehuddle from './livehuddle';
 import * as liveknowledge from './liveknowledge';
 import * as liveplanner from './liveplanner';
-import * as livesite from './livesite';
+import * as livesites from './livesites';
 import { ORDER as livedesignOrder } from './order/livedesign';
 import { ORDER as livediagramOrder } from './order/livediagram';
 import { ORDER as livedocumentsOrder } from './order/livedocuments';
 import { ORDER as livehuddleOrder } from './order/livehuddle';
 import { ORDER as liveknowledgeOrder } from './order/liveknowledge';
 import { ORDER as liveplannerOrder } from './order/liveplanner';
-import { ORDER as livesiteOrder } from './order/livesite';
+import { ORDER as livesitesOrder } from './order/livesites';
 import { sharedArticles } from './shared';
 
 export { HELP_REDIRECTS, redirectFor, type HelpRedirect } from './redirects';
@@ -47,7 +47,7 @@ export const APP_CATALOGUES: Record<AppId, AppCatalogue> = {
   livedesign,
   livehuddle,
   liveknowledge,
-  livesite,
+  livesites,
 };
 
 /** Each app's reading order, by article path. */
@@ -58,7 +58,7 @@ export const APP_READING_ORDERS: Record<AppId, readonly string[]> = {
   livedesign: livedesignOrder,
   livehuddle: livehuddleOrder,
   liveknowledge: liveknowledgeOrder,
-  livesite: livesiteOrder,
+  livesites: livesitesOrder,
 };
 
 /** Every article, each path once, in All Apps' reading order (the apps' orders merged in registry order). */

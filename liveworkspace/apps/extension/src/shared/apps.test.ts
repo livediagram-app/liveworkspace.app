@@ -16,7 +16,7 @@ describe('apps', () => {
   it('lists the seven apps with their words and nouns', () => {
     expect(APPS).toHaveLength(7);
     expect(appWord('livediagram')).toBe('diagram');
-    expect(appWord('livesite')).toBe('site');
+    expect(appWord('livesites')).toBe('sites');
     expect(typeof appNoun('liveplanner')).toBe('string');
   });
 

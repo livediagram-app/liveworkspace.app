@@ -25,7 +25,7 @@ export const COMMANDS = [
   'livedocuments',
   'livedesign',
   'liveknowledge',
-  'livesite',
+  'livesites',
 ];
 
 const source = JSON.parse(await readFile(join(app, 'package.json'), 'utf8'));

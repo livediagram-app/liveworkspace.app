@@ -21,7 +21,7 @@ export const ICON_ART_ALLOWLIST = [
   '**/components/feature-art/**',
   '**/components/hero-editor-window.tsx',
   '**/components/hero-illustration-glyphs.tsx',
-  // livesite's editor scenes and the example sites they build (livesite/apps/marketing).
+  // livesites's editor scenes and the example sites they build (livesites/apps/marketing).
   '**/components/site-scene/**',
   '**/components/site-mock/**',
   // A template page's About scenes: the pointer pressing Use this template (packages/marketing-site).

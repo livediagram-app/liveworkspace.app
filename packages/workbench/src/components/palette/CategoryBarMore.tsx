@@ -20,7 +20,7 @@ import {
 // The category bar's More (docs/specs/007-editor/toolbar-layout.md "The strip's room"): the categories a strip too
 // narrow for its room folds away (useBarFold), behind one button at the bar's end, drawn as a category button is.
 // A press lists them; choosing one opens its flyout under More, which stays lit while it is open, as a category's
-// own button does. An editor may keep categories in More for good, in named groups (livesite's Connected and Saved,
+// own button does. An editor may keep categories in More for good, in named groups (livesites's Connected and Saved,
 // each a `section` heading its first row), with a count on a row; and name More while its bar names its categories.
 
 export const MORE_CATEGORIES_LABEL = 'More';
@@ -36,7 +36,7 @@ export type FoldedCategory = {
   icon: ReactNode;
   // A group this category heads in More's list (it and the ones after it, until the next): a rule and the name.
   section?: string | undefined;
-  // A count at the row's end (livesite's Saved).
+  // A count at the row's end (livesites's Saved).
   count?: number | undefined;
 };
 

@@ -11,7 +11,7 @@ const THEME_CSS: Partial<Record<BrandApp, string>> = {
   livedesign: '../../../livedesign/packages/tailwind-config/theme.css',
   livehuddle: '../../../livehuddle/packages/tailwind-config/theme.css',
   liveknowledge: '../../../liveknowledge/packages/tailwind-config/theme.css',
-  livesite: '../../../livesite/packages/tailwind-config/theme.css',
+  livesites: '../../../livesites/packages/tailwind-config/theme.css',
 };
 
 /** The `--color-brand-*` declarations of the stylesheet's `@theme` block, keyed by step. */
@@ -54,9 +54,9 @@ describe('liveknowledge', () => {
   });
 });
 
-describe('livesite', () => {
+describe('livesites', () => {
   it('is cyan: accent 500, deep 700 and light 400 as the site row has them, the lockup a step lighter on light', () => {
-    const { ramp, lockup, palettes } = BRAND_APPS.livesite;
+    const { ramp, lockup, palettes } = BRAND_APPS.livesites;
     expect([ramp[500], ramp[700], ramp[400]]).toEqual(['#06b6d4', '#155e75', '#22d3ee']);
     expect(lockup.light.accent).toBe(ramp[600]);
     expect(lockup.dark.accent).toBe(ramp[400]);

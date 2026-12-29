@@ -252,7 +252,7 @@ export function DeleteAccountDialog({
                 <li>
                   every canvas, plan, document, design, space, knowledgebase and site in
                   livediagram, liveplanner, livedocuments, livedesign, livehuddle, liveknowledge and
-                  livesite, including the Trash
+                  livesites, including the Trash
                 </li>
                 <li>your folders, settings and API tokens</li>
                 <li>any team you run on your own</li>

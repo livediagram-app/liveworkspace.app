@@ -127,7 +127,7 @@ describe('the corner card’s compact call', () => {
   });
 });
 
-describe('the corner card joined to a right panel (livesite site-editor.md "Joined to the corners")', () => {
+describe('the corner card joined to a right panel (livesites site-editor.md "Joined to the corners")', () => {
   it('stands alone with nothing beneath it, and heads the panel at its width once joined', () => {
     const { container, rerender } = render(card(false));
     const own = container.querySelector<HTMLElement>('[data-corner-actions]')!;

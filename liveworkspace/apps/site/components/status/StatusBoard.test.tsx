@@ -52,7 +52,7 @@ async function render(fetchImpl: typeof fetch) {
 const row = (id: string) => host!.querySelector(`[data-service="${id}"]`);
 
 describe('StatusBoard', () => {
-  // Production's page (the board here) leaves out livesite, held there (integrating-an-app.md "Held in production
+  // Production's page (the board here) leaves out livesites, held there (integrating-an-app.md "Held in production
   // only"): seven groups.
   it('lists every service group, each under its own name', async () => {
     await render(fetchWhere(/$^/));

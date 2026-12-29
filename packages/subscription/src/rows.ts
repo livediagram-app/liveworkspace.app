@@ -26,7 +26,7 @@ export const ROW_APPS = [
   'livedesign',
   'livehuddle',
   'liveknowledge',
-  'livesite',
+  'livesites',
 ] as const;
 /** An app a row applies to: each one's logo is drawn beside the row (owner, 2026-11-22: never liveworkspace's). */
 export type RowApp = (typeof ROW_APPS)[number];
@@ -155,11 +155,11 @@ export const LIMIT_ROWS: readonly LimitRow[] = [
     key: 'customDomains',
     label: 'Custom Domains',
     group: 'Publishing',
-    apps: ['livesite'],
+    apps: ['livesites'],
     info: [
       'Publish a site at your own domain, such as www.example.com.',
       'HTTPS turns on by itself once the DNS record is found.',
-      'Your free livesite address keeps working and sends visitors to it.',
+      'Your free livesites address keeps working and sends visitors to it.',
     ],
     unit: 'included',
   },

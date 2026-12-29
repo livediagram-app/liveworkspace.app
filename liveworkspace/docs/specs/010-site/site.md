@@ -3,7 +3,7 @@
 liveworkspace.app is one static website. Every page is in it: the front door that says what
 liveworkspace is and sends people on to the app that fits their work, the public telemetry
 dashboard, and the sign-in, registration and consent pages every app sends people to. The apps
-(livediagram.app, liveplanner.app, livedocuments.app, livedesign.app, livehuddle.app, liveknowledge.app, livesite.app) each keep their own marketing site for the
+(livediagram.app, liveplanner.app, livedocuments.app, livedesign.app, livehuddle.app, liveknowledge.app, livesites.app) each keep their own marketing site for the
 detail.
 
 ```
@@ -191,7 +191,7 @@ moves between them, and the one account that joins them.
    columns, each opening the tour at its start; under them, across the band, the tour in words (the transcript,
    closed: [tours](../006-media/tours.md) "Transcripts and captions"). Beside the words (under them below `lg`), **the
    orbit** (`components/landing/HubArt.tsx`): the platform's prism in a disc at the centre, and every listed app's prism
-   (seven since livesite) evenly spaced on one ring round it, clockwise from the top in the order work moves through them,
+   (seven since livesites) evenly spaced on one ring round it, clockwise from the top in the order work moves through them,
    each joined to the centre by a dashed line in its accent with a slow current along it. Each app is a tile with
    its prism, its name under it ("live" in its colour), and what it makes ("Boards · sheets · forms") shown on hover
    or focus; each is a link to its site that lifts and rings in its accent on hover. Two people are at work on the
@@ -231,12 +231,12 @@ moves between them, and the one account that joins them.
    To assistive tech and AI tools the preview is a figure whose caption is a line on what the tour shows (the
    `label` in `Apps.tsx`). From `lg` the tour takes the wider column, alternating sides from app to app; below `lg`
    it sits between the summary and the three things it does, its box reserved so nothing shifts.
-   An app with no tour yet (livesite, until its own is cut) shows its scene in the same place, a figure drawn as the
+   An app with no tour yet (livesites, until its own is cut) shows its scene in the same place, a figure drawn as the
    front door's browser windows are (`components/landing/SiteScene.tsx`, through `SCENES` in `Apps.tsx`): its editor
-   with one site's home page at Desktop 1280 and Phone 390 (Harbour & Hearth, the bakery the livesite marketing site
+   with one site's home page at Desktop 1280 and Phone 390 (Harbour & Hearth, the bakery the livesites marketing site
    builds too, down to its order band), a heading selected and a collaborator's cursor, every word
    drawn rather than written and the window named once for assistive tech. It has no video, transcript or
-   `VideoObject`, and `apps-tours.test.tsx` holds livesite to being the one app waiting for its tour.
+   `VideoObject`, and `apps-tours.test.tsx` holds livesites to being the one app waiting for its tour.
    Every logo is the app's own UI package `Brand`, with its hover
    shimmer, "live" in the app's deep shade on light and its own 400 on dark, which reads at AA on a dark card where its 500
    accent does not (`components/landing/AppLogo.tsx`). The three things are each app's headline features as it stands (livediagram's workshops, liveplanner's
@@ -398,7 +398,7 @@ merchant of record), Where Your Data Is Kept (no region is pinned, so transfers 
 Your Data (the lawful bases) and Your Rights (how each is exercised, and the ICO). The terms gained Paid Plans, saying
 only what the code and [subscription.md](../019-subscription/subscription.md) do (monthly, tax included, Stripe the
 seller, cancel at the period's end, 7 days of grace, per member with 3 at least, no trial, nothing deleted on a
-downgrade but history older than the tier keeps). livesite's published sites (2026-12-20, from livesite/docs/specs/040-publishing: abuse.md and hosting.md) are in both:
+downgrade but history older than the tier keeps). livesites's published sites (2026-12-20, from livesites/docs/specs/040-publishing: abuse.md and hosting.md) are in both:
 the terms say a published site is its owner's public content, that publishing at a lasting address needs an account,
 what a free address may not ask for, the Report page, holds and takedown; the privacy policy says a published site sets
 no cookies, runs no analytics and loads no third-party fonts, that its forms are liveplanner forms, and what a report
@@ -421,12 +421,12 @@ sentence is that calls are never recorded, and livehuddle's "Relayed, never reco
 The terms have a Calls section saying the same in a sentence, and that calls may be limited to audio or paused (the
 [calls kill switch](../../../../livehuddle/docs/specs/016-platform/calls-kill-switch.md)). Every app is MIT-licensed, and the terms say so app by app. Wherever
 either page names all the apps (each page's description, the terms' opening and The software), it names every listed
-app, seven today (livediagram, liveplanner, livedocuments, livedesign, livehuddle, liveknowledge and livesite), and so do the site's own
+app, seven today (livediagram, liveplanner, livedocuments, livedesign, livehuddle, liveknowledge and livesites), and so do the site's own
 description (`app/layout.tsx`) and its install manifest; `app/app-lists.test.ts` fails when a listed app is missing from
-any of them. Each listed app has its own part under App by app, if only to say it does nothing beyond the rest. livesite's
-part, in both pages, says that a site its owner publishes (at `<name>.livesite.app`) is public web content its owner
+any of them. Each listed app has its own part under App by app, if only to say it does nothing beyond the rest. livesites's
+part, in both pages, says that a site its owner publishes (at `<name>.livesites.app`) is public web content its owner
 is responsible for, that anyone can report one, and that one may be taken down
-([livesite's platform registration](../../../../livesite/docs/specs/016-platform/platform-registration.md)). A
+([livesites's platform registration](../../../../livesites/docs/specs/016-platform/platform-registration.md)). A
 sentence about a feature only some apps have (Image search: every app, but in liveplanner only its Forms builder) names just those. Both share
 `components/LegalPage.tsx`, and their date and contact form are in `lib/legal.ts`. Change them when what an app stores or who it uses changes.
 The privacy policy's Security section and the terms' Acceptable use send a vulnerability to the private advisory
@@ -966,7 +966,7 @@ Explorer does.
 - **The kits** are poster cards, one per kit of the catalogue, in its order. Each card opens with a picture of its
   files (`KitFileArt`): a small first look at each part (a board for liveplanner, boxes and arrows for livediagram, a
   page for livedocuments, a wireframe for livedesign, a room for livehuddle, a published page in a browser for
-  livesite) in its app's colours, fanned out over a
+  livesites) in its app's colours, fanned out over a
   wash of those colours. Under it: the kit's title with a tick, its line, and a foot of the parts' app logos (their
   Living Prisms) and how many files ("4 files"); the parts' names are read out with the card. The cards are one
   radio group ("Kit"): pressing a card chooses it, its border and a tick in the deep shade of liveworkspace's accent;

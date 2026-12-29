@@ -89,7 +89,7 @@ describe('the kits and the setup', () => {
     expect(within(setup).getByText('4 files, 12 connections')).toBeTruthy();
     const website = within(group).getAllByRole('radio')[3]!;
     expect(website.textContent).toContain(
-      'Build Board in liveplanner, Wireframes in livedesign, Site in livesite, Site Brief in livedocuments',
+      'Build Board in liveplanner, Wireframes in livedesign, Site in livesites, Site Brief in livedocuments',
     );
     fireEvent.click(website);
     expect(within(setup).getByText('4 files, 12 connections')).toBeTruthy();
@@ -223,7 +223,7 @@ describe('a run', () => {
     ]);
     expect(within(tiles[0]!).getByText('Plan in liveplanner')).toBeTruthy();
     expect(within(tiles[1]!).getByText('Design in livedesign')).toBeTruthy();
-    expect(within(tiles[2]!).getByText('Site in livesite')).toBeTruthy();
+    expect(within(tiles[2]!).getByText('Site in livesites')).toBeTruthy();
     // The part's own name leads the tile, whole, wrapping to two lines before any ellipsis; the project's name is in
     // each Open's label rather than crowding the part's.
     const name = within(tiles[0]!).getByText('Build Board');

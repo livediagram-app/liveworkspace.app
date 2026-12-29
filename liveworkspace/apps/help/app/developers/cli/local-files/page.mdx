@@ -60,12 +60,12 @@ livedesign push docs/shop.livedesign.json          # send back each tab whose el
 
 </AppNote>
 
-<AppNote app="livesite">
+<AppNote app="livesites">
 
 ```bash
-livesite pull "Shop" --to docs --svg      # docs/shop.livesite.json, plus an SVG per tab
+livesites pull "Shop" --to docs --svg      # docs/shop.livesites.json, plus an SVG per tab
 # edit the file however you like
-livesite push docs/shop.livesite.json     # send back each tab whose elements changed
+livesites push docs/shop.livesites.json     # send back each tab whose elements changed
 ```
 
 </AppNote>
@@ -123,10 +123,10 @@ livedesign export --all --to backup --format json,svg,png
 
 </AppNote>
 
-<AppNote app="livesite">
+<AppNote app="livesites">
 
 ```bash
-livesite export --all --to backup --format json,svg,png
+livesites export --all --to backup --format json,svg,png
 ```
 
 </AppNote>
@@ -181,12 +181,12 @@ livedesign tab render "Brand kit" --page 2 --png logo.png   # one page on its ow
 
 </AppNote>
 
-<AppNote app="livesite">
+<AppNote app="livesites">
 
 ```bash
-livesite tab render "Harbour Studio" --png site.png
-livesite tab render "Harbour Studio" --svg site.svg
-livesite tab render "Harbour Studio" --page 2 --png about.png   # one page on its own
+livesites tab render "Harbour Studio" --png site.png
+livesites tab render "Harbour Studio" --svg site.svg
+livesites tab render "Harbour Studio" --page 2 --png about.png   # one page on its own
 ```
 
 </AppNote>
@@ -199,7 +199,7 @@ livesite tab render "Harbour Studio" --page 2 --png about.png   # one page on it
 
 </AppNote>
 
-<AppNote app="livedesign,livesite">
+<AppNote app="livedesign,livesites">
 
 `--page` draws one page of a Pages tab on its own, at its own size, named by its place, id or name. Without `--page`, `tab render` draws the whole tab.
 

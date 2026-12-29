@@ -192,7 +192,7 @@ type PlanRoomClient = {
   // One message to one of the plan's board addresses (docs/specs/026-plan/email-to-board.md), or the news that one
   // was dropped. An id nothing has written answers `gone` and stays empty.
   emailIntake(delivery: IntakeDelivery): Promise<IntakeOutcome>;
-  // A livesite Contact form's card (docs/specs/015-api/api.md "Internal"). An id nothing has written answers `gone`.
+  // A livesites Contact form's card (docs/specs/015-api/api.md "Internal"). An id nothing has written answers `gone`.
   siteContact(delivery: SiteContactDelivery): Promise<SiteContactOutcome>;
 };
 

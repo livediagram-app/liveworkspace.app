@@ -10,7 +10,7 @@ export type BrandApp =
   | 'livedesign'
   | 'livehuddle'
   | 'liveknowledge'
-  | 'livesite';
+  | 'livesites';
 
 export type BrandIdentity = {
   // The wordmark after "live".
@@ -285,10 +285,10 @@ export const BRAND_APPS: Record<BrandApp, BrandIdentity> = {
       950: '#1a2e05',
     },
   },
-  // Cyan (livesite/docs/specs/016-platform/platform-registration.md "Brand"): its editor and sites paint with it
-  // through @livesite/tailwind-config.
-  livesite: {
-    word: 'site',
+  // Cyan (livesites/docs/specs/016-platform/platform-registration.md "Brand"): its editor and sites paint with it
+  // through @livesites/tailwind-config.
+  livesites: {
+    word: 'sites',
     // Cyan into teal-blue.
     palettes: {
       light: {

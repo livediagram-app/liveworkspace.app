@@ -142,7 +142,7 @@ Offline) it publishes `{ badges, open(tool) }` through `usePublishToolGate` (too
 reads `useToolGate()`: with no walkthroughs available and a gate set, it publishes its row badged with `gate.badges`,
 `inPlace`, its press `gate.open('walkthroughs')`, which shows the item rows' `SignInDialog` for Walkthroughs. A sync
 that passes asks `requestToolsView('walkthroughs')` (FM7), so Tools opens at the real row once it publishes.
-`GatedTool` is `'walkthroughs' | 'publish'`: livesite's `GatedPublishPill` calls `gate.open('publish')` on an Offline
+`GatedTool` is `'walkthroughs' | 'publish'`: livesites's `GatedPublishPill` calls `gate.open('publish')` on an Offline
 site; a sync that passes opens nothing, as the real Publish pill replaces it.
 
 FM11. History's avatars (owner, 2026-11-17). Every entry's disc (`PersonAvatar`, packages/explorer HistoryParts.tsx)

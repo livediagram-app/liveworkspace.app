@@ -86,9 +86,9 @@ export type EditorCornerActionsProps = {
   call?: ReactNode;
   // The open item's name, for the phone's Apps drawer (phone-apps-drawer.md), which stands in for this card there.
   itemName?: ItemName;
-  // Who is here (livesite's presence avatars), first in the card.
+  // Who is here (livesites's presence avatars), first in the card.
   presence?: ReactNode;
-  // The screen width of a panel docked down the canvas's right beneath the card (livesite's right panel,
+  // The screen width of a panel docked down the canvas's right beneath the card (livesites's right panel,
   // site-editor.md "Joined to the corners"): the card heads it as its top row, its own frame giving way to the
   // panel's surface and its buttons right aligned across the panel's width, as the menu box heads a docked Contents.
   joinedWidth?: number;
@@ -203,7 +203,7 @@ function CornerCard({
             ? joinedCrowded(el, joinedMenuCardWidth(joinedWidth, scale))
             : false;
       }
-      // Joined, the card is the panel's width whatever it holds: its names stay unless they do not fit in it (livesite's
+      // Joined, the card is the panel's width whatever it holds: its names stay unless they do not fit in it (livesites's
       // Publish, Share and Sign In in a 300 px panel squeezed Share's glyph), judged while they show.
       const next = joined ? crowded.current : cornerCardCompact(wide.current);
       if (next === compact) return;

@@ -3,7 +3,7 @@ import { cleanup, render } from '@testing-library/react';
 import { afterEach, describe, expect, it } from 'vitest';
 import { DockedSidebar } from './DockedSidebar';
 
-// The docked sidebar every editor shares (Contents, livesite's Pages and right panel): flush to its side, its inner
+// The docked sidebar every editor shares (Contents, livesites's Pages and right panel): flush to its side, its inner
 // top corner rounded, joined to the corner card above it by a band of that card's height.
 afterEach(cleanup);
 

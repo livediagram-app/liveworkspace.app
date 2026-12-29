@@ -42,7 +42,7 @@ export function SharePassesDialog() {
     {
       title: 'Participant',
       blurb:
-        artApp() === 'livesite'
+        artApp() === 'livesites'
           ? "Looks at every page and comments. Can't change it."
           : "Adds stickies, text and pictures. Can't reshape it.",
       tile: 'fill-teal-600',

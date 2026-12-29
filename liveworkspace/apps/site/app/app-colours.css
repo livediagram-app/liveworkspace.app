@@ -191,8 +191,8 @@
   --color-brand-950: #1d280e;
 }
 
-[data-explorer-app='livesite'],
-[data-community-app='livesite'] {
+[data-explorer-app='livesites'],
+[data-community-app='livesites'] {
   --color-brand-50: #ecfeff;
   --color-brand-100: #cffafe;
   --color-brand-200: #a5f3fc;
@@ -205,8 +205,8 @@
   --color-brand-900: #0f4054;
   --color-brand-950: #083344;
 }
-.dark [data-explorer-app='livesite'],
-.dark [data-community-app='livesite'] {
+.dark [data-explorer-app='livesites'],
+.dark [data-community-app='livesites'] {
   --color-brand-50: #e7f5f8;
   --color-brand-100: #cceaf0;
   --color-brand-200: #a0d7e1;

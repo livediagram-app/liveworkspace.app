@@ -51,8 +51,8 @@ export const COMMUNITY_APP_WORDS: Record<CommunityApp, CommunityWords> = {
     showcases: 'knowledgebases',
     cover: 'first page',
   },
-  'livesite.app': {
-    product: 'livesite',
+  'livesites.app': {
+    product: 'livesites',
     noun: 'site',
     nouns: 'sites',
     showcase: 'site',

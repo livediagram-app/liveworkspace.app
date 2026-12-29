@@ -191,7 +191,7 @@ export function lapsedChanges(summary: SubscriptionSummary, had: PaidTier): Laps
           },
         ]
       : []),
-    // livesite's custom domains stay live: only adding a new one waits (livesite/docs/specs/040-publishing/
+    // livesites's custom domains stay live: only adding a new one waits (livesites/docs/specs/040-publishing/
     // custom-domains.md "Pro"). Left out where the tier still has them.
     ...(summary.limits.customDomains === false
       ? [

@@ -27,7 +27,7 @@ const PRODUCTION = [
   'https://www.livedesign.app',
   'https://www.livehuddle.app',
   'https://www.liveknowledge.app',
-  'https://www.livesite.app',
+  'https://www.livesites.app',
   'https://www.liveworkspace.app',
 ];
 const STAGING = [
@@ -37,7 +37,7 @@ const STAGING = [
   'https://staging.livedesign.app',
   'https://staging.livehuddle.app',
   'https://staging.liveknowledge.app',
-  'https://staging.livesite.app',
+  'https://staging.livesites.app',
   'https://staging.liveworkspace.app',
 ];
 

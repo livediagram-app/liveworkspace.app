@@ -31,7 +31,7 @@ const manifest: HelpManifest = {
     livedesign: 'https://www.livedesign.app',
     livehuddle: 'https://www.livehuddle.app',
     liveknowledge: 'https://www.liveknowledge.app',
-    livesite: 'https://www.livesite.app',
+    livesites: 'https://www.livesites.app',
     all: 'https://www.liveworkspace.app',
   },
 };
@@ -100,8 +100,8 @@ describe('the help Worker', () => {
     });
   });
 
-  it("moves an article livesite dropped on livesite's address, from the real catalogue", () => {
-    // A livesite site has one tab and no tab bar (livesite docs/specs/004-interface-design/site-editor.md "One site, one
+  it("moves an article livesites dropped on livesites's address, from the real catalogue", () => {
+    // A livesites site has one tab and no tab bar (livesites docs/specs/004-interface-design/site-editor.md "One site, one
     // tab"), so Locking a Tab left its help, and HELP_REDIRECTS sends the old address to Pages and Routes there (the
     // Worker answers a redirect with a 308).
     const real: HelpManifest = {
@@ -115,8 +115,8 @@ describe('the help Worker', () => {
         ...(r.apps ? { apps: [...r.apps] as App[] } : {}),
       })),
     };
-    expect(real.articles['tabs/locking-tabs']).not.toContain('livesite');
-    expect(answer(real, 'livesite', '/tabs/locking-tabs/', '?q=lock')).toEqual({
+    expect(real.articles['tabs/locking-tabs']).not.toContain('livesites');
+    expect(answer(real, 'livesites', '/tabs/locking-tabs/', '?q=lock')).toEqual({
       kind: 'redirect',
       location: '/site/pages-and-routes/?q=lock',
     });
@@ -127,9 +127,9 @@ describe('the help Worker', () => {
     });
   });
 
-  it("sends the livedesign guides livesite cut to the site guide that is true of a site, on livesite's address only", () => {
-    // A site tab holds no loose elements and its pages are routes (livesite docs/specs/002-project-scope/not-in-livesite.md),
-    // so the layer, shape, Quick Style, multi-select, template and Pages guides left livesite's help for good.
+  it("sends the livedesign guides livesites cut to the site guide that is true of a site, on livesites's address only", () => {
+    // A site tab holds no loose elements and its pages are routes (livesites docs/specs/002-project-scope/not-in-livesites.md),
+    // so the layer, shape, Quick Style, multi-select, template and Pages guides left livesites's help for good.
     const real: HelpManifest = {
       ...manifest,
       articles: Object.fromEntries(
@@ -152,7 +152,7 @@ describe('the help Worker', () => {
       ['/pages/wireframe-pages/inspect/', '/site/pages-and-routes/'],
       ['/pages/exporting-pages/', '/publishing/publish-your-site/'],
     ] as const)
-      expect(answer(real, 'livesite', from, ''), from).toEqual({ kind: 'redirect', location: to });
+      expect(answer(real, 'livesites', from, ''), from).toEqual({ kind: 'redirect', location: to });
     // livedesign keeps every one of them.
     expect(answer(real, 'livedesign', '/canvas/layers/', '')).toEqual({
       kind: 'asset',

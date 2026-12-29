@@ -17,7 +17,7 @@ const APPS = [
   'livedesign',
   'livehuddle',
   'liveknowledge',
-  'livesite',
+  'livesites',
 ] as const;
 const DATABASE = 'liveworkspace-accounts';
 

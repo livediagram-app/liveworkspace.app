@@ -7,7 +7,7 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { issueTokens } from '@liveworkspace/mcp-kit/oauth-tokens';
-import { NO_TAB_FOLDERS_WORDS, ONE_TAB_WORDS } from '@livesite/api-schema';
+import { NO_TAB_FOLDERS_WORDS, ONE_TAB_WORDS } from '@livesites/api-schema';
 import { APPS, type AppId, type Binding } from './apps';
 import { forgetCatalogues } from './app-client';
 import { LEGACY_TOKENS_UNTIL, forgetBearers } from './bearer';
@@ -570,7 +570,7 @@ describe('core verbs', () => {
       'livedocuments.find_documents',
       'liveknowledge.find_documents',
       'liveplanner.find_projects',
-      'livesite.find_designs',
+      'livesites.find_designs',
     ]);
     expect(finds.every((c) => c.args!.query === 'checkout')).toBe(true);
   });

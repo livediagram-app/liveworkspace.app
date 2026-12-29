@@ -41,7 +41,7 @@ export type BarCategoryBase = {
   label: string;
   icon: ReactNode;
   group?: number | undefined;
-  // Its accessible name where the button shows a short one (livesite's "Quotes" is Testimonials); absent, `label`.
+  // Its accessible name where the button shows a short one (livesites's "Quotes" is Testimonials); absent, `label`.
   ariaLabel?: string | undefined;
   // More's group this category heads, and a count on its row there (CategoryBarMore).
   section?: string | undefined;

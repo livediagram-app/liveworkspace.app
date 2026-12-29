@@ -1,4 +1,4 @@
-// livesite's work in miniature: a landing page, a portfolio and a blog, each a published page of a site seen at its
+// livesites's work in miniature: a landing page, a portfolio and a blog, each a published page of a site seen at its
 // breakpoints (a website as a whole is livedesign's MiniWebsite, work-art-design.tsx). In work-art's house style and
 // contract (work-art.tsx): each draws into the box it is handed, in SVG user units, static, with no colour of its own.
 
@@ -6,7 +6,7 @@ import { Bar, Paper, type WorkBox } from './work-art-parts';
 
 type Box = WorkBox;
 
-// ---- livesite -------------------------------------------------------------------------------------------------
+// ---- livesites -------------------------------------------------------------------------------------------------
 
 /** A landing page at desktop width, its phone beside it: one big headline, the call to action and a strip of three
  *  logos under the fold; the phone stacks the same page. */

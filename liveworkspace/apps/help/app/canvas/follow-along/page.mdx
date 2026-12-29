@@ -2,7 +2,7 @@ import { ArticleLayout } from '@/components/ArticleLayout';
 import { getSubArticles } from '@/lib/articles';
 import { helpMetadata } from '@/lib/seo';
 import { FollowingScene } from '@liveworkspace/help-site/art/illustrations/canvas-links-notes';
-import { SiteFollowing } from '@/editions/livesite/components/illustrations/editor';
+import { SiteFollowing } from '@/editions/livesites/components/illustrations/editor';
 import { FollowingScene as DesignFollowingScene } from '@/editions/livedesign/components/illustrations/collaboration';
 import { FollowAlong } from '@/editions/livedocuments/components/illustrations/presence';
 import { FollowAlong as HuddleFollowAlong } from '@/editions/livehuddle/components/illustrations/presence';
@@ -27,7 +27,7 @@ export const metadata = helpMetadata({
 
 ## Starting
 
-Click any avatar in the **presence stack** <Per livesite="at the top right, beside **Share** (the little circles of initials)" all="on the tab bar (the little circle of initials beside the tab name)" /> to open **Collaborators**, then press **Follow** beside the person you want to follow. The window closes so you can watch.
+Click any avatar in the **presence stack** <Per livesites="at the top right, beside **Share** (the little circles of initials)" all="on the tab bar (the little circle of initials beside the tab name)" /> to open **Collaborators**, then press **Follow** beside the person you want to follow. The window closes so you can watch.
 
 Your canvas immediately matches theirs:
 
@@ -42,7 +42,7 @@ A pill appears at the top of the canvas reading **Following** followed by their 
 </Figure>
 
 <Figure
-  app="livesite"
+  app="livesites"
   caption="Following Sam: the pill at the top of the canvas with its Stop, and Sam's initials ringed on the tab, your view on the same page."
 >
   <SiteFollowing />
@@ -67,7 +67,7 @@ A pill appears at the top of the canvas reading **Following** followed by their 
 
 Three ways, and you'll mostly use the first:
 
-- **Move the canvas.** Pan, zoom, pinch, arrow keys, fit-to-screen<NotFor app="livehuddle,livesite">, the Map</NotFor>: any of them ends the follow instantly and silently. Grabbing the canvas is how you say you want your own view back.
+- **Move the canvas.** Pan, zoom, pinch, arrow keys, fit-to-screen<NotFor app="livehuddle,livesites">, the Map</NotFor>: any of them ends the follow instantly and silently. Grabbing the canvas is how you say you want your own view back.
 - Press **Stop** on the pill.
 - Open **Collaborators** again and press **Stop Following** beside their name.
 
@@ -87,7 +87,7 @@ A follow also ends by itself if the person you're following leaves, with a line 
 | --------------------------------------- | ---------------------- |
 | Bring the room to where you are looking | Ask them to follow you |
 
-<NotFor app="livehuddle,livesite">
+<NotFor app="livehuddle,livesites">
   You want to point at something on a view you both share: use the [laser
   pointer](/help/selection-modes/laser/). You want to focus attention on one area: use
   [Spotlight](/help/selection-modes/spotlight/).{' '}
@@ -96,7 +96,7 @@ A follow also ends by itself if the person you're following leaves, with a line 
   You want to talk through it in a fixed running order: use a [slide
   deck](/help/selection-modes/slide-deck/presenting/).{' '}
 </ForApps>
-<ForApps app="livedesign,livesite">
+<ForApps app="livedesign,livesites">
   You want to clear the screen you are sharing: use [Zen mode](/help/tools/zen-mode/).{' '}
 </ForApps>
 <ForApps app="livehuddle">

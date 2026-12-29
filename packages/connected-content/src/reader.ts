@@ -31,7 +31,7 @@ export type ReaderDeps = {
 };
 
 export type FormChoice = { tabId: string; name: string; code: string; open: boolean };
-/** A card type a plan's boards show, with the columns (statuses) its cards can be seen in: where a livesite Contact
+/** A card type a plan's boards show, with the columns (statuses) its cards can be seen in: where a livesites Contact
  *  form may make its cards (liveplanner's GET /api/projects/:id/card-targets). */
 export type CardTargetChoice = {
   id: string;

@@ -124,13 +124,13 @@ export const APP_SECTIONS: LegalSection[] = [
     ),
   },
   {
-    app: 'livesite.app',
-    id: 'livesite-published-sites',
+    app: 'livesites.app',
+    id: 'livesites-published-sites',
     title: 'Published sites',
     body: (
       <>
         <p>
-          livesite&rsquo;s sites and their pages are stored as described under{' '}
+          livesites&rsquo;s sites and their pages are stored as described under{' '}
           <a href="#what-the-apps-store">What the apps store</a>, and images you place on them are
           images you upload, handled the same way. A site you publish is on the open web: anyone
           with its address can read it, and search engines can index it.

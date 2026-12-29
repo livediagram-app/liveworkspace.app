@@ -16,7 +16,7 @@ export const APP_BACKDROP: Record<App, HeroBackdropKind> = {
   livedesign: 'shapes',
   livehuddle: 'huddle',
   liveknowledge: 'tree',
-  livesite: 'columns',
+  livesites: 'columns',
 };
 
 /** The heading's face on Home's hero: the Typesetter sets it in the system's serif, the others in the page's own. */

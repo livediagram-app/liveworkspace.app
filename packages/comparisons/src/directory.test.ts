@@ -23,7 +23,7 @@ describe('COMPARED_TOOLS', () => {
 
   it('finds an app by its name, and none for an app with no comparisons', () => {
     expect(comparedTools('livedesign')?.map((t) => t.slug)).toEqual(['figma']);
-    expect(comparedTools('livesite')?.map((t) => t.slug)).toEqual([
+    expect(comparedTools('livesites')?.map((t) => t.slug)).toEqual([
       'webflow',
       'framer',
       'squarespace',

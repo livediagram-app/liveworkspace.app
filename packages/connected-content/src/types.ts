@@ -1,4 +1,4 @@
-// Connected content's shapes (livesite/docs/specs/050-connected-content/blueprints/model-and-render.md "The content"):
+// Connected content's shapes (livesites/docs/specs/050-connected-content/blueprints/model-and-render.md "The content"):
 // what a read of another app's item answers, already shaped for drawing. Only what a page draws is here: never an
 // item's comments, its people beyond an author's name, or anything its app keeps to itself.
 

@@ -135,7 +135,7 @@ export const START_KINDS: Record<BrandApp, { label: string; kind: string }> = {
   livedesign: { label: 'Logo Design', kind: 'logo' },
   livehuddle: { label: 'Virtual Office', kind: 'virtual-office' },
   liveknowledge: { label: 'Company Wiki', kind: 'company-knowledgebase' },
-  livesite: { label: 'Website', kind: 'website' },
+  livesites: { label: 'Website', kind: 'website' },
 };
 
 export const startLabelFor = (app: BrandApp) => START_KINDS[app].label;

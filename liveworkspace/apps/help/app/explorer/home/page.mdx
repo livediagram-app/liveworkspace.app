@@ -15,7 +15,7 @@ export const metadata = helpMetadata({
 
 Home opens with a greeting across the top of the page. Under it, two pills say how many <Noun plural /> you have across My Work and your teams and whether anything waits in your **Inbox**; click one to go there.<ForApps app="liveplanner"> A pill shows once its count has arrived, so it never says "0 plans" while your plans are loading.</ForApps> The search field sits right there in the greeting, with **New <Noun capital />** inside it, so the first screen always offers a way to find something or start something. **Start a Project**, under **What you can make**, opens liveworkspace.app, where one press makes a whole project's files across the apps (a canvas and a plan, say) in a new folder, each one connected to the others.
 
-<NotFor app="livedesign,livehuddle,liveknowledge,livesite">
+<NotFor app="livedesign,livehuddle,liveknowledge,livesites">
 
 Beside the search field on a wide screen (below it on a smaller one), tiles for <Per livediagram={<>a <strong>Flowchart</strong>, a <strong>Mind Map</strong>, a <strong>Whiteboard</strong> and a <strong>Workshop</strong></>} liveplanner={<>a <strong>Board</strong>, a <strong>Sheet</strong>, a <strong>Dashboard</strong> and a <strong>Form</strong></>} livedocuments={<>an <strong>Article</strong>, a <strong>Slide Deck</strong>, an <strong>Infographic</strong> and a <strong>Poster</strong></>} all="each kind of work" /> each open <Per livediagram="the templates for that kind of canvas" liveplanner={<><strong>Start Planning</strong> on that kind</>} livedocuments="the templates for that kind of document" all="the templates for that kind" />, so you can pick <Per liveplanner="a template" all="one" /> or start blank. Nothing is made until you pick, and Back returns you to Home.<ForApps app="liveplanner"> On a wide screen a Board, a Sheet, a Dashboard and a Form fan out beside the search field: a glimpse of what a plan can hold.</ForApps>
 
@@ -30,7 +30,7 @@ Beside the search field on a wide screen (below it on a smaller one), tiles for 
         <strong>Photo</strong>: click one to see the templates for that kind of design
       </>
     }
-    livesite={
+    livesites={
       <>
         <strong>Website</strong>, <strong>Landing Page</strong>, <strong>Portfolio</strong> and{' '}
         <strong>Blog</strong>: click one to see the templates for that kind of site
@@ -84,7 +84,7 @@ Your first visit looks different. With nothing made yet, Home welcomes you and o
       laptop wireframes
     </>
   }
-  livesite={
+  livesites={
     <>
       The blanks under <strong>Start Blank</strong> are an empty Desktop, Laptop, Tablet and Phone page to start a site on
     </>

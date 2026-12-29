@@ -228,9 +228,9 @@ export const WORK_KINDS: Record<App, readonly WorkKind[]> = {
       draw: (b) => <MiniArticle {...fitBox(b, 0.78)} />,
     },
   ],
-  // A site is a set of routes, each a wireframe page at Desktop, Tablet and Phone (livesite/docs/specs/016-platform/
+  // A site is a set of routes, each a wireframe page at Desktop, Tablet and Phone (livesites/docs/specs/016-platform/
   // platform-registration.md "Explorer"): a blank website first, then what people most often build.
-  livesite: [
+  livesites: [
     {
       id: 'website',
       card: 'blank-wireframe-browser',
@@ -277,7 +277,7 @@ export const BEST_BLANKS: Record<App, readonly { id: string; label?: string }[]>
     { id: 'coworking-space' },
   ],
   liveknowledge: [{ id: 'company-knowledgebase', label: kindWords('liveknowledge').one }],
-  livesite: [{ id: 'website' }, { id: 'blog' }, { id: 'landing-page' }, { id: 'portfolio' }],
+  livesites: [{ id: 'website' }, { id: 'blog' }, { id: 'landing-page' }, { id: 'portfolio' }],
 };
 
 /** One tile of the hero's set: an app's kind of work. `extra` marks one from an app the person did not tick, there

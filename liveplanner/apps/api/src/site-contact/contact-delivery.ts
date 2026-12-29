@@ -1,4 +1,4 @@
-// A livesite Contact form's card inside its plan's room (docs/specs/015-api/api.md "Internal", POST
+// A livesites Contact form's card inside its plan's room (docs/specs/015-api/api.md "Internal", POST
 // /api/internal/site-contact): the card type and status still on a board of the plan, then one card at the foot of
 // that column, relayed to everyone with the plan open, its history begun as a form's. The worker checked the key and
 // that the site's owner still edits the plan whole.

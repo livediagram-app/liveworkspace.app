@@ -44,7 +44,7 @@ type ContextMenuProps = {
   // The canvas elements the menu is about (an element or selection menu): its flyouts open clear of them, so a
   // hover preview plays where it can be seen (docs/specs/008-canvas/canvas-and-palette.md).
   avoidIds?: readonly string[];
-  // Its width in px, for a menu of tiles rather than rows (livesite's Add Section grid); rows keep the 224px default.
+  // Its width in px, for a menu of tiles rather than rows (livesites's Add Section grid); rows keep the 224px default.
   width?: number;
 };
 

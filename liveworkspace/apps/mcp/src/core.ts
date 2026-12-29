@@ -29,7 +29,7 @@ const REF = {
 const KIND_LIST =
   'diagram (livediagram), doc (livedocuments: slide decks, articles, infographics), plan (liveplanner: boards of ' +
   'cards, sheets, forms, dashboards), design (livedesign: logos, social posts, mockups), knowledgebase ' +
-  '(liveknowledge: a team wiki), site (livesite: a website of pages)';
+  '(liveknowledge: a team wiki), site (livesites: a website of pages)';
 
 const APP_TOOL_INPUT = {
   type: 'object',

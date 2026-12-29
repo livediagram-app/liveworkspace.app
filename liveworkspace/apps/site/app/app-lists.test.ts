@@ -37,7 +37,7 @@ describe('lists of the apps', () => {
       'livedesign',
       'livehuddle',
       'liveknowledge',
-      'livesite',
+      'livesites',
     ]);
   });
 

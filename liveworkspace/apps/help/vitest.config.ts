@@ -17,7 +17,7 @@ const SCOPES = [
   'livedesign',
   'livehuddle',
   'liveknowledge',
-  'livesite',
+  'livesites',
   'all',
 ];
 

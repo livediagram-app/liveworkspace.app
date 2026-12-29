@@ -12,7 +12,7 @@ export type AppId =
   | 'livedesign'
   | 'livehuddle'
   | 'liveknowledge'
-  | 'livesite';
+  | 'livesites';
 
 /** The registry's app order: how the Applies To row, the notes under All Apps and every app list read. */
 export const APP_ORDER: readonly AppId[] = [
@@ -22,7 +22,7 @@ export const APP_ORDER: readonly AppId[] = [
   'livedesign',
   'livehuddle',
   'liveknowledge',
-  'livesite',
+  'livesites',
 ];
 
 /** The apps a help page's pickers show (All Apps' Pick an App, its footer, the app switch): APP_ORDER less an app
@@ -66,7 +66,7 @@ export interface AppWords {
 
 // The words the Explorer uses for one item (@liveworkspace/sites APP_ITEMS), lower case as running text writes them,
 // except livehuddle's Space, a name the product spells with its capital. liveknowledge's is one word, knowledgebase
-// (never "knowledge base" or "wiki"). livesite's is a site, never a design or a document. "file" is every app's at once.
+// (never "knowledge base" or "wiki"). livesites's is a site, never a design or a document. "file" is every app's at once.
 export const SCOPE_WORDS: Record<HelpScope, AppWords> = {
   livediagram: { noun: 'canvas', nouns: 'canvases', cli: 'livediagram', name: 'livediagram' },
   liveplanner: { noun: 'plan', nouns: 'plans', cli: 'liveplanner', name: 'liveplanner' },
@@ -84,7 +84,7 @@ export const SCOPE_WORDS: Record<HelpScope, AppWords> = {
     cli: 'liveknowledge',
     name: 'liveknowledge',
   },
-  livesite: { noun: 'site', nouns: 'sites', cli: 'livesite', name: 'livesite' },
+  livesites: { noun: 'site', nouns: 'sites', cli: 'livesites', name: 'livesites' },
   all: { noun: 'file', nouns: 'files', cli: 'liveworkspace', name: 'liveworkspace' },
 };
 

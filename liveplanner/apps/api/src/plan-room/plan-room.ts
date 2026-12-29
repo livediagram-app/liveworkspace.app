@@ -682,7 +682,7 @@ export class PlanRoom extends DurableObject<Env> {
     return answerRoomIntake(this, planId, delivery);
   }
 
-  /** A livesite Contact form's card (../site-contact/contact-room.ts). */
+  /** A livesites Contact form's card (../site-contact/contact-room.ts). */
   siteContact(planId: string, delivery: SiteContactDelivery) {
     return answerRoomSiteContact(this, planId, delivery);
   }

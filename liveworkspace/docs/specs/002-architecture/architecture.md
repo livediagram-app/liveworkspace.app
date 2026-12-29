@@ -211,7 +211,7 @@ in it is its own (each product's `collab-race-hardening.md` "A save is merged wi
 ## One room, six products
 
 Six products keep each item's live state in a Durable Object of their own: livediagram's, livehuddle's,
-livedocuments' and liveknowledge's `document-room`, and livedesign's and livesite's `design-room` (livesite's a fork of
+livedocuments' and liveknowledge's `document-room`, and livedesign's and livesites's `design-room` (livesites's a fork of
 livedesign's; liveplanner's `plan-room` is
 shaped differently and stays its own). They grew as copies of each other, so a fix to one had to be made four more
 times, and the copies drifted. What is the same in every room is written once, beside the shared room code each
@@ -233,7 +233,7 @@ A shared module never imports a product. It takes the product's room through one
 (`RoomHost`: its storage, its sockets and their sessions, how it sends) and the product's differences as named
 hooks, so the same code runs in every room and a product's types stay its own. What every room does alike is the
 shared module's default rather than a hook each product passes: the tables an item keeps (`document`, or livedesign's and
-livesite's `design`), the outbox table, the tab cap, the connection a tab carries, the anonymised person, the trashed close, the
+livesites's `design`), the outbox table, the tab cap, the connection a tab carries, the anonymised person, the trashed close, the
 Automations standing key and tab links, and the index's own outbox, anonymise and connection rules. A product passes
 only what is really its own, and calls a shared function directly rather than through a wrapper of its own. Where two copies
 had drifted, the shared module keeps the behaviour that is right for every room, and the products' existing tests run
@@ -262,7 +262,7 @@ forwards each service's paths, so `http://localhost:3000` works as liveworkspace
 ([README](../../../README.md#local-development)). The site takes 3000, the first port of liveworkspace's block (the
 root AGENTS.md); the Workers keep their own ports (8787 and up, 3010 and 3011). Each app has a block of its own:
 livediagram 3100, liveplanner 3200, livedocuments 3300, livedesign 3400, livehuddle 3500, liveknowledge 3600 (its
-api on 9287 and its MCP on 9288, outside the block as every product's Workers are) and livesite 3700 (router
+api on 9287 and its MCP on 9288, outside the block as every product's Workers are) and livesites 3700 (router
 3700, marketing 3701, editor 3702, its api on 9387).
 
 `dev:workspace` runs liveworkspace's eight services in one `wrangler dev` (`liveworkspace/packages/local-workers`): one wrangler,

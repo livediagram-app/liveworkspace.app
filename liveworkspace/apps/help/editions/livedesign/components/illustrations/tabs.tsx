@@ -37,8 +37,8 @@ export function TabMenu() {
   const mx = 150;
   const my = 10;
   const mw = 200;
-  // A site tab has no Lock Tab (livesite docs/specs/004-interface-design/site-editor.md), and its items are sites.
-  const site = artApp() === 'livesite';
+  // A site tab has no Lock Tab (livesites docs/specs/004-interface-design/site-editor.md), and its items are sites.
+  const site = artApp() === 'livesites';
   const rows = [
     'Organise in Tab Folder',
     site ? 'Add to Site' : 'Add to Design',
@@ -195,7 +195,7 @@ export function TabMenu() {
 
 /** The Add to Design dialog: a filter box over a grid of your other designs. */
 export function AddToDesignMenu() {
-  const site = artApp() === 'livesite';
+  const site = artApp() === 'livesites';
   const W = 420;
   const H = 210;
   const dx = 30;

@@ -1,15 +1,15 @@
 // A tool an app no longer has, asked for by a client that still knows it (a cached tool list, an old prompt): answered in
-// the app's own words for why and what to call instead, never "No tool named". livesite's site has one tab
-// (livesite/docs/specs/004-interface-design/site-editor.md "One site, one tab"), so `add_site_tab` and
-// `change_site_tabs` are refused as the livesite MCP refuses `add_tab` and `change_tabs` (apps/mcp retired-tools.ts).
-import { RETIRED_TAB_TOOLS } from '@livesite/api-schema';
+// the app's own words for why and what to call instead, never "No tool named". livesites's site has one tab
+// (livesites/docs/specs/004-interface-design/site-editor.md "One site, one tab"), so `add_site_tab` and
+// `change_site_tabs` are refused as the livesites MCP refuses `add_tab` and `change_tabs` (apps/mcp retired-tools.ts).
+import { RETIRED_TAB_TOOLS } from '@livesites/api-schema';
 import type { ToolResult } from './app-client';
 import type { AppSpec } from './apps';
 import { renameTool, type AppCatalogue } from './catalogue';
 
 /** The words a call to `name` (the one MCP's name or the app's own) is refused in, or null when it is no retired tool. */
 export function retiredToolWords(spec: AppSpec, name: string): string | null {
-  if (spec.app !== 'livesite') return null;
+  if (spec.app !== 'livesites') return null;
   for (const [own, words] of Object.entries(RETIRED_TAB_TOOLS))
     if (name === own || name === renameTool(spec, own)) return words;
   return null;

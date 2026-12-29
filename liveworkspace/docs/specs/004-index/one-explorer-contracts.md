@@ -11,7 +11,7 @@ side imports, so a change here is a change there.
 | item   | One Canvas, Plan, Document, Design, Space, Knowledgebase or Site. Its id is a UUID the index  |
 |        | gives it when it is made.                                                                     |
 | app    | `livediagram`, `liveplanner`, `livedocuments`, `livedesign`, `livehuddle`, `liveknowledge` or |
-|        | `livesite` (below).                                                                           |
+|        | `livesites` (below).                                                                          |
 | kind   | `canvas`, `plan`, `document`, `design`, `space`, `knowledgebase` or `site`: one per app, the  |
 |        | word people see.                                                                              |
 | person | Who is asking: an account (`user_…`) or a guest (`guest_…`). The same id in every app.        |
@@ -28,12 +28,12 @@ its second rebuild (`0026_items_liveknowledge.sql`, rehearsed like the first:
 [blueprints/items.md](blueprints/items.md#rebuilding-items)), and nothing pushes one until `INDEX_KEY_LIVEKNOWLEDGE` is
 set.
 
-livesite (its kind `site`, a person's "Site") is an app since its registration
-([livesite's platform registration](../../../../livesite/docs/specs/016-platform/platform-registration.md)): every link
+livesites (its kind `site`, a person's "Site") is an app since its registration
+([livesites's platform registration](../../../../livesites/docs/specs/016-platform/platform-registration.md)): every link
 level (Editor, Participant, Viewer), Editor the default, as livedesign, which it was forked from. Its code keeps
-livedesign's apiNoun (`design`) and editor route (`/design/<id>`). The `items` table takes `livesite` and `site` since
-the third rebuild (`0045_items_livesite.sql`, rehearsed on a production export before it deploys:
-[blueprints/items.md](blueprints/items.md#rebuilding-items)), and nothing pushes one until `INDEX_KEY_LIVESITE` is set.
+livedesign's apiNoun (`design`) and editor route (`/design/<id>`). The `items` table takes `livesites` and `site` since
+the third rebuild (`0045_items_livesites.sql`, rehearsed on a production export before it deploys:
+[blueprints/items.md](blueprints/items.md#rebuilding-items)), and nothing pushes one until `INDEX_KEY_LIVESITES` is set.
 
 livehuddle (its kind `space`, a person's "Space") was registered before its launch
 ([Registered before launch](../002-architecture/integrating-an-app.md#registered-before-launch)) and is listed since
@@ -296,8 +296,8 @@ never gives its taker a way in.
 
 **A grant asked by another app's api, for its person.** An app's api may ask `POST /items/:id/grant` with the
 person's own token, as it arrived from their browser (its audience is one of `INDEX_AUDIENCES`), to read another
-app's item for them: livesite's connected content does, to show an article, a knowledgebase, a form or a design on a
-site ([livesite's Connected content](../../../../livesite/docs/specs/050-connected-content/connected-content.md)). The
+app's item for them: livesites's connected content does, to show an article, a knowledgebase, a form or a design on a
+site ([livesites's Connected content](../../../../livesites/docs/specs/050-connected-content/connected-content.md)). The
 answer is the person's own grant, at their own level, for that item's app alone, for its usual ten minutes; it opens
 only that app's reads that take a grant. An API token, a delegate and a link visitor get no more than they would
 from the browser. The index changes nothing for it.
@@ -842,7 +842,7 @@ level, tabId, expiry, expiresAt, createdAt, public}`. Managing them needs the ow
   composer's **Opens** row ("Tabs this link opens", or "Pages this link opens" on a knowledgebase: All tabs, then
   each tab by name in order), each pass's **Opens** select ("Tabs this pass opens"), the Live image's tab picker and
   Show Me's scope step. An item with one tab (or none, or tabs that failed to load) shows none of them: every pass
-  opens the whole item, and Create Pass sends no `tabId`. A host whose items show one tab whatever they store (livesite: a
+  opens the whole item, and Create Pass sends no `tabId`. A host whose items show one tab whatever they store (livesites: a
   site is one tab) hands over no tabs, from its editor and its Explorer alike.
 - `GET /share/:code`: public: `{item, level, tabId, public}` (`public`: a Community post's link); records the item under Shared for a person who
   opens it, except through a public link (no Shared entry, no "joined" notice, no visit in its History); 401

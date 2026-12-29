@@ -398,8 +398,8 @@ export const COMMUNITY_APP_CATEGORIES = {
     },
     OTHER,
   ],
-  // A website builder (livesite/docs/specs/016-platform/platform-registration.md "Community").
-  'livesite.app': [
+  // A website builder (livesites/docs/specs/016-platform/platform-registration.md "Community").
+  'livesites.app': [
     {
       id: 'blog',
       label: 'Blogs',

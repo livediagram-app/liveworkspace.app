@@ -44,9 +44,9 @@ function DesignIcon() {
 
 /** Mixed results across designs, tabs, elements, actions and help: search at a glance. */
 export function SearchOverview() {
-  // A site tab holds no loose elements (livesite docs/specs/002-project-scope/not-in-livesite.md), so its results are
+  // A site tab holds no loose elements (livesites docs/specs/002-project-scope/not-in-livesites.md), so its results are
   // sites, tabs and help.
-  if (artApp() === 'livesite')
+  if (artApp() === 'livesites')
     return (
       <SearchOverlay
         query="theme"
@@ -96,7 +96,7 @@ export function SearchOverview() {
 
 /** The editor's results: your designs, then a shared design under Every App. */
 export function SearchDesigns() {
-  if (artApp() === 'livesite')
+  if (artApp() === 'livesites')
     return (
       <SearchOverlay
         query="harbour"
@@ -131,7 +131,7 @@ export function SearchDesigns() {
 
 /** The editor's results: a team by name, and one of its designs among your designs. */
 export function SearchTeams() {
-  if (artApp() === 'livesite')
+  if (artApp() === 'livesites')
     return (
       <SearchOverlay
         query="studio"

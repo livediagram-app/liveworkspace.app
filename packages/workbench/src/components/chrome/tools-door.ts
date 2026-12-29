@@ -95,7 +95,7 @@ export function useItemVersions(): (() => void) | null {
 // before its tools work, the item rows publish their badges ("Sign In", "Sync Canvas") and `open`, which shows the
 // same gate for another tool. Walkthroughs shows through it, badged, rather than going missing.
 export type ToolGate = { badges: readonly string[]; open: (tool: GatedTool) => void };
-// livesite's Publish asks through it too while the site is Offline or its person a guest (publishing.md "Who").
+// livesites's Publish asks through it too while the site is Offline or its person a guest (publishing.md "Who").
 export type GatedTool = 'walkthroughs' | 'publish';
 let gate: ToolGate | null = null;
 const gateListeners = new Set<() => void>();

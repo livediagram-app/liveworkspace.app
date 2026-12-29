@@ -41,7 +41,7 @@ export const AI_KEY_READERS: ReadonlySet<string> = new Set([
   'livedesign.app',
   'livehuddle.app',
   'liveknowledge.app',
-  'livesite.app',
+  'livesites.app',
 ]);
 
 type Answer = { source: 'team' | 'account'; provider: KeyProviderId; model: string };

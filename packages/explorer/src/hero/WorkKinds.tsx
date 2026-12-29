@@ -148,7 +148,7 @@ function Tile({
 // The set's grid: an app's four two by two in the hero's right column once the hero is 56rem wide (`@4xl`) and four across below it, a phone
 // included; All's tiles three to a row at every width, so every tile keeps one size and spacing and a long name
 // ("Knowledgebase") has room on a phone. The rows are six half-columns, each tile two of them, so a last row of one
-// (All's seven, one per app since livesite) stands centred under the rows above (LAST_ALONE).
+// (All's seven, one per app since livesites) stands centred under the rows above (LAST_ALONE).
 // From 100rem the hero's column widens to 44rem: an app's four stand in one row, All's stay three to a row with
 // room for "Knowledgebase" whole (six in a row broke it mid-word) (Work Tracker 1568).
 const GRID = {

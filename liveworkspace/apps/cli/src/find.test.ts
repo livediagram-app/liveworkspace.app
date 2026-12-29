@@ -85,10 +85,10 @@ describe('liveworkspace find', () => {
     expect((await run(['--kind', 'design'], { design: { designs: [{ id: ID(3) }] } })).out).toBe(
       `design:${ID(3)}  ""  livedesign\n`,
     );
-    // livesite's list answers the api's `designs`: its sites.
+    // livesites's list answers the api's `designs`: its sites.
     expect(
       (await run(['--kind', 'site'], { site: { designs: [{ id: ID(4), name: 'Bakery' }] } })).out,
-    ).toBe(`site:${ID(4)}  "Bakery"  livesite\n`);
+    ).toBe(`site:${ID(4)}  "Bakery"  livesites\n`);
     expect((await run(['zzz'], {})).out).toBe('nothing found\n');
   });
 

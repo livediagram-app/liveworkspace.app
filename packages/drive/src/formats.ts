@@ -21,7 +21,7 @@ export type AppName =
   | 'livedesign'
   | 'livehuddle'
   | 'liveknowledge'
-  | 'livesite';
+  | 'livesites';
 
 export const APP_FILE_FORMATS: Record<AppName, AppFileFormat> = {
   livediagram: {
@@ -60,11 +60,11 @@ export const APP_FILE_FORMATS: Record<AppName, AppFileFormat> = {
     mimeType: 'application/vnd.liveknowledge+json',
     extension: '.liveknowledge',
   },
-  livesite: {
-    app: 'livesite',
-    kind: 'livesite.design',
-    mimeType: 'application/vnd.livesite+json',
-    extension: '.livesite',
+  livesites: {
+    app: 'livesites',
+    kind: 'livesites.design',
+    mimeType: 'application/vnd.livesites+json',
+    extension: '.livesites',
   },
 };
 

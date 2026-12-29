@@ -56,9 +56,9 @@ export const APPS: readonly AppSpec[] = [
   {
     id: 'site',
     aliases: ['sites', 'website', 'websites'],
-    command: 'livesite',
+    command: 'livesites',
     summary: 'sites: websites of pages, one per route',
-    load: () => import('@livesite/cli/entry'),
+    load: () => import('@livesites/cli/entry'),
   },
 ];
 

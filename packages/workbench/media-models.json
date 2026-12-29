@@ -5,7 +5,7 @@
     "livedesign/apps/live",
     "livehuddle/apps/editor",
     "liveknowledge/apps/editor",
-    "livesite/apps/live"
+    "livesites/apps/live"
   ],
   "models": [
     {

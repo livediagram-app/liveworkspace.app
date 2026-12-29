@@ -164,7 +164,7 @@ describe('the internal door', () => {
       'livehuddle.app',
       'liveknowledge.app',
       'liveplanner.app',
-      'livesite.app',
+      'livesites.app',
     ]);
   });
 

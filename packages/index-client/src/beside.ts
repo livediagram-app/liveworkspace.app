@@ -172,12 +172,12 @@ export const BESIDE_KINDS: Readonly<Record<BesideKindId, BesideKind>> = {
   },
   site: {
     id: 'site',
-    app: 'livesite',
+    app: 'livesites',
     label: 'Site',
     noun: 'Site',
     hint: 'Publish it as a website',
     templates: [
-      // livesite's own site templates (its docs/specs/030-site/section-library.md "Site templates"); `blank` makes the
+      // livesites's own site templates (its docs/specs/030-site/section-library.md "Site templates"); `blank` makes the
       // Blank Site.
       { id: 'blank', title: 'Blank' },
       { id: 'saas', title: 'Software Product' },
@@ -198,7 +198,7 @@ export const BESIDE_SUGGESTED: Readonly<Record<App, BesideKindId>> = {
   livedesign: 'slide-deck',
   liveknowledge: 'diagram',
   livehuddle: 'plan',
-  livesite: 'article',
+  livesites: 'article',
 };
 
 export const isBesideKindId = (value: unknown): value is BesideKindId =>

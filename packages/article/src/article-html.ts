@@ -3,7 +3,7 @@
 // page the caller names, and what never goes public is dropped here: a margin note's mark, its id, any block id. A
 // zone is the figure the caller draws for it (the caller holds the renderer and decides which pictures may be
 // fetched). liveknowledge's Publish to the Web (liveknowledge/docs/specs/030-knowledgebase/publishing.md "What goes
-// public") and livesite's posts and docs pages (livesite/docs/specs/050-connected-content) both draw with it, so an
+// public") and livesites's posts and docs pages (livesites/docs/specs/050-connected-content) both draw with it, so an
 // article reads the same wherever the platform publishes it.
 import { cutText } from '@liveworkspace/model-core/text-cut';
 import { isArticleHex, isSafeArticleHref, pageOfRun } from './article-flow';

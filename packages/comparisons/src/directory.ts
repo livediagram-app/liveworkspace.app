@@ -12,7 +12,7 @@ export type ComparingApp =
   | 'livedesign'
   | 'livehuddle'
   | 'liveknowledge'
-  | 'livesite';
+  | 'livesites';
 
 export const COMPARED_TOOLS: Record<ComparingApp, readonly ComparedTool[]> = {
   livediagram: [
@@ -48,7 +48,7 @@ export const COMPARED_TOOLS: Record<ComparingApp, readonly ComparedTool[]> = {
     { slug: 'gitbook', name: 'GitBook', job: 'Documentation' },
     { slug: 'outline', name: 'Outline', job: 'Open team wiki' },
   ],
-  livesite: [
+  livesites: [
     { slug: 'webflow', name: 'Webflow', job: 'Visual site builder' },
     { slug: 'framer', name: 'Framer', job: 'Design-led site builder' },
     { slug: 'squarespace', name: 'Squarespace', job: 'All-in-one site builder' },

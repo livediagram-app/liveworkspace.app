@@ -112,6 +112,6 @@ it('finds the products’ palettes', () => {
     'livehuddle',
     'liveknowledge',
     'liveplanner',
-    'livesite',
+    'livesites',
   ]);
 });

@@ -20,7 +20,7 @@ describe('APP_FILE_FORMATS', () => {
       'livehuddle',
       'liveknowledge',
       'liveplanner',
-      'livesite',
+      'livesites',
     ]);
     expect(APP_FILE_FORMATS).toEqual({
       livediagram: {
@@ -59,11 +59,11 @@ describe('APP_FILE_FORMATS', () => {
         mimeType: 'application/vnd.liveknowledge+json',
         extension: '.liveknowledge',
       },
-      livesite: {
-        app: 'livesite',
-        kind: 'livesite.design',
-        mimeType: 'application/vnd.livesite+json',
-        extension: '.livesite',
+      livesites: {
+        app: 'livesites',
+        kind: 'livesites.design',
+        mimeType: 'application/vnd.livesites+json',
+        extension: '.livesites',
       },
     });
   });

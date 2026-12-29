@@ -27,7 +27,7 @@ export type TemplatePage = {
   copy: TemplatePageCopy;
 };
 
-/** A template's picture as a photograph rather than a drawing (livesite's site templates, each its home page as a
+/** A template's picture as a photograph rather than a drawing (livesites's site templates, each its home page as a
  *  screenshot): shown as it is, filling its frame from the top, never re-lit in dark the way drawn art is. */
 export type TemplatePicture = {
   src: string;

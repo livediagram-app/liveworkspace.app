@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
-// A joined corner card (livesite's, over its right panel) keeps its names only while they fit in the panel's width:
-// livesite's Publish, Share and Sign In in a 300 px panel squeezed Share's glyph. joinedCrowded measures the card at its
+// A joined corner card (livesites's, over its right panel) keeps its names only while they fit in the panel's width:
+// livesites's Publish, Share and Sign In in a 300 px panel squeezed Share's glyph. joinedCrowded measures the card at its
 // content's own width and puts its width back.
 import { describe, expect, it } from 'vitest';
 import { joinedCrowded } from './EditorCornerActions';
