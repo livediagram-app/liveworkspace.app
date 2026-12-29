@@ -100,7 +100,10 @@ export const HOTEL_SITE: SiteTemplate = {
             heading: 'We bought The Linden in 2018 and spent two years restoring it room by room.',
             body: 'Big enough for a little luxury, small enough to know your name and how you take your eggs.',
             buttons: [{ text: 'Our Rooms', link: pageLink('rooms') }],
-            image: { art: 'leaf', alt: 'Linden leaves against the townhouse window' },
+            image: {
+              art: 'portrait',
+              alt: 'Eleanor and James Whitaker, who run The Linden, on its front steps',
+            },
           },
         },
         {
