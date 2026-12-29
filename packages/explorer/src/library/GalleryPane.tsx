@@ -533,7 +533,7 @@ function UploadZone({
         } ${
           over
             ? 'border-brand-400 bg-brand-50 text-brand-700 dark:bg-brand-500/10 dark:text-brand-300'
-            : 'border-slate-300 bg-slate-50/60 text-slate-500 hover:border-brand-300 hover:text-brand-700 dark:border-slate-600 dark:bg-slate-900/40 dark:text-slate-400'
+            : 'border-slate-300 bg-slate-50/60 text-slate-500 hover:border-brand-300 hover:text-brand-700 dark:border-slate-600 dark:bg-slate-900/40 dark:text-slate-400 dark:hover:text-brand-300'
         }`}
       >
         <UploadIcon size={18} />

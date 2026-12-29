@@ -135,7 +135,7 @@ export function AskBox({ team }: { team: string | null }) {
           type="button"
           onClick={toggle}
           aria-pressed={asking}
-          className={`flex shrink-0 items-center gap-1.5 rounded-lg border px-2 py-1 text-xs font-semibold transition-colors ${asking ? 'border-violet-300 bg-violet-50 text-violet-800 hover:bg-violet-100 dark:border-violet-700 dark:bg-violet-950 dark:text-violet-200' : 'border-slate-300 text-slate-600 hover:bg-slate-50 hover:text-slate-900 dark:border-slate-600 dark:text-slate-300 dark:hover:bg-slate-800'}`}
+          className={`flex shrink-0 items-center gap-1.5 rounded-lg border px-2 py-1 text-xs font-semibold transition-colors ${asking ? 'border-violet-300 bg-violet-50 text-violet-800 hover:bg-violet-100 dark:border-violet-700 dark:bg-violet-950 dark:text-violet-200' : 'border-slate-300 text-slate-600 hover:bg-slate-50 hover:text-slate-900 dark:border-slate-600 dark:text-slate-300 dark:hover:bg-slate-800 dark:hover:text-white'}`}
         >
           {asking ? <SearchIcon size={13} /> : <SparklesIcon size={13} />}
           {asking ? 'Search instead' : 'Ask AI'}
