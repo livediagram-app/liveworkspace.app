@@ -1,16 +1,18 @@
 # Theme Studio
 
-One place for a site's whole look, opened as **Style** from the bottom-right Style button: in the right panel on a
-desktop, a bottom sheet on a phone ([Site editor](../004-interface-design/site-editor.md) "Style"). People read
+One place for a site's whole look, opened as **Style** from the bottom-right Style button: a popover rising from it on
+a desktop, as livedocuments' Style is, a bottom sheet on a phone ([Site editor](../004-interface-design/site-editor.md) "Style"). People read
 "Style"; "Theme Studio" names the controls in these specs and the code. It edits the site's
 **Theme** ([The site model](site-model.md) "The Theme"). Every change restyles every page at once, because sections
 name the theme's tokens rather than colours and sizes of their own.
 
 ## Presets
 
-- A grid of preset tiles (`THEME_PRESETS`, `packages/design/src/site/presets.ts`), first in Style, each a **live
-  mini preview of this site**: its header and first section drawn by the site renderer in that preset's type,
-  palette and shape (`PresetPreview`), the preset's name under it and, in its hover card, a line on what it suits.
+- The preset tiles (`THEME_PRESETS`, `packages/design/src/site/presets.ts`), under Style's cards as livedocuments'
+  Quick Picks are: six at a time, three to a row (two on a phone), in the shared paged carousel, each a **live mini
+  preview of this site**: its header and first section drawn by the site renderer in that preset's type, palette and
+  shape (`PresetPreview`), the preset's name and its type pairing under it, and its accessible name a line on what it
+  suits.
   Twelve: **Warm Craft**, **Brutal**, **Gallery**, **Broadsheet**, **Soft**, **Studio**, **Night**, **Clean SaaS**,
   **Botanical**, **Coastal**, **Playful** and **Terminal**. Every preset passes the contrast check
   (`presets.test.ts`).
@@ -23,11 +25,12 @@ name the theme's tokens rather than colours and sizes of their own.
 
 ## Fine Tune
 
-Under the presets, Style lists the parts of the look as rows, as livedocuments' Style does: **Type**, **Colours**,
-**Dark Mode for Visitors** and **Shape and Motion**, each with a small picture of the site's own setting (its heading
-face, its palette's swatches, light beside dark, a card in its corners) and a line naming it now ("Fraunces and
-Inter", "Warm Craft colours, 2 locked", "Follow System", "Soft corners, Calm motion"). A row opens that part's
-controls (below) in the same panel with **Back** to Style at the top; Escape goes back, then closes.
+Style's home leads with the parts of the look as cards, two to a row, as livedocuments' Style does (the shared
+`StyleCard`): **Type**, **Colours**, **Dark Mode for Visitors** and **Shape and Motion**, each with a small picture of
+the site's own setting (its heading face, its palette's swatches, light beside dark, a button in its corners), its
+name in capitals and its value now ("Fraunces and Inter", "Accent #B4532A", "Follows the visitor's system", "Soft
+corners, calm motion"). A card opens that part's controls (below) in place, the popover's header naming the part
+with a back button to Style; Escape goes back, then closes.
 
 ## Type
 
@@ -104,9 +107,9 @@ to read results, investigate and fix"). The rules live in the type system, not i
 ## Shuffle and Remix
 
 - **Shuffle shuffles the presets, never the site** (Thomas, 2026-12-28: "the shuffle button isn't supposed to shuffle my
-  current theme, but the presets, like on livedocuments", as its Quick Picks roll): Style's header button, and
-  `Shift+S` in the editor (which opens Style), rolls twelve fresh looks into the Presets grid, now headed **Shuffled
-  Looks** with **Back to Presets** at its right, each tile drawn as the site's header and first section in that look
+  current theme, but the presets, like on livedocuments", as its Quick Picks roll): the Presets heading's button, and
+  `Shift+S` in the editor (which opens Style), rolls twelve fresh looks into the Presets carousel, now headed **Shuffled
+  Looks** with **Back to Presets** beside Shuffle, each tile drawn as the site's header and first section in that look
   and named for its type pairing; no two tiles side by side share a pairing where the roll allows it (only with Type
   kept do they all), and the name wraps to a second line rather than being cut. The site changes only when a tile is pressed: that applies the look, one undo step
   with the theme toast, and with Layout unkept moves each section to another site of its kind. A roll holds while

@@ -161,6 +161,12 @@ What an item is, each layout's limits and what a new one holds are the Section L
   Delete act on it as on any item. With a plan, or any part of it, selected, the Design panel lists that plan's
   **Features** after the Plans, the plan marked in Plans while one of its features is selected; Add Feature sits
   under its rows. The other plans' features are not listed, so the panel holds one short list, not every plan's.
+- **A footer column's links** list the same way (Thomas, 2026-12-29: "how do I link Instagram to an actual
+  instagram page"): pressing a line of a column selects that line, and with the column or one of its lines selected
+  the panel lists that column's **Links** after the Columns, with Add Link under them. A selected line's settings are
+  a link's: its Text, then Link's Goes To (None, Page, Website, Email). A line with no link whose words are an email
+  address or a phone number says so under Goes To ("Goes to hello@fieldwork.studio by itself."), as the page links it
+  ([Section library](../030-site/section-library.md) "A footer column's lines are links").
 - **The header's Links** are its navigation: the pages it shows, in the site's page order. Their rows reorder those
   pages (the order the Pages sidebar shows too), More holds Move Earlier, Move Later and **Hide from Navigation**,
   and **Add Link** opens a menu of the pages the navigation leaves out (each Shows in Navigation) and **New Page**.
@@ -188,7 +194,7 @@ pair around the frame (Thomas, 2026-12-20). There is no bottom bar and no tab st
 | Left         | The Pages sidebar, full height: the site map, Add Page, and at its foot the editor's own controls (Learn, Tools, Settings, Send Feedback, notifications, Light and Dark)                                                  |
 | Top centre   | The site toolbar, centred over the frame: the **device selector** at its far left, then the **category bar** (five galleries of sections, More), then Preview Dark while the theme's Dark Mode for Visitors is not Always |
 | Top right    | Who is here (presence avatars), Publish, Share and the account, heading the right panel as its top row while it is open, a card of their own while it is not                                                              |
-| Right        | The right panel while something is selected (Design) or Style is open                                                                                                                                                     |
+| Right        | The right panel while something is selected (Design) or Connect Content is open                                                                                                                                           |
 | Bottom right | Undo and Redo, the pinned tools, **Style**, Zoom                                                                                                                                                                          |
 
 A tab with no site yet shows **Start a Site** (an Editor's) in place of the toolbar's work. A Start Blank (`/new?blank=1`,
@@ -278,7 +284,8 @@ The two sidebars join the cards at the top corners the way livedocuments' Conten
   (`rounded-tr-2xl`), a soft shadow on its inner edge.
 - **Right**, the same mirrored: while the right panel is open it rises to the top and the corner card (presence,
   Publish, Share, the account) is its first row, right aligned, the panel's inner top corner rounded
-  (`rounded-tl-2xl`). With nothing selected and Style closed, the card stands alone as on every editor.
+  (`rounded-tl-2xl`). With nothing selected and Connect Content closed, the card stands alone as on every editor
+  (Style is a popover and never joins it).
 - The panel slides in from the right and the card's frame eases into it in 200 ms (`motion-safe`); under reduced
   motion both simply appear. The shared pieces are `DockedSidebar` (the aside, its join band and its resize handle,
   `@liveworkspace/workbench/components/canvas/DockedSidebar`), `MenuJoinBand` and the corner card's `joinedWidth`
@@ -369,11 +376,10 @@ Pages button.
 ### Right panel
 
 Down the canvas's right on a desktop, joined to the corner card ("Joined to the corners"), 300 px at the panels' UI
-scale, and 380 px while it holds Style, so the theme previews are bigger, still two to a row (Thomas, 2026-12-29: "I
-want the style sidebar to be wider, so I can show bigger previews, still 2 per row"); Fit keeps the lane at that
-width. It holds one thing at a time. **A selection takes it over** (Thomas, 2026-12-28: "that should take precedence
-if I click an element while style bar is open"): picking a section or element while Style is open closes Style and
-shows that selection's Design panel.
+scale; Fit keeps the lane at that width. It holds one thing at a time. Style is not one of them: it is a popover from
+the bottom-right Style button ([Style](#style) below). **A selection takes over from Style** (Thomas, 2026-12-28:
+"that should take precedence if I click an element while style bar is open"): picking a section or element while
+Style is open closes Style and shows that selection's Design panel.
 
 - **Design**, while something is selected (an Editor's): titled with what is selected ("Heading in Hero", "Hero
   Section"), an item and its parts by what the items are ("Quote in Testimonials", "Plan Title in Pricing",
@@ -398,9 +404,6 @@ shows that selection's Design panel.
   its answers go) (Thomas, 2026-12-29: "collapse categories in the right sidebar by default except the most critical
   ones"). A group eases open and shut, its height and its settings' opacity over 200 ms, still under reduced motion
   (Thomas: "they should animate open and closing").
-- **Style**, while it is open from the bottom-right Style button (an Editor's): see [Style](#style) below. Opening
-  Style shows it in the panel's place; closing it (its X, Escape, or the Style button again) brings back Design if
-  something is still selected.
 - **Connect Content** takes the panel's place the same way while open. Sections are added from the category bar's
   flyouts, which open under the bar and leave the right panel as it is: the new section is selected, so the panel
   shows its Site.
@@ -571,18 +574,35 @@ On a phone the toolbar's **Design** opens the selection's settings as a bottom s
 
 The site's whole look, from a **Style** button in the bottom-right cluster beside Zoom (Thomas, 2026-12-20: "a Style
 button in the bottom right with one click presets and fine tuning, that works like it does in livedocuments"). It
-replaces the toolbar's Theme button and works as livedocuments' Style does: looks first, fine tuning below.
-See [Theme Studio](../030-site/theme-studio.md) for every control.
+replaces the toolbar's Theme button and is **livedocuments' Style popover** (Thomas, 2026-12-29: "make the style
+screen more like the one in livedocuments, a popover rather than sidebar, with the same layout"): the same frame, the
+same home of cards over a carousel of whole looks, the same sizes, motion and dismissal
+([Tab Style](../../../../liveworkspace/docs/specs/011-workbench/tab-style.md) "The frame on its own", "The Style home's
+parts"). See [Theme Studio](../030-site/theme-studio.md) for every control.
 
-- **Presets** on top: the twelve presets, each a live mini preview of this site (its header and first section in
-  that preset's type, palette and shape), named under it. One press applies it as one undo step, with the toast's
-  **Compare** and **Undo**; the one in use is ringed.
-- **Fine Tune** below: rows for **Type**, **Colours**, **Dark Mode for Visitors** and **Shape and Motion**, each with a
-  small picture of the site's own setting and a line saying what it is now; a row opens its controls in the panel
-  with a Back to Style. Nothing Theme Studio did is lost: pairings and sizes, the palette with its locks, From a
-  Photo and the contrast check, Dark Mode for Visitors with its preview, corners and motion.
-- **Shuffle** in its header (and Shift+S), with **Keep While Shuffling** under the presets.
-- Desktop: in the right panel. Phone: a bottom sheet from the same Style button, presets as a two-column grid, with
+- **The frame.** A popover rising from the Style button: its bottom-right corner 8 px above the button, its right
+  edge on the bottom-right cluster's, 44 rem wide at the panels' UI scale, growing from that corner (`fly-up-in`, a
+  fade alone under reduced motion) with an arrow at the button, and no taller than the room under the top chrome
+  (the corner card). The dialog hero header: the swatch fan's band, the title (**Style**, or the part open) and its
+  line, then Help and the close in one pill. No dimming: every pick restyles the frames behind it.
+- **The home.** Four cards, two to a row, each a small picture of the site's own setting, its name in capitals over
+  its value and a chevron: **Type**, **Colours**, **Dark Mode for Visitors** and **Shape and Motion** (Theme Studio's
+  "Fine Tune"). Under them **Presets**: the twelve presets six at a time, three to a row, in the shared paged carousel
+  (arrows and page dots), each a live mini preview of this site (its header and first section in that preset's
+  type, palette and shape) with its name and its type pairing under it. One press applies it as one undo step, with
+  the toast's **Compare** and **Undo**; the one in use is ringed. **Shuffle** sits at the right of the Presets heading
+  (and Shift+S), rolling Shuffled Looks into the carousel, with **Back to Presets** beside it while they show;
+  **Keep While Shuffling** sits under the carousel.
+- **A part** opens in place, sliding in from the right (back slides from the left; a fade under reduced motion): the
+  header names it, with its own line, and its mark becomes a back button to Style. Nothing Theme Studio did is lost:
+  pairings and sizes, the palette with its locks and the shared colour picker, From a Photo and the contrast check,
+  Dark Mode for Visitors with its preview, corners and motion.
+- **Closing.** The close, Escape (a part back to Style first, then closed), the Style button again, or a press
+  outside it. It catches nothing: a press on the frame still reaches the frame, so **picking a section or an element
+  while Style is open closes Style and opens that selection's Design** in the right panel. A press on the bottom-right
+  cluster (Undo, Redo, Zoom) or a toast keeps it open, so the toast's Undo and Compare work with Style in view.
+- **Phone**: a bottom sheet from the same Style button, the screen's width, rising from the bottom edge, at most 75%
+  of the screen tall, with the shared grab handle that drags it taller or down to close; Presets two to a row, with
   **Remix** (the six-take carousel) beside Shuffle.
 - An Editor's alone: a Participant and a Viewer have no Style button.
 
@@ -728,7 +748,7 @@ The editor is used on desktop, tablet and phone, as every liveworkspace editor i
   toolbar holding the device selector (its glyph), **Pages** (the site map sheet), the category bar (every gallery
   named; the bar swipes sideways) and **Design** (the selection's settings as a bottom sheet: Look, Words,
   Layout with On Phone). A gallery's flyout lies under the bar across the screen, its kinds as a row of chips over its cards, two across. The bottom-right
-  cluster holds Undo and Redo, Style and Fit; Style opens as a bottom sheet. Editing words, swapping looks, adding
+  cluster holds Undo and Redo, Style and Fit; Style opens as a bottom sheet, as livedocuments' does. Editing words, swapping looks, adding
   sections and changing the look all work on a phone.
 
 ## Copy
