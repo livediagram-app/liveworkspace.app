@@ -5,6 +5,7 @@ import {
   BASE_SIZE_MAX,
   BASE_SIZE_MIN,
   DARK_MODES,
+  PAGE_TRANSITIONS,
   PALETTE_ROLES,
   SCALE_MAX,
   SCALE_MIN,
@@ -12,6 +13,7 @@ import {
   THEME_MOTIONS,
   THEME_PRESETS,
   THEME_SHAPES,
+  TRANSITION_SPEEDS,
   applyPreset,
   editColour,
   editTheme,
@@ -21,11 +23,14 @@ import {
   normaliseHex,
   setCapitals,
   setDarkMode,
+  setTransition,
   type DarkMode,
+  type PageTransition,
   type PaletteRole,
   type SiteTheme,
   type ThemeMotion,
   type ThemeShape,
+  type TransitionSpeed,
 } from '@livesites/design/site';
 import type { SiteChange } from '@livesites/api-schema';
 import { SiteRefused } from './refused';
@@ -130,6 +135,22 @@ export function themeAfter(theme: SiteTheme, c: ThemeChange): { theme: SiteTheme
   if (c.darkMode !== undefined) {
     t = setDarkMode(t, oneOf<DarkMode>(DARK_MODES, c.darkMode, 'darkMode'));
     said.push(`dark mode for visitors ${c.darkMode}`);
+  }
+  if (c.transition !== undefined) {
+    t = setTransition(t, {
+      transition: oneOf<PageTransition>(PAGE_TRANSITIONS, c.transition, 'transition'),
+    });
+    said.push(`page transition ${c.transition}`);
+  }
+  if (c.transitionSpeed !== undefined) {
+    t = setTransition(t, {
+      transitionSpeed: oneOf<TransitionSpeed>(
+        TRANSITION_SPEEDS,
+        c.transitionSpeed,
+        'transitionSpeed',
+      ),
+    });
+    said.push(`page transition speed ${c.transitionSpeed}`);
   }
   if (c.fixContrast) {
     const palette = fixPalette(t.palette, t.locks ?? []);

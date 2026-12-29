@@ -2,7 +2,7 @@
 // Style (docs/specs/004-interface-design/site-editor.md "Style", docs/specs/030-site/theme-studio.md): the site's whole
 // look in livedocuments' Style popover, rising from the bottom-right Style button (a bottom sheet on a phone). Its home
 // is livedocuments' layout: the parts of the look as cards, two to a row (Type, Colours, Dark Mode for Visitors, Shape
-// and Motion), each opening in place with the header's back button; then the presets in the shared paged carousel
+// and Motion, Page Transitions across both), each opening in place with the header's back button; then the presets in the shared paged carousel
 // with Shuffle in its heading and Keep While Shuffling under it. A preset and a shuffled look apply with the toast's
 // Compare and Undo; a small edit commits straight away as one undo step. An Editor's alone.
 //
@@ -11,6 +11,7 @@
 // home, then closed.
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import {
+  PAGE_TRANSITION_LABELS,
   SHAPE_RADII,
   THEME_PRESETS,
   bodyFontId,
@@ -47,6 +48,7 @@ import { TypeSection } from '../theme/TypeSection';
 import { PaletteSection } from '../theme/PaletteSection';
 import { DarkModeSection } from '../theme/DarkModeSection';
 import { ShapeMotionSection } from '../theme/ShapeMotionSection';
+import { PageTransitionSection } from '../theme/PageTransitionSection';
 import { applyPreset, presetInUse } from '../theme/theme-studio-helpers';
 import { PresetPreview, previewSite } from './PresetPreview';
 
@@ -62,6 +64,7 @@ const VIEW_TITLE: Record<StyleView, string> = {
   colours: 'Colours',
   dark: 'Dark Mode for Visitors',
   shape: 'Shape and Motion',
+  transition: 'Page Transitions',
 };
 
 /** The header's line for each screen. */
@@ -71,6 +74,7 @@ const VIEW_LINE: Record<StyleView | 'home', string> = {
   colours: 'The six colours every page draws in.',
   dark: 'What visitors whose device is set to dark see.',
   shape: 'The corners of cards and buttons, and how sections arrive.',
+  transition: 'How one page gives way to the next as visitors move around the site.',
 };
 
 /** The telemetry type of each part opened (site-editor-chrome.md "Telemetry"). */
@@ -79,6 +83,7 @@ const VIEW_EVENT: Record<StyleView, string> = {
   colours: 'SiteStyleColours',
   dark: 'SiteStyleDark',
   shape: 'SiteStyleShape',
+  transition: 'SiteStyleTransition',
 };
 
 const DARK_LINE = {
@@ -87,6 +92,11 @@ const DARK_LINE = {
   always: 'Always dark',
 } as const;
 const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
+/** The Page Transitions card's value: "Fade, standard", or "None". */
+const transitionLine = (theme: SiteTheme) =>
+  theme.transition && theme.transition !== 'none'
+    ? `${PAGE_TRANSITION_LABELS[theme.transition]}, ${theme.transitionSpeed ?? 'standard'}`
+    : 'None';
 const motionLine = (motion: SiteTheme['motion']) =>
   motion === 'none' ? 'still' : `${motion} motion`;
 const pairing = (look: SiteTheme) =>
@@ -146,6 +156,10 @@ export function SiteStyle() {
           ) : view === 'shape' ? (
             <div className="pt-3">
               <ShapeMotionSection theme={theme} setTheme={edit} />
+            </div>
+          ) : view === 'transition' ? (
+            <div className="pt-3">
+              <PageTransitionSection theme={theme} setTheme={edit} />
             </div>
           ) : (
             <StyleHome theme={theme} open={open} />
@@ -226,6 +240,27 @@ function StyleHome({ theme, open }: { theme: SiteTheme; open: (v: StyleView) => 
               />
             }
           />
+          {/* The fifth card across both columns, so the rows stay even. */}
+          <div className="sm:col-span-2">
+            <StyleCard
+              label="Page Transitions"
+              value={transitionLine(theme)}
+              onClick={() => open('transition')}
+              data-fine-tune="Page Transitions"
+              thumb={
+                <span className="relative block h-5 w-7">
+                  <span
+                    className="absolute left-0 top-0 block h-3.5 w-5 rounded-sm ring-1 ring-black/10"
+                    style={{ background: p.surface }}
+                  />
+                  <span
+                    className="absolute bottom-0 right-0 block h-3.5 w-5 rounded-sm"
+                    style={{ background: p.accent }}
+                  />
+                </span>
+              }
+            />
+          </div>
         </div>
       </div>
       <Presets theme={theme} />

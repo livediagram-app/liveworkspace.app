@@ -1,5 +1,6 @@
 // Theme presets (docs/specs/030-site/theme-studio.md "Presets"): complete themes, each a considered pairing of type,
-// palette, shape and motion, every one passing the contrast check (presets.test.ts holds them to it). Pure data.
+// palette, shape, motion and page transition, every one passing the contrast check (presets.test.ts holds them to
+// it). Pure data.
 import type { SiteTheme, ThemeType } from './types';
 
 export type ThemePreset = {
@@ -53,6 +54,7 @@ export const THEME_PRESETS: readonly ThemePreset[] = [
       },
       shape: 'round',
       motion: 'calm',
+      transition: 'fade',
     },
   },
   {
@@ -76,6 +78,8 @@ export const THEME_PRESETS: readonly ThemePreset[] = [
       },
       shape: 'square',
       motion: 'snappy',
+      transition: 'wipe',
+      transitionSpeed: 'quick',
     },
   },
   {
@@ -95,6 +99,8 @@ export const THEME_PRESETS: readonly ThemePreset[] = [
       },
       shape: 'square',
       motion: 'calm',
+      transition: 'fade',
+      transitionSpeed: 'slow',
     },
   },
   {
@@ -117,6 +123,7 @@ export const THEME_PRESETS: readonly ThemePreset[] = [
       },
       shape: 'square',
       motion: 'none',
+      transition: 'fade',
     },
   },
   {
@@ -136,6 +143,7 @@ export const THEME_PRESETS: readonly ThemePreset[] = [
       },
       shape: 'round',
       motion: 'calm',
+      transition: 'rise',
     },
   },
   {
@@ -155,6 +163,7 @@ export const THEME_PRESETS: readonly ThemePreset[] = [
       },
       shape: 'soft',
       motion: 'snappy',
+      transition: 'zoom',
     },
   },
   {
@@ -174,6 +183,7 @@ export const THEME_PRESETS: readonly ThemePreset[] = [
       },
       shape: 'soft',
       motion: 'lively',
+      transition: 'fade-through',
     },
   },
   {
@@ -202,6 +212,7 @@ export const THEME_PRESETS: readonly ThemePreset[] = [
       },
       shape: 'soft',
       motion: 'calm',
+      transition: 'slide',
     },
   },
   {
@@ -230,6 +241,7 @@ export const THEME_PRESETS: readonly ThemePreset[] = [
       },
       shape: 'round',
       motion: 'calm',
+      transition: 'fade',
     },
   },
   {
@@ -258,6 +270,7 @@ export const THEME_PRESETS: readonly ThemePreset[] = [
       },
       shape: 'soft',
       motion: 'calm',
+      transition: 'rise',
     },
   },
   {
@@ -277,6 +290,7 @@ export const THEME_PRESETS: readonly ThemePreset[] = [
       },
       shape: 'round',
       motion: 'lively',
+      transition: 'push',
     },
   },
   {
@@ -296,6 +310,8 @@ export const THEME_PRESETS: readonly ThemePreset[] = [
       },
       shape: 'square',
       motion: 'snappy',
+      transition: 'fade-through',
+      transitionSpeed: 'quick',
     },
   },
 ];

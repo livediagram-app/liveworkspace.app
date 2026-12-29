@@ -182,7 +182,13 @@ describe('Style', () => {
 
   it('says each part’s value on its card', () => {
     render(<SiteStyle />);
-    for (const title of ['Type', 'Colours', 'Dark Mode for Visitors', 'Shape and Motion'])
+    for (const title of [
+      'Type',
+      'Colours',
+      'Dark Mode for Visitors',
+      'Shape and Motion',
+      'Page Transitions',
+    ])
       expect(document.querySelector(`[data-fine-tune="${title}"]`)).not.toBeNull();
     expect(screen.getByRole('button', { name: /^Colours: Accent #/ })).toBeTruthy();
     expect(screen.getByRole('button', { name: /^Shape and Motion: \w+ corners, / })).toBeTruthy();
@@ -212,6 +218,7 @@ describe('Style', () => {
     ['Colours', 'colours', 'Colours'],
     ['Dark Mode for Visitors', 'dark', 'Dark Mode for Visitors'],
     ['Shape and Motion', 'shape', 'Shape and Motion'],
+    ['Page Transitions', 'transition', 'Page Transitions'],
   ] as const)('opens %s in place with the header’s back to Style', (card, view, title) => {
     const { rerender } = render(<SiteStyle />);
     fireEvent.click(document.querySelector(`[data-fine-tune="${card}"]`)!);

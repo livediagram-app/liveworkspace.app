@@ -128,6 +128,23 @@ export type ThemePalette = Record<PaletteRole, string>;
 export const DARK_MODES = ['off', 'system', 'always'] as const;
 export type DarkMode = (typeof DARK_MODES)[number];
 
+/** Page Transitions (docs/specs/030-site/theme-studio.md "Page Transitions"): how a page gives way to the next when a
+ *  visitor follows a link within the site. `none` changes at once. */
+export const PAGE_TRANSITIONS = [
+  'none',
+  'fade',
+  'fade-through',
+  'slide',
+  'push',
+  'rise',
+  'zoom',
+  'wipe',
+] as const;
+export type PageTransition = (typeof PAGE_TRANSITIONS)[number];
+/** A page transition's speed: its own timing at 0.65, 1 or 1.5 times. */
+export const TRANSITION_SPEEDS = ['quick', 'standard', 'slow'] as const;
+export type TransitionSpeed = (typeof TRANSITION_SPEEDS)[number];
+
 export type SiteTheme = {
   /** The preset this theme was last applied from or shuffled near (a label, not a link: the theme is a copy). */
   preset?: string;
@@ -143,6 +160,10 @@ export type SiteTheme = {
   /** The dark palette, when the theme has its own (a preset's dark pair, or one chosen by hand); absent derives one
    *  from `palette` (darkPalette in ./theme.ts). */
   dark?: ThemePalette;
+  /** Page Transitions; absent is none. */
+  transition?: PageTransition;
+  /** The page transition's speed; absent is standard. */
+  transitionSpeed?: TransitionSpeed;
 };
 
 // --- Spacing ------------------------------------------------------------------------------------------------------

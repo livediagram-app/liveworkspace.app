@@ -155,7 +155,10 @@ auto }` and keyframes on `::view-transition-old(root)` and `::view-transition-ne
   when the transition is not None (`pageTransitionCss`). The header is its own transition group, `ls-header`, shown at
   once on the new page, so the navigation stays put while the page under it changes. Behind the two pages is the
   palette's background (the dark palette's under Dark Mode for Visitors), never a white flash. A browser without
-  View Transitions navigates as before. Under `prefers-reduced-motion` the opt-in is not made: pages change at once.
+  View Transitions navigates as before. **Only on a custom domain:** a free address answers under the CSP's `sandbox`
+  ([Hosting](../040-publishing/hosting.md) "Headers"), which gives each page an opaque origin, and a browser runs a
+  cross-document transition only between two pages of one origin, so on a free address pages change at once, as
+  before (Thomas to decide whether that sandbox may change). Under `prefers-reduced-motion` the opt-in is not made: pages change at once.
 - **Preview** and **the editor's canvas** play it too ([Site editor](../004-interface-design/site-editor.md) "Page
   transitions on the canvas" and "Preview"): the same keyframes (`pageTransitionFrames`), played on the page's own
   box with the Web Animations API, so the editor's chrome over the canvas never fades.

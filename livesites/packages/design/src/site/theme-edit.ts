@@ -3,7 +3,15 @@
 // editor's Theme Studio and agents' change_site share them (docs/specs/024-agents/site-for-agents.md).
 import { fixPalette } from './contrast';
 import { bodyFontId } from './fonts';
-import type { DarkMode, PaletteRole, SiteTheme, ThemePalette, ThemeType } from './types';
+import type {
+  DarkMode,
+  PageTransition,
+  PaletteRole,
+  SiteTheme,
+  ThemePalette,
+  ThemeType,
+  TransitionSpeed,
+} from './types';
 import type { ThemePreset } from './presets';
 
 /** The theme with `patch` laid over it, no longer the preset it was applied from (so its tile loses its ring). */
@@ -41,6 +49,22 @@ export function editColour(theme: SiteTheme, role: PaletteRole, hex: string): Si
 export function setDarkMode(theme: SiteTheme, mode: DarkMode): SiteTheme {
   const { darkMode: _mode, ...rest } = theme;
   return mode === 'off' ? rest : { ...rest, darkMode: mode };
+}
+
+/** Page Transitions (theme-studio.md "Page Transitions"): the transition, its speed or both. A fine tune of the look,
+ *  as Motion is, so the preset's ring goes; None and Standard are written as absent. */
+export function setTransition(
+  theme: SiteTheme,
+  patch: { transition?: PageTransition; transitionSpeed?: TransitionSpeed },
+): SiteTheme {
+  const { transition, transitionSpeed, ...rest } = editTheme(theme, {});
+  const t = patch.transition ?? transition ?? 'none';
+  const speed = patch.transitionSpeed ?? transitionSpeed ?? 'standard';
+  return {
+    ...rest,
+    ...(t !== 'none' ? { transition: t } : {}),
+    ...(speed !== 'standard' ? { transitionSpeed: speed } : {}),
+  };
 }
 
 /** The theme with a role locked or unlocked. Locks are a Shuffle setting, not a look: the preset ring stays. */

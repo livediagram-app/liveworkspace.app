@@ -17,6 +17,8 @@ import {
   BG_MEDIA,
   CONTENT_WIDTHS,
   DARK_MODES,
+  PAGE_TRANSITIONS,
+  TRANSITION_SPEEDS,
   NODE_TYPES,
   PALETTE_ROLES,
   PHONE_LAYOUTS,
@@ -236,6 +238,10 @@ export function parseTheme(v: unknown, fallback: SiteTheme): SiteTheme {
   };
   const darkMode = oneOf(DARK_MODES, v.darkMode);
   if (darkMode && darkMode !== 'off') theme.darkMode = darkMode;
+  const transition = oneOf(PAGE_TRANSITIONS, v.transition);
+  if (transition && transition !== 'none') theme.transition = transition;
+  const speed = oneOf(TRANSITION_SPEEDS, v.transitionSpeed);
+  if (speed && speed !== 'standard') theme.transitionSpeed = speed;
   if (isRecord(v.dark))
     theme.dark = parsePalette(v.dark, darkPalette({ ...theme, dark: undefined }));
   const preset = str(v.preset, 40);

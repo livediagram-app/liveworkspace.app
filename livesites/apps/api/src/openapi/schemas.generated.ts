@@ -6320,6 +6320,19 @@ export const COMPONENT_SCHEMAS: ComponentSchemas = {
     ],
     "type": "object"
   },
+  "PageTransition": {
+    "enum": [
+      "none",
+      "fade",
+      "fade-through",
+      "slide",
+      "push",
+      "rise",
+      "zoom",
+      "wipe"
+    ],
+    "type": "string"
+  },
   "PagesAnswer": {
     "additionalProperties": false,
     "properties": {
@@ -9221,6 +9234,12 @@ export const COMPONENT_SCHEMAS: ComponentSchemas = {
           },
           "shape": {
             "type": "string"
+          },
+          "transition": {
+            "type": "string"
+          },
+          "transitionSpeed": {
+            "type": "string"
           }
         },
         "required": [
@@ -10316,6 +10335,14 @@ export const COMPONENT_SCHEMAS: ComponentSchemas = {
       },
       "shape": {
         "$ref": "#/components/schemas/ThemeShape"
+      },
+      "transition": {
+        "$ref": "#/components/schemas/PageTransition",
+        "description": "Page Transitions; absent is none."
+      },
+      "transitionSpeed": {
+        "$ref": "#/components/schemas/TransitionSpeed",
+        "description": "The page transition's speed; absent is standard."
       },
       "type": {
         "$ref": "#/components/schemas/ThemeType"
@@ -11761,6 +11788,14 @@ export const COMPONENT_SCHEMAS: ComponentSchemas = {
       "baseSize"
     ],
     "type": "object"
+  },
+  "TransitionSpeed": {
+    "enum": [
+      "quick",
+      "standard",
+      "slow"
+    ],
+    "type": "string"
   },
   "TrashReason": {
     "enum": [

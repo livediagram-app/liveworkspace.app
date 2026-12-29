@@ -15,6 +15,7 @@ import {
 } from '@livesites/design/site';
 import type { SectionContent } from './section-content';
 import { buildSection } from './section-library';
+import { TEMPLATE_TRANSITIONS } from './sites/template-transitions';
 
 export type TemplateSection = { variant: string; content: SectionContent };
 
@@ -74,10 +75,18 @@ export type SiteTemplate = {
   pages: TemplatePage[];
 };
 
-/** The theme a template's site starts in: its own, or a copy of the preset it names. */
-export function siteTemplateTheme(t: Pick<SiteTemplate, 'theme'>): SiteTheme {
-  if (typeof t.theme !== 'string') return structuredClone(t.theme);
-  return structuredClone(themePreset(t.theme)?.theme ?? defaultSiteTheme());
+/** The theme a template's site starts in: its own with its page transition (TEMPLATE_TRANSITIONS), or a copy of the
+ *  preset it names, the preset's transition with it. */
+export function siteTemplateTheme(t: Pick<SiteTemplate, 'theme'> & { id?: string }): SiteTheme {
+  if (typeof t.theme === 'string')
+    return structuredClone(themePreset(t.theme)?.theme ?? defaultSiteTheme());
+  const theme = structuredClone(t.theme);
+  const own = t.id ? TEMPLATE_TRANSITIONS[t.id] : undefined;
+  if (own && !theme.transition && own.transition !== 'none') {
+    theme.transition = own.transition;
+    if (own.speed && own.speed !== 'standard') theme.transitionSpeed = own.speed;
+  }
+  return theme;
 }
 
 /** A template's page key as a link: `pageLink('menu')` in a template's content. */

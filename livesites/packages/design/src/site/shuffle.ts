@@ -205,6 +205,9 @@ export function shuffleTheme(theme: SiteTheme, keep: ShuffleKeep, seed: number):
   if (theme.locks?.length) out.locks = theme.locks;
   // Dark Mode for Visitors is a choice about the site, not a look: Shuffle never changes it.
   if (theme.darkMode) out.darkMode = theme.darkMode;
+  // The page transition is how the site moves between pages, not part of a look: kept, as Dark Mode is.
+  if (theme.transition) out.transition = theme.transition;
+  if (theme.transitionSpeed) out.transitionSpeed = theme.transitionSpeed;
   if (dark) out.dark = dark;
   return out;
 }

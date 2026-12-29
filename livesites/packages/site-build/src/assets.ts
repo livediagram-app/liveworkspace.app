@@ -1,6 +1,7 @@
 // A build's shared assets (blueprint site-build.md "CSS", "Fonts", "Pictures"): the site sheet and each page's own
 // sheet, the favicon, the heading face's preload and the social card. Pure.
 
+import { pageTransitionCss } from '@livesites/design/site';
 import { BASE_CSS } from './base-css';
 import { splitSiteCss } from './css';
 import type { DrawnPage } from './draw';
@@ -17,14 +18,15 @@ export type Stylesheets = {
   pages: Map<string, BuildFile>;
 };
 
-/** The site sheet (the build's base, the faces, the rules every page shares, `extra`'s), then each page's own. */
+/** The site sheet (the build's base, the faces, the site's page transition, the rules every page shares, `extra`'s),
+ *  then each page's own. The page transition is every page's, so the page left and the page arrived at agree. */
 export async function stylesheets(
   input: BuildInput,
   drawn: readonly DrawnPage[],
   extra: readonly string[],
 ): Promise<Stylesheets> {
   const sheets = splitSiteCss(
-    [BASE_CSS, fontFaceCss(input.assets.fonts)],
+    [BASE_CSS, fontFaceCss(input.assets.fonts), pageTransitionCss(input.site.theme)],
     drawn.map((d) => d.css),
     extra,
   );

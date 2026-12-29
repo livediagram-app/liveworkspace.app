@@ -164,6 +164,8 @@ export type SiteChange =
       shape?: string;
       motion?: string;
       darkMode?: string;
+      transition?: string;
+      transitionSpeed?: string;
       fixContrast?: boolean;
     }
   | { op: 'settings'; name?: string; description?: string | null; language?: string }

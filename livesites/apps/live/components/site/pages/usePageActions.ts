@@ -29,6 +29,7 @@ import { useOptionalEditorContext } from '@/app/site/[id]/EditorContext';
 import { setSiteEditor, siteEditorState } from '../site-editor-store';
 import { useSite } from '../useSite';
 import { useSiteView } from '../site-view';
+import { playPageChange, transitionDirection } from '../page-transition-play';
 
 export type PageActions = ReturnType<typeof usePageActions>;
 
@@ -40,11 +41,44 @@ export function usePageActions() {
   return useMemo(() => {
     const pages = site?.pages ?? [];
     const find = (id: string) => pages.find((p) => p.id === id);
-    /** Shows the page in the frame, framed afresh, with nothing selected on it yet. */
-    const go = (id: string) => {
-      const was = siteEditorState().pageId ?? pages[0]?.id;
-      if (was !== id) setSiteEditor({ pageId: id, selection: null, editing: null, menu: null });
-      requestAnimationFrame(() => requestAnimationFrame(() => view.fit(id)));
+    /** Shows the page in the frame, framed afresh, with nothing selected on it yet. Another page plays the site's
+     *  Page Transition on the frame (site-editor.md "Page transitions on the canvas"): the old page out, the new one
+     *  drawn and fitted, then in where Fit put it. */
+    const go = (
+      id: string,
+      then?: { selection: { sectionId: string }; shown: () => void },
+    ): void => {
+      const was = siteEditorState().pageId ?? pages[0]?.id ?? null;
+      const show = () => {
+        if (was !== id)
+          setSiteEditor({
+            pageId: id,
+            selection: then?.selection ?? null,
+            editing: null,
+            menu: null,
+          });
+        return new Promise<void>((done) =>
+          requestAnimationFrame(() =>
+            requestAnimationFrame(() => {
+              view.fit(id);
+              then?.shown();
+              done();
+            }),
+          ),
+        );
+      };
+      if (was === id || !site) void show();
+      else
+        void playPageChange({
+          theme: site.theme,
+          direction: transitionDirection(
+            pages.map((p) => p.id),
+            was,
+            id,
+          ),
+          box: () => document.querySelector<HTMLElement>('[data-site-canvas] [data-site-page]'),
+          change: show,
+        });
     };
     /** A move under `parentId` (null: the top level), said in a toast when it cannot be made. */
     const reparent = (id: string, parentId: string | null, afterId?: string | null) => {
@@ -64,15 +98,16 @@ export function usePageActions() {
        *  brought into view in the frame, as a press on it would. */
       showSection(pageId: string, sectionId: string) {
         const was = siteEditorState().pageId ?? pages[0]?.id;
-        if (was !== pageId) go(pageId);
-        setSiteEditor({ selection: { sectionId }, editing: null, menu: null });
         const { breakpoint } = siteEditorState();
-        // After go's Fit (two frames), so the section is placed in the frame as it will stay.
-        requestAnimationFrame(() =>
-          requestAnimationFrame(() =>
-            requestAnimationFrame(() => view.section(pageId, sectionId, breakpoint, true)),
-          ),
-        );
+        const bring = () => view.section(pageId, sectionId, breakpoint, true);
+        if (was !== pageId) {
+          // Once go has drawn and fitted the page (after the old page's way out), so the section is placed in the
+          // frame as it will stay.
+          go(pageId, { selection: { sectionId }, shown: () => requestAnimationFrame(bring) });
+          return;
+        }
+        setSiteEditor({ selection: { sectionId }, editing: null, menu: null });
+        requestAnimationFrame(() => requestAnimationFrame(() => requestAnimationFrame(bring)));
       },
       full: pages.length >= SITE_LIMITS.pages,
       /** A new page (inside `parentId`'s page when given), shown once it lands. A page added inside another starts

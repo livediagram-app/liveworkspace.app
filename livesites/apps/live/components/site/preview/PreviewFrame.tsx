@@ -4,13 +4,16 @@
 // the page meets the frame's width as a visitor's window (its breakpoints, its phone menu) and none of the editor's
 // styles. Sandboxed with no scripts and no forms: the page runs nothing and sends nothing. The editor listens on its
 // document for the presses that matter: a page link opens the page in the preview, a section link scrolls, a link out
-// opens a tab of its own, and a form's button says forms are off. An edit redraws it where it was scrolled to.
+// opens a tab of its own, and a form's button says forms are off. An edit redraws it where it was scrolled to. Another
+// page plays the site's Page Transition on the frame (page-transition-play.ts): the old page out, the new one in once
+// it has loaded.
 import { useEffect, useRef } from 'react';
 import { builtMarkup, setSrcdoc } from '@livesites/ui';
-import { startAnimations } from '@livesites/design/site';
+import { startAnimations, type SiteTheme } from '@livesites/design/site';
 import { deferPictures, fillPictures } from '../pictures/site-pictures';
 import { prefersReducedMotion } from '@liveworkspace/workbench/lib/motion-preference';
 import { previewLinkAction } from './preview-links';
+import { playPageChange, transitionDirection } from '../page-transition-play';
 
 /** How long the preview waits after an edit before it redraws, so typing doesn't redraw it on every key. */
 const REDRAW_MS = 250;
@@ -27,6 +30,11 @@ type Props = {
   width: number | null;
   onPage: (route: string) => void;
   onFormTried: () => void;
+  /** The site's page transition, and its pages' routes in order (an earlier one comes from the left). */
+  transition?: {
+    theme: Pick<SiteTheme, 'transition' | 'transitionSpeed'>;
+    routes: readonly string[];
+  };
 };
 
 type Handlers = Pick<Props, 'onPage' | 'onFormTried'>;
@@ -70,8 +78,21 @@ export function wirePreviewPage(doc: Document, handlers: { current: Handlers }):
   );
 }
 
-export function PreviewFrame({ html, route, ownerId, title, width, onPage, onFormTried }: Props) {
+export function PreviewFrame({
+  html,
+  route,
+  ownerId,
+  title,
+  width,
+  onPage,
+  onFormTried,
+  transition,
+}: Props) {
   const ref = useRef<HTMLIFrameElement>(null);
+  const moves = useRef(transition);
+  useEffect(() => {
+    moves.current = transition;
+  }, [transition]);
   const shown = useRef<{ route: string; html: string } | null>(null);
   const handlers = useRef<Handlers>({ onPage, onFormTried });
   useEffect(() => {
@@ -83,11 +104,12 @@ export function PreviewFrame({ html, route, ownerId, title, width, onPage, onFor
     const was = shown.current;
     if (was && was.html === html && was.route === route) return;
     const samePage = was?.route === route;
-    const draw = () => {
+    const draw = (loaded?: () => void) => {
       const y = samePage ? (frame.contentWindow?.scrollY ?? 0) : 0;
       const onLoad = () => {
         frame.removeEventListener('load', onLoad);
         const doc = frame.contentDocument;
+        loaded?.();
         if (!doc) return;
         wirePreviewPage(doc, handlers);
         fillPictures(doc, ownerId);
@@ -104,7 +126,15 @@ export function PreviewFrame({ html, route, ownerId, title, width, onPage, onFor
       shown.current = { route, html };
     };
     if (!samePage) {
-      draw();
+      const t = moves.current;
+      if (!was || !t) draw();
+      else
+        void playPageChange({
+          theme: t.theme,
+          direction: transitionDirection(t.routes, was.route, route),
+          box: () => frame,
+          change: () => new Promise<void>((done) => draw(done)),
+        });
       return;
     }
     const t = setTimeout(draw, REDRAW_MS);

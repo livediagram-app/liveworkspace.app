@@ -9,6 +9,8 @@ import {
   BASE_SIZE_MIN,
   BODY_FONTS,
   DARK_MODES,
+  PAGE_TRANSITIONS,
+  TRANSITION_SPEEDS,
   PALETTE_ROLES,
   SCALE_MAX,
   SCALE_MIN,
@@ -56,7 +58,8 @@ const OPS_GUIDE =
   'set_node {section, node, props, at?: desktop|tablet|phone}; reset_node {section, node, at: tablet|phone, keys}; ' +
   `theme {preset? (${THEME_PRESETS.map((p) => p.id).join(', ')}), heading? (font id), body? (${BODY_FONTS.map((f) => f.id).join(', ')}), headingWeight?, capitals?, ` +
   `scale? (${SCALE_MIN}-${SCALE_MAX}), baseSize? (${BASE_SIZE_MIN}-${BASE_SIZE_MAX}), palette? {${PALETTE_ROLES.join(', ')}: hex}, locks?, ` +
-  `shape? (${THEME_SHAPES.join('|')}), motion? (${THEME_MOTIONS.join('|')}), darkMode? (${DARK_MODES.join('|')}), fixContrast?: true}; ` +
+  `shape? (${THEME_SHAPES.join('|')}), motion? (${THEME_MOTIONS.join('|')}), darkMode? (${DARK_MODES.join('|')}), ` +
+  `transition? (${PAGE_TRANSITIONS.join('|')}), transitionSpeed? (${TRANSITION_SPEEDS.join('|')}), fixContrast?: true}; ` +
   'settings {name?, description?, language?}; connect {section, source, postsUnder?}; disconnect {section}.';
 
 const siteChange = z

@@ -118,6 +118,16 @@ describe('colour and the rest', () => {
       expect(refusal({ [field]: 'nope' }).code).toBe('theme_invalid');
   });
 
+  it('sets the page transition and its speed, and refuses a value off the list', () => {
+    const done = after({ transition: 'rise', transitionSpeed: 'slow' });
+    expect(done.said).toEqual(['page transition rise', 'page transition speed slow']);
+    expect(done.theme).toMatchObject({ transition: 'rise', transitionSpeed: 'slow' });
+    expect(refusal({ transition: 'spin' }).message).toMatch(/^transition takes none, fade, /);
+    expect(refusal({ transitionSpeed: 'warp' }).message).toBe(
+      'transitionSpeed takes quick, standard, slow.',
+    );
+  });
+
   it('fixes contrast only when a pair fails, dropping the dark palette it changed', () => {
     const failing: SiteTheme = {
       ...theme,
