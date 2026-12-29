@@ -160,7 +160,7 @@ export const CHURCH_SITE: SiteTemplate = {
           },
         },
         {
-          variant: 'text.quote',
+          variant: 'text.statement',
           content: {
             eyebrow: 'From the vicar',
             heading: 'The Revd Canon Helen Ashby',
