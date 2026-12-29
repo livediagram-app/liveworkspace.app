@@ -276,7 +276,7 @@ export const TEMPLATE_COPY: Readonly<Record<string, TemplatePageCopy>> = {
     useFor:
       'Shows your films full width on Films, prices commissioned work on Services, introduces the crew on About and takes project briefs on Contact.',
     usedBy:
-      'Documentary makers, videographers and small production companies who make their own films as well as commissions.',
+      'Factual film-makers, videographers and small production companies who make their own films as well as commissions.',
   },
   cv: {
     useFor:

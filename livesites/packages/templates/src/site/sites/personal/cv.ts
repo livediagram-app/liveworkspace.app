@@ -331,7 +331,7 @@ export const CV_SITE: SiteTemplate = {
                 title: 'One definition of an active user',
                 meta: 'Loop · 2018',
                 text: 'Three teams, three numbers. I ran the workshop, wrote the definition and built it into the warehouse so the board pack and the app agreed.',
-                image: { art: 'grid', alt: 'A single metric definition document on screen' },
+                image: { art: 'grid', alt: 'A single metric definition written up on screen' },
               },
             ],
           },

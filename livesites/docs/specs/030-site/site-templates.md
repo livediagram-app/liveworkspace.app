@@ -96,7 +96,7 @@ names, the questions customers ask. Its look is its own (Themes, below).
 | illustrator      | Pip Marlowe                  | An illustrator, Margate                     | Portfolio, Shop, Clients, Commissions            | Colourful and hand-made             |
 | band             | The Lantern Society          | A folk-rock band, Belfast                   | Music, Tour, About, Contact                      | Night, poster type                  |
 | author           | Ruth Adeyemi                 | A novelist                                  | Books, About, Events, Newsletter                 | Literary, Garamond                  |
-| film-maker       | Northlight Films             | A documentary film-maker, Newcastle         | Films, Services, About, Contact                  | Cinema dark                         |
+| film-maker       | Northlight Films             | A factual film-maker, Newcastle             | Films, Services, About, Contact                  | Cinema dark                         |
 | saas             | Shiftwell                    | A software product                          | Features, Pricing, Customers, Company            | Clean SaaS preset                   |
 | consultancy      | Meridian Advisory            | A strategy consultancy, London              | Services, Approach, Insights, Contact            | Navy and brass, editorial           |
 | agency           | Fieldwork                    | A digital agency, Manchester                | Work, Services, About, Contact                   | Studio, bright                      |

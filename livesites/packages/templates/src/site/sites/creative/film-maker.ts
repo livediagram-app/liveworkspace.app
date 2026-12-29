@@ -1,4 +1,4 @@
-// A documentary film-maker in Newcastle (docs/specs/030-site/site-templates.md "Creative").
+// A factual film-maker in Newcastle (docs/specs/030-site/site-templates.md "Creative").
 import { pageLink, type SiteTemplate } from '../../site-template';
 import { templateTheme, themeType } from '../theme-kit';
 
@@ -10,13 +10,13 @@ export const FILM_MAKER_SITE: SiteTemplate = {
   name: 'Northlight Films',
   label: 'Film-maker or video',
   blurb:
-    'A documentary film-maker’s showreel site: films shown large, commissioned work with prices, the crew and a project enquiry form.',
+    'A factual film-maker’s showreel site: films shown large, commissioned work with prices, the crew and a project enquiry form.',
   category: 'Creative',
   keywords: [
     'film-maker',
     'filmmaker',
     'videographer',
-    'documentary',
+    'non-fiction',
     'video production',
     'showreel',
     'brand film',
@@ -48,7 +48,7 @@ export const FILM_MAKER_SITE: SiteTemplate = {
   }),
   look: 'Aurora Dark',
   description:
-    'Northlight Films is a documentary production company in Newcastle upon Tyne, making films for broadcast and festivals, and brand and charity films that tell the truth.',
+    'Northlight Films is a factual production company in Newcastle upon Tyne, making films for broadcast and festivals, and brand and charity films that tell the truth.',
   header: {
     variant: 'header.classic',
     content: {
@@ -60,7 +60,7 @@ export const FILM_MAKER_SITE: SiteTemplate = {
     variant: 'footer.simple',
     content: {
       brand: 'Northlight Films',
-      body: 'Documentaries, brand and charity films, from the Ouseburn.',
+      body: 'True stories, brand and charity films, from the Ouseburn.',
       note: '© 2026 Northlight Films Ltd · 41 Lime Street, Newcastle upon Tyne NE1 2PQ',
       items: [
         { title: 'Email', text: 'hello@northlightfilms.co.uk' },
@@ -74,14 +74,14 @@ export const FILM_MAKER_SITE: SiteTemplate = {
       title: 'Home',
       route: '/',
       description:
-        'Northlight Films, documentary film-makers in Newcastle. Festival and broadcast documentaries, and honest brand and charity films for organisations in the North.',
+        'Northlight Films, factual film-makers in Newcastle. Festival and broadcast films about real lives, and honest brand and charity films for organisations in the North.',
       sections: [
         {
           variant: 'hero.cover',
           content: {
-            eyebrow: 'Documentary film-makers, Newcastle',
+            eyebrow: 'Factual film-makers, Newcastle',
             heading: 'True stories from the North, told slowly.',
-            body: 'We make documentaries for festivals and broadcast, and films for charities and companies who would rather be honest than shiny. Two directors, one edit suite and a lot of patience.',
+            body: 'We make true-story films for festivals and broadcast, and films for charities and companies who would rather be honest than shiny. Two directors, one edit suite and a lot of patience.',
             buttons: [
               { text: 'Watch the Films', link: pageLink('films') },
               { text: 'Start a Project', link: pageLink('contact') },
@@ -102,7 +102,7 @@ export const FILM_MAKER_SITE: SiteTemplate = {
             items: [
               {
                 title: 'Low Water',
-                meta: 'Feature documentary · 2026 · 82 min',
+                meta: 'Feature film · 2026 · 82 min',
                 text: 'The last year of the North Shields fish quay’s oldest family firm. Premiered at the Tynedocs festival and coming to broadcast in 2027.',
                 image: { art: 'waves', alt: 'A trawler coming into harbour in heavy rain' },
               },
@@ -141,7 +141,7 @@ export const FILM_MAKER_SITE: SiteTemplate = {
             eyebrow: 'Since 2015',
             heading: 'Eleven years of films',
             items: [
-              { title: '4', text: 'Feature documentaries' },
+              { title: '4', text: 'Feature-length films' },
               { title: '120+', text: 'Films for charities and companies' },
               { title: '23', text: 'Festival selections' },
               { title: '2', text: 'Regional television awards' },
@@ -167,7 +167,7 @@ export const FILM_MAKER_SITE: SiteTemplate = {
           variant: 'cta.card',
           content: {
             heading: 'Got a story that deserves a film?',
-            body: 'We take on six commissions a year alongside our own documentaries. Tell us about yours.',
+            body: 'We take on six commissions a year alongside our own films. Tell us about yours.',
             buttons: [
               { text: 'Start a Project', link: pageLink('contact') },
               { text: 'See Services', link: pageLink('services') },
@@ -181,14 +181,14 @@ export const FILM_MAKER_SITE: SiteTemplate = {
       title: 'Films',
       route: '/films',
       description:
-        'Documentaries and short films by Northlight Films, Newcastle: Low Water, Hold the Line, Allotment Kings and more, with festival screenings and awards.',
+        'Feature and short films by Northlight Films, Newcastle: Low Water, Hold the Line, Allotment Kings and more, with festival screenings and awards.',
       sections: [
         {
           variant: 'hero.editorial',
           content: {
             eyebrow: 'Films',
             heading: 'People, places and the work they do.',
-            body: 'Our own documentaries, made over months and sometimes years, and the best of our commissioned films.',
+            body: 'Our own films, made over months and sometimes years, and the best of our commissioned films.',
             buttons: [
               { text: 'Ask for a Screener', link: email },
               { text: 'Start a Project', link: pageLink('contact') },
@@ -203,7 +203,7 @@ export const FILM_MAKER_SITE: SiteTemplate = {
           variant: 'work.showcase',
           content: {
             eyebrow: 'Features',
-            heading: 'Feature documentaries',
+            heading: 'Feature films',
             body: 'Festival screeners available to programmers and press on request.',
             items: [
               {
@@ -214,7 +214,7 @@ export const FILM_MAKER_SITE: SiteTemplate = {
               },
               {
                 title: 'The Pit Choir',
-                meta: '2022 · 74 min · Best Documentary, Coalfield Film Awards',
+                meta: '2022 · 74 min · Best Factual Film, Coalfield Film Awards',
                 text: 'A miners’ choir in Easington, forty years after the pit closed, getting ready for one last competition.',
                 image: { art: 'arches', alt: 'A choir singing in a Methodist chapel' },
               },
@@ -280,14 +280,14 @@ export const FILM_MAKER_SITE: SiteTemplate = {
       title: 'Services',
       route: '/services',
       description:
-        'Commissioned films from Northlight Films: brand documentaries, charity films and event films, with prices from £2,400, how a shoot runs and the questions clients ask.',
+        'Commissioned films from Northlight Films: brand stories, charity films and event films, with prices from £2,400, how a shoot runs and the questions clients ask.',
       sections: [
         {
           variant: 'hero.split',
           content: {
             eyebrow: 'Commissions',
             heading: 'Films for organisations with something real to say.',
-            body: 'We make films for charities, councils, universities and companies, with the same care as our documentaries: real people, no actors, and no stock footage.',
+            body: 'We make films for charities, councils, universities and companies, with the same care as our own films: real people, no actors, and no stock footage.',
             buttons: [
               { text: 'Start a Project', link: pageLink('contact') },
               { text: 'See the Films', link: pageLink('films') },
@@ -329,9 +329,9 @@ export const FILM_MAKER_SITE: SiteTemplate = {
                 button: { text: 'Start a Project', link: pageLink('contact') },
               },
               {
-                title: 'Brand Documentary',
+                title: 'Brand Story',
                 meta: 'from £6,500',
-                text: 'A short documentary about your company, made to be watched.',
+                text: 'A short, true film about your company, made to be watched.',
                 points: ['Research and casting', 'Up to five shoot days', 'A ten-minute film'],
                 button: { text: 'Ask About Brand Films', link: email },
               },
@@ -417,7 +417,7 @@ export const FILM_MAKER_SITE: SiteTemplate = {
       title: 'About',
       route: '/about',
       description:
-        'About Northlight Films: directors Kit Armstrong and Ali Hussain, the small crew they work with, and why they make documentaries in the North East.',
+        'About Northlight Films: directors Kit Armstrong and Ali Hussain, the small crew they work with, and why they film real lives in the North East.',
       sections: [
         {
           variant: 'hero.panel',
