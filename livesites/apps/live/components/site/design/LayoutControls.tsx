@@ -111,13 +111,9 @@ export function LayoutControls({ editor, main }: { editor: PropEditor; main?: Pr
   return (
     <PanelSection title="Layout">
       {stack ? (
-        <Field
-          label="Direction"
-          k={['direction', 'columns']}
-          editor={editor}
-          readout={{ name: DIRECTIONS.find((d) => d.value === direction)!.label }}
-        >
+        <Field label="Direction" k={['direction', 'columns']} editor={editor} inside>
           <PictureChoice
+            inside="Direction"
             label="Direction"
             value={direction}
             options={DIRECTIONS}

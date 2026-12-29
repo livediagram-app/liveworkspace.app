@@ -12,6 +12,7 @@ import {
   type SiteTheme,
   type TextStyleId,
 } from '@livesites/design/site';
+import { InsideLabel } from './fields';
 
 /** A style's sample look: its face, weight, tracking and case, its size scaled into 11 to 22px. */
 export function styleSample(theme: SiteTheme, id: TextStyleId): CSSProperties {
@@ -32,11 +33,14 @@ export function TextStylePicker({
   value,
   onChange,
   id,
+  inside,
 }: {
   theme: SiteTheme;
   value: TextStyleId;
   onChange: (v: TextStyleId) => void;
   id?: string;
+  /** Its label inside it, before the style in use (fields.tsx InsideLabel). */
+  inside?: string;
 }) {
   const [open, setOpen] = useState(false);
   // The button the list hangs from, held as state so the popover reads it during render.
@@ -55,9 +59,11 @@ export function TextStylePicker({
         type="button"
         aria-haspopup="listbox"
         aria-expanded={open}
+        aria-label={inside ? `${inside}: ${current.label}` : undefined}
         onClick={() => setOpen((o) => !o)}
         className="relative flex h-10 w-full cursor-pointer items-center gap-2 rounded-md border border-slate-200 bg-white px-2.5 text-left text-slate-900 outline-none transition-colors duration-micro hover:border-slate-300 focus-visible:ring-2 focus-visible:ring-brand-500 motion-reduce:transition-none dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100 dark:hover:border-slate-600"
       >
+        {inside ? <InsideLabel>{inside}</InsideLabel> : null}
         <span
           className="min-w-0 flex-1 truncate"
           style={{ ...styleSample(theme, current.id), fontSize: undefined }}

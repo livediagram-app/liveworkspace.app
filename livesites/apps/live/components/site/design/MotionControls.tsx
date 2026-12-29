@@ -215,8 +215,9 @@ export function MotionControls({ editor }: { editor: PropEditor }) {
       }
     >
       <style>{GLYPH_CSS}</style>
-      <Field label="Entrance">
+      <Field label="Entrance" inside>
         <PictureChoice
+          inside="Entrance"
           label="Entrance"
           tall
           columns={4}
@@ -250,16 +251,18 @@ export function MotionControls({ editor }: { editor: PropEditor }) {
               onChange={(delay) => patch({ delay: delay || undefined })}
             />
           </Field>
-          <Field label="Easing" readout={{ name: a.easing ? EASING_LABELS[a.easing] : 'Theme' }}>
+          <Field label="Easing" inside>
             <PictureChoice
+              inside="Easing"
               label="Easing"
               value={a.easing ?? 'theme'}
               options={EASING_OPTIONS}
               onChange={(e) => patch({ easing: e === 'theme' ? undefined : e })}
             />
           </Field>
-          <Field label="Plays">
+          <Field label="Plays" inside>
             <PictureChoice
+              inside="Plays"
               label="Plays"
               value={a.repeat ? 'every' : 'once'}
               options={PLAYS}
@@ -289,8 +292,9 @@ export function MotionControls({ editor }: { editor: PropEditor }) {
         </>
       ) : null}
       {hovers ? (
-        <Field label="Hover">
+        <Field label="Hover" inside>
           <PictureChoice
+            inside="Hover"
             label="Hover"
             value={node.props.hover ?? 'none'}
             options={HOVERS}

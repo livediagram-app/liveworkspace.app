@@ -74,8 +74,9 @@ export function FillControls({ editor, kind }: { editor: PropEditor; kind: FillK
   const put = (next: ColourRef | SiteFill | undefined) => editor.set({ background: next });
   if (kind === 'colour')
     return (
-      <Field label="Colour" k="background" editor={editor}>
+      <Field label="Colour" k="background" editor={editor} inside>
         <ColourField
+          inside="Colour"
           label="Background Colour"
           value={isFill(bg) ? undefined : bg}
           editor={editor}
@@ -86,16 +87,18 @@ export function FillControls({ editor, kind }: { editor: PropEditor; kind: FillK
   if (fill?.kind === 'gradient')
     return (
       <>
-        <Field label="From" k="background" editor={editor}>
+        <Field label="From" k="background" editor={editor} inside>
           <ColourField
+            inside="From"
             label="Gradient From"
             value={fill.from}
             editor={editor}
             onChange={(v) => put({ ...fill, from: v ?? { token: 'surface' } })}
           />
         </Field>
-        <Field label="To">
+        <Field label="To" inside>
           <ColourField
+            inside="To"
             label="Gradient To"
             value={fill.to}
             editor={editor}
@@ -121,8 +124,9 @@ export function FillControls({ editor, kind }: { editor: PropEditor; kind: FillK
   if (fill?.kind === 'pattern')
     return (
       <>
-        <Field label="Pattern" k="background" editor={editor}>
+        <Field label="Pattern" k="background" editor={editor} inside>
           <PictureChoice
+            inside="Pattern"
             label="Pattern"
             tall
             value={fill.pattern}
@@ -135,16 +139,18 @@ export function FillControls({ editor, kind }: { editor: PropEditor; kind: FillK
             onChange={(pattern) => put({ ...fill, pattern })}
           />
         </Field>
-        <Field label="Colour">
+        <Field label="Colour" inside>
           <ColourField
+            inside="Colour"
             label="Pattern Ground"
             value={fill.ground}
             editor={editor}
             onChange={(ground) => put({ ...fill, ground })}
           />
         </Field>
-        <Field label="Pattern Colour">
+        <Field label="Pattern Colour" inside>
           <ColourField
+            inside="Pattern"
             label="Pattern Ink"
             value={fill.ink}
             editor={editor}
@@ -190,8 +196,9 @@ function DesignControls({
         />
       </Field>
       {styles.length > 1 ? (
-        <Field label="Style">
+        <Field label="Style" inside>
           <PictureChoice
+            inside="Style"
             label="Design Style"
             tall
             columns={Math.min(3, styles.length)}

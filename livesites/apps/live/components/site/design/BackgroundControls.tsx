@@ -167,8 +167,9 @@ export function BackgroundControls({ editor, base }: { editor: PropEditor; base:
   };
   return (
     <PanelSection title="Background">
-      <Field label="Show" k="bgMedia">
+      <Field label="Show" k="bgMedia" inside>
         <PictureChoice
+          inside="Show"
           label="Background"
           value={show}
           options={SHOWS.map((s) => ({
@@ -186,8 +187,9 @@ export function BackgroundControls({ editor, base }: { editor: PropEditor; base:
       ) : (
         <>
           {show === 'video' ? (
-            <Field label="Video Link" k="bgVideo" labelFor={`bgvideo-${base.node.id}`}>
+            <Field label="Video Link" k="bgVideo" labelFor={`bgvideo-${base.node.id}`} inside>
               <LiveText
+                inside
                 key={`${base.node.id}:bgVideo`}
                 id={`bgvideo-${base.node.id}`}
                 label="Video Link"
@@ -211,8 +213,9 @@ export function BackgroundControls({ editor, base }: { editor: PropEditor; base:
           <Field label={show === 'video' ? 'Poster' : 'Picture'} k={['bgSrc', 'bgArt']}>
             <ImageField editor={asBackgroundPicture(base)} noLink={show === 'video'} background />
           </Field>
-          <Field label="Overlay" k="bgOverlay" editor={editor}>
+          <Field label="Overlay" k="bgOverlay" editor={editor} inside>
             <ColourField
+              inside="Overlay"
               label="Overlay"
               value={p.bgOverlay}
               editor={editor}
@@ -235,8 +238,9 @@ export function BackgroundControls({ editor, base }: { editor: PropEditor; base:
               />
             </Field>
           ) : null}
-          <Field label="Fit" k="bgFit" editor={editor}>
+          <Field label="Fit" k="bgFit" editor={editor} inside>
             <PictureChoice
+              inside="Fit"
               label="Background Fit"
               value={fit}
               tall
@@ -248,8 +252,9 @@ export function BackgroundControls({ editor, base }: { editor: PropEditor; base:
               onChange={(v) => editor.set({ bgFit: v })}
             />
           </Field>
-          <Field label="Position" k="bgFocus" editor={editor}>
+          <Field label="Position" k="bgFocus" editor={editor} inside>
             <PictureChoice
+              inside="Position"
               label="Background Position"
               value={focus}
               columns={3}

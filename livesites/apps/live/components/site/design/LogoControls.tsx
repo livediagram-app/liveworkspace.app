@@ -20,7 +20,7 @@ export function headerBrand(section: SiteSection, root: SiteNode): SiteNode | nu
 export function LogoControls({ editor }: { editor: PropEditor }) {
   return (
     <PanelSection title="Logo">
-      <Field label="Picture" k="src" editor={editor}>
+      <Field label="Picture" k="src" editor={editor} inside>
         <ImageField editor={editor} logo />
       </Field>
     </PanelSection>

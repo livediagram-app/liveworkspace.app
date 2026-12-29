@@ -1,7 +1,8 @@
 'use client';
-// The Design panel's field kit (docs/specs/004-interface-design/site-editor.md "Right panel"): every field has one
-// shape, its label on the left of a label row, what it is set to on that row's right, the control full width below.
-// A setting overridden at the shown breakpoint shows its dot and its own Reset to Desktop in the label row.
+// The Design panel's field kit (docs/specs/004-interface-design/site-editor.md "Right panel"): a field's label sits
+// inside its control, at its leading edge (InsideLabel), never in a row above it (Thomas, 2026-12-29: "labels inside
+// controls, never duplicated above"); a slider keeps its label row, where its step is read out. A setting overridden
+// at the shown breakpoint shows its dot and its own Reset to Desktop in a row over the control.
 import { useId, useState, type ReactNode } from 'react';
 import { Switch, Tooltip } from '@livesites/ui';
 import { AnimatedHeightBox } from '@liveworkspace/workbench/components/primitives/AnimatedHeightBox';
@@ -24,6 +25,38 @@ import type { PropEditor } from '../SiteDesignPanel';
 export const INPUT =
   'h-8 w-full rounded-md border border-slate-200 bg-white px-2.5 text-[13px] text-slate-900 outline-none transition-colors duration-micro placeholder:text-slate-400 hover:border-slate-300 focus:border-brand-500 focus:ring-2 focus:ring-brand-500/25 motion-reduce:transition-none dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100 dark:placeholder:text-slate-400 dark:hover:border-slate-600 dark:focus:border-brand-400';
 
+/** A control's own label, inside it at its leading edge: quieter than what it is set to, the same in every control.
+ *  Leading labels share one width, so the values of a group's controls start on one line. */
+export function InsideLabel({
+  children,
+  htmlFor,
+  lead = true,
+}: {
+  children: ReactNode;
+  htmlFor?: string;
+  /** Before the value on its row (one width for all), rather than a caption over it. */
+  lead?: boolean;
+}) {
+  const Tag = htmlFor ? 'label' : 'span';
+  return (
+    <Tag
+      htmlFor={htmlFor}
+      data-inside-label
+      className={`shrink-0 text-xs text-slate-500 dark:text-slate-400 ${lead ? 'w-16 truncate' : ''}`}
+    >
+      {children}
+    </Tag>
+  );
+}
+
+/** INPUT's look on a box that holds an InsideLabel and its input, ringed while the input inside has focus. */
+export const INSIDE_BOX =
+  'flex w-full min-w-0 items-center gap-2 rounded-md border border-slate-200 bg-white px-2.5 text-[13px] text-slate-900 transition-colors duration-micro hover:border-slate-300 focus-within:border-brand-500 focus-within:ring-2 focus-within:ring-brand-500/25 motion-reduce:transition-none dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100 dark:hover:border-slate-600 dark:focus-within:border-brand-400';
+
+/** The input inside an INSIDE_BOX: no box of its own. */
+export const INSIDE_INPUT =
+  'min-w-0 flex-1 bg-transparent text-[13px] text-slate-900 outline-none placeholder:text-slate-400 dark:text-slate-100 dark:placeholder:text-slate-400';
+
 /** What a field is set to, for its label row: a name, then a quieter detail ("XL", "32px"). */
 export type Readout = { name: string; detail?: string };
 
@@ -33,6 +66,7 @@ export function Field({
   editor,
   readout,
   labelFor,
+  inside = false,
   children,
 }: {
   label: string;
@@ -42,17 +76,25 @@ export function Field({
   readout?: Readout | null;
   /** The control the label names, when it is a single input. */
   labelFor?: string;
+  /** The control carries its label inside it (InsideLabel): no label row, only the dot and Reset while overridden. */
+  inside?: boolean;
   children: ReactNode;
 }) {
   const keys = k === undefined ? [] : Array.isArray(k) ? k : [k];
   const own = !!editor && editor.bp !== 'desktop' && keys.some((x) => editor.overridden.has(x));
   const Label = labelFor ? 'label' : 'span';
+  if (inside && !own)
+    return (
+      <div className="mb-3 last:mb-0" data-field={label}>
+        {children}
+      </div>
+    );
   return (
-    <div className="mb-4 last:mb-0" data-field={label}>
+    <div className={`${inside ? 'mb-3' : 'mb-4'} last:mb-0`} data-field={label}>
       <div className="mb-1.5 flex min-h-5 items-center gap-1.5">
         <Label
           htmlFor={labelFor}
-          className="text-xs font-medium text-slate-600 dark:text-slate-300"
+          className={inside ? 'sr-only' : 'text-xs font-medium text-slate-600 dark:text-slate-300'}
         >
           {label}
         </Label>
@@ -161,6 +203,7 @@ export function PictureChoice<T extends string | number | boolean>({
   onChange,
   columns,
   tall = false,
+  inside,
 }: {
   label: string;
   value: T;
@@ -169,6 +212,8 @@ export function PictureChoice<T extends string | number | boolean>({
   columns?: number;
   /** Tiles with room for a picture over a caption, rather than a 32px glyph row. */
   tall?: boolean;
+  /** Its label inside it: before a row of glyphs, over a grid of tiles. */
+  inside?: string;
 }) {
   const onKeyDown = (e: React.KeyboardEvent<HTMLDivElement>) => {
     const step = { ArrowLeft: -1, ArrowUp: -1, ArrowRight: 1, ArrowDown: 1 }[e.key];
@@ -182,12 +227,12 @@ export function PictureChoice<T extends string | number | boolean>({
     e.currentTarget.querySelectorAll<HTMLElement>('[role="radio"]')[next]?.focus();
     onChange(options[next]!.value);
   };
-  return (
+  const grid = (
     <div
       role="radiogroup"
       aria-label={label}
       onKeyDown={onKeyDown}
-      className="grid gap-1 rounded-lg bg-slate-100 p-0.5 dark:bg-slate-950"
+      className={`grid min-w-0 flex-1 gap-1 ${inside ? '' : 'rounded-lg bg-slate-100 p-0.5 dark:bg-slate-950'}`}
       style={{ gridTemplateColumns: `repeat(${columns ?? options.length}, minmax(0, 1fr))` }}
     >
       {options.map((o) => {
@@ -225,6 +270,22 @@ export function PictureChoice<T extends string | number | boolean>({
       })}
     </div>
   );
+  if (!inside) return grid;
+  // Glyphs leave room for the label before them; named tiles take the whole width, the label over them.
+  const over = tall || options.some((o) => o.caption);
+  return (
+    <div
+      data-inside-choice
+      className={`flex rounded-lg bg-slate-100 p-0.5 dark:bg-slate-950 ${
+        over ? 'flex-col items-stretch gap-1' : 'items-center gap-2'
+      }`}
+    >
+      <span className={over ? 'px-2 pt-1' : 'flex pl-2'}>
+        <InsideLabel lead={!over}>{inside}</InsideLabel>
+      </span>
+      {grid}
+    </div>
+  );
 }
 
 const AUTO = 'auto';
@@ -239,6 +300,7 @@ export function ColourField({
   editor,
   label,
   autoLabel = 'Auto',
+  inside,
 }: {
   value: ColourRef | undefined;
   onChange: (v: ColourRef | undefined) => void;
@@ -246,6 +308,8 @@ export function ColourField({
   label: string;
   /** What no colour is called: Auto, or None for a colour that is there only when chosen (an overlay). */
   autoLabel?: string;
+  /** Its label inside it, before the colour. */
+  inside?: string;
 }) {
   const palette = editor.site.theme.palette;
   const yours = useSiteColours();
@@ -271,6 +335,7 @@ export function ColourField({
         onClick={() => setOpen(!open)}
         className={`${INPUT} flex cursor-pointer items-center gap-2 text-left`}
       >
+        {inside ? <InsideLabel>{inside}</InsideLabel> : null}
         <SwatchChip colour={chip ?? 'transparent'} none={!chip} small />
         <span className="min-w-0 flex-1 truncate">{name}</span>
         <ChevronIcon open={open} className="text-slate-400" />

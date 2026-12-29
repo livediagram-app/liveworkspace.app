@@ -68,7 +68,14 @@ describe('words', () => {
     expect(screen.getByRole('textbox', { name: 'Text' }).tagName).toBe('TEXTAREA');
     expect(screen.queryByText('Goes To')).toBeNull();
     // Style is a list of the site's text styles, each drawn in its own face.
-    fireEvent.click(screen.getByRole('button', { name: 'Body' }));
+    // Each field's label is inside its control, never a row above it.
+    expect(document.querySelector('[data-field="Text"] [data-inside-label]')!.textContent).toBe(
+      'Text',
+    );
+    expect(document.querySelector('[data-field="Align"] [data-inside-label]')!.textContent).toBe(
+      'Align',
+    );
+    fireEvent.click(screen.getByRole('button', { name: 'Style: Body' }));
     fireEvent.click(
       within(screen.getByRole('listbox', { name: 'Text Style' })).getByRole('option', {
         name: 'Heading 1',
@@ -249,7 +256,7 @@ describe('a picture', () => {
 });
 
 describe('a stack and a section', () => {
-  it('draws a stack’s directions as pictures, named for a screen reader and in the label row', () => {
+  it('draws a stack’s directions as pictures, named for a screen reader, its label inside the row', () => {
     render(<NodeControls editor={editorFor(node('stack', { direction: 'row' }))} />);
     const radios = within(screen.getByRole('radiogroup', { name: 'Direction' })).getAllByRole(
       'radio',
@@ -261,8 +268,9 @@ describe('a stack and a section', () => {
     ]);
     expect(radios.map((r) => r.textContent)).toEqual(['', '', '']);
     expect(
-      document.querySelector('[data-field="Direction"] [data-field-readout]')!.textContent,
-    ).toBe('Side by Side');
+      document.querySelector('[data-field="Direction"] [data-inside-label]')!.textContent,
+    ).toBe('Direction');
+    expect(document.querySelector('[data-field="Direction"] [data-field-readout]')).toBeNull();
   });
 
   it('sets a stack’s direction, with three columns when it becomes a grid', () => {

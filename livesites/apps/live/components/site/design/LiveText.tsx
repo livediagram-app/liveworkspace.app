@@ -8,7 +8,7 @@ import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { isComposingKey } from '@livesites/ui';
 import type { NodeProps } from '@livesites/design/site';
 import type { PropEditor } from '../SiteDesignPanel';
-import { INPUT } from './fields';
+import { INPUT, INSIDE_BOX, INSIDE_INPUT, InsideLabel } from './fields';
 
 export function LiveText({
   value,
@@ -22,6 +22,7 @@ export function LiveText({
   toValue,
   inputMode,
   type,
+  inside = false,
 }: {
   value: string;
   field: keyof NodeProps;
@@ -35,6 +36,8 @@ export function LiveText({
   toValue?: (typed: string) => NodeProps;
   inputMode?: 'numeric' | 'url' | 'email';
   type?: 'text' | 'url';
+  /** Its label inside its box: before a line, over a box of several lines (fields.tsx InsideLabel). */
+  inside?: boolean;
 }) {
   const [draft, setDraft] = useState(value);
   const typing = useRef<{ start: string; draft: string } | null>(null);
@@ -96,6 +99,25 @@ export function LiveText({
       }
     },
   };
+  if (inside)
+    return multiline ? (
+      <div className={`${INSIDE_BOX} flex-col items-stretch gap-0.5 py-1.5`}>
+        <InsideLabel htmlFor={id} lead={false}>
+          {label}
+        </InsideLabel>
+        <textarea
+          ref={box}
+          rows={3}
+          {...common}
+          className={`${INSIDE_INPUT} block resize-none leading-5`}
+        />
+      </div>
+    ) : (
+      <div className={`${INSIDE_BOX} h-8`}>
+        <InsideLabel htmlFor={id}>{label}</InsideLabel>
+        <input type={type ?? 'text'} {...common} className={`${INSIDE_INPUT} h-full`} />
+      </div>
+    );
   return multiline ? (
     <textarea
       ref={box}

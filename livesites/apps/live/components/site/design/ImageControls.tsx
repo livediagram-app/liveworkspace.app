@@ -46,11 +46,12 @@ export function ImageControls({ editor }: { editor: PropEditor }) {
   return (
     <>
       <PanelSection title="Image">
-        <Field label="Picture" k={['src', 'art']} editor={editor}>
+        <Field label="Picture" k={['src', 'art']} editor={editor} inside>
           <ImageField editor={editor} />
         </Field>
-        <Field label="Alt Text" k="alt" editor={editor} labelFor={`alt-${node.id}`}>
+        <Field label="Alt Text" k="alt" editor={editor} labelFor={`alt-${node.id}`} inside>
           <LiveText
+            inside
             key={`${node.id}:${editor.bp}`}
             id={`alt-${node.id}`}
             label="Alt Text"
@@ -63,8 +64,9 @@ export function ImageControls({ editor }: { editor: PropEditor }) {
         </Field>
       </PanelSection>
       <PanelSection title="Frame">
-        <Field label="Fit" k="fit" editor={editor}>
+        <Field label="Fit" k="fit" editor={editor} inside>
           <PictureChoice
+            inside="Fit"
             label="Fit"
             value={fit}
             tall
@@ -76,13 +78,9 @@ export function ImageControls({ editor }: { editor: PropEditor }) {
             onChange={(v) => set({ fit: v })}
           />
         </Field>
-        <Field
-          label="Shape"
-          k="aspect"
-          editor={editor}
-          readout={{ name: SHAPES.find((s) => s.value === aspect)?.label ?? aspect }}
-        >
+        <Field label="Shape" k="aspect" editor={editor} inside>
           <PictureChoice
+            inside="Shape"
             label="Shape"
             value={aspect}
             options={SHAPES.map((s) => ({ ...s, picture: <AspectGlyph aspect={s.value} /> }))}

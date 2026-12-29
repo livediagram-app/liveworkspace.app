@@ -406,10 +406,15 @@ shows that selection's Design panel.
   shows its Site.
 
 Below that line, only what applies, in plain-word groups (Thomas, 2026-12-20: "Improve the UX of the Right sidebar
-editing fields, some are terrible, we want world class, amazing and intuitive for every one"). Every field has the
-same shape: its label on the left of a 20 px label row, what it is set to on that row's right (a slider's step and
-its size, a swatch's colour name), the control full width below it; every control is 32 px tall (44 px hit areas on
-touch), and a choice that is visual is picked by its picture, never by a word list.
+editing fields, some are terrible, we want world class, amazing and intuitive for every one"). A field's label sits
+inside its control, never in a row above it (Thomas, 2026-12-29: "labels inside controls, never duplicated above"):
+at the leading edge of a one-line field, a colour field, the Style button and a row of glyphs, one width for all so
+their values start on one line ("Text", "Style", "Align"), and as a caption over a box of several lines or a grid of
+tiles; a choice its group already names (Link's Goes To, as None, Page, Website and Email; an Image's or a Logo's Picture) shows no label of its
+own. Its accessible name stays the control's. A slider keeps its 20 px label row, its label on the left and its
+step and size on the right, the slider full width below; a setting overridden at the breakpoint shown shows its dot
+and Reset to Desktop in a row over its control. Every control is 32 px tall (44 px hit areas on touch), and a choice
+that is visual is picked by its picture, never by a word list.
 
 - **Template** (a section; Thomas, 2026-12-29: "Look -> Template"): its kind's variants, as chips; choosing one swaps
   the layout, words kept.
@@ -488,7 +493,7 @@ touch), and a choice that is visual is picked by its picture, never by a word li
   field showing the colour in force (its chip and name) that opens the one
   [colour picker](colour-picker.md) beside the panel: **Auto** (no colour) leading, the site's palette roles as its
   Theme Palette (picked as roles, so they follow the Theme), the standard colours, and Custom colours with the custom
-  colour editor (any colour, its hex, the eyedropper). The label row names it (a role's name, or a custom colour's).
+  colour editor (any colour, its hex, the eyedropper). The field names it after its label (a role's name, or a custom colour's).
 - **Background** (a group or section, its own group after Colour; Thomas, 2026-12-29: "I want to be able to set
   picture or video backgrounds on sections optionally", and "I want background to be a whole seciton where I can
   choose colour, picture, video or even the things in livedocuments like designs"): **Show** as six tiles, three

@@ -43,12 +43,13 @@ export function LogoItemControls({
   const words = name?.node.props.text ?? '';
   return (
     <PanelSection title="Logo">
-      <Field label="Picture" k={['src', 'mark']} editor={picture}>
+      <Field label="Picture" k={['src', 'mark']} editor={picture} inside>
         <ImageField editor={picture} marks={{ name: words || picture.node.props.alt || '' }} />
       </Field>
       {name && showName ? (
-        <Field label="Name" k="text" editor={name} labelFor={`logo-name-${name.node.id}`}>
+        <Field label="Name" k="text" editor={name} labelFor={`logo-name-${name.node.id}`} inside>
           <LiveText
+            inside
             key={name.node.id}
             id={`logo-name-${name.node.id}`}
             label="Name"

@@ -83,7 +83,7 @@ export function NodeControls({
     <>
       {words ? (
         <PanelSection title="Content">
-          <Field label="Text" k="text" editor={editor} labelFor={`text-${node.id}`}>
+          <Field label="Text" k="text" editor={editor} labelFor={`text-${node.id}`} inside>
             {/* Words are the page's at every size: they go to Desktop's base, never an override. */}
             <LiveText
               key={node.id}
@@ -94,12 +94,14 @@ export function NodeControls({
               value={node.props.text ?? ''}
               multiline={node.type === 'text'}
               editor={editor}
+              inside
             />
           </Field>
           {node.type === 'text' ? (
             <>
-              <Field label="Style" k="textStyle" editor={editor}>
+              <Field label="Style" k="textStyle" editor={editor} inside>
                 <TextStylePicker
+                  inside="Style"
                   theme={editor.site.theme}
                   value={style}
                   onChange={(v) => set({ textStyle: v })}
@@ -111,14 +113,10 @@ export function NodeControls({
                   </p>
                 ) : null}
               </Field>
-              <Field
-                label="Align"
-                k="textAlign"
-                editor={editor}
-                readout={{ name: ALIGN.find((a) => a.value === (p.textAlign ?? 'start'))!.label }}
-              >
+              <Field label="Align" k="textAlign" editor={editor} inside>
                 <PictureChoice
                   label="Align"
+                  inside="Align"
                   value={p.textAlign ?? 'start'}
                   options={ALIGN}
                   onChange={(v) => set({ textAlign: v })}
@@ -127,9 +125,10 @@ export function NodeControls({
             </>
           ) : null}
           {node.type === 'button' ? (
-            <Field label="Look" k="variant" editor={editor}>
+            <Field label="Look" k="variant" editor={editor} inside>
               <PictureChoice
                 label="Look"
+                inside="Look"
                 tall
                 value={p.variant ?? 'primary'}
                 options={LOOKS.map((l) => ({
@@ -146,7 +145,7 @@ export function NodeControls({
       {logo ? <LogoControls editor={logo} /> : null}
       {node.type === 'button' || node.type === 'link' ? (
         <PanelSection title="Link">
-          <Field label="Goes To" k="link" editor={editor}>
+          <Field label="Goes To" k="link" editor={editor} inside>
             <LinkField
               site={editor.site}
               value={p.link}
@@ -167,8 +166,9 @@ export function NodeControls({
       {node.type === 'text' || node.type === 'icon' || box ? (
         <PanelSection title="Colour">
           {/* A box's background is its own group, Background (BackgroundControls.tsx). */}
-          <Field label="Text" k="color" editor={editor}>
+          <Field label="Text" k="color" editor={editor} inside>
             <ColourField
+              inside="Text"
               label="Text Colour"
               value={p.color}
               editor={editor}

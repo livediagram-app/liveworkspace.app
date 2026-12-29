@@ -73,11 +73,13 @@ export function TypeSection({
         onPick={(id) => setFont('body', id)}
       />
       {heading.weights.length > 1 ? (
-        <div>
-          <p className="mb-1 text-xs font-medium text-slate-600 dark:text-slate-300">Weight</p>
+        // Its label inside its track, as Heading and Body carry theirs (never a row above it).
+        <div className="flex items-center gap-2 rounded-md border border-slate-200 bg-slate-50 py-0.5 pl-2.5 pr-0.5 dark:border-slate-700 dark:bg-slate-800">
+          <span className="w-14 shrink-0 text-xs text-slate-500 dark:text-slate-400">Weight</span>
           <SegmentedToggle
             label="Heading Weight"
             fill
+            className="min-w-0 flex-1 border-0! bg-transparent! p-0!"
             value={String(weight)}
             onChange={(v) => {
               setTheme((t) => editType(t, { headingWeight: Number(v) }));

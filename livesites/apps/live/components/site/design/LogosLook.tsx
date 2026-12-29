@@ -44,8 +44,9 @@ export function LogosLook({ editor }: { editor: PropEditor }) {
   const height = nearestLogoHeight(p.logoHeight);
   return (
     <PanelSection title="Logo Style">
-      <Field label="Colours" k="logoTone" editor={editor}>
+      <Field label="Colours" k="logoTone" editor={editor} inside>
         <PictureChoice
+          inside="Colours"
           label="Colours"
           tall
           value={tone}
