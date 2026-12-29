@@ -49,7 +49,10 @@ export function ShowOptions({
       <CardsOptions draft={draft} onChange={onChange} state={state} />
     );
   if (kind === 'deck') {
-    const slides = state && typeof state === 'object' && 'kind' in state && state.kind === 'deck' ? state.slides : [];
+    const slides =
+      state && typeof state === 'object' && 'kind' in state && state.kind === 'deck'
+        ? state.slides
+        : [];
     return (
       <div className="flex flex-col gap-3">
         <ShowToggle

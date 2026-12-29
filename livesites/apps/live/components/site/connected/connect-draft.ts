@@ -316,7 +316,14 @@ export function draftSource(kind: ConnectedSectionKind, d: ConnectDraft): Sectio
         ? d.diagramTabs.slice(0, 12)
         : d.diagramTabs.slice(0, 1);
       if (!tabs.length) return null;
-      return { kind, app: 'livediagram', itemId: p.itemId, name: p.name, tabs, show: d.diagramShow };
+      return {
+        kind,
+        app: 'livediagram',
+        itemId: p.itemId,
+        name: p.name,
+        tabs,
+        show: d.diagramShow,
+      };
     }
     case 'cards':
       return {

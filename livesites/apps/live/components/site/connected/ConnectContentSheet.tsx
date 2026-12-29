@@ -107,7 +107,11 @@ function Sheet({
         postsUnder: kind === 'articles' && draft.postsOn ? draft.postsUnder : null,
       }),
     );
-    track('Element', 'Added', `SiteConnected${kindLabel(kind).replace(/s$/, '').replace(/\s+/g, '')}`);
+    track(
+      'Element',
+      'Added',
+      `SiteConnected${kindLabel(kind).replace(/s$/, '').replace(/\s+/g, '')}`,
+    );
     setSiteEditor({ panel: null, connectFor: null, selection: { sectionId: section.id } });
   };
 

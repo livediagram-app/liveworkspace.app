@@ -57,7 +57,9 @@ export function CardsOptions({
         onChange={(cardsShow) => onChange({ cardsShow })}
       />
       <div className="flex flex-col gap-2.5">
-        <span className="text-xs font-semibold text-slate-900 dark:text-slate-100">Which Cards</span>
+        <span className="text-xs font-semibold text-slate-900 dark:text-slate-100">
+          Which Cards
+        </span>
         {outline && outline.boards.length ? (
           <div className="grid grid-cols-2 gap-2.5">
             <Field label="Board">
@@ -112,9 +114,7 @@ export function CardsOptions({
             <select
               className={SELECT}
               value={draft.sort}
-              onChange={(e) =>
-                onChange({ sort: e.currentTarget.value as ConnectDraft['sort'] })
-              }
+              onChange={(e) => onChange({ sort: e.currentTarget.value as ConnectDraft['sort'] })}
             >
               {CARDS_SORT_CHOICES.map((c) => (
                 <option key={c.id} value={c.id}>

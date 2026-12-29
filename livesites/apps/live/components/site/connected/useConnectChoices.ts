@@ -45,7 +45,11 @@ export function useConnectChoices(
     const signal = ctl.signal;
     if (kind === 'form')
       connectedApi.forms(ownerId, itemId, signal).then((forms) => {
-        done(forms.length ? null : 'This plan has no published form. Publish one in liveplanner first.');
+        done(
+          forms.length
+            ? null
+            : 'This plan has no published form. Publish one in liveplanner first.',
+        );
         apply((d) => ({
           formChoices: forms,
           form: forms.find((f) => f.tabId === d.form?.tabId) ?? forms[0] ?? null,

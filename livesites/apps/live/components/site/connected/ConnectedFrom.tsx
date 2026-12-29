@@ -66,7 +66,13 @@ function Linked({
   // A diagram's tab names and a plan's boards, for their choices here; what the link shows stays.
   const ownerId = useConnectedOwner();
   const listsFor = source.kind === 'diagram' || source.kind === 'cards' ? source.itemId : null;
-  useConnectChoices(source.kind, ownerId, listsFor, (fn) => setDraft((d) => ({ ...d, ...fn(d) })), true);
+  useConnectChoices(
+    source.kind,
+    ownerId,
+    listsFor,
+    (fn) => setDraft((d) => ({ ...d, ...fn(d) })),
+    true,
+  );
   if (!site) return null;
   const kind = source.kind;
   const routeProblem =

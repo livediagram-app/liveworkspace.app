@@ -86,7 +86,8 @@ export function sourceKey(source: SectionSource | SourceRef): string {
     case 'cards':
       return `cards:${source.itemId}:${source.board ?? ''}:${source.column ?? ''}:${source.type ?? ''}:${source.hideDone ? 'open' : 'all'}`;
     case 'deck': {
-      const featured = 'featured' in source ? source.featured : 'show' in source && source.show === 'featured';
+      const featured =
+        'featured' in source ? source.featured : 'show' in source && source.show === 'featured';
       return `deck:${source.itemId}:${featured ? 'notes' : 'plain'}`;
     }
     case 'infographic':

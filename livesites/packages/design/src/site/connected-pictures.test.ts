@@ -110,7 +110,10 @@ describe('Diagrams', () => {
 
   it('draws a read’s `data:` SVG in the editor only', () => {
     const data = `data:image/svg+xml;base64,${btoa('<svg xmlns="http://www.w3.org/2000/svg"/>')}`;
-    const read = { ...diagramContent, tabs: [{ ...pic('t1', 'A'), src: data }] } as ConnectedContent;
+    const read = {
+      ...diagramContent,
+      tabs: [{ ...pic('t1', 'A'), src: data }],
+    } as ConnectedContent;
     expect(draw(diagram('full'), read, true)).toContain(`src="${data}"`);
     expect(draw(diagram('full'), read)).not.toContain('data:image');
   });

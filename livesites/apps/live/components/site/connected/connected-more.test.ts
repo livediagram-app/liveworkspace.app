@@ -14,7 +14,10 @@ const picked = (kind: SectionSource['kind'], app: string): ListedSource =>
 
 describe('a Diagrams draft', () => {
   it('needs a tab, and a one-tab Show keeps the first', () => {
-    const d = { ...draftFrom(undefined, '/journal', 'zoom'), picked: picked('diagram', 'livediagram') } as never;
+    const d = {
+      ...draftFrom(undefined, '/journal', 'zoom'),
+      picked: picked('diagram', 'livediagram'),
+    } as never;
     expect(draftSource('diagram', d)).toBeNull();
     const two = { ...(d as object), diagramTabs: ['t2', 't1'] } as never;
     expect(draftSource('diagram', two)).toMatchObject({ tabs: ['t2'], show: 'zoom' });
@@ -66,7 +69,11 @@ describe('a Cards draft', () => {
   });
 
   it('leaves the column out with every board, and round-trips a link', () => {
-    const d = { ...draftFrom(undefined, '/j'), picked: picked('cards', 'liveplanner'), column: 'x' };
+    const d = {
+      ...draftFrom(undefined, '/j'),
+      picked: picked('cards', 'liveplanner'),
+      column: 'x',
+    };
     expect(draftSource('cards', d)).not.toHaveProperty('column');
     const link = draftSource('cards', { ...d, board: 'b', slots: { title: 'f-name' } })!;
     expect(draftSource('cards', draftFrom(link, '/j'))).toEqual(link);
@@ -83,7 +90,13 @@ describe('a Cards draft', () => {
       count: 12,
       show: 'grid',
     };
-    const other: SectionSource = { ...base, sort: 'title', count: 6, slots: { price: '' }, show: 'menu' };
+    const other: SectionSource = {
+      ...base,
+      sort: 'title',
+      count: 6,
+      slots: { price: '' },
+      show: 'menu',
+    };
     expect(sourceKey(other)).toBe(sourceKey(base));
     expect(sourceRef(base)).toEqual({ kind: 'cards', itemId: 'p1', board: 'b1', name: 'Menu' });
     expect(sourceKey({ ...base, hideDone: true })).not.toBe(sourceKey(base));
@@ -110,7 +123,10 @@ describe('Slides and Infographics', () => {
   });
 
   it('makes an infographic link with its Show', () => {
-    const d = { ...draftFrom(undefined, '/j', 'lightbox'), picked: picked('infographic', 'livedocuments') };
+    const d = {
+      ...draftFrom(undefined, '/j', 'lightbox'),
+      picked: picked('infographic', 'livedocuments'),
+    };
     expect(draftSource('infographic', d)).toMatchObject({ kind: 'infographic', show: 'lightbox' });
   });
 });
