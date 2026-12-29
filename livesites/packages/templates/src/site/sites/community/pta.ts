@@ -50,14 +50,14 @@ export const PTA_SITE: SiteTemplate = {
   description:
     'Friends of Elmwood Primary is the parents, carers and staff association of Elmwood Primary School, Leicester: events, volunteering and fundraising for the children.',
   header: {
-    variant: 'header.pill',
+    variant: 'header.classic',
     content: {
       brand: 'Friends of Elmwood',
       buttons: [{ text: 'Lend a Hand', link: pageLink('volunteer') }],
     },
   },
   footer: {
-    variant: 'footer.card',
+    variant: 'footer.columns',
     content: {
       brand: 'Friends of Elmwood Primary',
       body: 'Every parent, carer and member of staff at Elmwood is a Friend. No joining fee, no meetings you have to go to.',
@@ -91,7 +91,7 @@ export const PTA_SITE: SiteTemplate = {
               { text: 'Lend a Hand', link: pageLink('volunteer') },
             ],
             image: {
-              art: 'blob',
+              art: 'stack',
               alt: 'Children in the new reading shed, cushions and bunting everywhere',
             },
           },
@@ -175,7 +175,7 @@ export const PTA_SITE: SiteTemplate = {
             heading: 'Why it matters',
             items: [
               {
-                text: 'Our budget covers the essentials. Friends of Elmwood pays for the bits the children remember for the rest of their lives.',
+                text: 'Our budget covers the essentials. Friends of Elmwood pays for the bits they remember.',
                 title: 'Mr Daniel Kaur',
                 meta: 'Headteacher, Elmwood Primary',
                 image: { art: 'portrait' },
