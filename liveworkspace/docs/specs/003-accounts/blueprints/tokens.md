@@ -6,16 +6,16 @@ are relative to the repository root.
 
 Scope, by file:
 
-| File                                                   | Role                                                                                    |
-| ------------------------------------------------------ | --------------------------------------------------------------------------------------- |
-| `liveworkspace/apps/accounts/src/tokens.ts`            | Mint, list, revoke, verify, revoke by secret, live ids                                  |
-| `liveworkspace/apps/accounts/src/token-created.ts`     | The new-token email                                                                     |
-| `liveworkspace/apps/accounts/src/token-expiry.ts`      | The week-ahead email                                                                    |
-| `liveworkspace/apps/accounts/src/bench-accounts.ts`    | `POST /api/auth/internal/bench-accounts` (development)                                  |
-| `liveworkspace/apps/accounts/src/workbench/revoke.ts`  | `endTokenWorkbench`: a revoked token's pairings end                                     |
-| `liveworkspace/apps/accounts/src/assistant-revoked.ts` | `tellAssistantRevoked`: a revoked AI tool's signal to the index (Work Tracker 1294)     |
-| `packages/auth-client/src/account.ts`                  | Each app's side: `verifyApiToken` (cached 60 s valid, 10 s invalid), mint, revoke, live |
-| `packages/settings-ui/src/account-panels/tokens/token-idle.ts` | `tokenIdle`: whether the list flags a token as not used in 14 days (Work Tracker 2034) |
+| File                                                           | Role                                                                                    |
+| -------------------------------------------------------------- | --------------------------------------------------------------------------------------- |
+| `liveworkspace/apps/accounts/src/tokens.ts`                    | Mint, list, revoke, verify, revoke by secret, live ids                                  |
+| `liveworkspace/apps/accounts/src/token-created.ts`             | The new-token email                                                                     |
+| `liveworkspace/apps/accounts/src/token-expiry.ts`              | The week-ahead email                                                                    |
+| `liveworkspace/apps/accounts/src/bench-accounts.ts`            | `POST /api/auth/internal/bench-accounts` (development)                                  |
+| `liveworkspace/apps/accounts/src/workbench/revoke.ts`          | `endTokenWorkbench`: a revoked token's pairings end                                     |
+| `liveworkspace/apps/accounts/src/assistant-revoked.ts`         | `tellAssistantRevoked`: a revoked AI tool's signal to the index (Work Tracker 1294)     |
+| `packages/auth-client/src/account.ts`                          | Each app's side: `verifyApiToken` (cached 60 s valid, 10 s invalid), mint, revoke, live |
+| `packages/settings-ui/src/account-panels/tokens/token-idle.ts` | `tokenIdle`: whether the list flags a token as not used in 14 days (Work Tracker 2034)  |
 
 ## Domain and naming
 
@@ -107,16 +107,16 @@ Columns: `userId` (`ON DELETE CASCADE`), `name`, `readOnly` (default 0), `create
 
 ## Testing
 
-| Test                                                         | Pins                                                         |
-| ------------------------------------------------------------ | ------------------------------------------------------------ |
-| `liveworkspace/apps/accounts/src/tokens.test.ts` (11)        | API tokens; tokens carried over from the old livediagram.app |
-| `liveworkspace/apps/accounts/src/token-created.test.ts`      | the new-token email, its limit, both doors                   |
-| `liveworkspace/apps/accounts/src/token-expiry.test.ts` (8)   | the expiring-token warning and note                          |
-| `liveworkspace/apps/accounts/src/bench-accounts.test.ts` (3) | bench accounts                                               |
-| `liveworkspace/apps/accounts/src/index-events.test.ts`       | no event queued for a token                                  |
-| `packages/auth-client/src/account.test.ts`                   | the app's verify cache and calls                             |
-| `packages/settings-ui/src/account-panels/tokens/token-idle.test.ts` | the 14-day rule: 13 and 14 days, never used, just made, used again |
-| `packages/settings-ui/src/account-panels/tokens/token-list.test.tsx` | the flag's clock, tint and words; Revoke still asks first |
+| Test                                                                 | Pins                                                               |
+| -------------------------------------------------------------------- | ------------------------------------------------------------------ |
+| `liveworkspace/apps/accounts/src/tokens.test.ts` (11)                | API tokens; tokens carried over from the old livediagram.app       |
+| `liveworkspace/apps/accounts/src/token-created.test.ts`              | the new-token email, its limit, both doors                         |
+| `liveworkspace/apps/accounts/src/token-expiry.test.ts` (8)           | the expiring-token warning and note                                |
+| `liveworkspace/apps/accounts/src/bench-accounts.test.ts` (3)         | bench accounts                                                     |
+| `liveworkspace/apps/accounts/src/index-events.test.ts`               | no event queued for a token                                        |
+| `packages/auth-client/src/account.test.ts`                           | the app's verify cache and calls                                   |
+| `packages/settings-ui/src/account-panels/tokens/token-idle.test.ts`  | the 14-day rule: 13 and 14 days, never used, just made, used again |
+| `packages/settings-ui/src/account-panels/tokens/token-list.test.tsx` | the flag's clock, tint and words; Revoke still asks first          |
 
 ## Constants and configuration
 
