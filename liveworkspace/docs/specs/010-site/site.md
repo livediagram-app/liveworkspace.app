@@ -962,30 +962,63 @@ its apps, in a new folder, every one connected to every other both ways. The pag
 Explorer does.
 
 - **The header and frame** are the site's (the header, the footer), the page's words under the header: "Start a
-  Project", then "Pick a kit. Every file it needs is made in its own app, in a new folder, each one connected to the
-  others."
-- **The kits** are poster cards, one per kit of the catalogue, in its order. Each card opens with a picture of its
-  files (`KitFileArt`): a small first look at each part (a board for liveplanner, boxes and arrows for livediagram, a
-  page for livedocuments, a wireframe for livedesign, a room for livehuddle, a published page in a browser for
-  livesites) in its app's colours, fanned out over a
-  wash of those colours. Under it: the kit's title with a tick, its line, and a foot of the parts' app logos (their
-  Living Prisms) and how many files ("4 files"); the parts' names are read out with the card. The cards are one
-  radio group ("Kit"): pressing a card chooses it, its border and a tick in the deep shade of liveworkspace's accent;
-  arrow keys move between them. The first kit is chosen as the page opens. Four across from `lg`, two by two from
-  `sm`, and on a phone a row that swipes, each card snapping to the centre, with dots under it marking the chosen
-  kit.
-- **The setup** is one bar docked under the cards, in place (no dialog). From `lg` it is one row: what the chosen kit
-  makes (its parts' logos, its title, "4 files, 12 connections"), then the name, the role and Create, the fields'
-  labels read out rather than shown; narrower, the fields stack with their labels. **Project Name** (the chosen kit's title as its placeholder,
-  used when left empty, at most `KIT_NAME_MAX`), **Role** as the three-way switch Connect File draws (Editor,
-  Participant, Viewer; Editor chosen), with its words under it, the only line under a control on this page because
-  it is the one choice that shares: "Anyone who can open one of these files can edit the others." (take part in,
-  view). When the chosen role is one a part's app does not offer, a second line says what that part gets instead
-  ("livehuddle has no Viewer role, so Team Space opens to Participants."). Then **Create Project**, naming how many
-  files ("Create 4 Files" on a phone).
-- **Signed out (or a guest).** The kits and the setup show as they are, and Create Project is **Sign In to Create**,
+  Project", then "Create a whole project in one go, choose a kit and liveworkspace will create a file in each relevant
+  app, all connected together." (Thomas's words, 2026-12-29).
+- **A wizard of two steps** (Thomas, 2026-12-29: "when I click one it doesnt smooth scroll to the next step so I just
+  get stuck, make this a wizard where I choose a kit then I can configure it"): **Choose a Kit**, the gallery alone,
+  then **Set It Up**, which takes the gallery's place rather than sitting under it. A bar over both steps holds
+  **Back to Kits** (on Set It Up) and a two-step indicator ("1 Choose a Kit", "2 Set It Up", the current one filled,
+  `aria-current="step"`). The step is in the address: `/kits` is Choose a Kit and `/kits?kit=<id>` Set It Up for that
+  kit (pushed, so the browser's Back returns to the gallery, and a link to it opens straight on Set It Up; an id that
+  is no kit offered here opens the gallery). Moving between them slides the new step in from its side and fades the
+  old one (`motion-safe`; reduced motion swaps at once), and focus moves to the new step's heading (`tabindex="-1"`),
+  so the page never just changes under someone. On a phone each step fills the screen, its own top at the top.
+- **Choose a Kit.** Over the cards, a search field across the gallery's width (`@liveworkspace/ui` `SearchInput`,
+  `lg`, its glyph and its clear button), "Search Kits", and under it the categories as a row of chips (All, Teams,
+  Business, Events & Groups, Learning & Careers, each with its count, the chosen one washed in the brand colour; a
+  row that scrolls sideways on a phone). Thomas, 2026-12-29: "Also add a search for the project kits above them, make
+  it look great".
+  - **What it matches**: every word typed, in any order, against a kit's title, its line, its category, its parts'
+    names and their apps ("site" or "livesites" finds the kits with a Site; an app held here is never matched, as it
+    is never shown). The category chips narrow the search; the counts follow it.
+  - **As it types** the cards filter at once, those that stay sliding to their new places and those that go fading
+    (`motion-safe`), and the words that matched are marked in each card's title and line (`<mark>`, the brand wash).
+  - **None match**: "No kits match “<words>”." with **Clear Search** and **Start Blank** (the Explorer's Home, to
+    make one file).
+  - **Keys**: `/` or Cmd+K (Ctrl+K) anywhere on the page puts focus in the field; Down from it moves to the first
+    card; Enter in it opens the first card's Set It Up; Escape in it clears it.
+  - The words are in the address (`?q=`, replaced as they change, not pushed), so a search survives a reload and a
+    shared link.
+- **The kits** are poster cards, one per kit of the catalogue that the search and category leave, in its order. Each
+  card opens with a picture of its files (`KitFileArt`, drawn from the parts the environment offers), then the kit's
+  title, its line, and a foot of the parts' app logos (their Living Prisms) and how many files ("4 files"); the parts'
+  names are read out with the card. Each card is a button that opens its Set It Up. Three across from `lg`, two from
+  `sm`, one on a phone.
+- **Set It Up.** The picked kit leads, with its picture, title and line. Then **Project Name** (the kit's title as its
+  placeholder, used when left empty, at most `KIT_NAME_MAX`) and **Role** as the three-way switch Connect File draws
+  (Editor, Participant, Viewer; Editor chosen), with its words under it, the only line under a control on this page
+  because it is the one choice that shares: "Anyone who can open one of these files can edit the others." (take part
+  in, view). When the chosen role is one a chosen piece's app does not offer, a second line says what that piece gets
+  instead ("livehuddle has no Viewer role, so Team Space opens to Participants."). Then the pieces, then **Create
+  Project**, the step's primary action, with what it makes beside it ("4 files, 12 connections"; "Create 4 Files" on a
+  phone).
+- **The pieces** (Thomas, 2026-12-29: "I also want to be able to choose which pieces of the kit I want, like each one
+  should be listed with an IOS style checkbox so I can choose not to use a specific app"). The kit's parts grouped by
+  app, in the kit's order: each app a row with its logo, its name and its pieces' names, and the house switch
+  (`@liveworkspace/ui` `SwitchRow`, the whole row one switch named by its words) for all of its pieces; an app with
+  more than one piece lists each under it with a switch of its own. Each piece shows its name, its kind and a line
+  saying what it is for. All on to start. Two across from `sm`, an odd last group spanning both, in one group read as
+  "Pieces". A piece turned off fades back (its words and logo muted; reduced motion, at once) and is left out of
+  Create, the files line and the connections. A part that shows another (a Site) names the pieces it shows that are
+  on ("Shows Launch Keynote as a slideshow"), and turning one of those off drops that line, the Site keeping its
+  template's own section, so nothing is ever made pointing at a file that is not there. With every piece off, Create
+  is disabled with the reason beside it, "Turn on at least one piece.". The choice is kept only while the page is
+  open, for this run (Retry makes the same pieces); another kit, or Start Another, starts all on. A part in an app
+  held in this environment is not a piece at all ([kits.md](../004-index/kits.md) "Held apps"). The rows rise in, one
+  after another, as the step opens (`motion-safe`), and every colour has its dark twin.
+- **Signed out (or a guest).** Both steps show as they are, and Create Project is **Sign In to Create**,
   which signs in and comes back here (`signInHref`). Until the session is known, the button waits, disabled.
-- **The run.** Create turns the docked bar into the run's card, in place: one tile per part (a column on a phone, two
+- **The run.** Create turns Set It Up into the run's card, in place: one tile per part (a column on a phone, two
   across from `sm` at every width, never four in a row; an odd last tile spans the row, so a kit of 1, 3 or 5 parts
   leaves no lone half tile beside a gap), its logo, its name and its kind and app ("Plan in liveplanner"), and its
   state (a spinner while making; a tick once made, fading in with **Open**; a cross when it could not be made, saying
@@ -996,7 +1029,7 @@ Explorer does.
   being made, so nothing moves as parts arrive. Then a row for the connections ("Connecting 4 files…", then "12 connections, Editor"). The page cannot see each step
   of the index's one request, so every row spins until the answer comes. `aria-live="polite"` reads the outcome.
 - **Done.** "Your project is ready." with **Open Folder** (the Explorer at the folder, `/explorer/folder?id=<id>`) and
-  each part's Open (its app's item address), and **Start Another**, which brings the setup back.
+  each part's Open (its app's item address), and **Start Another**, which brings back Choose a Kit (`/kits`).
 - **Partly done.** A rose status disc leads "Some of your project couldn't be made." on the card, which stays white
   (no red wash), and a line under it counts what was made and what Retry does: "3 of 4 files made in "Checkout
   Revamp". Retry makes only what's missing." (a long name wraps at whole words in the line; the title never
