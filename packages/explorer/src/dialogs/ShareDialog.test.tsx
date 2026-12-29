@@ -128,7 +128,9 @@ describe('ShareDialog', () => {
   it('starts a new pass as an Editor’s, and issues and copies it with a note and a highlight', async () => {
     const { calls, notify, onTelemetry } = renderDialog();
     expect(screen.getByRole('button', { name: /^Pass level: Editor\./ })).toBeTruthy();
-    expect(await screen.findByText(/No passes yet\. Only you can open this plan/)).toBeTruthy();
+    expect(await screen.findByText('Only you can open this plan.')).toBeTruthy();
+    // The shared empty state, its title in Title Case.
+    expect(screen.getByText('No Passes Yet').closest('[data-empty-state]')).toBeTruthy();
     expect(screen.getByRole('status').textContent).toContain(
       'Private: only you can open this plan.',
     );
@@ -253,7 +255,7 @@ describe('ShareDialog', () => {
     );
     const expired = await screen.findByRole('heading', { name: /Expired/ });
     expect(expired.textContent).toContain('1');
-    expect(screen.getByRole('button', { name: 'Extend 1 week' })).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Extend 1 Week' })).toBeTruthy();
     const countdown = document.querySelector('[data-share-countdown]')!;
     expect(countdown.textContent).toBe('2h left');
     await act(async () => {

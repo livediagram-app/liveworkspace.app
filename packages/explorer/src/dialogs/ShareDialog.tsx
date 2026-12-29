@@ -32,10 +32,11 @@ import { useShareLinks } from '../data/useShareLinks';
 import { quoted } from '../quoted';
 import { useClock } from '../time';
 import { APP_ITEMS } from '@liveworkspace/sites';
-import { Button, CountBadge } from '@liveworkspace/ui';
+import { Button, CompactEmptyState, CountBadge } from '@liveworkspace/ui';
 import { HeroDialogHeader } from '@liveworkspace/ui/dialog-hero';
 import { shareHeroArt } from '@liveworkspace/ui/dialog-hero-art/share';
 import { Dialog } from '../ui/Dialog';
+import { LinkIcon } from '../ui/icons';
 import { useFocusHandOver } from '../ui/useFocusHandOver';
 import type { ItemRef, ShareUrl } from '../types';
 import { kindWords, scopeWords } from '../words';
@@ -435,11 +436,22 @@ export function ShareDialog({
                 </Button>
               </div>
             ) : active.length === 0 ? (
-              <p className="rounded-xl border-2 border-dashed border-slate-200 px-4 py-5 text-center text-xs text-slate-500 dark:border-slate-700 dark:text-slate-400">
-                {share.links.length === 0
-                  ? `No passes yet. ${item.teamId ? 'Only the team' : 'Only you'} can open this ${word}.`
-                  : 'Every pass has expired. Extend one below or issue a new one.'}
-              </p>
+              // The shared empty state, in the dashed well the list of passes fills.
+              <div className="rounded-xl border-2 border-dashed border-slate-200 dark:border-slate-700">
+                <CompactEmptyState
+                  size="small"
+                  icon={<LinkIcon />}
+                  {...(share.links.length === 0
+                    ? {
+                        title: 'No Passes Yet',
+                        description: `${item.teamId ? 'Only the team' : 'Only you'} can open this ${word}.`,
+                      }
+                    : {
+                        title: 'Every Pass Has Expired',
+                        description: 'Extend one below or issue a new one.',
+                      })}
+                />
+              </div>
             ) : (
               <ul className="-mx-0.5 -mb-2 -mt-0.5 flex flex-col">
                 {active.map((link) => {

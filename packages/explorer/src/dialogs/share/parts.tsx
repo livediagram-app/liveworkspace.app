@@ -78,9 +78,9 @@ export const DEFAULT_LEVEL: Level = 'edit';
 
 export const LIFETIMES: Record<ShareLinkExpiry, string> = {
   never: 'Forever',
-  week: '1 week',
-  month: '1 month',
-  sixMonths: '6 months',
+  week: '1 Week',
+  month: '1 Month',
+  sixMonths: '6 Months',
 };
 
 // A settings card's lower part (Password Protection, Sign In), under a hairline and lined up with its words (px-4),

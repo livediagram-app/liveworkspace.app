@@ -161,7 +161,7 @@ export function ShareLifetimes() {
           </Label>
         </g>
         <LinkField x={x + 92} y={220} w={0} struck />
-        <Button x={x + 28} y={246} w={92} h={22} label="Extend 1 week" />
+        <Button x={x + 28} y={246} w={92} h={22} label="Extend 1 Week" />
         <Bin x={x + w - 38} y={251} />
       </Pass>
     </Scene>

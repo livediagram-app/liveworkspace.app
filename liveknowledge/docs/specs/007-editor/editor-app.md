@@ -171,7 +171,7 @@ It draws every link as a **pass**, a ticket that admits whoever holds it. Top to
    for screen readers.
 2. **Issue a pass**: the level picker, **Editor**, **Participant** or **Viewer** ([Share roles](../013-workspace/share-roles.md)),
    **Opens** (All tabs, or one tab, on a multi-tab document, [Tab-scoped share links](../013-workspace/tab-scoped-share-links.md)),
-   **Valid** (Forever, 1 week, 1 month, 6 months, [Share-link expiry](../013-workspace/share-link-expiry.md)) and
+   **Valid** (Forever, 1 Week, 1 Month, 6 Months, [Share-link expiry](../013-workspace/share-link-expiry.md)) and
    **Create Pass**, which also copies the new link.
 3. **Passes**, newest first, with their count: each with its link and copy button, which tabs it **Opens** (changeable),
    how long it is **Valid**, the **Embed** menu (Copy embed URL, Copy iframe; [Read-only embeds](../013-workspace/embeds.md)),

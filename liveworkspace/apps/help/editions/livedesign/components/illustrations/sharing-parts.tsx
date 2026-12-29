@@ -309,7 +309,7 @@ export function Lock({
   );
 }
 
-/** The Valid segmented control: Forever / 1 week / 1 month / 6 months, with the pick filled in
+/** The Valid segmented control: Forever / 1 Week / 1 Month / 6 Months, with the pick filled in
  *  the chosen role's colour. */
 export function LifetimeControl({
   x,
@@ -324,7 +324,7 @@ export function LifetimeControl({
   active: number;
   role?: Role;
 }) {
-  const opts = ['Forever', '1 week', '1 month', '6 months'];
+  const opts = ['Forever', '1 Week', '1 Month', '6 Months'];
   const segW = (w - 4) / opts.length;
   return (
     <g>
