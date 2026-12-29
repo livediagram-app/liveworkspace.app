@@ -278,8 +278,9 @@ added ([The Section Library](../030-site/section-library.md)).
   | Convert | Pricing, Call to Action, Contact         |
   | Footers | Footer                                   |
 
-- **More** (named "More" while the bar is named) holds **Connect** (Articles, Docs, Forms, Sites, the
-  same gallery) under the heading **From Your Work** (never a heading that repeats its one row's name), then
+- **More** (named "More" while the bar is named) holds **Connect** (the connected kinds of `CONNECTED_LIBRARY_KINDS`, filed down the side under their app: Articles,
+  Slides and Infographics from livedocuments, Docs from liveknowledge, Forms and Cards from liveplanner, Designs from
+  livedesign, Diagrams from livediagram; the same gallery) under the heading **From Your Work** (never a heading that repeats its one row's name), then
   **Concepts** under **Graphics** (the canvas palette's Concepts gallery for a site: Layers, Process and Relationships
   down the side, each graphic a card that adds a Concept Graphic section, [The Section
   Library](../030-site/section-library.md) "Concept graphics"), then **Saved** with its count under **Yours** when the
