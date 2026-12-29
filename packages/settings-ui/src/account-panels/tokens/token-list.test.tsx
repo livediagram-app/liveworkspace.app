@@ -59,6 +59,86 @@ const press = async (name: string) => {
   await act(async () => b.click());
 };
 
+// The 14-day flag (accounts.md "API tokens", Work Tracker 2034), with the clock pinned: a token used three days ago,
+// one used twenty days ago, one never used and made ten days ago, and one never used and made thirty days ago.
+describe('TokenList flags a token not used in 14 days', () => {
+  const NOW = 1_800_000_000_000;
+  const tokens = [
+    { ...USED, id: 'fresh', name: 'Fresh', createdAt: NOW - 40 * DAY, lastUsedAt: NOW - 3 * DAY },
+    { ...USED, id: 'stale', name: 'Stale', createdAt: NOW - 40 * DAY, lastUsedAt: NOW - 20 * DAY },
+    { ...NEVER, id: 'new', name: 'New', createdAt: NOW - 10 * DAY },
+    { ...NEVER, id: 'old', name: 'Old', createdAt: NOW - 30 * DAY },
+  ];
+  beforeEach(() => {
+    vi.useFakeTimers({ toFake: ['Date'] });
+    vi.setSystemTime(NOW);
+  });
+  afterEach(() => vi.useRealTimers());
+
+  const drawAll = async (compact: boolean, onRevoked = vi.fn()) => {
+    await act(async () =>
+      root.render(
+        withAccountHost(<TokenList tokens={tokens} compact={compact} onRevoked={onRevoked} />),
+      ),
+    );
+    return [...container.querySelectorAll('li')];
+  };
+
+  it('marks the stale and the old never-used card with a clock, a tint and words', async () => {
+    const [fresh, stale, fresh2, old] = await drawAll(false);
+    for (const row of [fresh!, fresh2!]) {
+      expect(row.querySelector('[data-token-idle]')).toBeNull();
+      expect(row.querySelector('section')!.className).not.toContain('from-amber-50');
+      expect(row.textContent).not.toContain('Worth a check');
+    }
+    expect(stale!.querySelector('[data-token-idle]')!.getAttribute('aria-hidden')).toBe('true');
+    expect(stale!.querySelector('section')!.className).toContain('from-amber-50');
+    expect(stale!.textContent).toContain(
+      'Not used for 20 days. Worth a check: if nothing needs it now, revoke it.',
+    );
+    expect(old!.querySelector('[data-token-idle]')).toBeTruthy();
+    expect(old!.textContent).toContain('Not used in the 30 days since it was made.');
+    // The clock comes before the name.
+    const name = stale!.querySelector('bdi')!;
+    expect(name.previousElementSibling).toBe(stale!.querySelector('[data-token-idle]'));
+  });
+
+  it('marks the compact row too, in shorter words', async () => {
+    const [fresh, stale] = await drawAll(true);
+    expect(fresh!.className).not.toContain('from-amber-50');
+    expect(stale!.className).toContain('from-amber-50');
+    expect(stale!.textContent).toContain('Not used for 20 days: worth a check.');
+  });
+
+  it('keeps Revoke in a flagged row, and it still asks first', async () => {
+    const onRevoked = vi.fn();
+    const rows = await drawAll(false, onRevoked);
+    const stale = rows[1]!;
+    const button = (label: string) =>
+      [...stale.querySelectorAll('button')].find((b) => b.textContent === label);
+    await act(async () => button('Revoke')!.click());
+    expect(fetch).not.toHaveBeenCalled();
+    expect(button('Revoke now')).toBeTruthy();
+    await act(async () => button('Revoke now')!.click());
+    expect(fetch).toHaveBeenCalledWith(
+      '/api/account/tokens/stale',
+      expect.objectContaining({ method: 'DELETE' }),
+    );
+    expect(onRevoked).toHaveBeenCalledWith(tokens[1]);
+  });
+
+  it('drops the flag once the token is used again', async () => {
+    await drawAll(false);
+    expect(container.querySelectorAll('[data-token-idle]')).toHaveLength(2);
+    act(() => root.unmount());
+    root = createRoot(container);
+    tokens[1] = { ...tokens[1]!, lastUsedAt: NOW - 60_000 };
+    await drawAll(false);
+    expect(container.querySelectorAll('[data-token-idle]')).toHaveLength(1);
+    expect(container.textContent).not.toContain('Not used for 20 days');
+  });
+});
+
 describe('TokenList', () => {
   it('draws Settings’ cards with the made, used and expiry dates', async () => {
     await draw(false);
