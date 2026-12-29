@@ -671,10 +671,11 @@ package (41 s, its thresholds), and a note box already on `main` (85 s, the merg
     both sides added the same code. The hook fetches `origin/main` (20 s at most, skipped without a
     network), merges without touching the branch or the work tree (`git merge-tree`), checks the
     result out as a temporary worktree, and runs the copies, file size and markup guards and the
-    reading suites' guard tests there, on this worktree's `node_modules` (linked in for every
-    workspace). A suite with five scan tests or fewer runs them all (next-config's scans, the Callout
-    guard); a large one runs its `*guard.test.*` files only, and no `.tsx` test runs there (its setup
-    file resolves outside the temporary tree). Every suite's scan tests took 104 s of CPU time, so the
+    reading suites' guard tests there, on this worktree's installed modules, with the repo's own
+    packages linked to the merged tree (until 2026-12-29 they led back to the worktree, so three
+    suites' shared setup file could not load and the step failed with nothing wrong). A suite with five scan tests or fewer runs them all (next-config's scans, the Callout
+    guard); a large one runs its `*guard.test.*` files only, and no `.tsx` test runs there (it
+    renders, so it is no scan). Every suite's scan tests took 104 s of CPU time, so the
     rest stay with the push's own run and CI. A merge with conflicts is skipped and says so. Measured:
     30 s of CPU time; 23 s at a load of 50 on 10 cores, 69 s at a load of 90;
   - the CI script tests (`.github/scripts/*.test.mjs`, `scripts/git-hooks/*.test.mjs`, 4 s), when the

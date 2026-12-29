@@ -5,8 +5,8 @@
 //
 // - the copies, file size and markup guards (plain scripts, no modules needed);
 // - the guard tests of every suite turbo.json declares as reading other workspaces (pre-push-guards.mjs: the
-//   Callout guard, the site's style guards, next-config's tree scans ...), with this worktree's node_modules
-//   linked in.
+//   Callout guard, the site's style guards, next-config's tree scans ...), with this worktree's installed
+//   modules linked in and the repo's own packages linked to the merged tree (linkModules).
 //
 // A merge with conflicts cannot be checked and says so. Nothing is written to the branch or the work tree: the
 // merge is a commit no ref points at, and the worktree is removed at the end.
@@ -14,7 +14,15 @@
 //   node scripts/git-hooks/merged-guards.mjs
 
 import { execFileSync, spawnSync } from 'node:child_process';
-import { existsSync, mkdtempSync, rmSync, symlinkSync } from 'node:fs';
+import {
+  existsSync,
+  mkdirSync,
+  mkdtempSync,
+  readdirSync,
+  realpathSync,
+  rmSync,
+  symlinkSync,
+} from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -46,8 +54,8 @@ export const MERGED_ALL_MAX = 5;
 
 /**
  * The scan tests to run in the merged tree, of one suite's.
- * - Never a `.tsx` test: it renders, and its setup file (`@liveworkspace/vitest-config/react-cleanup`) resolves
- *   through the linked modules to this worktree, outside the root Vite serves files from.
+ * - Never a `.tsx` test: it renders, which is the suite's own work and not a scan. It ran on the push alone and
+ *   runs on CI.
  * - A suite with a handful runs them all (next-config's tree scans, the Callout guard's neighbours); a large
  *   one (the site's 31, the help centre's 43: 104 s of CPU time for every suite's, measured) only its
  *   `*guard.test.*` files. The rest ran on the push alone and run on CI.
@@ -58,6 +66,39 @@ export function mergedTests(tests) {
   return plain.length <= MERGED_ALL_MAX
     ? plain
     : plain.filter((file) => /guard\.test\.[cm]?[jt]s$/.test(file));
+}
+
+/**
+ * One workspace's modules for the merged tree: a folder of links to what `root` has installed, but with each of
+ * the repo's own packages linked to its copy in the merged tree. Linking the whole folder would send those
+ * packages back to `root`, outside the folder Vite serves files from, so a jsdom test's shared setup file
+ * (`@liveworkspace/vitest-config/jsdom-baseline`) could not load and the guard failed with nothing wrong.
+ * @param {string} from the installed node_modules
+ * @param {string} to the one to make
+ * @param {string} root
+ * @param {string} dir the merged tree
+ */
+export function linkModules(from, to, root, dir) {
+  const realRoot = realpathSync(root);
+  mkdirSync(to, { recursive: true });
+  for (const entry of readdirSync(from, { withFileTypes: true })) {
+    const source = path.join(from, entry.name);
+    const target = path.join(to, entry.name);
+    if (entry.isDirectory() && entry.name.startsWith('@')) {
+      linkModules(source, target, root, dir);
+      continue;
+    }
+    let real = source;
+    if (entry.isSymbolicLink()) {
+      if (!existsSync(source)) continue;
+      real = realpathSync(source);
+      const inRepo = path.relative(realRoot, real);
+      const own =
+        !inRepo.startsWith('..') && !inRepo.split(path.sep).includes('node_modules') && inRepo;
+      if (own && existsSync(path.join(dir, own))) real = path.join(dir, own);
+    }
+    symlinkSync(real, target);
+  }
 }
 
 /** @param {string} cwd @param {string[]} args */
@@ -112,12 +153,17 @@ function main() {
       });
       if (run.status !== 0) failed.push(/** @type {string} */ (label));
     }
-    // The merged tree has no modules of its own: every workspace gets this worktree's, linked in (a scan test
-    // may read another workspace's, as the site's licences test does).
+    // The merged tree has no modules of its own: every workspace gets links to this worktree's (a scan test may
+    // read another workspace's, as the site's licences test does).
     const dirs = workspaceDirs(dir);
     for (const ws of new Set(['.', ...dirs.values()]))
       if (existsSync(path.join(ROOT, ws, 'node_modules')) && existsSync(path.join(dir, ws)))
-        symlinkSync(path.join(ROOT, ws, 'node_modules'), path.join(dir, ws, 'node_modules'));
+        linkModules(
+          path.join(ROOT, ws, 'node_modules'),
+          path.join(dir, ws, 'node_modules'),
+          ROOT,
+          dir,
+        );
     for (const reader of repoReaders(path.join(dir, 'turbo.json'))) {
       const ws = dirs.get(reader.name);
       if (!ws) continue;
