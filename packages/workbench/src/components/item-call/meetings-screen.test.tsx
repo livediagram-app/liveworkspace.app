@@ -265,7 +265,13 @@ describe('Meetings', () => {
     fireEvent.click(document.querySelector<HTMLElement>('[data-start-call-go]')!);
     expect(open).toHaveBeenCalledWith('', 'lw-call-D1');
     await flush();
-    expect(startItemCall).toHaveBeenCalledWith('D1', { code: 'link1' }, null, expect.any(String));
+    // Never chosen: A New Meeting, the default (Work Tracker 2032).
+    expect(startItemCall).toHaveBeenCalledWith(
+      'D1',
+      { code: 'link1' },
+      '@meeting',
+      expect.any(String),
+    );
   });
 
   it('is a taller button on a phone, and Join Call while someone is in a call', async () => {

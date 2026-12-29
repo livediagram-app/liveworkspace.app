@@ -53,7 +53,7 @@ and is not set by joining one.
   Space's Avatar Pad, `opensAs: 'meeting'`, and its start closed. It opens straight into the Meeting view: no 3D setup,
   no template picker, no environment picker.
 - **From a call about an item** (Work Tracker 1937): Call in any other app offers **A New Meeting** in its Start a Call
-  popover, and Settings › Calls offers **A New Meeting for Each Call**
+  popover, and Settings › Calls offers **A New Meeting for Each Call**, the default and listed first (Work Tracker 2032)
   ([Start a Call Here](../../../../liveworkspace/docs/specs/004-index/item-calls.md) "Starting"). The index makes the
   Space through livehuddle's template door as `/new?as=meeting` would: the blank Space's one tab, its Avatar Pad, and
   `opensAs: 'meeting'`, so the starter and everyone who joins from the item walk in through the call's link straight

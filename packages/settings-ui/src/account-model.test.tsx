@@ -89,13 +89,26 @@ describe('accountCategories, Calls', () => {
     expect(set).toHaveBeenCalledWith('callSpace', '@meeting');
   });
 
-  it('reads anything but a Space id as Default, and lists no category without the host’s Spaces', () => {
+  // Work Tracker 2032: A New Meeting is the default; a stored A New Space ('') stays the person's choice.
+  const callsValue = (all: Record<string, unknown>) => {
     const renderCalls = vi.fn((_choice: CallSpaceChoice) => null);
-    const row = accountCategories({ all: { callSpace: true }, set: () => {}, renderCalls }).find(
-      (c) => c.id === 'calls',
-    )?.rows[0];
+    const row = accountCategories({ all, set: () => {}, renderCalls }).find((c) => c.id === 'calls')
+      ?.rows[0];
     if (row?.kind === 'custom') void row.render();
-    expect(renderCalls.mock.calls[0]![0]).toMatchObject({ value: null });
+    return renderCalls.mock.calls[0]![0].value;
+  };
+
+  it('reads a new account, and one that never chose, as A New Meeting', () => {
+    expect(callsValue({})).toBe('@meeting');
+    expect(callsValue({ uiScale: 1.1 })).toBe('@meeting');
+  });
+
+  it('keeps A New Space for an account that chose it', () => {
+    expect(callsValue({ callSpace: '' })).toBeNull();
+  });
+
+  it('reads any other value as the default, and lists no category without the host’s Spaces', () => {
+    expect(callsValue({ callSpace: true })).toBe('@meeting');
     expect(accountCategories(base).map((c) => c.id)).not.toContain('calls');
   });
 });

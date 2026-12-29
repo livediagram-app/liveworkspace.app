@@ -153,14 +153,15 @@ export const ACCOUNT_TOGGLES: readonly AccountToggle[] = [
 ];
 
 // Settings › Calls' one row, Calls Open In (liveworkspace/docs/specs/004-index/item-calls.md "Your Calls Space"): a
-// livehuddle Space's id, `@meeting` for a new Meeting each call (Work Tracker 1937), absent for a new Space each call. Not a switch: the Account section draws it as a picker.
+// livehuddle Space's id, `@meeting` for a new Meeting each call (Work Tracker 1937), `''` for a new Space each call,
+// absent when never chosen, which reads as a new Meeting (Work Tracker 2032). Not a switch: the Account section draws it as a picker.
 export const CALL_SPACE_KEY = 'callSpace' satisfies AllSettingKey;
 
 export const CALLS_CATEGORY = {
   label: 'Calls',
   rowLabel: 'Calls Open In',
   description:
-    'Where Call opens in every app: a new livehuddle Space or a new Meeting for each call, or one of your own Spaces.',
+    'Where Call opens in every app: a new Meeting or a new livehuddle Space for each call, or one of your own Spaces.',
   keywords:
     'call calls video meeting meetings grid plain huddle livehuddle space room open start default where join meet',
 } as const;

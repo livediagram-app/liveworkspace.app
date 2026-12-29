@@ -71,7 +71,7 @@ export const ALL_SETTING_KEYS = [
   // Suggest Other Apps (liveworkspace/docs/specs/016-notifications/suggestions.md "One switch for all").
   'suggestNextApp',
   // Your Calls Space (liveworkspace/docs/specs/004-index/item-calls.md "Your Calls Space"): the livehuddle Space every
-  // app's Call opens in, absent for a new Space each call.
+  // app's Call opens in, `@meeting` or `''` for a new Meeting or Space each call, absent for the default (a new Meeting).
   'callSpace',
   // The first-run setup's progress (liveworkspace/docs/specs/003-accounts/onboarding.md, ./onboarding.ts): seeded `due`
   // by the accounts Worker for a new account, moved on by liveworkspace.app's /welcome.
