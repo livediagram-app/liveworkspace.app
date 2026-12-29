@@ -99,21 +99,34 @@ export const NUTRITIONIST_SITE: SiteTemplate = {
               {
                 icon: 'leaf',
                 title: 'Gut health',
+                image: {
+                  art: 'waves',
+                  alt: 'A glass of kefir beside a bowl of overnight oats and berries',
+                },
                 text: 'Bloating, IBS, reflux and unpredictable digestion, including the low-FODMAP approach done properly.',
               },
               {
                 icon: 'sparkles',
                 title: 'Energy and mood',
+                image: {
+                  art: 'sun',
+                  alt: 'Morning light across a kitchen table set for breakfast',
+                },
                 text: 'The 3pm slump, poor sleep and cravings, worked on through regular meals, protein and fibre.',
               },
               {
                 icon: 'flower',
                 title: 'Menopause',
+                image: { art: 'leaf', alt: 'Fresh herbs and leafy greens on a chopping board' },
                 text: 'Eating for bones, heart and hot flushes through perimenopause and beyond.',
               },
               {
                 icon: 'dumbbell',
                 title: 'Sport and training',
+                image: {
+                  art: 'peaks',
+                  alt: 'A runner on the hills above Bath with a water bottle',
+                },
                 text: 'Fuelling for a first marathon, a triathlon season or simply getting stronger.',
               },
             ],
