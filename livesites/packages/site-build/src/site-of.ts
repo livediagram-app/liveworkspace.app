@@ -1,7 +1,7 @@
 // Which site a design publishes, and which of its pages (docs/specs/040-publishing/publishing.md "What a publish is",
 // docs/specs/030-site/site-model.md "Where it lives"): the first tab that carries a site is the design's site tab.
 
-import { trimEdges, type Site, type SitePage } from '@livesites/design/site';
+import { isRouteShape, trimEdges, type Site, type SitePage } from '@livesites/design/site';
 
 const COLLECTION_SEGMENT = '[slug]';
 
@@ -26,8 +26,9 @@ export function publishablePages(site: Site): { pages: SitePage[]; skipped: stri
       skipped.push(page.route);
       continue;
     }
-    // Two pages on one route are the model's to prevent; the build keeps the first.
-    if (seen.has(page.route)) continue;
+    // Two pages on one route are the model's to prevent; the build keeps the first. A route without a route's shape
+    // (one no editor makes: `javascript:x`, `//host`, `/../x`) is never written (routes.ts isRouteShape).
+    if (seen.has(page.route) || !isRouteShape(page.route)) continue;
     seen.add(page.route);
     pages.push(page);
   }

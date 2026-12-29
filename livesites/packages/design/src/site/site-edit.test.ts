@@ -229,6 +229,15 @@ describe('rendering', () => {
     expect(html).not.toContain('<script>');
     expect(html).not.toContain('javascript:');
   });
+  it("never links a page by a route without a route's shape, which only a hand-written site has", () => {
+    for (const route of ['javascript:alert(1)', '//evil.example', '/\\evil.example', '/../x']) {
+      const s = site();
+      s.pages[1] = { ...s.pages[1]!, route };
+      const html = renderSitePage(s, 'home').html;
+      expect(html).not.toContain(route);
+      expect(html).toContain('href="#"');
+    }
+  });
   it('turns a row into a column at Phone unless a Phone direction is set, through a container query', () => {
     const row: SiteNode = { id: 'r', type: 'stack', props: { direction: 'row' } };
     expect(effectiveLayout(row, 'tablet').direction).toBe('row');

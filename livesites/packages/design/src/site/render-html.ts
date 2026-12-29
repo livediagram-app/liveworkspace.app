@@ -9,7 +9,7 @@ import { artSvg, iconSvg } from './render-art';
 import { backdropHtml } from './render-backdrop';
 import { isLogo, logoHtml, logoShows, marqueeHtml } from './render-logo';
 import { hiddenEverywhere, nodeClass } from './render-css';
-import { isCollectionRoute } from './routes';
+import { isCollectionRoute, isRouteShape } from './routes';
 import { pageParents } from './site-map';
 import { contactAction, isContactForm } from './contact';
 import type { SiteLink, SiteNode, SiteSection, Site, SitePage } from './types';
@@ -109,7 +109,7 @@ function hrefOf(link: SiteLink | undefined, ctx: Ctx): string | null {
   switch (link.kind) {
     case 'page': {
       const page = ctx.pages.get(link.pageId);
-      return page && !isCollectionRoute(page.route) ? page.route : null;
+      return page && !isCollectionRoute(page.route) && isRouteShape(page.route) ? page.route : null;
     }
     case 'url':
       return safeHref(link.url);
@@ -153,7 +153,8 @@ const NAV_CHEVRON = `<svg class="ls-nav-chev" viewBox="0 0 24 24" fill="none" st
 
 function navHtml(node: SiteNode, ctx: Ctx): string {
   const link = (p: SitePage, extra = '', inner = escapeHtml(p.title)) => {
-    const href = hrefOf({ kind: 'page', pageId: p.id }, ctx) ?? p.route;
+    const href =
+      hrefOf({ kind: 'page', pageId: p.id }, ctx) ?? (isRouteShape(p.route) ? p.route : '#');
     const current = p.id === ctx.options.pageId ? ' aria-current="page"' : '';
     return `<a href="${escapeHtml(href)}"${current}${extra}>${inner}</a>`;
   };
