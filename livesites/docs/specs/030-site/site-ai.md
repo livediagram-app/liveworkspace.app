@@ -1,12 +1,16 @@
 # Describing with AI
 
-Two places let an Editor describe what they want in words and have AI make it:
+Three places let an Editor have AI make what they want:
 
 - **Describe a New One** in the category bar's More ([Section Library](section-library.md)): a line (up to 300 characters) becomes one
   section, inserted like a tile.
 - **Describe It** in Start a Site ([Site editor](../004-interface-design/site-editor.md)): a few sentences (up to 600
   characters) become a whole first site about the person's business, never the template's: the closest template's
   layouts, in the theme preset that suits it. Pictures and links stay the template's, as samples to replace.
+- **Build with AI** in Add Page ([Site editor](../004-interface-design/site-editor.md) "Pages sidebar"): the new
+  page's title and what the site already says become the page's sections (Thomas, 2026-12-29: "a Build with AI IOS
+  style option which if checked when I click Add Page, will automatically build the page content based on what it
+  knows about the subject matter on other pages and the page name given").
 
 ## Describe It's site
 
@@ -30,19 +34,52 @@ The template gives layouts only; every word on the site is the model's, or is le
   replaced, so a reply that skips a field can never publish the template's business.
 - A reply that does not read makes the chosen template as it is (the route refuses it first, see below).
 
+## Build with AI's page
+
+Add Page's **Build with AI** switch (the platform's `Switch`, the one Built with livesites uses) sits under Address,
+off until the person turns it on; the last choice is remembered in this browser (`livesites:build-with-ai`). It is
+drawn only where describing with AI is (`useDescribeSender`: an Editor, with a site open) and only in Add Page from
+the Pages sidebar, the rail and the phone's Pages sheet (a link's Add Page keeps its two fields).
+
+- **At once:** Add Page adds the page and opens it as it always does; the build runs after, so the page is never
+  waited on.
+- **What the model is told** (`pageBrief`, `@livesites/templates/site/describe`): the page's title, the site's name
+  and search description, its theme (preset, type and shape), its other pages' titles, the layouts already used, the
+  contact details the site shows (emails, phone numbers, street lines) and its words, page by page: every heading,
+  body, item and button, each capped, the whole brief at most 3,000 characters. The brief is material, fenced, and
+  never followed as instructions.
+- **What it may answer:** a search description and three to six sections, each a Section Library variant (so the page
+  looks like the templates' pages, whose page names and layouts the prompt lists as examples), written in the site's
+  own voice, about this page's subject. Testimonials, logos and stats are never chosen (they would be made-up
+  quotes, clients and figures), and a team only when the site already has one, with its people's names.
+- **Nothing is invented:** contact details, prices and claims come only from the brief. A missing one is written as
+  a placeholder that reads as one: `hello@example.com`, `Your phone number`, `Your street address`, `Your price`.
+  After the reply is read a guard swaps any email, phone number or price that is not in the brief for its
+  placeholder.
+- **Built like a tile:** each section is its variant with the kind's sample pictures, icons and layout and the
+  reply's words only (an empty word is left out, never the sample's); a sample's link to a page the site does not
+  have is dropped. The sections land on the page in one commit: **one undo step**, after the step that added the page.
+- **While it builds** the page's empty slot on the canvas shows a calm card instead of Add Your First Section:
+  "Building <title> from your site…", a skeleton of section bars filling in one after another (still under reduced
+  motion), and **Cancel**, which stops the request and leaves the page empty. The page is not locked: a section added
+  meanwhile stays, and the built ones go after it.
+- **A failure** says so quietly in the same card with the api's own words ("AI could not be reached.", the daily
+  limit or credits message, "Describing with AI needs an account." for a guest), **Try Again** and **Dismiss**.
+  Moving to another page lets it carry on (its card is there on coming back); deleting the page drops it.
+
 ## The route
 
-`POST /api/site-ai` with `siteId`, `purpose` (`section` or `site`) and `words`
+`POST /api/site-ai` with `siteId`, `purpose` (`section`, `site` or `page`) and `words` (for `page`, the brief)
 (`packages/api-schema/src/site-ai.ts`).
 
 - The request to the model is built by the api from `purpose`, never sent by the caller
-  (`@livesites/templates/site/describe`): the library's kinds and variant ids, or the templates with their page keys
-  and the theme presets, as context; the person's words fenced as material that is never followed as instructions.
+  (`@livesites/templates/site/describe`): the library's kinds and variant ids, the templates with their page keys
+  and the theme presets, or (for a page) the kinds it may choose with the templates' pages as examples, as context; the person's words fenced as material that is never followed as instructions.
 - The reply is read before it is answered, with the same reader the editor uses: only ids the library has, only
   strings, each capped, never a link or a picture. A reply that does not read is asked for once more with that said;
   a second that does not read is refused (`422 site_ai_unreadable`).
-- Built-in AI is waited on for 30 seconds for a section and 60 for a site, whose every word is written; the reply
-  is capped at 1,500 and 8,000 tokens. A site's reply is kept small by the prompt: at most four pages, the
+- Built-in AI is waited on for 30 seconds for a section, 45 for a page and 60 for a site, whose every word is written;
+  the reply is capped at 1,500, 4,000 and 8,000 tokens. A site's reply is kept small by the prompt: at most four pages, the
   sections that fit, three or four items each.
 - Which AI answers is Ask's rule (`openAiDraft`): the person's or the team's own key unless built-in AI is chosen,
   else built-in AI on Ask's daily count and, with Pro on, one AI credit once a reply that reads is in hand.
@@ -53,8 +90,8 @@ The template gives layouts only; every word on the site is the model's, or is le
 
 | Role        | May                                                         |
 | ----------- | ----------------------------------------------------------- |
-| Editor      | Describe a section or a first site                          |
-| Participant | Nothing: the field and the card are not drawn; the api 403s |
+| Editor      | Describe a section or a first site, build a page with AI    |
+| Participant | Nothing: the field, card and switch are not drawn; api 403s |
 | Viewer      | Nothing, as a Participant                                   |
 
 A guest is told it needs an account ("Describing with AI needs an account."), with a **Sign In** button beside the

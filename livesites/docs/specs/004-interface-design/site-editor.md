@@ -349,8 +349,15 @@ Pages button.
   that lets me choose the title and url"), as Page Settings is, never inline: **Title**, and **Address**, which
   follows the title (`suggestRoute`, or under the parent for Add Page Inside) until it is typed into and is then
   checked as typed with the reason when it cannot be used; Enter or **Add Page** adds it, Escape, Cancel or a press
-  outside drops it. Add Page Inside opens the same popover at the row's More. On a phone the Pages sheet keeps the
-  fields in place. Someone who cannot edit has Collapse Pages alone at the row's right.
+  outside drops it. Add Page Inside opens the same popover at the row's More. Under Address, for an Editor who can
+  describe with AI, **Build with AI** is a row with a switch (off by default, the last choice remembered): on, Add
+  Page adds and opens the page as ever, then fills it with sections written from its title and the rest of the site
+  ([Describing with AI](../030-site/site-ai.md) "Build with AI's page"). **On a phone** Add Page (and Add Page Inside)
+  opens as a bottom drawer (the workbench's `PhoneDrawer`, as Page Settings does) instead of a popover (Thomas,
+  2026-12-29: "I also want the Add Page to be a modal or drawer on mobile, rather than a popover"): the grab handle,
+  the title **Add Page**, the same Title, Address and Build with AI, and **Add Page** full width at its foot above the
+  safe area; it rises in (at once under reduced motion), and a field being typed in stays above the keyboard
+  (`useFloatingKeyboardAvoidance`). Someone who cannot edit has Collapse Pages alone at the row's right.
 - **Collapse** folds it to a **slim rail**, a floating card under the menu card holding one button per page (the
   house for Home, a page or collection glyph otherwise, named in its hover card), the current page pressed, then at
   its foot **Add Page** (a +, which opens the sidebar with Add Page's popover) and **Expand Pages**, just above
