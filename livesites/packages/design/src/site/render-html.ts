@@ -98,6 +98,19 @@ type Ctx = {
 
 const hasField = (n: SiteNode): boolean => n.type === 'field' || (n.children ?? []).some(hasField);
 
+/** Whether `node` is a Contact form's own block: it holds every field and send button below it (a button with no link
+ *  of its own), and no one stack inside it holds them all. A row of the details beside the form is passed down to the
+ *  form's stack, so the thanks replaces only the fields and button (section-library.md "Where the answers go"). */
+function isFormBlock(node: SiteNode, ctx: Ctx): boolean {
+  if (!hasField(node)) return false;
+  const part = (n: SiteNode) =>
+    n.type === 'field' || (n.type === 'button' && !hrefOf(n.props.link, ctx));
+  const parts = (n: SiteNode): number =>
+    (part(n) ? 1 : 0) + (n.children ?? []).reduce((sum, k) => sum + parts(k), 0);
+  const all = parts(node);
+  return !(node.children ?? []).some((k) => k.type === 'stack' && parts(k) === all);
+}
+
 // A Contact form's hidden parts (docs/specs/040-publishing/hosting.md "Contact answers"), as a Form section's: the
 // section it is, the stamp the form script fills, and the honeypot.
 const contactHidden = (sid: string) =>
@@ -222,7 +235,7 @@ function nodeHtml(node: SiteNode, ctx: Ctx, section?: SiteSection): string {
           ? ' ls-eq'
           : '';
       const c = ctx.contact;
-      if (c && !c.drawn && hasField(node)) {
+      if (c && !c.drawn && isFormBlock(node, ctx)) {
         c.drawn = true;
         c.inside = true;
         const inner = kids();

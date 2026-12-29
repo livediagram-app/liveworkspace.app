@@ -75,6 +75,32 @@ describe('the published form', () => {
     expect(tail).not.toContain('@layer');
   });
 
+  it('draws only the fields and button as the form, never the details beside them', () => {
+    const site = siteWith();
+    const card = site.sections[0]!.root.children![0]!;
+    const details: SiteNode = {
+      id: 'details',
+      type: 'stack',
+      props: { direction: 'column' },
+      children: [
+        { id: 'addr', type: 'text', props: { text: '1 Mill Lane' } },
+        {
+          id: 'call',
+          type: 'button',
+          props: { text: 'Call Us', link: { kind: 'url', url: 'tel:0123' } },
+        },
+      ],
+    };
+    site.sections[0]!.root.children = [
+      { id: 'cols', type: 'stack', props: { direction: 'row' }, children: [details, card] },
+    ];
+    const { html } = renderSitePage(site, 'home');
+    const form = html.slice(html.indexOf('<form'), html.indexOf('</form>'));
+    expect(form).toContain('Send Message');
+    expect(form).not.toContain('1 Mill Lane');
+    expect(html.indexOf('1 Mill Lane')).toBeLessThan(html.indexOf('class="ls-ct"'));
+  });
+
   it('stays a drawing in the editor', () => {
     const { html } = renderSitePage(siteWith(), 'home', { editor: true });
     expect(html).not.toContain('action="/_contact/');
