@@ -1,9 +1,10 @@
 'use client';
 
-// The Publish panel foot's Preview (docs/specs/004-interface-design/site-editor.md "Preview"): a secondary button
-// directly left of Publish, the glyph beside the label, so the site can be tried before it goes out. It opens the
-// draft at `/site/<id>/preview` in the site's one Preview tab, on the page the editor shows; disabled, with the
-// reason in its hover card, while the site has no page.
+// Preview (docs/specs/004-interface-design/site-editor.md "Preview"): in the Publish panel's foot a secondary button
+// directly left of Publish, the glyph beside the label; in the Pages sidebar's foot row, its rail and the phone's Pages
+// sheet a square of the glyph alone, in the classes the caller passes. Each opens the draft at `/site/<id>/preview` in
+// the site's one Preview tab, on the page the editor shows; disabled, with the reason in its hover card, while the
+// site has no page.
 import { Button, HoverCard, lucideGlyph } from '@livesites/ui';
 import { lucideEye } from '@liveworkspace/icons/lucide';
 import { publishablePages, siteOfTabs } from '@livesites/site-build';
@@ -14,8 +15,9 @@ import { track } from '@/lib/telemetry';
 import { useSiteEditor } from '../site-editor-store';
 
 const EyeIcon = lucideGlyph(lucideEye, 14);
+const EyeSquareIcon = lucideGlyph(lucideEye, 16);
 
-export const PREVIEW_DESCRIPTION = 'Try the site as a visitor would, before you publish.';
+export const PREVIEW_DESCRIPTION = 'Try the whole site as visitors will, before you publish.';
 export const PREVIEW_NO_PAGES = 'Add a page to preview the site.';
 
 /** The route the Preview opens on: the page the editor shows, when it is one the preview draws; else the home page. */
@@ -25,7 +27,9 @@ export function previewStartRoute(site: Site | null, pageId: string | null): str
   return pages.find((p) => p.id === pageId)?.route ?? '/';
 }
 
-export function PreviewButton() {
+/** `square`: the classes of the square control it stands among (the Pages foot row's, the rail's); the glyph alone,
+ *  named by its aria-label. Left out, the Publish foot's labelled secondary button. */
+export function PreviewButton({ square }: { square?: string } = {}) {
   // Optional: the Publish panel's own tests draw the foot with no editor around it, where Preview is simply off.
   const ctx = useOptionalEditorContext();
   const siteId = ctx?.siteId ?? null;
@@ -44,16 +48,29 @@ export function PreviewButton() {
   return (
     <HoverCard title="Preview" description={empty ? PREVIEW_NO_PAGES : PREVIEW_DESCRIPTION}>
       {/* aria-disabled, not disabled: a disabled button takes no hover, and its hover card says why it is off. */}
-      <Button
-        size="md"
-        variant="secondary"
-        data-preview-button=""
-        aria-disabled={disabled || undefined}
-        onClick={open}
-      >
-        <EyeIcon />
-        Preview
-      </Button>
+      {square ? (
+        <button
+          type="button"
+          aria-label="Preview"
+          data-preview-button=""
+          aria-disabled={disabled || undefined}
+          onClick={open}
+          className={`${square} aria-disabled:cursor-not-allowed aria-disabled:opacity-40`}
+        >
+          <EyeSquareIcon />
+        </button>
+      ) : (
+        <Button
+          size="md"
+          variant="secondary"
+          data-preview-button=""
+          aria-disabled={disabled || undefined}
+          onClick={open}
+        >
+          <EyeIcon />
+          Preview
+        </Button>
+      )}
     </HoverCard>
   );
 }

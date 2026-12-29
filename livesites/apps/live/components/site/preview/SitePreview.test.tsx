@@ -66,6 +66,17 @@ describe('the Preview button', () => {
     expect(open).not.toHaveBeenCalled();
   });
 
+  it('is the glyph alone, named Preview, as a square among the Pages foot’s controls', () => {
+    const open = vi.spyOn(window, 'open').mockReturnValue(null);
+    render(<PreviewButton square="size-8" />);
+    const button = screen.getByRole('button', { name: 'Preview' });
+    expect(button.textContent).toBe('');
+    expect(button.className).toContain('size-8');
+    expect(document.body.textContent).toContain(PREVIEW_DESCRIPTION);
+    fireEvent.click(button);
+    expect(open).toHaveBeenCalledWith('/site/abc/preview', 'livesites-preview-abc');
+  });
+
   it('opens on the home page for a page the preview does not draw', () => {
     expect(previewStartRoute(bakerySite(), 'journal')).toBe('/');
     expect(previewStartRoute(bakerySite(), null)).toBe('/');

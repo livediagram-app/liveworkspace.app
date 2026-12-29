@@ -14,6 +14,9 @@ const actions = { go: vi.fn(), add: vi.fn(), full: false };
 vi.mock('../useSite', () => ({ useSite: () => ctx }));
 vi.mock('./usePageActions', () => ({ usePageActions: () => actions }));
 vi.mock('@/lib/telemetry', () => ({ track: vi.fn() }));
+vi.mock('@/app/site/[id]/EditorContext', () => ({
+  useOptionalEditorContext: () => ({ siteId: 'abc', tabs: [{ site: ctx.site }] }),
+}));
 vi.mock('@/lib/canvas-chrome', () => ({ toolbarTopClearancePx: () => 64 }));
 vi.mock('../chrome/SiteChromeControls', () => ({ SiteChromeControls: () => <div data-chrome /> }));
 vi.mock('./SiteMapList', () => ({ SiteMapList: () => <ul data-map /> }));
@@ -88,7 +91,11 @@ describe('the Pages sidebar', () => {
     // Outside the scrolling list, so it stays put as the map scrolls.
     expect(foot.closest('.overflow-y-auto')).toBeNull();
     const add = within(foot).getByRole('button', { name: 'Add Page' });
-    expect(within(foot).getByRole('button', { name: 'Collapse Pages' })).toBeTruthy();
+    expect(
+      within(foot)
+        .getAllByRole('button')
+        .map((b) => b.getAttribute('aria-label') ?? b.textContent),
+    ).toEqual(['Add Page', 'Preview', 'Collapse Pages']);
     expect(screen.getAllByRole('button', { name: 'Add Page' })).toHaveLength(1);
     fireEvent.click(add);
     expect(siteEditorState().addingPage).toEqual({ parentId: null });
@@ -96,10 +103,24 @@ describe('the Pages sidebar', () => {
     expect(screen.getByRole('textbox', { name: 'Address' })).toBeTruthy();
   });
 
-  it('keeps Collapse Pages for anyone who cannot edit', () => {
+  it('keeps Preview and Collapse Pages for anyone who cannot edit', () => {
     ctx.canEdit = false;
     render(<SitePagesSidebar />);
+    expect(screen.getByRole('button', { name: 'Preview' })).toBeTruthy();
     expect(screen.getByRole('button', { name: 'Collapse Pages' })).toBeTruthy();
+  });
+
+  it('opens Preview in the site’s one Preview tab, on the page the editor shows', () => {
+    const open = vi.spyOn(window, 'open').mockReturnValue(null);
+    setSiteEditor({ pageId: ctx.site!.pages[1]!.id });
+    render(<SitePagesSidebar />);
+    const foot = document.querySelector('[data-site-pages-foot]') as HTMLElement;
+    fireEvent.click(within(foot).getByRole('button', { name: 'Preview' }));
+    expect(open).toHaveBeenCalledWith(
+      `/site/abc/preview${ctx.site!.pages[1]!.route}`,
+      'livesites-preview-abc',
+    );
+    open.mockRestore();
   });
 
   it('adds the page titled at the address it suggests, and none when it is cancelled', async () => {
@@ -152,14 +173,14 @@ describe('the Pages rail', () => {
     expect(siteEditorState().pagesCollapsed).toBe(false);
   });
 
-  it('ends on Add Page then Expand, above the controls; Add Page opens the sidebar on a new page to name', () => {
+  it('ends on Add Page, Preview then Expand, above the controls; Add Page opens the sidebar on a new page to name', () => {
     setSiteEditor({ pagesCollapsed: true });
     render(<SitePagesRail />);
     const foot = document.querySelector('[data-site-pages-foot]') as HTMLElement;
     const names = within(foot)
       .getAllByRole('button')
       .map((b) => b.getAttribute('aria-label'));
-    expect(names).toEqual(['Add Page', 'Expand Pages']);
+    expect(names).toEqual(['Add Page', 'Preview', 'Expand Pages']);
     fireEvent.click(within(foot).getByRole('button', { name: 'Add Page' }));
     expect(siteEditorState().pagesCollapsed).toBe(false);
     expect(siteEditorState().addingPage).toEqual({ parentId: null });

@@ -3,8 +3,8 @@ import { useEffect, useRef, useState } from 'react';
 import { useMediaQuery } from '@liveworkspace/ui';
 // The Pages sidebar (docs/specs/004-interface-design/site-editor.md "Pages sidebar"): always down the canvas's left on
 // a desktop, joined to the menu box above it (the site's name is in the box), the site map its scrolling body, then a
-// pinned row of Add Page and Collapse Pages (livedocuments' Contents foot), then the editor's own controls. Collapse
-// folds it to a slim rail of page icons with Add Page and Expand at its foot, remembered in this browser; the window decides until the person chooses (a rail under 1200 px). A phone has the Pages sheet instead
+// pinned row of Add Page, Preview and Collapse Pages (livedocuments' Contents foot), then the editor's own controls.
+// Collapse folds it to a slim rail of page icons with Add Page, Preview and Expand at its foot, remembered in this browser; the window decides until the person chooses (a rail under 1200 px). A phone has the Pages sheet instead
 // (SitePagesSheet).
 import {
   lucidePanelLeftClose,
@@ -32,6 +32,7 @@ import { toolbarTopClearancePx } from '@/lib/canvas-chrome';
 import { track } from '@/lib/telemetry';
 import { setSiteEditor, useSiteEditor } from '../site-editor-store';
 import { useSite } from '../useSite';
+import { PreviewButton } from '../preview/PreviewButton';
 import { SiteChromeControls } from '../chrome/SiteChromeControls';
 import { SiteMapList } from './SiteMapList';
 import { AddPagePopover } from './AddPagePopover';
@@ -163,8 +164,9 @@ export function SitePagesSidebar({ peek }: { peek?: Peek } = {}) {
         <SiteMapList site={site} canEdit={canEdit} actions={actions} commit={commit} />
       </div>
       {/* The foot row, pinned under the list as livedocuments' Contents has it (Thomas, 2026-12-20: "Add Page should be
-          sticky bottom like in livedocuments, and the collapse button should be there also"): Add Page wide, Collapse
-          Pages square at its right. Add Page opens its fields in a popover (AddPagePopover), never inline. */}
+          sticky bottom like in livedocuments, and the collapse button should be there also"): Add Page wide, then
+          Preview and Collapse Pages square at its right (Thomas, 2026-12-29: "I want a preview button next to Add Page
+          in the left sidebar"). Add Page opens its fields in a popover (AddPagePopover), never inline. */}
       <div data-site-pages-foot="" className={CONTENTS_FOOT_ROW}>
         {canEdit ? (
           <HoverCard
@@ -190,6 +192,7 @@ export function SitePagesSidebar({ peek }: { peek?: Peek } = {}) {
         ) : (
           <span className="flex-1" />
         )}
+        <PreviewButton square={`${CONTENTS_FOOT_SQUARE} ${CONTENTS_FOOT_SQUARE_REST}`} />
         <HoverCard
           title="Collapse Pages"
           description="Fold the site map to a slim rail, for more room."
@@ -226,8 +229,8 @@ export function SitePagesSidebar({ peek }: { peek?: Peek } = {}) {
   );
 }
 
-/** The sidebar folded: a slim card under the menu box, a button per page in the site map's order, then Add Page and
- *  Expand above the editor's controls. */
+/** The sidebar folded: a slim card under the menu box, a button per page in the site map's order, then Add Page,
+ *  Preview and Expand above the editor's controls. */
 export function SitePagesRail({
   onPointerEnter,
   onPointerLeave,
@@ -296,7 +299,7 @@ export function SitePagesRail({
           );
         })}
       </ol>
-      {/* The foot, as the sidebar's: Add Page, then Expand, just above the editor's controls. */}
+      {/* The foot, as the sidebar's: Add Page, Preview, then Expand, just above the editor's controls. */}
       <div
         data-site-pages-foot=""
         className="flex shrink-0 flex-col items-center gap-1 border-t border-slate-100 pt-1.5 dark:border-slate-800"
@@ -325,6 +328,7 @@ export function SitePagesRail({
             </button>
           </HoverCard>
         ) : null}
+        <PreviewButton square={RAIL_BUTTON} />
         <HoverCard title="Expand Pages" description="Show the site map.">
           <button
             type="button"
