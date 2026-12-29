@@ -23,7 +23,7 @@ export const LAW_FIRM_SITE: SiteTemplate = {
     'lawyer',
   ],
   theme: templateTheme({
-    type: themeType('eb-garamond', 'source-serif-4', 600, 1.333, {
+    type: themeType('eb-garamond', 'source-serif-4', 600, 1.28, {
       headingTracking: -0.005,
       baseSize: 18,
     }),
@@ -174,7 +174,7 @@ export const LAW_FIRM_SITE: SiteTemplate = {
           },
         },
         {
-          variant: 'logos.row',
+          variant: 'logos.badges',
           content: {
             eyebrow: 'Accreditations',
             heading: 'Held to the standards of our profession',
@@ -183,7 +183,6 @@ export const LAW_FIRM_SITE: SiteTemplate = {
               { title: 'Lexcel Accredited' },
               { title: 'Resolution Members' },
               { title: 'STEP Practitioners' },
-              { title: 'Dementia Friendly' },
             ],
           },
         },
