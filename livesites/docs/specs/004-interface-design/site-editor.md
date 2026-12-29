@@ -445,8 +445,8 @@ touch), and a choice that is visual is picked by its picture, never by a word li
     The picture, the poster and the video are set on Desktop's base whichever breakpoint is shown (the same at every
     size); Overlay, Strength, Fit and Position are set at the breakpoint shown, with their dots and Reset to Desktop.
     A fill chosen after keeps the picture and video, so choosing Picture or Video again brings them back.
-  on Desktop's base whichever breakpoint is shown (it is the same at every size). Changing any of it plays it once on
-  the canvas; nothing plays as the canvas redraws.
+    on Desktop's base whichever breakpoint is shown (it is the same at every size). Changing any of it plays it once on
+    the canvas; nothing plays as the canvas redraws.
 - **Visibility**: one switch, **Show on Desktop** (Tablet, Phone).
 
 **Every setting that picks a size from named steps is a slider** (Thomas, 2026-12-20: "always use sliders for
