@@ -4,7 +4,15 @@ import { kitById, type KitRun } from '@liveworkspace/index-client';
 import { describe, expect, it } from 'vitest';
 import { body, call, h, makeItem, person, settle, useHarness, type AppCall } from './test-support';
 
-const APPS = ['livediagram', 'liveplanner', 'livedocuments', 'livedesign', 'livehuddle'] as const;
+const APPS = [
+  'livediagram',
+  'liveplanner',
+  'livedocuments',
+  'livedesign',
+  'livehuddle',
+  'liveknowledge',
+  'livesites',
+] as const;
 useHarness(
   Object.fromEntries(
     APPS.flatMap((app) => [
@@ -168,6 +176,70 @@ describe('starting a kit', () => {
       expect(passes).toHaveLength(12);
       for (const pass of passes)
         expect(pass.level).toBe(pass.item_id === space && level === 'view' ? 'participate' : level);
+    }
+  });
+});
+
+describe('the pieces', () => {
+  it('makes only the pieces chosen, connected among themselves', async () => {
+    const ada = await person('user_pieces');
+    answerDoors(ada.auth);
+    const run = await body<KitRun>(
+      await start(ada.auth, { ...SOFTWARE, pieces: ['space', 'plan'] }),
+    );
+    expect(run.complete).toBe(true);
+    expect(run.parts.map((p) => p.slot)).toEqual(['plan', 'space']);
+    expect(run.connections).toEqual({ made: 2, failed: 0 });
+    expect(doorCalls().map(appOf).sort()).toEqual(['livehuddle', 'liveplanner']);
+  });
+
+  it('refuses pieces that are not the kit’s before anything is made', async () => {
+    const ada = await person('user_badpieces');
+    answerDoors(ada.auth);
+    for (const pieces of [[], ['nope'], ['plan', 'plan'], 'plan'])
+      expect((await start(ada.auth, { ...SOFTWARE, pieces })).status).toBe(400);
+    expect(doorCalls()).toEqual([]);
+    expect(rows('SELECT * FROM folders')).toEqual([]);
+  });
+
+  it('makes a Site after the parts it shows, connected to those made', async () => {
+    const ada = await person('user_links');
+    answerDoors(ada.auth);
+    const launch = { kit: 'product-launch', level: 'edit', name: 'Halo' };
+    const run = await body<KitRun>(await start(ada.auth, launch));
+    expect(run.complete).toBe(true);
+    expect(run.connections.made).toBe(20);
+    const calls = doorCalls();
+    expect(appOf(calls[calls.length - 1]!)).toBe('livesites');
+    const keynote = run.parts.find((p) => p.slot === 'keynote')!.itemId;
+    expect(calls[calls.length - 1]!.body).toMatchObject({
+      template: 'product-launch',
+      connect: [
+        { kind: 'deck', app: 'livedocuments', itemId: keynote, name: 'Halo Launch Keynote' },
+      ],
+    });
+    // The Keynote left out: the Site is made with no link at all.
+    h.appCalls.length = 0;
+    await start(ada.auth, { ...launch, pieces: ['plan', 'site'] });
+    const site = doorCalls().find((c) => appOf(c) === 'livesites')!;
+    expect(site.body).not.toHaveProperty('connect');
+  });
+
+  it('leaves out a part held in this environment, and refuses it as a piece', async () => {
+    const ada = await person('user_held');
+    answerDoors(ada.auth);
+    h.db.env.ENVIRONMENT = 'production';
+    try {
+      const launch = { kit: 'product-launch', level: 'edit', name: 'Halo' };
+      const run = await body<KitRun>(await start(ada.auth, launch));
+      expect(run.complete).toBe(true);
+      expect(run.parts.map((p) => p.app)).not.toContain('livesites');
+      expect(doorCalls().map(appOf)).not.toContain('livesites');
+      const res = await start(ada.auth, { ...launch, pieces: ['plan', 'site'] });
+      expect(res.status).toBe(400);
+      expect(await body(res)).toEqual({ error: 'piece_unavailable' });
+    } finally {
+      h.db.env.ENVIRONMENT = 'development';
     }
   });
 });

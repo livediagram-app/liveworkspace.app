@@ -3,7 +3,12 @@
 // source `template`. Every kit part of livesites names a template this file builds, so a renamed or retired template
 // fails here, never in a person's run.
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { BESIDE_KIND_IDS, BESIDE_KINDS, kitPartsOf } from '@liveworkspace/index-client';
+import {
+  BESIDE_KIND_IDS,
+  BESIDE_KINDS,
+  KIT_LINK_KINDS,
+  kitPartsOf,
+} from '@liveworkspace/index-client';
 import { parseSiteEnvelope } from '@livesites/design';
 
 // The index as the owner reaches it with this app's key: the items it is asked to make.
@@ -123,6 +128,33 @@ describe('the template file', () => {
       expect(tabs[0]!.site!.pages.length, id).toBeGreaterThan(1);
     }
     expect(tabsOf(templateSiteFile('saas', 'Apollo Site')!)[0]!.name).toBe('Shiftwell');
+  });
+
+  // A kit's Site shows the kit's other parts (kits.md "Links between parts"): each link connects one section, the
+  // template's own of that kind or a new one on Home, and the file still reads.
+  it('connects a kit Site’s sections to the parts it shows', () => {
+    const linking = kitPartsOf('livesites').filter((part) => part.links?.length);
+    expect(linking.length).toBeGreaterThan(0);
+    for (const part of linking) {
+      const connect = part.links!.map((link, i) => ({
+        kind: link.kind,
+        app: KIT_LINK_KINDS[link.kind],
+        itemId: `item-${i}`,
+        name: `Apollo ${link.slot}`,
+      }));
+      const file = templateSiteFile(part.template, `Apollo ${part.name}`, { connect });
+      expect(readSiteFile(file!).ok, part.template).toBe(true);
+      const site = tabsOf(file!)[0]!.site!;
+      for (const c of connect) {
+        const section = site.sections.find((s) => s.source?.itemId === c.itemId);
+        expect(section?.kind, `${part.template} ${c.kind}`).toBe(c.kind);
+        expect(section?.source).toMatchObject({ kind: c.kind, app: c.app, name: c.name });
+        expect(site.pages.some((p) => p.id === section!.pageId)).toBe(true);
+      }
+    }
+    // Without connect the template is as it was: no section linked.
+    const plain = tabsOf(templateSiteFile('product-launch', 'Apollo')!)[0]!.site!;
+    expect(plain.sections.some((s) => s.source)).toBe(false);
   });
 
   it('has no file for a kind the app has no template of', () => {

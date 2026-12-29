@@ -8,20 +8,27 @@
 // wireframe tab.
 import { siteToEnvelopeText } from '@livesites/design';
 import { buildTemplateTabs } from '@livesites/templates';
-import { siteOfStart, siteStartName, siteStartOf } from '@livesites/templates/site';
+import {
+  connectKitSources,
+  siteOfStart,
+  siteStartName,
+  siteStartOf,
+} from '@livesites/templates/site';
 import { itemFromTemplate, type TemplateFile, type TemplateInput } from '@liveworkspace/index-app';
 import { importSiteFileFor } from './internal-file';
 import type { Env } from '../types';
 
-/** A template's design: one tab holding its whole site, named after the site, so it opens on the site. */
-export const templateSiteFile: TemplateFile = (template, name) => {
+/** A template's design: one tab holding its whole site, named after the site, so it opens on the site. A kit's
+ *  `connect` connects the site's sections to the kit's other parts (kits.md "Links between parts"). */
+export const templateSiteFile: TemplateFile = (template, name, options) => {
   const start = siteStartOf(template);
   if (!start) return null;
   const tabName = siteStartName(start, name);
   const [tab] = buildTemplateTabs({ id: 'template', name: tabName }, 'blank', () =>
     crypto.randomUUID(),
   );
-  const site = siteOfStart(start, name);
+  const built = siteOfStart(start, name);
+  const site = options?.connect?.length ? connectKitSources(built, options.connect) : built;
   return siteToEnvelopeText(
     { id: 'template', name },
     [{ ...tab!, name: tabName, templateChosen: true, site }],

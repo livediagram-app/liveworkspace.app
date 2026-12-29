@@ -436,6 +436,8 @@ export const INDEX_ERRORS = [
   'invalid_level',
   // A new link's level, or a link changed to one, that the item's app does not offer (APP_LINK_LEVELS).
   'level_not_offered',
+  // A kit's piece in an app held in this environment (kits.md "Limits").
+  'piece_unavailable',
   'invalid_tab',
   'invalid_expiry',
   'invalid_key',

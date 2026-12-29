@@ -158,4 +158,12 @@ export const KIT_TELEMETRY: Record<KitId, KitTelemetryType> = {
   'product-launch': 'ProductLaunch',
   'team-workshop': 'TeamWorkshop',
   'website-build': 'WebsiteBuild',
+  'business-launch': 'BusinessLaunch',
+  event: 'Event',
+  'freelance-portfolio': 'FreelancePortfolio',
+  'job-search': 'JobSearch',
+  course: 'Course',
+  'club-community': 'ClubOrCommunity',
+  'study-project': 'StudyProject',
+  hiring: 'Hiring',
 };

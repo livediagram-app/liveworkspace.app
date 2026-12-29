@@ -9,6 +9,7 @@ import {
   type TemplateInput,
   type TemplateResult,
 } from './internal';
+import type { TemplateConnect } from './internal-contract';
 import { itemFromTemplate } from './template-item';
 
 afterEach(() => vi.restoreAllMocks());
@@ -92,6 +93,43 @@ describe('the template door', () => {
       vi.fn(async () => ({ status: 'ok' as const, id: 'N' })),
     );
     expect(fileOf).toHaveBeenCalledWith('document-room', 'Apollo Plan', { screen });
+  });
+
+  it('passes a kit Site’s connect on, and refuses one that names no file of a kind a kit links', async () => {
+    vi.spyOn(console, 'info').mockImplementation(() => {});
+    const run = making();
+    const connect: TemplateConnect[] = [
+      { kind: 'deck', app: 'livedocuments', itemId: 'D1', name: 'Apollo Launch Keynote' },
+      { kind: 'docs', app: 'liveknowledge', itemId: 'K1', name: 'Apollo Lesson Plans' },
+    ];
+    expect(
+      (await send(request('POST', 'index-key', { ...BODY, connect }), { fromTemplate: run }))
+        .status,
+    ).toBe(201);
+    expect(run).toHaveBeenLastCalledWith({ ...BODY, connect });
+    const one = connect[0]!;
+    for (const bad of [
+      [{ ...one, kind: 'form' }],
+      [{ ...one, app: 'liveplanner' }],
+      [{ ...one, itemId: '' }],
+      [{ ...one, name: 'x'.repeat(201) }],
+      [{ ...one, extra: 1 }],
+      Array.from({ length: 6 }, () => one),
+      one,
+      'D1',
+    ])
+      expect(
+        (await send(request('POST', 'index-key', { ...BODY, connect: bad }), { fromTemplate: run }))
+          .status,
+        JSON.stringify(bad),
+      ).toBe(400);
+    const fileOf = vi.fn(() => '{"file":1}');
+    await itemFromTemplate(
+      { ...BODY, template: 'product-launch', connect },
+      fileOf,
+      vi.fn(async () => ({ status: 'ok' as const, id: 'N' })),
+    );
+    expect(fileOf).toHaveBeenCalledWith('product-launch', 'Apollo Plan', { connect });
   });
 
   it("passes a Meeting's opensAs on, and refuses any other", async () => {

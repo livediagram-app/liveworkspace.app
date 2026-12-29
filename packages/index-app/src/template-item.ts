@@ -4,11 +4,12 @@
 // every check, limit and undo the import has applies: the app hands in the file of a template (its envelope text, as
 // its `/new?template=` would start the item) and its import, run with source `template`.
 
-import { KIT_TEMPLATE_MAX } from '@liveworkspace/index-client';
+import { KIT_LINK_KINDS, KIT_PARTS_MAX, KIT_TEMPLATE_MAX } from '@liveworkspace/index-client';
 import type {
   ImportInput,
   ImportResult,
   InternalItemHandlers,
+  TemplateConnect,
   TemplateInput,
   TemplateResult,
   TemplateScreen,
@@ -21,7 +22,12 @@ import { isAttemptId } from './import-item';
 export type TemplateFile = (
   template: string,
   name: string,
-  options?: { bare?: boolean; screen?: TemplateScreen; opensAs?: 'meeting' },
+  options?: {
+    bare?: boolean;
+    screen?: TemplateScreen;
+    opensAs?: 'meeting';
+    connect?: TemplateConnect[];
+  },
 ) => string | null;
 
 // The app's import, as its import door runs it, with source `template`.
@@ -36,6 +42,7 @@ export async function itemFromTemplate(
     ...(input.bare ? { bare: true } : {}),
     ...(input.screen ? { screen: input.screen } : {}),
     ...(input.opensAs ? { opensAs: input.opensAs } : {}),
+    ...(input.connect?.length ? { connect: input.connect } : {}),
   };
   const file =
     Object.keys(options).length > 0
@@ -75,6 +82,25 @@ export function isTemplateScreen(v: unknown): v is TemplateScreen {
   );
 }
 
+// A Site's sections to connect (kits.md "The apps' door" `connect`): up to KIT_PARTS_MAX, each a kind a kit links
+// with its own source app, an item id and a name. Nothing about the item is checked: a link opens nothing by itself.
+export function isTemplateConnect(v: unknown): v is TemplateConnect[] {
+  if (!Array.isArray(v) || v.length > KIT_PARTS_MAX) return false;
+  return v.every((entry: unknown) => {
+    if (typeof entry !== 'object' || entry === null || Array.isArray(entry)) return false;
+    const { kind, app, itemId, name, ...rest } = entry as Record<string, unknown>;
+    return (
+      Object.keys(rest).length === 0 &&
+      typeof kind === 'string' &&
+      Object.hasOwn(KIT_LINK_KINDS, kind) &&
+      app === KIT_LINK_KINDS[kind as keyof typeof KIT_LINK_KINDS] &&
+      validId(itemId) &&
+      typeof name === 'string' &&
+      name.length <= SCREEN_NAME_MAX
+    );
+  });
+}
+
 // POST /api/internal/items/from-template: the body checked, then the app's handler.
 export async function templateDoor(
   request: Request,
@@ -82,7 +108,7 @@ export async function templateDoor(
 ): Promise<Response> {
   const body = await bodyOf(request);
   if (!body) return badRequest('body must be a JSON object');
-  const { owner, folderId, name, template, bare, screen, opensAs, newId } = body;
+  const { owner, folderId, name, template, bare, screen, opensAs, connect, newId } = body;
   if (typeof owner !== 'string' || !USER_ID.test(owner))
     return badRequest('owner must be an account id');
   if (folderId !== null && !validId(folderId))
@@ -96,6 +122,8 @@ export async function templateDoor(
     return badRequest('screen must be { app, itemId, name } naming a file');
   if (opensAs !== undefined && opensAs !== 'meeting')
     return badRequest("opensAs must be 'meeting'");
+  if (connect !== undefined && !isTemplateConnect(connect))
+    return badRequest('connect must be up to 5 { kind, app, itemId, name } naming files');
   if (newId !== undefined && !isAttemptId(newId)) return badRequest('newId must be a UUID');
   let result: TemplateResult;
   try {
@@ -107,6 +135,7 @@ export async function templateDoor(
       ...(bare ? { bare } : {}),
       ...(screen ? { screen } : {}),
       ...(opensAs ? { opensAs } : {}),
+      ...(connect?.length ? { connect } : {}),
       ...(newId ? { newId } : {}),
     });
   } catch (err) {

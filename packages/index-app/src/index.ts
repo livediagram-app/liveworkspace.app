@@ -18,6 +18,7 @@ export * from './knowledge-text';
 export * from './knowledge-text-plan';
 export * from './import-item';
 export {
+  isTemplateConnect,
   isTemplateScreen,
   itemFromTemplate,
   type TemplateFile,
