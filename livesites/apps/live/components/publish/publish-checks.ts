@@ -2,7 +2,10 @@
 // what the editor can already see would stop it or make the site worse, from the site as it is now. A heads-up, not
 // the gate: the build's own checks still decide. Pure.
 import type { PublishProblem } from '@livesites/api-schema/publish';
+import { kindLabel } from '@livesites/templates/site';
 import {
+  isConnected,
+  isConnectedKind,
   isContactForm,
   parseSendTo,
   sectionRoot,
@@ -104,6 +107,16 @@ export function publishContents(site: Site): PublishContents {
         route,
         nodeId: sectionRoot(site, section).id,
         message: `The form on ${where(route)} sends answers to your email until its plan, card type and column are chosen.`,
+        blocking: false,
+      });
+    }
+    // A connected section left unconnected publishes its "Nothing to show yet" note to every visitor.
+    if (isConnectedKind(section.kind) && !isConnected(section)) {
+      notes.push({
+        code: 'connected_unlinked',
+        route,
+        nodeId: sectionRoot(site, section).id,
+        message: `The ${kindLabel(section.kind)} section on ${where(route)} isn’t connected yet, so visitors see “Nothing to show yet”. Connect it or remove it.`,
         blocking: false,
       });
     }

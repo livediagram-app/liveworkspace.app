@@ -111,4 +111,35 @@ describe('publishContents', () => {
       }),
     ]);
   });
+
+  it('notes a connected section with nothing connected yet, and not one that is', () => {
+    const c = publishContents(
+      siteOf(
+        [
+          { id: 'd1', pageId: 'book', kind: 'diagram', root: node('dr', 'section') },
+          {
+            id: 'd2',
+            pageId: 'book',
+            kind: 'diagram',
+            source: { kind: 'diagram', itemId: 'dg1', tabId: 't1' },
+            root: node('dr2', 'section'),
+          },
+        ],
+        [
+          { id: 'home', route: '/', title: 'Home' },
+          { id: 'book', route: '/book', title: 'Book' },
+        ],
+      ),
+    );
+    expect(c.notes).toEqual([
+      expect.objectContaining({
+        code: 'connected_unlinked',
+        route: '/book',
+        nodeId: 'dr',
+        message:
+          'The Diagrams section on /book isn’t connected yet, so visitors see “Nothing to show yet”. Connect it or remove it.',
+        blocking: false,
+      }),
+    ]);
+  });
 });
