@@ -4,6 +4,7 @@
 import { parseSource } from './connected';
 import { parseBackground } from './fills';
 import { parseStoredSendTo } from './contact';
+import { parseConcept } from './concept-graphic';
 import { parseAnim, parseHover } from './animation';
 import { footerLines } from './footer-lines';
 import { normaliseHex } from './colour';
@@ -102,6 +103,7 @@ export function parseProps(v: unknown): NodeProps {
   if (typeof v.equalHeight === 'boolean') out.equalHeight = v.equalHeight;
   if (typeof v.ruled === 'boolean') out.ruled = v.ruled;
   if (typeof v.marquee === 'boolean') out.marquee = v.marquee;
+  if (typeof v.bleed === 'boolean') out.bleed = v.bleed;
   set('spacing', oneOf(SECTION_SPACINGS, v.spacing));
   set('width', oneOf(CONTENT_WIDTHS, v.width));
   if (typeof v.tall === 'boolean') out.tall = v.tall;
@@ -313,6 +315,10 @@ export function parseSite(v: unknown, fallbackTheme: SiteTheme): Site | undefine
     if (s.kind === 'contact') {
       const sendTo = parseStoredSendTo(raw.sendTo);
       if (sendTo) s.sendTo = sendTo;
+    }
+    if (s.kind === 'concept') {
+      const concept = parseConcept(raw.concept);
+      if (concept) s.concept = concept;
     }
     sections.push(s);
     sectionIds.add(s.id);

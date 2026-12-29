@@ -6,6 +6,7 @@
 // Changing a shape here is a change to the stored format: add optional fields only, and read old data defensively
 // (./parse.ts).
 
+import type { SiteConcept } from './concept-graphic';
 import type { CardSlot } from '@liveworkspace/connected-content/cards-slots';
 
 // --- Breakpoints --------------------------------------------------------------------------------------------------
@@ -327,6 +328,9 @@ export type NodeProps = {
   /** A row that scrolls sideways without end, its children repeated, pausing under the pointer; still and wrapped
    *  under reduced motion, a still theme and in the editor. */
   marquee?: boolean;
+  /** A box straight in its section that runs past the section's width to the window's edges (Filmstrip's strip),
+   *  while the rest of the section keeps its column, lined up with its neighbours'. */
+  bleed?: boolean;
   // Section
   spacing?: SectionSpacing;
   width?: ContentWidth;
@@ -453,6 +457,7 @@ export const SECTION_KINDS = [
   'cards',
   'deck',
   'infographic',
+  'concept',
 ] as const;
 export type SectionKind = (typeof SECTION_KINDS)[number];
 
@@ -634,6 +639,9 @@ export type SiteSection = {
   /** Where a Contact section's form sends its answers on the published site (docs/specs/030-site/section-library.md
    *  "Contact", "Where the answers go"); absent is the site owner's account email. */
   sendTo?: ContactSendTo;
+  /** A Concept Graphic section's rows, which its graphic draws after its tree (section-library.md "Concept
+   *  graphics"); absent draws its graphic's sample. */
+  concept?: SiteConcept;
 };
 
 /** A Contact form's destination: the owner's verified account email, or one card in a liveplanner plan. */

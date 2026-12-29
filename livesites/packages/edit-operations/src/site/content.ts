@@ -234,6 +234,8 @@ const PROP_TAKES: Readonly<Record<keyof NodeProps, string>> = {
   equalHeight: 'true or false',
   ruled: 'true or false: a grid with hairlines between and round its children, no gap',
   marquee: 'true or false: a row that scrolls sideways without end, pausing under the pointer',
+  bleed:
+    "true or false: a group straight in a section that runs past its width to the window's edges",
   spacing: 'none, tight, compact, normal or roomy',
   width: 'narrow, normal, wide, wider or full',
   tall: 'true or false',

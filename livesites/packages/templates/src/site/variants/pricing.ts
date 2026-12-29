@@ -374,6 +374,10 @@ export const PRICING_VARIANTS: readonly SectionVariant[] = [
           SLOTS.items,
           { tablet: { gap: 'xl' } },
         ),
+        // The section's own buttons (book, see the full list), centred under the menu.
+        buttons([button(c.buttons?.[0]), button(c.buttons?.[1], 'secondary')], {
+          justify: 'center',
+        }),
         text(SLOTS.note, c.note, 'small', { color: { token: 'muted' }, textAlign: 'center' }),
       ]);
     },

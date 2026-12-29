@@ -460,6 +460,8 @@ export function baseCss(options: { motion: boolean; logos?: boolean }): string {
     `${R} .ls-sec{position:relative;padding-inline:clamp(20px,5cqi,64px)}`,
     `${R} .ls-sec>.ls-in{margin-inline:auto;width:100%;max-width:var(--ls-max,1120px);display:flex;flex-direction:column;gap:var(--ls-gap,32px);align-items:var(--ls-align,stretch);text-align:var(--ls-talign,start)}`,
     `${R} .ls-sec.ls-w-narrow{--ls-max:720px}${R} .ls-sec.ls-w-wide{--ls-max:1280px}${R} .ls-sec.ls-w-wider{--ls-max:1600px}${R} .ls-sec.ls-w-full{--ls-max:none;padding-inline:clamp(16px,2.5cqi,40px)}`,
+    // A bleed box runs from the window's one edge to the other, past its section's column (the root is the container).
+    `${R} .ls-sec>.ls-in>.ls-bleed{width:100cqi;max-width:none;margin-inline:calc(50% - 50cqi);align-self:center}`,
     `${R} .ls-stack{min-width:0}`,
     `${R} .ls-stack>*{min-width:0;scroll-snap-align:start}`,
     // Words break between letters only as a last resort (a word wider than its whole column). Headings, whose big

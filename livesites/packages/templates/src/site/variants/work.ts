@@ -41,8 +41,10 @@ const header = (c: SectionContent) =>
     buttons([button(c.buttons?.[0], 'secondary')]),
   ]);
 
-// A project as a ruled row: meta, a big title, a line and a small picture. The picture steps out below Desktop.
-const indexRow = (item: ItemContent, i: number): SiteNode =>
+// A project as a ruled row: meta, a big title, a line and, if it has one, a small picture, which steps out below
+// Desktop. Index Rows draws only a project's own picture (`item.image`): with none the row is words alone (a CV's
+// jobs, a programme, a list of essays), never built-in art standing in.
+const indexRow = (item: ItemContent, picture = item.image): SiteNode =>
   stack(
     { gap: 'lg' },
     [
@@ -53,7 +55,7 @@ const indexRow = (item: ItemContent, i: number): SiteNode =>
           stack({ grow: 1, gap: 'none' }, [meta(item)]),
           stack({ grow: 3, gap: 'none' }, [title(item, 'h2')]),
           stack({ grow: 2, gap: 'none' }, [blurb(item)]),
-          image(pictureOf(item, i), { grow: 1, aspect: '4/3' }, SLOTS.itemImage, {
+          image(picture, { grow: 1, aspect: '4/3' }, SLOTS.itemImage, {
             tablet: { hidden: true },
           }),
         ],
@@ -99,7 +101,11 @@ export const WORK_VARIANTS: readonly SectionVariant[] = [
     build: (c) =>
       section({ gap: '3xl', width: 'wide' }, [
         header(c),
-        stack({ gap: 'xl' }, [...(c.items ?? []).map(indexRow), divider()], SLOTS.items),
+        stack(
+          { gap: 'xl' },
+          [...(c.items ?? []).map((item) => indexRow(item)), divider()],
+          SLOTS.items,
+        ),
       ]),
   },
   {
@@ -161,7 +167,10 @@ export const WORK_VARIANTS: readonly SectionVariant[] = [
                 )
               : null,
             rest.length
-              ? stack({ gap: 'xl' }, [...rest.map((item, i) => indexRow(item, i + 3)), divider()])
+              ? stack({ gap: 'xl' }, [
+                  ...rest.map((item, i) => indexRow(item, pictureOf(item, i + 3))),
+                  divider(),
+                ])
               : null,
           ],
           SLOTS.items,

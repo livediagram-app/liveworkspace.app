@@ -15,6 +15,9 @@ import { isCollectionRoute, isRouteShape } from './routes';
 import { pageParents } from './site-map';
 import { contactAction, isContactForm } from './contact';
 import { autoLink } from './auto-link';
+import { conceptHtml } from './concept-graphic';
+import { darkScope } from './dark-scope';
+import { darkPalette } from './theme';
 import type { SiteLink, SiteNode, SiteSection, Site, SitePage } from './types';
 
 export type RenderOptions = {
@@ -273,7 +276,9 @@ function nodeHtml(node: SiteNode, ctx: Ctx, section?: SiteSection): string {
         contact && whole
           ? `<div class="ls-ct"><div class="ls-cx-sent" id="form-sent-${contact.sid}" tabindex="-1"><p class="ls-t-lead">Thanks, your message was sent.</p></div><form class="ls-cf" data-form="${contact.sid}" method="post" action="${contactAction(contact.sid)}">${contactHidden(contact.sid)}${inner}<div class="ls-cx-failed" id="form-error-${contact.sid}" role="alert"><p>Your message couldn't be sent. Try again.</p></div></form></div>`
           : inner;
-      return `<${tag} ${attrs(node, `ls-sec${width}${band}`, ctx)}${sid}>${bg()}<div class="ls-in">${body}</div></${tag}>`;
+      // A Concept Graphic section's picture after its words (concept-graphic.ts).
+      const graphic = section?.kind === 'concept' ? conceptBlock(section, ctx) : '';
+      return `<${tag} ${attrs(node, `ls-sec${width}${band}`, ctx)}${sid}>${bg()}<div class="ls-in">${body}${graphic}</div></${tag}>`;
     }
     case 'stack': {
       // Equal heights pin each child's last button or link to its foot (baseCss), at whichever width asks for it.
@@ -292,7 +297,7 @@ function nodeHtml(node: SiteNode, ctx: Ctx, section?: SiteSection): string {
         // box of its own.
         return `<div class="ls-ct"><div class="ls-cx-sent" id="form-sent-${c.sid}" tabindex="-1"><p class="ls-t-lead">Thanks, your message was sent.</p></div><form ${attrs(node, `ls-stack${eq}`, ctx)} data-form="${c.sid}" method="post" action="${contactAction(c.sid)}">${contactHidden(c.sid)}${inner}</form><div class="ls-cx-failed" id="form-error-${c.sid}" role="alert"><p>Your message couldn't be sent. Try again.</p></div></div>`;
       }
-      const look = `${p.ruled ? ' ls-ruled' : ''}${p.marquee ? ` ls-mq${ctx.options.editor ? ' ls-mq-still' : ''}` : ''}${inkGround(p) ? ' ls-band' : ''}`;
+      const look = `${p.bleed ? ' ls-bleed' : ''}${p.ruled ? ' ls-ruled' : ''}${p.marquee ? ` ls-mq${ctx.options.editor ? ' ls-mq-still' : ''}` : ''}${inkGround(p) ? ' ls-band' : ''}`;
       const inner = logoItemHtml(node, ctx) ?? kids();
       return `<div ${attrs(node, `ls-stack${eq}${look}`, ctx)}>${bg()}${p.marquee ? marqueeHtml(inner, !!ctx.options.editor) : inner}</div>`;
     }
@@ -387,6 +392,15 @@ function logoItemHtml(node: SiteNode, ctx: Ctx): string | null {
       return nodeHtml(c, ctx);
     })
     .join('');
+}
+
+/** A Concept Graphic's picture in the theme's palette, and in its dark one where that applies. */
+function conceptBlock(section: SiteSection, ctx: Ctx): string {
+  const theme = ctx.site.theme;
+  return conceptHtml(section, {
+    light: theme.palette,
+    dark: darkScope(theme, { editor: !!ctx.options.editor }) ? darkPalette(theme) : null,
+  });
 }
 
 const CONNECTED_CLASS = {

@@ -106,14 +106,12 @@ export const GALLERY_VARIANTS: readonly SectionVariant[] = [
     kind: 'gallery',
     label: 'Filmstrip',
     blurb: 'Tall pictures edge to edge on an accent strip.',
-    // The intro keeps the page's gutter; the strip runs from edge to edge on a band in the accent, like a run of film,
-    // its captions in the accent's ink. Three across from Tablet; a row to swipe on a phone.
+    // The intro keeps the wide column its neighbours have, so its heading lines up with theirs; the strip bleeds past
+    // it from edge to edge on a band in the accent, like a run of film, its captions in the accent's ink. Three across
+    // from Tablet; a row to swipe on a phone.
     build: (c) =>
-      section({ spacing: 'compact', width: 'full', gap: 'none' }, [
-        stack({ gap: 'none', padding: '3xl' }, [intro(c, { measure: 20 })], undefined, {
-          tablet: { padding: '2xl' },
-          phone: { padding: 'lg' },
-        }),
+      section({ spacing: 'compact', width: 'wide', gap: '2xl' }, [
+        intro(c, { measure: 20 }),
         // Up to six frames a strip; more start a second strip under it.
         grid(
           Math.max(1, Math.min(6, c.items?.length ?? 0)),
@@ -121,6 +119,7 @@ export const GALLERY_VARIANTS: readonly SectionVariant[] = [
             gap: 'none',
             align: 'start',
             padding: 'xs',
+            bleed: true,
             phoneLayout: 'swipe',
             background: { token: 'accent' },
             color: { token: 'accent-ink' },

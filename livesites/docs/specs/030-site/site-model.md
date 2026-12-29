@@ -50,6 +50,9 @@ all read the one model. The types are the contract: `packages/design/src/site/ty
   `button`, `link`, `image`, `icon`, `divider`, `nav` (the site's navigation) and `field` (a form field).
 - A section carries its library `kind` and `variant` (`hero.split`), so Swap Layout can move to the kind's next
   variant, keeping its words and pictures.
+- A **Concept Graphic** section (`kind: 'concept'`) also carries its graphic's rows, `concept: { rows: { label,
+  note? }[], label? }` (at most 8 rows, a label at most 60 characters and a note 40, as on the canvas), which the
+  renderer draws after its tree as a picture ([The Section Library](section-library.md) "Concept graphics").
 - **Layout and look controls** a node may carry beside its type's own (`NodeProps`):
   - its **Opacity** (`opacity`, 0 to 100 per cent, absent 100), any node's, a section's included (the whole of it,
     its background with it): how much of it shows over what is behind it (Thomas, 2026-12-29: "On images and other
@@ -69,6 +72,8 @@ all read the one model. The types are the contract: `packages/design/src/site/ty
   - a row's **Marquee** (`marquee`): one line that scrolls sideways without end, its children repeated (the repeat
     hidden from reading and tabbing), pausing under the pointer; still and wrapped under reduced motion, a still
     theme and in the editor;
+  - a group's **Bleed** (`bleed`): a group straight in its section runs past the section's width from the window's
+    one edge to the other (Filmstrip's strip), while the section's other parts keep its column;
   - a picture drawn as a **logo** (`logo`): as tall as its section's **Logo Height** (`logoHeight`), its width its
     own, never cropped, with no ground; its **Colours** follow the section's `logoTone`. While it has no picture it
     draws its built-in logo mark (`mark`), else nothing, and its item's words show in its place

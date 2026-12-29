@@ -20,6 +20,11 @@ with sample content, and inserting one opens Connect Content for it
 
 ## Variants
 
+Every layout that sets its content in a column takes the **wide** width (1280 px), as its neighbours do, so the edges
+of a page's sections line up down the page; only a menu of one column (Price List under four plans) and the layouts
+built to be narrow keep a narrower one. A part that runs the window's full width (Filmstrip's strip) **bleeds** past
+the column (`bleed`, site-model.md) while the section's words keep it.
+
 Every kind has **at least six** genuinely distinct layouts (`SECTION_VARIANTS`, 90 or more across the fifteen
 kinds; Thomas, 2026-12-20: "Each sub category or category in the palette should have at LEAST 6 impressive options, no
 less"). Distinct means a different structure (a split, a bento, stacked cards, a ruled list, an editorial run, an
@@ -35,20 +40,28 @@ the floor described):
   rounded end) and **Two
   Rows** (the brand and a button over a full row of links under a rule; the links keep their line until a phone,
   where the bar folds back into the brand and the menu).
-- **Features**: Icon Grid (four across takes the wide width), Side List, Alternating, Cards, **Bento** (tiles of
-  mixed widths in pairs, the wide one changing sides row by row and holding a picture, the narrow one beside it drawn
-  in the accent; each tile's icon at its head, its words at its foot) and **Steps**
-  (numbered accent discs joined by a rule, left to right; one under another on a phone).
+- **Features**: Icon Grid, Side List, Alternating, Cards (pictured when any point has a picture, each point with none
+  drawing built-in art no other card of the section draws; with no picture at all, each card leads with its icon on an
+  accent tile, never the same art over and over), **Bento** (tiles of
+  mixed widths in pairs, the wide one changing sides row by row and holding a wide picture, the narrow one beside it
+  drawn in the accent and framing a square picture on the page's colour, so the room its taller neighbour gives it is
+  never an empty slab; each tile's icon and words at its head, its picture at its foot, a point with no picture of
+  its own drawing art no other tile does) and **Steps**
+  (numbered accent discs joined by a rule, left to right, in rows as even as can be, at most four a row: five are
+  three and two, seven four and three, never one left alone; no rule runs out of a row's last step; one under another
+  on a phone).
 - **Text**: Prose, Split, With Image, Pull Quote, **Statement** (a small heading beside the words set at Heading 3,
   a small round portrait beside the buttons) and **Letter** (the words on a sheet of the page's colour laid on a
   tinted band, signed with a small round portrait).
-- **Gallery**: Grid, Mosaic, **Filmstrip** (the intro in the page's gutter, then tall pictures edge to edge on an
-  accent strip that runs the window's full width, captions in the accent's ink; three across from Tablet, a row to
+- **Gallery**: Grid, Mosaic, **Filmstrip** (the intro in the wide column, its heading lined up with its neighbours',
+  then tall pictures edge to edge on an accent strip that bleeds past the column to the window's full width, captions in the accent's ink; three across from Tablet, a row to
   swipe on a phone), **Lead Picture** (one square picture beside four small, two by two; the rest in rows of three
   under them, one alone running the full width), **Story** (ruled rows read top to bottom, each a large number and
   caption in a narrow column at the left of a wide picture, always on the same side) and **Framed** (each picture in a
   mount of the surface colour, three across, two on a phone).
-- **Work**: Grid, Index Rows, Feature, Swipe Row (up to four across, more wrapping to a new row; two at Tablet; a row
+- **Work**: Grid, Index Rows (ruled rows of meta, title and line, with a project's own picture beside each from
+  Desktop; a project with no picture is a row of words alone, as a CV's jobs, a programme or a list of essays read, and
+  built-in art never stands in), Feature, Swipe Row (up to four across, more wrapping to a new row; two at Tablet; a row
   to swipe on a phone), **Case Studies** (each project one tinted panel, its picture flush
   to one edge and its meta, title and story padded beside it, sides turning) and **Showcase** (projects one under another, each picture the full width, its
   title beside its line).
@@ -77,7 +90,7 @@ the floor described):
   accent card, its points beside its price), **Ruled Columns** (open columns, each under a bar of one weight so the
   names and prices share a line, the chosen plan's bar in the accent and the others in the surface colour, each price
   in Heading 1) and **Price List** (a menu: each plan's name and price on a rule, its
-  points ticked under it; one column, two from four plans).
+  points ticked under it; one column, two from four plans; the section's own buttons centred under it).
 - **Call to Action**: Accent Band, Centred, With Image, **Big Type** (the ask in the display style, a rule, then the
   words and the buttons), **Inset Card** (a card in the text colour held inside the page, centred) and **Slim Bar** (a
   sparkle disc, a short line and the buttons in one slim tinted strip).

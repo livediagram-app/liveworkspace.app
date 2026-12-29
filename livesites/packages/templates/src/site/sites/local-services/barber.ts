@@ -103,7 +103,8 @@ export const BARBER_SITE: SiteTemplate = {
             eyebrow: 'The usual',
             heading: 'What most people sit down for',
             body: 'Every cut includes a hot towel, a wash if you want one, and a styling product of your choice.',
-            note: 'Full price list on the Services page.',
+            note: 'Every cut, beard and shave is on the Services page.',
+            buttons: [{ text: 'See All Prices', link: pageLink('services') }],
             items: [
               {
                 title: 'Skin fade',

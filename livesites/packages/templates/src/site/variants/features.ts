@@ -1,5 +1,5 @@
 // Features sections (docs/specs/030-site/section-library.md "Variants"): what a business does well, item by item.
-import type { ArtKind, SiteNode } from '@livesites/design/site';
+import { derivedColumns, type ArtKind, type SiteNode } from '@livesites/design/site';
 import {
   SLOTS,
   divider,
@@ -7,6 +7,7 @@ import {
   icon,
   image,
   intro,
+  node,
   row,
   section,
   stack,
@@ -19,9 +20,28 @@ import type { SectionVariant } from '../section-variant';
 const ART: readonly ArtKind[] = ['arches', 'leaf', 'sun', 'grid', 'waves', 'peaks'];
 const pictureOf = (item: ItemContent, i: number) => item.image ?? { art: ART[i % ART.length]! };
 
+// Each item's picture, and for one that has none a built-in picture no other item of the section draws, so no two
+// cards side by side show the same art (section-library.md "Variants", Cards).
+const picturesOf = (items: readonly ItemContent[]) => {
+  const taken = new Set(items.map((item) => item.image?.art).filter(Boolean));
+  const free = ART.filter((a) => !taken.has(a));
+  let next = 0;
+  return items.map(
+    (item) => item.image ?? { art: (free[next++ % Math.max(1, free.length)] ?? ART[0])! },
+  );
+};
+
 // An icon on a soft tile, the size of a fingertip.
 const tile = (id: string | undefined) =>
   icon(id, { background: { token: 'surface' }, padding: 'sm', radius: 'theme' });
+
+// Steps in rows as even as can be, at most four a row: five are three and two, seven four and three, never one left
+// alone on a row of its own.
+export const stepColumns = (n: number) => {
+  if (n <= 4) return Math.max(1, n);
+  const rows = Math.ceil(n / 4);
+  return Math.ceil(n / rows);
+};
 
 const columnsFor = (n: number) => (n === 3 || n >= 5 ? 3 : Math.max(1, Math.min(4, n)));
 
@@ -31,32 +51,29 @@ export const FEATURES_VARIANTS: readonly SectionVariant[] = [
     kind: 'features',
     label: 'Icon Grid',
     blurb: 'Three to six points in a grid, each with an icon.',
-    // Four across takes the wide width, so each point's title keeps its line.
+    // The wide width, as its neighbours are, so the section's edges line up down the page.
     build: (c) =>
-      section(
-        { gap: '3xl', ...(columnsFor(c.items?.length ?? 0) === 4 ? { width: 'wide' } : {}) },
-        [
-          intro(c, { measure: 20 }),
-          grid(
-            columnsFor(c.items?.length ?? 0),
-            { gap: '2xl' },
-            (c.items ?? []).map((item) =>
-              stack(
-                { gap: 'md' },
-                [
-                  tile(item.icon),
-                  stack({ gap: 'xs' }, [
-                    text(SLOTS.itemTitle, item.title, 'h3'),
-                    text(SLOTS.itemText, item.text, 'body', { color: { token: 'muted' } }),
-                  ]),
-                ],
-                SLOTS.item,
-              ),
+      section({ gap: '3xl', width: 'wide' }, [
+        intro(c, { measure: 20 }),
+        grid(
+          columnsFor(c.items?.length ?? 0),
+          { gap: '2xl' },
+          (c.items ?? []).map((item) =>
+            stack(
+              { gap: 'md' },
+              [
+                tile(item.icon),
+                stack({ gap: 'xs' }, [
+                  text(SLOTS.itemTitle, item.title, 'h3'),
+                  text(SLOTS.itemText, item.text, 'body', { color: { token: 'muted' } }),
+                ]),
+              ],
+              SLOTS.item,
             ),
-            SLOTS.items,
           ),
-        ],
-      ),
+          SLOTS.items,
+        ),
+      ]),
   },
   {
     id: 'features.list',
@@ -64,7 +81,7 @@ export const FEATURES_VARIANTS: readonly SectionVariant[] = [
     label: 'Side List',
     blurb: 'An intro on the left, the points listed beside it.',
     build: (c) =>
-      section({}, [
+      section({ width: 'wide' }, [
         row(
           { gap: '4xl', align: 'start' },
           [
@@ -131,28 +148,44 @@ export const FEATURES_VARIANTS: readonly SectionVariant[] = [
     kind: 'features',
     label: 'Cards',
     blurb: 'Each point in its own card, three across.',
-    build: (c) =>
-      section({ gap: '2xl' }, [
+    // Pictured cards when any point has a picture, each one that has none drawing art no other card does; with no
+    // picture at all, each card leads with its icon on an accent tile instead of repeating built-in art.
+    build: (c) => {
+      const items = c.items ?? [];
+      const pictured = items.some((item) => item.image);
+      const pictures = picturesOf(items);
+      return section({ gap: '2xl', width: 'wide' }, [
         intro(c, { measure: 20 }),
         grid(
-          (c.items?.length ?? 0) % 3 === 0 ? 3 : 2,
+          items.length % 3 === 0 ? 3 : 2,
           { gap: 'lg' },
-          (c.items ?? []).map((item, i) =>
+          items.map((item, i) =>
             stack(
               { gap: 'none', background: { token: 'surface' }, radius: 'theme' },
               [
-                image(pictureOf(item, i), { aspect: '16/9', radius: 'none' }, SLOTS.itemImage, {
-                  phone: { aspect: '4/3' },
-                }),
+                pictured
+                  ? image(pictures[i], { aspect: '16/9', radius: 'none' }, SLOTS.itemImage, {
+                      phone: { aspect: '4/3' },
+                    })
+                  : null,
                 stack(
-                  { gap: 'sm', padding: '2xl' },
+                  { gap: pictured ? 'sm' : 'lg', padding: '2xl' },
                   [
-                    icon(item.icon),
-                    text(SLOTS.itemTitle, item.title, 'h3'),
-                    text(SLOTS.itemText, item.text, 'body', {
-                      color: { token: 'muted' },
-                      measure: 48,
-                    }),
+                    pictured
+                      ? icon(item.icon)
+                      : icon(item.icon, {
+                          background: { token: 'accent' },
+                          color: { token: 'accent-ink' },
+                          padding: 'md',
+                          radius: 'theme',
+                        }),
+                    stack({ gap: 'sm' }, [
+                      text(SLOTS.itemTitle, item.title, 'h3'),
+                      text(SLOTS.itemText, item.text, 'body', {
+                        color: { token: 'muted' },
+                        measure: 48,
+                      }),
+                    ]),
                   ],
                   undefined,
                   { tablet: { padding: 'xl' }, phone: { padding: 'lg' } },
@@ -163,7 +196,8 @@ export const FEATURES_VARIANTS: readonly SectionVariant[] = [
           ),
           SLOTS.items,
         ),
-      ]),
+      ]);
+    },
   },
   {
     id: 'features.bento',
@@ -172,9 +206,11 @@ export const FEATURES_VARIANTS: readonly SectionVariant[] = [
     blurb: 'Tiles of mixed widths, pictures and accent colour.',
     build: (c) => {
       const items = c.items ?? [];
-      // A tile: the icon at its head, the words at its foot. A lead (wide) tile keeps a picture under its words; the
-      // narrow tile beside it is drawn in the accent, so the room its taller neighbour gives it reads as colour, not
-      // as a gap. A tile alone on its row is a plain one.
+      // A tile: the icon at its head, the words, then its picture at its foot. The lead (wide) tile sets its picture
+      // wide; the narrow tile beside it is drawn in the accent and frames a square picture on the page's colour, so the
+      // room its taller neighbour gives it holds a picture, never an empty slab of colour. A point with no picture of
+      // its own draws built-in art no other tile of the section does. A tile alone on its row is a plain one.
+      const pictures = picturesOf(items);
       const tileOf = (
         item: ItemContent,
         i: number,
@@ -193,12 +229,12 @@ export const FEATURES_VARIANTS: readonly SectionVariant[] = [
             radius: 'theme',
           },
           [
-            icon(item.icon, {
-              background: { token: 'background' },
-              padding: 'sm',
-              radius: 'theme',
-            }),
             stack({ gap: 'lg' }, [
+              icon(item.icon, {
+                background: { token: 'background' },
+                padding: 'sm',
+                radius: 'theme',
+              }),
               stack({ gap: 'xs' }, [
                 text(SLOTS.itemTitle, item.title, kind === 'lead' ? 'h2' : 'h3', { measure: 22 }),
                 text(
@@ -208,12 +244,17 @@ export const FEATURES_VARIANTS: readonly SectionVariant[] = [
                   accent ? { measure: 46 } : { color: { token: 'muted' }, measure: 46 },
                 ),
               ]),
-              kind === 'lead'
-                ? image(pictureOf(item, i), { aspect: '16/9' }, SLOTS.itemImage, {
-                    phone: { aspect: '4/3' },
-                  })
-                : null,
             ]),
+            kind === 'plain'
+              ? null
+              : image(
+                  pictures[i],
+                  accent
+                    ? { aspect: '1/1', background: { token: 'background' } }
+                    : { aspect: '16/9' },
+                  SLOTS.itemImage,
+                  { phone: { aspect: '4/3' } },
+                ),
           ],
           SLOTS.item,
           { tablet: { padding: 'xl' }, phone: { padding: 'lg' } },
@@ -246,10 +287,11 @@ export const FEATURES_VARIANTS: readonly SectionVariant[] = [
     blurb: 'Numbered steps joined by a line, left to right.',
     build: (c) => {
       const items = c.items ?? [];
+      const columns = stepColumns(items.length);
       return section({ gap: '3xl', width: 'wide' }, [
         intro(c, { measure: 20 }),
         grid(
-          Math.max(1, Math.min(4, items.length)),
+          columns,
           { gap: 'xl' },
           items.map((item, i) =>
             stack(
@@ -270,7 +312,18 @@ export const FEATURES_VARIANTS: readonly SectionVariant[] = [
                       },
                       [text('Number', String(i + 1).padStart(2, '0'), 'small', { nowrap: true })],
                     ),
-                    i < items.length - 1 ? divider({ grow: 1 }) : null,
+                    // No rule out of the last step of a row, at Desktop or at Tablet's fewer columns: the next
+                    // step starts the row under it.
+                    i < items.length - 1 && (i + 1) % columns !== 0
+                      ? node(
+                          'divider',
+                          undefined,
+                          { grow: 1 },
+                          (i + 1) % derivedColumns(columns, 'tablet') === 0
+                            ? { overrides: { tablet: { hidden: true }, phone: { hidden: false } } }
+                            : {},
+                        )
+                      : null,
                   ],
                   undefined,
                   { phone: { direction: 'row' } },
