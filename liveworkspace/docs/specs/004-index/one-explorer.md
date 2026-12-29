@@ -2482,7 +2482,9 @@ are as on every view.
   (with Pro on) and Audit Log (admins). A `tablist`; the arrow keys move between them.
 - **People**: Invite by Email (admins), then one card: the chips **Everyone**, **Admins**, **Members** and
   **Pending** (shown while any invitation waits; the list goes back to Everyone when the last one goes), each with its
-  count, and **Find a person** (name or address);
+  count, and **Find a person** (name or address). A hovered chip that isn't chosen lifts to slate-50 under slate-900
+  text in light mode and to slate-700 at 60% under white text in dark, its count slate-500 (400 in dark), so its
+  label and count keep AA on the hover in both looks (Work Tracker 2043);
   then the members as a table (Name with "you" and the address, Role, **Added**, the ⋯ menu) and Waiting to Join.
   Added is the day the person's row was made (the invitation, or the team for its maker), as accounts keeps no
   separate joined date. Beside it on a wide screen (under it on a phone): Invite Link (admins), Plan (with Pro on:

@@ -1694,7 +1694,10 @@ session and the `all` scope. Help's "Set Up liveworkspace" article and Settings 
   (`@source`), or only its light classes, used everywhere, are emitted, and it paints light in dark mode. A third
   guard (`package-reach-guard.test.ts`) follows what the sheet's own files import from a package's entry points
   (`@liveworkspace/explorer/new-team`, not a whole barrel), through that package's files, and fails when one of them
-  has a `dark:` class the sheet never emits.
+  has a `dark:` class the sheet never emits. A fourth (`dark-hover-text-guard.test.ts`) reads the same files and
+  fails on an element that darkens its text on hover in light mode (`hover:text-slate-900`) and sets its own text
+  in dark (`dark:text-slate-300`) without a dark hover text (`dark:hover:text-white`): the light hover would paint
+  near-black text on the dark hover fill, as the People tab's filter chips did (Work Tracker 2043).
 - The front door, Organisations, Comparison, the dashboard, Status and the privacy policy and terms are indexable: title, description, canonical,
   Open Graph, `robots.txt` (which also points at the help centre's own sitemap) and `sitemap.xml`. Every other page's title names the page and then the site
   (`Status · liveworkspace`), the same in its Open Graph and X cards, so a search result or a tab never reads
