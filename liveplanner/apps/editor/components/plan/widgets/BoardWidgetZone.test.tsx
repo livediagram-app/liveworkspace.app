@@ -79,6 +79,21 @@ describe('BoardWidgetZone widget menu', () => {
     expect(screen.queryByRole('button', { name: /^Remove / })).toBeNull();
   });
 
+  // Work Tracker 2053 (owner, 2026-12-29: "the board was meant to also keep the + button to add a widget"): the + stays
+  // at the zone's end, after the widgets, with each widget's right-click menu beside it; only an Editor's.
+  it('keeps the + after the widgets, opening the gallery, with the widget menu alongside', async () => {
+    show(false);
+    const add = screen.getByRole('button', { name: 'Add a widget' });
+    const row = screen.getByRole('list', { name: 'Board widgets' });
+    expect(row.compareDocumentPosition(add) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    rightClick('Item Count');
+    expect(await screen.findByRole('dialog', { name: 'Widget menu' })).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Add a widget' })).toBe(add);
+    cleanup();
+    show(false, false);
+    expect(screen.queryByRole('button', { name: 'Add a widget' })).toBeNull();
+  });
+
   it('opens on a right-click, naming the widget, and keeps the board and browser menus out', async () => {
     show(false);
     const event = createEvent.contextMenu(widget('Item Count'), { clientX: 40, clientY: 20 });
