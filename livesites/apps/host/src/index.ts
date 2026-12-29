@@ -10,7 +10,7 @@ import {
 } from '@livesites/api-schema/publish';
 import { localHostsOn, type Env } from './env';
 import { readAcrossSandbox, securityHeaders } from './headers';
-import { addressOf, atSiteRoot, type Address } from './hostname';
+import { addressOf, atSiteRoot, hostnameOf, type Address } from './hostname';
 import { lookupHost, lookupSite } from './lookup';
 import { serveFont, serveMedia } from './media';
 import { HOST_CSS, noSitePage, reportPage, unavailablePage, unpublishedPage } from './pages';
@@ -18,7 +18,8 @@ import { resolvePath } from './paths';
 import { submitForm } from './forms';
 import { submitContact } from './contact';
 import { forwardReport } from './report';
-import { CHALLENGE_JS } from './challenge';
+import { CHECK_PREFIX } from './challenge';
+import { answerCheck, appOrigin } from './check';
 import { underPrefix } from './rewrite';
 import { answer, serveBuildFile } from './serve';
 
@@ -60,9 +61,14 @@ function notLive(site: SiteRecord, security: Headers, siteId: string): Response 
 /** Every request: a free address is answered at its site's root and its answer put back under `/live/<name>`
  *  (rewrite.ts); a custom domain is answered as it is. */
 export async function handle(request: Request, env: Env, ctx: Ctx): Promise<Response> {
+  const url = new URL(request.url);
+  // The person check's page, on the app's host only (hosting.md "The person check"); on a custom domain the path is
+  // the site's own.
+  const onApp = localHostsOn(env) || hostnameOf(request) === (env.APP_HOST ?? '').toLowerCase();
+  if (onApp && url.pathname.startsWith(CHECK_PREFIX))
+    return answerCheck(request, env, securityHeaders(null, true, url.protocol === 'https:'));
   const address = addressOf(request, env);
   if (address?.kind !== 'free') return answerSite(request, env, ctx, address);
-  const url = new URL(request.url);
   // `/live/<name>` alone has no root for the site's relative paths to resolve against.
   if (address.rest === '')
     return new Response(null, {
@@ -110,18 +116,6 @@ async function answerSite(
       },
       plain,
     );
-  if (path.kind === 'host-challenge-js')
-    return answer(
-      request,
-      CHALLENGE_JS,
-      {
-        path: '_host/challenge.js',
-        etag: '"challenge-1"',
-        size: null,
-        contentType: 'text/javascript; charset=utf-8',
-      },
-      plain,
-    );
   if (!host) return hostPage(noSitePage(), 404, plain);
 
   const hostRecord = await lookupHost(env.SITES_KV, host);
@@ -147,8 +141,15 @@ async function answerSite(
     log(404, 'no_site_record', siteId);
     return hostPage(noSitePage(), 404, plain);
   }
-  const security = securityHeaders(site, free, secure);
-
+  const security = securityHeaders(site, free, secure, appOrigin(env));
+  // Where the site is as the visitor sees it, for the person check's way back (check.ts).
+  const place =
+    address?.kind === 'free'
+      ? {
+          base: `${appOrigin(env)}${address.prefix}`,
+          label: freeAddressLabel(`${appOrigin(env)}${address.prefix}`),
+        }
+      : { base: url.origin, label: host };
   // The report path is answered on every address, whatever the site's state or build holds there. A free address
   // reads as its URL, never its internal key.
   if (path.kind === 'report') {
@@ -178,7 +179,14 @@ async function answerSite(
   switch (path.kind) {
     case 'form':
       if (isFormPost)
-        return submitForm(request, env, { siteId, buildId: site.buildId }, path.code, security);
+        return submitForm(
+          request,
+          env,
+          { siteId, buildId: site.buildId },
+          path.code,
+          security,
+          place,
+        );
       break;
     case 'contact':
       if (isFormPost)
@@ -188,6 +196,7 @@ async function answerSite(
           { siteId, buildId: site.buildId },
           path.sectionId,
           security,
+          place,
         );
       break;
     case 'hidden':

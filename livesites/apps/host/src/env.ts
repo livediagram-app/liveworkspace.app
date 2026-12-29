@@ -22,6 +22,10 @@ export type Env = {
   IMAGES?: ImagesBinding;
   API?: Fetcher;
   API_ORIGIN?: string;
+  /** Local development only: the app's origin, where the check page is (check.ts); deployed, `https://<APP_HOST>`. */
+  APP_ORIGIN?: string;
+  /** How many checks a network may start a minute (hosting.md "The person check"); absent, no limit. */
+  CHECK_RATE_LIMITER?: { limit(options: { key: string }): Promise<{ success: boolean }> };
   /** liveplanner's api, where a Form section's answers go (forms.ts): its Worker bound, else its origin. */
   PLANNER_API?: Fetcher;
   FORMS_API_ORIGIN?: string;

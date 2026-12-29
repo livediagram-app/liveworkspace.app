@@ -54,25 +54,22 @@ describe('with the real renderer', () => {
     expect(css).toContain('font-display:swap');
   });
 
-  it('marks only the page with a form for the person check, with the site key in its script', async () => {
+  it("keeps the person check's site key for the host, and the form script posts plainly to it", async () => {
     const { files } = await buildSite({
       ...input(),
       challenge: { siteKey: '1x00000000000000000000AA' },
     });
-    const pages = files.filter((f) => f.path.endsWith('.html'));
-    expect(pages.filter((f) => f.challenge).map((f) => f.path)).toEqual(['visit/index.html']);
     expect(JSON.parse(files.find((f) => f.path === '_host/challenge.json')!.body)).toEqual({
       siteKey: '1x00000000000000000000AA',
     });
     const script = files.find((f) => f.path.startsWith('_assets/form.'))!.body;
-    expect(script).toContain('const K="1x00000000000000000000AA",S="site-1"');
-    expect(script).toContain("appearance:'interaction-only'");
-    // With no key nothing is marked and the script renders no widget.
+    expect(script).toContain('const K=1,');
+    // No page loads anything from Cloudflare: the check is the host's page on the app's host.
+    for (const f of files) expect(f.body).not.toContain('challenges.cloudflare.com');
+    // With no key there is no file for the host and the script sends in place.
     const off = await buildSite(input());
-    expect(off.files.some((f) => f.challenge || f.path === '_host/challenge.json')).toBe(false);
-    expect(off.files.find((f) => f.path.startsWith('_assets/form.'))!.body).toContain(
-      'const K="",S=""',
-    );
+    expect(off.files.some((f) => f.path === '_host/challenge.json')).toBe(false);
+    expect(off.files.find((f) => f.path.startsWith('_assets/form.'))!.body).toContain('const K=0,');
   });
 
   // Dark Mode for Visitors on a published page (theme-studio.md): the build hoists the root's inline light palette

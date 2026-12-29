@@ -21,8 +21,9 @@ const ESC: Record<string, string> = {
 };
 export const esc = (s: string) => s.replace(/[&<>"']/g, (c) => ESC[c]!);
 
-export function page(title: string, body: string): string {
-  return `<!doctype html>\n<html lang="en-GB">\n<head>\n<meta charset="utf-8">\n<meta name="viewport" content="width=device-width, initial-scale=1">\n<meta name="robots" content="noindex">\n<title>${esc(title)}</title>\n<link rel="stylesheet" href="${HOST_CSS_PATH}">\n</head>\n<body>\n<main>\n<a class="mark" href="https://www.livesites.app/">${MARK}livesites</a>\n${body}\n</main>\n</body>\n</html>\n`;
+/** A host page; its stylesheet at `/_host/host.css` on a site's address, or `css` (the check page's on the app's host). */
+export function page(title: string, body: string, css: string = HOST_CSS_PATH): string {
+  return `<!doctype html>\n<html lang="en-GB">\n<head>\n<meta charset="utf-8">\n<meta name="viewport" content="width=device-width, initial-scale=1">\n<meta name="robots" content="noindex">\n<title>${esc(title)}</title>\n<link rel="stylesheet" href="${css}">\n</head>\n<body>\n<main>\n<a class="mark" href="https://www.livesites.app/">${MARK}livesites</a>\n${body}\n</main>\n</body>\n</html>\n`;
 }
 
 export const noSitePage = () =>

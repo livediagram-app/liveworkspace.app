@@ -1,6 +1,7 @@
 // Published sites' free addresses (docs/specs/016-platform/router-app.md "Published sites"): `/live/<name>` and
 // everything under it is the host Worker's, path and query kept, over the HOST binding (HOST_ORIGIN locally). Routing
-// only: which name is live, and what it serves, is the host's.
+// only: which name is live, and what it serves, is the host's. `/live/_check/*`, the person check's page (hosting.md
+// "The person check"), is the host's too.
 
 import { parseFreeAddressPath } from '@livesites/api-schema/publish';
 import { forwardOr502, type ServiceBinding } from '@liveworkspace/sites/workspace-proxy';
@@ -12,10 +13,11 @@ export type HostEnv = {
   HOST_ORIGIN?: string;
 };
 
-/** The host's answer for a free address's path, or null for any other path (`/live/_next/*` included). */
+/** The host's answer for a free address's path or the check page's, or null for any other path (`/live/_next/*`
+ *  included). */
 export function routeToHost(request: Request, env: HostEnv): Promise<Response> | null {
   const url = new URL(request.url);
-  if (!parseFreeAddressPath(url.pathname)) return null;
+  if (!parseFreeAddressPath(url.pathname) && !url.pathname.startsWith('/live/_check/')) return null;
   if (env.HOST) return env.HOST.fetch(request);
   if (env.HOST_ORIGIN) {
     const target = new URL(env.HOST_ORIGIN);

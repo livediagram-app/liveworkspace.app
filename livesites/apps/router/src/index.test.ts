@@ -70,6 +70,19 @@ describe('published sites at /live/<name>', () => {
     ]);
   });
 
+  it("sends the person check's page and its files to the host", async () => {
+    const host = recorder();
+    const live = recorder();
+    const env = { HOST: host.fetcher, LIVE: live.fetcher } as unknown as Env;
+    await router.fetch(get('/live/_check/AAAAAAAAAAAAAAAAAAAAAA'), env);
+    await router.fetch(get('/live/_check/check.js'), env);
+    expect(host.urls).toEqual([
+      'https://www.livesites.app/live/_check/AAAAAAAAAAAAAAAAAAAAAA',
+      'https://www.livesites.app/live/_check/check.js',
+    ]);
+    expect(live.urls).toEqual([]);
+  });
+
   it("passes the host's caching through, never the router's rules", async () => {
     const host = recorder('<p>site</p>', {
       headers: {

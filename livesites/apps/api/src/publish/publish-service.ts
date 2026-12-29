@@ -111,7 +111,7 @@ export type PublishContext = {
   render?: SiteRenderer;
   /** The person publishing's reader of connected sources (connected/reader-env.ts); null reads none. */
   connected?: ConnectedReader | null;
-  /** The person check's Turnstile site key (TURNSTILE_SITE_KEY, hosting.md "The person check"), for the form script. */
+  /** The person check's Turnstile site key (TURNSTILE_SITE_KEY, hosting.md "The person check"), for the check page. */
   challengeSiteKey?: string;
 };
 
@@ -492,8 +492,7 @@ export async function publishSite(
                 ? 'public, max-age=31536000, immutable'
                 : 'public, max-age=0, must-revalidate',
           },
-          // A page with a form: the host widens its policy for Turnstile (hosting.md "The person check").
-          customMetadata: f.challenge ? { hash: f.hash, challenge: '1' } : { hash: f.hash },
+          customMetadata: { hash: f.hash },
         }),
       ),
     );

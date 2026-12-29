@@ -1,13 +1,13 @@
 // The person check on every published form post (docs/specs/040-publishing/hosting.md "The person check"): a
 // Cloudflare Turnstile token, checked with Siteverify. It passes only for the form's action, the site's id (the
-// widget's cData) and one of the site's own hostnames, so a token made anywhere else or for another site is refused.
+// widget's cData) and the app's own host, where the host's check page is (never a site's custom domain), so a token
+// made anywhere else or for another site is refused.
 // With no secret it fails closed. Cloudflare's testing keys answer a fixed hostname and no action, so with one only
 // `success` is read. `POST /api/site-challenge` is the host's door to it for a Form section's post.
 import { clientIp, clientNetwork } from '@liveworkspace/api-kit/client-ip';
 import { appBaseUrl } from '../email/client';
 import { CORS_HEADERS } from '../responses';
 import type { Env } from '../types';
-import { sitesDomainOf } from './publish-env';
 import { siteRegistry } from './site-registry';
 
 export const SITEVERIFY = 'https://challenges.cloudflare.com/turnstile/v0/siteverify';
@@ -18,18 +18,15 @@ export type ChallengeOutcome = 'ok' | 'refused' | 'unavailable';
 const TOKEN_MAX = 2048;
 const ID = /^[A-Za-z0-9_-]{1,100}$/;
 
-/** The hostnames a site's widget may stand on: the app's (every free address is a path on it) and, while a custom
- *  domain is its primary address, that domain. */
-export function siteHostnames(env: Env, site: { primary: string | null }): Set<string> {
+/** The hostnames a token may come from: the app's own host alone (`www.livesites.app`, staging
+ *  `staging.livesites.app`), where the host's check page is for every site, free address or custom domain. */
+export function checkHostnames(env: Env): Set<string> {
   const hosts = new Set<string>();
   try {
     hosts.add(new URL(appBaseUrl(env)).hostname);
   } catch {
     // An APP_BASE_URL that isn't an address names no host.
   }
-  const domain = sitesDomainOf(env);
-  const primary = (site.primary ?? '').toLowerCase();
-  if (primary && primary !== domain && !primary.endsWith(`.${domain}`)) hosts.add(primary);
   return hosts;
 }
 
@@ -123,7 +120,7 @@ export async function handleSiteChallenge(request: Request, env: Env): Promise<R
     ip: request.headers.get('CF-Connecting-IP'),
     action,
     siteId,
-    hostnames: siteHostnames(env, site),
+    hostnames: checkHostnames(env),
   });
   return outcome === 'ok'
     ? reply(200)

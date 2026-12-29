@@ -33,11 +33,19 @@ APP_HOST = "www.livesites.app"
 binding = "SITES_BUCKET"
 bucket_name = "livesites-sites"
 
-# host:<hostname> and site:<siteId>, written only by the api's SiteRegistry. Namespace `livesites-sites` (staging:
+# host:<hostname> and site:<siteId>, written only by the api's SiteRegistry; the host itself writes only check:<id>,
+# the person check's kept answers, each with a 10-minute TTL. Namespace `livesites-sites` (staging:
 # `livesites-sites-staging`), shared with apps/api/wrangler.toml.
 [[kv_namespaces]]
 binding = "SITES_KV"
 id = "14aae7e40f67449d9168c27c8beeab6a"
+
+# How many person checks a network may start a minute (hosting.md "The person check"): each keeps a form's answers in
+# SITES_KV under check:<id> for 10 minutes.
+[[ratelimits]]
+name = "CHECK_RATE_LIMITER"
+namespace_id = "1010"
+simple = { limit = 5, period = 60 }
 
 # Cloudflare Images (hosting.md "Pictures"): resizes a site's pictures to the widths its pages ask for. Without it the
 # original is served for every width.
@@ -78,6 +86,11 @@ bucket_name = "livesites-sites-staging"
 [[env.staging.kv_namespaces]]
 binding = "SITES_KV"
 id = "92bbf8cdaa474805b7a877dffee7ab10"
+
+[[env.staging.ratelimits]]
+name = "CHECK_RATE_LIMITER"
+namespace_id = "1010"
+simple = { limit = 5, period = 60 }
 
 [env.staging.images]
 binding = "IMAGES"

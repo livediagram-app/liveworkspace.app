@@ -24,7 +24,7 @@ export type Address =
     }
   | { kind: 'custom'; host: string };
 
-function hostnameOf(request: Request): string {
+export function hostnameOf(request: Request): string {
   const raw = (request.headers.get('host') ?? new URL(request.url).host).toLowerCase();
   return raw.replace(/:\d+$/, '').replace(/\.$/, '');
 }

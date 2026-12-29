@@ -12,6 +12,8 @@ export const FREE_ADDRESS_SANDBOX =
 export function contentSecurityPolicy(
   frameOrigins: readonly string[] = [],
   sandboxed = false,
+  /** The app's origin on a custom domain: a form's post is sent on there for the person check (hosting.md). */
+  checkOrigin: string | null = null,
 ): string {
   return [
     ...(sandboxed ? [FREE_ADDRESS_SANDBOX] : []),
@@ -26,7 +28,7 @@ export function contentSecurityPolicy(
     "manifest-src 'self'",
     ...(frameOrigins.length ? [`frame-src ${frameOrigins.join(' ')}`] : []),
     "base-uri 'none'",
-    "form-action 'self'",
+    checkOrigin ? `form-action 'self' ${checkOrigin}` : "form-action 'self'",
     "frame-ancestors 'none'",
     'upgrade-insecure-requests',
   ].join('; ');
@@ -39,9 +41,13 @@ export function securityHeaders(
   site: Pick<SiteRecord, 'frameOrigins'> | null,
   free: boolean,
   secure = true,
+  checkOrigin: string | null = null,
 ): Headers {
   const h = new Headers();
-  h.set('Content-Security-Policy', contentSecurityPolicy(site?.frameOrigins, free));
+  h.set(
+    'Content-Security-Policy',
+    contentSecurityPolicy(site?.frameOrigins, free, free ? null : checkOrigin),
+  );
   // A free address's host is the app's, and HSTS names a whole host: a site's path may not set the editor's policy, so
   // it sets none. Over plain http (local development) HSTS means nothing and is left off.
   if (secure && !free) h.set('Strict-Transport-Security', HSTS_CUSTOM);

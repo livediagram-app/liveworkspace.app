@@ -14,16 +14,15 @@ export type ConnectedFiles = {
   /** The scripts a page links: the docs search on a page drawing Docs, the form's on one drawing a Form, the motion
    *  script on one with an animated node. */
   scriptsOf: (d: DrawnPage) => BuildFile[];
-  /** Whether a page posts a form (a Form or Contact section): its policy takes Turnstile (hosting.md "The person
-   *  check"). */
+  /** Whether a page posts a form (a Form or Contact section). */
   sends: (d: DrawnPage) => boolean;
 };
 
 export async function connectedFiles(
   drawn: readonly DrawnPage[],
   plan: Pick<ConnectedPlan, 'files'>,
-  /** The person check's site key and the site's id, written into the form script; null sends no widget. */
-  challenge: { siteKey: string; siteId: string } | null = null,
+  /** Whether the person check is on (hosting.md "The person check"): the form script then posts plainly. */
+  checked = false,
 ): Promise<ConnectedFiles> {
   const files: BuildFile[] = [];
   const searchFile = drawn.some((d) => d.kinds.has('docs'))
@@ -35,7 +34,7 @@ export async function connectedFiles(
       )
     : null;
   const sends = (d: DrawnPage) => d.kinds.has('form') || d.kinds.has('contact');
-  const formJs = formScript(challenge);
+  const formJs = formScript(checked);
   const formFile = drawn.some(sends)
     ? await file(`_assets/form.${await shortHash(formJs)}.js`, TYPES.js, formJs, 'immutable')
     : null;

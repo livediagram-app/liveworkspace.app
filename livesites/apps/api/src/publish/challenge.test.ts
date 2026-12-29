@@ -1,12 +1,12 @@
 // The person check (docs/specs/040-publishing/hosting.md "The person check"): a Turnstile token checked with
-// Siteverify, bound to the form's action, the site's id and its own hostnames, failing closed with no secret.
+// Siteverify, bound to the form's action, the site's id and the app's own host, failing closed with no secret.
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { Env } from '../types';
 
 const site = vi.fn();
 vi.mock('./site-registry', () => ({ siteRegistry: () => ({ site }) }));
 
-const { handleSiteChallenge, siteHostnames, verifyChallenge, SITEVERIFY } =
+const { handleSiteChallenge, checkHostnames, verifyChallenge, SITEVERIFY } =
   await import('./challenge');
 
 const ENV = {
@@ -75,15 +75,13 @@ describe('verifyChallenge', () => {
   });
 });
 
-describe('siteHostnames', () => {
-  it("is the app's host, and a custom domain while it is the primary address", () => {
-    expect([...siteHostnames(ENV, { primary: 'bakery.livesites.app' })]).toEqual([
-      'www.livesites.app',
-    ]);
-    expect([...siteHostnames(ENV, { primary: 'www.bakery.com' })]).toEqual([
-      'www.livesites.app',
-      'www.bakery.com',
-    ]);
+describe('checkHostnames', () => {
+  it("is the app's own host alone, never a site's custom domain", () => {
+    expect([...checkHostnames(ENV)]).toEqual(['www.livesites.app']);
+    expect([
+      ...checkHostnames({ ...ENV, APP_BASE_URL: 'https://staging.livesites.app' } as Env),
+    ]).toEqual(['staging.livesites.app']);
+    expect([...checkHostnames({ ...ENV, APP_BASE_URL: 'not a url' } as Env)]).toEqual([]);
   });
 });
 
@@ -114,6 +112,14 @@ describe('POST /api/site-challenge', () => {
     expect((await post({ siteId: 's1', token: 'tok', action: 'form' })).status).toBe(200);
     vi.stubGlobal('fetch', verdict({ ...bound, cdata: 's9' }));
     expect((await post({ siteId: 's1', token: 'tok', action: 'form' })).status).toBe(403);
+  });
+
+  it("refuses a token made on the site's own custom domain: the check is only ever the app's", async () => {
+    site.mockResolvedValue({ state: 'live', buildId: 'b1', primary: 'www.bakery.com' });
+    vi.stubGlobal('fetch', verdict({ ...bound, hostname: 'www.bakery.com' }));
+    expect((await post({ siteId: 's1', token: 'tok', action: 'form' })).status).toBe(403);
+    vi.stubGlobal('fetch', verdict(bound));
+    expect((await post({ siteId: 's1', token: 'tok', action: 'form' })).status).toBe(200);
   });
 
   it('refuses a malformed body, a site not live, a busy network, and any other method', async () => {

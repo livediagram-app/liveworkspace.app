@@ -3,16 +3,10 @@
 // response route, so the published page stays static and its policy keeps `form-action 'self'` and
 // `connect-src 'self'`. Only a code the live build names is passed on (`_host/forms.json`, never served). A filled
 // honeypot is thanked and dropped; a post made under 3 seconds after its page loaded (the form script's `_ts`) is
-// refused; then the person check (challenge.ts). The site keeps nothing.
+// refused; then the person check on the app's host (check.ts). The site keeps nothing.
 import type { Env } from './env';
-import {
-  CHALLENGE_WORDS,
-  checkFormToken,
-  checkPage,
-  checkPageAnswer,
-  siteKeyOf,
-  TOKEN_FIELD,
-} from './challenge';
+import { CHALLENGE_WORDS, checkFormToken, siteKeyOf, TOKEN_FIELD } from './challenge';
+import { keepCheck } from './check';
 
 /** The largest form body the host reads. */
 export const MAX_FORM_BYTES = 64 * 1024;
@@ -116,6 +110,10 @@ export function answersOf(form: URLSearchParams, shape: HostForm): Record<string
 type Outcome =
   { ok: true } | { ok: false; status: number; message: string; errors?: Record<string, string> };
 
+/** Where a site is, as the visitor sees it: its address's origin and path (`https://www.bakery.com`, or
+ *  `https://www.livesites.app/live/bakery`), and the address in words for the check page. */
+export type Place = { base: string; label: string };
+
 async function passOn(
   env: Pick<Env, 'PLANNER_API' | 'FORMS_API_ORIGIN'>,
   code: string,
@@ -159,14 +157,52 @@ async function passOn(
   return { ok: false, status: 502, message: FORM_WORDS.failed };
 }
 
-/** Answers `POST /_form/<code>`: JSON to the form's script, else a redirect back to the page at the form's sent or
- *  failed message, which the page shows with no script. */
-export async function submitForm(
-  request: Request,
+/** A form's answers, once they carry a token: the api checks it, then liveplanner takes them. */
+export async function deliverForm(
   env: Pick<Env, 'SITES_BUCKET' | 'PLANNER_API' | 'FORMS_API_ORIGIN' | 'API' | 'API_ORIGIN'>,
   site: { siteId: string; buildId: string },
   code: string,
+  form: URLSearchParams,
+  token: string,
+  ip: string | null,
+): Promise<Outcome> {
+  const shape = (await formsOf(env.SITES_BUCKET, site.siteId, site.buildId))[code];
+  if (!shape) return { ok: false, status: 404, message: FORM_WORDS.gone };
+  const checked = await checkFormToken(env, { siteId: site.siteId, token }, ip);
+  if (checked !== 'ok')
+    return {
+      ok: false,
+      status: checked === 'refused' ? 403 : 502,
+      message: checked === 'refused' ? CHALLENGE_WORDS.refused : FORM_WORDS.failed,
+    };
+  const outcome = await passOn(env, code, answersOf(form, shape), ip);
+  if (!outcome.ok) console.info(`[host] form ${outcome.status}`, { siteId: site.siteId });
+  return outcome;
+}
+
+/** Answers `POST /_form/<code>`: with no token (every plain post), the answers kept and a redirect to the check page;
+ *  with one, JSON to a script, else a redirect back to the page at the form's sent or failed message, which the page
+ *  shows with no script. */
+export async function submitForm(
+  request: Request,
+  env: Pick<
+    Env,
+    | 'SITES_BUCKET'
+    | 'PLANNER_API'
+    | 'FORMS_API_ORIGIN'
+    | 'API'
+    | 'API_ORIGIN'
+    | 'SITES_KV'
+    | 'SITES_DOMAIN'
+    | 'APP_HOST'
+    | 'APP_ORIGIN'
+    | 'LOCAL_HOSTS'
+    | 'CHECK_RATE_LIMITER'
+  >,
+  site: { siteId: string; buildId: string },
+  code: string,
   security: Headers,
+  place: Place,
   now: number = Date.now(),
 ): Promise<Response> {
   const url = new URL(request.url);
@@ -207,28 +243,43 @@ export async function submitForm(
   const stamp = Number(form.get('_ts'));
   if (form.get('_ts') && Number.isFinite(stamp) && now - stamp < MIN_FILL_MS)
     return reply({ ok: false, status: 429, message: FORM_WORDS.quick });
-  // The person check (hosting.md "The person check"): a post with no token gets the check page, a script's a refusal.
+  // The person check (hosting.md "The person check"): a post with no token is kept for the check page on the app's
+  // host, a script's refused.
   const ip = request.headers.get('cf-connecting-ip');
   const token = form.get(TOKEN_FIELD) ?? '';
   if (!token) {
     const siteKey = wantsJson ? null : await siteKeyOf(env.SITES_BUCKET, site);
-    // The page it came from rides along, since the check page's own post names only itself.
-    form.set('_back', backPath(request, url, form));
-    if (siteKey)
-      return checkPageAnswer(
-        checkPage({ action: url.pathname, kind: 'form', siteId: site.siteId, siteKey, form }),
-        security,
-      );
-    return reply({ ok: false, status: 403, message: CHALLENGE_WORDS.refused });
+    if (!siteKey) return reply({ ok: false, status: 403, message: CHALLENGE_WORDS.refused });
+    return toCheck(
+      await keepCheck(env, ip, {
+        kind: 'form',
+        siteId: site.siteId,
+        buildId: site.buildId,
+        target: code,
+        section: sid,
+        body: form.toString(),
+        back: `${place.base}${backPath(request, url, form)}`,
+        label: place.label,
+      }),
+      security,
+      () => reply({ ok: false, status: 429, message: FORM_WORDS.limited }),
+      () => reply({ ok: false, status: 502, message: FORM_WORDS.failed }),
+    );
   }
-  const checked = await checkFormToken(env, { siteId: site.siteId, token }, ip);
-  if (checked !== 'ok')
-    return reply({
-      ok: false,
-      status: checked === 'refused' ? 403 : 502,
-      message: checked === 'refused' ? CHALLENGE_WORDS.refused : FORM_WORDS.failed,
-    });
-  const outcome = await passOn(env, code, answersOf(form, shape), ip);
-  if (!outcome.ok) console.info(`[host] form ${outcome.status}`, { siteId: site.siteId });
-  return reply(outcome);
+  return reply(await deliverForm(env, site, code, form, token, ip));
+}
+
+/** The answer to a kept check: a redirect to its page, else the post's own refusal. */
+export function toCheck(
+  kept: { url: string } | 'limited' | 'failed',
+  security: Headers,
+  limited: () => Response,
+  failed: () => Response,
+): Response {
+  if (kept === 'limited') return limited();
+  if (kept === 'failed') return failed();
+  const headers = new Headers(security);
+  headers.set('Cache-Control', 'no-store');
+  headers.set('Location', kept.url);
+  return new Response(null, { status: 303, headers });
 }

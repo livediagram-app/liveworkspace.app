@@ -29,8 +29,26 @@ export function memoryBucket(files: Record<string, Stored>): R2Bucket {
   } as unknown as R2Bucket;
 }
 
-export function memoryKv(values: Record<string, unknown>): KVNamespace {
-  return { get: async (key: string) => values[key] ?? null } as unknown as KVNamespace;
+/** A KV namespace over `values`: `get` (as JSON when a string is stored), and `put` and `delete` on the same object,
+ *  each put's options kept in `puts`. */
+export function memoryKv(
+  values: Record<string, unknown>,
+  puts: { key: string; options?: KVNamespacePutOptions }[] = [],
+): KVNamespace {
+  return {
+    get: async (key: string, opts?: { type?: string } | string) => {
+      const v = values[key] ?? null;
+      const type = typeof opts === 'string' ? opts : opts?.type;
+      return type === 'json' && typeof v === 'string' ? (JSON.parse(v) as unknown) : v;
+    },
+    put: async (key: string, value: string, options?: KVNamespacePutOptions) => {
+      values[key] = value;
+      puts.push({ key, options });
+    },
+    delete: async (key: string) => {
+      delete values[key];
+    },
+  } as unknown as KVNamespace;
 }
 
 export const ctx = { waitUntil: () => {} };

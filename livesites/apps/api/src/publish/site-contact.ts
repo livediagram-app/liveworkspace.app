@@ -18,7 +18,7 @@ import { sendEmail } from '../email/client';
 import { contactEmail } from '../email/templates';
 import { CORS_HEADERS } from '../responses';
 import type { Env } from '../types';
-import { siteHostnames, verifyChallenge } from './challenge';
+import { checkHostnames, verifyChallenge } from './challenge';
 import { addressUrlOf } from './publish-env';
 import { siteRegistry } from './site-registry';
 
@@ -221,7 +221,7 @@ export async function handleSiteContact(
     ip: request.headers.get('CF-Connecting-IP'),
     action: 'contact',
     siteId,
-    hostnames: siteHostnames(env, site),
+    hostnames: checkHostnames(env),
   });
   if (checked !== 'ok') return reply(checked === 'refused' ? 403 : 503, 'challenge');
   const found = await contactOf(env, siteId, site.buildId, sectionId);

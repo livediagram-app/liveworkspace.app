@@ -76,7 +76,7 @@ describe('POST /_contact/<section id>', () => {
     });
   });
 
-  it("answers a post with no person check with the host's own check page, carrying the answers back", async () => {
+  it("keeps a post with no token for the check page on the app's host, and refuses a script's", async () => {
     const withKey = {
       ...FILES,
       'sites/s1/b1/_host/challenge.json': {
@@ -84,29 +84,33 @@ describe('POST /_contact/<section id>', () => {
         contentType: 'application/json',
       },
     };
+    const kv: Record<string, unknown> = { ...KV };
     const { 'cf-turnstile-response': _token, ...untoken } = filled;
     const res = await handle(
       new Request('https://www.livesites.app/live/bakery/_contact/sec_1', {
         method: 'POST',
         headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-        body: new URLSearchParams({ ...untoken, f_msg: '<b>hi</b>', _back: '/contact' }),
+        body: new URLSearchParams({ ...untoken, _back: '/contact' }),
       }),
-      testEnv(KV, withKey, { API: { fetch: api } as unknown as Fetcher }),
+      testEnv(kv, withKey, { API: { fetch: api } as unknown as Fetcher }),
       ctx,
     );
-    expect(res.status).toBe(200);
-    const csp = res.headers.get('Content-Security-Policy')!;
-    expect(csp).not.toContain('sandbox');
-    expect(csp).toContain("script-src 'self' https://challenges.cloudflare.com");
-    expect(csp).toContain('frame-src https://challenges.cloudflare.com');
-    expect(res.headers.get('Strict-Transport-Security')).toBeNull();
-    const html = await res.text();
-    expect(html).toContain('action="/live/bakery/_contact/sec_1"');
-    expect(html).toContain('data-challenge="1x00000000000000000000AA"');
-    expect(html).toContain('data-action="contact" data-site="s1"');
-    expect(html).toContain('<input type="hidden" name="f_msg" value="&lt;b&gt;hi&lt;/b&gt;">');
-    expect(html).toContain('name="_back" value="/contact"');
-    expect(html).toContain('src="/live/bakery/_host/challenge.js"');
+    expect(res.status).toBe(303);
+    const to = new URL(res.headers.get('Location')!);
+    expect(to.origin).toBe('https://www.livesites.app');
+    expect(to.pathname).toMatch(/^\/live\/_check\/[A-Za-z0-9_-]{22}$/);
+    // Nothing of the answers in the address; all of them kept, with the way back.
+    expect(to.search).toBe('');
+    const kept = JSON.parse(kv[`check:${to.pathname.slice(13)}`] as string) as { body: string };
+    expect(kept).toMatchObject({
+      kind: 'contact',
+      siteId: 's1',
+      target: 'sec_1',
+      section: 'sec_1',
+      back: 'https://www.livesites.app/live/bakery/contact',
+      label: 'livesites.app/live/bakery',
+    });
+    expect(new URLSearchParams(kept.body).get('f_name')).toBe('Ada');
     expect(api).not.toHaveBeenCalled();
     // A script's post with no token is refused in words; so is a build with no site key.
     const json = await post(untoken, { json: true });
@@ -118,17 +122,6 @@ describe('POST /_contact/<section id>', () => {
     expect((await post(untoken)).headers.get('Location')).toBe(
       '/live/bakery/contact#form-error-sec_1',
     );
-  });
-
-  it('serves the check page script', async () => {
-    const res = await handle(
-      new Request('https://www.livesites.app/live/bakery/_host/challenge.js'),
-      testEnv(KV, FILES),
-      ctx,
-    );
-    expect(res.status).toBe(200);
-    expect(res.headers.get('Content-Type')).toContain('javascript');
-    expect(await res.text()).toContain('turnstile.render');
   });
 
   it('sends a plain post back to the page the form script named', async () => {

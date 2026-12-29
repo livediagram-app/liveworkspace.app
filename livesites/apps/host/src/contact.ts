@@ -2,11 +2,12 @@
 // to its site's address, `/_contact/<section id>`, and the host passes the answers on to the api, which emails them
 // to the site owner or makes one card in a plan, as the live build's `_host/contact.json` names. The host takes
 // what a Form section's post takes: a capped body, the honeypot, the stamp (a post made under 3 seconds after its
-// page loaded is refused), and the person check's token (challenge.ts), which the api checks. The site keeps nothing. JSON to the form script, else a redirect back to the page at the
-// form's sent or failed message.
-import { backPath, MAX_FORM_BYTES, MIN_FILL_MS } from './forms';
+// page loaded is refused), and the person check on the app's host (check.ts), whose token the api checks. The site
+// keeps nothing. JSON to a script, else a redirect back to the page at the form's sent or failed message.
+import { backPath, MAX_FORM_BYTES, MIN_FILL_MS, toCheck, type Place } from './forms';
 import type { Env } from './env';
-import { CHALLENGE_WORDS, checkPage, checkPageAnswer, siteKeyOf, TOKEN_FIELD } from './challenge';
+import { CHALLENGE_WORDS, siteKeyOf, TOKEN_FIELD } from './challenge';
+import { keepCheck } from './check';
 
 const SECTION = /^[A-Za-z0-9_-]{1,100}$/;
 /** A field's name is its node's id. */
@@ -86,13 +87,44 @@ async function passOn(
   return { ok: false, status: 502, message: CONTACT_WORDS.failed };
 }
 
-/** Answers `POST /_contact/<section id>`. */
+/** A Contact form's answers, once they carry a token: the api checks it beside them. */
+export async function deliverContact(
+  env: Pick<Env, 'API' | 'API_ORIGIN'>,
+  site: { siteId: string },
+  sectionId: string,
+  form: URLSearchParams,
+  token: string,
+  ip: string | null,
+): Promise<Outcome> {
+  const outcome = await passOn(
+    env,
+    { siteId: site.siteId, sectionId, answers: contactAnswers(form), challenge: token },
+    ip,
+  );
+  if (!outcome.ok) console.info(`[host] contact ${outcome.status}`, { siteId: site.siteId });
+  return outcome;
+}
+
+/** Answers `POST /_contact/<section id>`: with no token (every plain post), the answers kept and a redirect to the
+ *  check page. */
 export async function submitContact(
   request: Request,
-  env: Pick<Env, 'API' | 'API_ORIGIN' | 'SITES_BUCKET'>,
+  env: Pick<
+    Env,
+    | 'API'
+    | 'API_ORIGIN'
+    | 'SITES_BUCKET'
+    | 'SITES_KV'
+    | 'SITES_DOMAIN'
+    | 'APP_HOST'
+    | 'APP_ORIGIN'
+    | 'LOCAL_HOSTS'
+    | 'CHECK_RATE_LIMITER'
+  >,
   site: { siteId: string; buildId: string },
   sectionId: string,
   security: Headers,
+  place: Place,
   now: number = Date.now(),
 ): Promise<Response> {
   const url = new URL(request.url);
@@ -136,25 +168,28 @@ export async function submitContact(
   const answers = contactAnswers(form);
   if (!Object.keys(answers).length)
     return reply({ ok: false, status: 400, message: CONTACT_WORDS.empty });
-  // The person check (hosting.md "The person check"): with no token, the check page (a script's post, a refusal); with
-  // one, the api checks it beside the answers.
+  // The person check (hosting.md "The person check"): with no token, the answers kept for the check page on the app's
+  // host (a script's post, a refusal); with one, the api checks it beside the answers.
+  const ip = request.headers.get('cf-connecting-ip');
   const token = form.get(TOKEN_FIELD) ?? '';
   if (!token) {
     const siteKey = wantsJson ? null : await siteKeyOf(env.SITES_BUCKET, site);
-    // The page it came from rides along, since the check page's own post names only itself.
-    form.set('_back', backPath(request, url, form));
-    if (siteKey)
-      return checkPageAnswer(
-        checkPage({ action: url.pathname, kind: 'contact', siteId: site.siteId, siteKey, form }),
-        security,
-      );
-    return reply({ ok: false, status: 403, message: CHALLENGE_WORDS.refused });
+    if (!siteKey) return reply({ ok: false, status: 403, message: CHALLENGE_WORDS.refused });
+    return toCheck(
+      await keepCheck(env, ip, {
+        kind: 'contact',
+        siteId: site.siteId,
+        buildId: site.buildId,
+        target: sid,
+        section: sid,
+        body: form.toString(),
+        back: `${place.base}${backPath(request, url, form)}`,
+        label: place.label,
+      }),
+      security,
+      () => reply({ ok: false, status: 429, message: CONTACT_WORDS.limited }),
+      () => reply({ ok: false, status: 502, message: CONTACT_WORDS.failed }),
+    );
   }
-  const outcome = await passOn(
-    env,
-    { siteId: site.siteId, sectionId: sid, answers, challenge: token },
-    request.headers.get('cf-connecting-ip'),
-  );
-  if (!outcome.ok) console.info(`[host] contact ${outcome.status}`, { siteId: site.siteId });
-  return reply(outcome);
+  return reply(await deliverContact(env, site, sid, form, token, ip));
 }

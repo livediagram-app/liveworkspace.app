@@ -359,23 +359,15 @@ describe('the host', () => {
     expect(thanks).toContain('href="/live/bakery/"');
   });
 
-  it('widens only a page with a form for Turnstile, keeping its sandbox', async () => {
-    const env = testEnv(KV, {
-      ...FILES,
-      'sites/s1/b2/contact/index.html': {
-        body: '<form data-form></form>',
-        contentType: 'text/html; charset=utf-8',
-        meta: { hash: 'h', challenge: '1' },
-      },
-    });
-    const got = await get(`${BAKERY}/contact`, {}, env);
-    expect(got.status).toBe(200);
-    const form = got.headers.get('Content-Security-Policy')!;
-    expect(form).toContain("script-src 'self' https://challenges.cloudflare.com");
-    expect(form).toContain('frame-src https://challenges.cloudflare.com');
-    expect(form).toMatch(/^sandbox /);
-    const plain = (await get(`${BAKERY}/menu`, {}, env)).headers.get('Content-Security-Policy')!;
-    expect(plain).not.toContain('challenges.cloudflare.com');
+  it("lets a custom domain's forms go on to the app's check page, and names Cloudflare on no page", async () => {
+    const custom = await get('https://www.bakery.co.uk/menu');
+    expect(custom.headers.get('Content-Security-Policy')).toContain(
+      "form-action 'self' https://www.livesites.app;",
+    );
+    const free = (await get(`${BAKERY}/menu`)).headers.get('Content-Security-Policy')!;
+    expect(free).toContain("form-action 'self';");
+    for (const csp of [free, custom.headers.get('Content-Security-Policy')!])
+      expect(csp).not.toContain('challenges.cloudflare.com');
   });
 
   it("takes the prefix off a same-host Referer, drops another site's, and never passes cookies on", async () => {

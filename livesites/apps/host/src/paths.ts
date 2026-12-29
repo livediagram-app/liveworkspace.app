@@ -6,7 +6,6 @@ export type Resolved =
   | { kind: 'font'; sha: string }
   | { kind: 'report' }
   | { kind: 'host-css' }
-  | { kind: 'host-challenge-js' }
   | { kind: 'form'; code: string }
   | { kind: 'contact'; sectionId: string }
   | { kind: 'hidden' }
@@ -34,7 +33,6 @@ export function resolvePath(pathname: string): Resolved {
   if (segments.some((s) => s === '..' || s === '.')) return { kind: 'bad' };
   if (path === '/.well-known/report') return { kind: 'report' };
   if (path === '/_host/host.css') return { kind: 'host-css' };
-  if (path === '/_host/challenge.js') return { kind: 'host-challenge-js' };
   // The host's own files in a build (the forms it may pass on) are never served.
   if (path.startsWith('/_host/')) return { kind: 'hidden' };
   const form = /^\/_form\/([A-Za-z0-9]{1,64})$/.exec(path);
