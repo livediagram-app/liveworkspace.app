@@ -2,7 +2,8 @@ import { defaultCatalogue, presetSetup } from '@liveplanner/items';
 import { adoptGuest, dismissQuickTour, expect, mintGuest, seedPlan, test } from './fixtures';
 
 // The Add a Widget gallery end to end (docs/specs/026-plan/board-widgets.md "The widget gallery"): the + at the end
-// of a board's header opens it, a field widget's tile adds that widget to the header, and Edit Widgets takes it off.
+// of a board's header opens it, a field widget's tile adds that widget to the header, and its menu's Remove takes it
+// off (board-widgets.md "The widget menu").
 // The unit tests draw the gallery in isolation; this drives the real board, popover and header together.
 
 const CANVAS = '[data-canvas-a11y-root]';
@@ -27,7 +28,7 @@ const catalogue = () => {
   };
 };
 
-test('Add a Widget adds a field widget to the board header and Edit Widgets removes it', async ({
+test('Add a Widget adds a field widget to the board header and its menu removes it', async ({
   page,
 }) => {
   const owner = await mintGuest(page.request);
@@ -118,10 +119,14 @@ test('Add a Widget adds a field widget to the board header and Edit Widgets remo
   };
   await shown();
 
-  // Edit Widgets shows a Remove on each widget, in the row and in More; pressing it takes the widget off the header.
-  await board.getByRole('button', { name: 'Edit Widgets' }).click();
+  // A right-click on the widget, in the row or in More, opens its menu; Remove takes the widget off the header, and the
+  // toast's Undo is offered.
   const widget = await shown();
-  await widget.getByRole('button', { name: /^Remove / }).click();
+  await widget.click({ button: 'right' });
+  const menu = page.getByRole('dialog', { name: 'Widget menu' });
+  await expect(menu.getByRole('button', { name: 'Customise…' })).toBeVisible();
+  await menu.getByRole('button', { name: 'Remove' }).click();
+  await expect(page.getByRole('button', { name: /^Undo removing / })).toBeVisible();
   await expect(page.locator(`[data-widget="${widgetId}"]`)).toHaveCount(0);
   await expect.poll(kinds).toBe(before);
 });
