@@ -2,11 +2,11 @@
 // Where a button or link goes (site-editor.md "Right panel", Link): None, a Page of the site, a Website or an Email,
 // as segments, then the page or the address. The page list ends with New Page…, which asks for a name in place and
 // adds that page with the link pointed at it, so a button can lead to a page that doesn't exist yet. A website typed without its scheme gets `https://` when the field is
-// left; an email says when it isn't one. The address is saved when the field is left or Enter is pressed; Escape
+// left; an email says when it isn't one, and an address when the site could never link to it. The address is saved when the field is left or Enter is pressed; Escape
 // puts it back.
 import { useId, useState } from 'react';
 import { isComposingKey, Select } from '@livesites/ui';
-import { SITE_LIMITS, type Site, type SiteLink } from '@livesites/design/site';
+import { SITE_LIMITS, safeHref, type Site, type SiteLink } from '@livesites/design/site';
 import { INPUT, PictureChoice } from './fields';
 import { AddPageForm } from '../pages/AddPageForm';
 
@@ -139,7 +139,10 @@ function AddressInput({
   const draft = typed ?? value;
   const setDraft = (next: string) => setTyped(next);
   const hint = useId();
-  const bad = kind === 'email' && draft.trim() !== '' && !EMAIL.test(draft.trim());
+  // An address is one the published page would write as a link: the renderer's own check.
+  const bad =
+    draft.trim() !== '' &&
+    (kind === 'email' ? !EMAIL.test(draft.trim()) : !safeHref(normaliseUrl(draft)));
   return (
     <div>
       <input
@@ -174,7 +177,9 @@ function AddressInput({
       />
       {bad ? (
         <p id={hint} className="mt-1 text-[11px] text-amber-700 dark:text-amber-300">
-          That doesn’t look like an email address yet.
+          {kind === 'email'
+            ? 'That doesn’t look like an email address yet.'
+            : 'That address can’t be a link. Use one that starts with https://.'}
         </p>
       ) : null}
     </div>
