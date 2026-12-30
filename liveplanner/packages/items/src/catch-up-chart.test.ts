@@ -3,6 +3,7 @@ import { cpuBudgetMs, cpuMsOf } from '@liveworkspace/vitest-config/cpu-time';
 import { catchUpColumnOrder, catchUpOf, type CatchUpComment, type CatchUpEntry } from './catch-up';
 import {
   CATCH_UP_BLOCK_ROWS_MAX,
+  CATCH_UP_BLOCK_ROWS_MAX_PHONE,
   CATCH_UP_HOUR_COLUMNS_MAX,
   catchUpBlocksShown,
   catchUpColumns,
@@ -95,6 +96,16 @@ describe('catchUpSpans', () => {
     expect(catchUpSpans(at(17, 8), NOW).map((s) => new Date(s.start).getHours())).toEqual([
       8, 10, 12, 14,
     ]);
+  });
+});
+
+describe('a phone', () => {
+  it('caps its columns lower', () => {
+    expect(catchUpBlocksShown(17, 1, CATCH_UP_BLOCK_ROWS_MAX_PHONE)).toEqual({
+      shown: 6,
+      more: 11,
+      rows: 7,
+    });
   });
 });
 

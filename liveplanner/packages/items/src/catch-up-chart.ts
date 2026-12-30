@@ -18,6 +18,8 @@ const DAY_MS = 24 * HOUR_MS;
 export const CATCH_UP_HOUR_COLUMNS_MAX = 7;
 /** The most rows of blocks a column stacks on each side of the line before a "+34" block (D197). */
 export const CATCH_UP_BLOCK_ROWS_MAX = 8;
+/** The same on a phone, so a busy day still leaves its cards in sight under the chart. */
+export const CATCH_UP_BLOCK_ROWS_MAX_PHONE = 6;
 
 /** What is moving along, from the line up; and what needs a look, from the line down. */
 export const CATCH_UP_ABOVE = ['finished', 'new', 'other'] as const satisfies CatchUpGroupId[];
@@ -126,8 +128,9 @@ export function catchUpKindRows(catchUp: CatchUp, kind: CatchUpGroupId): CatchUp
 export function catchUpBlocksShown(
   count: number,
   perRow: number,
+  rowsMax: number = CATCH_UP_BLOCK_ROWS_MAX,
 ): { shown: number; more: number; rows: number } {
-  const shown = Math.min(count, CATCH_UP_BLOCK_ROWS_MAX * perRow);
+  const shown = Math.min(count, rowsMax * perRow);
   const more = count - shown;
   return { shown, more, rows: Math.ceil(shown / perRow) + (more ? 1 : 0) };
 }

@@ -126,7 +126,8 @@ One semibold line, the tool's live status:
 - **Colours**, each with an icon of its own, so colour is never the only sign: finished green, new the brand's, other a
   pale outlined block, moved back and flagged amber, overdue red. In dark mode the lighter tints, with dark text, and
   other stays quiet: a dim outlined block.
-- **A tall column is capped** at 8 rows of blocks on each side of the line, then a "+34" block for the rest. Neither side
+- **A tall column is capped** at 8 rows of blocks on each side of the line (6 on a phone, so the day's cards stay in
+  sight), then a "+34" block for the rest. Neither side
   is ever cut without the count.
 - **The chosen day** has a brand border, a pale brand background and its name filled in brand with white text. It opens
   on the newest day with changes, a day with only comments included.

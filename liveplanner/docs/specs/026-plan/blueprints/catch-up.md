@@ -33,7 +33,7 @@ Derived from [catch-up.md](../catch-up.md).
 
 ## C1a. The chart (`packages/items/src/catch-up-chart.ts`)
 
-- `CATCH_UP_HOUR_COLUMNS_MAX = 7` (D196), `CATCH_UP_BLOCK_ROWS_MAX = 8` (D197), `CATCH_UP_ABOVE = ['finished', 'new',
+- `CATCH_UP_HOUR_COLUMNS_MAX = 7` (D196), `CATCH_UP_BLOCK_ROWS_MAX = 8` (D197), `CATCH_UP_BLOCK_ROWS_MAX_PHONE = 6`, `CATCH_UP_ABOVE = ['finished', 'new',
 'other']`, `CATCH_UP_BELOW = ['back', 'overdue']`.
 - `catchUpSpans(since, now)`: `{ unit, start, end, last }[]`, oldest first. `now - since` under 24 hours: hours from
   since's to now's, `ceil(hours / 7)` to a column, counted back from now's hour. Otherwise one per local calendar day,

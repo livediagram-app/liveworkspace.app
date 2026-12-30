@@ -5,6 +5,8 @@
 // needing a look down from under its name. One Tab stop; the arrow keys move between days and choose them.
 import { useLayoutEffect, useRef, type KeyboardEvent } from 'react';
 import {
+  CATCH_UP_BLOCK_ROWS_MAX,
+  CATCH_UP_BLOCK_ROWS_MAX_PHONE,
   catchUpBlocksShown,
   type CatchUpColumn,
   type CatchUpKindRow,
@@ -34,15 +36,17 @@ const BAND = 'flex h-7 shrink-0 items-center justify-center px-0.5';
 function Blocks({
   rows,
   perRow,
+  rowsMax,
   refOf,
   side,
 }: {
   rows: readonly CatchUpKindRow[];
   perRow: number;
+  rowsMax: number;
   refOf: (itemId: string) => string;
   side: 'above' | 'below';
 }) {
-  const { shown, more } = catchUpBlocksShown(rows.length, perRow);
+  const { shown, more } = catchUpBlocksShown(rows.length, perRow, rowsMax);
   return (
     <span
       // The first block is the nearest the line on both sides: over it, rows stack upwards.
@@ -92,8 +96,9 @@ export function CatchUpChart({
 }) {
   const track = useRef<HTMLDivElement>(null);
   const perRow = columns.length >= (phone ? COMPACT_COLUMNS_PHONE : COMPACT_COLUMNS) ? 2 : 1;
+  const rowsMax = phone ? CATCH_UP_BLOCK_ROWS_MAX_PHONE : CATCH_UP_BLOCK_ROWS_MAX;
   const rowsOf = (side: 'above' | 'below') =>
-    Math.max(...columns.map((c) => catchUpBlocksShown(c[side].length, perRow).rows));
+    Math.max(...columns.map((c) => catchUpBlocksShown(c[side].length, perRow, rowsMax).rows));
   const above = Math.max(ABOVE_ROWS_MIN, rowsOf('above'));
   const below = rowsOf('below');
 
@@ -162,7 +167,13 @@ export function CatchUpChart({
               className="flex w-full flex-col justify-end"
               style={{ height: sidePx(above) }}
             >
-              <Blocks rows={column.above} perRow={perRow} refOf={refOf} side="above" />
+              <Blocks
+                rows={column.above}
+                perRow={perRow}
+                rowsMax={rowsMax}
+                refOf={refOf}
+                side="above"
+              />
             </span>
             <span
               aria-hidden
@@ -180,7 +191,13 @@ export function CatchUpChart({
             </span>
             {below ? (
               <span aria-hidden className="block w-full" style={{ height: sidePx(below) }}>
-                <Blocks rows={column.below} perRow={perRow} refOf={refOf} side="below" />
+                <Blocks
+                  rows={column.below}
+                  perRow={perRow}
+                  rowsMax={rowsMax}
+                  refOf={refOf}
+                  side="below"
+                />
               </span>
             ) : null}
           </button>
