@@ -8,7 +8,7 @@ compatibility_date = "2026-05-29"
 # Worker has none. Customers' own domains will need `*/*`, which catches the custom hostnames Cloudflare for SaaS sends
 # through the zone. Cloudflare refuses that route, and the deploy fails, until Cloudflare for SaaS is on for the zone.
 # So once it is on, uncomment the line below in the change that sets CUSTOM_DOMAINS = "true" on the api
-# (docs/specs/040-publishing/custom-domains.md "Setting it up"; src/custom-domains-route.test.ts holds the two together).
+# (docs/specs/040-publishing/custom-domains.md "Setting it up"; src/custom-domains-route-guard.test.ts holds the two together).
 #
 # routes = [{ pattern = "*/*", zone_name = "livesites.app" }]
 # No public *.workers.dev address or preview URLs: a copy there would skip the zone's WAF and rate-limit rules.

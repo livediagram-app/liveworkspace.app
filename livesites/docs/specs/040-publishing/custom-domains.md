@@ -142,7 +142,7 @@ removed with it. A domain that never went Live is released after 7 days (above).
 
 The order matters: until step 1 is done Cloudflare refuses a `*/*` route ("You cannot use a wildcard host without
 Cloudflare for SaaS", code 10022), which fails the host's deploy and, with it, the whole of Deploy Production. So the
-route is not in the repo while custom domains are off, and `apps/host/src/custom-domains-route.test.ts` fails when it is
+route is not in the repo while custom domains are off, and `apps/host/src/custom-domains-route-guard.test.ts` fails when it is
 there with `CUSTOM_DOMAINS` off or missing with it on.
 
 Turning custom domains off again is the same change undone, then deleting the route in the dashboard (the zone's Workers
