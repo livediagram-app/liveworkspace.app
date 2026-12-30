@@ -11,7 +11,7 @@ import {
   withPageBackgroundsFollowingTheme,
 } from './page-theme-fills';
 import { themePresetColors } from '@liveworkspace/element-model/theme-presets';
-import { getBuiltInTheme } from './themes';
+import { getBuiltInTheme } from '@liveworkspace/document-model/themes';
 import type { Element, Page, PageFill, Tab } from './index';
 
 const ocean = getBuiltInTheme('ocean');

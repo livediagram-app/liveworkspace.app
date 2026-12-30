@@ -1,5 +1,8 @@
 import { describe, expect, it } from 'vitest';
-import { newPageBackgroundOf, withNewPageBackground } from './tab-new-page-background';
+import {
+  newPageBackgroundOf,
+  withNewPageBackground,
+} from '@liveworkspace/document-model/tab-new-page-background';
 import { pagesGivenNewPageBackground, withLookPageBackground } from './pages-background-copy';
 import { withDefaultPageBackgrounds } from './page-default-background';
 import { pageAdded } from './pages-edits';

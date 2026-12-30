@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { endpointPosition } from '@liveworkspace/element-model/geometry';
 import { snapToAnchor } from '@liveworkspace/element-model/geometry-snapping';
 import { snapToArrowPoint } from '@liveworkspace/element-model/arrow-snapping';
-import { layerSnapTargets } from './layers';
+import { layerSnapTargets } from '@liveworkspace/document-model/layers';
 import type { Element as SnapElement } from './index';
 import {
   layerBands,

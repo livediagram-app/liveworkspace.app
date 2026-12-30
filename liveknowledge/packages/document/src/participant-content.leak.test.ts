@@ -10,11 +10,11 @@ import {
   createTable,
   createText,
   createVideo,
-} from './factories';
+} from '@liveworkspace/document-model/factories';
 import type { Element, Tab } from './index';
 import { applyParticipantOp, participantTabChange } from './participant-content';
-import { createShape } from './shape-factory';
-import { ELEMENT_TYPES, isValidElement } from './validate';
+import { createShape } from '@liveworkspace/document-model/shape-factory';
+import { ELEMENT_TYPES, isValidElement } from '@liveworkspace/document-model/validate';
 
 // The participant content rule never leaks (docs/specs/013-workspace/share-roles.md "What a Participant changes").
 // For one valid element of every type, every stored field is offered several new values by a Participant. Whatever

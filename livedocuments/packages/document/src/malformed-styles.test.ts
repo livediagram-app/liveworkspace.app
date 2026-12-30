@@ -1,9 +1,9 @@
 import { describe, expect, it } from 'vitest';
-import { createShape } from './shape-factory';
-import { createArrow } from './factories';
-import { migrateIncomingTab } from './stored-tab';
-import { dropMalformedStyles } from './malformed-styles';
-import { renderElementsToSvg } from './svg-render';
+import { createShape } from '@liveworkspace/document-model/shape-factory';
+import { createArrow } from '@liveworkspace/document-model/factories';
+import { migrateIncomingTab } from '@liveworkspace/document-model/stored-tab';
+import { dropMalformedStyles } from '@liveworkspace/document-model/malformed-styles';
+import { renderElementsToSvg } from '@liveworkspace/document-model/svg-render';
 import type { Element, Tab } from './index';
 
 // Style fields have their types (docs/specs/006-document/document-structure.md "Styles have their types").

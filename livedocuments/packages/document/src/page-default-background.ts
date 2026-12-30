@@ -4,11 +4,11 @@
 // page looks designed rather than bare. Pure:
 // every path that makes a page (adding one, choosing the first page's kind, a template, an AI
 // tool) lands the same background.
-import { shade } from './colors';
+import { shade } from '@liveworkspace/document-model/colors';
 import { pagesOf, pageKindOf, type PageBackground } from './page';
-import { PAGE_GRADIENT_ANGLE } from './page-paint';
+import { PAGE_GRADIENT_ANGLE } from '@liveworkspace/document-model/page-paint';
 import type { Tab, ThemeDefinition } from './index';
-import { newPageBackgroundOf } from './tab-new-page-background';
+import { newPageBackgroundOf } from '@liveworkspace/document-model/tab-new-page-background';
 
 // The accent a theme without its own stroke paints in (the brand blue).
 export const FALLBACK_THEME_ACCENT = '#0ea5e9';

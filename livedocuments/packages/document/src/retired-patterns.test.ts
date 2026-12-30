@@ -1,6 +1,9 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { RETIRED_PATTERNS, isBackgroundPattern } from './retired-patterns';
-import { migrateIncomingTab, migrateStoredTab } from './stored-tab';
+import {
+  RETIRED_PATTERNS,
+  isBackgroundPattern,
+} from '@liveworkspace/document-model/retired-patterns';
+import { migrateIncomingTab, migrateStoredTab } from '@liveworkspace/document-model/stored-tab';
 import type { Tab } from './index';
 
 // The Isometric background pattern left this product on 2026-10-25 (docs/specs/008-canvas/canvas-and-palette.md

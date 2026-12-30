@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import { migrateRetiredTheme, RETIRED_THEMES } from './retired-themes';
-import { migrateStoredTab } from './stored-tab';
-import { RETIRED_THEME_IDS, THEMES } from './themes-data';
+import { migrateRetiredTheme, RETIRED_THEMES } from '@liveworkspace/document-model/retired-themes';
+import { migrateStoredTab } from '@liveworkspace/document-model/stored-tab';
+import { RETIRED_THEME_IDS, THEMES } from '@liveworkspace/document-model/themes-data';
 import type { Element } from './index';
 
 const box = (extra: Record<string, unknown>) =>

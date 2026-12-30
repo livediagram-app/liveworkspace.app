@@ -5,9 +5,9 @@ import {
   elementsHeldImageIds,
   elementsImageIds,
   withMappedImageId,
-} from './element-images';
-import { createImage } from './factories';
-import { createShape } from './shape-factory';
+} from '@liveworkspace/document-model/element-images';
+import { createImage } from '@liveworkspace/document-model/factories';
+import { createShape } from '@liveworkspace/document-model/shape-factory';
 
 // docs/specs/009-elements/quote.md "The slots": a quote's photo is a picture like an image's.
 describe('elementImageId', () => {

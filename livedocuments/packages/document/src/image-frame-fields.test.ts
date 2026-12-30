@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import { createImage } from './factories';
+import { createImage } from '@liveworkspace/document-model/factories';
 import { elementValidationIssue } from './validate';
-import { renderElementsToSvg } from './svg-render';
+import { renderElementsToSvg } from '@liveworkspace/document-model/svg-render';
 
 // docs/specs/009-elements/picture-crop-and-mask.md: the three fields on this package's image element, refused on the
 // write paths and drawn by its SVG export. The shared rules are tested in @liveworkspace/element-model/image-frame.

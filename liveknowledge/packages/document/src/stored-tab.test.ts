@@ -3,7 +3,8 @@ import {
   settleStoredArticles,
   settleStoredArticlesData,
 } from '@liveworkspace/article/article-flow';
-import { migrateIncomingElements, migrateIncomingTab, migrateStoredTab } from './stored-tab';
+import { migrateIncomingElements } from '@liveworkspace/document-model/stored-tab';
+import { migrateIncomingTab, migrateStoredTab } from './stored-tab';
 import type { Tab } from './index';
 import { isKnowledgebasePage } from './knowledgebase-page';
 import { pagesOf } from './page';

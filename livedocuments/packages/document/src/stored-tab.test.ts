@@ -3,7 +3,11 @@ import {
   settleStoredArticles,
   settleStoredArticlesData,
 } from '@liveworkspace/article/article-flow';
-import { migrateIncomingElements, migrateIncomingTab, migrateStoredTab } from './stored-tab';
+import {
+  migrateIncomingElements,
+  migrateIncomingTab,
+  migrateStoredTab,
+} from '@liveworkspace/document-model/stored-tab';
 import type { Tab } from './index';
 
 describe('migrateStoredTab', () => {

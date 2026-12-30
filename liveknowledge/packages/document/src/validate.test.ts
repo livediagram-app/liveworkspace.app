@@ -3,11 +3,11 @@ import {
   coerceShapeKind,
   elementValidationIssue,
   isValidElement,
-  isValidTab,
   MAX_ELEMENTS_PER_TAB,
   TEXT_SCALE_MAX,
   TEXT_SCALE_MIN,
-} from './validate';
+} from '@liveworkspace/document-model/validate';
+import { isValidTab } from './validate';
 import {
   IMAGE_CREDIT_TEXT_MAX,
   IMAGE_CREDIT_URL_MAX,

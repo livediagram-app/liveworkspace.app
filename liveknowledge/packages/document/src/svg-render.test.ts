@@ -8,11 +8,11 @@ import type {
   Tab,
   TableElement,
 } from './index';
-import { createPinnedArrow, createShape } from './factories';
+import { createPinnedArrow, createShape } from '@liveworkspace/document-model/factories';
 import { tableHeaderColours } from '@liveworkspace/element-model/table-header-colours';
 import { freehandPenStroke, penStrokePath } from '@liveworkspace/element-model/pen-stroke';
 import { r2 } from '@liveworkspace/element-model/svg-render-primitives';
-import { contentBounds, renderElementsToSvg } from './svg-render';
+import { contentBounds, renderElementsToSvg } from '@liveworkspace/document-model/svg-render';
 import { arrowLabelFontStack } from '@liveworkspace/element-model/svg-render-arrows';
 import { arrowLabelPass, layoutArrowLabels } from '@liveworkspace/element-model/arrow-label-layout';
 import { encodeStrokePoints } from '@liveworkspace/model-core/stroke-points';

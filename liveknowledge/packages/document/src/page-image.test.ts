@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { pagesOf } from './page';
 import { pageIsDark, pageSurface } from './page-content';
-import { sameFill } from './page-paint';
+import { sameFill } from '@liveworkspace/document-model/page-paint';
 import {
   defaultPageImageOverlay,
   isPageImageId,
@@ -157,7 +157,7 @@ describe('blur (pages-mode.md "Image backgrounds", Blur)', () => {
   });
 
   it('draws the export picture under a Gaussian blur with solid edges', async () => {
-    const { pageImageSvg } = await import('./page-frame');
+    const { pageImageSvg } = await import('@liveworkspace/document-model/page-frame');
     const fill = { kind: 'image' as const, imageId: ID, blur: 0.5 };
     const svg = pageImageSvg(fill, { x: 0, y: 0, width: 1000, height: 500 }, 'data:x', 'p');
     expect(svg).toContain('<feGaussianBlur stdDeviation="10"/>');

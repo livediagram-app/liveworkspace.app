@@ -12,7 +12,7 @@ import {
   type ArticleBlock,
   type ArticleFlow,
 } from '@liveworkspace/article/article-flow';
-import { duplicateElements } from './duplicate';
+import { duplicateElements } from '@liveworkspace/document-model/duplicate';
 import {
   pagesOf,
   layOutPages,

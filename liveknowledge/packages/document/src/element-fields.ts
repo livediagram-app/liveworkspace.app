@@ -23,7 +23,7 @@ import {
   TEXT_STYLE_FIELDS,
   TEXT_TYPE_FIELDS,
 } from '@liveworkspace/element-model/element-fields';
-import type { ArrowElement } from './arrow-types';
+import type { ArrowElement } from '@liveworkspace/document-model/arrow-types';
 import type {
   ArticleNoteElement,
   FreehandElement,

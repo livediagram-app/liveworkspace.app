@@ -3772,7 +3772,6 @@ export const COMPONENT_SCHEMAS: ComponentSchemas = {
     ]
   },
   "ElementAction": {
-    "additionalProperties": false,
     "properties": {
       "assignee": {
         "$ref": "#/components/schemas/ElementActionAssignee"
@@ -3812,15 +3811,15 @@ export const COMPONENT_SCHEMAS: ComponentSchemas = {
       }
     },
     "required": [
-      "id",
-      "name",
-      "description",
       "assignee",
-      "teamId",
       "assignerId",
       "assignerName",
-      "status",
       "createdAt",
+      "description",
+      "id",
+      "name",
+      "status",
+      "teamId",
       "updatedAt"
     ],
     "type": "object"
@@ -8601,13 +8600,13 @@ export const COMPONENT_SCHEMAS: ComponentSchemas = {
       }
     },
     "required": [
+      "height",
       "id",
-      "type",
       "shape",
-      "x",
-      "y",
+      "type",
       "width",
-      "height"
+      "x",
+      "y"
     ],
     "type": "object"
   },
@@ -9214,9 +9213,9 @@ export const COMPONENT_SCHEMAS: ComponentSchemas = {
       }
     },
     "required": [
+      "elements",
       "id",
-      "name",
-      "elements"
+      "name"
     ],
     "type": "object"
   },
@@ -9682,13 +9681,13 @@ export const COMPONENT_SCHEMAS: ComponentSchemas = {
       }
     },
     "required": [
+      "cells",
+      "height",
       "id",
       "type",
-      "x",
-      "y",
       "width",
-      "height",
-      "cells"
+      "x",
+      "y"
     ],
     "type": "object"
   },
@@ -10206,12 +10205,12 @@ export const COMPONENT_SCHEMAS: ComponentSchemas = {
       }
     },
     "required": [
+      "height",
       "id",
       "type",
-      "x",
-      "y",
       "width",
-      "height"
+      "x",
+      "y"
     ],
     "type": "object"
   },

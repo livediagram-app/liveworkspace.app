@@ -1,8 +1,8 @@
 // A live embed's stored fields (liveworkspace/docs/specs/004-index/live-embeds.md "Security", "Snapshots"): the link
 // and snapshot checked on every element, and an export drawing the snapshot, never the file.
 import { describe, expect, it } from 'vitest';
-import { createVideo } from './factories';
-import { describeBoxedExport } from './svg-render-describe';
+import { createVideo } from '@liveworkspace/document-model/factories';
+import { describeBoxedExport } from '@liveworkspace/document-model/svg-render-describe';
 import { elementValidationIssue } from './validate';
 import { isElementFieldName } from './element-fields';
 

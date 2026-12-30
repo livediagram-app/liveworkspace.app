@@ -1,5 +1,9 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { RETIRED_PATTERNS, isBackgroundPattern, migrateRetiredPattern } from './retired-patterns';
+import {
+  RETIRED_PATTERNS,
+  isBackgroundPattern,
+  migrateRetiredPattern,
+} from '@liveworkspace/document-model/retired-patterns';
 import { migrateIncomingTab, migrateStoredTab } from './stored-tab';
 import type { Tab } from './index';
 

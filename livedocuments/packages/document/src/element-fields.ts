@@ -23,18 +23,16 @@ import {
   TEXT_STYLE_FIELDS,
   TEXT_TYPE_FIELDS,
 } from '@liveworkspace/element-model/element-fields';
-import type { ArrowElement } from './arrow-types';
+import type { ArrowElement } from '@liveworkspace/document-model/arrow-types';
 import type {
   ArticleNoteElement,
   FreehandElement,
   ImageElement,
   LinkCardElement,
-  ShapeElement,
   StickyElement,
-  TableElement,
-  TextElement,
   VideoElement,
-} from './element-types';
+} from '@liveworkspace/document-model/element-types';
+import type { ShapeElement, TableElement, TextElement } from './element-types';
 import type { Element } from './index';
 
 export const ELEMENT_FIELD_NAMES = {

@@ -2,6 +2,8 @@
 // (docs/specs/007-editor/pages-mode.md): duplicating a page with everything on it, and
 // replacing a page's content with a layout. Plus the page's own surface, so elements with no colour
 // of their own are inked for a dark page (re-inking colours of their own is page-ink.ts). Pure: tab in, tab out, one tab edit each.
+export { pageFillTone, pageIsDark, pageSurface } from '@liveworkspace/document-model/page-fill';
+
 import { cutText } from '@liveworkspace/model-core/text-cut';
 import {
   canvasSurface,
@@ -10,8 +12,8 @@ import {
   shade,
   tint,
   type CanvasSurface,
-} from './colors';
-import { duplicateElements } from './duplicate';
+} from '@liveworkspace/document-model/colors';
+import { duplicateElements } from '@liveworkspace/document-model/duplicate';
 import { endpointPosition } from '@liveworkspace/element-model/geometry';
 import { drawnBounds } from '@liveworkspace/element-model/rotation';
 import {
@@ -23,10 +25,9 @@ import {
   withPages,
   type Page,
   type LaidOutPage,
-  type PageFill,
 } from './page';
-import { pageImageTone } from '@liveworkspace/page-background/page-image';
-import { TEXT_SCALE_MIN } from './validate';
+import { pageFillTone } from '@liveworkspace/document-model/page-fill';
+import { TEXT_SCALE_MIN } from '@liveworkspace/document-model/validate';
 import {
   scaledParts,
   takesBoxScale,
@@ -177,42 +178,6 @@ export function withPageContentReplaced<T extends Pick<Tab, 'elements'>>(
   }
   const kept = tab.elements.filter((el) => !gone.has(el.id));
   return { ...tab, elements: [...kept, ...placed] };
-}
-
-/** The colour a page's fill reads as: a solid's colour, a gradient's two stops averaged, a
- *  picture's tone under its overlay. */
-export function pageFillTone(fill: PageFill): string {
-  if (fill.kind === 'solid') return fill.color;
-  if (fill.kind === 'image') return pageImageTone(fill);
-  const rgb = (hex: string) => {
-    const h = hex.length === 4 ? hex.replace(/^#(.)(.)(.)$/, '#$1$1$2$2$3$3') : hex;
-    return [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16));
-  };
-  const a = rgb(fill.from);
-  const b = rgb(fill.to);
-  return (
-    '#' +
-    a
-      .map((v, i) =>
-        Math.round((v + b[i]!) / 2)
-          .toString(16)
-          .padStart(2, '0'),
-      )
-      .join('')
-  );
-}
-
-/** The surface a page's own fill makes, or null for the plain paper (which leaves elements inked
- *  as the canvas inks them). */
-export function pageSurface(page: Pick<Page, 'background'>): CanvasSurface | null {
-  const fill = page.background?.fill;
-  return fill ? canvasSurface(pageFillTone(fill)) : null;
-}
-
-/** Whether a page's fill is dark: its elements with no colour of their own take light ink. */
-export function pageIsDark(page: Pick<Page, 'background'>): boolean {
-  const fill = page.background?.fill;
-  return !!fill && !isLightColor(pageFillTone(fill));
 }
 
 /** The surface of every element on a page with a fill of its own, by element id: what that
