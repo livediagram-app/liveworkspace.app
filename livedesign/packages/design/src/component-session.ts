@@ -2,7 +2,7 @@
 // tab as plain elements at an instance's place and scale, edited with the ordinary tools, derived back into the main
 // after each change, and folded away on Done. The session is data on the tab (`componentEditBy` on the instance,
 // `componentMember` on each member), so it survives a reload, reaches peers and moves with undo. Pure.
-import type { Endpoint } from './arrow-types';
+import type { Endpoint } from '@liveworkspace/design-model/arrow-types';
 import { detachChip } from '@liveworkspace/element-model/attachment';
 import { freeDanglingEnds } from '@liveworkspace/element-model/arrow-free-ends';
 import { endpointPosition, elementIndexFor } from '@liveworkspace/element-model/geometry';

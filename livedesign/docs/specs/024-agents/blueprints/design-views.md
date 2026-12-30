@@ -12,7 +12,7 @@ Scope, by file:
 
 | File                                                                           | Role                                                                                                                         |
 | ------------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------- |
-| `packages/design/src/element-refs.ts`                                          | Refs, slug ids and kind words: `computeRefs`, `resolveRef`, `isSlugId`, `slugIdFor`, `kindWordOf`, `isKnownElement`          |
+| `../packages/design-model/src/element-refs.ts`                                 | Refs, slug ids and kind words: `computeRefs`, `resolveRef`, `isSlugId`, `slugIdFor`, `kindWordOf`, `isKnownElement`          |
 | `../packages/element-model/src/containment.ts`                                 | The centre rule and the content origin: `boxCentre`, `boxHoldsPoint`, `smallestHolder`, `deriveContainers`, `contentOrigin`  |
 | `../packages/model-core/src/style-keys.ts`                                     | `STYLE_KEYS`, `styleKeysFor`: the style keys views print and edit operations write                                           |
 | `packages/design/src/index.ts`                                                 | Re-exports `./element-refs`, `./containment` and `./style-keys`                                                              |
@@ -183,7 +183,7 @@ non-empty unique ids. The round-trip tests in [Testing](#testing) hold this.
 
 An unknown name prints bare when it matches `^[A-Za-z0-9_.:-]+$`, else as a JSON string (I4).
 
-`SHAPE_KINDS` and `ELEMENT_TYPES` are `packages/design/src/validate.ts`'s sets, so the kind words know exactly what the design model knows.
+`SHAPE_KINDS` and `ELEMENT_TYPES` are `../packages/design-model/src/validate.ts`'s sets, so the kind words know exactly what the design model knows.
 
 ### Containment (`@livedesign/design`, `containment.ts`)
 
@@ -830,7 +830,7 @@ Every rule maps to a deterministic test; the spec's rules are numbered here.
 
 | Rule                                                                 | Test                                                                                                                                                    |
 | -------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| R1 A slug id is its own ref                                          | `packages/design/src/element-refs.test.ts`                                                                                                              |
+| R1 A slug id is its own ref                                          | `../packages/design-model/src/element-refs.test.ts`                                                                                                     |
 | R2 Otherwise the shortest unique prefix, at least 4; `id:"…"` unsafe | `element-refs.test.ts` (collisions at 4, 5, an id that prefixes another, short ids, unsafe ids)                                                         |
 | R3 A ref, any unique prefix or a full id resolves                    | `element-refs.test.ts`                                                                                                                                  |
 | R4 An ambiguous prefix is refused with candidates, never guessed     | `element-refs.test.ts`, `apps/api/src/routes/design-views-route.test.ts`                                                                                |
@@ -840,7 +840,7 @@ Every rule maps to a deterministic test; the spec's rules are numbered here.
 | R8 One line per element, indentation is containment                  | `packages/design-views/src/outline.test.ts`, golden `checkout.outline.txt`                                                                              |
 | R9 Kind words, notations, `es:actor`                                 | `element-refs.test.ts` (kind words)                                                                                                                     |
 | R10 JSON strings, cut 60 / 48 on a word boundary                     | `text.test.ts`                                                                                                                                          |
-| R11 Smallest frame holding the centre                                | `packages/design/src/containment.test.ts`                                                                                                               |
+| R11 Smallest frame holding the centre                                | `../packages/design-model/src/containment.test.ts`                                                                                                      |
 | R12 Arrows on the source line; free ends on their own                | `edges.test.ts`                                                                                                                                         |
 | R13 Reading order                                                    | `reading-order.test.ts`                                                                                                                                 |
 | R14 Content summaries and state attributes                           | `content-summary.test.ts`, `state-attribute.test.ts` (every kind in the table)                                                                          |

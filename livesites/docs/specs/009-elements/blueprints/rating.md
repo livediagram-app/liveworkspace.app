@@ -10,10 +10,10 @@ Scope, by file:
 | -------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------- |
 | `../packages/element-model/src/data-shapes.ts`     | `RATING_MAX`, `RATING_DEFAULT`, `RatingAnim`, `RATING_ANIMS`, `RATING_LOOPING_ANIMS`, `isRatingShape`, `clampRating` |
 | `packages/design/src/element-types.ts`             | `rating`, `ratingAnim`, `ratingAnimSpeed`, `ratingAnimRepeat`                                                        |
-| `packages/design/src/shape-factory.ts`             | Size 200 × 44; seeds `rating` and the amber stroke                                                                   |
-| `packages/design/src/colors.ts`                    | `SELF_PAINTING_SHAPES` membership                                                                                    |
+| `../packages/design-model/src/shape-factory.ts`    | Size 200 × 44; seeds `rating` and the amber stroke                                                                   |
+| `../packages/design-model/src/colors.ts`           | `SELF_PAINTING_SHAPES` membership                                                                                    |
 | `../packages/element-model/src/svg-render-data.ts` | `svgRating`: the export body                                                                                         |
-| `packages/design/src/svg-render-body.ts`           | `svgElementBody`: routes `'rating'` to `svgRating` with the resolved stroke                                          |
+| `../packages/design-model/src/svg-render-body.ts`  | `svgElementBody`: routes `'rating'` to `svgRating` with the resolved stroke                                          |
 
 ## Domain and naming
 
@@ -70,10 +70,10 @@ markup except the accent colour attribute, escaped by `xmlEscape` in the export 
 
 ## Testing
 
-| Rule                                    | Test                                               | File                                             |
-| --------------------------------------- | -------------------------------------------------- | ------------------------------------------------ |
-| `isRatingShape` matches only `'rating'` | rating matches only its own kind                   | `packages/design/src/data-shapes.test.ts`        |
-| Export draws stars                      | draws more than a box and a label for each of them | `packages/design/src/export-consistency.test.ts` |
+| Rule                                    | Test                                               | File                                                      |
+| --------------------------------------- | -------------------------------------------------- | --------------------------------------------------------- |
+| `isRatingShape` matches only `'rating'` | rating matches only its own kind                   | `../packages/design-model/src/data-shapes.test.ts`        |
+| Export draws stars                      | draws more than a box and a label for each of them | `../packages/design-model/src/export-consistency.test.ts` |
 
 ## Constants and configuration
 

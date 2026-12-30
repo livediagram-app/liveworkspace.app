@@ -6,15 +6,15 @@ cited as `Dn`.
 
 Scope, by file:
 
-| File                                           | Role                                                                                          |
-| ---------------------------------------------- | --------------------------------------------------------------------------------------------- |
-| `../packages/element-model/src/data-shapes.ts` | `CODE_LANGUAGES`, `CodeLanguage`, `CODE_MAX_LENGTH`, `isCodeBlockShape`                       |
-| `../packages/model-core/src/code-themes.ts`    | `CodeThemeId`, `CodeTheme`, `CODE_THEMES`, `DEFAULT_CODE_THEME`, `codeTheme`, `isCodeThemeId` |
-| `packages/design/src/element-types.ts`         | `code`, `codeLanguage`, `codeTheme`, `codeWrap`                                               |
-| `packages/design/src/shape-factory.ts`         | Size 320 × 180; seeds `codeLanguage: 'plain'`                                                 |
-| `packages/design/src/colors.ts`                | `supportsColours` false; `SELF_PAINTING_SHAPES` membership                                    |
-| `packages/design/src/validate.ts`              | Snippet length, closed language set, closed scheme ids                                        |
-| `packages/design/src/svg-render-shapes.ts`     | `svgCodeBlockShape`, `wrapLine`: the headless render                                          |
+| File                                                | Role                                                                                          |
+| --------------------------------------------------- | --------------------------------------------------------------------------------------------- |
+| `../packages/element-model/src/data-shapes.ts`      | `CODE_LANGUAGES`, `CodeLanguage`, `CODE_MAX_LENGTH`, `isCodeBlockShape`                       |
+| `../packages/model-core/src/code-themes.ts`         | `CodeThemeId`, `CodeTheme`, `CODE_THEMES`, `DEFAULT_CODE_THEME`, `codeTheme`, `isCodeThemeId` |
+| `packages/design/src/element-types.ts`              | `code`, `codeLanguage`, `codeTheme`, `codeWrap`                                               |
+| `../packages/design-model/src/shape-factory.ts`     | Size 320 × 180; seeds `codeLanguage: 'plain'`                                                 |
+| `../packages/design-model/src/colors.ts`            | `supportsColours` false; `SELF_PAINTING_SHAPES` membership                                    |
+| `../packages/design-model/src/validate.ts`          | Snippet length, closed language set, closed scheme ids                                        |
+| `../packages/design-model/src/svg-render-shapes.ts` | `svgCodeBlockShape`, `wrapLine`: the headless render                                          |
 
 ## Domain and naming
 
@@ -106,17 +106,17 @@ snippet length with no regular expression over the whole input.
 
 ## Testing
 
-| Rule                                            | Test                                               | File                                      |
-| ----------------------------------------------- | -------------------------------------------------- | ----------------------------------------- |
-| Guard matches only `code-block`                 | code block matches only its own kind               | `packages/design/src/data-shapes.test.ts` |
-| Bounded snippet, closed language set            | bounds the code block + checklist fields           | `packages/design/src/validate.test.ts`    |
-| Every scheme complete, unique, default midnight | code themes cases                                  | `packages/design/src/code-themes.test.ts` |
-| Unknown scheme falls back                       | falls back rather than returning undefined         | `packages/design/src/code-themes.test.ts` |
-| Headless render: card, lines, badge             | renders a code block as the dark card + mono lines | `packages/design/src/svg-render.test.ts`  |
-| Headless wraps word-first; off keeps one line   | code block wrapping cases                          | `packages/design/src/code-themes.test.ts` |
-| Tokenizer classes per language                  | none [GE11]                                        |                                           |
-| Degrades to plain until loaded                  | none [GE11]                                        |                                           |
-| Tab inserts two spaces; Save is one undo step   | none [GE11]                                        |                                           |
+| Rule                                            | Test                                               | File                                               |
+| ----------------------------------------------- | -------------------------------------------------- | -------------------------------------------------- |
+| Guard matches only `code-block`                 | code block matches only its own kind               | `../packages/design-model/src/data-shapes.test.ts` |
+| Bounded snippet, closed language set            | bounds the code block + checklist fields           | `../packages/design-model/src/validate.test.ts`    |
+| Every scheme complete, unique, default midnight | code themes cases                                  | `../packages/design-model/src/code-themes.test.ts` |
+| Unknown scheme falls back                       | falls back rather than returning undefined         | `../packages/design-model/src/code-themes.test.ts` |
+| Headless render: card, lines, badge             | renders a code block as the dark card + mono lines | `../packages/design-model/src/svg-render.test.ts`  |
+| Headless wraps word-first; off keeps one line   | code block wrapping cases                          | `../packages/design-model/src/code-themes.test.ts` |
+| Tokenizer classes per language                  | none [GE11]                                        |                                                    |
+| Degrades to plain until loaded                  | none [GE11]                                        |                                                    |
+| Tab inserts two spaces; Save is one undo step   | none [GE11]                                        |                                                    |
 
 ## Constants and configuration
 

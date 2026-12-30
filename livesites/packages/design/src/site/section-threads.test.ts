@@ -1,8 +1,8 @@
 // Comments on a section (docs/specs/030-site/section-comments.md): the thread host, its id and label, detached
 // threads, and that no undo takes a host away.
 import { describe, expect, it } from 'vitest';
-import { graftLiveTabState } from '../comments';
-import { applyParticipantOp } from '../participant-content';
+import { graftLiveTabState } from '../element-types';
+import { applyParticipantOp } from '@liveworkspace/design-model/participant-content';
 import type { Element, Tab } from '../index';
 import {
   defaultSiteTheme,

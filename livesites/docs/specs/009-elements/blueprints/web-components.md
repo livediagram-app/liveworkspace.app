@@ -9,14 +9,14 @@ Scope, by file:
 | File                                              | Role                                                                             |
 | ------------------------------------------------- | -------------------------------------------------------------------------------- |
 | `../packages/element-model/src/web-components.ts` | Vocabulary, bounds, defaults, the pure layouts, `withWebRows`                    |
-| `packages/design/src/shape-factory.ts`            | Default sizes and starting content per kind                                      |
+| `../packages/design-model/src/shape-factory.ts`   | Default sizes and starting content per kind                                      |
 | `../packages/element-model/src/svg-render-web.ts` | `svgWebComponent`, `svgHeroCaption`: the headless render                         |
-| `packages/design/src/themes.ts`                   | `themeColourFields`: accent bars retheme only their stroke                       |
-| `packages/design/src/colors.ts`                   | `defaultTextColor`, `SELF_PAINTING_SHAPES`, `acceptsInlineIcon`, `RADIUS_SHAPES` |
+| `../packages/design-model/src/themes.ts`          | `themeColourFields`: accent bars retheme only their stroke                       |
+| `../packages/design-model/src/colors.ts`          | `defaultTextColor`, `SELF_PAINTING_SHAPES`, `acceptsInlineIcon`, `RADIUS_SHAPES` |
 | `../packages/element-model/src/data-shapes.ts`    | `isSelfDrawingShape`: stat row and process carry no label                        |
-| `packages/design/src/validate.ts`                 | Row, masthead and caption bounds; the legacy `pinned-group` end                  |
+| `../packages/design-model/src/validate.ts`        | Row, masthead and caption bounds; the legacy `pinned-group` end                  |
 | `../packages/element-model/src/legacy-groups.ts`  | `hasLegacyGroups`, `migrateLegacyGroups`                                         |
-| `packages/design/src/stored-elements.ts`          | `migrateStoredElements`: legacy groups, then legacy docks                        |
+| `../packages/design-model/src/stored-elements.ts` | `migrateStoredElements`: legacy groups, then legacy docks                        |
 | `packages/design/src/stored-tab.ts`               | `migrateStoredTab`: every stored-tab entry point runs it                         |
 | `apps/api/src/tab-row.ts`                         | `rowToTab` runs the migration                                                    |
 | `apps/api/src/thumbnail.ts`                       | The thumbnail render runs the migration on the tab it parses                     |
@@ -190,25 +190,25 @@ the input unchanged in the common case.
 
 ## Testing
 
-| Rule                                         | Test                                                             | File                                              |
-| -------------------------------------------- | ---------------------------------------------------------------- | ------------------------------------------------- |
-| One element per component, no `groupId` (I1) | every component builds exactly one element                       | `packages/design/src/web-components.test.ts`      |
-| Colours per family                           | dresses the accent-bar kinds in the accent with white text       | `packages/design/src/web-components.test.ts`      |
-| Hero is an image with a caption              | the hero is an image with a caption card in the accent           | `packages/design/src/web-components.test.ts`      |
-| Bounds (I3)                                  | validation bounds the rows (three cases)                         | `packages/design/src/web-components.test.ts`      |
-| Layouts re-flow (I4)                         | layouts re-flow with the box (four cases)                        | `packages/design/src/web-components.test.ts`      |
-| Accent bar retheme touches only stroke       | an accent bar retheme touches only its stroke                    | `packages/design/src/web-components.test.ts`      |
-| Export draws rows, title once, hero caption  | headless render (three cases)                                    | `packages/design/src/web-components.test.ts`      |
-| `withWebRows` / `appendWebRow`               | row writes (two cases)                                           | `packages/design/src/web-components.test.ts`      |
-| Migration freezes and strips (I2)            | migrateLegacyGroups (five cases)                                 | `packages/design/src/legacy-groups.test.ts`       |
-| Migration pipeline                           | migrateStoredElements (two cases)                                | `packages/design/src/stored-elements.test.ts`     |
-| Tab migration includes the element step      | migrates a retired scheme and retired element fields in one pass | `packages/design/src/stored-tab.test.ts`          |
-| api read migrates                            | freezes a legacy group out of the stored elements                | `apps/api/src/tab-row.test.ts`                    |
-| Offline load runs the tab migration          | migrates a tab saved against a retired scheme on load            | `apps/live/lib/offline/offline-store.test.ts`     |
-| Thumbnail runs the tab migration             | renders the migrated tab, not the colours Charcoal baked         | `apps/api/src/thumbnail.test.ts`                  |
-| Disc glyphs on the cap band in export        | %s centres its disc glyph on its cap band                        | `packages/design/src/svg-cap-band-render.test.ts` |
-| Ring add hidden when full                    | none [GA14]                                                      |                                                   |
-| Export draws the inline icon                 | none [GA2]                                                       |                                                   |
+| Rule                                         | Test                                                             | File                                                       |
+| -------------------------------------------- | ---------------------------------------------------------------- | ---------------------------------------------------------- |
+| One element per component, no `groupId` (I1) | every component builds exactly one element                       | `../packages/design-model/src/web-components.test.ts`      |
+| Colours per family                           | dresses the accent-bar kinds in the accent with white text       | `../packages/design-model/src/web-components.test.ts`      |
+| Hero is an image with a caption              | the hero is an image with a caption card in the accent           | `../packages/design-model/src/web-components.test.ts`      |
+| Bounds (I3)                                  | validation bounds the rows (three cases)                         | `../packages/design-model/src/web-components.test.ts`      |
+| Layouts re-flow (I4)                         | layouts re-flow with the box (four cases)                        | `../packages/design-model/src/web-components.test.ts`      |
+| Accent bar retheme touches only stroke       | an accent bar retheme touches only its stroke                    | `../packages/design-model/src/web-components.test.ts`      |
+| Export draws rows, title once, hero caption  | headless render (three cases)                                    | `../packages/design-model/src/web-components.test.ts`      |
+| `withWebRows` / `appendWebRow`               | row writes (two cases)                                           | `../packages/design-model/src/web-components.test.ts`      |
+| Migration freezes and strips (I2)            | migrateLegacyGroups (five cases)                                 | `../packages/design-model/src/legacy-groups.test.ts`       |
+| Migration pipeline                           | migrateStoredElements (two cases)                                | `../packages/design-model/src/stored-elements.test.ts`     |
+| Tab migration includes the element step      | migrates a retired scheme and retired element fields in one pass | `../packages/design-model/src/stored-tab.test.ts`          |
+| api read migrates                            | freezes a legacy group out of the stored elements                | `apps/api/src/tab-row.test.ts`                             |
+| Offline load runs the tab migration          | migrates a tab saved against a retired scheme on load            | `apps/live/lib/offline/offline-store.test.ts`              |
+| Thumbnail runs the tab migration             | renders the migrated tab, not the colours Charcoal baked         | `apps/api/src/thumbnail.test.ts`                           |
+| Disc glyphs on the cap band in export        | %s centres its disc glyph on its cap band                        | `../packages/design-model/src/svg-cap-band-render.test.ts` |
+| Ring add hidden when full                    | none [GA14]                                                      |                                                            |
+| Export draws the inline icon                 | none [GA2]                                                       |                                                            |
 
 ## Constants and configuration
 

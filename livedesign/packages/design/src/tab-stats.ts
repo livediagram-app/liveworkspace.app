@@ -1,7 +1,7 @@
 // Tab stats (docs/specs/013-workspace/explorer-details-view.md "Where the numbers come from"): what
 // the Explorer's Details view sums over a design, counted the same way by the api (every tab
 // write, the backfill) and by the browser (designs saved only in this browser).
-import { opensInOf, type EditorMode } from './editor-mode';
+import { opensInOf, type EditorMode } from '@liveworkspace/design-model/editor-mode';
 
 export type TabStats = {
   mode: EditorMode;

@@ -182,7 +182,7 @@ the shapes it knows. So the room checks every element an Editor's op carries bef
 `tab` op's tab, and the element of an `el` add or update (`judgeRoomElementOp` in
 `@liveworkspace/api-kit/room-element-ops`, bound to this product's validator in `apps/api/src/room-element-rules.ts`).
 It judges an element as the tab save does, migrated first (`migrateIncomingTab`, `migrateIncomingElements`), then by
-`elementValidationIssue` (`packages/design/src/validate.ts`). It relays the op as it was sent, since every receiver runs the
+`elementValidationIssue` (`../packages/design-model/src/validate.ts`). It relays the op as it was sent, since every receiver runs the
 same migrations.
 
 - Whatever its kind, an element needs an `id` (a non-empty string) and a `type` (a string). A tab's element ids are

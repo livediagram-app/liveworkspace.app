@@ -645,7 +645,7 @@ type ElementLink =
   top-down (livediagram has it). Nothing a site stores is isometric, so nothing migrates.
 - **The Isometric background pattern**: the shared `BackgroundPattern` (`@liveworkspace/model-core/basics`) does
   not list it, so the api's OpenAPI `BackgroundPattern` enum does not either. The **Studio** look wears Crosshatch.
-  - **A tab saved wearing Isometric opens in Crosshatch.** `packages/design/src/retired-patterns.ts` names the value
+  - **A tab saved wearing Isometric opens in Crosshatch.** `../packages/design-model/src/retired-patterns.ts` names the value
     (`RETIRED_PATTERNS`, `isometric` to `crosshatch`) and binds it with the generic `bindRetiredPatterns`
     (`@liveworkspace/model-core/retired-patterns`), so the product's `isBackgroundPattern` refuses it, and
     `migrateRetiredPattern` (run by `migrateStoredTab`, so by every stored and incoming tab) moves the tab onto

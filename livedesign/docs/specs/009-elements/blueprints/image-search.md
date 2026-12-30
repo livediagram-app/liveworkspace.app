@@ -9,9 +9,9 @@ Scope, by file:
 
 | File                                                                        | Role                                                                    |
 | --------------------------------------------------------------------------- | ----------------------------------------------------------------------- |
-| `packages/design/src/image-credit.ts`                                       | `ImageCredit`, its two limits, `isCreditUrl`, `isImageCredit`           |
+| `../packages/design-model/src/image-credit.ts`                              | `ImageCredit`, its two limits, `isCreditUrl`, `isImageCredit`           |
 | `packages/design/src/element-types.ts`                                      | `ImageElement.credit`                                                   |
-| `packages/design/src/validate.ts`                                           | Image branch calls `isImageCredit` on `credit`                          |
+| `../packages/design-model/src/validate.ts`                                  | Image branch calls `isImageCredit` on `credit`                          |
 | `apps/live/lib/upload-image.ts`                                             | `PickedImage`: what every picker tab hands back                         |
 | `../packages/workbench/src/lib/image-search/openverse.ts`                   | Pure: `openverseSearchUrl`, `parseOpenverseSearch`, `creditFor`         |
 | `../packages/workbench/src/lib/image-search/search.ts`                      | `searchOpenverse`: one page over an injected `fetch`, typed errors      |
@@ -261,7 +261,7 @@ dropped as stale sends nothing.
 | Stages: downloading, saving; again for the thumbnail         | `../packages/workbench/src/lib/image-search/pick.test.ts`        |
 | Placeholders while searching; a tile's until it loads        | `apps/live/components/panels/ImageSearchPane.test.tsx`           |
 | Picked tile busy, stage copy, others disabled, hand-off      | `apps/live/components/panels/ImageSearchPane.test.tsx`           |
-| `credit` validation accepts good, rejects bad text / URLs    | `packages/design/src/validate.test.ts`                           |
+| `credit` validation accepts good, rejects bad text / URLs    | `../packages/design-model/src/validate.test.ts`                  |
 | Search tab end to end                                        | Browser verification (no e2e: external network)                  |
 
 ## Constants and configuration

@@ -10,7 +10,7 @@ Scope, by file:
 | File                                                     | Role                                                                                      |
 | -------------------------------------------------------- | ----------------------------------------------------------------------------------------- |
 | `packages/api-schema/src/site-views.ts`                  | View names, query parameters, JSON wire types, the retired element views and their words  |
-| `packages/design/src/element-refs.ts`                    | Refs over element ids, shared with every product (`@liveworkspace/element-model`)         |
+| `../packages/design-model/src/element-refs.ts`           | Refs over element ids, shared with every product (`@liveworkspace/element-model`)         |
 | `packages/site-views/src/model.ts`, `header.ts`          | `buildViewModel`, `headerFactsOf`: a tab's threads, its site's counts, its older elements |
 | `packages/site-views/src/comments.ts`, `overview.ts`     | The two api-served views                                                                  |
 | `packages/site-views/src/site-view.ts`                   | `siteView` ([Sites for agents](../site-for-agents.md#the-site-view))                      |
@@ -61,7 +61,7 @@ Both api doors are `guest-or-account`, token-usable and gated exactly like the p
 
 | Spec rule                                                  | Test                                                                              |
 | ---------------------------------------------------------- | --------------------------------------------------------------------------------- |
-| Refs and slug ids                                          | `packages/design/src/element-refs.test.ts`                                        |
+| Refs and slug ids                                          | `../packages/design-model/src/element-refs.test.ts`                               |
 | Header: site counts, older elements, thread hosts left out | `packages/site-views/src/header.test.ts`, `model.test.ts`                         |
 | Comments: open, resolved, `all`, budget                    | `packages/site-views/src/comments.test.ts`                                        |
 | Overview: lines, ages, out of scope                        | `packages/site-views/src/overview.test.ts`                                        |

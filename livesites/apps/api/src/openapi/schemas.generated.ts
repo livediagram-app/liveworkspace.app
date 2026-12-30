@@ -3032,6 +3032,7 @@ export const COMPONENT_SCHEMAS: ComponentSchemas = {
       },
       {
         "additionalProperties": false,
+        "description": "A link to another site, its name cached so the picker and the badge show it without a round-trip.",
         "properties": {
           "kind": {
             "const": "site",
@@ -3355,7 +3356,7 @@ export const COMPONENT_SCHEMAS: ComponentSchemas = {
         "type": "number"
       },
       "packedPoints": {
-        "description": "The stroke's points, normalised into its box, and a pen's pressure at each when it reported one, packed into one block: base64 of a version byte, a flags byte and a little-endian record per point (x u16, y u16, optional pressure u8). See docs/specs/006-site/stroke-points.md.",
+        "description": "The stroke's points, normalised into its box, and a pen's pressure at each when it reported one, packed into one block: base64 of a version byte, a flags byte and a little-endian record per point (x u16, y u16, optional pressure u8). See stroke-points.md.",
         "format": "byte",
         "type": "string"
       },
@@ -4758,6 +4759,7 @@ export const COMPONENT_SCHEMAS: ComponentSchemas = {
   },
   "Page": {
     "additionalProperties": false,
+    "description": "A page.",
     "properties": {
       "background": {
         "$ref": "#/components/schemas/PageBackground"
@@ -9052,9 +9054,9 @@ export const COMPONENT_SCHEMAS: ComponentSchemas = {
       }
     },
     "required": [
+      "elements",
       "id",
-      "name",
-      "elements"
+      "name"
     ],
     "type": "object"
   },

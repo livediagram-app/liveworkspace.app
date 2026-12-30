@@ -5,18 +5,18 @@ Defaults applied where the spec is silent are ledgered in [DEFAULTS.md](DEFAULTS
 
 Scope, by file:
 
-| File                                                 | Role                                                                                                         |
-| ---------------------------------------------------- | ------------------------------------------------------------------------------------------------------------ |
-| `../packages/element-model/src/sankey-model.ts`      | Types, option lists, bounds, `SANKEY_DEFAULT_FLOWS`, `sankeyGraph`, name/number formatting, node-style edits |
-| `../packages/element-model/src/sankey-layout.ts`     | `sankeyLayout`: columns, scale, relaxation, band stacking, `sankeyBandPath`, `sankeyCentrePath`              |
-| `../packages/element-model/src/sankey-frame.ts`      | `sankeyFrame`: colours, band paint, labels and their collisions, summary, readouts                           |
-| `../packages/element-model/src/sankey-text.ts`       | `parseSankeyText`, `sankeyFlowsToText`, `readSankeyNumber`                                                   |
-| `../packages/element-model/src/svg-render-sankey.ts` | `svgSankey`: the export                                                                                      |
-| `packages/design/src/shape-kind.ts`, `validate.ts`   | `'sankey'` in `ShapeKind` and `SHAPE_KINDS`                                                                  |
-| `packages/design/src/validate-shape.ts`              | Field checks                                                                                                 |
-| `packages/design/src/shape-factory.ts`               | Default size and starter flows                                                                               |
-| `../packages/element-model/src/data-shapes.ts`       | `isSelfDrawingShape` membership, `takesChartPalette`                                                         |
-| `packages/design/src/colors.ts`                      | `SELF_PAINTING_SHAPES` member                                                                                |
+| File                                                        | Role                                                                                                         |
+| ----------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------ |
+| `../packages/element-model/src/sankey-model.ts`             | Types, option lists, bounds, `SANKEY_DEFAULT_FLOWS`, `sankeyGraph`, name/number formatting, node-style edits |
+| `../packages/element-model/src/sankey-layout.ts`            | `sankeyLayout`: columns, scale, relaxation, band stacking, `sankeyBandPath`, `sankeyCentrePath`              |
+| `../packages/element-model/src/sankey-frame.ts`             | `sankeyFrame`: colours, band paint, labels and their collisions, summary, readouts                           |
+| `../packages/element-model/src/sankey-text.ts`              | `parseSankeyText`, `sankeyFlowsToText`, `readSankeyNumber`                                                   |
+| `../packages/element-model/src/svg-render-sankey.ts`        | `svgSankey`: the export                                                                                      |
+| `../packages/design-model/src/shape-kind.ts`, `validate.ts` | `'sankey'` in `ShapeKind` and `SHAPE_KINDS`                                                                  |
+| `../packages/design-model/src/validate-shape.ts`            | Field checks                                                                                                 |
+| `../packages/design-model/src/shape-factory.ts`             | Default size and starter flows                                                                               |
+| `../packages/element-model/src/data-shapes.ts`              | `isSelfDrawingShape` membership, `takesChartPalette`                                                         |
+| `../packages/design-model/src/colors.ts`                    | `SELF_PAINTING_SHAPES` member                                                                                |
 
 ## Domain and naming
 
@@ -134,10 +134,10 @@ as unread without being scanned. A test bounds hostile 5,000-character lines at 
 | Graph, set-aside reasons, caps, loops                             | `../packages/element-model/src/sankey.test.ts`                     |
 | Columns, scale, stacking, no crossing, worst-case budget          | `sankey.test.ts`                                                   |
 | Text formats, round trip                                          | `sankey.test.ts`                                                   |
-| Labels, collisions, colours, readouts, summary                    | `packages/design/src/sankey-render.test.ts`                        |
+| Labels, collisions, colours, readouts, summary                    | `../packages/design-model/src/sankey-render.test.ts`               |
 | Export, validation, agent input, node edits                       | `sankey-render.test.ts`                                            |
 | Every kind renders / validates / sizes                            | `svg-render-coverage`, `shape-factory`, `export-consistency` tests |
-| Leftovers: drawn flows, paint, readout, merge, export, validation | `packages/design/src/sankey-render.test.ts`                        |
+| Leftovers: drawn flows, paint, readout, merge, export, validation | `../packages/design-model/src/sankey-render.test.ts`               |
 
 ## Constants and configuration
 

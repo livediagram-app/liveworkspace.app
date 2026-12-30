@@ -1,7 +1,7 @@
 // A section's comment host is never drawn (docs/specs/006-site/site-snapshots.md "Site tabs").
 import { describe, expect, it } from 'vitest';
 import type { Element, Tab } from './index';
-import { createShape } from './factories';
+import { createShape } from '@liveworkspace/design-model/factories';
 import { renderElementsToSvg } from './svg-render';
 import { sectionThreadId } from './site/section-threads';
 

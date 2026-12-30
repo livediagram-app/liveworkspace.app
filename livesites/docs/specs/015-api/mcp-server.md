@@ -597,7 +597,7 @@ refused by the input check, naming the ids there are, as `create_site` refuses o
 every tab of the site is restyled, in tab order. `create_site` sets the tab's theme and finish;
 this is how a tab's own theme changes later (the site's look is its Theme, `change_site`'s).
 
-- **Theme** lands exactly as the editor's theme pick does (`tabWithTheme`, `packages/design/src/tab-theme-apply.ts`):
+- **Theme** lands exactly as the editor's theme pick does (`tabWithTheme`, `../packages/design-model/src/tab-theme-apply.ts`):
   each colour still on the old theme's takes the new theme's, a colour someone chose stays (arrows included), the
   backdrop and the pages' theme fills follow, and the tab's own Element Colours choice (Keep as They Are) is kept. It
   is painted in the light half, as every agent's change is; each viewer sees their own half.

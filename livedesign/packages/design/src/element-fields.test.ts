@@ -1,6 +1,9 @@
 import { describe, expect, it } from 'vitest';
-import { ELEMENT_FIELD_NAMES, isElementFieldName } from './element-fields';
-import { ELEMENT_TYPES } from './validate';
+import {
+  ELEMENT_FIELD_NAMES,
+  isElementFieldName,
+} from '@liveworkspace/design-model/element-fields';
+import { ELEMENT_TYPES } from '@liveworkspace/design-model/validate';
 
 // docs/specs/024-agents/blueprints/edit-operations.md "Fields and values": a `set` names a stored
 // field of the element's type. The compile-time check in element-fields.ts keeps every list

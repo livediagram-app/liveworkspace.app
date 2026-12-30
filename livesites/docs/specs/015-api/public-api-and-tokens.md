@@ -361,7 +361,7 @@ Opening the API magnifies the cost of weak input handling, so the validation
 hardening landed first:
 
 - **Structural schema validation**: `isValidElement` / `isValidTab`
-  (`packages/design/src/validate.ts`) vet the element/tab discriminant,
+  (`../packages/design-model/src/validate.ts`) vet the element/tab discriminant,
   required fields, endpoints, array bounds + unique ids. The site routes run
   incoming tabs (create-seed + tab PUT) through `isValidTab` and reject
   malformed trees with `400`.

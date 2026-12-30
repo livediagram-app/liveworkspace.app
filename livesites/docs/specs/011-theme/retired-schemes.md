@@ -55,7 +55,7 @@ element's colour, though Jewel's canvas and element fill were one colour).
 
 UML left this product's catalogue (owner, 2026-11-12, Work Item 696): its colour per shape kind is a diagram notation,
 which livediagram keeps. Its definition stays in the shared catalogue data (`@liveworkspace/element-model/themes-data`)
-for livediagram, and this product's `THEMES` (`packages/design/src/themes-data.ts`, bound to the
+for livediagram, and this product's `THEMES` (`../packages/design-model/src/themes-data.ts`, bound to the
 shared `@liveworkspace/element-model/retired-uml`) leaves it out, so no theme picker,
 Mashup or agent schema offers it.
 

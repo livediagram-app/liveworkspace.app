@@ -332,6 +332,9 @@ importers:
       '@liveworkspace/community-ui':
         specifier: workspace:*
         version: link:../../../packages/community-ui
+      '@liveworkspace/design-model':
+        specifier: workspace:^
+        version: link:../../../packages/design-model
       '@liveworkspace/element-model':
         specifier: workspace:^
         version: link:../../../packages/element-model
@@ -809,18 +812,15 @@ importers:
       '@liveworkspace/automations':
         specifier: workspace:^
         version: link:../../../packages/automations
+      '@liveworkspace/design-model':
+        specifier: workspace:*
+        version: link:../../../packages/design-model
       '@liveworkspace/element-model':
         specifier: workspace:*
         version: link:../../../packages/element-model
-      '@liveworkspace/icons':
-        specifier: workspace:*
-        version: link:../../../packages/icons
       '@liveworkspace/model-core':
         specifier: workspace:*
         version: link:../../../packages/model-core
-      '@liveworkspace/page-background':
-        specifier: workspace:*
-        version: link:../../../packages/page-background
     devDependencies:
       '@liveworkspace/oxlint-config':
         specifier: workspace:*
@@ -7406,6 +7406,9 @@ importers:
       '@liveworkspace/connected-content':
         specifier: workspace:^
         version: link:../../../packages/connected-content
+      '@liveworkspace/design-model':
+        specifier: workspace:^
+        version: link:../../../packages/design-model
       '@liveworkspace/element-model':
         specifier: workspace:^
         version: link:../../../packages/element-model
@@ -7859,6 +7862,9 @@ importers:
       '@liveworkspace/connected-content':
         specifier: workspace:^
         version: link:../../../packages/connected-content
+      '@liveworkspace/design-model':
+        specifier: workspace:*
+        version: link:../../../packages/design-model
       '@liveworkspace/element-model':
         specifier: workspace:*
         version: link:../../../packages/element-model
@@ -10569,6 +10575,43 @@ importers:
         version: 5.1.2(patch_hash=qv7l5sjtokgnzo5gyvjojbq52q)(@opentelemetry/api@1.10.0)(@types/node@26.6.12)(@vitest/coverage-v8@5.1.2)(jsdom@31.3.0(@noble/hashes@2.4.0))(vite@8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.16))
 
   packages/data-export:
+    devDependencies:
+      '@liveworkspace/oxlint-config':
+        specifier: workspace:*
+        version: link:../oxlint-config
+      '@liveworkspace/vitest-config':
+        specifier: workspace:*
+        version: link:../vitest-config
+      '@types/node':
+        specifier: ^26.6.11
+        version: 26.6.12
+      '@vitest/coverage-v8':
+        specifier: ^5.1.2
+        version: 5.1.2(vitest@5.1.2)
+      oxlint:
+        specifier: ^1.98.0
+        version: 1.98.0(oxlint-tsgolint@7.1.2000)
+      typescript:
+        specifier: ^7.1.2
+        version: 7.1.2
+      vitest:
+        specifier: ^5.0.1
+        version: 5.1.2(patch_hash=qv7l5sjtokgnzo5gyvjojbq52q)(@opentelemetry/api@1.10.0)(@types/node@26.6.12)(@vitest/coverage-v8@5.1.2)(jsdom@31.3.0(@noble/hashes@2.4.0))(vite@8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.16))
+
+  packages/design-model:
+    dependencies:
+      '@liveworkspace/element-model':
+        specifier: workspace:*
+        version: link:../element-model
+      '@liveworkspace/icons':
+        specifier: workspace:*
+        version: link:../icons
+      '@liveworkspace/model-core':
+        specifier: workspace:*
+        version: link:../model-core
+      '@liveworkspace/page-background':
+        specifier: workspace:*
+        version: link:../page-background
     devDependencies:
       '@liveworkspace/oxlint-config':
         specifier: workspace:*

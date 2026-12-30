@@ -4,9 +4,9 @@ Derived from [Components](../components.md). Defaults in [DEFAULTS.md](DEFAULTS.
 
 | File                                                  | Role                                                                                |
 | ----------------------------------------------------- | ----------------------------------------------------------------------------------- |
-| `packages/design/src/components.ts`                   | Types, constants, `isInstance`, `mayGoInComponent`, names, refs                     |
-| `packages/design/src/component-resolve.ts`            | `resolveInstance`, `expandInstances`, override targets                              |
-| `packages/design/src/component-validate.ts`           | `isValidCanvasComponent`, `isValidComponentPatch`, instance and member field checks |
+| `../packages/design-model/src/components.ts`          | Types, constants, `isInstance`, `mayGoInComponent`, names, refs                     |
+| `../packages/design-model/src/component-resolve.ts`   | `resolveInstance`, `expandInstances`, override targets                              |
+| `../packages/design-model/src/component-validate.ts`  | `isValidCanvasComponent`, `isValidComponentPatch`, instance and member field checks |
 | `packages/api-schema/src/room-messages.ts`            | `component` joins `SYSTEM_OP_KINDS`; `ComponentRoomOp`                              |
 | `apps/api/src/site-room/site-schema.ts`               | Step adding `components` and `component_refs`                                       |
 | `apps/api/src/db/components.ts`                       | Reads, writes, refs statements                                                      |
@@ -17,7 +17,7 @@ Derived from [Components](../components.md). Defaults in [DEFAULTS.md](DEFAULTS.
 | `apps/api/src/component-redact.ts`                    | A main as a reader may see it (Community, comment author ids)                       |
 | `apps/api/src/site-room/site-content.ts`              | A copy carries the library (`SiteCopy.components`)                                  |
 | `packages/design/src/site-envelope.ts`                | The Drive file carries the library (`design.components`)                            |
-| `packages/design/src/participant-content.ts`          | A Participant never adds, changes or takes on an instance or component field        |
+| `../packages/design-model/src/participant-content.ts` | A Participant never adds, changes or takes on an instance or component field        |
 | `apps/api/src/thumbnail.ts`                           | Expands instances with the stored library before drawing                            |
 | `apps/live/lib/export-tab.ts`, `export-tab-canvas.ts` | `renderTabToSvg` / `renderTabToCanvas` expand instances first                       |
 | `apps/api/src/routes/component-routes.ts`             | An agent's write is refused `elements_retired`                                      |
@@ -226,21 +226,21 @@ CREATE INDEX IF NOT EXISTS component_refs_component ON component_refs (component
 
 ## Testing
 
-| Rule                                                   | Test                                                         |
-| ------------------------------------------------------ | ------------------------------------------------------------ |
-| Resolve scales, re-ids, applies overrides              | `packages/design/src/component-resolve.test.ts`              |
-| Expand keeps anchors, drops sessions, draws missing    | `component-resolve.test.ts`                                  |
-| Validation of mains, patches and instance fields       | `component-validate.test.ts`                                 |
-| Linear expand on 30 screens                            | `components.perf.test.ts`                                    |
-| Routes: roles, scope, caps, merge per element, op sent | `apps/api/src/routes/component-routes.test.ts`               |
-| Refs kept on tab writes; copy carries the library      | `apps/api/src/db/components.test.ts`                         |
-| Shared tab carries mains, later wins                   | `site-room/component-share.test.ts`, `site-room-store`       |
-| Room sequences the op; scope filters it                | `apps/api/src/site-room.test.ts`, `room-scope.test.ts`       |
-| Participant never touches a component                  | `packages/design/src/participant-content.leak.test.ts`       |
-| Thumbnail and tab render draw instances                | `apps/api/src/thumbnail.test.ts`, `tab-render-route.test.ts` |
-| Drive file carries the library                         | `site-envelope.test.ts`, `routes/internal-file.test.ts`      |
-| Exports expand instances                               | `apps/live/lib/export-tab.test.ts`                           |
-| Agents read and write instances                        | `packages/site-views`, `packages/agent-verbs` tests          |
+| Rule                                                   | Test                                                            |
+| ------------------------------------------------------ | --------------------------------------------------------------- |
+| Resolve scales, re-ids, applies overrides              | `../packages/design-model/src/component-resolve.test.ts`        |
+| Expand keeps anchors, drops sessions, draws missing    | `component-resolve.test.ts`                                     |
+| Validation of mains, patches and instance fields       | `component-validate.test.ts`                                    |
+| Linear expand on 30 screens                            | `components.perf.test.ts`                                       |
+| Routes: roles, scope, caps, merge per element, op sent | `apps/api/src/routes/component-routes.test.ts`                  |
+| Refs kept on tab writes; copy carries the library      | `apps/api/src/db/components.test.ts`                            |
+| Shared tab carries mains, later wins                   | `site-room/component-share.test.ts`, `site-room-store`          |
+| Room sequences the op; scope filters it                | `apps/api/src/site-room.test.ts`, `room-scope.test.ts`          |
+| Participant never touches a component                  | `../packages/design-model/src/participant-content.leak.test.ts` |
+| Thumbnail and tab render draw instances                | `apps/api/src/thumbnail.test.ts`, `tab-render-route.test.ts`    |
+| Drive file carries the library                         | `site-envelope.test.ts`, `routes/internal-file.test.ts`         |
+| Exports expand instances                               | `apps/live/lib/export-tab.test.ts`                              |
+| Agents read and write instances                        | `packages/site-views`, `packages/agent-verbs` tests             |
 
 ## Constants and configuration
 

@@ -8,7 +8,7 @@ Derived from [Concept graphics](../concept-graphics.md). Defaults in [DEFAULTS.m
 | `../packages/element-model/src/web-components.ts`                             | `conceptRows` in `WebRows`; `withWebRows`, `appendWebRow`, `canAppendWebRow` |
 | `../packages/element-model/src/svg-render-concept.ts`                         | `svgConcept`: the headless body (rest frame)                                 |
 | `../packages/element-model/src/concept-timeline.ts`, `svg-render-timeline.ts` | The Timeline's `timelineLayout` and its export (`svgTimeline`)               |
-| `packages/design/src/shape-variants.ts`                                       | `pyramid` + `funnel` / `inverted` variants                                   |
+| `../packages/design-model/src/shape-variants.ts`                              | `pyramid` + `funnel` / `inverted` variants                                   |
 | `../packages/workbench/src/lib/move-row.ts`                                   | `moveRow`, shared by the Rows editor and the stage bar                       |
 
 ## Domain and naming
@@ -165,7 +165,7 @@ element is still.
 
 | Rule                                           | Test file                                                                                    |
 | ---------------------------------------------- | -------------------------------------------------------------------------------------------- |
-| Bounds (I1), ramp, layouts per kind (I2)       | `packages/design/src/concept.test.ts`                                                        |
+| Bounds (I1), ramp, layouts per kind (I2)       | `../packages/design-model/src/concept.test.ts`                                               |
 | Writes, anims offered (I3), validation         | same                                                                                         |
 | Export draws rows, notes, arcs                 | same                                                                                         |
 | Timeline layout, export, rail migration        | `../packages/element-model/src/concept-timeline.test.ts`, `concept-timeline-element.test.ts` |

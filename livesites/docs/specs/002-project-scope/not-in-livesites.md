@@ -32,7 +32,7 @@ it kept and why, so nobody puts a cut feature back by accident and nobody cuts a
   separate app.
 - **The watch blank.** A site has three breakpoints, Desktop, Tablet and Phone, plus a laptop frame for a desktop
   page shown narrower, so Start With offers no watch page. The watch frame stays in the page model
-  (`packages/design/src/wireframe-device.ts`) for stored tabs.
+  (`../packages/design-model/src/wireframe-device.ts`) for stored tabs.
 - **Their surface everywhere else.** The photo, 3D model and logo page specs, tours,
   start cards, palette categories, settings, e2e specs, agent verbs, MCP and CLI descriptions, page kinds in the edit
   operations (`PageKind` is `'wireframe'` alone) and the marketing site's logo, photo and model scenes, art, FAQ

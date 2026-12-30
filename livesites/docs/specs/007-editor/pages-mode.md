@@ -9,7 +9,7 @@ snapping to it, and exporting it.
 
 ## One mode
 
-The mode stays a named value (`EditorMode`, `packages/design/src/editor-mode.ts`) whose only id is
+The mode stays a named value (`EditorMode`, `../packages/design-model/src/editor-mode.ts`) whose only id is
 `pages`, so the places that name a mode (a tab's `opensIn`, a `/new?mode=` link, an `opens-in:` Explorer
 filter) read through one function. A stored mode from livediagram (`diagram`, `draw`, `workshop`, `plan`
 and Pages' older names, `illustrate` and `infographic`) reads as Pages (`parseEditorMode`); anything else
@@ -147,7 +147,7 @@ from then on.
 (`Tab.newPageBackground`, set in [Tab Style](../011-theme/canvas-and-theme-dialog.md) "New Page Background"): a
 fill and a pattern, never a picture, or `{}` for the plain paper. With one, a new page (added, added like another, or
 the first page as its kind is chosen, unless it already wears one) starts on it rather than on the page before's. Absent, the carry-over above. Read via `newPageBackgroundOf`
-(`packages/design/src/tab-new-page-background.ts`). It rides the tab like any tab setting, so no storage changes.
+(`../packages/design-model/src/tab-new-page-background.ts`). It rides the tab like any tab setting, so no storage changes.
 
 **A new page's background.** A new page with nothing to carry over starts on the plain paper, and a
 template that comes with content keeps the paper it was designed on. Every path that makes a page
