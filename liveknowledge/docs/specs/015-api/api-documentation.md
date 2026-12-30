@@ -106,7 +106,8 @@ All under `apps/api/src/openapi/` unless noted:
 - **`routes/openapi.ts`**: `handleOpenapi`, dispatched from `index.ts` on the
   `openapi.json` segment. GET only, public, `Cache-Control: public, max-age=3600`,
   memoised once per isolate.
-- **`route-parity.test.ts`** + **`dispatch-probe.ts`**: the `(method,
+- **`route-parity.test.ts`** (over the monorepo's `@liveworkspace/api-core/testing/route-parity-suite` and
+  `dispatch-probe`, which also reads the shared routes an app binds): the `(method,
 path-template)` parity described under "Drift test", run in the api worker's
   Node test env against `index.ts`'s default export.
 - **`manifest.test.ts`**: the remaining guards: (1) the manifest's segment set
