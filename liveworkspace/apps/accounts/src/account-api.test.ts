@@ -537,23 +537,6 @@ describe('the account API, for the apps', () => {
     expect((await internal('/sightings', { userId: 'user_ada' }, NO_APP)).status).toBe(403);
   });
 
-  it('says how the session was signed in to when one is named, and never fails the sighting over it', async () => {
-    const seen = async (sessionId: unknown) =>
-      (await internal('/sightings', { userId: 'user_ada', sessionId })).json();
-    expect(await seen('sess_nobody')).toEqual({ first: true, method: 'Unknown' });
-    for (const odd of ['', 7, null, 'x'.repeat(101)])
-      expect(await seen(odd)).toEqual({ first: false });
-    const { prepare } = env.AUTH_DB;
-    vi.spyOn(env.AUTH_DB, 'prepare').mockImplementation((query: string) => {
-      if (query.includes('LEFT JOIN verification')) throw new Error('down');
-      return prepare.call(env.AUTH_DB, query);
-    });
-    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
-    expect(await seen('sess_ada')).toEqual({ first: false, method: 'Unknown' });
-    expect(warn.mock.calls).toEqual([['[sign-in-method] not read']]);
-    vi.restoreAllMocks();
-  });
-
   it('takes activity for an account, and ignores a guest', async () => {
     await env.AUTH_DB.prepare('INSERT INTO email_lifecycle (user_id, created_at) VALUES (?, 1)')
       .bind('user_ada')

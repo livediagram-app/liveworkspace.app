@@ -11,7 +11,7 @@ import { handoffPlugin, type HandoffPluginConfig } from './handoff.ts';
 import { GITHUB_SCOPES, githubUserInfo } from './github-sign-in.ts';
 import { newUserId } from './ids.ts';
 import { ADMIN_HEADER, sameSecret } from './secrets.ts';
-import { methodOfRoute, type RouteOfSession, type SignInNote } from './sign-in-method.ts';
+import { countNewAccount, countSignIn, type SignInCount } from './sign-in-method.ts';
 import { cleanText } from '@liveworkspace/api-kit/typed-text';
 import { wwwTwin } from '@liveworkspace/sites/www';
 
@@ -84,9 +84,10 @@ interface AuthConfig {
   // Telling the index when a guest signs in (guests.ts). Left out where there is no index, as when
   // generating the schema.
   guestMerge?: Omit<MergeConfig, 'secret'>;
-  // A sign-in just made a session: how, and through which OAuth client (sign-in-method.ts). It only takes note, in
-  // memory: nothing here is waited on, and a failure never reaches the sign-in. Left out where there is no database.
-  onSession?: (session: { id: string }, how: SignInNote) => void;
+  // An account was just made, or someone signed in to one: how, and through which OAuth client (sign-in-method.ts). It
+  // only adds to a list in memory: nothing here is waited on, and a failure never reaches the sign-in. Left out where
+  // nothing is counted.
+  onSignIn?: (what: SignInCount) => void;
   // A new account starts its onboarding series (lifecycle.ts), told which OAuth client the sign-up came
   // through (null for one on liveworkspace.app itself). Left out where there is no database, as when
   // generating the schema. A failure is logged and never fails the sign-up.
@@ -97,6 +98,7 @@ interface AuthConfig {
 }
 
 export function authOptions(config: AuthConfig, database: BetterAuthOptions['database']) {
+  const counting = { count: config.onSignIn, clientId: signUpClientId };
   return {
     appName: 'liveworkspace',
     baseURL: config.baseUrl,
@@ -164,7 +166,8 @@ export function authOptions(config: AuthConfig, database: BetterAuthOptions['dat
       user: {
         create: {
           before: async (user) => ({ data: withNames(user) }),
-          after: async (user) => {
+          after: async (user, ctx) => {
+            await countNewAccount(counting, user, ctx);
             if (!config.onUserCreated) return;
             await signUpClientId()
               .then((clientId) => config.onUserCreated?.(user, { clientId }))
@@ -199,7 +202,7 @@ export function authOptions(config: AuthConfig, database: BetterAuthOptions['dat
       session: {
         create: {
           after: async (session, ctx) => {
-            await noteSession(config, session, ctx);
+            await countSignIn(counting, session, ctx);
             if (!config.guestMerge) return;
             await mergeGuestOnSignIn(
               { ...config.guestMerge, secret: config.secret },
@@ -307,20 +310,6 @@ function twinOrigin(baseUrl: string): string[] {
   }
   const twin = wwwTwin(origin);
   return twin ? [twin] : [];
-}
-
-// How a new session was signed in to, for counting. Never throws, and reads nothing but the request already in hand.
-async function noteSession(
-  config: AuthConfig,
-  session: { id: string },
-  ctx: RouteOfSession,
-): Promise<void> {
-  if (!config.onSession) return;
-  try {
-    config.onSession(session, { method: methodOfRoute(ctx), clientId: await signUpClientId() });
-  } catch {
-    console.warn('[sign-in-method] not noted');
-  }
 }
 
 type AccountRow = { userId?: unknown; providerId?: unknown; idToken?: unknown };

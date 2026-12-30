@@ -57,7 +57,6 @@ import { tellTokenCreated } from '../token-created.ts';
 import { readAiOff } from '../ai-keys/ai-off.ts';
 import { readMemberTeamAiOff, readTeamAiOff } from '../ai-keys/no-ai-scopes.ts';
 import { pushInternal } from '../push/routes.ts';
-import { takeSignInMethod } from '../sign-in-method.ts';
 import { handleWorkbenchInternal } from '../workbench/internal.ts';
 import { tokenBySecret, endTokenWorkbench } from '../workbench/revoke.ts';
 import { tellAssistantRevoked } from '../assistant-revoked.ts';
@@ -314,13 +313,10 @@ export async function handleInternal(
   // sign-up, and, given the session its tokens came from, how the person signed in (sign-in-method.ts). The app is
   // the client's own.
   if (route === 'POST sightings') {
-    const { userId, sessionId } = await readBody(request);
+    const { userId } = await readBody(request);
     if (typeof userId !== 'string' || !USER_ID.test(userId)) return error(400, 'invalid_user');
     if (!client.app) return error(403, 'client_has_no_app');
-    const first = await recordSighting(db, userId, client.app);
-    if (typeof sessionId !== 'string' || !sessionId || sessionId.length > 100)
-      return json({ first });
-    return json({ first, method: await takeSignInMethod(db, { sessionId, userId, clientId }) });
+    return json({ first: await recordSighting(db, userId, client.app) });
   }
 
   // A one-time milestone email of this app's, claimed before it is sent.

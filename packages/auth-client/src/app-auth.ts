@@ -135,15 +135,9 @@ export type AppAuthOptions<Env extends AppAuthEnv> = {
   clientRateKey: (request: Request) => string;
   // Session·SignedUp / SignedIn (docs/specs/017-telemetry/telemetry.md), counted once per completed sign-in. The
   // callback's request goes with it, whose `lw_first_touch` cookie says where a sign-up came from
-  // (liveworkspace/docs/specs/008-telemetry/telemetry.md "Where sign-ups come from"), and the liveworkspace session
-  // the tokens came from, which says how they signed in ("How people sign in"). It never holds up or fails the
-  // sign-in, whatever it does.
-  reportSignIn: (
-    env: Env,
-    userId: string,
-    request: Request,
-    sessionId: string | null,
-  ) => Promise<unknown>;
+  // (liveworkspace/docs/specs/008-telemetry/telemetry.md "Where sign-ups come from"). It never holds up or
+  // fails the sign-in, whatever it does.
+  reportSignIn: (env: Env, userId: string, request: Request) => Promise<unknown>;
 };
 
 export function readCookie(request: Request, name: string): string | null {
@@ -320,14 +314,12 @@ export function createAppAuth<Env extends AppAuthEnv, User extends AppAuthUser =
     env: Env,
     userId: string,
     request: Request,
-    tokens: TokenSet,
     waitUntil: (p: Promise<unknown>) => void,
   ): void {
     try {
-      const sid = jwtPayload(tokens.accessToken)?.sid;
       waitUntil(
         options
-          .reportSignIn(env, userId, request, typeof sid === 'string' && sid ? sid : null)
+          .reportSignIn(env, userId, request)
           .catch(() => console.warn('[auth] sign_in_not_counted')),
       );
     } catch {
@@ -356,7 +348,7 @@ export function createAppAuth<Env extends AppAuthEnv, User extends AppAuthUser =
     if (silent) {
       if (!silent.tokens?.refreshToken) return redirect(silent.returnTo, silent.cookies);
       const silentUser = userOf(silent.tokens);
-      if (silentUser) countSignIn(env, silentUser.id, request, silent.tokens, waitUntil);
+      if (silentUser) countSignIn(env, silentUser.id, request, waitUntil);
       return redirect(silent.returnTo, [
         ...silent.cookies,
         ...sessionCookies(silent.tokens.refreshToken, silentUser),
@@ -394,7 +386,7 @@ export function createAppAuth<Env extends AppAuthEnv, User extends AppAuthUser =
     }
     // This is the one moment a sign-in completes, so it is counted here, once, off the response path.
     const user = userOf(tokens);
-    if (user) countSignIn(env, user.id, request, tokens, waitUntil);
+    if (user) countSignIn(env, user.id, request, waitUntil);
     return redirect(pkce.returnTo, [
       clearCookie(PKCE_COOKIE),
       ...sessionCookies(tokens.refreshToken, user),

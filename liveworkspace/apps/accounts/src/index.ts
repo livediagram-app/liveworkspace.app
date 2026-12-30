@@ -65,7 +65,6 @@ import { keyOrganisationNames } from './organisations/names.ts';
 import { closeEmptyOrganisations } from './organisations/shared.ts';
 import { sweepNotices } from './organisations/notices.ts';
 import { parseTimeZone, sendWindowOf, TIME_ZONE_HEADER } from './send-window.ts';
-import { keepSignInNotes } from './sign-in-method.ts';
 import { sweepExpiringTokens } from './token-expiry.ts';
 import {
   flushEvents,
@@ -322,9 +321,9 @@ async function serve(incoming: Request, env: Env, ctx: ExecutionContext): Promis
         async (headers) => (await auth.api.getSession({ headers }))?.user.id ?? null,
       );
     }
-    // How a session this request made was signed in to, kept after the response for the app's count
-    // (sign-in-method.ts), so the sign-in never waits on it.
-    keepSignInNotes(env.AUTH_DB, ctx);
+    // The account or sign-in this request made is counted by its method after the response (sign-in-method.ts), so the
+    // sign-in never waits on it.
+    flushServerEventsAfter(env, ctx);
     // An account made by this request (or another in this isolate) hears its welcome now, after the
     // response, rather than holding the sign-up on the email (lifecycle.ts).
     const welcomes = takeWelcomes();

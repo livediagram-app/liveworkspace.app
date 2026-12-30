@@ -19,7 +19,7 @@ let db: D1Database;
 let sql: DatabaseSync;
 let codes: Map<string, string>;
 let via: (string | null)[];
-let noted: (string | null)[];
+let counted: [string, string | null][];
 let auth: ReturnType<typeof build>;
 
 function build() {
@@ -33,7 +33,7 @@ function build() {
         adminToken: 'admin',
         google: null,
         sendCode: async (email, code) => void codes.set(email, code),
-        onSession: (_session, how) => void noted.push(how.clientId),
+        onSignIn: ({ action, clientId }) => void counted.push([action, clientId]),
         // auth.ts's own hook.
         onUserCreated: async (user, { clientId }) => {
           via.push(clientId);
@@ -60,7 +60,7 @@ beforeEach(() => {
     .run('r1', RESOURCE, RESOURCE, now, now);
   codes = new Map();
   via = [];
-  noted = [];
+  counted = [];
   // Turnstile always passes.
   vi.stubGlobal('fetch', async () => Response.json({ success: true }));
   auth = build();
@@ -134,8 +134,8 @@ describe('the app a sign-up came through', () => {
   it('is the app of the client whose authorize request it was', async () => {
     const id = await signUp('ada@example.com', await signedQuery('liveplanner-client'));
     expect(via).toEqual(['liveplanner-client']);
-    // The note of how the session was signed in to (sign-in-method.ts) is for that same app.
-    expect(noted).toEqual(['liveplanner-client']);
+    // The account is counted by its method (sign-in-method.ts) for that same app.
+    expect(counted).toEqual([['AccountCreated', 'liveplanner-client']]);
     expect(stored(id)).toBe('liveplanner.app');
     expect(await signupAppOf(db, id)).toBe('liveplanner.app');
   });
@@ -143,7 +143,7 @@ describe('the app a sign-up came through', () => {
   it('is liveworkspace.app for a sign-up on the site itself, which no app counts', async () => {
     const id = await signUp('bea@example.com');
     expect(via).toEqual([null]);
-    expect(noted).toEqual([null]);
+    expect(counted).toEqual([['AccountCreated', null]]);
     expect(stored(id)).toBe('liveworkspace.app');
     expect(await signupAppOf(db, id)).toBeNull();
   });
@@ -159,6 +159,10 @@ describe('the app a sign-up came through', () => {
     await signUp('ada@example.com', await signedQuery('liveplanner-client'));
     expect(via).toEqual([null]);
     expect(stored(id)).toBe('liveworkspace.app');
+    expect(counted).toEqual([
+      ['AccountCreated', null],
+      ['AccountSignedIn', 'liveplanner-client'],
+    ]);
   });
 });
 

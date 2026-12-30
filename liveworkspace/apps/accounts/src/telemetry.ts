@@ -9,6 +9,8 @@
 // link on or off, a member's role, an invitation resent, a token made or revoked by hand): each is counted under the app the
 // person acting signed up through (an email Decline, with no account behind it, under the inviter's),
 // looked up only when the batch goes, so the request never waits on it; someone with no app isn't counted.
+// A new account and a sign-in, by method (sign-in-method.ts), count under the app the sign-in was for, or under
+// liveworkspace.app. It has no key of its own: the service takes those two events in its name with any app's.
 // Events wait in this isolate until the run that sent them ends, then go as one batch per app: a cron
 // run of a few hundred emails is at most four requests. Fire and forget: a failure, a missing key or a
 // slow service is logged at most and never holds up or fails a send.
@@ -49,10 +51,22 @@ const KEYS: Record<SettingsApp, keyof TelemetryEnv> = {
   'livesites.app': 'TELEMETRY_KEY_LIVESITES',
 };
 
+// What a batch may be sent for: an app, or liveworkspace.app itself.
+type Sender = SettingsApp | 'liveworkspace.app';
+
+function keyOf(env: Partial<TelemetryEnv>, sender: Sender): string | null {
+  const names = sender === 'liveworkspace.app' ? Object.values(KEYS) : [KEYS[sender]];
+  for (const name of names) {
+    const key = env[name];
+    if (typeof key === 'string' && key) return key;
+  }
+  return null;
+}
+
 type WireEvent = { category: string; action: string; type?: string };
 
 // The app an event is counted under, or how to find it when the batch goes (null: not counted).
-type EventApp = SettingsApp | (() => Promise<SettingsApp | null>);
+type EventApp = Sender | (() => Promise<Sender | null>);
 
 const waiting: { app: EventApp; event: WireEvent }[] = [];
 
@@ -79,7 +93,7 @@ export async function flushServerEvents(env: Partial<TelemetryEnv>): Promise<voi
   const apps = await Promise.all(
     taken.map(({ app }) => (typeof app === 'function' ? app().catch(() => null) : app)),
   );
-  const byApp = new Map<SettingsApp, WireEvent[]>();
+  const byApp = new Map<Sender, WireEvent[]>();
   for (const [i, { event }] of taken.entries()) {
     const app = apps[i];
     if (!app) continue;
@@ -90,8 +104,8 @@ export async function flushServerEvents(env: Partial<TelemetryEnv>): Promise<voi
   const url = withoutTrailingSlashes(env.TELEMETRY_URL) + EVENTS_PATH;
   const sends: Promise<void>[] = [];
   for (const [app, events] of byApp) {
-    const key = env[KEYS[app]];
-    if (typeof key !== 'string' || !key) continue;
+    const key = keyOf(env, app);
+    if (!key) continue;
     for (let i = 0; i < events.length; i += BATCH_MAX) {
       sends.push(post(env, url, key, { app, events: events.slice(i, i + BATCH_MAX) }));
     }
@@ -112,7 +126,7 @@ async function post(
   env: Partial<TelemetryEnv>,
   url: string,
   key: string,
-  batch: { app: SettingsApp; events: WireEvent[] },
+  batch: { app: Sender; events: WireEvent[] },
 ): Promise<void> {
   try {
     const request = new Request(url, {

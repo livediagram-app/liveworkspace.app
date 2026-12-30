@@ -244,13 +244,9 @@ describe('writeProfile', () => {
 describe('recordSighting and claimMilestone', () => {
   it('answer whether this was the first time', async () => {
     const { fetcher, calls } = fakeFetch((url) =>
-      Response.json(
-        url.endsWith('/sightings') ? { first: true, method: 'GitHub' } : { claimed: false },
-      ),
+      Response.json(url.endsWith('/sightings') ? { first: true } : { claimed: false }),
     );
-    expect(
-      await recordSighting(CREDENTIALS, { userId: 'user_1', sessionId: 'sess_1' }, fetcher),
-    ).toEqual({ first: true, method: 'GitHub' });
+    expect(await recordSighting(CREDENTIALS, 'user_1', fetcher)).toBe(true);
     expect(
       await claimMilestone(CREDENTIALS, { userId: 'user_1', milestone: 'firstShare' }, fetcher),
     ).toBe(false);
@@ -262,17 +258,7 @@ describe('recordSighting and claimMilestone', () => {
 
   it('throw when the account API fails', async () => {
     const { fetcher } = fakeFetch(() => new Response('', { status: 403 }));
-    await expect(recordSighting(CREDENTIALS, { userId: 'user_1' }, fetcher)).rejects.toThrow('403');
-  });
-
-  it('reads a method the list does not have, or none, as Not Known', async () => {
-    for (const method of ['ada@example.com', undefined, 7]) {
-      const { fetcher } = fakeFetch(() => Response.json({ first: false, method }));
-      expect(await recordSighting(CREDENTIALS, { userId: 'user_1' }, fetcher)).toEqual({
-        first: false,
-        method: 'Unknown',
-      });
-    }
+    await expect(recordSighting(CREDENTIALS, 'user_1', fetcher)).rejects.toThrow('403');
   });
 });
 
