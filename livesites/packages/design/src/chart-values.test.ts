@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { glyphWidth } from './label-box';
+import { glyphWidth } from '@liveworkspace/element-model/glyph-width';
 import { barMarks, lineMarks, pieMarks } from '@liveworkspace/element-model/chart-marks';
 import {
   barCategoryLabels,

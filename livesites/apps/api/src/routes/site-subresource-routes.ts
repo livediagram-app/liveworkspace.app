@@ -12,7 +12,7 @@ import { handleTabPut, refuseTokenTabPut } from './tab-put-route';
 import { handleTabDelta } from './tab-delta-route';
 import { TAB_DELTA_SEGMENT } from '@liveworkspace/api-schema/tab-delta';
 import { handleTabRename } from './tab-name-route';
-import { handleTabPages } from './tab-pages-route';
+import { handleTabStyle } from './tab-style-route';
 import { handleTabSite } from './tab-site-route';
 import { authorOf, handleChangesetRoutes, refreshAfterRead } from './changesets';
 import { SOMEONE, asTabWriter, writerOf } from '@liveworkspace/automations/room';
@@ -65,14 +65,14 @@ export async function handleSiteSubresources(ctx: SiteRouteContext): Promise<Res
   //            through the existing row, or appends when new.
   //   DELETE:  remove one tab.
   //   PUT / DELETE are writes: owner or edit-role only.
-  // /api/sites/<id>/tabs/<tabId>/name: a tab rename (docs/specs/024-agents/agent-changesets.md).
+  // /api/sites/<id>/tabs/<tabId>/pages: a tab's restyle by an agent (docs/specs/015-api/mcp-server.md §4.9g).
   if (
     segments.length === 6 &&
     segments[3] === 'tabs' &&
     segments[5] === 'pages' &&
     ctx.request.method === 'POST'
   ) {
-    return handleTabPages(ctx, segments[2]!, segments[4]!);
+    return handleTabStyle(ctx, segments[2]!, segments[4]!);
   }
   // /api/sites/<id>/tabs/<tabId>/site: an agent's site changes (docs/specs/024-agents/site-for-agents.md).
   if (
@@ -83,6 +83,7 @@ export async function handleSiteSubresources(ctx: SiteRouteContext): Promise<Res
   ) {
     return handleTabSite(ctx, segments[2]!, segments[4]!);
   }
+  // /api/sites/<id>/tabs/<tabId>/name: a tab rename (docs/specs/024-agents/agent-changesets.md).
   if (
     segments.length === 6 &&
     segments[3] === 'tabs' &&
@@ -172,12 +173,12 @@ export async function handleSiteSubresources(ctx: SiteRouteContext): Promise<Res
                 grant.role,
                 caller,
               );
-      // A view may read the caller's own selection, so it needs a caller.
+      // Views are the agents' reads, so each needs a caller.
       if (view) {
-        return caller === null ? missingAuth() : answerTabView(ctx, view, existing, safe, caller);
+        return caller === null ? missingAuth() : answerTabView(ctx, view, existing, safe);
       }
       // The revision as a weak ETag too (docs/specs/024-agents/agent-changesets.md "The tab
-      // revision", CS5): what an agent read, for its changeset base.
+      // revision", CS5).
       return json({ tab: safe }, { headers: { ETag: tabEtag(tab.rev) } });
     }
 

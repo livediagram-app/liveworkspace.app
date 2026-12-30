@@ -4,6 +4,7 @@
 
 import { cutText } from '@liveworkspace/model-core/text-cut';
 import { readAttempt } from './attempt';
+import { callRoomOf, type CallRoom } from './call-rooms';
 import type { App } from './constants';
 
 /** How often a Space's room tells the index who is in its call: one push per settle of changes. */
@@ -27,9 +28,15 @@ export const ITEM_CALL_START_GRACE_MS = 120_000;
 export const ITEM_CALL_SWEEP_MAX = 50;
 /** The livehuddle template a call's Space is made from: the Document Room, its wall Screen showing the call's item. */
 export const ITEM_CALL_TEMPLATE = 'document-room';
-/** The livehuddle template a new-Meeting call's Space is made from (item-calls.md "Starting" "A new Meeting", Work
- *  Tracker 1937): the blank Space, its one tab and Avatar Pad, asked with `opensAs: 'meeting'` so it opens as a Meeting. */
-export const ITEM_CALL_MEETING_TEMPLATE = 'blank-session';
+/** The apps whose items a Space's Screen can show (@liveworkspace/element-model LIVE_EMBED_APPS, restated: this package
+ *  stays free of it). A call about any other app's item (a site) has the same room, its Screens left off. */
+export const CALL_SCREEN_APPS: readonly App[] = [
+  'livediagram',
+  'liveplanner',
+  'livedocuments',
+  'livedesign',
+  'liveknowledge',
+];
 /** What a call's Space is called after its item's title. */
 export const ITEM_CALL_NAME_SUFFIX = ' Call';
 /** The summary page's longest body (CROSS_APP_BODY_MAX's bound) and title. */
@@ -90,8 +97,9 @@ export type ItemCallsRead = {
 export type CallSpaceFallback = 'unavailable' | 'busy';
 export type ItemCallStart = { call: ItemCall; started: boolean; fallback?: CallSpaceFallback };
 /** A start's body: the person's Calls Space, when they chose one, or a new Meeting. Never both. */
+// `room`: the room behind a new Meeting, the starter's choice (call-rooms.ts); absent from an older editor.
 // `attempt`: this press's id, kept while the person tries again (attempt.ts).
-export type ItemCallAsk = { space?: string; meeting?: true; attempt?: string };
+export type ItemCallAsk = { space?: string; meeting?: true; room?: CallRoom; attempt?: string };
 
 /** A Space's call, as livehuddle's editor shows it. `summaryDefault` is the host's alone. */
 export type SpaceCall = {
@@ -150,7 +158,8 @@ export function callNames(raw: readonly unknown[]): string[] {
 }
 
 /** A start's body, or null when malformed. No body, or no `space` (or null), is a start with no Calls Space;
- *  `meeting: true` (and no Space) is a new Meeting. */
+ *  `meeting: true` (and no Space) is a new Meeting, its `room` read as the setting is: one that has gone, or none, is
+ *  the default, never a refused start. */
 export function readItemCallAsk(raw: unknown): ItemCallAsk | null {
   if (raw === null || raw === undefined) return {};
   if (!isRecord(raw)) return null;
@@ -161,7 +170,7 @@ export function readItemCallAsk(raw: unknown): ItemCallAsk | null {
   // '' is A New Space as the setting stores it (CALL_SPACE_NEW), so it asks for no Space.
   const none = space === undefined || space === null || space === '';
   if (meeting !== undefined && meeting !== null)
-    return meeting === true && none ? { meeting, ...named } : null;
+    return meeting === true && none ? { meeting, room: callRoomOf(raw.room), ...named } : null;
   if (none) return named;
   return isId(space) ? { space, ...named } : null;
 }
@@ -187,9 +196,9 @@ export function isCallPlaceChosen(prefs: Readonly<Record<string, unknown>> | nul
   return value === CALL_SPACE_NEW || value === CALL_SPACE_MEETING || isId(value);
 }
 
-/** A start's body for a place: `{meeting: true}`, `{space}`, or none for A New Space. */
-export function itemCallAskFor(place: CallPlace): ItemCallAsk {
-  if (place === CALL_SPACE_MEETING) return { meeting: true };
+/** A start's body for a place: `{meeting: true}` with the starter's room, `{space}`, or none for A New Space. */
+export function itemCallAskFor(place: CallPlace, room?: CallRoom): ItemCallAsk {
+  if (place === CALL_SPACE_MEETING) return room ? { meeting: true, room } : { meeting: true };
   return place ? { space: place } : {};
 }
 

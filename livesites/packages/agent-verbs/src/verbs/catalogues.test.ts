@@ -1,12 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { contextOf, fakeApi } from '../testing/fake-api';
-import {
-  ICON_SEARCH_MAX_LIMIT,
-  iconSearch,
-  schemaView,
-  templateLs,
-  templateView,
-} from './catalogues';
+import { ICON_SEARCH_MAX_LIMIT, iconSearch, templateLs, templateView } from './catalogues';
 
 describe('template ls and view', () => {
   it('lists kind, title and category, and shows one as the api outlines it', async () => {
@@ -59,62 +53,29 @@ describe('icon search', () => {
   });
 });
 
-describe('schema', () => {
-  it('prints the kinds, or one kind', async () => {
-    const api = fakeApi({
-      '/schema': { text: 'Element kinds' },
-      '/schema/sticky': { text: 'sticky: a sticky' },
-    });
-    expect(schemaView.text!(await schemaView.run!(contextOf(api), {}))).toEqual(['Element kinds']);
-    expect((await schemaView.run!(contextOf(api), { kind: 'sticky' })).text).toBe(
-      'sticky: a sticky',
-    );
-  });
-});
-
-describe('an unknown name', () => {
+describe('an unknown template', () => {
   it('is refused with the nearest names the api listed', async () => {
     const unknown = (kinds: string[]) => () =>
-      Response.json({ error: 'unknown_kind', kinds }, { status: 404 });
+      Response.json({ error: 'unknown_template', kinds }, { status: 404 });
     const api = fakeApi({
-      '/schema/rect': unknown(['square', 'rectangle-ish', 'circle']),
-      '/schema/zzz': unknown(['square', 'circle']),
-      '/templates/wireframe-portfolo': () =>
-        Response.json(
-          { error: 'unknown_template', kinds: ['wireframe-portfolio', 'blank'] },
-          { status: 404 },
-        ),
+      '/templates/bakey': unknown(['plumber', 'bakery', 'yoga']),
+      '/templates/zzz': unknown(['plumber', 'bakery']),
       '/templates/x': () => Response.json({ error: 'not_found' }, { status: 404 }),
-      '/schema/plain': () => new Response('gone', { status: 404 }),
-      '/schema/boom': () => Response.json({ error: 'x' }, { status: 500 }),
+      '/templates/plain': () => new Response('gone', { status: 404 }),
+      '/templates/boom': () => Response.json({ error: 'x' }, { status: 500 }),
     });
-    const ctx = contextOf(api);
-    expect(await schemaView.run!(ctx, { kind: 'rect' }).catch((e: unknown) => e)).toMatchObject({
+    const refused = (kind: string) =>
+      templateView.run!(contextOf(api), { kind }).catch((e: unknown) => e);
+    expect(await refused('bakey')).toMatchObject({
       status: 404,
-      code: 'unknown_kind',
-      message: 'no element kind "rect"; the nearest:',
-      lines: ['rectangle-ish'],
-      hint: 'livesites schema',
-    });
-    expect(await schemaView.run!(ctx, { kind: 'zzz' }).catch((e: unknown) => e)).toMatchObject({
-      lines: ['square', 'circle'],
-    });
-    expect(
-      await templateView.run!(ctx, { kind: 'wireframe-portfolo' }).catch((e: unknown) => e),
-    ).toMatchObject({
-      lines: ['wireframe-portfolio'],
+      code: 'unknown_template',
+      message: 'no template "bakey"; the nearest:',
+      lines: ['bakery'],
       hint: 'livesites template ls',
     });
-    expect(await templateView.run!(ctx, { kind: 'x' }).catch((e: unknown) => e)).toMatchObject({
-      code: 'not_found',
-      lines: [],
-    });
-    expect(await schemaView.run!(ctx, { kind: 'plain' }).catch((e: unknown) => e)).toMatchObject({
-      code: 'not_found',
-      lines: [],
-    });
-    expect(await schemaView.run!(ctx, { kind: 'boom' }).catch((e: unknown) => e)).toMatchObject({
-      status: 500,
-    });
+    expect(await refused('zzz')).toMatchObject({ lines: ['plumber', 'bakery'] });
+    expect(await refused('x')).toMatchObject({ code: 'not_found', lines: [] });
+    expect(await refused('plain')).toMatchObject({ code: 'not_found', lines: [] });
+    expect(await refused('boom')).toMatchObject({ status: 500 });
   });
 });

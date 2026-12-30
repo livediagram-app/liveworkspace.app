@@ -1,9 +1,21 @@
 import type { ReactElement } from 'react';
 import type { TemplateKind } from '@livehuddle/templates';
-import { Plant } from './template-preview-23';
-import { Arrival, Bar, POD, RUG, Stools, WOOD } from './template-preview-24';
-import { Blocks, Podium, Rooms, Seats, site, Water } from './template-preview-25';
-import { Floor } from './template-preview-26';
+import {
+  Arrival,
+  Bar,
+  Blocks,
+  Floor,
+  Plant,
+  POD,
+  Podium,
+  Rooms,
+  RUG,
+  Seats,
+  site,
+  Stools,
+  Water,
+  WOOD,
+} from '@liveworkspace/template-previews/space-parts';
 
 // Group 30: the Art Gallery and the Wellness Studio (docs/specs/012-collaboration/virtual-office-template.md "Art
 // Gallery and Wellness Studio"), drawn as group 29 draws its buildings: the floor inside an outline open at the

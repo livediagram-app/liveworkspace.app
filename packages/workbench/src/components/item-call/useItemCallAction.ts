@@ -10,6 +10,7 @@ import {
   itemCallTabName,
   newAttempt,
   readCallPlace,
+  readCallRoom,
   type Attempt,
   type CallPlace,
   type CallSpaceFallback,
@@ -31,7 +32,7 @@ const starts = new Map<string, Attempt>();
 
 /** Starts the item's call (or joins the live one) in the call's own tab, opened in the press so nothing blocks it: in
  *  the person's Calls Space when they chose one (item-calls.md "Your Calls Space"), as a new Meeting when that is their
- *  place (Work Tracker 1937). `fallback`: the Space was skipped, and why. */
+ *  place (Work Tracker 1937), with the room they chose behind it (Work Tracker 2073). `fallback`: the Space was skipped, and why. */
 export async function startCall(
   source: CallSource,
   starter: Starter = indexClient,
@@ -52,6 +53,8 @@ export async function startCall(
       source.share,
       place,
       attempt.id(),
+      // A new Meeting's room is the starter's own choice, read as they press.
+      readCallRoom(workbench.readPreferences()),
     );
     starts.delete(source.id);
     sendTab(tab, call.link);

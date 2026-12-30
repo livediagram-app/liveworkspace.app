@@ -176,7 +176,7 @@ nibPx: number }`.
   - shape: `strokePx` is `MARKER_LINE_PX` when `strokeWidth` is unset or `thin`, else `BORDER_STROKE_PX[strokeWidth]`; dash and corner as
     Flexible's; outlines from `handDrawnOutlines(el, strokePx / 2, radiusPx)` (`sketch-element.ts`, shared with
     Sketch: shape-table parts fitted to the box, or the box kind's outline as its `main` part). Detail parts go to
-    `details`; others to `ink` when `strokePx > 0`; filled roles (`FILLED_ROLES`, `shape-hit.ts`) add `solid`, and
+    `details`; others to `ink` when `strokePx > 0`; filled roles (the filled roles) add `solid`, and
     `markerColouring` streaks when `finishHatches(el, fill, backdrop)`; `nibPx` is the broadest part's.
 - `markerArrow(id, pathD, o)`: heads for `MARKER_HEAD_SHAPES` (triangle, hollow triangle, line) at length
   `ARROWHEAD_SIZE_PX[size] * min(strokePx, MARKER_HEAD_SCALE_MAX_PX)`, tip `0.1 L` past the end; the line is

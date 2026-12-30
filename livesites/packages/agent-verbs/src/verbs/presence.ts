@@ -28,7 +28,7 @@ const REFUSALS: Record<AgentPresenceRequestCode, string> = {
   invalid_body: 'the presence request is not an object',
   status_too_long: `--status is at most ${AGENT_PRESENCE_STATUS_MAX} characters`,
   invalid_status: '--status holds a control character',
-  too_many_focus: `--focus names at most ${AGENT_PRESENCE_FOCUS_MAX} elements`,
+  too_many_focus: `--focus names at most ${AGENT_PRESENCE_FOCUS_MAX} sections`,
   invalid_focus: '--focus is a comma-separated list of refs',
   ttl_out_of_range: `--ttl is a whole number of seconds from 1 to ${AGENT_PRESENCE_MAX_TTL_MS / 1000}`,
 };
@@ -37,13 +37,13 @@ export const presenceSet = defineVerb({
   id: 'presence.set',
   summary: 'Show the people on a tab what the agent is doing',
   description:
-    'Shows a status line and focus on a tab, under the token owner\u2019s name, for the ttl (30 s by default); every changeset the token writes there keeps it up. Setting it again replaces both.',
+    'Shows a status line and focus on a tab, under the token owner\u2019s name, for the ttl (30 s by default); every change the token makes there keeps it up. Setting it again replaces both.',
   behaviour: 'write',
   input: z.object({
     site: docArg,
     tab: tabFlag,
     status: z.string().optional().describe('What the agent is doing, up to 80 characters'),
-    focus: z.string().optional().describe('Comma-separated refs of the elements it is looking at'),
+    focus: z.string().optional().describe('Comma-separated ids of the sections it is looking at'),
     ttl: z.coerce.number().optional().describe('Seconds until it goes, 1 to 120'),
   }),
   output: z.object({
@@ -90,7 +90,7 @@ export const presenceSet = defineVerb({
   cli: {
     positionals: ['site'],
     examples: [
-      'livesites presence set "Shop" --status "Adding the menu page" --focus hero,menu',
+      'livesites presence set "Shop" --status "Adding the menu page" --focus s-hero,s-menu',
       'livesites presence set 3f9c --tab Home --status "Reviewing" --ttl 120',
     ],
     prints: 'the tab and when the presence goes (UTC)',

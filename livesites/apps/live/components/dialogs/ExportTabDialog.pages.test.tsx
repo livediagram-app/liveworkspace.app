@@ -5,7 +5,7 @@
 
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { createShape, layOutPages, newWireframePage, pagesOf, type Tab } from '@livesites/design';
+import { createShape, layOutPages, pagesOf, type Tab } from '@livesites/design';
 import { ExportTabDialog } from './ExportTabDialog';
 
 vi.mock('@/lib/telemetry', () => ({ track: vi.fn() }));
@@ -17,6 +17,14 @@ vi.mock('@liveworkspace/workbench/lib/icon-registry', async (orig) => ({
 afterEach(cleanup);
 
 const box = { ...createShape('square', 0, 0), id: 'box', layerId: 'hidden' };
+// A wireframe page as an older site stores one.
+const wireframe = (id: string) => ({
+  id,
+  orientation: 'portrait',
+  size: 'device',
+  kind: 'wireframe',
+  device: 'iphone',
+});
 const tab = {
   id: 't',
   name: 'Brand',
@@ -25,7 +33,7 @@ const tab = {
     { id: 'default', name: 'Layer 1' },
     { id: 'hidden', name: 'Hidden', visible: false },
   ],
-  pages: [newWireframePage('home'), { ...newWireframePage('about'), name: 'About' }],
+  pages: [wireframe('home'), { ...wireframe('about'), name: 'About' }],
 } as unknown as Tab;
 const pages = layOutPages(pagesOf(tab));
 

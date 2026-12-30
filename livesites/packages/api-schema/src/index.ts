@@ -301,8 +301,6 @@ export * from '@liveworkspace/api-schema/within-reach';
 export * from '@liveworkspace/api-schema/creation-use';
 // Design views and ref refusals (docs/specs/024-agents/site-views.md).
 export * from './site-views';
-// The page lint's report (docs/specs/024-agents/page-lint.md).
-export * from './lint';
 export * from '@liveworkspace/api-schema/ref-errors';
 // Returning visitor (docs/specs/019-marketing/returning-visitor.md).
 export * from './recent-sites';
@@ -324,11 +322,10 @@ export * from '@liveworkspace/community';
 export * from './community-categories';
 export * from './community-paths';
 export * from './workbench-messages';
-export * from './pages';
+export * from './tab-style';
 export * from './tab-save-header';
 export * from './site-ai';
 export * from './site-changes';
-export * from './pages-summary';
 export * from './mcp-origin';
 
 // The readable signed-in hint cookie the api sets and the apps read (see ./signed-in-hint.ts).
@@ -350,5 +347,5 @@ export { upgradeLegacyPreferences } from './legacy-preferences';
 export * from './automations';
 // Publishing (docs/specs/040-publishing/blueprints/publish-api.md): the Publish panel's DTOs and the host's records.
 export * from './publish';
-// One tab a site (./one-tab.ts): the words every front door refuses a new, renamed, filed or deleted tab in.
+// One tab a site, and no drawn elements (./one-tab.ts): the words every front door refuses either in.
 export * from './one-tab';

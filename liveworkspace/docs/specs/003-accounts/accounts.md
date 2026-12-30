@@ -1427,7 +1427,7 @@ Each setting is stored in one scope:
   Which keys are shared is one list, `ALL_SETTING_KEYS` in `@liveworkspace/settings`
   (`packages/settings`): privacy and accessibility, notifications, the editors' chrome, your own
   colours, the first-run setup's progress (`onboarding`, [onboarding.md](onboarding.md)), where your calls open (`callSpace`, a livehuddle Space's id, absent or `''` for a new Space each call:
-  [Your Calls Space](../004-index/item-calls.md#your-calls-space)), and every editor setting two or more apps have
+  [Your Calls Space](../004-index/item-calls.md#your-calls-space)), the room behind a new Meeting (`callRoom`), and every editor setting two or more apps have
   (`COMMON_SETTING_KEYS`, below). Its
   `splitSettings` and `joinSettings` turn an editor's flat preferences into the two scopes and back.
 - **an app's site id** (`livediagram.app`, `liveplanner.app`, `livedocuments.app`, `livedesign.app`,

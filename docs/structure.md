@@ -399,7 +399,7 @@ Each step is its own PR, and both products build and pass their tests after ever
      and `telemetry-client`: `SiteHeader`, `ExplorerLink` and `StartBlankLink` (its CTA surfaces and
      `ctaHref`), `SiteAccount` and `SiteAccountMenu` (its hint cookie), `PageViewTracker` and `PageViewBoot`,
      and the web-vitals reporter. They follow as those packages move.
-   - `edit-operations`, first slice: `@liveworkspace/edit-operations` (`packages/edit-operations`) holds the
+   - `edit-operations`, first slice (livesites's `edit-operations` holds only its site changes and `tab style`, and binds none of this): `@liveworkspace/edit-operations` (`packages/edit-operations`) holds the
      engine code the four copies had in common that reads no product's element union: the bounds every
      vocabulary had (`limits`: cuts, caps, distances, `PROTOTYPE_KEYS`), `equality`, the line form's
      `tokenise` (liveplanner's was behind and gains `arrowParts`), `nearest` (generic over `{ id }`),

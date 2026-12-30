@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { ELEMENT_FIELD_NAMES } from './element-fields';
+import { ELEMENT_FIELD_NAMES } from './testing/element-fields';
 import {
   createAnnotation,
   createArrow,

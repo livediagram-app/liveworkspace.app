@@ -56,6 +56,9 @@ export const CONNECTION_REVERSE_TIMEOUT_MS = 5_000;
 // How long a project kit's part may take in its app's template door (kits.md "Limits"): a template's file built and
 // imported, which a large plan template with Sheets can take seconds over.
 export const KIT_CREATE_TIMEOUT_MS = 20_000;
+// A new Meeting's room, before its call goes ahead in the empty Space instead (item-calls.md "The room behind a new
+// Meeting"): making one takes well under a second, and a person is waiting on the call.
+export const CALL_ROOM_TIMEOUT_MS = 5_000;
 // How long a person over KIT_RUN_LIMITER (wrangler.toml, 10 runs a minute) is told to wait: its period.
 export const KIT_RUN_RETRY_AFTER_S = 60;
 // Offline pointers (offline-pointers.ts): how long a person over OFFLINE_POINTER_LIMITER (wrangler.toml, 30 writes a

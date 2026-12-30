@@ -4,11 +4,12 @@ import { getSite, getTab } from '../db';
 import { makeTestRouteContext } from './test-route-context';
 import { handleSites } from './sites';
 import { asUser } from './test-route-context';
-import { compileSeededTabs } from './site-seed';
+import { seededTabsOf } from './site-seed';
+import { NO_ELEMENTS_CREATE_WORDS } from '@livesites/api-schema';
 import type { Tab } from '@livesites/design';
 
-// A create's seeded tabs given as a template (docs/specs/015-api/api.md): compiled by
-// applyReplace before anything is written, the intent derived from the first, a refusal naming the tab.
+// A create's seeded tabs given as a template (docs/specs/015-api/api.md): made
+// before anything is written, the intent derived from the first, a refusal naming the tab.
 
 let db: SqliteD1;
 
@@ -31,19 +32,13 @@ afterEach(() => {
   vi.restoreAllMocks();
 });
 
-describe('seeded tabs compiled on create', () => {
+describe('seeded tabs made on create', () => {
   it('records the CLI as the source of a seeded create', async () => {
     const res = await create([{ id: 't1', name: 'Home', template: 'blank-wireframe-browser' }], {
       source: 'cli',
     });
     expect(res.status).toBe(201);
     expect((await getSite(db.env, 'd1'))?.source).toBe('cli');
-  });
-
-  it('stores a graph or Mermaid tab as given, compiling nothing', async () => {
-    // The graph and Mermaid builders went with the diagram kinds: such a tab is no seed source now.
-    const tabs = [{ id: 'b', name: 'B', graph: { nodes: [] }, mermaid: 'graph TD' }];
-    expect(compileSeededTabs(tabs, 'd1')).toEqual({ tabs, intent: null });
   });
 
   it('builds a template tab and derives the intent from it when none is given', async () => {
@@ -63,13 +58,17 @@ describe('seeded tabs compiled on create', () => {
     expect(summary).toMatchObject({ opensIn: 'pages' });
   });
 
-  it('refuses the whole create by the tab the engine refused, writing nothing', async () => {
+  it('refuses the whole create by the tab whose template is unknown, writing nothing', async () => {
     const res = await create([
       { id: 't1', name: 'Ok', elements: [] },
       { id: 't2', name: 'Bad', template: 'no-such-template' },
     ]);
-    expect(res.status).toBe(422);
-    expect(await res.json()).toMatchObject({ tabId: 't2', text: expect.any(String) });
+    expect(res.status).toBe(400);
+    expect(await res.json()).toMatchObject({
+      error: 'template_unknown',
+      message: expect.stringContaining('no-such-template'),
+      tabId: 't2',
+    });
     expect(await getSite(db.env, 'd1')).toBeNull();
   });
 
@@ -81,114 +80,104 @@ describe('seeded tabs compiled on create', () => {
   });
 });
 
-describe("a seeded tab marked compile (the CLI's)", () => {
-  const el = {
-    id: 'n1',
-    type: 'shape',
-    shape: 'square',
-    x: 0,
-    y: 0,
-    width: 120,
-    height: 60,
-    label: 'A',
-  };
+const el = {
+  id: 'n1',
+  type: 'shape',
+  shape: 'square',
+  x: 0,
+  y: 0,
+  width: 120,
+  height: 60,
+  label: 'A',
+};
 
-  it('compiles its elements in its theme and finish, as a replace on a new tab does', async () => {
-    const res = await create([
-      { id: 't1', name: 'Flow', elements: [el], theme: 'ocean', finish: 'sketch', compile: true },
-    ]);
-    expect(res.status).toBe(201);
-    const tab = await getTab(db.env, 'd1', 't1');
-    expect(tab).toMatchObject({ theme: 'ocean', finish: 'sketch' });
-    expect(tab?.elements.map((e) => e.id)).toEqual(['n1']);
-    expect(tab).not.toHaveProperty('compile');
+describe("an agent's seeded tab", () => {
+  const byToken = (tabs: unknown[]) =>
+    handleSites(
+      makeTestRouteContext('POST', '/api/sites', {
+        env: db.env,
+        ...asUser('user_alice'),
+        body: { id: 'd1', name: 'Shop', tabs },
+        token: { id: 'tok_1' },
+      }),
+    );
+
+  it('refuses elements by its id in words that point to change_site, writing nothing', async () => {
+    const res = await byToken([{ id: 't1', name: 'Flow', elements: [el] }]);
+    expect(res.status).toBe(400);
+    expect(await res.json()).toEqual({
+      error: 'elements_retired',
+      message: NO_ELEMENTS_CREATE_WORDS,
+      tabId: 't1',
+    });
+    expect(await getSite(db.env, 'd1')).toBeNull();
   });
 
-  it('refuses elements beside a template, whose site takes none', () => {
-    const out = compileSeededTabs(
+  it('refuses them beside a template, for a tab a CLI marked compile, and whatever is not a list', () => {
+    const refused = { refusal: { status: 400, body: { error: 'elements_retired', tabId: 't1' } } };
+    const template = 'blank-wireframe-browser';
+    expect(
+      seededTabsOf([{ id: 't1', template, elements: [el], compile: true }], 'd1', false),
+    ).toMatchObject(refused);
+    expect(seededTabsOf([{ id: 't1', elements: [el] }], 'd1', true)).toMatchObject(refused);
+    expect(seededTabsOf([{ id: 't1', elements: 'set a' }], 'd1', true)).toMatchObject(refused);
+  });
+
+  it('stores a tab already made (its site, no elements) as given', async () => {
+    const made = (
+      seededTabsOf([{ id: 't1', name: 'Shop', template: 'saas' }], 'd1', true) as { tabs: Tab[] }
+    ).tabs;
+    expect(seededTabsOf(made, 'd1', true)).toEqual({ tabs: made, intent: null });
+    expect((await byToken(made)).status).toBe(201);
+    expect((await getTab(db.env, 'd1', 't1'))?.site).toBeDefined();
+  });
+
+  it('makes a blank tab from nothing, in its theme and finish', () => {
+    const out = seededTabsOf(
       [
-        {
-          id: 't1',
-          name: 'Logo',
-          template: 'blank-wireframe-browser',
-          elements: [el],
-          layout: 'auto',
-          compile: true,
-        },
+        { id: 't1', name: 'Empty', theme: 'ocean', finish: 'sketch' },
+        { id: 't2', elements: [], layout: 'auto', compile: true },
       ],
       'd1',
-    );
-    expect(out).toHaveProperty('refusal');
-  });
-
-  it('builds a template as its site, keeping the layout and the template off the stored tab', () => {
-    const out = compileSeededTabs(
-      [{ id: 't1', name: 'Blog', template: 'wireframe-blog', layout: 'auto', compile: true }],
-      'd1',
-    );
-    const [tab] = (out as { tabs: Tab[] }).tabs;
-    expect(tab!.site?.settings.template).toBe('journal');
-    expect(tab).not.toHaveProperty('layout');
-    expect(tab).not.toHaveProperty('template');
-  });
-
-  it('builds a template alone, an empty tab from nothing, and lays elements out when asked', () => {
-    const out = compileSeededTabs(
-      [
-        {
-          id: 't1',
-          name: 'Home',
-          template: 'blank-wireframe-browser',
-          elements: [],
-          compile: true,
-        },
-        { id: 't2', name: 'Empty', compile: true },
-        { id: 't3', name: 'Laid', elements: [el], layout: 'preserve', compile: true },
-        { id: 't4', name: 'Bare', template: 'blank-wireframe-browser', compile: true },
-      ],
-      'd1',
+      true,
     ) as { tabs: Tab[] };
-    expect(out.tabs[0]!.site?.pages).toHaveLength(1);
-    expect(out.tabs[1]!.elements).toEqual([]);
-    expect(out.tabs[2]!.elements[0]).toMatchObject({ id: 'n1', x: 0, y: 0 });
-    expect(out.tabs[3]!.site?.pages).toHaveLength(1);
-  });
-
-  it('refuses the create when its elements are refused, or its template is unknown', async () => {
-    expect(
-      compileSeededTabs([{ id: 't1', elements: [{ id: 'x', type: 'nope' }], compile: true }], 'd1'),
-    ).toMatchObject({ refusal: { body: { tabId: 't1' } } });
-    expect(
-      compileSeededTabs([{ id: 't1', template: 'no-such', elements: [el], compile: true }], 'd1'),
-    ).toMatchObject({ refusal: { body: { tabId: 't1' } } });
+    expect(out.tabs[0]).toMatchObject({ elements: [], theme: 'ocean', finish: 'sketch' });
+    expect(out.tabs[1]).toMatchObject({ id: 't2', name: 'Tab', elements: [] });
+    for (const field of ['layout', 'compile', 'site'])
+      expect(out.tabs[1]).not.toHaveProperty(field);
   });
 });
 
-describe('compileSeededTabs', () => {
-  it('passes through what is not a template seed: elements, a template beside elements, no id, not a tab', () => {
+describe('seededTabsOf', () => {
+  it("passes through an editor's tabs, every element kept, and what is not a tab to make", () => {
     const tabs = [
-      { id: 'a', name: 'A', elements: [] },
-      { id: 'b', name: 'B', elements: [], template: 'blank-wireframe-browser' },
-      { name: 'C', template: 'blank-wireframe-browser' },
+      { id: 'a', name: 'A', elements: [el] },
+      { id: 'b', name: 'B', elements: [el], template: 'blank-wireframe-browser' },
+      { id: 'c', name: 'C' },
+      { name: 'D', template: 'blank-wireframe-browser' },
       'not a tab',
     ];
-    expect(compileSeededTabs(tabs, 'd1')).toEqual({ tabs, intent: null });
+    expect(seededTabsOf(tabs, 'd1', false)).toEqual({ tabs, intent: null });
   });
 
-  it('names an unnamed compiled tab, keeps its other fields, and themes it', () => {
-    const out = compileSeededTabs(
-      [
-        {
-          id: 't1',
-          template: 'blank-wireframe-browser',
-          theme: 'ocean',
-          background: 'dots',
-        },
-      ],
+  it("makes a template its site, one of the fork's kinds the site it maps to", () => {
+    const out = seededTabsOf(
+      [{ id: 't1', name: 'Blog', template: 'wireframe-blog', elements: [], compile: true }],
       'd1',
+      false,
+    ) as { tabs: Tab[] };
+    expect(out.tabs[0]!.site?.settings.template).toBe('journal');
+    expect(out.tabs[0]).not.toHaveProperty('template');
+  });
+
+  it('names an unnamed tab it makes, keeps its other fields, and themes it', () => {
+    const out = seededTabsOf(
+      [{ id: 't1', template: 'blank-wireframe-browser', theme: 'ocean', background: 'dots' }],
+      'd1',
+      false,
     );
     expect(out).toMatchObject({
-      tabs: [{ id: 't1', name: 'Tab', background: 'dots' }],
+      tabs: [{ id: 't1', name: 'Tab', theme: 'ocean', background: 'dots' }],
       intent: { mode: 'pages' },
     });
   });

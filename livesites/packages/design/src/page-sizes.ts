@@ -10,8 +10,6 @@ import type { Page } from './page';
 
 export type PageOrientation = 'portrait' | 'landscape';
 
-export const PAGE_ORIENTATIONS: readonly PageOrientation[] = ['portrait', 'landscape'];
-
 // A4 is 210 x 297 mm; at the CSS 96 px per inch that is 793.7 x 1122.5, rounded to whole pixels.
 export const A4_SHORT_SIDE = 794;
 export const A4_LONG_SIDE = 1123;
@@ -20,7 +18,7 @@ export const A4_LONG_SIDE = 1123;
 export const PAGE_GAP = 96;
 
 // The most pages a tab holds (docs/specs/007-editor/pages-mode.md "Page actions"): room for a Bulk Create run of 500
-// pages after its template (docs/specs/007-editor/bulk-create.md), and a wireframe flow's every screen beside it.
+// pages after its template (docs/specs/007-editor/pages-mode.md "A page"), and a wireframe flow's every screen beside it.
 export const MAX_PAGES = 600;
 
 // A page's format (docs/specs/007-editor/pages-mode.md "Sizes"): its short and long side.
@@ -60,13 +58,6 @@ export const PAGE_SIZES: Readonly<
     fitOnly: true,
   },
 };
-
-export const PAGE_SIZE_IDS = Object.keys(PAGE_SIZES) as PageSizeId[];
-
-// A wireframe page's one size is its device (docs/specs/007-editor/wireframe-pages.md).
-export const WIREFRAME_PAGE_SIZE_IDS: readonly PageSizeId[] = ['device'];
-// A page not chosen yet is a plain sheet until it is.
-export const UNCHOSEN_PAGE_SIZE_IDS: readonly PageSizeId[] = ['a4'];
 
 /** Whether `v` names a page size this build knows. */
 export function isPageSizeId(v: unknown): v is PageSizeId {

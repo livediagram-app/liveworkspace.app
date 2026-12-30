@@ -1,90 +1,65 @@
-// A created site's seeded tabs may give a `template` in place of `elements`
-// (docs/specs/015-api/api.md, POST /api/sites): compiled here by the edit-operations engine's `applyReplace`,
-// as a `replace` changeset compiles, so the CLI and the MCP create sites the way they replace tabs. A tab marked
-// `compile: true` (the CLI's) is compiled whatever it gives: its elements or a template, in its theme, layout and
-// finish. A template makes a site (docs/specs/030-site/section-library.md "The fork's template kinds"), which takes no
-// elements beside it. A tab the engine refuses refuses the whole create, by its id, before anything is written.
-
-import { creationIntentOf, type CreationIntent } from '@livesites/api-schema';
+// A created site's seeded tabs, as a caller gives them (docs/specs/015-api/api.md, POST /api/sites). A tab giving a
+// `template` is made the site that template starts, as the MCP's create_site makes it; an agent's with nothing in it is
+// made blank. An agent's tab giving elements refuses the whole create by its id, before anything is written: a site is
+// made of pages and sections (docs/specs/024-agents/site-for-agents.md "No drawn elements"). An editor's own create (a
+// site synced back from Offline Mode, an import) keeps every element its tabs hold.
+import {
+  ELEMENTS_RETIRED_ERROR,
+  NO_ELEMENTS_CREATE_WORDS,
+  creationIntentOf,
+  type CreationIntent,
+} from '@livesites/api-schema';
 import { isFinish, isRecord, type Tab } from '@livesites/design';
-import { applyReplace, type ApplyOutcome } from '@livesites/edit-operations';
-import { engineLog } from '../changesets/log';
-import { engineRefusal } from '../changesets/request';
+import { buildBlankTab } from '@livesites/templates';
+import { siteOfStart, siteStartOf, unknownSiteTemplateText } from '@livesites/templates/site';
 
-type Refusal = { status: number; body: Record<string, unknown> };
+type Refusal = { status: number; body: { error: string; message: string; tabId: string } };
 
-type CompiledSeed = { tabs: unknown[]; intent: CreationIntent | null } | { refusal: Refusal };
+type Seeded = { tabs: unknown[]; intent: CreationIntent | null } | { refusal: Refusal };
 
-// What a seeded tab is compiled from: its template, its elements, or both (refused: a template's site takes none);
-// null when it is stored as given.
-type Source = { template?: string; elements?: unknown[] };
-
-function sourceOf(tab: Record<string, unknown>): Source | null {
-  if (tab.compile === true) {
-    const template = typeof tab.template === 'string' ? tab.template : undefined;
-    const elements = Array.isArray(tab.elements) ? tab.elements : undefined;
-    if (template === undefined) return { elements: elements ?? [] };
-    return elements === undefined ? { template } : { template, elements };
-  }
-  if (tab.template === undefined || tab.elements !== undefined) return null;
-  return { template: tab.template as string };
-}
-
-const layoutOf = (raw: Record<string, unknown>): { layout?: 'auto' | 'preserve' } =>
-  raw.layout === 'auto' || raw.layout === 'preserve' ? { layout: raw.layout } : {};
-
-function compile(raw: Record<string, unknown>, source: Source, siteId: string): ApplyOutcome {
-  const tabId = raw.id as string;
-  const options = {
-    tabId,
-    name: typeof raw.name === 'string' ? raw.name : 'Tab',
-    ...(typeof raw.theme === 'string' ? { themeId: raw.theme } : {}),
+function tabOf(raw: Record<string, unknown>, tabId: string): Tab | { unknownTemplate: string } {
+  const name = typeof raw.name === 'string' ? raw.name : 'Tab';
+  const blank: Tab = {
+    ...buildBlankTab(tabId, name, typeof raw.theme === 'string' ? raw.theme : undefined),
     ...(isFinish(raw.finish) ? { finish: raw.finish } : {}),
-    log: engineLog({ siteId, tabId }),
   };
-  if (source.template === undefined)
-    return applyReplace(null, { elements: source.elements!, ...layoutOf(raw) }, options);
-  if (source.elements?.length)
-    return {
-      errors: [
-        {
-          code: 'invalid_value',
-          details: ['template: a template makes a site, which takes no elements beside it'],
-          hint: 'give the template alone, then change the site with livesites site change',
-        },
-      ],
-    };
-  return applyReplace(null, { template: source.template }, options);
+  if (raw.template === undefined) return blank;
+  const start = siteStartOf(raw.template);
+  return start
+    ? { ...blank, site: siteOfStart(start, name) }
+    : { unknownTemplate: typeof raw.template === 'string' ? raw.template : 'not a template id' };
 }
 
-export function compileSeededTabs(tabs: readonly unknown[], siteId: string): CompiledSeed {
+/** The tabs to store. `agent`: the create came with an API token; a tab a CLI marked `compile` counts as an agent's. */
+export function seededTabsOf(tabs: readonly unknown[], siteId: string, agent: boolean): Seeded {
   const out: unknown[] = [];
   let first: Tab | null = null;
   for (const [index, raw] of tabs.entries()) {
-    const source = isRecord(raw) && typeof raw.id === 'string' ? sourceOf(raw) : null;
-    if (!isRecord(raw) || !source) {
+    if (!isRecord(raw) || typeof raw.id !== 'string') {
       out.push(raw);
       continue;
     }
-    const tabId = raw.id as string;
-    const { template: _t, compile: _c, layout: _l, ...rest } = raw;
-    const compiled = compile(raw, source, siteId);
-    if ('errors' in compiled) {
-      console.info('[sites] seeded tab refused', {
-        siteId,
-        tabId,
-        code: compiled.errors[0]?.code,
-      });
-      const refusal = engineRefusal(compiled.errors);
-      return { refusal: { status: refusal.status, body: { ...refusal.body, tabId } } };
+    const tabId = raw.id;
+    const refused = (error: string, message: string): Seeded => {
+      console.info('[sites] seeded tab refused', { siteId, tabId, code: error });
+      return { refusal: { status: 400, body: { error, message, tabId } } };
+    };
+    const { template, compile, layout: _layout, ...rest } = raw;
+    const byAgent = agent || compile === true;
+    const drawn =
+      rest.elements !== undefined && !(Array.isArray(rest.elements) && rest.elements.length === 0);
+    if (byAgent && drawn) return refused(ELEMENTS_RETIRED_ERROR, NO_ELEMENTS_CREATE_WORDS);
+    const made = template !== undefined ? !drawn : byAgent && rest.elements === undefined;
+    if (!made && compile !== true) {
+      out.push(raw);
+      continue;
     }
-    console.info('[sites] seeded tab compiled', {
-      siteId,
-      tabId,
-      source: Object.keys(source).join('+'),
-    });
-    out.push({ ...rest, ...compiled.tab });
-    if (index === 0) first = compiled.tab;
+    const tab = tabOf(raw, tabId);
+    if ('unknownTemplate' in tab)
+      return refused('template_unknown', unknownSiteTemplateText(tab.unknownTemplate));
+    console.info('[sites] seeded tab made', { siteId, tabId, site: tab.site !== undefined });
+    out.push({ ...rest, ...tab });
+    if (index === 0) first = tab;
   }
   return { tabs: out, intent: first ? creationIntentOf(first) : null };
 }

@@ -17,47 +17,43 @@ function recorder(answer: (path: string, method: string, body: unknown) => Respo
 }
 
 describe('site create', () => {
-  it("creates one tab from a file, a template or nothing, marked as the CLI's", async () => {
+  it("creates one tab from a template or nothing, marked as the CLI's", async () => {
     const { seen, route } = recorder((_, __, body) => {
       const b = body as { id: string; name: string; tabs: unknown[] };
       return Response.json({ site: { id: b.id, name: b.name, tabs: b.tabs } }, { status: 201 });
     });
-    const files: Record<string, string> = {
-      'a.json': '[{"id":"a","type":"text"}]',
-      'r.json': '{"replace":{"elements":[],"theme":"ocean"}}',
-    };
-    const ctx = contextOf(fakeApi({ '/sites': route }), [], [], {
-      readInput: async (p) => files[p]!,
-    });
-    const out = await siteCreate.run!(ctx, { name: 'Shop', file: 'a.json' });
-    await siteCreate.run!(ctx, { name: 'Retro', template: 'wireframe-portfolio' });
+    const ctx = contextOf(fakeApi({ '/sites': route }));
+    const out = await siteCreate.run!(
+      ctx,
+      siteCreate.input.parse({
+        name: 'Shop',
+        template: 'bakery',
+        theme: 'mocha',
+        finish: 'sketch',
+      }),
+    );
     await siteCreate.run!(ctx, { name: 'Blank' });
-    await siteCreate.run!(ctx, { name: 'R', file: 'r.json' });
     expect(seen.map((s) => s.body)).toEqual([
       {
         id: 'new-1',
         name: 'Shop',
         source: 'cli',
-        tabs: [{ id: 'new-2', name: 'Shop', elements: [{ id: 'a', type: 'text' }], compile: true }],
+        tabs: [
+          {
+            id: 'new-2',
+            name: 'Shop',
+            template: 'bakery',
+            theme: 'mocha',
+            finish: 'sketch',
+            compile: true,
+          },
+        ],
       },
       {
         id: 'new-3',
-        name: 'Retro',
-        source: 'cli',
-        tabs: [{ id: 'new-4', name: 'Retro', template: 'wireframe-portfolio', compile: true }],
-      },
-      {
-        id: 'new-5',
         name: 'Blank',
         source: 'cli',
-        tabs: [{ id: 'new-6', name: 'Blank', elements: [], compile: true }],
-      },
-      {
-        id: 'new-7',
-        name: 'R',
-        source: 'cli',
-        // The file's theme is kept, for the api to paint the tab in.
-        tabs: [{ id: 'new-8', name: 'R', elements: [], theme: 'ocean', compile: true }],
+        tabs: [{ id: 'new-4', name: 'Blank', compile: true }],
       },
     ]);
     expect(siteCreate.text!(out)).toEqual([
@@ -76,78 +72,11 @@ describe('site create', () => {
     );
   });
 
-  it('refuses edit operations, an unknown file, and both a file and a template', async () => {
-    const files: Record<string, string> = { 'ops.txt': 'rm n1', 'x.json': '{"a":1}' };
-    const ctx = contextOf(fakeApi({}), [], [], { readInput: async (p) => files[p]! });
-    expect(
-      await siteCreate.run!(ctx, { name: 'S', file: 'ops.txt' }).catch((e: unknown) => e),
-    ).toMatchObject({
-      status: 400,
-      message: 'ops.txt holds edit operations, which change a tab that exists',
-    });
-    expect(
-      await siteCreate.run!(ctx, { name: 'S', file: '-' }).catch((e: unknown) => e),
-    ).toBeDefined();
-    expect(
-      await siteCreate.run!(ctx, { name: 'S', file: 'x.json' }).catch((e: unknown) => e),
-    ).toMatchObject({ code: 'unknown_source', message: "can't tell what x.json holds" });
-    const stdin = contextOf(fakeApi({}), [], [], { readInput: async () => 'rm n1' });
-    expect(
-      await siteCreate.run!(stdin, { name: 'S', file: '-' }).catch((e: unknown) => e),
-    ).toMatchObject({ message: 'stdin holds edit operations, which change a tab that exists' });
-  });
-});
-
-describe('site create: style and both sources, one tab', () => {
-  const posted = () => {
-    const { seen, route } = recorder((_, __, body) => {
-      const b = body as { id: string; name: string; tabs: unknown[] };
-      return Response.json({ site: { id: b.id, name: b.name, tabs: b.tabs } }, { status: 201 });
-    });
-    return { seen, api: fakeApi({ '/sites': route }) };
-  };
-  const files: Record<string, string> = {
-    'e.json': '[{"id":"a","type":"text"}]',
-    'r.json': '{"replace":{"elements":[],"theme":"ocean","finish":"marker","layout":"preserve"}}',
-  };
-  const read = { readInput: async (p: string) => files[p]! };
-
-  it("sends --theme and --finish, winning over the file, and a template with the file's elements", async () => {
-    const { seen, api } = posted();
-    const ctx = contextOf(api, [], [], read);
-    await siteCreate.run!(
-      ctx,
-      siteCreate.input.parse({ name: 'A', file: 'r.json', theme: 'mocha', finish: 'sketch' }),
-    );
-    await siteCreate.run!(ctx, {
-      name: 'B',
-      file: 'e.json',
-      template: 'blank-wireframe-browser',
-    });
-    expect(seen.map((s) => (s.body as { tabs: unknown[] }).tabs[0])).toEqual([
-      {
-        id: 'new-2',
-        name: 'A',
-        elements: [],
-        layout: 'preserve',
-        theme: 'mocha',
-        finish: 'sketch',
-        compile: true,
-      },
-      {
-        id: 'new-4',
-        name: 'B',
-        elements: [{ id: 'a', type: 'text' }],
-        template: 'blank-wireframe-browser',
-        compile: true,
-      },
-    ]);
-  });
-
   // A site has one tab (docs/specs/015-api/cli.md "One tab"): no --tab, no --tabs.
-  it('takes no --tab and no --tabs', () => {
+  it('takes no --tab, no --tabs and no elements file', () => {
     expect(Object.keys(siteCreate.input.shape)).not.toContain('tab');
     expect(Object.keys(siteCreate.input.shape)).not.toContain('tabs');
+    expect(Object.keys(siteCreate.input.shape)).not.toContain('file');
   });
 });
 

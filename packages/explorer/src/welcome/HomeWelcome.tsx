@@ -15,7 +15,7 @@ import { FOCUS_RING, MUTED, SECTION_LINK } from '../ui/classes';
 import { PlusIcon, SearchIcon } from '../ui/icons';
 import { useExplorer } from '../explorer/context';
 import { useFirstRun } from './context';
-import { NewItemButton } from '../explorer/NewChoices';
+import { createAt, NewItemButton } from '../explorer/NewChoices';
 import { signInLine, WELCOME_COPY, type WelcomeStart } from './types';
 
 const SECTION_HEADING =
@@ -288,11 +288,7 @@ export function WelcomeSearch() {
           // Every app's on offer (liveworkspace.app in no app): which app's blank, first.
           <NewItemButton
             label={WELCOME_COPY.startBlank}
-            onCreate={(app) =>
-              app
-                ? onCreate({ folderId: null, teamId: null }, app)
-                : onCreate({ folderId: null, teamId: null })
-            }
+            onCreate={createAt(onCreate, { folderId: null, teamId: null })}
             onPressed={() => welcome?.onSelected?.('Welcome.StartBlank')}
             icon={<PlusIcon size={14} />}
             iconOnlyOnPhone

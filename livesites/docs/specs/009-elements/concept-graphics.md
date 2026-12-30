@@ -106,7 +106,7 @@ export matches the editor. Text re-wraps and re-sizes with the element; it never
   no fill of its own.
 - **From the Timeline rail.** A timeline rail saved before (its `railCount` points and `railLabels`) opens as a
   Timeline: each point a milestone, its label the name (an unnamed point `Milestone n`), within 2 to 8, and the point
-  count and labels are dropped (`element-normalise.ts`). Its old Points stepper, Add Point and Build-category tile are
+  count and labels are dropped. Its old Points stepper, Add Point and Build-category tile are
   gone: the Rows section, Add Milestone and the Concepts tile replace them.
 - **Starting content**: 720 × 240, Kick-off · Jan, First prototype · Mar, Beta with customers · Jun, Launch · Sep.
 

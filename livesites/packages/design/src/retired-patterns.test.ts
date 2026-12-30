@@ -1,5 +1,4 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { RETIRED_PATTERNS, isBackgroundPattern } from './retired-patterns';
 import { migrateIncomingTab, migrateStoredTab } from './stored-tab';
 import type { Tab } from './index';
 
@@ -17,12 +16,6 @@ describe('the retired Isometric pattern', () => {
       patternColor: '#cbd5e1',
       elements: [],
     }) as unknown as Tab;
-
-  it('is no pattern this product offers', () => {
-    expect(isBackgroundPattern('isometric')).toBe(false);
-    expect(isBackgroundPattern('crosshatch')).toBe(true);
-    expect(RETIRED_PATTERNS.isometric).toBe('crosshatch');
-  });
 
   it('opens a stored tab that wore it as Crosshatch, its colour kept', () => {
     vi.spyOn(console, 'info').mockImplementation(() => {});

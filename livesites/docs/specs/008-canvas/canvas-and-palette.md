@@ -318,47 +318,16 @@ move the canvas's own transform, never a scroll. Pinned by the editor's unit tes
 
 A template is picked where the work begins: on an empty tab's start ([Start Building](../007-editor/start-diagramming.md)) or from a link to `/new?template=<kind>` ([New site route](../007-editor/new-site-route.md)). There is no template picker over the editor and no theme step: a new site starts on the **Default** theme (the `brand` id, whose light and dark halves the viewer's appearance chooses between, [Live app](../007-editor/live-app.md)), a new tab on its source tab's theme, and the Theme and canvas controls change it later ([Canvas and theme dialog](../011-theme/canvas-and-theme-dialog.md)).
 
-The catalogue (`packages/templates/src/templates.ts`, pinned by `template-catalogue.test.ts`) holds Pages templates only: the blanks (a wireframe per device) and ready-made sites of pages, whose pages and layouts [Pages mode](../007-editor/pages-mode.md) owns.
-
-### Templates on pages
-
-Every template opens on pages of its own. `templateCanvasOverrides(kind)` ships the tab's `pages` (ids `page-1`, `page-2`, ..., each already of its kind so the first-page kind choice is not offered, each named); `buildTemplate(kind)` builds the elements in page coordinates on exactly those pages, ignoring the centre it is given, with the page layouts' kit at page scale. The pages are declared once per template (`packages/templates/src/template-pages.ts`), so every application path lands the pages and the elements together:
-
-| Template       | Pages                                                                                                                                                                |
-| -------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Site templates | One wireframe page per route of the site, at its device's size, each laid out from a wireframe layout, linked ([Wireframe pages](../007-editor/wireframe-pages.md)). |
-
-### Text sized to its words
-
-A template's titles, subtitles, captions, hints and labels are **as wide as their words**, never laid at the
-content's width with empty space beside the words (Work Tracker 1373): Zoom to Fit, the minimap and the selection
-outline then frame the content, not a box far wider than it. Each keeps its alignment where it was: a left-aligned
-text keeps its left edge, a centred one its centre (and so the point it turns about), a right-aligned one its right
-edge. Text that wraps keeps its width, which is no wider than the content it heads.
-
-- `buildTemplate` runs its output through `fitTextWidths` (`@liveworkspace/element-model/text-fit`, one copy for
-  every product), the last step, so every path that makes a template (the editor, the api, the MCP worker) lands the
-  same boxes.
-- The width is an estimate, with no DOM to measure: the wider of Inter's advances (`textAdvanceEm`, bold widened)
-  and the flat share a headless render wraps by, plus a tenth, 8 px and the box's padding both sides, so the words
-  sit on one line on the canvas, in an export and in an agent's preview.
-- A text it cannot estimate keeps its box: rich text, arched text, a box with a fill or a border, a face other than
-  the default, Inter or Caveat, a box that already hugs its text (`sizing`), and a turned text that is not centred.
-- **Typed words, too.** When a person commits longer words into a fixed text whose words sat on one line, the box
-  re-hugs them on one line, up to 1,200 px, kept where its words sit (its left edge, centre or right edge), in
-  every editor's `useSelectionEditing` through the shared `growTextToLabel`, as an agent's edit does (EO22a). Text
-  that already wrapped keeps its width, and so does a text whose wider box would run into an element it was clear
-  of or out of one it sat inside (`keepsToRoom`, Work Tracker 1768): a text in a column beside others wraps in it.
-- A test holds every template to it (`template-text-widths.test.ts`): every text box is already fitted, and a
-  wrapping one is no wider than the rest of the template.
+The catalogue is the site templates ([Site templates](../030-site/site-templates.md), `@livesites/templates/site`): whole
+sites of pages and sections, and the Blank Site. The fork's template kinds are aliases of them
+([The fork's template kinds](../030-site/section-library.md#the-forks-template-kinds)).
 
 ### Template categories
 
 livesites's categories are its own: they need not match the other products'. They are grouped by **what the
 site is for** (the use case), never by device or page kind, so a phone, a laptop and a browser flow for the same
 job sit together. Every template but the blanks has one primary category and may be cross-listed where people
-would genuinely look for it too (`packages/templates/src/template-categories.ts` holds both; a template does not compile until it
-has a home). Every picker shows them alphabetically by label.
+would genuinely look for it too (`packages/templates/src/site/site-catalogue.ts` holds both). Every picker shows them alphabetically by label.
 
 | Category      | Holds                      | Also lists       |
 | ------------- | -------------------------- | ---------------- |
@@ -542,9 +511,7 @@ style of its own at 12 px.
 | Caption    | 12 px | Regular       | Fits its words  | Picture and line |
 
 No two styles share a size, weight and slant, so the style a text wears can be read back from its fields
-(`textPresetOfElement`); a text set by hand to a size, weight or slant of its own wears none. The table is `packages/design/src/text-presets.ts`; how a style becomes an element's fields, a
-restyle and the read-back are `@liveworkspace/element-model/text-presets`, shared with livedocuments, which binds the
-same helpers to its own table.
+(`textPresetOfElement`); a text set by hand to a size, weight or slant of its own wears none. No style is stored, and livesites sets none: the fields are the element's own.
 
 Data:
 

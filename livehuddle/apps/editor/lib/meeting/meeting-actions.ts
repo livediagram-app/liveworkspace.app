@@ -2,6 +2,7 @@
 // meeting group a switch joins, leaving one, and the browser tab's memory of having gone to the Space on a tab that
 // opens as a Meeting. Each is one hearing step on the same call: nothing rejoins.
 import { roomMeetingId, SPACE_MEETING_ID } from '@livehuddle/api-schema';
+import type { TabOpensAs } from '@livehuddle/document';
 import { track } from '@/lib/telemetry';
 import { enterMeeting, leaveMeeting, meetingState, type SpaceZone } from './meeting-store';
 
@@ -27,10 +28,15 @@ function markLeft(tabId: string, left: boolean): void {
 
 /**
  * Switch to Meeting from the Space: inside a Room its Meeting, on the open floor the tab's. `zone` is the Room your
- * feet are in, null on the open floor.
+ * feet are in, null on the open floor. A tab that opens as a Meeting has one Meeting, wherever you stand: the furniture
+ * behind a call is often one Room, and going back must never put you in another Meeting than the people you left.
  */
-export function switchToMeeting(tabId: string, zone: SpaceZone | null): void {
-  const room = zone ? roomMeetingId(zone.id) : null;
+export function switchToMeeting(
+  tabId: string,
+  zone: SpaceZone | null,
+  opensAs: TabOpensAs = 'space',
+): void {
+  const room = zone && opensAs !== 'meeting' ? roomMeetingId(zone.id) : null;
   if (room) enterMeeting(room, 'room', zone?.name);
   else enterMeeting(SPACE_MEETING_ID, 'space');
   markLeft(tabId, false);

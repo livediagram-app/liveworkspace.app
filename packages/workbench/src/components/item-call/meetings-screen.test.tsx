@@ -271,6 +271,7 @@ describe('Meetings', () => {
       { code: 'link1' },
       '@meeting',
       expect.any(String),
+      'team-pod',
     );
   });
 

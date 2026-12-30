@@ -7,6 +7,8 @@
 @import '@liveworkspace/explorer/explorer.css';
 /* The colours of the app the person came from (app-colours.css), shared with the Community page. */
 @import '../app-colours.css';
+/* The room pictures in Settings › Calls. */
+@import '@liveworkspace/template-previews/preview-art-tile.css';
 
 /* The Explorer's own stylesheet, loaded only on /explorer (app/explorer/layout.tsx), so the rest of the site
  * doesn't carry it, as the telemetry dashboard's. The site's stylesheet comes first with the base styles; this one

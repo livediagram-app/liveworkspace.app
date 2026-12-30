@@ -4,23 +4,23 @@ Derived from [Venue pieces](../venue-pieces.md).
 
 ## Files
 
-| File                                                                      | Role                                                                                                                   |
-| ------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------- |
-| `packages/document/src/office-venue.ts`                                   | `OFFICE_VENUE_ART`, `VENUE_TONES`, `POOL_FILL`, `POOL_FILL_DARK`, `swimmingPoolParts`                                  |
-| `packages/document/src/office.ts`                                         | The kinds join `OfficeKind`, `OFFICE_KINDS`, `OFFICE_ART`; `swimming-pool` a sized kind; `stageParts`, `STAGE_TONES`   |
-| `packages/document/src/colors.ts`                                         | `FLOOR_FILLS['swimming-pool']`: the water, light and dark                                                              |
-| `packages/document/src/svg-render-faces.ts`                               | The grid pieces through `furnitureArt`; the pool through `sizedSvg(swimmingPoolParts)`                                 |
-| `packages/document/src/shape-factory.ts`                                  | Default sizes; grid pieces wordless and aspect locked; the pool wordless and free                                      |
-| `packages/avatar/src/office-geometry.ts`                                  | Footprints (`OFFICE_FOOTPRINT`, `OFFICE_FOOTPRINT_BOXES`), `POOL_DECK`, `poolDeck`, the pool's inset footprint         |
-| `apps/editor/components/canvas/collab/FurnitureView.tsx`                  | `NOUN` for the six grid pieces                                                                                         |
-| `apps/editor/components/canvas/collab/SwimmingPoolView.tsx`               | The pool at its own size, with the Pond's `lh-ripple`                                                                  |
-| `apps/editor/components/canvas/collab/RoomView.tsx`                       | `SizedPieceView` paints every part through `FurniturePartView`, so the stage's own colours (nosing, skirt, lamps) show |
-| `apps/editor/components/canvas/PieceArt.tsx`                              | `hasPieceArt('swimming-pool')` and its case                                                                            |
-| `apps/editor/components/palette/palette-tile-defs.tsx`                    | The seven tiles                                                                                                        |
-| `apps/editor/components/palette/palette-icons-venue.tsx`                  | Their glyphs                                                                                                           |
-| `apps/editor/lib/avatar-click-intent.ts`                                  | Every one `walk`                                                                                                       |
-| `packages/templates/src/template-builders-*.ts`                           | The placements below                                                                                                   |
-| `packages/template-previews/src/template-preview-25.tsx` (and 23, 24, 26) | `Curtains`, `Podium`, `SwimmingPool`, `CarPark` (preview 25) and the stage's new woods (`STAGE_TOP`, `STAGE_FRONT`)    |
+| File                                                                                                                                         | Role                                                                                                                   |
+| -------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------- |
+| `packages/document/src/office-venue.ts`                                                                                                      | `OFFICE_VENUE_ART`, `VENUE_TONES`, `POOL_FILL`, `POOL_FILL_DARK`, `swimmingPoolParts`                                  |
+| `packages/document/src/office.ts`                                                                                                            | The kinds join `OfficeKind`, `OFFICE_KINDS`, `OFFICE_ART`; `swimming-pool` a sized kind; `stageParts`, `STAGE_TONES`   |
+| `packages/document/src/colors.ts`                                                                                                            | `FLOOR_FILLS['swimming-pool']`: the water, light and dark                                                              |
+| `packages/document/src/svg-render-faces.ts`                                                                                                  | The grid pieces through `furnitureArt`; the pool through `sizedSvg(swimmingPoolParts)`                                 |
+| `packages/document/src/shape-factory.ts`                                                                                                     | Default sizes; grid pieces wordless and aspect locked; the pool wordless and free                                      |
+| `packages/avatar/src/office-geometry.ts`                                                                                                     | Footprints (`OFFICE_FOOTPRINT`, `OFFICE_FOOTPRINT_BOXES`), `POOL_DECK`, `poolDeck`, the pool's inset footprint         |
+| `apps/editor/components/canvas/collab/FurnitureView.tsx`                                                                                     | `NOUN` for the six grid pieces                                                                                         |
+| `apps/editor/components/canvas/collab/SwimmingPoolView.tsx`                                                                                  | The pool at its own size, with the Pond's `lh-ripple`                                                                  |
+| `apps/editor/components/canvas/collab/RoomView.tsx`                                                                                          | `SizedPieceView` paints every part through `FurniturePartView`, so the stage's own colours (nosing, skirt, lamps) show |
+| `apps/editor/components/canvas/PieceArt.tsx`                                                                                                 | `hasPieceArt('swimming-pool')` and its case                                                                            |
+| `apps/editor/components/palette/palette-tile-defs.tsx`                                                                                       | The seven tiles                                                                                                        |
+| `apps/editor/components/palette/palette-icons-venue.tsx`                                                                                     | Their glyphs                                                                                                           |
+| `apps/editor/lib/avatar-click-intent.ts`                                                                                                     | Every one `walk`                                                                                                       |
+| `packages/templates/src/template-builders-*.ts`                                                                                              | The placements below                                                                                                   |
+| the shared `@liveworkspace/template-previews` `../packages/template-previews/src/spaces/site-parts.tsx` (and `office-rooms`, `lounge-rooms`) | `Curtains`, `Podium`, `SwimmingPool`, `CarPark` (preview 25) and the stage's new woods (`STAGE_TOP`, `STAGE_FRONT`)    |
 
 ## Domain and naming
 

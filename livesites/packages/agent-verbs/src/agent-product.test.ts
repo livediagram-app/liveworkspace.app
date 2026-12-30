@@ -4,8 +4,7 @@ import { apiRefusalOf } from './api-refusal';
 import { AddressError, parseSiteUrl, resolveSite, resolveTab } from './addressing';
 import { VerbRefusal } from './define';
 import { resolveFolderRef } from './folders';
-import { contextOf, DOC_A, fakeApi, library } from './testing/fake-api';
-import { submitChangeset } from './write';
+import { DOC_A, fakeApi, library } from './testing/fake-api';
 
 // The shared verbs bound to livesites (./agent-product.ts): the words its CLI and MCP print stay its own.
 
@@ -38,23 +37,10 @@ describe('livesites’s agent product', () => {
     expect((noTabs as AddressError).failure.hint).toBe('livesites tab add Shop <name>');
   });
 
-  it('hints its CLI when a folder or a write is refused', async () => {
+  it('hints its CLI when a folder is refused', async () => {
     const folder = await thrown(() => resolveFolderRef([], 'Nowhere', '--folder'));
     expect(folder).toBeInstanceOf(VerbRefusal);
     expect((folder as VerbRefusal).hint).toBe('livesites folder ls');
-
-    const tab = `/sites/${DOC_A}/tabs/tab-one-0000/changesets`;
-    const api = fakeApi({
-      [tab]: () => Response.json({ error: 'stale_tab', rev: 7 }, { status: 412 }),
-    });
-    const target = { siteId: DOC_A, tabId: 'tab-one-0000', tabName: 'Overview', site: 'Shop' };
-    const stale = await thrown(() =>
-      submitChangeset(contextOf(api), target, { operations: 'rm n1' }, {}),
-    );
-    expect(stale).toMatchObject({
-      code: 'stale_tab',
-      hint: 're-read: livesites tab view "Shop" --tab "Overview"',
-    });
   });
 
   it('words the api refusals with its sites and tools', () => {

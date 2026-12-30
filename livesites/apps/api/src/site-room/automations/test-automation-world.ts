@@ -2,7 +2,7 @@
 // test state), driven as the worker drives it: `route` with the identity and the index's grant the worker would
 // have settled, so a test picks who is calling by role. No accounts, index or email is configured unless a test
 // hands one in, so nothing leaves the process. Not a `.test.ts` file, so vitest does not collect it.
-import type { Element } from '@livesites/design';
+import type { Element, Tab } from '@livesites/design';
 import type { AccessLevel } from '@livesites/api-schema';
 import type { ItemEvent, ItemRule, ItemRuleBody } from '@liveworkspace/automations/item';
 import {
@@ -92,7 +92,7 @@ export interface RoomWorld {
   settled(): Promise<void>;
   send(method: string, path: string, body?: unknown, who?: Who): Promise<Response>;
   // The site, started with its tabs, as its owner's.
-  create(tabs?: { id: string; name: string; elements: Element[] }[]): Promise<void>;
+  create(tabs?: Pick<Tab, 'id' | 'name' | 'elements' | 'site'>[]): Promise<void>;
   // A whole-tab save by an Editor, at the revision stored.
   saveTab(tabId: string, elements: Element[], name?: string, who?: Who): Promise<Response>;
   rows(query: string, ...bindings: (string | number | null)[]): Record<string, unknown>[];

@@ -1,5 +1,5 @@
 // `tab render` (docs/specs/015-api/blueprints/cli.md "Previews", CLI30): a tab as the api draws it (render.svg),
-// written as SVG or PNG; `--page` draws one page of a Pages tab (`?page=`).
+// written as SVG or PNG; `--page` draws one page of a tab that stores drawn pages (`?page=`).
 
 import { tabOf, tabPath, type VerbContext } from '@livesites/agent-verbs';
 import type { CliIo } from '@liveworkspace/cli-kit/io';
@@ -39,7 +39,7 @@ export async function renderTab(
           exit: EXIT.notFound,
           code: 'not_found',
           message: `"${tab.name}" has no page ${JSON.stringify(input.page)}`,
-          hint: `its pages: livesites page ls ${JSON.stringify(input.site)} --tab ${JSON.stringify(tab.name)}`,
+          hint: `the site and its pages: livesites site outline ${JSON.stringify(input.site)}`,
         });
       throw err;
     });

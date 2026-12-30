@@ -40,9 +40,18 @@ enters the walk. Go to Space on that tab sets the mark; entering a Meeting on it
 (`leaveMeeting()`), so a meeting id never outlives the call. The Receptionist's layer is not drawn while a Meeting is
 open (`CanvasCharactersLayer`).
 
-**Switch to Meeting** (`switchToMeeting(zoneId)` in `lib/meeting/meeting-actions.ts`): your zone (`zoneAt` of your feet,
-the call's zoning) decides the id: a Room's `roomMeetingId(zoneId)` with kind `room`, else `SPACE_MEETING_ID`, kind
-`space`. Tracks `MeetingSwitch`. `goToSpace(tabId)` leaves, marks the tab (Opens As), tracks `SpaceSwitch`.
+**Switch to Meeting** (`switchToMeeting(tabId, zone, opensAs)` in `lib/meeting/meeting-actions.ts`): your zone (`zoneAt`
+of your feet, the call's zoning) decides the id: a Room's `roomMeetingId(zone.id)` with kind `room`, else
+`SPACE_MEETING_ID`, kind `space`; a tab whose `opensAs` is `'meeting'` (`tabOpensAs`, through `CallDock`) is always the
+latter. Tracks `MeetingSwitch`. `goToSpace(tabId)` leaves, marks the tab (Opens As), tracks `SpaceSwitch`.
+
+**The room behind it** (`lib/meeting/meeting-room.ts`): `meetingRoom()` is `readCallRoom` of this browser's settings
+(`@liveworkspace/index-client`), `accountMeetingRoom(accountUserId)` the same after racing `fetchUserPreferences` with
+`MEETING_ROOM_WAIT_MS`. `/new` asks it beside the save location; the start panel calls `chooseTemplate(meetingRoom(),
+{counted: false, behindMeeting: true})`. `lib/meeting/meeting-room.test.ts` holds every `CALL_ROOMS` entry to its template:
+kind, title, one floor, Screen, picture. `useMeetingCovers()` (in `OpenMeetingView`) sets `meetingShown` in a layout
+effect, which lets `FirstLoadCurtain` go, and holds the scene (`holdSceneFrames`) once `sceneReady` is `ready`, released
+as it unmounts. `CanvasCharactersLayer` mounts the social, moment, whiteboard and workday layers only out of a Meeting.
 
 **Publishing** (`hooks/collab/useEditorBroadcast.ts`): `broadcastAvatar` stamps `meeting: meetingState()?.meetingId`
 on every non-null packet while set (absent otherwise), keeps the last packet, and on `onMeeting` re-sends it at once
@@ -155,7 +164,8 @@ schema step.
   `bg-violet-600 text-white`, crossed headset 12 px, **In a Meeting**, 11 px semibold, centred 14 px above the name
   chip; a `HoverCard` with the line. Scaled with the character, `motion-safe:animate-card-rise`.
 - `MeetingDockSegment.tsx`: on the Call dock after the call group: grid glyph, name **Meeting** on a wide desktop, a
-  `PortalMenu` with **Switch to Meeting** and **Invite to a Meeting…**.
+  `PortalMenu` with **Switch to Meeting** and **Invite to a Meeting…**. With no room to be in, only on a tab whose
+  `opensAs` is `meeting`, with Switch to Meeting alone.
 - `MeetingInviteDialog.tsx`: `Dialog` size `sm`, title **Invite to a Meeting**, a checklist of people (bust, name),
   **Send Invites** (disabled until one), **Cancel**.
 - `StartKindSwitch.tsx`: the start's `lead`: two tiles, **Create a Space** (pressed, a 3D cube glyph) and **Start a

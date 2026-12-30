@@ -44,7 +44,7 @@ import {
   notFound,
   payloadTooLarge,
 } from '../responses';
-import { relayElementDelta, relayPages } from '../room-client';
+import { relayElementDelta, relayRoomOps } from '../room-client';
 import { newSectionThreadHost, sectionOfThreadId } from '@livesites/design/site';
 import { kindLabel } from '@livesites/templates/site';
 import type { TabDTO } from '../types';
@@ -130,7 +130,7 @@ async function relayChange(
       commentThread?: unknown;
     };
     const at = change.elements.findIndex((el) => el.id === change.host!.id);
-    await relayPages(
+    await relayRoomOps(
       ctx.env,
       id,
       [{ kind: 'el', tabId, op: { kind: 'add', element: bare, at } }],

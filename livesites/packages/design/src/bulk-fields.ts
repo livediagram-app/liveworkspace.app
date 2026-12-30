@@ -1,4 +1,4 @@
-// A Bulk Create template's fields (docs/specs/007-editor/bulk-create.md "Fields"; pages-mode.md "A page"): which
+// A Bulk Create template's fields (docs/specs/007-editor/pages-mode.md "A page"): which
 // elements on the page take which column, kept on the page (`Page.bulkFields`) so the next run reuses them. A leaf
 // module (no imports from the page model), so the page reader can read them.
 

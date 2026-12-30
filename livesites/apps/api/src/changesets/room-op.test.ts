@@ -52,15 +52,14 @@ describe('changesetRoomOp', () => {
     expect(op.elementOps).toBeUndefined();
   });
 
-  it("carries a created tab's fields and a revert's origin, and drops an empty summary", () => {
+  it("carries a revert's origin, and drops an empty summary", () => {
     const op = changesetRoomOp({
       ...base,
       summary: null,
       elementOps: [],
-      tab: { id: 't1', name: 'Detail', theme: 'default' },
       revertOf: 'cs_0000000000',
     });
-    expect(op).toMatchObject({ tab: { id: 't1', name: 'Detail' }, revertOf: 'cs_0000000000' });
+    expect(op).toMatchObject({ revertOf: 'cs_0000000000' });
     expect(op).not.toHaveProperty('summary');
   });
 });

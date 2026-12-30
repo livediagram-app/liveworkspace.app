@@ -7172,9 +7172,6 @@ importers:
       '@livesites/edit-operations':
         specifier: workspace:*
         version: link:../../packages/edit-operations
-      '@livesites/page-lint':
-        specifier: workspace:*
-        version: link:../../packages/page-lint
       '@livesites/site-build':
         specifier: workspace:*
         version: link:../../packages/site-build
@@ -7309,6 +7306,9 @@ importers:
         specifier: ^4.6.7
         version: 4.6.7
     devDependencies:
+      '@livesites/templates':
+        specifier: workspace:^
+        version: link:../../packages/templates
       '@liveworkspace/oxlint-config':
         specifier: workspace:*
         version: link:../../../packages/oxlint-config
@@ -7684,12 +7684,6 @@ importers:
       '@livesites/design':
         specifier: workspace:*
         version: link:../../packages/design
-      '@livesites/edit-operations':
-        specifier: workspace:*
-        version: link:../../packages/edit-operations
-      '@livesites/page-lint':
-        specifier: workspace:*
-        version: link:../../packages/page-lint
       '@livesites/templates':
         specifier: workspace:*
         version: link:../../packages/templates
@@ -7800,9 +7794,6 @@ importers:
       '@livesites/edit-operations':
         specifier: workspace:*
         version: link:../edit-operations
-      '@livesites/page-lint':
-        specifier: workspace:*
-        version: link:../page-lint
       '@livesites/site-views':
         specifier: workspace:*
         version: link:../site-views
@@ -7855,9 +7846,6 @@ importers:
       '@liveworkspace/community':
         specifier: workspace:^
         version: link:../../../packages/community
-      '@liveworkspace/edit-operations':
-        specifier: workspace:*
-        version: link:../../../packages/edit-operations
       '@liveworkspace/model-core':
         specifier: workspace:*
         version: link:../../../packages/model-core
@@ -7938,16 +7926,7 @@ importers:
       '@livesites/templates':
         specifier: workspace:*
         version: link:../templates
-      '@liveworkspace/edit-operations':
-        specifier: workspace:*
-        version: link:../../../packages/edit-operations
-      '@liveworkspace/icons':
-        specifier: workspace:*
-        version: link:../../../packages/icons
     devDependencies:
-      '@livesites/site-views':
-        specifier: workspace:*
-        version: link:../site-views
       '@liveworkspace/oxlint-config':
         specifier: workspace:*
         version: link:../../../packages/oxlint-config
@@ -7992,46 +7971,6 @@ importers:
         specifier: workspace:*
         version: link:../../../packages/licences
     devDependencies:
-      '@liveworkspace/oxlint-config':
-        specifier: workspace:*
-        version: link:../../../packages/oxlint-config
-      '@liveworkspace/vitest-config':
-        specifier: workspace:*
-        version: link:../../../packages/vitest-config
-      '@types/node':
-        specifier: ^26.6.11
-        version: 26.6.12
-      '@vitest/coverage-v8':
-        specifier: ^5.1.2
-        version: 5.1.2(vitest@5.1.2)
-      oxlint:
-        specifier: ^1.98.0
-        version: 1.98.0(oxlint-tsgolint@7.1.2000)
-      typescript:
-        specifier: ^7.1.2
-        version: 7.1.2
-      vitest:
-        specifier: ^5.0.1
-        version: 5.1.2(patch_hash=qv7l5sjtokgnzo5gyvjojbq52q)(@opentelemetry/api@1.10.0)(@types/node@26.6.12)(@vitest/coverage-v8@5.1.2)(jsdom@31.3.0(@noble/hashes@2.4.0))(vite@8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.16))
-
-  livesites/packages/page-lint:
-    dependencies:
-      '@livesites/api-schema':
-        specifier: workspace:*
-        version: link:../api-schema
-      '@livesites/design':
-        specifier: workspace:*
-        version: link:../design
-      '@liveworkspace/diagram-lint':
-        specifier: workspace:*
-        version: link:../../../packages/diagram-lint
-    devDependencies:
-      '@livesites/edit-operations':
-        specifier: workspace:*
-        version: link:../edit-operations
-      '@livesites/templates':
-        specifier: workspace:*
-        version: link:../templates
       '@liveworkspace/oxlint-config':
         specifier: workspace:*
         version: link:../../../packages/oxlint-config
@@ -9330,6 +9269,9 @@ importers:
       '@liveworkspace/telemetry-client':
         specifier: workspace:*
         version: link:../../../packages/telemetry-client
+      '@liveworkspace/template-previews':
+        specifier: workspace:^
+        version: link:../../../packages/template-previews
       '@liveworkspace/trusted-types':
         specifier: workspace:*
         version: link:../../../packages/trusted-types
@@ -11693,6 +11635,9 @@ importers:
       '@liveworkspace/subscription-ui':
         specifier: workspace:*
         version: link:../subscription-ui
+      '@liveworkspace/template-previews':
+        specifier: workspace:^
+        version: link:../template-previews
       '@liveworkspace/ui':
         specifier: workspace:^
         version: link:../ui

@@ -71,8 +71,6 @@ import {
 // existing importers of this module keep resolving.
 export {
   describeBoxedExport,
-  drawsStandardLabel,
-  labelRoom,
   selfLabelled,
   EXPORT_BG,
   EXPORT_IMAGE_FILL,

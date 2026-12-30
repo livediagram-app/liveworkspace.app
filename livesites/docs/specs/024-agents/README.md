@@ -8,11 +8,9 @@ changes and discusses a site, alone or beside people editing it live. The front 
 [CLI](../015-api/cli.md) and the [MCP server](../015-api/mcp-server.md); the research behind them is in
 `docs/research/agent-cli/`.
 
-- ./agent-changesets.md - when an agent writes a tab: the changeset path through the api and room, conflicts, revert
+- ./agent-changesets.md - when an agent's write reaches a tab's elements: revisions, the merge on save, the room, revert
 - ./agent-presence.md - when showing an agent to people: attribution as its owner, presence, comments
-- ./site-views.md - when an agent reads a tab as text: refs, the outline and the other views, budgets
-- ./edit-operations.md - when an agent edits elements: the operation vocabulary, selectors, placement, errors
-- ./pages-for-agents.md - when an agent reads or makes pages (logo, wireframe, photo)
-- ./site-for-agents.md - when an agent reads or changes a site's model: the site view, change_site, publish_site
-- ./page-lint.md - when checking a tab's text fits without looking at it: the findings, their codes and output
+- ./site-views.md - when an agent reads a site as text: the overview, its comments, refs, budgets
+- ./site-for-agents.md - when an agent reads or changes a site's model: the site view, change_site, publish_site,
+  style_site, and why nothing draws elements
 - ./blueprints/README.md - when implementing an agents spec from its blueprint

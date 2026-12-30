@@ -38,6 +38,19 @@ describe('isRetiredEvent', () => {
     expect(isRetiredEvent('UI', 'Opened', 'StackTourOffer')).toBe(false);
   });
 
+  it('retires an agent’s drawing: its tools, commands, views and refusals, not its site changes', () => {
+    expect(isRetiredEvent('Mcp', 'Used', 'UpdateSite')).toBe(true);
+    expect(isRetiredEvent('Mcp', 'Used', 'ChangePages')).toBe(true);
+    expect(isRetiredEvent('Cli', 'Used', 'ElementAdd')).toBe(true);
+    expect(isRetiredEvent('Agent', 'Viewed', 'Outline')).toBe(true);
+    expect(isRetiredEvent('Agent', 'Held', 'Mcp')).toBe(true);
+    expect(isRetiredEvent('Agent', 'Conflicted', 'Cli')).toBe(true);
+    expect(isRetiredEvent('Mcp', 'Used', 'ChangeSite')).toBe(false);
+    expect(isRetiredEvent('Cli', 'Used', 'SiteChange')).toBe(false);
+    expect(isRetiredEvent('Agent', 'Viewed', 'Overview')).toBe(false);
+    expect(isRetiredEvent('Agent', 'Applied', 'Mcp')).toBe(false);
+  });
+
   it('keeps everything that still exists', () => {
     expect(isRetiredEvent('Document', 'Undone', null)).toBe(false);
     expect(isRetiredEvent('Help', 'View', 'undo')).toBe(false);

@@ -4,10 +4,8 @@
 showing another tab of the same site, live, fitted inside a rounded frame. It no longer earned its place (livediagram,
 livehuddle and livedocuments had already retired it), and nothing in livesites makes one any more:
 
-- no agent way to add one: `RETIRED_SHAPE_KINDS` (`../packages/element-model/src/tab-window.ts`) keeps it out of the agents'
-  element format and kind list (`packages/edit-operations/src/element-format.ts`) and the MCP schema text
-  (`packages/agent-verbs/src/mcp/schema.ts`), and `add tab-window` is refused ("tab windows are retired",
-  `packages/edit-operations/src/operations/add-kind.ts`). The API's element schema still names the kind, since a
+- no agent way to add one: no agent draws elements ([No drawn
+  elements](../024-agents/site-for-agents.md#no-drawn-elements)). The API's element schema still names the kind, since a
   stored one is valid;
 - no help article (`pages/tab-windows` is gone and redirects to Pages, [One help centre](../../../../liveworkspace/docs/specs/017-help/help-centre.md)), palette
   description or marketing feature card.
@@ -31,6 +29,3 @@ collaborator on an older client would see their window vanish mid-session.
 ## Testing
 
 - `packages/design/src/tab-window.test.ts`: the frame an export draws, with and without a tab name.
-- `packages/edit-operations/src/element-format.test.ts` and
-  `packages/edit-operations/src/operations/add-kind.test.ts` hold that no agent `add`
-  offers the kind.

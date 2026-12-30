@@ -39,9 +39,9 @@ describe('route', () => {
     for (const word of ['site', 'site', 'doc'])
       expect(route([word])).toEqual({ kind: 'resource', resource: 'site' });
     expect(route(['site', 'ls'])).toMatchObject({ kind: 'verb', verb: { id: 'site.ls' } });
-    expect(route(['tab', 'lint', 'x'])).toMatchObject({
+    expect(route(['tab', 'view', 'x'])).toMatchObject({
       kind: 'verb',
-      verb: { id: 'tab.lint' },
+      verb: { id: 'tab.view' },
       rest: ['x'],
     });
   });
@@ -73,8 +73,8 @@ describe('route', () => {
       exit: 2,
       code: 'usage',
       message:
-        'A livesites site has one page tree in one tab; add a page with livesites page set instead.',
-      hint: 'livesites page --help',
+        'A livesites site has one page tree in one tab; add a page with livesites site change instead.',
+      hint: 'livesites site change --help',
     });
     for (const word of ['rename', 'rm', 'folder'])
       expect(
@@ -86,6 +86,30 @@ describe('route', () => {
         message: expect.stringMatching(/^A livesites site has one page tree in one tab/),
       });
   });
+
+  // docs/specs/015-api/cli.md "No drawn elements".
+  it.each([
+    ['edit', 'd', '-f', 'x'],
+    ['push', 'x.livesites.json'],
+    ['element', 'add', 'd', 'square'],
+    ['el', 'rm', 'd', 'n1'],
+    ['schema', 'elements'],
+    ['page', 'set', 'd'],
+    ['component', 'make', 'd'],
+    ['changeset', 'apply', 'd', '-f', 'x'],
+  ])('refuses %s %s, pointing at site change', (...words) => {
+    const failure = failureOf(() => route(words));
+    expect(failure).toMatchObject({
+      exit: 2,
+      code: 'usage',
+      message: expect.stringContaining('livesites site change'),
+    });
+    expect(failure.hint).toBe('livesites site change --help');
+  });
+
+  it.each(['lint', 'diff'])('refuses tab %s, pointing at the site view', (word) => {
+    expect(failureOf(() => route(['tab', word, 'd'])).message).toContain('livesites site outline');
+  });
 });
 
 describe('fieldsOf', () => {
@@ -95,15 +119,15 @@ describe('fieldsOf', () => {
     expect(fields.find((f) => f.key === 'view')).toMatchObject({
       kind: 'enum',
       required: false,
-      values: expect.arrayContaining(['outline', 'graph']),
+      values: ['site', 'comments'],
     });
     expect(fields.find((f) => f.key === 'budget')).toMatchObject({
       kind: 'number',
       required: false,
     });
-    expect(fields.find((f) => f.key === 'coarse')).toMatchObject({
+    expect(fields.find((f) => f.key === 'all')).toMatchObject({
       kind: 'boolean',
-      description: 'layout: rows instead of geometry',
+      description: 'comments: include resolved threads',
     });
     expect(fieldsOf(verb('skill.print').input)).toEqual([]);
   });
@@ -123,14 +147,14 @@ describe('parseVerbArgs', () => {
         'Overview',
         '--budget',
         '300',
-        '--coarse',
+        '--all',
       ]),
     ).toEqual({
       site: 'Auth flow',
       tab: 'Overview',
-      view: 'outline',
+      view: 'site',
       budget: 300,
-      coarse: true,
+      all: true,
     });
     expect(parseVerbArgs(verb('auth.login'), ['--with-token'])).toEqual({ withToken: true });
     expect(parseVerbArgs(verb('site.ls'), [])).toEqual({ limit: 20 });
@@ -184,8 +208,8 @@ describe('flag problems', () => {
     expect(failureOf(() => parseVerbArgs(verb('site.ls'), ['--limit']))).toMatchObject({
       message: '--limit needs a value',
     });
-    expect(failureOf(() => parseVerbArgs(verb('tab.view'), ['d', '--coarse=1']))).toMatchObject({
-      message: '--coarse takes no value',
+    expect(failureOf(() => parseVerbArgs(verb('tab.view'), ['d', '--all=1']))).toMatchObject({
+      message: '--all takes no value',
     });
     expect(failureOf(() => parseVerbArgs(verb('tab.ls'), ['-x']))).toMatchObject({
       message: 'unknown flag -x for "tab ls"',
@@ -193,45 +217,37 @@ describe('flag problems', () => {
   });
 });
 
-describe('rest positionals and short flags', () => {
-  it('collect the remaining words, read -f, and route the edit alias', () => {
-    expect(
-      parseVerbArgs(verb('element.set'), [
-        'Auth flow',
-        'n3',
-        'label=Sign in',
-        '--tab',
-        'Main',
-        '--dry-run',
-      ]),
-    ).toEqual({
-      site: 'Auth flow',
-      tab: 'Main',
+describe('rest positionals', () => {
+  const words = defineVerb({
+    id: 'probe.words',
+    summary: 's',
+    description: 'd',
+    behaviour: 'write',
+    input: z.object({
+      site: z.string(),
+      words: z.array(z.string()),
+      dryRun: z.boolean().optional(),
+    }),
+    output: z.object({}),
+    cli: {
+      positionals: ['site', '...words'],
+      examples: ['livesites probe words 3f9c a', 'livesites probe words 3f9c a b'],
+      prints: 'nothing',
+    },
+  });
+
+  it('collect the remaining words, past a flag and after --', () => {
+    expect(parseVerbArgs(words, ['d', 'n3', 'label=Sign in', '--dry-run'])).toEqual({
+      site: 'd',
       words: ['n3', 'label=Sign in'],
       dryRun: true,
     });
-    expect(parseVerbArgs(verb('element.move'), ['d', 'n3', '--', '-20,0'])).toMatchObject({
+    expect(parseVerbArgs(words, ['d', 'n3', '--', '-20,0'])).toMatchObject({
       words: ['n3', '-20,0'],
     });
-    expect(parseVerbArgs(verb('changeset.apply'), ['d', '-f', '-'])).toMatchObject({ file: '-' });
-    expect(route(['edit', 'd', '-f', 'x'])).toMatchObject({
-      kind: 'verb',
-      verb: { id: 'changeset.apply' },
-      rest: ['d', '-f', 'x'],
-    });
-  });
-
-  it('name a missing rest, a short flag without its value, and the alias as a suggestion', () => {
-    expect(failureOf(() => parseVerbArgs(verb('element.rm'), ['d']))).toMatchObject({
+    expect(failureOf(() => parseVerbArgs(words, ['d']))).toMatchObject({
       message: 'missing <words…>',
     });
-    expect(failureOf(() => parseVerbArgs(verb('changeset.apply'), ['d', '-f']))).toMatchObject({
-      message: '--file needs a value',
-    });
-    expect(failureOf(() => parseVerbArgs(verb('changeset.apply'), ['d']))).toMatchObject({
-      message: 'missing --file',
-    });
-    expect(failureOf(() => route(['edt']))).toMatchObject({ lines: ['did you mean: edit'] });
   });
 });
 

@@ -29,7 +29,6 @@ export function cornerRadiusPx(
 | `../packages/element-model/src/svg-render-border.ts` (`borderOf`) | `DEFAULT_BOX_RADIUS_PX` |
 | `packages/design/src/svg-render-describe.ts`                      | 4 (images)              |
 | `../packages/element-model/src/svg-render-web.ts`                 | the caller's fallback   |
-| `packages/design/src/shape-hit.ts`                                | `CSS_DEFAULT_RADIUS_PX` |
 
 The PNG export rasterises the SVG export, so it follows. Web component faces whose sub-boxes (a stat
 row's cards) are smaller than the element pass the sub-box size.

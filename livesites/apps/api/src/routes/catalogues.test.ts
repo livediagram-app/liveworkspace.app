@@ -95,29 +95,14 @@ describe('GET /api/icons', () => {
 });
 
 describe('GET /api/schema', () => {
-  it("lists the kinds, and one kind's format", async () => {
-    expect(await get('/api/schema').text()).toContain('Element kinds');
-    const sticky = get('/api/schema/sticky');
-    expect(sticky.headers.get('Content-Type')).toContain('text/plain');
-    expect(sticky.headers.get('Cache-Control')).toBe(CATALOGUE_CACHE_CONTROL);
-    expect(await sticky.text()).toMatch(/^sticky: a sticky/);
-  });
-
-  it('refuses an unknown kind naming the kinds, and a deeper path', async () => {
-    const res = get('/api/schema/rectangle');
-    expect(res.status).toBe(404);
-    expect(await res.json()).toMatchObject({
-      error: 'unknown_kind',
-      kinds: expect.arrayContaining(['square', 'arrow']),
-    });
-    expect(get('/api/schema/square/x').status).toBe(404);
-  });
-
-  it('answers a malformed percent-escape as an unknown kind, never a 500', async () => {
-    for (const path of ['/api/schema/%E0%A4%A', '/api/schema/%']) {
+  it('is refused, with or without a kind, in words that point to change_site', async () => {
+    for (const path of ['/api/schema', '/api/schema/sticky']) {
       const res = get(path);
-      expect(res.status, path).toBe(404);
-      expect(await res.json()).toMatchObject({ error: 'unknown_kind' });
+      expect(res.status, path).toBe(400);
+      expect(await res.json(), path).toEqual({
+        error: 'elements_retired',
+        message: expect.stringContaining('change_site'),
+      });
     }
   });
 });

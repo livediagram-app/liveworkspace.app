@@ -11,7 +11,6 @@ export const COMMAND_OF_TOOL: Readonly<Record<string, string>> = {
   list_templates: 'template ls',
   search_icons: 'icon search',
   create_site: 'site create',
-  update_site: 'changeset apply',
   share_site: 'site share',
   rename_site: 'site rename',
   style_site: 'tab style',
@@ -27,18 +26,12 @@ export const COMMAND_OF_TOOL: Readonly<Record<string, string>> = {
   list_images: 'image ls',
   upload_image: 'image add',
   delete_image: 'image rm',
-  change_pages: 'page set',
-  // Most of what change_components does (a main's name, elements, archive) is `component set`; `component make` and
-  // `element detach` do the rest.
-  change_components: 'component set',
   change_site: 'site change',
   publish_site: 'site publish',
 };
 
 // read_site with a view: the views with commands of their own name those, the rest `tab view --view`.
 const COMMAND_OF_VIEW: Readonly<Record<string, string>> = {
-  components: 'component ls',
-  pages: 'page ls',
   overview: 'site view',
   site: 'site outline',
 };
@@ -46,8 +39,8 @@ const READ_VIEW = /\bread_site (?:with )?view "(\w+)"/g;
 
 const TOOL_WORD = new RegExp(`\\b(${Object.keys(COMMAND_OF_TOOL).join('|')})\\b`, 'g');
 
-/** `text` with each MCP tool it names written as the CLI command: "change_pages" → "livesites page set", and
- *  `read_site view "components"` → "livesites component ls". */
+/** `text` with each MCP tool it names written as the CLI command: "change_site" → "livesites site change", and
+ *  `read_site view "site"` → "livesites site outline". */
 export function inCliWords(text: string): string {
   return text
     .replace(

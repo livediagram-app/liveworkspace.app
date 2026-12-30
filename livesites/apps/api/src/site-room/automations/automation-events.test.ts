@@ -194,49 +194,23 @@ describe('people', () => {
   });
 });
 
-describe('a token’s write to a main component', () => {
-  const main = (id: string, name: string) => ({
-    id,
-    name,
-    width: 120,
-    height: 60,
-    elements: [box('e1')],
-    updatedAt: 0,
-  });
-  const put = (w: RoomWorld, id: string, name: string, who?: Parameters<RoomWorld['send']>[3]) =>
-    w.send('PUT', `${BASE}/components/${id}`, main(id, name), who);
-
-  it('is an agent’s too when a token changes a component', async () => {
-    const w = await started();
-    await hearing(w, 'agent_changed');
-    expect((await put(w, 'c1', 'Button', { token: { name: 'Deploy Bot' } })).status).toBe(200);
-    expect(w.queued()).toMatchObject([
-      { kind: 'agent_changed', by: { id: ANA, name: 'Deploy Bot' }, role: 'agent' },
-    ]);
-    expect(w.queued()[0]).not.toHaveProperty('tab');
-    // A person's change is no agent's.
-    await put(w, 'c1', 'Button 2');
-    expect(w.queued()).toHaveLength(1);
-  });
-});
-
 describe('Agent Made Changes', () => {
-  it('queues once per changeset a token wrote, by the token’s name', async () => {
+  it('queues once per site change a token wrote, by the token’s name', async () => {
     const w = await started();
     await hearing(w, 'agent_changed');
-    const body = { operations: [{ op: 'add', element: box('b') }] };
-    const res = await w.send('POST', `${BASE}/tabs/t1/changesets`, body, {
-      token: { name: 'Deploy Bot' },
-    });
-    expect(res.status).toBe(200);
+    const change = (who?: Parameters<RoomWorld['send']>[3]) =>
+      w.send(
+        'POST',
+        `${BASE}/tabs/t1/site`,
+        { changes: [{ op: 'start', template: 'saas', replace: true }] },
+        who,
+      );
+    expect((await change({ token: { name: 'Deploy Bot' } })).status).toBe(200);
     expect(w.queued()).toMatchObject([
       { kind: 'agent_changed', tab: 't1', by: { id: ANA, name: 'Deploy Bot' }, role: 'agent' },
     ]);
-    // A person's changeset is no agent's.
-    const mine = await w.send('POST', `${BASE}/tabs/t1/changesets`, {
-      operations: [{ op: 'add', element: box('c') }],
-    });
-    expect(mine.status).toBe(200);
+    // A person's change is no agent's.
+    expect((await change()).status).toBe(200);
     expect(w.queued()).toHaveLength(1);
   });
 });

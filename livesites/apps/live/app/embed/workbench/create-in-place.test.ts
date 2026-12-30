@@ -15,7 +15,6 @@ describe('createInPlaceOf', () => {
     expect(createInPlaceOf('/new?folder=f1&template=wireframe-portfolio', ORIGIN, HOME)).toEqual({
       folderId: 'f1',
       teamId: null,
-      templateKind: 'wireframe-portfolio',
       // The fork's kind makes its closest site (section-library.md "The fork's template kinds").
       site: { template: 'architect', name: 'Quarry & Lane' },
     });
@@ -26,24 +25,22 @@ describe('createInPlaceOf', () => {
     expect(createInPlaceOf('/new?team=t1', ORIGIN, HOME)).toEqual({
       folderId: undefined,
       teamId: 't1',
-      templateKind: null,
     });
   });
 
   it('fills in the place the frame shows when the href names none', () => {
     expect(
       createInPlaceOf('/new', ORIGIN, { kind: 'explorer', node: { kind: 'folder', id: 'f2' } }),
-    ).toEqual({ folderId: 'f2', teamId: null, templateKind: null });
+    ).toEqual({ folderId: 'f2', teamId: null });
     expect(
       createInPlaceOf('/new?blank=1', ORIGIN, {
         kind: 'explorer',
         node: { kind: 'team', id: 't2' },
       }),
-    ).toEqual({ folderId: null, teamId: 't2', templateKind: 'blank', site: { blank: true } });
+    ).toEqual({ folderId: null, teamId: 't2', site: { blank: true } });
     expect(createInPlaceOf('/new?q=roadmap', ORIGIN, HOME)).toEqual({
       folderId: undefined,
       teamId: null,
-      templateKind: null,
     });
   });
 });
@@ -58,7 +55,6 @@ describe('createSiteInPlace', () => {
     const id = await createSiteInPlace('user_1', {
       folderId: 'f1',
       teamId: null,
-      templateKind: null,
     });
 
     const [owner, made] = api.apiCreateSite.mock.calls[0]!;
@@ -106,7 +102,6 @@ describe('createSiteInPlace', () => {
     const made = createSiteInPlace('user_1', {
       folderId: undefined,
       teamId: null,
-      templateKind: null,
     }).catch((err: unknown) => err);
 
     expect(await made).toBe(refused);

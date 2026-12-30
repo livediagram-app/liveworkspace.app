@@ -260,6 +260,7 @@ export function CanvasChrome(props: CanvasChromeProps) {
       lifted={dockFit.lifted}
       meeting={{
         tabId: props.activeTabId ?? '',
+        opensAs: props.tabOpensAs,
         send: props.onCallSignal,
         canInvite: !!props.takePart,
       }}

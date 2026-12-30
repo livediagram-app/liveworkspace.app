@@ -41,6 +41,12 @@ livehuddle has no CLI and no MCP server: review and undo from the editor or the 
   note and no changeset to revert: to put one back, change it again.
 </AppNote>
 
+<AppNote app="livesites">
+
+What an agent does to a site's pages, sections and theme is **not** a changeset: it lands as one edit everyone with the site open sees at once, with no change note and nothing to revert here. Change it back in the editor, or ask the agent to. What this article covers on a site is a restyle of its tab and the changes agents drew before, for the 30 days their record is kept.
+
+</AppNote>
+
 ## In the Editor
 
 If you have the <Noun /> open when a changeset lands, you see it happen.
@@ -129,8 +135,8 @@ livedesign changeset ls 3f9c --tab Overview --limit 5
 <AppNote app="livesites">
 
 ```bash
-livedesign changeset ls "Auth flow"
-livedesign changeset ls 3f9c --tab Overview --limit 5
+livesites changeset ls "Harbour Studio"
+livesites changeset ls 3f9c --limit 5
 ```
 
 </AppNote>
@@ -220,19 +226,18 @@ rev 41→42 · cs_8k2m4q7d1x · lint clean · revert: livedesign changeset rever
 <AppNote app="livesites">
 
 ```bash
-livedesign changeset show "Auth flow" cs_8k2m4q7d1x
+livesites changeset show "Harbour Studio" cs_8k2m4q7d1x
 ```
 
 ```text
-cs_8k2m4q7d1x  rev 42  "Overview"  Webber (agent)  "add payment service"  +2 ~0 -0  2026-10-11 09:14
-+ pay  square "Payment service" @520,120 160×64
-+ arrow  n2→pay
-rev 41→42 · cs_8k2m4q7d1x · lint clean · revert: livedesign changeset revert abc123 cs_8k2m4q7d1x
+cs_8k2m4q7d1x  rev 42  "Home"  Webber (agent)  +0 ~2 -0  2026-10-11 09:14
+~ n3 fill #0f172a → #14532d
+~ n4 text #334155 → #166534
 ```
 
 </AppNote>
 
-Every write the CLI makes ends with that same footer, so the command that takes it back is printed beside the change. To undo one:
+<NotFor app="livesites">Every write the CLI makes ends with that same footer, so the command that takes it back is printed beside the change.</NotFor> To undo one:
 
 <AppNote app="livediagram">
 
@@ -289,11 +294,11 @@ kept pay (changed)
 <AppNote app="livesites">
 
 ```bash
-livedesign changeset revert "Auth flow" cs_8k2m4q7d1x
+livesites changeset revert "Harbour Studio" cs_8k2m4q7d1x
 ```
 
 ```text
-reverted 1 · rev 44→45 · cs_5m2q8r1t6w · lint clean
+reverted 1 · rev 44→45 · cs_5m2q8r1t6w
 kept pay (changed)
 ```
 
@@ -301,7 +306,11 @@ kept pay (changed)
 
 `-q` prints only the new changeset's id, and `--json` gives the whole answer.
 
+<NotFor app="livesites">
+
 To see everything that changed in a tab since you last looked, whoever changed it, use `tab diff` with a revision the CLI has read (the CLI keeps a copy of each tab it reads with `tab view`):
+
+</NotFor>
 
 <AppNote app="livediagram">
 
@@ -350,22 +359,6 @@ tab 0b34 "Checkout platform" · since rev 41 · rev 47 · 6 changes
 </AppNote>
 
 <AppNote app="livedesign">
-
-```bash
-livedesign tab diff "Auth flow" --since 41
-```
-
-```text
-tab 0b34 "Checkout platform" · since rev 41 · rev 47 · 6 changes
-- arrow 6406 → 0556 [0cee]
-~ square e4a8 label "Payments service" → "Payments"
-~ entity cb02 moved +200,+0
-+ cylinder 7180 "Redis cache" in c991 "Services"
-```
-
-</AppNote>
-
-<AppNote app="livesites">
 
 ```bash
 livedesign tab diff "Auth flow" --since 41
@@ -469,7 +462,7 @@ Each changeset in the list looks like this:
 
 </AppNote>
 
-<NotFor app="liveplanner">It also carries `lint`, <Per livehuddle={<>which is always <code>null</code>: livehuddle no longer lints a tab, and the member stays so a script that reads it keeps working</>} livedesign={<>the <a href="/help/developers/working-with-designs/">lint report</a> of the tab the revert leaves</>} livesites="the lint report of the tab the revert leaves" all={<>the <a href="/help/developers/working-with-documents/">lint report</a> of the tab the revert leaves</>} />. </NotFor>`changeset` is `null` when there was nothing to revert.
+<NotFor app="liveplanner">It also carries `lint`, <Per livehuddle={<>which is always <code>null</code>: livehuddle no longer lints a tab, and the member stays so a script that reads it keeps working</>} livedesign={<>the <a href="/help/developers/working-with-designs/">lint report</a> of the tab the revert leaves</>} livesites={<>which is always <code>null</code>: livesites no longer lints a tab</>} all={<>the <a href="/help/developers/working-with-documents/">lint report</a> of the tab the revert leaves</>} />. </NotFor>`changeset` is `null` when there was nothing to revert.
 
 Reading the history needs read access to the <Noun />; reverting needs edit access to the tab. A revert made with a token is refused with `409 elements_held` when somebody has one of its elements selected, as any agent change is; one made from the editor's **Undo** never is. See [Errors and Rate Limits](/help/developers/errors-and-rate-limits/) for the other answers.
 

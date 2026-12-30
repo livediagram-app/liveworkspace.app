@@ -122,7 +122,7 @@ luminance (white on its 600 6.0:1, its 400 on slate-900 8.0:1); Midnight is the 
 
 Categories, in the shape every app's take (`id`: Label), then Something Else: `blog`: Blogs, `business`: Business,
 `events`: Events, `landing`: Landing Pages, `portfolio`: Portfolios. The Community files a post under the app's Start
-With template categories, so livesites's `packages/templates/src/template-categories.ts` holds these five, and each
+With template categories, so livesites's `packages/templates/src/site/site-catalogue.ts` holds these five, and each
 product's generated OpenAPI schema gained the new ids (`blog`, `business`, `landing`, `portfolio`).
 
 ### Help centre

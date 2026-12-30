@@ -81,7 +81,7 @@ describe('renameTool', () => {
     ['liveknowledge', 'upload_image', 'upload_knowledge_image'],
     ['livesites', 'find_sites', 'find_sites'],
     ['livesites', 'create_site', 'create_site'],
-    ['livesites', 'change_pages', 'change_site_pages'],
+    ['livesites', 'change_threads', 'change_site_threads'],
     ['livesites', 'view_live', 'view_site_live'],
     ['livesites', 'list_trash', 'list_site_trash'],
     // Already named for their subject (livesites/docs/specs/024-agents/site-for-agents.md).

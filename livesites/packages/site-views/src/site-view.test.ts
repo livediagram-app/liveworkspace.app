@@ -64,6 +64,9 @@ describe('siteView', () => {
 
   it('says how to start a site on a tab with none', () => {
     expect(noSiteView([{ id: 'bakery', name: 'Harbour & Hearth' }])).toMatch(/"op": "start"/);
+    const older = noSiteView([], 3);
+    expect(older).toContain('still stores 3 drawn elements');
+    expect(older).toContain('format "json"');
   });
 });
 

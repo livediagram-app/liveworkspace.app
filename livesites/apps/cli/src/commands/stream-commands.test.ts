@@ -2,8 +2,6 @@ import { describe, expect, it } from 'vitest';
 import { SITE_TRASHED_CLOSE, type SiteCommentThread } from '@livesites/api-schema';
 import { run } from '../main';
 import { capabilities, fakeIo, NOW, TOKEN, type FakeIo, type Route } from '../testing/fake-io';
-import { DEFAULT_PROFILE } from '../config/profiles';
-import { fileReadCopies } from '../sync/read-copies';
 import { WAIT_SETTLE_MS } from './wait';
 
 // `wait` and `watch` through the whole command (docs/specs/015-api/blueprints/cli.md "The room stream", CLI33, CLI80):
@@ -62,13 +60,8 @@ function host(
 }
 
 // Starts the command and waits for its socket to open.
-async function start(
-  argv: string[],
-  route: Route = host(),
-  before?: (io: FakeIo) => Promise<void>,
-) {
+async function start(argv: string[], route: Route = host()) {
   const io = fakeIo({ env: { LIVESITES_TOKEN: TOKEN }, routes: [capabilities, route] });
-  await before?.(io);
   const exit = run(argv, io);
   for (let i = 0; i < 20 && io.sockets.length === 0; i++) await tick();
   io.sockets[0]!.open();
@@ -125,26 +118,6 @@ describe('wait --for change', () => {
     await io.advance(1);
     expect(await exit).toBe(0);
     expect(io.out()).toBe('tab "Main" changed · rev 9\n');
-  });
-
-  it('names the revisions and the diff since the last read, when there is one', async () => {
-    const seed = (rev: number) => async (io: FakeIo) =>
-      fileReadCopies(io, DEFAULT_PROFILE, () => {}).record(DOC, 'main', {
-        rev,
-        tab: { id: 'main', name: 'Main', elements: [] },
-      });
-    const behind = await start(['wait', DOC, '--for', 'change'], host({ rev: 9 }), seed(7));
-    op(behind.io, changed());
-    await behind.io.advance(WAIT_SETTLE_MS);
-    expect(await behind.exit).toBe(0);
-    expect(behind.io.out()).toBe(
-      `tab "Main" changed · rev 7→9 · diff: livesites tab diff "${DOC}" --tab "Main" --since 7\n`,
-    );
-    const level = await start(['wait', DOC, '--for', 'change'], host({ rev: 9 }), seed(9));
-    op(level.io, changed());
-    await level.io.advance(WAIT_SETTLE_MS);
-    expect(await level.exit).toBe(0);
-    expect(level.io.out()).toBe('tab "Main" changed · rev 9\n');
   });
 
   it('names a tab made after it started, and leaves the revision out when the api names none', async () => {
@@ -208,7 +181,7 @@ describe('wait endings', () => {
     io.sockets[1]!.open();
     op(io, commented());
     expect(await exit).toBe(0);
-    expect(io.err()).toContain(`reconnected; what changed meanwhile: livesites tab diff "${DOC}"`);
+    expect(io.err()).toContain(`reconnected; how it stands now: livesites site outline "${DOC}"`);
   });
 
   it('exits as the api refused the ticket', async () => {
@@ -319,6 +292,6 @@ describe('watch', () => {
     io.sockets[1]!.open();
     io.interrupt();
     expect(await exit).toBe(0);
-    expect(io.err()).toContain(`reconnected; what changed meanwhile: livesites tab diff "${DOC}"`);
+    expect(io.err()).toContain(`reconnected; how it stands now: livesites site outline "${DOC}"`);
   });
 });

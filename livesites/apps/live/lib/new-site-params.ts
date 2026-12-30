@@ -2,8 +2,8 @@ import { templateKindOf, type TemplateKind } from '@livesites/templates';
 import { siteStartOf, type SiteTemplate } from '@livesites/templates/site';
 
 // What a /new URL asks for (docs/specs/007-editor/new-site-route.md): `/new` makes a site at once and opens it
-// on its start, where the templates are; `?blank=1` makes a blank one with its start closed; `?template=<kind>` (built
-// by the templates package's templateCreateHref) makes that template. One reader for the page and the workbench's
+// on its start, where the templates are; `?blank=1` makes a blank one with its start closed; `?template=<id>` makes
+// that template's site. One reader for the page and the workbench's
 // create in place, so both agree on what counts.
 
 // The template the query asks for, or null for a site that opens on its start. `blank` wins when both are present

@@ -104,6 +104,8 @@ A name that matches more than one <Noun /> changes nothing: the CLI lists the ma
 
 ## Views: Read a Tab as Text
 
+<NotFor app="livesites">
+
 `tab view` shows a tab as one of several views, compact text an agent can read cheaply. Pick one with `--view`:
 
 | View                   | Answers                                                                     |
@@ -115,13 +117,21 @@ A name that matches more than one <Noun /> changes nothing: the CLI lists the ma
 | `show`, with `--ref`   | Everything about one element (`--ref selected` for what you have selected) |
 | `find`, with `--text`  | Where is this?                                                              |
 
+</NotFor>
+
+<ForApps app="livesites">
+
+`site outline`, or `tab view`, prints a site as compact text an agent can read cheaply: its pages with their addresses, their sections with the ids `site change` takes, the header, footer, theme and publishing. `tab view --view comments` prints its open threads (`--all` adds resolved ones).
+
+</ForApps>
+
 <AppNote app="liveplanner">
 
 A plan's tabs take `outline`, `comments`, `show` and `find`.
 
 </AppNote>
 
-<ForApps app="livedocuments,livedesign,livesites">
+<ForApps app="livedocuments,livedesign">
 
 `pages` adds a Pages tab's pages<ForApps app="livedocuments"> and articles</ForApps>.
 
@@ -167,21 +177,22 @@ livedesign tab view "Brand kit" --tab Logos --view pages
 <AppNote app="livesites">
 
 ```bash
-livesites tab view "Harbour Studio"                     # the first tab, as an outline
-livesites tab view "Harbour Studio" --tab Home --view pages
+livesites site outline "Harbour Studio"                  # its pages and sections
+livesites site outline "Harbour Studio" --ref /menu      # one page in full
+livesites tab view "Harbour Studio" --view comments      # its open threads
 ```
 
 </AppNote>
 
-Add `--budget <n>` to fit a big tab to about that many tokens, `--only <ref>` for one element and what nests under it (outline and layout), `--json` for data you can process, or `--raw` for the tab as it is stored instead of a view.
+Add `--budget <n>` to fit a big tab to about that many tokens, <NotFor app="livesites">`--only <ref>` for one element and what nests under it (outline and layout), </NotFor>`--json` for data you can process, or `--raw` for the tab as it is stored instead of a view.
 
-<NotFor app="liveplanner">
+<NotFor app="liveplanner,livesites">
 
 `tab lint` says what is wrong with how a tab is drawn. Each finding ends with the edit that fixes it, and the command exits `1` when a finding is an error.
 
 </NotFor>
 
-`tab diff --since <rev>` shows what changed in a tab since a revision this CLI read, whoever changed it ([Reviewing and Undoing an Agent's Changes](/help/developers/agent-changes/) has more). To draw a tab as a picture, see [Files, Exports and Pictures with the CLI](/help/developers/cli/local-files/#pictures).
+<NotFor app="livesites">`tab diff --since <rev>` shows what changed in a tab since a revision this CLI read, whoever changed it ([Reviewing and Undoing an Agent's Changes](/help/developers/agent-changes/) has more). </NotFor>To draw a tab as a picture, see [Files, Exports and Pictures with the CLI](/help/developers/cli/local-files/#pictures).
 
 ## Templates, Icons and Element Kinds
 
@@ -234,9 +245,8 @@ livedesign schema sticky                       # the element kinds, or one kind'
 
 ```bash
 livesites template ls                       # the templates a site or tab can start from
-livesites template view wireframe-website   # one template's outline (--template makes its closest site)
-livesites icon search "message queue"       # icons by name, best match first, for iconId=
-livesites schema sticky                     # the element kinds, or one kind's fields and values
+livesites template view bakery              # the site one template builds
+livesites icon search "coffee"             # icons by name, best match first, for a section's icon
 ```
 
 </AppNote>

@@ -1,11 +1,11 @@
 // A pull file read as a site, offline and read-only (docs/specs/015-api/blueprints/cli.md "Addressing", CLI70):
-// `site view`, `tab ls` and `tab view` render it with the views the api renders, with each tab's pulled revision;
+// `site view`, `tab ls` and `tab view` render it with the views the site has, with each tab's pulled revision;
 // any other verb given one exits 2. No host, profile or credential is read.
 
-import { resolveTab, tabListOf, type Verb } from '@livesites/agent-verbs';
-import { ApiError } from '@liveworkspace/api-client';
-import { headerFactsOf, overviewView, renderView } from '@livesites/site-views';
-import { INVALID_VIEW_VALUE_ERROR, TAB_VIEW_NAMES, VIEW_REQUIRED } from '@livesites/api-schema';
+import { resolveTab, tabListOf, tabSiteView, type Verb } from '@livesites/agent-verbs';
+import { READ_SITE_DEFAULT_BUDGET } from '@livesites/agent-verbs/mcp';
+import { buildViewModel, commentsView, headerFactsOf, overviewView } from '@livesites/site-views';
+import type { TAB_VIEW_NAMES } from '@livesites/api-schema';
 import type { CliIo } from '@liveworkspace/cli-kit/io';
 import { CliError } from '../output/cli-error';
 import { EXIT } from '@liveworkspace/cli-kit/exit-codes';
@@ -16,14 +16,10 @@ const READABLE = ['site.view', 'tab.ls', 'tab.view'];
 export type ViewInput = {
   site: string;
   tab?: string;
-  // Defaulted to the outline by the verb's input.
-  view: (typeof TAB_VIEW_NAMES)[number];
+  // Defaulted to the site view by the verb's input.
+  view: 'site' | (typeof TAB_VIEW_NAMES)[number];
   ref?: string;
-  text?: string;
   budget?: number;
-  only?: string;
-  coarse?: boolean;
-  style?: boolean;
   all?: boolean;
   json?: boolean;
   raw?: boolean;
@@ -90,36 +86,22 @@ export function pullFileView(
   const summary = resolveTab(summariesOf(file), input.tab, input.site, log);
   const tab = siteItem.tabs.find((t) => t.id === summary.id)!;
   if (input.raw) return { json: tab };
-  const { view } = input;
-  // The api refuses a view without the value it needs before it renders; so does this.
-  const required = VIEW_REQUIRED[view];
-  if (required !== undefined && (required === 'ref' ? input.ref : input.text) === undefined)
-    throw new ApiError(
-      400,
-      JSON.stringify({
-        error: INVALID_VIEW_VALUE_ERROR,
-        message: `view ${view} needs ${required}`,
-      }),
-    );
-  const rendered = renderView(
-    {
-      view,
+  const budget = input.budget === undefined ? {} : { budget: input.budget };
+  if (input.view === 'comments') {
+    const model = buildViewModel(tab, { rev: sync.tabs[tab.id]?.rev, tabIds });
+    const view = commentsView(model, {
+      ...budget,
       door: 'cli',
-      ...(input.budget === undefined ? {} : { budget: input.budget }),
-      ...(input.only === undefined ? {} : { only: input.only }),
-      ...(input.ref === undefined ? {} : { ref: input.ref }),
-      ...(input.text === undefined ? {} : { q: input.text }),
-      ...(input.coarse ? { coarse: true } : {}),
-      ...(input.style ? { style: true } : {}),
       ...(input.all ? { all: true } : {}),
-    },
-    tab,
-    { rev: sync.tabs[tab.id]?.rev, tabIds },
-  );
-  // A refusal reads as the api's would: the same codes, the same wording.
-  if (!rendered.ok) {
-    const status = rendered.refusal.error === 'invalid_value' ? 400 : 404;
-    throw new ApiError(status, JSON.stringify(rendered.refusal));
+    });
+    return input.json ? { json: view.json } : { text: view.text };
   }
-  return input.json ? { json: rendered.json } : { text: rendered.text };
+  const view = tabSiteView(tab, {
+    budget: READ_SITE_DEFAULT_BUDGET,
+    ...budget,
+    ...(input.ref === undefined ? {} : { ref: input.ref }),
+  });
+  // A refusal reads as the site's would.
+  if (!view.ok) throw new CliError({ exit: EXIT.notFound, code: view.code, message: view.message });
+  return { text: view.text };
 }

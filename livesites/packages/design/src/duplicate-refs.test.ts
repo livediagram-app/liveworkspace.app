@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import type { ArrowElement, Element, ShapeElement } from './index';
-import { remapElementRefs, remapTabLinks } from './duplicate';
+import type { Element, ShapeElement } from './index';
+import { remapTabLinks } from './duplicate';
 
 const shape = (id: string, extra: Partial<ShapeElement> = {}): ShapeElement =>
   ({
@@ -13,41 +13,6 @@ const shape = (id: string, extra: Partial<ShapeElement> = {}): ShapeElement =>
     height: 10,
     ...extra,
   }) as ShapeElement;
-
-describe('remapElementRefs', () => {
-  it('follows pinned and on-arrow references in the map', () => {
-    const arrow = {
-      id: 'a1',
-      type: 'arrow',
-      from: { kind: 'pinned', elementId: 's1', anchor: 'e' },
-      to: { kind: 'on-arrow', arrowId: 'a0', t: 0.5 },
-    } as ArrowElement;
-    const els: Element[] = [shape('s2'), arrow];
-    const out = remapElementRefs(
-      els,
-      new Map([
-        ['s1', 'S1'],
-        ['a0', 'A0'],
-      ]),
-    );
-    expect((out[1] as ArrowElement).from).toMatchObject({ elementId: 'S1' });
-    expect((out[1] as ArrowElement).to).toMatchObject({ arrowId: 'A0' });
-  });
-
-  it("follows an attached badge's host, as a duplicated tab re-mints both", () => {
-    const badge = shape('b1', { shape: 'badge', attachedTo: 's1', attachAt: 'top-right' });
-    const [out] = remapElementRefs([badge], new Map([['s1', 'S1']]));
-    expect(out).toMatchObject({ attachedTo: 'S1', attachAt: 'top-right' });
-  });
-
-  it('leaves references outside the map, and element links, alone', () => {
-    const el = shape('s2', {
-      link: { kind: 'element', tabId: 't', elementId: 's1' },
-    });
-    const [out] = remapElementRefs([el], new Map([['s1', 'S1']]));
-    expect(out).toBe(el);
-  });
-});
 
 describe('remapTabLinks', () => {
   it('re-points tab and element links, keeps design and url links', () => {

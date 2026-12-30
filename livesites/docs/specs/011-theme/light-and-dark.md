@@ -52,28 +52,23 @@ the header (`colourIsOpaque`).
 - **A box's text and fill are drawn as a pair.** Each colour is redrawn on its own, so a box whose fill is one of the
   theme's colours but whose text is someone's choice (a template's white box with slate text) would get the half's
   fill under the stored text. Where that would put the text on its fill below 4.5:1, and read worse than the stored
-  pair does, the box keeps its stored fill and text instead (its outline still follows the half). `packages/design/src/theme-halves.test.ts` covers the rule, and
-  `apps/live/lib/template-theme-contrast.test.ts` every template under every theme, for a light- and a dark-mode
-  viewer.
+  pair does, the box keeps its stored fill and text instead (its outline still follows the half). `packages/design/src/theme-halves.test.ts` covers the rule.
 - **A theme never sinks a label into what is behind it.** Picking a theme or a look, or drawing a tab in the other
   half, repaints each colour on its own, so it can move a label's backdrop (a panel the theme paints, the canvas)
   without its ink, or the ink without the backdrop: a template's dark `PAPER_INK` on a panel a dark theme repaints
   deep brown, or its slate caption on a canvas that turned dark. Wherever that leaves a label under 3:1 against what is
   behind it (the same backdrop as above) and reading worse than before, the label's ink is walked in lightness, its
-  hue and chroma kept, until it reaches 3:1 (`withReadableLabelInks`, `packages/design/src/label-backdrop.ts`, on
-  `reachContrast`). A pick stores the walked ink, as it stores the rest of the theme; a view only draws it. A label no
+  hue and chroma kept, until it reaches 3:1 (on `reachContrast`). A pick stores the walked ink, as it stores the rest of the theme; a view only draws it. A label no
   theme touched keeps its ink however low it reads, since that is someone's choice. In livesites every tab is pages,
   so the walk reads a label against the **plain paper** a page with no fill of its own shows (and what lies on it):
   white as stored and printed, slate in the dark editor. A template's dark words made for white paper (a wireframe's
   heading, a logo's wordmark) are drawn walked in the dark editor rather than vanishing; nothing stored changes, and an
   export prints them as made. Words on a page with a fill of its own are drawn for that page, below, never walked
-  against the paper. `apps/live/lib/template-overlay-contrast.test.ts` holds every
-  template's labels at 3:1 under every theme, picked in either half and seen in either
-  ([#819](https://github.com/livesites-app/livesites.app/issues/819)).
+  against the paper. ([#819](https://github.com/livesites-app/livesites.app/issues/819)).
 - **Words on the plain paper keep the contrast they were made with.** A label straight on the plain paper (no fill of
   its own and nothing filled under it) that the dark paper reads worse than the white one did is drawn, in the dark
   editor, at the contrast it had on white (3:1 at the least), its lightness walked away from the dark paper with its
-  hue and chroma kept (`withPaperLabelInks`, `packages/design/src/paper-label-ink.ts`). So a wireframe's ink heading
+  hue and chroma kept (the fork's editor did this; livesites's draws no elements). So a wireframe's ink heading
   is drawn near white, its slate body a pale slate and its muted caption a mid slate: the same three steps it has on
   white, each at 4.5:1 or more, where the 3:1 walk above drew all three as one dim grey. A logo's espresso wordmark
   is drawn a pale warm brown. Words on a card or a block keep the 3:1 walk against it; a quiet caption the author
@@ -87,8 +82,7 @@ the header (`colourIsOpaque`).
   viewer's half: it is drawn at its exact value in both editors, so a swatch matches the hex printed under it. An icon
   straight
   on the plain paper has its stroke walked as a word is, to the contrast it had on white, 3:1 at the least, so a tab
-  bar's chosen ink glyph still reads above its muted neighbours (`withPaperMarkInks`,
-  `packages/design/src/paper-label-ink.ts`). It runs before the label walks, so the words on a walked fill are read
+  bar's chosen ink glyph still reads above its muted neighbours. It runs before the label walks, so the words on a walked fill are read
   against the fill as drawn. Nothing stored changes, and an export prints the marks as made. The layout picker's tiles
   draw a plain page in the dark editor through the same walks as the canvas (`inkedOnPaper`,
   `apps/live/lib/stock-colour-projector.ts`), so a tile matches what pressing it puts on the page. The Contents page

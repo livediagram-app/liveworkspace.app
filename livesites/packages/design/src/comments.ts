@@ -82,13 +82,6 @@ export function createComment(
   };
 }
 
-// Count of comments shown on the badge. Resolved threads return 0 so the
-// badge hides: the comments still exist and reappear on unresolve.
-export function activeCommentCount(thread: CommentThread | undefined): number {
-  if (!thread || thread.resolved) return 0;
-  return thread.comments.length;
-}
-
 // A comment's `authorId` is its author's OWNER id, and for a guest that id is
 // the credential their api calls carry. D1 keeps it (the delete-own check
 // needs it) and a tab GET redacts it for everyone but the author, so the one

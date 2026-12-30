@@ -2,28 +2,25 @@
 
 Derived from [Components](../components.md). Defaults in [DEFAULTS.md](DEFAULTS.md) as `Dn`.
 
-| File                                                      | Role                                                                                |
-| --------------------------------------------------------- | ----------------------------------------------------------------------------------- |
-| `packages/design/src/components.ts`                       | Types, constants, `isInstance`, `mayGoInComponent`, names, refs                     |
-| `packages/design/src/component-resolve.ts`                | `resolveInstance`, `expandInstances`, override targets                              |
-| `packages/design/src/component-make.ts`                   | `makeComponent`, `detachInstance`                                                   |
-| `packages/design/src/component-session.ts`                | The edit session: start, stamp, derive, finish                                      |
-| `packages/design/src/component-patch.ts`                  | `ComponentPatch`, `applyComponentPatch`, `diffComponent`                            |
-| `packages/design/src/component-validate.ts`               | `isValidCanvasComponent`, `isValidComponentPatch`, instance and member field checks |
-| `packages/api-schema/src/room-messages.ts`                | `component` joins `SYSTEM_OP_KINDS`; `ComponentRoomOp`                              |
-| `apps/api/src/site-room/site-schema.ts`                   | Step adding `components` and `component_refs`                                       |
-| `apps/api/src/db/components.ts`                           | Reads, writes, refs statements                                                      |
-| `apps/api/src/routes/component-routes.ts`                 | `GET` / `PUT` / `PATCH /api/sites/:id/components[/:componentId]`                    |
-| `apps/api/src/room-scope.ts`                              | A `component` op reaches a scoped session only when `tabIds` holds its tab          |
-| `apps/api/src/site-room/tab-shares.ts`                    | The `components` extra on a shared tab's body                                       |
-| `apps/api/src/site-room/component-share.ts`               | What a shared body carries (8 MB budget) and what a site taking it in keeps         |
-| `apps/api/src/component-redact.ts`                        | A main as a reader may see it (Community, comment author ids)                       |
-| `apps/api/src/site-room/site-content.ts`                  | A copy carries the library (`SiteCopy.components`)                                  |
-| `packages/design/src/site-envelope.ts`                    | The Drive file carries the library (`design.components`)                            |
-| `packages/design/src/participant-content.ts`              | A Participant never adds, changes or takes on an instance or component field        |
-| `apps/api/src/thumbnail.ts`                               | Expands instances with the stored library before drawing                            |
-| `apps/live/lib/export-tab.ts`, `export-tab-canvas.ts`     | `renderTabToSvg` / `renderTabToCanvas` expand instances first                       |
-| `packages/site-views`, `packages/agent-verbs`, `apps/mcp` | The agents' read and write paths                                                    |
+| File                                                  | Role                                                                                |
+| ----------------------------------------------------- | ----------------------------------------------------------------------------------- |
+| `packages/design/src/components.ts`                   | Types, constants, `isInstance`, `mayGoInComponent`, names, refs                     |
+| `packages/design/src/component-resolve.ts`            | `resolveInstance`, `expandInstances`, override targets                              |
+| `packages/design/src/component-validate.ts`           | `isValidCanvasComponent`, `isValidComponentPatch`, instance and member field checks |
+| `packages/api-schema/src/room-messages.ts`            | `component` joins `SYSTEM_OP_KINDS`; `ComponentRoomOp`                              |
+| `apps/api/src/site-room/site-schema.ts`               | Step adding `components` and `component_refs`                                       |
+| `apps/api/src/db/components.ts`                       | Reads, writes, refs statements                                                      |
+| `apps/api/src/routes/component-routes.ts`             | `GET` / `PUT` / `PATCH /api/sites/:id/components[/:componentId]`                    |
+| `apps/api/src/room-scope.ts`                          | A `component` op reaches a scoped session only when `tabIds` holds its tab          |
+| `apps/api/src/site-room/tab-shares.ts`                | The `components` extra on a shared tab's body                                       |
+| `apps/api/src/site-room/component-share.ts`           | What a shared body carries (8 MB budget) and what a site taking it in keeps         |
+| `apps/api/src/component-redact.ts`                    | A main as a reader may see it (Community, comment author ids)                       |
+| `apps/api/src/site-room/site-content.ts`              | A copy carries the library (`SiteCopy.components`)                                  |
+| `packages/design/src/site-envelope.ts`                | The Drive file carries the library (`design.components`)                            |
+| `packages/design/src/participant-content.ts`          | A Participant never adds, changes or takes on an instance or component field        |
+| `apps/api/src/thumbnail.ts`                           | Expands instances with the stored library before drawing                            |
+| `apps/live/lib/export-tab.ts`, `export-tab-canvas.ts` | `renderTabToSvg` / `renderTabToCanvas` expand instances first                       |
+| `apps/api/src/routes/component-routes.ts`             | An agent's write is refused `elements_retired`                                      |
 
 ## Domain and naming
 
@@ -91,55 +88,7 @@ when it holds no instance. Linear: one pass, one map lookup per instance.
 `layerId` kept. An arrow end pinned to the instance becomes `free` at its resolved point. A chip or pointer note
 attached to the instance is let go in place (`detachChip`), so the settle that follows the commit never deletes it
 with its host. `opts.keepLinksOf(el)` keeps an element's links to the instance as they are: Make Component passes
-what stays outside its selection, and re-pins those ends and chips onto its new instance. The `detach` edit
-operation (agents) refuses by name a main whose arrow is attached to an element the main no longer holds (a patch's
-`remove` can leave one): `<instance>: its main's arrow <id> is attached to <gone>, which the main no longer holds`. It
-mints one id a main element, and a plain one for any further call (a badge's host the main no longer holds), so it
-never reads past the main's elements.
-
-### Edit session
-
-- `startComponentEdit(elements, instanceId, main, by)`: sets `componentEditBy: by` on the instance; inserts after it
-  `resolveInstance(instance, main, { overrides: false })`, the instance's rotation and opacity left out (the members
-  are the main, and the derive copies their opacity back into it), with ids `${instanceId}-${e.id}` (made unique against the
-  tab), `locked` cleared, each marked `componentMember: { instanceId, elementId: e.id }`.
-- `activeComponentSessions(elements)`: instances with `componentEditBy`.
-- `stampSessionMembers(prev, next, by)`: every element in `next` absent from `prev`, allowed in a component
-  and unmarked, gets `componentMember: { instanceId, elementId: its id }` of the session `by` (this screen's
-  participant id, `componentSelfIdRef`) has open. Runs at the commit choke point (`commitTabs`) on the active tab
-  while that person has one session there; what anyone else adds is never stamped (a Participant's marked add was
-  refused by the room, a second Editor's was folded into another person's main).
-- Copies: `componentMember` and `componentEditBy` are in `ORIGINAL_ONLY_FIELDS` (`duplicate.ts`), so a duplicate,
-  an arrow's copy and the clipboard (`stripIdentity`) drop both; `stampSessionMembers` then marks a copy made during
-  the session as a new member under its own id.
-- `deriveComponentFromSession(elements, instanceId, main, now)`: members in array order; each element's id becomes
-  `componentMember.elementId`; positions map back by `((x - ix) / sx, (y - iy) / sy)`, sizes by `1 / s`; pinned ends
-  to members re-target their `elementId`, to anything else become free; the frame is kept. A badge (sized by its
-  text) maps back by its centre at its own size; a step's `textSize` is `stepFontPx` of its disc in the main. Returns
-  `null` with no members.
-- `sessionChangeOnto(current, since, derived, now)`: what a derive saves, live and on Done (`saveSessionDerive`):
-  `diffComponent(since, derived)` applied to the main as it now is, `since` being the last derive this screen made
-  (the main at first), so a peer's or an agent's change to an element the session never touched is kept.
-- `finishComponentEdit(elements, instanceId)`: removes members, clears `componentEditBy`. With no members left it
-  removes the instance too.
-- `endBrokenSessions(prev, next)`: a session whose members were in `prev` and are all gone from `next` loses its
-  instance in the same commit (the main keeps its last derived state). Runs at the commit choke point after
-  `stampSessionMembers`, so deleting the last member ends the session at once and the session bar (shown only for
-  `useComponentSession`'s `sessionInstanceId`) goes with it. A session just started (no members in `prev`) is left
-  alone. A session of `prev` whose instance is gone from `next` loses the members left. The agents' page changes run
-  it too (`applyPageChanges`), and `rm` of the last member removes the instance; `lockedIds` locks an edited instance
-  against every edit operation (scope `session`).
-- `isEditedInstance(el)`: an instance with `componentEditBy`. `CanvasElementsLayer` drops it from the paint order
-  (no DOM, no hit-testing), so only its members are drawn; arrows pinned to it still resolve through the element index.
-
-### Patch
-
-- `applyComponentPatch(main, patch, now)`: `remove` drops by id through `removeElements` (`arrow-rebind.ts`), so a
-  kept arrow's end attached to a removed element is freed where it was drawn, `upsert` replaces by id or appends (an
-  upserted arrow wins over the freed copy), `order` (ids)
-  reorders those it names keeping the rest after, `name` clamps, `archived` sets; `updatedAt = now`.
-- `diffComponent(before, after)`: the patch turning one into the other (by element reference / JSON equality), or
-  `null` when equal.
+what stays outside its selection, and re-pins those ends and chips onto its new instance.
 
 ### Invariants
 
@@ -281,10 +230,6 @@ CREATE INDEX IF NOT EXISTS component_refs_component ON component_refs (component
 | ------------------------------------------------------ | ------------------------------------------------------------ |
 | Resolve scales, re-ids, applies overrides              | `packages/design/src/component-resolve.test.ts`              |
 | Expand keeps anchors, drops sessions, draws missing    | `component-resolve.test.ts`                                  |
-| Make: frame, arrows, refusals, instance placement      | `component-make.test.ts`                                     |
-| Detach: fresh ids, overrides baked, arrows freed       | `component-make.test.ts`                                     |
-| Session start / stamp / derive / finish                | `component-session.test.ts`                                  |
-| Patch apply and diff                                   | `component-patch.test.ts`                                    |
 | Validation of mains, patches and instance fields       | `component-validate.test.ts`                                 |
 | Linear expand on 30 screens                            | `components.perf.test.ts`                                    |
 | Routes: roles, scope, caps, merge per element, op sent | `apps/api/src/routes/component-routes.test.ts`               |

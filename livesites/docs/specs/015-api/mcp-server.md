@@ -19,19 +19,17 @@ desktop/web, Claude Code, any MCP client) and, from inside that tool:
 1. **Find and view** the sites they already have: search by name, get back a
    link to open in the editor **and an inline image** of the site's pages.
 2. **Create** a new site from a request, e.g. point the AI at a business's notes and
-   have it lay out the site's pages at Desktop, Tablet and Phone.
-3. **Edit** an existing site: full rework of a tab, or a small adjustment.
+   have it make the site's pages from the Section Library.
+3. **Edit** an existing site: its pages, sections, theme and connected content, then publish it.
 
 **The calling LLM does the thinking; the MCP is only the bridge.** This is the
 load-bearing decision. livesites runs no model of its own (the in-editor
 AI assistant was removed). The user already has a capable model in front of them; the
-MCP's job is to (a) hand that model the element **schema** so it can emit
-well-formed elements, (b) **validate + lay out** what it produces, and (c)
-**persist** it through the same REST API the web app uses. The MCP carries no
+MCP's job is to (a) hand that model the site's pages, sections and the changes it can make, (b) **validate** what it
+asks for, and (c) **persist** it through the same REST API the web app uses. The MCP carries no
 model of its own and makes no LLM calls.
 
-**Keep the surface small.** Fifteen tools and one schema resource (see
-[§4](#4-tools)). Each tool is a thin wrapper over an existing `/api` route plus
+**Keep the surface small.** Twenty-four tools (see [§4](#4-tools)). Each tool is a thin wrapper over an existing `/api` route plus
 shared helpers from `packages/design`; the MCP adds no business logic that
 isn't reusable.
 
@@ -57,11 +55,9 @@ SDK, a WASM rasteriser), and `apps/api` stays a pure REST/WS surface.
   The api worker already accepts `lwt_` tokens on every route
   ([Public API and API tokens §3.3](public-api-and-tokens.md)), so **no api authorization
   changes are needed** for the tools themselves.
-- **Reuses `packages/design`** headless: element factories, `validate.ts`
-  (`isValidTab`/`isValidElement`), `auto-layout.ts` (`autoLayoutElements`,
-  `isLayoutCandidate`), and a new pure SVG renderer ([§5](#5-visualise-inline-image-render)).
-  This is the reuse-over-duplication rule: the MCP must not re-implement layout,
-  validation, geometry, or theme-colour resolution.
+- **Reuses `packages/design`** headless: the site model, its validation and a pure SVG renderer
+  ([§5](#5-visualise-inline-image-render)). The MCP must not re-implement validation, geometry or theme-colour
+  resolution.
 - **Routing + deploy.** Served by liveworkspace's one MCP at `https://mcp.liveworkspace.app/mcp` (staging
   `https://mcp-staging.liveworkspace.app/mcp`), which deploys in tier 1 beside the api ([Deployment](../016-platform/deployment.md),
   docs/ci.md "Deploys"). The old hosts `mcp.livesites.app` and `mcp-staging.livesites.app` are custom domains on that Worker:
@@ -225,10 +221,10 @@ browser. The api reports the one MCP as its `oauthIssuer` (`OAUTH_ISSUER` in `ap
 
 ## 4. Tools
 
-Twenty-seven tools, the interactive view's two among them: the ones for sites and their gallery, one for pages ([§4.9d](#49d-the-pages-tools)) and one for components
-([§4.9e](#49e-the-components-tool)), and the two site tools that change a site's model and publish it
-([§4.9h](#49h-the-site-tools)). The search/view capability is two tools (find, then read); create
-and update are separate because their inputs and intent differ;
+Twenty-four tools, the interactive view's two among them: the ones for sites and their gallery, and the two site tools
+that change a site's model and publish it ([§4.9h](#49h-the-site-tools)). None draws elements
+([§4.3a](#43a-tools-a-site-no-longer-has)). The search/view capability is two tools (find, then read); create
+and change are separate because their inputs and intent differ;
 list_templates exposes the template catalogue ([§4.5](#45-list_templates)), search_icons the icon catalogue
 ([§4.5a](#45a-search_icons)), list_images the user's image gallery ([§4.5b](#45b-list_images)), and
 upload_image and delete_image add pictures to it and remove them ([§4.5c](#45c-upload_image),
@@ -244,7 +240,7 @@ and declares the shape of its result as an **output schema**
 
 **One tab, no tab tools.** A site has one page tree in one tab (the
 [site editor](../004-interface-design/site-editor.md#one-site-one-tab)), so no tool makes, splits, renames, files or
-deletes a tab: there is no `add_tab` and no `change_tabs` ([§4.3a](#43a-no-add_tab-or-change_tabs)), `create_site`
+deletes a tab: there is no `add_tab` and no `change_tabs` ([§4.3a](#43a-tools-a-site-no-longer-has)), `create_site`
 makes one tab, and `rename_site` and `delete_site` take no `tabId`. Reading stays as it was: a tool that reads or
 changes a tab's contents still takes an optional `tabId`, which defaults to the one tab.
 
@@ -277,146 +273,78 @@ here**, kept lightweight so the model can scan many results cheaply, then
 
 ### 4.2 `read_site`
 
-Fetch one site's full content **and render it**: this is the "visualise"
-capability. Input: `siteId`, optional `tabId` (defaults to the first tab of its own: a [connected tab](../../../../liveworkspace/docs/specs/004-index/connected-tabs.md) stands for another file, so it is read only when named; every tool that defaults to the first tab reads it so).
-Wraps `GET /api/sites/:id` + `GET /api/sites/:id/tabs/:tabId?view=outline`. Returns the
-tab's [outline view](../024-agents/site-views.md), about a tenth of the element JSON, with
-the refs the edit tools take (`format: "json"` returns the elements instead), plus the deep-link
-`url`. With `image: true` it also attaches an inline **PNG** of the tab as MCP image content
-([§5](#5-visualise-inline-image-render)); without it a read costs no image tokens. So "show me my onboarding wireframes" → `find_sites` →
-`read_site` with `image: true` renders it inline. Its structured result carries the tab's `rev`,
-which `update_site` takes back as the base of its ops ([§4.4](#44-update_site)).
-It also takes `view` (`outline`, `pages`, `layout`, `comments`, `show`, `find`, and `components`, the site's
-component library rather than a tab), `budget` (8,000 tokens unless
-given), `only`, `ref`, `q`, `coarse`, `all` and `style`; a ref that names nothing or several comes back as a
-correctable result naming the candidates.
+Fetch one site's content **and, asked, render it**: this is the "visualise" capability. Input: `siteId`, optional
+`tabId` (defaults to the first tab of its own: a [connected tab](../../../../liveworkspace/docs/specs/004-index/connected-tabs.md)
+stands for another file, so it is read only when named; every tool that defaults to the first tab reads it so).
+Returns the [site view](../024-agents/site-for-agents.md) (its pages, sections and slots, with the ids `change_site`
+takes), plus the deep-link `url`. A tab that holds no site yet says so and how to start one. With `image: true` it also
+attaches an inline **PNG** as MCP image content ([§5](#5-visualise-inline-image-render)); without it a read costs no
+image tokens. Its structured result carries the tab's `rev`.
+
+It also takes `view` (`site` or `comments`), `ref` (one page or section of the site view), `budget` (8,000 tokens
+unless given), `all` (resolved threads too), `page` (the page to draw) and `format: "json"`, the stored tab as it is,
+older drawn elements included. A view of drawn elements (`outline`, `graph`, `layout`, `show`, `find`, `pages`,
+`components`, `lint`) is refused in words ([Site views](../024-agents/site-views.md)).
 
 Its `tabs` list gives each tab in a [tab folder](../006-site/tab-folders.md#agents) its `folder` name.
 
 ### 4.3 `create_site`
 
-Create a new site from elements the model produced. Input: `name`, `tabs:
-[{ name, elements: Element[] }]` (exactly one tab: a site has one; a call with two or more is refused before
-anything is written, in the words of [§4.3a](#43a-no-add_tab-or-change_tabs)), the
-optional `layout`, and the optional `markUsed` (boolean, default `true`). Each tab may instead pass `template` in place
-of `elements`: a site template's id (`bakery`, `saas`, ...) or a template kind from `@livesites/templates`
+Create a new site. Input: `name`; `site`, the site to start from (a site template, or the business's own names and
+sections, [Sites for agents](../024-agents/site-for-agents.md)); or `tabs: [{ name?, template?, theme? }]` (one tab: a
+site has one; a call with two or more is refused before anything is written, in the words of
+[§4.3a](#43a-tools-a-site-no-longer-has)); `theme`, `finish` and the optional `markUsed` (boolean, default `true`).
+`template` is a site template's id (`bakery`, `saas`, ...) or one of the fork's template kinds
 ([§4.5](#45-list_templates)). Either makes a site, never wireframe pages: a kind makes the site template closest to
 it, a blank kind the Blank Site ([The fork's template kinds](../030-site/section-library.md#the-forks-template-kinds)),
-on the blank tab every site sits on, named after the site unless the tab is named. A template tab carrying `elements`
-is refused before anything is written (a site takes none; `change_site` changes it once made). A `theme` (the site's or a tab's) must be one of the
-theme ids the description lists; an unknown one is refused by the input check
+named after the site unless the tab is named. With neither, the site starts blank. Elements, or a `layout` for them,
+are refused before anything is written: `change_site` fills the site in once made. A `theme` (the site's or a tab's)
+must be one of the theme ids the description lists; an unknown one is refused by the input check
 rather than taken silently as the Default scheme. The MCP:
 
-1. **Validates** each tab's `elements` with `isValidTab` (reject `400`-style with
-   a clear message naming the offending tab).
-2. **Lays out, but the model decides.** A `layout` argument (`'auto'` |
-   `'preserve'`, optional) governs it: `'preserve'` keeps the exact coordinates
-   the model gave (so it can draw a deliberate shape: a cycle as a ring, a tree,
-   a grid), `'auto'` runs `autoLayoutElements`, and **omitted = auto-detect**:
-   preserve a real arrangement, but run the layout when the model left elements
-   piled at ~one point (`nodesLookUnplaced`). The server never overrides the
-   model's spatial intent; when it does lay out it reuses the editor's engine, so
-   the model is never _forced_ into pixel-perfect placement.
-3. **Tags it as made by AI.** The create sends `source: 'mcp'`, which the Explorer's **Made by AI** filter (`made-by:ai`, [Explorer filters](../013-workspace/explorer-filters.md)) reads, so a user's own work and AI-made sites can be told apart wherever either is filed. Unfiled, it sits at the root of My Work like any other site, with its **Made by AI** badge. (Earlier this find-or-created a real "Generated" folder, then the Explorer showed a Generated view; provenance is a filter, not a place.) The create also sends the creation `intent` of the first tab it built and the template it used, so with no folder named the server files it in the user's [default folder](../013-workspace/default-folders.md) for that intent, when they have one.
-4. **Persists** the tab via `POST /api/sites` (which seeds a `tabs[]` array
-   and accepts `source`). A tab given as a `template` travels
-   as such and is compiled by the api ([API app](api.md)), so the MCP and the
-   [CLI](cli.md) build sites alike.
+1. **Tags it as made by AI.** The create sends `source: 'mcp'`, which the Explorer's **Made by AI** filter (`made-by:ai`, [Explorer filters](../013-workspace/explorer-filters.md)) reads, so a user's own work and AI-made sites can be told apart wherever either is filed. Unfiled, it sits at the root of My Work like any other site, with its **Made by AI** badge. The create also sends the creation `intent` and the template it used, so with no folder named the server files it in the user's [default folder](../013-workspace/default-folders.md) for that intent, when they have one.
+2. **Persists** the tab via `POST /api/sites`, which makes the site from its template ([API app](api.md)), so the MCP
+   and the [CLI](cli.md) build sites alike.
    Making a site is a use of it, so it joins the user's
    Most Used and Recent at once ([Explorer Home](../013-workspace/explorer-home.md#making-a-design));
    `markUsed: false` is passed through to the create
    ([API](api.md#marking-a-design-used)) for a model making many sites in one go,
    so a batch never pushes the user's own work out of reach. Absent, nothing is sent and the
    create counts.
-5. **Returns** the new `id`, tab count + ids, the folder ("My Work" for the root,
+3. **Returns** the new `id`, tab count + ids, the folder ("My Work" for the root,
    or the name of the default folder it was filed in), the deep-link `url`,
    **and the rendered PNG of the first tab** so the user sees the result inline.
 
-**Where a new tab's first page sits.** `create_site`'s description names the starting templates and gives each
-one's first page as a rectangle on the canvas, so a host that loads that one tool alone can place `elements` without a
-read: the page is centred on (0, 0), a wireframe page framed as the device of its breakpoint:
-`blank-wireframe-browser` (Desktop) 1442 x 953 from (-721, -476.5), `blank-wireframe-tablet` (Tablet),
-`blank-wireframe-phone` (Phone) and `blank-wireframe-laptop` likewise. The numbers are typed into the description (building the templates when a Worker starts would cost its first request) and a test (`first-page.test.ts` in `packages/agent-verbs`) builds each named template and holds the numbers to its first page, so a template's change fails it.
+### 4.3a Tools a site no longer has
 
-### 4.3a No `add_tab` or `change_tabs`
+A site has one page tree in one tab, and is made of pages and sections, never drawn elements
+([Sites for agents](../024-agents/site-for-agents.md#no-drawn-elements)). So the fork's `add_tab`, `change_tabs`,
+`update_site`, `change_pages` and `change_components` are not tools here: none is listed, and all of what they were
+for is `change_site`'s ([§4.9h](#49h-the-site-tools)). A client that still calls one (a cached tool list, an old
+prompt) gets a tool error, never a protocol error, before anything runs. The words live once, in
+`packages/api-schema/src/one-tab.ts`, and `apps/mcp/src/retired-tools.ts` answers with them:
 
-A site has one page tree in one tab, so the fork's `add_tab` (a new tab from elements or a template) and
-`change_tabs` (tab folders) are not tools here: neither is listed, and a page is added with `change_pages`
-([§4.9d](#49d-the-pages-tools)) or `change_site` ([§4.9h](#49h-the-site-tools)). A client that still calls one (a
-cached tool list, an old prompt) gets a tool error, never a protocol error, before anything runs
-(`apps/mcp/src/retired-tools.ts`):
-
-- `add_tab`: "A livesites site has one page tree in one tab; add a page with change_pages instead."
+- `add_tab`: "A livesites site has one page tree in one tab; add a page with change_site instead."
 - `change_tabs`: "A livesites site has one tab, so it has no tab folders to change; its pages are changed with
-  change_pages."
+  change_site."
+- `update_site`: "A livesites site is made of pages and sections, not drawn elements; change it with change_site
+  instead (read_site view "site" lists what is there)."
+- `change_pages`: "A livesites site no longer has wireframe pages; add, move and remove its own pages with change_site
+  instead."
+- `change_components`: "A livesites site no longer has components made of elements; change its sections with
+  change_site instead."
 - `create_site` with two or more `tabs`: "A livesites site has one page tree in one tab, so create_site makes one
-  tab; add pages to it with change_pages instead."
+  tab; add pages to it with change_site instead."
+- `create_site` with elements or a `layout`: "A livesites site is made of pages and sections, so it is never made from
+  elements; make it with a template or blank, then change it with change_site." An empty `elements` list is a blank
+  site.
 - `rename_site` or `delete_site` with a `tabId`: "A livesites site has one tab, so a tab is never renamed or
-  deleted on its own; rename_site and delete_site take the site." It is refused before the unknown-argument
-  check ([§4.17](#417-structured-output-and-described-parameters)), so the words say why.
+  deleted on its own; rename_site and delete_site take the site."
 
-The api refuses the same write underneath: a changeset `replace` on a tab id the site lacks, when the site already has
-its tab, answers 409 `one_tab` with the first sentence above ([Agent changesets](../024-agents/agent-changesets.md)).
-
-### 4.4 `update_site`
-
-Edit an existing tab. **Two modes** (the user asked for both):
-
-- **`replace`**: for building or reworking a whole tab. Input: full new
-  `elements: Element[]` (and the same optional `layout` control as
-  `create_site`). Validated + laid out exactly like `create_site`, as a
-  `replace` changeset. Use when the change is large enough that re-emitting the
-  tab is cleaner than patching.
-- **`ops`**: for small adjustments. Input: an ordered list of
-  `{ op: 'add' | 'update' | 'remove', element? , elementId? }` targeting existing
-  elements by id or by the ref `read_site` prints, sent as `set` / `rm` on the always-safe `id:"…"` ref and
-  compiled by the api's edit-operation engine. **Auto-layout is NOT run by default** in `ops` mode:
-  the point of a granular edit is to preserve the user's existing positions;
-  re-laying out would move everything. (A future `relayout: true` opt-in could be
-  added if wanted.)
-
-Both modes submit one [changeset](../024-agents/agent-changesets.md); the api
-applies, validates and lays out, relays it live to anyone with the tab open, and
-keeps it through their next save. `ops` mode sends its ops as
-[edit operations](../024-agents/edit-operations.md) based on the revision
-`read_site` returned, so nothing a person saved in between is erased: their change is kept on every field the
-ops do not set, a field the ops set takes the ops' value (the base is the tool's own read at call time,
-[Agent changesets](../024-agents/agent-changesets.md#the-mcp-server)), and an element a person has selected is
-refused as held. Both return the changeset's result lines, its [lint](../024-agents/page-lint.md) summary line
-(also as its own text block; `create_site` carries one per created tab) and
-the rendered PNG of the result. The model picks the mode: rebuild → `replace`;
-tweak → `ops`. The tab's theme stays as it is in both modes; `style_site` changes it ([§4.9g](#49g-restyling-a-tab-style_site)).
-A change that landed but could not be read back says the change was made, so it is never sent twice.
-
-**Edits.** `ops` mode takes `edits` instead of `ops` (`mode: "edits"` names the same mode, as agents read it): [edit operations](../024-agents/edit-operations.md) in the line
-form, one a line, sent as the changeset's operations text for the api to parse and apply all or nothing. They reach
-what JSON ops cannot say in one step (`insert … between a b` making room, `wrap … in frame`, `connect a -> b`, `layout`
-of a selection, placement beside another element), and they are the language each [lint](../024-agents/page-lint.md)
-finding's fix is written in, so a finding in a write's result can be applied as printed. The base is the revision the
-model read (else the tab as loaded) and every element's fingerprint as loaded, since the text may name any of them.
-Coordinates in edits are relative to the content origin, as views print them. `ops` and `edits` together are refused.
-The tool's `edits` description carries the vocabulary, selectors, placements and keys in brief.
-
-**Arrow ends by ref.** A pinned arrow end the model writes (on `create_site` and both modes here)
-may name its element by id or by the ref `read_site` prints, as an op's `elementId` may. Each end is resolved
-among the ids the result will hold: in `ops` mode the tab's elements and every element the call adds; in `replace`
-mode and on a new tab only the elements sent. An end that names nothing there, or more than one element, refuses
-the call, naming the arrow and its side (`arrow "a1": "to" is pinned to "4aeb", which is no element on the tab or
-in this call`); an arrow to nowhere is never stored.
-
-**Values checked.** A whole element the model sends (on `create_site`, `replace` and an ops `add`)
-is checked as an edit operation's `set` checks a field: a field its type does not have is refused with the fields
-like it (`"icon" is not a field of a shape; fields like it: iconId, iconPosition`), a value off a closed vocabulary
-(`textSize` `sm`, `md`, `lg`, `scale` or a pixel number; the alignments, arrow styles, ends and heads, border styles,
-weights and radii, padding, and the content kinds' looks, media, attach points and pyramid variants: the
-same list edit operations check, [Edit operations](../024-agents/edit-operations.md)) is refused naming the values,
-and an `iconId` that names no icon is refused with the icons like it and a
-pointer to `search_icons`. The check passes every element
-of every template, so a tab read back as JSON writes again unchanged. A refusal names the element by its id, an ops
-`add` without one as "the added element" and an ops `update` by its `elementId` (never "element 1", its place in the
-op's own one-element list), and the fields like an unknown camelCase one share its first word (`strokeColour` →
-`strokeColor`, `strokeWidth`). `create_site` names the element and the rule a tab's elements break (a card's
-seventh tag, an id given twice) as `replace` does, before the general "every element needs id/type/x/y/width/height".
+An argument is refused before the unknown-argument check
+([§4.17](#417-structured-output-and-described-parameters)), so the words say why. The one MCP answers the same words
+under its own names for the tools (`add_site_tab`, `change_site_pages`). The api refuses the same writes underneath
+with 400 `elements_retired`.
 
 ### 4.5 `list_templates`
 
@@ -446,16 +374,16 @@ refuse with the listed ids too.
 ### 4.5a `search_icons`
 
 Finds icons by what they show, best match first, across the icon catalogue: `{ query, limit? }` (20 by default, at most 50) answers `{ icons: [{ id, label, set }], more }`. An
-id is what an element's `iconId` takes. The catalogue is bundled with the worker (`@liveworkspace/icons`'s
+id is what an icon slot of a section takes. The catalogue is bundled with the worker (`@liveworkspace/icons`'s
 `searchIcons`, the api's `/icons` route and the CLI's `icon search` use the same ranking), so the search makes no
 api call. Read-only.
 
 ### 4.5b `list_images`
 
-The user's image gallery ([Image element](../009-elements/images.md#agents)), so an element can show a picture the
+The user's image gallery ([Image element](../009-elements/images.md#agents)), so a section can show a picture the
 user uploaded, such as a screenshot: `{ query?, limit?, image? }` answers `{ images: [{ id, name, width, height,
 size, uploadedAt }], more }`, newest first, `query` matching the name, `limit` 20 by default and at most 50, `size`
-in bytes. An id is what an `image` element's `imageId` takes. Names are often a camera's or a screenshot tool's
+in bytes. An id is what an image slot of a section takes. Names are often a camera's or a screenshot tool's
 ("Screenshot 2026-10-12 at 14.03.png"), so `image: true` adds a **contact sheet**: one PNG of the listed images (the
 first 12), each drawn to fit a cell above its place in the list and its name, through the same image embedding as
 the preview ([§5](#5-visualise-inline-image-render)). The sheet spends the preview's picture budget itself, from the
@@ -531,125 +459,6 @@ code is `@liveworkspace/agent-verbs`'s `packages/agent-verbs/src/images/remove.t
 - Behaviour **destructive**, with `idempotentHint: true`: the same call again removes nothing more (each id answers
   `not_found`).
 
-### 4.6 Schema resource (not a tool)
-
-The resource is where the **whole** element format lives; each tool's element argument carries a compact,
-self-sufficient summary of it that names the resource (§4.18 "The element format, once").
-
-A static, cacheable MCP **resource** (e.g. `livesites://schema/elements`)
-returning a compact description of the element schema: the element types
-(`shape` / `text` / `sticky` / `arrow` / `table` / …), the shape vocabulary,
-required fields, the pinned-arrow anchor convention (`from.e → to.w` etc.), and
-the design rules that make pages read well (don't set colours; the theme
-owns them, a sticky's own colours excepted; size siblings consistently; prefer
-pinned arrows), and the content fields of the kinds that carry content (§4.7a). This is **how the
-model produces high-quality pages**: the schema is presented once, declaratively,
-rather than baked verbatim into every tool description. The same essentials are
-also summarised in the MCP server `instructions` and in the `create`/`update`
-input-schema field descriptions, so a client that ignores resources still gets
-enough. The schema text derives from `packages/design` types, a single source of
-truth, no hand-maintained copy that can drift.
-
-### 4.7a Content-carrying element kinds
-
-These kinds hold content of their own, and the element format sites their
-fields so a model can fill them rather than guess: **sticky**, **table**,
-**code block**, the three **charts** (bar, line, pie), the **Sankey**, **card**, **badge**, **step**,
-the concept graphics (**layer stack**, **pyramid**, **cycle**, **hub**, **onion**, **chevrons**, **timeline**),
-**stack** and the **image**.
-Every other kind stays listed by name only. The field notes are facts about what
-each field does (§4.15), carried on the tools' element argument and in the
-schema resource (§4.6), short enough not to bloat every tool definition.
-
-| Kind                                        | Content fields                                                                                            | Facts the notes state                                                                                                                                                                                                                                                                                                                                                                                                 |
-| ------------------------------------------- | --------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `sticky` (type)                             | `label`; optional `fillColor` + `textColor`                                                               | The theme never recolours a sticky, so its own colours are kept; the notes list the palette's sticky pairs (classic, lemon, peach, rose, lilac, sky, mint, teal, slate, paper, charcoal, ink). Unset, it is the classic amber note.                                                                                                                                                                                   |
-| `image` (type)                              | `imageId`, `alt`, `objectFit`                                                                             | `imageId` is an id from `list_images`; one not in the caller's gallery is refused, naming `list_images`. Without `imageId` the element is a placeholder the user fills in the editor. `objectFit` `contain` (the default) shows the whole picture, `cover` fills the box and crops; `alt` describes the picture. A box of the picture's own proportions (`width` and `height` from `list_images`) shows it uncropped. |
-| `table` (type)                              | `cells` (rows of strings), `headerRow`, `headerColumn`, `zebra`                                           | The first row is the header when `headerRow` is set.                                                                                                                                                                                                                                                                                                                                                                  |
-| `code-block` (shape)                        | `code` (up to 4000 chars), `codeLanguage`, `codeTheme`, `codeWrap`                                        | The languages and themes are listed; the block draws itself, so `label` is not shown.                                                                                                                                                                                                                                                                                                                                 |
-| `bar-chart` / `pie-chart` (shape)           | `pieSlices` `[{ label, value }]`                                                                          | A chart draws no title: a caption is a separate `text` element. Categories show in the legend.                                                                                                                                                                                                                                                                                                                        |
-| `line-chart` (shape)                        | `lineCategories` (x labels), `lineSeries` `[{ name, values }]`                                            | The same, with one value per category.                                                                                                                                                                                                                                                                                                                                                                                |
-| `sankey` (shape)                            | `sankeyFlows` `[{ from, to, value }]` (up to 200), options                                                | Nodes are the names; `source` / `target` and text amounts (`"1,200"`) are read too. A flow back to an earlier node is hidden. Options: `sankeyLinkColor`, `sankeyAlign`, `sankeyValueLabel`, `sankeyUnit`, `sankeyNodes`, `sankeyLeftover` (`show` by default: an unbalanced middle node draws its difference to a Leftover node), `sankeyLeftoverName`. No title.                                                    |
-| `card` (shape)                              | `pageTitle`, `pageSubtitle` (meta), `label` (body), `cardMedia`, `iconId`, `cardHeader`, `tags` (up to 6) | Use cards for service and component nodes: title the thing, meta the product or runtime, tags the facts. `callout` is accepted and becomes a card with `cardMedia: 'badge'`.                                                                                                                                                                                                                                          |
-| `badge` (shape)                             | `label` (up to 24), `chipLook`, `attachedTo`, `attachAt`                                                  | A badge attached to a node sits on one of its eight points and is placed there by the server; no x / y needed.                                                                                                                                                                                                                                                                                                        |
-| `step` (shape)                              | `label` (the number, up to 3), `chipLook`, `attachedTo`, `attachAt`                                       | Number the steps of a walkthrough 1, 2, 3; place them on or beside the arrows they mark.                                                                                                                                                                                                                                                                                                                              |
-| `layer-stack` / `pyramid` / `cycle` (shape) | `conceptRows` `[{ label, note? }]`, `pyramidVariant`, `label` (a cycle's centre)                          | Rows: stack 2 to 8 (note = side note), pyramid 2 to 6 (first row the apex; note = a funnel's value), cycle 3 to 8 (clockwise from the top).                                                                                                                                                                                                                                                                           |
-| `hub` / `onion` / `chevrons` (shape)        | `conceptRows` `[{ label }]`, `hubSpokes`, `label` (a hub's centre)                                        | Hub 3 to 8 satellites, onion 2 to 6 rings from the core out, chevrons 2 to 8 stages left to right.                                                                                                                                                                                                                                                                                                                    |
-| `timeline-rail` (shape)                     | `conceptRows` `[{ label, note }]`                                                                         | A Timeline: 2 to 8 milestones left to right, `label` what happens, `note` when (a date, a quarter).                                                                                                                                                                                                                                                                                                                   |
-| `stack` (shape)                             | `stackDirection`, `stackColumns`, `stackGap`, `stackPadding`, `stackAlign`                                | Children are the elements whose centre is inside; the editor lays them out.                                                                                                                                                                                                                                                                                                                                           |
-
-**The sticky exception to "the theme owns colours".** The design rule that a
-model leaves colours to the theme (§4.6) holds for every themed element; a
-sticky is not themed at all (it keeps its amber across every theme), so its
-`fillColor` / `textColor` are content, and the notes say so.
-
-**The server makes these kinds safe to author** (`packages/design/src/element-normalise.ts`),
-before validation, on every element path (create, update in either
-mode), so a near-miss draws correctly instead of failing the call or drawing
-wrongly:
-
-- **Every element takes the presentation defaults the editor's own factory
-  gives a new one of its kind** for the fields it leaves out: `textSize` (`md`
-  for shapes, stickies and tables, `sm` for text) and, where the kind sets
-  them, the title alignment and padding (a frame's header). Unset, text scales to
-  fill its box, so a sticky's note filled it edge to edge; a box drawn in the
-  editor never arrives that way. On a list of more than 12 labelled
-  boxes, a box that gives no `textSize` takes `sm` rather than `md`, so a page of twenty boxes
-  does not wrap its names mid-word. A raw arrow pinned at both ends that gives no `arrowStyle` is
-  angled, and an angled one that gives no bends takes two (out of its
-  start, across, into its end), so it meets both ends square;
-  one whose ends line up runs straight. `"arrowStyle": "straight"` keeps a diagonal. Both defaults are for content
-  arriving fresh: a `replace` that sends back elements the tab already holds (by id) leaves their text size and lines
-  as they are, so reading a tab and writing it back never restyles what the person made.
-- A **table**'s ragged rows are padded to the widest (`normalizeTable`, the same
-  pass the editor runs on load), so every row renders.
-- An unknown **codeLanguage** becomes `plain` and an unknown **codeTheme** is
-  dropped (the default), rather than failing the whole tab validation.
-- **Chart** data is coerced: a slice or value that is not a finite number
-  becomes 0, labels become strings, and each series' `values` is padded or cut
-  to the category count. Empty data draws the built-in sample, which the notes
-  state.
-- **A freehand stroke in the former `{ nx, ny }` shape is packed**
-  ([Stroke points](../006-site/stroke-points.md)): a stroke read from a tab
-  carries its points as one `packedPoints` block, and a model that writes
-  `points` instead gets them packed, as the api's own writes would. In an
-  update, sent `points` replace the stroke's block (`mergeElementUpdate`).
-
-**Style fields.** The element format names the style fields a box or arrow takes beyond its geometry, as facts:
-every closed vocabulary from `ELEMENT_FIELD_VALUES` (text size and alignment, icon position, arrow style, ends and
-heads, border style and radius, font: the eleven faces, then the logo pages' display library, [Fonts](../004-interface-design/fonts.md) "The display library") with its values, bold and italic, `colorPreset` with the theme's preset looks,
-`iconId` (from `search_icons`) and `note`. Before, these were discoverable only by reading a template's JSON, and
-an agent hand-placing a wireframe guessed `textAlign` and `textSize: "xl"`.
-
-**Screen links.** The format names an element's `link` to another screen of its wireframe tab,
-`{ "kind": "page", "pageId", "transition"? }` (a page id from the `pages` view), or back to the screen before,
-`{ "kind": "back", "transition"? }`, with the transitions `instant`, `slide` and `dissolve`
-([Wireframe pages](../007-editor/wireframe-pages.md) "Clickable prototypes"). A malformed one is refused naming
-`link`; one to a page not on the tab is kept and reads as broken.
-
-**Block kinds.** The format also names what the ready-made blocks hold:
-a checklist's `checklistItems`, a stat row's `stats`, a callout's `pageTitle` over its `label` body, a banner's
-`pageTitle` and `pageSubtitle`, and a sticker's `stickerId`. A bare `text` is centred in its box unless it sets
-`textAlignX`.
-
-**Outlines.** A `freehand` element (a logo's polygon outline) is written with `points` as canvas coordinates, `[[x, y], ...]` in
-drawing order, `closed` to close and fill it, and a `penColour` (ink, grey or a hued pen). The stored form is a box
-with the points packed inside it ([Stroke points](../006-site/stroke-points.md)), which no model can write, so
-the MCP takes the box from the points and packs them through the stored-tab migration, before the element is
-checked, on every element path (`freehand-points.ts`), and an ops update giving a stroke new `points` sets its new box and block together, where a bare `points` field would have emptied the stroke. Points it cannot draw (none, more than
-`MAX_FREEHAND_POINTS`, or not number pairs) are refused naming the element. The format says that any box may carry a small `rotation`.
-
-**Found by search.** A client that searches tools by text finds a tool by its name, description and schema, and
-ranks long ones down or leaves the largest out. So `create_site` leads with what it makes (a site of wireframe
-pages at Desktop, Tablet and Phone, and how to start one), `change_pages` says it is for those pages, and the single-`tab` alias
-is checked against the tab shape by the tool rather than repeating that shape (the whole element format) in the
-schema: the definition halved, from about 41 KB to 21 KB, the size of `update_site`.
-
-**No CLI hints.** An edit's result text is the api's, less its footer's revert line: that line names the
-`livesites changeset revert` command, which no MCP tool runs. Its `@x,y` positions are from the content's top-left as it was read, while an element's `x` and `y` are canvas
-coordinates; when the content does not start at 0,0, a closing line gives the offset (`x, y = @x + ox, @y + oy`),
-so a position read from a result is not sent back off by it.
-
 ### 4.8 `share_site`
 
 Create a shareable link so anyone with the URL can open a site without
@@ -671,7 +480,7 @@ assistant to "rename that" or "delete the old one":
 
 - **`rename_site`**: `{ siteId, name }`. Renames the site
   (`PUT /api/sites/<id>` `{ name }`). Non-destructive. No `tabId`: the site's one tab is never renamed on its own
-  ([§4.3a](#43a-no-add_tab-or-change_tabs)).
+  ([§4.3a](#43a-tools-a-site-no-longer-has)).
 - **`delete_site`**: `{ siteId }`. Moves the site to the
   [Trash](../013-workspace/trash.md) (`DELETE /api/sites/<id>`), restorable
   for 7 days on Free or 30 on Pro (the space owner's plan), and says how long in its result (`trashed: true`,
@@ -679,7 +488,7 @@ assistant to "rename that" or "delete the old one":
   There is no permanent option: an AI tool can only ever bin a site, never
   destroy it. A permanent delete stays with the person (the Explorer's Trash) or
   the REST API's `?permanent=true` ([Public API and API tokens](public-api-and-tokens.md)).
-  No `tabId`: a site's one tab goes only with the site ([§4.3a](#43a-no-add_tab-or-change_tabs)).
+  No `tabId`: a site's one tab goes only with the site ([§4.3a](#43a-tools-a-site-no-longer-has)).
   Still destructive, so the description tells the model to confirm
   with the user first; a site already in the Trash answers 410, which the tool reports as
   already in the Trash, pointing at `list_trash`.
@@ -721,54 +530,10 @@ index as the caller; `@liveworkspace/index-app` `archive-doors.ts`). Both are de
   `not_archived` and stays where it is.
 - **`find_sites` with `archived: true`** lists only the user's archived sites (`GET /api/sites?team=all&archived=1`,
   the index's `view=archived`), each marked `archived: true`. Without it, an archived site is never listed.
-- While archived, every tool that opens or changes the site (`read_site`, `update_site` and the rest) is
+- While archived, every tool that opens or changes the site (`read_site`, `change_site` and the rest) is
   refused 409 `archived`, in words that name `unarchive_site` (`@liveworkspace/agent-verbs/api-refusal`). So is `delete_site`, whether it deletes the site or one of its tab: a refusal the api names by code (`archived`, `trashed`, `not_owner`,
   `read_only_token`) is worded as every tool words it, never by status alone (an archived site's 409 is not the last tab's, nor a read-only
   token's 403 a Viewer's); only the last tab's own 409 `last_tab` keeps its words.
-
-### 4.9d The Pages tools
-
-The pages of a tab in Pages mode ([Pages for agents](../024-agents/pages-for-agents.md)).
-Pages are named by id, place (`2`) or name. The tool goes through one api route
-(`POST /api/sites/:id/tabs/:tabId/pages`, `apps/mcp/src/pages-tools.ts` over
-`packages/agent-verbs/src/pages/`) and the editor's own page edits, and reach open editors at once.
-
-- **`change_pages`** (destructive, as it deletes and replaces page content): up to 50 page changes in order,
-  `add` `{ kind, device, size, orientation, name, background, layout, at }` (a wireframe page), `set`
-  `{ page, name, size, orientation, background, locked }`, `layout` `{ page, layout }`, `move` `{ page, to }`,
-  `duplicate` `{ page }`, `delete` `{ page }` and `apply_background_to_all` `{ page }` (every other page of its kind
-  takes its background), written as one edit; a refusal writes nothing and names the
-  change. The answer lists each page with its rectangle on the canvas, where `update_site` puts elements.
-  An `add` with a `layout`, or a `layout` change, takes `text` by slot (`title`, `subtitle`, `bullets`, `body`), and
-  each page the call laid out answers its `texts` (`{ ref, slot, text }`), so a site's pages with real
-  words are made in two calls (`create_site`, then `change_pages`) and touched up by ref in a third if need be
-  ([Pages for agents](../024-agents/pages-for-agents.md) "Text slots", "A laid-out page's texts").
-- **Reading**: `read_site` with `view: "pages"` lists the pages, the elements on each and the layouts on
-  offer.
-
-### 4.9e The components tool
-
-The site's component library ([Components](../009-elements/components.md)). `read_site` with
-`view: "components"` lists it (`GET /api/sites/:id?view=components`): each main's id, name, frame and elements,
-the ids an instance's overrides are keyed by.
-
-- **Placing and overriding** are ordinary element edits through `update_site`: an `add` of
-  `{ "type": "shape", "shape": "instance", "componentId", "x", "y" }` (the main's frame its size when `width` and
-  `height` are left out), and an `update` of `componentOverrides` (`{ <main element id>: { label?, fillColor?,
-strokeColor?, textColor?, iconId? } }`). `edits` takes `detach <instance>` as well.
-- **`change_components`** (destructive) makes one change a call, `apps/mcp/src/components-tools.ts` over
-  `packages/agent-verbs/src/components/`:
-  - `make` `{ tabId?, elementIds, name? }`: the elements (ids or refs) become a new main, stored with
-    `PUT /api/sites/:id/components/:componentId`, then replaced on the tab by one instance as a changeset at the
-    revision read. Refused as the editor refuses it: nothing, a locked element, a kind a main cannot hold (images,
-    videos, link cards, tab windows), over 200 elements, or an instance whose main is missing.
-  - `patch` `{ componentId, name?, archived?, upsert?, remove?, order? }`: changes a main element by element
-    (`PATCH …/components/:componentId`); every instance redraws.
-  - `detach` `{ tabId?, instance }`: the instance becomes plain elements, as the `detach` edit operation does.
-  - A call carries exactly one of `make`, `patch` and `detach`, each an object of the fields above.
-  - The answer names the main for `make` and `patch` (`component { id, name, width, height, elements, archived }`,
-    null for a `detach`) and, for `make` and `detach`, the changeset's result lines and revision.
-- **Previews** expand every instance with the site's mains before drawing, so a PNG shows what the editor shows.
 
 ### 4.9c Comment threads: `list_threads` and `change_threads`
 
@@ -821,7 +586,7 @@ triggers, conditions, steps and values.
 ### 4.9f No tab folders
 
 A site has one tab, so there are no tab folders to change and no `change_tabs`
-([§4.3a](#43a-no-add_tab-or-change_tabs)). `read_site`'s `tabs` list still names a fork-era tab's `folder`.
+([§4.3a](#43a-tools-a-site-no-longer-has)). `read_site`'s `tabs` list still names a fork-era tab's `folder`.
 
 ### 4.9g Restyling a tab: `style_site`
 
@@ -830,15 +595,15 @@ dialog does: `theme` (a theme id, the list `create_site` takes), `finish` (`flex
 `marker`) and `font` (a tab font id: `inter`, `poppins`, ...). At least one is given; an unknown theme or font is
 refused by the input check, naming the ids there are, as `create_site` refuses one. `tabId` names one tab; absent,
 every tab of the site is restyled, in tab order. `create_site` sets the tab's theme and finish;
-this is how a tab's theme changes later (`update_site` keeps the tab's theme).
+this is how a tab's own theme changes later (the site's look is its Theme, `change_site`'s).
 
 - **Theme** lands exactly as the editor's theme pick does (`tabWithTheme`, `packages/design/src/tab-theme-apply.ts`):
   each colour still on the old theme's takes the new theme's, a colour someone chose stays (arrows included), the
   backdrop and the pages' theme fills follow, and the tab's own Element Colours choice (Keep as They Are) is kept. It
   is painted in the light half, as every agent's change is; each viewer sees their own half.
 - **Finish** and **font** set the tab's own value; an element with its own finish or font keeps it.
-- Each tab is one `tab_style` change on the Pages route ([§4.9d](#49d-the-pages-tools),
-  [Pages for agents](../024-agents/pages-for-agents.md#tab_style)): its elements through the changeset write, its
+- Each tab is one `tab_style` change on `POST /api/sites/:id/tabs/:tabId/pages`
+  ([Restyling](../024-agents/site-for-agents.md#restyling-style_site)): its stored elements through the changeset write, its
   style fields as a `tab-meta` patch, so everyone with the site open sees it at once. A locked tab is refused.
 - Answers `{ siteId, tabs: [{ tabId, name, rev }], lines, url }`, a line a tab (`Restyled tab "Logos": theme forest,
 finish sketch.`). A tab refused, or the api failing part way, stops the call, naming it; the tabs before it stay restyled and are listed.
@@ -876,8 +641,7 @@ to the right tools:
 - **`show_my_site`** `{ name }`: find a site by name and read_site it
   inline.
 
-Registered by `registerShowMyPrompt` (`../packages/mcp-kit/src/prompts.ts`, every product's), wired in `buildServer` beside the tools
-and schema resource.
+Registered by `registerShowMyPrompt` (`../packages/mcp-kit/src/prompts.ts`, every product's), wired in `buildServer` beside the tools.
 
 ### 4.11 Read-only tokens (the one scope)
 
@@ -888,7 +652,7 @@ presents (`POST`/`PUT`/`PATCH`/`DELETE` → `403 read_only_token`) at a **single
 dispatch choke point** in `apps/api/src/index.ts`, so no write route can be
 reached, present or future, with no per-route changes. The read tools
 (find_sites, read_site, both GETs) still work; every write tool
-(create/update/delete/share/rename) is blocked server-side, which is the
+(create/change/delete/share/rename) is blocked server-side, which is the
 security boundary (the tool list is static, but the api is the enforcer). Signed-in
 sessions and full tokens are unaffected. The token list in the Explorer shows a
 "Read-only" badge. This is a single boolean, not a general scopes system;
@@ -901,10 +665,10 @@ category), so we see WHERE the MCP breaks. `apiJson` reports a **5xx** from the
 api worker (`Error·Api·Http5xx.<Tool>`) and a **network fault** (the service
 binding threw: `Error·Api·Internal.<Tool>`), then rethrows; the
 `delete_site` raw-fetch path reports a 5xx too. `<Tool>` is the running
-tool's PascalCase name (`Http503.UpdateSite`), the same token as its
+tool's PascalCase name (`Http503.ChangeSite`), the same token as its
 `Mcp·Used` event, carried by the `AsyncLocalStorage` scope `registerTool` wraps
 every handler in (`tool-scope.ts`, over `../packages/mcp-kit/src/tool-scope.ts`), so the dashboard says which tool broke. A **4xx is deliberately NOT reported**: a bad id or
-malformed elements is expected, model-correctable input, not a fault, and
+malformed change is expected, model-correctable input, not a fault, and
 reporting it would flood the view (an empty Exceptions view is the goal).
 Fire-and-forget, generic tokens only, never a message, stack, or user content.
 Every post (these reports and `Mcp·Used`) is handed to the request's
@@ -942,11 +706,11 @@ which is how the gap was found.
 Three behaviours cover the tools, and each is a preset in
 `apps/mcp/src/tool-annotations.ts`:
 
-| Behaviour       | `readOnlyHint` | `destructiveHint` | Tools                                                                                                           |
-| --------------- | -------------- | ----------------- | --------------------------------------------------------------------------------------------------------------- |
-| **read**        | `true`         | (not applicable)  | `find_sites`, `read_site`, `list_templates`, `search_icons`, `list_trash`, `list_images`                        |
-| **write**       | `false`        | `false`           | `create_site`, `style_site`, `rename_site`, `restore_site`, `unarchive_site`, `upload_image`                    |
-| **destructive** | `false`        | `true`            | `update_site`, `delete_site`, `archive_site`, `change_pages`, `change_components`, `delete_image`, `share_site` |
+| Behaviour       | `readOnlyHint` | `destructiveHint` | Tools                                                                                                                                           |
+| --------------- | -------------- | ----------------- | ----------------------------------------------------------------------------------------------------------------------------------------------- |
+| **read**        | `true`         | (not applicable)  | `find_sites`, `read_site`, `list_templates`, `search_icons`, `list_trash`, `list_images`, `list_threads`, `list_rules`, `view_tab`, `view_live` |
+| **write**       | `false`        | `false`           | `create_site`, `style_site`, `rename_site`, `restore_site`, `unarchive_site`, `upload_image`                                                    |
+| **destructive** | `false`        | `true`            | `change_site`, `publish_site`, `delete_site`, `archive_site`, `delete_image`, `share_site`, `change_threads`, `change_rules`                    |
 
 Two tools state one hint more than their behaviour's preset, through the verb (`idempotent`, `openWorld` on
 `mcpTool`) and `@liveworkspace/mcp-kit`'s `toolAnnotations`: `delete_image` is `idempotentHint: true` (removing
@@ -956,10 +720,7 @@ The split mirrors §4.11's read-only-token boundary exactly (what a
 `read_only = 1` token can still reach is what `read` annotates), so the hint a
 client sees and the rule the api enforces can't drift apart.
 
-`update_site` is **destructive** rather than a plain write: its `replace`
-mode swaps a tab's whole element set, so an edit can overwrite work the user
-already had. (Its `ops` mode is surgical, but a hint describes the tool, not
-the argument, and the cautious reading is the right one.) `share_site`
+`change_site` is **destructive** rather than a plain write: it removes pages and sections as well as adding them. `share_site`
 is **destructive** too: it opens the site to anyone with the link, and an edit link lets them change
 or delete what is there, and its sign-in rule changes every link it already has, so a client asks first (Claude's connector review reads a share tool as one
 that must not claim to be harmless). `destructiveHint` is deliberately omitted where
@@ -985,12 +746,8 @@ point the same way: a connector-directory review rejects behavioural
 directives in a description, and a server that tries to govern a model it does
 not own is overstepping, since the client owns that.
 
-The rule bites where it's tempting to be helpful. Earlier wording instructed the model not to web-search, open
-the repo, or read anything else to find the element format. Same information, but phrased as a rule for the caller,
-so it was rewritten as a plain statement of where the format is (§4.18 "The element format, once"):
-
-> Each tool's element argument carries the element format in brief; every field and value of it is in the schema
-> resource livesites://schema/elements.
+The rule bites where it's tempting to be helpful: wording that tells the model not to web-search or read anything else
+is rewritten as a plain statement of where the information is.
 
 Where a genuine safety confirmation belongs, as in `delete_site` asking the
 user before an irreversible delete, it stays, and is now also carried
@@ -1003,9 +760,8 @@ discouraging tool use, not encouraging it.
 
 Every text an agent reads (the server instructions, each tool's title and description, every parameter's and
 output field's description, refusals and hints) calls the item a **site** and describes the site model the tools
-work on: a site's tabs hold its pages, wireframe pages framed as the device of a breakpoint (Desktop a browser,
-Tablet a tablet, Phone a phone), in the tab's theme, built from elements and components. What livesites cut (logo,
-photo and 3D model pages, slides) is never offered. A site's routes, its sections from the Section Library, its
+work on: a site's pages, each built from sections. What livesites cut (drawn elements, wireframe, logo, photo and 3D
+model pages, slides) is never offered. A site's routes, its sections from the Section Library, its
 Theme Studio theme, connected content and Publish are read with `read_site`'s `site` view and changed with
 `change_site` and `publish_site` ([§4.9h](#49h-the-site-tools)).
 
@@ -1150,31 +906,28 @@ returns on success. A successful result carries that object twice: as
 **`structuredContent`**, which a client can parse and validate without reading
 prose, and serialised as the first text block (JSON on one line: indentation was a third or more of a nested
 answer's characters and a model reads it the same), for clients that only read
-`content` (the backwards-compatible form MCP recommends). The three tools that
-render a preview (`read_site`, `create_site`,
-`update_site`) add the inline PNG after it (`read_site` only when asked with `image: true`) ([§5](#5-visualise-inline-image-render)).
+`content` (the backwards-compatible form MCP recommends). The two tools that
+render a preview (`read_site`, `create_site`) add the inline PNG after it (`read_site` only when asked with `image: true`) ([§5](#5-visualise-inline-image-render)).
 An error result (`isError: true`, a model-correctable message) carries text only
 and no `structuredContent`; MCP exempts errors from the output schema. Every mistake the caller can fix is
 such a result, never a thrown protocol error: the `registerTool` wrapper answers an api 4xx in words (by its
 code or status: a site in the Trash, a view-only grant, an id that names nothing) and a named input error
-(a tab id the site lacks names its tabs, `rename_site` and `change_pages` included, whose tab routes answer a bare 404 that would otherwise read as "no such site"); only a 5xx or a network failure throws. A deleted tab's refusal
+(a tab id the site lacks names its tabs, `change_site` included, whose tab route answers a bare 404 that would otherwise read as "no such site"); only a 5xx or a network failure throws. A deleted tab's refusal
 says why by its status (no such tab, view only, the last tab).
 
-| Tool                | Result object                                                                                                                                                      |
-| ------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `find_sites`        | `count`, `sites[]` of `{ id, name, updatedAt, library, url, archived? }`                                                                                           |
-| `read_site`         | `id`, `name`, `tab { id, name, rev, ... }` (for `view: "components"`, `components` text instead), `tabs[]` of `{ id, name, folder? }` (every tab, in order), `url` |
-| `list_templates`    | `categories[]` of `{ id, label, description }`, `templates[]` of `{ kind, title, description, category }`                                                          |
-| `create_site`       | `id` and `siteId` (the same), `name`, `tabCount`, `tabIds[]`, `rev` (the first tab's), `folder`, `url`                                                             |
-| `update_site`       | `id` and `siteId` (the same), `tabId`, `url`                                                                                                                       |
-| `share_site`        | `url`, `role`, `expiresAt` (ms epoch, or null for never), `siteItemUrl`                                                                                            |
-| `rename_site`       | `renamed` (`design`), `name`, `id`, `url`                                                                                                                          |
-| `delete_site`       | `deleted` (`design`), `siteId`, `trashed`, `restorableForDays`                                                                                                     |
-| `list_trash`        | `trash[]` of `{ id, name, library, reason, deletedAt, purgeAt }` (ISO timestamps)                                                                                  |
-| `restore_site`      | `restored`, `id`, `name` (null when the api omits it), `url`                                                                                                       |
-| `archive_site`      | `archived`, `id`, `name`                                                                                                                                           |
-| `unarchive_site`    | `unarchived`, `id`, `name`, `library`, `url`                                                                                                                       |
-| `change_components` | `siteId`, `component` (null for a `detach`), `lines[]`, `rev` (null for a `patch`), `url`                                                                          |
+| Tool             | Result object                                                                                                |
+| ---------------- | ------------------------------------------------------------------------------------------------------------ |
+| `find_sites`     | `count`, `sites[]` of `{ id, name, updatedAt, library, url, archived? }`                                     |
+| `read_site`      | `id`, `name`, `tab { id, name, rev, ... }`, `tabs[]` of `{ id, name, folder? }` (every tab, in order), `url` |
+| `list_templates` | `categories[]` of `{ id, label, description }`, `templates[]` of `{ kind, title, description, category }`    |
+| `create_site`    | `id` and `siteId` (the same), `name`, `tabCount`, `tabIds[]`, `rev` (the first tab's), `folder`, `url`       |
+| `share_site`     | `url`, `role`, `expiresAt` (ms epoch, or null for never), `siteItemUrl`                                      |
+| `rename_site`    | `renamed` (`design`), `name`, `id`, `url`                                                                    |
+| `delete_site`    | `deleted` (`design`), `siteId`, `trashed`, `restorableForDays`                                               |
+| `list_trash`     | `trash[]` of `{ id, name, library, reason, deletedAt, purgeAt }` (ISO timestamps)                            |
+| `restore_site`   | `restored`, `id`, `name` (null when the api omits it), `url`                                                 |
+| `archive_site`   | `archived`, `id`, `name`                                                                                     |
+| `unarchive_site` | `unarchived`, `id`, `name`, `library`, `url`                                                                 |
 
 **The schema and the result can't drift.** Each tool is a verb in the shared catalogue
 (`packages/agent-verbs/src/verbs/mcp-tools.ts`, [CLI](cli.md#one-catalogue-for-the-cli-and-the-mcp)) holding its
@@ -1187,7 +940,7 @@ matching fails the call loudly rather than shipping a wrong contract. A test
 drives every tool through a real SDK client and server, which validates
 `structuredContent` on both ends.
 
-**Every input parameter is described**, nested fields included (each `ops[]` entry's `op`, `element` and `elementId`). A parameter
+**Every input parameter is described**, nested fields included (each `changes[]` entry's). A parameter
 with only a name and a type leaves the model guessing at intent and valid
 values, and connector directories score servers on it. A test walks the
 advertised `tools/list` schemas and fails on any property without a
@@ -1231,16 +984,6 @@ as they can be without saying less.
   (`../packages/mcp-kit/src/tool-list-compact.ts`). Nothing points from one tool to another: a host that loads
   tools one at a time would be left with a pointer to a schema it never read.
 - **An answer's text** is its structured result as one-line JSON (§4.17).
-- **The element format, once.** The full element format (every content kind's fields and options, every style field's
-  values) is the schema resource `livesites://schema/elements` (§4.6), read once and cacheable. Each tool that takes
-  elements carries a **compact summary** of it on its element argument (`ELEMENT_SCHEMA_HINT`), self-sufficient for a
-  first call: the element's fields, the shape kinds, text, arrows and pinned ends, the theme owning colour, each
-  content kind with the fields that hold its content, and the style fields by name (one with six values or fewer with
-  them), then where the rest is (`../packages/agent-verbs/src/mcp/element-brief.ts`). It never points at another tool,
-  so a host that loads tools one at a time still has it. A field a kind does not take, or a value off its list, is
-  refused naming what it takes (§4.4 "Values checked"), so what the summary leaves out is taught on the first mistake
-  rather than spent in every session. The full format used to be repeated on every tool that takes elements, about 12
-  to 14 KB each time.
 - **Output schemas, shallow in the listing.** Every tool still declares its full output schema and the SDK still
   checks every result against it on the way out (§4.17). The `tools/list` answer carries each output schema's top
   level only: each property's name, type (an array's item type, a union's member types), enum or const, whether it
@@ -1250,16 +993,15 @@ as they can be without saying less.
   still matches) and none we know shows one to a model, so the nested detail was bytes every session paid for and
   nobody read: a form's whole question format, about 6.7 KB, was listed again under each of four tools.
 - **A byte budget.** `apps/mcp/src/tool-list-budget.test.ts` lists the tools through a real MCP client, compacts the
-  answer as `/mcp` does and holds it to `TOOL_LIST_BUDGET_BYTES` (101,100 since update_site's `rev` and find_sites' `count` say what they really do; livesites's 91,700 since change_site took a concept graphic's rows and the theme's page transition (91,400 when the shared folder fields said a folder may be named by its path, 91,200 when change_site took the item changes, 91,000 when a site became one tab, §4.3a, and add_tab and change_tabs left the list); it was 104,000 for its site tools, §4.9h); a tool that grows past it fails CI,
-  where it can be trimmed or the budget raised on purpose. Measured on the compacted answer, in characters of its JSON: 129,584 before
-  the element format moved and output schemas went shallow (2026-11-21), 93,104 after.
-- **A tab by its name.** Where a tool reads a tab (`read_site`, `update_site`, the tools that load a tab the same way,
-  `change_pages`), `tabId` takes the tab's id or its name, in any case, when exactly one tab has that name
+  answer as `/mcp` does and holds it to `TOOL_LIST_BUDGET_BYTES` (59,500; it was 101,100 while the tools that drew elements each carried the
+  element format); a tool that grows past it fails CI,
+  where it can be trimmed or the budget raised on purpose.
+- **A tab by its name.** Where a tool reads a tab (`read_site`, `change_site`, `style_site` and the rest), `tabId` takes the tab's id or its name, in any case, when exactly one tab has that name
   (`../packages/mcp-kit/src/tab-named.ts`, over `../packages/agent-verbs/src/tab-named.ts`, which the verbs
   both doors run share). A caller that made the tabs knows them by name, and an unknown id was
   already refused with every tab's name beside its id: a call spent to learn what the name said. A name two tabs
   share, or none has, is refused as before, naming the tabs. A tool whose api route takes the tab in its path
-  (a Pages call, a version restore) tries what it was given first and reads the tabs only when the
+  (a site change, a version restore) tries what it was given first and reads the tabs only when the
   route answers that no tab has that id, so an id costs nothing more. The CLI's verbs took a tab by name all along;
   these tools refused one while listing it ("No tab \"Logos\" ... Tabs: Logos (…)"). Deleting a tab still takes
   its id.
@@ -1269,14 +1011,9 @@ as they can be without saying less.
   (`READ_ONLY_TOKEN_WORDS`, `../packages/api-client/src/client.ts`). It used to read "you may view this ... but not
   change it", which names a share role the caller does not have (and no file at all on a create), or the bare code.
 
-- **A picture's place.** An image element that names no picture (`imageId` left out) is a placeholder the person
-  fills in the editor, stored with `imageId: null` (`withPicturePlace`, the model's `element-normalise`). The element
-  format always said so, but a call that left the field out had its whole tab refused ("imageId: a string or
-  null"): found by the benchmark, where a model built a poster round an empty picture frame.
-
 ## 5. Visualise: inline image render
 
-`create_site` and `update_site` return, and `read_site` with `image: true` returns, an **inline
+`create_site` returns, and `read_site` with `image: true` returns, an **inline
 PNG** so the pages show in the chat. This needs headless rendering inside a
 Worker (no DOM, no React).
 
@@ -1380,7 +1117,7 @@ one page at a time.
   page (`@liveworkspace/mcp-kit/app-view`, `viewerHtml('livesites', { idKey: 'siteId' })`) with its
   script and styles inline, its size held under `VIEWER_HTML_BUDGET_BYTES` (24 KB) by a test. The SVG is drawn as an
   image, so nothing in it runs or fetches: its `_meta.ui.csp` allows one connection only, the WebSocket to this deployment's own api (`connectDomains: ["wss://<editor host>"]`, from `CONSENT_BASE_URL`), no resource domain, and it asks for a border.
-- **The tools that link it.** `create_site`, `update_site`, `read_site` and `change_pages` carry
+- **The tools that link it.** `create_site` and `read_site` carry
   `_meta.ui.resourceUri` (and the older flat `ui/resourceUri` key) in their definitions. Their results are unchanged:
   **the PNG always stays**, since the model checks its work from it (§5) and a host without MCP Apps shows only it.
 - **What the view does.** It takes the site and tab from the tool's structured result (`siteId` or `id`, `tabId`,
@@ -1434,8 +1171,7 @@ one page at a time.
   the site, so a build of ten steps ended as ten identical pictures redrawing together. A view now follows only
   until **an agent's later change lands on its tab**, then keeps its own step, as livediagram's does (its
   mcp-server.md "One live view", the same shared viewer and `@liveworkspace/mcp-kit/app-view-step`):
-  - The step is the tab revision the view's result left: `rev` on `create_site` (its tab's),
-    `update_site` and `change_pages`, `tab.rev` on `read_site`.
+  - The step is the tab revision the view's result left: `rev` on `create_site` (its tab's), `tab.rev` on `read_site`.
   - While it listens, an agent's `changeset` op on the shown tab (one with an `agentKey`) stops it: it keeps its
     picture and its mark reads **Earlier step**. A person's edits draw the page again as before.
   - Opening again or catching up, it sends `rev` on `view_tab`, which reads the tab's newest 5 changesets
@@ -1464,10 +1200,9 @@ failed: production counted no successful `view_tab` in the five days after the v
 2. **Shared SVG renderer**: extract `packages/design/src/svg-render.ts` from
    `export-tab.ts`, repoint the in-app export to it (no behaviour change), add
    `@resvg/resvg-wasm` rasterisation in the worker.
-3. **Tools, read-first**: `find_sites`, `read_site` (+ schema resource).
-   These are read-only and prove the schema + render path end to end.
-4. **Write tools**: `create_site`, `update_site` (both modes), reusing
-   `validate.ts` + `auto-layout.ts`.
+3. **Tools, read-first**: `find_sites`, `read_site`.
+   These are read-only and prove the render path end to end.
+4. **Write tools**: `create_site`, then the site tools ([§4.9h](#49h-the-site-tools)).
 5. **OAuth**: `/api/oauth/exchange` on the api worker (asking liveworkspace to mint
    the token, signed-in only); liveworkspace.app's consent page; the one MCP's
    OAuth endpoints + `OAUTH_KV`. Until this lands, the worker can be exercised

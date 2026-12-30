@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { CommentThread, ShapeElement, Tab } from './index';
-import { activeCommentCount, graftLiveTabState, opForTheWire } from './index';
+import { graftLiveTabState, opForTheWire } from './index';
 
 const shape = (id: string, thread?: CommentThread): ShapeElement => ({
   id,
@@ -13,29 +13,10 @@ const shape = (id: string, thread?: CommentThread): ShapeElement => ({
   ...(thread ? { commentThread: thread } : {}),
 });
 
-const thread = (...texts: string[]): CommentThread => ({
-  comments: texts.map((text, i) => ({
-    id: `c${i}-${text}`,
-    text,
-    createdAt: i,
-    authorName: 'Sam',
-    authorColor: '#f00',
-  })),
-  resolved: false,
-});
-
 const tab = (id: string, elements: ShapeElement[]): Tab => ({
   id,
   name: id,
   elements,
-});
-
-describe('activeCommentCount', () => {
-  it('counts unresolved comments and hides resolved threads', () => {
-    expect(activeCommentCount(undefined)).toBe(0);
-    expect(activeCommentCount(thread('a', 'b'))).toBe(2);
-    expect(activeCommentCount({ ...thread('a'), resolved: true })).toBe(0);
-  });
 });
 
 describe('graftLiveTabState collaborative fields (docs/specs/012-collaboration/collab-race-hardening.md)', () => {

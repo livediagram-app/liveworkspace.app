@@ -14,10 +14,8 @@ Scope, by file:
 | `../packages/element-model/src/svg-render-sankey.ts` | `svgSankey`: the export                                                                                      |
 | `packages/design/src/shape-kind.ts`, `validate.ts`   | `'sankey'` in `ShapeKind` and `SHAPE_KINDS`                                                                  |
 | `packages/design/src/validate-shape.ts`              | Field checks                                                                                                 |
-| `packages/design/src/element-normalise.ts`           | `normaliseSankey`: agent input                                                                               |
 | `packages/design/src/shape-factory.ts`               | Default size and starter flows                                                                               |
 | `../packages/element-model/src/data-shapes.ts`       | `isSelfDrawingShape` membership, `takesChartPalette`                                                         |
-| `packages/design/src/animation-membership.ts`        | Sankey owns its animation set                                                                                |
 | `packages/design/src/colors.ts`                      | `SELF_PAINTING_SHAPES` member                                                                                |
 
 ## Domain and naming

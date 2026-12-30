@@ -114,8 +114,9 @@ export function CanvasCharactersLayer({
   } = canvasAvatar;
   const { canvasTool } = props;
   const inMode = canvasTool === 'avatar';
-  // In a Meeting the grid covers the Space: nobody there to greet you.
+  // In a Meeting the grid covers the Space: nobody there to greet you, and nothing you stand near plays or asks.
   const inMeeting = useMeeting() !== null;
+  const inSpace = inMode && !inMeeting;
   const remoteAvatars = usePeerAvatarRows(props.peers);
   // Your feet: null outside the mode. A hop, a wave or a reaction in place renders your character alone.
   const feet = useAvatarPose(avatar.poseStore, poseFeet);
@@ -179,14 +180,14 @@ export function CanvasCharactersLayer({
 
   // The social pieces (docs/specs/009-elements/social-pieces.md): the jukebox whose area you stand in plays for you,
   // and the arcade machine you stand at asks for a coin.
-  useSocialPieces({ active: inMode, feet, elements: walkElements });
+  useSocialPieces({ active: inSpace, feet, elements: walkElements });
   // The Whiteboard you stand at shows its Draw bubble (docs/specs/009-elements/whiteboard.md "The face").
-  useWhiteboardsNear({ active: inMode, feet, elements: walkElements });
+  useWhiteboardsNear({ active: inSpace, feet, elements: walkElements });
   // Piece moments (docs/specs/009-elements/piece-moments.md): a tree, a pond or a fire you walk right up to now and
   // then plays a small moment, on your screen alone.
-  usePieceMoments({ active: inMode, feet, elements: walkElements });
+  usePieceMoments({ active: inSpace, feet, elements: walkElements });
   // The workday pieces (docs/specs/009-elements/workday-pieces.md): the reception desk you stand at welcomes you.
-  useWorkdayPieces({ active: inMode, feet, elements: walkElements });
+  useWorkdayPieces({ active: inSpace, feet, elements: walkElements });
   // The Focus Lights and the Hot Desks' status dots (docs/specs/009-elements/team-pieces.md "Focus Light"): who sits at
   // each desk and their status, from the coarse copy, so a step costs nothing.
   useFocusLights({
@@ -354,7 +355,7 @@ export function CanvasCharactersLayer({
       {/* The Receptionist (docs/specs/008-canvas/receptionist.md): the host by the tab's Avatar Pad, drawn while you
         walk, never while the Meeting view shows (meetings.md "No 3D nagging"). Owns his own clock, so his frames redraw
         his layer alone. */}
-      {inMode && !inMeeting ? (
+      {inSpace ? (
         <ReceptionistLayer
           active
           elements={props.elements}

@@ -773,11 +773,7 @@ export const BY_ACTION: Readonly<Record<string, string>> = {
   'Agent|Opened': "Somebody opened something an agent's change pointed them to.",
   'Agent|Viewed': 'An agent or a script read a site as text.',
   'Agent|Applied':
-    'An agent changed a tab with a changeset: through the MCP server, the CLI or the API.',
-  'Agent|Conflicted':
-    "An agent's changeset was refused because something it touched changed since the agent read it.",
-  'Agent|Held':
-    "An agent's changeset was refused because a person had one of its elements selected.",
+    'An agent changed a site or its look: through the MCP server, the CLI or the API.',
   'Agent|Present':
     'An agent showed itself on a tab, with what it is doing, through the MCP server, the CLI or the API.',
   'Agent|Reverted':

@@ -471,8 +471,7 @@ function boxedIssue(el: Record<string, unknown>): ElementValidationIssue | null 
 }
 
 // The first structural problem of an element, naming the field and the rule it breaks; null for
-// any element the renderer can safely handle (docs/specs/024-agents/blueprints/edit-operations.md
-// "invalid_result").
+// any element the renderer can safely handle (docs/specs/009-elements/README.md).
 export function elementValidationIssue(el: unknown): ElementValidationIssue | null {
   if (!isRecord(el)) return issue('element', 'an object');
   if (!isNonEmptyStr(el.id)) return issue('id', 'a non-empty string');

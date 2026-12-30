@@ -1,6 +1,4 @@
-// A site's name before anyone names it. Its own leaf module, apart from the template catalogue in
-// templates.ts: the editor reads it on every load, and importing it from there drew the whole catalogue and
-// its builders into the editor's first load. The identifier keeps the fork's `design` (the code's word for the item).
+// A site's name before anyone names it. Its own leaf module: the editor reads it on every load.
 export const UNTITLED_SITE_NAME = 'Untitled site';
 
 // The names a site copied in from livedesign (a `.livedesign` file or an export) carries while still unnamed there:

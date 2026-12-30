@@ -32,16 +32,6 @@ async function connect() {
     if (/\/tabs\/[^/]+$/.test(path) && request.method === 'GET') {
       return Response.json({ tab: { id: 't1', name: 'Tab', rev: 1, elements: [] } });
     }
-    if (path.endsWith('/changesets')) {
-      return Response.json({
-        dryRun: false,
-        changeset: null,
-        results: [],
-        text: '',
-        warnings: [],
-        lint: null,
-      });
-    }
     if (path.endsWith('/name')) {
       return Response.json({
         tab: { id: 't1', name: (JSON.parse(text) as { name: string }).name },
@@ -67,7 +57,7 @@ describe('design and tab names through the MCP SDK', () => {
     const { client, sent } = await connect();
     await client.callTool({
       name: 'create_site',
-      arguments: { name: LONG, tabs: [{ name: LONG, elements: [] }] },
+      arguments: { name: LONG, tabs: [{ name: LONG }] },
     });
     const create = sent.find((s) => s.method === 'POST' && s.path === '/sites')!;
     expect(create.body?.name).toBe(CAPPED);
@@ -78,16 +68,16 @@ describe('design and tab names through the MCP SDK', () => {
     const { client, sent } = await connect();
     await client.callTool({
       name: 'create_site',
-      arguments: { name: 'Doc', tab: { name: LONG, elements: [] } },
+      arguments: { name: 'Doc', tab: { name: LONG } },
     });
     const create = sent.find((s) => s.method === 'POST' && s.path === '/sites')!;
     expect((create.body?.tabs as { name: string }[] | undefined)?.[0]?.name).toBe(CAPPED);
     const bad = await client.callTool({
       name: 'create_site',
-      arguments: { name: 'Doc', tab: { name: 'One', elements: 'none' } },
+      arguments: { name: 'Doc', tab: { name: 'One', theme: 7 } },
     });
     expect(bad.isError).toBe(true);
-    expect((bad.content as { text: string }[])[0]!.text).toMatch(/^"tab": elements: .*Pass "tabs"/);
+    expect((bad.content as { text: string }[])[0]!.text).toMatch(/^"tab": theme: .*Pass "tabs"/);
   });
 
   it('rename_site sends the shortened design name', async () => {

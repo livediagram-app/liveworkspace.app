@@ -69,7 +69,7 @@ describe('tab render', () => {
     const missing = await cli(['tab', 'render', DOC, '--page', 'Back cover', '--svg', 'p.svg']);
     expect(missing.code).toBe(3);
     expect(missing.err).toBe(
-      `error: "Main" has no page "Back cover"\nhint: its pages: livesites page ls "${DOC}" --tab "Main"\n`,
+      `error: "Main" has no page "Back cover"\nhint: the site and its pages: livesites site outline "${DOC}"\n`,
     );
     // Any other refusal is the api's own.
     const refused = await cli(['tab', 'render', DOC, '--page', '3', '--svg', 'p.svg']);

@@ -7,8 +7,7 @@
   "main": "./src/index.ts",
   "types": "./src/index.ts",
   "exports": {
-    ".": "./src/index.ts",
-    "./model-ai": "./src/model-ai/index.ts"
+    ".": "./src/index.ts"
   },
   "scripts": {
     "lint": "oxlint",
@@ -20,12 +19,9 @@
   "dependencies": {
     "@livesites/api-schema": "workspace:*",
     "@livesites/design": "workspace:*",
-    "@livesites/templates": "workspace:*",
-    "@liveworkspace/edit-operations": "workspace:*",
-    "@liveworkspace/icons": "workspace:*"
+    "@livesites/templates": "workspace:*"
   },
   "devDependencies": {
-    "@livesites/site-views": "workspace:*",
     "@liveworkspace/oxlint-config": "workspace:*",
     "@liveworkspace/vitest-config": "workspace:*",
     "@types/node": "^26.6.11",
