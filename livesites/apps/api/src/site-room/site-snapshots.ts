@@ -25,6 +25,7 @@ import {
 import type { TabConnection } from '@liveworkspace/index-client';
 import { hearsEvent, keptSnapshots, queueEvent, silently } from '@liveworkspace/automations/room';
 import type { SiteEnv } from '../types';
+import { readSiteMeta } from './site-content';
 import { exportSiteFile, readSiteFile } from './site-file';
 
 export function siteSnapshotDoor(env: SiteEnv, siteId: string): SnapshotDoor {
@@ -70,6 +71,7 @@ const snapshotCaller = (ctx: SiteRouteContext, siteId: string): Promise<Snapshot
     workbench: !!ctx.workbench,
     mayEdit: () => gateEdit(ctx, siteId),
     person: (owner) => authorOf(ctx, owner),
+    itemOwner: async () => (await readSiteMeta(ctx.env, siteId))?.ownerId ?? null,
   });
 
 // Every request the room answers passes here: `/api/sites/<id>/snapshots...` is answered, a write on the site
