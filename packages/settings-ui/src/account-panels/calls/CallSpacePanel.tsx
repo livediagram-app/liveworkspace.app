@@ -4,12 +4,11 @@
 // opens in every app. A new Meeting for each call (Work Tracker 1937; the default and first since Work Tracker 2032), a
 // new Space for each call, or one of the person's own or their teams' livehuddle Spaces, each with its preview. A choice that can't be used any more shows as Unavailable until another is made.
 // Drawn in place wherever a signed-in account opens Settings, its own chunk.
-import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react';
-import { CALL_SPACE_MEETING, type Item } from '@liveworkspace/index-client';
+import { useCallback, useEffect, useMemo, useState } from 'react';
+import { CALL_ROOMS, CALL_SPACE_MEETING, type Item } from '@liveworkspace/index-client';
 import { siteOfApp, siteUrlHere } from '@liveworkspace/sites';
 import { lucideGlyph } from '@liveworkspace/ui';
 import {
-  lucideCheck,
   lucideLayoutGrid,
   lucidePlus,
   lucideSearch,
@@ -18,9 +17,9 @@ import {
 import type { CallSpaceChoice } from '../../account-model';
 import { ErrorNote, INPUT } from '../account-ui';
 import type { CallSpacesHost } from '../host';
+import { Choice } from './Choice';
 import { choosableSpaces, isUnavailable, matchesSpace, useSpacePreviews } from './call-spaces';
 
-const CheckGlyph = /* @__PURE__ */ lucideGlyph(lucideCheck, 12);
 const PlusGlyph = /* @__PURE__ */ lucideGlyph(lucidePlus, 18);
 const MeetingGlyph = /* @__PURE__ */ lucideGlyph(lucideLayoutGrid, 18);
 const SearchGlyph = /* @__PURE__ */ lucideGlyph(lucideSearch, 14);
@@ -33,63 +32,6 @@ const SHOWN_FIRST = 9;
 type Load = { state: 'loading' } | { state: 'error' } | { state: 'ready'; spaces: Item[] };
 const LOADING: Load = { state: 'loading' };
 const NO_SPACES: Item[] = [];
-
-// One card of the choice: a native radio under the whole card, so arrows move between them and Space picks.
-const CARD =
-  'group relative flex cursor-pointer flex-col overflow-hidden rounded-xl border bg-white text-left transition-[border-color,box-shadow] duration-micro has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-emerald-500 has-[:focus-visible]:ring-offset-2 has-[:focus-visible]:ring-offset-white dark:bg-slate-900 dark:has-[:focus-visible]:ring-offset-slate-900';
-const CARD_IDLE =
-  'border-slate-200 hover:border-slate-300 hover:shadow-sm dark:border-slate-700 dark:hover:border-slate-600';
-const CARD_ON =
-  'border-emerald-600 shadow-sm ring-1 ring-emerald-600 dark:border-emerald-400 dark:ring-emerald-400';
-const CARD_WARN =
-  'border-amber-500 ring-1 ring-amber-500 dark:border-amber-400 dark:ring-amber-400';
-
-function Tick() {
-  return (
-    <span
-      aria-hidden
-      className="absolute top-2 right-2 flex size-5 items-center justify-center rounded-full bg-emerald-600 text-white shadow-sm dark:bg-emerald-400 dark:text-slate-900"
-    >
-      <CheckGlyph />
-    </span>
-  );
-}
-
-function Choice({
-  checked,
-  warn = false,
-  onSelect,
-  label,
-  children,
-  className = '',
-  testId,
-}: {
-  checked: boolean;
-  warn?: boolean;
-  onSelect: () => void;
-  label: string;
-  children: ReactNode;
-  className?: string;
-  testId: string;
-}) {
-  return (
-    <label
-      data-call-space={testId}
-      className={`${CARD} ${checked ? (warn ? CARD_WARN : CARD_ON) : CARD_IDLE} ${className}`}
-    >
-      <input
-        type="radio"
-        name="call-space"
-        className="sr-only"
-        checked={checked}
-        onChange={onSelect}
-        aria-label={label}
-      />
-      {children}
-      {checked && !warn && <Tick />}
-    </label>
-  );
-}
 
 /** A Space's picture: its preview once it arrives, else a quiet stand-in with the camera. */
 function SpacePicture({
@@ -121,10 +63,18 @@ function SpacePicture({
   );
 }
 
+/** To Room Behind a New Meeting, further down the page: its top in view, the chosen room focused. */
+function showRooms() {
+  const rooms = document.querySelector<HTMLElement>('[data-call-rooms]');
+  rooms?.querySelector<HTMLInputElement>('input:checked')?.focus({ preventScroll: true });
+  rooms?.scrollIntoView({ block: 'start' });
+}
+
 export function CallSpacePanel({
   spaces: host,
   value,
   onChange,
+  room,
 }: { spaces: CallSpacesHost } & CallSpaceChoice) {
   const [attempt, setAttempt] = useState(0);
   // What came back, for the request it answers: a new host or a Try Again is loading until its own answer lands.
@@ -211,7 +161,7 @@ export function CallSpacePanel({
             checked={value === CALL_SPACE_MEETING}
             onSelect={() => pick(CALL_SPACE_MEETING)}
             label="A New Meeting for Each Call"
-            testId="meeting"
+            card="meeting"
             className="flex-row items-center gap-3 p-3 pr-10"
           >
             <span
@@ -233,7 +183,7 @@ export function CallSpacePanel({
             checked={value === null}
             onSelect={() => pick(null)}
             label="A New Space for Each Call"
-            testId="new"
+            card="new"
             className="flex-row items-center gap-3 p-3 pr-10"
           >
             <span
@@ -253,13 +203,30 @@ export function CallSpacePanel({
           </Choice>
         </div>
 
+        {value === CALL_SPACE_MEETING && room && (
+          <p data-call-space-room="" className="text-sm text-slate-600 dark:text-slate-400">
+            Go to Space there opens the{' '}
+            <span className="font-semibold text-slate-900 dark:text-white">
+              {CALL_ROOMS.find((r) => r.kind === room)?.name}
+            </span>
+            .{' '}
+            <button
+              type="button"
+              onClick={showRooms}
+              className="cursor-pointer font-semibold text-emerald-700 underline-offset-2 hover:underline dark:text-emerald-300"
+            >
+              Choose Another Room
+            </button>
+          </p>
+        )}
+
         {unavailable && (
           <Choice
             checked
             warn
             onSelect={() => undefined}
             label="Unavailable Space"
-            testId="unavailable"
+            card="unavailable"
             className="flex-row items-start gap-3 p-3"
           >
             <span
@@ -334,7 +301,7 @@ export function CallSpacePanel({
                     checked={chosen === space.id}
                     onSelect={() => pick(space.id)}
                     label={space.title || 'Untitled'}
-                    testId={space.id}
+                    card={space.id}
                     className="h-full"
                   >
                     <SpacePicture id={space.id} src={previews.get(space.id)} watch={watch} />

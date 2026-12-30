@@ -11,9 +11,16 @@ import type { ReactNode } from 'react';
 import { PLATFORM_SITE, workspaceOriginFor } from '@liveworkspace/sites';
 import type { SettingsBlob } from '@liveworkspace/settings';
 import type { StoredValue } from '@liveworkspace/settings/catalogue';
-import { CALL_SPACE_NEW, readCallPlace } from '@liveworkspace/index-client';
+import {
+  CALL_SPACE_NEW,
+  readCallPlace,
+  readCallRoom,
+  type CallRoom,
+} from '@liveworkspace/index-client';
 import {
   ACCESSIBILITY_ROWS,
+  CALL_ROOM_KEY,
+  CALL_ROOM_ROW,
   CALL_SPACE_KEY,
   CALLS_CATEGORY,
   COOKIE_CHOICE_ROW_TEXT,
@@ -83,6 +90,8 @@ export interface AccountSection {
   // Settings › Calls' Calls Open In (liveworkspace/docs/specs/004-index/item-calls.md "Your Calls Space"), drawn here
   // (accountPanels) where the host can list the person's livehuddle Spaces; none for a guest or a workbench.
   renderCalls?: (choice: CallSpaceChoice) => ReactNode;
+  // Its Room Behind a New Meeting (item-calls.md "The room behind a new Meeting"), under it.
+  renderCallRoom?: (choice: CallRoomChoice) => ReactNode;
   // The email switches, only where the person has an address the emails can go to (default true).
   emails?: boolean;
   // Cloud Sync (liveworkspace/docs/specs/005-drive/drive.md "Connecting"): where the deployment offers Drive and the person is signed
@@ -93,9 +102,17 @@ export interface AccountSection {
   phone?: PhoneHost | null;
 }
 
-/** Calls Open In as it stands: the chosen Space's id (null for a new Space each call, `CALL_SPACE_MEETING` for a new
+/** Calls Open In as it stands: `room`, the room behind a new Meeting, named beside that choice; the chosen Space's id (null for a new Space each call, `CALL_SPACE_MEETING` for a new
  *  Meeting each call, also what an unset setting reads as), and how to change it. */
-export type CallSpaceChoice = { value: string | null; onChange: (space: string | null) => void };
+export type CallSpaceChoice = {
+  value: string | null;
+  onChange: (space: string | null) => void;
+  room?: CallRoom;
+};
+
+/** The room behind a new Meeting as it stands (Team Pod when unset, or when the stored one has gone), and how to change
+ *  it. */
+export type CallRoomChoice = { value: CallRoom; onChange: (room: CallRoom) => void };
 
 // liveworkspace.app as this page sees it (staging's from a staging app), for a row's link to a page there.
 const workspaceOrigin = () =>
@@ -164,6 +181,7 @@ export function accountCategories(section: AccountSection): SettingsCategory[] {
     set,
     renderAi,
     renderCalls,
+    renderCallRoom,
     renderTokens,
     renderDataExport,
     renderExtension,
@@ -234,6 +252,7 @@ export function accountCategories(section: AccountSection): SettingsCategory[] {
       // A New Space stores an empty choice rather than deleting the key: each editor lays the account's settings over
       // its own saved copy, so only a value overwrites a Space it still holds. An unset key is the default, A New Meeting.
       onChange: (space) => set(CALL_SPACE_KEY, space ?? CALL_SPACE_NEW),
+      ...(renderCallRoom ? { room: readCallRoom(all) } : {}),
     };
     categories.push({
       id: 'calls',
@@ -249,6 +268,23 @@ export function accountCategories(section: AccountSection): SettingsCategory[] {
           section: CALLS_CATEGORY.rowLabel,
           render: () => renderCalls(choice),
         },
+        ...(renderCallRoom
+          ? [
+              {
+                kind: 'custom' as const,
+                key: CALL_ROOM_KEY,
+                label: CALL_ROOM_ROW.label,
+                description: CALL_ROOM_ROW.description,
+                keywords: CALL_ROOM_ROW.keywords,
+                section: CALL_ROOM_ROW.label,
+                render: () =>
+                  renderCallRoom({
+                    value: readCallRoom(all),
+                    onChange: (room) => set(CALL_ROOM_KEY, room),
+                  }),
+              },
+            ]
+          : []),
       ],
     });
   }

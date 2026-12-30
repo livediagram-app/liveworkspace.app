@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import { accountCategories, type CallSpaceChoice } from './account-model';
+import { accountCategories, type CallRoomChoice, type CallSpaceChoice } from './account-model';
 
 // The Account section's API Tokens (liveworkspace/docs/specs/010-site/site.md "Settings"): drawn in the panel where the host
 // hands them in (every host with an account), and left out where it doesn't (a guest, a workbench).
@@ -105,6 +105,31 @@ describe('accountCategories, Calls', () => {
 
   it('keeps A New Space for an account that chose it', () => {
     expect(callsValue({ callSpace: '' })).toBeNull();
+  });
+
+  // The room behind a new Meeting (item-calls.md, Work Tracker 2073): its own row under Calls Open In.
+  it('draws Room Behind a New Meeting under it, Team Pod until one is chosen', () => {
+    const roomRow = (all: Record<string, unknown>) => {
+      const set = vi.fn();
+      const renderCallRoom = vi.fn((_choice: CallRoomChoice) => null);
+      const rows = accountCategories({
+        all,
+        set,
+        renderCalls: () => null,
+        renderCallRoom,
+      }).find((c) => c.id === 'calls')!.rows;
+      expect(rows.map((r) => ('key' in r ? r.key : null))).toEqual(['callSpace', 'callRoom']);
+      const row = rows[1]!;
+      expect(row).toMatchObject({ kind: 'custom', label: 'Room Behind a New Meeting' });
+      if (row.kind === 'custom') void row.render();
+      return { set, choice: renderCallRoom.mock.calls[0]![0] };
+    };
+    expect(roomRow({}).choice.value).toBe('team-pod');
+    expect(roomRow({ callRoom: 'war-room' }).choice.value).toBe('team-pod');
+    const { set, choice } = roomRow({ callRoom: 'cafe' });
+    expect(choice.value).toBe('cafe');
+    choice.onChange('blank-session');
+    expect(set).toHaveBeenCalledWith('callRoom', 'blank-session');
   });
 
   it('reads any other value as the default, and lists no category without the host’s Spaces', () => {

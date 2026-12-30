@@ -9294,6 +9294,9 @@ importers:
       '@liveworkspace/telemetry-client':
         specifier: workspace:*
         version: link:../../../packages/telemetry-client
+      '@liveworkspace/template-previews':
+        specifier: workspace:^
+        version: link:../../../packages/template-previews
       '@liveworkspace/trusted-types':
         specifier: workspace:*
         version: link:../../../packages/trusted-types
@@ -11557,6 +11560,9 @@ importers:
       '@liveworkspace/subscription-ui':
         specifier: workspace:*
         version: link:../subscription-ui
+      '@liveworkspace/template-previews':
+        specifier: workspace:^
+        version: link:../template-previews
       '@liveworkspace/ui':
         specifier: workspace:^
         version: link:../ui

@@ -47,7 +47,12 @@ export { SettingsScopeSwitch, useSettingsScope, type SettingsScope } from './sco
 export { SettingsPanel, settingsPanelApp, type SettingsPanelApp } from './SettingsPanel';
 export { preloadSettingsPanel } from './settings-panel-preload';
 export type { AccountHost } from './CatalogueSettingsView';
-export { accountCategories, type AccountSection, type CallSpaceChoice } from './account-model';
+export {
+  accountCategories,
+  type AccountSection,
+  type CallRoomChoice,
+  type CallSpaceChoice,
+} from './account-model';
 export {
   ProfileHeaderCard,
   colourLabel,
