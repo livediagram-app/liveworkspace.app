@@ -513,7 +513,7 @@ export const LANDING_SECTIONS: LandingSection[] = [
     label: 'liveworkspace',
     title: 'Part of liveworkspace',
     description:
-      'Embed a diagram from livediagram, a board from liveplanner, a document from livedocuments, a design from livedesign or a Space from livehuddle, and the page shows it as it is now. One account opens every app, and a knowledgebase is shared like everything else, with Editor, Participant and Viewer roles. With Pro, publish one, or a section of it, as a public site anyone can read, keep one Offline, or mirror it to Google Drive.',
+      'Embed a diagram from livediagram, a board from liveplanner, a document from livedocuments, a design from livedesign or a Space from livehuddle, and the page shows it as it is now. One account opens every app, and a knowledgebase is shared like everything else, with Editor, Participant and Viewer roles. Keep one Offline or, with Pro, publish one, or a section of it, as a public site anyone can read, and mirror it to Google Drive.',
     points: [
       'Live embeds from five apps',
       'Editor, Participant and Viewer roles',
@@ -554,7 +554,7 @@ export const LANDING_SECTIONS: LandingSection[] = [
       {
         title: 'The Google Drive Mirror',
         description:
-          'Mirror a knowledgebase to your own Google Drive as a file you keep, the same way every liveworkspace app can.',
+          'With Pro, mirror a knowledgebase to your own Google Drive as a file you keep, the same way every liveworkspace app can.',
         art: <WorkspaceCardArt.DriveArt />,
         href: '/help/account-and-data/google-drive/',
       },

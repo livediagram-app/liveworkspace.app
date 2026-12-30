@@ -119,12 +119,12 @@ export const FAQ_CATEGORIES: FaqCategory[] = [
   {
     id: 'free-and-open-source',
     title: 'Free and open source',
-    blurb: 'Every feature, on the free plan.',
+    blurb: 'Almost every feature, on the free plan.',
     icon: lucideGlyph(lucideGift, ICON),
     items: [
       {
         q: 'Is it really free?',
-        a: 'Yes. Every feature works on the free plan, with no trial and no card. Paid plans raise a few limits.',
+        a: 'Yes. Almost every feature works on the free plan, with no trial and no card. Pro adds Google Drive sync and raises a few limits.',
       },
       {
         q: 'Is the code open source?',

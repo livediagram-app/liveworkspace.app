@@ -36,7 +36,7 @@ boundary 2516 "liveworkspace"
   text ps-row-1 "Core"
   square 89e0 "Accounts\nSign-in, sessions, teams" link=tab:8b10
   square c083 "Index\nExplorer, sharing, Inbox" link=tab:8a74
-  square subscription-service "Subscription\nPro and Team plans, limits" link=tab:d734
+  square subscription-service "Subscription\nFree and Pro tiers, limits" link=tab:d734
   text ps-row-2 "Files"
   square 8778 "Media\nImages, previews, share cards" link=tab:e550
   square drive-service "Drive\nMirrors files to Google Drive" link=tab:45c6
@@ -460,7 +460,7 @@ frame out "Calls out to"
 ```text
 tab d734 "Subscription" · 26 elements: 15 boxes, 5 frames, 6 arrows · finish=flexible · rev 7
 text title-m "Subscription Service"
-text caption-n "liveworkspace-subscription: Pro and Team plans, seats and"…
+text caption-n "liveworkspace-subscription: Free and Pro tiers, seats and"…
 frame callers_https "Callers over HTTPS" → route
   square stripe_in "Stripe webhooks" note="STRIPE_WEBHOOK_SECRET"
   actor browser "Browsers" note="Settings, pricing, checkout. Accounts access"…

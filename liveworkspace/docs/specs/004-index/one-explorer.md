@@ -1534,20 +1534,17 @@ the tab that holds its detail (`explorer/space-dash/`, from its own chunk, `lazy
   limits use (`/me`: the person's own for My Work, the team's row for a team, which is Pro while it pays
   itself or its organisation covers it), never an organisation's choice of teams. The one card in the brand colour:
   a deep brand gradient with soft glows, a "Pro" chip and "You're on the Free Plan", a heading
-  ("Do more with Pro", or "Take this team further" for a team), one line on what Pro adds, then the four biggest steps
+  ("Do more with Pro", or "Take this space further" for a team), one line on what Pro adds, then the four biggest steps
   up, each with an icon (owner, 2026-12-12), its figures from the tiers' own table: **Unlimited Version History**
-  (from 7 days), **10× the AI** (500 credits a month, a member for a team, up from 50), **25 GB of Storage** ("Each"
-  for a team, up from 500 MB) and **Publish to the Web** (public roadmaps and knowledgebases). The organisation's
+  (from 7 days), **6× the AI** (300 credits a month a member, up from 50), **5 GB of Storage Each** (up from 500 MB) and **Publish to the Web** (public roadmaps and knowledgebases). The organisation's
   Teams tab's Pro advert names the same four.
   Its action, a white button on the brand:
-  - **My Work on Free:** "Pro raises your limits in every app." and **Upgrade to Pro**, the upgrade dialog on Just Me,
-    whose button is the checkout (as the account menu's Upgrade to Pro).
-  - **A Free team, for its admins:** "Pro makes room for more people and raises this space's limits in every app." and **Upgrade to Pro**, the upgrade
-    dialog on A Team with this team chosen, its button the team's checkout. When the reader also runs the team's
+  - **My Work on Free:** "Pro makes room for more people and raises the space's limits in every app." and **Upgrade to Pro**, the upgrade dialog with My Work chosen, whose button is the checkout (as the account menu's Upgrade to Pro).
+  - **A Free team, for its admins:** the same line and **Upgrade to Pro**, the upgrade dialog with this team chosen, its button the team's checkout. When the reader also runs the team's
     organisation and the organisation already pays for Pro (its Billing read says so; this team is not
-    among those it covers), the line is "<Organisation> pays for Pro. Include this team from its Teams tab."
+    among those it covers), the line is "<Organisation> pays for Pro. Include this space from its Teams tab."
     and **Open Teams** goes to the organisation's Teams tab, where its Pro switch is once it subscribes. Nothing shows while that read is
-    out; if it fails, Upgrade Team.
+    out; if it fails, Upgrade to Pro.
   - **A Free team, for its members:** no card (owner, 2026-12-12): only its admins see it, and a member can't add it
     back from Add Widget.
     Who is an admin is the team page's own live read when it says so: `/me` takes the role from the sign-in's token,
@@ -2499,7 +2496,7 @@ and a page already up (an organisation's or a team's) stays as last read when re
   so a team the reader is not in shows its initials), the name (which opens or enters the team)
   over "N members · Run by A, B +N", the reader's role (Admin, Member, or "Not in it"), its Pro Tier with Pro on, and
   **Open** (a team you are in), **Enter** (one you are not) or for a member **Ask to Join** ("Requested"), with a ⋯
-  menu for Members, Rename and Delete, and for a Free team **Upgrade Team**, which opens Billing (owner,
+  menu for Members, Rename and Delete, and for a Free team **Upgrade to Pro**, which opens Billing (owner,
   2026-12-12). Pro Tier is read only here (owner, 2026-12-12): the one Pro badge used everywhere, or a Free or Pays
   itself pill; which teams are Pro, and "Pro for" All teams or Chosen teams, are Billing's alone; a change there reads the person's subscription again, so every Free and Pro mark updates
   without a reload. Under it, while
@@ -2510,7 +2507,7 @@ and a page already up (an organisation's or a team's) stays as last read when re
   least one team reads **Free** in the Pro column (Work Tracker 1773, owner 2026-12-13: "dont show the Give Your Teams
   Pro advert on the organisation teams screen if they all are Pro"), judged by the same tier the column draws
   (`teamTier`: Pays itself, Pro, or Free); with every team paying for itself, or no teams, it is left out. While any team is on Free, the
-  organisation's ⋯ menu offers **Upgrade Team to Pro** ("Teams" for more than one), to Billing. **Add a Team** lists
+  organisation's ⋯ menu offers **Upgrade Space to Pro** ("Spaces" for more than one), to Billing. **Add a Team** lists
   the teams the person runs in other organisations: added at once by an admin of both, else asked for.
 - **People**: one card of rows like Teams, headed "N people · N admins": everyone in it (its admins and the joined
   people of its teams), each a round coloured tile, name over email, with their teams (the first two as chips, the rest behind **+N**, which lists

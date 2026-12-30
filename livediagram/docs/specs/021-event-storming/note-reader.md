@@ -178,8 +178,7 @@ cannot know whether the author kept the result).
 Status: being built, local only, with the rest of Pro
 ([Subscription](../../../../liveworkspace/docs/specs/019-subscription/subscription.md)).
 
-With Pro on (the api worker's `PRO_ENABLED`), reading a photo spends AI credits of the month's AI Credits (Free 50,
-Pro 500, Pro for Teams 500 a member, pooled): **one for every 24 notes or part of 24, one at least**
+With Pro on (the api worker's `PRO_ENABLED`), reading a photo spends AI credits of the month's AI Credits (Free 50, Pro 300 a member, pooled): **one for every 24 notes or part of 24, one at least**
 (`photoReadCredits` in `@liveworkspace/subscription`, the platform's table in
 [Subscription](../../../../liveworkspace/docs/specs/019-subscription/subscription.md) "What an AI operation costs").
 A note is read six to a request, so 24 notes is four requests: a 10-note photo is 1 credit, 30 notes 2, the 400
@@ -290,8 +289,7 @@ editor expects to be charged asks how to read. Charged means: the reader is sign
   "On this device: free, nothing is sent, fewer words read right."
 - **Too few left.** When fewer credits are left than the read uses, the AI choice is disabled and says why: "Uses 2
   AI credits, and 1 is left this month." When none are left the panel shows the kit's used notice ("This month's AI
-  credits are used. They start again on 1 December."), with the offer for whoever may take it (**Upgrade to Pro**,
-  **Upgrade Team**, **Ask an Admin**, nothing for anyone else), and Read on This Device stays.
+  credits are used. They start again on 1 December."), with the offer for whoever may take it (**Upgrade to Pro**, **Ask an Admin**, nothing for anyone else), and Read on This Device stays.
 - Nothing is read until a choice is made; a box moved or drawn meanwhile is read again on the device.
 
 An uncharged read (Pro off, a reader who is not signed in, a guest's diagram, no server reader) shows no choice and
@@ -305,8 +303,7 @@ read is counted:
   for this read. For the diagram's owner or the owning team it also says what is left ("38 of 50 left this month"),
   in the numbers the api answered. A collaborator and a guest read the cost alone.
 - **Used.** In place of "AI is resting for today": **This Month's 50 AI Credits Are Used**, "They come back on 1
-  December. This photo is being read on this device instead.", then for the owner or a team admin "Pro has 500 a
-  month." with **Upgrade to Pro** (Upgrade Team for a team), and for a team's member **Ask an Admin**. Everyone
+  December. This photo is being read on this device instead.", then for the owner or a team admin "Pro has 300 a member a month." with **Upgrade to Pro**, and for a team's member **Ask an Admin**. Everyone
   else reads "This month's AI credits are used. This photo is being read on this device instead." with no number,
   no offer and nothing about the owner's tier.
 - **A box read again** after an AI read goes to the AI while the read's pass holds, and spends nothing. Once the pass

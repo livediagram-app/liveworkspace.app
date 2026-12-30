@@ -136,7 +136,7 @@ dialog closes; `/api/form-drafts` answers `403 ai_off`. The list of every livepl
 
 - **One AI budget per account, on built-in AI.** On a key a draft counts toward nothing. On built-in AI, Describe a Form shares Describe a Plan's count: **10 drafts a day** (UTC), plans and
   forms together, counted per account on the server wherever they ask. With Pro on, where someone's AI credits pay
-  (not a guest's plan), the credits are the limit and the 10 an abuse ceiling of 1,000, as Describe a Plan's
+  (not a guest's plan), the credits are the limit and the 10 an abuse ceiling of 1,500, as Describe a Plan's
   (Work Tracker 1588). A second count would double what one account
   can spend for no gain; one keeps the bill Describe a Plan's spec measured. Describe a Plan's cap words say so too.
 - An ask has **15 seconds** and answers at most **2,000 tokens**. The ask is about **4,400 characters** (about 1,100

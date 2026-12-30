@@ -98,7 +98,7 @@ API tokens on liveworkspace.app, under the app the person acting signed up throu
 Decline, which needs no account, under the inviter's): `Team·Created`, `Team·Changed` (a rename, or
 `Role`), `Team·Deleted`, `Team·Added·Member` (an invitation sent), `Team·Shared·Link` and
 `Team·Removed·Link` (the join link on and off), `Team·Removed·Member` / `Invite` / `Self`,
-`Team·Joined`, `Team·Declined·Invite` / `Email`, `Token·Created·Manual` and `Token·Removed`. Each is
+`Team·Joined`, `Team·Declined·Invite` / `Email`, `Team·Shared·MyWork` (a My Work shared for the first time), `Token·Created·Manual` and `Token·Removed`. Each is
 reported after the change succeeds and the app is looked up only when the batch goes, after the
 response, so a request does no extra query or request for it. One that speaks for liveworkspace.app
 itself isn't counted, since no dashboard charts the platform. An account closed from liveworkspace.app's own Settings (Work Tracker 1758) counts as `Session·Deleted·Account` the same way, in that app's Account Activity chart beside the editors' own

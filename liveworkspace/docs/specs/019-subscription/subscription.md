@@ -450,7 +450,7 @@ billing portal**, both hosted by Stripe.
 
 **Stripe is the seller.** Checkout runs with Stripe's **Managed Payments**, so Stripe is the merchant of record: it
 works out, collects and files VAT and sales tax in every country it covers, handles disputes and fraud, and sends the
-receipts and invoices. Every price **includes tax**: £8 is what a person pays, wherever they are. Card statements
+receipts and invoices. Every price **includes tax**: £6 is what a member costs, wherever they are. Card statements
 read `LINK.COM* LIVEWORKSPACE`.
 
 **Products and Prices.** Pro is one Product with an eligible software tax code, and one monthly Price, charged per

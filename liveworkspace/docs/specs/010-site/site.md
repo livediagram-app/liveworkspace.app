@@ -405,7 +405,7 @@ GitHub, Email to Board and calendar feeds, Hugging Face and GitHub among the pro
 merchant of record), Where Your Data Is Kept (no region is pinned, so transfers outside the UK and EEA), Why We Use
 Your Data (the lawful bases) and Your Rights (how each is exercised, and the ICO). The terms gained Paid Plans, saying
 only what the code and [subscription.md](../019-subscription/subscription.md) do (monthly, tax included, Stripe the
-seller, cancel at the period's end, 7 days of grace, per member with 3 at least, no trial, nothing deleted on a
+seller, cancel at the period's end, 7 days of grace, £6 for each member of the space with no least number, no trial, nothing deleted on a
 downgrade but history older than the tier keeps). livesites's published sites (2026-12-20, from livesites/docs/specs/040-publishing: abuse.md and hosting.md) are in both:
 the terms say a published site is its owner's public content, that publishing at a lasting address needs an account,
 what a free address may not ask for, the Report page, holds and takedown; the privacy policy says a published site sets

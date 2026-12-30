@@ -297,7 +297,7 @@ person id as additional data. The consent `state` and the channel token are HMAC
   (`apps/index/src/drive.ts`): the team's `confirmedEntitlement`'s `driveSync`, `true` with Pro off, `null` when
   `'unknown'`.
 - **The card.** `team-drive-copy.ts` adds the `pro` phase (`included: false`, not connected: the outline badge, the
-  sentence and Upgrade Team, no form) and `paused` for `reason: 'plan'` (Upgrade Team and Disconnect);
+  sentence and Upgrade to Pro, no form) and `paused` for `reason: 'plan'` (Upgrade to Pro and Disconnect);
   `TeamDriveCard.tsx` opens the upgrade dialog with `useUpgrade().openUpgrade({ owner: 't:<id>' })`.
 - **Paused by Google.** `TokenSource.needsReconnect` also writes `paused_reason: revoked` when a `drive_team` row is
   there.

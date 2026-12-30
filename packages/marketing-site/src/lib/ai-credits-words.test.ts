@@ -11,7 +11,7 @@ import {
 describe('ai credits words', () => {
   it('reads its numbers from the tiers', () => {
     expect(AI_CREDITS_ALLOWANCE).toBe(
-      `monthly AI credits (${TIER_LIMITS.free.aiCreditsPerMonth} on Free, ${TIER_LIMITS.pro.aiCreditsPerMonth} on Pro)`,
+      `monthly AI credits (${TIER_LIMITS.free.aiCreditsPerMonth} on Free, ${TIER_LIMITS.pro.aiCreditsPerMonth} a member on Pro)`,
     );
     expect(BUILT_IN_AI_ALLOWANCE_SENTENCE).toContain(AI_CREDITS_ALLOWANCE);
   });
@@ -31,7 +31,7 @@ describe('ai credits words', () => {
       '30 questions a person a day',
       'Each plan has 100 AI steps a day.',
       'Or wait a day first.',
-      'Monthly AI credits (50 on Free, 500 on Pro).',
+      'Monthly AI credits (50 on Free, 300 a member on Pro).',
     ]);
     expect(found).toHaveLength(4);
     expect(found).not.toContain('Or wait a day first.');
