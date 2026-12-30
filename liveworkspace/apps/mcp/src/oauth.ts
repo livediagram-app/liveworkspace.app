@@ -20,7 +20,7 @@ export const OAUTH: OauthServer<RequestEnv> = {
   appBase: (env) => env.CONSENT_BASE_URL ?? HOSTED_CONSENT,
   // Each app's CLI signs in here (mcp.md "The app MCPs fold in"): its API names this server as `oauthIssuer`.
   builtInClients: CLI_CLIENTS,
-  onGrant: (env, token, body) => keepGrant(env.OAUTH_KV, token, body.apps),
+  onGrant: (env, token, body) => keepGrant(env.OAUTH_KV, token, body.apps, body.offered),
   // A reconnect replaces only the same account's earlier token (mcp.md "Sign-in and per-app consent"): Claude's client
   // id is a metadata document's URL, the same for everyone who connects it.
   grantOwner: (env, token) => grantOwner(env, token),

@@ -5,23 +5,26 @@ import { ONE_MCP_ORIGIN } from '@liveworkspace/api-schema/mcp-origin';
 import { appSchemeRedirectUrl } from '@liveworkspace/api-kit/oauth';
 import { accountApi } from './account-api';
 import type { DeviceSessionClient } from './mcp-device-session';
-import { isListedApp } from '@liveworkspace/sites';
+import { MCP_APPS as SERVED_APPS, type McpApp } from '@liveworkspace/api-kit/mcp-apps';
 
-/** The apps the one MCP reaches, as their site ids and MCP names (livehuddle has no MCP). */
-export const MCP_APPS = [
-  { site: 'livediagram.app', app: 'livediagram', makes: 'Diagrams' },
-  { site: 'livedocuments.app', app: 'livedocuments', makes: 'Slide decks, articles, infographics' },
-  { site: 'liveplanner.app', app: 'liveplanner', makes: 'Plans, boards, sheets, forms' },
-  { site: 'livedesign.app', app: 'livedesign', makes: 'Designs' },
-  { site: 'liveknowledge.app', app: 'liveknowledge', makes: 'Knowledgebases' },
-  { site: 'livesites.app', app: 'livesites', makes: 'Websites' },
-] as const;
+export type { McpApp };
 
-export type McpApp = (typeof MCP_APPS)[number]['app'];
+// What each app makes, under its name on the page; a row for every app the MCP serves, or this doesn't compile.
+const MAKES: Record<McpApp, string> = {
+  livediagram: 'Diagrams',
+  livedocuments: 'Slide decks, articles, infographics',
+  liveplanner: 'Plans, boards, sheets, forms',
+  livedesign: 'Designs',
+  liveknowledge: 'Knowledgebases',
+  livesites: 'Websites',
+};
 
-/** The apps the consent lists and ticks: those listed in this build's environment (an app unlisted until launch is
- *  neither shown nor granted there; a CLI still gets every app). */
-export const LISTED_MCP_APPS = MCP_APPS.filter((a) => isListedApp(a.site));
+/** The apps the consent page offers: every app the MCP serves, one unlisted until launch included. An app left out here
+ *  would be refused to every connection with no way to allow it. */
+export const MCP_APPS = SERVED_APPS.map((app) => ({ app, makes: MAKES[app] }));
+
+/** The one CLI's client, which every app's commands sign in as (`SUITE.clientId`, `@liveworkspace/cli-kit`). */
+const SUITE_CLI = 'liveworkspace-cli';
 
 /** The MCP this page trusts, from the page's own host, never from its address's query. */
 export function mcpOrigin(location: { hostname: string; protocol: string }): string {
@@ -49,10 +52,10 @@ function schemeName(value: unknown): string | null {
   return appSchemeRedirectUrl(`${value}:x`)?.protocol === `${value}:` ? value : null;
 }
 
-/** Whether a client is one of the apps' CLIs, as the one MCP's built-in clients name them. */
+/** Whether a client is the one CLI or one of the apps' own from before it, as the one MCP's built-in clients name them. */
 export function isCliClient(clientId: unknown, verified: boolean): boolean {
   return (
-    verified && typeof clientId === 'string' && MCP_APPS.some((a) => clientId === `${a.app}-cli`)
+    verified && (clientId === SUITE_CLI || SERVED_APPS.some((app) => clientId === `${app}-cli`))
   );
 }
 
@@ -113,7 +116,15 @@ export async function connect(
     const response = await fetch(`${origin}/oauth/complete`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ session, token: secret, expiresAt, tokenId: id, apps }),
+      // `offered` beside the ticks, so the MCP can tell an app left unticked from one this page never showed.
+      body: JSON.stringify({
+        session,
+        token: secret,
+        expiresAt,
+        tokenId: id,
+        apps,
+        offered: SERVED_APPS,
+      }),
     });
     if (response.ok) done = (await response.json()) as { redirectTo: string; replaces?: unknown };
   } catch {

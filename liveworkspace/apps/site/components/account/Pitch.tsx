@@ -91,7 +91,7 @@ const CONNECT_ROWS: readonly Row[] = [
     tone: 'emerald',
     icon: <AppsIcon />,
     title: 'Every app, one connection',
-    line: 'Diagrams, docs, plans, designs and knowledgebases, from one AI tool.',
+    line: 'Diagrams, docs, plans, designs, knowledgebases and sites, from one AI tool.',
   },
   {
     tone: 'violet',

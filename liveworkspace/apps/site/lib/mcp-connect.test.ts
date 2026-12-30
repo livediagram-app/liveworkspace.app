@@ -1,4 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { MCP_APPS } from '@liveworkspace/api-kit/mcp-apps';
 import {
   cancelConnect,
   connect,
@@ -161,6 +162,7 @@ describe('connect', () => {
       expiresAt: 99,
       tokenId: 't-new',
       apps: ['livediagram', 'liveplanner'],
+      offered: [...MCP_APPS],
     });
     // Only the client's own earlier token goes: never the new one, never another name's.
     expect(seen.filter((s) => s.method === 'DELETE').map((s) => s.url)).toEqual([
@@ -246,6 +248,8 @@ describe('a CLI signing in', () => {
   it('is an app’s own built-in CLI, verified, and nothing else', () => {
     expect(isCliClient('livediagram-cli', true)).toBe(true);
     expect(isCliClient('liveplanner-cli', true)).toBe(true);
+    expect(isCliClient('liveworkspace-cli', true)).toBe(true);
+    expect(isCliClient('liveworkspace-cli', false)).toBe(false);
     // A registered client can pick any id-like name; only the built-in ones are verified.
     expect(isCliClient('livediagram-cli', false)).toBe(false);
     expect(isCliClient('livehuddle-cli', true)).toBe(false);

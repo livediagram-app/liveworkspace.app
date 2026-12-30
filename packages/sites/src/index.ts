@@ -515,7 +515,7 @@ export const LISTED_APP_NAMES: readonly AppName[] = APP_NAMES.filter(
 );
 
 /** Whether an app (by its site id or its name) shows in the lists people see in this build's environment. A list
- *  that keeps its own rows (the welcome's apps, the MCP consent's, the Community's menus) filters through this. */
+ *  that keeps its own rows (the welcome's apps, the Community's menus) filters through this. */
 export function isListedApp(
   app: SiteId | AppName,
   environment: string | undefined = DEPLOY_ENV,

@@ -110,11 +110,12 @@ export function McpConsent({ product }: { product: string; noun?: string }) {
     ['liveplanner', 'Plans, boards, sheets, forms'],
     ['livedesign', 'Designs'],
     ['liveknowledge', 'Knowledgebases'],
+    ['livesites', 'Websites'],
   ];
   const apps = [...all.filter(([a]) => a === product), ...all.filter(([a]) => a !== product)];
   return (
-    <Scene w={420} h={398} bg="plain">
-      <Panel x={40} y={12} w={340} h={374}>
+    <Scene w={420} h={424} bg="plain">
+      <Panel x={40} y={12} w={340} h={400}>
         <Label x={60} y={40} size={14} weight={700} tone="strong">
           Connect Claude
         </Label>
@@ -173,15 +174,15 @@ export function McpConsent({ product }: { product: string; noun?: string }) {
             </g>
           );
         })}
-        <Label x={60} y={304} size={11} weight={600} tone="strong">
+        <Label x={60} y={330} size={11} weight={600} tone="strong">
           Read-only access
         </Label>
-        <Label x={60} y={320} size={10} tone="muted">
+        <Label x={60} y={346} size={10} tone="muted">
           View your items, but not change them.
         </Label>
-        <Switch x={316} y={300} on={false} size="md" />
-        <Button x={58} y={342} w={72} h={28} label="Cancel" />
-        <Button x={138} y={342} w={82} h={28} label="Connect" variant="primary" />
+        <Switch x={316} y={326} on={false} size="md" />
+        <Button x={58} y={368} w={72} h={28} label="Cancel" />
+        <Button x={138} y={368} w={82} h={28} label="Connect" variant="primary" />
       </Panel>
     </Scene>
   );
