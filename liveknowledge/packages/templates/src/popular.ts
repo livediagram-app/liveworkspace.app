@@ -11,6 +11,7 @@ export const POPULAR_TEMPLATE_KINDS: readonly TemplateKind[] = [
   'design-doc',
   'status-report',
   'onboarding-handbook',
+  'standard-operating-procedure',
   'research-report',
   'working-backwards',
 ];

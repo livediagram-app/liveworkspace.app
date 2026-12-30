@@ -95,8 +95,10 @@ function Block({ block, article }: { block: BlogBlock; article: BlogArticle }) {
                 <h3 className="text-xl leading-[1.3] font-semibold tracking-[-0.015em] text-slate-900 dark:text-white">
                   <span className="sr-only">{`Step ${i + 1}: `}</span>
                   {step.title}
+                  {/* The space keeps the time off the title's last word in the Markdown twin. */}
+                  {step.minutes ? ' ' : null}
                   {step.minutes ? (
-                    <span className="ml-2 text-sm font-normal tracking-normal text-slate-500 dark:text-slate-400">
+                    <span className="ml-1 text-sm font-normal tracking-normal text-slate-500 dark:text-slate-400">
                       {step.minutes} min
                     </span>
                   ) : null}

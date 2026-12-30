@@ -32,15 +32,15 @@ describe('TEMPLATES catalogue', () => {
   // The mechanism is generic; nothing ships hidden today.
   const listed = TEMPLATES.filter((t) => !t.hidden);
 
-  it('lists exactly 15 templates (1 default + 14 extra)', () => {
-    expect(listed).toHaveLength(15);
+  it('lists exactly 16 templates (1 default + 15 extra)', () => {
+    expect(listed).toHaveLength(16);
   });
 
-  it('splits cleanly into 1 default + 14 extra (`extra` is catalogue metadata; the picker browses by category)', () => {
+  it('splits cleanly into 1 default + 15 extra (`extra` is catalogue metadata; the picker browses by category)', () => {
     const defaults = listed.filter((t) => !t.extra);
     const extras = listed.filter((t) => t.extra);
     expect(defaults).toHaveLength(1);
-    expect(extras).toHaveLength(14);
+    expect(extras).toHaveLength(15);
   });
 
   it('ships no hidden templates', () => {

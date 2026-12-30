@@ -22,6 +22,7 @@ const PAGE_KIND_OF: Readonly<Partial<Record<TemplateKind, PageKind>>> = {
   newsletter: 'article',
   'case-study': 'article',
   'onboarding-handbook': 'article',
+  'standard-operating-procedure': 'article',
 };
 
 /** The kind of page a template opens on, or null for one that makes no page of its own (Blank Tab, the blank). */

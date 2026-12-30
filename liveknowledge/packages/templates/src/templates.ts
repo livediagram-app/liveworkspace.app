@@ -24,7 +24,8 @@ export type TemplateKind =
   | 'research-report'
   | 'newsletter'
   | 'case-study'
-  | 'onboarding-handbook';
+  | 'onboarding-handbook'
+  | 'standard-operating-procedure';
 
 export type TemplateDescriptor = {
   kind: TemplateKind;
@@ -144,6 +145,13 @@ export const TEMPLATES: TemplateDescriptor[] = [
     title: 'Onboarding Handbook',
     description:
       "A new joiner's first month: contents, the first week as a checklist, who to ask and the tools in tables, time off and pay.",
+    extra: true,
+  },
+  {
+    kind: 'standard-operating-procedure',
+    title: 'Standard Operating Procedure',
+    description:
+      'An SOP for a job done often: when to use it, who does what in a table, numbered steps, and what to do when one goes wrong.',
     extra: true,
   },
 ];

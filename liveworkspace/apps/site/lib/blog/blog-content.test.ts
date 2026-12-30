@@ -44,6 +44,26 @@ const ISO = /^\d{4}-\d{2}-\d{2}$/;
 describe('the blog’s guides', () => {
   it('lists the guides newest first, each slug once', () => {
     expect(BLOG_ARTICLES.map((a) => a.slug)).toEqual([
+      'move-from-lucidchart',
+      'terraform-diagram',
+      'open-visio-file',
+      'mermaid-diagram-editor',
+      'move-from-asana',
+      'user-story-map',
+      'customer-journey-map',
+      'client-onboarding',
+      'content-calendar',
+      'standard-operating-procedure',
+      'er-diagram',
+      'org-chart',
+      'simple-crm',
+      'website-wireframe',
+      'business-proposal',
+      'virtual-all-hands',
+      'training-course',
+      'fishbone-diagram',
+      'project-brief',
+      'swot-analysis',
       'import-trello-board',
       'gantt-chart',
       'move-from-confluence',
@@ -102,6 +122,10 @@ describe('the blog’s guides', () => {
 
   it('writes no em dash anywhere', () => {
     expect(JSON.stringify([BLOG_ARTICLES, BLOG_TOPICS])).not.toContain('\u2014');
+  });
+
+  it('leaves no link unfilled, as a template in plain quotes would', () => {
+    for (const a of BLOG_ARTICLES) expect(JSON.stringify(a), a.slug).not.toContain('${');
   });
 
   it('links each guide to the others, through Read Next', () => {

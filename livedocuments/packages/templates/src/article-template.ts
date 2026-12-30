@@ -54,7 +54,10 @@ Returns are the most common reason people write to us: one support email in four
 // A real brief is passed round: a header with its name, page numbers at the foot.
 // The header names the brief in words rather than with {name}: a new document's name is "Untitled Project Brief" until
 // someone names it, and a header reading "Untitled" was the first line the template showed (template-quality.md).
+// Narrow margins and the smaller text keep it to the one page a brief should be.
 const BRIEF_STYLE: ArticleStyle = {
+  margins: 'narrow',
+  textSize: 'small',
   header: { left: 'Self-Serve Returns', right: 'Draft' },
   pageNumbers: true,
 };

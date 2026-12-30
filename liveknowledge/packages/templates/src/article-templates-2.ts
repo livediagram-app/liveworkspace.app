@@ -1,12 +1,18 @@
 // More written templates (docs/specs/008-canvas/canvas-and-palette.md "Written documents"), read and built exactly as
-// article-templates.ts reads its own: a product one-pager, a research report, a newsletter, a case study and an
-// onboarding handbook. Each uses what an article holds the way the real document would: the research report its
+// article-templates.ts reads its own: a product one-pager, a research report, a newsletter, a case study, an
+// onboarding handbook and a standard operating procedure. Each uses what an article holds the way the real document would: the research report its
 // title page, contents and footnotes; the newsletter its contents and links; the case study its results in a table and
-// a footnote; the handbook its checklists, contents and tables. Pure data.
+// a footnote; the handbook its checklists, contents and tables; the procedure its numbered steps, who does
+// what and what to do when it goes wrong in tables. Pure data.
 import type { ArticleTemplate } from './article-templates';
 
 export type MoreArticleTemplateKind =
-  'product-one-pager' | 'research-report' | 'newsletter' | 'case-study' | 'onboarding-handbook';
+  | 'product-one-pager'
+  | 'research-report'
+  | 'newsletter'
+  | 'case-study'
+  | 'onboarding-handbook'
+  | 'standard-operating-procedure';
 
 export const MORE_ARTICLE_TEMPLATES: Readonly<Record<MoreArticleTemplateKind, ArticleTemplate>> = {
   'product-one-pager': {
@@ -337,6 +343,72 @@ By the end of your first month you will have shipped real work, met every team a
 
 [^1]: Pro rata for part-time roles. Up to five unused days carry over to the next year.
 [^2]: Expenses sent in by the 20th are paid with that month's salary.
+`,
+  },
+  'standard-operating-procedure': {
+    flow: 'art-sop',
+    style: {
+      look: 'clean',
+      header: { left: 'Refund a Customer Order', right: 'Customer team' },
+      footer: { left: 'Owner: Jordan Blake', right: 'Page {page} of {pages}' },
+    },
+    columns: [
+      [0.32, 0.68],
+      [0.4, 0.6],
+    ],
+    markdown: `
+# Refund a Customer Order
+
+# Standard operating procedure · Customer team · Owner: Jordan Blake
+
+# Purpose
+
+Refund a customer the same way every time, within two working days, so nobody waits, nobody is refunded twice and the accounts match.
+
+# When to use it
+
+- A customer asks for their money back within 30 days of delivery
+- An order arrived damaged, or never arrived
+
+Not for a change of size or address: that is an exchange, and nothing is refunded.
+
+# Who does what
+
+| Role | Does |
+| --- | --- |
+| Customer team, whoever takes the request | Steps 1 to 5 |
+| Team lead | Approves any refund over £100 |
+| Finance | Checks the week's refunds against the bank on Friday |
+
+# Before you start
+
+- [ ] The order number
+- [ ] A photo, if the order arrived damaged
+- [ ] Your own sign-in to the shop's admin, never a shared one
+
+# Steps
+
+1. **Find the order** by its number, and check the name and email match the person asking
+2. **Check the delivery date.** Over 30 days ago, stop and ask your team lead
+3. **Get approval** if the refund is over £100: send your team lead the order's link and wait for a yes
+4. **Refund the order** from its page to the card that paid, and choose the reason from the list
+5. **Tell the customer** with the "Refund sent" reply, which says when to expect the money[^1]
+
+You are done when the order reads Refunded and the reply is sent.
+
+# If something goes wrong
+
+| What you see | What to do |
+| --- | --- |
+| The refund button is greyed out | The order was already refunded. Check its history before you reply |
+| The card has expired | Refund it anyway: the bank passes it on. If it is returned, ask Finance to pay by transfer |
+| The customer wants part of the order refunded | Choose the items in step 4, and leave the rest |
+
+# Changes
+
+Every refund follows this page as it is today. If a step is wrong, fix the page or tell Jordan the same day, so the next person does not find out the hard way.
+
+[^1]: Three to five working days for most cards, from the day the refund is sent.
 `,
   },
 };

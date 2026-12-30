@@ -35,6 +35,7 @@ const ALL_KINDS = [
   'newsletter',
   'case-study',
   'onboarding-handbook',
+  'standard-operating-procedure',
 ] as const satisfies readonly TemplateKind[];
 
 // Real exhaustiveness check: any TemplateKind missing from

@@ -22,6 +22,7 @@ const KINDS: readonly ArticleTemplateKind[] = [
   'newsletter',
   'case-study',
   'onboarding-handbook',
+  'standard-operating-procedure',
 ];
 
 const flowOf = (kind: ArticleTemplateKind) => {
@@ -67,6 +68,7 @@ describe('the written templates', () => {
       newsletter: 1,
       'case-study': 2,
       'onboarding-handbook': 2,
+      'standard-operating-procedure': 2,
     });
     for (const kind of KINDS)
       for (const t of tables(flowOf(kind).blocks)) {
@@ -148,6 +150,7 @@ describe('the written templates', () => {
       newsletter: 0,
       'case-study': 1,
       'onboarding-handbook': 2,
+      'standard-operating-procedure': 1,
     });
     // Every note has its text: no definition left in the writing, no empty note.
     for (const kind of KINDS)
