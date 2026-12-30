@@ -362,7 +362,11 @@ describe('the Summary', () => {
     const form: FormDefinition = {
       ...formOf([]),
       sections: [
-        { id: 's-1', title: '', questions: [NPS] },
+        {
+          id: 's-1',
+          title: '',
+          questions: [NPS, AGREE, { id: 'q-ok', type: 'checkbox', prompt: 'OK?' }],
+        },
         {
           id: 's-2',
           title: 'a',
@@ -379,7 +383,7 @@ describe('the Summary', () => {
     };
     const back = cardAnswers(
       form,
-      { description: 'Recommend us?\n0 / 10\n\nWhy?\nToo slow' },
+      { description: 'Recommend us?\n0 / 10\n\nIt was easy\nAgree\n\nOK?\nYes\n\nWhy?\nToo slow' },
       typeWith(),
     );
     expect(back.get('q-low')).toBe('Too slow');
