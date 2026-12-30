@@ -39,7 +39,7 @@ function readsAsContentWrite(query: string): boolean {
   if (/^\s*(?:select|pragma)\b/i.test(query) || !VERB.test(query)) return false;
   for (const [match, table] of query.matchAll(WRITES)) {
     const reads = /^from/i.test(match);
-    // `DELETE FROM tabs`, never the `FROM tabs` of a subquery.
+    // A row deleted from the table, never a subquery that reads it.
     if (reads && !new RegExp(`\\bdelete\\s+from\\s+["'\`[]?${table}\\b`, 'i').test(query)) continue;
     if (table!.toLowerCase() !== 'document') return true;
     if (/\bpresentation\b/i.test(query)) return true;

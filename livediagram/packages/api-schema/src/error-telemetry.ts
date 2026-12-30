@@ -52,6 +52,8 @@ export const API_ROUTE_RESOURCES: ReadonlySet<string> = new Set([
   // The one-time doors of the move from the old livediagram.app.
   'legacy-guest',
   'migration',
+  // Diagrams kept in GitHub (docs/specs/027-repositories/github-diagrams.md): a person's own connections.
+  'github',
 ]);
 
 // The fixed words that appear BELOW a resource in the api's routes
@@ -86,6 +88,16 @@ const API_ROUTE_WORDS: ReadonlySet<string> = new Set([
   'refresh',
   'invites',
   'restore',
+  // Diagrams kept in GitHub.
+  'github',
+  'unlock',
+  'lock',
+  'release',
+  'connect',
+  'sign-in',
+  'connections',
+  'callback',
+  'webhook',
   // The liveworkspace index's doors into a canvas (/api/internal/items/**).
   'items',
 ]);
