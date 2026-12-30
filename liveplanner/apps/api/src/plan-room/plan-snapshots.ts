@@ -7,6 +7,7 @@
 
 import type { Tab } from '@liveplanner/project';
 import { ruleSnapshotIds } from '@liveworkspace/automations/item';
+import { snapshotCallerOf } from '@liveworkspace/index-app/room/storage/snapshots';
 import { knownItemOwnerScope } from '@liveworkspace/media';
 import {
   serveSnapshots,
@@ -18,6 +19,7 @@ import { replaceTabs } from '../db/tabs';
 import { authorOf } from '../routes/changesets';
 import { gateEdit, type PlanRouteContext } from '../routes/context';
 import type { PlanEnv } from '../types';
+import { readPlanMeta } from './plan-content';
 import { chunksOf, type PlanCopy } from './plan-copy';
 import { exportProjectFile, readProjectFile } from './project-file';
 import { rulesCopyMax } from './tier/room-tier';
@@ -140,15 +142,15 @@ export function planSnapshotDoor(env: PlanEnv, planId: string): SnapshotDoor {
 
 // Editors of the whole plan: a tab-scoped link, a workbench embed and a Participant or Viewer see nothing, and an API
 // token is refused before anything is read.
-async function snapshotCaller(ctx: PlanRouteContext, planId: string): Promise<SnapshotCaller> {
-  const owner = ctx.resolveOwner();
-  const mayUse = owner !== null && !ctx.workbench && (await gateEdit(ctx, planId));
-  return {
+const snapshotCaller = (ctx: PlanRouteContext, planId: string): Promise<SnapshotCaller> =>
+  snapshotCallerOf({
     token: ctx.token !== null,
-    mayUse,
-    person: mayUse && owner !== null ? await authorOf(ctx, owner) : null,
-  };
-}
+    owner: ctx.resolveOwner(),
+    workbench: !!ctx.workbench,
+    mayEdit: () => gateEdit(ctx, planId),
+    person: (owner) => authorOf(ctx, owner),
+    itemOwner: async () => (await readPlanMeta(ctx.env, planId))?.ownerId ?? null,
+  });
 
 // Every plan request the room answers passes here: `/api/projects/<id>/snapshots...` is answered, a write on the plan
 // from before a revert is fenced, and the rest go on to `handle`.

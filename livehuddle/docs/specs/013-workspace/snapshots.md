@@ -28,6 +28,19 @@ As the platform spec's table, through this app's edit gate on the whole Space ([
 Editor of the whole Space takes, reverts and deletes; a tab-scoped link, a Participant and a Viewer see nothing (404);
 an API token is refused (403).
 
+### Whose ids a reader sees
+
+A snapshot is stored whole, with the account or guest id of everyone who commented. Only the Space's owner is read it
+that way. Any other Editor is read it as the live Space's own reads serve them: on every comment the author id and API
+token id are left out unless the comment is their own, and the names and colours stay. Comments are found on an
+element's thread. The same goes for who took a snapshot, in the list and in a read: a name and a colour, with the id
+only for the person themselves (what "You" is read from) or a rule. A snapshot that can't be checked for ids is
+answered as unreadable, never sent as it is.
+
+Only what is sent changes. The stored snapshot keeps every id, and a revert reads the store, never a reader's copy, so
+each comment comes back under its author, whoever reverts. One rule for every app: `@liveworkspace/snapshots`
+(`reader.ts`), told who owns the Space by this app's door.
+
 ## In History
 
 Snapshots live inside **History** in the footer's **Tools** menu ([The footer's Tools menu](../../../../liveworkspace/docs/specs/004-index/footer-tools-menu.md)
