@@ -30,6 +30,7 @@ import {
   type FormDefinition,
   type FormQuestion,
 } from './model';
+import { NPS_MAX } from './nps';
 import { ruleTarget } from './type-rules';
 import { RATING_SCALE_DEFAULT } from './limits';
 import { fixedCardFields } from './fixed';
@@ -61,6 +62,7 @@ export function answerText(q: FormQuestion, value: AnswerValue): string {
   if (Array.isArray(value)) return value.join(', ');
   if (typeof value === 'boolean') return value ? 'Yes' : 'No';
   if (q.type === 'rating') return `${value} / ${q.scale ?? RATING_SCALE_DEFAULT}`;
+  if (q.type === 'nps') return `${value} / ${NPS_MAX}`;
   if (q.type === 'duration' && typeof value === 'number') return durationText(value);
   return String(value);
 }
@@ -115,8 +117,9 @@ function fieldValue(q: FormQuestion, value: AnswerValue, field: CustomFieldDef):
       return answerText(q, value);
     case 'rating':
       return Math.min(value as number, ratingScaleOf(field));
-    // A Rating as its share of the scale; a Number as it is, its bounds already 0 to 100.
+    // A Rating or an NPS as its share of the scale; a Number as it is, its bounds already 0 to 100.
     case 'percent':
+      if (q.type === 'nps') return ((value as number) * 100) / NPS_MAX;
       return q.type === 'rating'
         ? Math.round(((value as number) / (q.scale ?? RATING_SCALE_DEFAULT)) * 100)
         : Math.max(0, Math.min(100, Math.round(value as number)));

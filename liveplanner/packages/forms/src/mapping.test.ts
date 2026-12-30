@@ -173,7 +173,8 @@ describe('newFieldFor', () => {
     QUESTION_TYPES.filter((t) => t !== 'content').flatMap(
       (t): [FormQuestion['type'], Partial<FormQuestion>][] => [
         [t, {}],
-        [t, { options: ['X', 'Y'], other: true, scale: 10 }],
+        // An Agree or Disagree never has an Other (readForm keeps none).
+        [t, { options: ['X', 'Y'], ...(t === 'agree' ? {} : { other: true }), scale: 10 }],
       ],
     ),
   )('makes a field a %s question takes (%o)', (type, extra) => {

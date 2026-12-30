@@ -11,8 +11,8 @@ import { PROJECT_FORMAT, PROJECT_FORMAT_HEADER } from './project-format';
 
 // docs/specs/016-platform/new-version-prompt.md "The project format number".
 describe('the project format number', () => {
-  it('is 11, cross-plan Card fields, carried in one header', () => {
-    expect(PROJECT_FORMAT).toBe(11);
+  it('is 12, NPS and Agree or Disagree questions, carried in one header', () => {
+    expect(PROJECT_FORMAT).toBe(12);
     expect(PROJECT_FORMAT_HEADER).toBe('X-Liveplanner-Format');
   });
 });
@@ -190,6 +190,7 @@ const READS_NOW: typeof READS = {
   9: READS[7]!,
   10: READS[7]!,
   11: READS[7]!,
+  12: READS[7]!,
 };
 
 describe('a new card field kind or calculation bumps the format', () => {
@@ -286,6 +287,8 @@ const KEYS: Readonly<Record<number, typeof TYPE_SHAPE>> = {
   9: TYPE_SHAPE_9,
   10: TYPE_SHAPE_10,
   11: TYPE_SHAPE_11,
+  // Format 12 adds two form question types (docs/specs/030-forms/forms.md "Question types"), and nothing here.
+  12: TYPE_SHAPE_11,
 };
 
 describe("a new key in a card type's stored shape bumps the format", () => {

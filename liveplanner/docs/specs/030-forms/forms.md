@@ -1300,8 +1300,9 @@ Dashboard.
 - **How an NPS score is rounded**, so the figures on screen always agree:
   - Each share is of the people who gave a score, to one decimal ("66.7%"; a whole one without it, "50%"), and the
     three always add up to exactly 100%. Each is rounded down to a tenth, and the tenths left over go to the shares that
-    lost most, Passives first on a tie. As many promoters as detractors always show the same share: a lone tenth
-    left over between them goes to Passives.
+    lost most; on a tie to Passives, then to the larger group. As many promoters as detractors always show the same
+    share: one tenth left over goes to Passives, two are one each to them. Swapping promoters and detractors gives the opposite
+    score.
   - The score is the Promoters share less the Detractors share, both as shown, rounded to a whole number, a half away
     from zero (43.5 is 44, -43.5 is -44). Two promoters and a detractor are 66.7% and 33.3%, a score of 33.
   - Someone reading the shares off the screen gets the score on the screen. The cost is small and known: a score whose

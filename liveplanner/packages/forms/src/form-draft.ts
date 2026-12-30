@@ -26,6 +26,7 @@ import {
   type FormSection,
   type QuestionType,
 } from './model';
+import { AGREE_OPTIONS } from './nps';
 import { readForm } from './read';
 
 // Limits (spec "The request is data, never instructions", "Limits and cost").
@@ -77,6 +78,9 @@ const TYPE_MEANINGS: Readonly<Record<QuestionType, string>> = {
   single: `one of its ${FORM_DRAFT_OPTIONS_MIN} to ${FORM_DRAFT_OPTIONS_MAX} options; other: true adds an Other box`,
   multi: `any of its ${FORM_DRAFT_OPTIONS_MIN} to ${FORM_DRAFT_OPTIONS_MAX} options; min and max may bound the picks`,
   rating: `a scale of ${RATING_SCALE_MIN} to ${RATING_SCALE_MAX} (5 by default), style stars or numbers, numbers with lowLabel and highLabel`,
+  nps: 'how likely someone is to recommend you, always 0 to 10, with lowLabel and highLabel; use it for a recommend question, never rating',
+  agree:
+    'a statement to agree or disagree with, always the five from Strongly Disagree to Strongly Agree; give no options, and word the prompt as a statement',
   checkbox: 'one tick, such as agreeing to terms',
   duration: 'how long, such as hours spent',
   colour: 'a colour picked from swatches',
@@ -299,6 +303,7 @@ function questionOf(v: unknown, own: string, id: string, path: string): FormQues
     q.options = options;
     if (v['other'] === true) q.other = true;
   }
+  if (type === 'agree') q.options = [...AGREE_OPTIONS];
   if (type === 'number' || type === 'multi') {
     const min = v['min'];
     const max = v['max'];
@@ -334,12 +339,12 @@ function questionOf(v: unknown, own: string, id: string, path: string): FormQues
     }
     q.scale = (scale as number | undefined) ?? 5;
     q.style = v['style'] === 'numbers' ? 'numbers' : 'stars';
-    if (q.style === 'numbers') {
-      const low = textAt(v['lowLabel'], own, SCALE_LABEL_MAX, `${path}.lowLabel`);
-      const high = textAt(v['highLabel'], own, SCALE_LABEL_MAX, `${path}.highLabel`);
-      if (low) q.lowLabel = low;
-      if (high) q.highLabel = high;
-    }
+  }
+  if (type === 'nps' || q.style === 'numbers') {
+    const low = textAt(v['lowLabel'], own, SCALE_LABEL_MAX, `${path}.lowLabel`);
+    const high = textAt(v['highLabel'], own, SCALE_LABEL_MAX, `${path}.highLabel`);
+    if (low) q.lowLabel = low;
+    if (high) q.highLabel = high;
   }
   return q;
 }

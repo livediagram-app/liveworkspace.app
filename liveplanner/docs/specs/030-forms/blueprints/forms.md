@@ -129,8 +129,8 @@ and `addQuestion(…, { inSection, block })`; `setQuestionType` refuses a change
 `AGREE_OPTIONS`; `npsScoreOf(v)` (a number or digits as a whole 0..10, else null: the one place 0 is told from no
 score); `npsGroupOf(score)`; `npsOf(counts) → { answered, score | null, groups: { promoters, passives, detractors:
 { count, tenths } } }`, whole-number sums over the counts of 0..10: each share floored to a tenth of a percent, the
-one or two tenths left over to the largest remainders (Passives first on a tie; a lone one to Passives when promoters
-equal detractors), the score half away from zero from the tenths; `npsShareText`. An `agree` question's `options` are
+one or two tenths left over to the largest remainders (on a tie Passives, then the larger group; when promoters
+equal detractors, one to Passives or two to them), the score half away from zero from the tenths; `npsShareText`. An `agree` question's `options` are
 always `AGREE_OPTIONS` (`readForm`, `blankQuestion`, `setQuestionType`), so `fieldTakes`, `syncFieldOptions` and
 `ruleChoices` read them as a choice's. `readForm` keeps an `nps`'s labels as a numbered rating's, absent when empty.
 

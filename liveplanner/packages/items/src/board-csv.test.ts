@@ -629,3 +629,21 @@ describe('Currency and Email fields', () => {
     ]);
   });
 });
+
+// A form's NPS answer of 0 (docs/specs/030-forms/forms.md "Question types") is a value, not a blank cell.
+it('writes a Number of 0 as "0", told from an empty one', () => {
+  const scored: ItemTypeDef = {
+    ...task,
+    fields: ['title', 'status', 'f-score'],
+    custom: [{ id: 'f-score', label: 'Score', kind: 'number' }],
+  };
+  const zero = item({ title: 'a', status: 'todo', 'f-score': 0 });
+  const none = item({ title: 'b', status: 'todo' });
+  const [head, ...rows] = boardCsvRows(
+    { ...setup, addTypes: ['task'] },
+    new Map([zero, none].map((i) => [i.id, i])),
+    [scored],
+  );
+  const col = head!.indexOf('Score');
+  expect(rows.map((r) => r[col])).toEqual(['0', '']);
+});

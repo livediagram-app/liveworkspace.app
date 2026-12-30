@@ -19,6 +19,8 @@ export const ANSWER_SECONDS: Readonly<Record<Exclude<QuestionType, 'content'>, n
   single: 8,
   multi: 12,
   rating: 6,
+  nps: 6,
+  agree: 6,
   checkbox: 4,
   duration: 12,
   colour: 6,
