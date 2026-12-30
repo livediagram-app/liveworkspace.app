@@ -15,6 +15,7 @@ that folder, so everything the plugin uses is inside it.
 | `.claude-plugin/plugin.json` | `name` `liveworkspace`, `displayName`, `description`, `version`, `author`, `license` and the listing's links (docs, support, privacy, terms) |
 | `.mcp.json`                  | One server, `liveworkspace`, `type: "http"` at `https://mcp.liveworkspace.app/mcp`: the connector listing's URL, so the two listings pair    |
 | `skills/<name>/SKILL.md`     | The skills (below)                                                                                                                           |
+| `.claude-plugin/icon.png`    | The listing icon, liveworkspace's 512 px prism (the directory takes it once, at the first submission)                                        |
 | `README.md`                  | What the plugin does, what it connects to and what it sends; the directory shows it as the listing's description                             |
 | `LICENSE`                    | MIT, as the repository                                                                                                                       |
 | `evals/`                     | The `claude plugin eval` cases that compare Claude with the plugin and without it, the MCP mocked                                            |
@@ -70,6 +71,17 @@ that read other workspaces").
 
 `claude plugin validate liveworkspace/claude-plugin --strict --profile directory` passes; it is run by hand before a
 release, as the directory's own Validate runs on submission.
+
+## Testing the skills
+
+`claude plugin eval liveworkspace/claude-plugin --no-publish` runs the cases in `evals/`: seven real requests (one per
+app, a share and a plan into an article), each run with the plugin and without it. The MCP is never called: the
+core verbs are mocked (`evals/mocks/liveworkspace/`), `list_app_tools` answering each kind's tools and guide exactly as
+the server builds them (`fixtures/tools-<kind>.json`, which the guard compares with the catalogue; after a tool
+change, `UPDATE_PLUGIN_FIXTURES=1` on the guard's run writes them again), and the reads and changes played by a
+small model over a fixed set of items. Graders check that the skill fired, the tools a good run calls (the kind's
+tools learnt first, one batched call, no edit link for a client) and, by a judge over the whole run, the result.
+Runs write to `evals/results/`, which git ignores.
 
 ## Releasing
 
