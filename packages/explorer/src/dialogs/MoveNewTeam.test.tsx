@@ -135,15 +135,13 @@ describe('the heading with one space to offer', () => {
         subjectKind="folder"
         teams={[{ id: 't1', name: 'Design', folders: [] }]}
         currentTeamId="t1"
-        subtitle="Folders move within their space. Pick where in Design it should live."
+        subtitle="Pick where in Design it should live."
         onPick={vi.fn()}
         onClose={vi.fn()}
       />,
     );
     expect(screen.queryByText('Choose a Space')).toBeNull();
-    expect(
-      screen.getByText('Folders move within their space. Pick where in Design it should live.'),
-    ).toBeTruthy();
+    expect(screen.getByText('Pick where in Design it should live.')).toBeTruthy();
     expect(screen.getAllByText('Design').length).toBeGreaterThan(0);
   });
 });

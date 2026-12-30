@@ -29,6 +29,7 @@ import {
   THIS_BROWSER_REFUSED,
   thisBrowserDeleteCopy,
 } from '../this-browser';
+import { MoveFolderDialog } from './MoveFolderDialog';
 import { LocalSpaceDialog } from './this-browser-space/LocalDialogs';
 import { ArchiveIcon } from '../ui/icons';
 import { canArchive } from './menus';
@@ -40,7 +41,7 @@ import { useExplorer, type DialogTarget } from './context';
 import { BrowserIcon, useHostExtras } from './host';
 import { SIDEBAR_LABELS } from '../views';
 import { useTeams } from '../teams/context';
-import { isolated, quoted } from '../quoted';
+import { quoted } from '../quoted';
 
 // History loads when it is first opened: its rail, runs and chips are only for the one who asks.
 const HistoryDialog = lazy(() =>
@@ -227,44 +228,16 @@ export function OpenDialog() {
     case 'move-folder': {
       const folder = folders.byId.get(dialog.folderId);
       if (!folder) return null;
-      // A folder moves within its own scope, and never into itself or below itself.
-      const scope = folders.folders
-        .filter((f) => f.teamId === folder.teamId && !isWithin(folders.byId, f.id, folder.id))
-        .map(pick);
-      const team = folder.teamId ? teams.find((t) => t.id === folder.teamId) : undefined;
       return (
-        <MoveToFolderDialog
-          subjectName={folder.name}
-          subjectKind="folder"
-          personalFolders={folder.teamId ? undefined : scope}
-          teams={
-            folder.teamId ? [{ id: folder.teamId, name: team?.name ?? 'Team', folders: scope }] : []
-          }
-          currentTeamId={folder.teamId}
-          currentFolderId={folder.parentId}
-          // With teams about, say why only this space is offered.
-          subtitle={
-            teams.length > 0
-              ? `Folders move within their space. Pick where in ${team?.name ?? (folder.teamId ? 'the team' : 'My Work')} it should live.`
-              : undefined
-          }
-          // Said with an Undo that moves it back, as an item's Change Folder is: the sidebar folds a folder moved
-          // into a closed one out of sight, so the move would otherwise go unseen.
-          onPick={(dest) => {
-            const from = folder.parentId;
-            const where = dest.folderId
-              ? (folders.byId.get(dest.folderId)?.name ?? 'the folder')
-              : folder.teamId
-                ? (team?.name ?? 'the team')
-                : 'My Work';
-            void folders.move(folder.id, dest.folderId).then((ok) => {
-              if (!ok) return;
-              toast.show(`Moved ${quoted(folder.name)} to ${isolated(where)}.`, {
-                tone: 'success',
-                action: { label: 'Undo', run: () => void folders.move(folder.id, from) },
-              });
-            });
-          }}
+        <MoveFolderDialog
+          key={folder.id}
+          folder={folder}
+          to={dialog.to}
+          personal={personal}
+          teams={teamDests}
+          onCreateFolder={createFolder}
+          onCreateTeam={onCreateTeam}
+          onFindTeam={onFindTeam}
           onClose={close}
         />
       );
