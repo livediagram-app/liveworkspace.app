@@ -188,7 +188,7 @@ function ShareMyWork({
         <p className="m-0">To share only some of it, cancel and put that in a space of its own.</p>
         {places ? (
           <p className="m-0" data-share-places="">
-            {`On Free, ${placesTaken(members)} of ${places.limit} places are used, invitations included.`}
+            {`Free has ${places.limit} places, and you’ve used ${placesTaken(members)}, invitations included.`}
           </p>
         ) : null}
       </div>

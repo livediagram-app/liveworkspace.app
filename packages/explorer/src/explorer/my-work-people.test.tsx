@@ -152,7 +152,9 @@ describe('My Work’s People tab', () => {
       'Everyone you add can see and edit everything in My Work, including what you made while it was only yours.',
     );
     await waitFor(() => expect(dialog.textContent).toContain('That’s 2 items now'));
-    await waitFor(() => expect(dialog.textContent).toContain('1 of 5 places are used'));
+    await waitFor(() =>
+      expect(dialog.textContent).toContain('Free has 5 places, and you’ve used 1'),
+    );
     fireEvent.click(within(dialog).getByRole('button', { name: 'Cancel' }));
     await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
     expect(calls.shareMyWork).not.toHaveBeenCalled();

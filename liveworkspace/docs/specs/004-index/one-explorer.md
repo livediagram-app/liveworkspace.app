@@ -1595,7 +1595,7 @@ the tab that holds its detail (`explorer/space-dash/`, from its own chunk, `lazy
 - **Telemetry, the newer controls** (owner, 2026-12-12): liveworkspace.app's own `Workspace·Selected`, through the
   host's `onWorkspace`, by control only: `Apps.One`, `Apps.Several`, `Apps.All` (Which Apps); `Dashboard.Edited`,
   `Widget.Added`, `Widget.Removed` (a space dashboard); `Pro.Upgrade` (the Pro card); `Invitation.Joined`,
-  `Invitation.Declined` (the Inbox's Team Invitations); `Organisation.Restricted`, `Organisation.Unrestricted`,
+  `Invitation.Declined` (the Inbox's Space Invitations); `Organisation.Restricted`, `Organisation.Unrestricted`,
   `Organisation.TeamRemoved`, `Organisation.UpgradeTeam`; `Courses.Opened`, `Courses.Results`, `Courses.Unread`,
   `Courses.Retry` (a space's Courses tab's Start, Continue, Look Back or Open; Results; its read failing; Try Again). Never a team, a domain or a person. The All Apps
   dashboard's **Explorer Controls** tab counts each, against the span before.
@@ -2449,7 +2449,7 @@ The journeys, one way each:
      list made after the leave names it again (the person was added back elsewhere). Team not found stands alone:
      no tabs, filters, layout toggle or Create, since nothing can be made or found in a team the person is not in.
 3. **Answer an invitation.** In the **Inbox** (owner, 2026-12-12: folded in beside what organisations ask), a
-   **Team Invitations** group above its rows, counted in the Inbox's badge, each with **Join** and **Decline**;
+   **Space Invitations** group above its rows, counted in the Inbox's badge, each with **Join** and **Decline**;
    `/explorer/invites` (an invitation email's link) goes to the Inbox once signed in, and signed out still asks to sign
    in. An app with no Inbox keeps Sidebar › Spaces › **Invites** (shown while any wait, with their count): a card per
    invitation with **Accept** and **Decline**. Accepting opens the team; declining takes the card away. Each says

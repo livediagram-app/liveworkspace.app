@@ -172,7 +172,7 @@ export function settingsUrl(baseUrl: string): string {
 const declineUrl = (baseUrl: string, token: string) =>
   `${origin(baseUrl)}/join/decline?token=${encodeURIComponent(token)}`;
 
-// An invitation to a team, sent when an admin invites an address in the Explorer, and again as a
+// An invitation to a space (a team, or someone's shared My Work, so the email never says "team"), sent when an admin invites an address in the Explorer, and again as a
 // reminder (stage 1 to 3) while nobody answers. Accepting happens in the Explorer's Invites, signed in
 // with that address; declining needs no account, through the email's own link.
 export function teamInviteEmail(
@@ -192,18 +192,18 @@ export function teamInviteEmail(
     ? `Reminder: ${who} invited you to ${teamName} on liveworkspace`
     : `${who} invited you to ${teamName} on liveworkspace`;
   const lead = reminder
-    ? `A reminder: ${who} invited you to join the team ${teamName} on liveworkspace, and it's still waiting for you.`
-    : `${who} invited you to join the team ${teamName} on liveworkspace.`;
+    ? `A reminder: ${who} invited you to join ${teamName} on liveworkspace, and it's still waiting for you.`
+    : `${who} invited you to join ${teamName} on liveworkspace.`;
   const text = [
     lead,
     '',
     `Accept it at ${link}, signed in with this email address.`,
     `Not for you? Decline it, no account needed: ${decline}`,
-    'The team is the same in every liveworkspace app. An invitation nobody answers closes after 28 days.',
+    'The space is the same in every liveworkspace app. An invitation nobody answers closes after 28 days.',
   ].join('\n');
   const accept = 'Sign in with this email address to accept it.';
   const footer =
-    'The team is the same in every liveworkspace app. An invitation nobody answers closes after 28 days.';
+    'The space is the same in every liveworkspace app. An invitation nobody answers closes after 28 days.';
   const team = escapeHtml(teamName);
   const html = frame(workspaceBrand({ BASE_URL: baseUrl }), {
     preheader: escapeHtml(lead),
