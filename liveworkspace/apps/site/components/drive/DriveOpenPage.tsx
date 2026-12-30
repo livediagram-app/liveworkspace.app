@@ -3,11 +3,11 @@
 // /drive/open: the Drive UI integration's Open URL for every app's files (liveworkspace/docs/specs/005-drive/drive.md "Open with").
 // Google passes `state={"ids":[…],"action":"open",…}`; the service reads the file and answers: open the item in its
 // app, offer Import as a copy (a copy made in Drive, a file shared with them, one from another environment), say it
-// isn't ours, or offer Allow access, which connects and comes back to this same file. Signed out, they sign in first.
+// isn't ours, or that no sync of theirs reaches it, with the way to My Work's Google Drive card. Signed out, they sign in first.
 // Opening and Importing are wait screens (drive.md "The wait screens"): the read, then the open; or the copy, then
 // the open of the copy.
 import { useEffect, useState } from 'react';
-import { driveConnectUrl, parseDriveOpenState } from '@liveworkspace/drive/client';
+import { parseDriveOpenState } from '@liveworkspace/drive/client';
 import type { AppName } from '@liveworkspace/sites';
 import { driveClient } from '@/lib/drive/client';
 import { defaultReturn, importFailedBody, openView, type OpenView } from '@/lib/drive/pages';
@@ -156,7 +156,7 @@ export function DriveOpenPage() {
             actions={
               <>
                 <PrimaryButton onClick={() => window.location.reload()}>Try again</PrimaryButton>
-                <SecondaryLink href={defaultReturn(workspaceOrigin())}>Cloud Sync</SecondaryLink>
+                {toExplorer}
               </>
             }
           />
@@ -164,13 +164,14 @@ export function DriveOpenPage() {
       case 'allow_access':
         return (
           <DriveMessage
-            state="allow-access"
-            title="Allow liveworkspace to read this file"
-            body="Connect Google Drive once, and your files open straight from Drive."
+            state="no-sync"
+            title="No sync of yours reaches this file"
+            body="Files open from Drive when they’re in a space whose Google Drive sync you connected. Connect My Work’s, or open the file from Explorer."
           >
-            <PrimaryLink href={driveConnectUrl(workspaceOrigin(), window.location.href)}>
-              Allow access
+            <PrimaryLink href={defaultReturn(workspaceOrigin())}>
+              Open Google Drive Sync
             </PrimaryLink>
+            {toExplorer}
           </DriveMessage>
         );
       case 'import': {

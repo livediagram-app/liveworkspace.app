@@ -1,15 +1,16 @@
 'use client';
 
-// /drive/connect?return=<page> (liveworkspace/docs/specs/005-drive/drive.md "Connecting"): where every Connect and Reconnect, from any
-// app or from liveworkspace.app, leaves for. Signed in, it asks the service for a signed consent state for the return
-// page, keeps the page against it in this tab (a cancel at Google brings back the state alone), and goes to Google. Its
-// wait screen (drive.md "The wait screens") shows the connect's first two steps: the secure link, then Google opening.
+// /drive/connect?return=<page>&team=<space>&folder=<name> (liveworkspace/docs/specs/005-drive/drive.md "Connecting"):
+// where every space's Connect and Reconnect leaves for. Signed in, it asks the service for a signed consent state for
+// the space and the return page, keeps the page against it in this tab (a cancel at Google brings back the state alone),
+// and goes to Google. An address that names no space goes to My Work's Google Drive card. Its wait screen (drive.md "The
+// wait screens") shows the connect's first two steps: the secure link, then Google opening.
 import { useEffect, useState } from 'react';
 import { DRIVE_RETURN_PARAM, driveTeamConsentOf } from '@liveworkspace/drive/client';
 import { driveClient } from '@/lib/drive/client';
 import {
+  defaultReturn,
   isWelcomeReturn,
-  MY_WORK_NEEDS_PRO_BODY,
   NEEDS_PRO_BODY,
   rememberConsent,
   safeReturn,
@@ -54,19 +55,20 @@ export function DriveConnectPage() {
         isOurOrigin,
       )
     : null;
-  // A team's Connect (drive.md "A team's mirror"): the team and its folder's name, from the team's card.
-  const search = here?.search ?? '';
-  const teamId = driveTeamConsentOf(search)?.teamId ?? null;
-  const folderName = driveTeamConsentOf(search)?.folderName ?? null;
+  // The space and its folder's name, from its card (or the welcome's, for My Work).
+  const space = here ? driveTeamConsentOf(here.search) : null;
+  const teamId = space?.teamId ?? null;
+  const folderName = space?.folderName ?? null;
+  const nowhere = here !== null && space === null;
 
   useEffect(() => {
-    if (signedIn !== 'in' || !returnTo) return;
+    if (nowhere) window.location.replace(defaultReturn(workspaceOrigin()));
+  }, [nowhere]);
+
+  useEffect(() => {
+    if (signedIn !== 'in' || !returnTo || !teamId || !folderName) return;
     let live = true;
-    const asked =
-      teamId && folderName
-        ? driveClient.state(returnTo, { teamId, folderName })
-        : driveClient.state(returnTo);
-    void asked.then((result) => {
+    void driveClient.state(returnTo, { teamId, folderName }).then((result) => {
       if (!live) return;
       if (!result.ok) {
         setFailed(true);
@@ -75,7 +77,7 @@ export function DriveConnectPage() {
             ? 'team_taken'
             : result.error === 'not_team_admin'
               ? 'not_admin'
-              : result.error === 'team_needs_pro' || result.error === 'needs_pro'
+              : result.error === 'team_needs_pro'
                 ? 'needs_pro'
                 : null,
         );
@@ -92,7 +94,7 @@ export function DriveConnectPage() {
 
   const at = toGoogle ? CONNECT_AT.google : CONNECT_AT.link;
   const slow = useSlow(signedIn === 'out' || failed ? null : `${attempt}:${at}`);
-  if (signedIn === 'out' && here) {
+  if (signedIn === 'out' && here && space) {
     return (
       <DriveShell>
         <SignInFirst
@@ -103,10 +105,8 @@ export function DriveConnectPage() {
       </DriveShell>
     );
   }
-  const steps = connectSteps(
-    returnTo !== null && isWelcomeReturn(returnTo, WELCOME_PATH),
-    teamId !== null,
-  );
+  const toWelcome = returnTo !== null && isWelcomeReturn(returnTo, WELCOME_PATH);
+  const steps = connectSteps(toWelcome);
   const where: WaitAt = { at, status: failed ? 'fail' : slow ? 'slow' : 'run' };
   const back = returnTo ? <SecondaryLink href={returnTo}>Back</SecondaryLink> : null;
   if (refusal && returnTo) {
@@ -118,29 +118,22 @@ export function DriveConnectPage() {
           where={where}
           title={
             refusal === 'team_taken'
-              ? 'Google Drive is already set up for this team'
+              ? 'Google Drive is already set up for this space'
               : refusal === 'needs_pro'
                 ? 'Google Drive sync comes with Pro'
-                : 'Only the team’s admins can do this'
+                : 'Only the space’s admins can do this'
           }
           body={
             refusal === 'team_taken'
-              ? 'Another admin has connected the team’s Google Drive folder. A team has one connection: see it on the team’s page.'
+              ? 'Another admin has connected its Google Drive folder. A space has one sync: see it on the space’s People tab.'
               : refusal === 'needs_pro'
-                ? teamId
-                  ? NEEDS_PRO_BODY
-                  : MY_WORK_NEEDS_PRO_BODY
-                : 'Only the team’s admins can connect Google Drive for it.'
+                ? NEEDS_PRO_BODY
+                : 'Only the space’s admins can connect Google Drive for it.'
           }
           actions={
-            teamId ? (
-              <PrimaryLink href={returnTo}>Back to the team</PrimaryLink>
-            ) : (
-              <>
-                <PrimaryLink href="/pricing">See Pro</PrimaryLink>
-                {back}
-              </>
-            )
+            <PrimaryLink href={returnTo}>
+              {toWelcome ? 'Back to the welcome' : 'Back to the space'}
+            </PrimaryLink>
           }
         />
       </DriveShell>

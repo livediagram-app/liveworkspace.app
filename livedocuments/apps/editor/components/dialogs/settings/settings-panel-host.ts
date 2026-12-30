@@ -2,10 +2,5 @@
 // workbench's one host (its app id, its logos, the bearer request and the Account section's panels), bound to livedocuments.
 import { createSettingsPanelHost } from '@liveworkspace/workbench/components/dialogs/settings/settings-panel-host';
 
-export const {
-  SETTINGS_APP,
-  cloudSyncHost,
-  settingsRequest,
-  ACCOUNT_SETTINGS,
-  renderSettingsLogo,
-} = createSettingsPanelHost('livedocuments');
+export const { SETTINGS_APP, settingsRequest, ACCOUNT_SETTINGS, renderSettingsLogo } =
+  createSettingsPanelHost('livedocuments');

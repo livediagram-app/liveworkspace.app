@@ -371,7 +371,7 @@ export function createAppRouter<E extends AppRouterEnv, S>(
         fetch: viaBinding(env.WORKSPACE_INDEX),
       });
     }
-    // Cloud Sync and the Explorer's sync marks (liveworkspace/docs/specs/005-drive/drive.md): the Drive mirror answers them, cookies
+    // A space's Google Drive sync and the Explorer's marks (liveworkspace/docs/specs/005-drive/drive.md): the Drive mirror answers them, cookies
     // dropped.
     if (isDrivePath(url.pathname)) {
       return forwardToDrive(

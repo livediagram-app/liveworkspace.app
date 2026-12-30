@@ -11,13 +11,12 @@ import {
   planConnected,
   rememberConsent,
   safeReturn,
-  switchOutcome,
   takeConsent,
 } from './pages';
 
 // liveworkspace's three Drive pages (liveworkspace/docs/specs/005-drive/drive.md "Connecting", "Open with").
 const LW = 'https://lw.test';
-const EXPLORER = `${LW}/explorer?settings=profile&section=cloud-sync`;
+const EXPLORER = `${LW}/explorer/people?at=drive`;
 const ours = (url: URL) => url.origin === LW || url.host === 'liveplanner.app';
 const ok = <T>(data: T): DriveResult<T> => ({ ok: true, data });
 const refused = <T>(status: number, error: string): DriveResult<T> =>
@@ -33,7 +32,7 @@ function memory(): Pick<Storage, 'getItem' | 'setItem' | 'removeItem'> {
 }
 
 describe('where a connect comes back to', () => {
-  it('is liveworkspace’s Explorer on Cloud Sync by default', () => {
+  it('is My Work’s Google Drive card by default', () => {
     expect(defaultReturn(LW)).toBe(EXPLORER);
   });
 
@@ -45,7 +44,7 @@ describe('where a connect comes back to', () => {
     expect(safeReturn('https://evil.example/x', LW, ours)).toBe(EXPLORER);
     expect(safeReturn('javascript:alert(1)', LW, ours)).toBe(EXPLORER);
     expect(safeReturn(null, LW, ours)).toBe(EXPLORER);
-    // Never the connect pages themselves; Open with's own page, so Allow access comes back to the file.
+    // Never the connect pages themselves.
     expect(safeReturn(`${LW}/drive/connected?code=x`, LW, ours)).toBe(EXPLORER);
     expect(safeReturn(`${LW}/drive/open?state=s`, LW, ours)).toBe(`${LW}/drive/open?state=s`);
   });
@@ -80,7 +79,7 @@ describe('/drive/connected', () => {
       kind: 'leave',
       to: 'https://liveplanner.app/p?drive=cancelled',
     });
-    // A cancel this tab didn't start: Cloud Sync on liveworkspace.
+    // A cancel this tab didn't start: My Work's card.
     expect(planConnected(query('?error=access_denied'), null, LW)).toEqual({
       kind: 'leave',
       to: `${EXPLORER}&drive=cancelled`,
@@ -108,20 +107,7 @@ describe('/drive/connected', () => {
     });
   });
 
-  it('asks Switch Google Account? for a consent from another account', () => {
-    const answer = ok<DriveConnectAnswer>({
-      outcome: 'switch_pending',
-      returnTo: `${LW}/x`,
-      until: 5,
-    });
-    expect(connectedView(answer, EXPLORER)).toEqual({
-      kind: 'switch',
-      returnTo: `${LW}/x`,
-      until: 5,
-    });
-  });
-
-  it('names a team’s refusals: another admin got there first, or not an admin', () => {
+  it('names a refusal: another admin got there first, or not an admin', () => {
     const fail = (error: string) =>
       connectedView({ ok: false, status: 409, error } as never, EXPLORER);
     expect(fail('team_already_connected')).toEqual({
@@ -164,19 +150,11 @@ describe('/drive/connected', () => {
         inPlace,
       ),
     ).toEqual({ kind: 'leave', to: `${welcome}&drive=failed` });
-    // Cloud Sync's own return page keeps the page and its way back.
+    // A space's own return page keeps the page and its way back.
     expect(connectedView(refused(502, 'google_failed'), EXPLORER, inPlace)).toMatchObject({
       kind: 'failed',
     });
     expect(isWelcomeReturn('not a url', '/welcome')).toBe(false);
-  });
-
-  it('reads a switch answered after its 30 minutes as expired', () => {
-    expect(switchOutcome(ok(undefined))).toBe('done');
-    expect(switchOutcome(refused(409, 'failed'))).toBe('expired');
-    expect(switchOutcome(refused(404, 'not_found'))).toBe('expired');
-    expect(switchOutcome(refused(500, 'failed'))).toBe('failed');
-    expect(switchOutcome(refused(0, 'offline'))).toBe('failed');
   });
 });
 
@@ -213,7 +191,7 @@ describe('/drive/open', () => {
     ).toMatchObject({ copy: false });
   });
 
-  it('offers Allow access without a usable connection', () => {
+  it('says when no usable sync of theirs reaches it', () => {
     expect(openView(ok<DriveOpenAnswer>({ action: 'allow_access' }))).toEqual({
       kind: 'allow_access',
     });

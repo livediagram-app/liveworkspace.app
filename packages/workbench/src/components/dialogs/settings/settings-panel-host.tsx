@@ -4,7 +4,6 @@ import {
   accountPanels,
   bearerAccountSecurity,
   bearerSettingsRequest,
-  createCloudSyncHost,
   settingsPanelApp,
   type SettingsAppId,
 } from '@liveworkspace/settings-ui';
@@ -34,7 +33,7 @@ export const keepCallSpace = (spaceId: string) => indexClient.keepCallSpace(spac
 // loaded) until All is first chosen, and what is read is kept for the page's lifetime. Each editor's
 // components/dialogs/settings/settings-panel-host.ts binds it once with its app name.
 
-/** The account's Account > Profile, where Google's way back and Cloud Sync's return land. */
+/** The account's Account > Profile, where Google's way back lands. */
 export const ACCOUNT_SETTINGS_PARAM = 'account:account';
 
 export function createSettingsPanelHost(app: AppName) {
@@ -42,16 +41,6 @@ export function createSettingsPanelHost(app: AppName) {
   const appId = `${app}.app` satisfies SettingsAppId;
 
   const SETTINGS_APP = settingsPanelApp({ ...siteOfApp(app), id: appId });
-
-  // Settings' Cloud Sync (liveworkspace/docs/specs/005-drive/drive.md "Connecting"): the Drive service through the
-  // app's router (`/api/drive`), with the person's token, and the way back to Account > Profile once Google has
-  // answered. Made for an account only; its section shows once the service says the deployment offers Drive.
-  const cloudSyncHost = () =>
-    createCloudSyncHost({
-      getToken: token,
-      workspaceOrigin: workspaceOriginFor(window.location.host),
-      settingsParam: ACCOUNT_SETTINGS_PARAM,
-    });
 
   const settingsRequest = bearerSettingsRequest({ baseUrl: '/api/workspace/account', token });
 
@@ -88,5 +77,5 @@ export function createSettingsPanelHost(app: AppName) {
       />
     );
 
-  return { SETTINGS_APP, cloudSyncHost, settingsRequest, ACCOUNT_SETTINGS, renderSettingsLogo };
+  return { SETTINGS_APP, settingsRequest, ACCOUNT_SETTINGS, renderSettingsLogo };
 }

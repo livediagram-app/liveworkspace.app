@@ -153,7 +153,7 @@ describe('the Profile header card', () => {
   });
 });
 
-// Work Tracker 1772: Cloud Sync once sat before Sign Out, so Your Account's heading showed twice, Onboarding Screen cut
+// Work Tracker 1772: a section once stood inside Your Account, so its heading showed twice, Onboarding Screen cut
 // off from Sign Out and Delete Account. A heading is drawn where a row's section differs from the row above, so a
 // section split by another is a heading drawn twice: none may be.
 function headings(rows: readonly SettingsRow[]): string[] {
@@ -176,29 +176,22 @@ describe('the Profile’s sections, each once (Work Tracker 1772)', () => {
     deleteAccount: vi.fn(),
     setupHref: '/welcome',
   };
-  const cloudSync = {} as Parameters<typeof accountCategories>[0]['cloudSync'];
   const profileOf = (section: Parameters<typeof accountCategories>[0]) =>
     accountCategories(section).find((c) => c.id === 'account')!.rows;
 
-  for (const [name, section] of [
-    ['with Cloud Sync (Drive offered)', { ...everything, cloudSync }],
-    ['without Cloud Sync', everything],
-  ] as const) {
-    it(`draws no heading twice in any category, ${name}`, () => {
-      for (const category of accountCategories(section)) {
-        const drawn = headings(category.rows);
-        expect(drawn, category.id).toEqual([...new Set(drawn)]);
-      }
-    });
-  }
+  it('draws no heading twice in any category', () => {
+    for (const category of accountCategories(everything)) {
+      const drawn = headings(category.rows);
+      expect(drawn, category.id).toEqual([...new Set(drawn)]);
+    }
+  });
 
-  it('keeps Your Account whole, Cloud Sync right after it and Your Devices last', () => {
-    const rows = profileOf({ ...everything, cloudSync });
+  it('keeps Your Account whole and Your Devices last', () => {
+    const rows = profileOf(everything);
     expect(headings(rows)).toEqual([
       'Your Profile',
       'Sign-in Methods',
       'Your Account',
-      'Cloud Sync',
       'Your Devices',
     ]);
     expect(rows.filter((r) => r.section === 'Your Account').map((r) => r.key)).toEqual([
@@ -206,20 +199,7 @@ describe('the Profile’s sections, each once (Work Tracker 1772)', () => {
       'signOut',
       'deleteAccount',
     ]);
-    expect(rows.map((r) => r.key).slice(-2)).toEqual(['googleDrive', 'sessions']);
-  });
-
-  it('puts Cloud Sync before Your Devices where there is no Your Account, and last with neither', () => {
-    const noAccount = { ...base, identity: ada, profile: fakeProfile(), security: fakeSecurity() };
-    expect(headings(profileOf({ ...noAccount, cloudSync }))).toEqual([
-      'Your Profile',
-      'Sign-in Methods',
-      'Cloud Sync',
-      'Your Devices',
-    ]);
-    expect(
-      profileOf({ ...base, identity: ada, profile: fakeProfile(), cloudSync }).map((r) => r.key),
-    ).toEqual(['identity', 'profile', 'timeZone', 'googleDrive']);
+    expect(rows.at(-1)!.key).toBe('sessions');
   });
 });
 

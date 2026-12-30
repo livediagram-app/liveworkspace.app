@@ -100,7 +100,7 @@ export type SettingsShortcutListRow = SettingsRowBase & {
   sections: readonly SettingsShortcutSection[];
 };
 
-// A row the app draws itself (API tokens, account rows, Cloud Sync and the rest), with
+// A row the app draws itself (API tokens, account rows and the rest), with
 // SettingsRowShell for the common cell. `render` is called where the row is drawn, so a row backed
 // by a hook returns its own component.
 export type SettingsCustomRow = SettingsRowBase & { kind: 'custom'; render: () => ReactNode };
@@ -142,7 +142,7 @@ export type SettingsCategory = {
 // and left out when none of its categories are listed.
 export type SettingsGroupHeading = { id: string; label: string };
 
-// A section's target id: "Cloud Sync" → "cloud-sync".
+// A section's target id: "Your Devices" → "your-devices".
 export function settingsSectionId(section: string): string {
   return section.trim().toLowerCase().replace(/\s+/g, '-');
 }

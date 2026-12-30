@@ -32,7 +32,7 @@ import {
 } from '@liveworkspace/explorer/new-team';
 import { accountApi } from '@/lib/account-api';
 import { accountSecurity, connectGoogleToWelcome } from '@/lib/account-security';
-import { cloudSyncHost } from '@/lib/drive/client';
+import { welcomeDrive } from '@/lib/drive/client';
 import { appOrigin } from '@/lib/explorer/page-app';
 import { ONBOARDING_TELEMETRY, setExplorerConsent } from '@/lib/explorer/telemetry';
 import {
@@ -283,7 +283,7 @@ export function Flow({
   const [openedAt] = useState(() => Date.now());
   // The Connect step's hosts, made once: its effects read on each new one, and the flow re-renders as a step's
   // picture changes.
-  const [driveHost] = useState(() => cloudSyncHost());
+  const [driveHost] = useState(() => welcomeDrive());
   const phoneHost = useMemo(() => ({ request, app: 'liveworkspace' as const }), []);
   const heading = useRef<HTMLHeadingElement>(null);
   const moved = useRef(false);

@@ -2,33 +2,29 @@
 // outcome is tested: /drive/connect asks for a consent state and leaves for Google; /drive/connected takes Google's
 // answer to the service and sends the browser back where it came from; /drive/open is Drive's Open with.
 import {
-  withCloudSyncOpen,
   withDriveOutcome,
   type DriveCallError,
   type DriveResult,
 } from '@liveworkspace/drive/client';
 import {
   DRIVE_IMPORT_MAX_BYTES,
+  MY_WORK_DRIVE_PATH,
   type DriveConnectAnswer,
   type DriveOpenAnswer,
 } from '@liveworkspace/drive';
 import type { AppName } from '@liveworkspace/sites';
-import { DRIVE_SETTINGS_PARAM } from './client';
 import { withoutTrailingSlashes } from '@liveworkspace/api-schema/url-slashes';
 
 // ---------- Where the browser may go back to ---------------------------------------------------------------------
 
-/** liveworkspace.app's Explorer with Settings open on Cloud Sync: where a connect with no usable return page ends. */
+/** My Work's Google Drive card on liveworkspace.app: where a connect with no usable return page ends. */
 export function defaultReturn(workspaceOrigin: string): string {
-  return withCloudSyncOpen(
-    `${withoutTrailingSlashes(workspaceOrigin)}/explorer`,
-    DRIVE_SETTINGS_PARAM,
-  );
+  return `${withoutTrailingSlashes(workspaceOrigin)}${MY_WORK_DRIVE_PATH}`;
 }
 
 /**
  * The page a connect may come back to: one of liveworkspace's or of an app's in this environment (`isOurs` says which
- * origins are), never another site's, never /drive/connect or /drive/connected. Anything else is liveworkspace's Explorer. The
+ * origins are), never another site's, never /drive/connect or /drive/connected. Anything else is My Work's card. The
  * service checks the same again before it signs the state.
  */
 export function safeReturn(
@@ -44,7 +40,7 @@ export function safeReturn(
     return defaultReturn(workspaceOrigin);
   }
   if (url.protocol !== 'https:' && url.protocol !== 'http:') return defaultReturn(workspaceOrigin);
-  // Open with's Allow access comes back to /drive/open; the connect pages themselves never.
+  // Never the connect pages themselves.
   const connectPage = url.pathname.startsWith('/drive/connect');
   if (!isOurs(url) || connectPage) return defaultReturn(workspaceOrigin);
   return url.toString();
@@ -64,7 +60,7 @@ export function rememberConsent(session: Session, state: string, returnTo: strin
   try {
     session().setItem(CONSENT_KEY, JSON.stringify({ state, returnTo }));
   } catch {
-    // A cancel then comes back to the Explorer instead.
+    // A cancel then comes back to My Work's card instead.
   }
 }
 
@@ -116,12 +112,10 @@ export function planConnected(
 
 export type ConnectedView =
   | { kind: 'leave'; to: string }
-  // Another Google account than the one Cloud Sync uses: the Switch Google Account? dialog.
-  | { kind: 'switch'; returnTo: string; until: number }
   | {
       kind: 'failed';
-      // `team_taken`, `not_admin`, `needs_pro`: a team's connect another admin got to first, by someone who no longer
-      // runs the team (drive.md "A team's mirror"), or for a space on Free ("Pro").
+      // `team_taken`, `not_admin`, `needs_pro`: another admin got there first, the person no longer runs the space
+      // (drive.md "The space's card"), or it is on Free ("Pro").
       reason:
         | 'invalid_state'
         | 'no_refresh_token'
@@ -136,12 +130,8 @@ export type ConnectedView =
 /** What the wait screens say when a connect is refused for the space's plan (drive.md "Pro"). */
 export const NEEDS_PRO_BODY =
   'This space is on Free. An admin can upgrade it to Pro from its People tab, then connect Google Drive.';
-/** The same for the person's own My Work. */
-export const MY_WORK_NEEDS_PRO_BODY =
-  'My Work is on Free. Upgrade it to Pro, then connect Google Drive from Settings.';
-
 /** What the service's answer to the code means for the page. `fallback` is the return page this tab remembered (or
- *  the Explorer), for an answer that names none. `inPlace` names a return page that says a failure itself (the
+ *  My Work's card), for an answer that names none. `inPlace` names a return page that says a failure itself (the
  *  welcome's Connect step): a failure goes straight back there with `?drive=failed` rather than stopping here, so it
  *  never leaves the welcome (drive.md "Connecting", Work Tracker 1776). */
 export function connectedView(
@@ -166,7 +156,7 @@ export function connectedView(
             ? 'team_taken'
             : result.error === 'not_team_admin'
               ? 'not_admin'
-              : result.error === 'team_needs_pro' || result.error === 'needs_pro'
+              : result.error === 'team_needs_pro'
                 ? 'needs_pro'
                 : 'refused',
       fallback,
@@ -176,8 +166,6 @@ export function connectedView(
   switch (answer.outcome) {
     case 'connected':
       return { kind: 'leave', to: withDriveOutcome(answer.returnTo, 'connected') };
-    case 'switch_pending':
-      return { kind: 'switch', returnTo: answer.returnTo, until: answer.until };
     case 'no_refresh_token':
       return failed('no_refresh_token', answer.returnTo);
   }
@@ -193,20 +181,6 @@ export function isWelcomeReturn(returnTo: string, welcomePath: string): boolean 
   }
 }
 
-/** Switch Account or Keep Current Account, answered: done, the pending switch gone (it lasts 30 minutes), or failed. */
-export function switchOutcome(result: DriveResult<unknown>): 'done' | 'expired' | 'failed' {
-  if (result.ok) return 'done';
-  if (
-    result.status === 409 ||
-    result.status === 410 ||
-    result.error === 'not_found' ||
-    result.error === 'invalid_state'
-  ) {
-    return 'expired';
-  }
-  return 'failed';
-}
-
 // ---------- /drive/open ------------------------------------------------------------------------------------------
 
 export type OpenView =
@@ -215,7 +189,7 @@ export type OpenView =
       kind: 'import';
       app: AppName;
       name: string;
-      // A copy made in Drive of one of the person's mirrored items: a new item, never the original.
+      // A copy made in Drive of one of a space's synced items: a new item, never the original.
       copy: boolean;
     }
   | { kind: 'allow_access' }
@@ -224,7 +198,7 @@ export type OpenView =
 
 export function openView(result: DriveResult<DriveOpenAnswer>): OpenView {
   if (!result.ok) {
-    // No connection, or one Google no longer honours: connect, and come back to the same file.
+    // No sync of theirs, or one Google no longer honours.
     if (result.error === 'not_connected' || result.error === 'needs_reconnect')
       return { kind: 'allow_access' };
     if (result.error === 'not_found') return { kind: 'not_ours' };

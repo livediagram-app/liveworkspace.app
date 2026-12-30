@@ -18,7 +18,6 @@ import { SETTINGS_KIT } from '@/components/dialogs/settings/settings-kit';
 import { settingsModel } from '@/components/dialogs/settings/settings-model';
 import {
   ACCOUNT_SETTINGS,
-  cloudSyncHost,
   renderSettingsLogo,
   SETTINGS_APP,
   settingsRequest,
@@ -36,8 +35,7 @@ type SettingsDialogProps = {
   // Category to open on without ringing a row, for the `?settings=` deep link
   // that mail and the account menu use.
   initialCategoryId?: string | null;
-  // Section of that category to scroll to and focus (settingsSectionId): the
-  // Drive connect flow returns to Account > Cloud Sync.
+  // Section of that category to scroll to and focus (settingsSectionId).
   initialSectionId?: string | null;
 };
 
@@ -50,7 +48,6 @@ const BINDING: EditorSettingsBinding<ReturnType<typeof visibleCategories>, UserP
   kit: SETTINGS_KIT,
   request: settingsRequest,
   accountPanels: ACCOUNT_SETTINGS,
-  cloudSyncHost,
   renderLogo: renderSettingsLogo,
   model: settingsModel,
   memoryKey: 'livediagram:settings-view:v1',

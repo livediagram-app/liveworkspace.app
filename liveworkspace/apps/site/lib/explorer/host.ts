@@ -195,7 +195,7 @@ export function defaultFolderOptionsFor(app: App): readonly DefaultFolderOption[
 
 /** `?settings=<section>`: the Settings panel's own address (liveworkspace/docs/specs/010-site/site.md "Settings", Addresses). */
 export const SETTINGS_PARAM = 'settings';
-/** A section of the category `?settings=` opens, to scroll to (`?settings=profile&section=cloud-sync`). */
+/** A section of the category `?settings=` opens, to scroll to (`?settings=profile&section=your-devices`). */
 export const SECTION_PARAM = 'section';
 
 /** Why Download Your Data's emailed link didn't open (`?settings=data&export=expired`): Settings › Your Data says. */
