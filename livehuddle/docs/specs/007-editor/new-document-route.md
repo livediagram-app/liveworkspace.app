@@ -60,6 +60,10 @@ another is chosen in Settings › Calls) and `opensAs: 'meeting'`, its start clo
 straight into the Meeting view ([Meetings](../012-collaboration/meetings.md#starting-a-meeting)). A template or category
 in the same link is ignored.
 
+The editor's Explorer panel goes to `/new`, a Meeting's or a folder's too, in a full load (`openNewDocument`): the page
+may be the very `/new` that made the Space open in it (it hands off in place), where a move within the app would change
+the address and leave the old Space showing.
+
 ## Path scheme
 
 Editor URLs use a path segment rather than a query string. `output:

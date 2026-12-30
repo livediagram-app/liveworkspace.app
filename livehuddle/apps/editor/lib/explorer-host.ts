@@ -15,6 +15,7 @@ import type {
   TeamRef,
 } from '@liveworkspace/explorer';
 import { placeHash } from '@liveworkspace/explorer';
+import { assignAppLocation } from '@liveworkspace/workbench/lib/app-location';
 import { APP_ITEMS, siteOfApp, siteUrlHere, type AppName } from '@liveworkspace/sites';
 import { helpArticleHref, type HelpArticleKey } from './help-articles';
 import { currentBearer } from './api/core';
@@ -43,6 +44,13 @@ export function newDocumentHref(placement: Placement | null, variant?: string): 
   if (placement?.teamId) params.set('team', placement.teamId);
   const query = params.toString();
   return query ? `/new?${query}` : '/new';
+}
+
+// New from the editor's Explorer panel, in a full load as every New from the editor is (docs/specs/007-editor/
+// new-document-route.md): the Space open now saves as its page goes, and /new starts afresh even on the page it has just
+// made a Space in, which only changed its address and would not make another.
+export function openNewDocument(placement: Placement | null, variant?: string): void {
+  assignAppLocation(newDocumentHref(placement, variant));
 }
 
 // Another app's New flow on its own site, filed in `placement` (docs/specs/009-elements/app-boards.md "Choosing what it
