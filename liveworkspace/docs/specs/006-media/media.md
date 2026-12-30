@@ -94,6 +94,11 @@ member deleting answers `403 { error: "admin_only" }`. A guest has no teams.
   every member sees it. Any other upload goes to the uploader's own gallery, as before, and so does an upload a
   caller sends with `?team=` for a team they are not in (refused, 404). An explicit `?team=<id>` (the Explorer's team
   Gallery) uploads to that team's. The editor names the item on every upload (`?d=`), whether Pro is on or off.
+- **A shared My Work.** An upload for an item in someone else's My Work ([accounts.md](../003-accounts/accounts.md#sharing-my-work)),
+  by a person in it who may add to the item, goes to its owner's gallery and counts against its Image Storage, 5 GB for
+  each of its members on Pro. The gallery itself stays the owner's alone: `?team=my_…` answers `404`, and the uploader
+  reads such a picture only through the item. liveplanner keeps its uploads in their uploader's gallery, there as in a
+  team. Nobody's Library is shared with their My Work.
 - **Pictures from before team galleries move once** (owner, 2026-12-01: a team document's pictures sat in its
   uploader's My Work). The service's daily run looks at every picture a person uploaded before the move first ran, a
   page at a time, until it has seen each once (`team_gallery_backfill` keeps its place and when it finished). A

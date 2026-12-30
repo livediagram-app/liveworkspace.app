@@ -92,8 +92,8 @@ describe('imageUploadAllowance', () => {
     });
   });
 
-  it('is the team’s in a Pro for Teams item they may add to', async () => {
-    const { env } = service({ 't:team_garden': 'team' });
+  it('is the team’s in a Pro team’s item they may add to', async () => {
+    const { env } = service({ 't:team_garden': 'pro' });
     for (const level of ['edit', 'participate'] as const) {
       const allowance = await imageUploadAllowance(env, 'livediagram.app', person(), async () =>
         grant({ level }),
@@ -107,7 +107,7 @@ describe('imageUploadAllowance', () => {
   });
 
   it('lends nothing from an item they can only view, or one in the Trash', async () => {
-    const { env } = service({ 't:team_garden': 'team' });
+    const { env } = service({ 't:team_garden': 'pro' });
     for (const held of [grant({ level: 'view' }), grant({ trashed: true })]) {
       const allowance = await imageUploadAllowance(
         env,
@@ -124,7 +124,7 @@ describe('imageUploadAllowance', () => {
     // the Community, like any viewer by link, is lent nothing. A link the owner made to edit or take part is the
     // owner's own grant, and lends the size for uploads into that item. Every tier takes the same size today, so who
     // was lent it shows in the item owner the allowance names.
-    const { env } = service({ 't:team_garden': 'team' });
+    const { env } = service({ 't:team_garden': 'pro' });
     const lender = async (level: 'view' | 'participate' | 'edit') =>
       (await imageUploadAllowance(env, 'livediagram.app', person(), async () => grant({ level })))
         .itemOwner;

@@ -11308,6 +11308,9 @@ importers:
 
   packages/media:
     dependencies:
+      '@liveworkspace/api-schema':
+        specifier: workspace:*
+        version: link:../api-schema
       '@liveworkspace/model-core':
         specifier: workspace:*
         version: link:../model-core
