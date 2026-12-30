@@ -774,10 +774,13 @@ built once here and shown only here: an app's `/explorer/…` redirects here
   shows Try again rather than its placeholders.
 - **Which app.** The app the person came from: `?from=`, then the referrer. The page wears that app's colours (its
   brand ramp, light and dark), its logo in the header and its backdrop on Home's hero, and New makes its kind. The
-  page opens on every app's items, every time, wherever the Explorer opens; the header's **Which apps** switch, just
-  before the account control, narrows every list to that app's items and back (Work Tracker 1671, one-explorer.md
-  "Which apps"). The choice lasts while the person moves between the Explorer's pages and is never kept: a reload or
-  a new tab opens on **All Apps** again. The app itself is kept: every move between the Explorer's pages (a link, a
+  page opens on every app's items (`?from=` never filters), unless the address names the apps (`?apps=`); the
+  header's **Which apps** switch, just before the account control, narrows every list to that app's items and back
+  (Work Tracker 1671, one-explorer.md "Which apps"). The choice rides in the address, so it lasts while the person
+  moves between the Explorer's pages, a reload and Back, and nothing else keeps it: a new visit opens on **All Apps**.
+  An app's own pages (its landing page, help and dashboard) link here with `?apps=<app>`, so the Explorer opened from
+  them starts on that app alone; an editor's links carry `?from=` alone and start on All Apps (Work Tracker 2051,
+  one-explorer.md "Where Which apps starts"). The app itself is kept: every move between the Explorer's pages (a link, a
   folder, a tab, a search result) carries `?from=<app>` on, so a reload or a copied address of a later page opens in
   the same app, in its colours and with its switch (Work Tracker 1681). On an app's own address the address names
   the app, so nothing is added. Below `lg` each side of the switch is its logo alone, so it fits a phone's

@@ -40,7 +40,7 @@ describe('SiteFooter', () => {
 
   it("puts the Explorer second under Product, opening this app's Explorer Home", () => {
     expect(labels.slice(0, 2)).toEqual(['New Space', 'Explorer']);
-    expect(footerNav).toContain('<a href="/explorer/home" class="');
+    expect(footerNav).toContain('<a href="/explorer/home?apps=livehuddle" class="');
   });
 
   it('has no Build with AI link, since livehuddle has no MCP server', () => {

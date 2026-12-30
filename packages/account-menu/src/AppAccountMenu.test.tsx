@@ -4,7 +4,7 @@ import { renderToString } from 'react-dom/server';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { AccountMenu, SIGN_OUT_REFUSED } from './AccountMenu';
 import { AppAccountMenu } from './AppAccountMenu';
-import { explorerHrefHere } from './explorer-item';
+import { explorerHrefHere, explorerLandingHrefHere } from './explorer-item';
 import { APP_TOKEN_ASK_TIMEOUT_MS, appAccountOf, appSignOut, resetAppAccount } from './app-account';
 import { ACCOUNT_NAME_RESERVE, ACCOUNT_NAME_SLOT, ACCOUNT_TRIGGER_BOX } from './face';
 import { avatarColour } from './initials';
@@ -123,8 +123,9 @@ describe('AppAccountMenu', () => {
       'SettingsProfile, emails, API tokens',
       'Sign OutEvery app in this browser',
     ]);
-    // The Explorer item leads, as in every account menu (Work Tracker 1877).
-    expect(items[0]!.getAttribute('href')).toBe(explorerHrefHere());
+    // The Explorer item leads, as in every account menu (Work Tracker 1877), starting on the app as the header's
+    // Explorer link does (Work Tracker 2051; explorer-item.test.tsx holds every app's address).
+    expect(items[0]!.getAttribute('href')).toBe(explorerLandingHrefHere());
     // A marketing page has no Settings panel: the app's own Explorer on this address opens it, never liveworkspace.app.
     expect(items[1]!.getAttribute('href')).toBe('/explorer?settings=all');
   });
