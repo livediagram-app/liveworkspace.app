@@ -5,7 +5,8 @@
 // it holds folders, and a muted outline when it holds nothing at all. One part for the Explorer's cards, its list
 // and Details rows and the editors' panel, so they never drift. The counts are the index's (`apps` on the folder
 // previews the cards already ask for), counted for folders the person reaches, so nothing hints at what they can't open.
-// Narrowed to one app (the header's Which apps, Work Tracker 1681), only that app's count and logo show.
+// Narrowed to one app (the header's Which apps, Work Tracker 1681), only that app's count and logo show; a folder with
+// none of the chosen apps' items but some of another's shows those apps' logos, never Empty (Work Tracker 2056).
 
 import { useId, useMemo } from 'react';
 import { BrandGlyph } from '@liveworkspace/brand';
@@ -18,7 +19,8 @@ import {
 } from '@liveworkspace/index-client';
 import { HoverCard } from '@liveworkspace/ui';
 import { FolderOutlineIcon, FolderSolidIcon, FolderLayersIcon } from '../ui/icons';
-import { kindWords, siteOf } from '../words';
+import { useFolderPreviews } from '../data/useFolderPreviews';
+import { kindWords, siteOf, type Words } from '../words';
 import { useExplorer } from './context';
 
 // Three logos, then "+N": past three a stack stops being read at a glance.
@@ -27,6 +29,9 @@ const SHOWN = 3;
 export type FolderInsideCounts = {
   // Each app with items anywhere inside, the host's first, then by count; empty while unknown.
   apps: [App, number][];
+  // While apps are chosen and none of theirs is inside: the other apps with items anywhere inside, by count. `apps` is
+  // then empty.
+  elsewhere: [App, number][];
   // Items inside at any depth, every app's (or this app's and the other apps' own, from an index without `apps`).
   items: number;
   // Folders directly inside.
@@ -37,43 +42,92 @@ export type FolderInsideCounts = {
   empty: boolean | null;
 };
 
-/** What a folder holds, from its preview and its subfolders; `only` the app the lists are narrowed to, if any. */
+const sumOf = (apps: readonly (readonly [App, number])[]) =>
+  apps.reduce((sum, [, n]) => sum + n, 0);
+
+/** What a folder holds, from its preview and its subfolders; `chosen` the apps the header's Which apps
+ *  has ticked (null for All Apps). One narrows the counts to it; several leave them every app's. */
 export function folderInside(
   preview: FolderPreview | undefined,
   folders: number,
   host: App,
-  only: App | null = null,
+  chosen: readonly App[] | null = null,
 ): FolderInsideCounts {
   if (!preview)
-    return { apps: [], items: 0, folders, capped: false, empty: folders ? false : null };
-  const apps: [App, number][] = preview.apps
-    ? (Object.entries(preview.apps) as [App, number][])
-        .filter(([a, n]) => n > 0 && (!only || a === only))
-        .sort(
-          ([a, n], [b, m]) =>
-            Number(b === host) - Number(a === host) || m - n || APPS.indexOf(a) - APPS.indexOf(b),
-        )
-    : [];
+    return {
+      apps: [],
+      elsewhere: [],
+      items: 0,
+      folders,
+      capped: false,
+      empty: folders ? false : null,
+    };
+  const every = (Object.entries(preview.apps ?? {}) as [App, number][])
+    .filter(([, n]) => n > 0)
+    .sort(
+      ([a, n], [b, m]) =>
+        Number(b === host) - Number(a === host) || m - n || APPS.indexOf(a) - APPS.indexOf(b),
+    );
+  const only = chosen?.length === 1 ? chosen[0]! : null;
+  // Counted at the cap, the walk may have stopped before the chosen app's: its own direct count still speaks for it.
+  const holdsChosen =
+    !chosen || every.some(([a]) => chosen.includes(a)) || (only !== null && preview.itemCount > 0);
+  const elsewhere = holdsChosen ? [] : [...every].sort(([, n], [, m]) => m - n);
+  const apps = holdsChosen ? every.filter(([a]) => !only || a === only) : [];
   // An index from before `apps` says only what is directly inside.
-  const items = preview.apps ? apps.reduce((sum, [, n]) => sum + n, 0) : preview.itemCount;
+  const items = preview.apps ? sumOf(apps) : preview.itemCount;
   return {
     apps,
+    elsewhere,
     items,
     folders,
-    capped: items >= FOLDER_PREVIEW_COUNT_CAP,
-    empty: items === 0 && folders === 0,
+    capped: (elsewhere.length ? sumOf(elsewhere) : items) >= FOLDER_PREVIEW_COUNT_CAP,
+    empty: items === 0 && folders === 0 && elsewhere.length === 0,
   };
 }
 
 /** What this folder holds, its subfolders from the folders already loaded, the host's logo first. */
 export function useFolderInside(folder: Folder, preview: FolderPreview | undefined) {
-  const { folders, app, only } = useExplorer();
+  const { folders, app, apps } = useExplorer();
   const sub = folders.childrenOf(folder.id, folder.teamId).length;
-  return useMemo(() => folderInside(preview, sub, app, only), [preview, sub, app, only]);
+  return useMemo(() => folderInside(preview, sub, app, apps), [preview, sub, app, apps]);
 }
 
-/** "3 canvases, 1 document and 2 folders"; "at least …" once the count reaches the cap; "Empty". */
+const NO_IDS: readonly string[] = [];
+
+/** An open folder whose list came back empty while apps are chosen: what it says when only other apps' items are
+ *  inside, or null (nothing inside, All Apps, or not known). Asks the folder's preview only then. */
+export function useFolderElsewhere(
+  folderId: string | null,
+  listEmpty: boolean,
+): { title: string; description: string } | null {
+  const { client, epoch, placedEpoch, app, apps, only, words } = useExplorer();
+  const asked = listEmpty && apps ? folderId : null;
+  const folderIds = useMemo(() => (asked ? [asked] : NO_IDS), [asked]);
+  const previews = useFolderPreviews({ client, folderIds, epoch, placedEpoch, app: only });
+  const preview = asked ? previews.get(asked) : undefined;
+  return useMemo(() => {
+    const inside = folderInside(preview, 0, app, apps);
+    return inside.elsewhere.length ? elsewhereCopy(inside, words) : null;
+  }, [preview, app, apps, words]);
+}
+
+/** "No plans in this folder", "It holds 3 canvases and 1 document from other apps." */
+export function elsewhereCopy(inside: FolderInsideCounts, words: Pick<Words, 'lowerMany'>) {
+  const held = insidePhrase({ ...inside, apps: inside.elsewhere, elsewhere: [], folders: 0 });
+  return {
+    title: `No ${words.lowerMany} in this folder`,
+    description: `It holds ${held[0]!.toLowerCase()}${held.slice(1)} from other apps.`,
+  };
+}
+
+/** "3 canvases, 1 document and 2 folders"; "at least …" once the count reaches the cap; "Empty". With only other apps'
+ *  items inside: "In other apps: 3 canvases and 1 document". */
 export function insidePhrase(inside: FolderInsideCounts): string {
+  if (inside.elsewhere.length) {
+    const held = insidePhrase({ ...inside, apps: inside.elsewhere, elsewhere: [], folders: 0 });
+    return `In other apps: ${held[0]!.toLowerCase()}${held.slice(1)}`;
+  }
   const parts = inside.apps.map(([app, n]) => {
     const w = kindWords(app);
     return `${n} ${n === 1 ? w.lowerOne : w.lowerMany}`;
@@ -129,14 +183,13 @@ export function FolderAppBadges({
   size: BadgeSize;
   className?: string;
 }) {
-  if (!inside.apps.length) return null;
+  const apps = inside.apps.length ? inside.apps : inside.elsewhere;
+  if (!apps.length) return null;
   const prism = size === 'prism';
-  const shown = inside.apps.slice(0, prism ? PRISM_SHOWN : SHOWN);
-  const more = inside.apps.length - shown.length;
+  const shown = apps.slice(0, prism ? PRISM_SHOWN : SHOWN);
+  const more = apps.length - shown.length;
   // On a phone the pocket holds three: the fourth hides and its "+N" counts it.
-  const phoneMore = prism
-    ? inside.apps.length - Math.min(PRISM_PHONE_SHOWN, inside.apps.length)
-    : more;
+  const phoneMore = prism ? apps.length - Math.min(PRISM_PHONE_SHOWN, apps.length) : more;
   const phrase = insidePhrase(inside);
   return (
     <HoverCard
@@ -148,7 +201,7 @@ export function FolderAppBadges({
       <span
         role="img"
         aria-label={phrase}
-        data-folder-apps={inside.apps.map(([app]) => app).join(' ')}
+        data-folder-apps={apps.map(([app]) => app).join(' ')}
         className={`flex items-center ${TRAY[size]}`}
       >
         {shown.map(([app], i) => (
@@ -187,6 +240,57 @@ export function FolderAppBadges({
             {`+${more}`}
           </span>
         ) : null}
+      </span>
+    </HoverCard>
+  );
+}
+
+/** Where a card's papers would stand, when only other apps' items are inside: those apps' logos, larger, never their
+ *  files (one-explorer.md "Holding only other apps' files"). A press opens the folder, as one on its papers does. */
+export function FolderElsewhere({
+  inside,
+  onOpen,
+}: {
+  inside: FolderInsideCounts;
+  onOpen: (() => void) | undefined;
+}) {
+  const apps = inside.elsewhere;
+  const phrase = insidePhrase(inside);
+  const more = (shown: number, className: string) =>
+    apps.length > shown ? (
+      <span
+        className={`text-sm font-semibold tabular-nums text-slate-600 dark:text-slate-300 ${className}`}
+      >
+        {`+${apps.length - shown}`}
+      </span>
+    ) : null;
+  return (
+    <HoverCard
+      title={phrase}
+      description={inside.folders ? 'Counted through every folder inside.' : undefined}
+      pressWithText
+      className="pointer-events-auto"
+    >
+      <span
+        role="img"
+        aria-label={phrase}
+        data-folder-elsewhere={apps.map(([app]) => app).join(' ')}
+        onClick={onOpen}
+        className="flex cursor-pointer items-center gap-1.5 sm:gap-2"
+      >
+        {apps.slice(0, PRISM_SHOWN).map(([app], i) => (
+          <span
+            key={app}
+            style={{ color: siteOf(app).accent }}
+            className={`flex size-8 shrink-0 items-center justify-center rounded-full border border-slate-200 bg-white sm:size-10 dark:border-slate-600 dark:bg-slate-900 [&_svg]:size-[18px] sm:[&_svg]:size-[22px] ${
+              i >= PRISM_PHONE_SHOWN ? 'max-sm:hidden' : ''
+            }`}
+          >
+            <BrandGlyph />
+          </span>
+        ))}
+        {more(PRISM_SHOWN, 'max-sm:hidden')}
+        {more(PRISM_PHONE_SHOWN, 'sm:hidden')}
       </span>
     </HoverCard>
   );

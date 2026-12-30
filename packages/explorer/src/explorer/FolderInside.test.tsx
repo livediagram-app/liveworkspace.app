@@ -34,6 +34,7 @@ describe('folderInside', () => {
   it('is unknown until the index says, unless the folder holds folders', () => {
     expect(folderInside(undefined, 0, 'liveplanner')).toEqual({
       apps: [],
+      elsewhere: [],
       items: 0,
       folders: 0,
       capped: false,
@@ -78,18 +79,39 @@ describe('folderInside', () => {
       preview({ liveplanner: 1, livediagram: 1, livedocuments: 1 }),
       0,
       'liveplanner',
-      'liveplanner',
+      ['liveplanner'],
     );
     expect(inside.apps).toEqual([['liveplanner', 1]]);
+    expect(inside.elsewhere).toEqual([]);
     expect(inside.items).toBe(1);
     expect(inside.empty).toBe(false);
-    // None of the app's items and no folder: Empty for this app.
-    expect(folderInside(preview({ livediagram: 2 }), 0, 'liveplanner', 'liveplanner').empty).toBe(
-      true,
-    );
-    expect(folderInside(preview({ livediagram: 2 }), 1, 'liveplanner', 'liveplanner').empty).toBe(
-      false,
-    );
+  });
+
+  it("tells a folder of only other apps' items from a truly empty one (Work Tracker 2056)", () => {
+    const others = folderInside(preview({ livediagram: 1, livedocuments: 3 }), 0, 'liveplanner', [
+      'liveplanner',
+    ]);
+    expect(others).toMatchObject({ apps: [], items: 0, empty: false });
+    expect(others.elsewhere).toEqual([
+      ['livedocuments', 3],
+      ['livediagram', 1],
+    ]);
+    expect(insidePhrase(others)).toBe('In other apps: 3 documents and 1 canvas');
+    for (const chosen of [null, ['liveplanner'], ['liveplanner', 'livedesign']] as const)
+      expect(folderInside(preview({}), 0, 'liveplanner', chosen)).toMatchObject({
+        elsewhere: [],
+        empty: true,
+      });
+    // Several chosen: one of theirs inside is enough, and the counts stay every app's.
+    const several = folderInside(preview({ livediagram: 1, livedocuments: 3 }), 0, 'liveplanner', [
+      'liveplanner',
+      'livediagram',
+    ]);
+    expect(several.elsewhere).toEqual([]);
+    expect(several.items).toBe(4);
+    expect(
+      folderInside(preview({ livedocuments: 1000 }), 0, 'liveplanner', ['liveplanner']).capped,
+    ).toBe(true);
   });
 
   it('marks a count at the cap', () => {
@@ -100,6 +122,7 @@ describe('folderInside', () => {
 describe('insidePhrase', () => {
   const counts = (over: Partial<FolderInsideCounts>): FolderInsideCounts => ({
     apps: [],
+    elsewhere: [],
     items: 0,
     folders: 0,
     capped: false,
@@ -130,6 +153,7 @@ describe('insidePhrase', () => {
 describe('FolderAppBadges', () => {
   const inside = (apps: [App, number][], folders = 0): FolderInsideCounts => ({
     apps,
+    elsewhere: [],
     items: apps.reduce((s, [, n]) => s + n, 0),
     folders,
     capped: false,
@@ -291,6 +315,133 @@ describe('on the Explorer', () => {
     await waitFor(() => expect(count()).toBe('3 files'));
     expect(badges()).toBe('liveplanner livediagram livedocuments');
     expect(index.calls.filter((c) => c.method === 'folderPreviews')).toHaveLength(3);
+  });
+
+  // Narrowed to an app, a folder of other apps' files said Empty (Work Tracker 2056, a regression of 1517 by 1681).
+  const othersOnly = () =>
+    createFakeIndex({
+      folders: [folder('others'), folder('deep'), folder('in', 'deep'), folder('bare')],
+      items: [
+        makeItem(1, { folderId: 'others', app: 'livediagram', kind: 'canvas' }),
+        makeItem(2, { folderId: 'others', app: 'livedocuments', kind: 'document' }),
+        makeItem(3, { folderId: 'others', app: 'livedocuments', kind: 'document' }),
+        makeItem(4, { folderId: 'in', app: 'livedesign', kind: 'design' }),
+        makeItem(5),
+      ],
+    });
+  const narrowTo = async (...names: string[]) => {
+    fireEvent.click(screen.getByRole('button', { name: /^Which apps:/ }));
+    for (const name of names) fireEvent.click(await screen.findByRole('checkbox', { name }));
+  };
+
+  it("shows the other apps' logos on a folder with none of the chosen app's files, never the files", async () => {
+    render(
+      <Explorer
+        app="liveplanner"
+        client={othersOnly().client}
+        view={{ kind: 'all' }}
+        onNavigate={vi.fn()}
+        itemHref={(i) => `/p/${i.id}`}
+        onCreate={vi.fn()}
+        renderThumbnail={(item) => <i data-thumb={item.id} />}
+      />,
+    );
+    const card = (id: string) => document.querySelector(`[data-folder-card="${id}"]`)!;
+    await waitFor(() => expect(card('others').querySelector('[data-thumb]')).toBeTruthy());
+    expect(document.querySelector('[data-folder-elsewhere]')).toBeNull();
+    await narrowTo('liveplanner');
+    const logos = await waitFor(() =>
+      within(card('others') as HTMLElement).getByRole('img', {
+        name: 'In other apps: 2 documents and 1 canvas',
+      }),
+    );
+    expect(logos.getAttribute('data-folder-elsewhere')).toBe('livedocuments livediagram');
+    expect(card('others').querySelector('[data-folder-count]')!.textContent).toBe('No plans');
+    expect(card('others').querySelector('[data-prism-paper], [data-thumb]')).toBeNull();
+    // Counted through its subfolder, whose paper steps aside.
+    expect(
+      card('deep').querySelector('[data-folder-elsewhere]')!.getAttribute('data-folder-elsewhere'),
+    ).toBe('livedesign');
+    expect(card('deep').querySelector('[data-folder-count]')!.textContent).toBe('1 folder');
+    expect(card('deep').querySelector('[data-prism-paper]')).toBeNull();
+    // Nothing at all inside is still Empty.
+    expect(card('bare').querySelector('[data-folder-count]')!.textContent).toBe('Empty');
+    expect(card('bare').querySelector('[data-folder-elsewhere]')).toBeNull();
+  });
+
+  it('never previews an unchosen app’s files with several apps chosen', async () => {
+    render(
+      <Explorer
+        app="liveplanner"
+        client={othersOnly().client}
+        view={{ kind: 'all' }}
+        onNavigate={vi.fn()}
+        itemHref={(i) => `/p/${i.id}`}
+        onCreate={vi.fn()}
+        renderThumbnail={(item) => <i data-thumb={item.id} />}
+      />,
+    );
+    const thumbs = () =>
+      [...document.querySelectorAll('[data-folder-card="others"] [data-thumb]')].map((el) =>
+        el.getAttribute('data-thumb'),
+      );
+    await waitFor(() => expect(thumbs()).toHaveLength(3));
+    await narrowTo('liveplanner', 'livediagram');
+    await waitFor(() => expect(thumbs()).toEqual(['item-1']));
+    expect(
+      document.querySelector('[data-folder-card="deep"] [data-folder-elsewhere]'),
+    ).toBeTruthy();
+  });
+
+  it('says what an opened folder holds from other apps, and Show All Apps lists it', async () => {
+    const index = othersOnly();
+    render(
+      <Explorer
+        app="liveplanner"
+        client={index.client}
+        view={{ kind: 'folder', id: 'others' }}
+        onNavigate={vi.fn()}
+        itemHref={(i) => `/p/${i.id}`}
+        onCreate={vi.fn()}
+      />,
+    );
+    await waitFor(() => expect(document.querySelector('[data-item-card]')).toBeTruthy());
+    expect(index.count('folderPreviews')).toBe(0);
+    await narrowTo('liveplanner');
+    expect(await screen.findByText('No plans in this folder')).toBeTruthy();
+    expect(screen.getByText('It holds 2 documents and 1 canvas from other apps.')).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: 'Show All Apps' }));
+    await waitFor(() => expect(document.querySelector('[data-item-card]')).toBeTruthy());
+    expect(index.count('folderPreviews')).toBe(1);
+  });
+
+  it('keeps a row’s glyph filled and badges it with the other apps', async () => {
+    localStorage.setItem('liveworkspace:explorer-view-mode', 'details');
+    render(
+      <Explorer
+        app="liveplanner"
+        client={othersOnly().client}
+        view={{ kind: 'all' }}
+        onNavigate={vi.fn()}
+        itemHref={(i) => `/p/${i.id}`}
+        onCreate={vi.fn()}
+      />,
+    );
+    await waitFor(() => expect(document.querySelector('[data-folder-row="others"]')).toBeTruthy());
+    await narrowTo('liveplanner');
+    await waitFor(() =>
+      expect(
+        document
+          .querySelector('[data-folder-row="others"] [data-folder-apps]')
+          ?.getAttribute('aria-label'),
+      ).toBe('In other apps: 2 documents and 1 canvas'),
+    );
+    expect(
+      document.querySelector('[data-folder-row="others"] [data-folder-glyph="folder"]'),
+    ).toBeTruthy();
+    expect(
+      document.querySelector('[data-folder-row="bare"] [data-folder-glyph="empty"]'),
+    ).toBeTruthy();
   });
 
   it('narrows the Details Size cell too', async () => {

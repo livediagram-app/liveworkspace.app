@@ -897,10 +897,26 @@ one per folder), as `apps`: each app's live items in the folder and every folder
 
 **Narrowed to one app** (the header's Which apps on the app, Work Tracker 1681), a folder says only that app's: its
 count and Details Size count the app's items directly inside (in its kind's words, "2 folders · 1 plan"), its
-papers show the app's newest items, and its badges show the app's logo alone, counted through every folder inside;
-a folder with none of the app's items and no subfolder reads Empty. The cards ask the same previews with `app=`
+papers show the app's newest items, and its badges show the app's logo alone, counted through every folder inside. The cards ask the same previews with `app=`
 (still one request per 60 cards), and `apps` already spans every app, so the badges narrow from what the answer
 holds. Picking All Apps again asks the previews afresh, every app's.
+
+**Holding only other apps' files** (Work Tracker 2056): while apps are chosen, a folder with none of their items at any
+depth but with another app's is not empty, and never says so. "Empty" is kept for a folder with nothing in it at all,
+whichever apps are chosen.
+
+- **Its card** shows the logos of the apps with items inside, in a row where its papers would stand (40 px, 32 px on a
+  phone; four, three on a phone, then "+N"), most items first, counted through every folder inside. It never previews those files, and
+  its subfolders' papers step aside for the logos. The card is the plain surface, unlit, with no badge row on its
+  pocket, which reads "No plans" (the chosen app's word) or its folders ("2 folders"). A press on the logos opens the
+  folder; hovering, or a long press, names what is inside, and a screen reader hears "In other apps: 1 document and 3
+  canvases".
+- **Its row** (List and Details) keeps a filled or stacked glyph, in slate, with those apps' logos as its badges and the
+  same words.
+- **Opened**, it says "No plans in this folder" and what it holds from other apps, with a quiet **Show All Apps** link
+  under New that lists them; Home's Folder widget says the same in its own space. The page asks the folder's own preview for this, only once its list has come back empty.
+- **Several apps chosen**: the counts stay every app's (["Which apps, several at once"](#one-explorer-on-liveworkspaceapp)), but
+  a card's papers are only the chosen apps' items, and a folder with none of theirs shows the logos as above.
 
 #### The folder card: a prism folder
 
