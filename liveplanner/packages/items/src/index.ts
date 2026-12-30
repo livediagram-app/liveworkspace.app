@@ -87,6 +87,7 @@ export * from './views';
 export * from './person';
 export * from './item-history';
 export * from './catch-up';
+export * from './catch-up-chart';
 export * from './session-queue';
 export * from './session-tally';
 export * from './session-review';

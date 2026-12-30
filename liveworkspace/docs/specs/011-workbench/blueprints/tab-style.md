@@ -5,19 +5,19 @@ are cited as `TSn` ([DEFAULTS.md](DEFAULTS.md)). Paths are relative to the repos
 
 Scope, by file (all under `packages/workbench/src/components/dialogs/tab-style/`):
 
-| File                   | Role                                                                                                |
-| ---------------------- | --------------------------------------------------------------------------------------------------- |
-| `tab-style-profile.ts` | The profile's types, the shared copy and help map, `resolveTabStyleSurface`, `shownTabStyleView`    |
-| `TabStyleDialog.tsx`   | The controller: resolves the surface, holds the slide direction, eases the setters, picks the frame |
-| `TabStyleModal.tsx`    | Tab Style's frame: `TabStylePopover` in its modal kind, with Show Me and its tour stage             |
-| `TabStylePopover.tsx`  | The frame on its own: Portal, click-catcher or pass-through, hero header, popover or sheet, Escape  |
-| `StyleCard.tsx`        | The Style home's parts: `StyleCard` and `StyleShuffleHeading`                                       |
-| `useTabStyleAnchor.ts` | `tabStyleAnchor` and its hook: the popover's place, read once                                       |
-| `LooksHome.tsx`        | The home: the carousel and one `FineTuneRow` per panel the surface shows                            |
-| `LooksCarousel.tsx`    | The looks in pages of six, the Mashup card, the Seasonal toggle and the Finish filter               |
-| `FinishPanel.tsx`      | The four finish tiles over the product's preview                                                    |
-| `TextPanel.tsx`        | The preview, the typeface carousel and the Size of New Text control                                 |
-| `tab-style-fonts.ts`   | The typeface cards ("Editor default" first) and a tab font's name from the whole catalogue          |
+| File                   | Role                                                                                                  |
+| ---------------------- | ----------------------------------------------------------------------------------------------------- |
+| `tab-style-profile.ts` | The profile's types, the shared copy and help map, `resolveTabStyleSurface`, `shownTabStyleView`      |
+| `TabStyleDialog.tsx`   | The controller: resolves the surface, holds the slide direction, eases the setters, picks the frame   |
+| `TabStyleModal.tsx`    | Tab Style's frame: `TabStylePopover` in its modal kind, with Show Me and its tour stage               |
+| `TabStylePopover.tsx`  | The frame on its own: Portal, click-catcher or pass-through, hero header, popover or sheet, Escape    |
+| `StyleCard.tsx`        | The Style home's parts: `StyleCard` and `StyleShuffleHeading`                                         |
+| `useTabStyleAnchor.ts` | `tabStyleAnchor` and its hook: the popover's place, read as it opens and again before the first paint |
+| `LooksHome.tsx`        | The home: the carousel and one `FineTuneRow` per panel the surface shows                              |
+| `LooksCarousel.tsx`    | The looks in pages of six, the Mashup card, the Seasonal toggle and the Finish filter                 |
+| `FinishPanel.tsx`      | The four finish tiles over the product's preview                                                      |
+| `TextPanel.tsx`        | The preview, the typeface carousel and the Size of New Text control                                   |
+| `tab-style-fonts.ts`   | The typeface cards ("Editor default" first) and a tab font's name from the whole catalogue            |
 
 Each editor's door is `components/dialogs/CanvasThemeDialog.tsx` (`apps/live/…` in livedesign), rendering
 `<TabStyleDialog profile={TAB_STYLE_PROFILE} {...props} />`; its profile is `components/dialogs/tab-style-profile.tsx`.

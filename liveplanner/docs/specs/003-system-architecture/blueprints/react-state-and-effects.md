@@ -28,7 +28,7 @@ page) never suspends whole: its URL reads use an external store whose server sna
 | Site                                                                      | Reads                               | Becomes                                                                           |
 | ------------------------------------------------------------------------- | ----------------------------------- | --------------------------------------------------------------------------------- |
 | `apps/editor/app/new/page.tsx`                                            | `location.search`                   | read only in the create-on-mount effect and its handlers                          |
-| `TabStyleModal` (`useTabStyleAnchor`)                                     | `innerWidth`, a box                 | `use(browser())` before the state (read once as it opens)                         |
+| `TabStyleModal` (`useTabStyleAnchor`)                                     | `innerWidth`, a box                 | `use(browser())` before the state (read as it opens, again before first paint)    |
 | `useEditorDialogs`, `useEyeDropper`, `useShareLinks`, `useEditorViewport` | the URL, `EyeDropper`, `innerWidth` | `use(browser())` (`useShareLinks`: the guard goes; its URL is built in handlers)  |
 | `apps/editor/app/project/[id]/page.tsx`, `apps/editor/app/embed/page.tsx` | (the editor suspends)               | `<Suspense fallback={<OpeningScreen />}>`: the screen the prerender always showed |
 | `CardFinderPanel` (`finePointer`)                                         | `(pointer: fine)`                   | `useMediaQuery('(pointer: fine)')`                                                |

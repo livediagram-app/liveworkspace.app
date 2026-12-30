@@ -29,7 +29,7 @@ page) never suspends whole: its URL reads use an external store whose server sna
 | -------------------------------------------------------------------------- | ----------------------------------- | --------------------------------------------------------------------------------- |
 | `apps/editor/app/new/page.tsx` (`placedFromUrl`)                           | `location.search`                   | `useSyncExternalStore` (`placementParamsFromSearch`), like the bypass             |
 | `CommunityPublishedConfirmation`                                           | `location.origin`                   | `use(browser())`, then `window.location.origin`                                   |
-| `TabStyleModal` (`useTabStyleAnchor`)                                      | `innerWidth`, a box                 | `use(browser())` before the state (read once as it opens)                         |
+| `TabStyleModal` (`useTabStyleAnchor`)                                      | `innerWidth`, a box                 | `use(browser())` before the state (read as it opens, again before first paint)    |
 | `useEditorDialogs`, `useEyeDropper`, `useShareLinks`, `useEditorViewport`  | the URL, `EyeDropper`, `innerWidth` | `use(browser())` (`useShareLinks`: the guard goes; its URL is built in handlers)  |
 | `apps/editor/app/document/[id]/page.tsx`, `apps/editor/app/embed/page.tsx` | (the editor suspends)               | `<Suspense fallback={<OpeningScreen />}>`: the screen the prerender always showed |
 | `apps/editor/components/start/StartPanel.tsx` (search focus)               | `(pointer: fine)`                   | `window.matchMedia` in the mount effect that focuses the search box               |
