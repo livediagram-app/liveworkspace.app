@@ -8,9 +8,6 @@ import { track } from '@/lib/telemetry';
 export const useImageSearch = createImageSearch({
   track,
   // The pipeline's browser half is DOM-heavy; load it on first pick.
-  openImportSession: async ({ ownerId, itemId }) =>
-    (await import('@/lib/import-images/browser')).createBrowserImportImageSession({
-      ownerId,
-      designId: itemId,
-    }),
+  openImportSession: (ids) =>
+    import('@/lib/import-images/browser').then((m) => m.createBrowserImportImageSession(ids)),
 });

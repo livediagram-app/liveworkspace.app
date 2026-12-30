@@ -2,25 +2,13 @@
 // "Interfaces and contracts"): the editors' one session (@liveworkspace/workbench/lib/import-images/browser), wired to this editor's api
 // and offline store.
 import { createImportImageSessions } from '@liveworkspace/workbench/lib/import-images/browser';
-import type { WasmWebpEncode } from '@liveworkspace/workbench/lib/import-images/webp';
 import { apiUploadImage } from '../api/images';
 import { isOfflineIdSync } from '../offline/offline-store';
 
-const createSession = createImportImageSessions({
+/** One session per import; `offline` states it outright where there is no open item to ask. */
+export const createBrowserImportImageSession = createImportImageSessions({
   apiUploadImage,
   isOfflineIdSync,
   // libwebp as WASM: its own chunk and .wasm asset, fetched only when a canvas cannot encode WebP itself.
-  loadWebpWasm: async () => (await import('@jsquash/webp/encode')).default as WasmWebpEncode,
+  loadWebpWasm: () => import('@jsquash/webp/encode'),
 });
-
-/** One session per import; `offline` states it outright where there is no open design to ask. */
-export function createBrowserImportImageSession({
-  designId,
-  ...rest
-}: {
-  ownerId: string;
-  designId: string | null;
-  offline?: boolean;
-}) {
-  return createSession({ itemId: designId, ...rest });
-}

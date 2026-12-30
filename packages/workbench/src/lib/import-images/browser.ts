@@ -22,8 +22,10 @@ export function createImportImageSessions({
   apiUploadImage,
   isOfflineIdSync,
   loadWebpWasm,
-}: ImageUploadDeps & { loadWebpWasm: () => Promise<WasmWebpEncode> }) {
-  const codec = createBrowserImageCodec({ loadWebpWasm });
+}: ImageUploadDeps & { loadWebpWasm: () => Promise<{ default: unknown }> }) {
+  const codec = createBrowserImageCodec({
+    loadWebpWasm: async () => (await loadWebpWasm()).default as WasmWebpEncode,
+  });
   return function createBrowserImportImageSession({
     ownerId,
     itemId,
