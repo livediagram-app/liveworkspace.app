@@ -4,6 +4,7 @@ import {
   afterTabMade,
   answerFixable,
   failureWords,
+  SIGN_IN_NOT_CONFIGURED_WORDS,
   TOOL_RESULT_MAX_CHARS,
   errorResult,
   isErrorResult,
@@ -178,6 +179,15 @@ describe('answerFixable', () => {
     ).rejects.toThrow(
       'The service behind this tool did not finish the call (HTTP 500). Try again in a moment.',
     );
+  });
+
+  it('says an api that can’t check sign-ins is not worth a retry', () => {
+    const unset = Object.assign(new Error('api 503'), {
+      status: 503,
+      code: 'sign_in_not_configured',
+    });
+    expect(failureWords(unset)).toBe(SIGN_IN_NOT_CONFIGURED_WORDS);
+    expect(SIGN_IN_NOT_CONFIGURED_WORDS).not.toContain('Try again');
   });
 
   it('words a thrown value that is not an Error', async () => {
