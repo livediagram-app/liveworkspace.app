@@ -2,9 +2,13 @@
 // type, such as element-model's ArrowElementOf<Link>, comes out of ts-json-schema-generator as a definition keyed
 // `ArrowElementOf<ElementLink>`, with the product's alias (ArrowElement) only a $ref to it. OpenAPI forbids `<` and
 // `>` in a component key, so each generic instance is folded into the first alias that names it, and every ref to
-// it points at that alias. Plain JavaScript, so the generators run it on any Node.
+// it points at that alias. An instance over a type nothing exports (a product's own item link) that no alias in reach
+// names comes out as `ShapeElement<alias-123-4-5>`: it takes the generic's own name. Plain JavaScript, so the generators run it on any Node.
 
 const PREFIX = '#/definitions/';
+
+// The generator's key for a generic over a type it has no name for.
+const UNNAMED_INSTANCE = /^(\w+)<alias-[\d-]+>$/;
 
 const targetOf = (ref) => decodeURIComponent(ref.slice(PREFIX.length));
 
@@ -31,8 +35,14 @@ export function inlineGenericAliases(definitions) {
       rename.set(target, name);
   }
   const out = { ...definitions };
+  for (const target of Object.keys(definitions)) {
+    const base = rename.has(target) ? undefined : UNNAMED_INSTANCE.exec(target)?.[1];
+    if (!base || base in out) continue;
+    rename.set(target, base);
+    out[base] = {};
+  }
   for (const [target, name] of rename) {
-    const { description } = definitions[name];
+    const description = definitions[name]?.description;
     out[name] = description ? { ...definitions[target], description } : definitions[target];
     delete out[target];
   }
