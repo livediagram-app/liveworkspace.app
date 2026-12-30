@@ -36,7 +36,10 @@ const pageList = (site: Site) =>
 
 export function pageOf(site: Site, ref: SitePageRef | undefined, added: Added): SitePage {
   if (ref === undefined || ref === '')
-    throw new SiteRefused('invalid_change', 'Name the page: its id, route, place or title.');
+    throw new SiteRefused(
+      'invalid_change',
+      `Name the page: its id, route, place or title. Pages: ${pageList(site)}.`,
+    );
   const text = String(ref).trim();
   const id = text === NEW_REF ? added.page : null;
   if (text === NEW_REF && !id)
@@ -52,6 +55,12 @@ export function pageOf(site: Site, ref: SitePageRef | undefined, added: Added): 
       `No page "${text}" on this site. Pages: ${pageList(site)}.`,
     );
   return hit;
+}
+
+/** `add_section`'s page: the one named, or the site's only page. A site of several never has one guessed. */
+export function pageToAddOn(site: Site, ref: SitePageRef | undefined, added: Added): SitePage {
+  const named = ref ?? '';
+  return named === '' && site.pages.length === 1 ? site.pages[0]! : pageOf(site, named, added);
 }
 
 const sectionLine = (site: Site, s: SiteSection) => {
