@@ -1277,7 +1277,11 @@
     "./hooks/embed/useWorkbenchRenewal": "./src/hooks/embed/useWorkbenchRenewal.ts",
     "./hooks/embed/useWorkspaceNavigation": "./src/hooks/embed/useWorkspaceNavigation.ts",
     "./hooks/embed/useWorkspacePlaceMessages": "./src/hooks/embed/useWorkspacePlaceMessages.ts",
-    "./components/embed/WorkbenchStatus": "./src/components/embed/WorkbenchStatus.tsx"
+    "./components/embed/WorkbenchStatus": "./src/components/embed/WorkbenchStatus.tsx",
+    "./lib/chart-csv": "./src/lib/chart-csv.ts",
+    "./lib/export-fonts": "./src/lib/export-fonts.ts",
+    "./lib/agent-presence-rows": "./src/lib/agent-presence-rows.ts",
+    "./lib/testing/globals-css": "./src/lib/testing/globals-css.ts"
   },
   "scripts": {
     "lint": "oxlint",

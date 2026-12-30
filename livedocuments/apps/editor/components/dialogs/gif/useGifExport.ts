@@ -10,7 +10,7 @@ import {
 } from '@livedocuments/document';
 import { pageWritingFonts } from '@/lib/article/article-export';
 import { downloadBlob } from '@liveworkspace/workbench/lib/download-blob';
-import { embeddedFontFaceCss } from '@/lib/export-fonts';
+import { embeddedFontFaceCss } from '@liveworkspace/workbench/lib/export-fonts';
 import { exportPageLabel, type PageScope } from '@/lib/export-pages';
 import { sanitizeFilename } from '@liveworkspace/model-core/file-name';
 import { estimateGifBytes, GIF_ESTIMATE_DELAY_MS } from '@/lib/gif-export/gif-estimate';

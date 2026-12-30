@@ -44,7 +44,7 @@ import { drawBoxed } from './export-tab-canvas-draw';
 import { EXPORT_PAPER, exportPageDesignSvg, pageExportFrame } from './export-page';
 import { exportChartInk } from './export-chart-ink';
 import { paintMotionFrame } from './page-motion-canvas';
-import { embeddedFontFaceCss } from './export-fonts';
+import { embeddedFontFaceCss } from '@liveworkspace/workbench/lib/export-fonts';
 import { pageRulingOf, pageWriting } from './article/article-export';
 import { drawArticleOps } from './article/article-draw';
 import {

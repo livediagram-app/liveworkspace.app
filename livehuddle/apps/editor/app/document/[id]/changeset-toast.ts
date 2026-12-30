@@ -1,6 +1,6 @@
 import { CHANGESET_TOAST_COALESCE_MS, type ChangesetRoomOp } from '@livehuddle/api-schema';
 import { changesetAuthorName } from '@liveworkspace/workbench/lib/changeset-unseen';
-import { agentRowName } from '@/lib/agent-presence-rows';
+import { agentRowName } from '@liveworkspace/workbench/lib/agent-presence-rows';
 
 // The toast one person's (or one agent's) burst of changesets raises
 // (docs/specs/024-agents/blueprints/agent-changesets.md "The editor", "Presentation and UX"). Pure:

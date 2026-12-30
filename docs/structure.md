@@ -658,6 +658,10 @@ Each step is its own PR, and both products build and pass their tests after ever
      `components/image-search/GalleryImageButton`. Then the workbench page (`lib/embed`, `hooks/embed`,
      `components/embed/WorkbenchStatus`): its phases, handshake, renewal, port, session calls, client confinement and
      the workspace frame's places and navigation, each a factory an editor binds to its own messages and item noun.
+     Then `lib/chart-csv`, `lib/export-fonts` (`createFontEmbedder`; livedesign adds its display faces) and
+     `lib/agent-presence-rows`, and one copy of the tests the editors repeated over shared code (the popovers and
+     panels, the roster, relative times, the phone query). What an editor's `app/globals.css` must hold for that code
+     is one check, `lib/testing/globals-css`, run over each editor's own file.
      livehuddle keeps its floating toolbar (it steers clear of a fresh
      duplicate) and its canvas theme context (its themes hold a floor the shared type does not).
 5. **`api-core`** out of the two `apps/api` Workers.

@@ -4,7 +4,7 @@
 
 import { exportFontIds, type LaidOutPage, type PageRect, type Tab } from '@liveknowledge/document';
 import { renderTabToCanvas, type ImageExportOpts } from '../export-tab';
-import { embeddedFontFaceCss } from '../export-fonts';
+import { embeddedFontFaceCss } from '@liveworkspace/workbench/lib/export-fonts';
 
 /** What an office export draws its pictures with. */
 export type PageDrawer = {

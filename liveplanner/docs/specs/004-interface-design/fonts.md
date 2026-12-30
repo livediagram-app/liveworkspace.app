@@ -286,7 +286,7 @@ SVG / PDF paint the same typeface the canvas did.
   hands it to the emitters on `ExportLabel.fontFamily`; the wrap measurement
   uses it too, or a wide face breaks at the wrong words.
 - **A downloaded file carries the bytes.** `embeddedFontFaceCss`
-  (`apps/editor/lib/export-fonts.ts`) fetches the Latin subsets of the faces the
+  (`../packages/workbench/src/lib/export-fonts.ts`) fetches the Latin subsets of the faces the
   tab actually used and inlines them as base64 `@font-face` rules. This is not
   belt-and-braces: the PNG path rasterises element fragments through an
   `<img>`, which blocks external resources outright, so a referenced font

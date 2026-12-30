@@ -23,7 +23,7 @@ import { ITEM_ARCHIVED_CLOSE } from '@liveworkspace/api-schema/room-wire';
 import { reloadAfterRevert } from '@liveworkspace/snapshots/client';
 import { isCollabKey } from '@liveworkspace/api-schema/collab-key';
 import { noteRoomTime, opForTheWire } from '@livehuddle/document';
-import { splitPresenceFrame } from '../agent-presence-rows';
+import { splitPresenceFrame } from '@liveworkspace/workbench/lib/agent-presence-rows';
 import { ensureCollabSecret } from '../local-identity';
 import { noteServerBuild, noteServerFormat } from '@liveworkspace/workbench/lib/server-release';
 import { startEditorTiming } from '../timing';

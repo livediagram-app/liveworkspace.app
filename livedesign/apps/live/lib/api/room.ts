@@ -23,7 +23,7 @@ import {
   type RoomClientWire,
   type RoomConnectOptions,
 } from '@liveworkspace/workbench/lib/room-client';
-import { splitPresenceFrame } from '../agent-presence-rows';
+import { splitPresenceFrame } from '@liveworkspace/workbench/lib/agent-presence-rows';
 import { noteServerBuild, noteServerFormat } from '@liveworkspace/workbench/lib/server-release';
 import { startEditorTiming } from '../timing';
 import { wsUrl } from './core';
