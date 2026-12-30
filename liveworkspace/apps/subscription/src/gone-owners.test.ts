@@ -68,7 +68,6 @@ async function pays(
   const team = !owner.startsWith('p:');
   await writeSubscriptionStatement(db.env.SUBSCRIPTION_DB, {
     ...rowOf(owner as never, NOW),
-    tier: team ? 'team' : 'pro',
     provider: 'stripe',
     provider_ref: id,
     ...patch,
@@ -76,7 +75,6 @@ async function pays(
   stripe.put(
     stripeSub(owner as never, NOW, {
       id,
-      price: team ? 'price_team' : 'price_pro',
       quantity: team ? 3 : 1,
       ...at,
     }),
@@ -204,7 +202,7 @@ describe('the sweep', () => {
   });
 
   it('ends the row of one the sync no longer writes, once cancelled', async () => {
-    await pays('p:user_gone', 'sub_1', {}, { price: 'price_old' });
+    await pays('p:user_gone', 'sub_1', {}, { price: 'price_unknown' });
     standings = { 'p:user_gone': 'gone' };
     expect(await sweep()).toBe(1);
     expect(cancels()).toEqual(['sub_1']);
@@ -229,10 +227,7 @@ describe('the sweep', () => {
     const mirror = { provider: 'organisation', provider_ref: 'o:org_1' };
     await pays('o:org_1', 'sub_o');
     for (const team of ['t:team_1', 't:team_2'] as const)
-      await writeSubscriptionStatement(
-        db.env.SUBSCRIPTION_DB,
-        rowOf(team, NOW, { ...mirror, tier: 'team' }),
-      ).run();
+      await writeSubscriptionStatement(db.env.SUBSCRIPTION_DB, rowOf(team, NOW, mirror)).run();
     standings = { 't:team_1': 'gone' };
     expect(await sweep()).toBe(1);
     expect(stripe.state.calls).toEqual([]);
@@ -298,9 +293,7 @@ describe('the sweep', () => {
 
 describe('a checkout paid after the owner went', () => {
   const paid = async (owner: PayerScope) => {
-    stripe.put(stripeSub(owner as never, NOW, { id: 'sub_9', price: 'price_team', quantity: 3 }));
-    if (owner.startsWith('p:'))
-      stripe.state.subscriptions.get('sub_9')!.items.data[0]!.price.id = 'price_pro';
+    stripe.put(stripeSub(owner as never, NOW, { id: 'sub_9', quantity: 3 }));
     const event = { type: 'checkout.session.completed', object: { subscription: 'sub_9' } };
     return handleStripeWebhook(
       new Request(`${BASE}/stripe/webhook`, await webhookInit(event, NOW)),

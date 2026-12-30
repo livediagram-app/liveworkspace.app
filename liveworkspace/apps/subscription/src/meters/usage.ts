@@ -1,10 +1,9 @@
 // What several owners have used of every limit, read together (subscription.md "What people see"): this month's
-// spend, what each holds of every gauge, and what all their items hold of each standing count. One
-// batch for all the owners, never a read per owner. What media holds for them is media's to say (src/media-usage.ts).
+// spend, and what each holds of every gauge. One batch
+//  for all the owners, never a read per owner. What media holds for them is media's to say (src/media-usage.ts).
 
 import {
   isGauge,
-  isItemMeter,
   isSpendMeter,
   monthKey,
   type OwnerScope,
@@ -44,13 +43,6 @@ function statements(
          GROUP BY owner, gauge`,
       )
       .bind(...owners),
-    // An owner's standing counts: the sum over every item they own.
-    db
-      .prepare(
-        `SELECT owner, meter, SUM(used) AS used FROM item_usage
-         WHERE owner IN (${marks}) GROUP BY owner, meter`,
-      )
-      .bind(...owners),
   ];
 }
 
@@ -70,7 +62,7 @@ export async function readOwners(
   };
   const unique = [...new Set(owners)];
   for (let at = 0; at < unique.length; at += OWNERS_PER_BATCH) {
-    const [subscriptions, spent, counted, items, ...rest] = await db.batch([
+    const [subscriptions, spent, counted, ...rest] = await db.batch([
       ...statements(db, unique.slice(at, at + OWNERS_PER_BATCH), now),
       ...(at === 0 ? beside : []),
     ]);
@@ -82,9 +74,6 @@ export async function readOwners(
     }
     for (const row of counted!.results as Counted[]) {
       if (isGauge(row.meter)) usageOf(row.owner)[row.meter] = { used: row.used };
-    }
-    for (const row of items!.results as Counted[]) {
-      if (isItemMeter(row.meter)) usageOf(row.owner)[row.meter] = { used: row.used };
     }
   }
   return read;

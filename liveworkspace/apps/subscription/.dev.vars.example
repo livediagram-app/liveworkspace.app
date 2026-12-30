@@ -10,7 +10,7 @@ BILLING_PROVIDER=mock
 # STRIPE_SECRET_KEY=
 # STRIPE_WEBHOOK_SECRET=
 # STRIPE_PRICE_PRO=
-# STRIPE_PRICE_TEAM=
+# STRIPE_PRICE_LEGACY=
 # STRIPE_PORTAL_CONFIGURATION=
 # Where the mock checkout and portal pages live: the local site.
 SITE_ORIGIN=http://localhost:3000
@@ -28,12 +28,12 @@ SUBSCRIPTION_KEY_LIVEWORKSPACE=dev-liveworkspace-subscription-key
 ACCOUNTS_URL=http://localhost:3000
 INDEX_AUDIENCES=http://localhost/api
 # A team's seats are its joined members, asked of accounts with an OAuth client (src/seats.ts). Locally this borrows
-# liveplanner's fixed local client (liveworkspace/apps/accounts/scripts/local-clients.ts); without it seats are 3.
+# liveplanner's fixed local client (liveworkspace/apps/accounts/scripts/local-clients.ts); without it seats are 1.
 ACCOUNTS_CLIENT_ID=local-liveplanner
 ACCOUNTS_CLIENT_SECRET=local-liveplanner-client-secret
 # Development only, off unless set: lowers Free's limits so each one can be met by hand (src/dev-limits.ts).
 # Uncomment it to try a limit; left as is, a local run shows Free's real figures.
-# DEV_FREE_LIMITS='{"automationRunsPerMonth":5,"automationRules":3,"emailToBoardPerMonth":3,"formResponsesPerMonth":3,"aiCreditsPerMonth":3,"callMinutesPerMonth":5,"walkthroughsStored":2}'
+# DEV_FREE_LIMITS='{"automationRunsPerMonth":5,"emailToBoardPerMonth":3,"formResponsesPerMonth":3,"aiCreditsPerMonth":3,"callMinutesPerMonth":5,"walkthroughsStored":2}'
 # Media, asked what each owner holds (Image Storage, Walkthroughs Stored) when a person reads their usage
 # (src/media-usage.ts), with SUBSCRIPTION_KEY_LIVEWORKSPACE above, which is media's SUBSCRIPTION_KEY.
 MEDIA_URL=http://localhost:8792/api/media
