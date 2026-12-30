@@ -289,6 +289,8 @@ storage ([When a request fails](../../../../liveworkspace/docs/specs/002-archite
   crash; the editor's picture read reports it instead ([Telemetry](../017-telemetry/telemetry.md)).
 - liveworkspace out of reach while checking a token or a workbench session stays `503 accounts_unavailable`, with
   the same `Retry-After`.
+- An api with no accounts client set (`ACCOUNTS_URL`, `ACCOUNTS_CLIENT_ID`, `ACCOUNTS_CLIENT_SECRET`) can't check an API
+  token, so it answers one `503 sign_in_not_configured`, never `401 invalid_token`.
 - Neither body echoes the error's text. The route words never carry an id. Every answer carries the CORS headers and
   the server release signal, as any other does.
 

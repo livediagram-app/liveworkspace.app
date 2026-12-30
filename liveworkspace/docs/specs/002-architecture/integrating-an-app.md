@@ -190,9 +190,10 @@ invitations match on.
 
 An API token (`lwt_…`) is checked at liveworkspace, never by the app: `@liveworkspace/auth-client/api-tokens`
 holds the whole of it over the Worker's `ACCOUNTS_URL`, `ACCOUNTS_CLIENT_ID` and `ACCOUNTS_CLIENT_SECRET`.
-`resolveApiToken(env, token)` answers the account behind a token (null when liveworkspace doesn't know it, or
-on a guest-only deployment), remembering each answer for a minute per isolate, and throws
-`AccountsUnavailable` when liveworkspace can't answer, so the route answers 503. `mintApiToken` makes one for an
+`resolveApiToken(env, token)` answers the account behind a token (null when liveworkspace doesn't know it),
+remembering each answer for a minute per isolate, and throws `AccountsUnavailable` when liveworkspace can't answer, so
+the route answers 503. With any of the three unset it throws `AccountsNotConfigured`, answered
+`503 sign_in_not_configured`: the app can't tell a good token from a bad one, so it never calls one bad. `mintApiToken` makes one for an
 AI tool being connected and `revokePresentedToken` ends the one presented. `accountCredentials(env)` is the
 client those calls use. Each product's api re-exports the module at `src/db/api-tokens.ts`.
 
@@ -234,6 +235,22 @@ scripts) that exports `createMcpApp` with no authorization server of its own, an
 `TELEMETRY_KEY`), its entry in the one MCP's `apps.ts` and its tools' recorded copy for the eval. The app's api reports
 the one MCP as its `OAUTH_ISSUER` (`https://mcp.liveworkspace.app`, staging `https://mcp-staging.liveworkspace.app`), so its CLI signs
 in there; the app has no consent or device page of its own ([the app MCPs fold in](../021-mcp/mcp.md#the-app-mcps-fold-in)).
+
+### Before the app is offered at the approval page
+
+The approval page offers every app the MCP serves, so an app joins `apps.ts` only once its api can check a token **in
+production as well as staging**. Four settings on the app's api do that, set per environment: `ACCOUNTS_URL`,
+`ACCOUNTS_CLIENT_ID`, `ACCOUNTS_CLIENT_SECRET` and `API_RESOURCE`. Staging having them says nothing of production. Check
+each environment, from the app's `apps/api`:
+
+1. **The names are there:** `corepack pnpm exec wrangler secret list` (production) and the same with `--env staging` each
+   list all four. It prints names, never values.
+2. **Sign-in starts:** `curl -s -o /dev/null -w '%{http_code} %{redirect_url}\n' https://www.<app>.app/api/auth/sign-in`
+   (and `https://staging.<app>.app/...`) answers a 302 to the accounts site. A 404 (`sign_in_not_configured`) means one of
+   the four is missing.
+
+Without them the app's calls fail through the MCP while the other apps answer
+([One app refusing](../021-mcp/mcp.md#one-app-refusing)).
 
 ## Telemetry
 

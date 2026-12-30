@@ -143,8 +143,8 @@ An app's tools reach its api over this Worker's service binding to that api. An 
 the old tool names in its guidance and refusals rewritten, never in what a person wrote. A tool call the app's MCP
 answers with a JSON-RPC error comes back as a tool error (`isError`) in the app's own words, so the assistant can
 correct the call; only a tool name this server doesn't have is a protocol error, and only a failure to reach the app
-answers "try again". A refused token (401 from any app) makes the whole request answer 401 with the sign-in
-challenge, and ends the connection's sign-in, so its refresh token stops too.
+answers "try again". An app that refuses the token (its 401) ends the connection only when liveworkspace refuses it
+too ([One app refusing](#one-app-refusing)).
 
 The core verbs map to each app's existing tools: `find_items` to `find_documents`, `find_projects` or
 `find_designs` (or `list_trash` with `where: "trash"`, which takes no query: the one MCP keeps the items whose name
@@ -315,6 +315,7 @@ AI tool:
   `GET /api/tokens/current`, kept a minute per isolate), so a token revoked in Settings stops `initialize` and
   `tools/list` within a minute, not just tool calls. liveworkspace out of reach lets the request on; the app call
   then judges.
+- **An app's 401** is checked with liveworkspace before it ends anything ([One app refusing](#one-app-refusing)).
 - **Refresh.** `grant_type=refresh_token` with the client's `client_id` answers a new access token and a new
   refresh token; the old refresh token is spent. Presenting a spent refresh token ends the whole sign-in: the
   refresh chain and every access token from it stop (they are checked against the chain's record on every request),
@@ -326,6 +327,34 @@ AI tool:
   sign-in's id, so a spent one needs no record of its own to be caught.
 - **The CLIs are unchanged.** A built-in client (`<app>-cli`) calls its app's api, not this server, so it still gets
   the account token itself, as every CLI version expects.
+
+### One app refusing
+
+An app answers 401 to a good token when the fault is its own, such as an api with no accounts client set. One app's
+fault never signs the person out of the others, and a dead token is never kept alive:
+
+- **The recheck.** On an app's 401 the server asks liveworkspace again whether the token is live, afresh: not from the
+  answer it kept for a minute, nor from the one the api it asks kept, since either may be from before a revoke. One
+  recheck a request at most, however many apps refuse, and its answer replaces the kept one.
+- **Live: that app's own failure.** Only a clear yes counts. The request goes on and the sign-in stays. A tool call for
+  that app is a tool error in words: which app couldn't be reached, that the others still work, and that signing in
+  again won't help. `find_items` across the apps names it in `failed` beside the others' items; the lists of tools,
+  prompts and resources leave it out; a prompt or tool that isn't found while an app is left out says which app that
+  was; a prompt or resource read of its own is a protocol error in the same words. A warning in the log names the app,
+  never the token.
+- **Anything else: the token is refused.** liveworkspace's own 401, an error, no answer in 5 seconds, or no way to ask
+  it: the whole request answers 401 with the sign-in challenge, and the connection's sign-in ends, so its refresh token
+  stops too.
+- **When the app is livediagram.** The recheck asks livediagram's api, so its answer is judged like any other: a 401
+  there is a refused token, for livediagram's own calls and for every app's. An api with no accounts client answers 503,
+  not 401 ([below](#an-app-that-cant-check-tokens)), so a livediagram set up wrongly takes only itself down: the check
+  before a request lets it on, livediagram's calls fail by name and the other apps answer. While it lasts, a 401 from
+  another app can't be shown to be that app's fault, so it ends the sign-in.
+
+#### An app that can't check tokens
+
+An app api with `ACCOUNTS_URL`, `ACCOUNTS_CLIENT_ID` or `ACCOUNTS_CLIENT_SECRET` unset can say nothing about a token, so
+it answers `503 sign_in_not_configured`, not 401. The call is that app's failure in the words above, with no recheck.
 
 ### Existing connections
 

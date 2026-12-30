@@ -19,6 +19,7 @@ Derived from [mcp.md](../mcp.md). The spec decides; this file adds engineering p
 | `apps/mcp/src/old-hosts.ts`             | `mcp.<app>.app` on this Worker: `/mcp` passed through to that app's own package, the sign-in refusals that point here                                                                          |
 | `apps/mcp/src/server.ts`                | The per-request `McpServer`: low-level `tools/list` and `tools/call` handlers, the instructions                                                                                                |
 | `apps/mcp/src/bearer.ts`                | The Bearer a request carries, resolved to the account token behind it: this server's `lwm_` (audience, chain), an account token in the move-over window, liveworkspace's check; `refusedToken` |
+| `apps/mcp/src/app-refusal.ts`           | Who a request calls the apps as, and the one judge of an app's 401: `TokenRefused` or `AppUnavailable`, and their words                                                                        |
 | `apps/mcp/src/grants.ts`                | Per-app consent: `keepGrant` on `/oauth/complete`, `grantOf` per request: the allowed apps and those never offered (a failed read throws; the entry answers 503); `refusalWords`               |
 | `apps/mcp/src/oauth.ts`, `listing.ts`   | The authorization server's configuration (consent on liveworkspace.app, the one CLI and each app's as built-in clients); serverInfo                                                            |
 | `<app>/apps/mcp/src/index.ts`           | Each app's MCP package: `createMcpApp` with no authorization server of its own, imported by `apps/mcp/src/app-workers.ts`                                                                      |
@@ -70,8 +71,12 @@ this request's `ExecutionContext`), `Authorization: Bearer <the account token th
 client's `lwm_`; the request handed to mcp-kit's app carries the same, so a handshake's client name is kept by the
 account token and found by every app),
 `Accept: application/json, text/event-stream`, a bare JSON-RPC `tools/list` or `tools/call` (each app's MCP is
-stateless, so no `initialize` first). A 401 throws `TokenRefused`, which marks the request refused; the entry then
-answers `401 invalid_token` with `bearerChallenge(origin, true)`. Any other failure is a tool error in words, or, in
+stateless, so no `initialize` first). A 401 is judged in one place, `caller.refusedBy(app)` (`app-refusal.ts`, one per
+request), for `appRpc` and for `view_image`'s picture read: `liveNow` (`bearer.ts`) asks liveworkspace once a request,
+and the answer is `AppUnavailable` (live: that app's failure, `unreachableWords`) or `TokenRefused` (anything else),
+which marks the request refused; the entry then answers `401 invalid_token` with `bearerChallenge(origin, true)`. A tool
+error that is mcp-kit's `SIGN_IN_NOT_CONFIGURED_WORDS` (the api's `503 sign_in_not_configured`) is `AppUnavailable` too,
+with no recheck. Any other failure is a tool error in words, or, in
 `find_items`, that app's entry in `failed`.
 
 ## Tokens
@@ -90,8 +95,13 @@ answers `401 invalid_token` with `bearerChallenge(origin, true)`. Any other fail
 
 Order on `/mcp` (`one-mcp.ts`): the URL-token refusal and no-token challenge stay mcp-kit's; with a token,
 `resolveBearer` runs before mcp-kit's app (so before `initialize`), and a refusal is `401 invalid_token` with
-`bearerChallenge(origin, true)` (on an old address, `movedChallenge`). An app's 401 later in the request ends the
-sign-in (`revokeSignIn`) as well as answering 401.
+`bearerChallenge(origin, true)` (on an old address, `movedChallenge`). `TokenRefused` later in the request ends the
+sign-in (`revokeSignIn`) as well as answering 401; `AppUnavailable` does neither.
+
+The recheck (`liveNow`) is the account token check with `Cache-Control: no-cache`, past this isolate's kept answer, and
+a 5 second limit. livediagram's api reads that header on `GET /api/tokens/current` alone (`asksAfresh`,
+`@liveworkspace/api-kit/bearer-credentials`) and asks accounts past its own minute. Only a 200 is live; a 200 or a 401
+replaces the kept answer.
 
 Token endpoint: `authorization_code` for a built-in client answers the account token (unchanged); for any other
 client `issueTokens` (an optional `resource` must be `<origin>/mcp`, query ignored, else `invalid_target`).
@@ -144,8 +154,8 @@ Prompts, resources and guidance (mcp.md "Nothing an app's MCP offers is lost"): 
 `resources/list`, `resources/templates/list` and `resources/read` go to each allowed app over the same JSON-RPC
 (`appRpc`), an app without them left out; `promptName` swaps the item word for the noun; a resource goes to the app
 whose name its URI's scheme or `ui://` host is. An app's JSON-RPC refusal of `prompts/get` or `resources/read`
-(`AppRpcError`) is passed on with its own code (a missing prompt argument stays `-32602`), and a refused token there
-answers 401 as a listing does. `appGuide` sends `initialize` and keeps the instructions per isolate 10 minutes.
+(`AppRpcError`) is passed on with its own code (a missing prompt argument stays `-32602`), a refused token there
+answers 401 as a listing does, and an `AppUnavailable` is `-32603` in its words. `appGuide` sends `initialize` and keeps the instructions per isolate 10 minutes.
 
 `create_item` defaults: deck `blank-slide-deck`, article `blank-article`, infographic `blank-infographic`, plan
 `kanban`; any other kind with no template gets one blank tab (`tabs: [{ elements: [] }]`); a knowledgebase takes
@@ -168,8 +178,8 @@ renderer (`@liveworkspace/render-png/worker`, loaded on the first shrink only).
 | `VIEW_IMAGE_SHRINK_MAX_BYTES`  | 8 MB         | The file goes into the SVG as base64 and into resvg's memory again; safe range 4 to 10                             |
 
 Order: arguments (unknown keys, `picture` parsed by `parsePictureAddress`, the app from `ref`, else `kind`, else the
-link's host naming an app; the item from `ref`, else the link's `d`/`p`); the app allowed; the read. 401 throws
-`TokenRefused`; 404 (and 400, 403) is refused in words; 503 is "pictures aren't available"; any other status, or a
+link's host naming an app; the item from `ref`, else the link's `d`/`p`); the app allowed; the read. 401 is judged as
+any app's is (`caller.refusedBy`); 404 (and 400, 403) is refused in words; 503 is "pictures aren't available"; any other status, or a
 body past the read cap, is "couldn't read". The type is sniffed from the bytes (`sniffImageType`; a PDF is refused),
 the size read from its header (`imageDimensions`). A picture the renderer can't draw (resvg returns no pixels) falls
 to the as-stored rule. Logs: `[mcp] view_image` with `{ app, outcome, bytes, width, height, sent }`, never the id's
@@ -197,6 +207,7 @@ item or the token.
 | `apps/mcp/src/grants.test.ts`                      | The apps served are the list the consent page offers; a grant's record, the older kind too, never widens; cleared told from never offered                                                                                                                                                                                   |
 | `apps/site/components/account/McpConsent.test.tsx` | The page offers every app served, ticked, in production's build too; the CLIs get no list                                                                                                                                                                                                                                   |
 | `apps/mcp/src/router.test.ts`                      | Listing both ways, routing as the person, rewritten answers, every core verb's mapping, an app down, an app's JSON-RPC refusal as a tool error, 401s, per-app consent; each app's old address passes its own tool names, texts and instructions through                                                                     |
+| `apps/mcp/src/app-refusal.test.ts`                 | One app refusing a live token, and a token really revoked, on every path; one recheck a request; no clear yes; livediagram refusing; livesites's own package over an api with no accounts client                                                                                                                            |
 | `apps/mcp/src/view-image.test.ts`                  | `view_image` end to end through the Worker entry: owner, shared Viewer, no access and a trashed item's 404 from the route, a link with its item, a ref and link that disagree, an app not allowed, a big PNG drawn to 1600 px, steps under the cap, a WebP sent as stored or refused past the cap, `original`, a PDF, a 401 |
 | `packages/media/src/picture-address.test.ts`       | Ids, links, paths, the item parameter, refusals of other paths and bad escapes                                                                                                                                                                                                                                              |
 | `apps/mcp/src/claude-plugin.test.ts`               | The Claude plugin folder (`liveworkspace/claude-plugin`, [claude-plugin.md](../claude-plugin.md)): its manifest, its one MCP entry at the listing's URL, each skill's front matter, every tool name and resource it mentions still served, README and LICENSE, and nothing private or unsafe in the folder                  |
