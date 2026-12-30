@@ -39,6 +39,7 @@ import {
   type UpdateFolderInput,
 } from '@liveworkspace/index-client';
 import { trashLeavingSoon, trashPurgeDueAt } from '@liveworkspace/api-schema/trash';
+import { createFakeFolderMoves } from './fakeFolderMoves';
 
 export { madeLater, makeEvent, makeItem } from './fakeItems';
 
@@ -101,20 +102,8 @@ export function createFakeIndex(
   const items = seed.items ?? [];
   const events = seed.events ?? [];
   const folders = seed.folders ?? [];
-  const folderPlan: FolderMovePlan = {
-    files: 0,
-    folders: 0,
-    trashed: 0,
-    tooLarge: false,
-    blocked: [],
-    blockedCount: 0,
-    gains: { count: 0, names: [] },
-    loses: { count: 0, names: [] },
-    linked: 0,
-    posts: 0,
-    version: 'v1',
-  };
-  let moves = 0;
+  const moves = createFakeFolderMoves(folders, items);
+  const { folderPlan } = moves;
   const spaceCourses = seed.courses ?? [];
   const placementDefaults = new Map(Object.entries(seed.defaults ?? {}));
   const calls: Call[] = [];
@@ -701,34 +690,7 @@ export function createFakeIndex(
         return { folder: { ...folder } };
       }),
     updateFolder: (id: string, input: UpdateFolderInput) =>
-      answer('updateFolder', [id, input], undefined, () => {
-        const folder = folders.find((f) => f.id === id)!;
-        const { expect: _expect, undo: _undo, ...change } = input;
-        const across = change.teamId !== undefined && change.teamId !== folder.teamId;
-        if (!across) {
-          Object.assign(folder, change);
-          return { folder: { ...folder } };
-        }
-        // As the index does: everything in it goes to the other space too.
-        const inside = new Set([id]);
-        for (let grew = true; grew;) {
-          grew = false;
-          for (const f of folders)
-            if (f.parentId && inside.has(f.parentId) && !inside.has(f.id)) {
-              inside.add(f.id);
-              grew = true;
-            }
-        }
-        const teamId = change.teamId ?? null;
-        for (const f of folders) if (inside.has(f.id)) f.teamId = teamId;
-        const files = items.filter((i) => i.folderId && inside.has(i.folderId));
-        for (const i of files) i.teamId = teamId;
-        Object.assign(folder, change);
-        return {
-          folder: { ...folder },
-          moved: { id: `move-${++moves}`, files: files.length, folders: inside.size - 1 },
-        };
-      }),
+      answer('updateFolder', [id, input], undefined, () => moves.updateFolder(id, input)),
     planFolderMove: (id: string, teamId: string | null, o: { signal?: AbortSignal } = {}) =>
       answer('planFolderMove', [id, teamId], o.signal, () => ({ plan: { ...folderPlan } })),
     deleteFolder: (id: string) =>
