@@ -62,4 +62,11 @@ describe('ConfirmPopover placement', () => {
     expect(left + 240).toBeLessThanOrEqual(390);
     expect(arrow).toBeNull();
   });
+
+  // jsdom measures the panel at 0 high, so "above" is the anchor's top less the gap.
+  it('stands above an anchor it cannot sit beside, never over it', () => {
+    Object.defineProperty(window, 'innerWidth', { value: 390, configurable: true });
+    open(anchorAt(199, 381));
+    expect(parseFloat(screen.getByRole('alertdialog').style.top)).toBeLessThanOrEqual(400 - 10);
+  });
 });

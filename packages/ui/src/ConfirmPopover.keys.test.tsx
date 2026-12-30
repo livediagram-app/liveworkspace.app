@@ -66,3 +66,27 @@ describe('ConfirmPopover Enter', () => {
     expect(e.defaultPrevented).toBe(true);
   });
 });
+
+describe('ConfirmPopover safety', () => {
+  it('never confirms on a held Enter repeating onto its focused Confirm', () => {
+    const { onConfirm } = open();
+    const confirm = screen.getByRole('button', { name: 'Delete' });
+    const e = new KeyboardEvent('keydown', {
+      key: 'Enter',
+      bubbles: true,
+      cancelable: true,
+      repeat: true,
+    });
+    confirm.dispatchEvent(e);
+    expect(onConfirm).not.toHaveBeenCalled();
+    // Prevented, so the browser never turns it into a click.
+    expect(e.defaultPrevented).toBe(true);
+  });
+
+  it('hands focus back to the anchor on Cancel', () => {
+    const { anchor, onCancel } = open();
+    screen.getByRole('button', { name: 'Cancel' }).click();
+    expect(onCancel).toHaveBeenCalledTimes(1);
+    expect(document.activeElement).toBe(anchor);
+  });
+});
