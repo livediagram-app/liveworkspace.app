@@ -150,6 +150,10 @@ export function PeopleTab({
               teamId={details.team.id}
               teamName={details.team.name}
               admin={actions.admin}
+              roster={details.members
+                .filter((m) => m.status === 'joined')
+                .map((m) => `${m.id}:${m.role}`)
+                .join()}
               host={{ ...drive, team: drive.team }}
             />
           </Suspense>

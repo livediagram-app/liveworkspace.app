@@ -411,7 +411,7 @@ describe('the card’s states', () => {
   it('says offline when nothing could be read', async () => {
     card(teamClient(refused(0, 'offline')));
     expect(
-      await screen.findByText('Can’t reach Google Drive. Trying again automatically.'),
+      await screen.findByText('Couldn’t read this space’s Google Drive sync just now.'),
     ).toBeTruthy();
     expect(screen.getAllByText('Offline').length).toBeGreaterThan(0);
   });

@@ -9,6 +9,7 @@ import {
   sharingDriveText,
   teamDriveBusy,
   teamDriveCopy,
+  teamDriveSeen,
   teamDriveError,
   teamDriveNeedsPro,
   teamDriveRowOf,
@@ -60,7 +61,8 @@ describe('teamDriveCopy', () => {
     expect(text({ kind: 'checking' }, { ...idle, returned: true })[1]).toBe('Connecting…');
     expect(text({ kind: 'not_connected' }, { ...idle, returned: true })[1]).toBe('Connecting…');
     expect(text({ kind: 'not_connected' }, { ...idle, connecting: true })[1]).toBe('Connecting…');
-    expect(text({ kind: 'unreachable' })).toEqual(['not-connected', 'Offline', TEAM_DRIVE_OFFLINE]);
+    // The card says so in its body, with Try Again: no line under it.
+    expect(text({ kind: 'unreachable' })).toEqual(['not-connected', 'Offline', null]);
     expect(text({ kind: 'not_connected' }, { ...idle, cancelled: true })[2]).toBe(
       TEAM_DRIVE_CANCELLED,
     );
@@ -232,5 +234,21 @@ describe('when it reads again, and its widths', () => {
     for (const e of ['offline', 'google_failed', 'team_unavailable'] as const)
       expect(teamDriveError(e)).toBe(TEAM_DRIVE_OFFLINE);
     expect(teamDriveError('failed')).toBe(TEAM_DRIVE_FAILED);
+  });
+});
+
+describe('teamDriveSeen', () => {
+  it('changes with what the pill shows, and is nothing while the row isn’t known', () => {
+    expect(teamDriveSeen({ kind: 'checking' })).toBeNull();
+    expect(teamDriveSeen({ kind: 'unreachable' })).toBeNull();
+    expect(teamDriveSeen({ kind: 'off' })).toBeNull();
+    expect(teamDriveSeen({ kind: 'not_connected' })).toBe('none');
+    expect(teamDriveSeen(row())).not.toBe(teamDriveSeen(row({ reason: 'admin' })));
+    expect(teamDriveSeen(row())).toBe(teamDriveSeen(row({ lastSyncedAt: 1, syncing: true })));
+    const member = { view: 'member', connected: true, connectedBy: { name: 'Ann', you: false } };
+    expect(
+      teamDriveSeen({ kind: 'member', connection: { ...member, paused: false } as never }),
+    ).not.toBe(teamDriveSeen({ kind: 'member', connection: { ...member, paused: true } as never }));
+    expect(teamDriveSeen({ kind: 'member', connection: null })).toBe('none');
   });
 });

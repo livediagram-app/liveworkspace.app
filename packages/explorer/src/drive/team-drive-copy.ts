@@ -53,6 +53,8 @@ export const TEAM_DRIVE_INTRO =
   'Copy this space’s files and folders into one Google Drive folder. One admin connects it for everyone; nobody else needs Google.';
 export const TEAM_DRIVE_CANCELLED = 'Connection cancelled. Connect whenever you’re ready.';
 export const TEAM_DRIVE_OFFLINE = 'Can’t reach Google Drive. Trying again automatically.';
+/** The first read failed: whether the space has a sync isn't known. */
+export const TEAM_DRIVE_UNREAD = 'Couldn’t read this space’s Google Drive sync just now.';
 export const TEAM_DRIVE_TAKEN = 'Another admin connected Google Drive first.';
 export const TEAM_DRIVE_NOT_ADMIN = 'Only the space’s admins can set up Google Drive.';
 export const TEAM_DRIVE_FAILED = 'Couldn’t do that just now. Try again in a moment.';
@@ -193,11 +195,9 @@ export function teamDriveCopy(
               : STATUS.notConnected;
     const problem =
       failed ??
-      (row.kind === 'unreachable'
-        ? { text: TEAM_DRIVE_OFFLINE, failed: false }
-        : connect.cancelled && !connect.connecting
-          ? { text: TEAM_DRIVE_CANCELLED, failed: false }
-          : null);
+      (connect.cancelled && !connect.connecting && row.kind !== 'unreachable'
+        ? { text: TEAM_DRIVE_CANCELLED, failed: false }
+        : null);
     return { phase, status, problem };
   }
   const { connection, unreachable = false } = row as Extract<TeamDriveRow, { kind: 'connected' }>;
@@ -255,6 +255,20 @@ export function teamDriveBusy(row: TeamDriveRow, connect: TeamDriveConnect): boo
   const { connection } = row;
   if (isPaused(connection)) return false;
   return connection.syncing || connection.progress !== null || connection.lastSyncedAt === null;
+}
+
+/** What the rest of the page shows of a row: whose Drive, whether it is paused and why, and the folder. Null while
+ *  nothing is known, so a read in flight or failed changes nothing elsewhere. */
+export function teamDriveSeen(row: TeamDriveRow): string | null {
+  if (row.kind === 'not_connected') return 'none';
+  if (row.kind === 'member') {
+    return row.connection
+      ? JSON.stringify([row.connection.connectedBy.name, row.connection.paused])
+      : 'none';
+  }
+  if (row.kind !== 'connected') return null;
+  const { connectedBy, reason, status, rootFolderName } = row.connection;
+  return JSON.stringify([connectedBy.name, reason, status === 'needs_reconnect', rootFolderName]);
 }
 
 /** A refused call's words on the card. */

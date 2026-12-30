@@ -40,6 +40,7 @@ import {
   DRIVE_OUTCOME_PARAM,
   teamDriveReturn,
 } from '@liveworkspace/drive/client';
+import { useDriveReread } from '../../drive/drive-context';
 import { DriveCloud } from '../../drive/DriveMarkView';
 import type { ExplorerDriveHost, TeamDriveClient } from '../../drive/useDriveMarks';
 import {
@@ -51,11 +52,13 @@ import {
   teamDriveError,
   teamDriveNeedsPro,
   teamDriveRowOf,
+  teamDriveSeen,
   teamDriveStatusOptions,
   TEAM_DRIVE_INTRO,
   TEAM_DRIVE_PRO_INTRO,
   TEAM_DRIVE_SINCE_STEPS_MS,
   TEAM_DRIVE_STOPPED,
+  TEAM_DRIVE_UNREAD,
   type MemberDriveConnection,
   type TeamDriveRow,
   type TeamDriveStatus,
@@ -155,12 +158,15 @@ export function TeamDriveCard({
   teamId,
   teamName,
   admin,
+  roster = '',
   host,
 }: {
   teamId: string;
   teamName: string;
   /** Whether the viewer runs the space: a member is only told whose Drive its files are copied to. */
   admin: boolean;
+  /** Who is in the space, and as what: a change there may have stopped or paused the sync. */
+  roster?: string;
   host: ExplorerDriveHost & { team: TeamDriveClient };
 }) {
   const client = host.team;
@@ -177,6 +183,7 @@ export function TeamDriveCard({
   const [doing, setDoing] = useState<'pause' | 'rename' | 'disconnect' | null>(null);
   const busy = doing !== null;
   const [confirming, setConfirming] = useState(false);
+  const [retrying, setRetrying] = useState(false);
   const [renaming, setRenaming] = useState(false);
   const [folder, setFolder] = useState(() => driveTeamFolderName(teamName));
   const [newName, setNewName] = useState('');
@@ -215,14 +222,34 @@ export function TeamDriveCard({
   );
 
   // Opening the card: for an admin a pass now when connected (the service skips it within 30 s of the last), else the
-  // plain read.
+  // plain read. The same when the people beside it change, and then once more: the check only queues the pass that
+  // finds whoever connected it is no longer an admin.
+  const rosterRead = useRef(roster);
   useEffect(() => {
+    const changed = rosterRead.current !== roster;
+    rosterRead.current = roster;
     void read(admin);
-  }, [read, admin]);
+    if (!changed) return;
+    const timer = window.setTimeout(() => void read(), REFRESH_MS);
+    return () => window.clearTimeout(timer);
+  }, [read, admin, roster]);
 
+  // The page's pill, marks and sync icon follow what the card shows, the moment it changes.
+  const reread = useDriveReread();
+  const seen = teamDriveSeen(row);
+  const lastSeen = useRef<string | null>(null);
+  useEffect(() => {
+    if (seen === null) return;
+    if (lastSeen.current !== null && lastSeen.current !== seen) void reread();
+    lastSeen.current = seen;
+  }, [seen, reread]);
+
+  // Back from Google says Connecting… until that connection shows; after that, disconnected is just not connected.
+  const [landed, setLanded] = useState(false);
+  if (row.kind === 'connected' && !landed) setLanded(true);
   const connect = {
     connecting,
-    returned: outcome === 'connected',
+    returned: outcome === 'connected' && !landed,
     cancelled: outcome === 'cancelled',
     error,
   };
@@ -323,6 +350,11 @@ export function TeamDriveCard({
   };
 
   const stopped = row.kind === 'not_connected' ? row.stopped : undefined;
+  const retry = async () => {
+    setRetrying(true);
+    await read(true);
+    setRetrying(false);
+  };
   return (
     <section
       aria-labelledby="team-drive"
@@ -342,6 +374,22 @@ export function TeamDriveCard({
         <>
           <p className={CARD_TEXT}>{TEAM_DRIVE_PRO_INTRO}</p>
           <div className="flex max-sm:flex-col [&>*]:max-sm:w-full">{upgradeButton}</div>
+        </>
+      ) : row.kind === 'unreachable' ? (
+        // What it is isn't known, so Connect, which could start a second sync, is never offered.
+        <>
+          <p className={CARD_TEXT} role="status">
+            {TEAM_DRIVE_UNREAD}
+          </p>
+          <Button
+            variant="secondary"
+            size="sm"
+            busy={retrying}
+            onClick={() => void retry()}
+            className="self-start max-sm:w-full max-sm:self-stretch"
+          >
+            Try Again
+          </Button>
         </>
       ) : phase === 'not-connected' ? (
         <>
@@ -381,7 +429,7 @@ export function TeamDriveCard({
               type="submit"
               variant="primary"
               size="sm"
-              busy={connecting || (connect.returned && row.kind !== 'unreachable')}
+              busy={connecting || connect.returned}
               disabled={folderName === null || row.kind === 'checking'}
               className="self-start max-sm:w-full max-sm:self-stretch"
             >
