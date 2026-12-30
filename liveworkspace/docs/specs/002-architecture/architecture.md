@@ -40,7 +40,8 @@ old `/status` page to liveworkspace.app's. The Explorer's, the index's and Drive
 and forwards carry the visitor's address in `X-Liveworkspace-Client-IP`. The forwards to accounts and the index also
 carry `X-Liveworkspace-Proxy-Secret`, the secret `WORKSPACE_PROXY_SECRET` the routers share with those two Workers:
 they are publicly routed, so a named address counts as the visitor's only beside it, and a request without it is
-counted by its own connection. Each router names its environment's platform with `WORKSPACE_ORIGIN`.
+counted by its own connection. An app's api and the media service name the visitor to the index the same way, beside
+their own index key instead. Each router names its environment's platform with `WORKSPACE_ORIGIN`.
 
 Each router reaches those Workers over **service bindings** (`[[services]]`, never leaving the account), one per
 Worker it forwards to: `WORKSPACE_SITE` (the site's pages and assets), `WORKSPACE_ACCOUNTS` (the sign-in, account
@@ -48,7 +49,8 @@ and workbench calls), `WORKSPACE_INDEX`, `WORKSPACE_DRIVE`, `WORKSPACE_MEDIA` (p
 and `WORKSPACE_COMMUNITY` (the Community page's head and sitemap), each `-staging` under `[env.staging]`. A Worker's
 fetch to another Worker's public route can stall (2026-11-13, 2026-11-15); a binding call doesn't take that path.
 The request is the one the public route would get (the same URL, host, path, headers and body), so nothing
-downstream can tell the two apart. Without a binding (a local run, whose `[env.local]` declares none, or a fork)
+downstream can tell the two apart. Each app's web Worker (its editor's) has `WORKSPACE_MEDIA` too, for the share page's
+head. Without a binding (a local run, whose `[env.local]` declares none, or a fork)
 the router fetches the public route at `WORKSPACE_ORIGIN` and the other origins, as before.
 
 ## Who calls whom

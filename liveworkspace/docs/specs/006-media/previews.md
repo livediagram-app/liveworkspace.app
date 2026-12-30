@@ -108,6 +108,12 @@ password (an `<img>` cannot send one) are all `404`. `?tab=` picks a tab; a link
 own, and asking for another is a `404`. `Cache-Control: public, max-age=30, stale-while-revalidate=300`; a public
 link's has no stale window (`public, max-age=30`), so it cannot linger once its post is hidden.
 
+A wrong code at any of the three doors counts against the visitor's network at the index, and a network over the limit
+is answered `429 { error: 'rate_limited' }` with `Retry-After`, `no-store`, whatever the code
+([one-explorer-contracts.md](../004-index/one-explorer-contracts.md) "Sharing and access"). The service names the
+visitor to the index beside its own key (`INDEX_KEY_MEDIA`): the connection's address, or, on a call over a service
+binding that carries none, the one the calling Worker names.
+
 ### `GET /api/previews/share/:code/image.png`
 
 The share card: the same drawing, behind the same gate, fitted onto 1200 x 630 with a 48 px margin, grown at most
@@ -151,7 +157,9 @@ same code in every app. The app gives it only its share page's addresses, its un
 `GET <PREVIEWS_ORIGIN>/api/previews/share/:code/card` (1.5 s at most, fetched beside the shell, the visitor's address
 passed on) and, given `{ name }`, writes the title, description, `og:*` and `twitter:*` tags, the image being
 `<the page's origin>/api/previews/share/:code/image.png`. Anything else, and the shell goes out as built with the
-brand card. No app's web Worker needs its API bound for this any more.
+brand card. No app's web Worker needs its API bound for this any more. A deployed web Worker asks over its
+`WORKSPACE_MEDIA` service binding, as its router does, so the visitor's address it names is believed; without one it
+fetches `PREVIEWS_ORIGIN`.
 
 Given a name, the head also gains the link's oEmbed discovery tag, so a tool that reads oEmbed (Notion through
 Iframely, Slack, Medium, Ghost) finds the embed below:
@@ -173,8 +181,9 @@ its share page and embed addresses come from `APP_ITEMS` in `@liveworkspace/site
 - **Who may unfold it.** The router asks the card door above, exactly as the share page does (1.5 s at most, the
   visitor's address passed on). Its `404` is ours: an unknown, revoked, expired, trashed or password-protected link
   answers `404 { error: 'not_found' }`, `no-store`, so nothing private leaks. The service failing or unreachable is
-  `503`, `no-store`. The answer says no more than the public card door already says to anyone holding the code, so
-  the endpoint adds no new way to probe codes; the zone's rate limits cover it as they cover the card door.
+  `503`, `no-store`, and its `429` is ours too, with its `Retry-After`. The answer says no more than the public card
+  door already says to anyone holding the code, and a wrong code here counts at the index as it does there, so the
+  endpoint adds no new way to probe codes.
 - **What it answers.** `200`, `type: "rich"`, `version: "1.0"`, `title` (the item's name, one tidy line, the app's
   untitled name when blank), `provider_name` (the app), `provider_url` (the origin), and `html`: an `<iframe>` of
   `<origin>/embed?s=<code>&readonly=1`, the link's embed, with the item's name as its `title`, no border and

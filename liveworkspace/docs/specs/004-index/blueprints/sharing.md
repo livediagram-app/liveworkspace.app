@@ -88,6 +88,24 @@ unwrapped to its IPv4 address: api-kit's `addressRateKey`) when it is trusted
 (`trustedClientAddress`, `@liveworkspace/sites/network`: the index's `WORKSPACE_PROXY_SECRET` matches the request's
 `X-Liveworkspace-Proxy-Secret`, or is unset), null for a Worker subrequest, else `clientRateKey`. No password sent, or
 one already checked, spends nothing. The same trusted address is what a copy names to its app (`clientIpOf`).
+An address is also trusted beside an app's `INDEX_KEY` or the media service's `INDEX_KEY_MEDIA` in the same header:
+that is how their servers name the visitor they ask for. A request with no address at all (a service binding's) names
+no visitor.
+
+### Wrong share codes (`share-guesses.ts`, api-kit's `share-code-guesses.ts`)
+
+`GET /share/:code` (`handleShareCode`) and a caller's `X-Share-Code` (`accessTo`, after the caller's own access):
+
+1. A visitor held over the limit is answered `429 { error: 'rate_limited' }` with `Retry-After` (the seconds left)
+   before the code is looked up.
+2. The code is looked up. A 404 counts one against `SHARE_CODE_LIMITER` (10 a minute), keyed by the visitor, unless
+   the same visitor's same code was counted in the last 60 seconds. The count that goes over holds the visitor for
+   60 seconds and answers as in 1.
+3. Anything else is checked against the hold once more, then sent. It counts nothing.
+
+The visitor is `guessVisitorOf`'s, else `p:<person id>` for an app acting for an account, else the connection's
+address for another Worker's call; none of them, not counted. Holds and counted codes are per isolate, at most
+5,000 each, oldest out.
 
 ### Hashing (`password-hash.ts`)
 
@@ -181,7 +199,8 @@ counts the person's items in that app, Trash included, up to `OWNED_COUNT_MAX` (
 `SHARE_DOMAINS_MAX` 20, `SHARE_DOMAIN_MAX` 253, `SHARE_DOMAINS_TEXT_MAX` 8,000 (`packages/index-client`);
 `SHARE_CODE_LENGTH` 14 (`codec.ts`); `SHARE_PASSWORD_ITERATIONS` 100,000 (`password-hash.ts`);
 `PASSWORD_MEMORY_MAX` 1,000, `SHARE_GUESS_RETRY_AFTER_S` 60 (`config.ts`). Rate limiters: `SHARE_GUESS_VISITOR_LIMITER` namespace `1107` (staging `2107`), 10 per 60 s;
-`SHARE_GUESS_ITEM_LIMITER` `1108` (`2108`), 30 per 60 s. Without the bindings (tests, local) nothing is limited.
+`SHARE_GUESS_ITEM_LIMITER` `1108` (`2108`), 30 per 60 s; `SHARE_CODE_LIMITER` `1116` (`2116`), 10 per 60 s, with
+api-kit's `SHARE_CODE_WINDOW_S` 60 and `SHARE_CODE_MEMORY_MAX` 5,000. Without the bindings (tests, local) nothing is limited.
 
 ## Defaults ledger
 
