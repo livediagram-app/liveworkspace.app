@@ -642,6 +642,70 @@ describe('the marks', () => {
       admin: null,
     });
   });
+
+  // The token names who ran a space when it was minted, up to 15 minutes ago.
+  describe('for someone the token still calls an admin', () => {
+    const TEAM = 'team_1';
+    const teams = [
+      { id: TEAM, name: 'Acme', role: 'admin' },
+      { id: 'team_2', name: 'Unsynced', role: 'admin' },
+    ];
+    let asked: string[];
+    const marks = async () =>
+      call('/api/drive/marks', { bearer: await token('user_cy', { teams }) });
+
+    beforeEach(async () => {
+      h.index.addItem({ name: 'Secret plan' });
+      h.index.admins.set(TEAM, new Set(['user_bo']));
+      const bo = { id: 'user_bo', name: 'Bo Chen' };
+      const code = h.google.consent('bo-google');
+      await h.mirror.connect(spaceKey(TEAM), bo, code, `${ORIGIN}/drive/connected`, 'Acme');
+      asked = [];
+      const standing = h.index.spaceStanding.bind(h.index);
+      h.index.spaceStanding = async (space, person) => {
+        asked.push(`${person} ${space}`);
+        return standing(space, person);
+      };
+      objectWakes = 0;
+    });
+
+    it('gives the items to one who still is, asking only of spaces with a sync', async () => {
+      h.index.admins.get(TEAM)!.add('user_cy');
+      const { spaces } = (await (await marks()).json()) as { spaces: { admin: unknown }[] };
+      expect(spaces).toHaveLength(1);
+      expect(spaces[0]!.admin).not.toBeNull();
+      expect(asked).toEqual([`user_cy ${TEAM}`]);
+      expect(objectWakes).toBe(1);
+    });
+
+    it('gives one made a member what a member reads, and one removed nothing, waking no object', async () => {
+      h.index.members.set(TEAM, new Set(['user_cy']));
+      const demoted = await (await marks()).text();
+      expect(JSON.parse(demoted)).toMatchObject({ spaces: [{ space: TEAM, admin: null }] });
+      expect(demoted).not.toContain('Secret plan');
+      h.index.members.clear();
+      objectWakes = 0;
+      expect(await (await marks()).json()).toEqual({ spaces: [] });
+      expect(objectWakes).toBe(0);
+    });
+
+    it('is team_unavailable while that can’t be learnt, waking no object', async () => {
+      h.index.adminsUnknown = true;
+      const res = await marks();
+      expect(res.status).toBe(503);
+      expect(await res.json()).toEqual({ error: 'team_unavailable' });
+      expect(objectWakes).toBe(0);
+    });
+
+    it('asks nothing of anyone with no synced space, nor of My Work’s owner', async () => {
+      h.index.flags.clear();
+      expect(await (await marks()).json()).toEqual({ spaces: [] });
+      expect(objectWakes).toBe(0);
+      h.index.flags.set('my_user_cy', true);
+      await marks();
+      expect(asked).toEqual([]);
+    });
+  });
 });
 
 // One space's sync through the routes (drive.md "Who and what", "The service"): who runs the space is accounts' answer now,

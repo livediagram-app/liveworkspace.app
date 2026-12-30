@@ -121,6 +121,25 @@ async function syncedSpaces(
   );
 }
 
+// Those of `spaces` with whether the person runs each now, one they are out of left out; null while the index can't say.
+// Asked only where the token calls them an admin, which can be as old as the token (their own My Work is always theirs):
+// the items' names are for those who run the space now, and anyone else reads what a member does.
+async function standingNow(
+  deps: RouteDeps,
+  caller: Caller,
+  spaces: { id: string; admin: boolean }[],
+): Promise<{ id: string; admin: boolean }[] | null> {
+  const now = await Promise.all(
+    spaces.map(async (space) => {
+      if (!space.admin || space.id === myWorkId(caller.id)) return { ...space, in: true };
+      const { admin, member } = await deps.index.spaceStanding(space.id, caller.id);
+      return admin === null ? null : { id: space.id, admin, in: admin || member === true };
+    }),
+  );
+  if (now.includes(null)) return null;
+  return now.flatMap((space) => (space?.in ? [{ id: space.id, admin: space.admin }] : []));
+}
+
 // GET /api/drive/config: what the UI shows. Cheap: one read of the index's flags, no object woken, and a person with no
 // token, or a guest, has no sync. When the index can't say, `connected` is true, so that the marks are asked for.
 async function config(request: Request, env: Env, deps: RouteDeps): Promise<Response> {
@@ -219,7 +238,8 @@ const ROUTES: Record<string, Partial<Record<string, Handler>>> = {
 
   marks: {
     GET: async ({ deps, caller }) => {
-      const spaces = await syncedSpaces(deps, caller);
+      const claimed = await syncedSpaces(deps, caller);
+      const spaces = claimed && (await standingNow(deps, caller, claimed));
       if (!spaces) return fail('team_unavailable');
       const synced = await Promise.all(
         spaces.map(({ id, admin }) => deps.mirrors(id).sync(spaceKey(id), caller.id, admin)),
