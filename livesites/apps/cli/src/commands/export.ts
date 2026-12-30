@@ -127,8 +127,8 @@ async function exportSite(
       const path = `${base}.${TAB_FILES[format]}`;
       if (format === 'svg') await write(path, body);
       else {
-        const { writePicture } = await import('../render/png');
-        written.push((await writePicture(io, path, body, 'png')).path);
+        const { writePicture } = await import('@liveworkspace/cli-kit/png');
+        written.push((await writePicture(io, path, body, 'png', PRODUCT.npmPackage)).path);
       }
     }
   }
