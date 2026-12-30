@@ -146,9 +146,57 @@ accounts): each account's display name as it is now, up to 100 a call, so a memb
 A team always keeps a joined admin: demoting or removing the last one answers `409 last_admin`. The check is part of
 the write itself, so two admins demoting or removing each other at once can't both pass it.
 The caps work the same way: an account is in at most 50 teams (making one, accepting an invitation or joining by link
-answers `409 team_limit_reached` past it) and a team holds at most 200 open rows, invited or joined (`409
-member_limit_reached`), each checked again inside the insert or update, so requests racing each other can't together
-go over.
+answers `409 team_limit_reached` past it) and a space holds as many people
+as its tier allows (below), each checked again inside the insert or update, so requests racing each other can't
+together go over.
+
+### How many people a space holds
+
+A Free space holds **5** people, counting its joined members and the invitations waiting for an answer; a Pro space
+holds any number (Thomas, Work Tracker 2069, [subscription.md](../019-subscription/subscription.md#tiers-and-limits)
+`spaceMembers`). With Pro off every space holds 200, as before Pro.
+
+- **Every way in is held to it:** an invitation, the join link, an organisation's admin joining or approving someone,
+  and Import From CSV (which skips the rows past it, "Design is full"). Past it they answer
+  `409 { error: 'member_limit_reached', limit: 5 }`, and the page offers Upgrade to Pro, or Ask an Admin.
+- **The tier is asked at that moment**, of the subscription service, over the binding with the platform's key
+  (`SUBSCRIPTION_KEY`), and only when the space already has 5 or more: a smaller one is never held up by it. When the
+  service can't answer and nothing it said in the last day is remembered, the sixth is refused as
+  `503 plan_unavailable`, to be tried again: a guess either way would break a paid space or a free one's limit.
+- **An invitation keeps its place.** It was counted when it was sent, so five invited people can all accept. In a space
+  that has since gone back to Free and has 5 or more **joined**, accepting is refused with `member_limit_reached` and
+  the invitation stays open.
+- **Nobody is ever removed.** A space over 5 when it is, or becomes, Free keeps everyone, their roles and their work,
+  and can add nobody until it is Pro or under 5.
+- **Large spaces.** Nothing about a Pro space stops at 200 or at any other figure: seats are a `COUNT`, never the length
+  of a page, and access is each person's own membership row. A list for people to pick from (assignees, mentions) still
+  reads at most 2,000 and says when there are more.
+
+### Sharing My Work
+
+My Work is a space like any other (Thomas, Work Tracker 2069): its owner can add people to it. It is private until they
+do, and everything in it was made while it was private, so nothing about it is shared before they agree.
+
+- **Turning it on is one deliberate act.** The first time its owner invites someone or turns on its join link, a warning
+  says "Everyone you add can see and edit everything in My Work, including what you made while it was only yours." and
+  asks them to agree. Agreeing sends `POST /api/account/my-work/share { accepted: true }`, which makes My Work's
+  **membership record**; without `accepted` it is refused (`400 warning_not_accepted`). Until the record exists every
+  route that would add anyone answers `409 my_work_not_shared`, whatever the page did, so no request can add a person
+  before the warning is accepted.
+- **The record** is a row in `team` whose id is made from the account's, `my_<accountId>`, with the owner as its one
+  permanent admin. Invitations, the join link, reminders, roles, removal, the audit log and the member limit are a
+  team's, by the same code. No item moves and no item's owner changes
+  ([one-explorer-contracts.md](../004-index/one-explorer-contracts.md#a-shared-my-work)).
+- **Its owner can't be removed, demoted or leave** (`409 owner_of_my_work`), by anyone. Any admin may invite, change
+  other people's roles and remove them; only the owner pays for it or sees its bills.
+- **It can't be deleted, renamed, given a logo or put in an organisation** (`409 my_work_fixed`). It ends with its
+  owner's account, and never passes to another member as a team does.
+- **What members see it as:** "<owner's name>'s My Work", as the name is now.
+- **Who it is told to.** `GET /api/account/teams` answers the caller's own as `myWork: { id, members, invited } | null`,
+  beside `teams`, and somebody else's among `teams` with `myWorkOf: { id, name }`. A token's `teams` claim holds other
+  people's My Works the person is in, never their own.
+- **Removing everyone** leaves the record: My Work is only its owner's again, at once for new requests and within 15
+  minutes for a token already minted, as for a team.
 
 ### Invitations
 
@@ -1693,6 +1741,7 @@ don't outlive their use:
 | An app's OAuth access token                                                                                                 | 7 days after it expired                 |
 | An app's OAuth refresh token (and the access tokens minted from it)                                                         | 7 days after it expired or was revoked  |
 | An API token                                                                                                                | 30 days after it expired or was revoked |
+| The note of how a session was signed in to (the method and the app, kept an hour)                                           | 1 day after it expired                  |
 | A sign-in or account deletion code                                                                                          | 1 day after it expired                  |
 | A team invitation declined, expired unanswered, or withdrawn (a `removed` row with no account)                              | 90 days after its last change           |
 
@@ -1720,7 +1769,8 @@ Each app counts a sign-up the first time it sees an account, and some send a one
 `account_app` (`migrations/0007_account_apps.sql`, `src/account-apps.ts`), which goes with the account.
 The app is always the calling client's own ([Which app a client is](#which-app-a-client-is)).
 
-- **A sighting** (`POST /api/account/internal/sightings` `{ userId }`) answers `{ first }`: true only
+- **A sighting** (`POST /api/account/internal/sightings` `{ userId, sessionId? }`) answers `{ first, method? }`: `method`,
+  given a session, is how the person signed in ([Counting how people sign in](sign-in.md#counting-how-people-sign-in)); `first` is true only
   the first time this app sees the account. One statement, an insert whose `RETURNING` row says it was
   new, so two requests racing still count one sign-up. An unknown account is never first.
 - **A milestone** (`POST /api/account/internal/milestones/claim` `{ userId, milestone }`, `milestone`
@@ -2147,7 +2197,7 @@ provider's own introspection and remembered per isolate for five minutes):
 | `POST /api/account/internal/owners/gone`         | `{ owners }` (up to 100 of `p:<account>`, `t:<team>`, `o:<organisation>`) → `{ owners: { [owner]: 'here' \| 'gone' \| 'unknown' } }`, for the subscription service |
 | `POST /api/account/internal/profiles/read`       | `{ ids }` (up to 100) → `{ profiles: Profile[] }`, the ids found                                                                                                   |
 | `POST /api/account/internal/profiles/write`      | `{ owner, name?, color? }` → `{ profile }`; null clears a field                                                                                                    |
-| `POST /api/account/internal/sightings`           | `{ userId }` → `{ first }`, for the client's own app                                                                                                               |
+| `POST /api/account/internal/sightings`           | `{ userId, sessionId? }` → `{ first, method? }`, for the client's own app                                                                                          |
 | `POST /api/account/internal/milestones/claim`    | `{ userId, milestone }` → `{ claimed }`, for the client's own app                                                                                                  |
 | `POST /api/account/internal/emails`              | `{ ids }` (up to 100 accounts) → `{ emails }`, verified addresses only                                                                                             |
 | `POST /api/account/internal/activity`            | `{ userId, at? }` → `{ ok }`: they saved something they own (a guest's is ignored)                                                                                 |

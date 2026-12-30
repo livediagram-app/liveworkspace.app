@@ -50,9 +50,15 @@ export interface Env {
   DRIVE?: Fetcher;
   DRIVE_KEY_ACCOUNTS?: string;
   // The subscription service (liveworkspace/docs/specs/019-subscription/subscription.md "When the owner is deleted"),
-  // nudged when an account, a team or an organisation goes (billing-poke.ts). It takes no key. Unset, nothing is sent
-  // and its hourly sweep finds the owner gone.
+  // nudged when an account, a team or an organisation goes (billing-poke.ts), which takes no key: unset, nothing is
+  // sent and its hourly sweep finds the owner gone. And asked what plan a space is on before it is refused a member
+  // (teams/space-limit.ts), with its key, the service's SUBSCRIPTION_KEY_LIVEWORKSPACE. PRO_ENABLED is the platform's
+  // switch: off, there is no plan and every space holds 200. On without the key, a space at Free's limit takes nobody.
   SUBSCRIPTION?: Fetcher;
+  SUBSCRIPTION_KEY?: string;
+  // The service's API, where it is not liveworkspace.app's own.
+  SUBSCRIPTION_URL?: string;
+  PRO_ENABLED?: string;
   // The data export's service (liveworkspace/docs/specs/003-accounts/data-export.md): its Worker, and the key both
   // sides share, with which accounts starts and reads exports and the service says one finished. Either unset,
   // Download Your Data answers 503.

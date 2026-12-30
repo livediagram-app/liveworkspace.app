@@ -200,7 +200,7 @@ describe('the owner’s month', () => {
     const code = await publish();
     tookThisMonth(100);
     expect((await respond(code)).status).toBe(201);
-    expect((await tab('GET', 'form-link')).body.month).toEqual({ limit: 10_000, full: false });
+    expect((await tab('GET', 'form-link')).body.month).toEqual({ limit: 500, full: false });
   });
 
   it('opens again by itself next month, and as soon as the owner’s tier allows more', async () => {
@@ -268,15 +268,16 @@ describe('the owner’s month', () => {
     expect(fake.calls).toHaveLength(before);
   });
 
-  it('is the team’s for a team’s plan, whatever the owning person holds', async () => {
-    // A Pro person's form in a three-member Pro for Teams library: the team's 5,000 a member, pooled.
-    world({ 'p:user_owner': 'pro', 't:team_1': 'team' });
+  it('is the space’s for a space’s plan, pooled over its members, whatever the owning person holds', async () => {
+    // A Pro person's form in a three-member Pro space: the space's 500 a member, pooled.
+    world({ 'p:user_owner': 'pro', 't:team_1': 'pro' });
+    fake.seats.set('t:team_1', 3);
     head = { ownerId: 'user_owner', teamId: 'team_1', name: 'Ops' };
     const code = await publish();
-    tookThisMonth(15_000, 't:team_1');
+    tookThisMonth(1500, 't:team_1');
     expect((await respond(code)).status).toBe(409);
     expect((await tab('GET', 'form-link')).body).toMatchObject({
-      month: { limit: 15_000 },
+      month: { limit: 1500 },
       owner: 't:team_1',
     });
   });

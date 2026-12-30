@@ -2,7 +2,7 @@
 // and to its billing portal. What happens there comes back its own way: the mock's pages write the row
 // (`subscribed`, `applyChange`, src/subscriptions), and Stripe's webhooks have it read from Stripe (./stripe/sync.ts).
 
-import type { Currency, PayerScope, PaidTier } from '@liveworkspace/subscription';
+import type { Currency, PayerScope } from '@liveworkspace/subscription';
 import { environmentOf, type Env } from '../env';
 import { mockProvider } from './mock';
 import { stripeApi } from './stripe/api';
@@ -11,9 +11,10 @@ import { stripeProvider } from './stripe/provider';
 
 export type CheckoutStart = {
   owner: PayerScope;
-  /** The person's or the team's name, as the checkout shows it. */
+  /** The person's or the space's name, as the checkout shows it. */
   ownerName: string;
-  tier: PaidTier;
+  /** The space paid for, as Stripe's checkout and invoices name it: "My Work" for a person's own. */
+  spaceName: string;
   seats: number;
   currency: Currency;
   /** One seat's monthly amount. */
@@ -45,7 +46,7 @@ type ProviderEnv = Pick<
   | 'STRIPE_SECRET_KEY'
   | 'STRIPE_WEBHOOK_SECRET'
   | 'STRIPE_PRICE_PRO'
-  | 'STRIPE_PRICE_TEAM'
+  | 'STRIPE_PRICE_LEGACY'
   | 'STRIPE_PORTAL_CONFIGURATION'
 >;
 
@@ -81,7 +82,7 @@ export function billingProvider(env: Env, fetcher: typeof fetch = fetch): Billin
     return stripeProvider(env.SUBSCRIPTION_DB, stripe, stripeApi(stripe.secretKey, fetcher));
   if (isMock(env)) return mockProvider(env);
   console.error(
-    `[subscription] BILLING_PROVIDER is "${named(env)}" in ${environmentOf(env)}: no provider exists for it here (Stripe needs its key, webhook secret and both Prices; the mock never does in production), so checkout and the portal answer 503`,
+    `[subscription] BILLING_PROVIDER is "${named(env)}" in ${environmentOf(env)}: no provider exists for it here (Stripe needs its key, webhook secret and its Price; the mock never does in production), so checkout and the portal answer 503`,
   );
   return null;
 }

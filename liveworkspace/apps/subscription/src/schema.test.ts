@@ -2,7 +2,7 @@
 // index under every statement on a hot path or in the sweep, so none of them walks a whole table.
 import { describe, expect, it } from 'vitest';
 import { COUNT_HELD, PAGE_HELD } from './gone-owners';
-import { ENDS_RUN_OUT, ENDS_UNRENEWED } from './sweep';
+import { ENDS_RUN_OUT, ENDS_UNRENEWED, SEATS_DUE } from './sweep';
 import { ownRequests, requestsOfTeams } from './team-requests';
 import { testDb } from './test-sqlite-d1';
 
@@ -25,7 +25,8 @@ const fullScans = (steps: string[]) =>
   );
 
 describe('the schema', () => {
-  it('has every table the Worker reads', () => {
+  // `item_usage` held each item's standing count of rules and pages: nothing reads or writes it now, and it is kept.
+  it('has every table the migrations make', () => {
     const tables = (
       sql.prepare("SELECT name FROM sqlite_master WHERE type = 'table' ORDER BY name").all() as {
         name: string;
@@ -73,7 +74,7 @@ describe('the schema', () => {
     ['the sweep of cancelled and past due ones run out', ENDS_RUN_OUT, [1, 1, 1]],
     ['the count of owners to ask about', COUNT_HELD, []],
     ['a page of owners to ask about', PAGE_HELD, [500, 0]],
-    ['old requests for Pro for Teams', 'DELETE FROM team_requests WHERE created_at <= ?', [1]],
+    ['old requests for Pro', 'DELETE FROM team_requests WHERE created_at <= ?', [1]],
     ["several teams' requests", requestsOfTeams('?, ?'), ['t:a', 't:b', 1, 5]],
     ["a member's own requests today", ownRequests('?, ?'), ['t:a', 't:b', 'acc', '2026-11-21']],
     [
@@ -87,12 +88,7 @@ describe('the schema', () => {
        WHERE state = 'active' AND period_end <= ? AND provider = ? ORDER BY period_end LIMIT ?`,
       [1, 'mock', 200],
     ],
-    [
-      'the seat check',
-      `SELECT owner, seats FROM subscriptions WHERE tier = 'team' AND state != 'ended' AND seats_checked_at <= ?
-       ORDER BY seats_checked_at LIMIT ?`,
-      [1, 20],
-    ],
+    ['the seat check', SEATS_DUE, [1, 200]],
     ['expired checkouts', 'DELETE FROM mock_checkout_sessions WHERE expires_at <= ?', [1]],
     ['expired portal sessions', 'DELETE FROM mock_portal_sessions WHERE expires_at <= ?', [1]],
     ['old spend counters', 'DELETE FROM spend_counters WHERE month < ?', ['2025-11']],
@@ -106,11 +102,6 @@ describe('the schema', () => {
       'SELECT owner, gauge, COUNT(*) FROM gauge_entries WHERE owner IN (?, ?) GROUP BY owner, gauge',
       ['p:a', 't:b'],
     ],
-    [
-      "an owner's standing counts",
-      'SELECT owner, meter, SUM(used) AS used FROM item_usage WHERE owner IN (?, ?) GROUP BY owner, meter',
-      ['p:a', 't:b'],
-    ],
   ];
 
   for (const [what, query, args] of INDEXED) {
@@ -120,4 +111,18 @@ describe('the schema', () => {
       expect(fullScans(steps), steps.join('\n')).toEqual([]);
     });
   }
+
+  it('checks the seats of every space that is not ended by its own index, already in order', () => {
+    const steps = plan(SEATS_DUE, 1, 200).join('\n');
+    expect(steps).toContain('USING INDEX subscriptions_seats');
+    expect(steps).not.toContain('TEMP B-TREE');
+  });
+
+  it('still takes a row of the tier a team’s Pro had before, which reads as Pro', () => {
+    const insert = sql.prepare(
+      `INSERT INTO subscriptions (owner, tier, state, seats, currency, unit_amount, period_start, period_end,
+         provider, subscribed_by, created_at, updated_at) VALUES ('t:old', 'team', 'active', 3, 'GBP', 6, 0, 1, 'mock', 'a', 0, 0)`,
+    );
+    expect(() => insert.run()).not.toThrow();
+  });
 });

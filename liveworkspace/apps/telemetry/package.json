@@ -24,6 +24,7 @@
     "@liveworkspace/api-kit": "workspace:*",
     "@liveworkspace/platform-kit": "workspace:*",
     "@liveworkspace/settings": "workspace:*",
+    "@liveworkspace/sites": "workspace:*",
     "@liveworkspace/telemetry": "workspace:*"
   },
   "devDependencies": {

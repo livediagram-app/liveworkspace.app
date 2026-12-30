@@ -203,7 +203,7 @@ describe('applyVersionRetention', () => {
     const db = setUp();
     const free: OwnerScope = `p:${account()}`;
     const team: OwnerScope = `t:team_keeps${++serial}`;
-    const { env } = proEnv(db, { [team]: 'team' });
+    const { env } = proEnv(db, { [team]: 'pro' });
     expect(await applyVersionRetention(env, free)).toEqual({ days: 7, owner: free });
     expect(await versionMaxAgeMs(env)).toBe(7 * DAY);
     expect(await applyVersionRetention(env, team)).toEqual({ days: null, owner: team });

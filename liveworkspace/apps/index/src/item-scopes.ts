@@ -1,6 +1,7 @@
 // `POST /app/item-scopes` (liveworkspace/docs/specs/004-index/one-explorer-contracts.md "A shared tab stays in one
 // scope"): the team and owner of some of the calling app's items, for a shared tab's drain, which detaches a holder
-// in another scope. Read only: one statement by primary key with one `json_each` parameter, whatever the number
+// in another scope, and whether each is put away, for a plan that has heard it is and may have missed the word that it
+// is back ("Where an item stands"). Read only: one statement by primary key with one `json_each` parameter, whatever the number
 // asked (at most ITEM_SCOPES_MAX), so it stays inside D1's bound-parameter cap and never builds a compound query.
 
 import { ITEM_SCOPES_MAX, type App, type ItemScopeAnswer } from '@liveworkspace/index-client';
@@ -22,15 +23,16 @@ export async function handleItemScopes(request: Request, env: Env, app: App): Pr
   if (!ids) return badRequest();
   // In the Trash or not: a trashed item's shared tabs stay in step until it is purged.
   const { results } = await env.INDEX_DB.prepare(
-    `SELECT id, team_id, owner_id FROM items
+    `SELECT id, team_id, owner_id, archived_at IS NOT NULL OR trashed_at IS NOT NULL AS away FROM items
       WHERE id IN (SELECT value FROM json_each(?)) AND app = ?`,
   )
     .bind(JSON.stringify(ids), app)
-    .all<{ id: string; team_id: string | null; owner_id: string }>();
+    .all<{ id: string; team_id: string | null; owner_id: string; away: number }>();
   const scopes: ItemScopeAnswer[] = results.map((r) => ({
     id: r.id,
     team: r.team_id,
     owner: r.owner_id,
+    away: r.away === 1,
   }));
   return json({ scopes });
 }

@@ -7,7 +7,7 @@ Status: being built, local only, with the rest of Pro
 
 A Space's calls ([Proximity audio](proximity-audio.md)) count against its owner's **Call Minutes**: one call minute is
 one person in a call for one minute, counted only while two or more people are in it. Someone alone in a Space, or
-alone in a call, counts nothing (owner, 2026-11-22: say so wherever the limit is explained). Free has 1,000 a month, Pro 5,000, Pro for Teams 2,500 a member, pooled. Nobody
+alone in a call, counts nothing (owner, 2026-11-22: say so wherever the limit is explained). Free has 1,000 a month, Pro 2,000 a member, pooled. Nobody
 limits how many people join a call.
 
 With Pro off (`PRO_ENABLED` unset, the default) none of this exists: nothing is counted, nothing is stored, no alarm
@@ -119,14 +119,14 @@ the reader's locale writes it.
 
 - **Call Minutes, in Collaborators.** The Space's people dialog ends with the Space's Call Minutes, for the owner
   and the owning team's members: "Counted while two or more people are in a call: each of them, every minute. Being here alone counts nothing.", the count ("240 of 1,000
-  used") on a meter, and "Resets on 1 December." For someone who may upgrade on Free it adds "Pro has 5,000." and
+  used") on a meter, and "Resets on 1 December." For someone who may upgrade on Free it adds "Pro has 2,000 a member." and
   **See Pro**; a team's member on Free gets **Ask an Admin**. Nobody else sees the section. livehuddle has no
   per-Space settings dialog; Collaborators is the Space's own dialog about the people in it. The limit is the subscription service's own answer
   as the page holds it (the reader's own or their team's subscription, else the owner's view), and the count the
-  larger of the api's and the subscription's: an upgrade from the dialog shows "5 of 5,000" at once, not after the
+  larger of the api's and the subscription's: an upgrade from the dialog shows "5 of 2,000" at once, not after the
   api's minute of cached entitlement.
 - **In a call, running low.** Above the Call dock, once a month, only for the owner or a team admin: "80 call
-  minutes left this month. Pro has 5,000." with **See Pro** and a close. An owner already on a paid tier reads "80
+  minutes left this month. Pro has 2,000 a member." with **See Pro** and a close. An owner already on a paid tier reads "80
   call minutes left this month. They start again on 1 December." with no offer.
 - **Used.** The Call dock's first button reads **Calls Paused**, and its hover card says until when. A call that was
   running when the minutes ran out opens a dialog, and a press of Calls Paused opens it again. That press also asks
@@ -135,9 +135,8 @@ the reader's locale writes it.
   [dialog hero header](../../../../liveworkspace/docs/specs/004-index/dialog-hero-header.md), its title alone over
   the Call Minutes Used art, and the Help and close pill, its Help the help centre's Call Minutes article. It says:
   - the owner, or a team admin: **This Month's Call Minutes Are Used**, "Calls start again on 1 December. The Space,
-    its chat and everything on its walls still work.", the meter at "1,000 of 1,000", **Upgrade to Pro** (Upgrade
-    Team for a team) and **Back to the Space**;
-  - a team's member: the same, with "A team admin can move this team to Pro for Teams." and **Ask an Admin**;
+    its chat and everything on its walls still work.", the meter at "1,000 of 1,000", **Upgrade to Pro** and **Back to the Space**;
+  - a team's member: the same, with "An admin can move this space to Pro." and **Ask an Admin**;
   - everyone else, guests included: "Calls are paused in this Space until 1 December." and **Back to the Space**. No
     offer, no meter, and nothing about the owner's tier;
   - in a guest's Space, everyone: the same, ending "Sign in to keep this Space as your own." with **Sign In**

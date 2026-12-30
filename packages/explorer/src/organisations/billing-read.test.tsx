@@ -29,7 +29,7 @@ const billing = (teams: ReturnType<typeof team>[]) =>
     organisationId: ORG,
     name: 'Northwind',
     allTeams: true,
-    tier: 'team',
+    tier: 'pro',
     state: 'active',
     currency: 'usd',
     unitAmount: 800,

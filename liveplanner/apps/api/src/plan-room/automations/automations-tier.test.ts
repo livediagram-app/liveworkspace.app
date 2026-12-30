@@ -14,8 +14,8 @@ import { rulesCopyMax } from '../tier/room-tier';
 import { RUNS_USED } from '@liveworkspace/automations/room';
 
 // The plan's tier's limits on its Automations (docs/specs/026-plan/automations.md "Tiers"): with Pro on the runs a
-// month and the rules are its OWNER's, over everything they own, whoever acts; the plan's own 1,000 runs a day and 50
-// rules hold on every tier, and alone with Pro off. End to end through the real worker and room, the subscription
+// month are its OWNER's, over everything they own, whoever acts; the plan's own 1,000 runs a day and 50 rules hold on
+// every tier, and alone with Pro off, and no rule is counted for anyone. End to end through the real worker and room, the subscription
 // service a stand-in (tier/test-tier.ts).
 vi.mock('../../auth/accounts', async () => (await import('../test-accounts-mock')).accountsMock);
 
@@ -33,14 +33,6 @@ afterEach(() => {
   vi.restoreAllMocks();
   endRepeatWorld();
 });
-
-// A subscription that starts or ends reaches a plan within a minute (the room keeps its limits that long): the
-// owner's tier set, and the minute passed.
-const becomes = (owner: string, tier: Parameters<FakeSubscription['set']>[1]) => {
-  vi.useFakeTimers({ toFake: ['Date'] });
-  fake.set(owner, tier);
-  vi.setSystemTime(Date.now() + 61_000);
-};
 
 const on = async (tiers: Parameters<typeof fakeSubscription>[0] = {}) => {
   fake = fakeSubscription(tiers);
@@ -67,8 +59,6 @@ const runNow = async (rule: AutomationRule) => {
   return w.call('POST', `/${rule.id}/run`, { item: c.id });
 };
 
-// What the owner's other items hold, as the service sums them.
-const elsewhere = (n: number, owner = ME) => fake.items.set(`${owner}:rules:other-plan`, n);
 const hook = async (rule: AutomationRule) => {
   const made = await (await w.call('POST', `/${rule.id}/secret`)).json<{ secret: string }>();
   return () =>
@@ -117,207 +107,55 @@ describe('with Pro off', () => {
   });
 });
 
-describe('rules over the owner’s total', () => {
-  it('refuses the rule past Free’s 25 over everything the owner holds, and a duplicate with it', async () => {
+describe('rules on any tier', () => {
+  const toggle = (id: string, enabled: boolean) => w.call('POST', `/${id}/toggle`, { enabled });
+
+  it('adds, copies and turns on a 26th rule in a Free owner’s plan, telling the service nothing of it', async () => {
     await on();
-    await rules(5);
-    elsewhere(20);
+    await rules(25);
     expect(await list()).toMatchObject({ runsPerDay: 1000, rulesMax: 50, owner: ME });
-    const full = await add('Sixth');
-    expect(full.status).toBe(409);
-    expect(await full.json<AutomationErrorBody>()).toEqual({
-      error: 'automation_rules_full',
-      limit: 'automationRules',
-      used: 25,
-      max: 25,
-    });
-    const [first] = (await list()).rules;
-    const copy = await w.call('POST', `/${first!.id}/duplicate`);
-    expect(copy.status).toBe(409);
-    expect(await copy.json()).toMatchObject({ limit: 'automationRules', max: 25 });
+    const added = await add('Twenty-sixth');
+    expect(added.status).toBe(201);
+    const { rule } = await added.json<{ rule: AutomationRule }>();
+    expect(rule.enabled).toBe(true);
+    expect((await w.call('POST', `/${rule.id}/duplicate`)).status).toBe(201);
+    expect((await toggle(rule.id, false)).status).toBe(200);
+    const back = await toggle(rule.id, true);
+    expect(back.status).toBe(200);
+    expect(await back.json()).toMatchObject({ rule: { enabled: true } });
+    expect((await w.call('DELETE', `/${rule.id}`)).status).toBe(204);
+    expect(fake.calls.filter((c) => c.path !== 'entitlement')).toEqual([]);
   });
 
-  it('keeps what landed while the total was asked: a save under a switch on, a name under an add', async () => {
+  it.each(['free', 'pro'] as const)(
+    'refuses an add and a copy at the plan’s own 50 on %s, with no tier named',
+    async (tier) => {
+      await on({ [ME]: tier });
+      await rules(AUTOMATION_RULES_MAX);
+      const [first] = (await list()).rules;
+      for (const full of [
+        await add('Fifty-first'),
+        await w.call('POST', `/${first!.id}/duplicate`),
+      ]) {
+        expect(full.status).toBe(409);
+        expect(await full.json()).toEqual({ error: 'automation_rules_full' });
+      }
+      expect(room().automations.store.count()).toBe(AUTOMATION_RULES_MAX);
+    },
+  );
+
+  it('switches nothing on while the plan holds more than its 50, and does again at it', async () => {
     await on();
-    const rule = await w.rule({ name: 'First' });
-    await w.call('POST', `/${rule.id}/toggle`, { enabled: false });
+    await rules(AUTOMATION_RULES_MAX);
     const { store } = room().automations;
-    const meanwhile = (act: () => void) => {
-      const count = room().tier.count.bind(room().tier);
-      vi.spyOn(room().tier, 'count').mockImplementationOnce(async (...args) => {
-        act();
-        return count(...args);
-      });
-    };
-    meanwhile(() => store.update({ ...store.get(rule.id)!, name: 'Saved Meanwhile' }));
-    const toggled = await w.call('POST', `/${rule.id}/toggle`, { enabled: true });
-    expect(await toggled.json()).toMatchObject({
-      rule: { name: 'Saved Meanwhile', enabled: true },
-    });
-    meanwhile(() => store.insert({ ...store.get(rule.id)!, id: 'other', name: 'Weekly' }));
-    expect((await add('Weekly')).status).toBe(409);
-    meanwhile(() => store.remove(rule.id));
-    expect((await w.call('POST', `/${rule.id}/duplicate`)).status).toBe(404);
-  });
-
-  it('takes the last place once, however many are added or copied at once', async () => {
-    await on({ [ME]: 'pro' });
-    const rule = await w.rule({ name: 'First' });
-    const { store } = room().automations;
-    const land = (id: string) => store.insert({ ...store.get(rule.id)!, id, name: id });
-    for (let i = 1; i < AUTOMATION_RULES_MAX - 1; i += 1) land(`held-${i}`);
-    const meanwhile = (id: string) => {
-      const count = room().tier.count.bind(room().tier);
-      vi.spyOn(room().tier, 'count').mockImplementationOnce(async (...args) => {
-        land(id);
-        return count(...args);
-      });
-    };
-    meanwhile('landed');
-    expect((await add('Last')).status).toBe(409);
-    store.remove('held-1');
-    meanwhile('again');
-    expect((await w.call('POST', `/${rule.id}/duplicate`)).status).toBe(409);
-    expect(store.count()).toBe(AUTOMATION_RULES_MAX);
-  });
-
-  it('allows more on Pro, and counts each add and delete for the owner', async () => {
-    await on({ [ME]: 'pro' });
-    elsewhere(20);
-    await rules(2);
-    expect((await add('Third')).status).toBe(201);
-    expect(fake.items.get(`${ME}:rules:A`)).toBe(3);
-    const [first] = (await list()).rules;
-    expect((await w.call('POST', `/${first!.id}/duplicate`)).status).toBe(201);
-    expect(fake.items.get(`${ME}:rules:A`)).toBe(4);
-    await w.call('DELETE', `/${first!.id}`);
-    expect(fake.items.get(`${ME}:rules:A`)).toBe(3);
-  });
-
-  it('refuses at the plan’s own 50 with no tier named, on any tier', async () => {
-    await on({ [ME]: 'pro' });
-    await rules(50);
-    const full = await add('Fifty-first');
-    expect(full.status).toBe(409);
-    expect(await full.json()).toEqual({ error: 'automation_rules_full' });
-  });
-
-  it('takes the next rule straight after an upgrade, asking for the limits once more before it refuses', async () => {
-    await on({});
-    await rules(5);
-    elsewhere(20);
-    expect((await add('Sixth')).status).toBe(409);
-    // The owner pays; the room and the client both still remember Free.
-    fake.tiers.set(ME, 'pro');
-    vi.useFakeTimers({ toFake: ['Date'] });
-    vi.setSystemTime(Date.now() + 6_000);
-    expect((await add('Sixth')).status).toBe(201);
-  });
-
-  it('switches nothing on while the owner holds more rules than their tier, and does again at the limit', async () => {
-    await on({ [ME]: 'pro' });
-    await rules(12);
-    elsewhere(15);
-    const held = (await list()).rules;
-    const toggle = (id: string, enabled: boolean) => w.call('POST', `/${id}/toggle`, { enabled });
-    expect((await toggle(held[0]!.id, false)).status).toBe(200);
-    becomes(ME, 'free');
-    // Over Free's 25: switching off and keeping on are fine, switching on is refused in the tier's numbers.
-    expect((await toggle(held[1]!.id, false)).status).toBe(200);
-    expect((await toggle(held[2]!.id, true)).status).toBe(200);
-    const refused = await toggle(held[0]!.id, true);
+    const [first, second] = (await list()).rules;
+    store.insert({ ...store.get(first!.id)!, id: 'over', name: 'Over' });
+    expect((await toggle(first!.id, false)).status).toBe(200);
+    const refused = await toggle(first!.id, true);
     expect(refused.status).toBe(409);
-    expect(await refused.json<AutomationErrorBody>()).toEqual({
-      error: 'automation_rules_full',
-      limit: 'automationRules',
-      used: 27,
-      max: 25,
-    });
-    // Down to 25, the limit exactly: every rule may be on.
-    for (const r of held.slice(10)) await w.call('DELETE', `/${r.id}`);
-    expect((await toggle(held[0]!.id, true)).status).toBe(200);
-  });
-
-  it('counts a collaborator’s rule against the owner, never the person acting', async () => {
-    // The plan is a Pro person's; the Editor on its link is not that person.
-    await on({ 'p:user_ada': 'pro' });
-    setPlanOwner(plan().db, 'A', 'user_ada');
-    elsewhere(30, 'p:user_ada');
-    expect((await add('More', 'editor_link')).status).toBe(201);
-    expect(await list()).toMatchObject({ owner: 'p:user_ada' });
-    expect(fake.items.get('p:user_ada:rules:A')).toBe(1);
-  });
-
-  it('holds a Free owner’s plan to Free when the person acting has Pro themselves', async () => {
-    await on({ 'p:user_2abcdefghijklmnopqrstuvwxyz1': 'pro' });
-    setPlanOwner(plan().db, 'A', 'user_ada');
-    elsewhere(25, 'p:user_ada');
-    expect((await add('More', 'editor_link')).status).toBe(409);
-  });
-
-  it('applies the team’s tier to a team’s plan, whatever its members hold', async () => {
-    // A Pro person's plan in a Free team's library: the team's Free.
-    await on({ [ME]: 'pro' });
-    setPlanOwner(plan().db, 'A', OWNER, 'team_1');
-    elsewhere(25, 't:team_1');
-    expect((await add('More', 'team')).status).toBe(409);
-    expect(await list()).toMatchObject({ owner: 't:team_1' });
-    // The team subscribes: its limit, though the member acting is Free.
-    becomes('t:team_1', 'team');
-    becomes(ME, 'free');
-    expect((await add('More', 'team')).status).toBe(201);
-  });
-
-  it('ignores a tier a request claims in its body or headers', async () => {
-    await on();
-    elsewhere(25);
-    const claimed = await w.call('POST', '', {
-      ...ruleBody({ name: 'More' }),
-      tier: 'pro',
-      limits: { automationRules: 999 },
-      owner: 'p:user_ada',
-    });
-    expect(claimed.status).toBe(409);
-    const headed = await room().route(
-      'A',
-      new Request('https://api.test/api/projects/A/automations', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          'X-Tier': 'pro',
-          'X-Subscription-Tier': 'team',
-          'X-Subscription-App': 'liveplanner.app',
-          'X-Owner-Scope': 'p:user_ada',
-        },
-        body: JSON.stringify(ruleBody({ name: 'More' })),
-      }),
-      identityOf('A', 'owner'),
-    );
-    expect(headed.status).toBe(409);
-    expect((await list()).rules).toHaveLength(0);
-  });
-
-  it('keeps every rule running and editable once the tier dropped, and takes no new one until under', async () => {
-    await on({ [ME]: 'pro' });
-    await rules(12);
-    elsewhere(14);
-    becomes(ME, 'free');
-    const held = await list();
-    expect(held.rules).toHaveLength(12);
-    expect(held.rules.every((r) => r.enabled)).toBe(true);
-    const [first, second] = held.rules;
-    expect((await w.call('PUT', `/${first!.id}`, ruleBody({ name: 'Renamed' }))).status).toBe(200);
-    // The others still run.
-    const c = await w.make('A', { title: 'Ship' });
-    await w.send('POST', `/api/projects/A/items/${c.id}/move`, { status: 'done' });
-    await room().alarm();
-    expect((await w.items('A')).find((i) => i.id === c.id)!.fields['labels']).toEqual(['shipped']);
-    // No new one at 26, nor at 25: only under the limit.
-    expect((await add('New')).status).toBe(409);
-    await w.call('DELETE', `/${first!.id}`);
-    expect((await add('New')).status).toBe(409);
+    expect(await refused.json<AutomationErrorBody>()).toEqual({ error: 'automation_rules_full' });
     await w.call('DELETE', `/${second!.id}`);
-    expect((await add('New')).status).toBe(201);
+    expect((await toggle(first!.id, true)).status).toBe(200);
   });
 
   it('keeps a copy’s and a file’s rules up to the limit handed in', () => {
@@ -401,7 +239,7 @@ describe('runs over the owner’s month', () => {
   });
 
   it('spends the team’s month on a team’s plan when the person acting is Free', async () => {
-    await on({ 't:team_1': 'team' });
+    await on({ 't:team_1': 'pro' });
     setPlanOwner(plan().db, 'A', OWNER, 'team_1');
     const rule = await manual();
     const c = await w.make('A', { title: 'Card' });
@@ -409,6 +247,56 @@ describe('runs over the owner’s month', () => {
     expect(run.status).toBe(200);
     expect((await run.json<{ run: AutomationRun }>()).run.result).toBe('done');
     expect(fake.spent.get('t:team_1:automationRuns')).toBe(1);
+  });
+});
+
+describe('a space’s pooled month', () => {
+  it('is 4,000 runs for a Pro space of 2, and a run past it is refused in the pool’s figure', async () => {
+    await on({ 't:team_1': 'pro' });
+    fake.seats.set('t:team_1', 2);
+    setPlanOwner(plan().db, 'A', OWNER, 'team_1');
+    const rule = await manual();
+    const c = await w.make('A', { title: 'Card' });
+    const run = () => w.call('POST', `/${rule.id}/run`, { item: c.id }, 'team');
+    fake.spent.set('t:team_1:automationRuns', 3999);
+    expect((await run()).status).toBe(200);
+    const used = await run();
+    expect(used.status).toBe(429);
+    expect(await used.json()).toEqual({
+      error: 'automation_runs_used',
+      limit: 'automationRunsPerMonth',
+      used: 4000,
+      max: 4000,
+    });
+  });
+
+  it('ignores a tier a request claims in its body or headers', async () => {
+    await on();
+    const rule = await manual();
+    const c = await w.make('A', { title: 'Card' });
+    fake.spent.set(`${ME}:automationRuns`, 250);
+    const headed = await room().route(
+      'A',
+      new Request(`https://api.test/api/projects/A/automations/${rule.id}/run`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'X-Tier': 'pro',
+          'X-Subscription-Tier': 'pro',
+          'X-Subscription-App': 'liveplanner.app',
+          'X-Owner-Scope': 'p:user_ada',
+        },
+        body: JSON.stringify({
+          item: c.id,
+          tier: 'pro',
+          limits: { automationRunsPerMonth: 9999 },
+          owner: 'p:user_ada',
+        }),
+      }),
+      identityOf('A', 'owner'),
+    );
+    expect(headed.status).toBe(429);
+    expect(await headed.json()).toMatchObject({ used: 250, max: 250 });
   });
 });
 

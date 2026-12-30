@@ -6,7 +6,8 @@
 // overwrites it. A click on a link to another of liveworkspace's sites carries it along in `lw_ft`, since the apps
 // share no parent domain a cookie could live on; a tagged link (with its own utm_source or ref) speaks for itself instead. Nothing at all happens where telemetry may not count: the build's
 // telemetry off, the browser asking sites not to track, the app's own telemetry switch off in this browser, a frame,
-// a crawler or an automated browser.
+// a crawler or an automated browser (@liveworkspace/sites/automated-browser, the check the silent sign-in and the
+// visitor count use).
 //
 // The cookie is kept only once the person accepts it (telemetry.md "Consent first", Work Tracker 1946): until the
 // `lw_consent` choice says so, the landing is held in the page's memory, and the notice's Accept writes it through
@@ -14,6 +15,7 @@
 // first paint, so the notice shows or stays hidden from the start.
 
 import { LOCAL_PORTS } from '@liveworkspace/sites';
+import { automatedBrowserSource } from '@liveworkspace/sites/automated-browser';
 import {
   FIELD_KEYS,
   FIRST_TOUCH_CARRY_PARAM,
@@ -43,10 +45,6 @@ export type FirstTouchBootOptions = {
 
 const STORAGE_KEY = /^[A-Za-z0-9:._-]{1,80}$/;
 
-// The silent sign-in's crawler pattern (@liveworkspace/auth-client/silent), so the two agree on who is a person.
-const BOT =
-  '/bot|crawl|spider|slurp|mediapartners|facebookexternalhit|embedly|preview|lighthouse/i';
-
 export function firstTouchBootScript(options: FirstTouchBootOptions): string {
   if (!options.enabled) return '';
   const keys =
@@ -67,7 +65,7 @@ export function firstTouchBootScript(options: FirstTouchBootOptions): string {
   return (
     `(function(){try{` +
     `var w=window,d=document,l=location,n=navigator,r=d.documentElement,P=${carry},K=${JSON.stringify(keys)};` +
-    `if(w.top!==w.self||n.webdriver||${BOT}.test(n.userAgent||''))return;` +
+    `if(w.top!==w.self||${automatedBrowserSource('n')})return;` +
     // The person's opt-out, read again when Accept comes: the browser's signal or a preferences blob with events off.
     `function off(){if(n.globalPrivacyControl===true||n.doNotTrack==='1')return true;` +
     `for(var i=0;i<K.length;i++){try{var pr=w.localStorage.getItem(K[i]);if(pr&&JSON.parse(pr).telemetryEnabled===false)return true}catch(e){}}return false}` +

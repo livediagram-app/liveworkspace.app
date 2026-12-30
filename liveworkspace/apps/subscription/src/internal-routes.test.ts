@@ -1,10 +1,13 @@
 // The internal routes over HTTP (subscription.md "Entitlement", "Meters"): an app's key, an owner's entitlement
-// with a team's pooled limits, spends that can never pass the limit, gauges and per-item counts.
+// with its pooled limits, spends that can never pass the limit, gauges, and the item counts older apis still send.
 import {
+  isPerMemberLimit,
   SPEND_AMOUNT_MAX,
+  SPEND_METER_LIMIT,
+  SPEND_METERS,
+  TIER_LIMITS,
   type Entitlement,
   type GaugeResult,
-  type ItemCountResult,
   type SpendResult,
 } from '@liveworkspace/subscription';
 import { cpuBudgetMs, cpuMsOfAsync } from '@liveworkspace/vitest-config/cpu-time';
@@ -85,7 +88,7 @@ describe('entitlement', () => {
     const got = await post<Entitlement>('/entitlement', { owner: 'p:user_ada' });
     expect(got).toMatchObject({ owner: 'p:user_ada', tier: 'free', seats: 1 });
     expect(got.limits).toMatchObject({
-      automationRules: 25,
+      spaceMembers: 5,
       automationRunsPerMonth: 250,
       historyDays: 7,
       trashDays: 7,
@@ -96,7 +99,7 @@ describe('entitlement', () => {
     await subscribe(db.env, 'p:user_ada', NOW);
     expect(await post<Entitlement>('/entitlement', { owner: 'p:user_ada' })).toMatchObject({
       tier: 'pro',
-      limits: { automationRules: null, historyDays: null, trashDays: 30 },
+      limits: { spaceMembers: null, historyDays: null, trashDays: 30 },
     });
     expect((await post<Entitlement>('/entitlement', { owner: 't:team_1' })).tier).toBe('free');
   });
@@ -104,15 +107,29 @@ describe('entitlement', () => {
   it("pools a team's per-member limits by its seats", async () => {
     await subscribe(db.env, 't:team_1', NOW, { seats: 6 });
     expect(await post<Entitlement>('/entitlement', { owner: 't:team_1' })).toMatchObject({
-      tier: 'team',
+      tier: 'pro',
       seats: 6,
       limits: {
-        aiCreditsPerMonth: 3000,
-        callMinutesPerMonth: 15_000,
-        automationRules: null,
+        aiCreditsPerMonth: 1800,
+        callMinutesPerMonth: 12_000,
+        automationRunsPerMonth: 12_000,
+        formResponsesPerMonth: 3000,
+        imageStorageBytes: 30_000_000_000,
+        spaceMembers: null,
         publicRoadmaps: null,
       },
     });
+  });
+
+  it('is the same for a My Work whichever of its two names it is asked by', async () => {
+    await subscribe(db.env, 'p:user_ada', NOW, { seats: 2 });
+    for (const owner of ['p:user_ada', 't:my_user_ada'])
+      expect(await post<Entitlement>('/entitlement', { owner })).toMatchObject({
+        owner: 'p:user_ada',
+        tier: 'pro',
+        seats: 2,
+        limits: { aiCreditsPerMonth: 600 },
+      });
   });
 
   it('follows the clock on every read, with no sweep', async () => {
@@ -210,34 +227,74 @@ describe('spend', () => {
     ).toBeUndefined();
   });
 
-  it("spends at the owner's tier: Pro's limit, and a team's pooled by its seats", async () => {
+  it("spends at the owner's tier: Pro's limit, pooled by the space's seats", async () => {
     await subscribe(db.env, 'p:user_ada', NOW);
     await subscribe(db.env, 't:team_1', NOW, { seats: 4 });
-    expect(await spend('p:user_ada', 'aiCredits', 500)).toMatchObject({
+    expect(await spend('p:user_ada', 'aiCredits', 300)).toMatchObject({
       ok: true,
-      limit: 500,
+      limit: 300,
       tier: 'pro',
     });
     expect(await spend('p:user_ada', 'aiCredits')).toMatchObject({
       ok: false,
-      used: 500,
+      used: 300,
       tier: 'pro',
     });
     expect(await spend('t:team_1', 'callMinutes', 1000)).toMatchObject({
       ok: true,
-      limit: 10_000,
-      tier: 'team',
+      limit: 8000,
+      tier: 'pro',
     });
-    // Automation runs and form responses pool by member too; emails to boards have no limit on Pro for Teams.
-    expect(await spend('t:team_1', 'automationRuns', 5)).toMatchObject({ ok: true, limit: 10_000 });
+    // Automation runs and form responses pool by member too; emails to boards have no limit on Pro.
+    expect(await spend('t:team_1', 'automationRuns', 5)).toMatchObject({ ok: true, limit: 8000 });
     expect(await spend('t:team_1', 'emailToBoard')).toMatchObject({ ok: true, limit: null });
-    expect(await spend('t:team_1', 'formResponses')).toMatchObject({ ok: true, limit: 20_000 });
+    expect(await spend('t:team_1', 'formResponses')).toMatchObject({ ok: true, limit: 2000 });
   });
 
-  it('never pools for fewer than three seats', async () => {
-    await subscribe(db.env, 't:team_1', NOW);
-    db.sql.prepare("UPDATE subscriptions SET seats = 1 WHERE owner = 't:team_1'").run();
-    expect((await spend('t:team_1', 'aiCredits')).limit).toBe(1500);
+  const POOLED = SPEND_METERS.filter((meter) => isPerMemberLimit(SPEND_METER_LIMIT[meter]));
+  for (const meter of POOLED) {
+    it(`takes ${meter} up to the space's seats times a member's, and refuses the very next`, async () => {
+      const each = TIER_LIMITS.pro[SPEND_METER_LIMIT[meter]] as number;
+      for (const [owner, seats] of [
+        ['p:user_ada', 1],
+        ['p:user_bea', 2],
+        ['t:team_1', 1],
+        ['t:team_2', 3],
+        // More than the most people a space once held: all of them count.
+        ['t:team_big', 250],
+      ] as const) {
+        const limit = each * seats;
+        await subscribe(db.env, owner, NOW, { seats });
+        db.sql
+          .prepare("INSERT INTO spend_counters VALUES (?, ?, '2026-11', ?, 0)")
+          .run(owner, meter, limit - 1);
+        expect(await spend(owner, meter, 2), owner).toMatchObject({ ok: false, used: limit - 1 });
+        const paid = { limit, tier: 'pro' };
+        expect(await spend(owner, meter), owner).toEqual({ ok: true, used: limit, ...paid });
+        expect(await spend(owner, meter), owner).toEqual({ ok: false, used: limit, ...paid });
+      }
+    });
+  }
+
+  it('pools the four monthly limits a member adds to', () => {
+    expect(POOLED).toEqual(['automationRuns', 'formResponses', 'aiCredits', 'callMinutes']);
+  });
+
+  it('spends one pool for a My Work, whichever of its two names is sent', async () => {
+    expect(await spend('p:user_ada', 'aiCredits', 30)).toMatchObject({ ok: true, used: 30 });
+    expect(await spend('t:my_user_ada', 'aiCredits', 20)).toMatchObject({ ok: true, used: 50 });
+    expect(await spend('p:user_ada', 'aiCredits')).toMatchObject({ ok: false, used: 50 });
+  });
+
+  it('spends at Pro for a row of the tier a team’s Pro had before', async () => {
+    await subscribe(db.env, 't:team_1', NOW, { tier: 'team' as never, seats: 2 });
+    expect(await spend('t:team_1', 'aiCredits', 600)).toEqual({
+      ok: true,
+      used: 600,
+      limit: 600,
+      tier: 'pro',
+    });
+    expect((await spend('t:team_1', 'aiCredits')).ok).toBe(false);
   });
 
   it('falls back to the Free limit the moment the clock ends the subscription', async () => {
@@ -258,7 +315,7 @@ describe('spend', () => {
       grace_end: NOW + 7 * DAY,
       period_end: NOW,
     });
-    // Past Free's 500 is still within Pro's 10,000 through the grace, and refused once it ends.
+    // Past Free's 250 is still within Pro's 2,000 through the grace, and refused once it ends.
     expect(await spend('p:user_ada', 'automationRuns', 501)).toMatchObject({
       ok: true,
       tier: 'pro',
@@ -324,7 +381,7 @@ describe('gauges', () => {
   const add = (key: string, owner = 'p:user_ada') =>
     gauge({ owner, gauge: 'publicRoadmaps', op: 'add', key });
 
-  // Public roadmaps are Pro's alone (owner, 2026-12-06): Free holds none, Pro and Pro for Teams any number.
+  // Public roadmaps are Pro's alone (owner, 2026-12-06): Free holds none, Pro any number.
   it('refuses every add on a tier that holds none, recording nothing', async () => {
     expect(await add('board-1')).toEqual({ ok: false, used: 0, limit: 0, tier: 'free' });
     expect(db.sql.prepare('SELECT key FROM gauge_entries').all()).toEqual([]);
@@ -361,7 +418,7 @@ describe('gauges', () => {
       ok: true,
       used: 13,
       limit: null,
-      tier: 'team',
+      tier: 'pro',
     });
   });
 
@@ -404,110 +461,47 @@ describe('gauges', () => {
   });
 });
 
+// An api from before still tells each item's count of rules and pages.
 describe('item counts', () => {
-  const count = (body: Record<string, unknown>) =>
-    post<ItemCountResult>('/item-count', { owner: 'p:user_ada', ...body });
-  const usage = async (owner = 'p:user_ada') =>
-    (await readOwners(db.env.SUBSCRIPTION_DB, [owner as 'p:x'], Date.now())).usage.get(
-      owner as 'p:x',
-    ) ?? {};
-
-  it("sums the owner's items of each meter", async () => {
-    expect(await count({ meter: 'rules', item: 'plan-1', used: 7, adding: true })).toEqual({
-      ok: true,
-      used: 7,
-      limit: 25,
-      tier: 'free',
-    });
-    expect(await count({ meter: 'rules', item: 'doc-1', used: 3 })).toMatchObject({ used: 10 });
-    // Knowledgebase Pages is retired: an older api's count is taken, and kept nowhere.
-    expect(await count({ meter: 'pages', item: 'kb-1', used: 30 })).toMatchObject({
-      ok: true,
-      limit: null,
-    });
-    expect(await usage()).toEqual({ rules: { used: 10 } });
-  });
-
-  it('refuses a count that grows past the limit when adding, and records any other', async () => {
-    await count({ meter: 'rules', item: 'plan-1', used: 20 });
-    expect(await count({ meter: 'rules', item: 'plan-2', used: 5, adding: true })).toMatchObject({
-      ok: true,
-      used: 25,
-    });
-    expect(await count({ meter: 'rules', item: 'plan-2', used: 6, adding: true })).toEqual({
-      ok: false,
-      used: 25,
-      limit: 25,
-      tier: 'free',
-    });
-    // An item that already holds more keeps it, and a count that does not grow is always taken.
-    expect(await count({ meter: 'rules', item: 'plan-3', used: 4 })).toMatchObject({
-      ok: true,
-      used: 29,
-    });
-    expect(await count({ meter: 'rules', item: 'plan-3', used: 4, adding: true })).toMatchObject({
-      ok: true,
-      used: 29,
-    });
-    expect(await count({ meter: 'rules', item: 'plan-3', used: 3, adding: true })).toMatchObject({
-      ok: true,
-      used: 28,
-    });
-    // A refused first count of a new item says what the others hold.
-    expect(await count({ meter: 'rules', item: 'plan-4', used: 1, adding: true })).toMatchObject({
-      ok: false,
-      used: 28,
-    });
-  });
-
-  it("counts against the owner's tier: a team's rules have no limit", async () => {
-    await subscribe(db.env, 't:team_1', NOW, { seats: 4 });
-    expect(
-      await count({
-        owner: 't:team_1',
-        meter: 'rules',
-        item: 'plan-1',
-        used: 20_000,
-        adding: true,
-      }),
-    ).toEqual({ ok: true, used: 20_000, limit: null, tier: 'team' });
-  });
-
-  it('drops an item counted at zero, and says what the rest hold', async () => {
-    await count({ meter: 'rules', item: 'plan-1', used: 7 });
-    await count({ meter: 'rules', item: 'plan-2', used: 2 });
-    expect(await count({ meter: 'rules', item: 'plan-1', used: 0 })).toMatchObject({
-      ok: true,
-      used: 2,
-    });
-    await count({ meter: 'rules', item: 'plan-2', used: 0 });
-    expect(await usage()).toEqual({});
+  it('of rules and pages are answered with a yes, whatever they say, and kept nowhere', async () => {
+    for (const meter of ['rules', 'pages']) {
+      for (const owner of ['p:user_ada', 't:team_1', 't:my_user_ada']) {
+        for (const rest of [
+          { item: 'plan-1', used: 20_000, adding: true },
+          { item: 'x', used: 0 },
+        ])
+          expect(await post('/item-count', { owner, meter, ...rest })).toEqual({
+            ok: true,
+            used: 0,
+            limit: null,
+            tier: 'free',
+          });
+      }
+    }
     expect(db.sql.prepare('SELECT COUNT(*) AS n FROM item_usage').get()).toEqual({ n: 0 });
+    expect(
+      (await readOwners(db.env.SUBSCRIPTION_DB, ['p:user_ada'], NOW)).usage.get('p:user_ada'),
+    ).toBeUndefined();
   });
 
-  it('refuses a request it cannot read', async () => {
-    const bad = [
-      { meter: 'aiCredits', item: 'i', used: 1 },
-      { meter: 'rules', used: 1 },
-      { meter: 'rules', item: 'i'.repeat(201), used: 1 },
-      { meter: 'rules', item: 'i', used: -1 },
-      { meter: 'rules', item: 'i', used: 1.5 },
-      { meter: 'rules', item: 'i' },
-      { meter: 'rules', item: 'i', used: 1, adding: 'yes' },
-    ];
-    for (const body of bad)
-      expect(await status('/item-count', { owner: 'p:user_ada', ...body })).toBe(400);
+  it('of anything else, or for no owner, are refused', async () => {
+    for (const meter of ['aiCredits', 'publicRoadmaps', 'toString', '', null, 7, undefined])
+      expect(
+        await status('/item-count', { owner: 'p:user_ada', meter, item: 'i', used: 1 }),
+        String(meter),
+      ).toBe(400);
+    for (const owner of ['nobody', 'o:org_1', undefined])
+      expect(await status('/item-count', { owner, meter: 'rules' }), String(owner)).toBe(400);
   });
 });
 
 describe('usage for several owners at once', () => {
-  it('reads every owner in one batch, spend, gauges and items together', async () => {
+  it('reads every owner in one batch, spend and gauges together', async () => {
     await subscribe(db.env, 't:team_1', NOW);
     await post('/spend', { owner: 'p:user_ada', meter: 'aiCredits', amount: 4 });
     await post('/spend', { owner: 't:team_1', meter: 'callMinutes', amount: 9 });
     await post('/gauge', { owner: 't:team_1', gauge: 'publicRoadmaps', op: 'add', key: 'w1' });
     await post('/gauge', { owner: 't:team_1', gauge: 'publicRoadmaps', op: 'add', key: 'w2' });
-    await post('/item-count', { owner: 't:team_1', meter: 'rules', item: 'plan-1', used: 3 });
     const batch = vi.spyOn(db.env.SUBSCRIPTION_DB, 'batch');
     const read = await readOwners(
       db.env.SUBSCRIPTION_DB,
@@ -520,7 +514,6 @@ describe('usage for several owners at once', () => {
     expect(read.usage.get('t:team_1')).toEqual({
       callMinutes: { used: 9 },
       publicRoadmaps: { used: 2 },
-      rules: { used: 3 },
     });
     expect(read.usage.has('p:nobody')).toBe(false);
   });
@@ -530,7 +523,8 @@ describe('usage for several owners at once', () => {
       .prepare("INSERT INTO spend_counters VALUES ('p:user_ada', 'retired', '2026-11', 5, 0)")
       .run();
     db.sql.prepare("INSERT INTO gauge_entries VALUES ('p:user_ada', 'retired', 'k', 0)").run();
-    db.sql.prepare("INSERT INTO item_usage VALUES ('p:user_ada', 'retired', 'i', 5, 0)").run();
+    // A rule count kept from when each item told one: nothing reads it.
+    db.sql.prepare("INSERT INTO item_usage VALUES ('p:user_ada', 'rules', 'i', 5, 0)").run();
     await post('/spend', { owner: 'p:user_199', meter: 'aiCredits', amount: 2 });
     const owners = Array.from({ length: 200 }, (_, i) => `p:user_${i}` as const);
     const batch = vi.spyOn(db.env.SUBSCRIPTION_DB, 'batch');

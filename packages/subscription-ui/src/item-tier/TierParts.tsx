@@ -7,7 +7,7 @@
 import type { LimitKey } from '@liveworkspace/subscription';
 import { useState, type ReactNode } from 'react';
 import { Button, type ButtonSize } from '@liveworkspace/ui';
-import { upgradeLabel } from '../limit-copy';
+import { UPGRADE_LABEL } from '../limit-copy';
 import { LimitNotice } from '../LimitNotice';
 import { useUpgrade } from '../provider';
 import { UsageMeter } from '../UsageMeter';
@@ -15,7 +15,7 @@ import type { ItemTierView } from './item-tier';
 import { creditsLeftLine, creditsUsedWords } from './tier-words';
 import type { CreditsSpent } from './use-ai-credits';
 
-/** The offer alone, where a panel lays its own actions out: Upgrade to Pro (Upgrade Team for a team's admin), Ask an
+/** The offer alone, where a panel lays its own actions out: Upgrade to Pro, Ask an
  *  Admin for a team's member, nothing for anyone else or an owner with nowhere higher to go. */
 export function TierOfferButton({
   tier,
@@ -33,7 +33,7 @@ export function TierOfferButton({
   if (tier.voice.offer)
     return (
       <Button size={size} onClick={() => upgrade.openUpgrade(target)}>
-        {upgradeLabel(view)}
+        {UPGRADE_LABEL}
       </Button>
     );
   if (tier.action === 'ask_admin')

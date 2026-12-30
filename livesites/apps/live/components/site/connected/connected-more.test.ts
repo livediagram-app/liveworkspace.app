@@ -4,10 +4,10 @@
 import { describe, expect, it } from 'vitest';
 import type { SectionSource } from '@livesites/design/site';
 import { autoSlots, type ListedSource } from '@liveworkspace/connected-content';
-import { draftFrom, draftSource, linkShows } from './connect-draft';
+import { cardsPatch, cardsShows, draftFrom, draftSource, linkShows } from './connect-draft';
 import { sourceKey, sourceRef } from './connected-store';
 import { sampleContent, sampleSource } from './connected-samples';
-import { EMPTY, KIND_APP, publicSentence } from './connected-words';
+import { cutWords, disconnectToast, EMPTY, KIND_APP, publicSentence } from './connected-words';
 
 const picked = (kind: SectionSource['kind'], app: string): ListedSource =>
   ({ kind, app, itemId: 'item_1', name: 'Platform', detail: '', updatedAt: 0 }) as ListedSource;
@@ -79,27 +79,130 @@ describe('a Cards draft', () => {
     expect(draftSource('cards', draftFrom(link, '/j'))).toEqual(link);
   });
 
-  it("reads only which cards: the sort, count and slots don't change the read", () => {
-    const base: SectionSource = {
+  it('reads again for every choice, as the read holds only what is drawn', () => {
+    const base = link();
+    expect(sourceRef(base)).toEqual({
       kind: 'cards',
-      app: 'liveplanner',
       itemId: 'p1',
-      name: 'Menu',
       board: 'b1',
+      name: 'Menu',
       sort: 'board',
       count: 12,
       show: 'grid',
-    };
-    const other: SectionSource = {
-      ...base,
-      sort: 'title',
-      count: 6,
-      slots: { price: '' },
+    });
+    for (const over of [
+      { sort: 'title' as const },
+      { count: 6 },
+      { slots: { price: '' } },
+      { show: 'menu' as const },
+      { hideDone: true as const },
+      { sheet: 's1' },
+    ])
+      expect(sourceKey(link(over))).not.toBe(sourceKey(base));
+    // Its name is no part of it.
+    expect(sourceKey(link({ name: 'Other' }))).toBe(sourceKey(base));
+  });
+
+  it('writes a sheet with its own settings, and none of a board', () => {
+    const sheet = link({
+      board: undefined,
+      sheet: 's1',
+      groupBy: 'c1',
+      where: 'c2',
+      is: 'Yes',
+      sortBy: 'c3',
+      reverse: true,
       show: 'menu',
-    };
-    expect(sourceKey(other)).toBe(sourceKey(base));
-    expect(sourceRef(base)).toEqual({ kind: 'cards', itemId: 'p1', board: 'b1', name: 'Menu' });
-    expect(sourceKey({ ...base, hideDone: true })).not.toBe(sourceKey(base));
+      slots: { title: 'c1' },
+    });
+    const d = draftFrom(sheet, '/j');
+    expect(draftSource('cards', d)).toEqual({ ...sheet, board: undefined });
+    expect(draftSource('cards', { ...d, is: ' ' })).not.toHaveProperty('where');
+    expect(draftSource('cards', { ...d, sortBy: '' })).not.toHaveProperty('reverse');
+    // The panel's choices are the link's, whatever the draft held (an undo).
+    expect(linkShows(link())).toMatchObject({ sheet: '', where: '', slots: {}, board: 'b1' });
+  });
+});
+
+const link = (over: object = {}) =>
+  ({
+    kind: 'cards',
+    app: 'liveplanner',
+    itemId: 'p1',
+    name: 'Menu',
+    board: 'b1',
+    sort: 'board',
+    count: 12,
+    show: 'grid',
+    ...over,
+  }) as Extract<SectionSource, { kind: 'cards' }>;
+
+describe('the mapping of a Cards draft', () => {
+  const outline = {
+    boards: [{ id: 'b1', name: 'Board', columns: [], types: null }],
+    types: [],
+    fields: [
+      { id: 'title', label: 'Title', kind: 'text' as const },
+      { id: 'f-price', label: 'Price', kind: 'currency' as const },
+    ],
+    sheets: [
+      {
+        id: 's1',
+        name: 'Team',
+        columns: [
+          { id: 'c1', label: 'Name', kind: 'text' as const },
+          { id: 'c2', label: 'Role', kind: 'text' as const },
+          { id: 'c3', label: 'Photo', kind: 'image' as const },
+        ],
+      },
+    ],
+  };
+  const draft = (over: object = {}) => ({
+    ...draftFrom(link(over), '/j'),
+    cardsOutline: outline,
+  });
+
+  it('writes every slot of the Show by its field id, None included', () => {
+    expect(cardsPatch(draft({ show: 'menu' }), {}).slots).toEqual({
+      title: 'title',
+      price: 'f-price',
+      badge: '',
+      body: '',
+      link: '',
+    });
+    // Another Show keeps what is shown, chosen or suggested, and starts the parts it adds as None.
+    const menu = draft({ show: 'menu', sheet: 's1' });
+    expect(cardsPatch(menu, { cardsShow: 'grid' }).slots).toMatchObject({
+      title: 'c1',
+      subtitle: '',
+      picture: '',
+    });
+    const none = draft({ show: 'menu', slots: { title: 'title', price: '' } });
+    expect(cardsPatch(none, { cardsShow: 'grid' }).slots).toMatchObject({ price: '', picture: '' });
+  });
+
+  it('maps again from another source, and keeps a chosen field that has gone', () => {
+    const next = cardsPatch(draft({ show: 'checklist' }), { sheet: 's1' });
+    expect(next).toMatchObject({ sheet: 's1', board: '', cardsShow: 'list' });
+    expect(next.slots).toMatchObject({ title: 'c1', subtitle: 'c2', picture: 'c3', price: '' });
+    const back = cardsPatch({ ...draft(), ...next }, { board: 'b1', column: '' });
+    expect(back).toMatchObject({ sheet: '', board: 'b1' });
+    expect(back.slots).toMatchObject({ title: 'title', price: 'f-price' });
+    const gone = draft({ show: 'menu', slots: { price: 'f-old' } });
+    expect(cardsPatch(gone, { cardsCount: 6 }).slots).toMatchObject({ price: 'f-old' });
+  });
+
+  it('offers a sheet no Reminders', () => {
+    expect(cardsShows({ sheet: 's1' }).map((c) => c.id)).not.toContain('checklist');
+    expect(cardsShows({ sheet: '' }).map((c) => c.id)).toContain('checklist');
+  });
+
+  it('says when the count or the limit cuts it, and nothing when it is all there', () => {
+    expect(cutWords(12, 12, 12)).toBeNull();
+    expect(cutWords(12, 140, 12)).toBe('Showing 12 of 140.');
+    expect(cutWords(100, 1400, 0)).toBe(
+      'Showing the first 100 of 1,400. A section shows up to 100.',
+    );
   });
 });
 
@@ -139,6 +242,8 @@ describe('words and tiles', () => {
     expect(publicSentence({ kind: 'cards' })).toBe(
       'Publishing shows these cards to anyone who visits the site.',
     );
+    expect(publicSentence({ kind: 'cards', sheet: 's1' })).toContain('these rows');
+    expect(disconnectToast({ kind: 'cards', name: 'Team', sheet: 's1' })).toContain('Its rows are');
   });
 
   it('draws a menu from the sample plan with no mapping changed', () => {
@@ -152,9 +257,13 @@ describe('words and tiles', () => {
       badge: 'labels',
       date: 'due',
       body: 'description',
-      subtitle: 'f-stock',
+      subtitle: '',
     });
-    expect(sampleSource('cards', 'menu')).toMatchObject({ show: 'menu', hideDone: true });
+    const menu = sampleSource('cards', 'menu');
+    expect(menu).toMatchObject({ show: 'menu', hideDone: true });
+    const drawn = sampleContent('cards', menu) as typeof cards;
+    expect(drawn.cards.length).toBeGreaterThan(0);
+    expect(drawn.cards.some((c) => c.done)).toBe(false);
     expect(sampleSource('diagram', 'gallery')).toMatchObject({ tabs: ['tab-0', 'tab-1', 'tab-2'] });
     expect(sampleSource('diagram', 'framed')).toMatchObject({ tabs: ['tab-0'] });
   });

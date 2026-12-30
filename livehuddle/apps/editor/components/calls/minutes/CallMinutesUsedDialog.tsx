@@ -8,13 +8,7 @@ import Link from 'next/link';
 import { useEffect, useId, useState } from 'react';
 import { Button, buttonClassName } from '@livehuddle/ui';
 import { isOwnerScope } from '@liveworkspace/subscription';
-import {
-  LimitNotice,
-  ownerViewOf,
-  upgradeTier,
-  UsageMeter,
-  useOwnerView,
-} from '@liveworkspace/subscription-ui';
+import { LimitNotice, ownerViewOf, UsageMeter, useOwnerView } from '@liveworkspace/subscription-ui';
 import { HeroDialogHeader } from '@liveworkspace/ui/dialog-hero';
 import { Dialog } from '@liveworkspace/workbench/components/dialogs/Dialog';
 import {
@@ -128,9 +122,7 @@ export function CallMinutesUsedDialog({
                 : callsPausedWords(now)
           }
           offer={
-            view?.action === 'upgrade' && view.tier === 'free'
-              ? callMinutesOffer(upgradeTier(view))
-              : undefined
+            view?.action === 'upgrade' && view.tier === 'free' ? callMinutesOffer('pro') : undefined
           }
           near={false}
           secondaryAction={

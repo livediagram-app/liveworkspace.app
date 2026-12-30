@@ -1,6 +1,6 @@
 // How long the Trash keeps an item (liveworkspace/docs/specs/004-index/one-explorer-contracts.md "How long the Trash
 // keeps an item", Work Tracker 1582): the tier of the owner of the space it was deleted from, 7 days on Free and 30 on
-// Pro and Pro for Teams. The one place a tier becomes Trash days, for the index that stores each item's purge date.
+// Pro. The one place a tier becomes Trash days, for the index that stores each item's purge date.
 //
 // Deleting is not undoable, so not knowing never deletes sooner: with Pro off, and wherever the owner's tier cannot
 // be confirmed, the Trash keeps the longest any tier keeps.

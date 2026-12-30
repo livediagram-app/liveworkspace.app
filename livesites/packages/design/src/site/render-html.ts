@@ -3,7 +3,7 @@
 // pressed. No script; links and pictures are checked before they are written.
 import { addressSpans } from './addresses';
 import { docsBase, isConnected, isConnectedKind, postsBase } from './connected';
-import { connectedHtml, noticeHtml, type ConnectedState } from './connected-html';
+import { connectedHtml, NOTHING_YET, noticeHtml, type ConnectedState } from './connected-html';
 import { animAttrs, risesByWord, riseWordsHtml } from './animation';
 import { artSvg, iconSvg } from './render-art';
 import { backdropHtml } from './render-backdrop';
@@ -436,7 +436,7 @@ function connectedBlock(section: SiteSection, ctx: Ctx): string {
     return noticeHtml(
       ctx.options.editor
         ? 'Not connected yet. Choose what this section shows with Connect Content.'
-        : 'Nothing to show yet.',
+        : NOTHING_YET,
     );
   const page = ctx.pages.get(section.pageId);
   const base = docsBase(ctx.site, section);

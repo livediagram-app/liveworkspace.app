@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { accountsServiceFor } from '../test-accounts-service';
+import { SIGN_IN_METHOD_TOKENS } from '@liveworkspace/auth-client/sign-in-methods';
 import { captureTelemetry, TELEMETRY_ON } from '@liveworkspace/telemetry/testing';
 import type { Env } from '../types';
 import { reportSignIn } from './session-telemetry';
@@ -30,6 +31,7 @@ describe('reportSignIn (docs/specs/017-telemetry/telemetry.md sign-up / sign-in 
     expect(counted(sent)).toEqual([
       ['Session', 'SignedUp', null],
       ['Session', 'Attributed', 'Unknown'],
+      ['Session', 'SignedUpWith', 'Unknown'],
     ]);
   });
 
@@ -41,6 +43,7 @@ describe('reportSignIn (docs/specs/017-telemetry/telemetry.md sign-up / sign-in 
     expect(counted(sent)).toEqual([
       ['Session', 'SignedUp', null],
       ['Session', 'Attributed', 'ProductHunt'],
+      ['Session', 'SignedUpWith', 'Unknown'],
     ]);
   });
 
@@ -48,7 +51,34 @@ describe('reportSignIn (docs/specs/017-telemetry/telemetry.md sign-up / sign-in 
     const { env, sent, accounts } = setUp();
     accounts.sightings.add('user_abc');
     expect(await reportSignIn(env, 'user_abc')).toBe('SignedIn');
-    expect(counted(sent)).toEqual([['Session', 'SignedIn', null]]);
+    expect(counted(sent)).toEqual([
+      ['Session', 'SignedIn', null],
+      ['Session', 'SignedInWith', 'Unknown'],
+    ]);
+  });
+
+  // How people sign in (liveworkspace/docs/specs/008-telemetry/telemetry.md): the accounts Worker says how the session
+  // was signed in to, and only that token is sent.
+  it.each(SIGN_IN_METHOD_TOKENS)('counts a sign-up and a sign-in made with %s', async (method) => {
+    const { env, sent, accounts } = setUp();
+    accounts.signInMethods.set('sess_1', method);
+    expect(await reportSignIn(env, 'user_abc', undefined, 'sess_1')).toBe('SignedUp');
+    expect(await reportSignIn(env, 'user_abc', undefined, 'sess_1')).toBe('SignedIn');
+    expect(counted(sent)).toEqual([
+      ['Session', 'SignedUp', null],
+      ['Session', 'Attributed', 'Unknown'],
+      ['Session', 'SignedUpWith', method],
+      ['Session', 'SignedIn', null],
+      ['Session', 'SignedInWith', method],
+    ]);
+    expect(JSON.stringify(counted(sent))).not.toMatch(/sess_1|user_abc/);
+  });
+
+  it('sends Unknown for a method that is not in the list', async () => {
+    const { env, sent, accounts } = setUp();
+    accounts.signInMethods.set('sess_1', 'ada@example.com');
+    await reportSignIn(env, 'user_abc', undefined, 'sess_1');
+    expect(counted(sent).at(-1)).toEqual(['Session', 'SignedUpWith', 'Unknown']);
   });
 
   it('records the sighting but counts nothing with telemetry off', async () => {

@@ -71,8 +71,8 @@ of that link sees, so it needs no gate beyond the link's own.
 
 ## Limits and abuse
 
-- The previews never reach liveplanner's api, so they spend nothing of its share resolve's per-network budget on
-  `SHARE_RATE_LIMITER`. Each door answers only what the live image already answers for the same code, so a guessed
+- The previews never reach liveplanner's api, so they spend nothing of its `SHARE_RATE_LIMITER`. A wrong code at one
+  counts against the visitor's network at the index, as one tried anywhere else does. Each door answers only what the live image already answers for the same code, so a guessed
   code learns nothing more from them.
 - The editor worker passes the visitor's address on to the service, so it sees visitors rather than the editor worker
   as one caller.

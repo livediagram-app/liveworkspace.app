@@ -20,7 +20,7 @@ function setup(answer: () => Response = () => Response.json({ ok: true })) {
       return (await res.json()) as T;
     },
     expectOkVoid: vi.fn(async () => {}),
-    errors: ['automation_invalid', 'automations_need_editor', 'automation_rules_full'],
+    errors: ['automation_invalid', 'automations_need_editor', 'automation_ai_credits_used'],
     subject: (subject) => ({ tab: subject }),
   };
   return { client: createAutomationsClient(api), fetch, api };
@@ -137,30 +137,33 @@ describe('the Automations client', () => {
     const full = setup(() =>
       Response.json(
         {
-          error: 'automation_rules_full',
-          limit: 'automationRules',
-          used: 12,
-          max: 10,
+          error: 'automation_ai_credits_used',
+          limit: 'aiCreditsPerMonth',
+          used: 52,
+          max: 50,
           guest: true,
         },
-        { status: 409 },
+        { status: 429 },
       ),
     );
     await expect(full.client.list(SCOPE)).rejects.toMatchObject({
-      code: 'automation_rules_full',
-      tier: { limit: 'automationRules', used: 12, max: 10, guest: true },
+      code: 'automation_ai_credits_used',
+      tier: { limit: 'aiCreditsPerMonth', used: 52, max: 50, guest: true },
     });
     const owned = setup(() =>
       Response.json(
-        { error: 'automation_rules_full', limit: 'automationRules', used: 10, max: 10 },
-        { status: 409 },
+        { error: 'automation_ai_credits_used', limit: 'aiCreditsPerMonth', used: 50, max: 50 },
+        { status: 429 },
       ),
     );
     const refused = (await owned.client.list(SCOPE).catch((e: unknown) => e)) as AutomationRefusal;
-    expect(refused.tier).toEqual({ limit: 'automationRules', used: 10, max: 10 });
+    expect(refused.tier).toEqual({ limit: 'aiCreditsPerMonth', used: 50, max: 50 });
     // Half a tier (no numbers) is none.
     const half = setup(() =>
-      Response.json({ error: 'automation_rules_full', limit: 'automationRules' }, { status: 409 }),
+      Response.json(
+        { error: 'automation_ai_credits_used', limit: 'aiCreditsPerMonth' },
+        { status: 429 },
+      ),
     );
     await expect(half.client.list(SCOPE)).rejects.toMatchObject({ tier: null });
   });

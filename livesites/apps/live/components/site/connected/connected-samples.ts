@@ -3,7 +3,7 @@
 // connected, in the Show its card stands for (connected-content.md "Layouts"). Never saved and never published.
 import type { ConnectedSectionKind, ConnectedState, SectionSource } from '@livesites/design/site';
 import {
-  SAMPLE_CARDS,
+  sampleCards,
   SAMPLE_DECK,
   SAMPLE_DIAGRAM,
   SAMPLE_INFOGRAPHIC,
@@ -188,9 +188,11 @@ export function sampleSource(kind: ConnectedSectionKind, show?: string): Section
   }
 }
 
-let samples: Record<ConnectedSectionKind, ConnectedState> | null = null;
+let samples: Record<Exclude<ConnectedSectionKind, 'cards'>, ConnectedState> | null = null;
 
-export function sampleContent(kind: ConnectedSectionKind): ConnectedState {
+export function sampleContent(kind: ConnectedSectionKind, source?: SectionSource): ConnectedState {
+  // Cut and ordered by its own tile's link, so never one kept for them all.
+  if (kind === 'cards') return sampleCards(source);
   samples ??= {
     articles: {
       kind: 'articles',
@@ -261,7 +263,6 @@ export function sampleContent(kind: ConnectedSectionKind): ConnectedState {
       })),
     },
     diagram: SAMPLE_DIAGRAM,
-    cards: SAMPLE_CARDS,
     deck: SAMPLE_DECK,
     infographic: SAMPLE_INFOGRAPHIC,
   };

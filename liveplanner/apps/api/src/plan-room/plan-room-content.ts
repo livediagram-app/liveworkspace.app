@@ -1,7 +1,6 @@
 // The plan's content state for its room (plan-room.ts): the schema on first use, the write notes that arm the
 // outbox, the drains to the index and to shared tabs' holders, the daily upkeep, the Community post's checks and
 // the purge. Each takes the room it acts for.
-import { leaveRuleCount, settleRuleCount } from '@liveworkspace/automations/room';
 import { leaveGithub } from './github/github-room';
 import { markPurged, refuseIfPurged } from './plan-room-purged';
 import {
@@ -37,6 +36,7 @@ import {
   readCommunityPost,
   type CommunityPost,
 } from './community-post';
+import { reportFormLinks } from '../forms/form-inbox';
 import { drainOutbox } from './plan-outbox';
 import type { PlanRoom } from './plan-room';
 import type { PlanEnv } from '../types';
@@ -203,7 +203,8 @@ export async function releaseImages(room: PlanRoom, now: number): Promise<void> 
 
 // The plan's daily upkeep, once a day per plan with content: sheets unreferenced for 30 days expire
 // (sheet-sweep.ts), changesets past their retention go (CS28), and so do card history entries past their age
-// (db/item-history.ts) and flow counts past theirs (db/flow-counts.ts).
+// (db/item-history.ts) and flow counts past theirs (db/flow-counts.ts). Its live form links are sent to the index again,
+// so one whose code the index lost works again within a day.
 export async function maintain(room: PlanRoom, now: number): Promise<void> {
   const env = room.roomEnv;
   const planId = room.planId;
@@ -222,10 +223,9 @@ export async function maintain(room: PlanRoom, now: number): Promise<void> {
     // An import's parts left waiting for its last (db/item-imports.ts).
     const held = await sweepHeldImports(env, planId, now - ITEM_IMPORT_HOLD_MS);
     if (held > 0) console.info('[items] import.swept', { planId, cards: held });
+    if (!room.standing.putAway) await reportFormLinks(env, planId);
     // With Pro on, the plan's roadmaps as its owner's count should hold them (roadmap/roadmap-gauge.ts).
     await syncPlanRoadmaps(env, planId);
-    // With Pro on, its rules as its owner's count should hold them (019 "Meters": counts heal).
-    await settleRuleCount(room.tier, planId, room.automations.store);
   } catch (error) {
     console.warn('[plan-room] upkeep failed', { planId, error: String(error) });
   }
@@ -318,8 +318,6 @@ export async function purge(room: PlanRoom, planId?: string): Promise<void> {
   // And its GitHub connection's keys leave the reverse index (github/github-room.ts).
   if (room.planId !== null && room.storedSchema() && room.roomEnv)
     await leaveGithub(room.roomEnv, room.planId);
-  // Its rules leave its owner's total (019 "Meters": item counts). Nothing with Pro off.
-  if (room.planId !== null && room.storedSchema()) await leaveRuleCount(room.tier, room.planId);
   // Its published roadmaps leave its owner's count (roadmap/roadmap-gauge.ts). Nothing with Pro off.
   if (room.planId !== null && room.storedSchema())
     await leaveRoadmapGauge(room.tier, room.state.storage.sql, room.planId);

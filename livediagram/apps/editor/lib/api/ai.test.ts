@@ -1,6 +1,11 @@
 import { afterEach, describe, it, expect, vi } from 'vitest';
 import { apiAiReadNotes, ReadKeyFailed } from './ai';
 
+const team = vi.hoisted(() => ({ id: null as string | null }));
+vi.mock('@liveworkspace/workbench/components/ai/ai-source-scope', () => ({
+  editorAiTeamId: () => team.id,
+}));
+
 // Reading sticky crops (docs/specs/021-event-storming/event-storming.md Phase 8). Non-streaming and BATCHED, so what
 // matters is that a run of any size becomes the right requests, that every
 // answer comes back in one list, and that a failure arrives as its TOKEN.
@@ -32,6 +37,17 @@ describe('apiAiReadNotes', () => {
     const out = await apiAiReadNotes('owner-1', crops(3));
     expect(spy).toHaveBeenCalledTimes(1);
     expect(out.texts.map((t) => t.id)).toEqual([0, 1, 2]);
+  });
+
+  it('names the diagram’s team, whose key may read them, and nothing for a personal one', async () => {
+    const spy = respondPerBatch();
+    const sent = () => JSON.parse(spy.mock.calls.at(-1)![1]!.body as string) as object;
+    await apiAiReadNotes('owner-1', crops(1));
+    expect(sent()).toEqual({ crops: crops(1) });
+    team.id = 'team_1';
+    await apiAiReadNotes('owner-1', crops(1));
+    expect(sent()).toEqual({ crops: crops(1), teamId: 'team_1' });
+    team.id = null;
   });
 
   it('splits a big run into batches, and puts every answer in one list', async () => {

@@ -34,7 +34,7 @@ import { handleImages } from './images';
 
 const PLAN = 'plan-1';
 const MEDIA_URL = 'https://media.test/api/media';
-// Largest Image, the same 25 MB on every tier (Free, Pro and Pro for Teams).
+// Largest Image, the same 25 MB on every tier (Free and Pro).
 const FREE_MAX = IMAGE_MAX_BYTES;
 // Between Free's old 5 MB and the legacy cap: under the legacy 10 MiB.
 const UNDER_LEGACY = 6_000_000;
@@ -241,10 +241,10 @@ describe('with Pro on', () => {
     expect(await lied.json()).toMatchObject({ error: 'file_too_large', limit: FREE_MAX });
   });
 
-  it('holds every uploader to 25 MB in a Pro for Teams plan, and names the team to the service', async () => {
+  it('holds every uploader to 25 MB in a Pro space’s plan, and names the space to the service', async () => {
     env = world(true);
     const owner = person();
-    tiers['t:team_garden'] = 'team';
+    tiers['t:team_garden'] = 'pro';
     const whose = { team: 'team_garden' };
     const sent = { owner, grant: grantOf(owner, 'participate', whose) };
     expect((await upload(png(1024), sent)).status).toBe(200);
@@ -280,13 +280,13 @@ describe('with Pro on', () => {
   it('never takes a tier or a plan owner from the browser', async () => {
     env = world(true);
     const owner = person();
-    tiers['t:team_garden'] = 'team';
+    tiers['t:team_garden'] = 'pro';
     const claimed = await upload(png(FREE_MAX + 1), {
       owner,
       plan: false,
       headers: {
         'X-Media-Item-Owner': 't:team_garden',
-        'X-Subscription-Tier': 'team',
+        'X-Subscription-Tier': 'pro',
         'X-Tier': 'pro',
       },
     });
@@ -306,7 +306,7 @@ describe('with Pro on', () => {
 
   it('lets an upload past the legacy 10 MB through the gate before the routes, for its route to judge', async () => {
     env = world(true);
-    tiers['t:team_garden'] = 'team';
+    tiers['t:team_garden'] = 'pro';
     const send = (bytes: Uint8Array, team: string | null) =>
       worker.fetch(
         new Request(`https://api.test/api/images?p=${PLAN}`, {

@@ -176,6 +176,8 @@ export type PublishProblem = {
   code: string;
   route: string | null;
   nodeId?: string;
+  /** Where else to look when one problem is on several pages: a section on each, the first page first. */
+  places?: { route: string; nodeId: string }[];
   message: string;
   blocking: boolean;
 };

@@ -8,7 +8,8 @@ import { previousSpanLabel, windowHighlightFrom, windowLabel } from '../_shared/
 import { formatShare } from './apps-compared';
 import { introFigures } from './front-door-tour';
 import { CARD } from './styles';
-import { ChartBlock, SECOND, Tile } from './VisitorsAndAccounts';
+import { ChartBlock, SECOND } from './ChartBlock';
+import { Tile } from './VisitorsAndAccounts';
 
 // The front door's tour (liveworkspace/docs/specs/006-media/tours.md "Telemetry"): the platform's intro video on
 // liveworkspace.app, from a press to watch to the end. Each step's total in the window against the span before, then

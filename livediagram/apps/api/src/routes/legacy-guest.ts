@@ -5,8 +5,8 @@
 //
 // A claim that will never succeed (a bad signature, an id never migrated, an unsigned id after the cut-over, one
 // already claimed) answers 200 `{ merged: false }`, so the editor forgets the old keys; only what may clear on a retry
-// (401, 429, 5xx) is an error. Claims are rate-limited per network and per caller (SHARE_RATE_LIMITER, the api's
-// guessing limiter, under their own keys), so no one can try signatures fast.
+// (401, 429, 5xx) is an error. Claims are rate-limited per network and per caller (LEGACY_CLAIM_RATE_LIMITER, 30 a
+// minute, apart from share codes), so no one can try signatures fast.
 
 import { claimLegacyGuest } from '@liveworkspace/auth-client';
 import type { LegacyGuestClaimAnswer } from '@liveworkspace/migration';
@@ -21,7 +21,7 @@ const LEGACY_ID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}
 const SIGNATURE = /^[A-Za-z0-9_-]{16,128}$/;
 
 async function overClaimLimit(ctx: RouteContext, callerId: string): Promise<boolean> {
-  const limiter = ctx.env.SHARE_RATE_LIMITER;
+  const limiter = ctx.env.LEGACY_CLAIM_RATE_LIMITER;
   if (!limiter) return false;
   for (const key of [`legacy-claim-ip:${clientRateKey(ctx.request)}`, `legacy-claim:${callerId}`]) {
     if (!(await limiter.limit({ key })).success) return true;

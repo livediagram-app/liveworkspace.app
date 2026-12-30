@@ -92,17 +92,15 @@ describe('a refusal in words', () => {
     expect(say('automation_runs_used', null, 'used')).toBe(
       'This month’s automation runs are used. Rules run again on the 1st.',
     );
-    // With Pro on, the owner's total in the refusal's numbers, or a guest's item's Free 25.
-    const tier = { limit: 'automationRules', used: 25, max: 25 };
-    expect(
-      refusalWords({ code: 'automation_rules_full', path: null, message: '', tier }, 'plan'),
-    ).toBe('Its owner has 25 rules, the most allowed. Delete one to add another.');
+    // The bound the list answered, in every app's word.
     expect(
       refusalWords(
-        { code: 'automation_rules_full', path: null, message: '', tier: { ...tier, guest: true } },
+        { code: 'automation_rules_full', path: null, message: '' },
         'plan',
+        {},
+        { max: 60 },
       ),
-    ).toContain('before you sign in');
+    ).toBe('This plan has 60 rules, the most a plan can hold. Delete one to add another.');
     expect(say('automation_condition_unsupported', 'conditions.0', 'x')).toContain(
       'nobody of the Space behind it',
     );

@@ -129,11 +129,8 @@ export type Env = {
   // real project writes. Keyed on CF-Connecting-IP. Optional: absent
   // (local dev) falls through to "allow", same as the write limiter.
   EVENTS_RATE_LIMITER?: { limit: (input: { key: string }) => Promise<{ success: boolean }> };
-  // Per-IP limiter for share-code resolution (GET /api/share/<code>),
-  // which carries the optional share password and is otherwise an
-  // unauthenticated read exempt from WRITE_RATE_LIMITER. Bounds blind
-  // password / share-code guessing. Keyed on CF-Connecting-IP. Optional:
-  // absent (a deployment without it) → "allow".
+  // Wrong share codes, 10 a minute per network (GET /api/share/<code>, @liveworkspace/api-kit/share-code-guesses).
+  // Optional: absent → no limit.
   SHARE_RATE_LIMITER?: { limit: (input: { key: string }) => Promise<{ success: boolean }> };
   // Per-network limiter for a form link's reads and responses (docs/specs/030-forms/forms.md "Abuse and limits").
   FORM_RATE_LIMITER?: { limit: (input: { key: string }) => Promise<{ success: boolean }> };

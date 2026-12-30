@@ -239,7 +239,7 @@ export function FormQuestionCard({
         </div>
       ) : (
         <div className="flex flex-col gap-3 px-6 pb-3 pt-6 max-sm:px-4">
-          <div className="flex items-start gap-3 max-sm:flex-col">
+          <div className="flex items-start gap-3 max-sm:flex-col max-sm:items-stretch">
             <div className="min-w-0 flex-1 rounded-md bg-slate-50 px-3 py-2 ring-[var(--form-accent)] focus-within:ring-2 dark:bg-slate-800/60">
               <DraftText
                 ref={promptRef}

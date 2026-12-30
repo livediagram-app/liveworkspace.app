@@ -2,6 +2,7 @@
 
 // What a view says when it has nothing (liveplanner's ExplorerEmptyState), in the list's own words.
 
+import { myWorkOwner } from '@liveworkspace/api-schema/my-work';
 import type { App } from '@liveworkspace/index-client';
 import type { ReactNode } from 'react';
 import { TRASH_DAYS_MAX, TRASH_DAYS_PHRASE } from '@liveworkspace/api-schema/trash';
@@ -32,8 +33,9 @@ export function emptyCopy(
   w: Words,
 ): { icon: ReactNode; title: string; description: string; cta: boolean } {
   switch (view.kind) {
-    // My Work's Usage lists no items; its space's words stand in.
+    // My Work's Usage and People list no items; its space's words stand in.
     case 'usage':
+    case 'people':
     case 'dashboard':
     case 'all':
       return {
@@ -102,6 +104,14 @@ export function emptyCopy(
         cta: true,
       };
     case 'team':
+      // Someone's shared My Work is opened as a team, but is no team to the people added to it.
+      if (myWorkOwner(view.id) !== null)
+        return {
+          icon: <MyWorkIcon />,
+          title: `No ${w.lowerMany} yet`,
+          description: `${w.many} here are open to everyone in the space.`,
+          cta: true,
+        };
       return {
         icon: <TeamIcon />,
         title: `No team ${w.lowerMany} yet`,

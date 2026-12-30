@@ -203,15 +203,15 @@ export const HANDLING_SECTIONS: LegalSection[] = [
           title: 'Paying for Pro',
           body: (
             <p>
-              If you buy Pro or Pro for Teams, <strong>Stripe</strong> sells it to you as the
-              merchant of record: it takes your card and billing details on its own pages, works out
-              and collects the tax, and sends your receipts and invoices, under its own privacy
-              policy. We never see your card. We give Stripe your account id, your email address
-              (the first time you buy), a team plan&rsquo;s team name and how many members it pays
-              for, and the currency, chosen from the country your connection comes from. From Stripe
-              we keep its customer and subscription ids, the plan, its state, the number of members,
-              the currency, the amount and the billing dates. When a team member asks the
-              team&rsquo;s admins for Pro, we keep who asked, their name and their note.
+              If you buy Pro, <strong>Stripe</strong> sells it to you as the merchant of record: it
+              takes your card and billing details on its own pages, works out and collects the tax,
+              and sends your receipts and invoices, under its own privacy policy. We never see your
+              card. We give Stripe your account id, your email address (the first time you buy), the
+              name of the space or organisation it is for, how many members it pays for, and the
+              currency, chosen from the country your connection comes from. From Stripe we keep its
+              customer and subscription ids, the plan, its state, the number of members, the
+              currency, the amount and the billing dates. When a member of a space asks its admins
+              for Pro, we keep who asked, their name and their note.
             </p>
           ),
         },
@@ -231,8 +231,7 @@ export const HANDLING_SECTIONS: LegalSection[] = [
           </li>
           <li>
             <strong>Google</strong>: sign-in with Google, if you choose it, showing your Google
-            picture, if you have one, Google Drive, if you connect it, and, in livediagram, reading
-            handwriting from a photo of sticky notes (Gemini).
+            picture, if you have one, and Google Drive, if you connect it.
           </li>
           <li>
             <strong>Anthropic or OpenAI</strong>: only if you, your team or a knowledgebase saved a
@@ -315,7 +314,8 @@ export const HANDLING_SECTIONS: LegalSection[] = [
           at the same time; if either fails, the Drive access ends when you remove it in your Google
           account, and a download is deleted by itself after 3 days. You leave every team (a team
           you ran alone goes; one you were the only admin of passes to its longest-standing member).
-          Documents that belong to a team stay with the team.
+          Documents that belong to a team stay with the team. If you had added people to your My
+          Work, it closes for them too, with everything in it.
         </p>
         <p>
           Other things are kept only as long as they are useful: anonymous product events for 60

@@ -3,6 +3,7 @@ import type {
   TelemetrySummary,
   TelemetryWindowKey,
 } from '@liveworkspace/telemetry';
+import type { KindLine } from './split-lines';
 import type { DetailKey } from './view-keys';
 
 // The curated-metric model shared by every MetricGroups view (docs/specs/017-telemetry/telemetry.md), plus
@@ -31,6 +32,9 @@ export type Metric = {
   title: string;
   blurb?: string; // overrides eventExplanation (needed for aggregates)
   rising?: Rising;
+  // Its own colour and dash in a stack, for one that has the same elsewhere (split-lines.ts). A shade of its
+  // category's colour otherwise.
+  line?: KindLine;
 };
 
 // A chart stack (docs/specs/017-telemetry/telemetry.md): one head card plotting its members together, which

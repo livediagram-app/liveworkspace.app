@@ -15,6 +15,7 @@
 //     personal items, or one team's they administer (X-Index-Teams), in every app
 //     (liveworkspace/docs/specs/003-accounts/data-export.md "Contracts > The index").
 
+import { myWorkOwner } from '@liveworkspace/api-schema/my-work';
 import { matchesServiceKey, serviceKeys } from '@liveworkspace/api-kit/service-keys';
 import { createPersonVerifier } from '@liveworkspace/auth-client';
 import {
@@ -29,7 +30,7 @@ import {
   type App,
 } from '@liveworkspace/index-client';
 import { isId, isShareCode } from './codec';
-import { guessVisitorOf } from './share-guesses';
+import { codeVisitorOf, guessVisitorOf } from './share-guesses';
 import { accountsUrl, appKeys, audiences, type Env } from './env';
 
 export type Person = {
@@ -69,7 +70,13 @@ export const isGrantRoute = (method: string, segments: readonly string[]): boole
   method === 'POST' && segments.length === 3 && segments[0] === 'items' && segments[2] === 'grant';
 
 // `visitor`: the network a password guess is counted against (share-guesses.ts), null when the request can't say.
-export type ShareCredentials = { code: string; password: string | null; visitor: string | null };
+// `codeVisitor`: who a wrong code counts against, null for no one.
+export type ShareCredentials = {
+  code: string;
+  password: string | null;
+  visitor: string | null;
+  codeVisitor: string | null;
+};
 
 export type Caller = { person: Person | null; share: ShareCredentials | null };
 
@@ -116,7 +123,7 @@ async function personOf(request: Request, env: Env): Promise<Person | null> {
   };
 }
 
-function shareOf(request: Request, env: Env): ShareCredentials | null {
+function shareOf(request: Request, env: Env, person: Person | null): ShareCredentials | null {
   const code = request.headers.get(SHARE_CODE_HEADER);
   if (!isShareCode(code)) return null;
   const password = request.headers.get(SHARE_PASSWORD_HEADER);
@@ -124,6 +131,7 @@ function shareOf(request: Request, env: Env): ShareCredentials | null {
     code: code.toUpperCase(),
     password: password || null,
     visitor: guessVisitorOf(request, env),
+    codeVisitor: codeVisitorOf(request, env, person),
   };
 }
 
@@ -151,7 +159,9 @@ async function delegatedPersonOf(
     // ignored either way.
     const team = (request.headers.get(INDEX_DRIVE_TEAM_HEADER) ?? '').trim();
     if (team === '') return { id: personId, kind: 'account', teams: [], drive: true };
-    if (!isId(team) || team.includes(',') || team.includes(':')) return 'refused';
+    // A My Work is mirrored by its owner alone, as a person's.
+    if (!isId(team) || team.includes(',') || team.includes(':') || myWorkOwner(team))
+      return 'refused';
     return { id: personId, kind: 'account', teams: [team], drive: true, driveTeam: team };
   }
   if (request.headers.get(INDEX_APP_HEADER) === EXPORT_DELEGATE) {
@@ -160,7 +170,9 @@ async function delegatedPersonOf(
     if (!isId(personId) || personId.includes(':')) return 'refused';
     // One team at most: the export's scope is one space.
     const named = (request.headers.get(INDEX_TEAMS_HEADER) ?? '').trim();
-    if (named !== '' && (!isId(named) || named.includes(','))) return 'refused';
+    // Someone's My Work is in their own export alone.
+    if (named !== '' && (!isId(named) || named.includes(',') || myWorkOwner(named)))
+      return 'refused';
     return { id: personId, kind: 'account', teams: named ? [named] : [], export: true };
   }
   // The app's own key, or accounts' (its workbench service acting for a token's account on one app's items,
@@ -191,7 +203,8 @@ export async function callerOf(request: Request, env: Env): Promise<Caller | nul
   if (delegated === 'guest') return 'guest';
   // Neither the mirror nor the export ever comes in through a link.
   if (delegated?.drive || delegated?.export) return { person: delegated, share: null };
-  return { person: delegated ?? (await personOf(request, env)), share: shareOf(request, env) };
+  const person = delegated ?? (await personOf(request, env));
+  return { person, share: shareOf(request, env, person) };
 }
 
 // The app this request speaks for, or null when it doesn't carry that app's key.
@@ -255,7 +268,11 @@ export function driveReaches(
 
 // The spaces a person's own things live in: theirs, and each team they have joined.
 export const personalScope = (personId: string) => `p:${personId}`;
-export const teamScope = (teamId: string) => `t:${teamId}`;
+// Someone's shared My Work is their own scope (my-work.ts): nothing is ever stored under `t:my_…`.
+export const teamScope = (teamId: string) => {
+  const owner = myWorkOwner(teamId);
+  return owner === null ? `t:${teamId}` : personalScope(owner);
+};
 export const scopeOf = (ownerId: string, teamId: string | null) =>
   teamId ? teamScope(teamId) : personalScope(ownerId);
 

@@ -98,7 +98,7 @@ API tokens on liveworkspace.app, under the app the person acting signed up throu
 Decline, which needs no account, under the inviter's): `Team·Created`, `Team·Changed` (a rename, or
 `Role`), `Team·Deleted`, `Team·Added·Member` (an invitation sent), `Team·Shared·Link` and
 `Team·Removed·Link` (the join link on and off), `Team·Removed·Member` / `Invite` / `Self`,
-`Team·Joined`, `Team·Declined·Invite` / `Email`, `Token·Created·Manual` and `Token·Removed`. Each is
+`Team·Joined`, `Team·Declined·Invite` / `Email`, `Team·Shared·MyWork` (a My Work shared for the first time), `Token·Created·Manual` and `Token·Removed`. Each is
 reported after the change succeeds and the app is looked up only when the batch goes, after the
 response, so a request does no extra query or request for it. One that speaks for liveworkspace.app
 itself isn't counted, since no dashboard charts the platform. An account closed from liveworkspace.app's own Settings (Work Tracker 1758) counts as `Session·Deleted·Account` the same way, in that app's Account Activity chart beside the editors' own
@@ -328,7 +328,9 @@ window above and compares it with the same number of days just before it.
 2. **Visitors and Accounts.** For All Apps (every app added up) or one app, picked beside the title: six tiles
    (Avg Daily Visitors, New Visitors, Returning Share, Sign-Ups, Sign-Ins, Sign-Ups per 100 New), each with its
    arrow against the span before where it has one; a chart of new and returning visitors per day and one of
-   sign-ups and sign-ins per day, the window shaded; and a table comparing every app, whatever the pick: Avg Daily
+   sign-ups and sign-ins per day, the window shaded; sign-ups and sign-ins by method
+   ([How people sign in](#how-people-sign-in)); new visitors as likely real and likely bots
+   ([Likely real and likely bots](#likely-real-and-likely-bots)); and a table comparing every app, whatever the pick: Avg Daily
    Visitors, New, Returning, Returning Share, Signed In of Returning, Sign-Ups, Sign-Ins and Sign-Ups per New, with
    the Total. A "What These Count" note under it says what each number is, as below.
 
@@ -358,8 +360,8 @@ count sign-ups and sign-ins, so the ratios lean high; clearing a browser's stora
 **No unique people, by design.** There are no weekly or monthly unique visitors and no DAU/MAU stickiness: telling
 two days' visits from the same browser apart from two browsers would need an id kept per person (or per browser)
 across days, and events carry no identity (What an event is). Returning Share stands in for stickiness: how much
-of the traffic is browsers coming back. Nothing new is collected for this section, and no table is added: the
-summary reads these five events from the day counts it already reads.
+of the traffic is browsers coming back. No table is added for this section: the
+summary reads these five events, and the three that split them, from the day counts it already reads.
 
 ### Tooltips
 
@@ -560,6 +562,81 @@ Each app's **Pages** tab (where its landing pages and calls to action are) opens
 stack: one member a channel. Both read the day counts the summary already reads (`Session·Attributed·*` rows), so nothing is added
 to the service, its query or its tables.
 
+## How people sign in
+
+Which way in people use: an emailed code, Google or GitHub (Work Tracker 2076).
+
+**The events.** Each sign-up and sign-in an app's api counts goes with one more event in the same batch:
+`Session·SignedUpWith·<Method>` beside `Session·SignedUp`, and `Session·SignedInWith·<Method>` beside
+`Session·SignedIn`. The existing events keep their names and no type, so their totals, their history and Sign-Ups by
+Source are unchanged. Only an app's Workers may send them.
+
+| Token             | Shown as          | When                                                                                       |
+| ----------------- | ----------------- | ------------------------------------------------------------------------------------------ |
+| `Email`           | Email             | The person typed the emailed code                                                          |
+| `Google`          | Google            | They came back from Continue with Google                                                   |
+| `GitHub`          | GitHub            | They came back from Continue with GitHub                                                   |
+| `AlreadySignedIn` | Already Signed In | They had a liveworkspace session open and opened this app, so no method was used           |
+| `Unknown`         | Not Known         | The method couldn't be read. The dashboard adds everything counted before the events began |
+
+The list is `@liveworkspace/auth-client/sign-in-methods`: another way to sign in (Apple, say) is one more entry there,
+and every app, the service and the dashboard take it from it.
+
+**The method is the one used that time**, never another provider the account has connected. The accounts Worker knows it
+and tells the app when the app reports the sign-in
+([Counting how people sign in](../003-accounts/sign-in.md#counting-how-people-sign-in)). Connecting Google or GitHub
+in Settings or the welcome is not a sign-in and counts nothing.
+
+**Counting never holds up a sign-in.** The note, the lookup and the events all happen after the response, and a failure
+at any of them ends in Not Known or in nothing, never in a failed sign-in. With telemetry off, the api doesn't ask for
+the method.
+
+**Privacy.** Only the token is sent and stored: never an address, an account, a session or a provider's id.
+
+**On the dashboard.** Visitors & Accounts has **Sign-Ups by Method** and **Sign-Ins by Method** side by side, for the
+section's window and app: a bar of the shares, then a row a method with its count, share and change against the span
+before, in the list's order, and the Total, which is the tile's own number. Not Known is a row only when something is.
+A method's change shows a dash when the span before wasn't counted by method. While the 30 days reach behind it, a line
+says the day counting by method began. Each app's **Pages** tab has the same two as stacks.
+Each method has one colour and one dash in both places, whatever the app's accent, at least 3:1 on the card in light and
+dark (`_shared/split-lines.ts`): Email blue and solid, Google orange, GitHub violet, Already Signed In and Not Known
+neutral. A stack's legend shows the dash, so crossing lines never rely on colour alone.
+
+## Likely real and likely bots
+
+How many new visitors are people (Work Tracker 2087). **An estimate**: a bot that hides itself well counts as real, and
+the dashboard says so.
+
+**The event.** Where a page counts `Participant·Created` it also sends `Participant·Judged·Real` or `·Bot`.
+`Participant·Created` still counts everyone, so New Visitors and its history don't change.
+
+**The signals.** The browser is judged first, then the request that carries the event, in this order:
+
+1. **The browser says so.** `navigator.webdriver` is set, or the user agent names a crawler, a link preview, an audit or a
+   headless browser. This is the one shared check (`@liveworkspace/sites/automated-browser`), which the silent sign-in
+   and the first touch use too, so the three agree. A bot by this stays a bot.
+2. **Cloudflare's score**, on a request that has one (Bot Management, an Enterprise add-on): 1 to 29 is a bot, 30 to 99
+   a person. None, or 0 (not scored), changes nothing.
+3. **Two weak signals together**: a data centre's network, no `Accept-Language`, a user agent no browser sends.
+
+No single weak signal makes a bot. A person on a VPN is a normal browser on a data centre's network: one signal, so
+real.
+
+**Our own automated tests are bots.** A browser Playwright drives sets `navigator.webdriver`. One driven another way
+against the live sites adds `LiveworkspaceBot/1.0` to its user agent (`OWN_TEST_BROWSER`), the one name for all of them.
+
+**Privacy.** The service judges the request in memory and drops it. Only `Real` or `Bot` is stored: no user agent,
+network, address, score or id is kept, logged or put in an error. Any other type a page sends is replaced by the
+service's own answer.
+
+**On the dashboard.** Under the methods: **New Visitors, Real or Bot**, the same bar and rows, and a daily chart of both.
+The two and Not Known add up to New Visitors: Not Known is the days before this shipped, and a visitor whose word didn't
+arrive. The service keeps no more words than a batch has new visitors, so the split can't pass its total. Each app's
+**Pages** tab has the same as a stack.
+
+**Returning visitors aren't split.** A returning visitor kept this browser's storage to a later day; automation starts
+afresh each run, so it counts as new each time and hardly ever as returning.
+
 ## Retention
 
 A daily cron (03:17 UTC) deletes events older than 60 days, and the day counts of every UTC day before
@@ -668,6 +745,9 @@ out livehuddle's `apps/mcp`, `apps/cli` and `packages/agent-verbs`: livehuddle d
   row read per event. The counts make it a few milliseconds, whatever the traffic (blueprint
   "Performance and limits" has the numbers). Folding the rows is linear; a test folds a worst case
   (59 days × 2 apps × 1,500 events) inside a time budget.
+- **The splits** (methods, real or bot) add no query, table or request: one more map lookup a row in the summary, a
+  second event in a batch already sent, and a few comparisons per new visitor in ingest. The method costs the accounts
+  Worker one indexed insert after a sign-in's response, and one read and one update when the app reports it.
 - **Apps Compared** adds no query, statement or table: the five audience events are found with one map lookup
   per day-count row in the fold the summary already makes, and add about 1,000 numbers (a few KB, before gzip) to
   the All Apps answer: six senders (the five apps and liveworkspace.app, whose stay 0), five numbers, 30 days,

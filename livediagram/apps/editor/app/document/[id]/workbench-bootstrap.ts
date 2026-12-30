@@ -7,6 +7,7 @@
 // A workspace frame opening a document shared with the person opens it by its link, as the Explorer does (WB53):
 // the link's code resolves the document and its role, the password gate asks when the link has one, and the code
 // rides every later request of the document.
+import { shareLoadErrorOf, type LoadError } from '@liveworkspace/workbench/lib/share-restriction';
 import type { Dispatch, MutableRefObject, SetStateAction } from 'react';
 import { capWorkbenchRole, type LiveDoc, type ShareRole } from '@livediagram/api-schema';
 import type { WorkbenchDocumentSession } from '@/components/providers/workbench-session-context';
@@ -43,7 +44,7 @@ type WorkbenchBootstrapDeps = {
     setSelfParticipant: SetState<Participant>;
     setDocumentId: SetState<string | null>;
     setDocumentTrashed: (trashed: boolean) => void;
-    setLoadError: SetState<boolean>;
+    setLoadError: SetState<LoadError>;
     setDocumentNotFound: SetState<boolean>;
     setDocumentServerStored: (stored: boolean) => void;
     setIsOwner: SetState<boolean>;
@@ -98,7 +99,7 @@ export async function loadWorkbenchDocument({
       : await loadAsOwner(self.id, documentId);
   } catch (err) {
     if (isDocumentTrashedError(err)) set.setDocumentTrashed(true);
-    else set.setLoadError(true);
+    else set.setLoadError(shareLoadErrorOf(err));
     settle();
     return;
   }

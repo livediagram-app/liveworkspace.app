@@ -4,13 +4,13 @@ account_id = "851be7d244b76a6557bcbe6c4ded80f5"
 main = "src/index.ts"
 compatibility_date = "2026-05-29"
 # Published sites (docs/specs/040-publishing/hosting.md "Addresses"). Free addresses are paths on the app's host,
-# www.livesites.app/live/<name>, which the router forwards over its HOST binding, so they need no route. `*/*` catches
-# the custom hostnames Cloudflare for SaaS sends through the zone (docs/specs/040-publishing/custom-domains.md "Setting
-# it up"); it does nothing until Cloudflare for SaaS is on. The platform's own hostnames (www, staging, mcp) are Worker
-# custom domains, which Cloudflare answers before any route, so it never sees them.
-routes = [
-  { pattern = "*/*", zone_name = "livesites.app" },
-]
+# www.livesites.app/live/<name>, which the router forwards over its HOST binding, so they need no route, and this
+# Worker has none. Customers' own domains will need `*/*`, which catches the custom hostnames Cloudflare for SaaS sends
+# through the zone. Cloudflare refuses that route, and the deploy fails, until Cloudflare for SaaS is on for the zone.
+# So once it is on, uncomment the line below in the change that sets CUSTOM_DOMAINS = "true" on the api
+# (docs/specs/040-publishing/custom-domains.md "Setting it up"; src/custom-domains-route-guard.test.ts holds the two together).
+#
+# routes = [{ pattern = "*/*", zone_name = "livesites.app" }]
 # No public *.workers.dev address or preview URLs: a copy there would skip the zone's WAF and rate-limit rules.
 workers_dev = false
 preview_urls = false
@@ -67,7 +67,7 @@ service = "liveplanner-api"
 # ---------------------------------------------------------------------------
 # Staging (docs/specs/016-platform/staging-environment.md). Bindings are not inherited: everything is restated.
 # Its free addresses are staging.livesites.app/live/<name>, reached only over the staging router's HOST binding, so it
-# has no route at all.
+# has no route at all. `routes = []` stays: without it staging would inherit production's.
 # ---------------------------------------------------------------------------
 [env.staging]
 name = "livesites-host-staging"

@@ -2,7 +2,7 @@
 
 // The head of a space's page without a team's own header (liveworkspace/docs/specs/004-index/one-explorer.md "A
 // space's tabs"): the space's disc, name and one line, then its Files, My Work's Dashboard, Assets (where the host
-// keeps any) and Trash tabs, and My Work's Usage with Pro on. From its own chunk (lazy.ts), with the tab bar and its
+// keeps any) and Trash tabs, and My Work's People and (with Pro on) Usage. From its own chunk (lazy.ts), with the tab bar and its
 // Trash target. Inside one of the space's folders the head stays, Files lit, and the disc and name open the space
 // (one-explorer.md "A folder keeps its space's head").
 
@@ -21,6 +21,7 @@ import {
   useSpaceTabNav,
 } from './hooks';
 import { useOwnUsage } from './own-usage';
+import { useTeams } from '../../teams/context';
 
 export const TONES = {
   sky: 'bg-sky-50 text-sky-700 ring-sky-200 dark:bg-sky-400/10 dark:text-sky-300 dark:ring-sky-400/25',
@@ -57,6 +58,10 @@ export function SpaceHead({
   // My Work's Usage after its Trash, while usage can be shown (own-usage.ts), and while it is the open tab.
   const usage = useOwnUsage();
   const ownUsage = isMyWork(space) && ((usage !== null && usage !== 'loading') || tab === 'usage');
+  // My Work's People for its signed-in owner, where the host can share it (accounts.md "Sharing My Work").
+  const { host: teams, myTeams } = useTeams();
+  const ownPeople = isMyWork(space) && Boolean(teams?.shareMyWork);
+  const shared = myTeams?.myWork;
   const disc = (
     <span
       aria-hidden
@@ -72,6 +77,7 @@ export function SpaceHead({
     ...(dashboardViewOf(space) ? (['dashboard'] as const) : []),
     ...(kinds.length > 0 ? (['assets'] as const) : []),
     'trash',
+    ...(ownPeople ? (['people'] as const) : []),
     ...(ownUsage ? (['usage'] as const) : []),
   ];
   return (
@@ -92,7 +98,11 @@ export function SpaceHead({
         label={title}
         tabs={tabs}
         current={tab}
-        counts={{ files }}
+        counts={{
+          files,
+          // Who is in it and who is asked, once it is shared: nobody else can be before that.
+          ...(ownPeople && shared ? { people: shared.members + shared.invited } : {}),
+        }}
         onTab={(next) => {
           if (next !== tab || inFolder) go(next);
         }}

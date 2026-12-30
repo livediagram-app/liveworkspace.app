@@ -1,4 +1,4 @@
-// A team's seats (subscription.md "Tiers and limits"): its joined members, as accounts keeps them. This Worker asks
+// A space's seats (subscription.md "Tiers and limits"): its joined members, as accounts keeps them. This Worker asks
 // accounts with an OAuth client's credentials, as an app's Worker does (`POST /api/account/internal/teams/members`,
 // and `teams/member-counts` for several teams at once), and remembers each answer briefly in the isolate. Without
 // credentials, or when accounts can't answer, the count is unknown and the caller falls back to what the
@@ -39,28 +39,15 @@ export function membersRemembered(env: Env, teamId: string, now: number): number
   return held && now - held.at < MEMBERS_FRESH_MS ? held.members : undefined;
 }
 
-/** A team's joined members, or null when that can't be known (no credentials, no such team, accounts out of reach).
- *  Never throws. */
-export async function teamMembers(
+/** One space's joined members, or null when that can't be known (no credentials, no such space, accounts out of
+ *  reach). A My Work nobody was added to has 1. Never throws. */
+export async function spaceMembers(
   env: Env,
-  teamId: string,
+  spaceId: string,
   now: number,
   fetcher: typeof fetch = fetch,
 ): Promise<number | null> {
-  const known = membersRemembered(env, teamId, now);
-  if (known !== undefined) return known;
-  const credentials = accountCredentials({ ...env, ACCOUNTS_URL: accountsUrl(env) });
-  if (!credentials) return null;
-  try {
-    const people = await readTeamPeople(credentials, teamId, fetcher);
-    if (!people) return null;
-    const members = people.members.filter((person) => person.status === 'joined').length;
-    remember(`${accountsUrl(env)} ${teamId}`, members, now);
-    return members;
-  } catch (error) {
-    console.warn('[subscription] team members failed', { error: String(error) });
-    return null;
-  }
+  return (await teamsMembers(env, [spaceId], now, fetcher)).get(spaceId) ?? null;
 }
 
 /**

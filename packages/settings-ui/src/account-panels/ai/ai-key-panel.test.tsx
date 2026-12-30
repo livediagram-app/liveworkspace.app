@@ -187,7 +187,7 @@ describe('Settings › AI, what is in use and the choices', () => {
     setProForTests(true);
     await render();
     expect(text('[data-ai-choice="built-in"]')).toContain(
-      'Each AI answer spends AI credits: 50 a month on Free, 500 on Pro.',
+      'Each AI answer spends AI credits: 50 a month on Free, 300 a member on Pro.',
     );
     expect(text('[data-ai-choice="key"]')).toContain('No AI credits spent');
   });

@@ -55,7 +55,7 @@ describe('the first mirror', () => {
     // The index hears of the person, and a channel is open for Drive's side.
     expect(h.index.mirrored.has(PERSON)).toBe(true);
     expect([...h.google.channels.values()][0]!.address).toBe(`${ORIGIN}/api/drive/push`);
-    const summary = h.mirror.connectionSummary(PERSON);
+    const summary = h.mirror.connectionSummary(PERSON, true);
     expect(summary).toMatchObject({
       connected: true,
       status: 'ok',
@@ -92,14 +92,17 @@ describe('the first mirror', () => {
     h.alarm.at = null;
     await h.mirror.alarm();
     expect(h.files().filter((f) => f.appProperties.lwItemId)).toHaveLength(DRIVE_PASS_MAX_WRITES);
-    expect(h.mirror.connectionSummary(PERSON)).toMatchObject({
+    expect(h.mirror.connectionSummary(PERSON, true)).toMatchObject({
       syncing: true,
       progress: { done: DRIVE_PASS_MAX_WRITES, total },
     });
     expect(h.alarm.at).toBe(h.clock.now() + 1000);
     await h.runDue();
     expect(h.files().filter((f) => f.appProperties.lwItemId)).toHaveLength(total);
-    expect(h.mirror.connectionSummary(PERSON)).toMatchObject({ syncing: false, progress: null });
+    expect(h.mirror.connectionSummary(PERSON, true)).toMatchObject({
+      syncing: false,
+      progress: null,
+    });
   });
 
   it('finds the root again on a reconnect, and adopts the files it made rather than making second ones', async () => {
@@ -248,7 +251,7 @@ describe('inbound', () => {
     expect((await h.mirror.marks(PERSON)).marks.find((m) => m.id === a.id)!.notice).toBe(
       'unseen_folder',
     );
-    expect(h.mirror.connectionSummary(PERSON)).toMatchObject({
+    expect(h.mirror.connectionSummary(PERSON, true)).toMatchObject({
       notices: [{ id: a.id, kind: 'item', name: 'Flow' }],
     });
     // The file stays where the person put it.
@@ -401,7 +404,7 @@ describe('cadence', () => {
     h.google.revokeGrant(GOOGLE_USER);
     h.clock.advance(2 * 3600_000);
     await h.pass();
-    expect(h.mirror.connectionSummary(PERSON)).toMatchObject({
+    expect(h.mirror.connectionSummary(PERSON, true)).toMatchObject({
       status: 'needs_reconnect',
       syncing: false,
     });
@@ -410,7 +413,7 @@ describe('cadence', () => {
     expect(h.alarm.at).toBeNull();
     // A new consent by the same account brings it back.
     expect(await h.connect()).toEqual({ outcome: 'connected' });
-    expect(h.mirror.connectionSummary(PERSON)).toMatchObject({ status: 'ok' });
+    expect(h.mirror.connectionSummary(PERSON, true)).toMatchObject({ status: 'ok' });
   });
 
   it('backs off on a rate limit', async () => {
@@ -422,7 +425,7 @@ describe('cadence', () => {
       match: (r) => r.path.startsWith('/upload'),
     });
     await h.runDue();
-    expect(h.mirror.connectionSummary(PERSON)).toMatchObject({ status: 'error' });
+    expect(h.mirror.connectionSummary(PERSON, true)).toMatchObject({ status: 'error' });
     expect(h.alarm.at).toBe(h.clock.now() + 2 * DRIVE_ITEM_MIN_WRITE_INTERVAL_MS);
   });
 });

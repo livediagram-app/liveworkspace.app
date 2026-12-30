@@ -55,6 +55,8 @@ describe('sampleAnswer', () => {
   it('answers by type, options and scale', () => {
     expect(sampleAnswer(Q('Rate it', 'rating'), NOW)).toBe(4);
     expect(sampleAnswer(Q('Rate it', 'rating', { scale: 10 }), NOW)).toBe(8);
+    expect(sampleAnswer(Q('Recommend', 'nps'), NOW)).toBe(9);
+    expect(sampleAnswer(Q('Easy', 'agree'), NOW)).toBe('Agree');
     expect(sampleAnswer(Q('Pick', 'single', { options: ['Red', 'Blue'] }), NOW)).toBe('Red');
     expect(sampleAnswer(Q('Picks', 'multi', { options: ['A', 'B', 'C'] }), NOW)).toEqual([
       'A',
@@ -171,6 +173,21 @@ describe('previewCard for a card type rule', () => {
     expect(unticked.description.find((d) => d.questionId === 'q-c')?.answer).toBe('No');
     const picked = previewCard(f, 'form', type, NOW, { ...rule, questionId: 'q-m', anyOf: ['B'] });
     expect(picked.description.find((d) => d.questionId === 'q-m')?.answer).toBe('B');
+    // An NPS rule's score is a number, 0 included; a Percent field shows the share it keeps.
+    const pct = { id: 'f-pct', label: 'Share', kind: 'percent' as const };
+    const scored = { ...type, fields: [...type.fields, 'f-pct'], custom: [...type.custom!, pct] };
+    const nps = form([Q('q-nps', 'nps', { goesTo: { to: 'field', fieldId: 'f-pct' } })]);
+    expect(previewCard(nps, 'form', scored, NOW).lines).toContainEqual({
+      label: 'Share',
+      value: '90%',
+      questionId: 'q-nps',
+    });
+    const zero = previewCard(form([Q('q-nps', 'nps')]), 'form', type, NOW, {
+      ...rule,
+      questionId: 'q-nps',
+      anyOf: ['0'],
+    });
+    expect(zero.item.fields['description']).toBe('q-nps\n0 / 10');
     // A rule whose question went still previews its type.
     expect(previewCard(f, 'form', type, NOW, { ...rule, questionId: 'q-gone' }).item.type).toBe(
       'bug',

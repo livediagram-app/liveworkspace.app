@@ -59,6 +59,16 @@ export type ItemsResponse = {
   pullRequests?: PullRequestStatus[];
 };
 
+// GET /items?fields=...: a page of the cards holding only the fields asked for (docs/specs/015-api/api.md "Sheet rows
+// for a site"), never who made them, their comments or anything else.
+export type ItemFieldsResponse = {
+  items: (Pick<Item, 'id' | 'type' | 'rank' | 'createdAt' | 'updatedAt'> & {
+    fields: Record<string, unknown>;
+  })[];
+  /** The id to ask `after` for the next page; absent on the last. */
+  next?: string;
+};
+
 // One item as written: POST /items, PATCH /items/:itemId, POST .../move, POST .../vote.
 export type ItemResponse = { item: Item; rev: number };
 

@@ -26,7 +26,7 @@ import { planGrant, planPasswordLink } from '@/lib/api/plan-grants';
 import { isEditorPath } from '@/lib/editor-path';
 import { resolveProjectSession } from './editor-page-helpers';
 import type { CommunitySession } from './editor-realtime';
-import type { ShareGate } from '@liveworkspace/workbench/lib/share-restriction';
+import type { LoadError, ShareGate } from '@liveworkspace/workbench/lib/share-restriction';
 
 type SetState<T> = Dispatch<SetStateAction<T>>;
 
@@ -37,7 +37,7 @@ export type BootstrapSetters = {
   setProjectName: SetState<string>;
   setProjectItemTypes: SetState<SavedItemTypes>;
   setProjectNotFound: SetState<boolean>;
-  setLoadError: SetState<boolean>;
+  setLoadError: SetState<LoadError>;
   // The project is in the Trash (docs/specs/013-workspace/trash.md).
   setProjectTrashed: (trashed: boolean) => void;
   setProjectOwnerName: SetState<string | null>;

@@ -58,6 +58,17 @@ export const DATA_SECTIONS: LegalSection[] = [
             organisation&rsquo;s admins, its email domains and requests to join it are kept too.
           </li>
           <li>
+            <strong>People you add to My Work.</strong> My Work is yours alone until you add
+            someone. The first time you invite a person or turn on its join link, we ask you first,
+            and nobody is added until you agree. From then on, everyone in it can see and edit
+            everything in My Work, including what you made while it was only yours, and can see your
+            name, your email address and who else is in it. They never see your Inbox, your
+            settings, your AI key, your image gallery, or anything you have in Archived or in
+            another space. What they make there belongs to your My Work. You can remove someone at
+            any time, and they lose access within 15 minutes. We keep the same details about them as
+            about a team&rsquo;s members.
+          </li>
+          <li>
             <strong>API tokens, if you create them.</strong> We store a one-way hash of each token
             (never the token itself), its name, whether it is read-only, and when it was last used.
             A token works in every app, expires after six months and is deleted with your account.
@@ -246,9 +257,7 @@ export const DATA_SECTIONS: LegalSection[] = [
             Cloudflare Workers AI, through each app&rsquo;s own Cloudflare account, so what you ask
             about is answered by Cloudflare for us and goes to no one else. liveplanner&rsquo;s
             built-in AI calls pass through Cloudflare&rsquo;s AI Gateway on its account on the way,
-            which is Cloudflare too. The one exception is livediagram&rsquo;s sticky-note reader,
-            whose built-in reading is done by Google (see{' '}
-            <a href="#livediagram-sticky-notes">livediagram</a>).
+            which is Cloudflare too.
           </li>
           <li>
             <strong>Your own key, or your team&rsquo;s.</strong> You can save an Anthropic (Claude)
@@ -396,16 +405,21 @@ export const DATA_SECTIONS: LegalSection[] = [
           liveworkspace.app, without cookies, which keeps them in its own database, apart from your
           documents and account, for 60 days. To tell a sign-up from a sign-in, an app&rsquo;s
           server counts each once, when it completes, and liveworkspace.app remembers that an
-          account has been seen in that app before (deleted with the account). Only the totals are
-          published. The data is never sold or shared: the only place it goes beyond our own use is
-          the public <a href="/telemetry">telemetry dashboard</a>, which shows exactly the totals we
-          see. You can turn off the events your browser sends: signed in, one setting turns them off
-          in every app and on liveworkspace.app; as a guest, in each app&rsquo;s Settings, and on
-          liveworkspace.app your browser&rsquo;s Global Privacy Control or Do Not Track does. A few
-          totals are counted by our servers and can&rsquo;t be turned off: sign-ups and sign-ins,
-          first visits to a share link, multiplayer sessions, changes made by connected AI tools,
-          team and API token changes, automation runs, forms filled in and reported, emails sent and
-          server errors.
+          account has been seen in that app before (deleted with the account). It counts how you
+          signed in too, by the method&rsquo;s name alone (Email, Google or GitHub):
+          liveworkspace.app keeps that name beside your session for an hour, until the app has
+          counted it, and deletes it within a few days. To estimate how many new visitors are bots,
+          your browser and our server check for signs of automation as the event arrives, and keep
+          only the word &ldquo;Real&rdquo; or &ldquo;Bot&rdquo;, never what they checked. Only the
+          totals are published. The data is never sold or shared: the only place it goes beyond our
+          own use is the public <a href="/telemetry">telemetry dashboard</a>, which shows exactly
+          the totals we see. You can turn off the events your browser sends: signed in, one setting
+          turns them off in every app and on liveworkspace.app; as a guest, in each app&rsquo;s
+          Settings, and on liveworkspace.app your browser&rsquo;s Global Privacy Control or Do Not
+          Track does. A few totals are counted by our servers and can&rsquo;t be turned off:
+          sign-ups and sign-ins, first visits to a share link, multiplayer sessions, changes made by
+          connected AI tools, team and API token changes, automation runs, forms filled in and
+          reported, emails sent and server errors.
         </p>
         <p>
           To learn which channels bring new people (a launch post, a comparison page, a shared link,

@@ -1176,7 +1176,7 @@ Budget * 100`), and a Rollup or a Lookup may read a Formula on the cards it read
     service failing, or a server without one, answers 503: the control then says "Images aren't available right now. Try again later." and keeps offering the upload.
   - **With Pro on** ([media.md](../../../../liveworkspace/docs/specs/006-media/media.md) "With Pro on") the largest
     picture is a tier's, not 10 MB: the better of the uploader's own tier and the tier of the owner of plan `p` (its
-    team's for a team's plan), so Free takes 5 MB and Pro and Pro for Teams 25 MB, and anyone adding to a team's plan
+    team's for a team's plan), so Free takes 5 MB and Pro 25 MB, and anyone adding to a team's plan
     uploads at the team's limits. The api reads both from entitlements and the index's grant, never from the request,
     refuses a declared length over the limit before it reads the body (`413 file_too_large` with `limit`, `current`
     and `owner`), and names the plan's owner to the service (`X-Media-Item-Owner`). The control's hint names no size

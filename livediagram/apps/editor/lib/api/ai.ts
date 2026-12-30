@@ -10,6 +10,7 @@ import type {
 import { READ_MAX_CROPS_PER_REQUEST } from '@livediagram/api-schema';
 import { readAiKeyFailure, type AiKeyFailure } from '@liveworkspace/ai/key-failure';
 import { createCapabilitiesClient } from '@liveworkspace/api-client';
+import { editorAiTeamId } from '@liveworkspace/workbench/components/ai/ai-source-scope';
 import { proOn } from '@liveworkspace/subscription-ui/flag';
 import {
   noteReadCredits,
@@ -90,7 +91,7 @@ export async function apiAiReadNotes(
       if (reason instanceof ReadKeyFailed) keyFailed ??= reason;
       failure ??= reason instanceof Error ? reason.message : 'ai_error';
     });
-    // The person's own key failed: every batch would, so the run stops and says so (note-reader.md "On your own key").
+    // The key failed: every batch would, so the run stops and says so (note-reader.md "On your own key").
     if (keyFailed) throw keyFailed;
     // Report batch-by-batch, so the author watching the bar sees the run
     // advance instead of a spinner that never moves.
@@ -117,19 +118,21 @@ async function readBatch(
   opts: { signal?: AbortSignal },
 ): Promise<ReadNotesResponse> {
   // With Pro on the read names its diagram (whose owner pays), itself, how many notes the photo has (what the read
-  // costs), and the pass it was given. With Pro off the request is the crops alone, as it always was.
+  // costs), and the pass it was given. With Pro off it is the crops, and the diagram's team, whose key may read them.
   const metered = proOn();
   const { documentId, shareCode } = readTarget();
   const run = metered ? readRun() : null;
+  const teamId = editorAiTeamId();
+  const asked = teamId ? { crops, teamId } : { crops };
   const body: ReadNotesRequest = run
     ? {
-        crops,
+        ...asked,
         ...(documentId ? { documentId } : {}),
         read: run.id,
         ...(run.notes > 0 ? { notes: run.notes } : {}),
         ...(run.pass ? { pass: run.pass } : {}),
       }
-    : { crops };
+    : asked;
   const res = await apiFetch(`${API_BASE}/ai/read-notes`, {
     method: 'POST',
     headers: await apiHeaders(ownerId, {
@@ -145,7 +148,7 @@ async function readBatch(
   return answer;
 }
 
-/** The person's own key failed (`ai_key_failed`): whose key and how, for the review's source line. Never the key. */
+/** The team's or person's own key failed (`ai_key_failed`): whose key and how, for the review's source line. Never the key. */
 export class ReadKeyFailed extends Error {
   readonly aiKey: AiKeyFailure;
   constructor(aiKey: AiKeyFailure) {

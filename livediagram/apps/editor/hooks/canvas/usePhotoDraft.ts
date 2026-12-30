@@ -1,7 +1,7 @@
 'use client';
 
 import { aiEnabledNow } from '@liveworkspace/settings-ui/ai-enabled';
-import { hasOwnAiKey } from '@liveworkspace/workbench/components/ai/ai-source-scope';
+import { aiKeyApplies } from '@liveworkspace/workbench/components/ai/ai-source-scope';
 import { ReadKeyFailed } from '@/lib/api/ai';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import {
@@ -29,7 +29,6 @@ import {
   BUSY_TOASTS,
   EMPTY,
   ERROR_TOASTS,
-  NO_NOTES_TOAST,
   REREAD_FAILED_TOAST,
   allMatchedToast,
   buildDraftNotes,
@@ -69,7 +68,7 @@ export function usePhotoDraft(deps: PhotoDraftDeps): PhotoDraftApi {
   // Cancel pressed in that window must not land a draft over a board the
   // author has moved on from.
   const runRef = useRef(0);
-  // Whether the person's own key read this run's notes, so a re-read goes the same way.
+  // Whether the team's or person's own key read this run's notes, so a re-read goes the same way.
   const keyedRef = useRef(false);
   // The tab this session's draft landed on, while its view state stands.
   const landedOnRef = useRef<string | null>(null);
@@ -107,7 +106,7 @@ export function usePhotoDraft(deps: PhotoDraftDeps): PhotoDraftApi {
   const fail = useCallback(
     (token: string) => {
       setState({ ...EMPTY, error: token });
-      live.current.toastError(ERROR_TOASTS[token] ?? ERROR_TOASTS.ai_error!);
+      live.current.toastError(ERROR_TOASTS[token] ?? ERROR_TOASTS.photo_unreadable!);
     },
     [live],
   );
@@ -162,7 +161,8 @@ export function usePhotoDraft(deps: PhotoDraftDeps): PhotoDraftApi {
 
   // The words arrive AFTER the review is already on screen: the crops are read
   // in the background and the text fields fill in batch by batch. A failure
-  // leaves the fields blank and says why; the photo and boxes stay.
+  // leaves the fields blank and the review says why, once: never in a toast too,
+  // which would cover the review's own words and buttons. The photo and boxes stay.
   // What any read tells the review besides the words: where it runs, why,
   // the model download, and a budget failover (docs/specs/021-event-storming/event-storming.md Phase 9).
   const readerCallbacks = useCallback((run: number): ReadOptions => {
@@ -190,10 +190,10 @@ export function usePhotoDraft(deps: PhotoDraftDeps): PhotoDraftApi {
     async (detection: PhotoDetection, controller: AbortController, run: number) => {
       const current = () => runRef.current === run;
       try {
-        // A deployment with no model still reads on the person's own key: asked here, when a photo is read, never on load.
+        // A deployment without built-in AI still reads on a key: asked here, when a photo is read, never on load.
         const { aiEnabled, signedIn } = live.current;
         // With No AI on nothing asks for a key: this device reads (selectReader).
-        keyedRef.current = !aiEnabled && signedIn && aiEnabledNow() ? await hasOwnAiKey() : false;
+        keyedRef.current = !aiEnabled && signedIn && aiEnabledNow() ? await aiKeyApplies() : false;
         if (!current()) return;
         const { read } = selectReader({
           aiEnabled,
@@ -237,15 +237,6 @@ export function usePhotoDraft(deps: PhotoDraftDeps): PhotoDraftApi {
               }
             : prev,
         );
-        if (answer.failure === 'reader_unavailable') {
-          live.current.toastError(
-            `The reading model couldn't start in this browser (${answer.detail ?? 'unknown reason'}). Type the words in yourself, or try again later.`,
-          );
-        } else if (answer.failure) {
-          live.current.toastError(
-            `${answer.unread ?? 0} notes could not be read (${answer.failure}). Type those in yourself.`,
-          );
-        }
       } catch (err) {
         if (controller.signal.aborted || !current()) return;
         const token = err instanceof Error ? err.message : 'ai_error';
@@ -253,7 +244,6 @@ export function usePhotoDraft(deps: PhotoDraftDeps): PhotoDraftApi {
         setReview((prev) =>
           prev && prev.detection === detection ? { ...prev, readError: token, keyFailure } : prev,
         );
-        live.current.toastError(ERROR_TOASTS[token] ?? ERROR_TOASTS.ai_error!);
       } finally {
         if (abortRef.current === controller) abortRef.current = null;
       }
@@ -353,10 +343,12 @@ export function usePhotoDraft(deps: PhotoDraftDeps): PhotoDraftApi {
       // picked: most documents never import one (docs/specs/016-platform/web-performance.md).
       let pipeline: typeof import('@/lib/photo-detect') | null = null;
       // Whether the read will spend AI credits, loaded beside the pipeline. If it cannot load, the choice is still
-      // offered wherever a read could be charged: never a silent spend.
+      // offered wherever a read could be charged: never a silent spend. A key that applies spends none, so it asks
+      // nothing (docs/specs/021-event-storming/note-reader.md "On your own key").
       const charging = import('@/lib/reading/read-charged')
         .then((m) => m.readCharged(live.current.signedIn, live.current.aiEnabled))
-        .catch(() => proOn() && live.current.signedIn && live.current.aiEnabled);
+        .catch(() => proOn() && live.current.signedIn && live.current.aiEnabled)
+        .then(async (charged) => charged && !(await aiKeyApplies()));
       try {
         pipeline = await import('@/lib/photo-detect');
         detection = await pipeline.detectAndCrop(file, { signal: controller.signal });
@@ -386,7 +378,6 @@ export function usePhotoDraft(deps: PhotoDraftDeps): PhotoDraftApi {
         // and closing the dialog throws away the thing it is about. Never spend
         // a model call on it.
         abortRef.current = null;
-        live.current.toastError(NO_NOTES_TOAST);
         return;
       }
 

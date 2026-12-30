@@ -90,7 +90,8 @@ export function MetricGroups({
               const colors = stackMemberColors(item.members, categoryColors, appearance);
               const series = item.members.map((m, i) => ({
                 label: m.title,
-                color: colors[i]!,
+                color: m.line?.[appearance] ?? colors[i]!,
+                dash: m.line?.dash,
                 values: daily ? dailySeries(daily, m) : [],
               }));
               // The modal is portalled to <body>, so rendering it beside

@@ -48,6 +48,7 @@ const PLAN_TEMPLATES: ReadonlySet<TemplateKind> = new Set<TemplateKind>([
   'rsvp-form',
   'job-application-form',
   'contact-form',
+  'survey-form',
 ]);
 
 /** True for a template Plan offers to start from. */

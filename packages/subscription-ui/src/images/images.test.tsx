@@ -193,7 +193,7 @@ describe('ImageLimitNotice: storage full', () => {
     const notice = screen.getByRole('status');
     await waitFor(() =>
       expect(notice.textContent).toContain(
-        'Your images are all safe. Delete some to upload more, or get 25 GB with Pro.',
+        'Your images are all safe. Delete some to upload more, or get 5 GB a member with Pro.',
       ),
     );
     expect(notice.textContent).toContain('Image Storage Is Full');
@@ -205,14 +205,12 @@ describe('ImageLimitNotice: storage full', () => {
     expect(manage).toHaveBeenCalled();
   });
 
-  it('a team’s admin is offered what Pro for Teams stores', async () => {
+  it('a team’s admin is offered what Pro stores', async () => {
     render(page(<ImageLimitNotice refusal={{ ...FULL, owner: GARDEN }} />, 'upgrade', GARDEN));
     await waitFor(() =>
-      expect(screen.getByRole('status').textContent).toContain(
-        'or get 25 GB a member with Pro for Teams.',
-      ),
+      expect(screen.getByRole('status').textContent).toContain('or get 5 GB a member with Pro.'),
     );
-    expect(screen.getByRole('button', { name: 'Upgrade Team' })).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Upgrade to Pro' })).toBeTruthy();
   });
 
   it('a collaborator and a team’s member: the limit, Manage Images, and no offer of their own', async () => {

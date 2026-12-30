@@ -201,7 +201,7 @@ test('a draft survives a reload, and can still be added', async ({ page, pageErr
   expectNoPageErrors(pageErrors);
 });
 
-test('the photo import needs no model key', async ({ page, pageErrors }) => {
+test('the photo import needs no built-in AI', async ({ page, pageErrors }) => {
   // A deployment WITHOUT a key: detection and reading are both in-browser, so
   // the entry point is still there.
   await page.route('**/api/capabilities', (route) =>

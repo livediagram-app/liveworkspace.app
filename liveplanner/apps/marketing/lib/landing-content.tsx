@@ -401,7 +401,7 @@ export const LANDING_SECTIONS: LandingSection[] = [
         href: '/help/plan/forms/',
         title: 'Build it where it sits',
         description:
-          'Click a question to word it, pick one of fifteen types (short answer, paragraph, choices, rating, date, date range, phone, duration, colour and more), mark it required or give it a default answer, right in the form. Sections can show only on an earlier answer.',
+          'Click a question to word it, pick one of seventeen types (short answer, paragraph, choices, rating, NPS, agree or disagree, date, date range, phone, duration, colour and more), mark it required or give it a default answer, right in the form. Sections can show only on an earlier answer.',
       },
       {
         art: <FormSectionsArt />,
@@ -434,9 +434,9 @@ export const LANDING_SECTIONS: LandingSection[] = [
       {
         art: <TemplatesArt set="forms" />,
         href: '/help/plan/forms/',
-        title: 'Seven forms to start from',
+        title: 'Eight forms to start from',
         description:
-          'A Bug Report, Feedback, a Feature Request, an Event RSVP, a Job Application, a Contact form, or a blank one, each sending its answers to the board or sheet that suits it.',
+          'A Bug Report, Feedback, a Feature Request, an Event RSVP, a Job Application, a Contact form, a Survey, or a blank one, each sending its answers to the board or sheet that suits it.',
       },
       {
         art: <DescribeFormArt />,
@@ -450,7 +450,7 @@ export const LANDING_SECTIONS: LandingSection[] = [
         href: '/help/plan/forms/',
         title: 'A summary of every answer',
         description:
-          'Press Summary and the form sums up its responses question by question: how many picked each option, the average rating, the lowest and highest number, and the newest written answers. It reads the cards or rows the answers became, so it is always current.',
+          'Press Summary and the form sums up its responses question by question: how many picked each option, the average rating, the NPS score, the lowest and highest number, and the newest written answers. It reads the cards or rows the answers became, so it is always current.',
       },
       {
         art: <FormBlocksArt />,

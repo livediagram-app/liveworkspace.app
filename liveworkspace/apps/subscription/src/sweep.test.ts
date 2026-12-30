@@ -1,6 +1,6 @@
 // The sweep (subscription.md "States"): it marks what the clock already ended, renews the mock provider's
 // subscriptions as a real provider would, and drops expired sessions and counts nobody will read again.
-import { RENEWAL_TOLERANCE_MS } from '@liveworkspace/subscription';
+import { RENEWAL_TOLERANCE_MS, type OwnerScope } from '@liveworkspace/subscription';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { forgetMembers } from './seats';
 import { endedAt, isLive, type SubscriptionRow } from './subscriptions/state';
@@ -243,7 +243,7 @@ describe('what nobody will read again', () => {
     ]);
   });
 
-  it('goes: a request for Pro for Teams older than thirty days', async () => {
+  it('goes: a request for Pro older than thirty days', async () => {
     const insert = db.sql.prepare(
       "INSERT INTO team_requests (team, account, day, created_at) VALUES ('t:a', ?, '2026-10-01', ?)",
     );
@@ -256,7 +256,7 @@ describe('what nobody will read again', () => {
   });
 });
 
-describe("a subscribed team's seats", () => {
+describe("a subscribed space's seats", () => {
   // `answer` gives each team's joined count, or null for one accounts has no team for.
   const withAccounts = (answer: (teamId: string) => number | null, calls: string[][] = []) => {
     const counted = (teamIds: string[]) => {
@@ -283,9 +283,7 @@ describe("a subscribed team's seats", () => {
   const seats = () =>
     Object.fromEntries(
       (
-        db.sql
-          .prepare("SELECT owner, seats, seats_checked_at FROM subscriptions WHERE tier = 'team'")
-          .all() as {
+        db.sql.prepare('SELECT owner, seats, seats_checked_at FROM subscriptions').all() as {
           owner: string;
           seats: number;
           seats_checked_at: number;
@@ -293,29 +291,41 @@ describe("a subscribed team's seats", () => {
       ).map((row) => [row.owner, [row.seats, row.seats_checked_at]]),
     );
 
-  it('follow its joined members at each hourly run, never below three', async () => {
+  it('follow its joined members at each hourly run, down to one', async () => {
     await subscribe(db.env, 't:grew', NOW - 2 * DAY, { seats: 3 });
     await subscribe(db.env, 't:shrank', NOW - 2 * DAY, { seats: 9 });
     await subscribe(db.env, 't:same', NOW - 2 * DAY, { seats: 4 });
     await subscribe(db.env, 't:fresh', NOW - 60 * 1000, { seats: 3 });
     await subscribe(db.env, 't:ended', NOW - 2 * DAY, { seats: 3, state: 'ended' });
-    await subscribe(db.env, 'p:person', NOW - 2 * DAY);
-    const sizes: Record<string, number> = { grew: 8, shrank: 1, same: 4 };
+    await subscribe(db.env, 'p:alone', NOW - 2 * DAY);
+    await subscribe(db.env, 'p:shared', NOW - 2 * DAY);
+    // An organisation's own seats are its sync's to set: accounts is never asked of it as a space.
+    await subscribe(db.env, 'o:org_1' as OwnerScope, NOW - 2 * DAY, { seats: 9 });
+    const sizes: Record<string, number> = {
+      grew: 8,
+      shrank: 1,
+      same: 4,
+      my_alone: 1,
+      my_shared: 2,
+    };
     const asked: string[] = [];
     const env = withAccounts((teamId) => (asked.push(teamId), sizes[teamId] ?? 50));
-    expect((await sweepSubscriptions(env, NOW)).seats).toBe(2);
-    expect(asked.sort()).toEqual(['grew', 'same', 'shrank']);
+    expect((await sweepSubscriptions(env, NOW)).seats).toBe(3);
+    expect(asked.sort()).toEqual(['grew', 'my_alone', 'my_shared', 'same', 'shrank']);
     expect(seats()).toEqual({
       't:grew': [8, NOW],
-      't:shrank': [3, NOW],
+      't:shrank': [1, NOW],
       't:same': [4, NOW],
       't:fresh': [3, NOW - 60 * 1000],
       't:ended': [3, NOW - 2 * DAY],
+      'p:alone': [1, NOW],
+      'p:shared': [2, NOW],
+      'o:org_1': [9, NOW - 2 * DAY],
     });
     // Checked a moment ago: the next run asks nobody.
     expect((await sweepSubscriptions(env, NOW + 1)).seats).toBe(0);
-    expect(asked).toHaveLength(3);
-    // The next hour's run, though it starts a few seconds early: every team is counted again.
+    expect(asked).toHaveLength(5);
+    // The next hour's run, though it starts a few seconds early: every space is counted again.
     sizes.grew = 5;
     expect((await sweepSubscriptions(env, NOW + 60 * 60 * 1000 - 5000)).seats).toBe(2);
     expect(seats()['t:grew']![0]).toBe(5);
@@ -337,7 +347,7 @@ describe("a subscribed team's seats", () => {
     expect(seats()).toEqual({ 't:down': [6, later], 't:deleted': [5, later] });
   });
 
-  it('are checked so many teams a run, fifty a call, the ones checked longest ago first', async () => {
+  it('are checked so many spaces a run, fifty a call, the ones checked longest ago first', async () => {
     for (let i = 0; i < 205; i++) {
       await subscribe(db.env, `t:team_${i}`, NOW - (300 - i) * DAY, {
         seats: 3,

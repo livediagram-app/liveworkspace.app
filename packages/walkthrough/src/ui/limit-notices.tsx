@@ -10,7 +10,6 @@ import { isOwnerScope } from '@liveworkspace/subscription';
 import {
   LimitNotice,
   ownerViewOf,
-  upgradeTier,
   useOwnerView,
   type OwnerViewLoad,
 } from '@liveworkspace/subscription-ui';
@@ -34,7 +33,7 @@ function useReader(scope: string | null | undefined): {
     owner,
     reader: {
       tier: view?.tier ?? null,
-      upgradeTo: view && view.action === 'upgrade' ? upgradeTier(view) : null,
+      upgradeTo: view && view.action === 'upgrade' ? 'pro' : null,
     },
   };
 }

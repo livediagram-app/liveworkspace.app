@@ -7,6 +7,7 @@ import {
   type CustomFieldKind,
   type ItemTypeDef,
 } from '@liveplanner/items';
+import { AGREE_OPTIONS, NPS_HIGH_LABEL, NPS_LOW_LABEL } from './nps';
 import { FORM_VERSION, type FormDefinition, type FormQuestion, type StarterId } from './model';
 
 // A field a starter's question maps to: matched on the card type by name and kind, else added.
@@ -245,6 +246,44 @@ export const FORM_STARTERS: readonly FormStarter[] = [
           { type: 'email', prompt: 'Email', required: true, to: { label: 'Email', kind: 'email' } },
           { type: 'short', prompt: 'Subject', required: true, to: 'title' },
           { type: 'paragraph', prompt: 'Message', required: true, to: 'description' },
+        ],
+      },
+    ],
+  },
+  {
+    id: 'survey',
+    name: 'Survey',
+    line: 'An NPS score and how people feel',
+    telemetry: 'Survey',
+    respondsTo: 'sheet',
+    accent: '#4f46e5',
+    description: 'It takes about two minutes, and we read every answer.',
+    sections: [
+      {
+        title: '',
+        questions: [
+          {
+            type: 'nps',
+            prompt: 'How likely are you to recommend us?',
+            required: true,
+            lowLabel: NPS_LOW_LABEL,
+            highLabel: NPS_HIGH_LABEL,
+            to: { label: 'NPS', kind: 'number', onCard: true },
+          },
+          { type: 'paragraph', prompt: 'What is the main reason for your score?' },
+          {
+            type: 'agree',
+            prompt: 'It was easy to get what I needed',
+            options: [...AGREE_OPTIONS],
+            to: { label: 'Easy to Use', kind: 'choice', options: AGREE_OPTIONS, onCard: true },
+          },
+          {
+            type: 'agree',
+            prompt: 'It is good value',
+            options: [...AGREE_OPTIONS],
+            to: { label: 'Good Value', kind: 'choice', options: AGREE_OPTIONS, onCard: true },
+          },
+          { type: 'paragraph', prompt: 'What should we do better?' },
         ],
       },
     ],

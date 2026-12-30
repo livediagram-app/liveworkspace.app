@@ -379,8 +379,7 @@ code. Anything else is `400 roadmap_invalid`. Every answer is `no-store`.
 
 With Pro off nothing here applies: a person publishes as many roadmaps as they have boards. With [Pro on](../../../../liveworkspace/docs/specs/019-subscription/subscription.md) the
 roadmaps an owner has published at once, over all their plans, are limited by the **owner's tier**: public roadmaps
-are Pro's (owner, 2026-12-06; Free 1 and Pro 10 before), so Free publishes none and Pro and Pro for Teams any
-number. One published on Free before keeps its place and keeps answering. It is a team's for a plan in a team's library, otherwise the owning person's.
+are Pro's (owner, 2026-12-06; Free 1 and Pro 10 before), so Free publishes none and Pro any number. One published on Free before keeps its place and keeps answering. It is a team's for a plan in a team's library, otherwise the owning person's.
 
 - **Publish** asks the subscription service for one more before it makes the link. At the limit it is refused with
   **409** `roadmap_limit_reached`, carrying `limit` (`publicRoadmaps`), `used` and `max`, and nothing is published.

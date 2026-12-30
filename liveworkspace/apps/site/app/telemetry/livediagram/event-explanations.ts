@@ -969,6 +969,7 @@ export const EXACT: Readonly<Record<string, string>> = {
   'Form|Created|Rsvp': 'Someone started a form from the Event RSVP starter.',
   'Form|Created|JobApplication': 'Someone started a form from the Job Application starter.',
   'Form|Created|Contact': 'Someone started a form from the Contact starter.',
+  'Form|Created|Survey': 'Someone started a form from the Survey starter.',
   'Form|Added|ShortAnswer': 'Someone added a Short Answer question to a form.',
   'Form|Added|Paragraph': 'Someone added a Paragraph question to a form.',
   'Form|Added|Number': 'Someone added a Number question to a form.',
@@ -978,6 +979,8 @@ export const EXACT: Readonly<Record<string, string>> = {
   'Form|Added|SingleChoice': 'Someone added a Single Choice question to a form.',
   'Form|Added|MultipleChoice': 'Someone added a Multiple Choice question to a form.',
   'Form|Added|Rating': 'Someone added a Rating question to a form.',
+  'Form|Added|Nps': 'Someone added an NPS question to a form.',
+  'Form|Added|AgreeDisagree': 'Someone added an Agree or Disagree question to a form.',
   'Form|Added|Checkbox': 'Someone added a Checkbox question to a form.',
   'Form|Linked|ConnectNewBoard':
     'Someone connected a form that sent its responses nowhere to a new board, from the box above its title.',
@@ -2863,6 +2866,8 @@ export const BY_ACTION: Readonly<Record<string, string>> = {
     'Someone loaded or navigated to a page on the site. Counted once per distinct page, not on every scroll or in-page action.',
   'Participant|Created':
     'Someone visited livediagram for the first time in this browser, and a new anonymous guest identity was created for them. Counted once per browser, ever.',
+  'Participant|Judged':
+    'Whether a new visitor is likely a person or a bot: an estimate, from what the browser says of itself and the request it came with. Only the answer is kept.',
   'Participant|Returned':
     'A returning visitor reopened the app on a later day than their first visit, counted once per day.',
   'Participant|Moved':
@@ -2878,6 +2883,10 @@ export const BY_ACTION: Readonly<Record<string, string>> = {
   'Session|SignedUp': 'A visitor just created an account.',
   'Session|Attributed':
     'A sign-up, by the channel that first brought the browser here: a tagged link, the page it landed on, or the site that sent it.',
+  'Session|SignedUpWith':
+    'A sign-up, by how the person signed in that time: an emailed code, Google or GitHub, or already signed in to liveworkspace.',
+  'Session|SignedInWith':
+    'A sign-in, by how the person signed in that time: an emailed code, Google or GitHub, or already signed in to liveworkspace.',
   'Tab|Added': 'Someone connected a file from a liveworkspace app to this diagram as a tab.',
   'Tab|Aligned':
     "Someone tidied a tab's layout with Auto Layout, arranging its elements automatically.",

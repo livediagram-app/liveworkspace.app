@@ -38,7 +38,7 @@ import { COMMUNITY_LISTED_QUERY } from '@liveworkspace/community/app';
 import { cardsPushOf, noteKnownPeople } from './plan-cards-push';
 import { projectStatsSql } from '../db/tab-stats';
 import { isEmptyCount, type ContentSummary } from '@liveworkspace/index-app';
-import { pushFormInbox } from '../forms/form-inbox';
+import { registerFormInbox } from '../forms/form-inbox';
 import {
   IMAGES_OUTBOX_KIND,
   LEFT_BEHIND_KEY,
@@ -261,7 +261,8 @@ export async function drainOutbox(
   const imageKeys = imageRows.map((r) => r.id);
   const rows = all.filter((r) => r.kind !== IMAGES_OUTBOX_KIND);
   const formStmts: D1PreparedStatement[] = [];
-  const formTabs: string[] = [];
+  // Each Form tab of the drain, with its key's row.
+  const formTabs: { tabId: string; ids: number[] }[] = [];
   // Who wrote to the plan, remembered so a card assigned to them can be named to the index.
   const editors = rows.flatMap((r) => (r.kind === 'edit' ? [editedOf(r.key)?.actorId ?? ''] : []));
   await noteKnownPeople(env, editors.filter(Boolean), Date.now());
@@ -283,7 +284,8 @@ export async function drainOutbox(
       const parsed = tab ? parseTab(tab.data) : { elements: [], form: null };
       if (tab && parsed.form) {
         formStmts.push(formLinkStatement(env, planId, tabId, tab, parsed.form));
-        formTabs.push(tabId);
+        const ids = rows.filter((r) => r.kind === 'tab' && r.key === tabId).map((r) => r.id);
+        formTabs.push({ tabId, ids });
       }
       // A Sheet's threads are named by its stored title and their cell's A1 (docs/specs/029-sheets/sheet.md "Cell comments" "Inbox").
       const found = collabIndexRowsFromElements(
@@ -299,13 +301,24 @@ export async function drainOutbox(
     // The owner's newest activity, for liveworkspace's onboarding emails; a guest's is not sent.
     onSummary: (ownerId, at) => reportOwnerActivity(env, ownerId, at),
   });
+  const failed = [...outcome.failed];
   if (formStmts.length > 0) {
     await env.PLAN_DB.batch(formStmts);
-    // A form's heading and board as the Inbox shows them (forms/form-inbox.ts).
-    await Promise.all(formTabs.map((tabId) => pushFormInbox(env, planId, tabId)));
+    // A form's heading, board and code as the index holds them (forms/form-inbox.ts). One it did not take keeps the tab's
+    // key, so it is tried again: a plan back from Archived has no other word that its form links work.
+    if (indexAppClient(env))
+      await Promise.all(
+        formTabs.map(({ tabId, ids }) =>
+          registerFormInbox(env, planId, tabId).catch((error: unknown) => {
+            // Once a key: its comments' push may have failed too.
+            if (!failed.some((f) => f.ids.some((id) => ids.includes(id))))
+              failed.push({ ids, error });
+          }),
+        ),
+      );
   }
-  const done = [...outcome.done];
-  const failed = [...outcome.failed];
+  const unsent = new Set(failed.flatMap((f) => f.ids));
+  const done = outcome.done.filter((id) => !unsent.has(id));
   let pushes = outcome.pushes;
   if (imageKeys.length > 0) {
     try {

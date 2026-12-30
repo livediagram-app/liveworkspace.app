@@ -76,9 +76,9 @@ describe('canvas snapshots with Pro', () => {
     expect(asked).toEqual([`p:${owner}`]);
   });
 
-  it('keeps fifty with no age limit on a Pro for Teams team’s canvas', async () => {
+  it('keeps fifty with no age limit on a Pro space’s canvas', async () => {
     const team = `team_snapdoor${++serial}`;
-    const { list } = await arrange(true, { [`t:${team}`]: 'team' });
+    const { list } = await arrange(true, { [`t:${team}`]: 'pro' });
     expect(await list({ owner: account(), team })).toEqual({
       snapshots: [],
       kept: 50,

@@ -7,13 +7,17 @@ import { track } from '@/lib/telemetry';
 import { PaletteTile, type PaletteTileActions } from './PaletteTileGrid';
 import { tileDisplayName, type PaletteTileDef } from './palette-tile-defs';
 import { QuickPickMenu } from './QuickPickMenu';
-import { Divider } from './strip-rail-items';
 
 // Quick Pick on the category bar (docs/specs/007-editor/toolbar-layout.md "Quick Pick", Work Tracker 1923; the
 // design's Keyed Tiles): five fixed slots straight after the selection mode, each the strip's own tile with its key in
-// the corner, then a divider before the first category. A slot keeps its place and fades its new tile in, so nothing
+// the corner, on one soft tray that parts them from the categories (Work Tracker 2072). A slot keeps its place and fades its new tile in, so nothing
 // slides under the pointer; each tile presses, drags and names itself exactly as in its own category. A right-click, a
 // long press or Shift+F10 on a pick opens its menu, Remove From Quick Pick (Work Tracker 1986).
+
+// A faint wash of the brand ramp with a hairline edge, which a themed tab retargets (useEditorAccent). Lighter than the
+// Selection Mode button beside it and than an armed tile, so the group never looks pressed.
+const QUICK_PICK_TRAY =
+  'rounded-lg bg-brand-50/60 ring-1 ring-inset ring-brand-100 dark:bg-brand-500/[0.08] dark:ring-brand-500/20';
 
 type MenuAt = { def: PaletteTileDef; at: { x: number; y: number } };
 
@@ -37,7 +41,7 @@ export function QuickPick({
         role="group"
         aria-label="Quick Pick"
         data-quick-pick=""
-        className="flex shrink-0 items-center"
+        className={`ml-0.5 mr-1 flex shrink-0 items-center phone:ml-0 ${QUICK_PICK_TRAY}`}
         onKeyDown={walk}
         // Counted as Quick Pick's own use; the element it places is counted as any tile's is.
         onClickCapture={(e) => {
@@ -67,7 +71,6 @@ export function QuickPick({
           </span>
         ))}
       </div>
-      <Divider />
       {menu ? (
         <QuickPickMenu
           at={menu.at}

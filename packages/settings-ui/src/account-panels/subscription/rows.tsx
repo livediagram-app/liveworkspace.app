@@ -4,12 +4,11 @@ import { lazy, Suspense, type ReactNode } from 'react';
 import type { SettingsRow, SettingsSectionNote } from '../../model';
 
 // The Subscription category's rows (liveworkspace/docs/specs/019-subscription/subscription.md "What people see",
-// "Settings, Subscription"): your tier, your teams and your usage, each a section with its own card. Their code is
-// one chunk, fetched the first time the category is shown, never with the panel: this module is only the three rows
+// "Settings, Subscription"): your spaces and your usage, each a section with its own card. Their code is
+// one chunk, fetched the first time the category is shown, never with the panel: this module is only the two rows
 // and their placeholders.
 const load = () => import('./SubscriptionPanel');
-const TierCell = lazy(() => load().then((m) => ({ default: m.SubscriptionTierCell })));
-const TeamsCell = lazy(() => load().then((m) => ({ default: m.SubscriptionTeamsCell })));
+const SpacesCell = lazy(() => load().then((m) => ({ default: m.SubscriptionSpacesCell })));
 const UsageCell = lazy(() => load().then((m) => ({ default: m.SubscriptionUsageCell })));
 
 /** Fetches the category's code ahead of time (a test warming its imports). */
@@ -17,15 +16,15 @@ export async function preloadSubscriptionPanel(): Promise<void> {
   await load();
 }
 
-const TEAMS_SECTION = 'Your Teams';
+const SPACES_SECTION = 'Your Spaces';
 const USAGE_SECTION = 'Your Usage';
 
 export const SUBSCRIPTION_SECTION_NOTES: Readonly<Record<string, SettingsSectionNote>> = {
-  [TEAMS_SECTION]: {
-    note: 'Pro for Teams has its own price and limits, and covers everything in the team’s library.',
+  [SPACES_SECTION]: {
+    note: 'Each space is Free or Pro, and pays for its own members. Pro covers everything in it, and everyone.',
   },
   [USAGE_SECTION]: {
-    note: 'Items in “My Work” use your subscription; items in a team’s library use the team’s.',
+    note: 'Everything in a space counts toward that space’s limits, whoever made it.',
   },
 };
 
@@ -48,14 +47,9 @@ function Cell({ cell, height, children }: { cell: string; height: string; childr
   );
 }
 
-const renderTier = () => (
-  <Cell cell="subscription-tier" height="h-20">
-    <TierCell />
-  </Cell>
-);
-const renderTeams = () => (
-  <Cell cell="subscription-teams" height="h-24">
-    <TeamsCell />
+const renderSpaces = () => (
+  <Cell cell="subscription-spaces" height="h-36">
+    <SpacesCell />
   </Cell>
 );
 const renderUsage = () => (
@@ -64,32 +58,25 @@ const renderUsage = () => (
   </Cell>
 );
 
-/** The category's three rows. One list for every host, so the rows keep their identity across renders. */
+/** The category's two rows. One list for every host, so the rows keep their identity across renders. */
 const ROWS: readonly SettingsRow[] = [
   {
     kind: 'custom',
-    key: 'subscriptionTier',
-    label: 'Your Subscription',
-    description: 'Your tier, what it costs, when it renews, and where to manage billing.',
-    keywords: 'pro free tier price billing payment renew cancel upgrade invoice subscribe',
-    render: renderTier,
-  },
-  {
-    kind: 'custom',
-    key: 'subscriptionTeams',
-    label: TEAMS_SECTION,
-    description: 'Each team’s tier, and upgrading a team you run.',
-    keywords: 'team pro for teams members seats admin upgrade billing',
-    section: TEAMS_SECTION,
-    render: renderTeams,
+    key: 'subscriptionSpaces',
+    label: SPACES_SECTION,
+    description: 'Each space’s tier, what it costs, when it renews, and where to manage billing.',
+    keywords:
+      'pro free tier price billing payment renew cancel upgrade invoice subscribe my work team members seats admin',
+    section: SPACES_SECTION,
+    render: renderSpaces,
   },
   {
     kind: 'custom',
     key: 'subscriptionUsage',
     label: USAGE_SECTION,
-    description: 'What you have used of every limit, and what your tier allows.',
+    description: 'What you have used of every limit, and what the space’s tier allows.',
     keywords:
-      'usage limits automation runs rules webhooks ai credits images storage history walkthroughs call minutes',
+      'usage limits automation runs members ai credits images storage history walkthroughs call minutes',
     section: USAGE_SECTION,
     render: renderUsage,
   },

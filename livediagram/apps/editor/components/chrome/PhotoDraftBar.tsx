@@ -11,18 +11,8 @@
 // Bottom-centre, in the modifier-hint banner's visual language: it is the same
 // kind of thing, a transient strip that says what is going on right now.
 
-// What each reader failure MEANS, in the bar's own voice: short enough for the
-// line, specific enough that the author knows whether retrying will help.
+import { readErrorLine } from '@/hooks/canvas/photo-draft';
 import { Button, SOLID_BRAND_DARK_CONTROL } from '@livediagram/ui';
-const READ_ERROR_LINES: Record<string, string> = {
-  ai_quota: 'the model key has used up its quota',
-  rate_limited: 'the model is busy right now',
-  ai_error: 'the reader could not finish',
-  sign_in_required: 'sign in to read the photo',
-  origin_not_allowed: 'reading is not available from here',
-  ai_not_configured: 'reading is not enabled on this deployment',
-};
-
 export function PhotoDraftBar({
   draftCount,
   read,
@@ -47,7 +37,7 @@ export function PhotoDraftBar({
 }) {
   if (draftCount === 0) return null;
   const line = readError
-    ? `${read} found · ${READ_ERROR_LINES[readError] ?? READ_ERROR_LINES.ai_error} · type the words in yourself`
+    ? `${read} found · ${readErrorLine(readError)} · type the words in yourself`
     : read !== null && matchedCount !== null
       ? `${read} read · ${draftCount} new · ${matchedCount} already on the board`
       : `${draftCount} ${draftCount === 1 ? 'note' : 'notes'} from a photo, not added yet`;

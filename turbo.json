@@ -483,6 +483,11 @@
       "dependsOn": ["^build"],
       "inputs": ["$TURBO_DEFAULT$", "$TURBO_ROOT$/livehuddle/docs/specs/016-platform/router-app.md"]
     },
+    // The host's custom domains route is held to the api's CUSTOM_DOMAINS (src/custom-domains-route-guard.test.ts).
+    "@livesites/host#test": {
+      "dependsOn": ["^build"],
+      "inputs": ["$TURBO_DEFAULT$", "$TURBO_ROOT$/livesites/apps/api/wrangler.toml"]
+    },
     // Each product's shared pieces are checked where its two pages load them.
     "@livediagram/ui#test": {
       "dependsOn": ["^build"],

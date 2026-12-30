@@ -6,6 +6,7 @@
 // asked of me and the sign-offs waiting on me (courses.ts), and status moves of cards assigned to me (`cardNotices`,
 // card-notices.ts). Each query starts from an index on the person.
 
+import { myWorkId, myWorkOwner } from './my-work';
 import { noticeOf, noticesQuery } from './automation-step-notices';
 import { cardNoticeOf, cardNoticesQuery } from './card-notices';
 import {
@@ -28,7 +29,8 @@ import {
   type InboxResponse,
   inboxRowKeys,
 } from '@liveworkspace/index-client';
-import { scopesOf } from './auth';
+import { scopesOf, type Person } from './auth';
+import type { Env } from './env';
 import { INBOX_LIMIT_DEFAULT } from './config';
 import { parseLimit } from './codec';
 import type { PersonContext } from './context';
@@ -503,5 +505,32 @@ export async function handleInbox(ctx: PersonContext): Promise<Response> {
   if (markRes && readRes) {
     answer.read = inboxReadOf(markRes.results, readRes.results, inboxRowKeys(answer));
   }
+  await nameMyWorks(env, person, answer);
   return json(answer);
+}
+
+/** Names the space of each row on an item in someone else's My Work the reader was added to (my-work.ts), which the
+ *  queries leave as no team's: without it, it would read as the reader's own. One read by id, and only for someone in
+ *  such a My Work. */
+async function nameMyWorks(env: Env, person: Person, answer: InboxResponse): Promise<void> {
+  if (!person.teams.some((id) => myWorkOwner(id) !== null)) return;
+  const rows = Object.values(answer).flatMap((list) =>
+    Array.isArray(list)
+      ? (list as { itemId?: string; itemTeamId?: string | null }[]).filter(
+          (r) => r.itemTeamId === null && typeof r.itemId === 'string',
+        )
+      : [],
+  );
+  if (rows.length === 0) return;
+  const { results } = await env.INDEX_DB.prepare(
+    `SELECT id, owner_id FROM items
+     WHERE id IN (SELECT value FROM json_each(?)) AND team_id IS NULL AND archived_at IS NULL`,
+  )
+    .bind(JSON.stringify([...new Set(rows.map((r) => r.itemId))]))
+    .all<{ id: string; owner_id: string }>();
+  const spaces = new Map(results.map((r) => [r.id, myWorkId(r.owner_id)]));
+  for (const row of rows) {
+    const space = spaces.get(row.itemId!);
+    if (space && person.teams.includes(space)) row.itemTeamId = space;
+  }
 }

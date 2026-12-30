@@ -991,3 +991,20 @@ describe('the choice before a charged read', () => {
     expect(screen.queryByTestId('photo-read-choice')).toBeNull();
   });
 });
+
+describe('while the choice of how to read is open', () => {
+  it('says nothing about unread notes, none having been read yet', () => {
+    const props = {
+      review: review({ detection: found([sticky(0), sticky(1)]) }),
+      reading: false,
+      onConfirm: noop,
+      onCancel: noop,
+      onRetake: noop,
+      onChooseRead: noop,
+    };
+    const { rerender } = render(<PhotoReviewOverlay {...props} readChoice={{ notes: 2 }} />);
+    expect(screen.queryByText(/read automatically/i)).toBeNull();
+    rerender(<PhotoReviewOverlay {...props} />);
+    expect(screen.getByText(/read automatically/i)).toBeTruthy();
+  });
+});

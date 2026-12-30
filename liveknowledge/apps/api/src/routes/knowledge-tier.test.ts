@@ -2,7 +2,7 @@ import { subscriptionClientOf, type Tier } from '@liveworkspace/subscription';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { BY_OTHERS_SCOPE, OWNER_CREDITS_BY_OTHERS_PER_DAY } from '../knowledge/ai-credits';
 import { runAll } from '../knowledge/knowledge-db';
-import { confirmedHistoryDays, leaveItemCounts } from '../knowledge/tier-limits';
+import { confirmedHistoryDays } from '../knowledge/tier-limits';
 import { fakeSubscription, proEnv } from '../knowledge/tier-test-kit';
 import { knowledgeKit, page, PAGES, type Kit } from './knowledge-test-kit';
 
@@ -55,18 +55,12 @@ function fakeAi() {
 describe('Knowledgebase Pages', () => {
   // The pages an owner holds over all their knowledgebases are not limited (tiers.md "Pages"): only the one
   // knowledgebase's fixed bound of 500 stands, the same on every tier, and the service is never told a page count.
-  const pageCounts = (fake: ReturnType<typeof fakeSubscription>) =>
-    fake.to('item-count').filter((call) => call['meter'] === 'pages');
-
-  it('lets a Free owner past 500 pages over all their knowledgebases add one, telling the service no count', async () => {
+  it('adds a Free owner’s page, telling the service no count', async () => {
     const fake = fakeSubscription();
     const kit = await knowledgeKit({}, many(10));
     proEnv(kit.db.env, fake);
-    // A count told before the limit went: 490 elsewhere and this knowledgebase's 10.
-    fake.items.set(`${OWNER_SCOPE}:pages:kb_other`, 490);
-    fake.items.set(`${OWNER_SCOPE}:pages:kb`, 10);
     expect((await create(kit)).status).toBe(201);
-    expect(pageCounts(fake)).toEqual([]);
+    expect(fake.calls.filter((call) => call.path !== 'entitlement')).toEqual([]);
   });
 
   it('keeps the fixed bound of 500 in one knowledgebase on Free and on Pro', async () => {
@@ -92,7 +86,7 @@ describe('Knowledgebase Pages', () => {
     expect((await kit.call('editor', 'POST', '/api/documents/kb/trash/p3/restore')).status).toBe(
       200,
     );
-    expect(pageCounts(fake)).toEqual([]);
+    expect(fake.calls.filter((call) => call.path !== 'entitlement')).toEqual([]);
   });
 
   it('adds a page while the service cannot be asked', async () => {
@@ -248,29 +242,5 @@ describe('AI Knowledge History', () => {
     vi.spyOn(console, 'warn').mockImplementation(() => {});
     vi.spyOn(console, 'error').mockImplementation(() => {});
     expect(await days({ ownerId: 'user_o' })).toBeNull();
-  });
-});
-
-describe('a knowledgebase going for good', () => {
-  it('takes its rules off its owner’s counts, reading the owner first, and asks nothing with Pro off', async () => {
-    const told: [string, string, number][] = [];
-    let fresh = false;
-    const tier = {
-      on: true,
-      fresh: () => fresh,
-      refresh: vi.fn(async () => {
-        fresh = true;
-      }),
-      recount: (meter: string, item: string, used: number) => void told.push([meter, item, used]),
-    };
-    await leaveItemCounts(tier, 'kb');
-    await leaveItemCounts(tier, 'kb');
-    expect(tier.refresh).toHaveBeenCalledTimes(1);
-    expect(told).toEqual([
-      ['rules', 'kb', 0],
-      ['rules', 'kb', 0],
-    ]);
-    await leaveItemCounts({ ...tier, on: false }, 'kb');
-    expect(told).toHaveLength(2);
   });
 });

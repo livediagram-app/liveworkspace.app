@@ -614,9 +614,20 @@ export type SectionSource =
       /** Leaves out cards in a done column. */
       hideDone?: true;
       sort: CardsSort;
+      /** One of the plan's sheets: its rows are the cards, and the five settings after it are used in place of the
+       *  five above. */
+      sheet?: string;
+      /** The column whose values group the rows (Menu and Board). */
+      groupBy?: string;
+      /** Only the rows whose `where` column reads `is`. */
+      where?: string;
+      is?: string;
+      /** The column the rows are sorted by; absent: the sheet's own order. */
+      sortBy?: string;
+      reverse?: true;
       /** How many to draw; 0 draws every one read (up to 100). */
       count: number;
-      /** Each slot's field id, '' for None; a slot left out is Automatic. */
+      /** Each slot's field or column id, '' for None; a slot left out takes the suggestion. */
       slots?: Partial<Record<CardSlot, string>>;
       show: CardsShow;
     }

@@ -14,6 +14,7 @@ import {
 import type { AutomationDraftResponse, AutomationErrorBody } from '@liveplanner/api-schema';
 import { nodeItemSql } from '@liveworkspace/index-app/testing';
 import { endRepeatWorld } from '../test-repeat-world';
+import { fakeSubscription } from '../tier/test-tier';
 import { automationWorld, type AutomationWorld, type Caller } from './test-automation-world';
 import {
   AUTOMATION_AI_MODEL,
@@ -322,6 +323,22 @@ describe('on a key', () => {
     expect(sent[0]!.headers['x-api-key']).toBe(KEY);
     expect(aiToday(sql(), Date.now())).toBe(AUTOMATION_AI_PER_DAY);
   });
+
+  it.each(['free', 'pro'] as const)(
+    'spends none of the owner’s credits on %s, the month used up',
+    async (tier) => {
+      const fake = fakeSubscription({ 'p:user_owner': tier });
+      fake.spent.set('p:user_owner:aiCredits', 100_000);
+      w = await automationWorld('A', { pro: fake });
+      bind('AI', ai);
+      expect((await draft()).status).toBe(429);
+      const before = fake.to('spend').length;
+      onKey(() => streamResponse(answerEvents([JSON.stringify(RULE)])));
+      expect((await draft()).status).toBe(200);
+      expect(calls).toEqual([]);
+      expect(fake.to('spend')).toHaveLength(before);
+    },
+  );
 
   it('says a key the provider refuses, whose it is, never drafting on built-in AI instead', async () => {
     onKey(() => errorResponse(402, 'billing_error'));

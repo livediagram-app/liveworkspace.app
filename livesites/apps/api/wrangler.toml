@@ -35,9 +35,11 @@ PRO_ENABLED = "false"
 # Publishing (docs/specs/040-publishing): free addresses are APP_BASE_URL/live/<name>, keyed <name>.SITES_DOMAIN
 # inside (KV and the registry, never a URL); custom domains point a CNAME at
 # SITES_CNAME_TARGET. Custom domains stay off until the owner sets Cloudflare for SaaS up
-# (docs/specs/040-publishing/custom-domains.md "Setting it up"): CUSTOM_DOMAINS "true", SAAS_ZONE_ID the
-# livesites.app zone's id, and `wrangler secret put CLOUDFLARE_SAAS_TOKEN`. `wrangler secret put MODERATION_TOKEN`
-# opens the moderation door; ABUSE_EMAIL (unset here) is where reports are mailed.
+# (docs/specs/040-publishing/custom-domains.md "Setting it up"): `wrangler secret put CLOUDFLARE_SAAS_TOKEN`,
+# then one change with CUSTOM_DOMAINS "true", SAAS_ZONE_ID the livesites.app zone's id, and the host's `*/*` route
+# (apps/host/wrangler.toml, whose custom-domains-route-guard.test.ts fails on the switch without the route, or the reverse).
+# `wrangler secret put MODERATION_TOKEN` opens the moderation door; ABUSE_EMAIL (unset here) is where reports are
+# mailed.
 SITES_DOMAIN = "livesites.app"
 SITES_CNAME_TARGET = "sites.livesites.app"
 CUSTOM_DOMAINS = "false"
@@ -162,17 +164,15 @@ simple = { limit = 5, period = 60 }
 [triggers]
 crons = ["0 3 * * *"]
 
-# Per-IP limiter for share-code resolution (GET /api/share/<code>). That
-# read carries the optional share password and is otherwise unauthed +
-# exempt from the write limiter, so without this an attacker holding a
-# code could brute-force the password unbounded. 30 resolves / 60s per IP
-# is ample for legit visitors. Separate namespace. Absent binding → the
-# index.ts check is skipped, so the worker still works.
+# Wrong share codes (GET /api/share/<code>, @liveworkspace/api-kit/share-code-guesses): 10 / 60s per network. Only a
+# code that opens nothing counts, so a whole team can open a good link at once; password checks are the index's. The
+# key is `share-code:<ip>`: a namespace id is the account's, so every app counts one network together. Absent
+# binding → no limit, so a deployment without it still works.
 [[unsafe.bindings]]
 name = "SHARE_RATE_LIMITER"
 type = "ratelimit"
 namespace_id = "1004"
-simple = { limit = 30, period = 60 }
+simple = { limit = 10, period = 60 }
 
 # Per-IP throttle for GET /api/unfurl (docs/specs/009-elements/link-cards.md): an unauthenticated outbound
 # page fetch for link-card previews. 60/60s is plenty for a user dropping
@@ -425,7 +425,7 @@ simple = { limit = 120, period = 60 }
 name = "SHARE_RATE_LIMITER"
 type = "ratelimit"
 namespace_id = "1004"
-simple = { limit = 30, period = 60 }
+simple = { limit = 10, period = 60 }
 
 [[env.staging.unsafe.bindings]]
 name = "UNFURL_RATE_LIMITER"

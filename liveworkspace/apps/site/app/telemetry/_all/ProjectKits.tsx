@@ -8,7 +8,8 @@ import { previousSpanLabel, windowHighlightFrom, windowLabel } from '../_shared/
 import { formatShare } from './apps-compared';
 import { kitFigures } from './project-kits';
 import { CARD } from './styles';
-import { ChartBlock, SECOND, Tile } from './VisitorsAndAccounts';
+import { ChartBlock, SECOND } from './ChartBlock';
+import { Tile } from './VisitorsAndAccounts';
 
 // Project Kits (liveworkspace/docs/specs/008-telemetry/telemetry.md "The dashboard"): Start a Project on
 // liveworkspace.app, every kit together. Each step's total in the window against the span before, then two daily

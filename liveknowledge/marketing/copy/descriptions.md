@@ -57,7 +57,7 @@ suggestion a person accepts.
 **Bring everything with you.** Import a Markdown folder, a Notion export or a
 Confluence space export. Export to Markdown, PDF and Word.
 
-Part of liveworkspace: one account, the same sharing roles, Offline and the
+Part of liveworkspace: one account, the same sharing roles, Offline and, with Pro, the
 Google Drive mirror. Open source (MIT), and free to start.
 
 ## Social

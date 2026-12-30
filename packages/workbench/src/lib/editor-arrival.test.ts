@@ -130,6 +130,18 @@ describe('openShareLink', () => {
     expect(h.calls).not.toContain('trashed:true');
   });
 
+  it('ends on try again shortly, on the link or its item, when the network has tried too many', async () => {
+    const tooMany = Object.assign(new Error('share_failed_429'), { status: 429 });
+    const shared = harness({ loadShared: vi.fn(async () => Promise.reject(tooMany)) });
+    expect(await openShareLink(shared.product, shared.run, link)).toBe(false);
+    expect(shared.calls).toContain('loadError:"limited"');
+    const own = harness({ loadOwn: vi.fn(async () => Promise.reject(tooMany)) });
+    expect(await openOwnAddress(own.product, own.run, { id: 'i1', early: false } as never)).toBe(
+      false,
+    );
+    expect(own.calls).toContain('loadError:"limited"');
+  });
+
   it('ends on not found when the code opens nothing', async () => {
     const h = harness({}, { confirmed: true });
     expect(await openShareLink(h.product, h.run, link)).toBe(false);

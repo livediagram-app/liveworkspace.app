@@ -2,6 +2,7 @@
 // card, the starters, and what a form link shows. Pure: the editor, the respondent page and the api share it.
 export * from './model';
 export * from './limits';
+export * from './nps';
 export * from './read';
 export * from './answers';
 export * from './mapping';

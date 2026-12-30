@@ -16,6 +16,7 @@ import {
 } from '@livesites/api-schema';
 import { noun, type TelemetryAppConfig } from '../_shared/app';
 import { SIGN_UPS_BY_SOURCE } from '../_shared/signup-sources';
+import { SIGN_UP_SPLITS } from '../_shared/signup-splits';
 import { communityGroups } from '../_shared/community-groups';
 import { createCtaFunnel } from '../_shared/cta-funnel';
 import { SEND_TO_PLAN } from '../_shared/send-to-plan-metrics';
@@ -322,6 +323,8 @@ export const LIVESITES: TelemetryAppConfig = {
   pages: [
     // Where sign-ups come from (liveworkspace/docs/specs/008-telemetry/telemetry.md): the channel each came through.
     { title: 'Sign-ups by source', metrics: [SIGN_UPS_BY_SOURCE] },
+    // How they signed in, and whether new visitors are likely people (telemetry.md there).
+    { title: 'Sign-in methods and new visitors', metrics: SIGN_UP_SPLITS },
     { title: 'Calls to action', metrics: [CALLS_TO_ACTION] },
     { title: 'Intro video', metrics: [INTRO_VIDEO] },
   ],

@@ -55,13 +55,11 @@ livedocuments, livedesign and livehuddle.
 - **Import** a Markdown folder, a Notion export or a Confluence space export.
   **Export** a page to Markdown, PDF and Word.
 - **The platform every app shares**: one account, the Explorer, sharing with
-  Editor, Participant and Viewer roles, comments, snapshots, Offline, the
-  Google Drive mirror and the Community.
+  Editor, Participant and Viewer roles, comments, snapshots, Offline, the Google Drive mirror (with Pro) and the Community.
 
 ## Price and licence
 
-Open source (MIT), and free to start, with almost every feature on Free. Pro adds
-Publish to the Web and raises a few limits; don't claim there is no paid tier, and don't lead with Pro. Ask can
+Open source (MIT), and free to start, with almost every feature on Free. Pro adds Publish to the Web and Google Drive sync, and raises a few limits; don't claim there is no paid tier, and don't lead with Pro. Ask can
 run on the team's own AI key, free on every plan, and that usage is paid to its
 provider.
 

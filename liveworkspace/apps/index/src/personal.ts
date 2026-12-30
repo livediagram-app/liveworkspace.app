@@ -10,6 +10,7 @@ import { inTeamNow } from './fresh-teams';
 import { reachableFolder } from './folders';
 import { badRequest, json, noContent, notFound, readObject } from './http';
 import { archivedRefusal, isArchived } from './archive';
+import { spaceIdOf } from './my-work';
 import { directAccess, getItemRow, LIVE_LINK } from './rows';
 
 const isForeignKeyError = (err: unknown) => String(err).includes('FOREIGN KEY');
@@ -33,7 +34,6 @@ export async function reachesItem(
   if (directAccess(row, person)) return isArchived(row) ? 'archived' : true;
   if (row.team_id && (await inTeamNow(env, person, row.team_id)))
     return isArchived(row) ? 'archived' : true;
-  if (row.trashed_at !== null) return false;
   const link = await env.INDEX_DB.prepare(
     `SELECT 1 AS reached FROM shared_with sw
      JOIN share_links sl ON sl.code = sw.share_code AND sl.item_id = sw.item_id
@@ -41,7 +41,10 @@ export async function reachesItem(
   )
     .bind(person.id, itemId, Date.now())
     .first();
-  return link !== null;
+  if (link !== null && row.trashed_at === null) return true;
+  // Added to its owner's My Work since their token was minted.
+  const space = row.team_id === null ? spaceIdOf(row) : null;
+  return space !== null && (await inTeamNow(env, person, space));
 }
 
 // PUT / DELETE /recent-hidden/:itemId: Hide from Recent and Show in Recent. The person's own view of the item:

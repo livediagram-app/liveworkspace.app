@@ -6,6 +6,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import type { ConnectedState, SectionSource, Site, SiteSection } from '@livesites/design/site';
 import { SiteFrame } from '../SiteFrame';
 import { renderEditorPage } from '../site-render-cache';
+import { drawnState } from './connected-store';
 
 const FRAME = 720;
 const MAX_HEIGHT = 340;
@@ -39,7 +40,7 @@ export function ConnectedPreview({
       pages: [{ id: 'preview', route: page?.route ?? '/', title: 'Preview' }, ...site.pages],
       sections: [{ ...section, pageId: 'preview', source }],
     };
-    return renderEditorPage(standIn, 'preview', { [section.id]: state });
+    return renderEditorPage(standIn, 'preview', { [section.id]: drawnState(source, state) });
   }, [site, section, source, state]);
   const loading = state === 'loading';
   const scale = width ? width / FRAME : 0;

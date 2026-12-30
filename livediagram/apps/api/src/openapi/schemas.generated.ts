@@ -6369,6 +6369,9 @@ export const COMPONENT_SCHEMAS: ComponentSchemas = {
       },
       "read": {
         "type": "string"
+      },
+      "teamId": {
+        "type": "string"
       }
     },
     "required": [
@@ -9257,6 +9260,9 @@ export const COMPONENT_SCHEMAS: ComponentSchemas = {
       "SignedIn",
       "SignedUp",
       "Attributed",
+      "SignedUpWith",
+      "SignedInWith",
+      "Judged",
       "SignedOut",
       "Started",
       "Ended",

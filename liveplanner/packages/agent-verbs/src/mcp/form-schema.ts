@@ -55,7 +55,7 @@ const questionFields = {
     .array(z.string())
     .optional()
     .describe(
-      `single and multi: the options in order, 1 to ${OPTIONS_MAX}, each up to ${OPTION_MAX} characters, unique.`,
+      `single and multi: the options in order, 1 to ${OPTIONS_MAX}, each up to ${OPTION_MAX} characters, unique. Not for agree: its five answers are fixed.`,
     ),
   other: z
     .boolean()
@@ -96,19 +96,19 @@ const questionFields = {
   lowLabel: z
     .string()
     .optional()
-    .describe(`rating with numbers: the label under the first, up to ${SCALE_LABEL_MAX}.`),
+    .describe(`nps, or rating with numbers: the label under the first, up to ${SCALE_LABEL_MAX}.`),
   highLabel: z
     .string()
     .optional()
-    .describe(`rating with numbers: the label under the last, up to ${SCALE_LABEL_MAX}.`),
+    .describe(`nps, or rating with numbers: the label under the last, up to ${SCALE_LABEL_MAX}.`),
   goesTo: z
     .string()
     .optional()
     .describe(
       'Board forms: where the answer is kept on the response’s card: "Title" (one question at most; short, email, ' +
         'number, single or date), "Description" (the default: written under its prompt), or a card field’s name. ' +
-        'A name the card type lacks makes that field, of the kind the question fits (a choice or rating shown on the ' +
-        'card; a choice with "other" a text field, as an Other answer is no option). An existing currency field takes ' +
+        'A name the card type lacks makes that field, of the kind the question fits (a choice, rating or NPS shown on the ' +
+        'card, an NPS as a number; a choice with "other" a text field, as an Other answer is no option). An existing currency field takes ' +
         'a number.',
     ),
 };
@@ -135,13 +135,13 @@ const sectionRef = z
 const showIf = z
   .object({
     question: questionRef.describe(
-      'An earlier Single Choice, Multiple Choice or Checkbox question.',
+      'An earlier Single Choice, Multiple Choice, Checkbox, NPS or Agree or Disagree question.',
     ),
     anyOf: z
       .array(z.string())
       .min(1)
       .describe(
-        'The answers that show the section: the question’s options, or "Ticked" / "Not Ticked".',
+        'The answers that show the section: the question’s options, "Ticked" / "Not Ticked", or an NPS’s scores as text ("0" to "10").',
       ),
   })
   .describe('Show the section only when an earlier answer is one of these.');
@@ -467,7 +467,7 @@ export const addFormShape = {
     .optional()
     .describe(
       'A ready-made form: bug-report, feature-request, job-application and contact send cards to a board; ' +
-        'feedback and rsvp send rows to a sheet. Its questions, card type and fields come with it.',
+        'feedback, rsvp and survey (an NPS and Agree or Disagree questions) send rows to a sheet. Its questions, card type and fields come with it.',
     ),
   description: z
     .string()
@@ -630,7 +630,7 @@ export const tryFormShape = {
     .record(z.string(), z.unknown())
     .describe(
       'Each answer by its question’s id or prompt, as a respondent gives it: text for short, paragraph, email, ' +
-        'link; a phone number for phone; a number for number and rating; "YYYY-MM-DD" for date; a time with its ' +
+        'link; a phone number for phone; a number for number, rating and nps (0 is a score); one of the five answers for agree; "YYYY-MM-DD" for date; a time with its ' +
         'offset ("2026-10-31T17:00:00Z") for datetime; a list of two such (start, end) for daterange, dates ' +
         'or, with withTime, times; an option for single; a list of options ' +
         'for multi; true for checkbox. On a choice with Other, any other text is the Other answer. A question ' +

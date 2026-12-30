@@ -1,6 +1,6 @@
 // A person's mirror state in their Durable Object's SQLite (liveworkspace/docs/specs/005-drive/drive.md "The service"):
 // `drive_connection`, one row (the sealed refresh token, the root, the page token, status, the Google account, a
-// pending switch, the push channel, back-off, pass progress), and `drive_items`, one row per mirrored item and folder
+// pending switch, the push channel, back-off, pass progress, the plan's pause), and `drive_items`, one row per mirrored item and folder
 // (DriveRow, plus the item's updatedAt last seen, for the Explorer's marks). `drive_failures` holds the items whose
 // last write failed. `drive_picture` and `drive_picture_state` keep the last picture read from the index, so most
 // passes read only what changed (picture.ts); `drive_picture_read` and `drive_picture_next` hold a whole read that
@@ -14,6 +14,7 @@
 import {
   isAppName,
   type Backoff,
+  type DrivePauseReason,
   type DriveRow,
   type DriveRowKind,
   type DriveStatus,
@@ -58,6 +59,8 @@ export type Connection = {
   flushNext: boolean;
   pickerWindowStart: number | null;
   pickerCount: number;
+  // A person's mirror paused because My Work is on Free (plan.ts); a team's reason is its drive_team row's.
+  pausedReason: DrivePauseReason | null;
 };
 
 export type StoredRow = DriveRow & { seenUpdatedAt: number | null };
@@ -99,7 +102,8 @@ CREATE TABLE IF NOT EXISTS drive_connection (
   progress_total INTEGER,
   flush_next INTEGER NOT NULL DEFAULT 0,
   picker_window_start INTEGER,
-  picker_count INTEGER NOT NULL DEFAULT 0
+  picker_count INTEGER NOT NULL DEFAULT 0,
+  paused_reason TEXT
 );
 CREATE TABLE IF NOT EXISTS drive_items (
   kind TEXT NOT NULL,
@@ -167,6 +171,11 @@ CREATE TABLE IF NOT EXISTS drive_team (
 );
 `;
 
+// Columns an object made before them lacks: CREATE TABLE IF NOT EXISTS leaves the table it finds as it is.
+const ADDED_CONNECTION_COLUMNS: readonly (readonly [name: string, type: string])[] = [
+  ['paused_reason', 'TEXT'],
+];
+
 // How many picture rows one statement writes or drops: one bound JSON array, far inside a value's size limit.
 const PICTURE_ROWS_PER_STATEMENT = 500;
 
@@ -205,6 +214,7 @@ const COLUMNS = {
   flushNext: 'flush_next',
   pickerWindowStart: 'picker_window_start',
   pickerCount: 'picker_count',
+  pausedReason: 'paused_reason',
 } as const satisfies Partial<Record<keyof Connection, string>>;
 
 type Value = string | number | null;
@@ -240,6 +250,7 @@ function connectionOf(r: Record<string, unknown>): Connection {
     flushNext: Boolean(num(r.flush_next)),
     pickerWindowStart: num(r.picker_window_start),
     pickerCount: num(r.picker_count) ?? 0,
+    pausedReason: r.paused_reason === 'plan' ? 'plan' : null,
   };
 }
 
@@ -278,6 +289,15 @@ export class MirrorStore {
         .map((s) => s.trim())
         .filter(Boolean))
         this.sql.exec(statement);
+      const have = new Set(
+        this.sql
+          .exec('PRAGMA table_info(drive_connection)')
+          .toArray()
+          .map((c) => String(c.name)),
+      );
+      for (const [name, type] of ADDED_CONNECTION_COLUMNS)
+        if (!have.has(name))
+          this.sql.exec(`ALTER TABLE drive_connection ADD COLUMN ${name} ${type}`);
       this.ready = true;
     }
     return this.sql;

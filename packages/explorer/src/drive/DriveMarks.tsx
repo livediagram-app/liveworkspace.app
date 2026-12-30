@@ -61,6 +61,7 @@ export function withDriveMarks(
 
 const DRIVE_SYNC_DEFAULTS = {
   needsReconnect: false,
+  paused: false,
   status: null,
   syncing: false,
   nextPassAt: null,

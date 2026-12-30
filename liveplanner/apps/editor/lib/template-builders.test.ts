@@ -69,6 +69,7 @@ const ALL_KINDS = [
   'rsvp-form',
   'job-application-form',
   'contact-form',
+  'survey-form',
   'blank-form',
 ] as const satisfies readonly TemplateKind[];
 

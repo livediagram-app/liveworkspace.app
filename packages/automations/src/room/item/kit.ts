@@ -134,7 +134,7 @@ export interface ItemDeps {
   // Whether a rule that is on hears a kind the SQL triggers feed: only then does a writer's window matter.
   fed(): boolean;
   // The item's tier (@liveworkspace/subscription ItemTier), with Pro on: what a run's AI steps and messages spend
-  // from. Null with Pro off. The day's runs and the rules are the store's, which the tier keeps.
+  // from. Null with Pro off. The day's runs and the rules are the item's own fixed bounds, which the store holds.
   tier?: ItemTier | null;
 }
 

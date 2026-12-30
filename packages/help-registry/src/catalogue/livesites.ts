@@ -264,9 +264,9 @@ export const articles: Article[] = [
     slug: 'connected-content',
     title: 'Connected Content',
     description:
-      'Fill a section from your other apps: articles as a blog, knowledgebase pages as docs, forms and designs.',
+      "Fill a section from your other apps: articles, help pages, forms, designs, and a menu, team or events from a plan's cards or a sheet.",
     keywords:
-      'connected content connect blog news articles livedocuments docs help knowledgebase liveknowledge form forms sign up liveplanner sheet answers designs livedesign images journal open in',
+      'connected content connect blog news articles livedocuments docs help knowledgebase liveknowledge form forms sign up liveplanner sheet spreadsheet rows columns cards board plan map fields mapping menu price list team page events agenda missing field answers designs livedesign images journal open in',
     category: 'Your Site',
     categorySlug: 'site',
     group: 'Look and Content',

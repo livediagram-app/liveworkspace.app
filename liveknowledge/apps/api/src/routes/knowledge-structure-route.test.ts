@@ -381,6 +381,20 @@ describe('POST pages/<tab>/describe-structure on built-in AI', () => {
     expect(fake.to('spend')).toHaveLength(before);
   });
 
+  it.each(['free', 'pro'] as const)(
+    'on the space’s own key spends no credit on %s, its month used up',
+    async (tier) => {
+      const fake = fakeSubscription({ 'p:user_o': tier });
+      fake.spent.set('p:user_o:aiCredits', 100_000);
+      const kit = await builtInKit(fakeAi());
+      proEnv(kit.db.env, fake);
+      vi.stubGlobal('fetch', fakeClaude(STRUCTURE).fetch);
+      await setKey(kit);
+      expect((await draft(kit, 'editor')).status).toBe(200);
+      expect(fake.to('spend')).toEqual([]);
+    },
+  );
+
   it('refuses rather than lifting the cap when the count cannot be reached', async () => {
     const ai = fakeAi({ response: JSON.parse(STRUCTURE) });
     const kit = await builtInKit(ai);

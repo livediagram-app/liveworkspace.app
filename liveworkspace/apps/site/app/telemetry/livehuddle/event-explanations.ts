@@ -2499,6 +2499,8 @@ export const BY_ACTION: Readonly<Record<string, string>> = {
     'Someone loaded or navigated to a page on the site. Counted once per distinct page, not on every scroll or in-page action.',
   'Participant|Created':
     'Someone visited livehuddle for the first time in this browser, and a new anonymous guest identity was created for them. Counted once per browser, ever.',
+  'Participant|Judged':
+    'Whether a new visitor is likely a person or a bot: an estimate, from what the browser says of itself and the request it came with. Only the answer is kept.',
   'Participant|Returned':
     'A returning visitor reopened the app on a later day than their first visit, counted once per day.',
   'Participant|Moved':
@@ -2514,6 +2516,10 @@ export const BY_ACTION: Readonly<Record<string, string>> = {
   'Session|SignedUp': 'A visitor just created an account.',
   'Session|Attributed':
     'A sign-up, by the channel that first brought the browser here: a tagged link, the page it landed on, or the site that sent it.',
+  'Session|SignedUpWith':
+    'A sign-up, by how the person signed in that time: an emailed code, Google or GitHub, or already signed in to liveworkspace.',
+  'Session|SignedInWith':
+    'A sign-in, by how the person signed in that time: an emailed code, Google or GitHub, or already signed in to liveworkspace.',
   'Tab|Added': 'Someone connected a file from a liveworkspace app to this space as a tab.',
   'Tab|Aligned':
     "Someone tidied a tab's layout with Auto Layout, arranging its elements automatically.",

@@ -8,7 +8,6 @@ import {
   GRACE_MS,
   isCurrency,
   isPayerScope,
-  paidTierOf,
   PRICES,
   seatsFor,
   type PayerScope,
@@ -23,7 +22,7 @@ import {
   type StripeSubscription,
   type StripeSubscriptionStatus,
 } from './api';
-import { STRIPE, tierOfPrice, type StripeConfig } from './config';
+import { STRIPE, isOurPrice, type StripeConfig } from './config';
 import { clearOpenCheckout, rememberCustomer } from './customers';
 
 const STATES: Record<StripeSubscriptionStatus, Exclude<SubscriptionState, 'cancelling'> | null> = {
@@ -45,7 +44,7 @@ type Unsynced = 'not_ours' | 'not_used' | 'another_is_live' | 'duplicate';
  * The row Stripe's subscription makes for its owner, given what the owner's row holds now, or why it makes none.
  * Pure.
  *
- * - `not_ours`: no owner in its metadata, or a Price that is neither tier's, or a tier its owner can't hold.
+ * - `not_ours`: no owner in its metadata, or a Price that is not Pro's nor one it was sold at before.
  * - `not_used`: a state this service has no use for (never paid, paused).
  * - `another_is_live`: the owner's live row is another subscription's, and this one has ended: an old one's late word.
  * - `duplicate`: the owner's live row is another Stripe subscription's, and this one is live too. The caller cancels it.
@@ -58,8 +57,7 @@ export function rowFromStripe(
 ): { row: SubscriptionRow; owner: PayerScope } | Unsynced {
   const owner = sub.metadata?.owner;
   const item = sub.items?.data?.[0];
-  const tier = item ? tierOfPrice(config, item.price.id) : null;
-  if (!isPayerScope(owner) || !item || !tier || paidTierOf(owner) !== tier) return 'not_ours';
+  if (!isPayerScope(owner) || !item || !isOurPrice(config, item.price.id)) return 'not_ours';
   const stored = STATES[sub.status];
   if (stored === null) return 'not_used';
   const same = held?.provider === STRIPE && held.provider_ref === sub.id;
@@ -78,7 +76,11 @@ export function rowFromStripe(
       : null;
   const currency = sub.currency?.toUpperCase();
   const known = isCurrency(currency) ? currency : (mine?.currency ?? 'GBP');
-  const unitAmount = Number(sub.metadata.unit_amount);
+  // Pro's own Price is what the contract says it is. One it was sold at before is whatever that checkout charged, which
+  // its metadata keeps: read only while the subscription is still on that Price, so one moved to Pro's shows Pro's.
+  const sold = Number(sub.metadata.unit_amount);
+  const unitAmount =
+    item.price.id !== config.price && Number.isInteger(sold) && sold >= 0 ? sold : PRICES[known];
   // Stripe moves the period on as it bills the renewal, so past due its period is the month not paid for: what was
   // paid for ended where that one starts (seats change with prorations on the next invoice, never a bill of their
   // own, so nothing else makes a subscription past due mid-period).
@@ -88,11 +90,11 @@ export function rowFromStripe(
   const endedAt = ended ? (mine?.ended_at ?? (sub.ended_at ? sub.ended_at * 1000 : now)) : null;
   const row: SubscriptionRow = {
     owner,
-    tier,
+    tier: 'pro',
     state,
-    seats: tier === 'team' ? seatsFor(item.quantity ?? 0) : 1,
+    seats: seatsFor(item.quantity ?? 1),
     currency: known,
-    unit_amount: Number.isInteger(unitAmount) && unitAmount >= 0 ? unitAmount : PRICES[known][tier],
+    unit_amount: unitAmount,
     period_start: failing ? Math.min(mine?.period_start ?? paidEnd, paidEnd) : periodStart,
     period_end: paidEnd,
     anchor_day: anchorDayOf(sub.billing_cycle_anchor * 1000),

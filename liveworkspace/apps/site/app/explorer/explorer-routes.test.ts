@@ -13,6 +13,7 @@ const VIEWS: ExplorerView[] = [
   { kind: 'shared' },
   { kind: 'trash' },
   { kind: 'usage' },
+  { kind: 'people' },
   { kind: 'archived' },
   { kind: 'inbox' },
   { kind: 'search', q: 'x' },
