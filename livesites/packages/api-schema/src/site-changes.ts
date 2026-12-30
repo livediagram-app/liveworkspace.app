@@ -45,6 +45,8 @@ export type SiteButtonInput = { text: string } & Partial<{
   url: string;
   email: string;
 }>;
+/** Where a project in a Work section goes: a page by its ref, an address or an email. */
+export type SiteLinkInput = Partial<{ page: SitePageRef; url: string; email: string }>;
 export type SiteItemInput = {
   title?: string;
   text?: string;
@@ -53,6 +55,7 @@ export type SiteItemInput = {
   icon?: string;
   points?: string[];
   button?: SiteButtonInput;
+  link?: SiteLinkInput;
 };
 /** A section's words and pictures by role (the Section Library's content). */
 export type SiteContentInput = {
