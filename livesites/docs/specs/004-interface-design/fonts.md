@@ -61,7 +61,7 @@ themes alike. Three faces once in the catalogue did not, and were replaced by a 
 
 The eleven are tuned for labels at 12 to 14 px, which is right for wireframes and wrong for a wordmark set at 60 px,
 where a display face is the point. So livesites adds a second closed list, the **display library**
-(`DISPLAY_FONTS` in `packages/design/src/display-fonts.ts`): 90 Google Fonts families, each under the SIL Open
+(`DISPLAY_FONTS` in `../packages/design-model/src/display-fonts.ts`): 90 Google Fonts families, each under the SIL Open
 Font License (OFL), none of them one of the eleven, in four categories (`sans`, `serif`, `script`, `decorative`).
 Each entry has the same shape as the eleven's (id, label, kind, CSS stack, Google family spec) plus its category;
 it loads the weights it has of 400, 500 and 700 (a one-weight face loads its one).
@@ -70,7 +70,7 @@ it loads the weights it has of 400, 500 and 700 (a one-weight face loads its one
   "Display faces"), for headings and wordmarks. The tab's Text style and every other product keep the eleven alone;
   the other products never see the library at all, since it lives in livesites's design package.
 - **One resolver**: livesites's `resolveFontStack`, `fontIdsUsed` and `googleFontsHref` (in
-  `packages/design/src/fonts.ts`, over the shared eleven in `../packages/model-core/src/fonts.ts`) read both lists,
+  `../packages/design-model/src/fonts.ts`, over the shared eleven in `../packages/model-core/src/fonts.ts`) read both lists,
   so the canvas, every export and the previews paint a display face exactly as they paint one of the eleven, and an
   id in neither list falls through as an unset one does. `googleFontsHref()` with no ids is still the eleven: the
   editor's one stylesheet never lists the library.

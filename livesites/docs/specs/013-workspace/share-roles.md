@@ -128,7 +128,7 @@ any of them. Who owns an item and who may reach it is liveworkspace's index's
 
 - **The room gates every op by kind** (`gateClientOp`, `apps/api/src/room-op-gate.ts`): a presence op passes from
   anyone (a Viewer's reaction is dropped); every other op needs edit, except a Participant's `el` op, which the room
-  applies through the participant content rule (`applyParticipantOp`, `packages/design/src/participant-content.ts`,
+  applies through the participant content rule (`applyParticipantOp`, `../packages/design-model/src/participant-content.ts`,
   written by `writeParticipantOp`, `apps/api/src/participant-write.ts`).
 - **Content goes through the server.** A Participant never saves a whole tab: each element change it sends is
   applied by the room against the stored tab (a compare-and-swap on the tab's revision, retried up to

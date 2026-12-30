@@ -11,6 +11,7 @@ export default defineProject({
         'src/app/failure-of.ts': FULL,
         'src/app/print.ts': FULL,
         'src/app/read-copies.ts': FULL,
+        'src/app/route.ts': FULL,
         'src/app/room-stream.ts': FULL,
       },
     },

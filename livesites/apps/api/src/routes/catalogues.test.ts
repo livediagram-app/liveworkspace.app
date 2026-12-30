@@ -1,7 +1,9 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { SITE_TEMPLATES } from '@livesites/templates/site';
 import { makeTestRouteContext } from './test-route-context';
-import { CATALOGUE_CACHE_CONTROL, handleCatalogues, ICON_SEARCH_DEFAULT_LIMIT } from './catalogues';
+import { CATALOGUE_CACHE_CONTROL } from '@liveworkspace/api-kit/catalogues-route';
+import { ICON_SEARCH_DEFAULT_LIMIT } from '@liveworkspace/api-kit/icon-search-route';
+import { handleCatalogues } from './catalogues';
 
 const get = (path: string, method = 'GET') =>
   handleCatalogues(makeTestRouteContext(method, path, { accountUserId: null, owner: null }));

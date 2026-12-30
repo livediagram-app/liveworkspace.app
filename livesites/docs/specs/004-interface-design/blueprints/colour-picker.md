@@ -227,7 +227,7 @@ Picks are reported by each surface's own write path (`track('Element', 'Changed'
 | Rule                                                                      | Test                                                                                                                |
 | ------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------- |
 | ten standard colours, both tones, readable                                | `../packages/element-model/src/standard-colours.test.ts`                                                            |
-| Grey is a stock colour, not hued                                          | `packages/design/src/pen-colours.test.ts`                                                                           |
+| Grey is a stock colour, not hued                                          | `../packages/element-model/src/pen-colours.test.ts`                                                                 |
 | one Tab stop, arrows wrap, Home/End                                       | `apps/live/components/colour/ColourPicker.test.tsx`                                                                 |
 | pick, custom Use, value matching, yours cap                               | `ColourPicker.test.tsx`                                                                                             |
 | preview and revert                                                        | `ColourPicker.test.tsx`                                                                                             |
@@ -235,7 +235,7 @@ Picks are reported by each surface's own write path (`track('Element', 'Changed'
 | custom colours kept and listed                                            | `../packages/element-model/src/custom-colours.test.ts`, `apps/live/lib/site-colours.test.ts`                        |
 | no new pickers: no colour well, editor only in the picker                 | `apps/live/components/colour/one-picker.test.ts`                                                                    |
 | ratios, large text, shade keeps hue and passes, cells, the judge          | `../packages/element-model/src/text-contrast.test.ts`, `text-contrast-judge.test.ts`, `text-contrast-probe.test.ts` |
-| this model's grounds: pages, gradients, pictures skipped                  | `packages/design/src/text-contrast.test.ts`, `apps/live/lib/text-contrast-probe.test.ts`                            |
+| this model's grounds: pages, gradients, pictures skipped                  | `../packages/design-model/src/text-contrast.test.ts`, `apps/live/lib/text-contrast-probe.test.ts`                   |
 | row height kept, reads line, wording, several grounds, the row arrived at | `../packages/workbench/src/components/colour/ContrastHint.test.tsx`                                                 |
 | hover judges, crossed swatches give way, focus once keyed, Use applies    | `useJudgedSwatch.test.ts`, `apps/live/components/colour/ColourPicker.contrast.test.tsx`                             |
 | rows fit                                                                  | the fork's Quick Style e2e specs are gone: livesites has no Quick Style bar                                         |

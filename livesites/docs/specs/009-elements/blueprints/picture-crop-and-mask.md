@@ -12,10 +12,10 @@ Scope, by file:
 | -------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `../packages/element-model/src/image-frame.ts`           | `ImageCrop`, `ImageMask`, `IMAGE_MASKS`, `MASK_LABEL`, `isImageCrop`, `isImageMask`, `cleanImageCrop`, `imageLayout`, `imageMaskPath`, `imageDrawsCover`, `imageIsShaped`, `withImageMask`, `withImageGreyscale`; re-exported by `packages/design/src/index.ts` |
 | `packages/design/src/element-types.ts`                   | `crop`, `mask`, `greyscale` on `ImageElement`                                                                                                                                                                                                                   |
-| `packages/design/src/validate.ts`                        | `IMAGE_FIELD_CHECKS` rows for the three fields                                                                                                                                                                                                                  |
+| `../packages/design-model/src/validate.ts`               | `IMAGE_FIELD_CHECKS` rows for the three fields                                                                                                                                                                                                                  |
 | `../packages/element-model/src/svg-render-image-icon.ts` | `svgImageShape`: layout, mask clip, greyscale filter; re-exported by `../packages/element-model/src/svg-render-image-icon.ts`                                                                                                                                   |
-| `packages/design/src/svg-render-describe.ts`             | The image `ExportShape` covers when masked (`imageDrawsCover`)                                                                                                                                                                                                  |
-| `packages/design/src/svg-render-boxed.ts`                | No sketch edge round a masked picture                                                                                                                                                                                                                           |
+| `../packages/design-model/src/svg-render-describe.ts`    | The image `ExportShape` covers when masked (`imageDrawsCover`)                                                                                                                                                                                                  |
+| `../packages/design-model/src/svg-render-boxed.ts`       | No sketch edge round a masked picture                                                                                                                                                                                                                           |
 | `../packages/workbench/src/lib/image-canvas-draw.ts`     | `drawPictureOnCanvas`: the same layout and clip on a 2D canvas, for `apps/live/lib/export-tab-canvas-draw.ts`                                                                                                                                                   |
 | `../packages/workbench/src/lib/image-greyscale.ts`       | `canvasFilters`, `greyPixels`, `greyCopy`: the canvas filter, else a grey copy of the pixels                                                                                                                                                                    |
 
@@ -71,8 +71,8 @@ SVG path carry no user text. Participants are refused the three fields by the pa
 | Rule                              | Test                                                      |
 | --------------------------------- | --------------------------------------------------------- |
 | Guards, clean, layout, mask paths | `../packages/element-model/src/image-frame.test.ts`       |
-| Validation; a Participant refused | `packages/design/src/image-frame-fields.test.ts`          |
-| SVG export: clip, crop, greyscale | `packages/design/src/image-frame-fields.test.ts`          |
+| Validation; a Participant refused | `../packages/design-model/src/image-frame-fields.test.ts` |
+| SVG export: clip, crop, greyscale | `../packages/design-model/src/image-frame-fields.test.ts` |
 | PNG / PDF painter                 | `../packages/workbench/src/lib/image-canvas-draw.test.ts` |
 
 ## Constants and configuration

@@ -102,7 +102,7 @@ reload showed fewer marks than the room had seen.
 
 **The room keeps a ledger.** For every `el-delta` op it
 sequences, the Durable Object records the change in a small per-element
-ledger in its own storage (`packages/design/src/collab-ledger.ts`, pure;
+ledger in its own storage (`../packages/design-model/src/collab-ledger.ts`, pure;
 the DO only stores it):
 
 - checklist ticks: each row's latest state, by index and text;

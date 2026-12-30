@@ -2,8 +2,8 @@
 // `annotation` element on the site tab whose id is the section's (`section-thread-<sectionId>`), whose `siteAnchor`
 // names the section and its page, and whose `commentThread` is the thread every element thread is. Never drawn,
 // never undone, never published. Pure; type imports only, so the comments model can use it without a module cycle.
-import type { Element } from '../element-union';
-import type { CommentThread } from '../comments';
+import type { Element } from '../element-types';
+import type { CommentThread } from '@liveworkspace/design-model/comments';
 import { isChromeSlot, type Site, type SiteSection } from './types';
 
 /** What a thread host points at: the section, and the page it was on when the thread was started. */

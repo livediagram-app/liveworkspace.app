@@ -10,7 +10,7 @@ export default defineProject({
       allowExternal: true,
       include: [
         'src/**/*.ts',
-        '../../../packages/cli-kit/src/app/{run,route,local-commands,telemetry,workbench-pair}.ts',
+        '../../../packages/cli-kit/src/app/{run,local-commands,telemetry,workbench-pair}.ts',
       ],
       exclude: ['src/entry.ts', 'src/node-io.ts', 'src/testing/**'],
       thresholds: { lines: 100, branches: 100, functions: 100, statements: 100 },

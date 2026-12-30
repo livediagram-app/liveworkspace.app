@@ -1,5 +1,5 @@
 // Fixtures for the components tests (docs/specs/009-elements/components.md): a small nav bar main and an instance.
-import type { ArrowElement } from './arrow-types';
+import type { ArrowElement } from './element-types';
 import type { DesignComponent, InstanceElement } from './components';
 import type { Element, ShapeElement, TextElement } from './index';
 

@@ -33,7 +33,6 @@ import {
   type Skill,
 } from './local-commands';
 import { render } from './print';
-import { fileReadCopies } from './read-copies';
 import type { Routed } from './route';
 import { reportApiFailure, sendCliUsed, setTelemetry, type TelemetrySink } from './telemetry';
 import type { AnyVerb } from './verb';
@@ -41,10 +40,13 @@ import { pairWorkbench, type PairBinding, type PairInput } from './workbench-pai
 
 export type Input = Record<string, unknown>;
 
+/** A verb's context over the product's read copies of `Tab`; none are kept where `Tab` is `never`. */
+type RunContext<Tab> = VerbContext<[Tab] extends [never] ? never : ReadCopies<Tab>>;
+
 /** What a handler the product supplies is given: a host that answered, a credential, and the verb's context. */
 export type LocalRun<Io, Tab, Prepared> = {
   io: Io;
-  ctx: VerbContext<ReadCopies<Tab>>;
+  ctx: RunContext<Tab>;
   api: ApiClient;
   apiBase: string;
   profile: Profile;
@@ -81,6 +83,14 @@ export type CliBinding<Io extends CliIo, Tab, Prepared> = {
   ) => Promise<{ output: unknown } | null>;
   /** More verbs that reach no host; null for a verb that needs one. */
   offline?: (io: Io, verb: AnyVerb, input: Input, log: DebugLog) => Promise<unknown> | null;
+  /** The store of what a verb read, for the next command to compare with (`fileReadCopies`); null where a product's
+   *  verbs never do. */
+  readCopies: (
+    io: Io,
+    product: CliProduct,
+    profile: string,
+    log: DebugLog,
+  ) => RunContext<Tab>['copies'];
   /** What a verb reads before its host is asked anything (the repository's links); null for a product with nothing to. */
   prepare: (
     io: Io,
@@ -206,7 +216,7 @@ export function createRun<Io extends CliIo, Tab, Prepared = null>(
       );
     if (verb.id === 'workbench.pair')
       return pairWorkbench({ product, ...binding.pairing }, io, api, input as PairInput, json, log);
-    const ctx: VerbContext<ReadCopies<Tab>> = {
+    const ctx: RunContext<Tab> = {
       api,
       host: profile.host,
       useShareCode: http.useShareCode,
@@ -218,7 +228,7 @@ export function createRun<Io extends CliIo, Tab, Prepared = null>(
       readInput: inputReader(io),
       readBytes: bytesReader(io),
       writeBytes: bytesWriter(io),
-      copies: fileReadCopies<Tab>(io, product, profile.name, log),
+      copies: binding.readCopies(io, product, profile.name, log),
     };
     const command = Object.hasOwn(binding.commands, verb.id)
       ? binding.commands[verb.id]

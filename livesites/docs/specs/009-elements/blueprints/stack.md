@@ -95,11 +95,11 @@ against the same budget.
 
 ## Testing
 
-| Rule                              | Test file                                |
-| --------------------------------- | ---------------------------------------- |
-| Children, layout per arrangement  | `packages/design/src/stack.test.ts`      |
-| Settle (I1 to I3), nesting, carry | same                                     |
-| Budget                            | `packages/design/src/stack.perf.test.ts` |
+| Rule                              | Test file                                          |
+| --------------------------------- | -------------------------------------------------- |
+| Children, layout per arrangement  | `../packages/design-model/src/stack.test.ts`       |
+| Settle (I1 to I3), nesting, carry | same                                               |
+| Budget                            | `../packages/element-model/src/stack.perf.test.ts` |
 
 ## Constants and configuration
 

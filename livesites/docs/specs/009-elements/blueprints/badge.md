@@ -7,12 +7,11 @@ Derived from [The badge](../badge.md) and [The step number](../step-number.md). 
 | -------------------------------------------------------------------------------- | ------------------------------------------------------------------------ |
 | `../packages/element-model/src/chip.ts`                                          | `ChipLook`, `chipColours`, `badgeSize`, step numbering, `renumberSteps`  |
 | `../packages/element-model/src/attachment.ts`                                    | `AttachPoint`, `canHost`, `attachPointXY`, `settleChips`, `withAttached` |
-| `packages/design/src/shape-kind.ts`, `validate.ts`                               | `'badge'`, `'step'`                                                      |
+| `../packages/design-model/src/shape-kind.ts`, `validate.ts`                      | `'badge'`, `'step'`                                                      |
 | `packages/design/src/element-types.ts`, `element-fields.ts`, `validate-shape.ts` | `chipLook`, `attachedTo`, `attachAt`, `stepSequence`                     |
-| `packages/design/src/shape-factory.ts`                                           | Sizes and starting content                                               |
-| `packages/design/src/colors.ts`                                                  | Both in `SELF_PAINTING_SHAPES`                                           |
-| `packages/design/src/layers.ts`                                                  | `paintTier`: an attached chip paints in the top tier                     |
-| `packages/design/src/duplicate.ts`                                               | `attachedTo` follows a copied host, else the copy is detached            |
+| `../packages/design-model/src/shape-factory.ts`                                  | Sizes and starting content                                               |
+| `../packages/design-model/src/colors.ts`                                         | Both in `SELF_PAINTING_SHAPES`                                           |
+| `../packages/design-model/src/layers.ts`                                         | `paintTier`: an attached chip paints in the top tier                     |
 | `../packages/element-model/src/svg-render-chip.ts`                               | `svgChip`: the headless body                                             |
 | `apps/live/app/site/[id]/useEditorState.ts`                                      | `settleChips(prev, next)` at the commit choke point                      |
 
@@ -158,14 +157,14 @@ instrumented pass on a shared runner measured 58 ms with one warm-up (17 ms warm
 
 ## Testing
 
-| Rule                                                | Test file                                     |
-| --------------------------------------------------- | --------------------------------------------- |
-| Points, rotation, snap, attach, detach, follow (I1) | `packages/design/src/attachment.test.ts`      |
-| Host deleted removes, unknown host detaches (I2)    | same                                          |
-| Badge fit (I3), next number, renumber, looks        | `packages/design/src/chip.test.ts`            |
-| Paint tier                                          | `packages/design/src/layers.test.ts`          |
-| Export draws pill / disc in its look                | `packages/design/src/chip.test.ts`            |
-| Settle budget                                       | `packages/design/src/attachment.perf.test.ts` |
+| Rule                                                | Test file                                               |
+| --------------------------------------------------- | ------------------------------------------------------- |
+| Points, rotation, snap, attach, detach, follow (I1) | `../packages/design-model/src/attachment.test.ts`       |
+| Host deleted removes, unknown host detaches (I2)    | same                                                    |
+| Badge fit (I3), next number, renumber, looks        | `../packages/design-model/src/chip.test.ts`             |
+| Paint tier                                          | `../packages/design-model/src/layers.test.ts`           |
+| Export draws pill / disc in its look                | `../packages/design-model/src/chip.test.ts`             |
+| Settle budget                                       | `../packages/element-model/src/attachment.perf.test.ts` |
 
 ## Constants and configuration
 

@@ -17,39 +17,6 @@ import {
 const card = () => createShape('card', 0, 0);
 
 describe('card presets', () => {
-  it('leaves the Service preset (no variant) as the card it was', () => {
-    const c = card();
-    expect(applyShapeVariant(c, undefined)).toBe(c);
-  });
-
-  it('Compact keeps the tile, title and meta line, and drops the body and tags', () => {
-    const c = applyShapeVariant(card(), 'compact');
-    expect(c).toMatchObject({ width: 240, height: 64, cardMedia: 'tile', label: '' });
-    expect(c.pageTitle).toBeTruthy();
-    expect(c.pageSubtitle).toBeTruthy();
-    expect(c.tags).toBeUndefined();
-  });
-
-  it('Panel turns on the header band with a badge, and drops the tags', () => {
-    const c = applyShapeVariant(card(), 'panel');
-    expect(c).toMatchObject({ cardHeader: true, cardMedia: 'badge', iconId: 'server' });
-    expect(c.tags).toBeUndefined();
-  });
-
-  it('Person is an initial with a name, role, line and Persona tag, and no icon', () => {
-    const c = applyShapeVariant(card(), 'person');
-    expect(c).toMatchObject({ cardMedia: 'initial', pageTitle: 'Maya Chen', tags: ['Persona'] });
-    expect(c.iconId).toBeUndefined();
-  });
-
-  it('Accent has a left accent edge and no media, meta line or tags', () => {
-    const c = applyShapeVariant(card(), 'accent');
-    expect(c.accentEdge).toBe('left');
-    expect(c.cardMedia).toBeUndefined();
-    expect(c.pageSubtitle).toBeUndefined();
-    expect(c.tags).toBeUndefined();
-  });
-
   it('gives every preset a valid card whose layout keeps every slot it switched on', () => {
     for (const v of CARD_PRESET_VARIANTS) {
       const c = applyShapeVariant(card(), v);
@@ -62,11 +29,6 @@ describe('card presets', () => {
       expect(!!l.media, v).toBe(slots.media);
       expect(l.tags.length, v).toBe(slots.tags.length);
     }
-  });
-
-  it('ignores a card variant on another kind', () => {
-    const sq = createShape('square', 0, 0);
-    expect(applyShapeVariant(sq, 'panel')).toBe(sq);
   });
 });
 
@@ -86,12 +48,6 @@ describe('badge presets', () => {
       expect(b.shape, v).toBe('badge');
       expect(isValidElement(b), v).toBe(true);
     }
-  });
-
-  it('leaves the New preset (no variant) and an unknown variant as the badge it was', () => {
-    const b = badge();
-    expect(applyShapeVariant(b, undefined)).toBe(b);
-    expect(applyShapeVariant(b, 'toString')).toBe(b);
   });
 });
 

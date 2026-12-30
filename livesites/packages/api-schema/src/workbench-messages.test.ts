@@ -1,9 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import {
-  parseWorkbenchMessage,
-  WORKBENCH_MESSAGE_TYPES,
-  type WorkbenchMessageDirection,
-} from './workbench-messages';
+import { parseWorkbenchMessage, WORKBENCH_MESSAGE_TYPES } from './workbench-messages';
 
 const TICKET = 'A'.repeat(21) + '_.' + '0f'.repeat(32);
 
@@ -26,218 +22,49 @@ describe('WORKBENCH_MESSAGE_TYPES', () => {
   });
 });
 
+// @liveworkspace/api-schema tests the parser itself (workbench-messages.test.ts); here, this product's own names, and
+// the bounds its workbench binds.
 describe('parseWorkbenchMessage', () => {
-  const valid: [WorkbenchMessageDirection, Record<string, unknown>][] = [
-    ['to-workbench', { type: 'livesites:hello', v: 1 }],
-    [
-      'to-workbench',
-      {
-        type: 'livesites:ready',
-        v: 1,
-        siteId: 'doc-1',
-        siteName: 'Home screen',
-        tabId: 't1',
-        tabName: 'Wireframe',
-        role: 'edit',
-      },
-    ],
-    ['to-workbench', { type: 'livesites:tab', v: 1, tabId: 't1', tabName: 'Wireframe' }],
-    [
-      'to-workbench',
-      {
-        type: 'livesites:selection',
-        v: 1,
-        siteId: 'doc-1',
-        siteName: 'Home screen',
-        tabId: 't1',
-        rev: 41,
-        count: 0,
-        reference: '[livesites] "Home screen"',
-      },
-    ],
-    ['to-workbench', { type: 'livesites:renew', v: 1 }],
-    ['to-workbench', { type: 'livesites:ended', v: 1, reason: 'revoked' }],
-    ['to-page', { type: 'livesites:ticket', v: 1, ticket: TICKET }],
-    ['to-page', { type: 'livesites:reveal', v: 1, refs: ['146b', 'e4a8'] }],
-    ['to-page', { type: 'livesites:theme', v: 1, colourScheme: 'dark' }],
-  ];
-
-  it.each(valid)('accepts a valid message travelling %s: %o', (direction, data) => {
-    expect(parseWorkbenchMessage(data, direction)).toEqual(data);
-  });
-
-  it('accepts a hello-ack and trims its name', () => {
-    expect(
-      parseWorkbenchMessage(
-        { type: 'livesites:hello-ack', v: 1, name: '  Acme Editor ' },
-        'to-page',
-      ),
-    ).toEqual({ type: 'livesites:hello-ack', v: 1, name: 'Acme Editor' });
-  });
-
-  it.each([
-    ['an unknown type', { type: 'livesites:dance', v: 1 }, 'livesites:dance'],
-    ['another version', { type: 'livesites:theme', v: 2, colourScheme: 'dark' }, 'livesites:theme'],
-    ['a page message sent to the page', { type: 'livesites:renew', v: 1 }, 'livesites:renew'],
-    ['a message with no type', { v: 1 }, 'undefined'],
-    ['a string', 'hello', 'undefined'],
-    ['null', null, 'undefined'],
-  ])('ignores %s', (_label, data, type) => {
-    expect(parseWorkbenchMessage(data, 'to-page')).toEqual({ ignored: type });
-  });
-
-  it('bounds the logged type of an ignored message', () => {
-    const parsed = parseWorkbenchMessage({ type: 'x'.repeat(200), v: 1 }, 'to-page');
-    expect(parsed).toEqual({ ignored: 'x'.repeat(64) });
-  });
-
-  it.each([
-    ['a hello-ack with no name', { type: 'livesites:hello-ack', v: 1 }],
-    ['a hello-ack with a blank name', { type: 'livesites:hello-ack', v: 1, name: '   ' }],
-    [
-      'a hello-ack with an overlong name',
-      { type: 'livesites:hello-ack', v: 1, name: 'x'.repeat(41) },
-    ],
-    ['a ticket of the wrong shape', { type: 'livesites:ticket', v: 1, ticket: 'short' }],
-    ['a ticket that is not a string', { type: 'livesites:ticket', v: 1, ticket: 42 }],
-    ['a reveal with no refs', { type: 'livesites:reveal', v: 1, refs: [] }],
-    ['a reveal with too many refs', { type: 'livesites:reveal', v: 1, refs: Array(21).fill('a') }],
-    ['a reveal with an empty ref', { type: 'livesites:reveal', v: 1, refs: [''] }],
-    ['a reveal with an overlong ref', { type: 'livesites:reveal', v: 1, refs: ['x'.repeat(65)] }],
-    ['a reveal whose refs are not a list', { type: 'livesites:reveal', v: 1, refs: 'a' }],
-    ['a reveal with a ref that is not a string', { type: 'livesites:reveal', v: 1, refs: [1] }],
-    ['a theme of another scheme', { type: 'livesites:theme', v: 1, colourScheme: 'sepia' }],
-  ])('names %s invalid', (_label, data) => {
-    expect(parseWorkbenchMessage(data, 'to-page')).toEqual({ invalid: data.type });
-  });
-
-  it.each([
-    [
-      'a ready with an unknown role',
-      {
-        type: 'livesites:ready',
-        v: 1,
-        siteId: 'd',
-        siteName: 'n',
-        tabId: 't',
-        tabName: 'n',
-        role: 'admin',
-      },
-    ],
-    [
-      'a ready missing its tab',
-      { type: 'livesites:ready', v: 1, siteId: 'd', siteName: 'n', role: 'view' },
-    ],
-    ['a tab missing its name', { type: 'livesites:tab', v: 1, tabId: 't' }],
-    [
-      'a selection with a fractional rev',
-      {
-        type: 'livesites:selection',
-        v: 1,
-        siteId: 'd',
-        siteName: 'n',
-        tabId: 't',
-        rev: 1.5,
-        count: 0,
-        reference: 'r',
-      },
-    ],
-    [
-      'a selection with a negative count',
-      {
-        type: 'livesites:selection',
-        v: 1,
-        siteId: 'd',
-        siteName: 'n',
-        tabId: 't',
-        rev: 1,
-        count: -1,
-        reference: 'r',
-      },
-    ],
-    [
-      'a selection with no reference',
-      {
-        type: 'livesites:selection',
-        v: 1,
-        siteId: 'd',
-        siteName: 'n',
-        tabId: 't',
-        rev: 1,
-        count: 0,
-      },
-    ],
-    ['an ended with another reason', { type: 'livesites:ended', v: 1, reason: 'bored' }],
-  ])('names %s invalid at the workbench', (_label, data) => {
-    expect(parseWorkbenchMessage(data, 'to-workbench')).toEqual({ invalid: data.type });
-  });
-});
-
-describe('parseWorkbenchMessage, workspace scope', () => {
-  const place = {
-    type: 'livesites:place',
-    v: 1,
-    view: 'folder',
-    folderId: 'f1',
-    folderName: 'Minigames',
-    siteCount: 0,
-    siteId: null,
-    siteName: null,
-    tabId: null,
-    tabName: null,
-    role: 'edit',
-  };
-
-  it.each([
-    ['to-workbench', { type: 'livesites:ready', v: 1, scope: 'workspace', role: 'view' }],
-    ['to-workbench', place],
-    [
-      'to-workbench',
-      {
-        ...place,
-        view: 'site',
-        siteCount: null,
-        siteId: 'doc-1',
-        siteName: 'Home screen',
-        tabId: 't1',
-        tabName: 'Wireframe',
-      },
-    ],
-    ['to-page', { type: 'livesites:open', v: 1, to: { view: 'home' } }],
-    ['to-page', { type: 'livesites:open', v: 1, to: { folderId: 'f1' } }],
-    ['to-page', { type: 'livesites:open', v: 1, to: { siteId: 'doc-1' } }],
-    ['to-page', { type: 'livesites:open', v: 1, to: { siteId: 'doc-1', tabId: 't1' } }],
-  ] as const)('accepts a valid message travelling %s: %o', (direction, data) => {
-    expect(parseWorkbenchMessage(data, direction)).toEqual(data);
-  });
-
-  it.each([
-    [
-      'a workspace ready with an unknown role',
-      { type: 'livesites:ready', v: 1, scope: 'workspace', role: 'admin' },
-    ],
-    ['a ready of another scope', { type: 'livesites:ready', v: 1, scope: 'galaxy', role: 'edit' }],
-    ['a place with no view', { ...place, view: '' }],
-    ['a place with a fractional count', { ...place, siteCount: 1.5 }],
-    ['a place with a numeric folder', { ...place, folderId: 7 }],
-    ['a place missing its role', { ...place, role: undefined }],
-  ])('names %s invalid at the workbench', (_label, data) => {
-    expect(parseWorkbenchMessage(data, 'to-workbench')).toEqual({ invalid: data.type });
-  });
-
-  it.each([
-    ['an open with no target', { type: 'livesites:open', v: 1 }],
-    ['an open to another view', { type: 'livesites:open', v: 1, to: { view: 'recent' } }],
-    ['an open to an empty folder id', { type: 'livesites:open', v: 1, to: { folderId: '' } }],
-    [
-      'an open to an overlong design id',
-      { type: 'livesites:open', v: 1, to: { siteId: 'x'.repeat(65) } },
-    ],
-    [
-      'an open to a tab that is not a string',
-      { type: 'livesites:open', v: 1, to: { siteId: 'd', tabId: 4 } },
-    ],
-  ])('names %s invalid at the page', (_label, data) => {
-    expect(parseWorkbenchMessage(data, 'to-page')).toEqual({ invalid: data.type });
+  it('reads this product’s item, and its bounds', () => {
+    const selection = {
+      type: 'livesites:selection',
+      v: 1,
+      siteId: 'doc-1',
+      siteName: 'Home screen',
+      tabId: 't1',
+      rev: 41,
+      count: 0,
+      reference: '[livesites] "Home screen"',
+    };
+    expect(parseWorkbenchMessage(selection, 'to-workbench')).toEqual(selection);
+    const place = {
+      type: 'livesites:place',
+      v: 1,
+      view: 'folder',
+      folderId: 'f1',
+      folderName: 'Minigames',
+      siteCount: 0,
+      siteId: null,
+      siteName: null,
+      tabId: null,
+      tabName: null,
+      role: 'edit',
+    };
+    expect(parseWorkbenchMessage(place, 'to-workbench')).toEqual(place);
+    const open = { type: 'livesites:open', v: 1, to: { siteId: 'doc-1', tabId: 't1' } };
+    expect(parseWorkbenchMessage(open, 'to-page')).toEqual(open);
+    const ticket = { type: 'livesites:ticket', v: 1, ticket: TICKET };
+    expect(parseWorkbenchMessage(ticket, 'to-page')).toEqual(ticket);
+    expect(parseWorkbenchMessage({ ...ticket, ticket: 'short' }, 'to-page')).toEqual({
+      invalid: ticket.type,
+    });
+    const refs = (n: number) => ({ type: 'livesites:reveal', v: 1, refs: Array(n).fill('a') });
+    expect(parseWorkbenchMessage(refs(20), 'to-page')).toEqual(refs(20));
+    expect(parseWorkbenchMessage(refs(21), 'to-page')).toEqual({ invalid: 'livesites:reveal' });
+    const hello = (name: string) => ({ type: 'livesites:hello-ack', v: 1, name });
+    expect(parseWorkbenchMessage(hello('  Acme Editor '), 'to-page')).toEqual(hello('Acme Editor'));
+    expect(parseWorkbenchMessage(hello('x'.repeat(41)), 'to-page')).toEqual({
+      invalid: 'livesites:hello-ack',
+    });
   });
 });

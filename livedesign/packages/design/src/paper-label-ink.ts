@@ -3,7 +3,7 @@
 // made on white, is drawn on the dark editor's slate paper with its lightness walked until it reads there as well as
 // it read on white (3:1 at the least), its hue kept: a wireframe's ink, body and muted greys stay three steps, each at
 // 4.5:1 or more, where the shared 3:1 walk (label-backdrop.ts) drew all three as one dim grey. Pure.
-import { contrastRatio } from './colors';
+import { contrastRatio } from '@liveworkspace/design-model/colors';
 import { LABEL_BACKDROP_CONTRAST, backdropBehind, labelBackdrops } from './label-backdrop';
 import { reachContrast } from '@liveworkspace/element-model/readable-colour';
 import type { Element } from './index';
