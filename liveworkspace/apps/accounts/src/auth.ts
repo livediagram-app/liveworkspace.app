@@ -17,6 +17,7 @@ import { appOriginOfProxy } from './handoff.ts';
 import { startNewAccount } from './new-account.ts';
 import { RESOURCES } from './resources.ts';
 import { readProfileLook, storeAccountPicture, clearGuestProfileName } from './profiles.ts';
+import { noteSignIn } from './sign-in-method.ts';
 import { teamsClaim } from './teams.ts';
 
 function build(env: Env, googleRedirectURI?: string) {
@@ -70,6 +71,7 @@ function build(env: Env, googleRedirectURI?: string) {
         storePicture: (userId, picture) => storeAccountPicture(db, userId, picture),
         onFirstNamed: (userId) => clearGuestProfileName(db, userId),
         guestMerge: guestMergeConfig(env),
+        onSession: (session, how) => noteSignIn(session.id, how),
         // Its email series, its welcome and its first-run setup (new-account.ts).
         onUserCreated: (user, { clientId }) => startNewAccount(db, user, clientId),
       },
