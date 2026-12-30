@@ -3,6 +3,7 @@
 // A publish as it runs (docs/specs/040-publishing/publishing.md "The Publish panel" 1): a bar and the steps, each
 // ticked as it finishes, every finished step said to a screen reader; then what came of it: "Your Site Is Live" with
 // its link, Copy Link and Open Site, or a failed check listing what to change.
+import { Fragment } from 'react';
 import { Button, lucideGlyph, Spinner, useCopiedFlash } from '@livesites/ui';
 import {
   lucideCheck,
@@ -193,6 +194,33 @@ function Published({
   );
 }
 
+/** Show Me beside a problem: one, or one for each page a problem is on. */
+export function ShowPlaces({
+  problem,
+  showMe,
+}: {
+  problem: PublishProblem;
+  showMe?: ((problem: PublishProblem) => (() => void) | null) | undefined;
+}) {
+  const places = problem.places ?? [{ route: problem.route, nodeId: problem.nodeId }];
+  return places.map(({ route, nodeId }) => {
+    const show = showMe?.({ ...problem, route, ...(nodeId ? { nodeId } : {}) }) ?? null;
+    if (!show) return null;
+    return (
+      <Fragment key={route ?? ''}>
+        {' '}
+        <button
+          type="button"
+          onClick={show}
+          className="cursor-pointer font-semibold underline underline-offset-2 hover:no-underline"
+        >
+          {places.length > 1 ? `Show Me on ${route === '/' ? 'Home' : route}` : 'Show Me'}
+        </button>
+      </Fragment>
+    );
+  });
+}
+
 function Failure({
   message,
   problems,
@@ -207,6 +235,8 @@ function Failure({
   onDismiss: () => void;
 }) {
   const blocking = problems.filter((p) => p.blocking);
+  // One problem that is the whole message is said once, with its Show Me beside it.
+  const only = blocking.length === 1 && blocking[0]!.message === message ? blocking[0]! : null;
   return (
     <div
       role="alert"
@@ -217,30 +247,19 @@ function Failure({
         <span className="mt-0.5 shrink-0">
           <AlertIcon aria-hidden />
         </span>
-        <p className="font-medium">{message}</p>
+        <p className="font-medium">
+          {message}
+          {only ? <ShowPlaces problem={only} showMe={showMe} /> : null}
+        </p>
       </div>
-      {blocking.length > 0 ? (
+      {blocking.length > 0 && !only ? (
         <ul className="flex list-disc flex-col gap-1 pl-9 text-sm text-red-900 dark:text-red-100">
-          {blocking.slice(0, 12).map((p, i) => {
-            const show = showMe?.(p) ?? null;
-            return (
-              <li key={`${p.code}-${i}`}>
-                {problemWords(p)}
-                {show ? (
-                  <>
-                    {' '}
-                    <button
-                      type="button"
-                      onClick={show}
-                      className="cursor-pointer font-semibold underline underline-offset-2 hover:no-underline"
-                    >
-                      Show Me
-                    </button>
-                  </>
-                ) : null}
-              </li>
-            );
-          })}
+          {blocking.slice(0, 12).map((p, i) => (
+            <li key={`${p.code}-${i}`}>
+              {problemWords(p)}
+              <ShowPlaces problem={p} showMe={showMe} />
+            </li>
+          ))}
         </ul>
       ) : null}
       <p className="text-sm text-red-800 dark:text-red-200">Nothing changed on the live site.</p>

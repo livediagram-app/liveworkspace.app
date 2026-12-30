@@ -149,7 +149,7 @@ describe('messages as automation runs', () => {
 
   it('send what the month has left and hold the rest, in two calls at most', async () => {
     await world({ [ME]: 'pro' });
-    fake.spent.set(`${ME}:automationRuns`, 4_998);
+    fake.spent.set(`${ME}:automationRuns`, 1_998);
     await w.rule({ name: 'Tell', steps: [notify('Launch'), notify('Sales')] });
     const run = await ran();
     expect(run).toMatchObject({ result: 'skipped', reason: MESSAGE_RUNS_USED });
@@ -186,12 +186,12 @@ describe('messages as automation runs', () => {
     expect(sent).toHaveLength(1);
     expect(fake.calls).toEqual([]);
     const list = await (await w.call('GET', '')).json<AutomationsListResponse>();
-    expect(list).toMatchObject({ guest: true, rulesMax: 25 });
+    expect(list).toMatchObject({ guest: true, rulesMax: 50 });
     expect(list.owner).toBeUndefined();
   });
 
   it('are the plan’s owner’s, and a team’s for a team’s plan, never the person’s who moved the card', async () => {
-    await world({ 't:team_1': 'team' });
+    await world({ 't:team_1': 'pro' });
     setPlanOwner(w.plans.get('A')!.db, 'A', OWNER, 'team_1');
     await w.rule({ name: 'Tell', steps: [notify('Launch')] });
     expect((await ran()).result).toBe('done');
@@ -262,7 +262,7 @@ describe('AI credits', () => {
   });
 
   it('allow more on Pro, and a team’s plan spends the team’s', async () => {
-    await world({ [ME]: 'pro', 't:team_1': 'team' });
+    await world({ [ME]: 'pro', 't:team_1': 'pro' });
     fake.spent.set(`${ME}:aiCredits`, 50);
     await w.rule({ name: 'Sum', steps: [SUMMARISE] });
     expect((await ran()).result).toBe('done');

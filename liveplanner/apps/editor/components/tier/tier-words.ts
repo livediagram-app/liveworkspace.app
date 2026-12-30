@@ -15,9 +15,9 @@ import { firstTierWith, TIER_NAMES } from '@liveworkspace/subscription';
 
 export { AI_DRAFT_CREDIT, usedOf } from '@liveworkspace/subscription-ui/item-tier';
 
-// Whose month a sentence is about: "your", "this team’s", or for anyone outside the owner "this plan’s owner’s".
+// Whose month a sentence is about: "your", "this space’s", or for anyone outside the owner "this plan’s owner’s".
 const whoseMonth = (voice: TierVoice) =>
-  voice.whose === 'yours' ? 'your' : voice.whose === 'team' ? 'this team’s' : null;
+  voice.whose === 'yours' ? 'your' : voice.whose === 'team' ? 'this space’s' : null;
 
 // --- Email to Board ---
 
@@ -49,7 +49,7 @@ export function emailsSpentWords(
 // --- Form Responses ---
 
 /** The owner's month of responses is used, over all their forms, for whoever edits a form: "Your forms have taken
- *  Free's 100 responses for the month. This form takes responses again on 1 December, or now with 10,000 a month on
+ *  Free's 100 responses for the month. This form takes responses again on 1 December, or now with 500 a member on
  *  Pro."
  *  Anyone outside the owner is told no number or tier. */
 export function formMonthFullWords(
@@ -66,7 +66,7 @@ export function formMonthFullWords(
   const again = `This form takes responses again on ${monthResetDay(now, locale)}${or}.`;
   if (!whose || !voice.tier)
     return `This plan’s owner has used this month’s form responses. ${again}`;
-  const forms = whose === 'your' ? 'Your forms have' : 'This team’s forms have';
+  const forms = whose === 'your' ? 'Your forms have' : 'This space’s forms have';
   return `${forms} taken ${voice.tier}’s ${tierCount(max)} responses for the month. ${again}`;
 }
 

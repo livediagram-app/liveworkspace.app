@@ -32,7 +32,7 @@ import { rewriteCommentAuthors } from '../comments';
 import { changesetMergePages, getTab, isTabRevStale, upsertTabAtRev } from '../db';
 import { getParticipant } from '../liveworkspace/profiles';
 import { MAX_TAB_BYTES, bodyExceedsCap, storeTab } from '../limits';
-import { capStoredName } from '../names';
+import { capStoredName } from '@liveworkspace/api-kit/stored-name';
 import { badRequest, conflict, json, notFound, payloadTooLarge } from '../responses';
 import { applyRoomLedger, fetchRoomLedger } from '../room-client';
 import type { TabSaveDocument } from '../db/tab-save-document';

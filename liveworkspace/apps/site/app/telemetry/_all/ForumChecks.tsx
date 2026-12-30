@@ -6,7 +6,8 @@ import { FORUM_API_PATH, type ForumChecksResponse } from '@liveworkspace/communi
 import { communityApiBase } from '../../../components/community/lib/api';
 import { ActivityGlyph } from '../_shared/glyphs';
 import { CARD } from './styles';
-import { ChartBlock, SECOND, Tile } from './VisitorsAndAccounts';
+import { ChartBlock, SECOND } from './ChartBlock';
+import { Tile } from './VisitorsAndAccounts';
 
 // The Forum's check (liveworkspace/docs/specs/007-community/community.md "The check"; liveworkspace/docs/specs/
 // 008-telemetry/telemetry.md "The dashboard"): each day's checks and the Neurons they used, against what a day may use.

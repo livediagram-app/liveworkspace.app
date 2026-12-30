@@ -3,9 +3,6 @@
 import { useId, useState } from 'react';
 import { lucideWrench } from '@liveworkspace/icons/lucide';
 import {
-  seatsFor,
-  TEAM_SEATS_MAX,
-  TEAM_SEATS_MIN,
   type MockPortal,
   type MockPortalAction,
   type MockPortalRequest,
@@ -145,10 +142,8 @@ function SeatsControl({
   const id = useId();
   const [value, setValue] = useState(String(seats));
   const asked = Number(value);
-  // A team holds at most 200 people, so no more seats than that can be set.
-  const valid = Number.isInteger(asked) && asked >= 1 && asked <= TEAM_SEATS_MAX;
-  // The team is billed for its members, never fewer than the smallest team.
-  const billed = valid ? seatsFor(asked) : null;
+  // From one up, with no most: a Pro space holds as many people as it likes.
+  const valid = Number.isInteger(asked) && asked >= 1;
   return (
     <li className="flex flex-col gap-2 rounded-xl border border-slate-200 bg-white p-4 dark:border-slate-800 dark:bg-slate-900">
       <form
@@ -185,9 +180,7 @@ function SeatsControl({
         </Button>
       </form>
       <span className="text-xs leading-relaxed text-slate-500 dark:text-slate-400">
-        {billed !== null && billed !== asked
-          ? `Billed as ${billed} seats: never fewer than ${TEAM_SEATS_MIN}.`
-          : 'The team’s members change, and its seats follow.'}
+        The space’s members change, and its seats follow.
       </span>
     </li>
   );

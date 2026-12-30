@@ -74,10 +74,9 @@ server is shaped to pick better than five servers, and the eval says whether it 
    - a name with no subject of its own gets its kind after the verb: `add_tab` is `add_diagram_tab`,
      `add_plan_tab`, `add_doc_tab`; `upload_image`, `list_templates`, `change_threads` the same;
    - liveknowledge's page tools say whose pages they are: `create_knowledge_page`, `search_knowledge_pages`;
-   - livesites's tools are livedesign's fork and keep its `design` word, which becomes `site`: `create_design` is
-     `create_site`, `change_pages` is `change_site_pages`, beside livedesign's `create_design` and
-     `change_design_pages`; its site tools already say `site` and keep their names (`change_site`, `publish_site`),
-     and its site view is `read_site`'s view `site`;
+   - livesites's tools already say `site` and keep their names (`create_site`, `change_site`, `publish_site`), and
+     one with no subject of its own gets the word as above (`list_site_threads`). A site is made of pages and
+     sections, so it has no tool that draws elements, wireframe pages or components;
    - a handful read better by hand: liveplanner's `change_items` and `list_items` are `change_cards` and
      `list_cards`; liveknowledge's `get_context`, `report_gap`, `suggest_edit` and `request_approval` are
      `get_knowledge_context`, `report_knowledge_gap`, `suggest_knowledge_edit`, `request_knowledge_approval`.
@@ -231,7 +230,7 @@ Everything each app's own MCP serves reaches the person through the one MCP, for
   Apps shows the view beside the result. Through the core verbs, which serve every app, the result's picture shows
   instead, as in a host without MCP Apps.
 - **A tool an app retired is refused in the app's words.** When an app removes a tool (livesites's tab tools, since a
-  site is one tab), a call to it, by its own name or through the core verbs, gets an error result with the app's own
+  site is one tab, and the tools that drew elements, pages and components on it), a call to it, by its own name or through the core verbs, gets an error result with the app's own
   refusal, old tool names rewritten (`liveworkspace/apps/mcp/src/retired-tools.ts`), before the app is reached. A name
   no app ever had still gets "No tool named".
 

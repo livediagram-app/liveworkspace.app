@@ -264,9 +264,9 @@ export const articles: Article[] = [
     slug: 'connected-content',
     title: 'Connected Content',
     description:
-      'Fill a section from your other apps: articles as a blog, knowledgebase pages as docs, forms and designs.',
+      "Fill a section from your other apps: articles, help pages, forms, designs, and a menu, team or events from a plan's cards or a sheet.",
     keywords:
-      'connected content connect blog news articles livedocuments docs help knowledgebase liveknowledge form forms sign up liveplanner sheet answers designs livedesign images journal open in',
+      'connected content connect blog news articles livedocuments docs help knowledgebase liveknowledge form forms sign up liveplanner sheet spreadsheet rows columns cards board plan map fields mapping menu price list team page events agenda missing field answers designs livedesign images journal open in',
     category: 'Your Site',
     categorySlug: 'site',
     group: 'Look and Content',
@@ -332,9 +332,9 @@ export const articles: Article[] = [
     slug: 'livesites-commands',
     title: 'livesites CLI Commands',
     description:
-      "What only livesites's CLI does: a site's pages, components and their instances, the image gallery and the page lint.",
+      "What only livesites's CLI does: a site's pages, sections, theme, connected content and publishing.",
     keywords:
-      'cli page pages route wireframe desktop tablet phone browser layout component main instance detach background locked changes render one page image gallery upload lint',
+      'cli site outline change start publish unpublish pages sections theme preset route address header footer template describe changes json connect render image gallery upload',
     category: 'Developers',
     categorySlug: 'developers/cli',
     parentSlug: 'cli',

@@ -139,7 +139,7 @@ export const formAdd = defineVerb({
   id: 'form.add',
   summary: 'Add a form',
   description:
-    'Adds a Form tab from a starter (bug-report, feedback, feature-request, rsvp, job-application, contact) or from a JSON file (or stdin) of the form: questions, sections, where responses go; without a plan, makes one of its own.',
+    'Adds a Form tab from a starter (bug-report, feedback, feature-request, rsvp, job-application, contact, survey) or from a JSON file (or stdin) of the form: questions, sections, where responses go; without a plan, makes one of its own.',
   behaviour: 'write',
   input: z.object({
     project: z.string().optional().describe('The plan; a new one when omitted'),

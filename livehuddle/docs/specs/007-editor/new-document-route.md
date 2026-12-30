@@ -55,9 +55,14 @@ or the blank before anything is made. An unknown category shows the start on its
 ### A Meeting
 
 `/new?as=meeting` (the Explorer's Start a Meeting, with `folder` and `team` as usual) makes a Space named **Untitled
-Meeting** whose one tab carries the blank Space's Avatar Pad and `opensAs: 'meeting'`, its start closed, and opens it
+Meeting** whose one tab carries [the room behind it](../012-collaboration/meetings.md#the-room-behind-it) (Team Pod until
+another is chosen in Settings › Calls) and `opensAs: 'meeting'`, its start closed, and opens it
 straight into the Meeting view ([Meetings](../012-collaboration/meetings.md#starting-a-meeting)). A template or category
-in the same link is ignored: a Meeting starts from nothing.
+in the same link is ignored.
+
+The editor's Explorer panel goes to `/new`, a Meeting's or a folder's too, in a full load (`openNewDocument`): the page
+may be the very `/new` that made the Space open in it (it hands off in place), where a move within the app would change
+the address and leave the old Space showing.
 
 ## Path scheme
 

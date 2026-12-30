@@ -103,7 +103,7 @@ Map is a `ShapeKind` `'map'`, following the composite-component pattern ([Timeli
   licence id `LicenseRef-Public-Domain`, which the allowlist accepts for this reason.
 - **Projection**: Equal Earth, an equal-area projection that keeps continents their true relative
   size, projected once at build time into a plane 4000 units wide and rounded to whole units.
-- **Built, not hand-edited**: `packages/document/scripts/build-world-map.mjs` turns the two
+- **Built, not hand-edited**: `../packages/document-model/scripts/build-world-map.mjs` turns the two
   downloaded GeoJSON files into `map-geometry.generated.ts` (176 countries, Antarctica left out, and
   the places catalogue). About 58 KB, 26 KB gzipped.
 - **Loaded on demand**: the geometry is its own module (`@liveknowledge/document/map-geometry`), never

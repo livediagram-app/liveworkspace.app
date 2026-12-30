@@ -7,6 +7,7 @@ import {
   isDriveId,
   type DriveConfigAnswer,
   type DriveConnectAnswer,
+  type DriveConnectedState,
   type DriveConnectionAnswer,
   type DriveErrorCode,
   type DriveImportAnswer,
@@ -40,7 +41,7 @@ export interface MirrorApi {
     | { outcome: 'connected' | 'no_refresh_token' | 'google_failed' }
     | { outcome: 'switch_pending'; until: number }
   >;
-  connection(personId: string): Promise<DriveConnectionAnswer>;
+  connection(personId: string, included: boolean | null): Promise<DriveConnectionAnswer>;
   confirmSwitch(personId: string): Promise<boolean>;
   cancelSwitch(personId: string): Promise<boolean>;
   disconnect(personId: string): Promise<boolean>;
@@ -72,7 +73,8 @@ export interface MirrorApi {
   ): Promise<'ok' | 'not_connected' | 'needs_reconnect' | 'google_failed'>;
   disconnectTeam(key: string, actorId: string): Promise<boolean>;
   signal(personId: string, change?: SignalChange): Promise<void>;
-  check(personId: string): Promise<DriveConnectionAnswer | Refusal>;
+  // What it answers beyond a refusal is read again with the plan (`connectionOf`).
+  check(personId: string): Promise<DriveConnectedState | { connected: false } | Refusal>;
   marks(personId: string): Promise<DriveMarksAnswer>;
   pickerToken(personId: string): Promise<DrivePickerTokenAnswer | Refusal>;
   adopt(personId: string, folderId: string, itemId: string | null): Promise<{ ok: true } | Refusal>;
@@ -128,6 +130,24 @@ async function config(request: Request, env: Env, deps: RouteDeps): Promise<Resp
   return json(answer, { headers });
 }
 
+// My Work's own connect (drive.md "Pro"): refused on Free, and while its tier can't be learnt (to be tried again).
+async function planRefused(
+  deps: RouteDeps,
+  person: string,
+  route: string,
+): Promise<Response | null> {
+  const included = await deps.index.personIncluded(person);
+  if (included === true) return null;
+  const refusal = included === false ? 'needs_pro' : 'plan_unavailable';
+  logRoute(route, refusal, person);
+  return fail(refusal);
+}
+
+// Cloud Sync's row, with My Work's tier now, so a downgrade shows before the next pass.
+async function connectionOf(deps: RouteDeps, person: string, mirror: MirrorApi): Promise<Response> {
+  return json(await mirror.connection(person, await deps.index.personIncluded(person)));
+}
+
 const fileTarget = (body: Record<string, unknown> | null): OpenTarget | null => {
   if (!body || !isDriveId(body.fileId)) return null;
   const key = body.resourceKey;
@@ -147,7 +167,7 @@ type Handler = (ctx: {
 
 const ROUTES: Record<string, Partial<Record<string, Handler>>> = {
   connection: {
-    GET: async ({ person, mirror }) => json(await mirror.connection(person)),
+    GET: ({ deps, person, mirror }) => connectionOf(deps, person, mirror),
     DELETE: async ({ person, mirror }) => {
       const had = await mirror.disconnect(person);
       logRoute('disconnect', had ? 'done' : 'none', person);
@@ -167,6 +187,9 @@ const ROUTES: Record<string, Partial<Record<string, Handler>>> = {
       if (!body) return fail('invalid_request');
       // A team's Connect (drive.md "A team's mirror").
       if (body.teamId !== undefined) return teamState({ request, env, deps, person }, body);
+      // Before anyone leaves for Google.
+      const unpaid = await planRefused(deps, person, 'state');
+      if (unpaid) return unpaid;
       const redirectUri = redirectUriOf(env);
       const returnTo = safeReturnTo(env, body.returnTo);
       const state = await signDriveState(
@@ -199,6 +222,9 @@ const ROUTES: Record<string, Partial<Record<string, Handler>>> = {
       }
       const { team } = state;
       if (team) return teamConnect({ request, env, deps, person }, code, { ...state, team });
+      // Again: My Work may have dropped to Free while the person was at Google.
+      const unpaid = await planRefused(deps, person, 'connect');
+      if (unpaid) return unpaid;
       const result = await mirror.connectGoogle(person, code, state.redirectUri);
       logRoute('connect', result.outcome, person);
       if (result.outcome === 'google_failed') return fail('google_failed');
@@ -211,10 +237,13 @@ const ROUTES: Record<string, Partial<Record<string, Handler>>> = {
   },
 
   'account-switch': {
-    POST: async ({ person, mirror }) => {
+    POST: async ({ deps, person, mirror }) => {
+      // Confirming finishes a connect, so it needs what a connect does.
+      const unpaid = await planRefused(deps, person, 'account-switch');
+      if (unpaid) return unpaid;
       const confirmed = await mirror.confirmSwitch(person);
       logRoute('account-switch', confirmed ? 'confirmed' : 'none', person);
-      return confirmed ? json(await mirror.connection(person)) : notFound();
+      return confirmed ? connectionOf(deps, person, mirror) : notFound();
     },
     DELETE: async ({ person, mirror }) => {
       logRoute(
@@ -231,7 +260,8 @@ const ROUTES: Record<string, Partial<Record<string, Handler>>> = {
       const body = await readObject(request);
       if (body?.teamId !== undefined) return teamCheck({ request, env, deps, person }, body.teamId);
       const answer = await mirror.check(person);
-      return refused(answer) ? fail(answer.refused) : json(answer);
+      if (refused(answer)) return fail(answer.refused);
+      return connectionOf(deps, person, mirror);
     },
   },
 

@@ -7,7 +7,8 @@ import { ConnectGlyph } from '../_shared/glyphs';
 import { previousSpanLabel, windowHighlightFrom, windowLabel } from '../_shared/windows';
 import { agentSignInFigures } from './agent-sign-ins';
 import { CARD } from './styles';
-import { ChartBlock, SECOND, Tile } from './VisitorsAndAccounts';
+import { ChartBlock, SECOND } from './ChartBlock';
+import { Tile } from './VisitorsAndAccounts';
 
 // Connections (liveworkspace/docs/specs/008-telemetry/telemetry.md "The dashboard"): the tokens minted on
 // liveworkspace.app's OAuth pages, AI Tools Connected and CLI Sign-ins. Each one's total in the window against the

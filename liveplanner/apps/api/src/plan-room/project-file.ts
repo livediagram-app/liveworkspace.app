@@ -43,7 +43,7 @@ import { storedTabConnection, tabConnectionOf, type ExportResult } from '@livewo
 import { listItems } from '../db/items';
 import { listSheets } from '../db/sheets';
 import { MAX_TAB_BYTES, byteLength, logTabRefused } from '../limits';
-import { capStoredName } from '../names';
+import { capStoredName } from '@liveworkspace/api-kit/stored-name';
 import type { PlanEnv } from '../types';
 import { copiedRules, ruleForFile, rulesFromFile } from './automations/automation-copy';
 import { claimImportedImages } from './copy-image-claims';

@@ -1,23 +1,12 @@
 // Where the pages sit (docs/specs/007-editor/pages-mode.md "The pages"): the row anchor, each page's margin, the
 // row they are laid out in, and which page a point is on. Re-exported from ./page.
 import type { RowAt } from '@liveworkspace/model-core/page-fit';
-import { A4_LONG_SIDE, PAGE_GAP, pageDimensions } from './page-sizes';
+import { PAGE_GAP, pageDimensions } from './page-sizes';
 import type { LaidOutPage, Page, PageRect } from './page';
 
 export function rowAnchorOf(pages: readonly Pick<Page, 'rowAt'>[]): RowAt {
   return pages.find((p) => p.rowAt)?.rowAt ?? { x: 0, y: 0 };
 }
-
-/** The tab's pages, in order: its stored ones, or one page in its legacy orientation (portrait
- *  unless it said landscape). Never empty; malformed entries, and a repeat of an id already seen,
- *  are skipped. */
-export function pageMargin(page: Pick<Page, 'orientation' | 'size' | 'fit'>): number {
-  const { width, height } = pageDimensions(page);
-  return Math.round(Math.min(width, height) * PAGE_MARGIN_FRACTION);
-}
-
-// A page's margin as a share of its short side (docs/specs/007-editor/pages-mode.md).
-const PAGE_MARGIN_FRACTION = 0.07;
 
 /** Where each page sits: the first centred on the origin, each further one a gap to the right,
  *  every page centred on the row's horizontal axis (y = 0). */
@@ -31,21 +20,6 @@ export function layOutPages(pages: readonly Page[]): LaidOutPage[] {
     x += width + PAGE_GAP;
     return { ...page, index, rect };
   });
-}
-
-/** The box the view fits to frame a page (the first by default): the page itself, so it fills the
- *  screen whatever its shape (a landscape page on a wide screen too). With no page, a square of
- *  an A4 long side at the origin. */
-export function pageFitBox(page?: Pick<LaidOutPage, 'rect'>): PageRect {
-  if (!page) {
-    return {
-      x: -A4_LONG_SIDE / 2,
-      y: -A4_LONG_SIDE / 2,
-      width: A4_LONG_SIDE,
-      height: A4_LONG_SIDE,
-    };
-  }
-  return page.rect;
 }
 
 function contains(r: PageRect, p: { x: number; y: number }): boolean {

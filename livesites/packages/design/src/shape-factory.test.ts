@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { createShape, elementSupportsText, isValidElement, SHAPE_DEFAULT_SIZE } from './index';
+import { createShape, isValidElement, SHAPE_DEFAULT_SIZE } from './index';
 import { SHAPE_KINDS } from './validate';
 import type { ShapeKind } from './shape-kind';
 
@@ -57,16 +57,5 @@ describe('createShape, across the whole vocabulary', () => {
   it('gives every shape its own id', () => {
     const ids = ALL.map((k) => createShape(k, 0, 0).id);
     expect(new Set(ids).size).toBe(ids.length);
-  });
-
-  it('never seeds a label onto a shape that cannot show one', () => {
-    // The self-drawing kinds have no editable label (elementSupportsText is
-    // false for them), so a seeded `label` would be invisible and uneditable:
-    // present in the model, gone from the UI.
-    const bad = ALL.filter((k) => {
-      const el = createShape(k, 0, 0);
-      return !elementSupportsText(el) && typeof el.label === 'string' && el.label.length > 0;
-    });
-    expect(bad).toEqual([]);
   });
 });

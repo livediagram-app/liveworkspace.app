@@ -23,7 +23,8 @@ import {
 } from '../http';
 import { purgeRows, drainTombstonesSoon } from '../purge';
 import { clearGoneConnections, settleSoon } from '../connection-trash';
-import { type ItemRow, type Access, getItemRow } from '../rows';
+import { myWorkId, placeOf, spaceIdOf } from '../my-work';
+import { type ItemRow, type Access, getItemRow, memberAccess } from '../rows';
 import { eventStatements } from '../events';
 import { itemHistory } from '../history';
 import { recordVisitorCopy, recordVisitorOpen } from '../visitors';
@@ -138,20 +139,23 @@ async function tryUpdate(
   if (!optionalId(body.folderId)) return badRequest('invalid_folder');
 
   let teamId = row.team_id;
+  // The space it is in as the caller names it, and the one asked for: someone else's My Work by its id, their own null.
+  const from = access.via === 'team' && row.team_id === null ? spaceIdOf(row) : row.team_id;
   let ownerId = row.owner_id;
   let folderId = row.folder_id;
   // An archived item is in no team and no folder: naming either moves it out (blueprints/archive.md "The move
   // out"); a rename alone leaves it in Archived.
   const archived = isArchived(row);
-  if (person && body.teamId !== undefined && (body.teamId ?? null) !== row.team_id) {
-    const target = body.teamId ?? null;
+  if (person && body.teamId !== undefined && (body.teamId ?? null) !== from) {
+    const target = body.teamId === myWorkId(person.id) ? null : (body.teamId ?? null);
     // Into or out of a team: joined membership of each team involved.
-    if (row.team_id && !(await inTeamNow(env, person, row.team_id)))
-      return forbidden('not_team_member');
+    if (from && !(await inTeamNow(env, person, from))) return forbidden('not_team_member');
     if (target && !(await inTeamNow(env, person, target))) return forbidden('not_team_member');
-    // Leaving a team, it becomes the mover's own.
-    if (!target) ownerId = person.id;
-    teamId = target;
+    // Leaving a team for their own My Work, it becomes the mover's; into someone else's, that person's (my-work.ts).
+    // Out of someone's My Work into a team, it is the mover's there: its old owner may not be in that team.
+    const place = placeOf(person.id, target);
+    if (place.teamId === null || row.team_id === null) ownerId = place.ownerId;
+    teamId = place.teamId;
     // Its folder was in the old scope.
     folderId = null;
   }
@@ -267,8 +271,7 @@ async function tryUpdate(
     touchItem(ctx.drive, stored, moved);
   }
   const next: ItemRow = { ...row, ...stored };
-  const nextAccess: Access =
-    access.via === 'link' ? access : { level: 'edit', tabId: null, via: 'owner', code: null };
+  const nextAccess: Access = access.via === 'link' ? access : memberAccess(next, person);
   return json({ item: await itemFor(env, person, next, nextAccess) });
 }
 
@@ -281,11 +284,10 @@ async function deleteItem(ctx: RouteContext, id: string): Promise<Response> {
   // purged behind the caller's back ("The Trash's doors").
   if (fromTrash(url) && row.trashed_at === null) return conflict('not_trashed');
   const offline = url.searchParams.get('reason') === 'offline';
-  // A joined teammate taking a team item offline (livediagram/docs/specs/006-document/offline-mode.md "Take
+  // A joined teammate taking a team item, or one in someone's My Work, offline (livediagram/docs/specs/006-document/offline-mode.md "Take
   // Offline"): their copy is in their browser, and from the team's side it is a deletion, so the team's copy goes
   // to the team Trash rather than for good. Only its owner's Take Offline is a move.
-  const teammate =
-    offline && row.team_id !== null && caller.person !== null && caller.person.id !== row.owner_id;
+  const teammate = offline && caller.person !== null && caller.person.id !== row.owner_id;
   if (url.searchParams.get('permanent') === 'true' && !teammate) {
     const now = Date.now();
     // From the Trash, only while it is still there: a restore that landed since keeps it.
@@ -424,12 +426,14 @@ async function copyItem(ctx: RouteContext, id: string): Promise<Response> {
   const own = access.via !== 'link';
   const now = Date.now();
   const teamId = own ? from.team_id : null;
+  // A copy in someone's My Work is theirs, as what is made there is.
+  const ownerId = own && teamId === null ? from.owner_id : person.id;
   const row: ItemRow = {
     ...from,
     id: crypto.randomUUID(),
-    owner_id: person.id,
+    owner_id: ownerId,
     team_id: teamId,
-    scope: scopeOf(person.id, teamId),
+    scope: scopeOf(ownerId, teamId),
     folder_id: own ? from.folder_id : null,
     title,
     created_at: now,
@@ -438,7 +442,7 @@ async function copyItem(ctx: RouteContext, id: string): Promise<Response> {
     trash_reason: null,
     archived_at: null,
   };
-  await insertItem(env, row, { copiedFrom: from.title });
+  await insertItem(env, row, { copiedFrom: from.title }, 'created', person.id);
   // A link scoped to one tab copies only that tab. The app hears who copies, the link they came in by and their level, so
   // the copy carries only what they may read, the address they copy from, for what it counts per network (a
   // Community post's copies), and the row's title, so the copy opens with the name the Explorer lists.
@@ -466,8 +470,10 @@ async function copyItem(ctx: RouteContext, id: string): Promise<Response> {
   touchItem(ctx.drive, row);
   // Through a link: Copied by a Visitor, in the source's owner's History.
   recordVisitorCopy(env, ctx.waitUntil, from, person, access, now);
-  const ownAccess: Access = { level: 'edit', tabId: null, via: 'owner', code: null };
-  return json({ item: await itemFor(env, person, row, ownAccess) }, { status: 201 });
+  return json(
+    { item: await itemFor(env, person, row, memberAccess(row, person)) },
+    { status: 201 },
+  );
 }
 
 // Recent opens this isolate has written, so a burst never reaches D1. Oldest out first.

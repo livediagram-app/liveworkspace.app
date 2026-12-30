@@ -141,6 +141,17 @@ describe('DriveConnectPage, the wait screen', () => {
     expect(screen()?.getAttribute('data-drive-page')).toBe('sign-in');
     expect(state).not.toHaveBeenCalled();
   });
+
+  // Work Tracker 2069: My Work's sync is Pro's too.
+  it('says My Work needs Pro, with the way to it and back, never leaving for Google', async () => {
+    state.mockResolvedValueOnce({ ok: false, status: 403, error: 'needs_pro' });
+    await openFrom(SETTINGS);
+    expect(document.body.textContent).toContain('Google Drive sync comes with Pro');
+    expect(document.body.textContent).toContain('My Work is on Free.');
+    expect(control('See Pro')?.getAttribute('href')).toBe('/pricing');
+    expect(control('Try again')).toBeUndefined();
+    expect(assign).not.toHaveBeenCalled();
+  });
 });
 
 // A team's Connect (drive.md "A team's mirror"): the team and its folder go with the state; the last step is the team;
@@ -182,14 +193,12 @@ describe('DriveConnectPage, a team’s Connect', () => {
     expect(document.body.textContent).toContain('Only the team’s admins can do this');
   });
 
-  // Work Tracker 1973: a team's mirror is Pro for Teams'.
-  it('says it comes with Pro for Teams, never leaving for Google, with the way back to the team', async () => {
+  // Work Tracker 1973: a team's mirror is Pro's.
+  it('says it comes with Pro, never leaving for Google, with the way back to the team', async () => {
     state.mockResolvedValueOnce({ ok: false, status: 403, error: 'team_needs_pro' });
     await openTeam();
-    expect(document.body.textContent).toContain(
-      'Google Drive sync for teams comes with Pro for Teams',
-    );
-    expect(document.body.textContent).toContain('This team isn’t on Pro for Teams.');
+    expect(document.body.textContent).toContain('Google Drive sync comes with Pro');
+    expect(document.body.textContent).toContain('This space is on Free.');
     expect(control('Back to the team')?.getAttribute('href')).toBe(TEAM_PAGE);
     expect(control('Try again')).toBeUndefined();
     expect(assign).not.toHaveBeenCalled();

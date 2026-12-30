@@ -180,6 +180,7 @@ describe('Start Planning Forms', () => {
       'form:rsvp',
       'form:job-application',
       'form:contact',
+      'form:survey',
     ]);
     fireEvent.click(within(grid).getAllByRole('button')[1]!);
     expect(onForm).toHaveBeenCalledWith('bug-report');

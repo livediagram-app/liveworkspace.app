@@ -13,7 +13,7 @@ import type { TeamClaim, TeamPerson } from '@liveworkspace/auth-client';
 import type { Comment, Element, Tab } from '@livedocuments/document';
 import { afterChangeset } from '../changesets/after';
 import { requestGrant } from '../index-service';
-import { personTagFor } from '../person-tag';
+import { personTagFor } from '@liveworkspace/api-kit/person-tag';
 import { clearTestProfiles, setTestProfile } from '../test-profiles';
 import { ACCOUNTS_ON, INDEX_ON, stubAccounts, type FakeAccounts } from '../test-accounts';
 import { sqliteD1, type SqliteD1 } from '../test-sqlite-d1';

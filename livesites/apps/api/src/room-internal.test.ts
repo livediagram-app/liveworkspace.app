@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
 import { answerInternal, type InternalRoom } from './room-internal';
 
-// The room's /mutation (docs/specs/024-agents/pages-for-agents.md "The route"): the ops the worker
+// The room's /mutation (docs/specs/024-agents/agent-changesets.md "The write path"): the ops the worker
 // originates are sequenced; anything else is refused.
 function room() {
   const sequenceMutation = vi.fn(() => 1);

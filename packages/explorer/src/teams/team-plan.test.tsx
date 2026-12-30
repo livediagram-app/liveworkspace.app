@@ -5,10 +5,9 @@ import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-libra
 import { afterEach, describe, expect, it } from 'vitest';
 import {
   GARDEN,
-  ME,
   meResponse,
   serviceFetch,
-  summary,
+  personal,
   setProForTests,
   team,
   type Service,
@@ -31,12 +30,14 @@ function show(service: Service) {
 const row = () => document.querySelector('[data-team-plan]');
 
 describe('TeamPlan', () => {
-  it('offers a Free team’s admin Upgrade Team, for this team', async () => {
+  it('offers a Free team’s admin Upgrade to Pro, for this space', async () => {
     show({ me: meResponse({ teams: [team(GARDEN, 'Garden', 'admin')] }) });
     await screen.findByText('Free Plan');
-    expect(screen.getByText('Pro for Teams raises the team’s limits.')).toBeTruthy();
-    fireEvent.click(screen.getByRole('button', { name: 'Upgrade Team' }));
-    // The upgrade dialog opens on A Team, this team chosen.
+    expect(
+      screen.getByText('Pro makes room for more people and raises the space’s limits.'),
+    ).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: 'Upgrade to Pro' }));
+    // The upgrade dialog opens, this space chosen.
     expect(await screen.findByRole('dialog')).toBeTruthy();
     expect(row()?.getAttribute('data-team-plan')).toBe('free');
   });
@@ -48,9 +49,11 @@ describe('TeamPlan', () => {
   });
 
   it('names a subscribed team’s tier and seats, with Manage Billing for its admin', async () => {
-    const calls = show({ me: meResponse({ teams: [team(GARDEN, 'Garden', 'admin', 'team')] }) });
-    await screen.findByText('Pro for Teams · 3 seats');
-    expect(screen.queryByText('Pro for Teams raises the team’s limits.')).toBeNull();
+    const calls = show({ me: meResponse({ teams: [team(GARDEN, 'Garden', 'admin', 'pro')] }) });
+    await screen.findByText('Pro · 3 seats');
+    expect(
+      screen.queryByText('Pro makes room for more people and raises the space’s limits.'),
+    ).toBeNull();
     fireEvent.click(screen.getByRole('button', { name: 'Manage Billing' }));
     await waitFor(() => expect(calls.some((c) => c.path === '/portal')).toBe(true));
     const button = screen.getByRole('button', { name: /Manage Billing/ });
@@ -64,18 +67,18 @@ describe('TeamPlan', () => {
 
   it('says what the service refused when the portal will not open', async () => {
     show({
-      me: meResponse({ teams: [team(GARDEN, 'Garden', 'admin', 'team', { seats: 1 })] }),
+      me: meResponse({ teams: [team(GARDEN, 'Garden', 'admin', 'pro', { seats: 1 })] }),
       refuse: { status: 500, error: 'portal_failed' },
     });
-    await screen.findByText('Pro for Teams · 1 seat');
+    await screen.findByText('Pro · 1 seat');
     fireEvent.click(screen.getByRole('button', { name: 'Manage Billing' }));
     expect(await screen.findByRole('alert')).toBeTruthy();
     expect(screen.getByRole('button', { name: 'Manage Billing' })).toBeTruthy();
   });
 
   it('gives a subscribed team’s member the plan and no button', async () => {
-    show({ me: meResponse({ teams: [team(GARDEN, 'Garden', 'member', 'team')] }) });
-    await screen.findByText('Pro for Teams · 3 seats');
+    show({ me: meResponse({ teams: [team(GARDEN, 'Garden', 'member', 'pro')] }) });
+    await screen.findByText('Pro · 3 seats');
     expect(screen.queryByRole('button')).toBeNull();
   });
 
@@ -91,7 +94,7 @@ describe('TeamPlan', () => {
     expect(row()).toBeNull();
   });
 
-  it('the Usage tab lists the team’s usage against its limits, with Pro for Teams beside each on Free', async () => {
+  it('the Usage tab lists the team’s usage against its limits, with Pro beside each on Free', async () => {
     const { fetcher } = serviceFetch({
       me: meResponse({
         teams: [
@@ -108,19 +111,19 @@ describe('TeamPlan', () => {
     expect(list.getAttribute('data-usage-list')).toBe(GARDEN);
     const runs = list.querySelector('[data-usage-row="automationRunsPerMonth"]') as HTMLElement;
     expect(runs.textContent).toContain('40 of 250');
-    expect(runs.textContent).toContain('a member on Pro for Teams');
+    expect(runs.textContent).toContain('a member on Pro');
     expect(screen.getByText(/counts toward these limits, shared by everyone/)).toBeTruthy();
   });
 
   it('puts the Pro badge after a subscribed team’s name, and nothing after a Free one’s', async () => {
     const { fetcher } = serviceFetch({
-      me: meResponse({ teams: [team(GARDEN, 'Garden', 'member', 'team')] }),
+      me: meResponse({ teams: [team(GARDEN, 'Garden', 'member', 'pro')] }),
     });
     render(withPro(<SpaceProBadge teamId={TEAM_ID} />, fetcher));
     expect(await screen.findByLabelText('Pro')).toBeTruthy();
     cleanup();
     // My Work: the person's own Pro.
-    const mine = serviceFetch({ me: meResponse({ personal: summary(ME, 'pro') }) });
+    const mine = serviceFetch({ me: meResponse({ personal: personal('pro') }) });
     render(withPro(<SpaceProBadge teamId={null} />, mine.fetcher));
     expect(await screen.findByLabelText('Pro')).toBeTruthy();
     cleanup();

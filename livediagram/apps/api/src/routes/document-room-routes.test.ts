@@ -22,7 +22,7 @@ import { adderKeyFor } from '../adder-key';
 import { networkTagFor } from '../vote-integrity';
 import { makeTestRouteContext } from './test-route-context';
 import { handleDocumentRoomRoutes } from './document-room-routes';
-import { personTagFor } from '../person-tag';
+import { personTagFor } from '@liveworkspace/api-kit/person-tag';
 import type { WorkbenchContext } from './context';
 
 const NOW = Math.floor(Date.now() / 1000);

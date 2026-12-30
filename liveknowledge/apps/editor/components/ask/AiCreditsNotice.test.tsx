@@ -42,8 +42,12 @@ function Line() {
   );
 }
 
-function shown(action: 'upgrade' | 'none', onAddKey?: () => void) {
-  const { fetcher } = serviceFetch({ owners: { [ME]: ownerView(ME, action) } });
+function shown(
+  action: 'upgrade' | 'manage' | 'none',
+  onAddKey?: () => void,
+  tier: 'free' | 'pro' = 'free',
+) {
+  const { fetcher } = serviceFetch({ owners: { [ME]: ownerView(ME, action, tier) } });
   render(
     <SubscriptionProvider getToken={tokenOf('tok')} fetch={fetcher}>
       <Line />
@@ -91,6 +95,15 @@ describe('AiCreditsNotice', () => {
     shown('none', addKey);
     fireEvent.click(await screen.findByRole('button', { name: 'Add a Key' }));
     expect(addKey).toHaveBeenCalled();
+    expect(screen.queryByRole('button', { name: 'Upgrade to Pro' })).toBeNull();
+  });
+
+  it('offers an owner already on Pro their own key alone, and says no Pro figure', async () => {
+    setKnowledgeTier('kb', { pagesMax: 100, historyDays: 365, owner: ME });
+    noteAiCreditsUsed('kb', 600, 600);
+    shown('manage', vi.fn(), 'pro');
+    expect(await screen.findByText(/Add your own Claude key to ask now\.$/)).toBeTruthy();
+    expect(document.querySelector('[data-ai-credits-used]')!.textContent).not.toMatch(/Pro gives/);
     expect(screen.queryByRole('button', { name: 'Upgrade to Pro' })).toBeNull();
   });
 

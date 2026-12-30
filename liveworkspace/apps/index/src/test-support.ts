@@ -39,6 +39,10 @@ export const h: Harness = {
   pending: [],
 };
 
+/** The calls to the apps: every one but accounts asked whose spaces somebody is in, which anyone turned away from a
+ *  personal item asks once (access.ts). */
+export const toApps = () => h.appCalls.filter((c) => !c.url.endsWith('/account/index/teams'));
+
 export function useHarness(overrides: Partial<Env> = {}) {
   beforeAll(async () => {
     const pair = await generateKeyPair('EdDSA', { crv: 'Ed25519' });

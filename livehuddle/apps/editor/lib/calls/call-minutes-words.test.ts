@@ -26,8 +26,7 @@ describe('call minutes words', () => {
   });
 
   it('says what the tier above has, from the contract, and nothing with nobody to offer', () => {
-    expect(callMinutesOffer('pro')).toBe('Pro has 5,000.');
-    expect(callMinutesOffer('team')).toBe('Pro for Teams has 2,500 a member.');
+    expect(callMinutesOffer('pro')).toBe('Pro has 2,000 a member.');
     expect(callMinutesOffer(null)).toBe('');
   });
 
@@ -38,7 +37,7 @@ describe('call minutes words', () => {
 
   it('words running low with the offer, or with when the minutes start again', () => {
     expect(callMinutesLowWords(80, 'pro', NOVEMBER, 'en-GB')).toBe(
-      '80 call minutes left this month. Pro has 5,000.',
+      '80 call minutes left this month. Pro has 2,000 a member.',
     );
     expect(callMinutesLowWords(1, null, NOVEMBER, 'en-GB')).toBe(
       '1 call minute left this month. They start again on 1 December.',

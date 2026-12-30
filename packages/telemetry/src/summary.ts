@@ -10,6 +10,12 @@ import {
   emptyAudience,
   type TelemetryAudience,
 } from './audience';
+import {
+  addSplitCount,
+  addSplitDay,
+  audienceSplitOf,
+  emptyAudienceSplits,
+} from './audience-splits';
 
 export type TelemetryWindowKey = 'today' | 'last7' | 'last30';
 
@@ -134,7 +140,8 @@ export function buildTelemetrySummary(
     ) as Record<TelemetryWindowKey, Bucket>;
   const windowRows = emptyBuckets();
   const previousRows = emptyBuckets();
-  const audience = emptyAudience(apps, keys, SERIES_DAYS);
+  const splits = emptyAudienceSplits(keys);
+  const audience = { ...emptyAudience(apps, keys, SERIES_DAYS), splits };
   const addTo = (bucket: Bucket, key: string, row: TelemetryDailyRow) => {
     bucket.byApp[row.app] = (bucket.byApp[row.app] ?? 0) + row.count;
     const prev = bucket.rows.get(key);
@@ -158,8 +165,9 @@ export function buildTelemetrySummary(
 
   for (const row of dailyRows) {
     const key = metricKey(row.category, row.action, row.type);
-    // One map lookup a row; only the five audience events go further.
+    // Two map lookups a row; only the audience events and their splits go further.
     const aud = audienceKeyOf(row.category, row.action, row.type);
+    const part = audienceSplitOf(row.category, row.action, row.type);
     // Days from the series start: 0..29 inside the series, negative before it.
     const offset = Math.round((Date.parse(`${row.day}T00:00:00Z`) - since) / DAY_MS);
     if (offset < 0) {
@@ -169,6 +177,7 @@ export function buildTelemetrySummary(
         if (offset >= SERIES_DAYS - 2 * n && offset < SERIES_DAYS - n) {
           addTo(previousRows[k], key, row);
           if (aud) addAudienceCount(audience.previousWindows[k], row.app, aud, row.count);
+          if (part) addSplitCount(splits.previousWindows[k], row.app, part, row.count);
         }
       }
       continue;
@@ -180,16 +189,19 @@ export function buildTelemetrySummary(
     bump(byMetric, key, idx, row.count);
     bump(byApp, row.app, idx, row.count);
     if (aud) addAudienceDay(audience, row.app, aud, idx, row.count, SERIES_DAYS);
+    if (part) addSplitDay(splits, row.app, part, idx, row.count, SERIES_DAYS);
     for (const k of keys) {
       const n = TELEMETRY_WINDOW_DAYS[k];
       if (idx >= SERIES_DAYS - n) {
         addTo(windowRows[k], key, row);
         if (aud) addAudienceCount(audience.windows[k], row.app, aud, row.count);
+        if (part) addSplitCount(splits.windows[k], row.app, part, row.count);
       }
       // The previous span of a short window sits inside the series.
       else if (idx >= SERIES_DAYS - 2 * n) {
         addTo(previousRows[k], key, row);
         if (aud) addAudienceCount(audience.previousWindows[k], row.app, aud, row.count);
+        if (part) addSplitCount(splits.previousWindows[k], row.app, part, row.count);
       }
     }
   }

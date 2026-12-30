@@ -68,7 +68,7 @@ export function refuseTokenTabPut(
   return json(
     {
       error: 'use_changesets',
-      message: `Agents and scripts write tabs with changesets: POST /api/sites/${siteId}/tabs/${tabId}/changesets`,
+      message: `Agents and scripts change a site by its pages and sections, never a whole tab: change_site, livesites site change, or POST /api/sites/${siteId}/tabs/${tabId}/site`,
     },
     { status: 405 },
   );

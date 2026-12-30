@@ -25,7 +25,7 @@ describe('the comparison', () => {
   });
 
   it('finds a row by its limit, and says so when there is none', () => {
-    expect(limitRow('automationRules').label).toBe('Automation Rules');
+    expect(limitRow('spaceMembers').label).toBe('Members in a Space');
     expect(() => limitRow('nothing' as LimitKey)).toThrow('No comparison row for nothing');
   });
 
@@ -55,50 +55,38 @@ describe('the comparison', () => {
   });
 
   it('writes each cell of the comparison', () => {
-    const cell = (key: LimitKey, tier: 'free' | 'pro' | 'team') =>
-      formatTierLimit(limitRow(key), tier);
+    const cell = (key: LimitKey, tier: 'free' | 'pro') => formatTierLimit(limitRow(key), tier);
     expect(cell('automationRunsPerMonth', 'free')).toBe('250 a month');
-    expect(cell('automationRunsPerMonth', 'pro')).toBe('5,000 a month');
-    expect(cell('automationRunsPerMonth', 'team')).toBe('2,500 a member');
-    expect(cell('automationRules', 'free')).toBe('25');
-    expect(cell('automationRules', 'pro')).toBe('Unlimited');
-    expect(cell('automationRules', 'team')).toBe('Unlimited');
+    expect(cell('automationRunsPerMonth', 'pro')).toBe('2,000 a member');
     expect(cell('emailToBoardPerMonth', 'free')).toBe('100 a month');
     expect(cell('emailToBoardPerMonth', 'pro')).toBe('Unlimited');
+    expect(cell('spaceMembers', 'free')).toBe('Up to 5');
+    expect(cell('spaceMembers', 'pro')).toBe('Unlimited');
+    expect(cell('formResponsesPerMonth', 'pro')).toBe('500 a member');
+    expect(cell('callMinutesPerMonth', 'free')).toBe('1,000 a month');
+    expect(cell('callMinutesPerMonth', 'pro')).toBe('2,000 a member');
     expect(cell('formResponsesPerMonth', 'free')).toBe('100 a month');
-    expect(cell('formResponsesPerMonth', 'team')).toBe('5,000 a member');
     expect(cell('publicRoadmaps', 'free')).toBe('Not included');
-    expect(cell('publicRoadmaps', 'team')).toBe('Unlimited');
     expect(cell('publicKnowledgebases', 'free')).toBe('Not included');
     expect(cell('publicKnowledgebases', 'pro')).toBe('Unlimited');
-    expect(cell('publicKnowledgebases', 'team')).toBe('Unlimited');
-    expect(cell('aiCreditsPerMonth', 'pro')).toBe('500 a month');
-    expect(cell('imageStorageBytes', 'pro')).toBe('25 GB');
-    expect(cell('imageStorageBytes', 'team')).toBe('25 GB a member');
+    expect(cell('aiCreditsPerMonth', 'pro')).toBe('300 a member');
+    expect(cell('imageStorageBytes', 'pro')).toBe('5 GB a member');
     expect(cell('walkthroughsStored', 'pro')).toBe('250');
-    expect(cell('aiCreditsPerMonth', 'team')).toBe('500 a member');
-    expect(cell('callMinutesPerMonth', 'team')).toBe('2,500 a member');
     expect(cell('imageStorageBytes', 'free')).toBe('500 MB');
     expect(cell('historyDays', 'free')).toBe('7 days');
     expect(cell('historyDays', 'pro')).toBe('Unlimited');
     expect(cell('walkthroughMaxMs', 'free')).toBe('5 minutes');
     expect(cell('aiKnowledgeHistoryDays', 'pro')).toBe('1 year');
     expect(cell('ownAiKey', 'free')).toBe('Free');
-    expect(cell('ownAiKey', 'team')).toBe('Free');
     expect(cell('calendarFeeds', 'free')).toBe('Not included');
     expect(cell('calendarFeeds', 'pro')).toBe('Included');
-    expect(cell('calendarFeeds', 'team')).toBe('Included');
     expect(cell('customDomains', 'free')).toBe('Not included');
     expect(cell('customDomains', 'pro')).toBe('Included');
-    expect(cell('customDomains', 'team')).toBe('Included');
-    // A person's Pro never reaches a team's work: only Pro for Teams has its mirror (Work Tracker 1973).
-    expect(cell('teamDriveSync', 'free')).toBe('Not included');
-    expect(cell('teamDriveSync', 'pro')).toBe('Not included');
-    expect(cell('teamDriveSync', 'team')).toBe('Included');
+    expect(cell('driveSync', 'free')).toBe('Not included');
+    expect(cell('driveSync', 'pro')).toBe('Included');
     // Work Tracker 1971: every tier has the last 7 days, Pro the longer history.
     expect(cell('readerInsights', 'free')).toBe('Last 7 days');
     expect(cell('readerInsights', 'pro')).toBe('180 days');
-    expect(cell('readerInsights', 'team')).toBe('180 days');
   });
 
   it('words a limit a tier does not include, should one come back', () => {
@@ -118,19 +106,20 @@ describe('the comparison', () => {
   });
 
   it('writes usage against a limit, or alone against none', () => {
-    expect(formatUsage(limitRow('automationRules'), 42, 25)).toBe('42 of 25');
+    expect(formatUsage(limitRow('walkthroughsStored'), 42, 250)).toBe('42 of 250');
     expect(formatUsage(limitRow('imageStorageBytes'), 120_000_000, 500_000_000)).toBe(
       '120 MB of 500 MB',
     );
     expect(formatUsage(limitRow('publicRoadmaps'), 14, null)).toBe('14');
   });
 
-  it('Automation Runs is every app’s, counted over the account, and there is no Webhook Deliveries row', () => {
+  it('Automation Runs is every app’s, counted over the account, and there is no Webhook Deliveries or Automation Rules row', () => {
     expect(limitRow('automationRunsPerMonth').apps).toEqual(ROW_APPS);
     expect(limitRow('automationRunsPerMonth').info).toContain(
       'Counted across all your items, in every app.',
     );
-    expect(LIMIT_ROWS.some((row) => row.label === 'Webhook Deliveries')).toBe(false);
+    for (const gone of ['Webhook Deliveries', 'Automation Rules'])
+      expect(LIMIT_ROWS.some((row) => row.label === gone)).toBe(false);
   });
 
   it('names each row’s apps, every one in ROW_APPS order, never liveworkspace', () => {

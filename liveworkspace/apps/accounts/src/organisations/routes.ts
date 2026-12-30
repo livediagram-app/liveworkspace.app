@@ -8,7 +8,7 @@ import { takeInviteEmails } from '../teams/invite-day.ts';
 import { importPeople, readImportOptions, type ImportedInvitation } from './import.ts';
 import { setOrganisationAiOff } from '../ai-keys/no-ai-scopes.ts';
 import type { Env } from '../env.ts';
-import type { Actor } from '../teams.ts';
+import { newSpaceLimitOf, spaceLimitOf, type Actor } from '../teams.ts';
 import { answer, error, json, readBody } from '../account-api/http.ts';
 import { askToAddTeam } from './moves.ts';
 import { searchOrganisations } from './names.ts';
@@ -72,8 +72,15 @@ export async function organisationRoutes(
   if (sub === 'import' && !subId && method === 'POST') {
     const body = await readBody(request);
     const options = readImportOptions(body);
-    const result = await importPeople(db, actor, id, body.rows, options, (count) =>
-      takeInviteEmails(env, actor.id, count),
+    const result = await importPeople(
+      db,
+      actor,
+      id,
+      body.rows,
+      options,
+      (count) => takeInviteEmails(env, actor.id, count),
+      Date.now(),
+      { of: spaceLimitOf(env), ofNew: newSpaceLimitOf(env) },
     );
     if (!result.ok || !('invitations' in result.value)) return answer(result);
     const { invitations, ...done } = result.value;
@@ -104,7 +111,7 @@ export async function organisationRoutes(
       return answer(await addTeamToOrganisation(db, actor, id, (await readBody(request)).teamId));
     }
     if (subId && action === 'join' && method === 'POST') {
-      return answer(await joinEnteredTeam(db, actor, id, subId));
+      return answer(await joinEnteredTeam(db, actor, id, subId, Date.now(), spaceLimitOf(env)));
     }
     return null;
   }
@@ -124,7 +131,17 @@ export async function organisationRoutes(
       return answer(await requestForOrganisation(db, actor, id, body.kind, body.teamId), 201);
     }
     if (subId && (action === 'accept' || action === 'refuse') && method === 'POST') {
-      return answer(await answerOrganisationRequest(db, actor, id, subId, action === 'accept'));
+      return answer(
+        await answerOrganisationRequest(
+          db,
+          actor,
+          id,
+          subId,
+          action === 'accept',
+          Date.now(),
+          spaceLimitOf(env),
+        ),
+      );
     }
     return null;
   }

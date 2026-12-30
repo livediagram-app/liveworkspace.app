@@ -197,7 +197,7 @@ A purge is therefore due 7 or 30 days after deletion (below) and happens at the 
 daily run after that; a site can sit in the Trash for up to a day beyond its date.
 
 **How long (Work Tracker 1582).** The Trash keeps a deleted site for as long as its space's owner's tier does: **7
-days on Free, 30 days on Pro and Pro for Teams**, and 30 days for everyone while Pro is off
+days on Free, 30 days on Pro**, and 30 days for everyone while Pro is off
 ([one-explorer-contracts.md](../../../../liveworkspace/docs/specs/004-index/one-explorer-contracts.md) "How long the Trash keeps an item"). My Work's Trash follows the account's own tier,
 a team's Trash the team's, whoever deleted the site. The purge date is set when the site goes in and is only ever
 moved later: upgrading moves what is already in the Trash out to 30 days, downgrading shortens nothing already there,

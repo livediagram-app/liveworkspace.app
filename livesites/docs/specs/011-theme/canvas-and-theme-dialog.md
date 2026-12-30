@@ -25,7 +25,7 @@ An agent changes a tab's theme, finish and font after the tab is made with `styl
 is applied by one pure transform, `tabWithTheme(tab, id, appearance, options)` with
 `isTabThemeId(id)` (`packages/design/src/tab-theme-apply.ts`), which the server runs in the light half, as every agent's change paints. The tab's `keepElementColours`
 holds for it. It reaches everyone with the site open as a `tab-meta` patch and the changeset of
-its recoloured elements ([Pages for agents](../024-agents/pages-for-agents.md#tab_style)).
+its recoloured elements ([Restyling](../024-agents/site-for-agents.md#restyling-style_site)).
 
 ## Editor chrome follows the active theme
 

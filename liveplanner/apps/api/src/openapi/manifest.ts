@@ -779,7 +779,7 @@ export const ROUTE_MANIFEST: RouteSpec[] = [
     segment: 'projects',
     tag: 'Automations',
     summary:
-      'Make a rule, last in the list: on once it has an action. Up to the plan’s rule limit (rulesMax on the list; 50 unless its owner’s tier sets another), names unique. Needs edit access to the whole plan, signed in or through that person’s API token (a read-only token only reads); never a link to one tab.',
+      'Make a rule, last in the list: on once it has an action. Up to the plan’s rule limit (rulesMax on the list; 50), names unique. Needs edit access to the whole plan, signed in or through that person’s API token (a read-only token only reads); never a link to one tab.',
     auth: 'clerk',
     tokenUsable: true,
     requestSchema: 'AutomationRuleBody',
@@ -1280,6 +1280,52 @@ export const ROUTE_MANIFEST: RouteSpec[] = [
   // The sheet store (docs/specs/029-sheets/sheet-store.md). A caller on a tab-scoped link adds ?tabId=.
   {
     method: 'GET',
+    path: '/projects/{id}/sheet-columns',
+    segment: 'projects',
+    tag: 'Sheets',
+    summary:
+      "Each of the plan's sheets with its headings (its first row) and what each column holds, for a public website's section to map (livesites): never a row's value. Hidden columns and columns of email addresses are left out.",
+    auth: 'guest-or-clerk',
+    query: [
+      SHEET_TAB_QUERY,
+      {
+        name: 'sheet',
+        required: false,
+        description: 'One sheet, by id; absent: every sheet, up to 50.',
+      },
+    ],
+    responseSchema: 'SiteSheetColumnsResponse',
+    statuses: [200, 401, 403, 404, 405, 410],
+  },
+  {
+    method: 'GET',
+    path: '/projects/{id}/sheet-rows',
+    segment: 'projects',
+    tag: 'Sheets',
+    summary:
+      "One sheet's rows as items for a public website's section (livesites), holding only the columns asked for, filtered, sorted and cut. Hidden rows and email addresses are left out.",
+    auth: 'guest-or-clerk',
+    query: [
+      SHEET_TAB_QUERY,
+      { name: 'sheet', required: true, description: 'The sheet, by id.' },
+      { name: 'cols', required: true, description: 'Column ids, comma-separated, up to 12.' },
+      { name: 'limit', required: false, description: 'How many rows, 1 to 100 (100 by default).' },
+      { name: 'offset', required: false, description: 'How many matching rows to skip.' },
+      { name: 'group', required: false, description: 'A column whose value groups the rows.' },
+      { name: 'where', required: false, description: 'A column to filter by, with is.' },
+      { name: 'is', required: false, description: 'What its cell reads, case aside.' },
+      {
+        name: 'sort',
+        required: false,
+        description: 'A column to sort by; absent: the order of the sheet.',
+      },
+      { name: 'reverse', required: false, description: '1 to sort the other way.' },
+    ],
+    responseSchema: 'SiteSheetRowsResponse',
+    statuses: [200, 400, 401, 403, 404, 405, 409, 410],
+  },
+  {
+    method: 'GET',
     path: '/projects/{id}/sheets',
     segment: 'projects',
     tag: 'Sheets',
@@ -1348,7 +1394,7 @@ export const ROUTE_MANIFEST: RouteSpec[] = [
     segment: 'projects',
     tag: 'Items',
     summary:
-      "The plan's items and the store's revision. A tab-scoped link passes tabId and gets the items that tab shows. include=calculated adds each card's Calculated field values, worked out from the cards linking to it.",
+      "The plan's items and the store's revision. A tab-scoped link passes tabId and gets the items that tab shows. include=calculated adds each card's Calculated field values, worked out from the cards linking to it. fields answers a page of the cards holding only those fields (ItemFieldsResponse), archived ones left out: what a livesites Cards section reads.",
     auth: 'guest-or-clerk',
     tokenUsable: true,
     query: [
@@ -1358,6 +1404,22 @@ export const ROUTE_MANIFEST: RouteSpec[] = [
         required: false,
         description:
           "calculated: answer `calculated`, each card's Calculated field values (Child Count, Children Done (%), a Formula's value), read-only.",
+      },
+      {
+        name: 'fields',
+        required: false,
+        description:
+          'Field ids, comma-separated, up to 40: answer only these of each card, a page at a time, in id order.',
+      },
+      {
+        name: 'limit',
+        required: false,
+        description: 'With fields: how many cards a page holds, 1 to 500 (500 by default).',
+      },
+      {
+        name: 'after',
+        required: false,
+        description: "With fields: the last page's `next`.",
       },
     ],
     responseSchema: 'ItemsResponse',
@@ -1804,12 +1866,16 @@ export const ROUTE_MANIFEST: RouteSpec[] = [
     segment: 'projects',
     tag: 'Plans',
     summary:
-      "Replace a Form tab's form whole (an agent's form write): `{ form, rev? }`. The tab takes the form's heading as its name, and the change reaches everyone with the plan open. 409 form_changed (with `rev`) when the tab moved past the revision given, 409 form_locked while the form takes responses and the change is more than its settings, 400 not_a_form_tab. Edit access.",
+      "Replace a Form tab's form whole (an agent's form write): `{ form, rev?, format? }`. The tab takes the form's heading as its name, and the change reaches everyone with the plan open. 409 form_changed (with `rev`) when the tab moved past the revision given, 409 form_locked while the form takes responses and the change is more than its settings, 409 client_outdated when the form sent lacks an nps or agree question the stored one holds and `format` (the project format the caller was built for) is below 12 or absent, 400 not_a_form_tab. Edit access.",
     auth: 'guest-or-clerk',
     tokenUsable: true,
     requestSchema: {
       type: 'object',
-      properties: { form: { type: 'object' }, rev: { type: 'integer', minimum: 0 } },
+      properties: {
+        form: { type: 'object' },
+        rev: { type: 'integer', minimum: 0 },
+        format: { type: 'integer', minimum: 1 },
+      },
       required: ['form'],
     },
     statuses: [200, 400, 401, 403, 404, 409, 410, 413],
@@ -2203,7 +2269,7 @@ export const ROUTE_MANIFEST: RouteSpec[] = [
     segment: 'images',
     tag: 'Images',
     summary:
-      "Upload a picture for an Image field of plan p (raw bytes, up to 10 MB; PNG, JPEG, WebP or GIF; X-Image-Width, X-Image-Height and X-Image-Original-Name headers). Into the caller's gallery at liveworkspace's media service; the plan may then serve it. An Editor or a Participant of the plan. 413 file_too_large names the cap in limitBytes; with subscriptions on the cap is a tier's (the better of the caller's and the plan owner's: 5 MB on Free, 25 MB on Pro and Pro for Teams) and the refusal also carries limit, current and owner.",
+      "Upload a picture for an Image field of plan p (raw bytes, up to 10 MB; PNG, JPEG, WebP or GIF; X-Image-Width, X-Image-Height and X-Image-Original-Name headers). Into the caller's gallery at liveworkspace's media service; the plan may then serve it. An Editor or a Participant of the plan. 413 file_too_large names the cap in limitBytes; with subscriptions on the cap is 25 MB on every tier and the refusal also carries limit, current and owner.",
     auth: 'guest-or-clerk',
     tokenUsable: true,
     query: [

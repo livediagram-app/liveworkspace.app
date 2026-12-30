@@ -32,7 +32,7 @@ const base = {
   amount: 1800,
 } as const;
 
-function renderTab(tier: 'free' | 'team') {
+function renderTab(tier: 'free' | 'pro') {
   render(
     <BillingTab
       organisationId="org_north"
@@ -57,7 +57,7 @@ describe('the Billing tab’s terms line', () => {
   });
 
   it('lets the button go when Back brings the page out of the browser’s cache', async () => {
-    renderTab('team');
+    renderTab('pro');
     fireEvent.click(screen.getByRole('button', { name: 'Manage Billing' }));
     expect(screen.getByRole<HTMLButtonElement>('button', { name: 'Opening…' }).disabled).toBe(true);
     const back = new Event('pageshow');
@@ -69,7 +69,7 @@ describe('the Billing tab’s terms line', () => {
   });
 
   it('is gone once subscribed: Manage Billing is no payment', () => {
-    const tab = renderTab('team');
+    const tab = renderTab('pro');
     expect(screen.getByRole('button', { name: 'Manage Billing' })).toBeTruthy();
     expect(tab.querySelector('[data-terms-consent]')).toBeNull();
   });

@@ -5,7 +5,7 @@
 
 export const ONBOARDING_KEY = 'onboarding';
 
-/** The seven steps, in order. Pro for Individuals before Start (owner, 2026-12-13). */
+/** The seven steps, in order. Pro before Start (owner, 2026-12-13). */
 export const ONBOARDING_STEPS = ['you', 'connect', 'ai', 'tools', 'team', 'pro', 'start'] as const;
 export type OnboardingStep = (typeof ONBOARDING_STEPS)[number];
 

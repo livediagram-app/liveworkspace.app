@@ -13,16 +13,17 @@ import {
 import { posix } from 'node:path';
 import type { VerbContext } from '@livediagram/agent-verbs';
 import { WAIT_SETTLE_MS } from '../commands/wait';
-import { debugLog } from '../debug';
+import { debugLog } from '@liveworkspace/cli-kit/debug';
 import type { CliIo } from '../io';
 import { formatError } from '../output/cli-error';
 import { EXIT, type ExitCode } from '@liveworkspace/cli-kit/exit-codes';
-import { failureOf } from '../output/failure-of';
+import { failureOf } from '@liveworkspace/cli-kit/app/failure-of';
 import { classifyRoomOp } from '../room/room-events';
-import { openRoomStream, type RoomStream } from '../room/room-stream';
+import { openRoomStream, type RoomStream } from '@liveworkspace/cli-kit/app/room-stream';
 import { SYNC_LOCAL_SETTLE_MS, SYNC_WATCH_COVERAGE_MS } from './constants';
 import { readCoverage, type Coverage } from './coverage';
 import { runSyncPass, type PassResult } from './sync-run';
+import { PRODUCT } from '../product';
 
 type WatchOptions = {
   io: CliIo;
@@ -83,7 +84,7 @@ export function watchLink(options: WatchOptions): Promise<ExitCode> {
       try {
         await pass(scope);
       } catch (err) {
-        io.stderr(formatError(failureOf(err, host), false));
+        io.stderr(formatError(failureOf(err, host, PRODUCT), false));
       }
     }
     running = null;
@@ -113,8 +114,9 @@ export function watchLink(options: WatchOptions): Promise<ExitCode> {
       io,
       api: ctx.api,
       apiBase: options.apiBase,
-      documentId,
-      log: debugLog(io),
+      collection: 'documents',
+      itemId: documentId,
+      log: debugLog(io, PRODUCT),
       notice: ctx.notice,
       onOp: (op) => {
         if (classifyRoomOp(op).length === 0) return;
@@ -183,7 +185,7 @@ export function watchLink(options: WatchOptions): Promise<ExitCode> {
             recover();
           },
           (err: unknown) => {
-            io.stderr(formatError(failureOf(err, host), false));
+            io.stderr(formatError(failureOf(err, host, PRODUCT), false));
             if (!stopped) recover();
           },
         );

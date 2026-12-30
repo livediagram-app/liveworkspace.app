@@ -2,6 +2,7 @@
 // asks nothing and answers as before; with it on, one credit for every 24 notes is spent before the model is called, from the OWNER of
 // the diagram the notes are read into (never the reader, and never what the request claims), a read is paid for
 // once, and with none left the model is never called.
+import { answerEvents, fakeFetch, streamResponse } from '@liveworkspace/ai/testing';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { AccessLevel, ReadNotesResponse } from '@livediagram/api-schema';
 import type { TeamClaim } from '@liveworkspace/auth-client';
@@ -18,6 +19,12 @@ vi.mock('./document-grant', () => ({
     if (grant instanceof Error) throw grant;
     return grant;
   }),
+}));
+// Whose key reads the notes: none, so the deployment's reader, unless a test says so.
+const keyFor = vi.hoisted(() => vi.fn(async (): Promise<unknown> => null));
+vi.mock('@liveworkspace/auth-client/ai-key', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('@liveworkspace/auth-client/ai-key')>()),
+  personAiKey: keyFor,
 }));
 const { handleAiReadNotes } = await import('./ai-read-notes');
 const { OWNER_READS_BY_OTHERS_PER_DAY, READ_PASS_MS, readPassHolds, sealReadPass } =
@@ -83,6 +90,7 @@ const DOCUMENT_ROOM = {
   }),
 };
 
+const originalFetch = globalThis.fetch;
 // Built-in AI, standing in.
 let model: (...args: unknown[]) => Promise<unknown>;
 beforeEach(() => {
@@ -96,6 +104,8 @@ beforeEach(() => {
   refusing = null;
   grant = null;
   granted.asked = [];
+  keyFor.mockReset();
+  keyFor.mockResolvedValue(null);
   model = vi.fn(async () => {
     order.push('model');
     return { response: { texts: [] } };
@@ -105,6 +115,7 @@ beforeEach(() => {
 });
 afterEach(() => {
   vi.useRealTimers();
+  globalThis.fetch = originalFetch;
   vi.restoreAllMocks();
 });
 
@@ -177,6 +188,30 @@ describe('with Pro off', () => {
     }
     expect(order).toEqual(['model', 'model']);
     expect(granted.asked).toEqual([]);
+  });
+});
+
+describe('on the reader’s own key', () => {
+  // Free's 50 a month and a Pro owner's 300, both used up: the service is asked for nothing on either.
+  it.each([50, 300])('spends no credit with a month of %i used up', async (month) => {
+    grant = grantOn(OWNER);
+    limit = month;
+    used.set('p:user_owner', month);
+    keyFor.mockResolvedValue({
+      status: 'key',
+      source: 'account',
+      provider: 'anthropic',
+      model: 'claude-opus-5-5',
+      key: 'sk-ant-test',
+    });
+    const reply = JSON.stringify({ texts: [{ id: 1, text: 'Order placed', legible: true }] });
+    const { fetch, sent } = fakeFetch(() => streamResponse(answerEvents([reply])));
+    globalThis.fetch = fetch;
+    const res = await read({ documentId: DOC, read: READ }, { account: OWNER });
+    expect(res.status).toBe(200);
+    expect(sent).toHaveLength(1);
+    expect(order).toEqual([]);
+    expect(used.get('p:user_owner')).toBe(month);
   });
 });
 

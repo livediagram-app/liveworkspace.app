@@ -8,6 +8,8 @@ import type { CollabFormPlace, IndexAppClient } from '@liveworkspace/index-clien
 
 // How long an isolate trusts an answer, and how many it keeps (the oldest goes first).
 export const FORM_PLACE_TTL_MS = 60_000;
+// A miss is trusted for less: a code is missing while its item is archived, and works again when the item is back.
+export const FORM_MISS_TTL_MS = 10_000;
 export const FORM_PLACE_CACHE_MAX = 1_000;
 
 export type FormPlaces = {
@@ -22,8 +24,8 @@ export type FormPlaces = {
   readonly size: number;
 };
 
-// One per app module: a bounded, per-isolate cache of code → place, misses included (a code is random, so one
-// asked before it existed is never asked again once it does).
+// One per app module: a bounded, per-isolate cache of code → place, misses included (for FORM_MISS_TTL_MS, so a dead
+// link asked over and over costs the index little).
 export function createFormPlaces(
   ttlMs = FORM_PLACE_TTL_MS,
   max = FORM_PLACE_CACHE_MAX,
@@ -32,7 +34,8 @@ export function createFormPlaces(
   return {
     async lookup(client, code, now = Date.now()) {
       const hit = cache.get(code);
-      if (hit && now - hit.at < ttlMs) return hit.place;
+      if (hit && now - hit.at < (hit.place ? ttlMs : Math.min(ttlMs, FORM_MISS_TTL_MS)))
+        return hit.place;
       const place = await client.formByCode(code);
       cache.delete(code);
       cache.set(code, { place, at: now });

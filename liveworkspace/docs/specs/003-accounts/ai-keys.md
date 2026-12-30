@@ -87,7 +87,7 @@ From the top:
 - **Which AI Do You Want?**: the three sources as cards, each a radio (`role="radio"` in a `radiogroup`, arrow keys
   move, Space or Enter picks) with its mark, name and plain description, the one in use badged **In Use**:
   - **Built-In AI**: "Included with your account." and its allowance: with Pro on, "Each AI answer spends AI
-    credits: 50 a month on Free, 500 on Pro." (the numbers read from the tiers, `TIER_LIMITS`); with Pro off, "With
+    credits: 50 a month on Free, 300 a member on Pro." (the numbers read from the tiers, `TIER_LIMITS`); with Pro off, "With
     daily limits. No key needed."
   - **Your Own Key**: "Use your own Anthropic or OpenAI account. No AI credits spent and no daily limits; the company
     bills you." (with Pro off, "No daily limits; the company bills you.").

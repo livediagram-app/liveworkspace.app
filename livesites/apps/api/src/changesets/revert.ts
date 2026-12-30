@@ -1,6 +1,5 @@
 import type { ElementOp } from '@livesites/design';
-import type { RevertResponse } from '@livesites/api-schema';
-import { formatResultLines } from '@livesites/edit-operations';
+import type { ChangesetWritten, RevertResponse } from '@livesites/api-schema';
 import { getChangesetPart, lastChangesetRev, type ChangesetRecord } from '../db';
 import { readRoomSelections } from '../room-client';
 import { personTagFor } from '../person-tag';
@@ -8,12 +7,10 @@ import type { SiteDTO, SiteEnv } from '../types';
 import { afterChangeset } from './after';
 import type { FrontDoor } from './front-door';
 import { heldTargets } from '@liveworkspace/api-kit/changeset-plans';
-import { lintResult } from './lint';
 import { changesetLog } from './log';
 import { planRevert } from './plans';
 import { readStoredTab } from './stored-tab';
-import { SUBMIT_ATTEMPTS, writtenFooter, type SubmitResult } from './submit';
-import { writeChangeset, type Author } from './write';
+import { WRITE_ATTEMPTS, writeChangeset, type Author } from './write';
 
 // A revert (docs/specs/024-agents/agent-changesets.md "Revert"): the changeset's inverse applied as
 // a new changeset by the reverter, leaving every element changed since and listing it as kept.
@@ -30,7 +27,13 @@ type RevertArgs = {
   waitUntil?: (promise: Promise<unknown>) => void;
 };
 
-export async function revertChangeset(args: RevertArgs): Promise<SubmitResult> {
+// `rev 7 -> 8 · changeset cs_4f2k9q1m3x`: what the history keeps of the revert.
+const writtenLine = (written: ChangesetWritten): string =>
+  `rev ${written.previousRev} -> ${written.rev} · changeset ${written.id}`;
+
+export async function revertChangeset(
+  args: RevertArgs,
+): Promise<{ status: number; body: unknown }> {
   const { env, site: siteItem, record } = args;
   const where = { siteId: siteItem.id, tabId: record.tabId, changesetId: record.id };
   const [opsPart, inversePart] = await Promise.all([
@@ -41,7 +44,7 @@ export async function revertChangeset(args: RevertArgs): Promise<SubmitResult> {
     return { status: 404, body: { error: 'not_found' } };
   const ops = JSON.parse(opsPart) as ElementOp[];
   const inverse = JSON.parse(inversePart) as ElementOp[];
-  for (let attempt = 1; attempt <= SUBMIT_ATTEMPTS; attempt += 1) {
+  for (let attempt = 1; attempt <= WRITE_ATTEMPTS; attempt += 1) {
     const [stored, prevRev] = await Promise.all([
       readStoredTab(env, siteItem.id, record.tabId),
       lastChangesetRev(env, record.tabId),
@@ -62,23 +65,17 @@ export async function revertChangeset(args: RevertArgs): Promise<SubmitResult> {
       }
     }
     const next = { ...stored.tab, elements: plan.elements };
-    const lint = lintResult(next, where);
     const outcome = await writeChangeset(env, {
       siteId: siteItem.id,
       tabId: record.tabId,
       stored,
       next,
-      orderIndex: stored.orderIndex,
       author: args.author,
       tokenId: args.tokenId,
       tokenName: args.tokenName ?? null,
-      summary: null,
       baseRev: stored.rev,
-      rebasedOver: 0,
       prevRev,
-      results: [],
-      textFor: (written) =>
-        [...formatResultLines([]), writtenFooter(written, siteItem.id, lint)].join('\n'),
+      textFor: writtenLine,
       revertOf: record.id,
     });
     if (outcome.kind === 'stale') {
@@ -98,7 +95,7 @@ export async function revertChangeset(args: RevertArgs): Promise<SubmitResult> {
         afterChangeset.run(env, {
           site: siteItem,
           author: args.author,
-          next: { ...stored.tab, elements: plan.elements },
+          next,
           stored: stored.tab,
           // The Agent·Reverted event counts reverts of an agent's changeset, whoever reverts it.
           agent: record.tokenId !== null,
@@ -111,7 +108,7 @@ export async function revertChangeset(args: RevertArgs): Promise<SubmitResult> {
       changeset,
       reverted: plan.reverted,
       kept: plan.kept,
-      lint: changeset ? lint : null,
+      lint: null,
     };
     return { status: 200, body };
   }

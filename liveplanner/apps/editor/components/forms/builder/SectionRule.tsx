@@ -2,11 +2,16 @@
 
 // When a section shows (docs/specs/030-forms/forms.md "Showing a section only sometimes"), under a later section's
 // description in the builder: a badge reading the rule back ("Shown when Coming? is Yes"), opening its editor. The
-// editor picks an earlier Single Choice, Multiple Choice or Checkbox question and the answers that show the section;
+// editor picks an earlier choice, Checkbox, NPS or Agree or Disagree question and the answers that show the section;
 // Always Show clears it. A rule whose question has gone says so, and the section shows until it is chosen again.
 import { useState } from 'react';
 import {
+  NPS_GROUPS,
+  NPS_GROUP_NAMES,
+  NPS_SCORES,
+  npsGroupOf,
   promptOf,
+  ruleAnswerNames,
   ruleChoices,
   ruleQuestion,
   ruleQuestions,
@@ -35,7 +40,12 @@ export function SectionRule({ section, index }: { section: FormSection; index: n
   const label = !rule
     ? 'Always shown'
     : q
-      ? `Shown when ${promptOf(q)} is ${orList(rule.anyOf.filter((a) => ruleChoices(q).includes(a)))}`
+      ? `Shown when ${promptOf(q)} is ${orList(
+          ruleAnswerNames(
+            q,
+            rule.anyOf.filter((a) => ruleChoices(q).includes(a)),
+          ),
+        )}`
       : 'Always shown: its question was removed or changed';
   return (
     <>
@@ -110,7 +120,8 @@ function RuleEditor({ section, index }: { section: FormSection; index: number })
       </div>
       {questions.length === 0 ? (
         <p className="text-[12px] leading-relaxed text-slate-500 dark:text-slate-400">
-          Add a Single Choice, Multiple Choice or Checkbox question to an earlier section first.
+          Add a Single Choice, Multiple Choice, Checkbox, NPS or Agree or Disagree question to an
+          earlier section first.
         </p>
       ) : null}
       {q && rule ? (
@@ -173,6 +184,13 @@ export function RulePicker({
       {q ? (
         <div>
           <p className="mb-1.5 text-[12px] text-slate-500 dark:text-slate-400">{answersLabel}</p>
+          {q.type === 'nps' ? (
+            <NpsGroups
+              anyOf={anyOf}
+              disabled={disabled}
+              onChange={(next) => onChange(q.id, next)}
+            />
+          ) : null}
           <div className="flex flex-wrap gap-1.5">
             {ruleChoices(q).map((a) => {
               const on = anyOf.includes(a);
@@ -191,5 +209,38 @@ export function RulePicker({
         </div>
       ) : null}
     </>
+  );
+}
+
+// An NPS rule is nearly always one of its groups: a chip picks all of a group's scores, or clears them when all are.
+function NpsGroups({
+  anyOf,
+  disabled,
+  onChange,
+}: {
+  anyOf: readonly string[];
+  disabled: boolean;
+  onChange: (anyOf: string[]) => void;
+}) {
+  return (
+    <div role="group" aria-label="Score groups" className="mb-2 flex flex-wrap gap-1.5">
+      {[...NPS_GROUPS].reverse().map((g) => {
+        const scores = NPS_SCORES.filter((n) => npsGroupOf(n) === g).map(String);
+        const on = scores.every((s) => anyOf.includes(s));
+        return (
+          <ChoiceChip
+            key={g}
+            on={on}
+            disabled={disabled}
+            onClick={() => {
+              const rest = anyOf.filter((a) => !scores.includes(a));
+              onChange(on ? rest : [...rest, ...scores].sort((a, b) => Number(a) - Number(b)));
+            }}
+          >
+            {`${NPS_GROUP_NAMES[g]} (${scores[0]} to ${scores[scores.length - 1]})`}
+          </ChoiceChip>
+        );
+      })}
+    </div>
   );
 }

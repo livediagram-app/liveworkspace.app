@@ -91,8 +91,7 @@ export interface AutomationsListResponse {
   // The plan's runs today against its fixed 1,000 a day, on every tier: a safety cap, never the owner's month.
   runsToday: number;
   runsPerDay: number;
-  // The most rules the plan holds itself (50, or Free's 25 for a guest's plan; the owner's total over everything they
-  // own is asked as a rule is added). Always sent; optional so a reader of an older api still reads.
+  // The most rules the plan holds (50, on every tier). Always sent; optional so a reader of an older api still reads.
   rulesMax?: number;
   // With Pro on, the owner whose tier the plan runs on, for the editor to ask the subscription service of.
   owner?: TierOwner;

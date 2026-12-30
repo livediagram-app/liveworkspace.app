@@ -62,6 +62,7 @@ import { isBlankTemplate } from '@livehuddle/templates';
 import { NEW_DOCUMENT_THEME_ID, newDocumentTabs } from '@/lib/new-document-content';
 import { withTabOpensAs } from '@livehuddle/document';
 import { startMeeting } from '@/lib/meeting/meeting-actions';
+import { accountMeetingRoom } from '@/lib/meeting/meeting-room';
 
 // In-place handoff (docs/specs/007-editor/new-document-route.md): once a document is created, this page
 // renders the editor itself under the rewritten /document/<id> URL instead of paying for a second page
@@ -302,7 +303,8 @@ export default function NewDocumentPage() {
           // What it opens as, captured now and never re-derived
           // (docs/specs/013-workspace/default-folders.md): with no place chosen, the server files it
           // in the person's default folder for it.
-          intent: creationIntentOf(tab, templateFamilyOf(templateKind)),
+          // A Meeting's room is a setting, not a template picked, so it files as a Meeting always has.
+          intent: creationIntentOf(tab, meeting ? null : templateFamilyOf(templateKind)),
         });
       }
     } catch (err) {
@@ -323,7 +325,8 @@ export default function NewDocumentPage() {
     // (docs/specs/006-document/offline-mode.md). The chosen theme is recorded separately below.
     track('Document', 'Created', offline ? 'Offline' : 'Cloud');
     track('Theme', 'Changed', themeTelemetryLabel(themeId));
-    if (templateKind) track('Template', 'Used', titleCaseType(templateKind));
+    // A Meeting's room is not a template someone picked (MeetingStart counts it).
+    if (templateKind && !meeting) track('Template', 'Used', titleCaseType(templateKind));
     cta.trackCreated();
     // Created straight into a team library: the same Team·Added·Document an Explorer move into a
     // team sends (docs/specs/017-telemetry/telemetry.md), only reached once the create, and so
@@ -331,7 +334,7 @@ export default function NewDocumentPage() {
     if (!offline && settings.teamId) track('Team', 'Added', 'Document');
     // Hand off in place: the editor URL takes /new's history entry, and the editor mounts here,
     // reading the id from the rewritten path exactly as a direct visit would.
-    // A Meeting opens straight into its Meeting view: no start, no template, no 3D setup.
+    // A Meeting opens straight into its Meeting view, its room built behind it: no start, no template picker.
     if (meeting) startMeeting(tabId);
     handedOff.current = true;
     window.history.replaceState(null, '', `/document/${documentId}`);
@@ -349,13 +352,15 @@ export default function NewDocumentPage() {
     const local = readThisBrowserNew(search);
     const placement = local ? {} : placementParamsFromSearch(search);
     const placed = !!(placement.folderId || placement.teamId);
+    // The room behind a Meeting (meetings.md "The room behind it"), asked for beside where it is saved.
+    const room = startsMeeting(search) ? accountMeetingRoom(accountUserId) : null;
     const saveLocation = local ? 'browser' : await resolveSaveLocation(placed, resolveSelf, null);
     // A guest's first visit leaves for the guest token's handoff and comes back to this /new: create only once that
     // round trip is done, or the Space made before it would be left behind and a second made on the return. A guest
     // who holds a token resolves at once; a cloud create settles identity in the commit itself.
     if (isOfflineLocation(saveLocation)) await ensureGuestToken();
     explicitBlank.current = startsBlank(search);
-    await commitNewDocument(newSpaceKind(search), {
+    await commitNewDocument(room ? await room : newSpaceKind(search), {
       saveLocation,
       ...placement,
       placementChosen: placed,

@@ -1,7 +1,7 @@
+import { parseSiteRequest } from '@livesites/edit-operations';
+import { SITE_CHANGE_OPS } from '@livesites/api-schema';
 import { describe, expect, it } from 'vitest';
-import { parseEditOperations } from '@livesites/edit-operations';
 import {
-  COMMAND_ALIASES,
   countedVerbs,
   RESOURCE_ALIASES,
   RESOURCES,
@@ -31,7 +31,6 @@ import {
   telemetryOn,
   exportAll,
   pull,
-  push,
   tabRender,
   waitFor,
   watch,
@@ -44,7 +43,7 @@ function routes(line: string): boolean {
   const [first, second] = words
     .slice(words.indexOf('livesites') + 1)
     .filter((w, i, all) => !w.startsWith('-') && !['--host', '--profile'].includes(all[i - 1]!));
-  if (TOP_LEVEL.some((t) => t === first) || first! in COMMAND_ALIASES) return true;
+  if (TOP_LEVEL.some((t) => t === first)) return true;
   const resource = RESOURCE_ALIASES[first!] ?? first!;
   return verbById(`${resource}.${second}`) !== undefined;
 }
@@ -59,8 +58,7 @@ describe('the catalogue', () => {
       const [resource] = verb.id.split('.');
       expect(
         verb.id.includes('.')
-          ? RESOURCES.some((r) => r.name === resource) ||
-              Object.values(COMMAND_ALIASES).includes(verb.id)
+          ? RESOURCES.some((r) => r.name === resource)
           : TOP_LEVEL.some((t) => t === verb.id),
       ).toBe(true);
       expect(verb.cli?.examples.every((e) => routes(e))).toBe(true);
@@ -107,29 +105,50 @@ describe('the catalogue', () => {
     ]);
   });
 
-  // A site has one tab (docs/specs/015-api/cli.md "One tab"): the fork's tab verbs are gone, each answered in words.
-  it('has no verb that makes, renames, files or deletes a tab, and words each one it had', () => {
-    expect(Object.keys(RETIRED_VERBS)).toEqual(['tab.add', 'tab.rename', 'tab.rm', 'tab.folder']);
-    for (const id of Object.keys(RETIRED_VERBS)) expect(verbById(id), id).toBeUndefined();
+  // A site has one tab, and no drawn elements (docs/specs/015-api/cli.md "One tab", "No drawn elements"): the
+  // fork's verbs are gone, each answered in words.
+  it('has no verb that makes a tab or draws an element, and words each one it had', () => {
+    for (const word of Object.keys(RETIRED_VERBS)) {
+      expect(verbById(word), word).toBeUndefined();
+      expect(verbsOf(word), word).toEqual([]);
+      expect(
+        RESOURCES.some((r) => r.name === word),
+        word,
+      ).toBe(false);
+      expect(
+        TOP_LEVEL.some((t) => t === word),
+        word,
+      ).toBe(false);
+    }
+    for (const tab of ['tab.add', 'tab.rename', 'tab.rm', 'tab.folder'])
+      expect(RETIRED_VERBS[tab]!.message).toMatch(/^A livesites site has one page tree in one tab/);
     expect(RETIRED_VERBS['tab.add']).toEqual({
       message:
-        'A livesites site has one page tree in one tab; add a page with livesites page set instead.',
-      hint: 'livesites page --help',
+        'A livesites site has one page tree in one tab; add a page with livesites site change instead.',
+      hint: 'livesites site change --help',
     });
-    for (const { message } of Object.values(RETIRED_VERBS))
-      expect(message).toMatch(/^A livesites site has one page tree in one tab/);
+    for (const word of [
+      'edit',
+      'element',
+      'el',
+      'push',
+      'schema',
+      'changeset.apply',
+      'page',
+      'component',
+    ])
+      expect(RETIRED_VERBS[word]!.message, word).toContain('livesites site change');
+    for (const { hint } of Object.values(RETIRED_VERBS))
+      expect(routes(hint) || hint === 'livesites tab --help', hint).toBe(true);
   });
 
   it('groups verbs under their resource and finds them by id', () => {
     expect(verbsOf('tab').map((v) => v.id)).toEqual([
       'tab.ls',
       'tab.view',
-      'tab.lint',
       'tab.render',
-      'tab.diff',
       'tab.style',
     ]);
-    expect(Object.values(COMMAND_ALIASES).every((id) => verbById(id))).toBe(true);
     expect(verbById('nope')).toBeUndefined();
     expect(Object.values(RESOURCE_ALIASES).every((r) => RESOURCES.some((x) => x.name === r))).toBe(
       true,
@@ -144,10 +163,13 @@ describe('the guides and the skill', () => {
     expect(missing).toEqual([]);
   });
 
-  it('teach edit operations that parse', () => {
-    const lines = GUIDE_TOPICS.build.text.split('\n').filter((l) => /^ {2}(add|connect) /.test(l));
-    expect(lines).toHaveLength(3);
-    expect(parseEditOperations(lines.map((l) => l.trim()).join('\n'))).toHaveProperty('operations');
+  it('teach site changes that parse, over section layouts there are', () => {
+    const json = /<<'JSON'\n([\s\S]*?)\n\s*JSON/.exec(GUIDE_TOPICS.edit.text)![1]!;
+    expect(parseSiteRequest({ changes: JSON.parse(json) as unknown })).toHaveProperty('changes');
+  });
+
+  it('name every site change there is', () => {
+    for (const op of SITE_CHANGE_OPS) expect(GUIDE_TOPICS.edit.text, op).toContain(op);
   });
 
   it('tells a topic from a stranger', () => {
@@ -170,17 +192,16 @@ describe('the guides and the skill', () => {
 
   it('teach reading a selection reference from a workbench', () => {
     const text = GUIDE_TOPICS.workbench.text;
-    expect(text).toContain('[livesites] "Home screen" › tab "Wireframe"');
+    expect(text).toContain('[livesites] "Coffee shop" › tab "Home"');
     for (const command of [
-      'livesites tab view',
+      'livesites site outline',
+      'livesites site change',
       'livesites tab render',
       'livesites presence set',
       'livesites presence clear',
     ])
       expect(text, command).toContain(command);
-    // The tail of a long selection reads the live selection (site-views "show selected").
-    expect(text).toContain('… and 14 more');
-    expect(text).toContain('--view show --ref selected');
+    expect(text).toContain('whole tab');
   });
 
   it('send an agent to the workbench guide when a message carries [livesites]', () => {
@@ -218,11 +239,6 @@ describe('the verbs the CLI handles', () => {
     expect([watch.text!(ended), watch.json!(ended), watch.exitCode!(ended)]).toEqual([
       ended.lines,
       undefined,
-      1,
-    ]);
-    expect([push.text!(ended), push.json!(ended), push.exitCode!(ended)]).toEqual([
-      ended.lines,
-      { lines: ended.lines },
       1,
     ]);
     expect([pull.text!({ paths: ['a'] }), pull.quiet!({ paths: ['a'] })]).toEqual([['a'], ['a']]);

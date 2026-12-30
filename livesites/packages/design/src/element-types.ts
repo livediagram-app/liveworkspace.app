@@ -1335,22 +1335,3 @@ export type VideoElement = {
   textStrikethrough?: boolean;
   font?: string;
 };
-
-// Does this element take a TYPED label, i.e. is dropping one an invitation
-// to start writing? True for the paper-and-text kinds (sticky, shape, text,
-// icon), false for the ones whose face is a picture or a control the user
-// configures instead of writes: a sticker is artwork, so opening a text caret
-// on it would offer to edit something that isn't its to edit.
-const UNTYPED_SHAPES = new Set<string>([
-  'sticker',
-  // A tab window shows another tab (docs/specs/009-elements/tab-window.md); there is nothing to write on it.
-  'tab-window',
-  // An instance draws its main (docs/specs/009-elements/components.md); its text is changed through Overrides.
-  'instance',
-]);
-
-export function takesTypedLabel(el: { type: string; shape?: string }): boolean {
-  if (el.type === 'arrow') return false;
-  if (el.type !== 'shape') return true;
-  return !UNTYPED_SHAPES.has(el.shape ?? '');
-}

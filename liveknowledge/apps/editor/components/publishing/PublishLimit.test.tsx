@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { cleanup, render, screen } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-import { SubscriptionProvider } from '@liveworkspace/subscription-ui';
+import { ASK_ADMIN_SENTENCE, SubscriptionProvider } from '@liveworkspace/subscription-ui';
 import {
   GARDEN,
   ME,
@@ -39,10 +39,10 @@ describe('PublishLimit', () => {
     expect(screen.getByRole('button', { name: 'Upgrade to Pro' })).toBeTruthy();
   });
 
-  it('points a team’s member at an admin, without the offer', async () => {
+  it('points a space’s member at an admin, without the offer', async () => {
     shown(GARDEN, 'ask_admin');
     expect(await screen.findByRole('button', { name: 'Ask an Admin' })).toBeTruthy();
-    expect(screen.getByText(new RegExp(`^${FREE} A team admin`))).toBeTruthy();
+    expect(screen.getByText(`${FREE} ${ASK_ADMIN_SENTENCE}`)).toBeTruthy();
   });
 
   it('says the plain limit to anyone else, and for a guest’s knowledgebase', async () => {

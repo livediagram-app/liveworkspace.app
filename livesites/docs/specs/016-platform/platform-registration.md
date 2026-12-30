@@ -122,7 +122,7 @@ luminance (white on its 600 6.0:1, its 400 on slate-900 8.0:1); Midnight is the 
 
 Categories, in the shape every app's take (`id`: Label), then Something Else: `blog`: Blogs, `business`: Business,
 `events`: Events, `landing`: Landing Pages, `portfolio`: Portfolios. The Community files a post under the app's Start
-With template categories, so livesites's `packages/templates/src/template-categories.ts` holds these five, and each
+With template categories, so livesites's `packages/templates/src/site/site-catalogue.ts` holds these five, and each
 product's generated OpenAPI schema gained the new ids (`blog`, `business`, `landing`, `portfolio`).
 
 ### Help centre
@@ -200,9 +200,9 @@ deploy, and the one MCP, which binds `livesites-api`, fails with it, holding bac
   `node scripts/items-rebuild-counts.ts rehearse prod.sql` in `liveworkspace/apps/index`. It prints the time the
   rebuild takes on the real data; one that runs far past 30 seconds is the sign to split it first.
 - **Domain:** `livesites.app` as a zone on the liveworkspace account (`851be7d244b76a6557bcbe6c4ded80f5`), so the
-  router's custom domains (`livesites.app`, `www.livesites.app`, `staging.livesites.app`) attach and the host's
-  `*/*` route (custom domains) has a zone. Free addresses are paths on the router's host, so no wildcard hostname or
-  certificate is needed, on production or staging (Thomas, 2026-12-29). The one MCP takes no address on it: livesites
+  router's custom domains (`livesites.app`, `www.livesites.app`, `staging.livesites.app`) attach. The
+  host's `*/*` route comes later, with custom domains (below). Free addresses are paths on the router's host, so no
+  wildcard hostname or certificate is needed, on production or staging (Thomas, 2026-12-29). The one MCP takes no address on it: livesites
   came after the fold, so it has no old `mcp.livesites.app` to carry, and every AI tool connects to
   `mcp.liveworkspace.app`.
 - **Publishing storage** ([Publishing blueprint](../040-publishing/blueprints/publish-api.md) "Bindings and
@@ -242,10 +242,10 @@ deploy, and the one MCP, which binds `livesites-api`, fails with it, holding bac
   secrets above for production.
 - **Later, when ready:** HSTS preload for `livesites.app`; **Cloudflare for SaaS** for Pro sites' own domains
   ([Custom domains](../040-publishing/custom-domains.md) "Setting it up"): the subscription on the zone, the fallback
-  origin `sites.livesites.app` (and `sites-staging.livesites.app`), the host's `*/*` route (already in
-  `apps/host/wrangler.toml`), the API token as `CLOUDFLARE_SAAS_TOKEN`, `SAAS_ZONE_ID`, then
-  `CUSTOM_DOMAINS = "true"`; and, optionally, a new MCP Registry listing (the one MCP's `server.json` is at 0.2.0,
-  naming sites).
+  origin `sites.livesites.app` (and `sites-staging.livesites.app`), the API token as `CLOUDFLARE_SAAS_TOKEN`, then one
+  change that sets `SAAS_ZONE_ID` and `CUSTOM_DOMAINS = "true"` in `apps/api/wrangler.toml` and adds the host's `*/*`
+  route in `apps/host/wrangler.toml`; and, optionally, a new MCP Registry listing (the one MCP's `server.json` is at
+  0.2.0, naming sites).
 
 ## Launch
 

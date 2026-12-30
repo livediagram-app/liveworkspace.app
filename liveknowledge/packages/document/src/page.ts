@@ -14,12 +14,10 @@ import {
   type RowAt,
 } from '@liveworkspace/model-core/page-fit';
 import {
-  parseColourFill,
-  parsePagePattern,
-  type PageColourFill,
-  type PagePattern,
-} from '@liveworkspace/page-background';
-import { parsePageImageFill, type PageImageFill } from '@liveworkspace/page-background/page-image';
+  parsePageBackground,
+  type PageBackground,
+  type PageRect,
+} from '@liveworkspace/document-model/page-fill';
 import {
   CONTINUOUS_PAGE_WIDTH,
   MAX_PAGES,
@@ -99,8 +97,12 @@ export {
   type PageMotion,
   type PagePattern,
 } from '@liveworkspace/page-background';
-export type PageFill = PageColourFill | PageImageFill;
-export type PageBackground = { fill?: PageFill; pattern?: PagePattern };
+export {
+  parsePageBackground,
+  type PageBackground,
+  type PageFill,
+  type PageRect,
+} from '@liveworkspace/document-model/page-fill';
 
 // The longest page name kept: a label, not a caption.
 export const PAGE_NAME_MAX = 60;
@@ -135,8 +137,6 @@ export type Page = {
   locked?: true;
 };
 
-export type PageRect = { x: number; y: number; width: number; height: number };
-
 export type LaidOutPage = Page & { index: number; rect: PageRect };
 
 // The id the first page of a tab that never stored its pages answers to.
@@ -144,26 +144,6 @@ const FIRST_PAGE_ID = 'page-1';
 
 function isPageOrientation(v: unknown): v is PageOrientation {
   return v === 'portrait' || v === 'landscape';
-}
-
-function parseFill(v: unknown): PageFill | undefined {
-  const f = v as Record<string, unknown> | null;
-  if (f && typeof f === 'object' && f.kind === 'image') return parsePageImageFill(f);
-  return parseColourFill(v);
-}
-
-/** A stored page background, keeping what is valid (a fill, a pattern) and undefined when neither is. */
-export function parsePageBackground(v: unknown): PageBackground | undefined {
-  return parseBackground(v);
-}
-
-function parseBackground(v: unknown): PageBackground | undefined {
-  const b = v as Record<string, unknown> | null;
-  if (!b || typeof b !== 'object') return undefined;
-  const fill = parseFill(b.fill);
-  const pattern = parsePagePattern(b.pattern);
-  if (!fill && !pattern) return undefined;
-  return { ...(fill ? { fill } : {}), ...(pattern ? { pattern } : {}) };
 }
 
 /** A stored page, or undefined when it has no valid id or orientation. Its optional fields keep
@@ -200,7 +180,7 @@ function parsePageFields(v: unknown): Page | undefined {
   const p = v as Record<string, unknown> | null;
   if (!p || typeof p !== 'object' || typeof p.id !== 'string' || !isPageOrientation(p.orientation))
     return undefined;
-  const background = parseBackground(p.background);
+  const background = parsePageBackground(p.background);
   const name = typeof p.name === 'string' ? cutText(p.name.trim(), PAGE_NAME_MAX) : '';
   const lock = p.locked === true ? { locked: true as const } : {};
   // An article page without a readable flow is an article of its own.

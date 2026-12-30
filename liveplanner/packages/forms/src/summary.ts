@@ -7,6 +7,7 @@ import { OTHER_ANSWER } from './answers';
 import { shownQuestions } from './branching';
 import { RATING_SCALE_DEFAULT } from './limits';
 import { effectiveTarget } from './mapping';
+import { NPS_MAX, NPS_SCORES, npsOf, npsScoreOf, type NpsResult } from './nps';
 import {
   promptOf,
   questionsOf,
@@ -58,6 +59,8 @@ const isEmpty = (v: unknown) =>
 // A card field's value as the answer it was made from.
 function fieldAnswer(q: FormQuestion, kind: string, v: unknown): ReadBack | undefined {
   if (isEmpty(v)) return undefined;
+  if (typeof v === 'number' && q.type === 'nps' && kind === 'percent')
+    return Math.round((v * NPS_MAX) / 100);
   if (typeof v === 'number')
     return q.type === 'rating' && kind === 'percent'
       ? Math.round((v * (q.scale ?? RATING_SCALE_DEFAULT)) / 100)
@@ -130,11 +133,12 @@ function likeliest(
   out: ReadonlyMap<string, ReadBack>,
 ): FormQuestion[] {
   if (asked.length <= count) return [...asked];
-  // A rule reads a tick, and a Description holds it as Yes or No.
+  // A rule reads a tick, and a Description holds it as Yes or No; a score, and it holds "0 / 10".
   const raw = Object.fromEntries(
     questionsOf(form).map((q) => {
       const a = out.get(q.id);
-      return [q.id, q.type === 'checkbox' && a !== undefined ? tick(a) === true : a];
+      if (a === undefined) return [q.id, a];
+      return [q.id, q.type === 'checkbox' ? tick(a) === true : q.type === 'nps' ? numberOf(a) : a];
     }),
   );
   const shown = new Set(shownQuestions(form, raw).map((q) => q.id));
@@ -192,6 +196,7 @@ export type SummaryRow = { label: string; count: number };
 export type QuestionSummary = { question: FormQuestion; answered: number } & (
   | { kind: 'choices'; rows: SummaryRow[] }
   | { kind: 'rating'; scale: number; average: number | null; counts: number[] }
+  | { kind: 'nps'; nps: NpsResult }
   | { kind: 'number'; average: number | null; min: number | null; max: number | null }
   | { kind: 'text'; latest: string[] }
 );
@@ -297,6 +302,21 @@ export function summariseResponses(
         case 'single':
         case 'multi':
           return { question, answered, kind: 'choices', rows: choiceRows(question, answers) };
+        // The five in scale order; an answer that is none of them (retyped in its cell) is not counted.
+        case 'agree': {
+          const rows = choiceRows(question, answers).filter((r) => r.label !== OTHER_LABEL);
+          const given = rows.reduce((sum, r) => sum + r.count, 0);
+          return { question, answered: given, kind: 'choices', rows };
+        }
+        case 'nps': {
+          const counts = NPS_SCORES.map(() => 0);
+          for (const a of answers) {
+            const score = npsScoreOf(numberOf(a));
+            if (score !== null) counts[score]! += 1;
+          }
+          const nps = npsOf(counts);
+          return { question, answered: nps.answered, kind: 'nps', nps };
+        }
         case 'colour':
           return { question, answered, kind: 'choices', rows: tallyRows(answers) };
         case 'checkbox': {

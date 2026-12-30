@@ -12,10 +12,10 @@ export const AI_CREDITS_PRO = TIER_LIMITS.pro.aiCreditsPerMonth;
 /** One credit is a question; Describe to Set Up is the dearer step (liveknowledge). */
 export const AI_CREDIT_SETUP_COST = AI_CREDIT_COSTS.knowledgeSetup;
 
-/** "monthly AI credits (50 on Free, 500 on Pro)": the allowance, to drop into a sentence. */
-export const AI_CREDITS_ALLOWANCE = `monthly AI credits (${AI_CREDITS_FREE} on Free, ${AI_CREDITS_PRO} on Pro)`;
+/** "monthly AI credits (50 on Free, 300 a member on Pro)": the allowance, to drop into a sentence. */
+export const AI_CREDITS_ALLOWANCE = `monthly AI credits (${AI_CREDITS_FREE} on Free, ${AI_CREDITS_PRO} a member on Pro)`;
 
-/** "Built-in AI is included, within monthly AI credits (50 on Free, 500 on Pro)." */
+/** "Built-in AI is included, within monthly AI credits (50 on Free, 300 a member on Pro)." */
 export const BUILT_IN_AI_ALLOWANCE_SENTENCE = `Built-in AI is included, within ${AI_CREDITS_ALLOWANCE}.`;
 
 // What reads as a daily limit on built-in AI: "daily limits", "daily allowance", "30 questions a person a day",

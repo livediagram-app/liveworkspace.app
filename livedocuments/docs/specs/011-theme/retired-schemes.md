@@ -17,7 +17,7 @@ nothing is rewritten on read or on save.
 
 UML left this product's catalogue (owner, 2026-11-12, Work Item 696): its colour per shape kind is a diagram notation,
 which livediagram keeps. Its definition stays in the shared catalogue data (`@liveworkspace/element-model/themes-data`)
-for livediagram, and this product's `THEMES` (`packages/document/src/themes-data.ts`, bound to the
+for livediagram, and this product's `THEMES` (`../packages/document-model/src/themes-data.ts`, bound to the
 shared `@liveworkspace/element-model/retired-uml`) leaves it out, so no theme picker,
 Mashup or agent schema offers it.
 
@@ -35,7 +35,7 @@ livediagram's UML never changes this migration.
 
 ## Where a stored tab is settled
 
-`migrateStoredTab` (`packages/document/src/stored-tab.ts`) is the one call every stored-tab entry point runs: the api
+`migrateStoredTab` (`../packages/document-model/src/stored-tab.ts`) is the one call every stored-tab entry point runs: the api
 worker's tab read (`rowToTab`), the thumbnail render, the offline store's tab load and a file import. It settles tab
 fields and element fields that are malformed or written in an older shape, and moves a tab off UML onto Mono
 (`migrateRetiredTheme`, `retired-themes.ts`, above); it has no other step for colour schemes.

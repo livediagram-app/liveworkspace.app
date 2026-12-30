@@ -113,15 +113,15 @@ describe('starting a call', () => {
     expect(opened.item.access).toBe('participate');
   });
 
-  // A new Meeting (item-calls.md "Starting" "A new Meeting", Work Tracker 1937): the blank Space opening as a Meeting,
-  // made by Call like a Document Room, so it goes to the Trash when its call ends.
-  it('makes a new Meeting: the blank Space opening as a Meeting, no Screen, made by Call', async () => {
+  // A new Meeting (item-calls.md "Starting" "A new Meeting", Work Tracker 1937): a Space opening as a Meeting, its room
+  // the starter's (item-call-room.test.ts), made by Call like a Document Room, so it goes to the Trash when its call ends.
+  it('makes a new Meeting: a Space opening as a Meeting, made by Call', async () => {
     const { ada, doc } = await world();
     const space = await spaceFor(ada.auth);
     const res = await call(`/items/${doc.id}/calls`, {
       method: 'POST',
       auth: ada.auth,
-      body: { meeting: true },
+      body: { meeting: true, room: 'blank-session' },
     });
     expect(res.status).toBe(201);
     const { call: made } = await body<ItemCallStart>(res);
@@ -132,6 +132,7 @@ describe('starting a call', () => {
       name: 'Retro Call',
       template: 'blank-session',
       opensAs: 'meeting',
+      newId: expect.any(String),
     });
     expect(h.appCalls.some((c) => c.url.endsWith(`/items/${space.id}/call`))).toBe(true);
     const row = h.db.sql
@@ -425,7 +426,8 @@ describe('invites', () => {
     await start(ada.auth, doc.id);
     const invite = (auth: string, people: string[]) =>
       call(`/items/${space.id}/call/invite`, { method: 'POST', auth, body: { people } });
-    // Ben can't open Retro yet.
+    // Ben can't open Retro yet, and accounts says he is in no space of Ada's.
+    h.appAnswer = () => Response.json({ teams: [] });
     expect((await invite(ada.auth, ['user_ben'])).status).toBe(403);
     await visit(ada.auth, doc.id, ben.auth);
     const res = await invite(ada.auth, ['user_ben', 'user_ada']);

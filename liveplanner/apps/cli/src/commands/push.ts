@@ -18,7 +18,7 @@ import type { CliIo } from '@liveworkspace/cli-kit/io';
 import { CliError, formatError } from '../output/cli-error';
 import { PRODUCT } from '../product';
 import { EXIT, type ExitCode } from '@liveworkspace/cli-kit/exit-codes';
-import { failureOf } from '../output/failure-of';
+import { failureOf } from '@liveworkspace/cli-kit/app/failure-of';
 import { parsePullFile, pullFileText, tabHashes, type PullFile } from '../sync/pull-file';
 
 export type PushInput = { file: string; dryRun?: boolean; summary?: string; waitHeld?: number };
@@ -115,7 +115,7 @@ export async function pushFile(
         exit = EXIT.conflict;
         continue;
       }
-      const failure = failureOf(err, host);
+      const failure = failureOf(err, host, PRODUCT);
       io.stderr(formatError(failure, false));
       if (exit !== EXIT.conflict && failure.exit > exit) exit = failure.exit;
       continue;

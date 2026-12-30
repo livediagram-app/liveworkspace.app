@@ -385,30 +385,3 @@ export function selfLabelled(el: BoxedElement): boolean {
     el.shape === 'hub'
   );
 }
-
-// Whether an export prints the element's label as the ordinary centred, wrapped label: not a table,
-// stroke, path, code block, legend or checklist (each draws its own), nor a self-labelled shape.
-export function drawsStandardLabel(el: BoxedElement): boolean {
-  if (el.type === 'table' || el.type === 'freehand' || el.type === 'path') return false;
-  if (
-    el.type === 'shape' &&
-    (el.shape === 'code-block' ||
-      el.shape === 'legend' ||
-      el.shape === 'checklist' ||
-      el.shape === 'tab-window' ||
-      el.shape === 'instance')
-  )
-    return false;
-  return !selfLabelled(el);
-}
-
-// The room the ordinary label wraps in: the width it may run to and the height between its padding,
-// exactly as `describeBoxedExport` lays the label out (a page's body starts under its masthead).
-export function labelRoom(el: BoxedElement): { width: number; height: number } {
-  const pad = PADDING_PX[el.padding ?? defaultPadding(el)];
-  const body = labelBodyInset(el);
-  const bodyTop =
-    el.type === 'shape' && el.shape === 'page' ? pageBodyTop(el, pad) : el.y + body.top;
-  const bodyBottom = el.y + el.height - body.bottom;
-  return { width: labelMaxWidth(el, pad), height: bodyBottom - pad - (bodyTop + pad) };
-}

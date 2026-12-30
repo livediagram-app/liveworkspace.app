@@ -76,7 +76,7 @@ export const DIAGRAMMING_ALTERNATIVES: Alternative[] = [
       'Database schemas with keys and field-to-field relationships, sequence diagrams, Sankey flows, and an Isometric view that tilts an architecture diagram into 3D blocks for a deck.',
       'Bring your diagrams with you: .drawio files import page by page, whole folders import as canvases, and draw.io libraries become shape libraries.',
       'Charts, icons, freehand sketching, comments and a slide-deck Presentation mode, all built in.',
-      'Free and MIT-licensed, with every feature on the free plan.',
+      'Free and MIT-licensed, with almost every feature on the free plan.',
       DRAW_WITH_AI,
       COMPARE_VERSIONS,
     ],
@@ -99,7 +99,7 @@ export const DIAGRAMMING_ALTERNATIVES: Alternative[] = [
         heading: 'Sharing that fits the web',
         paragraphs: [
           'A livediagram canvas is a URL, not a file. Share links open instantly for anyone, need no account, and can be protected with a password or an expiry date. Any share link also embeds as an iframe that live-updates in your wiki or docs as the diagram changes, so embedded copies never go stale: an editor link embeds an editable canvas, and a participant or view-only link a read-only one.',
-          'When you do need a file, any tab exports as PNG, SVG, PDF or a portable JSON file, the explorer shows thumbnail previews so you can find the right canvas at a glance, and signed-in users can mirror their canvases to their own Google Drive.',
+          'When you do need a file, any tab exports as PNG, SVG, PDF or a portable JSON file, the explorer shows thumbnail previews so you can find the right canvas at a glance, and signed-in users can mirror their canvases to their own Google Drive with Pro.',
         ],
       },
       {
@@ -112,7 +112,7 @@ export const DIAGRAMMING_ALTERNATIVES: Alternative[] = [
     faqs: [
       {
         q: 'Is livediagram free like draw.io?',
-        a: 'Yes. Both are free, and both are open source. livediagram is MIT-licensed with a free hosted version at livediagram.app where every feature works.',
+        a: 'Yes. Both are free, and both are open source. livediagram is MIT-licensed with a free hosted version at livediagram.app where almost every feature works.',
       },
       {
         q: 'Can I import my .drawio files?',
@@ -168,7 +168,7 @@ export const DIAGRAMMING_ALTERNATIVES: Alternative[] = [
       'FigJam AI, for generating boards, sorting and summarising sticky notes.',
     ],
     usBest: [
-      'Free with no file limits and no seats needed: every feature works on the free plan.',
+      'Free with no file limits and no seats needed: almost every feature works on the free plan.',
       NO_ACCOUNT,
       `Structured diagrams that stay tidy: shapes and arrows that stay attached, alignment guides, ${THEME_COUNT} one-click themes and ${TEMPLATE_COUNT} templates.`,
       THREE_MODES,
@@ -189,7 +189,7 @@ export const DIAGRAMMING_ALTERNATIVES: Alternative[] = [
       {
         heading: 'A whiteboard without the seat',
         paragraphs: [
-          'FigJam is part of Figma, and that is its great strength for design teams: boards and design files share one home. For everyone else, it means accounts, a free plan with limits on shared files, and paid seats as the team grows. livediagram needs none of that. Anyone can open the editor and create a canvas without signing up, share a link, and work together in real time; a guest’s canvas stays in their browser until they press Share, which syncs it in one step. Every feature works on the free plan.',
+          'FigJam is part of Figma, and that is its great strength for design teams: boards and design files share one home. For everyone else, it means accounts, a free plan with limits on shared files, and paid seats as the team grows. livediagram needs none of that. Anyone can open the editor and create a canvas without signing up, share a link, and work together in real time; a guest’s canvas stays in their browser until they press Share, which syncs it in one step. Almost every feature works on the free plan.',
         ],
       },
       {
@@ -216,7 +216,7 @@ export const DIAGRAMMING_ALTERNATIVES: Alternative[] = [
     faqs: [
       {
         q: 'Is livediagram really free compared with FigJam?',
-        a: 'Yes. Every feature works on the free plan, with no file limits and no seats needed to edit. The code is MIT-licensed.',
+        a: 'Yes. Almost every feature works on the free plan, with no file limits and no seats needed to edit. The code is MIT-licensed.',
       },
       {
         q: 'Can I import my FigJam boards?',
@@ -277,7 +277,7 @@ export const DIAGRAMMING_ALTERNATIVES: Alternative[] = [
       'Enterprise admin, security and compliance controls.',
     ],
     usBest: [
-      'Free with no plan limits on documents or shapes, and every feature on the free plan.',
+      'Free with no plan limits on documents or shapes, and almost every feature on the free plan.',
       NO_ACCOUNT,
       `${TEMPLATE_COUNT} templates, from flowcharts, org charts and swimlanes to system and cloud architecture, database schemas and sequence, class and state diagrams.`,
       'Real-time multiplayer with live cursors, comments, assigned actions and a laser pointer for presenting.',
@@ -298,7 +298,7 @@ export const DIAGRAMMING_ALTERNATIVES: Alternative[] = [
       {
         heading: 'Free without the caps',
         paragraphs: [
-          'Lucidchart’s free plan is a real way to try it, but it caps how many documents you can edit and how many shapes each one holds, so a growing diagram soon meets a paywall. livediagram caps documents and shapes on no plan: there is no document or shape count to ration, and every feature works on the free plan. You do not even need an account to start.',
+          'Lucidchart’s free plan is a real way to try it, but it caps how many documents you can edit and how many shapes each one holds, so a growing diagram soon meets a paywall. livediagram caps documents and shapes on no plan: there is no document or shape count to ration, and almost every feature works on the free plan. You do not even need an account to start.',
         ],
       },
       {
@@ -325,7 +325,7 @@ export const DIAGRAMMING_ALTERNATIVES: Alternative[] = [
     faqs: [
       {
         q: 'Is livediagram a free alternative to Lucidchart?',
-        a: 'Yes. Every feature works on the free plan, with no plan limits on documents or shapes and no seats needed to edit. The code is MIT-licensed.',
+        a: 'Yes. Almost every feature works on the free plan, with no plan limits on documents or shapes and no seats needed to edit. The code is MIT-licensed.',
       },
       {
         q: 'Can I import my Lucidchart diagrams?',

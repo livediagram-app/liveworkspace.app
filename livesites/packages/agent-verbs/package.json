@@ -23,7 +23,6 @@
     "@livesites/design": "workspace:*",
     "@livesites/site-views": "workspace:*",
     "@livesites/edit-operations": "workspace:*",
-    "@livesites/page-lint": "workspace:*",
     "@livesites/templates": "workspace:*",
     "@liveworkspace/agent-verbs": "workspace:*",
     "@liveworkspace/api-client": "workspace:*",

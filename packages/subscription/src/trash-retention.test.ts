@@ -11,7 +11,7 @@ import {
 } from './trash-retention';
 import type { Entitlement } from './wire';
 
-// Work Tracker 1582: Free 7 days, Pro and Pro for Teams 30, the longest with Pro off and while a tier is not known.
+// Work Tracker 1582: Free 7 days, Pro 30, the longest with Pro off and while a tier is not known.
 
 const pro = (owner: OwnerScope): Entitlement => ({
   owner,
@@ -21,9 +21,9 @@ const pro = (owner: OwnerScope): Entitlement => ({
 });
 const team = (owner: OwnerScope): Entitlement => ({
   owner,
-  tier: 'team',
+  tier: 'pro',
   seats: 3,
-  limits: limitsFor('team', 3),
+  limits: limitsFor('pro', 3),
 });
 
 function clientOf(answers: Record<string, Entitlement | 'unknown' | Error>, enabled = true) {
@@ -38,7 +38,7 @@ function clientOf(answers: Record<string, Entitlement | 'unknown' | Error>, enab
 }
 
 describe('trashDaysOf', () => {
-  it('keeps 7 days on Free and 30 on Pro and Pro for Teams', () => {
+  it('keeps 7 days on Free and 30 on Pro, My Work and any other space', () => {
     expect(trashDaysOf(freeEntitlement('p:user_a'))).toBe(7);
     expect(trashDaysOf(pro('p:user_a'))).toBe(30);
     expect(trashDaysOf(team('t:team1'))).toBe(30);

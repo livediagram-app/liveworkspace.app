@@ -40,7 +40,7 @@ import {
   type CopiedRules,
 } from '@liveworkspace/automations/room';
 import { tabFolderColourOf } from '@liveworkspace/api-schema/tab-folder-colour';
-import { capStoredName } from '../names';
+import { capStoredName } from '@liveworkspace/api-kit/stored-name';
 
 // What the design knows of itself (design-schema.ts): its name, owner, team, provenance and creation intent. Null
 // until the design is started, by a create or by its first open with a grant (startDesign).

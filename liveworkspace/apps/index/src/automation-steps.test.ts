@@ -11,7 +11,7 @@ import { decodeJwt } from 'jose';
 import { describe, expect, it } from 'vitest';
 import { countStep } from './automation-steps';
 import { noticePeople } from './automation-step-notices';
-import { body, call, h, makeItem, person, useHarness } from './test-support';
+import { body, call, h, makeItem, person, useHarness, toApps } from './test-support';
 
 useHarness();
 
@@ -123,7 +123,7 @@ describe('a step in another app', () => {
       code: 'no_access',
       reason: '',
     });
-    expect(h.appCalls).toEqual([]);
+    expect(toApps()).toEqual([]);
     expect(await answered(plan.id, pushOf(tab('missing-item')))).toMatchObject({
       code: 'no_access',
     });
@@ -154,7 +154,7 @@ describe('a step in another app', () => {
         pushOf(tab(doc.id), { chain: { id: 'c', hops: 3, rules: ['a', 'b', 'c'] } }),
       ),
     ).toMatchObject({ code: 'chain_long' });
-    expect(h.appCalls).toEqual([]);
+    expect(toApps()).toEqual([]);
   });
 
   it(`refuses past the author’s ${CROSS_APP_AUTHOR_DAY_MAX} a day, counted across apps`, async () => {

@@ -1,120 +1,77 @@
 import { describe, expect, it } from 'vitest';
-import { atLeast, find, mentionsAll, pagesOf, runChecks } from './checks.mjs';
-import { parseTabHeader } from './snapshot.mjs';
-
-const text = (id: string, label: string) => ({
-  id,
-  type: 'text',
-  label,
-  x: 0,
-  y: 0,
-  width: 100,
-  height: 40,
-});
+import { SITE_TEMPLATES, buildSiteFromTemplate } from '@livesites/templates/site';
+import { siteViewOf } from '@livesites/agent-verbs';
+import { atLeast, mentionsAll, pagesOf, placedPictures, runChecks } from './checks.mjs';
 
 const screens = {
   sites: [
     {
       id: 'd1',
-      name: 'Coffee app',
-      tabs: [
-        {
-          id: 't1',
-          name: 'Onboarding',
-          elements: [
-            text('a', 'Welcome'),
-            text('b', 'Pick your roast'),
-            {
-              id: 'c',
-              type: 'shape',
-              shape: 'square',
-              label: 'Sign up',
-              x: 0,
-              y: 60,
-              width: 120,
-              height: 40,
-            },
-          ],
-        },
+      name: 'Coffee',
+      view: 'site "Coffee": 1 page, 1 section\npage 1 p1 / "Welcome" (home)\n  1 s1 hero-split "Pick your roast"',
+      pages: [
+        'page 1 p1 / "Welcome" (home)\n  n1 image [src /api/images/shot-1?d=d1]\n  n2 text "Sign up"',
       ],
     },
   ],
 };
 
 describe('readers', () => {
-  it('finds the elements whose words match', () => {
-    expect(find(screens, /roast/i).map((e: { id: string }) => e.id)).toEqual(['b']);
-  });
-
   it('names what is missing, and counts against a floor', () => {
     expect(mentionsAll(screens, [/welcome/i, /payment/i])).toEqual({
       pass: false,
       detail: 'missing: payment',
     });
     expect(mentionsAll(screens, [/coffee/i, /sign up/i]).pass).toBe(true);
-    expect(atLeast(5, 3, 'screens')).toEqual({ pass: false, detail: '3 screens, wanted 5+' });
+    expect(atLeast(5, 3, 'pages')).toEqual({ pass: false, detail: '3 pages, wanted 5+' });
+  });
+
+  it('finds the gallery pictures the pages place', () => {
+    expect([...placedPictures(screens)]).toEqual(['shot-1']);
+    expect(placedPictures({ sites: [] }).size).toBe(0);
   });
 });
 
 describe('pagesOf', () => {
-  it('reads every kind of page line', () => {
-    const pages = [
-      'page 1 page-1 · wireframe iPhone · at -960,-540 1920x1080 · 3 elements',
-      'page 2 "Tip 2" page-99 · blank A4 · at 636,-540 794x1123 · 16 elements',
-      'page 3 "Badge" page-3 · logo 1024 x 1024 · at -512,-512 1024x1024 · background #fdf3e3 · 5 elements',
-    ].join('\n');
-    const snap = { sites: [{ id: 'd', tabs: [{ id: 't', elements: [], pages }] }] };
-    expect(pagesOf(snap)).toEqual([
+  it('reads each page line and its sections', () => {
+    expect(pagesOf(screens)).toEqual([
       {
-        tabId: 't',
+        siteId: 'd1',
         n: 1,
-        name: null,
-        kind: 'wireframe',
-        format: 'iPhone',
-        x: -960,
-        y: -540,
-        width: 1920,
-        height: 1080,
-        elements: 3,
-      },
-      {
-        tabId: 't',
-        n: 2,
-        name: 'Tip 2',
-        kind: 'blank',
-        format: 'A4',
-        x: 636,
-        y: -540,
-        width: 794,
-        height: 1123,
-        elements: 16,
-      },
-      {
-        tabId: 't',
-        n: 3,
-        name: 'Badge',
-        kind: 'logo',
-        format: '1024 x 1024',
-        x: -512,
-        y: -512,
-        width: 1024,
-        height: 1024,
-        elements: 5,
+        id: 'p1',
+        route: '/',
+        title: 'Welcome',
+        sections: [{ id: 's1', variant: 'hero-split' }],
       },
     ]);
   });
-});
 
-describe('parseTabHeader', () => {
-  it('reads a tab’s pages', () => {
-    expect(
-      parseTabHeader(
-        'tab 3be5 "Flow" · 53 elements: 53 boxes · 6 pages: 5 wireframe, 1 logo (view pages) · rev 5',
-      ),
-    ).toEqual({
-      pageCount: 6,
-      pageKinds: { wireframe: 5, logo: 1 },
-    });
+  // Against the view the tools really answer, so a change to its lines fails here rather than in a round.
+  it('reads the site view as the tools print it', async () => {
+    const site = buildSiteFromTemplate(SITE_TEMPLATES[0]);
+    const api = {
+      json: async () => ({
+        state: 'off',
+        address: null,
+        changes: null,
+        can: { publish: true, manage: true, signedIn: true },
+      }),
+      text: async () => ({ body: '', etag: null }),
+    } as never;
+    const read = await siteViewOf(
+      api,
+      'd1',
+      { id: 't1', name: 'T', orderIndex: 0, rev: 1, elements: [], site } as never,
+      { budget: 50_000 },
+    );
+    expect(read.ok).toBe(true);
+    const pages = pagesOf({ sites: [{ id: 'd1', view: read.ok ? read.text : '' }] });
+    expect(pages.map((p) => [p.id, p.route, p.title])).toEqual(
+      site.pages.map((p) => [p.id, p.route, p.title]),
+    );
+    expect(pages.flatMap((p) => p.sections.map((s) => s.id)).length).toBe(
+      site.sections.filter((s) => site.pages.some((p) => p.id === s.pageId)).length,
+    );
   });
 });
 

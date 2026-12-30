@@ -12,76 +12,44 @@ function asRegex(word) {
 
 // ---- what was made ---------------------------------------------------------------------------------------------
 
-export function tabsOf(snap) {
-  return (snap.sites ?? []).flatMap((d) => (d.tabs ?? []).map((t) => ({ ...t, siteId: d.id })));
-}
-
-export function elementsOf(snap) {
-  return tabsOf(snap).flatMap((t) => t.elements.map((e) => ({ ...e, tabId: t.id })));
-}
-
-// Every piece of words an element carries: a label, a sticky's or a text's text, a table's cells, a code block.
-export function wordsOf(el) {
-  const parts = [el.label, el.text, el.title, el.note, el.name, el.subtitle];
-  if (Array.isArray(el.rows)) parts.push(...el.rows.flat(2));
-  if (Array.isArray(el.columns))
-    parts.push(...el.columns.map((c) => (typeof c === 'string' ? c : c?.name)));
-  if (Array.isArray(el.attributes))
-    parts.push(...el.attributes.map((a) => (typeof a === 'string' ? a : a?.name)));
-  if (Array.isArray(el.data)) parts.push(...el.data.map((d) => d?.label ?? d?.name));
-  if (Array.isArray(el.pieSlices)) parts.push(...el.pieSlices.map((d) => d?.label));
-  if (Array.isArray(el.lineCategories)) parts.push(...el.lineCategories);
-  if (Array.isArray(el.lineSeries)) parts.push(...el.lineSeries.map((d) => d?.name));
-  return parts.filter((p) => typeof p === 'string' && p.trim()).join(' ');
-}
-
-// The elements whose words match.
-export function find(snap, word) {
-  const re = asRegex(word);
-  return elementsOf(snap).filter((e) => re.test(wordsOf(e)));
-}
-
-// A tab's pages, from its pages view: `page 2 "Tip 2" page-99 · wireframe iPhone · at … · 16 elements`.
-// A page line's rectangle on the canvas: `at -960,-540 1920x1080`.
-function rectOf(line) {
-  const r = / · at (-?[\d.]+),(-?[\d.]+) ([\d.]+)x([\d.]+)/.exec(line);
-  return r ? { x: Number(r[1]), y: Number(r[2]), width: Number(r[3]), height: Number(r[4]) } : {};
-}
-
+// Every page of the sites made, from the site view: `page 2 p2 /menu "Menu" (nav off)`, then one line a section.
 export function pagesOf(snap) {
   const out = [];
-  for (const t of tabsOf(snap)) {
-    for (const line of (t.pages ?? '').split('\n')) {
-      const m =
-        /^page (\d+)(?: "([^"]*)")? \S+ · ([\w-]+) ([^·]+?) · at .*?· (\d+) elements?$/.exec(line);
-      if (m)
+  for (const site of snap.sites ?? []) {
+    for (const line of (site.view ?? '').split('\n')) {
+      const page = /^page (\d+) (\S+) (\S+) ("(?:[^"\\]|\\.)*")/.exec(line);
+      if (page)
         out.push({
-          tabId: t.id,
-          n: Number(m[1]),
-          name: m[2] ?? null,
-          kind: m[3],
-          format: m[4].trim(),
-          ...rectOf(line),
-          elements: m[5] === undefined ? null : Number(m[5]),
+          siteId: site.id,
+          n: Number(page[1]),
+          id: page[2],
+          route: page[3],
+          title: JSON.parse(page[4]),
+          sections: [],
         });
+      const section = /^ {2}\d+ (\S+) ([\w-]+)/.exec(line);
+      if (section && out.length) out.at(-1).sections.push({ id: section[1], variant: section[2] });
     }
   }
   return out;
 }
 
+// The gallery pictures the pages place, by id: `src /api/images/<id>?d=<site>` on a node line.
+export function placedPictures(snap) {
+  const text = (snap.sites ?? []).flatMap((s) => s.pages ?? []).join('\n');
+  return new Set([...text.matchAll(/\/api\/images\/([\w-]+)/g)].map((m) => m[1]));
+}
+
 // ---- everything as text ---------------------------------------------------------------------------------------
 
-// One lowercase string of every word the run made, wherever it sits (elements, pages).
+// One lowercase string of every word the run made: the sites' names, their views and each page's nodes.
 function allText(snap) {
-  const out = [];
-  for (const d of snap.sites ?? []) {
-    out.push(d.name);
-    for (const t of d.tabs ?? []) {
-      out.push(t.name, ...t.elements.map(wordsOf));
-      if (t.pages) out.push(t.pages);
-    }
-  }
-  return lc(out.filter(Boolean).join('\n'));
+  return lc(
+    (snap.sites ?? [])
+      .flatMap((s) => [s.name, s.view, ...(s.pages ?? [])])
+      .filter(Boolean)
+      .join('\n'),
+  );
 }
 
 // ---- checks with a reason --------------------------------------------------------------------------------------

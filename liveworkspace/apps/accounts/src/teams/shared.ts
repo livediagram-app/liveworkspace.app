@@ -6,10 +6,8 @@ import { type TeamEventType, type TeamEvent, eventStatement } from '../index-eve
 
 // Longer names are cut to this, like account names.
 export const TEAM_NAME_MAX_LENGTH = 80;
-// Teams one account can be in: the access token carries them all (teamsClaim), so this bounds it.
+// Teams one account can be in, its own My Work aside: the access token carries them all (teamsClaim), so this bounds it.
 export const MAX_TEAMS_PER_ACCOUNT = 50;
-// Members and open invitations in one team.
-export const MAX_MEMBERS_PER_TEAM = 200;
 // The free-text organisation line under a team's name.
 export const ORGANISATION_MAX_LENGTH = 80;
 // How long a join link works once an admin turns it on (or makes a new one).

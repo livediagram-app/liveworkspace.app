@@ -13,11 +13,20 @@
 // counts.
 
 import { SIGNUP_CHANNELS } from '@liveworkspace/attribution';
+import { SIGN_IN_METHOD_TOKENS } from '@liveworkspace/auth-client/sign-in-methods';
 import { WALKTHROUGH_LIMITS } from '../_shared/snapshot-walkthrough-metrics';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
-import { EXPLORER_TELEMETRY_EVENTS, HOME_FRAME_PICKS } from '@liveworkspace/telemetry';
-import { platformComputedEmitters } from '../platform-emitters';
+import {
+  EXPLORER_TELEMETRY_EVENTS,
+  HOME_FRAME_PICKS,
+  VISITOR_KINDS,
+} from '@liveworkspace/telemetry';
+import {
+  platformComputedEmitters,
+  SHARED_CLI_EMITTER,
+  SHARED_MCP_EMITTER,
+} from '../platform-emitters';
 import { PAGES_FILTERS, RECENT_FILTERS } from './sidebar-view-tokens';
 import {
   LEVEL_TELEMETRY_TYPE,
@@ -191,6 +200,13 @@ export const COMPUTED_EMITTERS: Record<string, ComputedValues> = {
   // Where a sign-up came from (liveworkspace/docs/specs/008-telemetry/telemetry.md "Where sign-ups come from"): the
   // channel of the browser's first touch, one of the closed list in @liveworkspace/attribution.
   'apps/api/src/auth/session-telemetry.ts Session·Attributed': { values: SIGNUP_CHANNELS },
+  // How they signed in, and whether a new visitor is likely a person ("How people sign in" and "Likely real and
+  // likely bots" there): each kind of its one shared list.
+  'apps/api/src/auth/session-telemetry.ts Session·SignedUpWith': { values: SIGN_IN_METHOD_TOKENS },
+  'apps/api/src/auth/session-telemetry.ts Session·SignedInWith': { values: SIGN_IN_METHOD_TOKENS },
+  'apps/editor/lib/local-identity.ts Participant·Judged': {
+    values: VISITOR_KINDS.map((k) => k.token),
+  },
   ...platformComputedEmitters(isValidTelemetryEvent),
   // The api worker.
   'apps/api/src/email/client.ts Email·Sent': { values: EMAIL_KINDS },
@@ -221,16 +237,16 @@ export const COMPUTED_EMITTERS: Record<string, ComputedValues> = {
     open: 'Internal.<Method>.<Route>, the route the worker was serving',
   },
 
-  // The CLI (apps/cli).
-  'apps/cli/src/telemetry.ts Cli·Used': { values: CLI_VERBS },
-  'apps/cli/src/telemetry.ts Error·Api': {
+  // The CLI (apps/cli, over the shared run).
+  [`${SHARED_CLI_EMITTER} Cli·Used`]: { values: CLI_VERBS },
+  [`${SHARED_CLI_EMITTER} Error·Api`]: {
     values: ['Http503.TabView', 'Internal.DocumentLs'],
     open: 'a status or Internal, plus the command that failed',
   },
 
   // The MCP worker.
   'apps/mcp/src/tool-annotations.ts Mcp·Used': { values: MCP_TOOLS },
-  'apps/mcp/src/api.ts Error·Api': {
+  [`${SHARED_MCP_EMITTER} Error·Api`]: {
     values: ['Http503.CreateDocument', 'Internal.ReadDocument'],
     open: 'a status or Internal, plus the tool that failed',
   },

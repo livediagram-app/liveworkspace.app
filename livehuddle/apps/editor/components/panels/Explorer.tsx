@@ -30,7 +30,7 @@ import { useAppNavigation } from '@liveworkspace/workbench/hooks/navigation/useA
 import { getSessionSharePassword } from '@/lib/api-client';
 import { indexClient } from '@liveworkspace/workbench/lib/index-client';
 import { explorerTeamsHost } from '@liveworkspace/workbench/lib/explorer-teams-host';
-import { itemHref, newDocumentHref, shareUrl, useTokenTeams } from '@/lib/explorer-host';
+import { itemHref, openNewDocument, shareUrl, useTokenTeams } from '@/lib/explorer-host';
 import { API_BASE } from '@/lib/api-client';
 import { explorerShareHost } from '@/lib/explorer-share-host';
 import { explorerCommunity } from '@/lib/explorer-community-host';
@@ -200,7 +200,7 @@ function ExplorerImpl({
           onCreate={(placement, _app, variant) =>
             onNewDocument && !variant && !placement.folderId && !placement.teamId
               ? onNewDocument()
-              : go(newDocumentHref(placement, variant))
+              : openNewDocument(placement, variant)
           }
           // The whole Explorer, on this address (@liveworkspace/workbench/lib/explorer-href.ts), on the same view. A full load: the editor
           // serves no /explorer page; the router answers it with liveworkspace's.

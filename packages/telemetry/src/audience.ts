@@ -10,6 +10,7 @@
 //
 // The summary folds them in the same pass as everything else (summary.ts), so they cost no query.
 
+import { emptyAudienceSplits, type TelemetryAudienceSplits } from './audience-splits';
 import { isTelemetrySender, type TelemetrySender } from './apps';
 
 export const TELEMETRY_AUDIENCE_KEYS = [
@@ -32,6 +33,8 @@ export type TelemetryAudience<W extends string = string> = {
   // Each window's numbers per app, and the same span just before it, for the trend arrows.
   windows: Record<W, Partial<Record<TelemetrySender, TelemetryAudienceCounts>>>;
   previousWindows: Record<W, Partial<Record<TelemetrySender, TelemetryAudienceCounts>>>;
+  // Some of these numbers split into kinds (audience-splits.ts). Optional, so an answer from before it still parses.
+  splits?: TelemetryAudienceSplits<W>;
 };
 
 // The events, by category, action and type ('' for none). A type the table doesn't name is not an audience event:
@@ -80,6 +83,7 @@ export function emptyAudience<W extends string>(
     ),
     windows: perWindow(),
     previousWindows: perWindow(),
+    splits: emptyAudienceSplits(windowKeys),
   };
 }
 

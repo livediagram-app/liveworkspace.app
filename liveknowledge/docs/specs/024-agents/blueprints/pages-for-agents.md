@@ -18,7 +18,7 @@ function and a test here; nothing here adds design.
 | Markdown in / out | `articleFromMarkdown(text, current?)`, `articleToMarkdown(flow)`, `articleWordCount`, `articleTitleOf`, `ARTICLE_MARKDOWN_MAX`                                                                | `../packages/article/src/article-markdown-io.ts`                                                     |
 | paste reading     | `parseMarkdownBlocks`, `parseInline`, `looksLikeMarkdown`, `plainTextBlocks` (moved); marks read by `readInlineRuns`                                                                          | `../packages/article/src/article-markdown.ts`, `article-inline-reader.ts`                            |
 | layout build      | `buildPageLayout(layout, page)` (moved)                                                                                                                                                       | `packages/templates/src/page-layout-build.ts`                                                        |
-| page paint        | `withBackgroundPatch`, `sameFill`, `PAGE_GRADIENT_ANGLE` (moved)                                                                                                                              | `packages/document/src/page-paint.ts`                                                                |
+| page paint        | `withBackgroundPatch`, `sameFill`, `PAGE_GRADIENT_ANGLE` (moved)                                                                                                                              | `../packages/document-model/src/page-paint.ts`                                                       |
 | summaries         | `pageSummaries`, `articleSummaries`, `describeBackground`                                                                                                                                     | `packages/api-schema/src/pages-summary.ts`                                                           |
 | article frames    | `tabArticleOps(before, after, { agent })`, `ARTICLE_FRAME_CHARS` (moved)                                                                                                                      | `packages/api-schema/src/article-frames.ts`                                                          |
 | submit            | `submitPages`, `pagesRoomOps`                                                                                                                                                                 | `apps/api/src/changesets/pages.ts`                                                                   |
@@ -29,7 +29,7 @@ function and a test here; nothing here adds design.
 | verbs             | `changePages`, `writeArticle`, `readArticle`, `pagesTabOf`                                                                                                                                    | `packages/agent-verbs/src/pages/pages-calls.ts`                                                      |
 | MCP tools         | `change_pages`, `write_article` (`mcpChangePages`, `mcpWriteArticle`)                                                                                                                         | `packages/agent-verbs/src/mcp/pages-schema.ts`, `apps/mcp/src/pages-tools.ts`                        |
 | CLI verbs         | `page.ls`, `page.set`, `article.get`, `article.set` (`pagesVerbs`)                                                                                                                            | `packages/agent-verbs/src/verbs/pages.ts`                                                            |
-| view              | `pages` in `TAB_VIEW_NAMES`, rendered by `pagesView`                                                                                                                                          | `packages/document-views/src/pages.ts`                                                               |
+| view              | `pages` in `TAB_VIEW_NAMES`, rendered by `pagesView`                                                                                                                                          | `../packages/document-views/src/document/pages.ts`                                                   |
 
 Banned synonyms: "document" for an article, "slide deck" for a tab of slides (it is a tab of slide pages),
 "template" for a layout.
@@ -44,7 +44,7 @@ Banned synonyms: "document" for an article, "slide deck" for a tab of slides (it
 2. `buildPageLayout` now lives in `packages/templates/src/page-layout-build.ts`; the editor's callers import it
    from `@liveknowledge/templates`.
 3. `withBackgroundPatch`, `sameFill` and `PAGE_GRADIENT_ANGLE` now live in
-   `packages/document/src/page-paint.ts`; the editor's paint module re-exports them and keeps only what
+   `../packages/document-model/src/page-paint.ts`; the editor's paint module re-exports them and keeps only what
    draws.
 4. The tab transforms inside `apps/editor/hooks/editor/page-edits.ts` became pure functions in
    `packages/document/src/pages-edits.ts`. Each takes the tab and answers `{ tab } | { refused: PageEditRefusal }`
@@ -329,26 +329,26 @@ pageNumbers? }`, behaviour `destructive`, output as `change_pages` plus `article
 
 ## Testing
 
-| Spec rule                                       | Test                                                                                    |
-| ----------------------------------------------- | --------------------------------------------------------------------------------------- |
-| Request read strictly, each refusal by name     | `packages/edit-operations/src/pages/parse.test.ts`                                      |
-| Which tab, switch, locked tab                   | `packages/edit-operations/src/pages/page-changes.test.ts` "which tab"                   |
-| Naming a page (id, place, name, order)          | `page-changes.test.ts` "naming a page", `summary.test.ts`                               |
-| Each change and each refusal, the fresh tab     | `page-changes.test.ts`                                                                  |
-| Pure edits match the editor                     | `packages/document/src/pages-edits.test.ts`, the editor's own page-edit tests           |
-| One kind a tab (`kind_not_offered`)             | `pages-edits.test.ts`, `page-changes.test.ts`, `article-write.test.ts` "one kind a tab" |
-| Article resolution, new, append, style, limits  | `packages/edit-operations/src/pages/article-write.test.ts`                              |
-| Front matter, zones, page breaks, escapes, trip | `../packages/article/src/article-markdown-io.test.ts`                                   |
-| Grow for an absent writer                       | `packages/document/src/article-pages.test.ts`, `room-op-apply.test.ts` (the agent mark) |
-| Route gate, write, changeset, relay, refusals   | `apps/api/src/routes/tab-pages-route.test.ts`                                           |
-| Held paragraphs: which writes meet which holds  | `apps/api/src/changesets/held-paragraphs.test.ts`                                       |
-| Held paragraphs: refused whole, token only      | `apps/api/src/routes/tab-pages-route.test.ts` "held paragraphs"                         |
-| `article set --wait-held`                       | `packages/agent-verbs/src/verbs/pages.test.ts` "wait-held"                              |
-| The `pages` view and header                     | `packages/document-views/src/pages.test.ts`, `render-view.test.ts`                      |
-| Tools, parity, output schema                    | `apps/mcp/src/pages-tools.test.ts`, `verb-parity.test.ts`, `output-schema.test.ts`      |
-| Which tab (verbs), CLI verbs                    | `packages/agent-verbs/src/verbs/pages.test.ts`                                          |
-| Icon ids                                        | `packages/edit-operations/src/fields.test.ts`, `../packages/icons/src/search.test.ts`   |
-| Performance                                     | `page-changes.test.ts` "worst case", `article-markdown-io.test.ts` "worst case"         |
+| Spec rule                                       | Test                                                                                              |
+| ----------------------------------------------- | ------------------------------------------------------------------------------------------------- |
+| Request read strictly, each refusal by name     | `packages/edit-operations/src/pages/parse.test.ts`                                                |
+| Which tab, switch, locked tab                   | `packages/edit-operations/src/pages/page-changes.test.ts` "which tab"                             |
+| Naming a page (id, place, name, order)          | `page-changes.test.ts` "naming a page", `summary.test.ts`                                         |
+| Each change and each refusal, the fresh tab     | `page-changes.test.ts`                                                                            |
+| Pure edits match the editor                     | `packages/document/src/pages-edits.test.ts`, the editor's own page-edit tests                     |
+| One kind a tab (`kind_not_offered`)             | `pages-edits.test.ts`, `page-changes.test.ts`, `article-write.test.ts` "one kind a tab"           |
+| Article resolution, new, append, style, limits  | `packages/edit-operations/src/pages/article-write.test.ts`                                        |
+| Front matter, zones, page breaks, escapes, trip | `../packages/article/src/article-markdown-io.test.ts`                                             |
+| Grow for an absent writer                       | `packages/document/src/article-pages.test.ts`, `room-op-apply.test.ts` (the agent mark)           |
+| Route gate, write, changeset, relay, refusals   | `apps/api/src/routes/tab-pages-route.test.ts`                                                     |
+| Held paragraphs: which writes meet which holds  | `apps/api/src/changesets/held-paragraphs.test.ts`                                                 |
+| Held paragraphs: refused whole, token only      | `apps/api/src/routes/tab-pages-route.test.ts` "held paragraphs"                                   |
+| `article set --wait-held`                       | `packages/agent-verbs/src/verbs/pages.test.ts` "wait-held"                                        |
+| The `pages` view and header                     | `packages/document-views/src/pages.test.ts`, `render-view.test.ts`                                |
+| Tools, parity, output schema                    | `apps/mcp/src/pages-tools.test.ts`, `verb-parity.test.ts`, `output-schema.test.ts`                |
+| Which tab (verbs), CLI verbs                    | `packages/agent-verbs/src/verbs/pages.test.ts`                                                    |
+| Icon ids                                        | `../packages/edit-operations/src/document/fields.test.ts`, `../packages/icons/src/search.test.ts` |
+| Performance                                     | `page-changes.test.ts` "worst case", `article-markdown-io.test.ts` "worst case"                   |
 
 Not unit tested: the route's stale retry and `tab_busy` (they follow the changeset submit's own, tested there).
 

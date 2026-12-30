@@ -12,7 +12,7 @@ import { nextOrderIndex } from '@liveworkspace/api-kit/tab-order';
 import { addTemplateTab as addItemTab } from '@liveworkspace/automations/room';
 import { upsertTab } from '../../db/tabs';
 import { MAX_TAB_BYTES, tabDataBytes } from '../../limits';
-import { capStoredName } from '../../names';
+import { capStoredName } from '@liveworkspace/api-kit/stored-name';
 import { compileSeededTabs } from '../../routes/document-seed';
 import type { DocumentEnv } from '../../types';
 import { connectedTabArrival } from '../connected-tab';

@@ -1,7 +1,5 @@
 // Embeds (docs/specs/009-elements/youtube-video.md, website-embed.md): the URL rules live in
-// @liveworkspace/model-core; livesites binds the one thing that is its own, the host Figma is told.
-import { createEmbedTargetFor } from '@liveworkspace/model-core/youtube';
-
+// @liveworkspace/model-core.
 export {
   EMBED_PROVIDERS,
   EMBED_PROVIDER_HINT,
@@ -12,5 +10,3 @@ export {
   type EmbedProvider,
   type EmbedTarget,
 } from '@liveworkspace/model-core/youtube';
-
-export const embedTargetFor = createEmbedTargetFor('livesites');

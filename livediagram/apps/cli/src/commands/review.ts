@@ -5,7 +5,7 @@
 
 import { hasConflictMarkers, parsePullFile, sha256 } from '@livediagram/repository-link';
 import { posix } from 'node:path';
-import { debugLog } from '../debug';
+import { debugLog } from '@liveworkspace/cli-kit/debug';
 import type { CliIo } from '../io';
 import {
   REVIEW_FILE_HEX,
@@ -25,6 +25,7 @@ import { changedMirrorPaths, fileAt, reviewRange } from '../link/review-git';
 import { reviewImages, type CommittedFile, type Placeholders } from '../link/review-images';
 import { reviewSvg, type ReviewMark } from '../link/review-picture';
 import { pictureLine, writePicture } from '../render/png';
+import { PRODUCT } from '../product';
 
 type PlaceholderOf = Placeholders extends ReadonlyMap<string, infer P> ? P : never;
 
@@ -53,7 +54,7 @@ const marksOf = (tab: TabReview, side: 'before' | 'after'): ReviewMark[] =>
       ];
 
 export async function linkReview(io: CliIo, input: ReviewInput): Promise<ReviewOutput> {
-  const log = debugLog(io, 'review');
+  const log = debugLog(io, PRODUCT, 'review');
   const range = await reviewRange(io, input.base, input.head);
   const paths = await changedMirrorPaths(io, range);
   log(`range ${range.base} ${range.head} files ${paths.length}`);

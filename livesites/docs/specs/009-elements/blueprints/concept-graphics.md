@@ -8,7 +8,6 @@ Derived from [Concept graphics](../concept-graphics.md). Defaults in [DEFAULTS.m
 | `../packages/element-model/src/web-components.ts`                             | `conceptRows` in `WebRows`; `withWebRows`, `appendWebRow`, `canAppendWebRow` |
 | `../packages/element-model/src/svg-render-concept.ts`                         | `svgConcept`: the headless body (rest frame)                                 |
 | `../packages/element-model/src/concept-timeline.ts`, `svg-render-timeline.ts` | The Timeline's `timelineLayout` and its export (`svgTimeline`)               |
-| `packages/design/src/element-normalise.ts`                                    | `railToTimeline`: a saved timeline rail's points into milestones             |
 | `packages/design/src/shape-variants.ts`                                       | `pyramid` + `funnel` / `inverted` variants                                   |
 | `../packages/workbench/src/lib/move-row.ts`                                   | `moveRow`, shared by the Rows editor and the stage bar                       |
 

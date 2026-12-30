@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { buildTemplateTab, TEMPLATES } from '@livedocuments/templates';
 import { applyEditOperations, parseEditOperations } from '@livedocuments/edit-operations';
-import { lint } from './fixtures/build';
+import { lint } from '@liveworkspace/diagram-lint/testing/document-build';
 
 // Templates are the editor's own drawings: none of them should draw an error.
 describe('templates', () => {

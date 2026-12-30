@@ -229,7 +229,7 @@ describe('Invites', () => {
 
   it('waits in the Inbox instead: counted on its row, listed above its rows', async () => {
     page({ kind: 'inbox' }, [invite()]);
-    expect(await screen.findByRole('region', { name: 'Team Invitations' })).toBeTruthy();
+    expect(await screen.findByRole('region', { name: 'Space Invitations' })).toBeTruthy();
     expect(screen.queryByRole('treeitem', { name: /^Invites/ })).toBeNull();
     expect(screen.getByRole('treeitem', { name: /^Inbox/ }).textContent).toMatch(/1/);
   });

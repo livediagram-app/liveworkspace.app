@@ -9,7 +9,7 @@ Scope, by file:
 | File                                                                          | Role                                                                                                             |
 | ----------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------- |
 | `../packages/element-model/src/quick-swatches.ts`                             | The seven swatches per role and theme, slot ids, hue names, slot lookup                                          |
-| `packages/document/src/colors.ts`                                             | `unpaintedShapeInk(surface)`: the theme default on the Default scheme; `supportsColours` admits `text`           |
+| `../packages/document-model/src/colors.ts`                                    | `unpaintedShapeInk(surface)`: the theme default on the Default scheme; `supportsColours` admits `text`           |
 | `packages/document/src/element-types.ts`, `arrow-types.ts`                    | `strokeSwatch` / `fillSwatch` on `ShapeElement`, `strokeSwatch` on `ArrowElement`, `textSwatch` on `TextElement` |
 | `packages/document/src/validate.ts`                                           | Rejects a swatch field that is not a slot                                                                        |
 | `../packages/element-model/src/quick-swatch-rederive.ts`                      | `rederiveQuickSwatches(el, theme)`: a bound colour re-read from its slot                                         |

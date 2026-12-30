@@ -42,7 +42,7 @@ an API token is refused (403).
 
 What is kept follows the plan's **owner's** tier, whoever takes the snapshot
 ([Snapshots](../../../../liveworkspace/docs/specs/014-snapshots/snapshots.md) "With Pro on"): the latest five, each for
-7 days, on Free; the latest 50 with no age limit on Pro and Pro for Teams. The owner is the index's grant's (the team
+7 days, on Free; the latest 50 with no age limit on Pro. The owner is the index's grant's (the team
 for a team's plan), and only a tier the subscription service confirmed is applied: an owner the grant does not name,
 or a service out of reach, drops nothing. With Pro off the latest five are kept, as always.
 

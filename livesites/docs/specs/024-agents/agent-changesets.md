@@ -1,80 +1,73 @@
 # Agent changesets
 
-**Status: built.** Closed livesites-app/livesites.app#343. Operations are the full
-[edit operations](edit-operations.md), in the line form or JSON, plus `replace`. Every answer carries the [lint](page-lint.md) of the tab it leaves.
+**Status: built.** Closed livesites-app/livesites.app#343.
 
-Every agent write to a tab is a **changeset**: one atomic write, applied by the api, sequenced by the site's
-room, shown live to everyone with the tab open, credited to the person whose token wrote it, and revertable as one
-unit. The whole-tab `PUT` stays the editor's own autosave path and nothing else's (see
+A **changeset** is one atomic write to a tab's elements, applied by the api, sequenced by the site's room, credited to
+the person whose token wrote it, and revertable as one unit. It was how an agent drew on a tab. A site is made of
+pages and sections now ([No drawn elements](site-for-agents.md#no-drawn-elements)), so nothing submits one any more:
+an agent's edits are [site changes](site-for-agents.md#change_site), which write the tab's `site` at its revision and
+no changeset. The whole-tab `PUT` stays the editor's own autosave path and nothing else's (see
 [Whole-tab saves and tab renames](#whole-tab-saves-and-tab-renames)).
 
-## Why
+## What still writes one
 
-Before changesets an agent wrote a tab with the editor's whole-tab `PUT` ([API app](../015-api/api.md), "The
-persistence boundary"). That write never reached the room, so:
+- **A restyle** (`style_site`, the CLI's `tab style`): the stored elements it recolours, if the tab has any
+  ([Restyling](site-for-agents.md#restyling-style_site)).
+- **A revert** of a recorded changeset.
 
-- **A person never saw the agent's edit** until they reloaded, and their next autosave of the tab, built from a copy
-  without it, erased it from the stored tab.
-- **An agent erased a person's edits.** The MCP's `update_site` read the tab, waited while the model thought,
-  then wrote the whole tab back over anything saved in between.
-- **A personal site had no room**, on the premise that it has one writer. An agent is a second writer.
+What agents wrote before is still recorded: listed, read, merged into saves and revertable while its record exists.
+`POST /api/sites/:id/tabs/:tabId/changesets` answers anyone who may edit the tab `400 elements_retired`, pointing at
+`change_site`.
 
 ## What a changeset is
 
-| Field        | Meaning                                                                                                         |
-| ------------ | --------------------------------------------------------------------------------------------------------------- |
-| `id`         | `cs_` and 10 base32 characters, minted by the api                                                               |
-| `siteId`     | The site                                                                                                        |
-| `tabId`      | The one tab it writes; a changeset never spans tabs                                                             |
-| `agent`      | The token id and the owner id; absent when a signed-in session writes                                           |
-| `summary`    | Optional, up to 80 characters, written by the agent ("add payment service"); shown in the toast and the history |
-| `body`       | Either ordered [edit operations](edit-operations.md), or one `replace` (a template or elements)                 |
-| `base`       | Optional: the tab revision the agent read, and a fingerprint of every element the operations target             |
-| `results`    | The result lines it printed, kept for `GET /api/sites/:id/changesets/:changesetId` and `changeset show`         |
-| `rev`        | The tab revision the changeset produced                                                                         |
-| `elementOps` | The `ElementOp`s it compiled to (`add`, `update`, `remove`, `reorder`), the unit the room and editors apply     |
-| `inverse`    | The element ops that undo it, computed from the before-images                                                   |
+| Field        | Meaning                                                                                                 |
+| ------------ | ------------------------------------------------------------------------------------------------------- |
+| `id`         | `cs_` and 10 base32 characters, minted by the api                                                       |
+| `siteId`     | The site                                                                                                |
+| `tabId`      | The one tab it writes; a changeset never spans tabs                                                     |
+| `agent`      | The token id and the owner id; absent when a signed-in session writes                                   |
+| `summary`    | Up to 80 characters, on one an agent submitted; none on a restyle or a revert                           |
+| `results`    | The result lines it printed, kept for `GET /api/sites/:id/changesets/:changesetId` and `changeset show` |
+| `rev`        | The tab revision the changeset produced                                                                 |
+| `elementOps` | The `ElementOp`s it holds (`add`, `update`, `remove`, `reorder`), the unit the room and editors apply   |
+| `inverse`    | The element ops that undo it, computed from the before-images                                           |
 
-- **Atomic.** Every operation lands or none does. A rejected changeset writes nothing and says why.
-- **One tab, one changeset.** A site has one tab: a `replace` on a tab id the site lacks makes that tab only when
-  the site has none yet (a fork-era design emptied by hand); otherwise it is refused 409 `one_tab`, "A livesites site
-  has one page tree in one tab; add a page with change_pages instead.", before anything is read or written. A
-  `replace`'s name names the tab it creates; on an existing tab it is ignored.
-- **A new site** is not a changeset: nothing else can hold it yet. `POST /api/sites` creates it, compiling
-  template tabs with the same engine.
+- **Atomic.** All of it lands or none does.
 - **A fingerprint** covers the element without its live multi-writer fields (`LIVE_ELEMENT_FIELDS`: comments,
   checklist ticks and the like), which people change through deltas that never conflict with an agent's
   edit.
 
 ## The tab revision
 
-Every tab carries `rev`, an integer that every write to it increments: an editor save, a changeset, a revert.
+Every tab carries `rev`, an integer that every write to it increments: an editor save, a site change, a restyle, a
+revert.
 Every tab read returns it (the `rev` field and an `ETag`). It is how an agent says what it read and how an editor
 says what it has seen.
 
 ## The write path
 
-1. **Submit.** `POST /api/sites/:id/tabs/:tabId/changesets` with the body and optional base. Any identity with
-   edit access to the tab may submit; only a token makes it an agent changeset. `?dryRun=1` runs steps 2 to 4 and
-   returns the plan without writing.
-2. **Check the base** (see [Conflicts](#conflicts)).
-3. **Check held elements** (see [Held elements](#held-elements)).
-4. **Compile.** The shared engine resolves selectors, applies the operations to the stored tab, normalises and lays
-   out what they touched ([Edit operations](edit-operations.md)), and validates the result with `isValidTab`.
-5. **Write** the tab with compare-and-swap on `rev`. A lost race repeats steps 2 to 5 once, then answers `409`.
-6. **Record** the changeset in `agent_changesets` (the site's own SQLite) with its element ops and inverse.
-7. **Relay** it to the submitting site's room as one sequenced `changeset` op. A relay failure is logged and
-   never fails the write: the store already holds it, and step 8 keeps it there.
-8. **Merge on save.** An editor's tab `PUT` carries `X-Changeset-Seen: <rev>`, the highest changeset revision it has
-   applied. The api re-applies every recorded changeset after that revision to the incoming tab before writing,
-   element by element:
-   - an element the changeset **added** and the save lacks is added back;
-   - an element the changeset **changed or removed** takes the changeset's version only when the save still holds
-     the element exactly as the changeset found it (its before-image fingerprint). A save holding anything else
-     changed it after, so the person's version stands. Taking the changeset's version keeps the save's live fields;
-   - a **reorder** is re-applied only when the save still holds those elements in the order the changeset found.
-     A save without the header (a bundle older than this spec) is treated as having seen nothing newer than
-     `CHANGESET_MERGE_WINDOW` ago.
+1. **Read** the tab at its revision, and make the change (the restyle's colours, or the recorded inverse).
+2. **Write** the tab with compare-and-swap on `rev`. A lost race repeats steps 1 and 2 once, then answers
+   `409 tab_busy`.
+3. **Record** the changeset in `agent_changesets` (the site's own SQLite) with its element ops and inverse, in the
+   same batch.
+4. **Relay** it to the site's room as one sequenced `changeset` op. A relay failure is logged and never fails the
+   write: the store already holds it, and the merge on save keeps it there.
+
+## Merge on save
+
+An editor's tab `PUT` carries `X-Changeset-Seen: <rev>`, the highest changeset revision it has applied. The api
+re-applies every recorded changeset after that revision to the incoming tab before writing, element by element:
+
+- an element the changeset **added** and the save lacks is added back;
+- an element the changeset **changed or removed** takes the changeset's version only when the save still holds the
+  element exactly as the changeset found it (its before-image fingerprint). A save holding anything else changed it
+  after, so the person's version stands. Taking the changeset's version keeps the save's live fields;
+- a **reorder** is re-applied only when the save still holds those elements in the order the changeset found.
+
+A save without the header (a bundle older than this spec) is treated as having seen nothing newer than
+`CHANGESET_MERGE_WINDOW` ago.
 
 Because the merge reads the stored record rather than the room, a changeset survives a dropped relay, a sleeping room and an
 editor that was offline when it landed.
@@ -98,7 +91,7 @@ drag previews stay for sites with an audience.
 
 ## Whole-tab saves and tab renames
 
-- A tab `PUT` presented with an API token is refused `405 use_changesets`, its message naming the changeset route.
+- A tab `PUT` presented with an API token is refused `405 use_changesets`, its message naming `change_site`.
   The CLI and the MCP server never do whole-tab saves.
 - A [workbench session](../013-workspace/workbench-embeds.md) is a person's editor, not a token: its saves are
   whole-tab `PUT`s, it writes no agent changesets, its selection holds as a person's does, and its Undo on a toast
@@ -112,33 +105,15 @@ drag previews stay for sites with an audience.
   their next tab reorder carries it rather than writing the old name back. An editor's rename is not relayed again;
   the editor sends it to the room itself.
 
-## Conflicts
-
-The api compares the changeset's base with the stored tab:
-
-| Situation                                                                          | Result                                                                     |
-| ---------------------------------------------------------------------------------- | -------------------------------------------------------------------------- |
-| No base                                                                            | Applied; targets must exist; the result carries the warning `no_base`      |
-| `rev` unchanged                                                                    | Applied                                                                    |
-| `rev` changed, every targeted fingerprint unchanged, every selector resolves alike | Applied on the current tab; the result says `rebased over <n> writes`      |
-| A targeted element changed or vanished, or a selector resolves differently         | `409 changeset_conflict`, nothing applied, each element as read and as now |
-| `strict: true` and `rev` changed                                                   | `412 stale_tab`, nothing applied                                           |
-
-Elements an operation only shifts to make room are not fingerprinted: a shift commutes with a person's move. When
-`rev` changed, a target the base has no fingerprint for (a base carrying only a revision, or a selector now
-matching another element) resolves differently. The api never holds what the agent read, so a conflict names each
-element by the fingerprint read and the element now; the CLI prints the as-read side from its own cache.
-
 ## Held elements
 
 An element a person has selected in an open editor is **held**: every element of their selection, when they may
-change the content (a Participant or an Editor). A Viewer's selection holds nothing: they cannot change what an
-agent would, so agents are never blocked by people only looking. An agent changeset whose operations target a held element is refused with `409 elements_held`, naming each
-held element and who holds it; nothing is applied. The agent resubmits without those operations, or after the
-person lets go. The CLI's `--wait-held <seconds>` retries for it.
+change the content (a Participant or an Editor). A Viewer's selection holds nothing. A token's revert of a changeset
+that touched a held element is refused with `409 elements_held`, naming each held element and who holds it; nothing is
+applied.
 
-- The agent's owner never holds against their own agent: their selection is what the `selected` selector reads.
-- People outrank agents, not each other: a changeset without a token (a person's revert) is never held.
+- The agent's owner never holds against their own agent.
+- People outrank agents, not each other: a person's revert is never held.
 
 The room's answer is the source; when the room cannot be reached, nothing counts as held and the api logs it.
 
@@ -192,24 +167,10 @@ The room's answer is the source; when the room cannot be reached, nothing counts
   while hovered or focused), or until dismissed; a newer burst from the same token replaces it. It is an information toast, so
   the "Show notifications" preference silences it; the reveal still shows.
 
-## The MCP server
-
-`update_site` submits changesets instead of tab `PUT`s ([MCP server](../015-api/mcp-server.md)).
-`update_site` in `ops` mode sends its ops as edit operations with a base, so the read-to-write gap no longer
-erases anything:
-
-- It takes an optional `rev`, the revision `read_site` returned; the fingerprints come from the tool's own read
-  at call time. A person's change between `read_site` and the call is overwritten only on the fields the ops
-  set.
-- `remove` is the edit operation `rm`: arrows pinned to the element go with it and are listed.
-- Coercing shapes is the engine's, for every front door.
-- `rename_site` takes no tab: a site's one tab is never renamed on its own.
-
 ## Limits
 
 | Constant                      | Value      | Why                                                                      |
 | ----------------------------- | ---------- | ------------------------------------------------------------------------ |
-| `CHANGESET_MAX_OPERATIONS`    | 500        | A full tab rebuild of a large page set fits; a runaway loop does not     |
 | `CHANGESET_RELAY_MAX_BYTES`   | 192 KiB    | Under the room's 256 KiB frame cap with room for metadata                |
 | `CHANGESET_MERGE_WINDOW`      | 10 minutes | Covers a pre-spec bundle until the new-version prompt reloads it         |
 | `CHANGESET_RETENTION_DAYS`    | 30         | Matches the Trash: an agent's work can be undone as long as a delete can |
@@ -219,13 +180,13 @@ erases anything:
 A changeset's element ops, inverse and result lines are stored beside its record, one row each, so only the tab
 cap bounds a changeset.
 
-Changesets count against the token's write rate limit ([Public API and API tokens](../015-api/public-api-and-tokens.md) §3.5).
+Restyles and reverts count against the token's write rate limit ([Public API and API tokens](../015-api/public-api-and-tokens.md) §3.5).
 
 ## Observability and telemetry
 
-- Logs: `[changeset] applied`, `[changeset] conflict`, `[changeset] held`, `[changeset] relay-failed`,
-  `[changeset] merged-on-save`, `[changeset] superseded-on-save`, `[changeset] reverted`, each with the site,
+- Logs: `[changeset] held`, `[changeset] relay-failed`, `[changeset] merged-on-save`,
+  `[changeset] superseded-on-save`, `[changeset] reverted`, each with the site,
   tab, changeset id and counts, never content.
-- Telemetry: category `Agent`, actions `Applied`, `Conflicted`, `Held`, `Reverted`, type the front door (`Mcp`,
-  `Cli`, `Api`, or `Editor` for the toast's Undo) ([Telemetry](../017-telemetry/telemetry.md)). The toast's Show
+- Telemetry: category `Agent`, actions `Applied` (a site change or a restyle) and `Reverted`, type the front door
+  (`Mcp`, `Cli`, `Api`, or `Editor` for the toast's Undo) ([Telemetry](../017-telemetry/telemetry.md)). The toast's Show
   tracks `Agent` / `Opened` / `Toast`.

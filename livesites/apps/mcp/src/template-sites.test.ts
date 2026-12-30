@@ -12,9 +12,7 @@ import { SITE_TEMPLATES, validSiteTemplateIds } from '@livesites/templates/site'
 
 // A template makes a site (docs/specs/015-api/mcp-server.md §4.3, docs/specs/030-site/section-library.md "The fork's
 // template kinds"): a site template's id its site, a fork kind the site it maps to or the Blank Site, never a
-// wireframe tab; elements beside one are refused before anything is made.
-
-const box = { id: 'pic', type: 'shape', x: 40, y: 40, width: 200, height: 100, label: 'Hello' };
+// wireframe tab.
 
 type Made = {
   tabs: {
@@ -24,8 +22,7 @@ type Made = {
   }[];
 };
 
-function harness(refuseAt = 0) {
-  const changesets: { path: string; body: Record<string, unknown> }[] = [];
+function harness() {
   const created: Made[] = [];
   const handlers: Record<string, (args: unknown, extra: unknown) => Promise<unknown>> = {};
   const server = {
@@ -39,16 +36,9 @@ function harness(refuseAt = 0) {
         const url = new URL(request.url);
         const path = url.pathname.replace(/^\/api/, '');
         if (path === '/events') return new Response(null, { status: 204 });
-        if (url.searchParams.get('view') === 'lint') return new Response('down', { status: 503 });
         if (request.method === 'POST' && path === '/sites') {
           created.push(await request.json<Made>());
           return Response.json({});
-        }
-        if (request.method === 'POST' && path.endsWith('/changesets')) {
-          changesets.push({ path, body: await request.json<Record<string, unknown>>() });
-          return changesets.length === refuseAt
-            ? Response.json({ error: 'nope' }, { status: 409 })
-            : Response.json({ changeset: { id: 'c1' }, text: 'ok' });
         }
         if (/\/sites\/[^/]+$/.test(path))
           return Response.json({ site: { id: 'd', tabs: [{ id: 't', name: 'T' }] } });
@@ -65,7 +55,7 @@ function harness(refuseAt = 0) {
       content?: { text?: string }[];
       structuredContent?: unknown;
     }>;
-  return { call, changesets, created };
+  return { call, created };
 }
 
 describe('create_site with a template', () => {
@@ -93,18 +83,6 @@ describe('create_site with a template', () => {
     expect(tab!.name).toBe('Home');
     expect(tab!.site?.pages).toHaveLength(1);
   });
-
-  it('refuses elements beside a template before anything is made', async () => {
-    const { call, changesets, created } = harness();
-    const result = await call('create_site', {
-      name: 'Design',
-      tabs: [{ name: 'T', template: 'wireframe-portfolio', elements: [box] }],
-    });
-    expect(result.isError).toBe(true);
-    expect(result.content![0]!.text).toContain('Tab "T": a template makes a site');
-    expect(created).toHaveLength(0);
-    expect(changesets).toHaveLength(0);
-  });
 });
 
 // docs/specs/015-api/mcp-server.md §4.5: the site templates, the fork's kinds no longer listed but still taken.
@@ -124,7 +102,7 @@ describe('list_templates', () => {
 
 describe('an unknown template', () => {
   it('is refused naming the closest site templates and every listed id', async () => {
-    const { call, changesets, created } = harness();
+    const { call, created } = harness();
     const near = await call('create_site', {
       name: 'Site',
       tabs: [{ name: 'Home', template: 'sourdough' }],
@@ -141,7 +119,6 @@ describe('an unknown template', () => {
     expect(made.content![0]!.text).toMatch(
       /^Tab "Home": Unknown template "zzzq"\. Templates: food-drink: bakery/,
     );
-    expect(changesets).toHaveLength(0);
     expect(created).toHaveLength(0);
   });
 });

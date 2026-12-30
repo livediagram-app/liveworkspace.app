@@ -14,6 +14,9 @@ export const QUESTION_TYPES = [
   'single',
   'multi',
   'rating',
+  // How likely someone is to recommend, 0 to 10 (0 an answer), and the five-point agree scale (nps.ts).
+  'nps',
+  'agree',
   'checkbox',
   // How long: hours and minutes, kept as whole minutes as a Duration field keeps them.
   'duration',
@@ -58,6 +61,8 @@ export const QUESTION_TYPE_NAMES: Readonly<Record<QuestionType, string>> = {
   single: 'Single Choice',
   multi: 'Multiple Choice',
   rating: 'Rating',
+  nps: 'NPS',
+  agree: 'Agree or Disagree',
   checkbox: 'Checkbox',
   duration: 'Duration',
   colour: 'Colour',
@@ -78,6 +83,8 @@ export const QUESTION_TYPE_TELEMETRY: Readonly<Record<QuestionType, string>> = {
   single: 'SingleChoice',
   multi: 'MultipleChoice',
   rating: 'Rating',
+  nps: 'Nps',
+  agree: 'AgreeDisagree',
   checkbox: 'Checkbox',
   duration: 'Duration',
   colour: 'Colour',
@@ -95,7 +102,7 @@ export interface FormQuestion {
   help?: string;
   required?: true;
   placeholder?: string;
-  // Single and Multiple Choice.
+  // Single and Multiple Choice; an Agree or Disagree's are always its five (AGREE_OPTIONS).
   options?: string[];
   other?: true;
   // Single Choice drawn as a dropdown whatever its length.
@@ -109,6 +116,7 @@ export interface FormQuestion {
   // Date Range: each end a date and time (docs/specs/030-forms/forms.md "Question types").
   withTime?: true;
   style?: 'stars' | 'numbers';
+  // The ends of a numbered Rating or an NPS.
   lowLabel?: string;
   highLabel?: string;
   // Checkbox: the words beside its box ("Tick if it applies" when absent, "Required" when required and absent).
@@ -127,8 +135,8 @@ export interface FormQuestion {
 }
 
 // When a section shows (docs/specs/030-forms/forms.md "Showing a section only sometimes"): an earlier Single Choice,
-// Multiple Choice or Checkbox question's answer is one of `anyOf` (a choice's options; a Checkbox's Ticked or Not
-// Ticked). A rule whose question is gone or no longer fits is broken, and the section shows.
+// Multiple Choice, Checkbox, NPS or Agree or Disagree question's answer is one of `anyOf` (a choice's options; a
+// Checkbox's Ticked or Not Ticked; an NPS's scores as digits, "0" to "10"). A rule whose question is gone or no longer fits is broken, and the section shows.
 export interface SectionRule {
   questionId: string;
   anyOf: string[];
@@ -213,6 +221,7 @@ export const STARTER_IDS = [
   'rsvp',
   'job-application',
   'contact',
+  'survey',
 ] as const;
 export type StarterId = (typeof STARTER_IDS)[number];
 

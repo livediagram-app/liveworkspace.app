@@ -1,5 +1,5 @@
 // The Trash (liveworkspace/docs/specs/004-index/one-explorer-contracts.md "How long the Trash keeps an item"): a
-// deleted item waits for as long as its space's owner's tier keeps it, 7 days on Free and 30 on Pro and Pro for Teams
+// deleted item waits for as long as its space's owner's tier keeps it, 7 days on Free and 30 on Pro
 // (Work Tracker 1582), and 30 for everyone with Pro off. The index stores each item's purge date as it goes in and
 // sends it as `purgeAt`; these helpers read that date, and fall back to 30 days for an item that has none (one
 // trashed before dates were stored, the Offline Mode Trash in a browser). Each product's api-schema adds what carries
@@ -9,7 +9,7 @@ import { DAY_MS } from './within-reach';
 
 /** What Free keeps. The tier's number lives in `@liveworkspace/subscription`'s limits (`trashDays`), read from here. */
 export const TRASH_DAYS_FREE = 7;
-/** What Pro and Pro for Teams keep. */
+/** What Pro keep. */
 export const TRASH_DAYS_PRO = 30;
 /** The longest any tier keeps: what every Trash keeps with Pro off, while a tier cannot be learnt, in the Offline
  *  Mode Trash, and for an item trashed before purge dates were stored. */

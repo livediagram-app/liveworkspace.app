@@ -6,13 +6,14 @@ import {
   textPxRangeFor,
   textSizeFields,
   withPickedTextSize,
-} from './label-text-scale';
-import { dropMalformedStyles } from './malformed-styles';
+} from '@liveworkspace/document-model/label-text-scale';
+import { dropMalformedStyles } from '@liveworkspace/document-model/malformed-styles';
 import { layOutPages, type Page } from './page';
 import { pageTurned } from './pages-edits';
-import { svgBoxed } from './svg-render';
+import { svgBoxed } from '@liveworkspace/document-model/svg-render';
 import { inlineIconMetrics } from '@liveworkspace/element-model/svg-render-inline-icon';
-import { elementValidationIssue, isValidElement, TEXT_SCALE_MAX, TEXT_SCALE_MIN } from './validate';
+import { TEXT_SCALE_MAX, TEXT_SCALE_MIN } from '@liveworkspace/document-model/validate';
+import { elementValidationIssue, isValidElement } from './validate';
 import type { Element, ShapeElement, StickyElement, Tab, TextElement } from './index';
 
 // docs/specs/007-editor/pages-mode.md "Sizes": a re-fit scales a shape's own label with its box

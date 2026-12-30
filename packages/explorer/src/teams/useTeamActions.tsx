@@ -15,6 +15,7 @@ import {
   type ReactNode,
   type RefObject,
 } from 'react';
+import { myWorkOwner } from '@liveworkspace/api-schema/my-work';
 import { ConfirmDialog } from '@liveworkspace/ui';
 import {
   teamErrorMessage,
@@ -57,6 +58,11 @@ type Asking =
   | null;
 
 export type TeamActions = {
+  /** Whether the space is someone's My Work (accounts.md "Sharing My Work"): the reader's `own`, or one they were added
+   *  to. It has no name, logo, organisation or Delete Team of its own, and its owner is always in it. */
+  myWork: 'own' | 'theirs' | null;
+  /** Whether a member is the owner of the My Work this is. */
+  isOwner: (m: TeamMember) => boolean;
   admin: boolean;
   rule: ReturnType<typeof lastAdmin>;
   me: TeamMember | undefined;
@@ -99,6 +105,8 @@ export function useTeamActions({
   const toast = useToast();
   const { team } = details;
   const admin = team.myRole === 'admin';
+  const owner = myWorkOwner(team.id);
+  const myWork = owner === null ? null : owner === viewerId ? 'own' : 'theirs';
   const rule = lastAdmin(details.members, team.myMemberId);
   const me = details.members.find((m) => m.id === team.myMemberId);
   // The dialog an ask opens, if the person may: Leave Team when they may leave, the rest for its admins.
@@ -106,7 +114,8 @@ export function useTeamActions({
     if (!ask) return null;
     if (ask === 'leave')
       return me && rule.canLeave ? { kind: 'remove', member: me, self: true } : null;
-    return admin ? { kind: ask } : null;
+    // A My Work is run on its People tab: nothing of it to edit, move or delete.
+    return admin && !myWork ? { kind: ask } : null;
   };
   const fromAskNow = useRef(fromAsk);
   useEffect(() => {
@@ -232,6 +241,7 @@ export function useTeamActions({
         memberName(removing.member, removing.self),
         team.name,
         rule.alone,
+        Boolean(myWork),
       )
     : null;
   const deleteWords = deleteCopy(team.name);
@@ -330,6 +340,8 @@ export function useTeamActions({
   );
 
   return {
+    myWork,
+    isOwner: (m) => owner !== null && m.userId === owner,
     admin,
     rule,
     me,
@@ -344,7 +356,7 @@ export function useTeamActions({
     askEdit: () => setAsking({ kind: 'edit' }),
     askLink: () => setAsking({ kind: 'link' }),
     askOrganisation: () => setAsking({ kind: 'organisation' }),
-    askLogo: admin && teams.host?.setTeamLogo ? () => setAsking({ kind: 'logo' }) : null,
+    askLogo: admin && !myWork && teams.host?.setTeamLogo ? () => setAsking({ kind: 'logo' }) : null,
     resend,
     inviteAgain,
     setLink,

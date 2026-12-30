@@ -89,10 +89,10 @@ describe('teamDriveCopy', () => {
     expect(teamDriveCopy(paused, { ...idle, error: 'E' }, NOW).problem?.failed).toBe(true);
   });
 
-  // Work Tracker 1973 (drive.md "Pro for Teams").
-  it('offers Pro for Teams in place of Connect, and words the plan’s pause with its folder kept', () => {
+  // Work Tracker 1973 (drive.md "Pro").
+  it('offers Pro in place of Connect, and words the plan’s pause with its folder kept', () => {
     const pro: TeamDriveRow = { kind: 'not_connected', included: false };
-    expect(text(pro)).toEqual(['pro', 'Pro for Teams', null]);
+    expect(text(pro)).toEqual(['pro', 'Pro', null]);
     expect(teamDriveNeedsPro(pro)).toBe(true);
     expect(teamDriveNeedsPro({ kind: 'not_connected', included: true })).toBe(false);
     expect(teamDriveNeedsPro({ kind: 'not_connected' })).toBe(false);
@@ -109,7 +109,7 @@ describe('teamDriveCopy', () => {
       canReconnect({ ...C, reason: 'plan', connectedBy: { id: 'u', name: 'Me', you: true } }),
     ).toBe(false);
     expect(teamDriveBusy(row({ reason: 'plan', lastSyncedAt: null }), idle)).toBe(false);
-    expect(teamDriveStatusOptions('pro').map((s) => s.text)).toEqual(['Pro for Teams']);
+    expect(teamDriveStatusOptions('pro').map((s) => s.text)).toEqual(['Pro']);
   });
 });
 

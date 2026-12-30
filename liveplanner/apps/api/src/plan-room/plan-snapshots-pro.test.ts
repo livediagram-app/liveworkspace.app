@@ -100,10 +100,10 @@ describe('plan snapshots with Pro', () => {
     });
   });
 
-  it('keeps fifty on a Pro for Teams team’s plan, whoever asks: the team’s tier, not the member’s', async () => {
+  it('keeps fifty on a Pro space’s plan, whoever asks: the space’s tier, not the member’s', async () => {
     const team = `team_plansnap${++serial}`;
     const member = account();
-    const { list, asked } = await arrange(true, { [`t:${team}`]: 'team' });
+    const { list, asked } = await arrange(true, { [`t:${team}`]: 'pro' });
     expect(await list({ owner: account(), team }, member)).toEqual({
       snapshots: [],
       kept: 50,

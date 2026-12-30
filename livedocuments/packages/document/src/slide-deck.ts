@@ -15,8 +15,8 @@
 // Everything here is pure — `(Deck, Tab[]) -> ...` with no React — so the
 // editor, the api and the MCP worker can all reach for the same answers.
 
-import { visibleLayerElements } from './layers';
-import { contentBounds } from './svg-render';
+import { visibleLayerElements } from '@liveworkspace/document-model/layers';
+import { contentBounds } from '@liveworkspace/document-model/svg-render';
 import { pagesOf, layOutPages } from './page';
 import { elementIdsOnPage } from './page-content';
 import type { Element, ElementId, Tab, TabId } from './index';

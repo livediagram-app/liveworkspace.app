@@ -25,9 +25,10 @@ import {
 import type { CliIo } from '@liveworkspace/cli-kit/io';
 import { withoutTrailingSlashes } from '@liveworkspace/api-schema/url-slashes';
 import { EXIT, type ExitCode } from '@liveworkspace/cli-kit/exit-codes';
-import { failureOf } from '../output/failure-of';
+import { failureOf } from '@liveworkspace/cli-kit/app/failure-of';
 import { formatError } from '../output/cli-error';
 import { patiently } from './export';
+import { PRODUCT } from '../product';
 
 type KnowledgeExportInput = { doc: string; dir: string };
 
@@ -140,7 +141,7 @@ export async function exportKnowledgebase(
       paths.push(`${root}/${file}`);
       written += 1;
     } catch (err) {
-      const failure = failureOf(err, ctx.host);
+      const failure = failureOf(err, ctx.host, PRODUCT);
       io.stderr(
         formatError(
           {

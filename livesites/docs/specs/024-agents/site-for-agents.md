@@ -172,7 +172,7 @@ checks (route problems, contrast).
 agent with another change.
 
 **The default read**: `read_site` with no `view` reads the tab once to see whether it holds a site, and answers
-the site view when it does (the outline otherwise), so an agent's first read of a site is the site view.
+the site view, or says the tab holds no site yet and how to start one.
 
 ## `publish_site`
 
@@ -184,6 +184,53 @@ its problems (each route and why). The publish reads a connected section's sourc
 site with connected sections publishes only from the editor while an API token cannot read another app's items
 (the index's delegated reads stop at the app's own items); the problem says so.
 
+## Restyling: `style_site`
+
+`style_site` (the CLI's `tab style`) sets a tab's theme, finish or font, as the Tab Style dialog does
+([Tab style](../011-theme/canvas-and-theme-dialog.md#agents)), through
+`POST /api/sites/:id/tabs/:tabId/pages` with `{ pages: [{ op: 'tab_style', theme?, finish?, font? }], base?: rev }`.
+The site's own look is its Theme (`change_site`'s `theme`); this one is the tab's.
+
+- At least one field. `theme` is a theme id the catalogue holds, `finish` one of `flexible`, `professional`, `sketch`,
+  `marker`, `font` a tab font id; anything else is refused `invalid_value`, naming the ids there are.
+- `theme` is applied as the editor's theme pick applies it, in the light half (`tabWithTheme`): a stored element's
+  colour still on the old theme's moves, one someone chose stays, and the backdrop, the pages' theme fills and the New
+  Page Background follow. `finish` and `font` set the tab's own value.
+- The line: `Restyled the tab: theme forest, finish sketch.` A locked tab is refused (`tab_locked`).
+- The write is at the revision read; a revision that moved meanwhile is read again and applied once more, and a second
+  move answers `409 tab_busy`. Stored elements it recolours go through the changeset write
+  ([Agent changesets](agent-changesets.md#what-still-writes-one)), the tab's own fields with them in the same batch,
+  and the room is sent both.
+- The route's path keeps the name it had when it also changed wireframe pages; any other `op` is refused
+  `400 elements_retired`. Its log tag is `[tab-style]`.
+
+## No drawn elements
+
+A site is made of pages and sections. The editor has no canvas, so no front door draws on one: the MCP, the CLI and
+the api refuse to add, change or remove shapes, arrows, text and the rest, to make wireframe pages and layouts, and to
+make components of elements. Each refusal says what to use instead, the same words on every door
+(`packages/api-schema/src/one-tab.ts`).
+
+| Asked for                                                                                               | Answer                                                   |
+| ------------------------------------------------------------------------------------------------------- | -------------------------------------------------------- |
+| MCP `update_site`, `change_pages`, `change_components` (the one MCP's `change_site_pages`, ...)         | An error result pointing at `change_site`                |
+| `create_site` with elements or a layout                                                                 | An error result: a template or blank, then `change_site` |
+| CLI `element`, `component`, `page`, `schema`, `edit`, `push`, `changeset apply`, `tab lint`, `tab diff` | Exit 2, naming `site change` and `site outline`          |
+| `POST .../tabs/:tabId/changesets`, `POST .../pages` with a page change                                  | `400 elements_retired`                                   |
+| `GET /api/schema`, a view of drawn elements                                                             | `400 elements_retired`                                   |
+| `PATCH .../components/:id`, or a token's `PUT` of one                                                   | `400 elements_retired`                                   |
+| `POST /api/sites` with elements, from a token                                                           | `400 elements_retired`, naming the tab                   |
+
+- **What a site already stores stays.** An older site can hold elements, wireframe pages and components from before.
+  Nothing strips, migrates away or hides them from their owner's data: a save and a `change_site` carry them as they
+  are, `format: "json"`, `pull` and `export` return them, a duplicate copies them and a picture of the tab draws them.
+  Views count them (`3 older drawn elements`).
+- **Two uses of elements stay**, both the model's own: a section's comment thread is hosted by a hidden element, and a
+  Concept Graphic is drawn by building an element and rendering it
+  ([Section library](../030-site/section-library.md)). Neither is written by an agent as an element.
+- **The editor's own save** is unchanged: a signed-in session's site create and whole-tab save may carry elements,
+  since a copy, a restore and a local site moving to the server do.
+
 ## Share roles
 
 | Role                  | May                                                                        |
@@ -194,7 +241,7 @@ site with connected sections publishes only from the editor while an API token c
 | Viewer                | Read the site view; no publish state, no change (`403`)                    |
 | Read-only token       | Read only: every change and publish is refused (`read_only_token`)         |
 
-The route gates as the Pages route does (`gateEdit` on the tab, the index's grant); the publish routes keep their
+The route gates as a restyle does (`gateEdit` on the tab, the index's grant); the publish routes keep their
 own gates. Role tests: `apps/api/src/routes/tab-site-route.test.ts`.
 
 ## Performance and limits

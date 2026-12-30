@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { createText } from './factories';
+import { createText } from '@liveworkspace/document-model/factories';
 import { layOutPages, type Page } from './page';
 import { darkSlideBackground } from './recipe-slides';
 import { resolveThemeIn, tabWithTheme } from './tab-theme-apply';

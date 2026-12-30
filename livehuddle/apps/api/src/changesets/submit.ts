@@ -12,15 +12,15 @@ import {
 } from '@livehuddle/edit-operations';
 import { rewriteCommentAuthors } from '../comments';
 import { lastChangesetRev } from '../db';
-import { capStoredName } from '../names';
-import { personTagFor } from '../person-tag';
+import { capStoredName } from '@liveworkspace/api-kit/stored-name';
+import { personTagFor } from '@liveworkspace/api-kit/person-tag';
 import { readRoomSelections, type RoomSelection } from '../room-client';
 import type { DocumentDTO, DocumentEnv } from '../types';
 import { afterChangeset } from './after';
 import { checkBase, type BaseOutcome } from './plans';
 import type { FrontDoor } from './front-door';
 import { heldTargets } from '@liveworkspace/api-kit/changeset-plans';
-import { changesetLog, engineLog } from './log';
+import { changesetLog, engineLog } from '@liveworkspace/api-kit/changeset-log';
 import { engineRefusal, type ParsedChangeset } from './request';
 import { scopedPictureRefusal } from './scoped-pictures';
 import { readStoredTab, withRev, type StoredTab } from './stored-tab';

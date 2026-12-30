@@ -45,9 +45,9 @@ const mcpTool = (type: string, title: string, blurb: string): Metric => ({
 
 export const MCP_TOOL_METRICS: readonly Metric[] = [
   mcpTool('FindSites', 'Find Sites', 'Searching the user’s sites by name.'),
-  mcpTool('ReadSite', 'Read Site', 'Reading one site’s tabs and elements.'),
+  mcpTool('ReadSite', 'Read Site', 'Reading one site’s pages, sections, theme and comments.'),
   mcpTool('ListTemplates', 'List Templates', 'Listing the templates a site can start from.'),
-  mcpTool('SearchIcons', 'Search Icons', 'Finding icons by name for diagram boxes.'),
+  mcpTool('SearchIcons', 'Search Icons', 'Finding icons by name for a section’s items.'),
   mcpTool(
     'ListImages',
     'List Images',
@@ -56,7 +56,6 @@ export const MCP_TOOL_METRICS: readonly Metric[] = [
   mcpTool('UploadImage', 'Upload Image', 'Adding a picture to the user’s image gallery.'),
   mcpTool('DeleteImage', 'Delete Image', 'Removing pictures from the user’s image gallery.'),
   mcpTool('CreateSite', 'Create Site', 'Making a new site.'),
-  mcpTool('UpdateSite', 'Update Site', 'Editing a site’s elements.'),
   mcpTool('ShareSite', 'Share Site', 'Creating a share link for a site.'),
   mcpTool('RenameSite', 'Rename Site', 'Renaming a site.'),
   mcpTool('StyleSite', 'Style Site', 'Changing a site’s theme, font or finish.'),
@@ -65,7 +64,7 @@ export const MCP_TOOL_METRICS: readonly Metric[] = [
   mcpTool('RestoreSite', 'Restore Site', 'Bringing a site back from the Trash.'),
   mcpTool('ArchiveSite', 'Archive Site', 'Putting a site away in Archived.'),
   mcpTool('UnarchiveSite', 'Unarchive Site', 'Moving a site out of Archived.'),
-  mcpTool('ListThreads', 'List Threads', 'Reading the comment threads on a site’s elements.'),
+  mcpTool('ListThreads', 'List Threads', 'Reading the comment threads on a site’s sections.'),
   mcpTool(
     'ChangeThreads',
     'Change Threads',
@@ -76,12 +75,6 @@ export const MCP_TOOL_METRICS: readonly Metric[] = [
     'ChangeRules',
     'Change Rules',
     'Adding, changing, turning on or off, deleting, testing or running Automations rules.',
-  ),
-  mcpTool('ChangePages', 'Change Pages', 'Adding, changing, laying out, moving or deleting pages.'),
-  mcpTool(
-    'ChangeComponents',
-    'Change Components',
-    'Making a component, changing its main, or detaching an instance.',
   ),
   mcpTool(
     'ChangeSite',
@@ -106,28 +99,12 @@ export const MCP_TOOL_CALLS: MetricStack = {
 };
 
 // Agent changesets (docs/specs/024-agents/agent-changesets.md "Observability and telemetry"):
-// how agents change sites, how often they meet a person's work, and how often people undo it.
+// how agents change sites, and how often people undo it.
 export const AGENT_APPLIED = chart(
   'Agent',
   'Applied',
   'Agent Changes Applied',
-  'An agent changed a tab with a changeset, through the MCP server, the CLI or the API.',
-);
-
-export const AGENT_CONFLICTED = chart(
-  'Agent',
-  'Conflicted',
-  'Agent Changes in Conflict',
-  'A changeset refused because something it touched changed since the agent read it.',
-  { rising: 'neutral' },
-);
-
-export const AGENT_HELD = chart(
-  'Agent',
-  'Held',
-  'Agent Changes Held',
-  'A changeset refused because a person had one of its elements selected.',
-  { rising: 'neutral' },
+  'An agent changed a site or its look, through the MCP server, the CLI or the API.',
 );
 
 export const AGENT_PRESENT = chart(
@@ -159,20 +136,13 @@ export const AGENT_VIEWED = chart(
   'Agent',
   'Viewed',
   'Agent Views Read',
-  'A site read as text by an agent or a script: an outline, a graph, a layout and so on.',
+  'A site read as text by an agent or a script: its overview, or its comments.',
 );
 
 export const AGENT_CHANGESETS: MetricStack = {
   stack: true,
   title: 'Agent changes',
-  blurb: 'Agents changing sites, meeting people’s work, and being undone.',
+  blurb: 'Agents changing sites, being there, and being undone.',
   headline: AGENT_APPLIED,
-  members: [
-    AGENT_APPLIED,
-    AGENT_CONFLICTED,
-    AGENT_HELD,
-    AGENT_REVERTED,
-    AGENT_TOAST_SHOW,
-    AGENT_PRESENT,
-  ],
+  members: [AGENT_APPLIED, AGENT_REVERTED, AGENT_TOAST_SHOW, AGENT_PRESENT],
 };

@@ -1588,24 +1588,6 @@ export const COMPONENT_SCHEMAS: ComponentSchemas = {
     ],
     "type": "object"
   },
-  "ChangesetBase": {
-    "additionalProperties": false,
-    "properties": {
-      "elements": {
-        "additionalProperties": {
-          "type": "string"
-        },
-        "type": "object"
-      },
-      "rev": {
-        "type": "number"
-      }
-    },
-    "required": [
-      "rev"
-    ],
-    "type": "object"
-  },
   "ChangesetCounts": {
     "additionalProperties": false,
     "properties": {
@@ -1646,116 +1628,6 @@ export const COMPONENT_SCHEMAS: ComponentSchemas = {
       "changeset",
       "results",
       "text"
-    ],
-    "type": "object"
-  },
-  "ChangesetReplaceBody": {
-    "additionalProperties": false,
-    "properties": {
-      "elements": {
-        "items": {},
-        "type": "array"
-      },
-      "finish": {
-        "$ref": "#/components/schemas/Finish"
-      },
-      "layout": {
-        "enum": [
-          "auto",
-          "preserve"
-        ],
-        "type": "string"
-      },
-      "name": {
-        "type": "string"
-      },
-      "template": {
-        "type": "string"
-      },
-      "theme": {
-        "type": "string"
-      }
-    },
-    "type": "object"
-  },
-  "ChangesetRequest": {
-    "additionalProperties": false,
-    "properties": {
-      "base": {
-        "$ref": "#/components/schemas/ChangesetBase"
-      },
-      "operations": {
-        "anyOf": [
-          {
-            "items": {},
-            "type": "array"
-          },
-          {
-            "type": "string"
-          }
-        ]
-      },
-      "replace": {
-        "$ref": "#/components/schemas/ChangesetReplaceBody"
-      },
-      "strict": {
-        "type": "boolean"
-      },
-      "summary": {
-        "type": "string"
-      }
-    },
-    "type": "object"
-  },
-  "ChangesetResponse": {
-    "additionalProperties": false,
-    "properties": {
-      "changeset": {
-        "anyOf": [
-          {
-            "$ref": "#/components/schemas/ChangesetWritten"
-          },
-          {
-            "type": "null"
-          }
-        ]
-      },
-      "dryRun": {
-        "type": "boolean"
-      },
-      "lint": {
-        "anyOf": [
-          {
-            "$ref": "#/components/schemas/LintReport"
-          },
-          {
-            "type": "null"
-          }
-        ]
-      },
-      "results": {
-        "items": {
-          "$ref": "#/components/schemas/ResultLine"
-        },
-        "type": "array"
-      },
-      "text": {
-        "type": "string"
-      },
-      "warnings": {
-        "items": {
-          "type": "string"
-        },
-        "type": "array"
-      }
-    },
-    "required": [
-      "dryRun",
-      "changeset",
-      "results",
-      "text",
-      "warnings",
-      "lint"
     ],
     "type": "object"
   },
@@ -2966,82 +2838,6 @@ export const COMPONENT_SCHEMAS: ComponentSchemas = {
     ],
     "type": "string"
   },
-  "DiffView": {
-    "additionalProperties": false,
-    "properties": {
-      "changes": {
-        "items": {
-          "additionalProperties": false,
-          "properties": {
-            "changes": {
-              "items": {
-                "additionalProperties": false,
-                "properties": {
-                  "after": {},
-                  "before": {},
-                  "field": {
-                    "type": "string"
-                  }
-                },
-                "required": [
-                  "field",
-                  "before",
-                  "after"
-                ],
-                "type": "object"
-              },
-              "type": "array"
-            },
-            "kind": {
-              "type": "string"
-            },
-            "label": {
-              "type": [
-                "string",
-                "null"
-              ]
-            },
-            "op": {
-              "enum": [
-                "+",
-                "-",
-                "~"
-              ],
-              "type": "string"
-            },
-            "ref": {
-              "type": "string"
-            }
-          },
-          "required": [
-            "op",
-            "ref",
-            "kind",
-            "label",
-            "changes"
-          ],
-          "type": "object"
-        },
-        "type": "array"
-      },
-      "elision": {
-        "$ref": "#/components/schemas/Elision"
-      },
-      "header": {
-        "$ref": "#/components/schemas/ViewHeader"
-      },
-      "since": {
-        "type": "number"
-      }
-    },
-    "required": [
-      "header",
-      "since",
-      "changes",
-      "elision"
-    ],
-    "type": "object"
-  },
   "DocsShow": {
     "enum": [
       "sidebar",
@@ -3062,36 +2858,6 @@ export const COMPONENT_SCHEMAS: ComponentSchemas = {
       "ink",
       "glow",
       "shimmer"
-    ],
-    "type": "string"
-  },
-  "EditWarning": {
-    "additionalProperties": false,
-    "properties": {
-      "code": {
-        "$ref": "#/components/schemas/EditWarningCode"
-      },
-      "message": {
-        "type": "string"
-      },
-      "ref": {
-        "type": "string"
-      }
-    },
-    "required": [
-      "code",
-      "message"
-    ],
-    "type": "object"
-  },
-  "EditWarningCode": {
-    "enum": [
-      "no_base",
-      "shape_coerced",
-      "value_coerced",
-      "label_capped",
-      "colour_overrides_theme",
-      "arrows_freed"
     ],
     "type": "string"
   },
@@ -3346,41 +3112,8 @@ export const COMPONENT_SCHEMAS: ComponentSchemas = {
             },
             "type": "object"
           },
-          "collapsed": {
-            "items": {
-              "additionalProperties": false,
-              "properties": {
-                "elements": {
-                  "type": "number"
-                },
-                "kind": {
-                  "type": "string"
-                },
-                "ref": {
-                  "type": "string"
-                }
-              },
-              "required": [
-                "ref",
-                "kind",
-                "elements"
-              ],
-              "type": "object"
-            },
-            "type": "array"
-          },
           "command": {
             "type": "string"
-          },
-          "dropped": {
-            "items": {
-              "enum": [
-                "notes",
-                "attributes"
-              ],
-              "type": "string"
-            },
-            "type": "array"
           },
           "omitted": {
             "items": {
@@ -3403,8 +3136,6 @@ export const COMPONENT_SCHEMAS: ComponentSchemas = {
           }
         },
         "required": [
-          "dropped",
-          "collapsed",
           "omitted",
           "arguments",
           "command"
@@ -3494,95 +3225,6 @@ export const COMPONENT_SCHEMAS: ComponentSchemas = {
         "type": "object"
       }
     ]
-  },
-  "FieldChange": {
-    "additionalProperties": false,
-    "properties": {
-      "from": {
-        "$ref": "#/components/schemas/JsonValue"
-      },
-      "key": {
-        "type": "string"
-      },
-      "to": {
-        "$ref": "#/components/schemas/JsonValue"
-      }
-    },
-    "required": [
-      "key"
-    ],
-    "type": "object"
-  },
-  "FindField": {
-    "enum": [
-      "label",
-      "note",
-      "edge",
-      "cell",
-      "item",
-      "node",
-      "code",
-      "comment"
-    ],
-    "type": "string"
-  },
-  "FindView": {
-    "additionalProperties": false,
-    "properties": {
-      "elision": {
-        "$ref": "#/components/schemas/Elision"
-      },
-      "header": {
-        "$ref": "#/components/schemas/ViewHeader"
-      },
-      "matches": {
-        "items": {
-          "additionalProperties": false,
-          "properties": {
-            "field": {
-              "$ref": "#/components/schemas/FindField"
-            },
-            "kind": {
-              "type": "string"
-            },
-            "label": {
-              "type": [
-                "string",
-                "null"
-              ]
-            },
-            "path": {
-              "items": {
-                "type": "string"
-              },
-              "type": "array"
-            },
-            "ref": {
-              "type": "string"
-            }
-          },
-          "required": [
-            "ref",
-            "kind",
-            "label",
-            "field",
-            "path"
-          ],
-          "type": "object"
-        },
-        "type": "array"
-      },
-      "q": {
-        "type": "string"
-      }
-    },
-    "required": [
-      "header",
-      "q",
-      "matches",
-      "elision"
-    ],
-    "type": "object"
   },
   "Finish": {
     "enum": [
@@ -3798,84 +3440,6 @@ export const COMPONENT_SCHEMAS: ComponentSchemas = {
       "height",
       "packedPoints",
       "closed"
-    ],
-    "type": "object"
-  },
-  "FreehandRunJson": {
-    "additionalProperties": false,
-    "properties": {
-      "closed": {
-        "type": "number"
-      },
-      "refs": {
-        "items": {
-          "type": "string"
-        },
-        "type": "array"
-      },
-      "run": {
-        "const": "freehand",
-        "type": "string"
-      }
-    },
-    "required": [
-      "run",
-      "refs",
-      "closed"
-    ],
-    "type": "object"
-  },
-  "GraphView": {
-    "additionalProperties": false,
-    "properties": {
-      "arrows": {
-        "items": {
-          "$ref": "#/components/schemas/ViewEdgeJson"
-        },
-        "type": "array"
-      },
-      "elision": {
-        "$ref": "#/components/schemas/Elision"
-      },
-      "header": {
-        "$ref": "#/components/schemas/ViewHeader"
-      },
-      "nodes": {
-        "items": {
-          "additionalProperties": false,
-          "properties": {
-            "id": {
-              "type": "string"
-            },
-            "kind": {
-              "type": "string"
-            },
-            "label": {
-              "type": [
-                "string",
-                "null"
-              ]
-            },
-            "ref": {
-              "type": "string"
-            }
-          },
-          "required": [
-            "ref",
-            "id",
-            "kind",
-            "label"
-          ],
-          "type": "object"
-        },
-        "type": "array"
-      }
-    },
-    "required": [
-      "header",
-      "nodes",
-      "arrows",
-      "elision"
     ],
     "type": "object"
   },
@@ -4467,179 +4031,6 @@ export const COMPONENT_SCHEMAS: ComponentSchemas = {
     ],
     "type": "object"
   },
-  "LayoutText": {
-    "additionalProperties": false,
-    "description": "What a change gives a layout's slots: a slot left out keeps the layout's sample.",
-    "properties": {
-      "body": {
-        "items": {
-          "type": "string"
-        },
-        "type": "array"
-      },
-      "bullets": {
-        "items": {
-          "type": "string"
-        },
-        "type": "array"
-      },
-      "figures": {
-        "items": {
-          "type": "string"
-        },
-        "type": "array"
-      },
-      "subtitle": {
-        "type": "string"
-      },
-      "table": {
-        "items": {
-          "items": {
-            "type": "string"
-          },
-          "type": "array"
-        },
-        "type": "array"
-      },
-      "title": {
-        "type": "string"
-      }
-    },
-    "type": "object"
-  },
-  "LayoutView": {
-    "additionalProperties": false,
-    "properties": {
-      "arrows": {
-        "items": {
-          "additionalProperties": false,
-          "properties": {
-            "from": {
-              "type": "string"
-            },
-            "ref": {
-              "type": "string"
-            },
-            "style": {
-              "type": "string"
-            },
-            "to": {
-              "type": "string"
-            }
-          },
-          "required": [
-            "ref",
-            "from",
-            "to",
-            "style"
-          ],
-          "type": "object"
-        },
-        "type": "array"
-      },
-      "boxes": {
-        "items": {
-          "additionalProperties": false,
-          "properties": {
-            "h": {
-              "type": "number"
-            },
-            "r": {
-              "type": "number"
-            },
-            "ref": {
-              "type": "string"
-            },
-            "w": {
-              "type": "number"
-            },
-            "x": {
-              "type": "number"
-            },
-            "y": {
-              "type": "number"
-            }
-          },
-          "required": [
-            "ref",
-            "x",
-            "y",
-            "w",
-            "h",
-            "r"
-          ],
-          "type": "object"
-        },
-        "type": "array"
-      },
-      "elision": {
-        "$ref": "#/components/schemas/Elision"
-      },
-      "header": {
-        "$ref": "#/components/schemas/ViewHeader"
-      },
-      "origin": {
-        "additionalProperties": false,
-        "properties": {
-          "x": {
-            "type": "number"
-          },
-          "y": {
-            "type": "number"
-          }
-        },
-        "required": [
-          "x",
-          "y"
-        ],
-        "type": "object"
-      },
-      "rows": {
-        "anyOf": [
-          {
-            "items": {
-              "additionalProperties": false,
-              "properties": {
-                "container": {
-                  "type": [
-                    "string",
-                    "null"
-                  ]
-                },
-                "rows": {
-                  "items": {
-                    "items": {
-                      "type": "string"
-                    },
-                    "type": "array"
-                  },
-                  "type": "array"
-                }
-              },
-              "required": [
-                "container",
-                "rows"
-              ],
-              "type": "object"
-            },
-            "type": "array"
-          },
-          {
-            "type": "null"
-          }
-        ]
-      }
-    },
-    "required": [
-      "header",
-      "origin",
-      "boxes",
-      "arrows",
-      "rows",
-      "elision"
-    ],
-    "type": "object"
-  },
   "LegendItem": {
     "additionalProperties": false,
     "properties": {
@@ -4836,132 +4227,6 @@ export const COMPONENT_SCHEMAS: ComponentSchemas = {
       "url"
     ],
     "type": "object"
-  },
-  "LintCode": {
-    "enum": [
-      "label-overflow",
-      "text-overflow"
-    ],
-    "type": "string"
-  },
-  "LintFinding": {
-    "additionalProperties": false,
-    "properties": {
-      "code": {
-        "$ref": "#/components/schemas/LintCode"
-      },
-      "fix": {
-        "type": "string"
-      },
-      "message": {
-        "type": "string"
-      },
-      "refs": {
-        "items": {
-          "type": "string"
-        },
-        "type": "array"
-      },
-      "severity": {
-        "$ref": "#/components/schemas/LintSeverity"
-      }
-    },
-    "required": [
-      "code",
-      "severity",
-      "refs",
-      "message",
-      "fix"
-    ],
-    "type": "object"
-  },
-  "LintMeasures": {
-    "additionalProperties": false,
-    "properties": {
-      "boxes": {
-        "type": "number"
-      },
-      "extent": {
-        "anyOf": [
-          {
-            "additionalProperties": false,
-            "properties": {
-              "height": {
-                "type": "number"
-              },
-              "width": {
-                "type": "number"
-              }
-            },
-            "required": [
-              "width",
-              "height"
-            ],
-            "type": "object"
-          },
-          {
-            "type": "null"
-          }
-        ]
-      },
-      "texts": {
-        "type": "number"
-      }
-    },
-    "required": [
-      "extent",
-      "boxes",
-      "texts"
-    ],
-    "type": "object"
-  },
-  "LintReport": {
-    "additionalProperties": false,
-    "properties": {
-      "counts": {
-        "additionalProperties": false,
-        "properties": {
-          "error": {
-            "type": "number"
-          },
-          "info": {
-            "type": "number"
-          },
-          "warning": {
-            "type": "number"
-          }
-        },
-        "required": [
-          "error",
-          "warning",
-          "info"
-        ],
-        "type": "object"
-      },
-      "findings": {
-        "items": {
-          "$ref": "#/components/schemas/LintFinding"
-        },
-        "type": "array"
-      },
-      "measures": {
-        "$ref": "#/components/schemas/LintMeasures"
-      }
-    },
-    "required": [
-      "measures",
-      "findings",
-      "counts"
-    ],
-    "type": "object"
-  },
-  "LintSeverity": {
-    "enum": [
-      "error",
-      "warning",
-      "info"
-    ],
-    "type": "string"
   },
   "LiveEmbedApp": {
     "enum": [
@@ -5331,113 +4596,6 @@ export const COMPONENT_SCHEMAS: ComponentSchemas = {
     ],
     "type": "string"
   },
-  "OutlineNode": {
-    "additionalProperties": false,
-    "properties": {
-      "attributes": {
-        "items": {
-          "$ref": "#/components/schemas/ViewAttributeJson"
-        },
-        "type": "array"
-      },
-      "children": {
-        "items": {
-          "anyOf": [
-            {
-              "$ref": "#/components/schemas/OutlineNode"
-            },
-            {
-              "$ref": "#/components/schemas/FreehandRunJson"
-            }
-          ]
-        },
-        "type": "array"
-      },
-      "collapsed": {
-        "type": "number"
-      },
-      "edges": {
-        "items": {
-          "$ref": "#/components/schemas/ViewEdgeJson"
-        },
-        "type": "array"
-      },
-      "id": {
-        "type": "string"
-      },
-      "kind": {
-        "type": "string"
-      },
-      "label": {
-        "type": [
-          "string",
-          "null"
-        ]
-      },
-      "ref": {
-        "type": "string"
-      },
-      "summary": {
-        "type": [
-          "string",
-          "null"
-        ]
-      },
-      "unknown": {
-        "type": "boolean"
-      }
-    },
-    "required": [
-      "ref",
-      "id",
-      "kind",
-      "unknown",
-      "label",
-      "summary",
-      "attributes",
-      "edges",
-      "children",
-      "collapsed"
-    ],
-    "type": "object"
-  },
-  "OutlineView": {
-    "additionalProperties": false,
-    "properties": {
-      "elision": {
-        "$ref": "#/components/schemas/Elision"
-      },
-      "header": {
-        "$ref": "#/components/schemas/ViewHeader"
-      },
-      "nodes": {
-        "items": {
-          "anyOf": [
-            {
-              "$ref": "#/components/schemas/OutlineNode"
-            },
-            {
-              "$ref": "#/components/schemas/FreehandRunJson"
-            }
-          ]
-        },
-        "type": "array"
-      },
-      "ownLineArrows": {
-        "items": {
-          "$ref": "#/components/schemas/ViewEdgeJson"
-        },
-        "type": "array"
-      }
-    },
-    "required": [
-      "header",
-      "nodes",
-      "ownLineArrows",
-      "elision"
-    ],
-    "type": "object"
-  },
   "OverviewTab": {
     "anyOf": [
       {
@@ -5460,66 +4618,34 @@ export const COMPONENT_SCHEMAS: ComponentSchemas = {
       {
         "additionalProperties": false,
         "properties": {
-          "counts": {
-            "additionalProperties": false,
-            "properties": {
-              "arrows": {
-                "type": "number"
-              },
-              "boxes": {
-                "type": "number"
-              },
-              "frames": {
-                "type": "number"
-              }
-            },
-            "required": [
-              "boxes",
-              "frames",
-              "arrows"
-            ],
-            "type": "object"
-          },
           "elements": {
-            "type": "number"
-          },
-          "finish": {
-            "$ref": "#/components/schemas/Finish"
-          },
-          "hidden": {
             "type": "number"
           },
           "outOfScope": {
             "const": false,
             "type": "boolean"
           },
-          "pages": {
-            "additionalProperties": false,
-            "properties": {
-              "kinds": {
-                "additionalProperties": false,
-                "properties": {
-                  "wireframe": {
-                    "type": "number"
-                  }
-                },
-                "type": "object"
-              },
-              "pages": {
-                "type": "number"
-              }
-            },
-            "required": [
-              "pages",
-              "kinds"
-            ],
-            "type": "object"
-          },
           "rev": {
             "type": [
               "number",
               "null"
             ]
+          },
+          "site": {
+            "additionalProperties": false,
+            "properties": {
+              "pages": {
+                "type": "number"
+              },
+              "sections": {
+                "type": "number"
+              }
+            },
+            "required": [
+              "pages",
+              "sections"
+            ],
+            "type": "object"
           },
           "tab": {
             "additionalProperties": false,
@@ -5561,22 +4687,16 @@ export const COMPONENT_SCHEMAS: ComponentSchemas = {
             ],
             "type": "object"
           },
-          "unknown": {
-            "type": "number"
-          },
           "view": {
             "$ref": "#/components/schemas/ViewName"
           }
         },
         "required": [
-          "counts",
           "elements",
-          "hidden",
           "outOfScope",
           "rev",
           "tab",
           "threads",
-          "unknown",
           "view"
         ],
         "type": "object"
@@ -5702,248 +4822,6 @@ export const COMPONENT_SCHEMAS: ComponentSchemas = {
       }
     },
     "type": "object"
-  },
-  "PageBackgroundInput": {
-    "additionalProperties": false,
-    "properties": {
-      "angle": {
-        "type": "number"
-      },
-      "color": {
-        "type": "string"
-      },
-      "gradient": {
-        "items": {
-          "type": "string"
-        },
-        "maxItems": 2,
-        "minItems": 2,
-        "type": "array"
-      },
-      "paper": {
-        "const": true,
-        "type": "boolean"
-      },
-      "pattern": {
-        "anyOf": [
-          {
-            "$ref": "#/components/schemas/PagePattern"
-          },
-          {
-            "const": "none",
-            "type": "string"
-          }
-        ]
-      }
-    },
-    "type": "object"
-  },
-  "PageChange": {
-    "anyOf": [
-      {
-        "additionalProperties": false,
-        "properties": {
-          "at": {
-            "type": "number"
-          },
-          "background": {
-            "$ref": "#/components/schemas/PageBackgroundInput"
-          },
-          "device": {
-            "$ref": "#/components/schemas/WireframeDeviceId"
-          },
-          "frameLook": {
-            "$ref": "#/components/schemas/WireframeFrameLook"
-          },
-          "kind": {
-            "$ref": "#/components/schemas/PageKind"
-          },
-          "layout": {
-            "type": "string"
-          },
-          "name": {
-            "type": "string"
-          },
-          "op": {
-            "const": "add",
-            "type": "string"
-          },
-          "orientation": {
-            "$ref": "#/components/schemas/PageOrientation"
-          },
-          "size": {
-            "$ref": "#/components/schemas/PageSizeId"
-          },
-          "systemBars": {
-            "type": "boolean"
-          },
-          "text": {
-            "$ref": "#/components/schemas/LayoutText"
-          }
-        },
-        "required": [
-          "kind",
-          "op"
-        ],
-        "type": "object"
-      },
-      {
-        "additionalProperties": false,
-        "properties": {
-          "background": {
-            "$ref": "#/components/schemas/PageBackgroundInput"
-          },
-          "frameLook": {
-            "$ref": "#/components/schemas/WireframeFrameLook"
-          },
-          "locked": {
-            "type": "boolean"
-          },
-          "name": {
-            "type": "string"
-          },
-          "op": {
-            "const": "set",
-            "type": "string"
-          },
-          "orientation": {
-            "$ref": "#/components/schemas/PageOrientation"
-          },
-          "page": {
-            "$ref": "#/components/schemas/PageRef"
-          },
-          "size": {
-            "$ref": "#/components/schemas/PageSizeId"
-          },
-          "systemBars": {
-            "type": "boolean"
-          }
-        },
-        "required": [
-          "op",
-          "page"
-        ],
-        "type": "object"
-      },
-      {
-        "additionalProperties": false,
-        "properties": {
-          "layout": {
-            "type": "string"
-          },
-          "op": {
-            "const": "layout",
-            "type": "string"
-          },
-          "page": {
-            "$ref": "#/components/schemas/PageRef"
-          },
-          "text": {
-            "$ref": "#/components/schemas/LayoutText"
-          }
-        },
-        "required": [
-          "op",
-          "page",
-          "layout"
-        ],
-        "type": "object"
-      },
-      {
-        "additionalProperties": false,
-        "properties": {
-          "op": {
-            "const": "move",
-            "type": "string"
-          },
-          "page": {
-            "$ref": "#/components/schemas/PageRef"
-          },
-          "to": {
-            "type": "number"
-          }
-        },
-        "required": [
-          "op",
-          "page",
-          "to"
-        ],
-        "type": "object"
-      },
-      {
-        "additionalProperties": false,
-        "properties": {
-          "op": {
-            "const": "duplicate",
-            "type": "string"
-          },
-          "page": {
-            "$ref": "#/components/schemas/PageRef"
-          }
-        },
-        "required": [
-          "op",
-          "page"
-        ],
-        "type": "object"
-      },
-      {
-        "additionalProperties": false,
-        "properties": {
-          "op": {
-            "const": "delete",
-            "type": "string"
-          },
-          "page": {
-            "$ref": "#/components/schemas/PageRef"
-          }
-        },
-        "required": [
-          "op",
-          "page"
-        ],
-        "type": "object"
-      },
-      {
-        "additionalProperties": false,
-        "properties": {
-          "op": {
-            "const": "apply_background_to_all",
-            "type": "string"
-          },
-          "page": {
-            "$ref": "#/components/schemas/PageRef"
-          }
-        },
-        "required": [
-          "op",
-          "page"
-        ],
-        "type": "object"
-      },
-      {
-        "additionalProperties": false,
-        "properties": {
-          "finish": {
-            "$ref": "#/components/schemas/Finish"
-          },
-          "font": {
-            "type": "string"
-          },
-          "op": {
-            "const": "tab_style",
-            "type": "string"
-          },
-          "theme": {
-            "type": "string"
-          }
-        },
-        "required": [
-          "op"
-        ],
-        "type": "object"
-      }
-    ]
   },
   "PageColourFill": {
     "anyOf": [
@@ -6153,36 +5031,6 @@ export const COMPONENT_SCHEMAS: ComponentSchemas = {
     ],
     "type": "string"
   },
-  "PageRect": {
-    "additionalProperties": false,
-    "properties": {
-      "height": {
-        "type": "number"
-      },
-      "width": {
-        "type": "number"
-      },
-      "x": {
-        "type": "number"
-      },
-      "y": {
-        "type": "number"
-      }
-    },
-    "required": [
-      "x",
-      "y",
-      "width",
-      "height"
-    ],
-    "type": "object"
-  },
-  "PageRef": {
-    "type": [
-      "string",
-      "number"
-    ]
-  },
   "PageSides": {
     "additionalProperties": false,
     "properties": {
@@ -6207,123 +5055,6 @@ export const COMPONENT_SCHEMAS: ComponentSchemas = {
     ],
     "type": "string"
   },
-  "PageSummary": {
-    "additionalProperties": false,
-    "properties": {
-      "background": {
-        "type": [
-          "string",
-          "null"
-        ]
-      },
-      "device": {
-        "$ref": "#/components/schemas/WireframeDeviceId"
-      },
-      "elements": {
-        "type": "number"
-      },
-      "frameLook": {
-        "$ref": "#/components/schemas/WireframeFrameLook"
-      },
-      "id": {
-        "type": "string"
-      },
-      "kind": {
-        "anyOf": [
-          {
-            "$ref": "#/components/schemas/PageKind"
-          },
-          {
-            "type": "null"
-          }
-        ]
-      },
-      "locked": {
-        "type": "boolean"
-      },
-      "name": {
-        "type": [
-          "string",
-          "null"
-        ]
-      },
-      "orientation": {
-        "anyOf": [
-          {
-            "$ref": "#/components/schemas/PageOrientation"
-          },
-          {
-            "type": "null"
-          }
-        ]
-      },
-      "place": {
-        "type": "number"
-      },
-      "rect": {
-        "$ref": "#/components/schemas/PageRect"
-      },
-      "screen": {
-        "$ref": "#/components/schemas/PageRect"
-      },
-      "size": {
-        "$ref": "#/components/schemas/PageSizeId"
-      },
-      "systemBars": {
-        "type": "boolean"
-      },
-      "texts": {
-        "items": {
-          "$ref": "#/components/schemas/PageText"
-        },
-        "type": "array"
-      }
-    },
-    "required": [
-      "place",
-      "id",
-      "name",
-      "kind",
-      "size",
-      "orientation",
-      "rect",
-      "background",
-      "locked",
-      "elements"
-    ],
-    "type": "object"
-  },
-  "PageText": {
-    "additionalProperties": false,
-    "description": "One text of a laid-out page: its ref, its slot, its words cut short, and `sample` while they are the layout's. A compound element's part names where in the element it is kept (`stats[0].value`), for an edit by ref.",
-    "properties": {
-      "part": {
-        "type": "string"
-      },
-      "ref": {
-        "type": "string"
-      },
-      "sample": {
-        "const": true,
-        "type": "boolean"
-      },
-      "slot": {
-        "type": [
-          "string",
-          "null"
-        ]
-      },
-      "text": {
-        "type": "string"
-      }
-    },
-    "required": [
-      "ref",
-      "slot",
-      "text"
-    ],
-    "type": "object"
-  },
   "PageTransition": {
     "enum": [
       "none",
@@ -6336,220 +5067,6 @@ export const COMPONENT_SCHEMAS: ComponentSchemas = {
       "wipe"
     ],
     "type": "string"
-  },
-  "PagesAnswer": {
-    "additionalProperties": false,
-    "properties": {
-      "changesetId": {
-        "type": [
-          "string",
-          "null"
-        ]
-      },
-      "lines": {
-        "items": {
-          "type": "string"
-        },
-        "type": "array"
-      },
-      "pages": {
-        "items": {
-          "$ref": "#/components/schemas/PageSummary"
-        },
-        "type": "array"
-      },
-      "tab": {
-        "additionalProperties": false,
-        "properties": {
-          "id": {
-            "type": "string"
-          },
-          "rev": {
-            "type": "number"
-          }
-        },
-        "required": [
-          "id",
-          "rev"
-        ],
-        "type": "object"
-      }
-    },
-    "required": [
-      "tab",
-      "lines",
-      "pages",
-      "changesetId"
-    ],
-    "type": "object"
-  },
-  "PagesRequest": {
-    "additionalProperties": false,
-    "properties": {
-      "pages": {
-        "items": {
-          "$ref": "#/components/schemas/PageChange"
-        },
-        "type": "array"
-      }
-    },
-    "required": [
-      "pages"
-    ],
-    "type": "object"
-  },
-  "PagesView": {
-    "additionalProperties": false,
-    "properties": {
-      "elision": {
-        "$ref": "#/components/schemas/Elision"
-      },
-      "header": {
-        "$ref": "#/components/schemas/ViewHeader"
-      },
-      "layouts": {
-        "items": {
-          "additionalProperties": false,
-          "properties": {
-            "kind": {
-              "$ref": "#/components/schemas/PageKind"
-            },
-            "layouts": {
-              "items": {
-                "additionalProperties": false,
-                "properties": {
-                  "id": {
-                    "type": "string"
-                  },
-                  "label": {
-                    "type": "string"
-                  }
-                },
-                "required": [
-                  "id",
-                  "label"
-                ],
-                "type": "object"
-              },
-              "type": "array"
-            }
-          },
-          "required": [
-            "kind",
-            "layouts"
-          ],
-          "type": "object"
-        },
-        "type": "array"
-      },
-      "pages": {
-        "items": {
-          "additionalProperties": false,
-          "properties": {
-            "background": {
-              "type": [
-                "string",
-                "null"
-              ]
-            },
-            "device": {
-              "$ref": "#/components/schemas/WireframeDeviceId"
-            },
-            "elements": {
-              "type": "number"
-            },
-            "frameLook": {
-              "$ref": "#/components/schemas/WireframeFrameLook"
-            },
-            "id": {
-              "type": "string"
-            },
-            "kind": {
-              "anyOf": [
-                {
-                  "$ref": "#/components/schemas/PageKind"
-                },
-                {
-                  "type": "null"
-                }
-              ]
-            },
-            "locked": {
-              "type": "boolean"
-            },
-            "name": {
-              "type": [
-                "string",
-                "null"
-              ]
-            },
-            "orientation": {
-              "anyOf": [
-                {
-                  "$ref": "#/components/schemas/PageOrientation"
-                },
-                {
-                  "type": "null"
-                }
-              ]
-            },
-            "place": {
-              "type": "number"
-            },
-            "rect": {
-              "$ref": "#/components/schemas/PageRect"
-            },
-            "refs": {
-              "items": {
-                "type": "string"
-              },
-              "type": "array"
-            },
-            "screen": {
-              "$ref": "#/components/schemas/PageRect"
-            },
-            "size": {
-              "$ref": "#/components/schemas/PageSizeId"
-            },
-            "systemBars": {
-              "type": "boolean"
-            },
-            "texts": {
-              "items": {
-                "$ref": "#/components/schemas/PageText"
-              },
-              "type": "array"
-            }
-          },
-          "required": [
-            "background",
-            "elements",
-            "id",
-            "kind",
-            "locked",
-            "name",
-            "orientation",
-            "place",
-            "rect",
-            "refs",
-            "size"
-          ],
-          "type": "object"
-        },
-        "type": "array"
-      },
-      "pagesMode": {
-        "type": "boolean"
-      }
-    },
-    "required": [
-      "header",
-      "pagesMode",
-      "pages",
-      "layouts",
-      "elision"
-    ],
-    "type": "object"
   },
   "PairingRequestStatus": {
     "enum": [
@@ -6917,64 +5434,6 @@ export const COMPONENT_SCHEMAS: ComponentSchemas = {
     ],
     "type": "object"
   },
-  "RefCandidate": {
-    "additionalProperties": false,
-    "properties": {
-      "kind": {
-        "type": "string"
-      },
-      "label": {
-        "type": [
-          "string",
-          "null"
-        ]
-      },
-      "ref": {
-        "type": "string"
-      }
-    },
-    "required": [
-      "ref",
-      "kind",
-      "label"
-    ],
-    "type": "object"
-  },
-  "RefErrorBody": {
-    "additionalProperties": false,
-    "properties": {
-      "candidates": {
-        "items": {
-          "$ref": "#/components/schemas/RefCandidate"
-        },
-        "type": "array"
-      },
-      "error": {
-        "enum": [
-          "target_not_found",
-          "target_ambiguous"
-        ],
-        "type": "string"
-      },
-      "input": {
-        "type": "string"
-      },
-      "message": {
-        "type": "string"
-      },
-      "stale": {
-        "type": "boolean"
-      }
-    },
-    "required": [
-      "error",
-      "message",
-      "input",
-      "candidates",
-      "stale"
-    ],
-    "type": "object"
-  },
   "ResultLine": {
     "anyOf": [
       {
@@ -7033,7 +5492,22 @@ export const COMPONENT_SCHEMAS: ComponentSchemas = {
         "properties": {
           "changes": {
             "items": {
-              "$ref": "#/components/schemas/FieldChange"
+              "additionalProperties": false,
+              "properties": {
+                "from": {
+                  "$ref": "#/components/schemas/JsonValue"
+                },
+                "key": {
+                  "type": "string"
+                },
+                "to": {
+                  "$ref": "#/components/schemas/JsonValue"
+                }
+              },
+              "required": [
+                "key"
+              ],
+              "type": "object"
             },
             "type": "array"
           },
@@ -7198,7 +5672,23 @@ export const COMPONENT_SCHEMAS: ComponentSchemas = {
             "type": "string"
           },
           "warning": {
-            "$ref": "#/components/schemas/EditWarning"
+            "additionalProperties": false,
+            "properties": {
+              "code": {
+                "type": "string"
+              },
+              "message": {
+                "type": "string"
+              },
+              "ref": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "code",
+              "message"
+            ],
+            "type": "object"
           }
         },
         "required": [
@@ -7251,14 +5741,7 @@ export const COMPONENT_SCHEMAS: ComponentSchemas = {
         "type": "array"
       },
       "lint": {
-        "anyOf": [
-          {
-            "$ref": "#/components/schemas/LintReport"
-          },
-          {
-            "type": "null"
-          }
-        ]
+        "type": "null"
       },
       "reverted": {
         "type": "number"
@@ -7652,10 +6135,17 @@ export const COMPONENT_SCHEMAS: ComponentSchemas = {
             "description": "How many to draw; 0 draws every one read (up to 100).",
             "type": "number"
           },
+          "groupBy": {
+            "description": "The column whose values group the rows (Menu and Board).",
+            "type": "string"
+          },
           "hideDone": {
             "const": true,
             "description": "Leaves out cards in a done column.",
             "type": "boolean"
+          },
+          "is": {
+            "type": "string"
           },
           "itemId": {
             "type": "string"
@@ -7667,12 +6157,20 @@ export const COMPONENT_SCHEMAS: ComponentSchemas = {
           "name": {
             "type": "string"
           },
+          "reverse": {
+            "const": true,
+            "type": "boolean"
+          },
+          "sheet": {
+            "description": "One of the plan's sheets: its rows are the cards, and the five settings after it are used in place of the five above.",
+            "type": "string"
+          },
           "show": {
             "$ref": "#/components/schemas/CardsShow"
           },
           "slots": {
             "additionalProperties": false,
-            "description": "Each slot's field id, '' for None; a slot left out is Automatic.",
+            "description": "Each slot's field or column id, '' for None; a slot left out takes the suggestion.",
             "properties": {
               "badge": {
                 "type": "string"
@@ -7681,6 +6179,9 @@ export const COMPONENT_SCHEMAS: ComponentSchemas = {
                 "type": "string"
               },
               "date": {
+                "type": "string"
+              },
+              "link": {
                 "type": "string"
               },
               "picture": {
@@ -7701,8 +6202,16 @@ export const COMPONENT_SCHEMAS: ComponentSchemas = {
           "sort": {
             "$ref": "#/components/schemas/CardsSort"
           },
+          "sortBy": {
+            "description": "The column the rows are sorted by; absent: the sheet's own order.",
+            "type": "string"
+          },
           "type": {
             "description": "One card type's cards; absent: every type's.",
+            "type": "string"
+          },
+          "where": {
+            "description": "Only the rows whose `where` column reads `is`.",
             "type": "string"
           }
         },
@@ -8437,172 +6946,6 @@ export const COMPONENT_SCHEMAS: ComponentSchemas = {
     "required": [
       "tabs",
       "sites"
-    ],
-    "type": "object"
-  },
-  "ShowSelectedView": {
-    "additionalProperties": false,
-    "properties": {
-      "header": {
-        "$ref": "#/components/schemas/ViewHeader"
-      },
-      "selected": {
-        "items": {
-          "additionalProperties": false,
-          "properties": {
-            "container": {
-              "anyOf": [
-                {
-                  "additionalProperties": false,
-                  "properties": {
-                    "kind": {
-                      "type": "string"
-                    },
-                    "label": {
-                      "type": [
-                        "string",
-                        "null"
-                      ]
-                    },
-                    "ref": {
-                      "type": "string"
-                    }
-                  },
-                  "required": [
-                    "ref",
-                    "kind",
-                    "label"
-                  ],
-                  "type": "object"
-                },
-                {
-                  "type": "null"
-                }
-              ]
-            },
-            "fields": {
-              "additionalProperties": {},
-              "type": "object"
-            },
-            "incoming": {
-              "items": {
-                "$ref": "#/components/schemas/ViewEdgeJson"
-              },
-              "type": "array"
-            },
-            "kind": {
-              "type": "string"
-            },
-            "omitted": {
-              "items": {
-                "type": "string"
-              },
-              "type": "array"
-            },
-            "outgoing": {
-              "items": {
-                "$ref": "#/components/schemas/ViewEdgeJson"
-              },
-              "type": "array"
-            },
-            "ref": {
-              "type": "string"
-            }
-          },
-          "required": [
-            "ref",
-            "kind",
-            "container",
-            "fields",
-            "incoming",
-            "outgoing",
-            "omitted"
-          ],
-          "type": "object"
-        },
-        "type": "array"
-      }
-    },
-    "required": [
-      "header",
-      "selected"
-    ],
-    "type": "object"
-  },
-  "ShowView": {
-    "additionalProperties": false,
-    "properties": {
-      "container": {
-        "anyOf": [
-          {
-            "additionalProperties": false,
-            "properties": {
-              "kind": {
-                "type": "string"
-              },
-              "label": {
-                "type": [
-                  "string",
-                  "null"
-                ]
-              },
-              "ref": {
-                "type": "string"
-              }
-            },
-            "required": [
-              "ref",
-              "kind",
-              "label"
-            ],
-            "type": "object"
-          },
-          {
-            "type": "null"
-          }
-        ]
-      },
-      "fields": {
-        "additionalProperties": {},
-        "type": "object"
-      },
-      "header": {
-        "$ref": "#/components/schemas/ViewHeader"
-      },
-      "incoming": {
-        "items": {
-          "$ref": "#/components/schemas/ViewEdgeJson"
-        },
-        "type": "array"
-      },
-      "kind": {
-        "type": "string"
-      },
-      "omitted": {
-        "items": {
-          "type": "string"
-        },
-        "type": "array"
-      },
-      "outgoing": {
-        "items": {
-          "$ref": "#/components/schemas/ViewEdgeJson"
-        },
-        "type": "array"
-      },
-      "ref": {
-        "type": "string"
-      }
-    },
-    "required": [
-      "header",
-      "ref",
-      "kind",
-      "container",
-      "fields",
-      "incoming",
-      "outgoing",
-      "omitted"
     ],
     "type": "object"
   },
@@ -10883,6 +9226,83 @@ export const COMPONENT_SCHEMAS: ComponentSchemas = {
     ],
     "type": "object"
   },
+  "TabStyleAnswer": {
+    "additionalProperties": false,
+    "properties": {
+      "changesetId": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "lines": {
+        "items": {
+          "type": "string"
+        },
+        "type": "array"
+      },
+      "tab": {
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "rev": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "id",
+          "rev"
+        ],
+        "type": "object"
+      }
+    },
+    "required": [
+      "tab",
+      "lines",
+      "changesetId"
+    ],
+    "type": "object"
+  },
+  "TabStyleChange": {
+    "additionalProperties": false,
+    "description": "At least one of the three: a built-in theme's id, how the tab is drawn, its font's id.",
+    "properties": {
+      "finish": {
+        "$ref": "#/components/schemas/Finish"
+      },
+      "font": {
+        "type": "string"
+      },
+      "op": {
+        "const": "tab_style",
+        "type": "string"
+      },
+      "theme": {
+        "type": "string"
+      }
+    },
+    "required": [
+      "op"
+    ],
+    "type": "object"
+  },
+  "TabStyleRequest": {
+    "additionalProperties": false,
+    "properties": {
+      "pages": {
+        "items": {
+          "$ref": "#/components/schemas/TabStyleChange"
+        },
+        "type": "array"
+      }
+    },
+    "required": [
+      "pages"
+    ],
+    "type": "object"
+  },
   "TabSummary": {
     "additionalProperties": false,
     "properties": {
@@ -12052,175 +10472,33 @@ export const COMPONENT_SCHEMAS: ComponentSchemas = {
     ],
     "type": "object"
   },
-  "ViewAttributeJson": {
-    "additionalProperties": false,
-    "properties": {
-      "key": {
-        "type": "string"
-      },
-      "value": {
-        "type": [
-          "string",
-          "null"
-        ]
-      }
-    },
-    "required": [
-      "key",
-      "value"
-    ],
-    "type": "object"
-  },
-  "ViewEdgeJson": {
-    "additionalProperties": false,
-    "properties": {
-      "from": {
-        "$ref": "#/components/schemas/ViewEnd"
-      },
-      "id": {
-        "type": "string"
-      },
-      "label": {
-        "type": [
-          "string",
-          "null"
-        ]
-      },
-      "ref": {
-        "type": "string"
-      },
-      "style": {
-        "items": {
-          "type": "string"
-        },
-        "type": "array"
-      },
-      "to": {
-        "$ref": "#/components/schemas/ViewEnd"
-      }
-    },
-    "required": [
-      "ref",
-      "id",
-      "from",
-      "to",
-      "label",
-      "style"
-    ],
-    "type": "object"
-  },
-  "ViewEnd": {
-    "anyOf": [
-      {
-        "additionalProperties": false,
-        "properties": {
-          "ref": {
-            "type": "string"
-          }
-        },
-        "required": [
-          "ref"
-        ],
-        "type": "object"
-      },
-      {
-        "additionalProperties": false,
-        "properties": {
-          "arrow": {
-            "type": "string"
-          }
-        },
-        "required": [
-          "arrow"
-        ],
-        "type": "object"
-      },
-      {
-        "additionalProperties": false,
-        "properties": {
-          "free": {
-            "additionalProperties": false,
-            "properties": {
-              "x": {
-                "type": "number"
-              },
-              "y": {
-                "type": "number"
-              }
-            },
-            "required": [
-              "x",
-              "y"
-            ],
-            "type": "object"
-          }
-        },
-        "required": [
-          "free"
-        ],
-        "type": "object"
-      }
-    ]
-  },
   "ViewHeader": {
     "additionalProperties": false,
     "properties": {
-      "counts": {
-        "additionalProperties": false,
-        "properties": {
-          "arrows": {
-            "type": "number"
-          },
-          "boxes": {
-            "type": "number"
-          },
-          "frames": {
-            "type": "number"
-          }
-        },
-        "required": [
-          "boxes",
-          "frames",
-          "arrows"
-        ],
-        "type": "object"
-      },
       "elements": {
         "type": "number"
-      },
-      "finish": {
-        "$ref": "#/components/schemas/Finish"
-      },
-      "hidden": {
-        "type": "number"
-      },
-      "pages": {
-        "additionalProperties": false,
-        "properties": {
-          "kinds": {
-            "additionalProperties": false,
-            "properties": {
-              "wireframe": {
-                "type": "number"
-              }
-            },
-            "type": "object"
-          },
-          "pages": {
-            "type": "number"
-          }
-        },
-        "required": [
-          "pages",
-          "kinds"
-        ],
-        "type": "object"
       },
       "rev": {
         "type": [
           "number",
           "null"
         ]
+      },
+      "site": {
+        "additionalProperties": false,
+        "properties": {
+          "pages": {
+            "type": "number"
+          },
+          "sections": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "pages",
+          "sections"
+        ],
+        "type": "object"
       },
       "tab": {
         "additionalProperties": false,
@@ -12262,9 +10540,6 @@ export const COMPONENT_SCHEMAS: ComponentSchemas = {
         ],
         "type": "object"
       },
-      "unknown": {
-        "type": "number"
-      },
       "view": {
         "$ref": "#/components/schemas/ViewName"
       }
@@ -12273,9 +10548,6 @@ export const COMPONENT_SCHEMAS: ComponentSchemas = {
       "view",
       "tab",
       "elements",
-      "counts",
-      "hidden",
-      "unknown",
       "threads",
       "rev"
     ],
@@ -12284,16 +10556,7 @@ export const COMPONENT_SCHEMAS: ComponentSchemas = {
   "ViewName": {
     "enum": [
       "overview",
-      "outline",
-      "graph",
-      "layout",
-      "comments",
-      "show",
-      "find",
-      "diff",
-      "lint",
-      "pages",
-      "components"
+      "comments"
     ],
     "type": "string"
   },

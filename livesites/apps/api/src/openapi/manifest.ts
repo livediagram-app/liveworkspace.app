@@ -13,15 +13,13 @@
 // parameters are derived from the `{param}` placeholders in `path` by
 // site.ts, so they aren't repeated here.
 
-import { LINT_VIEW_NAME, TAB_VIEW_NAMES } from '@livesites/api-schema';
+import { VIEW_BUDGET_MAX } from '@livesites/api-schema';
 import {
-  COMPONENT_NAME_MAX,
   MAX_COMPONENT_BYTES,
   MAX_COMPONENT_ELEMENTS,
   MAX_COMPONENTS,
   NAME_MAX_LENGTH,
 } from '@livesites/design';
-import { FIND_QUERY_MAX_LENGTH, VIEW_BUDGET_MAX } from '@livesites/site-views';
 import type { BodySchema } from '@liveworkspace/api-kit/openapi-types';
 import { itemAutomationOperations } from '@liveworkspace/automations/room';
 import { TAB_DELTA_OPENAPI } from '@liveworkspace/api-kit/tab-delta-door';
@@ -131,36 +129,10 @@ const VIEW_COMMON_QUERY = [
 const TAB_VIEW_QUERY = [
   {
     ...VIEW_COMMON_QUERY[0]!,
-    description: `A view instead of the plain read: ${[...TAB_VIEW_NAMES, LINT_VIEW_NAME].join(', ')}. \`lint\` (the page lint) takes only \`json\`.`,
+    description: '`comments`: its comment threads, instead of the plain read.',
   },
   ...VIEW_COMMON_QUERY.slice(1),
-  {
-    name: 'only',
-    required: false,
-    description:
-      'outline, layout: one element (a ref, unique prefix or id) and what nests under it.',
-  },
-  {
-    name: 'coarse',
-    required: false,
-    description: 'layout: `1` for rows per container instead of geometry.',
-  },
-  {
-    name: 'style',
-    required: false,
-    description: 'outline: `1` adds the non-default style attributes.',
-  },
-  {
-    name: 'ref',
-    required: false,
-    description: 'show (required): the element, by ref, unique prefix or id.',
-  },
-  {
-    name: 'q',
-    required: false,
-    description: `find (required): the text to look for, 1 to ${FIND_QUERY_MAX_LENGTH} characters.`,
-  },
-  { name: 'all', required: false, description: 'comments: `1` adds resolved threads.' },
+  { name: 'all', required: false, description: '`1` adds resolved threads.' },
 ];
 const SITE_VIEW_QUERY = [
   {
@@ -170,6 +142,10 @@ const SITE_VIEW_QUERY = [
   },
   ...VIEW_COMMON_QUERY.slice(1),
 ];
+
+// Said of each route that drew elements.
+const ELEMENTS_RETIRED =
+  'Always refused with 400 `elements_retired`: a site is made of pages and sections, changed with POST /sites/{id}/tabs/{tabId}/site.';
 
 const wrap = (key: string, name: string): BodySchema => ({
   type: 'object',
@@ -255,28 +231,28 @@ export const ROUTE_MANIFEST: RouteSpec[] = [
     responseSchema: 'IconSearchResponse',
     statuses: [200, 400, 405],
   },
+
+  // The routes a site no longer has: answered, never written (docs/specs/024-agents/site-for-agents.md "No drawn
+  // elements").
   {
     method: 'GET',
     path: '/schema',
     segment: 'schema',
     tag: 'Catalogues',
-    summary: 'The element kinds edit operations make, one line each.',
+    summary: `The element format. ${ELEMENTS_RETIRED}`,
     auth: 'public',
-    responseMediaType: 'text/plain',
-    responseSchema: { type: 'string' },
-    statuses: [200, 405],
+    deprecated: true,
+    statuses: [400, 405],
   },
   {
     method: 'GET',
     path: '/schema/{kind}',
     segment: 'schema',
     tag: 'Catalogues',
-    summary:
-      'One kind: its first size, the aliases set takes with their values, and its stored fields. Unknown: 404 unknown_kind with the kinds.',
+    summary: `One element kind's format. ${ELEMENTS_RETIRED}`,
     auth: 'public',
-    responseMediaType: 'text/plain',
-    responseSchema: { type: 'string' },
-    statuses: [200, 404, 405],
+    deprecated: true,
+    statuses: [400, 405],
   },
 
   // ---- Sites ----
@@ -316,8 +292,8 @@ export const ROUTE_MANIFEST: RouteSpec[] = [
         tabs: {
           type: 'array',
           description:
-            'The tabs to seed. A tab may give a `template` in place of `elements`, compiled ' +
-            'by the edit-operations engine; a tab it refuses refuses the create (422, with `tabId`).',
+            'The tabs to seed. A tab may give a `template` in place of `elements`; one it does not hold refuses ' +
+            'the create (400 `template_unknown`), as `elements` from an API token do (400 `elements_retired`).',
           items: {
             anyOf: [
               ref('Tab'),
@@ -506,14 +482,14 @@ export const ROUTE_MANIFEST: RouteSpec[] = [
     segment: 'sites',
     tag: 'Sites',
     summary:
-      'Get the full contents (elements) of one tab, with its revision (`rev`, also the weak `ETag`): what a changeset base names.',
+      'Get the full contents of one tab (its site, and any element it stores), with its revision (`rev`, also the weak `ETag`).',
     auth: 'guest-or-account',
     tokenUsable: true,
     query: TAB_VIEW_QUERY,
     responseSchema: wrap('tab', 'TabRecord'),
     textResponse: {
       description:
-        'With `view`: the tab as text, its first line the header with `rev`. A ref that names nothing is 404 `target_not_found`, several 400 `target_ambiguous`, each with candidates (`RefErrorBody`).',
+        'With `view`: the threads as text, the first line the header with `rev`. A view of drawn elements is refused with 400 `elements_retired`.',
     },
     statuses: [200, 400, 401, 403, 404, 410],
   },
@@ -522,7 +498,7 @@ export const ROUTE_MANIFEST: RouteSpec[] = [
     path: '/sites/{id}/tabs/{tabId}',
     segment: 'sites',
     tag: 'Sites',
-    summary: `The editor's whole-tab save: create or replace one tab and its elements, merged with every changeset the editor had not seen (\`X-Changeset-Seen\`). An API token is refused with 405 \`use_changesets\`: scripts and agents write tabs with changesets. A new or changed tab name is stored shortened to ${NAME_MAX_LENGTH} characters.`,
+    summary: `The editor's whole-tab save: create or replace one tab and its elements, merged with every changeset the editor had not seen (\`X-Changeset-Seen\`). An API token is refused with 405 \`use_changesets\`: scripts and agents change a site with its site changes. A new or changed tab name is stored shortened to ${NAME_MAX_LENGTH} characters.`,
     auth: 'guest-or-account',
     requestSchema: 'Tab',
     responseSchema: wrap('tab', 'TabRecord'),
@@ -541,16 +517,11 @@ export const ROUTE_MANIFEST: RouteSpec[] = [
     path: '/sites/{id}/tabs/{tabId}/changesets',
     segment: 'sites',
     tag: 'Changesets',
-    summary:
-      'Change one tab with a changeset: ordered edit operations or one replace, applied atomically, shown live to everyone with the tab open, credited to you and revertable. Pass the base you read (rev and element fingerprints) to refuse a write over a change made since. A site has one tab: a whole-tab replace on a tab id the site lacks is refused with 409 `one_tab`, unless the site has no tab yet, when it creates it.',
+    summary: `Change a tab's drawn elements. ${ELEMENTS_RETIRED}`,
     auth: 'guest-or-account',
     tokenUsable: true,
-    query: [
-      { name: 'dryRun', required: false, description: '1: answer the plan without writing.' },
-    ],
-    requestSchema: 'ChangesetRequest',
-    responseSchema: 'ChangesetResponse',
-    statuses: [200, 400, 401, 403, 404, 409, 410, 412, 413, 422],
+    deprecated: true,
+    statuses: [400, 401, 403, 404, 410],
   },
   {
     method: 'GET',
@@ -607,9 +578,9 @@ export const ROUTE_MANIFEST: RouteSpec[] = [
     path: '/sites/{id}/components/{componentId}',
     segment: 'sites',
     tag: 'Components',
-    summary: `Make (or replace) one main. The body's \`id\` must be the path's; \`updatedAt\` is set by the server. At most ${MAX_COMPONENTS} mains per site (409 \`too_many_components\`), ${MAX_COMPONENT_ELEMENTS} elements and ${MAX_COMPONENT_BYTES / 1024} KB each (413). Everyone with the site open sees it at once.`,
+    summary: `Make (or replace) one main (the editor's; an API token is refused with 400 \`elements_retired\`). The body's \`id\` must be the path's; \`updatedAt\` is set by the server. At most ${MAX_COMPONENTS} mains per site (409 \`too_many_components\`), ${MAX_COMPONENT_ELEMENTS} elements and ${MAX_COMPONENT_BYTES / 1024} KB each (413). Everyone with the site open sees it at once.`,
     auth: 'guest-or-account',
-    tokenUsable: true,
+    tokenUsable: false,
     requestSchema: ref('CanvasComponent'),
     responseSchema: 'ComponentResponse',
     statuses: [200, 400, 401, 403, 404, 409, 410, 413],
@@ -619,23 +590,11 @@ export const ROUTE_MANIFEST: RouteSpec[] = [
     path: '/sites/{id}/components/{componentId}',
     segment: 'sites',
     tag: 'Components',
-    summary:
-      'Change one main element by element: elements upserted and removed by id, their order, its name, archived. Applied to the main as stored, so two changes to different elements both land; every instance redraws. 404 for a main the site does not have.',
+    summary: `Change a main element by element. ${ELEMENTS_RETIRED}`,
     auth: 'guest-or-account',
     tokenUsable: true,
-    requestSchema: {
-      type: 'object',
-      properties: {
-        name: { type: 'string', maxLength: COMPONENT_NAME_MAX },
-        archived: { type: 'boolean' },
-        upsert: { type: 'array', items: ref('Element') },
-        remove: { type: 'array', items: { type: 'string' } },
-        order: { type: 'array', items: { type: 'string' } },
-      },
-      additionalProperties: false,
-    },
-    responseSchema: 'ComponentResponse',
-    statuses: [200, 400, 401, 403, 404, 409, 410, 413],
+    deprecated: true,
+    statuses: [400, 401, 403, 404, 410],
   },
   {
     method: 'PUT',
@@ -655,11 +614,11 @@ export const ROUTE_MANIFEST: RouteSpec[] = [
     segment: 'sites',
     tag: 'Sites',
     summary:
-      'Change the pages of a tab (add, set, lay out, move, duplicate, delete; up to 50, as one edit). Switches the tab into Pages and reaches everyone with the site open. Answers each page with its rectangle on the canvas.',
+      'Restyle a tab: its theme, finish and font, as `tab_style` changes (up to 50, as one edit). Elements it stores that the theme recolours are recorded as a changeset. Reaches everyone with the site open.',
     auth: 'guest-or-account',
     tokenUsable: true,
-    requestSchema: ref('PagesRequest'),
-    responseSchema: 'PagesAnswer',
+    requestSchema: ref('TabStyleRequest'),
+    responseSchema: 'TabStyleAnswer',
     statuses: [200, 400, 401, 403, 404, 409, 410, 413],
   },
   {
@@ -1495,7 +1454,7 @@ export const ROUTE_MANIFEST: RouteSpec[] = [
     segment: 'connected',
     tag: 'Sites',
     summary:
-      'A liveplanner plan’s boards with their columns, its card types and the card fields a Cards section may show (`planId`; never a person, email or phone field), read with the caller’s own grant. Signed in only.',
+      'A liveplanner plan’s boards with their columns, its card types, its sheets with their columns, and the card fields a Cards section may show (`planId`; never a person, email or phone field, and never a value), read with the caller’s own grant. Signed in only.',
     auth: 'account',
     statuses: [200, 400, 401, 403, 404, 405, 503],
   },
@@ -1564,7 +1523,7 @@ export const ROUTE_MANIFEST: RouteSpec[] = [
     segment: 'connected',
     tag: 'Sites',
     summary:
-      'Reads one source as the caller (`source`: its kind, item and, for a form or a site, which part) and answers it shaped for drawing: an article’s title, date, author, cover, reading time and body; a knowledgebase’s pages; a form’s questions; a site’s pages as SVG pictures. Nothing is kept. Signed in only.',
+      'Reads one source as the caller (`source`: its kind, item and, for a form or a site, which part) and answers it shaped for drawing: an article’s title, date, author, cover, reading time and body; a knowledgebase’s pages; a form’s questions; a site’s pages as SVG pictures; a plan’s cards or a sheet’s rows holding only the fields its slots name, filtered, ordered and cut, with `total` for how many matched and `missing` and `lost` for the fields that have gone. Nothing is kept. Signed in only.',
     auth: 'account',
     requestSchema: {
       type: 'object',

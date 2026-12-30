@@ -9,10 +9,10 @@ Scope, by file:
 | File                                                     | Role                                                                                                                                               |
 | -------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `packages/document/src/element-types.ts`                 | `ImageElement`                                                                                                                                     |
-| `packages/document/src/factories.ts`                     | `createImage`: the 200×150 placeholder, `aspectLocked: true`                                                                                       |
+| `../packages/document-model/src/factories.ts`            | `createImage`: the 200×150 placeholder, `aspectLocked: true`                                                                                       |
 | `packages/document/src/validate.ts`                      | Structural check of an image element in a tab body                                                                                                 |
-| `packages/document/src/svg-render-describe.ts`           | `describeBoxedExport`: image `ExportShape` with `href` / fit / radius                                                                              |
-| `packages/document/src/svg-render-boxed.ts`              | Image branch: `svgImageShape`, else the dashed placeholder rect                                                                                    |
+| `../packages/document-model/src/svg-render-describe.ts`  | `describeBoxedExport`: image `ExportShape` with `href` / fit / radius                                                                              |
+| `../packages/document-model/src/svg-render-boxed.ts`     | Image branch: `svgImageShape`, else the dashed placeholder rect                                                                                    |
 | `../packages/element-model/src/svg-render-image-icon.ts` | `svgImageShape`: clipped `<image>` over a white backing rect                                                                                       |
 | `../packages/api-schema/src/image-limits.ts`             | `MAX_IMAGE_BYTES`, `ACCEPTED_IMAGE_TYPES` for the editor's own gate                                                                                |
 | `../packages/api-schema/src/image-sniff.ts`              | `sniffImageType`: labels embedded bytes whose stored type is missing                                                                               |
@@ -550,22 +550,22 @@ O6 to O9 exist; the cap, R2 and sweep failures are the service's own logs ([medi
 | Reference index and its writers                         | [Image reference index](image-reference-index.md#testing) |                                                                            |
 | Preview embeds, missing or unservable placeholder       | three `drawDocument` tests                                | `apps/api/src/thumbnail.test.ts`                                           |
 | Embed budget in document order                          | `spends a total budget in document order…`                | `packages/api-schema/src/embed-images.test.ts`                             |
-| Export embeds `<image>`, placeholder without href       | `image elements` suite                                    | `packages/document/src/svg-render.test.ts`                                 |
+| Export embeds `<image>`, placeholder without href       | `image elements` suite                                    | `../packages/document-model/src/svg-render.test.ts`                        |
 | Client gate: type, size, empty, error mapping           | `uploadImageFile` suites                                  | `apps/editor/lib/upload-image.test.ts`                                     |
 | Upload headers, 503 → null                              | `apiUploadImage`, `apiListImages` suites                  | `apps/editor/lib/api-client.test.ts`                                       |
-| Alt text cleaned: bidi, white space, ends, cap, empty   | `cleanImageAlt` suite                                     | `packages/document/src/image-alt.test.ts`                                  |
-| Every stored path cleans `alt`; untouched list kept     | `cleanImageAlts` suite                                    | `packages/document/src/image-alt.test.ts`                                  |
-| Cleaning a large tab stays in budget                    | `alt text clean budgets` suite                            | `packages/document/src/image-alt.perf.test.ts`                             |
+| Alt text cleaned: bidi, white space, ends, cap, empty   | `cleanImageAlt` suite                                     | `../packages/document-model/src/image-alt.test.ts`                         |
+| Every stored path cleans `alt`; untouched list kept     | `cleanImageAlts` suite                                    | `../packages/document-model/src/image-alt.test.ts`                         |
+| Cleaning a large tab stays in budget                    | `alt text clean budgets` suite                            | `../packages/document-model/src/image-alt.perf.test.ts`                    |
 | A Participant's `alt` lands cleaned                     | `cleans a Participant's alt text…`                        | `packages/document/src/participant-content.test.ts`                        |
-| SVG `<title>` from alt                                  | `titles the picture with its alt text…`                   | `packages/document/src/svg-render.test.ts`                                 |
+| SVG `<title>` from alt                                  | `titles the picture with its alt text…`                   | `../packages/document-model/src/svg-render.test.ts`                        |
 | Word zone `descr`                                       | `writes a zone’s alt text as its descr…`                  | `apps/editor/lib/office-export/docx.test.ts`                               |
 | Write, no-op on same, empty removes                     | `setImageAlt` suite                                       | `apps/editor/hooks/canvas/useEditorImages.test.ts`                         |
 | Field: draft, Enter, blur, Escape, read-only, count     | `ImageAltTextField` suite                                 | `apps/editor/components/palette/ImageAltTextField.test.tsx`                |
 | Editor's Image section offers it only with a picture    | `the Image section’s Alt Text` suite                      | `apps/editor/components/palette/EditorContextMenu.image-alt.test.tsx`      |
 | Viewer reads, Participant writes, in the role menu      | `ReadOnlyElementMenuHost alt text` suite                  | `apps/editor/components/palette/ReadOnlyElementMenuHost.alt-text.test.tsx` |
 | Canvas name is the alt text                             | `names a picture by its alt text…`                        | `apps/editor/lib/element-names.test.ts`                                    |
-| Placeholder factory, aspect lock on                     | `createImage drops a 200x150 placeholder…`                | `packages/document/src/factories.test.ts`                                  |
-| No colour controls                                      | `supportsColours covers … freehand; not image`            | `packages/document/src/geometry.test.ts`                                   |
+| Placeholder factory, aspect lock on                     | `createImage drops a 200x150 placeholder…`                | `../packages/document-model/src/factories.test.ts`                         |
+| No colour controls                                      | `supportsColours covers … freehand; not image`            | `../packages/document-model/src/geometry.test.ts`                          |
 | Offline data-URI rewrite                                | `offline-images` suites                                   | `apps/editor/lib/offline/offline-images.test.ts`                           |
 | Palette hides without the service `[QB1]`               | none                                                      |                                                                            |
 | Set / Cleared image log `[QB4]` (retired)               | n/a                                                       |                                                                            |

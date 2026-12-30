@@ -3,18 +3,16 @@
 // `template`); the place the frame shows fills in where it says nothing, a folder view its folder and a team page its
 // team. The site is made as /new makes it (lib/new-site-content.ts) and opened in the frame.
 import { creationIntentOf } from '@livesites/api-schema';
-import { untitledNameForTemplate, type TemplateKind } from '@livesites/templates';
+import { UNTITLED_SITE_NAME } from '@livesites/templates';
 import { apiCreateSite } from '@/lib/api-client';
 import { NEW_SITE_THEME_ID, newSiteContent } from '@/lib/new-site-content';
-import { newSiteKind, newSiteSiteTemplate, newSiteStartsBlank } from '@/lib/new-site-params';
+import { newSiteSiteTemplate, newSiteStartsBlank } from '@/lib/new-site-params';
 import type { WorkspacePlace } from '@/lib/workbench/workspace-place';
 
 type CreateInPlace = {
   // A folder; `null` the root chosen on purpose; `undefined` no choice, where a default folder may answer.
   folderId: string | null | undefined;
   teamId: string | null;
-  // The template the href names; null makes a blank that opens on the editor's start, with the templates.
-  templateKind: TemplateKind | null;
   // The site it starts, as /new reads it (new-site-params.ts): a site template's id (a fork kind's mapped one), or
   // the Blank Site. Absent: the tab opens on Start a Site.
   site?: { template: string; name: string } | { blank: true };
@@ -27,10 +25,8 @@ export function createInPlaceOf(
 ): CreateInPlace {
   const search = new URL(href, origin).searchParams;
   const query = search.toString();
-  const templateKind = newSiteKind(query);
   const template = newSiteSiteTemplate(query);
   const what = {
-    templateKind,
     ...(template
       ? { site: { template: template.id, name: template.name } }
       : newSiteStartsBlank(query)
@@ -49,13 +45,11 @@ export function createInPlaceOf(
 
 // Makes the site and answers its id; throws when the api refuses or cannot be reached.
 export async function createSiteInPlace(ownerId: string, request: CreateInPlace): Promise<string> {
-  const { templateKind, site } = request;
+  const { site } = request;
   const siteId = crypto.randomUUID();
   const tabId = crypto.randomUUID();
-  const name =
-    site && 'template' in site ? site.name : untitledNameForTemplate(site ? 'blank' : templateKind);
-  const { tabs, tab } = await newSiteContent({
-    templateKind,
+  const name = site && 'template' in site ? site.name : UNTITLED_SITE_NAME;
+  const tab = await newSiteContent({
     themeId: NEW_SITE_THEME_ID,
     tabId,
     ...(site && 'template' in site ? { siteTemplateId: site.template } : {}),
@@ -64,7 +58,7 @@ export async function createSiteInPlace(ownerId: string, request: CreateInPlace)
   await apiCreateSite(ownerId, {
     id: siteId,
     name,
-    tabs: tabs ?? [tab],
+    tabs: [tab],
     teamId: request.teamId,
     folderId: request.folderId,
     intent: creationIntentOf(tab),

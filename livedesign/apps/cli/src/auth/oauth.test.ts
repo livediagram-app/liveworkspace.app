@@ -4,7 +4,7 @@ import { describeOAuth } from '@liveworkspace/cli-kit/testing/suites/oauth';
 import { run } from '../main';
 import { PRODUCT } from '../product';
 import { fakeIo } from '../testing/fake-io';
-import { LOGIN_TIMEOUT_MS } from './oauth';
+import { LOGIN_TIMEOUT_MS } from '@liveworkspace/cli-kit/oauth';
 
 // `auth login` in the browser and by device code (docs/specs/015-api/cli.md "Authentication"): the suite every
 // product CLI runs, over this CLI.

@@ -4,7 +4,6 @@
 import { z } from 'zod';
 import { GUIDE_TOPIC_NAMES } from '../guides';
 import { defineVerb } from '../define';
-import { writeFlags } from '../write';
 import { columns } from './shared';
 
 /** The longest `wait --timeout`, in seconds: the longest a timer runs (2^31 - 1 ms). */
@@ -13,7 +12,7 @@ const WAIT_TIMEOUT_MAX_S = 2_147_483;
 export const guide = defineVerb({
   id: 'guide',
   offline: true,
-  summary: 'How-tos: build, edit, views, comments, collaborate, workbench',
+  summary: 'How-tos: build, edit, read, comments, rules, collaborate, workbench',
   description: 'Prints the list of guide topics, or one topic.',
   behaviour: 'read',
   local: true,
@@ -224,7 +223,7 @@ export const watch = defineVerb({
   id: 'watch',
   summary: 'Stream comments and changes as they happen',
   description:
-    'Listens on the site\u2019s room and prints a line for each changeset, element change, comment and tab or site change, until Ctrl-C (exit 0).',
+    'Listens on the site\u2019s room and prints a line for each change, comment and tab or site change, until Ctrl-C (exit 0).',
   behaviour: 'read',
   local: true,
   input: z.object({
@@ -243,13 +242,13 @@ export const watch = defineVerb({
   json: () => undefined,
 });
 
-// One site to a file and back (blueprint "Pull and push"): they read and write files, so the CLI runs them.
+// One site to a file (blueprint "Pull"): it writes files, so the CLI runs it.
 export const pull = defineVerb({
   id: 'pull',
   files: true,
-  summary: 'Write a site to a file, to edit and push back',
+  summary: 'Write a site to a file',
   description:
-    'Writes <slug>.livesites.json: the site, every tab and each tab\u2019s revision, in the format the editor imports. --svg adds a drawing per tab. Prints the paths written.',
+    'Writes <slug>.livesites.json: the site, every tab and each tab\u2019s revision, in the format the editor imports. site view, tab ls and tab view read the file as they read the site. --svg adds a drawing per tab. Prints the paths written.',
   behaviour: 'read',
   local: true,
   input: z.object({
@@ -259,7 +258,7 @@ export const pull = defineVerb({
     force: z
       .boolean()
       .optional()
-      .describe('Overwrite the file even when it holds changes not yet pushed'),
+      .describe('Overwrite the file even when it was changed since it was pulled'),
   }),
   output: z.object({ paths: z.array(z.string()) }),
   text: ({ paths }) => paths,
@@ -271,35 +270,7 @@ export const pull = defineVerb({
   },
 });
 
-export const push = defineVerb({
-  id: 'push',
-  files: true,
-  summary: 'Send the tabs changed in a pull file back',
-  description:
-    'Sends each tab whose elements changed in a pull file as a changeset based on its pulled revision; a tab changed on the server since is refused as stale and named. Only elements travel: a changed name, theme or background, and a tab gone from the file, are named as not pushed. Updates the file\u2019s revisions for the tabs that landed.',
-  behaviour: 'write',
-  local: true,
-  input: z.object({
-    file: z.string().describe('A file written by livesites pull'),
-    dryRun: writeFlags.dryRun,
-    summary: writeFlags.summary,
-    waitHeld: writeFlags.waitHeld,
-  }),
-  output: z.object({ lines: z.array(z.string()), exit: z.number() }),
-  text: ({ lines }) => lines,
-  json: ({ lines }) => ({ lines }),
-  exitCode: ({ exit }) => exit,
-  cli: {
-    positionals: ['file'],
-    examples: [
-      'livesites push shop.livesites.json',
-      'livesites push shop.livesites.json --dry-run',
-    ],
-    prints: 'each changed tab\u2019s result lines, or ! stale <tab>',
-  },
-});
-
-// Every site to files, read-only, for backups and docs (blueprint "Pull and push", CLI29).
+// Every site to files, read-only, for backups and docs (blueprint "Pull", CLI29).
 export const EXPORT_FORMATS = ['json', 'svg', 'png'] as const;
 
 export const exportAll = defineVerb({

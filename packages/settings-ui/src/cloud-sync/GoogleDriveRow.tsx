@@ -15,11 +15,15 @@ import {
   DRIVE_OUTCOME_PARAM,
   withCloudSyncOpen,
 } from '@liveworkspace/drive/client';
+import { ProBadge, UPGRADE_LABEL } from '@liveworkspace/subscription-ui';
+import { useSubscription, useUpgrade } from '@liveworkspace/subscription-ui/provider';
 import { SettingsRowShell } from '../SettingsRowShell';
 import type { CloudSync } from './cloud-sync-host';
 import {
   driveConnectedText,
+  DRIVE_NEEDS_PRO_TEXT,
   DRIVE_NOT_CONNECTED_TEXT,
+  DRIVE_PAUSED_TEXT,
   driveRowBusy,
   driveStatusOptions,
   driveSyncCopy,
@@ -207,7 +211,38 @@ export function GoogleDriveRow({ cloudSync }: { cloudSync: CloudSync }) {
   };
 
   const rootName = row.kind === 'connected' ? row.connection.rootFolderName : null;
-  const description = phase === 'connected' ? driveConnectedText(rootName) : undefined;
+  // On Free the mirror is part of Pro (drive.md "Cloud Sync on Free"). The service refuses a connect whatever this
+  // says; a plan not read yet leaves Connect, as it was.
+  const plan = useSubscription();
+  const upgrade = useUpgrade();
+  const needsPro =
+    phase === 'not-connected' &&
+    row.kind === 'not_connected' &&
+    plan.status === 'ready' &&
+    !plan.me.personal.limits.driveSync;
+  const description =
+    phase === 'connected'
+      ? driveConnectedText(rootName)
+      : phase === 'paused'
+        ? DRIVE_PAUSED_TEXT
+        : needsPro
+          ? DRIVE_NEEDS_PRO_TEXT
+          : DRIVE_NOT_CONNECTED_TEXT;
+  const partOfPro = needsPro || phase === 'paused';
+  const upgradeButton = partOfPro ? (
+    <Button
+      variant="primary"
+      size="sm"
+      onClick={() =>
+        upgrade.openUpgrade({
+          ...(plan.status === 'ready' ? { owner: plan.me.personal.owner } : {}),
+          limit: 'driveSync',
+        })
+      }
+    >
+      {UPGRADE_LABEL}
+    </Button>
+  ) : null;
 
   return (
     <div data-cloud-sync="googleDrive" data-drive-phase={phase}>
@@ -215,12 +250,13 @@ export function GoogleDriveRow({ cloudSync }: { cloudSync: CloudSync }) {
         row={{
           key: 'googleDrive',
           label: 'Google Drive',
-          description: description ?? DRIVE_NOT_CONNECTED_TEXT,
+          description,
         }}
+        badge={partOfPro ? <ProBadge form="outline" size="sm" /> : null}
         descriptionContent={
           helpHref ? (
             <>
-              {description ?? DRIVE_NOT_CONNECTED_TEXT}{' '}
+              {description}{' '}
               <a
                 href={helpHref}
                 target="_blank"
@@ -240,7 +276,8 @@ export function GoogleDriveRow({ cloudSync }: { cloudSync: CloudSync }) {
             <span aria-live="polite" className="text-xs">
               <StatusText options={driveStatusOptions(row, phase)} current={copy.status} />
             </span>
-            {phase === 'not-connected' ? (
+            {upgradeButton}
+            {needsPro ? null : phase === 'not-connected' ? (
               <Button
                 variant="primary"
                 size="sm"

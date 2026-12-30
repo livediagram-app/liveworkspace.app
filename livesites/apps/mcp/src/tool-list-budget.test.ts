@@ -13,7 +13,8 @@
 // saying their fields in one short clause. Raised to 91,400 when the shared folder fields (folder.create's --in,
 // move's folder) said a folder may be named by its path too (91,299). Raised to 91,700 for change_site's concept
 // rows and centre (section-library.md "Concept graphics") and the theme's transition and transitionSpeed (theme-studio.md
-// "Page Transitions"), 91,650 after shortening the concept clause.
+// "Page Transitions"), 91,650 after shortening the concept clause. Lowered to 59,500 when the tools that
+// drew elements went (update_site, change_pages, change_components and create_site's elements; §4.3a), 58,722 after.
 import { describe, expect, it, vi } from 'vitest';
 vi.mock('./image-result', () => ({
   imageResult: (value: Record<string, unknown>) => ({
@@ -24,8 +25,7 @@ vi.mock('./image-result', () => ({
 import { compactToolList } from '@liveworkspace/mcp-kit/tool-list-compact';
 import { connectTestClient } from './mcp-test-client';
 
-export const TOOL_LIST_BUDGET_BYTES = 91_700;
-const SCHEMA_RESOURCE = 'livesites://schema/elements';
+export const TOOL_LIST_BUDGET_BYTES = 59_500;
 
 type Listed = {
   name: string;
@@ -49,24 +49,9 @@ describe('tools/list size', () => {
     expect(bytes).toBeLessThanOrEqual(TOOL_LIST_BUDGET_BYTES);
   });
 
-  it('carries the element format on each tool that takes elements, pointing at the resource for the rest', async () => {
-    const { listedTools } = await listed();
-    for (const name of ['create_site', 'update_site']) {
-      const tool = listedTools.find((t) => t.name === name);
-      expect(tool, name).toBeDefined();
-      const text = JSON.stringify(tool!.inputSchema);
-      // What a first call needs: every element's fields, a node, text and an arrow's ends.
-      for (const words of [
-        '\\"id\\"',
-        '\\"type\\"',
-        '\\"shape\\"',
-        '\\"width\\"',
-        'pinned',
-        '\\"elementId\\"',
-      ])
-        expect(text, `${name} names ${words}`).toContain(words);
-      expect(text, `${name} points at the resource`).toContain(SCHEMA_RESOURCE);
-    }
+  it('names no element format: a site takes none (mcp-server.md §4.3a)', async () => {
+    const { body } = await listed();
+    expect(JSON.stringify(body)).not.toMatch(/schema\/elements|\\"elementId\\"/);
   });
 
   it('lists each output schema with its top level whole', async () => {

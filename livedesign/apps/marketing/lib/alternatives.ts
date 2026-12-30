@@ -13,13 +13,13 @@ const LIST: Alternative[] = [
     highlights: ['Logo Kit export', 'Photo layers and PSD', 'No account'],
     title: 'Figma alternative for logos and wireframes · livedesign',
     description:
-      'A free, open-source Figma alternative for logos, wireframes and photo edits: real-time editing, no account needed, and every feature on the free plan.',
+      'A free, open-source Figma alternative for logos, wireframes and photo edits: real-time editing, no account needed, and almost every feature on the free plan.',
     h1: 'A free, open-source Figma alternative for logos and wireframes',
     lede: 'Figma is the design tool most product teams already use. livedesign is smaller and more focused: logos on a square artboard, wireframes framed by their device and photos edited in layers, side by side as tabs of one design, edited live with your team and free for everyone.',
     rows: [
       {
         label: 'Price',
-        us: 'Free, every feature (a few limits rise on paid plans)',
+        us: 'Free, almost every feature (a few limits rise on Pro)',
         them: 'A free plan, with paid plans for more files and features',
       },
       { label: 'Open source', us: 'Yes, MIT-licensed', them: 'No, proprietary' },
@@ -87,7 +87,7 @@ const LIST: Alternative[] = [
       'A Personal or team Library: save any selection once, then drop it into every design.',
       'Turn a review comment into a card in a liveplanner plan, start a livehuddle call about the design, and keep the plan behind it one tab away.',
       '45 templates to start from, by what you are making: logos, brand boards and marks, clickable app and website wireframes for shopping, travel, social and work, a photo to edit, and 3D models to print, from keyrings to phone stands.',
-      'Free and MIT-licensed, with every feature on the free plan.',
+      'Free and MIT-licensed, with almost every feature on the free plan.',
     ],
     sections: [
       {
@@ -107,7 +107,7 @@ const LIST: Alternative[] = [
       {
         heading: 'Free, open and no account needed',
         paragraphs: [
-          'Figma has a free plan and paid plans for teams. livedesign puts no feature behind a plan: open the editor and start, and a guest’s design stays in their browser until they press Share, which syncs it in one step. The whole product is MIT-licensed.',
+          'Figma has a free plan and paid plans for teams. livedesign keeps almost every feature on its free plan: open the editor and start, and a guest’s design stays in their browser until they press Share, which syncs it in one step. The whole product is MIT-licensed.',
         ],
       },
     ],
@@ -126,7 +126,7 @@ const LIST: Alternative[] = [
       },
       {
         q: 'Is livedesign free?',
-        a: 'Yes. It is MIT-licensed open source with a free hosted version where every feature works, and no trial. You can even use it without creating an account at all.',
+        a: 'Yes. It is MIT-licensed open source with a free hosted version where almost every feature works, and no trial. You can even use it without creating an account at all.',
       },
     ],
   },

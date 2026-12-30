@@ -40,7 +40,7 @@ export function ChangedCard({
   files: ExplorerView;
   /** New, from the empty card (absent where nothing can be made here): the header's Create's rows, the chosen app's
    *  kind made (Work Tracker 1784). */
-  onCreate?: (app?: App) => void;
+  onCreate?: (app?: App, variant?: string) => void;
   className?: string;
 }) {
   const { words } = useExplorer();

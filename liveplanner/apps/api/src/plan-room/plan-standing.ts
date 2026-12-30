@@ -4,10 +4,13 @@
 // key and, while the plan is put away, its schedules read as empty (no time rule, Wait or repeating card wakes it) and
 // its rules hear nothing. A plan that never heard keeps no key and runs as before (fails open). A grant signed after
 // the stored moment says where the plan stands too (no grant is signed for an archived item), so a lost move out or
-// restore mends itself the next time anyone opens the plan. While it is put away, a grant signed before it was (an API
+// restore mends itself the next time anyone opens the plan, and the daily upkeep asks the index while the plan is put
+// away (askIfBack), so it mends with nobody opening it too. A plan that is back owes the index its Inbox rows and form
+// codes again, which archiving cleared (owePushes). While it is put away, a grant signed before it was (an API
 // token's, cached by its worker) is refused (`refusal`, Work Tracker 1323).
 import { AUTOMATION_LATE_MAX_MS } from '@liveplanner/items';
 import {
+  COLLAB_CARDS_TAB,
   isPutAway,
   putAwayRefusal,
   type ItemStanding,
@@ -15,6 +18,7 @@ import {
   type PutAwayRefusal,
   type StandingGrant,
 } from '@liveworkspace/index-client';
+import { indexAppClient } from '../index-service';
 import { settleWaiting } from './automations/automation-log';
 import { clearAgentsFor } from './plan-room-presence';
 import { closeAllIfTrashed, closeSessionsForAccessChange } from './plan-room-sockets';
@@ -71,9 +75,15 @@ export class PlanStanding {
 async function applyStanding(room: PlanRoom, next: StoredStanding): Promise<void> {
   if (!room.standing.newer(next)) return;
   const was = room.standing.putAway;
+  // Asked of every word that the plan is live, whatever was kept: the word that it was archived may have been lost.
+  // Before the word is kept, so one that fails here is heard again.
+  if (!next.putAway) owePushes(room);
   await room.state.storage.put(STANDING_KEY, next);
   room.standing.set(next);
-  if (was === next.putAway) return;
+  if (was === next.putAway) {
+    room.armAlarm();
+    return;
+  }
   if (next.putAway) {
     room.repeats.clear();
     room.automations.schedule.clear();
@@ -124,6 +134,49 @@ export async function takeGrantStanding(
     }
   }
   return room.standing.refusal(grant);
+}
+
+// Every tab and the cards owed to the index again, now: archiving deleted the plan's Inbox rows and its form links'
+// codes there. The outbox sends them with its usual retries (plan-outbox.ts), the tabs with a live form link first, since
+// people are waiting on those. Only rows of the plan's own content go: no link, team or Recent row is made by a push.
+function owePushes(room: PlanRoom): void {
+  const planId = room.planId;
+  if (!room.schemaReady || planId === null) return;
+  const sql = room.state.storage.sql;
+  sql.exec(
+    `DELETE FROM outbox WHERE plan_id = ?1 AND kind = 'tab'
+      AND (key = ?2 OR key IN (SELECT tab_id FROM plan_tabs WHERE plan_id = ?1))`,
+    planId,
+    COLLAB_CARDS_TAB,
+  );
+  sql.exec(
+    `INSERT INTO outbox (plan_id, kind, key) SELECT ?1, 'tab', t.tab_id FROM plan_tabs t WHERE t.plan_id = ?1
+      ORDER BY EXISTS (SELECT 1 FROM form_links f WHERE f.project_id = ?1 AND f.tab_id = t.tab_id
+        AND f.suspended_at IS NULL AND f.deleted_at IS NULL) DESC, t.order_index`,
+    planId,
+  );
+  sql.exec(
+    "INSERT INTO outbox (plan_id, kind, key) VALUES (?, 'tab', ?)",
+    planId,
+    COLLAB_CARDS_TAB,
+  );
+  room.flushAt = Date.now();
+}
+
+// The daily upkeep of a plan that is put away: is it still? A move out or a restore whose word was lost (the index tries
+// twice) would leave its form links missing until someone opened the plan. Taken as of before the ask, so an archive
+// that lands meanwhile is the newer word. An index that can't answer is asked again tomorrow.
+export async function askIfBack(room: PlanRoom, now: number): Promise<void> {
+  const { planId } = room;
+  const client = room.roomEnv ? indexAppClient(room.roomEnv) : null;
+  if (!room.standing.putAway || planId === null || !client) return;
+  try {
+    const [stands] = await client.itemScopes([planId]);
+    if (stands?.away === false)
+      await applyStanding(room, { putAway: false, trashed: false, at: now });
+  } catch (error) {
+    console.warn('[standing] not asked', { error: String(error) });
+  }
 }
 
 // Back from Archived or the Trash: each repeating card settles afresh (yesterday at the latest, so at most today's

@@ -85,7 +85,7 @@ the interface says "Publish to the Web", "public site" and "Published", never "P
 With Pro off nothing here applies: an owner publishes as many knowledgebases as they hold. With
 [Pro on](../../../../liveworkspace/docs/specs/019-subscription/subscription.md) the knowledgebases an owner has
 published at once, over all their knowledgebases, are limited by the **owner's tier**: publishing is Pro's (owner,
-2026-12-06; Free 1 and Pro 10 before), so Free publishes none and Pro and Pro for Teams any number. A site published
+2026-12-06; Free 1 and Pro 10 before), so Free publishes none and Pro any number. A site published
 on Free before keeps its place and keeps answering. It is a team's for a knowledgebase in a team's library, otherwise the owning person's
 ([tiers.md](tiers.md) "Public Knowledgebases").
 

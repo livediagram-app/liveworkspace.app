@@ -24,7 +24,7 @@ function useOwnAiKey(account: AccountKnown): boolean | 'loading' | null {
 
 /**
  * Every limit, side by side (subscription.md "The pricing page"): the same comparison the upgrade dialog draws, from
- * the same rows. Signed in, a Your Usage Now column from the personal library; signed out, the way to sign in and see
+ * the same rows. Signed in, a Your Usage Now column from My Work; signed out, the way to sign in and see
  * it.
  */
 export function PricingComparison({ account }: { account: AccountKnown }) {
@@ -54,7 +54,8 @@ export function PricingComparison({ account }: { account: AccountKnown }) {
             Free and Pro, Compared
           </h2>
           <p className="mt-2 text-base leading-relaxed text-pretty text-slate-600 dark:text-slate-300">
-            What each plan includes and how far it goes, the same in every app.
+            What a space gets on each plan, the same in every app. Pro’s monthly limits are shared
+            by everyone in the space.
           </p>
         </div>
         {account === 'out' ? (
@@ -66,7 +67,7 @@ export function PricingComparison({ account }: { account: AccountKnown }) {
           </a>
         ) : account === 'in' ? (
           <span className="text-[13px] text-slate-500 dark:text-slate-400">
-            Comparing your personal usage
+            Comparing My Work’s usage
           </span>
         ) : null}
       </div>

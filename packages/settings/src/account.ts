@@ -156,6 +156,9 @@ export const ACCOUNT_TOGGLES: readonly AccountToggle[] = [
 // livehuddle Space's id, `@meeting` for a new Meeting each call (Work Tracker 1937), `''` for a new Space each call,
 // absent when never chosen, which reads as a new Meeting (Work Tracker 2032). Not a switch: the Account section draws it as a picker.
 export const CALL_SPACE_KEY = 'callSpace' satisfies AllSettingKey;
+// Settings › Calls' second choice, drawn under the first (item-calls.md "The room behind a new Meeting", Work Tracker
+// 2073): the livehuddle room Go to Space reaches from a new Meeting, a template's kind; absent is Team Pod.
+export const CALL_ROOM_KEY = 'callRoom' satisfies AllSettingKey;
 
 export const CALLS_CATEGORY = {
   label: 'Calls',
@@ -164,6 +167,15 @@ export const CALLS_CATEGORY = {
     'Where Call opens in every app: a new Meeting or a new livehuddle Space for each call, or one of your own Spaces.',
   keywords:
     'call calls video meeting meetings grid plain huddle livehuddle space room open start default where join meet',
+} as const;
+
+// Settings › Calls' Room Behind a New Meeting, the row CALL_ROOM_KEY draws.
+export const CALL_ROOM_ROW = {
+  label: 'Room Behind a New Meeting',
+  description:
+    'The livehuddle room Go to Space opens from a Meeting: Team Pod, an office, a hall, a bar or an empty Space.',
+  keywords:
+    'default room go to space meeting call team pod document room virtual office coworking all-hands hall training library rooftop bar cafe blank template furnished screen',
 } as const;
 
 // The first-run setup's progress (liveworkspace/docs/specs/003-accounts/onboarding.md): not a switch; Settings › Profile's
@@ -177,6 +189,7 @@ export const SPACE_LAYOUTS_SETTING_KEY = 'spaceLayouts' satisfies AllSettingKey;
 export const ACCOUNT_KEYS: ReadonlySet<string> = new Set([
   ...ACCOUNT_TOGGLES.map((row) => row.key),
   CALL_SPACE_KEY,
+  CALL_ROOM_KEY,
   ONBOARDING_SETTING_KEY,
   SPACE_LAYOUTS_SETTING_KEY,
 ]);

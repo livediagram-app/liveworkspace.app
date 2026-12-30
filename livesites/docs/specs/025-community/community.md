@@ -43,7 +43,7 @@ livesites's Community categories are its template categories ([Canvas and
 palette](../008-canvas/canvas-and-palette.md#template-categories), `TEMPLATE_CATEGORIES`): the same ids, labels,
 order and one-line descriptions, then Something Else (owner, 2026-11-07). The id is stored; the label is shown; the
 line beside it is the description the publish dialog shows for the chosen category. The publish dialog offers these
-alone, and `packages/templates/src/community-categories.test.ts` keeps the two lists equal. Posts filed under the old
+alone, and `packages/templates/src/site/site-catalogue.test.ts` keeps the two lists equal. Posts filed under the old
 set (Logos & Branding, Wireframes & Mockups, Photo Edits, Social & Marketing, Posters & Flyers, Icons &
 Illustrations) were moved by the service's migration (the platform spec's [Moving to the template
 categories](../../../../liveworkspace/docs/specs/007-community/community.md#moving-to-the-template-categories)).

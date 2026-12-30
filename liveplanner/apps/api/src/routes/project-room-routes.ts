@@ -36,7 +36,7 @@ import {
   REACTION_PERSON_HEADER,
   reactionPersonFor,
 } from '@liveworkspace/api-kit/collab-key';
-import { personTagFor } from '../person-tag';
+import { personTagFor } from '@liveworkspace/api-kit/person-tag';
 import { isAccountId } from '@liveworkspace/auth-client';
 import { planRoom } from '../plan-client';
 import type { Env } from '../types';

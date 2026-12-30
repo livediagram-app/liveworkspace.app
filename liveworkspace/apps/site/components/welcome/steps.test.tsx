@@ -665,11 +665,29 @@ describe('Connect', () => {
       app: 'liveworkspace',
       request: vi.fn(async () => ({ ok: true, data: { publicKey, devices } })),
     }) as unknown as PhoneHost;
-  const drive = (connected: boolean, enabled = true) =>
+  const drive = (connected: boolean, enabled = true, included = true) =>
     ({
       workspaceOrigin: 'https://www.liveworkspace.app',
-      client: { config: async () => ({ ok: true, data: { enabled, connected } }) },
+      client: {
+        config: async () => ({ ok: true, data: { enabled, connected } }),
+        connection: async () => ({ ok: true, data: { included } }),
+      },
     }) as never;
+
+  it('shows Google Drive as Pro’s on a Free My Work, with nothing to press', async () => {
+    inStep(
+      <ConnectStep
+        drive={drive(false, true, false)}
+        signInMethods={async () => ({ google: 'linked' }) as never}
+        connectGoogle={async () => true}
+        phone={phone()}
+        support="ready"
+        here={() => 'https://www.liveworkspace.app/welcome'}
+      />,
+    );
+    expect(await screen.findByText(/Comes with Pro: connect it in Settings/)).toBeTruthy();
+    expect(screen.queryByRole('link', { name: 'Connect' })).toBeNull();
+  });
 
   it('offers each connection that is not made yet', async () => {
     inStep(

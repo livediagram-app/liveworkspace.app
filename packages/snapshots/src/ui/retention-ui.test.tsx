@@ -94,9 +94,6 @@ describe('the words', () => {
   it('say how long Free keeps a snapshot, and until when one is kept', () => {
     expect(retentionSentence(7)).toBe('Free keeps snapshots for 7 days. Pro keeps them forever.');
     expect(retentionSentence(1)).toBe('Free keeps snapshots for 1 day. Pro keeps them forever.');
-    expect(retentionSentence(7, 'Pro for Teams')).toBe(
-      'Free keeps snapshots for 7 days. Pro for Teams keeps them forever.',
-    );
     expect(othersRetentionSentence(7)).toBe('Snapshots here are kept for 7 days.');
     expect(othersRetentionSentence(1)).toBe('Snapshots here are kept for 1 day.');
     expect(snapshotKeptUntil(Date.UTC(2026, 10, 27, 12), 'en-GB')).toBe('Kept until 27 Nov');
@@ -124,7 +121,7 @@ describe('the quiet line in the Snapshots dialog', () => {
     expect(screen.getByText(/Kept until/)).toBeTruthy();
   });
 
-  it('names Pro for Teams to a team’s member, with Ask an Admin', async () => {
+  it('names Pro to a space’s member, with Ask an Admin', async () => {
     const team = 't:team_garden';
     const list = { snapshots: [snap()], kept: 5, retention: { days: 7, owner: team } };
     const { fetcher } = serviceFetch({ owners: { [team]: ownerView(team, 'ask_admin') } });
@@ -135,7 +132,7 @@ describe('the quiet line in the Snapshots dialog', () => {
     );
     expect(await screen.findByRole('button', { name: 'Ask an Admin' })).toBeTruthy();
     expect(screen.getByRole('note').textContent).toContain(
-      'Free keeps snapshots for 7 days. Pro for Teams keeps them forever.',
+      'Free keeps snapshots for 7 days. Pro keeps them forever.',
     );
   });
 

@@ -4,7 +4,8 @@
 import type { VerbContext } from '@livediagram/agent-verbs';
 import type { Element } from '@livediagram/document';
 import { headerFactsOf, overviewView } from '@livediagram/document-views';
-import { transport } from '../transport';
+import { transport } from '@liveworkspace/cli-kit/transport';
+import { PRODUCT } from '../product';
 import { NOW, TOKEN, type FakeIo, type Route } from './fake-io';
 
 export const HOST = 'https://www.livediagram.app';
@@ -200,7 +201,7 @@ export function linkHost(
 
 // A command's context over the fake io, signed in, as `main` builds it.
 export function linkContext(io: FakeIo, log: (line: string) => void = () => {}): VerbContext {
-  const http = transport(io, `${HOST}/api`, () => {});
+  const http = transport(io, `${HOST}/api`, () => {}, PRODUCT);
   return {
     api: http.forToken(TOKEN),
     host: HOST,

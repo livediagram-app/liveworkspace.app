@@ -15,7 +15,7 @@ import { restoreHiddenPeople } from '@liveworkspace/api-kit/hidden-people';
 import { takeSnapshot, type SnapshotAuthor } from '@liveworkspace/snapshots/server';
 import { LATE_EDITS_EACH_MAX, LATE_EDITS_MAX, LATE_EDITS_MS } from '../../github/github-config';
 import { MAX_DECK_LEN, MAX_TAB_BYTES, tabDataBytes } from '../../limits';
-import { capStoredName } from '../../names';
+import { capStoredName } from '@liveworkspace/api-kit/stored-name';
 import { lockTabWrite } from '../../whole-tab-lock';
 import { readDocumentFile } from '../document-file';
 import type { DocumentRoom } from '../document-room';

@@ -1,10 +1,11 @@
 import { describe, expect, it } from 'vitest';
-import type { ChangesetSummary, LintReport } from '@livesites/api-schema';
+import type { ChangesetSummary } from '@livesites/api-schema';
+import { SITE_TEMPLATES, buildSiteFromTemplate } from '@livesites/templates/site';
 import { contextOf, DOC_A, DOC_C, fakeApi, library, tabsOfA } from '../testing/fake-api';
 import { changesetLs, changesetRevert, changesetShow } from './changeset';
 import { siteLs, siteItemView } from './site';
 import { columns } from './shared';
-import { tabLint, tabLs, tabView } from './tab';
+import { tabLs, tabView } from './tab';
 
 const tabPath = `/sites/${DOC_A}/tabs/tab-one-0000`;
 
@@ -119,64 +120,43 @@ describe('tab ls', () => {
 });
 
 describe('tab view', () => {
-  it('asks for the view with its options, as text', async () => {
-    const api = fakeApi({ ...library, ...tabsOfA, [tabPath]: { text: 'tab "Overview"' } });
-    const out = await tabView.run!(
+  const site = buildSiteFromTemplate(SITE_TEMPLATES[0]!);
+  const plain = { tab: { id: 'tab-one-0000', name: 'Overview', rev: 3, elements: [], site } };
+
+  it('prints the site view by default, as site outline does', async () => {
+    const api = fakeApi({ ...library, ...tabsOfA, [tabPath]: plain });
+    const out = await tabView.run!(contextOf(api), tabView.input.parse({ site: 'Auth flow' }));
+    expect(tabView.text!(out)[0]).toMatch(/^site "/);
+    const one = await tabView.run!(
       contextOf(api),
-      tabView.input.parse({
-        site: 'Auth flow',
-        view: 'find',
-        text: 'sign in',
-        budget: '300',
-        coarse: true,
-        style: false,
-      }),
+      tabView.input.parse({ site: 'Auth flow', tab: 'Overview', ref: 'header', budget: '300' }),
     );
-    expect(tabView.text!(out)).toEqual(['tab "Overview"']);
-    expect(tabView.json!(out)).toEqual({ text: 'tab "Overview"' });
-    expect(api.calls.at(-1)).toBe(`${tabPath}?view=find&q=sign%20in&budget=300&coarse=1`);
+    expect(tabView.text!(one)[0]).toContain('header.');
   });
 
-  it('asks for JSON with --json, and prints that JSON as itself', async () => {
-    const api = fakeApi({
-      ...library,
-      ...tabsOfA,
-      [`/sites/${DOC_A}/tabs/tab-two-0000`]: { nodes: [] },
-    });
+  it('asks the api for the comments view with its options, as text or JSON', async () => {
+    const api = fakeApi({ ...library, ...tabsOfA, [tabPath]: { threads: [] } });
+    const input = { site: 'Auth flow', view: 'comments', budget: '300', all: true };
+    const out = await tabView.run!(contextOf(api), tabView.input.parse(input));
+    expect(tabView.text!(out)).toEqual(['{"threads":[]}']);
+    expect(tabView.json!(out)).toEqual({ text: '{"threads":[]}' });
+    expect(api.calls.at(-1)).toBe(`${tabPath}?view=comments&budget=300&all=1`);
+    const json = await tabView.run!(
+      contextOf(api),
+      tabView.input.parse({ site: 'Auth flow', view: 'comments', json: true }),
+    );
+    expect(tabView.json!(json)).toEqual({ threads: [] });
+    expect(api.calls.at(-1)).toBe(`${tabPath}?view=comments&json=1`);
+  });
+
+  it('prints the plain tab as stored with --raw', async () => {
+    const api = fakeApi({ ...library, ...tabsOfA, [tabPath]: plain });
     const out = await tabView.run!(
       contextOf(api),
-      tabView.input.parse({ site: 'Auth flow', tab: 'details', json: true }),
+      tabView.input.parse({ site: 'Auth flow', raw: true }),
     );
-    expect(tabView.json!(out)).toEqual({ nodes: [] });
-    expect(tabView.text!(out)).toEqual(['{"nodes":[]}']);
-    expect(api.calls.at(-1)).toBe(`/sites/${DOC_A}/tabs/tab-two-0000?view=outline&json=1`);
-  });
-});
-
-const report = (errors: number): LintReport => ({
-  measures: { extent: { width: 400, height: 200 }, boxes: 2, texts: 1 },
-  findings: errors
-    ? [
-        {
-          code: 'text-overflow',
-          severity: 'error',
-          refs: ['n1', 'n2'],
-          message: 'n1 prints over n2',
-          fix: 'move n2 below:n1',
-        },
-      ]
-    : [],
-  counts: { error: errors, warning: 0, info: 0 },
-});
-
-describe('tab lint', () => {
-  it('prints the report and exits 1 on an error finding', async () => {
-    const api = fakeApi({ ...library, ...tabsOfA, [`${tabPath}?view=lint&json=1`]: report(1) });
-    const out = await tabLint.run!(contextOf(api), { site: 'Auth flow' });
-    expect(out.errors).toBe(1);
-    expect(tabLint.text!(out)[0]).toContain('n1 prints over n2');
-    expect(tabLint.exitCode!(out)).toBe(1);
-    expect(tabLint.exitCode!({ ...out, errors: 0 })).toBe(0);
+    expect(tabView.json!(out)).toEqual(plain.tab);
+    expect(tabView.text!(out)).toEqual([JSON.stringify(plain.tab)]);
   });
 });
 
@@ -267,7 +247,6 @@ describe('changeset show', () => {
 });
 
 describe('changeset revert', () => {
-  const lint = report(0);
   const path = `/sites/${DOC_A}/changesets/cs_8k2m4q7d1x/revert`;
 
   it('reverts one changeset as a new one, naming what it kept', async () => {
@@ -278,7 +257,7 @@ describe('changeset revert', () => {
         changeset: { id: 'cs_9', tabId: 'tab-one-0000', rev: 6, previousRev: 5, rebasedOver: 0 },
         reverted: 2,
         kept: [{ id: 'n3', reason: 'changed' }],
-        lint,
+        lint: null,
       },
     });
     const out = await changesetRevert.run!(contextOf(api), {
@@ -286,7 +265,7 @@ describe('changeset revert', () => {
       changeset: 'cs_8k2m4q7d1x',
     });
     expect(changesetRevert.text!(out)).toEqual([
-      'reverted 2 · rev 5→6 · cs_9 · lint clean',
+      'reverted 2 · rev 5→6 · cs_9',
       'kept n3 (changed)',
     ]);
     expect(changesetRevert.quiet!(out)).toEqual(['cs_9']);

@@ -9,7 +9,7 @@ background".
 | Term                | Identifier                                                                   | Where                                                                       |
 | ------------------- | ---------------------------------------------------------------------------- | --------------------------------------------------------------------------- |
 | New Page Background | `Tab.newPageBackground: PageBackground` (`{}` the chosen paper)              | `packages/document/src/tab-type.ts`                                         |
-| Read it             | `newPageBackgroundOf(tab)`: undefined, `{}`, or fill and pattern             | `packages/document/src/tab-new-page-background.ts`                          |
+| Read it             | `newPageBackgroundOf(tab)`: undefined, `{}`, or fill and pattern             | `../packages/document-model/src/tab-new-page-background.ts`                 |
 | Set it              | `withNewPageBackground(tab, patch \| null)`                                  | same                                                                        |
 | Apply to All        | `pagesGivenNewPageBackground(tab, memory?, reaches?)`                        | `packages/document/src/pages-background-copy.ts`                            |
 | A look's pages      | `withLookPageBackground(tab, background, theme, memory?)`                    | same                                                                        |

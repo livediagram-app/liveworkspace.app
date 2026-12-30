@@ -21,7 +21,7 @@ import { setGrantVerifierForTests } from '../index-service';
 import { sealRoomTicket } from '@liveworkspace/index-app';
 import { makeTestRouteContext } from './test-route-context';
 import { handleProjectRoomRoutes } from './project-room-routes';
-import { personTagFor } from '../person-tag';
+import { personTagFor } from '@liveworkspace/api-kit/person-tag';
 import { adderKeyFor } from '../adder-key';
 import type { RouteContext, WorkbenchContext } from './context';
 

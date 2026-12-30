@@ -28,7 +28,7 @@ export type DriveSyncPhase = 'synced' | 'waiting' | 'syncing' | 'attention';
 
 /** The sync icon's phase. */
 export function syncPhase(sync: DriveSyncState, pendingCount: number): DriveSyncPhase {
-  if (sync.needsReconnect || sync.status === 'error') return 'attention';
+  if (sync.paused || sync.needsReconnect || sync.status === 'error') return 'attention';
   for (const mark of sync.byId.values()) if (mark.state === 'failed') return 'attention';
   if (sync.syncing) return 'syncing';
   return pendingCount > 0 ? 'waiting' : 'synced';

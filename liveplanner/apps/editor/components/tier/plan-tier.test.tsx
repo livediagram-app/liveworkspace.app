@@ -60,10 +60,10 @@ describe('usePlanTier', () => {
     expect(hook.result.current.paid).toBe(true);
   });
 
-  it('a team’s admin is offered Pro for Teams, a member is not, and both read the team’s usage', async () => {
+  it('a space’s admin is offered Pro, a member is not, and both read the team’s usage', async () => {
     const admin = tierOf('admin', { automationRuns: { used: 3 } });
     await waitFor(() => expect(admin.hook.result.current.action).toBe('upgrade'));
-    expect(admin.hook.result.current.voice.offer).toEqual({ tier: 'team', name: 'Pro for Teams' });
+    expect(admin.hook.result.current.voice.offer).toEqual({ tier: 'pro', name: 'Pro' });
     admin.hook.unmount();
     const member = tierOf('member', { aiCredits: { used: 50 } });
     await waitFor(() => expect(member.hook.result.current.action).toBe('ask_admin'));

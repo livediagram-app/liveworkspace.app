@@ -487,7 +487,7 @@ The Share dialog is a lazy chunk; a third card adds no request. A Participant's 
 | Every row of the participant content rule, every refusal and correction          | `packages/document/src/participant-content.test.ts`                                                                      |
 | Only listed text fields ever land, for every element kind                        | `packages/document/src/participant-content.leak.test.ts`                                                                 |
 | The participant writing rule: writing blocks, every refusal                      | `packages/document/src/participant-article.test.ts`                                                                      |
-| `mergeLedgerIntoTab`                                                             | `packages/document/src/collab-ledger.test.ts`                                                                            |
+| `mergeLedgerIntoTab`                                                             | `../packages/document-model/src/collab-ledger.test.ts`                                                                   |
 | Write: applied, unchanged, refused, CAS retry, 404, 409, 413                     | `apps/api/src/participant-write.test.ts`                                                                                 |
 | Op gate per level: `participant-content`, `participant-article`, drop            | `apps/api/src/room-op-gate.test.ts`                                                                                      |
 | Room: participant path, corrections, re-hydrate, `grow` relay                    | `apps/api/src/room-participant.test.ts`, `document-room-participant.test.ts`, `document-room-routes.test.ts`             |

@@ -21,6 +21,7 @@ import { insertEvents } from './db';
 import { appKeys, type Env } from './env';
 import { isLocalhostOrigin } from '@liveworkspace/platform-kit/worker-http';
 import { isSiteSettingsEvent, VOCABULARIES } from './vocabularies';
+import { judgeVisitors } from './visitor-kind';
 
 // A batch is at most 100 three-field events: anything far larger is not one of ours.
 const MAX_BODY_BYTES = 64 * 1024;
@@ -67,8 +68,9 @@ export async function handleIngest(request: Request, env: Env): Promise<Response
         (app === PLATFORM_TELEMETRY_APP && isPlatformOwnTelemetryEvent(e)),
     )
     .slice(0, TELEMETRY_BATCH_MAX);
+  // Whether a new visitor is likely a person is judged from the request here, and only the word is stored.
   try {
-    await insertEvents(env, app, valid, Date.now());
+    await insertEvents(env, app, judgeVisitors(request, valid), Date.now());
   } catch (err) {
     // A D1 failure loses the batch; telemetry is fire-and-forget either way, so the sender still hears 204.
     console.error('[telemetry] batch lost', err);

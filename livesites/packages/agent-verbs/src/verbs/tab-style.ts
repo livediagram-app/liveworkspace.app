@@ -4,7 +4,7 @@
 import { z } from 'zod';
 import { defineVerb, VerbRefusal } from '../define';
 import { styleSiteShape } from '../mcp/schema';
-import { styleTabs } from '../pages/style-tabs';
+import { styleTabs } from '../site/style-tabs';
 import { resolveTab } from '../addressing';
 import { siteItemOf } from './shared';
 

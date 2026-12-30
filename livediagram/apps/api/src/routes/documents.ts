@@ -18,7 +18,7 @@ import {
   forgetPutAwayGrant,
   itemAgentOf,
 } from '@liveworkspace/index-app';
-import { capStoredName } from '../names';
+import { capStoredName } from '@liveworkspace/api-kit/stored-name';
 import {
   MAX_DECK_LEN,
   MAX_TAB_BYTES,

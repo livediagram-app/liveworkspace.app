@@ -30,8 +30,6 @@ All layer mutations are ordinary tab-body commits: they flow through the normal 
 - **Bring to Front / Send to Back** (above, "Stacking").
 - **Smart naming**: a layer still carrying its default "Layer N" name adopts a committed label from its elements. Fires when a label edit COMMITS (blur / Enter), alongside the site + tab auto-renames in commitLabel, never on mid-typing keystrokes (the type-to-edit path commits the first character immediately, which must not name the layer "C"; for the same reason there is deliberately NO "element was previously unlabelled" guard, since that first-keystroke commit would always trip it). Adoption needs the edited element to be the layer's ONLY labelled element, creation-seeded labels (tech icons, templates, paste, AI) never reach commitLabel, and once named (default pattern broken) adoption stops for good.
 
-The site package (`@livesites/design`, `layer-operations.ts`) keeps the rest of the model's operations (add, rename, delete, reorder, merge, visibility, lock, opacity, clear, hide others, move elements to a layer) for the data model and its tests; the editor fires none of them.
-
 ## Active layer + element membership
 
 - **Exactly one layer is always active** per tab: the topmost usable layer ("Active layer: the fallback must be usable" above). With no panel there is no way to choose another, so it is never stored. Session-scoped, per-device.
@@ -52,16 +50,6 @@ Removed 8 November 2026. In Pages, the one editor mode, the panel and its cluste
 - The help articles about the panel (Organising Layers, Visibility and Locking); their addresses land on the Layers article, which now says what layers still do.
 
 The data stays: a stored tab's layers render, export and lock exactly as before.
-
-## Layered templates
-
-Templates whose scaffold stays put while their content moves ship with **pre-assigned layers** ([Canvas and palette](../008-canvas/canvas-and-palette.md)'s catalogue), so a fresh canvas lands with the split a careful user would build by hand: a scaffold band you can lock or hide in one click, and a content band that marquee / select-all sweeps without grabbing the frame behind it.
-
-- The split lives entirely in `@livesites/templates`: a layered template's builder stamps `layerId` on every element it returns, and `templateCanvasOverrides(kind)` carries the matching `Tab.layers` array (bottom → top, from `templateLayers(kind)` in `template-layers.ts`). All three application paths (the editor picker, `/new`, the MCP worker) already spread that override object onto the tab in the same commit as the elements, so no caller carries layer logic; and because the layers land in the same commit, the commit-boundary stamp (above) sees the template's ids as known and leaves them alone.
-- Every layered template shares the same TWO **fixed sentinel ids** (`layer:template:scaffold` under `layer:template:content`, the `layer:default` pattern), not random uuids: re-applying a template converges, and elements copied between any two layered-template tabs keep their band, even across template kinds. Only the display names vary per template.
-- The **content layer sits on top**, so it's the default active layer (top-layer rule above) and everything the user adds lands with the content, never under the scaffold. The scaffold ships **named but unlocked**: shipping it locked would baffle anyone who just wants to resize a frame.
-- Templates without a meaningful scaffold / content split (pages laid out from layouts, lockups) stay layerless and keep the implicit single layer.
-- No livesites template ships layers today: `templateLayers` in `packages/templates/src/template-layers.ts` answers `undefined` for every kind, and the mechanism stands ready for one that needs a scaffold band.
 
 ## Exports and snapshots
 

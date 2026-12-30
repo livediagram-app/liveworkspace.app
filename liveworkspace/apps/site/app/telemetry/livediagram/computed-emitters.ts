@@ -14,10 +14,15 @@
 // counts.
 
 import { SIGNUP_CHANNELS } from '@liveworkspace/attribution';
+import { SIGN_IN_METHOD_TOKENS } from '@liveworkspace/auth-client/sign-in-methods';
 import { WALKTHROUGH_LIMITS } from '../_shared/snapshot-walkthrough-metrics';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
-import { platformComputedEmitters } from '../platform-emitters';
+import {
+  platformComputedEmitters,
+  SHARED_CLI_EMITTER,
+  SHARED_MCP_EMITTER,
+} from '../platform-emitters';
 import {
   ALL_CTA_SOURCES,
   ALL_TIMING_TYPES,
@@ -29,7 +34,11 @@ import {
 import { countedVerbs, SYNC_WATCH_TYPE } from '@livediagram/agent-verbs';
 import { MCP_TOOL_VERBS } from '@livediagram/agent-verbs/mcp';
 import { CANVAS_CONTROLS } from '../_shared/event-vocab';
-import { EXPLORER_TELEMETRY_EVENTS, HOME_FRAME_PICKS } from '@liveworkspace/telemetry';
+import {
+  EXPLORER_TELEMETRY_EVENTS,
+  HOME_FRAME_PICKS,
+  VISITOR_KINDS,
+} from '@liveworkspace/telemetry';
 
 type ComputedValues = {
   values: readonly (string | null)[];
@@ -301,6 +310,13 @@ export const COMPUTED_EMITTERS: Record<string, ComputedValues> = {
   // Where a sign-up came from (liveworkspace/docs/specs/008-telemetry/telemetry.md "Where sign-ups come from"): the
   // channel of the browser's first touch, one of the closed list in @liveworkspace/attribution.
   'apps/api/src/auth/session-telemetry.ts Session·Attributed': { values: SIGNUP_CHANNELS },
+  // How they signed in, and whether a new visitor is likely a person ("How people sign in" and "Likely real and
+  // likely bots" there): each kind of its one shared list.
+  'apps/api/src/auth/session-telemetry.ts Session·SignedUpWith': { values: SIGN_IN_METHOD_TOKENS },
+  'apps/api/src/auth/session-telemetry.ts Session·SignedInWith': { values: SIGN_IN_METHOD_TOKENS },
+  'apps/editor/lib/local-identity.ts Participant·Judged': {
+    values: VISITOR_KINDS.map((k) => k.token),
+  },
   ...platformComputedEmitters(isValidTelemetryEvent),
   // Someone's first time in through a link, by its level (@liveworkspace/index-app JOINED_TELEMETRY_TYPE, the
   // same table as the api schema's).
@@ -328,16 +344,16 @@ export const COMPUTED_EMITTERS: Record<string, ComputedValues> = {
     open: 'Internal.<Method>.<Route>, the route the worker was serving',
   },
 
-  // The CLI (apps/cli).
-  'apps/cli/src/telemetry.ts Cli·Used': { values: CLI_VERBS },
-  'apps/cli/src/telemetry.ts Error·Api': {
+  // The CLI (apps/cli, over the shared run).
+  [`${SHARED_CLI_EMITTER} Cli·Used`]: { values: CLI_VERBS },
+  [`${SHARED_CLI_EMITTER} Error·Api`]: {
     values: ['Http503.TabView', 'Internal.DocumentLs'],
     open: 'a status or Internal, plus the command that failed',
   },
 
   // The MCP worker.
   'apps/mcp/src/tool-annotations.ts Mcp·Used': { values: MCP_TOOLS },
-  'apps/mcp/src/api.ts Error·Api': {
+  [`${SHARED_MCP_EMITTER} Error·Api`]: {
     values: ['Http503.CreateDocument', 'Internal.ReadDocument'],
     open: 'a status or Internal, plus the tool that failed',
   },

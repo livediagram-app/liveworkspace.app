@@ -10,7 +10,7 @@ import {
 import { zoneAnchorOf } from './article-zones';
 import { isBoxed, type Element } from './index';
 import { type PageRect } from './page';
-import type { ShapeKind } from './shape-kind';
+import type { ShapeKind } from '@liveworkspace/document-model/shape-kind';
 
 // The shapes a diagram is drawn with: these, arrows, text, sticky notes and pen strokes go into a
 // drawing zone; everything else (a chart, a table, an image, a component) is an object.

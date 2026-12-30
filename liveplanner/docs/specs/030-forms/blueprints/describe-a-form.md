@@ -13,7 +13,7 @@ paths the starters and Responses Go To already take. Built on Describe a Plan's 
 - `FormDraft`: `{ form: FormDefinition, respondsTo: 'board' | 'sheet' }`, the form with no destination, sheet, link
   settings or starter; ids `s-1`, `q-1`, ... (Create Form gives fresh ones).
 - `formDraftRequest(prompt, previous?)`: an `AiRequest` as `planDraftRequest` builds one: the fixed system message
-  (the task, Describe a Plan's data rule, the thirteen types with what each holds, the caps, the two outcomes), the
+  (the task, Describe a Plan's data rule, every question type with what each holds (an `agree` given its five, an `nps` its labels), the caps, the two outcomes), the
   user message `JSON.stringify({ request })` alone, a retry adding `{ previous: { refused: "<path>: <message>" } }`.
   The schema: `{ outcome: 'form' | 'not_a_form', form: { heading, description, respondsTo, sections: [{ title,
 description, questions: [{ type, prompt, help, required, options, other, scale, style, lowLabel, highLabel, min,

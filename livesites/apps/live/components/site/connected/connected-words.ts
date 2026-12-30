@@ -1,6 +1,7 @@
 // Connect Content's words and links out (docs/specs/050-connected-content/connected-content.md "Connect Content"):
 // each kind's app, its empty list, the sentence on making it public, and where its source opens.
 import type { ConnectedSectionKind, SectionSource } from '@livesites/design/site';
+import { CONNECTED_LIMITS } from '@liveworkspace/connected-content';
 import { APP_ITEMS, siteOfApp, siteUrlHere } from '@liveworkspace/sites';
 
 export const KIND_APP = {
@@ -69,7 +70,7 @@ export const EMPTY: Record<ConnectedSectionKind, { title: string; line: string; 
     },
     cards: {
       title: 'No Plans Yet',
-      line: 'Plans you keep in liveplanner show here, with their cards.',
+      line: 'Plans you keep in liveplanner show here, with their cards and sheets.',
       action: 'Start One in liveplanner',
     },
     deck: {
@@ -85,7 +86,9 @@ export const EMPTY: Record<ConnectedSectionKind, { title: string; line: string; 
   };
 
 /** The sentence under the preview: publishing makes what it shows public. */
-export function publicSentence(source: Pick<SectionSource, 'kind'> & { folder?: true }): string {
+export function publicSentence(
+  source: Pick<SectionSource, 'kind'> & { folder?: true; sheet?: string },
+): string {
   const what =
     source.kind === 'articles'
       ? source.folder
@@ -98,7 +101,9 @@ export function publicSentence(source: Pick<SectionSource, 'kind'> & { folder?: 
           : source.kind === 'diagram'
             ? 'this diagram'
             : source.kind === 'cards'
-              ? 'these cards'
+              ? source.sheet
+                ? 'these rows'
+                : 'these cards'
               : source.kind === 'deck'
                 ? 'these slides'
                 : source.kind === 'infographic'
@@ -113,7 +118,9 @@ export function updatedWords(kind: ConnectedSectionKind): string {
 }
 
 /** The toast Disconnect shows: the source by name, and what the section became. */
-export function disconnectToast(source: Pick<SectionSource, 'kind' | 'name'>): string {
+export function disconnectToast(
+  source: Pick<SectionSource, 'kind' | 'name'> & { sheet?: string },
+): string {
   const name = source.name.trim();
   const shown = name.length > 40 ? `${name.slice(0, 39).trimEnd()}…` : name;
   const what =
@@ -124,13 +131,22 @@ export function disconnectToast(source: Pick<SectionSource, 'kind' | 'name'>): s
         : source.kind === 'form'
           ? 'It points to the form’s own page.'
           : source.kind === 'cards'
-            ? 'Its cards are items you can edit.'
+            ? `Its ${source.sheet ? 'rows' : 'cards'} are items you can edit.`
             : source.kind === 'diagram'
               ? 'Its tabs are a gallery to fill.'
               : source.kind === 'deck'
                 ? 'Its slides are a gallery to fill.'
                 : 'Its pages are a gallery to fill.';
   return `${shown ? `“${shown}”` : 'The section'} disconnected. ${what}`;
+}
+
+/** How many of a Cards section's matches it shows, when it isn't all of them (connected-content.md "How much is read"). */
+export function cutWords(shown: number, total: number, count: number): string | null {
+  if (total <= shown) return null;
+  const { cards: most } = CONNECTED_LIMITS;
+  return count === 0 || count >= most
+    ? `Showing the first ${most} of ${total.toLocaleString('en-GB')}. A section shows up to ${most}.`
+    : `Showing ${shown} of ${total.toLocaleString('en-GB')}.`;
 }
 
 /** The app's own address here (its live, staging or local origin). */

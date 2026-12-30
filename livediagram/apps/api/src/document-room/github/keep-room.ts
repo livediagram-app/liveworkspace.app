@@ -20,7 +20,7 @@ import {
 import { readRepository, type GithubCaller } from '../../github/github-rest';
 import { githubInstallation } from '../../github/installation-client';
 import { personStore } from '../../person-client';
-import { personTagFor } from '../../person-tag';
+import { personTagFor } from '@liveworkspace/api-kit/person-tag';
 import { reportServerEvent } from '../../server-telemetry';
 import type { DocumentEnv } from '../../types';
 import type { DocumentRoom } from '../document-room';

@@ -1,6 +1,6 @@
 import { sha256Hex } from '@livediagram/api-schema';
 import { clientRateKey } from '@liveworkspace/api-kit/client-ip';
-import { personTagFor } from './person-tag';
+import { personTagFor } from '@liveworkspace/api-kit/person-tag';
 import { json } from './responses';
 import type { DocumentRouteContext } from './routes/context';
 import type { DocumentEnv } from './types';

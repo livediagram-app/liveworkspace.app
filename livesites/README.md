@@ -1,12 +1,12 @@
 # livesites
 
-A real-time website builder that works without signing in, and publishes from what your team already makes. What you make is a **Site**: its pages, one per route (`/`, `/menu`, `/journal/*`), each a wireframe page drawn at Desktop, Tablet or Phone, one at a time, built from sections and your own components, in a theme that is yours. Blog posts come from livedocuments articles, help from a liveknowledge knowledgebase, forms from liveplanner, pictures from livedesign. Real-time presence, cursors, comments, undo and redo. The editor never sits behind an auth wall, so the friction to start is "open the link, start building."
+A real-time website builder that works without signing in, and publishes from what your team already makes. What you make is a **Site**: its pages, one per route (`/`, `/menu`, `/journal/*`), each a wireframe page drawn at Desktop, Tablet or Phone, one at a time, built from sections, in a theme that is yours. Blog posts come from livedocuments articles, help from a liveknowledge knowledgebase, forms from liveplanner, pictures from livedesign. Real-time presence, cursors, comments, undo and redo. The editor never sits behind an auth wall, so the friction to start is "open the link, start building."
 
 **Coming to [livesites.app](https://www.livesites.app)** (registered with the platform, not yet deployed). MIT-licensed and publicly viewable.
 
 ```
 apps/        marketing site + editor + api + mcp package + router + cli
-packages/    the site model, wire-format types, UI primitives, icon + template catalogues + template previews, help-article registry, page backgrounds, the api client and agent verbs, the edit-operations engine, design views, the lint, telemetry client, the licences generator, configs (PNG rendering and the TypeScript source parser are the monorepo's @liveworkspace/render-png and @liveworkspace/source-ast)
+packages/    the site model, wire-format types, UI primitives, icon + template catalogues + template previews, help-article registry, page backgrounds, the api client and agent verbs, an agent's site changes, site views, telemetry client, the licences generator, configs (PNG rendering and the TypeScript source parser are the monorepo's @liveworkspace/render-png and @liveworkspace/source-ast)
 scripts/     repo-wide dev tooling (shared Next.js dev launcher)
 docs/        guides, product specs (docs/specs, read these before adding features) and instructions
 marketing/   off-site copy + media for listings and promotion (see docs/specs/019-marketing/marketing-assets.md)
@@ -49,6 +49,6 @@ Found a vulnerability? Please report it privately through [GitHub's advisory for
 
 ## License
 
-[MIT](LICENSE). It runs free at [livesites.app](https://www.livesites.app); **every feature works on the free plan**, and Pro, where it is on, raises a few limits ([`docs/specs/002-project-scope/open-source-and-business-model.md`](docs/specs/002-project-scope/open-source-and-business-model.md)). Its SaaS integrations are all optional (the liveworkspace accounts Worker (sign-in) and Cloudflare Email Service (transactional email), each gated on its own configuration), and the editor runs fully without any of them.
+[MIT](LICENSE). It runs free at [livesites.app](https://www.livesites.app); **almost every feature works on the free plan**, and Pro, where it is on, adds your own domains and Google Drive sync and raises a few limits ([`docs/specs/002-project-scope/open-source-and-business-model.md`](docs/specs/002-project-scope/open-source-and-business-model.md)). Its SaaS integrations are all optional (the liveworkspace accounts Worker (sign-in) and Cloudflare Email Service (transactional email), each gated on its own configuration), and the editor runs fully without any of them.
 
 Icon artwork includes Lucide (ISC) and Feather (MIT); see [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md). Every third-party work the deployed apps ship is credited, with its licence and notices, on the generated [/licences](https://www.livesites.app/licences) page ([Third-party licences](docs/specs/002-project-scope/third-party-licences.md)).

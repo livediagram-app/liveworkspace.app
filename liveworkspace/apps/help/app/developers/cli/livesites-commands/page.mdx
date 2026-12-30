@@ -4,14 +4,14 @@ import { helpMetadata } from '@/lib/seo';
 export const metadata = helpMetadata({
   title: 'livesites CLI Commands',
   description:
-    "Read and change a site's pages, sections and theme from the livesites CLI, publish it, lay out wireframe pages, make components, and lint a page.",
+    "Read and change a site's pages, sections and theme from the livesites CLI, publish it, and draw a page as a picture.",
   path: '/help/developers/cli/livesites-commands/',
 });
 
 <ArticleLayout
   path="developers/cli/livesites-commands"
   title="livesites CLI Commands"
-  description="A site's pages, sections, theme and publishing, its wireframe pages, components and the page lint, from a terminal."
+  description="A site's pages, sections, theme, connected content and publishing, from a terminal."
   categoryTitle="Developers"
   categorySlug="developers"
 >
@@ -35,40 +35,13 @@ livesites site publish "Harbour & Hearth" --name harbour                   # pub
 
 `site publish` publishes as the **Publish** panel does, and needs you to be able to edit the site. A site with connected content is published from the editor.
 
-## Wireframe pages
+## What a site is not made of
 
-```bash
-livesites page ls "Harbour Studio"                                          # each page, its refs and layouts
-livesites page set "Harbour Studio" --add wireframe --device iphone          # a page at Phone; ipad is Tablet, browser Desktop
-livesites page set "Harbour Studio" --add wireframe --layout wf-landing-page  # add, lay out, move, copy or delete pages
-livesites page set "Harbour Studio" --page 2 --background paper --locked     # its background, and lock it (--no-locked unlocks)
-livesites page set "Harbour Studio" --changes pages.json                     # up to 50 changes from a JSON list
-livesites page set "Harbour Studio" --page 3 --delete                        # a page and everything on it, for good
-livesites tab render "Harbour Studio" --page 2 --png home.png                # one page on its own, at its own size
-```
+A site is made of pages and sections, so the CLI has no commands that draw elements. `element`, `edit`, `push`, `page`, `component`, `schema`, `tab lint` and `tab diff`, which other apps' CLIs have, are refused here with exit code `2` and words that point at `site change` or `site outline`.
 
-`page set` makes one change from its flags, or up to 50 from a JSON list with `--changes` (or `-` for stdin), such as `[{"op":"set","page":1,"locked":true}]`, checked before anything is sent. Every page of a site is a wireframe page, so `--add` takes `wireframe`, and `--device` puts it at a breakpoint: `browser` for Desktop, `ipad` for Tablet, `iphone` for Phone (another device goes in a `--changes` list). `--page` names a page by id, place or name, and `--name`, `--size`, `--orientation`, `--layout`, `--move`, `--duplicate`, `--background` (a hex colour or `paper`), `--locked` or `--no-locked`, `--background-to-all` and `--delete` change it. Flags that would make two changes at once, or flags with `--changes`, are refused rather than one of them dropped. A page you delete goes with what is on it, and the CLI cannot bring it back. `tab view --view pages` shows a tab's pages too.
+A site made some time ago can still hold drawn elements from before. They stay stored: `site outline` counts them, `tab view --raw`, `pull` and `export` include them, and `tab render` draws them. Nothing removes them.
 
-`tab render --page` draws one page on its own, at its own size, named by its place, id or name. Without it, `tab render` draws the whole tab.
-
-## Components
-
-A site's components (a main, and instances of it that redraw when it changes) have commands of their own:
-
-```bash
-livesites component ls "Shop"                                  # each main and the elements an instance overrides
-livesites component make "Shop" brand menu cart --name "Nav bar" # these elements become a main, and one instance takes their place
-livesites component set "Shop" "Nav bar" --name "Top bar"      # rename, --archived, --restore, or --patch a JSON file
-livesites element detach "Shop" nav-bar                        # an instance back into plain elements
-```
-
-`component make` takes up to 200 elements, but no image, video, link card, tab window or locked element, and is one changeset. `component set` changes a main, and every instance follows; `--archived` takes it out of the palette and `--restore` puts it back. An instance is placed with an ordinary `element add instance componentId=<main>`.
-
-## Lint
-
-`tab lint` checks a page: a label or text that needs more room than its box, or text printed over other text. Each finding ends with the edit that fixes it, and the command exits `1` when a finding is an error.
-
-Domains, the Publish panel's history and Roll Back are the editor's; the CLI reads and changes a site's pages, sections, theme and connected content, publishes it, and changes its wireframe pages, elements, components, each tab's theme (`tab style`) and comments.
+Domains, the Publish panel's history and Roll Back are the editor's; the CLI reads and changes a site's pages, sections, theme and connected content, publishes it, and changes its tab's theme (`tab style`) and its comments.
 
 The image gallery your sites draw from is in [Making Changes with the CLI](/help/developers/cli/making-changes/#pictures).
 

@@ -5,12 +5,13 @@
 import type { LinkFile } from '@livediagram/repository-link';
 import { posix } from 'node:path';
 import type { VerbContext } from '@livediagram/agent-verbs';
-import { debugLog } from '../debug';
+import { debugLog } from '@liveworkspace/cli-kit/debug';
 import type { CliIo } from '../io';
 import { CliError } from '../output/cli-error';
 import { EXIT, type ExitCode } from '@liveworkspace/cli-kit/exit-codes';
 import { runSyncPass } from '../link/sync-run';
 import { watchLink } from '../link/sync-watch';
+import { PRODUCT } from '../product';
 
 type SyncInput = { watch?: boolean; relocate?: boolean; dryRun?: boolean; all?: boolean };
 
@@ -28,7 +29,7 @@ export async function syncLinks(
       message: '--dry-run writes nothing, so there is nothing to watch',
       hint: 'livediagram sync --dry-run',
     });
-  const sync: VerbContext = { ...ctx, log: debugLog(io, 'sync') };
+  const sync: VerbContext = { ...ctx, log: debugLog(io, PRODUCT, 'sync') };
   const options = {
     io,
     ctx: sync,

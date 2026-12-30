@@ -32,7 +32,7 @@ which is gone ([Coming from livediagram's mirror](#coming-from-livediagrams-mirr
   apps from the start: its items are written and its file opens like any other app's, and nothing liveworkspace.app
   shows names it until it launches. livehuddle was mirrored this way, and its Spaces are since its launch. livesites's Sites
   are mirrored from its launch (`DRIVE_KEY_LIVESITES`, `APP_ORIGIN_LIVESITES`), the key set by the deploy's top-up.
-- **Everyone, free.** A deployment without a Google client (below) has no Cloud Sync section: absent, not broken.
+- **Everyone whose My Work is on Pro** ([Pro](#pro)). A deployment without a Google client (below) has no Cloud Sync section: absent, not broken.
 
 ## Principles
 
@@ -425,12 +425,19 @@ joined with the own items the Explorer has just seen change; it asks nothing of 
 Explorer draws the bar through its host's `footer` (as it draws the header through `header`), handing it the icon, so
 the icon reads the Explorer's one Drive state; the sidebar carries nothing of Drive's.
 
+### Cloud Sync on Free
+
+On Free, not connected, Cloud Sync's row wears the outline Pro badge and reads "Keep a copy of My Work in Google Drive.
+Google Drive sync comes with Pro." with **Upgrade to Pro** in place of Connect. Connected, its status is "Paused": "Syncing
+is paused because My Work is on Free. The folder and files already in Google Drive stay, and syncing picks up where it
+left off once it has Pro." with **Upgrade to Pro** and **Disconnect**.
+
 ### My Work's Sync Enabled pill
 
 With Drive connected, My Work's header carries a second pill beside its plan pill (Work Tracker 1782): Google Drive's
 own logo, unaltered (Google's brand rules), and "Sync Enabled", in the plan pill's shape, size and colours, light and
 dark. It is a button, named "Sync Enabled: Google Drive. Open Cloud Sync settings", and opens Settings › Account ›
-Cloud Sync in place. Not on a team's page or Offline's, and not when Drive isn't connected. It reads the Drive state
+Cloud Sync in place. On Free it reads "Sync Paused". Not on a team's page or Offline's, and not when Drive isn't connected. It reads the Drive state
 the Explorer already holds, with no request of its own.
 
 ## Open with
@@ -526,15 +533,21 @@ a team's items and folders, with these differences.
 - **What it mirrors:** every live item of the team, in every app, and the team's whole folder tree, into the
   folder the admin set up. The team's Trash is mirrored as Drive's bin, as a person's is. Nothing outside the team:
   a member's own work, and items shared with the team's people, stay out.
-- **Pro for Teams only** ([Pro for Teams](#pro-for-teams) below). A person's own Cloud Sync stays free on every
-  tier. A deployment without Google has no team setting either.
+- **Pro only** ([Pro](#pro) below), as My Work's is. A deployment without Google has no team setting either.
 
-### Pro for Teams
+### Pro
 
-Thomas, 2026-12-19 (Work Tracker 1973): "Team Google sync. Should be a pro for teams feature". A team's mirror needs
-the team on Pro for Teams ([subscription.md](../019-subscription/subscription.md#tiers-and-limits), `teamDriveSync`),
-paid by the team or by its organisation. A member's own Pro never reaches it.
+Google Drive sync needs Pro on the space it copies, **My Work included** (Thomas, Work Tracker 2069; a team's since Work
+Tracker 1973): `driveSync` in [subscription.md](../019-subscription/subscription.md#tiers-and-limits), paid by the space
+or by its organisation. Being on Pro in one space never reaches another's. What follows is a team's; My Work's is the
+same but where it says.
 
+- **My Work's** is asked for the person (`GET /app/people/:id/drive` → `{ included }`), before each pass and before a
+  connect, whose refusal is `403 needs_pro` (`503 plan_unavailable` while the tier can't be learnt). Its connection row
+  notes the same `paused_reason: plan`. Paused, nothing goes either way: no change made in Drive is read back, and Share
+  roles changes nothing at Drive.
+- **A My Work syncing on Free when this arrived** is paused by its next pass, like a team that drops to Free. Cloud Sync
+  and the My Work pill say so.
 - **The server decides, from the team's tier now.** The index answers it beside whether the admin runs the team
   (`GET /app/teams/:id/drive?person=` → `included`), from the team's entitlement on the subscription client's minute
   cache: `true` with Pro off (every team keeps the mirror, as before Pro), `false` on Free, `null` while the
@@ -549,7 +562,7 @@ paid by the team or by its organisation. A member's own Pro never reaches it.
   folder is deleted, binned or moved. The connection, its sealed token, its rows and the folder are all kept, and the
   index's flag stays, so its change signals still arrive and are kept for later. The object keeps checking at the
   fallback interval (30 minutes), and on each signal, so it resumes by itself.
-- **Back on Pro for Teams, it catches up.** The first pass that finds the tier back reads the whole picture again, so
+- **Back on Pro, it catches up.** The first pass that finds the tier back reads the whole picture again, so
   every change made while paused (made, saved, renamed, moved, trashed, restored, deleted for good) reaches Drive in
   that pass and the ones after it, as a first copy would. A Check now from the card does it at once.
 - **While the tier can't be learnt** a running mirror carries on and a paused one stays paused: an outage of the
@@ -623,11 +636,11 @@ and anyone outside see nothing: no card, no menu row). The header's ⋯ menu has
 opens People with the card ringed. The card reads `GET /api/drive/team-connection?team=<id>` when People opens; a
 deployment without Drive (`503 drive_not_configured`) draws no card at all.
 
-- **Not on Pro for Teams** (`included: false`, not connected): the card is still there, never a missing control. Its
+- **Not on Pro** (`included: false`, not connected): the card is still there, never a missing control. Its
   title carries the outline Pro badge, and it reads "Mirror this team's files and folders into one Google Drive
-  folder. Google Drive sync for teams comes with Pro for Teams." with **Upgrade Team**, which opens the upgrade
-  dialog on A Team with this team chosen (the pricing page where no dialog is mounted). No folder field and no
-  Connect: the connect flow is never offered. The status reads "Pro for Teams".
+  folder. Google Drive sync comes with Pro." with **Upgrade to Pro**, which opens the upgrade
+  dialog with this team chosen (the pricing page where no dialog is mounted). No folder field and no
+  Connect: the connect flow is never offered. The status reads "Pro".
 - **Not connected:** "Mirror this team's files and folders into one Google Drive folder. One admin connects it for
   the whole team; members don't need Google." A **Folder name** field (prefilled "<team> (liveworkspace)") and
   **Connect Google Drive**. Pressing it goes to `/drive/connect?return=<this page>&team=<id>&folder=<name>`, the
@@ -647,8 +660,8 @@ deployment without Drive (`503 drive_not_configured`) draws no card at all.
 - **Paused:** the words above, with **Reconnect** for the connecting admin (revoked) and **Disconnect** for every
   admin.
 - **Paused for the plan** (`reason: 'plan'`): the status "Paused", the outline Pro badge in the title, and "Syncing
-  is paused because this team is no longer on Pro for Teams. The folder and files already in Google Drive stay, and
-  syncing picks up where it left off once the team upgrades." with **Upgrade Team** and **Disconnect**. Rename
+  is paused because this space is on Free. The folder and files already in Google Drive stay, and
+  syncing picks up where it left off once it has Pro." with **Upgrade to Pro** and **Disconnect**. Rename
   Folder waits for the upgrade.
 - **Nothing moves within a phase** (the Cloud Sync row's rule): the card reserves its status line and buttons per
   phase (not connected, connected, paused); a problem line appears below and moves nothing above it. Light and dark,
@@ -673,7 +686,7 @@ team's flag: `drive_connected` (the folder's name), `drive_disconnected` (who, a
 
 `DriveTeamConnectionAnswer` is `{ connected: false, included }` or `{ connected: true, included, status, reason,
 connectedBy: { id, name, you }, rootFolderName, rootFolderUrl, connectedAt, lastSyncedAt, syncing, progress, items }`,
-`included` being whether the team's tier has the mirror ([Pro for Teams](#pro-for-teams)) and `reason` `admin_left`,
+`included` being whether the team's tier has the mirror ([Pro](#pro)) and `reason` `admin_left`,
 `revoked`, `plan` or null. The consent `state` carries the team and the folder name, signed with the rest, so
 a code can only connect the team it was asked for.
 
@@ -683,7 +696,7 @@ a code can only connect the team it was asked for.
   `DELETE` `{ actorId, folderName }`, with the service's key: the `drive_teams` row set or cleared and the audit row
   written in one batch (`204`). `GET /app/teams/:id/drive?person=<id>` answers `{ mirrored, admin, included }`,
   `admin` being whether that person runs the team now (accounts' answer), or null when accounts can't say, and
-  `included` whether the team's tier has the mirror ([Pro for Teams](#pro-for-teams)).
+  `included` whether the team's tier has the mirror ([Pro](#pro)).
 - **Acting for the team.** With `X-Index-App: drive`, `X-Index-Person: <connecting admin>` and `X-Index-Drive-Team:
 <team id>`, the index lets the service read that team's items, folders and Trash (`GET` only: any other method
   answers `404`), every list narrowed to the team's scope and an item of anyone else's answering `404`. The service

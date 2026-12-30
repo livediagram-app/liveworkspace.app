@@ -8,13 +8,13 @@ finding earns a fix only when it recurs; the same benchmark then shows whether t
 
 The kit lives in `apps/mcp/eval/`:
 
-- `bench/tasks/*.mjs`: the task bank, one file per area (`I` pages:
-  wireframes). Each task is a prompt as a user would type it, its checks, an optional `after`
+- `bench/tasks/*.mjs`: the task bank, one file per area (`S` sites:
+  whole websites). Each task is a prompt as a user would type it, its checks, an optional `after`
   (an edit, run as a second turn of the same session), an optional `setup` (what the prompt takes for granted,
   made in the run's empty library) and an optional `gallery` (pictures from `bench/fixtures/` the user has uploaded,
   seeded into the run's image gallery before the round starts, under the names the prompt's user would have). Ids are stable: rounds compare on the ids they share.
-- `apps/mcp/eval/bench/checks.mjs`: the readers checks are written with (tabs, elements, words,
-  pages, the reply), each answering yes or no, with a reason on a no.
+- `apps/mcp/eval/bench/checks.mjs`: the readers checks are written with (pages, sections, words,
+  pictures, the reply), each answering yes or no, with a reason on a no.
 - `apps/mcp/eval/bench/run.mjs`: runs a round. `apps/mcp/eval/bench/score.mjs`: scores one, offline. `packages/mcp-kit/eval/summary.mjs` (shared): the report.
 - `mcp-call.mjs`: calls one tool by hand, to replay a call from a transcript.
 - `token.env`, `tokens.env` and `runs/` are gitignored.
@@ -34,11 +34,11 @@ The kit lives in `apps/mcp/eval/`:
 ## Run a round
 
 6. Run from `apps/mcp/eval`: `node bench/run.mjs --round <name> --tasks all --models haiku,sonnet,opus --repeat 2
---concurrency 6`. `--tasks` takes `all`, an area (`pages`) or ids (`I1,I4`), mixed. A whole-bank round takes
+--concurrency 6`. `--tasks` takes `all`, an area (`sites`) or ids (`S1,S3`), mixed. A whole-bank round takes
    about a minute per run at that concurrency.
 7. Each run gets its own throwaway account and API token from the local accounts Worker (its development-only
    `POST /api/auth/internal/bench-accounts`, with the accounts Worker's `ADMIN_TOKEN`, `local-admin-token` by default),
-   so it starts in an empty library and never sees another run's sites ("our onboarding screens" finds its own). The
+   so it starts in an empty library and never sees another run's sites ("our bakery site" finds its own). The
    tokens are kept in `runs/<round>/tokens.json` so a run's library can be read again.
 8. Each run is `claude -p` from an empty temp directory outside the repo, with `--strict-mcp-config`, `--tools ""`,
    `--setting-sources ""`, a short chat-app system prompt (with a fixed date) and `ENABLE_TOOL_SEARCH=false`, so the
@@ -89,7 +89,7 @@ The kit lives in `apps/mcp/eval/`:
 26. Checks judge content and structure, not looks. For layout and polish, open the renders: a run's `read_site`
     with `image: true` in its transcript, or render a snapshot's tab again with `mcp-call.mjs`.
 27. When judging looks, a subagent may stand in for the user with `brief.md`; record what it saw as defects with
-    element ids, never as a score, and change the product only where two runs agree.
+    section ids, never as a score, and change the product only where two runs agree.
 
 ## Ship
 
@@ -105,16 +105,16 @@ The kit lives in `apps/mcp/eval/`:
 
 - Pass rates alone can hide a change: when every task passes on both rounds, count what the snapshots hold (picture
   frames left empty, calls to the image tools) and read the transcripts' tool errors. Two faults no check covered
-  were found that way (an image with no `imageId` refused a whole page; a step's note over 40 characters).
+  were found that way (a picture with no address refused a whole change; a step's note over 40 characters).
 - A round whose tasks have no `gallery` needs no media service: `seedGalleries` answers at once.
 
 - A run started inside the repo loads the project's auto-memory and CLAUDE.md into the assistant under test (the
   init line's `memory_paths` names it). Runs start in a temp directory outside the repo for that reason; keep it so.
 - `--bare` would strip that context too, but it needs an API key and never reads the CLI's sign-in: use the flags in
   step 8 instead.
-- A tool result can carry its JSON and then a lint as separate text parts; read the first part that parses, not the
+- A tool result can carry its JSON and then a note as separate text parts; read the first part that parses, not the
   joined text (`resultJson` in `packages/mcp-kit/eval/mcp-client.mjs`, shared).
-- `read_site` with `format: "json"` puts the elements under `tab.elements`, not at the top.
+- `read_site` answers the site view; with `format: "json"` it answers a tab's stored elements, which a website has none of.
 - A token from an earlier round is refused once the local accounts Worker's state is reset ("the token is not
   accepted"); `run.mjs` mints fresh throwaway accounts and tokens from the accounts Worker at the start of every
   round, so never reuse a saved `token.env` across a reset.
@@ -125,12 +125,6 @@ The kit lives in `apps/mcp/eval/`:
   blaming the assistant's pace.
 - Links point at livesites.app when the local server has no public host set; a check on a link compares its code,
   never its host.
-- A lint finding that names a template's own site (its colours, its shape) invites the agent to undo it. Check
-  `templates.test.ts` stays clean after a lint change, and lint a fresh template of each kind the round touched.
-- Measure a new layout pass at 2,000 boxes and 2,000 arrows before the PR: a per-arrow scan of the tab looked free on
-  a fourteen-box tab and took 1.8 s there.
-- When a fix moves where a row's members sit (stores under services), replay every past input of that shape from the
-  rounds' transcripts and compare box geometry before and after: only the inputs the fix was for should move.
 - The gallery seeding runs wrangler commands that block Node's event loop; seeded while runs were talking to the
   server, it made their requests time out ("fetch failed"). `run.mjs` seeds every gallery before the first run starts.
 - The local dev server now and then drops a request ("Error: Network connection lost"); the bench client retries a

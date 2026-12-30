@@ -5,8 +5,7 @@ import { newSiteContent } from './new-site-content';
 // Site, never on Start a Site's templates; every other new site opens with no site, so Start a Site offers them.
 describe('new site content', () => {
   it('puts the Blank Site on the first tab of a Start Blank', async () => {
-    const { tabs, tab } = await newSiteContent({
-      templateKind: 'blank',
+    const tab = await newSiteContent({
       themeId: 'brand',
       tabId: 't1',
       blankSite: { name: 'Untitled site' },
@@ -15,25 +14,21 @@ describe('new site content', () => {
     expect(tab.name).toBe('Untitled site');
     expect(tab.site?.settings.name).toBe('Untitled Site');
     expect(tab.site?.pages.map((p) => p.route)).toEqual(['/']);
-    expect(tabs?.[0]).toBe(tab);
   });
 
-  it("builds no wireframe tab beside a site: a fork kind's site takes the site alone", async () => {
-    const { tabs, tab } = await newSiteContent({
-      templateKind: 'wireframe-website',
+  it('draws nothing beside a site', async () => {
+    const tab = await newSiteContent({
       themeId: 'brand',
       tabId: 't1',
       siteTemplateId: 'saas',
     });
-    expect(tabs).toEqual([tab]);
     expect(tab.name).toBe('Shiftwell');
     expect(tab.site?.settings.template).toBe('saas');
     expect(tab.elements).toEqual([]);
   });
 
   it('names the Blank Site after a named design', async () => {
-    const { tab } = await newSiteContent({
-      templateKind: null,
+    const tab = await newSiteContent({
       themeId: 'brand',
       tabId: 't1',
       blankSite: { name: 'Corner Bakery' },
@@ -44,8 +39,7 @@ describe('new site content', () => {
 
   // `?template=<site id>` (new-site-route.md): the site template's whole site, so Start a Site never shows.
   it('puts a site template’s site on the first tab', async () => {
-    const { tab } = await newSiteContent({
-      templateKind: null,
+    const tab = await newSiteContent({
       themeId: 'brand',
       tabId: 't1',
       siteTemplateId: 'event',
@@ -58,8 +52,7 @@ describe('new site content', () => {
   });
 
   it('makes no site for a site that opens on Start a Site', async () => {
-    const { tab } = await newSiteContent({
-      templateKind: null,
+    const tab = await newSiteContent({
       themeId: 'brand',
       tabId: 't1',
     });
@@ -68,12 +61,10 @@ describe('new site content', () => {
 
   // Start a Site's Cancel leaves the tab's wireframe pages: livesites never makes a page-less board.
   it('opens a site with no template on a wireframe page for Start a Site to leave', async () => {
-    const { tabs, tab } = await newSiteContent({
-      templateKind: null,
+    const tab = await newSiteContent({
       themeId: 'brand',
       tabId: 't1',
     });
-    expect(tabs).toBeNull();
     expect(tab).toMatchObject({ id: 't1', name: 'Tab 1', opensIn: 'pages', elements: [] });
     expect(tab.templateChosen).toBe(true);
   });

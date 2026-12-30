@@ -5,6 +5,7 @@
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { resetCallSelf, setCallActions, setCallSelf, type CallSelf } from '@/lib/calls/calls-store';
+import { leaveMeeting, meetingState, setSpaceZone } from '@/lib/meeting/meeting-store';
 import { closeMiniView } from '@/lib/mini-view/mini-view-window';
 import { fakePipWindow, installPip, removePip } from '@/test/fake-pip-window';
 import { UiScaleProvider } from '@liveworkspace/workbench/components/providers/ui-scale';
@@ -233,5 +234,52 @@ describe('CallDock', () => {
       show(live);
       expect(screen.queryByRole('button', { name: 'Pop Out' })).toBeNull();
     });
+  });
+
+  // docs/specs/012-collaboration/meetings.md "Switching": back into the call's own Meeting from inside its room.
+  it('goes back to the tab’s Meeting from a Room on a tab that opens as a Meeting', async () => {
+    setSpaceZone({ id: 'pod', name: 'Team Pod' });
+    const back = async (opensAs?: 'meeting') => {
+      const view = render(
+        <CallDock
+          doNotDisturb={false}
+          onClearDoNotDisturb={() => {}}
+          meeting={{ tabId: 't1', opensAs, send: () => {}, canInvite: false }}
+        />,
+      );
+      show(live);
+      fireEvent.click(screen.getByRole('button', { name: 'Meeting' }));
+      fireEvent.click(await screen.findByText('Switch to Meeting'));
+      const id = meetingState()?.meetingId;
+      act(() => leaveMeeting());
+      view.unmount();
+      return id;
+    };
+    expect(await back('meeting')).toBe('space');
+    expect(await back()).toBe('room-pod');
+    setSpaceZone(null);
+  });
+
+  // docs/specs/012-collaboration/meetings.md "Switching": your own Meeting, not shared yet, has no room to be in.
+  it.each([
+    ['a desktop', false],
+    ['a phone', true],
+  ])('keeps the way back to your own unshared Meeting on %s', async (_where, isMobile) => {
+    mobile.value = isMobile;
+    const dock = (opensAs?: 'meeting') => (
+      <CallDock meeting={{ tabId: 't1', opensAs, canInvite: true }} />
+    );
+    const { rerender } = render(dock());
+    show({ available: false, canPreviewMic: true });
+    // A Space with nobody to meet and no Meeting of its own offers none.
+    expect(screen.queryByRole('button', { name: 'Meeting' })).toBeNull();
+    rerender(dock('meeting'));
+    fireEvent.click(screen.getByRole('button', { name: 'Meeting' }));
+    const back = await screen.findByText('Switch to Meeting');
+    // Nobody to invite without a room.
+    expect(screen.queryByText('Invite to a Meeting…')).toBeNull();
+    fireEvent.click(back);
+    expect(meetingState()?.meetingId).toBe('space');
+    act(() => leaveMeeting());
   });
 });

@@ -6,7 +6,7 @@
 import { DEFAULT_SCHEME_ID } from '@liveworkspace/element-model/themes';
 import { FONTS } from '@liveworkspace/model-core/fonts';
 import { isArticleHex, type ArticleStyle } from '@liveworkspace/article/article-flow';
-import { THEMES } from './themes-data';
+import { THEMES } from '@liveworkspace/document-model/themes-data';
 
 export const KNOWLEDGE_TEXT_SIZES = ['small', 'medium', 'large'] as const;
 export type KnowledgeTextSize = (typeof KNOWLEDGE_TEXT_SIZES)[number];

@@ -11,7 +11,6 @@ import { callApi, guideOf, installSkill, login, logout, status } from './command
 import { exportAll, type ExportInput } from './commands/export';
 import { pullSite, type PullInput } from './commands/pull';
 import { pullFileOf, pullFileView, type ViewInput } from './commands/pull-file-views';
-import { pushFile, type PushInput } from './commands/push';
 import { waitFor, type WaitInput } from './commands/wait';
 import { watch, type WatchInput } from './commands/watch';
 import { pairWorkbench, type PairInput } from './commands/workbench-pair';
@@ -32,7 +31,6 @@ import { EXIT, exitCodeForStatus, type ExitCode } from '@liveworkspace/cli-kit/e
 import { failureOf } from './output/failure-of';
 import { render } from './output/print';
 import { bytesReader, bytesWriter, inputReader } from '@liveworkspace/cli-kit/input';
-import { fileReadCopies } from './sync/read-copies';
 import { reportApiFailure, sendCliUsed, setTelemetry, type TelemetrySink } from './telemetry';
 import { transport } from './transport';
 
@@ -135,7 +133,7 @@ async function runOnline(
     readInput: inputReader(io),
     readBytes: bytesReader(io),
     writeBytes: bytesWriter(io),
-    copies: fileReadCopies(io, profile.name, log),
+    copies: null,
   };
   if (verb.id === 'tab.render') {
     const { renderTab } = await import('./commands/render');
@@ -147,7 +145,6 @@ async function runOnline(
   }
   if (verb.id === 'export') return exportAll(io, ctx, profile.host, input as ExportInput);
   if (verb.id === 'pull') return pullSite(io, ctx, input as PullInput);
-  if (verb.id === 'push') return pushFile(io, ctx, profile.host, input as PushInput);
   if (verb.id === 'wait') return waitFor(io, ctx, caps.apiBase, input as WaitInput);
   if (verb.id === 'watch') return watch(io, ctx, caps.apiBase, input as WatchInput, json);
   if (verb.id === 'workbench.pair') return pairWorkbench(io, api, input as PairInput, json, log);

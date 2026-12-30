@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import type { FormLinkResponse } from '@liveplanner/api-schema';
+import { PROJECT_FORMAT, type FormLinkResponse } from '@liveplanner/api-schema';
+import { AGREE_OPTIONS } from '@liveplanner/forms';
 import { presetSetup } from '@liveplanner/items';
 import { fakeApi } from '../testing/fake-api';
 import { sheetJson, sheetServer } from '../testing/sheets';
@@ -121,6 +122,53 @@ describe('addForm', () => {
       column: 'New',
       showsOn: 'Lunch Order Responses',
     });
+  });
+
+  // NPS and Agree or Disagree (forms.md "Question types"): added, mapped, branched on 0, and read back.
+  it('adds an NPS as a Number and an agreement as a Choice, a section showing on 0', async () => {
+    const { client, writes } = api();
+    const r = await addForm(
+      client,
+      {
+        projectId: 'doc',
+        name: 'Pulse',
+        sections: [
+          {
+            questions: [
+              { type: 'nps', prompt: 'Recommend us?', goesTo: 'Score' },
+              { type: 'agree', prompt: 'It was easy', goesTo: 'Easy' },
+            ],
+          },
+          {
+            title: 'Sorry',
+            showIf: { question: 'Recommend us?', anyOf: ['0', '1'] },
+            questions: [{ type: 'paragraph', prompt: 'What went wrong?' }],
+          },
+        ],
+        respondsTo: { to: 'board' },
+      },
+      'mcp',
+    );
+    expect(r.ok).toBe(true);
+    const types = (
+      writes[0]!.body as { itemTypes: { types: { label: string; custom?: object[] }[] } }
+    ).itemTypes.types;
+    expect(types.find((t) => t.label === 'Pulse')!.custom).toEqual([
+      expect.objectContaining({ label: 'Score', kind: 'number', onCard: true }),
+      expect.objectContaining({
+        label: 'Easy',
+        kind: 'choice',
+        options: [...AGREE_OPTIONS],
+        onCard: true,
+      }),
+    ]);
+    if (!r.ok) return;
+    expect(r.reading.problems).toEqual([]);
+    expect(r.reading.sections[0]!.questions).toEqual([
+      expect.objectContaining({ type: 'nps', typeName: 'NPS', goesTo: 'Score' }),
+      expect.objectContaining({ type: 'agree', typeName: 'Agree or Disagree', goesTo: 'Easy' }),
+    ]);
+    expect(r.reading.sections[1]!.showIf).toMatchObject({ anyOf: ['0', '1'] });
   });
 
   it.each([
@@ -279,6 +327,12 @@ describe('changeForm', () => {
         body: expect.objectContaining({ rev: 7 }),
       },
     ]);
+  });
+
+  it('says which format it knows, so the api never lets an older one drop a question', async () => {
+    const { client, writes } = api();
+    await changeForm(client, 'doc', undefined, [{ op: 'settings', limit: 20 }], 'cli');
+    expect(writes[0]!.body).toMatchObject({ format: PROJECT_FORMAT });
   });
 
   it('writes a new theme with the form, as the tab’s', async () => {

@@ -5,7 +5,7 @@ import { testSocket } from '@liveworkspace/automations/testing/room-world';
 import { automationTabTemplates } from '@livediagram/templates';
 import { answerDocumentRequest } from '../document-room/document-route';
 import { KeptInGithubError, writesContent } from '../document-room/github/keep-guard';
-import { personTagFor } from '../person-tag';
+import { personTagFor } from '@liveworkspace/api-kit/person-tag';
 import { ANA, BEN, box, githubWorld, type GithubWorld } from './test-github-world';
 
 let w: GithubWorld;

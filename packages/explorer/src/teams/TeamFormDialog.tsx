@@ -46,8 +46,12 @@ export function TeamFormDialog({
   organisationRow = null,
   search,
   addToOrganisationFirst = false,
+  word = 'team',
 }: {
   mode: 'create' | 'edit';
+  /** What New Team calls it: the pricing page, which prices spaces, asks for a New Space (subscription.md "The
+   *  pricing page"). */
+  word?: 'team' | 'space';
   initial?: { name: string; organisation: string | null };
   /** The name check's search, outside the Explorer's teams (the pricing page); inside, the Explorer's own. */
   search?: TeamsHost['searchOrganisations'];
@@ -99,8 +103,9 @@ export function TeamFormDialog({
   // Opened from Create an Organisation, it says so while Add to Organisation is on: the person asked for an
   // organisation, and the team named is its first. Turned off, it is New Team again.
   const forOrganisation = offersOrganisation && addToOrganisationFirst && addToOrganisation;
+  const Word = word === 'space' ? 'Space' : 'Team';
   const title =
-    mode === 'create' ? (forOrganisation ? 'New Organisation' : 'New Team') : 'Edit Team';
+    mode === 'create' ? (forOrganisation ? 'New Organisation' : `New ${Word}`) : 'Edit Team';
   const unchanged =
     mode === 'edit' &&
     name.trim() === (initial?.name ?? '') &&
@@ -161,7 +166,7 @@ export function TeamFormDialog({
               htmlFor={nameId}
               className="text-xs font-medium text-slate-700 dark:text-slate-300"
             >
-              Team Name
+              {Word} Name
             </label>
             <input
               id={nameId}
@@ -205,12 +210,12 @@ export function TeamFormDialog({
                     className="text-xs text-slate-500 dark:text-slate-400"
                   >
                     {!addToOrganisation
-                      ? 'Optional. Left off, the team stands on its own.'
+                      ? `Optional. Left off, the ${word} stands on its own.`
                       : match.state === 'taken' || match.state === 'runs'
                         ? // The name is one that exists: no new organisation is made, so the line no longer says
                           // one is (the hint under the field says which way it goes).
-                          ORGANISATION_EXISTING_LINE
-                        : ORGANISATION_NEW_LINE}
+                          inWord(ORGANISATION_EXISTING_LINE, word)
+                        : inWord(ORGANISATION_NEW_LINE, word)}
                   </span>
                 </span>
                 <Switch
@@ -248,11 +253,11 @@ export function TeamFormDialog({
                       aria-invalid={match.state === 'taken' || undefined}
                       className={`${TEAM_FIELD} mt-1.5`}
                     />
-                    <OrganisationNameHint id={`${orgId}-hint`} match={match} />
+                    <OrganisationNameHint id={`${orgId}-hint`} match={match} word={word} />
                   </div>
                 </div>
               </div>
-              <OrganisationExplainer open={addToOrganisation} />
+              <OrganisationExplainer open={addToOrganisation} word={word} />
             </div>
           ) : null}
           {mode === 'edit' && organisationRow ? (
@@ -308,7 +313,7 @@ export function TeamFormDialog({
                   ? 'Create and Ask to Join'
                   : forOrganisation
                     ? 'Create Organisation'
-                    : 'Create Team'
+                    : `Create ${Word}`
               : busy
                 ? 'Saving…'
                 : 'Save'}
@@ -318,6 +323,10 @@ export function TeamFormDialog({
     </Dialog>
   );
 }
+
+/** This dialog's lines in the word it was opened with: they are written for a team. */
+const inWord = (line: string, word: 'team' | 'space'): string =>
+  word === 'space' ? line.replaceAll('team', 'space') : line;
 
 const ORGANISATION_POINTS = [
   {
@@ -338,7 +347,7 @@ const ORGANISATION_POINTS = [
 ] as const;
 
 /** What an organisation is, under Add to Organisation: three points, drawn in brand when it is on. */
-function OrganisationExplainer({ open }: { open: boolean }) {
+function OrganisationExplainer({ open, word }: { open: boolean; word: 'team' | 'space' }) {
   return (
     <div
       className={`border-t px-3 pb-3 pt-2.5 transition-colors duration-200 ${
@@ -368,8 +377,10 @@ function OrganisationExplainer({ open }: { open: boolean }) {
               <Icon size={13} />
             </span>
             <span className="min-w-0 text-xs leading-[17px] text-slate-600 dark:text-slate-300">
-              <span className="font-semibold text-slate-900 dark:text-slate-100">{title}.</span>{' '}
-              {body}
+              <span className="font-semibold text-slate-900 dark:text-slate-100">
+                {inWord(title, word)}.
+              </span>{' '}
+              {inWord(body, word)}
             </span>
           </li>
         ))}
@@ -384,13 +395,25 @@ export const ORGANISATION_EXISTING_LINE = 'This team, in the organisation named 
 
 /** Under an organisation name: what a new one does, or, for a name already an organisation's, that it exists and the
  *  team asks to join it; for one the person runs, that the team is made in it. Announced politely as it changes. */
-export function OrganisationNameHint({ id, match }: { id: string; match: OrganisationMatch }) {
+export function OrganisationNameHint({
+  id,
+  match,
+  word = 'team',
+}: {
+  id: string;
+  match: OrganisationMatch;
+  word?: 'team' | 'space';
+}) {
   const words =
     match.state === 'taken'
-      ? ORGANISATION_TAKEN_HINT
+      ? inWord(ORGANISATION_TAKEN_HINT, word)
       : match.state === 'runs'
-        ? organisationRunsHint(match.organisation.name)
-        : ORGANISATION_HINT;
+        ? // The organisation's own name is left as it is.
+          inWord(organisationRunsHint('{name}'), word).replace(
+            '{name}',
+            () => match.organisation.name,
+          )
+        : inWord(ORGANISATION_HINT, word);
   return (
     <p
       id={id}
@@ -403,7 +426,7 @@ export function OrganisationNameHint({ id, match }: { id: string; match: Organis
       }`}
     >
       {words}
-      {match.state === 'taken' ? ' Until one approves, the team works on its own.' : null}
+      {match.state === 'taken' ? ` Until one approves, the ${word} works on its own.` : null}
     </p>
   );
 }

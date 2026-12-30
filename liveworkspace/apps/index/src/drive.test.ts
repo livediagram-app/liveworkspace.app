@@ -6,7 +6,9 @@ import { fakeSubscription } from '@liveworkspace/subscription/testing';
 import { describe, expect, it } from 'vitest';
 import {
   DRIVE_SIGNAL_ITEMS_MAX,
+  handleDriveFlag,
   handleTeamDriveFlag,
+  personDriveIncluded,
   sendDriveSignals,
   teamDriveIncluded,
 } from './drive';
@@ -171,16 +173,39 @@ describe('the Drive mirror acting for a person', () => {
 
 describe('the drive_mirrored flag', () => {
   it('is set, read and cleared with the mirror’s key only', async () => {
-    expect(await body(await flag('user_a', 'GET'))).toEqual({ mirrored: false });
+    expect(await body(await flag('user_a', 'GET'))).toEqual({ mirrored: false, included: true });
     expect((await flag('user_a', 'PUT')).status).toBe(204);
     expect((await flag('user_a', 'PUT')).status).toBe(204);
-    expect(await body(await flag('user_a', 'GET'))).toEqual({ mirrored: true });
+    expect(await body(await flag('user_a', 'GET'))).toEqual({ mirrored: true, included: true });
     expect((await flag('user_a', 'DELETE')).status).toBe(204);
-    expect(await body(await flag('user_a', 'GET'))).toEqual({ mirrored: false });
+    expect(await body(await flag('user_a', 'GET'))).toEqual({ mirrored: false, included: true });
 
     expect((await flag('user_a', 'PUT', 'lp-key')).status).toBe(401);
     expect((await flag('user_a', 'PUT', 'merge-key')).status).toBe(401);
     expect((await flag('guest_1', 'PUT')).status).toBe(403);
+  });
+
+  it('answers whether My Work has the sync, to the mirror’s key only', async () => {
+    const asked: string[] = [];
+    const read = (included: boolean | null, key = 'drive-key', personId = 'user_a') =>
+      handleDriveFlag(
+        new Request(`https://index/app/people/${personId}/drive`, {
+          headers: { authorization: `Bearer ${key}` },
+        }),
+        h.db.env,
+        personId,
+        async (id) => (asked.push(id), included),
+      );
+    expect(await body(await read(false))).toEqual({ mirrored: false, included: false });
+    expect(await body(await read(null))).toEqual({ mirrored: false, included: null });
+    expect(asked).toEqual(['user_a', 'user_a']);
+    // Through the router, no app's key and no person's token reads a person's plan.
+    const ada = await person('user_a');
+    for (const key of ['lp-key', 'merge-key', ada.auth])
+      expect((await flag('user_a', 'GET', key)).status).toBe(401);
+    expect((await read(true, 'lp-key')).status).toBe(401);
+    expect((await read(true, 'drive-key', 'guest_1')).status).toBe(403);
+    expect(asked).toHaveLength(2);
   });
 
   it('goes when the person is purged', async () => {
@@ -591,7 +616,7 @@ describe('a team’s Drive flag', () => {
     expect((await read('')).status).toBe(400);
   });
 
-  // Work Tracker 1973: the mirror is Pro for Teams', read from the team's tier now.
+  // Work Tracker 1973: the mirror is Pro's, read from the team's tier now.
   it('answers whether the team’s tier has the mirror, from the subscription service', async () => {
     const read = (included: (teamId: string) => Promise<boolean | null>) =>
       handleTeamDriveFlag(
@@ -609,10 +634,10 @@ describe('a team’s Drive flag', () => {
   });
 });
 
-describe('teamDriveIncluded', () => {
-  it('is Pro for Teams’ alone with Pro on, everyone’s with it off, and unknown while the service can’t say', async () => {
+describe('whether a space has Google Drive sync', () => {
+  it('is Pro’s alone with Pro on, each space by its own tier, every space’s with it off, and unknown in an outage', async () => {
     forgetEntitlementsForTests();
-    const fake = fakeSubscription({ 't:team_paid': 'team', 't:team_pro_person': 'pro' });
+    const fake = fakeSubscription({ 't:team_paid': 'pro', 'p:user_paid': 'pro' });
     const on = {
       ...h.db.env,
       PRO_ENABLED: 'true',
@@ -621,20 +646,29 @@ describe('teamDriveIncluded', () => {
     };
     expect(await teamDriveIncluded(on)('team_paid')).toBe(true);
     expect(await teamDriveIncluded(on)('team_free')).toBe(false);
-    // A tier only a person has never reaches a team: only Pro for Teams carries the mirror.
-    expect(await teamDriveIncluded(on)('team_pro_person')).toBe(false);
+    expect(await personDriveIncluded(on)('user_paid')).toBe(true);
+    expect(await personDriveIncluded(on)('user_free')).toBe(false);
+    // Pro in one space never reaches another.
+    expect(await teamDriveIncluded(on)('user_paid')).toBe(false);
+    expect(await personDriveIncluded(on)('team_paid')).toBe(false);
     expect(fake.calls.map((c) => c.body['owner'])).toEqual([
       't:team_paid',
       't:team_free',
-      't:team_pro_person',
+      'p:user_paid',
+      'p:user_free',
+      't:user_paid',
+      'p:team_paid',
     ]);
-    expect(await teamDriveIncluded({ ...h.db.env, PRO_ENABLED: 'false' })('team_free')).toBe(true);
+    const off = { ...h.db.env, PRO_ENABLED: 'false' };
+    expect(await teamDriveIncluded(off)('team_free')).toBe(true);
+    expect(await personDriveIncluded(off)('user_free')).toBe(true);
     forgetEntitlementsForTests();
     const down = {
       ...on,
       SUBSCRIPTION: { fetch: async () => new Response(null, { status: 503 }) },
-    };
-    expect(await teamDriveIncluded(down as typeof on)('team_free')).toBeNull();
+    } as typeof on;
+    expect(await teamDriveIncluded(down)('team_free')).toBeNull();
+    expect(await personDriveIncluded(down)('user_free')).toBeNull();
     forgetEntitlementsForTests();
   });
 });

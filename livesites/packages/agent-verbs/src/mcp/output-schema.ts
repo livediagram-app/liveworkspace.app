@@ -37,22 +37,18 @@ export const readSiteOutput = {
     .object({
       id: tabId,
       name: z.string().describe('The tab name.'),
-      rev: z.number().describe('The tab revision: pass it as rev to update_site.'),
+      rev: z.number().describe('The tab revision.'),
       view: z.string().optional().describe('The view read (format "view").'),
       text: z.string().optional().describe('The view text (format "view").'),
       elements: z
         .array(z.record(z.string(), z.unknown()))
         .optional()
         .describe(
-          'The tab elements (format "json"), in the format of the livesites://schema/elements resource.',
+          'The tab\u2019s stored elements (format "json"): section comment hosts, and any from before sites had sections.',
         ),
     })
     .optional()
-    .describe('The tab that was read; absent for the components view.'),
-  components: z
-    .string()
-    .optional()
-    .describe('The components view text (view "components"): every main, not one tab.'),
+    .describe('The tab that was read.'),
   tabs: z
     .array(listedTab)
     .describe('Every tab of the site, in order: pass one as tabId to read it.'),
@@ -63,7 +59,7 @@ export const searchIconsOutput = {
   icons: z
     .array(
       z.object({
-        id: z.string().describe('The id, as "iconId" takes it.'),
+        id: z.string().describe('The id, as an item\u2019s "icon" takes it.'),
         label: z.string().describe('What the icon shows.'),
         set: z
           .string()
@@ -114,14 +110,8 @@ export const createSiteOutput = {
       'The Explorer folder it appears in: "My Work" for the root, or the name of the user\'s ' +
         'default folder it was filed in.',
     ),
-  rev: z
-    .number()
-    .optional()
-    .describe('The first tab’s revision now, to pass as rev on the next update_site.'),
+  rev: z.number().optional().describe('The first tab’s revision now.'),
   url,
-  lint: z
-    .array(z.string())
-    .describe('The page lint summary line of each tab as written, in tabIds order.'),
   site: z
     .object({
       lines: z.array(z.string()).describe('What starting it did, and any checks.'),
@@ -130,25 +120,9 @@ export const createSiteOutput = {
         .describe('Its pages: place, id, route, title, sections.'),
     })
     .optional()
-    .describe('With site: how it started and its pages, as change_site answers.'),
-};
-
-// What a changeset answered (docs/specs/024-agents/agent-changesets.md): its id (null when it
-// changed nothing), the revision it left the tab at, its result lines, and the lint's summary line
-// (docs/specs/024-agents/page-lint.md).
-const changesetAnswer = {
-  changesetId: z.string().nullable().describe('The changeset written; null when nothing changed.'),
-  rev: z.number().describe('The tab revision now, to pass as rev on the next update_site.'),
-  text: z.string().describe('What the changeset did, one line per element, and how to revert it.'),
-  lint: z.string().describe('The page lint summary line of the tab as written.'),
-};
-
-export const updateSiteOutput = {
-  id: siteId,
-  siteId: siteId.describe('The site id again, under the name the other tools take it by.'),
-  tabId: tabId.describe('The tab that was edited.'),
-  url,
-  ...changesetAnswer,
+    .describe(
+      'How it started and its pages, as change_site answers; absent on a tab with no site yet.',
+    ),
 };
 
 export const shareSiteOutput = {

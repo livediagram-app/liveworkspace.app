@@ -5,14 +5,14 @@ Defaults are ledgered in [DEFAULTS.md](DEFAULTS.md) as `Dn` (D254).
 
 Scope, by file:
 
-| File                                                   | Role                                                                                                                                         |
-| ------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------- |
-| `packages/document/src/logo-strip.ts`                  | `LOGO_STRIP_*` constants, `createLogoStrip(box)`, `stackPicturesGreyscale`, `withStackPicturesGreyscale`                                     |
-| `packages/document/src/component-factories.ts`         | `ComponentKind` `'logo-strip'`, its `COMPONENT_SIZE`; `createComponent` gives the strip's stack alone (the draw path places the whole strip) |
-| `apps/editor/lib/draw-commit.ts`                       | `buildDrawnLogoStrip`                                                                                                                        |
-| `apps/editor/hooks/canvas/useShapeDrawing.ts`          | The component branch commits the strip's elements together                                                                                   |
-| `apps/editor/components/palette/palette-tile-defs.tsx` | Tile `media:logo-strip`                                                                                                                      |
-| `apps/editor/components/palette/StackMenuSection.tsx`  | The Greyscale Pictures row                                                                                                                   |
+| File                                                    | Role                                                                                                                                         |
+| ------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------- |
+| `../packages/document-model/src/logo-strip.ts`          | `LOGO_STRIP_*` constants, `createLogoStrip(box)`, `stackPicturesGreyscale`, `withStackPicturesGreyscale`                                     |
+| `../packages/document-model/src/component-factories.ts` | `ComponentKind` `'logo-strip'`, its `COMPONENT_SIZE`; `createComponent` gives the strip's stack alone (the draw path places the whole strip) |
+| `apps/editor/lib/draw-commit.ts`                        | `buildDrawnLogoStrip`                                                                                                                        |
+| `apps/editor/hooks/canvas/useShapeDrawing.ts`           | The component branch commits the strip's elements together                                                                                   |
+| `apps/editor/components/palette/palette-tile-defs.tsx`  | Tile `media:logo-strip`                                                                                                                      |
+| `apps/editor/components/palette/StackMenuSection.tsx`   | The Greyscale Pictures row                                                                                                                   |
 
 ## Domain and naming
 
@@ -81,8 +81,8 @@ The Greyscale Pictures row is the menu's `MenuToggleRow` (a switch with its desc
 
 | Rule                           | Test                                                       |
 | ------------------------------ | ---------------------------------------------------------- |
-| Factory: parts, sizes, settled | `packages/document/src/logo-strip.test.ts`                 |
-| Greyscale over a stack         | `packages/document/src/logo-strip.test.ts`                 |
+| Factory: parts, sizes, settled | `../packages/document-model/src/logo-strip.test.ts`        |
+| Greyscale over a stack         | `../packages/document-model/src/logo-strip.test.ts`        |
 | Draw commit                    | `apps/editor/lib/draw-commit.test.ts`                      |
 | Stack row                      | `apps/editor/components/palette/StackMenuSection.test.tsx` |
 | Layout fits 16:9 and 4:3       | `packages/templates` slide layout tests                    |

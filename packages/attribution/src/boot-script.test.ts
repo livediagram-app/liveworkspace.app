@@ -206,6 +206,7 @@ describe('firstTouchBootScript', () => {
     ['the app opt-out', { prefs: JSON.stringify({ telemetryEnabled: false }) }],
     ['a frame', { framed: true }],
     ['a crawler', { userAgent: 'Googlebot/2.1' }],
+    ['our own test browser', { userAgent: 'Mozilla/5.0 Chrome/143.0 LiveworkspaceBot/1.0' }],
   ] as const)('keeps nothing under %s', (_name, extra) => {
     const page = load({ url: 'https://www.livediagram.app/?utm_source=producthunt', ...extra });
     expect(page.written).toHaveLength(0);

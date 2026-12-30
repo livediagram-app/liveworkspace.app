@@ -224,11 +224,53 @@ describe('Apps Compared', () => {
     expect(rowOf(audience, 'Total')!.textContent).toContain('44');
   });
 
+  it('splits sign-ups, sign-ins and new visitors, each adding up to its tile', async () => {
+    const summary = buildTelemetrySummary(NOW, 'all', TELEMETRY_SENDERS, [
+      row(2, 'livediagram.app', 'Session', 'SignedUp', null, 5),
+      row(0, 'livediagram.app', 'Session', 'SignedUp', null, 3),
+      row(0, 'livediagram.app', 'Session', 'SignedUpWith', 'GitHub', 2),
+      row(0, 'livediagram.app', 'Session', 'SignedUpWith', 'AlreadySignedIn', 1),
+      row(0, 'liveplanner.app', 'Participant', 'Created', null, 4),
+      row(0, 'liveplanner.app', 'Participant', 'Judged', 'Real', 3),
+      row(0, 'liveplanner.app', 'Participant', 'Judged', 'Bot', 1),
+    ]);
+    await show(summary, 'today', VISITORS);
+    const cells = (caption: string, name: string) =>
+      [...rowOf(table(caption), name)!.querySelectorAll('td')].map((td) => td.textContent);
+    expect(cells('Sign-Ups by Method', 'GitHub').slice(0, 2)).toEqual(['2', '67%']);
+    expect(cells('Sign-Ups by Method', 'Already Signed In').slice(0, 2)).toEqual(['1', '33%']);
+    expect(cells('Sign-Ups by Method', 'Total').slice(0, 2)).toEqual(['3', '100%']);
+    expect(rowOf(table('Sign-Ups by Method'), 'Not Known')).toBeUndefined();
+    expect(text()).toContain('No sign-ins today.');
+    // The day in the reader's own order.
+    expect(text()).toMatch(/Counted by method since (10 Nov|Nov 10)/);
+    expect(cells('New Visitors, Real or Bot', 'Likely Bots').slice(0, 2)).toEqual(['1', '25%']);
+    expect(text()).toContain('An estimate, not a fact about anyone.');
+    // The app picker narrows them, and the window widens them to days nobody was counted by method.
+    act(() =>
+      [...host!.querySelectorAll<HTMLButtonElement>('[role="radio"]')]
+        .find((b) => b.getAttribute('aria-label') === 'liveplanner')!
+        .click(),
+    );
+    expect(text()).toContain('No sign-ups today.');
+    await show(summary, 'last7');
+    act(() =>
+      [...host!.querySelectorAll<HTMLButtonElement>('[role="radio"]')]
+        .find((b) => b.getAttribute('aria-label') === 'All Apps')!
+        .click(),
+    );
+    expect(cells('Sign-Ups by Method', 'Not Known')).toEqual(['5', '63%', '–']);
+  });
+
   it('gives every chart a table of its days for a screen reader', async () => {
     await show(busy, 'today', EVENTS);
     expect(table('Events per day by app')!.querySelectorAll('tbody tr')).toHaveLength(30);
     await open(VISITORS);
-    for (const caption of ['New and returning visitors per day', 'Sign-ups and sign-ins per day'])
+    for (const caption of [
+      'New and returning visitors per day',
+      'Sign-ups and sign-ins per day',
+      'New visitors per day, likely real and likely bots',
+    ])
       expect(table(caption)!.querySelectorAll('tbody tr')).toHaveLength(30);
   });
 

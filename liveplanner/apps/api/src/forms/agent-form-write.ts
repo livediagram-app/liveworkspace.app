@@ -8,12 +8,13 @@ import { THEMES, isTabThemeId, tabKindOf, type Tab } from '@liveplanner/project'
 import {
   changesBeyondSettings,
   closedBySettings,
+  questionsOf,
   readForm,
   type FormDefinition,
 } from '@liveplanner/forms';
 import { getLiveFormLink, isTabRevStale, upsertTabAtRev } from '../db';
 import { TabTooLargeError } from '../limits';
-import { capStoredName } from '../names';
+import { capStoredName } from '@liveworkspace/api-kit/stored-name';
 import { relayRoomOps } from '../room-client';
 import type { PlanEnv } from '../types';
 import { readStoredTab } from '../changesets/stored-tab';
@@ -23,6 +24,18 @@ const THEME_IDS = THEMES.map((t) => t.id);
 
 const FORM_LOCKED_MESSAGE =
   'This form is taking responses, so only its settings can change. Close it first: its link stays.';
+
+// The project format that brought NPS and Agree or Disagree questions. A writer built before it (one that names no
+// format, or a lower one) read the form without them, so its form would drop them unseen (forms.md "Through a deploy").
+const FORM_SCALES_FORMAT = 12;
+
+const dropsUnseen = (before: FormDefinition, form: FormDefinition, format: unknown): boolean => {
+  if (typeof format === 'number' && format >= FORM_SCALES_FORMAT) return false;
+  const kept = new Set(questionsOf(form).map((q) => q.id));
+  return questionsOf(before).some(
+    (q) => (q.type === 'nps' || q.type === 'agree') && !kept.has(q.id),
+  );
+};
 
 type AgentFormResult = { status: number; body: Record<string, unknown> };
 
@@ -73,6 +86,14 @@ export async function writeAgentForm(
       );
     }
     const before = readForm(stored.tab.form);
+    if (before && dropsUnseen(before, form, body['format'])) {
+      console.info('[forms] agent.outdated', where);
+      return refused(
+        409,
+        'client_outdated',
+        'This form has an NPS or Agree or Disagree question that your version does not know, so this change would delete it. Update first (npm install -g liveworkspace for the CLI), then read the form again. A script of your own sends "format": 12.',
+      );
+    }
     if (!before || changesBeyondSettings(before, form)) {
       const live = await getLiveFormLink(env, projectId, tabId);
       const now = Date.now();

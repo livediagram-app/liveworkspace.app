@@ -19,16 +19,23 @@ export type CliProduct = {
   readonly clientId: string;
   // Where its config, credentials and settings live, shared by every app: the suite.
   readonly home: CliHome;
+  // Where an internal error asks the person to report it.
+  readonly reportUrl: string;
 };
 
 // An app's CLI as part of the suite: its own name and prefix, the suite's package, version, client and home.
-export const suiteProduct = (name: string, envPrefix: string): CliProduct => ({
+export const suiteProduct = (
+  name: string,
+  envPrefix: string,
+  reportUrl: string = SUITE.issues,
+): CliProduct => ({
   name,
   envPrefix,
   npmPackage: SUITE.npmPackage,
   version: SUITE.version,
   clientId: SUITE.clientId,
   home: { name: SUITE.name, envPrefix: SUITE.envPrefix },
+  reportUrl,
 });
 
 // A setting by the suite's variable first, then the app's own (`LIVEWORKSPACE_DEBUG`, then `LIVEDIAGRAM_DEBUG`).

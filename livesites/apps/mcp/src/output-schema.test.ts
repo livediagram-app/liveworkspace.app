@@ -25,33 +25,10 @@ const TAB = {
   rev: 3,
   elements: [],
 };
-// What the changeset route answers (docs/specs/024-agents/agent-changesets.md).
-const CHANGESET = {
-  dryRun: false,
-  changeset: { id: 'cs_0000000001', tabId: 't1', rev: 4, previousRev: 3, rebasedOver: 0 },
-  results: [],
-  text: 'rev 3→4 · cs_0000000001',
-  warnings: [],
-  lint: null,
-};
-// What the pages route answers (docs/specs/024-agents/pages-for-agents.md "The route").
-const PAGES = {
+// What the pages route answers a restyle (docs/specs/015-api/mcp-server.md §4.9g).
+const STYLED = {
   tab: { id: 't1', rev: 4 },
-  lines: ['Added page 1 (wireframe, Browser): device browser.'],
-  pages: [
-    {
-      place: 1,
-      id: 'page-1',
-      name: null,
-      kind: 'wireframe',
-      size: 'device',
-      orientation: null,
-      rect: { x: -512, y: -512, width: 1024, height: 1024 },
-      background: null,
-      locked: false,
-      elements: 0,
-    },
-  ],
+  lines: ['Restyled tab "Tab 1": theme forest.'],
   changesetId: null,
 };
 // What the site route answers (docs/specs/024-agents/site-for-agents.md), and the Publish panel's status.
@@ -75,10 +52,7 @@ const LIVE_DOC = {
     { id: 't2', name: 'Tab 2', orderIndex: 1 },
   ],
 };
-// A tab with an element to make a component of (docs/specs/015-api/mcp-server.md §4.9e).
-const BOX = { id: 'b1', type: 'shape', shape: 'square', x: 0, y: 0, width: 100, height: 40 };
-const TAB_2 = { id: 't2', name: 'Tab 2', rev: 3, elements: [BOX] };
-const MAIN = { id: 'card', name: 'Card', width: 100, height: 40, updatedAt: 1, elements: [BOX] };
+const TAB_2 = { id: 't2', name: 'Tab 2', rev: 3, elements: [] };
 // A time rule that paused and needs attention, an Incoming Webhook rule, and a run, for the rule tools
 // (docs/specs/013-workspace/automations.md "Agents").
 const BY = { id: 'u1', name: 'Ana', color: '#000' };
@@ -142,9 +116,9 @@ async function api(request: Request): Promise<Response> {
       });
     return json({ rule: RULE });
   }
-  // A site view: text with the tab revision as its ETag, as the api answers it.
+  // The comments view: text with the tab revision as its ETag, as the api answers it.
   if (url.searchParams.has('view')) {
-    return new Response('tab t1 "Tab 1" · 0 elements · rev 3', { headers: { ETag: 'W/"3"' } });
+    return new Response('tab t1 "Tab 1" · no site yet · rev 3', { headers: { ETag: 'W/"3"' } });
   }
   if (path === '/sites' && request.method === 'GET') {
     return json({ sites: [{ id: 'd1', name: 'Roadmap', savedAt: 1_700_000_000_000 }] });
@@ -214,7 +188,7 @@ async function api(request: Request): Promise<Response> {
   if (path.endsWith('/archive') || path.endsWith('/unarchive')) return json({ site: LIVE_DOC });
   if (path.endsWith('/share'))
     return json({ link: { code: 'abc', role: 'view', expiresAt: null } });
-  if (path.endsWith('/pages')) return json(PAGES);
+  if (path.endsWith('/pages')) return json(STYLED);
   if (path.endsWith('/site')) return json(SITE);
   if (path.endsWith('/publish') || path.endsWith('/publish/unpublish'))
     return json(
@@ -222,10 +196,7 @@ async function api(request: Request): Promise<Response> {
         ? { type: 'done', status: STATUS, warnings: [] }
         : STATUS,
     );
-  if (path.endsWith('/changesets')) return json(CHANGESET);
   if (path.endsWith('/name')) return json({ tab: { id: 't1', name: 'Renamed', orderIndex: 0 } });
-  if (path.endsWith('/components')) return json({ components: [MAIN] });
-  if (path.includes('/components/')) return json({ component: MAIN });
   if (path.endsWith('/tabs/t2')) return json({ tab: TAB_2 });
   if (/\/tabs\/[^/]+$/.test(path)) return json({ tab: TAB });
   return json({ site: LIVE_DOC });
@@ -245,12 +216,7 @@ const CALLS: { tool: string; output: keyof typeof outputs; args: Record<string, 
   {
     tool: 'create_site',
     output: 'createSiteOutput',
-    args: { name: 'New', tabs: [{ name: 'Tab', elements: [] }] },
-  },
-  {
-    tool: 'update_site',
-    output: 'updateSiteOutput',
-    args: { siteId: 'd1', mode: 'replace', elements: [] },
+    args: { name: 'New', tabs: [{ name: 'Tab' }] },
   },
   {
     tool: 'style_site',
@@ -289,12 +255,7 @@ const CALLS: { tool: string; output: keyof typeof outputs; args: Record<string, 
     output: 'unarchiveSiteOutput',
     args: { siteId: 'd1', teamId: 't1' },
   },
-  {
-    tool: 'change_pages',
-    output: 'changePagesOutput',
-    args: { siteId: 'd1', changes: [{ op: 'add', kind: 'wireframe', layout: 'title' }] },
-  },
-  { tool: 'read_site', output: 'readSiteOutput', args: { siteId: 'd1', view: 'components' } },
+  { tool: 'read_site', output: 'readSiteOutput', args: { siteId: 'd1', view: 'comments' } },
   { tool: 'read_site', output: 'readSiteOutput', args: { siteId: 'd1', view: 'site' } },
   {
     tool: 'change_site',
@@ -308,21 +269,6 @@ const CALLS: { tool: string; output: keyof typeof outputs; args: Record<string, 
   },
   { tool: 'publish_site', output: 'publishSiteOutput', args: { siteId: 'd1', name: 'harbour' } },
   { tool: 'publish_site', output: 'publishSiteOutput', args: { siteId: 'd1', unpublish: true } },
-  {
-    tool: 'change_components',
-    output: 'changeComponentsOutput',
-    args: { siteId: 'd1', make: { tabId: 't2', elementIds: ['b1'], name: 'Card' } },
-  },
-  {
-    tool: 'change_components',
-    output: 'changeComponentsOutput',
-    args: { siteId: 'd1', patch: { componentId: 'card', archived: true } },
-  },
-  {
-    tool: 'change_components',
-    output: 'changeComponentsOutput',
-    args: { siteId: 'd1', detach: { instance: 'i1' } },
-  },
   { tool: 'list_threads', output: 'listThreadsOutput', args: { siteId: 'd1', status: 'all' } },
   {
     tool: 'change_threads',
@@ -394,12 +340,7 @@ describe('tool output schemas', () => {
       // carries its text, then one line naming the site, the tab and its revision (VW55).
       const [first] = result.content as { type: string; text: string }[];
       const view = z.object({ tab: z.object({ text: z.string() }) }).safeParse(structured);
-      const components = z.object({ components: z.string() }).safeParse(structured);
-      if (components.success) {
-        // The components view: its text, then one line naming the site and its tabs.
-        const { components: text, ...rest } = structured as { components: string };
-        expect(first!.text).toBe(`${text}\n${JSON.stringify(rest)}`);
-      } else if (view.success) {
+      if (view.success) {
         const { tab, ...rest } = structured as { tab: { text: string; view: string } };
         const { text, view: _view, ...tabMeta } = tab;
         // The view's text may run over lines (the site view does); the meta is the last line.

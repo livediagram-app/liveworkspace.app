@@ -12,9 +12,6 @@ export {
   type InkRecall,
 } from '@liveworkspace/element-model/page-ink';
 
-/** A page and the background it now wears, for pagesInkFor. */
-export type PageInk = { pageId: string; background: Page['background'] };
-
 export const { pagesInkFor, pageInkFor, withPageInkFor } = pageInkOf<
   Element,
   NonNullable<Page['background']>,

@@ -16,9 +16,9 @@ export const metadata = helpMetadata({
   categorySlug="developers"
 >
 
-The CLI works on the live <Noun /> by default: your work stays on the server, and the CLI keeps only a small copy of each tab it reads, to check your writes against. These commands give you files of your own.
+The CLI works on the live <Noun /> by default: your work stays on the server, <Per livesites="and the CLI keeps no copy of it." all="and the CLI keeps only a small copy of each tab it reads, to check your writes against." /> These commands give you files of your own.
 
-## Pull and Push One <Noun capital />
+## <Per livesites="Pull One" all="Pull and Push One" /> <Noun capital />
 
 <AppNote app="livediagram">
 
@@ -64,18 +64,27 @@ livedesign push docs/shop.livedesign.json          # send back each tab whose el
 
 ```bash
 livesites pull "Shop" --to docs --svg      # docs/shop.livesites.json, plus an SVG per tab
-# edit the file however you like
-livesites push docs/shop.livesites.json     # send back each tab whose elements changed
 ```
 
 </AppNote>
 
-A pull file holds the <Noun />, its tabs and each tab's revision, in the format the editor imports. Without `--to` it goes in the current folder, and `--svg` adds a drawing of each tab. You can also [read a pull file offline](/help/developers/cli/finding-and-reading/) with the read commands. You will not lose work:
+A pull file holds the <Noun />, its tabs and each tab's revision<Per livesites="" all=", in the format the editor imports" />. Without `--to` it goes in the current folder, and `--svg` adds a drawing of each tab. You can also [read a pull file offline](/help/developers/cli/finding-and-reading/) with the read commands. <NotFor app="livesites">You will not lose work:</NotFor>
+
+<NotFor app="livesites">
 
 - `pull` never overwrites a file holding changes you have not pushed yet: push them first, or add `--force` to drop them.
 - `push` sends each changed tab as a changeset based on the revision you pulled. A tab that changed on <AppName /> since is refused and named as stale: pull again and redo your edit.
 - Only elements travel: each changed tab's elements are replaced by the file's, so an element you removed from the file is removed from the tab, and a tab the <Noun /> lacks is created. A changed tab name, theme or background, the writing of an article or a page, or a tab you removed from the file, is listed as not pushed (a tab a push creates goes up with its name and elements alone, and push names what it left out). A push never deletes a tab or a <Noun />.
 - `push --dry-run` shows what it would send and writes nothing; `--summary` and `--wait-held` work as they do on [every edit](/help/developers/cli/making-changes/#options-on-every-edit).
+
+</NotFor>
+
+<ForApps app="livesites">
+
+- `pull` never overwrites a file you have changed since you pulled it, unless you add `--force`.
+- Nothing sends the file back to the site: keep it as a copy. To change the site, use [`site change`](/help/developers/cli/livesites-commands/).
+
+</ForApps>
 
 <ForApps app="liveplanner">
 

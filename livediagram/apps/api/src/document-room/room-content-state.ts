@@ -8,7 +8,6 @@ import {
   outboxDueAt,
 } from '@liveworkspace/index-app';
 import { sqlItemHeadSync } from '@liveworkspace/index-app/room/sessions/head';
-import { settleRuleCount } from '@liveworkspace/automations/room';
 import { CHANGESET_RETENTION_MS } from '@livediagram/api-schema';
 import { dropGoneTabSlides } from '@liveworkspace/api-kit/copied-deck';
 import { deleteOldChangesets } from '../db/changesets';
@@ -196,8 +195,6 @@ export async function maintain(room: DocumentRoom, now: number): Promise<void> {
       (await dropGoneTabSlides(env.DOCUMENT_DB, documentId))
     )
       console.info('[deck] slides of deleted tabs dropped', { documentId });
-    // With Pro on, its rules as its owner's count should hold them (019 "Meters": counts heal).
-    await settleRuleCount(room.tier, documentId, room.automations.store);
   } catch (error) {
     console.warn('[document-room] upkeep failed', { documentId, error: String(error) });
   }

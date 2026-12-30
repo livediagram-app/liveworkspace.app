@@ -9,6 +9,7 @@ import {
   TAB_SAVE_CHANGES_HEADER,
   CLIENT_HEADER,
   COMMUNITY_KEY_HEADER,
+  ELEMENTS_RETIRED_ERROR,
   SITE_CONVERSION_HEADER,
   SITE_FORMAT_HEADER,
   SITE_TRASHED_ERROR,
@@ -19,8 +20,7 @@ import type { PutAwayAnswers } from '@liveworkspace/index-app';
 // The headers this product's editor sends beyond every product's (`BASE_ALLOWED_HEADERS`), and the ones a page on
 // another origin may read: the server release signal (docs/specs/016-platform/new-version-prompt.md,
 // stale-builds.md) and the tab revision as an ETag (docs/specs/024-agents/agent-changesets.md).
-// PATCH beside every product's methods: the component library's per-element change
-// (docs/specs/009-elements/components.md), for the local editor on another port.
+// PATCH beside every product's methods: a walkthrough's rename, for the local editor on another port.
 export const CORS_HEADERS = withPatch(
   corsHeaders({
     allowHeaders: [
@@ -82,3 +82,8 @@ export const PUT_AWAY_ANSWERS: PutAwayAnswers = {
   archived: () => conflict('archived'),
   trashed: siteTrashed,
 };
+
+/** A request to draw or change elements, or to read a view of them: a site has none (docs/specs/024-agents/
+ *  site-for-agents.md "No drawn elements"). The words name what to call instead. */
+export const elementsRetired = (message: string): Response =>
+  json({ error: ELEMENTS_RETIRED_ERROR, message }, { status: 400 });

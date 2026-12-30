@@ -9,7 +9,7 @@ import type { Env } from './env';
 import { syncOrganisation } from './organisations';
 import { sweepSubscriptions } from './sweep';
 import { readSubscription } from './subscriptions/store';
-import { call, DAY, fromPage, signer, subscribe, type Signer } from './test-kit';
+import { asApp, call, DAY, fromPage, signer, subscribe, type Signer } from './test-kit';
 import { testDb, type TestDb } from './test-sqlite-d1';
 
 // Organisations pay for their teams (liveworkspace/docs/specs/019-subscription/subscription.md "Organisations"), by
@@ -199,6 +199,39 @@ describe("an organisation's billing", () => {
     expect(body.amount).toBe(body.seats * body.unitAmount);
   });
 
+  for (const people of [1, 2]) {
+    it(`charges an organisation of ${people} for ${people}, each person once, with no minimum`, async () => {
+      const everyone = ['user_ada', 'user_bea'].slice(0, people);
+      model[ORG]!.teams = [
+        { id: 'team_design', name: 'Design', people: everyone },
+        { id: 'team_eng', name: 'Engineering', people: everyone },
+      ];
+      const before = await as<OrganisationBilling>('user_ada', `/organisation?id=${ORG}`);
+      expect(before.body).toMatchObject({ seats: people, unitAmount: 6, amount: 6 * people });
+      await subscribeOrganisation();
+      expect(await row(`o:${ORG}`)).toMatchObject({ seats: people, unit_amount: 6 });
+      // Each covered team pools its own members, as a team that pays itself does.
+      expect(await row('t:team_eng')).toMatchObject({ seats: people });
+      const paid = await as<OrganisationBilling>('user_ada', `/organisation?id=${ORG}`);
+      expect(paid.body).toMatchObject({ tier: 'pro', seats: people, amount: 6 * people });
+      expect(paid.body.teams.map((t) => t.seats)).toEqual([people, 0]);
+      // Kept by the sweep, which takes it back down to one when the rest leave.
+      await sweepSubscriptions(db.env, NOW + 60 * 60 * 1000);
+      expect((await row(`o:${ORG}`))?.seats).toBe(people);
+      for (const team of model[ORG]!.teams) team.people = ['user_ada'];
+      await sweepSubscriptions(db.env, NOW + 2 * 60 * 60 * 1000);
+      expect((await row(`o:${ORG}`))?.seats).toBe(1);
+    });
+  }
+
+  it('is Pro still on the row it had before the two tiers', async () => {
+    await subscribe(db.env, `o:${ORG}` as OwnerScope, NOW, { tier: 'team' as never, seats: 5 });
+    const { body } = await as<OrganisationBilling>('user_ada', `/organisation?id=${ORG}`);
+    expect(body).toMatchObject({ tier: 'pro', seats: 5, amount: 30 });
+    await syncOrganisation(db.env, ORG, NOW);
+    expect(await row('t:team_design')).toMatchObject({ tier: 'pro', state: 'active' });
+  });
+
   it('reports no team covered before it subscribes, every one once it does, and none once that ends', async () => {
     // Work Tracker 1754: All teams is the choice from the start, but it is not Pro until the organisation pays.
     const before = await as<OrganisationBilling>('user_ada', `/organisation?id=${ORG}`);
@@ -210,7 +243,7 @@ describe("an organisation's billing", () => {
     ]);
     await subscribeOrganisation();
     const during = await as<OrganisationBilling>('user_ada', `/organisation?id=${ORG}`);
-    expect(during.body.tier).toBe('team');
+    expect(during.body.tier).toBe('pro');
     expect(during.body.teams.every((t) => t.chosen && t.covered)).toBe(true);
     // Its subscription over (cancelled, its period passed), every team is Free again, and reads so.
     db.sql
@@ -240,12 +273,17 @@ describe("an organisation's billing", () => {
     expect(await row('t:team_support')).toMatchObject({ provider: 'mock', state: 'active' });
   });
 
-  it('subscribes once, and every team it covers is Pro for Teams, paid by it', async () => {
+  it('subscribes once, and every team it covers is Pro, paid by it', async () => {
     await subscribeOrganisation();
-    expect(await row(`o:${ORG}`)).toMatchObject({ tier: 'team', seats: 5, provider: 'mock' });
+    expect(await row(`o:${ORG}`)).toMatchObject({
+      tier: 'pro',
+      seats: 5,
+      unit_amount: 6,
+      provider: 'mock',
+    });
     for (const id of ['team_design', 'team_eng', 'team_support']) {
       expect(await row(`t:${id}`)).toMatchObject({
-        tier: 'team',
+        tier: 'pro',
         state: 'active',
         provider: 'organisation',
         provider_ref: `o:${ORG}`,
@@ -262,7 +300,7 @@ describe("an organisation's billing", () => {
     const bea = [{ id: 'team_design', name: 'Design', role: 'admin' }];
     const beaMe = await call(db.env, '/me', fromPage(await token('user_bea', bea)));
     const design = ((await beaMe.json()) as MeResponse).teams[0]!;
-    expect(design).toMatchObject({ tier: 'team', paidBy: ORG });
+    expect(design).toMatchObject({ tier: 'pro', paidBy: ORG });
     for (const path of ['/checkout', '/portal']) {
       const res = await call(
         db.env,
@@ -369,7 +407,7 @@ describe("an organisation's billing", () => {
       check: true,
     });
     expect(check.body).toEqual({ ok: true, moves: true });
-    await subscribe(db.env, 'o:org_acme' as OwnerScope, NOW, { tier: 'team' });
+    await subscribe(db.env, 'o:org_acme' as OwnerScope, NOW);
     expect(
       (await as('user_ada', '/organisation/merge', { from: ORG, into: 'org_acme' })).body.error,
     ).toBe('both_subscribed');
@@ -377,7 +415,7 @@ describe("an organisation's billing", () => {
 
   it('finishes a move Stripe already heard of, one subscription named on both', async () => {
     model.org_acme = { name: 'Acme', admins: ['user_ada'], teams: [] };
-    const stripe = { tier: 'team', provider: 'stripe', provider_ref: 'sub_1' } as const;
+    const stripe = { provider: 'stripe', provider_ref: 'sub_1' } as const;
     await subscribe(db.env, `o:${ORG}` as OwnerScope, NOW, stripe);
     await subscribe(db.env, 'o:org_acme' as OwnerScope, NOW, stripe);
     const merge = await as('user_ada', '/organisation/merge', { from: ORG, into: 'org_acme' });
@@ -393,7 +431,7 @@ describe("an organisation's billing", () => {
       (await as('user_ada', '/organisation/merge', { from: ORG, into: 'org_acme' })).status,
     ).toBe(200);
     expect(await row(`o:${ORG}`)).toBeNull();
-    expect(await row('o:org_acme')).toMatchObject({ tier: 'team', state: 'active' });
+    expect(await row('o:org_acme')).toMatchObject({ tier: 'pro', state: 'active' });
     expect(await row('t:team_design')).toMatchObject({ provider_ref: 'o:org_acme' });
   });
 
@@ -466,7 +504,6 @@ describe("a team its organisation's admin entered (Work Tracker 1540)", () => {
 
   it("keeps the organisation's admin's Dismiss of an entered team's ending, and nobody else's", async () => {
     await subscribe(db.env, 't:team_support' as OwnerScope, NOW - 40 * 24 * 60 * 60 * 1000, {
-      tier: 'team',
       state: 'ended',
       ended_at: NOW - 1000,
     });
@@ -484,5 +521,70 @@ describe("a team its organisation's admin entered (Work Tracker 1540)", () => {
   it('is refused to be tried again while accounts cannot say', async () => {
     accountsDown = true;
     expect((await as('user_ada', '/team?id=team_support')).status).toBe(503);
+  });
+});
+
+// Accounts asks before it refuses a member for a space in an organisation: one made a moment ago has no row yet.
+describe('whether an organisation pays for its spaces, asked by accounts', () => {
+  const ask = (organisation: unknown) =>
+    asApp(db.env, '/organisation', { organisation }, 'liveworkspace.app', 'lw-key');
+  const answer = async (organisation: unknown = `o:${ORG}`) => {
+    const res = await ask(organisation);
+    expect(res.status).toBe(200);
+    return res.json();
+  };
+
+  it('is yes while it does, and a space made a moment ago is covered by the asking', async () => {
+    await subscribeOrganisation();
+    model[ORG]!.teams.push({ id: 'team_new', name: 'New', people: ['user_gus'] });
+    expect(await row('t:team_new')).toBeNull();
+    expect(await answer()).toEqual({ covered: true, all: true });
+    expect(await row('t:team_new')).toMatchObject({ tier: 'pro', state: 'active', seats: 1 });
+    expect((await row(`o:${ORG}`))?.seats).toBe(6);
+  });
+
+  it('says one made next is not covered under Chosen teams', async () => {
+    await subscribeOrganisation();
+    await as('user_ada', '/organisation/coverage', { organisation: ORG, all: false });
+    model[ORG]!.teams.push({ id: 'team_new', name: 'New', people: ['user_gus'] });
+    expect(await answer()).toEqual({ covered: true, all: false });
+    expect(await row('t:team_new')).toBeNull();
+  });
+
+  it('is no for one that does not pay, or no longer does, without asking accounts', async () => {
+    const asked = vi.spyOn(db.env.ACCOUNTS!, 'fetch');
+    expect(await answer()).toEqual({ covered: false, all: false });
+    await subscribe(db.env, `o:${ORG}` as OwnerScope, NOW - 40 * DAY, { state: 'ended' });
+    expect(await answer()).toEqual({ covered: false, all: false });
+    expect(asked).not.toHaveBeenCalled();
+  });
+
+  it('is refused to be tried again while accounts cannot say', async () => {
+    await subscribeOrganisation();
+    vi.spyOn(console, 'warn').mockImplementation(() => {});
+    accountsDown = true;
+    const res = await ask(`o:${ORG}`);
+    expect(res.status).toBe(503);
+    expect(res.headers.get('Retry-After')).toBe('5');
+    expect(await res.json()).toEqual({ error: 'accounts_unavailable' });
+    vi.restoreAllMocks();
+  });
+
+  it('refuses what is not an organisation, and is there for the platform’s own key alone', async () => {
+    for (const bad of [ORG, 'o:', 'o:a/b', 't:team_design', 'p:user_ada', null, 7, undefined])
+      expect((await ask(bad)).status, String(bad)).toBe(400);
+    const body = { organisation: `o:${ORG}` };
+    expect((await asApp(db.env, '/organisation', body)).status).toBe(404);
+    expect((await asApp(db.env, '/organisation', body, 'liveplanner.app', 'lp-key')).status).toBe(
+      404,
+    );
+    // Another app's key can't speak for the platform.
+    expect((await asApp(db.env, '/organisation', body, 'liveworkspace.app', 'ld-key')).status).toBe(
+      401,
+    );
+    const got = await call(db.env, '/internal/organisation', {
+      headers: { Authorization: 'Bearer lw-key', 'X-Subscription-App': 'liveworkspace.app' },
+    });
+    expect(got.status).toBe(405);
   });
 });

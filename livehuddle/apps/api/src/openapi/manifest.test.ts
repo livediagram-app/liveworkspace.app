@@ -40,6 +40,9 @@ const SHARED_ROUTES: Record<string, string> = {
   createFoldersRoute: 'index-app/src/folders-route.ts',
   createOpenApiRoute: 'api-kit/src/openapi-route.ts',
   createPreferencesRoute: 'api-kit/src/preferences-route.ts',
+  createCataloguesRoute: 'api-kit/src/catalogues-route.ts',
+  createEventsRoute: 'api-kit/src/events-route.ts',
+  createUnfurlRoute: 'api-kit/src/unfurl-route.ts',
 };
 
 function handledMethodsBySegment(): Map<string, Set<string>> {

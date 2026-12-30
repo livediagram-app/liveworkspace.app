@@ -11,7 +11,6 @@ import {
 import { svgSankey } from '@liveworkspace/element-model/svg-render-sankey';
 import { PIE_PALETTE } from '@liveworkspace/element-model/data-shapes';
 import { isValidElement } from './validate';
-import { normaliseElement } from './element-normalise';
 import {
   renameSankeyNode,
   pruneSankeyNodes,
@@ -164,19 +163,6 @@ describe('validation and agent input', () => {
   it('keeps a zero or negative amount (the dialog names why it is hidden)', () => {
     expect(isValidElement(budget({ sankeyFlows: [{ from: 'a', to: 'b', value: -2 }] }))).toBe(true);
   });
-
-  it('reads d3-style source / target and text amounts from an agent', () => {
-    const el = normaliseElement({
-      ...budget(),
-      sankeyFlows: [{ source: '  Coal ', target: 'Power', amount: '1,200' }],
-      sankeyLinkColor: 'rainbow',
-      sankeyUnit: '  TWh  ',
-    }) as ShapeElement;
-    expect(el.sankeyFlows).toEqual([{ from: 'Coal', to: 'Power', value: 1200 }]);
-    expect(el.sankeyLinkColor).toBeUndefined();
-    expect(el.sankeyUnit).toBe('TWh');
-    expect(isValidElement(el)).toBe(true);
-  });
 });
 
 describe('node edits', () => {
@@ -291,7 +277,7 @@ describe('leftovers', () => {
     expect(f.nodeColor(node.index)).not.toBe(SANKEY_NEUTRAL_BAND);
   });
 
-  it('exports the leftover band, and validates and normalises the options', () => {
+  it('exports the leftover band, and validates the options', () => {
     expect(svgSankey(budget({ sankeyFlows: kept }), '#000')).toContain('Leftover');
     expect(svgSankey(budget({ sankeyFlows: kept, sankeyLeftover: 'hide' }), '#000')).not.toContain(
       'Leftover',
@@ -301,12 +287,5 @@ describe('leftovers', () => {
     );
     expect(isValidElement(budget({ sankeyLeftover: 'maybe' as never }))).toBe(false);
     expect(isValidElement(budget({ sankeyLeftoverName: 'x'.repeat(61) }))).toBe(false);
-    const n = normaliseElement({
-      ...budget(),
-      sankeyLeftover: 'maybe',
-      sankeyLeftoverName: '  ',
-    }) as ShapeElement;
-    expect(n.sankeyLeftover).toBeUndefined();
-    expect(n.sankeyLeftoverName).toBeUndefined();
   });
 });

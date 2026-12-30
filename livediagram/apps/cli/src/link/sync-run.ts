@@ -22,7 +22,7 @@ import { DOCUMENT_ENVELOPE_KIND, DOCUMENT_SCHEMA_VERSION } from '@livediagram/do
 import { readDocumentSnapshot } from '../commands/snapshot';
 import type { CliIo } from '../io';
 import { EXIT, type ExitCode } from '@liveworkspace/cli-kit/exit-codes';
-import { failureOf } from '../output/failure-of';
+import { failureOf } from '@liveworkspace/cli-kit/app/failure-of';
 import type { Coverage } from './coverage';
 import { indexEntriesOf, type MirrorHeld } from './index-entries';
 import { acquireLinkLock } from './lock';
@@ -41,6 +41,7 @@ import type { PlanInput, SyncAction } from './sync-plan';
 import { isLocallyChanged } from './sync-state';
 import { surveyLink } from './sync-survey';
 import { didAnything, imageFilesOf, imagesDue, saveImages, type ImagesDone } from './sync-images';
+import { PRODUCT } from '../product';
 
 type PassOptions = {
   io: CliIo;
@@ -234,7 +235,7 @@ async function writeAct(
       livediagramSync: { host, tabs: snapshot.pulled },
     };
   } catch (err) {
-    const failure = failureOf(err, host);
+    const failure = failureOf(err, host, PRODUCT);
     if (failure.exit === EXIT.auth) throw err;
     ctx.log(`transient ${action.documentId} ${err instanceof ApiError ? err.status : 'network'}`);
     return {

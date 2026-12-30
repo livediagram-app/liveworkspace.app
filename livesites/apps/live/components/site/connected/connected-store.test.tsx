@@ -301,3 +301,43 @@ describe('Changes to Publish', () => {
     expect(count.result.current).toBe(1);
   });
 });
+
+describe('a Cards section read again at each choice', () => {
+  const cards = (over: object = {}): SectionSource => ({
+    kind: 'cards',
+    app: 'liveplanner',
+    itemId: 'plan1',
+    name: 'Menu',
+    sort: 'board',
+    count: 12,
+    show: 'menu',
+    ...over,
+  });
+  const content = (title: string) => ({
+    kind: 'cards',
+    name: 'Menu',
+    slots: { title: 'title' },
+    fields: [],
+    columns: [],
+    cards: [{ id: 'c1', status: '', done: false, values: { title } }],
+    total: 1,
+    version: title,
+  });
+
+  it('draws the last read until the new one lands, but never another sheet’s', async () => {
+    read.mockResolvedValueOnce(content('First'));
+    store.setConnectedOwner('user_1');
+    store.ensureConnected(cards());
+    await waitFor(() => expect(store.peekConnected(cards())).toMatchObject({ version: 'First' }));
+    read.mockReturnValue(new Promise(() => {}));
+    const next = cards({ count: 6 });
+    const { site, id } = siteWith(next);
+    const { result } = renderHook(() => store.useConnected(site));
+    expect(result.current[id]).toMatchObject({ version: 'First' });
+    // Drawn, not taken for read: Connect and Changes to Publish wait for its own.
+    expect(store.peekConnected(next)).toBe('loading');
+    expect(store.drawnState(cards({ sheet: 's1' }), 'loading')).toBe('loading');
+    act(() => store.setConnectedOwner('user_2'));
+    expect(store.drawnState(next, 'loading')).toBe('loading');
+  });
+});

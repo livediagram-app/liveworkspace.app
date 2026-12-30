@@ -55,7 +55,7 @@ export type TabLook = {
   label: string;
   /** One line under the name on its card. */
   description: string;
-  /** A built-in theme id (packages/document/src/themes-data.ts). */
+  /** A built-in theme id (../packages/document-model/src/themes-data.ts). */
   theme: string;
   finish: Finish;
   /** A font id (../packages/model-core/src/fonts.ts), or undefined for no tab font. */

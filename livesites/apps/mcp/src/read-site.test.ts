@@ -15,7 +15,7 @@ import { SITE_TEMPLATES, buildSiteFromTemplate } from '@livesites/templates/site
 import { readSiteItem, revFromEtag } from './read-site';
 
 // read_site reads a view (docs/specs/015-api/mcp-server.md §4.2; docs/specs/024-agents/
-// site-views.md, R24): the outline by default, fitted to 8,000 tokens, its text first.
+// site-views.md, R24): the site view by default, fitted to 8,000 tokens, its text first.
 
 const LIVE_DOC = {
   id: 'd1',
@@ -26,7 +26,7 @@ const LIVE_DOC = {
   ],
 };
 const TAB = { id: 't1', name: 'Plan', rev: 41, elements: [{ id: 'a', type: 'text' }] };
-const OUTLINE = 'tab t1 "Plan" · 1 element: 1 box · rev 41\ntext a';
+const COMMENTS = 'tab t1 "Plan" · 1 page, 2 sections · rev 41\nthread hero';
 
 type Answer = Response | (() => Response);
 
@@ -38,7 +38,7 @@ function api(answers: { view?: Answer; doc?: unknown; tab?: unknown; publish?: A
         const url = new URL(request.url);
         requests.push(url);
         if (url.searchParams.has('view')) {
-          const view = answers.view ?? new Response(OUTLINE, { headers: { ETag: 'W/"41"' } });
+          const view = answers.view ?? new Response(COMMENTS, { headers: { ETag: 'W/"41"' } });
           return typeof view === 'function' ? view() : view;
         }
         if (url.pathname.endsWith('/publish')) {
@@ -57,34 +57,30 @@ afterEach(() => vi.restoreAllMocks());
 const quiet = () => vi.spyOn(console, 'info').mockImplementation(() => {});
 
 describe('readSiteItem', () => {
-  it("reads the first tab's outline through the MCP door at the default budget (VW45, VW57)", async () => {
+  it("reads the first tab's comments through the MCP door at the default budget (VW45, VW57)", async () => {
     quiet();
     const { env, requests } = api();
-    const result = await readSiteItem(env, 'tok', { siteId: 'd1' });
+    const result = await readSiteItem(env, 'tok', { siteId: 'd1', view: 'comments' });
     const view = requests.find((r) => r.searchParams.has('view'))!;
     expect(view.pathname).toBe('/api/sites/d1/tabs/t1');
     expect(Object.fromEntries(view.searchParams)).toEqual({
-      view: 'outline',
+      view: 'comments',
       door: 'mcp',
       budget: '8000',
     });
     expect(result.content).toEqual([
       {
         type: 'text',
-        text: `${OUTLINE}\n{"id":"d1","name":"Roadmap","tab":{"id":"t1","name":"Plan","rev":41},"tabs":[{"id":"t1","name":"Plan"},{"id":"t2","name":"Risks"}],"url":"https://www.livesites.app/site/d1"}`,
+        text: `${COMMENTS}\n{"id":"d1","name":"Roadmap","tab":{"id":"t1","name":"Plan","rev":41},"tabs":[{"id":"t1","name":"Plan"},{"id":"t2","name":"Risks"}],"url":"https://www.livesites.app/site/d1"}`,
       },
     ]);
     expect(result.structuredContent).toEqual({
       id: 'd1',
       name: 'Roadmap',
-      tab: { id: 't1', name: 'Plan', rev: 41, view: 'outline', text: OUTLINE },
+      tab: { id: 't1', name: 'Plan', rev: 41, view: 'comments', text: COMMENTS },
       tabs: LIVE_DOC.tabs,
       url: 'https://www.livesites.app/site/d1',
     });
-    // One plain read, to see whether the tab holds a site (whose view is the default there, site-for-agents.md).
-    expect(
-      requests.filter((r) => /\/tabs\/t1$/.test(r.pathname) && !r.searchParams.has('view')),
-    ).toHaveLength(1);
   });
 
   it('passes the view and its arguments through', async () => {
@@ -93,26 +89,17 @@ describe('readSiteItem', () => {
     await readSiteItem(env, 'tok', {
       siteId: 'd1',
       tabId: 't2',
-      view: 'layout',
+      view: 'comments',
       budget: 500,
-      only: 'c991',
-      ref: 'x',
-      q: 'pay',
-      coarse: true,
-      all: false,
-      style: true,
+      all: true,
     });
     const view = requests.find((r) => r.searchParams.has('view'))!;
     expect(view.pathname).toBe('/api/sites/d1/tabs/t2');
     expect(Object.fromEntries(view.searchParams)).toEqual({
-      view: 'layout',
+      view: 'comments',
       door: 'mcp',
       budget: '500',
-      only: 'c991',
-      ref: 'x',
-      q: 'pay',
-      coarse: '1',
-      style: '1',
+      all: '1',
     });
   });
 
@@ -127,7 +114,7 @@ describe('readSiteItem', () => {
       ],
     };
     const { env, requests } = api({ doc: scoped });
-    await readSiteItem(env, 'tok', { siteId: 'd1' });
+    await readSiteItem(env, 'tok', { siteId: 'd1', view: 'comments' });
     const view = requests.find((r) => r.searchParams.has('view'))!;
     expect(view.pathname).toBe('/api/sites/d1/tabs/t1');
   });
@@ -135,7 +122,7 @@ describe('readSiteItem', () => {
   it('attaches a PNG only on request, from the plain tab read in parallel (VW48)', async () => {
     quiet();
     const { env } = api();
-    const result = await readSiteItem(env, 'tok', { siteId: 'd1', image: true });
+    const result = await readSiteItem(env, 'tok', { siteId: 'd1', view: 'comments', image: true });
     expect(result.content.at(-1)).toEqual({ type: 'image', data: 'png:t1', mimeType: 'image/png' });
   });
 
@@ -180,54 +167,17 @@ describe('readSiteItem', () => {
 describe('readSiteItem refusals', () => {
   const refusal = (status: number, body: unknown) => () => Response.json(body, { status });
 
-  it('turns a ref refusal into a correctable result naming the candidates', async () => {
-    quiet();
-    const { env } = api({
-      view: refusal(400, {
-        error: 'target_ambiguous',
-        message: '"e4" matches 2 elements now',
-        input: 'e4',
-        candidates: [
-          { ref: 'e4a8', kind: 'square', label: 'Payments' },
-          { ref: 'e4f1', kind: 'text', label: null },
-        ],
-        stale: false,
-      }),
-    });
-    expect(await readSiteItem(env, 'tok', { siteId: 'd1', view: 'show', ref: 'e4' })).toEqual({
-      content: [
-        {
-          type: 'text',
-          text: '"e4" matches 2 elements now. Candidates: square e4a8 "Payments"; text e4f1',
-        },
-      ],
-      isError: true,
-    });
-    const gone = api({
-      view: refusal(404, {
-        error: 'target_not_found',
-        message: 'no element "zz"',
-        input: 'zz',
-        candidates: [],
-        stale: false,
-      }),
-    });
-    expect(
-      (await readSiteItem(gone.env, 'tok', { siteId: 'd1', view: 'show', ref: 'zz' })).content,
-    ).toEqual([{ type: 'text', text: 'no element "zz"' }]);
-  });
-
   it("passes a refused parameter's message on", async () => {
     quiet();
     const { env } = api({
       view: refusal(400, {
         error: 'invalid_value',
-        message: 'only takes an element, not an arrow',
+        message: 'budget takes a number of tokens',
       }),
     });
-    expect(await readSiteItem(env, 'tok', { siteId: 'd1', only: 'arr' })).toMatchObject({
+    expect(await readSiteItem(env, 'tok', { siteId: 'd1', view: 'comments' })).toMatchObject({
       isError: true,
-      content: [{ text: 'only takes an element, not an arrow' }],
+      content: [{ text: 'budget takes a number of tokens' }],
     });
   });
 
@@ -235,21 +185,31 @@ describe('readSiteItem refusals', () => {
     quiet();
     const plain = (status: number, text: string) => () => new Response(text, { status });
     await expect(
-      readSiteItem(api({ view: plain(404, 'not json') }).env, 'tok', { siteId: 'd1' }),
+      readSiteItem(api({ view: plain(404, 'not json') }).env, 'tok', {
+        siteId: 'd1',
+        view: 'comments',
+      }),
     ).rejects.toThrow('api 404');
     await expect(
       readSiteItem(api({ view: refusal(404, { error: 'not_found' }) }).env, 'tok', {
         siteId: 'd1',
+        view: 'comments',
       }),
     ).rejects.toThrow('api 404');
     await expect(
-      readSiteItem(api({ view: refusal(400, null) }).env, 'tok', { siteId: 'd1' }),
+      readSiteItem(api({ view: refusal(400, null) }).env, 'tok', {
+        siteId: 'd1',
+        view: 'comments',
+      }),
     ).rejects.toThrow('api 400');
     await expect(
-      readSiteItem(api({ view: plain(403, 'no') }).env, 'tok', { siteId: 'd1' }),
+      readSiteItem(api({ view: plain(403, 'no') }).env, 'tok', { siteId: 'd1', view: 'comments' }),
     ).rejects.toThrow('api 403');
     await expect(
-      readSiteItem(api({ view: plain(200, OUTLINE) }).env, 'tok', { siteId: 'd1' }),
+      readSiteItem(api({ view: plain(200, COMMENTS) }).env, 'tok', {
+        siteId: 'd1',
+        view: 'comments',
+      }),
     ).rejects.toThrow('without its tab revision');
   });
 });
@@ -259,44 +219,6 @@ describe('revFromEtag', () => {
     expect(revFromEtag('W/"41"')).toBe(41);
     expect(revFromEtag('"41"')).toBeNull();
     expect(revFromEtag(null)).toBeNull();
-  });
-});
-
-// docs/specs/024-agents/site-views.md: the components view is the site's, not one tab's.
-describe('readSiteItem view components', () => {
-  it('reads the site view through the MCP door and answers its text as components', async () => {
-    quiet();
-    const { env, requests } = api({ view: new Response('component nav "Nav" 100x40 · 1 element') });
-    const result = await readSiteItem(env, 'tok', {
-      siteId: 'd1',
-      view: 'components',
-      budget: 500,
-    });
-    const view = requests.find((r) => r.searchParams.has('view'))!;
-    expect(view.pathname).toBe('/api/sites/d1');
-    expect(Object.fromEntries(view.searchParams)).toEqual({
-      view: 'components',
-      door: 'mcp',
-      budget: '500',
-    });
-    expect(result.structuredContent).toMatchObject({
-      id: 'd1',
-      components: 'component nav "Nav" 100x40 · 1 element',
-    });
-  });
-
-  it('answers a refused view in words, and throws a fault', async () => {
-    quiet();
-    const refused = api({
-      view: () =>
-        Response.json({ error: 'bad_request', message: 'budget too small' }, { status: 400 }),
-    });
-    const out = await readSiteItem(refused.env, 'tok', { siteId: 'd1', view: 'components' });
-    expect(out).toMatchObject({ isError: true, content: [{ text: 'budget too small' }] });
-    const down = api({ view: () => new Response('down', { status: 503 }) });
-    await expect(
-      readSiteItem(down.env, 'tok', { siteId: 'd1', view: 'components' }),
-    ).rejects.toThrow();
   });
 });
 
@@ -335,7 +257,10 @@ describe('readSiteItem, a site', () => {
   it('says how to start one on a tab with no site', async () => {
     quiet();
     const { env } = api();
-    const result = await readSiteItem(env, 'tok', { siteId: 'd1', view: 'site' });
-    expect((result.content[0] as { text: string }).text).toContain('This tab has no site yet.');
+    const result = await readSiteItem(env, 'tok', { siteId: 'd1' });
+    const text = (result.content[0] as { text: string }).text;
+    expect(text).toContain('This tab has no site yet.');
+    // Elements stored before a site was made of pages and sections are kept, and said.
+    expect(text).toContain('still stores 1 drawn element');
   });
 });

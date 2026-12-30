@@ -8,7 +8,7 @@ import {
   expectedItemParent,
   rowKey,
   type DrivePendingItem,
-  type DriveConnectionAnswer,
+  type DriveConnectedState,
   type DriveEnvironment,
   type DriveMarksAnswer,
   type DriveMarkState,
@@ -19,11 +19,11 @@ export function connectionAnswer(
   store: MirrorStore,
   environment: DriveEnvironment,
   now: number,
-): DriveConnectionAnswer {
+): DriveConnectedState | { connected: false } {
   const connection = store.connection();
   if (!connection) return { connected: false };
   let items = 0;
-  const notices: Extract<DriveConnectionAnswer, { connected: true }>['notices'] = [];
+  const notices: Extract<DriveConnectedState, { connected: true }>['notices'] = [];
   for (const row of store.rows()) {
     if (row.kind === 'item' && !row.trashed) items += 1;
     if (row.notice) notices.push({ id: row.id, app: row.app, kind: row.kind, name: row.localName });

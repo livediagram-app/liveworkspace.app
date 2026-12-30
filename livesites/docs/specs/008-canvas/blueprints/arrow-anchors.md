@@ -18,7 +18,6 @@ Scope, by file:
 | `../packages/element-model/src/anchor-choice.ts`                  | `exitSideTowards`, `facingSideTowards`, `anchorAimPoint`, `bestAnchorTowards`                      |
 | `../packages/element-model/src/arrow-path.ts`                     | `arrowPathPolyline` (exported centreline), side-aware curve/elbow rules                            |
 | `../packages/element-model/src/arrow-path-hits.ts`                | `arrowPolyline`, `pathPassesThrough`, `pathsCross`, `pinnedBoxedElement`, `passesThroughOwnShapes` |
-| `packages/design/src/arrow-rebind.ts`                             | `rebindArrowAnchorsAfterMove`, `arrowReferencesAny`, `withAttachedArrows`                          |
 | `../packages/element-model/src/arrow-rebind-swap.ts`              | `swapCrossingEnds`                                                                                 |
 | `../packages/element-model/src/arrow-endpoint-spread.ts`          | Quarter fans                                                                                       |
 | `packages/design/src/validate.ts`                                 | `ANCHORS` derived from `ALL_ANCHORS`                                                               |
@@ -353,12 +352,6 @@ export function passesThroughOwnShapes(
   path: readonly Point[],
   index: ElementIndex,
 ): boolean;
-
-// arrow-rebind.ts (signature unchanged)
-export function rebindArrowAnchorsAfterMove(
-  elements: Element[],
-  movingIds: ReadonlySet<ElementId> | Map<ElementId, unknown>,
-): Element[];
 ```
 
 `bestAnchorTowards` loses its `current` and `avoid` parameters: no caller passes them.
@@ -468,47 +461,31 @@ swaps log, plus the anchor fallbacks (O5, O6, prefix `[arrow-anchors]`); never a
 
 ## Testing
 
-| Rule                                                                                                     | Test                                                                                      | File                                              |
-| -------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------- | ------------------------------------------------- |
-| 16 anchors, clockwise, old 8 kept                                                                        | ids, order, uniqueness                                                                    | `anchors.test.ts`                                 |
-| Class, sides, primary side, `anchorsOf`                                                                  | whole table                                                                               | `anchors.test.ts`                                 |
-| Offered anchors per kind, I7, class fallback on a side                                                   | circle / diamond 8, triangle 9, design 14, square 16; triangle corner → quarter           | `anchors.test.ts`                                 |
-| Face-placed anchors                                                                                      | parallelogram, trapezoid, hexagon, triangle points; star on its box; cylinder on its caps | `anchor-geometry.test.ts`                         |
-| A side without anchors                                                                                   | triangle target above: facing side falls to w / e; creation anchor never `n`              | `anchor-geometry.test.ts`, `arrow-rebind.test.ts` |
-| Fallback logs O1, O5, O6                                                                                 | triangle side fallback, circle class fallback, remap, creation; silent otherwise          | `arrow-rebind.test.ts`, `anchor-geometry.test.ts` |
-| Quick-connect from a side without anchors                                                                | `nearestOfferedAnchor(triangle, n)`                                                       | `anchor-geometry.test.ts`                         |
-| A quarter on a circle re-anchors to a corner                                                             | morphed-circle end flips side                                                             | `arrow-rebind.test.ts`                            |
-| Cloud and design outlines, path sampler, O4                                                              | anchors on the outline; unsupported command → null + warn                                 | `anchor-geometry.test.ts`                         |
-| Box positions                                                                                            | all 16 on a box                                                                           | `anchor-geometry.test.ts`                         |
-| Outline projection incl. quarters                                                                        | circle, diamond, star, stadium points lie on the outline                                  | `anchor-geometry.test.ts`                         |
-| Rotation                                                                                                 | a quarter on a 90° element                                                                | `anchor-geometry.test.ts`                         |
-| Caption push by side                                                                                     | `ssw`, `s`, `sse` pushed for a bottom caption                                             | `anchor-geometry.test.ts`                         |
-| Inside test                                                                                              | box, ellipse, polygon, inset, rotated                                                     | `anchor-geometry.test.ts`                         |
-| Validation accepts 16, rejects others                                                                    | `nne` valid, `nnn` invalid                                                                | `validate.test.ts`                                |
-| Snapping reaches quarters                                                                                | cursor near `nne` snaps to it                                                             | `anchor-geometry.test.ts`                         |
-| Curve / elbow orientation for quarters                                                                   | `ene` horizontal-first, `nne` vertical-first                                              | `arrow-path.test.ts`                              |
-| Quarter fan                                                                                              | centred, half-edge room, `ene` fans on y                                                  | `arrow-endpoint-spread.test.ts`                   |
-| Creation anchor                                                                                          | facing middles, aspect, rotation, zero direction                                          | `anchor-geometry.test.ts`                         |
-| Path hits                                                                                                | straight / curved / angled through, grazing, clip; crossing, shared end, collinear        | `arrow-path-hits.test.ts`                         |
-| No trigger, no change (I1)                                                                               | a "better" side exists, path clear                                                        | `arrow-rebind.test.ts`                            |
-| Trigger through own shape; middle stays middle                                                           | box moved past its partner                                                                | `arrow-rebind.test.ts`                            |
-| Trigger through the other shape; facing end kept                                                         | head on the far side                                                                      | `arrow-rebind.test.ts`                            |
-| Quarter closer / held / both held / tie                                                                  | four cases                                                                                | `arrow-rebind.test.ts`                            |
-| Corner: new side, and kept via second side                                                               | two cases                                                                                 | `arrow-rebind.test.ts`                            |
-| No memory                                                                                                | move back, anchor stays                                                                   | `arrow-rebind.test.ts`                            |
-| Former `manual` end re-anchors, flag dropped                                                             | stored `manual: true`                                                                     | `arrow-rebind.test.ts`                            |
-| One free end                                                                                             | pinned end moves, free end never (I4)                                                     | `arrow-rebind.test.ts`                            |
-| Rigid / self-loop / not moving                                                                           | three cases                                                                               | `arrow-rebind.test.ts`                            |
-| Curved and angled paths trigger                                                                          | two cases                                                                                 | `arrow-rebind.test.ts`                            |
-| Rotation-aware side                                                                                      | rotated element                                                                           | `arrow-rebind.test.ts`                            |
-| E1, E2, E12                                                                                              | missing element, coincident centres, on-arrow other end                                   | `arrow-rebind.test.ts`                            |
-| I5, I6                                                                                                   | second run no-op, two runs equal                                                          | `arrow-rebind.test.ts`                            |
-| O1                                                                                                       | spy `console.debug`                                                                       | `arrow-rebind.test.ts`                            |
-| Swap: crossing same side, uncross only, pass-through guard, different sides, not considered, cap, O2, O3 | eight cases                                                                               | `arrow-rebind-swap.test.ts`                       |
-| Default on                                                                                               | `{}` → true, `false` → false                                                              | `apps/live/lib/user-preferences.test.ts`          |
-| Live drag re-anchors in the browser                                                                      | seeded diagram, path read with the drag held open, O1                                     | no browser spec (the fork's e2e spec is gone)     |
-| The first crossing frame decides a quarter                                                               | drag past the quarter: `ene`, not `ese`                                                   | no browser spec (the fork's e2e spec is gone)     |
-| Setting off: nothing moves                                                                               | flip the Settings switch, drag                                                            | no browser spec (the fork's e2e spec is gone)     |
+| Rule                                                   | Test                                                                                      | File                                          |
+| ------------------------------------------------------ | ----------------------------------------------------------------------------------------- | --------------------------------------------- |
+| 16 anchors, clockwise, old 8 kept                      | ids, order, uniqueness                                                                    | `anchors.test.ts`                             |
+| Class, sides, primary side, `anchorsOf`                | whole table                                                                               | `anchors.test.ts`                             |
+| Offered anchors per kind, I7, class fallback on a side | circle / diamond 8, triangle 9, design 14, square 16; triangle corner → quarter           | `anchors.test.ts`                             |
+| Face-placed anchors                                    | parallelogram, trapezoid, hexagon, triangle points; star on its box; cylinder on its caps | `anchor-geometry.test.ts`                     |
+| A side without anchors                                 | triangle target above: facing side falls to w / e; creation anchor never `n`              | `anchor-geometry.test.ts`                     |
+| Fallback logs O1, O5, O6                               | triangle side fallback, circle class fallback, remap, creation; silent otherwise          | `anchor-geometry.test.ts`                     |
+| Quick-connect from a side without anchors              | `nearestOfferedAnchor(triangle, n)`                                                       | `anchor-geometry.test.ts`                     |
+| Cloud and design outlines, path sampler, O4            | anchors on the outline; unsupported command → null + warn                                 | `anchor-geometry.test.ts`                     |
+| Box positions                                          | all 16 on a box                                                                           | `anchor-geometry.test.ts`                     |
+| Outline projection incl. quarters                      | circle, diamond, star, stadium points lie on the outline                                  | `anchor-geometry.test.ts`                     |
+| Rotation                                               | a quarter on a 90° element                                                                | `anchor-geometry.test.ts`                     |
+| Caption push by side                                   | `ssw`, `s`, `sse` pushed for a bottom caption                                             | `anchor-geometry.test.ts`                     |
+| Inside test                                            | box, ellipse, polygon, inset, rotated                                                     | `anchor-geometry.test.ts`                     |
+| Validation accepts 16, rejects others                  | `nne` valid, `nnn` invalid                                                                | `validate.test.ts`                            |
+| Snapping reaches quarters                              | cursor near `nne` snaps to it                                                             | `anchor-geometry.test.ts`                     |
+| Curve / elbow orientation for quarters                 | `ene` horizontal-first, `nne` vertical-first                                              | `arrow-path.test.ts`                          |
+| Quarter fan                                            | centred, half-edge room, `ene` fans on y                                                  | `arrow-endpoint-spread.test.ts`               |
+| Creation anchor                                        | facing middles, aspect, rotation, zero direction                                          | `anchor-geometry.test.ts`                     |
+| Path hits                                              | straight / curved / angled through, grazing, clip; crossing, shared end, collinear        | `arrow-path-hits.test.ts`                     |
+| Default on                                             | `{}` → true, `false` → false                                                              | `apps/live/lib/user-preferences.test.ts`      |
+| Live drag re-anchors in the browser                    | seeded diagram, path read with the drag held open, O1                                     | no browser spec (the fork's e2e spec is gone) |
+| The first crossing frame decides a quarter             | drag past the quarter: `ene`, not `ese`                                                   | no browser spec (the fork's e2e spec is gone) |
+| Setting off: nothing moves                             | flip the Settings switch, drag                                                            | no browser spec (the fork's e2e spec is gone) |
 
 ## Constants and configuration
 
@@ -518,7 +495,6 @@ swaps log, plus the anchor fallbacks (O5, O6, prefix `[arrow-anchors]`); never a
 | `PATH_SAMPLE_STEP_PX`            | `2`   | Not coarser than the inset (D2)                                | `[0.5, 4]`   | `arrow-path-hits.ts`       |
 | `PATH_MAX_SAMPLES_PER_SEGMENT`   | `512` | Covers a 1,000 px clip at the step (D2)                        | `[64, 4096]` | `arrow-path-hits.ts`       |
 | `CROSSING_ENDPOINT_TOLERANCE_PX` | `1`   | Sub-pixel: two paths into one anchor meet, not cross (D4)      | `[0.1, 4]`   | `arrow-path-hits.ts`       |
-| `CLOSENESS_TIE_PX`               | `0.5` | Below a rendered pixel (D3)                                    | `[0, 2]`     | `arrow-rebind.ts`          |
 | `SWAP_MAX_PASSES`                | `8`   | Uncrossing converges in a pass or two in practice (D5)         | `[1, 32]`    | `arrow-rebind-swap.ts`     |
 | `SWAP_MAX_ENDS_PER_SIDE`         | `32`  | Bounds the pair count at 496 (D5)                              | `[8, 128]`   | `arrow-rebind-swap.ts`     |
 | `ARC_SEGMENTS`                   | `16`  | Sub-pixel error at 200 px (D8)                                 | `[8, 64]`    | `shape-outline.ts`         |

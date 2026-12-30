@@ -6,7 +6,6 @@
 
 import {
   monthKey,
-  parseOwnerScope,
   RENEWAL_TOLERANCE_MS,
   seatsFor,
   TEAM_REQUESTS_KEPT_MS,
@@ -30,6 +29,7 @@ import type { Env } from './env';
 import { sweepGoneOwners } from './gone-owners';
 import { canCountMembers, teamsMembers } from './seats';
 import { syncOrganisations } from './organisations';
+import { spaceOfOwner } from './spaces';
 import { renewedTo, type SubscriptionRow } from './subscriptions/state';
 
 /** The key of the oldest month whose spend counters are kept: this month and the twelve before it. */
@@ -43,7 +43,7 @@ type SweepResult = {
   ended: number;
   sessions: number;
   counters: number;
-  /** Requests for Pro for Teams older than they are kept. */
+  /** Requests for Pro older than they are kept. */
   requests: number;
   seats: number;
   /** Stripe subscriptions read from Stripe because nothing was heard of them in a day. */
@@ -54,7 +54,7 @@ type SweepResult = {
   gone: number;
 };
 
-/** A Stripe team's new seats, set at Stripe (which writes the row): false when Stripe could not take them. */
+/** A Stripe space's new seats, set at Stripe (which writes the row): false when Stripe could not take them. */
 async function stripeSeats(
   env: Env,
   stripe: Stripe,
@@ -78,26 +78,31 @@ async function stripeSeats(
   }
 }
 
+/** The subscriptions whose seats are due a check, the ones checked longest ago first. An organisation's own follow its
+ *  sync instead (src/organisations.ts). */
+export const SEATS_DUE = `SELECT owner, seats, provider, provider_ref FROM subscriptions
+  WHERE state != 'ended' AND seats_checked_at <= ? AND owner NOT LIKE 'o:%'
+  ORDER BY seats_checked_at LIMIT ?`;
+
 /**
- * Sets subscribed teams' seats from their joined members: the teams checked longest ago, a few each run. A Stripe
- * team's are set at Stripe first, and kept as they were here when Stripe could not take them, to be tried again
+ * Sets subscribed spaces' seats from their joined members, My Work's too: the ones checked longest ago, a few each run. A Stripe
+ * space's are set at Stripe first, and kept as they were here when Stripe could not take them, to be tried again
  * after the others.
  */
 async function checkSeats(env: Env, stripe: Stripe, now: number): Promise<number> {
   if (!canCountMembers(env)) return 0;
   const db = env.SUBSCRIPTION_DB;
   const due = await db
-    .prepare(
-      `SELECT owner, seats, provider, provider_ref FROM subscriptions
-       WHERE tier = 'team' AND state != 'ended' AND seats_checked_at <= ? AND owner NOT LIKE 'o:%'
-       ORDER BY seats_checked_at LIMIT ?`,
-    )
+    .prepare(SEATS_DUE)
     .bind(now - SEATS_CHECK_EVERY_MS, SEATS_CHECKS_PER_SWEEP)
     .all<{ owner: OwnerScope; seats: number; provider: string; provider_ref: string | null }>();
   if (due.results.length === 0) return 0;
-  const teamOf = (row: { owner: string }) => parseOwnerScope(row.owner)?.id ?? '';
-  const counts = await teamsMembers(env, due.results.map(teamOf), now);
-  // A team accounts could not answer for keeps its seats, and is asked again after the others.
+  const counts = await teamsMembers(
+    env,
+    due.results.map((row) => spaceOfOwner(row.owner)),
+    now,
+  );
+  // A space accounts could not answer for keeps its seats, and is asked again after the others.
   const update = db.prepare(
     `UPDATE subscriptions SET updated_at = CASE WHEN seats = ?1 THEN updated_at ELSE ?2 END, seats = ?1,
        seats_checked_at = ?2
@@ -106,7 +111,7 @@ async function checkSeats(env: Env, stripe: Stripe, now: number): Promise<number
   let changed = 0;
   const writes = await Promise.all(
     due.results.map(async (row) => {
-      const count = counts.get(teamOf(row));
+      const count = counts.get(spaceOfOwner(row.owner));
       let seats = count === undefined ? row.seats : seatsFor(count);
       if (seats !== row.seats && row.provider === STRIPE) {
         if (!(await stripeSeats(env, stripe, row, seats, now))) seats = row.seats;

@@ -6,6 +6,10 @@ import {
   DROPDOWN_AFTER,
   RATING_SCALE_DEFAULT,
   promptOf,
+  AGREE_OPTIONS,
+  NPS_MAX,
+  NPS_SCORES,
+  ruleAnswerNames,
   ruleQuestion,
   type FormDefinition,
   type FormQuestion,
@@ -83,6 +87,10 @@ function controlHeight(q: FormQuestion): number {
       return optionRows(q) * OPTION_H;
     case 'rating':
       return q.style === 'numbers' && (q.lowLabel || q.highLabel) ? 60 : 40;
+    case 'nps':
+      return q.lowLabel || q.highLabel ? 60 : 40;
+    case 'agree':
+      return 64;
     case 'checkbox':
       return 0;
     default:
@@ -180,6 +188,44 @@ function drawControl(d: Draw, q: FormQuestion, x: number, width: number): void {
       } else
         for (let i = 0; i < scale; i += 1)
           m.push(star(x + 16 + i * 36, top + 20, 14, 'none', MUTED));
+      break;
+    }
+    // Eleven buttons in one row the width of the card, 0 first.
+    case 'nps': {
+      const w = Math.min(44, (width - NPS_MAX * 6) / (NPS_MAX + 1));
+      for (const n of NPS_SCORES) {
+        const bx = x + n * (w + 6);
+        m.push(
+          box({ x: bx, y: top, width: w, height: 36 }, { fill: CARD, stroke: RULE, rx: d.rx }),
+        );
+        m.push(line(bx + w / 2, top + 23, String(n), { size: 14, color: INK, anchor: 'middle' }));
+      }
+      const end = x + NPS_MAX * (w + 6) + w;
+      if (q.lowLabel)
+        m.push(line(x, top + 54, q.lowLabel, { size: 12, color: MUTED, width: width / 2 }));
+      if (q.highLabel)
+        m.push(
+          line(end, top + 54, q.highLabel, {
+            size: 12,
+            color: MUTED,
+            anchor: 'end',
+            width: width / 2,
+          }),
+        );
+      break;
+    }
+    // The five side by side, each a radio button over its words.
+    case 'agree': {
+      const cell = width / AGREE_OPTIONS.length;
+      AGREE_OPTIONS.forEach((o, i) => {
+        const cx = x + cell * (i + 0.5);
+        m.push(
+          `<circle cx="${r2(cx)}" cy="${top + 12}" r="8" fill="${CARD}" stroke="${MUTED}" stroke-width="1.5"/>`,
+        );
+        wrap(o, cell - 8, 12, 2).forEach((l, k) =>
+          m.push(line(cx, top + 38 + k * 16, l, { size: 12, color: INK, anchor: 'middle' })),
+        );
+      });
       break;
     }
     case 'checkbox':
@@ -334,7 +380,9 @@ function ruleLine(form: FormDefinition, index: number): string | undefined {
   if (!rule) return undefined;
   const q = ruleQuestion(form, index, rule);
   return q
-    ? `Shown when “${promptOf(q)}” is ${rule.anyOf.map((a) => `“${a}”`).join(' or ')}`
+    ? `Shown when “${promptOf(q)}” is ${ruleAnswerNames(q, rule.anyOf)
+        .map((a) => `“${a}”`)
+        .join(' or ')}`
     : 'Always shown: its question was removed or changed';
 }
 

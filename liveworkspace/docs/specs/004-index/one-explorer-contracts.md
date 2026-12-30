@@ -325,7 +325,7 @@ nothing, rather than a restore that changed nothing or a purge of a live item (`
 days"). The Trash is a Pro limit (`trashDays`, [subscription.md](../019-subscription/subscription.md) "Tiers and
 limits"), and it follows the **owner of the space** the item was deleted from: My Work's Trash keeps what the
 account's own tier keeps, a team's Trash what the team's tier keeps, whoever deleted it. Free keeps an item 7 days;
-Pro and Pro for Teams keep it 30. A guest's item is Free's (subscription.md "A guest's item"); an item that names no
+Pro keeps it 30. A guest's item is Free's (subscription.md "A guest's item"); an item that names no
 owner keeps 30. With `PRO_ENABLED` off there are no tiers and every Trash keeps 30 days, as it always did.
 
 - **The date is set when the item goes in.** Every move into the Trash (an Explorer Delete, an app's delete door,
@@ -349,7 +349,7 @@ owner keeps 30. With `PRO_ENABLED` off there are no tiers and every Trash keeps 
   tier, and nothing in it is the index's to purge.
 
 - [x] TR1: with Pro on, an item deleted from a Free owner's space gets `purgeAt` = `trashedAt` + 7 days, and from a
-      Pro or Pro for Teams owner's space + 30 days; a team's item follows the team's tier, never the deleter's.
+      Pro space + 30 days; a team's item follows the team's tier, never the deleter's.
 - [x] TR2: with Pro off, every item gets 30 days, and a shorter date already stored is moved out to 30 days.
 - [x] TR3: an item trashed before `purge_at` existed keeps `trashedAt` + 30 days on every tier.
 - [x] TR4: an owner who upgrades sees every item in their Trash at `trashedAt` + 30 days; after a downgrade those
@@ -392,7 +392,8 @@ closed to opening and editing until it is moved out ([blueprints/archive.md](blu
 - In one batch the item takes `archivedAt`, leaves its folder and its team (`teamId` null), and moves to its owner's
   archive scope (`a:<owner>`). Its share links and share password are deleted for good, with every Shared with me
   row they made; its opens (Hide from Recent's too) and use days are deleted for everyone; its Inbox rows
-  (threads, the people in them, actions, forms and form reads) are deleted. Its History stays its owner's,
+  (threads, the people in them, actions, forms and everyone's form reads but its owner's) are deleted. A form's code goes with
+  its row, so its public link answers as missing. Its History stays its owner's,
   and a `moved` event with `{archived: true}` is recorded (in its team's audit log when it left one). The app is told to end the
   sessions its links admitted (`POST <app>/api/internal/items/:id/revoke`); an owner's or teammate's open session
   ends when its grant is next renewed.
@@ -406,7 +407,9 @@ closed to opening and editing until it is moved out ([blueprints/archive.md](blu
   owner's preview (`006-media/previews.md`) still draws.
 - `PATCH /items/:id` with only `title` renames it in place. Naming `folderId` or `teamId` moves it out: `archivedAt`
   is cleared and it lands in My Work (its root or a folder) or in a team the owner has joined, its scope following.
-  It starts fresh there: no Recent, no links. An app's unarchive door (`POST /api/<collection>/:id/unarchive`, the
+  It starts fresh there: no Recent, no links, nobody else's access. What the item itself holds is its app's to send again: a
+  plan sends its cards, comments and form links as it comes back (Work Tracker 2091), so its owner's Inbox and its
+  published forms work as before. An app's unarchive door (`POST /api/<collection>/:id/unarchive`, the
   MCP's `unarchive_<noun>` and the CLI's `unarchive`) asks with `?from=archived`: an item that is not archived is
   `409 not_archived` and nothing moves, so a live item is never taken out of its team and folder under the word
   "unarchived".
@@ -414,13 +417,15 @@ closed to opening and editing until it is moved out ([blueprints/archive.md](blu
   between.
 - `DELETE /items/:id` sends it to the Trash as any item, keeping `archivedAt`; the Trash lists and empties the
   person's archive scope with their own, and a restore puts it back in Archived. The empty clean-up passes archived
-  items by. A collab push for one is accepted and dropped (`204`), so its Inbox stays empty; a summary push is kept,
+  items by. A collab or form push for one is accepted and dropped (`204`), so its Inbox stays empty and its form links
+  missing; a summary push is kept,
   so its preview stays current.
 
 **Where an item stands.** The index tells an item's app each time the item is put away or comes back, so work the
 app does on its own clock for the item (liveplanner's time rules, Waits and repeating cards) stops while it is
-archived or in the Trash. The index pushes; the app never asks (no call per wake, so a plan with a time rule costs the
-index nothing while it runs).
+archived or in the Trash. The index pushes; the app never asks as it wakes (no call per wake, so a plan with a time rule
+costs the index nothing while it runs). A plan that is put away asks once a day whether it still is
+(`POST /app/item-scopes`, `away`), so a move out or restore lost twice mends with nobody opening it.
 
 - After the batch that archives the item, moves it out of Archived, sends it to the Trash or restores it, the index
   calls `POST <app>/api/internal/items/:id/standing` with the app's key, off its request's path (`waitUntil`):
@@ -808,6 +813,27 @@ updatedAt}`; 409 `folder_exists`, `cycle`. Deleting moves children (folders and 
   left) is never dropped. It reads as the app's own key: a create tries it after the app's key, in the list's order,
   and the Explorer shows it as the app's entry while that holds none. Clearing the app's entry clears its retired
   keys too, so the entry says what a create does; setting it leaves them, since the app's key wins.
+
+## A shared My Work
+
+A person can add people to My Work ([accounts.md](../003-accounts/accounts.md#sharing-my-work)). Its items and folders
+stay exactly as they were: `owner_id` the owner, `team_id` null, scope `p:<owner>`. What changes is who reaches them.
+
+- **Its id on the wire** is `my_<ownerId>` (`myWorkId` and `myWorkOwner` in `@liveworkspace/api-schema`), the only id a
+  `teams` claim, an `X-Index-Teams` or a `team=` ever names it by. It is never stored on a row here.
+- **Access.** A person whose teams hold `my_<ownerId>` edits every item and folder of that owner's whose `team_id` is
+  null, as a joined member edits a team's. Nothing else of the owner's: not what is in their **Archived** (scope
+  `a:<owner>`), not another space's, not an item shared with them, and none of what is a person's rather than a space's
+  (their Inbox, history, settings, kits, AI keys, picture gallery and Drive connection).
+- **As its scope.** `my_<ownerId>` reads as the scope `p:<ownerId>` in every list, search, dashboard, Trash and folder
+  tree, so a member finds it wherever they find a team.
+- **Making and moving there.** An item or folder a member makes in it, or moves into it, is the owner's (`owner_id` the
+  owner, `team_id` null), so it stays when they leave, and the owner's My Work pays for it. Moving one out needs the
+  same access and gives it to the place it goes.
+- **As a member sees it,** an item in it carries `teamId: my_<ownerId>`; its owner sees `teamId: null` as always.
+- **Someone removed, or never in it,** reaches its items only by a share link, as any stranger does. A claim that
+  doesn't hold it yet is asked of accounts, as for a team; one that holds it after a removal ends with its token.
+- **A grant** names the owner and no team, so every app's limits, meters and rooms treat it as My Work's.
 
 ## Sharing and access
 
@@ -1405,7 +1431,7 @@ rule keeps a liveplanner Card field to plans in its own plan's space
 - The holder receiving a body does not ask again: every holder runs the same check before it sends.
 
 `POST /app/item-scopes` takes `{ids}` (1 to 100 item ids, `ITEM_SCOPES_MAX`) with the app's key and answers
-`{scopes: [{id, team, owner}]}` for those of the ids that are items of the calling app, in the Trash or not; an id
+`{scopes: [{id, team, owner, away}]}` (`away`: archived or in the Trash) for those of the ids that are items of the calling app, in the Trash or not; an id
 it does not know, or another app's, is left out. Read only.
 
 `POST /app/items/:id/embed-scopes` takes `{ids}` (1 to 100 item ids of any app, `ITEM_SCOPES_MAX`) with the app's key,

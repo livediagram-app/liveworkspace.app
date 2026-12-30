@@ -16,7 +16,7 @@ import {
   type StoredVersion,
 } from '../db';
 import { TabTooLargeError } from '../limits';
-import { personTagFor } from '../person-tag';
+import { personTagFor } from '@liveworkspace/api-kit/person-tag';
 import { readRoomSelections, relayPages } from '../room-client';
 import type { DocumentDTO, DocumentEnv } from '../types';
 import type { HeldElement } from '@livedocuments/api-schema';

@@ -39,13 +39,6 @@ export function overriddenKeys(
   return new Set(Object.keys(node.overrides?.[bp] ?? {}) as (keyof NodeProps)[]);
 }
 
-/** Whether `node` has any override anywhere. */
-export function hasOverrides(node: Pick<SiteNode, 'overrides'>): boolean {
-  return (
-    !!node.overrides && Object.values(node.overrides).some((o) => o && Object.keys(o).length > 0)
-  );
-}
-
 const same = (a: unknown, b: unknown) => a === b || JSON.stringify(a) === JSON.stringify(b);
 
 function tidyOverrides(o: NodeOverrides): NodeOverrides | undefined {

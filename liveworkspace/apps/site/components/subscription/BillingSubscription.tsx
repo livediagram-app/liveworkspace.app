@@ -13,7 +13,7 @@ const CHIP: Record<string, string> = {
   ended: 'bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-200',
 };
 
-/** The current subscription: its tier and state, what it costs, a team's seats, and Cancel or Resume. */
+/** The current subscription: its tier and state, what it costs, its seats, and Cancel or Resume. */
 export function BillingSubscription({
   portal,
   acting,

@@ -4,10 +4,11 @@
 
 import { LINK_FILE_NAME, type LinkFile, parseLinkFile } from '@livediagram/repository-link';
 import { posix } from 'node:path';
-import { debugLog } from '../debug';
+import { debugLog } from '@liveworkspace/cli-kit/debug';
 import type { CliIo } from '../io';
 import { CliError } from '../output/cli-error';
 import { EXIT } from '@liveworkspace/cli-kit/exit-codes';
+import { PRODUCT } from '../product';
 
 const noLink = (cwd: string, where: 'above' | 'below') =>
   new CliError({
@@ -41,6 +42,7 @@ async function readLink(io: CliIo, path: string): Promise<LinkFile | null> {
   await checkMirrorDir(io, link);
   debugLog(
     io,
+    PRODUCT,
     'sync',
   )(`link unread: hooks block ${link.hooks.block}, ${link.sources.length} sources`);
   return link;

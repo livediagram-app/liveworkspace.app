@@ -143,6 +143,7 @@ export const EMITTED_EVENT_PAIRS: readonly string[] = [
   'Note·Opened',
   'Note·Used',
   'Participant·Created',
+  'Participant·Judged',
   'Participant·Moved',
   'Participant·Returned',
   'Search·Opened',

@@ -21,7 +21,7 @@ import {
   listSheetHeads,
   readSheetHead,
 } from '../db/sheets';
-import { changesetLog } from './log';
+import { changesetLog } from '@liveworkspace/api-kit/changeset-log';
 
 export async function makeTemplateSheets(
   env: PlanEnv,

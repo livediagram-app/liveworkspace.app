@@ -23,6 +23,9 @@ import {
   getTeamAuthority,
   listMembers,
   currentInviteLink,
+  myWorkOf,
+  shareMyWork,
+  spaceLimitOf,
 } from '../teams.ts';
 import { inviteDaySpent, takeInviteEmails } from '../teams/invite-day.ts';
 import { pokeBilling } from '../billing-poke.ts';
@@ -133,6 +136,13 @@ export async function teamRoutes(
   // Team events are counted under the app the actor signed up through, found when the batch goes (telemetry.ts).
   const home = () => signupAppOf(db, actor.id);
 
+  // Sharing their own My Work, once they have accepted that whoever they add sees everything in it.
+  if (section === 'my-work' && id === 'share' && !sub && method === 'POST') {
+    const shared = await shareMyWork(db, actor, (await readBody(request)).accepted);
+    if (shared.ok) reportServerEvent(env, 'Team', 'Shared', 'MyWork', home);
+    return answer(shared);
+  }
+
   if (section === 'teams') {
     if (!id) {
       if (method === 'GET') return myTeams(db, actor);
@@ -223,7 +233,15 @@ export async function teamRoutes(
         if (method === 'POST') {
           const body = await readBody(request);
           if (!(await takeInviteEmails(env, actor.id))) return answer(inviteDaySpent());
-          const result = await inviteMember(db, actor, id, body.email, body.role);
+          const result = await inviteMember(
+            db,
+            actor,
+            id,
+            body.email,
+            body.role,
+            Date.now(),
+            spaceLimitOf(env),
+          );
           if (result.ok) {
             reportServerEvent(env, 'Team', 'Added', 'Member', home);
             await sendTeamInviteEmail(env, {
@@ -270,7 +288,14 @@ export async function teamRoutes(
     (sub === 'accept' || sub === 'decline') &&
     method === 'POST'
   ) {
-    const result = await answerInvitation(db, actor, id, sub === 'accept');
+    const result = await answerInvitation(
+      db,
+      actor,
+      id,
+      sub === 'accept',
+      Date.now(),
+      spaceLimitOf(env),
+    );
     // Counted and told once, for an answer this request gave.
     if (result.ok && result.value.answered) {
       if (result.value.status === 'joined') reportServerEvent(env, 'Team', 'Joined', null, home);
@@ -299,14 +324,16 @@ export async function teamRoutes(
 // --- The reads both doors answer: the session's on liveworkspace.app, the bearer's on an app's address ---
 
 async function myTeams(db: Env['AUTH_DB'], actor: Reader): Promise<Response> {
-  const [teams, invitations, organisations, organisationInbox] = await Promise.all([
+  const [teams, myWork, invitations, organisations, organisationInbox] = await Promise.all([
     listMyTeams(db, actor.id),
+    // Their own My Work, once they have shared it (accounts.md "Sharing My Work").
+    myWorkOf(db, actor.id),
     listMyInvitations(db, actor.email),
     listMyOrganisations(db, actor.id),
     // What waits on them from organisations: requests to answer, and notices (organisations.md "Telling people").
     readOrganisationInbox(db, actor.id),
   ]);
-  return json({ teams, invitations, organisations, organisationInbox });
+  return json({ teams, myWork, invitations, organisations, organisationInbox });
 }
 
 async function teamMembers(

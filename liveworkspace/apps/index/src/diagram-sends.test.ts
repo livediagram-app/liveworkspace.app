@@ -5,7 +5,7 @@ import type { DiagramSend } from '@liveworkspace/index-client';
 import { describe, expect, it } from 'vitest';
 import { appSiteOrigin } from './connection-rows';
 import { diagramCaption } from './diagram-sends';
-import { body, call, h, makeItem, person, useHarness } from './test-support';
+import { body, call, h, makeItem, person, useHarness, toApps } from './test-support';
 
 useHarness();
 
@@ -75,7 +75,7 @@ describe('a send to a diagram', () => {
     ).toBe(400);
     expect((await send(ada.auth, ask(kb.id, { graph: { nodes: [] } }))).status).toBe(400);
     expect((await send(ada.auth, {}, 'GET')).status).toBe(404);
-    expect(h.appCalls).toEqual([]);
+    expect(toApps()).toEqual([]);
   });
 
   it("answers livediagram's refusal, its failure, and an answer that names no item of the person's", async () => {
@@ -107,7 +107,7 @@ describe('a send to a diagram', () => {
       env,
     });
     expect(limited.status).toBe(429);
-    expect(h.appCalls).toEqual([]);
+    expect(toApps()).toEqual([]);
   });
 
   it('answers a source that is gone, and a door answer that names no id', async () => {
@@ -192,7 +192,7 @@ describe('a send into an existing diagram', () => {
     expect((await send(ada.auth, ask(kb.id, { target: { itemId: viewOnly.id } }))).status).toBe(
       404,
     );
-    expect(h.appCalls).toEqual([]);
+    expect(toApps()).toEqual([]);
     const live = await makeItem(ada.auth, { app: 'livediagram', title: 'Live' });
     h.appAnswer = () => new Response(null, { status: 404 });
     expect(

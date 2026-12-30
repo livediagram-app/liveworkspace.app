@@ -9,6 +9,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { ReactNode } from 'react';
 import { PLAN_DRAFT_COLOURS, type PlanDraft } from '@liveplanner/items';
 import type { Usage } from '@liveworkspace/subscription';
+import { ASK_ADMIN_SENTENCE } from '@liveworkspace/subscription-ui';
 import { setProForTests } from '@liveworkspace/subscription-ui/testing';
 import { AutomationRefusal } from '@/components/automations/automations-client';
 import {
@@ -114,7 +115,7 @@ describe('Describe a Rule', () => {
     const notice = await screen.findByRole('status');
     expect(draft).toHaveBeenCalledTimes(1);
     expect(notice.textContent).toMatch(STARTS);
-    expect(notice.textContent).toContain('Pro has 500 a month.');
+    expect(notice.textContent).toContain('Pro has 300 a member a month.');
     await waitFor(() =>
       expect(within(notice).getByRole('button', { name: 'Upgrade to Pro' })).toBeTruthy(),
     );
@@ -137,7 +138,7 @@ describe('Describe a Rule', () => {
     await waitFor(() =>
       expect(within(notice).getByRole('button', { name: 'Ask an Admin' })).toBeTruthy(),
     );
-    expect(notice.textContent).toContain('A team admin can move this team to Pro for Teams.');
+    expect(notice.textContent).toContain(ASK_ADMIN_SENTENCE);
     expect(within(notice).queryByRole('button', { name: /Upgrade/ })).toBeNull();
   });
 

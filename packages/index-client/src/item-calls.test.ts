@@ -152,9 +152,14 @@ describe('your Calls Space', () => {
   });
 
   it('reads a new Meeting ask, never beside a Space and only as true', () => {
-    expect(readItemCallAsk({ meeting: true })).toEqual({ meeting: true });
-    expect(readItemCallAsk({ meeting: true, space: '' })).toEqual({ meeting: true });
-    expect(readItemCallAsk({ meeting: true, space: null })).toEqual({ meeting: true });
+    const meeting = { meeting: true, room: 'team-pod' };
+    expect(readItemCallAsk({ meeting: true })).toEqual(meeting);
+    expect(readItemCallAsk({ meeting: true, space: '' })).toEqual(meeting);
+    expect(readItemCallAsk({ meeting: true, space: null })).toEqual(meeting);
+    expect(readItemCallAsk({ meeting: true, room: 'cafe' })).toEqual({ ...meeting, room: 'cafe' });
+    expect(readItemCallAsk({ meeting: true, room: 'gone' })).toEqual(meeting);
+    // Only a new Meeting has one.
+    expect(readItemCallAsk({ space: 'lh_room', room: 'cafe' })).toEqual({ space: 'lh_room' });
     expect(readItemCallAsk({ meeting: null })).toEqual({});
     expect(readItemCallAsk({ meeting: true, space: 'lh_room' })).toBeNull();
     expect(readItemCallAsk({ meeting: false })).toBeNull();
@@ -204,6 +209,9 @@ describe('your Calls Space', () => {
     expect(itemCallAskFor(null)).toEqual({});
     expect(itemCallAskFor('lh_room')).toEqual({ space: 'lh_room' });
     expect(itemCallAskFor(CALL_SPACE_MEETING)).toEqual({ meeting: true });
+    expect(itemCallAskFor(CALL_SPACE_MEETING, 'cafe')).toEqual({ meeting: true, room: 'cafe' });
+    expect(itemCallAskFor('lh_room', 'cafe')).toEqual({ space: 'lh_room' });
+    expect(itemCallAskFor(null, 'cafe')).toEqual({});
   });
 
   it('says why a start skipped it', () => {

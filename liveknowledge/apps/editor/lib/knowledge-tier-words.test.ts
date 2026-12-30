@@ -83,10 +83,14 @@ describe('AI credits', () => {
     expect(creditsResetWords(now)).toBe('1 December');
     expect(creditsResetWords(now, 'en-US')).toBe('December 1');
     expect(creditsResetWords(new Date(Date.UTC(2026, 11, 5)))).toBe('1 January');
-    expect(creditsUsedSentence(true, 'set up', 1000, now)).toBe(
-      "This month's AI credits are used. They start again on 1 December. Add your own Claude key to set up now, or Pro gives 1,000 a month.",
+    expect(creditsUsedSentence(true, 'set up', 300, now)).toBe(
+      "This month's AI credits are used. They start again on 1 December. Add your own Claude key to set up now, or Pro gives 300 a member a month.",
     );
-    expect(creditsUsedSentence(false, 'ask', 1000)).toBe(
+    // An owner already on Pro is offered no more of it.
+    expect(creditsUsedSentence(true, 'ask', null, now)).toBe(
+      "This month's AI credits are used. They start again on 1 December. Add your own Claude key to ask now.",
+    );
+    expect(creditsUsedSentence(false, 'ask', 300)).toBe(
       "The owner's AI credits for this month are used.",
     );
   });

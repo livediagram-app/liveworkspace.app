@@ -7,7 +7,7 @@ import { importItemAs, type ImportInput, type ImportResult } from '@liveworkspac
 import { planRoom } from '../plan-client';
 import { readProjectFile } from '../plan-room/project-file';
 import { INDEX_APP, indexFor } from '../index-service';
-import { capStoredName } from '../names';
+import { capStoredName } from '@liveworkspace/api-kit/stored-name';
 import type { Env } from '../types';
 import { rulesCopyMax } from '../plan-room/tier/room-tier';
 
