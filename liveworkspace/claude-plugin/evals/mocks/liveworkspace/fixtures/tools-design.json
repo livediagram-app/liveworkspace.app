@@ -1,0 +1,143 @@
+{
+  "kind": "design",
+  "app": "livedesign",
+  "guide": "Tools to find, view, create, add tabs to, edit, share, rename, archive and unarchive, delete (to the Trash) and restore the user's livedesign designs. An archived design is its owner's alone: it can't be read or changed until unarchive_design moves it out, and find_designs lists archived designs only with archived true.\nA design holds tabs, and each tab holds pages: logo artboards and wireframes. change_design_pages adds, changes, lays out\n(from a ready-made layout), moves, copies and deletes them and answers each page's rectangle on the canvas, where\nupdate_design puts elements. Asked for a logo, add a logo page; asked for a screen, add a wireframe page. Every page\nof a tab is one kind (its first page's): a logo and screens go in tabs of their own (add_design_tab). A new\ndesign starts with create_design and one tab whose template is \"blank-logo\" for a logo (one empty artboard;\nchange_design_pages adds the rest, each change an object such as {\"op\": \"add\", \"kind\": \"logo\", \"layout\": ...}),\n\"blank-wireframe-phone\", \"blank-wireframe-browser\" or another blank wireframe for screens, or \"blank\"\n(one empty page that asks what it is for) otherwise; the other templates (logo-design, wireframe-mobile-app, wireframe-website, wireframe-dashboard, ...) start\nfrom ready-made pages, and list_design_templates lists them all. A layout's elements hold sample text: read_design with view \"pages\" lists\neach page's elements with their refs and text, to replace with update_design.\nThe calling model produces the elements on a page AND decides their layout; this server validates, persists, and\nrenders them, and only auto-arranges boxes and arrows when you ask it to (or leave nodes unplaced). Each tool's element\nargument carries the element format in brief; every field and value of it is in the schema resource\nlivedesign://schema/elements. Each element has a unique \"id\"; nodes are \"shape\" elements (a labelled box) NOT \"text\" (text is only for titles,\ncaptions and running copy); pinned arrows (node -> node) track their boxes; and the theme owns colours (a sticky keeps\nits own). Stickies, tables, code blocks and charts carry content fields, documented on each tool's element argument.\nsearch_design_icons finds icon ids for \"iconId\"; list_design_images lists the user's pictures for an image element's \"imageId\".",
+  "tools": [
+    {
+      "name": "change_design_pages",
+      "does": "Build a logo, a wireframe or a 3D model to print: change the pages of a tab, in order, as one edit.",
+      "readOnly": false
+    },
+    {
+      "name": "change_design_components",
+      "does": "Change the design’s components (reusable mains whose instances all follow them), one change a call: make {elementIds, name?} turns elements into a new main and puts one instance in their place; patch…",
+      "readOnly": false
+    },
+    {
+      "name": "list_design_images",
+      "does": "List the pictures in the user’s image gallery (what they uploaded to livedesign, such as screenshots), newest first: id, name, width, height, size and when.",
+      "readOnly": true
+    },
+    {
+      "name": "upload_design_image",
+      "does": "Add a picture to the user’s image gallery (the one list_design_images lists, shared by every app they use), so an image element can show it.",
+      "readOnly": false
+    },
+    {
+      "name": "delete_design_image",
+      "does": "Remove pictures from the user’s own image gallery, by id from list_design_images (1 to 20 a call).",
+      "readOnly": false
+    },
+    {
+      "name": "find_designs",
+      "does": "Search the user’s designs by name — their personal library AND the shared libraries of every team they belong to.",
+      "readOnly": true
+    },
+    {
+      "name": "read_design",
+      "does": "Read one tab as text: by default its outline, one line per element with its ref, label and arrows, about a tenth of the element JSON.",
+      "readOnly": true
+    },
+    {
+      "name": "list_design_templates",
+      "does": "Browse the template library: the same ready-made pages the editor’s Quick Start offers (logos and wireframes for apps, websites and dashboards).",
+      "readOnly": true
+    },
+    {
+      "name": "search_design_icons",
+      "does": "Find icons by what they show, best match first: the line-art set, the Technology set (cloud and database marks such as aws-lambda, postgresql, kafka) and the Brands set (SaaS tool marks such as brand…",
+      "readOnly": true
+    },
+    {
+      "name": "create_design",
+      "does": "Create a new design of pages: a logo (a tab from the \"blank-logo\" template, then change_design_pages adds its artboards) or a wireframe of an app or a website (a tab from a \"blank-wireframe-\" templat…",
+      "readOnly": false
+    },
+    {
+      "name": "add_design_tab",
+      "does": "Add a NEW tab (its own pages) to an existing design, e.g.",
+      "readOnly": false
+    },
+    {
+      "name": "update_design",
+      "does": "Edit an existing tab.",
+      "readOnly": false
+    },
+    {
+      "name": "style_design",
+      "does": "Change the theme, finish or font of existing tabs (one, or every tab), as the editor’s Tab Style does: colours still on the old theme move to the new one, colours someone chose stay.",
+      "readOnly": false
+    },
+    {
+      "name": "share_design",
+      "does": "Create a shareable link to a design so anyone with the URL can open it, with no sign-in unless requireSignIn (accounts only) or domains (accounts at those email domains) asks for one, a rule over eve…",
+      "readOnly": false
+    },
+    {
+      "name": "rename_design",
+      "does": "Rename a design, or (with tabId) one of its tabs.",
+      "readOnly": false
+    },
+    {
+      "name": "change_design_tabs",
+      "does": "Put a design's tabs in tab folders (named groups on its tab bar), as the editor's Organise in Tab Folder does: move a tab into a folder (an existing name joins it, a new name starts one) or out of it…",
+      "readOnly": false
+    },
+    {
+      "name": "delete_design",
+      "does": "Delete a design by moving it to the Trash, where it can be restored for 7 days on Free, 30 on Pro (with restore_design, or from the Explorer's Trash) before it is purged.",
+      "readOnly": false
+    },
+    {
+      "name": "list_design_trash",
+      "does": "List the designs in the user’s Trash (their own and every team they belong to), each restorable with restore_design until it is purged: 7 days on Free, 30 on Pro.",
+      "readOnly": true
+    },
+    {
+      "name": "archive_design",
+      "does": "Move a design the user owns to their Archived.",
+      "readOnly": false
+    },
+    {
+      "name": "unarchive_design",
+      "does": "Move an archived design back: to the top of the user's personal library, or into the folder or team named.",
+      "readOnly": false
+    },
+    {
+      "name": "restore_design",
+      "does": "Bring a deleted design back from the Trash, to the folder it was in (or the root of its space if that folder is gone), with its tabs and share links.",
+      "readOnly": false
+    },
+    {
+      "name": "list_design_threads",
+      "does": "Read a design’s comment threads: open ones by default (status resolved or all for the rest), on every tab or one (tabId).",
+      "readOnly": true
+    },
+    {
+      "name": "change_design_threads",
+      "does": "Work a design’s comment threads, in order, each named by its element’s ref: start {ref, text} (comment on an element), reply {ref, text}, resolve {ref}, reopen {ref}, and edit {ref, comment, text} or…",
+      "readOnly": false
+    },
+    {
+      "name": "list_design_rules",
+      "does": "Read a design’s Automations rules, in order: each one’s id, name, on or off, paused (and why), what it needs (needsAttention), its trigger, its sentence (\"When Comment Added then Send Email to the ow…",
+      "readOnly": true
+    },
+    {
+      "name": "change_design_rules",
+      "does": "Work a design’s Automations rules, in order: add {rule} (a whole body), set {rule, name?, trigger?, conditions?, steps?, chain?, timeZone?} (each part given replaces the saved one), on {rule}, off {r…",
+      "readOnly": false
+    },
+    {
+      "name": "view_design_tab",
+      "does": "The interactive view’s own call: a page of a tab drawn as SVG with its elements’ boxes, the tab’s pages and the design’s tabs, for hosts that show the view.",
+      "readOnly": true
+    },
+    {
+      "name": "view_design_live",
+      "does": "The interactive view’s own call: a short-lived, view-only ticket into the design’s room, so the view draws the tab again when it changes.",
+      "readOnly": true
+    }
+  ],
+  "next": "list_app_tools with tools: [names] for their input schemas, then read_with_app_tool (readOnly) or change_with_app_tool."
+}
