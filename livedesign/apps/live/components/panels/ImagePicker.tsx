@@ -207,7 +207,7 @@ export function ImagePicker({
             ) : null}
           </div>
         ) : tab === 'search' ? (
-          <ImageSearchPane ownerId={ownerId} designId={designId} onPicked={onSelect} />
+          <ImageSearchPane ownerId={ownerId} itemId={designId} onPicked={onSelect} />
         ) : (
           <GalleryGrid
             ownerId={ownerId}

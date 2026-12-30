@@ -10,7 +10,7 @@ import { useAiSourceScope } from '@liveworkspace/workbench/components/ai/ai-sour
 import { CanvasFocusProvider } from '@/hooks/canvas/useCanvasFocus';
 import dynamic from 'next/dynamic';
 import { CommentBadgesContext } from '@liveworkspace/workbench/components/canvas/CommentBadgesContext';
-import { SuppressElementIndicators } from '@/components/canvas/ElementIndicatorStyleContext';
+import { SuppressElementIndicators } from '@liveworkspace/workbench/components/canvas/ElementIndicatorStyleContext';
 import { NewVersionPrompt } from '@/components/chrome/NewVersionPrompt';
 import { registerUnsavedWork } from '@liveworkspace/workbench/lib/unsaved-work';
 import { useRegionCycle } from '@liveworkspace/workbench/hooks/ui/useRegionCycle';
@@ -25,7 +25,7 @@ import {
   ChangesetRevealContext,
   RevealShowContext,
 } from '@/components/canvas/ChangesetRevealOverlay';
-import { AgentFocusContext } from '@/components/canvas/AgentFocusOverlay';
+import { AgentFocusContext } from '@liveworkspace/workbench/components/canvas/AgentFocusOverlay';
 import { SelectionStoreProvider } from '@liveworkspace/workbench/hooks/canvas/useSelectionStore';
 import { ViewportStoreProvider } from '@liveworkspace/workbench/hooks/canvas/useViewportStore';
 import { EditorCanvasHost } from '@/components/canvas/EditorCanvasHost';

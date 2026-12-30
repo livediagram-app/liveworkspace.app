@@ -10,7 +10,7 @@ import { useShortcutsEnabled } from '@/hooks/ui/useShortcutsEnabled';
 import { useEditorComments } from '@/hooks/collab/useEditorComments';
 import type { Participant } from '@/lib/identity';
 import { useDesignList } from '@/hooks/persistence/useDesignList';
-import { useDesignShareState } from '@/hooks/persistence/useDesignShareState';
+import { useDocumentShareState } from '@liveworkspace/workbench/hooks/persistence/useDocumentShareState';
 import { useDesignTrashed } from '../useDesignTrashed';
 import { useElementDeltas } from '@/hooks/collab/useElementDeltas';
 import { usePresenceState } from '../usePresenceState';
@@ -251,8 +251,8 @@ export function useEditorSession({
   // with the empty initial render.
   const [designId, setDesignId] = useState<string | null>(null);
   // The design's links are the index's: the badge and the presence stack read them from there.
-  useDesignShareState({
-    designId,
+  useDocumentShareState({
+    documentId: designId,
     serverStored: realtime.designServerStored,
     sessionShareCode,
     shareDialogOpen: dialogs.shareDialogOpen,

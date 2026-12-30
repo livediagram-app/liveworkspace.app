@@ -14,7 +14,7 @@ import { HeroDialogHeader } from '@liveworkspace/ui/dialog-hero';
 import { sankeyFlowsHeroArt } from '@liveworkspace/ui/dialog-hero-art/sankey-flows';
 import { useLatest } from '@liveworkspace/workbench/hooks/ui/useLatest';
 import { registerSankeyFlowsDialog } from '@liveworkspace/workbench/lib/sankey-flows-dialog-handle';
-import { useActiveTour } from '@/lib/tour-active';
+import { useActiveTour } from '@liveworkspace/workbench/lib/tour-active';
 import { Button } from '@livediagram/ui';
 import {
   parseSankeyText,

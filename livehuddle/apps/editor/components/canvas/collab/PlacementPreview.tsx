@@ -23,7 +23,7 @@ import { pointerToCanvas } from '@/lib/canvas';
 import { usePaletteDragPreview, usePaletteDragSnap } from '@/lib/palette-drag-preview';
 import { armedRoomSnap } from '@/lib/palette-drag-snap';
 import type { PendingDraw } from '@/lib/draw-mode';
-import { useCanvasSurface } from '@/components/canvas/CanvasSurfaceContext';
+import { useCanvasSurface } from '@liveworkspace/workbench/components/canvas/CanvasSurfaceContext';
 import { PieceArt, hasPieceArt } from '@/components/canvas/PieceArt';
 import { ShapeGlyph } from '@/components/primitives/shape-icon';
 import { usePlacingFacing } from '@/lib/placing-facing';

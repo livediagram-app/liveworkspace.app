@@ -35,7 +35,7 @@ import { ElevatorFace } from '@/components/canvas/wayfinding/ElevatorFace';
 import { PhotoWallFace } from '@/components/canvas/wayfinding/PhotoWallFace';
 import { SignpostFace } from '@/components/canvas/wayfinding/SignpostFace';
 import { StairsFace } from '@/components/canvas/wayfinding/StairsFace';
-import { useCanvasSurface } from '@/components/canvas/CanvasSurfaceContext';
+import { useCanvasSurface } from '@liveworkspace/workbench/components/canvas/CanvasSurfaceContext';
 
 // WHAT AN ELEMENT SHOWS IN PLACE OF A PLAIN LABEL.
 //

@@ -9,7 +9,7 @@ import { useConfirm } from '@liveworkspace/workbench/hooks/ui/useConfirm';
 import { useToast } from '@/hooks/ui/useToast';
 import { useEditorComments } from '@/hooks/collab/useEditorComments';
 import { usePlanList } from '@/hooks/persistence/usePlanList';
-import { usePlanShareState } from '@/hooks/persistence/usePlanShareState';
+import { useDocumentShareState } from '@liveworkspace/workbench/hooks/persistence/useDocumentShareState';
 import { useProjectTrashed } from '../useProjectTrashed';
 import { useElementDeltas } from '@/hooks/collab/useElementDeltas';
 import { usePresenceState } from '../usePresenceState';
@@ -180,8 +180,8 @@ export function useEditorCollaboration(
     setFollowerIds,
   } = usePresenceState();
   // The plan's links are the index's: the badge and the presence stack read them from there.
-  usePlanShareState({
-    projectId,
+  useDocumentShareState({
+    documentId: projectId,
     serverStored: realtime.projectServerStored,
     sessionShareCode,
     shareDialogOpen: dialogs.shareDialogOpen,

@@ -447,7 +447,7 @@ Each step is its own PR, and both products build and pass their tests after ever
      them moved, each a subpath at its old path, with their tests: 22 modules and 14 tests, about 1,920 lines in
      `packages/`, and about 5,500 fewer in the products. To `@liveworkspace/workbench`: the editor surface, the
      share-link ops, the tab save queue, `useTabRevisions` and `useTabScope` (now `hooks/editor/`), livedesign's
-     and livedocuments' `canvas-gesture`, `tour-active` and `tour-tracks`, the Settings icons, the document share
+     and livedocuments' `canvas-gesture`, `tour-active` and `tour-tracks` (every editor's `canvas-gesture` and `tour-active` since), the Settings icons, the document share
      state, the tombstones and the workspace frame path; the editors import them from there (livehuddle keeps a
      binding for the share-link ops while its room hook is being reworked). To `@liveworkspace/model-core`:
      `animation` and `animation-sets` (livedesign and livedocuments; livediagram's sets are older and stay),
@@ -510,8 +510,7 @@ Each step is its own PR, and both products build and pass their tests after ever
      which the product re-exports. That moved 44 more files (27 modules, 17 tests; about 3,200
      lines), about 2,600 lines fewer in each editor.
    - Still in each editor: the settings catalogue and the modules on it (`settings-kit`,
-     `settings-model` differ per product; `lib/search.ts` binds the shared search since the eighth slice); `lib/canvas-gesture.ts` (liveplanner has no
-     erase gesture) and the drag, long-task and selection code on `DragState`, which is typed on each
+     `settings-model` differ per product; `lib/search.ts` binds the shared search since the eighth slice); the drag, long-task and selection code on `DragState`, which is typed on each
      product's element union; and the identical tests of modules that differ. Those are product
      differences or a change to the element model, not a missing binding.
    - Third slice: the editor code two or more editors carried in the same words, 99 modules, each at its editor

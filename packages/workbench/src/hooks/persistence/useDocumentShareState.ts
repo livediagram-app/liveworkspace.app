@@ -5,7 +5,8 @@
 // (liveworkspace/docs/specs/004-index/one-explorer-contracts.md "Sharing"), so the api's `shareable` no longer knows: the editor asks
 // the index once the document is open and again each time the Share dialog closes, as that is where links change. A
 // visitor who came in on a link knows without asking. One request per open plus one per Share dialog session, never
-// per edit; a reader who cannot manage links (a 403) keeps what the load said.
+// per edit; a reader who cannot manage links (a 403) keeps what the load said. A frame whose session
+// the index refuses (`confined`, liveplanner's workbench frames) asks nothing.
 import { useEffect } from 'react';
 import type { ShareLink } from '@liveworkspace/index-client';
 import { indexClient } from '../../lib/index-client';
@@ -21,11 +22,14 @@ export function useDocumentShareState(input: {
   // The link this session came in on, if any.
   sessionShareCode: string | null;
   shareDialogOpen: boolean;
+  // The session reaches the product's api only, so the index is never asked.
+  confined?: boolean;
   setShareable: (shareable: boolean) => void;
 }): void {
-  const { documentId, serverStored, sessionShareCode, shareDialogOpen, setShareable } = input;
+  const { documentId, serverStored, sessionShareCode, shareDialogOpen, confined, setShareable } =
+    input;
   useEffect(() => {
-    if (!documentId || !serverStored || shareDialogOpen) return;
+    if (!documentId || !serverStored || shareDialogOpen || confined) return;
     if (sessionShareCode) {
       setShareable(true);
       return;
@@ -40,5 +44,5 @@ export function useDocumentShareState(input: {
     return () => {
       live = false;
     };
-  }, [documentId, serverStored, sessionShareCode, shareDialogOpen, setShareable]);
+  }, [documentId, serverStored, sessionShareCode, shareDialogOpen, confined, setShareable]);
 }

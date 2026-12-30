@@ -11,7 +11,7 @@ import {
 } from '@livehuddle/document';
 import type { MomentKind, PieceMomentPlay, Side } from '@/lib/piece-moments';
 import { wholeMotionOf } from '@/lib/piece-moment-motions';
-import { useCanvasSurface } from '@/components/canvas/CanvasSurfaceContext';
+import { useCanvasSurface } from '@liveworkspace/workbench/components/canvas/CanvasSurfaceContext';
 import { Falling, Splash, Throw, useFreshMoment, vars } from './moment-kit';
 import { hasOfficeMoment, OfficeMomentParts } from './OfficeMoments';
 

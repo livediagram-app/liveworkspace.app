@@ -9,7 +9,7 @@ import {
   WINDOW_LIGHT,
   type ShapeElement,
 } from '@livehuddle/document';
-import { CanvasSurfaceProvider } from '@/components/canvas/CanvasSurfaceContext';
+import { CanvasSurfaceProvider } from '@liveworkspace/workbench/components/canvas/CanvasSurfaceContext';
 import { PieceArt } from '@/components/canvas/PieceArt';
 import { RoomWallsMenuSection } from '@/components/palette/CollabMenuSections';
 import { RoomView } from './RoomView';

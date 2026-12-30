@@ -26,7 +26,7 @@ import { useIsLandscapePhone } from '@liveworkspace/workbench/hooks/ui/useIsMobi
 import { Canvas } from '@/components/canvas/Canvas';
 import { useEditorContext } from '@/app/document/[id]/EditorContext';
 import { useTimerPieceControls } from '@/lib/timer-piece-controls';
-import { CanvasThemeProvider } from '@/components/canvas/CanvasSurfaceContext';
+import { CanvasThemeProvider } from './CanvasThemeContext';
 import { useCanvasMenuProps, type LockedMenuState } from '@/components/canvas/useCanvasMenuProps';
 import { useCanvasWalkProps } from '@/components/canvas/useCanvasWalkProps';
 

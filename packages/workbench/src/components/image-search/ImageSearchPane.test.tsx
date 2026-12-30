@@ -5,8 +5,8 @@
 
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import type { OpenverseImage } from '@liveworkspace/workbench/lib/image-search/openverse';
-import type { PickOutcome, PickStage } from '@liveworkspace/workbench/lib/image-search/pick';
+import type { OpenverseImage } from '../../lib/image-search/openverse';
+import type { PickOutcome, PickStage } from '../../lib/image-search/pick';
 
 const search = vi.hoisted(() => ({
   resolve: null as null | ((v: unknown) => void),
@@ -16,7 +16,7 @@ const pick = vi.hoisted(() => ({
   resolve: null as null | ((v: PickOutcome) => void),
 }));
 
-vi.mock('@liveworkspace/workbench/lib/image-search/search', () => ({
+vi.mock('../../lib/image-search/search', () => ({
   searchOpenverse: vi.fn(
     () =>
       new Promise((r) => {
@@ -24,11 +24,8 @@ vi.mock('@liveworkspace/workbench/lib/image-search/search', () => ({
       }),
   ),
 }));
-vi.mock('@/lib/import-images/browser', () => ({
-  createBrowserImportImageSession: () => ({ store: vi.fn() }),
-}));
-vi.mock('@liveworkspace/workbench/lib/image-search/pick', async (orig) => ({
-  ...(await orig<typeof import('@liveworkspace/workbench/lib/image-search/pick')>()),
+vi.mock('../../lib/image-search/pick', async (orig) => ({
+  ...(await orig<typeof import('../../lib/image-search/pick')>()),
   storeSearchResult: vi.fn(
     (_r: unknown, _s: unknown, _f: unknown, _fb: unknown, onStage: (s: PickStage) => void) =>
       new Promise<PickOutcome>((r) => {
@@ -38,9 +35,16 @@ vi.mock('@liveworkspace/workbench/lib/image-search/pick', async (orig) => ({
       }),
   ),
 }));
-vi.mock('@/lib/telemetry', () => ({ track: vi.fn() }));
 
-import { ImageSearchPane } from './ImageSearchPane';
+import { createImageSearch } from '../../hooks/ui/useImageSearch';
+import { createImageSearchPane } from './ImageSearchPane';
+
+const ImageSearchPane = createImageSearchPane(
+  createImageSearch({
+    track: vi.fn(),
+    openImportSession: async () => ({ store: vi.fn() }),
+  }),
+);
 
 const result = (id: string): OpenverseImage => ({
   id,
@@ -70,7 +74,7 @@ async function searchFor(q: string) {
 
 describe('ImageSearchPane loading', () => {
   it('fills the grid with placeholder photos and names the query while it searches', async () => {
-    render(<ImageSearchPane ownerId="o" designId="d" onPicked={vi.fn()} />);
+    render(<ImageSearchPane ownerId="o" itemId="d" onPicked={vi.fn()} />);
     await searchFor('mountains');
     expect(screen.getByText(/Searching Openverse for/).textContent).toContain('“mountains”');
     expect(document.querySelectorAll('[data-image-search-skeleton]')).toHaveLength(8);
@@ -84,7 +88,7 @@ describe('ImageSearchPane loading', () => {
   });
 
   it('shows each tile as a placeholder until its thumbnail loads', async () => {
-    render(<ImageSearchPane ownerId="o" designId="d" onPicked={vi.fn()} />);
+    render(<ImageSearchPane ownerId="o" itemId="d" onPicked={vi.fn()} />);
     await searchFor('cats');
     await act(async () => {
       search.resolve!({ results: [result('a')], page: 1, pageCount: 1 });
@@ -98,7 +102,7 @@ describe('ImageSearchPane loading', () => {
 
 describe('ImageSearchPane tiles', () => {
   it('falls back to the picture itself when Openverse cannot render the thumbnail', async () => {
-    render(<ImageSearchPane ownerId="o" designId="d" onPicked={vi.fn()} />);
+    render(<ImageSearchPane ownerId="o" itemId="d" onPicked={vi.fn()} />);
     await searchFor('mountains');
     await act(async () => {
       search.resolve!({ results: [result('a')], page: 1, pageCount: 1 });
@@ -118,12 +122,12 @@ describe('ImageSearchPane tiles', () => {
 
 describe('ImageSearchPane for a page background', () => {
   it('asks with the page’s filters and previews a hovered result until the pointer leaves', async () => {
-    const { searchOpenverse } = await import('@liveworkspace/workbench/lib/image-search/search');
+    const { searchOpenverse } = await import('../../lib/image-search/search');
     const onPreview = vi.fn();
     render(
       <ImageSearchPane
         ownerId="o"
-        designId="d"
+        itemId="d"
         onPicked={vi.fn()}
         filters={{ aspectRatio: 'tall', size: 'large' }}
         onPreview={onPreview}
@@ -152,7 +156,7 @@ describe('ImageSearchPane for a page background', () => {
 describe('ImageSearchPane picking', () => {
   it('marks the picked tile busy and walks its stages, then hands the picture on', async () => {
     const onPicked = vi.fn();
-    render(<ImageSearchPane ownerId="o" designId="d" onPicked={onPicked} />);
+    render(<ImageSearchPane ownerId="o" itemId="d" onPicked={onPicked} />);
     await searchFor('cats');
     await act(async () => {
       search.resolve!({ results: [result('a'), result('b')], page: 1, pageCount: 1 });

@@ -3,7 +3,7 @@ import { cleanup, render } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { createShape, turnPiece, type ShapeElement } from '@livehuddle/document';
 import type { SeatFacing } from '@livehuddle/avatar/facing';
-import { CanvasSurfaceProvider } from '@/components/canvas/CanvasSurfaceContext';
+import { CanvasSurfaceProvider } from '@liveworkspace/workbench/components/canvas/CanvasSurfaceContext';
 
 vi.mock('@/lib/jukebox-listening', async (actual) => ({
   ...(await actual<typeof import('@/lib/jukebox-listening')>()),

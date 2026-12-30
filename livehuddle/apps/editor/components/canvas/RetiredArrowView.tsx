@@ -17,7 +17,7 @@ import {
   type Point,
   type RetiredArrowElement,
 } from '@livehuddle/document';
-import { useCanvasSurface } from '@/components/canvas/CanvasSurfaceContext';
+import { useCanvasSurface } from '@liveworkspace/workbench/components/canvas/CanvasSurfaceContext';
 import { SelectableBoxedView } from '@/components/canvas/selection-aware-views';
 import { retiredArrowCardElement } from '@/lib/retired-arrow-card';
 
