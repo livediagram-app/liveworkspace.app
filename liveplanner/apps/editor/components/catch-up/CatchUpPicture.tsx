@@ -15,12 +15,16 @@ import {
   type CatchUp,
   type CatchUpGroupId,
 } from '@liveplanner/items';
-import { CatchUpCards, type CatchUpCardsContext } from './CatchUpCards';
+import { CATCH_UP_ROWS_FIRST, CatchUpCards, type CatchUpCardsContext } from './CatchUpCards';
 import { CatchUpChart, CatchUpChartSkeleton } from './CatchUpChart';
 import { CatchUpKey } from './CatchUpKey';
 import { columnTitle } from './catch-up-words';
 
 const BELOW_KEYS = [...CATCH_UP_BELOW, 'discussed'] as const;
+// A list's heading and each of its rows, and a lone change's larger card with its heading.
+const HEADING_PX = 22;
+const ROW_PX = 44;
+const SINGLE_PX = 128;
 
 export function CatchUpPicture({
   catchUp,
@@ -50,6 +54,16 @@ export function CatchUpPicture({
     () => (kind ? catchUpKindRows(catchUp, kind) : column.rows),
     [kind, catchUp, column],
   );
+  // The list keeps the height of the longest one it can show, so Tools (sized by what it holds) never moves the chart
+  // or a key from under the pointer as a day or a key is pressed.
+  const longest = Math.max(
+    ...columns.map((c) => c.rows.length),
+    ...catchUp.groups.map((g) => g.rows.length),
+  );
+  const listPx =
+    catchUp.cards === 1
+      ? SINGLE_PX
+      : HEADING_PX + Math.min(longest, CATCH_UP_ROWS_FIRST + 1) * ROW_PX;
   const refOf = (itemId: string) => {
     const item = items.get(itemId);
     return item ? cardRef(item, types) : '';
@@ -78,7 +92,7 @@ export function CatchUpPicture({
         picked={kind}
         onPick={pickKind}
       />
-      <div className="mt-2">
+      <div className="mt-2" style={{ minHeight: listPx }} data-catch-up-list="">
         <CatchUpCards
           // Each list opens at its first rows.
           key={kind ?? column.start}

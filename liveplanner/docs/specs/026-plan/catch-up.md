@@ -143,6 +143,8 @@ One semibold line, the tool's live status:
   ("HB-45 · Review → In Progress · 2h ago", "HB-48 · Due 18 Nov, 1 day late", "HB-42 · 5 comments · 30m ago"), and who:
   their avatar, or up to three overlapping, the newest first. An overdue row's is its assignee. Automation, GitHub and
   an assigned AI assistant wear their own marks.
+- **Nothing moves under the pointer**: the list keeps the height of the longest one the range can show (up to 9 rows),
+  so pressing a day or a key never shifts the chart, though Tools is sized by what it holds.
 - **The first 8 rows** show, then **Show All** with how many there are, so 17 finished cards never open as one long
   list. A day with nothing says "Nothing changed then."
 - **Pressing a row opens the card** (its panel, as anywhere: [plan-board.md](plan-board.md) "Open an item") and leaves
