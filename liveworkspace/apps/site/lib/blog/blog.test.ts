@@ -23,12 +23,11 @@ describe('the blog’s lookups', () => {
     expect(articleBySlug('nope')).toBeUndefined();
     expect(topicById('meetings')?.name).toBe('Better Meetings');
     expect(topicById('nope')).toBeUndefined();
-    expect(articlesForApp('livediagram').map((a) => a.slug)).toEqual([
-      'sprint-retrospective',
-      'process-map',
+    expect(articlesForApp('livedesign').map((a) => a.slug)).toEqual(['mobile-app-wireframe']);
+    expect(articlesForTopic('ai').map((a) => a.slug)).toEqual([
+      'claude-architecture-diagram',
+      'connect-claude-to-project-board',
     ]);
-    expect(articlesForApp('livedesign')).toEqual([]);
-    expect(articlesForTopic('knowledge').map((a) => a.slug)).toEqual(['move-wiki-from-notion']);
     expect(isBlogApp('liveplanner')).toBe(true);
     expect(isBlogApp('liveworkspace')).toBe(false);
   });
@@ -47,7 +46,10 @@ describe('the blog’s lookups', () => {
     expect(blogAppsIn('development')).toEqual([...six, 'livesites']);
   });
 
-  it('files every guide under a topic, and every topic has a guide', () => {
+  it('files every guide under a topic, and every topic and launched app has a guide', () => {
+    // An app held until launch (livesites) has no guides yet, and no filter page where it is held.
+    for (const app of blogAppsIn('production'))
+      expect(articlesForApp(app).length, app).toBeGreaterThan(0);
     for (const topic of BLOG_TOPICS) expect(articlesForTopic(topic.id).length).toBeGreaterThan(0);
   });
 

@@ -46,7 +46,7 @@ describe('the blog’s static pages', () => {
     expect(cardParams()).toContainEqual({ card: 'guide-sprint-retrospective.png' });
   });
 
-  it('gives each page its own head, and keeps an app with no guides out of search', async () => {
+  it('gives each page its own head', async () => {
     expect((await guideMetadata(params({ slug: 'process-map' }))).alternates?.canonical).toBe(
       '/blog/process-map',
     );
@@ -54,10 +54,6 @@ describe('the blog’s static pages', () => {
     const diagram = await appMetadata(params({ app: 'livediagram' }));
     expect(diagram.title).toBe('livediagram Guides · liveworkspace');
     expect(diagram.robots).toBeUndefined();
-    expect((await appMetadata(params({ app: 'livedesign' }))).robots).toEqual({
-      index: false,
-      follow: true,
-    });
     expect(await appMetadata(params({ app: 'nope' }))).toEqual({});
     expect((await topicMetadata(params({ topic: 'meetings' }))).title).toBe(
       'Better Meetings Guides · liveworkspace',
@@ -72,8 +68,7 @@ describe('the blog’s static pages', () => {
     for (const a of BLOG_ARTICLES) expect(paths).toContain(`/blog/${a.slug}`);
     expect(paths).toContain('/blog/app/livediagram');
     expect(paths).toContain('/blog/topic/meetings');
-    expect(paths).not.toContain('/blog/app/livedesign');
-    expect(paths).not.toContain('/blog/app/livedocuments');
+    expect(paths).toContain('/blog/app/livedesign');
     for (const entry of blog) expect(entry.lastModified).toBe('2026-12-29');
   });
 

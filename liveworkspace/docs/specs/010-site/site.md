@@ -191,8 +191,14 @@ moves between them, and the one account that joins them.
    poster is large on the left, and beside it "See liveworkspace in five minutes", a line and the chapters in two
    columns, each opening the tour at its start; under them, across the band, the tour in words (the transcript,
    closed: [tours](../006-media/tours.md) "Transcripts and captions"). Beside the words (under them below `lg`), **the
-   orbit** (`components/landing/HubArt.tsx`): the platform's prism in a disc at the centre, and every listed app's prism
-   evenly spaced on one ring round it, clockwise from the top in the order work moves through them,
+   orbit** (`components/landing/HubArt.tsx`): the platform's prism in a disc at the centre, always doing what the
+   header logo does under the pointer (Work Tracker 2050, Thomas: "always be doing the hover effect it does when I
+   hover over the logo in the header, where it opens and spins"): open, turning at 60 degrees a second, by the same
+   code (`BrandMark`'s `loop` in `@liveworkspace/brand`). It turns only while the orbit is on the screen and the tab
+   is shown, settling home when either ends; reduced motion holds it at rest. Its frames rewrite only the prism's own
+   paths, inside a disc that is its own layer with layout and paint contained, so nothing else on the page lays out or
+   repaints for it. Every listed app's prism
+   is evenly spaced on one ring round it, clockwise from the top in the order work moves through them,
    each joined to the centre by a dashed line in its accent with a slow current along it. Each app is a tile with
    its prism, its name under it ("live" in its colour), and what it makes ("Boards · sheets · forms") shown on hover
    or focus; each is a link to its site that lifts and rings in its accent on hover. Two people are at work on the
@@ -1182,7 +1188,8 @@ guides (the guide's own picks first), and the closing banner.
 
 **Pictures.** 16:9, sized in container units so they keep their shape on every width: the retrospective's board drawn
 in the page (its notes, the voted one ringed, the card it became), or a still of the app at work (`public/blog/`,
-730x384 WebP, about 30 KB) set into its app's tinted ground, with the prompt drawn over it on the Claude guide. Each is
+730x384 WebP, about 30 KB) set into its app's tinted ground, with a prompt drawn over it on the guides about asking an AI.
+A still shows the real app with a template or made-up data in it, never anyone's own work. Each is
 a `role="img"` with words saying what it shows. Only the lead picture (a guide's own, and the front page's lead) loads
 at once; every other is `loading="lazy"`, with its width and height set so nothing moves when it arrives.
 

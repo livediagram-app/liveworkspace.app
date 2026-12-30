@@ -148,7 +148,7 @@ export const LAYOUT_DECKS: Record<LayoutDeckKind, LayoutDeck> = {
           'Meeting',
           'Monthly All-Hands',
           'Length',
-          '30 minutes',
+          '45 minutes',
         ],
       },
       {
@@ -164,7 +164,7 @@ export const LAYOUT_DECKS: Record<LayoutDeckKind, LayoutDeck> = {
           '10 min',
           '02',
           'Against our goals',
-          'Two met, one missed, and why',
+          'Three on track, one behind, and why',
           '10 min',
           '03',
           'Next quarter',

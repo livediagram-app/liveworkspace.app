@@ -6,7 +6,9 @@ the mark; this package is its one source.
 
 - `BRAND_APPS`: per app, its word, prism palettes (light and dark), lockup colours and wordmark classes.
 - `Brand`, `BrandMark`: the logo and the prism, with the hover turn and gleam. Each product's `ui` binds them to
-  its app (`packages/ui/src/Brand.tsx`), so its callers don't pass `app`.
+  its app (`packages/ui/src/Brand.tsx`), so its callers don't pass `app`. `BrandMark`'s `loop` plays the hover turn
+  for as long as the mark is on screen and the tab is shown (liveworkspace.app's hero orbit), never under reduced
+  motion.
 - `BrandGlyph`: the prism at rest in `currentColor`, with no state or gradients, for marks on long lists (the
   One Explorer's rows under All Apps).
 - `@liveworkspace/brand/svg`: the same drawing as strings, with no React (`brandMarkSvg`, `brandLogoSvg`,
