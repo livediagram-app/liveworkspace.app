@@ -788,6 +788,16 @@ Each step is its own PR, and both products build and pass their tests after ever
      difference as a binding that has to be given, never a default that hides it: who may save a tab delta
      (liveknowledge's Participant may), what a one-tab link to another tab's delta answers (403 or 404), and what a
      comment on a full tab answers (410 in livehuddle, which has no comments, else 413).
+     The OpenAPI drift test is shared the same way (`route-parity-suite` over `dispatch-probe`, which follows a
+     product's import of `@liveworkspace/api-core/routes/<name>` to read the shared route's paths).
+   - Eighth slice, the first of the code itself, each a factory a product binds once: the changeset records
+     (`changeset-store`), who holds what in a room (`room-selections`; whose selections count is each product's), the
+     check of a browser's token (`person-identity`), and two whole routes, an agent's presence
+     (`routes/agent-presence`) and linking a tab into another item (`routes/tab-link`). The modules that decide access
+     are held at full coverage in api-core's `vitest.config.ts`. A product keeps its telemetry call in its binding, so
+     the emitter scan still finds it. Left, largest first: the item room's, index's, manifest's, changesets' and
+     connected tabs' tests; then `index-adapters`, `item-views-route`, the email templates, `comments`, the changeset
+     request, submit and revert modules, `tab-row`, `comment-routes` and `items`.
 
 6. **Avatar mode out of livediagram's editor**, so a second product (livehuddle) can walk the same characters.
    `@liveworkspace/avatar` (`packages/avatar` then) held the parts of Avatar mode that read no element union: the sprite

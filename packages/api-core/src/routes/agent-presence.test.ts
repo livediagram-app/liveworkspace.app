@@ -102,6 +102,10 @@ describe('the agent presence route', () => {
     );
     expect(waitUntil).toHaveBeenCalledTimes(1);
     expect(report).toHaveBeenCalledTimes(1);
+    // A repeat of an entry already there is not counted.
+    put.mockResolvedValueOnce({ ok: true, expiresAt: 9, created: false });
+    expect((await ask('PUT', undefined, { waitUntil }))?.status).toBe(200);
+    expect(report).toHaveBeenCalledTimes(1);
     // With nothing to hold the work open, a new entry is still set.
     expect((await ask('PUT'))?.status).toBe(200);
   });
