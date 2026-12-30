@@ -86,7 +86,7 @@ ticket outlives a rotation.
 signs everyone out); the VAPID keys (every phone's push subscription is bound to the public key);
 `AI_KEY_SECRET` (accounts' and liveknowledge's: every stored AI key is sealed under it; accounts' has its own
 rotation, [ai-keys.md](../003-accounts/ai-keys.md#rotating-the-master-secret)); `DRIVE_TOKEN_KEY` (seals every stored
-Drive refresh token); `WEBHOOK_KEY` (seals every webhook's URL and signing secret); `GRANT_SIGNING_KEY` (signs
+Drive refresh token); `WEBHOOK_KEY` (seals every webhook's URL and signing secret); livediagram's `GITHUB_TOKEN_KEY` (seals people's GitHub sign-ins); `GRANT_SIGNING_KEY` (signs
 every outstanding grant); the accounts client secrets (registered in the accounts database).
 
 ## Secrets never shown

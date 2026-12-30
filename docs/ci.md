@@ -939,7 +939,7 @@ generated; pasted, from outside, typed in once at install; manual, a one-off set
   restarts that Worker's Durable Objects, so live sessions reconnect up to three times: run it off-peak. A run that
   stops leaves everything working; it names the pairs a re-run would break until its phase 2 reaches them. Never
   rotated, and listed as skipped: pasted and manual secrets, `BETTER_AUTH_SECRET` (it would sign everyone out), the
-  VAPID keys (push subscriptions), `AI_KEY_SECRET`, `DRIVE_TOKEN_KEY` and `WEBHOOK_KEY` (they seal stored data),
+  VAPID keys (push subscriptions), `AI_KEY_SECRET`, `DRIVE_TOKEN_KEY`, `GITHUB_TOKEN_KEY` and `WEBHOOK_KEY` (they seal stored data),
   `GRANT_SIGNING_KEY` (outstanding grants) and the accounts client secrets.
 - **No value in any log.** Values are generated in process, piped to wrangler on stdin, masked with `::add-mask::`
   in Actions, and scrubbed from wrangler's output; the job summary names Workers and secrets, never values. A test

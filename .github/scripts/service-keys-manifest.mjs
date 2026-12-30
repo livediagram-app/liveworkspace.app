@@ -88,6 +88,9 @@ export const PLAIN = new Set([
   'EMAIL_DEFAULT_TIME_ZONE',
   'EMAIL_SEND_WINDOW',
   'FORUM_CHECK_LOCAL',
+  // livediagram's stand-in GitHub, read only with APP_BASE_URL on localhost.
+  'GITHUB_API_URL',
+  'GITHUB_WEB_URL',
   'GOOGLE_BASE_URL',
   'INDEX_ENABLED',
   'INDEX_URL',
@@ -253,6 +256,10 @@ const platform = [
   pair('liveknowledge-ai-key-secret', [h('liveknowledge-api', 'AI_KEY_SECRET', false, true)], {
     keep: "every knowledgebase's stored AI key is sealed under it",
   }),
+  pair('livediagram-github-token-key', [h('livediagram-api', 'GITHUB_TOKEN_KEY', false, true)], {
+    format: 'base64',
+    keep: "seals every person's GitHub sign-in for diagrams kept in GitHub",
+  }),
   pair('drive-token-key', [h('drive', 'DRIVE_TOKEN_KEY', false, true)], {
     format: 'base64',
     keep: 'seals every stored Drive refresh token',
@@ -317,7 +324,10 @@ const platform = [
     'GITHUB_APP_CLIENT_ID',
     'GITHUB_APP_CLIENT_SECRET',
     'GITHUB_WEBHOOK_SECRET',
-  ].map((name) => pasted('liveplanner-api', name, "liveplanner's GitHub App")),
+  ].flatMap((name) => [
+    pasted('liveplanner-api', name, "liveplanner's GitHub App"),
+    pasted('livediagram-api', name, "livediagram's GitHub App, for diagrams kept in GitHub"),
+  ]),
 ];
 
 // livesites's publishing (livesites/docs/specs/040-publishing/blueprints/publish-api.md "Bindings and secrets"): both

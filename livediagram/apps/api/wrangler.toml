@@ -290,7 +290,8 @@ binding = "AI"
 #   GITHUB_APP_CLIENT_ID, GITHUB_APP_CLIENT_SECRET
 #   GITHUB_APP_PRIVATE_KEY                      the .pem GitHub gives, whole
 #   GITHUB_WEBHOOK_SECRET                       the App's webhook secret
-#   GITHUB_TOKEN_KEY                            seals people's GitHub sign-ins at rest: `openssl rand -base64 32`
+#   GITHUB_TOKEN_KEY                            seals people's GitHub sign-ins at rest. A deploy generates it (docs/ci.md
+#                                               "Service keys"); by hand, `openssl rand -base64 32`
 #   - Production and staging, each with its own App: `wrangler secret put <NAME>` (and `--env staging`).
 
 # DATA_EXPORT_KEY is livediagram's secret on liveworkspace's data export (liveworkspace/docs/specs/003-accounts/data-export.md
