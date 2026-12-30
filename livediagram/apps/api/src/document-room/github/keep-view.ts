@@ -1,6 +1,6 @@
 // A kept diagram as one person may see it (docs/specs/027-repositories/github-diagrams.md "Who sees and does what"):
-// an Editor sees the repository, the file and the pull request whatever the repository is; anyone else only of a
-// public one. Links are built from the repository's name, never taken from GitHub's answers.
+// a signed-in Editor sees the repository, the file and the pull request whatever the repository is; anyone else, an
+// Editor by link who is signed out among them, only of a public one. Links are built from the repository's name, never taken from GitHub's answers.
 import type { GithubKeepView } from '@livediagram/api-schema';
 import { changesOf, sameContent } from './keep-content';
 import { isIdle, isLocking, stateOf, type Keep } from './keep-state';
@@ -11,7 +11,7 @@ import type { KeepStore } from './keep-store';
 
 export type KeepViewer = {
   id: string | null;
-  // An Editor of the whole diagram.
+  // An Editor of the whole diagram, with an account.
   editor: boolean;
   // A person signed in here themselves: not a guest, an API token or a workbench session.
   account: boolean;
@@ -59,7 +59,8 @@ export async function keepViewFor(
               }
             : {}),
           main: {
-            by: change?.by ?? null,
+            // A GitHub username, sent only where the panel names them.
+            by: state === 'clash' ? (change?.by ?? null) : null,
             at: change?.at ?? null,
             ahead: keep.ahead !== null,
           },
@@ -95,7 +96,12 @@ export async function keepViewFor(
       ? {
           notice: names
             ? keep.notice
-            : { id: keep.notice.id, kind: keep.notice.kind, at: keep.notice.at },
+            : // Its own id names the pull request.
+              {
+                id: `${keep.notice.kind}:${keep.notice.at}`,
+                kind: keep.notice.kind,
+                at: keep.notice.at,
+              },
         }
       : {}),
     mayUnlock: viewer.editor && viewer.account,

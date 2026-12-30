@@ -76,7 +76,7 @@ describe('locking a diagram a repository is in charge of', () => {
     await w.repository(['d1'], { files: { [w.path('d1')]: await file(box('a', 'From main')) } });
     await w.connect(ANA, 'ana');
     expect(await w.labels('d1')).toEqual(['From main']);
-    expect(named()).toEqual(['Before GitHub kept this']);
+    expect(named()).toEqual(['Pre-GitHub version']);
   });
 });
 
@@ -214,7 +214,7 @@ describe('unlocking and locking', () => {
     expect((await w.move(ANA, 'd1', 'release')).status).toBe(200);
     expect(await state()).toBe('locked');
     expect(await w.labels('d1')).toEqual(['a']);
-    expect(named()).toEqual(['Edits Ana Lima gave up']);
+    expect(named()).toEqual(['Given up edits']);
   });
 
   it('gives up over a waiting pull request: back to what it holds', async () => {
@@ -235,7 +235,7 @@ describe('unlocking and locking', () => {
     await w.pass(3 * 60_000);
     expect(await w.view(ANA, 'd1')).toMatchObject({ state: 'locked', notice: { kind: 'idle' } });
     expect(await w.labels('d1')).toEqual(['a']);
-    expect(named()).toEqual(['Edits Ana Lima left open']);
+    expect(named()).toEqual(['Left open edits']);
   });
 
   it('keeps an unlock that is being used', async () => {
@@ -287,7 +287,7 @@ describe('what happens on GitHub', () => {
     await w.settle();
     expect(await w.view(ANA, 'd1')).toMatchObject({ state: 'locked', notice: { kind: 'closed' } });
     expect(await w.labels('d1')).toEqual(['a']);
-    expect(named()).toEqual(['Edits in #101, closed']);
+    expect(named()).toEqual(['Unmerged edits']);
   });
 
   it('takes a change made on main any other way, keeping one version before the last', async () => {
@@ -295,8 +295,8 @@ describe('what happens on GitHub', () => {
     await change(repo, await file(box('a', 'First')));
     await change(repo, await file(box('a', 'Second')));
     expect(await w.labels('d1')).toEqual(['Second']);
-    expect(await w.view(ANA, 'd1')).toMatchObject({ main: { by: 'sam', ahead: false } });
-    expect(named()).toEqual(['Before main changed']);
+    expect(await w.view(ANA, 'd1')).toMatchObject({ main: { by: null, ahead: false } });
+    expect(named()).toEqual(['Old GitHub version']);
   });
 
   it('takes the pull request’s version when someone pushes to it', async () => {
@@ -309,7 +309,7 @@ describe('what happens on GitHub', () => {
     await w.settle();
     expect(await w.labels('d1')).toEqual(['a', 'Search bar']);
     expect(await state()).toBe('review');
-    expect(named()).toEqual(['Before #101 changed on GitHub']);
+    expect(named()).toEqual(['Old review version']);
   });
 
   it('shows a clash, overwriting nothing on either side, until it is settled there', async () => {
@@ -320,7 +320,7 @@ describe('what happens on GitHub', () => {
     await change(repo, theirs);
     expect(await w.view(ANA, 'd1')).toMatchObject({
       state: 'editing',
-      main: { ahead: true, by: 'sam' },
+      main: { ahead: true, by: null },
     });
     expect(await w.labels('d1')).toEqual(['Mine']);
     await lock();
@@ -477,7 +477,28 @@ describe('deliveries', () => {
       await w.settle();
     }
     expect(await w.labels('d1')).toEqual(['Second']);
-    expect(named()).toEqual(['Before main changed']);
+    expect(named()).toEqual(['Old GitHub version']);
+  });
+
+  it('one that comes while a sync is under way is looked at once that ends', async () => {
+    const repo = await inReview();
+    // Main moves for some other reason, and the pull request closes just after that sync read it.
+    w.gh.push(repo, { 'x.md': 'x' }, { branch: 'main' });
+    const answer = globalThis.fetch;
+    let closed = false;
+    vi.stubGlobal('fetch', async (input: RequestInfo | URL, init?: RequestInit) => {
+      const res = await answer(input, init);
+      if (!closed && /\/pulls\/101$/.test(new Request(input, init).url)) {
+        closed = true;
+        w.gh.close(repo, 101);
+        for (const d of w.waiting.splice(0)) await w.post(d);
+      }
+      return res;
+    });
+    await w.settle();
+    expect(closed).toBe(true);
+    expect(await state()).toBe('locked');
+    expect(named()).toEqual(['Unmerged edits']);
   });
 
   it('a missed one is caught within the hour, and by the next unlock', async () => {

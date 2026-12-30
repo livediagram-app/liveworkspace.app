@@ -50,7 +50,7 @@ export type GithubKeepView = {
     openedAt: number;
   };
   holder?: { name: string; since: number; you: boolean };
-  // Main's file as it stands: who last changed it and when. `ahead`: it changed since this edit or pull request began.
+  // Main's file as it stands: who last changed it, said only of a clash, and when. `ahead`: it changed since this edit or pull request began.
   main?: { by: string | null; at: number | null; ahead: boolean };
   problem?: {
     kind: GithubFileProblemKind;
@@ -89,6 +89,7 @@ export const GITHUB_KEEP_ERRORS = [
   'github_file_problem',
   'github_not_holder',
   'github_busy',
+  'github_late',
   'kept_in_github',
 ] as const;
 export type GithubKeepError = (typeof GITHUB_KEEP_ERRORS)[number];
@@ -103,6 +104,10 @@ export type GithubKeepRefusal = {
 
 /** The answer of every move: where the diagram stands now. */
 export type GithubKeepResponse = { github: GithubKeepView | null };
+
+/** `POST /api/documents/<id>/github/late`: what became of edits not saved when the diagram locked. `history`: a
+ *  version there holds them. `same`: they changed nothing. `open`: this person isn't locked out of it. */
+export type GithubLateResponse = { kept: 'history' | 'same' | 'open' };
 
 /** Why a diagram a repository lists did not lock. */
 export const GITHUB_NOT_KEPT_REASONS = [

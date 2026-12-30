@@ -63,6 +63,7 @@ export const ROOT_TYPES = [
   'CommunityShareInfo',
   'ApiToken',
   'GithubKeepResponse',
+  'GithubLateResponse',
   'GithubAccountResponse',
   'GithubStartResponse',
   'WorkbenchTicketRequest',

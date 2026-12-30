@@ -93,6 +93,7 @@ const API_ROUTE_WORDS: ReadonlySet<string> = new Set([
   'unlock',
   'lock',
   'release',
+  'late',
   'connect',
   'sign-in',
   'connections',

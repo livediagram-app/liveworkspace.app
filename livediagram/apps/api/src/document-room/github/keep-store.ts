@@ -5,7 +5,7 @@ import { chunkText } from '@liveworkspace/snapshots/server';
 import { hasDocumentSchema } from '../document-schema';
 import type { DocumentRoom } from '../document-room';
 import { githubKeepConfig } from '../../github/github-config';
-import type { Keep } from './keep-state';
+import { shutsOut, type Keep } from './keep-state';
 
 /** `main`: the file as last taken. `base`: what the edit started from. `review`: what the pull request holds. */
 export type KeptTextKind = 'main' | 'base' | 'review';
@@ -49,7 +49,10 @@ export class KeepStore {
     this.sql.exec("UPDATE github_keep SET data = json_set(data, '$.unsure', json('true'))");
   }
 
-  set(keep: Keep): void {
+  set(next: Keep): void {
+    const before = this.get();
+    const shutAt = shutsOut(before, next) ? Date.now() : (next.shutAt ?? before?.shutAt);
+    const keep = shutAt === undefined ? next : { ...next, shutAt };
     this.room.ensureSchema();
     this.sql.exec(
       'INSERT INTO github_keep (id, data) VALUES (1, ?) ON CONFLICT (id) DO UPDATE SET data = excluded.data',

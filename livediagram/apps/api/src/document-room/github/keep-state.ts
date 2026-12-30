@@ -46,6 +46,9 @@ export type KeepProblem = {
   change: FileChange | null;
 };
 
+/** One person's unsaved edits in History: the snapshot, whose they are, and when they came. */
+export type LateVersion = { id: string; by: string; at: number };
+
 export type Keep = {
   installationId: number;
   repositoryId: number;
@@ -74,6 +77,10 @@ export type Keep = {
   mirrorSnapshot: string | null;
   // The versions in History holding edits that were not merged, oldest first; EDIT_SNAPSHOTS_MAX are kept.
   editSnapshots: string[];
+  // When the last person who could edit no longer could, stamped by the store at every such move, and the versions in
+  // History holding what somebody had not saved by then (keep-late.ts).
+  shutAt?: number;
+  late?: LateVersion[];
   // What the diagram holds may not be the version this row names: it was open to edits while the App's settings were
   // missing, or stopped halfway through its first lock. The next sync compares the two.
   unsure?: true;
@@ -92,6 +99,12 @@ export const isLocking = (keep: Keep, now: number): boolean =>
 /** Whether this person may change the diagram's content at this moment. The one rule every write path asks. */
 export const mayEdit = (keep: Keep, personId: string | null, now: number): boolean =>
   personId !== null && keep.holder?.id === personId && !isLocking(keep, now) && !isIdle(keep, now);
+
+/** Whether `after` shuts out somebody `before` let edit: any lock, however it came about. */
+export const shutsOut = (before: Keep | null, after: Keep): boolean => {
+  const open = (keep: Keep) => keep.holder !== null && keep.lockingUntil === null;
+  return (before === null || open(before)) && !open(after);
+};
 
 /** An hour with nothing from the holder. */
 export const isIdle = (keep: Keep, now: number): boolean =>

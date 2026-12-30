@@ -7,9 +7,10 @@ import { EDIT_SNAPSHOTS_MAX } from '../../github/github-config';
 import { readDocumentMeta } from '../document-content';
 import type { DocumentRoom } from '../document-room';
 import { documentShares } from '../tab-shares';
-import { dropSnapshot, putContent } from './keep-apply';
+import { BY_GITHUB, dropSnapshot, historyAuthor, putContent } from './keep-apply';
 import { readKeptFile, type KeptFile } from './keep-content';
 import { keepEnvOf } from './keep-env';
+import { KEPT_NAMES } from './keep-names';
 import {
   endReview,
   isLocking,
@@ -140,7 +141,7 @@ export async function syncKeep(
     const text = keep.holder ? null : room.keep.text(keep.pull ? 'review' : 'main');
     const file = text === null ? null : fileOf(text, documentId);
     const put = file
-      ? await putContent(room, documentId, file.content, 'Edits made while GitHub was off')
+      ? await putContent(room, documentId, file.content, KEPT_NAMES.githubOff)
       : null;
     if (put?.ok && put.changed) keep = await keepEdit(room, documentId, keep, put.snapshot);
     const { unsure, ...sure } = keep;
@@ -158,7 +159,8 @@ export async function syncKeep(
           room,
           documentId,
           read.value.content,
-          `Before #${pull.number} changed on GitHub`,
+          KEPT_NAMES.reviewMoved,
+          historyAuthor(keep.pull!.by),
         );
         if (put.ok) {
           keep = moveReview(keep, pull.head, moved) ?? keep;
@@ -217,9 +219,8 @@ export async function syncKeep(
           room,
           documentId,
           file.content,
-          ended.state === 'merged'
-            ? `Before #${ended.number} merged`
-            : `Edits in #${ended.number}, closed`,
+          ended.state === 'merged' ? KEPT_NAMES.merged : KEPT_NAMES.closed,
+          historyAuthor(keep.pull.by),
         );
         if (put.ok && put.changed) keep = await keepEdit(room, documentId, keep, put.snapshot);
         if (!put.ok) keep = tooLarge(keep, main);
@@ -233,7 +234,8 @@ export async function syncKeep(
       room,
       documentId,
       want.file.content,
-      `Before ${facts.repository.branch} changed`,
+      KEPT_NAMES.mainChanged,
+      BY_GITHUB,
     );
     if (put.ok) {
       if (put.changed) {
@@ -341,7 +343,13 @@ async function startKeep(
   // Locked first, so no edit lands between the version kept in History and the one put in its place.
   room.keep.setText('main', text);
   room.keep.set({ ...keep, unsure: true });
-  const put = await putContent(room, documentId, read.value.content, 'Before GitHub kept this');
+  const put = await putContent(
+    room,
+    documentId,
+    read.value.content,
+    KEPT_NAMES.firstLock,
+    historyAuthor(facts.connector),
+  );
   if (!put.ok) {
     room.keep.clear();
     return { status: 'refused', reason: 'file_problem' };

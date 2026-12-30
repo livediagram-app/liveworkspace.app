@@ -1,5 +1,5 @@
 // /api/documents/<id>/github (docs/specs/027-repositories/github-diagrams.md; blueprint "Doors"): where a kept
-// diagram stands, for anyone who may read it, and its three moves, for a signed-in Editor of the whole diagram. An
+// diagram stands, for anyone who may read it, what an editor had not saved when it locked, and its three moves, for a signed-in Editor of the whole diagram. An
 // API token or a workbench session never moves it: it may edit as its person while they hold it, and that is all.
 import type { GithubKeepError } from '@livediagram/api-schema';
 import type { Tab } from '@livediagram/document';
@@ -7,8 +7,9 @@ import { logRefusal } from '@liveworkspace/api-kit/refusal-log';
 import { getParticipant } from '../liveworkspace/profiles';
 import { personStore } from '../person-client';
 import { badRequest, forbidden, json, methodNotAllowed, notFound } from '../responses';
+import { readLateEdits } from '../document-room/github/keep-late';
 import type { KeepMoved } from '../document-room/github/keep-room';
-import { gateGrant, readOptionalBody, type DocumentRouteContext } from './context';
+import { gateGrant, readBody, readOptionalBody, type DocumentRouteContext } from './context';
 import { tabForReader } from './tab-for-reader';
 
 const STATUS: Record<GithubKeepError, number> = {
@@ -20,6 +21,7 @@ const STATUS: Record<GithubKeepError, number> = {
   github_file_problem: 409,
   github_not_holder: 409,
   github_busy: 409,
+  github_late: 409,
   kept_in_github: 423,
 };
 
@@ -51,7 +53,9 @@ async function answer(
   if (!grant) return notFound();
   const owner = ctx.resolveOwner();
   const account = ctx.accountUserId !== null && !ctx.token && !ctx.workbench;
-  const editor = grant.role === 'edit' && grant.tabScope === null;
+  const wholeEdit = grant.role === 'edit' && grant.tabScope === null;
+  // Signed out, an Editor by link can neither unlock nor be known, so they are told what a Viewer is.
+  const editor = wholeEdit && ctx.accountUserId !== null;
   const view = async () => {
     if (!github.summary()) return null;
     const login =
@@ -62,6 +66,7 @@ async function answer(
     if (request.method !== 'GET') return methodNotAllowed();
     return json({ github: ctx.workbench ? null : await view() });
   }
+  if (move === 'late') return late(ctx, id, { editor: wholeEdit, owner });
   if (move !== 'unlock' && move !== 'lock' && move !== 'release') return notFound();
   if (request.method !== 'POST') return methodNotAllowed();
   if (!editor || !account || !owner) return forbidden();
@@ -84,4 +89,38 @@ async function answer(
     return json({ error, ...rest }, { status: STATUS[error] });
   }
   return json({ github: await view() });
+}
+
+// What an editor had not saved when the diagram shut under it, for History alone. Asked of the grant as it is now: a
+// signed-out Editor by link had edits to lose as well, while a Participant, a Viewer, a token and a workbench session
+// never open a version of the whole diagram.
+const LATE_REFUSED: Record<'late' | 'full' | 'invalid' | 'too_large', string> = {
+  late: 'The diagram locked too long ago to put these in History.',
+  full: 'History already holds as many unsaved versions from this lock as it takes.',
+  invalid: "These changes can't be read.",
+  too_large: 'These changes are too large to keep in History.',
+};
+
+async function late(
+  ctx: DocumentRouteContext,
+  id: string,
+  who: { editor: boolean; owner: string | null },
+): Promise<Response> {
+  if (ctx.request.method !== 'POST') return methodNotAllowed();
+  if (!who.editor || !who.owner || ctx.token || ctx.workbench) return forbidden();
+  const body = await readBody(ctx);
+  if (body instanceof Response) return body;
+  const sent = readLateEdits(body);
+  if (!sent) return badRequest('invalid edits');
+  const profile = await getParticipant(ctx.env, who.owner);
+  const kept = await ctx.env.GITHUB_KEEP!.late(
+    id,
+    { id: who.owner, name: profile?.name?.trim() || 'Someone', color: profile?.color ?? '' },
+    sent,
+  );
+  if (kept === 'history' || kept === 'same' || kept === 'open') return json({ kept });
+  return json(
+    { error: 'github_late', message: LATE_REFUSED[kept] },
+    { status: kept === 'too_large' ? 413 : STATUS.github_late },
+  );
 }

@@ -4696,6 +4696,24 @@ export const COMPONENT_SCHEMAS: ComponentSchemas = {
     ],
     "type": "object"
   },
+  "GithubLateResponse": {
+    "additionalProperties": false,
+    "description": "`POST /api/documents/<id>/github/late`: what became of edits not saved when the diagram locked. `history`: a version there holds them. `same`: they changed nothing. `open`: this person isn't locked out of it.",
+    "properties": {
+      "kept": {
+        "enum": [
+          "history",
+          "same",
+          "open"
+        ],
+        "type": "string"
+      }
+    },
+    "required": [
+      "kept"
+    ],
+    "type": "object"
+  },
   "GithubLinkState": {
     "enum": [
       "waiting",

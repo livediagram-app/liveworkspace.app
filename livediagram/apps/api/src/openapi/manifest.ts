@@ -915,7 +915,7 @@ export const ROUTE_MANIFEST: RouteSpec[] = [
     segment: 'documents',
     tag: 'GitHub',
     summary:
-      'Where a diagram kept in GitHub stands, or null for one that is not: its state, file, pull request and who is editing. A private repository is named to Editors only.',
+      'Where a diagram kept in GitHub stands, or null for one that is not: its state, file, pull request and who is editing. A private repository is named only to Editors who are signed in.',
     auth: 'guest-or-clerk',
     responseSchema: ref('GithubKeepResponse'),
     statuses: [200, 401, 403, 404, 410],
@@ -953,6 +953,37 @@ export const ROUTE_MANIFEST: RouteSpec[] = [
     auth: 'clerk',
     responseSchema: ref('GithubKeepResponse'),
     statuses: [200, 401, 403, 404, 409, 410, 502],
+  },
+  {
+    method: 'POST',
+    path: '/documents/{id}/github/late',
+    segment: 'documents',
+    tag: 'GitHub',
+    summary:
+      'What an editor had not saved when the diagram locked under it, kept as a version in History. It never changes the diagram. Never for an API token.',
+    auth: 'guest-or-clerk',
+    requestSchema: {
+      type: 'object',
+      properties: {
+        tabs: { type: 'array', items: { type: 'object' } },
+        order: {
+          type: 'array',
+          items: {
+            type: 'object',
+            properties: {
+              id: { type: 'string' },
+              name: { type: 'string' },
+              folder: { type: ['string', 'null'] },
+            },
+            required: ['id', 'name'],
+          },
+        },
+        presentation: { type: ['string', 'null'] },
+      },
+      required: ['tabs'],
+    },
+    responseSchema: ref('GithubLateResponse'),
+    statuses: [200, 400, 401, 403, 404, 409, 410, 413],
   },
   {
     method: 'GET',

@@ -8,6 +8,7 @@ import {
   deleteSnapshot,
   SNAPSHOT_NAME_MAX,
   takeSnapshot,
+  type SnapshotAuthor,
 } from '@liveworkspace/snapshots/server';
 import { snapshotTextOf } from '@liveworkspace/index-app/room/storage/snapshots';
 import { replaceTabs } from '../../db/tabs';
@@ -71,6 +72,8 @@ export async function putContent(
   documentId: string,
   want: KeptContent,
   named: string,
+  // Whose version it replaces, where that is known.
+  author: SnapshotAuthor | null = null,
 ): Promise<PutResult> {
   const env = keepEnvOf(room);
   const held = await readHeld(env, documentId);
@@ -81,8 +84,9 @@ export async function putContent(
     itemId: documentId,
     text,
     name: cutText(named, SNAPSHOT_NAME_MAX),
-    kind: 'before-revert',
-    author: null,
+    // Nobody reverted anything: its name says why it is there.
+    kind: 'manual',
+    author,
     // Never pushes out a snapshot a person took; the caller bounds the ones made here.
     keep: null,
   });
@@ -101,6 +105,16 @@ export async function putContent(
   env.SNAPSHOT_REVERTED?.(generation);
   return { ok: true, changed: true, snapshot: taken.snapshot.id };
 }
+
+/** Somebody as History names them, without the colour their profile has. */
+export const historyAuthor = (person: { id: string; name: string }): SnapshotAuthor => ({
+  id: person.id,
+  name: person.name,
+  color: '',
+});
+
+/** What a change made in the repository is said to be by: never a GitHub username. */
+export const BY_GITHUB: SnapshotAuthor = { id: '', name: 'GitHub', color: '' };
 
 export const dropSnapshot = (room: DocumentRoom, documentId: string, id: string) =>
   deleteSnapshot(room.db.asD1(), documentId, id);

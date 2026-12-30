@@ -10,6 +10,7 @@ import {
   type GithubKeepView,
 } from '@livediagram/api-schema';
 import { cutText, type Tab } from '@livediagram/document';
+import type { SnapshotAuthor } from '@liveworkspace/snapshots/server';
 import {
   ACTIVITY_WRITE_MS,
   githubKeepConfig,
@@ -23,9 +24,11 @@ import { personTagFor } from '../../person-tag';
 import { reportServerEvent } from '../../server-telemetry';
 import type { DocumentEnv } from '../../types';
 import type { DocumentRoom } from '../document-room';
-import { putContent, readHeld } from './keep-apply';
+import { historyAuthor, putContent, readHeld } from './keep-apply';
 import { changesOf, sameContent, writeKeptFile } from './keep-content';
 import { keepEnvOf } from './keep-env';
+import { keepLate, type LateEdits, type LateKept } from './keep-late';
+import { KEPT_NAMES } from './keep-names';
 import { makePull } from './keep-pull';
 import {
   isIdle,
@@ -162,7 +165,7 @@ export class RoomGithub {
       const stale = this.room.keep.get();
       // An hour gone by with the alarm still to come: released first, its edits in History.
       if (stale?.holder && isIdle(stale, Date.now()))
-        await this.release(documentId, stale, `Edits ${stale.holder.name} left open`, 'idle');
+        await this.release(documentId, stale, KEPT_NAMES.idle, 'idle');
       const keep = this.room.keep.get();
       if (!keep) return { ok: true, changed: false };
       const taken = this.heldBy(keep, person);
@@ -365,7 +368,7 @@ export class RoomGithub {
       if (!keep) return { ok: true, changed: false };
       const not = this.notTheirs(keep, person);
       if (not) return not;
-      const done = await this.release(documentId, keep, `Edits ${person.name} gave up`, 'gave_up');
+      const done = await this.release(documentId, keep, KEPT_NAMES.gaveUp, 'gave_up');
       if (!done)
         return refused(
           'github_refused',
@@ -374,6 +377,14 @@ export class RoomGithub {
       this.report((env) => reportServerEvent(env, 'Github', 'GaveUp'));
       return { ok: true, changed: true };
     });
+  }
+
+  /** What somebody had not saved when the diagram shut, put in History and nowhere else (keep-late.ts). */
+  late(documentId: string, person: SnapshotAuthor, sent: LateEdits): Promise<LateKept> {
+    const run = () => keepLate(this.room, documentId, person, sent);
+    // A pull request being made holds the turn while GitHub answers, and changes no content meanwhile.
+    const keep = this.room.keep.get();
+    return keep && isLocking(keep, Date.now()) ? run() : this.inTurn(run);
   }
 
   // False when the edits could not be kept in History: they stay, and so does the hold.
@@ -386,6 +397,8 @@ export class RoomGithub {
     const { room } = this;
     const { holder } = keep;
     if (!holder) return true;
+    // A closed account's name goes on nothing new.
+    const author = why === 'closed' ? null : historyAuthor(holder);
     // Nobody writes while the version is taken and put back.
     const closing: Keep = isLocking(keep, Date.now())
       ? keep
@@ -394,7 +407,7 @@ export class RoomGithub {
     try {
       const text = room.keep.text(keep.pull ? 'review' : 'main');
       const file = text === null ? null : fileOf(text, documentId);
-      const put = file ? await putContent(room, documentId, file.content, named) : null;
+      const put = file ? await putContent(room, documentId, file.content, named, author) : null;
       if (!put?.ok) {
         room.keep.set(stopLocking(room.keep.get() ?? closing, Date.now()) ?? keep);
         console.warn('[github-diagrams] refused', { documentId, why: 'edits_not_kept' });
@@ -435,7 +448,7 @@ export class RoomGithub {
         return;
       }
       if (!isIdle(held, Date.now())) return;
-      await this.release(documentId, held, `Edits ${held.holder.name} left open`, 'idle');
+      await this.release(documentId, held, KEPT_NAMES.idle, 'idle');
     }).catch((err: unknown) => {
       console.error('[github-diagrams] idle release failed', { documentId, error: String(err) });
     });
@@ -446,13 +459,19 @@ export class RoomGithub {
     await this.inTurn(async () => {
       const keep = this.room.keep.get();
       if (keep?.holder?.id === personId)
-        await this.release(documentId, keep, 'Edits left open', 'closed');
+        await this.release(documentId, keep, KEPT_NAMES.idle, 'closed');
       const now = this.room.keep.get();
-      if (now?.pull?.by.id === personId)
-        this.room.keep.set({
-          ...now,
-          pull: { ...now.pull, by: { id: '', name: 'Someone', login: now.pull.by.login } },
-        });
+      if (!now) return;
+      const { pull, late } = now;
+      const opened = pull?.by.id === personId;
+      if (!opened && !late?.some((v) => v.by === personId)) return;
+      this.room.keep.set({
+        ...now,
+        ...(opened
+          ? { pull: { ...pull, by: { id: '', name: 'Someone', login: pull.by.login } } }
+          : {}),
+        ...(late ? { late: late.map((v) => (v.by === personId ? { ...v, by: '' } : v)) } : {}),
+      });
     });
   }
 

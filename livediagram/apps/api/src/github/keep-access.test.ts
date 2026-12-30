@@ -178,7 +178,7 @@ describe('unlocking', () => {
     await w.save(ANA, 'd1', { id: 'd1-t1', name: 'One', elements: [box('m', 'Mine')] });
     vi.setSystemTime(Date.now() + 61 * 60_000);
     expect((await w.move(BEN, 'd1', 'unlock', { code })).status).toBe(200);
-    expect(w.snapshots('d1').map((s) => s.name)).toEqual(['Edits Ana Lima left open']);
+    expect(w.snapshots('d1').map((s) => s.name)).toEqual(['Left open edits']);
   });
 
   it('two unlocks at once: one wins', async () => {
@@ -256,7 +256,7 @@ describe('an account closed', () => {
     await w.room('d1').object.anonymise('d1', BEN);
     await w.settle();
     expect(stateNow()).toBe('review');
-    expect(w.snapshots('d1').map((s) => s.name)).toContain('Edits left open');
+    expect(w.snapshots('d1').map((s) => s.name)).toContain('Left open edits');
     expect(await w.labels('d1')).toEqual(['b']);
     const keep = JSON.stringify(w.room('d1').object.keep.get());
     expect(keep).not.toContain(BEN);
@@ -378,16 +378,70 @@ describe('connecting', () => {
 });
 
 describe('what each person sees', () => {
-  it('a private repository’s names are its Editors’', async () => {
+  // The roles that may open the diagram and are told no name from a private repository.
+  const UNNAMED = [
+    ['a Viewer signed out', null, 'view'],
+    ['a Viewer signed in', BEN, 'view'],
+    ['a Participant', BEN, 'participate'],
+    ['an Editor by link, signed out', null, 'edit'],
+    ['an Editor by link, a guest', 'guest_1', 'edit'],
+  ] as const;
+
+  it.each(UNNAMED)(
+    '%s: a private repository’s state and nothing it is known by',
+    async (_who, person, role) => {
+      const repo = await w.kept('d1', { private: true });
+      w.person(BEN, 'Ben Ode');
+      const code = await link(role);
+      const same = await w.view(null, 'd1', await link('view'));
+      expect(await w.view(person, 'd1', code)).toEqual(same);
+      expect(same).toEqual({ state: 'locked', locking: false, mayUnlock: false, login: null });
+
+      await w.move(ANA, 'd1', 'unlock');
+      await w.save(ANA, 'd1', { id: 'd1-t1', name: 'One', elements: [box('b')] });
+      await w.move(ANA, 'd1', 'lock', { body: { title: 'Secret title' } });
+      await w.settle();
+      expect(await w.view(person, 'd1', code)).toEqual({ ...same, state: 'review' });
+
+      const { number } = repo.pulls[0]!;
+      w.gh.close(repo, number);
+      await w.settle();
+      const closed = await w.view(person, 'd1', code);
+      expect(closed).toEqual({
+        ...same,
+        notice: {
+          id: expect.stringMatching(/^closed:\d{13}$/),
+          kind: 'closed',
+          at: expect.any(Number),
+        },
+      });
+      expect(closed!.notice!.id).not.toContain(`:${number}`);
+      for (const word of ['acme', 'docs/', 'Secret', 'Ana', '"ana"'])
+        expect(JSON.stringify(closed)).not.toContain(word);
+    },
+  );
+
+  it('a signed-in Editor by link sees a private repository’s names', async () => {
     await w.kept('d1', { private: true });
-    const viewer = await link('view');
-    const editor = await link('edit');
-    const seen = await w.view(null, 'd1', viewer);
-    expect(seen).toMatchObject({ state: 'locked', mayUnlock: false });
-    expect(JSON.stringify(seen)).not.toContain('acme');
-    expect(JSON.stringify(seen)).not.toContain('docs/');
     w.person(BEN, 'Ben Ode');
-    expect(await w.view(BEN, 'd1', editor)).toMatchObject({ repository: { name: 'acme/app' } });
+    expect(await w.view(BEN, 'd1', await link('edit'))).toMatchObject({
+      repository: { name: 'acme/app' },
+      file: { path: w.path('d1') },
+    });
+  });
+
+  it('a GitHub username is sent for a clash alone, where the panel names it', async () => {
+    const repo = await w.kept();
+    expect((await w.view(ANA, 'd1'))?.main?.by).toBeNull();
+    await w.move(ANA, 'd1', 'unlock');
+    await w.save(ANA, 'd1', { id: 'd1-t1', name: 'One', elements: [box('a', 'Mine')] });
+    const theirs = [{ id: 'd1-t1', name: 'One', elements: [box('a', 'Theirs')] }];
+    w.gh.push(repo, { [w.path('d1')]: await w.file('d1', 'Board', theirs) }, { by: 'sam' });
+    await w.settle();
+    expect((await w.view(ANA, 'd1'))?.main).toMatchObject({ by: null, ahead: true });
+    await w.move(ANA, 'd1', 'lock', { body: { title: 'Mine' } });
+    await w.settle();
+    expect(await w.view(ANA, 'd1')).toMatchObject({ state: 'clash', main: { by: 'sam' } });
   });
 
   it('a public one’s are anybody’s who may open the diagram', async () => {

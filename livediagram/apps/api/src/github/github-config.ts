@@ -10,6 +10,12 @@ import type { Env } from '../types';
 export const UNLOCK_IDLE_MS = 60 * 60 * 1000;
 /** The versions holding edits that were not merged a diagram keeps in History. */
 export const EDIT_SNAPSHOTS_MAX = 5;
+/** How long after a diagram locked what somebody had not saved by then is still taken into History: long enough for a
+ *  laptop closed overnight. It never reaches the diagram, so a long wait opens nothing. */
+export const LATE_EDITS_MS = 24 * 60 * 60 * 1000;
+/** The versions of unsaved edits History keeps: from one person for one lock (their other tabs and devices), and in all. */
+export const LATE_EDITS_EACH_MAX = 3;
+export const LATE_EDITS_MAX = 10;
 /** How often the holder's activity is written down. */
 export const ACTIVITY_WRITE_MS = 60_000;
 /** How long making a pull request may take before the diagram is its holder's to edit again. Longer than a slow
