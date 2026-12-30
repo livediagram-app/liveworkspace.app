@@ -205,7 +205,7 @@ export * from './element-action';
 export * from '@liveworkspace/element-model/data-shapes';
 export * from '@liveworkspace/element-model/sankey-model';
 // Map (docs/specs/009-elements/map.md): its model and layout; the geometry is the
-// `@livedocuments/document/map-geometry` subpath, never this barrel.
+// `@liveworkspace/document-model/map-geometry` subpath, never this barrel.
 export * from './map-model';
 export * from './map-layout';
 export * from './map-geometry-ensure';

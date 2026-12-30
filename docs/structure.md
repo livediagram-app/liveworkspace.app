@@ -417,6 +417,8 @@ Each step is its own PR, and both products build and pass their tests after ever
      a text's Backdrop, and the refusal of an element on a flashcard. The refusals and result lines are
      `@liveworkspace/edit-operations/wire`, which liveknowledge's api-schema narrows. Still in each of the two: the
      page changes and article writes (`pages/`), on their page models.
+   - A test of shared code lives once, beside that code. A product's model package keeps only the tests that run code
+     of its own: its factories, renderer, validators and bindings, or a shared function over a kind only it has.
    - Still in each other product's `edit-operations`: everything on its element union and `EditState`
      (`state`, `selectors`, `placement`, `fields`, `colours`, `labels`, `locks`, `ids`, every operation,
      `finalise`, `replace`, `results`, `apply`), which reads the same in livediagram and

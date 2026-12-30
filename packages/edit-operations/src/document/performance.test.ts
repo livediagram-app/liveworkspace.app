@@ -27,8 +27,8 @@ const ORDER_TAB = 600;
 const ORDERINGS = 10;
 // The noteTarget check's smaller tab and the fresh states a sample fills, one at a time: 600 against 2,400, 40
 // states, a millisecond or more a sample. Twenty states of 4,800 held at once outgrew a CI runner's cache, and four
-// times the tab read 8.52 (liveplanner) and 9.43 (livedocuments) against 8 on CI (2026-11-11) for work that is one Set
-// lookup an element; liveplanner's copy now reads 4.2 to 5.0 beside two more runs of the same suite.
+// times the tab read 8.52 and 9.43 (two products' copies) against 8 on CI (2026-11-11) for work that is one Set
+// lookup an element; one copy then read 4.2 to 5.0 beside two more runs of the same suite.
 const NOTE_TAB = 600;
 const NOTE_PASSES = 40;
 // Sized to time tens of milliseconds an apply; coverage on a CI runner makes that seconds.

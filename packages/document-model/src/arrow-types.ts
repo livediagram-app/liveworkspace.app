@@ -5,7 +5,7 @@
 // should carry.
 //
 // Pure types; re-exported through index.ts so the public
-// `@livedocuments/document` surface is unchanged.
+// package's surface is unchanged.
 
 import type { Finish } from '@liveworkspace/element-model/finish';
 import type { ArrowFlow, ElementId, ElementLink, TextSize } from './index';

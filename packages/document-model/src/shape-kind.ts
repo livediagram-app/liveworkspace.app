@@ -10,7 +10,7 @@ import { DRAWN_GEOMETRY_KINDS } from '@liveworkspace/element-model/shape-geometr
 // holding the package's public surface.
 //
 // Pure types; re-exported through index.ts so the public
-// `@livedocuments/document` surface is unchanged.
+// package's surface is unchanged.
 
 export type ShapeKind =
   | 'square'

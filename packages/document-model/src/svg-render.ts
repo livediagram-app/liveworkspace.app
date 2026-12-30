@@ -113,7 +113,7 @@ export { svgBoxed } from './svg-render-boxed';
 // elements via their rectangle. Empty / degenerate tabs default to a page.
 // Arrows count by their drawn route (a bow can swing well outside the boxes
 // it joins) and, when a label pass is given, by their label plates. An arrow's ends resolve over `resolveOn` (the
-// whole tab, when `elements` are only the shown ones, as livediagram): an arrow drawn to a box on a hidden layer is
+// whole tab, when `elements` are only the shown ones): an arrow drawn to a box on a hidden layer is
 // drawn to where that box is, and resolved over the shown elements alone its end fell back to the canvas origin.
 export function contentBounds(
   elements: Element[],
@@ -132,7 +132,7 @@ export function contentBounds(
         );
       }
     } else {
-      // A turned element by its drawn corners (as livediagram, export-fidelity "The picture is sized to what is
+      // A turned element by its drawn corners (export-fidelity "The picture is sized to what is
       // drawn"): its unturned box left a rotated one cut off at the picture's edge.
       // drawnBounds is the plain box for an element that never turns (rotationOf is 0).
       const box = drawnBounds(el);

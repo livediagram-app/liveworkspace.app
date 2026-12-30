@@ -1,6 +1,6 @@
 // The background patterns this product no longer offers (docs/specs/008-canvas/canvas-and-palette.md "Retired
 // features"), bound to @liveworkspace/model-core's retired-pattern helper. The shared BackgroundPattern no longer
-// holds Isometric (livediagram's alone, in its own model), so this product's patterns are exactly the shared ones;
+// holds Isometric (one product's alone, in its own model), so this model's patterns are exactly the shared ones;
 // it names the values it retired here, and a stored tab that wears one moves onto its replacement on read
 // (./stored-tab), so it opens and draws.
 import { bindRetiredPatterns } from '@liveworkspace/model-core/retired-patterns';

@@ -4,7 +4,7 @@ import { migrateIncomingTab, migrateStoredTab } from './stored-tab';
 import type { Tab } from './index';
 
 // The Isometric background pattern left this product on 2026-10-25 (docs/specs/008-canvas/canvas-and-palette.md
-// "Retired features"); livediagram keeps it. A tab saved wearing it still opens, as Crosshatch.
+// "Retired features"); another product keeps it. A tab saved wearing it still opens, as Crosshatch.
 describe('the retired Isometric pattern', () => {
   afterEach(() => vi.restoreAllMocks());
 

@@ -950,7 +950,7 @@ describe('chrome the canvas draws on a box', () => {
 // itself to the boxes and free arrow ends only, clipping the curve and its label.
 describe('contentBounds', () => {
   // An arrow on a shown layer pinned to a box on a hidden one is drawn to where that box is, so the picture is sized
-  // to that end too (as livediagram). Resolved over the shown elements alone, the end fell back to the canvas
+  // to that end too. Resolved over the shown elements alone, the end fell back to the canvas
   // origin: the picture stretched to (0, 0), a wide empty margin around the content.
   it('sizes the picture to an arrow end pinned to a box on a hidden layer', () => {
     const svg = renderElementsToSvg(

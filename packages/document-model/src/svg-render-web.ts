@@ -11,7 +11,7 @@ import { STAT_VALUE_MAX_PX } from './web-components';
 
 type Shape = BoxedElement & { type: 'shape' };
 
-/** The body of a web component shape in livedocuments, or '' for any other kind: the shared faces, plus the quote
+/** The body of a web component shape, or '' for any other kind: the shared faces, plus the quote
  *  (docs/specs/009-elements/quote.md) and a stat row's stacked lines and change pill (docs/specs/009-elements/stat-row.md). */
 export function svgWebComponent(el: Shape, o: WebFaceOptions): string {
   if (el.shape === 'quote') return svgQuote(el, o);

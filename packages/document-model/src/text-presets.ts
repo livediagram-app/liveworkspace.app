@@ -10,7 +10,7 @@ import {
 import type { TextElement } from './index';
 
 // The shared half (how a style becomes a text's fields, the box for known words, the alignment every text starts
-// with) is @liveworkspace/element-model/text-presets; this file is livedocuments' table of styles and its factory.
+// with) is @liveworkspace/element-model/text-presets; this file is this model's table of styles and its factory.
 export { NEW_TEXT_ALIGN, textBoxFor } from '@liveworkspace/element-model/text-presets';
 
 export const TEXT_PRESET_IDS = [

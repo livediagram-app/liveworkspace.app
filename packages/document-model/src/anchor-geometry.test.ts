@@ -57,10 +57,11 @@ describe('sixteen anchor positions (docs/specs/008-canvas/arrow-anchors.md)', ()
     expect(p.y).toBeLessThan(50);
   });
 
-  it.each(['stadium', 'triangle', 'hexagon', 'parallelogram', 'trapezoid', 'cylinder'] as const)(
+  // The actor is a kind some products add, so the shared union leaves it out.
+  it.each(['stadium', 'actor', 'triangle', 'hexagon', 'parallelogram', 'trapezoid', 'cylinder'])(
     'puts every %s anchor on its outline, never inside it',
     (kind) => {
-      const el = shape({ shape: kind, width: 180, height: 120 });
+      const el = shape({ shape: kind as ShapeElement['shape'], width: 180, height: 120 });
       for (const a of offeredAnchors(el)) {
         const p = anchorPosition(el, a);
         expect(pointInsideOutline(el, p, 0.01), `${kind} ${a}`).toBe(false);
@@ -70,6 +71,13 @@ describe('sixteen anchor positions (docs/specs/008-canvas/arrow-anchors.md)', ()
       }
     },
   );
+
+  it('keeps the actor corners on the figure rather than the empty box corner', () => {
+    const actor = shape({ shape: 'actor' as ShapeElement['shape'], width: 90, height: 130 });
+    const se = anchorPosition(actor, 'se');
+    expect(se.x).toBeLessThan(80);
+    close(anchorPosition(actor, 's'), 45, 130);
+  });
 
   it('rotates a quarter with the element', () => {
     // 90deg clockwise: the top edge's east quarter (75,0) swings to (100,75).

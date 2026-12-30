@@ -2,7 +2,7 @@
 // "Constants", "Projection"): its fields' types and limits, the regions, the Equal Earth projection
 // pins are placed with, and the validators the store and the editor share. Light: the country
 // geometry itself is `map-geometry.generated.ts`, reached only through the
-// `@livedocuments/document/map-geometry` subpath and loaded on demand.
+// `@liveworkspace/document-model/map-geometry` subpath and loaded on demand.
 import { cutText } from '@liveworkspace/model-core/text-cut';
 import { hexToRgb, isLightColor, shade, tint } from '@liveworkspace/element-model/colour-math';
 
