@@ -2,15 +2,15 @@
 // one static block per kind, the theme's variables only, Tablet and Phone as container queries on the page root, in
 // the shared cascade layer so a section's own rules (its spacing, width and colours) still win. A page carries only
 // the blocks of the kinds it draws.
-import { BASE_LAYER, CONTAINER_NAME, ROOT_CLASS } from './render-css';
+import { atMost, BASE_LAYER, CONTAINER_NAME, ROOT_CLASS } from './render-css';
 import { BREAKPOINT_MAX_WIDTH } from './types';
 import { CONNECTED_KINDS, type ConnectedSectionKind } from './connected';
 import { CARDS_CSS } from './connected-cards-css';
 import { DECK_CSS, DIAGRAM_CSS, INFOGRAPHIC_CSS } from './connected-pictures-css';
 
 const R = `.${ROOT_CLASS}`;
-const TABLET = `@container ${CONTAINER_NAME} (max-width: ${BREAKPOINT_MAX_WIDTH.tablet}px)`;
-const PHONE = `@container ${CONTAINER_NAME} (max-width: ${BREAKPOINT_MAX_WIDTH.phone}px)`;
+const TABLET = atMost('tablet');
+const PHONE = atMost('phone');
 const WIDE = `@container ${CONTAINER_NAME} (min-width: ${BREAKPOINT_MAX_WIDTH.phone + 1}px)`;
 
 const SHARED = [

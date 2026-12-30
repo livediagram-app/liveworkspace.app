@@ -10,7 +10,6 @@ import {
   stepForward,
   withPresent,
   withRemoteOp,
-  withSettled,
   type RebasingHistory,
 } from '@liveworkspace/workbench/lib/remote-op-log';
 import { endUndoBursts } from '@liveworkspace/workbench/lib/undo-bursts';
@@ -161,20 +160,6 @@ export function historyCancel(h: History): History {
   };
 }
 
-// An arrow whose drawing was called off (Escape): off the tab, and out of the step that added it, so Undo never
-// brings back a line nobody finished (docs/specs/008-canvas/canvas-and-palette.md "Escape").
-export function historyTakeBackElement(h: History, id: string): History {
-  const without = (tabs: Tab[]) => {
-    if (!tabs.some((t) => t.elements.some((el) => el.id === id))) return tabs;
-    return tabs.map((t) =>
-      t.elements.some((el) => el.id === id)
-        ? { ...t, elements: t.elements.filter((el) => el.id !== id) }
-        : t,
-    );
-  };
-  return withSettled(h, without, sameTabs);
-}
-
 export function historyRedo(h: History): History {
   if (h.future.length === 0) return h;
   const { snapshot, stacks } = stepForward(h, HISTORY_LIMIT);
@@ -211,8 +196,6 @@ type SiteHistory = {
   tick: (mapTabs: (tabs: Tab[]) => Tab[]) => void;
   markCheckpoint: () => void;
   cancelToCheckpoint: () => void;
-  // Take back an element whose drawing was called off (historyTakeBackElement).
-  takeBackElement: (id: string) => void;
   reset: (tabs: Tab[] | ((prev: Tab[]) => Tab[])) => void;
   // A peer's op, into the present and every undo / redo snapshot (historyApplyRemoteOp).
   applyRemoteOp: (apply: (tabs: Tab[]) => Tab[]) => void;
@@ -255,10 +238,6 @@ export function useSiteHistory(initialTabs: Tab[]): SiteHistory {
     setHistory(historyCancel);
   };
 
-  const takeBackElement = (id: string) => {
-    setHistory((h) => historyTakeBackElement(h, id));
-  };
-
   const redo = () => {
     endUndoBursts();
     setHistory(historyRedo);
@@ -299,7 +278,6 @@ export function useSiteHistory(initialTabs: Tab[]): SiteHistory {
     tick,
     markCheckpoint,
     cancelToCheckpoint,
-    takeBackElement,
     reset,
     applyRemoteOp,
     undo,

@@ -5,15 +5,6 @@
  *  Site's Describe It), or a new page's sections (Add Page's Build with AI, whose words are the page's brief). */
 export type SiteAiPurpose = 'section' | 'site' | 'page';
 
-export type SiteAiRequest = {
-  siteId: string;
-  purpose: SiteAiPurpose;
-  words: string;
-  teamId?: string | null;
-  /** `built-in` to use built-in AI even where the person has a key of their own. */
-  ai?: 'built-in';
-};
-
 /** The model's reply, already read once by the api (it is asked again when the first reply does not read). The
  *  caller reads it again with the same reader (`@livesites/templates/site/describe`) to build what it names. */
 export type SiteAiResponse = { reply: string; provider: string };

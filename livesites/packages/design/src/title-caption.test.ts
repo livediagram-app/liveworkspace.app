@@ -20,7 +20,7 @@ const lineRuns = (runs: TextRun[], line: number) => {
   return out;
 };
 
-describe('Title and Caption (docs/specs/009-elements/block-type-picker.md)', () => {
+describe('Title and Caption', () => {
   it('makes the first line a bold title and every later line a small muted caption', () => {
     const out = applyTitleCaption([{ text: 'Payments\nStripe\nEU region' }]);
     expect(runsPlainText(out)).toBe('Payments\nStripe\nEU region');

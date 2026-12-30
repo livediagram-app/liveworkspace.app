@@ -15,11 +15,11 @@ add a sticky. The Participant level is the middle: take part in the site, never 
 
 ## The levels
 
-| Level           | Wire name     | May                                                                                                                                                                                                                                                                                                                                                                                                         |
-| --------------- | ------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Viewer**      | `view`        | Look only: open and read every tab it admits; pan, zoom, point, use the laser and spotlight, follow and be followed, appear in the presence stack, export, inspect a wireframe ([Inspect](../007-editor/wireframe-pages.md#inspect)), play its prototype and turn on its Flow view ([Clickable prototypes](../007-editor/wireframe-pages.md#clickable-prototypes)). Writes nothing: no comment or reaction. |
-| **Participant** | `participate` | All of Viewer; comment, reply, resolve and reopen; react; add, write and arrange stickies and text; place images and swap their pictures; write on any element, a table's cells included (see [What a Participant changes](#what-a-participant-changes)).                                                                                                                                                   |
-| **Editor**      | `edit`        | All of Participant; change anything on the pages, its tabs and its tools' configuration.                                                                                                                                                                                                                                                                                                                    |
+| Level           | Wire name     | May                                                                                                                                                                                                                                                       |
+| --------------- | ------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Viewer**      | `view`        | Look only: open and read every tab it admits; pan, zoom, point, use the laser and spotlight, follow and be followed, appear in the presence stack, export. Writes nothing: no comment or reaction.                                                        |
+| **Participant** | `participate` | All of Viewer; comment, reply, resolve and reopen; react; add, write and arrange stickies and text; place images and swap their pictures; write on any element, a table's cells included (see [What a Participant changes](#what-a-participant-changes)). |
+| **Editor**      | `edit`        | All of Participant; change anything on the pages, its tabs and its tools' configuration.                                                                                                                                                                  |
 
 - **The levels are a ladder**: every level holds everything below it.
 - **A Viewer only looks.** A comment and a reaction are both taking
@@ -63,7 +63,7 @@ A Participant changes the site's **content**, never its **shape**.
   on a touch screen) opens its element menu for every role, holding only what the role may do: an Editor's is the
   full menu; a Participant's offers **Add Comment** (or **View Comments**), **Edit Text** on what it may write on, and
   **Open Link**, **View Note** and **Copy Text** where the element has them; a Viewer's the same without **Edit Text**,
-  and **Show Comments** only on an element with comments ([Element menu for Participants and Viewers](../008-canvas/element-menu-quick-bar.md#element-menu-for-participants-and-viewers)).
+  and **Show Comments** only on an element with comments (Element menu for Participants and Viewers).
 - **The server is the rule.** A Participant's content changes travel as element changes the server applies one by
   one against the stored tab: a permitted change lands, a forbidden field is left as stored, a forbidden add or
   delete is refused. A stale screen therefore never writes an old copy of a tab over a newer one.

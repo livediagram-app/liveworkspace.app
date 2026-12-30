@@ -37,7 +37,7 @@ import {
   type SitePage,
   type SiteSection,
 } from '@livesites/design/site';
-import type { Tab } from '@livesites/design';
+import { isRecord, type Tab } from '@livesites/design';
 import {
   SITE_TEMPLATES,
   buildSection,
@@ -89,9 +89,6 @@ export type SiteChangeOptions = {
 };
 
 type State = { site: Site | undefined; added: Added; lines: string[]; links: DisconnectLinks };
-
-const isRecord = (v: unknown): v is Record<string, unknown> =>
-  typeof v === 'object' && v !== null && !Array.isArray(v);
 
 function siteOf(state: State): Site {
   if (!state.site)

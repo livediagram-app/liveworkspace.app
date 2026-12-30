@@ -8,14 +8,6 @@ import {
   type RefObject,
   type SetStateAction,
 } from 'react';
-import {
-  buildElementIndex,
-  drawnBounds,
-  endpointPosition,
-  isBoxed,
-  type Element,
-} from '@livesites/design';
-import { pointerToCanvas } from '@/lib/canvas';
 import { landZoomEase } from '@liveworkspace/workbench/lib/smooth-zoom';
 import { useViewportStoreIfAny } from '@liveworkspace/workbench/hooks/canvas/useViewportStore';
 import { beginCanvasGesture } from '@liveworkspace/workbench/lib/canvas-gesture';
@@ -36,12 +28,8 @@ import { isTypingTarget } from '@liveworkspace/workbench/lib/typing-target';
 //     supplied ref so the Canvas pointerdown can distinguish
 //     click-to-deselect from real pan.
 //
-//   - Marquee state. Stored in client (screen) coords; the
-//     pointerup effect runs the rect-vs-element intersection in
-//     canvas-coords and reports the hit set up via
-//     `onSelectMarquee`. Sub-4-pixel marquees collapse to a plain
-//     deselect (matches the user's expectation that a tiny stray
-//     drag isn't a selection gesture).
+//   - Marquee state. Stored in client (screen) coords; its release
+//     lets go of the selection, however far it swept.
 //
 //   - Space-held modifier. Design-level keydown / keyup listener
 //     flips a ref that the Canvas's pointerdown handler reads to
@@ -78,16 +66,8 @@ type MarqueeState = {
 type Deps = {
   viewportZoom: number;
   setViewportOffset: (offset: { x: number; y: number }) => void;
-  elements: Element[];
-  // Canvas wrapper ref (the panned + zoomed transform target). Used
-  // at marquee-up time to compute the intersection rect in
-  // canvas-coords via getBoundingClientRect.
-  wrapperRef: RefObject<HTMLDivElement | null>;
-  // Called when a pan ended without movement (a plain click) and
-  // when a marquee was too small to count as a selection. Drives
-  // the canvas-empty deselect path.
+  // Called when a pan ended without movement (a plain click) and when a marquee ends.
   onDeselect: () => void;
-  onSelectMarquee: (hits: Set<string>) => void;
   // Suppresses pointer-driven pan updates while a 2-finger pinch is
   // active so the pan and pinch hooks don't fight over viewportOffset.
   isPinchingRef?: RefObject<boolean>;
@@ -105,8 +85,6 @@ type Api = {
   // the site focus isn't in an input. Canvas's pointerdown
   // reads this to decide pan vs marquee.
   spaceHeldRef: RefObject<boolean>;
-  // The same, as state, for what render shows (the canvas cursor).
-  spaceHeld: boolean;
 };
 
 export function useCanvasPanAndMarquee(deps: Deps): Api {
@@ -158,10 +136,8 @@ export function useCanvasPanAndMarquee(deps: Deps): Api {
 
   // Held-Space modifier turns canvas drag into a pan instead of a
   // marquee. Tracked via a ref so the pointerdown handler always
-  // sees the current value without re-binding when state changes,
-  // and mirrored in state for the cursor render reads.
+  // sees the current value without re-binding when state changes.
   const spaceHeldRef = useRef(false);
-  const [spaceHeld, setSpaceHeld] = useState(false);
   useEffect(() => {
     const down = (e: KeyboardEvent) => {
       if (e.code !== 'Space') return;
@@ -174,18 +150,15 @@ export function useCanvasPanAndMarquee(deps: Deps): Api {
       // for those.
       e.preventDefault();
       spaceHeldRef.current = true;
-      setSpaceHeld(true);
     };
     const up = (e: KeyboardEvent) => {
       if (e.code !== 'Space') return;
       spaceHeldRef.current = false;
-      setSpaceHeld(false);
     };
     // Space released while the window was not focused never reaches `up`: let go on blur, or pan mode
     // would stay stuck on.
     const release = () => {
       spaceHeldRef.current = false;
-      setSpaceHeld(false);
     };
     document.addEventListener('keydown', down);
     document.addEventListener('keyup', up);
@@ -268,10 +241,7 @@ export function useCanvasPanAndMarquee(deps: Deps): Api {
     };
   }, [depsRef, pan]);
 
-  // Marquee drag: track the current pointer position and, on
-  // release, convert the screen-coord rect to canvas coords and
-  // test each element's bounding box for intersection. Sub-4-pixel
-  // marquees are treated as plain clicks (just deselect).
+  // Marquee drag: track the current pointer position until its release.
   useEffect(() => {
     if (!marqueeing) return;
     // Coalesce marquee updates to one commit per animation frame, same
@@ -300,74 +270,8 @@ export function useCanvasPanAndMarquee(deps: Deps): Api {
     const onUp = (e: PointerEvent) => {
       if (endedByPinch()) return;
       if (!isOwnPointer(e, marqueeStore.get()?.pointerId)) return;
-      const base = marqueeStore.get();
-      if (!base) return;
-      // Land on the final pointer position even if it's still pending
-      // in an uncommitted rAF (which the cleanup cancels).
-      const m = pending ? { ...base, currentX: pending.x, currentY: pending.y } : base;
-      const d = depsRef.current;
-      const dragWidth = Math.abs(m.currentX - m.startX);
-      const dragHeight = Math.abs(m.currentY - m.startY);
-      if (dragWidth < 4 && dragHeight < 4) {
-        d.onDeselect();
-        setMarquee(null);
-        return;
-      }
-      const wrapper = d.wrapperRef.current;
-      if (wrapper) {
-        const rect = wrapper.getBoundingClientRect();
-        // Wrapper has `transform: scale(z) translate(ox, oy)` with
-        // origin: center. getBoundingClientRect returns the
-        // post-transform box, which ALREADY accounts for the
-        // translate. Working through the matrix:
-        //   screen.x = rect.left + z * cx
-        // so the inverse is (screen.x - rect.left) / z (no extra
-        // `- ox`). The old version subtracted the offset on top of
-        // the rect that already had it baked in, throwing
-        // intersection bounds off by the pan amount and making the
-        // marquee silently miss every element on a panned canvas.
-        // Marquee start + current are two screen points; convert both with the
-        // shared transform (same one Canvas.tsx's pointer handlers use), then
-        // take their bounding box.
-        const start = pointerToCanvas(m.startX, m.startY, rect, d.viewportZoom);
-        const current = pointerToCanvas(m.currentX, m.currentY, rect, d.viewportZoom);
-        const minX = Math.min(start.x, current.x);
-        const maxX = Math.max(start.x, current.x);
-        const minY = Math.min(start.y, current.y);
-        const maxY = Math.max(start.y, current.y);
-        const hits = new Set<string>();
-        // Index once up front: resolving each arrow's endpoints inside
-        // the element loop would otherwise be O(elements^2) per sweep.
-        const byId = buildElementIndex(d.elements);
-        for (const el of d.elements) {
-          if (el.type === 'arrow') {
-            // Arrow AABB: bounds of the (from, to) segment. The whole
-            // bbox must sit INSIDE the marquee (containment), matching
-            // the boxed-element rule below so a partial sweep doesn't
-            // grab an arrow it only clipped.
-            const from = endpointPosition(el.from, byId);
-            const to = endpointPosition(el.to, byId);
-            const aMinX = Math.min(from.x, to.x);
-            const aMaxX = Math.max(from.x, to.x);
-            const aMinY = Math.min(from.y, to.y);
-            const aMaxY = Math.max(from.y, to.y);
-            if (aMinX >= minX && aMaxX <= maxX && aMinY >= minY && aMaxY <= maxY) {
-              hits.add(el.id);
-            }
-            continue;
-          }
-          if (!isBoxed(el)) continue;
-          // Containment, not intersection: the element must be FULLY
-          // enclosed by the marquee to be selected (the user has to
-          // sweep right over it, not just clip an edge). A rotated element
-          // is judged by its drawn (turned) corners, not its unrotated box.
-          const b = drawnBounds(el);
-          if (b.x >= minX && b.x + b.width <= maxX && b.y >= minY && b.y + b.height <= maxY) {
-            hits.add(el.id);
-          }
-        }
-        d.onSelectMarquee(hits);
-      }
+      // A site has nothing to sweep up: a sweep of any size, like a plain press, lets go of the selection.
+      depsRef.current.onDeselect();
       setMarquee(null);
     };
     // Taken back by the system (`pointercancel`): the marquee ends there and the selection stays as it was.
@@ -393,6 +297,5 @@ export function useCanvasPanAndMarquee(deps: Deps): Api {
     marqueeStore,
     setMarquee,
     spaceHeldRef,
-    spaceHeld,
   };
 }

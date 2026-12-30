@@ -26,40 +26,11 @@ Five markers, plus a **None** option that clears it:
   block, checklist and the rest) draw their own content, so they don't show a
   marker.
 
-## Managing markers
-
-A **Markers** category in the element menu's **Text** flyout, beside Typography
-and Alignment ([Canvas and palette](../008-canvas/canvas-and-palette.md)). Like
-the other Text categories it shows only once the shape has text, or while its
-text is being typed.
-
-Inside it: an illustrated tile per option (None + the five markers, each a glyph
-over its label) and a **Size** row (Scale / S / M / L) mirroring the Text-size
-control. The Size row always renders, dimmed and inert until a marker is set
-([Menu flyouts must not resize under the pointer](../004-interface-design/flyout-height-stability.md)).
-Hovering a tile or a size previews it on the canvas; a click commits. Shapes
-only; not offered for arrows / text / images / tables, nor on a shape kind where
-a marker would never show (`isSelfDrawingShape` in `@livesites/design`): the
-self-drawing kinds, which have no label. The same
-reasoning, and the same list, as the Text alignment gate. The multi-selection
-menu offers markers too, for every marker-capable shape in the selection with
-text.
-
 ## Implementation notes
 
 - Data model: `ShapeElement.marker?: ShapeMarker` and
   `ShapeElement.markerSize?: TextSize` (`../packages/model-core/src/shape-marker.ts`
   defines the `ShapeMarker` union + `SHAPE_MARKERS` order).
-- The glyph is one component, `ShapeMarkerGlyph` (`../packages/workbench/src/components/canvas/ShapeMarker.tsx`),
-  shared by the canvas renderer and the context-menu tiles; the circles carry a
-  fixed fill, the checkbox tints with the element's text colour.
-- Rendering reuses the shape's icon+label flex layout (`ShapeInlineIconLayout`
-  in `apps/live/components/canvas/shape-inline-icon-layout.tsx`), generalised to draw an optional marker left of the
-  label with or without an inline icon.
-- Setters `setMarkerSelected` / `setMarkerSizeSelected` in
-  `apps/live/hooks/canvas/useShapeStyleSetters.ts` (exposed through `useElementStyle.ts`)
-  and the menu's `commitMarker` / `commitMarkerSize` (`useStylePreview.ts`) apply to
-  the selected shape(s) in one history step.
 - Telemetry ([Telemetry + public transparency dashboard](../017-telemetry/telemetry.md)): `track('Element', 'Changed', 'Marker' | 'MarkerSize')`.
 - Every export and preview (SVG, PNG, PDF, thumbnails, live images) draws the marker where the canvas does:
   `inlineIconLayout` in `../packages/element-model/src/svg-render-inline-icon.ts` lays out the icon, marker and label as

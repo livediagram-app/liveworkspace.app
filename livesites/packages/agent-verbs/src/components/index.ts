@@ -8,7 +8,6 @@ export {
   storeComponent,
   storedButNotPlaced,
   type ComponentStored,
-  type ComponentSummary,
 } from './calls';
 export {
   elementChangeOperations,

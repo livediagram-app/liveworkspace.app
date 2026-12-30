@@ -95,7 +95,7 @@ export function iconWeightPx(w: IconWeight | undefined): number;
 - Copy: row label "Weight"; tiles "Thin", "Regular", "Bold".
 - Hover previews the weight live, as the Size row does.
 - Menu icons: `MENU_ICON_PX = 14` (rows, section headers, tiles) and `QUICK_ACTION_ICON_PX = 16` (icon-only buttons), exported from `../packages/workbench/src/components/palette/context-menu-icons.tsx`; every menu glyph module sizes to them.
-- Contact sheet: `pnpm icons:sheet` renders every exported `*Icon` / `*Glyph` of the editor's icon modules and `@livesites/ui`, plus every palette tile, at 1x and 4x into `$ICON_SHEET_DIR` (default `/tmp/icon-sheet`), then screenshots each page (dark, 2x) (`apps/live/scripts/icon-sheet/`).
+- Contact sheet: `pnpm icons:sheet` renders every exported `*Icon` / `*Glyph` of the editor's icon modules and `@livesites/ui`, plus the Concept glyphs, at 1x and 4x into `$ICON_SHEET_DIR` (default `/tmp/icon-sheet`), then screenshots each page (dark, 2x) (`apps/live/scripts/icon-sheet/`).
 
 ## Accessibility
 
@@ -126,13 +126,11 @@ export function iconWeightPx(w: IconWeight | undefined): number;
 | Icon weight default + map         | `icon-weight.test.ts`                                                                                                 |
 | Export honours weight             | `svg-render.test.ts`                                                                                                  |
 | Weight UI                         | the Settings dialog's unit tests: regular by default, set Bold                                                        |
-| Weight on elements                | `style-presets.test.ts` (`applyIconWeightToEl`), `format-painter.test.ts`                                             |
 | Furniture silhouettes distinct    | `icon-catalog.test.ts`: no two ids share prims                                                                        |
 | No same-provider tech glyph dupes | `tech-icon-catalog.test.ts`                                                                                           |
 | No raw svg outside homes          | `liveworkspace/no-raw-icon-svg` with `RAW_ICON_SVG` (literal width 8–24px), `raw-svg.test.ts`                         |
 | Tech tiles centred                | `tech-centring.test.ts` (32px tile; rotated-orbit glyphs named in `CENTRED_BY_CONSTRUCTION`)                          |
 | Menu icons: one step, centred     | `context-menu-icons.test.tsx` (`MENU_ICON_PX` 14, `QUICK_ACTION_ICON_PX` 16; `ASYMMETRIC` exceptions)                 |
-| Palette tile step                 | `palette-tile-defs.test.tsx` (`TILE_GLYPH_PX` 18)                                                                     |
 | Settings glyphs centred           | `settings-icons.test.tsx`                                                                                             |
 | Contact sheet drift               | `pnpm icons:sheet` (on-demand review sheets)                                                                          |
 

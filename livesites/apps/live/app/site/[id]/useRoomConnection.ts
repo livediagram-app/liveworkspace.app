@@ -21,7 +21,6 @@ import { migrateRoomOp } from './room-op-migrate';
 import { roomOpIsWellFormed } from './room-op-shape';
 import { presenceRows, syncRoomPresence } from '@liveworkspace/workbench/lib/room-presence';
 import { debugLog } from '@liveworkspace/workbench/lib/debug-log';
-import { prunePeerDragPreviews } from '@/hooks/collab/peer-drag-previews';
 import { joinRefusedBecauseTrashed } from './room-refusal';
 import { receiveRoomOp } from './room-op-receive';
 import type { RoomConnectionOptions } from './useRoomConnection.types';
@@ -31,11 +30,14 @@ import {
   flushPreRoomOutbox,
 } from '@liveworkspace/workbench/lib/pre-room-outbox';
 
+// The shared room code also carries laser trails and live drags, which a site has none of.
+const nothingToUpdate = () => {};
+
 // Realtime room: one WebSocket per site, opened for every site saved on
 // the server (docs/specs/024-agents/agent-changesets.md "Rooms for personal sites"). Lifted out of editor-page.tsx verbatim: the
 // presence reconciliation (unique-colour, idle seeding, leaver cleanup)
 // and the onOp application (tab / site-meta / select / cursor /
-// laser / tab-focus / log / share-revoked) are unchanged. All the state
+// tab-focus / log / share-revoked) are unchanged. All the state
 // it drives lives in the page and is passed in; the deps array stays
 // [hydrated, siteId, siteServerStored] (a name/colour change must not
 // reconnect), so the exhaustive-deps disable rides along.
@@ -59,10 +61,8 @@ export function useRoomConnection(opts: RoomConnectionOptions) {
     preRoomOutbox,
     setLivePresence,
     setLiveAgents,
-    setRemoteSelections,
     setRemoteCursors,
     setRemoteTabFocus,
-    setRemoteLaserTrails,
     setSelfParticipant,
     receiveSelectionReleased,
     setFollowerIds,
@@ -100,8 +100,6 @@ export function useRoomConnection(opts: RoomConnectionOptions) {
   // room, which updates the roster in place, so everyone already here sees it live (Work Tracker 1221).
   useAnnounceSelf(selfForRoom(), () => roomRef.current?.updateSelf(selfForRoom()));
   const announceAdderKey = useEffectEvent((key: string | null) => onAdderKey?.(key));
-  // Each peer's server-verified role by presence id, refreshed with every presence list.
-  const roleByPresenceRef = useRef<Map<string, string | undefined>>(new Map());
   const roomReadFollowing = useEffectEvent(() => readFollowing());
   const roomFollowers = useEffectEvent((ids: string[]) => setFollowerIds(ids));
 
@@ -127,11 +125,6 @@ export function useRoomConnection(opts: RoomConnectionOptions) {
         joinedRef.current = true;
         roomJoined();
       }
-      // Each peer's server-verified role, read when their drag preview arrives: only an editor's is
-      // drawn (docs/specs/008-canvas/drag-preview.md).
-      roleByPresenceRef.current = new Map(participants.map((p) => [p.id, p.role] as const));
-      // Who may author a reveal, by name and colour (liveworkspace/docs/specs/011-workbench/peer-activity.md).
-      opts.receivePeers?.(participants, opts.selfParticipantRef.current.id);
       setLivePresence(presenceRows(participants, lastSeenRef.current, now, isProfilePictureUrl));
       // Each arrival seeded, the colour a later joiner yields, and what goes with whoever left
       // (@liveworkspace/workbench/lib/room-presence).
@@ -142,9 +135,9 @@ export function useRoomConnection(opts: RoomConnectionOptions) {
         self: () => selfParticipantRef.current,
         nextFreeColor,
         takeColour: (color) => setSelfParticipant((prev) => ({ ...prev, color })),
-        prunePeerDragPreviews,
+        prunePeerDragPreviews: nothingToUpdate,
         setRemoteTabFocus,
-        setRemoteSelections,
+        setRemoteSelections: nothingToUpdate,
         setRemoteCursors,
       });
     },
@@ -156,7 +149,7 @@ export function useRoomConnection(opts: RoomConnectionOptions) {
       op: Parameters<NonNullable<RoomHandlers['onOp']>>[1],
       presence: PresenceCoalescer,
       // What each kind does lives in room-op-receive.ts.
-    ) => receiveRoomOp(from, op, presence, opts, roleByPresenceRef),
+    ) => receiveRoomOp(from, op, presence, opts),
   );
 
   const roomSelectionReleased = useEffectEvent(
@@ -213,17 +206,15 @@ export function useRoomConnection(opts: RoomConnectionOptions) {
       // when we transition back to private (revoke share / leave team).
       setLivePresence([]);
       setLiveAgents([]);
-      setRemoteSelections(new Map());
-      prunePeerDragPreviews(new Set());
       return;
     }
     joinedRef.current = false;
-    // Batched cursor / laser presence, committed one Map update
+    // Batched cursor presence, committed one Map update
     // per animation frame instead of one per packet: see the coalescer.
     // Created per effect run, so a reconnect starts with empty buffers.
     const presence = createPresenceCoalescer({
       setRemoteCursors,
-      setRemoteLaserTrails,
+      setRemoteLaserTrails: nothingToUpdate,
     });
 
     const handlers: RoomHandlers = {
@@ -304,8 +295,6 @@ export function useRoomConnection(opts: RoomConnectionOptions) {
     preRoomOutbox,
     setLivePresence,
     setLiveAgents,
-    setRemoteSelections,
     setRemoteCursors,
-    setRemoteLaserTrails,
   ]);
 }

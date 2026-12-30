@@ -12,8 +12,8 @@ import {
 import { estimateTokens, type ViewResult } from './budget';
 import { LABEL_CUT_CHARS } from './constants';
 import { contentSummaryOf } from './content-summary';
-import { textField } from './fields';
-import { ELLIPSIS, jsonString, plural } from './text';
+import { textField } from '@liveworkspace/document-views/fields';
+import { ELLIPSIS, jsonString, plural } from '@liveworkspace/document-views/text';
 
 type ComponentsOptions = { budget?: number; door?: ViewDoor };
 type SiteItem = { id: string; name: string };

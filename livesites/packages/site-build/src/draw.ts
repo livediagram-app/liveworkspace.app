@@ -2,7 +2,13 @@
 // pictures served from the site's own address, links that run code dropped, its inline styles moved into rules, and
 // what its checks find. Pure.
 
-import { articlesForPostPage, type Site, type SitePage } from '@livesites/design/site';
+import {
+  articlesForPostPage,
+  SITE_FOOTER,
+  SITE_HEADER,
+  type Site,
+  type SitePage,
+} from '@livesites/design/site';
 import { checkLinksAndHeadings, pageWords, UNSAFE_HREF } from './checks/pages';
 import { connectedKindsOn, type DrawTarget } from './connected/plan';
 import { hoistInlineStyles } from './css';
@@ -13,9 +19,6 @@ import { preloadLink, rewritePictures, type PictureUse } from './pictures';
 import { elementRanges, sectionRanges } from './tree';
 import { rewriteVideos } from './videos';
 import type { BuildInput, BuildProblem, PageWeight } from './types';
-
-const SITE_HEADER = '@header';
-const SITE_FOOTER = '@footer';
 
 export type DrawnPage = {
   page: SitePage;

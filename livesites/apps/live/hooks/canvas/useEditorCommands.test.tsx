@@ -1,8 +1,6 @@
 // @vitest-environment jsdom
 
 import { renderHook } from '@testing-library/react';
-import type { ReactNode } from 'react';
-import { act } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 
 // The search panel's command palette (docs/specs/007-editor/command-palette.md): the catalogue follows
@@ -20,19 +18,8 @@ vi.mock('@liveworkspace/workbench/hooks/ui/useIsMobileViewport', () => ({
 vi.mock('@/lib/telemetry', () => ({ track: vi.fn() }));
 
 const { useEditorCommands } = await import('./useEditorCommands');
-const { createSelectionStore } = await import('@liveworkspace/workbench/lib/selection-store');
-const { SelectionStoreProvider } =
-  await import('@liveworkspace/workbench/hooks/canvas/useSelectionStore');
 
-// The commands read the selection from the store while search is open.
-let store = createSelectionStore();
-const wrapper = ({ children }: { children: ReactNode }) => (
-  <SelectionStoreProvider store={store}>{children}</SelectionStoreProvider>
-);
-const run = (open = true) => {
-  store = createSelectionStore();
-  return renderHook(() => useEditorCommands(open), { wrapper });
-};
+const run = () => renderHook(() => useEditorCommands());
 
 function editor(over: Record<string, unknown> = {}) {
   return {
@@ -42,12 +29,9 @@ function editor(over: Record<string, unknown> = {}) {
     canShareSite: true,
     siteId: 'd1',
     activeTab: { id: 't1', elements: [] },
-    editorMode: { mode: 'diagram', setMode: vi.fn(), canSwitch: true },
     canUndo: true,
     canRedo: false,
     zenMode: false,
-    canvasTool: 'select',
-    photoImportAvailable: false,
     undo: vi.fn(),
     redo: vi.fn(),
     ...over,
@@ -57,30 +41,6 @@ function editor(over: Record<string, unknown> = {}) {
 const ids = (items: { id: string }[] | undefined) => (items ?? []).map((i) => i.id);
 
 describe('useEditorCommands', () => {
-  it('offers the selection commands once something is selected, while search is open', () => {
-    ctx = editor();
-    const { result } = run();
-    expect(ids(result.current.commandItems)).not.toContain('delete');
-    act(() => store.setMultiSelectedIds(new Set(['a', 'b'])));
-    expect(ids(result.current.commandItems)).toContain('delete');
-  });
-
-  it('does not follow the selection while search is closed', () => {
-    ctx = editor();
-    let renders = 0;
-    store = createSelectionStore();
-    renderHook(
-      () => {
-        renders += 1;
-        return useEditorCommands(false);
-      },
-      { wrapper },
-    );
-    const before = renders;
-    act(() => store.setSelectedId('a'));
-    expect(renders).toBe(before);
-  });
-
   it('offers Undo only while there is something to undo', () => {
     ctx = editor();
     const { result, rerender } = run();

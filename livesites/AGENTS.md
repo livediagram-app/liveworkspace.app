@@ -220,7 +220,6 @@ packages/
   design/       # the site's data model (Tab, Element types + element helpers) over @liveworkspace/model-core
   site-build/   # the static build: a site snapshot and its connected content in, a published site's files out (pure)
   templates/      # template catalogue + pure element builders (editor template starts + MCP)
-  template-previews/ # per-template preview SVGs (editor template starts + marketing template gallery)
   help-registry/  # livesites's slice of the one help catalogue (@liveworkspace/help-registry), for the editor's search, CLI and MCP
   site-views/ # read-only text views of a tab (outline, pages, layout, ...) for agents and scripts
   api-schema/     # this product's wire-format DTOs the api worker emits + the live editor consumes, over @liveworkspace/api-schema

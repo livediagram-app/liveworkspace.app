@@ -1,7 +1,7 @@
 // The Undo and redo card art: a logo page with its mark and wordmark. Your mark layer is dragged off
 // centre and undone back to where it was; the wordmark a teammate is editing stays as they left it,
 // because undo rewinds only your own edits. Moves on the shared 6s fa-b-* loop
-// (app/feature-art/features.css); under reduced motion it shows the undone artboard.
+// (@liveworkspace/marketing-site css/feature-art/features.css); under reduced motion it shows the undone artboard.
 
 import {
   Pointer,

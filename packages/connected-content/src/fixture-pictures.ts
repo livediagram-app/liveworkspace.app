@@ -71,8 +71,6 @@ const SCENES: Readonly<Record<string, Scene>> = {
   },
 };
 
-export const FIXTURE_PICTURE_IDS: readonly string[] = Object.keys(SCENES);
-
 /** A fixed picture's size, for the fixtures' elements. */
 export const fixturePictureSize = (id: string) => {
   const s = SCENES[id];

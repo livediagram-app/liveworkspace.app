@@ -2,7 +2,7 @@ import { pageMetadata } from '@livedocuments/ui';
 import { TemplatesHub } from '@liveworkspace/marketing-site/components/TemplatesHub';
 import { templatesHubTitle } from '@liveworkspace/marketing-site/lib/template-pages';
 
-import { Breadcrumb } from '@/components/Breadcrumb';
+import { Breadcrumb } from '@liveworkspace/marketing-site/components/Breadcrumb';
 import { BreadcrumbJsonLd } from '@/components/BreadcrumbJsonLd';
 import { Footer } from '@/components/Footer';
 import { Header } from '@/components/Header';

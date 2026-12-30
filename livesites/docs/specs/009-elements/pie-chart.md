@@ -2,7 +2,7 @@
 
 Data charts are elements whose marks are sized by value, in a categorical
 palette, with an optional legend. The palette holds them in its own top-level **Data**
-category ([Palette top-level categories and bands](../010-palette/palette-top-level-categories.md)):
+category (Palette top-level categories and bands):
 **Pie**, **Column**, and **Line**, built so more chart kinds slot in beside them. Each draws as one of seven
 **chart types** (Chart types, below): Column, Bar, Line, Area, Scatter, Pie and Doughnut. They share the
 animation set, legend toggle, and context-menu categories; pie + bar also share
@@ -16,17 +16,6 @@ the same 1-D data model, while the line chart carries a 2-D dataset (see Model).
   chart type from its menu's **Chart Type** section. Each is a row with a one-line blurb
   ("Proportions of a whole", "A trend over time") rather than a caption tile:
   the picture names the chart, not the job it does.
-- A **Data** context-menu category edits the chart. Pie / bar edit inline: one
-  row per datum: a recolourable swatch (opening the
-  [colour picker](../004-interface-design/colour-picker.md) in a popover), a **label**, and a **value**, plus
-  add / remove. The line chart's 2-D grid is too wide for the narrow menu, so
-  the category instead **summarises the series** (a colour dot + name) and an
-  **Edit Data** button opens a **modal** (`LineDataDialog`): a row per category,
-  a column per series, add / remove either axis, and an **Import CSV** button
-  (header row = series names, first column = category labels). The chart +
-  legend redraw live from the data.
-- Hovering a mark (slice / bar / line point) shows a readout with its label +
-  value (a sum's rounding noise left off: 0.3, never 0.30000000000000004), regardless of the legend toggle.
 - A **Chart** context-menu category holds display options: a **Legend**
   placement picker: **Off / Top / Left / Right / Below** (glyph-over-label
   tiles). Picking a side both turns the legend on and positions it (setting
@@ -42,12 +31,6 @@ the same 1-D data model, while the line chart carries a 2-D dataset (see Model).
   column on the side, or wraps in a centred row on top/bottom. A name longer than the strip is cut with an
   ellipsis inside it, on the canvas and in an export alike, so a long name never runs past the chart. A key with more names than its strip
   holds is cut to the strip in both.
-- Under the placement tiles (while the legend is on), **Text Size** (the one
-  [Text Size](../004-interface-design/fonts.md#text-size) slider, 6 to 48 px, without Scale) sets the
-  key's row size. It writes the element's ordinary `textSize` (a chart has no label, so the Text
-  flyout never offers it) and reads through `legendFontPx` (`label-font.ts`): a px is itself, and
-  the presets earlier charts carry read 11 / 14 / 18px, with Medium the default. A key is not a name, so it has its own scale rather than
-  the label one. An absent `textSize` reads as Medium.
 - Under the legend, **Show Values** (`chartValues`, off by default, so a chart made before it draws as it did) prints
   each mark's number on the chart: above a column, after a bar, above each point of a line, area or scatter series, and
   inside a pie's or doughnut's wedge, as typed (a count is never guessed to be a percentage). A column chart with values also
@@ -89,10 +72,6 @@ ChartAxis`); a series on the right shows "(right)" after its name in the Data su
 - A chart drops at its own default (260 x 220; a line chart 300 x 240), which fits this canvas. (The products with slide and
   infographic pages size a chart dropped on one for the page,
   `../packages/element-model/src/chart-drop-size.ts`.)
-- It's a normal boxed element otherwise (move / resize / select / lock),
-  but the **Colours / Border** context-menu categories are hidden: a
-  chart styles per-datum via its Data category, not as one filled box. Its
-  **Presets** grid holds the chart palettes (see Chart palettes).
 
 ## Chart types
 
@@ -128,13 +107,6 @@ Chart" and a screen reader hears "Column chart", as the palette's tile says, nev
   an x-axis running from the least to the greatest (widened by 1 when they are all equal or only a rounding apart), labelled at five evenly
   spaced values; otherwise the categories are evenly spaced, as Line's are, and labelled as Line's. Its readout reads
   `x · series: y`.
-- **The Chart Type section** opens first in the chart's Tools flyout, closed until opened (as every section is): a
-  grid of seven tiles, each the type's glyph over its name, the chart's own type pressed. Hovering a tile previews
-  nothing; picking one changes the chart, one undo step, `Element · Changed · ChartType`.
-- **Changing type** keeps the chart's size, style, palette, legend and animation. Within a kind it only sets
-  `chartVariant`. Across kinds it moves the data: a pie or bar chart's slices become one series named **Series 1**
-  over their labels (their colours dropped, so the series takes the palette's first), and a line chart's first
-  series becomes the slices over its categories (below zero read as zero on a pie).
 - Who may: as every other chart change, someone who may edit the canvas (an Editor); a Participant and a Viewer get
   no Chart Type section.
 
@@ -209,26 +181,6 @@ groups all three (they're all in `isSelfDrawingShape` too).
   export's sans default, never bare: a standalone viewer drew bare text in its serif default.
   The types + constants + `isPieShape` / `isBarShape` / `isLineShape` /
   `isChartShape` live in `@livesites/design` (`../packages/element-model/src/data-shapes.ts`).
-- Rendered by `PieChartView` / `BarChartView` / `LineChartView`: SVG marks in the
-  default palette or a per-mark colour, with a `ChartLegend`; the mark group
-  carries the `lvd-pie-*` animation (CSS in `apps/live/app/canvas-motion.css`,
-  reduced-motion-safe), the axes / labels stay still. `element-variant.ts` gives
-  them a borderless wrapper. The shared layout `chartFrame` lives in
-  `../packages/element-model/src/chart-frame.ts` (re-exported from `apps/live/lib/chart.ts`,
-  which holds `chartAnim`); the frame, readout and legend are drawn by
-  `ChartSurface`; hover wiring in `useChartHover` + `ChartReadout`.
-- CSV import (line): `parseCsvLineData` in `apps/live/lib/csv.ts` (quoted-field
-  aware) turns a pasted/uploaded CSV into categories + series. The separator is whichever of `,`, `;` and tab the
-  header row uses most (a comma on a tie), so a spreadsheet saved where `;` separates (and `,` is the decimal point)
-  or as tab-separated text imports rather than reading as one column and doing nothing. A value reads as the number a
-  spreadsheet wrote it as: a thousands separator (`"1,234"`, or `1.234,5` and `1.234` in a `;` file), a currency
-  sign before or after the number (`$10`, `10 €`; `$`, `€`, `£`, `¥`) and a trailing `%` are formatting, not a reason
-  to read 0. A comma that cannot be a thousands separator is a decimal point in any file (`12,5`, `0,125`), and lakhs (`1,23,456`) read whole; `1,234`
-  is 1234, but 1.234 in a `;` file. Anything else non-numeric reads 0.
-- Setters in `useChartSetters.ts`, exposed through `useElementStyle.ts`: `setPieDataSelected(slices)` (pie / bar),
-  `setLineDataSelected(categories, series)` (line), + `setChartLegendSelected` /
-  `setChartLegendPositionSelected` / `setPieAnim*Selected`, all gated to chart
-  shapes.
 - Telemetry ([Telemetry + public transparency dashboard](../017-telemetry/telemetry.md)): `track('Element', 'Added', 'Pie-chart' | 'Bar-chart' |
 'Line-chart')` on create, `track('Element', 'Changed', 'ChartData' | 'LineData'
 | 'ChartAnim' | 'ChartLegend' | 'ChartType')` on edits.
@@ -246,21 +198,9 @@ its numbers come from the sheet. It works as livedocuments' linked charts do, fr
 `@liveworkspace/workbench` (`components/sheet-links/`); the platform's side (the range read, the door, the change
 signal) is [liveworkspace sheet-sources.md](../../../../liveworkspace/docs/specs/004-index/sheet-sources.md).
 
-- **Link to Sheet.** An Editor's chart Data section offers **Link to Sheet…** under its rows: a dialog to pick a plan
-  (the person's liveplanner plans, most recent first, with a search), one of its Sheets, and a range typed as in a
-  spreadsheet (`B2:E9`, prefilled with the sheet's filled extent). A preview shows what the chart will draw (its
-  categories and the series it draws, or why it cannot: "That is not a range."). A pie, doughnut, column or bar draws the first series
-  alone, so its preview shows that column and says the rest are left out ("A column chart draws the first series.");
-  a line, area or scatter shows every series it draws (Work Tracker 1212). **Link** writes the read onto the chart (its
-  slices, or its categories and series, keeping colours and the right axis by position) with the source, as one undo step. The dialog
-  notes that the values are saved in the site, so people who can't open the plan still see them.
 - **The source** (`chartSheetSource`, `@liveworkspace/element-model/chart-sheet-source`) names the plan, the sheet and
   the range by stable row and column ids (so rows inserted inside it are read, and moves are followed), with the
   plan's and sheet's names, the range as A1 text and when it was last read (`readAt`).
-- **Linked to.** A linked chart shows a quiet line below its bottom edge, left-aligned (sliding left to stay on screen near the window's right edge) and clear of the selection handles, while it is hovered or selected, at one
-  size on screen whatever the zoom: a sheet glyph, then "Linked to <plan> · updated 2 min ago". The Sheet row in its
-  Data section says the same, with the sheet and range under it ("Costs · B2:E9"), and offers an Editor **Update**
-  (read again now), **Change…** and **Unlink**.
 - **The first read waits for sign-in.** The first read of each range goes out once sign-in has answered and the
   design has loaded, and carries the site's grant, so it is read with the person's own access (never an
   anonymous read first) and the plan counts the site as watching from that first read: the first change to the
@@ -276,9 +216,6 @@ signal) is [liveworkspace sheet-sources.md](../../../../liveworkspace/docs/specs
   - when the read fails (offline, the plan's app down) the line says "Couldn't update" and Update tries again.
 - **A site saved Offline** has no room, so no change signal reaches it: its linked charts are read on
   open, on a tab change and on Update, each with the person's own access, and draw the saved values when offline.
-- **While linked**, the Sheet row takes the place of the slice and series rows ("These numbers come from the
-  sheet."): the next read would overwrite a hand edit. Chart type, palette, legend, values, axis and animation stay the
-  Editor's.
 - **The range breaks** when a corner row or column is deleted: the chart keeps its values, and the line says "The
   linked range is gone" with **Change…** to pick it again. Update is not offered then: a read of a range that is gone
   is refused again (Work Tracker 1212).
@@ -305,12 +242,6 @@ A chart, and a table, can take its numbers from more of a liveplanner plan than 
 platform's [live-data.md](../../../../liveworkspace/docs/specs/004-index/live-data.md) sets the sources, the reads and
 the bounds; this site's side is the shared workbench copy above.
 
-- **From a Plan.** The Data section's **From a Plan…** (it was Link to Sheet) opens the dialog: a plan, then
-  **Sheet Range**, **Board Counts** (cards per column, label, assignee or priority, filtered by priority, label,
-  assignee and card type) or **Dashboard Metric**, a preview, and **Series** chips that say which of the read's series
-  feed the element, in order.
-- **The live mark.** A small live dot and, on hover or selection, "Live from <plan> · updated 2 min ago". The Data
-  section adds **Open Plan** (the plan in liveplanner, in a new tab) and **Freeze**.
 - **Freeze** keeps the numbers and stops reading ("Frozen · as of 12 Nov"); **Unfreeze** reads again. Both are one
   undo step.
 - **Tables.** A table's Data section offers the same **From a Plan…**. Linked, its cells are the read (a header row,
@@ -343,11 +274,6 @@ point is the shape of the data), **Contrast** (maximally separated hues, for the
 chart read from the back of a room). A palette's first two colours, the two largest slices or the first two series, stay plainly apart (a
 CIELAB ΔE of 15 or more), so even Forest's dark run starts green-900 then green-700.
 
-They are the chart's **Presets** grid ([Style presets](../010-palette/style-presets.md)): a chart styles per slice from
-its Data category, so a "look" for it is the ramp, not a fill and a border. The
-grid's reset clears the palette, which is the one preset grid with something
-real to reset to: following the theme again.
-
 ## Legend
 
 A `legend` shape: a card of colour-coded rows, a dot and a label each, in the
@@ -374,20 +300,3 @@ match it. The dot and row pitch scale with it.
 Self-drawing (`isSelfDrawingShape`), so no centred label editing, and its wrapper
 paints no box; `LegendView` draws the card from the element's fill + stroke, and
 `svgLegendShape` draws the same thing for exports and thumbnails.
-
-## Element tour
-
-The **Chart tour** is on the footer's Learn button (**Start Chart Tour**) while an Editor has a data chart (any of the seven chart types) selected, on an unlocked element, and walks through it on the element
-itself ([Element tours](../007-editor/element-tours.md) "The Chart tour").
-
-## The Chart Data and Legend dialogs
-
-A pie, column or bar chart's rows are edited in the **Chart Data** dialog, not in the menu: the Data category
-lists each row's colour, label and value and has **Edit Data**, which opens it (a line chart's Edit Data opens its
-grid, as before). Per row the dialog has the colour, the label, the value and a remove button, then Add Slice.
-
-A legend's rows are edited in the **Legend** dialog, opened by the menu's **Legend** row: a colour, a word and a
-remove button per row, then Add Row. Its text size and palette stay in the menu's **Legend Style** category.
-
-Both are centred modals, bottom sheets on a phone, under the dialog hero header; each change saves as it is made,
-and rows slide in and out ([Motion](../004-interface-design/motion.md) "Rows that come and go").

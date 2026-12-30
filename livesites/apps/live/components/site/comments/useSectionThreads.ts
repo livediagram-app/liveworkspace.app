@@ -4,7 +4,7 @@
 // brought into view with the section near the top, and the popover beside the section's pin.
 import { useCallback, useMemo } from 'react';
 import {
-  isChromeSection,
+  isChromeSlot,
   sectionAnchorOf,
   sectionThreadHosts,
   type Breakpoint,
@@ -38,7 +38,7 @@ export function threadPlace(
   const section = site.sections.find((s) => s.id === sectionId);
   const first = site.pages[0]?.id ?? null;
   let pageId: string | null;
-  if (section && !isChromeSection(section)) pageId = section.pageId;
+  if (section && !isChromeSlot(section.pageId)) pageId = section.pageId;
   else if (section) pageId = ask.pageId ?? now.pageId ?? first;
   else if (host) {
     // Detached: its page, while the site still has it.

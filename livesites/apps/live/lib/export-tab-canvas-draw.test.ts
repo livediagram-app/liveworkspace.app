@@ -72,7 +72,7 @@ describe('drawBoxed', () => {
     expect(texts.join('')).toBe('Supercalifragilisticexpialidocious');
   });
 
-  // docs/specs/007-editor/wireframe-pages.md "The Inspect panel": a borderless button exports with no line round it.
+  // A borderless button exports with no line round it.
   it('strokes a shape with a border and never one without', () => {
     const count = (el: BoxedElement) => {
       let strokes = 0;

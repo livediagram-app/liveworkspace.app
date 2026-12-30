@@ -1,3 +1,5 @@
+> **Not in livesites's editor.** A site's pages are the site's own ([Site model](../030-site/site-model.md)), not sheets on the canvas, so the editor has no page panel, layouts or backgrounds. The page model stays for the api, the agents' tools and the exports. See [Not in livesites](../002-project-scope/not-in-livesites.md).
+
 # Pages
 
 livesites has one editor mode, **Pages**: every tab is laid out as **pages**, sheets on the
@@ -67,20 +69,11 @@ page is and offers; this section is the basics.
   page re-fits it. Where the Toolbar strip lies over
   the canvas's top edge, the page centres in the band below it
   (`computeFitBelow`).
-- **Only the pages are drawn on.** A draw, tap-to-place or double-click-to-add
-  that starts off every page is ignored (`pressIsOffPage`); elements already on
-  the canvas still move freely, on or off the pages.
 - **Elements are cut off at the page edges.** Whatever part of an element hangs
   off a page is hidden and cannot be pressed, as if the pages were the only
   paper (`PageClip`, a layer clipped to the pages that holds the
   element views). The selection handles are drawn above it, so an element
   hanging off a page still shows all of them.
-- **The sheets are a view, never elements.** They take no pointer events (a
-  press on one is a press on the empty canvas). Thumbnails see the tab's own
-  backdrop and the elements whole; the Export dialog exports
-  the pages ("Export").
-- The sheets are `apps/live/components/canvas/CanvasPages.tsx`; the pages'
-  edits and the centring are `apps/live/hooks/editor/usePagesMode.ts`.
 
 ## Domain language
 
@@ -94,36 +87,6 @@ page is and offers; this section is the basics.
 | **page background** | What the sheet is painted with (`PageBackground`): a solid colour, a two-stop gradient or a picture under an overlay, plus a pattern.     |
 | **page layout**     | A ready-made arrangement of elements put onto one page (`PageLayoutId`), to start from and then edit.                                     |
 | **page panel**      | The page's settings, opened from the cog above its top-right corner.                                                                      |
-
-## Selecting on a page
-
-**Select All** (Cmd/Ctrl+A on the canvas) selects what is on the **page someone is on**: the page
-they last pressed on, went to (its label, the page navigator, Contents), added, or the one in view
-as the tab opened. Elements on other pages, and those off every page, are left out, as are hidden
-and locked layers' anywhere. With no page known yet it selects the whole tab, as in every other
-mode.
-
-## The palette's kind
-
-The palette has a **kind**, which is the tab's: a tab holds pages of one kind ("One kind a tab"),
-so its palette is known from the tab itself on the first paint, before any page is measured, and it
-never changes as someone moves from page to page. It is never shown and never chosen. Each kind is its own palette layout (`palette-layouts.ts`),
-offering what that page is made of and nothing it has no use for; within a kind every tile sits in
-one category (Popular, a pick from across them, aside).
-
-- **Design** (a blank page, its kind not chosen yet): Popular, Shapes,
-  Write, Concepts, Components (with the Devices row), Icons (with the stickers), Media, Data.
-- **Wireframe** (wireframe pages): **Components** and **Elements** first, in a band of their own
-  (a divider after Elements), then the rest without **Concepts** or Components' **Devices** row
-  ([Wireframe pages](wireframe-pages.md) "The Elements palette").
-
-The kind changes with the tab: going to a tab of another kind, or a blank first page taking its
-kind. A tab stored before the one-kind rule, holding pages of more than one kind, is the exception:
-its palette follows the page someone is on (see "Selecting on a page" for which page that is), as
-it did before. Taking the wireframe kind opens its own category, Elements. A change of kind moves: the new categories come in as a quick cascade, each rising
-and fading in a moment after the one before (160 ms each, the whole within the 250 ms chrome
-budget); nothing moves under reduced motion. Opening a site plays nothing: the palette arrives in
-its kind.
 
 ## Page kinds
 
@@ -176,15 +139,6 @@ the **+** beside a page adds it after that page; with no page here, after the la
 their content with them (as a moved page's does), it wears the background of the page it follows, and the view goes
 to it; one edit, one undo. An agent's `add` keeps its own placement.
 
-**A screen of another device**: on a wireframe tab a smaller button sits under the + (a grid, tooltip
-**Add a Screen of Another Device**). It opens **Choose a Device**: a compact list, a row per device
-(its miniature, name and screen size) under its family, the device last chosen in this browser ringed
-and focused. A press or Enter adds a wireframe page in that device; Up and Down (Home, End) move
-between the rows, Escape or an outside press closes. The list hangs beside the button (right of it
-while there is room, else left), level with it, scrolling inside the window when it cannot fit; on a
-phone it is a bottom sheet. The device is a wireframe page's shape, not its kind, so a tab of screens
-may hold phones, tablets and browsers together.
-
 A new wireframe page is the device of the page it is like (or the device chosen). A new page **carries over the
 background** of the page before it (the last page): its fill and pattern. It is the new page's own
 from then on.
@@ -202,44 +156,6 @@ lands the same: adding one, choosing the first page's kind, the template picker 
 template.
 
 A tab with no pages stored starts with one page, its kind unchosen.
-
-**The first page's choice**: while a tab's only page is unchosen and empty, it offers the wireframe inside itself,
-for someone who may edit: a card centred on the page, held at one screen size, **What Is This Page For?**, whose
-**Wireframe** card ("A page of the site, framed as a browser, laptop, tablet or phone.") turns to Choose a Device,
-and the device chosen turns the page into that device's screen (`kind: 'wireframe'`,
-[Wireframe pages](wireframe-pages.md); `FirstPageChoice`, `page-kind-cards.tsx`). One edit. Anything put on the page first (a layout, an element) keeps it a blank page: the
-offer goes while the page has content, and comes back if it is emptied while still unchosen. The
-empty page's layout invitation waits until the choice is made. Not offered in zen,
-nor on a second page (a page added from the + is of the tab's kind).
-
-## The page panel
-
-- Opens beside the page, to the right of its cog, so the sheet stays in view; where the window has
-  no room there, it opens under the cog. Screen-space, one size at any zoom; it scrolls when taller
-  than the window.
-- Top to bottom: on every unlocked page, **Show Me** and **Help** (its kind's article), Show Me running the page kind's
-  track of the [Pages tour](pages-tour.md) on this page; the **name** field (placeholder `Page n`, or `Untitled page` while there is one
-  page; renamed on Enter, on leaving the field, or on closing the panel), then its tabs: **Page**
-  alone on a blank page, **Device** alone on a wireframe page, with no tab switch (a wireframe page's Layout, Background and Tidy are the
-  buttons beside the cog, "Beside the cog" below); Page is there only while the page has a size or orientation to choose), then the action row (Split Into Pages on a Fit to Content page, Duplicate, Move left, Move right, Delete) as icon buttons
-  with tooltips. **Page** holds the **Size** tiles (each drawn to scale) and **Orientation**
-  (Portrait / Landscape, absent for a page with no orientation); **Background** holds the
-  **Background** swatches and the **Pattern** tiles. The cog opens it on its first tab. The tabs, and Portrait /
-  Landscape, are the shared
-  segmented control, its highlight sliding between the choices.
-- **Hover previews**: hovering (or focusing) a background swatch or pattern paints it on the page
-  at once; leaving the section puts the page back; a press commits.
-- **On a phone** (the mobile viewport) the panel is a **bottom sheet** (up to 60% of the screen,
-  swipe down or an outside press to close), the page above it; the layout invite in the title bar
-  shows its icon only.
-- Focus moves into the panel as it opens. One panel per page: pressing another page's cog opens
-  that page's panel afresh. It closes when its page goes or editing does (zen, a lock, a view
-  role), and never reopens on its own.
-- Closes on an outside press, **Escape** (focus returns to the cog; a typed name is kept), or a wheel over the canvas (a
-  pan or zoom would leave it stranded from its cog). After a move the panel follows its cog.
-
-"Template" stays the name of a whole-tab starting point
-([Templates](../008-canvas/canvas-and-palette.md)); what goes onto **one page** is a **layout**.
 
 ## A page
 
@@ -289,7 +205,6 @@ anything that named a deleted page can never find a new page under the old id.
     from content, so no other page can choose it. Choosing another size leaves it for good (its
     content re-fits as any size change does).
   - It has no orientation, like a square: no Portrait / Landscape choice and no turn.
-  - Its label is **Fit to Content**; its tile hint "Sized around the content it was made for".
 
 - A4 is at the CSS 96 px per inch; screen sizes are their own pixels.
 - **Changing size or orientation re-fits the page's content**: everything on the page before the
@@ -351,9 +266,6 @@ between categories changes nothing on the page.
   picker in a popover, with the Light and Dark rows), **Angle** (a slider, 0° to 355° in steps of
   5°, previewed while dragged, one edit on release) and **Swap** (exchanges From and To, one
   edit). The editor closes when another category or a preset is chosen.
-- **Previews**: hovering or focusing any colour (Solid, From, To) previews it on the page; a pick
-  is one edit. **Add a custom colour** (four coloured dots) opens the custom colour editor (no board warning). **Escape** in a From or To
-  popover closes the popover only, dropping its preview, and never the panel.
 - **Pattern**, over either: **None** (default), **Dots**, **Grid** or **Lines** (horizontal ruled
   lines), drawn faintly in the page's ink at 24 px pitch.
 - **Image**: a picture covering the page, under an overlay that keeps what is on it readable
@@ -528,8 +440,7 @@ press sets it (`Tab · Changed · PageBackgroundAnimated`).
   frame: every part where it stands as the page opens, never the bare gradient. The parts are
   described once (`motionParts`, `../packages/page-background/src/motion-parts.ts`), so the moving layer and the
   export draw the same ones; where each stands is its loop evaluated at its start
-  (`openingPose`, `page-motion-frame.ts`, which restates `app/motion-page.css`'s keyframes and
-  matches the browser's own first frame). The PNG and PDF paint it onto the page
+  (`openingPose`, `../packages/page-background/src/motion-frame.ts`). The PNG and PDF paint it onto the page
   (`paintMotionFrame`, `page-motion-canvas.ts`); the SVG embeds a picture of the gradient with the
   frame over it (a JPEG, 29 to 141 KiB for a 1920 x 1080 page, about a fiftieth of a see-through
   PNG). The picture is opaque, so it takes the fill's place, under the pattern (`pageExportFrame`'s
@@ -567,12 +478,6 @@ A wireframe page can be painted with a picture:
   ask for large ones (`size=large`): Openverse cannot render thumbnails for most of those, so every
   result drew broken. Everything else is the picker's search: the licences, no mature
   results, Load more, the loading, error and empty states, the footer credit.
-- **Hover previews**: hovering or focusing a result paints its Openverse thumbnail on the page
-  under the overlay a pick would get; leaving the results puts the page back. A press downloads
-  and stores the picture as the picker's pick does (into the gallery, or embedded in an
-  [Offline Mode](../006-site/offline-mode.md) design), with the same stages and failure
-  copy, then commits **one edit**: the fill with its credit and tone, and the overlay. An upload
-  commits the same way, with no credit.
 - **Fit**: the picture **covers** the sheet, cropped and never stretched, centred across.
   **Position** (**Top**, **Centre**, **Bottom**) keeps that band of a taller picture when it is
   cropped; Centre is the default and is not stored.
@@ -628,10 +533,6 @@ A wireframe page can be painted with a picture:
 - **Agents** read it on `change_pages` as `image` with its overlay ("image, light 60%") and can
   replace it with a colour, a gradient or the paper; they cannot set one (they have no way to put a
   picture in the gallery).
-- **Telemetry**: `Tab · Changed · PageBackgroundImageBlur` when a Blur drag lands a new strength;
-  `Tab · Changed · PageBackgroundImage` when a picked or uploaded picture lands
-  (beside the background's own `PageBackground`); a search counts as the picker's
-  `Element · Searched · Image`, and a failed search or pick as its `ImageSearch.*` warnings.
 
 ### Copying a background
 
@@ -648,132 +549,11 @@ given in one go rather than page by page.
   its new fill ("Re-inking"). A notice says what it did: "Background applied to 35 wireframe pages.", adding
   "2 locked wireframe pages kept their own." when it skipped any. A locked page is skipped, never refused
   whole.
-- **The Format tool paints pages**: with the [Format
-  tool](../008-canvas/canvas-and-palette.md#format-painter), a press on a page's paper (anywhere on
-  the page but on an element) arms that page's background as the brush, and each press on another
-  page paints it there, one edit each, re-inked. The banner reads "Select a base element or page to
-  copy its style", then "Tap pages to paint this background onto them". **Keep the brush** and
-  **Paint once** work as for elements; the Format Panel's groups (Fill, Border, Text, Effects, Size)
-  are an element's and do not narrow a page's paint. A press on the source page, an element pressed
-  under a page brush, or a page pressed under an element's brush is a no-op that keeps the brush
-  (as a shape's look onto an arrow is). Painting crosses kinds (a wireframe page's background onto a
-  blank page); a locked target says so ("<Page> is locked. Unlock it to change its background.") and is left
-  as it is. A refused paint keeps a Paint once brush (only a paint empties it), and a brush whose
-  page has gone (deleted, undone) empties as the page goes (`useDeadPageBrush`), so the next press, on a page or an element, works at once. A press off every
-  page still ends the tool.
 - **Agents** give every page of a kind one background with `change_pages`'s
   `apply_background_to_all` ([Pages for agents](../024-agents/pages-for-agents.md)).
-- **Share roles**: as any background, an Editor's alone. A Participant's or a Viewer's press on a
-  page with the Format tool is an empty-canvas press, and they see no Apply to All.
 - The pure edits are `pageBackgroundSpread` and `pageBackgroundCopied`
   (`packages/design/src/pages-background-copy.ts`), shared by the panel, the Format tool and
   the agents.
-
-### Beside the cog
-
-**One toolbar card.** A page's controls above its top-right corner sit together on one small card
-(`PageTitleBar`, `../packages/workbench/src/components/canvas/PageTitleBar.tsx`, shared with
-livedocuments) rather than loose on the canvas: a white card, a hairline border and a soft shadow, its
-buttons 28 px tall, quiet until hovered and tinted while their popover is open or their tool is on.
-They come in groups, a short hairline between, read left to right: **how the page looks** (a device
-frame, Layout, Background), then **the
-page itself** (its lock, then its cog), last at the corner. A group with nothing to show is left out
-with its hairline. The label beside it shows the page's name in the label's strong ink and the rest
-muted, so the name reads first. **The label wears the same card** (`PageLabelCard`,
-`../packages/workbench/src/components/canvas/PageLabelCard.tsx`, shared with livedocuments): its text on the
-bar's near-solid white card (dark in dark mode), hairline border and soft shadow, as tall as the bar, so it
-reads over whatever is behind it, the canvas or another page, and the two read as a pair. One press target
-inside it, quiet until hovered as the bar's buttons are; a name too long for its room truncates and the
-label's hover card says it whole. No backdrop blur, as on the bar.
-
-**On a phone, fewer buttons.** A phone (the mobile viewport) has no room for a row of small controls, so its bar is
-simplified, each button a 44 px touch target and its icon alone but Appearance:
-
-- A wireframe page's **Frame**, **Layout** and **Background** gather under one **Appearance** button (a sparkles
-  glyph, named **Appearance** beside it while the page on screen holds the named bar, `appearanceNamed`, its icon
-  alone on a page too narrow; 108 px named). It opens a bottom sheet of rows (the shared `AppearanceRowList`), each its icon, its name and a short line;
-  a press closes the sheet and opens that control's own sheet, the very one its desktop button opens.
-  Telemetry `UI / Opened / PageAppearance` as it opens (`PageAppearanceButton`,
-  `apps/live/components/canvas/PageAppearanceButton.tsx`). A locked page has no Appearance.
-- While something on the page is selected that the Quick Style bar styles (or a marker is in hand on it), **Appearance** shows on any page, and its sheet goes on under a hairline and a **Selected Element** heading
-  with one row per Quick Style row that applies (Marker, Size, Highlighter, Thickness, Stroke, Fill, Text, Width,
-  Line, Align, Icon), each showing its value as its icon; a press closes Appearance and opens that row's choices in
-  their own bottom sheet, named by the row's full name ([Quick Style bar](../008-canvas/quick-style-panel.md) "On a
-  phone, in Appearance"). On a page with no looks of its own, Appearance holds those rows alone.
-- **No lock button**: the page's cog sheet holds **Lock page** or **Unlock page** in its actions row instead, and a
-  locked page's sheet says to unlock it there.
-- **No page label** above a page's top-left corner: its name is read in Contents and renamed in the cog sheet, and
-  the page moves with the cog sheet's Move Left and Move Right (or in Contents).
-- A Participant or a Viewer sees no title-bar controls, on a phone as on a desktop.
-
-**On an upright tablet, Appearance for a selection.** A window 640 to 1023 px wide keeps a desktop's bar, and while
-something on the page is selected that the Quick Style bar styles (or a marker is in hand on it), it
-gains **Appearance** before the lock, holding the **Selected Element** rows alone in a popover under it; each row's
-choices open in a popover under the same button ([Quick Style bar](../008-canvas/quick-style-panel.md) "On a tablet,
-in Appearance too").
-
-**Named while there is room.** On a desktop the title bar's buttons (Layout, Background,
-the lock; Tidy is always its icon alone) name themselves beside their icons only while
-the page is wide enough on screen to hold them named and still leave the label its least room
-(40 px); zoomed out further, they all drop to their icons (with their tooltips), as on a phone.
-
-A wireframe page's title bar holds a **Background** button before its lock and cog,
-the cog's size with a tooltip, for someone who may edit (an Editor; a Participant or Viewer sees
-no title-bar controls). It opens a popover anchored to it holding the **Background** and **Pattern** sections (its
-panel has no Background tab: this is its one place), with the same hover previews; a press commits, one edit, and the
-popover stays open for another pick. Leaving the popover, or closing it (an outside press, Escape,
-the button again), drops any preview. It is tinted while its popover is open. On a desktop it
-names itself beside its icon (**Background**); a phone shows the icon alone. A locked page shows
-no Background button (its panel says it is locked). The page label truncates before it. Opening it is tracked as
-`UI / Opened / PageBackgroundButton`.
-
-### Tidy
-
-A wireframe page's title bar holds a **Tidy** button, its icon alone (never named,
-on a desktop or a phone), right after Background and left of the lock and the cog, shown only
-while a press would change something (a page already tidy, or empty, shows none), the cog's
-size with a tooltip ("Tidy: align and space what is on this page"), its glyph a broom. A page has no graph to lay out from, so it keeps the author's layout and straightens it.
-
-- **Runs at once.** One tidier, so no popover: a press tidies the page, one edit, one undo. On a
-  desktop pointer, hovering the button shows the tidied page in place (nothing written); leaving the button puts it back. A page already tidy says so in a
-  toast ("This page is already tidy.") and writes nothing.
-- **What it tidies**: the elements on the page (centre on the page, as everywhere else), as
-  **blocks**: an element with others wholly inside it (a card and its text, a background and
-  everything on it) carries them, and what is inside a block is tidied inside it the same way.
-  Blocks of one size (the cards of a grid, the columns of a comparison) have what is inside them
-  lined up together, so every card's icon, figure and caption sit in the same place in it.
-- **What it does**, in order, each a small move that keeps the layout the author made:
-  1. **Inside the margins**: a block poking out of the page's content box (the page less its
-     margins) is nudged back in, never scaled. A block bigger than the box on a side (a full-bleed
-     background, a banner) is left where it is on that side.
-  2. **Shared lines**: left edges that nearly line up are put on one line, as are right edges and
-     centres; across, tops, bottoms and middles. "Nearly" is within 1.2% of the page's short side
-     (about 10 px on A4), or a run of many copies of one line each a little off. A line that near
-     a margin, or the page's centre, goes on it; else the line most of them already share, else
-     the middle one's, so the fewest things move. A block already on a shared line stays on it.
-  3. **Even gaps**: three or more blocks of a similar size side by side in a row (or stacked in a
-     column), on one line, whose gaps are already close (within a quarter of their mean) get one
-     gap: the first and last stay, the ones between are spaced evenly.
-  4. **A fine grid**: what lines up with nothing sits on a 4 px grid from the content box's corner
-     (inside a block, from the block's corner);
-     a shape's or sticky's size rounds to it too (not a square shape's, an aspect-locked one's, an
-     image's or text's, so nothing is distorted or rewraps).
-- **What it never does**: it never makes two blocks overlap that did not, never takes a block out
-  of the block it sat in, never moves anything far (only within the nearly-lined-up distance, or
-  back inside the margins), never changes the paint order, and never moves a locked element, a
-  turned (rotated) one or anything on a locked layer ([Layout cleanup](../008-canvas/layout-cleanup.md#locked-elements-stay-put)),
-  which stays where it is and is kept clear of like any other block. Arrows pinned to what moves
-  follow their ends; a free arrow end stays. Running it twice changes nothing the second time.
-- **Where it shows**: wireframe pages only. A locked page shows no
-  Tidy, like its Background.
-
-| Role        | Tidy                                                                                    |
-| ----------- | --------------------------------------------------------------------------------------- |
-| Editor      | Sees the button and uses it.                                                            |
-| Participant | No button: a tidy moves every element on the page, and a Participant never reshapes it. |
-| Viewer      | No button.                                                                              |
-
-Pressing it is tracked as `Tab / Aligned / PageTidyUp`.
 
 ## Layouts
 
@@ -834,84 +614,12 @@ in livedocuments.
     words afterwards, by element id.
 - Placed elements are ordinary elements. The selection is cleared (nothing replaced stays
   selected) and the panel closes, so the finished page reads clean.
-- **Hover previews the layout on the page, exactly as it lands** (Work Tracker 1507,
-  [Page layout preview](../../../../liveworkspace/docs/specs/011-workbench/page-layout-preview.md)): while a tile is
-  hovered (or focused) the canvas draws the page with that layout placed, through the one path a press takes
-  (`layoutPlacedTab`, `apps/live/hooks/editor/page-layout-place.ts`: built for the page, the page's words and pictures
-  carried in, coloured from the tab's theme for the page's half, in place of everything on the page), and draws it as
-  it draws any element: on the page's own background, a wireframe page's cut to its screen under its system bars, in
-  the viewer's half and the tab's font. So the preview and the placed page cannot differ: a press on the layout being
-  shown commits the very elements shown. It is a preview only: nothing is written and nothing enters the history;
-  leaving the tiles (or closing the popover or panel) puts the page back. (The earlier preview drew its own picture
-  of the raw layout over the sheet, before the tab's theme was filled in, so a hovered screen came out in
-  other colours than the one placed.)
-- **It draws the tile the pointer settles on**: a pointer sweeping across the tiles draws nothing until it rests on
-  one for `LAYOUT_PREVIEW_SETTLE_MS` (70 ms); a tile reached by the keyboard is drawn on the next frame; at most one
-  preview is drawn a frame, and putting the page back waits a frame, so focus moving tile to tile never flashes it.
-- **The layout gallery** is how every picker offers a page's layouts (the Layout popover), all of them at once (a
-  wireframe page's for its device class); a wireframe page's tiles stand at most 200 px tall, a
-  phone's narrowing to fit:
-  - Along the top, a **search** ("Search n layouts") and **Surprise Me**. The search narrows every
-    category at once: each word typed must appear in a layout's name, its description or its
-    category's name. Nothing matches: "No layouts match" with Clear Search.
-  - Under them, **category chips** in one row that scrolls sideways (a mouse wheel scrolls it too, and an edge with more chips past it fades out, so none is hidden without a sign): **All** first, then each
-    category, each with its count. All (the default) shows every layout in sections, one per
-    category, its heading (the category's name and count) held at the top while its layouts scroll
-    past; a chip shows that category's layouts alone. A chip and the search combine.
-  - The layouts in **large tiles**, as many columns as the gallery's width holds at 156 px each (a
-    tall page's at 112 px), never fewer than two: each tile is the layout's preview, its name and,
-    where the gallery is wide (the card from 520 px, the popover and the dialog), its one-line
-    description. A tile's states (one shared card, `LayoutCard` in `@liveworkspace/workbench`):
-    - **Rest**: the preview on a soft surface with a hairline edge and a faint shadow.
-    - **Hover** (a mouse or pen; a touch screen never keeps one) and **keyboard focus** alike: the
-      tile's backing warms to a faint brand wash, the preview lifts 2 px over a soft shadow that
-      fades in under it, its edge takes a thin brand-tinted line (never a solid coloured border), a
-      faint brand glow rises from its foot and a **Use** pill slides up at its corner. Keyboard
-      focus adds the focus ring round the whole tile, offset from it.
-    - **Pressed**: the preview settles back and shrinks a touch, so the press is felt.
-    - **Placed**: the layout last placed from this gallery while it stays open (Surprise Me's
-      roll, or a press where the gallery stays) keeps a brand backing, a 2 px brand edge and a
-      **Placed** badge with a tick at the preview's corner in place of Use, and is scrolled into
-      view; it carries `aria-current`. An undo that takes the layout off the page takes the mark
-      with it, and a redo brings it back.
-    - Under reduced motion nothing moves (no lift, no slide, no press shrink), and the changes
-      are instant. The lift, shadow, edge and glow move by transform and opacity alone (the shadow
-      is drawn once and faded, never animated), so pointing across the grid stays cheap. Dark mode
-      keeps the same states on the dark surface, the wash and glow fainter.
-  - Tiles cascade in as a view opens, and draw their preview once they scroll near view (a soft placeholder of
-    the page's shape until then), so a long catalogue opens without drawing it all.
-  - **Surprise Me** places a random layout from those shown (never the one it last landed on while
-    there is another), and its dice tumble. In the Layout popover it keeps the popover open, so
-    pressing it again rolls again with the page changing behind it; elsewhere it places and
-    closes as a press does. Tracked as `Tab / Changed / PageLayoutSurprise`.
   - A picture a layout leaves for the author shows in its tile as a **sample picture** (a soft
     drawn landscape, the palettes taken in turn), so a picture-led layout reads as one; what lands
     is the ordinary picture placeholder.
-- **The Layout button**: a wireframe page's title bar always holds a **Layout**
-  button (an icon and its name on a desktop, the icon alone on a phone, tooltip **Layout**) before
-  its Background button, for an Editor, on any page that is not locked, empty or not. It opens the
-  page's layout gallery (a wireframe page's the wireframe layouts) in a popover anchored to it (580 px,
-  headed **Layouts**, the search taking the keyboard); on a phone it opens as a bottom sheet.
-  Hovering a tile previews it on the page; pressing one places it (over anything there, at once)
-  and closes the popover; closing it takes any preview away. Opening it is tracked as
-  `UI / Opened / PageLayoutsButton`. A wireframe page's panel holds no Layouts tab: the button is its
-  one way in.
 - **An empty page invites no layout**: a wireframe page's screen stays clear while it is empty; its layouts are the
   title bar's Layout button's. (The in-page **Start From a Layout** card and the **Choose a Layout** invite were a
   logo page's, cut with it: [Not in livesites](../002-project-scope/not-in-livesites.md).)
-- **Hover previews the layout on the page**: while a tile is hovered (or focused) the page shows
-  that layout as it would land, drawn over the whole sheet in the page's background, and the
-  page's own content is hidden meanwhile (left out of the page clip), so the two never mix. The
-  preview already holds the carried content (the page's words and pictures in their new places),
-  so it shows exactly what a press lands. It is a picture only: nothing is placed and nothing
-  enters the history; leaving the tiles (or closing the panel) takes it away.
-- **Tiles are the real layout**: each tile draws the layout as built for this page's size and
-  orientation and rendered as it lands, as the viewer sees it: placed in the tab's theme as a
-  press places it, drawn in the viewer's half on the page's own background, and on a plain page
-  in dark chrome on the dark paper the canvas shows (not an export's white), through the same
-  renderer the exports use. Only
-  outside the editor (no tab to paint with) is a tile a wireframe (text as bars, images shaded,
-  icons as dots).
 
 **Full bleed.** A layout is built in the page's content box, and is told how far the page runs
 past it (the margin, its **bleed**). A picture or panel set to the page's edges reaches exactly that
@@ -919,151 +627,6 @@ far, square-cornered, so it meets the page's own edge; it never stops in the mar
 nothing else passes the margins. The words always stay inside them. Words a layout sets over a
 picture carry their own colours on a scrim of their own, so they read on any picture
 in any theme.
-
-## Contents
-
-**Contents** is every page of the Pages tab in one list, in every Pages tab and for every role:
-finding your way round a long design is everyone's. It has two homes on a desktop, and the person
-chooses between them. Each row's picture is the page as the canvas shows it: a page with no fill on
-the canvas's own paper (white, or slate `#0f172a` in dark mode, as the Map draws it) in the
-canvas's ink.
-
-- **Docked as a sidebar** (the default): a filmstrip pinned flush against the canvas's left edge,
-  the way a slide editor shows its slides. It starts below the Toolbar strip and runs down to the
-  canvas's foot, 236 px wide (at the panels' UI scale) up to a 1,439 px window and wider on wider windows (272, 296
-  and 320 px from 1,440, 1,520 and 1,600 px), resizable by dragging its right edge (double-click resets; the width is
-  kept per browser; the shared rule is liveworkspace/docs/specs/011-workbench/sidebar-width.md), its pictures and
-  names filling its width and a name still cut off shown whole in a tooltip, opaque, with no gap at its edge, so no page
-  shows round or through it; only its inner top corner is rounded, and a border and a soft shadow
-  part it from the canvas. It has no header of its own: the list starts at its top, and its foot
-  holds Add Page with **Contents Options** to its right (a square button the height of Add Page, a
-  cog glyph; tooltip "Contents Options"), opening a small menu above it with **Collapse Contents**
-  (tuck Contents into its button, bottom right; the foot's own Minimise button before 2026-11-04).
-  livesites offers no Stack Pages there: its pages stand in a row. A Viewer, who has no Add Page,
-  finds the cog alone at the foot's right. It is
-  always on the left: it cannot be moved to the other side. It stays open while the person works;
-  the cluster has no Contents button while it shows, and the corner panels on the left start past
-  it. The bottom-right cluster stops 16px short of the sidebar and, in a window too narrow for it in one row, wraps upward from the right rather than
-  run under Add Page (`contentsClusterLeft`).
-- **Joined to the menu box**: the sidebar rises to the canvas's top and the menu box
-  (the menu button and the tab's name, top left) becomes its top row, so the two read as one panel
-  rather than a card floating over a sidebar. The box's own border, fill and shadow fade away
-  (200 ms, none under reduced motion) and the sidebar's surface carries it; the box reaches across
-  the sidebar (8 px short of its inner edge), the tab's name cut short to fit, then a hairline, then
-  the list exactly where it starts without the join. The menu button itself never moves or
-  changes: the same glyph, size, hover and pressed look, and the Explorer still hangs under it. A
-  workspace frame's Back takes the row the same way. The palette strip keeps clear of the whole row
-  and centres in what shows beside the sidebar, as a page is framed beside it, so a laptop's strip
-  keeps its category names. Minimised, and on a phone (which has no sidebar), the box is its
-  usual card. It is the same for every role: a Viewer's box
-  joins as an Editor's does.
-- **Minimised to its button**: the bottom-right cluster holds **Contents** (a list glyph, named
-  beside it on a desktop), left of the Theme & canvas button: a tool in Tools (Canvas), pinnable, pinned by default
-  while Contents is minimised, so its button sits in the pinned bar until someone unpins it (Work Tracker 1845, [The
-  corner's buttons are tools](../../../../liveworkspace/docs/specs/004-index/footer-tools-menu.md#defaults-and-what-stays-fixed)); unpinned, it opens from Tools. It opens the **Contents** popover
-  above it, whose header adds **Dock as Sidebar** (a panel-open glyph; HoverCard "Dock as Sidebar",
-  "Keep Contents open beside the canvas."), which closes the popover and docks the sidebar.
-
-Which home is the person's own, kept in their synced preferences (`contentsPlacement`,
-[User preferences](user-preferences.md)), so it follows them across devices and sites; Settings
-› Editor's Pages section › **Contents** (Sidebar or Button) sets it too. The sidebar docks from the
-tab's first page: it is where pages are added, named and reordered, so it is there from the start
-rather than appearing with a second page and shifting the canvas. A phone never has the sidebar, whatever the
-choice: there Contents is always the button, opening a bottom sheet. Zen mode hides
-both. The sidebar slides in from the left as it docks (a 200 ms fade and 12 px slide), with none
-under reduced motion.
-
-**Framing beside it**: a page framed on screen (a press in the list, the pages row's arrows,
-opening the tab) centres in what shows beside the sidebar, never under it. Docking it (from the
-popover, opening the tab) frames the page in view again beside it,
-measured where the sidebar comes to rest rather than mid-slide;
-minimising it frames that page again across the whole canvas. **Fit** (the zoom cluster's, and
-Shift+1) frames the page nearest the middle of what shows, not the whole tab.
-
-Both show the same list:
-
-- **Header**: the popover's reads "Contents" (no page count: the list says it), and Escape closes
-  it. The sidebar has none. There is no Find box: the tab's own Find searches the pages.
-- **The list**: every page in row order, one row each: its number, a live thumbnail of the page as
-  it is (its background, motion still, and everything on it, drawn by the same renderer as the
-  Map and the export, 16:9, A4 or square as the page is), and its name (its own, else "Page
-  3"), with the padlock on a locked page. Nothing more: the picture says what the page is. The
-  sidebar lays them out as a filmstrip: the number beside a picture as wide as the column, up to
-  124 px tall for a portrait page, left-aligned with the name under it. The page in view is marked
-  by its row's tint and its picture's accent ring (and, in the popover, an accent bar down the
-  row's left edge).
-- **Pictures in the thumbnails**: an image element and a page painted with a picture show the
-  picture itself, as on the canvas, fetched from the image store with the same access the canvas
-  has (an Editor's, or a share link's for a Participant or Viewer), once per picture and shared
-  with the canvas's own copy. Only the rows drawn so far ask for theirs. Until a picture arrives,
-  or where it can't be read, its place shows the image placeholder (a page picture, its tone).
-- **A page's actions** (an Editor's), down the row's left, so the picture and its name keep the
-  row's whole width:
-  - **In the sidebar** the column beside the picture stacks, under the page's number, the **grip**
-    (drag to reorder), **Delete** (a bin; not on a locked page) and **⋯** (the page's menu), each a
-    glyph with its Tooltip. They show while the row is hovered, focused or marked, or while its menu
-    is open, and always to a finger, where each keeps a 44 px tap area (the stack spaces itself out
-    under a coarse pointer).
-  - **In the popover** (a bottom sheet on a phone) the rows are compact, one line each: the **⋯**
-    sits under the page's number, and the grip stays at the row's right edge, where a thumb finds
-    it. Delete is in the menu.
-  - **One reveal rule** for both homes: a row's grip and its ⋯ show and hide together. Under a mouse
-    or pen they show while the row is hovered or holds focus (and in the sidebar while it is the page
-    here), or while its menu is open; to a finger they always show. The pointer decides, never the
-    window's width, so a desktop window about 450 px wide with a mouse, where Contents is the bottom
-    sheet, reveals both on hover as a wide one does.
-  - **The ⋯ menu** (also a right-click on the row, or a long press on it by a finger) is one menu for
-    the whole list, a header naming the page, then in groups: **Page Settings** (the cog: glides to
-    the page and opens its settings, where it is renamed and resized); **Duplicate** (while the copy
-    fits under the page limit), **Move Up** and **Move Down** (while the page has a neighbour that
-    way), **Lock** or **Unlock**; then, under its own separator, **Delete**, last (not on a locked
-    page), in the menu's own tones. Each does exactly what the page's title bar or cog does; none but
-    Page Settings glides to the page. A Participant and a Viewer see no grip, no Delete and no ⋯, and
-    a right-click or long press opens nothing.
-    A row's tools keep its arrows their own, but a Cmd or Ctrl chord (undo, redo, search) still
-    reaches the editor from them. **Delete** or **Backspace** on a row deletes its page as its bin and its
-    menu's Delete do (an Editor's, not on a locked page; one undo step brings it back) One press deletes one page: holding the key down never deletes the pages after it. A press anywhere on a row,
-    its picture and name included, gives the row focus (quietly, with no ring), so selecting a page in the sidebar
-    and pressing the key deletes it. The keys act only while a row holds focus (never while typing in a field, or
-    with focus on the canvas or another panel) and stop at the list, so the canvas's selection is never deleted
-    with it; a Participant and a Viewer have no Delete, so the keys do nothing for them. Deleting a page from its
-    row (its bin, its menu or the keys) moves focus to the row after it (the one before, when the last goes),
-    never to the page's body. The Keyboard settings list it under Edit.
-- **Going there**: a press (or Enter) glides the canvas to the page, as the pages row's arrows do,
-  and marks it as here. On a desktop the popover stays open, so a reader can hop from page to page;
-  on a phone the sheet closes so the page shows. Up and Down move between rows, Home and End to
-  the first and last; the list scrolls the marked page into view when it opens.
-- **Following the view**: the sidebar keeps marking the page in view as the view moves (a pan, a
-  zoom, the pages row's arrows), read once the view has rested 150 ms, and scrolls its row into view.
-  The page in view is the one holding the middle of what shows beside the sidebar, else the nearest.
-- **Reordering**: an Editor drags a row to move its page: a caret shows where it will land and
-  the move commits on release, one edit (one undo); let go above the first row or below the last, in the list's
-  column, it goes first or last, the page's content with it, as the cog panel's Move Left and Move Right do.
-  A mouse or pen drags the whole row; a finger drags the row's grip (always shown to a finger, on
-  hover to a mouse or pen, by the one reveal rule), so the list still scrolls by touch. The release is not a press of the row: it
-  does not glide there, but marks the moved page as here. A Participant and a Viewer see no grip
-  and cannot drag. The drag is `useRowReorderDrag`.
-- **For a screen reader** the rows are a list named Pages. Each row opens through one button stretched across it,
-  named by the page and `aria-current="page"` on the one here; its toolbar (or ⋯ menu) and grip sit above that
-  button as controls of their own. Rows that were listbox options held those buttons, controls nested in a
-  control. Up, Down, Home and End move between the rows' buttons.
-- **Adding**: an Editor's footer is the canvas's + after the last page ("Adding a
-  page"): a wide **Add Page** button, with the add icon, that adds another page like the last (its
-  tooltip names what it adds, **Add iPad Screen**: its kind and
-  shape, a wireframe page's device and frame too), always of the tab's kind ("One kind a tab"); on a
-  wireframe tab, beside it, a square button, **Add a Screen of Another Device**, opening Choose a
-  Device beside it. A new page lands right after the page here ("Where a new page goes") (carrying the background), glides into view and the list scrolls to its new row, marked as here. At the page
-  limit the buttons are disabled with the limit in
-  their tooltips. A tab with no kind yet (a blank first page) has no footer. A Participant and a Viewer see the list without the footer.
-- **Cost**: thumbnails are drawn when the popover opens and redrawn only when the tab's elements
-  or pages change while it is open, arrow labels laid out once for the tab rather than once a
-  page; nothing is drawn while it is closed. The sidebar stays on screen while the person works, so
-  its thumbnails redraw only once the tab has rested 250 ms, never on every frame of a drag or every
-  key typed, and the page in view is read on the view's rest, never on every frame of a pan.
-- **Telemetry**: `UI · Opened · PageContents` on opening; `UI · Used · PageContentsJump` on going
-  to a page; `UI · Used · PageContentsReorder` on moving one; adding a page counts as the row's + does,
-  and a page's actions as its title bar's. Minimising sends `UI · Changed · ContentsPlacementButton`,
-  docking `UI · Changed · ContentsPlacementSidebar`, before the choice is kept.
 
 ## Page actions
 
@@ -1090,29 +653,11 @@ From the page panel's footer.
   after the deleted one, or to the one before when the last page went,
   as it glides to a new page (instant under reduced motion).
 
-## Arrows stay on one page
-
-An arrow never joins two pages. An element (or arrow) is on the page its centre
-lies on; one between pages is on none.
-
-- **Drawing or moving an arrow's end**: the end pins to an element, or connects onto another
-  arrow, only when that element or arrow is on the same page as the arrow's other end, or either
-  is on no page. Elements on another page show no connection points and are passed over, so the
-  end stays free where it is dropped.
-- **Connect** (an arrow from a selected element to the next one clicked): clicking an element on
-  another page draws no arrow and ends the connect.
-- An arrow already joining two pages (made before this rule, in livediagram, or by an AI tool or a
-  collaborator) stays as it is.
-
 ## Locking a page
 
 Any page, a wireframe or a blank page, can be **locked**, so it stays as it
 is while the rest of the tab is worked on.
 
-- **Where**: a padlock button in the page's title bar, before its cog , for someone who may edit: **Lock page** while open, **Unlock page** (pressed, the
-  padlock closed) while locked. Its label says **Locked** beside it on a desktop while locked.
-  One edit, one undo, synced to everyone (the lock is the page's, not a person's).
-  On a phone the bar has no padlock ("Beside the cog"): the cog sheet's actions row holds it instead.
 - **What a lock holds**:
   - **Its elements** (those whose centre lies on the page) behave as on a locked layer: drawn as
     ever, but not selectable, movable, editable or deletable; clicks pass through; the marquee
@@ -1132,85 +677,6 @@ is while the rest of the tab is worked on.
   The lock is on the active tab's edits made here: an AI tool's or a collaborator's edit is not
   refused.
 - **Telemetry**: `Tab · Changed · PageLocked` / `PageUnlocked`.
-
-## Getting around the pages
-
-- **The view stays with its page**: a page put in or taken out before the page in view (a colleague's, or an article
-  finding it needs another page) moves the view along with it, a glide under way too, so the page being read or written
-  never slides off the screen. Pages reordered by hand are not followed.
-- **A page's label zooms to it**: a press on the label fits that page in the view, as landing on
-  the tab fits the page you were on: the page itself fills the view (below the Toolbar strip and above the
-  bottom-right controls, 12 px clear of them, so a wide page never runs under them), whatever its shape, not a square
-  around it. The margin above and below the page is 60 px, less where the strip and the controls leave a band under
-  600 px tall (a phone turned on its side leaves about 200): a tenth of that band, at least 16 px, and never less than
-  the page's title bar needs above it (44 px), so the page is drawn as large as the band allows rather than at 10%.
-- **The Map shows the pages**: each page's sheet in its own background (a picture as its tone) with a crisp outline,
-  under the content, counted in the Map's bounds (so a tab of empty pages still has a Map), and
-  each element inked for its page.
-- **A page's label does not drag**: pressing it fits the page to the screen (a double press stays the
-  rename), and that is all. Pages reorder in Contents (drag a row) or with the cog panel's Move left and
-  Move right.
-- **The label fits its page**: it truncates to the page's width on screen less the title bar's
-  buttons, and hides when under 40 px.
-- **Snapping to the pages**: while a move or a resize is in hand, an element
-  snaps to the edges, the centre lines and the margins (7% of the short side) of its page, with
-  the same guides as element-to-element alignment (not to the pages' spacing: equal-spacing snaps
-  stay element to element).
-- **Snapping on a page**: a box moved, resized, or dragged in from the palette lines up with, and
-  is spaced against, only what is on the page under its centre, and that page's own edges and
-  margins; never another page's, which sit at the same places on every page and would pull it to
-  lines that mean nothing here. Off every page, it lines up with what is off every page. Outside
-  Pages mode, everything (`snapScope`, `../packages/workbench/src/lib/page-snap-scope.ts`, through
-  `apps/live/lib/page-snap-scope.ts`: O(n log p) a frame).
-- **The page navigator**: in the bottom-right cluster, right of Undo / Redo (first when there is
-  no Undo / Redo), while there are two pages or more: a cluster strip of the cluster's own 44 px
-  controls, **Previous page**, the place of the page someone is on ("2 of 5"), **Next page**
-  (disabled at either end). An arrow fits that neighbouring page in the view, as a press on its label does, gliding
-  there (an ease-out over `VIEW_GLIDE_MS`, 280ms, `../packages/workbench/src/lib/viewport-glide.ts`) so the eye follows the
-  move; a page just added glides into view the same way, and under reduced motion each lands at
-  once. A second press mid-glide starts from where the view has got to. For everyone who can see
-  the pages; only while Contents is minimised to its button (the docked sidebar already shows
-  every page and the one in view), not in zen, and not on a phone, whose bottom row has no room
-  for it (a swipe moves between pages there).
-- **The arrow keys**: with nothing selected (and no text being typed in), **Right** and **Down** go
-  to the next page and **Left** and **Up** to the previous one, from the page someone is on, as the
-  navigator's arrows do (gliding there, the page fitted); at either end of the row the key does
-  nothing. When the page they were on is gone (deleted, by them or someone else), Right and Down land on the first
-  page and Left and Up on the last. With a selection the arrows nudge it, as everywhere. For every role: it only moves the
-  view.
-- **The view rests on a page**: the canvas never comes to rest between pages, beyond the row, or
-  zoomed out past a page. Pan and zoom as freely as ever while a hand is on it (a drag, a finger, a
-  pinch, a wheel or trackpad); the moment it lets go, the view glides (`VIEW_GLIDE_MS`, at once
-  under reduced motion) onto one page:
-  - **A glide under way wins**: while a page is being framed with a glide (a page asked for, Contents
-    framing the page beside it as it docks), a rest that comes due gives way to it rather than stopping it
-    short; the view rests again once the glide lands.
-  - **Which page**: the one holding the middle of what shows (beside the Contents sidebar), else
-    the nearest. From a page seen whole, a pan of a fifth of the view's width toward a neighbour,
-    or a quicker flick of at least 24 px, turns to that neighbour, as swiping through photos does, so
-    getting to the next page never needs a long drag. A pinch or a zoom never turns the page.
-  - **At least whole**: zoomed out past the page's fit (or within 2% of it), the view fits that
-    page, exactly as its label, Fit and the pages row's arrows frame it. Zoomed in further than fit
-    stays zoomed in: the page is kept across what shows, its edges never pulled more than 104 px
-    (`READING_TOP_ROOM`, the reading frame's own top room) inside the view's edges, and centred
-    along a side it is now narrower than. Moving on from a page seen whole (a swipe, or a pan onto
-    another page) lands on the new page seen whole, at its own fit, whatever the zoom was: a watch
-    fits far closer than an A4 page, and its zoom never carries over.
-  - **Whenever the view rests**: the same holds after anything else that moves the view (the zoom
-    cluster's buttons, the Map, the arrow keys) once the view has rested 250 ms with no pointer
-    held. Not while following someone (their view is the follow's, and a move of your own would
-    end it). Nor while an element's menu is open as a sheet on a phone: the view moved to keep the
-    element above the sheet, and goes back when the sheet closes ("A menu sheet keeps its element in view").
-  - For everyone who can see the pages, on a phone and a desktop alike; no setting.
-- **Back to the page you were on**: landing on a tab of pages (switching back to it, a reload) fits the page you were last on rather than the first, so moving between tabs
-  never loses your place. The page you are on is the one under the middle of the view (else the
-  nearest), taken once the view has rested for 400 ms (`LAST_PAGE_SETTLE_MS`), and
-  straight away as you leave the tab or close the page. It is each person's, kept in this browser
-  per site and tab (the latest 200 tabs), never in the site: a collaborator lands on their
-  own page. The first time, or once that page is deleted, landing fits the first page. For everyone
-  who can see the pages, whatever their role.
-- **A page is something in view**: the canvas's "Nothing in view" toast counts every page, an
-  empty one too, as content, so it never shows while a page is on screen.
 
 ## Export
 
@@ -1240,25 +706,6 @@ The Export dialog exports **pages**, not the tab's content bounds.
 - There is no Hidden layers option (retired with the Layers panel, [Layers](../006-site/layers.md) "Retired: the
   Layers panel"): a hidden layer's elements stay out of the export as they stay off its canvas.
 - The preview is the download.
-
-## Import
-
-The Import dialog offers **JSON** (a livesites tab, which may carry pages) and **SVG**, which adds editable shapes
-to the page someone is on ([SVG import](../020-import-export/svg-import.md)).
-
-## Telemetry
-
-`Tab · Changed ·` `PageAdded`, `PageRemoved`, `PagePortrait`, `PageLandscape`, `PageSize`,
-`PageBackground`, `PageBackgroundImage`, `PagePattern`, `PageBackgroundAppliedToAll` (Apply to All),
-`PageBackgroundPainted` (the Format tool, page onto page), `PageRenamed`, `PageDuplicated`, `PageMoved`, `PageLayout`,
-`PageLayoutSurprise` (the layout gallery's Surprise Me), `PageLocked`, `PageUnlocked`,
-`PageFitToContent` (content put onto a page on opening), `PagesLaidOut` (Split Into Pages),
-`WireframePageAdded` (a page added), `PageKindWireframe` (the first page's own choice);
-`Design · Exported · PagesPNG / PagesSVG / PagesPDF` (one page) and
-`PagesPNGPages / PagesSVGPages / PagesPDFPages` (all pages);
-`UI · Used · PageSwipe` (a short pan or a flick
-turning to the neighbouring page, never the snap itself); `Tab · Aligned · PageTidyUp` (a wireframe
-page's Tidy); Never a colour, name or layout content.
 
 ## Into pages
 
@@ -1306,19 +753,6 @@ separate pages. It is explicit: never run on opening a tab.
   is one group: nothing to split."
 - It is **one edit**. A toast: "Split <page> into n pages. Undo puts it back." Telemetry:
   `Tab · Changed · PagesLaidOut`.
-
-## Zen
-
-Zen shows the sheets alone: no labels, cogs, layout invites or add button.
-
-livesites has no slides: a tab's pages are not a deck and are not presented
-([Presentation mode](../012-collaboration/presentation-mode.md)).
-
-## Chrome
-
-- **No Layers**: there is no Layers button or panel (a page is arranged by its pages, not layers; the panel was
-  removed on 8 November 2026, [Layers](../006-site/layers.md) "Retired: the Layers panel"); a tab's stored
-  layers are left untouched and keep shaping the canvas.
 
 ## Non-goals
 

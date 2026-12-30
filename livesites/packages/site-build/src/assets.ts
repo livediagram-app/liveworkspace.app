@@ -67,7 +67,7 @@ export function siteLooks(input: BuildInput): SiteLooks {
   const favicon = favAsset
     ? { href: mediaPath(favAsset.sha), type: favAsset.contentType }
     : { href: '/favicon.svg', type: TYPES.svg };
-  const headingFamily = fontFamilyOf(input, 'heading');
+  const headingFamily = headingFamilyOf(input);
   const fontPreload = preloadFont(fonts, headingFamily, site.theme.type.headingWeight);
   const fontPreloadTag = fontPreload
     ? `<link rel="preload" as="font" type="font/woff2" href="${fontPath(fontPreload.sha)}" crossorigin>`
@@ -93,9 +93,9 @@ export function socialCard(
   };
 }
 
-/** The family name of the Theme's heading or body face, as the font files name it. */
-function fontFamilyOf(input: BuildInput, which: 'heading' | 'body'): string | null {
-  const id = input.site.theme.type[which];
+/** The family name of the Theme's heading face, as the font files name it. */
+function headingFamilyOf(input: BuildInput): string | null {
+  const id = input.site.theme.type.heading;
   const files = input.assets.fonts;
   // The api names each file by the family's display name; the theme stores the id (`playfair-display`).
   const wanted = id.replace(/-/g, ' ').toLowerCase();

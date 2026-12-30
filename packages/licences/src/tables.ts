@@ -149,3 +149,71 @@ export const PICTURE_EDITOR_OVERRIDES: readonly Override[] = [
   ...VECTOR_EXPORT_OVERRIDES,
   ...REMOVE_BACKGROUND_OVERRIDES,
 ];
+
+// The works most products ship, each entry in their EMBEDDED_WORKS tables.
+
+// The SVG renderer behind every PNG a Worker or the CLI draws (@liveworkspace/render-png): resvg 0.34 and its
+// rasteriser, compiled by resvg-js 2.6.2.
+export const RESVG_WORKS: readonly EmbeddedWork[] = [
+  {
+    id: 'resvg',
+    name: 'resvg',
+    version: '0.34.0',
+    licence: 'MPL-2.0',
+    carrier: '@resvg/resvg-wasm (WebAssembly)',
+    homepage: 'https://github.com/linebender/resvg',
+    trigger: { assets: /(^|-)index_bg\.wasm$/ },
+    texts: [{ label: 'LICENSE', file: 'resvg-js-2.6.2-LICENSE.txt' }],
+  },
+  {
+    id: 'tiny-skia',
+    name: 'tiny-skia',
+    version: '0.10.0',
+    licence: 'BSD-3-Clause',
+    carrier: '@resvg/resvg-wasm (WebAssembly)',
+    homepage: 'https://github.com/linebender/tiny-skia',
+    trigger: { assets: /(^|-)index_bg\.wasm$/ },
+    texts: [{ label: 'LICENSE', file: 'tiny-skia-0.10.0-LICENSE.txt' }],
+  },
+];
+
+// The typeface the MCP server and the CLI render PNG previews with (packages/render-png/fonts).
+export const INTER_WORK: EmbeddedWork = {
+  id: 'inter',
+  name: 'Inter',
+  version: '3.19',
+  licence: 'OFL-1.1',
+  carrier: 'the MCP server and the CLI (font)',
+  homepage: 'https://github.com/rsms/inter',
+  trigger: { assets: /(^|-)Inter-(Regular\.ttf|Bold\.otf)$/ },
+  texts: [{ label: 'LICENSE', file: 'inter-3.19-LICENSE.txt' }],
+};
+
+// Icon geometry vendored into the monorepo's own source (packages/icons, shared by every product).
+export const LUCIDE_WORK: EmbeddedWork = {
+  id: 'lucide',
+  name: 'Lucide',
+  version: '1.52.0',
+  licence: 'ISC AND MIT',
+  carrier: 'liveworkspace source (icons)',
+  homepage: 'https://lucide.dev',
+  trigger: { sources: ['../packages/icons/src/lucide/'] },
+  texts: [{ label: 'LICENSE', file: 'lucide-1.52.0-LICENSE.txt' }],
+};
+
+export const FEATHER_WORK: EmbeddedWork = {
+  id: 'feather',
+  name: 'Feather',
+  version: '4.29.2',
+  licence: 'MIT',
+  carrier: 'liveworkspace source (icons)',
+  homepage: 'https://feathericons.com',
+  trigger: {
+    sources: [
+      '../packages/icons/src/icon-catalog-1.ts',
+      '../packages/icons/src/icon-catalog-2.ts',
+      '../packages/icons/src/icon-catalog-3.ts',
+    ],
+  },
+  texts: [{ label: 'LICENSE', file: 'feather-4.29.2-LICENSE.txt' }],
+};

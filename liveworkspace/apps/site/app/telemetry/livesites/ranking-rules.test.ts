@@ -5,8 +5,8 @@ import { isHelpArticleType, isSettingsCategory } from '../_shared/opened-types';
 import { aliasedSeries, foldAliases, rank } from '../_shared/rank';
 import { LIVESITES as APP } from './config';
 
-const PALETTE_TYPE_ALIASES = APP.palette.aliases;
-const SELECTION_MODES = APP.modes!.selection;
+// livesites folds no palette spelling of its own, so the shared folding is checked over a sample.
+const PALETTE_TYPE_ALIASES = { 'Code-block': 'CodeBlock' };
 
 // The read-time rules the rankings apply to stored rows (docs/specs/017-telemetry/telemetry.md): folding old
 // spellings into today's token, and keeping events that aren't the thing a
@@ -63,15 +63,15 @@ describe('foldAliases / rank', () => {
   });
 
   it('only aliases to tokens that are not themselves aliased', () => {
-    for (const aliases of [PALETTE_TYPE_ALIASES, THEME_ALIASES]) {
+    for (const aliases of [APP.palette.aliases, THEME_ALIASES]) {
       for (const to of Object.values(aliases)) expect(aliases[to]).toBeUndefined();
     }
   });
 });
 
 describe('what each ranking leaves out', () => {
-  it('Selection Modes excludes the Canvas·Used events that are not modes', () => {
-    expect(SELECTION_MODES).not.toContain('FollowMe');
+  it('has no Selection Modes ranking, so Follow Me is never read as a mode', () => {
+    expect(APP.modes).toBeUndefined();
   });
 
   it('Canvas Styles excludes the colour, opacity and scale controls', () => {

@@ -1,15 +1,18 @@
-// Which site a design publishes, and which of its pages (docs/specs/040-publishing/publishing.md "What a publish is",
-// docs/specs/030-site/site-model.md "Where it lives"): the first tab that carries a site is the design's site tab.
+// Which site an item publishes, and which of its pages (docs/specs/040-publishing/publishing.md "What a publish is",
+// docs/specs/030-site/site-model.md "Where it lives"): the first tab that carries a site is the item's site tab.
 
 import { isRouteShape, trimEdges, type Site, type SitePage } from '@livesites/design/site';
 
 const COLLECTION_SEGMENT = '[slug]';
 
-/** The design's site: the `site` of its first tab that has one, or null for a design that is not a site. */
+/** The item's site: the `site` of its first tab that has one, or null when none does. */
 export function siteOfTabs(tabs: readonly { site?: Site | null }[]): Site | null {
   for (const tab of tabs) if (tab.site && typeof tab.site === 'object') return tab.site;
   return null;
 }
+
+/** The site's name as visitors read it. */
+export const siteNameOf = (site: Site): string => site.settings.name || 'Untitled Site';
 
 /** Whether a route is a collection route (`/journal/[slug]`), one page per connected item. */
 export function isCollectionRoute(route: string): boolean {

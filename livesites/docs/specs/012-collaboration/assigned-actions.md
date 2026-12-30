@@ -1,11 +1,8 @@
 # Assigned actions
 
-**Status: implemented.** Assign a piece of work to a teammate directly from an
-element on the canvas: a new **Assign Action** tile attaches a named, described,
-assigned action to the element, optionally emailing the assignee. It sits on the element menu's
-[quick bar](../008-canvas/element-menu-quick-bar.md) with Add Comment, Add Link and Add Note, above every category. The floating
+**Status: implemented.** Assign a piece of work to a teammate on an element: a named, described, assigned action, optionally emailed to the assignee. The floating
 **Collaborate Panel** (§5, the merged Comments + Actions surface,
-[Panel corner docking](../007-editor/panel-docking.md) docking) lists the tab's actions and comment threads and jumps
+Panel corner docking) lists the tab's actions and comment threads and jumps
 to them. Builds on teams ([Teams](../013-workspace/teams.md)) for the assignee picker, the
 comment-thread element-data pattern (see `commentThread`), transactional
 email ([Transactional email](../014-identity/transactional-email.md)), and the profile notification toggles ([Account settings & email notifications](../014-identity/profile-and-email-notifications.md)).
@@ -90,39 +87,18 @@ the Activity index, not a property of the shape, so a pasted copy would be a
 second action under the same id that nobody assigned. A duplicated tab is a Duplicate too: its copies
 of the elements leave the same fields behind.
 
-## 2. The context-menu split, the tile, and the dialog
+## 2. The dialog
 
-Today's single Collaborate category (`ElementContentSections.tsx`: Add/Edit
-Link, Add/Edit Note, Comments) splits into **two categories in the same
-collaboration band** ([Canvas and palette](../008-canvas/canvas-and-palette.md) band 4), in this order:
+The feature is not sign-in gated: a signed-out user (or a deployment without sign-in,
+[Open source + distribution](../002-project-scope/open-source-and-business-model.md)) can assign an action to
+**themselves** through a pinned **Myself** row, so actions double as personal to-dos on the site. Only assigning to
+OTHER people needs an account: teammates come from teams ([Teams](../013-workspace/teams.md)), so a signed-out
+picker shows Myself alone plus a gentle sign-in nudge
+([Sign-in encouragement](../014-identity/sign-in-encouragement.md), [Auth + guest access](../014-identity/auth-and-guest-access.md)).
+No email is ever offered for a self-assignment (§4).
 
-1. **Collaborate** (comment icon): the people tiles: **Assign Action**
-   (new) and **Comments**.
-2. **Resources** (link icon): the attached-material tiles: **Add/Edit
-   Link** and **Add/Edit Note**. Link-cards keep their existing carve-out
-   (their Link lives in its own category), so a link-card's Resources shows
-   Note alone.
-
-Both categories keep the old section's gate (boxed elements only, so arrows
-are excluded just like today), each gets its own accordion section id
-(`'collaborate'`, `'resources'`), and the band separator rules are
-unchanged. The **Assign Action** tile:
-
-- **Always shows, for everyone.** The feature is not sign-in gated:
-  a signed-out user (or a deployment without sign-in, [Open source + distribution](../002-project-scope/open-source-and-business-model.md)) can assign an
-  action to **themselves**: the picker offers a pinned **Myself** row in
-  every session, so actions double as personal to-dos on the site.
-  Only assigning to OTHER people needs an account: teammates come from
-  teams ([Teams](../013-workspace/teams.md)), so a signed-out picker shows Myself alone plus a
-  gentle "sign in and join a team to assign teammates" nudge with the
-  sign-in CTA ([Sign-in encouragement](../014-identity/sign-in-encouragement.md) encouragement, not a wall; [Auth + guest access](../014-identity/auth-and-guest-access.md)). No email is
-  ever offered for a self-assignment (§4).
-- When the element already has an action, the tile reads **View Action**
-  and opens that action's popover (§3) instead of the assign dialog, the
-  same open-what-exists behaviour as the Add/Edit Link and Note tiles.
-
-Clicking it opens the **Assign Action dialog** (its own component under
-`components/dialogs/`, per the no-god-files rule), with:
+The **Assign Action dialog** (its own component under
+`components/dialogs/`, per the no-god-files rule) holds:
 
 - **Assignee**: a pinned **Myself** row (every session: the signed-in
   account, or the guest participant identity), then the **joined members
@@ -192,14 +168,8 @@ Each disc is an identity fill (`IDENTITY_FILL`, `identityVars`): the colour in l
 AA on it, its deep shade under white in dark mode. A selected row keeps its brand tint and "Selected" label, so
 selection never rides on the person's colour.
 
-## 3. On-canvas surface: badge + popover
+## 3. The popover
 
-- **Badge**: the element-badges cluster (`element-badges.tsx`) gains an
-  action badge alongside the comment badge, shown only while the element has
-  an `open` action. Clicking it opens the action popover. Done actions show
-  no badge (finished work should not shout). The cluster itself renders as
-  **one connected pill** (link / note / action / comment as segments with
-  hairline separators) rather than detached circles.
 - **Popover**: `ActionPopover`, anchored on the element like
   `CommentThreadPopover`: the action name + description up top, one calm
   assignee/assigner meta row (avatar bubble in the assignee's colour, "Assigned to you"/name,
@@ -294,7 +264,7 @@ names no site and links to none.
 
 ## 5. The Collaborate Panel
 
-ONE docked panel ([Panel corner docking](../007-editor/panel-docking.md)) for both ways work gets discussed / divided
+ONE docked panel (Panel corner docking) for both ways work gets discussed / divided
 on a site; it replaced the separate Comments and Actions panels,
 which crowded the same corner:
 

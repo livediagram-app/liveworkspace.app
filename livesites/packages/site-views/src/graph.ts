@@ -4,11 +4,11 @@ import type { GraphView, ViewDoor } from '@livesites/api-schema';
 import { fitLines, fitOf, type ViewLine, type ViewResult } from './budget';
 import { LABEL_CUT_CHARS } from './constants';
 import { edgeJson, endText, type ViewEdge } from './edges';
-import { textField } from './fields';
+import { textField } from '@liveworkspace/document-views/fields';
 import { headerLine, viewHeader } from './header';
 import { instanceSummaryOf } from './instance-summary';
 import type { ViewModel } from './model';
-import { jsonString } from './text';
+import { jsonString } from '@liveworkspace/document-views/text';
 import { depthFirst, type ViewNode } from './tree';
 import { pinnedIds } from './visibility';
 

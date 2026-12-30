@@ -15,9 +15,8 @@
 // these in sync with @livesites/help-registry.
 //
 // livesites's help shows a site's own articles, not the fork's canvas, palette and wireframe ones (they answer
-// livesites's address with a redirect away). The keys the fork's surfaces still carry point at the nearest article
-// livesites does show: the tab style's type, colour and finish at Theme Studio, the element tours at the Section
-// Library, the link picker at Pages and Routes, templates at Start a Site.
+// livesites's address with a redirect away). The keys the shared editor code still names (@liveworkspace/workbench: the
+// tab style, the tool panels, the Map) point at the nearest article livesites does show.
 
 import { COMMUNITY_HELP } from '@livesites/help-registry/community';
 import { helpPathTelemetryId } from '@livesites/help-registry/telemetry';
@@ -30,10 +29,6 @@ export const HELP_ARTICLES = {
   requestApproval: 'collaboration/sharing/request-approval',
   // The Community's own help map holds the path (the public sites link it too).
   community: COMMUNITY_HELP.sharing.path,
-  // Palette behaviour
-  // The embed's article is linked from the link picker, when it is restricted to a URL
-  // (docs/specs/009-elements/embed-providers.md).
-  embedElements: 'site/pages-and-routes',
   alignmentGuides: 'user-interface/settings',
   panelOpacity: 'user-interface/settings',
   // One key per tool panel, so every mode's panel can point at the article
@@ -49,17 +44,12 @@ export const HELP_ARTICLES = {
   exportingDiagrams: 'account-and-data/exporting-designs',
   apiTokens: 'account-and-data/api-tokens',
   trash: 'account-and-data/trash',
-  importTabs: 'account-and-data/exporting-designs',
-  // The Add to Another picker (components/dialogs/TabOrganiseDialogs.tsx); a site has one tab and no tab guides.
-  linkingTabs: 'site/pages-and-routes',
-  // Teams
   // Canvas / themes
   changingTheBackground: 'site/style',
   changingTheme: 'site/style',
   choosingAFinish: 'site/style',
   choosingFonts: 'site/style',
-  // Links / activity / comments
-  links: 'site/pages-and-routes',
+  // Comments and presence
   comments: 'collaboration/comments',
   livePresence: 'collaboration/live-presence',
   assignedActions: 'collaboration/assigned-actions',
@@ -82,26 +72,17 @@ export const HELP_ARTICLES = {
   explorerPage: 'explorer/explorer-page',
   dataElements: 'site/connected-content',
   sankeyDiagram: 'site/section-library',
-  // The round-two element tours' closing cards (docs/specs/007-editor/element-tours.md).
-  stacks: 'site/section-library',
-  conceptGraphics: 'site/section-library',
   palette: 'user-interface/panel-layout',
   whatWeCollect: 'privacy-and-security/what-we-collect',
   // The Automations screen's How Rules Work and its gate (docs/specs/013-workspace/automations.md "The screen").
   automations: 'tools/automations',
   // Onboarding / empty states
   templates: 'getting-started/start-a-site',
-  wireframePages: 'site/pages-and-routes',
-  // The Inspect panel's header (docs/specs/007-editor/wireframe-pages.md "Inspect").
-  inspect: 'site/breakpoints-and-overrides',
   // The right panel's Design, for the selection (docs/specs/004-interface-design/site-editor.md "The right panel").
   editingASelection: 'site/editing-a-selection',
-  // Each page kind's Show Me links its own article (docs/specs/007-editor/pages-tour.md).
   keyboardShortcuts: 'getting-started/keyboard-essentials',
   // The Contents panel's Help: Working with Pages, where Contents is told.
   workingWithPages: 'site/pages-and-routes',
-  // Bulk Create's Help in Tools (docs/specs/007-editor/bulk-create.md).
-  bulkCreate: 'site/pages-and-routes',
   // The Image dialog's Help (the palette's Image tool and every image picker).
   images: 'site/section-library',
   // The name prompt a guest sees before joining in.
@@ -120,10 +101,6 @@ export type HelpArticleKey = keyof typeof HELP_ARTICLES;
 // the same article say the same thing, and a `?` never falls back to a bare
 // "Learn More" that tells the reader nothing about where it goes.
 export const HELP_LINK_COPY: Record<HelpArticleKey, { title: string; description: string }> = {
-  bulkCreate: {
-    title: 'Learn about Bulk Create',
-    description: 'Make a page per row of a Sheet or CSV from one template page.',
-  },
   workingWithPages: {
     title: 'Learn about Pages',
     description: "Add, nest, reorder and set up the site's pages and their addresses.",
@@ -160,10 +137,6 @@ export const HELP_LINK_COPY: Record<HelpArticleKey, { title: string; description
     title: 'Learn about the Community',
     description: 'Sharing a site publicly, and how people find and copy it.',
   },
-  embedElements: {
-    title: 'Learn about embeds',
-    description: 'Which services can be embedded, and how they load.',
-  },
   alignmentGuides: {
     title: 'Learn about alignment guides',
     description: 'How snap lines help you line elements up.',
@@ -192,11 +165,6 @@ export const HELP_LINK_COPY: Record<HelpArticleKey, { title: string; description
     title: 'Learn about Editing a Selection',
     description: 'Change the words, look and layout of what you selected, per breakpoint.',
   },
-  inspect: {
-    title: 'Learn about Inspect',
-    description:
-      'Read sizes, spacing, colours and type off a wireframe, and hand them to developers.',
-  },
   connectAiTool: {
     title: 'Learn about connecting AI tools',
     description: 'Drive your sites from Claude, Cursor, and other AI tools over MCP.',
@@ -213,14 +181,6 @@ export const HELP_LINK_COPY: Record<HelpArticleKey, { title: string; description
     title: 'Learn about the Trash',
     description: 'How long deleted sites wait, and how to restore one.',
   },
-  importTabs: {
-    title: 'Learn about importing tabs',
-    description: 'What you can import and how it replaces the tab.',
-  },
-  linkingTabs: {
-    title: 'Learn about linking tabs',
-    description: 'How linking to another tab works.',
-  },
   changingTheBackground: {
     title: 'Learn about the canvas',
     description: 'Tips for the background, patterns and the canvas behind what you draw.',
@@ -236,10 +196,6 @@ export const HELP_LINK_COPY: Record<HelpArticleKey, { title: string; description
   choosingFonts: {
     title: 'Learn about fonts',
     description: 'Tips for choosing a typeface and text size for a tab.',
-  },
-  links: {
-    title: 'Learn about links',
-    description: 'Linking elements to tabs, sites, and web addresses.',
   },
   comments: {
     title: 'Learn about comments',
@@ -309,15 +265,6 @@ export const HELP_LINK_COPY: Record<HelpArticleKey, { title: string; description
     title: 'Learn about Sankey diagrams',
     description: 'Writing flows, reading the bands, and styling nodes and labels.',
   },
-  stacks: {
-    title: 'Learn about stacks',
-    description: 'Rows, columns and grids that lay out what you drop in them.',
-  },
-  conceptGraphics: {
-    title: 'Learn about concept graphics',
-    description:
-      'Stacks, pyramids, funnels, cycles, hubs, onions and chevrons, and editing their rows.',
-  },
   palette: {
     title: 'Learn about the Palette',
     description: 'Tips and tricks to help you get the most out of the Palette.',
@@ -329,10 +276,6 @@ export const HELP_LINK_COPY: Record<HelpArticleKey, { title: string; description
   templates: {
     title: 'Learn about templates',
     description: 'How templates give you a themed starting point.',
-  },
-  wireframePages: {
-    title: 'Learn about wireframe pages',
-    description: 'Device frames, ready-made screens, the Elements palette and mockup export.',
   },
 
   livePresence: {

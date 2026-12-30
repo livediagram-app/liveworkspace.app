@@ -4,11 +4,11 @@
 import { resetOverride, setPropsAt } from './breakpoints';
 import type { SiteConcept } from './concept-graphic';
 import { siteNodeId } from './parse';
+import { countNodes, mapNode, walkNodes } from './tree';
 import { checkRoute, HOME_ROUTE, homePageOf, makeHomePage, suggestRoute } from './routes';
 import {
-  SITE_FOOTER,
-  SITE_HEADER,
   SITE_LIMITS,
+  isChromeSlot,
   type Breakpoint,
   type NodeProps,
   type OverrideBreakpoint,
@@ -22,43 +22,6 @@ import {
 
 // --- Trees ---------------------------------------------------------------------------------------------------------
 
-export function findNode(root: SiteNode, id: string): SiteNode | undefined {
-  if (root.id === id) return root;
-  for (const c of root.children ?? []) {
-    const hit = findNode(c, id);
-    if (hit) return hit;
-  }
-  return undefined;
-}
-
-/** The path of ids from the root to `id` (inclusive), or [] when it is not in the tree. */
-export function nodePath(root: SiteNode, id: string): SiteNode[] {
-  if (root.id === id) return [root];
-  for (const c of root.children ?? []) {
-    const p = nodePath(c, id);
-    if (p.length) return [root, ...p];
-  }
-  return [];
-}
-
-/** The tree with `id`'s node replaced by `fn(node)` (null removes it). The same tree when nothing changed. */
-export function mapNode(
-  root: SiteNode,
-  id: string,
-  fn: (n: SiteNode) => SiteNode | null,
-): SiteNode | null {
-  if (root.id === id) return fn(root);
-  if (!root.children) return root;
-  let changed = false;
-  const children: SiteNode[] = [];
-  for (const c of root.children) {
-    const next = mapNode(c, id, fn);
-    if (next !== c) changed = true;
-    if (next) children.push(next);
-  }
-  return changed ? { ...root, children } : root;
-}
-
 /** A deep copy of a tree with every node given a fresh id. */
 export function cloneTree(node: SiteNode): SiteNode {
   return {
@@ -68,19 +31,7 @@ export function cloneTree(node: SiteNode): SiteNode {
   };
 }
 
-export function countNodes(node: SiteNode): number {
-  return 1 + (node.children ?? []).reduce((s, c) => s + countNodes(c), 0);
-}
-
-/** Every node of a tree, depth first. */
-export function* walkNodes(node: SiteNode): Generator<SiteNode> {
-  yield node;
-  for (const c of node.children ?? []) yield* walkNodes(c);
-}
-
 // --- Sections ------------------------------------------------------------------------------------------------------
-
-export const isChromeSlot = (pageId: string) => pageId === SITE_HEADER || pageId === SITE_FOOTER;
 
 /** A page's own sections, in order (not the header or footer). */
 export function sectionsOf(site: Pick<Site, 'sections'>, pageId: string): SiteSection[] {
@@ -234,50 +185,6 @@ export function resetNodeProp(
   return updateNode(site, sectionId, nodeId, (n) => resetOverride(n, bp, key));
 }
 
-/** A copy of a node placed after it in its stack. */
-export function duplicateNode(site: Site, sectionId: string, nodeId: string): Site {
-  return updateSectionTree(site, sectionId, (root) => {
-    const path = nodePath(root, nodeId);
-    const parent = path[path.length - 2];
-    if (!parent || countNodes(root) + countNodes(path[path.length - 1]!) > SITE_LIMITS.nodes)
-      return root;
-    return (
-      mapNode(root, parent.id, (p) => {
-        const children = [...(p.children ?? [])];
-        const i = children.findIndex((c) => c.id === nodeId);
-        children.splice(i + 1, 0, cloneTree(children[i]!));
-        return { ...p, children };
-      }) ?? root
-    );
-  });
-}
-
-/** A node moved `delta` places among its siblings. */
-export function moveNode(site: Site, sectionId: string, nodeId: string, delta: number): Site {
-  return updateSectionTree(site, sectionId, (root) => {
-    const path = nodePath(root, nodeId);
-    const parent = path[path.length - 2];
-    if (!parent) return root;
-    return (
-      mapNode(root, parent.id, (p) => {
-        const children = [...(p.children ?? [])];
-        const i = children.findIndex((c) => c.id === nodeId);
-        const to = Math.max(0, Math.min(children.length - 1, i + delta));
-        if (to === i) return p;
-        const [n] = children.splice(i, 1);
-        children.splice(to, 0, n!);
-        return { ...p, children };
-      }) ?? root
-    );
-  });
-}
-
-export function deleteNode(site: Site, sectionId: string, nodeId: string): Site {
-  return updateSectionTree(site, sectionId, (root) =>
-    root.id === nodeId ? root : (mapNode(root, nodeId, () => null) ?? root),
-  );
-}
-
 /** A node added as the last child of `parentId` (or after `afterId` in it). */
 export function insertNode(
   site: Site,
@@ -352,19 +259,6 @@ export function placeComponent(
   );
 }
 
-/** The section stops showing its component: it keeps a copy of the component's tree as its own. */
-export function detachComponent(site: Site, sectionId: string): Site {
-  const s = site.sections.find((x) => x.id === sectionId);
-  const c = s?.componentId && site.components?.find((x) => x.id === s.componentId);
-  if (!s || !c) return site;
-  const { componentId: _gone, ...rest } = s;
-  return replaceSection(site, sectionId, {
-    ...rest,
-    root: cloneTree(c.root),
-    ...(c.concept ? { concept: structuredClone(c.concept) } : {}),
-  });
-}
-
 /** A Concept Graphic's rows set where they live: its component's for a component's use (so every page that shows it
  *  changes, section-library.md "Concept graphics"), else the section's own. */
 export function setSectionConcept(site: Site, sectionId: string, concept: SiteConcept): Site {
@@ -377,11 +271,6 @@ export function setSectionConcept(site: Site, sectionId: string, concept: SiteCo
       components: site.components!.map((x) => (x === c ? { ...c, concept } : x)),
     };
   return replaceSection(site, sectionId, { ...s, concept });
-}
-
-/** How many sections show each component. */
-export function componentUses(site: Site, componentId: string): number {
-  return site.sections.filter((s) => s.componentId === componentId).length;
 }
 
 // --- Pages ---------------------------------------------------------------------------------------------------------

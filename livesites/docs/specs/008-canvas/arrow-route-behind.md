@@ -1,3 +1,5 @@
+> **Not in livesites's editor.** A site holds no canvas elements, so the editor neither draws nor edits this. It stays as the rule the stored element, the api, the agents' element tools and the exports keep. See [Not in livesites](../002-project-scope/not-in-livesites.md).
+
 # Arrows pass behind intervening boxes
 
 Status: shipped
@@ -54,7 +56,7 @@ a wrong obstacle **erases a line that should be visible**:
 - **A box containing an endpoint never cuts**: and containment is tested
   against the **inflated hole**, not the raw box. Two cases, one rule: an
   arrow drawn out of an overlapping element (which would otherwise be erased
-  at its own start, the same rule [Arrow collision avoidance at draw time](arrow-collision-avoidance.md) uses), and an arrow that merely
+  at its own start, the same rule Arrow collision avoidance at draw time uses), and an arrow that merely
   stops SHORT of a box it isn't pinned to. The second bit was a shipped bug:
   the endpoint sat in the margin ring rather than inside the box, so the hole
   swallowed the **arrowhead** and left the line running into nothing.
@@ -121,23 +123,17 @@ arrows from that markup), server snapshots and thumbnails, and the MCP's inline
 preview. So an arrow the canvas draws passing behind a box
 is never drawn straight across it.
 
-## Relationship to [Arrow collision avoidance at draw time](arrow-collision-avoidance.md)
+## Relationship to Arrow collision avoidance at draw time
 
-[Arrow collision avoidance at draw time](arrow-collision-avoidance.md) bows a **freshly drawn** arrow
+Arrow collision avoidance at draw time bows a **freshly drawn** arrow
 around an obstacle: one shot, at creation, and it changes the arrow's
 geometry. This is a **render-time** treatment that never moves the line.
 
 They don't fight: an arrow that bowed clear at draw time simply never crosses
-anything, so it has no holes. The two cover different cases: [Arrow collision avoidance at draw time](arrow-collision-avoidance.md) can't
+anything, so it has no holes. The two cover different cases: Arrow collision avoidance at draw time can't
 help an arrow whose obstacle arrived later (a box dragged into the path, or an
 arrow whose endpoint moved), and this can't tidy an arrow that would read
 better bowed.
-
-## Telemetry ([Telemetry + public transparency dashboard](../017-telemetry/telemetry.md))
-
-`track('Element', 'Changed', 'ArrowRouteBehind')` when the toggle is flipped,
-via the shared arrow-field setter. The default costs no event: it isn't an
-interaction.
 
 ## Out of scope
 

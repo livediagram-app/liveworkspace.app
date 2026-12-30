@@ -9,7 +9,7 @@ take the canvas back.
 
 "Look at this" is the most common sentence spoken over a shared canvas, and the
 canvas answers it worst. The tools that exist all point AT something from where
-the speaker already is (the laser ([Laser Panel](../008-canvas/laser-panel.md)), the spotlight ([Spotlight Panel](../008-canvas/spotlight-panel.md)), and every one of them is useless to the person
+the speaker already is (the laser, the spotlight (Spotlight Panel), and every one of them is useless to the person
 who is scrolled somewhere else entirely.
 
 Following is the missing half: instead of moving the pointer to the audience,
@@ -68,7 +68,7 @@ recognise itself in a peer's message.
   Alex next moved.
 - While following, a pill reads **"Following Alex"** with a **Stop**.
 - **Any canvas gesture of your own breaks it, instantly and silently**: pan,
-  zoom, pinch, arrow keys, fit-to-screen, the minimap ([Minimap](../008-canvas/minimap.md)). Grabbing the
+  zoom, pinch, arrow keys, fit-to-screen. Grabbing the
   canvas IS the statement that you want your own view back, and a follow that
   survives it would be a fight the user cannot win. No confirmation, no toast:
   it ends the moment you move, and the pill going away says so.

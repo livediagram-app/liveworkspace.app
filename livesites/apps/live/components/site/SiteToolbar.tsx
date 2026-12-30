@@ -30,8 +30,7 @@ import {
   crowdedPaddingRight,
   useStripCrowding,
 } from '@liveworkspace/workbench/components/palette/useStripCrowded';
-import { CARD_CLASS, StripRow } from '@/components/palette/ToolbarStripRow';
-import { Divider } from '@/components/palette/strip-rail-items';
+import { CARD_CLASS, Divider, StripRow } from '@/components/palette/ToolbarStripRow';
 import {
   TOOLBAR_CONTROL_PRESSED,
   TOOLBAR_CONTROL_REST,

@@ -6,7 +6,6 @@
 
 import type { VisibilityActions } from '@liveworkspace/workbench/components/chrome/useVisibilityActions';
 import type { ReactNode } from 'react';
-import { offersPrototype, PrototypeHeaderButton } from '@/components/chrome/PrototypeHeaderButton';
 import { track } from '@/lib/telemetry';
 import { SiteCornerActions } from '@/components/site/chrome/SiteCornerActions';
 import { ApprovalBadge } from '@liveworkspace/explorer/approvals';
@@ -46,23 +45,13 @@ export function editorViewHeader(
     setShareDialogOpen,
     zenMode,
     sessionCommunity,
-    activeTab,
-    can,
   } = ctx;
-  // Prototype (docs/specs/007-editor/wireframe-pages.md "Prototype mode"): on a wireframe tab, for every role.
-  const prototype = offersPrototype(can, activeTab) ? <PrototypeHeaderButton /> : undefined;
   // Publish (docs/specs/040-publishing/publishing.md "The Publish panel"): an Editor's, on a site saved to the cloud.
   const publishing = offersPublish(ctx, view.isOffline);
   // An Offline site's Editor still finds Publish in its place: it opens the gate that syncs (or signs in) first.
   const gatedPublish = !publishing && offersGatedPublish(ctx, view.isOffline);
-  const lead =
-    prototype || publishing || gatedPublish ? (
-      <>
-        {prototype}
-        {publishing ? <PublishPill /> : gatedPublish ? <GatedPublishPill /> : null}
-      </>
-    ) : undefined;
-  // Experiment: no header bar. The name and its visibility badge are gone; Prototype, Copy, Share and the account float in a
+  const lead = publishing ? <PublishPill /> : gatedPublish ? <GatedPublishPill /> : undefined;
+  // Experiment: no header bar. The name and its visibility badge are gone; Publish, Copy, Share and the account float in a
   // card at the top right.
   return zenMode || !appChrome ? null : (
     <AreaErrorBoundary area="Header" fallback="panel">

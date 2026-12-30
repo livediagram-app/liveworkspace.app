@@ -1,9 +1,7 @@
-import { useImportUndoView } from '@liveworkspace/workbench/hooks/canvas/useImportUndoView';
 import { useEditorHistory as useUndoRedo } from '../useEditorHistory';
 import type { EditorSiteSlice } from './useEditorSite';
 import type { EditorSelection } from './useEditorSelection';
-import type { EditorPages } from './useEditorPages';
-import type { EditorViewport } from './useEditorViewport';
+import type { EditorGates } from './useEditorGates';
 
 // Undo and redo (../useEditorHistory): the handlers over the document history, gated like every other edit.
 //
@@ -12,37 +10,26 @@ import type { EditorViewport } from './useEditorViewport';
 export function useEditorUndoState({
   siteSlice,
   selectionSlice,
-  pagesSlice,
-  viewportSlice,
+  gatesSlice,
 }: {
   siteSlice: EditorSiteSlice;
   selectionSlice: EditorSelection;
-  pagesSlice: EditorPages;
-  viewportSlice: EditorViewport;
+  gatesSlice: EditorGates;
 }) {
-  const { canHistoryUndo, canHistoryRedo, undoHistory, redoHistory, tickTabs, tabs } = siteSlice;
-  const { viewport, requestFit } = viewportSlice;
-  const { activeId, setSelectedId, setEditingId } = selectionSlice;
-  const { activeTabLocked, editsBlocked } = pagesSlice;
+  const { canHistoryUndo, canHistoryRedo, undoHistory, redoHistory } = siteSlice;
+  const { setSelectedId } = selectionSlice;
+  const { activeTabLocked } = gatesSlice;
   // An import's undo puts the view back where it was before the import, and its redo frames it again
   // (docs/specs/008-canvas/canvas-and-palette.md "Undoing an import brings its view back").
-  const importUndoView = useImportUndoView({ tabs, activeId, viewport, land: requestFit });
   // Undo / redo handlers. See useEditorHistory.
-  const editorHistory = useUndoRedo({
-    activeId,
-    editsBlocked,
+  return useUndoRedo({
     canUndo: canHistoryUndo,
     canRedo: canHistoryRedo,
     tabLocked: activeTabLocked,
-    tickTabs,
     undoHistory,
     redoHistory,
-    beforeStep: importUndoView.beforeStep,
-    set: { setSelectedId, setEditingId },
+    clearSelection: () => setSelectedId(null),
   });
-  const { tick, undo, redo, canUndo, canRedo } = editorHistory;
-
-  return { tick, undo, redo, canUndo, canRedo, importUndoView };
 }
 
 export type EditorHistory = ReturnType<typeof useEditorUndoState>;

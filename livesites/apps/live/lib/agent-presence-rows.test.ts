@@ -5,7 +5,6 @@ import {
   AGENT_AT_WORK,
   agentRowDetail,
   agentRowName,
-  buildAgentFocusByElement,
   foldAgentPresence,
   splitPresenceFrame,
 } from './agent-presence-rows';
@@ -183,32 +182,5 @@ describe('agentRowName and agentRowDetail', () => {
     expect(agentRowName('Webber')).toBe("Webber's Agent");
     expect(agentRowDetail({ statusLine: 'adding payment' })).toBe('adding payment');
     expect(agentRowDetail({})).toBe(AGENT_AT_WORK);
-  });
-});
-
-describe('buildAgentFocusByElement', () => {
-  it('maps focused elements on the active tab to their owners, once per person', () => {
-    const out = buildAgentFocusByElement(
-      [
-        agent({ focus: ['e1', 'e2', 'gone'] }),
-        agent({ id: 'a2', focus: ['e1'] }),
-        agent({ id: 'a3', person: 1, name: 'Ada', color: '#10b981', focus: ['e1'] }),
-        agent({ id: 'a4', tabId: 't2', focus: ['e2'] }),
-      ],
-      't1',
-      new Set(['e1', 'e2']),
-    );
-    expect(out).toEqual(
-      new Map([
-        [
-          'e1',
-          [
-            { name: 'Webber', color: '#3b82f6' },
-            { name: 'Ada', color: '#10b981' },
-          ],
-        ],
-        ['e2', [{ name: 'Webber', color: '#3b82f6' }]],
-      ]),
-    );
   });
 });

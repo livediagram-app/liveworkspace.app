@@ -1,3 +1,5 @@
+> **Not in livesites's editor.** A site holds no canvas elements, so the editor neither draws nor edits this. It stays as the rule the stored element, the api, the agents' element tools and the exports keep. See [Not in livesites](../002-project-scope/not-in-livesites.md).
+
 # Element animations
 
 An element can carry a looping or play-once **animation** to show flow, signal status, reveal content or draw the

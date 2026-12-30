@@ -1,6 +1,6 @@
 # Code block
 
-A monospace, syntax-highlighted code snippet element in the palette's **Components** category ([Palette top-level categories and bands](../010-palette/palette-top-level-categories.md)). The audience is technical (a developer tool's wireframe, API explainers, the MCP server); without it, people fake snippets with text elements.
+A monospace, syntax-highlighted code snippet element in the palette's **Components** category (Palette top-level categories and bands). The audience is technical (a developer tool's wireframe, API explainers, the MCP server); without it, people fake snippets with text elements.
 
 ## Model: a data shape, not a new element kind
 
@@ -27,8 +27,6 @@ A single fixed look is right about where the colours come from and wrong about h
 
 Scheme ids are stored on elements, so they are permanent: a `name` may be reworded, an `id` never. An unknown id still renders (the resolver falls back to the default) but fails validation, so it can't be written.
 
-Empty blocks render a muted `// double-click to add code` placeholder line.
-
 ### Wrapping
 
 `codeWrap`, absent meaning **true**: a line longer than the card wraps instead
@@ -44,14 +42,7 @@ shared thumbnail shows the same amount of code the canvas does.
 
 ## Syntax highlighting: lazy, hand-rolled, dependency-free
 
-- A small generic tokenizer lives in `packages/workbench/src/lib/code-tokens.ts`: one engine (comments, strings, numbers, keywords, punctuation) driven by a per-language config table. No dependency, no WASM.
-- It loads as an **async chunk** on the icon-registry pattern (`../packages/workbench/src/lib/code-highlight-registry.ts`: memoized dynamic import, `useSyncExternalStore` pair, sync lookup returning undefined pre-load). Until the chunk lands, the block renders plain monospace text: it degrades, never blanks. First paints that show no code block never pay for the tokenizer.
 - Token classes map to the active scheme's colour set (keyword / string / comment / number / punctuation), independent of the app theme.
-
-## Editing
-
-- **Double-click** opens an **Edit code dialog** (`../packages/workbench/src/components/dialogs/CodeEditDialog.tsx`): a monospace textarea (Tab inserts two spaces; Shift+Tab moves focus back out as anywhere, and ⌘/Ctrl+Enter saves, so a keyboard is never trapped in the field; a hint under it says so where there is a keyboard) plus a language dropdown. Save commits one history entry; read-only/locked gating as usual.
-- The element context menu has a **Code** row (in `ElementDataSections.tsx`, inside the menu's Tools flyout, per the data-shape pattern): it opens the same dialog, and says so with the window mark at its right (`MenuDialogSection`, canvas-and-palette.md "A category that opens a dialog"). The language and **Wrap Long Lines** are chosen in the dialog only; the menu has no language picker or wrap toggle.
 
 ## Headless render (share thumbnails, MCP, exports)
 
@@ -60,7 +51,3 @@ shared thumbnail shows the same amount of code the canvas does.
 ## Plumbing checklist (per the data-shape route)
 
 `SHAPE_KINDS` + bounded field validation in `validate.ts`, colour defaults in `colors.ts`, kind label ("Code Block", title-cased by `elementKindLabel`), palette tile `tools:code-block` (Components category, favouritable, no letter shortcut), quick-connect excluded, the OpenAPI regen (`pnpm --filter @livesites/api gen:openapi`), the MCP schema prose (built from `SHAPE_KINDS`, so no hand list), the AI-generate prompt vocabulary (excluded: the AI shouldn't emit code blocks unprompted), and the telemetry dashboard's TOOLS label set.
-
-## Telemetry
-
-`track('Element', 'Added', 'CodeBlock')` at the add handler.

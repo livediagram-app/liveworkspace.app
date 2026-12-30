@@ -125,3 +125,7 @@ export function acceptSession(
     ),
   );
 }
+
+/** What a session is admitted with, after its room and socket. */
+export type SessionArgs =
+  Parameters<typeof acceptSession> extends [SiteRoom, WebSocket, ...infer Rest] ? Rest : never;

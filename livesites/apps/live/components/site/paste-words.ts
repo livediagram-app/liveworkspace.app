@@ -21,24 +21,24 @@ export function pastedWords(raw: string): string | null {
   return text ? text : null;
 }
 
+/** The selected node's words ("" when it holds none yet), or null when it is not a node that holds words. */
+function wordsAt(site: Site, selection: Selection): string | null {
+  const section = site.sections.find((s) => s.id === selection?.sectionId);
+  if (!section || !selection?.nodeId) return null;
+  const text = findNode(sectionRoot(site, section), selection.nodeId)?.props.text;
+  return typeof text === 'string' ? text : null;
+}
+
 /** The site with the selected node's words replaced by `raw`, or null when the selection holds no words or nothing
  *  would change. Words are the page's at every size: they go to the base, never to an override. */
 export function pasteWords(site: Site, selection: Selection, raw: string): Site | null {
   if (!selection?.nodeId) return null;
-  const section = site.sections.find((s) => s.id === selection.sectionId);
-  if (!section) return null;
-  const node = findNode(sectionRoot(site, section), selection.nodeId);
-  if (!node || typeof node.props.text !== 'string') return null;
+  const words = wordsAt(site, selection);
   const text = pastedWords(raw);
-  if (text === null || text === node.props.text) return null;
-  return setNodeProps(site, section.id, node.id, 'desktop', { text });
+  if (words === null || text === null || text === words) return null;
+  return setNodeProps(site, selection.sectionId, selection.nodeId, 'desktop', { text });
 }
 
 /** The selected node's words, for Mod+C; null when the selection holds no words. */
-export function selectedWords(site: Site, selection: Selection): string | null {
-  if (!selection?.nodeId) return null;
-  const section = site.sections.find((s) => s.id === selection.sectionId);
-  if (!section) return null;
-  const node = findNode(sectionRoot(site, section), selection.nodeId);
-  return node && typeof node.props.text === 'string' && node.props.text ? node.props.text : null;
-}
+export const selectedWords = (site: Site, selection: Selection): string | null =>
+  wordsAt(site, selection) || null;

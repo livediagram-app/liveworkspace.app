@@ -1,31 +1,16 @@
-// Tab-lifecycle actions, lifted out of editor-page.tsx: add / import /
-// rename / delete a tab and follow a connected tab's file. A site has one tab
+// Tab-lifecycle actions: add or delete a tab, and follow a connected tab's file. A site has one tab
 // (docs/specs/004-interface-design/site-editor.md "One site, one tab"), so
 // duplicating, reordering, locking, linking and filing tabs went with the tab bar.
 //
-// This is the busiest of the extracted hooks because tab lifecycle
-// genuinely touches a lot: history (`commit` / `commitTabs`),
-// selection state, telemetry, the confirm dialog + toasts, and the
-// design list.
-// The deps object reflects that: the page still owns all that state;
-// this hook only relocates the handlers verbatim so the logic lives in
-// one auditable place. No behaviour change.
-//
-// NOT here: design-level lifecycle (new / open / delete / duplicate /
-// move-to-folder), the template-picker flow, and the panel-accordion
-// helper: those are separate concerns that stay in the page (or move
-// in their own pass).
+// NOT here: site-level lifecycle (new / open / delete / make a copy), which is useSiteActions.
 
 import { defaultTabName, truncateName, type Tab } from '@livesites/design';
 import {
   connectionOf,
   followedConnectedTab,
-  hasOwnName,
-  renamedConnectedTab,
 } from '@liveworkspace/workbench/components/connect/tab-connection';
 import { newTabSeed } from '@/lib/new-tab-seed';
 import { track } from '@/lib/telemetry';
-import { useTabImport } from './useTabImport';
 import type { useToast } from '@/hooks/ui/useToast';
 import { toastName } from '@liveworkspace/workbench/lib/toast-name';
 import { useLatest } from '@liveworkspace/workbench/hooks/ui/useLatest';
@@ -55,33 +40,11 @@ type TabActionsDeps = {
   loadTabs?: (only: readonly string[]) => Promise<string[]>;
   setActiveId: (id: string) => void;
   setSelectedId: (id: string | null) => void;
-  setEditingId: (id: string | null) => void;
-  setFormatSourceId: (id: string | null) => void;
-  // Surfaces an import parse error in the header (null clears it).
-  setImportError: (message: string | null) => void;
-  // Frames the tab once replaced content has rendered (useTabEntryEffects).
-  requestFit: () => void;
-  // Notes an import's view and elements, so its undo can bring the view back
-  // (@liveworkspace/workbench/hooks/canvas/useImportUndoView).
-  noteImport?: (tabId: string, elements: readonly { id: string }[]) => void;
   toast: ReturnType<typeof useToast>;
 };
 
 export function useTabActions(deps: TabActionsDeps) {
-  const {
-    tabs,
-    activeId,
-    createTab,
-    commitTabs,
-    markTabLoaded,
-    setActiveId,
-    setSelectedId,
-    setEditingId,
-    setFormatSourceId,
-    setImportError,
-    requestFit,
-    noteImport,
-  } = deps;
+  const { tabs, activeId, createTab, commitTabs, markTabLoaded, setActiveId, setSelectedId } = deps;
 
   const addTab = () => {
     // A session that cannot change the site's tabs adds none, whichever control asked.
@@ -97,44 +60,6 @@ export function useTabActions(deps: TabActionsDeps) {
     track('Tab', 'Created');
     setActiveId(tab.id);
     setSelectedId(null);
-    setEditingId(null);
-    setFormatSourceId(null);
-  };
-
-  // Import (id re-mint, content replace, JSON parsing) lives in useTabImport;
-  //
-  const { importIntoActiveTab, importTextIntoActiveTab } = useTabImport({
-    tabs,
-    activeId,
-    commitTabs,
-    setSelectedId,
-    setEditingId,
-    setFormatSourceId,
-    setImportError,
-    requestFit,
-    noteImport,
-  });
-
-  const renameTab = (id: string, name: string) => {
-    const previous = tabs.find((t) => t.id === id)?.name ?? '';
-    // Capped here rather than at each input, so every route in (the tab
-    // pill's inline rename, the command palette, an import) lands under the
-    // same limit (docs/specs/006-site/name-length.md).
-    const trimmed = truncateName(name);
-    // A connected tab's own name (liveworkspace/docs/specs/004-index/connected-tabs.md "A tab's own name"): the name is
-    // this site's label, the file's kept beside it; nothing typed follows the file again.
-    const connected = tabs.find((t) => t.id === id);
-    if (connected && connectionOf(connected)) {
-      const next = renamedConnectedTab(connected, trimmed);
-      if (next === connected) return;
-      commitTabs((ts) => ts.map((t) => (t.id === id ? next : t)));
-      // Its own events: an untyped Renamed counts tabs of content (the dashboard's Tabs Renamed).
-      track('Tab', 'Changed', hasOwnName(next) ? 'ConnectedName' : 'ConnectedNameReset');
-      return;
-    }
-    if (trimmed === previous.trim()) return;
-    commitTabs((ts) => ts.map((t) => (t.id === id ? { ...t, name: trimmed } : t)));
-    track('Tab', 'Renamed');
   };
 
   // A connected tab's file answered its name (an open): the tab follows it, or keeps its own name and holds the file's
@@ -172,8 +97,7 @@ export function useTabActions(deps: TabActionsDeps) {
   };
 
   const removeTab = (id: string) => {
-    const { tabs, activeId, commitTabs, setActiveId, setSelectedId, setEditingId } =
-      latestDeps.current;
+    const { tabs, activeId, commitTabs, setActiveId, setSelectedId } = latestDeps.current;
     if (tabs.length <= 1) return;
     const idx = tabs.findIndex((t) => t.id === id);
     if (idx < 0) return;
@@ -208,14 +132,10 @@ export function useTabActions(deps: TabActionsDeps) {
       if (fallback) setActiveId(fallback.id);
     }
     setSelectedId(null);
-    setEditingId(null);
   };
 
   return {
     addTab,
-    importIntoActiveTab,
-    importTextIntoActiveTab,
-    renameTab,
     followConnectedTab,
     deleteTab,
   };

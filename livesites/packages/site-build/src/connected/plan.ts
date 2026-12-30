@@ -115,7 +115,7 @@ async function pictureFiles(
 }
 
 /** Each connected kind's name in a problem's words. */
-const KIND_WORDS: Readonly<Record<string, string>> = {
+export const CONNECTED_KIND_WORDS: Readonly<Record<string, string>> = {
   articles: 'Articles',
   docs: 'Docs',
   form: 'Form',
@@ -200,7 +200,7 @@ export async function connectedPlan(
       problems.push({
         code: 'connected_unreadable',
         route: page.route,
-        message: `The ${KIND_WORDS[section.kind] ?? 'Connected'} section on ${pageWords(page.route)} couldn't read ${label}. Open it, or disconnect the section.`,
+        message: `The ${CONNECTED_KIND_WORDS[section.kind] ?? 'Connected'} section on ${pageWords(page.route)} couldn't read ${label}. Open it, or disconnect the section.`,
         blocking: true,
       });
       continue;

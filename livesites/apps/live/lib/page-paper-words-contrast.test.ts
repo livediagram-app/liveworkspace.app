@@ -1,7 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { THEMES, contrastRatio, type Appearance, type Tab } from '@livesites/design';
+import { THEMES, contrastRatio, type Appearance, type Tab, tabWithTheme } from '@livesites/design';
 import { tabAsSeen } from './export-as-seen';
-import { withThemeApplied } from './tab-theme-apply';
 
 // docs/specs/011-theme/light-and-dark.md "A page's own paper": a label with no fill of its own is read against the page
 // it sits on. White or pale slate words someone puts on a dark page share a theme slot's colour, and that slot's colour
@@ -31,7 +30,7 @@ describe('words on a dark page keep reading in every half', () => {
     const sunk: string[] = [];
     for (const theme of THEMES)
       for (const picker of APPEARANCES) {
-        const tab = withThemeApplied(made, theme.id, picker);
+        const tab = tabWithTheme(made, theme.id, picker);
         for (const viewer of APPEARANCES)
           tabAsSeen(tab, viewer).elements.forEach((el, i) => {
             const ink = (el as { textColor?: string }).textColor!;

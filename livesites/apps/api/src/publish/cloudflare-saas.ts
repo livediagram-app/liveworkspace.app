@@ -144,7 +144,7 @@ export function domainStateOf(h: CustomHostname): { state: DomainState; detail: 
       detail: "Can't see the DNS record yet. It can take a few minutes after you add it.",
     };
   }
-  if (DNS_PENDING.has(status) && status !== 'active') {
+  if (DNS_PENDING.has(status)) {
     return { state: 'waiting_dns', detail: null };
   }
   if (

@@ -1,11 +1,10 @@
 // The rules a Cards section draws with (connected-cards.ts): Grid, List, Menu, Table, Board, Reminders and Agenda,
 // the theme's variables only, light and dark, Tablet and Phone as container queries on the page root.
-import { CONTAINER_NAME, ROOT_CLASS } from './render-css';
-import { BREAKPOINT_MAX_WIDTH } from './types';
+import { atMost, ROOT_CLASS } from './render-css';
 
 const R = `.${ROOT_CLASS}`;
-const TABLET = `@container ${CONTAINER_NAME} (max-width: ${BREAKPOINT_MAX_WIDTH.tablet}px)`;
-const PHONE = `@container ${CONTAINER_NAME} (max-width: ${BREAKPOINT_MAX_WIDTH.phone}px)`;
+const TABLET = atMost('tablet');
+const PHONE = atMost('phone');
 
 export const CARDS_CSS: readonly string[] = [
   `${R} .ls-cx-cards{width:100%;min-width:0}`,

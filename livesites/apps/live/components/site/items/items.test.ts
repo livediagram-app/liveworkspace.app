@@ -4,7 +4,8 @@ import { describe, expect, it } from 'vitest';
 import { defaultSiteTheme, sectionRoot, type Site, type SiteNode } from '@livesites/design/site';
 import { buildSection, groupItems } from '@livesites/templates/site';
 import { escapeTarget, selectedItem } from './selected-item';
-import { caretBox, dropSlot, flowOf, handlePoints, toolbarPoint, type Box } from './item-geometry';
+import { caretBox, dropSlot, flowOf, handlePoints, toolbarPoint } from './item-geometry';
+import type { Box } from '../frame-geometry';
 import { escapeStep } from '../site-keys';
 
 function siteWith(variantId: string): Site {

@@ -1,32 +1,15 @@
-// Viewport state for the canvas: pan offset, zoom level, the wrapper
-// ref every measurement reads through, and the zoom-ref the drag
-// hook reads each pointer-move event. Owns the two helpers that
-// translate between viewport space and canvas space
-// (`getViewportCenter`) and that re-fit every element into view
-// (`fitToScreen`). Lifted out of editor-page.tsx so the route file
-// stays focused on orchestration; same depsRef pattern as
-// useEditorDrag so the helpers always read fresh tab elements
-// without re-creating themselves on every parent render.
+// Viewport state for the canvas: pan offset, zoom level and the wrapper ref every measurement reads through, with the
+// moves that aim it: the opening view, an arbitrary rectangle, and a place brought into view.
 
-import { prefersReducedMotion } from '@liveworkspace/workbench/lib/motion-preference';
 import {
   createViewportStore,
   type ViewportStore,
 } from '@liveworkspace/workbench/lib/viewport-store';
-import type { Selection } from '@liveworkspace/workbench/lib/selection-store';
-import { use, useCallback, useEffect, useEffectEvent, useRef, useState } from 'react';
+import { use, useCallback, useRef, useState } from 'react';
 import { browser } from 'react-dom';
-import { isBoxed, unionBoxedBounds, type Tab } from '@livesites/design';
-import {
-  computeFitToScreen,
-  computeViewportCanvasRect,
-  computeViewportCenter,
-} from '@liveworkspace/workbench/lib/viewport';
-import { useLatest } from '@liveworkspace/workbench/hooks/ui/useLatest';
+import { computeFitToScreen } from '@liveworkspace/workbench/lib/viewport';
 import { KEYBOARD_MARGIN_PX } from '@liveworkspace/workbench/hooks/canvas/useKeyboardAvoidance';
-import { glideViewport, type ViewPose } from '@liveworkspace/workbench/lib/viewport-glide';
-import { onMapShown } from '@liveworkspace/workbench/lib/fit-clear-of-panel';
-import { tabFitView } from '@/lib/tab-fit-view';
+import { glideViewport } from '@liveworkspace/workbench/lib/viewport-glide';
 import {
   OVERVIEW_ZOOM_BREAKPOINT_PX,
   MOBILE_DEFAULT_ZOOM,
@@ -36,15 +19,7 @@ import {
   VIEW_MARGIN_SIDE,
   FIT_SAFETY,
   MIN_FIT_ZOOM,
-  sameView,
 } from '@liveworkspace/workbench/lib/editor-viewport-defaults';
-
-type EditorViewportDeps = {
-  activeTab: Tab;
-  // The selection, read when the board changes: a freshly added element scrolls into view on mobile
-  // (the add handlers select what they create, in the same event, so the store already holds it).
-  readSelection: () => Selection;
-};
 
 type EditorViewportApi = {
   // The view (pan offset in canvas-coords, zoom multiplier; 1 = 100%), held in a store so a pan or a
@@ -52,28 +27,15 @@ type EditorViewportApi = {
   viewport: ViewportStore;
   setViewportOffset: ViewportStore['setOffset'];
   setViewportZoom: ViewportStore['setZoom'];
-  // Same value as `viewportZoom` but mirrored into a ref so the
-  // pointer-move handlers in useEditorDrag can invert the zoom
-  // without re-attaching their listeners every time zoom changes.
+  // Same value as `viewportZoom` but mirrored into a ref, for handlers
+  // that read the zoom without re-attaching every time it changes.
   zoomRef: React.RefObject<number>;
-  // The view's offset now, for a move that starts from wherever the view is (a glide).
-  viewportOffsetRef: React.RefObject<{ x: number; y: number }>;
   // Wrapper element the canvas renders into. Its bounding-client
   // rect is the source of truth for "where is the viewport in
   // screen space?" and every helper here reads through it.
   canvasMainRef: React.RefObject<HTMLElement | null>;
-  // Canvas-coord position of the viewport centre, used as the drop
-  // point for "add a shape from the palette".
-  getViewportCenter: () => { x: number; y: number };
-  // Canvas-coord rectangle on screen now; null before the canvas mounts. A paste
-  // whose usual spot is off-screen lands in the middle of it.
-  getViewportCanvasRect: () => { x: number; y: number; width: number; height: number } | null;
-  // Re-fit every boxed element on the active tab into the
-  // viewport. Idempotent (the lastFittedTabRef gate in
-  // editor-page.tsx still controls WHEN this runs).
+  // Back to the opening view: the origin at 100%. A site frames its page row itself (site-view.ts).
   fitToScreen: () => void;
-  // Focus: glide to fit an element, or out to the whole tab when it is already fitted.
-  focusOn: (bbox: { x: number; y: number; w: number; h: number }, maxZoom?: number) => void;
   // Frame an ARBITRARY rectangle (following someone's view frames what they see), rather than the
   // whole tab.
   fitToBounds: (
@@ -98,10 +60,7 @@ type EditorViewportApi = {
   ) => void;
 };
 
-// How long a Focus glide takes.
-const FIT_GLIDE_MS = 420;
-
-export function useEditorViewport(deps: EditorViewportDeps): EditorViewportApi {
+export function useEditorViewport(): EditorViewportApi {
   // In the browser only (docs/specs/003-system-architecture/react-state-and-effects.md "Rendering in the browser
   // only"): the editor never renders at build time, and this says so where the address is read.
   use(browser());
@@ -125,32 +84,11 @@ export function useEditorViewport(deps: EditorViewportDeps): EditorViewportApi {
     } as React.RefObject<{ x: number; y: number }>,
   }));
   const canvasMainRef = useRef<HTMLElement>(null);
-  // depsRef means the helpers below can be stable across renders
-  // (useCallback empty-dep) AND always read the latest activeTab.
-  // The drag hook is the only consumer that holds a long-lived
-  // reference; everyone else calls into the helpers fresh each
-  // time, so this is mostly defensive.
-  const depsRef = useLatest(deps);
-
-  const getViewportCenter = useCallback(() => {
-    const rect = canvasMainRef.current?.getBoundingClientRect();
-    if (!rect) return { x: 0, y: 0 };
-    return computeViewportCenter(rect, viewport.get().offset);
-  }, [viewport]);
-
-  const getViewportCanvasRect = useCallback(() => {
-    const rect = canvasMainRef.current?.getBoundingClientRect();
-    if (!rect || rect.width === 0 || rect.height === 0) return null;
-    const { offset, zoom } = viewport.get();
-    return computeViewportCanvasRect(rect, offset, zoom);
-  }, [viewport]);
-
   // Smoothly bring an element (plus toolbar room) fully on-screen. If it
   // already fits the visible band, just pan the minimum to pull any
   // off-screen edge in. If it's too big to fit at the current zoom, zoom
   // OUT (never in) just enough that the WHOLE element shows, then centre
-  // it. No-op if nothing needs to move. Used by the mobile new-element
-  // scroll below. `center: true` skips the minimal-pan shortcut and
+  // it. No-op if nothing needs to move. `center: true` skips the minimal-pan shortcut and
   // always centres the bounds in the band.
   const scrollIntoView = useCallback(
     (
@@ -239,108 +177,11 @@ export function useEditorViewport(deps: EditorViewportDeps): EditorViewportApi {
     [setViewportOffset, setViewportZoom, viewportOffsetRef, zoomRef],
   );
 
-  // Mobile: when a new element is added (the add handlers select it),
-  // scroll it into view if it isn't fully visible. Tracks the id set so a
-  // move / resize / remote change doesn't trigger it.
-  const prevIdsRef = useRef<Set<string>>(new Set());
-  const offFirstRunRef = useRef(true);
-  // The scroll is the response, not a trigger: an effect event.
-  const scrollToNew = useEffectEvent((x: number, y: number, w: number, h: number) =>
-    scrollIntoView(x, y, w, h),
-  );
-  useEffect(() => {
-    const els = deps.activeTab.elements;
-    const ids = new Set(els.map((el) => el.id));
-    const prev = prevIdsRef.current;
-    prevIdsRef.current = ids;
-    // Seed on the first run (tab load) without scrolling.
-    if (offFirstRunRef.current) {
-      offFirstRunRef.current = false;
-      return;
-    }
-    if (window.innerWidth > OVERVIEW_ZOOM_BREAKPOINT_PX) return;
-    const sel = deps.readSelection().selectedId;
-    if (!sel || prev.has(sel) || !ids.has(sel)) return;
-    const el = els.find((e) => e.id === sel);
-    if (!el || !isBoxed(el)) return;
-    scrollToNew(el.x, el.y, el.width, el.height);
-  }, [deps.activeTab.elements, deps]);
-
-  // The view the last fit landed on, and what it fitted: the Map showing up later fits again only while the view is
-  // still this one and the tab still holds what it did (a Map that shows as the fourth element lands moves nothing).
-  const lastFitRef = useRef<{ view: ViewPose; tabId: string; count: number } | null>(null);
   const fitToScreen = useCallback(() => {
-    const { activeTab } = depsRef.current;
-    const view = tabFitView(canvasMainRef.current, activeTab.elements);
-    if (!view) return;
-    lastFitRef.current = { view, tabId: activeTab.id, count: activeTab.elements.length };
-    setViewportZoom(view.zoom);
-    setViewportOffset(view.offset);
-  }, [depsRef, setViewportOffset, setViewportZoom]);
-  // docs/specs/008-canvas/minimap.md "Fit leaves the Map clear": a template's fit runs before the Map has a box.
-  useEffect(
-    () =>
-      onMapShown(() => {
-        // Looked at a frame later, so a fit on its way in the same frame has landed.
-        requestAnimationFrame(() => {
-          const last = lastFitRef.current;
-          const { activeTab } = depsRef.current;
-          const now = { zoom: zoomRef.current, offset: viewportOffsetRef.current };
-          if (
-            last &&
-            last.tabId === activeTab.id &&
-            last.count === activeTab.elements.length &&
-            sameView(last.view, now)
-          )
-            fitToScreen();
-        });
-      }),
-    [depsRef, fitToScreen, zoomRef, viewportOffsetRef],
-  );
-
-  // The running Focus glide's frame, so a new fit (or another glide) takes over from it.
-  const glide = useRef<number | null>(null);
-  const stopGlide = useCallback(() => {
-    if (glide.current !== null) cancelAnimationFrame(glide.current);
-    glide.current = null;
-  }, []);
-  // Gone with the canvas: no frame writes to the view after it.
-  useEffect(() => stopGlide, [stopGlide]);
-  // Glide to a view: the offset (canvas units, the viewport centre's point) eased in a straight line and the zoom
-  // geometrically, so the view moves and scales at an even pace; at once under reduced motion. Anything else moving
-  // the view meanwhile (a wheel, a pinch, a pan, another fit) takes over: the glide stops where it is.
-  const glideTo = useCallback(
-    (zoom: number, offset: { x: number; y: number }) => {
-      stopGlide();
-      if (prefersReducedMotion()) {
-        setViewportZoom(zoom);
-        setViewportOffset(offset);
-        return;
-      }
-      const z0 = zoomRef.current;
-      const o0 = viewportOffsetRef.current;
-      const start = performance.now();
-      let set = { zoom: z0, offset: o0 };
-      const step = (now: number) => {
-        const now0 = viewportOffsetRef.current;
-        if (zoomRef.current !== set.zoom || now0.x !== set.offset.x || now0.y !== set.offset.y) {
-          glide.current = null;
-          return;
-        }
-        const t = Math.min(1, (now - start) / FIT_GLIDE_MS);
-        const e = t < 0.5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2;
-        set = {
-          zoom: z0 * (zoom / z0) ** e,
-          offset: { x: o0.x + (offset.x - o0.x) * e, y: o0.y + (offset.y - o0.y) * e },
-        };
-        setViewportZoom(set.zoom);
-        setViewportOffset(set.offset);
-        glide.current = t < 1 ? requestAnimationFrame(step) : null;
-      };
-      glide.current = requestAnimationFrame(step);
-    },
-    [stopGlide, setViewportOffset, setViewportZoom, zoomRef, viewportOffsetRef],
-  );
+    if (!canvasMainRef.current) return;
+    setViewportZoom(1);
+    setViewportOffset({ x: 0, y: 0 });
+  }, [setViewportOffset, setViewportZoom]);
   // Frame an ARBITRARY rectangle rather than the tab. Same maths as fitToScreen, which is the
   // special case "fit everything on this tab".
   const fitToBounds = useCallback(
@@ -360,52 +201,18 @@ export function useEditorViewport(deps: EditorViewportDeps): EditorViewportApi {
         opts?.maxZoom,
         opts?.padding,
       );
-      stopGlide();
       setViewportZoom(zoom);
       setViewportOffset(offset);
     },
-    [setViewportOffset, setViewportZoom, stopGlide],
-  );
-
-  // Focus: glide to fit an element; pressed again while it is already fitted, glide out to fit everything on the
-  // tab.
-  const focusOn = useCallback(
-    (bbox: { x: number; y: number; w: number; h: number }, maxZoom?: number) => {
-      const node = canvasMainRef.current;
-      if (!node || bbox.w <= 0 || bbox.h <= 0) return;
-      const rect = { width: node.offsetWidth, height: node.offsetHeight };
-      const fit = computeFitToScreen(
-        rect,
-        { x: bbox.x, y: bbox.y, width: bbox.w, height: bbox.h },
-        maxZoom,
-      );
-      const there =
-        Math.abs(zoomRef.current - fit.zoom) < 0.01 &&
-        Math.abs(viewportOffsetRef.current.x - fit.offset.x) < 2 &&
-        Math.abs(viewportOffsetRef.current.y - fit.offset.y) < 2;
-      if (!there) return glideTo(fit.zoom, fit.offset);
-      const { activeTab } = depsRef.current;
-      const all = unionBoxedBounds(
-        activeTab.elements,
-        new Set(activeTab.elements.filter(isBoxed).map((el) => el.id)),
-      );
-      if (!all) return;
-      const whole = computeFitToScreen(rect, all);
-      glideTo(whole.zoom, whole.offset);
-    },
-    [depsRef, glideTo, zoomRef, viewportOffsetRef],
+    [setViewportOffset, setViewportZoom],
   );
 
   return {
-    focusOn,
     viewport,
     setViewportOffset,
     setViewportZoom,
     zoomRef,
-    viewportOffsetRef,
     canvasMainRef,
-    getViewportCenter,
-    getViewportCanvasRect,
     fitToScreen,
     fitToBounds,
     scrollIntoView,

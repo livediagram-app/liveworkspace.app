@@ -229,7 +229,7 @@ export async function apiCreateSite(
 }
 
 /** The intent as the index keeps it, one word for filters and defaults: "pages:diagram". */
-export function intentWord(intent: CreationIntent): string {
+function intentWord(intent: CreationIntent): string {
   return [intent.mode, intent.tabKind].filter(Boolean).join(':');
 }
 

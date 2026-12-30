@@ -179,21 +179,15 @@ describe('solid brand fills in light mode', () => {
   });
 });
 
-// Brand-coloured ink that carries no meaning a reader needs, so the contrast minimum does not apply
-// (WCAG 1.4.3 and 1.4.11 exempt pure decoration). Everything else in light brand ink is brand-700.
-const DECORATIVE_INK = new Set([
-  'apps/live/components/canvas/PaletteDragGhost.tsx', // the translucent ghost under a drag
-]);
-
+// Light brand ink is brand-700, whatever it says.
 describe('brand ink in light mode', () => {
   it('scans a real candidate set', () => {
     expect(INK_STRINGS.length).toBeGreaterThan(0);
   });
 
-  it('is brand-700, never brand-500 or brand-600, outside decoration', () => {
-    const offenders = INK_STRINGS.filter(
-      ({ path, text }) =>
-        !DECORATIVE_INK.has(path) && tokens(text).some(light(/(^|:)text-brand-(500|600)$/)),
+  it('is brand-700, never brand-500 or brand-600', () => {
+    const offenders = INK_STRINGS.filter(({ text }) =>
+      tokens(text).some(light(/(^|:)text-brand-(500|600)$/)),
     ).map(({ path, text }) => `${path}: ${text.slice(0, 90)}`);
     expect(offenders).toEqual([]);
   });

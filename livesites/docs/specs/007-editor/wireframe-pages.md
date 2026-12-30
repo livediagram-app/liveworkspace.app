@@ -1,3 +1,5 @@
+> **Not in livesites's editor.** A site is drawn in its own frame ([Site editor](../004-interface-design/site-editor.md)), so the editor has no wireframe pages, Prototype or Inspect. The page kind stays in the stored model, for the api, the agents' tools and the exports. See [Not in livesites](../002-project-scope/not-in-livesites.md).
+
 # Wireframe pages
 
 A **wireframe page** is the fifth kind of page in Pages mode ([Pages](pages-mode.md) "Page kinds"):
@@ -19,12 +21,9 @@ where this spec says otherwise.
 | **system bars**    | The status bar across the top of a phone, tablet or watch screen (the time, signal, Wi-Fi and battery) and the home indicator across its foot. Drawn over the content, as a real screen draws them. |
 | **safe area**      | The screen less its system bars (while shown) and the device class's **gutter**: what layouts fill and what snapping offers as the page's margin.                                                   |
 | **frame look**     | How the device frame is drawn (`Page.frameLook`): **Theme** (absent: in the tab theme's colours), **Dark**, **Light** or **Outline** (a line drawing, no fill, for a low-fidelity look).            |
-| **screen link**    | An element's link to another page of its tab (`ElementLink` kind `page`): pressing the element in Prototype mode goes to that screen.                                                               |
+| **screen link**    | An element's link to another page of its tab (`ElementLink` kind `page`).                                                                                                                           |
 | **back link**      | An element's link back to the screen shown before (`ElementLink` kind `back`), as a phone's back button does.                                                                                       |
 | **transition**     | How a screen link or back link changes screens (`transition`): **Instant** (absent), **Slide** or **Dissolve**.                                                                                     |
-| **hotspot**        | A linked element as Prototype mode sees it: the part of the screen a press follows.                                                                                                                 |
-| **Prototype mode** | Playing a wireframe tab's screens one at a time in their device frame, following screen links.                                                                                                      |
-| **Flow view**      | The canvas drawing an arrow from each linked element to the screen it goes to.                                                                                                                      |
 
 ## The devices
 
@@ -91,13 +90,6 @@ case with dashes>` on a named one, so naming the page names the screen (at most 
 
 ## Choosing the device
 
-- **Adding one**: the first page's choice offers a card, **Wireframe**: "A screen to wireframe,
-  framed as a phone, tablet, laptop or browser." Choosing it turns the choice to **Choose a Device**:
-  a tile per device, each a miniature of its frame over its name and screen size, grouped **Phones**,
-  **Tablets**, **Computers** and **Watch**, under the [back bar](../004-interface-design/back-bar.md) to the kinds (**All Kinds** then **Wireframe**). The device last chosen in this
-  browser is ringed and focused first (the iPhone the first time). A tile shows the device's shorter
-  name where it has one (**Android** under Phones and under Tablets). Arrow keys move between the
-  tiles, Enter or a press makes the page that device's screen; Escape goes back to the kinds.
 - **More screens**: a wireframe tab holds only wireframe pages ([Pages](pages-mode.md) "One kind a
   tab"), of any devices. The **+** after the last page adds another screen like the last; the button
   under it, **Add a Screen of Another Device**, opens **Choose a Device** as a list, a row per device
@@ -199,43 +191,13 @@ Placeholder text is believable but generic (**Your App**, **Welcome Back**, **Pr
 **$49.00**). Pictures are image placeholders (an empty image, its frame shown), never stock.
 A tile is the layout as it lands, drawn by the export renderer on the page's screen.
 
-## The Elements palette
-
-In Pages mode, while the palette's kind is **Wireframe** ([Pages mode](pages-mode.md) "The
-palette's kind"), it offers an **Elements** category, after **Components**, the two first in a
-band of their own with a divider after Elements: "The parts a screen is wireframed from: buttons, fields, pictures,
-avatars, badges, cards and lists." Its tiles:
-
-- **Button** (a filled rounded button labelled Button), **Outline Button**, **Text Field** (an
-  outlined field with a muted placeholder, left aligned), **Search Field** (a pill field with its
-  glass and a placeholder), **Chip**, **Badge** (the [badge](../009-elements/badge.md), with its presets: New,
-  Beta, Version, Count, Draft, Warning), **Image Placeholder** (a grey block with the picture
-  glyph), **Avatar** (a circle of initials), **Card**, **Checklist** and **Divider** (a thin rule).
-- Each tile is in one category: the text styles (Title to Caption, [Canvas and
-  palette](../008-canvas/canvas-and-palette.md#text-element) "Text styles") and the Sticky Note are **Write**'s, and while Elements is
-  offered **Components** leaves out the Card, the Badge and the Checklist it holds. Components
-  opens on its **Layout** group (Hero, Header, Banner, Stack), then **Page Blocks**, then **Code**
-  (and **Lists**, the Checklist, where Elements is not offered: a group takes one name, never two joined by "and").
-- Each part keeps its wireframe greys as placed (a dark primary button, grey pictures), over the
-  theme and the style remembered for its shape.
-
-The palette follows the page someone is on ([Pages mode](pages-mode.md) "The palette's kind"): its kind is
-Wireframe on a wireframe page, opening on **Elements**, and Design on a page whose kind is not chosen yet. A page added (by the + or the chooser) is a page moved onto, so
-the palette turns with it. In Wireframe the palette leaves out **Concepts** and Components' **Devices** row (a
-screen is built from its own parts, and the page is its device already); they come back in
-Design.
-
 ## Templates
-
-Start Building ([Template start](start-diagramming.md)) holds the blank wireframes in its **Blank Pages** group
-and each flow under the category of what it is for ([Template categories](../008-canvas/canvas-and-palette.md#template-categories)):
 
 - **Blank wireframes**, one empty wireframe page in a device, its kind already chosen: **Blank Phone
   Wireframe** (iPhone), **Blank Tablet Wireframe** (iPad), **Blank Website Wireframe** (Browser),
   **Blank Laptop Wireframe** and **Blank Watch Wireframe**.
 - **Flows**, a row of wireframe pages, each named for its screen and laid out from a wireframe layout
-  (`WIREFRAME_FLOWS` in `packages/templates/src/wireframe-flow-data.ts`), **linked so it plays in Prototype mode
-  as it opens** ([Clickable prototypes](#clickable-prototypes)):
+  (`WIREFRAME_FLOWS` in `packages/templates/src/wireframe-flow-data.ts`), its screens linked ([Clickable prototypes](#clickable-prototypes)):
 
 | Template                   | Device  | Screens                                               |
 | -------------------------- | ------- | ----------------------------------------------------- |
@@ -352,90 +314,9 @@ Continue on a fresh Mobile App Wireframe's Onboarding goes to Sign In.
   device mockup is placed over other things); a PDF page stays white. Page thumbnails,
   the Minimap and agents' previews draw the frame too.
 
-## Inspect
-
-A wireframe is handed to the people who build it. **Inspect** is how they read it: click any element
-to see its size, position, the spacing round it, its colours, border, corners and text style, copy
-them as CSS or as plain values, and export a picture of it, with nothing on the page able to change.
-
-- **Where it is**: the **Inspect** button in the bottom-right cluster, after Contents in the pinned bar (a tool in
-  Tools, pinned by default there, Work Tracker 1845, [The corner's buttons are tools](../../../../liveworkspace/docs/specs/004-index/footer-tools-menu.md#defaults-and-what-stays-fixed)), while the tab is
-  a wireframe tab (its pages are wireframe pages). It is a canvas tool:
-  pressed, it holds the canvas in Inspect until pressed again, Escape, or another tool (V, H). The
-  command palette offers it too (**Inspect Tool**). It is offered for every role and on a phone.
-- **A press selects, nothing else**: a press on an element selects it to inspect (a press on the
-  canvas clears it). It never moves, resizes, turns or edits it, for an Editor too: no handles, no
-  selection toolbars, a double-click opens no editor, and the keyboard acts as a Viewer's
-  ([Share roles](../013-workspace/share-roles.md)). Elements wear the plain pointer.
-- **Units**: points, the device's own (its CSS px, as [The devices](#the-devices) sizes them), so
-  a value reads as the screen would build it. A position is from the top-left of the screen of the
-  page the element is on; values are rounded to a tenth, a whole number written bare.
-
-### The measurements on the canvas
-
-- **Hover** outlines the element under the pointer.
-- **Spacing to its neighbours**: with nothing else hovered, the selected element shows a measured line
-  out from each side to the nearest edge on that side: the next element's facing edge (one that
-  overlaps it across that side), the inner edge of an element it sits in, or else the screen's edge.
-  Each line carries its distance in a pill.
-- **Spacing between two**: hovering another element while one is selected measures between them:
-  the gap across and the gap down when they stand apart, or the four insets when one sits within
-  the other.
-- Hovering with nothing selected shows the hovered element's spacing to its neighbours.
-- The lines are chrome drawn over the canvas, the same at every zoom, never part of the site or
-  an export; they are local, never sent to anyone.
-
-### The Inspect panel
-
-While Inspect is on, the **Inspect** panel is open: a mode panel ([Panel corner docking](panel-docking.md)),
-homed bottom-right like the Format and Laser panels, its header carrying the `?` to its help article
-([Contextual help links](../018-help/contextual-help-links.md)). With nothing selected it reads "Select an element
-to see its size, spacing, colours and type."; with several, "<n> elements selected. Select one to
-inspect it." With one, under the element's name (its kind, and its words when it has some):
-
-- **Layout**: **W**, **H**, **X**, **Y**, then **Rotation** when turned and **Opacity** when less
-  than 100%, in whole percent as it was set (25% reads 25%, and 99% is still shown); Copy CSS writes it as the
-  same fraction (`opacity: 0.25;`).
-- **Spacing**: **Top**, **Right**, **Bottom**, **Left**, the distances the canvas draws, each with
-  what it is measured to (an element's kind, or **Screen**).
-- **Colours**: **Fill** and **Border**, each a swatch and its hex, the colour the element is drawn in
-  (its own, or the theme's when it keeps none); a part with none reads **None**.
-  An element that paints its own body (a chart, an icon, a progress bar, a concept graphic, a stored tab window)
-  sits in no box, so it has no **Border** or **Radius**; a chart, a Sankey, an icon and a tab window draw
-  nothing in a fill either, so their **Fill** reads **None** too.
-- **Border**: its **Width**, **Style** and **Radius** (the corners as drawn, a pill's half its height).
-- **Text**, when it carries words: **Font**, **Size**, **Weight** (as the words are drawn: 500 for a plain label),
-  **Line Height**, **Colour** and
-  **Align**.
-- Every value copies on a press ("Copied" flashes on it). **Copy CSS** copies the element as CSS
-  (`width`, `height`, `left`, `top`, `transform`, `opacity`, `background`, `border`,
-  `border-radius`, `color`, `font-family`, `font-size`, `font-weight`, `line-height`,
-  `text-align`, in px); **Copy Values** copies every value above as lines of `Name: value`.
-- **Export**: **1x**, **2x**, **3x** and **PNG** / **SVG** download the element, with what sits
-  within it, as a picture on a clear ground cut to its own box, at that scale (an SVG keeps its
-  drawing and takes the scale as its size), named `<design> - <element>@<n>x.<ext>`.
-
-### A link that opens with Inspect
-
-- An editor address or share link carrying `inspect` (`/site/shared?s=<code>&inspect=1`) opens
-  with Inspect on when its tab is a wireframe tab; on any other tab it is ignored.
-- **Copy Inspect Link**, at the foot of the panel: a visitor copies the link they came in on, with
-  `inspect`. The owner (and anyone who may share the site) copies the site's live **Viewer** link
-  (one for every tab, or this tab's; never a Community post's public link, nor a connected tab's pass, which
-  goes with its tab) with `inspect`; with no Viewer link yet the Share dialog opens so one can be made, with the note "Make a Viewer link, then
-  copy the Inspect link." A site kept Offline has no link to copy, so no button.
-
 ## Clickable prototypes
 
-Status: built (Work Tracker 136): the stored links, their checks, how agents read and write them, setting them in
-the editor (the Screen mode, the link handle and the link marker), Prototype mode and its share link, and the Flow
-view. The help centre's **Clickable Prototypes** article (under Wireframe Pages,
-`liveworkspace/apps/help/app/pages/wireframe-pages/prototypes/page.mdx`) walks through them.
-
-A wireframe tab's screens can be clicked through: any element on a wireframe page can link to another screen of
-the same tab, and **Prototype mode** plays the screens one at a time, a press on a linked element going to its
-screen. A team sketches the screens and walks through them, on a desktop or a phone, and shares the walk-through
-as a link.
+The stored links, their checks, and how agents read and write them. Any element on a wireframe page can link to another screen of the same tab.
 
 ### Screen links
 
@@ -454,144 +335,11 @@ as a link.
   goes on to the same Checkout; a link to the page it was copied from goes to the copy, as an element link within the
   page does.
 
-### Setting a link
-
-Whoever may link the element (Share roles below) sets a screen link in either of two ways; anyone else sees the
-marker but neither way in.
-
-- **Pick from a menu**: **Link Element** on a wireframe tab opens on a **Screen** mode, first among the modes
-  (Screen, External URL, Tab, Design), when the element has no link or a screen link. It holds:
-  - the **transition**, a three-way choice (Instant, Slide, Dissolve) above the list, set to the element's own
-    transition when it has a screen link and Instant otherwise; it applies to the row pressed next;
-  - the tab's screens in order, each by its name or "Screen <n>", the screen the element sits on marked **This
-    screen** and not pressable (a link to the screen already shown goes nowhere), the linked screen marked;
-  - **Back**, "The screen shown before", below them.
-    Pressing a row links the element and closes the menu, as the Tab mode's rows do. When the element's screen link
-    is broken, a note above the list says "This link's screen was deleted. Pick another screen, or remove the link."
-    **Remove link** clears any link, as before. A Participant, whose element menu has no Link Element, reaches the
-    menu from the link handle or a broken marker on its own element, and sees the Screen mode alone.
-- **Drag the link handle**: a single selected element on a wireframe page of a tab with two or more screens shows a
-  small round **link handle** just outside its bottom-right corner, in the brand colour so it never reads as a
-  quick-connect plus. Dragging it draws a line from the handle to the pointer and outlines the screen under the
-  pointer with its name; letting go on another screen links the element to it (keeping the element's transition
-  when it already had a screen link), and letting go on the element's own screen, off every screen, or pressing
-  Escape changes nothing. The screen's name pill sits above the screen's top-left corner, and is kept inside the
-  window (8 px from its edges) when that corner is off screen. A press without a drag (or Enter on the focused handle) opens Link Element on its Screen
-  mode. The handle hides while the element is being edited, while a menu covers it, while an image is being cropped,
-  on a locked tab and for anyone who may not link it.
-- A linked element shows a small **link marker** while editing (its [element indicator](../008-canvas/element-indicators.md)):
-  a screen with an arrow, which names the screen on hover ("Goes to Checkout", "Goes back to the screen before").
-  Pressing it brings that screen into view on the canvas, as its label does; it never plays the prototype. A
-  **broken** link's marker is the same screen with a broken arrow, in a warning red at full strength, and reads
-  "Broken link: its screen was deleted"; pressing it opens Link Element on its Screen mode for whoever may link the
-  element, and does nothing for anyone else.
-
 ### A link to a deleted page
 
 Deleting a page leaves the links to it in place, so undoing the delete brings them back whole. A screen link
-whose page is not on the tab is **broken**: it reads as broken everywhere it shows (the marker, the menu, the
-Flow view and what agents read), does nothing when pressed, and never stops the tab loading, drawing, saving or
+whose page is not on the tab is **broken**: it reads as broken everywhere it shows (what agents read) and never stops the tab loading, drawing, saving or
 exporting. Linking the element again, or clearing its link, mends it.
-
-### Prototype mode
-
-- **Prototype** in the header's actions (a play glyph over the word, before Share or Copy), on a wireframe tab, for
-  every role, plays the tab: one screen at a time, inside its device frame, centred and scaled to fit the window
-  below a slim bar, over a plain backdrop. It starts on the screen in view (the first screen when none is). Its hover
-  card says "Click through this tab's screens, as the people using them would."
-- **The bar** reads **Prototype**, the screen's name and its place ("Checkout · 3 of 5"), and holds **Previous**
-  and **Next** (chevrons, disabled at the ends), **Copy Prototype Link** (where there is a link to copy) and
-  **Close** (an ×).
-- Pressing a linked element (a **hotspot**) follows its link with its transition: a screen link goes to its screen,
-  a back link to the screen shown before (nothing on the first screen shown). A broken link is no hotspot. A
-  hotspot is the element's drawn box, cut to the screen; a press on the topmost hotspot under the pointer wins. The
-  pointer is a hand over a hotspot. A link made inside a component plays from each instance, a hotspot over each
-  linked element where the instance draws it ([Components](../009-elements/components.md) "Screen links").
-- A press anywhere else on the stage **flashes the hotspots** on the screen: each lights in the brand colour (a
-  soft fill and an outline), holds half a second and fades, so a person can see what is clickable.
-- **Transitions** take 250 ms: Slide moves the new screen in from the right over the old one, which shifts a third
-  of the way left and dims (a back link's slide runs the other way); Dissolve fades the new screen in over the old.
-  Under reduced motion (the system's setting or Reduce Motion in Settings) every change is instant.
-- **Keys**: the arrow keys (Left, Right) step through the screens in the tab's order, as Previous and Next do; Tab
-  moves between the hotspots and the bar's controls, wrapping at either end rather than leaving the player for the
-  editor hidden behind it, and Enter or Space on a hotspot follows it; Escape (or
-  **Close**) returns to the editor, framing the screen last shown. While the player is open the editor's own
-  shortcuts are held off. A dialog opened over the player (the Share dialog that Copy Prototype Link opens with no
-  Viewer link) takes the keys while it is open: Escape closes it, not the player, and Tab and typing stay in it.
-- Nothing in Prototype mode edits: it is a player. It draws the screens live, so a collaborator's edit shows as it
-  lands; when the screen shown is deleted the player moves to the first screen, and when the tab stops being a
-  wireframe tab it closes.
-- A screen is drawn as an export draws it: the frame, the content cut to the screen, the system bars over it.
-- A screen's typefaces come from the page, never from the screen's own markup: the editor's one webfonts stylesheet is
-  already linked in every route (a direct share-link open too), and the display faces its elements use are linked once
-  by the player as the canvas links them, so each font is requested once. The screen drops the export's `@import` of the
-  same stylesheet.
-
-### Sharing a prototype
-
-- A share link with `prototype` (`/site/shared?s=<code>&prototype=1`) opens straight into Prototype mode when its
-  tab is a wireframe tab; on any other tab it is ignored. The editor reads the flag once as the site opens, as it
-  reads `inspect`; the link is an ordinary share link and nothing about it is stored. Closing the player leaves the
-  visitor in the editor with the link's role. A screen's icons and component instances are drawn as they load, however
-  early the player opened.
-- **Copy Prototype Link** in the player's bar copies a link with `prototype`, as Copy Inspect Link does: a visitor the
-  link they came in on; the owner (and anyone who may share) the site's live **Viewer** link (no Viewer link yet
-  opens the Share dialog with "Make a Viewer link, then copy the Prototype link."); a site kept Offline has
-  no link, so no button. It says "Copied a link that opens the prototype".
-- On a phone the prototype fills the screen: the device frame steps aside and the screen alone fills the viewport
-  (letterboxed on black where its shape differs), the bar shrinks to a small floating pill at the top (Previous, the
-  place, Next, Close), and a tap follows a link.
-- **Safe areas on a phone.** While it is open the player goes edge to edge (the page takes `viewport-fit=cover`, and
-  gives it back on close), so the black runs under the notch or Dynamic Island, the home indicator and Safari's bars,
-  while what a person reads and presses stays clear of them: the screen fits inside the device's safe-area insets on
-  every side (portrait and landscape), and the pill sits 8 px from the top or below the top inset, whichever is lower,
-  and clear of a landscape notch.
-
-### Flow view
-
-**Flow view** draws the prototype's map on the canvas: an arrow from each linked element to the screen it goes to,
-so a team sees every path through the screens at once while it edits them.
-
-- **Turning it on**: **Flow** in the bottom-right cluster, after Inspect in the pinned bar (a tool in Tools, pinned by
-  default) while the tab is a
-  wireframe tab, for every role and on a phone. It is a toggle: pressed while the view is on (its accessible name
-  **Flow View**, its hover card "Draw an arrow from each linked element to the screen it goes to."). The command
-  palette offers it too (**Show Flow View** / **Hide Flow View**). It stays on in this browser tab until turned off,
-  never remembered past a reload and never sent to anyone; on a tab that is not a wireframe tab, and in Zen, nothing
-  is drawn, and the arrows come back on returning while it is on.
-- **What it draws** (a component's linked elements counting as linked elements where each instance draws them,
-  [Components](../009-elements/components.md) "Screen links"): each linked element's box (cut to its screen) outlined in the brand colour over a soft fill, and:
-  - a **screen link** to the screen beside it (no screen between them): a curve from the side of the box facing that
-    screen across the gap, entering the screen's near edge at the element's height (kept 24 px inside the screen's
-    top and bottom), an arrowhead at the screen;
-  - a screen link to a screen further along: a line out of the box's facing side to the gap beside its screen, up
-    that gap (on its own screen's side of the gap's middle, so arcs leaving the two screens either side of one gap
-    never share its column), over the row of screens (clear of their labels, higher the more screens it passes, and a
-    lane higher again, up to four, where an earlier arc already runs over any of the same screens, so arcs never lie
-    on one another short of a crowd of them over one stretch), down the gap beside the target on the target's side
-    (clear of the arcs rising in that gap), and into the target's near side just below its top, with rounded corners
-    and an arrowhead pointing into it, so it never crosses a screen it passes, nor the target's label and toolbar
-    above it. Arcs into one side of a screen nest: the one on the higher lane drops nearest the screen and enters
-    highest, the next one out and a step lower, so they never cross one another;
-  - an **exit lane**: where the arrow's way out, level from the box's facing side to its screen's edge, would cross
-    another element on the screen (a button beside it, the next card, a picture), it steps out of the facing side,
-    turns up or down (the nearer) to a clear row between the screen's elements, and runs along that row to the edge,
-    then on as above, entering the screen beside at that row's height. Elements around the box (its card, the page's
-    background) and inside it don't count. Where no clear row is reachable (the turn itself would cross something, or
-    the row would leave the screen), it runs level as before;
-  - a **back link**: the outline and a small **Back** tag beside the box, no arrow (where it goes depends on the walk);
-  - a **broken** link: the outline dashed and in the warning red (dashed too, since the brand is a red), a short
-    dashed stub out of the box's side and a **Broken** tag at its end, in the same red, never an arrow to
-    anywhere;
-  - a tag (Back or Broken, with its stub) sits on the box's right, or on its left where the right would cover an
-    arrow's run (one rising or dropping in a gap, entering a screen, or crossing to the screen beside) and the left
-    would not, so a tag never hides where an arrow goes;
-  - a link to the screen the element is on: the outline alone (it goes nowhere).
-- The strokes are 2 px at every zoom, edged with the canvas colour so they read over busy screens, and the tags hold
-  their size. Only visible elements count (not those on a hidden layer), and only those on a screen.
-- The arrows are canvas chrome, never elements: they take no presses (everything under them works as usual), follow
-  every edit as it lands (a moved element, a renamed or deleted screen), and are never part of an export, a thumbnail
-  or what anyone else sees.
 
 ## Share roles
 
@@ -601,18 +349,9 @@ page and never the device; a **Viewer** sees it, never the Frame button, the pop
 panel. Every control is gated on the session's `can` (`can.editPages` for the device), as every
 page control is.
 
-**Inspect** is every role's (`can.inspect`, true for all three): an Editor, a Participant and a Viewer
-alike may turn it on, select any element, read and copy its values and export its pictures (a
-Viewer's export, as [Share roles](../013-workspace/share-roles.md) grants it). It writes nothing, and
-while it is on an Editor's or Participant's presses and keys change nothing either. Copy Inspect Link
-copies a link the session already holds, or, for whoever may share, the site's Viewer link; it never
-makes a link.
-
 **Screen links** are content on an element: an **Editor** sets, changes and clears them on any element; a
 **Participant** on what it added itself, as it changes anything else about what it added (the participant
-content rule, never on someone else's element); a **Viewer** never. **Prototype mode**, **Flow view** and a
-prototype share link are every role's: they write nothing. Editors hold `can.linkScreens` for every element,
-a Participant for its own unlocked elements, a Viewer for none; `can.playPrototype` is true for all three.
+content rule, never on someone else's element); a **Viewer** never.
 
 ## Collaboration and agents
 
@@ -632,22 +371,10 @@ a Participant for its own unlocked elements, a Viewer for none; `can.playPrototy
   instant and `broken` when the page is not on the tab. The page ids are the ones the `pages` view prints. A
   malformed screen link (no `pageId`, an unknown transition) is refused naming the field.
 
-## Telemetry
-
-`Tab · Changed ·` `WireframePageAdded`, `PageKindWireframe` (the first page's choice);
-`Tab · Changed · WireframeDevice<Iphone|IphoneDuo|Android|Ipad|AndroidTablet|Laptop|Desktop|Browser|Watch>`
-(a device chosen, on adding or after); `Tab · Changed · WireframeFrame<Theme|Dark|Light|Outline>`;
-`UI · Toggled · WireframeSystemBarsOn` / `WireframeSystemBarsOff`. Inspect: `Canvas · Used · Inspect`
-(turned on); `UI · Copied · InspectCss` / `InspectValues` / `InspectValue` / `InspectLink`;
-`Document · Exported · InspectPng` / `InspectSvg`. Never a name or text.
-Prototypes: `Element · Linked · Screen` / `ScreenBack`; `Canvas · Used · Prototype` (played);
-`UI · Copied · PrototypeLink`; `UI · Toggled · FlowViewOn` / `FlowViewOff`.
-
 ## Non-goals
 
 - Links to another tab's screens, hover or timed triggers, and animated parts within a screen (a prototype
   goes from screen to screen on a press).
-- Inspect generating platform code (SwiftUI, Compose, Tailwind) or measuring on other kinds of page.
 - A device catalogue per model year, or custom screen sizes (a blank page in Fit to Content
   is the free-size page).
 - Device photography or brand marks on the frame; the frames are drawn, generic and theme-neutral.

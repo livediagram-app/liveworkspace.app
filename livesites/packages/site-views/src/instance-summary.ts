@@ -8,8 +8,8 @@ import {
   type Element,
 } from '@livesites/design';
 import { LABEL_CUT_CHARS } from './constants';
-import { isObject, objectField, stringField } from './fields';
-import { attrValue, jsonString } from './text';
+import { isObject, objectField, stringField } from '@liveworkspace/document-views/fields';
+import { attrValue, jsonString } from '@liveworkspace/document-views/text';
 
 // ` overrides=2 fields=label,fillColor`: how many main elements are overridden, and the fields, in the Overrides
 // section's order; empty when it has none.

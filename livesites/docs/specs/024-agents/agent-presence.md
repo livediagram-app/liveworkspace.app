@@ -39,7 +39,7 @@ presence as that person's agent, and comments are how people and agents talk on 
   tab) refreshes it the same way, at most once per agent, design and tab every `AGENT_PRESENCE_STAMP_MS`: a read
   inside that window, on the tab the agent already shows on, writes nothing. A session's read refreshes nothing.
 - An agent may set presence explicitly: `PUT /api/sites/:id/tabs/:tabId/presence` with `status` (up to 80
-  characters), `focus` (up to 20 element ids, shown with a ring in the owner's colour) and `ttl` (up to
+  characters), `focus` (up to 20 element ids, sent to everyone in the room; the editor draws nothing for it, as a site has no drawn elements) and `ttl` (up to
   `AGENT_PRESENCE_MAX_TTL_MS`). `DELETE` on the same path clears it. The agent holds no socket.
 - The room keeps agent presence entries beside people's and expires them on their ttl. An agent's presence never
   holds an element, and never counts in a session's head count.
@@ -90,7 +90,7 @@ token reads and writes nothing (`403 read_only_token` on every write, `apps/api/
 included. Tokens carry no share level ([Share roles](../013-workspace/share-roles.md#outside-the-levels)).
 
 `gateParticipate` is the Participant check of [share roles](../013-workspace/share-roles.md): a token whose grant is
-a Viewer's sets and clears no presence (403), however its own level reads, since a status line and focus rings are
+a Viewer's sets and clears no presence (403), however its own level reads, since a status line is
 put in front of everyone in the room. A read-only token is refused every write at the choke point.
 
 ## Limits

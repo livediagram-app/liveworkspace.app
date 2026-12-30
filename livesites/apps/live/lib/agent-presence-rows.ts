@@ -122,26 +122,3 @@ export function foldAgentPresence(input: {
   }
   return out;
 }
-
-// Who each element on the active tab is in focus for, once per person, for the focus rings. Ids no longer on the
-// tab draw nothing (E12). Kept apart from the remote selections: an agent never holds an element.
-export function buildAgentFocusByElement(
-  agents: readonly AgentPresence[],
-  activeId: string,
-  elementIds: ReadonlySet<string>,
-): Map<string, { name: string; color: string }[]> {
-  const out = new Map<string, { name: string; color: string }[]>();
-  const seen = new Set<string>();
-  for (const entry of agents) {
-    if (entry.tabId !== activeId) continue;
-    for (const elementId of entry.focus) {
-      const key = `${entry.person}\u0000${elementId}`;
-      if (!elementIds.has(elementId) || seen.has(key)) continue;
-      seen.add(key);
-      const list = out.get(elementId) ?? [];
-      list.push({ name: entry.name, color: entry.color });
-      out.set(elementId, list);
-    }
-  }
-  return out;
-}

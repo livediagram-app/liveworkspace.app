@@ -3,21 +3,18 @@
 Derived from [The badge](../badge.md) and [The step number](../step-number.md). Defaults in
 [DEFAULTS.md](DEFAULTS.md) as `Dn`.
 
-| File                                                                                                                    | Role                                                                     |
-| ----------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------ |
-| `../packages/element-model/src/chip.ts`                                                                                 | `ChipLook`, `chipColours`, `badgeSize`, step numbering, `renumberSteps`  |
-| `../packages/element-model/src/attachment.ts`                                                                           | `AttachPoint`, `canHost`, `attachPointXY`, `settleChips`, `withAttached` |
-| `packages/design/src/shape-kind.ts`, `validate.ts`                                                                      | `'badge'`, `'step'`                                                      |
-| `packages/design/src/element-types.ts`, `element-fields.ts`, `validate-shape.ts`                                        | `chipLook`, `attachedTo`, `attachAt`, `stepSequence`                     |
-| `packages/design/src/shape-factory.ts`                                                                                  | Sizes and starting content                                               |
-| `packages/design/src/colors.ts`                                                                                         | Both in `SELF_PAINTING_SHAPES`                                           |
-| `packages/design/src/layers.ts`                                                                                         | `paintTier`: an attached chip paints in the top tier                     |
-| `packages/design/src/duplicate.ts`                                                                                      | `attachedTo` follows a copied host, else the copy is detached            |
-| `../packages/element-model/src/svg-render-chip.ts`                                                                      | `svgChip`: the headless body                                             |
-| `apps/live/app/site/[id]/useEditorState.ts`                                                                             | `settleChips(prev, next)` at the commit choke point                      |
-| `../packages/workbench/src/components/canvas/ChipFace.tsx`                                                              | The pill / disc face                                                     |
-| `apps/live/components/palette/ChipMenuSection.tsx`                                                                      | Look tiles, Detach, Renumber Steps, Play in Order                        |
-| `apps/live/hooks/canvas/useBoxedDragHandlers.ts`, `useNudgeSelection.ts`, `useClipboard.ts`, `useElementDuplication.ts` | `withAttached`                                                           |
+| File                                                                             | Role                                                                     |
+| -------------------------------------------------------------------------------- | ------------------------------------------------------------------------ |
+| `../packages/element-model/src/chip.ts`                                          | `ChipLook`, `chipColours`, `badgeSize`, step numbering, `renumberSteps`  |
+| `../packages/element-model/src/attachment.ts`                                    | `AttachPoint`, `canHost`, `attachPointXY`, `settleChips`, `withAttached` |
+| `packages/design/src/shape-kind.ts`, `validate.ts`                               | `'badge'`, `'step'`                                                      |
+| `packages/design/src/element-types.ts`, `element-fields.ts`, `validate-shape.ts` | `chipLook`, `attachedTo`, `attachAt`, `stepSequence`                     |
+| `packages/design/src/shape-factory.ts`                                           | Sizes and starting content                                               |
+| `packages/design/src/colors.ts`                                                  | Both in `SELF_PAINTING_SHAPES`                                           |
+| `packages/design/src/layers.ts`                                                  | `paintTier`: an attached chip paints in the top tier                     |
+| `packages/design/src/duplicate.ts`                                               | `attachedTo` follows a copied host, else the copy is detached            |
+| `../packages/element-model/src/svg-render-chip.ts`                               | `svgChip`: the headless body                                             |
+| `apps/live/app/site/[id]/useEditorState.ts`                                      | `settleChips(prev, next)` at the commit choke point                      |
 
 ## Domain and naming
 
@@ -63,10 +60,6 @@ about the host's centre by `host.rotation` degrees.
 
 ### Carry and copies
 
-`withAttached(elements, ids)`: `ids` plus every chip attached to an element in `ids`. Composed beside
-`withSheetCharts` in the drag, nudge, copy and duplicate paths, so a host's chips move in its drag preview and copy
-with it. Deletion needs no path of its own (settling removes orphans of a deleted host).
-
 `duplicate.ts`: `attachedTo` maps to the host's copy when the host was copied; otherwise both fields are deleted.
 
 ### Paint order
@@ -75,15 +68,9 @@ with it. Deletion needs no path of its own (settling removes orphans of a delete
 
 ### Steps
 
-- `renumberSteps(elements)`: steps sorted by reading order (rows: centres within half the step's height of the row's
-  first; rows top to bottom, then left to right) take `"1"`, `"2"`, … One history step; telemetry `RenumberSteps`.
 - `stepSequence: true` on a step with a body animation and a whole-number label `n`: the wrapper's
   `animation-delay` is `(n − 1) × STEP_SEQUENCE_BEAT_S / speedFactor` (D183). Turning it on or off writes every step
   on the tab.
-
-### Writes
-
-`withChipLook(el, look | null)`, `detachChip(el)`; through the menu's generic style ops (`ChipLook`, `ChipDetach`).
 
 ### Invariants
 
@@ -148,7 +135,6 @@ Validation: `chipLook` one of `CHIP_LOOKS`; `attachAt` one of `ATTACH_POINTS`; `
 | E2  | Host id unknown on load / agent write          | Detached in place                                                     |
 | E3  | `attachAt` unknown                             | Treated as unattached                                                 |
 | E4  | Chip attached to a chip, a container or itself | Not a host: detached on the next settle                               |
-| E5  | Peer moves the host                            | The peer's commit settled and sent the chip's move too                |
 | E6  | A step label that is not a whole number        | Kept; plays without a sequence delay; not counted by `nextStepNumber` |
 | E7  | Two chips on one point                         | Both sit there; the later paints on top                               |
 
@@ -169,42 +155,26 @@ instrumented pass on a shared runner measured 58 ms with one warm-up (17 ms warm
 - Sizes: badge from `badgeSize` (24 tall at default, D181), step 28 × 28 aspect-locked (D182).
 - Starting content: badge "New", step the next number.
 - Looks as the spec's table; the step's Ink is the theme's ink with the surface colour number.
-- Menu section **Badge** or **Step Number** (Tools flyout): look tiles (Solid, Ink, Outline, Tinted, Quiet); **Detach**
-  while attached; on a step, **Renumber Steps**. **Play in Order** is a toggle in the same section, shown
-  while the step has an animation. **Renumber Steps** is also a command-palette command (`renumber-steps`, offered while
-  the tab holds a step; `apps/live/lib/editor-commands.ts`).
-- No resize handles on a badge (it fits its text); no quick-connect ring or anchors on either.
-
-## Accessibility
-
-Look tiles named "Solid Look" … ; the face's text is the label (screen reader name from `elementAriaLabel`).
-
-## Observability
-
-Telemetry: `Element·Added·Badge` / `Step`; `Element·Changed·ChipLook`, `ChipDetach`, `RenumberSteps`,
-`StepSequence`. Settling logs nothing (it runs on every commit).
 
 ## Testing
 
-| Rule                                                | Test file                                                                                                                |
-| --------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------ |
-| Points, rotation, snap, attach, detach, follow (I1) | `packages/design/src/attachment.test.ts`                                                                                 |
-| Host deleted removes, unknown host detaches (I2)    | same                                                                                                                     |
-| Badge fit (I3), next number, renumber, looks        | `packages/design/src/chip.test.ts`                                                                                       |
-| Duplicate remap / detach                            | `packages/design/src/duplicate.test.ts`                                                                                  |
-| Paint tier                                          | `packages/design/src/layers.test.ts`                                                                                     |
-| Export draws pill / disc in its look                | `packages/design/src/chip.test.ts`                                                                                       |
-| Face, menu section                                  | `../packages/workbench/src/components/canvas/ChipFace.test.tsx`, `apps/live/components/palette/ChipMenuSection.test.tsx` |
-| Settle budget                                       | `packages/design/src/attachment.perf.test.ts`                                                                            |
-| Templates and layouts land settled                  | `packages/templates/src/template-settled.test.ts`                                                                        |
+| Rule                                                | Test file                                         |
+| --------------------------------------------------- | ------------------------------------------------- |
+| Points, rotation, snap, attach, detach, follow (I1) | `packages/design/src/attachment.test.ts`          |
+| Host deleted removes, unknown host detaches (I2)    | same                                              |
+| Badge fit (I3), next number, renumber, looks        | `packages/design/src/chip.test.ts`                |
+| Duplicate remap / detach                            | `packages/design/src/duplicate.test.ts`           |
+| Paint tier                                          | `packages/design/src/layers.test.ts`              |
+| Export draws pill / disc in its look                | `packages/design/src/chip.test.ts`                |
+| Settle budget                                       | `packages/design/src/attachment.perf.test.ts`     |
+| Templates and layouts land settled                  | `packages/templates/src/template-settled.test.ts` |
 
 ## Constants and configuration
 
-| Name                   | Value               | Provenance / safe range |
-| ---------------------- | ------------------- | ----------------------- |
-| `ATTACH_SNAP_PX`       | 16                  | Spec; 8 to 24           |
-| `BADGE_LABEL_MAX`      | 24                  | Spec                    |
-| `STEP_LABEL_MAX`       | 3                   | Spec                    |
-| `BADGE_HEIGHT_PX`      | sm 22, md 28, lg 36 | D181                    |
-| `STEP_SIZE_PX`         | 28                  | Spec (D182)             |
-| `STEP_SEQUENCE_BEAT_S` | 0.4                 | D183; 0.25 to 0.8       |
+| Name                   | Value | Provenance / safe range |
+| ---------------------- | ----- | ----------------------- |
+| `ATTACH_SNAP_PX`       | 16    | Spec; 8 to 24           |
+| `BADGE_LABEL_MAX`      | 24    | Spec                    |
+| `STEP_LABEL_MAX`       | 3     | Spec                    |
+| `STEP_SIZE_PX`         | 28    | Spec (D182)             |
+| `STEP_SEQUENCE_BEAT_S` | 0.4   | D183; 0.25 to 0.8       |

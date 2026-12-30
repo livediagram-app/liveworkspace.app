@@ -6,40 +6,26 @@ cited as `Dn`.
 
 Scope, by file:
 
-| File                                                              | Role                                                                                          |
-| ----------------------------------------------------------------- | --------------------------------------------------------------------------------------------- |
-| `../packages/element-model/src/data-shapes.ts`                    | `CODE_LANGUAGES`, `CodeLanguage`, `CODE_MAX_LENGTH`, `isCodeBlockShape`                       |
-| `../packages/model-core/src/code-themes.ts`                       | `CodeThemeId`, `CodeTheme`, `CODE_THEMES`, `DEFAULT_CODE_THEME`, `codeTheme`, `isCodeThemeId` |
-| `packages/design/src/element-types.ts`                            | `code`, `codeLanguage`, `codeTheme`, `codeWrap`                                               |
-| `packages/design/src/shape-factory.ts`                            | Size 320 × 180; seeds `codeLanguage: 'plain'`                                                 |
-| `packages/design/src/colors.ts`                                   | `supportsColours` false; `SELF_PAINTING_SHAPES` membership                                    |
-| `packages/design/src/validate.ts`                                 | Snippet length, closed language set, closed scheme ids                                        |
-| `packages/design/src/svg-render-shapes.ts`                        | `svgCodeBlockShape`, `wrapLine`: the headless render                                          |
-| `../packages/workbench/src/lib/code-tokens.ts`                    | `tokenizeCode`: the lazy tokenizer chunk                                                      |
-| `../packages/workbench/src/lib/code-highlight-registry.ts`        | `useCodeTokenizer`, `tokenizeLoaded`: memoised dynamic import                                 |
-| `apps/live/components/canvas/CodeBlockView.tsx`                   | Canvas card, badge, placeholder, highlighted lines                                            |
-| `../packages/workbench/src/components/dialogs/CodeEditDialog.tsx` | Edit code dialog                                                                              |
-| `apps/live/components/dialogs/EditorElementDialogs.tsx`           | Mounts the dialog for `codeEditOpenForId`                                                     |
-| `apps/live/components/canvas/useBoxedElementGestures.ts`          | Double-click routes a code block to `onEditCode`                                              |
-| `apps/live/components/palette/ElementDataSections.tsx`            | The Code row (Tools flyout), opening the dialog                                               |
-| `apps/live/components/palette/PresetSections.tsx`                 | `CodeThemePresetsSection` in the Style band                                                   |
-| `apps/live/lib/style-presets.ts`                                  | `applyCodeThemeToEl`                                                                          |
-| `apps/live/hooks/canvas/useDataShapeSetters.ts`                   | `setCodeSelected`, `setCodeWrapSelected`                                                      |
-| `apps/live/hooks/canvas/useStylePreview.ts`                       | `previewCodeTheme`, `commitCodeTheme`                                                         |
-| `apps/live/components/palette/tile-defs/tool-tiles.tsx`           | Tile `tools:code-block`, section `components`                                                 |
+| File                                           | Role                                                                                          |
+| ---------------------------------------------- | --------------------------------------------------------------------------------------------- |
+| `../packages/element-model/src/data-shapes.ts` | `CODE_LANGUAGES`, `CodeLanguage`, `CODE_MAX_LENGTH`, `isCodeBlockShape`                       |
+| `../packages/model-core/src/code-themes.ts`    | `CodeThemeId`, `CodeTheme`, `CODE_THEMES`, `DEFAULT_CODE_THEME`, `codeTheme`, `isCodeThemeId` |
+| `packages/design/src/element-types.ts`         | `code`, `codeLanguage`, `codeTheme`, `codeWrap`                                               |
+| `packages/design/src/shape-factory.ts`         | Size 320 × 180; seeds `codeLanguage: 'plain'`                                                 |
+| `packages/design/src/colors.ts`                | `supportsColours` false; `SELF_PAINTING_SHAPES` membership                                    |
+| `packages/design/src/validate.ts`              | Snippet length, closed language set, closed scheme ids                                        |
+| `packages/design/src/svg-render-shapes.ts`     | `svgCodeBlockShape`, `wrapLine`: the headless render                                          |
 
 ## Domain and naming
 
-| Term        | Identifier                            | Meaning                                                           |
-| ----------- | ------------------------------------- | ----------------------------------------------------------------- |
-| Code block  | `ShapeKind` `'code-block'`            | The snippet card                                                  |
-| Snippet     | `ShapeElement.code`                   | Up to `CODE_MAX_LENGTH` characters                                |
-| Language    | `ShapeElement.codeLanguage`           | One of `CODE_LANGUAGES`; absent = `'plain'`                       |
-| Scheme      | `ShapeElement.codeTheme: CodeThemeId` | The card's complete colour set; absent = `midnight`               |
-| Wrap        | `ShapeElement.codeWrap`               | Long-line wrapping; absent = on                                   |
-| Token       | `CodeToken = { kind, text }`          | `kind` in `plain \| keyword \| string \| comment \| number` [QE4] |
-| Badge       | the top-right language text           | Hidden for `plain`                                                |
-| Placeholder | `// double-click to add code`         | Shown for an empty or whitespace-only snippet (D105)              |
+| Term       | Identifier                            | Meaning                                             |
+| ---------- | ------------------------------------- | --------------------------------------------------- |
+| Code block | `ShapeKind` `'code-block'`            | The snippet card                                    |
+| Snippet    | `ShapeElement.code`                   | Up to `CODE_MAX_LENGTH` characters                  |
+| Language   | `ShapeElement.codeLanguage`           | One of `CODE_LANGUAGES`; absent = `'plain'`         |
+| Scheme     | `ShapeElement.codeTheme: CodeThemeId` | The card's complete colour set; absent = `midnight` |
+| Wrap       | `ShapeElement.codeWrap`               | Long-line wrapping; absent = on                     |
+| Badge      | the top-right language text           | Hidden for `plain`                                  |
 
 Banned synonyms: "code theme" in UI copy (say colour scheme), "syntax theme", "snippet language".
 
@@ -49,57 +35,6 @@ Banned synonyms: "code theme" in UI copy (say colour scheme), "syntax theme", "s
 
 `createShape('code-block', x, y)`: 320 × 180, `codeLanguage: 'plain'`, no `code`. Telemetry
 `track('Element', 'Added', 'CodeBlock')` (`SHAPE_TOKENS['code-block']`).
-
-### Render (canvas)
-
-1. `scheme = codeTheme(element.codeTheme)`; unknown or absent ids resolve to `midnight`.
-2. Card: `rounded-lg` border in `scheme.border` on `scheme.surface`, `overflow-hidden`.
-3. Badge when `language !== 'plain'`: 10 px mono, top 6 px, right 10 px, `scheme.muted`.
-4. Body `pre`: 12 px mono, 16 px line height, 12 px padding. Wrap on: `whitespace-pre-wrap
-break-all`; wrap off: `whitespace-pre` [GE8].
-5. Empty: the italic placeholder in `scheme.muted`.
-6. Tokenizer not loaded: the snippet as plain text in `scheme.text` (degrade, never blank).
-7. Loaded: one `div` per line, one `span` per token coloured from the scheme (`plain → text`,
-   `keyword`, `string`, `comment`, `number`); an empty line renders a space.
-
-### Tokenizer loading states
-
-| State     | Condition                 | Render                                                      |
-| --------- | ------------------------- | ----------------------------------------------------------- |
-| `idle`    | no code block mounted yet | nothing loads                                               |
-| `loading` | `loadPromise` pending     | plain text                                                  |
-| `loaded`  | `tokenizer !== null`      | highlighted; listeners fire                                 |
-| `failed`  | import rejected           | plain text; `loadPromise` cleared so the next mount retries |
-
-A failed load renders plain text and retries on the next mount (D105).
-
-### Tokenizer rules (`tokenizeCode`)
-
-- CRLF normalised; split on `\n`. `plain` returns one plain token per non-empty line.
-- Per language config: line comment, block comment pair, string quotes, keyword set,
-  case-insensitive keywords (SQL), tag names (HTML).
-- Block comments and backtick strings carry across lines; everything else resets per line.
-- Numbers start with a digit or `.digit` and continue over `[0-9a-fA-FxX_.]`.
-- Words are `[A-Za-z0-9_$-]` runs not starting with a digit; keyword or tag → `keyword`.
-- Everything else is `plain`, one character at a time, merged with adjacent tokens of its kind.
-
-### Edit
-
-1. Double-click on the card calls `onEditCode(id)` before any label edit, unless
-   `remotelyLocked`; read-only surfaces pass no handler. A user-locked block still opens [QE7].
-2. The Code row (Tools flyout, `MenuDialogSection`) opens the same dialog. No language picker
-   and no wrap toggle in the menu [QE5].
-3. `CodeEditDialog`: a 14-row monospace textarea (`maxLength = CODE_MAX_LENGTH`, spellcheck off,
-   autofocus), a language `select` ("Plain text" for `plain`) and a **Wrap Long Lines** checkbox,
-   saved through `setCodeWrapSelected` (`'CodeWrap'`) only when it changed. Tab inserts two spaces at the
-   caret and never moves focus [QE8]. Save commits `setCodeSelected(draft.slice(0, 4000), lang)`
-   (one undo step, `'CodeBlock'`) and closes; Cancel, Close and Escape discard.
-4. `setCodeSelected` writes to every selected code block, not only the one the dialog opened
-   for [GE7].
-5. Style band: Colours and Border are absent (`supportsColours` false); **Presets** holds the
-   eight schemes with hover preview and click commit (`'CodeTheme'`). For the same reason the
-   Quick Style bar has no section for a code block (`supportsQuickSection`), so a code block
-   alone raises no panel.
 
 ## Interfaces and contracts
 
@@ -149,16 +84,14 @@ Scheme ids are permanent. An unknown stored id renders as `midnight` but cannot 
 
 ## Errors and edge cases
 
-| #   | Case                            | Handling                                                                                  |
-| --- | ------------------------------- | ----------------------------------------------------------------------------------------- |
-| E1  | Tokenizer chunk fails to load   | Plain text; `console.error` and a retry on the next mount                                 |
-| E2  | Snippet over 4 000 chars        | Truncated by every writer; rejected by validation                                         |
-| E3  | Unterminated block comment      | Comment to the end of the snippet                                                         |
-| E4  | Unterminated backtick string    | String carries to later lines                                                             |
-| E5  | Very long unbroken token        | Wrap on: broken anywhere (canvas), mid-token fallback (export) [GE8]                      |
-| E6  | More lines than fit             | Clipped by the card on the canvas; export draws `floor((h - 24) / 16)` lines              |
-| E7  | Block deleted while dialog open | The dialog unmounts and closes (`useCloseVanishedDialogs`), so an undo does not reopen it |
-| E8  | Read-only session               | No `onEditCode`, and the dialog never mounts when read-only                               |
+| #   | Case                          | Handling                                                                     |
+| --- | ----------------------------- | ---------------------------------------------------------------------------- |
+| E1  | Tokenizer chunk fails to load | Plain text; `console.error` and a retry on the next mount                    |
+| E2  | Snippet over 4 000 chars      | Truncated by every writer; rejected by validation                            |
+| E3  | Unterminated block comment    | Comment to the end of the snippet                                            |
+| E4  | Unterminated backtick string  | String carries to later lines                                                |
+| E5  | Very long unbroken token      | Wrap on: broken anywhere (canvas), mid-token fallback (export) [GE8]         |
+| E6  | More lines than fit           | Clipped by the card on the canvas; export draws `floor((h - 24) / 16)` lines |
 
 ## Security and trust
 
@@ -167,57 +100,23 @@ with `xmlEscape` inside `xml:space="preserve"` `<text>`. The language and scheme
 validated on write, so neither reaches markup as a free string. The tokenizer is linear in the
 snippet length with no regular expression over the whole input.
 
-## Performance and limits
-
-`CODE_MAX_LENGTH` bounds the tokenizer to 4 000 characters per block, tokenised on every render
-of a loaded block. The chunk is fetched once per page, only when a block mounts, so first paints
-without a code block never pay for it. The dialog is lazy-loaded with `ssr: false`, so its first
-open suspends at its own boundary rather than the editor's.
-
 ## Presentation and UX
 
 - Fixed identity: theme switches never recolour it; eight schemes, dark first.
-- Empty copy `// double-click to add code`; dialog title "Code", subtitle "Paste or type the
-  snippet; pick a language for highlighting.", textarea placeholder `// your code here`.
-- Palette: Components category, caption "Code", blurb "Syntax-highlighted code card", untinted
-  tile. Kind label "Code Block".
-
-## Accessibility
-
-- Contrast: `text`, `keyword`, `string`, `number` meet 4.5:1 on every scheme; `muted` and
-  `comment` fall below 4.5:1 on seven of eight (Paper 2.56:1, Plum comment 2.15:1) [QE9].
-- The dialog has `ariaLabel="Edit code"`; the language control is a labelled native `select`.
-- Keyboard: Tab never leaves the textarea, so Save is reachable only after Escape closes the
-  dialog, which discards [QE8].
-- The canvas card has no motion.
-
-## Web experience
-
-The tokenizer and dialog are separate chunks (LCP unaffected). The canvas card is canvas-space
-(CLS 0). Highlighting re-renders once when the chunk lands.
-
-## Observability
-
-- `console.error('code tokenizer failed to load', err)` on a failed import, without a
-  recognisable `[code-highlight]` prefix [GE12].
-- Telemetry: `Added CodeBlock`; `Changed CodeBlock | CodeWrap | CodeTheme`.
 
 ## Testing
 
-| Rule                                            | Test                                                                       | File                                         |
-| ----------------------------------------------- | -------------------------------------------------------------------------- | -------------------------------------------- |
-| Guard matches only `code-block`                 | code block matches only its own kind                                       | `packages/design/src/data-shapes.test.ts`    |
-| Bounded snippet, closed language set            | bounds the code block + checklist fields                                   | `packages/design/src/validate.test.ts`       |
-| Every scheme complete, unique, default midnight | code themes cases                                                          | `packages/design/src/code-themes.test.ts`    |
-| Unknown scheme falls back                       | falls back rather than returning undefined                                 | `packages/design/src/code-themes.test.ts`    |
-| Headless render: card, lines, badge             | renders a code block as the dark card + mono lines                         | `packages/design/src/svg-render.test.ts`     |
-| Headless wraps word-first; off keeps one line   | code block wrapping cases                                                  | `packages/design/src/code-themes.test.ts`    |
-| Preset writes only the scheme                   | sets the scheme on a code block and nothing else                           | `apps/live/lib/style-presets.test.ts`        |
-| Tokenizer classes per language                  | none [GE11]                                                                |                                              |
-| Degrades to plain until loaded                  | none [GE11]                                                                |                                              |
-| Tab inserts two spaces; Save is one undo step   | none [GE11]                                                                |                                              |
-| Double-click opens the dialog                   | none [GE11]                                                                |                                              |
-| Dialog suspends at its own boundary             | each carry their own Suspense boundary (ssr: false or a loading component) | `apps/live/lib/dynamic-has-boundary.test.ts` |
+| Rule                                            | Test                                               | File                                      |
+| ----------------------------------------------- | -------------------------------------------------- | ----------------------------------------- |
+| Guard matches only `code-block`                 | code block matches only its own kind               | `packages/design/src/data-shapes.test.ts` |
+| Bounded snippet, closed language set            | bounds the code block + checklist fields           | `packages/design/src/validate.test.ts`    |
+| Every scheme complete, unique, default midnight | code themes cases                                  | `packages/design/src/code-themes.test.ts` |
+| Unknown scheme falls back                       | falls back rather than returning undefined         | `packages/design/src/code-themes.test.ts` |
+| Headless render: card, lines, badge             | renders a code block as the dark card + mono lines | `packages/design/src/svg-render.test.ts`  |
+| Headless wraps word-first; off keeps one line   | code block wrapping cases                          | `packages/design/src/code-themes.test.ts` |
+| Tokenizer classes per language                  | none [GE11]                                        |                                           |
+| Degrades to plain until loaded                  | none [GE11]                                        |                                           |
+| Tab inserts two spaces; Save is one undo step   | none [GE11]                                        |                                           |
 
 ## Constants and configuration
 

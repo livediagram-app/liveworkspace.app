@@ -18,8 +18,8 @@ test("an agent's site change reaches the open editor live, and the person's next
   test.setTimeout(90_000);
   const userId = freshUserId('webber');
   await installSession(page, { ...WEBBER, id: userId });
-  const s = await arrange(page, baseURL!, userId, { site: true });
-  await open(page, s, { site: true });
+  const s = await arrange(page, baseURL!, userId);
+  await open(page, s);
   const map = page.getByRole('list', { name: 'Site Map' });
   await expect(map.locator('[data-site-map-row]')).toHaveCount(1);
 

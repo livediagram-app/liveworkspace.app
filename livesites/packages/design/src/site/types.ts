@@ -18,7 +18,6 @@ export const BREAKPOINTS = ['desktop', 'tablet', 'phone'] as const;
 export type Breakpoint = (typeof BREAKPOINTS)[number];
 /** A breakpoint that may hold overrides (every one but Desktop). */
 export type OverrideBreakpoint = Exclude<Breakpoint, 'desktop'>;
-export const OVERRIDE_BREAKPOINTS: readonly OverrideBreakpoint[] = ['tablet', 'phone'];
 
 /** The width each breakpoint's frame is drawn at in the editor, in CSS px. */
 export const BREAKPOINT_WIDTHS: Readonly<Record<Breakpoint, number>> = {
@@ -641,7 +640,8 @@ export type SectionSource =
 /** The page id site-wide sections carry: the header on top of every page, the footer under it. */
 export const SITE_HEADER = '@header';
 export const SITE_FOOTER = '@footer';
-export type ChromeSlot = typeof SITE_HEADER | typeof SITE_FOOTER;
+/** Whether a section's page id is the header's or the footer's, so it shows on every page. */
+export const isChromeSlot = (pageId: string) => pageId === SITE_HEADER || pageId === SITE_FOOTER;
 
 export type SiteSection = {
   id: string;

@@ -23,7 +23,7 @@ export function upgradeLegacyPreferences<T extends Record<string, unknown>>(pref
     if (!RETIRED.has(key)) out[key] = value;
   }
   // The mode's preset marked the Pages tour seen with its single flag, which counted every kind only while the mode
-  // was on (docs/specs/007-editor/pages-tour.md). Kept as seen: every kind joins the answered list.
+  // was on. Kept as seen: every kind joins the answered list.
   if (prefs.powerUserMode === true && prefs.pagesTourSeen === true) {
     const answered = Array.isArray(prefs.pagesTourKinds) ? (prefs.pagesTourKinds as unknown[]) : [];
     out.pagesTourKinds = [...new Set([...answered, ...PAGES_TOUR_KINDS])];

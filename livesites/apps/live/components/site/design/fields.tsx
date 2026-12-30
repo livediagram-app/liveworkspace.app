@@ -17,7 +17,7 @@ import {
 import { SwatchChip } from '@liveworkspace/workbench/components/colour/ColourSwatch';
 import { colourName, noColour } from '@liveworkspace/workbench/components/colour/colour-options';
 import { ColourPopover } from '@/components/colour/ColourPopover';
-import { PAGE_COLOUR_GROUPS } from '@/components/canvas/page-background-custom';
+import { PAGE_COLOUR_GROUPS } from '@/components/colour/page-colour-groups';
 import { useSiteColours } from '@/hooks/ui/useSiteColours';
 import type { PropEditor } from '../SiteDesignPanel';
 import { PLACEHOLDER } from './placeholder';

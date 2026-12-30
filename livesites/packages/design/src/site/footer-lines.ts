@@ -3,6 +3,7 @@
 // Point link per line, in the Item Text's style, colour and alignment, so nothing is lost and the page reads as
 // before. The new ids are made from the Item Text's, so every reader of the same stored site gets the same tree.
 // The slot names are the Section Library's (`@livesites/templates` section-kit.ts `SLOTS`).
+import { countNodes } from './tree';
 import { SITE_LIMITS, type NodeProps, type SiteNode } from './types';
 
 const ITEM = 'Item';
@@ -13,7 +14,6 @@ export const ITEM_LINES = 'Item Lines';
 const KEPT = 'Kept From Another Layout';
 const ID_MAX = 64;
 
-const count = (n: SiteNode): number => 1 + (n.children ?? []).reduce((s, c) => s + count(c), 0);
 const ids = (n: SiteNode, out: Set<string>): Set<string> => {
   out.add(n.id);
   for (const c of n.children ?? []) ids(c, out);
@@ -68,7 +68,7 @@ function linesOf(text: SiteNode, taken: Set<string>): SiteNode | null {
  *  the lines would take it past the node limit. */
 export function footerLines(root: SiteNode): SiteNode {
   let taken: Set<string> | null = null;
-  let room = SITE_LIMITS.nodes - count(root);
+  let room = SITE_LIMITS.nodes - countNodes(root);
   const walk = (n: SiteNode, inItem: boolean): SiteNode => {
     if (!n.children || n.name === KEPT) return n;
     const item = inItem || n.name === ITEM;

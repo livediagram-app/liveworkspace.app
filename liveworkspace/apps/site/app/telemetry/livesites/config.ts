@@ -9,7 +9,6 @@ import {
   CTA_SOURCES,
   CTA_SURFACES,
   isCtaSource,
-  PALETTE_TELEMETRY_TYPES,
   pageViewApp,
   parseTimingType,
   type PageViewApp,
@@ -39,7 +38,6 @@ import {
   ARTICLE_VIEWS,
   ASSIGNED_ACTIONS,
   CALLS_TO_ACTION,
-  CANVAS_MODES,
   CLIENT_EXCEPTIONS,
   CLI_COMMANDS_STACK,
   COMMUNITY_COPIES,
@@ -64,7 +62,6 @@ import {
   EDITOR_TIMING_CHARTS,
   ELEMENTS_ADDED,
   ELEMENT_EDITING,
-  ELEMENT_TOURS,
   EMAILS_SENT,
   EXCEPTIONS,
   EXPORT_AND_IMPORT,
@@ -83,13 +80,10 @@ import {
   MULTIPLAYER_SESSIONS,
   NEW_VERSION_PROMPT,
   NEW_VISITORS,
-  NOTES,
   OFFLINE_MODE,
   ONBOARDING_TOURS,
   ORGANISATION,
-  PAGES_TOUR,
   PAGE_VIEWS_BY_APP,
-  PAGE_WORK,
   PALETTE_USE,
   PANELS_OPENED,
   REALTIME_RESYNCS,
@@ -104,7 +98,6 @@ import {
   SIGN_IN_PROMPTS,
   SIGN_UPS,
   STALE_CHUNK_RELOADS,
-  TABLES,
   TAB_ACTIONS,
   TEAM_ACTIVITY,
   TRASH,
@@ -112,7 +105,7 @@ import {
   WEB_VITAL_CHARTS,
   WELCOME_DIALOG_CLOSED,
 } from './metric-catalogue';
-import { isNonThemePick, PALETTE_TYPE_ALIASES, SELECTION_MODES } from './palette-types';
+import { isNonThemePick } from './palette-types';
 import { isRetiredEvent } from './retired-events';
 import { INTRO_VIDEO } from '../_shared/intro-video';
 
@@ -250,15 +243,7 @@ export const LIVESITES: TelemetryAppConfig = {
     },
     {
       title: 'Features',
-      metrics: [
-        PAGE_WORK,
-        PALETTE_USE,
-        CANVAS_MODES,
-        LOOK_AND_FEEL,
-        PANELS_OPENED,
-        OFFLINE_MODE,
-        SITE_AUTOMATIONS,
-      ],
+      metrics: [PALETTE_USE, LOOK_AND_FEEL, PANELS_OPENED, OFFLINE_MODE, SITE_AUTOMATIONS],
     },
     // Live Together is the only stack that counts two people on one canvas at
     // the same moment; the rest of Collaboration counts invitations to be there,
@@ -284,14 +269,13 @@ export const LIVESITES: TelemetryAppConfig = {
     groups: [
       {
         title: 'Editing tools',
-        metrics: [NOTES, ASSIGNED_ACTIONS, ORGANISATION],
+        metrics: [ASSIGNED_ACTIONS, ORGANISATION],
       },
       {
         title: 'More editing',
         metrics: [
           UNDO_AND_REDO,
           EXPORT_AND_IMPORT,
-          TABLES,
           SIDE_BY_SIDE,
           CONNECTED_TABS,
           SNAPSHOTS,
@@ -308,24 +292,13 @@ export const LIVESITES: TelemetryAppConfig = {
         ],
       },
     ],
-    exportFormats: 'Which formats diagrams leave in: PNG, SVG, PDF, JSON, Markdown',
+    exportFormats: 'Which formats sites leave in: PNG, SVG, PDF, JSON, Markdown',
     aiOptIn: false,
   },
-  palette: {
-    tabs: PALETTE_TELEMETRY_TYPES,
-    aliases: PALETTE_TYPE_ALIASES,
-    subtitles: {
-      shapes: 'Boxes, circles, stars, speech bubbles and other primitives',
-      devices: 'Wireframe frames: browser, phone, laptop and friends',
-    },
-  },
-  modes: {
-    selection: SELECTION_MODES,
-    selectionSubtitle: 'Laser, spotlight, eraser, format painter, inspect',
-    option: /^(Eraser|Laser|Spotlight|Format)/,
-    optionsSubtitle:
-      'Settings inside a mode: eraser size and target, laser colour and trail, spotlight shape, format painter copies',
-  },
+  // A site is built from pages and sections (livesites/docs/specs/004-interface-design/site-editor.md), with no element
+  // palette, canvas modes or canvas backgrounds: no Palette or Modes tab, and no Canvas Styles ranking.
+  palette: { tabs: {}, aliases: {} },
+  canvasStyles: false,
   settings: [
     { title: 'All categories', metrics: [SETTINGS_CHANGED] },
     { title: 'By category', metrics: [...SETTINGS_STACKS] },
@@ -372,7 +345,7 @@ export const LIVESITES: TelemetryAppConfig = {
     groups: [
       {
         title: 'Tours',
-        metrics: [PAGES_TOUR, ELEMENT_TOURS, SHOW_ME_TOURS],
+        metrics: [SHOW_ME_TOURS],
       },
       { title: 'Prompts', metrics: [WELCOME_DIALOG_CLOSED, NEW_VERSION_PROMPT] },
     ],

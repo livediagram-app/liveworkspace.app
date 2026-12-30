@@ -7,7 +7,6 @@ import {
   conceptAfterSwap,
   conceptAlt,
   conceptOf,
-  detachComponent,
   duplicatePage,
   placeComponent,
   saveAsComponent,
@@ -215,9 +214,6 @@ describe('Concept Graphic sections', () => {
     expect(
       renderSitePage(edited, 'home').html.match(/aria-label="Pyramid: One, Two"/g),
     ).toHaveLength(2);
-    // Detached, a use keeps a copy of them as its own.
-    const detached = detachComponent(edited, 'sy');
-    expect(detached.sections.find((x) => x.id === 'sy')!.concept!.rows).toHaveLength(2);
   });
 
   it('sets a plain section’s rows on the section, and nothing on another kind or a missing section', () => {

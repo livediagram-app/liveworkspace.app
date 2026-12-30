@@ -6,36 +6,26 @@ cited as `Dn`.
 
 Scope, by file:
 
-| File                                                             | Role                                                                                     |
-| ---------------------------------------------------------------- | ---------------------------------------------------------------------------------------- |
-| `../packages/element-model/src/arrow-label-layout.ts`            | The layout engine: route, open run, width rule, wrap, slide, beside, knockout            |
-| `../packages/model-core/src/arrow-label-wrap.ts`                 | Word metrics, greedy wrap on cached widths, balanced wrap                                |
-| `../packages/model-core/src/arrow-label.ts`                      | `arrowLabelFontSize`: the caption size presets                                           |
-| `packages/design/src/svg-render.ts`                              | `contentBounds` counts routes (whole tab), plates and turned boxes; one pass             |
-| `../packages/element-model/src/svg-render-arrows.ts`             | Export: multi-line caption, plate, knockout mask from the same layout                    |
-| `../packages/workbench/src/hooks/canvas/useArrowLabelLayouts.ts` | One `arrowLabelPass` per element change; `draftLayout`; `labelRectOf`; `sameLabelRender` |
-| `apps/live/components/canvas/useCanvasSelectionInput.ts`         | Calls the hook; feeds `labelRectOf` to the selection derivation                          |
-| `apps/live/components/canvas/CanvasElementsLayer.tsx`            | Hands each `ArrowView` its render from the `arrowLabels` it is given                     |
-| `apps/live/lib/canvas-selection.ts`                              | Toolbar anchors span each selected arrow's selection extent                              |
-| `apps/live/lib/export-tab-canvas.ts`                             | PNG / PDF rasterise arrows from `svgArrow`; SVG export shares one pass                   |
-| `apps/live/components/canvas/Minimap.tsx`                        | One pass each, with their own mask-id prefix                                             |
-| `apps/live/components/canvas/ArrowView.tsx`                      | Knockout mask on the line + halo; renders the layout it is given                         |
-| `../packages/workbench/src/components/canvas/ArrowLabel.tsx`     | Multi-line SVG caption; textarea editor laid out by the same engine                      |
+| File                                                  | Role                                                                          |
+| ----------------------------------------------------- | ----------------------------------------------------------------------------- |
+| `../packages/element-model/src/arrow-label-layout.ts` | The layout engine: route, open run, width rule, wrap, slide, beside, knockout |
+| `../packages/model-core/src/arrow-label-wrap.ts`      | Word metrics, greedy wrap on cached widths, balanced wrap                     |
+| `../packages/model-core/src/arrow-label.ts`           | `arrowLabelFontSize`: the caption size presets                                |
+| `packages/design/src/svg-render.ts`                   | `contentBounds` counts routes (whole tab), plates and turned boxes; one pass  |
+| `../packages/element-model/src/svg-render-arrows.ts`  | Export: multi-line caption, plate, knockout mask from the same layout         |
+| `apps/live/lib/export-tab-canvas.ts`                  | PNG / PDF rasterise arrows from `svgArrow`; SVG export shares one pass        |
 
 ## Domain and naming
 
-| Term             | Identifier                                       | Meaning                                                         |
-| ---------------- | ------------------------------------------------ | --------------------------------------------------------------- |
-| Label layout     | `ArrowLabelLayout`                               | Where and how one label renders                                 |
-| Layout mode      | `mode: 'on-line' \| 'beside' \| 'placed'`        | Auto on the route / auto beside it / user-dragged `labelOffset` |
-| Route            | `route: Pt[]` (polyline, draw order)             | `arrowPathPolyline` of the resolved (spread) endpoints          |
-| Placement        | `placementOf(arrow, route, clear, blockOn)`      | The span a label may occupy and its preferred centre `sc`       |
-| Open run         | `openRunOf(span, clearances)`                    | A span minus end / corner clearances                            |
-| Label block      | `LabelBlock = { lines, width, height }`          | Wrapped text plus padding; `width`/`height` are the plate size  |
-| Footprint        | `footprintAlong(block, dir)`                     | Length of route the block covers when centred on it             |
-| Knockout         | `knockout: Rect \| null`                         | The block inflated by `KNOCKOUT_MARGIN_PX`, cut from lines      |
-| Plate rect       | `labelPlate(layout): Rect`                       | The plate as a rect, centred on `center`                        |
-| Selection extent | `selectionExtent(el)` in `deriveCanvasSelection` | `elementBounds` unioned with the arrow's plate rect, if any     |
+| Term         | Identifier                                  | Meaning                                                         |
+| ------------ | ------------------------------------------- | --------------------------------------------------------------- |
+| Label layout | `ArrowLabelLayout`                          | Where and how one label renders                                 |
+| Layout mode  | `mode: 'on-line' \| 'beside' \| 'placed'`   | Auto on the route / auto beside it / user-dragged `labelOffset` |
+| Route        | `route: Pt[]` (polyline, draw order)        | `arrowPathPolyline` of the resolved (spread) endpoints          |
+| Placement    | `placementOf(arrow, route, clear, blockOn)` | The span a label may occupy and its preferred centre `sc`       |
+| Open run     | `openRunOf(span, clearances)`               | A span minus end / corner clearances                            |
+| Footprint    | `footprintAlong(block, dir)`                | Length of route the block covers when centred on it             |
+| Knockout     | `knockout: Rect \| null`                    | The block inflated by `KNOCKOUT_MARGIN_PX`, cut from lines      |
 
 Banned synonyms: "caption box" (say label block), "gap" in code (say knockout), "midpoint" for the
 label anchor (the anchor may slide).
@@ -44,11 +34,11 @@ label anchor (the anchor may slide).
 
 `layoutArrowLabels(elements, options?) => Map<ElementId, ArrowLabelLayout>` walks arrows in document
 order (D17); each arrow's layout sees the knockouts of the arrows before it as obstacles.
-`layoutArrowLabel(arrow, text, ctx)` lays out one arrow (used for the live editor with draft text).
+`layoutArrowLabel(arrow, text, ctx)` lays out one arrow.
 An arrow with empty text has no entry.
 
 1. **Route.** Resolve endpoints with `endpointPosition` plus `arrowEndpointSpread` (exactly as the
-   canvas and export do), then `arrowPathPolyline`. Total length `L`. `L < 1` → beside at the
+   export does), then `arrowPathPolyline`. Total length `L`. `L < 1` → beside at the
    `from` point.
 2. **Clearances.** At an end carrying a head: `headLength(shape, size) + END_STUB_PX`; at a bare
    end: `END_STUB_PX`. `headLength = (8/6) * ARROWHEAD_SIZE_PX[size]`, times 1.5 for diamonds.
@@ -66,8 +56,6 @@ An arrow with empty text has no entry.
      arrow's own `labelMaxWidth` (finite, > 0, validated) replaces the direction blend and is never
      narrowed below itself by the run limit: a label that does not fit at it moves beside the line. While `footprintAlong(block, u) > 2 * half` and the widest
      line has more than one word, re-wrap at `block.textWidth - 1`. Still too long → beside.
-   - Balance: binary search the smallest width in `[longestWord, found]` that keeps the same line
-     count (8 iterations, D19).
    - `footprintAlong(block, u) = min(block.width / |u.x|, block.height / |u.y|)`, with the knockout
      margin included on both sides; a zero component drops its term.
 7. **Slide.** Candidates at `s = sc + k * step` for `k = 0, ±1, ±2, …` with `step = (s1 - s0) / 12`,
@@ -119,41 +107,11 @@ type ArrowLabelLayout = {
 Text is `arrow.label`, split on `\n` into explicit lines (kept), each wrapped. Words split on
 whitespace; a single word wider than the cap is not broken (D22).
 
-## Selection
-
-- `useArrowLabelLayouts` returns `{ renderOf, labelRectOf, draftLayout }`, memoised on the pass, so
-  a stable object feeds `deriveCanvasSelection`'s `useMemo`. `labelRectOf(id)` is
-  `labelPlate(layout)` or `null` when the arrow has no label.
-- `deriveCanvasSelection({ ..., labelRectOf? })`: `selectionBounds` and `multiToolbarBounds` are the
-  union of each selected element's selection extent. Only arrows consult `labelRectOf`; boxed elements keep
-  `elementBounds`. The extent uses the plate, not the knockout (D31): the toolbar gap already
-  clears it.
-- `Canvas` owns the pass (it needs it for the selection) and passes `arrowLabels` to
-  `CanvasElementsLayer`.
-
 ## Rendering
 
-- Canvas and export draw `lines` as one `<text>` with a `<tspan x dy>` per line, centred on
+- The exports draw `lines` as one `<text>` with a `<tspan x dy>` per line, centred on
   `center`, `dominant-baseline="central"` on the block's vertical centre.
 - The plate (`labelFill`) is the block rect, `rx = 4`.
-- The knockout is a black rounded rect (`rx = KNOCKOUT_RADIUS_PX`) in the arrow's mask, merged with
-  the route-behind holes into one mask. The mask region is the box round the arrow's path (`arrowMaskRegion`).
-
-## Presentation and UX
-
-- The editor is a `<textarea>` in a `<foreignObject>` at the plate, 2px wider than the plate
-  (`EDITOR_SLACK_PX`), same font, size, weight, line height and padding as the label, centred,
-  `placeholder="Label"`, white (dark: slate-900) with a sky ring. An empty draft is laid out as the
-  word "Label" so there is always a box to type into.
-- While editing, the label, its wrap and its knockout follow the draft on every keystroke.
-- Selected and editable, the plate shows a dashed brand outline and the `move` cursor (label drag).
-
-## Accessibility
-
-- The editor has `aria-label="Arrow label"`; Enter commits (not mid-IME composition),
-  Shift+Enter breaks the line, Escape cancels.
-- Text colour and contrast are the caption's own, unchanged; the knockout only removes line
-  behind the text, which can only raise contrast. No motion is added.
 
 ## Errors and edge cases
 
@@ -177,12 +135,6 @@ whitespace; a single word wider than the cap is not broken (D22).
   among 2,000 boxes: the pass and every `knockoutsOf` about 6 ms (about 650 ms by the scan), held under 250 ms
   of CPU; a union resize's drafts about 16 ms a frame (about 1.8 s by the scan).
 
-## Web experience
-
-- The pass runs in a `useMemo` on element changes only; pan, zoom, selection and presence renders
-  reuse it, and `ArrowView` compares its label render by value, so an unmoved label does not
-  re-render (INP). Labels are SVG in canvas space: no layout shift outside the canvas (CLS).
-
 ## Observability
 
 None. The layout runs for every arrow on every layout pass, so it never logs, not even when a label falls back to
@@ -197,10 +149,6 @@ vertical width hits the cap, diagonal blends, balance avoids an orphan, explicit
 clearance moves the centre, obstacle slides the anchor, slide stays within a quarter run of its centre, beside
 when too short, beside side flips on an obstacle, placed knockout on and off, own knockout
 only. Export parity: `svg-render.test.ts` asserts the export wraps and masks the same lines.
-Selection: `canvas-selection.test.ts` (an arrow's bounds span its label, unlabelled arrow unchanged,
-boxed element unaffected, multi-toolbar spans labels), `useArrowLabelLayouts.test.ts` (`labelPlate`),
-(the fork's `arrow-labels` e2e spec, which held the toolbar off a label above its line across 100 to
-170 % zoom, is gone).
 
 ## Constants
 

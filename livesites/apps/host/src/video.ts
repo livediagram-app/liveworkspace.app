@@ -4,7 +4,7 @@
 
 import { IMMUTABLE } from './serve';
 
-export type ByteRange = { offset: number; length: number };
+type ByteRange = { offset: number; length: number };
 
 /** The one byte range a `Range` header asks of `size` bytes: null for none (the whole file), `bad` for one that
  *  can't be served (`416`). Several ranges are not served: a browser asks for one. */
@@ -27,18 +27,16 @@ export function byteRange(header: string | null, size: number): ByteRange | 'bad
   return { offset: start, length: end - start + 1 };
 }
 
-/** A video's answer, whole or the part asked. Null when the site has no such file. */
+/** A video's answer, whole or the part asked, of a file `size` bytes long. */
 export async function serveVideo(
   request: Request,
   bucket: R2Bucket,
   key: string,
   sha: string,
   contentType: string,
+  size: number,
   security: Headers,
-): Promise<Response | null> {
-  const head = await bucket.head(key);
-  if (!head) return null;
-  const size = head.size;
+): Promise<Response> {
   const etag = `"${sha.slice(0, 16)}-video"`;
   const headers = new Headers(security);
   headers.set('Content-Type', contentType);
@@ -52,14 +50,14 @@ export async function serveVideo(
     headers.set('Content-Range', `bytes */${size}`);
     return new Response(null, { status: 416, headers });
   }
-  const head_ = request.method === 'HEAD';
+  const headOnly = request.method === 'HEAD';
   if (!range) {
     headers.set('Content-Length', String(size));
-    const object = head_ ? null : await bucket.get(key);
+    const object = headOnly ? null : await bucket.get(key);
     return new Response(object ? object.body : null, { status: 200, headers });
   }
   headers.set('Content-Range', `bytes ${range.offset}-${range.offset + range.length - 1}/${size}`);
   headers.set('Content-Length', String(range.length));
-  const part = head_ ? null : await bucket.get(key, { range });
+  const part = headOnly ? null : await bucket.get(key, { range });
   return new Response(part ? part.body : null, { status: 206, headers });
 }

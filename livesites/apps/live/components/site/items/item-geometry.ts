@@ -1,7 +1,8 @@
 // Where an item's controls go on the frame, pure (docs/specs/004-interface-design/site-editor.md "Items in a
 // section"): which way a section's items run, where its + handles sit, and where a dragged item lands.
 
-export type Box = { top: number; left: number; width: number; height: number };
+import type { Box } from '../frame-geometry';
+
 export type Flow = 'row' | 'column';
 
 const centreX = (b: Box) => b.left + b.width / 2;

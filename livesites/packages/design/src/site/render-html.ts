@@ -2,7 +2,7 @@
 // tagged with its id (`data-node`) and every section with its own (`data-section`), so the editor can select what was
 // pressed. No script; links and pictures are checked before they are written.
 import { addressSpans } from './addresses';
-import { docsBase, isConnected, postsBase } from './connected';
+import { docsBase, isConnected, isConnectedKind, postsBase } from './connected';
 import { connectedHtml, noticeHtml, type ConnectedState } from './connected-html';
 import { animAttrs, risesByWord, riseWordsHtml } from './animation';
 import { artSvg, iconSvg } from './render-art';
@@ -12,12 +12,13 @@ import { isLogo, logoHtml, logoShows, marqueeHtml } from './render-logo';
 import { resolveProps } from './breakpoints';
 import { hiddenEverywhere, nodeClass } from './render-css';
 import { isCollectionRoute, isRouteShape } from './routes';
-import { pageParents } from './site-map';
+import { navPages, pageParents } from './site-map';
 import { contactAction, isContactForm } from './contact';
 import { autoLink } from './auto-link';
 import { conceptHtml, conceptOf } from './concept-graphic';
 import { darkScope } from './dark-scope';
 import { darkPalette } from './theme';
+import { sectionRoot } from './tree';
 import type { SiteLink, SiteNode, SiteSection, Site, SitePage } from './types';
 
 export type RenderOptions = {
@@ -200,7 +201,7 @@ const attrs = (node: SiteNode, cls: string) => {
 function navTree(
   pages: readonly SitePage[],
 ): { page: SitePage; kids: { page: SitePage; depth: number }[] }[] {
-  const shown = pages.filter((p) => p.nav !== false && !isCollectionRoute(p.route));
+  const shown = navPages(pages);
   const ids = new Set(shown.map((p) => p.id));
   const parents = pageParents(pages);
   const shownParent = (id: string): string | null => {
@@ -276,7 +277,7 @@ function nodeHtml(node: SiteNode, ctx: Ctx, section?: SiteSection): string {
       const sid = section
         ? ` id="s-${escapeHtml(section.id)}" data-section="${escapeHtml(section.id)}"`
         : '';
-      if (section && section.kind in CONNECTED_CLASS) {
+      if (section && isConnectedKind(section.kind)) {
         // The editor's Live badge (connected-content.md "On the canvas") reads `data-live`: the app it reads.
         const live =
           ctx.options.editor && isConnected(section)
@@ -429,17 +430,6 @@ function conceptBlock(section: SiteSection, ctx: Ctx): string {
   );
 }
 
-const CONNECTED_CLASS = {
-  articles: 1,
-  docs: 1,
-  form: 1,
-  design: 1,
-  diagram: 1,
-  cards: 1,
-  deck: 1,
-  infographic: 1,
-} as const;
-
 /** A connected section's content after its own nodes: what it read, its skeleton, or why it has nothing. */
 function connectedBlock(section: SiteSection, ctx: Ctx): string {
   if (!isConnected(section))
@@ -465,15 +455,6 @@ function connectedBlock(section: SiteSection, ctx: Ctx): string {
     ...(item ? { itemId: item } : {}),
     h1,
   });
-}
-
-/** The tree a section draws: its component's when it shows one, else its own. */
-export function sectionRoot(site: Pick<Site, 'components'>, section: SiteSection): SiteNode {
-  if (section.componentId) {
-    const c = site.components?.find((x) => x.id === section.componentId);
-    if (c) return c.root;
-  }
-  return section.root;
 }
 
 function ctxOf(site: Site, options: RenderOptions): Ctx {

@@ -13,7 +13,7 @@ import { readAcrossSandbox, securityHeaders } from './headers';
 import { addressOf, atSiteRoot, hostnameOf, type Address } from './hostname';
 import { lookupHost, lookupSite } from './lookup';
 import { serveFont, serveMedia } from './media';
-import { HOST_CSS, noSitePage, reportPage, unavailablePage, unpublishedPage } from './pages';
+import { noSitePage, reportPage, unavailablePage, unpublishedPage } from './pages';
 import { resolvePath } from './paths';
 import { submitForm } from './forms';
 import { submitContact } from './contact';
@@ -21,7 +21,7 @@ import { forwardReport } from './report';
 import { CHECK_PREFIX } from './challenge';
 import { answerCheck, appOrigin } from './check';
 import { underPrefix } from './rewrite';
-import { answer, serveBuildFile } from './serve';
+import { hostCss, serveBuildFile } from './serve';
 
 type Ctx = { waitUntil(p: Promise<unknown>): void };
 
@@ -104,18 +104,7 @@ async function answerSite(
     headers.set('Allow', 'GET, HEAD');
     return new Response(null, { status: 405, headers });
   }
-  if (path.kind === 'host-css')
-    return answer(
-      request,
-      HOST_CSS,
-      {
-        path: '_host/host.css',
-        etag: '"host-2"',
-        size: null,
-        contentType: 'text/css; charset=utf-8',
-      },
-      plain,
-    );
+  if (path.kind === 'host-css') return hostCss(request, plain);
   if (!host) return hostPage(noSitePage(), 404, plain);
 
   const hostRecord = await lookupHost(env.SITES_KV, host);

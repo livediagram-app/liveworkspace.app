@@ -96,12 +96,6 @@ export function useEditorPersistence({
   const [opsApplied, setOpsApplied] = useState(0);
   const countAppliedOp = useCallback(() => setOpsApplied((n) => n + 1), []);
 
-  // True while a hover-preview is on screen (set by useStylePreview). Style
-  // previews mutate `tabs` via tickTabs so they render live, but they must
-  // never be persisted: only the click-commit should. Autosave reads this
-  // ref to skip the debounced save while a preview is showing.
-  const previewingRef = useRef(false);
-
   // Latest tabs mirrored to a ref so timer-driven callbacks (e.g.
   // the opacity debounce below) can read the post-debounce state
   // rather than whatever was in scope when the timer was scheduled.
@@ -152,7 +146,6 @@ export function useEditorPersistence({
     remoteOpJournalRef,
     ownWrites,
     opsApplied,
-    previewingRef,
     roomRef,
     setSaveStatus,
     setSavedAt,
@@ -280,7 +273,6 @@ export function useEditorPersistence({
     remoteOpJournalRef,
     ownWrites,
     countAppliedOp,
-    previewingRef,
     tabsRef,
     tabRevisions,
     hasUnsavedChanges,

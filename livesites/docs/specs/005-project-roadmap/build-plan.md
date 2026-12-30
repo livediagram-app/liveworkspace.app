@@ -1,8 +1,7 @@
 # Build plan
 
-Status: **built** on one branch, `feat/livesites` (Work Tracker 1710), one pull request, marked not ready because it
-carries D1 migrations and new infrastructure. The CI hold is lifted, so merging it is the launch; it waits on the
-owner's steps before merging ([Platform registration](../016-platform/platform-registration.md#before-merging)).
+Status: **built** on one branch, `feat/livesite` (Work Tracker 1710), as one pull request that carries D1 migrations and
+new infrastructure. The CI hold is lifted, so merging it is the launch, after the owner's steps before merging ([Platform registration](../016-platform/platform-registration.md#before-merging)).
 
 livesites is built as liveknowledge was: forked in-tree, renamed, registered, cut down, then made its own. Specs first
 at every step. The whole build is one piece of work in logical commits, never "part 1 of N" pull requests
@@ -27,8 +26,8 @@ at every step. The whole build is one piece of work in logical commits, never "p
 
 - **Step 3** registered livesites in every platform list, listed and held. It needed two D1 migrations on the
   platform's own databases, because their CHECK constraints name the apps: accounts `0034_livesites.sql` and the
-  index's `0045_items_livesites.sql`. Neither has been applied anywhere; the index one must be rehearsed on a
-  production export by the owner first. The one MCP and the one CLI joined at launch (step 12).
+  index's `0045_items_livesites.sql`, which the owner rehearses on a production export before merging
+  ([Platform registration](../016-platform/platform-registration.md#before-merging)). The one MCP and the one CLI joined at launch (step 12).
 - **Step 4** removed logo, photo and 3D model pages with their engines, help, specs and tests; what was cut and what
   stays is in [Not in livesites](../002-project-scope/not-in-livesites.md).
 

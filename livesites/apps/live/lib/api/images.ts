@@ -3,11 +3,7 @@
 import type { ImageSummary } from '@livesites/api-schema';
 import type { PickerGalleryList } from '@liveworkspace/workbench/hooks/ui/useImageGallery';
 import { imageUploadQuery } from '@liveworkspace/subscription-ui/images';
-import {
-  createImageClaims,
-  unusedImageIdsParam,
-  type MediaUnusedResponse,
-} from '@liveworkspace/media';
+import { createImageClaims } from '@liveworkspace/media';
 import { dedupeInFlight } from '@liveworkspace/workbench/lib/dedupe';
 import { hasCaller } from '@liveworkspace/workbench/lib/api/core';
 import {
@@ -154,27 +150,6 @@ export function claimPlacedImagesOnUnload(
     );
     await expectOk<{ granted: number }>(res, 'claim images');
   });
-}
-
-// Which of the caller's own pictures of `ids` nothing but this site uses, in any app
-// (docs/specs/009-elements/images.md "Deleting an unused picture"): one request for a whole delete. Anything but an
-// answer (offline, a refusal, the service down) is `[]`, so nothing is offered that could be in use.
-export async function apiUnusedImages(
-  ownerId: string,
-  siteId: string,
-  ids: readonly string[],
-): Promise<string[]> {
-  try {
-    const query = new URLSearchParams({ d: siteId, ids: unusedImageIdsParam(ids) });
-    const res = await apiFetch(`${API_BASE}/images/unused?${query}`, {
-      headers: await apiHeaders(ownerId),
-    });
-    if (!res.ok) return [];
-    const body = (await res.json()) as Partial<MediaUnusedResponse>;
-    return Array.isArray(body.unused) ? body.unused.filter((id) => typeof id === 'string') : [];
-  } catch {
-    return [];
-  }
 }
 
 export async function apiDeleteImage(ownerId: string, imageId: string): Promise<void> {

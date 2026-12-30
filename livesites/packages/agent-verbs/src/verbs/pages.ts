@@ -4,10 +4,10 @@
 import { z } from 'zod';
 import { PAGE_CHANGES_MAX, type PageChange } from '@livesites/api-schema';
 import { PAGE_SIZE_IDS, type PageSizeId, type WireframeDeviceId } from '@livesites/design';
-import { defineVerb, VerbRefusal, type Verb, type VerbContext } from '../define';
+import { defineVerb, VerbRefusal, type Verb } from '../define';
 import { changePages, pagesTabOf, type PagesDone, type PagesRefused } from '../pages/pages-calls';
-import { resolveTab } from '../addressing';
-import { siteItemOf, tabPath } from './shared';
+import { tabPath } from './shared';
+import { changeRefusalText, changesFrom, siteAndTabOf } from './tab-changes';
 import { changePagesShape } from '../mcp/pages-schema';
 
 const docArg = z.string().describe('A name, id prefix or livesites URL');
@@ -22,20 +22,21 @@ const BREAKPOINT_DEVICES = [
 const LS_HINT = 'list the pages with: livesites page ls <site>';
 const CHANGES_HINT = 'see the changes with: livesites help page set';
 
+// What --changes takes.
+const CHANGES = {
+  schema: changePagesShape.changes,
+  max: PAGE_CHANGES_MAX,
+  noun: 'page',
+  hint: CHANGES_HINT,
+};
+
 const refusal = (r: PagesRefused) =>
   new VerbRefusal({
     status: r.code === 'tab_needed' || r.code.endsWith('_unknown') ? 404 : 400,
     code: r.code,
-    message: r.change === undefined ? r.message : `change ${r.change + 1}: ${r.message}`,
+    message: changeRefusalText(r),
     hint: LS_HINT,
   });
-
-// The site, and the tab named (by name or id prefix) when one is.
-async function where(ctx: VerbContext, site: string, tab: string | undefined) {
-  const siteItem = await siteItemOf(ctx, site);
-  const tabId = tab ? resolveTab(siteItem.tabs, tab, site, ctx.log).id : undefined;
-  return { siteId: siteItem.id, tabId };
-}
 
 const pageOutput = z.object({
   place: z.number(),
@@ -77,7 +78,7 @@ export const pageLs = defineVerb({
   }),
   output: z.object({ text: z.string() }),
   run: async (ctx, input) => {
-    const at = await where(ctx, input.site, input.tab);
+    const at = await siteAndTabOf(ctx, input.site, input.tab);
     const found = await pagesTabOf(ctx.api, at.siteId, at.tabId);
     if ('ok' in found) throw refusal(found);
     const query = new URLSearchParams({ view: 'pages', door: 'cli' });
@@ -130,8 +131,10 @@ export const pageSet = defineVerb({
         `give --changes or the flags for one change, not both (${flagsNamed(input).join(', ')})`,
       );
     const changes =
-      input.changes !== undefined ? await changesFrom(ctx, input.changes) : [changeFrom(input)];
-    const at = await where(ctx, input.site, input.tab);
+      input.changes !== undefined
+        ? await changesFrom(ctx, input.changes, CHANGES)
+        : [changeFrom(input)];
+    const at = await siteAndTabOf(ctx, input.site, input.tab);
     const done = await changePages(
       ctx.api,
       at.siteId,
@@ -152,44 +155,6 @@ export const pageSet = defineVerb({
     prints: 'what changed, then a line per page',
   },
 });
-
-async function changesFrom(ctx: VerbContext, source: string): Promise<PageChange[]> {
-  let parsed: unknown;
-  try {
-    parsed = JSON.parse(await ctx.readInput(source));
-  } catch {
-    throw new VerbRefusal({
-      status: 400,
-      code: 'invalid_value',
-      message: '--changes is not JSON',
-      hint: CHANGES_HINT,
-    });
-  }
-  const list = Array.isArray(parsed) ? parsed : [parsed];
-  if (list.length === 0 || list.length > PAGE_CHANGES_MAX)
-    throw new VerbRefusal({
-      status: 400,
-      code: 'invalid_value',
-      message: `--changes holds 1 to ${PAGE_CHANGES_MAX} page changes`,
-      hint: CHANGES_HINT,
-    });
-  // Checked by change_pages' own schema, so a mistake is named by the change and field it is in; the api then reads
-  // each one strictly too.
-  const checked = changePagesShape.changes.safeParse(list);
-  if (!checked.success)
-    throw new VerbRefusal({
-      status: 400,
-      code: 'invalid_value',
-      message: checked.error.issues
-        .map((i) => {
-          const [at, ...field] = i.path;
-          return `change ${Number(at) + 1}${field.length ? ` ${field.join('.')}` : ''}: ${i.message}`;
-        })
-        .join('; '),
-      hint: CHANGES_HINT,
-    });
-  return checked.data;
-}
 
 type ChangeFlags = {
   add?: 'wireframe';

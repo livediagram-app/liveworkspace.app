@@ -9,7 +9,6 @@ import { tabImageKey, type ExportImageMap } from '@/lib/export-tab-images';
 import { ensureIconCatalogs } from '@liveworkspace/workbench/lib/icon-registry';
 import { svgFrameOf } from '@liveworkspace/workbench/lib/svg-frame';
 import { useAppearance } from '@/hooks/ui/useAppearance';
-import { useComponentRegistry } from '@/hooks/ui/useComponentRegistry';
 import { readAt } from '@liveworkspace/workbench/lib/read-at';
 import { useEditorContext } from '@/app/site/[id]/EditorContext';
 
@@ -39,8 +38,6 @@ export function useTabSvg(tab: Tab | undefined): TabSvg | null {
   // oxlint-disable-next-line react/exhaustive-deps -- keyed on the tabs' names, not the tabs
   const windowNames = useMemo(() => tabWindowNames(tabs), [nameKey]);
   const { appearance } = useAppearance();
-  // An instance draws as its main (docs/specs/009-elements/components.md), which can arrive or change after the tab.
-  const library = useComponentRegistry();
   const deferredTab = useDeferredValue(tab);
   const [iconsReady, setIconsReady] = useState(false);
   const [images, setImages] = useState<{ key: string; map: ExportImageMap } | null>(null);
@@ -68,10 +65,9 @@ export function useTabSvg(tab: Tab | undefined): TabSvg | null {
 
   return useMemo(() => {
     if (!deferredTab) return null;
-    // Drawn again once the glyph catalogues land, so icons replace their placeholders, and as a component's main
-    // changes.
+    // Drawn again once the glyph catalogues land, so icons replace their placeholders.
     const seen = tabAsSeen(deferredTab, appearance);
-    const markup = readAt([iconsReady, library], () =>
+    const markup = readAt([iconsReady], () =>
       renderTabDrawingSvg(seen, {
         pattern: false,
         images: images?.map,
@@ -83,5 +79,5 @@ export function useTabSvg(tab: Tab | undefined): TabSvg | null {
       ...svgFrameOf(markup),
       background: seen.backgroundColor ?? '#ffffff',
     };
-  }, [deferredTab, appearance, images, iconsReady, library, windowNames]);
+  }, [deferredTab, appearance, images, iconsReady, windowNames]);
 }

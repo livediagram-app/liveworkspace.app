@@ -159,8 +159,6 @@ t)[i]`), tries `STROKE_FIT_START_TOLERANCE_PX` doubling up to `STROKE_FIT_MAX_PA
   - `createFreehand(rawPoints, closed, pressures?)` and `freehandGeometry` (factories):
     `freehandGeometry` keeps its box rule and returns normalised points (unpacked, for the live
     ink); `createFreehand` packs them with the pressures.
-  - The style preset that drops pen ink (`style-presets.ts`): re-packs the same points without
-    pressures.
 - **Readers** (each decodes through the cache): canvas freehand view (pen outline and the
   100-unit polyline), SVG export (`svgFreehandShape`) and the pen outline helpers
   (`freehandPenStroke`, `penStrokeSvg`).
@@ -192,17 +190,12 @@ fields from the type and compiling every workspace, plus the untyped entry point
 | Pen outline      | `../packages/element-model/src/pen-stroke.ts`                        | `freehandPenStroke` / `penStrokeSvg` decode                                         |
 | SVG export       | `packages/design/src/svg-render-shapes.ts`                           | decode                                                                              |
 | Stored migration | `packages/design/src/stored-elements.ts`                             | adds `migrateLegacyStrokePoints`                                                    |
-| Canvas view      | `apps/live/components/canvas/boxed-element-overlays.tsx`             | decode                                                                              |
 | Commit types     | `apps/live/components/canvas/Canvas.types.ts`                        | `PenInk` owns `pressures`                                                           |
-| Style presets    | `apps/live/lib/style-presets.ts`                                     | re-pack without pressures                                                           |
 | Realtime         | `apps/live/app/site/[id]/useRoomConnection.ts`, `room-op-migrate.ts` | `migrateRoomOp` on receipt                                                          |
-| Clipboard        | `apps/live/lib/clipboard-payload.ts`                                 | migrate before `isValidElement`; `CLIPBOARD_SCHEMA_VERSION` 2                       |
-| Tab file import  | `apps/live/lib/import-tab.ts`, `export-tab-text.ts`                  | migrate; `TAB_SCHEMA_VERSION` 2                                                     |
 | Api writes       | `apps/api/src/routes/sites.ts`, `site-subresource-routes.ts`         | `migrateStoredTab` before `isValidTab`                                              |
 | Api reads        | `apps/api/src/tab-row.ts`, `thumbnail.ts`                            | unchanged (already migrate)                                                         |
 | Offline store    | `apps/live/lib/offline/offline-store.ts`                             | unchanged (already migrates)                                                        |
 | MCP server       | `packages/design/src/element-normalise.ts`, `tools.ts`               | `normaliseElement` migrates; `mergeElementUpdate` lets new points replace the block |
-| Polygon tool     | `useCanvasPolygonGesture.ts`                                         | unchanged: `createFreehand`                                                         |
 | Path tool        | `PathElement.nodes`                                                  | not a freehand: out of scope                                                        |
 | Undo             | `useEditorHistory.ts`                                                | unchanged: element snapshots by reference                                           |
 
@@ -297,7 +290,6 @@ The api's existing `invalid tab` 400 covers a block that fails validation.
 | Pen outline unchanged                                                               | `packages/design/src/pen-stroke.test.ts`                                          |
 | SVG export within the bound                                                         | `packages/design/src/svg-render-shapes.test.ts`, `stroke-points-fidelity.test.ts` |
 | Api migrates former shape on create and save                                        | `apps/api/src/routes/stroke-points-writes.test.ts`                                |
-| Clipboard and tab import migrate                                                    | `apps/live/lib/clipboard-payload.test.ts`, `import-tab.test.ts`                   |
 | Room ops migrated on receipt                                                        | `apps/live/app/site/[id]/room-op-migrate.test.ts`                                 |
 | Untrusted tabs and elements: migrated or passed through                             | `packages/design/src/legacy-stroke-points.test.ts`                                |
 | MCP packs a model's former-shape stroke; an update's points replace the block       | `packages/design/src/element-normalise.test.ts`                                   |

@@ -10,6 +10,9 @@ export const FONT = 'ui-sans-serif, system-ui, sans-serif';
 // A teammate on the canvas, in their own colour.
 export const TEAMMATE = '#ec4899';
 
+// You on the canvas in the cards livedesign and livesites share, and in livedesign's own art.
+export const YOU_ROSE = '#e11d48';
+
 /** A mark's build delay as the `--d` custom property the hm-* / fa-f-* keyframes read, plus any extra vars. */
 export const at = (d: number, extra: Record<string, string | number> = {}) =>
   ({ '--d': `${d}s`, ...extra }) as CSSProperties;

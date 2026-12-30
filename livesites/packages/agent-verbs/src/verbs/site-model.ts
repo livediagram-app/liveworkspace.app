@@ -6,9 +6,9 @@ import { SITE_DESCRIBE_MAX } from '@livesites/templates/site/describe';
 import { SITE_CHANGES_MAX } from '@livesites/api-schema';
 import { THEME_PRESETS } from '@livesites/design/site';
 import { SITE_TEMPLATES } from '@livesites/templates/site';
-import { defineVerb, VerbRefusal, type Verb, type VerbContext } from '../define';
-import { resolveTab } from '../addressing';
+import { defineVerb, VerbRefusal, type Verb } from '../define';
 import { siteItemOf } from './shared';
+import { changeRefusalText, changesFrom, siteAndTabOf } from './tab-changes';
 import {
   changeSite,
   publishSite,
@@ -26,6 +26,14 @@ const tabFlag = z.string().optional().describe('A tab name or id prefix; the fir
 const OUTLINE_HINT = 'read the site with: livesites site outline <site>';
 const CHANGES_HINT = 'see the changes with: livesites help site change';
 
+// What --changes takes.
+const CHANGES = {
+  schema: changeSiteShape.changes,
+  max: SITE_CHANGES_MAX,
+  noun: 'site',
+  hint: CHANGES_HINT,
+};
+
 const refusal = (r: SiteRefused, hint = OUTLINE_HINT) =>
   new VerbRefusal({
     status:
@@ -35,16 +43,9 @@ const refusal = (r: SiteRefused, hint = OUTLINE_HINT) =>
           ? 403
           : 400,
     code: r.code,
-    message: r.change === undefined ? r.message : `change ${r.change + 1}: ${r.message}`,
+    message: changeRefusalText(r),
     hint,
   });
-
-// The site, and the tab named (by name or id prefix) when one is.
-async function where(ctx: VerbContext, site: string, tab: string | undefined) {
-  const siteItem = await siteItemOf(ctx, site);
-  const tabId = tab ? resolveTab(siteItem.tabs, tab, site, ctx.log).id : undefined;
-  return { siteId: siteItem.id, tabId };
-}
 
 const doneOutput = z.object({
   tabId: z.string(),
@@ -92,7 +93,7 @@ export const siteOutline = defineVerb({
   }),
   output: z.object({ text: z.string() }),
   run: async (ctx, input) => {
-    const at = await where(ctx, input.site, input.tab);
+    const at = await siteAndTabOf(ctx, input.site, input.tab);
     const read = await readSite(ctx.api, at.siteId, {
       ...(at.tabId ? { tabId: at.tabId } : {}),
       budget: input.budget ?? READ_SITE_DEFAULT_BUDGET,
@@ -133,9 +134,9 @@ export const siteChange = defineVerb({
       throw usage('give --changes or --preset');
     const changes: SiteChangeInput[] =
       input.changes !== undefined
-        ? await changesFrom(ctx, input.changes)
+        ? ((await changesFrom(ctx, input.changes, CHANGES)) as SiteChangeInput[])
         : [{ op: 'theme', preset: input.preset! }];
-    const at = await where(ctx, input.site, input.tab);
+    const at = await siteAndTabOf(ctx, input.site, input.tab);
     const done = await changeSite(
       ctx.api,
       at.siteId,
@@ -192,7 +193,7 @@ export const siteStart = defineVerb({
       ...(input.describe !== undefined ? { describe: input.describe } : {}),
       ...(input.replace ? { replace: true } : {}),
     };
-    const at = await where(ctx, input.site, input.tab);
+    const at = await siteAndTabOf(ctx, input.site, input.tab);
     const done = await changeSite(
       ctx.api,
       at.siteId,
@@ -257,43 +258,6 @@ export const sitePublish = defineVerb({
 
 const usage = (message: string) =>
   new VerbRefusal({ status: 400, code: 'usage', message, hint: CHANGES_HINT });
-
-async function changesFrom(ctx: VerbContext, source: string): Promise<SiteChangeInput[]> {
-  let parsed: unknown;
-  try {
-    parsed = JSON.parse(await ctx.readInput(source));
-  } catch {
-    throw new VerbRefusal({
-      status: 400,
-      code: 'invalid_value',
-      message: '--changes is not JSON',
-      hint: CHANGES_HINT,
-    });
-  }
-  const list = Array.isArray(parsed) ? parsed : [parsed];
-  if (list.length === 0 || list.length > SITE_CHANGES_MAX)
-    throw new VerbRefusal({
-      status: 400,
-      code: 'invalid_value',
-      message: `--changes holds 1 to ${SITE_CHANGES_MAX} site changes`,
-      hint: CHANGES_HINT,
-    });
-  // Checked by change_site's own schema (each change an object with a known op); the api reads each strictly.
-  const checked = changeSiteShape.changes.safeParse(list);
-  if (!checked.success)
-    throw new VerbRefusal({
-      status: 400,
-      code: 'invalid_value',
-      message: checked.error.issues
-        .map((i) => {
-          const [at, ...field] = i.path;
-          return `change ${Number(at) + 1}${field.length ? ` ${field.join('.')}` : ''}: ${i.message}`;
-        })
-        .join('; '),
-      hint: CHANGES_HINT,
-    });
-  return checked.data as SiteChangeInput[];
-}
 
 export const siteModelVerbs: readonly Verb[] = [
   siteOutline,

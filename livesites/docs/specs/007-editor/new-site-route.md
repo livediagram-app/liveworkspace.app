@@ -222,8 +222,7 @@ in the default theme; `newSiteContent`'s `blankSite`), with its start closed (`n
 
 - The placement context params compose with it (`/new?blank=1&folder=<id>`, `/new?blank=1&team=<id>`), so a caller
   can Start Blank straight into a folder or team.
-- No tour is queued on this path or any other: the [Pages tour](pages-tour.md) waits on the footer's Start Tour
-  button.
+- No tour is queued on this path or any other.
 
 ### The other parameters
 

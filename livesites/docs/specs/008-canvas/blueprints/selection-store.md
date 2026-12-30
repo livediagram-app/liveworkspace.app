@@ -1,9 +1,8 @@
 # Selection store and the canvas boundary
 
 Derived from [Canvas performance](../canvas-performance.md), the rules **The canvas re-renders only
-for what it shows** and **A selection change re-renders what it touches**. What a click does to the
-selection is [Selection clicks](selection-clicks.md); this blueprint is where the selection lives and
-who re-renders when it changes.
+for what it shows** and **A selection change re-renders what it touches**. This blueprint is where the selection lives and who
+re-renders when it changes.
 
 ## Files
 
@@ -16,12 +15,6 @@ who re-renders when it changes.
 | `apps/live/app/site/[id]/editor-ui-state.ts`                               | Creates the store; `selectedId` / setters come from it                   |
 | `apps/live/components/canvas/EditorCanvasHost.tsx`                         | Provides the store; passes the canvas stable event props                 |
 | `apps/live/components/canvas/Canvas.tsx`                                   | `memo`; no `selectedId` / `multiSelectedIds` props                       |
-| `apps/live/components/canvas/CanvasElementsLayer.tsx`                      | No selection props; each view reads its own flags                        |
-| `apps/live/components/canvas/CanvasSelectionToolbars.tsx`                  | Subscribes; runs `deriveCanvasSelection` itself                          |
-| `apps/live/components/canvas/selection-aware-views.tsx`                    | `SelectableBoxedView`, `SelectableArrowView`, `FreeArrowFrame`           |
-| `apps/live/components/canvas/LayerSelectionChrome.tsx`                     | Quick-connect pluses, union resize box                                   |
-| `apps/live/hooks/canvas/useCanvasSelectionView.ts`                         | `useCanvasSelectionView`, `CanvasSelectionInput`                         |
-| `apps/live/lib/canvas-selection.ts`                                        | `deriveCanvasSelection` unchanged; `elementSelectionFlags` added         |
 
 ## Domain and naming
 
@@ -79,58 +72,23 @@ multiSelectedIds.size === 0`. Element views compare the three booleans.
 
 - `Canvas` is exported as `withStableEventProps(CanvasView)`: a boundary component that runs
   `useStableEventProps(props)` and renders `memo(CanvasView)` with React's shallow comparison.
-- `useStableEventProps(props)`: every own property whose
-  key matches `/^on[A-Z]/` and whose value is a function becomes one forwarder per key for the boundary's
-  lifetime, calling the newest value. An `undefined` handler stays `undefined` (children branch on
-  presence). Every other prop, including functions not named `on…` (`previewDrawnArrow`, the viewport setters), passes through untouched: those are read in render.
 - No `on…` prop is called during render; the audit in the plan confirms it, and any found is renamed
   out of the convention rather than wrapped.
-- `reshapingArrowId` changes value when a press lands on an arrow (a pending reshape); that is data,
-  and re-renders the canvas as it should.
-- The canvas does not receive `selectedId` or `multiSelectedIds`. Inside it:
-  - the element layer renders each element through a memoised slot
-    (`components/canvas/selection-aware-views.tsx`): `SelectableBoxedView` and `SelectableArrowView`
-    read `elementSelectionFlags` for their element and hand the unchanged views `isSelected`,
-    `isMultiSelected`, `showHandles` and `showAnchors`, and an arrow `showGrips` = `single` (its end,
-    curve and elbow handles show only on the one selected element, as a box's handles do; a
-    multi-selected arrow keeps its halo, canvas-performance.md "Grips go on the one selection"); each slot is memoised as the view it wraps
-    (plain `memo`, `arrowViewPropsEqual`), so a layer render costs what it did;
-  - `showHandles` / `showAnchors` come from `elementGrips(element, single, ctx)` in
-    `lib/canvas-selection.ts`, which `deriveCanvasSelection` also uses, so the rule lives once;
-  - `FreeArrowFrame` reads `single` for its arrow and takes no zoom; only the framed arrow's
-    `FramedArrow` reads `useCanvasZoom()`, so a zoom renders no other arrow's slot;
-  - `LayerSelectionChrome` (the quick-connect pluses and union resize box) and
-    `CanvasSelectionToolbars` take `selectionInput` (`CanvasSelectionInput`: the derivation's
-    inputs other than the selection, memoised in `Canvas`) and call `useCanvasSelectionView`, which shares one previewed board
-    (`previewedElements`) and one derived selection (`sharedCanvasSelection`) between them per frame;
-  - `Canvas` reads the store with `get()` in handlers (`currentSelection`, `readSelection` for
-    `useCanvasSelectHandlers`) and subscribes to one narrow slice, `soleSelectedPathId` (the one
-    selected element when it is a path) for the path tool, which flips only for paths;
-  - `useQuickRing(store)` closes an open ring on a change of the selected element through a store
-    subscription;
+- `Canvas` receives neither `selectedId` nor `multiSelectedIds`.
 
 ### Above the canvas
 
 Every editor hook that took `selectedId` / `multiSelectedIds` takes `readSelection: () =>
 Selection` instead and reads it where it acts. By kind:
 
-| Reader                            | Hooks and components                                                                                                                                                                                                                                                                                                                                                                                                                                | Becomes                                                                                                                                                                                                        |
-| --------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Handlers                          | `useElementHelpers`, `useElementCreation`, `useArrowConnect`, `useSelectionEditing`, `useElementSelectionActions`, `shift-duplicate-swap`, `useElementDuplication`, `useBoxedDragHandlers`, `useShapeStyleSetters`, `useElementStyle`, `useClipboard`, `useQuickConnectStart`, `useNudgeSelection`, `useShapeDrawing`, `useEditorDrag`, `useEditorKeyboardShortcuts`, `EditorCanvasHost`, `EditorTabDialogs`, `EditorView`, the root's own handlers | `readSelection()` at the start of the handler                                                                                                                                                                  |
-| Effects that follow the selection | `usePresenceBroadcast`, `useEditorViewport` (scroll into view), `useCanvasA11y` (announcement)                                                                                                                                                                                                                                                                                                                                                      | a `selectionStore.subscribe` inside the effect, acting on each change; never `useSelectionOf`, which would render the root that calls them                                                                     |
-| The hidden-layer pruning          | the root                                                                                                                                                                                                                                                                                                                                                                                                                                            | a `useLayoutEffect` on `layerInertIds` that reads `readSelection()` and sets once, before paint                                                                                                                |
-| Views that show the selection     | `EditorContextMenuHost` (while a menu is open), `EditorSearchPanel` (`useEditorCommands(open)`, while search is open), `EditorTabDialogs` (while a selection export is open), `ModifierHint` (`selectedKindOf`, the selected element's flavour)                                                                                                                                                                                                     | `useSelectionOf` in the component; a closed one selects `EMPTY_SELECTION`, so it never renders for a change                                                                                                    |
-| The Quick Style view              | `useQuickStyle`, called by the root                                                                                                                                                                                                                                                                                                                                                                                                                 | the root returns `quickStyleDeps` (every input but the selection); `QuickStyleHost` (`components/canvas/QuickStyleHost.tsx`) subscribes to `selectionIds` and calls `useQuickStyle`, rendering `QuickStyleBar` |
+| Reader                            | Hooks and components                       | Becomes                                                                                                                                    |
+| --------------------------------- | ------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------ |
+| Handlers                          | the editor hooks that act on the selection | `readSelection()` at the start of the handler                                                                                              |
+| Effects that follow the selection | `usePresenceBroadcast`                     | a `selectionStore.subscribe` inside the effect, acting on each change; never `useSelectionOf`, which would render the root that calls them |
 
 - The editor root does not read the gesture store (`useElementGestureActive()`, whether a move,
   resize, reshape, stroke or erase is open, is kept for a reader that only asks that), so a pan, zoom
   or marquee renders no part of the editor above the canvas.
-- One root render per press remains: pressing an element opens a pending drag (`useEditorDrag`'s
-  `drag` state), and the release closes it. It is drag state, not selection; a plain click-select
-  therefore still renders the root twice.
-- Announcements are spoken on the next frame after a change, once React has committed the board that
-  came with it (an element created and selected in one event), and a burst within one frame is
-  spoken once.
 
 ## Interfaces and contracts
 
@@ -154,17 +112,6 @@ export function elementSelectionFlags(s: Selection, id: string): ElementSelectio
 export function sameFlags(a: ElementSelectionFlags, b: ElementSelectionFlags): boolean;
 export function sameMembers(a: ReadonlySet<string>, b: ReadonlySet<string>): boolean;
 export function selectionIds(selectedId: string | null, multi: ReadonlySet<string>): Set<string>;
-
-// apps/live/lib/canvas-selection.ts
-export function elementGrips(
-  el: Element,
-  single: boolean,
-  ctx: GripContext,
-): { handles: boolean; anchors: boolean };
-
-// apps/live/hooks/canvas/useCanvasSelectionView.ts
-export type CanvasSelectionInput = Omit<DeriveInput, 'selectedId' | 'multiSelectedIds'>;
-export function useCanvasSelectionView(input: CanvasSelectionInput): CanvasSelection;
 
 // ../packages/workbench/src/hooks/canvas/useSelectionStore.tsx
 export function SelectionStoreProvider(props: {
@@ -210,10 +157,6 @@ export function withStableEventProps<P extends object>(Inner: ComponentType<P>):
 
 - Per selection change: one `get()` comparison per subscriber. With 1,000 element views that is
   1,000 selector calls of O(1) and as many re-renders as views whose flags flipped.
-- What a selection change renders is pinned by the render-count test: the flipped views and the
-  selection chrome, never the element layer. Its script time is measured by a local A/B on the
-  reference board (alternating builds, several rounds); the runner's budget rows are too noisy to
-  resolve it (docs/research/canvas-performance.md).
 - The editor root renders 0 times for a selection change; the props diagnostic counts `LivePage`
   renders per action.
 
@@ -226,18 +169,16 @@ export function withStableEventProps<P extends object>(Inner: ComponentType<P>):
 
 ## Testing
 
-| Rule                                                  | Test                                                                                                                   |
-| ----------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------- |
-| No-op sets notify nobody; real changes notify once    | `selection-store.test.ts`                                                                                              |
-| `setState`-shaped setters, updaters see the latest    | `selection-store.test.ts`                                                                                              |
-| Subscribers re-render only when their slice changes   | `useSelectionStore.test.tsx`                                                                                           |
-| Missing provider throws                               | `useSelectionStore.test.tsx`                                                                                           |
-| Event props stable, newest called, presence respected | `useStableEventProps.test.ts`                                                                                          |
-| An editor render re-renders nothing in the canvas     | `withStableEventProps.test.tsx`: same data, fresh handlers, inner view renders once                                    |
-| A selection change renders only the flipped views     | `CanvasElementsLayer.renders.test.tsx`: select one, then another; two views render                                     |
-| Selection behaviour unchanged                         | the existing selection unit tests, unchanged                                                                           |
-| The chrome follows the selection                      | no browser spec (the fork's e2e spec is gone): pluses, grips, union box, free-arrow frame, delete and undo, tab switch |
-| The budget                                            | the probe on the branch, by hand                                                                                       |
+| Rule                                                  | Test                                                                                |
+| ----------------------------------------------------- | ----------------------------------------------------------------------------------- |
+| No-op sets notify nobody; real changes notify once    | `selection-store.test.ts`                                                           |
+| `setState`-shaped setters, updaters see the latest    | `selection-store.test.ts`                                                           |
+| Subscribers re-render only when their slice changes   | `useSelectionStore.test.tsx`                                                        |
+| Missing provider throws                               | `useSelectionStore.test.tsx`                                                        |
+| Event props stable, newest called, presence respected | `useStableEventProps.test.ts`                                                       |
+| An editor render re-renders nothing in the canvas     | `withStableEventProps.test.tsx`: same data, fresh handlers, inner view renders once |
+| Selection behaviour unchanged                         | the existing selection unit tests, unchanged                                        |
+| The budget                                            | the probe on the branch, by hand                                                    |
 
 ## Constants and configuration
 

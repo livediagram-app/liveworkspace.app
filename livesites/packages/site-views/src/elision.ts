@@ -2,7 +2,7 @@
 // (docs/specs/024-agents/blueprints/site-views.md "Elision line", VW39, VW54).
 import type { Elision, ViewDoor } from '@livesites/api-schema';
 import { ELISION_CONTAINERS_NAMED } from './constants';
-import { ELLIPSIS, plural } from './text';
+import { ELLIPSIS, plural } from '@liveworkspace/document-views/text';
 
 type Collapsed = NonNullable<Elision>['collapsed'][number];
 

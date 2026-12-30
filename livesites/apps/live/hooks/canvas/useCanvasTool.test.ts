@@ -20,13 +20,13 @@ afterEach(() => {
 describe('useCanvasTool', () => {
   it('starts an iPad or tablet with no trackpad or mouse on Hand', () => {
     device([TOUCH_FIRST_MEDIA_QUERY]);
-    expect(renderHook(() => useCanvasTool()).result.current.canvasTool).toBe('pan');
+    expect(renderHook(() => useCanvasTool()).result.current[0]).toBe('pan');
   });
 
   it('keeps Select with a trackpad or mouse attached, and on a desktop', () => {
     device([TOUCH_FIRST_MEDIA_QUERY, FINE_POINTER_MEDIA_QUERY]);
-    expect(renderHook(() => useCanvasTool()).result.current.canvasTool).toBe('select');
+    expect(renderHook(() => useCanvasTool()).result.current[0]).toBe('select');
     device([FINE_POINTER_MEDIA_QUERY]);
-    expect(renderHook(() => useCanvasTool()).result.current.canvasTool).toBe('select');
+    expect(renderHook(() => useCanvasTool()).result.current[0]).toBe('select');
   });
 });

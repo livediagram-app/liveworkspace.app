@@ -12,6 +12,7 @@ import { lucideMessageCircle } from '@liveworkspace/icons/lucide';
 import type { Breakpoint, SectionThreadHost, Site } from '@livesites/design/site';
 import { kindLabel } from '@livesites/templates/site';
 import { useIsMobileViewport } from '@liveworkspace/workbench/hooks/ui/useIsMobileViewport';
+import { frameHost, frameOf } from '../frame-geometry';
 import { useSiteEditor } from '../site-editor-store';
 import { openCount } from './useSectionThreads';
 import { pinTops, PIN_PX, type PinSpot } from './pin-layout';
@@ -30,18 +31,13 @@ type Props = {
 
 /** Each drawn section's top in the frame, in frame px, in page order. */
 function measure(pageId: string, frame: Breakpoint): PinSpot[] {
-  const host = document.querySelector<HTMLElement>(
-    `[data-site-page="${CSS.escape(pageId)}"] [data-site-frame="${frame}"]`,
-  );
-  const root = host?.shadowRoot;
-  if (!host || !root) return [];
-  const h = host.getBoundingClientRect();
-  const scale = h.width / host.offsetWidth || 1;
+  const drawn = frameOf(pageId, frame);
+  if (!drawn) return [];
   const out: PinSpot[] = [];
-  for (const el of root.querySelectorAll<HTMLElement>('[data-section]')) {
+  for (const el of drawn.root.querySelectorAll<HTMLElement>('[data-section]')) {
     const id = el.getAttribute('data-section');
     if (!id) continue;
-    out.push({ sectionId: id, top: (el.getBoundingClientRect().top - h.top) / scale });
+    out.push({ sectionId: id, top: drawn.toFrame(el.getBoundingClientRect()).top });
   }
   return out;
 }
@@ -69,9 +65,7 @@ export function SectionThreadPins(props: Props) {
       setSpots((prev) => (sameSpots(next, prev) ? prev : next));
     };
     remeasure();
-    const host = document.querySelector<HTMLElement>(
-      `[data-site-page="${CSS.escape(pageId)}"] [data-site-frame="${frame}"]`,
-    );
+    const host = frameHost(pageId, frame);
     if (!host || typeof ResizeObserver === 'undefined') return;
     const ro = new ResizeObserver(remeasure);
     ro.observe(host);

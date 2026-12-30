@@ -1,6 +1,7 @@
 // Connected sections in the site model (docs/specs/050-connected-content/blueprints/model-and-render.md "The link"):
 // which kinds are connected, a link read defensively, and where a connected section's own pages go.
-import { COLLECTION_SEGMENT, HOME_ROUTE } from './routes';
+import { isRecord } from './is-record';
+import { COLLECTION_SEGMENT, HOME_ROUTE, isCollectionRoute } from './routes';
 import {
   ARTICLES_SHOWS,
   CARD_SLOTS,
@@ -45,8 +46,6 @@ const ITEM_ID = /^[A-Za-z0-9_.:-]{1,100}$/;
 const FORM_CODE = /^[A-Za-z0-9]{22}$/;
 const PAGE_ID = /^[A-Za-z0-9_-]{1,100}$/;
 
-const isRecord = (v: unknown): v is Record<string, unknown> =>
-  typeof v === 'object' && v !== null && !Array.isArray(v);
 const name80 = (v: unknown) =>
   typeof v === 'string' ? v.replace(/\s+/g, ' ').trim().slice(0, 80) : '';
 const oneOf = <T extends string>(list: readonly T[], v: unknown, fallback: T): T =>
@@ -184,16 +183,14 @@ export function parseSource(kind: SectionKind, v: unknown): SectionSource | unde
 
 /** The route a collection page's items go under: `/journal/[slug]` is `/journal`. */
 export const collectionBase = (route: string) =>
-  route.endsWith(`/${COLLECTION_SEGMENT}`)
-    ? route.slice(0, -COLLECTION_SEGMENT.length - 1) || HOME_ROUTE
-    : route;
+  isCollectionRoute(route) ? route.slice(0, -COLLECTION_SEGMENT.length - 1) || HOME_ROUTE : route;
 
 /** Where an Articles section's posts go (`/journal`), or null when it makes no posts. */
 export function postsBase(site: Pick<Site, 'pages'>, section: SiteSection): string | null {
   const s = section.source;
   if (s?.kind !== 'articles' || !s.postPageId) return null;
   const page = site.pages.find((p) => p.id === s.postPageId);
-  return page && page.route.endsWith(`/${COLLECTION_SEGMENT}`) ? collectionBase(page.route) : null;
+  return page && isCollectionRoute(page.route) ? collectionBase(page.route) : null;
 }
 
 /** Where a Docs section's pages go: its page's route, or `/docs` when it is on the home page. */

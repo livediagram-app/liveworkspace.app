@@ -31,10 +31,6 @@ a quiet dot.
 
 ## Attaching the tip
 
-While the note is selected its tip shows a **handle**. Dragging the handle moves the tip; letting go within 16 px of
-one of another element's eight points attaches it there (`attachedTo` / `attachAt`, the badge's fields and hosts),
-and letting go anywhere else leaves it free.
-
 - **Attached**, the tip is held on its point: moving, resizing, rotating or laying out the host carries the note with
   it, keeping the note's place relative to the tip. Moving the note itself leaves the tip on its point and the leader
   re-runs.
@@ -47,20 +43,11 @@ and letting go anywhere else leaves it free.
 The settling is the badge's: one pure step at the editor's commit point keeps the stored geometry true, so an export
 or an API reader that knows nothing of attachment draws the note and its leader in the right place.
 
-## Menu
-
-A **Pointer Note** section (Tools flyout), closed until opened: **Detach** while the tip is attached. Colours, Border
-(width, pattern) and the Text controls work as on any shape; the leader takes the border colour.
-
 ## Animation
 
 A pointer note takes the **Shape** set for its box and the **Text** set for its words; the leader is part of the face,
 so a motion such as Bounce carries it. With **Pulse**, the tip pulses too: a ring expands from the dot, drawing the eye
 to the spot the note is about. CSS only; reduced motion and every export show the rest frame.
-
-## Palette
-
-**Write**: Pointer Note.
 
 ## Share roles
 

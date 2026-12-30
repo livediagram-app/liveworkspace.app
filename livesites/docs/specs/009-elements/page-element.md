@@ -33,22 +33,6 @@ A shape already carries what a site needs:
 So the whole feature is a kind, a size, two alignment defaults, a renderer and
 a palette tile. Nothing downstream learns a new element.
 
-## The name
-
-It is **Page**, in the palette and in the selection toolbar and in the code.
-
-"Document" would be wrong twice over. The palette has **Document** in Shapes (the output-document symbol with the wavy bottom
-(`shape: 'document'`)), so two unrelated things would share a name in
-one search box. And the selection toolbar names an element by its kind, so a
-tile called Document selecting into "Selected Page" made the editor look like
-it disagreed with itself.
-
-Page is also simply more accurate: it is one sheet, not a site that flows
-across sheets (see Out of scope).
-
-The shape keeps its name: palette layouts and search address it by id,
-and "Document" is its usual name in diagram vocabulary.
-
 ## The masthead
 
 A Page carries a **fixed heading and subtitle** above its body, separated by a
@@ -67,27 +51,6 @@ than collapsing, so a page has the same shape before and after anyone writes in
 it, and the body never creeps up into the title's space.
 
 Plain strings, not rich runs: a title has one look and the element sets it.
-
-### Editing them
-
-Each line is a `contentEditable` field that commits on blur: `PageMasthead.tsx`
-renders two `InlineTextLine`s (`InlineTextLine.tsx`), deliberately **not** the shared label editor. That editor
-owns one field per element (`label` plus its runs), and threading a second and
-third target through it would complicate every element in the app to serve one.
-A single-line plain string does not need the runs machinery.
-
-Three details the canvas forces:
-
-- `pointerdown` is stopped on each line, or the canvas reads the press as the
-  start of a drag and never hands over the caret.
-- Every `keydown` is stopped, or typing "d" in a title also fires the editor's
-  add-a-diamond shortcut.
-- The surrounding gaps stay pointer-inert, so pressing between the lines still
-  drags the page.
-
-Enter commits, Escape restores. The commit stores `undefined` for an emptied
-line, so a page typed into and cleared serialises identically to one never
-touched.
 
 ## Paper, not a big box
 

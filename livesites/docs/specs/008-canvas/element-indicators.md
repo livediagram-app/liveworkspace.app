@@ -1,3 +1,5 @@
+> **Not in livesites's editor.** A site holds no canvas elements, so the editor neither draws nor edits this. It stays as the rule the stored element, the api, the agents' element tools and the exports keep. See [Not in livesites](../002-project-scope/not-in-livesites.md).
+
 # Element indicators
 
 The marks on an element that say it carries something you cannot otherwise see: a **link**, a
@@ -11,49 +13,6 @@ canvas, louder than the element's own label, and mix what an element **has** (a 
 can **do** to it, all at equal weight, all the time. Indicators are status: they should
 read as part of the element, quiet until you look for them, and commands should appear only when
 you are working on that element.
-
-## Styles
-
-A per-person preference, `elementIndicatorStyle` ([User preferences](../007-editor/user-preferences.md)),
-picks how they show. Settings › Editor › **Element Indicators** offers **Top** (the default),
-**Footer** and **Off**.
-
-### Top (default)
-
-The indicators are **glyphs printed inside the element**, along its top, with no chip of their
-own: they read like metadata printed on a card. On a box-like element (a rectangle, rounded
-rectangle, pill, card or panel) they sit at the **top-right**; on a round or pointed
-shape (circle, diamond, hexagon, cloud, triangle, trapezoid, star, actor) they are **centred**
-along the top, since that shape has no corner for them to sit in.
-
-- Each is a 14px line glyph in the element's own **text colour** at 50% opacity, so they suit any
-  fill, theme or style preset. While the element is hovered they rise to 85%, and the glyph under
-  the pointer to 100%.
-- Order, left to right: link, note, action, comment. The comment glyph carries its count beside it
-  in small bold digits. Comment sits last because it is the most frequent and most urgent: the
-  far-right spot is the first one the eye finds.
-- The glyphs sit on a backing in the element's own fill, so the backing is invisible on the
-  element but masks a label that runs under the glyphs rather than printing over it.
-
-### Footer
-
-The indicators form a **row along the inside of the element's bottom edge**, the way a task card
-shows its metadata, with words beside the glyphs:
-
-- **Link** (link glyph + "Link"), **Note** (note glyph + "Note"), the action as the assignee's
-  initials on a small disc in their colour + "Action", and comments as the comment glyph + the
-  count.
-- Same colour rules as Top: the element's text colour at 50%, 85% on hover.
-- When the labelled row does not fit, the words drop and the row shows glyphs, the disc and the
-  count only (**compact**).
-- On box-like elements the row starts at the bottom-left; on the round or pointed shapes Top
-  centres on, it is centred too, so it sits in the shape's lower curve or point rather than in an
-  empty corner.
-
-### Off
-
-No indicators are drawn on any element. Everything they open stays reachable: links, notes and actions from the element's
-menu, and comments from the element's menu. A scale-to-fit label keeps its whole box.
 
 ## Placement on any shape
 
@@ -99,47 +58,3 @@ instead, 4px clear of the last letter and level with the first line (`pipPositio
 Their chip follows the paper under the words, not the app's theme: a white chip with a slate-700 glyph on light paper
 (a wireframe screen is white paper in dark mode too), a slate-800 chip with a slate-200 glyph on dark paper. Chip and
 glyph are set together (`PIP_CHIP`), so the glyph never keeps the words' own ink and vanishes. Both read at 3:1 or better.
-
-## While selected
-
-Selecting an element puts its own chrome on the same edges: the selection box, its handles, the
-"+" buttons and the toolbar. So while it is **selected**, its indicators **shrink and fade out**
-(to 75% and transparent, over 150ms, the `micro` motion of
-[Motion](../004-interface-design/motion.md); instant under reduced motion), and they come back the
-same way when it is deselected. Hidden, they take no clicks and leave the tab order. Nothing else
-moves: content that moved out of their way stays put, so selecting never shifts the label.
-
-## Unchanged
-
-- Each glyph is a button: a click follows the link, opens the note, the action or the comments.
-  The link keeps its hover card naming the destination, the action its "Assigned to …" card.
-- A **screen link** or back link on a wireframe page is the link indicator's own kind: a screen glyph with an arrow
-  and the word "Screen", whose click brings the screen into view rather than following it, and a **broken** one a
-  broken arrow in warning red at full strength ([Wireframe pages](../007-editor/wireframe-pages.md) "Setting a
-  link"). Its button is named "Go to screen", or "Broken screen link".
-- Indicators scale with the canvas zoom and hide below 40% zoom (`ADORNMENT_MIN_ZOOM`), with the
-  lock badge and the remote selectors.
-- A margin note shows its count on its own face, so it shows no note indicator.
-- They are editor chrome: exports, thumbnails and embeds (view or edit role) never draw them,
-  whatever style the person chose (`SuppressElementIndicators` above the canvas reads as **Off**);
-  the lock badge hides with them, so an export shows only what its reader should see.
-  The share view (`/site/shared`) is the editor reached by a share link, so it draws them like
-  the editor.
-
-## Accessibility
-
-- Every glyph is a real `button` with an `aria-label` ("Follow link", "Open note", "Open action",
-  "Open 2 comments") and a visible focus ring.
-- While the element is selected the cluster is `inert`: no focus, no clicks, not announced.
-- The 50% resting glyph is a status cue, not text; the action's assignee and the comment count are
-  also in the button's label.
-
-## Telemetry
-
-Picking a style in Settings sends `UI` · `Changed` · `ElementIndicatorsTop`,
-`ElementIndicatorsFooter` or `ElementIndicatorsOff` ([Telemetry](../017-telemetry/telemetry.md)).
-
-## Help
-
-[Element Indicators](/help/canvas/element-indicators/) explains the badges, the Top / Footer / Off
-setting and where each one sits.

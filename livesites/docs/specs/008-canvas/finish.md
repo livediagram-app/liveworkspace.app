@@ -1,3 +1,5 @@
+> **Not in livesites's editor.** A site holds no canvas elements, so the editor neither draws nor edits this. It stays as the rule the stored element, the api, the agents' element tools and the exports keep. See [Not in livesites](../002-project-scope/not-in-livesites.md).
+
 # Finish
 
 A **finish** is the drawing style a tab's elements are rendered in: how their lines, corners, fills and lettering
@@ -44,7 +46,7 @@ element leaves unset, plus how a line is drawn (Sketch, Marker).
   element or the tab wins, except that Professional picked on the element itself (not followed from the tab) is
   more specific than the tab's font and writes it in Inter; the element's own font still wins over both.
 - **Arrows:** a freshly drawn arrow whose style was not picked becomes a right-angled connector (Angled) instead of
-  taking the draw-time avoidance curve ([Arrow collision avoidance](arrow-collision-avoidance.md)). It is an
+  taking the draw-time avoidance curve (Arrow collision avoidance). It is an
   ordinary Angled arrow afterwards; arrows already on the tab keep their style.
 - **Faces:** everything an element draws for itself (a card, a panel's rows, a concept
   graphic's bands and rings, a chart's bars, a web component's card, a button, an input, a chip) is squared and
@@ -193,30 +195,9 @@ outline, not a hand's stroke, and follows its tab's finish as a shape does:
 
 Draws exactly as livesites did before finishes existed.
 
-## Where it is set
-
-- **Element menu, Style section:** a **Finish** category (closed by default, like every menu section) holding a
-  full-width option list, one row per
-  choice with its glyph, name and a short line: **Follow Tab** (As the tab is), **Flexible** (Soft and rounded),
-  **Professional** (Square and fine), **Sketch** (Drawn by hand), **Marker** (Bold felt-tip). Follow Tab clears the element's own finish.
-  Hovering a tile previews it on the selection; clicking commits it as one undo step. The category shows for
-  shapes, arrows, text, stickies and tables, and in the multi-selection menu when the selection holds any of
-  them (the commit then sets every one of them).
-- **Tab style:** the **Finish** panel (a Fine-tune row of the dialog's home, beside Colours, Text and Canvas, [Canvas + Theme dialog](../011-theme/canvas-and-theme-dialog.md)), and every **Look** sets a finish, with the four finishes as tiles, a
-  **Preview** under them showing a small sample diagram (a step, a decision, the arrow between them and a sticky
-  note) in the chosen finish on the tab's own background and font. Picking a finish applies to the whole tab at once: every
-  element's own finish on the tab is cleared so they all follow it again.
-- **New tabs** start Flexible. Duplicated and imported tabs keep their finish.
-- **Agents (MCP):** `create_site` takes an optional `finish` (and `style_site` changes it); an element's `finish` is an
-  ordinary element field agents may set.
-
 ## Where it shows
 
 - **The canvas and every export** (SVG, PNG, PDF, thumbnails, the Map, live images) draw each element in its finish.
-- **The palette** previews the tab's finish on every tile, the sticker picker's included: under Professional the
-  glyphs are square and fine, under Sketch they are drawn wobbly and doubled, under Marker they are drawn bold with round ends. Full-colour art (stickers) keeps its weight under Professional, as on the canvas, and wobbles under Sketch.
-  Under Sketch the tiles **fade in** where the other finishes pop in: a glyph drawn through the sketch filter, inside
-  a tile scaling up from nothing, could stay rasterised at its early size and show as a blurred square.
 
 ## Share roles
 
@@ -225,10 +206,6 @@ Draws exactly as livesites did before finishes existed.
 | **Editor**      | Sets a tab's finish and an element's finish                                               |
 | **Participant** | Sees elements in their finish; never changes one (a finish restyles the board, a setting) |
 | **Viewer**      | Sees elements in their finish                                                             |
-
-The element menu is not offered to a Participant or Viewer, and the Tab style setters are blocked for
-both, so neither control is reachable. A Participant's element ops cannot carry `finish` (it is not in the
-Participant's writable fields).
 
 ## Telemetry
 

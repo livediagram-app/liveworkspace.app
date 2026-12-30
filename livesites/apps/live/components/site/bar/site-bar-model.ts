@@ -1,35 +1,9 @@
-// The site's category bar, its pure part (docs/specs/004-interface-design/site-editor.md "The category bar"): the
-// kinds in the bar's order, how many show and whether named in the room there is, and the words saying where a
-// pressed card lands.
+// The site's category bar, its pure part (docs/specs/004-interface-design/site-editor.md "The category bar"): how
+// many of its galleries show and whether named in the room there is, and the words saying where a pressed card lands.
 import { sectionsOf, type SectionKind, type Site } from '@livesites/design/site';
-import { LIBRARY_KINDS, kindLabel } from '@livesites/templates/site';
+import { kindLabel } from '@livesites/templates/site';
 import type { SiteEditorState } from '../site-editor-store';
-import { currentPageId, placementFor } from '../library/library-model';
-
-/** The kinds on the bar, most used first. Every kind of LIBRARY_KINDS, once. */
-export const SITE_BAR_ORDER: readonly SectionKind[] = [
-  'hero',
-  'features',
-  'pricing',
-  'testimonials',
-  'cta',
-  'contact',
-  'faq',
-  'gallery',
-  'text',
-  'work',
-  'team',
-  'logos',
-  'stats',
-  'header',
-  'footer',
-];
-
-/** A kind as the bar shows it: its short name on the button, its full name for a screen reader and the flyout. */
-export type BarKind = (typeof LIBRARY_KINDS)[number];
-
-export const barKinds = (): BarKind[] =>
-  SITE_BAR_ORDER.map((kind) => LIBRARY_KINDS.find((k) => k.kind === kind)!);
+import { placementFor } from '../library/library-model';
 
 /** The bar names its kinds while at least this many fit named (a desktop, 1280 wide and up); fewer, and glyphs
  *  alone fit more (a tablet). */
@@ -93,10 +67,4 @@ export function placementWords(
   }
   if (place.index > 0) return `after ${kindLabel(own[place.index - 1]!.kind)}`;
   return `before ${kindLabel(own[0]!.kind)}`;
-}
-
-/** The current page's title, for the page chip. */
-export function currentPageTitle(site: Pick<Site, 'pages'>, pageId: string | null): string {
-  const id = currentPageId(site, pageId);
-  return site.pages.find((p) => p.id === id)?.title || 'Untitled Page';
 }

@@ -1,5 +1,7 @@
 # Elements
 
+A site holds no canvas elements, so livesites's editor has none of the elements on screen ([Not in livesites](../002-project-scope/not-in-livesites.md)). These specs hold for the stored element model: the api, the agents' element tools, the exports and the shared pickers.
+
 Follow the references below only as needed; never upfront.
 
 - ./images.md - when working on Image element + per-owner gallery: the image element, the gallery on liveworkspace's media service, the `image_refs` reference index each site keeps, and placement grants
@@ -16,7 +18,6 @@ Follow the references below only as needed; never upfront.
 - ./code-block.md - when working on Code block: Monospace syntax-highlighted snippet as a `code-block` data shape (`code` + `codeLanguage` fields): fixed dark editor-card identity, lazy hand-rolled tokenizer chunk (10 languages), double-click Edit code dialog + context-menu Code section; headless render is plain mono
 - ./checklist.md - when working on Checklist: Checkable to-do rows as a `checklist` data shape (`checklistItems`): themed card, on-canvas box toggling (rating-style, edit-role gated, undoable), row editing via a context-menu Checklist section, done-count footer
 - ./rich-text-notes.md - when working on Rich-text notes: The per-element note becomes a small rich-text design: a 416px popover with an always-visible toolbar (bold / italic / underline, heading + subheading, bullet / numbered lists, links), stored as `noteRich` runs beside the unchanged `note` plain-text mirror, reusing the label runs model so no HTML is ever stored or rendered
-- ./block-type-picker.md - when working on The block-type picker: One dropdown in both rich-text toolbars (Paragraph / Heading 1-3 / Bullet point / Numbered point) replacing the separate heading + list buttons, so heading level and list style read as the single decision a writer actually makes
 - ./youtube-video.md - when working on YouTube video element: A 16:9 Video element in the Media category: a YouTube poster frame that plays inline. The URL lives in the normal element `link` and the id is parsed on render, never stored; the iframe mounts only on play, on the no-cookie origin, and is pointer-inert so the canvas stays draggable
 - ./sankey.md - when working on the Sankey diagram: A Concepts element showing how much moves where, bands as wide as the amount they carry. One `sankey` shape kind holding `sankeyFlows` by node name, laid out by a pure link-aware column layout shared by canvas and export; hover readouts, a Flows dialog (table, text, paste, CSV, node rename, live preview, balance notes), node colours, band colouring, layout, labels, unit, Grow / Flow animations; Editor-only edits
 - ./embed-providers.md - when working on More than YouTube: The video element embeds Vimeo, Loom, Figma and Google Docs / Sheets / Slides as well. The provider is derived from the link rather than stored; only YouTube publishes a poster, so the rest show a named card with a Load button, and nothing third-party loads until asked

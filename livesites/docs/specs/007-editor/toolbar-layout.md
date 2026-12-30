@@ -37,46 +37,6 @@ showed its groups: the strip is a short row of named places, and each holds its 
 a flyout. Finding a tile is one look along the bar, not a trip through a picker, and the strip never changes width
 under the pointer as a category is switched.
 
-### What is on it
-
-- **One button per category**, its glyph and its name (13 px, medium), in the page kind's layout order
-  (`palette-layouts.ts`), a hairline divider between the bands (Common, Structure,
-  Decorate, Dynamic, Collaborate). No hover card: resting on a button opens its flyout, which names it.
-- **Names are one word**, never more: a layout's longer name gives way on the bar (`barLabel`).
-- **No Popular.** With every category one press away, a pick from across them adds nothing. The layouts keep their
-  Popular entry; the bar leaves it out (`barCategoriesFor`).
-- **No Build.** The bar has no Build category: the
-  Stack sits in Components and the Timeline and Table in Data and Concepts.
-- **The bars**, by page kind (`palette-layouts.ts`):
-
-  | Page kind             | Bar                                                        |
-  | --------------------- | ---------------------------------------------------------- |
-  | Design (a blank page) | Shapes, Write · Concepts, Components · Icons, Media · Data |
-  | Wireframe             | Components, Elements · Shapes, Write · Icons, Media · Data |
-
-- **Names fit or go.** The bar shows its names while the strip, named, fits the room the centred strip may take
-  (the editor's width less the top-left menu card, measured, on both sides); otherwise the glyphs alone
-  (`useBarLabels`). Measured, not estimated: the menu card is wider with a long tab name, and an
-  estimate let the bar run under it. **Too wide even bare**, as on a tablet (768px) where the glyphs can need more
-  than the centring leaves, the strip sits at the right instead, 12px from the edge, clear of
-  the card (`useStripCrowded`, measured the same way); it centres again once there is room. A phone always shows the names (owner, 2026-11-09: "on mobile, show the labels on the palette categories, its okay, we can scroll"), and the bar swipes
-  sideways while the selection mode and Search stay put (the tile rail's rule, "On a phone"). A swiping rail (the bar,
-  the tile rail) fades the edge with more beyond it over 20px (`scroll-edge-fade`, a scroll-driven
-  mask where the browser has them), so a glyph cut by the edge reads as more to swipe to, not a stray sliver of an
-  icon; an edge with nothing beyond it stays sharp. The row scrolls natively, by a swipe (or a trackpad), with no scroll
-  buttons over its edges (owner, 2026-11-16: "go back to how it used to let the user scroll as normal").
-- **The strip's room.** Still too wide with the glyphs alone for the room beside the menu box (a 640 to 760px window
-  with Pages mode's Contents docked left, whose joined menu box takes the strip's left), the bar shows its first
-  categories and folds the rest behind **More** (a ⋯ button at the bar's end, drawn as a category's),
-  rather than running under the menu box (`useBarFold`). Measured as the names are: the whole bar is drawn bare
-  once and where each button ends is kept, so how many show follows from the room alone. More lists the folded
-  categories by name (Down Arrow opens it, as a category's flyout); choosing one opens that category's flyout under
-  More, which carries the open marker while it is open. **One folded category alone is no menu**: its own button
-  stands in More's place, named and opening its flyout as the others do (Thomas, 2026-12-29: "I see more when I have
-  only 1 more option in it, silly?"). The arrow keys walk the shown categories, then More. Every
-  category comes back once there is room. A phone never folds: its bar swipes.
-- **The open category** is pressed (the brand tint) with a short brand bar under it.
-
 ### Opening a flyout
 
 - **A mouse resting on a button for 120 ms opens it**; sweeping across the bar on the way to the canvas opens
@@ -110,7 +70,7 @@ under the pointer as a category is switched.
 
 The flyout, its side panel and their keyboard are every editor's one copy, in `@liveworkspace/workbench`
 (`CategoryBarFlyout`, `CategoryFlyout`, `CategoryFlyoutSide`, `category-flyout-keys`; Work Tracker 1261): this editor
-keeps only its tiles and how its categories are arranged, bound once in `components/palette/category-flyout-kit.tsx`.
+keeps only its tiles and how its categories are arranged.
 
 Hung centred under its button (spanning the screen between the gutters on a phone), capped to the window and
 scrolling when long:
@@ -123,13 +83,12 @@ scrolling when long:
   dividers fall ("The strip's order and dividers"), named by the tile that starts each (
   `Charts`, `Meters`; `Desktop`, `Mobile`; `Pictures`, `Embeds`, `People`; ...). A category shows its groups only when every one is named, else one
   block, so a layout whose dividers fall elsewhere never shows half its groups headed and half bare.
-- **Pictures or cards**, by the palette's own rule ([Rows, not tiles](../010-palette/palette-top-level-categories.md#rows-not-tiles-for-most-categories)):
+- **Pictures or cards**, by the palette's own rule (Rows, not tiles):
   Shapes as its gallery ([Canvas and palette](../008-canvas/canvas-and-palette.md), "Shapes category": its sides
   down a left rail with glyph, name and count, the side's shapes as 72 px picture tiles with their keys in caps beside it,
   a footer naming the pointed-at shape, at the Icons gallery's width); Popular as a grid of 72 px picture tiles with
   their names under them; Concepts as its gallery of previews (Work Tracker 1955: Layers, Process and Relationships
-  down the rail, each graphic a card two across showing exactly what it places, at 45rem; [Top-level
-  categories](../010-palette/palette-top-level-categories.md), "Concepts is a gallery of previews"); every other
+  down the rail, each graphic a card two across showing exactly what it places, at 45rem); every other
   category as cards,
   the glyph on a plate beside the name and its one-line blurb, two to a row (one, in a narrower flyout, for a
   category of three tiles or fewer, such as Media). A shortcut shows as a key cap beside the name.
@@ -146,125 +105,6 @@ scrolling when long:
   draws in the tab theme's tint and finish, as the strip's own tile does (`useTileGlyph`, shared with `IconButton`).
 - **Widths:** 26rem for a picture grid, 36rem for two columns of cards, 19rem for one, 37.5rem for a catalogue's
   two-pane browse.
-
-### A tile's side panel
-
-A tile with presets (Card, Badge: [Card presets](../009-elements/card.md)) or the Fill tool where a palette has it
-(its colour, [Drawing tools](../023-draw-mode/drawing-tools.md) "The Fill tool") opens a **side panel**: a
-second popover beside the flyout, lined up with the tile, so the flyout stays open behind it as a submenu's parent
-does. It opens on the side of the tile's own column (a right-column tile to the flyout's right, a left-column one
-to its left), against the tile itself over the other column where the window has no room, and rises so its foot
-stays no lower than the flyout's (and inside the window), measured at its full height, not the smaller box of its
-opening animation. Resting on the tile for 150 ms opens it, a press opens it at once (the Fill tool's press picks
-it up instead, save on a phone), a second press closes it (closing the flyout closes it too, so the first press after the flyout opens again opens it, QA 2026-11-29), and resting on another tile closes it. On a phone it
-lies over the flyout. Its header names the tile and says what can change after a preset is placed; its presets are
-one column of cards, placing and dragging as any tile.
-
-The keyboard reaches it as it reaches a submenu: **ArrowRight** on the tile opens its panel at once (or enters the
-one a rest already opened) and focuses its first card (the Fill tool's first colour), Up and Down walk the cards, and **ArrowLeft** on a card or
-**Escape** anywhere in the panel closes it and hands the focus back to the tile, the flyout staying open. ArrowRight
-on any other tile still steps to the next one.
-
-The **Devices** row in Components opens the same way: its side panel lists the seven device frames ("Frames to set a screen design in."), each placing and dragging as any tile, the row's line reading "7 devices" where a presets row reads "6 presets". Devices was a category of its own until the owner folded it in (2026-11-15) to quiet the bar while keeping the frames one rest away.
-
-### Icons: two panes
-
-A catalogue's flyout browses as **two panes** ([Browsing the palette by category](../010-palette/palette-category-browse.md)):
-the groups down a 188 px rail on the left, each its glyph, name and count badge, the open one raised with a brand
-edge; the open group's entries on the right under a sticky heading with its count badge; one search across the
-top that cuts across every group ("Results for “…”"). Nothing to drill into or back out of. The panes keep one
-height, so switching group never moves the flyout. Each reopens on the group it was left on, for the page load
-(`BrowseMemory`); a query is not kept.
-
-**Icons holds every mark** (owner, 2026-11-15 for the stickers; Work Tracker 1910, 2026-12-18 for Tech and Brands): one category, a side picker (Icons, Tech, Brands, Stickers) across the top of the category, above its search and groups, the full width of the panel, the start panel's mode switch control (the shared `SwitchMenuChip`; Work Tracker 1980), picking which catalogue the panes browse (remembered in this browser), the search the full width on its own row below it, and one search over all four whose results come in four labelled groups, Icons, Tech, Brands, Stickers ([Canvas and palette](../008-canvas/canvas-and-palette.md) "Icons category"). Every mode and page kind offers all four sides; there is no Tech, Technology or Brands category.
-
-## Search: every element type
-
-A strip shows one category at a time, so finding an element means knowing which category holds it.
-**Search** finds it by name instead, across every category.
-
-- **Where:** the last control on the strip, with no divider before it or the Library (their tint sets them apart from the other controls), and a hover card ("Search Elements"). On a phone it
-  stays put while the bar swipes.
-- **Opening it clears the way**: a tile armed to place is let go (its "Click to drop" banner goes), since it sits
-  where the panel hangs.
-- **The popover** hangs from the button's right edge, 26rem wide (spanning the screen between the gutters on a phone), and is capped to the window, scrolling when long. It is a strip menu: opening it closes any other (a flyout, the selection mode), and a press outside or Escape closes it; Escape hands the focus back to the button that opened it (a press leaves focus where it landed), where it had fallen to the page. **S** opens it too, wherever the strip is shown; everywhere else S keeps its old meaning, the legacy alias of Select. The field's clear button (×, once there is text) clears the query and returns to the tab's own types. Opening it focuses its search field at every width, so what is typed straight after goes into the query, never to the canvas's shortcuts (at 450 px typing "pie" once switched the tool to Hand, Work Tracker 1224); only on a touch screen (a coarse primary pointer: phones and tablets) does it wait for a tap, since focusing there raises the on-screen keyboard over it.
-- **What it searches:** the element **tiles** the palette on screen offers, the page kind's layout
-  ([Pages mode](pages-mode.md) "The palette's kind"), each once however many categories hold it: the same
-  `paletteOffer` the Search panel's Add to canvas reads ([Canvas and palette](../008-canvas/canvas-and-palette.md)
-  "Search panel"), so Search never finds a tile the palette on screen does not offer. **Icons, Tech, Brands and Stickers** are searched
-  too wherever the palette offers Icons (every page kind, all four sides), entry by entry, as their categories' own tiles
-  (`palette-dynamic-tiles`, `palette-catalogue-search`): each catalogue at most **15** best matches (five rows; its
-  category has the rest, with its browse), merged with the element tiles by how well the name matches (exact,
-  prefix, substring, then keyword only; element tiles first among equals), so "chart" leads with the charts, not the
-  shapes that only carry the word. The catalogues load as a chunk of their own; the popover asks for it on opening
-  and fills in when it lands. A tile matches on its name, label, blurb, description and the same synonym line the
-  global Search panel uses ([Canvas and palette](../008-canvas/canvas-and-palette.md#search-panel)), ranked exact
-  name, then name prefix, then name substring, then keyword only; ties keep palette order. The image-upload tiles
-  are left out where the editor has none, as everywhere else.
-- **Before anything is typed** it lists only the element types **already on the tab**, under a
-  small "On This Tab" label, each once, in layout order: the popover stays short, and the tools a tab is actually
-  built from are one click away. A tile and an element meet on a **signature**: the element type plus the
-  creation-time choice the element records (a shape's kind; an embed's provider; a line's missing ends). Where the
-  element does not record the choice the first tile in layout order stands for them all. Tiles that place no one
-  element type (the icon and sticker catalogue tiles, the hero and avatar composites) never list here. An empty tab
-  shows the shared empty state "No elements on this tab yet" ("Type to find any element.").
-- **Nothing matches:** the shared empty state ([Empty states](../004-interface-design/empty-states.md)), "No
-  elements match “<words>”" with **Clear Search**.
-- **Its heading** is "Search Elements"; the field reads "Search elements".
-- **Using a tile** runs the tile's own handler (the same `PaletteTile`, so drag-to-place, the pressed state and
-  tinting are the palette's), and closes the popover so the canvas is clear. **Enter** in the field uses the first
-  result.
-- **Nothing is stored:** the query resets each time it opens.
-- **Telemetry:** `UI`/`Opened`/`ToolbarSearch` when it opens. Placing an element reports as any palette add does.
-- **Cost:** the candidate tiles are a few hundred static entries; the match is a linear filter and
-  sort over them per keystroke, only while the popover is open, and the popover mounts only while
-  open. The on-tab list is one pass over the tab's elements into a set of signatures, then one
-  lookup per tile. The catalogues add a linear rank over their entries (123 icons and 225 stickers today): measured at 0.4 ms for a query matching most of them, the element
-  tiles 0.2 ms; tests hold both under a frame.
-
-## The strip's order and dividers
-
-A flyout shows its category **in its own order**, always. **Using a tile never reorders it** (an earlier version brought each used tile to the front,
-which moved things under the pointer after every add; it is gone, its stored list with it).
-
-**Fixed dividers** split a category into its groups of related tiles (a tile's `dividerAfter`):
-
-- **Shapes**: none; its gallery splits it into sides instead (Basic, Flowchart, Other).
-- **Concepts**: none; its gallery of previews splits it into groups instead (Layers, Process, Relationships; Work
-  Tracker 1955).
-- **Write**: Text | Note, Callout.
-- **Components**: the layout blocks (Hero, Header, Banner, Stack, the Devices row) | the web blocks | Code, Checklist.
-- **Media**: Image | the embeds | Avatar.
-- **Data**: the charts (Pie, Bar, Line, Legend) | the meters (Progress, Donut, Rating) | Table.
-
-Popular divides where its tiles' own groups do (after the Diamond), and the Icons category's
-catalogues have none. A divider shows only between two tiles both on the strip, and on a phone's
-swiping strip only while a tile on each side of it is at least partly in view: scrolled to where
-the tiles after it are out of sight, it is hidden, never left standing at the strip's edge (`useEdgeDividers`, re-checked as the strip scrolls or resizes). They take room, about
-a fifth of a tile each: a category that fits whole with them shows them; one whose tiles fit only
-without them drops them before any tile; one that overflows shows as many tiles as fit with their
-dividers between them, so a divider costs a tile only when the strip's spare part-tile can't hold
-it.
-
-The chosen category lasts the page load: the strip is hidden rather than
-unmounted while zen or the welcome flow hides the chrome. Nothing is stored,
-so a new page load starts on the page kind's landing.
-
-## The tab's name
-
-- **Not in the menu box** (owner, 2026-11-17, the no-header-bar experiment): the menu box holds the Explorer
-  button alone. The tab strip and the window title name the open tab, and the tab is renamed there.
-  Nothing publishes the name to the box any more: the shared `TabNameInBox` and `active-tab-name-store` went
-  (Work Tracker 1289).
-- **Never under the strip.** Where the strip in the same row leaves the box less room than it wants (a tablet or
-  a narrow window, 640 to 1024px), the box steps down to the room it has up to a strip's gap (8px) short of the strip
-  (`useMenuCardRoom`, `@liveworkspace/workbench`, measured from the strip's real place as it moves;
-  `useMenuCardFit`, `menu-card-form.ts`), never capped:
-  - **Whole** wherever the whole box fits.
-  - **Bare** below that; the menu button keeps its size at every width, never capped or cut.
-
-  The strip decides where it goes from the box as it stands whole (`menuNaturalRight`, its width kept while the
-  box is compact), so a compact form never un-crowds the strip and pulls it back over the box.
 
 ## The Explorer and the other panels
 
@@ -284,7 +124,7 @@ of a webhook is a connection, on the Connections tab inside [Automations](../013
 Collaborate and Contents open as **popovers over their bottom-row
 buttons** ([Live app](live-app.md)): they are not corner panels. Every
 other panel (AI, the minimap and the tool panels) docks in its corner
-([Panel docking](panel-docking.md)). The popovers render outside
+(Panel docking). The popovers render outside
 the corner layer, since a popover positions against the canvas and a corner stack would move it.
 A popover opening up from a bottom-row button grows no higher than 8 px under a
 toolbar across the canvas's top whose span meets its column (`usePopoverTopClearance`), and
@@ -309,7 +149,7 @@ There is no layout choice: the strip is the one layout, so every feature is buil
   `'toolbar'`, `'minimal'`) is ignored and left as it is.
 - Settings has no Panel Layout row.
 - The Palette, the Explorer and Layers are not corner panels, so a stored panel placement that names them is ignored
-  ([Panel docking](panel-docking.md)).
+  (Panel docking).
 - Telemetry's `PanelLayoutFloating` / `PanelLayoutToolbar` stay in the catalogue as retired types, so their stored
   rows still read ([Telemetry](../017-telemetry/telemetry.md)).
 
@@ -345,7 +185,6 @@ panels in their corners, the bottom-row popovers over their buttons. What change
   short for the Explorer to be any use. The strip starts at the left gutter in the menu card's
   place, still swiping. Turning the phone upright brings the button back ([A phone held
   sideways](live-app.md#a-phone-held-sideways)).
-- The minimap stays off ([Minimap](../008-canvas/minimap.md)).
 
 ## Layout details
 
@@ -384,9 +223,6 @@ panels in their corners, the bottom-row popovers over their buttons. What change
 - Read-only sessions have no palette, so no strip. The menu button still
   shows.
 - Zen hides the strip and the menu button along with the rest of the chrome.
-- The [Pages tour](pages-tour.md) follows the layout: its palette step rings the strip's card.
-- No tour is started from the strip: every tour's way in is the **Learn** button in the bottom bar,
-  left of Tools ([Live app](live-app.md) "Tab bar").
 
 ## Motion
 
@@ -425,8 +261,6 @@ panels in their corners, the bottom-row popovers over their buttons. What change
 
 ## Decided in review
 
-- **The strip opens on the page kind's landing every time** (`palette-layouts.ts`). It does not remember the last
-  category across sites.
 - **The top corners give way to the strip.** When the strip reaches a panel
   docked in a top corner, measured against the real corner stack
   (`useStripCrowdsCorners`, re-checked as panels dock and the window
@@ -443,11 +277,5 @@ panels in their corners, the bottom-row popovers over their buttons. What change
   1px, so more tiles show beside the menu card. The row keeps its 12px gutters and 8px gap.
 - **The menu button opens the Explorer**, not a menu of its own (an earlier
   cut had New / Recent / Search / Settings entries).
-- **The other panels dock in their corners** ([Panel docking](panel-docking.md)). The bottom-row popovers are
+- **The other panels dock in their corners** (Panel docking). The bottom-row popovers are
   the exception.
-
-## Help
-
-The [Toolbar Layout](/help/palette/toolbar-layout/) article (Palette →
-Palette Settings) explains the strip, the menu button and how it
-fits a phone, with three figures.

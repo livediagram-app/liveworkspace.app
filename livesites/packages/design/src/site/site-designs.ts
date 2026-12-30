@@ -8,7 +8,6 @@
 import {
   PAGE_DESIGN_BY_ID,
   PAGE_DESIGN_FAMILIES,
-  DESIGN_RANGES,
   paintPageDesign,
   pageDesignImage,
   svgDataUrl,
@@ -17,13 +16,12 @@ import {
   type PageDesignMeta,
 } from '@liveworkspace/page-designs';
 import { contrastRatio, hexToOklch, isDark, mix, oklchToHex } from './colour';
-import { CONTAINER_NAME, ROOT_CLASS } from './render-css';
+import { atMost, ROOT_CLASS } from './render-css';
 import { darkPalette } from './theme';
 import { darkScope } from './dark-scope';
 import { STILL_CLASS } from './animation';
 import { designVar, siteDesignAnimates, type SiteDesignFill } from './design-var';
 import {
-  BREAKPOINT_MAX_WIDTH,
   SITE_DESIGNS,
   type SiteDesign,
   type SiteFill,
@@ -43,9 +41,6 @@ export const SITE_DESIGN_META: readonly (PageDesignMeta & { id: SiteDesign })[] 
 export const SITE_DESIGN_FAMILIES: readonly { id: PageDesignFamily; label: string }[] =
   PAGE_DESIGN_FAMILIES.filter((f) => SITE_DESIGN_META.some((d) => d.family === f.id));
 
-/** A design's name ("Soft Mesh"). */
-export const siteDesignLabel = (id: SiteDesign): string => PAGE_DESIGN_BY_ID[id].label;
-
 /** Where a design is drawn, in px: a wide section, and a phone's (taller than wide). Each is cropped to the box that
  *  shows it, centred, as `cover` crops a picture. */
 export const DESIGN_SIZES = {
@@ -56,9 +51,6 @@ export const DESIGN_SIZES = {
 /** A design's strength when it has none of its own: the catalogue's default. */
 export const designIntensity = (fill: Pick<SiteDesignFill, 'design' | 'intensity'>): number =>
   fill.intensity ?? PAGE_DESIGN_BY_ID[fill.design].defaults?.intensity ?? 0.7;
-
-/** The intensity a stored value may take. */
-export const DESIGN_INTENSITY_RANGE = DESIGN_RANGES.intensity;
 
 const rotate = (hex: string, by: number, chroma = 1) => {
   const o = hexToOklch(hex);
@@ -159,7 +151,7 @@ export function designCss(
     ...(dark ? { dark: designPaletteOf(darkPalette(theme)) } : {}),
   };
   const R = `.${ROOT_CLASS}`;
-  const phoneQuery = `@container ${CONTAINER_NAME} (max-width: ${BREAKPOINT_MAX_WIDTH.phone}px)`;
+  const phoneQuery = atMost('phone');
   const rules = (animate: boolean) => {
     const own = animate ? list.filter((f) => f.moving && siteDesignAnimates(f.design)) : list;
     if (!own.length) return [];

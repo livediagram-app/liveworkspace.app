@@ -2,6 +2,7 @@
 // is a function of the site, committed through the editor's commit choke point, so it is one undo step, is saved, and
 // reaches everyone in the room as the tab's site steps.
 import { useCallback } from 'react';
+import type { Tab } from '@livesites/design';
 import type { Site } from '@livesites/design/site';
 import { useOptionalEditorContext } from '@/app/site/[id]/EditorContext';
 
@@ -16,6 +17,14 @@ export type SiteApi = {
   replace: (site: Site | null) => void;
 };
 
+/** The tabs with `fn` applied to `tabId`'s site; that tab is the same object when `fn` changes nothing. */
+export const editTabSite = (tabs: Tab[], tabId: string, fn: (site: Site) => Site): Tab[] =>
+  tabs.map((t) => {
+    if (t.id !== tabId || !t.site) return t;
+    const next = fn(t.site);
+    return next === t.site ? t : { ...t, site: next };
+  });
+
 export function useSite(): SiteApi {
   const ctx = useOptionalEditorContext();
   const tab = ctx?.activeTab;
@@ -24,13 +33,7 @@ export function useSite(): SiteApi {
   const commit = useCallback(
     (fn: (site: Site) => Site) => {
       if (!commitTabs || !tabId) return;
-      commitTabs((ts) =>
-        ts.map((t) => {
-          if (t.id !== tabId || !t.site) return t;
-          const next = fn(t.site);
-          return next === t.site ? t : { ...t, site: next };
-        }),
-      );
+      commitTabs((ts) => editTabSite(ts, tabId, fn));
     },
     [commitTabs, tabId],
   );

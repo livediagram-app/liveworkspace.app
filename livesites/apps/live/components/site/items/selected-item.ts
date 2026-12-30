@@ -6,6 +6,8 @@ import {
   itemLimits,
   itemNoun,
   itemOfNode,
+  kindLabel,
+  sectionVariant,
   type ItemGroup,
   type ItemLimits,
 } from '@livesites/templates/site';
@@ -52,6 +54,20 @@ export function selectedItem(
 /** A list that holds exactly one (Big Quote's quote, an FAQ's button): nothing to add, move or remove, so it has no
  *  item toolbar, handles or Items group. */
 export const onlyOne = (limits: ItemLimits): boolean => limits.max <= 1 && limits.min >= 1;
+
+/** Why a list takes no more, and gives up no more: "Cards shows 9 features at most.", "Cards keeps 1 feature at
+ *  least." */
+export function limitWords(
+  section: Pick<SiteSection, 'kind' | 'variant'>,
+  { min, max }: ItemLimits,
+  [one, many]: [string, string],
+): { most: string; fewest: string } {
+  const layout = sectionVariant(section.variant)?.label ?? kindLabel(section.kind);
+  return {
+    most: `${layout} shows ${max} ${max === 1 ? one : many} at most.`,
+    fewest: `${layout} keeps ${min} ${min === 1 ? one : many} at least.`,
+  };
+}
 
 /** Where Escape steps to from a selection inside an item (site-editor.md "Items in a section"): a part to its item, a
  *  plan's feature to its plan, then (the item itself, answered as its own id) on to the section. */

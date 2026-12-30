@@ -3,93 +3,57 @@
 import dynamic from 'next/dynamic';
 import { useCallback, useMemo, useState, type ReactNode } from 'react';
 import { useStableCallbacks } from '@liveworkspace/workbench/hooks/ui/useStableCallbacks';
-import type { useCornerDocking } from '@/hooks/ui/useCornerDocking';
-import type { PanelId } from '@/lib/panel-layout';
-import { visibleLayerElements } from '@livesites/design';
 import { ItemToolsHost } from '@/components/panels/ItemToolsHost';
 import { LazyExplorer } from '@/components/panels/LazyExplorer';
-import { ViewMinimap } from '@/components/canvas/view-readers';
 import type { RenameCurrentRequest } from '@liveworkspace/workbench/hooks/editor/useRenameCurrentRequest';
-import type { CanvasChromeProps } from './CanvasChrome';
-import { usePaletteChrome } from './usePaletteChrome';
-import { useCanvasToolPanels } from './useCanvasToolPanels';
-import { useContentsChrome } from './useContentsChrome';
+import type { CanvasChromeProps } from './CanvasChrome.types';
 import { useExplorerPanelWithheld } from '@liveworkspace/workbench/components/canvas/useWithheldExplorerCloses';
 
-// Lazy-load CommentsPanel: only mounts when the active tab has at
-// least one element with comments. It stacks below the Palette (the
-// top-right panel). Most sites never accumulate comments, so deferring
-// the 164-line panel + its relative-time formatting
-// dependencies keeps the editor's initial chunk lean.
+// Loaded once the site has a comment or an action: most never do, so the editor's first load carries none of it.
 const CollaboratePanel = dynamic(
   () => import('@/components/panels/CollaboratePanel').then((m) => m.CollaboratePanel),
   { ssr: false },
 );
 
-// Lazy for the same reason: the Actions panel (docs/specs/012-collaboration/assigned-actions.md) only mounts when
-// the active tab has at least one element with an OPEN assigned action.
+// It only ever opens as a popover, so it has no place of its own to move from.
+const noop = () => {};
 
-// The floating panels as elements (docs/specs/007-editor/panel-docking.md), lifted out of CanvasChrome:
-// the stable handler bundles for the memo'd panels, the docking-aware
-// wiring per panel, the palette's theme tint, and each panel's element with
-// its own visibility gate. CanvasChrome distributes the returned map into
-// the corner stacks (docking) or renders the elements inline (zen). The
-// Explorer and the cluster popovers render beside the corner layer. The
-// tool-config panels, on screen only while
-// their own tool is active, live in useCanvasToolPanels.
-
+// The Explorer and the Collaborate panel as elements, each with its own visibility gate: popovers CanvasChrome hangs
+// from the menu button and from Tools' Collaborate.
 export function useCanvasChromePanels({
   props,
   renameCurrent,
   chromeHidden,
-  isMobile,
-  panelWiringFor,
   panelsOn,
 }: {
   props: CanvasChromeProps;
   // The Rename command's request for the Explorer's Current card (useRenameCurrentRequest).
   renameCurrent: RenameCurrentRequest;
   chromeHidden: boolean;
-  isMobile: boolean;
-  panelWiringFor: ReturnType<typeof useCornerDocking>['panelWiringFor'];
   // Which panels are on in Settings (docs/specs/007-editor/user-preferences.md), read by CanvasChrome
   // so each panel and its cluster button agree.
   panelsOn: { collaborate: boolean };
 }): {
-  panelEls: Partial<Record<PanelId, ReactNode>>;
   // The Explorer, a popover under the menu button (docs/specs/007-editor/toolbar-layout.md).
   explorerEl: ReactNode;
   collaborateEl: ReactNode;
-  // Pages mode's Contents (docs/specs/007-editor/pages-mode.md "Contents"): the popover,
-  // or docked as the sidebar (useContentsChrome).
-  contentsPopoverEl: ReactNode;
-  contentsSidebarEl: ReactNode;
-  contentsDocked: boolean;
-  menuJoined: boolean;
-  paletteTint: ReturnType<typeof usePaletteChrome>['paletteTint'];
 } {
   const {
     activeDockAnchor,
     activeDockPanel,
     actionRows,
     commentRows,
-    commentsPanelPosition,
     currentSiteId,
     currentShareCode,
     onRenameCurrentSite,
-    elements,
-    onMoveCommentsPanel,
     onNewSite,
     explorerMenuActions,
     onOpenActionForElement,
     onToggleActionDone,
     activeTabId,
     onOpenCommentsForElement,
-    onResetCommentsPanel,
     setActiveDockAnchor,
     setActiveDockPanel,
-    settings,
-    tabThemeId,
     zenMode,
   } = props;
   // The Inbox's Mark Done for an action on this tab (lib/explorer-inbox-host): the canvas's own verb, through a
@@ -134,32 +98,6 @@ export function useCanvasChromePanels({
     setActiveDockPanel(null);
     setActiveDockAnchor(null);
   }, [setActiveDockPanel, setActiveDockAnchor]);
-  // The theme tint for the palette tiles: see usePaletteChrome.
-  const { paletteTheme, paletteTint } = usePaletteChrome({ tabThemeId });
-
-  // --- Corner panels as elements (docs/specs/007-editor/panel-docking.md) ---
-  // Built once with docking-aware wiring, then rendered either inline (zen)
-  // or distributed into corner stacks. Each keeps its own visibility gate.
-  const collaborateWiring = panelWiringFor(
-    'collaborate',
-    commentsPanelPosition,
-    onResetCommentsPanel,
-  );
-  // The four tool-config panels (laser / spotlight / eraser / format), see useCanvasToolPanels. They
-  // share one contract: on screen only while their own tool is active.
-  // Contents, likewise, belongs to Pages mode: its popover, or the sidebar docked in its place.
-  const { contentsDocked, menuJoined, contentsSidebarEl, contentsPopoverEl } = useContentsChrome({
-    props,
-    chromeHidden,
-    isMobile,
-    closeDockPanel,
-  });
-  const { laserEl, spotlightEl, eraserEl, formatEl, inspectEl } = useCanvasToolPanels({
-    props,
-    chromeHidden,
-    panelWiringFor,
-  });
-
   // Mounted from its first opening on, never before (its code loads then), and kept mounted after so
   // the folders someone expanded stay expanded.
   const explorerOpen = activeDockPanel === 'explorer';
@@ -195,18 +133,18 @@ export function useCanvasChromePanels({
   );
 
   // Collaborate panel (docs/specs/012-collaboration/assigned-actions.md §5): a popover hanging above its
-  // cluster button after Layers, in every layout (the button opens it through
+  // cluster button (the button opens it through
   // the dock's one-open-at-a-time slot; popoverOpen gates the render).
   // Mounted only while the tab has a thread or an action, the button's gate,
   // and never while its Settings switch is off (docs/specs/007-editor/user-preferences.md).
   const collaborateEl =
     !chromeHidden && panelsOn.collaborate && (commentRows.length > 0 || actionRows.length > 0) ? (
       <CollaboratePanel
-        position={collaborateWiring.position}
+        position={null}
         commentRows={commentRows}
         actionRows={actionRows}
-        onMoveTo={onMoveCommentsPanel}
-        onReset={collaborateWiring.onReset}
+        onMoveTo={noop}
+        onReset={noop}
         // It steps aside once a row takes you somewhere, or on a phone it
         // would cover the card you just went to.
         onCommentRowClick={(id) => {
@@ -226,61 +164,5 @@ export function useCanvasChromePanels({
       />
     ) : null;
 
-  // Minimap (docs/specs/008-canvas/minimap.md) routed through docking like the other panels: it
-  // docks in the bottom-left and snaps / persists the same way. Desktop-only, gated on the map
-  // setting + a few elements; hidden in zen / welcome (chromeHidden).
-  const mapEnabled = settings?.showMinimap !== false;
-  const mapAccent = paletteTheme.elementStroke;
-  const minimapWiring = panelWiringFor('minimap', props.mapPosition, props.onResetMap);
-  // Hidden layers (docs/specs/006-site/layers.md) drop out of the miniature too, so the map
-  // matches the canvas. Memoised: with a hidden layer the filter returns a new array, which would
-  // rebuild the Map's whole drawing on every render (docs/specs/008-canvas/canvas-performance.md).
-  const mapElements = useMemo(
-    () => visibleLayerElements(elements, props.tabLayers),
-    [elements, props.tabLayers],
-  );
-  // The Map is for a canvas without pages: Pages has Contents for its pages.
-  const mapMode = !props.pagesMode;
-  const minimapEl =
-    !chromeHidden && !isMobile && mapEnabled && mapMode && elements.length >= 4 ? (
-      <ViewMinimap
-        elements={mapElements}
-        pages={props.pagesMode?.pages}
-        tabFont={props.tabFont}
-        setViewportOffset={props.setViewportOffset}
-        setViewportZoom={props.setViewportZoom}
-        mainSize={props.mainSize}
-        paperColor={props.tabBackgroundColor}
-        accentColor={mapAccent}
-        position={minimapWiring.position}
-        onMove={props.onMoveMap}
-        onResetPosition={minimapWiring.onReset}
-        dock={minimapWiring.dock}
-        dimOutside={settings?.mapDimOutside !== false}
-        size={settings?.mapSize ?? 'medium'}
-      />
-    ) : null;
-
-  // Map of panel id → element for the docked-layout distribution.
-  const panelEls: Partial<Record<PanelId, ReactNode>> = {
-    // Collaborate renders outside the corner layer (collaborateEl, below).
-    collaborate: null,
-    minimap: minimapEl,
-    laser: laserEl,
-    spotlight: spotlightEl,
-    eraser: eraserEl,
-    format: formatEl,
-    inspect: inspectEl,
-  };
-  return {
-    panelEls,
-    explorerEl,
-    // The cluster popovers, rendered beside the corner layer rather than in it (see panelEls).
-    collaborateEl,
-    contentsPopoverEl,
-    contentsSidebarEl,
-    contentsDocked,
-    menuJoined,
-    paletteTint,
-  };
+  return { explorerEl, collaborateEl };
 }

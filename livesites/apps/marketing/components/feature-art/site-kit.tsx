@@ -1,7 +1,7 @@
 // What livesites's own card art shares (site-builder.tsx, theme-studio.tsx, sections.tsx, connected.tsx,
 // publishing.tsx): a small frame of an example site, a chip, a tick and the connected apps' marks. Every card is
 // drawn on the 300 by 96 stage of the shared Frame, finished at rest, its accents only in motion (fa-e-* in
-// app/feature-art/pages.css).
+// @liveworkspace/marketing-site css/feature-art/pages.css).
 
 import type { ReactNode } from 'react';
 import { sitePage } from '../site-mock/SiteFrame';

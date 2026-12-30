@@ -1,6 +1,6 @@
 // Home's first run (docs/specs/013-workspace/explorer-home.md "First run"): livesites's starting points for the shared
-// Explorer's welcome, from the templates package's manifest (`@livesites/templates/welcome.json`, generated from the
-// templates). Loaded only when Home finds a first run, in a chunk of its own; every address is this site's.
+// Explorer's welcome, from the templates package's manifest (`@livesites/templates/welcome.json`).
+// Loaded only when Home finds a first run, in a chunk of its own; every address is this site's.
 import type { WelcomeManifest, WelcomeStart } from '@liveworkspace/explorer';
 
 type WelcomeFile = {

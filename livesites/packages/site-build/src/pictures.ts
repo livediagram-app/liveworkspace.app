@@ -71,7 +71,7 @@ type Share = { desktop: number; tablet: number; phone: number };
 function childShare(node: SiteNode, child: SiteNode, bp: 'desktop' | 'tablet' | 'phone'): number {
   const children = node.children ?? [];
   if (children.length === 0) return 1;
-  const direction = node.props.direction ?? (node.type === 'section' ? 'column' : 'column');
+  const direction = node.props.direction ?? 'column';
   if (direction === 'column') return 1;
   if (direction === 'grid') {
     const cols = Math.max(1, Math.min(6, node.props.columns ?? children.length));
@@ -136,7 +136,6 @@ export type PictureUse = {
   nodeId: string | null;
   /** The bytes a phone loads for it, estimated from its pixels. */
   phoneBytes: number;
-  eager: boolean;
   /** The page's first picture in its first section: preloaded, high priority, the likely largest paint. */
   hero: boolean;
 };
@@ -238,7 +237,6 @@ export function rewritePictures(
       sha: asset.sha,
       nodeId,
       phoneBytes: estimatedBytes(asset, PHONE_PICTURE_WIDTH),
-      eager,
       hero,
     });
   }

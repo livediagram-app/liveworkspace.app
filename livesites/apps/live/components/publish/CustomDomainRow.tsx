@@ -24,7 +24,15 @@ import {
   releaseWords,
   tidyHostname,
 } from './publish-words';
-import { PanelHeading, Reveal, RowButton, StateChip, useNow, type ChipTone } from './publish-ui';
+import {
+  ActionError,
+  PanelHeading,
+  Reveal,
+  RowButton,
+  StateChip,
+  useNow,
+  type ChipTone,
+} from './publish-ui';
 import { usePublishAction } from './usePublishAction';
 import { PLACEHOLDER } from '../site/design/placeholder';
 
@@ -191,11 +199,7 @@ function AddDomain({ published }: { published: boolean }) {
             A subdomain such as www. You add one record where your domain’s DNS is managed; HTTPS is
             free and automatic.
           </p>
-          {action.error ? (
-            <p role="alert" className="text-sm text-red-700 dark:text-red-300">
-              {action.error.message}
-            </p>
-          ) : null}
+          {action.error ? <ActionError message={action.error.message} /> : null}
           <div className="flex gap-2">
             <Button size="sm" type="submit" busy={action.busy !== null} disabled={!hostname}>
               {action.busy ? 'Connecting' : 'Connect'}
@@ -309,9 +313,7 @@ function DomainCard({ domain, canManage }: { domain: DomainStatus; canManage: bo
         </p>
       ) : null}
       {action.error && action.error.key !== 'poll' ? (
-        <p role="alert" className="pt-2 text-sm text-red-700 dark:text-red-300">
-          {action.error.message}
-        </p>
+        <ActionError message={action.error.message} className="pt-2" />
       ) : null}
       <span className="sr-only" aria-live="polite">
         {copied ? 'Record copied' : action.busy === 'check' ? 'Checking' : ''}

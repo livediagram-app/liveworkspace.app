@@ -20,7 +20,7 @@ import {
 import { LINT_OVERLAP_TOLERANCE_PX } from '../constants';
 import { refOf, type LintContext } from '../context';
 import { fixes } from '../fixes';
-import { quoteLabel } from '../quote';
+import { quoteLabel } from '@liveworkspace/diagram-lint/quote';
 import type { Check, RawFinding } from './types';
 
 const isText = (el: Element): el is Text =>

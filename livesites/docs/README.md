@@ -2,9 +2,9 @@
 
 Follow the references below only as needed; never upfront.
 
-Documentation for livesites, the open-source real-time editor for logos, wireframes, photos and 3D models.
+Documentation for livesites, the open-source website builder.
 
-livesites is a multiplayer page editor in the browser: teams design logos, wireframe screens and edit photos in layers together in real time, with shared cursors and live selections, then export them (PDF, PNG, SVG, JSON, a Logo Kit, or a photo's PNG, JPEG, WebP or PSD). What a person makes is a **design**. The editor works without signing in, so starting is "open the link, start building". The hosted product runs free at [livesites.app](https://www.livesites.app), and the codebase is MIT-licensed and publicly viewable. Who it is for lives in [Purpose](./specs/001-project-vision/purpose.md), what is built and still ahead in [Build phase](./specs/005-project-roadmap/prototype-scope.md).
+livesites is a multiplayer website builder in the browser: teams lay out a site's pages together in real time, with shared cursors and live selections, then publish it at a free address. What a person makes is a **site**. The editor works without signing in, so starting is "open the link, start building". The hosted product runs free at [livesites.app](https://www.livesites.app), and the codebase is MIT-licensed and publicly viewable. Who it is for lives in [Purpose](./specs/001-project-vision/purpose.md), what is built and still ahead in [Build phase](./specs/005-project-roadmap/prototype-scope.md).
 
 These docs are the practical guide: what the app does, how to run it locally, and how to contribute. For the why-behind-the-what (product decisions, constraints, behaviour contracts), read the [specs](specs/). Specs are normative; these docs explain.
 

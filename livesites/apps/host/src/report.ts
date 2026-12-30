@@ -3,6 +3,7 @@
 // network, then answered with the thanks page. No script, no cookie.
 
 import { isReportReason, REPORT_NOTE_MAX } from '@livesites/api-schema/publish';
+import { postToApi } from './api';
 import type { Env } from './env';
 
 /** The largest form body the host reads. */
@@ -29,19 +30,10 @@ export async function forwardReport(
   };
   const note = text('note').slice(0, REPORT_NOTE_MAX);
   const email = text('email').slice(0, 254);
-  const body = JSON.stringify({ host, reason, note, email });
-  const headers = new Headers({ 'Content-Type': 'application/json' });
   const ip = request.headers.get('cf-connecting-ip');
-  if (ip) headers.set('CF-Connecting-IP', ip);
-  const init: RequestInit = { method: 'POST', headers, body };
   try {
-    if (env.API) {
-      await env.API.fetch(new Request('https://api.internal/api/site-reports', init));
-    } else if (env.API_ORIGIN) {
-      await fetch(`${env.API_ORIGIN.replace(/\/$/, '')}/api/site-reports`, init);
-    } else {
+    if (!(await postToApi(env, '/api/site-reports', { host, reason, note, email }, ip)))
       console.warn('[host] report not forwarded', { reason: 'no_api' });
-    }
   } catch (err) {
     // The visitor is thanked either way: a report never reveals whether it was kept.
     console.warn('[host] report not forwarded', { reason: String(err) });

@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { SETTINGS_CHANGED, SETTINGS_STACKS } from './metric-catalogue';
 import { COMPUTED_EMITTERS } from './computed-emitters';
 import { COMPUTED, scanEmitters, type Emit } from '../emitter-scan';
-import { isValidTelemetryEvent } from '@livesites/api-schema';
+import { isValidTelemetryEvent, PALETTE_TELEMETRY_TYPES } from '@livesites/api-schema';
 import {
   platformEmitters,
   sharedClientEmitters,
@@ -11,7 +11,7 @@ import {
   helpEditionEmitters,
 } from '../platform-emitters';
 import { RECOVERY_TYPES } from '../_shared/ExceptionsView';
-import { NON_PATTERN_CANVAS_TYPES, THEME_ALIASES } from '../_shared/LookAndFeelView';
+import { THEME_ALIASES } from '../_shared/LookAndFeelView';
 import * as CATALOGUE from './metric-catalogue';
 import {
   groupMetrics,
@@ -37,7 +37,6 @@ const PAGES = APP.pages;
 const CONNECTIONS_GROUPS = APP.connections.groups;
 const TEAMWORK_GROUPS = APP.teamwork.groups;
 const TOURS_GROUPS = APP.tours.groups;
-const SELECTION_MODES = APP.modes!.selection;
 
 // Every card and every hard-coded ranking type on the dashboard must be an
 // event something in the repo can actually send. Two ways that went wrong:
@@ -144,7 +143,6 @@ describe('the emitter scan', () => {
     expect(has('Element', 'Moved', 'SitePageInside')).toBe(true); // ternary type
     expect(has('Element', 'Reordered', 'SitePage')).toBe(true);
     expect(has('Document', 'Created', 'Offline')).toBe(true); // ternary type
-    expect(has('Canvas', 'Changed', 'BackgroundColor')).toBe(true); // returned closure
     // A callback's parameter, bound through the calls createVoteTally makes.
     expect(has('Help', 'Helpful', COMPUTED as never)).toBe(true);
     expect(has('Help', 'Unhelpful', COMPUTED as never)).toBe(true);
@@ -167,6 +165,14 @@ describe('the emitter scan', () => {
 });
 
 describe('metric cards', () => {
+  // The checks below pass a `typeIn` card on its category and action alone, so this one asks for a type it counts.
+  it('each count at least one event something sends', () => {
+    const dead = METRICS.filter(
+      (m) => !SENDS.some((e) => matches(m, e.category, e.action, e.type as string | null)),
+    );
+    expect(dead.map((m) => m.title)).toEqual([]);
+  });
+
   it.each(METRICS.map((m) => [m.title, m.category, m.action] as const))(
     '%s (%s·%s) has an emitter',
     (_title, category, action) => {
@@ -194,13 +200,6 @@ describe('metric cards', () => {
 
 describe('hard-coded ranking types', () => {
   const triples: [string, string, string, string][] = [
-    ...SELECTION_MODES.map(
-      (t) => ['Selection modes', 'Canvas', 'Used', t] as [string, string, string, string],
-    ),
-    ...NON_PATTERN_CANVAS_TYPES.map(
-      (t) =>
-        ['Canvas styles exclusion', 'Canvas', 'Changed', t] as [string, string, string, string],
-    ),
     ...Object.values(THEME_ALIASES).map(
       (t) => ['Themes alias target', 'Theme', 'Changed', t] as [string, string, string, string],
     ),
@@ -210,6 +209,21 @@ describe('hard-coded ranking types', () => {
   ];
   it.each(triples)('%s: %s·%s·%s is an event something sends', (_where, c, a, t) => {
     expect(sendable(c, a, t)).toBe(true);
+  });
+
+  // The rankings over the element canvas are left out only while nothing sends what they rank: an editor that gains a
+  // palette, a canvas mode or a canvas background fails here until its ranking is back.
+  it('leaves out only the rankings whose events nothing sends', () => {
+    expect([APP.palette.tabs, APP.modes, APP.canvasStyles]).toEqual([{}, undefined, false]);
+    const kinds = new Set<string>(Object.values(PALETTE_TELEMETRY_TYPES).flat());
+    const ranked = SENDS.filter(
+      (e) =>
+        (e.category === 'Element' && e.action === 'Added' && kinds.has(String(e.type))) ||
+        (e.category === 'Canvas' && e.action === 'Changed') ||
+        // Follow Me pins a view to a peer's: a Canvas·Used event, not a mode, charted in Live Together.
+        (e.category === 'Canvas' && e.action === 'Used' && e.type !== 'FollowMe'),
+    );
+    expect(ranked.map((e) => `${e.category}·${e.action}·${String(e.type)}`)).toEqual([]);
   });
 });
 

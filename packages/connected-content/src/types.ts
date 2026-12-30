@@ -37,18 +37,6 @@ export const ITEMS_SEGMENT: Readonly<Record<ConnectedApp, string>> = {
   livediagram: 'documents',
 };
 
-/** Each app's name for the thing a kind connects, for sentences ("this article"). */
-export const SOURCE_NOUN: Readonly<Record<ConnectedKind, { one: string; many: string }>> = {
-  articles: { one: 'article', many: 'articles' },
-  docs: { one: 'knowledgebase', many: 'knowledgebases' },
-  form: { one: 'form', many: 'forms' },
-  design: { one: 'design', many: 'designs' },
-  diagram: { one: 'diagram', many: 'diagrams' },
-  cards: { one: 'plan', many: 'plans' },
-  deck: { one: 'slide deck', many: 'slide decks' },
-  infographic: { one: 'infographic', many: 'infographics' },
-};
-
 /** What a read names: the item, and for a form or a design which part of it. */
 export type SourceRef =
   | { kind: 'articles'; itemId: string; folder?: boolean }

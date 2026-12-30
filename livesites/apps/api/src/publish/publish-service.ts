@@ -29,7 +29,6 @@ import { drawConcept } from '@livesites/design/concept-draw';
 import type {
   BuildSummary,
   DnsRecord,
-  DomainState,
   DomainStatus,
   PageSpeed,
   PublishError,
@@ -57,42 +56,31 @@ import { ensureFonts } from './fonts';
 import { ensurePictures, fetchWebPicture, mediaIdOf, type PictureSource } from './pictures';
 import { ensureVideos, fetchWebVideo } from './videos';
 import { ensurePublishSchema, type BuildRow } from './publish-schema';
-import type { GoLive, GoLiveResult, RegistrySite, UnverifiedDomain } from './registry-core';
+import type { RegistryCore, RegistrySite } from './registry-core';
 
 // A Concept Graphic section's picture is drawn by the canvas export's renderer (section-library.md "Concept graphics").
 setConceptDrawer(drawConcept);
 
-/** The registry's methods publishing calls: the Durable Object's stub, or its core in tests. */
+/** The registry's methods publishing calls: the Durable Object's stub, or its core in tests, so each answers a
+ *  promise. */
 export type RegistryApi = {
-  site(siteId: string): Promise<RegistrySite | null>;
-  siteOfHost(host: string): Promise<string | null>;
-  checkName(name: string, siteId: string): Promise<{ ok: true } | { ok: false; reason: string }>;
-  goLive(input: GoLive): Promise<GoLiveResult>;
-  unpublish(siteId: string): Promise<RegistrySite | null>;
-  changeName(
-    siteId: string,
-    name: string,
-  ): Promise<{ ok: true; site: RegistrySite } | { ok: false; reason: string }>;
-  setDomain(
-    siteId: string,
-    domain: {
-      hostname: string;
-      cfId: string | null;
-      state: DomainState;
-      detail: string | null;
-      records: string | null;
-    },
-  ): Promise<{ ok: true; site: RegistrySite } | { ok: false; reason: 'taken' | 'not_published' }>;
-  updateDomain(
-    siteId: string,
-    update: { state: DomainState; detail: string | null; records: string | null },
-  ): Promise<RegistrySite | null>;
-  removeDomain(siteId: string): Promise<RegistrySite | null>;
-  setBadge(siteId: string, show: boolean): Promise<RegistrySite | null>;
-  trash(siteId: string): Promise<RegistrySite | null>;
-  untrash(siteId: string): Promise<RegistrySite | null>;
-  unverifiedDomains(before: number, limit?: number): Promise<UnverifiedDomain[]>;
-  releaseDomain(siteId: string, hostname: string): Promise<boolean>;
+  [
+    K in
+      | 'site'
+      | 'siteOfHost'
+      | 'checkName'
+      | 'goLive'
+      | 'unpublish'
+      | 'changeName'
+      | 'setDomain'
+      | 'updateDomain'
+      | 'removeDomain'
+      | 'setBadge'
+      | 'trash'
+      | 'untrash'
+      | 'unverifiedDomains'
+      | 'releaseDomain'
+  ]: (...args: Parameters<RegistryCore[K]>) => Promise<Awaited<ReturnType<RegistryCore[K]>>>;
 };
 
 export type PublishContext = {
@@ -263,15 +251,16 @@ export type StatusInput = {
 export async function publishStatus(
   pc: PublishContext,
   input: StatusInput,
-  site?: Site | null,
 ): Promise<PublishStatus> {
   await ensurePublishSchema(pc.db);
-  const reg = await pc.registry.site(pc.siteId);
-  const rows = await buildRows(pc.db);
+  const [reg, rows, current] = await Promise.all([
+    pc.registry.site(pc.siteId),
+    buildRows(pc.db),
+    savedSite(pc.db, pc.siteId),
+  ]);
   const byId = new Map(rows.map((r) => [r.id, r]));
   const history = rows.slice(0, HISTORY_SHOWN).map((r) => summaryOf(r, byId));
   const liveRow = reg?.buildId ? (byId.get(reg.buildId) ?? null) : null;
-  const current = site === undefined ? await savedSite(pc.db, pc.siteId) : site;
   let changes: number | null = null;
   let skipped: string[] = [];
   let connected: Record<string, string> | undefined;

@@ -1,37 +1,16 @@
-// Which features carry the work: the palette and canvas modes, look and feel, search, dialogs, chrome, notes, actions, organisation (docs/specs/017-telemetry/telemetry.md).
+// Which features carry the work: the palette, look and feel, search, dialogs, chrome, actions, organisation (docs/specs/017-telemetry/telemetry.md).
 // Part of the metric catalogue: import from ../metric-catalogue.
 
 import { isHelpArticleType, isSettingsCategory } from '../../_shared/opened-types';
-import { SELECTION_MODES } from '../palette-types';
-import { NON_PATTERN_CANVAS_TYPES } from '../../_shared/look-feel-types';
 import { isNonThemePick } from '../palette-types';
 import type { Metric, MetricStack } from '../../_shared/metric-series';
 import { chart } from '../../_shared/catalogue-helpers';
-import { elementTourTokens } from '../element-tour-kinds';
-
-// The one layer event still sent since the Layers panel went (2026-11-08, docs/specs/006-site/layers.md
-// "Retired: the Layers panel"): a layer named from the first labelled element put on it (smart naming).
-export const LAYERS_NAMED = chart(
-  'Layer',
-  'Renamed',
-  'Layers Named',
-  'A layer named automatically from the first labelled element put on it (smart naming).',
-  { types: ['Adopted'] },
-);
 
 export const FOLDERS_RENAMED = chart(
   'Folder',
   'Renamed',
   'Folders Renamed',
   'A folder renamed, in your Explorer or a team library.',
-);
-
-export const NOTES_DELETED = chart(
-  'Note',
-  'Deleted',
-  'Notes Deleted',
-  'A note cleared from an element.',
-  { rising: 'neutral' },
 );
 
 export const ACTIONS_EDITED = chart(
@@ -72,228 +51,8 @@ export const ACTIONS_REOPENED = chart(
   { rising: 'neutral' },
 );
 
-export const NOTES_EDITED = chart('Note', 'Changed', 'Notes Edited', 'A written note changed.');
-
-export const NOTE_FORMATTING = chart(
-  'Note',
-  'Used',
-  'Note Formatting',
-  'Rich-text formatting used inside a note.',
-);
-
-export const MODE_OPTIONS = chart(
-  'UI',
-  'Changed',
-  'Mode Options',
-  'Settings inside a canvas mode: eraser, laser, spotlight and format painter options.',
-  { typeIn: (t) => /^(Eraser|Laser|Spotlight|Format)/.test(t ?? '') },
-);
-
-// The markers (docs/specs/023-draw-mode/drawing-tools.md), on a page's Draw tab: how people
-// tune them and recognise shapes with them. All settings.
-export const WHITEBOARD_SETTINGS = chart(
-  'Draw',
-  'Changed',
-  'Marker Colours and Widths',
-  "A marker's colour or width changed.",
-);
-
-export const WHITEBOARD_RECOGNITION = chart(
-  'Draw',
-  'Toggled',
-  'Shape Recognition',
-  'A stroke flipped between ink and a shape while drawing.',
-);
-
-// Pages mode's A4 page turned portrait or landscape (docs/specs/007-editor/pages-mode.md).
-export const PAGE_ORIENTATION = chart(
-  'Tab',
-  'Changed',
-  'Page Orientations Set',
-  "A Pages tab's A4 page turned to portrait or landscape, from the page's settings.",
-  { types: ['PagePortrait', 'PageLandscape'] },
-);
-
-// Pages added after the last one, or deleted (docs/specs/007-editor/pages-mode.md "The pages").
-export const PAGES = chart(
-  'Tab',
-  'Changed',
-  'Pages Added and Deleted',
-  'A page added to a Pages tab from the plus after its last page, or deleted from its settings.',
-  {
-    types: [
-      'PageAdded',
-      'PageRemoved',
-      'WireframePageAdded',
-      'PageKindWireframe',
-      'PageAddedLikeLast',
-    ],
-  },
-);
-
-// A wireframe page's device and frame chosen (docs/specs/007-editor/wireframe-pages.md).
-export const WIREFRAME_DEVICES_CHOSEN = chart(
-  'Tab',
-  'Changed',
-  'Wireframe Devices',
-  'The device a wireframe page was framed as, chosen as it was added or afterwards, and its frame look.',
-  {
-    types: [
-      'WireframeDeviceIphone',
-      'WireframeDeviceIphoneDuo',
-      'WireframeDeviceAndroid',
-      'WireframeDeviceIpad',
-      'WireframeDeviceAndroidTablet',
-      'WireframeDeviceLaptop',
-      'WireframeDeviceDesktop',
-      'WireframeDeviceBrowser',
-      'WireframeDeviceWatch',
-      'WireframeFrameTheme',
-      'WireframeFrameDark',
-      'WireframeFrameLight',
-      'WireframeFrameOutline',
-    ],
-  },
-);
-
-// A wireframe page's system bars turned on or off.
-export const WIREFRAME_SYSTEM_BARS = chart(
-  'UI',
-  'Toggled',
-  'Wireframe System Bars',
-  'A wireframe page’s status bar and home indicator turned on or off.',
-  { types: ['WireframeSystemBarsOn', 'WireframeSystemBarsOff'] },
-);
-
-// A page's own settings (docs/specs/007-editor/pages-mode.md).
-export const PAGE_SETUP = chart(
-  'Tab',
-  'Changed',
-  'Pages Set Up',
-  "A page's size, name, background or pattern changed from its panel (or a background given to every page of its kind, or painted from another page), or a page locked or unlocked.",
-  {
-    types: [
-      'PageSize',
-      'PageRenamed',
-      'PageBackground',
-      'PageBackgroundImage',
-      'PageBackgroundImageBlur',
-      'PageBackgroundAnimated',
-      'PageBackgroundAnimatedSpeed',
-      'PageBackgroundAppliedToAll',
-      'PageBackgroundPainted',
-      // Tab Style's New Page Background (docs/specs/011-theme/canvas-and-theme-dialog.md).
-      'NewPageBackground',
-      'NewPageBackgroundCarried',
-      'NewPageBackgroundToEveryPage',
-      'PagePattern',
-      'PageLocked',
-      'PageUnlocked',
-    ],
-  },
-);
-
-// Contents (docs/specs/007-editor/pages-mode.md "Contents"): a press on a page in the list,
-// going there, or a page dragged to a new place in it.
-export const PAGE_CONTENTS_JUMPS = chart(
-  'UI',
-  'Used',
-  'Contents Jumps and Reorders',
-  "A page pressed in Pages mode's Contents list (the canvas gliding to it), or dragged to a new place there.",
-  { types: ['PageContentsJump', 'PageContentsReorder'], rising: 'neutral' },
-);
-
-// The view rests on a page (docs/specs/007-editor/pages-mode.md "Getting around the pages"): a
-// short pan or a flick from a page seen whole turning to its neighbour.
-export const PAGE_SWIPES = chart(
-  'UI',
-  'Used',
-  'Page Swipes',
-  'A short pan or flick in Pages mode that turned the view to the next or previous page.',
-  { types: ['PageSwipe'], rising: 'neutral' },
-);
-
-// Building pages: a layout placed, a page duplicated or moved.
-export const PAGE_BUILDING = chart(
-  'Tab',
-  'Changed',
-  'Pages Built',
-  'A layout put onto a page, a page duplicated, moved or split, or a board put onto a page.',
-  {
-    types: [
-      'PageLayout',
-      'PageLayoutSurprise',
-      'PageDuplicated',
-      'PageMoved',
-      'PagesLaidOut',
-      'PageFitToContent',
-    ],
-  },
-);
-
-// Bulk Create (livesites/docs/specs/007-editor/bulk-create.md "Telemetry"): a run that made its pages, by where its
-// data came from. Nothing about the data is sent.
-export const BULK_CREATE = chart(
-  'Tab',
-  'Changed',
-  'Bulk Create',
-  'A Bulk Create run made one page per row of a liveplanner Sheet or a CSV, from a template page.',
-  { types: ['BulkCreateSheet', 'BulkCreateCsv'] },
-);
-
-// An empty infographic page's in-page layout card hidden (docs/specs/007-editor/pages-mode.md
-// "Layouts"): set beside Page Layout to see whether the card helps or gets in the way.
-export const EMPTY_PAGE_LAYOUTS_HIDDEN = chart(
-  'UI',
-  'Closed',
-  'Empty Page Layouts Hidden',
-  'Someone hid the Start From a Layout card an empty page shows inside itself, or chose Start From Scratch on it.',
-  { types: ['EmptyPageLayouts', 'EmptyPageLayoutsBlank'] },
-);
-
-// Pages (docs/specs/007-editor/pages-mode.md): pages made and set up, and wireframes.
-export const PAGE_WORK: MetricStack = {
-  stack: true,
-  title: 'Pages',
-  blurb:
-    "Pages added and set up, wireframe tools, and the drawing dock's pens, erasers, backgrounds and recognition.",
-  members: [
-    PAGE_ORIENTATION,
-    PAGES,
-    PAGE_SETUP,
-    PAGE_BUILDING,
-    BULK_CREATE,
-    PAGE_CONTENTS_JUMPS,
-    PAGE_SWIPES,
-    WIREFRAME_DEVICES_CHOSEN,
-    WIREFRAME_SYSTEM_BARS,
-    EMPTY_PAGE_LAYOUTS_HIDDEN,
-    WHITEBOARD_SETTINGS,
-    WHITEBOARD_RECOGNITION,
-  ],
-  headline: PAGES,
-};
-
 // ---- Editing tab -------------------------------------------------------------
-// Tools that organise the work rather than draw it. Tab folders (docs/specs/006-site/tab-folders.md) are
-// typed rather than bare because the bare Tab/Folder events belong to
-// different subjects: see the type note in docs/specs/017-telemetry/telemetry.md's Folder entry.
-
-export const NOTES_ADDED: Metric = {
-  category: 'Note',
-  action: 'Added',
-  type: null,
-  title: 'Notes Added',
-  blurb: "An element's note went from empty to written.",
-};
-
-export const NOTES_OPENED: Metric = {
-  category: 'Note',
-  action: 'Opened',
-  type: null,
-  title: 'Notes Opened',
-  blurb: 'The note popover was opened, to read as well as to write.',
-};
+// Tools that organise the work rather than make it.
 
 export const ACTIONS_ASSIGNED: Metric = {
   category: 'Action',
@@ -372,24 +131,6 @@ export const DEFAULT_FOLDERS_CLEARED = chart(
   { rising: 'neutral' },
 );
 
-export const SITES_FILED: Metric = {
-  category: 'Document',
-  action: 'Moved',
-  // The Offline Mode conversions are Document·Moved too, charted in their own
-  // stack (Taken Offline, Saved to Cloud).
-  typeIn: (type) => type !== 'TakenOffline' && type !== 'SavedToCloud',
-  title: 'Sites Filed',
-  blurb: 'A site moved into a folder, or back to the top level.',
-};
-
-export const NOTES: MetricStack = {
-  stack: true,
-  title: 'Notes',
-  blurb: 'Notes written on elements, and opened to read or edit.',
-  members: [NOTES_ADDED, NOTES_OPENED, NOTES_DELETED, NOTES_EDITED, NOTE_FORMATTING],
-  headline: NOTES_ADDED,
-};
-
 export const ASSIGNED_ACTIONS: MetricStack = {
   stack: true,
   title: 'Assigned Actions',
@@ -408,20 +149,6 @@ export const ASSIGNED_ACTIONS: MetricStack = {
   headline: ACTIONS_ASSIGNED,
 };
 
-// The Explorer sidebar and the editor's Explorer panel (docs/specs/013-workspace/explorer-structure.md):
-// UI·Selected·Sidebar.<Row> / ExplorerPanel.<Row>, one per row activated, by kind (never a name).
-export const EXPLORER_SIDEBAR_PICKS = chart(
-  'UI',
-  'Selected',
-  'Explorer Sidebar Picks',
-  "A row picked in the Explorer sidebar or the editor's Explorer panel: Home, Inbox, Timeline, a space or folder, Offline, the Library pages, or Trash. Picks of the Activity row, the Inbox's old name, still count here as history.",
-  {
-    typeIn: (type) =>
-      (type ?? '').startsWith('Sidebar.') || (type ?? '').startsWith('ExplorerPanel.'),
-    rising: 'neutral',
-  },
-);
-
 // The Explorer's filters (docs/specs/013-workspace/explorer-filters.md "Telemetry"):
 // Explorer·Selected·<Facet>, one per filter that gained a value, by kind (never what was picked).
 export const EXPLORER_FILTERS_PICKED = chart(
@@ -435,18 +162,14 @@ export const EXPLORER_FILTERS_PICKED = chart(
 export const ORGANISATION: MetricStack = {
   stack: true,
   title: 'Organisation',
-  blurb:
-    'Folders made and nested, sites filed, tags, default folders, layers named from their labels, the Explorer sidebar and its filters.',
+  blurb: "Folders made, renamed, nested and deleted, default folders, and the Explorer's filters.",
   members: [
     FOLDERS_CREATED,
     FOLDERS_RE_PARENTED,
     FOLDERS_DELETED,
     DEFAULT_FOLDERS_SET,
     DEFAULT_FOLDERS_CLEARED,
-    SITES_FILED,
     FOLDERS_RENAMED,
-    LAYERS_NAMED,
-    EXPLORER_SIDEBAR_PICKS,
     EXPLORER_FILTERS_PICKED,
   ],
 };
@@ -481,27 +204,22 @@ export const EDITOR_SEARCH: MetricStack = {
   headline: SEARCH_OPENED,
 };
 
-// The palette beyond adding elements (Palette tab has the rankings).
+// The palette: the toolbar's section galleries, and the toolbar itself.
 export const PALETTE_SEARCHES = chart(
   'UI',
   'Searched',
   'Palette Searches',
-  'Searches inside the palette, its icons, technology marks and behaviours.',
+  'Searches inside a section gallery.',
 );
 
 export const PALETTE_GROUPS_OPENED = chart(
   'UI',
   'Opened',
   'Palette Groups Opened',
-  'A palette group, toolbar overflow or toolbar search opened.',
+  'A kind picked inside a section gallery, or the Explorer or app menu opened from the toolbar.',
   {
     typeIn: (type) =>
-      (type ?? '').endsWith('Group') ||
-      type === 'ToolbarMore' ||
-      type === 'ToolbarExplorer' ||
-      type === 'PhoneApps' ||
-      type === 'ToolbarSearch' ||
-      type === 'ToolbarSearchOtherModes',
+      type === 'SiteGalleryKind' || type === 'ToolbarExplorer' || type === 'PhoneApps',
   },
 );
 
@@ -513,52 +231,13 @@ export const TOOLBAR_CATEGORY = chart(
   { types: ['ToolbarCategory'] },
 );
 
-// Tab Style's Element Colours row (docs/specs/011-theme/canvas-and-theme-dialog.md): whether a look or theme pick
-// recolours the site's elements or leaves them as they are.
-export const TAB_STYLE_ELEMENT_COLOURS = chart(
-  'UI',
-  'Changed',
-  'Tab Style Element Colours',
-  "Tab Style's Element Colours row switched between following the theme and keeping a site's colours as they are.",
-  { types: ['TabStyleElementColours'] },
-);
-
 export const PALETTE_USE: MetricStack = {
   stack: true,
   title: 'Palette Use',
-  blurb: 'How the palette gets used beyond adding elements: searches, groups, and the toolbar.',
+  blurb:
+    'How the palette gets used beyond adding to a site: gallery searches and kinds, and the toolbar.',
   members: [PALETTE_SEARCHES, PALETTE_GROUPS_OPENED, TOOLBAR_CATEGORY],
-  seeAlso: { tab: 'palette', label: 'See Each Element on the Palette Tab' },
 };
-
-// The canvas selection modes, one chart per mode, and the options set inside
-// them (Canvas Modes tab has the rankings).
-const MODE_TITLES: Record<string, string> = {
-  Laser: 'Laser',
-  Spotlight: 'Spotlight',
-  Eraser: 'Eraser',
-  FormatPainter: 'Format Painter',
-};
-
-export const MODE_METRICS: readonly Metric[] = SELECTION_MODES.map((mode) =>
-  chart(
-    'Canvas',
-    'Used',
-    MODE_TITLES[mode] ?? mode,
-    `The ${(MODE_TITLES[mode] ?? mode).toLowerCase()} mode switched on from the palette.`,
-    { types: [mode] },
-  ),
-);
-
-// Prototype mode (livesites/docs/specs/007-editor/wireframe-pages.md "Prototype mode"): a wireframe tab played from
-// the header's Prototype or a prototype link.
-export const PROTOTYPES_PLAYED = chart(
-  'Canvas',
-  'Used',
-  'Prototypes Played',
-  'A wireframe tab played in Prototype mode, from the header or a prototype link.',
-  { types: ['Prototype'] },
-);
 
 // The site editor's view (livesites docs/specs/004-interface-design/site-editor.md "The canvas", "Pages sidebar"): the
 // breakpoint switched to, the device it previews and its turn, and the Pages sidebar folded to its rail or opened again.
@@ -582,17 +261,6 @@ export const SITE_EDITOR_VIEW = chart(
   },
 );
 
-export const CANVAS_MODES: MetricStack = {
-  stack: true,
-  title: 'Canvas Modes',
-  blurb:
-    'Ways of working on the canvas picked from the palette (and Prototype, from the header), and the options set inside them.',
-  members: [...MODE_METRICS, PROTOTYPES_PLAYED, MODE_OPTIONS, SITE_EDITOR_VIEW],
-  // Modes switched into; tweaking an option inside one is not another use.
-  headline: [...MODE_METRICS, PROTOTYPES_PLAYED],
-  seeAlso: { tab: 'modes', label: 'See Each Mode on the Modes Tab' },
-};
-
 // Editor chrome: layout and navigation.
 export const CANVAS_ZOOMS = chart(
   'Canvas',
@@ -614,14 +282,6 @@ export const LANDSCAPE_BARS = chart(
   { types: ['LandscapeBarsOn', 'LandscapeBarsOff'], rising: 'neutral' },
 );
 
-export const PANELS_DOCKED = chart(
-  'UI',
-  'Moved',
-  'Panels Docked',
-  'A panel dragged into a corner dock, or out of one.',
-  { types: ['PanelDock'], rising: 'neutral' },
-);
-
 export const EXPLORER_VIEW = chart(
   'UI',
   'Toggled',
@@ -630,22 +290,12 @@ export const EXPLORER_VIEW = chart(
   { typeIn: (type) => (type ?? '').startsWith('ExplorerView'), rising: 'neutral' },
 );
 
-// The Flow view on a wireframe tab (livesites/docs/specs/007-editor/wireframe-pages.md "Flow view"): the prototype's
-// arrows drawn on the canvas, turned on or off.
-export const FLOW_VIEW = chart(
-  'UI',
-  'Toggled',
-  'Flow View',
-  'The Flow view, arrows from linked elements to their screens on a wireframe tab, turned on or off.',
-  { types: ['FlowViewOn', 'FlowViewOff'], rising: 'neutral' },
-);
-
 export const EDITOR_CHROME: MetricStack = {
   stack: true,
   title: 'Editor Chrome',
   blurb:
-    'Getting around and arranging the workspace: zoom, zen mode, the bars on a phone held sideways, panel layout, the Explorer view, the Flow view.',
-  members: [CANVAS_ZOOMS, ZEN_MODE, LANDSCAPE_BARS, PANELS_DOCKED, EXPLORER_VIEW, FLOW_VIEW],
+    'Getting around and arranging the workspace: zoom, zen mode, the bars on a phone held sideways, the Explorer view, and the breakpoint and Pages sidebar of the site editor.',
+  members: [CANVAS_ZOOMS, ZEN_MODE, LANDSCAPE_BARS, EXPLORER_VIEW, SITE_EDITOR_VIEW],
 };
 
 // Dialogs and panels opened (UI·Opened), split by what was opened.
@@ -722,12 +372,6 @@ export const SHARE_OPENED = opened(
   (t) => t === 'Share' || t === 'Collaborators',
 );
 
-export const PICKERS_OPENED = opened(
-  'Theme & Canvas Pickers',
-  'The theme picker or the canvas style panel opened.',
-  (t) => t === 'ThemePicker' || t === 'CanvasStyle',
-);
-
 export const HELP_FROM_EDITOR = opened(
   'Help from the Editor',
   'A help article opened from inside the editor.',
@@ -738,21 +382,6 @@ export const SHORTCUTS_OPENED = opened(
   'Shortcuts Opened',
   'The keyboard shortcuts list opened.',
   (t) => t === 'Shortcuts',
-);
-
-// The Pages tour's offer (docs/specs/007-editor/pages-tour.md); charted in its funnel on the Visitors tab.
-export const PAGES_TOUR_OFFERED = opened(
-  'Pages Tour Offered',
-  'The Pages tour offered, the first time someone works in Pages mode. Since 25 October 2026, the Start Tour button in the footer showing it.',
-  (t) => t === 'PagesTourOffer',
-);
-
-// The element tours' offers (docs/specs/007-editor/element-tours.md), any `<Kind>TourOffer`; charted in their funnel on
-// the Visitors tab, which names the kinds.
-export const ELEMENT_TOURS_OFFERED = opened(
-  'Element Tours Offered',
-  'An element tour offered beside a selected element, once per kind per visit. Since 25 October 2026, the Start Tour button in the footer showing it.',
-  (t) => elementTourTokens('Offer').includes(t ?? ''),
 );
 
 // The new version prompt (docs/specs/016-platform/new-version-prompt.md); charted with its reloads
@@ -802,7 +431,6 @@ export const PANELS_OPENED: MetricStack = {
     ASK_AI_SWITCHED,
     SETTINGS_CATEGORIES_VISITED,
     SHARE_OPENED,
-    PICKERS_OPENED,
     HELP_FROM_EDITOR,
     SHORTCUTS_OPENED,
     OTHER_OPENED,
@@ -836,68 +464,12 @@ export const STYLE_SHUFFLES = chart(
   { types: ['SiteStyleShuffle'] },
 );
 
-export const CANVAS_STYLES_PICKED = chart(
-  'Canvas',
-  'Changed',
-  'Canvas Styles Picked',
-  'A background pattern picked for the canvas.',
-  { typeIn: (t) => !NON_PATTERN_CANVAS_TYPES.includes(t ?? '') },
-);
-
-export const CANVAS_CONTROLS_TWEAKED = chart(
-  'Canvas',
-  'Changed',
-  'Canvas Controls Tweaked',
-  'The canvas colour, opacity, pattern colour, scale or animation speed changed.',
-  { types: NON_PATTERN_CANVAS_TYPES, rising: 'neutral' },
-);
-
-// The quick style panel's own palette (docs/specs/008-canvas/quick-style-panel.md): a swatch replaced with
-// a colour of your own, or put back to the theme's.
-export const CUSTOM_SWATCHES = chart(
-  'UI',
-  'Changed',
-  'Custom Swatches',
-  'A quick style panel swatch replaced with a colour of your own, or put back to the theme colour.',
-  { types: ['QuickSwatchCustom', 'QuickSwatchReset'], rising: 'neutral' },
-);
-
-// The Tab Style popover's Finish filter beside its Looks carousel (docs/specs/011-theme/
-// canvas-and-theme-dialog.md).
-export const LOOKS_FILTERED = chart(
-  'UI',
-  'Changed',
-  'Looks Filtered',
-  "The Tab Style popover's Looks narrowed to one finish with its Finish filter, or switched to the seasonal looks with its Seasonal toggle.",
-  { types: ['LooksFinishFilter', 'LooksSeasonal'], rising: 'neutral' },
-);
-
-// A template's example content cleared or kept (docs/specs/006-site/template-examples.md, Work Tracker 1181):
-// how often people start a template fresh rather than over its examples.
-export const TEMPLATE_EXAMPLES = chart(
-  'Template',
-  'Changed',
-  'Template Examples',
-  "A template's example content cleared (Clear Example Content) or kept as the person's own (Keep It).",
-  { types: ['ExampleCleared', 'ExampleKept'], rising: 'neutral' },
-);
-
 export const LOOK_AND_FEEL: MetricStack = {
   stack: true,
   title: 'Look & Feel',
   blurb:
-    'The visual presets people reach for: templates, themes and canvas styles. Headed by themes and canvas styles picked: a template also applies its theme, so adding templates would count that pick twice.',
-  members: [
-    TEMPLATES_USED,
-    TEMPLATE_EXAMPLES,
-    THEMES_CHOSEN,
-    STYLE_SHUFFLES,
-    CANVAS_STYLES_PICKED,
-    CANVAS_CONTROLS_TWEAKED,
-    CUSTOM_SWATCHES,
-    LOOKS_FILTERED,
-    TAB_STYLE_ELEMENT_COLOURS,
-  ],
-  headline: [THEMES_CHOSEN, CANVAS_STYLES_PICKED],
+    'The visual presets people reach for: templates, themes and shuffled looks. Headed by themes picked: a template also applies its theme, so adding templates would count that pick twice.',
+  members: [TEMPLATES_USED, THEMES_CHOSEN, STYLE_SHUFFLES],
+  headline: THEMES_CHOSEN,
   seeAlso: { tab: 'lookfeel', label: 'See Each Preset on the Look & Feel Tab' },
 };

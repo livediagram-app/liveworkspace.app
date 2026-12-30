@@ -1,3 +1,5 @@
+> **Not in livesites's editor.** A site holds no canvas elements, so the editor neither draws nor edits this. It stays as the rule the stored element, the api, the agents' element tools and the exports keep. See [Not in livesites](../002-project-scope/not-in-livesites.md).
+
 # Components
 
 ## What
@@ -12,8 +14,6 @@ and editing the main redraws every instance, on every tab and for every collabor
   a tab.
 - **Instance**: ONE element, `shape: 'instance'` holding `componentId`, that draws its main inside its box. Its
   overrides are fields on it (`componentOverrides`). It is an ordinary shape in every other way.
-- **Component library**: the site's mains, by id. Shown in the palette's **Components** category as the
-  **In This Site** band, on every tab.
 
 ## Why
 
@@ -32,30 +32,6 @@ brings none of that back:
 - **The main is not on a tab** (the library is the site's), so there is no fan-out write: changing a main is one
   write, and every instance reads it when it draws. A tab shared by a scoped link, or into another site, still gets
   the mains its instances use (see Sharing).
-- **There is no drill-in.** An instance's text, colours and icons are changed through its menu (Overrides), never by
-  clicking into it. Editing the main itself is an **edit session** (below): the main's elements are put on the tab as
-  plain elements, edited with the ordinary tools, and folded back into the instance when done. During it they are
-  plain elements; no path branches on them.
-
-## Making a component
-
-**Make Component** (`⌥⌘K`, the selection's context menu, the multi-selection menu and the command palette) is offered
-to an Editor when one or more unlocked elements are selected and every one may go into a component.
-
-- **What may go in**: shapes (every kind but `instance` and `tab-window`), text, stickies, tables, drawings, paths,
-  annotations and arrows. **Not** images, videos and embeds, link cards, or tab windows: their content lives outside
-  the tab (the image store, a third party, another tab) and a main does not carry it in this version. With any of them
-  selected, Make Component is shown disabled with "Images, videos, embeds, link cards and tab windows can't go in a
-  component yet."
-- **An instance in the selection** is detached first: its elements join the new main as plain elements (no nesting).
-- **The frame** is the selection's bounding box. Each element keeps its id inside the main, its position moved into
-  the frame's space.
-- **The instance** takes the selection's place: its box is the frame, it sits in the stack where the lowest selected
-  element was, on that element's layer, and it is selected.
-- **Arrows**: an arrow inside the selection pinned to an element outside it keeps that end as a free point where it
-  was. An arrow outside the selection pinned to an element inside it is re-pinned to the instance, same anchor.
-- **Name**: `Component <n>`, `n` one more than the library's count, unique in the library.
-- One undo step takes the tab back; the main stays in the library (Remove from Library takes it out of the band).
 
 ## How an instance draws
 
@@ -114,53 +90,6 @@ type ComponentOverride = {
 - An override for an element the main no longer has is ignored (and kept, harmlessly, until Reset Overrides).
 - A cleared override (the reset arrow beside it) falls back to the main. A row's reset arrow clears every override of
   that element in one undo step.
-- **The Overrides section** of an instance's menu lists the main's elements that take one, in the main's order: a text
-  field for each with text (its placeholder is the main's text), a colour well for its fill, stroke or text colour
-  (the shared colour picker), and an icon swap (the icon picker) for one with an icon. **Reset Overrides** clears
-  them all, one undo step.
-
-## Editing the main: the edit session
-
-**Edit Component** (an instance's menu, and double-click on an instance) starts an **edit session** on that instance:
-
-1. The instance stays on the tab, hidden (`componentEditBy` set to the session's person), so arrows pinned to it,
-   its comments and its links stay. The canvas never draws it while the session is open, only its members.
-2. The main's elements are put on the tab as plain elements at the instance's place and scale, each marked
-   `componentMember: { instanceId, elementId }`. The instance's overrides and its opacity do not apply to them: this
-   is the main, so a faded instance never fades the main it is edited from.
-3. They are edited with every ordinary tool: move, restyle, retype, delete, draw new ones. An element the session's person
-   adds on that tab during the session joins it (it is marked as it lands); what anyone else adds stays theirs. One edit, one undo step, as always. A copy of a
-   member (Duplicate, or Copy and Paste) never carries its mark: made during the session it joins as a new member
-   (a new element of the main), and made after it is a plain element. A copy of the hidden instance is shown. An instance copied together with its members (Select All, its page or its tab duplicated, a Bulk Create run) is copied alone, since its copy draws the main they stand for. A tab's file made during a session is imported as it was drawn: the members as plain elements, without the hidden instance.
-4. **Live**: after each change the main is derived from the members (positions back into the frame's space, at the
-   instance's scale) and saved, so every other instance redraws as the members change. A badge, step number or pointer
-   note put on an element outside the session is let go in the main, as Make Component lets one go. Only the screen that opened
-   the session derives live: a peer, and the same person on another device, receive a start or a Done one element at
-   a time, and deriving from that half-arrived session would write a main with members missing. A session seen on
-   any other screen (after a reload, or on a second device) is derived once, on Done.
-5. **Done** (the session bar, Escape with nothing selected, or Edit Component on another instance) derives the main a
-   last time, removes the members and shows the instance again. What stays on the tab and
-   was put on a member lets go of it: an arrow end is freed where it was drawn, a badge stays where it is. Its box and frame are unchanged.
-
-The session bar sits centred under the category bar, clear of the header: "Editing <name> · changes reach every
-instance" (the second half from 640px wide) with **Done**. The session's person sees it on every screen they have the
-design open on.
-
-- **The frame stays as it was made.** Members moved beyond it draw beyond every instance's box. A session never
-  rescales other instances.
-- Deleting every member ends the session and deletes the instance at once, in the same edit (the session bar goes
-  with it, no Done needed); the main keeps its last state.
-- Deleting the instance another way (its page deleted with it) ends the session too and takes every member with it,
-  wherever it was drawn. An agent may change the members, but not the instance while its component is being edited: an
-  edit that would move, change, detach or remove it is refused, naming why
-  ([Edit operations](../024-agents/edit-operations.md) "Locks").
-- Undo through a session moves the members back, and the main follows them. Undo past its start removes the members
-  and shows the instance again.
-- A session is data on the tab, so it survives a reload and reaches peers. Exports during a session draw the members
-  (the instance is hidden).
-- Through a Community post's link ([Community](../025-community/community.md)), and in a copy taken through it, an open
-  session's person is not named: `componentEditBy` reads `someone`, so the site draws as it did and no person's id
-  travels.
 
 ## Detach
 
@@ -172,14 +101,6 @@ Detaching never changes the main.
 
 ## The library
 
-- **In This Site** is the first band of the palette's Components category, on every tab: a tile per main, its
-  picture and name, newest first. Pressing a tile drops an instance at the viewport's centre at the frame's size.
-  With no mains the band reads "Select elements and choose Make Component to reuse them on every screen." (an
-  Editor) and is hidden for anyone else. In the category bar's flyout it is the first group, headed like the others;
-  in the palette's Components tab it is a band above the blocks.
-- **Rename Component** (an instance's Component section): a name of up to 60 characters, collapsed whitespace, like a
-  tab name. What is typed there (and in an override's text) is kept when a press outside closes the menu; Escape drops
-  it.
 - **Remove from Library** (same section) takes the main out of the band (`archived: true`). Instances already placed
   keep drawing it and can still be detached; it cannot be placed again. It is not deleted, since an instance on a tab
   not loaded may still use it.
@@ -256,12 +177,6 @@ Viewer, and a Participant's element op adding or changing an instance, carrying 
   at `MAX_COMPONENT_BYTES` (256 KB). A Make Component over a cap is refused with a toast naming it.
 - A component name is 1 to 60 characters.
 - At most `MAX_COMPONENT_OVERRIDES` (200) overrides per instance; an override's text is bounded as a label.
-
-## Telemetry
-
-`Element · Added · Component` on Make Component; `Element · Added · Instance` on placing one; `Element · Changed ·
-ComponentOverride`, `Element · Changed · ComponentDetach`, `Element · Changed · ComponentEdit` (a session's Done).
-Never a name.
 
 ## Non-goals
 

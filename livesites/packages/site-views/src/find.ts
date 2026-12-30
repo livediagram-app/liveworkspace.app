@@ -5,11 +5,18 @@ import type { Element } from '@livesites/design';
 import { fitLines, fitOf, type ViewLine, type ViewResult } from './budget';
 import { LABEL_CUT_CHARS } from './constants';
 import { ownLineText, type ViewEdge } from './edges';
-import { arrayField, isObject, listOf, stringField, textField, threadOf } from './fields';
+import {
+  arrayField,
+  isObject,
+  listOf,
+  stringField,
+  textField,
+  threadOf,
+} from '@liveworkspace/document-views/fields';
 import { headerLine, viewHeader } from './header';
 import type { ViewModel } from './model';
 import { outlineLine } from './outline';
-import { jsonString, plural } from './text';
+import { jsonString, plural } from '@liveworkspace/document-views/text';
 import { depthFirst, type ViewNode } from './tree';
 
 type FindOptions = { budget?: number; door?: ViewDoor };

@@ -5,6 +5,7 @@
 // in a day, one of them for phishing or malware. Mailed to ABUSE_EMAIL when set.
 
 import { sendEmail as sendThroughBinding } from '@liveworkspace/email';
+import { xmlEscape } from '@liveworkspace/icons';
 import { clientRateKey } from '@liveworkspace/api-kit/client-ip';
 import { isReportReason, REPORT_NOTE_MAX, REPORT_REASONS } from '@livesites/api-schema/publish';
 import { sha256Hex } from '@livesites/site-build';
@@ -16,15 +17,6 @@ import { siteRegistry } from './site-registry';
 const MAX_BODY = 4096;
 
 const accepted = () => new Response(null, { status: 204, headers: CORS_HEADERS });
-
-const ESC: Record<string, string> = {
-  '&': '&amp;',
-  '<': '&lt;',
-  '>': '&gt;',
-  '"': '&quot;',
-  "'": '&#39;',
-};
-const esc = (s: string) => s.replace(/[&<>"']/g, (c) => ESC[c]!);
 
 async function readReport(request: Request): Promise<Record<string, unknown> | null> {
   const len = Number(request.headers.get('content-length'));
@@ -79,9 +71,9 @@ export async function handleSiteReports(
         from: env.EMAIL_FROM ?? 'livesites <hello@livesites.app>',
         to: env.ABUSE_EMAIL,
         subject: `Site report: ${label} on ${where}${outcome.held ? ' (put on hold)' : ''}`,
-        html: `<p><strong>${esc(label)}</strong> on <strong>${esc(where)}</strong> (site ${esc(outcome.siteId ?? '')}).</p>${
-          note ? `<p>${esc(note)}</p>` : ''
-        }${email ? `<p>Reply to: ${esc(email)}</p>` : ''}${
+        html: `<p><strong>${xmlEscape(label)}</strong> on <strong>${xmlEscape(where)}</strong> (site ${xmlEscape(outcome.siteId ?? '')}).</p>${
+          note ? `<p>${xmlEscape(note)}</p>` : ''
+        }${email ? `<p>Reply to: ${xmlEscape(email)}</p>` : ''}${
           outcome.held
             ? '<p>The site was put on hold automatically. Restore or take it down through the moderation door.</p>'
             : ''

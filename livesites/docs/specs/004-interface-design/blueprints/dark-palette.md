@@ -2,7 +2,7 @@
 
 Derived from [Colour scheme, Dark palette (Steel)](../color-scheme.md#dark-palette-steel), with the canvas half from
 [Canvas and palette, Default scheme, dark half](../../008-canvas/canvas-and-palette.md#default-scheme-dark-half), the
-dark selection from [Canvas and palette, Selection](../../008-canvas/canvas-and-palette.md#selection) and the audit
+dark selection from Canvas and palette and the audit
 from [End-to-end smoke tests](../../003-system-architecture/e2e-smoke.md). The spec decides; this file adds engineering
 precision. Defaults applied where the spec is silent are ledgered in [DEFAULTS.md](DEFAULTS.md) and cited as `Dn`.
 The Charcoal migration has its own blueprint ([Retired schemes](../../011-theme/blueprints/retired-schemes.md)).
@@ -19,12 +19,8 @@ Scope, by file:
 | `packages/design/src/colors.ts`                                 | `DARK_INK`, `defaultArrowLabelColor`                                                     |
 | `../packages/element-model/src/svg-render-arrows.ts`            | Export caption colour through `defaultArrowLabelColor`                                   |
 | `../packages/template-previews/src/preview-art-tile.css`        | Editor `.dark` tile rule landing on the canvas colour                                    |
-| `apps/live/components/canvas/ArrowView.tsx`                     | Canvas caption colour through `defaultArrowLabelColor`                                   |
-| `apps/live/components/canvas/element-variant.ts`                | `DARK_SELECTION_RING` on every single selection                                          |
-| `apps/live/components/canvas/element-parts.tsx`                 | `RESIZE_HANDLE_CLASS`                                                                    |
 | `../packages/workbench/src/hooks/ui/editor-accent.ts`           | `editorAccentCss`: tint selectors that outrank the Steel base                            |
 | `../packages/ui/src/identity-fill.ts`                           | `identityDeep`, `identityVars`, `IDENTITY_FILL`                                          |
-| `apps/live/components/chrome/TabPill.tsx`                       | Active pill's dark surface as `var(--color-slate-800)`                                   |
 | `apps/live/app/dark-palette.test.ts`                            | Source guards: tokens, light ramp, wordmark, solid fills, brand text, numerals, identity |
 | `../packages/e2e-kit/src/contrast.ts`, `contrast-audit.spec.ts` | Runtime contrast guard, dark mode                                                        |
 
@@ -194,24 +190,22 @@ The Charcoal migration logs as its blueprint states.
 
 ## Testing
 
-| Rule                                                         | Test                                                                       |
-| ------------------------------------------------------------ | -------------------------------------------------------------------------- |
-| Dark canvas, blended pattern, ink values                     | `packages/design/src/canvas-ink.test.ts`, `default-scheme.test.ts`         |
-| Stroke >= 3:1 on canvas and fill; text >= 4.5:1              | `canvas-ink.test.ts`, "dark ink contrast"                                  |
-| Caption colour (B3, I4)                                      | `canvas-ink.test.ts`, "defaultArrowLabelColor"                             |
-| Export caption uses the same colour                          | `svg-render.test.ts`, "caption colour on dark paper"                       |
-| Surface + Steel tokens; light ramp unchanged (I1)            | `apps/live/app/dark-palette.test.ts`, "the dark palette tokens"            |
-| Wordmark accent dark-only                                    | `dark-palette.test.ts`, "the wordmark"                                     |
-| I2 solid fills, I3 brand text                                | `dark-palette.test.ts`, "solid brand fills", "brand-coloured text"         |
-| I5 identity colours                                          | `dark-palette.test.ts`, "white text on an identity colour"                 |
-| `identityDeep` at AA on every colour; fallback; pass-through | `apps/live/lib/identity-fill.test.ts`                                      |
-| Tint outranks base (B2)                                      | `../packages/workbench/src/hooks/ui/editor-accent.test.ts`                 |
-| Selection ring + glow dark-only, every kind                  | `apps/live/components/canvas/element-variant.test.ts`                      |
-| Handle dark classes; light classes unchanged                 | `apps/live/components/canvas/element-parts.test.ts`, "RESIZE_HANDLE_CLASS" |
-| Tile lands on canvas; marketing rule unchanged               | `apps/live/app/dark-mode-coverage.test.ts`                                 |
-| No slate-500 text in dark (I6)                               | `dark-palette.test.ts`, "secondary text in dark mode"                      |
-| Real screens meet AA in dark                                 | `apps/live/e2e/contrast-audit.spec.ts`                                     |
-| Default tab paints the new dark canvas + ink                 | `apps/live/e2e/appearance.spec.ts`                                         |
+| Rule                                                         | Test                                                               |
+| ------------------------------------------------------------ | ------------------------------------------------------------------ |
+| Dark canvas, blended pattern, ink values                     | `packages/design/src/canvas-ink.test.ts`, `default-scheme.test.ts` |
+| Stroke >= 3:1 on canvas and fill; text >= 4.5:1              | `canvas-ink.test.ts`, "dark ink contrast"                          |
+| Caption colour (B3, I4)                                      | `canvas-ink.test.ts`, "defaultArrowLabelColor"                     |
+| Export caption uses the same colour                          | `svg-render.test.ts`, "caption colour on dark paper"               |
+| Surface + Steel tokens; light ramp unchanged (I1)            | `apps/live/app/dark-palette.test.ts`, "the dark palette tokens"    |
+| Wordmark accent dark-only                                    | `dark-palette.test.ts`, "the wordmark"                             |
+| I2 solid fills, I3 brand text                                | `dark-palette.test.ts`, "solid brand fills", "brand-coloured text" |
+| I5 identity colours                                          | `dark-palette.test.ts`, "white text on an identity colour"         |
+| `identityDeep` at AA on every colour; fallback; pass-through | `apps/live/lib/identity-fill.test.ts`                              |
+| Tint outranks base (B2)                                      | `../packages/workbench/src/hooks/ui/editor-accent.test.ts`         |
+| Tile lands on canvas; marketing rule unchanged               | `apps/live/app/dark-mode-coverage.test.ts`                         |
+| No slate-500 text in dark (I6)                               | `dark-palette.test.ts`, "secondary text in dark mode"              |
+| Real screens meet AA in dark                                 | `apps/live/e2e/contrast-audit.spec.ts`                             |
+| Default tab paints the new dark canvas + ink                 | `apps/live/e2e/appearance.spec.ts`                                 |
 
 ## Constants and configuration
 

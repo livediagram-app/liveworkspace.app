@@ -8,7 +8,7 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import { it } from 'vitest';
 
 import * as uiIcons from '@livesites/ui';
-import { PALETTE_TILES } from '@/components/palette/palette-tile-defs';
+import { CONCEPT_TILES } from '@/components/palette/tile-defs/concept-tiles';
 
 const OUT = process.env.ICON_SHEET_DIR ?? '/tmp/icon-sheet';
 
@@ -58,7 +58,7 @@ it('writes the icon contact sheets', () => {
   mkdirSync(OUT, { recursive: true });
   const pages: [string, Cell[]][] = [
     ['ui', cellsOf(uiIcons)],
-    ['palette-tiles', PALETTE_TILES.map((t) => ({ name: t.id, node: t.icon }))],
+    ['concept-tiles', CONCEPT_TILES.map((t) => ({ name: t.id, node: t.icon }))],
     ...Object.entries(modules).map(([path, mod]): [string, Cell[]] => [
       path
         .replace(/^.*components\//, '')

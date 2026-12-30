@@ -1,9 +1,13 @@
 // What a text colour picker judges its colours against (docs/specs/004-interface-design/colour-picker.md "Reading on
 // its ground"): one copy for every product, @liveworkspace/element-model/text-contrast-probe, bound here to this
 // model's grounds (its pages) and default inks. A page ground on a dark canvas is judged as the page exports. Pure.
-import { defaultTextColor, textGroundOf, type BoxedElement } from '@livesites/design';
+import { defaultTextColor, textGroundOf, type BoxedElement, type Tab } from '@livesites/design';
 import { textContrastProbesFor } from '@liveworkspace/element-model/text-contrast-probe';
-import type { ProbeTab } from './text-ground-memo';
+
+type ProbeTab = Pick<Tab, 'elements' | 'layers'> & {
+  pages?: unknown;
+  pageOrientation?: unknown;
+};
 
 export type { TextContrastProbe } from '@livesites/design';
 

@@ -4,7 +4,6 @@
 import type { Element } from '@livesites/design';
 import {
   isDetachedThread,
-  isSectionThreadHost,
   sectionAnchorOf,
   sectionThreadHosts,
   sectionThreadLabel,
@@ -29,14 +28,4 @@ export function sectionThreadLabels(
       out.set(host.id, `${host.label || 'Section'}${DETACHED_SUFFIX}`);
   }
   return out;
-}
-
-/** Elements the canvas draws: on a site tab, never a thread host (they hold threads, nothing to see). The same list
- *  back when there is none. */
-export function withoutThreadHosts<E extends Element>(
-  elements: readonly E[],
-  siteTab: boolean,
-): readonly E[] {
-  if (!siteTab || !elements.some((el) => isSectionThreadHost(el))) return elements;
-  return elements.filter((el) => !isSectionThreadHost(el));
 }

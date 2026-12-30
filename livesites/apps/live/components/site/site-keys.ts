@@ -41,6 +41,12 @@ export function panelOwnsKey(target: EventTarget | null): boolean {
   return target.closest('[data-floating-panel], [role="dialog"]') !== null;
 }
 
+/** Whether `target` is a field or words being typed into: no canvas key acts there. */
+export function typing(target: EventTarget | null): boolean {
+  if (!(target instanceof HTMLElement)) return false;
+  return target.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(target.tagName);
+}
+
 /** The comment key on a site tab, for an Editor and a Participant. */
 export const SITE_COMMENT_KEY = 'c';
 

@@ -5,13 +5,12 @@ Defaults applied where the spec is silent are ledgered in [DEFAULTS.md](DEFAULTS
 
 Scope, by file:
 
-| File                                              | Role                                                              |
-| ------------------------------------------------- | ----------------------------------------------------------------- |
-| `../packages/element-model/src/hierarchy.ts`      | The branch walk: `assignBranches`, `branchOfArrow`, `ROOT_BRANCH` |
-| `../packages/element-model/src/theme-graph.ts`    | The four wrappers and the per-element branch resolution           |
-| `packages/design/src/themes-data.ts`              | The five built-in multi-colour themes                             |
-| `packages/design/src/colors.ts`                   | `contrastRatio`, the WCAG contrast helper (D3)                    |
-| `apps/live/components/primitives/ThemeSwatch.tsx` | The card preview                                                  |
+| File                                           | Role                                                              |
+| ---------------------------------------------- | ----------------------------------------------------------------- |
+| `../packages/element-model/src/hierarchy.ts`   | The branch walk: `assignBranches`, `branchOfArrow`, `ROOT_BRANCH` |
+| `../packages/element-model/src/theme-graph.ts` | The four wrappers and the per-element branch resolution           |
+| `packages/design/src/themes-data.ts`           | The five built-in multi-colour themes                             |
+| `packages/design/src/colors.ts`                | `contrastRatio`, the WCAG contrast helper (D3)                    |
 
 ## Domain and naming
 
@@ -169,8 +168,6 @@ contrast test cannot pass on a malformed colour. `hexToRgb` itself also reads CS
 - **LCP and CLS.** Unaffected: the swatch has a fixed box height per size.
 
 ## Presentation and UX
-
-`ThemeSwatch` draws a three-node miniature diagram:
 
 - A palette theme's nodes take `palette[0]`, `palette[1 % len]` and `palette[2 % len]`.
 - A single-colour theme's nodes all take its element colours.

@@ -15,10 +15,10 @@ import { layoutCatalogueFor } from '@livesites/templates';
 import { fitLines, fitOf, type ViewLine, type ViewResult } from './budget';
 import { headerLine, viewHeader } from './header';
 import type { ViewModel } from './model';
-import { isObject } from './fields';
+import { isObject } from '@liveworkspace/document-views/fields';
 import { outlineLine } from './outline';
 import { shownFields } from './show';
-import { cellText, jsonString } from './text';
+import { cellText, jsonString } from '@liveworkspace/document-views/text';
 import { depthFirst } from './tree';
 
 type PagesOptions = { budget?: number; door?: ViewDoor };

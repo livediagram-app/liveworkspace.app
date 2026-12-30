@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import type { LintFinding, LintReport } from '@livesites/api-schema';
 import { LINT_MAX_LINES_PER_CODE } from './constants';
 import { formatLintReport, lintFooterPart, lintSummaryLine, lintVerdict } from './format';
-import { quoteLabel } from './quote';
+import { quoteLabel } from '@liveworkspace/diagram-lint/quote';
 
 const report = (
   over: Partial<LintReport> = {},

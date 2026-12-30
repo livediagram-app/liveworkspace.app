@@ -80,7 +80,7 @@ describe('a received tab-saved', () => {
       },
       receiveTabSaved,
     } as unknown as RoomConnectionOptions;
-    receiveRoomOp('peer', saved, {} as PresenceCoalescer, opts, { current: new Map() });
+    receiveRoomOp('peer', saved, {} as PresenceCoalescer, opts);
     return opts;
   }
 
@@ -172,8 +172,8 @@ describe('a save too large to relay', () => {
       }) as unknown as RoomConnectionOptions;
     const op: RoomOp = { ...saved, refetch: true };
     expect(roomOpIsWellFormed(op)).toBe(true);
-    receiveRoomOp('peer', op, {} as PresenceCoalescer, opts(['t1']), { current: new Map() });
-    receiveRoomOp('peer', op, {} as PresenceCoalescer, opts([]), { current: new Map() });
+    receiveRoomOp('peer', op, {} as PresenceCoalescer, opts(['t1']));
+    receiveRoomOp('peer', op, {} as PresenceCoalescer, opts([]));
     expect(resyncFromServer).toHaveBeenCalledTimes(1);
     expect(resyncFromServer).toHaveBeenCalledWith({ tabIds: ['t1'] });
     expect(onSaved).not.toHaveBeenCalled();

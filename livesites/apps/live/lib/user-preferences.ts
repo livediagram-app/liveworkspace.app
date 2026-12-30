@@ -1,5 +1,3 @@
-export type MapSize = 'short' | 'medium' | 'tall';
-
 // Per-user editor preference flags. See docs/specs/007-editor/user-preferences.md.
 //
 // Storage:
@@ -26,43 +24,23 @@ export type MapSize = 'short' | 'medium' | 'tall';
 // rebaseUserPreferences): another tab's write since that render
 // would otherwise be undone.
 
-import type { PageKind } from '@livesites/design';
-import type { ElementTourKind } from './element-tours';
-import type { SwatchOverrideStore } from '@liveworkspace/workbench/lib/swatch-overrides';
 import { USER_PREFERENCES_STORAGE_KEY } from '@livesites/telemetry-client';
 import { preferencesStore } from './preferences-sync';
 
+// A canvas setting livesites has no surface for (the Map, the Quick Style bar) may still be stored: it is not
+// typed here, nothing reads it, and a write carries it through.
 export type UserPreferences = {
   // Highlight Others' Changes (liveworkspace/docs/specs/011-workbench/peer-activity.md): absent or true marks a
   // person's edit where it lands; false leaves it unmarked. A common setting, the same in every app.
   highlightPeerChanges?: boolean;
-  // When `false`, the editor skips the auto-rebind on move
-  // (docs/specs/008-canvas/arrow-anchors.md, `rebindArrowAnchorsAfterMove`
-  // in packages/design). Missing / undefined / true === on.
-  // Consumers derive the effective value via
-  // `autoRebindArrowsEnabled` below so the default lives here once.
+  // Auto-Attach Arrows, a canvas setting no site shows: typed because every editor's preferences hook
+  // (@liveworkspace/workbench) takes `autoRebindArrowsEnabled` below. Missing / undefined / true === on.
   autoRebindArrows?: boolean;
   // When `false`, `track()` in lib/telemetry is a no-op (the user
   // opted out of analytics). Distinct from the build-time
   // NEXT_PUBLIC_TELEMETRY_ENABLED gate and the api worker's
   // TELEMETRY_ENABLED gate. Missing / undefined === on.
   telemetryEnabled?: boolean;
-  // DEAD as of docs/specs/008-canvas/two-pens.md: shape recognition is now which pen you picked
-  // (Freehand or Shape Pen), not a persisted mode. Nothing reads this any
-  // more. It stays in the type because it may already be stored, and
-  // removing it would make a stored preference fail to parse rather than
-  // simply be ignored.
-  recogniseShapes?: boolean;
-  // Map panel options (docs/specs/008-canvas/minimap.md). Both default ON / medium via `!== false`
-  // and `?? 'medium'`, so an existing user's map is unchanged.
-  //
-  // `mapDimOutside` shades everything outside the current view. It reads as
-  // "you are here" at a glance, but on a dense canvas some people want the
-  // whole map bright, so it is a toggle rather than a rule.
-  mapDimOutside?: boolean;
-  // How tall the map is. A big canvas is unreadable in a 144px strip; a
-  // small one doesn't need more.
-  mapSize?: MapSize;
   // Panel switches (docs/specs/007-editor/user-preferences.md), each ON
   // unless stored `false`. Off removes the panel and the chrome that reaches
   // it, never the feature underneath. Read them through `panelEnabled`.
@@ -71,8 +49,6 @@ export type UserPreferences = {
   //
   // Collaborate: the panel and its button. Comments and actions stay.
   collaboratePanelEnabled?: boolean;
-  // Quick style: the selection's style panel. Style memory stays.
-  quickStylePanelEnabled?: boolean;
   // Panel opacity (docs/specs/007-editor/user-preferences.md). The opacity (0..1) of EVERY panel at
   // rest (floating, popover, the Map, Quick style, the Toolbar strip), so the
   // canvas shows through; they snap back to fully opaque while hovered /
@@ -91,24 +67,6 @@ export type UserPreferences = {
   uiScalePanels?: number;
   uiScaleToolbar?: number;
   uiScaleCornerButtons?: number;
-  // Quick-add on hover (docs/specs/008-canvas/canvas-and-palette.md). When `true`, an element's quick-add "+"
-  // buttons open their menu on hover instead of requiring a click; moving
-  // the pointer away closes it. The "+" buttons still only appear on the
-  // selected element, and a click still opens the menu either way. Missing /
-  // undefined / false === click to open, the default (hover-open can feel
-  // twitchy, so it's opt-in).
-  quickAddOnHover?: boolean;
-  // How an element shows its link, note, action and comments
-  // (docs/specs/008-canvas/element-indicators.md): glyphs inside its top, at the top-right of a box
-  // ('top', the default), a labelled row along its bottom edge ('footer'), or none ('off').
-  // Read through `readElementIndicatorStyle`, which maps anything else to the default.
-  elementIndicatorStyle?: 'top' | 'footer' | 'off';
-  // Alignment guides (docs/specs/008-canvas/canvas-and-palette.md). When `false`, the editor skips the
-  // faint guide lines drawn along the edges / centres a dragged or
-  // resized element shares with its neighbours (the snap itself is
-  // unaffected; only the visual hint is suppressed). Missing /
-  // undefined === guides on, the default.
-  alignmentGuides?: boolean;
   // Reduce motion (accessibility, docs/specs/007-editor/user-preferences.md). When `true`, the editor adds
   // `.reduce-motion` to <html> so the CSS in globals.css collapses every
   // decorative animation + transition to ~instant. Independent of the OS
@@ -132,10 +90,6 @@ export type UserPreferences = {
   // it mirrors Figma, and the pan works from anywhere on the canvas
   // regardless of the active tool. Lives in the Controls group.
   middleMousePan?: boolean;
-  // Minimap (docs/specs/008-canvas/minimap.md). When `false`, the bottom-left canvas minimap is hidden.
-  // Missing / undefined / true === shown, the default (and even then only once
-  // the tab has a few elements, and on desktop). The minimap's own close button writes an explicit `false`.
-  showMinimap?: boolean;
   // Explorer Home's banner, the hero (docs/specs/013-workspace/explorer-home.md "Hiding the banner"). When `false`,
   // Home opens on its ordinary page header and the header's search field instead. Missing / undefined / true ===
   // shown, the default. The banner's own close button writes an explicit `false`; Settings turns it back on.
@@ -174,32 +128,6 @@ export type UserPreferences = {
   notifyActionAssigned?: boolean;
   // "A teammate @-mentioned me in a comment" (docs/specs/012-collaboration/comment-mentions.md).
   notifyMentions?: boolean;
-  // The Pages tour's older single seen-guard (docs/specs/007-editor/pages-tour.md): written with every kind by
-  // Settings' Pages Tours switch, off; on its own it counts no kind (lib/pages-tour.ts).
-  pagesTourSeen?: boolean;
-  // The page kinds whose Pages tour track has been offered and answered (taken, skipped or declined), so each
-  // kind offers its own once ever. Cleared with `pagesTourSeen` when the Settings switch is turned on.
-  pagesTourKinds?: PageKind[];
-  // Element tours (docs/specs/007-editor/element-tours.md): the toured element kinds whose tour has been taken,
-  // a record for Settings (it never hides the Start Tour button). Surfaced in Settings as Tours › Show Me, one switch
-  // per kind (inverted). Read through lib/element-tours.
-  elementTourKinds?: ElementTourKind[];
-  // Counts every element tour as answered (lib/tour-tracks.ts): Settings' Show Me on Every Element, switched off,
-  // writes it, as the retired Power user mode's preset did.
-  elementToursSeen?: boolean;
-  // DEAD as of docs/specs/004-interface-design/colour-picker.md: Custom colours are the colours
-  // picked with + in the site, kept with its tabs, not a per-user list. Nothing reads or writes this any
-  // more; it stays in the type because it is already stored for existing users.
-  customSwatches?: string[];
-  // The Quick Style bar's custom swatches (docs/specs/008-canvas/quick-style-panel.md "Custom
-  // swatches"): per theme, which of a row's six slots you replaced with a
-  // colour of your own. Read and written through lib/swatch-overrides, which
-  // validates it and keeps it inside its share of the 4 KB cap.
-  quickSwatchOverrides?: SwatchOverrideStore;
-  // How Pages mode's Contents shows on a desktop (docs/specs/007-editor/pages-mode.md
-  // "Contents"): docked as a sidebar down the canvas's left, or minimised to its cluster button. Read
-  // through lib/contents-placement. Missing (or anything but 'button') === the sidebar.
-  contentsPlacement?: 'sidebar' | 'button';
   // The presenter settings, a key every app shares (@liveworkspace/settings). livesites has had no slide
   // deck since 25 October 2026 (docs/specs/012-collaboration/presentation-mode.md "Saved data") and never
   // reads it; it is typed only so a commit carries the value through untouched for the apps that present.
@@ -249,10 +177,6 @@ export function fetchUserPreferences(ownerId: string): Promise<UserPreferences |
   return preferencesStore.fetch(ownerId);
 }
 
-// The effective "Auto-Attach Arrows" state (docs/specs/007-editor/user-preferences.md): on by
-// default, so only an explicit `false` turns the on-move rebind off. The
-// single home for the default: the Settings row and the editor-preferences
-// hook both call this instead of re-deriving it.
 export function autoRebindArrowsEnabled(prefs: UserPreferences): boolean {
   return prefs.autoRebindArrows !== false;
 }
@@ -260,7 +184,7 @@ export function autoRebindArrowsEnabled(prefs: UserPreferences): boolean {
 // Whether a panel switch is on (docs/specs/007-editor/user-preferences.md):
 // on unless stored `false`, so the Settings row and every surface it gates
 // read one rule.
-export type PanelSwitch = 'collaboratePanelEnabled' | 'quickStylePanelEnabled';
+export type PanelSwitch = 'collaboratePanelEnabled';
 export function panelEnabled(prefs: UserPreferences | undefined, key: PanelSwitch): boolean {
   return prefs?.[key] !== false;
 }

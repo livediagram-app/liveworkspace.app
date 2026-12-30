@@ -9,12 +9,10 @@ a chevron button or a chain of crumbs. With nowhere to go back to, it stands as 
 
 ## Where it is
 
-- The Import and Export format panels, the Logo Kit's and the Photo's among them: **All Formats** then the format
-  (**Logo Kit**, **Photo**).
+- The Import and Export format panels: **All Formats** then the format.
 - The Tab Style panels: **Tab Style** then **Colours**.
 - The palette's category browse: **Icons** then **People**.
 - The first page's Choose a Device: **All Kinds** then **Wireframe**.
-- A photo page's adjustment layer settings: **All Adjustments** then the adjustment (**Levels**).
 - Folder placement (Save to, Move): **Choose a Space** as the heading of the spaces; inside one, **Choose a Space**
   then **My Work**; inside a folder, the level above then the folder.
 - The Explorer: the side panel's folders and the Inbox's pane where it stands in for the list (**Inbox**).

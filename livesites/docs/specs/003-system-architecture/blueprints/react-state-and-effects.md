@@ -36,7 +36,6 @@ page) never suspends whole: its URL reads use an external store whose server sna
 | `useEditorDialogs`, `useEyeDropper`, `useShareLinks`, `useEditorViewport` | the URL, `EyeDropper`, `innerWidth` | `use(browser())` (`useShareLinks`: the guard goes; its URL is built in handlers)  |
 | `apps/live/app/site/[id]/page.tsx`, `apps/live/app/embed/page.tsx`        | (the editor suspends)               | `<Suspense fallback={<OpeningScreen />}>`: the screen the prerender always showed |
 | `CardFinderPanel` (`finePointer`)                                         | `(pointer: fine)`                   | `useMediaQuery('(pointer: fine)')`                                                |
-| `arrow-handles.tsx` (`COARSE_POINTER`)                                    | `(pointer: coarse)`                 | `useMediaQuery('(pointer: coarse)')` in each handle                               |
 | `EditorContextMenu` (`anchorBottom`)                                      | `innerHeight`                       | `useViewportHeight()`                                                             |
 | `StartAgainTray` (`pillPlace` default argument)                           | `innerHeight`                       | a required argument; the caller passes `useViewportHeight()`                      |
 | `useViewportWidth`, `useViewportHeight`                                   | `innerWidth`, `innerHeight`         | `useSyncExternalStore` on `resize`, 0 in the prerender                            |

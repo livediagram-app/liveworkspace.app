@@ -33,7 +33,7 @@ export const itemHref: ItemHref = (item, at) => {
 export const shareUrl: ShareUrl = (link) => shareAddress(link.code);
 
 /** A share code's address on this site (Inspect's link adds its parameter to it). */
-export function shareAddress(code: string): string {
+function shareAddress(code: string): string {
   return `${typeof window === 'undefined' ? '' : window.location.origin}/site/shared?s=${encodeURIComponent(code)}`;
 }
 

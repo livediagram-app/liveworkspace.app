@@ -4,7 +4,9 @@
 // the app's own hostnames. No site content is on it but the site's address, escaped; its files are the host's own and
 // it is served without the sandbox under a policy that names only challenges.cloudflare.com beyond the app itself.
 // The flow that keeps the answers and sends them on is check.ts.
+import { postToApi } from './api';
 import type { Env } from './env';
+import { readHostFile } from './host-files';
 import { esc, page } from './pages';
 
 export const TURNSTILE_ORIGIN = 'https://challenges.cloudflare.com';
@@ -45,16 +47,8 @@ export async function siteKeyOf(
   bucket: R2Bucket,
   site: { siteId: string; buildId: string },
 ): Promise<string | null> {
-  const object = await bucket.get(`sites/${site.siteId}/${site.buildId}/_host/challenge.json`);
-  if (!object) return null;
-  try {
-    const body = JSON.parse(await new Response(object.body).text()) as { siteKey?: unknown };
-    return typeof body.siteKey === 'string' && /^[A-Za-z0-9_-]{1,100}$/.test(body.siteKey)
-      ? body.siteKey
-      : null;
-  } catch {
-    return null;
-  }
+  const siteKey = (await readHostFile<{ siteKey: unknown }>(bucket, site, 'challenge'))?.siteKey;
+  return typeof siteKey === 'string' && /^[A-Za-z0-9_-]{1,100}$/.test(siteKey) ? siteKey : null;
 }
 
 /** The check page: the site's address, the widget and Send, posting the token to the page's own address. The answers
@@ -104,23 +98,11 @@ export async function checkFormToken(
   body: { siteId: string; token: string },
   ip: string | null,
 ): Promise<'ok' | 'refused' | 'failed'> {
-  const headers = new Headers({ 'Content-Type': 'application/json', Accept: 'application/json' });
-  if (ip) headers.set('CF-Connecting-IP', ip);
-  const init: RequestInit = {
-    method: 'POST',
-    headers,
-    body: JSON.stringify({ ...body, action: 'form' }),
-  };
-  let res: Response;
   try {
-    if (env.API)
-      res = await env.API.fetch(new Request('https://api.internal/api/site-challenge', init));
-    else if (env.API_ORIGIN)
-      res = await fetch(`${env.API_ORIGIN.replace(/\/$/, '')}/api/site-challenge`, init);
-    else return 'failed';
+    const res = await postToApi(env, '/api/site-challenge', { ...body, action: 'form' }, ip);
+    return res?.ok ? 'ok' : res?.status === 403 ? 'refused' : 'failed';
   } catch (err) {
     console.warn('[host] challenge not checked', { reason: String(err) });
     return 'failed';
   }
-  return res.ok ? 'ok' : res.status === 403 ? 'refused' : 'failed';
 }

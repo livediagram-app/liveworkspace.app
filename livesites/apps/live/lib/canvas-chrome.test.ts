@@ -79,63 +79,16 @@ describe('computeDockAnchor', () => {
 });
 
 describe('canvasCursorClass', () => {
-  const rest = {
-    pendingDraw: false,
-    pan: false,
-    marquee: false,
-    canvasTool: 'pan',
-    spaceHeld: false,
-    isPaintMode: false,
-  };
+  const rest = { pan: false, marquee: false, canvasTool: 'pan' } as const;
 
-  it('a pending draw wins over everything', () => {
-    expect(canvasCursorClass({ ...rest, pendingDraw: true, pan: true })).toBe('cursor-crosshair');
+  it('shows a grabbing hand while a pan is on, whatever the tool', () => {
+    expect(canvasCursorClass({ ...rest, pan: true, canvasTool: 'select' })).toBe('cursor-grabbing');
   });
-  it('an active pan shows the grabbing cursor', () => {
-    expect(canvasCursorClass({ ...rest, pan: true })).toBe('cursor-grabbing');
-  });
-  it('an active marquee shows crosshair', () => {
+  it('shows a crosshair during a sweep', () => {
     expect(canvasCursorClass({ ...rest, marquee: true })).toBe('cursor-crosshair');
   });
-  it('the laser tool shows crosshair unless Space is held', () => {
-    expect(canvasCursorClass({ ...rest, canvasTool: 'laser' })).toBe('cursor-crosshair');
-    // Space held suppresses the laser cursor, falling through to the rest
-    // (pan tool here -> grab).
-    expect(canvasCursorClass({ ...rest, canvasTool: 'laser', spaceHeld: true })).toBe(
-      'cursor-grab',
-    );
-  });
-  it('the spotlight tool shows the glowing-dot cursor unless Space is held', () => {
-    expect(canvasCursorClass({ ...rest, canvasTool: 'spotlight' })).toBe('cursor-spotlight');
-    // Space held suppresses the spotlight cursor, falling through to the rest
-    // (pan tool here -> grab) for a temporary pan.
-    expect(canvasCursorClass({ ...rest, canvasTool: 'spotlight', spaceHeld: true })).toBe(
-      'cursor-grab',
-    );
-  });
-  it('the eraser tool shows the eraser cursor unless Space is held', () => {
-    expect(canvasCursorClass({ ...rest, canvasTool: 'eraser' })).toBe('cursor-eraser');
-    // Space held suppresses the eraser cursor, falling through to the rest
-    // (pan tool here -> grab) for a temporary pan.
-    expect(canvasCursorClass({ ...rest, canvasTool: 'eraser', spaceHeld: true })).toBe(
-      'cursor-grab',
-    );
-  });
-  it('the format tool shows the copy cursor unless Space is held', () => {
-    expect(canvasCursorClass({ ...rest, canvasTool: 'format' })).toBe('cursor-copy');
-    // Space held suppresses it, falling through to the rest (pan -> grab).
-    expect(canvasCursorClass({ ...rest, canvasTool: 'format', spaceHeld: true })).toBe(
-      'cursor-grab',
-    );
-  });
-  it('the resting pan tool shows grab; select shows crosshair', () => {
-    expect(canvasCursorClass({ ...rest, canvasTool: 'pan' })).toBe('cursor-grab');
+  it('rests on a hand for Hand and a crosshair for Select', () => {
+    expect(canvasCursorClass(rest)).toBe('cursor-grab');
     expect(canvasCursorClass({ ...rest, canvasTool: 'select' })).toBe('cursor-crosshair');
-  });
-  it('format-paint mode shows copy', () => {
-    expect(canvasCursorClass({ ...rest, canvasTool: 'x', isPaintMode: true })).toBe('cursor-copy');
-  });
-  it('falls back to grab', () => {
-    expect(canvasCursorClass({ ...rest, canvasTool: 'x' })).toBe('cursor-grab');
   });
 });

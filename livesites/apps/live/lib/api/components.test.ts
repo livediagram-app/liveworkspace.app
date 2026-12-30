@@ -1,11 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { CanvasComponent } from '@livesites/design';
-import {
-  apiLoadComponents,
-  apiPatchComponent,
-  apiPutComponent,
-  cloudPutComponent,
-} from './components';
+import { apiLoadComponents, apiPutComponent, cloudPutComponent } from './components';
 import {
   __setOfflineBackend,
   offlineCreateSite,
@@ -51,15 +46,12 @@ describe('component library calls', () => {
     expect(await apiLoadComponents('o', 'd1', null)).toEqual([]);
   });
 
-  it('puts a main and patches one by element', async () => {
+  it('puts a main', async () => {
     const calls = stubFetch({ component: main });
     expect(await apiPutComponent('o', 'd1', main, null)).toEqual(main);
     expect(calls[0]!.init.method).toBe('PUT');
     expect(calls[0]!.url).toMatch(/\/sites\/d1\/components\/c1$/);
     expect(await cloudPutComponent('o', 'd1', main, null)).toEqual(main);
-    await apiPatchComponent('o', 'd1', 'c1', { name: 'Nav' }, null, main);
-    expect(calls[2]!.init.method).toBe('PATCH');
-    expect(JSON.parse(calls[2]!.init.body as string)).toEqual({ name: 'Nav' });
   });
 
   it('keeps an offline design library in its record', async () => {
@@ -71,7 +63,7 @@ describe('component library calls', () => {
     expect(await apiLoadComponents('o', id, null)).toEqual([]);
     await apiPutComponent('o', id, main, null);
     const renamed = { ...main, name: 'Nav', updatedAt: 2 };
-    expect(await apiPatchComponent('o', id, 'c1', { name: 'Nav' }, null, renamed)).toEqual(renamed);
+    expect(await apiPutComponent('o', id, renamed, null)).toEqual(renamed);
     expect(await offlineLoadComponents(id)).toEqual([renamed]);
     expect(await offlineLoadComponents('nope')).toEqual([]);
     expect(fetchSpy).not.toHaveBeenCalled();

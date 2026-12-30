@@ -28,10 +28,10 @@ the three-step Appearance control, and More plus the bin in every selection tool
 
 - **Everything the preset wrote stays.** A person who had the mode on keeps their alignment guides, auto-attach
   arrows and tours seen, exactly as they are now. Nothing is reverted. The element tours' seen flag
-  (`elementToursSeen`) counts every Show Me tour as answered whoever wrote it ([Element tours](element-tours.md)).
+  (`elementToursSeen`) counts every Show Me tour as answered whoever wrote it (Element tours).
   The Pages tour's single flag (`pagesTourSeen`) counted every kind only while the mode was on, and counts none on its
   own (an answer from before the tour split stands for no kind), so for a blob that had the mode on, every page kind
-  joins `pagesTourKinds` as it is read ([Pages tour](pages-tour.md)).
+  joins `pagesTourKinds` as it is read.
 - **Minimal chrome turns off.** Nothing reads it any more.
 - **The mode's keys are retired.** `powerUserMode`, `powerUserBaseline`, `minimalChrome` and `powerUserOfferShown` are
   dropped on read by `upgradeLegacyPreferences` (`packages/api-schema/src/legacy-preferences.ts`), from the browser's

@@ -18,6 +18,9 @@ export const OPEN_SETTINGS_EVENT = 'livesites:open-settings';
 /** The window event a floating panel sends as it arrives or leaves with no gesture of its own (docs/specs/008-canvas/quick-style-panel.md "Collisions"). */
 export const PANEL_PRESENCE_EVENT = 'livesites:panel-presence';
 
+/** The window event a panel layout sends as it is written. */
+export const PANEL_LAYOUT_CHANGED_EVENT = 'livesites:panel-layout-changed';
+
 /** The sessionStorage key of the search a `/new?q=` link hands the next start panel. */
 export const START_QUERY_KEY = 'livesites:v2:start-query';
 
@@ -27,10 +30,10 @@ export const E2E_SESSION_KEY = 'livesites:e2e:session';
 /** The localStorage list of the tabs whose empty-tab card this browser has closed. */
 export const EMPTY_CARD_DISMISSED_KEY = 'livesites:v2:empty-card-dismissed';
 
-/** The localStorage key of the Format panel's configuration (docs/specs/008-canvas/format-panel.md). */
+/** The localStorage key of the Format panel's configuration. */
 export const FORMAT_CONFIG_KEY = 'livesites:v2:format-config';
 
-/** The localStorage key of the Spotlight panel's configuration (docs/specs/008-canvas/spotlight-panel.md). */
+/** The localStorage key of the Spotlight panel's configuration, which the shared bindings ask for. */
 export const SPOTLIGHT_CONFIG_KEY = 'livesites:v2:spotlight-config';
 
 /** The localStorage key of the page each person was last on, per tab (docs/specs/007-editor/pages-mode.md "Back to the page

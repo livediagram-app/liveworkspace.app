@@ -3,10 +3,10 @@ import { expect, test } from '../fixtures';
 import { arrange, open, type Setup, WEBBER } from './agent-session';
 import { freshUserId, installSession } from './session';
 
-// Agent presence end to end (docs/specs/024-agents/agent-presence.md): Webber has his own unshared design open
+// Agent presence end to end (docs/specs/024-agents/agent-presence.md): Webber has his own unshared site open
 // while his agent works on it with an API token. The agent shows itself with a status line and a focus; his stack
-// shows it as an avatar of its own beside his, a ring marks what it is looking at, a short ttl takes it away, and the comments it
-// writes through the REST thread verbs land live.
+// shows it as an avatar of its own beside his, a short ttl takes it away, and the comments it writes on a section through
+// the REST thread verbs land live.
 
 test.use({ colorScheme: 'dark', viewport: { width: 1440, height: 860 } });
 
@@ -26,7 +26,7 @@ function comments(page: Page, s: Setup, path: string, data?: unknown) {
   });
 }
 
-test('an agent shows its status and focus to its owner, expires on its ttl, and comments live', async ({
+test('an agent shows its status to its owner, expires on its ttl, and comments live', async ({
   page,
   baseURL,
   pageErrors,
@@ -37,16 +37,15 @@ test('an agent shows its status and focus to its owner, expires on its ttl, and 
   const s = await arrange(page, baseURL!, userId);
   await open(page, s);
 
-  // The agent shows itself: an avatar of its own, "{owner}'s Agent", beside Webber's, and a ring marks its focus.
+  // The agent shows itself: an avatar of its own, "{owner}'s Agent", beside Webber's.
   const set = await setPresence(page, s, {
     status: 'Adding the payment flow',
-    focus: ['api'],
+    focus: [s.hostId],
     ttl: 60_000,
   });
   expect(set.status()).toBe(200);
   const avatar = page.getByRole('img', { name: /'s Agent \(Online\), Adding the payment flow$/ });
   await expect(avatar.first()).toBeVisible();
-  await expect(page.locator('[data-agent-focus-id="api"]')).toBeVisible();
   await avatar.first().hover();
   // The avatar's hidden description says the same, so look in the card itself.
   await expect(
@@ -66,27 +65,26 @@ test('an agent shows its status and focus to its owner, expires on its ttl, and 
   await page.screenshot({ path: test.info().outputPath('agent-presence-collaborators.png') });
   await page.keyboard.press('Escape');
 
-  // A short ttl: the room takes the entry away on its own, and the ring with it.
+  // A short ttl: the room takes the entry away on its own.
   expect((await setPresence(page, s, { status: 'Almost done', ttl: 1_000 })).status()).toBe(200);
   await expect(page.getByRole('img', { name: /, Almost done$/ }).first()).toBeVisible();
   await expect(page.getByRole('img', { name: /, Almost done$/ })).toHaveCount(0, {
     timeout: 10_000,
   });
-  await expect(page.locator('[data-agent-focus-id]')).toHaveCount(0);
 
-  // Comments through the REST verbs land live: the add, a reply, then the resolve takes the badge away.
+  // Comments through the REST verbs land live: the add, a reply, then the resolve takes the section's pin away.
   const added = await comments(page, s, '', {
-    elementId: 'api',
+    elementId: s.hostId,
     text: 'Should this be idempotent?',
   });
   expect(added.status()).toBe(201);
   const { comment } = (await added.json()) as { comment: { id: string } };
-  await expect(page.getByRole('button', { name: 'Open 1 comment' })).toBeVisible();
+  await expect(page.getByRole('button', { name: /^1 comment on / })).toBeVisible();
   expect(
     (await comments(page, s, `/${comment.id}/reply`, { text: 'Yes, keyed by order id.' })).status(),
   ).toBe(201);
-  await expect(page.getByRole('button', { name: 'Open 2 comments' })).toBeVisible();
+  await expect(page.getByRole('button', { name: /^2 comments on / })).toBeVisible();
   expect((await comments(page, s, `/${comment.id}/resolve`)).status()).toBe(204);
-  await expect(page.getByRole('button', { name: /^Open \d+ comments?$/ })).toHaveCount(0);
+  await expect(page.getByRole('button', { name: /^\d+ comments? on / })).toHaveCount(0);
   expect(pageErrors).toEqual([]);
 });

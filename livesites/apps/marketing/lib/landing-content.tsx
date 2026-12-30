@@ -17,14 +17,12 @@ import {
   DnsErrorArt,
   DocsArt,
   FormsArt,
-  InspectArt,
   KeptTrueArt,
   LibraryArt,
   McpArt,
   OverrideArt,
   PaletteLocksArt,
   PhotoPaletteArt,
-  PictureMaskArt,
   PresenceArt,
   PrototypeArt,
   PublishProgressArt,
@@ -128,7 +126,7 @@ export const LANDING_SECTIONS: LandingSection[] = [
           'Start a site from a livedesign wireframe page and its boxes and words become the site’s first home page, ready for real words and a Theme. Started From keeps the link, so the team can always open the wireframe a page came from.',
       },
       {
-        art: <ComponentsArt />,
+        art: <ComponentsArt noun="Site" />,
         href: '/help/site/components/',
         group: 'Build and check',
         title: 'Build once with components',
@@ -141,20 +139,6 @@ export const LANDING_SECTIONS: LandingSection[] = [
         title: 'Click through before you publish',
         description:
           'Linked pages click through as the published site will. Press Preview to try the nav, the buttons and the back links at any breakpoint, and send the link to whoever should try it too.',
-      },
-      {
-        art: <InspectArt />,
-        group: 'Build and check',
-        title: 'Hand sizes to developers',
-        description:
-          'Turn on Inspect and click anything on a page: its size, position, spacing, colours, border and type. Copy it as CSS for whoever extends the site in code. Viewers get all of it, and nothing can change.',
-      },
-      {
-        art: <PictureMaskArt />,
-        group: 'Build and check',
-        title: 'Crop and mask your pictures',
-        description:
-          'Crop a picture in place, cut it to a circle, an arch or a star, and turn it greyscale. Put one behind a section and blur it so the words on top stand out.',
       },
     ],
   },
@@ -435,7 +419,7 @@ export const LANDING_SECTIONS: LandingSection[] = [
           'See who is in the site from the avatars at the top right, each with a status, and follow one to see the page they are on as they work.',
       },
       {
-        art: <RealtimeArt />,
+        art: <RealtimeArt page="home" />,
         href: '/help/collaboration/live-presence/',
         group: 'Work together live',
         title: 'Edits land live',
@@ -467,7 +451,7 @@ export const LANDING_SECTIONS: LandingSection[] = [
           'Talk someone through the site without a meeting: record your voice, and your camera if you like, as you move round the pages. They play it over the site itself.',
       },
       {
-        art: <ShareLinksArt />,
+        art: <ShareLinksArt host="livesites.app" />,
         href: '/help/collaboration/sharing/',
         group: 'Share and sign off',
         title: 'Editor or view-only links',
@@ -475,7 +459,7 @@ export const LANDING_SECTIONS: LandingSection[] = [
           'Share an Editor link with the people building the site and a view-only link with those who should look, not touch. Anyone with the link joins, no account needed.',
       },
       {
-        art: <ApprovalArt />,
+        art: <ApprovalArt noun="site" />,
         href: '/help/collaboration/sharing/request-approval/',
         group: 'Share and sign off',
         title: 'Ask for approval',
@@ -483,7 +467,7 @@ export const LANDING_SECTIONS: LandingSection[] = [
           'Name the people who should sign the site off before it goes live, with a note and a due day. Each answers Approve or Request Changes, and a badge says where it stands.',
       },
       {
-        art: <SnapshotsArt />,
+        art: <SnapshotsArt edit="Moved the header" />,
         href: '/help/collaboration/snapshots/',
         group: 'Share and sign off',
         title: 'Snapshots and History',
@@ -491,7 +475,7 @@ export const LANDING_SECTIONS: LandingSection[] = [
           'History shows who changed what. Take a named snapshot before a big change and revert the whole site to it in one step if the change goes wrong.',
       },
       {
-        art: <TeamsArt />,
+        art: <TeamsArt items="sites" />,
         href: '/help/collaboration/teams/',
         group: 'Share and sign off',
         title: 'Teams with shared sites',
@@ -540,21 +524,21 @@ export const LANDING_SECTIONS: LandingSection[] = [
     ],
     items: [
       {
-        art: <AskAiArt />,
+        art: <AskAiArt noun="site" />,
         href: '/help/privacy-and-security/data-privacy/#ai-features',
         title: 'Ask AI about the site',
         description:
           'Signed in, open Ask AI and ask in plain words: which pages still say last year’s prices, what the order form asks for. The answer comes from the site’s own words, and each page it names is one press away.',
       },
       {
-        art: <McpArt />,
+        art: <McpArt tool="livesites.create_site" />,
         href: '/help/account-and-data/connect-ai-mcp/',
         title: 'Make sites with your AI tool',
         description:
           'Connect Claude or any MCP client and let it find, read, make and edit your sites for you, on a token you can revoke or keep read-only.',
       },
       {
-        art: <ApiArt />,
+        art: <ApiArt host="livesites.app" items="sites" />,
         href: '/help/developers/api-overview/',
         title: 'A command line and an API',
         description:

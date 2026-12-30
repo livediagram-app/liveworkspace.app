@@ -7,21 +7,14 @@ ledgered in [DEFAULTS.md](DEFAULTS.md) and cited as `Dn`.
 
 Scope, by file:
 
-| File                                                            | Role                                                                                                        |
-| --------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------- |
-| `../packages/element-model/src/data-shapes.ts`                  | `ChecklistItem`, `CHECKLIST_MAX_ITEMS`, `CHECKLIST_MAX_TEXT`, `CHECKLIST_DEFAULT_ITEMS`, `isChecklistShape` |
-| `packages/design/src/shape-factory.ts`                          | Size 240 × 180; seeds the three rows                                                                        |
-| `packages/design/src/validate.ts`                               | Row count, row text and `done` type checks                                                                  |
-| `packages/design/src/element-deltas.ts`                         | The `check` delta, `checklistDeltaFor`, `keepLocalTicks`, `mergeIncomingElement`                            |
-| `packages/design/src/collab-ledger.ts`                          | Wire validation of an incoming `check` delta                                                                |
-| `packages/design/src/svg-render-shapes.ts`                      | `svgChecklistShape`: the headless render                                                                    |
-| `../packages/workbench/src/components/canvas/ChecklistView.tsx` | Canvas card, row buttons, footer count                                                                      |
-| `apps/live/components/canvas/ShapeContentRouter.tsx`            | Routes the kind; `editable = !readOnly && !isLocked`                                                        |
-| `apps/live/app/site/[id]/useEditorState.ts`                     | `toggleChecklistItem`: builds and applies the delta                                                         |
-| `apps/live/hooks/canvas/useDataShapeSetters.ts`                 | `setChecklistItemsSelected`: whole-array row edits                                                          |
-| `apps/live/components/palette/ElementDataSections.tsx`          | The Checklist section (Tools flyout)                                                                        |
-| `apps/live/components/palette/context-menu-data-editors.tsx`    | `ChecklistRowsEditor`                                                                                       |
-| `apps/live/components/palette/tile-defs/element-tiles.tsx`      | Tile `tools:checklist`, section `components`                                                                |
+| File                                           | Role                                                                                                        |
+| ---------------------------------------------- | ----------------------------------------------------------------------------------------------------------- |
+| `../packages/element-model/src/data-shapes.ts` | `ChecklistItem`, `CHECKLIST_MAX_ITEMS`, `CHECKLIST_MAX_TEXT`, `CHECKLIST_DEFAULT_ITEMS`, `isChecklistShape` |
+| `packages/design/src/shape-factory.ts`         | Size 240 × 180; seeds the three rows                                                                        |
+| `packages/design/src/validate.ts`              | Row count, row text and `done` type checks                                                                  |
+| `packages/design/src/element-deltas.ts`        | The `check` delta, `checklistDeltaFor`, `keepLocalTicks`, `mergeIncomingElement`                            |
+| `packages/design/src/collab-ledger.ts`         | Wire validation of an incoming `check` delta                                                                |
+| `packages/design/src/svg-render-shapes.ts`     | `svgChecklistShape`: the headless render                                                                    |
 
 ## Domain and naming
 
@@ -30,7 +23,6 @@ Scope, by file:
 | Checklist    | `ShapeKind` `'checklist'`                             | The to-do card                                      |
 | Row          | `ChecklistItem = { text, done }`                      | One task; no id                                     |
 | Tick         | `ElementDelta` `{ kind: 'check', index, text, done }` | One row's new `done` state, named by index and text |
-| Row edit     | `setChecklistItemsSelected(items)`                    | Whole-array replace: add, remove, retitle           |
 | Footer count | `done/total`                                          | Shown when at least one row is done                 |
 | Accent       | the element's stroke colour                           | Card border, box border, filled box [QE10]          |
 
@@ -42,9 +34,7 @@ list".
 ### Create
 
 `createShape('checklist', x, y)`: 240 × 180 with `CHECKLIST_DEFAULT_ITEMS` (First task, Second task,
-Third task, all unchecked). Telemetry `Added Checklist`. Style memory
-([Quick Style bar](../../008-canvas/quick-style-panel.md)) then dresses it with the colours last
-picked for checklists (`applyStyleMemory`).
+Third task, all unchecked). Telemetry `Added Checklist`.
 
 ### Render
 
@@ -58,7 +48,6 @@ picked for checklists (`applyStyleMemory`).
 
 ### Tick (the `check` delta)
 
-1. A click on a box, or on a row checkbox in the menu, calls `toggleChecklistItem(id, index)`.
 2. Guards, in order: canvas button `disabled` unless `editable` (not read-only, not user-locked,
    tab not locked); handler returns when `editsBlocked` (tab locked, read-only, tab not loaded).
    Neither path checks a locked or hidden layer, and the menu path does not check the element lock
@@ -76,17 +65,6 @@ picked for checklists (`applyStyleMemory`).
 `keepLocalTicks(local, incoming)`: rows come from the peer, `done` from the local copy, matched by
 position and text. `elementChangeIsDeltaOnly` compares rows by text only, so a tick-only change
 sends no whole-element update.
-
-### Row edit
-
-1. `ChecklistRowsEditor` keeps a local draft (`useFollowingDraft`), replaced during render when
-   the element's rows change, so a typed draft survives a re-render with the same rows.
-2. Text inputs (`maxLength` 200, placeholder "Task") commit the whole draft on blur.
-3. `+ Add Row` appends `{ text: '', done: false }`, disabled at 30 rows. `×` removes a row,
-   disabled at one row (`D102`).
-4. `setChecklistItemsSelected` slices to 30 rows and 200 characters each, writes every selected
-   checklist, one undo step, `track('Element', 'Changed', 'Checklist')`.
-5. Double-click on the card does nothing (`isSelfDrawingShape`).
 
 ## Interfaces and contracts
 
@@ -123,7 +101,6 @@ like any field once applied. No migration.
 | E4  | Peer's whole copy lacks a tick       | `keepLocalTicks` keeps ours                                       |
 | E5  | More rows than fit                   | Clipped on the canvas; export draws `floor((h - 24) / 26)` rows   |
 | E6  | Long row text                        | Ellipsis on the canvas; export cuts at the width in 7 px chars    |
-| E7  | Locked layer or user-locked (menu)   | Tick still applies [GE6]                                          |
 | E8  | Exported on dark paper               | Rows in `el.textColor ?? '#1e293b'`, dark on the dark card [GE17] |
 
 ## Security and trust
@@ -135,25 +112,6 @@ validated at the ledger and bounded like the element. Any edit-role participant 
 
 At most 30 rows of at most 200 characters; a tick is one small delta, not a whole element.
 
-## Presentation and UX
-
-Themed card that follows the tab theme; the Quick Style bar's Stroke and Fill rows set
-the accent and the card. Palette: Components category, caption "Checklist",
-blurb "Tickable to-do rows". AI vocabulary includes it with `checklistItems` (max 30 rows).
-
-## Accessibility
-
-- Each canvas box is a `button` with `aria-pressed` and `aria-label` "Mark "text" done" / "not
-  done"; disabled when not editable.
-- Menu rows use native checkboxes labelled "Row n done".
-- Box target 16 px inside a 24 px row; done text at opacity 0.55 and the footer at 0.6 lower
-  contrast against the card and are not contrast-checked (`D99`).
-- No motion.
-
-## Web experience
-
-Canvas-space only (CLS 0). A tick applies locally before the network (INP).
-
 ## Observability
 
 Ticks are deliberately untracked. Row edits track `Changed Checklist`. No log fingerprints; a
@@ -161,19 +119,18 @@ dropped delta (no match) is silent [GE12].
 
 ## Testing
 
-| Rule                                   | Test                                                                                                 | File                                                              |
-| -------------------------------------- | ---------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------- |
-| Guard matches only `checklist`         | checklist matches only its own kind                                                                  | `packages/design/src/data-shapes.test.ts`                         |
-| Bounds                                 | bounds the code block + checklist fields                                                             | `packages/design/src/validate.test.ts`                            |
-| Two ticks on different rows both land  | ticks different checklist rows from two people                                                       | `packages/design/src/element-deltas.test.ts`                      |
-| Row found by text after a move         | finds a checklist row by its text when the rows moved                                                | `packages/design/src/element-deltas.test.ts`                      |
-| Whole-element update keeps ticks       | keeps our ticks and our comments, takes their row edits                                              | `packages/design/src/element-deltas.test.ts`                      |
-| Tick-only change is delta-only         | is true for an answer, a tick or a comment alone                                                     | `packages/design/src/element-deltas.test.ts`                      |
-| Export: rows, strike-through, footer   | renders a checklist as rows with ticked boxes                                                        | `packages/design/src/svg-render.test.ts`                          |
-| Row draft survives, follows the rows   | keeps a typed draft through a re-render with the same rows; follows the element when its rows change | `apps/live/components/palette/context-menu-data-editors.test.tsx` |
-| Starter rows all unchecked, no footer  | none [GE11]                                                                                          |                                                                   |
-| Lock and layer gating of ticks         | none [GE6]                                                                                           |                                                                   |
-| Ticks are not undoable and not tracked | none [GE11]                                                                                          |                                                                   |
+| Rule                                   | Test                                                    | File                                         |
+| -------------------------------------- | ------------------------------------------------------- | -------------------------------------------- |
+| Guard matches only `checklist`         | checklist matches only its own kind                     | `packages/design/src/data-shapes.test.ts`    |
+| Bounds                                 | bounds the code block + checklist fields                | `packages/design/src/validate.test.ts`       |
+| Two ticks on different rows both land  | ticks different checklist rows from two people          | `packages/design/src/element-deltas.test.ts` |
+| Row found by text after a move         | finds a checklist row by its text when the rows moved   | `packages/design/src/element-deltas.test.ts` |
+| Whole-element update keeps ticks       | keeps our ticks and our comments, takes their row edits | `packages/design/src/element-deltas.test.ts` |
+| Tick-only change is delta-only         | is true for an answer, a tick or a comment alone        | `packages/design/src/element-deltas.test.ts` |
+| Export: rows, strike-through, footer   | renders a checklist as rows with ticked boxes           | `packages/design/src/svg-render.test.ts`     |
+| Starter rows all unchecked, no footer  | none [GE11]                                             |                                              |
+| Lock and layer gating of ticks         | none [GE6]                                              |                                              |
+| Ticks are not undoable and not tracked | none [GE11]                                             |                                              |
 
 ## Constants and configuration
 

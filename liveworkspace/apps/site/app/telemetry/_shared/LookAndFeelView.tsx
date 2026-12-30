@@ -26,7 +26,8 @@ export function LookAndFeelView({
   summary: TelemetrySummary;
   active: TelemetryWindowKey;
 }) {
-  const { noun, isNonThemePick } = useTelemetryApp();
+  const { noun, isNonThemePick, canvasStyles } = useTelemetryApp();
+  const hasCanvasStyles = canvasStyles !== false;
   const rows = summary.windows[active].rows;
   const trend = rankTrend(summary, active);
   const templates = rank(rows, (r) => r.category === 'Template' && r.action === 'Used');
@@ -46,7 +47,9 @@ export function LookAndFeelView({
   return (
     <div className="mt-8">
       <p className="text-sm text-slate-500 dark:text-slate-400">
-        Which templates, themes, and canvas styles get used, for{' '}
+        {hasCanvasStyles
+          ? 'Which templates, themes, and canvas styles get used, for'
+          : 'Which templates and themes get used, for'}{' '}
         <span className="font-medium">{windowLabel(active)}</span>, most to least picked.
       </p>
 
@@ -73,16 +76,18 @@ export function LookAndFeelView({
             aliases={THEME_ALIASES}
             emptyLabel="No themes were chosen in this window yet."
           />
-          <RankCard
-            trend={trend}
-            title="Canvas Styles"
-            subtitle="Background patterns picked for the canvas (colour, opacity and scale tweaks are not counted)"
-            category="Canvas"
-            action="Changed"
-            items={canvas}
-            daily={summary.daily}
-            emptyLabel="No canvas-style changes in this window yet."
-          />
+          {hasCanvasStyles ? (
+            <RankCard
+              trend={trend}
+              title="Canvas Styles"
+              subtitle="Background patterns picked for the canvas (colour, opacity and scale tweaks are not counted)"
+              category="Canvas"
+              action="Changed"
+              items={canvas}
+              daily={summary.daily}
+              emptyLabel="No canvas-style changes in this window yet."
+            />
+          ) : null}
         </CardColumns>
       </div>
     </div>

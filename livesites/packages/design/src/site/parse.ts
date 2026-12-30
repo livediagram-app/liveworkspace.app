@@ -7,6 +7,7 @@ import { parseStoredSendTo } from './contact';
 import { parseConcept } from './concept-graphic';
 import { parseAnim, parseHover } from './animation';
 import { footerLines } from './footer-lines';
+import { isRecord } from './is-record';
 import { normaliseHex } from './colour';
 import { bodyFontId, isSiteFont, DEFAULT_SITE_FONT } from './fonts';
 import { SCALE_MAX, SCALE_MIN, BASE_SIZE_MAX, BASE_SIZE_MIN, darkPalette } from './theme';
@@ -24,8 +25,6 @@ import {
   PHONE_LAYOUTS,
   SECTION_KINDS,
   SECTION_SPACINGS,
-  SITE_FOOTER,
-  SITE_HEADER,
   SITE_LIMITS,
   SPACE_TOKENS,
   TEXT_STYLES,
@@ -43,10 +42,9 @@ import {
   type SiteSection,
   type SiteTheme,
   type ThemePalette,
+  isChromeSlot,
 } from './types';
 
-const isRecord = (v: unknown): v is Record<string, unknown> =>
-  typeof v === 'object' && v !== null && !Array.isArray(v);
 const oneOf = <T extends string>(list: readonly T[], v: unknown): T | undefined =>
   typeof v === 'string' && (list as readonly string[]).includes(v) ? (v as T) : undefined;
 const str = (v: unknown, max: number): string | undefined =>
@@ -304,7 +302,7 @@ export function parseSite(v: unknown, fallbackTheme: SiteTheme): Site | undefine
   for (const raw of Array.isArray(v.sections) ? v.sections.slice(0, SITE_LIMITS.sections) : []) {
     if (!isRecord(raw) || !isSiteId(raw.id) || sectionIds.has(raw.id)) continue;
     const pageId = typeof raw.pageId === 'string' ? raw.pageId : '';
-    const chrome = pageId === SITE_HEADER || pageId === SITE_FOOTER;
+    const chrome = isChromeSlot(pageId);
     if (!chrome && !pageIds.has(pageId)) continue;
     // One header and one footer.
     if (chrome && slots.has(pageId)) continue;

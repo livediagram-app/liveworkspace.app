@@ -4,9 +4,10 @@
 // `video:` key (no table of its own), so a publish after the first reads nothing again. One that can't be fetched is
 // left out of the build, its poster shown.
 
-import { fetchPublicBytes, type PublicFetchOptions } from '@liveworkspace/api-kit/public-fetch';
-import { sha256Hex, type VideoAsset } from '@livesites/site-build';
-import { FETCH_TIMEOUT_MS, PICTURE_MAX_BYTES, VIDEOS_MAX } from './constants';
+import type { PublicFetchOptions } from '@liveworkspace/api-kit/public-fetch';
+import type { VideoAsset } from '@livesites/site-build';
+import { VIDEOS_MAX } from './constants';
+import { fetchWebFile, keepSiteFile } from './site-files';
 
 export type VideosResult = { videos: Record<string, VideoAsset>; failed: string[] };
 
@@ -25,21 +26,9 @@ export function sniffVideoType(bytes: Uint8Array): 'video/mp4' | 'video/webm' | 
   return null;
 }
 
-/** An https video, refused past 25 MB (the picture cap), after 15 s, or when it isn't one. Read only through api-kit's
- *  SSRF-safe fetch, as a picture is (pictures.ts). */
-export async function fetchWebVideo(
-  url: string,
-  options: Partial<PublicFetchOptions> = {},
-): Promise<Uint8Array | null> {
-  if (!/^https:\/\//i.test(url)) return null;
-  const got = await fetchPublicBytes(url, {
-    maxBytes: PICTURE_MAX_BYTES,
-    timeoutMs: FETCH_TIMEOUT_MS,
-    headers: { Accept: 'video/mp4,video/webm;q=0.9' },
-    ...options,
-  });
-  return got.ok ? got.bytes : null;
-}
+/** An https video, refused past 25 MB (the picture cap), after 15 s, or when it isn't one. */
+export const fetchWebVideo = (url: string, options?: Partial<PublicFetchOptions>) =>
+  fetchWebFile(url, 'video/mp4,video/webm;q=0.9', options);
 
 type Cached = { address: string; sha: string; content_type: string; bytes: number };
 
@@ -78,12 +67,7 @@ export async function ensureVideos(
       failed.push(address);
       continue;
     }
-    const sha = await sha256Hex(bytes);
-    const key = `sites/${siteId}/media/${sha}`;
-    if (!(await bucket.head(key)))
-      await bucket.put(key, bytes, {
-        httpMetadata: { contentType: type, cacheControl: 'public, max-age=31536000, immutable' },
-      });
+    const sha = await keepSiteFile(bucket, siteId, bytes, type);
     videos[address] = { sha, contentType: type, bytes: bytes.byteLength };
     await db
       .prepare(

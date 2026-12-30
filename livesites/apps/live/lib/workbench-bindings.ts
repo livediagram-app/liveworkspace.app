@@ -4,7 +4,6 @@
 import { configureWorkbench } from '@liveworkspace/workbench/bindings';
 import { apiFetch, apiHeaders, currentBearer, expectOk, expectOkVoid } from './api/core';
 import { ZOOM_MAX } from './canvas';
-import { PANEL_LAYOUT_CHANGED_EVENT } from './panel-layout';
 import { runningStaleBuild } from './server-release';
 import { track } from './telemetry';
 import { helpPathTelemetryId } from '@livesites/help-registry/telemetry';
@@ -16,6 +15,7 @@ import {
   EMPTY_CARD_DISMISSED_KEY,
   FORMAT_CONFIG_KEY,
   OPEN_SETTINGS_EVENT,
+  PANEL_LAYOUT_CHANGED_EVENT,
   PANEL_PRESENCE_EVENT,
   RELOAD_GUARD_KEY,
   SPOTLIGHT_CONFIG_KEY,
