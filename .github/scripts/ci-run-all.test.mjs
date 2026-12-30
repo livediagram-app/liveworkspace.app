@@ -93,6 +93,7 @@ const PLATFORM_ENOUGH = new Set(
     'duplicate-guard',
     'file-size-guard',
     'raw-html-guard',
+    'worker-redirect-guard',
     'old-mcp-host-guard',
     'main-base',
     'drift-report',

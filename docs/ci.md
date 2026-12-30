@@ -522,6 +522,16 @@ There is no baseline: none is left. Tests, e2e specs and CI's own scripts are le
 It reads about 14,400 files in about 1.5 seconds of CPU time (measured 2026-11-09), and its tests run with
 `node --test .github/scripts/*.test.mjs`.
 
+## Fetches Workers can send
+
+No shipped code asks a fetch or a `Request` for `redirect: 'error'`: Cloudflare Workers throw on the value before
+anything is sent, while Node, where the unit tests run, takes it, so the code passes its tests and always fails once
+deployed. The Checks job's **Fetches Workers can send** step (`.github/scripts/worker-redirect-guard.mjs`, also in the
+pre-push hook) reads every tracked non-test source file and names each file and line. It covers every folder, not the
+Workers' alone, since the packages they share run there too, and the platform's Workers have no shared lint config to
+hold a rule. Write `redirect: 'manual'` and treat an answer that is not `ok` as a failure. Its tests run with
+`node --test .github/scripts/*.test.mjs`.
+
 ## Drift report
 
 livehuddle was forked in-tree from livediagram and both carry the meeting kit (Avatar mode, the Spaces,
