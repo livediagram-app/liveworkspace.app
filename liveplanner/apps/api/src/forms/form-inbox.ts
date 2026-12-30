@@ -5,12 +5,15 @@
 //     taken and when the last came, and its public code, which is how the Worker finds the plan a code names
 //     (`GET /app/forms/:code`, `formPlaceOf`);
 //   - how far each reader has seen its responses (`.../seen`), which is the editor's unseen count too.
-// A new link's code is registered before the link is answered (`registerFormInbox`, which throws); everything else
-// is best effort: a push that fails is logged and never fails the request, and the next response or open sends the
-// whole state again.
+// A new link's code is registered before the link is answered (`registerFormInbox`, which throws), and the plan's outbox
+// sends a Form tab's row with its key, tried again until the index takes it (plan-outbox.ts). Everything else is best
+// effort: a push that fails is logged and never fails the request, and the plan's daily upkeep sends each live link again
+// (`reportFormLinks`). Archiving takes the rows, codes included, off the index; the plan owes them again once it is back
+// (plan-room/plan-standing.ts).
 
 import { createFormPlaces } from '@liveworkspace/index-app';
 import type { CollabFormPlace } from '@liveworkspace/index-client';
+import { liveFormLinksOf } from '../db/forms';
 import { indexAppClient } from '../index-service';
 import type { Env, PlanEnv } from '../types';
 
@@ -52,8 +55,8 @@ async function sendForm(env: PlanEnv, projectId: string, tabId: string): Promise
   );
 }
 
-/** A newly published link, on the index before anyone is given its code. Throws when the index refuses or is
- * missing: the caller takes the link back. */
+/** A tab's form on the index, or a throw when the index refuses or is missing: a newly published link, on the index
+ * before anyone is given its code (the caller takes the link back), and the outbox's (its key is tried again). */
 export const registerFormInbox = sendForm;
 
 /** The tab's form as the Inbox lists it, or off the Inbox (and its code with it) when the tab has no live link. */
@@ -64,6 +67,14 @@ export async function pushFormInbox(env: PlanEnv, projectId: string, tabId: stri
   } catch (err) {
     console.warn('[forms] inbox-push-failed', { projectId, err: String(err) });
   }
+}
+
+/** Every live link of the plan, sent again (the daily upkeep): a code the index lost is found again, with no step for
+ * the owner. A row the index holds already is written nowhere. */
+export async function reportFormLinks(env: PlanEnv, projectId: string): Promise<void> {
+  if (!indexAppClient(env)) return;
+  for (const { tab_id } of await liveFormLinksOf(env, projectId))
+    await pushFormInbox(env, projectId, tab_id);
 }
 
 /** The tab's form by its link's code (a response arriving names the code). */

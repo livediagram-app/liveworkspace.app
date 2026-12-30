@@ -9,7 +9,8 @@
 // A thread with more comments than before is `commented`, one turned resolved `comment_resolved`, an action
 // (or open card) with a new assignee `action_assigned`, one turned done
 // `action_done`. Each event's id is made from what it says, so a push sent again records nothing new, and
-// anything dated before the item was made (a copy's threads) is not news. A deleted comment's words leave the
+// anything dated before the item was made (a copy's threads), or past what the event log keeps (an archived item's old
+// threads, pushed again when it is back), is not news. A deleted comment's words leave the
 // event log with it (retractedComments): a thread with fewer comments than it held drops the `commented` events past
 // its count, and one that is gone drops its `commented` and `comment_resolved` events too.
 import { personEventKeys } from './event-key';
@@ -18,6 +19,7 @@ import {
   COLLAB_MAX_ACTIONS,
   COLLAB_MAX_SUGGESTIONS,
   COLLAB_MAX_THREADS,
+  EVENT_RETENTION_MS,
   type App,
   type CollabActionInput,
   type CollabSuggestionInput,
@@ -373,12 +375,13 @@ function collabEvents(
   const { app, itemId, tabId } = item;
   const base = { app, itemId, title: item.title };
   const at = (time: number) => Math.min(time, now);
+  const newsSince = Math.max(item.created_at, now - EVENT_RETENTION_MS);
   const events: BulkEvent[] = [];
   const oldThreads = new Map(heldThreads.map((t) => [t.element_id, t]));
   for (const t of threads) {
     const was = oldThreads.get(t.elementId);
     const before = was?.comment_count ?? 0;
-    if (t.commentCount > before && t.latestAt >= item.created_at) {
+    if (t.commentCount > before && t.latestAt >= newsSince) {
       events.push({
         ...base,
         id: `cm:${itemId}:${tabId}:${t.elementId}:${t.commentCount}`,
@@ -408,7 +411,7 @@ function collabEvents(
   const oldActions = new Map(heldActions.map((a) => [`${a.element_id}\u0000${a.action_id}`, a]));
   for (const a of actions) {
     const was = oldActions.get(`${a.elementId}\u0000${a.actionId}`);
-    if (a.updatedAt < item.created_at) continue;
+    if (a.updatedAt < newsSince) continue;
     const name = a.card?.title ?? a.name;
     if (a.assigneeId && a.status === 'open' && a.assigneeId !== (was?.assignee_id ?? null)) {
       events.push({

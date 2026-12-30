@@ -104,7 +104,8 @@ export type BulkEvent = {
 
 /**
  * Any number of events in one statement, whatever the count, then their audit log's. Sending one
- * again (same id) moves its time on and takes its newest title and detail, so a retry never makes a second event.
+ * again (same id) moves its time on and takes its newest title and detail, so a retry never makes a second event. A
+ * comment's keeps its detail: pushed again for an item back from Archived, its thread would read as all new.
  */
 export function bulkEventStatements(db: Db, events: readonly BulkEvent[]): D1PreparedStatement[] {
   if (events.length === 0) return [];
@@ -132,7 +133,8 @@ export function bulkEventStatements(db: Db, events: readonly BulkEvent[]): D1Pre
          ON CONFLICT (id) DO UPDATE SET
            occurred_at = MAX(events.occurred_at, excluded.occurred_at),
            title = excluded.title,
-           detail = COALESCE(excluded.detail, events.detail),
+           detail = CASE WHEN events.type = 'commented' THEN events.detail
+             ELSE COALESCE(excluded.detail, events.detail) END,
            actor_name = COALESCE(excluded.actor_name, events.actor_name)`,
       )
       .bind(JSON.stringify(rows)),
