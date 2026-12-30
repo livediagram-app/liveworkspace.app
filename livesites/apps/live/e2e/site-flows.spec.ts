@@ -470,11 +470,21 @@ test.describe('a site', () => {
         return frame.x >= sidebar.x + sidebar.width && frame.x + frame.width <= p.x + 1;
       })
       .toBe(true);
-    // Style is a popover beside it, never the panel's: the panel and the card stay joined while it is open.
+    // Style is a popover, never open with the panel: opening it closes the panel and the card stands alone.
     await page.getByRole('button', { name: 'Style', exact: true }).click();
-    await expect(page.getByRole('dialog', { name: 'Style' })).toBeVisible();
-    await expect(card).toHaveAttribute('data-corner-joined', '');
-    // A press on the frame closes Style and keeps the selection's Design.
+    const style = page.getByRole('dialog', { name: 'Style' });
+    await expect(style).toBeVisible();
+    await expect(panel).toHaveCount(0);
+    await expect(card).not.toHaveAttribute('data-corner-joined', '');
+    // It rises from where the cluster came to rest: their right edges line up.
+    await expect
+      .poll(async () => {
+        const s = (await style.boundingBox())!;
+        const c = (await page.locator('[data-zoom-cluster]').boundingBox())!;
+        return Math.abs(s.x + s.width - (c.x + c.width));
+      })
+      .toBeLessThanOrEqual(2);
+    // A press on the frame closes Style and shows that selection's Design.
     await pageRows(page)
       .first()
       .locator('[data-site-frame="desktop"]')

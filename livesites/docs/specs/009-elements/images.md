@@ -174,7 +174,7 @@ The visual tab exporters embed the bitmap so an image / avatar element looks the
 - **SVG** inlines an `<image>` with the data URL (so the downloaded `.svg` stays self-contained), a per-element `clipPath` for the corner radius (a `full`-radius avatar clamps to a circle), and `preserveAspectRatio` mapping `objectFit` (`cover` → `slice`, `contain` → `meet`), over a white backing rect that matches the on-screen white background.
 - **PNG / PDF** `ctx.drawImage` the decoded bitmap into the same rounded, clipped box (data URLs are same-origin, so the canvas isn't tainted and the PDF's `getImageData` read still works).
 
-The decision is centralized in `describeBoxedExport` (`packages/design/src/svg-render-describe.ts`, re-exported through `svg-render.ts`), which carries `href` / `objectFit` / `radius` on the image `ExportShape` and takes an optional `resolveImageHref` resolver. A missing / failed image (or any caller that supplies no resolver) keeps the placeholder, so the snapshot degrades gracefully per-image.
+The decision is centralized in `describeBoxedExport` (`../packages/design-model/src/svg-render-describe.ts`, re-exported through `svg-render.ts`), which carries `href` / `objectFit` / `radius` on the image `ExportShape` and takes an optional `resolveImageHref` resolver. A missing / failed image (or any caller that supplies no resolver) keeps the placeholder, so the snapshot degrades gracefully per-image.
 
 An image's alt text goes with it into the PDF: the picture is a tagged Figure whose `/Alt` is the alt text, read by a screen reader where the picture stands; a picture with no alt text is decoration a screen reader skips ([Vector PDF](../../../../liveworkspace/docs/specs/013-export/vector-pdf.md) "Tags").
 

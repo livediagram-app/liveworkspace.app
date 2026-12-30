@@ -261,7 +261,7 @@ label convention), the active preset highlighted. Picking one writes
 'IconSize')`).
 
 **Exports and headless renders draw the same art.** The shared SVG renderer
-(`packages/design/src/svg-render.ts`) takes an injected `resolveIconArt`
+(`../packages/design-model/src/svg-render.ts`) takes an injected `resolveIconArt`
 resolver; with it, a `shape: 'icon'` element exports its real glyph: a
 Technology mark as its self-coloured tile (its glyph stroke set from the size
 preset by `techGlyphStrokeUnits`, exactly as on the canvas), a line-art icon stroke-tinted, each

@@ -328,20 +328,20 @@ per command letter.
 
 ## Testing
 
-| Rule                                                         | Test                                                    |
-| ------------------------------------------------------------ | ------------------------------------------------------- |
-| resolve order, unknown values, Professional fallbacks, font  | `packages/design/src/finish.test.ts`                    |
-| determinism, seeds differ, outlines, hatching bounds/caps    | `../packages/element-model/src/sketch.test.ts`          |
-| budgets                                                      | `packages/design/src/sketch.perf.test.ts`               |
-| export draws sketch strokes / hatching / Professional radius | `packages/design/src/svg-render-finish.test.ts`         |
-| backdrops: what sits on a shape, order, finish, speed        | `../packages/element-model/src/sketch-backdrop.test.ts` |
-| Participant cannot write `finish`                            | `packages/design/src/participant-content.leak.test.ts`  |
-| which elements split their face                              | `packages/design/src/finish.test.ts`                    |
-| Marker: finish rules, font, widths, icon weight, sticky      | `packages/design/src/finish.test.ts`                    |
-| Marker: strokes, layers, gestures, pins, trim, heads, rows   | `../packages/element-model/src/marker.test.ts`          |
-| Marker: budgets                                              | `packages/design/src/marker.perf.test.ts`               |
-| one door to both pens; Marker in the export; backdrops       | `packages/design/src/hand-drawn.test.ts`                |
-| export split, body placement, tab window frame, defs, fonts  | `packages/design/src/svg-render-sketch.test.ts`         |
+| Rule                                                         | Test                                                            |
+| ------------------------------------------------------------ | --------------------------------------------------------------- |
+| resolve order, unknown values, Professional fallbacks, font  | `../packages/design-model/src/finish.test.ts`                   |
+| determinism, seeds differ, outlines, hatching bounds/caps    | `../packages/element-model/src/sketch.test.ts`                  |
+| budgets                                                      | `../packages/document-model/src/sketch.perf.test.ts`            |
+| export draws sketch strokes / hatching / Professional radius | `../packages/design-model/src/svg-render-finish.test.ts`        |
+| backdrops: what sits on a shape, order, finish, speed        | `../packages/element-model/src/sketch-backdrop.test.ts`         |
+| Participant cannot write `finish`                            | `../packages/design-model/src/participant-content.leak.test.ts` |
+| which elements split their face                              | `../packages/design-model/src/finish.test.ts`                   |
+| Marker: finish rules, font, widths, icon weight, sticky      | `../packages/design-model/src/finish.test.ts`                   |
+| Marker: strokes, layers, gestures, pins, trim, heads, rows   | `../packages/element-model/src/marker.test.ts`                  |
+| Marker: budgets                                              | `../packages/design-model/src/marker.perf.test.ts`              |
+| one door to both pens; Marker in the export; backdrops       | `../packages/design-model/src/hand-drawn.test.ts`               |
+| export split, body placement, tab window frame, defs, fonts  | `../packages/design-model/src/svg-render-sketch.test.ts`        |
 
 ## Constants and configuration
 

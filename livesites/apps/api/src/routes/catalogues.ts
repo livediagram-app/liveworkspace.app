@@ -2,13 +2,10 @@
 // template as its site, and icon search. Pure functions over bundled data; no identity, GET
 // only, cached five minutes; each answer logs `[catalogues] <segment> <status>`.
 
-import {
-  NO_ELEMENTS_WORDS,
-  type IconSearchResponse,
-  type TemplateCatalogueResponse,
-} from '@livesites/api-schema';
+import { NO_ELEMENTS_WORDS, type TemplateCatalogueResponse } from '@livesites/api-schema';
 import { siteView } from '@livesites/site-views';
-import { ICON_QUERY_MAX, ICON_SEARCH_MAX_LIMIT, searchIcons } from '@liveworkspace/icons/search';
+import { CATALOGUE_CACHE_CONTROL } from '@liveworkspace/api-kit/catalogues-route';
+import { createIconSearch } from '@liveworkspace/api-kit/icon-search-route';
 import {
   BLANK_SITE_ID,
   siteOfStart,
@@ -18,9 +15,6 @@ import {
 } from '@livesites/templates/site';
 import { elementsRetired, json, methodNotAllowed, notFound, textPlain } from '../responses';
 import type { RouteContext } from './context';
-
-export const CATALOGUE_CACHE_CONTROL = 'public, max-age=300';
-export const ICON_SEARCH_DEFAULT_LIMIT = 20;
 
 const cached = { 'Cache-Control': CATALOGUE_CACHE_CONTROL };
 
@@ -70,23 +64,7 @@ function templates(ctx: RouteContext): Response {
   return textPlain(view.text, { headers: cached });
 }
 
-function icons(ctx: RouteContext): Response {
-  if (ctx.segments.length !== 2) return notFound();
-  const query = ctx.url.searchParams.get('query') ?? '';
-  const rawLimit = ctx.url.searchParams.get('limit');
-  const limit = rawLimit === null ? ICON_SEARCH_DEFAULT_LIMIT : Number(rawLimit);
-  if (query.length < 1 || query.length > ICON_QUERY_MAX)
-    return json(
-      { error: 'invalid_value', message: `query is 1 to ${ICON_QUERY_MAX} characters` },
-      { status: 400 },
-    );
-  if (!Number.isInteger(limit) || limit < 1 || limit > ICON_SEARCH_MAX_LIMIT)
-    return json(
-      { error: 'invalid_value', message: `limit is 1 to ${ICON_SEARCH_MAX_LIMIT}` },
-      { status: 400 },
-    );
-  return json(searchIcons(query, limit) satisfies IconSearchResponse, { headers: cached });
-}
+const icons = createIconSearch({ json, notFound });
 
 export function handleCatalogues(ctx: RouteContext): Response {
   const segment = ctx.segments[1]!;

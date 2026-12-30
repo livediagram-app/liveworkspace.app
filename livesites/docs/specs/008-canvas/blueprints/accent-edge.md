@@ -2,11 +2,11 @@
 
 Derived from [Accent edge](../accent-edge.md). Defaults in [DEFAULTS.md](DEFAULTS.md) as `Dn`.
 
-| File                                           | Role                                                                |
-| ---------------------------------------------- | ------------------------------------------------------------------- |
-| `../packages/element-model/src/accent-edge.ts` | Vocabulary, `supportsAccentEdge`, geometry, colour, `svgAccentEdge` |
-| `packages/design/src/element-types.ts`         | `accentEdge`, `accentEdgeColor` on `ShapeElement`                   |
-| `packages/design/src/svg-render-boxed.ts`      | Appends `svgAccentEdge` after the box, before the face and label    |
+| File                                               | Role                                                                |
+| -------------------------------------------------- | ------------------------------------------------------------------- |
+| `../packages/element-model/src/accent-edge.ts`     | Vocabulary, `supportsAccentEdge`, geometry, colour, `svgAccentEdge` |
+| `packages/design/src/element-types.ts`             | `accentEdge`, `accentEdgeColor` on `ShapeElement`                   |
+| `../packages/design-model/src/svg-render-boxed.ts` | Appends `svgAccentEdge` after the box, before the face and label    |
 
 ## Domain and naming
 
@@ -79,11 +79,11 @@ Nothing is drawn for an element without one.
 
 ## Testing
 
-| Rule                                     | Test file                                    |
-| ---------------------------------------- | -------------------------------------------- |
-| Supported kinds, resolution, E1, E2      | `packages/design/src/accent-edge.test.ts`    |
-| Thickness clamp and rects per edge       | same                                         |
-| Export draws a clipped bar in the colour | same (`svgAccentEdge`), `svg-render.test.ts` |
+| Rule                                     | Test file                                          |
+| ---------------------------------------- | -------------------------------------------------- |
+| Supported kinds, resolution, E1, E2      | `../packages/design-model/src/accent-edge.test.ts` |
+| Thickness clamp and rects per edge       | same                                               |
+| Export draws a clipped bar in the colour | same (`svgAccentEdge`), `svg-render.test.ts`       |
 
 ## Constants and configuration
 

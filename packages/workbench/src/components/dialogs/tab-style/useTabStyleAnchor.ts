@@ -5,7 +5,7 @@
 // rising from the cluster's Theme & canvas button (its bottom just above the button, its right edge on the cluster's,
 // keeping as much of the work as it can in view, and growing no higher than just under the top chrome). Null with neither on screen, or on a phone (below 640 px), where it
 // stays a dialog.
-import { use, useState } from 'react';
+import { use, useLayoutEffect, useState } from 'react';
 import { browser } from 'react-dom';
 
 /** The gap between the popover and what it hangs from. */
@@ -44,7 +44,7 @@ function chromeCeiling(bottom: number): number {
   return Math.max(TOP_MIN_PX, ceiling);
 }
 
-/** Where the popover sits now, read once: nothing it hangs from moves while it is open. */
+/** Where the popover sits now: nothing it hangs from moves once it is open. */
 export function tabStyleAnchor(opener?: () => Element | null): TabStyleAnchor | null {
   if (window.innerWidth < PHONE_MAX_PX) return null;
   const from = opener?.()?.getBoundingClientRect();
@@ -77,6 +77,14 @@ export function tabStyleAnchor(opener?: () => Element | null): TabStyleAnchor | 
 /** The popover's place as the dialog opens, in the browser only (use(browser())). */
 export function useTabStyleAnchor(opener?: () => Element | null): TabStyleAnchor | null {
   use(browser());
-  const [anchor] = useState(() => tabStyleAnchor(opener));
+  const [anchor, setAnchor] = useState(() => tabStyleAnchor(opener));
+  // Again before the first paint: what opened it may have moved the button in the same render (livesites' cluster
+  // takes the room of the sidebar that Style closes), which the read above came too early for.
+  const [readOpener] = useState(() => opener);
+  useLayoutEffect(() => {
+    const rest = tabStyleAnchor(readOpener);
+    // oxlint-disable-next-line react/set-state-in-effect -- measured off the button once the render that moved it lands
+    setAnchor((was) => (JSON.stringify(was) === JSON.stringify(rest) ? was : rest));
+  }, [readOpener]);
   return anchor;
 }

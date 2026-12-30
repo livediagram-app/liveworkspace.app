@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { ArrowElement, Element, ShapeElement } from './index';
-import { remapElementRefs, remapTabLinks } from './duplicate';
+import { remapTabLinks } from '@liveworkspace/model-core/id-remap';
+import { remapElementRefs } from './duplicate';
 
 const shape = (id: string, extra: Partial<ShapeElement> = {}): ShapeElement =>
   ({

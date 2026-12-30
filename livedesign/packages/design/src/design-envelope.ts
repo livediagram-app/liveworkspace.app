@@ -10,7 +10,8 @@
 
 import type { DesignComponent } from './components';
 import { isValidDesignComponent } from './component-validate';
-import { remapComponentTabLinks, remapTabLinks } from './duplicate';
+import { remapComponentTabLinks } from '@liveworkspace/design-model/components';
+import { remapTabLinks } from '@liveworkspace/model-core/id-remap';
 import type { Tab } from './index';
 
 export const DESIGN_ENVELOPE_KIND = 'livedesign.design';

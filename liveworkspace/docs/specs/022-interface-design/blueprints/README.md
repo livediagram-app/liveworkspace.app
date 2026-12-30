@@ -8,6 +8,8 @@ Follow the references below only as needed; never upfront.
   hero headers' centre-piece offsets and the guard that fails a hand-typed close
 - ./error-words.md - when implementing error words: the shared helper in `@liveworkspace/ui/error-words`, where each
   package's fallback takes it, the retry rules and the tests that hold them
+- ./linked-text.md - when implementing links in written text: `linkedTextParts` and `webAddress`, `LinkedText`, who draws
+  through it, and the tests that hold it
 - ./tab-bar-touch-targets.md - when implementing the tab bar's touch targets: `touch-target-foot`, the menu button's
   shared class and slot, the presence stack's touch target, the chrome cluster's touch gap and the tests that hold them
 - ./undo-not-confirm.md - when implementing Undo instead of a confirm: `useUndoableAction`, `revertStep`, the open

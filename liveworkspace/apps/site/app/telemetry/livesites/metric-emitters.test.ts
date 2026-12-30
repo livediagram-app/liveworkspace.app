@@ -7,7 +7,9 @@ import { isValidTelemetryEvent, PALETTE_TELEMETRY_TYPES } from '@livesites/api-s
 import {
   platformEmitters,
   sharedClientEmitters,
+  sharedAgentEmitters,
   sharedSiteEmitters,
+  SHARED_MCP_EMITTER,
   helpEditionEmitters,
 } from '../platform-emitters';
 import { RECOVERY_TYPES } from '../_shared/ExceptionsView';
@@ -71,6 +73,8 @@ const EMITS = [
   }),
   // Every app's help-centre views, votes and searches, sent by the shared help site.
   ...sharedSiteEmitters(),
+  // The shared CLI run and MCP api client, which this app's CLI and MCP bind.
+  ...sharedAgentEmitters(),
   // This app's edition of the one help centre (Repair this Browser).
   ...helpEditionEmitters('livesites'),
 ];
@@ -148,7 +152,7 @@ describe('the emitter scan', () => {
     expect(has('Help', 'Unhelpful', COMPUTED as never)).toBe(true);
     expect(has('Session', 'SignedUp', null)).toBe(true); // reportServerEvent(env, ...), const action
     expect(has('Email', 'Sent', COMPUTED as never)).toBe(true);
-    expect(KNOWN.some((e) => e.category === 'Error' && e.path.startsWith('apps/mcp/'))).toBe(true);
+    expect(KNOWN.some((e) => e.category === 'Error' && e.path === SHARED_MCP_EMITTER)).toBe(true);
     expect(KNOWN.some((e) => e.category === 'Error' && e.path === 'apps/api/src/index.ts')).toBe(
       true,
     );

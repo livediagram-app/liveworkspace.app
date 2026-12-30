@@ -10,7 +10,7 @@ import {
   textPresetOf,
   type TextPreset as SharedTextPreset,
 } from '@liveworkspace/element-model/text-presets';
-import { createText } from './factories';
+import { createText } from '@liveworkspace/design-model/factories';
 import type { Element, TextElement } from './index';
 
 export { NEW_TEXT_ALIGN } from '@liveworkspace/element-model/text-presets';

@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import { autoLayoutElements } from '@liveworkspace/element-model/auto-layout';
-import { createShape, createPinnedArrow } from './factories';
+import { createShape, createPinnedArrow } from '@liveworkspace/design-model/factories';
 import type { ArrowElement, BoxedElement, Element, ShapeElement } from './index';
 
 // Same fixtures as auto-layout.test.ts: explicit ids + messy geometry so the

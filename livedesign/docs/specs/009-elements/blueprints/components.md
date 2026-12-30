@@ -20,7 +20,7 @@ Derived from [Components](../components.md). Defaults in [DEFAULTS.md](DEFAULTS.
 | `apps/api/src/component-redact.ts`                              | A main as a reader may see it (Community, comment author ids)                             |
 | `apps/api/src/design-room/design-content.ts`                    | A copy carries the library (`DesignCopy.components`)                                      |
 | `packages/design/src/design-envelope.ts`                        | The Drive file carries the library (`design.components`)                                  |
-| `packages/design/src/participant-content.ts`                    | A Participant never adds, changes or takes on an instance or component field              |
+| `../packages/design-model/src/participant-content.ts`           | A Participant never adds, changes or takes on an instance or component field              |
 | `apps/api/src/thumbnail.ts`                                     | Expands instances with the stored library before drawing                                  |
 | `apps/live/lib/component-registry.ts`                           | The editor's library for the export renderers (`currentComponent`)                        |
 | `apps/live/app/design/[id]/useComponentLibrary.ts`              | Load, apply ops, save (PUT / PATCH), offline, refetch on an unknown id                    |
@@ -336,28 +336,28 @@ CREATE INDEX IF NOT EXISTS component_refs_component ON component_refs (component
 
 ## Testing
 
-| Rule                                                    | Test                                                          |
-| ------------------------------------------------------- | ------------------------------------------------------------- |
-| Resolve scales, re-ids, applies overrides               | `packages/design/src/component-resolve.test.ts`               |
-| Expand keeps anchors, drops sessions, draws missing     | `component-resolve.test.ts`                                   |
-| Make: frame, arrows, refusals, instance placement       | `component-make.test.ts`                                      |
-| Detach: fresh ids, overrides baked, arrows freed        | `component-make.test.ts`                                      |
-| Session start / stamp / derive / finish                 | `component-session.test.ts`                                   |
-| Only the opening screen derives live; Done derives once | `useComponentActions.test.tsx`, `InstanceFace.test.tsx`       |
-| Patch apply and diff                                    | `component-patch.test.ts`                                     |
-| Validation of mains, patches and instance fields        | `component-validate.test.ts`                                  |
-| Linear expand on 30 screens                             | `components.perf.test.ts`                                     |
-| Routes: roles, scope, caps, merge per element, op sent  | `apps/api/src/routes/component-routes.test.ts`                |
-| Refs kept on tab writes; copy carries the library       | `apps/api/src/db/components.test.ts`                          |
-| Shared tab carries mains, later wins                    | `design-room/component-share.test.ts`, `design-room-store`    |
-| Room sequences the op; scope filters it                 | `apps/api/src/design-room.test.ts`, `room-scope.test.ts`      |
-| Participant never touches a component                   | `packages/design/src/participant-content.leak.test.ts`        |
-| Thumbnail and tab render draw instances                 | `apps/api/src/thumbnail.test.ts`, `tab-render-route.test.ts`  |
-| Drive file carries the library                          | `design-envelope.test.ts`, `routes/internal-file.test.ts`     |
-| Exports expand instances                                | `apps/live/lib/export-tab.test.ts`                            |
-| Canvas face draws the main, missing and loading states  | `apps/live/components/canvas/component/InstanceFace.test.tsx` |
-| Menu section: overrides, detach, roles                  | `apps/live/components/palette/ComponentMenuSection.test.tsx`  |
-| Agents read and write instances                         | `packages/design-views`, `packages/agent-verbs` tests         |
+| Rule                                                    | Test                                                            |
+| ------------------------------------------------------- | --------------------------------------------------------------- |
+| Resolve scales, re-ids, applies overrides               | `packages/design/src/component-resolve.test.ts`                 |
+| Expand keeps anchors, drops sessions, draws missing     | `component-resolve.test.ts`                                     |
+| Make: frame, arrows, refusals, instance placement       | `component-make.test.ts`                                        |
+| Detach: fresh ids, overrides baked, arrows freed        | `component-make.test.ts`                                        |
+| Session start / stamp / derive / finish                 | `component-session.test.ts`                                     |
+| Only the opening screen derives live; Done derives once | `useComponentActions.test.tsx`, `InstanceFace.test.tsx`         |
+| Patch apply and diff                                    | `component-patch.test.ts`                                       |
+| Validation of mains, patches and instance fields        | `component-validate.test.ts`                                    |
+| Linear expand on 30 screens                             | `components.perf.test.ts`                                       |
+| Routes: roles, scope, caps, merge per element, op sent  | `apps/api/src/routes/component-routes.test.ts`                  |
+| Refs kept on tab writes; copy carries the library       | `apps/api/src/db/components.test.ts`                            |
+| Shared tab carries mains, later wins                    | `design-room/component-share.test.ts`, `design-room-store`      |
+| Room sequences the op; scope filters it                 | `apps/api/src/design-room.test.ts`, `room-scope.test.ts`        |
+| Participant never touches a component                   | `../packages/design-model/src/participant-content.leak.test.ts` |
+| Thumbnail and tab render draw instances                 | `apps/api/src/thumbnail.test.ts`, `tab-render-route.test.ts`    |
+| Drive file carries the library                          | `design-envelope.test.ts`, `routes/internal-file.test.ts`       |
+| Exports expand instances                                | `apps/live/lib/export-tab.test.ts`                              |
+| Canvas face draws the main, missing and loading states  | `apps/live/components/canvas/component/InstanceFace.test.tsx`   |
+| Menu section: overrides, detach, roles                  | `apps/live/components/palette/ComponentMenuSection.test.tsx`    |
+| Agents read and write instances                         | `packages/design-views`, `packages/agent-verbs` tests           |
 
 ## Constants and configuration
 

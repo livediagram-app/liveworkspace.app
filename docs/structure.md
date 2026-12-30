@@ -34,6 +34,7 @@ liveworkspace/                 git root, one pnpm workspace, one lockfile, one t
 │  ├─ comparisons              every app's comparison pages, built once; each app's marketing hosts its own
 │  ├─ data-export              Download Your Data's contract: limits, export keys and states, the link's message, the doors' paths
 │  ├─ diagram-lint             the numbers, line formats and ring test livediagram's and livedocuments' diagram lint judge by, and the fixes livedocuments' and liveknowledge's findings end with (`pages-fixes`); and, whole, the lint of the shared document elements (`document`)
+│  ├─ design-model             the model livedesign and livesites share: the element union (generic over the product's item link), its factories, components, layers, validation, stored-data repairs, realtime ops, wireframe devices, page backgrounds and SVG export; each product's design package re-exports it with its pages and its own fields
 │  ├─ document-model           the model livedocuments and liveknowledge share: the element union, its factories, themes, layers, validation, stored-data repairs, realtime ops and SVG export; each product's document package re-exports it with its pages and its own fields
 │  ├─ document-views           the agent views of a document that read no element union (budgets, elision, fields), for livediagram and livedocuments; the views' names and JSON forms (`tab-views`); and, whole, the views of the shared document elements (`document`)
 │  ├─ drive                    the Drive mirror's contract: cadence, formats, the plan, wire shapes, backoff, and the in-memory Google (Drive v3 and OAuth) its tests and the mirror's run against (`fake-google`)
@@ -366,6 +367,15 @@ Each step is its own PR, and both products build and pass their tests after ever
      `pagesOf`, because the two products read a stored page differently (flashcards and page designs against the
      continuous page), and with it the article layout, page edits, decks and page inks; the stored field lists; and
      automations.
+   - `design`, the union slice: `@liveworkspace/design-model` (`packages/design-model`) holds what livedesign's and
+     livesites' design packages share, the element union itself included: about 70 modules and 133 tests, each once.
+     Their unions differed in one field, the link to another item (`designId` or `siteId`, stored and published), so
+     the shared types take that link as a parameter and shared code that hands elements back is generic over them
+     ([architecture.md](../liveworkspace/docs/specs/002-architecture/architecture.md#the-shared-design-model)). Page
+     code takes the product's parser, sizes and frame (`pagesReader`, `layOutPagesBy`, `pageExportFrame`). Still in
+     each product: which pages it has and how a stored one is read, its file format, its automations; in livedesign
+     what only it uses (logo, photo and 3D model pages, Bulk Create, Inspect, what the toolbar offers), in livesites
+     its site model.
    - Still in each product's model package: everything typed on its element union (`Element`, `ShapeElement`,
      `ArrowElement`, `BoxedElement`, `Tab`), which differs per product. That is most of the identical code
      (about 130 more files that read the same in all four, from arrow paths to the SVG renderer), because they
@@ -767,6 +777,8 @@ Each step is its own PR, and both products build and pass their tests after ever
      `mcp-kit`: the tools' api client and telemetry (`createProductApi`), the preview's emoji and the freehand packer.
      To `api-schema`: the workbench messages (`createWorkbenchMessageParser`, each product its name, its item's word and
      the messages only it has). To `element-model`: a drag's preview on the wire (`drag-preview`, `drag-preview-ride`).
+     livesites binds both slices too: its CLI keeps no read copies (`readCopies` answers none) and refuses the commands
+     a site no longer has in their own words (`RETIRED_VERBS`, an option of `createRoute`).
 
 6. **Avatar mode out of livediagram's editor**, so a second product (livehuddle) can walk the same characters.
    `@liveworkspace/avatar` (`packages/avatar` then) held the parts of Avatar mode that read no element union: the sprite

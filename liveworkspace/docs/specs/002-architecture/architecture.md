@@ -397,6 +397,29 @@ document itself is one package, `@liveworkspace/document-model`, above the share
 - Each product's document package re-exports the whole model from its index, its own names taking the place of the
   shared ones they bind.
 
+### The shared design model
+
+livedesign and livesites (forked from it) store the same kinds of element on the same kinds of page, a union of its
+own beside the document one: it has paths, annotations, frames and component instances, and no articles, maps or
+quotes. What the two share is one package, `@liveworkspace/design-model`, above the shared element model:
+
+- **One union, generic over an item link.** An element's link can point at another item of the product's own (a design,
+  a site), and that link is part of each product's stored data and published API schema. So the element types take the
+  link as a parameter, each product binds its own once (`element-types`), and its elements keep their exact type.
+  Shared code that builds elements returns ones with no item link, and shared code that hands elements back is generic
+  over them, so neither product casts.
+- **It holds** the element types, the arrow, the components, the factories, layers, validation, stored-data repairs,
+  realtime ops, comments, what a Participant may change, the wireframe devices and their frames, page backgrounds,
+  inks and theme fills, and the SVG export.
+- **What a page is stays the product's.** livedesign has logo, wireframe, photo and 3D model pages, livesites only
+  wireframe ones, and a stored page of any other kind reads as one with no kind yet. So the page parser, its sizes, the
+  merge of a save and what a tab holds beside its elements (photos and models, or the site) are each product's, and the
+  shared code reads a page by the fields every page has.
+- **Bindings, never a question,** as in the document model (`createStoredTabMigration`, `createSvgRender`,
+  `createLinkMigration`, `createPageThemeFollow`).
+- **Only what both use.** What livedesign alone needs of a module (what the toolbar offers, the logo and photo pages,
+  the component library's edits) stays in livedesign, in the file that re-exports the shared part.
+
 ## Adding an app
 
 An app joins by registering its OAuth client and API resource with accounts

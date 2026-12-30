@@ -15,8 +15,8 @@ import {
   keptAnimation,
   type Element,
 } from './index';
-import { createSticky, createText } from './factories';
-import { createShape } from './shape-factory';
+import { createSticky, createText } from '@liveworkspace/design-model/factories';
+import { createShape } from '@liveworkspace/design-model/shape-factory';
 
 // Minimal stand-ins for the element types without a factory here.
 const of = (type: string, extra: object = {}) =>

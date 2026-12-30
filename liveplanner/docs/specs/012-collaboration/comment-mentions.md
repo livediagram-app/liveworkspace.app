@@ -74,6 +74,10 @@ is drawn as a **chip**: semibold, in the accent, on a soft accent tint. An
 `@word` that matches no mention is plain text. The export draws the text as
 written.
 
+A web address in a comment is a link beside the chips, by the one rule every app shares
+([Links in written text](../../../../liveworkspace/docs/specs/022-interface-design/linked-text.md)). An `@handle` inside
+an address is part of the address.
+
 **A Viewer reads no ids.** Someone who only views the plan (a link visitor, or an agent or a script acting for one,
 included) reads each mention by its `name` and `handle`, its `userId` and `memberId` reading `hidden` unless they are
 the Viewer's own, so the chip draws the same ([Share roles](../013-workspace/share-roles.md) "Ids a Viewer sees").

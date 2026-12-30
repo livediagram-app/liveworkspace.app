@@ -12,6 +12,7 @@ import {
 } from '@liveplanner/agent-verbs';
 import { PROJECT_FORMAT } from '@liveplanner/api-schema';
 import type { Tab } from '@liveplanner/project';
+import { fileReadCopies } from '@liveworkspace/cli-kit/app/read-copies';
 import { createRun } from '@liveworkspace/cli-kit/app/run';
 import type { CliIo } from '@liveworkspace/cli-kit/io';
 import { exportAll, type ExportInput } from './commands/export';
@@ -44,6 +45,7 @@ export const run = createRun<CliIo, Tab>({
     const file = await pullFileOf(io, input);
     return file ? { output: pullFileView(verb, input as ViewInput, file, io.now(), log) } : null;
   },
+  readCopies: fileReadCopies,
   prepare: async () => null,
   commands: {
     'tab.render': async ({ io, ctx }, input) => {

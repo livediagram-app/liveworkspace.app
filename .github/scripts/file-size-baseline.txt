@@ -3,7 +3,6 @@
 # it may only shrink (docs/ci.md "File size").
 livedesign/apps/api/src/openapi/manifest.ts
 livedesign/apps/live/components/dialogs/settings/settings-catalogue.ts
-livedesign/packages/design/src/element-types.ts
 livedesign/packages/template-previews/src/template-preview-flows.tsx
 livediagram/apps/api/src/openapi/manifest.ts
 livediagram/apps/editor/components/dialogs/settings/settings-catalogue.ts
@@ -28,7 +27,6 @@ liveplanner/packages/project/src/element-types.ts
 liveplanner/packages/templates/src/plan-template-catalogue.ts
 liveplanner/packages/templates/src/plan-template-seed-data.ts
 livesites/apps/api/src/openapi/manifest.ts
-livesites/packages/design/src/element-types.ts
 liveworkspace/apps/help/editions/livedesign/lib/featureIcons.tsx
 liveworkspace/apps/help/editions/livediagram/lib/featureIcons.tsx
 liveworkspace/apps/help/editions/livedocuments/lib/featureIcons.tsx

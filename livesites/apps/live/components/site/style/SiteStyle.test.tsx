@@ -213,6 +213,31 @@ describe('Style', () => {
     for (const id of ['undo', 't', 'frame']) document.getElementById(id)!.parentElement!.remove();
   });
 
+  it('takes the focus as it opens, and gives it to the Style button as it closes, whatever opened it', () => {
+    document.body.insertAdjacentHTML(
+      'beforeend',
+      '<button id="style" data-tour-id="canvas-theme">Style</button><input id="search" />',
+    );
+    const button = document.getElementById('style')!;
+    // Opened from a field that has gone by the time it closes, as the search's has.
+    const search = document.getElementById('search')!;
+    search.focus();
+    const { unmount } = render(<SiteStyle />);
+    expect(popover().contains(document.activeElement)).toBe(true);
+    search.remove();
+    unmount();
+    expect(document.activeElement).toBe(button);
+    // Never from somewhere the person has since gone.
+    const again = render(<SiteStyle />);
+    const other = document.createElement('input');
+    document.body.append(other);
+    other.focus();
+    again.unmount();
+    expect(document.activeElement).toBe(other);
+    button.remove();
+    other.remove();
+  });
+
   it.each([
     ['Type', 'type', 'Type'],
     ['Colours', 'colours', 'Colours'],

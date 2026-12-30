@@ -243,27 +243,27 @@ Picks are reported by each surface's own write path (`track('Element', 'Changed'
 
 ## Testing
 
-| Rule                                                                      | Test                                                                                                                          |
-| ------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------- |
-| ten standard colours, both tones, readable                                | `../packages/element-model/src/standard-colours.test.ts`                                                                      |
-| Grey is a stock colour, not hued                                          | `../packages/element-model/src/pen-colours.test.ts`                                                                           |
-| one Tab stop, arrows wrap, Home/End                                       | `apps/live/components/colour/ColourPicker.test.tsx`                                                                           |
-| pick, custom Use, value matching, yours cap                               | `ColourPicker.test.tsx`                                                                                                       |
-| preview and revert                                                        | `ColourPicker.test.tsx`                                                                                                       |
-| skins open, pick closes, Escape refocuses                                 | `ColourSkins.test.tsx`                                                                                                        |
-| custom colours kept and listed                                            | `../packages/element-model/src/custom-colours.test.ts`, `apps/live/lib/design-colours.test.ts`                                |
-| no new pickers: no colour well, editor only in the picker                 | `apps/live/components/colour/one-picker.test.ts`                                                                              |
-| element menu rows                                                         | `components/palette/context-menu-input-rows.test.tsx`                                                                         |
-| Quick Style rows, More colours, keys                                      | `components/canvas/QuickStyleBar.test.tsx`, `quick-style-rows.test.tsx`, `hooks/canvas/useQuickStyle.test.tsx`                |
-| page background                                                           | `page-background-section.test.tsx`                                                                                            |
-| laser and colour wells                                                    | `LaserColourRow.test.tsx`, `../packages/workbench/src/lib/laser-config.test.ts`, `components/palette/colour-wells.test.tsx`   |
-| ratios, large text, shade keeps hue and passes, cells, the judge          | `../packages/element-model/src/text-contrast.test.ts`, `text-contrast-judge.test.ts`, `text-contrast-probe.test.ts`           |
-| this model's grounds: pages, gradients, pictures skipped                  | `packages/design/src/text-contrast.test.ts`, `apps/live/lib/text-contrast-probe.test.ts`, `hooks/ui/useTextContrast.test.tsx` |
-| row height kept, reads line, wording, several grounds, the row arrived at | `../packages/workbench/src/components/colour/ContrastHint.test.tsx`                                                           |
-| hover judges, crossed swatches give way, focus once keyed, Use applies    | `useJudgedSwatch.test.ts`, `apps/live/components/colour/ColourPicker.contrast.test.tsx`                                       |
-| Quick Style, rich-text and table cell Text colours judge the text         | `components/colour/text-colour-surfaces.test.tsx`, `components/palette/MultiSelectionContextMenu.contrast.test.tsx`           |
-| ground reused across a hover, recomputed on change, CPU budget            | `lib/text-ground-memo.test.ts`                                                                                                |
-| rows fit, e2e                                                             | `e2e/quick-style-swatch-rows.spec.ts`, `quick-style-panel.spec.ts`                                                            |
+| Rule                                                                      | Test                                                                                                                                   |
+| ------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------- |
+| ten standard colours, both tones, readable                                | `../packages/element-model/src/standard-colours.test.ts`                                                                               |
+| Grey is a stock colour, not hued                                          | `../packages/element-model/src/pen-colours.test.ts`                                                                                    |
+| one Tab stop, arrows wrap, Home/End                                       | `apps/live/components/colour/ColourPicker.test.tsx`                                                                                    |
+| pick, custom Use, value matching, yours cap                               | `ColourPicker.test.tsx`                                                                                                                |
+| preview and revert                                                        | `ColourPicker.test.tsx`                                                                                                                |
+| skins open, pick closes, Escape refocuses                                 | `ColourSkins.test.tsx`                                                                                                                 |
+| custom colours kept and listed                                            | `../packages/element-model/src/custom-colours.test.ts`, `apps/live/lib/design-colours.test.ts`                                         |
+| no new pickers: no colour well, editor only in the picker                 | `apps/live/components/colour/one-picker.test.ts`                                                                                       |
+| element menu rows                                                         | `components/palette/context-menu-input-rows.test.tsx`                                                                                  |
+| Quick Style rows, More colours, keys                                      | `components/canvas/QuickStyleBar.test.tsx`, `quick-style-rows.test.tsx`, `hooks/canvas/useQuickStyle.test.tsx`                         |
+| page background                                                           | `page-background-section.test.tsx`                                                                                                     |
+| laser and colour wells                                                    | `LaserColourRow.test.tsx`, `../packages/workbench/src/lib/laser-config.test.ts`, `components/palette/colour-wells.test.tsx`            |
+| ratios, large text, shade keeps hue and passes, cells, the judge          | `../packages/element-model/src/text-contrast.test.ts`, `text-contrast-judge.test.ts`, `text-contrast-probe.test.ts`                    |
+| this model's grounds: pages, gradients, pictures skipped                  | `../packages/design-model/src/text-contrast.test.ts`, `apps/live/lib/text-contrast-probe.test.ts`, `hooks/ui/useTextContrast.test.tsx` |
+| row height kept, reads line, wording, several grounds, the row arrived at | `../packages/workbench/src/components/colour/ContrastHint.test.tsx`                                                                    |
+| hover judges, crossed swatches give way, focus once keyed, Use applies    | `useJudgedSwatch.test.ts`, `apps/live/components/colour/ColourPicker.contrast.test.tsx`                                                |
+| Quick Style, rich-text and table cell Text colours judge the text         | `components/colour/text-colour-surfaces.test.tsx`, `components/palette/MultiSelectionContextMenu.contrast.test.tsx`                    |
+| ground reused across a hover, recomputed on change, CPU budget            | `lib/text-ground-memo.test.ts`                                                                                                         |
+| rows fit, e2e                                                             | `e2e/quick-style-swatch-rows.spec.ts`, `quick-style-panel.spec.ts`                                                                     |
 
 ## Constants and configuration
 
