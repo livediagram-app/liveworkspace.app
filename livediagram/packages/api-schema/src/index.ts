@@ -16,6 +16,7 @@ import type { ShareLinkExpiry, ShareRole } from '@liveworkspace/api-schema/share
 import type { DocumentSource } from '@liveworkspace/api-schema/document-source';
 import type { TabConnectionWire } from '@liveworkspace/api-schema/tab-connection';
 import type { EditorMode, Tab } from '@livediagram/document';
+import type { GithubKeepSummary } from './github';
 import type { CreationTabKind, TemplateFamily } from './placement-defaults';
 
 // ---------------------------------------------------------------------
@@ -37,6 +38,8 @@ export type LiveDoc = {
   // rotated when re-shared after a revoke.
   shareable: boolean;
   shareCode: string | null;
+  // Kept in GitHub (docs/specs/027-repositories/github-diagrams.md): where it stands; absent for any other diagram.
+  github?: GithubKeepSummary;
   // The document's Community post (docs/specs/025-community/community.md): 'listed', 'hidden', or
   // null / absent when it has none. Owner-only: every other reader gets null.
   communityState?: 'listed' | 'hidden' | null;
@@ -270,6 +273,9 @@ export type CapabilitiesResponse = {
   // Whether the document rooms check status URLs (docs/specs/009-elements/live-status.md "Scope"): true only with
   // LIVE_STATUS_ENABLED "true". Optional so an older worker parses; absent reads as off.
   liveStatusEnabled?: boolean;
+  // Whether diagrams can be kept in GitHub here (docs/specs/027-repositories/github-diagrams.md "The App"): true only
+  // with every setting of the GitHub App. Absent reads as off.
+  githubEnabled?: boolean;
 };
 
 // Per-day buckets for the trend charts on the dashboard. `days` is
@@ -373,3 +379,6 @@ export * from './automations';
 export * from './ai-draw';
 // Diagram Check's Write with AI on the wire (./ai-alt-text.ts).
 export * from './ai-alt-text';
+
+// Diagrams kept in GitHub on the wire (./github.ts).
+export * from './github';

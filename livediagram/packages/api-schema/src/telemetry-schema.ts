@@ -178,6 +178,10 @@ export const TELEMETRY_CATEGORIES = [
   // ('Shared'/'Changed' typed by category, 'Removed'·'Post'); opens, likes, copies, reports, search and filters in
   // the Community app. Never a title, tag or id.
   'Community',
+  // Diagrams kept in GitHub (docs/specs/027-repositories/github-diagrams.md): 'Connected' / 'Disconnected' for a
+  // person's connection, 'Unlocked', 'Locked' (`type` 'Opened' | 'Updated' a pull request, or 'NoChange') and 'GaveUp'
+  // for one diagram. Never a repository, a file, a title or a person.
+  'Github',
   // Timings (docs/specs/017-telemetry/timing-telemetry.md): how long a key moment of the experience took
   // (a document opening, a tab switch, a save, the live room connecting, a page's Web Vitals). Only ever
   // 'Measured', `type` the metric and the bucket its value fell in ('DocumentLoad.Under1000ms'), checked
@@ -317,6 +321,11 @@ export const TELEMETRY_ACTIONS = [
   // answers 'AutomationHookAccepted' / 'Unauthorized' / 'RateLimited' / 'Budget' / 'Invalid', and Describe a Rule's
   // 'AutomationAiDraft' / 'AutomationAiOffTopic'). Never a rule's name, a tab or the document.
   'Ran',
+  // Diagrams kept in GitHub (docs/specs/027-repositories/github-diagrams.md "Observability and telemetry"). Only ever
+  // paired with the 'Github' category, beside its 'Locked' and 'Unlocked'.
+  'Connected',
+  'Disconnected',
+  'GaveUp',
 ] as const;
 export type TelemetryAction = (typeof TELEMETRY_ACTIONS)[number];
 

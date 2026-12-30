@@ -97,3 +97,31 @@ export function indexFileText(input: {
     ...sections.flatMap((s) => ['', s]),
   ].join('\n')}\n`;
 }
+
+/** INDEX.md with one document's section written again in its place, everything else byte for byte: what a pull request
+ *  for that document changes (docs/specs/027-repositories/github-diagrams.md "Unlocking and locking"). Null when the
+ *  file holds no section for it, which a sync then writes. */
+export function indexWithSection(
+  previous: string,
+  document: { id: string; name: string; tabs: readonly IndexTab[] },
+  host: string,
+): string | null {
+  const chunks = previous.split(/\n(?=## )/);
+  const link = `- Link: ${host}/document/${document.id}`;
+  const at = chunks.findIndex((chunk, i) => i > 0 && chunk.split('\n').includes(link));
+  if (at < 0) return null;
+  const lines = chunks[at]!.split('\n');
+  const tabs = lines.indexOf('- Tabs:');
+  if (tabs < 0) return null;
+  const tail = chunks[at]!.slice(chunks[at]!.trimEnd().length);
+  chunks[at] =
+    [
+      `## ${markdownText(document.name)}`,
+      ...lines.slice(1, tabs + 1),
+      ...document.tabs.map(
+        (tab) =>
+          `  - ${markdownText(tab.name)} · ${tab.kind} · ${plural(tab.elements, 'element')} · rev ${tab.rev}`,
+      ),
+    ].join('\n') + tail;
+  return chunks.join('\n');
+}

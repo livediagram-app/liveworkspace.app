@@ -276,6 +276,8 @@ export type RoomOp =
   // session shows the deleted state; the room then closes every socket (4004).
   // Worker-originated, like share-revoked.
   | { kind: 'document-trashed' }
+  // Where a diagram kept in GitHub stands moved (docs/specs/027-repositories/github-diagrams.md): read it again.
+  | { kind: 'github-keep-changed' }
   // The latest check of each status URL the session's tabs bind (docs/specs/009-elements/live-status.md). The room
   // originates it from its own alarm; a client never sends one.
   | ServiceStatusOp;

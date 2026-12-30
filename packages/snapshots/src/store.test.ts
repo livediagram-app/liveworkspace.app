@@ -8,6 +8,7 @@ import {
   deleteSnapshot,
   getSnapshot,
   listSnapshots,
+  noteGeneration,
   readGeneration,
   readSnapshotText,
   renameSnapshot,
@@ -457,6 +458,13 @@ describe('the generation', () => {
     expect(await advanceGeneration(db, 'p1')).toBe(2);
     expect(await readGeneration(db, 'p1')).toBe(2);
     expect(await readGeneration(db, 'p2')).toBe(0);
+  });
+
+  it('takes the generation another handle moved to, which its kept copy would miss', async () => {
+    const one = testDb();
+    expect(await readGeneration(one.db, 'p1')).toBe(0);
+    noteGeneration(one.db, 'p1', 3);
+    expect(await readGeneration(one.db, 'p1')).toBe(3);
   });
 
   it('reads a stored generation through a fresh handle', async () => {
