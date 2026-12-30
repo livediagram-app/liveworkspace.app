@@ -50,8 +50,6 @@ export type DriveFileUpdate = Partial<DriveFileWrite> & {
   mimeType?: string;
 };
 
-export type DriveChannel = { id: string; resourceId: string; expiration: number };
-
 export interface DriveClient {
   getStartPageToken(): Promise<string>;
   listChanges(pageToken: string): Promise<DriveChangePage>;
@@ -71,13 +69,7 @@ export interface DriveClient {
   ): Promise<DriveFile>;
   updateFile(id: string, input: DriveFileUpdate): Promise<DriveFile>;
   deleteFile(id: string): Promise<void>;
-  watchChanges(input: {
-    pageToken: string;
-    channelId: string;
-    address: string;
-    token: string;
-    expiration: number;
-  }): Promise<DriveChannel>;
+  // Closes a push channel opened before syncs were one way (drive.md "Moving a My Work sync").
   stopChannel(channel: { id: string; resourceId: string }): Promise<void>;
 }
 
@@ -402,28 +394,6 @@ export function createDriveClient(
 
     async deleteFile(id) {
       await call(`${API}/drive/v3/files/${encodeURIComponent(id)}`, { method: 'DELETE' });
-    },
-
-    async watchChanges(input) {
-      const body = await json<{ id: string; resourceId: string; expiration?: string }>(
-        `${API}/drive/v3/changes/watch?pageToken=${encodeURIComponent(input.pageToken)}`,
-        {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            id: input.channelId,
-            type: 'web_hook',
-            address: input.address,
-            token: input.token,
-            expiration: input.expiration,
-          }),
-        },
-      );
-      return {
-        id: body.id,
-        resourceId: body.resourceId,
-        expiration: Number(body.expiration ?? input.expiration),
-      };
     },
 
     async stopChannel(channel) {
