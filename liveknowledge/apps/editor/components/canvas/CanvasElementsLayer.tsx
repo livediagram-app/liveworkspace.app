@@ -2,9 +2,15 @@ import { useMemo, useState } from 'react';
 import { RemoteCursors } from '@liveworkspace/workbench/components/canvas/RemoteCursor';
 import { identityVars } from '@liveknowledge/ui';
 import { useStableHandlers } from '@liveworkspace/workbench/hooks/ui/useStableHandlers';
-import { arrowViewGeometry } from './arrow-view-frame';
-import { arrowGeometryCache, buildArrowLinks } from './drag-affected-arrows';
-import { shownWithOverlay, useLayerDragPreview } from '@/hooks/canvas/useLayerDragPreview';
+import { arrowViewGeometry } from '@liveworkspace/document-editor/components/canvas/arrow-view-frame';
+import {
+  arrowGeometryCache,
+  buildArrowLinks,
+} from '@liveworkspace/document-editor/components/canvas/drag-affected-arrows';
+import {
+  shownWithOverlay,
+  useLayerDragPreview,
+} from '@liveworkspace/document-editor/hooks/canvas/useLayerDragPreview';
 import { CanvasElementList } from './CanvasElementList';
 import { usePublishSketchBackdrops } from '@liveworkspace/workbench/lib/sketch-backdrop-store';
 import { useFontEpoch } from '@liveworkspace/workbench/components/canvas/useFontEpoch';
@@ -19,21 +25,21 @@ import {
   stackedElementIds,
 } from '@liveknowledge/document';
 import type { PointerEvent as ReactPointerEvent } from 'react';
-import { type QuickConnectDirection } from '@/lib/canvas';
+import { type QuickConnectDirection } from '@liveworkspace/document-editor/lib/canvas';
 import { ArrowDefs } from '@liveworkspace/workbench/components/canvas/arrow-defs';
 import type { ArrowLabels } from '@liveworkspace/workbench/hooks/canvas/useArrowLabelLayouts';
-import { DrawnArrowPreview } from '@/components/canvas/DrawnArrowPreview';
+import { DrawnArrowPreview } from '@liveworkspace/document-editor/components/canvas/DrawnArrowPreview';
 import {
   SelectionGripsContext,
   SelectionGripsLayer,
   type SelectionGripHosts,
 } from '@liveworkspace/workbench/components/canvas/SelectionGripsLayer';
-import { ChangesetRevealOverlay } from '@/components/canvas/ChangesetRevealOverlay';
+import { ChangesetRevealOverlay } from '@liveworkspace/document-editor/components/canvas/ChangesetRevealOverlay';
 import { AgentFocusOverlay } from '@liveworkspace/workbench/components/canvas/AgentFocusOverlay';
-import { FindHighlightOverlay } from '@/components/find/FindHighlightOverlay';
+import { FindHighlightOverlay } from '@liveworkspace/document-editor/components/find/FindHighlightOverlay';
 import { LayerSelectionChrome } from '@/components/canvas/LayerSelectionChrome';
 import type { BoxedShared } from '@/components/canvas/boxed-shared';
-import type { CanvasSelectionInput } from '@/hooks/canvas/useCanvasSelectionView';
+import type { CanvasSelectionInput } from '@liveworkspace/document-editor/hooks/canvas/useCanvasSelectionView';
 import type { CanvasProps } from '@/components/canvas/Canvas.types';
 import { PageClip } from '@/components/canvas/PageClip';
 

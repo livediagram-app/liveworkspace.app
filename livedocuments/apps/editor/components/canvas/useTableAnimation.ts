@@ -1,7 +1,7 @@
 import { useMemo, type CSSProperties } from 'react';
 import type { TableElement } from '@livedocuments/document';
-import { bodySetClass } from '@/lib/animation-classes';
-import { unitCount } from './animated-words';
+import { bodySetClass } from '@liveworkspace/document-editor/lib/animation-classes';
+import { unitCount } from '@liveworkspace/document-editor/components/canvas/animated-words';
 import { useTextAnimation, type TextAnimView } from './useTextAnimation';
 
 // Where each count starts: the sum of the counts before it.

@@ -7,7 +7,7 @@ import {
   SEASONAL_BACKGROUND_PATTERNS,
 } from '@livedocuments/document';
 import { resolveTheme } from '@/lib/themes';
-import { patternLabel } from '@/components/palette/palette-patterns';
+import { patternLabel } from '@liveworkspace/document-editor/components/palette/palette-patterns';
 import {
   SEASONAL_LOOKS,
   SEASON_LABELS,

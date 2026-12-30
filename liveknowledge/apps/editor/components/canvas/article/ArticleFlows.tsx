@@ -33,11 +33,14 @@ import {
   requestArticleLink,
   useActiveArticle,
 } from '@/lib/article/article-editor-store';
-import { ZoneBar, ZoneResizeGrips } from './ZoneBar';
+import {
+  ZoneBar,
+  ZoneResizeGrips,
+} from '@liveworkspace/document-editor/components/canvas/article/ZoneBar';
 import { useZoneDrag, type ZoneDragState } from './useZoneDrag';
 import { useObjectDropCaret } from './useObjectDropCaret';
 import { useTouchPagePan } from '@liveworkspace/workbench/components/canvas/article/useTouchPagePan';
-import { publishZoneClips } from '@/lib/article/zone-clip-store';
+import { publishZoneClips } from '@liveworkspace/document-editor/lib/article/zone-clip-store';
 import { isContinuousPage } from '@liveknowledge/document';
 import { PAGE_FREE_HEIGHT_VAR } from '@/lib/page-surface/page-lock';
 import { drawnPageHeight } from '@/lib/page-surface/page-measured-height-store';

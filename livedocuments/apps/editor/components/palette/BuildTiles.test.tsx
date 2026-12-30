@@ -2,7 +2,7 @@
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { Element, ShapeElement } from '@livedocuments/document';
-import type { ElementStyleOps } from '@/lib/element-style-ops';
+import type { ElementStyleOps } from '@liveworkspace/document-editor/lib/element-style-ops';
 import { BuildTiles } from './BuildTiles';
 import { AnimationSections, animationCategoriesOf } from './AnimationSections';
 

@@ -3,7 +3,7 @@
 import { CANVAS_PAPER } from '@/lib/page-paint';
 import { writingBarsByPage } from '@/lib/article/page-writing-bars';
 import { useArticleLaidOutSeq } from '@/lib/article/article-editor-store';
-import { articleOpsToSvg } from '@/lib/article/article-draw';
+import { articleOpsToSvg } from '@liveworkspace/document-editor/lib/article/article-draw';
 import { useDeferredValue, useMemo, useState } from 'react';
 import { createArrowGeometryCache } from '@liveworkspace/workbench/lib/arrow-geometry-cache';
 import { MinimapMap, minimapPicture } from '@liveworkspace/workbench/components/canvas/MinimapMap';
@@ -28,7 +28,7 @@ import {
   type Rect,
 } from '@livedocuments/document';
 import { pageExportFrame } from '@/lib/export-page';
-import { containersFirst, ZOOM_MAX, ZOOM_MIN } from '@/lib/canvas';
+import { containersFirst, ZOOM_MAX, ZOOM_MIN } from '@liveworkspace/document-editor/lib/canvas';
 import {
   resolveIconArtLoaded,
   resolveStickerArtLoaded,

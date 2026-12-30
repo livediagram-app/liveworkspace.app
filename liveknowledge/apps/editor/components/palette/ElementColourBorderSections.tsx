@@ -40,7 +40,7 @@ import {
 } from '@liveworkspace/workbench/components/primitives/PortalMenu';
 import { isTechIconId } from '@liveworkspace/workbench/lib/tech-icons';
 import { ColourRow } from '@/components/palette/context-menu-rows';
-import { BorderControls } from '@/components/palette/BorderControls';
+import { BorderControls } from '@liveworkspace/document-editor/components/palette/BorderControls';
 import { AccentEdgeRow } from '@/components/palette/AccentEdgeRow';
 import { ShadowSection } from '@liveworkspace/workbench/components/palette/ShadowSection';
 import { resolveOwnFinish } from '@liveworkspace/workbench/components/palette/FinishSection';

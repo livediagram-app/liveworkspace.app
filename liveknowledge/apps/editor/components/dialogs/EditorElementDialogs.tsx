@@ -36,7 +36,7 @@ import {
   useEditorChromeStore,
   useEditorContext,
 } from '@/app/document/[id]/EditorContext';
-import { useCloseVanishedDialogs } from '@/components/dialogs/useCloseVanishedDialogs';
+import { useCloseVanishedDialogs } from '@liveworkspace/document-editor/components/dialogs/useCloseVanishedDialogs';
 import { useAppearance } from '@/hooks/ui/useAppearance';
 
 const LiveEmbedPicker = dynamic(

@@ -18,7 +18,7 @@ import {
   fitTextToColumn,
   textWordsWidth,
 } from '@livedocuments/document';
-import { hugCommittedText, hugsText } from '@/lib/text-hug';
+import { hugCommittedText, hugsText } from '@liveworkspace/document-editor/lib/text-hug';
 import { measureDrawnText } from '@/components/canvas/text-hug-measure';
 import { patchTab } from './editor-page-helpers';
 import type { EditorContextMenuState } from '@/components/palette/EditorContextMenu';

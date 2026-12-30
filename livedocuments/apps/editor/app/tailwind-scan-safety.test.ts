@@ -30,9 +30,11 @@ import {
 const ROOT = fileURLToPath(new URL('../', import.meta.url));
 // The editor code every editor shares (@liveworkspace/workbench), which app/globals.css points Tailwind at too.
 const WORKBENCH = join(ROOT, '../../../packages/workbench/src');
+// The code only the document editors share (@liveworkspace/document-editor), beside it.
+const DOCUMENT_EDITOR = join(ROOT, '../../../packages/document-editor/src');
 
 describe('no placeholder class names anywhere Tailwind can see them', () => {
-  const files = tailwindScannedFiles([ROOT, WORKBENCH]);
+  const files = tailwindScannedFiles([ROOT, WORKBENCH, DOCUMENT_EDITOR]);
 
   it('scans a real tree (guard against this test going blind)', () => {
     expect(files.length).toBeGreaterThan(200);

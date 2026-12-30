@@ -8,7 +8,7 @@ import { useEffect, useEffectEvent, useLayoutEffect, type RefObject } from 'reac
 import type { EditorView } from 'prosemirror-view';
 import type { ArticleFlow } from '@liveknowledge/document';
 import { docToBlocks } from '@/lib/article/article-convert';
-import { heldBackBlocks } from '@/lib/article/article-hold-commit';
+import { heldBackBlocks } from '@liveworkspace/document-editor/lib/article/article-hold-commit';
 import { announceArticleHeld } from '@liveworkspace/workbench/lib/article/article-hold-notice';
 import { setArticleHolds } from '@liveworkspace/workbench/lib/article/article-holds';
 import {

@@ -11,7 +11,7 @@ import type { LearnerQuestion, QuestionAnswer, QuestionBody } from '@liveknowled
 import { QUESTION_STYLE_NAMES } from '@liveknowledge/api-schema';
 import { Button, lucideGlyph } from '@liveknowledge/ui';
 import { lucideLocateFixed, lucideRotateCcw } from '@liveworkspace/icons/lucide';
-import { Spinner } from '@/components/palette/template-picker-icons';
+import { Spinner } from '@liveworkspace/document-editor/components/palette/template-picker-icons';
 import { STYLE_ICONS, TickIcon } from './course-icons';
 import { SignOffAsks, type SignOffAnswer } from './SignOffAsks';
 

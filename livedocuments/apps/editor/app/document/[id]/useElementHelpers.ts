@@ -14,7 +14,7 @@ import {
   fitPaintToTarget,
   paintableArrowFields,
   paintableBoxedFields,
-} from '@/lib/format-painter';
+} from '@liveworkspace/document-editor/lib/format-painter';
 import {
   filterPaintedFields,
   formatPaintsAnything,

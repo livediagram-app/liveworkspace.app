@@ -4,14 +4,14 @@ import type { View } from '@liveworkspace/workbench/lib/viewport-store';
 import {
   useCanvasSelectionView,
   type CanvasSelectionInput,
-} from '@/hooks/canvas/useCanvasSelectionView';
+} from '@liveworkspace/document-editor/hooks/canvas/useCanvasSelectionView';
 import { useSelectionOf } from '@liveworkspace/workbench/hooks/canvas/useSelectionStore';
 import type { Selection } from '@liveworkspace/workbench/lib/selection-store';
 import { selectionMoving, useCanvasGesture } from '@liveworkspace/workbench/lib/canvas-gesture';
 import type { CanvasProps } from '@/components/canvas/Canvas.types';
 import { FloatingToolbar } from '@liveworkspace/workbench/components/chrome/FloatingToolbar';
 import { MultiSelectionToolbar } from '@/components/canvas/MultiSelectionToolbar';
-import { libraryDraftOf } from '@/lib/library-draft';
+import { libraryDraftOf } from '@liveworkspace/document-editor/lib/library-draft';
 import { useOptionalEditorContext } from '@/app/document/[id]/EditorContext';
 
 // The floating multi-selection toolbar (docs/specs/008-canvas/canvas-and-palette.md), riding a sibling wrapper

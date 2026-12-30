@@ -9,7 +9,7 @@ import {
 import { useDeadPageBrush } from '@liveworkspace/workbench/hooks/editor/useDeadPageBrush';
 import { useEditorContext } from '@/app/document/[id]/EditorContext';
 import type { CanvasProps } from '@/components/canvas/Canvas.types';
-import { describeOne } from '@/lib/element-names';
+import { describeOne } from '@liveworkspace/document-editor/lib/element-names';
 
 // The format brush's canvas props for EditorCanvasHost: what the brush holds, for the Format panel's preview,
 // and a page press while the brush holds a page's background.

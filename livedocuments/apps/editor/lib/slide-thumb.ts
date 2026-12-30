@@ -26,7 +26,7 @@ import {
   type Tab,
 } from '@livedocuments/document';
 import { pageRulingOf, pageWritingBars } from '@/lib/article/article-export';
-import { articleOpsToSvg } from '@/lib/article/article-draw';
+import { articleOpsToSvg } from '@liveworkspace/document-editor/lib/article/article-draw';
 import { CANVAS_PAPER } from '@/lib/page-paint';
 import { pageExportFrame } from '@/lib/export-page';
 import { exportChartInk } from '@/lib/export-chart-ink';

@@ -3,7 +3,7 @@ import { ICON_CATEGORIES, iconsInCategory } from '@liveworkspace/workbench/lib/i
 import { ICON_DND_MIME } from '@/lib/dnd-mime';
 import { IconButton } from '@/components/palette/palette-controls';
 import { CatalogIconThumb } from '@liveworkspace/workbench/components/primitives/icon-glyph';
-import { PaletteCategoryBrowser } from '@/components/palette/PaletteCategoryBrowser';
+import { PaletteCategoryBrowser } from '@liveworkspace/document-editor/components/palette/PaletteCategoryBrowser';
 
 // The palette's icon grid and browse groups (docs/specs/010-palette/palette-category-browse.md), shared by the editors
 // and bound to this one's catalogue and controls; the Icons category (IconsCategoryTab) shows them.

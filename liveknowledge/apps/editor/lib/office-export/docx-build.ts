@@ -31,7 +31,11 @@ import {
 } from '@liveknowledge/document';
 import { fontFaceName } from '@liveworkspace/office-files/ooxml-colour';
 import type { PageDrawer } from './page-drawer';
-import type { DocxBlock, DocxDocument, DocxLook } from './docx-types';
+import type {
+  DocxBlock,
+  DocxDocument,
+  DocxLook,
+} from '@liveworkspace/document-editor/lib/office-export/docx-types';
 import {
   throwIfCancelled,
   yieldToBrowser,

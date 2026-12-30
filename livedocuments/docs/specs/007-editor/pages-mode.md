@@ -318,7 +318,7 @@ title, so nobody has to rename a page to tell it apart: an article page or a car
 article's title (or its first heading; never "Untitled"), in its label, its panel and its cog's
 tooltip; Contents also names a slide or an infographic by its biggest words ("Contents" "The
 list"). The title is never written onto the page: it keeps following the title as it changes, and a
-name of its own always wins (`apps/editor/lib/article-page-name.ts`, the articles' titles read once
+name of its own always wins (`../packages/document-editor/src/lib/article-page-name.ts`, the articles' titles read once
 per change, not per page per render).
 
 - **Hover previews**: hovering (or focusing) a background swatch or pattern paints it on the page

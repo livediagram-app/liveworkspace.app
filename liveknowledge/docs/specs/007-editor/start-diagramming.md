@@ -144,7 +144,7 @@ wrapper has no box to picture.
 A **Participant** or **Viewer** never sees a start: they see the empty page ([New document
 route](new-document-route.md) "The empty-canvas hint").
 
-A new tab opens on its start: it is empty, carrying only the theme and canvas styling of the tab it was added from (`newTabSeed` in `apps/editor/lib/new-tab-seed.ts`).
+A new tab opens on its start: it is empty, carrying only the theme and canvas styling of the tab it was added from (`newTabSeed` in `../packages/document-editor/src/lib/new-tab-seed.ts`).
 
 An **explicit blank** opens with its start already closed (`closeStartForBlank`): a document made by Start Blank's
 `/new?blank=1`, a blank's `/new?template=` link, or the public sites' Start Blank (`/new?start=blank`).

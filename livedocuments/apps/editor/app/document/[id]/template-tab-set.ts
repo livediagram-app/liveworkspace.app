@@ -5,7 +5,7 @@
 
 import { pagesOf, type Tab } from '@livedocuments/document';
 import { pagesAwaitTemplate } from '@/components/start/template-start-mode';
-import { newTabSeed } from '@/lib/new-tab-seed';
+import { newTabSeed } from '@liveworkspace/document-editor/lib/new-tab-seed';
 
 type TemplateTabContent = {
   id: string;

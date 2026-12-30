@@ -18,6 +18,7 @@ const DIRS = [
   'lib',
   // The editor code every editor shares (@liveworkspace/workbench) renders here too, so it is held to the rule as well.
   '../../../packages/workbench/src',
+  '../../../packages/document-editor/src',
 ];
 
 describe('counts are badges', () => {

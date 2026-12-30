@@ -3,7 +3,7 @@ import { act, cleanup, renderHook } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { Element, StickyElement, Layer } from '@livedocuments/document';
 import { serialiseElements } from '@/lib/clipboard-payload';
-import { blockedLayerMessage } from '@/app/document/[id]/useLayersState';
+import { blockedLayerMessage } from '@liveworkspace/document-editor/hooks/editor/useLayersState';
 import { useClipboard } from './useClipboard';
 
 vi.mock('@/lib/telemetry', () => ({ track: vi.fn(), titleCaseType: (s: string) => s }));

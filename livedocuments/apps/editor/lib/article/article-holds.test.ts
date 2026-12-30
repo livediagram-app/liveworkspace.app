@@ -12,7 +12,7 @@ import {
   type ArticleFlow,
 } from '@livedocuments/document';
 import { blocksToDoc, docToBlocks } from './article-convert';
-import { heldBackBlocks } from './article-hold-commit';
+import { heldBackBlocks } from '@liveworkspace/document-editor/lib/article/article-hold-commit';
 import {
   articleHoldsKey,
   articleHoldsPlugin,

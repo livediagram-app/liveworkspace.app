@@ -15,7 +15,7 @@ import {
   isBoxed,
   type Element,
 } from '@liveknowledge/document';
-import { pointerToCanvas } from '@/lib/canvas';
+import { pointerToCanvas } from '@liveworkspace/document-editor/lib/canvas';
 import { beginCanvasGesture } from '@liveworkspace/workbench/lib/canvas-gesture';
 import { useLatest } from '@liveworkspace/workbench/hooks/ui/useLatest';
 import { createStateStore, type ReadableStore } from '@liveworkspace/workbench/lib/state-store';

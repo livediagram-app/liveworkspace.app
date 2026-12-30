@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { pagesOf, type Element, type Tab } from '@livedocuments/document';
 import { track } from '@/lib/telemetry';
-import { clearLocalPreview, localPreview } from '@/lib/drag-preview';
+import { clearLocalPreview, localPreview } from '@liveworkspace/document-editor/lib/drag-preview';
 import { pageEdits } from './page-edits';
 import { resetTidyChecks, tidyAnswers } from './page-tidy-edits';
 

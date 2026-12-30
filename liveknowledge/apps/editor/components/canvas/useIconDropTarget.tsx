@@ -1,6 +1,6 @@
 import { useState, type DragEvent as ReactDragEvent } from 'react';
 import { acceptsInlineIcon, type Element, type IconPosition } from '@liveknowledge/document';
-import { iconDropSide } from '@/lib/canvas';
+import { iconDropSide } from '@liveworkspace/document-editor/lib/canvas';
 import { ICON_DND_MIME } from '@/lib/dnd-mime';
 
 // Dragging a palette icon ONTO a shape (docs/specs/008-canvas/canvas-and-palette.md inline icons), or onto

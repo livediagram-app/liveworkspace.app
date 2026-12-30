@@ -24,8 +24,11 @@ import {
   type ImageElement,
   type Tab,
 } from '@liveknowledge/document';
-import type { DocxBlock, OfficePicture } from './docx';
-import type { PictureOutcome } from './store-images';
+import type {
+  DocxBlock,
+  OfficePicture,
+} from '@liveworkspace/document-editor/lib/office-import/docx';
+import type { PictureOutcome } from '@liveworkspace/document-editor/lib/office-import/store-images';
 import { zipKey } from '@liveworkspace/office-files/zip';
 
 // A picture with no size anywhere: a modest landscape box the owner can resize.

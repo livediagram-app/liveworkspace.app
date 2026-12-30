@@ -1,8 +1,8 @@
 'use client';
 
-import { goToElement } from '@/lib/go-to-element';
+import { goToElement } from '@liveworkspace/document-editor/lib/go-to-element';
 import { TagColoursProvider } from '@liveworkspace/workbench/components/canvas/TagColoursContext';
-import { usePointerNoteSetters } from '@/hooks/canvas/usePointerNoteSetters';
+import { usePointerNoteSetters } from '@liveworkspace/document-editor/hooks/canvas/usePointerNoteSetters';
 import { SuppressElementIndicators } from '@liveworkspace/workbench/components/canvas/ElementIndicatorStyleContext';
 import { PresentingProvider } from '@/components/canvas/PresentingContext';
 import { useBuildEntrance } from '@/components/canvas/useBuildEntrance';

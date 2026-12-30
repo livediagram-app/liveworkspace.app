@@ -42,10 +42,14 @@ function sources(dir: string, out: string[] = []): string[] {
 }
 
 // The shared design system (@liveworkspace/ui) renders here too, so its hooks are held to the rule as well.
-// So is the editor code every editor shares (@liveworkspace/workbench).
-const files = ['apps', 'packages', '../packages/ui/src', '../packages/workbench/src'].flatMap((d) =>
-  sources(`${repo}${d}`),
-);
+// So is the editor code every editor shares (@liveworkspace/workbench), and the document editors' (document-editor).
+const files = [
+  'apps',
+  'packages',
+  '../packages/ui/src',
+  '../packages/workbench/src',
+  '../packages/document-editor/src',
+].flatMap((d) => sources(`${repo}${d}`));
 const rel = (path: string) => path.slice(repo.length);
 
 describe('browser globals in components', () => {

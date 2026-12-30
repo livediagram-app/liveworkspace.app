@@ -12,7 +12,7 @@ import { ChromeSettingsButton } from '@liveworkspace/workbench/components/chrome
 import { TourOfferButton } from '@liveworkspace/workbench/components/tour/TourOfferButton';
 import { SettingsIcon, GithubIcon, SearchGlyph } from '@/components/chrome/tab-bar-icons';
 import { REPO_URL, HoverCard } from '@livedocuments/ui';
-import { useVersionHistoryInTools } from '@/components/versions/history-tools-item';
+import { useVersionHistoryInTools } from '@liveworkspace/document-editor/components/versions/history-tools-item';
 import {
   ChromeToolsMenu,
   type ChromeToolsItem,

@@ -17,7 +17,7 @@ import {
   useChartGround,
   useElementSurface,
 } from '@liveworkspace/workbench/components/canvas/CanvasSurfaceContext';
-import { MapDrawing } from '@/components/canvas/MapDrawing';
+import { MapDrawing } from '@liveworkspace/document-editor/components/canvas/MapDrawing';
 
 export function MapView({
   element,

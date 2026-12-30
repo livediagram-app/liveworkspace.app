@@ -48,7 +48,11 @@ import {
 import { sameFill, withBackgroundPatch } from '@/lib/page-paint';
 import { pageInkMemory, rememberPageInk } from '@/lib/page-ink-memory';
 import { debugLog } from '@liveworkspace/workbench/lib/debug-log';
-import { clearLocalPreview, localPreview, setLocalPreview } from '@/lib/drag-preview';
+import {
+  clearLocalPreview,
+  localPreview,
+  setLocalPreview,
+} from '@liveworkspace/document-editor/lib/drag-preview';
 import { track } from '@/lib/telemetry';
 import { articleHandleOf } from '@/lib/article/article-editor-store';
 import { startClosedKey } from '@/components/start/start-closed-key';

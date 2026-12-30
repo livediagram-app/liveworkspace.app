@@ -6,22 +6,22 @@ Defaults applied where the spec is silent are ledgered in [DEFAULTS.md](DEFAULTS
 
 Scope, by file:
 
-| File                                                        | Role                                                                                                                 |
-| ----------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------- |
-| `../packages/element-model/src/data-shapes.ts`              | `RATING_MAX`, `RATING_DEFAULT`, `RatingAnim`, `RATING_ANIMS`, `RATING_LOOPING_ANIMS`, `isRatingShape`, `clampRating` |
-| `packages/document/src/element-types.ts`                    | `rating`, `ratingAnim`, `ratingAnimSpeed`, `ratingAnimRepeat`                                                        |
-| `../packages/document-model/src/shape-factory.ts`           | Size 200 × 44; seeds `rating` and the amber stroke                                                                   |
-| `../packages/document-model/src/colors.ts`                  | `SELF_PAINTING_SHAPES` membership                                                                                    |
-| `../packages/element-model/src/svg-render-data.ts`          | `svgRating`: the export body                                                                                         |
-| `../packages/document-model/src/svg-render-body.ts`         | `svgElementBody`: routes `'rating'` to `svgRating` with the resolved stroke                                          |
-| `apps/editor/components/canvas/RatingView.tsx`              | Canvas stars, animation class, stagger                                                                               |
-| `apps/editor/components/canvas/ShapeContentRouter.tsx`      | Routes `'rating'` to `RatingView`                                                                                    |
-| `apps/editor/components/canvas/element-variant.ts`          | Borderless wrapper via `SELF_PAINTING_SHAPES`                                                                        |
-| `apps/editor/app/canvas-motion.css`                         | `lvd-rating-*` keyframes and the reduced-motion override                                                             |
-| `apps/editor/components/palette/context-menu-data-rows.tsx` | `RatingPickerRow`, `RatingAnimTiles`, `AnimTiles`, `RatingMenuGlyph`                                                 |
-| `apps/editor/components/palette/ElementDataSections.tsx`    | The Rating section inside the Tools flyout                                                                           |
-| `apps/editor/hooks/canvas/useChartSetters.ts`               | The four rating setters, via `makeShapePatcher`                                                                      |
-| `apps/editor/components/palette/tile-defs/data-tiles.tsx`   | Tile `data:rating`                                                                                                   |
+| File                                                                   | Role                                                                                                                 |
+| ---------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------- |
+| `../packages/element-model/src/data-shapes.ts`                         | `RATING_MAX`, `RATING_DEFAULT`, `RatingAnim`, `RATING_ANIMS`, `RATING_LOOPING_ANIMS`, `isRatingShape`, `clampRating` |
+| `packages/document/src/element-types.ts`                               | `rating`, `ratingAnim`, `ratingAnimSpeed`, `ratingAnimRepeat`                                                        |
+| `../packages/document-model/src/shape-factory.ts`                      | Size 200 × 44; seeds `rating` and the amber stroke                                                                   |
+| `../packages/document-model/src/colors.ts`                             | `SELF_PAINTING_SHAPES` membership                                                                                    |
+| `../packages/element-model/src/svg-render-data.ts`                     | `svgRating`: the export body                                                                                         |
+| `../packages/document-model/src/svg-render-body.ts`                    | `svgElementBody`: routes `'rating'` to `svgRating` with the resolved stroke                                          |
+| `../packages/document-editor/src/components/canvas/RatingView.tsx`     | Canvas stars, animation class, stagger                                                                               |
+| `apps/editor/components/canvas/ShapeContentRouter.tsx`                 | Routes `'rating'` to `RatingView`                                                                                    |
+| `../packages/document-editor/src/components/canvas/element-variant.ts` | Borderless wrapper via `SELF_PAINTING_SHAPES`                                                                        |
+| `apps/editor/app/canvas-motion.css`                                    | `lvd-rating-*` keyframes and the reduced-motion override                                                             |
+| `apps/editor/components/palette/context-menu-data-rows.tsx`            | `RatingPickerRow`, `RatingAnimTiles`, `AnimTiles`, `RatingMenuGlyph`                                                 |
+| `apps/editor/components/palette/ElementDataSections.tsx`               | The Rating section inside the Tools flyout                                                                           |
+| `../packages/document-editor/src/hooks/canvas/useChartSetters.ts`      | The four rating setters, via `makeShapePatcher`                                                                      |
+| `apps/editor/components/palette/tile-defs/data-tiles.tsx`              | Tile `data:rating`                                                                                                   |
 
 ## Domain and naming
 
@@ -149,17 +149,17 @@ Telemetry only: `track('Element', 'Added', 'Rating')` on create (`shapeTelemetry
 
 ## Testing
 
-| Rule                                     | Test                                                   | File                                                        |
-| ---------------------------------------- | ------------------------------------------------------ | ----------------------------------------------------------- |
-| `isRatingShape` matches only `'rating'`  | rating matches only its own kind                       | `../packages/document-model/src/data-shapes.test.ts`        |
-| Score clamps to 0..5                     | sets the star score (clamped 0..5) on the rating shape | `apps/editor/hooks/canvas/useElementStyle.test.ts`          |
-| Animation set and clear                  | sets and clears the rating animation                   | `apps/editor/hooks/canvas/useElementStyle.test.ts`          |
-| Kind gate                                | leaves non-rating shapes untouched                     | `apps/editor/hooks/canvas/useElementStyle.test.ts`          |
-| Patcher: own kind only, empty = no trace | `makeShapePatcher` cases                               | `apps/editor/hooks/canvas/shape-patcher.test.ts`            |
-| Export draws stars                       | draws more than a box and a label for each of them     | `../packages/document-model/src/export-consistency.test.ts` |
-| Default three filled, amber              | none [GE11]                                            |                                                             |
-| Pop / rock once, twinkle / pulse loop    | none [GE11]                                            |                                                             |
-| Stagger only for pop / twinkle           | none [GE11]                                            |                                                             |
+| Rule                                     | Test                                                   | File                                                                 |
+| ---------------------------------------- | ------------------------------------------------------ | -------------------------------------------------------------------- |
+| `isRatingShape` matches only `'rating'`  | rating matches only its own kind                       | `../packages/document-model/src/data-shapes.test.ts`                 |
+| Score clamps to 0..5                     | sets the star score (clamped 0..5) on the rating shape | `apps/editor/hooks/canvas/useElementStyle.test.ts`                   |
+| Animation set and clear                  | sets and clears the rating animation                   | `apps/editor/hooks/canvas/useElementStyle.test.ts`                   |
+| Kind gate                                | leaves non-rating shapes untouched                     | `apps/editor/hooks/canvas/useElementStyle.test.ts`                   |
+| Patcher: own kind only, empty = no trace | `makeShapePatcher` cases                               | `../packages/document-editor/src/hooks/canvas/shape-patcher.test.ts` |
+| Export draws stars                       | draws more than a box and a label for each of them     | `../packages/document-model/src/export-consistency.test.ts`          |
+| Default three filled, amber              | none [GE11]                                            |                                                                      |
+| Pop / rock once, twinkle / pulse loop    | none [GE11]                                            |                                                                      |
+| Stagger only for pop / twinkle           | none [GE11]                                            |                                                                      |
 
 ## Constants and configuration
 

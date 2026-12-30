@@ -19,7 +19,10 @@ export { IconButton, PaletteTintProvider, type PaletteTint } from './PaletteIcon
 
 // The background-pattern catalogue lives in its own data module;
 // re-exported here so existing import sites stay unchanged.
-export { PATTERNS, type PatternEntry } from './palette-patterns';
+export {
+  PATTERNS,
+  type PatternEntry,
+} from '@liveworkspace/document-editor/components/palette/palette-patterns';
 
 const ALIGN_GRID: { x: TextAlignX; y: TextAlignY }[] = [
   { y: 'top', x: 'left' },

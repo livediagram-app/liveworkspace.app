@@ -30,7 +30,7 @@ Scope, by file:
 | `apps/editor/components/tour/SankeyFlowsTour.tsx`, `sankey-flows-tour-steps.ts` | Show Me on the Flows dialog, binding the workbench's `createSankeyFlowsTour`: button, stage, steps fixed at the press |
 | `../packages/workbench/src/lib/sankey-flow-rows.ts`                             | Draft rows, reasons copy, balance notes, paste, `rowFrom`, `withTrailingBlank`                                        |
 | `apps/editor/lib/sankey-edit.ts`                                                | `canEditSankey`                                                                                                       |
-| `apps/editor/hooks/canvas/useSankeySetters.ts`                                  | `setSankeyFlows`, `setSankeyNodeColorSelected`, `setSankeyOptionSelected`                                             |
+| `../packages/document-editor/src/hooks/canvas/useSankeySetters.ts`              | `setSankeyFlows`, `setSankeyNodeColorSelected`, `setSankeyOptionSelected`                                             |
 | `apps/editor/app/canvas-motion.css`                                             | `lvd-sankey-grow`, `-flow`, `-cascade`, `-pulse`, `-rise`                                                             |
 | `apps/editor/components/palette/tile-defs/concept-tiles.tsx`                    | Tile `tools:sankey`, section `build`                                                                                  |
 

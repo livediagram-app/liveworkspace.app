@@ -12,7 +12,11 @@ import {
   repeatHeaderKey,
   repeatHeaderPlugin,
 } from './article-table-repeat';
-import { columnTemplate, gripAt, sharesDragged } from './article-table-view';
+import {
+  columnTemplate,
+  gripAt,
+  sharesDragged,
+} from '@liveworkspace/document-editor/lib/article/article-table-view';
 import { tsvGrid, tsvSlice } from './article-table-paste';
 import { hasToc, tocKey, tocPlugin, type TocLine } from './article-toc-view';
 import { pageBandLayout } from './article-band-layout';

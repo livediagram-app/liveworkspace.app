@@ -29,7 +29,7 @@ import { useFollowingDraft } from '@liveworkspace/workbench/hooks/ui/useFollowin
 import { useRowMotion } from '@liveworkspace/workbench/hooks/ui/useRowMotion';
 import { moveRow } from '@liveworkspace/workbench/lib/move-row';
 import { MenuToggleRow } from '@/components/palette/context-menu-input-rows';
-import type { ElementStyleOps } from '@/lib/element-style-ops';
+import type { ElementStyleOps } from '@liveworkspace/document-editor/lib/element-style-ops';
 
 // The web components' row editors (docs/specs/009-elements/web-components-and-no-groups.md), in the Tools flyout beside the
 // checklist's and the entity's: a stat row's cards, a process's steps and a

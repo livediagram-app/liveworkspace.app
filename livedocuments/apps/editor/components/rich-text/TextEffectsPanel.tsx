@@ -18,7 +18,7 @@ import { ColourPicker } from '@/components/colour/ColourPicker';
 import { noColour, standardGroup } from '@liveworkspace/workbench/components/colour/colour-options';
 import { useCanvasSurface } from '@liveworkspace/workbench/components/canvas/CanvasSurfaceContext';
 import { useDocumentColours } from '@/hooks/ui/useDocumentColours';
-import { toolbarButtonClass } from '@/components/rich-text/toolbar-chrome';
+import { toolbarButtonClass } from '@liveworkspace/document-editor/components/rich-text/toolbar-chrome';
 
 // The picker's own id for "no highlight", never a colour.
 const NO_HIGHLIGHT = 'none';

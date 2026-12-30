@@ -11,7 +11,7 @@ import {
   DOCUMENT_ACTION_GLYPHS,
   DOCUMENT_ACTION_SCENES,
   DOCUMENT_TRIGGER_SCENES,
-} from './document-scenes';
+} from '@liveworkspace/document-editor/components/automations/document-scenes';
 
 const TRIGGERS = DOCUMENT_TRIGGERS.map((t) => t.kind);
 const ACTIONS = DOCUMENT_ACTIONS.map((a) => a.kind);

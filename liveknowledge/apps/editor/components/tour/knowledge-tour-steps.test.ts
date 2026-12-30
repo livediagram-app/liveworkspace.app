@@ -29,6 +29,7 @@ const ROOTS = [
   join(__dirname, '..'),
   join(__dirname, '..', '..', 'app'),
   join(__dirname, '..', '..', '..', '..', '..', 'packages', 'workbench', 'src'),
+  join(__dirname, '..', '..', '..', '..', '..', 'packages', 'document-editor', 'src'),
   // Ask's question box is the shared composer every Ask AI draws.
   join(__dirname, '..', '..', '..', '..', '..', 'packages', 'ask', 'src', 'ui'),
 ];

@@ -7,7 +7,7 @@
 import type { ShapeKind } from '@livedocuments/document';
 import { createStylePresets } from '@liveworkspace/workbench/components/palette/StylePresets';
 import { SizeButton } from '@liveworkspace/workbench/components/palette/palette-buttons';
-import { ShapeGlyph } from '@/components/primitives/shape-icon';
+import { ShapeGlyph } from '@liveworkspace/document-editor/components/primitives/shape-icon';
 
 export type { ArrowPreset } from '@liveworkspace/workbench/components/palette/StylePresets';
 

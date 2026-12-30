@@ -21,8 +21,8 @@ who re-renders when it changes.
 | `apps/editor/components/canvas/CanvasSelectionToolbars.tsx`                | Subscribes; runs `deriveCanvasSelection` itself                                     |
 | `apps/editor/components/canvas/selection-aware-views.tsx`                  | `SelectableBoxedView`, `SelectableArrowView`, `FreeArrowFrame`                      |
 | `apps/editor/components/canvas/LayerSelectionChrome.tsx`                   | Quick-connect pluses, union resize box                                              |
-| `apps/editor/hooks/canvas/useCanvasSelectionView.ts`                       | `useCanvasSelectionView`, `CanvasSelectionInput`                                    |
-| `apps/editor/lib/canvas-selection.ts`                                      | `deriveCanvasSelection` unchanged; `elementSelectionFlags` added                    |
+| `../packages/document-editor/src/hooks/canvas/useCanvasSelectionView.ts`   | `useCanvasSelectionView`, `CanvasSelectionInput`                                    |
+| `../packages/document-editor/src/lib/canvas-selection.ts`                  | `deriveCanvasSelection` unchanged; `elementSelectionFlags` added                    |
 
 ## Domain and naming
 
@@ -158,14 +158,14 @@ export function sameFlags(a: ElementSelectionFlags, b: ElementSelectionFlags): b
 export function sameMembers(a: ReadonlySet<string>, b: ReadonlySet<string>): boolean;
 export function selectionIds(selectedId: string | null, multi: ReadonlySet<string>): Set<string>;
 
-// apps/editor/lib/canvas-selection.ts
+// ../packages/document-editor/src/lib/canvas-selection.ts
 export function elementGrips(
   el: Element,
   single: boolean,
   ctx: GripContext,
 ): { handles: boolean; anchors: boolean };
 
-// apps/editor/hooks/canvas/useCanvasSelectionView.ts
+// ../packages/document-editor/src/hooks/canvas/useCanvasSelectionView.ts
 export type CanvasSelectionInput = Omit<DeriveInput, 'selectedId' | 'multiSelectedIds'>;
 export function useCanvasSelectionView(input: CanvasSelectionInput): CanvasSelection;
 

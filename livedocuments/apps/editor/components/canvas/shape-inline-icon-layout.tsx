@@ -1,4 +1,4 @@
-import { renderUnits } from './animated-words';
+import { renderUnits } from '@liveworkspace/document-editor/components/canvas/animated-words';
 import type { TextAnimView } from './useTextAnimation';
 import type { ReactNode } from 'react';
 import {

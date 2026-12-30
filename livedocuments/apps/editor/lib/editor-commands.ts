@@ -13,7 +13,7 @@ import {
   AUTO_LAYOUT_CHOICES,
   AUTO_LAYOUT_STYLE_IDS,
   type AutoLayoutChoice,
-} from './auto-layout-choices';
+} from '@liveworkspace/document-editor/lib/auto-layout-choices';
 import type { ShapeMarker } from '@livedocuments/document';
 import type { CommandSearchItem } from './search';
 import { selectionCommands } from './editor-commands-selection';

@@ -2,17 +2,17 @@
 
 Derived from [Accent edge](../accent-edge.md). Defaults in [DEFAULTS.md](DEFAULTS.md) as `Dn`.
 
-| File                                                                | Role                                                                |
-| ------------------------------------------------------------------- | ------------------------------------------------------------------- |
-| `../packages/element-model/src/accent-edge.ts`                      | Vocabulary, `supportsAccentEdge`, geometry, colour, `svgAccentEdge` |
-| `packages/document/src/element-types.ts`                            | `accentEdge`, `accentEdgeColor` on `ShapeElement`                   |
-| `packages/document/src/element-fields.ts`                           | Both fields listed for `shape`                                      |
-| `../packages/document-model/src/svg-render-boxed.ts`                | Appends `svgAccentEdge` after the box, before the face and label    |
-| `../packages/workbench/src/components/canvas/AccentEdgeOverlay.tsx` | The canvas bar, clipped by the wrapper's own radius                 |
-| `apps/editor/components/canvas/boxed-element-face-parts.tsx`        | Mounts the overlay (one line)                                       |
-| `apps/editor/components/palette/AccentEdgeRow.tsx`                  | The Border category's Accent Edge row + colour well                 |
-| `apps/editor/lib/format-painter.ts`, `format-config.ts`             | Copied with Border                                                  |
-| `apps/editor/lib/element-telemetry.ts` / telemetry schema           | `Element·Changed·AccentEdge`                                        |
+| File                                                                        | Role                                                                |
+| --------------------------------------------------------------------------- | ------------------------------------------------------------------- |
+| `../packages/element-model/src/accent-edge.ts`                              | Vocabulary, `supportsAccentEdge`, geometry, colour, `svgAccentEdge` |
+| `packages/document/src/element-types.ts`                                    | `accentEdge`, `accentEdgeColor` on `ShapeElement`                   |
+| `packages/document/src/element-fields.ts`                                   | Both fields listed for `shape`                                      |
+| `../packages/document-model/src/svg-render-boxed.ts`                        | Appends `svgAccentEdge` after the box, before the face and label    |
+| `../packages/workbench/src/components/canvas/AccentEdgeOverlay.tsx`         | The canvas bar, clipped by the wrapper's own radius                 |
+| `apps/editor/components/canvas/boxed-element-face-parts.tsx`                | Mounts the overlay (one line)                                       |
+| `apps/editor/components/palette/AccentEdgeRow.tsx`                          | The Border category's Accent Edge row + colour well                 |
+| `../packages/document-editor/src/lib/format-painter.ts`, `format-config.ts` | Copied with Border                                                  |
+| `apps/editor/lib/element-telemetry.ts` / telemetry schema                   | `Element·Changed·AccentEdge`                                        |
 
 ## Domain and naming
 
@@ -92,7 +92,7 @@ measurement, no effect, no subscription.
 - Row title **Accent Edge**, tiles **None**, **Left**, **Top**, **Bottom** (glyph: a square outline with the edge
   thickened), in the Border category after Pattern.
 - When an edge is set, a colour row labelled **Edge Colour** (the shared `ColourRow`), and **Match Border** while
-  `accentEdgeColor` is set. Writes go through the menu's generic `ElementStyleOps` (`apps/editor/lib/element-style-ops.ts`).
+  `accentEdgeColor` is set. Writes go through the menu's generic `ElementStyleOps` (`../packages/document-editor/src/lib/element-style-ops.ts`).
 
 ## Accessibility
 

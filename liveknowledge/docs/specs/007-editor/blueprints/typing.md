@@ -34,7 +34,7 @@ unchanged here; where a line names a card, read an article.
   the build machine (Playwright's Firefox 157 exits "Could not find profile folder"), so it stays assumed to fit a line
   whole like Blink; re-run the same comparison (`wrapMeasured`'s lines against the div's own) in Firefox
   when one launches.
-  Tests: `packages/document/src/article-layout-measured.test.ts`, `apps/editor/lib/article/canvas-text-measure.test.ts`.
+  Tests: `packages/document/src/article-layout-measured.test.ts`, `../packages/document-editor/src/lib/article/canvas-text-measure.test.ts`.
   Find's block pages put an unmounted one-page card's blocks on its page.
 - Measured (#234, a 100-card stack with two lines a card, 390x844 touch, CPU 4x, the dev build): before, 100
   editors mounted, 9,407 event listeners, opening ran 1,073 ms of long tasks (worst 340 ms) and typing's p95 frame

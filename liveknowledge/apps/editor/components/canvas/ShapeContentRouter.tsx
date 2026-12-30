@@ -26,7 +26,10 @@ import {
 } from '@liveknowledge/document';
 import dynamic from 'next/dynamic';
 import type { ReactNode } from 'react';
-import { isSvgRenderedShape, ShapeSvgOverlay } from '@/components/canvas/shape-svg-overlay';
+import {
+  isSvgRenderedShape,
+  ShapeSvgOverlay,
+} from '@liveworkspace/document-editor/components/canvas/shape-svg-overlay';
 import { isTechIconId } from '@liveworkspace/workbench/lib/tech-icons';
 import { TechIconGlyph } from '@liveworkspace/workbench/components/primitives/tech-icon-glyph';
 import { IconGlyph } from '@liveworkspace/workbench/components/primitives/icon-glyph';
@@ -36,9 +39,9 @@ import { SKETCH_TILE_FILTER_ID } from '@liveworkspace/workbench/components/palet
 import { SketchArtPicture } from '@liveworkspace/workbench/components/canvas/SketchArtPicture';
 import { liveFiltersRedrawOnRepaint } from '@liveworkspace/workbench/lib/live-filter-cost';
 import { ProgressView } from '@/components/canvas/ProgressView';
-import { RatingView } from '@/components/canvas/RatingView';
+import { RatingView } from '@liveworkspace/document-editor/components/canvas/RatingView';
 import { PieChartView } from '@/components/canvas/PieChartView';
-import { CodeBlockView } from '@/components/canvas/CodeBlockView';
+import { CodeBlockView } from '@liveworkspace/document-editor/components/canvas/CodeBlockView';
 import { LegendView } from '@liveworkspace/workbench/components/canvas/LegendView';
 import { ChecklistView } from '@liveworkspace/workbench/components/canvas/ChecklistView';
 import { BarChartView } from '@/components/canvas/BarChartView';

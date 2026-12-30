@@ -32,7 +32,7 @@ Scope, by file:
 | `../packages/workbench/src/lib/sankey-tour-focus.ts`, `sankey-flows-dialog-handle.ts` | The band or node a tour step lifts (`data-sankey-band` / `data-sankey-node`); the open dialog's tab switches          |
 | `../packages/workbench/src/lib/sankey-flow-rows.ts`                                   | Draft rows, reasons copy, balance notes, paste, `rowFrom`, `withTrailingBlank`                                        |
 | `apps/editor/lib/sankey-edit.ts`                                                      | `canEditSankey`                                                                                                       |
-| `apps/editor/hooks/canvas/useSankeySetters.ts`                                        | `setSankeyFlows`, `setSankeyNodeColorSelected`, `setSankeyOptionSelected`                                             |
+| `../packages/document-editor/src/hooks/canvas/useSankeySetters.ts`                    | `setSankeyFlows`, `setSankeyNodeColorSelected`, `setSankeyOptionSelected`                                             |
 | `apps/editor/app/canvas-motion.css`                                                   | `lvd-sankey-grow`, `-flow`, `-cascade`, `-pulse`, `-rise`                                                             |
 | `apps/editor/components/palette/tile-defs/concept-tiles.tsx`                          | Tile `tools:sankey`, section `build`                                                                                  |
 

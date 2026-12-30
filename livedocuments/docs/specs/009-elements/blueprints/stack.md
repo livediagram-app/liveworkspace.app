@@ -2,14 +2,14 @@
 
 Derived from [The stack](../stack.md). Defaults in [DEFAULTS.md](DEFAULTS.md) as `Dn`.
 
-| File                                                  | Role                                                      |
-| ----------------------------------------------------- | --------------------------------------------------------- |
-| `../packages/element-model/src/stack.ts`              | Fields, bounds, children, the layout, `settleStacks`      |
-| `../packages/element-model/src/containment.ts`        | `stack` joins `CONTAINER_KINDS`                           |
-| `apps/editor/lib/settle-tabs.ts`                      | Settles stacks per changed tab (after keys, before chips) |
-| `../packages/document-model/src/stored-tab.ts`        | Settles stacks on read                                    |
-| `apps/editor/components/palette/StackMenuSection.tsx` | Arrangement, columns, gap, padding, align                 |
-| `apps/editor/app/canvas-motion.css`                   | The reflow glide                                          |
+| File                                                                      | Role                                                      |
+| ------------------------------------------------------------------------- | --------------------------------------------------------- |
+| `../packages/element-model/src/stack.ts`                                  | Fields, bounds, children, the layout, `settleStacks`      |
+| `../packages/element-model/src/containment.ts`                            | `stack` joins `CONTAINER_KINDS`                           |
+| `../packages/document-editor/src/lib/settle-tabs.ts`                      | Settles stacks per changed tab (after keys, before chips) |
+| `../packages/document-model/src/stored-tab.ts`                            | Settles stacks on read                                    |
+| `../packages/document-editor/src/components/palette/StackMenuSection.tsx` | Arrangement, columns, gap, padding, align                 |
+| `apps/editor/app/canvas-motion.css`                                       | The reflow glide                                          |
 
 ## Domain and naming
 
@@ -108,12 +108,12 @@ Menu tiles named "Row Stack", "Column Stack", "Grid Stack", "Align Start / Centr
 
 ## Testing
 
-| Rule                              | Test file                                                  |
-| --------------------------------- | ---------------------------------------------------------- |
-| Children, layout per arrangement  | `../packages/document-model/src/stack.test.ts`             |
-| Settle (I1 to I3), nesting, carry | same                                                       |
-| Budget                            | `../packages/element-model/src/stack.perf.test.ts`         |
-| Menu section                      | `apps/editor/components/palette/StackMenuSection.test.tsx` |
+| Rule                              | Test file                                                                      |
+| --------------------------------- | ------------------------------------------------------------------------------ |
+| Children, layout per arrangement  | `../packages/document-model/src/stack.test.ts`                                 |
+| Settle (I1 to I3), nesting, carry | same                                                                           |
+| Budget                            | `../packages/element-model/src/stack.perf.test.ts`                             |
+| Menu section                      | `../packages/document-editor/src/components/palette/StackMenuSection.test.tsx` |
 
 ## Constants and configuration
 

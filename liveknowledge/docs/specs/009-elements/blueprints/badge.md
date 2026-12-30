@@ -16,7 +16,7 @@ Derived from [The badge](../badge.md) and [The step number](../step-number.md). 
 | `../packages/element-model/src/svg-render-chip.ts`                                                                        | `svgChip`: the headless body                                             |
 | `apps/editor/app/document/[id]/useEditorState.ts`                                                                         | `settleChips(prev, next)` at the commit choke point                      |
 | `../packages/workbench/src/components/canvas/ChipFace.tsx`                                                                | The pill / disc face                                                     |
-| `apps/editor/components/palette/ChipMenuSection.tsx`                                                                      | Look tiles, Detach, Renumber Steps, Play in Order                        |
+| `../packages/document-editor/src/components/palette/ChipMenuSection.tsx`                                                  | Look tiles, Detach, Renumber Steps, Play in Order                        |
 | `apps/editor/hooks/canvas/useBoxedDragHandlers.ts`, `useNudgeSelection.ts`, `useClipboard.ts`, `useElementDuplication.ts` | `withAttached`                                                           |
 
 ## Domain and naming
@@ -186,17 +186,17 @@ Telemetry: `Element·Added·Badge` / `Step`; `Element·Changed·ChipLook`, `Chip
 
 ## Testing
 
-| Rule                                                | Test file                                                                                                                  |
-| --------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------- |
-| Points, rotation, snap, attach, detach, follow (I1) | `../packages/document-model/src/attachment.test.ts`                                                                        |
-| Host deleted removes, unknown host detaches (I2)    | same                                                                                                                       |
-| Badge fit (I3), next number, renumber, looks        | `../packages/document-model/src/chip.test.ts`                                                                              |
-| Duplicate remap / detach                            | `../packages/document-model/src/duplicate.test.ts`                                                                         |
-| Paint tier                                          | `../packages/document-model/src/layers.test.ts`                                                                            |
-| Export draws pill / disc in its look                | `../packages/document-model/src/chip.test.ts`                                                                              |
-| Face, menu section                                  | `../packages/workbench/src/components/canvas/ChipFace.test.tsx`, `apps/editor/components/palette/ChipMenuSection.test.tsx` |
-| Settle budget                                       | `../packages/element-model/src/attachment.perf.test.ts`                                                                    |
-| Templates and layouts land settled                  | `packages/templates/src/template-settled.test.ts`                                                                          |
+| Rule                                                | Test file                                                                                                                                      |
+| --------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------- |
+| Points, rotation, snap, attach, detach, follow (I1) | `../packages/document-model/src/attachment.test.ts`                                                                                            |
+| Host deleted removes, unknown host detaches (I2)    | same                                                                                                                                           |
+| Badge fit (I3), next number, renumber, looks        | `../packages/document-model/src/chip.test.ts`                                                                                                  |
+| Duplicate remap / detach                            | `../packages/document-model/src/duplicate.test.ts`                                                                                             |
+| Paint tier                                          | `../packages/document-model/src/layers.test.ts`                                                                                                |
+| Export draws pill / disc in its look                | `../packages/document-model/src/chip.test.ts`                                                                                                  |
+| Face, menu section                                  | `../packages/workbench/src/components/canvas/ChipFace.test.tsx`, `../packages/document-editor/src/components/palette/ChipMenuSection.test.tsx` |
+| Settle budget                                       | `../packages/element-model/src/attachment.perf.test.ts`                                                                                        |
+| Templates and layouts land settled                  | `packages/templates/src/template-settled.test.ts`                                                                                              |
 
 ## Constants and configuration
 

@@ -251,7 +251,7 @@ None: web components log nothing of their own.
 | Menu add, remove, reorder, bounds            | WebRowsMenuSection (five cases)                            | `apps/editor/components/palette/context-menu-web-editors.test.tsx` |
 | Setters, caption toggle                      | useWebComponentSetters (five cases)                        | `apps/editor/hooks/canvas/useWebComponentSetters.test.ts`          |
 | ⌘G left to the browser                       | leaves Cmd+G to the browser now that there are no groups   | `apps/editor/hooks/canvas/useEditorKeyboardShortcuts.test.ts`      |
-| Single selection bounds itself               | a single selection is bounded by the element itself        | `apps/editor/lib/canvas-selection.test.ts`                         |
+| Single selection bounds itself               | a single selection is bounded by the element itself        | `../packages/document-editor/src/lib/canvas-selection.test.ts`     |
 | Drag-to-draw sizes per axis                  | sizes to the dragged box, per axis                         | `apps/editor/lib/draw-commit.test.ts`                              |
 | Disc glyphs on the cap band in export        | %s centres its disc glyph on its cap band                  | `../packages/document-model/src/svg-cap-band-render.test.ts`       |
 | Ring add hidden when full                    | none [GA14]                                                |                                                                    |

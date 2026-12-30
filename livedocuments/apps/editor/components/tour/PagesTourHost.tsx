@@ -10,7 +10,7 @@ import {
   useEditorChromeStore,
   type EditorContextValue,
 } from '@/app/document/[id]/EditorContext';
-import { sameSlice } from '@/app/document/[id]/editor-chrome-equal';
+import { sameSlice } from '@liveworkspace/document-editor/lib/editor-chrome-equal';
 import { useLatest } from '@liveworkspace/workbench/hooks/ui/useLatest';
 import { debugLog } from '@liveworkspace/workbench/lib/debug-log';
 import { PAGES_TOUR_RELAUNCH_EVENT, pagesKindSeen, markPagesKindSeen } from '@/lib/pages-tour';

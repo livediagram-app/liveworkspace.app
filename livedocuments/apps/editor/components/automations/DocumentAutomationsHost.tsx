@@ -10,7 +10,7 @@
 import dynamic from 'next/dynamic';
 import type { ReactNode } from 'react';
 import { AutomationsHost } from '@liveworkspace/automations-ui';
-import { DocumentItemContext } from './document-item';
+import { DocumentItemContext } from '@liveworkspace/document-editor/components/automations/document-item';
 import { DOCUMENT_AUTOMATIONS_PLUMBING } from './document-plumbing';
 import type { DocumentAutomations } from './use-document-automations';
 

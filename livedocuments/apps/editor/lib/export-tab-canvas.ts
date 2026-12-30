@@ -46,7 +46,7 @@ import { exportChartInk } from './export-chart-ink';
 import { paintMotionFrame } from './page-motion-canvas';
 import { embeddedFontFaceCss } from '@liveworkspace/workbench/lib/export-fonts';
 import { pageRulingOf, pageWriting } from './article/article-export';
-import { drawArticleOps } from './article/article-draw';
+import { drawArticleOps } from '@liveworkspace/document-editor/lib/article/article-draw';
 import {
   exportZoneClips,
   svgZoneClipped,

@@ -40,7 +40,7 @@ import {
 } from '@liveworkspace/workbench/components/palette/FinishSection';
 import type { EditorContextMenuProps } from './EditorContextMenu.types';
 import type { useContextMenuScaffold } from '@liveworkspace/workbench/components/palette/useContextMenuScaffold';
-import { BorderControls } from '@/components/palette/BorderControls';
+import { BorderControls } from '@liveworkspace/document-editor/components/palette/BorderControls';
 import { AccentEdgeRow } from '@/components/palette/AccentEdgeRow';
 import { useCanvasSurface } from '@liveworkspace/workbench/components/canvas/CanvasSurfaceContext';
 import { inkSwatch, shownColour } from '@liveworkspace/workbench/components/palette/ink-row';

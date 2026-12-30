@@ -26,7 +26,9 @@ vi.mock('@/lib/map-geometry-loader', async (orig) => ({
   ...(await orig<typeof import('@/lib/map-geometry-loader')>()),
   ensureMapGeometryFor: vi.fn(async () => {}),
 }));
-vi.mock('@/lib/print-frame', () => ({ printInFrame: vi.fn(async () => {}) }));
+vi.mock('@liveworkspace/document-editor/lib/print-frame', () => ({
+  printInFrame: vi.fn(async () => {}),
+}));
 vi.mock('@/lib/export-tab', async (orig) => ({
   ...(await orig<typeof import('@/lib/export-tab')>()),
   renderTabToSvg: vi.fn(
@@ -39,7 +41,7 @@ vi.mock('@/lib/current-page-kind', async (orig) => ({
 }));
 
 const { track } = await import('@/lib/telemetry');
-const { printInFrame } = await import('@/lib/print-frame');
+const { printInFrame } = await import('@liveworkspace/document-editor/lib/print-frame');
 const { renderTabToSvg } = await import('@/lib/export-tab');
 const { ensureMapGeometryFor } = await import('@/lib/map-geometry-loader');
 

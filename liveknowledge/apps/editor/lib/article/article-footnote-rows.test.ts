@@ -18,7 +18,10 @@ import {
   setFootBreaks,
   type FootBreak,
 } from '@liveworkspace/article/article-footnote-editor';
-import type { FootnoteNotes, NotePage } from './article-footnote-notes';
+import type {
+  FootnoteNotes,
+  NotePage,
+} from '@liveworkspace/document-editor/lib/article/article-footnote-notes';
 import { layoutFootnotes } from './article-footnote-layout';
 import { hasHeader, splitRow, tableCut, tableNear, wholeRowAt } from './article-footnote-rows';
 

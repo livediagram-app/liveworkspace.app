@@ -1,6 +1,6 @@
 import { useEffect, useEffectEvent, useState, type RefObject } from 'react';
 import { snapToAlignment } from '@liveknowledge/document';
-import { pointerToCanvas } from '@/lib/canvas';
+import { pointerToCanvas } from '@liveworkspace/document-editor/lib/canvas';
 import type { CanvasProps } from '@/components/canvas/Canvas.types';
 import { anyModalOpen } from '@liveworkspace/workbench/lib/modal-guard';
 import { useSingleFingerPress } from '@liveworkspace/workbench/hooks/ui/useSingleFingerPress';

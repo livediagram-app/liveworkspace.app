@@ -28,7 +28,7 @@ import {
   placeholderThemeInk,
 } from '@/components/canvas/image-placeholder-look';
 import { useImageBlobUrl } from '@/hooks/persistence/useImageBlobUrl';
-import { bodySetClass } from '@/lib/animation-classes';
+import { bodySetClass } from '@liveworkspace/document-editor/lib/animation-classes';
 import { track } from '@/lib/telemetry';
 import { Glyph } from '@livedocuments/ui';
 import { ImageCropOverlay } from '@liveworkspace/workbench/components/canvas/ImageCropOverlay';

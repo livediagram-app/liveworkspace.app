@@ -2,7 +2,7 @@
 
 import type { FlyoutKit } from '@liveworkspace/workbench/components/palette/category-flyout-kit';
 import type { PendingDraw } from '@/lib/draw-mode';
-import { setPaletteDragPreview } from '@/lib/palette-drag-preview';
+import { setPaletteDragPreview } from '@liveworkspace/document-editor/lib/palette-drag-preview';
 import { tileDisplayName, type PaletteTileDef } from './palette-tile-defs';
 import { tileActive, tileHandler, visibleTiles, type PaletteTileActions } from './PaletteTileGrid';
 import { tileDragStart } from './palette-tile-drag';
@@ -14,7 +14,7 @@ import {
   flyoutLayout,
   flyoutTagline,
 } from './category-flyout-groups';
-import { BrowseLayoutContext } from './PaletteCategoryBrowser';
+import { BrowseLayoutContext } from '@liveworkspace/document-editor/components/palette/PaletteCategoryBrowser';
 
 // This editor's tiles, bound for the category flyout every editor shares
 // (@liveworkspace/workbench/components/palette/CategoryFlyout, docs/specs/007-editor/toolbar-layout.md "The flyout"):

@@ -7,11 +7,11 @@
 import type { ComponentProps } from 'react';
 import type { Element } from '@livedocuments/document';
 import { UnionResizeHandles } from '@/components/canvas/element-parts';
-import { QuickConnectPluses } from '@/components/canvas/QuickConnectPluses';
+import { QuickConnectPluses } from '@liveworkspace/document-editor/components/canvas/QuickConnectPluses';
 import {
   useCanvasSelectionView,
   type CanvasSelectionInput,
-} from '@/hooks/canvas/useCanvasSelectionView';
+} from '@liveworkspace/document-editor/hooks/canvas/useCanvasSelectionView';
 import { useSelectionOf } from '@liveworkspace/workbench/hooks/canvas/useSelectionStore';
 import { useCanvasZoom } from '@liveworkspace/workbench/components/canvas/CanvasZoomContext';
 import type { Selection } from '@liveworkspace/workbench/lib/selection-store';

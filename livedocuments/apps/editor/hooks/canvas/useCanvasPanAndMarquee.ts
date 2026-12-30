@@ -15,7 +15,7 @@ import {
   isBoxed,
   type Element,
 } from '@livedocuments/document';
-import { pointerToCanvas } from '@/lib/canvas';
+import { pointerToCanvas } from '@liveworkspace/document-editor/lib/canvas';
 import { landZoomEase } from '@liveworkspace/workbench/lib/smooth-zoom';
 import { useViewportStoreIfAny } from '@liveworkspace/workbench/hooks/canvas/useViewportStore';
 import { beginCanvasGesture } from '@liveworkspace/workbench/lib/canvas-gesture';

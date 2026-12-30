@@ -5,7 +5,7 @@
 // often and by whom. Draft a Page and Dismiss are a writer's. A question likely answered in an item of another app
 // that isn't connected says so ("Likely answered elsewhere"), with Connect for an Editor.
 import type { KnowledgeLikelySource, KnowledgeQuestion } from '@liveknowledge/api-schema';
-import { Spinner } from '@/components/palette/template-picker-icons';
+import { Spinner } from '@liveworkspace/document-editor/components/palette/template-picker-icons';
 import { AppMark, Button, HoverCard } from '@liveknowledge/ui';
 import { askedByText } from '@/lib/knowledge-ask/overview-words';
 import { DismissIcon } from './insights-icons';

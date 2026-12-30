@@ -9,14 +9,17 @@
 
 import type { DragEvent as ReactDragEvent, RefObject } from 'react';
 import type { ShapeKind } from '@livedocuments/document';
-import { pointerToCanvas } from '@/lib/canvas';
+import { pointerToCanvas } from '@liveworkspace/document-editor/lib/canvas';
 import {
   ICON_DND_MIME,
   PALETTE_DND_MIME,
   STICKER_DND_MIME,
   TECH_ICON_DND_MIME,
 } from '@/lib/dnd-mime';
-import { getPaletteDragSnap, setPaletteDragSnap } from '@/lib/palette-drag-preview';
+import {
+  getPaletteDragSnap,
+  setPaletteDragSnap,
+} from '@liveworkspace/document-editor/lib/palette-drag-preview';
 import { overFloatingPanel } from '@liveworkspace/workbench/lib/canvas-pointer';
 import {
   LIBRARY_ITEM_DND_MIME,

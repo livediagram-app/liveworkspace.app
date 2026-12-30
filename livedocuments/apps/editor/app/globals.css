@@ -89,8 +89,10 @@
 @source '../../../../packages/template-previews/src/PreviewFan.tsx';
 /* The shared Settings view (@liveworkspace/settings-ui) carries its own utility classes. */
 @source '../../../../packages/settings-ui/src';
-/* The editor code every editor shares (@liveworkspace/workbench) carries its own utility classes. */
+/* The editor code every editor shares (@liveworkspace/workbench), and what only the document editors do
+ * (@liveworkspace/document-editor), carry their own utility classes. */
 @source '../../../../packages/workbench/src';
+@source '../../../../packages/document-editor/src';
 /* Send Feedback's smiley, window and capture overlay (@liveworkspace/feedback). */
 @source '../../../../packages/feedback/src';
 @source not '../../../../packages/feedback/src/**/*.test.tsx';

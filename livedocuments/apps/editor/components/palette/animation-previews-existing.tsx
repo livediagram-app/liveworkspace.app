@@ -21,7 +21,7 @@ import {
 } from '@liveworkspace/workbench/components/canvas/arrow-flow';
 import { IconGlyph } from '@liveworkspace/workbench/components/primitives/icon-glyph';
 import { ProgressView } from '@/components/canvas/ProgressView';
-import { RatingView } from '@/components/canvas/RatingView';
+import { RatingView } from '@liveworkspace/document-editor/components/canvas/RatingView';
 import { PieChartView } from '@/components/canvas/PieChartView';
 import { SankeyView } from '@/components/canvas/SankeyView';
 import { BRAND_RAMP } from '@livedocuments/ui';

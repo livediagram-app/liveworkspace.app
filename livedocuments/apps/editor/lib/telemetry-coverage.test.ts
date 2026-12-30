@@ -106,6 +106,7 @@ const emitted = (() => {
   for (const file of [
     APP_ROOT,
     join(APP_ROOT, '../../../packages/workbench/src'),
+    join(APP_ROOT, '../../../packages/document-editor/src'),
     join(APP_ROOT, '../../../packages/snapshots/src'),
     join(APP_ROOT, '../../../packages/walkthrough/src'),
   ].flatMap(sourceFiles)) {

@@ -21,7 +21,7 @@ import {
   ARROW_SNAP_THRESHOLD_PX,
   SNAP_THRESHOLD,
   type ArrowEnd,
-} from '@/lib/canvas';
+} from '@liveworkspace/document-editor/lib/canvas';
 import { computeSnapTargets, NO_ALIGN_EXCLUDE } from '@liveworkspace/workbench/lib/drag-geometry';
 import type { SnapTarget } from '@/components/canvas/Canvas.types';
 

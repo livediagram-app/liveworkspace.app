@@ -513,12 +513,12 @@ per command letter.
 | determinism, seeds differ, outlines, hatching bounds/caps    | `../packages/element-model/src/sketch.test.ts`                                                               |
 | budgets                                                      | `../packages/document-model/src/sketch.perf.test.ts`                                                         |
 | export draws sketch strokes / hatching / Professional radius | `../packages/document-model/src/svg-render-finish.test.ts`                                                   |
-| variant drops shadow / peel / border per finish              | `apps/editor/components/canvas/element-variant.test.ts`                                                      |
+| variant drops shadow / peel / border per finish              | `../packages/document-editor/src/components/canvas/element-variant.test.ts`                                  |
 | menu rows commit, preview, Follow Tab clears                 | `apps/editor/components/palette/FinishSection.test.tsx`                                                      |
 | backdrops: what sits on a shape, order, finish, speed        | `../packages/element-model/src/sketch-backdrop.test.ts`                                                      |
 | Professional new arrows angled; avoidance per finish         | `../packages/workbench/src/hooks/canvas/arrow-avoidance-apply.test.ts`                                       |
 | which palette tiles take the finish                          | `packages/workbench/src/components/palette/palette-tile-finish.test.ts`                                      |
-| applyFinishToEl                                              | `apps/editor/lib/style-presets.test.ts`                                                                      |
+| applyFinishToEl                                              | `../packages/document-editor/src/lib/style-presets.test.ts`                                                  |
 | preview draws each finish, stable, in the tab's font         | `apps/editor/lib/finish-preview.test.ts`                                                                     |
 | dialog tab sets, previews, Apply to All clears               | `apps/editor/components/dialogs/CanvasThemeDialog.test.tsx`, `apps/editor/hooks/canvas/useTabCanvas.test.ts` |
 | Participant cannot write `finish`                            | `packages/document/src/participant-content.leak.test.ts`                                                     |

@@ -18,9 +18,13 @@ import { checkDynamicBoundaries } from '@liveworkspace/style-guards/dynamic-boun
 const ROOT = fileURLToPath(new URL('../', import.meta.url));
 // The editor code every editor shares (@liveworkspace/workbench) is scanned beside this app's own.
 const WORKBENCH = join(ROOT, '../../../packages/workbench/src');
+// The code only the document editors share (@liveworkspace/document-editor), beside it.
+const DOCUMENT_EDITOR = join(ROOT, '../../../packages/document-editor/src');
 
 describe('next/dynamic imports', () => {
   it('each carry their own Suspense boundary (ssr: false or a loading component)', () => {
-    expect(checkDynamicBoundaries({ root: ROOT, dirs: [ROOT, WORKBENCH] })).toEqual([]);
+    expect(
+      checkDynamicBoundaries({ root: ROOT, dirs: [ROOT, WORKBENCH, DOCUMENT_EDITOR] }),
+    ).toEqual([]);
   });
 });

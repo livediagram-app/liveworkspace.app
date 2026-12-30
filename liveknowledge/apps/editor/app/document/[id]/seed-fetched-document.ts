@@ -1,5 +1,5 @@
 import { knowledgeSettingsStore } from '@/lib/knowledge-settings/knowledge-settings-store';
-import { setCommunityState } from '@/lib/community-state-store';
+import { setCommunityState } from '@liveworkspace/document-editor/lib/community-state-store';
 import { knowledgeStyleStore } from '@/lib/knowledge-style/knowledge-style-store';
 import type {
   LastSeenCopy,

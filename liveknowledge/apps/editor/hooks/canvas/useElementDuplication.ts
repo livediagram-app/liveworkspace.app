@@ -18,7 +18,7 @@ import {
 } from '@liveknowledge/document';
 import { trackDuplicated } from '@/lib/element-telemetry';
 import { PASTE_OFFSET } from '@/lib/paste-placement';
-import { offShutLayers } from '@/lib/shut-layers';
+import { offShutLayers } from '@liveworkspace/document-editor/lib/shut-layers';
 
 export function useElementDuplication(deps: {
   // Read when a duplicate runs (docs/specs/008-canvas/blueprints/selection-store.md).

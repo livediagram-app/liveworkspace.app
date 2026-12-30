@@ -2,6 +2,7 @@
 // over once at startup: the root providers and app/global-error.tsx call bindWorkbench at module scope,
 // before anything renders.
 import { configureWorkbench } from '@liveworkspace/workbench/bindings';
+import { documentTrack } from '@liveworkspace/document-editor/lib/telemetry';
 import { apiFetch, apiHeaders, currentBearer, expectOk, expectOkVoid } from './api/core';
 import { ZOOM_MAX } from '@liveworkspace/workbench/lib/zoom-range';
 import { PANEL_LAYOUT_CHANGED_EVENT } from './panel-layout';
@@ -27,7 +28,8 @@ import {
 
 export function bindWorkbench(): void {
   configureWorkbench({
-    track,
+    // Typed on the document editors' own events too (packages/document-editor/src/lib/telemetry.ts).
+    track: documentTrack(track),
     debugKey: DEBUG_STORAGE_KEY,
     reloadGuardKey: RELOAD_GUARD_KEY,
     appRecoveryFlag: APP_RECOVERY_FLAG,

@@ -8,7 +8,7 @@ import type {
   FrameHandle,
   LaidOutPage,
 } from '@liveknowledge/document';
-import type { ArrowEnd, DragMode, DragState } from '@/lib/canvas';
+import type { ArrowEnd, DragMode, DragState } from '@liveworkspace/document-editor/lib/canvas';
 import type { SnapGuideStore } from '@liveworkspace/workbench/hooks/canvas/useSnapGuideState';
 
 // External state + callbacks the drag machine reads on every move.

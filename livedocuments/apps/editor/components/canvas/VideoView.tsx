@@ -17,7 +17,7 @@ import {
   type VideoElement,
 } from '@livedocuments/document';
 import { track } from '@/lib/telemetry';
-import { bodySetClass } from '@/lib/animation-classes';
+import { bodySetClass } from '@liveworkspace/document-editor/lib/animation-classes';
 import { useFrameBlocked } from '@liveworkspace/workbench/components/canvas/use-frame-blocked';
 import { LiveEmbedElement } from '@liveworkspace/workbench/components/live-embed/LiveEmbedElement';
 

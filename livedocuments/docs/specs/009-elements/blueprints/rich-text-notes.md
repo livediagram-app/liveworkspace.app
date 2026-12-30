@@ -29,9 +29,9 @@ Scope, by file:
 | `../packages/workbench/src/components/label-editor/rich-text-format.ts`         | `ActiveFormat`, `computeActiveFormat`, `wordRangeAt`, `PLAIN_RUN_DEFAULTS`       |
 | `../packages/workbench/src/components/label-editor/rich-text-dom.ts`            | DOM read-back, selection offsets, `insertTextAtCaret`                            |
 | `../packages/workbench/src/components/label-editor/block-type.ts`               | `BlockType`, `BLOCK_TYPES`, `blockTypeOf`, `blockTypeApplies`, `listStyleOfText` |
-| `apps/editor/components/rich-text/BlockTypePicker.tsx`                          | The block control, rendered by both toolbars                                     |
-| `apps/editor/components/rich-text/ToolbarDropdown.tsx`                          | Shared inline menu; `noFocusSteal`                                               |
-| `apps/editor/components/rich-text/toolbar-chrome.tsx`                           | `toolbarButtonClass`, `TOOLBAR_DIVIDER`, `RUN_TOGGLES`, `runToggles`             |
+| `../packages/document-editor/src/components/rich-text/BlockTypePicker.tsx`      | The block control, rendered by both toolbars                                     |
+| `../packages/document-editor/src/components/rich-text/ToolbarDropdown.tsx`      | Shared inline menu; `noFocusSteal`                                               |
+| `../packages/document-editor/src/components/rich-text/toolbar-chrome.tsx`       | `toolbarButtonClass`, `TOOLBAR_DIVIDER`, `RUN_TOGGLES`, `runToggles`             |
 | `apps/editor/components/canvas/RichTextToolbar.tsx`                             | The label toolbar hosting the same picker                                        |
 | `../packages/workbench/src/components/label-editor/useRichTextSession.ts`       | Label session (`collapsedScope: 'all'`)                                          |
 | `../packages/workbench/src/components/label-editor/label-style.ts`              | `effectiveRunStyle`: label headings in `em`                                      |
@@ -154,7 +154,7 @@ Derived from [The block-type picker](../block-type-picker.md) "Title and Caption
   toolbar), so the note toolbar never offers it. Telemetry rides the label editor's generic `TextFormat`.
 - Read-back: `data-rt-heading="3"` reads back as heading 3, so a character typed inside a Heading 3 keeps the level.
 - Tests: `../packages/document-model/src/title-caption.test.ts`, `../packages/workbench/src/components/label-editor/rich-text-dom.test.ts`
-  ("round-trips a muted caption run and every heading level"), `apps/editor/components/rich-text/BlockTypePicker.test.tsx`.
+  ("round-trips a muted caption run and every heading level"), `../packages/document-editor/src/components/rich-text/BlockTypePicker.test.tsx`.
 
 ## Interfaces and contracts
 

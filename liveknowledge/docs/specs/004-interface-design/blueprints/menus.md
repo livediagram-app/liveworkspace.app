@@ -32,7 +32,7 @@ Scope, by file:
 | `../packages/workbench/src/components/chrome/AuthControls.tsx`              | Account command menu                                                                                                        |
 | `apps/editor/components/chrome/EmbedChrome.tsx`                             | Embed tab command menu, binding the shared `EmbedChrome` (workbench `components/chrome`)                                    |
 | `apps/editor/hooks/canvas/useEditorKeyboardShortcuts.ts`                    | Canvas shortcuts stand down inside a menu surface                                                                           |
-| `apps/editor/lib/element-names.ts`                                          | `shapeKindLabel`: names the Shape tiles of the element and selection menus                                                  |
+| `../packages/document-editor/src/lib/element-names.ts`                      | `shapeKindLabel`: names the Shape tiles of the element and selection menus                                                  |
 | `packages/ui/src/SiteSwitcher.tsx`                                          | Site switcher command menu (the logo's, [site switcher](../../../../../liveworkspace/docs/specs/010-site/site-switcher.md)) |
 | `../liveworkspace/apps/site/app/telemetry/_shared/StickyWindowBar.tsx`      | View picker command menu                                                                                                    |
 
@@ -259,7 +259,7 @@ spec. No layout shift: roles and `tabIndex` add no box, and `inert` changes no s
 | Folder menu + submenu, element menu, Tab menu, zoom presets, phone drill-down, by keyboard | e2e `apps/editor/e2e/menu-keyboard.spec.ts`                                                               |
 | Locked element menu focus and Escape                                                       | `../packages/workbench/src/components/canvas/LockedElementMenu.test.tsx`                                  |
 | Row ⋯ opens on Down / Up Arrow                                                             | `../packages/workbench/src/components/primitives/useRowMenu.test.tsx`                                     |
-| Shape tiles are named                                                                      | `apps/editor/lib/element-names.test.ts`                                                                   |
+| Shape tiles are named                                                                      | `../packages/document-editor/src/lib/element-names.test.ts`                                               |
 | Signed-in account menu by keyboard                                                         | e2e `apps/editor/e2e/signed-in/menu-keyboard.spec.ts`                                                     |
 | Contrast and optical audits still pass                                                     | e2e `contrast-audit.spec.ts`, `optical-audit.spec.ts`                                                     |
 

@@ -1,4 +1,4 @@
-import { setCommunityState } from '@/lib/community-state-store';
+import { setCommunityState } from '@liveworkspace/document-editor/lib/community-state-store';
 import type {
   LastSeenCopy,
   LastSeenFirstTab,

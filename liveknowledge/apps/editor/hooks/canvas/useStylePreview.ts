@@ -27,7 +27,7 @@
 
 import { useRef, type MutableRefObject } from 'react';
 import { ANIMATION_SET_TELEMETRY_TYPE, type AnimationSetId } from '@liveknowledge/document';
-import { withSetAnimation } from '@/lib/animation-set-writes';
+import { withSetAnimation } from '@liveworkspace/document-editor/lib/animation-set-writes';
 import type {
   ArrowFlow,
   ArrowThickness,
@@ -81,7 +81,7 @@ import {
   applyHeaderFillToEl,
   applyTextColorToEl,
   applyTextSizeToEl,
-} from '@/lib/style-presets';
+} from '@liveworkspace/document-editor/lib/style-presets';
 import type { ShapeColorPreset } from '@/lib/themes';
 import { track } from '@/lib/telemetry';
 import { useTabPreview } from '@liveworkspace/workbench/hooks/canvas/useTabPreview';
