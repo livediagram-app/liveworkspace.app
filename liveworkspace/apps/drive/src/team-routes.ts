@@ -2,7 +2,7 @@
 // service's routes for a team"). Every call is a team admin's: who runs the team is accounts' answer now, through the
 // index, never a token's claim; a member is `403 not_team_admin`, and when accounts can't say, `503 team_unavailable`
 // and nothing changes. Each answers from the team's own object (`team:<teamId>`), never the reader's. The same call
-// says whether the team's tier has the mirror (drive.md "Pro for Teams"): a connect on Free is `403 team_needs_pro`,
+// says whether the team's tier has the mirror (drive.md "Pro"): a connect on Free is `403 team_needs_pro`,
 // before anyone leaves for Google, and every answer carries it, so the card shows the upgrade or the plan's pause.
 
 import {
@@ -80,7 +80,7 @@ export async function teamConnection({ request, deps, person }: TeamCtx): Promis
     return noContent();
   }
   if (request.method === 'PATCH') {
-    // A rename writes to Drive: it waits for Pro for Teams, as every other write does.
+    // A rename writes to Drive: it waits for Pro, as every other write does.
     if (admin.included === false) {
       logTeam('team-rename', 'team_needs_pro', person);
       return fail('team_needs_pro');

@@ -66,7 +66,7 @@ describe('another Google account', () => {
       outcome: 'switch_pending',
       until: h.clock.now() + DRIVE_ACCOUNT_SWITCH_TTL_MS,
     });
-    expect(h.mirror.connectionSummary(PERSON)).toMatchObject({
+    expect(h.mirror.connectionSummary(PERSON, true)).toMatchObject({
       pendingSwitchUntil: answer.outcome === 'switch_pending' ? answer.until : 0,
     });
     expect(h.store.connection()!.googleAccount).toBe(GOOGLE_USER);
@@ -103,7 +103,10 @@ describe('another Google account', () => {
     await h.pass();
     await h.runDue();
     expect(switched).toBe(true);
-    expect(h.mirror.connectionSummary(PERSON)).toMatchObject({ connected: true, status: 'ok' });
+    expect(h.mirror.connectionSummary(PERSON, true)).toMatchObject({
+      connected: true,
+      status: 'ok',
+    });
     expect(h.google.appFiles('bob-google').length).toBeGreaterThan(0);
   });
 
@@ -134,7 +137,7 @@ describe('disconnecting', () => {
     expect(h.index.mirrored.has(PERSON)).toBe(false);
     expect(h.google.channels.size).toBe(0);
     expect(h.google.store.files.size).toBeGreaterThanOrEqual(files);
-    expect(h.mirror.connectionSummary(PERSON)).toEqual({ connected: false });
+    expect(h.mirror.connectionSummary(PERSON, true)).toEqual({ connected: false, included: true });
     expect(await h.mirror.disconnect(PERSON)).toBe(false);
   });
 });

@@ -61,8 +61,7 @@ export interface PersonIndex {
   ownItem(id: string): Promise<{ app: string } | null>;
 }
 
-/** Whether a person runs a team now, and whether the team's tier has its mirror (Pro for Teams, drive.md "Pro for
- *  Teams"): null where the index couldn't say. */
+/** Whether a person runs a team now, and whether the team's tier has its mirror (drive.md "Pro"): null where the index couldn't say. */
 export type TeamStanding = { admin: boolean | null; included: boolean | null };
 
 /** The standing, with the person's name now. */
@@ -88,6 +87,9 @@ export interface IndexApi {
     audit: TeamDriveAudit,
   ): Promise<void>;
   setMirrored(personId: string, mirrored: boolean): Promise<void>;
+  // Whether My Work's tier has Google Drive sync (drive.md "Pro"), null when the index can't say: a person's pass and
+  // connect ask it.
+  personIncluded(personId: string, meter?: Charge): Promise<boolean | null>;
   // Null when the index couldn't say.
   isMirrored(personId: string): Promise<boolean | null>;
 }
@@ -157,11 +159,37 @@ export function createIndexApi(env: Env): IndexApi {
     ? (input, init) => binding.fetch(input instanceof URL ? input.toString() : input, init)
     : (input, init) => fetch(input, init);
 
-  async function flag(personId: string, method: 'GET' | 'PUT' | 'DELETE'): Promise<Response> {
-    return doFetch(`${base}/app/people/${encodeURIComponent(personId)}/drive`, {
-      method,
-      headers: { Authorization: `Bearer ${key}` },
-    });
+  async function flag(
+    personId: string,
+    method: 'GET' | 'PUT' | 'DELETE',
+    meter?: Charge,
+  ): Promise<Response> {
+    return (meter ? meteredFetch(doFetch, meter) : doFetch)(
+      `${base}/app/people/${encodeURIComponent(personId)}/drive`,
+      {
+        method,
+        headers: { Authorization: `Bearer ${key}` },
+      },
+    );
+  }
+
+  // One yes or no of the person's flag answer, null when the index can't say.
+  async function readFlag(
+    personId: string,
+    field: 'mirrored' | 'included',
+    meter?: Charge,
+  ): Promise<boolean | null> {
+    try {
+      const res = await flag(personId, 'GET', meter);
+      if (!res.ok) {
+        await res.body?.cancel();
+        return null;
+      }
+      const value = ((await res.json()) as Record<string, unknown>)[field];
+      return typeof value === 'boolean' ? value : null;
+    } catch {
+      return null;
+    }
   }
 
   // The index acting as the person, or as the admin who connected a team's mirror (`team`).
@@ -330,18 +358,8 @@ export function createIndexApi(env: Env): IndexApi {
       if (!res.ok) throw new Error(`drive: index flag ${res.status}`);
     },
 
-    async isMirrored(personId) {
-      try {
-        const res = await flag(personId, 'GET');
-        if (!res.ok) {
-          await res.body?.cancel();
-          return null;
-        }
-        const body = (await res.json()) as { mirrored?: unknown };
-        return typeof body.mirrored === 'boolean' ? body.mirrored : null;
-      } catch {
-        return null;
-      }
-    },
+    personIncluded: (personId, meter) => readFlag(personId, 'included', meter),
+
+    isMirrored: (personId) => readFlag(personId, 'mirrored'),
   };
 }
