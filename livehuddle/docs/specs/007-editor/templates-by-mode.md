@@ -222,5 +222,7 @@ The check runs in 2 to 40 ms a tab, measured.
   template's, or the legacy "Untitled diagram"; a blank's names are the shared `isUntitledName` list, which the first label's naming uses too). A name someone gave it, or the first element's label the editor
   named it after ([Name length](../006-document/name-length.md)), is kept.
 - Only for the document's **first** tab: a template filling a later tab names that tab, not the document.
+- The room behind a Meeting never names it: a Meeting is "Untitled Meeting", which counts as a default name here
+  ([Meetings](../012-collaboration/meetings.md#the-room-behind-it)).
 - It is the document's name like any other: saved with it, shown in the header and the Explorer at once, and changed
   by renaming. No telemetry: it is not a person's rename.

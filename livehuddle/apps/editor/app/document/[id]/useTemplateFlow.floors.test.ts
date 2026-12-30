@@ -14,6 +14,7 @@ async function pick(
   start: Tab[],
   live: Tab[] = start,
   opts: { behindMeeting?: boolean } = {},
+  documentName = 'Untitled Space',
 ) {
   let tabs = live;
   const commits = vi.fn();
@@ -26,7 +27,7 @@ async function pick(
         activeId: 't1',
         tabs: shown,
         selfParticipant: { id: 'me', name: 'Me', color: '#000' } as never,
-        documentName: 'Untitled Space',
+        documentName,
         nameDocument,
         getViewportCenter: () => ({ x: 0, y: 0 }),
         commitTabs: (update) => {
@@ -81,13 +82,20 @@ describe('chooseTemplate and a template with floors', () => {
     expect(markTabLoaded).not.toHaveBeenCalled();
   });
 
-  // docs/specs/012-collaboration/meetings.md "The room behind it": the room is not what a Meeting is about.
-  it('leaves the Space its name for the room behind a Meeting', async () => {
+  // docs/specs/012-collaboration/meetings.md "The room behind it": the room is not what a Meeting is about, so
+  // the start's Meeting is named as every new one is.
+  it('names a Space Untitled Meeting for the room behind a Meeting, never after the room', async () => {
     const start = [empty('t1', 'Tab 1')];
     expect((await pick('team-pod', start)).nameDocument).toHaveBeenCalledWith('Untitled Team Pod');
     const room = await pick('team-pod', start, start, { behindMeeting: true });
-    expect(room.nameDocument).not.toHaveBeenCalled();
+    expect(room.nameDocument.mock.calls).toEqual([['Untitled Meeting']]);
     expect(room.tabs[0]!.elements.length).toBeGreaterThan(1);
+    // A name someone gave it stays.
+    const named = await pick('team-pod', start, start, { behindMeeting: true }, 'Stand-up');
+    expect(named.nameDocument).not.toHaveBeenCalled();
+    // Undone back to its start, it takes the next pick's name.
+    const again = await pick('team-pod', start, start, {}, 'Untitled Meeting');
+    expect(again.nameDocument).toHaveBeenCalledWith('Untitled Team Pod');
   });
 
   it('adds no floor when the tab gained work before the builders loaded', async () => {

@@ -4,6 +4,7 @@ import type { EditorMode, Tab } from '@livehuddle/document';
 import { track, titleCaseType } from '@/lib/telemetry';
 import { getTheme, recolourElementsForTheme } from '@/lib/themes';
 import type { TemplateKind } from '@livehuddle/templates';
+import { MEETING_DOCUMENT_NAME } from '@/lib/new-document-params';
 import { templateTabName } from '@/lib/template-tab-name';
 import type { Participant } from '@/lib/identity';
 import { landTemplateOnTab, tabTakesTemplate } from './template-tab-set';
@@ -82,7 +83,7 @@ export function useTemplateFlow(opts: {
   // `counted: false` for the start's × (docs/specs/007-editor/start-diagramming.md "Bringing it back"): it lands the
   // Blank Space's Avatar Pad, as choosing the blank does, but a close is not a pick, so it counts no Template·Used.
   // `behindMeeting` for the room behind a Meeting (docs/specs/012-collaboration/meetings.md "The room behind it"): it is
-  // not what the Space is about, so the Space keeps its name, and it lands behind an open Meeting, so the tool, the walk
+  // not what the Space is about, so a Space nobody has named is Untitled Meeting, as every new Meeting is, and it lands behind an open Meeting, so the tool, the walk
   // and the view are left alone (putting the tool down or judging the walk afresh would leave that Meeting).
   const chooseTemplate = async (
     kind: TemplateKind,
@@ -148,8 +149,10 @@ export function useTemplateFlow(opts: {
     });
     // The first tab's template names a document still on a default name ("Untitled Flowchart",
     // docs/specs/007-editor/templates-by-mode.md "The document's name"); a name someone gave it stays.
-    if (!opts.behindMeeting && tabs[0]?.id === activeId && isDefaultDocumentName(documentName)) {
-      const named = untitledNameForTemplate(kind);
+    // Untitled Meeting is one too: a Meeting undone back to its start takes the name of what is picked next.
+    const unnamed = isDefaultDocumentName(documentName) || documentName === MEETING_DOCUMENT_NAME;
+    if (tabs[0]?.id === activeId && unnamed) {
+      const named = opts.behindMeeting ? MEETING_DOCUMENT_NAME : untitledNameForTemplate(kind);
       if (named !== documentName) nameDocument(named);
     }
     // The scaffold replaced the tab's content, so frame it. Blank leaves the view where it is: its one element is the
