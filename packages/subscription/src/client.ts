@@ -8,7 +8,15 @@
 import { withoutTrailingSlashes } from '@liveworkspace/api-schema/url-slashes';
 import { proEnabled } from './flag';
 import { isOwnerScope, type OwnerScope } from './owner';
-import { limitsFor, readTier, TIER_LIMITS, TIERS, type LimitKey, type Limits } from './tiers';
+import {
+  limitsFor,
+  readTier,
+  TIER_LIMITS,
+  TIERS,
+  type LimitKey,
+  type Limits,
+  type Tier,
+} from './tiers';
 import {
   SUBSCRIPTION_API_URL,
   SUBSCRIPTION_APP_HEADER,
@@ -343,8 +351,9 @@ export function createSubscriptionClient(config: SubscriptionClientConfig): Subs
     if (!ready) return unmetered(body.owner, key, 'no_key');
     const answer = await post(path, body);
     if (answer.kind === 'answered') {
+      // `isResult` has checked the tier reads as one; an older service's `team` becomes `pro` here.
       if (isResult(answer.body))
-        return { ...answer.body, tier: readTier(answer.body.tier) ?? 'free' };
+        return { ...answer.body, tier: readTier(answer.body.tier) as Tier };
       return unmetered(body.owner, key, misshapen(path));
     }
     return unmetered(body.owner, key, answer.kind);
