@@ -377,3 +377,33 @@ describe('DriveReconnectBanner', () => {
     expect(sessionStorage.getItem('liveworkspace:drive-reconnect-banner-dismissed')).toBe('1');
   });
 });
+
+describe('useDriveMarks, asked to read again', () => {
+  it('asks the config again after it said no space had a sync', async () => {
+    const client = fake({ connected: false });
+    const { result } = renderHook(() => useDriveMarks(host(client)));
+    await waitFor(() => expect(client.config).toHaveBeenCalledOnce());
+    client.config.mockResolvedValue({ ok: true, data: CONFIG });
+    await act(() => result.current.reread());
+    expect(client.marks).toHaveBeenCalledOnce();
+    expect(held(result.current)).toBe(3);
+  });
+
+  it('reads once more when asked while a read is in flight, so an older answer never stands', async () => {
+    const client = fake();
+    let release = () => {};
+    client.marks.mockImplementationOnce(
+      () =>
+        new Promise((resolve) => {
+          release = () => resolve({ ok: true, data: answer() });
+        }),
+    );
+    client.marks.mockResolvedValue({ ok: true, data: SYNCED });
+    const { result } = renderHook(() => useDriveMarks(host(client)));
+    await waitFor(() => expect(client.marks).toHaveBeenCalledOnce());
+    await act(() => result.current.reread());
+    await act(async () => release());
+    await waitFor(() => expect(client.marks).toHaveBeenCalledTimes(2));
+    await waitFor(() => expect(held(result.current)).toBe(1));
+  });
+});

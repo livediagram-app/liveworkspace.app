@@ -35,6 +35,7 @@ const marksOf = (...spaces: SpaceOver[]): DriveMarks => ({
   ...stateOf(...spaces),
   seen: new DriveSeen(),
   checkNow: vi.fn(async () => {}),
+  reread: vi.fn(async () => {}),
 });
 /** My Work's sync alone, which last ran long ago. */
 const marks = (run: NonNullable<SpaceOver['run']> = {}, items: SpaceOver['marks'] = []) =>

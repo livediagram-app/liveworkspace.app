@@ -11,6 +11,8 @@ import type { DriveMarks, ExplorerDriveHost } from './useDriveMarks';
 const DriveSyncContext = createContext<DriveMarks | null>(null);
 // The host's Drive, synced or not: a space's Google Drive card asks it whatever the marks say.
 const DriveHostContext = createContext<ExplorerDriveHost | null>(null);
+// The marks read again, whether or not any space had a sync at the last answer.
+const DriveRereadContext = createContext<() => Promise<void>>(async () => {});
 
 export function DriveSyncProvider({
   host,
@@ -24,7 +26,9 @@ export function DriveSyncProvider({
   const value = useMemo(() => (host && marks.spaces.size > 0 ? marks : null), [host, marks]);
   return (
     <DriveHostContext.Provider value={host ?? null}>
-      <DriveSyncContext.Provider value={value}>{children}</DriveSyncContext.Provider>
+      <DriveRereadContext.Provider value={marks.reread}>
+        <DriveSyncContext.Provider value={value}>{children}</DriveSyncContext.Provider>
+      </DriveRereadContext.Provider>
     </DriveHostContext.Provider>
   );
 }
@@ -32,6 +36,11 @@ export function DriveSyncProvider({
 /** The host's Drive (null where it has none), for a space's Google Drive card. */
 export function useDriveHost(): ExplorerDriveHost | null {
   return useContext(DriveHostContext);
+}
+
+/** Has the page's marks, pill and sync icon read again: a space's card calls it when its sync changes. */
+export function useDriveReread(): () => Promise<void> {
+  return useContext(DriveRereadContext);
 }
 
 /** The Drive state while a space of theirs has a sync; null otherwise (nothing Drive's shows). */

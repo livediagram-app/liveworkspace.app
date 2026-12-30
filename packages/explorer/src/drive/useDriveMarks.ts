@@ -99,6 +99,8 @@ export type DriveMarks = DriveSyncState & {
   seen: DriveSeen;
   // Sync Now: the service's Check now for each space they run, then a read.
   checkNow: () => Promise<void>;
+  // A read now, after something on the page changed a sync (a space's card): no check, and none of the focus gap.
+  reread: () => Promise<void>;
 };
 
 // A focus within this long of the last read reads nothing.
@@ -133,6 +135,7 @@ export function useDriveMarks(
   });
   // The read the effect below set up, for Sync Now.
   const readNow = useRef<() => Promise<void>>(noCheck);
+  const readAgain = useRef<() => Promise<void>>(noCheck);
 
   useEffect(() => {
     if (!client) return;
@@ -140,6 +143,8 @@ export function useDriveMarks(
     let connected: boolean | null = null;
     let lastRead = -Infinity;
     let reading = false;
+    // Asked to read while reading: the answer on its way may be from before the change.
+    let again = false;
     let timer: ReturnType<typeof setTimeout> | null = null;
     let current: DriveSyncState = DRIVE_OFF;
     const streak = { syncing: 0, idle: 0 };
@@ -189,9 +194,22 @@ export function useDriveMarks(
         setSync(next);
       } finally {
         reading = false;
-        plan();
+        if (again && live) void reread();
+        else plan();
       }
     };
+    // A sync made since a "no space has one" answer is found by asking the config again.
+    const reread = async () => {
+      if (reading) {
+        again = true;
+        return;
+      }
+      again = false;
+      if (connected === false) connected = null;
+      streak.idle = 0;
+      await read();
+    };
+    readAgain.current = reread;
     readNow.current = async () => {
       // A Check now within 30 s of the last is the service's to skip; the read shows where things stand either way.
       const check = team.current?.checkTeam;
@@ -229,14 +247,16 @@ export function useDriveMarks(
       clearTimer();
       unsubscribe();
       readNow.current = noCheck;
+      readAgain.current = noCheck;
       window.removeEventListener('focus', onFocus);
       document.removeEventListener('visibilitychange', onVisibility);
     };
   }, [client, seen]);
 
   const checkNow = useCallback(() => readNow.current(), []);
+  const reread = useCallback(() => readAgain.current(), []);
   return useMemo(
-    () => ({ ...(client ? sync : DRIVE_OFF), seen, checkNow }),
-    [client, sync, seen, checkNow],
+    () => ({ ...(client ? sync : DRIVE_OFF), seen, checkNow, reread }),
+    [client, sync, seen, checkNow, reread],
   );
 }
