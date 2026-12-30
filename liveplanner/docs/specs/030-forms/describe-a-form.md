@@ -115,7 +115,7 @@ The model's own words are never shown.
 - The reply is JSON to a schema: either **a form** or **not a form**. Nothing else is read.
 - **A form** is held strictly: every text cleaned of control characters and of any link the request didn't hold, and
   cut to the form's own limits (heading 80, description 1,000, a section title 80, a prompt 200, help 500, an option
-  40, a scale's end label 40); every question's type one of the thirteen; a Single or Multiple Choice with **2 to 10**
+  40, a scale's end label 40); every question's type one the builder offers; a Single or Multiple Choice with **2 to 10**
   options, none twice; a Rating's scale 3 to 10; a Number's bounds and a Multiple Choice's picks in range; every
   prompt given. Then it goes through `readForm`, the reader every stored form meets, and must come out whole: a
   question or section it would drop is a refusal, never a silent loss.

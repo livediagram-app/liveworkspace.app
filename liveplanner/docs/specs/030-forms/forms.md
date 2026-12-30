@@ -61,6 +61,7 @@ saying which, a board's icon or a sheet's; Blank Form, which goes nowhere yet, h
 | **Event RSVP**      | A sheet      |
 | **Job Application** | A board      |
 | **Contact**         | A board      |
+| **Survey**          | A sheet      |
 
 | Starter             | Line                                     | Questions (type → mapping)                                                                                                                                                                                                                                                       |
 | ------------------- | ---------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -71,6 +72,7 @@ saying which, a board's icon or a sheet's; Blank Form, which goes nowhere yet, h
 | **Event RSVP**      | Who is coming, and what they need        | Name (Short Answer → Title, required); Email (Email → Email, required); Attending? (Single Choice → Attending, required); Dietary needs (Multiple Choice → Dietary Needs)                                                                                                        |
 | **Job Application** | Candidates straight into your pipeline   | Section "About You": Full name (→ Title, required), Email (→ Email, required), Portfolio or LinkedIn (Link → Profile); Section "Experience": Years of experience (Number, whole, 0 to 60 → Years of Experience), Why do you want to join us? (Paragraph → Description, required) |
 | **Contact**         | Messages you can assign and close        | Name (Short Answer → Requested By, required); Email (Email → Email, required); Subject (Short Answer → Title, required); Message (Paragraph → Description, required)                                                                                                             |
+| **Survey**          | An NPS score and how people feel         | How likely are you to recommend us? (NPS → NPS, required); What is the main reason for your score? (Paragraph); It was easy to get what I needed (Agree or Disagree → Easy to Use); It is good value (Agree or Disagree → Good Value); What should we do better? (Paragraph)     |
 
 Choosing a starter makes the tab and any new Board tab in one change and one undo step; the card type and fields
 it brings are a card-type change of their own and stay after an undo, as a template's types do:
@@ -88,8 +90,8 @@ it brings are a card-type change of their own and stay after an undo, as a templ
    for Feature Request, Candidate for Job Application, Request for Contact), else a new type named after the form
    ("Feedback", "Event RSVP") in the starter's colour with the checklist glyph;
 4. adds the custom fields the starter's mappings name to that type (a field of that name and kind already on it is
-   reused, never doubled, and a choice field gains any option it lacks); a new choice or rating field (Severity,
-   Rating, Importance, Attending) is drawn on the card face, so it reads at a glance on the board.
+   reused, never doubled, and a choice field gains any option it lacks); a new choice, rating or NPS field (Severity,
+   Rating, Importance, Attending, NPS) is drawn on the card face, so it reads at a glance on the board.
 
 Blank Form makes no board, sheet or card type: its responses go nowhere until one is chosen, from the
 [connect box](#responses-go-to-and-settings) above its title or Responses Go To, as a sheet may be wanted rather
@@ -99,7 +101,7 @@ than a board.
 someone's words with AI and shows it to check before anything is made ([Describe a Form](describe-a-form.md)).
 
 **As templates**: each starter is also a template (`<starter>-form`: Blank Form, Bug Report Form, Feedback Form,
-Feature Request Form, Event RSVP Form, Job Application Form, Contact Form; `packages/templates/src/form-templates.ts`),
+Feature Request Form, Event RSVP Form, Job Application Form, Contact Form, Survey Form; `packages/templates/src/form-templates.ts`),
 so a form is made from the template step, the landing page's gallery (its **Forms** category, Blank Form on Blank
 Slate) and a `/new?template=` link as it is from Start Planning. A form template makes an empty Plan tab and the
 editor starts the starter's form on it: from the template step at once, from `/new` once the new project's tab is
@@ -253,7 +255,7 @@ clear of the page's own scrollbar down its right edge; a phone's scrollbars floa
 - **Add a Question gallery**: the dialog Add an Action uses (the dialog hero header with its own art, a form card
   with a plus; a search; a rail of the groups from `sm`, chips on a phone, where it is a bottom sheet), every type as
   a tile in six groups: **Text** (Short Answer, Paragraph), **Choices** (Single Choice, Multiple Choice, Checkbox,
-  Colour), **Ratings and Numbers** (Rating, Number, Duration), **Dates** (Date, Date and Time, Date Range), **Contact
+  Colour), **Ratings and Numbers** (Rating, NPS, Agree or Disagree, Number, Duration), **Dates** (Date, Date and Time, Date Range), **Contact
   Details** (Email, Phone, Link) and **Content** (Text, Callout, Link Button, Picture: [content
   blocks](#content-blocks)). A tile is a small picture of the question being answered (playing on hover or focus; still
   on touch and under reduced motion), the type's icon, its name and a line on what it collects. Picking one adds it
@@ -342,13 +344,16 @@ question empty, as ever.
 A section after the first can show **only when an earlier answer is** one of some answers (a form branching on "Are
 you coming?"):
 
-- **The rule** (`showIf`): one earlier **Single Choice**, **Multiple Choice** or **Checkbox** question, and the answers
-  that show the section (any of: a choice's options; a Checkbox's **Ticked** or **Not Ticked**). A Multiple Choice
+- **The rule** (`showIf`): one earlier **Single Choice**, **Multiple Choice**, **Checkbox**, **NPS** or **Agree or
+  Disagree** question, and the answers that show the section (any of: a choice's options; a Checkbox's **Ticked** or
+  **Not Ticked**; an NPS's scores, 0 to 10; the five of Agree or Disagree). A Multiple Choice
   matches when any pick is one of them; a Checkbox left alone reads as Not Ticked; an unanswered choice matches none.
 - **In the builder**: under a later section's description, a badge reads the rule back ("Always shown", or "Shown
   when Coming? is Yes or Maybe") and opens its editor (a popover; a sheet on a phone): **Always**, or **Only when an
   earlier answer is…** with the question (a select of the earlier questions that fit) and the answers (toggle chips,
-  at least one). With no fitting earlier question it says to add one first. Unpicking every answer clears the rule.
+  at least one). With no fitting earlier question it says to add one first. For an NPS
+  question, **Detractors**, **Passives** and **Promoters** above the scores pick or clear a whole group at once, and
+  scores in a row read as a range ("Shown when How likely are you to recommend us? is 0 to 6"). Unpicking every answer clears the rule.
 - **A broken rule** (its question deleted, moved after the section, changed to a type that does not fit, or none of
   its answers still offered) shows the section always, and the badge says "Always shown: its question was removed or
   changed" (amber) until a rule is chosen again.
@@ -411,7 +416,7 @@ What a Response Makes, Set Automatically) stays closed until opened.
 - **What a Response Makes**: under that sentence (and under a Sheet's), a disclosure, closed by default, previews what
   one response makes, live as the form is built: the card drawn exactly as its board draws it (the board's card face,
   colours, card fields and size, the card type's display), filled with a sample answer to each question (a Rating 4 of
-  5, a Single Choice its first option, a Date a week away, an Email ana@example.com, a Short Answer one its wording
+  5, an NPS 9, an Agree or Disagree Agree, a Single Choice its first option, a Date a week away, an Email ana@example.com, a Short Answer one its wording
   suggests or "Sample answer"); under the card, where each answer lands: Title, each mapped field with its value, the
   fields set automatically, and **Description** with each unmapped answer as the real card writes it (its prompt in
   bold, then the answer). A Sheet shows the row it adds instead: each column's header and its sample value. It is made
@@ -540,7 +545,7 @@ A board destination makes every response one card type by default. A request for
 - **When it is offered** (progressive disclosure): under the sentence reading the destination back, **Card Type by
   Answer** (closed until opened, as Set Automatically is; open at first while a rule is broken; its count the rules)
   shows only while the destination holds, the plan's boards show more than one card type, and the form has a Single Choice
-  (a dropdown included), Multiple Choice or Checkbox question with answers (or it already has rules, so a broken one
+  (a dropdown included), Multiple Choice, Checkbox, NPS or Agree or Disagree question with answers (or it already has rules, so a broken one
   stays in view). Otherwise the destination reads exactly as before, one type, one column. A form with no rules is
   stored as it always was. **+ Add Rule** makes one on the first such question, its first answer, and the first type
   the board takes that has no rule yet.
@@ -647,24 +652,39 @@ no copy of the plan. A board's card is made in the editor there, as for a form w
 
 ### Question types
 
-| Type                | The respondent sees                                                              | Settings                                                                      | Kept as                       |
-| ------------------- | -------------------------------------------------------------------------------- | ----------------------------------------------------------------------------- | ----------------------------- |
-| **Short Answer**    | A one-line text box                                                              | Placeholder, typed into its box                                               | Text, up to 200 characters    |
-| **Paragraph**       | A growing text area                                                              | Placeholder, typed into its box                                               | Text, up to 2,000 characters  |
-| **Number**          | A number box                                                                     | Placeholder, typed into its box; Minimum, Maximum, Whole Numbers Only         | A number                      |
-| **Email**           | An email box                                                                     | Placeholder, typed into its box                                               | An email address              |
-| **Link**            | A web address box                                                                | Placeholder, typed into its box                                               | An `https://` URL             |
-| **Date**            | A date picker                                                                    |                                                                               | A date (`YYYY-MM-DD`)         |
-| **Date and Time**   | A date-and-time picker, in the respondent's own time zone                        |                                                                               | A moment (UTC, with its zone) |
-| **Date Range**      | Two date pickers, From and To (date-and-time pickers with Include Time)          | Include Time                                                                  | A start and an end            |
-| **Phone**           | A phone box (a phone's number pad on a phone)                                    | Placeholder, typed into its box                                               | A phone number, as typed      |
-| **Single Choice**   | Radio buttons (or a dropdown past 7 options)                                     | Options (2 to 20), Show as Dropdown                                           | One option                    |
-| **Multiple Choice** | Checkboxes                                                                       | Options (2 to 20), Minimum and Maximum Picks                                  | A list of options             |
-| **Rating**          | Stars, or numbered buttons on a scale (Numbers' labels under the first and last) | Scale 3 to 10 (5 by default), Stars or Numbers, Low and High labels (Numbers) | A whole number 1 to the scale |
-| **Checkbox**        | One checkbox beside the prompt ("I agree to..."), its own words beside the box   | Words Beside the Box (up to 120; "Tick if it applies", or "Required")         | true or false                 |
-| **Duration**        | A text box ("Such as 2h 30m")                                                    | Placeholder, typed into its box                                               | Whole minutes                 |
-| **Colour**          | Twelve swatches and **Custom** (any colour)                                      |                                                                               | A colour (`#rrggbb`)          |
+| Type                  | The respondent sees                                                                                   | Settings                                                                      | Kept as                       |
+| --------------------- | ----------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------- | ----------------------------- |
+| **Short Answer**      | A one-line text box                                                                                   | Placeholder, typed into its box                                               | Text, up to 200 characters    |
+| **Paragraph**         | A growing text area                                                                                   | Placeholder, typed into its box                                               | Text, up to 2,000 characters  |
+| **Number**            | A number box                                                                                          | Placeholder, typed into its box; Minimum, Maximum, Whole Numbers Only         | A number                      |
+| **Email**             | An email box                                                                                          | Placeholder, typed into its box                                               | An email address              |
+| **Link**              | A web address box                                                                                     | Placeholder, typed into its box                                               | An `https://` URL             |
+| **Date**              | A date picker                                                                                         |                                                                               | A date (`YYYY-MM-DD`)         |
+| **Date and Time**     | A date-and-time picker, in the respondent's own time zone                                             |                                                                               | A moment (UTC, with its zone) |
+| **Date Range**        | Two date pickers, From and To (date-and-time pickers with Include Time)                               | Include Time                                                                  | A start and an end            |
+| **Phone**             | A phone box (a phone's number pad on a phone)                                                         | Placeholder, typed into its box                                               | A phone number, as typed      |
+| **Single Choice**     | Radio buttons (or a dropdown past 7 options)                                                          | Options (2 to 20), Show as Dropdown                                           | One option                    |
+| **Multiple Choice**   | Checkboxes                                                                                            | Options (2 to 20), Minimum and Maximum Picks                                  | A list of options             |
+| **Rating**            | Stars, or numbered buttons on a scale (Numbers' labels under the first and last)                      | Scale 3 to 10 (5 by default), Stars or Numbers, Low and High labels (Numbers) | A whole number 1 to the scale |
+| **NPS**               | Eleven numbered buttons, 0 to 10, with a label at each end                                            | Low and High labels ("Not likely" and "Very likely" to start)                 | A whole number 0 to 10        |
+| **Agree or Disagree** | Five answers in order: Strongly Disagree, Disagree, Neither Agree nor Disagree, Agree, Strongly Agree | None: the scale is ready made                                                 | One of the five, as its words |
+| **Checkbox**          | One checkbox beside the prompt ("I agree to..."), its own words beside the box                        | Words Beside the Box (up to 120; "Tick if it applies", or "Required")         | true or false                 |
+| **Duration**          | A text box ("Such as 2h 30m")                                                                         | Placeholder, typed into its box                                               | Whole minutes                 |
+| **Colour**            | Twelve swatches and **Custom** (any colour)                                                           |                                                                               | A colour (`#rrggbb`)          |
 
+- An **NPS** question asks how likely someone is to recommend you, on the scale NPS is always asked on: 0 to 10, never
+  another. **0 is an answer**, the lowest there is, and never reads as unanswered: it fills a Required question, is kept
+  on a card, in a row and in a pre-filled link, counts as a detractor, and is only taken back by Clear Answer. A score
+  off the scale says "Pick a score from 0 to 10". The end labels are up to 40 characters each and either may be emptied.
+  The eleven buttons sit in one row while the form is wide enough and in rows of six on a phone, each at least 44 px
+  tall, where the labels name the score they belong to ("0: Not likely", "10: Very likely"). It is one radio group: the
+  arrow keys move and pick, Home is 0 and End is 10, and the first and last buttons' names say their labels too. The
+  buttons all look alike: none is coloured by the group it falls in, which would lead the answer.
+- An **Agree or Disagree** question states something ("It was easy to use") and takes one of five fixed answers, in one
+  step: there are no options to write, reorder or rename, and no Other. Its answers sit side by side while the form is
+  wide enough and one under another on a phone, and are radio buttons either way. The form stores the five as the
+  question's `options`, so mapping, rules and agents read them as any choice's, and reading a form always sets them
+  back to the five. Changing its type to Single or Multiple Choice keeps them as ordinary options to edit.
 - A **Duration** answer is read as a Duration field reads one ("2h 30m", "90m", "1.5h"): "Enter a duration like 2h 30m,
   90m or 1.5h" otherwise. A **Colour** answer is a swatch or a custom colour: "Pick a colour" otherwise. Custom opens
   the one colour picker (docs/specs/004-interface-design/colour-picker.md) in a popover, loaded only when opened.
@@ -705,13 +725,26 @@ no copy of the plan. A board's card is made in the editor there, as for a form w
   sends its own id with each try of the same response, and the server thanks a try it has already taken, counting it
   once, even when that first try closed the form. Answers changed between tries are another response.
 
+**Through a deploy** (NPS and Agree or Disagree, project format `12`): a build from before the two types reads a form
+without them, as it does any question type it does not know, and would save it so.
+
+- **An open editor** is offered the reload at once ([New version prompt](../016-platform/new-version-prompt.md)). Until
+  it is taken, that tab does not show the new questions, and an edit it makes to that form saves the form without them.
+- **An installed CLI** from before them leaves them out when it reads the form, and its change to that form is
+  **refused** (`client_outdated`, saying to update it) while the form holds one it would drop, so nothing is lost. From
+  this build on an agent's write names the format it knows. Its commands on local files ask for the update too. The MCP
+  is deployed with the api and is never behind.
+- **A form page** opened before the deploy keeps the form it loaded. The api checks every response against the form as
+  stored, so one missing a Required new question is refused until the page is reloaded.
+- Forms with neither type are read, saved and answered exactly as before.
+
 ### Mapping: where an answer goes
 
 Every question's answer is kept on the response's card. **Answer Goes To** offers:
 
 - **Description** (the default): the answer is written into the card's Description under its prompt, in form order:
   each unmapped answered question a bold line of the prompt, then the answer (choices joined by commas, a Rating as
-  "4 / 5", a Checkbox as Yes or No). Unanswered questions are left out. A **Paragraph** answer that is the only one
+  "4 / 5", an NPS as "9 / 10", a Checkbox as Yes or No). Unanswered questions are left out. A **Paragraph** answer that is the only one
   landing in Description is written as it is, with no heading: a card's Description reading "Description" in bold
   above its own text says nothing. A short answer alone keeps its prompt, which it needs to be read ("+1 555 0199"
   alone is no one's).
@@ -732,23 +765,25 @@ The panel (460 px wide, a sheet on a phone) is headed **Answer Goes To**, "Where
 (each field with its kind's icon and "<Kind> field", or who uses it now), and the New Field box with the kind it
 makes.
 
-| Question type   | Field kinds it may map to                                                                                                                          |
-| --------------- | -------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Short Answer    | Text, Long Text                                                                                                                                    |
-| Paragraph       | Long Text                                                                                                                                          |
-| Number          | Number, Currency, Percent (Whole Numbers Only, 0..100)                                                                                             |
-| Email           | Email, Text                                                                                                                                        |
-| Link            | Link, Text, Pull Request                                                                                                                           |
-| Date            | Date, Start and Due (built-in)                                                                                                                     |
-| Date and Time   | Date and Time                                                                                                                                      |
-| Date Range      | Date Range (its Include Time matching)                                                                                                             |
-| Phone           | Phone, Text                                                                                                                                        |
-| Single Choice   | Choice (options matched by name), Text, Risk, Labels; Priority (built-in, every option a level)                                                    |
-| Multiple Choice | Multiple Choice (options matched by name), Long Text, Labels and Checklist (a field or the built-in; a Checklist every option a row, picks ticked) |
-| Rating          | Rating (scale equal or larger), Number, Percent                                                                                                    |
-| Checkbox        | Checkbox                                                                                                                                           |
-| Duration        | Duration (not Time Spent, which time tracking keeps), Number                                                                                       |
-| Colour          | Colour, Text                                                                                                                                       |
+| Question type     | Field kinds it may map to                                                                                                                          |
+| ----------------- | -------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Short Answer      | Text, Long Text                                                                                                                                    |
+| Paragraph         | Long Text                                                                                                                                          |
+| Number            | Number, Currency, Percent (Whole Numbers Only, 0..100)                                                                                             |
+| Email             | Email, Text                                                                                                                                        |
+| Link              | Link, Text, Pull Request                                                                                                                           |
+| Date              | Date, Start and Due (built-in)                                                                                                                     |
+| Date and Time     | Date and Time                                                                                                                                      |
+| Date Range        | Date Range (its Include Time matching)                                                                                                             |
+| Phone             | Phone, Text                                                                                                                                        |
+| Single Choice     | Choice (options matched by name), Text, Risk, Labels; Priority (built-in, every option a level)                                                    |
+| Multiple Choice   | Multiple Choice (options matched by name), Long Text, Labels and Checklist (a field or the built-in; a Checklist every option a row, picks ticked) |
+| Rating            | Rating (scale equal or larger), Number, Percent                                                                                                    |
+| NPS               | Number, Percent (its share of 10)                                                                                                                  |
+| Agree or Disagree | Choice (options matched by name), Text, Labels                                                                                                     |
+| Checkbox          | Checkbox                                                                                                                                           |
+| Duration          | Duration (not Time Spent, which time tracking keeps), Number                                                                                       |
+| Colour            | Colour, Text                                                                                                                                       |
 
 **Every card field kind** a form can fill is in the table above, so **Add Questions for {Type}'s Fields** offers a
 question for each (a Percent field a Whole Numbers Only Number from 0 to 100, Labels and a Checklist a Multiple
@@ -764,6 +799,12 @@ and **Calculated** (worked out from other fields, never typed), with **Time Spen
   options in step: an option added or renamed on the question is added to the field. The field never loses an
   option this way (a card may hold it): one removed or renamed on the question stays on the field,
   and a field already at its 20 options takes no more rather than dropping one it had.
+- An **NPS** answer is kept in a **Number** field, where 0 is a number like any other; New Field makes one, drawn on
+  the card face. It never goes to a Rating field: a Rating starts at 1 and an empty one is no rating, so 0 could not be
+  told from unanswered there, and changing what a Rating field may hold would change every one there is. A Percent
+  field keeps the score as its share of 10 (0 as 0%, 7 as 70%), read back as the score.
+- An **Agree or Disagree** answer is kept in a **Choice** field of the five in scale order, which New Field makes (drawn
+  on the card face), so a board can have a row or a column of cards for each.
 - A card holds 12 labels: a response with more picks for Labels keeps its first 12 as labels and is written whole in
   Description under its prompt too, so it is taken and no pick is lost.
 - A mapping whose field is later deleted, hidden from the type, or no longer fits (its kind or options changed)
@@ -953,7 +994,7 @@ no editor code loaded (its own small bundle).
   description, after a rule.
 - **How long it takes**: under the heading, a clock and the time left ("About 3 min left", "Under a minute left"),
   counted again as each answer goes in (`secondsLeft`, `packages/forms/src/time-estimate.ts`): each unanswered question
-  counts its type's usual time (a Checkbox 4 s, a Rating 6 s, a Short Answer 20 s, a Paragraph a minute, and so on)
+  counts its type's usual time (a Checkbox 4 s, a Rating, an NPS or an Agree or Disagree 6 s, a Short Answer 20 s, a Paragraph a minute, and so on)
   and each content block its words at 200 a minute (3 s at least), over this section and the sections after it that
   show. Past one section it reads both: "About 1 min in this section · About 4 min left in all". Gone once nothing is
   left. No progress bar of its own (the sections' bar shows progress); a polite live region, so a screen reader hears
@@ -973,7 +1014,7 @@ no editor code loaded (its own small bundle).
   method is composing, is left alone.
 - **Pre-filled answers**: the form link may carry answers in its address, one parameter per question,
   `?q.<questionId>=<value>` (a Multiple Choice repeats it once per pick, a Date Range gives it twice, start then end;
-  a tick box takes `true`; a Date `YYYY-MM-DD`, a Rating its number). The page reads them once, as the form opens,
+  a tick box takes `true`; a Date `YYYY-MM-DD`, a Rating or an NPS its number, 0 included). The page reads them once, as the form opens,
   through the same answer checks as a typed answer, and never trusts them: a parameter naming no question of the form,
   a value its question would refuse (not an option, out of the scale, not a date, too long), an Other option and
   anything for a question of another type are each ignored without a word, so a bad link still opens the form. A
@@ -988,7 +1029,7 @@ no editor code loaded (its own small bundle).
   "Enter a whole number from 1 to 10", "Pick at most 3"), the question's border turns red, and on Next or Submit a
   summary at the top lists every error as a link to its question, with focus moved to the summary.
 - **Clear Answer**: an optional question answered by a pick with no empty choice of its own (Single Choice as radio
-  buttons, Rating, Colour) shows **Clear Answer** under its control once it is answered, so a slip is never an answer
+  buttons, Rating, NPS, Agree or Disagree, Colour) shows **Clear Answer** under its control once it is answered, so a slip is never an answer
   for good. It takes the pick back, and focus returns to the question's first choice. A required question has none
   (its pick can only change), nor does a dropdown (it has "Choose…") or a text, date or tick answer (emptied in its
   own box). Never drawn in the builder's picture of a question.
@@ -1104,7 +1145,7 @@ board settings, for switching back.
   made their own: it keeps taking the first row after its last value, as above. Only the table's first 256 rows
   under the header are looked at for an empty one; a longer table takes the new row above its total.
   Its cells: the response number, the time ("2026-10-15 14:03 UTC"; the api knows no one's zone), and each answer: a
-  Number or Rating as a number, a Checkbox as true or false, the rest as text (several picks "Vegan, Halal"); an
+  Number, Rating or NPS as a number (0 as 0), a Checkbox as true or false, the rest as text (several picks "Vegan, Halal"); an
   unanswered question leaves its cell empty.
 - **Stored** through the sheet store's own write (`storeSheetWrite`: validation, caps, the rev guard, the relay),
   unchecked against the sheet's validation rules so a response always lands; by the form's person ("<Form> form").
@@ -1246,10 +1287,29 @@ Dashboard.
   - **Checkbox**: Yes and No, the same way. **Colour**: the colours given, most given first (twelve at most), each
     with its swatch.
   - **Rating**: its average to one decimal ("4.2", "Average of 5") beside a bar for each step, highest first.
+  - **NPS**: the **NPS score**, a whole number from -100 to 100, beside **Promoters** (9 or 10), **Passives** (7 or 8)
+    and **Detractors** (0 to 6), each with how many and their share. How they are rounded is below.
+  - **Agree or Disagree**: the five answers in scale order, Strongly Disagree first, each drawn as an option's row is,
+    one nobody gave included.
+  - An answer edited on its card or in its cell to something off the scale is not counted, for a Rating, an NPS and an
+    Agree or Disagree alike.
   - **Number**: Average, Lowest and Highest.
   - **Every other type** (text, dates, contact details, Duration): the newest five answers, and under them "The
     newest 5 of 31. Every answer is on Bugs." when there are more.
   - A question nobody answered says "Nobody has answered this one."
+- **How an NPS score is rounded**, so the figures on screen always agree:
+  - Each share is of the people who gave a score, to one decimal ("66.7%"; a whole one without it, "50%"), and the
+    three always add up to exactly 100%. Each is rounded down to a tenth, and the tenths left over go to the shares that
+    lost most, Passives first on a tie. As many promoters as detractors always show the same share: a lone tenth
+    left over between them goes to Passives.
+  - The score is the Promoters share less the Detractors share, both as shown, rounded to a whole number, a half away
+    from zero (43.5 is 44, -43.5 is -44). Two promoters and a detractor are 66.7% and 33.3%, a score of 33.
+  - Someone reading the shares off the screen gets the score on the screen. The cost is small and known: a score whose
+    exact value lies within about a tenth or two of a half can land on the whole number the other side of it (10
+    promoters of 23 with no detractors is 43.48 exactly, shown as 43.5% and 44).
+  - A group with someone in it is never "0%" ("<0.1%"), nor is one short of everyone "100%" (">99.9%").
+  - Nobody scored: no score at all ("Nobody has answered this one."), never a 0, which is a real score. One answer is
+    100, 0 or -100.
 - **Bars** are one hue (the brand colour) and show how many; the count and the share stand beside each in ink, so
   nothing is read from colour alone. A share is of the people who answered that question, never "0%" for someone nor
   "100%" short of everyone.
@@ -1358,7 +1418,7 @@ stands, its answers landing where a person would have sent them, and hands back 
 first), a destination's board by its tab's name or the board's title, its card type and column by name, a sheet by
 its name in Responses Go To ("Budget", "Budget 2"), and a mapping by the card field's name. An unknown name is refused
 with the ones there are. Question types go by their ids (`short`, `paragraph`, `number`, `email`, `link`, `date`,
-`datetime`, `daterange`, `phone`, `single`, `multi`, `rating`, `checkbox`; a `daterange` takes `withTime`), each described with the builder's name for it.
+`datetime`, `daterange`, `phone`, `single`, `multi`, `rating`, `nps`, `agree`, `checkbox`; a `daterange` takes `withTime`, an `nps` its `lowLabel` and `highLabel`, an `agree` nothing more), each described with the builder's name for it.
 
 - **`read_form`** (read): the Form tab named (or the project's first): its heading and description, its sections
   in order (each with its rule as the question's prompt and the answers), each question with every setting it has
@@ -1372,7 +1432,7 @@ with the ones there are. Question types go by their ids (`short`, `paragraph`, `
   (`{ id, header, column, value? | submitted? }`, `column` the header as written in the sheet). With `image`, a
   picture of the form as respondents see it on its tab's look.
 - **`add_form`** (write): a new Form tab after the project's last tab, from a **starter** (`bug-report`, `feedback`,
-  `feature-request`, `rsvp`, `job-application`, `contact`; everything Start Planning makes with it) or from
+  `feature-request`, `rsvp`, `job-application`, `contact`, `survey`; everything Start Planning makes with it) or from
   **questions** (or **sections** of them), named by `name` (the form's heading and the tab's), in the project's
   theme unless given one. With no `projectId` it makes a new project named after the form first, its one tab the
   Form tab (and a responses tab after it). **Responses go** (`respondsTo`):
@@ -1393,7 +1453,7 @@ with the ones there are. Question types go by their ids (`short`, `paragraph`, `
     over 32 characters is refused, and so is a field that cannot keep the answer as the question asks it, saying what
     it takes); a
     choice with **Other** gets a text field (Long Text for Multiple Choice), as its Other answer is no option of a
-    choice field; a new choice or rating field is drawn on the card face, as a starter's are. A first section's
+    choice field; a new choice or rating field, and an NPS's Number, is drawn on the card face, as a starter's are. A first section's
     description given to `add_form` is the form's description, and a title given it is said not to show. A Close On
     time with no offset is UTC. Each problem `read_form` lists names its question or section.
     **Set Automatically** and **Extra Columns** come with it: `setAutomatically` (board forms) is a list of
@@ -1469,28 +1529,28 @@ showIf? }` (`showIf: null` is Always), `delete_section` (its questions join the 
 
 ## Telemetry
 
-| Category | Action   | Type                                                    | When                                                  |
-| -------- | -------- | ------------------------------------------------------- | ----------------------------------------------------- |
-| Form     | Created  | the starter (`Blank`, `BugReport`, `Rsvp`, ...)         | A starter is chosen on Start Planning                 |
-| Form     | Created  | `FromBoard`                                             | New Form on a board's cog                             |
-| Form     | Added    | the question type (`ShortAnswer`, `Rating`, ...)        | Add Question                                          |
-| Form     | Added    | `FromCardType`                                          | Questions made from a card type's fields              |
-| Form     | Linked   | `ConnectNewBoard` / `ConnectNewSheet` / `ConnectChoose` | The connect box's three choices                       |
-| Form     | Shared   | `Link`                                                  | Publish Form                                          |
-| Form     | Shared   | `BoardCopy`                                             | Copy Form Link on a board's Form strip                |
-| Form     | Shared   | `QrPng` / `QrSvg`                                       | Download PNG / Download SVG on QR Code                |
-| Form     | Shared   | `Embed`                                                 | Copy Code on Embed                                    |
-| Form     | Shared   | `Prefilled`                                             | Copy Pre-filled Link                                  |
-| Form     | Toggled  | `Open` / `Closed`                                       | Accepting Responses flipped (before the change lands) |
-| Form     | Opened   | `NotTaking` + the reason (`NotTakingSwitchedOff`, ...)  | Not Taking Responses pressed                          |
-| Form     | Opened   | `Summary`                                               | The Summary opened from the status bar                |
-| Form     | Moved    | `SyncedToShare`                                         | Sync Project pressed in Share Form                    |
-| Form     | Sent     | `Response` / `Dropped` (hidden field)                   | The api accepts or drops a response (server-side)     |
-| Form     | Sent     | `Preview`                                               | An Editor's Preview makes its card                    |
-| Form     | Reported | `Spam` / `Phishing` / `Offensive` / `Other`             | A report is filed (server-side)                       |
-| Activity | Selected | `FormResponses`                                         | A Form Responses row in the Inbox                     |
-| UI       | Toggled  | `NotifyFormResponsesOn` / `NotifyFormResponsesOff`      | The email switch in Settings                          |
-| Email    | Sent     | `FormResponse` / `FormSuspended`                        | Those emails go (server-side)                         |
+| Category | Action   | Type                                                                     | When                                                  |
+| -------- | -------- | ------------------------------------------------------------------------ | ----------------------------------------------------- |
+| Form     | Created  | the starter (`Blank`, `BugReport`, `Rsvp`, `Survey`, ...)                | A starter is chosen on Start Planning                 |
+| Form     | Created  | `FromBoard`                                                              | New Form on a board's cog                             |
+| Form     | Added    | the question type (`ShortAnswer`, `Rating`, `Nps`, `AgreeDisagree`, ...) | Add Question                                          |
+| Form     | Added    | `FromCardType`                                                           | Questions made from a card type's fields              |
+| Form     | Linked   | `ConnectNewBoard` / `ConnectNewSheet` / `ConnectChoose`                  | The connect box's three choices                       |
+| Form     | Shared   | `Link`                                                                   | Publish Form                                          |
+| Form     | Shared   | `BoardCopy`                                                              | Copy Form Link on a board's Form strip                |
+| Form     | Shared   | `QrPng` / `QrSvg`                                                        | Download PNG / Download SVG on QR Code                |
+| Form     | Shared   | `Embed`                                                                  | Copy Code on Embed                                    |
+| Form     | Shared   | `Prefilled`                                                              | Copy Pre-filled Link                                  |
+| Form     | Toggled  | `Open` / `Closed`                                                        | Accepting Responses flipped (before the change lands) |
+| Form     | Opened   | `NotTaking` + the reason (`NotTakingSwitchedOff`, ...)                   | Not Taking Responses pressed                          |
+| Form     | Opened   | `Summary`                                                                | The Summary opened from the status bar                |
+| Form     | Moved    | `SyncedToShare`                                                          | Sync Project pressed in Share Form                    |
+| Form     | Sent     | `Response` / `Dropped` (hidden field)                                    | The api accepts or drops a response (server-side)     |
+| Form     | Sent     | `Preview`                                                                | An Editor's Preview makes its card                    |
+| Form     | Reported | `Spam` / `Phishing` / `Offensive` / `Other`                              | A report is filed (server-side)                       |
+| Activity | Selected | `FormResponses`                                                          | A Form Responses row in the Inbox                     |
+| UI       | Toggled  | `NotifyFormResponsesOn` / `NotifyFormResponsesOff`                       | The email switch in Settings                          |
+| Email    | Sent     | `FormResponse` / `FormSuspended`                                         | Those emails go (server-side)                         |
 
 Every chart is on the public dashboard's **Forms** stack.
 
