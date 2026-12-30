@@ -44,8 +44,28 @@ export function trashPurgeDueAt(trashedAt: number, purgeAt?: number | null): num
     : trashedAt + TRASH_RETENTION_MS;
 }
 
+/** Whether an item goes at the next clean-up: its purge date has come. The one rule for the Trash's "Removed at the next
+ *  clean-up" and the count of them the index sends a space's Dashboard. */
 export function isTrashExpired(trashedAt: number, now: number, purgeAt?: number | null): boolean {
   return now >= trashPurgeDueAt(trashedAt, purgeAt);
+}
+
+/** Everything a Trash orders an item by. */
+export type TrashOrdered = {
+  id: string;
+  title: string | null;
+  trashedAt: number | null;
+  purgeAt?: number | null;
+};
+
+/** A Trash's order (one-explorer-contracts.md "How long the Trash keeps an item"): what goes soonest first, by each
+ *  item's own purge date, then by name whatever its case, then by id. The index orders its pages so; this is for a
+ *  Trash kept in the browser. */
+export function compareTrashDue(a: TrashOrdered, b: TrashOrdered): number {
+  const due = (i: TrashOrdered) => trashPurgeDueAt(i.trashedAt ?? 0, i.purgeAt);
+  const name = (i: TrashOrdered) => (i.title ?? '').toLowerCase();
+  const by = <T extends string | number>(x: T, y: T) => (x < y ? -1 : x > y ? 1 : 0);
+  return by(due(a), due(b)) || by(name(a), name(b)) || by(a.id, b.id);
 }
 
 // Whole days until the purge is due, rounded up and never below zero: 30 (or 7 on Free) the moment a document is

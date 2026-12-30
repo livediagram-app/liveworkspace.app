@@ -36,7 +36,12 @@ import {
   type SpaceDash,
   type SpaceDashLinkLevel,
 } from '@liveworkspace/index-client';
-import { trashLeavingSoon, trashPurgeDueAt } from '@liveworkspace/api-schema/trash';
+import {
+  compareTrashDue,
+  isTrashExpired,
+  trashLeavingSoon,
+  trashPurgeDueAt,
+} from '@liveworkspace/api-schema/trash';
 
 export { madeLater, makeEvent, makeItem } from './fakeItems';
 
@@ -302,6 +307,7 @@ export function createFakeIndex(
         const all = items.filter(
           (i) => i.trashedAt !== null && (!query.app || i.app === query.app) && inSpace(i),
         );
+        all.sort(compareTrashDue);
         const { slice, next } = page(all, query.limit, query.cursor);
         return { items: slice.map((i) => ({ ...i })), nextCursor: next };
       }),
@@ -384,7 +390,7 @@ export function createFakeIndex(
               i.trashedAt !== null &&
               (team === null ? i.teamId === null : i.teamId === team),
           )
-          .sort((a, b) => due(a) - due(b));
+          .sort(compareTrashDue);
         const soon = binned.filter((i) => trashLeavingSoon(i.trashedAt!, now, i.purgeAt));
         const rank = { edit: 3, participate: 2, view: 1 } as const;
         const linked = live.flatMap((item) => {
@@ -413,6 +419,9 @@ export function createFakeIndex(
         return {
           trash: {
             count: spaceDashCount(binned.length),
+            due: spaceDashCount(
+              binned.filter((i) => isTrashExpired(i.trashedAt!, now, i.purgeAt)).length,
+            ),
             soon: soon.length,
             soonBy: soon.length ? Math.max(...soon.map(due)) : null,
             nextAt: binned[0] ? due(binned[0]) : null,

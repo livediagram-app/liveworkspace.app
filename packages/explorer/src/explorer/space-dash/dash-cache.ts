@@ -11,6 +11,12 @@ import { noteTrashCount, trashStamp } from '../../data/trash-count';
 const DASH_CACHE_MAX = 12;
 const answers = new WeakMap<IndexClient, Map<string, SpaceDash>>();
 
+// When each answer was asked for (dashStamp): what this page took out of the Trash since is taken off its count.
+const askedAt = new WeakMap<SpaceDash, number>();
+
+/** When the read that brought `dash` started, by the Trash count's clock. */
+export const dashAskedAt = (dash: SpaceDash): number => askedAt.get(dash) ?? 0;
+
 export function remembered(client: IndexClient, key: string): SpaceDash | null {
   return answers.get(client)?.get(key) ?? null;
 }
@@ -60,6 +66,7 @@ export function noteDash(
   dash: SpaceDash,
   startedAt: number,
 ): void {
+  askedAt.set(dash, startedAt);
   if (dash.trash) noteTrashCount(client, key, dash.trash.count.count, startedAt);
   noteDashSettled(client, key);
 }

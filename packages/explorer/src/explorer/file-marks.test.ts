@@ -78,8 +78,10 @@ describe('deletesIn', () => {
     const item = (days: number) => ({ trashedAt: NOW - DAY, purgeAt: NOW + days * DAY });
     expect(deletesIn(item(12), NOW)).toBe('Deletes in 12 days');
     expect(deletesIn(item(1), NOW)).toBe('Deletes in 1 day');
-    expect(deletesIn(item(0), NOW)).toBe('Deletes today');
     expect(deletesIn(item(0.1), NOW)).toBe('Deletes today');
+    // Its date has come: the words the Dashboard's count goes by (Work Tracker 2090).
+    expect(deletesIn(item(0), NOW)).toBe('Removed at the next clean-up');
+    expect(deletesIn(item(-3), NOW)).toBe('Removed at the next clean-up');
   });
 });
 

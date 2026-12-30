@@ -8,6 +8,7 @@ import {
   moveTrashCount,
   noteTrashCount,
   trashCountOf,
+  trashDueTaken,
   trashKeyOfItem,
   trashStamp,
   useTrashCount,
@@ -60,5 +61,27 @@ describe('trash-count', () => {
     expect(renderHook(() => useTrashCount(a, null)).result.current).toBeNull();
     expect(trashKeyOfItem({ teamId: 't1' })).toBe('t1');
     expect(trashKeyOfItem({ teamId: null })).toBe('');
+  });
+});
+
+// Work Tracker 2090: the due items this page took out of a Trash since an answer was asked for.
+describe('trashDueTaken', () => {
+  it('counts the due ones taken since, by space and app, less those a refusal put back', () => {
+    const client = {};
+    const before = trashStamp(client);
+    moveTrashCount(client, '', -1, { app: 'liveplanner' });
+    const undo = moveTrashCount(client, '', -1, { app: 'livediagram' });
+    moveTrashCount(client, 't1', -1, { app: 'liveplanner' });
+    // Not due: it moves the count alone.
+    moveTrashCount(client, '', -1);
+    expect(trashDueTaken(client, '', before)).toBe(2);
+    expect(trashDueTaken(client, '', before, 'liveplanner')).toBe(1);
+    expect(trashDueTaken(client, 't1', before)).toBe(1);
+    undo();
+    expect(trashDueTaken(client, '', before)).toBe(1);
+    // A Trash list read whole says how many it holds, not how many of them the Dashboard's answer counted.
+    noteTrashCount(client, '', 9);
+    expect(trashDueTaken(client, '', before)).toBe(1);
+    expect(trashDueTaken(client, '', trashStamp(client))).toBe(0);
   });
 });

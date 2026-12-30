@@ -626,7 +626,7 @@ describe('<Explorer>', () => {
     const of = (n: string) => meters.find((m) => m.closest(`[data-trash-row="item-${n}"]`))!;
     expect(of('1').textContent).toBe('Deletes in 5 days');
     expect(of('1').hasAttribute('data-days-soon')).toBe(true);
-    expect(of('2').textContent).toBe('Deletes today');
+    expect(of('2').textContent).toBe('Removed at the next clean-up');
     expect(screen.getByText(/because it was empty/)).toBeTruthy();
     expect(of('3').hasAttribute('data-days-soon')).toBe(false);
     const intro = document.querySelector('[data-trash-intro]')!;
