@@ -517,7 +517,7 @@ first-load module.
 **Each space's Library holds its Trash (2026-12-01, Work Tracker 1551).** The one Trash, grouped by space, became
 one Trash per space: My Work's at `/explorer/trash`, a team's at `?team=<id>`, Offline's at `?space=offline`, each a
 row of its space's Library in the sidebar (`sidebar/SpaceLibraryRows.tsx`) and a tab of the Library behind the
-space pane's Library button in the editor panel (both gone since the panel became a mini dashboard, Work Tracker 1858). The index's
+space pane's Library button in the editor panel (both gone since the panel became a dashboard, Work Tracker 1858). The index's
 `GET /trash?team=` already scoped a Trash, so nothing changed below the package. Offline's Trash is its own lazy
 chunk (`OfflineTrashPane` in `lazy-panes.ts`). Measured with the site's own export: `/explorer` 380.1 KiB gzipped
 in 24 scripts, against 380.0 KiB recorded below, inside its 382 KiB budget.

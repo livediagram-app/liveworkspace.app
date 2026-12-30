@@ -1,7 +1,7 @@
 'use client';
 
 // The editors' panel header's slot for New <Kind>, Open Explorer and Edit Widgets (liveworkspace/docs/specs/004-index/
-// one-explorer.md "The editors' panel: a mini dashboard"): each editor draws the popover's header itself (its
+// one-explorer.md "The editors' panel: Home's dashboard"): each editor draws the popover's header itself (its
 // MovablePanel), so it puts this slot among its header actions and the panel's dashboard portals its controls into it,
 // as a space's Dashboard puts Edit Layout in the tab bar (explorer/space-tabs/controls-slot.ts). One panel is open at a
 // time. With no slot drawn, the dashboard keeps the controls on a row of its own.

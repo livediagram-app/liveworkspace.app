@@ -1,0 +1,38 @@
+name: Diagram Changes
+
+# Pictures of this repository's own diagrams, before and after, in one comment on a pull request that changes their
+# saved copies (docs/ci.md "Workflows"). It is livediagram's own GitHub Action, as users run it in theirs, taken from
+# this checkout so a change to the Action is tried here first.
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, closed] # closed removes the pull request's pictures
+    paths:
+      - docs/diagrams/**
+
+permissions:
+  contents: write # the pictures go on the livediagram-previews branch
+  pull-requests: write # the comment
+
+concurrency:
+  group: diagram-changes-${{ github.event.pull_request.number }}
+
+env:
+  # A checkout whose connection stalls gives up after a minute and tries again (docs/ci.md "A stalled checkout").
+  GIT_HTTP_LOW_SPEED_LIMIT: '1'
+  GIT_HTTP_LOW_SPEED_TIME: '60'
+
+jobs:
+  diagrams:
+    name: Diagram pictures
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      # Every commit, for the merge base, but file contents only as they are read.
+      - name: Check out
+        uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+          filter: blob:none
+
+      - name: Before and after pictures
+        uses: ./livediagram/apps/cli/github-action

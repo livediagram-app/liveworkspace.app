@@ -37,6 +37,7 @@ describe('findOldHosts', () => {
       'liveworkspace/apps/help/app/account-and-data/connect-ai-mcp/page.mdx',
       'liveworkspace/apps/help/app/account-and-data/connect-ai-mcp/ai-clients/page.mdx',
       'docs/structure.md',
+      'docs/diagrams/workers-architecture.livediagram.json',
       'livediagram/docs/specs/015-api/mcp-server.md',
       'liveplanner/docs/development/architecture.md',
       'packages/agent-markdown/fixtures/marketing-miro.html',

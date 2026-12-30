@@ -5,7 +5,6 @@ import { NAME_MAX_LENGTH } from '@liveworkspace/model-core/names';
 import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { createFakeIndex, makeItem } from '../test/fakeClient';
 import { ExplorerPanel } from '../panel/ExplorerPanel';
-import { panelLayoutKey } from '../panel/usePanelLayout';
 import { Explorer } from './Explorer';
 import type { ExplorerView } from '../views';
 
@@ -130,8 +129,7 @@ describe('rename', () => {
     const items = [1, 2].map((i) => makeItem(i, { lastOpenedAt: 5_000_000 - i }));
     const index = createFakeIndex({ items });
     const onRenameCurrent = vi.fn();
-    // Item 2 on the panel's Recent widget.
-    localStorage.setItem(panelLayoutKey(null), JSON.stringify({ main: ['recent'], side: [] }));
+    // Item 2 on the panel's dashboard, the open item left out of it.
     render(
       <ExplorerPanel
         app="liveplanner"

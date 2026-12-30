@@ -14,3 +14,6 @@ liveworkspace/apps/help/app/**/*.mdx
 
 # Real exported pages, trimmed, that the Markdown snapshots read byte for byte (packages/agent-markdown/src/snapshots.test.ts).
 packages/agent-markdown/fixtures/
+
+# Saved copies of this repository's diagrams, kept byte for byte as `livediagram sync` writes them.
+docs/diagrams/

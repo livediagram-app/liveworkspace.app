@@ -25,3 +25,11 @@ export function writeStored(key: string, value: string): void {
     // A convenience only.
   }
 }
+
+export function removeStored(key: string): void {
+  try {
+    localStorage.removeItem(key);
+  } catch {
+    // A convenience only.
+  }
+}

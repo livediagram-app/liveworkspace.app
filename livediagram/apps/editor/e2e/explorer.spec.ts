@@ -141,7 +141,7 @@ test('the panel shows a canvas kept here as its open item, and its menu deletes 
   await dismissQuickTour(page);
 
   // The index never holds a canvas kept here, but the panel's This Canvas still shows its card, read from Offline; the
-  // panel is a mini dashboard now (Work Tracker 1858), with no rail and no Offline list of its own.
+  // panel draws Home's dashboard now (Work Tracker 2057), with no rail and no Offline list of its own.
   const current = await openExplorerPanel(page);
   await expect(current.getByText('Kept on this laptop')).toBeVisible();
   await expect(page.getByRole('navigation', { name: 'Explorer sections' })).toHaveCount(0);

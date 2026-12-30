@@ -211,7 +211,7 @@ function ExplorerImpl({
           Link={Link}
           teams={teams}
           teamsHost={isSignedIn ? explorerTeamsHost : null}
-          viewerId={accountUserId ?? null}
+          viewerId={accountUserId ?? guestId ?? null}
           shareUrl={shareUrl}
           share={shareHost}
           // The canvases kept only in this browser, which no index list holds: This card for one kept only here.

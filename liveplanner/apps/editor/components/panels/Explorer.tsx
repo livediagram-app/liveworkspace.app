@@ -228,7 +228,7 @@ function ExplorerImpl({
           Link={Link}
           teams={teams}
           teamsHost={isSignedIn ? explorerTeamsHost : null}
-          viewerId={accountUserId ?? null}
+          viewerId={accountUserId ?? guestId ?? null}
           shareUrl={shareUrl}
           share={shareHost}
           inbox={inboxHost}

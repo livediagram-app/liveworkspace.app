@@ -3,7 +3,7 @@
 One menu for a widget, in every app: a liveplanner board widget and Dashboard slot
 ([board-widgets.md](../../../../liveplanner/docs/specs/026-plan/board-widgets.md) "The widget menu", Work Tracker 2031)
 and the editors' Explorer panel's widgets
-([one-explorer.md](../004-index/one-explorer.md#the-editors-panel-a-mini-dashboard) "The editors' panel: a mini
+([one-explorer.md](../004-index/one-explorer.md#the-editors-panel-homes-dashboard) "The editors' panel: Home's
 dashboard", Work Tracker 2039). It replaced the board's pencil, so every widget is changed where it sits, the same
 way. The Explorer panel keeps **Edit Widgets** beside it as a clear way into rearranging several at once (Work Tracker
 2053, owner 2026-12-29), the two making the same changes through the same code; a board keeps its + and the menu, with
@@ -25,7 +25,7 @@ no edit mode.
    then the host's own groups of rows (`groups`: the panel's moves, Add Widget… and Reset Widgets), each under a
    separator, then **Remove** last under its own, styled like the rows above it (never red). A row that can't run now
    stays, greyed, so the menu keeps its shape. Every row has an icon, never one another row uses. A widget that can't
-   go has no Remove (the panel's This <Kind>).
+   go has no Remove (Recent in the Explorer panel).
 4. **How it behaves.** It is the shared `ContextMenu`: it opens at the press, re-clamps to the window, is a bottom
    sheet on a phone, sits above popovers (the panel, More Widgets), and Escape or a press outside closes it. ArrowDown
    and ArrowUp move between its rows, wrapping. A row closes the menu, then acts. Focus goes into it when the keyboard
@@ -35,6 +35,8 @@ no edit mode.
 
 ## In the Explorer panel
 
-The panel's rows: **Move Up**, **Move Down**, **Move to Right Column** or **Move to Left Column**, then **Add Widget…**
-and **Reset Widgets**; **Customise…** for a Folder or Ask Knowledge widget opens its picker. This <Kind> opens one too,
-with Add Widget… and Reset Widgets alone. The whole of it is in one-explorer.md.
+The rows of Home's dashboard as the panel draws it (Work Tracker 2057): **Move Up**, **Move Down**, **Move to Side
+Column** or **Move to Main Column**, then **Add Widget…**
+and **Reset Widgets**; **Customise…** for a Folder or Ask Knowledge widget opens its picker; **Remove** only on a
+widget the person added, as Home's own four are never removed. This <Kind>, Comments Here and Here Now, which stand
+outside the dashboard, open none. Each change is Home's too, as the two are one layout. The whole of it is in one-explorer.md.

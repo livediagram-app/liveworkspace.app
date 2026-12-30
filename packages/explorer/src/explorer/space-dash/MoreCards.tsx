@@ -176,7 +176,7 @@ export const ItemRow = memo(function ItemRow({ item, line }: { item: ShownItem; 
 export const count = (n: number) => (n > 0 ? String(n) : null);
 
 /** Waiting on Me: what asks something of the reader in this space, the newest first. */
-export function WaitingCard({ space, link }: { space: DashSpace; link?: ReactNode }) {
+export function WaitingCard({ space }: { space: DashSpace }) {
   const { inbox, viewerId, inScope } = useExplorer();
   const now = useNow();
   const rows = useMemo(
@@ -184,13 +184,7 @@ export function WaitingCard({ space, link }: { space: DashSpace; link?: ReactNod
     [inbox.data, viewerId, space, inScope],
   );
   return (
-    <DashCard
-      id="waiting"
-      title="Waiting on Me"
-      count={count(rows.length)}
-      busy={inbox.loading}
-      link={link}
-    >
+    <DashCard id="waiting" title="Waiting on Me" count={count(rows.length)} busy={inbox.loading}>
       <Body
         loading={inbox.loading && !inbox.data}
         failed={inbox.error && !inbox.data}
@@ -269,7 +263,7 @@ function WaitingItem({ r, now }: { r: WaitingRow; now: number }) {
 }
 
 /** Due Soon: the reader's open cards due within a week or already past, the soonest first. */
-export function DueSoonCard({ space, link }: { space: DashSpace; link?: ReactNode }) {
+export function DueSoonCard({ space }: { space: DashSpace }) {
   const { inbox, viewerId, inScope } = useExplorer();
   const now = useNow();
   const cards = useMemo(
@@ -277,13 +271,7 @@ export function DueSoonCard({ space, link }: { space: DashSpace; link?: ReactNod
     [inbox.data, viewerId, space, inScope, now],
   );
   return (
-    <DashCard
-      id="due"
-      title="Due Soon"
-      count={count(cards.length)}
-      busy={inbox.loading}
-      link={link}
-    >
+    <DashCard id="due" title="Due Soon" count={count(cards.length)} busy={inbox.loading}>
       <Body
         loading={inbox.loading && !inbox.data}
         failed={inbox.error && !inbox.data}

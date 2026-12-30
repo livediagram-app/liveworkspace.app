@@ -37,7 +37,7 @@ type HomeNewState = {
 
 /** New's read and merge, held by HomePane: Most Used and Recent leave out what it shows (one-explorer.md "Each item shows once"). */
 export function useHomeNew(): HomeNewState {
-  const { client, overlay, epoch, only } = useExplorer();
+  const { client, overlay, epoch, only, returns } = useExplorer();
   const load = useMemo(() => newestLoader(client, undefined, only), [client, only]);
   const made = useItemList({
     key: `home-new:${only ?? 'all'}`,
@@ -46,6 +46,7 @@ export function useHomeNew(): HomeNewState {
     belongs: stillNew,
     cap: HOME_NEW,
     epoch,
+    fresh: returns,
   });
   const { live: local } = useThisBrowserItems();
   const shown = useMemo(() => mergeMade(made.items, local, HOME_NEW), [made.items, local]);

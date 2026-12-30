@@ -1,20 +1,11 @@
-// The editors' panel's widgets about the open item, and its Recent and Live Now (liveworkspace/docs/specs/004-index/
-// one-explorer.md "The editors' panel: a mini dashboard", Work Tracker 1858): each a space Dashboard's own card.
-import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
+// The editors' panel's cards about the open item, and that item left out of the dashboard under them
+// (liveworkspace/docs/specs/004-index/one-explorer.md "The editors' panel: Home's dashboard").
+import { act, cleanup, render, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { InboxAction, InboxThread, Item } from '@liveworkspace/index-client';
 import { createFakeIndex, makeItem } from '../test/fakeClient';
 import { comeBackToPage, leaveReturnClock } from '../data/return-to-tab-testing';
 import { ExplorerPanel } from './ExplorerPanel';
-import { panelLayoutKey } from './usePanelLayout';
-import {
-  isPanelWidget,
-  normalisePanelColumns,
-  panelWidgetName,
-  panelWidgetShown,
-  PANEL_COLUMNS_DEFAULT,
-  withHiddenPanel,
-} from './panel-layout';
 import { commentsHere } from '../explorer/space-dash/ItemCards';
 
 const NOW = Date.now();
@@ -70,10 +61,8 @@ const action = (over: Partial<InboxAction> = {}): InboxAction => ({
 
 function panel(
   index: ReturnType<typeof createFakeIndex>,
-  layout: { main: string[]; side: string[] },
   current: Item | null = index.items[0] ?? null,
 ) {
-  localStorage.setItem(panelLayoutKey('user_me'), JSON.stringify(layout));
   render(
     <ExplorerPanel
       app="liveplanner"
@@ -104,7 +93,7 @@ describe('Comments Here', () => {
       thread({ itemId: 'item-9', elementId: 'e4', latestText: 'Elsewhere' }),
     ];
     index.inbox.actions.push(action(), action({ actionId: 'a2', status: 'done', name: 'Old' }));
-    panel(index, { main: ['comments-here'], side: [] });
+    panel(index);
     // Past the card's loading look (its own card, under the same name) once its rows are in.
     await screen.findByText('Book the room');
     const card = screen.getByRole('region', { name: 'Comments Here' });
@@ -127,7 +116,7 @@ describe('Comments Here', () => {
     const index = createFakeIndex({ items: [makeItem(1)] });
     index.inbox.threads = [thread({ tabName: '' })];
     index.inbox.actions.push(action({ tabName: '' }));
-    panel(index, { main: ['comments-here'], side: [] });
+    panel(index);
     await screen.findByText('Book the room');
     const card = screen.getByRole('region', { name: 'Comments Here' });
     const rows = within(card).getAllByRole('listitem');
@@ -138,7 +127,7 @@ describe('Comments Here', () => {
 
   it('says so when nothing is open on the item', async () => {
     const index = createFakeIndex({ items: [makeItem(1)] });
-    panel(index, { main: ['comments-here'], side: [] });
+    panel(index);
     expect(await screen.findByText('No open comments here')).toBeTruthy();
   });
 
@@ -177,7 +166,7 @@ describe('Here Now', () => {
       endedAt: null,
       live: true,
     };
-    panel(index, { main: ['here-now'], side: [] });
+    panel(index);
     await screen.findByText('In a call');
     const card = screen.getByRole('region', { name: 'Here Now' });
     const join = within(card).getByRole('link', { name: 'Join the call' });
@@ -207,116 +196,44 @@ describe('Here Now', () => {
       endedAt: 2,
       live: false,
     };
-    panel(index, { main: ['here-now'], side: [] });
+    panel(index);
     expect(await screen.findByText('Nobody else here now')).toBeTruthy();
   });
 
-  it('asks nothing about calls with no item open', async () => {
+  it('asks nothing about calls with no item open, and shows neither card', async () => {
     const index = createFakeIndex({ items: [] });
-    panel(index, { main: ['here-now'], side: [] }, null);
-    expect(await screen.findByText('Nobody else here now')).toBeTruthy();
+    panel(index, null);
+    expect(await screen.findByRole('heading', { name: 'Your Dashboard' })).toBeTruthy();
+    await act(async () => {});
+    expect(screen.queryByRole('region', { name: 'Here Now' })).toBeNull();
+    expect(screen.queryByRole('region', { name: 'Comments Here' })).toBeNull();
     expect(index.count('itemCalls')).toBe(0);
   });
 });
 
-describe('Recent and Live Now', () => {
-  it('lists what was opened last, the open item left out, See All opening the full Recent', async () => {
-    const items = [1, 2, 3].map((i) => makeItem(i, { lastOpenedAt: 5_000_000 - i }));
-    const index = createFakeIndex({ items });
-    const onOpenExplorer = vi.fn();
-    localStorage.setItem(panelLayoutKey('user_me'), JSON.stringify({ main: ['recent'], side: [] }));
-    render(
-      <ExplorerPanel
-        app="liveplanner"
-        client={index.client}
-        itemHref={(i) => `/p/${i.id}`}
-        onCreate={vi.fn()}
-        onOpenExplorer={onOpenExplorer}
-        viewerId="user_me"
-        current={items[0]}
-        currentId={items[0]!.id}
-      />,
-    );
-    await screen.findByText('Item 2');
-    const card = screen.getByRole('region', { name: 'Recent' });
-    expect(within(card).getByText('Item 3')).toBeTruthy();
-    expect(within(card).queryByText('Item 1')).toBeNull();
-    fireEvent.click(within(card).getByRole('link', { name: /See All/ }));
-    expect(onOpenExplorer).toHaveBeenCalledWith({ kind: 'recent' });
-  });
-
-  it('leaves the open item out of Live Now: This Plan and Here Now are about it', async () => {
-    const a = makeItem(1);
-    const b = makeItem(2, { title: 'Other plan' });
+describe('the open item in the dashboard', () => {
+  it('is left out of Continue, Recent and Live Now, which This Plan and Here Now cover', async () => {
+    const items = [1, 2, 3, 4].map((i) => makeItem(i, { lastOpenedAt: NOW - i * 60_000 }));
     const index = createFakeIndex({
-      items: [a, b],
-      live: [a, b].map((item) => ({
+      items,
+      live: [items[0]!, items[3]!].map((item) => ({
         item,
         editedAt: NOW - 60_000,
         editor: { id: 'user_sam', name: 'Sam Lee' },
         call: null,
       })),
+      pins: ['item-1'],
     });
-    panel(index, { main: ['live'], side: [] });
-    await screen.findByText('Other plan');
-    const card = screen.getByRole('region', { name: /Live Now/ });
-    expect(within(card).queryByText('Item 1')).toBeNull();
-  });
-});
-
-describe('the panel layout', () => {
-  it('knows its widgets: its own, Recent, Live Now and Home’s added kinds', () => {
-    for (const id of [
-      'comments-here',
-      'here-now',
-      'recent',
-      'live',
-      'waiting',
-      'folder:f1',
-      'cards',
-    ])
-      expect(isPanelWidget(id)).toBe(true);
-    for (const id of ['inbox', 'used', 'nope', 3, 'folder:'] as const)
-      expect(isPanelWidget(id)).toBe(false);
-  });
-
-  it('cleans what is stored: unknown ids, repeats and folders past four dropped; anything else the default', () => {
-    expect(
-      normalisePanelColumns({
-        main: ['waiting', 'nope', 'waiting', 'folder:a', 'folder:b', 'folder:c'],
-        side: ['folder:d', 'folder:e', 'live'],
-      }),
-    ).toEqual({
-      main: ['waiting', 'folder:a', 'folder:b', 'folder:c'],
-      side: ['folder:d', 'live'],
-    });
-    expect(normalisePanelColumns(null)).toEqual(PANEL_COLUMNS_DEFAULT);
-    expect(normalisePanelColumns({ main: 'x', side: [] })).toEqual(PANEL_COLUMNS_DEFAULT);
-    const long = Array.from({ length: 20 }, () => 'live');
-    expect(normalisePanelColumns({ main: long, side: [] }).main).toEqual(['live']);
-  });
-
-  it('names each widget, and shows each only where the app can', () => {
-    expect(panelWidgetName('comments-here')).toBe('Comments Here');
-    expect(panelWidgetName('here-now')).toBe('Here Now');
-    expect(panelWidgetName('waiting')).toBe('Waiting on Me');
-    const none = { inbox: false, cards: false, knowledge: false };
-    expect(panelWidgetShown('comments-here', none)).toBe(false);
-    expect(panelWidgetShown('cards', { ...none, inbox: true })).toBe(false);
-    expect(panelWidgetShown('cards', { ...none, cards: true })).toBe(true);
-    expect(panelWidgetShown('knowledge:k1', none)).toBe(false);
-    expect(panelWidgetShown('knowledge:k1', { ...none, knowledge: true })).toBe(true);
-    expect(panelWidgetShown('live', none)).toBe(true);
-  });
-
-  it('keeps the hidden widgets where the saved layout had them', () => {
-    const none = { inbox: false, cards: false, knowledge: false };
-    expect(
-      withHiddenPanel(
-        { main: ['live'], side: ['recent'] },
-        { main: ['waiting', 'recent'], side: ['live', 'due'] },
-        none,
-      ),
-    ).toEqual({ main: ['waiting', 'live'], side: ['recent', 'due'] });
+    panel(index);
+    const section = (id: string) =>
+      document.querySelector<HTMLElement>(`[data-home-section="${id}"]`);
+    // Home would continue Item 1, the last opened: here it is the one already open.
+    await waitFor(() => expect(section('continue')?.textContent).toContain('Item 2'));
+    await waitFor(() => expect(section('recent')?.textContent).toContain('Item 3'));
+    await waitFor(() => expect(section('live-now')?.textContent).toContain('Item 4'));
+    for (const id of ['continue', 'recent', 'live-now'])
+      expect(section(id)!.textContent).not.toContain('Item 1');
+    // A pin of it stays.
+    expect(document.querySelector('[data-pin-tile="item-1"]')).toBeTruthy();
   });
 });

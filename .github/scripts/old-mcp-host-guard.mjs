@@ -30,6 +30,8 @@ export const ALLOWED = [
   // Developer docs and specs: where the old hosts are routed and why.
   /^docs\/(?:migration|structure)\.md$/,
   /^(?:[a-z]+\/)?docs\/(?:specs|research|development)\//,
+  // Saved copies of our own architecture diagrams, which show where the old hosts are routed (docs/ci.md "Diagram Changes").
+  /^docs\/diagrams\//,
   // Recordings of other sites' pages, kept as fixtures.
   /^packages\/agent-markdown\//,
 ];

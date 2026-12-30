@@ -87,7 +87,7 @@ box of its own.
 | `teams?`                           | `{ id, name }[]`                       | The person's joined teams, from the token's `teams` claim. The index keeps no teams. Accounts' fresher list replaces it once read (`teamsHost`).                                                                                                                                                                  |
 | `teamsHost?`                       | `TeamsHost`                            | Teams, made and run in place ([Teams](#teams)): `createTeamsHost(…)`. Without it (a guest, a workbench frame) there is no New Team, Invites or team card.                                                                                                                                                         |
 | `accounts?`                        | `ExplorerAccounts`                     | People's names (the Owner column, History), from `createExplorerAccounts`.                                                                                                                                                                                                                                        |
-| `viewerId?`                        | `string`                               | The person's id, for the Inbox's "Assigned to You".                                                                                                                                                                                                                                                               |
+| `viewerId?`                        | `string`                               | The person's id, a guest's too: whose edits, actions and cards are theirs (Home and the panel, the Inbox).                                                                                                                                                                                                        |
 | `shareUrl?`                        | `(link, item) => string`               | A share link's address. Defaults to `${origin}/s/<code>`.                                                                                                                                                                                                                                                         |
 | `share?`                           | `ShareHost`                            | The Share dialog's extras per item: `loadTabs`, `handOver` (embed, live image), `helpHref` and `onTelemetry`.                                                                                                                                                                                                     |
 | `inbox?`                           | `InboxHost`                            | The Inbox's extras: `localRows` (rows the index never sees, shown with Offline), `cardGlyph`, `actionsHelpHref` and `onTelemetry`.                                                                                                                                                                                |
@@ -197,25 +197,23 @@ uses it for the open document.
 
 ### `<ExplorerPanel>`
 
-The content of the editor's floating Explorer panel, a mini dashboard (liveworkspace/docs/specs/004-index/one-explorer.md
-"The editors' panel: a mini dashboard", Work Tracker 1858). The host wraps it in its own movable panel. It shows:
+The content of the editor's floating Explorer panel: what is about the open item, then Home's own dashboard
+(liveworkspace/docs/specs/004-index/one-explorer.md "The editors' panel: Home's dashboard", Work Tracker 1858 and 2057).
+The host wraps it in its own movable panel. It shows:
 
 - This <Kind>: the current item, in a space Dashboard's card, which can be renamed and has the item menu, with Share
   in the card's heading for someone who may share it;
-- the person's widgets in a left and a right column (one on a phone's sheet), each a dashboard's own card
-  (`panel/PanelWidget.tsx`): Comments Here, Here Now and Recent (`explorer/space-dash/ItemCards.tsx`), Waiting on Me
-  and Due Soon (`MoreCards.tsx`, their headings leading to the Inbox), Live Now (Home's), and any of Home's added
-  kinds (`home/AddedWidget.tsx`); each a chunk of its own;
+- Comments Here (where the app has an Inbox) and Here Now (`explorer/space-dash/ItemCards.tsx`), about the open item;
+- Home's dashboard: `HomeDashboard` itself (`explorer/home/`), from the one saved layout, so a change here is on Home and
+  the other way round. `HomeDashHost` (`explorer/home/dash-host.ts`) is the little it may differ in: the open item left
+  out, two columns from a narrower width, Edit Layout in the header as Edit Widgets, and the widget menu;
 - New <Kind> (`panel/PanelNew.tsx`), Home's New, then Open Explorer (`panel/PanelOpenExplorer.tsx`, a link to the one
   Explorer on liveworkspace.app on the open item's place, Work Tracker 2042), then Edit Widgets (Work Tracker 2053),
-  which the host's header holds (`ExplorerPanelHeaderSlot` among its `headerActions`; without one they keep a row of
+  which the host's header holds (`ExplorerPanelHeaderSlot` among its `headerActions`; without one they keep rows of
   their own); New is not drawn where the host passes `canCreate={false}`, nor New and Open Explorer while arranging;
-- Edit Widgets: Home's `LayoutBar`, `WidgetEditBar`, drag and Add Widget, on a draft that Done saves and Cancel or
-  Escape drops (`panel/usePanelLayout.ts`, saved per person in this browser, `liveworkspace:explorer-panel-layout:<person>`);
-- the widget menu on every widget and on This <Kind> (Work Tracker 2039): the workbench's one `WidgetMenu` and opener,
-  which the host hands in as `widgetMenu` (`panel/widget-menu-kit.ts`), with Customise…, the moves, Add Widget…, Reset
-  Widgets and Remove, sharing Edit Widgets' code: outside it each change is saved at once, Remove and Reset with an
-  Undo; while arranging it changes the draft;
+- the widget menu on every dashboard widget (`panel/PanelWidgetMenu.tsx`, Work Tracker 2039): the workbench's one
+  `WidgetMenu` and opener, which the host hands in as `widgetMenu` (`panel/widget-menu-kit.ts`), its rows making Edit
+  Layout's own changes, saved at once outside it, Remove and Reset with an Undo;
 - the host's `footer`, with the Inbox link and its count at its end (`panel/PanelInboxLink.tsx`; none where the app
   has no Inbox).
 
@@ -233,8 +231,8 @@ field once, for the editors' Rename command; the host clears it when told it was
 the search"), and the same optional props as `<Explorer>`.
 
 Its size: `EXPLORER_POPOVER_WIDTH` (`w-[56rem]`) and `EXPLORER_POPOVER_HEIGHT` (`45rem`) are the editors' popover,
-passed to each editor's movable panel so the size lives once: the widgets sit in two columns from a 34rem panel
-(liveworkspace/docs/specs/004-index/one-explorer.md "The editors' panel: a mini dashboard"). This <Kind>'s picture
+passed to each editor's movable panel so the size lives once: the dashboard draws Home's two columns from 50rem
+(liveworkspace/docs/specs/004-index/one-explorer.md "The editors' panel: Home's dashboard"). This <Kind>'s picture
 is the host's `renderThumbnail`, which should load only once it scrolls into view, as every editor's does.
 
 A host's picture fades in over its skeleton through `PreviewFade` (`@liveworkspace/explorer/preview-fade`): give it

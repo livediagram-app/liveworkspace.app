@@ -1,6 +1,6 @@
 'use client';
 
-// The editors' panel's New <Kind> (liveworkspace/docs/specs/004-index/one-explorer.md "The editors' panel: a mini
+// The editors' panel's New <Kind> (liveworkspace/docs/specs/004-index/one-explorer.md "The editors' panel: Home's
 // dashboard", Work Tracker 1915, owner: "add a New Canvas button to the left of Edit Widgets"): Home's New, so the item
 // is made through the editor's own create path, with Home's place and defaults, and opens. It stands first in the
 // header's slot, Open Explorer and Edit Widgets after it (PanelDashboard, Work Tracker 2042 and 2053), and is not there
