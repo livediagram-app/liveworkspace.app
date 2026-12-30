@@ -92,6 +92,23 @@ describe('which AI the line names', () => {
     expect(aiSourceOf(answer({ key: MINE, teams }), 'team-9')).toMatchObject({ owner: 'you' });
   });
 
+  it('follows the member’s choice in a team’s work, under the team’s key', () => {
+    const teams = [
+      { id: 'team-1', name: 'Design', canManage: false, key: TEAMS, use: 'built-in' as const },
+      { id: 'team-2', name: 'Ops', canManage: false, key: null, use: 'built-in' as const },
+      { id: 'team-3', name: 'Sales', canManage: true, key: null, use: 'own' as const },
+    ];
+    // The team's key still answers, whatever the member picked.
+    expect(aiSourceOf(answer({ key: MINE, teams }), 'team-1')).toMatchObject({ owner: 'team' });
+    // Built-in AI picked where the team has no key: their own key is skipped there, and only there.
+    expect(aiSourceOf(answer({ key: MINE, teams }), 'team-2')).toEqual({
+      kind: 'built-in',
+      canChange: true,
+    });
+    expect(aiSourceOf(answer({ key: MINE, teams }), 'team-3')).toMatchObject({ owner: 'you' });
+    expect(aiSourceOf(answer({ key: MINE, teams }), null)).toMatchObject({ owner: 'you' });
+  });
+
   it('says a failed key, whose it is, and who may fix it', () => {
     const teams = [{ id: 'team-1', name: 'Design', canManage: true, key: TEAMS }];
     expect(aiSourceOf(answer(), null, failed())).toMatchObject({

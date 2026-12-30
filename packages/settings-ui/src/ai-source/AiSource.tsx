@@ -6,13 +6,9 @@
 // Drawn from a line the app's hook worked out (useAiSource); it reads nothing itself.
 
 import { useRef, type ReactNode } from 'react';
-import { lucideKey, lucideTriangleAlert } from '@liveworkspace/icons/lucide';
-import { SparkleIcon, Tooltip, lucideGlyph } from '@liveworkspace/ui';
-import type { AiProviderId } from '../account-panels/ai/ai-keys';
+import { Tooltip } from '@liveworkspace/ui';
 import { PROVIDER_NAMES, type AiSourceLine, type AiSourceOwner } from './ai-source-model';
-
-const KeyGlyph = /* @__PURE__ */ lucideGlyph(lucideKey, 15);
-const AlertGlyph = /* @__PURE__ */ lucideGlyph(lucideTriangleAlert, 15);
+import { AiMark } from './marks';
 
 export type AiSourceProps = {
   line: AiSourceLine | null;
@@ -32,47 +28,11 @@ const OWNER_WORDS: Readonly<Record<AiSourceOwner, string>> = {
   item: 'Its Own Key',
 };
 
-// Each provider's tile in its own tone, so a glance tells built-in AI, Anthropic and OpenAI apart without a logo.
-const PROVIDER_TILES: Readonly<Record<AiProviderId, string>> = {
-  anthropic:
-    'bg-orange-50 text-orange-700 ring-orange-200 dark:bg-orange-500/15 dark:text-orange-200 dark:ring-orange-400/30',
-  openai:
-    'bg-emerald-50 text-emerald-700 ring-emerald-200 dark:bg-emerald-500/15 dark:text-emerald-200 dark:ring-emerald-400/30',
-};
-
-const TILE =
-  'flex size-8 shrink-0 items-center justify-center rounded-lg ring-1 ring-inset motion-safe:transition-colors';
-
-// The tile centres a glyph's ink, not its box (docs/specs/004-interface-design/optical-alignment.md): Glyph sets the
-// blank margin its drawing leaves as --glyph-ink-t / --glyph-ink-b, and the sparkle's small star leaves more above
-// than below, so the box alone sits its ink 0.6px low.
-const INK_CENTRED = {
-  translate: '0 calc((var(--glyph-ink-b, 0px) - var(--glyph-ink-t, 0px)) / 2)',
-} as const;
-
 function Mark({ line }: { line: Exclude<AiSourceLine, { kind: 'loading' }> }) {
-  if (line.kind === 'built-in')
-    return (
-      <span
-        aria-hidden
-        className={`${TILE} bg-gradient-to-br from-brand-500 to-brand-700 text-white ring-brand-600/40 shadow-sm shadow-brand-500/20 dark:from-brand-400 dark:to-brand-600 dark:ring-brand-300/30`}
-      >
-        <SparkleIcon size={15} style={INK_CENTRED} />
-      </span>
-    );
-  if (line.kind === 'failed')
-    return (
-      <span
-        aria-hidden
-        className={`${TILE} bg-amber-50 text-amber-700 ring-amber-200 dark:bg-amber-500/15 dark:text-amber-200 dark:ring-amber-400/30`}
-      >
-        <AlertGlyph style={INK_CENTRED} />
-      </span>
-    );
   return (
-    <span aria-hidden className={`${TILE} ${PROVIDER_TILES[line.provider]}`}>
-      <KeyGlyph style={INK_CENTRED} />
-    </span>
+    <AiMark
+      mark={line.kind === 'key' ? { kind: 'key', provider: line.provider } : { kind: line.kind }}
+    />
   );
 }
 

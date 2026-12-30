@@ -211,7 +211,7 @@ and the two never mix: a page is never listed in the Explorer, and a knowledgeba
 - **Where it is.** A **Trash** row with a trash icon is the last item in the page list, after the last page and
   scrolling with the pages, in the sidebar and in the phone's Pages sheet. It shows only while the Trash holds pages
   (owner 2026-11-21), with its count a badge at its right (the pages a person sees in the Trash, a subpage counted
-  with its page); an empty Trash shows no row, and a link to a trashed page still opens it. It is absent for a Viewer, a link confined to one page, a
+  with its page), right once a delete or an Undo has saved, however slow the connection; an empty Trash shows no row, and a link to a trashed page still opens it. It is absent for a Viewer, a link confined to one page, a
   Community visitor, an embed and an Offline knowledgebase. On the rail, it is an icon button under New Page.
 - **The Trash** opens over the page as a centred dialog (a sheet on a phone) in the [dialog hero header](../../../../liveworkspace/docs/specs/004-index/dialog-hero-header.md):
   "Trash", its line "Deleted pages wait here for 30 days.", its art the bin and the accent's Restore arrow lifting a

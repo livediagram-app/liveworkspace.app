@@ -22,7 +22,25 @@ export type AiTeamKey = {
   // Absent from an older server: on.
   noAi?: boolean;
   organisationNoAi?: boolean;
+  // The person's own choice in the team's work (ai-keys.md "Your choice in a team's work"). Absent from an older
+  // server: their own key.
+  use?: AiTeamUse;
 };
+
+/** A member's choice in a team's work: their own key, or built-in AI. */
+export type AiTeamUse = 'own' | 'built-in';
+
+/** Where a member's choice in a team's work is set (`PUT { use }` answers the whole state). */
+export const teamAiUsePath = (teamId: string): string =>
+  `/teams/${encodeURIComponent(teamId)}/ai-use`;
+
+/** A saved key's health (ai-keys.md "Checking a saved key"), as `POST …/ai-key/check` answers it. */
+export type AiKeyHealthState =
+  'working' | 'rejected' | 'no-credit' | 'model-unavailable' | 'unreachable' | 'unreadable';
+export type AiKeyHealth = { state: AiKeyHealthState; checkedAt: number };
+
+/** Where one owner's saved key is checked. */
+export const aiKeyCheckPath = (teamId: string | null): string => `${aiKeyPath(teamId)}/check`;
 
 /** Where a team's AI switch is set on the account API (`PUT { off }` answers the whole state). */
 export const teamAiOffPath = (teamId: string): string =>

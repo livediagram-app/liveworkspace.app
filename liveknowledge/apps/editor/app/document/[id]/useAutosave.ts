@@ -33,6 +33,7 @@ import { createTabSaveQueue } from '@liveworkspace/workbench/lib/tab-save-queue'
 import { useUnloadFlush } from './useUnloadFlush';
 import { sampleSaveTiming, startEditorTiming } from '@/lib/timing';
 import { noteTabSaved } from '@liveworkspace/workbench/lib/tab-saved';
+import { pageTrashStore } from '@/lib/knowledge/page-trash-store';
 
 type Room = ReturnType<typeof connectRoom>;
 
@@ -69,7 +70,11 @@ const DEPS: AutosaveDeps<
   // A new page's save waits for its parent's first save (page-save-order.ts), so a subpage never reaches the api
   // before the page it sits under.
   apiSaveTab: (...args) => savePageAfterParent(args[2], () => apiSaveTab(...args)),
-  apiDeleteTab: (...args) => apiDeleteTab(...args),
+  // The page is in the Trash once this lands, however slowly, so the Trash is read again then.
+  apiDeleteTab: async (...args) => {
+    await apiDeleteTab(...args);
+    pageTrashStore.changeLanded(args[1]);
+  },
   apiSaveMeta: (...args) => apiSaveDocumentMeta(...args),
   metaKind: 'document-meta',
   // A page's parent rides the metadata save and its op (docs/specs/030-knowledgebase/blueprints/page-tree.md
@@ -108,7 +113,11 @@ const DEPS: AutosaveDeps<
   trackPrevious: true,
   notesRevisions: true,
   // A sheet made on this tab may be waiting for it to exist on the server (@liveworkspace/workbench/lib/tab-saved.ts).
-  noteTabSaved: (id, tabId) => noteTabSaved(id, tabId),
+  // A save of a page the Trash still lists is an Undo's: the page is out of the Trash now.
+  noteTabSaved: (id, tabId) => {
+    noteTabSaved(id, tabId);
+    if (pageTrashStore.holds(tabId)) pageTrashStore.changeLanded(id);
+  },
 };
 
 // Per-tab autosave (docs/specs/006-document/per-tab-storage.md), lifted out of editor-page.tsx. Two effects:

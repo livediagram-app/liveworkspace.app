@@ -34,7 +34,9 @@ const sampleSaveTiming = vi.hoisted(() => vi.fn(() => true));
 const startEditorTiming = vi.hoisted(() => vi.fn(() => timing));
 vi.mock('@/lib/timing', () => ({ sampleSaveTiming, startEditorTiming }));
 
+const { apiDeleteTab } = await import('@/lib/api-client');
 const { useAutosave } = await import('./useAutosave');
+const { pageTrashStore } = await import('@/lib/knowledge/page-trash-store');
 const { createRemoteOpJournal, foldRemoteOpIntoBaseline, SAVE_RESAVE_GRACE_MS } =
   await import('./save-baseline');
 
@@ -120,6 +122,41 @@ describe('useAutosave and waiting creates', () => {
     renderHook(({ tabs }) => useSubject(tabs, 0), { initialProps: { tabs: [tab('mine')] } });
     await act(async () => vi.advanceTimersByTime(600));
     expect(saved).toBe(true);
+  });
+});
+
+// The page Trash's count is read again once a delete lands, not on a timer alone (docs/specs/030-knowledgebase/
+// knowledgebases-and-pages.md "The page Trash").
+describe('useAutosave and the page Trash', () => {
+  afterEach(() => vi.restoreAllMocks());
+
+  it('tells the Trash of a delete once it has landed, and not before', async () => {
+    const landed = vi.spyOn(pageTrashStore, 'changeLanded').mockImplementation(() => {});
+    let land = () => {};
+    vi.mocked(apiDeleteTab).mockReturnValueOnce(new Promise<void>((resolve) => (land = resolve)));
+    const { refs, useSubject } = setup();
+    refs.lastSavedTabsRef.current = [tab('saved'), { ...tab('gone'), id: 't2' }];
+    renderHook(({ tabs }) => useSubject(tabs, 0), { initialProps: { tabs: [tab('saved')] } });
+    await act(async () => vi.advanceTimersByTime(600));
+    expect(apiDeleteTab).toHaveBeenCalledWith('me', 'd1', 't2', null);
+    expect(landed).not.toHaveBeenCalled();
+    await act(async () => land());
+    expect(landed).toHaveBeenCalledExactlyOnceWith('d1');
+  });
+
+  it('tells it of a save only for a page the Trash still lists, which is an Undo', async () => {
+    const landed = vi.spyOn(pageTrashStore, 'changeLanded').mockImplementation(() => {});
+    const holds = vi.spyOn(pageTrashStore, 'holds').mockReturnValue(false);
+    const { useSubject } = setup();
+    const { rerender } = renderHook(({ tabs }) => useSubject(tabs, 0), {
+      initialProps: { tabs: [tab('mine')] },
+    });
+    await act(async () => vi.advanceTimersByTime(600));
+    expect(landed).not.toHaveBeenCalled();
+    holds.mockReturnValue(true);
+    rerender({ tabs: [tab('back')] });
+    await act(async () => vi.advanceTimersByTime(600));
+    expect(landed).toHaveBeenCalledExactlyOnceWith('d1');
   });
 });
 

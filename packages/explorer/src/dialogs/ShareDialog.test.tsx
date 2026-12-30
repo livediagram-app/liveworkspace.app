@@ -74,6 +74,14 @@ function renderDialog(over: Partial<ShareDialogProps> = {}, seed = {}) {
   return { ...fake, notify, onTelemetry, props };
 }
 
+// The password switch once the passes are read: until then it is busy, and a press does nothing.
+const passwordSwitch = () =>
+  waitFor(() => {
+    const found = screen.getByRole('switch', { name: 'Password Protection' });
+    expect(found.getAttribute('aria-busy')).toBeNull();
+    return found;
+  });
+
 let writeText: ReturnType<typeof vi.fn>;
 beforeEach(() => {
   writeText = vi.fn(async () => {});
@@ -303,7 +311,7 @@ describe('ShareDialog', () => {
     );
     await screen.findByRole('button', { name: /Embed/ });
     expect(screen.getByRole('button', { name: /Live image/ })).toBeTruthy();
-    fireEvent.click(screen.getByRole('switch', { name: 'Password Protection' }));
+    fireEvent.click(await passwordSwitch());
     const field = screen.getByRole('textbox', { name: 'Share password' });
     fireEvent.change(field, { target: { value: '   ' } });
     expect(screen.getByRole<HTMLButtonElement>('button', { name: 'Save' }).disabled).toBe(true);
@@ -320,7 +328,7 @@ describe('ShareDialog', () => {
 
   it('saves a password only once it is six characters, saying so under the field', async () => {
     const { calls } = renderDialog({}, { links: [link('a1')] });
-    fireEvent.click(await screen.findByRole('switch', { name: 'Password Protection' }));
+    fireEvent.click(await passwordSwitch());
     const field = screen.getByRole('textbox', { name: 'Share password' });
     const save = () => screen.getByRole<HTMLButtonElement>('button', { name: 'Save' });
     // Spaces around it don't count.
@@ -360,7 +368,7 @@ describe('ShareDialog', () => {
   it('tells the host whether a password is set, as read and as changed', async () => {
     const onPasswordSetChange = vi.fn();
     renderDialog({ onPasswordSetChange });
-    fireEvent.click(await screen.findByRole('switch', { name: 'Password Protection' }));
+    fireEvent.click(await passwordSwitch());
     fireEvent.change(screen.getByRole('textbox', { name: 'Share password' }), {
       target: { value: 'hunter2' },
     });
@@ -465,8 +473,10 @@ describe('ShareDialog', () => {
         teamId: 'team1',
       },
     });
-    expect((await screen.findByRole('status')).textContent).toContain(
-      'Team: every member of the team can open this plan.',
+    await waitFor(() =>
+      expect(screen.getByRole('status').textContent).toContain(
+        'Team: every member of the team can open this plan.',
+      ),
     );
   });
 

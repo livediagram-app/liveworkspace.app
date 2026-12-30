@@ -26,7 +26,7 @@ at every step. The whole build is one piece of work in logical commits, never "p
 ## Where steps 1 to 4 stand
 
 - **Step 3** registered livesites in every platform list, listed and held. It needed two D1 migrations on the
-  platform's own databases, because their CHECK constraints name the apps: accounts `0033_livesites.sql` and the
+  platform's own databases, because their CHECK constraints name the apps: accounts `0034_livesites.sql` and the
   index's `0045_items_livesites.sql`. Neither has been applied anywhere; the index one must be rehearsed on a
   production export by the owner first. The one MCP and the one CLI joined at launch (step 12).
 - **Step 4** removed logo, photo and 3D model pages with their engines, help, specs and tests; what was cut and what

@@ -36,7 +36,6 @@
 @source inline("dark:bg-pink-400");
 @source inline("dark:bg-red-400/10");
 @source inline("dark:bg-red-950");
-@source inline("dark:bg-rose-400");
 @source inline("dark:bg-rose-400/10");
 @source inline("dark:bg-rose-400/15");
 @source inline("dark:bg-rose-500/20");
@@ -55,7 +54,6 @@
 @source inline("dark:bg-slate-800/80");
 @source inline("dark:bg-slate-800/90");
 @source inline("dark:bg-slate-800/95");
-@source inline("dark:bg-slate-900/50");
 @source inline("dark:bg-slate-900/80");
 @source inline("dark:bg-slate-950/40");
 @source inline("dark:bg-slate-950/50");
@@ -180,7 +178,6 @@
 @source inline("dark:text-red-400");
 @source inline("dark:text-rose-500/60");
 @source inline("dark:text-sky-200");
-@source inline("dark:text-slate-950");
 @source inline("dark:text-teal-200");
 @source inline("dark:text-violet-950");
 @source inline("dark:to-cyan-500/5");
