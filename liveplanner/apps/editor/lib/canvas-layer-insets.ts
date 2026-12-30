@@ -114,8 +114,9 @@ const PHONE_VIEW_MAX_PX = 639;
 // controls card and the header's right padding, BAND_RIGHT_MIN_PX until measured), so only its width and height count,
 // never where it is now: moving it cannot take the band away. No strip (the palette hidden or absent): the header holds
 // the menu alone. `nameWidth` is the element's name riding in the menu box (docs/specs/026-plan/plan-board.md "The
-// name rides in the menu box"): the room is judged from the box without it, so the name coming or going never takes
-// the band away, while the content still starts after the box as it is.
+// name rides in the menu box"): the room is the box's without it, less the name's own width, and the content starts
+// after the box as it is. `nameAway` is a name in its header that will ride in the box once the band is laid out
+// (BandMemo `name`): the room needs it too, and the content starts after the box with it in.
 export function headerBand(
   canvas: Box,
   insets: Pick<LayerInsets, 'left' | 'right'>,
@@ -124,10 +125,13 @@ export function headerBand(
   nameWidth = 0,
   endWidth = BAND_RIGHT_MIN_PX,
   banded = false,
+  nameAway = 0,
 ): HeaderBand | null {
   if (!menu || canvas.right - canvas.left < BAND_DESKTOP_CANVAS_MIN_PX) return null;
   const half = canvas.top + (canvas.bottom - canvas.top) / 2;
   const baseRight = menu.right - Math.max(0, nameWidth);
+  // Where the box ends once the name rides in it: the name away in its header (`nameAway`) is still to come.
+  const boxRight = menu.right + Math.max(0, nameAway);
   // A strip starting before the menu ends holds the menu (a phone).
   if (menu.top > half || (strip && (strip.top > half || strip.left < menu.left))) return null;
   const left = canvas.left + insets.left + COVER_PAD_PX;
@@ -139,12 +143,12 @@ export function headerBand(
   const end = strip ? stripRight - (strip.right - strip.left) : stripRight;
   // Experiment (no header bar): the logo, menu and top-right corner card stay on the element's header for as long as its
   // name fits; what the mid holds past it (a board's card type chips) gives way first (use-chips-fit 'none').
-  const needed = Math.max(0, nameWidth) + (banded ? 0 : BAND_HYSTERESIS_PX);
+  const needed = Math.max(0, nameWidth) + Math.max(0, nameAway) + (banded ? 0 : BAND_HYSTERESIS_PX);
   if (end - baseRight - 2 * BAND_GAP_PX < needed) return null;
   return {
     height: Math.round(Math.max(menu.bottom, strip?.bottom ?? menu.bottom) - top),
-    left: Math.round(menu.right - left + BAND_GAP_PX),
-    mid: Math.max(0, Math.round(end - BAND_GAP_PX - menu.right - BAND_GAP_PX)),
+    left: Math.round(boxRight - left + BAND_GAP_PX),
+    mid: Math.max(0, Math.round(end - BAND_GAP_PX - boxRight - BAND_GAP_PX)),
     stripEnd: Math.round(canvas.right - stripRight),
   };
 }
@@ -202,6 +206,8 @@ export const NO_LAYOUT: CanvasLayout = { insets: NO_INSETS, band: null };
 const STRIP_SELECTOR = '[data-toolbar-palette]:not(.hidden)';
 // The menu box's slot for the element's name (MenuNameSlot).
 const MENU_NAME_SLOT_SELECTOR = '[data-menu-name-slot]';
+// The element's name while it is in its own header (PlanBoardHeader, InMenuBox): what may ride in the slot.
+export const MENU_NAME_SELECTOR = '[data-menu-name]';
 // A covering element's header controls (band-controls.ts), the only ones measured.
 export const BAND_CONTROLS_SELECTOR = '[data-canvas-cover] [data-band-controls]';
 
@@ -230,7 +236,16 @@ function unionOfChildren(el: HTMLElement): Box | null {
 // controls were in a band. A board's widgets ride in the controls card only in a band (PlanBoardHeader), so off a band
 // the card is far narrower than it will be on one: judging the room from it lays a band out that its own controls then
 // take away, and the two alternate every frame. Off a band the last width measured in one is used, so it settles.
-export type BandMemo = { banded: boolean; endWidth: number | null };
+// `name`: the element's name as last measured riding in the menu box (its text and width). Off a band the name is in
+// its header and the slot is empty, so the room looks wider than it is: judged without the name, a name too long for
+// the band lays one out, moves in, takes the room away and moves out again every frame, and the content laid out for
+// the empty box starts under it (Work Tracker 2055). Off a band, while the name in the header reads the same, the
+// width remembered counts as still to come (headerBand `nameAway`).
+export type BandMemo = {
+  banded: boolean;
+  endWidth: number | null;
+  name?: { text: string; width: number };
+};
 
 export function measureCanvasChrome(
   canvas: HTMLElement,
@@ -257,6 +272,15 @@ export function measureCanvasChrome(
   // The element's name riding in the menu box, left out of the room the band needs.
   const name = menuEl?.querySelector<HTMLElement>(MENU_NAME_SLOT_SELECTOR);
   const nameWidth = name ? name.getBoundingClientRect().width : 0;
+  // In the box: remember it. Away in its header: the width remembered for the same name is still to come.
+  let nameAway = 0;
+  if (name && nameWidth > 0) memo.name = { text: name.textContent ?? '', width: nameWidth };
+  else if (memo.name) {
+    const away = [...canvas.querySelectorAll<HTMLElement>(MENU_NAME_SELECTOR)].find(
+      (el) => !el.closest('[data-dashboard]'),
+    );
+    if (away && (away.textContent ?? '') === memo.name.text) nameAway = memo.name.width;
+  }
   // The strip's root runs the canvas's width to centre it: the strip is what it holds (on a phone, the menu too).
   const strip = shown(STRIP_SELECTOR);
   // The covering element's controls card (BAND_CONTROLS_SELECTOR) and its header's right padding: what the strip stops
@@ -303,6 +327,7 @@ export function measureCanvasChrome(
         nameWidth,
         endWidth,
         wasBanded,
+        nameAway,
       );
   memo.banded = band !== null;
   if (band) return { insets: { ...insets, top: 0 }, band };

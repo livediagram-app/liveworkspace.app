@@ -224,6 +224,22 @@ describe('headerBand', () => {
     expect(headerBand(canvas, none, withName, wider, 200, END, true)).toBeNull();
   });
 
+  // Work Tracker 2055: a name in its header that will ride in the box once the band is laid out.
+  it('counts a name still to come in the box, the content starting after it', () => {
+    const band = headerBand(canvas, none, menu, strip, 0, END, true, 150);
+    expect(band!.left).toBe(124 + 150 - 12 + 12);
+    expect(band!.mid).toBe(stripRight - 446 - 12 - (124 + 150) - 12);
+    // Room for the name to come and no more: kept; one px less, no band.
+    const fits = box(200, 92, 200 + stripRight - 124 - 24 - 150, 145);
+    const short = box(200, 92, 201 + stripRight - 124 - 24 - 150, 145);
+    expect(headerBand(canvas, none, menu, fits, 0, END, true, 150)).not.toBeNull();
+    expect(headerBand(canvas, none, menu, short, 0, END, true, 150)).toBeNull();
+    // Negative widths count as none.
+    expect(headerBand(canvas, none, menu, strip, 0, END, true, -5)).toEqual(
+      headerBand(canvas, none, menu, strip, 0, END, true),
+    );
+  });
+
   it('measures off the page with the top inset given up to the header', () => {
     document.body.innerHTML = `
       <main data-canvas-a11y-root=""></main>
@@ -322,6 +338,77 @@ describe('measureCanvasChrome settling', () => {
     memo.banded = false;
     measureCanvasChrome(main!, true, memo);
     expect(memo.endWidth).toBe(300);
+  });
+});
+
+// Work Tracker 2055: a name too long for the band. Off a band the slot is empty, so judged without the name the room
+// looked wide enough: the band came, the name moved into the box and took the room away, and the band went, every
+// frame; and the header laid out for the empty box started under the name, so its chips drew over the name.
+describe('measureCanvasChrome with a long name riding in the box', () => {
+  const rect = (r: { left: number; top: number; right: number; bottom: number }) => () =>
+    ({ ...r, x: r.left, y: r.top, width: r.right - r.left, height: r.bottom - r.top }) as DOMRect;
+  const NAME = 'Quarterly Platform Migration and Customer Onboarding';
+  // An 800 px canvas: the menu box 12..120 empty, 12..420 with the 300 px name in it; a 200 px strip.
+  const setUp = (dashboard = false) => {
+    document.body.innerHTML = `
+      <main data-canvas-a11y-root="">
+        <div data-canvas-cover="">${dashboard ? '<div data-dashboard="">' : ''}<span data-menu-name="">${NAME}</span>${dashboard ? '</div>' : ''}</div>
+      </main>
+      <div data-toolbar-menu=""><span data-menu-name-slot=""></span></div>
+      <div data-toolbar-palette=""><div></div></div>`;
+    const [main, menuEl, stripEl] = [...document.body.children] as HTMLElement[];
+    const slotEl = menuEl!.querySelector<HTMLElement>('[data-menu-name-slot]')!;
+    const away = main!.querySelector<HTMLElement>('[data-menu-name]')!;
+    main!.getBoundingClientRect = rect({ ...canvas, right: 800 });
+    (stripEl!.firstElementChild as HTMLElement).getBoundingClientRect = rect(
+      box(300, 92, 500, 145),
+    );
+    // The page as the last layout drew it: the name in the box while banded, in its header otherwise.
+    const draw = (banded: boolean) => {
+      menuEl!.getBoundingClientRect = rect(box(12, 92, banded ? 420 : 120, 145));
+      slotEl.getBoundingClientRect = rect(banded ? box(120, 92, 420, 145) : box(120, 92, 120, 145));
+      slotEl.textContent = banded ? NAME : '';
+      away.textContent = banded ? '' : NAME;
+    };
+    return { main: main!, away, draw };
+  };
+
+  it('gives the top row up once, then keeps it given up', () => {
+    const { main, draw } = setUp();
+    const memo: BandMemo = { banded: false, endWidth: null };
+    const states: boolean[] = [];
+    let banded = false;
+    for (let frame = 0; frame < 8; frame += 1) {
+      draw(banded);
+      banded = measureCanvasChrome(main, true, memo).band !== null;
+      states.push(banded);
+    }
+    expect(states.filter((b, i) => i > 0 && b !== states[i - 1]).length).toBeLessThanOrEqual(1);
+    expect(states.slice(-4)).toEqual([false, false, false, false]);
+    expect(memo.name).toEqual({ text: NAME, width: 300 });
+  });
+
+  it('lays a band out after the name to come when there is room for it', () => {
+    const { main, draw } = setUp();
+    main.getBoundingClientRect = rect({ ...canvas, right: 1440 });
+    const memo: BandMemo = { banded: false, endWidth: null, name: { text: NAME, width: 300 } };
+    draw(false);
+    const { band } = measureCanvasChrome(main, true, memo);
+    // The content starts after the box with the name in it, never under the name.
+    expect(band!.left).toBe(120 + 300 - 12 + 12);
+  });
+
+  it('forgets the width once the name reads differently (a rename), or for a Dashboard slot’s name', () => {
+    const { main, away, draw } = setUp();
+    main.getBoundingClientRect = rect({ ...canvas, right: 1440 });
+    const memo: BandMemo = { banded: false, endWidth: null, name: { text: NAME, width: 300 } };
+    draw(false);
+    away.textContent = 'Roadmap';
+    expect(measureCanvasChrome(main, true, memo).band!.left).toBe(120 - 12 + 12);
+    const dash = setUp(true);
+    dash.main.getBoundingClientRect = rect({ ...canvas, right: 1440 });
+    dash.draw(false);
+    expect(measureCanvasChrome(dash.main, true, memo).band!.left).toBe(120 - 12 + 12);
   });
 });
 

@@ -1322,8 +1322,11 @@ A board can be maximised to work on it without the rest of the canvas around it.
   title, a Sheet's title) moves out of its header into the menu box at the top left, straight after the mode menu (no hairline between them),
   in the chrome's own text colour, truncating past 16 rem. It is the same title: a double-click on it renames it in
   place, as in the header. A board's [card type chips](#card-type-chips) stay in the header, leading it just after
-  the menu box. The room the band needs is measured from the menu box without the name, so the name
-  coming or going never takes the band away. Without a band (a phone, a narrow window) the name stays in the header.
+  the menu box. The band holds only while the name fits beside the menu box: its room is the box's without the name,
+  less the name's own width (as last measured riding there; while it is away in its header, the same width for as
+  long as the name reads the same). So a long name in a narrow window gives the top row up once and keeps it given up,
+  never flipping each frame, and the chips always start after the box with the name in it: a truncated name never
+  draws over them (Work Tracker 2055). Without a band (a phone, a narrow window) the name stays in the header.
 - **The header arrives laid out, then fans in**: a board filling its tab (a tab switch, a reload) is measured before
   it is first drawn, so its header shows in the band at once, never first as a canvas header that then jumps (the
   name, chips and widgets moving between frames). Its card type chips, left to right, and its widgets then the
