@@ -34,7 +34,7 @@ Defaults applied where the spec is silent are ledgered in [DEFAULTS.md](DEFAULTS
 | `apps/api/src/routes/site-subresource-routes.ts`, `component-redact.ts`, `routes/component-routes.ts`, `routes/comment-routes.ts`                                | A Viewer's reads go through `peopleForReader`                                                                                        |
 | `apps/api/src/site-room/site-content.ts`                                                                                                                         | A non-owner's copy through `copyDataWithoutPeople`                                                                                   |
 | `apps/api/src/site-room/site-room-presence.ts` (`../packages/index-app/src/room/sessions/sockets.ts`), `site-room/site-room-frames.ts`, `site-room/site-room.ts` | `viewerOf` (cached per socket on `viewers`); Viewer frames and catch-ups hide ids                                                    |
-| `apps/api/src/routes/tab-put-route.ts`, `changesets/submit.ts`                                                                                                   | Saves put hidden ids back with `restoreHiddenPeople`                                                                                 |
+| `apps/api/src/routes/tab-put-route.ts`                                                                                                                           | Saves put hidden ids back with `restoreHiddenPeople`                                                                                 |
 
 The Share dialog's three cards (`LEVEL_PASS`, `RolePicker`) are `packages/explorer/src/dialogs/share/`'s.
 
@@ -323,7 +323,7 @@ role, caller)` passes a Participant's and an Editor's value through untouched.
 - Where: the tab read (and the views and MCP reads built on it), the comment list, component mains, a non-owner's
   copy (every id but the copier's cleared, `someone-<n>` in a list), and the room's op frames and catch-up for a Viewer
   socket (`frameFor`, `viewerOf`).
-- Restore: every save (`tab-put-route.ts`, so the delta save too, and `withServerRules` in `changesets/submit.ts`)
+- Restore: every save (`tab-put-route.ts`, so the delta save too)
   runs `restoreHiddenPeople(incoming, stored)` first: a hidden value takes the stored one back by element id (or
   index), a hidden value with nothing stored is cleared, and a list keeps its stored ids. A save never stores a
   placeholder and never wipes an id.

@@ -353,24 +353,14 @@ An assistant places the user's own pictures through the MCP and the CLI, and add
   `image ls` (CLI, [CLI](../015-api/cli.md)) list the caller's gallery (`GET /api/images`): each image's id, name,
   width, height, size and upload time, newest first, filtered by name. The MCP's `image: true` adds a contact sheet
   of the listed images, so an assistant can tell which screenshot is which without names that say so.
-- **Placing it.** An `image` element takes the id as `imageId`, with optional `alt` and `objectFit`, on any write
-  that takes elements (`create_site`, `update_site`, a changeset). Before writing, the MCP checks
-  every `imageId` the elements carry against the caller's gallery, in one gallery read for the whole call, and
-  refuses one that is not there, naming the element and `list_images` (`imageId "…" on element "hero" is not in
-your image gallery: list_images lists the pictures you can place`). That keeps the [placement
-  grant](#placement-grants) rule honest: an id read from someone else's design would only draw a placeholder for
-  everyone, so it is refused where it was typed rather than discovered later as a dashed box. `update_site` also
-  takes back any picture the tab it changes already holds, whoever uploaded it (a teammate's, or the team's gallery):
-  a rebuild sends the tab's own elements again, and the document serves those pictures.
-- **A placeholder on purpose.** An `image` element without `imageId` is the empty "pick an image" placeholder, which
-  the user fills in the editor. An assistant laying out a page before the user has uploaded anything places
-  captioned placeholders and says so.
+- **Placing it.** A picture goes into a section's image slot by its id (`fill_section` on `change_site`,
+  [Sites for agents](../024-agents/site-for-agents.md)). No agent places an `image` element.
 - **Seeing it.** The MCP's preview embeds placed images ([Preview / live
   image](#preview--live-image-server-rendered-svg)), so the assistant's own picture of the page shows the
   screenshot, not a box.
 - **Adding a picture.** `upload_image` (MCP, [MCP server §4.5c](../015-api/mcp-server.md#45c-upload_image)) and
   `image add <file|url>` (CLI) upload one picture the assistant made or found (a render, a chart, a logo from a
-  repository) to the caller's gallery and answer its id, so it can go straight into an element. Base64 bytes (MCP), a
+  repository) to the caller's gallery and answer its id, so it can go straight into a section. Base64 bytes (MCP), a
   file (CLI) or a public https URL the server fetches with SSRF checks; PNG, JPEG, WebP or GIF up to 10 MB, judged by
   their bytes, never SVG. An MCP upload is marked Made by AI in the Image Gallery; a CLI one is not, as with a file's
   source.

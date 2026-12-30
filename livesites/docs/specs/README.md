@@ -29,7 +29,7 @@ Specs live in numbered category folders: the reserved `001`–`005` first (visio
 - ./019-marketing/README.md - when working on the marketing site, comparison pages or outbound assets
 - ./020-import-export/README.md - when working on imported images or export fidelity
 - ./023-draw-mode/README.md - when working on the drawing tools logo pages use: the markers, shape recognition while drawing, and the Pen (the Path tool)
-- ./024-agents/README.md - when an agent reads, writes or comments on sites: changesets, presence, views, edit operations, lint
+- ./024-agents/README.md - when an agent reads, writes or comments on sites: site changes, changesets, presence, views
 - ./025-community/README.md - when working on the Community: publishing a site, the gallery, the community link, likes, reports, My Shares and the landing page's featured six
 - ./028-animation/README.md - when working on element animations: the animation set each element takes (Shape, Text, Sticky, Drawing, Media, Table), the per-set menu categories, reveals, loops and the quality bar
 - ./030-site/README.md - when working on a site's data (pages, routes, sections, overrides, the Theme) or how it renders

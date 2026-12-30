@@ -197,7 +197,4 @@ After the re-evaluation, two pinned ends on the **same side of the same shape** 
   `svg-path-outline.ts`, `geometry.ts`.
 - Creation choice: `bestAnchorTowards` in `anchor-choice.ts`.
 - Fan: `arrow-endpoint-spread.ts`.
-- Auto-rebind: `rebindArrowAnchorsAfterMove` in `arrow-rebind.ts`, with the path tests in
-  `arrow-path-hits.ts` and the swap in `arrow-rebind-swap.ts`; called from the drag and nudge hooks
-  in `apps/live/hooks/canvas/`.
 - Blueprint: [blueprints/arrow-anchors.md](blueprints/arrow-anchors.md).

@@ -45,13 +45,11 @@ apps/api/src/site-room/
     kit-snapshots.ts                          kitSnapshots
     kit-text.ts                               siteText
     kit-mail.ts                               kitMail
-    component-events.ts                       a token's write to a main: Agent Made Changes, queued
     test-automation-world.ts                  tests only: one site's real room on node:sqlite
 apps/api/src/routes/
   automation-routes.ts                        /api/sites/:id/automations[/…]
   automation-hook-route.ts                    POST /api/hooks/automations/:siteId/:ruleId
   email-optout-route.ts                       POST /api/email-optout/:siteId/:token
-  component-routes.ts                         the call site of a token's write to a main
 apps/api/src/email/email-shell.ts             the email shell, automationEmailLook
 apps/api/src/openapi/manifest.ts              the platform's operations under `sites`
 apps/api/test/workerd-automations/            the room on workerd: worker.ts, wrangler.toml, automations.workerd.test.ts

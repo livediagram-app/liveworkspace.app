@@ -9,7 +9,6 @@ Scope, by file:
 | File                                              | Role                                                                             |
 | ------------------------------------------------- | -------------------------------------------------------------------------------- |
 | `../packages/element-model/src/web-components.ts` | Vocabulary, bounds, defaults, the pure layouts, `withWebRows`                    |
-| `packages/design/src/component-factories.ts`      | `createComponent`, `createHero`, `COMPONENT_SIZE`, `ComponentColors`             |
 | `packages/design/src/shape-factory.ts`            | Default sizes and starting content per kind                                      |
 | `../packages/element-model/src/svg-render-web.ts` | `svgWebComponent`, `svgHeroCaption`: the headless render                         |
 | `packages/design/src/themes.ts`                   | `themeColourFields`: accent bars retheme only their stroke                       |
@@ -118,15 +117,6 @@ export type WebRows = { stats?: StatItem[]; processSteps?: string[]; navLinks?: 
 export function withWebRows<T extends { shape: ShapeKind }>(el: T, rows: WebRows): T;
 export function appendWebRow<T extends { shape: ShapeKind } & WebRows>(el: T): T;
 export function canAppendWebRow(el: { shape: ShapeKind } & WebRows): boolean;
-
-// packages/design/src/component-factories.ts
-export type ComponentColors = { accent: string; surface: string; ink: string };
-export function createComponent(
-  kind: ComponentKind,
-  cx: number,
-  cy: number,
-  colors: ComponentColors,
-): Element;
 
 // ../packages/element-model/src/legacy-groups.ts / stored-elements.ts / stored-tab.ts
 export function hasLegacyGroups(elements: readonly Element[]): boolean;

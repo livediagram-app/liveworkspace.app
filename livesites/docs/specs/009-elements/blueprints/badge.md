@@ -158,16 +158,14 @@ instrumented pass on a shared runner measured 58 ms with one warm-up (17 ms warm
 
 ## Testing
 
-| Rule                                                | Test file                                         |
-| --------------------------------------------------- | ------------------------------------------------- |
-| Points, rotation, snap, attach, detach, follow (I1) | `packages/design/src/attachment.test.ts`          |
-| Host deleted removes, unknown host detaches (I2)    | same                                              |
-| Badge fit (I3), next number, renumber, looks        | `packages/design/src/chip.test.ts`                |
-| Duplicate remap / detach                            | `packages/design/src/duplicate.test.ts`           |
-| Paint tier                                          | `packages/design/src/layers.test.ts`              |
-| Export draws pill / disc in its look                | `packages/design/src/chip.test.ts`                |
-| Settle budget                                       | `packages/design/src/attachment.perf.test.ts`     |
-| Templates and layouts land settled                  | `packages/templates/src/template-settled.test.ts` |
+| Rule                                                | Test file                                     |
+| --------------------------------------------------- | --------------------------------------------- |
+| Points, rotation, snap, attach, detach, follow (I1) | `packages/design/src/attachment.test.ts`      |
+| Host deleted removes, unknown host detaches (I2)    | same                                          |
+| Badge fit (I3), next number, renumber, looks        | `packages/design/src/chip.test.ts`            |
+| Paint tier                                          | `packages/design/src/layers.test.ts`          |
+| Export draws pill / disc in its look                | `packages/design/src/chip.test.ts`            |
+| Settle budget                                       | `packages/design/src/attachment.perf.test.ts` |
 
 ## Constants and configuration
 
