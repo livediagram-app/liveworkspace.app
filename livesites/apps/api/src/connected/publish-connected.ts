@@ -6,6 +6,7 @@
 import {
   isConnected,
   isCollectionRoute,
+  sectionRoot,
   type ConnectedSection,
   type Site,
 } from '@livesites/design/site';
@@ -32,7 +33,10 @@ export function publishedConnected(site: Site): ConnectedSection[] {
 
 export type ConnectedRead = {
   content: Record<string, ConnectedContent>;
+  /** One for each source and reason, however many sections share them. */
   problems: PublishProblem[];
+  /** How many sections couldn't be read. */
+  unread: number;
   /** The picture addresses the content draws: article covers, and the pictures in articles' and docs pages' writing. */
   pictures: string[];
   /** A sheet's pictures, on the web: fetched as anyone could, never trusted as the person's own media. */
@@ -61,31 +65,59 @@ function lostWords(read: ConnectedCards): string | null {
   return said.length ? said.join(', and ') : null;
 }
 
+type Stop = { section: ConnectedSection; nodeId: string; route: string | null; reason: string };
+
+const placeOf = (route: string | null) => (route === '/' ? 'the home page' : (route ?? 'a page'));
+
+/** One problem for the sections that share a source and a reason, naming every page they are on
+ *  (connected-content.md "Publishing"). Show Me opens the first of them on each page. */
+function problemOf(stops: readonly Stop[]): PublishProblem {
+  const { section, nodeId, route, reason } = stops[0]!;
+  const kind = CONNECTED_KIND_WORDS[section.kind];
+  const name = section.source.name || 'its source';
+  const perPage = new Map<string, number>();
+  for (const s of stops) perPage.set(placeOf(s.route), (perPage.get(placeOf(s.route)) ?? 0) + 1);
+  const many = stops.length > 1;
+  const pages = [...perPage];
+  const places = stops
+    .filter((s, i) => stops.findIndex((o) => o.route === s.route) === i)
+    .flatMap((s) => (s.route ? [{ route: s.route, nodeId: s.nodeId }] : []));
+  const where =
+    pages.length === 1
+      ? ` on ${pages[0]![0]}`
+      : `, ${new Intl.ListFormat('en-GB').format(pages.map(([page, n]) => `${n} on ${page}`))},`;
+  return {
+    code: 'connected_unreadable',
+    route: pages.length === 1 ? route : null,
+    nodeId,
+    ...(pages.length > 1 ? { places } : {}),
+    message: `${many ? `${stops.length} ${kind} sections` : `The ${kind} section`}${where} couldn't read ${name}. ${reason}${reason === SIGN_IN || reason === TRY_AGAIN ? '' : ` Open it, or disconnect the ${many ? 'sections' : 'section'}.`}`,
+    blocking: true,
+  };
+}
+const SIGN_IN = 'Sign in to publish connected content.';
+const TRY_AGAIN = 'Try again.';
+
 export async function readConnected(
   site: Site,
   reader: ConnectedReader | null,
 ): Promise<ConnectedRead> {
   const sections = publishedConnected(site);
   const content: Record<string, ConnectedContent> = {};
-  const problems: PublishProblem[] = [];
+  const stops = new Map<string, Stop>();
   const warnings: PublishProblem[] = [];
   const pictures = new Set<string>();
   const webPictures = new Set<string>();
-  if (!sections.length) return { content, problems, pictures: [], webPictures: [], warnings };
+  if (!sections.length)
+    return { content, problems: [], unread: 0, pictures: [], webPictures: [], warnings };
   const routeOf = new Map(site.pages.map((p) => [p.id, p.route] as const));
   await mapLimit(sections, CONNECTED_LIMITS.concurrency, async (section) => {
     const route = routeOf.get(section.pageId) ?? null;
-    const where = route === '/' ? 'the home page' : (route ?? 'a page');
-    const name = section.source.name || 'its source';
+    const where = placeOf(route);
     const stop = (reason: string) =>
-      problems.push({
-        code: 'connected_unreadable',
-        route,
-        message: `The ${CONNECTED_KIND_WORDS[section.kind]} section on ${where} couldn't read ${name}. ${reason}`,
-        blocking: true,
-      });
+      stops.set(section.id, { section, nodeId: sectionRoot(site, section).id, route, reason });
     if (!reader) {
-      stop('Sign in to publish connected content.');
+      stop(SIGN_IN);
       return;
     }
     try {
@@ -132,16 +164,26 @@ export async function readConnected(
           });
       }
     } catch (err) {
-      stop(
-        err instanceof ReadFailure
-          ? `${err.message} Open it, or disconnect the section.`
-          : 'Try again.',
-      );
+      stop(err instanceof ReadFailure ? err.message : TRY_AGAIN);
     }
   });
+  // In the site's order, whichever read answered first.
+  const groups = new Map<string, Stop[]>();
+  for (const section of sections) {
+    const stop = stops.get(section.id);
+    if (!stop) continue;
+    const key = JSON.stringify([
+      section.kind,
+      section.source.itemId,
+      section.source.name,
+      stop.reason,
+    ]);
+    groups.set(key, [...(groups.get(key) ?? []), stop]);
+  }
   return {
     content,
-    problems,
+    problems: [...groups.values()].map(problemOf),
+    unread: stops.size,
     pictures: [...pictures],
     webPictures: [...webPictures],
     warnings,

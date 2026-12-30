@@ -529,7 +529,7 @@ describe('publishing a sheet as cards', () => {
     read();
     const first = await go(pc);
     for (const [change, words] of [
-      [{ grant: 403 }, "You can't open this plan any more."],
+      [{ grant: 403 }, "You can't open this plan."],
       [{ trashed: true }, 'This plan is in the Trash.'],
       [{ grant: 200, plan: 404 }, "This sheet isn't there any more."],
     ] as const) {

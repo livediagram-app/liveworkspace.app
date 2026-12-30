@@ -366,7 +366,7 @@ export async function publishSite(
       'checks_failed',
       sources.problems.length === 1
         ? sources.problems[0]!.message
-        : `${sources.problems.length} connected sections couldn't be read.`,
+        : `${sources.unread} connected sections couldn't be read.`,
       422,
       { problems: sources.problems },
     );
