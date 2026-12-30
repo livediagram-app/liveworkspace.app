@@ -9,7 +9,6 @@ import {
   SKILL_NAME,
   workbenchNameOf,
   workbenchOriginOf,
-  type Verb,
 } from '@liveknowledge/agent-verbs';
 import { DOCUMENT_FORMAT } from '@liveknowledge/api-schema';
 import type { Tab } from '@liveknowledge/document';
@@ -44,10 +43,9 @@ export const run = createRun<CliIo, Tab>({
   // A pull file named as <doc> is read offline (CLI70).
   pullFile: async (io, verb, input, log) => {
     const file = await pullFileOf(io, input);
-    return file
-      ? { output: pullFileView(verb as Verb, input as ViewInput, file, io.now(), log) }
-      : null;
+    return file ? { output: pullFileView(verb, input as ViewInput, file, io.now(), log) } : null;
   },
+  prepare: async () => null,
   commands: {
     'tab.render': async ({ io, ctx }, input) => {
       const { renderTab } = await import('./commands/render');

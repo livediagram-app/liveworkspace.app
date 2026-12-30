@@ -5,7 +5,6 @@
 import type { ApiClient } from '@liveworkspace/api-client';
 import type { VerbContext } from '@liveworkspace/agent-verbs/define';
 import type { ReadCopies } from '@liveworkspace/agent-verbs/copies';
-import type { z } from 'zod';
 import { loadCapabilities } from '../capabilities';
 import { CliError, formatError } from '../cli-error';
 import { withTelemetry, type ConfigFile } from '../config-file';
@@ -82,8 +81,8 @@ export type CliBinding<Io extends CliIo, Tab, Prepared> = {
   ) => Promise<{ output: unknown } | null>;
   /** More verbs that reach no host; null for a verb that needs one. */
   offline?: (io: Io, verb: AnyVerb, input: Input, log: DebugLog) => Promise<unknown> | null;
-  /** What a verb reads before its host is asked anything (the repository's links); null for a product without. */
-  prepare?: (
+  /** What a verb reads before its host is asked anything (the repository's links); null for a product with nothing to. */
+  prepare: (
     io: Io,
     verb: AnyVerb,
     input: Input,
@@ -232,7 +231,7 @@ export function createRun<Io extends CliIo, Tab, Prepared = null>(
   // The verb's input from its words; a verb whose input takes `json` asks the api for JSON under --json.
   function inputOf(verb: AnyVerb, words: string[], globals: Globals): Input {
     const parsed = parseVerbArgs(product.name, verb, words) as Input;
-    return globals.mode.json && fieldsOf(verb.input as z.ZodObject).some((f) => f.key === 'json')
+    return globals.mode.json && fieldsOf(verb.input).some((f) => f.key === 'json')
       ? { ...parsed, json: true }
       : parsed;
   }
@@ -274,9 +273,7 @@ export function createRun<Io extends CliIo, Tab, Prepared = null>(
         const profile = resolveProfile(globals, io, config, product);
         host = profile.host;
         log(`profile ${profile.name} host ${profile.host} source ${profile.source}`);
-        const prepared = binding.prepare
-          ? await binding.prepare(io, verb, input, profile, config)
-          : (null as Prepared);
+        const prepared = await binding.prepare(io, verb, input, profile, config);
         pending = runOnline(
           io,
           verb,

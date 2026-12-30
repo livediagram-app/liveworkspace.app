@@ -10,7 +10,6 @@ import {
   SKILL_NAME,
   workbenchNameOf,
   workbenchOriginOf,
-  type Verb,
 } from '@livediagram/agent-verbs';
 import { DOCUMENT_FORMAT } from '@livediagram/api-schema';
 import type { Tab } from '@livediagram/document';
@@ -53,9 +52,7 @@ export const run = createRun<CliIo, Tab, readonly LinkFile[]>({
   // A pull file named as <doc> is read offline (CLI70).
   pullFile: async (io, verb, input, log) => {
     const file = await pullFileOf(io, input);
-    return file
-      ? { output: pullFileView(verb as Verb, input as ViewInput, file, io.now(), log) }
-      : null;
+    return file ? { output: pullFileView(verb, input as ViewInput, file, io.now(), log) } : null;
   },
   offline: (io, verb, input, log) => {
     // The render handlers load the icon catalogues and the PNG renderer: only when a render runs.

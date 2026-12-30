@@ -9,7 +9,6 @@ import {
   SKILL_NAME,
   workbenchNameOf,
   workbenchOriginOf,
-  type Verb,
 } from '@liveplanner/agent-verbs';
 import { PROJECT_FORMAT } from '@liveplanner/api-schema';
 import type { Tab } from '@liveplanner/project';
@@ -43,10 +42,9 @@ export const run = createRun<CliIo, Tab>({
   // A pull file named as <project> is read offline (CLI70).
   pullFile: async (io, verb, input, log) => {
     const file = await pullFileOf(io, input);
-    return file
-      ? { output: pullFileView(verb as Verb, input as ViewInput, file, io.now(), log) }
-      : null;
+    return file ? { output: pullFileView(verb, input as ViewInput, file, io.now(), log) } : null;
   },
+  prepare: async () => null,
   commands: {
     'tab.render': async ({ io, ctx }, input) => {
       const { renderTab } = await import('./commands/render');
