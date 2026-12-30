@@ -35,6 +35,8 @@ guest saves to the index as well: written to `liveworkspace:explorer-home-layout
 it; one found there with no layout in the index is sent once; with the index never reached it stays there.
 `liveworkspace:explorer-panel-layout:<viewerId | guest>` is removed as the panel mounts. No migration.
 
+EP2a. `viewerId` is the account's id or, for a guest, the app's guest hook's (`useSignedGuestId` or `useGuestId`), in every editor's `Explorer.tsx`.
+
 EP3. Reading again: the panel mounts as it opens, so each opening reads. `useHomeDash`, Recent and New read again on the
 panel's `returns` (`useReturnCount`), Home's own on coming back to the tab at most every 5 seconds.
 

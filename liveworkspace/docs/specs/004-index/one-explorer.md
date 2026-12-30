@@ -544,6 +544,8 @@ The top row's left panel: the one thing the person was last on.
 - **Which.** The item they last opened or made, whichever is later (an item made and never opened counts from when
   it was made): from Recent's first page and New's items (`newest`), both in Home's one read, and Offline's opened
   items where the Explorer reads them. A pinned item is never Continue's: it is one click away already.
+  Most Used's items come with Recent's page: one the person edited but never opened has no open to date, so it is no
+  Continue or Recent candidate by it.
 - **The card.** Its real preview (the host's thumbnail, `renderThumbnail`) large on the left, filling the panel's
   height; on the right its kind and app ("Canvas · livediagram", the app's mark before it), its name, where it lives
   ("Design Team"), when it was opened or made ("Opened 12 minutes ago"), and who is in it now: the people in its
@@ -760,8 +762,8 @@ pane 60rem and wider): in one column (a phone, a narrow pane) the button is left
 arranging leaves it without saving (a drag under way ends too), and the saved layout shows in its stacked order (main, then side). Pins are
 still pinned, unpinned and reordered there.
 
-- Each widget shows a grip and its buttons: **Move Up**, **Move Down**, and **Move to Main** or **Move to Side** (by
-  keyboard and touch, each a real button with its name and tooltip). Dragging a widget by its grip moves it within
+- Each widget shows a grip, its one move control: focused, its arrow keys move the widget too (Up and Down in its
+  column, Left and Right to the other one). Dragging a widget by its grip moves it within
   its column or to the other one, the others sliding aside to show where it lands (a pointer drag; under reduced
   motion nothing slides). Only the dragged panel moves per pointer move; the widgets re-render only when the drop
   place changes, and on drop.
@@ -2145,6 +2147,8 @@ Libraries and Trash, and Offline are the full Explorer's, one link away in the p
   time it opens and when the person comes back to the page, and so does Home. The panel's own layout
   (`liveworkspace:explorer-panel-layout:<person>` in the browser) is retired: Home's wins for whoever had both, and the
   old one is cleared as the panel opens.
+- **The same person.** Every editor tells the panel who the person is, a guest included, as the Explorer page does, so
+  their own edits are never "Someone" and every widget Home offers a guest is offered here.
 - **What differs in the panel**, and nothing else does:
   - **The open item is left out** of Continue, Recent, Live Now and Most Used, as This <Kind> shows it: Continue would
     otherwise always offer the item already open. A pin of it stays in Pinned.
