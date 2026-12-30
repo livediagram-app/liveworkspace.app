@@ -1,5 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { sentJson } from '@liveworkspace/vitest-config/sent-request';
+import { NO_ELEMENT_COMPONENTS_WORDS } from '@livesites/api-schema';
 import {
   MAX_COMPONENT_BYTES,
   MAX_COMPONENTS,
@@ -11,11 +12,11 @@ import type { Env } from '../types';
 import { makeTestRouteContext } from './test-route-context';
 import { handleSites } from './sites';
 import { handleComponentRoutes } from './component-routes';
-import { readComponentRow } from '../db/components';
+import { putComponent, readComponentRow } from '../db/components';
 
 // GET / PUT / PATCH /api/sites/:id/components[/:componentId] (docs/specs/009-elements/components.md "Sharing,
-// collaboration and storage", "Share roles"; docs/specs/015-api/api.md): roles, the tab scope, the caps, the merge
-// per element, and the `component` op each stored write sends the room.
+// collaboration and storage", "Share roles"; docs/specs/015-api/api.md): roles, the tab scope, the caps, an agent's
+// write refused, and the `component` op each stored write sends the room.
 
 type Recorded = { op: { kind: string; component: CanvasComponent; tabIds: string[] } };
 
@@ -110,6 +111,10 @@ async function setUp(status = 204) {
 const ids = async (res: Response) =>
   (await res.json<{ components: CanvasComponent[] }>()).components.map((c) => c.id);
 
+// c1 stored with this one element.
+const store = (db: SqliteD1, element: object) =>
+  putComponent(db.env, main('c1', { elements: [element as Element] }));
+
 afterEach(() => vi.restoreAllMocks());
 
 describe('the component routes', () => {
@@ -180,9 +185,7 @@ describe('GET /api/sites/:id/components', () => {
       id: 'th',
       comments: [{ id: 'k', authorId: 'user_o', text: 'hi', createdAt: 1 }],
     };
-    await call(db, 'PATCH', '/api/sites/D/components/c1', {
-      upsert: [{ ...square('e1', 'Home'), commentThread: thread }],
-    });
+    await store(db, { ...square('e1', 'Home'), commentThread: thread });
     testShareLink(db, 'D', 'VIEW', 'view');
     const read = async (res: Response) =>
       (await res.json<{ components: { elements: Bag[] }[] }>()).components[0]!.elements[0]!;
@@ -208,16 +211,12 @@ describe('GET /api/sites/:id/components', () => {
   // with its share code alone, so its instances draw; it is nobody, so every author id is blanked, and it writes none.
   it('reads with a grant alone for a visitor with no identity, every author blanked, and writes nothing', async () => {
     const { db } = await setUp();
-    await call(db, 'PATCH', '/api/sites/D/components/c1', {
-      upsert: [
-        {
-          ...square('e1', 'Home'),
-          commentThread: {
-            id: 'th',
-            comments: [{ id: 'k', authorId: 'user_o', text: 'hi', createdAt: 1 }],
-          },
-        },
-      ],
+    await store(db, {
+      ...square('e1', 'Home'),
+      commentThread: {
+        id: 'th',
+        comments: [{ id: 'k', authorId: 'user_o', text: 'hi', createdAt: 1 }],
+      },
     });
     testShareLink(db, 'D', 'EDIT', 'edit');
     testShareLink(db, 'D', 'SCOPED', 'view', 'never', 't2');
@@ -276,12 +275,6 @@ describe('PUT /api/sites/:id/components/:componentId', () => {
         .saved_at,
     ).toBeGreaterThan(1);
     expect(room.bodies).toEqual([{ op: { kind: 'component', component, tabIds: ['t1'] } }]);
-  });
-
-  it('lets an API token make a main (agents write mains here)', async () => {
-    const { db } = await setUp();
-    const res = await call(db, 'PUT', '/api/sites/D/components/c9', main('c9'), { token: true });
-    expect(res.status).toBe(200);
   });
 
   it('stamps after a stored main dated ahead of the clock', async () => {
@@ -352,73 +345,26 @@ describe('PUT /api/sites/:id/components/:componentId', () => {
   });
 });
 
-describe('PATCH /api/sites/:id/components/:componentId', () => {
-  it('merges per element, so two patches to different elements both land', async () => {
+describe("an agent's write", () => {
+  it('is refused in words that point to change_site, storing nothing: any PATCH, and a PUT with an API token', async () => {
     const { db, room } = await setUp();
-    const [a, b] = await Promise.all([
-      call(db, 'PATCH', '/api/sites/D/components/c1', { upsert: [square('e1', 'Start')] }),
-      call(db, 'PATCH', '/api/sites/D/components/c1', { upsert: [square('e2', 'Team')] }),
-    ]);
-    expect(a.status).toBe(200);
-    expect(b.status).toBe(200);
-    const stored = (await readComponentRow(db.env, 'c1'))!.main;
-    expect(stored.elements.map((e) => (e as { label?: string }).label)).toEqual(['Start', 'Team']);
-    expect(room.bodies).toHaveLength(2);
-    expect(room.bodies[1]!.op).toMatchObject({ kind: 'component', tabIds: ['t1'] });
-  });
-
-  it('renames, removes, orders and archives', async () => {
-    const { db } = await setUp();
-    const res = await call(db, 'PATCH', '/api/sites/D/components/c1', {
-      name: 'Footer',
-      remove: ['e1'],
-      upsert: [square('e3')],
-      order: ['e3'],
-      archived: true,
-    });
-    const { component } = await res.json<{ component: CanvasComponent }>();
-    expect(component).toMatchObject({ name: 'Footer', archived: true });
-    expect(component.elements.map((e) => e.id)).toEqual(['e3', 'e2']);
-  });
-
-  it('answers 404 for a main the site does not have, and 400 for a bad patch or a bad result', async () => {
-    const { db } = await setUp();
-    expect((await call(db, 'PATCH', '/api/sites/D/components/nope', { name: 'x' })).status).toBe(
-      404,
-    );
-    const badPatch = await call(db, 'PATCH', '/api/sites/D/components/c1', { colour: 'red' });
-    expect(await badPatch.json()).toMatchObject({ message: 'invalid patch' });
-    const tooMany = await call(db, 'PATCH', '/api/sites/D/components/c1', {
-      upsert: Array.from({ length: 200 }, (_, i) => square(`n${i}`)),
-    });
-    expect(tooMany.status).toBe(400);
-    expect(await tooMany.json()).toMatchObject({ message: 'invalid component' });
-    expect(
-      (await call(db, 'PATCH', '/api/sites/D/components/c1', undefined, { rawBody: '[' })).status,
-    ).toBe(400);
-  });
-
-  it('refuses a result past the byte cap with 413', async () => {
-    const { db } = await setUp();
-    const res = await call(db, 'PATCH', '/api/sites/D/components/c1', {
-      upsert: Array.from({ length: 198 }, (_, i) => square(`n${i}`, 'x'.repeat(1_400))),
-    });
-    expect(res.status).toBe(413);
-  });
-
-  it('retries a swap another write beat, and gives up with 409 after three', async () => {
-    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
-    const { db } = await setUp();
-    // Every swap loses: another write lands between each read and its swap.
-    db.sql.exec(`CREATE TEMP TRIGGER lose_swap BEFORE UPDATE OF data ON components
-      BEGIN SELECT RAISE(IGNORE); END`);
-    const res = await call(db, 'PATCH', '/api/sites/D/components/c1', { name: 'X' });
-    expect(res.status).toBe(409);
-    expect(await res.json()).toEqual({ error: 'component_busy' });
-    expect(warn).toHaveBeenCalledWith('[components] patch-contended', {
-      siteId: 'D',
-      componentId: 'c1',
-    });
+    const before = await readComponentRow(db.env, 'c1');
+    const writes = [
+      await call(db, 'PATCH', '/api/sites/D/components/c1', { name: 'X' }),
+      await call(db, 'PATCH', '/api/sites/D/components/c1', { name: 'X' }, { token: true }),
+      await call(db, 'PUT', '/api/sites/D/components/c1', main('c1'), { token: true }),
+      await call(db, 'PUT', '/api/sites/D/components/c9', main('c9'), { token: true }),
+    ];
+    for (const res of writes) {
+      expect(res.status).toBe(400);
+      expect(await res.json()).toEqual({
+        error: 'elements_retired',
+        message: NO_ELEMENT_COMPONENTS_WORDS,
+      });
+    }
+    expect(await readComponentRow(db.env, 'c1')).toEqual(before);
+    expect(await readComponentRow(db.env, 'c9')).toBeNull();
+    expect(room.bodies).toEqual([]);
   });
 });
 
@@ -447,24 +393,18 @@ describe('share roles (docs/specs/009-elements/components.md "Share roles")', ()
     testShareLink(db, 'D', 'EDIT', 'edit');
     testShareLink(db, 'D', 'T1', 'edit', 'never', 't1');
     const edit = { owner: 'g', code: 'EDIT' };
-    expect(
-      (await call(db, 'PATCH', '/api/sites/D/components/c2', { name: 'y' }, edit)).status,
-    ).toBe(200);
+    expect((await call(db, 'PUT', '/api/sites/D/components/c2', main('c2'), edit)).status).toBe(
+      200,
+    );
     const scoped = { owner: 'g', code: 'T1' };
     // Its own tab's main, and a new one (made before its tab saves the instance).
-    expect(
-      (await call(db, 'PATCH', '/api/sites/D/components/c1', { name: 'x' }, scoped)).status,
-    ).toBe(200);
+    expect((await call(db, 'PUT', '/api/sites/D/components/c1', main('c1'), scoped)).status).toBe(
+      200,
+    );
     expect((await call(db, 'PUT', '/api/sites/D/components/c7', main('c7'), scoped)).status).toBe(
       200,
     );
-    expect(
-      (await call(db, 'PATCH', '/api/sites/D/components/c7', { name: 'z' }, scoped)).status,
-    ).toBe(200);
-    // Another tab's main reads as missing to a patch and is refused to a replace.
-    expect(
-      (await call(db, 'PATCH', '/api/sites/D/components/c2', { name: 'x' }, scoped)).status,
-    ).toBe(404);
+    // Another tab's main is refused.
     expect((await call(db, 'PUT', '/api/sites/D/components/c2', main('c2'), scoped)).status).toBe(
       403,
     );
@@ -483,15 +423,9 @@ describe('share roles (docs/specs/009-elements/components.md "Share roles")', ()
     room.bodies.length = 0;
     testShareLink(db, 'D', 'T1', 'edit', 'never', 't1');
     const scoped = { owner: 'g', code: 'T1' };
-    const patched = await call(db, 'PATCH', '/api/sites/D/components/c5', {}, scoped);
-    expect(patched.status).toBe(404);
-    expect(await patched.text()).not.toContain('Header');
-    expect(
-      (await call(db, 'PATCH', '/api/sites/D/components/c5', { name: 'Mine' }, scoped)).status,
-    ).toBe(404);
-    expect((await call(db, 'PUT', '/api/sites/D/components/c5', main('c5'), scoped)).status).toBe(
-      403,
-    );
+    const put = await call(db, 'PUT', '/api/sites/D/components/c5', main('c5'), scoped);
+    expect(put.status).toBe(403);
+    expect(await put.text()).not.toContain('Header');
     expect((await readComponentRow(db.env, 'c5'))?.main.name).toBe('Header');
     expect(room.bodies).toEqual([]);
   });
@@ -507,8 +441,7 @@ describe('share roles (docs/specs/009-elements/components.md "Share roles")', ()
     expect(await ids(await call(db, 'GET', '/api/sites/D/components', undefined, scoped))).toEqual([
       'c7',
     ]);
-    expect(
-      (await call(db, 'PATCH', '/api/sites/D/components/c7', { name: 'Nav' }, scoped)).status,
-    ).toBe(200);
+    const renamed = main('c7', { name: 'Nav' });
+    expect((await call(db, 'PUT', '/api/sites/D/components/c7', renamed, scoped)).status).toBe(200);
   });
 });

@@ -1,20 +1,10 @@
-// The element-schema MCP resource (docs/specs/015-api/mcp-server.md §4.5) + the tools' zod input shapes.
-// Element types + anchors come from packages/design (single source of truth);
-// the design rules are curated guidance. Every tool argument that takes elements carries the format in brief
-// (ELEMENT_SCHEMA_HINT), enough for a first call; the schema resource holds every field and value of it
-// (docs/specs/015-api/mcp-server.md §4.18 "The element format, once").
-// It states facts about the tools, never rules for the caller (§4.15). isValidTab in the site package stays
-// the runtime guard: this string is guidance, not a second validator.
+// The tools' zod input shapes (docs/specs/015-api/mcp-server.md §4). They state facts about the tools, never rules for
+// the caller (§4.15).
 import { z } from 'zod';
 import { SITE_DESCRIBE_MAX } from '@livesites/templates/site/describe';
 import { themeIdSchema } from '@liveworkspace/agent-verbs/mcp/theme-id';
 import { findArchived } from './archive-tools';
-import {
-  FIND_QUERY_MAX_LENGTH,
-  REF_INPUT_MAX_LENGTH,
-  TAB_VIEW_NAMES,
-  VIEW_BUDGET_MAX,
-} from '@livesites/api-schema';
+import { TAB_VIEW_NAMES, VIEW_BUDGET_MAX } from '@livesites/api-schema';
 import {
   FINISHES,
   FONTS,
@@ -23,20 +13,8 @@ import {
   THEMES,
   truncateName,
 } from '@livesites/design';
-import { themeIds, ELEMENT_SCHEMA_HINT } from './element-docs';
-export { SCHEMA_RESOURCE_URI, elementSchemaDoc, SERVER_INSTRUCTIONS } from './element-docs';
 
-// --- Tool input shapes (ZodRawShape). Element arrays are permissive; isValidTab
-// is the real guard, so there's no second schema to drift. ---
-
-const elementArray = z.array(z.record(z.string(), z.unknown())).describe(ELEMENT_SCHEMA_HINT);
-
-const layoutField = z
-  .enum(['auto', 'preserve'])
-  .optional()
-  .describe(
-    'How to position elements. "preserve" keeps the exact x/y you give. Use it for a deliberate shape (a cycle as a ring, a tree, a grid). "auto" arranges a clean directed graph for you. Omit to auto-detect: a real arrangement is kept; nodes left piled at one point get laid out. Supporting text is always kept in place either way.',
-  );
+const themeIds = THEMES.map((t) => t.id).join(', ');
 
 // Template ids are validated at runtime (siteStartOf, @livesites/templates/site) rather than a z.enum, so a new site
 // template is one catalogue entry with no schema churn; list_templates is the discovery surface.
@@ -44,10 +22,10 @@ const templateField = z
   .string()
   .optional()
   .describe(
-    'Start the tab as a site instead of providing elements: a site template\u2019s id from list_templates ("bakery", ' +
-      '"saas", "architect", "event", "journal", "personal", or "blank" for the Blank Site), or an older wireframe ' +
-      'template kind as an alias for the site template closest to it ("wireframe-blog" makes "journal"). No template makes ' +
-      'wireframe pages. Elements are refused beside a template: change the site with change_site once it is made.',
+    'What the site starts from: a site template\u2019s id from list_templates ("bakery", "saas", "architect", "event", ' +
+      '"journal", "personal", or "blank" for the Blank Site), or an older wireframe template kind as an alias for the ' +
+      'site template closest to it ("wireframe-blog" makes "journal"). Without one the tab has no site yet, and ' +
+      'change_site start begins it.',
   );
 
 const themeId = themeIdSchema(THEMES);
@@ -55,9 +33,8 @@ const themeId = themeIdSchema(THEMES);
 const themeField = themeId
   .optional()
   .describe(
-    'Preset theme id that paints the pages and their elements. One of: ' +
-      `${themeIds}. Omit per-element colours and let the theme own them. ` +
-      'Defaults to "brand".',
+    `The tab's preset theme id. One of: ${themeIds}. Defaults to "brand". The site's own colours are its Theme ` +
+      'Studio theme, which change_site sets.',
   );
 
 const finishField = z
@@ -66,11 +43,10 @@ const finishField = z
   .describe(
     'How the tab is drawn (docs/specs/008-canvas/finish.md): "flexible" (the default), "professional" ' +
       '(crisp corners, thin lines, no shadows), "sketch" (hand-drawn pencil lines, hatched fills, a ' +
-      'handwriting font) or "marker" (bold felt-tip lines, coloured-in fills, marker lettering). An element ' +
-      'can carry its own "finish" too.',
+      'handwriting font) or "marker" (bold felt-tip lines, coloured-in fills, marker lettering).',
   );
 
-// Icon search (docs/specs/015-api/mcp-server.md §4.5a): the ids "iconId" takes, found by what they show.
+// Icon search (docs/specs/015-api/mcp-server.md §4.5a): the ids a site item's "icon" takes, found by what they show.
 export const searchIconsShape = {
   query: z
     .string()
@@ -97,22 +73,18 @@ export const findSitesShape = {
 // "Budgets", VW45).
 export const READ_SITE_DEFAULT_BUDGET = 8000;
 
-// The longest edit-operations text update_site takes: room for a few hundred lines.
-const EDITS_MAX_CHARS = 40_000;
+// Longer than any page's title or route.
+const REF_MAX_LENGTH = 256;
 
 export const readSiteShape = {
   siteId: z.string().describe('The site id (from find_sites).'),
   tabId: z.string().optional().describe('Which tab to read; defaults to the first.'),
   view: z
-    .enum([...TAB_VIEW_NAMES, 'components', 'site'])
+    .enum(['site', ...TAB_VIEW_NAMES])
     .optional()
     .describe(
-      'How to read the tab. site (default on a tab holding a site): its pages, routes, sections, header, footer, ' +
-        'theme and publish state; with ref a page or section and its node ids. outline (default otherwise): one line per element with its ref, label and arrows, ' +
-        'nested by frame. graph: what connects to what. layout: where things sit. comments: open threads ' +
-        'in full. show: one element in full (needs ref). find: elements holding some text (needs q). ' +
-        "pages: the tab's wireframe pages with their rectangles and the layouts on offer. components: the site's " +
-        'components (not one tab): each main with its id, frame and elements, the ids componentOverrides takes.',
+      'What to read. site (the default): its pages, routes, sections, header, footer, theme and publish state; with ' +
+        'ref one page or section and its node ids. comments: its open comment threads in full.',
     ),
   budget: z
     .number()
@@ -123,42 +95,24 @@ export const readSiteShape = {
     .describe(
       `Fit the view to about this many tokens (default ${READ_SITE_DEFAULT_BUDGET}); the last line says what was left out and how to see it.`,
     ),
-  only: z
-    .string()
-    .min(1)
-    .max(REF_INPUT_MAX_LENGTH)
-    .optional()
-    .describe('outline, layout: one element (a ref from a view) and what nests under it.'),
   ref: z
     .string()
     .min(1)
-    .max(REF_INPUT_MAX_LENGTH)
+    .max(REF_MAX_LENGTH)
     .optional()
-    .describe(
-      'show: the element, by the ref a view printed, any unique prefix, or its id. site: a page (id, route, place, title), a section id, header or footer.',
-    ),
-  q: z
-    .string()
-    .min(1)
-    .max(FIND_QUERY_MAX_LENGTH)
-    .optional()
-    .describe('find: the text to look for, case-insensitive.'),
-  coarse: z.boolean().optional().describe('layout: rows per frame instead of coordinates.'),
+    .describe('site: a page (id, route, place, title), a section id, header or footer.'),
   all: z.boolean().optional().describe('comments: include resolved threads.'),
-  style: z
-    .boolean()
-    .optional()
-    .describe('outline: add the colours and line styles that differ from the defaults.'),
   format: z
     .enum(['view', 'json'])
     .optional()
-    .describe("view (default) returns the text view; json returns the tab's elements as stored."),
+    .describe(
+      "view (default) returns the text view; json returns the tab's stored elements: the hosts of its section comment " +
+        'threads, and any drawn before a site was made of sections.',
+    ),
   image: z
     .boolean()
     .optional()
-    .describe(
-      'Also attach a PNG preview of the tab (costs about a thousand tokens). A tab draws as its pages, each as it exports: its background, what reaches onto it, cut at its edges.',
-    ),
+    .describe('Also attach a PNG preview of the tab (costs about a thousand tokens).'),
   page: z
     .union([z.string(), z.number().int().min(1)])
     .optional()
@@ -180,9 +134,8 @@ const nameField = (what: string, schema: z.ZodString = z.string()) =>
 
 export const createSiteTab = z.object({
   name: nameField(
-    'Name of the tab. Optional with a template (its own first tab name is used); otherwise "Tab n".',
+    'Name of the tab. Optional: the template\u2019s own first page names it, otherwise "Tab n".',
   ).optional(),
-  elements: elementArray.optional(),
   template: templateField,
   theme: themeId
     .optional()
@@ -200,10 +153,10 @@ export const createSiteShape = {
     .max(1)
     .optional()
     .describe(
-      'The site\u2019s one tab, which holds its pages (a site has one tab; change_pages adds pages to it).',
+      'The site\u2019s one tab, which holds its pages (a site has one tab; change_site adds pages to it).',
     ),
-  // The alias is checked against the tab shape by the tool, not listed here a second time: the shape carries the
-  // whole element format, and a definition twice its size is one a client's tool search ranks out of sight.
+  // The alias is checked against the tab shape by the tool, not listed here a second time: a definition twice its size
+  // is one a client's tool search ranks out of sight.
   tab: z
     .unknown()
     .optional()
@@ -225,7 +178,6 @@ export const createSiteShape = {
     .describe(
       'Make a website (Start a Site) instead of tabs: one tab holding the site, read with read_site and changed with change_site.',
     ),
-  layout: layoutField,
   theme: themeField,
   finish: finishField,
   // Making a site is a use (docs/specs/015-api/mcp-server.md §4.3).
@@ -239,82 +191,14 @@ export const createSiteShape = {
     ),
 };
 
-export const updateSiteShape = {
-  siteId: z.string().describe('The site to edit (from find_sites / read_site).'),
-  tabId: z.string().optional().describe('Which tab to edit; defaults to the first.'),
-  mode: z
-    .enum(['replace', 'ops', 'edits'])
-    .describe(
-      '"replace" the whole tab, or change it in place: "ops" (an ops list, or "edits" text); "edits" names the same ' +
-        'mode by its text form.',
-    ),
-  rev: z
-    .number()
-    .int()
-    .min(0)
-    .optional()
-    .describe(
-      "ops mode: the tab revision read_site returned. A person's change since then is kept on every " +
-        'field the ops do not set; a field the ops set takes their value, so read again first when it may have changed.',
-    ),
-  elements: elementArray
-    .optional()
-    .describe(`Replace mode: the full new element list. ${ELEMENT_SCHEMA_HINT}`),
-  layout: layoutField,
-  ops: z
-    .array(
-      z.object({
-        op: z
-          .enum(['add', 'update', 'remove'])
-          .describe('"add" a new element, "update" fields of an existing one, or "remove" one.'),
-        element: z
-          .record(z.string(), z.unknown())
-          .optional()
-          .describe(
-            'add: the full new element, with a unique id. update: only the fields to change, ' +
-              'merged over the existing element. Not used by remove. Same format as "elements".',
-          ),
-        elementId: z
-          .string()
-          .optional()
-          .describe(
-            'update / remove: the existing element to change, by its id or the ref read_site prints.',
-          ),
-      }),
-    )
-    .optional()
-    .describe('ops mode: ordered add / update / remove against existing elements, by id or ref.'),
-  edits: z
-    .string()
-    .max(EDITS_MAX_CHARS)
-    .optional()
-    .describe(
-      'ops mode, instead of "ops": edit operations, one a line, applied all or nothing. The language the lint ' +
-        'fixes are written in. Operations: add <kind> [id=<id>] key=value… [placement]; set <sel> key=value… ' +
-        '[all]; rm <sel> [all] [keep-arrows] (with what a container holds); move <sel> <placement>|by=dx,dy; connect <a> -> <b> [label=…] ' +
-        '[line=straight|angled|curved]; rewire <arrow> from=<x> to=<y>; insert <kind> key=value… between <a> <b> ' +
-        '(puts a node on the a→b arrow and makes room); wrap <sel…> in frame [label=…] [tidy]; unwrap ' +
-        '<frame>; detach <instance> (a component instance becomes plain elements); order <sel> front|back; layout <sel> [style=flow|tree|mindmap] [direction=down|right]. ' +
-        'Selectors: a ref or id, "Label text", type:sticky, shape:diamond, in:<frame>, a->b, from:<x>, to:<x>, ' +
-        'downstream:<x>. Placement: right-of:<x> left-of:<x> above:<x> below:<x> [gap:<n>], after:<x>, ' +
-        'inside:<frame>, align:<x>, at:x,y; inside:<frame> right-of:<x> places beside x in that frame. A box placed ' +
-        'beside one inside a frame joins it (the frame grows); to stay outside, place it against the ' +
-        'frame itself (below:<frame>), with align:<x> to line it up with a member (below:<frame> align:<x>). ' +
-        'Keys: label= note= shape= fill=theme|red|orange|yellow|green|blue|' +
-        'violet (a sticky: classic|lemon|peach|rose|lilac|sky|mint|teal|slate) text=sm|md|lg border=solid|dashed|' +
-        'dotted line=…, or any stored field by name. Values with spaces are quoted: label="Sign in". ' +
-        'Coordinates are relative to the content origin, as the layout view prints them.',
-    ),
-};
-
 export const shareSiteShape = {
   siteId: z.string().describe('The site to share (from find_sites / read_site).'),
   role: z
     .enum(['view', 'participate', 'edit'])
     .optional()
     .describe(
-      'What the link grants. "participate" (default): recipients comment, react, and add stickies and text, ' +
-        'but cannot reshape it; right for feedback on a site. "view": they only look, ' +
+      'What the link grants. "participate" (default): recipients comment and react, ' +
+        'but cannot change it; right for feedback on a site. "view": they only look, ' +
         'with no comments. "edit": they can change anything. No sign-in is needed to open any unless requireSignIn or domains says so.',
     ),
   expiry: z

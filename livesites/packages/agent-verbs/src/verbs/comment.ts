@@ -1,6 +1,6 @@
 // The comment verbs (docs/specs/015-api/cli.md "Commands"; agent-presence "Comments"): the threads of a site, and
 // adding, replying to, resolving and reopening one, through the same endpoints the editor uses. A thread is named by
-// its element's ref, resolved over the plain tab (CLI78).
+// its section's id, or by the ref a listing prints, resolved over the plain tab (CLI78).
 
 import { z } from 'zod';
 import { ApiError } from '@liveworkspace/api-client';
@@ -11,6 +11,7 @@ import {
   type SiteCommentsResponse,
 } from '@livesites/api-schema';
 import { computeRefs, resolveRef, type CommentThread, type Tab } from '@livesites/design';
+import { sectionThreadId } from '@livesites/design/site';
 import { threadListingLines } from '@livesites/site-views';
 import { resolveSite, resolveTab } from '../addressing';
 import { AGENT_PRODUCT } from '../agent-product';
@@ -22,7 +23,11 @@ const tabFlag = z
   .string()
   .optional()
   .describe('A tab name or id prefix; the first tab when omitted');
-const refArg = z.string().describe('The element\u2019s ref, from a view');
+const refArg = z
+  .string()
+  .describe(
+    'A section\u2019s id (site outline prints them), or a thread\u2019s ref from comment ls',
+  );
 const textArg = z.string().min(1).describe('The comment');
 
 const threadOutput = z.object({
@@ -67,7 +72,7 @@ export const commentLs = defineVerb({
   id: 'comment.ls',
   summary: 'The comment threads of a site, open by default',
   description:
-    'Lists the comment threads of a site, or of one tab, in the outline\u2019s order: each element\u2019s ref, label, state and comments in full.',
+    'Lists the comment threads of a site, or of one tab, in order: each thread\u2019s ref, what it is on, its state and its comments in full.',
   behaviour: 'read',
   input: z.object({
     site: docArg,
@@ -126,10 +131,14 @@ type Target = {
   tab: Tab;
 };
 
-// The element a ref names on the tab, over every element of the plain tab (VW2), refused as the views refuse it.
+// The thread a ref names on the tab: a section by its id (its thread's host is made by its first comment), else a
+// thread's own ref, over every element of the plain tab (VW2).
 async function targetOf(ctx: VerbContext, site: string, tab: string | undefined, ref: string) {
   const { site: siteItem, tab: summary } = await tabOf(ctx, site, tab);
   const { tab: plain } = await ctx.api.json<{ tab: Tab }>(tabPath(siteItem.id, summary.id));
+  const at = { siteId: siteItem.id, tabId: summary.id, tabName: summary.name, tab: plain };
+  if (plain.site?.sections.some((s) => s.id === ref))
+    return { ...at, elementId: sectionThreadId(ref) } satisfies Target;
   const table = computeRefs(plain.elements.map((el) => el.id));
   const found = resolveRef(ref, table);
   const where = `on tab ${JSON.stringify(summary.name)}`;
@@ -137,32 +146,28 @@ async function targetOf(ctx: VerbContext, site: string, tab: string | undefined,
     throw new VerbRefusal({
       status: 404,
       code: 'ref_not_found',
-      message: `no element ${ref} ${where}`,
+      message: `no section or thread ${ref} ${where}`,
       lines: found.nearest.map((near) => `  ${near}`),
-      hint: `the refs are in: livesites tab view ${JSON.stringify(site)}`,
+      hint: `the section ids are in: livesites site outline ${JSON.stringify(site)}`,
     });
   if (found.kind === 'ambiguous')
     throw new VerbRefusal({
       status: 404,
       code: 'ref_ambiguous',
-      message: `${ref} names ${found.candidates.length} elements ${where}`,
+      message: `${ref} names ${found.candidates.length} threads ${where}`,
       lines: found.candidates.map((id) => `  ${table.refOf(id)}`),
       hint: 'give more of the ref',
     });
-  return {
-    siteId: siteItem.id,
-    tabId: summary.id,
-    tabName: summary.name,
-    elementId: found.id,
-    tab: plain,
-  } satisfies Target;
+  return { ...at, elementId: found.id } satisfies Target;
 }
 
-// The thread verbs name a thread by its last comment (CLI78); an element without one has nothing to act on.
+// The thread verbs name a thread by its last comment (CLI78); a section without one has nothing to act on.
 function lastCommentOf(target: Target, ref: string): string {
-  // The target was found on its tab, so its element is there.
-  const el = target.tab.elements.find((e) => e.id === target.elementId)!;
-  const last = (el as { commentThread?: CommentThread }).commentThread?.comments.at(-1);
+  // A section nobody has commented on has no host yet.
+  const el = target.tab.elements.find((e) => e.id === target.elementId);
+  const last = (el as { commentThread?: CommentThread } | undefined)?.commentThread?.comments.at(
+    -1,
+  );
   if (!last)
     throw new VerbRefusal({
       status: 404,
@@ -187,9 +192,9 @@ const needsResponseFlag = z
 
 export const commentAdd = defineVerb({
   id: 'comment.add',
-  summary: 'Comment on an element',
+  summary: 'Comment on a section',
   description:
-    'Adds a comment to an element\u2019s thread, starting one if it has none (a resolved thread reopens). The comment is the token owner\u2019s.',
+    'Adds a comment to a section\u2019s thread, starting one if it has none (a resolved thread reopens). The comment is the token owner\u2019s.',
   behaviour: 'write',
   input: z.object({
     site: docArg,
@@ -216,7 +221,7 @@ export const commentAdd = defineVerb({
   cli: {
     positionals: ['site', 'ref', 'text'],
     examples: [
-      'livesites comment add "Shop" hero "Should this say our opening hours?"',
+      'livesites comment add "Shop" s-hero "Should this say our opening hours?"',
       'livesites comment add "Shop" --tab Home 146b "Missing a price"',
     ],
     prints: 'the new comment\u2019s id',
@@ -225,8 +230,8 @@ export const commentAdd = defineVerb({
 
 export const commentReply = defineVerb({
   id: 'comment.reply',
-  summary: 'Reply to the thread on an element',
-  description: 'Adds a reply to the thread on an element; an element with no thread is refused.',
+  summary: 'Reply to the thread on a section',
+  description: 'Adds a reply to the thread on a section; a section with no thread is refused.',
   behaviour: 'write',
   input: z.object({
     site: docArg,
@@ -253,7 +258,7 @@ export const commentReply = defineVerb({
   cli: {
     positionals: ['site', 'ref', 'text'],
     examples: [
-      'livesites comment reply "Shop" hero "Yes, under the headline"',
+      'livesites comment reply "Shop" s-hero "Yes, under the headline"',
       'livesites comment reply 3f9c --tab Home 146b "Done"',
     ],
     prints: 'the reply\u2019s id',
@@ -265,8 +270,8 @@ function threadStateVerb(verb: 'resolve' | 'reopen') {
   return defineVerb({
     id: `comment.${verb}`,
     summary:
-      verb === 'resolve' ? 'Resolve the thread on an element' : 'Reopen the thread on an element',
-    description: `Marks the thread on an element ${state}; it already being so changes nothing.`,
+      verb === 'resolve' ? 'Resolve the thread on a section' : 'Reopen the thread on a section',
+    description: `Marks the thread on a section ${state}; it already being so changes nothing.`,
     behaviour: 'write',
     input: z.object({ site: docArg, tab: tabFlag, ref: refArg }),
     output: lineOutput,
@@ -287,7 +292,7 @@ function threadStateVerb(verb: 'resolve' | 'reopen') {
     cli: {
       positionals: ['site', 'ref'],
       examples: [
-        `livesites comment ${verb} "Shop" api`,
+        `livesites comment ${verb} "Shop" s-hero`,
         `livesites comment ${verb} 3f9c --tab Home 146b`,
       ],
       prints: `the thread\u2019s new state`,

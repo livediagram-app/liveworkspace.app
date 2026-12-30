@@ -148,6 +148,7 @@ export * from './page-default-background';
 export * from './page-theme-fills';
 export * from './page-theme-follow';
 export * from './pages-edits';
+export * from './page-named';
 export * from './pages-background-copy';
 export * from './tab-new-page-background';
 export * from '@liveworkspace/element-model/tab-window';

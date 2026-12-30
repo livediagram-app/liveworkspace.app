@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { contextOf, DOC_A, fakeApi, library, tabsOfA } from '../testing/fake-api';
-import { styleTabs } from '../pages/style-tabs';
+import { styleTabs } from '../site/style-tabs';
 import { tabStyle } from './tab-style';
 
 // `tab style`, the MCP's style_site (docs/specs/015-api/mcp-server.md §4.9g): one tab_style change a tab on the pages
@@ -16,7 +16,7 @@ function styled(refuse?: string) {
     });
     if (id === refuse)
       return Response.json({ error: 'tab_locked', message: 'The tab is locked.' }, { status: 409 });
-    return Response.json({ tab: { rev: 4 }, lines: [], pages: [] });
+    return Response.json({ tab: { rev: 4 }, lines: [] });
   };
   const api = fakeApi({
     ...library,
@@ -80,7 +80,7 @@ describe('tab style', () => {
       fakeApi({
         ...library,
         ...tabsOfA,
-        [tabPages('tab-one-0000')]: () => Response.json({ tab: { rev: 4 }, lines: [], pages: [] }),
+        [tabPages('tab-one-0000')]: () => Response.json({ tab: { rev: 4 }, lines: [] }),
         [tabPages(id)]: () => new Response('down', { status: 500 }),
       });
     const look = tabStyle.input.parse({ site: 'Auth flow', theme: 'ocean' });

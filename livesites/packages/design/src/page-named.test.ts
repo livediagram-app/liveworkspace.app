@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { resolvePage } from './page-named';
-import type { Page } from './pages';
+import type { Page } from './page';
 
 const page = (id: string, extra: Partial<Page> = {}): Page => ({
   id,

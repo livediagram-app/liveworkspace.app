@@ -8,7 +8,6 @@ import {
   type ChangesetSummary,
   type RevertResponse,
 } from '@livesites/api-schema';
-import { lintFooterPart } from '@livesites/page-lint';
 import { resolveTab } from '../addressing';
 import { defineVerb } from '../define';
 import { siteItemOf, LIST_DEFAULT_LIMIT, minute } from './shared';
@@ -120,7 +119,6 @@ export const changesetRevert = defineVerb({
     changeset: z.object({ id: z.string(), rev: z.number(), previousRev: z.number() }).nullable(),
     reverted: z.number(),
     kept: z.array(z.object({ id: z.string(), reason: z.string() })),
-    lint: z.string(),
   }),
   run: async (ctx, { site, changeset }) => {
     const siteItem = await siteItemOf(ctx, site);
@@ -136,12 +134,11 @@ export const changesetRevert = defineVerb({
       },
       reverted: answer.reverted,
       kept: answer.kept,
-      lint: lintFooterPart(answer.lint),
     };
   },
-  text: ({ changeset, reverted, kept, lint }) => [
+  text: ({ changeset, reverted, kept }) => [
     changeset
-      ? `reverted ${reverted} · rev ${changeset.previousRev}→${changeset.rev} · ${changeset.id} · ${lint}`
+      ? `reverted ${reverted} · rev ${changeset.previousRev}→${changeset.rev} · ${changeset.id}`
       : 'nothing to revert',
     ...kept.map((k) => `kept ${k.id} (${k.reason})`),
   ],

@@ -84,7 +84,7 @@ export async function watch(
       },
       onReconnected: () =>
         ctx.notice(
-          `reconnected; what changed meanwhile: livesites tab diff ${JSON.stringify(input.site)}`,
+          `reconnected; how it stands now: livesites site outline ${JSON.stringify(input.site)}`,
         ),
     });
     const stopInterrupt = io.onInterrupt(() => {

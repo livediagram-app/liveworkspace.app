@@ -35,30 +35,16 @@ const DRAWN = {
 } as never;
 
 describe('imageResult', () => {
-  it('puts the structured result first, then the notes, then the preview', async () => {
-    const result = await imageResult({ id: 'd' }, DRAWN, undefined, [
-      'empty · 0 boxes · 0 texts → clean',
-    ]);
-    expect(result.content.map((block) => block.type)).toEqual(['text', 'text', 'image']);
-    expect(result.content[1]).toEqual({
-      type: 'text',
-      text: 'empty · 0 boxes · 0 texts → clean',
-    });
+  it('puts the structured result first, then the preview', async () => {
+    const result = await imageResult({ id: 'd' }, DRAWN);
+    expect(result.content.map((block) => block.type)).toEqual(['text', 'image']);
     expect(result.structuredContent).toEqual({ id: 'd' });
   });
 
-  it('adds no note when given none', async () => {
-    const result = await imageResult({ id: 'd' }, DRAWN);
-    expect(result.content.map((block) => block.type)).toEqual(['text', 'image']);
-  });
-
-  it('answers no picture of a tab with nothing on it, and says so after the notes', async () => {
-    const result = await imageResult({ id: 'd' }, { id: 't', name: 'T', elements: [] }, undefined, [
-      'a note',
-    ]);
+  it('answers no picture of a tab with nothing on it, and says so', async () => {
+    const result = await imageResult({ id: 'd' }, { id: 't', name: 'T', elements: [] });
     expect(result.content).toEqual([
       { type: 'text', text: '{"id":"d"}' },
-      { type: 'text', text: 'a note' },
       { type: 'text', text: EMPTY_TAB_NOTE },
     ]);
   });

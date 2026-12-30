@@ -90,12 +90,11 @@ function okResponse(request: Request): Response {
   if (path.endsWith('/share')) {
     return json({ link: { code: 'abc', role: 'view', expiresAt: null } });
   }
-  // A Pages edit (docs/specs/024-agents/pages-for-agents.md "The route").
+  // A tab's style (docs/specs/015-api/mcp-server.md §4.9g).
   if (path.endsWith('/pages')) {
     return json({
       tab: { id: 't_1', rev: 2 },
       lines: [],
-      pages: [],
       changesetId: null,
     });
   }
@@ -114,17 +113,6 @@ function okResponse(request: Request): Response {
         ? { type: 'done', status, warnings: [] }
         : status,
     );
-  }
-  // Tab writes are changesets and the tab name route (docs/specs/024-agents/agent-changesets.md).
-  if (path.endsWith('/changesets')) {
-    return json({
-      dryRun: false,
-      changeset: null,
-      results: [],
-      text: '',
-      warnings: [],
-      lint: null,
-    });
   }
   if (path.endsWith('/name')) return json({ tab: { id: 't_1', name: 'A site', orderIndex: 0 } });
   if (/\/tabs\/[^/]+$/.test(path)) return json({ tab: TAB });
@@ -179,14 +167,9 @@ const ARGS = {
   siteId: 'd_1',
   tabId: 't_1',
   name: 'A site',
-  elements: [],
-  tabs: [{ name: 'Tab 1', elements: [] }],
-  mode: 'ops',
-  ops: [],
+  tabs: [{ name: 'Tab 1' }],
   limit: 5,
   changes: [],
-  // change_components takes exactly one change.
-  detach: { instance: 'n1' },
   // upload_image's picture: the first bytes of a 64 by 48 PNG, which is all its checks read.
   data: 'iVBORw0KGgoAAAANSUhEUgAAAEAAAAAwCAYAAAA=',
   imageIds: ['img-1'],
@@ -206,12 +189,10 @@ const flush = () => new Promise((resolve) => setTimeout(resolve, 0));
 afterEach(() => vi.unstubAllGlobals());
 
 describe('registerTools', () => {
-  it('registers the twenty-seven documented tools, each with a description', () => {
+  it('registers the twenty-four documented tools, each with a description', () => {
     const { registered } = harness();
     expect(registered.map((r) => r.name).sort()).toEqual([
       'archive_site',
-      'change_components',
-      'change_pages',
       'change_rules',
       'change_site',
       'change_threads',
@@ -232,7 +213,6 @@ describe('registerTools', () => {
       'share_site',
       'style_site',
       'unarchive_site',
-      'update_site',
       'upload_image',
       'view_live',
       'view_tab',
@@ -291,7 +271,7 @@ describe('registerTools', () => {
   it('counts no use for an isError result (input the model has to correct)', async () => {
     const { registered, emitted } = harness('ok');
     const create = registered.find((r) => r.name === 'create_site')!;
-    const result = (await create.handler({ name: 'x', tabs: [] }, AUTHED)) as {
+    const result = (await create.handler({ name: 'x', site: {} }, AUTHED)) as {
       isError?: boolean;
     };
     expect(result.isError).toBe(true);
@@ -342,12 +322,10 @@ describe('tool annotations', () => {
     list_templates: 'read',
     search_icons: 'read',
     create_site: 'write',
-    add_tab: 'write',
     share_site: 'destructive',
     rename_site: 'write',
-    // docs/specs/015-api/mcp-server.md §4.9g: a restyle keeps every element, only their colours move.
+    // docs/specs/015-api/mcp-server.md §4.9g: a restyle changes the look, never what is on the site.
     style_site: 'write',
-    change_tabs: 'write',
     list_trash: 'read',
     restore_site: 'write',
     archive_site: 'destructive',
@@ -357,13 +335,7 @@ describe('tool annotations', () => {
     // docs/specs/015-api/mcp-server.md §4.5c and §4.5d: upload adds a picture; delete removes them for good.
     upload_image: 'write',
     delete_image: 'destructive',
-    update_site: 'destructive',
     delete_site: 'destructive',
-    // docs/specs/024-agents/pages-for-agents.md: change_pages deletes pages and replaces their
-    // content.
-    change_pages: 'destructive',
-    // docs/specs/015-api/mcp-server.md §4.9e: a make removes elements, a patch rewrites every instance.
-    change_components: 'destructive',
     // docs/specs/024-agents/site-for-agents.md: change_site removes pages and sections; publish_site replaces what
     // visitors see, and unpublish takes it down.
     change_site: 'destructive',
@@ -445,8 +417,6 @@ describe('tool annotations', () => {
       .sort();
     expect(destructive).toEqual([
       'archive_site',
-      'change_components',
-      'change_pages',
       'change_rules',
       'change_site',
       'change_threads',
@@ -454,7 +424,6 @@ describe('tool annotations', () => {
       'delete_site',
       'publish_site',
       'share_site',
-      'update_site',
     ]);
   });
 });

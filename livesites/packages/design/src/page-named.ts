@@ -1,6 +1,6 @@
 // The page an agent names on a tab that still holds the wireframe pages livesites had: what view_tab, read_site's
 // `page` and the tab's picture draw alone (docs/specs/015-api/mcp-server.md §4.2).
-import type { Page } from './pages';
+import type { Page } from './page';
 
 const nameKey = (s: string) =>
   s

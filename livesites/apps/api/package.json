@@ -20,7 +20,6 @@
     "@livesites/design": "workspace:*",
     "@livesites/site-views": "workspace:*",
     "@livesites/edit-operations": "workspace:*",
-    "@livesites/page-lint": "workspace:*",
     "@livesites/site-build": "workspace:*",
     "@livesites/templates": "workspace:*",
     "@liveworkspace/api-kit": "workspace:*",

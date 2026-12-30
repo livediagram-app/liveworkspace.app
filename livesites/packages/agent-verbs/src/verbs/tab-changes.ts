@@ -1,4 +1,4 @@
-// What `page set` (pages.ts) and `site change` (site-model.ts) share: the tab a command names, its `--changes` list
+// What `site change` (site-model.ts) reads: the tab a command names, its `--changes` list
 // read from a file or stdin, and a refusal that names the change it is in.
 import type { z } from 'zod';
 import { resolveTab } from '../addressing';

@@ -1,5 +1,5 @@
-// The catalogue verbs (docs/specs/015-api/cli.md "Commands"): the template library, one template as an outline,
-// icon search, and the element format, as the api serves them. The catalogue owns only their help; their content is
+// The catalogue verbs (docs/specs/015-api/cli.md "Commands"): the template library, one template as a site view, and
+// icon search, as the api serves them. The catalogue owns only their help; their content is
 // the api's (blueprint "Catalogue routes").
 
 import { z } from 'zod';
@@ -28,28 +28,23 @@ function kindsOf(body: string): string[] {
   }
 }
 
-// A catalogue text by name; an unknown name is refused with the nearest names the api listed.
-async function namedText(
-  ctx: VerbContext,
-  path: string,
-  what: string,
-  given: string,
-  hint: string,
-): Promise<string> {
+// A template's site view; an unknown one is refused with the nearest names the api listed.
+async function templateText(ctx: VerbContext, given: string): Promise<string> {
   try {
-    return (await ctx.api.text(path)).body;
+    return (await ctx.api.text(`/templates/${encodeURIComponent(given)}`)).body;
   } catch (err) {
     if (!(err instanceof ApiError) || err.status !== 404) throw err;
     const listed = kindsOf(err.body);
     throw new VerbRefusal({
       status: 404,
       code: err.code ?? 'not_found',
-      message: `no ${what} ${JSON.stringify(given)}; the nearest:`,
+      message: `no template ${JSON.stringify(given)}; the nearest:`,
       lines: nearestNames(given, listed),
-      hint,
+      hint: 'livesites template ls',
     });
   }
 }
+
 export const ICON_SEARCH_MAX_LIMIT = 50;
 
 export const templateLs = defineVerb({
@@ -84,15 +79,7 @@ export const templateView = defineVerb({
   behaviour: 'read',
   input: z.object({ kind: z.string().describe('A template kind, from template ls') }),
   output: z.object({ text: z.string() }),
-  run: async (ctx, { kind }) => ({
-    text: await namedText(
-      ctx,
-      `/templates/${encodeURIComponent(kind)}`,
-      'template',
-      kind,
-      'livesites template ls',
-    ),
-  }),
+  run: async (ctx, { kind }) => ({ text: await templateText(ctx, kind) }),
   text: ({ text }) => [text],
   cli: {
     positionals: ['kind'],
@@ -104,7 +91,7 @@ export const templateView = defineVerb({
 export const iconSearch = defineVerb({
   id: 'icon.search',
   summary: 'Find icons by name',
-  description: `Finds icons in the line-art and Technology catalogues, best match first; an icon's id goes in iconId=.`,
+  description: `Finds icons in the line-art and Technology catalogues, best match first; an icon's id is what a site item's icon takes.`,
   behaviour: 'read',
   input: z.object({
     text: z.string().min(1).max(60).describe('What the icon shows'),
@@ -136,35 +123,5 @@ export const iconSearch = defineVerb({
     positionals: ['text'],
     examples: ['livesites icon search database', 'livesites icon search "message queue" --limit 5'],
     prints: 'one icon a line: id, label, catalogue',
-  },
-});
-
-export const schemaView = defineVerb({
-  id: 'schema.view',
-  summary: 'The element format, by kind',
-  description:
-    'Prints the element kinds edit operations make, or for one kind its first size, the aliases set takes with their values, and its stored fields.',
-  behaviour: 'read',
-  input: z.object({
-    kind: z.string().optional().describe('An element kind, such as sticky or code-block'),
-  }),
-  output: z.object({ text: z.string() }),
-  run: async (ctx, { kind }) => ({
-    text:
-      kind === undefined
-        ? (await ctx.api.text('/schema')).body
-        : await namedText(
-            ctx,
-            `/schema/${encodeURIComponent(kind)}`,
-            'element kind',
-            kind,
-            'livesites schema',
-          ),
-  }),
-  text: ({ text }) => [text],
-  cli: {
-    positionals: ['kind'],
-    examples: ['livesites schema', 'livesites schema sticky'],
-    prints: 'the kinds, or one kind\u2019s format',
   },
 });

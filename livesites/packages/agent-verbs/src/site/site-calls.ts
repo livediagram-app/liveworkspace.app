@@ -1,6 +1,7 @@
 // An agent's site calls (docs/specs/024-agents/site-for-agents.md): the site view (read_site view "site", `site
 // outline`), change_site / `site change` / `site start`, and publish_site / `site publish`. Each finds the tab, makes
 // its requests and answers what it did or why not, in the same words on both doors.
+import type { Tab } from '@livesites/design';
 import { ApiError, type ApiClient } from '@liveworkspace/api-client';
 import { tabIdNamed } from '@liveworkspace/agent-verbs/tab-named';
 import {
@@ -13,11 +14,10 @@ import {
 } from '@livesites/api-schema';
 import type { PublishProblem, PublishStatus } from '@livesites/api-schema/publish';
 import { SITE_TEMPLATES } from '@livesites/templates/site';
-import { noSiteView, siteView, type SiteViewPublish } from '@livesites/site-views';
-import { refusedBy, type PagesRefused } from '../pages/pages-calls';
+import { headerFactsOf, noSiteView, siteView, type SiteViewPublish } from '@livesites/site-views';
 import { tabPath } from '../verbs/shared';
+import { refusedBy, type SiteRefused } from './refused-by';
 
-export type SiteRefused = PagesRefused;
 type Door = 'mcp' | 'cli';
 
 const sitePath = (id: string) => `/sites/${encodeURIComponent(id)}`;
@@ -83,26 +83,18 @@ export type SiteRead = {
   text: string;
 };
 
-/** The site view of a tab already read, with the publish state beside it. */
-export async function siteViewOf(
-  api: ApiClient,
-  siteId: string,
-  tab: TabResponse['tab'],
-  input: { budget: number; ref?: string },
-): Promise<SiteRead | SiteRefused> {
-  const base = { ok: true as const, siteId, tabId: tab.id, rev: tab.rev };
-  if (!tab.site) return { ...base, hasSite: false, text: noSiteView(SITE_TEMPLATES) };
-  let publish: SiteViewPublish;
-  try {
-    publish = await publishFor(api, siteId);
-  } catch (err) {
-    return refusedBy(err);
-  }
-  const view = siteView(tab.site, {
-    budget: input.budget,
-    ...(input.ref !== undefined ? { ref: input.ref } : {}),
-    publish,
-  });
+/** The site view of a tab as stored: from the api, or from a pull file, which has no publish state. */
+export function tabSiteView(
+  tab: Tab,
+  input: { budget: number; ref?: string; publish?: SiteViewPublish },
+): { ok: true; hasSite: boolean; text: string } | SiteRefused {
+  if (!tab.site)
+    return {
+      ok: true,
+      hasSite: false,
+      text: noSiteView(SITE_TEMPLATES, headerFactsOf(tab).elements),
+    };
+  const view = siteView(tab.site, input);
   if ('unknownRef' in view)
     return {
       ok: false,
@@ -111,7 +103,24 @@ export async function siteViewOf(
         .map((p, i) => `${i + 1} ${p.route} "${p.title}" (${p.id})`)
         .join(', ')}; or header, footer, or a section id from the site view.`,
     };
-  return { ...base, hasSite: true, text: view.text };
+  return { ok: true, hasSite: true, text: view.text };
+}
+
+/** The site view of a tab already read, with the publish state beside it. */
+export async function siteViewOf(
+  api: ApiClient,
+  siteId: string,
+  tab: TabResponse['tab'],
+  input: { budget: number; ref?: string },
+): Promise<SiteRead | SiteRefused> {
+  let publish: SiteViewPublish | undefined;
+  try {
+    publish = tab.site ? await publishFor(api, siteId) : undefined;
+  } catch (err) {
+    return refusedBy(err);
+  }
+  const view = tabSiteView(tab, { ...input, ...(publish ? { publish } : {}) });
+  return view.ok ? { ...view, siteId, tabId: tab.id, rev: tab.rev } : view;
 }
 
 /** The site view of a tab (the site's first when none is named). */

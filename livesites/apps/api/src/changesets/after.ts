@@ -13,17 +13,13 @@ import type { Author } from './write';
 // save sends them, with the author as the actor (CS29), and the Agent telemetry for a token's changeset.
 // Never for a dry run (CS12).
 
-type AgentAction = 'Applied' | 'Conflicted' | 'Held' | 'Reverted';
+type AgentAction = 'Applied' | 'Reverted';
 
 // One literal emit per action, so the telemetry dashboard's emitter scan can see each event.
 function telemetry(env: Env, action: AgentAction, frontDoor: FrontDoor): Promise<void> {
   switch (action) {
     case 'Applied':
       return reportServerEvent(env, 'Agent', 'Applied', frontDoor);
-    case 'Conflicted':
-      return reportServerEvent(env, 'Agent', 'Conflicted', frontDoor);
-    case 'Held':
-      return reportServerEvent(env, 'Agent', 'Held', frontDoor);
     case 'Reverted':
       return reportServerEvent(env, 'Agent', 'Reverted', frontDoor);
   }

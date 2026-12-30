@@ -10,16 +10,22 @@ import { Client } from '@modelcontextprotocol/sdk/client/index.js';
 import { InMemoryTransport } from '@modelcontextprotocol/sdk/inMemory.js';
 import type { Env } from '@liveworkspace/mcp-kit/env';
 import {
+  ELEMENT_VIEW_WORDS,
+  NO_ELEMENT_COMPONENTS_WORDS,
+  NO_ELEMENTS_CREATE_WORDS,
+  NO_ELEMENTS_WORDS,
   NO_TAB_FOLDERS_WORDS,
   NO_TAB_ON_ITS_OWN_WORDS,
   ONE_TAB_CREATE_WORDS,
+  NO_WIREFRAME_PAGES_WORDS,
   ONE_TAB_WORDS,
 } from '@livesites/api-schema';
 import { retiredArgumentRefusal } from './retired-tools';
 import { buildServer } from './server';
 
-// docs/specs/015-api/mcp-server.md §4.3a "No add_tab or change_tabs": a site has one page tree in one tab, so a call
-// that would make, split, file, rename or delete a tab is refused in words, through the server the Worker builds,
+// docs/specs/015-api/mcp-server.md §4.3a "Tools a site no longer has": a site has one page tree in one tab and is
+// made of pages and sections, so a call that would make, split, file, rename or delete a tab, or draw elements, is
+// refused in words, through the server the Worker builds,
 // before anything reaches the api.
 
 async function connect() {
@@ -48,25 +54,29 @@ async function connect() {
 
 const textOf = (r: Record<string, unknown>) => (r.content as { text: string }[])[0]!.text;
 
-describe('the tab tools a site no longer has', () => {
-  it('lists neither add_tab nor change_tabs', async () => {
+describe('the tools a site no longer has', () => {
+  it('lists none of them', async () => {
     const { client } = await connect();
     const names = (await client.listTools()).tools.map((t) => t.name);
-    expect(names).not.toContain('add_tab');
-    expect(names).not.toContain('change_tabs');
+    for (const gone of [
+      'add_tab',
+      'change_tabs',
+      'update_site',
+      'change_pages',
+      'change_components',
+    ])
+      expect(names, gone).not.toContain(gone);
   });
 
-  it('refuses add_tab in words that point at change_pages, and writes nothing', async () => {
+  it('refuses add_tab in words that point at change_site, and writes nothing', async () => {
     const { client, sent } = await connect();
     const r = await client.callTool({
       name: 'add_tab',
       arguments: { siteId: 'd1', name: 'About', elements: [] },
     });
     expect(r.isError).toBe(true);
-    expect(textOf(r)).toBe(
-      'A livesites site has one page tree in one tab; add a page with change_pages instead.',
-    );
     expect(textOf(r)).toBe(ONE_TAB_WORDS);
+    expect(textOf(r)).toContain('change_site');
     expect(sent).toEqual([]);
   });
 
@@ -78,6 +88,19 @@ describe('the tab tools a site no longer has', () => {
     });
     expect(r.isError).toBe(true);
     expect(textOf(r)).toBe(NO_TAB_FOLDERS_WORDS);
+    expect(sent).toEqual([]);
+  });
+
+  it.each([
+    ['update_site', { mode: 'replace', elements: [] }, NO_ELEMENTS_WORDS],
+    ['change_pages', { changes: [{ op: 'add' }] }, NO_WIREFRAME_PAGES_WORDS],
+    ['change_components', { detach: { instance: 'i1' } }, NO_ELEMENT_COMPONENTS_WORDS],
+  ])('refuses %s, pointing at change_site, and writes nothing', async (name, args, words) => {
+    const { client, sent } = await connect();
+    const r = await client.callTool({ name, arguments: { siteId: 'd1', ...args } });
+    expect(r.isError).toBe(true);
+    expect(textOf(r)).toBe(words);
+    expect(words).toContain('change_site');
     expect(sent).toEqual([]);
   });
 
@@ -120,6 +143,30 @@ describe('a tab argument a tool no longer takes', () => {
     expect(sent).toEqual([]);
   });
 
+  it.each([
+    ['elements in its tab', { tabs: [{ elements: [{ id: 'a', type: 'text' }] }] }],
+    ['elements in a single tab', { tab: { template: 'bakery', elements: [{ id: 'a' }] } }],
+    ['elements of its own', { elements: [{ id: 'a' }] }],
+    ['a layout for them', { tabs: [{ elements: [] }], layout: 'flow' }],
+  ])('refuses create_site given %s, and makes no site', async (_what, args) => {
+    const { client, sent } = await connect();
+    const r = await client.callTool({ name: 'create_site', arguments: { name: 'Site', ...args } });
+    expect(r.isError).toBe(true);
+    expect(textOf(r)).toContain(NO_ELEMENTS_CREATE_WORDS);
+    expect(sent).toEqual([]);
+  });
+
+  it('refuses the views that read drawn elements', async () => {
+    const { client, sent } = await connect();
+    const r = await client.callTool({
+      name: 'read_site',
+      arguments: { siteId: 'd1', view: 'outline' },
+    });
+    expect(r.isError).toBe(true);
+    expect(textOf(r)).toContain(ELEMENT_VIEW_WORDS);
+    expect(sent).toEqual([]);
+  });
+
   it('lets the calls a site still has through', async () => {
     const { client, sent } = await connect();
     const r = await client.callTool({
@@ -133,7 +180,10 @@ describe('a tab argument a tool no longer takes', () => {
   it('words only what it refuses', () => {
     expect(retiredArgumentRefusal('rename_site', { siteId: 'd1' })).toBeNull();
     expect(retiredArgumentRefusal('create_site', { name: 'x', tabs: [{}] })).toBeNull();
-    expect(retiredArgumentRefusal('read_site', { siteId: 'd1', tabId: 't1' })).toBeNull();
+    expect(
+      retiredArgumentRefusal('create_site', { name: 'x', tabs: [{ elements: [] }] }),
+    ).toBeNull();
+    expect(retiredArgumentRefusal('read_site', { siteId: 'd1', view: 'comments' })).toBeNull();
     expect(retiredArgumentRefusal('rename_site', 'junk')).toBeNull();
   });
 });

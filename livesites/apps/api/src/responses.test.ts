@@ -60,7 +60,7 @@ describe('CORS_HEADERS', () => {
     expect(methods).toContain('GET');
     expect(methods).toContain('POST');
     expect(methods).toContain('PUT');
-    // A main's per-element change (docs/specs/009-elements/components.md).
+    // A walkthrough's rename.
     expect(methods).toContain('PATCH');
     expect(methods).toContain('DELETE');
     expect(methods).toContain('OPTIONS');

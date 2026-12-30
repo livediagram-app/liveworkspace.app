@@ -1,60 +1,48 @@
-// Design views over REST (docs/specs/024-agents/site-views.md "Where views are made";
-// blueprint "REST"): `?view=` on the tab GET and on the site GET, answered after the same gate and
-// redaction as the plain read, as text or (`json=1`) as JSON.
+// Site views over REST (docs/specs/024-agents/site-views.md "Where views are made"; blueprint "REST"): `?view=` on
+// the tab GET (`comments`, its threads) and on the site GET (`overview`, a line a tab), answered after the same gate
+// and redaction as the plain read, as text or (`json=1`) as JSON. The site itself is read as a view by the agents' own
+// doors (@livesites/site-views siteView), from the plain read.
 import {
-  SITE_VIEW_NAMES,
+  ELEMENT_VIEW_WORDS,
   INVALID_VIEW_VALUE_ERROR,
+  isElementViewName,
   isSiteItemViewName,
   isTabViewName,
   isViewDoor,
-  LINT_VIEW_NAME,
+  SITE_VIEW_NAMES,
   tabEtag,
   TAB_VIEW_NAMES,
   UNKNOWN_VIEW_ERROR,
+  VIEW_BUDGET_MAX,
   VIEW_PARAMETERS,
   VIEW_QUERY,
-  VIEW_REQUIRED,
-  type SiteItemViewName,
-  type TabViewName,
   type ViewDoor,
-  type ViewQueryParameter,
+  type ViewName,
 } from '@livesites/api-schema';
-import { formatLintReport, lintTab } from '@livesites/page-lint';
-import { lintLog } from '../changesets/lint';
-import { componentRefIds, isKnownElement, type CanvasComponent } from '@livesites/design';
 import {
-  componentsView,
-  FIND_QUERY_MAX_LENGTH,
+  buildViewModel,
+  commentsView,
   headerFactsOf,
   OVERVIEW_TAB_BATCH,
   overviewView,
-  REF_INPUT_MAX_LENGTH,
-  renderView,
-  SELECTED_REF,
-  VIEW_BUDGET_MAX,
   VIEW_SLOW_MS,
   type OverviewTabInput,
-  type ViewRequest,
 } from '@livesites/site-views';
 import { redactTabForCommunity } from '@liveworkspace/community/app';
-import { personTagFor } from '../person-tag';
-import { readRoomSelections } from '../room-client';
 import { getTab, tabBodiesInOrder } from '../db/tabs';
-import { readComponents } from '../db/components';
-import { json, textPlain } from '../responses';
+import { elementsRetired, json, textPlain } from '../responses';
 import { reportServerEvent } from '../server-telemetry';
 import type { SiteDTO, SiteEnv, TabDTO } from '../types';
 import type { SiteRouteContext } from './context';
 
-// `design` names the site view asked for on the site GET (`overview` or `components`).
-export type ParsedView = { request: ViewRequest; json: boolean; site?: SiteItemViewName };
-// `view=lint` (docs/specs/024-agents/page-lint.md): answered by the lint, not by `renderView`.
-type ParsedLintView = { lint: true; json: boolean };
+export type ParsedView = {
+  options: { budget?: number; door: ViewDoor; all: boolean };
+  json: boolean;
+};
 
 type Scope = 'tab' | 'site';
 
-const FLAG_PARAMETERS: ReadonlySet<string> = new Set(['json', 'coarse', 'style', 'all']);
-const QUERY_PARAMETERS: ReadonlySet<string> = new Set(Object.keys(VIEW_QUERY));
+const FLAG_PARAMETERS: ReadonlySet<string> = new Set(['json', 'all']);
 
 function viewsLog(
   level: 'info' | 'warn',
@@ -70,59 +58,31 @@ function refuse(parameter: string, error: string, message: string): Response {
   return json({ error, message }, { status: 400 });
 }
 
+// A view this door does not serve: one of a tab's drawn elements in words that say what to read instead, any other with
+// the names it takes.
 function unknownView(view: string, scope: Scope): Response {
+  if (isElementViewName(view)) {
+    viewsLog('info', '[views] elements-retired', { view });
+    return elementsRetired(ELEMENT_VIEW_WORDS);
+  }
   const names = scope === 'tab' ? TAB_VIEW_NAMES : SITE_VIEW_NAMES;
-  const message =
-    view === 'diff'
-      ? 'diff is computed by the CLI: livesites tab diff'
-      : view === LINT_VIEW_NAME
-        ? 'the lint is a tab view: GET …/tabs/:tabId?view=lint'
-        : `view takes ${names.join(', ')} here`;
-  return refuse('view', UNKNOWN_VIEW_ERROR, message);
+  return refuse('view', UNKNOWN_VIEW_ERROR, `view takes ${names.join(', ')} here`);
 }
 
 // The view a request asks for, a 400 naming what is wrong, or null for the plain read.
-// `view=lint` takes only `json=1` (blueprint "Interfaces and contracts").
-function parseLintQuery(query: URLSearchParams): ParsedLintView | Response {
-  for (const parameter of new Set(query.keys())) {
-    if (parameter !== VIEW_QUERY.view && parameter !== VIEW_QUERY.json)
-      return refuse(
-        parameter,
-        INVALID_VIEW_VALUE_ERROR,
-        `${parameter} does not apply to view lint`,
-      );
-  }
-  const jsonFlag = query.get(VIEW_QUERY.json);
-  if (jsonFlag !== null && jsonFlag !== '1')
-    return refuse('json', INVALID_VIEW_VALUE_ERROR, 'json takes 1');
-  return { lint: true, json: jsonFlag === '1' };
-}
-
-// The lint is a tab view only.
-export function parseViewQuery(url: URL, scope: 'site'): ParsedView | Response | null;
-export function parseViewQuery(
-  url: URL,
-  scope: 'tab',
-): ParsedView | ParsedLintView | Response | null;
-export function parseViewQuery(
-  url: URL,
-  scope: Scope,
-): ParsedView | ParsedLintView | Response | null {
+export function parseViewQuery(url: URL, scope: Scope): ParsedView | Response | null {
   const query = url.searchParams;
   const view = query.get(VIEW_QUERY.view);
   if (view === null) return null;
-  if (scope === 'tab' && view === LINT_VIEW_NAME) return parseLintQuery(query);
-  const tabView = isTabViewName(view);
-  const siteItemView = !tabView && isSiteItemViewName(view) ? view : null;
-  if (scope === 'tab' ? !tabView : siteItemView === null) return unknownView(view, scope);
-  const name = tabView ? view : siteItemView!;
-  const allowed = VIEW_PARAMETERS[name];
+  const served = scope === 'tab' ? isTabViewName(view) : isSiteItemViewName(view);
+  if (!served) return unknownView(view, scope);
+  const allowed = VIEW_PARAMETERS[view as ViewName];
   for (const parameter of new Set(query.keys())) {
-    if (!QUERY_PARAMETERS.has(parameter) || !allowed.some((p) => p === parameter)) {
+    if (!allowed.some((p) => p === parameter)) {
       return refuse(
         parameter,
         INVALID_VIEW_VALUE_ERROR,
-        `${parameter} does not apply to view ${name}`,
+        `${parameter} does not apply to view ${view}`,
       );
     }
     if (FLAG_PARAMETERS.has(parameter) && query.get(parameter) !== '1') {
@@ -141,199 +101,41 @@ export function parseViewQuery(
       `budget takes a whole number from 1 to ${VIEW_BUDGET_MAX}`,
     );
   }
-  const doorText = query.get(VIEW_QUERY.door) ?? 'cli';
-  if (!isViewDoor(doorText))
-    return refuse('door', INVALID_VIEW_VALUE_ERROR, 'door takes cli or mcp');
-  const door: ViewDoor = doorText;
-  for (const parameter of [VIEW_QUERY.only, VIEW_QUERY.ref] as const) {
-    const value = query.get(parameter);
-    if (value !== null && (value === '' || value.length > REF_INPUT_MAX_LENGTH)) {
-      return refuse(
-        parameter,
-        INVALID_VIEW_VALUE_ERROR,
-        `${parameter} takes a ref of 1 to ${REF_INPUT_MAX_LENGTH} characters`,
-      );
-    }
-  }
-  const q = query.get(VIEW_QUERY.q);
-  if (q !== null && (q === '' || Array.from(q).length > FIND_QUERY_MAX_LENGTH)) {
-    return refuse(
-      'q',
-      INVALID_VIEW_VALUE_ERROR,
-      `q takes 1 to ${FIND_QUERY_MAX_LENGTH} characters`,
-    );
-  }
-  const required = tabView ? VIEW_REQUIRED[view] : undefined;
-  if (required !== undefined && query.get(required) === null) {
-    return refuse(required, INVALID_VIEW_VALUE_ERROR, `view ${name} needs ${required}`);
-  }
-  const flag = (p: ViewQueryParameter) => (query.get(p) === '1' ? true : undefined);
-  const request: ViewRequest = {
-    // An overview request rides the same shape; answerOverview reads only its budget and door.
-    view: tabView ? view : 'outline',
-    budget,
-    door,
-    only: query.get(VIEW_QUERY.only) ?? undefined,
-    ref: query.get(VIEW_QUERY.ref) ?? undefined,
-    q: q ?? undefined,
-    coarse: flag('coarse'),
-    style: flag('style'),
-    all: flag('all'),
-  };
+  const door = query.get(VIEW_QUERY.door) ?? 'cli';
+  if (!isViewDoor(door)) return refuse('door', INVALID_VIEW_VALUE_ERROR, 'door takes cli or mcp');
   return {
-    request,
-    json: flag('json') === true,
-    ...(siteItemView === null ? {} : { site: siteItemView }),
+    options: { budget, door, all: query.get(VIEW_QUERY.all) === '1' },
+    json: query.get(VIEW_QUERY.json) === '1',
   };
 }
 
-const TITLE_CASE: Record<SiteItemViewName | TabViewName | typeof LINT_VIEW_NAME, string> = {
-  lint: 'Lint',
-  overview: 'Overview',
-  components: 'Components',
-  outline: 'Outline',
-  graph: 'Graph',
-  layout: 'Layout',
-  comments: 'Comments',
-  show: 'Show',
-  find: 'Find',
-  pages: 'Pages',
-};
-
-function countViewed(
-  ctx: SiteRouteContext,
-  view: SiteItemViewName | TabViewName | typeof LINT_VIEW_NAME,
-): void {
-  const { env } = ctx;
-  ctx.waitUntil?.(reportServerEvent(env, 'Agent', 'Viewed', TITLE_CASE[view]));
+function countViewed(ctx: SiteRouteContext, view: 'Comments' | 'Overview'): void {
+  ctx.waitUntil?.(reportServerEvent(ctx.env, 'Agent', 'Viewed', view));
 }
 
-function logUnknownKinds(tab: TabDTO): void {
-  const unknown = new Map<string, number>();
-  for (const el of tab.elements) {
-    if (isKnownElement(el)) continue;
-    const name =
-      el.type === 'shape' ? `shape:${String(Reflect.get(el, 'shape'))}` : String(el.type);
-    unknown.set(name, (unknown.get(name) ?? 0) + 1);
-  }
-  if (unknown.size > 0)
-    viewsLog('info', '[views] unknown kinds', { tab: tab.id, ...Object.fromEntries(unknown) });
-}
-
-// The lint of a tab (docs/specs/024-agents/page-lint.md "Where it runs"), as text or (`json=1`) the
-// report. A lint that throws answers 500 with `lint unavailable` and logs `[lint] failed` (LN23).
-function answerLintView(
+// A tab's comment threads, after the tab GET's gate and redaction.
+export function answerTabView(
   ctx: SiteRouteContext,
-  parsed: ParsedLintView,
+  parsed: ParsedView,
   siteItem: SiteDTO,
   tab: TabDTO,
 ): Response {
-  let report;
-  try {
-    report = lintTab(tab, { log: lintLog({ siteId: siteItem.id, tabId: tab.id }) });
-  } catch (err) {
-    console.error('[lint] failed', { where: 'view', tab: tab.id, error: String(err) });
-    return json({ error: 'lint_failed', message: 'lint unavailable' }, { status: 500 });
-  }
-  countViewed(ctx, LINT_VIEW_NAME);
-  const headers = { ETag: tabEtag(tab.rev) };
-  return parsed.json ? json(report, { headers }) : textPlain(formatLintReport(report), { headers });
-}
-
-// What the caller has selected on the tab now, for `show selected` only (blueprint "REST"): the `mine` selections
-// of the room, as the changeset submit reads them; null when the room could not answer. No other view asks.
-async function ownerSelection(
-  ctx: SiteRouteContext,
-  request: ViewRequest,
-  siteId: string,
-  tabId: string,
-  owner: string,
-): Promise<readonly string[] | null | undefined> {
-  if (request.view !== 'show' || request.ref !== SELECTED_REF) return undefined;
-  const selections = await readRoomSelections(
-    ctx.env,
-    siteId,
-    tabId,
-    await personTagFor(siteId, owner),
-    'views',
-  );
-  const selected = selections?.filter((s) => s.mine).flatMap((s) => s.elementIds) ?? null;
-  viewsLog('info', '[views] selection', {
-    doc: siteId,
-    tab: tabId,
-    read: selected !== null,
-    count: selected?.length ?? 0,
-  });
-  return selected;
-}
-
-// The mains a tab's instances draw (docs/specs/024-agents/site-views.md "The outline"), read only when it holds an
-// instance, so every other view costs no extra read. Only the mains this tab uses: what a tab-scoped reader may see.
-// A read that fails leaves the instances named by id (`main not loaded`) rather than failing the view.
-async function tabComponents(env: SiteEnv, tab: TabDTO): Promise<CanvasComponent[] | null> {
-  if (componentRefIds(tab.elements).length === 0) return null;
-  try {
-    return await readComponents(env, { tabIds: [tab.id] });
-  } catch (err) {
-    viewsLog('warn', '[views] components unavailable', { tab: tab.id, error: String(err) });
-    return null;
-  }
-}
-
-// A tab view, after the tab GET's gate and redaction; `owner` is the caller the GET resolved.
-export async function answerTabView(
-  ctx: SiteRouteContext,
-  parsed: ParsedView | ParsedLintView,
-  siteItem: SiteDTO,
-  tab: TabDTO,
-  owner: string,
-): Promise<Response> {
-  if ('lint' in parsed) return answerLintView(ctx, parsed, siteItem, tab);
-  const [selected, components] = await Promise.all([
-    ownerSelection(ctx, parsed.request, siteItem.id, tab.id, owner),
-    tabComponents(ctx.env, tab),
-  ]);
   const started = Date.now();
-  const rendered = renderView(parsed.request, tab, {
-    rev: tab.rev,
-    tabIds: siteItem.tabs.map((t) => t.id),
-    selected,
-    ...(components ? { components } : {}),
-  });
-  if (!rendered.ok) {
-    const { refusal } = rendered;
-    if (refusal.error === INVALID_VIEW_VALUE_ERROR) {
-      return refuse('only', INVALID_VIEW_VALUE_ERROR, refusal.message);
-    }
-    viewsLog('info', '[views] ref refused', {
-      error: refusal.error,
-      stale: refusal.stale,
-      candidates: refusal.candidates.length,
-    });
-    return json(refusal, { status: refusal.error === 'target_not_found' ? 404 : 400 });
-  }
+  const model = buildViewModel(tab, { rev: tab.rev, tabIds: siteItem.tabs.map((t) => t.id) });
+  const view = commentsView(model, parsed.options);
   const ms = Date.now() - started;
-  const fields = {
+  const elements = tab.elements.length;
+  viewsLog('info', '[views] rendered comments', {
     doc: siteItem.id,
     tab: tab.id,
-    elements: rendered.elements,
-    chars: rendered.text.length,
+    elements,
+    chars: view.text.length,
     ms,
-  };
-  viewsLog('info', `[views] rendered ${rendered.view}`, fields);
-  if (parsed.request.budget !== undefined && rendered.fit.state !== 'full') {
-    viewsLog('info', `[views] budget ${rendered.view}`, {
-      budget: parsed.request.budget,
-      estimate: rendered.fit.estimate,
-      state: rendered.fit.state,
-    });
-  }
-  if (ms > VIEW_SLOW_MS)
-    viewsLog('warn', `[views] slow ${rendered.view}`, { ms, elements: rendered.elements });
-  logUnknownKinds(tab);
-  countViewed(ctx, rendered.view);
+  });
+  if (ms > VIEW_SLOW_MS) viewsLog('warn', '[views] slow comments', { ms, elements });
+  countViewed(ctx, 'Comments');
   const headers = { ETag: tabEtag(tab.rev) };
-  return parsed.json ? json(rendered.json, { headers }) : textPlain(rendered.text, { headers });
+  return parsed.json ? json(view.json, { headers }) : textPlain(view.text, { headers });
 }
 
 async function inScopeFacts(
@@ -367,32 +169,8 @@ async function inScopeFacts(
   }
 }
 
-// The `components` view (docs/specs/024-agents/site-views.md "The views"): the site's library, after the site
-// GET's gate and scope redaction; a tab-scoped reader gets only the mains their tab uses.
-async function answerComponents(
-  ctx: SiteRouteContext,
-  parsed: ParsedView,
-  siteItem: SiteDTO,
-  tabScope: string | null,
-): Promise<Response> {
-  const started = Date.now();
-  const components = await readComponents(ctx.env, tabScope === null ? {} : { tabIds: [tabScope] });
-  const result = componentsView(siteItem, components, {
-    budget: parsed.request.budget,
-    door: parsed.request.door,
-  });
-  viewsLog('info', '[views] components', {
-    doc: siteItem.id,
-    components: components.length,
-    scoped: tabScope !== null,
-    ms: Date.now() - started,
-  });
-  countViewed(ctx, 'components');
-  return parsed.json ? json(result.json) : textPlain(result.text);
-}
-
-// A site view, after the site GET's gate and scope redaction. The overview: in-scope tab bodies are read a batch
-// at a time and reduced to their header facts; out-of-scope tabs are never read. `components` is the library.
+// The overview, after the site GET's gate and scope redaction: in-scope tab bodies are read a batch at a time and
+// reduced to their header facts; out-of-scope tabs are never read.
 export async function answerOverview(
   ctx: SiteRouteContext,
   parsed: ParsedView,
@@ -400,7 +178,6 @@ export async function answerOverview(
   tabScope: string | null,
   community = false,
 ): Promise<Response> {
-  if (parsed.site === 'components') return answerComponents(ctx, parsed, siteItem, tabScope);
   const started = Date.now();
   const { facts, batches } = await inScopeFacts(ctx.env, siteItem, tabScope, community);
   const tabs: OverviewTabInput[] = siteItem.tabs.flatMap((summary): OverviewTabInput[] => {
@@ -410,8 +187,8 @@ export async function answerOverview(
   });
   const result = overviewView(siteItem, tabs, {
     now: Date.now(),
-    budget: parsed.request.budget,
-    door: parsed.request.door,
+    budget: parsed.options.budget,
+    door: parsed.options.door,
   });
   viewsLog('info', '[views] overview', {
     doc: siteItem.id,
@@ -419,6 +196,6 @@ export async function answerOverview(
     batches,
     ms: Date.now() - started,
   });
-  countViewed(ctx, 'overview');
+  countViewed(ctx, 'Overview');
   return parsed.json ? json(result.json) : textPlain(result.text);
 }

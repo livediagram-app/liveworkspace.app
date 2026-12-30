@@ -17,8 +17,6 @@
     "@livesites/agent-verbs": "workspace:*",
     "@livesites/api-schema": "workspace:*",
     "@livesites/design": "workspace:*",
-    "@livesites/edit-operations": "workspace:*",
-    "@livesites/page-lint": "workspace:*",
     "@livesites/templates": "workspace:*",
     "@liveworkspace/api-client": "workspace:*",
     "@liveworkspace/icons": "workspace:*",

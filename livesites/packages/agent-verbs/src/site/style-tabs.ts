@@ -4,14 +4,40 @@
 // at once. Both doors answer and refuse in these words.
 import { PART_WAY } from '@liveworkspace/agent-verbs/part-way';
 import type { ApiClient } from '@liveworkspace/api-client';
-import type { SiteResponse, PageChange } from '@livesites/api-schema';
+import {
+  CLIENT_HEADER,
+  type SiteResponse,
+  type TabStyleAnswer,
+  type TabStyleChange,
+} from '@livesites/api-schema';
 import type { Finish } from '@livesites/design';
-import { sendPageChanges } from './pages-calls';
+import { tabPath } from '../verbs/shared';
+import { refusedBy, type SiteRefused } from './refused-by';
 
 export type StyleAsked = { theme?: string; finish?: Finish; font?: string };
 export type Styled = { tabId: string; name: string; rev: number };
 export type StyleDone = { ok: true; tabs: Styled[]; lines: string[] };
-export type StyleRefused = { ok: false; code: string; message: string };
+export type StyleRefused = SiteRefused;
+
+/** One tab_style change sent for a tab, with the revision it left the tab at. */
+async function styleTab(
+  api: ApiClient,
+  siteId: string,
+  tabId: string,
+  change: TabStyleChange,
+  door: 'mcp' | 'cli',
+): Promise<{ ok: true; rev: number } | SiteRefused> {
+  try {
+    const { tab } = await api.json<TabStyleAnswer>(`${tabPath(siteId, tabId)}/pages`, {
+      method: 'POST',
+      headers: { [CLIENT_HEADER]: door },
+      body: JSON.stringify({ pages: [change] }),
+    });
+    return { ok: true, rev: tab.rev };
+  } catch (err) {
+    return refusedBy(err);
+  }
+}
 
 /** `tabId` restyles that tab alone (by its id); absent, every tab the caller reaches, in tab order. */
 export async function styleTabs(
@@ -21,7 +47,7 @@ export async function styleTabs(
   asked: StyleAsked,
   door: 'mcp' | 'cli',
 ): Promise<StyleDone | StyleRefused> {
-  const change: PageChange = {
+  const change: TabStyleChange = {
     op: 'tab_style',
     ...(asked.theme ? { theme: asked.theme } : {}),
     ...(asked.finish ? { finish: asked.finish } : {}),
@@ -51,19 +77,17 @@ export async function styleTabs(
   // One tab after another: a refusal, or the api failing part way, stops the run, and the tabs before it stay restyled and are named.
   const styled: Styled[] = [];
   for (const tab of targets) {
-    const done = await sendPageChanges(api, siteId, tab.id, { pages: [change] }, door).catch(
-      (err: unknown) => {
-        if (styled.length === 0) throw err;
-        return { ok: false as const, ...PART_WAY };
-      },
-    );
+    const done = await styleTab(api, siteId, tab.id, change, door).catch((err: unknown) => {
+      if (styled.length === 0) throw err;
+      return { ok: false as const, ...PART_WAY };
+    });
     if (!done.ok) {
       const before = styled.length
         ? ` Restyled before it: ${styled.map((s) => `"${s.name}"`).join(', ')}.`
         : '';
       return { ok: false, code: done.code, message: `Tab "${tab.name}": ${done.message}${before}` };
     }
-    styled.push({ tabId: tab.id, name: tab.name, rev: done.tab.rev });
+    styled.push({ tabId: tab.id, name: tab.name, rev: done.rev });
   }
   return {
     ok: true,

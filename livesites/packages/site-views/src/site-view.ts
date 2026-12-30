@@ -33,6 +33,7 @@ import {
   extractContent,
   variantsOf,
 } from '@livesites/templates/site';
+import { plural } from '@liveworkspace/document-views/text';
 import { estimateTokens } from './budget';
 
 /** The publish state as the view prints it: the panel's status, or why there is none. */
@@ -290,10 +291,15 @@ export function siteView(site: Site, options: SiteViewOptions): SiteViewAnswer {
   return { text: fit(wholeSite(site, options, false), options.budget, more) };
 }
 
-/** What a tab with no site says, with the ways to start one. */
-export function noSiteView(templates: readonly { id: string; name: string }[]): string {
+/** What a tab with no site says, with the ways to start one, and the drawn elements it still holds (`older`). */
+export function noSiteView(templates: readonly { id: string; name: string }[], older = 0): string {
   return [
     'This tab has no site yet.',
+    ...(older > 0
+      ? [
+          `It still stores ${plural(older, 'drawn element', 'drawn elements')} from before a site was made of pages and sections: kept as they were, never on the site you start, and read with read_site format "json" (livesites tab view --raw).`,
+        ]
+      : []),
     `Start one with change_site { "op": "start", "template": <id> } (or "blank": true, or "describe": <words>). Templates: ${templates.map((t) => `${t.id} (${t.name})`).join(', ')}.`,
   ].join('\n');
 }

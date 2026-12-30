@@ -1,5 +1,5 @@
-// `pull <site> [--to <dir>] [--svg]` (docs/specs/015-api/blueprints/cli.md "Pull and push", CLI27): the site and
-// every tab with its revision, written as a pull file, each tab kept as a read copy; `--svg` adds a drawing per tab.
+// `pull <site> [--to <dir>] [--svg]` (docs/specs/015-api/blueprints/cli.md "Pull", CLI27): the site and
+// every tab with its revision, written as a pull file; `--svg` adds a drawing per tab.
 
 import { resolveSite, tabPath, type VerbContext } from '@livesites/agent-verbs';
 import { SITE_ENVELOPE_KIND, SITE_SCHEMA_VERSION } from '@livesites/design';
@@ -41,29 +41,18 @@ async function pullPath(io: CliIo, dir: string, siteItem: { id: string; name: st
   return { path, slug: own, there: mine };
 }
 
-// A pull never drops edits not yet pushed (CLI27a): the file there, changed since its pull, is refused unless
-// `--force` says to drop them. The hint names `push` only when push would send something: a file whose only changes
-// are ones push never sends (a tab's name, theme or background, a tab gone, CLI28) named `push`, which answered
-// "nothing to push" and left the pull refused until `--force`.
-async function refuseUnpushed(path: string, file: PullFile | null, input: PullInput) {
+// A pull never drops edits made to the file since its pull (CLI27a): the file there, changed here, is refused unless
+// `--force` says to drop them. Nothing sends them back: a site is changed with `site change`.
+async function refuseChanged(path: string, file: PullFile | null, input: PullInput) {
   if (!file || input.force) return;
   const hashes: Record<string, { hash: string; settingsHash: string }> = {};
   for (const tab of file.site.tabs) hashes[tab.id] = await tabHashes(tab);
   if (!isLocallyChanged(file, hashes)) return;
-  const recorded = file.livesitesSync.tabs;
-  const pushable = Object.entries(hashes).some(
-    ([id, h]) => recorded[id] === undefined || h.hash !== recorded[id].hash,
-  );
-  const drop = `livesites pull ${JSON.stringify(input.site)} --force`;
   throw new CliError({
     exit: EXIT.rejected,
-    code: 'unpushed_changes',
-    message: pushable
-      ? `${path} changed here and is not pushed; not overwritten`
-      : `${path} changed here (a tab's name, theme or background, or a tab removed), which push does not send; not overwritten`,
-    hint: pushable
-      ? `send it: livesites push ${path}, or drop it: ${drop}`
-      : `drop those changes: ${drop}`,
+    code: 'changed_here',
+    message: `${path} was changed here since it was pulled; not overwritten`,
+    hint: `drop those changes: livesites pull ${JSON.stringify(input.site)} --force`,
   });
 }
 
@@ -78,7 +67,7 @@ export async function pullSite(
   const dir = input.to ?? io.cwd;
   await io.files.mkdir(dir);
   const { path, slug, there } = await pullPath(io, dir, siteItem);
-  await refuseUnpushed(path, there, input);
+  await refuseChanged(path, there, input);
   const file: PullFile = {
     kind: SITE_ENVELOPE_KIND,
     schemaVersion: SITE_SCHEMA_VERSION,

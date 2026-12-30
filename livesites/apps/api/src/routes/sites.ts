@@ -46,7 +46,7 @@ import { handleSiteSharedTabs } from './site-shared-tabs-route';
 import { relaySiteRename } from '../room-client';
 import { handleSiteRoomRoutes } from './site-room-routes';
 import { handleSiteSubresources } from './site-subresource-routes';
-import { compileSeededTabs } from './site-seed';
+import { seededTabsOf } from './site-seed';
 import type { SiteDTO } from '../types';
 import { notifyMilestone } from '../email/notifications';
 import { initSite, readSiteMeta, readSiteTabs, renameSite } from '../site-room/site-content';
@@ -218,7 +218,7 @@ function createRequestOf(body: Record<string, unknown>): ItemCreateRequest | Res
 }
 
 // The intent a create's seeded tabs supply when its first tab is given as a template (site-seed.ts), read without
-// compiling it.
+// making it.
 function seededIntentOf(tabs: unknown): CreationIntent | null {
   if (!Array.isArray(tabs)) return null;
   const first: unknown = tabs[0];
@@ -294,11 +294,15 @@ export async function handleSiteRequest(ctx: SiteRouteContext): Promise<Response
       // invalid, before anything is written.
       const dates = siteDates(body, Date.now());
       if (!dates.ok) return badRequest('invalid design dates');
-      // Seeded tabs given as a template are compiled first (docs/specs/015-api/api.md);
-      // with no intent given, the first compiled tab supplies it, as the MCP derives it.
+      // Seeded tabs given as a template are made first (docs/specs/015-api/api.md);
+      // with no intent given, the first tab made supplies it, as the MCP derives it.
       let derivedIntent: CreationIntent | null = null;
       if (Array.isArray(body.tabs)) {
-        const seed = compileSeededTabs(body.tabs, body.id);
+        const seed = seededTabsOf(
+          body.tabs,
+          body.id,
+          ctx.token !== null && ctx.token !== undefined,
+        );
         if ('refusal' in seed) return json(seed.refusal.body, { status: seed.refusal.status });
         body.tabs = seed.tabs as Tab[];
         derivedIntent = seed.intent;

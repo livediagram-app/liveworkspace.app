@@ -2,8 +2,7 @@
 // its tools as verbs, their schemas, and the texts it serves with them.
 export * from './schema';
 export * from './output-schema';
-export * from './pages-schema';
-export * from './components-schema';
+export * from './server-instructions';
 export * from '@liveworkspace/agent-verbs/mcp/image-schema';
 export * from './archive-tools';
 export * from './tab-folder-tools';

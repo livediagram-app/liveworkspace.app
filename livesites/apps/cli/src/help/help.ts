@@ -2,7 +2,7 @@
 // within its token budget.
 
 import { appGuidePage } from '@liveworkspace/cli-kit/suite';
-import { COMMAND_ALIASES, RESOURCES, verbsOf, type Verb } from '@livesites/agent-verbs';
+import { RESOURCES, verbsOf, type Verb } from '@livesites/agent-verbs';
 import { fieldsOf, flagOf, keyOf, restName } from '@liveworkspace/cli-kit/fields';
 
 export const HELP_TOP_MAX_TOKENS = 520;
@@ -20,18 +20,16 @@ const GROUPED_ROWS = [
     summary: 'block until, or stream, comments and changes',
   },
   {
-    words: ['pull', 'push'],
+    words: ['pull', 'export'],
     after: 'presence',
-    summary: 'one site to a file and back; export --all',
+    summary: 'one site to a file; every site to files',
   },
 ] as const;
 const NAMED_ONLY = [
   'rule',
-  'page',
   'template',
   'icon',
   'image',
-  'schema',
   'guide',
   'skill',
   'api',
@@ -40,12 +38,6 @@ const NAMED_ONLY = [
 ] as const;
 
 const isNamedOnly = (word: string) => NAMED_ONLY.some((n) => n === word);
-
-// A verb's word, with the command word that names it directly: `apply (edit)`.
-const verbWithAlias = (v: Verb) => {
-  const alias = Object.entries(COMMAND_ALIASES).find(([, id]) => id === v.id)?.[0];
-  return alias ? `${verbWord(v)} (${alias})` : verbWord(v);
-};
 
 export function topHelp(): string {
   const label = (r: (typeof RESOURCES)[number]) => `${r.name}${r.alias ? ` (${r.alias})` : ''}`;
@@ -61,7 +53,7 @@ export function topHelp(): string {
     'Usage: livesites <resource> <verb> [args] [flags]',
     '',
     ...rows.flatMap((r) => [
-      `  ${pad(label(r))}${verbsOf(r.name).map(verbWithAlias).join(', ')}`,
+      `  ${pad(label(r))}${verbsOf(r.name).map(verbWord).join(', ')}`,
       ...GROUPED_ROWS.filter((g) => g.after === r.name).map(
         (g) => `  ${pad(groupLabel(g))}${g.summary}`,
       ),
@@ -74,9 +66,8 @@ export function topHelp(): string {
     '',
     'Start',
     '  livesites site ls bakery           find a site',
-    '  livesites page ls "Bakery"         its pages, each with its device and refs',
-    '  livesites tab lint "Bakery"        text that does not fit where it is drawn',
-    '  livesites guide edit               change a tab with edit operations',
+    '  livesites site outline "Bakery"    its pages, sections and theme, each with its id',
+    '  livesites guide edit               change its pages and sections with site change',
     '',
     'Sign in: auth login, or LIVEWORKSPACE_TOKEN. Never prompts.',
     'More: livesites <resource> --help, livesites guide <topic>',

@@ -1,20 +1,22 @@
 // The component library over REST (docs/specs/009-elements/components.md "Sharing, collaboration and storage";
 // docs/specs/015-api/api.md):
-//   GET   /api/sites/<id>/components                 the mains the caller may see
-//   PUT   /api/sites/<id>/components/<componentId>   make (or replace) one main
-//   PATCH /api/sites/<id>/components/<componentId>   change one main, element by element
-// Writes need an edit grant (a tab-scoped Editor too, on a new main or one only its own tab draws); API tokens may write here, as
-// agents patch mains. Each stored write is announced to the room as a `component` system op, and a token's write is
-// queued for the site's rules that hear Agent Made Changes (site-room/automations/component-events.ts).
+//   GET /api/sites/<id>/components                 the mains the caller may see
+//   PUT /api/sites/<id>/components/<componentId>   make (or replace) one main
+// A write needs an edit grant (a tab-scoped Editor too, on a new main or one only its own tab draws) and an editor: a
+// component is made of drawn elements, so an API token's is refused in words that point to change_site
+// (docs/specs/024-agents/site-for-agents.md "No drawn elements"), as is a PATCH, which only agents sent. Each stored
+// write is announced to the room as a `component` system op.
 
 import {
-  applyComponentPatch,
   componentWithinBytes,
-  isValidComponentPatch,
   isValidCanvasComponent,
   type CanvasComponent,
 } from '@livesites/design';
-import type { ComponentResponse, ComponentsResponse } from '@livesites/api-schema';
+import {
+  NO_ELEMENT_COMPONENTS_WORDS,
+  type ComponentResponse,
+  type ComponentsResponse,
+} from '@livesites/api-schema';
 import { redactCommentAuthorIds } from '../comments';
 import { mainsForReader } from '../component-redact';
 import { readSiteMeta, type SiteMeta } from '../site-room/site-content';
@@ -25,12 +27,12 @@ import {
   putComponent,
   readComponentRow,
   readComponents,
-  swapComponent,
   touchSiteSaved,
 } from '../db/components';
 import {
   badRequest,
   conflict,
+  elementsRetired,
   forbidden,
   json,
   missingAuth,
@@ -38,8 +40,6 @@ import {
   payloadTooLarge,
 } from '../responses';
 import { relayComponent } from '../room-client';
-import { queueComponentAgentChanged } from '../site-room/automations/component-events';
-import { authorOf } from './changesets';
 import {
   COMMUNITY_CONTENT,
   gateEdit,
@@ -51,9 +51,6 @@ import {
   type SiteAccess,
   type SiteRouteContext,
 } from './context';
-
-// A patch's read-modify-write, retried when another write landed between its read and its swap.
-const PATCH_ATTEMPTS = 3;
 
 /** Null when the path is not a component route. */
 export async function handleComponentRoutes(ctx: SiteRouteContext): Promise<Response | null> {
@@ -82,8 +79,12 @@ export async function handleComponentRoutes(ctx: SiteRouteContext): Promise<Resp
   if (!(await gateEdit(ctx, id, meta.ownerId, meta.teamId, grant?.tabScope ?? undefined))) {
     return forbidden();
   }
+  if (patch || ctx.token) {
+    console.info('[components] elements-retired', { siteId: id, method: request.method });
+    return elementsRetired(NO_ELEMENT_COMPONENTS_WORDS);
+  }
   const writer: Writer = { siteId: id, componentId: segments[4]!, meta, owner, grant: grant! };
-  return put ? handlePut(ctx, writer) : handlePatch(ctx, writer);
+  return handlePut(ctx, writer);
 }
 
 type Writer = {
@@ -136,28 +137,6 @@ async function handlePut(ctx: SiteRouteContext, w: Writer): Promise<Response> {
   return answerStored(ctx, w, main);
 }
 
-async function handlePatch(ctx: SiteRouteContext, w: Writer): Promise<Response> {
-  const read = await readBody(ctx);
-  if (read instanceof Response) return read;
-  if (!isValidComponentPatch(read)) return badRequest('invalid patch');
-  // A main its own tab draws, and no other tab, is the only kind a tab-scoped Editor changes; any other reads as
-  // missing to it, so the answer never hands it a main it cannot see.
-  if (await outOfScope(ctx, w)) return notFound();
-  for (let attempt = 0; attempt < PATCH_ATTEMPTS; attempt += 1) {
-    const stored = await readComponentRow(ctx.env, w.componentId);
-    if (!stored) return notFound();
-    const next = applyComponentPatch(stored.main, read, stampAfter(stored.main));
-    if (!isValidCanvasComponent(next)) return badRequest('invalid component');
-    if (!componentWithinBytes(next)) return payloadTooLarge();
-    if (await swapComponent(ctx.env, next, stored.data)) return answerStored(ctx, w, next);
-  }
-  console.warn('[components] patch-contended', {
-    siteId: w.siteId,
-    componentId: w.componentId,
-  });
-  return conflict('component_busy');
-}
-
 // After a stored write: the site's last save moves (its preview, Drive file and listing follow), the room hears the
 // main with the tabs that use it, and the writer gets it back as stored.
 async function answerStored(
@@ -166,12 +145,6 @@ async function answerStored(
   main: CanvasComponent,
 ): Promise<Response> {
   await touchSiteSaved(ctx.env, w.siteId, Date.now());
-  // Agent Made Changes for a token's write (docs/specs/013-workspace/automations.md).
-  await queueComponentAgentChanged(ctx.env, {
-    main,
-    author: () => authorOf(ctx, w.owner),
-    token: ctx.token ? { name: ctx.token.name ?? null } : null,
-  });
   const tabIds = await componentTabIds(ctx.env, main.id);
   // Comment author ids never reach the room (as opForTheWire strips them from every other op).
   const wire = { ...main, elements: redactCommentAuthorIds(main.elements, null) };

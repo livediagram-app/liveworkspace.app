@@ -17,6 +17,7 @@ import {
   pagesOf,
   renderElementsToSvg,
   renderPageToSvg,
+  resolvePage,
   type Tab,
 } from '@livesites/design';
 // Static-import icon resolver (bundle size is fine in a Worker) so icon
@@ -33,7 +34,6 @@ import {
 import { imageRefIds } from '@liveworkspace/api-kit/image-refs';
 import { redactTabForCommunity } from '@liveworkspace/community/app';
 import { readComponentsById } from './db/components';
-import { resolvePage } from '@livesites/edit-operations';
 import { setConceptDrawer, siteThumbnailSvg, type Site } from '@livesites/design/site';
 import { drawConcept } from '@livesites/design/concept-draw';
 import { pictureAddresses } from '@livesites/site-build';

@@ -8,12 +8,15 @@ describe('siteWords', () => {
   const words = siteWords(site);
 
   it('gives every page its title and its sections’ text, in order', () => {
-    const pages = words.split('\n\n');
-    expect(pages).toHaveLength(site.pages.length);
-    pages.forEach((page, i) => expect(page.split('\n')[0]).toBe(site.pages[i]!.title));
+    let at = -1;
+    for (const { title } of site.pages) {
+      const next = words.indexOf(`${title}\n`, at + 1);
+      expect(next, title).toBeGreaterThan(at);
+      at = next;
+    }
     const first = sectionsOf(site, site.pages[0]!.id)[0]!;
     const text = [...walkNodes(first.root)].find((n) => n.props.text)!.props.text!;
-    expect(pages[0]).toContain(text);
+    expect(words.indexOf(text)).toBeGreaterThan(0);
   });
 
   it('carries no ids', () => {

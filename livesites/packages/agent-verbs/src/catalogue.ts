@@ -26,24 +26,20 @@ import {
   telemetryOn,
   exportAll,
   pull,
-  push,
   tabRender,
   waitFor,
   watch,
 } from './verbs/local';
-import { iconSearch, schemaView, templateLs, templateView } from './verbs/catalogues';
+import { iconSearch, templateLs, templateView } from './verbs/catalogues';
 import { imageAdd, imageGet, imageLs, imageRm } from './verbs/image';
-import { changesetApply, elementVerbs, tabDiff } from './verbs/edit';
 import { siteCreate, siteRename, siteRestore, siteRm, siteShare } from './verbs/lifecycle';
 import { siteArchive, siteUnarchive } from './verbs/archive';
-import { tabLint, tabLs, tabView } from './verbs/tab';
+import { tabLs, tabView } from './verbs/tab';
 import { tabStyle } from './verbs/tab-style';
-import { pagesVerbs } from './verbs/pages';
 import { siteModelVerbs } from './verbs/site-model';
 import { workbenchOpen, workbenchPair } from './verbs/workbench';
 import { folderCreate, folderLs } from './verbs/folder';
 import { ruleVerbs } from './rules';
-import { componentVerbs } from './verbs/component';
 
 export const VERBS: readonly Verb[] = [
   siteLs,
@@ -58,14 +54,8 @@ export const VERBS: readonly Verb[] = [
   ...siteModelVerbs,
   tabLs,
   tabView,
-  tabLint,
   tabRender,
-  tabDiff,
   tabStyle,
-  ...elementVerbs,
-  ...componentVerbs,
-  ...pagesVerbs,
-  changesetApply,
   changesetLs,
   changesetShow,
   changesetRevert,
@@ -85,7 +75,6 @@ export const VERBS: readonly Verb[] = [
   imageAdd,
   imageRm,
   imageGet,
-  schemaView,
   guide,
   skillPrint,
   skillInstall,
@@ -98,7 +87,6 @@ export const VERBS: readonly Verb[] = [
   waitFor,
   watch,
   pull,
-  push,
   exportAll,
   workbenchOpen,
   workbenchPair,
@@ -113,10 +101,7 @@ export const RESOURCES: readonly { name: string; alias?: string; summary: string
     summary: 'Sites: find, read, change, publish, create, share and remove them',
   },
   { name: 'folder', summary: 'Folders: their paths and ids, and a new one' },
-  { name: 'tab', summary: 'Tabs: their views, their lint, and what changed' },
-  { name: 'element', alias: 'el', summary: 'Elements: one edit operation a call' },
-  { name: 'component', summary: 'Components: list, make and change mains' },
-  { name: 'page', summary: 'Pages: the pages of a site' },
+  { name: 'tab', summary: 'Tabs: their views, a picture and their style' },
   { name: 'changeset', summary: 'Changesets: what changed, by whom, and undoing one' },
   { name: 'comment', summary: 'Comment threads' },
   { name: 'presence', summary: 'What the agent is doing, shown on a tab' },
@@ -125,49 +110,73 @@ export const RESOURCES: readonly { name: string; alias?: string; summary: string
     name: 'workbench',
     summary: 'Workbenches: open a site in a developer tool, pair one',
   },
-  { name: 'template', summary: 'Templates: the library, and one as an outline' },
-  { name: 'icon', summary: 'Icons: find one for iconId=' },
-  { name: 'image', summary: 'Images: the gallery imageId= takes; save one to a file' },
+  { name: 'template', summary: 'Templates: the library, and one as a site view' },
+  { name: 'icon', summary: 'Icons: find one for an item' },
+  { name: 'image', summary: 'Images: the gallery a site shows pictures from; save one to a file' },
   { name: 'skill', summary: 'The agent skill file' },
   { name: 'auth', summary: 'Credentials' },
   { name: 'telemetry', summary: 'The usage count: on or off' },
 ];
 
 // Top-level commands that are verbs without a resource word.
-export const TOP_LEVEL = ['guide', 'api', 'wait', 'watch', 'pull', 'push', 'export'] as const;
+export const TOP_LEVEL = ['guide', 'api', 'wait', 'watch', 'pull', 'export'] as const;
 
 // `doc` is the fork's word for a site, kept so habits from the other apps' CLIs still work.
 export const RESOURCE_ALIASES: Readonly<Record<string, string>> = {
   doc: 'site',
-  el: 'element',
 };
 
-// The verbs a site no longer has (docs/specs/015-api/cli.md "One tab"): a site has one page tree in one tab, so no
-// command makes, renames, files or deletes a tab. Run anyway, each is refused in these words, never "unknown verb".
+// What the CLI no longer has, by verb, resource or command word: a site has one page tree in one tab
+// (docs/specs/015-api/cli.md "One tab"), made of pages and sections, never of drawn elements ("No drawn elements"). Run
+// anyway, each is refused in these words, never "unknown verb".
+type Retired = { message: string; hint: string };
 const ONE_TAB = 'A livesites site has one page tree in one tab';
-export const RETIRED_VERBS: Readonly<Record<string, { message: string; hint: string }>> = {
+const CHANGE_HINT = 'livesites site change --help';
+const NO_ELEMENTS: Retired = {
+  message:
+    'A livesites site is made of pages and sections, not drawn elements; change it with livesites site change instead.',
+  hint: CHANGE_HINT,
+};
+const NO_ELEMENT_VIEW: Retired = {
+  message:
+    'A livesites site is made of pages and sections, not drawn elements; read it with livesites site outline instead.',
+  hint: 'livesites site outline --help',
+};
+export const RETIRED_VERBS: Readonly<Record<string, Retired>> = {
   'tab.add': {
-    message: `${ONE_TAB}; add a page with livesites page set instead.`,
-    hint: 'livesites page --help',
+    message: `${ONE_TAB}; add a page with livesites site change instead.`,
+    hint: CHANGE_HINT,
   },
   'tab.rename': {
     message: `${ONE_TAB}, so a tab is never renamed on its own; rename the site with livesites site rename.`,
     hint: 'livesites site rename <site> <name>',
   },
   'tab.rm': {
-    message: `${ONE_TAB}, so a tab is never deleted on its own; delete a page with livesites page set, or the site with livesites site rm.`,
-    hint: 'livesites page --help',
+    message: `${ONE_TAB}, so a tab is never deleted on its own; delete a page with livesites site change, or the site with livesites site rm.`,
+    hint: CHANGE_HINT,
   },
   'tab.folder': {
     message: `${ONE_TAB}, so it has no tab folders to change.`,
     hint: 'livesites tab --help',
   },
-};
-
-// Command words that name one verb directly.
-export const COMMAND_ALIASES: Readonly<Record<string, string>> = {
-  edit: 'changeset.apply',
-  schema: 'schema.view',
+  'tab.lint': NO_ELEMENT_VIEW,
+  'tab.diff': NO_ELEMENT_VIEW,
+  'changeset.apply': NO_ELEMENTS,
+  edit: NO_ELEMENTS,
+  push: NO_ELEMENTS,
+  element: NO_ELEMENTS,
+  el: NO_ELEMENTS,
+  schema: NO_ELEMENTS,
+  page: {
+    message:
+      'A livesites site no longer has wireframe pages; its own pages are changed with livesites site change.',
+    hint: CHANGE_HINT,
+  },
+  component: {
+    message:
+      'A livesites site no longer has components made of elements; change its sections with livesites site change.',
+    hint: CHANGE_HINT,
+  },
 };
 
 export function verbById(id: string): Verb | undefined {

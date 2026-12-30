@@ -1,12 +1,13 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { sentJson } from '@liveworkspace/vitest-config/sent-request';
-import { CHANGESET_MAX_OPERATIONS, ONE_TAB_ERROR, ONE_TAB_WORDS } from '@livesites/api-schema';
-import { elementFingerprint, type Element } from '@livesites/design';
+import { NO_ELEMENTS_WORDS } from '@livesites/api-schema';
+import type { Element } from '@livesites/design';
 import { testShareLink } from '../test-sqlite-d1';
 import { sqliteD1, type SqliteD1 } from '../test-sqlite-d1';
 import { captureTelemetry, TELEMETRY_ON } from '@liveworkspace/telemetry/testing';
 import type { Env } from '../types';
 import { makeTestRouteContext } from './test-route-context';
+import { recordChangeset } from '../changesets/test-changeset';
 import { refreshAfterRead } from './changesets';
 import { handleSites } from './sites';
 import { resetProfiles, seedProfile } from '../test-profiles';
@@ -15,7 +16,7 @@ vi.mock('../accounts/profiles', async () =>
 );
 
 // The changeset routes end to end on real SQLite (docs/specs/024-agents/agent-changesets.md; blueprint
-// "Testing"): submit, list, one, revert, with a recording room.
+// "Testing"): the refused submit, list, one, revert, with a recording room.
 
 const OWNER = 'user_owner';
 const box = (id: string, label = id, x = 0): Element => ({
@@ -93,11 +94,6 @@ async function setUp(
   return { db, room: r };
 }
 
-// The site with its tab gone, as a fork-era design emptied by hand: the one case a replace still makes a tab.
-const emptied = (db: SqliteD1) => {
-  db.sql.prepare("DELETE FROM site_tabs WHERE tab_id = 't1'").run();
-  db.sql.prepare("DELETE FROM tabs WHERE id = 't1'").run();
-};
 const submit = (db: SqliteD1, body: unknown, who: Who = { token: true }, query = '') =>
   call(db, 'POST', `/api/sites/D/tabs/t1/changesets${query}`, body, who);
 const stored = (db: SqliteD1, tab = 't1') =>
@@ -106,6 +102,12 @@ const stored = (db: SqliteD1, tab = 't1') =>
       elements?: Element[];
     }
   ).elements ?? [];
+// The changesets an agent's element edits left before livesites dropped its canvas.
+const drop = (db: SqliteD1) => recordChangeset(db.env, (els) => els.filter((e) => e.id !== 'b'));
+const relabel = (db: SqliteD1, label: string, tokenId: string | null = 'tok_1', id = 'a') =>
+  recordChangeset(db.env, (els) => els.map((e) => (e.id === id ? { ...e, label } : e)), {
+    tokenId,
+  });
 const records = (db: SqliteD1) =>
   db.sql.prepare('SELECT * FROM agent_changesets ORDER BY rev').all() as Record<string, unknown>[];
 // The Agent events posted to the telemetry service since setUp.
@@ -123,343 +125,37 @@ const quiet = () => {
 };
 
 describe('submitting a changeset', () => {
-  it('applies, records the token and the author, relays, logs and counts', async () => {
+  it('is refused in words that point to change_site, whatever it holds, writing nothing', async () => {
     quiet();
     const { db, room: r } = await setUp();
-    const res = await submit(
-      db,
-      {
-        operations: [{ op: 'set', target: 'a', fields: { label: 'Sign in' } }],
-        summary: '  rename a  ',
-      },
-      { token: true, headers: { 'X-Livesites-Client': 'mcp' } },
-    );
-    expect(res.status).toBe(200);
-    const body = await res.json<{
-      changeset: { id: string; rev: number; previousRev: number };
-      text: string;
-      warnings: string[];
-    }>();
-    expect(body.changeset).toMatchObject({ rev: 2, previousRev: 1, rebasedOver: 0 });
-    expect(body.warnings).toContain('no_base');
-    expect(body.text).toContain(body.changeset.id);
-    expect(stored(db).find((e) => e.id === 'a')).toMatchObject({ label: 'Sign in' });
-    expect(records(db)[0]).toMatchObject({
-      token_id: 'tok_1',
-      author_id: OWNER,
-      author_name: 'Webber',
-      author_color: '#123456',
-      summary: 'rename a',
-      changed: 1,
-    });
-    const relay = r.calls.find((c) => c.url.endsWith('/mutation'))!.body as {
-      op: Record<string, unknown>;
-    };
-    expect(relay.op).toMatchObject({
-      kind: 'changeset',
-      id: body.changeset.id,
-      rev: 2,
-      prevRev: null,
-      author: { name: 'Webber', color: '#123456' },
-      summary: 'rename a',
-      counts: { added: 0, changed: 1, removed: 0 },
-    });
-    expect(relay.op.agentKey).toMatch(/^[0-9a-f]{12}$/);
-    expect(console.info).toHaveBeenCalledWith(
-      '[changeset] applied',
-      expect.objectContaining({ siteId: 'D', rev: 2, agent: true }),
-    );
-    await settled();
-    expect(events()).toContainEqual({ action: 'Applied', type: 'Mcp' });
-  });
-
-  it("records no token for a person's session, and holds nothing against them", async () => {
-    quiet();
-    const { db } = await setUp([{ elementIds: ['a'], name: 'Bea', color: '#f00', mine: false }]);
-    const res = await submit(db, { operations: [{ op: 'rm', target: 'a' }] }, {});
-    expect(res.status).toBe(200);
-    expect(records(db)[0]).toMatchObject({ token_id: null, removed: 1 });
-  });
-
-  // A site has one tab (docs/specs/024-agents/agent-changesets.md "One tab, one changeset").
-  it('refuses a replace on a new tab id of a site that has its tab, in words, writing nothing', async () => {
-    quiet();
-    const { db } = await setUp();
-    const res = await call(
-      db,
-      'POST',
-      '/api/sites/D/tabs/t2/changesets',
-      { replace: { elements: [], name: 'Detail' } },
-      { token: true },
-    );
-    expect(res.status).toBe(409);
-    expect(await res.json()).toEqual({ error: ONE_TAB_ERROR, message: ONE_TAB_WORDS });
-    expect(db.sql.prepare("SELECT id FROM tabs WHERE id = 't2'").get()).toBeUndefined();
-    expect(records(db)).toEqual([]);
-  });
-
-  it('creates the tab with a replace on a site that has none', async () => {
-    quiet();
-    const { db, room: r } = await setUp();
-    emptied(db);
-    const res = await call(
-      db,
-      'POST',
-      '/api/sites/D/tabs/t2/changesets',
-      { replace: { elements: [], name: 'Detail' } },
-      { token: true },
-    );
-    expect(res.status).toBe(200);
-    expect(db.sql.prepare("SELECT name, rev FROM tabs WHERE id = 't2'").get()).toEqual({
-      name: 'Detail',
-      rev: 1,
-    });
-    expect(records(db)[0]).toMatchObject({ created_tab: 1, rev: 1 });
-    const relay = r.calls.find((c) => c.url.endsWith('/mutation'))!.body as {
-      op: { tab?: { name: string } };
-    };
-    expect(relay.op.tab).toMatchObject({ name: 'Detail' });
-  });
-
-  // A tab-scoped grant never makes a tab (docs/specs/013-workspace/tab-scoped-share-links.md): its tab deleted
-  // reads as missing, so a `replace` cannot bring it back.
-  it("never recreates a tab-scoped grant's deleted tab", async () => {
-    quiet();
-    const { db } = await setUp();
-    db.sql.prepare("DELETE FROM tabs WHERE id = 't1'").run();
-    const res = await handleSites(
-      makeTestRouteContext('POST', '/api/sites/D/tabs/t1/changesets', {
-        env: db.env,
-        owner: 'user_v',
-        accountUserId: 'user_v',
-        verifiedUserId: 'user_v',
-        grant: {
-          item: 'D',
-          level: 'edit',
-          tab: 't1',
-          sub: 'user_v',
-          team: null,
-          exp: 2_000_000_000,
-          shareCode: 'code1',
-          token: 'g',
-        },
-        body: { replace: { elements: [box('a')], name: 'Back again' } },
-        waitUntil: (p) => void pending.push(p),
-      }),
-    );
-    expect(res.status).toBe(404);
-    expect(db.sql.prepare("SELECT id FROM tabs WHERE id = 't1'").get()).toBeUndefined();
-    expect(records(db)).toEqual([]);
-  });
-
-  it('writes nothing on any refusal, and says why', async () => {
-    quiet();
-    const { db, room: r } = await setUp();
-    const before = stored(db);
-    const refusals = [
-      [
-        { operations: [{ op: 'set', target: 'nope', fields: { label: 'x' } }] },
-        422,
-        'target_not_found',
-      ],
-      [{ operations: [{ op: 'paint', target: 'a' }] }, 400, 'unknown_operation'],
-      [{ operations: 'set a label="x' }, 400, 'parse_error'],
-      [{ operations: 'set nope label=x' }, 422, 'target_not_found'],
-      [{ operations: 7 }, 400, 'invalid_body'],
-      [{ operations: [], replace: { elements: [] } }, 400, 'invalid_body'],
-      [
-        {
-          operations: [{ op: 'set', target: 'a', fields: { label: 'x' } }],
-          summary: 'x'.repeat(81),
-        },
-        422,
-        'invalid_value',
-      ],
-      [
-        { operations: [{ op: 'set', target: 'a', fields: {} }], base: { rev: 99 } },
-        400,
-        'invalid_base',
-      ],
-      [
-        { operations: [{ op: 'set', target: 'a', fields: {} }], strict: true },
-        400,
-        'strict_needs_base',
-      ],
-      [
-        {
-          operations: Array.from({ length: CHANGESET_MAX_OPERATIONS + 1 }, () => ({
-            op: 'rm',
-            target: 'a',
-          })),
-        },
-        413,
-        'too_large',
-      ],
-    ] as const;
-    for (const [body, status, error] of refusals) {
-      const res = await submit(db, body);
-      expect(res.status, error).toBe(status);
-      expect(await res.json(), error).toMatchObject({ error });
-    }
-    expect(stored(db)).toEqual(before);
-    expect(records(db)).toEqual([]);
-    expect(r.calls.some((c) => c.url.endsWith('/mutation'))).toBe(false);
-  });
-
-  it('applies the line form, answering the result lines', async () => {
-    quiet();
-    const { db } = await setUp();
-    const res = await submit(db, { operations: 'set a fill=green\nconnect a -> b label=next' });
-    expect(res.status).toBe(200);
-    const body = await res.json<{
-      text: string;
-      lint: { measures: { boxes: number } } | null;
-    }>();
-    expect(body.text.split('\n').at(-1)).toMatch(
-      /^rev 1→2 · cs_\w+ · lint (clean|\d+ \w+(, \d+ \w+)*) · revert: /,
-    );
-    expect(body.lint).toMatchObject({ measures: { boxes: 2 } });
-    expect(body.text.split('\n').slice(0, 2)).toEqual([
-      '~ a  fill →green · textSize →md',
-      '+ next  a→b "next"',
-    ]);
-    expect(stored(db).find((e) => e.id === 'next')).toMatchObject({
-      type: 'arrow',
-      label: 'next',
-    });
-  });
-
-  it('answers a dry run with the plan only', async () => {
-    quiet();
-    const { db } = await setUp();
-    const res = await submit(
-      db,
+    for (const body of [
       { operations: [{ op: 'rm', target: 'b' }] },
-      { token: true },
-      '?dryRun=1',
-    );
-    expect(res.status).toBe(200);
-    expect(await res.json()).toMatchObject({
-      dryRun: true,
-      changeset: null,
-      text: expect.stringMatching(/dry run · rev 1 · lint clean · nothing written$/),
-      lint: { counts: { error: 0, warning: 0, info: 0 }, measures: { boxes: 1 } },
-    });
+      { operations: 'set a label=A1' },
+      { replace: { elements: [box('x')] } },
+      { replace: { template: 'saas' } },
+      undefined,
+    ]) {
+      const res = await submit(db, body);
+      expect(res.status).toBe(400);
+      expect(await res.json()).toEqual({ error: 'elements_retired', message: NO_ELEMENTS_WORDS });
+    }
+    expect((await submit(db, {}, { token: true }, '?dryRun=1')).status).toBe(400);
+    await settled();
     expect(stored(db).map((e) => e.id)).toEqual(['a', 'b']);
     expect(records(db)).toEqual([]);
+    expect(r.calls).toEqual([]);
+    expect(events()).toEqual([]);
   });
 
-  it('writes nothing for a changeset that changes nothing', async () => {
+  it('stays behind the edit gate: a view link is refused as before, a stranger learns nothing', async () => {
     quiet();
     const { db } = await setUp();
-    const res = await submit(db, {
-      operations: [{ op: 'set', target: 'a', fields: { label: 'a' } }],
-    });
-    expect(await res.json()).toMatchObject({ changeset: null });
-    expect(records(db)).toEqual([]);
-  });
-
-  it('lets an edit share link submit, and refuses a view link', async () => {
-    quiet();
-    const { db } = await setUp();
-    testShareLink(db, 'D', 'EDITCODE', 'edit');
     testShareLink(db, 'D', 'VIEWCODE', 'view');
-    const edit = await submit(
-      db,
-      { operations: [{ op: 'rm', target: 'b' }] },
-      { owner: 'guest-1', headers: { 'X-Share-Code': 'EDITCODE' } },
-    );
-    expect(edit.status).toBe(200);
-    const view = await submit(
-      db,
-      { operations: [{ op: 'rm', target: 'a' }] },
-      { owner: 'guest-2', headers: { 'X-Share-Code': 'VIEWCODE' } },
-    );
+    const view = await submit(db, {}, { owner: 'g', headers: { 'X-Share-Code': 'VIEWCODE' } });
     expect(view.status).toBe(403);
-  });
-});
-
-describe('held elements', () => {
-  it("refuses a token's changeset on an element a person holds, naming them, and writes nothing", async () => {
-    quiet();
-    const { db } = await setUp([
-      { elementIds: ['a', 'x'], name: 'Bea', color: '#f00', mine: false },
-    ]);
-    const res = await submit(db, {
-      operations: [{ op: 'set', target: 'a', fields: { label: 'z' } }],
-    });
-    expect(res.status).toBe(409);
-    expect(await res.json()).toEqual({
-      error: 'elements_held',
-      held: [{ id: 'a', by: { name: 'Bea', color: '#f00' } }],
-    });
-    expect(records(db)).toEqual([]);
-    await settled();
-    expect(events()).toContainEqual({ action: 'Held', type: 'Api' });
-  });
-
-  it("never holds against the agent's owner", async () => {
-    quiet();
-    const { db } = await setUp([
-      { elementIds: ['a'], name: 'Webber', color: '#123456', mine: true },
-    ]);
-    expect((await submit(db, { operations: [{ op: 'rm', target: 'a' }] })).status).toBe(200);
-  });
-
-  it('applies when the room cannot answer, and logs it', async () => {
-    quiet();
-    const { db } = await setUp('down');
-    expect((await submit(db, { operations: [{ op: 'rm', target: 'a' }] })).status).toBe(200);
-    expect(console.warn).toHaveBeenCalledWith(
-      '[changeset] selections-unreachable',
-      expect.objectContaining({ siteId: 'D' }),
-    );
-  });
-});
-
-describe('conflicts', () => {
-  it('rebases over writes that left the targets alone', async () => {
-    quiet();
-    const { db } = await setUp();
-    const a = stored(db).find((e) => e.id === 'a')!;
-    await submit(db, { operations: [{ op: 'set', target: 'b', fields: { label: 'other' } }] }, {});
-    const res = await submit(db, {
-      operations: [{ op: 'set', target: 'a', fields: { label: 'mine' } }],
-      base: { rev: 1, elements: { a: elementFingerprint(a) } },
-    });
-    expect(await res.json()).toMatchObject({ changeset: { rebasedOver: 1 } });
-  });
-
-  it("refuses a target changed since the agent's read, with the element now", async () => {
-    quiet();
-    const { db } = await setUp();
-    const a = stored(db).find((e) => e.id === 'a')!;
-    await submit(db, { operations: [{ op: 'set', target: 'a', fields: { label: 'person' } }] }, {});
-    const res = await submit(db, {
-      operations: [{ op: 'set', target: 'a', fields: { label: 'agent' } }],
-      base: { rev: 1, elements: { a: elementFingerprint(a) } },
-    });
-    expect(res.status).toBe(409);
-    expect(await res.json()).toMatchObject({
-      error: 'changeset_conflict',
-      rev: 2,
-      conflicts: [{ id: 'a', reason: 'changed', now: { label: 'person' } }],
-    });
-    await settled();
-    expect(events()).toContainEqual({ action: 'Conflicted', type: 'Api' });
-  });
-
-  it('answers stale_tab for strict on a moved tab', async () => {
-    quiet();
-    const { db } = await setUp();
-    await submit(db, { operations: [{ op: 'rm', target: 'b' }] }, {});
-    const res = await submit(db, {
-      operations: [{ op: 'rm', target: 'a' }],
-      base: { rev: 1 },
-      strict: true,
-    });
-    expect(res.status).toBe(412);
-    expect(await res.json()).toEqual({ error: 'stale_tab', rev: 2 });
+    expect(await view.json()).not.toMatchObject({ error: 'elements_retired' });
+    const missing = await call(db, 'POST', '/api/sites/nope/tabs/t1/changesets', {});
+    expect(missing.status).toBe(404);
   });
 });
 
@@ -467,10 +163,8 @@ describe('the history and one changeset', () => {
   it('lists newest first, showing the token id to its author only, and reads one with its text', async () => {
     quiet();
     const { db } = await setUp();
-    const first = await (
-      await submit(db, { operations: [{ op: 'rm', target: 'b' }], summary: 'drop b' })
-    ).json<{ changeset: { id: string }; text: string }>();
-    await submit(db, { operations: [{ op: 'set', target: 'a', fields: { label: 'z' } }] });
+    const first = await drop(db);
+    await relabel(db, 'z');
     const mine = await (
       await call(db, 'GET', '/api/sites/D/changesets')
     ).json<{
@@ -478,9 +172,9 @@ describe('the history and one changeset', () => {
     }>();
     expect(mine.changesets).toHaveLength(2);
     expect(mine.changesets[1]).toMatchObject({
-      id: first.changeset.id,
+      id: first.id,
       tokenId: 'tok_1',
-      summary: 'drop b',
+      summary: null,
       agent: true,
     });
     testShareLink(db, 'D', 'VIEWCODE', 'view');
@@ -493,10 +187,10 @@ describe('the history and one changeset', () => {
     expect(theirs.changesets).toHaveLength(1);
     expect(theirs.changesets[0]).not.toHaveProperty('tokenId');
     expect((await call(db, 'GET', '/api/sites/D/changesets?limit=0')).status).toBe(400);
-    const one = await call(db, 'GET', `/api/sites/D/changesets/${first.changeset.id}`);
+    const one = await call(db, 'GET', `/api/sites/D/changesets/${first.id}`);
     expect(await one.json()).toMatchObject({
-      changeset: { id: first.changeset.id },
-      text: first.text,
+      changeset: { id: first.id },
+      text: `changeset ${first.id}`,
     });
   });
 });
@@ -505,31 +199,23 @@ describe('reverting', () => {
   it('applies the inverse as a new changeset by the reverter, and a second revert changes nothing', async () => {
     quiet();
     const { db, room: r } = await setUp();
-    const cs = await (
-      await submit(db, { operations: [{ op: 'rm', target: 'b' }] })
-    ).json<{
-      changeset: { id: string };
-    }>();
-    const res = await call(
-      db,
-      'POST',
-      `/api/sites/D/changesets/${cs.changeset.id}/revert`,
-      undefined,
-      { headers: { 'X-Livesites-Client': 'editor' } },
-    );
+    const cs = await drop(db);
+    const res = await call(db, 'POST', `/api/sites/D/changesets/${cs.id}/revert`, undefined, {
+      headers: { 'X-Livesites-Client': 'editor' },
+    });
     expect(res.status).toBe(200);
     expect(await res.json()).toMatchObject({
       reverted: 1,
       kept: [],
       changeset: { rev: 3 },
-      lint: { measures: { boxes: 2 } },
+      lint: null,
     });
     expect(stored(db).map((e) => e.id)).toEqual(['a', 'b']);
-    expect(records(db)[1]).toMatchObject({ revert_of: cs.changeset.id, token_id: null, added: 1 });
+    expect(records(db)[1]).toMatchObject({ revert_of: cs.id, token_id: null, added: 1 });
     expect(r.calls.filter((c) => c.url.endsWith('/mutation'))).toHaveLength(2);
     await settled();
     expect(events()).toContainEqual({ action: 'Reverted', type: 'Editor' });
-    const again = await call(db, 'POST', `/api/sites/D/changesets/${cs.changeset.id}/revert`);
+    const again = await call(db, 'POST', `/api/sites/D/changesets/${cs.id}/revert`);
     expect(await again.json()).toMatchObject({
       changeset: null,
       reverted: 0,
@@ -540,65 +226,46 @@ describe('reverting', () => {
   it('keeps an element a person changed since', async () => {
     quiet();
     const { db } = await setUp();
-    const cs = await (
-      await submit(db, { operations: [{ op: 'set', target: 'a', fields: { label: 'agent' } }] })
-    ).json<{ changeset: { id: string } }>();
-    await submit(db, { operations: [{ op: 'set', target: 'a', fields: { label: 'person' } }] }, {});
-    const res = await call(db, 'POST', `/api/sites/D/changesets/${cs.changeset.id}/revert`);
+    const cs = await relabel(db, 'agent');
+    await relabel(db, 'person', null);
+    const res = await call(db, 'POST', `/api/sites/D/changesets/${cs.id}/revert`);
     expect(await res.json()).toMatchObject({
       changeset: null,
       kept: [{ id: 'a', reason: 'changed' }],
     });
   });
 
-  it('empties a tab the changeset created and keeps it', async () => {
+  it("refuses a token's revert of an element a person holds, naming them", async () => {
     quiet();
-    const { db } = await setUp();
-    emptied(db);
-    const cs = await (
-      await call(
-        db,
-        'POST',
-        '/api/sites/D/tabs/t2/changesets',
-        { replace: { elements: [box('x')] } },
-        { token: true },
-      )
-    ).json<{ changeset: { id: string } }>();
-    await call(db, 'POST', `/api/sites/D/changesets/${cs.changeset.id}/revert`);
-    expect(stored(db, 't2')).toEqual([]);
+    const { db } = await setUp([{ elementIds: ['b'], name: 'Ana', color: '#f00', mine: false }]);
+    const cs = await relabel(db, 'agent', 'tok_1', 'b');
+    const revert = (token: boolean) =>
+      call(db, 'POST', `/api/sites/D/changesets/${cs.id}/revert`, undefined, { token });
+    const held = await revert(true);
+    expect(held.status).toBe(409);
+    expect(await held.json()).toMatchObject({ error: 'elements_held' });
+    expect((await revert(false)).status).toBe(200);
   });
 
   it('refuses a viewer, answers a link scoped to another tab 404, and 404 for a changeset swept or of another site', async () => {
     quiet();
     const { db } = await setUp();
-    const cs = await (
-      await submit(db, { operations: [{ op: 'rm', target: 'b' }] })
-    ).json<{
-      changeset: { id: string };
-    }>();
+    const cs = await drop(db);
     testShareLink(db, 'D', 'VIEWCODE', 'view');
-    const viewer = await call(
-      db,
-      'POST',
-      `/api/sites/D/changesets/${cs.changeset.id}/revert`,
-      undefined,
-      { owner: 'g', headers: { 'X-Share-Code': 'VIEWCODE' } },
-    );
+    const viewer = await call(db, 'POST', `/api/sites/D/changesets/${cs.id}/revert`, undefined, {
+      owner: 'g',
+      headers: { 'X-Share-Code': 'VIEWCODE' },
+    });
     expect(viewer.status).toBe(403);
     // An Editor link confined to another tab: 404, as a read of that tab (no existence leak).
     testShareLink(db, 'D', 'SCOPED23', 'edit', 'never', 't2');
-    const scoped = await call(
-      db,
-      'POST',
-      `/api/sites/D/changesets/${cs.changeset.id}/revert`,
-      undefined,
-      { owner: 'g', headers: { 'X-Share-Code': 'SCOPED23' } },
-    );
+    const scoped = await call(db, 'POST', `/api/sites/D/changesets/${cs.id}/revert`, undefined, {
+      owner: 'g',
+      headers: { 'X-Share-Code': 'SCOPED23' },
+    });
     expect(scoped.status).toBe(404);
     db.sql.exec('DELETE FROM agent_changesets');
-    expect(
-      (await call(db, 'POST', `/api/sites/D/changesets/${cs.changeset.id}/revert`)).status,
-    ).toBe(404);
+    expect((await call(db, 'POST', `/api/sites/D/changesets/${cs.id}/revert`)).status).toBe(404);
   });
 });
 
@@ -606,14 +273,19 @@ describe('agent presence after a changeset (docs/specs/024-agents/agent-presence
   const presenceCalls = (r: { calls: { url: string; body: unknown }[] }) =>
     r.calls.filter((c) => c.url.includes('/presence'));
 
-  it('refreshes the token’s presence after a write, not after a dry run or a session’s write', async () => {
+  it('refreshes after a token’s revert, not a session’s nor a refused submit', async () => {
     quiet();
     const { db, room: r } = await setUp();
-    await submit(db, { operations: 'set a label=A1' }, { token: true }, '?dryRun=1');
-    await submit(db, { operations: 'set a label=A2' }, { token: false });
+    const first = await relabel(db, 'A1');
+    const second = await relabel(db, 'B1', 'tok_1', 'b');
+    r.calls.splice(0);
+    const revert = (id: string, token: boolean) =>
+      call(db, 'POST', `/api/sites/D/changesets/${id}/revert`, undefined, { token });
+    await submit(db, { operations: 'set a label=A2' });
+    expect((await revert(first.id, false)).status).toBe(200);
     await settled();
     expect(presenceCalls(r)).toEqual([]);
-    await submit(db, { operations: 'set a label=A3' });
+    expect((await revert(second.id, true)).status).toBe(200);
     await settled();
     expect(presenceCalls(r)).toEqual([
       {
@@ -627,28 +299,6 @@ describe('agent presence after a changeset (docs/specs/024-agents/agent-presence
         }),
       },
     ]);
-  });
-
-  it('refreshes after a token’s revert too', async () => {
-    quiet();
-    const { db, room: r } = await setUp();
-    const written = await (
-      await submit(db, { operations: 'set a label=A1' })
-    ).json<{
-      changeset: { id: string };
-    }>();
-    await settled();
-    r.calls.splice(0);
-    const res = await call(
-      db,
-      'POST',
-      `/api/sites/D/changesets/${written.changeset.id}/revert`,
-      undefined,
-      { token: true },
-    );
-    expect(res.status).toBe(200);
-    await settled();
-    expect(presenceCalls(r)).toHaveLength(1);
   });
 });
 
@@ -669,7 +319,7 @@ describe('agent presence after a read (docs/specs/024-agents/agent-presence.md "
     expect(presenceCalls(r)).toEqual([]);
     expect((await read(db)).status).toBe(200);
     // A view read inside the stamp writes nothing more.
-    expect((await read(db, '?view=outline')).status).toBe(200);
+    expect((await read(db, '?view=comments')).status).toBe(200);
     await settled();
     expect(presenceCalls(r)).toEqual([
       {

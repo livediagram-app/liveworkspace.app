@@ -5,7 +5,7 @@ import {
   type ChangesetCounts,
   type ChangesetRoomOp,
 } from '@livesites/api-schema';
-import type { ElementOp, Tab } from '@livesites/design';
+import type { ElementOp } from '@livesites/design';
 
 // The relay payload of one changeset (docs/specs/024-agents/agent-changesets.md "What the room
 // does"). Its element ops ride along when their UTF-8 JSON fits CHANGESET_RELAY_MAX_BYTES; past
@@ -21,7 +21,6 @@ type RoomOpInput = {
   counts: ChangesetCounts;
   elementOps: ElementOp[];
   agentKey?: string;
-  tab?: Omit<Tab, 'elements'>;
   revertOf?: string | null;
 };
 
@@ -41,7 +40,6 @@ export function changesetRoomOp(input: RoomOpInput): ChangesetRoomOp {
     ...(fits
       ? { elementOps: input.elementOps }
       : { refetch: true as const, touched: touchedIds(input.elementOps) }),
-    ...(input.tab ? { tab: input.tab } : {}),
     ...(input.revertOf ? { revertOf: input.revertOf } : {}),
   };
 }
