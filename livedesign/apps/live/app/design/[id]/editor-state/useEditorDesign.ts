@@ -1,3 +1,4 @@
+import type { LoadError } from '@liveworkspace/workbench/lib/share-restriction';
 import { useWorkbenchDesignSession } from '@/components/providers/workbench-session-context';
 import { surfaceFlags, type EditorSurface } from '@liveworkspace/workbench/lib/editor-surface';
 import { useCallback, useMemo, useRef, useState } from 'react';
@@ -188,7 +189,7 @@ export function useEditorDesign(opts: { surface?: EditorSurface } = {}) {
   const [designNotFound, setDesignNotFound] = useState(false);
   // Distinct from designNotFound (a clean 404): the load call itself
   // FAILED (network down / 5xx), which is retryable. Drives ApiErrorPage.
-  const [loadError, setLoadError] = useState(false);
+  const [loadError, setLoadError] = useState<LoadError>(false);
   // Loading screen is the default — every first paint shows the
   // spinner, including SSG output, so users hitting a `?d=` / `?s=`
   // URL never glimpse the empty canvas and assume their data is gone.

@@ -128,7 +128,7 @@ export function useEditorPersistence(
     // A Participant saves too, its own way (participant below).
     isReadOnly: autosaveReadOnly({
       canEdit: canEdit || participant.participating,
-      loadError,
+      loadError: !!loadError,
       projectNotFound,
     }),
     participant: participant.participating,

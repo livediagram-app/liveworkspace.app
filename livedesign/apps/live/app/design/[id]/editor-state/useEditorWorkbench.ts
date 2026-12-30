@@ -33,7 +33,7 @@ export function useEditorWorkbench({
   useWorkbenchMessages({
     workbench,
     hydrated,
-    failed: designNotFound || loadError,
+    failed: designNotFound || !!loadError,
     designId,
     designName,
     tabs,

@@ -192,7 +192,7 @@ export function useEditorShortcuts(
   useWorkbenchMessages({
     workbench,
     hydrated,
-    failed: projectNotFound || loadError,
+    failed: projectNotFound || !!loadError,
     projectId,
     projectName,
     tabs,
