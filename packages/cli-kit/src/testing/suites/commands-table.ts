@@ -1,5 +1,4 @@
 // Every product's command table against its verbs, run by its dispatch/commands-table.test.ts.
-import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import type { Routed } from '../../app/route';
 import type { AnyVerb } from '../../app/verb';
@@ -9,8 +8,8 @@ import { GLOBAL_FLAGS } from '../../globals';
 export function describeCommandsTable(f: {
   /** `dispatch/route`. */
   route: (words: readonly string[]) => Routed<AnyVerb>;
-  /** The product's docs/specs/015-api/cli.md. */
-  spec: URL;
+  /** The text of the product's docs/specs/015-api/cli.md: its test reads it, so a change to the spec alone runs it. */
+  spec: string;
   /** Whether its table also names a switch turned off, `--no-<flag>`. */
   negated?: boolean;
 }): void {
@@ -18,7 +17,7 @@ export function describeCommandsTable(f: {
   // The spec's command table (docs/specs/015-api/cli.md "Commands", blueprint "Testing"): every command it lists
   // routes to a verb, and every flag it names belongs to one of its row's commands.
 
-  const spec = readFileSync(f.spec, 'utf8');
+  const { spec } = f;
   const table = spec.slice(spec.indexOf('## Commands'), spec.indexOf('**Addressing.**'));
 
   // Each backticked command in a row's first cell, with `a|b` alternatives expanded: the words, then the flags.

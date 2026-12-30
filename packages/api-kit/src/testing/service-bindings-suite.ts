@@ -1,6 +1,4 @@
 // The liveworkspace.app services an api Worker calls over its bindings: the suite every product's api runs.
-import { readFileSync } from 'node:fs';
-import { fileURLToPath } from 'node:url';
 import type { MediaClient } from '@liveworkspace/media';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
@@ -11,7 +9,7 @@ export function describeServiceBindings(f: {
     MEDIA_URL?: string;
     MEDIA?: Fetcher;
   }) => Pick<MediaClient, 'get'> | null;
-  /** The api's wrangler.toml. */
+  /** The text of the api's wrangler.toml: its test reads it, so a change to the file alone runs it. */
   wranglerToml: string;
 }): void {
   // The media service over the MEDIA service binding (liveworkspace/docs/specs/006-media/media.md "Over the binding",
@@ -85,7 +83,7 @@ export function describeServiceBindings(f: {
   // Every liveworkspace.app service this api calls by URL is also bound (Work Tracker 1718), in production and in
   // staging, to a Worker that exists in both: the media, Community and telemetry services.
   describe('wrangler.toml', () => {
-    const toml = readFileSync(fileURLToPath(f.wranglerToml), 'utf8');
+    const toml = f.wranglerToml;
     const bound = (table: string) =>
       [
         ...toml.matchAll(
