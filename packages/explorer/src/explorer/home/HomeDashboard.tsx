@@ -272,7 +272,8 @@ export function HomeDashboard({ host = null }: { host?: HomeDashHost | null }) {
   const parts = useMemo(() => {
     // In an editor's panel the open item is This <Kind>'s: Continue would otherwise always offer it.
     const other = (i: { id: string }) => i.id !== openId;
-    const opened = [...recent.items, ...local.filter((i) => i.lastOpenedAt !== null)].filter(other);
+    // Most Used's come with Recent's page, and one edited but never opened has no open to go by.
+    const opened = [...recent.items, ...local].filter((i) => i.lastOpenedAt !== null && other(i));
     const madeShown = made.error ? [] : made.shown.filter(other);
     const used = recent.items.filter((i) => other(i) && (i.useOpens ?? i.useDays ?? 0) > 0);
     return homeDashboard({
@@ -638,10 +639,7 @@ export function HomeDashboard({ host = null }: { host?: HomeDashHost | null }) {
               editing={editing}
               ready={layoutState.ready}
               isDefault={layoutState.isDefault}
-              hint={
-                host?.hint ??
-                'Drag a widget by its grip. Escape leaves without saving.'
-              }
+              hint={host?.hint ?? 'Drag a widget by its grip. Escape leaves without saving.'}
               slot={host?.slot}
               start={host?.start}
               hintShown={inHost}

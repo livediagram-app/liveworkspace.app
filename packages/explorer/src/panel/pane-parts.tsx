@@ -1,8 +1,8 @@
 'use client';
 
 // A row's square icon button, as Offline's and Archived's lists in the Explorer draw it (explorer/ThisBrowser.tsx,
-// explorer/ArchivedThisBrowser.tsx): what is left of the editor panel's pane parts since the panel became a mini
-// dashboard (Work Tracker 1858).
+// explorer/ArchivedThisBrowser.tsx): what is left of the editor panel's pane parts since the panel became a
+// dashboard.
 import type { ReactNode } from 'react';
 import { Tooltip } from '@liveworkspace/ui';
 

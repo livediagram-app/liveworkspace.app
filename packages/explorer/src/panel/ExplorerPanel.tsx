@@ -2,9 +2,9 @@
 
 // The editors' floating Explorer panel (liveworkspace/docs/specs/004-index/one-explorer.md "The editors' panel: Home's
 // dashboard", Work Tracker 1858 and 2057): no rail, no pane and no Inbox list of its own, but what is about the open
-// item on top and Home's own dashboard under it (PanelDashboard.tsx), and the host's foot with an Inbox link at its end. Any view the widgets or the shared menus lead to opens the full
-// Explorer. It shares the full Explorer's data layer, so a rename shows here at once.
-
+// item on top and Home's own dashboard under it (PanelDashboard.tsx), and the host's foot with an Inbox link at
+// its end. Any view the widgets or the shared menus lead to opens the full Explorer. It shares the full Explorer's
+// data layer, so a rename shows here at once.
 import { useCallback, useMemo, type ReactNode } from 'react';
 import { type App, type IndexClient, type Item } from '@liveworkspace/index-client';
 import { ExplorerProvider } from '../explorer/context';

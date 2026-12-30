@@ -333,7 +333,9 @@ describe('Edit Layout', () => {
     press('Most Used', 'ArrowRight');
     await waitFor(() => expect(columns().main).toEqual([]));
     // An empty column still takes a drop.
-    expect(document.querySelector('[data-home-column="main"]')!.textContent).toMatch(/Drop|Move/);
+    expect(document.querySelector('[data-home-column="main"]')!.textContent).toMatch(
+      /Drag a widget here/,
+    );
     fireEvent.keyDown(document, { key: 'Escape' });
     await waitFor(() => expect(columns().main).toEqual(['used']));
     expect(index.count('saveHomeLayout')).toBe(0);
@@ -626,6 +628,20 @@ describe('Live Now and Most Used', () => {
     expect(section('live-now')?.textContent).toMatch(
       /Nothing else was edited in your spaces in the past hour/,
     );
+  });
+
+  it('never dates one edited but never opened, though Most Used counts it', async () => {
+    const edited = makeItem(40, {
+      title: 'Edited Only',
+      lastOpenedAt: null,
+      useOpens: 2,
+      useDays: 1,
+    });
+    home(createFakeIndex({ items: [...opened(3), edited] }));
+    await screen.findByText('Edited Only');
+    expect(within(section('most-used')!).getByText('Edited Only')).toBeTruthy();
+    expect(section('recent')?.textContent ?? '').not.toContain('Edited Only');
+    expect(document.body.textContent).not.toMatch(/Opened \d{4,} days ago/);
   });
 
   it('ranks the most used with their opens, wide in the main column', async () => {
