@@ -64,3 +64,16 @@
 - [x] Presentation and UX
 - [x] Accessibility
 - [x] Testing
+
+## linked-text
+
+- [x] Domain and naming
+- [x] Behaviour and state
+- [x] Interfaces and contracts
+- [ ] Data and persistence (nothing is stored; links are found as the text is drawn)
+- [x] Errors and edge cases
+- [x] Security and trust
+- [x] Performance and limits
+- [x] Presentation and UX
+- [x] Accessibility
+- [x] Testing
