@@ -68,7 +68,7 @@ Scope, by file:
 | Agent presence  | `AgentPresence` (wire), `AgentPresenceRecord` (room storage)         | One token's presence on one tab                                       |
 | Presence entry  | storage key `agent-presence:<tokenId>:<tabId>` (PR3)                 | The room's record of it                                               |
 | Status line     | `status` (request, wire), `Participant.statusLine` (editor)          | The optional words beside the owner ("adding payment service")        |
-| Focus           | `focus: string[]` (element ids), `AgentFocusOverlay`                 | Elements the agent marks, drawn with a ring in the owner's colour     |
+| Focus           | `focus: string[]` (element ids)                                      | Elements the agent marks, relayed to the room and not drawn           |
 | Time to live    | `ttl` (request, ms), `expiresAt` (epoch ms)                          | How long the entry lives without a refresh                            |
 | Refresh         | `refreshAgentPresence`, room mode `refresh`                          | A changeset extending the entry, keeping status and focus             |
 | Person tag      | `personTag`, `X-Verified-Person`                                     | Opaque per-design stand-in for an owner id, held inside the room only |
@@ -380,7 +380,7 @@ setAt, expiresAt }`.
 - **E9** Several entries share the one alarm: `alarm()` sweeps every expired entry, then re-arms for the next.
 - **E10** A token revoked while present: refreshes fail at auth; the entry leaves on its ttl (PR15).
 - **E11** A tab deleted while an entry is on it: the entry expires on its ttl; editors skip it meanwhile.
-- **E12** A focused element removed later: no ring for it; the entry keeps the id until the next PUT.
+- **E12** A focused element removed later: the entry keeps the id until the next PUT.
 - **E13** An editor bundle older than the `agents` field: ignores it and shows no agent.
 - **E14** The owner has the tab open in two browsers: both sessions are in `joins`; the fold attaches the status to
   the one row the stack keeps for that collab key.
@@ -444,21 +444,16 @@ the tab pill.
 - A personal site's stack, otherwise hidden, shows while its owner's agent is present.
 - The Collaborators modal lists agent rows under their tab, with the status line as the row's second line, no
   Follow button, and outside the "{n} people across {m} tabs" count.
-- Focus rings: a 2 px outline in the owner's colour, 4 px outside the element's bounds (`elementBounds`), over a
-  1 px halo (white in light, slate-900 in dark), static, beneath remote cursors (PR31).
 
 ## Accessibility
 
 - The avatar's accessible name appends the status line: "Webber's Agent (Online), adding payment service".
-- Focus rings are `aria-hidden`: the same information is in the avatar's name and the modal row.
-- The ring's halo gives the 3:1 non-text contrast of WCAG 1.4.11 against the canvas whatever the owner's colour.
-- Rings never animate, so reduced motion needs nothing; an avatar's pop-in is the stack's existing animation.
+- An avatar's pop-in is the stack's existing animation.
 - Agent rows are the stack's existing buttons; keyboard order and focus states are unchanged.
 
 ## Web Experience
 
 - Nothing new on first paint: agents arrive with the first `presence` frame after the socket opens.
-- The rings draw in the existing absolutely positioned SVG layer, so they cause no layout shift (CLS 0).
 - The fold is a memoised pure function of the frame and the tab list; a frame costs one state update (INP).
 - No image or font, so LCP is unchanged.
 
@@ -489,30 +484,30 @@ client's copy.
 
 ## Testing
 
-| Spec rule                                                         | Test                                                                                                                                                                          |
-| ----------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Presence and comments carry the owner's name and colour           | `apps/api/src/routes/agent-presence-routes.test.ts`, `comment-routes.test.ts`                                                                                                 |
-| The token id is recorded on every comment, never shown as a name  | `comment-routes.test.ts`, `apps/api/src/comments.test.ts`, `packages/design/src/comments.test.ts`                                                                             |
-| Appears as "{owner}'s Agent" beside its owner, with a status line | `apps/live/lib/agent-presence-rows.test.ts` (also a personal site, two tokens of one owner, the owner's own agent beside them)                                                |
-| Owner with the tab open: they and their agent side by side        | `agent-presence-rows.test.ts`, `../packages/api-kit/src/room-agent-presence.test.ts` (`agentRosterFor`)                                                                       |
-| Every changeset refreshes for `AGENT_PRESENCE_ACTIVITY_TTL_MS`    | `room-agent-presence.test.ts`; the changeset route test (agent-changesets)                                                                                                    |
-| PUT `status` (80), `focus` (20), `ttl` (max); DELETE clears       | `packages/api-schema/src/agent-presence.test.ts`, `agent-presence-routes.test.ts`                                                                                             |
-| The agent holds no socket                                         | `apps/api/src/site-room.test.ts` (agent presence) (entries with no socket, restored on wake)                                                                                  |
-| The room expires entries on their ttl                             | `site-room.test.ts` (alarm, sweep)                                                                                                                                            |
-| Reads stamp presence, throttled; one tab per agent                | `packages/api-kit/src/agent-presence-stamps.test.ts`, `packages/api-kit/src/room-agent-presence.test.ts` (worst-case burst, a move between tabs)                              |
-| Never holds an element                                            | `site-room.test.ts` (`/selections`), `agent-presence-rows.test.ts` (lock map)                                                                                                 |
-| Never in a head count, the Done check or a roll call              | `agent-presence-rows.test.ts` (`splitPresenceFrame`), `collaborator-roster.test.ts`, `site-room.test.ts` (multiplayer)                                                        |
-| An agent comments through the comment endpoints                   | `comment-routes.test.ts` (token caller)                                                                                                                                       |
-| Reply, resolve, reopen, each relayed as an `el-delta`             | `comment-routes.test.ts` (fake room stub records the deltas)                                                                                                                  |
-| Agents and people use the same endpoints                          | `comment-routes.test.ts` (session, guest Participant link, token); `apps/live/lib/api/tabs.test.ts`                                                                           |
-| The cross-tab list, status filter, ref and label                  | `comment-routes.test.ts`; `apps/api/src/db/tabs.test.ts` (`tabIdsWithComments`)                                                                                               |
-| Agents cannot be mentioned                                        | `../packages/model-core/src/comment-mentions.test.ts` (closed mention shape)                                                                                                  |
-| Levels: reading, participation (comments, presence), changesets   | `apps/api/src/index.test.ts` (choke point), `comment-routes.test.ts`, `agent-presence-routes.test.ts`                                                                         |
-| The two constants                                                 | `packages/api-schema/src/agent-presence.test.ts` pins values and order                                                                                                        |
-| Logs and telemetry                                                | the route and room tests assert each fingerprint; `server-emitted-events.test.ts`                                                                                             |
-| Person tag through the ticket                                     | `routes/site-room-routes.test.ts`                                                                                                                                             |
-| OpenAPI parity                                                    | `apps/api/src/openapi/route-parity.test.ts`, `manifest.test.ts`                                                                                                               |
-| End to end, dark mode                                             | `apps/live/e2e/signed-in/agent-presence.spec.ts`: a token sets presence, the avatar and status show, a ring draws, a short ttl expires it, a REST reply and resolve land live |
+| Spec rule                                                         | Test                                                                                                                                                            |
+| ----------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Presence and comments carry the owner's name and colour           | `apps/api/src/routes/agent-presence-routes.test.ts`, `comment-routes.test.ts`                                                                                   |
+| The token id is recorded on every comment, never shown as a name  | `comment-routes.test.ts`, `apps/api/src/comments.test.ts`, `packages/design/src/comments.test.ts`                                                               |
+| Appears as "{owner}'s Agent" beside its owner, with a status line | `apps/live/lib/agent-presence-rows.test.ts` (also a personal site, two tokens of one owner, the owner's own agent beside them)                                  |
+| Owner with the tab open: they and their agent side by side        | `agent-presence-rows.test.ts`, `../packages/api-kit/src/room-agent-presence.test.ts` (`agentRosterFor`)                                                         |
+| Every changeset refreshes for `AGENT_PRESENCE_ACTIVITY_TTL_MS`    | `room-agent-presence.test.ts`; the changeset route test (agent-changesets)                                                                                      |
+| PUT `status` (80), `focus` (20), `ttl` (max); DELETE clears       | `packages/api-schema/src/agent-presence.test.ts`, `agent-presence-routes.test.ts`                                                                               |
+| The agent holds no socket                                         | `apps/api/src/site-room.test.ts` (agent presence) (entries with no socket, restored on wake)                                                                    |
+| The room expires entries on their ttl                             | `site-room.test.ts` (alarm, sweep)                                                                                                                              |
+| Reads stamp presence, throttled; one tab per agent                | `packages/api-kit/src/agent-presence-stamps.test.ts`, `packages/api-kit/src/room-agent-presence.test.ts` (worst-case burst, a move between tabs)                |
+| Never holds an element                                            | `site-room.test.ts` (`/selections`), `agent-presence-rows.test.ts` (lock map)                                                                                   |
+| Never in a head count, the Done check or a roll call              | `agent-presence-rows.test.ts` (`splitPresenceFrame`), `collaborator-roster.test.ts`, `site-room.test.ts` (multiplayer)                                          |
+| An agent comments through the comment endpoints                   | `comment-routes.test.ts` (token caller)                                                                                                                         |
+| Reply, resolve, reopen, each relayed as an `el-delta`             | `comment-routes.test.ts` (fake room stub records the deltas)                                                                                                    |
+| Agents and people use the same endpoints                          | `comment-routes.test.ts` (session, guest Participant link, token); `apps/live/lib/api/tabs.test.ts`                                                             |
+| The cross-tab list, status filter, ref and label                  | `comment-routes.test.ts`; `apps/api/src/db/tabs.test.ts` (`tabIdsWithComments`)                                                                                 |
+| Agents cannot be mentioned                                        | `../packages/model-core/src/comment-mentions.test.ts` (closed mention shape)                                                                                    |
+| Levels: reading, participation (comments, presence), changesets   | `apps/api/src/index.test.ts` (choke point), `comment-routes.test.ts`, `agent-presence-routes.test.ts`                                                           |
+| The two constants                                                 | `packages/api-schema/src/agent-presence.test.ts` pins values and order                                                                                          |
+| Logs and telemetry                                                | the route and room tests assert each fingerprint; `server-emitted-events.test.ts`                                                                               |
+| Person tag through the ticket                                     | `routes/site-room-routes.test.ts`                                                                                                                               |
+| OpenAPI parity                                                    | `apps/api/src/openapi/route-parity.test.ts`, `manifest.test.ts`                                                                                                 |
+| End to end, dark mode                                             | `apps/live/e2e/signed-in/agent-presence.spec.ts`: a token sets presence, the avatar and status show, a short ttl expires it, a REST reply and resolve land live |
 
 Room and route tests run on the in-memory storage and SQLite fakes with a fixed clock; none waits on a real timer.
 
