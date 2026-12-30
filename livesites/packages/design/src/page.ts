@@ -34,8 +34,6 @@ import {
   PAGE_SIZES,
   type PageOrientation,
   type PageSizeId,
-  UNCHOSEN_PAGE_SIZE_IDS,
-  WIREFRAME_PAGE_SIZE_IDS,
   isPageSizeId,
   pageHasOrientation,
   pageSizeLabel,
@@ -47,32 +45,13 @@ export {
   A4_SHORT_SIDE,
   MAX_PAGES,
   PAGE_GAP,
-  PAGE_ORIENTATIONS,
   PAGE_SIZES,
-  PAGE_SIZE_IDS,
   pageDimensions,
   pageHasOrientation,
   pageSizeLabel,
 } from './page-sizes';
 export type { PageOrientation, PageSizeId } from './page-sizes';
-export { layOutPages, pageAt, pageFitBox, pageMargin, rowAnchorOf, rowPageAt } from './page-layout';
-
-export function pageSizesFor(kind: PageKind | null): readonly PageSizeId[] {
-  if (kind === 'wireframe') return WIREFRAME_PAGE_SIZE_IDS;
-  return UNCHOSEN_PAGE_SIZE_IDS;
-}
-
-/** The size tiles a page's panel shows: its kind's sizes (pageSizesFor), Fit to Content first on
- *  a page already in it. */
-export function pageSizeChoices(
-  page: Pick<Page, 'kind' | 'size' | 'orientation'>,
-): readonly PageSizeId[] {
-  const current = page.size ?? 'a4';
-  let sizes = pageSizesFor(pageKindOf(page));
-  // A page already in a size its kind no longer offers keeps that tile until it moves off it.
-  if (current !== 'fit' && !sizes.includes(current)) sizes = [...sizes, current];
-  return current === 'fit' ? ['fit', ...sizes] : sizes;
-}
+export { layOutPages, pageAt, rowAnchorOf, rowPageAt } from './page-layout';
 
 export {
   PAGE_MOTIONS,
@@ -226,42 +205,6 @@ export function pageKindOf(page: Pick<Page, 'kind'>): PageKind | null {
   return page.kind === 'wireframe' ? page.kind : null;
 }
 
-/** The tab's kind (docs/specs/007-editor/pages-mode.md "One kind a tab"): its first page's, so a
- *  wireframe tab holds only wireframe pages; null while the first page is blank (its kind not chosen), when no
- *  page of a kind may be added. A page added is of this kind. Reads the first page only. */
-export function tabPageKind(pages: readonly Pick<Page, 'kind'>[]): PageKind | null {
-  return pages[0] ? pageKindOf(pages[0]) : null;
-}
-
-/** The page the + adds another like: the last of the tab's kind (the last page, unless a tab
- *  stored before one kind a tab mixes kinds), or undefined on a tab with no kind yet. */
-export function lastPageOfTabKind<P extends Pick<Page, 'kind'>>(
-  pages: readonly P[],
-): P | undefined {
-  const kind = tabPageKind(pages);
-  if (!kind) return undefined;
-  for (let i = pages.length - 1; i >= 0; i--) if (pageKindOf(pages[i]!) === kind) return pages[i];
-  return undefined;
-}
-
-/** A new wireframe page (docs/specs/007-editor/wireframe-pages.md "Choosing the device"): the
- *  device as it is held (upright, the iPhone Duo opened landscape), its frame Dark unless given, its system bars shown, on plain paper. */
-export function newWireframePage(
-  id: string,
-  device: WireframeDeviceId = DEFAULT_WIREFRAME_DEVICE,
-  frameLook?: WireframeFrameLook,
-): Page {
-  return {
-    id,
-    // A device held landscape by default (the iPhone Duo opened) starts turned.
-    orientation: WIREFRAME_DEVICES[device].landscape ? 'landscape' : 'portrait',
-    size: 'device',
-    kind: 'wireframe',
-    device,
-    ...(frameLook && frameLook !== 'theme' ? { frameLook } : {}),
-  };
-}
-
 /** Pages with the row anchor on the first page found carrying it, dropped from any other. Same
  *  array back when at most one carries it. */
 function withOneRowAnchor(pages: Page[]): Page[] {
@@ -320,15 +263,6 @@ export function pageLabel(
 const PAGE_KIND_LABEL: Record<PageKind, string> = {
   wireframe: 'Wireframe',
 };
-
-/** The page's own margin, in canvas px: what layouts keep clear and snapping offers. */
-export function nextPageId(pages: readonly Page[]): string {
-  const taken = new Set(pages.map((p) => p.id));
-  let id: string;
-  do id = `page-${crypto.randomUUID().slice(0, 8)}`;
-  while (taken.has(id));
-  return id;
-}
 
 /** `next` carrying the row anchor `current` carries: handed to its first page when the page that
  *  carried it is gone, so the row stays where it is. Same array back when nothing is lost. */

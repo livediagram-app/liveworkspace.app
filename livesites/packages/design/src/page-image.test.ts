@@ -3,7 +3,6 @@ import { pagesOf } from './page';
 import { pageIsDark, pageSurface } from './page-content';
 import { sameFill } from './page-paint';
 import {
-  defaultPageImageOverlay,
   isPageImageId,
   mixHex,
   pageImageIds,
@@ -115,11 +114,6 @@ describe('a picture page reads as its tone under its overlay', () => {
     expect(
       pageSurface({ background: { fill: fill({ kind: 'light', strength: 0.6 }, '#555555') } }),
     ).toBe('light');
-  });
-
-  it('defaults to a readable wash for the canvas', () => {
-    expect(defaultPageImageOverlay(false)).toEqual({ kind: 'light', strength: 0.6 });
-    expect(defaultPageImageOverlay(true)).toEqual({ kind: 'dark', strength: 0.6 });
   });
 
   it('compares by picture, overlay and position', () => {

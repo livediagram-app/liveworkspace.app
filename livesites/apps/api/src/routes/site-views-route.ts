@@ -109,10 +109,6 @@ export function parseViewQuery(url: URL, scope: Scope): ParsedView | Response | 
   };
 }
 
-function countViewed(ctx: SiteRouteContext, view: 'Comments' | 'Overview'): void {
-  ctx.waitUntil?.(reportServerEvent(ctx.env, 'Agent', 'Viewed', view));
-}
-
 // A tab's comment threads, after the tab GET's gate and redaction.
 export function answerTabView(
   ctx: SiteRouteContext,
@@ -120,6 +116,7 @@ export function answerTabView(
   siteItem: SiteDTO,
   tab: TabDTO,
 ): Response {
+  const { env } = ctx;
   const started = Date.now();
   const model = buildViewModel(tab, { rev: tab.rev, tabIds: siteItem.tabs.map((t) => t.id) });
   const view = commentsView(model, parsed.options);
@@ -133,7 +130,7 @@ export function answerTabView(
     ms,
   });
   if (ms > VIEW_SLOW_MS) viewsLog('warn', '[views] slow comments', { ms, elements });
-  countViewed(ctx, 'Comments');
+  ctx.waitUntil?.(reportServerEvent(env, 'Agent', 'Viewed', 'Comments'));
   const headers = { ETag: tabEtag(tab.rev) };
   return parsed.json ? json(view.json, { headers }) : textPlain(view.text, { headers });
 }
@@ -178,8 +175,9 @@ export async function answerOverview(
   tabScope: string | null,
   community = false,
 ): Promise<Response> {
+  const { env } = ctx;
   const started = Date.now();
-  const { facts, batches } = await inScopeFacts(ctx.env, siteItem, tabScope, community);
+  const { facts, batches } = await inScopeFacts(env, siteItem, tabScope, community);
   const tabs: OverviewTabInput[] = siteItem.tabs.flatMap((summary): OverviewTabInput[] => {
     if (summary.outOfScope) return [{ id: summary.id, outOfScope: true }];
     const tabFacts = facts.get(summary.id);
@@ -196,6 +194,6 @@ export async function answerOverview(
     batches,
     ms: Date.now() - started,
   });
-  countViewed(ctx, 'Overview');
+  ctx.waitUntil?.(reportServerEvent(env, 'Agent', 'Viewed', 'Overview'));
   return parsed.json ? json(result.json) : textPlain(result.text);
 }

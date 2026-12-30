@@ -1,4 +1,4 @@
-// What an agent's Pages edit (tab-pages-route.ts) and its site changes (tab-site-route.ts) share: the gate, the
+// What an agent's restyle (tab-style-route.ts) and its site changes (tab-site-route.ts) share: the gate, the
 // refused body, and what follows a write. Gated like a changeset: anyone who may edit the tab (an Editor); a
 // read-only token is refused before it reaches here, a Participant or a Viewer here.
 import { getSite } from '../db';

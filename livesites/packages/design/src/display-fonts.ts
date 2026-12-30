@@ -10,14 +10,6 @@
 
 export type DisplayFontCategory = 'sans' | 'serif' | 'script' | 'decorative';
 
-// The picker's categories, in its order, with their chip labels.
-export const DISPLAY_FONT_CATEGORIES: readonly { id: DisplayFontCategory; label: string }[] = [
-  { id: 'sans', label: 'Sans' },
-  { id: 'serif', label: 'Serif' },
-  { id: 'script', label: 'Script' },
-  { id: 'decorative', label: 'Decorative' },
-];
-
 export type DisplayFont = {
   // Stable id stored in Element.font: the family's name in kebab case.
   readonly id: string;

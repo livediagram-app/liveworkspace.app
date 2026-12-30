@@ -43,8 +43,6 @@ export {
 
 // The most an overlay covers: always some picture shows through.
 export const PAGE_IMAGE_OVERLAY_MAX = 0.9;
-// A new picture's overlay strength: text stays readable whatever the picture.
-const PAGE_IMAGE_DEFAULT_STRENGTH = 0.6;
 // The washes' colours: white, and the dark paper's slate-900.
 const PAGE_IMAGE_LIGHT = '#ffffff';
 const PAGE_IMAGE_DARK = '#0f172a';
@@ -59,12 +57,6 @@ const HEX = /^#[0-9a-f]{6}$/i;
 /** Whether a stored `imageId` may name a page's picture: a gallery id or an inline raster. */
 export function isPageImageId(v: unknown): v is string {
   return typeof v === 'string' && (GALLERY_ID.test(v) || INLINE_RASTER.test(v));
-}
-
-/** The overlay a page's picture takes, a new pick's default: a light wash on a light canvas, a
- *  dark one on a dark canvas. */
-export function defaultPageImageOverlay(dark: boolean): PageImageOverlay {
-  return { kind: dark ? 'dark' : 'light', strength: PAGE_IMAGE_DEFAULT_STRENGTH };
 }
 
 const clampStrength = (n: number) =>

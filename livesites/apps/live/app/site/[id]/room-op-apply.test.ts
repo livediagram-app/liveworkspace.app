@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { Element, Tab } from '@livesites/design';
-import { applyElementDelta, checklistDeltaFor, type ShapeElement } from '@livesites/design';
+import { applyElementDelta, type ElementDelta, type ShapeElement } from '@livesites/design';
 import type { RoomOp } from '@livesites/api-schema';
 import { applyRoomOpToTabs } from './room-op-apply';
 import { tabBroadcastOps } from './tab-broadcast-ops';
@@ -165,7 +165,9 @@ describe('two people ticking one checklist', () => {
   // `a` ticks the first row, `b` the second.
   const press = (tabs: Tab[], who: 'a' | 'b') => {
     const card = tabs[0]!.elements[0] as ShapeElement;
-    const delta = checklistDeltaFor(card, who === 'a' ? 0 : 1)!;
+    const index = who === 'a' ? 0 : 1;
+    const row = card.checklistItems![index]!;
+    const delta: ElementDelta = { kind: 'check', index, text: row.text, done: !row.done };
     const op: RoomOp = { kind: 'el-delta', tabId: 't1', elementId: 'card', delta };
     return { tabs: [{ ...tabs[0]!, elements: [applyElementDelta(card, delta)] }], op };
   };

@@ -10,8 +10,6 @@ import type { Page } from './page';
 
 export type PageOrientation = 'portrait' | 'landscape';
 
-export const PAGE_ORIENTATIONS: readonly PageOrientation[] = ['portrait', 'landscape'];
-
 // A4 is 210 x 297 mm; at the CSS 96 px per inch that is 793.7 x 1122.5, rounded to whole pixels.
 export const A4_SHORT_SIDE = 794;
 export const A4_LONG_SIDE = 1123;
@@ -60,13 +58,6 @@ export const PAGE_SIZES: Readonly<
     fitOnly: true,
   },
 };
-
-export const PAGE_SIZE_IDS = Object.keys(PAGE_SIZES) as PageSizeId[];
-
-// A wireframe page's one size is its device (docs/specs/007-editor/wireframe-pages.md).
-export const WIREFRAME_PAGE_SIZE_IDS: readonly PageSizeId[] = ['device'];
-// A page not chosen yet is a plain sheet until it is.
-export const UNCHOSEN_PAGE_SIZE_IDS: readonly PageSizeId[] = ['a4'];
 
 /** Whether `v` names a page size this build knows. */
 export function isPageSizeId(v: unknown): v is PageSizeId {

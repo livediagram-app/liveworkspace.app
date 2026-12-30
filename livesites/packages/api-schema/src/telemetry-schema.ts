@@ -152,7 +152,7 @@ export const TELEMETRY_CATEGORIES = [
   // Never a value, a word, a team or an id.
   'Explorer',
   // Agent changesets (docs/specs/024-agents/agent-changesets.md "Observability and telemetry"):
-  // 'Applied', 'Conflicted' and 'Held' for an agent's changeset, 'Reverted' for a revert of one,
+  // 'Applied' for an agent's change, 'Reverted' for a revert of one,
   // typed by the front door ('Mcp' | 'Cli' | 'Api' | 'Editor'); 'Opened'·'Toast' when a person asks to
   // see what changed; 'Viewed' for a site view the api answered, typed by the view. Never
   // content, never an id.
@@ -253,17 +253,12 @@ export const TELEMETRY_ACTIONS = [
   // Trash (docs/specs/013-workspace/trash.md): a deleted site was brought
   // back from the Trash.
   'Restored',
-  // Agent changesets (docs/specs/024-agents/agent-changesets.md): a changeset applied.
+  // Agent changesets (docs/specs/024-agents/agent-changesets.md): an agent's change applied.
   'Applied',
-  // Agent changesets (docs/specs/024-agents/agent-changesets.md): a changeset refused because an
-  // element it targets changed since the agent read it, or because a person holds one.
-  'Conflicted',
   // An agent's presence on a tab created by an explicit set (docs/specs/024-agents/agent-presence.md "Observability").
   'Present',
-  'Held',
   // Design views (docs/specs/024-agents/site-views.md): a view the api answered, typed by the
-  // view ('Overview' | 'Components' | 'Outline' | 'Graph' | 'Layout' | 'Comments' | 'Show' | 'Find' | 'Pages' |
-  // 'Lint').
+  // view ('Overview' | 'Comments').
   'Viewed',
   // Email (docs/specs/014-identity/transactional-email.md): a transactional / lifecycle email left the worker for
   // the provider. Only ever paired with the 'Email' category.

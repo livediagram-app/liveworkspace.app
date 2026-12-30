@@ -26,7 +26,7 @@ import {
   TEXT_TYPE_FIELDS,
   WEB_FIELDS,
 } from '@liveworkspace/element-model/element-fields';
-import type { ArrowElement } from './arrow-types';
+import type { ArrowElement } from '../arrow-types';
 import type {
   AnnotationElement,
   FreehandElement,
@@ -38,8 +38,8 @@ import type {
   TableElement,
   TextElement,
   VideoElement,
-} from './element-types';
-import type { Element } from './index';
+} from '../element-types';
+import type { Element } from '../index';
 
 export const ELEMENT_FIELD_NAMES = {
   shape: fieldsOf<ShapeElement>()([

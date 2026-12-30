@@ -14,8 +14,5 @@ export type { BackgroundPattern } from '@liveworkspace/model-core/basics';
 
 const retired = bindRetiredPatterns(RETIRED_PATTERNS);
 
-/** Whether a value is a background pattern this product offers (a retired one is not). */
-export const isBackgroundPattern = retired.isOffered;
-
 /** A stored tab moved off a retired pattern onto its replacement; the same tab when it wears none. */
 export const migrateRetiredPattern = retired.migrate;
