@@ -5,6 +5,7 @@
 // (docs/specs/007-editor/split-view.md). Plain functions over the editor context, not components, so the
 // view's tree is what it always was; each is null where its bar is hidden.
 
+import { GithubKeepBadge } from '@/components/github/GithubKeepBadge';
 import type { ReactNode } from 'react';
 import { openSearchWithPrefetch } from '@liveworkspace/workbench/lib/open-search';
 import { track } from '@/lib/telemetry';
@@ -67,6 +68,8 @@ export function editorViewHeader(
         // The open tab's linked plan, live or paused (docs/specs/009-elements/data-links.md), then the approval.
         approval={
           <>
+            {/* Kept in GitHub (docs/specs/027-repositories/github-diagrams.md); a phone's is on the canvas. */}
+            {isMobileViewport ? null : <GithubKeepBadge />}
             <DataLinkCornerBadge />
             <ApprovalBadge corner />
           </>

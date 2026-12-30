@@ -249,5 +249,9 @@ export function receiveRoomOp(
     // The room's checks of the shapes' status URLs (docs/specs/009-elements/live-status.md). System-only: the room
     // drops one from a client socket, so a peer can never paint the badges.
     if (from === 'system') receiveServiceStatus?.(op.statuses);
+  } else if (op.kind === 'github-keep-changed') {
+    // Where a diagram kept in GitHub stands moved (docs/specs/027-repositories/github-diagrams.md): read it again.
+    // System-only: it carries nothing, so a peer's would only cost a read.
+    if (from === 'system') opts.receiveGithubChanged?.();
   }
 }

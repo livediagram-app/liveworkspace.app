@@ -7,6 +7,7 @@ import { apiGetCapabilities } from '@/lib/api-client';
 
 export const useCapabilities = createCapabilities(
   () => apiGetCapabilities(),
-  // docs/specs/009-elements/live-status.md "Scope": the Live Status dialog only where the room checks.
-  ['aiEnabled', 'liveStatusEnabled'],
+  // docs/specs/009-elements/live-status.md "Scope": the Live Status dialog only where the room checks;
+  // docs/specs/027-repositories/github-diagrams.md "The App": the GitHub page only where there is an App.
+  ['aiEnabled', 'liveStatusEnabled', 'githubEnabled'],
 );

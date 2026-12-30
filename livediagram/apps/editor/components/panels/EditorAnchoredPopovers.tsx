@@ -122,7 +122,7 @@ export function EditorAnchoredPopovers() {
                 onUnresolve={() => unresolveThread(target.id, persist.threadState(thread, false))}
                 onClose={closeComments}
                 readOnly={isReadOnly}
-                canComment={can.takePart}
+                canComment={can.comment}
                 selfId={selfParticipant.id}
               />
             );

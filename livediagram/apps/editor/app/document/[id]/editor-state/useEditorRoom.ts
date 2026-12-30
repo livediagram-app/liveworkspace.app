@@ -1,5 +1,7 @@
 'use client';
 
+import { githubKeepOf } from '@/lib/github-keep-store';
+import { useGithubKeepSync } from '@/hooks/github/useGithubKeepSync';
 import { leaveArchivedElsewhere } from '@liveworkspace/workbench/lib/archived';
 import { usePeerEditReveals } from '@liveworkspace/workbench/hooks/collab/usePeerEditReveals';
 import { elementBounds } from '@livediagram/document';
@@ -113,6 +115,8 @@ export function useEditorRoom({
     setRemoteViewports,
   } = fromCollaboration;
   const { documentTrashed, selfParticipantRef, setDocumentName, tabsRef } = fromPersistence;
+  // Kept in GitHub (docs/specs/027-repositories/github-diagrams.md): where it stands, read again when it moves.
+  const refreshKeep = useGithubKeepSync(selfParticipant.id, documentId);
   // Filled in useEditorFollowing, once the viewport they navigate through exists: the changeset feed and the
   // room read them at call time.
   const revealChangesetRef = useRef<((tabId: string, ids: readonly string[]) => void) | null>(null);
@@ -335,6 +339,7 @@ export function useEditorRoom({
     receivePeerEdit: peerEdits.receivePeerEdit,
     receivePeers: peerEdits.setPeers,
     receiveServiceStatus: serviceStatuses.receive,
+    receiveGithubChanged: () => void refreshKeep(),
     receiveDeckSlides: (slides) => receiveDeckSlidesRef.current?.(slides),
     // A peer's landed save moves this Editor's delta base copy, when its baseline proves to hold what was stored
     // (docs/specs/006-document/delta-saves.md "A peer's save moves the base copy"). Nobody else saves deltas.
@@ -344,6 +349,8 @@ export function useEditorRoom({
     },
     onRoomJoined: () => {
       void changesetFeed.checkSinceLoad();
+      // A move made while the socket was down said nothing here.
+      if (githubKeepOf(documentId)?.view) void refreshKeep();
     },
   });
 
@@ -424,6 +431,8 @@ export function useEditorRoom({
     receiveStoredDeckRef,
     revealChangesetRef,
     view: {
+      // Reads where a diagram kept in GitHub stands again, for its panel.
+      refreshGithubKeep: refreshKeep,
       // The outlines relayed changesets draw (useChangesetFeed), for the canvas overlay.
       changesetReveals: changesetFeed.reveals,
       // Brings a reveal's elements into view, for the overlay's off-screen chip.

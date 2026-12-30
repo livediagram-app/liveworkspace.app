@@ -2,6 +2,8 @@
 
 import { useRef, useState } from 'react';
 import { embedOpensReadOnly, embedSessionRole } from '@liveworkspace/media/embed-read-only';
+import { levelAtLeast } from '@livediagram/api-schema';
+import { useGithubShut } from '@/lib/github-keep-store';
 import { useParticipantSession } from '../useParticipantSession';
 import { useIdeaPosts } from '@/hooks/collab/useIdeaPosts';
 import { useElementDeltas } from '@/hooks/collab/useElementDeltas';
@@ -24,7 +26,7 @@ export function useEditorCollaboration({
   fromHistory: EditorHistorySlice;
   fromSelection: EditorSelectionSlice;
 }) {
-  const { embedMode, toast, workbench } = fromDocument;
+  const { documentId, embedMode, toast, workbench } = fromDocument;
   // A pasted share link's embed opens read-only whatever the link's role (embeds.md "Pasting a share link"):
   // `&readonly=1`, read once, so an edit link unfolded into a public page gives its readers no edit rights.
   const [readOnlyEmbed] = useState(() => embedOpensReadOnly(embedMode));
@@ -111,12 +113,20 @@ export function useEditorCollaboration({
   // this is presentation-side only.
   // The level in force (docs/specs/013-workspace/share-roles.md): a workbench session that ended leaves the
   // editor read-only (the autosave stands down with it).
-  const level = workbench?.ended ? 'view' : embedSessionRole(sessionRole, readOnlyEmbed);
+  const sessionLevel = workbench?.ended ? 'view' : embedSessionRole(sessionRole, readOnlyEmbed);
+  // Kept in GitHub (docs/specs/027-repositories/github-diagrams.md): read-only for everyone but the person who unlocked
+  // it, and still open to comments. The api refuses every other write; this is what the editor offers.
+  const keptShut = useGithubShut(documentId);
+  const level = keptShut ? 'view' : sessionLevel;
   const canEdit = level === 'edit';
   const isReadOnly = !canEdit;
   // A Participant's adder key, what it may do, and the guard on its commits (docs/specs/013-workspace/share-roles.md).
   // `isReadOnly` stays true for a Participant: its content gestures open through `participant.can` alone.
-  const participant = useParticipantSession(level, toast.info);
+  const participant = useParticipantSession(
+    level,
+    toast.info,
+    keptShut && levelAtLeast(sessionLevel, 'participate'),
+  );
   // The document's structure (tabs, their order and folders, the name, the
   // deck) is read-only for a view link and for any tab-scoped link: a scoped
   // edit link edits its one tab's content, nothing around it
@@ -176,6 +186,11 @@ export function useEditorCollaboration({
       // What this session may do (docs/specs/013-workspace/share-roles.md): a Participant's content gestures.
       can: participant.can,
       participating: participant.participating,
+      // What the session may do around the content of a diagram kept in GitHub (its History, its approval, its
+      // rules), which the lock on the content leaves as it was. The same as `can.level` and `isStructureReadOnly`
+      // everywhere else.
+      sessionLevel,
+      isSessionReadOnly: sessionLevel !== 'edit' || sessionTabScope !== null,
       livePresence,
       documentTeamId,
       setDocumentTeamId,

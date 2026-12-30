@@ -9,6 +9,7 @@ import {
   type DocumentResponse,
   type ShareRole,
 } from '@livediagram/api-schema';
+import { noteGithubSummary } from '../github-keep-store';
 import { dedupeInFlight } from '@liveworkspace/workbench/lib/dedupe';
 import { shareGateOf } from '@liveworkspace/workbench/lib/share-restriction';
 import {
@@ -60,6 +61,7 @@ async function _apiLoadShared(
     }
   >(res, 'load shared');
   if (!body) return null;
+  noteGithubSummary(body.document.id, body.document.github);
   return {
     document: body.document,
     role: parseStoredLevel(body.role),
