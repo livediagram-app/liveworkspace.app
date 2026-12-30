@@ -191,7 +191,13 @@ moves between them, and the one account that joins them.
    poster is large on the left, and beside it "See liveworkspace in five minutes", a line and the chapters in two
    columns, each opening the tour at its start; under them, across the band, the tour in words (the transcript,
    closed: [tours](../006-media/tours.md) "Transcripts and captions"). Beside the words (under them below `lg`), **the
-   orbit** (`components/landing/HubArt.tsx`): the platform's prism in a disc at the centre, and every app's prisms
+   orbit** (`components/landing/HubArt.tsx`): the platform's prism in a disc at the centre, always doing what the
+   header logo does under the pointer (Work Tracker 2050, Thomas: "always be doing the hover effect it does when I
+   hover over the logo in the header, where it opens and spins"): open, turning at 60 degrees a second, by the same
+   code (`BrandMark`'s `loop` in `@liveworkspace/brand`). It turns only while the orbit is on the screen and the tab
+   is shown, settling home when either ends; reduced motion holds it at rest. Its frames rewrite only the prism's own
+   paths, inside a disc that is its own layer with layout and paint contained, so nothing else on the page lays out or
+   repaints for it. Every app's prisms
    on one ring round it at the points of a hexagon, clockwise from the top in the order work moves through them,
    each joined to the centre by a dashed line in its accent with a slow current along it. Each app is a tile with
    its prism, its name under it ("live" in its colour), and what it makes ("Boards · sheets · forms") shown on hover

@@ -14,6 +14,7 @@ import { prismPalette } from './prism';
 import { prismFrame } from './motion';
 import { useBrandShimmer } from './useBrandShimmer';
 import { useBrandSpin, type BrandSpinTargets } from './useBrandSpin';
+import { useWhileSeen } from './useWhileSeen';
 
 type BrandSize = 'xs' | 'sm' | 'md' | 'lg';
 
@@ -188,7 +189,9 @@ const REST = prismFrame({ turn: 0, open: 0 });
 // cube over the app's palette, or tinted from `accentColor`, following the
 // page's light / dark scheme. `full` adds the inner diagram, sheen and pulse
 // for 48px and up. `tone="mono"` draws it in currentColor for a solid tile.
-// While `spinning`, the prism opens and turns in 3D (useBrandSpin).
+// While `spinning`, the prism opens and turns in 3D (useBrandSpin). `loop` plays that same turn for as long as
+// the mark is on the screen and the tab is shown, never under reduced motion (useWhileSeen): the hero orbit's
+// centre on liveworkspace.app.
 export function BrandMark({
   app,
   className,
@@ -197,6 +200,7 @@ export function BrandMark({
   variant = 'compact',
   tone = 'colour',
   spinning = false,
+  loop = false,
 }: {
   app: BrandApp;
   className?: string;
@@ -205,6 +209,7 @@ export function BrandMark({
   variant?: BrandMarkVariant;
   tone?: 'colour' | 'mono';
   spinning?: boolean;
+  loop?: boolean;
 }) {
   // Gradient ids are document-global, so each instance prefixes its own.
   const uid = `ldm${useId().replace(/[^a-zA-Z0-9_-]/g, '')}`;
@@ -212,7 +217,9 @@ export function BrandMark({
   const dark = useMemo(() => prismPalette(app, 'dark', accentColor), [app, accentColor]);
   const targets = useRef<BrandSpinTargets>({ top: null, bottom: null, left: [], right: [] });
   const layerOpacity = LAYER_OPACITY[tone];
-  useBrandSpin(spinning, targets, layerOpacity);
+  const svg = useRef<SVGSVGElement>(null);
+  const seen = useWhileSeen(svg, loop);
+  useBrandSpin(spinning || seen, targets, layerOpacity);
 
   const mono = tone === 'mono';
   const full = !mono && variant === 'full';
@@ -221,6 +228,7 @@ export function BrandMark({
   const { nodes, sheen, pulse } = BRAND_DETAIL;
   return (
     <svg
+      ref={svg}
       viewBox={BRAND_MARK_VIEWBOX}
       className={`isolate overflow-visible ${className ?? ''}`.trim()}
       style={style}

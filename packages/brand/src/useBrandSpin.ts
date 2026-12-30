@@ -41,7 +41,8 @@ function paint(
 
 // Opens and turns the prism while `active`, and settles it home after. Runs a
 // frame loop only while moving, writes attributes directly (no React render per
-// frame), and does nothing at all under prefers-reduced-motion.
+// frame), and does nothing at all under prefers-reduced-motion: a mark caught open when it is turned on goes
+// straight back to rest.
 // `layerOpacity` scales each layer (1 in colour, the mono face opacities in mono).
 export function useBrandSpin(
   active: boolean,
@@ -54,8 +55,14 @@ export function useBrandSpin(
   useEffect(() => {
     const s = state.current;
     if (typeof window === 'undefined' || !window.matchMedia) return;
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
     cancelAnimationFrame(s.raf);
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      if (s.open > 0 || s.turn !== 0) {
+        Object.assign(s, { turn: 0, open: 0, velocity: 0 });
+        if (targets.current) paint(targets.current, prismFrame(s), { left, right });
+      }
+      return;
+    }
 
     const start = performance.now();
     const fromTurn = s.turn;
@@ -69,7 +76,8 @@ export function useBrandSpin(
       if (active) {
         // A settle leaves the velocity at 0, so a spin always eases up from rest.
         s.velocity = (PRISM_SPIN_DEG_PER_S / 1000) * easeOutCubic(elapsed / PRISM_SPIN_RAMP_MS);
-        s.turn += s.velocity * (now - last);
+        // Kept within one revolution (the pose repeats every turn), so a loop that runs for hours never drifts.
+        s.turn = (s.turn + s.velocity * (now - last)) % 360;
         s.open = fromOpen + (1 - fromOpen) * easeOutCubic(elapsed / PRISM_OPEN_MS);
       } else {
         const t = elapsed / PRISM_SETTLE_MS;
