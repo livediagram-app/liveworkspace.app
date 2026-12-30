@@ -256,6 +256,8 @@ export function PhotoReviewOverlay({
   const showUnreadTip =
     !!onRetake &&
     !reading &&
+    // Nothing has been read while the choice to read is still open.
+    !readChoice &&
     !review.readError &&
     !tipDismissed &&
     sentToReader.length > 0 &&
@@ -451,7 +453,11 @@ export function PhotoReviewOverlay({
         {/* Which AI reads the notes (note-reader.md "On your own key"), and a way to add a key of your own. With Pro
             on, built-in AI spends the diagram owner's AI credits ("AI credits (Pro)"). */}
         {detection && aiEnabled ? (
-          <div data-photo-ai-source="" className="pointer-events-auto w-full max-w-md">
+          // A solid ground: the line's own fill is see-through in places, and here it floats over the editor.
+          <div
+            data-photo-ai-source=""
+            className="pointer-events-auto w-full max-w-md rounded-xl bg-white dark:bg-slate-900"
+          >
             <WorkbenchAiSource
               failure={review.keyFailure ?? null}
               allowance={

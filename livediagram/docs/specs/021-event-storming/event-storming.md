@@ -971,7 +971,8 @@ Decisions from the operator:
   counted, so the bar never fills before they have begun.
 
   **When too many notes could not be read, the review says so, and leaves
-  the choice to the author.** Once the reader has finished, if 10% or more of
+  the choice to the author.** Once the reader has finished (never while the
+  choice of how to read is still open), if 10% or more of
   the notes it was given still have no words (unread, and not typed in by the
   author since), a tip floats with the other status pills: "_N_ of _M_ notes
   couldn't be read automatically. A closer, sharper photo usually helps, or
