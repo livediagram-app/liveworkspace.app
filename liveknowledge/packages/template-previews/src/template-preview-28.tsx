@@ -17,9 +17,11 @@ import {
 } from '@liveworkspace/template-previews/article-preview-parts';
 
 // Group 28: more written documents (docs/specs/008-canvas/canvas-and-palette.md "Written documents"): Product
-// One-Pager, Research Report, Newsletter, Case Study and Onboarding Handbook. Each draws its A4 page as it opens, in
+// One-Pager, Research Report, Newsletter, Case Study, Onboarding Handbook and
+// Standard Operating Procedure. Each draws its A4 page as it opens, in
 // group 27's parts, with what makes it that document in front: the one-pager's two tables, the report's title page,
-// contents and footnotes, the newsletter's bold masthead, the case study's results, the handbook's checklist. Hover stories show
+// contents and footnotes, the newsletter's bold masthead, the case study's results, the handbook's checklist, the
+// procedure's numbered steps. Hover stories show
 // the document doing its job. Static SVG preview tiles; TemplatePreview chains the groups with ??.
 
 // Contents: an entry a line, a dotted leader to its page number; the entries write themselves in from `grow` ms.
@@ -280,6 +282,45 @@ export function templatePreviewGroup28(kind: TemplateKind): ReactElement | null 
           <line x1={26} y1={44.6} x2={54} y2={44.6} stroke={LINE} strokeWidth="0.25" />
           <Bar x={26} y={45.4} w={11} h={0.7} />
           <Bar x={47} y={45.4} w={7} h={0.7} />
+        </svg>
+      );
+    case 'standard-operating-procedure':
+      // The procedure as it opens: the title, who does what in a table, then the numbered steps down to what to do
+      // when one goes wrong. Hover story: the steps are numbered off, one after the next.
+      return (
+        <svg width="80" height="50" viewBox="0 0 80 50" aria-hidden>
+          <Page x={23} />
+          <Bar x={26} y={5} w={20} h={2.4} fill={INK} />
+          <Bar x={26} y={8.4} w={24} h={1} fill={SOFT} />
+          <Bar x={26} y={12} w={10} h={1.3} fill={ACCENT_DARK} />
+          <Table
+            x={26}
+            y={14.2}
+            cols={[9, 19]}
+            row={2.4}
+            head={TINT}
+            cells={[
+              [4, 5],
+              [6, 14],
+              [5, 11],
+            ]}
+          />
+          <Bar x={26} y={24} w={7} h={1.3} fill={ACCENT_DARK} />
+          {[26.6, 29.6, 32.6, 35.6, 38.6].map((y, i) => (
+            <g key={y}>
+              <circle
+                cx={27.1}
+                cy={y + 0.9}
+                r="1.1"
+                fill={ACCENT}
+                className="pv-pulse"
+                style={at(200 + i * 220)}
+              />
+              <Bar x={29.4} y={y + 0.5} w={[20, 23, 17, 22, 19][i]!} />
+            </g>
+          ))}
+          <Bar x={26} y={42.2} w={13} h={1.3} fill={ACCENT_DARK} />
+          <Bar x={26} y={44.8} w={25} />
         </svg>
       );
     default:

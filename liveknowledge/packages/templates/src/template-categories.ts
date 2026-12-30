@@ -69,11 +69,12 @@ type BlankKind = 'blank' | 'blank-article';
 
 // Every non-blank template's primary category: the job it does in a knowledgebase.
 const TEMPLATE_CATEGORY: Record<Exclude<TemplateKind, BlankKind>, TemplateCategory> = {
-  // The written templates, the 13 every picker lists.
+  // The written templates, the 14 every picker lists.
   'design-doc': 'engineering',
   'status-report': 'engineering',
   'meeting-notes': 'handbooks',
   newsletter: 'handbooks',
+  'standard-operating-procedure': 'handbooks',
   'onboarding-handbook': 'onboarding',
   'lesson-plan': 'onboarding',
   'cover-letter': 'onboarding',
@@ -92,8 +93,10 @@ const TEMPLATE_CATEGORY: Record<Exclude<TemplateKind, BlankKind>, TemplateCatego
 export const TEMPLATE_ALSO_IN: Readonly<
   Partial<Record<TemplateKind, readonly TemplateCategory[]>>
 > = {
-  // The onboarding handbook is a handbook; a case study argues for the next piece of the product.
+  // The onboarding handbook is a handbook; a new starter learns the job from
+  // its procedure; a case study argues for the next piece of the product.
   'onboarding-handbook': ['handbooks'],
+  'standard-operating-procedure': ['onboarding'],
   'case-study': ['product'],
 };
 

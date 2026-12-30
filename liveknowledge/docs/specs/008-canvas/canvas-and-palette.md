@@ -588,11 +588,11 @@ Every template opens on pages of its own. `templateCanvasOverrides(kind)` ships 
 
 **A template's backgrounds are the theme's own.** Every page background a template ships is one the theme owns (today, the plain paper on every one). Never a colour of the template's own, which would stay put when the theme changes. They are written against the Default theme's light half (`TEMPLATE_THEME`, `packages/templates/src/template-backgrounds.ts`) and land through the same follow a theme change runs (`withPageBackgroundsFollowingTheme`, from the Default theme to the theme the template is applied in, its content re-inked), so a template applied in Ocean opens on Ocean's backgrounds, and changing the theme later moves them on as it moves any page on a theme fill ([Pages mode](../007-editor/pages-mode.md) "It follows the theme"). Every application path (the picker, `/new`, the api and the MCP worker) runs it, through `withBlankPageThemed`. A guard test fails on any template page whose fill is not the Default theme's own (`template-backgrounds.test.ts`). The templates' pages:
 
-| Template          | Pages                                                                                                                                                                                                             |
-| ----------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Article           | One A4 portrait article page of writing ([Article pages](../007-editor/article-pages.md)).                                                                                                                        |
-| Working Backwards | A4 portrait article pages of writing (the PR/FAQ flows onto as many as it fills, a page break before the Internal FAQ).                                                                                           |
-| Written documents | A4 portrait article pages of writing: Meeting Notes, Lesson Plan, Business Proposal, Design Doc, Status Report, Cover Letter, Product One-Pager, Research Report, Newsletter, Case Study and Onboarding Handbook. |
+| Template          | Pages                                                                                                                                                                                                                                           |
+| ----------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Article           | One A4 portrait article page of writing ([Article pages](../007-editor/article-pages.md)).                                                                                                                                                      |
+| Working Backwards | A4 portrait article pages of writing (the PR/FAQ flows onto as many as it fills, a page break before the Internal FAQ).                                                                                                                         |
+| Written documents | A4 portrait article pages of writing: Meeting Notes, Lesson Plan, Business Proposal, Design Doc, Status Report, Cover Letter, Product One-Pager, Research Report, Newsletter, Case Study, Onboarding Handbook and Standard Operating Procedure. |
 
 ### Text sized to its words
 
@@ -625,7 +625,7 @@ to show it off where it reads wrong. The choices are content only: a template's 
 telemetry, so it never changes.
 
 - **Footnotes** where a figure needs its source (Business Proposal, Design Doc, Status Report, Research Report, Case
-  Study, Onboarding Handbook), **contents** where a reader jumps between sections (Business Proposal, Design Doc,
+  Study, Onboarding Handbook, Standard Operating Procedure), **contents** where a reader jumps between sections (Business Proposal, Design Doc,
   Research Report, Newsletter, Onboarding Handbook), **headers and footers** on anything printed or passed round.
 - **Not in a template**, because each needs new editor code rather than template content: a chart in a written
   template's writing (where the writing puts a zone is known only once the editor lays it out, and the editor settles a
@@ -637,19 +637,20 @@ telemetry, so it never changes.
 
 The **Project Brief** is written the same way (`packages/templates/src/article-template.ts`): a header with the document's name and page numbers, goals and milestones in tables, open questions as a to-do list. **Working Backwards** carries a "Confidential draft" footer with "Page n of m". The written templates (`packages/templates/src/article-templates.ts`) are articles ([Article pages](../007-editor/article-pages.md)), each written as Markdown and read by the article's own Markdown reader, so the words stay easy to edit. Each shows off what an article can hold, as a real document of its kind would use it:
 
-| Template            | What it shows                                                                                                                                                                                     |
-| ------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Meeting Notes       | A header with the document's name and the date; attendees and decisions in tables; actions as a to-do list.                                                                                       |
-| Lesson Plan         | The lesson's timings in a table, objectives as a numbered list, a footer with the page number.                                                                                                    |
-| Business Proposal   | A title page with no header or footer, a table of contents, a timeline and a pricing table, a footnote on the case it cites, "Page n of m" footers.                                               |
-| Design Doc          | A table of contents, a code block, a table of the options weighed, a header with the doc's status, footnotes on the evidence.                                                                     |
-| Status Report       | A header and page numbers, the workstreams' status in a table, a footnote on the budget, spend by month as a bar chart, risks and next steps.                                                     |
-| Cover Letter        | A one-page letter in the Classic look: the sender's details, the date, the recipient's address block (one line each), three paragraphs and a sign-off.                                            |
-| Product One-Pager   | One page in the Clean look, narrow margins: the problem, who it is for, what we build in a table, the measures of success in a table, and what we will not do.                                    |
-| Research Report     | A title page with no header or footer, contents, the method in a table, findings with output as a line chart, footnotes for every source, "Page n of m" footers.                                  |
-| Newsletter          | The Bold look, a header with the issue and date, an "In this issue" contents, a lead story, a table of new arrivals, a quote and what is on.                                                      |
-| Case Study          | The Report look: the project at a glance in a table, the challenge, what was done, the results in a table with a footnote on their source and orders a month as a line chart, the client's words. |
-| Onboarding Handbook | Contents, the first week as a to-do list, who to ask and the tools in tables, footnotes on the details, "Page n of m" footers.                                                                    |
+| Template                     | What it shows                                                                                                                                                                                         |
+| ---------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Meeting Notes                | A header with the document's name and the date; attendees and decisions in tables; actions as a to-do list.                                                                                           |
+| Lesson Plan                  | The lesson's timings in a table, objectives as a numbered list, a footer with the page number.                                                                                                        |
+| Business Proposal            | A title page with no header or footer, a table of contents, a timeline and a pricing table, a footnote on the case it cites, "Page n of m" footers.                                                   |
+| Design Doc                   | A table of contents, a code block, a table of the options weighed, a header with the doc's status, footnotes on the evidence.                                                                         |
+| Status Report                | A header and page numbers, the workstreams' status in a table, a footnote on the budget, spend by month as a bar chart, risks and next steps.                                                         |
+| Cover Letter                 | A one-page letter in the Classic look: the sender's details, the date, the recipient's address block (one line each), three paragraphs and a sign-off.                                                |
+| Product One-Pager            | One page in the Clean look, narrow margins: the problem, who it is for, what we build in a table, the measures of success in a table, and what we will not do.                                        |
+| Research Report              | A title page with no header or footer, contents, the method in a table, findings with output as a line chart, footnotes for every source, "Page n of m" footers.                                      |
+| Newsletter                   | The Bold look, a header with the issue and date, an "In this issue" contents, a lead story, a table of new arrivals, a quote and what is on.                                                          |
+| Case Study                   | The Report look: the project at a glance in a table, the challenge, what was done, the results in a table with a footnote on their source and orders a month as a line chart, the client's words.     |
+| Onboarding Handbook          | Contents, the first week as a to-do list, who to ask and the tools in tables, footnotes on the details, "Page n of m" footers.                                                                        |
+| Standard Operating Procedure | When to use it, who does what in a table, what to have ready as a to-do list, the steps numbered with a line on when you are done, what to do when one goes wrong in a table, a footnote on the wait. |
 
 A written template charts a figure the way the real document would (Work Tracker 1177): a line of its own in the
 Markdown, `{chart:<key>}`, becomes an inline object zone the width of the text, holding a native chart from the
@@ -667,13 +668,13 @@ says so with `chartSheetPending: true` in its `charts` entry's fields.
 
 liveknowledge's categories are the five the Community files a knowledgebase under (`packages/community` `categories.ts`, `liveknowledge.app`): the same ids, labels and descriptions, so Start With shows the Community's best beside its own templates (`community-categories.test.ts` pins the two together). They are grouped by **what the page is for** (the use case). Every template but the blanks has one primary category and may be cross-listed where people would genuinely look for it too (`packages/templates/src/template-categories.ts` holds both; a template does not compile until it has a home). Every picker shows them alphabetically by label.
 
-| Category    | Holds                                                                                   | Also lists          |
-| ----------- | --------------------------------------------------------------------------------------- | ------------------- |
-| Engineering | Design Doc, Status Report                                                               |                     |
-| Handbooks   | Meeting Notes, Newsletter                                                               | Onboarding Handbook |
-| Onboarding  | Onboarding Handbook, Lesson Plan, Cover Letter                                          |                     |
-| Product     | Project Brief, Working Backwards, Business Proposal, Product One-Pager, Research Report | Case Study          |
-| Support     | Case Study                                                                              |                     |
+| Category    | Holds                                                                                   | Also lists                   |
+| ----------- | --------------------------------------------------------------------------------------- | ---------------------------- |
+| Engineering | Design Doc, Status Report                                                               |                              |
+| Handbooks   | Meeting Notes, Newsletter, Standard Operating Procedure                                 | Onboarding Handbook          |
+| Onboarding  | Onboarding Handbook, Lesson Plan, Cover Letter                                          | Standard Operating Procedure |
+| Product     | Project Brief, Working Backwards, Business Proposal, Product One-Pager, Research Report | Case Study                   |
+| Support     | Case Study                                                                              |                              |
 
 Each label is **one word**, so it sits on one line in every picker's rail. The slide and infographic templates
 liveknowledge does not list keep a category in the file (its Record is over every kind) and show in no picker.

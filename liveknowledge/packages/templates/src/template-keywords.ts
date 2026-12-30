@@ -98,6 +98,16 @@ const OWN_KEYWORDS: Readonly<Record<TemplateKind, readonly string[]>> = {
     'guide',
     'checklist',
   ],
+
+  'standard-operating-procedure': [
+    'sop',
+    'procedure',
+    'process',
+    'steps',
+    'how to',
+    'runbook',
+    'work instruction',
+  ],
 };
 
 /** The words a template is searched by. */

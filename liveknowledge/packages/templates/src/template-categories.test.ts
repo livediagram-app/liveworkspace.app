@@ -52,7 +52,7 @@ describe('template categories', () => {
     const counts = ids.map((id) => TEMPLATES.filter((t) => templateCategory(t.kind) === id).length);
     expect(Object.fromEntries(ids.map((id, i) => [id, counts[i]]))).toEqual({
       engineering: 2,
-      handbooks: 2,
+      handbooks: 3,
       onboarding: 3,
       product: 5,
       support: 1,
@@ -108,7 +108,13 @@ describe('template search words', () => {
     expect(find('minutes')).toEqual(['meeting-notes']);
     expect(find('rfc')).toEqual(['design-doc']);
     // The Handbooks label finds its templates, the cross-listed handbook among them.
-    expect(find('handbook')).toEqual(['meeting-notes', 'newsletter', 'onboarding-handbook']);
+    expect(find('handbook')).toEqual([
+      'meeting-notes',
+      'newsletter',
+      'onboarding-handbook',
+      'standard-operating-procedure',
+    ]);
+    expect(find('sop')).toEqual(['standard-operating-procedure']);
     expect(find('footnotes')).toEqual(['research-report']);
     expect(find('case study')).toEqual(['case-study']);
     expect(find('newsletter')).toEqual(['newsletter']);
