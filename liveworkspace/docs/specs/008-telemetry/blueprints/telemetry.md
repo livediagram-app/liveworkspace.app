@@ -239,7 +239,9 @@ draws it as a table under the comparison. `apps/site/app/telemetry/_shared/signu
   `daily`, `windows` and `previousWindows`. Optional, as `audience` is.
 - **Dashboard.** `_all/audience-splits.ts` (pure): `splitView` (rows, Not Known as the total less the known kinds,
   `comparable` when 95% of the span before has a kind), `splitSeries`, `countingSince`. `_all/AudienceSplits.tsx` draws
-  them; `_shared/signup-splits.ts` has each app's stacks.
+  them; `_shared/signup-splits.ts` has each app's stacks. `_shared/split-lines.ts` gives a method its colour and dash:
+  the bar and rows read it, and a stack's member as `Metric.line` (`StackSeries.dash`, drawn by the line and `Swatch`).
+  A member without one keeps its shade from `stackMemberColors`.
 
 ### Retention (`scheduled`)
 

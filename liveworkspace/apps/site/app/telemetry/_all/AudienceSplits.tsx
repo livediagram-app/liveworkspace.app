@@ -4,38 +4,25 @@ import type {
   TelemetrySummary,
   TelemetryWindowKey,
 } from '@liveworkspace/telemetry';
+import { useSiteAppearance } from '@/lib/appearance/appearance-hooks';
 import { fmtDay } from '../_shared/chart-utils';
 import type { StackSeries } from '../_shared/StackTrendChart';
+import { methodLine, NOT_KNOWN_LINE } from '../_shared/split-lines';
 import { TrendBadge } from '../_shared/TrendBadge';
 import { windowLabel } from '../_shared/windows';
 import { formatShare, type AudienceScope, type ComparedRow } from './apps-compared';
 import { ChartBlock, SECOND } from './ChartBlock';
-import {
-  countingSince,
-  SPLIT_KINDS,
-  splitSeries,
-  splitView,
-  type AudienceSplitView,
-} from './audience-splits';
+import { countingSince, splitSeries, splitView, type AudienceSplitView } from './audience-splits';
 import { TABLE_CELL, TABLE_HEAD, TOTAL_ROW } from './styles';
 
-type Paint = { className: string; opacity?: number };
-const NEUTRAL: Paint = { className: 'bg-slate-500 dark:bg-slate-400' };
-const UNKNOWN: Paint = { className: 'bg-slate-300 dark:bg-slate-600' };
+type Paint = { className?: string; style?: { backgroundColor: string } };
 
-// A kind's colour: the methods in shades of the scope's accent, so another one in the list needs no colour chosen for
-// it; what is not a method (Already Signed In, Likely Bots) the charts' neutral slate; Not Known the palest.
-function paintOf(split: TelemetrySplitKey, kind: string): Paint {
-  if (kind === 'Unknown') return UNKNOWN;
-  if (kind === 'AlreadySignedIn' || kind === 'Bot') return NEUTRAL;
-  const shades = SPLIT_KINDS[split].filter(
-    (k) => k.token !== 'AlreadySignedIn' && k.token !== 'Bot',
-  );
-  const i = shades.findIndex((k) => k.token === kind);
-  return {
-    className: 'bg-brand-500',
-    opacity: shades.length > 1 ? 1 - (0.6 * i) / (shades.length - 1) : 1,
-  };
+// A kind's colour: a method's own (split-lines.ts, the same in each app's stacks), Likely Real the scope's accent and
+// Likely Bots the charts' neutral slate.
+function paintOf(kind: string, appearance: 'light' | 'dark'): Paint {
+  if (kind === 'Real') return { className: 'bg-brand-500' };
+  if (kind === 'Bot') return { className: 'bg-slate-500 dark:bg-slate-400' };
+  return { style: { backgroundColor: methodLine(kind)[appearance] } };
 }
 
 // Sign-ups and sign-ins by the method used, and new visitors split into likely real and likely bots
@@ -58,6 +45,7 @@ export function AudienceSplits({
 }) {
   const view = (split: TelemetrySplitKey) =>
     splitView(summary, scope, split, active, { now: row.now[split], before: row.before[split] });
+  const { appearance } = useSiteAppearance();
   const visitors = useMemo(() => splitSeries(summary, scope, 'newVisitors'), [summary, scope]);
   const methodsSince = useMemo(() => countingSince(summary, ['signUps', 'signIns']), [summary]);
   const visitorsSince = useMemo(() => countingSince(summary, ['newVisitors']), [summary]);
@@ -67,7 +55,6 @@ export function AudienceSplits({
     <>
       <div className="mt-6 grid grid-cols-1 gap-6 lg:grid-cols-2">
         <SplitTable
-          split="signUps"
           title="Sign-Ups by Method"
           head="Method"
           none={`No sign-ups ${inWindow}.`}
@@ -76,7 +63,6 @@ export function AudienceSplits({
           against={against}
         />
         <SplitTable
-          split="signIns"
           title="Sign-Ins by Method"
           head="Method"
           none={`No sign-ins ${inWindow}.`}
@@ -89,7 +75,6 @@ export function AudienceSplits({
 
       <div className="mt-6 grid grid-cols-1 gap-6 lg:grid-cols-2">
         <SplitTable
-          split="newVisitors"
           title="New Visitors, Real or Bot"
           head="Visitor"
           none={`No new visitors ${inWindow}.`}
@@ -108,9 +93,9 @@ export function AudienceSplits({
             if (kind === 'Bot') return { label: title, color: 'currentColor', values, ...SECOND };
             return {
               label: title,
-              color: 'currentColor',
+              color: NOT_KNOWN_LINE[appearance],
               values,
-              className: 'text-slate-300 dark:text-slate-600',
+              dash: NOT_KNOWN_LINE.dash,
             };
           })}
         />
@@ -148,7 +133,6 @@ function SinceNote({
 }
 
 function SplitTable({
-  split,
   title,
   head,
   none,
@@ -156,7 +140,6 @@ function SplitTable({
   inWindow,
   against,
 }: {
-  split: TelemetrySplitKey;
   title: string;
   head: string;
   none: string;
@@ -164,6 +147,7 @@ function SplitTable({
   inWindow: string;
   against: string | null;
 }) {
+  const { appearance } = useSiteAppearance();
   return (
     <div>
       <h4 className="text-xs font-semibold text-slate-700 dark:text-slate-200">{title}</h4>
@@ -176,12 +160,12 @@ function SplitTable({
             className="mt-3 flex h-2 gap-0.5 overflow-hidden rounded-full bg-slate-100 dark:bg-slate-800"
           >
             {rows.map((r) => {
-              const paint = paintOf(split, r.kind);
+              const paint = paintOf(r.kind, appearance);
               return r.now > 0 ? (
                 <span
                   key={r.kind}
-                  className={`h-full min-w-1 ${paint.className}`}
-                  style={{ flexGrow: r.now, flexBasis: 0, opacity: paint.opacity }}
+                  className={`h-full min-w-1 ${paint.className ?? ''}`}
+                  style={{ ...paint.style, flexGrow: r.now, flexBasis: 0 }}
                 />
               ) : null;
             })}
@@ -205,7 +189,7 @@ function SplitTable({
               </thead>
               <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
                 {rows.map((r) => {
-                  const paint = paintOf(split, r.kind);
+                  const paint = paintOf(r.kind, appearance);
                   return (
                     <tr key={r.kind}>
                       <th scope="row" className={`${TABLE_CELL} font-normal`}>
@@ -213,8 +197,8 @@ function SplitTable({
                         <span className="flex items-center gap-2 text-left text-balance">
                           <span
                             aria-hidden
-                            className={`h-2.5 w-2.5 shrink-0 rounded-sm ${paint.className}`}
-                            style={{ opacity: paint.opacity }}
+                            className={`h-2.5 w-2.5 shrink-0 rounded-sm ${paint.className ?? ''}`}
+                            style={paint.style}
                           />
                           {r.title}
                         </span>

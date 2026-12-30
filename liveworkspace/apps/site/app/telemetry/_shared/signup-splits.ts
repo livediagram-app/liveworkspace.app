@@ -8,6 +8,7 @@ import {
 } from '@liveworkspace/auth-client/sign-in-methods';
 import { VISITOR_KINDS } from '@liveworkspace/telemetry';
 import type { Metric, MetricStack } from './metric-series';
+import { methodLine } from './split-lines';
 
 const byMethod = (action: string): Metric[] =>
   SIGN_IN_METHOD_TOKENS.map((type) => ({
@@ -15,6 +16,7 @@ const byMethod = (action: string): Metric[] =>
     action,
     type,
     title: SIGN_IN_METHOD_TITLES[type],
+    line: methodLine(type),
   }));
 
 const SIGN_UPS_BY_METHOD: MetricStack = {

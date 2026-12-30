@@ -598,6 +598,9 @@ section's window and app: a bar of the shares, then a row a method with its coun
 before, in the list's order, and the Total, which is the tile's own number. Not Known is a row only when something is.
 A method's change shows a dash when the span before wasn't counted by method. While the 30 days reach behind it, a line
 says the day counting by method began. Each app's **Pages** tab has the same two as stacks.
+Each method has one colour and one dash in both places, whatever the app's accent, at least 3:1 on the card in light and
+dark (`_shared/split-lines.ts`): Email blue and solid, Google orange, GitHub violet, Already Signed In and Not Known
+neutral. A stack's legend shows the dash, so crossing lines never rely on colour alone.
 
 ## Likely real and likely bots
 
