@@ -35,9 +35,11 @@ PRO_ENABLED = "false"
 # Publishing (docs/specs/040-publishing): free addresses are APP_BASE_URL/live/<name>, keyed <name>.SITES_DOMAIN
 # inside (KV and the registry, never a URL); custom domains point a CNAME at
 # SITES_CNAME_TARGET. Custom domains stay off until the owner sets Cloudflare for SaaS up
-# (docs/specs/040-publishing/custom-domains.md "Setting it up"): CUSTOM_DOMAINS "true", SAAS_ZONE_ID the
-# livesites.app zone's id, and `wrangler secret put CLOUDFLARE_SAAS_TOKEN`. `wrangler secret put MODERATION_TOKEN`
-# opens the moderation door; ABUSE_EMAIL (unset here) is where reports are mailed.
+# (docs/specs/040-publishing/custom-domains.md "Setting it up"): `wrangler secret put CLOUDFLARE_SAAS_TOKEN`,
+# then one change with CUSTOM_DOMAINS "true", SAAS_ZONE_ID the livesites.app zone's id, and the host's `*/*` route
+# (apps/host/wrangler.toml, whose custom-domains-route-guard.test.ts fails on the switch without the route, or the reverse).
+# `wrangler secret put MODERATION_TOKEN` opens the moderation door; ABUSE_EMAIL (unset here) is where reports are
+# mailed.
 SITES_DOMAIN = "livesites.app"
 SITES_CNAME_TARGET = "sites.livesites.app"
 CUSTOM_DOMAINS = "false"
