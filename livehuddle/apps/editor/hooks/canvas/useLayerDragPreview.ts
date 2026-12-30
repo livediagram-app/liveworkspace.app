@@ -13,7 +13,7 @@ import { dragPreviewFor, subscribeDragPreview, type DragOverlay } from '@/lib/dr
 import { arrowsReading, type RetiredArrowLinks } from '@/components/canvas/retired-arrow-links';
 import { debugLog } from '@liveworkspace/workbench/lib/debug-log';
 import { ridingElements, type RideOffset } from '@liveworkspace/workbench/lib/drag-ride';
-import { createRideWriter } from '@liveworkspace/workbench/lib/drag-ride-dom';
+import { createRideWriter, rideRootOf } from '@liveworkspace/workbench/lib/drag-ride-dom';
 
 // The element layer's drag preview (docs/specs/008-canvas/drag-preview.md "The preview",
 // docs/specs/008-canvas/canvas-performance.md "A move re-renders what moved"): what each element looks
@@ -56,7 +56,7 @@ export type LayerPreviewStore = {
   structure: () => PreviewStructure | null;
   // Re-derives from the latest preview and inputs, notifying only the elements whose entry changed.
   update: (inputs: LayerPreviewInputs) => void;
-  // The element plane (a ref callback): the riding offsets are written to nodes under its parent.
+  // The element plane (a ref callback): the riding offsets are written to the nodes beside it, the grips' too (rideRootOf).
   attachPlane: (plane: HTMLElement | null) => void;
 };
 
@@ -225,7 +225,7 @@ export function createLayerPreviewStore(): LayerPreviewStore {
     },
     structure: () => structure,
     attachPlane(plane) {
-      rideWriter.setRoot(plane?.parentElement ?? null);
+      rideWriter.setRoot(rideRootOf(plane));
     },
     update(inputs) {
       const overlay = dragPreviewFor(inputs.tabId, inputs.drawnElements, inputs.project);

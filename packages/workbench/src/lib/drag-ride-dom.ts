@@ -41,8 +41,19 @@ export const RIDE_PLANE_ATTRIBUTE = 'data-ride-plane';
 // plane to carry it. Below it a move writes few nodes anyway.
 export const RIDE_PLANE_MIN_NODES = 200;
 
+// The root to ride under, from the element plane: its nearest ancestor that also holds the grips layer
+// (SelectionGripsLayer's `data-selection-grips`). Not simply its parent: on a page a clip wraps the plane alone
+// (each editor's PageClip), so a writer rooted there never found the grips, and they stayed where a drag began until
+// it was let go (Work Tracker 2058). Its parent when no grips layer is drawn. Asked once, as the plane mounts.
+export function rideRootOf(plane: HTMLElement | null): HTMLElement | null {
+  const parent = plane?.parentElement ?? null;
+  for (let at = parent; at; at = at.parentElement)
+    if (at.querySelector('[data-selection-grips]')) return at;
+  return parent;
+}
+
 export type RideWriter = {
-  // Where the tagged nodes are: the element plane's parent, which also holds the grips layer.
+  // Where the tagged nodes are: an ancestor of the element plane that also holds the grips layer (rideRootOf).
   setRoot: (root: ParentNode | null) => void;
   // Shifts every node of each id in `rides`, and puts back any node shifted before whose id is no longer there.
   apply: (rides: ReadonlyMap<string, RideOffset>) => void;
