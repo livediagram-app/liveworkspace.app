@@ -407,9 +407,11 @@ closed to opening and editing until it is moved out ([blueprints/archive.md](blu
   owner's preview (`006-media/previews.md`) still draws.
 - `PATCH /items/:id` with only `title` renames it in place. Naming `folderId` or `teamId` moves it out: `archivedAt`
   is cleared and it lands in My Work (its root or a folder) or in a team the owner has joined, its scope following.
-  It starts fresh there: no Recent, no links, nobody else's access. What the item itself holds is its app's to send again: a
-  plan sends its cards, comments and form links as it comes back (Work Tracker 2091), so its owner's Inbox and its
-  published forms work as before. An app's unarchive door (`POST /api/<collection>/:id/unarchive`, the
+  It starts fresh there: no Recent, no links, nobody else's access. What the item itself holds is its app's to send again as
+  it comes back, with nobody editing it: a plan its cards, comments and form links (Work Tracker 2091), and every other
+  app but livehuddle, which has no Inbox, each tab's comments, actions and suggested edits (Work Tracker 2093). So its
+  owner's Inbox and its published forms work as before. The rows name whoever they named, but list only for people who
+  reach the item, so nobody who lost it to the archive gets one back, and nothing sent again is a new event. An app's unarchive door (`POST /api/<collection>/:id/unarchive`, the
   MCP's `unarchive_<noun>` and the CLI's `unarchive`) asks with `?from=archived`: an item that is not archived is
   `409 not_archived` and nothing moves, so a live item is never taken out of its team and folder under the word
   "unarchived".
@@ -424,8 +426,9 @@ closed to opening and editing until it is moved out ([blueprints/archive.md](blu
 **Where an item stands.** The index tells an item's app each time the item is put away or comes back, so work the
 app does on its own clock for the item (liveplanner's time rules, Waits and repeating cards) stops while it is
 archived or in the Trash. The index pushes; the app never asks as it wakes (no call per wake, so a plan with a time rule
-costs the index nothing while it runs). A plan that is put away asks once a day whether it still is
-(`POST /app/item-scopes`, `away`), so a move out or restore lost twice mends with nobody opening it.
+costs the index nothing while it runs). A room that is put away asks as it wakes for its daily
+upkeep whether it still is (`POST /app/item-scopes`, `away`; never more than once an hour), so a move out or restore lost
+twice mends with nobody opening it. Every app's room asks but livehuddle's, which mends when it is next opened.
 
 - After the batch that archives the item, moves it out of Archived, sends it to the Trash or restores it, the index
   calls `POST <app>/api/internal/items/:id/standing` with the app's key, off its request's path (`waitUntil`):

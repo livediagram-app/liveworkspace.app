@@ -5,7 +5,8 @@
 // through one structural shape (`AutomationsRoom`), so a product's room class stays its own; the app hands in only
 // its kinds, its kit, its tab link table and its storage key.
 import type { ItemTier } from '@liveworkspace/subscription';
-import type { App } from '@liveworkspace/index-client';
+import { oweTabsAgain } from '@liveworkspace/index-app';
+import type { App, IndexAppClient } from '@liveworkspace/index-client';
 import type { TelemetryWireEvent } from '@liveworkspace/telemetry';
 import type { ItemKinds, ItemWord } from '../../item';
 import type { AutomationPerson } from '../../types';
@@ -31,6 +32,8 @@ export interface AutomationsRoom {
   // Whether the item's schema stands for this wake.
   readonly schemaReady: boolean;
   armAlarm(): void;
+  // When the outbox next pushes to the index (null: nothing owed).
+  flushAt: number | null;
   readonly tier: ItemTier | null;
   readonly standing: ItemStandingKeeper;
   readonly automations: ItemEngine;
@@ -78,12 +81,25 @@ export function newRoomCollabWatch(
 }
 
 /** Where the item stands at the index: while it is archived or in the Trash its rules hear nothing and nothing of
- *  theirs wakes it. Kept under standingKey(item). `collab`: whether the room has a comment watch (made later, so read
- *  when needed); every room but one has, so it defaults to true. */
-export function newRoomStanding(
+ *  theirs wakes it. Kept under standingKey(item). `collab`: whether the room has comment threads, so a comment watch
+ *  (made later, so read when needed) and Inbox rows, which it owes the index again when it is back; every room but one
+ *  has, so it defaults to true. `asks`: the item's id and the index's client over the room's env, for a room that
+ *  asks whether it is back. */
+export function newRoomStanding<Env>(
   room: AutomationsRoom,
-  input: { item?: string; itemWord: ItemWord; collab?: boolean },
+  input: {
+    item?: string;
+    itemWord: ItemWord;
+    collab?: boolean;
+    asks?: {
+      id: () => string | null;
+      env: () => Env | undefined;
+      index: (env: Env) => Pick<IndexAppClient, 'itemScopes'> | null;
+    };
+  },
 ): ItemStandingKeeper {
+  const item = input.item ?? 'document';
+  const { asks } = input;
   return new ItemStandingKeeper({
     key: standingKey(input.item),
     itemWord: input.itemWord,
@@ -91,7 +107,25 @@ export function newRoomStanding(
     sql: () => room.state.storage.sql,
     ready: () => room.schemaReady,
     engine: () => room.automations,
-    ...(input.collab !== false ? { collab: () => room.collab as CollabWatch } : {}),
+    ...(input.collab !== false
+      ? {
+          collab: () => room.collab as CollabWatch,
+          owe: () => {
+            const outbox = { table: 'outbox', itemColumn: `${item}_id` };
+            oweTabsAgain(room.state.storage.sql, outbox, `${item}_tabs`);
+            room.flushAt = Date.now();
+          },
+        }
+      : {}),
+    ...(asks
+      ? {
+          away: async () => {
+            const [id, env] = [asks.id(), asks.env()];
+            const index = env ? asks.index(env) : null;
+            return id && index ? (await index.itemScopes([id]))[0]?.away : undefined;
+          },
+        }
+      : {}),
     arm: () => room.armAlarm(),
   });
 }
@@ -115,8 +149,10 @@ export function restoreRoomAutomations(room: AutomationsRoom, now: number): void
   room.collab?.restore();
 }
 
-/** The alarm's share: what waits is run when it is due. Never throws (runItemAutomations). */
+/** The alarm's share: an item put away asks whether it still is (standing.ts askIfBack), then what waits is run when
+ *  it is due. Never throws (runItemAutomations). */
 export async function runRoomAutomations(room: AutomationsRoom, now: number): Promise<void> {
+  await room.standing.askIfBack(now);
   if (room.automations.schedule.due(now)) await runItemAutomations(room.automations, now);
 }
 

@@ -2,7 +2,12 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { AUTOMATION_LATE_MAX_MS } from '../../limits';
 import { rowsOf, world, type World } from '../item/test-kit';
 import { COLLAB_SEEN_SCHEMA_STEP, CollabWatch } from './collab-watch';
-import { ItemStandingKeeper, waitPutAwayWords, type StoredStanding } from './standing';
+import {
+  ItemStandingKeeper,
+  STANDING_ASK_GAP_MS,
+  waitPutAwayWords,
+  type StoredStanding,
+} from './standing';
 
 beforeEach(() => {
   vi.spyOn(console, 'info').mockImplementation(() => {});
@@ -13,6 +18,9 @@ function kept(w: World, withCollab = false) {
   const stored = new Map<string, StoredStanding>();
   const armed = { count: 0 };
   const fail = { put: false };
+  // The Inbox rows owed again, and what the index answers when asked.
+  const owed = { count: 0 };
+  const index = { asked: 0, away: undefined as boolean | undefined, down: false };
   w.sql.exec(COLLAB_SEEN_SCHEMA_STEP);
   const collab = new CollabWatch({
     engine: () => w.engine,
@@ -34,10 +42,16 @@ function kept(w: World, withCollab = false) {
     engine: () => w.engine,
     ...(withCollab ? { collab: () => collab } : {}),
     arm: () => void (armed.count += 1),
+    owe: () => void (owed.count += 1),
+    away: async () => {
+      index.asked += 1;
+      if (index.down) throw new Error('index is down');
+      return index.away;
+    },
   });
   // The engine reads put away from the keeper, as a room's does.
   w.kit.putAway = () => keeper.putAway;
-  return { keeper, stored, armed, fail, collab };
+  return { keeper, stored, armed, fail, collab, owed, index };
 }
 
 describe('where an item stands', () => {
@@ -159,5 +173,87 @@ describe('where an item stands', () => {
     // No schema yet: nothing to settle, the rules still restore.
     w.state.ready = false;
     expect(() => keeper.resume(now)).not.toThrow();
+  });
+});
+
+// Work Tracker 2093: archiving deleted the item's Inbox rows at the index, so the item owes them again once it is back.
+describe('the Inbox rows of an item that is back', () => {
+  const ARCHIVED = { archived: true, trashed: false };
+  const LIVE = { archived: false, trashed: false };
+
+  it('are owed at every newer word that it is live, and never while it is put away', async () => {
+    const { keeper, owed, armed } = kept(world());
+    await keeper.take({ ...ARCHIVED, at: 10 });
+    await keeper.take({ archived: true, trashed: true, at: 11 });
+    expect(owed.count).toBe(0);
+    await keeper.take({ ...LIVE, at: 20 });
+    expect(owed.count).toBe(1);
+    // An older word, and the same one again, owe nothing.
+    await keeper.take({ ...LIVE, at: 20 });
+    await keeper.take({ ...LIVE, at: 15 });
+    expect(owed.count).toBe(1);
+    // Live already: the word that it was archived was lost.
+    const before = armed.count;
+    await keeper.take({ ...LIVE, at: 30 });
+    expect(owed.count).toBe(2);
+    expect(armed.count).toBe(before + 1);
+  });
+
+  it('are owed again when the word could not be kept, and not before the schema stands', async () => {
+    const w = world();
+    const { keeper, owed, fail } = kept(w);
+    await keeper.take({ ...ARCHIVED, at: 10 });
+    fail.put = true;
+    await expect(keeper.take({ ...LIVE, at: 20 })).rejects.toThrow('storage is down');
+    expect(keeper.putAway).toBe(true);
+    fail.put = false;
+    await keeper.take({ ...LIVE, at: 20 });
+    expect(owed.count).toBe(2);
+    w.state.ready = false;
+    await keeper.take({ ...LIVE, at: 30 });
+    expect(owed.count).toBe(2);
+  });
+
+  it('are owed when a grant, or the index asked, says it is back', async () => {
+    const { keeper, owed, index } = kept(world());
+    await keeper.take({ ...ARCHIVED, at: 10_000 });
+    await keeper.takeGrant({ iat: 11 });
+    expect(owed.count).toBe(1);
+    await keeper.take({ ...ARCHIVED, at: 12_000 });
+    index.away = false;
+    await keeper.askIfBack(13_000);
+    expect(keeper.putAway).toBe(false);
+    expect(owed.count).toBe(2);
+  });
+});
+
+describe('asking whether it is back', () => {
+  it('asks only while it is put away, at most once an hour, and stays put away until told', async () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+    const { keeper, index } = kept(world());
+    index.away = false;
+    await keeper.askIfBack(1);
+    expect(index.asked).toBe(0);
+    await keeper.take({ archived: true, trashed: false, at: 10 });
+    let now = 100;
+    // Still away, an index that does not say, and one that can't answer.
+    for (const answer of [true, undefined, 'down'] as const) {
+      index.down = answer === 'down';
+      index.away = answer === 'down' ? undefined : answer;
+      await keeper.askIfBack(now);
+      await keeper.askIfBack(now + STANDING_ASK_GAP_MS - 1);
+      expect(keeper.putAway).toBe(true);
+      now += STANDING_ASK_GAP_MS;
+    }
+    expect(index.asked).toBe(3);
+    expect(warn).toHaveBeenCalledTimes(1);
+  });
+
+  it('loses to an archive newer than the ask', async () => {
+    const { keeper, index } = kept(world());
+    await keeper.take({ archived: true, trashed: false, at: 500 });
+    index.away = false;
+    await keeper.askIfBack(400);
+    expect(keeper.putAway).toBe(true);
   });
 });

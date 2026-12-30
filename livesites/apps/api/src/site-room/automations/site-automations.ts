@@ -16,6 +16,7 @@ import {
   type ItemEngine,
   type ItemStandingKeeper,
 } from '@liveworkspace/automations/room';
+import { indexAppClient } from '../../index-service';
 import type { SiteRoom } from '../site-room';
 import { ensureSchema } from '../site-room-content';
 import { siteKit } from './site-kit';
@@ -33,7 +34,11 @@ export const newCollabWatch = (room: SiteRoom): CollabWatch =>
 
 /** Where the site stands at the index. */
 export const newStanding = (room: SiteRoom): ItemStandingKeeper =>
-  newRoomStanding(room, { item: 'site', itemWord: KINDS.itemWord });
+  newRoomStanding(room, {
+    item: 'site',
+    itemWord: KINDS.itemWord,
+    asks: { id: () => room.siteId, env: () => room.roomEnv, index: indexAppClient },
+  });
 
 /** The room as the public doors need it (an Incoming Webhook call, a rule email's unsubscribe). */
 export const automationDoors = (room: SiteRoom): ItemDoorRoom =>
