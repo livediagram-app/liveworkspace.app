@@ -37,11 +37,10 @@ import {
 } from '@liveworkspace/index-app';
 import { giveBackOwnerReadIn, takeOwnerReadIn } from './owner-reads';
 import { hasDocumentSchema } from './document-schema';
-import { guardKept, keepEnvOf } from './github/keep-env';
+import { guardKept, keepEnvOf, reverted } from './github/keep-env';
 import { RoomGithub } from './github/keep-room';
 import { KeepStore } from './github/keep-store';
 import type { SyncAnswer, SyncFacts, SyncTexts } from './github/keep-sync';
-import { noteGeneration } from '@liveworkspace/snapshots/server';
 import {
   importDocumentCopy,
   readDocumentOutline,
@@ -96,7 +95,6 @@ import { renewGrant, roomFetch } from './room-grants';
 import { roomServiceStatus, type RoomServiceStatus } from './room-service-status';
 import {
   broadcastFramed,
-  closeAllReverted,
   closeSessionsOfChangedLink,
   closeSockets,
   frameFor,
@@ -351,11 +349,7 @@ export class DocumentRoom extends DurableObject<Env> {
           COLLAB: this.collab,
           DOCUMENT_ROOM: localNamespace(this, env.DOCUMENT_ROOM),
           ROOM_PEOPLE: () => roomPeople(this),
-          SNAPSHOT_REVERTED: (generation) => {
-            // The replace may have run on another handle of this store (github/keep-env.ts).
-            if (this.documentId) noteGeneration(this.db.asD1(), this.documentId, generation);
-            closeAllReverted(this, this.ledger);
-          },
+          SNAPSHOT_REVERTED: (generation) => reverted(this, generation),
           GITHUB_KEEP: this.github,
         }
       : undefined;

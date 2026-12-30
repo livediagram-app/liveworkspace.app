@@ -2,6 +2,8 @@
 // guard"). The room's own refuses a content write while the diagram is kept; the two here are the exceptions, each
 // handed to a caller by name.
 import { ItemDb } from '@liveworkspace/index-app';
+import { closeAllReverted } from '@liveworkspace/index-app/room/sessions/sockets';
+import { noteGeneration } from '@liveworkspace/snapshots/server';
 import type { DocumentEnv } from '../../types';
 import type { DocumentRoom } from '../document-room';
 import { KeptInGithubError, writesContent } from './keep-guard';
@@ -37,4 +39,11 @@ export const holderEnvOf = (room: DocumentRoom, personId: string): DocumentEnv =
 /** The room's own guard. */
 export function guardKept(room: DocumentRoom, query: string): void {
   if (room.keep.get() && writesContent(query)) throw new KeptInGithubError();
+}
+
+/** The content was replaced: the room's own handle on the store is told, since the replace may have run on one of the
+ *  others here, and every open editor loads it again. */
+export function reverted(room: DocumentRoom, generation: number): void {
+  if (room.documentId) noteGeneration(room.db.asD1(), room.documentId, generation);
+  closeAllReverted(room, room.ledger);
 }
