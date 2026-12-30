@@ -12,6 +12,7 @@
     "./return-path": "./src/return-path.ts",
     "./guest-renewal": "./src/guest-renewal.ts",
     "./pkce-cookie": "./src/pkce-cookie.ts",
+    "./sign-in-methods": "./src/sign-in-methods.ts",
     "./sign-out": "./src/sign-out.ts",
     "./push-sign-out": "./src/push-sign-out.ts",
     "./signed-out-here": "./src/signed-out-here.ts",
