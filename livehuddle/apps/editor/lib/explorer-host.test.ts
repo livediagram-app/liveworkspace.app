@@ -1,7 +1,16 @@
 // @vitest-environment jsdom
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { parseCollabDeepLink } from './collab-deep-link';
-import { itemHref, newDocumentHref, shareUrl, teamsOfToken } from './explorer-host';
+import {
+  itemHref,
+  newDocumentHref,
+  openNewDocument,
+  shareUrl,
+  teamsOfToken,
+} from './explorer-host';
+
+const assigned = vi.hoisted(() => vi.fn());
+vi.mock('@liveworkspace/workbench/lib/app-location', () => ({ assignAppLocation: assigned }));
 
 describe('explorer host', () => {
   it('copies a share link as the address whose page head names the canvas', () => {
@@ -38,6 +47,13 @@ describe('explorer host', () => {
     expect(newDocumentHref({ folderId: 'f1', teamId: null }, 'meeting')).toBe(
       '/new?as=meeting&folder=f1',
     );
+  });
+
+  // docs/specs/007-editor/new-document-route.md: /new hands off in place, so its page is still there under a Space it
+  // has just made, and a move to /new?as=meeting inside it changes the address alone.
+  it('loads /new afresh for a New from the editor, so it makes another beside the open Space', () => {
+    openNewDocument({ folderId: null, teamId: null }, 'meeting');
+    expect(assigned.mock.calls).toEqual([['/new?as=meeting']]);
   });
 
   it('reads teams from a token, none from a guest or a bad one', () => {

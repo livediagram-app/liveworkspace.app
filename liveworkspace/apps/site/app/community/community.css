@@ -6,6 +6,8 @@
 @import './dark-pairs.css';
 /* The colours of the app whose address the page is on (app-colours.css), shared with the Explorer. */
 @import '../app-colours.css';
+/* The room pictures in Settings › Calls. */
+@import '@liveworkspace/template-previews/preview-art-tile.css';
 
 /* The Community page's own stylesheet (liveworkspace/docs/specs/010-site/site.md "The Community"), loaded only on
  * /community (app/community/layout.tsx), so the rest of the site doesn't carry it, as the Explorer's. The site's

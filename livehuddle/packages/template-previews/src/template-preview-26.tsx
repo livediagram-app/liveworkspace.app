@@ -1,18 +1,25 @@
 import type { ReactElement } from 'react';
 import type { TemplateKind } from '@livehuddle/templates';
-import { Plant, WALL } from './template-preview-23';
-import { Arrival, Bar, PATH, RUG, Stools, Tree, WOOD } from './template-preview-24';
 import {
+  Arrival,
+  Bar,
   Blocks,
+  Floor,
+  PATH,
   Paths,
+  Plant,
   Rooms,
+  RUG,
   Seats,
   site,
-  Stage,
-  SwimmingPool,
-  Water,
   type Site,
-} from './template-preview-25';
+  Stage,
+  Stools,
+  SwimmingPool,
+  Tree,
+  Water,
+  WOOD,
+} from '@liveworkspace/template-previews/space-parts';
 
 // Group 26: the five Spaces after the first Campus ones (docs/specs/012-collaboration/virtual-office-template.md
 // "Campus Spaces", "Spaces with floors" and "More Spaces"): the School Quad, the Hotel and Suites and the Co-working
@@ -26,26 +33,6 @@ const WOOD_FLOOR = 'rgb(234 218 192)';
 const STEEL = 'rgb(148 163 184)';
 const FIRE = 'rgb(249 115 22)';
 const UMBRELLA = 'rgb(248 113 113)';
-
-// A building's floor: its colour, inside an outline open at the entrance in the bottom wall.
-export function Floor({ s, fill, door }: { s: Site; fill: string; door?: number }) {
-  const [l, t, r, b] = [s.X(0), s.Y(0), s.X(s.width), s.Y(s.height)];
-  return (
-    <>
-      <rect x={l} y={t} width={r - l} height={b - t} rx="1" fill={fill} />
-      <path
-        d={
-          door === undefined
-            ? `M${l} ${t}H${r}V${b}H${l}Z`
-            : `M${s.X(door - 72)} ${b}H${l}V${t}H${r}V${b}H${s.X(door + 72)}`
-        }
-        fill="none"
-        stroke={WALL}
-        strokeWidth="0.5"
-      />
-    </>
-  );
-}
 
 // A round plaza or junction, centred on (x, y).
 export const Round = ({ s, x, y, d }: { s: Site; x: number; y: number; d: number }) => (

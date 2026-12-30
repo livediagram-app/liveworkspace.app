@@ -207,7 +207,7 @@ export function EmptyPane({
   words: Words;
   /** New, offered where the view's words call for it: always "New" with a chevron, opening the header's Create rows
    *  (the host's kind, every app's in no app; Work Tracker 1784), the chosen app's made. */
-  onCreate?: (app?: App) => void;
+  onCreate?: (app?: App, variant?: string) => void;
   /** New Folder (New Subfolder inside a folder) beside New in one menu, as the header's Create offers them. */
   onCreateFolder?: () => void;
   folderLabel?: string;

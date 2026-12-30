@@ -82,7 +82,7 @@ it loads the weights it has of 400, 500 and 700 (a one-weight face loads its one
 - **Licensing**: an OFL family only. Apache-licensed faces (Permanent Marker, Luckiest Guy, Satisfy, Yellowtail and
   others) are left out, as are faces already in the eleven (Abril Fatface, Caveat).
 - **Validation**: the `font` field's closed vocabulary (`ELEMENT_FIELD_VALUES.font` in livesites) is the eleven
-  then the library, so edit operations and the MCP accept a display id and refuse anything else.
+  then the library, so a restyle (`style_site`) takes a display id and refuses anything else.
 
 ## Two levels
 

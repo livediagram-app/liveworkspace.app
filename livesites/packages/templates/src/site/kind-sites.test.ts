@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { TEMPLATES } from '../templates';
+import { TEMPLATE_KINDS } from '../templates';
 import { SITE_TEMPLATES } from './sites';
 import { siteOfStart, siteStartName, siteStartOf } from './kind-sites';
 
@@ -10,7 +10,7 @@ describe('siteStartOf', () => {
   });
 
   it('maps every template kind to a site, none to a wireframe tab', () => {
-    for (const { kind } of TEMPLATES) expect(siteStartOf(kind), kind).not.toBeNull();
+    for (const kind of TEMPLATE_KINDS) expect(siteStartOf(kind), kind).not.toBeNull();
   });
 
   it('maps each kind to its closest site', () => {

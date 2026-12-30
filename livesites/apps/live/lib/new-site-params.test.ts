@@ -1,5 +1,4 @@
 import { describe, expect, it } from 'vitest';
-import { templateCreateHref } from '@livesites/templates';
 import { SITE_TEMPLATES, siteTemplateCreateHref } from '@livesites/templates/site';
 import {
   choosePlacementAgainUrl,
@@ -36,12 +35,6 @@ describe('newSiteKind (docs/specs/007-editor/new-site-route.md)', () => {
 
   it('lets blank win when both are present', () => {
     expect(newSiteKind('?template=wireframe-website&blank=1')).toBe('blank');
-  });
-
-  it('reads back the link the templates package builds for the gallery', () => {
-    expect(newSiteKind(templateCreateHref('wireframe-portfolio').slice('/new'.length))).toBe(
-      'wireframe-portfolio',
-    );
   });
 });
 

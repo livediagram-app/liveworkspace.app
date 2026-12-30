@@ -1,12 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import {
-  defaultPageBackground,
-  getBuiltInTheme,
-  pagesOf,
-  type PageFill,
-  themePresetColors,
-  type Tab,
-} from './index';
+import { getBuiltInTheme, pagesOf, type PageFill, themePresetColors, type Tab } from './index';
 import { motionFill, themeBackgroundPresets } from './page-theme-fills';
 import { followedFill, withPageBackgroundsFollowingTheme } from './page-theme-follow';
 
@@ -39,15 +32,6 @@ describe('page backgrounds follow the theme', () => {
     const dusk = themeBackgroundPresets(ocean).find((p) => p.id === 'theme-dusk')!.fill;
     const want = themeBackgroundPresets(forest).find((p) => p.id === 'theme-dusk')!.fill;
     expect(followedFill(dusk, ocean, forest)).toEqual(want);
-  });
-
-  it("moves the default Mist, so a new page's background keeps matching", () => {
-    const out = withPageBackgroundsFollowingTheme(
-      tabOn(defaultPageBackground(ocean).fill!),
-      ocean,
-      forest,
-    );
-    expect(fillOf(out)).toEqual(defaultPageBackground(forest).fill);
   });
 
   it('keeps an animated background its motion and colouring', () => {

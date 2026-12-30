@@ -32,7 +32,7 @@ it kept and why, so nobody puts a cut feature back by accident and nobody cuts a
   separate app.
 - **The watch blank.** A site has three breakpoints, Desktop, Tablet and Phone, plus a laptop frame for a desktop
   page shown narrower, so Start With offers no watch page. The watch frame stays in the page model
-  (`packages/design/src/wireframe-device.ts`) only because the shared layout catalogue names it.
+  (`packages/design/src/wireframe-device.ts`) for stored tabs.
 - **Their surface everywhere else.** The photo, 3D model and logo page specs, tours,
   start cards, palette categories, settings, e2e specs, agent verbs, MCP and CLI descriptions, page kinds in the edit
   operations (`PageKind` is `'wireframe'` alone) and the marketing site's logo, photo and model scenes, art, FAQ
@@ -42,13 +42,16 @@ it kept and why, so nobody puts a cut feature back by accident and nobody cuts a
   page tours, templates for canvas pages, and SVG, JSON and pasted elements. A site is built from sections, and its tab
   holds no elements ([Site model](../030-site/site-model.md)), so nobody could reach any of it on a site.
 - **Components.** A site's header and footer are its own, shared by every page, so nothing on a site is an instance.
+- **Drawing by an agent.** The MCP, the CLI and the api drew what the canvas no longer could: elements, wireframe pages
+  and their layouts, components, the edit-operations engine and the page lint. An agent changes a site by its pages and
+  sections ([No drawn elements](../024-agents/site-for-agents.md#no-drawn-elements)).
 - **Prototypes and Inspect.** They read wireframe pages. Preview clicks through a site as it will be published
   ([Site editor](../004-interface-design/site-editor.md)).
 
 ## Kept from the fork, and why
 
 - **The canvas surface.** A site's frames stand on it: pan, zoom, the marquee and undo.
-- **The stored element model.** A tab can still hold elements: the api, the agents' element tools, the exports and the
+- **The stored element model.** A tab can still hold elements: the api, the exports, the Concept Graphics and the
   comment threads on sections (each an unseen host element, [Section comments](../030-site/section-comments.md)) use
   it. The editor opens such a tab and draws none of it.
 - **Collaboration, comments, share and approvals.** A site is made by a team and reviewed before it goes live.

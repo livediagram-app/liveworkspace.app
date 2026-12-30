@@ -1,3 +1,4 @@
+import { siteOfStart, siteStartOf } from '@livesites/templates/site';
 import { createHmac } from 'node:crypto';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { SNAPSHOT_REVERTED_CLOSE } from '@livesites/api-schema';
@@ -352,7 +353,7 @@ describe('Summarise with AI', () => {
     expect((await runNow(w, rule.id)).said.join('\n')).toContain("AI isn't set up here");
   });
 
-  it('sends the site’s outline, each tab under its name, and keeps the summary for the steps after', async () => {
+  it('sends the site’s words, each tab under its name, and keeps the summary for the steps after', async () => {
     const asked: string[] = [];
     const AI = {
       run: async (_model: string, input: { messages: { content: string }[] }) => {
@@ -361,6 +362,11 @@ describe('Summarise with AI', () => {
       },
     };
     const w = await started({ AI });
+    const site = siteOfStart(siteStartOf('saas')!, 'Harbour');
+    await w.create([
+      { id: 't1', name: 'Letter', elements: [], site },
+      { id: 't2', name: 'Deck', elements: [] },
+    ]);
     const rule = await w.rule({
       steps: [
         { kind: 'ai', task: 'summarise' },
@@ -370,10 +376,10 @@ describe('Summarise with AI', () => {
     const ran = await runNow(w, rule.id);
     expect(ran, ran.said.join(' | ')).toMatchObject({ result: 'done' });
     expect(asked).toHaveLength(1);
-    for (const said of ['# Letter', 'Checkout', '# Deck', 'Remember'])
+    for (const said of ['# Letter', site.pages[0]!.title, '# Deck'])
       expect(asked[0]).toContain(said);
-    // Words only: no layouts list, no note on coordinates.
-    expect(asked[0]).not.toContain('layouts ');
+    // Words only: no section ids.
+    expect(asked[0]).not.toContain(site.sections[0]!.id);
     expect(w.rows('SELECT name FROM snapshots WHERE item_id = ?', DOC)).toEqual([
       { name: 'Checkout and notes.' },
     ]);

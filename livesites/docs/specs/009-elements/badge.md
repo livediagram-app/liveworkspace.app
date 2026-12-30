@@ -97,18 +97,5 @@ host's move, not a badge edit.
 
 ## Agents
 
-The MCP server and the REST API take `badge` with `attachedTo` / `attachAt`; an agent sets those and the editor
-places the badge on its point when the board next loads (a stored `x` / `y` that disagrees with the point is
-settled on read).
-
-An edit operation settles attached badges, step numbers and pointer notes as the editor does
-(`settle-attached.ts` in `packages/edit-operations`): one follows its host's `move` and prints as carried, goes with a
-host `rm` takes and prints as pinned to it, lets go when an operation moves it away, and has no place of its own in a
-`layout` that holds its host.
-
-**The cap holds for agents.** An agent write (MCP, CLI, REST changesets and replace) that gives a badge a label
-longer than 24 characters (`BADGE_LABEL_MAX`) is refused with `invalid_result`, naming the element and the cap
-(`b1 label: a badge's label is at most 24 characters`). A step's label over 3 is refused the same way. Only the
-elements a write touches are checked, so a site that already holds a longer label still takes edits to its other
-elements, and the editor's own saves are never refused for it (`chipLabelIssue` in `../packages/element-model/src/chip.ts`,
-run by the agent write paths alone).
+No agent places one: a site is never drawn with elements ([No drawn
+elements](../024-agents/site-for-agents.md#no-drawn-elements)). A stored badge draws and exports as before.

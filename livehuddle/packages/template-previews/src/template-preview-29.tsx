@@ -1,9 +1,22 @@
 import type { ReactElement } from 'react';
 import type { TemplateKind } from '@livehuddle/templates';
-import { Plant } from './template-preview-23';
-import { Arrival, Bar, POD, RUG, Stools, WOOD } from './template-preview-24';
-import { Blocks, Podium, Rooms, Seats, site, Stage, type Site } from './template-preview-25';
-import { Floor } from './template-preview-26';
+import {
+  Arrival,
+  Bar,
+  Blocks,
+  Floor,
+  Plant,
+  POD,
+  Podium,
+  Rooms,
+  RUG,
+  Seats,
+  type Site,
+  site,
+  Stage,
+  Stools,
+  WOOD,
+} from '@liveworkspace/template-previews/space-parts';
 
 // Group 29: the four Spaces Work Tracker 1076 added (docs/specs/012-collaboration/virtual-office-template.md
 // "Interview Suite and Client Lounge", "Classroom and Hackathon Hall"): buildings of closed rooms off an open floor,

@@ -1,54 +1,18 @@
-import { siteStartOf } from '@livesites/templates/site';
 import { describe, expect, it } from 'vitest';
 import { z } from 'zod';
 import { NAME_MAX_LENGTH } from '@livesites/design';
 import {
   createSiteShape,
   createSiteTab,
-  elementSchemaDoc,
   findSitesShape,
   readSiteShape,
   deleteSiteShape,
   renameSiteShape,
-  SERVER_INSTRUCTIONS,
   styleSiteShape,
-  updateSiteShape,
 } from './schema';
-import { resolveTemplate } from '@livesites/templates';
-import { changeComponentsShape } from './components-schema';
+import { MCP_TOOL_VERBS } from '../verbs/mcp-tools';
+import { SERVER_INSTRUCTIONS } from './server-instructions';
 import { findSitesOutput } from './output-schema';
-
-describe('elementSchemaDoc', () => {
-  it('lists element types, the pinned-arrow convention, and the no-colour rule', () => {
-    const doc = elementSchemaDoc();
-    expect(doc).toContain('shape');
-    expect(doc).toContain('arrow');
-    expect(doc).toContain('pinned');
-    expect(doc).toContain('"e"'.replace(/"/g, '')); // anchor 'e' from packages/design
-    expect(doc).toContain('Do NOT set colours');
-  });
-
-  // docs/specs/008-canvas/canvas-and-palette.md "Text styles": the palette's own table, read out for an agent.
-  it("names the palette's text styles in the sizes and weights the editor places them", () => {
-    const doc = elementSchemaDoc();
-    const styles = [
-      'Title 40 bold',
-      'Heading 32 bold',
-      'Paragraph 16',
-      'Quote 20 italic',
-      'Caption 12',
-    ];
-    for (const style of styles) expect(doc).toContain(style);
-  });
-
-  // docs/specs/015-api/mcp-server.md "Screen links".
-  it('names screen links, back links and their transitions', () => {
-    const doc = elementSchemaDoc();
-    expect(doc).toContain('{ "kind": "page", "pageId", "transition"? }');
-    expect(doc).toContain('{ "kind": "back", "transition"? }');
-    expect(doc).toContain('instant, slide, dissolve');
-  });
-});
 
 describe('tool input shapes', () => {
   it('find: optional query, bounded limit', () => {
@@ -62,30 +26,29 @@ describe('tool input shapes', () => {
     expect(() => s.parse({ name: 'x', tabs: [] })).toThrow(); // min 1 when tabs is given
     const one = s.parse({
       name: 'x',
-      tabs: [{ name: 'Overview', elements: [{ id: 'a', type: 'shape' }] }],
+      tabs: [{ name: 'Overview', template: 'bakery' }],
     });
     expect(one.tabs).toHaveLength(1);
     // The `tab` alias (stale-cache compatibility) parses too.
-    expect(s.parse({ name: 'x', tab: { name: 'a', elements: [] } }).tab).toBeTruthy();
+    expect(s.parse({ name: 'x', tab: { name: 'a' } }).tab).toBeTruthy();
   });
 
   it('create: takes a known theme id and refuses an unknown one', () => {
     const c = z.object(createSiteShape);
-    expect(c.parse({ name: 'x', tabs: [{ elements: [] }], theme: 'brand' }).theme).toBe('brand');
-    expect(() => c.parse({ name: 'x', tabs: [{ elements: [] }], theme: 'Ocean' })).toThrow(
-      /Unknown theme/,
-    );
-    expect(() => c.parse({ name: 'x', tabs: [{ elements: [], theme: 'nope' }] })).toThrow();
+    expect(c.parse({ name: 'x', tabs: [{}], theme: 'brand' }).theme).toBe('brand');
+    expect(() => c.parse({ name: 'x', tabs: [{}], theme: 'Ocean' })).toThrow(/Unknown theme/);
+    expect(() => c.parse({ name: 'x', tabs: [{ theme: 'nope' }] })).toThrow();
     expect(createSiteTab.parse({ theme: 'brand' }).theme).toBe('brand');
   });
 
-  it('create: a tab may pass template instead of elements', () => {
+  it('create: a tab may name a template, and takes no elements or layout', () => {
     const c = z.object(createSiteShape);
     const viaTemplate = c.parse({ name: 'x', tabs: [{ name: 'Board', template: 'logo-design' }] });
     expect(viaTemplate.tabs?.[0]?.template).toBe('logo-design');
-    expect(viaTemplate.tabs?.[0]?.elements).toBeUndefined();
+    expect(Object.keys(createSiteTab.shape)).toEqual(['name', 'template', 'theme']);
+    expect(Object.keys(createSiteShape)).not.toContain('layout');
     // Kind validity is a runtime check against the shared catalogue
-    // (resolveTemplate in tools.ts), not a schema enum, so an arbitrary
+    // (siteStartOf in tools.ts), not a schema enum, so an arbitrary
     // string still parses here.
     expect(c.parse({ name: 'x', tabs: [{ template: 'nope' }] }).tabs?.[0]?.template).toBe('nope');
   });
@@ -94,34 +57,9 @@ describe('tool input shapes', () => {
   // deletes a tab on its own.
   it('create takes one tab; rename and delete take no tab', () => {
     const c = z.object(createSiteShape);
-    expect(() => c.parse({ name: 'x', tabs: [{ elements: [] }, { elements: [] }] })).toThrow();
+    expect(() => c.parse({ name: 'x', tabs: [{}, {}] })).toThrow();
     expect(Object.keys(renameSiteShape)).toEqual(['siteId', 'name']);
     expect(Object.keys(deleteSiteShape)).toEqual(['siteId']);
-  });
-
-  it('update: mode enum + optional ops', () => {
-    const s = z.object(updateSiteShape);
-    expect(() => s.parse({ siteId: 'd', mode: 'nope' })).toThrow();
-    const ok = s.parse({
-      siteId: 'd',
-      mode: 'ops',
-      ops: [{ op: 'remove', elementId: 'x' }],
-    });
-    expect(ok.mode).toBe('ops');
-  });
-
-  it('create/update accept an optional layout enum', () => {
-    const c = z.object(createSiteShape);
-    expect(
-      c.parse({ name: 'x', tabs: [{ name: 't', elements: [] }], layout: 'preserve' }).layout,
-    ).toBe('preserve');
-    expect(() =>
-      c.parse({ name: 'x', tabs: [{ name: 't', elements: [] }], layout: 'nope' }),
-    ).toThrow();
-    const u = z.object(updateSiteShape);
-    expect(u.parse({ siteId: 'd', mode: 'replace', elements: [], layout: 'auto' }).layout).toBe(
-      'auto',
-    );
   });
 });
 
@@ -135,8 +73,8 @@ describe('name fields', () => {
   it('create shortens the site name and every tab name', () => {
     const parsed = z.object(createSiteShape).parse({
       name: long,
-      tabs: [{ name: long, elements: [] }],
-      tab: { name: long, elements: [] },
+      tabs: [{ name: long }],
+      tab: { name: long },
     });
     expect(parsed.name).toBe(capped);
     expect(parsed.tabs?.[0]?.name).toBe(capped);
@@ -169,41 +107,29 @@ describe('name fields', () => {
   });
 });
 
-// The benchmark's F1: the instructions once gave "retro" as an example, and models passed it as a template kind.
-describe('SERVER_INSTRUCTIONS template examples', () => {
-  // A template makes a site (docs/specs/030-site/section-library.md "The fork's template kinds"): each "<kind> makes
-  // <site>" it names is a kind create_site takes, mapped to that site.
-  it('names only kinds create_site takes, each with the site it makes', () => {
-    const pairs = [
-      ...SERVER_INSTRUCTIONS.matchAll(/(wireframe-[a-z-]+) (?:makes )?([a-z]+)[,;)]/g),
-    ];
-    expect(pairs.length).toBeGreaterThan(2);
-    for (const [, kind, site] of pairs) {
-      expect(resolveTemplate(kind!), kind).not.toBeNull();
-      const start = siteStartOf(kind);
-      expect(start && 'template' in start ? start.template.id : null, kind).toBe(site);
-    }
+describe('read_site', () => {
+  it('takes the site and comments views, and no view of drawn elements', () => {
+    const s = z.object(readSiteShape);
+    expect(s.parse({ siteId: 'd', view: 'site', ref: 'header' }).ref).toBe('header');
+    expect(s.parse({ siteId: 'd', view: 'comments', all: true }).view).toBe('comments');
+    for (const gone of ['outline', 'graph', 'layout', 'show', 'find', 'pages', 'components'])
+      expect(s.safeParse({ siteId: 'd', view: gone }).success, gone).toBe(false);
   });
 });
 
-describe('change_components', () => {
-  it('takes make, patch or detach, each bounded', () => {
-    const s = z.object(changeComponentsShape);
-    expect(s.parse({ siteId: 'd', make: { elementIds: ['a'] } }).make?.elementIds).toEqual(['a']);
-    expect(() => s.parse({ siteId: 'd', make: { elementIds: [] } })).toThrow();
-    expect(s.parse({ siteId: 'd', patch: { componentId: 'c', remove: ['x'] } }).patch).toEqual({
-      componentId: 'c',
-      remove: ['x'],
-    });
-    expect(() => s.parse({ siteId: 'd', detach: { instance: '' } })).toThrow();
+// A model that loads the instructions alone must never reach for a tool or a format that is gone.
+describe('what the server says of itself', () => {
+  const words = [SERVER_INSTRUCTIONS, ...MCP_TOOL_VERBS.map((v) => v.description)].join('\n');
+
+  it('names only tools it has', () => {
+    const tools = new Set<string>(MCP_TOOL_VERBS.map((v) => v.mcp.tool));
+    const named = SERVER_INSTRUCTIONS.match(/\b[a-z]+_[a-z_]+\b/g)!;
+    expect(named.length).toBeGreaterThan(5);
+    expect(named.filter((name) => !tools.has(name))).toEqual([]);
   });
 
-  it('read_site takes the components view, and the element format names instances', () => {
-    expect(z.object(readSiteShape).parse({ siteId: 'd', view: 'components' }).view).toBe(
-      'components',
-    );
-    expect(elementSchemaDoc()).toContain('shape "instance"');
-    expect(updateSiteShape.edits.description).toContain('detach <instance>');
+  it('never teaches drawing', () => {
+    expect(words).not.toMatch(/update_site|change_pages|change_components|iconId|elementIds/);
   });
 });
 
@@ -215,17 +141,6 @@ describe('style_site', () => {
     const bad = s.safeParse({ siteId: 'd', font: 'comic' });
     expect(bad.success).toBe(false);
     expect(JSON.stringify(bad.error?.issues)).toContain('Unknown font. One of:');
-  });
-});
-
-// docs/specs/024-agents/agent-changesets.md "The MCP server": the base's fingerprints come from the tool's own read at
-// call time, so a person's change since read_site is overwritten on the fields the ops set. The description the
-// model reads must say so, never promise a conflict that is not raised.
-describe('update_site rev', () => {
-  it('says what a stale rev does, without promising a conflict', () => {
-    const text = updateSiteShape.rev.description ?? '';
-    expect(text).not.toMatch(/conflict/i);
-    expect(text).toMatch(/kept on every field the ops do not set/);
   });
 });
 

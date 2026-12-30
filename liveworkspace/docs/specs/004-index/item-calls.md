@@ -49,13 +49,15 @@ sees the call and can join."
   ([kits.md](kits.md) "The apps' door"). A call in a Calls Space leaves that Space as it is.
 - **A new Meeting** (Work Tracker 1937; what Call starts by default since Work Tracker 2032, [Your Calls
   Space](#your-calls-space)). A call started in A New Meeting is made the same way, by the same door, but
-  from livehuddle's blank Space (`ITEM_CALL_MEETING_TEMPLATE`, `blank-session`: its one tab and the Avatar Pad, so
-  everyone has a spot) with `opensAs: 'meeting'`, so its tab carries `opensAs: 'meeting'` as `/new?as=meeting` makes
-  one. It has no Screen: the item is the Meeting's own pinned tile instead ([Calls from other
-  apps](../../../../livehuddle/docs/specs/012-collaboration/calls-from-items.md) "The item in a Meeting"). Everything
+  from the starter's [room for new Meetings](#the-room-behind-a-new-meeting), Team Pod until they choose another, with
+  `opensAs: 'meeting'`, so its tab carries `opensAs: 'meeting'` as `/new?as=meeting` makes one. The item is the
+  Meeting's own pinned tile ([Calls from other
+  apps](../../../../livehuddle/docs/specs/012-collaboration/calls-from-items.md) "The item in a Meeting"), and on the
+  room's Screen where it has one. Everything
   else is a new-Space call's: the same call row and Participant link, made by Call, named "<item title> Call", the
   item's pill, Join, Meetings, Invite, Wrap Up and the Trash when it ends. The starter and everyone who joins from
-  the item land in the Meeting view; **Go to Space** there still reaches the Space.
+  the item land in the Meeting view; **Go to Space** there reaches the room.
+- **Items a Screen can't show** (a livesites site) start their calls just the same, with nothing on the Screen.
 - The call's tab is named for the item, so pressing Call or Join again brings the open call's tab to the front instead
   of opening another, and **Open Item** in the call brings the item's tab back.
 - The tab enters the call through livehuddle's no-click sign-in (`/api/auth/silent?return=<the call's address>`,
@@ -174,6 +176,36 @@ Spaces (Work Tracker 2032).
 - **Choosing A New Meeting** is not choosing a Space: nothing is kept, and no Space is Unavailable.
 - **Guests and everyone without the setting** see no change: a guest never starts a call, and a call without the
   setting is made as before.
+
+## The room behind a new Meeting
+
+**Room Behind a New Meeting**, in Settings › **Calls** under Calls Open In, picks the livehuddle room **Go to Space**
+opens from a new Meeting (Work Tracker 2073; before it, an empty Space). It is one setting on the account, the `all`
+scope's `callRoom`, so it follows the person to every app, and livehuddle's own Start a Meeting uses it too
+([Meetings](../../../../livehuddle/docs/specs/012-collaboration/meetings.md#the-room-behind-it)).
+
+- **The choices** (`CALL_ROOMS`, in this order), each a livehuddle template on one floor: **Team Pod** (the default),
+  **Document Room**, **Virtual Office**, **Coworking Space**, **All-Hands Hall**, **Training Room**, **Focus Library**,
+  **Rooftop Bar**, **Cafe** and **Blank Space**. Buildings and sites are left out: more floors, and heavier to open.
+- **The cards** are Calls Open In's: a picture (the one livehuddle's own template start shows), the name, a line, a tick
+  on the chosen one, and **Screen** on a room that has one. A line under them says what a Screen shows and that each
+  person sees it with their own access. Two a row on a phone, three from `sm` up. It is one radio group: arrows move and
+  choose. It needs nothing fetched, so it works while the Spaces above load or fail to.
+- **Beside A New Meeting for Each Call**, while that is chosen, a line names the room and **Choose Another Room** goes
+  to the cards.
+- **Whose room**: the choice of whoever started the call. The editor sends it with the start (`{meeting: true, room}`),
+  so nothing is looked up. Everyone who joins, and whoever presses Go to Space first, is in that one Space.
+- **Two presses at once** make one Space: the room is not part of what a press's Space id is made from, so the second
+  gets the first's, whatever room it asked for.
+- **A room never stops or delays a call.** An unknown room, or none (an editor from before), is Team Pod. If livehuddle
+  can't make the room within `CALL_ROOM_TIMEOUT_MS`, or refuses it (a template that has gone), the index makes the
+  Blank Space under the same id: a first attempt that did land is then used, never doubled. Only when that fails too
+  does the call say it couldn't start.
+- **The item on the Screen** gives nobody access. The Screen holds a link: a person with none sees the item's name and
+  Request Access, a Viewer sees it read-only, and a guest sees it only if it is shared with guests.
+- **Only a new Meeting's Space.** A New Space for Each Call is still the Document Room, and a Calls Space is never
+  furnished or changed. A furnished room goes to the Trash when its call ends exactly as an empty one did
+  ([When a call ends](#when-a-call-ends)).
 
 ## Joining
 
@@ -367,6 +399,7 @@ host's choice alone, off until they turn it on, with a notice to everyone in the
 | `CALL_SPACES_LISTED`    | 200   | Spaces Settings › Calls lists to choose from                        |
 | `CALL_SPACE_LINK_DAYS`  | 7     | Days a Calls Space's call link works after its latest call started  |
 | `ITEM_CALL_SWEEP_MAX`   | 50    | Spaces made by Call one quarter-hourly run moves to the Trash       |
+| `CALL_ROOM_TIMEOUT_MS`  | 5,000 | How long the chosen room may take before Blank Space is made        |
 | Starts, invites, wraps  | 10/m  | The kit run limiter (`KIT_RUN_LIMITER`), under `item-call:<person>` |
 
 ## Cost

@@ -22,6 +22,7 @@ import { CallMinutesHost } from './minutes/CallMinutesHost';
 import { PopOutSegment } from './PopOutSegment';
 import { ScreenShareStripGroup, useScreenSharing } from './ScreenShareStripGroup';
 import type { CallSignal } from '@/lib/calls/call-config';
+import type { TabOpensAs } from '@livehuddle/document';
 import { MeetingDockSegment } from '@/components/meeting/MeetingDockSegment';
 
 /** The window width from which the dock names its buttons: below it they would not fit beside the zoom buttons. */
@@ -34,7 +35,12 @@ export function CallDock({
   meeting,
 }: {
   // The Meeting segment's tab, room and role (docs/specs/012-collaboration/meetings.md "Switching"); absent, none.
-  meeting?: { tabId: string; send?: (signal: CallSignal) => void; canInvite: boolean };
+  meeting?: {
+    tabId: string;
+    opensAs?: TabOpensAs;
+    send?: (signal: CallSignal) => void;
+    canInvite: boolean;
+  };
   // Your status is Do Not Disturb, and how to clear it (the avatar status setter).
   doNotDisturb?: boolean;
   onClearDoNotDisturb?: () => void;
@@ -85,6 +91,7 @@ export function CallDock({
           {meeting ? (
             <MeetingDockSegment
               tabId={meeting.tabId}
+              opensAs={meeting.opensAs}
               send={meeting.send}
               canInvite={meeting.canInvite}
             />

@@ -270,8 +270,7 @@ over its own pages by id (`withPeerPageSteps`, through `applyIdListSteps` in
 `@liveworkspace/model-core/id-list-steps`), to the tabs on screen and to the save baseline alike. A page added here
 and not yet seen by the sender stays. Two pages added at the same place converge: a placed page goes past the pages
 its sender did not know whose id sorts before its own, so every screen and the store end with them in id order. A
-page a peer changed that was removed here comes back: a change wins over a concurrent removal. An agent's page
-change (`pagesRoomOps`, [Pages for agents](../024-agents/pages-for-agents.md)) sends its steps too.
+page a peer changed that was removed here comes back: a change wins over a concurrent removal.
 
 Residual: two people changing the same page at once (its background, its name) still keep the later change.
 

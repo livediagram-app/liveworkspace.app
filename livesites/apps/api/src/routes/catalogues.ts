@@ -1,10 +1,13 @@
 // The public catalogues (docs/specs/015-api/blueprints/cli.md "Catalogue routes", CLI72): the template library and one
-// template as an outline, icon search, and the element format. Pure functions over bundled data; no identity, GET
+// template as its site, and icon search. Pure functions over bundled data; no identity, GET
 // only, cached five minutes; each answer logs `[catalogues] <segment> <status>`.
 
-import type { IconSearchResponse, TemplateCatalogueResponse } from '@livesites/api-schema';
+import {
+  NO_ELEMENTS_WORDS,
+  type IconSearchResponse,
+  type TemplateCatalogueResponse,
+} from '@livesites/api-schema';
 import { siteView } from '@livesites/site-views';
-import { addableKinds, elementFormatText, elementKindsText } from '@livesites/edit-operations';
 import { ICON_QUERY_MAX, ICON_SEARCH_MAX_LIMIT, searchIcons } from '@liveworkspace/icons/search';
 import {
   BLANK_SITE_ID,
@@ -13,7 +16,7 @@ import {
   siteStartOf,
   siteTemplateCatalogue,
 } from '@livesites/templates/site';
-import { json, methodNotAllowed, notFound, textPlain } from '../responses';
+import { elementsRetired, json, methodNotAllowed, notFound, textPlain } from '../responses';
 import type { RouteContext } from './context';
 
 export const CATALOGUE_CACHE_CONTROL = 'public, max-age=300';
@@ -85,20 +88,14 @@ function icons(ctx: RouteContext): Response {
   return json(searchIcons(query, limit) satisfies IconSearchResponse, { headers: cached });
 }
 
-function schema(ctx: RouteContext): Response {
-  const kind = ctx.segments[2];
-  if (kind === undefined) return textPlain(elementKindsText(), { headers: cached });
-  if (ctx.segments.length > 3) return notFound();
-  const segment = decodedSegment(kind);
-  const text = segment === null ? null : elementFormatText(segment);
-  if (text === null)
-    return json({ error: 'unknown_kind', kinds: [...addableKinds(), 'arrow'] }, { status: 404 });
-  return textPlain(text, { headers: cached });
-}
-
 export function handleCatalogues(ctx: RouteContext): Response {
   const segment = ctx.segments[1]!;
   if (ctx.request.method !== 'GET') return answered(segment, methodNotAllowed());
-  const route = segment === 'templates' ? templates : segment === 'icons' ? icons : schema;
-  return answered(segment, route(ctx));
+  // The element format a CLI from before asks for: a site has no drawn elements (site-for-agents.md).
+  if (segment === 'schema')
+    return answered(
+      segment,
+      ctx.segments.length > 3 ? notFound() : elementsRetired(NO_ELEMENTS_WORDS),
+    );
+  return answered(segment, segment === 'templates' ? templates(ctx) : icons(ctx));
 }

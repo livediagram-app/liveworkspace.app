@@ -30,19 +30,7 @@ const library: Route = (_, url) => {
       },
     });
   if (url.pathname === `/api/sites/${DOC}/tabs/tab1-0000` && url.searchParams.get('json'))
-    return Response.json({
-      measures: { extent: { width: 10, height: 10 }, boxes: 0, texts: 2 },
-      findings: [
-        {
-          code: 'text-overflow',
-          severity: 'error',
-          refs: ['a', 'b'],
-          message: 'a prints over b',
-          fix: 'move b below:a',
-        },
-      ],
-      counts: { error: 1, warning: 0, info: 0 },
-    });
+    return Response.json({ header: { view: 'comments' }, threads: [] });
   return undefined;
 };
 
@@ -88,20 +76,11 @@ describe('run', () => {
     );
   });
 
-  it('exits 1 on a lint error finding, after printing the report', async () => {
-    const { code, out } = await cli(['tab', 'lint', 'Auth flow']);
-    expect(code).toBe(1);
-    expect(out).toContain('E text-overflow');
-  });
-
-  it('picks fields of each finding, and asks the api for JSON when a verb takes --json', async () => {
-    const lint = await cli(['tab', 'lint', 'auth flow', '--json=code,fix']);
-    expect(lint.code).toBe(1);
-    expect(JSON.parse(lint.out)).toHaveProperty('findings', [
-      { code: 'text-overflow', fix: 'move b below:a' },
-    ]);
-    const view = await cli(['tab', 'view', 'auth flow', '--json']);
-    expect(view.io.requests.some((r) => /view=outline&json=1$/.test(r.url))).toBe(true);
+  it('picks fields of each item, and asks the api for JSON when a verb takes --json', async () => {
+    const tabs = await cli(['tab', 'ls', 'auth flow', '--json=id,name']);
+    expect(JSON.parse(tabs.out)).toEqual({ tabs: [{ id: 'tab1-0000', name: 'Overview' }] });
+    const view = await cli(['tab', 'view', 'auth flow', '--view', 'comments', '--json']);
+    expect(view.io.requests.some((r) => /view=comments&json=1$/.test(r.url))).toBe(true);
   });
 
   it("sends a share link's code with every request after it resolves", async () => {
@@ -225,7 +204,7 @@ describe('a profile for another host', () => {
     for (const argv of [
       ['site', 'ls'],
       ['tab', 'ls', 'Auth flow'],
-      ['tab', 'lint', 'Auth flow'],
+      ['tab', 'view', 'Auth flow', '--raw'],
       ['auth', 'status'],
     ])
       await run(argv, io);
@@ -237,7 +216,7 @@ describe('a profile for another host', () => {
 describe('the local verbs', () => {
   it('print the guides and the skill without a host', async () => {
     expect((await cli(['guide'], fakeIo())).out).toContain('Guides: livesites guide <topic>');
-    expect((await cli(['guide', 'edit'], fakeIo())).out).toContain('Edit a tab');
+    expect((await cli(['guide', 'edit'], fakeIo())).out).toContain('Edit a site');
     expect((await cli(['skill', 'print'], fakeIo())).out).toBe(renderSkill());
   });
 

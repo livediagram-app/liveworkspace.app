@@ -17,8 +17,8 @@ describe('the CLI words for MCP tools', () => {
   });
 
   it('writes a tool in a message as the command', () => {
-    expect(inCliWords('That site has no page 4. Add one with change_pages.')).toBe(
-      'That site has no page 4. Add one with livesites page set.',
+    expect(inCliWords('That site has no page 4. Add one with change_site.')).toBe(
+      'That site has no page 4. Add one with livesites site change.',
     );
     expect(inCliWords('read_site lists its pages; read_sites stays')).toBe(
       'livesites site view lists its pages; read_sites stays',
@@ -26,23 +26,20 @@ describe('the CLI words for MCP tools', () => {
   });
 
   it('writes read_site with a view as the command that shows it', () => {
-    expect(inCliWords('The main (an id read_site view "components" prints).')).toBe(
-      'The main (an id livesites component ls prints).',
+    expect(inCliWords('Read it with read_site with view "site".')).toBe(
+      'Read it with livesites site outline.',
     );
-    expect(inCliWords('Read them with read_site with view "pages".')).toBe(
-      'Read them with livesites page ls.',
-    );
-    expect(inCliWords('See read_site view "layout".')).toBe(
-      'See livesites tab view --view layout.',
+    expect(inCliWords('See read_site view "comments".')).toBe(
+      'See livesites tab view --view comments.',
     );
     expect(inCliWords('Restyle with style_site.')).toBe('Restyle with livesites tab style.');
   });
 
   it('prints an error in those words, text and JSON alike', () => {
-    const failure = { exit: 3 as const, code: 'page_none', message: 'Add one with change_pages.' };
-    expect(formatError(failure, false)).toBe('error: Add one with livesites page set.\n');
+    const failure = { exit: 3 as const, code: 'page_none', message: 'Add one with change_site.' };
+    expect(formatError(failure, false)).toBe('error: Add one with livesites site change.\n');
     expect((JSON.parse(formatError(failure, true)) as { message: string }).message).toBe(
-      'Add one with livesites page set.',
+      'Add one with livesites site change.',
     );
   });
 });

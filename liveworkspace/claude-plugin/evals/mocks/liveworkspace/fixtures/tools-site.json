@@ -1,18 +1,8 @@
 {
   "kind": "site",
   "app": "livesites",
-  "guide": "Tools to find, view, create, add tabs to, edit, share, rename, archive and unarchive, delete (to the Trash) and restore the user's livesites sites. A site is one website: its pages laid out at three breakpoints, Desktop, Tablet and Phone, in a theme. An archived site is its owner's alone: it can't be read or changed until unarchive_site moves it out, and find_sites lists archived sites only with archived true.\nA website is the site model on a tab: its pages (routes), each a stack of sections from the Section Library, a header\nand a footer, a Theme Studio theme, connected content and publishing. create_site with site {template, blank or\ndescribe} makes one; read_site reads it as its site view (the default on such a tab; ref one page or section for its\nnode ids); change_site changes it as the editor does, many changes as one edit; publish_site publishes or unpublishes it.\nA tab's \"template\" on create_site makes a site too: a site template's id as list_site_templates lists them\n(blank the Blank Site), or one of the older wireframe template kinds as an alias for the site template closest to it\n(wireframe-website makes saas, wireframe-blog journal, wireframe-portfolio architect, a blank kind the Blank Site); no\ntemplate makes wireframe pages, and elements beside a template are refused. An older tab may still hold wireframe pages, each framed as a breakpoint's device; change_site_pages\nchanges those and answers each page's rectangle on the canvas, where update_site puts elements. style_site changes a tab's theme; change_site_components makes the parts every page shares (a\nheader, a footer, a card) into components changed in one place.\nThe calling model produces the elements on a page AND decides their layout; this server validates, persists, and\nrenders them, and only auto-arranges elements when you ask it to (or leave them unplaced). Each tool's element argument\ncarries the element format in brief; every field and value of it is in the schema resource livesites://schema/elements.\nEach element has a unique \"id\"; a box with words is a \"shape\" element and \"text\" is a heading, a caption or running\ncopy; and the theme owns colours (a sticky keeps its own). Tables, code blocks and charts carry content fields,\ndocumented on each tool's element argument. search_site_icons finds icon ids for \"iconId\"; list_site_images lists the user's\npictures for an image element's \"imageId\".",
+  "guide": "Tools to find, view, create, change, publish, share, rename, archive and unarchive, delete (to the Trash) and restore the user's livesites sites. A site is one website, shown at three breakpoints (Desktop, Tablet and Phone): its pages (routes), each a stack of sections from the Section Library, a header and a footer, a Theme Studio theme, connected content and publishing. An archived site is its owner's alone: it can't be read or changed until unarchive_site moves it out, and find_sites lists archived sites only with archived true.\ncreate_site makes one: from a template (an id from list_site_templates), blank, or described in words that AI drafts from.\nread_site reads it as its site view: every page with its route and sections, the theme and the publish state; ref one page or section for its node ids.\nchange_site changes it as the editor does, many changes as one edit: pages, sections, their words, pictures and Design props, the theme, settings and connected content.\npublish_site publishes or unpublishes it. style_site changes the theme, finish or font of its tab.\nsearch_site_icons finds icon ids for an item's \"icon\"; list_site_images lists the user's pictures for an image's src.\nA site is never made of drawn elements: no tool places shapes, arrows or text on a canvas. An older site may still store some, kept as they were; read_site format \"json\" returns them.",
   "tools": [
-    {
-      "name": "change_site_pages",
-      "does": "Build the pages of a site: change the pages of a tab, in order, as one edit.",
-      "readOnly": false
-    },
-    {
-      "name": "change_site_components",
-      "does": "Change the site’s components (reusable mains whose instances all follow them), one change a call: make {elementIds, name?} turns elements into a new main and puts one instance in their place; patch {…",
-      "readOnly": false
-    },
     {
       "name": "change_site",
       "does": "Change a website as its editor does, in order, as one edit: start it, its pages, its sections from the Section Library (the header and footer too), their words, pictures and Design props per breakpoi…",
@@ -25,7 +15,7 @@
     },
     {
       "name": "list_site_images",
-      "does": "List the pictures in the user’s image gallery (what they uploaded to livesites, such as screenshots), newest first: id, name, width, height, size and when.",
+      "does": "List the pictures in the user’s image gallery (what they uploaded to livesites), newest first: id, name, width, height, size and when.",
       "readOnly": true
     },
     {
@@ -45,7 +35,7 @@
     },
     {
       "name": "read_site",
-      "does": "Read one tab as text: by default its outline, one line per element with its ref, label and arrows, about a tenth of the element JSON.",
+      "does": "Read a site as text: by default its site view, every page with its route and sections (kind, layout and key words), the header and footer, the theme with its contrast check, connected sources and the…",
       "readOnly": true
     },
     {
@@ -60,17 +50,12 @@
     },
     {
       "name": "create_site",
-      "does": "Create a new site of pages: a tab from a \"blank-wireframe-\" template (browser for desktop, tablet, phone), then change_site_pages adds its pages, or a tab from a whole-site template.",
-      "readOnly": false
-    },
-    {
-      "name": "update_site",
-      "does": "Edit an existing tab.",
+      "does": "Create a website: \"site\" with a template (an id from list_site_templates), blank: true, or describe: words AI drafts from, as Start a Site does; or a tab with a \"template\".",
       "readOnly": false
     },
     {
       "name": "style_site",
-      "does": "Change the theme, finish or font of existing tabs (one, or every tab), as the editor’s Tab Style does: colours still on the old theme move to the new one, colours someone chose stay.",
+      "does": "Change the theme, finish or font of a site’s tab.",
       "readOnly": false
     },
     {

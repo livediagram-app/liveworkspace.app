@@ -5,7 +5,7 @@
 // stays in ThisBrowser.tsx.
 
 import { useEffect, useMemo, useRef } from 'react';
-import type { Item } from '@liveworkspace/index-client';
+import type { App, Item } from '@liveworkspace/index-client';
 import {
   readThisBrowserConversion,
   BROWSER_STORAGE_COPY,
@@ -86,7 +86,7 @@ export function ThisBrowserPane({
   // New in Offline (one-explorer.md "New in Offline"): the app's kind kept Offline here, where the host can make it.
   const makeHere = host?.create;
   const createItem = makeHere
-    ? (_app?: unknown, variant?: string) => makeHere(here, variant)
+    ? (_app?: App, variant?: string) => makeHere(here, variant)
     : undefined;
   // Folders are the app's own: none made where the host can't write the list (liveworkspace.app lists the pointers
   // flat, one-explorer.md "Offline on liveworkspace.app").
@@ -181,7 +181,7 @@ function SpaceEmpty({
   onCreate,
   onCreateFolder,
 }: {
-  onCreate?: () => void;
+  onCreate?: (app?: App, variant?: string) => void;
   onCreateFolder?: () => void;
 }) {
   const { navigate, words } = useExplorer();
@@ -215,7 +215,7 @@ function EmptyFolder({
   folderLabel,
 }: {
   folderId: string;
-  onCreate?: () => void;
+  onCreate?: (app?: App, variant?: string) => void;
   onCreateFolder?: () => void;
   folderLabel: string;
 }) {

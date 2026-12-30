@@ -1,13 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { z } from 'zod';
-import {
-  COMMAND_ALIASES,
-  defineVerb,
-  EXPORT_FORMATS,
-  RESOURCES,
-  TOP_LEVEL,
-  VERBS,
-} from '@livesites/agent-verbs';
+import { defineVerb, EXPORT_FORMATS, RESOURCES, TOP_LEVEL, VERBS } from '@livesites/agent-verbs';
 import { estimateTokens } from '@livesites/site-views';
 import { itemAsDesign } from '@livesites/agent-verbs/site-words';
 import {
@@ -24,11 +17,7 @@ describe('help', () => {
     const text = topHelp();
     expect(estimateTokens(text)).toBeLessThanOrEqual(HELP_TOP_MAX_TOKENS);
     const named = (word: string) => new RegExp(`(^|[ ,])${word}([ ,(]|$)`, 'm').test(text);
-    for (const word of [
-      ...RESOURCES.map((r) => r.name),
-      ...TOP_LEVEL,
-      ...Object.keys(COMMAND_ALIASES),
-    ])
+    for (const word of [...RESOURCES.map((r) => r.name), ...TOP_LEVEL])
       expect(named(word), word).toBe(true);
     expect(text).toMatch(/^ {2}site +ls, view, create/m);
     expect(text).toMatch(
@@ -47,9 +36,8 @@ describe('help', () => {
     const view = verbHelp(VERBS.find((v) => v.id === 'tab.view')!);
     expect(view).toContain('Usage: livesites tab view <site> [flags]');
     expect(view).toMatch(/^ {2}--budget <n> +Fit the view to about this many tokens/m);
-    expect(view).toMatch(/^ {2}--coarse +layout: rows instead of geometry/m);
-    expect(view).toContain('  --view <outline|graph|layout|comments|show|find|pages>');
-    expect(view).toContain('Prints: the view as the api serves it');
+    expect(view).toContain('  --view <site|comments>');
+    expect(view).toContain('Prints: the view');
     expect(verbHelp(VERBS.find((v) => v.id === 'guide')!)).toContain(
       'Usage: livesites guide [topic]',
     );
@@ -76,14 +64,8 @@ describe('verb help without a CLI projection', () => {
 });
 
 describe('help for writes', () => {
-  it('shows a rest positional, a short flag, and the edit alias', () => {
-    expect(verbHelp(VERBS.find((v) => v.id === 'element.set')!)).toContain(
-      'Usage: livesites element set <site> <words…> [flags]',
-    );
-    expect(verbHelp(VERBS.find((v) => v.id === 'changeset.apply')!)).toContain(
-      '  -f, --file <text>  The file to send, or - for stdin',
-    );
-    expect(topHelp()).toMatch(/\n {2}changeset +apply \(edit\), ls, show, revert\n/);
+  it('names the changeset verbs left', () => {
+    expect(topHelp()).toMatch(/\n {2}changeset +ls, show, revert\n/);
   });
 });
 

@@ -1,4 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import { siteWords } from '@livesites/site-views';
+import { siteOfStart, siteStartOf } from '@livesites/templates/site';
 import type { Env } from '../../types';
 import { kitMail } from './kit-mail';
 import { siteItemOutline, designTabUrl, siteItemUrl } from './kit-outline';
@@ -93,14 +95,20 @@ describe('the outline', () => {
 });
 
 describe('the text', () => {
-  it('answers one tab’s outline, every tab’s under its name, and nothing for a tab that is gone', async () => {
+  it('answers one tab’s site as its page titles and section text, every tab’s under its name, and nothing for a tab with no site or one that is gone', async () => {
     const w = await started();
+    const site = siteOfStart(siteStartOf('saas')!, 'Harbour');
+    await w.create([
+      { id: 't1', name: 'Shop', elements: [], site },
+      { id: 't2', name: 'Deck', elements: [box('n', 'Remember')] },
+    ]);
     const env = w.room.requireEnv();
-    const one = await siteText(env, DOC, 't2');
-    expect(one).toContain('Remember');
-    expect(one).not.toContain('Checkout');
+    const one = await siteText(env, DOC, 't1');
+    expect(one).toBe(siteWords(site));
+    expect(one).toContain(site.pages[0]!.title);
     const all = await siteText(env, DOC);
-    expect(all.indexOf('# Letter')).toBeLessThan(all.indexOf('# Deck'));
+    expect(all).toBe(`# Shop\n${one}\n\n# Deck\n`);
+    expect(await siteText(env, DOC, 't2')).toBe('');
     expect(await siteText(env, DOC, 'nope')).toBe('');
   });
 });

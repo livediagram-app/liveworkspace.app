@@ -26,8 +26,8 @@ export function startsBlank(search: string): boolean {
 }
 
 // Start a Meeting (`?as=meeting`; docs/specs/012-collaboration/meetings.md "Starting a Meeting"): a new Space named
-// Untitled Meeting, its one tab the blank's Avatar Pad set to open as a Meeting, its start closed, opened straight into
-// the Meeting view. A template or a category in the same link is ignored: a Meeting starts from nothing.
+// Untitled Meeting, its one tab the person's room (lib/meeting/meeting-room.ts) set to open as a Meeting, its start
+// closed, opened straight into the Meeting view. A template or a category in the same link is ignored.
 export const MEETING_DOCUMENT_NAME = 'Untitled Meeting';
 
 export function startsMeeting(search: string): boolean {

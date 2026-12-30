@@ -1,19 +1,23 @@
 import type { ReactElement } from 'react';
 import type { TemplateKind } from '@livehuddle/templates';
-import { FURNITURE, Room, WALL } from './template-preview-23';
 import {
   Arrival,
+  CarPark,
+  FURNITURE,
   GRASS,
   PATH,
   POD,
+  Room,
   RUG,
+  type Site,
+  site,
   STAGE_FRONT,
   STAGE_TOP,
   TARMAC,
   Tree,
+  WALL,
   WOOD,
-} from './template-preview-24';
-import { CarPark, site, type Site } from './template-preview-25';
+} from '@liveworkspace/template-previews/space-parts';
 
 // Group 32: the seven Spaces the immersive pass added (docs/specs/012-collaboration/new-space-templates.md): the
 // Sprint Studio, the Onboarding Centre, the Networking Mixer, the Celebration Hall, the Riverside Town, the Mountain

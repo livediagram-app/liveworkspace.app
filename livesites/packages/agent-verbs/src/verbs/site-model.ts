@@ -15,8 +15,8 @@ import {
   readSite,
   type SiteChangeInput,
   type SiteDone,
-  type SiteRefused,
 } from '../site/site-calls';
+import type { SiteRefused } from '../site/refused-by';
 import { changeSiteShape } from '../mcp/site-schema';
 import { READ_SITE_DEFAULT_BUDGET } from '../mcp/schema';
 

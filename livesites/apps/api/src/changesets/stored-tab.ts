@@ -24,8 +24,3 @@ export async function readStoredTab(
   } = record;
   return { tab, rev, orderIndex };
 }
-
-// The shape the base check reads: the tab with its revision.
-export function withRev(stored: StoredTab | null): (Tab & { rev: number }) | null {
-  return stored ? { ...stored.tab, rev: stored.rev } : null;
-}

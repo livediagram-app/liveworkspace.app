@@ -1,10 +1,10 @@
 import { describe, expect, it } from 'vitest';
 import { renderElementsToSvg } from './svg-render';
-import { SHAPE_GEOMETRY_KINDS } from './shape-kind';
 import {
   BROWSER_CHROME,
   browserChromeLayout,
   DIAMOND_POINTS,
+  DRAWN_GEOMETRY_KINDS,
   shapeGeometry,
   type ShapePart,
 } from '@liveworkspace/element-model/shape-geometry';
@@ -17,6 +17,11 @@ import type { ShapeKind, Tab } from './index';
 // overlays read it in apps/live, the headless render reads it here). These
 // pin the export side to it, so a path edited in one renderer instead of the
 // table shows up as a failure rather than as a quiet drift.
+
+// The kinds the shared table draws that a stored site can hold.
+const HELD = DRAWN_GEOMETRY_KINDS.filter((kind) =>
+  SHAPE_KINDS.has(kind as ShapeKind),
+) as ShapeKind[];
 
 const tabOf = (elements: unknown[]) => ({ id: 't', name: 'Tab', elements }) as unknown as Tab;
 const shapeAt = (shape: ShapeKind, o: Record<string, unknown> = {}) => ({
@@ -52,11 +57,12 @@ function partMark(part: ShapePart): string {
 }
 
 describe('the shape geometry table', () => {
-  it('only names real shape kinds', () => {
-    for (const kind of SHAPE_GEOMETRY_KINDS) expect(SHAPE_KINDS.has(kind)).toBe(true);
+  it('leaves out only the kinds that are other products’', () => {
+    const left = DRAWN_GEOMETRY_KINDS.filter((kind) => !HELD.includes(kind as ShapeKind));
+    expect([...left].sort()).toEqual(['actor', 'final-state']);
   });
 
-  it.each(SHAPE_GEOMETRY_KINDS.filter((k) => k !== 'diamond'))(
+  it.each(HELD.filter((k) => k !== 'diamond'))(
     'the export draws exactly the table geometry for %s',
     (kind) => {
       const svg = renderElementsToSvg(tabOf([shapeAt(kind)]));
@@ -74,7 +80,7 @@ describe('the shape geometry table', () => {
   );
 
   it('keeps the stroke inside the box for every shape drawn to its edge', () => {
-    expect(SHAPE_GEOMETRY_KINDS.filter((kind) => shapeGeometry(kind)?.strokeInside)).toEqual([
+    expect(HELD.filter((kind) => shapeGeometry(kind)?.strokeInside)).toEqual([
       'diamond',
       'parallelogram',
       'hexagon',

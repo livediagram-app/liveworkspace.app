@@ -5,6 +5,7 @@ import {
   type ShapeElement,
   type Tab,
 } from '@livesites/design';
+import { SITE_TEMPLATES, buildSiteFromTemplate } from '@livesites/templates/site';
 import { run } from '../main';
 import { pullFileText, type PullFile } from '../sync/pull-file';
 import { fakeIo, NOW, TOKEN, type FakeIo, type Route } from '../testing/fake-io';
@@ -182,7 +183,10 @@ describe('a pull file read offline', () => {
     site: {
       id: 'aaaa0001-site',
       name: 'Shop',
-      tabs: [flow, { id: 'other-01', name: 'Other', elements: [] }],
+      tabs: [
+        { ...flow, site: buildSiteFromTemplate(SITE_TEMPLATES.find((t) => t.id === 'bakery')!) },
+        { id: 'other-01', name: 'Other', elements: [square('old', 'Old')] },
+      ],
     },
     livesitesSync: {
       host: HOST,
@@ -207,73 +211,34 @@ describe('a pull file read offline', () => {
     expect(overview.io.requests).toEqual([]);
   });
 
-  it('prints a tab’s views, its JSON and the plain tab, as the api would', async () => {
-    const outline = await offline(['tab', 'view', 'shop.livesites.json']);
-    expect(outline.out).toContain('"Web app"');
-    expect(outline.out).toContain('rev 9');
-    const json = await offline([
-      'tab',
-      'view',
-      'shop.livesites.json',
-      '--view',
-      'layout',
-      '--coarse',
-      '--json',
-    ]);
-    expect(JSON.parse(json.out)).toHaveProperty('header');
-    const raw = await offline(['tab', 'view', 'shop.livesites.json', '--raw']);
-    expect(JSON.parse(raw.out)).toMatchObject({ id: 'flow-0001' });
-    const shown = await offline([
-      'tab',
-      'view',
-      'shop.livesites.json',
-      '--view',
-      'show',
-      '--ref',
-      'web',
-      '--budget',
-      '400',
-      '--style',
-      '--all',
-    ]);
-    expect(shown.code).toBe(0);
-    const found = await offline([
-      'tab',
-      'view',
-      'shop.livesites.json',
-      '--tab',
-      'Other',
-      '--view',
-      'find',
-      '--text',
-      'x',
-      '--only',
-      'web',
-    ]);
-    expect(found.code).not.toBe(2);
+  it('prints the site, one page of it, its comments and the plain tab', async () => {
+    const view = (...flags: string[]) => offline(['tab', 'view', 'shop.livesites.json', ...flags]);
+    const site = await view();
+    expect(site.code).toBe(0);
+    expect(site.out).toMatch(/^site "Harbour/);
+    // A file has no publish state to print.
+    expect(site.out).not.toContain('publishing:');
+    expect((await view('--ref', '/', '--budget', '400')).out).toMatch(/^page 1 /);
+    const comments = await view('--view', 'comments', '--budget', '400', '--all');
+    expect([comments.code, comments.out]).toEqual([0, expect.stringContaining('rev 9')]);
+    expect(JSON.parse((await view('--view', 'comments', '--json')).out)).toHaveProperty('header');
+    expect(JSON.parse((await view('--raw')).out)).toMatchObject({ id: 'flow-0001' });
   });
 
-  it('refuses a ref the tab lacks as the api does, and every verb that does not read', async () => {
-    const missing = await offline([
-      'tab',
-      'view',
-      'shop.livesites.json',
-      '--view',
-      'show',
-      '--ref',
-      'nope',
+  it('says a tab has no site yet, and what drawn elements it still stores', async () => {
+    const { code, out } = await offline(['tab', 'view', 'shop.livesites.json', '--tab', 'Other']);
+    expect(code).toBe(0);
+    expect(out).toContain('This tab has no site yet.');
+    expect(out).toContain('still stores 1 drawn element');
+  });
+
+  it('refuses a ref the site lacks, and every verb that does not read', async () => {
+    const missing = await offline(['tab', 'view', 'shop.livesites.json', '--ref', 'nope']);
+    expect([missing.code, missing.err]).toEqual([
+      3,
+      expect.stringContaining('No page or section "nope" on this site'),
     ]);
-    expect(missing.code).toBe(3);
-    const bad = await offline(['tab', 'view', 'shop.livesites.json', '--view', 'show']);
-    expect([bad.code, bad.err]).toEqual([1, expect.stringContaining('view show needs ref')]);
-    const find = await offline(['tab', 'view', 'shop.livesites.json', '--view', 'find']);
-    expect([find.code, find.err]).toEqual([1, expect.stringContaining('view find needs q')]);
-    const arrow = await offline(['tab', 'view', 'shop.livesites.json', '--only', 'link']);
-    expect([arrow.code, arrow.err]).toEqual([
-      1,
-      expect.stringContaining('only takes an element, not an arrow'),
-    ]);
-    const write = await offline(['element', 'rm', 'shop.livesites.json', 'web']);
+    const write = await offline(['site', 'rename', 'shop.livesites.json', 'New']);
     expect([write.code, write.err]).toEqual([
       2,
       expect.stringContaining('is a pull file: only site view, tab ls and tab view read it'),

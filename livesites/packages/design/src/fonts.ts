@@ -9,33 +9,12 @@ import {
   googleFontsHref as sharedGoogleFontsHref,
   resolveFontStack as sharedResolveFontStack,
 } from '@liveworkspace/model-core/fonts';
-import { DISPLAY_FONTS, type DisplayFont } from './display-fonts';
+import { DISPLAY_FONTS } from './display-fonts';
 
 export { FONTS };
-export {
-  DISPLAY_FONT_CATEGORIES,
-  DISPLAY_FONTS,
-  type DisplayFont,
-  type DisplayFontCategory,
-} from './display-fonts';
+export { DISPLAY_FONTS, type DisplayFontCategory } from './display-fonts';
 
 const DISPLAY_BY_ID = new Map(DISPLAY_FONTS.map((f) => [f.id, f] as const));
-
-/** Whether an id names a face of the display library (not one of the eleven). */
-export function isDisplayFont(id: string | undefined | null): boolean {
-  return !!id && DISPLAY_BY_ID.has(id);
-}
-
-/** The display face an id names, if any. */
-export function displayFontById(id: string | undefined | null): DisplayFont | undefined {
-  return id ? DISPLAY_BY_ID.get(id) : undefined;
-}
-
-/** Every font id an element may store: the eleven, then the display library. */
-export const FONT_IDS: readonly string[] = [
-  ...FONTS.map((f) => f.id),
-  ...DISPLAY_FONTS.map((f) => f.id),
-];
 
 /** A stored id's CSS stack, from either list; undefined for an unset or unknown id, so callers fall back. */
 export function resolveFontStack(id: string | undefined | null): string | undefined {

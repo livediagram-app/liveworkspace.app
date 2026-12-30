@@ -518,21 +518,6 @@ describe('participantTabChange', () => {
   });
 });
 
-// docs/specs/013-workspace/share-roles.md: a copy is nobody's addition.
-describe('copies drop the adder', () => {
-  it("duplicateElements never carries addedBy, so a copy is not the Participant's to delete", async () => {
-    const { duplicateElements } = await import('./duplicate');
-    const { newElements } = duplicateElements(
-      [sticky('s', { addedBy: ME })],
-      new Set(['s']),
-      10,
-      10,
-    );
-    expect((newElements[0] as { addedBy?: string }).addedBy).toBeUndefined();
-    expect(JSON.parse(JSON.stringify(newElements[0]))).not.toHaveProperty('addedBy');
-  });
-});
-
 describe('images (docs/specs/013-workspace/share-roles.md)', () => {
   it("adds an image, and swaps the picture on and resizes anyone's image, never restyling it", () => {
     const tab = tabOf([]);

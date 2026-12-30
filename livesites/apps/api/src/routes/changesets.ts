@@ -1,32 +1,26 @@
 // Agent changesets over REST (docs/specs/024-agents/agent-changesets.md; blueprint "Interfaces and
 // contracts"):
-//   POST /api/sites/<id>/tabs/<tabId>/changesets          submit (`?dryRun=1` plans only)
+//   POST /api/sites/<id>/tabs/<tabId>/changesets          refused: a site has no drawn elements to change
 //   GET  /api/sites/<id>/changesets[?tab=&limit=]         the history, newest first
 //   GET  /api/sites/<id>/changesets/<changesetId>         one, with its result lines
 //   POST /api/sites/<id>/changesets/<changesetId>/revert  its inverse, as a new changeset
 
-import { AGENT_HEADERS } from '../changesets/front-door';
-import { agentCommentStampOf } from '@liveworkspace/index-app';
 import {
   CHANGESET_LIST_DEFAULT,
   CHANGESET_LIST_MAX,
-  type ChangesetConflict,
+  NO_ELEMENTS_WORDS,
   type ChangesetSummary,
   type ResultLine,
 } from '@livesites/api-schema';
-import { redactCommentAuthorIds } from '../comments';
 import { getChangeset, getChangesetPart, getSite, listChangesets } from '../db';
 import { getParticipant } from '../accounts/profiles';
 import type { ChangesetRecord } from '../db';
-import { json, notFound } from '../responses';
+import { elementsRetired, json, notFound } from '../responses';
 import { personTagFor } from '../person-tag';
 import { refreshAgentPresence } from '../room-client';
 import { agentPresenceStamps } from '@liveworkspace/api-kit/agent-presence-stamps';
 import { frontDoorOf } from '../changesets/front-door';
-import { engineLog } from '../changesets/log';
-import { parseChangesetRequest } from '../changesets/request';
 import { revertChangeset } from '../changesets/revert';
-import { submitChangeset, type SubmitResult } from '../changesets/submit';
 import type { Author } from '../changesets/write';
 import type { SiteDTO } from '../types';
 import {
@@ -67,7 +61,7 @@ export async function handleChangesetRoutes(ctx: SiteRouteContext): Promise<Resp
   if (owner instanceof Response) return owner;
   const siteItem = await getSite(ctx.env, id);
   if (!siteItem) return missingSite(ctx, id);
-  if (submit) return handleSubmit(ctx, siteItem, segments[4]!, owner);
+  if (submit) return handleSubmit(ctx, siteItem, segments[4]!);
   if (list) return handleList(ctx, siteItem, owner);
   const record = await getChangeset(ctx.env, id, segments[4]!);
   if (!record) return notFound();
@@ -75,38 +69,17 @@ export async function handleChangesetRoutes(ctx: SiteRouteContext): Promise<Resp
   return handleRevert(ctx, siteItem, record, owner);
 }
 
+// A changeset drew elements, and a site has none to draw (docs/specs/024-agents/site-for-agents.md "No drawn
+// elements"): refused, writing nothing, after the same gate as before, so it says nothing of a site out of reach.
 async function handleSubmit(
   ctx: SiteRouteContext,
   siteItem: SiteDTO,
   tabId: string,
-  owner: string,
 ): Promise<Response> {
   if (!(await gateEdit(ctx, siteItem.id, siteItem.ownerId, siteItem.teamId, tabId)))
     return deniedEdit(ctx, siteItem.id, tabId);
-  // A tab-scoped grant writes its own tab and never makes one (docs/specs/013-workspace/tab-scoped-share-links.md):
-  // its tab gone reads as missing, so a `replace` cannot bring it back under a name of the caller's choosing.
-  const scoped = (grantOn(ctx, siteItem.id)?.tabScope ?? null) !== null;
-  if (scoped && !siteItem.tabs.some((t) => t.id === tabId)) return notFound();
-  const raw = await ctx.request.json().catch(() => undefined);
-  const parsed = parseChangesetRequest(raw, engineLog({ siteId: siteItem.id, tabId }));
-  if (!parsed.ok) return json(parsed.refusal.body, { status: parsed.refusal.status });
-  const author = await authorOf(ctx, owner);
-  const result = await submitChangeset({
-    env: ctx.env,
-    site: siteItem,
-    tabId,
-    request: parsed.value,
-    dryRun: ctx.url.searchParams.get('dryRun') === '1',
-    author,
-    tokenId: ctx.token?.id ?? null,
-    agentComments: agentCommentStampOf(ctx.request, ctx.token, AGENT_HEADERS),
-    tokenName: ctx.token?.name ?? null,
-    tabScoped: scoped,
-    frontDoor: frontDoorOf(ctx.request),
-    ...(ctx.waitUntil ? { waitUntil: ctx.waitUntil } : {}),
-  });
-  refreshAfterWrite(ctx, siteItem.id, tabId, author, result);
-  return respond(redactConflicts(result, siteItem, owner));
+  console.info('[changeset] elements-retired', { siteId: siteItem.id, tabId });
+  return elementsRetired(NO_ELEMENTS_WORDS);
 }
 
 async function handleList(
@@ -176,8 +149,8 @@ async function handleRevert(
   return respond(result);
 }
 
-// A token's written changeset or revert keeps its presence on the tab (docs/specs/024-agents/agent-presence.md
-// "Presence"); a dry run, a refusal and a session's write leave presence alone. Off the response path.
+// A token's written change or revert keeps its presence on the tab (docs/specs/024-agents/agent-presence.md
+// "Presence"); a refusal and a session's write leave presence alone. Off the response path.
 export function refreshAfterWrite(
   ctx: SiteRouteContext,
   siteId: string,
@@ -200,7 +173,7 @@ export function refreshAfterWrite(
         shareCode: grantOn(ctx, siteId)?.shareCode ?? null,
         name: author.name,
         color: author.color,
-        // A changeset passed the edit gate.
+        // The write passed the edit gate.
         role: 'edit',
       }),
     ),
@@ -277,17 +250,6 @@ function parseLimit(raw: string | null): number | null {
   return limit >= 1 && limit <= CHANGESET_LIST_MAX ? limit : null;
 }
 
-// Comment author ids never leave the server for a non-owner, conflicts included.
-function redactConflicts(result: SubmitResult, siteItem: SiteDTO, viewer: string): SubmitResult {
-  if (viewer === siteItem.ownerId) return result;
-  const body = result.body as { conflicts?: ChangesetConflict[] };
-  if (!Array.isArray(body?.conflicts)) return result;
-  const conflicts = body.conflicts.map((c) =>
-    c.now ? { ...c, now: redactCommentAuthorIds([c.now], viewer)[0] ?? null } : c,
-  );
-  return { ...result, body: { ...body, conflicts } };
-}
-
-function respond(result: SubmitResult): Response {
+function respond(result: { status: number; body: unknown }): Response {
   return json(result.body, { status: result.status });
 }

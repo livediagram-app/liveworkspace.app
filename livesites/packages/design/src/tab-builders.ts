@@ -1,4 +1,4 @@
-// Pure tab builders (docs/specs/015-api/mcp-server.md, docs/specs/024-agents/edit-operations.md): one copy for
+// Pure tab builders (docs/specs/015-api/mcp-server.md): one copy for
 // every product, @liveworkspace/element-model/tab-builders, bound to this model's shape kinds.
 import { buildTabWith } from '@liveworkspace/element-model/tab-builders';
 import { coerceShapeKind } from './validate';

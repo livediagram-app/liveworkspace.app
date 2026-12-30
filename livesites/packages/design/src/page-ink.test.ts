@@ -2,8 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { contrastRatio, defaultStrokeColor, defaultTextColor, hexToRgb } from './colors';
 import { createArrow, createShape, createSticky, createTable, createText } from './index';
 import type { Element, ShapeElement, TextElement } from './index';
-import { pagesOf, layOutPages, type Page, type PageFill } from './page';
-import { pageBackgroundSet } from './pages-edits';
+import { layOutPages, type Page, type PageFill } from './page';
 import { worstContrast } from '@liveworkspace/element-model/page-ink-contrast';
 import { pageGroundUnder } from './page-ink-ground';
 import { pageInkFor, pagesInkFor, withPageInkFor, type InkMemory } from './page-ink';
@@ -682,30 +681,6 @@ describe('several pages in one walk', () => {
     ]);
     // Back on the paper, the author's colour returns.
     expect(byId(twice.tab.elements, 't').textColor).toBe('#1e293b');
-  });
-});
-
-describe('re-inking as part of the fill edit', () => {
-  it('is one edit: the new fill and the re-inked content in one tab, with its memory', () => {
-    const tab = tabOf([text('t', 20, 20, '#1e293b')]);
-    const out = pageBackgroundSet(tab, 'p', { fill: FILLS.dark });
-    if (!('tab' in out)) throw new Error('refused');
-    expect(pagesOf(out.tab)[0]!.background?.fill).toEqual(FILLS.dark);
-    expect(contrastRatio(byId(out.tab.elements, 't').textColor, '#0f172a')).toBeGreaterThanOrEqual(
-      4.5,
-    );
-    expect(out.memory!.size).toBe(1);
-    const back = pageBackgroundSet(out.tab, 'p', { fill: undefined }, out.memory);
-    if (!('tab' in back)) throw new Error('refused');
-    expect(byId(back.tab.elements, 't').textColor).toBe('#1e293b');
-  });
-
-  it('a pattern alone re-inks nothing', () => {
-    const tab = tabOf([text('t', 20, 20, '#f8fafc')]);
-    const out = pageBackgroundSet(tab, 'p', { pattern: 'dots' });
-    if (!('tab' in out)) throw new Error('refused');
-    expect(out.tab.elements).toBe(tab.elements);
-    expect(out.memory).toBeUndefined();
   });
 });
 

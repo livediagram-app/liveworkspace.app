@@ -1,12 +1,10 @@
 // The MCP tools (docs/specs/015-api/mcp-server.md §4). Each is a thin wrapper over the api worker
-// plus the shared site helpers (validate / auto-layout / renderElementsToSvg):
-// no business logic the editor doesn't already own. The calling LLM produces
-// the elements; these tools validate, lay out, persist, and render. The
-// shared result / auth / tab-building plumbing lives in tool-helpers.ts.
+// plus the shared site helpers: no business logic the editor doesn't already own. The
+// shared result / auth plumbing lives in tool-helpers.ts.
 import type { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import type { SiteResponse, ShareLinkResponse } from '@livesites/api-schema';
-import { buildTab, isValidTab, normaliseElements, type Tab } from '@livesites/design';
-import { buildTemplateTabs } from '@livesites/templates';
+import type { Tab } from '@livesites/design';
+import { buildBlankTab } from '@livesites/templates';
 import {
   siteOfStart,
   siteStartName,
@@ -35,19 +33,13 @@ import {
   textResult,
   type Extra,
 } from './tool-helpers';
-import { lintLineOf, lintReportsOf, lintTextOf } from './lint-summary';
-import { idsOf, resolveArrowEnds } from './arrow-ends';
-import { elementsIssue, tabElementsIssue } from './element-values';
-import { packFreehandPoints } from './freehand-points';
 import { searchIcons } from '@liveworkspace/icons/search';
 import { imageResult } from './image-result';
-import { imageIdIssue, registerImageTools } from './image-tools';
+import { registerImageTools } from './image-tools';
 import { registerTool } from './tool-annotations';
 import { registerArchiveTools } from './archive-tools';
 import { registerThreadTools } from './thread-tools';
 import { registerRuleTools } from './rule-tools';
-import { registerPagesTools } from './pages-tools';
-import { registerComponentsTools } from './components-tools';
 import {
   createSiteTab,
   mcpCreateSite,
@@ -61,7 +53,6 @@ import {
   mcpSearchIcons,
   mcpShareSite,
 } from '@livesites/agent-verbs/mcp';
-import { registerTabTools } from './tab-tools';
 import { registerSiteTools, siteRefusalText } from './site-tools';
 import { changeSiteTab } from '@livesites/agent-verbs';
 import { registerStyleTools } from './style-tools';
@@ -69,12 +60,9 @@ import { registerViewTool, VIEW_TOOL_META } from './view-tab';
 import { getTab } from './get-tab';
 
 export function registerTools(server: McpServer, env: Env): void {
-  registerPagesTools(server, env);
-  // The site's component library (docs/specs/015-api/mcp-server.md §4.9e).
-  registerComponentsTools(server, env);
   // A site's model, its pages, sections, theme and publishing (docs/specs/015-api/mcp-server.md §4.9h).
   registerSiteTools(server, env);
-  // The user's image gallery, for image elements (docs/specs/015-api/mcp-server.md §4.5b).
+  // The user's image gallery, for a site's pictures (docs/specs/015-api/mcp-server.md §4.5b).
   registerImageTools(server, env);
   registerTool(server, env, mcpFindSites, async (args, extra) => {
     const token = requireToken(extra);
@@ -115,117 +103,63 @@ export function registerTools(server: McpServer, env: Env): void {
       const token = requireToken(extra);
       // A website (docs/specs/024-agents/site-for-agents.md "Make"): one tab, its site started as Start a Site does.
       if (args.site) return createSite(env, token, args.name, args.site, args.markUsed);
-      // An imageId names a picture in the caller's gallery (docs/specs/009-elements/images.md "Agents").
-      const imageIssue = await imageIdIssue(env, token, args);
-      if (imageIssue) return errorResult(imageIssue);
       // Accept either `tabs` (preferred) or a single `tab` alias, checked here against the tab shape.
       const single = args.tabs || args.tab === undefined ? null : createSiteTab.safeParse(args.tab);
       if (single && !single.success)
         return errorResult(
           `"tab": ${single.error.issues.map((i) => `${i.path.join('.') || 'tab'}: ${i.message}`).join('; ')}. ` +
-            'Pass "tabs": [{ name, elements | template }].',
+            'Pass "tabs": [{ name, template }].',
         );
-      const inputTabs = args.tabs ?? (single ? [single.data] : undefined);
-      if (!inputTabs || inputTabs.length === 0) {
-        return errorResult('Provide "tabs": an array of { name, elements } (or a single "tab").');
-      }
-      const tabs: Tab[] = [];
-      for (const [index, given] of inputTabs.entries()) {
-        const tabId = crypto.randomUUID();
-        // A template makes a site (docs/specs/030-site/section-library.md "The fork's template kinds"): a site
-        // template's id its site, one of the fork's kinds the site it maps to or the Blank Site, never a wireframe tab.
-        const start = given.template ? siteStartOf(given.template) : null;
-        // A template tab is named after its site unless named; any other unnamed tab is "Tab n".
-        const t = {
-          ...given,
-          name:
-            given.name?.trim() ||
-            (start ? siteStartName(start, args.name) : (given.name ?? `Tab ${index + 1}`)),
-        };
-        if (t.template) {
-          if (!start) {
-            return errorResult(`Tab "${t.name}": ${unknownSiteTemplateText(t.template)}`);
-          }
-          if (t.elements?.length)
-            return errorResult(
-              `Tab "${t.name}": a template makes a site, which takes no elements beside it. ` +
-                'Change its pages and sections with change_site once it is made.',
-            );
-          const [base] = buildTemplateTabs(
-            { id: tabId, name: t.name },
-            'blank',
-            () => crypto.randomUUID(),
-            t.theme ?? args.theme,
-          );
-          tabs.push({ ...base!, site: siteOfStart(start, t.name) });
-          continue;
-        }
-        const drawn = packFreehandPoints(t.elements ?? []);
-        if ('error' in drawn) return errorResult(`Tab "${t.name}": ${drawn.error}`);
-        const valueIssue = elementsIssue(drawn.elements);
-        if (valueIssue) return errorResult(`Tab "${t.name}": ${valueIssue}`);
-        const ended = resolveArrowEnds(drawn.elements, idsOf(drawn.elements));
-        if ('error' in ended) return errorResult(`Tab "${t.name}": ${ended.error}`);
-        const finished = normaliseElements(ended.elements);
-        const candidate: unknown = { id: tabId, name: t.name, elements: finished };
-        // What is wrong, named, before the general shape of an element.
-        const shapeIssue = t.elements ? tabElementsIssue(finished) : null;
-        if (shapeIssue) return errorResult(`Tab "${t.name}": ${shapeIssue}`);
-        if (!t.elements || !isValidTab(candidate)) {
-          return errorResult(
-            `Invalid elements in tab "${t.name}". Provide "elements" (or a "template" ` +
-              'from list_templates). Check the livesites://schema/elements resource: every ' +
-              'element needs id/type/x/y/width/height (arrows need from/to), and arrays must ' +
-              'be well-formed.',
-          );
-        }
-        tabs.push(buildTab(tabId, t.name, candidate.elements, args.layout, t.theme ?? args.theme));
-      }
-      // The finish asked for (docs/specs/008-canvas/finish.md) is every new tab's.
-      if (args.finish) for (const t of tabs) t.finish = args.finish;
+      const given = args.tabs?.[0] ?? single?.data ?? {};
+      // A template makes a site (docs/specs/030-site/section-library.md "The fork's template kinds"): a site
+      // template's id its site, one of the fork's kinds the site it maps to or the Blank Site. Without one the tab has
+      // no site yet: change_site's start begins it.
+      const start = given.template ? siteStartOf(given.template) : null;
+      // A template tab is named after its site unless named; any other unnamed tab is "Tab 1".
+      const tabName = given.name?.trim() || (start ? siteStartName(start, args.name) : 'Tab 1');
+      if (given.template && !start)
+        return errorResult(`Tab "${tabName}": ${unknownSiteTemplateText(given.template)}`);
+      const tab: Tab = {
+        ...buildBlankTab(crypto.randomUUID(), tabName, given.theme ?? args.theme),
+        ...(start ? { site: siteOfStart(start, tabName) } : {}),
+        ...(args.finish ? { finish: args.finish } : {}),
+      };
       const id = crypto.randomUUID();
       // Tag the site as made by AI (docs/specs/013-workspace/folders.md): the Explorer's Made by AI
       // filter and badge read source != null, wherever the site is filed.
       // The creation intent (docs/specs/013-workspace/default-folders.md): with no folder named, the
       // server files the site in the user's default folder for it, when they have one.
-      const intent = creationIntentOf(tabs[0]);
+      const intent = creationIntentOf(tab);
       const { site: created } = await apiJson<{ site?: LiveDoc }>(env, token, '/sites', {
         method: 'POST',
         // markUsed only when the model gave one: absent, the making counts (the api's default).
         body: JSON.stringify({
           id,
           name: args.name,
-          tabs,
+          tabs: [tab],
           source: 'mcp',
           intent,
           ...(args.markUsed !== undefined ? { markUsed: args.markUsed } : {}),
         }),
       });
-      const shown: Tab = tabs[0]!;
-      const tabIds = tabs.map((t) => t.id);
-      const reports = await lintReportsOf(env, token, id, tabIds);
-      const lint = reports.map(lintLineOf);
       return imageResult(
         {
           id,
           siteId: id,
           name: args.name,
-          tabCount: tabs.length,
-          tabIds,
-          ...(await createdTabRev(shown, () => getTab(env, token, id, shown.id))),
+          tabCount: 1,
+          tabIds: [tab.id],
+          ...(await createdTabRev(tab, () => getTab(env, token, id, tab.id))),
           folder: await createdFolderLabel(clientFor(env, token), created, 'create_site'),
           url: deepLink(env, id),
-          lint,
         },
-        shown,
+        tab,
         { env, token },
-        reports.map(lintTextOf),
       );
     },
     VIEW_TOOL_META,
   );
 
-  registerTabTools(server, env);
   registerStyleTools(server, env);
 
   registerTool(server, env, mcpShareSite, async (args, extra) => {
@@ -372,7 +306,7 @@ async function createSite(
   if (ways.filter(Boolean).length !== 1)
     return errorResult('site takes one of template, blank or describe.');
   const id = crypto.randomUUID();
-  const tab = buildTab(crypto.randomUUID(), 'Site', [], undefined, undefined);
+  const tab = buildBlankTab(crypto.randomUUID(), 'Site');
   const { site: created } = await apiJson<{ site?: LiveDoc }>(env, token, '/sites', {
     method: 'POST',
     body: JSON.stringify({
@@ -399,7 +333,6 @@ async function createSite(
     folder: await createdFolderLabel(api, created, 'create_site'),
     rev: done.tab.rev,
     url: deepLink(env, id),
-    lint: [],
     site: { lines: [...done.lines, ...done.checks], pages: done.pages },
   });
 }

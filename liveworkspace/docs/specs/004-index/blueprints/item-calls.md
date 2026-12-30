@@ -55,15 +55,19 @@ livehuddle room: hello / tab-focus / close ── 1.5 s settle ─▶ PUT /app/i
   `focusOrOpen(name, url)` and `nameItemTab(itemId)`, shared by the workbench, the Explorer's Inbox and livehuddle.
 - Constants as the spec's Limits table, plus `ITEM_CALL_START_GRACE_MS` (120,000: a call nobody has joined yet still
   counts as the item's call, so two quick presses never make two), `ITEM_CALL_TEMPLATE` (`document-room`, Work Tracker 1427; the start sends `screen: {app, itemId, name}` with it), and
-  `ITEM_CALL_NAME_SUFFIX` (" Call"), and `ITEM_CALL_MEETING_TEMPLATE` (`blank-session`, Work Tracker 1937; a
-  new-Meeting start sends `opensAs: 'meeting'` with it and no `screen`).
+  `ITEM_CALL_NAME_SUFFIX` (" Call"). `CALL_SCREEN_APPS`: the apps whose items a Screen can show; `screen` is sent for
+  those alone, as the door refuses any other.
+- `call-rooms.ts` (Work Tracker 2073): `CALL_ROOMS` (`{kind, name, line, screen}`), `CALL_ROOM_SETTING` (`callRoom`),
+  `CALL_ROOM_DEFAULT` (`team-pod`), `CALL_ROOM_FALLBACK` (`blank-session`), `callRoomOf(value)` (anything unknown is the
+  default) and `readCallRoom(prefs)`. A new-Meeting ask always holds a `room`.
 - `CALL_SPACE_SETTING` (`callSpace`, the `all` scope's key), `CALL_SPACES_LISTED` (200), `CALL_SPACE_LINK_DAYS` (7),
   `readCallSpaceSetting(prefs)` (a stored id, else null), `CALL_SPACE_MEETING` (`@meeting`, A New Meeting for Each
   Call: never an id, so `readCallSpaceSetting` reads it as null), `readCallPlace(prefs)` (a stored id; null for the
   stored `''`, A New Space for Each Call; else `CALL_SPACE_MEETING`, the default since Work Tracker 2032, for an unset
   key, `@meeting` or any other value), the `CallPlace` the popover and Settings hold, and `isCallPlaceChosen(prefs)`
   (true for a stored `''`, `@meeting` or id: the person picked it, which the popover's badge says).
-- `IndexClient.startItemCall(itemId, share, place)`: `place` `CALL_SPACE_MEETING` sends `{meeting: true}`, an id
+- `IndexClient.startItemCall(itemId, share, place, attempt, room)`: `place` `CALL_SPACE_MEETING` sends
+  `{meeting: true, room}`, an id
   `{space}`, null `{}`.
 - `IndexClient.keepCallSpace(spaceId)` (`POST /items/:space/call/keep`, 204): the Space chosen as the Calls Space
   loses the made-by-Call mark.
@@ -140,9 +144,12 @@ NULL`); the call link is the Space's newest `participate` link that a call row n
   inserted with `chosen = 1`. Then the room is
   marked, as for a made Space. 201 `{call, started: true}`. Without `space`, nothing above runs: the default path is
   the same statements as before.
-  With `meeting: true` (Work Tracker 1937): the default path, its template `ITEM_CALL_MEETING_TEMPLATE` with
-  `opensAs: 'meeting'` and no `screen`; the same row (`made = 1`), link and mark. The start's log line carries
+  With `meeting: true` (Work Tracker 1937): the default path, its template the ask's `room` with
+  `opensAs: 'meeting'`, and `screen` where that room has one; the same row (`made = 1`), link and mark. The start's log line carries
   `meeting: true`. An index from before ignores `meeting` and makes A New Space.
+- `item-call-room.ts` `makeCallRoom(env, room, asked)` makes it: the room under `CALL_ROOM_TIMEOUT_MS`, then on any
+  failure but a 409 (the id is another's) `CALL_ROOM_FALLBACK` with the same `newId` and no `screen`, with one warning
+  logged. The door answers the Space an id already made (`resumed`), so a late first answer is never a second Space.
 - **Two presses at once** (`NO_LIVE_CALL`): the call's row is inserted only while the item still has no live call (and,
   in a Calls Space, the Space has none), asked in the `INSERT` itself. A press that lost writes nothing else: the Space
   made for it is purged, and it answers the other press's call, `200 {call, started: false}` (503 `call_unavailable`
@@ -251,6 +258,11 @@ edit` and no `sharedVia` (`choosableSpaces`). Each preview is `GET /api/previews
 - `CallSpaceChoice.value` is `readCallPlace(all)`. The panel's first card, **A New Meeting for Each Call**
   (`data-call-space="meeting"`, a violet tile with the grid glyph, "Default."), writes `CALL_SPACE_MEETING` and calls
   no `keep`; the second, **A New Space for Each Call** (`data-call-space="new"`, cyan with the plus), writes `''`.
+- `callRoom` is in `ALL_SETTING_KEYS` and `ACCOUNT_KEYS` (`CALL_ROOM_KEY`). `CallRoomPanel` (its own chunk,
+  `renderCallRoom`) is a second row of the category, `CALL_ROOM_ROW`; both panels draw `Choice`. Its pictures are
+  `spacePreview(kind)` from `@liveworkspace/template-previews/space-preview`, moved there from livehuddle's previews,
+  which draw the same ones; the host's CSS imports `preview-art-tile.css`. `CallSpaceChoice.room` names it beside A New
+  Meeting for Each Call.
 
 ## Every editor's Call
 

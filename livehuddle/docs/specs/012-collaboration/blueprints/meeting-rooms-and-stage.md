@@ -114,7 +114,7 @@ tracked `Element · Changed · Stage`, wired through `useEditorState` and `Edito
 `{ kind: 'stage', x: (HALL_W - STAGE_W) / 2, y: 48, w: STAGE_W, h: STAGE_H, stageCameras: true }` with `STAGE_W` 400
 and `STAGE_H` 160; the rug and the "Stage" text go. `OfficePiece` gains an optional `stageCameras`, copied onto the
 element by `furnishRooms` (`template-office-parts.ts`), which now sorts every `isFloorShape` piece (a rug or a stage)
-with the floors, as `officePlan` does. The hall's preview (`packages/template-previews/src/template-preview-23.tsx`)
+with the floors, as `officePlan` does. The hall's preview (the shared `@liveworkspace/template-previews` `../packages/template-previews/src/spaces/office-rooms.tsx`)
 draws the stage's top and front face, and `packages/templates/welcome.json` is regenerated from it.
 
 **Help**: `liveworkspace/apps/help/app/palette/virtual-office/stage/page.mdx` (registered in `packages/help-registry`, slug

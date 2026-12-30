@@ -5,7 +5,7 @@
 import { createRuleRun, type RuleProduct } from '@liveworkspace/agent-verbs/rules';
 import { createRuleVerbs } from '@liveworkspace/agent-verbs/verbs/rule';
 import { KINDS } from '@livesites/design/automations';
-import { TEMPLATES } from '@livesites/templates';
+import { SITE_TEMPLATES } from '@livesites/templates/site';
 import { resolveSite } from '../addressing';
 import { AGENT_PRODUCT } from '../agent-product';
 import { apiRefusalOf } from '../api-refusal';
@@ -14,7 +14,7 @@ import type { Verb } from '../define';
 export const RULE_PRODUCT: RuleProduct = {
   product: AGENT_PRODUCT,
   kinds: KINDS,
-  templates: TEMPLATES.map((t) => ({ kind: t.kind, title: t.title })),
+  templates: SITE_TEMPLATES.map((t) => ({ kind: t.id, title: t.name })),
 };
 
 export const ruleRun = createRuleRun(RULE_PRODUCT, apiRefusalOf);

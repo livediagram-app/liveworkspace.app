@@ -11,7 +11,7 @@ import { useEffect, useState, type ReactNode } from 'react';
 import type { ItemCount } from '../data/useItemCount';
 import { inboxTotal } from './inbox/inbox-count';
 import { CloseIcon, HelpMarkIcon, PlusIcon } from '../ui/icons';
-import { NewItemButton } from './NewChoices';
+import { createAt, NewItemButton } from './NewChoices';
 import { FOCUS_RING } from '../ui/classes';
 import type { ExplorerView } from '../views';
 import { heroGreeting, type Words } from '../words';
@@ -161,11 +161,7 @@ export function HomeHero({
   const newItem = (
     <NewItemButton
       label={`New ${kind.one}`}
-      onCreate={(app) =>
-        app
-          ? onCreate({ folderId: null, teamId: null }, app)
-          : onCreate({ folderId: null, teamId: null })
-      }
+      onCreate={createAt(onCreate, { folderId: null, teamId: null })}
       icon={<PlusIcon size={14} />}
       iconOnlyOnPhone
       className={`flex h-11 shrink-0 items-center gap-2 rounded-xl bg-brand-700 px-[18px] text-[15px] font-semibold text-white transition hover:bg-brand-800 dark:bg-brand-600 dark:hover:bg-brand-700 ${FOCUS_RING}`}

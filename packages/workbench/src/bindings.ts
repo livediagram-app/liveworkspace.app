@@ -50,6 +50,8 @@ export type WorkbenchPreferences = {
   suggestNextApp?: boolean;
   // Your Calls Space: the livehuddle Space Call opens in (components/item-call; the `all` scope's callSpace).
   callSpace?: string | null;
+  // The room behind a new Meeting, a livehuddle template's kind (the `all` scope's callRoom; readCallRoom).
+  callRoom?: string;
   // Highlight Others' Changes off quiets a peer's edit reveal (hooks/collab/usePeerEditReveals; a common setting).
   highlightPeerChanges?: boolean;
 };

@@ -1,7 +1,7 @@
 'use client';
 
 import { lazy, Suspense, type ReactNode } from 'react';
-import type { AccountSection, CallSpaceChoice } from '../account-model';
+import type { AccountSection, CallRoomChoice, CallSpaceChoice } from '../account-model';
 import { AccountPanelsProvider, type AccountPanelsHost } from './host';
 
 // The account's own panels (liveworkspace/docs/specs/010-site/site.md "Settings": API Tokens and Download Your
@@ -12,8 +12,10 @@ const loadTokens = () => import('./tokens/TokensPanel');
 const loadDataExport = () => import('./data-export/DataExportPanel');
 const loadAi = () => import('./ai/AiKeyPanel');
 const loadCalls = () => import('./calls/CallSpacePanel');
+const loadCallRoom = () => import('./calls/CallRoomPanel');
 const loadExtension = () => import('./extension/ExtensionPanel');
 const ExtensionPanel = lazy(() => loadExtension().then((m) => ({ default: m.ExtensionPanel })));
+const CallRoomPanel = lazy(() => loadCallRoom().then((m) => ({ default: m.CallRoomPanel })));
 const CallSpacePanel = lazy(() => loadCalls().then((m) => ({ default: m.CallSpacePanel })));
 const AiKeyPanel = lazy(() => loadAi().then((m) => ({ default: m.AiKeyPanel })));
 const TokensPanel = lazy(() => loadTokens().then((m) => ({ default: m.TokensPanel })));
@@ -21,7 +23,14 @@ const DataExportPanel = lazy(() => loadDataExport().then((m) => ({ default: m.Da
 
 /** Fetches the panels' code ahead of time (a test warming its imports, say). */
 export async function preloadAccountPanels(): Promise<void> {
-  await Promise.all([loadTokens(), loadDataExport(), loadAi(), loadCalls(), loadExtension()]);
+  await Promise.all([
+    loadTokens(),
+    loadDataExport(),
+    loadAi(),
+    loadCalls(),
+    loadCallRoom(),
+    loadExtension(),
+  ]);
 }
 
 /** A category drawn from its own chunk, with a quiet placeholder while it loads. `flush`: the panel lays out its own
@@ -59,17 +68,22 @@ export function accountPanels(
 ): Required<
   Pick<AccountSection, 'renderAi' | 'renderTokens' | 'renderDataExport' | 'renderExtension'>
 > &
-  Pick<AccountSection, 'subscription' | 'renderCalls'> {
+  Pick<AccountSection, 'subscription' | 'renderCalls' | 'renderCallRoom'> {
   const { callSpaces } = host;
   return {
     // The Subscription category's way to its service (subscription/cells.tsx draws it, with Pro on).
     ...(host.subscription ? { subscription: host.subscription } : {}),
-    // Calls Open In, where the host can list the person's Spaces.
+    // Calls Open In and the room behind a new Meeting, where the host can list the person's Spaces.
     ...(callSpaces
       ? {
           renderCalls: (choice: CallSpaceChoice) => (
             <AccountPanelCell cell="calls" host={host}>
               <CallSpacePanel spaces={callSpaces} {...choice} />
+            </AccountPanelCell>
+          ),
+          renderCallRoom: (choice: CallRoomChoice) => (
+            <AccountPanelCell cell="call-room" host={host}>
+              <CallRoomPanel {...choice} />
             </AccountPanelCell>
           ),
         }

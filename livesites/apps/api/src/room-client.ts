@@ -115,16 +115,14 @@ export const relayTabRename: (
   name: string,
 ) => Promise<boolean> = room.relayTabRename;
 
-// An agent's Pages edit (docs/specs/024-agents/pages-for-agents.md "The route"), as the ops an editor's own edit
-// sends: a `tab-meta` patch of the pages. Logged under `tag`; answers how many reached the room.
-export function relayPages(
+// The ops an editor's own edit sends, for a write an agent made (its site changes, a restyle, a section's thread). Each
+// logged under the caller's tag; answers how many reached the room.
+export const relayRoomOps: (
   env: Env,
   siteId: string,
   ops: readonly RoomOp[],
-  tag = '[pages-agent]',
-): Promise<number> {
-  return room.relayRoomOps(env, siteId, ops, tag);
-}
+  tag: string,
+) => Promise<number> = room.relayRoomOps;
 
 // Every selection on the tab (docs/specs/024-agents/agent-changesets.md "Held elements"); null when the room cannot
 // answer in time.

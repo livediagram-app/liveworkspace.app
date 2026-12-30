@@ -117,7 +117,7 @@ it was saved, one deleted or undone since came back, and nobody in the room hear
 ## A save too large to relay
 
 The room drops a frame over `ROOM_FRAME_MAX_CHARS` (256 K characters) unread, so an edit whose whole-tab op is larger
-(a [Bulk Create](../007-editor/bulk-create.md) run of hundreds of pages, a very large import) never reached the other
+(a very large import) never reached the other
 sessions, who kept the tab as it was until they reloaded. Now the editor never sends such an op: the save's
 `tab-saved` carries `refetch: true` instead (with the zero digest when it holds no copy to hash, which no peer
 adopts). Every session with the tab loaded, whatever its role, reads the tab again in place, as a resync does

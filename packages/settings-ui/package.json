@@ -57,6 +57,7 @@
     "@liveworkspace/sites": "workspace:^",
     "@liveworkspace/subscription": "workspace:*",
     "@liveworkspace/subscription-ui": "workspace:*",
+    "@liveworkspace/template-previews": "workspace:^",
     "@liveworkspace/ui": "workspace:^"
   }
 }

@@ -34,12 +34,11 @@ EA1 onwards in [DEFAULTS.md](DEFAULTS.md).
 
 ## Modules
 
-| Module                                         | Holds                                                                                                                                      |
-| ---------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------ |
-| `../packages/model-core/src/animation-sets.ts` | the six catalogues, reveals, titles, labels, telemetry types, kept values; a leaf                                                          |
-| `../packages/model-core/src/animation.ts`      | speed, `animLoops`, icon and progress sets; re-exports `animation-sets`                                                                    |
-| `packages/design/src/animation-membership.ts`  | `bodyAnimationSetOf`, `takesShapeMotions`, `shapeAnimationsFor`, `animationSectionOf`, `carriesWords`, `inAnimationSet`, `animationSetsOf` |
-| `apps/live/app/motion-<set>.css`               | each set's keyframes (`shape`, `text`, `sticky`, `drawing`, `media`, `table`)                                                              |
+| Module                                         | Holds                                                                             |
+| ---------------------------------------------- | --------------------------------------------------------------------------------- |
+| `../packages/model-core/src/animation-sets.ts` | the six catalogues, reveals, titles, labels, telemetry types, kept values; a leaf |
+| `../packages/model-core/src/animation.ts`      | speed, `animLoops`, icon and progress sets; re-exports `animation-sets`           |
+| `apps/live/app/motion-<set>.css`               | each set's keyframes (`shape`, `text`, `sticky`, `drawing`, `media`, `table`)     |
 
 `canvas-motion.css` keeps arrow, icon, progress, rating and chart animations and the legacy text-native and
 sticker classes a kept Shape value still draws.
@@ -97,10 +96,9 @@ live only in pseudo-element `content`, so a label can never inject markup.
 
 ## Testing
 
-| Rule                                                             | Test                                               |
-| ---------------------------------------------------------------- | -------------------------------------------------- |
-| Membership, Shape motions, carries words, set order, kept values | `packages/design/src/animation-membership.test.ts` |
-| New stylesheets kept out of the chrome motion budget             | `apps/live/motion-budget.test.ts`                  |
+| Rule                                                 | Test                              |
+| ---------------------------------------------------- | --------------------------------- |
+| New stylesheets kept out of the chrome motion budget | `apps/live/motion-budget.test.ts` |
 
 ## Constants and configuration
 

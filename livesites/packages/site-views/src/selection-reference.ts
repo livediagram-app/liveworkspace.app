@@ -1,7 +1,7 @@
 // The selection reference (docs/specs/013-workspace/workbench-embeds.md "The selection reference",
 // blueprint "The selection reference"): the text a workbench attaches to the person's message, so their
-// agent reads exactly what was selected then. Built on the view model, so refs, kind words and labels
-// are the outline's own; labels are JSON-quoted, so a label is data and can never forge a line.
+// agent reads exactly what was selected then. Built on the view model, so refs and kind words are the
+// views' own; labels are JSON-quoted, so a label is data and can never forge a line.
 import { WORKBENCH_SELECTION_MAX_REFS } from '@livesites/api-schema';
 import type { Element, Tab } from '@livesites/design';
 import { LABEL_CUT_CHARS } from './constants';
@@ -43,13 +43,15 @@ export function selectionReference(input: SelectionReferenceInput): SelectionRef
   const selected = tab.elements.filter((el) => wanted.has(el.id));
   if (selected.length === 0) return { text: `${header}\nwhole tab`, count: 0 };
 
-  const view = `livesites tab view ${siteId} --tab ${tabRef} --view show --ref`;
   const shown = selected.slice(0, WORKBENCH_SELECTION_MAX_REFS).map((el) => item(model, el));
   const more = selected.length - shown.length;
-  const tail = more > 0 ? ` … and ${more} more: ${view} selected` : '';
-  const firstRef = model.refs.refOf(selected[0]!.id);
+  const tail = more > 0 ? ` … and ${more} more` : '';
   return {
-    text: [header, `selected: ${shown.join(', ')}${tail}`, `read: ${view} ${firstRef}`].join('\n'),
+    text: [
+      header,
+      `selected: ${shown.join(', ')}${tail}`,
+      `read: livesites site outline ${siteId}`,
+    ].join('\n'),
     count: selected.length,
   };
 }

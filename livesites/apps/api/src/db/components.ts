@@ -141,20 +141,6 @@ export async function touchSiteSaved(env: SiteEnv, siteId: string, now: number):
   await env.SITE_DB.prepare('UPDATE site SET saved_at = ? WHERE id = ?').bind(now, siteId).run();
 }
 
-/** Replace a main only while it is still stored as `expectedData` (a patch's read-modify-write); whether it was. */
-export async function swapComponent(
-  env: SiteEnv,
-  main: CanvasComponent,
-  expectedData: string,
-): Promise<boolean> {
-  const res = await env.SITE_DB.prepare(
-    'UPDATE components SET data = ?, updated_at = ? WHERE id = ? AND data = ?',
-  )
-    .bind(JSON.stringify(main), main.updatedAt, main.id, expectedData)
-    .run();
-  return res.meta.changes > 0;
-}
-
 /** Upsert mains that came with a body from elsewhere (a shared tab taken in): each lands only where the stored
  *  `updated_at` is older or absent, and a new one only while the library has room. */
 export function componentUpsertLaterStatements(

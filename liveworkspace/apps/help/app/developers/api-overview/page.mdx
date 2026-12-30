@@ -170,7 +170,7 @@ The token-callable surface mirrors the app:
 
 <AppNote app="liveplanner">
 
-- **Plans and tabs**: list, read, create, rename, copy, archive, unarchive and delete plans; start a tab from a template; read a tab as JSON, as a text view or as an SVG picture; change a tab with changesets, and revert one.
+- **Plans and tabs**: list, read, create, rename, copy, archive, unarchive and delete plans; start a tab from a template; read a tab as JSON, as a text view or as an SVG picture; <Per livesites={<>change its pages, sections and theme, many changes as one edit, and publish it (a site is never drawn with elements, so a call that sends them is refused with <code>400 elements_retired</code>)</>} all="change a tab with changesets, and revert one" />.
 - **Cards and card types**: read, add, change, move and delete the cards (items) a plan's boards show, and change its card types.
 - **Folders**: organise plans into folders, personal or in a team you belong to.
 - **Sheets**: read and change the cells of a plan's Sheets, their rows and columns, and their titles.
@@ -246,11 +246,11 @@ The token-callable surface mirrors the app:
 
 <AppNote app="livedocuments,livedesign">
 
-- **Pages**: add, change, lay out and move a tab's <Per livedocuments="slides, infographics and flashcards, and write articles from Markdown" livedesign="logo, wireframe and photo pages" livesites="wireframe pages" all="slides, infographics and flashcards, and write articles from Markdown" />.
+- **Pages**: add, change, lay out and move a tab's <Per livedocuments="slides, infographics and flashcards, and write articles from Markdown" livedesign="logo, wireframe and photo pages" all="slides, infographics and flashcards, and write articles from Markdown" />.
 
 </AppNote>
 
-<AppNote app="livedesign,livesites">
+<AppNote app="livedesign">
 
 - **Components**: list a <Noun />'s components, make one, and change a main so every instance redraws.
 
@@ -263,7 +263,6 @@ The token-callable surface mirrors the app:
   liveplanner={<a href="/help/developers/working-with-projects/">Working with Plans</a>}
   livedocuments={<a href="/help/developers/working-with-documents/">Working with Documents</a>}
   livedesign={<a href="/help/developers/working-with-designs/">Working with Designs</a>}
-  livesites={<a href="/help/developers/working-with-designs/">Working with Sites</a>}
   livehuddle={<a href="/help/developers/working-with-documents/">Working with Spaces</a>}
   all={<a href="/help/developers/working-with-documents/">Working with Files</a>}
 />
@@ -279,9 +278,6 @@ walks through the common calls with copy-pasteable examples.
     <a href="/help/developers/working-with-documents/edit-operations/">Edit Operations Reference</a>
   }
   livedesign={
-    <a href="/help/developers/working-with-designs/edit-operations/">Edit Operations Reference</a>
-  }
-  livesites={
     <a href="/help/developers/working-with-designs/edit-operations/">Edit Operations Reference</a>
   }
   livehuddle={
@@ -316,12 +312,6 @@ lists the changeset vocabulary,
     </>
   }
   livedesign={
-    <>
-      <a href="/help/developers/working-with-designs/images-and-pages/">Images, Pages and More</a>{' '}
-      covers uploads and pages
-    </>
-  }
-  livesites={
     <>
       <a href="/help/developers/working-with-designs/images-and-pages/">Images, Pages and More</a>{' '}
       covers uploads and pages

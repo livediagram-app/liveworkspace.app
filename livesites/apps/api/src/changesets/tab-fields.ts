@@ -1,7 +1,6 @@
-// The tab fields a changeset leaves beyond its elements (docs/specs/024-agents/pages-for-agents.md "The route";
-// docs/specs/024-agents/edit-operations.md "replace"): what an open editor is sent for them, and the write when no
-// element changed, so no changeset records it. Shared by an agent's Pages edit and a template `replace` on a tab that
-// exists.
+// What an agent's restyle changes on a tab beyond its elements (docs/specs/015-api/mcp-server.md §4.9g): what an open
+// editor is sent for it. And the write when no element changed, so no changeset records it, shared with an agent's site
+// changes (site.ts).
 import type { RoomOp } from '@livesites/api-schema';
 import { pageStepsOf, type Tab } from '@livesites/design';
 import { stampContactChoosers } from '@livesites/design/site';
@@ -12,12 +11,10 @@ import { queueAgentChanged } from '@liveworkspace/automations/room';
 import type { StoredTab } from './stored-tab';
 import type { Author } from './write';
 
-// The tab fields an editor's `tab-meta` patch carries for pages, and for a tab_style (its theme, the backdrop and
-// New Page Background the theme moves, its finish and font): absent ones are cleared.
-const PAGE_FIELDS = [
+// The tab fields a tab_style moves: its theme, the backdrop, New Page Background and page backgrounds the theme moves,
+// its finish and font. An absent one is cleared.
+const STYLE_FIELDS = [
   'pages',
-  'opensIn',
-  'pageOrientation',
   'theme',
   'backgroundColor',
   'backgroundPattern',
@@ -28,17 +25,12 @@ const PAGE_FIELDS = [
   'font',
 ] as const;
 
-/** The ops an editor's own edit would send for the same change, minus the elements (the changeset
- *  carries those): the pages patch. */
-export function pagesRoomOps(
-  before: Tab,
-  after: Tab,
-  extra: readonly (keyof Tab)[] = [],
-): RoomOp[] {
+/** The ops an editor's own pick would send for the same change, minus the elements (the changeset carries those). */
+export function tabStyleRoomOps(before: Tab, after: Tab): RoomOp[] {
   const ops: RoomOp[] = [];
   const patch: Record<string, unknown> = {};
   const clear: string[] = [];
-  for (const key of [...PAGE_FIELDS, ...extra]) {
+  for (const key of STYLE_FIELDS) {
     if (before[key] === after[key]) continue;
     if (after[key] === undefined) clear.push(key);
     else patch[key] = after[key];
@@ -56,9 +48,6 @@ export function pagesRoomOps(
     });
   return ops;
 }
-
-// What a template brings to a tab that exists beyond the page fields above (templateOntoTab), sent the same way.
-export const TEMPLATE_TAB_FIELDS: readonly (keyof Tab)[] = ['site'];
 
 export type TabWrite = { kind: 'written'; rev: number } | { kind: 'stale' } | { kind: 'too_large' };
 

@@ -1,7 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { axisLabelRoom, axisScale, rightAxisSeries } from '@liveworkspace/element-model/chart-axis';
 import { barMarks, lineMarks } from '@liveworkspace/element-model/chart-marks';
-import { normaliseElement } from './element-normalise';
 import { renderElementsToSvg } from './svg-render';
 
 // docs/specs/009-elements/pie-chart.md "Show Axis", "A second axis".
@@ -71,25 +70,6 @@ describe('the marks with an axis', () => {
     const bar = barMarks(area, data, true, 0, 0, true);
     expect(bar.axis.ticks[0]!.at).toBeCloseTo(bar.baseline.x1);
     expect(barMarks(area, data, false).axis.ticks).toEqual([]);
-  });
-});
-
-describe('a series axis read in', () => {
-  it('keeps "right" and drops anything else', () => {
-    const el = normaliseElement({
-      id: 'c',
-      type: 'shape',
-      shape: 'line-chart',
-      x: 0,
-      y: 0,
-      width: 10,
-      height: 10,
-      lineSeries: [
-        { name: 'a', values: [1], axis: 'right' },
-        { name: 'b', values: [2], axis: 'left' },
-      ],
-    }) as { lineSeries: { axis?: string }[] };
-    expect(el.lineSeries.map((s) => s.axis)).toEqual(['right', undefined]);
   });
 });
 

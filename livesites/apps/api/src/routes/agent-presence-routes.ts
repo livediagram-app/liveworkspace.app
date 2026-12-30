@@ -7,8 +7,7 @@ import {
   type AgentPresenceResult,
   type ShareRole,
 } from '@livesites/api-schema';
-import { resolveRef } from '@livesites/design';
-import { buildViewModel } from '@livesites/site-views';
+import { computeRefs, resolveRef } from '@livesites/design';
 import { frontDoorOf } from '../changesets/front-door';
 import { getSite, getTab } from '../db';
 import { getParticipant } from '../accounts/profiles';
@@ -34,10 +33,13 @@ const roomUnavailable = (siteId: string, tabId: string, err: unknown) => {
   return refuse(503, { error: 'room_unavailable' });
 };
 
-// Focus refs resolved against the tab's view refs (PR8): full ids, de-duplicated, in request order; a ref matching
+// Focus refs resolved against the site's section ids and the ids of what the tab stores (PR8): full ids, de-duplicated, in request order; a ref matching
 // nothing or several is refused as the views refuse it.
 function resolveFocus(tab: TabDTO, refs: readonly string[]): string[] | Response {
-  const table = buildViewModel(tab).refs;
+  const table = computeRefs([
+    ...(tab.site?.sections.map((s) => s.id) ?? []),
+    ...tab.elements.map((el) => el.id),
+  ]);
   const ids: string[] = [];
   const missing: string[] = [];
   for (const ref of refs) {

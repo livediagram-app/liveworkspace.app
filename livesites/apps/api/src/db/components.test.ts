@@ -13,7 +13,6 @@ import {
   readComponentRow,
   readComponents,
   readComponentsById,
-  swapComponent,
   touchSiteSaved,
 } from './components';
 import {
@@ -117,15 +116,6 @@ describe('the library store', () => {
     expect(await putComponent(db.env, main('one-more'))).toBe(false);
     expect(await putComponent(db.env, main('c0', 20, { name: 'Renamed' }))).toBe(true);
     expect((await readComponentRow(db.env, 'c0'))?.main.name).toBe('Renamed');
-  });
-
-  it('swaps a main only while it is stored as read', async () => {
-    const db = withSiteItem();
-    await putComponent(db.env, main('c1'));
-    const row = (await readComponentRow(db.env, 'c1'))!;
-    expect(await swapComponent(db.env, main('c1', 11, { name: 'B' }), row.data)).toBe(true);
-    expect(await swapComponent(db.env, main('c1', 12, { name: 'C' }), row.data)).toBe(false);
-    expect((await readComponentRow(db.env, 'c1'))?.main.name).toBe('B');
   });
 
   it('takes a carried main only where it is later, within the cap', async () => {

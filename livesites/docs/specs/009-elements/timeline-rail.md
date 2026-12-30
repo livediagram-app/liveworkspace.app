@@ -10,7 +10,7 @@ Everything about it is in [Concept graphics](concept-graphics.md) "Timeline".
   edited in place, Add Milestone on the "+" ring, the Rows section in the menu, Build and Pulse, the theme's ramp and
   its own element tour.
 - It keeps its kind, `shape: 'timeline-rail'`, so every saved one opens. A saved rail's `railCount` and `railLabels`
-  become its milestones on load and are never written again (`element-normalise.ts` `railToTimeline`).
+  become its milestones on load and are never written again.
 - Gone: the Points stepper, the rail's own Add Point, `RailView`, and the `RAIL_*` constants.
 
 ## The composite-component pattern

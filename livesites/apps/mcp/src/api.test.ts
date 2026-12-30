@@ -105,11 +105,11 @@ describe('apiJson error telemetry (docs/specs/015-api/mcp-server.md §4.12)', ()
         : new Response('boom', { status: 503 }),
     );
     await expect(
-      runInTool('update_site', () => apiJson(env, 't', '/sites/x/tabs/y')),
+      runInTool('change_site', () => apiJson(env, 't', '/sites/x/tabs/y')),
     ).rejects.toBeInstanceOf(ApiError);
     const event = calls.find(isEventsPost)!;
     const body = await event.json<{ events: Array<{ type: string }> }>();
-    expect(body.events[0]!.type).toBe('Http503.UpdateSite');
+    expect(body.events[0]!.type).toBe('Http503.ChangeSite');
   });
 
   it('reports a network failure (binding threw) as Internal, then rethrows', async () => {

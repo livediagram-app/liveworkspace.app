@@ -25,7 +25,8 @@ import { scopeWords } from '../testing/scoped-articles';
 type Catalogue = {
   VERBS: readonly { id: string }[];
   RESOURCE_ALIASES: Readonly<Record<string, string>>;
-  COMMAND_ALIASES: Readonly<Record<string, string>>;
+  /** None in livesites: `edit` and `schema` drew elements, which a site never holds. */
+  COMMAND_ALIASES?: Readonly<Record<string, string>>;
 };
 
 const APPS: Record<string, Catalogue> = {
@@ -72,7 +73,7 @@ const standalone = (app: string, words: string[]) =>
 /** The ways a verb's command can be written, as one pattern on word boundaries. */
 function commandPattern(app: string, id: string, catalogue: Catalogue): RegExp {
   // A command word that names the verb directly (`edit` for changeset apply, `schema` for schema view).
-  const direct = Object.entries(catalogue.COMMAND_ALIASES)
+  const direct = Object.entries(catalogue.COMMAND_ALIASES ?? {})
     .filter(([, to]) => to === id)
     .map(([alias]) => alias);
   const dot = id.indexOf('.');

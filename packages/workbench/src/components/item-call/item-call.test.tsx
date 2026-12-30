@@ -163,6 +163,7 @@ describe('Call', () => {
       { code: 'link1' },
       '@meeting',
       expect.any(String),
+      'team-pod',
     );
     expect(tab.location.href).toBe(ENTRY);
     expect(tab.opener).toBeNull();
@@ -208,6 +209,7 @@ describe('Call', () => {
       { code: 'link1' },
       'lh_room',
       expect.any(String),
+      'team-pod',
     );
     expect(toastWarning).not.toHaveBeenCalled();
 
@@ -241,6 +243,7 @@ describe('Call', () => {
       { code: 'link1' },
       'lh_b',
       expect.any(String),
+      'team-pod',
     );
 
     // A New Space over a set Calls Space sends none, so the index makes a new Space.
@@ -255,6 +258,7 @@ describe('Call', () => {
       { code: 'link1' },
       null,
       expect.any(String),
+      'team-pod',
     );
     expect(prefs.current).toEqual({ callSpace: 'lh_room' });
   });
@@ -289,9 +293,34 @@ describe('Call', () => {
       { code: 'link1' },
       '@meeting',
       expect.any(String),
+      'team-pod',
     );
     expect(prefs.current).toEqual({ callSpace: '' });
     open.mockRestore();
+  });
+
+  // Work Tracker 2073: the room behind the Meeting is the starter's, and a stored one that has gone is Team Pod.
+  it.each([
+    ['cafe', 'cafe'],
+    ['war-room', 'team-pod'],
+  ])('starts a new Meeting over the room chosen in Settings: %s', async (callRoom, sent) => {
+    prefs.current = { callRoom };
+    listItems.mockResolvedValue({ items: [] });
+    vi.spyOn(window, 'open').mockReturnValue(fakeTab(true) as unknown as Window);
+    startItemCall.mockResolvedValue({ call: meeting({ people: 0 }), started: true });
+    render(<Editor />);
+    await flush();
+    fireEvent.click(screen.getByRole('button', { name: 'Call' }));
+    expect((await radio('A New Meeting')).checked).toBe(true);
+    fireEvent.click(screen.getByRole('button', { name: 'Start Call' }));
+    await flush();
+    expect(startItemCall).toHaveBeenLastCalledWith(
+      'D1',
+      { code: 'link1' },
+      '@meeting',
+      expect.any(String),
+      sent,
+    );
   });
 
   it('preselects A New Meeting, marked Your Choice, when the setting says so', async () => {
@@ -317,6 +346,7 @@ describe('Call', () => {
       { code: 'link1' },
       null,
       expect.any(String),
+      'team-pod',
     );
     expect(prefs.current).toEqual({ callSpace: '@meeting' });
   });
@@ -419,6 +449,7 @@ describe('Call', () => {
       { code: 'link1' },
       'lh_room',
       expect.any(String),
+      'team-pod',
     );
   });
 

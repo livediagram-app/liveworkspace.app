@@ -84,6 +84,7 @@ import type {
   PlanViewAnswer,
   PlanViewAsk,
 } from './plan-diagrams';
+import type { CallRoom } from './call-rooms';
 import {
   itemCallAskFor,
   type CallInviteAsk,
@@ -528,15 +529,17 @@ export function createIndexClient({
     // Meetings, a Space's call for livehuddle's editor, and the call's summary and invites.
     // `space`: the person's Calls Space (item-calls.md "Your Calls Space"), sent only when they chose one.
     // `place`: A New Meeting (CALL_SPACE_MEETING), a Calls Space's id, or null for A New Space.
+    // `room`: the room behind a new Meeting, the starter's setting (call-rooms.ts); no other place reads it.
     startItemCall: (
       itemId: string,
       share?: ShareAccess | null,
       place?: CallPlace,
       attempt?: string,
+      room?: CallRoom,
     ) =>
       call<ItemCallStart>(`/items/${enc(itemId)}/calls`, {
         method: 'POST',
-        body: { ...itemCallAskFor(place ?? null), ...(attempt ? { attempt } : {}) },
+        body: { ...itemCallAskFor(place ?? null, room), ...(attempt ? { attempt } : {}) },
         share,
       }),
     itemCalls: (itemId: string, options: RequestOptions & { share?: ShareAccess | null } = {}) =>

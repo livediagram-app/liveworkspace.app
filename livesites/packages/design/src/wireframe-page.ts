@@ -6,11 +6,7 @@ import {
   DEFAULT_WIREFRAME_DEVICE,
   deviceGeometry,
   deviceHasSystemBars,
-  deviceSafeArea,
-  roundedRectPath,
-  WIREFRAME_DEVICES,
   type DeviceGeometry,
-  type WireframeDeviceClass,
 } from './wireframe-device';
 import { canvasSurface } from './colors';
 import { isFinish } from '@liveworkspace/element-model/finish';
@@ -22,7 +18,7 @@ import {
   wireframeScreenPath,
   type WireframeFrameTheme,
 } from './wireframe-device-svg';
-import { pageMargin, type LaidOutPage, type Page, type PageRect } from './page';
+import { type LaidOutPage, type Page, type PageRect } from './page';
 
 type WireframeLike = Pick<Page, 'kind' | 'device' | 'orientation'>;
 
@@ -30,13 +26,6 @@ type WireframeLike = Pick<Page, 'kind' | 'device' | 'orientation'>;
 export function pageDeviceGeometry(page: WireframeLike): DeviceGeometry | null {
   if (page.kind !== 'wireframe') return null;
   return deviceGeometry(page.device ?? DEFAULT_WIREFRAME_DEVICE, page.orientation === 'landscape');
-}
-
-/** The device class of a wireframe page, else null. */
-export function pageDeviceClass(page: WireframeLike): WireframeDeviceClass | null {
-  return page.kind === 'wireframe'
-    ? WIREFRAME_DEVICES[page.device ?? DEFAULT_WIREFRAME_DEVICE].deviceClass
-    : null;
 }
 
 /** Whether the page shows its system bars: a wireframe page whose device has them, unless turned off. */
@@ -54,30 +43,6 @@ export function pageScreenRect(page: LaidOutPage): PageRect {
   const g = pageDeviceGeometry(page);
   if (!g) return page.rect;
   return { ...g.screen, x: page.rect.x + g.screen.x, y: page.rect.y + g.screen.y };
-}
-
-/** The box a layout fills and snapping offers as the margin, in canvas px: a wireframe page's safe
- *  area, any other page's sheet less its margin. */
-export function pageContentBox(
-  page: Pick<LaidOutPage, 'rect' | 'orientation' | 'size' | 'fit'> &
-    Partial<Pick<Page, 'kind' | 'device' | 'systemBars'>>,
-): PageRect {
-  const g = page.kind === 'wireframe' ? pageDeviceGeometry(page) : null;
-  if (g) {
-    const safe = deviceSafeArea(g, pageShowsSystemBars(page));
-    return { ...safe, x: page.rect.x + safe.x, y: page.rect.y + safe.y };
-  }
-  const m = pageMargin(page);
-  const { x, y, width, height } = page.rect;
-  return { x: x + m, y: y + m, width: width - 2 * m, height: height - 2 * m };
-}
-
-/** The page's visible outline as SVG path data in canvas px: what its content is cut off at (a
- *  wireframe page's rounded screen, any other page's sheet). */
-export function pageClipPathData(page: LaidOutPage): string {
-  const g = pageDeviceGeometry(page);
-  if (g) return wireframeScreenPath(g, page.rect.x, page.rect.y);
-  return roundedRectPath(page.rect, [0, 0, 0, 0]);
 }
 
 export type WireframeFrameSvg = {

@@ -1,9 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import {
-  componentWithinBytes,
-  isValidComponentPatch,
-  isValidCanvasComponent,
-} from './component-validate';
+import { componentWithinBytes, isValidCanvasComponent } from './component-validate';
 import { isComponentOverride, isComponentOverrides } from './component-fields';
 import { MAX_COMPONENT_OVERRIDES } from './components';
 import { box, instanceOf, navMain } from './components.test.fixtures';
@@ -34,27 +30,6 @@ describe('isValidCanvasComponent', () => {
     ).toBe(false);
     expect(componentWithinBytes(main)).toBe(true);
     expect(componentWithinBytes({ ...main, name: 'x'.repeat(300_000) })).toBe(false);
-  });
-});
-
-describe('isValidComponentPatch', () => {
-  it('accepts known keys of the right shape only', () => {
-    expect(
-      isValidComponentPatch({
-        name: 'A',
-        archived: false,
-        upsert: [box('a', 0, 0)],
-        remove: ['b'],
-        order: ['a'],
-      }),
-    ).toBe(true);
-    expect(isValidComponentPatch(null)).toBe(false);
-    expect(isValidComponentPatch({ extra: 1 })).toBe(false);
-    expect(isValidComponentPatch({ name: '' })).toBe(false);
-    expect(isValidComponentPatch({ archived: 1 })).toBe(false);
-    expect(isValidComponentPatch({ upsert: [{}] })).toBe(false);
-    expect(isValidComponentPatch({ remove: [1] })).toBe(false);
-    expect(isValidComponentPatch({ order: 'a' })).toBe(false);
   });
 });
 
