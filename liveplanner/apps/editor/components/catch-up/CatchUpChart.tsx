@@ -29,8 +29,10 @@ const sidePx = (rows: number) => rows * ROW_PX + PAD_PX * 2 - 2;
 
 // Outside the scroller's own padding, so a focus ring and the chosen day's border are never clipped.
 const TRACK = 'relative -mx-4 flex gap-1.5 overflow-x-auto overscroll-x-contain px-4 py-1';
-const COLUMN =
-  'flex min-w-11 flex-1 basis-0 flex-col overflow-hidden rounded-[10px] border-2 text-left';
+const COLUMN = 'flex flex-1 basis-0 flex-col overflow-hidden rounded-[10px] border-2 text-left';
+// More columns than this scroll sideways, and each is then wide enough for "Wed 16" under its border.
+const FITTING_COLUMNS = 7;
+const columnMin = (count: number) => (count > FITTING_COLUMNS ? 'min-w-13' : 'min-w-11');
 const BAND = 'flex h-7 shrink-0 items-center justify-center px-0.5';
 
 function Blocks({
@@ -97,6 +99,8 @@ export function CatchUpChart({
   const track = useRef<HTMLDivElement>(null);
   const perRow = columns.length >= (phone ? COMPACT_COLUMNS_PHONE : COMPACT_COLUMNS) ? 2 : 1;
   const rowsMax = phone ? CATCH_UP_BLOCK_ROWS_MAX_PHONE : CATCH_UP_BLOCK_ROWS_MAX;
+  // A phone's week leaves a column too narrow for the day's name at its usual size.
+  const nameSize = phone && columns.length >= FITTING_COLUMNS ? 'text-[11px]' : 'text-[12px]';
   const rowsOf = (side: 'above' | 'below') =>
     Math.max(...columns.map((c) => catchUpBlocksShown(c[side].length, perRow, rowsMax).rows));
   const above = Math.max(ABOVE_ROWS_MIN, rowsOf('above'));
@@ -156,7 +160,7 @@ export function CatchUpChart({
             tabIndex={i === tabStop ? 0 : -1}
             onClick={() => onPick(i)}
             data-catch-up-column={i}
-            className={`${COLUMN} group cursor-pointer transition-colors duration-micro focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-brand-600 motion-reduce:transition-none dark:focus-visible:outline-brand-300 ${
+            className={`${COLUMN} ${columnMin(columns.length)} group cursor-pointer transition-colors duration-micro focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-brand-600 motion-reduce:transition-none dark:focus-visible:outline-brand-300 ${
               on
                 ? 'border-brand-600 bg-brand-50 dark:border-brand-400 dark:bg-brand-400/[0.12]'
                 : 'border-transparent bg-slate-100/80 hover:bg-slate-200/70 active:bg-slate-200 dark:bg-white/[0.05] dark:hover:bg-white/[0.09] dark:active:bg-white/[0.13]'
@@ -181,7 +185,7 @@ export function CatchUpChart({
             />
             <span
               aria-hidden
-              className={`${BAND} w-full whitespace-nowrap text-[12px] font-semibold ${
+              className={`${BAND} w-full whitespace-nowrap font-semibold ${nameSize} ${
                 on
                   ? 'bg-brand-700 text-white dark:bg-brand-600'
                   : 'bg-slate-200/60 text-slate-800 dark:bg-white/[0.05] dark:text-slate-100'
@@ -214,7 +218,7 @@ export function CatchUpChartSkeleton({ spans }: { spans: readonly CatchUpSpan[] 
       {spans.map((span) => (
         <div
           key={span.start}
-          className={`${COLUMN} animate-pulse border-transparent bg-slate-100 motion-reduce:animate-none dark:bg-white/[0.05]`}
+          className={`${COLUMN} ${columnMin(spans.length)} animate-pulse border-transparent bg-slate-100 motion-reduce:animate-none dark:bg-white/[0.05]`}
         >
           <span style={{ height: sidePx(ABOVE_ROWS_MIN) }} />
           <span className="h-0.5 bg-slate-200 dark:bg-white/[0.08]" />
