@@ -17,7 +17,8 @@ import { resetSettings } from '../settings.ts';
 import { pushDeviceRoutes } from '../push/routes.ts';
 import { handleDataExport } from '../data-export/routes.ts';
 import { aiKeyRoutes, isAiKeyPath } from '../ai-keys/routes.ts';
-import { error, json, type WaitUntil } from './http.ts';
+import { myWorkRefusal } from '../teams.ts';
+import { answer, error, json, type WaitUntil } from './http.ts';
 import {
   accountName,
   overLinkLimit,
@@ -94,12 +95,20 @@ export async function handleBearer(
       bearerSessionId(token),
     );
   }
+  // What a My Work can't have, before any route reads it (teams/my-work.ts).
+  const refused = await myWorkRefusal(db, actor.id, method, parts);
+  if (refused) return answer(refused);
   const ai = await aiKeyRoutes(request, env, actor, parts, waitUntil);
   if (ai) return ai;
   // Their brand kit and their teams' (brand-kit.ts).
   const brand = await brandKitRoutes(request, db, actor.id, parts);
   if (brand) return brand;
-  if (section === 'teams' || section === 'invitations' || section === 'organisations') {
+  if (
+    section === 'teams' ||
+    section === 'my-work' ||
+    section === 'invitations' ||
+    section === 'organisations'
+  ) {
     const teams = await teamRoutes(
       request,
       env,

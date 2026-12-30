@@ -2,6 +2,7 @@
 // last), a team added directly or asked for, a member asking to join a team and the answers, an admin joining a team
 // they entered, merging two, and an account's admin rows when it closes. Every check is the database's word now.
 
+import { myWorkOwner } from '@liveworkspace/api-schema/my-work';
 import { deleteOrganisationLogoStatement } from '../space-logos.ts';
 import {
   type Actor,
@@ -10,7 +11,6 @@ import {
   closeLapsed,
   isLapsed,
   isUniqueClash,
-  MAX_MEMBERS_PER_TEAM,
   MAX_TEAMS_PER_ACCOUNT,
   memberGuard,
   ok,
@@ -23,6 +23,7 @@ import {
   getTeamAuthority,
   JOINED_TEAMS,
   joinedTeamCount,
+  JOINED_MEMBERS,
   OPEN_MEMBERS,
 } from '../teams/reads.ts';
 import {
@@ -39,6 +40,8 @@ import {
   nameTaken,
   organisationNameKey,
 } from './names.ts';
+import { joinLimit } from '../teams/members.ts';
+import { memberLimitRefusal, type SpaceLimit, withoutPro } from '../teams/space-limit.ts';
 import { noticeTo, noticeToAdmins } from './notices.ts';
 import { domainRefusal } from './domains.ts';
 
@@ -215,6 +218,8 @@ export type MovingTeam = {
 };
 
 export async function teamToMove(db: D1Database, teamId: string): Promise<MovingTeam | null> {
+  // A My Work is its owner's alone: no organisation takes it in, by any door.
+  if (myWorkOwner(teamId)) return null;
   return db
     .prepare(
       `SELECT t.id, t.name, t.organisationId, o.name AS fromName FROM team t
@@ -455,6 +460,7 @@ export async function answerOrganisationRequest(
   requestId: string,
   accept: boolean,
   now = Date.now(),
+  limitOf: SpaceLimit = withoutPro,
 ): Promise<Result<{ id: string; status: 'accepted' | 'refused' }>> {
   const standing = await organisationStanding(db, organisationId, actor.id);
   if (!standing?.role) return fail(404, 'not_found');
@@ -559,9 +565,15 @@ export async function answerOrganisationRequest(
     { id: request.userId, email: request.email, name: request.memberName },
     actor,
     now,
+    limitOf,
     [answered, logged],
   );
   return joined.ok ? ok({ id: requestId, status }) : joined;
+}
+
+async function openCount(db: D1Database, teamId: string): Promise<number> {
+  const row = await db.prepare(`SELECT ${OPEN_MEMBERS} AS n`).bind(teamId).first<{ n: number }>();
+  return row?.n ?? 0;
 }
 
 /**
@@ -575,6 +587,7 @@ async function addJoinedMember(
   person: { id: string; email: string | null; name: string | null },
   actor: Actor,
   now: number,
+  limitOf: SpaceLimit,
   alongside: D1PreparedStatement[] = [],
   again = false,
 ): Promise<Done> {
@@ -596,6 +609,11 @@ async function addJoinedMember(
     await db.batch(closeLapsed(db, pending.id, now));
     pending = null;
   }
+  // The most the space holds: the people in it for an invitation taken up (counted already), its open rows for a new one.
+  const open = pending ? 0 : await openCount(db, team.id);
+  const limit = pending ? await joinLimit(db, team.id, limitOf) : await limitOf(team.id, open);
+  if (typeof limit === 'object') return limit;
+  if (limit === 'unknown' || open >= limit) return memberLimitRefusal(limit);
   const memberId = pending?.id ?? crypto.randomUUID();
   const joinedEvent = teamEvent(
     db,
@@ -614,9 +632,9 @@ async function addJoinedMember(
     ? db
         .prepare(
           `UPDATE team_member SET status = 'joined', userId = ?, updatedAt = ?, rev = ${REV}
-           WHERE id = ? AND status = 'invited' AND ${JOINED_TEAMS} < ?`,
+           WHERE id = ? AND status = 'invited' AND ${JOINED_TEAMS} < ? AND ${JOINED_MEMBERS} < ?`,
         )
-        .bind(person.id, now, memberId, person.id, MAX_TEAMS_PER_ACCOUNT)
+        .bind(person.id, now, memberId, person.id, MAX_TEAMS_PER_ACCOUNT, team.id, limit)
     : db
         .prepare(
           `INSERT INTO team_member (id, teamId, userId, email, role, status, invitedBy, createdAt, updatedAt, rev)
@@ -634,7 +652,7 @@ async function addJoinedMember(
           person.id,
           MAX_TEAMS_PER_ACCOUNT,
           team.id,
-          MAX_MEMBERS_PER_TEAM,
+          limit,
         );
   let written: D1Result[];
   try {
@@ -646,7 +664,7 @@ async function addJoinedMember(
     }
     // An invitation to their address sent as they were added: once more, which accepts it.
     if (isUniqueClash(err) && !again)
-      return addJoinedMember(db, team, person, actor, now, alongside, true);
+      return addJoinedMember(db, team, person, actor, now, limitOf, alongside, true);
     throw err;
   }
   if (!written[1]?.meta.changes) {
@@ -657,7 +675,10 @@ async function addJoinedMember(
     }
     if ((await joinedTeamCount(db, person.id)) >= MAX_TEAMS_PER_ACCOUNT)
       return fail(409, 'team_limit_reached');
-    return fail(409, 'member_limit_reached');
+    // Others were added since the count: asked about once more with them in it.
+    return again
+      ? memberLimitRefusal(limit)
+      : addJoinedMember(db, team, person, actor, now, limitOf, alongside, true);
   }
   // The request is answered once the person is in, never before: a join refused at a cap leaves it open.
   if (alongside.length) await db.batch(alongside);
@@ -672,6 +693,7 @@ export async function joinEnteredTeam(
   organisationId: string,
   teamId: string,
   now = Date.now(),
+  limitOf: SpaceLimit = withoutPro,
 ): Promise<Done> {
   const org = await asAdmin(db, organisationId, actor);
   if (!org.ok) return org;
@@ -683,6 +705,7 @@ export async function joinEnteredTeam(
     { id: actor.id, email: actor.email, name: actor.name ?? null },
     actor,
     now,
+    limitOf,
   );
 }
 

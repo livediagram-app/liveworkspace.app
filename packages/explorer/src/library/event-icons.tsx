@@ -95,6 +95,7 @@ export const EVENT_GLYPH_PATHS: Record<EventType, string> = {
   team_ai_key_changed: SPARKLES,
   team_ai_off_changed: POWER,
   team_logo_changed: PHOTO,
+  my_work_shared: USER_PLUS,
   organisation_changed: BUILDING,
   approval_requested: PAPER_PLANE,
   approval_approved: DOCUMENT_CHECK,

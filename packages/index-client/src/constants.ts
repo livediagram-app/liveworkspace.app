@@ -238,6 +238,8 @@ export const ACCOUNT_EVENT_TYPES = [
   'team_ai_off_changed',
   // An admin set, replaced or removed the team's square logo (003-accounts/accounts.md "The team's logo").
   'team_logo_changed',
+  // Someone shared their My Work (003-accounts/accounts.md "Sharing My Work").
+  'my_work_shared',
   // An organisation's change, under the organisation's id (003-accounts/organisations.md "The audit log").
   'organisation_changed',
 ] as const;
@@ -293,6 +295,8 @@ export const TEAM_AUDIT_ACCOUNT_TYPES = [
   'team_ai_off_changed',
   // An admin set, replaced or removed the team's square logo (003-accounts/accounts.md "The team's logo").
   'team_logo_changed',
+  // Someone shared their My Work (003-accounts/accounts.md "Sharing My Work").
+  'my_work_shared',
   // An organisation's teams, admins, requests, name, logo or billing changed (003-accounts/organisations.md).
   'organisation_changed',
 ] as const satisfies readonly AccountEventType[];
@@ -345,6 +349,7 @@ export const TEAM_AUDIT_EVENT_LABELS: Record<TeamAuditEventType, string> = {
   team_ai_key_changed: 'AI Key Changed',
   team_ai_off_changed: 'AI Turned On or Off',
   team_logo_changed: 'Team Logo Changed',
+  my_work_shared: 'My Work Shared',
   organisation_changed: 'Organisation Changed',
   shared: 'Share Link Made',
   unshared: 'Share Link Removed',
