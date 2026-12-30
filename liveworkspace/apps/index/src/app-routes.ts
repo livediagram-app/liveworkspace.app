@@ -16,7 +16,7 @@ import { pushUpdates } from './updates';
 import { pushCourses } from './courses';
 import { isId, isPartId } from './codec';
 import {
-  handleDriveFlag,
+  handleDriveSpaces,
   handleTeamDriveFlag,
   sendDriveSignals,
   touchItem,
@@ -45,11 +45,11 @@ export async function handleApp(
   segments: string[],
   waitUntil: (promise: Promise<unknown>) => void = (p) => void p,
 ): Promise<Response> {
-  // /app/people/:id/drive: the Drive mirror's flag, with its own key and no app's (drive.ts).
-  if (segments[1] === 'people' && segments[3] === 'drive' && segments.length === 4) {
-    return handleDriveFlag(request, env, segments[2] ?? '');
+  // /app/drive/spaces: which spaces have a Google Drive sync, with the Drive service's key and no app's (drive.ts).
+  if (segments[1] === 'drive' && segments[2] === 'spaces' && segments.length === 3) {
+    return handleDriveSpaces(request, env);
   }
-  // /app/teams/:id/drive: a team's Drive mirror flag and its audit rows, with the same key (drive.ts).
+  // /app/teams/:id/drive: a space's flag and its audit rows, with the same key (drive.ts).
   if (segments[1] === 'teams' && segments[3] === 'drive' && segments.length === 4) {
     return handleTeamDriveFlag(request, env, segments[2] ?? '');
   }

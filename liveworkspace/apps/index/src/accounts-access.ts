@@ -61,6 +61,23 @@ export function accountsAdminTeams(env: Env): AdminTeams {
   };
 }
 
+/** How a person stands in one team now: an admin of it (or of its organisation), a member, or neither; null when accounts
+ *  can't say. */
+export type TeamStanding = (
+  personId: string,
+  teamId: string,
+) => Promise<'admin' | 'member' | 'none' | null>;
+
+export function accountsTeamStanding(env: Env): TeamStanding {
+  return async (personId, teamId) => {
+    const now = await teamsNow(env, personId);
+    if (!now) return null;
+    const team = now.teams.find((t) => t.id === teamId);
+    if (!team) return 'none';
+    return team.role === 'admin' ? 'admin' : 'member';
+  };
+}
+
 /** People's display names now, by id (a closed account's, or one accounts doesn't know, absent), or null when
  *  accounts can't say. */
 export type PeopleNames = (ids: readonly string[]) => Promise<ReadonlyMap<string, string> | null>;

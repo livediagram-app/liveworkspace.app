@@ -81,8 +81,10 @@ type BuiltQuery = { sql: string; args: unknown[] };
 const IN_JSON = 'IN (SELECT value FROM json_each(?))';
 
 /** `scopes` with the person's Archived beside their own scope (blueprints/archive.md): Search and the Trash read it
- *  wherever they read the person's own items; no other list ever does. */
+ *  wherever they read the person's own items; no other list ever does, nor a space's Drive sync, since what is archived is
+ *  in no space. */
 function withArchived(person: Person, scopes: readonly string[]): string[] {
+  if (person.driveSpace) return [...scopes];
   const own = personalScope(person.id);
   return scopes.includes(own) ? [...scopes, archivedScope(person.id)] : [...scopes];
 }

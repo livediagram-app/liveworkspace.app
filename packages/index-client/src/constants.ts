@@ -314,8 +314,8 @@ export const TEAM_AUDIT_ITEM_TYPES = [
   'setting_changed',
 ] as const satisfies readonly EventType[];
 // Kinds with no event of their own: a team item deleted for good, a team item's connection (once a webhook) added or
-// removed, and the team's Google Drive mirror connected, disconnected or its folder renamed (005-drive/drive.md
-// "A team's mirror").
+// removed, and the space's Google Drive sync connected, paused, resumed, stopped, disconnected or its folder renamed
+// (005-drive/drive.md "Audit").
 export const TEAM_AUDIT_OWN_TYPES = [
   'deleted',
   'webhook_added',
@@ -323,6 +323,9 @@ export const TEAM_AUDIT_OWN_TYPES = [
   'drive_connected',
   'drive_disconnected',
   'drive_folder_changed',
+  'drive_paused',
+  'drive_resumed',
+  'drive_stopped',
 ] as const;
 export const TEAM_AUDIT_EVENT_TYPES = [
   ...TEAM_AUDIT_ACCOUNT_TYPES,
@@ -368,6 +371,9 @@ export const TEAM_AUDIT_EVENT_LABELS: Record<TeamAuditEventType, string> = {
   drive_connected: 'Google Drive Connected',
   drive_disconnected: 'Google Drive Disconnected',
   drive_folder_changed: 'Drive Folder Renamed',
+  drive_paused: 'Google Drive Paused',
+  drive_resumed: 'Google Drive Resumed',
+  drive_stopped: 'Google Drive Stopped',
 };
 
 export const isTeamAuditEventType = (value: unknown): value is TeamAuditEventType =>

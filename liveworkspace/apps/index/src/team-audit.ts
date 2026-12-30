@@ -158,21 +158,29 @@ export function webhookAuditStatement(db: Db, audit: WebhookAudit): D1PreparedSt
 type DriveAudit = {
   type: Extract<
     TeamAuditEventType,
-    'drive_connected' | 'drive_disconnected' | 'drive_folder_changed'
+    | 'drive_connected'
+    | 'drive_disconnected'
+    | 'drive_folder_changed'
+    | 'drive_paused'
+    | 'drive_resumed'
+    | 'drive_stopped'
   >;
   teamId: string;
   actorId: string;
   // The Drive folder's name now (renamed: the new one), and before a rename.
   folder: string;
   from?: string;
+  // Why it stopped: whoever connected it left, or closed their account.
+  reason?: 'left' | 'closed';
   at: number;
 };
 
-/** The statement logging a change to the team's Google Drive mirror (005-drive/drive.md "A team's mirror"), in the
- *  batch that sets or clears the team's flag. Each call is a row of its own. */
+/** The statement logging a change to the space's Google Drive sync (005-drive/drive.md "Audit"), in the
+ *  batch that sets or clears the space's flag. Each call is a row of its own. */
 export function driveAuditStatement(db: Db, audit: DriveAudit): D1PreparedStatement {
   const detail: Record<string, string> = { folder: audit.folder };
   if (audit.from !== undefined) detail.from = audit.from;
+  if (audit.reason !== undefined) detail.reason = audit.reason;
   return db
     .prepare(
       `INSERT OR IGNORE INTO team_audit_events (${COLUMNS})

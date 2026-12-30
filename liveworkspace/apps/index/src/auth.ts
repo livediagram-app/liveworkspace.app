@@ -9,8 +9,8 @@
 //     token) as an app's server does, for the app X-Index-App names;
 //   - an app's server or accounts acting for a guest (a live embed's ticket and view session), on one item's grant
 //     alone;
-//   - the Google Drive mirror's service, by its key, X-Index-App: drive and X-Index-Person: that account, for
-//     their personal items and folders only, in every app (liveworkspace/docs/specs/005-drive/drive.md "Contracts > The index");
+//   - the Google Drive sync's service, by its key, X-Index-App: drive, X-Index-Person: the admin who connected it and
+//     X-Index-Drive-Team: the space, for that space's items and folders only, in every app (liveworkspace/docs/specs/005-drive/drive.md "Contracts > The index");
 //   - the data export's service, by its key, X-Index-App: export and X-Index-Person: that account, listing their
 //     personal items, or one team's they administer (X-Index-Teams), in every app
 //     (liveworkspace/docs/specs/003-accounts/data-export.md "Contracts > The index").
@@ -47,12 +47,10 @@ export type Person = {
   email?: string | null;
   // Set when an app's server acts for the person: only that app's items are theirs to reach here.
   app?: App;
-  // Set when the Drive mirror acts for the person: only their personal items (any app's) and their own folders
-  // are theirs to reach here, never a team's or one shared with them. Their teams are always empty.
+  // Set when a space's Google Drive sync acts as the admin who connected it (drive.md "Contracts > The index"), and which
+  // space: its items (any app's), folders and Trash only, read and never written. `teams` is that one space.
   drive?: true;
-  // Set beside `drive` when the mirror acts for a team (drive.md "A team's mirror"), as the admin who connected it:
-  // that team's items, folders and Trash only, read and never written. `teams` is that one team.
-  driveTeam?: string;
+  driveSpace?: string;
   // Set when the data export's service acts for the person: it lists one scope's items alone, their personal items
   // or the one team in `teams` (accounts checked they administer it), never one shared with them.
   export?: true;
@@ -154,15 +152,12 @@ async function delegatedPersonOf(
     if (!(await isDriveCaller(request, env))) return 'refused';
     if (personId.startsWith('guest_')) return 'guest';
     if (!isId(personId) || personId.includes(':')) return 'refused';
-    // X-Index-Drive-Team: a team's mirror, reading that team's work as the admin who connected it (the service checks
-    // before each pass that they still run it). Without it, the person's own mirror: no team's items. X-Index-Teams is
-    // ignored either way.
-    const team = (request.headers.get(INDEX_DRIVE_TEAM_HEADER) ?? '').trim();
-    if (team === '') return { id: personId, kind: 'account', teams: [], drive: true };
-    // A My Work is mirrored by its owner alone, as a person's.
-    if (!isId(team) || team.includes(',') || team.includes(':') || myWorkOwner(team))
-      return 'refused';
-    return { id: personId, kind: 'account', teams: [team], drive: true, driveTeam: team };
+    // X-Index-Drive-Team: the space (a My Work's `my_<accountId>` too) whose sync it is, read as the admin who connected
+    // it (the service checks before each pass that they still run it). A sync is always a space's, so none named is
+    // refused. X-Index-Teams is ignored.
+    const space = (request.headers.get(INDEX_DRIVE_TEAM_HEADER) ?? '').trim();
+    if (!isId(space) || space.includes(',') || space.includes(':')) return 'refused';
+    return { id: personId, kind: 'account', teams: [space], drive: true, driveSpace: space };
   }
   if (request.headers.get(INDEX_APP_HEADER) === EXPORT_DELEGATE) {
     if (!(await isExportCaller(request, env))) return 'refused';
@@ -255,15 +250,15 @@ export async function isMergeCaller(request: Request, env: Env): Promise<boolean
   return matchesServiceKey(bearerOf(request), serviceKeys(env, 'MERGE_KEY'));
 }
 
-/** Whether the Drive mirror acting as `person` reaches this item or folder row: a person's mirror their own personal
- *  ones, a team's mirror that team's. Anyone else reaches it as their access says (true here). */
+/** Whether a space's Google Drive sync, acting as `person`, reaches this item or folder row: only one in that space (what
+ *  an owner archived is in none). Anyone else reaches it as their access says (true here). */
 export function driveReaches(
   person: Person | null | undefined,
-  row: { team_id: string | null; owner_id: string },
+  row: { team_id: string | null; owner_id: string; archived_at?: number | null },
 ): boolean {
-  if (!person?.drive) return true;
-  if (person.driveTeam) return row.team_id === person.driveTeam;
-  return row.team_id === null && row.owner_id === person.id;
+  if (!person?.driveSpace) return true;
+  if (row.team_id !== null) return row.team_id === person.driveSpace;
+  return (row.archived_at ?? null) === null && myWorkOwner(person.driveSpace) === row.owner_id;
 }
 
 // The spaces a person's own things live in: theirs, and each team they have joined.

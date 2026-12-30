@@ -47,7 +47,7 @@ describe('the guest merge, edge by edge', () => {
   it('runs with the default waitUntil, and signals the Drive mirror when the account’s tree grew', async () => {
     const guest = await person('guest_g1', { guest: true });
     await makeItem(guest.auth, { title: 'Mine' });
-    h.db.sql.prepare('INSERT INTO drive_people (person_id, since) VALUES (?, ?)').run('user_u1', 1);
+    h.db.sql.prepare('INSERT INTO drive_teams (team_id, since) VALUES (?, ?)').run('my_user_u1', 1);
     signals.length = 0;
     const sent: Promise<unknown>[] = [];
     expect(await (await merge(h.db.env, (p) => sent.push(p))).json()).toEqual({ items: 1 });
@@ -55,7 +55,7 @@ describe('the guest merge, edge by edge', () => {
     expect(sent).toHaveLength(2);
     await Promise.all(sent);
     // The guest's items came in with their updatedAt untouched: the mirror reads whole (Work Tracker 1779).
-    expect(signals).toEqual([{ personId: 'user_u1', at: expect.any(Number), full: true }]);
+    expect(signals).toEqual([{ teamId: 'my_user_u1', at: expect.any(Number), full: true }]);
     // And again with nothing to move and the default waitUntil.
     expect(await (await merge(h.db.env)).json()).toEqual({ items: 0 });
   });
