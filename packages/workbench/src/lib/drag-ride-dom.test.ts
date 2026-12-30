@@ -2,6 +2,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   createRideWriter,
+  rideRootOf,
   RIDE_PLANE_MIN_NODES,
   rideOffset,
   type RideOffset,
@@ -268,5 +269,36 @@ describe('a plane carrying a very large move', () => {
     writer.apply(allBut(N, 1, { dx: 2, dy: 1 }));
     expect(node(0).style.translate).toBe('-2px -1px');
     expect(plane.style.transform).toBe('translate(2px, 1px)');
+  });
+});
+
+// Each editor's docs/specs/008-canvas/drag-preview.md "The handles never leave the element".
+describe('the root to ride under', () => {
+  function layer({ clipped, grips = true }: { clipped: boolean; grips?: boolean }) {
+    const canvas = document.createElement('div');
+    canvas.innerHTML = `<div id="world">${clipped ? '<div id="clip">' : ''}<div id="plane"><i data-ride-id="a"></i></div>${
+      clipped ? '</div>' : ''
+    }${grips ? '<div data-selection-grips><b data-ride-id="a"></b></div>' : ''}</div>`;
+    document.body.replaceChildren(canvas);
+    return canvas.querySelector<HTMLElement>('#plane')!;
+  }
+
+  it("is the plane's parent when the grips layer is beside the plane", () => {
+    expect(rideRootOf(layer({ clipped: false }))?.id).toBe('world');
+  });
+
+  it('is past a clip around the plane alone, so the grips ride with their element', () => {
+    const plane = layer({ clipped: true });
+    expect(rideRootOf(plane)?.id).toBe('world');
+    const writer = createRideWriter();
+    writer.setRoot(rideRootOf(plane));
+    writer.apply(new Map([['a', rideOffset(6, 3)]]));
+    const nodes = [...document.querySelectorAll<HTMLElement>('[data-ride-id="a"]')];
+    expect(nodes.map((n) => n.style.translate)).toEqual(['6px 3px', '6px 3px']);
+  });
+
+  it("falls back to the plane's parent with no grips layer, and to nothing with no plane", () => {
+    expect(rideRootOf(layer({ clipped: true, grips: false }))?.id).toBe('clip');
+    expect(rideRootOf(null)).toBeNull();
   });
 });
