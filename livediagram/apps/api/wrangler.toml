@@ -136,16 +136,22 @@ type = "ratelimit"
 namespace_id = "1003"
 simple = { limit = 20, period = 60 }
 
-# Per-IP limiter for share-code resolution (GET /api/share/<code>). That
-# read carries the optional share password and is otherwise unauthed +
-# exempt from the write limiter, so without this an attacker holding a
-# code could brute-force the password unbounded. 30 resolves / 60s per IP
-# is ample for legit visitors. Separate namespace. Absent binding → the
-# index.ts check is skipped, so a deployment still works.
+# Wrong share codes (GET /api/share/<code>, @liveworkspace/api-kit/share-code-guesses): 10 / 60s per network. Only a
+# code that opens nothing counts, so a whole team can open a good link at once; password checks are the index's. The
+# key is `share-code:<ip>`: a namespace id is the account's, so every app counts one network together. Absent
+# binding → no limit, so a deployment without it still works.
 [[unsafe.bindings]]
 name = "SHARE_RATE_LIMITER"
 type = "ratelimit"
 namespace_id = "1004"
+simple = { limit = 10, period = 60 }
+
+# Old guest claims (POST /api/legacy-guest/claim, src/routes/legacy-guest.ts): 30 / 60s per network and per caller,
+# apart from share codes. Absent binding → no limit.
+[[unsafe.bindings]]
+name = "LEGACY_CLAIM_RATE_LIMITER"
+type = "ratelimit"
+namespace_id = "1012"
 simple = { limit = 30, period = 60 }
 
 # Per-IP throttle for GET /api/unfurl (docs/specs/009-elements/link-cards.md): an unauthenticated outbound
@@ -405,6 +411,12 @@ simple = { limit = 20, period = 60 }
 name = "SHARE_RATE_LIMITER"
 type = "ratelimit"
 namespace_id = "1004"
+simple = { limit = 10, period = 60 }
+
+[[env.staging.unsafe.bindings]]
+name = "LEGACY_CLAIM_RATE_LIMITER"
+type = "ratelimit"
+namespace_id = "1012"
 simple = { limit = 30, period = 60 }
 
 [[env.staging.unsafe.bindings]]

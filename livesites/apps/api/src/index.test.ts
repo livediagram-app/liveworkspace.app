@@ -21,6 +21,11 @@ vi.mock('./auth/workbench-session', async (original) => ({
 }));
 vi.mock('./routes/sites', () => ({ handleSites: handleSitesMock }));
 
+vi.mock('./routes/share', () => ({
+  handleShare: async ({ segments }: { segments: string[] }) =>
+    new Response('{}', { status: segments[2] === 'REAL' ? 200 : 404 }),
+}));
+
 import worker from './index';
 import type { RouteContext, WorkbenchContext } from './routes/context';
 import type { Env } from './types';
@@ -487,5 +492,29 @@ describe('the write body cap', () => {
     expect([chunked.status, declared.status]).toEqual([204, 204]);
     expect(seen).toEqual(['x'.repeat(12), JSON.stringify({ name: 'Roadmap' })]);
     handleSitesMock.mockImplementation(async () => new Response(null, { status: 204 }));
+  });
+});
+
+// docs/specs/015-api/api.md "Rate limiting": 10 wrong share codes a minute from one network; one that opens never counts.
+describe('wrong share codes', () => {
+  it('refuses the 11th from one network, any code after it, and never a team opening a good link', async () => {
+    let wrong = 0;
+    const limit = vi.fn(async (_: { key: string }) => ({ success: ++wrong <= 10 }));
+    const open = (code: string, ip: string) =>
+      worker.fetch(
+        new Request(`https://api.test/api/share/${code}`, { headers: { 'CF-Connecting-IP': ip } }),
+        { SHARE_RATE_LIMITER: { limit } } as unknown as Env,
+      );
+    for (let i = 0; i < 20; i++) expect((await open('REAL', '203.0.113.7')).status).toBe(200);
+    expect(limit).not.toHaveBeenCalled();
+    for (let i = 1; i <= 10; i++) expect((await open(`WRONG${i}`, '203.0.113.7')).status).toBe(404);
+    for (const code of ['WRONG11', 'REAL']) {
+      const res = await open(code, '203.0.113.7');
+      expect(res.status).toBe(429);
+      expect(res.headers.get('Retry-After')).toBe('60');
+      expect(await res.json()).toEqual({ error: 'rate_limited' });
+    }
+    expect(limit).toHaveBeenLastCalledWith({ key: 'share-code:203.0.113.7' });
+    expect((await open('REAL', '198.51.100.1')).status).toBe(200);
   });
 });
