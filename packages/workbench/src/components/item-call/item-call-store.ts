@@ -4,11 +4,17 @@
 // Never polled. A module-level store, as the send store is: one editor runs per page, and the button (the corner
 // card) and the host (beside the editor) sit far apart in the tree.
 import { useSyncExternalStore } from 'react';
-import type { App, ItemCallsRead, ShareAccess } from '@liveworkspace/index-client';
+import {
+  IndexError,
+  type App,
+  type ItemCallsRead,
+  type ShareAccess,
+} from '@liveworkspace/index-client';
 import { indexClient } from '../../lib/index-client';
 import { onSourceChanged } from '../sheet-links/sheet-link-signal';
 
 type Reader = Pick<typeof indexClient, 'itemCalls'>;
+type Remover = Pick<typeof indexClient, 'deleteMeeting'>;
 
 /** The item the editor has open, as the call button needs it. */
 export type CallSource = {
@@ -52,6 +58,22 @@ export async function refreshItemCalls(): Promise<void> {
   } finally {
     if (reading === abort) reading = null;
   }
+}
+
+/** Deletes one of the open item's meetings for good (item-calls.md "Deleting a meeting"). Once the index has, or says
+ *  somebody else already had, it leaves the list here at once and the calls are read again (a longer history has
+ *  another to show in its place). Any other answer throws, and nothing here changes. */
+export async function deleteMeeting(id: string, remover: Remover = indexClient): Promise<void> {
+  const from = source;
+  if (!from) return;
+  try {
+    await remover.deleteMeeting(from.id, id, from.share);
+  } catch (err) {
+    if (!(err instanceof IndexError && err.code === 'meeting_gone')) throw err;
+  }
+  if (source?.id !== from.id) return;
+  if (state.read) tell({ ...state.read, meetings: state.read.meetings.filter((m) => m.id !== id) });
+  void refreshItemCalls();
 }
 
 const onVisible = () => {
