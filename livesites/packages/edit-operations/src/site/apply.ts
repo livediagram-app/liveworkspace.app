@@ -75,6 +75,7 @@ import {
   itemWords,
   nodeOf,
   pageOf,
+  pageToAddOn,
   sectionOf,
   type Added,
 } from './refs';
@@ -452,7 +453,7 @@ function applyOne(state: State, c: SiteChange, tab: Tab): void {
       const section = newSection(site, c, added);
       const chrome =
         section.kind === 'header' ? SITE_HEADER : section.kind === 'footer' ? SITE_FOOTER : null;
-      const pageId = chrome ?? pageOf(site, c.page, added).id;
+      const pageId = chrome ?? pageToAddOn(site, c.page, added).id;
       const own = chrome ? 0 : sectionsOf(site, pageId).length;
       const index = c.at === undefined || chrome ? undefined : placeOf(c.at, 'at', own + 1) - 1;
       const replaced = chrome ? site.sections.some((s) => s.pageId === chrome) : false;
