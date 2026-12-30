@@ -2,7 +2,7 @@
 // only (the zone and the routers forward /api/drive alone):
 //   POST /app/changes               the index's change signal, `{ teamId, at, itemIds?, full? }`, with DRIVE_KEY_INDEX
 //   POST /app/people/<id>/leaving   accounts, before a person leaves spaces or closes their account: `{ spaces, reason,
-//                                   actorId }`, with DRIVE_KEY_ACCOUNTS (drive.md "When it stops")
+//                                   actorId, leaving? }`, with DRIVE_KEY_ACCOUNTS (drive.md "When it stops")
 
 import { isDriveId } from '@liveworkspace/drive';
 import { carriesKey } from './auth';
@@ -60,7 +60,8 @@ export async function handleApp(
 }
 
 // Every sync of the person's among `spaces` ended, each by its own object, before this answers: accounts ends their
-// access only then. Any that can't be reached fails the whole request (503), and accounts asks again.
+// access only then. Any that can't be reached fails the whole request (503), and accounts asks again: `leaving`, the same
+// for the same leaving, has those already stopped named again.
 async function leaving(
   personId: unknown,
   body: Record<string, unknown> | null,
@@ -69,9 +70,11 @@ async function leaving(
   const spaces = body?.spaces;
   const reason = body?.reason;
   const actorId = body?.actorId;
+  const id = body?.leaving ?? null;
   if (
     !isPersonId(personId) ||
     !isPersonId(actorId) ||
+    (id !== null && !isDriveId(id)) ||
     (reason !== 'left' && reason !== 'closed') ||
     !Array.isArray(spaces) ||
     spaces.length > LEAVING_SPACES_MAX ||
@@ -81,7 +84,7 @@ async function leaving(
   const ended = await Promise.all(
     [...new Set(spaces)].map(async (space) => {
       const mirror = deps.mirrors(space);
-      const folderName = await mirror.leaving(spaceKey(space), personId, reason, actorId);
+      const folderName = await mirror.leaving(spaceKey(space), personId, reason, actorId, id);
       return folderName === null ? [] : [{ space, folderName }];
     }),
   );

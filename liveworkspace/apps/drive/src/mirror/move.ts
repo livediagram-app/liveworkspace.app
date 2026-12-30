@@ -8,7 +8,7 @@
 // as one: a move cut short left nothing, and one done twice finds nothing to do. What the old two-way sync leaves behind
 // (a push channel, a switch of Google account never answered) is cleared after, by the move or by the next pass.
 
-import { myWorkId, myWorkOwner } from '@liveworkspace/api-schema/my-work';
+import { myWorkId } from '@liveworkspace/api-schema/my-work';
 import { driveRootName } from '@liveworkspace/drive';
 import { importDriveKey, openRefreshToken, sealRefreshToken } from '@liveworkspace/drive/server';
 import { driveLog, driveWarn, errorKind } from '../log';
@@ -79,10 +79,10 @@ export async function moveToSpace(deps: MirrorDeps): Promise<void> {
 }
 
 /** What the old two-way sync leaves, cleared at the next pass: its push channel closed (it lapses within a week
- *  anyway) and a switch of Google account nobody confirmed dropped, its grant revoked. Best effort, once. */
+ *  anyway), and the token of a switch of Google account nobody confirmed forgotten. That grant is not revoked: the same
+ *  Google account may carry another space's sync, and a revoke ends them all. Best effort, once. */
 export async function clearLeftovers(rt: Runtime): Promise<void> {
-  const { store, tokenKey } = rt.deps;
-  const left = store.takeLeftovers();
+  const left = rt.deps.store.takeLeftovers();
   if (!left) return;
   if (left.channelId && left.channelResource) {
     try {
@@ -93,8 +93,4 @@ export async function clearLeftovers(rt: Runtime): Promise<void> {
       driveWarn('channel-stop-failed', { space: rt.space.id, error: errorKind(err) });
     }
   }
-  const owner = myWorkOwner(rt.space.id);
-  const pending =
-    left.pendingSealed && owner && (await relabel(tokenKey, left.pendingSealed, owner, rt.key));
-  if (pending) await rt.tokens.revokeSealed(rt.key, pending);
 }

@@ -188,6 +188,66 @@ describe('leaving', () => {
   });
 });
 
+// Accounts asks twice when an answer is lost, and its emails go out by what the answer names.
+describe('a stop asked for again', () => {
+  const FIRST = 'leaving-1';
+
+  it('still names what it stopped, for that leaving alone', async () => {
+    await connected();
+    expect(await h.mirror.leaving(KEY, ADA.id, 'left', ADA.id, FIRST)).toBe(FOLDER);
+    const from = h.index.audit.length;
+    // The object may have restarted in between.
+    h.wake();
+    expect(await h.mirror.leaving(KEY, ADA.id, 'left', ADA.id, FIRST)).toBe(FOLDER);
+    // Nothing is done twice: one audit row.
+    expect(h.index.audit.length).toBe(from);
+    // Another leaving, theirs a second time round or someone else's, stopped nothing.
+    expect(await h.mirror.leaving(KEY, ADA.id, 'left', ADA.id, 'leaving-2')).toBeNull();
+    expect(await h.mirror.leaving(KEY, BO.id, 'left', ADA.id, 'leaving-3')).toBeNull();
+    expect(await h.mirror.leaving(KEY, ADA.id, 'left', ADA.id)).toBeNull();
+  });
+
+  it('names nothing once another sync is connected, or after a disconnect', async () => {
+    await connected();
+    await h.mirror.leaving(KEY, ADA.id, 'left', ADA.id, FIRST);
+    expect(await connectAs(BO, 'bo-google')).toEqual({ outcome: 'connected' });
+    expect(await h.mirror.leaving(KEY, ADA.id, 'left', ADA.id, FIRST)).toBeNull();
+    await h.mirror.disconnect(KEY, BO.id);
+    expect(await h.mirror.leaving(KEY, ADA.id, 'left', ADA.id, FIRST)).toBeNull();
+  });
+
+  it('waits, as the first does, for a request still on its way', async () => {
+    h.index.addItem({ name: 'A' });
+    let release!: () => void;
+    const held = new Promise<void>((resolve) => {
+      release = resolve;
+    });
+    let reached!: () => void;
+    const uploading = new Promise<void>((resolve) => {
+      reached = resolve;
+    });
+    h.holdGoogle(async (url) => {
+      if (!url.includes('/upload')) return;
+      reached();
+      await held;
+    });
+    await connectAs();
+    const pass = h.runDue();
+    await uploading;
+    const first = h.mirror.leaving(KEY, ADA.id, 'left', ADA.id, FIRST);
+    let answered = false;
+    const second = h.mirror.leaving(KEY, ADA.id, 'left', ADA.id, FIRST).then((folder) => {
+      answered = true;
+      return folder;
+    });
+    await new Promise((resolve) => setTimeout(resolve, 20));
+    expect(answered).toBe(false);
+    release();
+    expect(await Promise.all([first, second])).toEqual([FOLDER, FOLDER]);
+    await pass;
+  });
+});
+
 describe('someone gone by a way that told no one', () => {
   it('stops at the next pass, before anything is read or sent', async () => {
     const a = h.index.addItem({ name: 'A' });

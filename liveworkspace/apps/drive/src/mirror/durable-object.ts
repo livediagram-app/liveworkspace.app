@@ -70,8 +70,14 @@ export class DriveMirror extends DurableObject<Env> {
     return this.mirror.disconnect(key, actorId);
   }
 
-  leaving(key: string, personId: string, reason: DriveStoppedReason, actorId: string) {
-    return this.mirror.leaving(key, personId, reason, actorId);
+  leaving(
+    key: string,
+    personId: string,
+    reason: DriveStoppedReason,
+    actorId: string,
+    leaving: string | null,
+  ) {
+    return this.mirror.leaving(key, personId, reason, actorId, leaving);
   }
 
   signal(key: string, change?: SignalChange) {

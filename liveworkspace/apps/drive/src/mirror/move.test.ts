@@ -213,7 +213,10 @@ describe('moving a My Work sync to its space', () => {
     const root = h.store.connection()!.rootId;
     await h.pass();
     expect(h.google.channels.size).toBe(0);
-    expect(h.google.requests.filter((r) => r.path === '/revoke')).toHaveLength(1);
+    // The unanswered switch's token is forgotten, never revoked: that Google account may carry another space's sync,
+    // and a revoke ends them all.
+    expect(h.google.requests.filter((r) => r.path === '/revoke')).toEqual([]);
+    expect(h.store.takeLeftovers()).toBeNull();
     expect(h.fileOf(b.id)!.parents).toEqual([root]);
     expect(h.index.items.get(b.id)!.folderId).toBeNull();
     // Once: the next pass finds nothing to clear.

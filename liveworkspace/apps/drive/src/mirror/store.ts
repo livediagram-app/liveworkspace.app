@@ -12,8 +12,9 @@
 // A store that never held anything gets no schema from a read: reads check for the schema first, so a signal or a
 // marks request for a space not connected writes nothing.
 //
-// An object made before syncs belonged to spaces has columns no new one is given (a switch of Google account, a push
-// channel, the Picker, notices, a pause): `takeLeftovers` and `earlierPlanPause` are all that read them (move.ts).
+// The columns of the sync before it belonged to spaces (a switch of Google account, a push channel, the Picker, notices,
+// a pause) hold something only on an object made then: `takeLeftovers` and `earlierPlanPause` are all that read them
+// (move.ts). New objects still have most of them, for a rollback (store-schema.ts).
 
 import {
   isAppName,
@@ -28,6 +29,7 @@ import {
   type MirrorTrashed,
 } from '@liveworkspace/drive';
 import { PICTURE_LISTS, type Picture, type PictureList } from '../index-api';
+import { SCHEMA } from './store-schema';
 
 export interface SqlCursor {
   toArray(): Record<string, unknown>[];
@@ -69,94 +71,6 @@ export type SpaceConnection = {
   pausedReason: DriveTeamPauseReason | null;
 };
 
-const SCHEMA = `
-CREATE TABLE IF NOT EXISTS drive_connection (
-  id INTEGER PRIMARY KEY CHECK (id = 1),
-  person_id TEXT NOT NULL,
-  sealed_refresh TEXT NOT NULL,
-  google_account TEXT NOT NULL,
-  connected_at INTEGER NOT NULL,
-  status TEXT NOT NULL,
-  root_id TEXT,
-  root_name TEXT,
-  page_token TEXT,
-  backoff_level INTEGER NOT NULL DEFAULT 0,
-  backoff_error_at INTEGER,
-  last_pass_at INTEGER,
-  last_synced_at INTEGER,
-  syncing INTEGER NOT NULL DEFAULT 0,
-  progress_done INTEGER,
-  progress_total INTEGER,
-  flush_next INTEGER NOT NULL DEFAULT 0
-);
-CREATE TABLE IF NOT EXISTS drive_items (
-  kind TEXT NOT NULL,
-  id TEXT NOT NULL,
-  app TEXT,
-  drive_file_id TEXT NOT NULL UNIQUE,
-  name TEXT NOT NULL,
-  parent_id TEXT,
-  trashed INTEGER NOT NULL,
-  md5 TEXT,
-  head_revision_id TEXT,
-  local_name TEXT NOT NULL,
-  mirrored_updated_at INTEGER,
-  content_written_at INTEGER,
-  seen_updated_at INTEGER,
-  PRIMARY KEY (kind, id)
-);
-CREATE TABLE IF NOT EXISTS drive_failures (
-  id TEXT PRIMARY KEY,
-  at INTEGER NOT NULL
-);
-CREATE TABLE IF NOT EXISTS drive_picture (
-  id TEXT PRIMARY KEY,
-  app TEXT NOT NULL,
-  name TEXT NOT NULL,
-  folder_id TEXT,
-  updated_at INTEGER NOT NULL,
-  created_at INTEGER NOT NULL,
-  trashed_at INTEGER
-);
-CREATE TABLE IF NOT EXISTS drive_picture_state (
-  id INTEGER PRIMARY KEY CHECK (id = 1),
-  read_at INTEGER NOT NULL,
-  full_at INTEGER NOT NULL
-);
-CREATE TABLE IF NOT EXISTS drive_picture_read (
-  id INTEGER PRIMARY KEY CHECK (id = 1),
-  started_at INTEGER NOT NULL,
-  items_cursor TEXT,
-  items_done INTEGER NOT NULL DEFAULT 0,
-  folders_cursor TEXT,
-  folders_done INTEGER NOT NULL DEFAULT 0,
-  trash_cursor TEXT,
-  trash_done INTEGER NOT NULL DEFAULT 0
-);
-CREATE TABLE IF NOT EXISTS drive_picture_next (
-  list TEXT NOT NULL,
-  id TEXT NOT NULL,
-  row TEXT NOT NULL,
-  PRIMARY KEY (list, id)
-);
-CREATE TABLE IF NOT EXISTS drive_picture_rechecks (
-  id TEXT PRIMARY KEY,
-  at INTEGER NOT NULL
-);
-CREATE TABLE IF NOT EXISTS drive_team (
-  id INTEGER PRIMARY KEY CHECK (id = 1),
-  team_id TEXT NOT NULL,
-  connected_by TEXT NOT NULL,
-  connected_by_name TEXT NOT NULL,
-  folder_name TEXT NOT NULL,
-  paused_reason TEXT
-);
-CREATE TABLE IF NOT EXISTS drive_stopped (
-  id INTEGER PRIMARY KEY CHECK (id = 1),
-  reason TEXT NOT NULL
-);
-`;
-
 // How many picture rows one statement writes or drops: one bound JSON array, far inside a value's size limit.
 const PICTURE_ROWS_PER_STATEMENT = 500;
 
@@ -192,12 +106,8 @@ type Value = string | number | null;
 
 const PAUSE_REASONS: readonly DriveTeamPauseReason[] = ['admin_left', 'revoked', 'plan', 'admin'];
 
-/** What a My Work sync made before syncs belonged to spaces may still hold. */
-export type Leftovers = {
-  channelId: string | null;
-  channelResource: string | null;
-  pendingSealed: string | null;
-};
+/** The push channel a My Work sync made before syncs belonged to spaces may still hold. */
+export type Leftovers = { channelId: string | null; channelResource: string | null };
 
 const num = (v: unknown): number | null =>
   typeof v === 'number' ? v : v === null ? null : Number(v);
@@ -276,7 +186,7 @@ export class MirrorStore {
     return row ? connectionOf(row) : null;
   }
 
-  // Whether the connection's table has a column only an object made before syncs belonged to spaces does.
+  // Whether the connection's table has a column of the sync before it belonged to spaces.
   private hasColumn(name: string): boolean {
     const columns = this.readable()?.exec('PRAGMA table_info(drive_connection)').toArray() ?? [];
     return columns.some((c) => c.name === name);
@@ -291,8 +201,8 @@ export class MirrorStore {
     return row?.paused_reason === 'plan';
   }
 
-  /** The push channel and the unanswered switch of Google account an earlier My Work sync left (move.ts), once: read,
-   *  they are gone. Null when there is neither. */
+  /** The push channel an earlier My Work sync left (move.ts), once: read, it is gone, and with it the token of a switch
+   *  of Google account nobody answered. Null when there is neither. */
   takeLeftovers(): Leftovers | null {
     if (!this.hasColumn('channel_id')) return null;
     const row = this.readable()
@@ -305,11 +215,7 @@ export class MirrorStore {
       `UPDATE drive_connection SET channel_id = NULL, channel_resource = NULL, channel_expires_at = NULL,
          pending_sealed = NULL, pending_account = NULL, pending_until = NULL WHERE id = 1`,
     );
-    return {
-      channelId: str(row.channel_id),
-      channelResource: str(row.channel_resource),
-      pendingSealed: str(row.pending_sealed),
-    };
+    return { channelId: str(row.channel_id), channelResource: str(row.channel_resource) };
   }
 
   createConnection(input: {
@@ -708,14 +614,29 @@ export class MirrorStore {
     return row?.reason === 'left' || row?.reason === 'closed' ? row.reason : null;
   }
 
-  setStopped(reason: DriveStoppedReason | null): void {
-    if (reason === null) this.readable()?.exec('DELETE FROM drive_stopped');
+  /** Kept when a sync ends by itself: why, and for a person's leaving which one (`leaving`, accounts' id for it, never who)
+   *  and the folder's name, for an answer that was lost. Null forgets it. */
+  setStopped(
+    stopped: { reason: DriveStoppedReason; leaving: string | null; folderName: string } | null,
+  ): void {
+    if (stopped === null) this.readable()?.exec('DELETE FROM drive_stopped');
     else
       this.writable().exec(
-        `INSERT INTO drive_stopped (id, reason) VALUES (1, ?)
-         ON CONFLICT (id) DO UPDATE SET reason = excluded.reason`,
-        reason,
+        `INSERT INTO drive_stopped (id, reason, leaving, folder_name) VALUES (1, ?, ?, ?)
+         ON CONFLICT (id) DO UPDATE SET reason = excluded.reason, leaving = excluded.leaving,
+           folder_name = excluded.folder_name`,
+        stopped.reason,
+        stopped.leaving,
+        stopped.folderName,
       );
+  }
+
+  /** The folder's name of the sync that `leaving` stopped, while nothing has been connected since; else null. */
+  stoppedBy(leaving: string): string | null {
+    const row = this.readable()
+      ?.exec('SELECT folder_name FROM drive_stopped WHERE id = 1 AND leaving = ?', leaving)
+      .toArray()[0];
+    return str(row?.folder_name);
   }
 
   /** The space's side of the connection, while there is one. */

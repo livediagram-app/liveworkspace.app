@@ -261,21 +261,25 @@ export class Mirror {
 
   /** `personId` is about to leave the space, or close their account (drive.md "When it stops"): a sync into their Drive
    *  ends now, and a connect of theirs still in flight comes to nothing. Answers the folder's name, or null when it
-   *  wasn't theirs. */
+   *  wasn't theirs. Asked again for the same `leaving` (its answer was lost), it names the folder again. */
   async leaving(
     key: string,
     personId: string,
     reason: DriveStoppedReason,
     actorId: string,
+    leaving: string | null = null,
   ): Promise<string | null> {
     await this.settle();
     const theirs = this.connection(key) && this.deps.store.team()?.connectedBy === personId;
-    if (theirs) return this.end(key, { actorId, stopped: reason });
+    if (theirs) return this.end(key, { actorId, stopped: reason, leaving });
     if (this.claim?.by === personId) {
       this.epoch += 1;
       this.claim = null;
     }
-    return null;
+    const stopped = leaving === null ? null : this.deps.store.stoppedBy(leaving);
+    // The first ask may be waiting still for a request on its way.
+    if (stopped !== null) await this.quiet();
+    return stopped;
   }
 
   /** Something changed (the index's signal): a pass DRIVE_PASS_DEBOUNCE_MS from now, unless one is already due sooner.

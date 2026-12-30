@@ -73,6 +73,7 @@ export interface MirrorApi {
     personId: string,
     reason: DriveStoppedReason,
     actorId: string,
+    leaving: string | null,
   ): Promise<string | null>;
   signal(key: string, change?: SignalChange): Promise<void>;
   check(key: string): Promise<{ ok: true } | Refusal>;

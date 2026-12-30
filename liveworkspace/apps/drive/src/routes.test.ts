@@ -82,7 +82,7 @@ function asObject(of: Harness = h): MirrorApi {
     rename: (k, a, f) => m().rename(k, a, f),
     pause: (k, a, p) => m().pause(k, a, p),
     disconnect: (k, a) => m().disconnect(k, a),
-    leaving: (k, p, reason, a) => m().leaving(k, p, reason, a),
+    leaving: (k, p, reason, a, l) => m().leaving(k, p, reason, a, l),
     signal: (k, c) => m().signal(k, c),
     check: (k) => m().check(k),
     sync: (k, v, runs) => m().sync(k, v, runs),
@@ -522,6 +522,17 @@ describe('the index’s and accounts’ calls', () => {
     expect(h.google.requests.some((r) => r.path === '/revoke')).toBe(true);
   });
 
+  it('names what it stopped again when asked for the same leaving again', async () => {
+    await h.connect();
+    const stopped = { stopped: [{ space: SPACE, folderName: FOLDER }] };
+    const asked = { ...LEFT, leaving: 'leaving-1' };
+    expect(await (await leaving(asked)).json()).toEqual(stopped);
+    expect(await (await leaving(asked)).json()).toEqual(stopped);
+    expect(await (await leaving({ ...LEFT, leaving: 'leaving-2' })).json()).toEqual({
+      stopped: [],
+    });
+  });
+
   it('fails whole when one space’s object can’t be reached, so accounts keeps them and asks again', async () => {
     vi.spyOn(console, 'error').mockImplementation(() => {});
     const object = asObject();
@@ -540,6 +551,8 @@ describe('the index’s and accounts’ calls', () => {
       { ...LEFT, spaces: Array.from({ length: 101 }, (_, i) => `team_${i}`) },
       { ...LEFT, reason: 'bored' },
       { ...LEFT, actorId: 7 },
+      { ...LEFT, leaving: 7 },
+      { ...LEFT, leaving: 'a b' },
       {},
     ])
       expect((await leaving(body)).status).toBe(400);

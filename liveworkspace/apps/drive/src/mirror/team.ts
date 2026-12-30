@@ -327,8 +327,12 @@ export async function renameFolder(
   return 'ok';
 }
 
-/** How a sync ends: an admin's disconnect, or whoever connected it leaving. */
-export type Ending = { actorId: string; stopped: DriveStoppedReason | null };
+/** How a sync ends: an admin's disconnect, or whoever connected it leaving (`leaving`, accounts' id for that, when it asked). */
+export type Ending = {
+  actorId: string;
+  stopped: DriveStoppedReason | null;
+  leaving?: string | null;
+};
 
 /** Ends it: the token and every row forgotten before anything is awaited, then the alarm, and the index's flag cleared
  *  with its audit row. The folder and files stay in Drive. Nothing is revoked at Google (the same Google account may
@@ -341,7 +345,9 @@ export async function endSync(rt: Runtime, ending: Ending): Promise<string | nul
   const folderName = connection.rootName ?? store.team()?.folderName ?? driveRootName(environment);
   rt.tokens.reset();
   store.clearAll();
-  store.setStopped(ending.stopped);
+  store.setStopped(
+    ending.stopped && { reason: ending.stopped, leaving: ending.leaving ?? null, folderName },
+  );
   await scheduler.deleteAlarm();
   const revoke =
     ending.stopped === 'closed'
