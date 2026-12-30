@@ -40,11 +40,10 @@ const NAMED_ONLY = [
 const isNamedOnly = (word: string) => NAMED_ONLY.some((n) => n === word);
 
 export function topHelp(): string {
-  const label = (r: (typeof RESOURCES)[number]) => `${r.name}${r.alias ? ` (${r.alias})` : ''}`;
   const rows = RESOURCES.filter((r) => !isNamedOnly(r.name));
   const groupLabel = (g: (typeof GROUPED_ROWS)[number]) => g.words.join(', ');
   const width = Math.max(
-    ...rows.map((r) => label(r).length),
+    ...rows.map((r) => r.name.length),
     ...GROUPED_ROWS.map((g) => groupLabel(g).length),
   );
   const pad = (s: string) => s.padEnd(width + 2);
@@ -53,7 +52,7 @@ export function topHelp(): string {
     'Usage: livesites <resource> <verb> [args] [flags]',
     '',
     ...rows.flatMap((r) => [
-      `  ${pad(label(r))}${verbsOf(r.name).map(verbWord).join(', ')}`,
+      `  ${pad(r.name)}${verbsOf(r.name).map(verbWord).join(', ')}`,
       ...GROUPED_ROWS.filter((g) => g.after === r.name).map(
         (g) => `  ${pad(groupLabel(g))}${g.summary}`,
       ),

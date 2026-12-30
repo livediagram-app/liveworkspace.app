@@ -129,7 +129,7 @@ describe('tab view', () => {
     expect(tabView.text!(out)[0]).toMatch(/^site "/);
     const one = await tabView.run!(
       contextOf(api),
-      tabView.input.parse({ site: 'Auth flow', ref: 'header', budget: '300' }),
+      tabView.input.parse({ site: 'Auth flow', tab: 'Overview', ref: 'header', budget: '300' }),
     );
     expect(tabView.text!(one)[0]).toContain('header.');
   });
@@ -156,6 +156,7 @@ describe('tab view', () => {
       tabView.input.parse({ site: 'Auth flow', raw: true }),
     );
     expect(tabView.json!(out)).toEqual(plain.tab);
+    expect(tabView.text!(out)).toEqual([JSON.stringify(plain.tab)]);
   });
 });
 

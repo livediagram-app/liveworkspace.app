@@ -95,7 +95,7 @@ export const VERBS: readonly Verb[] = [
   ...ruleVerbs,
 ] as Verb[];
 
-export const RESOURCES: readonly { name: string; alias?: string; summary: string }[] = [
+export const RESOURCES: readonly { name: string; summary: string }[] = [
   {
     name: 'site',
     summary: 'Sites: find, read, change, publish, create, share and remove them',

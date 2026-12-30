@@ -11,8 +11,8 @@ export function estimateTokens(text: string | number): number {
 }
 
 type Noun = { one: string; many: string };
-// A line and what it shows; a separator has no noun and is never counted.
-export type ViewLine = { text: string; noun?: Noun };
+// A line and what it shows.
+export type ViewLine = { text: string; noun: Noun };
 type Omission = { noun: string; count: number };
 // What a view leaves out whatever the budget, and the arguments that show it.
 type FixedOmission = { omitted: Omission[]; args: ElisionArguments };
@@ -83,8 +83,8 @@ export function fitLines(input: {
   }
 
   const left = new Map<Noun, number>();
-  const count = (counts: Map<Noun, number>, noun: Noun | undefined, by: number) => {
-    if (noun !== undefined) counts.set(noun, (counts.get(noun) ?? 0) + by);
+  const count = (counts: Map<Noun, number>, noun: Noun, by: number) => {
+    counts.set(noun, (counts.get(noun) ?? 0) + by);
     return counts;
   };
   for (const line of lines) count(left, line.noun, 1);
