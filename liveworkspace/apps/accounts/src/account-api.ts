@@ -9,7 +9,7 @@
 //     api, a returning guest of the old livediagram.app claimed (legacy-guests.ts).
 //   - for the media service, with the key it shares (account-api/media-door.ts): which of its teams are deleted;
 //   - for an app's Settings, by the app's bearer (bearer.ts): the same teams, settings, profile, phone devices, API
-//     tokens and Download Your Data, and the account's sessions and sign-in methods (own-sessions.ts, link-google.ts);
+//     tokens and Download Your Data, and the account's sessions and sign-in methods (own-sessions.ts, link-social.ts);
 //   - workbenches, for every app (/api/account/workbench/*, workbench/routes.ts), and the apps' servers' checks of
 //     their sessions (workbench/internal.ts).
 

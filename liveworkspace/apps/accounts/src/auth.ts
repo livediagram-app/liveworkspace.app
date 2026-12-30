@@ -39,6 +39,10 @@ function build(env: Env, googleRedirectURI?: string) {
                 redirectURI: googleRedirectURI,
               }
             : null,
+        github:
+          env.GITHUB_CLIENT_ID && env.GITHUB_CLIENT_SECRET
+            ? { clientId: env.GITHUB_CLIENT_ID, clientSecret: env.GITHUB_CLIENT_SECRET }
+            : null,
         appOrigins: allAppOrigins(env.ENVIRONMENT),
         cookieDomain: cookieDomain(env.ENVIRONMENT),
         handoff: {

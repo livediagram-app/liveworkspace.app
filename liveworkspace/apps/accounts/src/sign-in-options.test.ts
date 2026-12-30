@@ -15,6 +15,7 @@ describe('sign-in options', () => {
     expect(await response.json()).toEqual({
       turnstileSiteKey: 'site-key',
       google: false,
+      github: false,
       nameMaxLength: 80,
       accountsUrl: 'https://liveworkspace.app',
       googleOnApps: false,
@@ -29,6 +30,18 @@ describe('sign-in options', () => {
       env({ GOOGLE_CLIENT_ID: 'id', GOOGLE_CLIENT_SECRET: 's' }),
     ).json();
     expect(both).toMatchObject({ google: true, googleOnApps: false });
+  });
+
+  it('offers GitHub only when both its id and secret are set, apart from Google', async () => {
+    expect(await signInOptions(env({ GITHUB_CLIENT_ID: 'id' })).json()).toMatchObject({
+      github: false,
+    });
+    expect(await signInOptions(env({ GITHUB_CLIENT_SECRET: 's' })).json()).toMatchObject({
+      github: false,
+    });
+    expect(
+      await signInOptions(env({ GITHUB_CLIENT_ID: 'id', GITHUB_CLIENT_SECRET: 's' })).json(),
+    ).toMatchObject({ github: true, google: false });
   });
 
   it("says when Google can come back to an app's own address", async () => {

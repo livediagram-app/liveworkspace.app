@@ -11,7 +11,7 @@
 // API callers (a fetch, not a navigation) keep the JSON contract. The page never echoes the error's text: it shows a
 // short reference that is also in the failure's log line, so one screenshot finds the cause.
 import { failureReference } from '@liveworkspace/api-kit/request-failure';
-import { googleRefusal, isKnownGoogleRefusal } from '@liveworkspace/sites/google-refusals';
+import { isKnownRefusal, signInRefusal } from '@liveworkspace/sites/sign-in-refusals';
 import { APP_SITES, appOfOrigin } from '@liveworkspace/sites';
 import { calmPage, isPageLoad } from '@liveworkspace/sites/calm-page';
 import { withoutTrailingSlashes } from '@liveworkspace/api-schema/url-slashes';
@@ -206,7 +206,8 @@ export async function pageForErrorAnswer(
 /**
  * Better Auth's own error page (`GET /api/auth/error?error=<code>`), where its OAuth callbacks send a failure: the
  * same page. A code it knows (another email address, a Google account already in use, a stale trip, ...) is worded
- * for what it is (`@liveworkspace/sites/google-refusals`), never as an expired link; only an unknown one keeps the
+ * for what it is (`@liveworkspace/sites/sign-in-refusals`, in Google's words: the page can't tell which provider it was, and
+ * GitHub's flows always pass an errorCallbackURL of their own), never as an expired link; only an unknown one keeps the
  * kind's words. The code is logged when it is a machine code; its description is never read.
  */
 export function betterAuthErrorPage(request: Request, env: PageEnv, route: string): Response {
@@ -219,6 +220,6 @@ export function betterAuthErrorPage(request: Request, env: PageEnv, route: strin
     reference,
     kind,
     retry: false,
-    copy: isKnownGoogleRefusal(code) ? googleRefusal(code, 'sign-in') : undefined,
+    copy: isKnownRefusal(code) ? signInRefusal(code, 'sign-in') : undefined,
   });
 }
