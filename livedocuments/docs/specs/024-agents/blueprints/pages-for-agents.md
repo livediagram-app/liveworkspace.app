@@ -29,7 +29,7 @@ function and a test here; nothing here adds design.
 | verbs             | `changePages`, `writeArticle`, `readArticle`, `pagesTabOf`                                                                                                                                    | `packages/agent-verbs/src/pages/pages-calls.ts`                                                      |
 | MCP tools         | `change_pages`, `write_article`, `list_layouts` (`mcpChangePages`, `mcpWriteArticle`, `mcpListLayouts`)                                                                                       | `packages/agent-verbs/src/mcp/pages-schema.ts`, `apps/mcp/src/pages-tools.ts`                        |
 | CLI verbs         | `page.ls`, `page.set`, `article.get`, `article.set` (`pagesVerbs`)                                                                                                                            | `packages/agent-verbs/src/verbs/pages.ts`                                                            |
-| view              | `pages` in `TAB_VIEW_NAMES`, rendered by `pagesView`                                                                                                                                          | `packages/document-views/src/pages.ts`                                                               |
+| view              | `pages` in `TAB_VIEW_NAMES`, rendered by `pagesView`                                                                                                                                          | `../packages/document-views/src/document/pages.ts`                                                   |
 
 Banned synonyms: "document" for an article, "slide deck" for a tab of slides (it is a tab of slide pages),
 "template" for a layout.

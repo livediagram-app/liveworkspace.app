@@ -168,7 +168,7 @@ dropped delta (no match) is silent [GE12].
 | Row found by text after a move         | finds a checklist row by its text when the rows moved                                                | `../packages/document-model/src/element-deltas.test.ts`             |
 | Whole-element update keeps ticks       | keeps our ticks and our comments, takes their row edits                                              | `../packages/document-model/src/element-deltas.test.ts`             |
 | Tick-only change is delta-only         | is true for an answer, a tick or a comment alone                                                     | `../packages/document-model/src/element-deltas.test.ts`             |
-| Export: rows, strike-through, footer   | renders a checklist as rows with ticked boxes                                                        | `packages/document/src/svg-render.test.ts`                          |
+| Export: rows, strike-through, footer   | renders a checklist as rows with ticked boxes                                                        | `../packages/document-model/src/svg-render.test.ts`                 |
 | Row draft survives, follows the rows   | keeps a typed draft through a re-render with the same rows; follows the element when its rows change | `apps/editor/components/palette/context-menu-data-editors.test.tsx` |
 | Starter rows all unchecked, no footer  | none [GE11]                                                                                          |                                                                     |
 | Lock and layer gating of ticks         | none [GE6]                                                                                           |                                                                     |

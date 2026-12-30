@@ -550,14 +550,14 @@ O6 to O9 exist; the cap, R2 and sweep failures are the service's own logs ([medi
 | Reference index and its writers                         | [Image reference index](image-reference-index.md#testing) |                                                                            |
 | Preview embeds, missing or unservable placeholder       | three `drawDocument` tests                                | `apps/api/src/thumbnail.test.ts`                                           |
 | Embed budget in document order                          | `spends a total budget in document order…`                | `packages/api-schema/src/embed-images.test.ts`                             |
-| Export embeds `<image>`, placeholder without href       | `image elements` suite                                    | `packages/document/src/svg-render.test.ts`                                 |
+| Export embeds `<image>`, placeholder without href       | `image elements` suite                                    | `../packages/document-model/src/svg-render.test.ts`                        |
 | Client gate: type, size, empty, error mapping           | `uploadImageFile` suites                                  | `apps/editor/lib/upload-image.test.ts`                                     |
 | Upload headers, 503 → null                              | `apiUploadImage`, `apiListImages` suites                  | `apps/editor/lib/api-client.test.ts`                                       |
 | Alt text cleaned: bidi, white space, ends, cap, empty   | `cleanImageAlt` suite                                     | `../packages/document-model/src/image-alt.test.ts`                         |
 | Every stored path cleans `alt`; untouched list kept     | `cleanImageAlts` suite                                    | `../packages/document-model/src/image-alt.test.ts`                         |
 | Cleaning a large tab stays in budget                    | `alt text clean budgets` suite                            | `../packages/document-model/src/image-alt.perf.test.ts`                    |
 | A Participant's `alt` lands cleaned                     | `cleans a Participant's alt text…`                        | `packages/document/src/participant-content.test.ts`                        |
-| SVG `<title>` from alt                                  | `titles the picture with its alt text…`                   | `packages/document/src/svg-render.test.ts`                                 |
+| SVG `<title>` from alt                                  | `titles the picture with its alt text…`                   | `../packages/document-model/src/svg-render.test.ts`                        |
 | Word zone `descr`                                       | `writes a zone’s alt text as its descr…`                  | `apps/editor/lib/office-export/docx.test.ts`                               |
 | Write, no-op on same, empty removes                     | `setImageAlt` suite                                       | `apps/editor/hooks/canvas/useEditorImages.test.ts`                         |
 | Field: draft, Enter, blur, Escape, read-only, count     | `ImageAltTextField` suite                                 | `apps/editor/components/palette/ImageAltTextField.test.tsx`                |

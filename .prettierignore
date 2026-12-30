@@ -19,3 +19,6 @@ packages/agent-markdown/fixtures/
 
 # Saved copies of this repository's diagrams, kept byte for byte as `livediagram sync` writes them.
 docs/diagrams/
+
+# The document views' golden files: each is a view's exact output, compared byte for byte.
+packages/document-views/src/document/__fixtures__/golden/

@@ -33,9 +33,9 @@ liveworkspace/                 git root, one pnpm workspace, one lockfile, one t
 │  ├─ community-site           the routers' Community step: the app's head on liveworkspace.app's Community page, the sitemap
 │  ├─ comparisons              every app's comparison pages, built once; each app's marketing hosts its own
 │  ├─ data-export              Download Your Data's contract: limits, export keys and states, the link's message, the doors' paths
-│  ├─ diagram-lint             the numbers, line formats and ring test livediagram's and livedocuments' diagram lint judge by, and the fixes livedocuments' and liveknowledge's findings end with (`pages-fixes`)
+│  ├─ diagram-lint             the numbers, line formats and ring test livediagram's and livedocuments' diagram lint judge by, and the fixes livedocuments' and liveknowledge's findings end with (`pages-fixes`); and, whole, the lint of the shared document elements (`document`)
 │  ├─ document-model           the model livedocuments and liveknowledge share: the element union, its factories, themes, layers, validation, stored-data repairs, realtime ops and SVG export; each product's document package re-exports it with its pages and its own fields
-│  ├─ document-views           the agent views of a document that read no element union (budgets, elision, fields), for livediagram and livedocuments
+│  ├─ document-views           the agent views of a document that read no element union (budgets, elision, fields), for livediagram and livedocuments; the views' names and JSON forms (`tab-views`); and, whole, the views of the shared document elements (`document`)
 │  ├─ drive                    the Drive mirror's contract: cadence, formats, the plan, wire shapes, backoff, and the in-memory Google (Drive v3 and OAuth) its tests and the mirror's run against (`fake-google`)
 │  ├─ e2e-kit                  the editors' Playwright measuring sticks: the contrast audit, the optical audit and its snap, the canvas probe's runner (`canvas-probe`, its gestures) and calibration, interactive reading, trace tasks and budget, and the api's answers the specs read back (`stored`)
 │  ├─ edit-operations          the edit engine's parts that read no element union: element text, equality, result lines
@@ -274,6 +274,11 @@ Each step is its own PR, and both products build and pass their tests after ever
      the views, the lint context and checks, typed on its `Element` and `Tab`, and the wire types in its `api-schema`,
      whose lint codes and view names really differ (livediagram's group, aspect and colour checks, livedocuments'
      `pages` view).
+     Since the document model's union is shared, livedocuments' and liveknowledge's lint and views moved whole, into
+     `@liveworkspace/diagram-lint/document` and `@liveworkspace/document-views/document`. The lint needs nothing from a
+     product. The views take a few rules once, through `createDocumentViews`: how a tab's pages are read, the `pages`
+     view, the attributes only one product's elements have (livedocuments' `container` and `backdrop`) and the product's
+     name. Each product's package keeps its name, that binding, and the tests over its own pages, templates and fields.
    - `help-site` and `marketing-site`, second slice: what the help and marketing apps still had in two or more
      copies. Thirteen in-article illustration modules (troubleshooting, the settings dialog, account settings, the
      CLI, account, canvas links and notes, collaboration, explorer imports, palette rows, the drawing tools, privacy,

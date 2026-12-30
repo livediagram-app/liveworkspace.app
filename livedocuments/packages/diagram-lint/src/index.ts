@@ -1,12 +1,4 @@
-// @livedocuments/diagram-lint: how a tab is drawn, checked (docs/specs/024-agents/diagram-lint.md).
+// @livedocuments/diagram-lint: how a tab is drawn, checked (docs/specs/024-agents/diagram-lint.md). The lint is the shared
+// one; this package holds it to the product's own templates and edit operations.
 
-export { lintTab, type LintOptions } from './lint';
-export {
-  formatLintReport,
-  lintFooterPart,
-  lintSummaryLine,
-  lintVerdict,
-} from '@liveworkspace/diagram-lint/format';
-export { consoleLintLogger, type LintLogger } from '@liveworkspace/diagram-lint/log';
-export * from '@liveworkspace/diagram-lint/constants';
-export { draftedFindings, drawnPx, FIT_MIN_PX, fitDraftedTexts, fitElement } from './fit-texts';
+export * from '@liveworkspace/diagram-lint/document';

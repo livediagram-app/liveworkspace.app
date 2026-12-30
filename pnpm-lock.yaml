@@ -3259,6 +3259,9 @@ importers:
       '@liveworkspace/community':
         specifier: workspace:^
         version: link:../../../packages/community
+      '@liveworkspace/document-views':
+        specifier: workspace:*
+        version: link:../../../packages/document-views
       '@liveworkspace/edit-operations':
         specifier: workspace:*
         version: link:../../../packages/edit-operations
@@ -5350,6 +5353,9 @@ importers:
       '@liveworkspace/community':
         specifier: workspace:^
         version: link:../../../packages/community
+      '@liveworkspace/document-views':
+        specifier: workspace:*
+        version: link:../../../packages/document-views
       '@liveworkspace/model-core':
         specifier: workspace:*
         version: link:../../../packages/model-core
@@ -10637,6 +10643,12 @@ importers:
 
   packages/diagram-lint:
     dependencies:
+      '@liveworkspace/api-schema':
+        specifier: workspace:*
+        version: link:../api-schema
+      '@liveworkspace/document-model':
+        specifier: workspace:*
+        version: link:../document-model
       '@liveworkspace/model-core':
         specifier: workspace:*
         version: link:../model-core
@@ -10705,6 +10717,15 @@ importers:
 
   packages/document-views:
     dependencies:
+      '@liveworkspace/api-schema':
+        specifier: workspace:*
+        version: link:../api-schema
+      '@liveworkspace/document-model':
+        specifier: workspace:*
+        version: link:../document-model
+      '@liveworkspace/element-model':
+        specifier: workspace:*
+        version: link:../element-model
       '@liveworkspace/model-core':
         specifier: workspace:*
         version: link:../model-core

@@ -15,7 +15,7 @@ Scope, by file:
 | `../packages/document-model/src/validate-shape.ts`            | `stats[].change`, `statCountUp`                                                                       |
 | `packages/document/src/element-types.ts`, `element-fields.ts` | `statCountUp`                                                                                         |
 | `../packages/document-model/src/svg-render-web.ts`            | The export draws value, caption and change pill from the layout                                       |
-| `packages/document-views/src/state-attribute.ts`              | `value caption (change)`                                                                              |
+| `../packages/document-views/src/document/state-attribute.ts`  | `value caption (change)`                                                                              |
 | `packages/agent-verbs/src/mcp/element-docs.ts`                | The element docs                                                                                      |
 | `apps/editor/components/canvas/web/StatRowFace.tsx`           | The face, the change pill, `CountUpValue`                                                             |
 | `apps/editor/components/canvas/useCountUp.ts`                 | The animation-frame count                                                                             |

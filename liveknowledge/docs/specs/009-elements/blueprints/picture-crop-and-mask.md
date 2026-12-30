@@ -187,8 +187,8 @@ server.
 | Rule                              | Test                                                                    |
 | --------------------------------- | ----------------------------------------------------------------------- |
 | Guards, clean, layout, mask paths | `../packages/element-model/src/image-frame.test.ts`                     |
-| Validation of the three fields    | `packages/document/src/image-frame-fields.test.ts`                      |
-| SVG export: clip, crop, greyscale | `packages/document/src/image-frame-fields.test.ts`                      |
+| Validation of the three fields    | `../packages/document-model/src/image-frame-fields.test.ts`             |
+| SVG export: clip, crop, greyscale | `../packages/document-model/src/image-frame-fields.test.ts`             |
 | Crop math                         | `../packages/workbench/src/lib/image-crop-math.test.ts`                 |
 | PNG / PDF painter                 | `../packages/workbench/src/lib/image-canvas-draw.test.ts`               |
 | Canvas face                       | `apps/editor/components/canvas/ImageElementView.test.tsx`               |

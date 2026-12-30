@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { LINT_CODES } from '@liveknowledge/api-schema';
 import type { Element, Tab } from '@liveknowledge/document';
 import { applyEditOperations, parseEditOperations } from '@liveknowledge/edit-operations';
-import { arrow, box, lint } from './fixtures/build';
+import { arrow, box, lint } from '@liveworkspace/diagram-lint/testing/document-build';
 
 // One drawing per code, each drawing that code's fault.
 const DRAWINGS: Element[][] = [

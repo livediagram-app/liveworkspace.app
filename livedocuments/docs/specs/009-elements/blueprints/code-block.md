@@ -210,7 +210,7 @@ The tokenizer and dialog are separate chunks (LCP unaffected). The canvas card i
 | Bounded snippet, closed language set            | bounds the code block + checklist fields                                   | `packages/document/src/validate.test.ts`             |
 | Every scheme complete, unique, default midnight | code themes cases                                                          | `../packages/document-model/src/code-themes.test.ts` |
 | Unknown scheme falls back                       | falls back rather than returning undefined                                 | `../packages/document-model/src/code-themes.test.ts` |
-| Headless render: card, lines, badge             | renders a code block as the dark card + mono lines                         | `packages/document/src/svg-render.test.ts`           |
+| Headless render: card, lines, badge             | renders a code block as the dark card + mono lines                         | `../packages/document-model/src/svg-render.test.ts`  |
 | Headless wraps word-first; off keeps one line   | code block wrapping cases                                                  | `../packages/document-model/src/code-themes.test.ts` |
 | Preset writes only the scheme                   | sets the scheme on a code block and nothing else                           | `apps/editor/lib/style-presets.test.ts`              |
 | Tokenizer classes per language                  | none [GE11]                                                                |                                                      |

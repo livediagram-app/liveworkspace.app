@@ -192,7 +192,7 @@ Telemetry: `Element·Added·Badge` / `Step`; `Element·Changed·ChipLook`, `Chip
 | Host deleted removes, unknown host detaches (I2)    | same                                                                                                                       |
 | Badge fit (I3), next number, renumber, looks        | `../packages/document-model/src/chip.test.ts`                                                                              |
 | Duplicate remap / detach                            | `../packages/document-model/src/duplicate.test.ts`                                                                         |
-| Paint tier                                          | `packages/document/src/layers.test.ts`                                                                                     |
+| Paint tier                                          | `../packages/document-model/src/layers.test.ts`                                                                            |
 | Export draws pill / disc in its look                | `../packages/document-model/src/chip.test.ts`                                                                              |
 | Face, menu section                                  | `../packages/workbench/src/components/canvas/ChipFace.test.tsx`, `apps/editor/components/palette/ChipMenuSection.test.tsx` |
 | Settle budget                                       | `../packages/element-model/src/attachment.perf.test.ts`                                                                    |
