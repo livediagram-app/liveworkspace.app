@@ -37,6 +37,8 @@ export type CallRow = {
   ended_at: number | null;
   // 1 for a call held in the host's Calls Space.
   chosen: number;
+  // 1 while its Space is made by Call and still to go to the Trash when the call ends (item-call-sweep.ts).
+  made: number;
   summary_item_id: string | null;
   summary_link: string | null;
   summary_title: string | null;
@@ -44,7 +46,7 @@ export type CallRow = {
 };
 
 export const CALL_COLUMNS =
-  'id, item_id, space_id, host_id, share_code, people, names, started_at, live_at, ended_at, chosen, ' +
+  'id, item_id, space_id, host_id, share_code, people, names, started_at, live_at, ended_at, chosen, made, ' +
   'summary_item_id, summary_link, summary_title, plan_id';
 
 const enc = encodeURIComponent;
@@ -170,6 +172,10 @@ export async function readMeetings(
           }
         : null,
     you: !!person && person.id === r.host_id,
+    // What trashEndedSpace checks, as the row stands (item-calls.md "Deleting a meeting").
+    ...(r.made === 1 && r.space_id && r.live_at !== null && r.ended_at !== null && r.people === 0
+      ? { spaceGoes: true as const }
+      : {}),
   }));
   const live = meetings.find((m) => m.live) ?? null;
   return {

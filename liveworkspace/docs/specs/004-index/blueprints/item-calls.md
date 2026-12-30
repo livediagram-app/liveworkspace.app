@@ -153,8 +153,8 @@ NULL`); the call link is the Space's newest `participate` link that a call row n
 - `GET /items/:id/calls`: `loadItem(view)` with the caller (a guest with the link included); the newest
   `ITEM_CALLS_READ_MAX` rows; the summary's knowledgebase and the plan checked with the reader's own access (at most
   `ITEM_CALL_CHECKS_MAX` distinct items, each `loadItem(view)` with no share code), shown only where it opens.
-- `DELETE /items/:id/calls/:call` (Delete Meeting, Work Tracker 2060): `loadItem(edit)` with the caller, their share
-  code included, so an Editor through a link may, a guest too; a delegate and a one-tab link 403; a public link 404; the
+- `DELETE /items/:id/calls/:call` (Delete Meeting, Work Tracker 2060): `loadItem(view)` with the caller, their share
+  code included, then `edit` on the whole item, so an Editor through a link may, a guest too; a delegate and a one-tab link 403; a public link 404; the
   item in the Trash or Archived 404. `mayDeleteMeetings(loaded, person)` is that rule, and what the read's `canDelete`
   answers. The row is read by `id` and `item_id` (none: 404 `meeting_gone`, another item's meeting included); a live
   one is 409 `meeting_live`. Then:

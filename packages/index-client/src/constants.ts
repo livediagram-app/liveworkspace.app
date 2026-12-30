@@ -585,6 +585,9 @@ export const INDEX_ERRORS = [
   // one (item-calls.md "Your Calls Space").
   'call_ended',
   'not_calls_space',
+  // Delete Meeting (item-calls.md "Deleting a meeting"): the call is live, or somebody else deleted it first.
+  'meeting_live',
+  'meeting_gone',
   // Home's dashboard (one-explorer-contracts.md "Home's dashboard"): a `dash` that is not 1, a seventh pin (409,
   // with the pins), a pins order or a layout malformed.
   'invalid_dash',

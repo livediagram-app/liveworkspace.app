@@ -34,35 +34,41 @@ type Ended = {
 const ENDED = `c.made = 1 AND c.live_at IS NOT NULL AND c.ended_at IS NOT NULL AND c.ended_at < ?1 AND c.people = 0
   AND NOT EXISTS (SELECT 1 FROM item_calls n WHERE n.space_id = c.space_id AND n.started_at > c.started_at)`;
 
-/** The quarter-hourly run: each Space made by Call whose call has ended goes to the Trash as an Explorer Delete puts it
- *  there, at most `max` a run. Answers how many moved. */
-export async function sweepMadeSpaces(
-  env: Env,
-  now = Date.now(),
-  max = ITEM_CALL_SWEEP_MAX,
+type SweepLedger = {
+  env: Env;
+  // What follows a move, behind the answer (or the run).
+  waitUntil: (promise: Promise<unknown>) => void;
+  // The owners whose Drive mirror hears of it.
+  drive: DriveTouched;
+};
+
+// The Spaces of ended calls still out of the Trash and Archived: `only` narrows it to one call. Binds: the cutoff, the
+// app, the cap, then `only`'s.
+const endedSpaces = (db: D1Database, only = '') =>
+  db.prepare(
+    `SELECT c.id AS call_id, c.space_id, i.owner_id, i.team_id
+     FROM item_calls c JOIN items i ON i.id = c.space_id
+     WHERE ${ENDED} AND i.app = ?2 AND i.trashed_at IS NULL AND i.archived_at IS NULL ${only}
+     ORDER BY c.ended_at LIMIT ?3`,
+  );
+
+// Each found Space into the Trash as an Explorer Delete puts it there; answers how many moved.
+async function trashFound(
+  { env, waitUntil, drive }: SweepLedger,
+  found: readonly Ended[],
+  cutoff: number,
+  now: number,
 ): Promise<number> {
+  if (found.length === 0) return 0;
   const db = env.INDEX_DB;
-  const cutoff = now - ITEM_CALL_START_GRACE_MS;
-  const { results } = await db
-    .prepare(
-      `SELECT c.id AS call_id, c.space_id, i.owner_id, i.team_id
-       FROM item_calls c JOIN items i ON i.id = c.space_id
-       WHERE ${ENDED} AND i.app = ?2 AND i.trashed_at IS NULL AND i.archived_at IS NULL
-       ORDER BY c.ended_at LIMIT ?3`,
-    )
-    .bind(cutoff, ITEM_CALL_APP, max)
-    .all<Ended>();
-  if (results.length === 0) return 0;
   // Each Space's purge date by its owner's tier (Work Tracker 1582): one read a space, before any move.
-  const days = await trashDaysOfHeads(env, results);
-  const purgeAtOf = (found: Ended): number => {
-    const d = days.get(trashKeyOf({ owner: found.owner_id, team: found.team_id })) ?? 'unknown';
+  const days = await trashDaysOfHeads(env, found);
+  const purgeAtOf = (space: Ended): number => {
+    const d = days.get(trashKeyOf({ owner: space.owner_id, team: space.team_id })) ?? 'unknown';
     return now + (d === 'unknown' ? TRASH_DAYS_MAX : d) * DAY_MS;
   };
-  const pending: Promise<unknown>[] = [];
-  const drive: DriveTouched = new Map();
   let moved = 0;
-  for (const found of results) {
+  for (const space of found) {
     // The move checks it all again in the one statement: still marked, still ended past the grace, still empty.
     const trashed = await db
       .prepare(
@@ -71,30 +77,67 @@ export async function sweepMadeSpaces(
            AND EXISTS (SELECT 1 FROM item_calls c WHERE c.id = ?5 AND c.space_id = ?3 AND ${ENDED})
          RETURNING id`,
       )
-      .bind(cutoff, now, found.space_id, ITEM_CALL_APP, found.call_id, purgeAtOf(found))
+      .bind(cutoff, now, space.space_id, ITEM_CALL_APP, space.call_id, purgeAtOf(space))
       .first<{ id: string }>();
     if (!trashed) continue;
     moved += 1;
     await db.batch([
-      ...eventStatements(db, { itemId: found.space_id, type: 'trashed', actorId: null, at: now }),
+      ...eventStatements(db, { itemId: space.space_id, type: 'trashed', actorId: null, at: now }),
       // In the Trash it is no longer made by Call: restoring it keeps it.
-      keepMadeSpace(db, found.space_id),
+      keepMadeSpace(db, space.space_id),
     ]);
     afterTrashed(
       env,
-      (p) => pending.push(p),
+      waitUntil,
       drive,
       {
-        id: found.space_id,
+        id: space.space_id,
         app: ITEM_CALL_APP,
-        owner_id: found.owner_id,
-        team_id: found.team_id,
+        owner_id: space.owner_id,
+        team_id: space.team_id,
         archived_at: null,
       },
       now,
     );
   }
+  return moved;
+}
+
+/** The quarter-hourly run: each Space made by Call whose call has ended goes to the Trash as an Explorer Delete puts it
+ *  there, at most `max` a run. Answers how many moved. */
+export async function sweepMadeSpaces(
+  env: Env,
+  now = Date.now(),
+  max = ITEM_CALL_SWEEP_MAX,
+): Promise<number> {
+  const cutoff = now - ITEM_CALL_START_GRACE_MS;
+  const { results } = await endedSpaces(env.INDEX_DB).bind(cutoff, ITEM_CALL_APP, max).all<Ended>();
+  const pending: Promise<unknown>[] = [];
+  const drive: DriveTouched = new Map();
+  const moved = await trashFound(
+    { env, waitUntil: (p) => pending.push(p), drive },
+    results,
+    cutoff,
+    now,
+  );
+  if (moved === 0) return 0;
   await Promise.allSettled(pending);
   await sendDriveSignals(env, drive, now);
   return moved;
+}
+
+/** The Space the run would put in the Trash for this one call, put there now: its meeting is being deleted, and the run
+ *  finds a Space only by its meeting (item-calls.md "Deleting a meeting"). The same checks, less the wait. Answers
+ *  whether it moved. */
+export async function trashEndedSpace(
+  ledger: SweepLedger,
+  callId: string,
+  now: number,
+): Promise<boolean> {
+  // Ended by now, this very moment included.
+  const cutoff = now + 1;
+  const { results } = await endedSpaces(ledger.env.INDEX_DB, 'AND c.id = ?4')
+    .bind(cutoff, ITEM_CALL_APP, 1, callId)
+    .all<Ended>();
+  return (await trashFound(ledger, results, cutoff, now)) > 0;
 }
