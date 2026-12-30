@@ -3,7 +3,7 @@ import type { TabSavedOp } from '@liveworkspace/api-schema/tab-delta';
 import type { AgentPresence } from '@liveworkspace/api-schema/agent-presence';
 import type { DesignComponent, ElementDelta, RoomElementOp, Tab } from '@livedesign/design';
 import type { ParticipantPresence } from './index';
-import type { DragPreviewPatch } from './drag-preview';
+import type { DragPreviewPatch } from '@liveworkspace/element-model/drag-preview';
 import type { ChangesetRoomOp } from './changesets';
 import type { PhotoOp } from '@livedesign/photo-engine';
 import type { ModelOp } from '@livedesign/model-engine';

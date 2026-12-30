@@ -40,7 +40,7 @@ import { reportServerEvent } from '../server-telemetry';
 import { importProjectFileFor } from './internal-file';
 import { projectFromTemplate } from './internal-template';
 import { indexAppClient, indexService } from '../index-service';
-import { capStoredName } from '../names';
+import { capStoredName } from '@liveworkspace/api-kit/stored-name';
 import type { Env } from '../types';
 import { relayProjectRename } from '../room-client';
 

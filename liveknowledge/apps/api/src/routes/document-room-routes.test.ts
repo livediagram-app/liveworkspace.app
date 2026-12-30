@@ -21,7 +21,7 @@ import { setGrantVerifierForTests } from '../index-service';
 import { sealRoomTicket } from '@liveworkspace/index-app';
 import { makeTestRouteContext } from './test-route-context';
 import { handleDocumentRoomRoutes } from './document-room-routes';
-import { personTagFor } from '../person-tag';
+import { personTagFor } from '@liveworkspace/api-kit/person-tag';
 import type { RouteContext, WorkbenchContext } from './context';
 
 const NOW = Math.floor(Date.now() / 1000);

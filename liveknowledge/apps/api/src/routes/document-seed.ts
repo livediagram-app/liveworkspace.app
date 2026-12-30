@@ -5,7 +5,7 @@
 
 import { CREATION_INTENT, type CreationIntent } from '@liveknowledge/api-schema';
 import { applyReplace, type ReplaceBody } from '@liveknowledge/edit-operations';
-import { engineLog } from '../changesets/log';
+import { engineLog } from '@liveworkspace/api-kit/changeset-log';
 import { engineRefusal } from '../changesets/request';
 import { isRecord } from '@liveknowledge/document';
 

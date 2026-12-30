@@ -44,6 +44,11 @@ export default defineProject({
         'src/unfurl.ts': { statements: 100, branches: 100, functions: 100, lines: 100 },
         'src/unfurl-fetch.ts': { statements: 100, branches: 100, functions: 100, lines: 100 },
         'src/redact-item.ts': { statements: 100, branches: 100, functions: 100, lines: 100 },
+        // And the telemetry relay and the unfurl route: a gap there passes on what the vocabulary refuses, or reads a page
+        // past the limit. And the person tag: a gap there shows somebody's account id.
+        'src/events-route.ts': { statements: 100, branches: 100, functions: 100, lines: 100 },
+        'src/unfurl-route.ts': { statements: 100, branches: 100, functions: 100, lines: 100 },
+        'src/person-tag.ts': { statements: 100, branches: 100, functions: 100, lines: 100 },
         'src/request-failure.ts': { statements: 100, branches: 100, functions: 100, lines: 100 },
         'src/room-access-client.ts': { statements: 100, branches: 100, functions: 100, lines: 100 },
         'src/room-client.ts': { statements: 100, branches: 100, functions: 100, lines: 100 },

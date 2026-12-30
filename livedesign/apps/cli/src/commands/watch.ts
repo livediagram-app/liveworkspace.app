@@ -7,7 +7,7 @@ import { computeRefs, type Tab } from '@livedesign/design';
 import type { CliIo } from '@liveworkspace/cli-kit/io';
 import { EXIT } from '@liveworkspace/cli-kit/exit-codes';
 import { classifyRoomOp, onTab, watchLines, type Names, type RoomEvent } from '../room/room-events';
-import { openRoomStream } from '../room/room-stream';
+import { openRoomStream } from '@liveworkspace/cli-kit/app/room-stream';
 import { trashedError, type StreamResult } from './wait';
 
 export type WatchInput = { doc: string; tab?: string };
@@ -73,7 +73,8 @@ export async function watch(
       io,
       api: ctx.api,
       apiBase,
-      designId: design.id,
+      collection: 'designs',
+      itemId: design.id,
       log: ctx.log,
       notice: ctx.notice,
       onOp: (op) => {

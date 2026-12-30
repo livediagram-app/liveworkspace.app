@@ -5,7 +5,7 @@
 // section more often than that holds one it never heard of. Changed words are never taken for the same.
 import { articleFromMarkdown, savedArticlesOf, type ArticleBlock } from '@liveknowledge/document';
 import type { KnowledgeSendDoorCall } from '@liveworkspace/index-client';
-import { capStoredName } from '../names';
+import { capStoredName } from '@liveworkspace/api-kit/stored-name';
 import type { DocumentEnv } from '../types';
 import { readStoredTab, type StoredTab } from '../changesets/stored-tab';
 

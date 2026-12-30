@@ -8,7 +8,7 @@ import type { Env } from '../types';
 import { getDocument } from '../db/documents';
 import { answerOverview, parseViewQuery, type ParsedView } from './document-views-route';
 import { handleDocuments } from './documents';
-import { personTagFor } from '../person-tag';
+import { personTagFor } from '@liveworkspace/api-kit/person-tag';
 import { makeTestRouteContext } from './test-route-context';
 
 // Document views over REST on real SQLite (docs/specs/024-agents/document-views.md; blueprint "REST",

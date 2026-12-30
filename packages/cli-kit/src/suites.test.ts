@@ -1,28 +1,19 @@
 import * as kitCapabilities from './capabilities';
-import * as kitCredentials from './credentials';
 import { debugLog } from './debug';
 import { cacheDir, configDir } from './paths';
 import * as kitProfiles from './profiles';
-import { fakeIo as kitFakeIo, type FakeIoOptions } from './testing/fake-io';
+import { fakeIo, PRODUCT } from './testing/livetest';
 import { describeConfig } from './testing/suites/config';
 import { describeCredentials } from './testing/suites/credentials';
 import { describeDebugLog } from './testing/suites/debug';
+import { credentialsOf } from './testing/suites/bindings';
 import { describeTransport } from './testing/suites/transport';
 import { transport } from './transport';
 
 // The suites every product's CLI runs over its bindings (testing/suites), run here over cli-kit itself for a
 // product of its own, so the shared modules are tested where they live. The suites that need a whole CLI
-// (keychain's sign-in, workbench pair and open, auth login) run in the products only.
+// (keychain's sign-in, workbench pair and open, auth login, and the run itself) run in the products only.
 
-const PRODUCT = {
-  name: 'livetest',
-  envPrefix: 'LIVETEST',
-  npmPackage: '@livetest/cli',
-  version: '1.2.3',
-  clientId: 'livetest-cli',
-  home: { name: 'liveworkspace', envPrefix: 'LIVEWORKSPACE' },
-};
-const fakeIo = (options?: FakeIoOptions) => kitFakeIo(PRODUCT, options);
 type Io = ReturnType<typeof fakeIo>;
 
 describeConfig<Io>({
@@ -48,13 +39,7 @@ describeConfig<Io>({
 describeCredentials<Io>({
   product: PRODUCT,
   fakeIo,
-  credentials: {
-    storeCredential: (io, profile, details, token, log) =>
-      kitCredentials.storeCredential(io, PRODUCT, profile, details, token, log),
-    forgetCredential: (io, profile) => kitCredentials.forgetCredential(io, PRODUCT, profile),
-    storedCredential: (io, profile) => kitCredentials.storedCredential(io, PRODUCT, profile),
-    resolveCredential: (io, profile) => kitCredentials.resolveCredential(io, PRODUCT, profile),
-  },
+  credentials: credentialsOf(PRODUCT),
 });
 
 describeTransport<Io>({

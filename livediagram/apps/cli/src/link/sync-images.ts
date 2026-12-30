@@ -8,7 +8,7 @@ import { plural } from '@livediagram/document';
 import { ApiError } from '@liveworkspace/api-client';
 import { sniffImageType } from '@liveworkspace/api-schema/image-sniff';
 import { EXIT } from '@liveworkspace/cli-kit/exit-codes';
-import { failureOf } from '../output/failure-of';
+import { failureOf } from '@liveworkspace/cli-kit/app/failure-of';
 import type { ImageSkip, SavedImage, SavedImages } from '../sync/pull-file';
 import {
   IMAGE_FILE_HEX,
@@ -18,6 +18,7 @@ import {
 } from './constants';
 import type { MirrorFile } from './mirror-file';
 import type { MirrorTree } from './mirror-tree';
+import { PRODUCT } from '../product';
 
 // What a pass did with one document's images, for its line and its exit.
 export type ImagesDone = {
@@ -120,7 +121,7 @@ async function readImage(
     }
     return { bytes: new Uint8Array(await response.arrayBuffer()) };
   } catch (err) {
-    const { exit } = failureOf(err, host);
+    const { exit } = failureOf(err, host, PRODUCT);
     if (exit === EXIT.auth) throw err;
     return { exit: exit === EXIT.rateLimited ? EXIT.rateLimited : EXIT.failure };
   }

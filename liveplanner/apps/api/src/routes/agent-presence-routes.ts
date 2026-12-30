@@ -12,7 +12,7 @@ import { buildViewModel } from '@liveplanner/project-views';
 import { frontDoorOf } from '../changesets/front-door';
 import { getProject, getTab } from '../db';
 import { getParticipant } from '../person/profiles';
-import { personTagFor } from '../person-tag';
+import { personTagFor } from '@liveworkspace/api-kit/person-tag';
 import { json, noContent, notFound } from '../responses';
 import { deleteAgentPresence, putAgentPresence, RoomUnavailableError } from '../room-client';
 import { reportServerEvent } from '../server-telemetry';

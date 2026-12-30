@@ -35,7 +35,7 @@ vi.mock('../index-service', async (original) => ({
 import type { TeamClaim, TeamPerson } from '@liveworkspace/auth-client';
 import type { Comment, Element } from '@livehuddle/document';
 import { afterChangeset } from '../changesets/after';
-import { personTagFor } from '../person-tag';
+import { personTagFor } from '@liveworkspace/api-kit/person-tag';
 import { accountsServiceFor, type TestAccountsService } from '../test-accounts-service';
 import { sqliteD1, testDocument, type SqliteD1 } from '../test-sqlite-d1';
 import { makeTestRouteContext } from '../routes/test-route-context';

@@ -5,7 +5,7 @@ import { readItemTypeCatalogue, type ItemTypeCatalogue } from '@liveplanner/item
 import { rowToTabSummary, type TabRow } from '../tab-row';
 import type { PlanEnv, TabSummaryDTO } from '../types';
 import { takeItemTitle } from '@liveworkspace/index-app';
-import { capStoredName } from '../names';
+import { capStoredName } from '@liveworkspace/api-kit/stored-name';
 
 export {
   COPY_PLAN,

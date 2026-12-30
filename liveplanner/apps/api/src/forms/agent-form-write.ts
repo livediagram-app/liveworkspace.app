@@ -14,7 +14,7 @@ import {
 } from '@liveplanner/forms';
 import { getLiveFormLink, isTabRevStale, upsertTabAtRev } from '../db';
 import { TabTooLargeError } from '../limits';
-import { capStoredName } from '../names';
+import { capStoredName } from '@liveworkspace/api-kit/stored-name';
 import { relayRoomOps } from '../room-client';
 import type { PlanEnv } from '../types';
 import { readStoredTab } from '../changesets/stored-tab';

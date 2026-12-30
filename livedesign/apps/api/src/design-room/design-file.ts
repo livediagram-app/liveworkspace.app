@@ -24,7 +24,7 @@ import { modelBlobIdsOf } from '@livedesign/model-engine';
 import { photoBlobIdsOf } from '@livedesign/photo-engine';
 import { APP_FILE_FORMATS } from '@liveworkspace/drive/formats';
 import type { ExportResult } from '@liveworkspace/index-app';
-import { capStoredName } from '../names';
+import { capStoredName } from '@liveworkspace/api-kit/stored-name';
 import { readComponents } from '../db/components';
 import type { DesignEnv } from '../types';
 import { hostRulesForFile, type CopiedRules } from '@liveworkspace/automations/room';

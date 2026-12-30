@@ -23,6 +23,7 @@ describe('an app inside the suite', () => {
       version: SUITE.version,
       clientId: 'liveworkspace-cli',
       home: { name: 'liveworkspace', envPrefix: 'LIVEWORKSPACE' },
+      reportUrl: 'https://github.com/livediagram-app/liveworkspace.app/issues',
     });
   });
 

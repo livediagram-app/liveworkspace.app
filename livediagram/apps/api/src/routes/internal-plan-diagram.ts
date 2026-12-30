@@ -15,7 +15,7 @@ import {
   readPlanElementId,
   type PlanDiagramDraw,
 } from '@liveworkspace/index-client';
-import { engineLog } from '../changesets/log';
+import { engineLog } from '@liveworkspace/api-kit/changeset-log';
 import { documentRoom, type DocumentRoomClient } from '../document-client';
 import type { Env } from '../types';
 import { importDocumentFileFor } from './internal-file';

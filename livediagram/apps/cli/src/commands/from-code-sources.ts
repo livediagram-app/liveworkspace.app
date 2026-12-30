@@ -5,13 +5,14 @@
 import { posix } from 'node:path';
 import type { VerbContext } from '@livediagram/agent-verbs';
 import { EXIT } from '@liveworkspace/cli-kit/exit-codes';
-import type { DebugLog } from '../debug';
+import type { DebugLog } from '@liveworkspace/cli-kit/debug';
 import type { CliIo } from '../io';
 import { nearestLink } from '../link/find-links';
 import { sameHost, type LinkFile } from '../link/link-file';
 import { CliError, formatError, type CliFailure } from '../output/cli-error';
-import { failureOf } from '../output/failure-of';
+import { failureOf } from '@liveworkspace/cli-kit/app/failure-of';
 import { updateFromCode } from './from-code-update';
+import { PRODUCT } from '../product';
 
 type LinkSource = { files: string[]; doc: string; tab: string; env?: string };
 
@@ -111,7 +112,7 @@ export async function runLinkSources(io: CliIo, ctx: VerbContext, log: DebugLog)
       );
       texts.push(out.text);
     } catch (err) {
-      const failure = failureOf(err, ctx.host);
+      const failure = failureOf(err, ctx.host, PRODUCT);
       io.stderr(formatError(failure, false));
       first ??= failure;
       failed += 1;

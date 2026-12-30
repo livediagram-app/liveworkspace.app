@@ -27,7 +27,7 @@ import {
   reactionPersonFor,
 } from '@liveworkspace/api-kit/collab-key';
 import { getParticipant } from '../liveworkspace/profiles';
-import { personTagFor } from '../person-tag';
+import { personTagFor } from '@liveworkspace/api-kit/person-tag';
 import { relayPresenceName } from '../room-client';
 import { PRESENCE_NAME_HEADER, presenceNameHeader } from '../room-session';
 import { typedPresenceName } from '../document-room-rules';
