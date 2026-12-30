@@ -521,8 +521,9 @@ is in the bar, so nothing keeps it reachable.
   name, **In Use** when the current page shows it, and its blurb: a live render of the variant in the site's theme
   (`previewRender`, cached per variant and theme) at the width of the frame on the canvas (Desktop, Tablet, Phone or
   the device chosen) with the section's own padding ("they should show me the current view based on desktop/ wide /
-  mobile etc, and be spaced appropriately"), filling the card's width and as tall as it is up to 260 px, past which it
-  fades out into the site's background with its opening in view. So a header is a short strip and a tall section is
+  mobile etc, and be spaced appropriately"), filling the card's width and as tall as it is up to 260 px (less in a
+  short window, never under 140 px, so the pane always shows two whole cards rather than one and a cut half), past
+  which it fades out into the site's background with its opening in view. So a header is a short strip and a tall section is
   cut, never a small picture in empty room ("make the previews size for a category specific"). Drawn only for the
   open kind, so opening a gallery renders its first kind's few variants and no more. The preview's code loads with the
   first gallery opened.

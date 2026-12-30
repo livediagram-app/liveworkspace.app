@@ -4,7 +4,7 @@
 // chosen), with the section's own padding, filling the card's width (one card a row), as tall as it is up to a cap, past which
 // it fades out. Loaded with the first gallery opened (SectionGallery's lazy door); each render is cached per
 // variant and theme (previewRender), so reopening a gallery draws nothing again.
-import { useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 import type { Site } from '@livesites/design/site';
 import { SiteFrame } from '../SiteFrame';
 import { previewRender } from '../library/library-preview';
@@ -12,10 +12,15 @@ import { useSiteEditor } from '../site-editor-store';
 import { frameBreakpoint, frameSize } from '../devices';
 import { useConceptDrawer } from '@/lib/concept-drawer';
 import { readAt } from '@liveworkspace/workbench/lib/read-at';
+import { plateCap } from './plate-cap';
 
 const noop = () => {};
-// The tallest a picture stands; a taller section is cut there and fades out, its opening in view.
-const MAX_PLATE_PX = 260;
+const onResize = (change: () => void) => {
+  window.addEventListener('resize', change);
+  return () => window.removeEventListener('resize', change);
+};
+const windowHeight = () => window.innerHeight;
+const unmeasured = () => 0;
 
 /** An element's size, kept up to date. */
 function useSize(ref: React.RefObject<HTMLElement | null>): { width: number; height: number } {
@@ -50,6 +55,7 @@ export default function SectionThumb({
     () => readAt(concepts, () => previewRender(site, previewKey)),
     [site, previewKey, concepts],
   );
+  const tallest = plateCap(useSyncExternalStore(onResize, windowHeight, unmeasured));
   const frame = useSiteEditor((s) => s.frame);
   const breakpoint = frameBreakpoint(frame);
   const frameWidth = frameSize(frame).width;
@@ -60,8 +66,8 @@ export default function SectionThumb({
   // As wide as the card: the section at the frame's width, scaled to fill it.
   const scale = plate.width > 0 ? plate.width / frameWidth : 0;
   const full = section.height * scale;
-  const cap = plateHeight ?? MAX_PLATE_PX;
-  const height = plateHeight ?? (section.height > 0 ? Math.min(full, MAX_PLATE_PX) : 128);
+  const cap = plateHeight ?? tallest;
+  const height = plateHeight ?? (section.height > 0 ? Math.min(full, tallest) : 128);
   const cut = full > cap + 1;
   return (
     <div

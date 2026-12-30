@@ -68,7 +68,7 @@ export function PublishContents({
         </div>
         <ul className="flex flex-col">
           {notes.length === 0 ? (
-            <li className="flex items-center gap-3 border-t border-slate-100 px-3.5 py-3 text-sm text-slate-600 dark:border-slate-800 dark:text-slate-300">
+            <li className="flex items-center gap-3 border-t border-slate-100 px-3.5 py-3 text-sm text-slate-600 dark:border-slate-700 dark:text-slate-300">
               <span className="text-emerald-600 dark:text-emerald-400">
                 <OkIcon aria-hidden />
               </span>
@@ -91,7 +91,7 @@ export function PublishContents({
               type="button"
               aria-expanded={all}
               onClick={() => setAll((v) => !v)}
-              className="cursor-pointer border-t border-slate-100 px-3.5 py-2.5 text-left text-sm font-medium text-brand-700 hover:bg-slate-50 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-brand-600 dark:border-slate-800 dark:text-brand-300 dark:hover:bg-slate-800/60"
+              className="cursor-pointer border-t border-slate-100 px-3.5 py-2.5 text-left text-sm font-medium text-brand-700 hover:bg-slate-50 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-brand-600 dark:border-slate-700 dark:text-brand-300 dark:hover:bg-slate-800/60"
             >
               {all ? 'Show Fewer' : `Show All ${notes.length}`}
             </button>
@@ -113,7 +113,7 @@ function Note({
   return (
     <li
       data-publish-note={note.code}
-      className="flex items-start gap-3 border-t border-slate-100 px-3.5 py-3 dark:border-slate-800"
+      className="flex items-start gap-3 border-t border-slate-100 px-3.5 py-3 dark:border-slate-700"
     >
       <span
         className={`mt-0.5 shrink-0 ${note.blocking ? 'text-red-600 dark:text-red-400' : 'text-amber-600 dark:text-amber-400'}`}

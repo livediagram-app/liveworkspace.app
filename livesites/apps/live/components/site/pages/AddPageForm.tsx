@@ -97,7 +97,7 @@ export function AddPageForm({
           id={`${ids}-title`}
           autoFocus
           className={`${INSIDE_INPUT} h-full`}
-          placeholder="Like Menu or Contact"
+          placeholder="Like Menu"
           value={title}
           maxLength={SITE_LIMITS.titleLength}
           onChange={(e) => setTitle(e.currentTarget.value)}
