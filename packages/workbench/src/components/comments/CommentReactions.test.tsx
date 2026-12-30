@@ -50,6 +50,20 @@ const trigger = () => screen.getByRole('button', { name: 'Add Reaction' });
 const tray = () => screen.queryByRole('group', { name: 'Reactions' });
 
 describe('CommentReactions', () => {
+  // docs/specs/012-collaboration/comment-reactions.md "On a touch screen": jsdom lays nothing out, so this holds the
+  // classes that give a finger 44px.
+  it('gives a finger 44px on the trigger, the chips and the tray, which is the full width', () => {
+    render(<Row reactions={[ana]} />);
+    expect(trigger().className).toMatch(/(^| )touch-target( |$)/);
+    expect(trigger().className).toContain('pointer-coarse:size-8');
+    expect(chip(/Thumbs Up, 1/).className).toContain('touch-target-y');
+    expect(chip(/Thumbs Up, 1/).className).toContain('pointer-coarse:min-w-11');
+    fireEvent.click(trigger());
+    expect(tray()!.className).toContain('pointer-coarse:w-full');
+    for (const emoji of tray()!.querySelectorAll('button'))
+      expect(emoji.className).toContain('pointer-coarse:h-11');
+  });
+
   it('draws nothing for a comment with none, until the tray opens', () => {
     const { container } = render(<Row />);
     expect(container.querySelector('[data-comment-reactions]')).toBeNull();
