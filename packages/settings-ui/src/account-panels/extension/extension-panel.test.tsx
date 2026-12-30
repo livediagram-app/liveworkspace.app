@@ -208,6 +208,16 @@ describe('browserKind', () => {
     ).toBe('unsupported');
     expect(browserKind()).toBe('unsupported'); // jsdom
   });
+
+  // Brave sends Chrome's own user agent (older builds added a Brave/ token), and installs from the same store listing.
+  // Detection never reads the browser at all, only the page's chrome.runtime, which Brave gives a page as Chrome does
+  // (checked with the store's 0.1.2 and main's build in Brave 159 and Chromium, Work Tracker 2047).
+  it('reads Brave as a Chromium browser', () => {
+    const brave =
+      'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/143.0.0.0 Safari/537.36';
+    expect(browserKind(brave)).toBe('chromium');
+    expect(browserKind(`${brave} Brave/143`)).toBe('chromium');
+  });
 });
 
 describe('Browser Extension in Settings', () => {
