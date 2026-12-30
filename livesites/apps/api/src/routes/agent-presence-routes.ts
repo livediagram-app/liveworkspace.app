@@ -28,9 +28,9 @@ export const handleAgentPresenceRoute = createAgentPresenceRoute<SiteRouteContex
       ...(tab.site?.sections.map((s) => s.id) ?? []),
       ...tab.elements.map((el) => el.id),
     ]),
-  getItem: getSite,
-  getTab,
-  getParticipant,
+  getItem: (env, id) => getSite(env, id),
+  getTab: (env, id, tabId) => getTab(env, id, tabId),
+  getParticipant: (env, id) => getParticipant(env, id),
   missingItem: missingSite,
   gateParticipate: (ctx, item, tabId) =>
     gateParticipate(ctx, item.id, item.ownerId, item.teamId, tabId),

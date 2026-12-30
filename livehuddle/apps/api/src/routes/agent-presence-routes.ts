@@ -24,9 +24,9 @@ import {
 export const handleAgentPresenceRoute = createAgentPresenceRoute<DocumentRouteContext, TabDTO>({
   idKey: 'documentId',
   refsOf: (tab) => buildViewModel(tab).refs,
-  getItem: getDocument,
-  getTab,
-  getParticipant,
+  getItem: (env, id) => getDocument(env, id),
+  getTab: (env, id, tabId) => getTab(env, id, tabId),
+  getParticipant: (env, id) => getParticipant(env, id),
   missingItem: missingDocument,
   gateParticipate: (ctx, item, tabId) =>
     gateParticipate(ctx, item.id, item.ownerId, item.teamId, tabId),
