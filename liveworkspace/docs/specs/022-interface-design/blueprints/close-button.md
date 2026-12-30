@@ -52,6 +52,21 @@ each product's `@<product>/ui` and the Explorer's `ui/Dialog.tsx`, which re-expo
   `askAi` (`{ label, onAsk }`: the Ask AI row first, the sparkle, then a separator), which `ItemPanel` passes on a
   phone in place of its header button.
 
+## Maximise in the pill
+
+- `HeaderCloseWell` takes `maximise?: ReactNode` (default size only) beside `menu`. Either one draws the parts path:
+  Help, the menu, the maximise, the close, each in a `data-header-well-part` span with a hairline between (a part left
+  out takes its hairline with it). The first part rounds its `[data-header-well-button]` left when there is no Help,
+  the last its right when there is no close (`rounded-l-full`, `rounded-r-full` on the part's span).
+- `HeaderMaximiseButton` (`packages/ui/src/dialog/HeaderMaximiseButton.tsx`, exported from `@liveworkspace/ui`):
+  `label`, `onClick`, `maximised?` (set: `aria-pressed`, the Minimise glyph), `tooltip?` (default on), `tone?`. A
+  `size-11` square, the 16 px lucide maximize-2 / minimize-2 glyph, the ⋯'s tones, `data-header-maximise` and
+  `data-header-well-button` (which `HeaderMenuButton` carries too).
+- `HeroDialogHeader` takes `maximise` and hands it to the pill; inside Tools the pill renders the menu and the
+  maximise alone, each rounded whole, `gap-2` apart.
+- `VideoDialog` hands its Full Screen (no tooltip) as `maximise`; liveplanner's `ItemPanel` hands Maximise Card /
+  Minimise Card (`maximised`) on a desktop, keeping the loose `ItemMaximiseButton` only where the panel has no pill.
+
 ## The guard
 
 `packages/ui/src/dialog/close-button-guard.test.ts` reads every `.tsx` under `packages`, `liveworkspace/apps` and each
@@ -65,6 +80,9 @@ modals and are not read.
 `packages/ui/src/dialog/header-help-guard.test.ts` also fails a file that draws the pill (`<HeaderCloseWell`,
 `<HeroDialogHeader`) and a ⋯ menu (`<EllipsisTriggerButton`, `<EllipsisMenuButton`, the ellipsis glyph, or a component
 exported from a file that draws one) without a `menu=` on the pill, or with the ⋯ menu in a hero header's `actions`.
+It fails, the same way, a file that draws the pill and a maximise glyph (`MaximizeIcon`, `MinimizeIcon`,
+`lucideMaximize2`, `HeaderMaximiseButton`, `ItemMaximiseButton`) without a `maximise=` on the pill, or with one in a
+hero header's `actions`.
 
 `<product>/packages/ui/src/touch-targets.test.tsx` holds the circle's `size-11 rounded-full`.
 

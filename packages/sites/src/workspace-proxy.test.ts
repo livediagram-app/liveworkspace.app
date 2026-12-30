@@ -60,7 +60,7 @@ describe('which paths go to liveworkspace', () => {
     for (const app of APP_NAMES) {
       const workbenches = app === 'livehuddle' ? [EMBED_TICKETS_ROUTE] : [WORKBENCH_ROUTE];
       expect(workspaceRoutes(app)).toEqual([...ROUTES, ...signIn, COMMUNITY_ROUTE, ...workbenches]);
-      expect(explorerHomeHref(app)).toBe('/explorer/home');
+      expect(explorerHomeHref(app)).toBe(`/explorer/home?apps=${app}`);
     }
   });
 
@@ -582,6 +582,15 @@ describe('the Explorer lives on liveworkspace.app', () => {
       'http://localhost:3000',
     );
     expect(res.headers.get('Location')).toBe('http://localhost:3000/explorer?from=liveplanner');
+  });
+
+  it('keeps the landing page’s Which apps on the way, so the Explorer starts on the app (Work Tracker 2051)', () => {
+    for (const app of APP_NAMES) {
+      const res = explorerRedirect(new URL(`https://www.${app}.app${explorerHomeHref(app)}`), app);
+      expect(res.headers.get('Location')).toBe(
+        `${PRODUCTION_WORKSPACE_ORIGIN}/explorer/home?apps=${app}&from=${app}`,
+      );
+    }
   });
 
   it('sends Offline and a page’s payloads there too: no Explorer stays on the app', () => {

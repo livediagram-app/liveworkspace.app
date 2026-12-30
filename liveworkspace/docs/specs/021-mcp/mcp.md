@@ -131,6 +131,9 @@ For the connector directory: its docs are the help centre's "Connect an AI Tool 
 `documentationUrl`), its privacy policy liveworkspace.app/privacy ("Connected AI tools"), its support the help
 centre's contact page, and its icon `liveworkspace-icon-512.png`.
 
+The directory also lists a plugin bundle that connects to this same URL and adds skills on using it well
+([claude-plugin.md](claude-plugin.md)).
+
 ## How it works
 
 A router in front of each app's tools, in one Worker. Each app's MCP is a package in that app's folder

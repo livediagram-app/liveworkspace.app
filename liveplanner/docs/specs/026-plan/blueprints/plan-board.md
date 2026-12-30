@@ -710,7 +710,13 @@ cancelled` (Escape, pointercancel). `pressed → idle` on pointerup without movi
   only in a band, so the card is far wider in one than out of one; `measureCanvasChrome` takes a `BandMemo`
   (`useCanvasLayerInsets` keeps one per canvas) holding whether the last layout was banded and the card's width as
   last measured in a band, and judges the room off a band with that width, so a width where the band would take its
-  own room away costs one flip, never a loop. `CanvasCover` writes the canvas's `data-strip-in-band`,
+  own room away costs one flip, never a loop. The memo also keeps the name's (`BandMemo.name`, `{ text, width }`): in
+  a band, the `[data-menu-name-slot]`'s text and width; off one, the covering element's in-place name
+  (`[data-menu-name]`, the `display: contents` wrapper PlanBoardHeader and `InMenuBox` put round the name while it is
+  in its header; a Dashboard's slots skipped) is looked up, and when its text is the one remembered its width goes to
+  `headerBand` as `nameAway`, the width the name will take once it rides in the box: the room needs it too, and `left`
+  and `mid` start after it. So a long name in a narrow window costs one flip, never a loop, and the header's content
+  never starts under the name (Work Tracker 2055); a renamed name is unknown until it rides there once. `CanvasCover` writes the canvas's `data-strip-in-band`,
   `data-band-blend`, `data-band-tint` and their properties only when they differ from what is there (an identical write
   still reaches a MutationObserver). `CanvasCover` sets
   `--plan-strip-align: flex-end` and `--plan-strip-end` (`setStripEnd`: `stripEnd` over the strip's computed `zoom`) on

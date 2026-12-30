@@ -81,6 +81,12 @@ the app's own address (Work Tracker 1681). The last app is
 kept in `localStorage` (`liveworkspace:explorer-app`): what New makes and whose welcome Home shows in no app; it never
 filters the lists. On an app's address the app is the host's. Settings opens through `?settings=<section>`.
 
+Which apps is the Explorer's own (`useAppsInAddress` in `packages/explorer/src/explorer/Explorer.tsx`): read from
+`?apps=` (`EXPLORER_APPS_PARAM` in `@liveworkspace/sites`) as the page mounts, written back with `replaceState`, and
+never stored. An app's own pages hand it the app (`explorerHomeHref`, `explorerLandingHrefHere`), so the Explorer
+opened from them starts on that app; `?from=` carries no filter, so an editor's links start on All Apps (Work Tracker
+2051).
+
 ### Appearance (`lib/appearance/`)
 
 One store for the whole site (`SITE_APPEARANCE_STORE`, `createAppearanceStore` from `@liveworkspace/ui`), under the

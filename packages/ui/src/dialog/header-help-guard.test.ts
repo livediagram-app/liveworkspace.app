@@ -9,7 +9,10 @@ import { describe, expect, it } from 'vitest';
 // - a help link handed to a hero header's `actions` (it belongs in `help`, inside the pill);
 // - a close placed by hand (`<DialogCloseButton`) outside the pill, beside or without its Help;
 // - a ⋯ menu beside the pill rather than in it (close-button.md "The ⋯ menu, inside the pill"): a file that draws the
-//   pill and a ⋯ menu hands the menu to the pill (`menu=`), never to a hero header's `actions`.
+//   pill and a ⋯ menu hands the menu to the pill (`menu=`), never to a hero header's `actions`;
+// - a Maximise beside the pill rather than in it (close-button.md "Maximise, inside the pill", Work Tracker 2049): a
+//   file that draws the pill and a maximise or full-screen glyph hands it to the pill (`maximise=`), never to a hero
+//   header's `actions`.
 // A file that must keep one is listed below with why.
 
 const ROOT = join(__dirname, '..', '..', '..', '..');
@@ -101,6 +104,7 @@ const ELLIPSIS_TRIGGER =
 const PILL_SELF = new Set([
   'packages/ui/src/dialog/HeaderCloseWell.tsx',
   'packages/ui/src/dialog/HeaderMenuButton.tsx',
+  'packages/ui/src/dialog/HeaderMaximiseButton.tsx',
   'packages/ui/src/dialog/hero/HeroDialogHeader.tsx',
 ]);
 
@@ -131,6 +135,23 @@ export function menuBesidePill(src: string, menuNames: ReadonlySet<string>): boo
   if (inActions) return true;
   if (!tags.some((t) => menuNames.has(t))) return false;
   return !pills.some((el) => /\bmenu=\{/.test(el));
+}
+
+// A maximise or full-screen control: the maximise and minimise glyphs, by component or by their lucide geometry, and
+// the shared pill part.
+const MAXIMISE =
+  /<(?:MaximizeIcon|MinimizeIcon|MaximiseGlyph|MinimiseGlyph|HeaderMaximiseButton|ItemMaximiseButton)\b|\blucide(?:Maximize|Minimize)2?\b/;
+
+// A file that draws the pill and a Maximise beside it: no pill there takes a `maximise=`, or a hero header's
+// `actions` holds it.
+export function maximiseBesidePill(src: string): boolean {
+  const pills = [...elements(src, 'HeaderCloseWell'), ...elements(src, 'HeroDialogHeader')];
+  if (!pills.length || !MAXIMISE.test(src)) return false;
+  const inActions = elements(src, 'HeroDialogHeader').some((el) => {
+    const actions = el.match(/\bactions=\{([\s\S]*?)\}\s*(?:\w+=|\/?>)/);
+    return actions ? MAXIMISE.test(actions[1] ?? '') : false;
+  });
+  return inActions || !pills.some((el) => /\bmaximise=\{/.test(el));
 }
 
 describe('header Help and close guard', () => {
@@ -191,6 +212,37 @@ describe('header Help and close guard', () => {
       .filter(({ src }) => menuBesidePill(src, names))
       .map(({ path }) => path);
     expect(offenders).toEqual([]);
+  });
+
+  it('puts every Maximise beside the pill inside it, just before the close', () => {
+    const offenders = files
+      .filter(({ path }) => !PILL_SELF.has(path))
+      .filter(({ src }) => maximiseBesidePill(src))
+      .map(({ path }) => path);
+    expect(offenders).toEqual([]);
+  });
+
+  it('knows a Maximise beside the pill from one inside it', () => {
+    // Beside it, loose or in a hero header's actions: caught.
+    expect(
+      maximiseBesidePill(
+        '<div><button><MaximizeIcon /></button><HeaderCloseWell help={h} onClose={close} /></div>',
+      ),
+    ).toBe(true);
+    expect(
+      maximiseBesidePill(
+        '<HeroDialogHeader art={a} actions={<button><MaximizeIcon /></button>} help={h} maximise={m} onClose={close} />',
+      ),
+    ).toBe(true);
+    // Handed to the pill: fine.
+    expect(
+      maximiseBesidePill(
+        '<HeroDialogHeader art={a} help={h} maximise={<HeaderMaximiseButton label="Full Screen" />} onClose={close} />',
+      ),
+    ).toBe(false);
+    // A Maximise with no pill in the file, or a pill with none: not this rule's.
+    expect(maximiseBesidePill('<div><MaximizeIcon /></div>')).toBe(false);
+    expect(maximiseBesidePill('<HeaderCloseWell help={h} onClose={close} />')).toBe(false);
   });
 
   it('knows a ⋯ menu beside the pill from one inside it', () => {

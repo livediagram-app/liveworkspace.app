@@ -46,6 +46,7 @@ export const HeaderMenuButton = forwardRef<HTMLButtonElement, HeaderMenuButtonPr
           aria-haspopup="menu"
           aria-expanded={expanded}
           data-header-menu=""
+          data-header-well-button=""
           className={`flex size-11 shrink-0 cursor-pointer items-center justify-center transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 motion-reduce:transition-none ${TONES[tone ?? wellTone]}`}
         >
           <DotsGlyph aria-hidden />

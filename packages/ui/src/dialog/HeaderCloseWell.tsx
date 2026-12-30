@@ -17,7 +17,9 @@ import {
 // image viewer's bar): a white well, white halves and hairline, Help taking the tone from the pill. `size="compact"` is
 // a compact panel header's Help alone (close-button.md "In a compact panel header"): no well, Help its 20 px `?`.
 // `menu` is the header's ⋯ menu (close-button.md "The ⋯ menu, inside the pill"), its trigger a HeaderMenuButton: the
-// pill's middle part, between Help and the close, a hairline either side. Left out, the pill is exactly as before.
+// pill's middle part, between Help and the close, a hairline either side. `maximise` is the header's Maximise (a
+// HeaderMaximiseButton, close-button.md "Maximise, inside the pill"): a middle part too, just before the close, so the
+// pill reads `?`, ⋯, Maximise, X. Left out, both, the pill is exactly as before.
 
 type HeaderCloseWellProps = HeaderCloseWellBase &
   (
@@ -26,9 +28,11 @@ type HeaderCloseWellProps = HeaderCloseWellBase &
         onClose?: () => void;
         /** The header's ⋯ menu (its trigger a HeaderMenuButton), between Help and the close. */
         menu?: ReactNode;
+        /** The header's Maximise (a HeaderMaximiseButton), between Help (or the ⋯) and the close. */
+        maximise?: ReactNode;
       }
     /** A compact panel header's Help alone: a compact header has no close. */
-    | { size: 'compact'; onClose?: never; menu?: never }
+    | { size: 'compact'; onClose?: never; menu?: never; maximise?: never }
   );
 
 type HeaderCloseWellBase = {
@@ -51,7 +55,7 @@ const TONES = {
   dark: { well: 'bg-white/10', hairline: 'bg-white/25', close: 'grouped-dark', alone: 'dark' },
 } as const;
 
-// A hairline beside the ⋯: hidden while the part before it or after it is hovered or pressed, or is an open menu's
+// A hairline beside a middle part (the ⋯, Maximise): hidden while the part before it or after it is hovered or pressed, or is an open menu's
 // trigger, so the lit part reads whole and the hairline beyond it stays.
 const PART_HAIRLINE =
   'transition-opacity duration-micro motion-reduce:transition-none [:hover+&]:opacity-0 [:active+&]:opacity-0 [:has([aria-expanded=true])+&]:opacity-0 [&:has(+:hover)]:opacity-0 [&:has(+:active)]:opacity-0 [&:has(+*_[aria-expanded=true])]:opacity-0';
@@ -59,19 +63,25 @@ const PART_HAIRLINE =
 export function HeaderCloseWell(props: HeaderCloseWellProps) {
   const { help, onClose, closeLabel, tone = 'light', size = 'default' } = props;
   const menu = props.size === 'compact' ? undefined : props.menu;
-  // Inside Tools neither shows: Tools' band backs out of the dialog, and Tools' own header carries Help. A ⋯ menu
-  // stays, as the dialog's other controls do, in a circle of its own.
+  const maximise = props.size === 'compact' ? undefined : props.maximise;
+  // Inside Tools neither shows: Tools' band backs out of the dialog, and Tools' own header carries Help. A ⋯ menu and
+  // a Maximise stay, as the dialog's other controls do, each in a circle of its own.
   if (useDialogInline())
-    return menu ? (
-      <div data-header-close-well="" className="flex shrink-0 [&_[data-header-menu]]:rounded-full">
+    return menu || maximise ? (
+      <div
+        data-header-close-well=""
+        className="flex shrink-0 gap-2 [&_[data-header-well-button]]:rounded-full"
+      >
         {menu}
+        {maximise}
       </div>
     ) : null;
   const t = TONES[tone];
-  if (menu && size === 'default') {
+  if ((menu || maximise) && size === 'default') {
     const parts = [
       help ? { key: 'help', node: help } : null,
-      { key: 'menu', node: menu },
+      menu ? { key: 'menu', node: menu } : null,
+      maximise ? { key: 'maximise', node: maximise } : null,
       onClose
         ? {
             key: 'close',
@@ -79,15 +89,16 @@ export function HeaderCloseWell(props: HeaderCloseWellProps) {
           }
         : null,
     ].filter((p) => p !== null);
-    // The ⋯ rounds the end of the pill it holds: the left with no Help, the right with no close.
-    const pillClass = [
-      WELL,
-      t.well,
-      help ? '' : '[&_[data-header-menu]]:rounded-l-full',
-      onClose ? '' : '[&_[data-header-menu]]:rounded-r-full',
-    ]
-      .filter(Boolean)
-      .join(' ');
+    // A middle part rounds the end of the pill it holds: the left with no Help, the right with no close.
+    const partClass = (i: number) =>
+      [
+        'flex shrink-0',
+        i === 0 && !help ? '[&_[data-header-well-button]]:rounded-l-full' : '',
+        i === parts.length - 1 && !onClose ? '[&_[data-header-well-button]]:rounded-r-full' : '',
+      ]
+        .filter(Boolean)
+        .join(' ');
+    const pillClass = `${WELL} ${t.well}`;
     return (
       <HeaderWellToneContext.Provider value={tone}>
         <div
@@ -102,7 +113,7 @@ export function HeaderCloseWell(props: HeaderCloseWellProps) {
               {i > 0 ? (
                 <span aria-hidden className={`h-5 w-px shrink-0 ${t.hairline} ${PART_HAIRLINE}`} />
               ) : null}
-              <span data-header-well-part={p.key} className="flex shrink-0">
+              <span data-header-well-part={p.key} className={partClass(i)}>
                 {p.node}
               </span>
             </Fragment>

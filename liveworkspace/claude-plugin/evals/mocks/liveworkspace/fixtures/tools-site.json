@@ -1,0 +1,143 @@
+{
+  "kind": "site",
+  "app": "livesites",
+  "guide": "Tools to find, view, create, add tabs to, edit, share, rename, archive and unarchive, delete (to the Trash) and restore the user's livesites sites. A site is one website: its pages laid out at three breakpoints, Desktop, Tablet and Phone, in a theme. An archived site is its owner's alone: it can't be read or changed until unarchive_site moves it out, and find_sites lists archived sites only with archived true.\nA website is the site model on a tab: its pages (routes), each a stack of sections from the Section Library, a header\nand a footer, a Theme Studio theme, connected content and publishing. create_site with site {template, blank or\ndescribe} makes one; read_site reads it as its site view (the default on such a tab; ref one page or section for its\nnode ids); change_site changes it as the editor does, many changes as one edit; publish_site publishes or unpublishes it.\nA tab's \"template\" on create_site makes a site too: a site template's id as list_site_templates lists them\n(blank the Blank Site), or one of the older wireframe template kinds as an alias for the site template closest to it\n(wireframe-website makes saas, wireframe-blog journal, wireframe-portfolio architect, a blank kind the Blank Site); no\ntemplate makes wireframe pages, and elements beside a template are refused. An older tab may still hold wireframe pages, each framed as a breakpoint's device; change_site_pages\nchanges those and answers each page's rectangle on the canvas, where update_site puts elements. style_site changes a tab's theme; change_site_components makes the parts every page shares (a\nheader, a footer, a card) into components changed in one place.\nThe calling model produces the elements on a page AND decides their layout; this server validates, persists, and\nrenders them, and only auto-arranges elements when you ask it to (or leave them unplaced). Each tool's element argument\ncarries the element format in brief; every field and value of it is in the schema resource livesites://schema/elements.\nEach element has a unique \"id\"; a box with words is a \"shape\" element and \"text\" is a heading, a caption or running\ncopy; and the theme owns colours (a sticky keeps its own). Tables, code blocks and charts carry content fields,\ndocumented on each tool's element argument. search_site_icons finds icon ids for \"iconId\"; list_site_images lists the user's\npictures for an image element's \"imageId\".",
+  "tools": [
+    {
+      "name": "change_site_pages",
+      "does": "Build the pages of a site: change the pages of a tab, in order, as one edit.",
+      "readOnly": false
+    },
+    {
+      "name": "change_site_components",
+      "does": "Change the site’s components (reusable mains whose instances all follow them), one change a call: make {elementIds, name?} turns elements into a new main and puts one instance in their place; patch {…",
+      "readOnly": false
+    },
+    {
+      "name": "change_site",
+      "does": "Change a website as its editor does, in order, as one edit: start it, its pages, its sections from the Section Library (the header and footer too), their words, pictures and Design props per breakpoi…",
+      "readOnly": false
+    },
+    {
+      "name": "publish_site",
+      "does": "Publish the site as the Publish panel does (signed in, an Editor), or unpublish it.",
+      "readOnly": false
+    },
+    {
+      "name": "list_site_images",
+      "does": "List the pictures in the user’s image gallery (what they uploaded to livesites, such as screenshots), newest first: id, name, width, height, size and when.",
+      "readOnly": true
+    },
+    {
+      "name": "upload_site_image",
+      "does": "Add a picture to the user’s image gallery (the one list_site_images lists, shared by every app they use), so an image element can show it.",
+      "readOnly": false
+    },
+    {
+      "name": "delete_site_image",
+      "does": "Remove pictures from the user’s own image gallery, by id from list_site_images (1 to 20 a call).",
+      "readOnly": false
+    },
+    {
+      "name": "find_sites",
+      "does": "Search the user’s sites by name: their personal library AND the shared libraries of every team they belong to.",
+      "readOnly": true
+    },
+    {
+      "name": "read_site",
+      "does": "Read one tab as text: by default its outline, one line per element with its ref, label and arrows, about a tenth of the element JSON.",
+      "readOnly": true
+    },
+    {
+      "name": "list_site_templates",
+      "does": "Browse the site templates Start a Site offers: whole sites with sample words and pictures for a business, a product, a portfolio, an event, a blog or a person, and the Blank Site.",
+      "readOnly": true
+    },
+    {
+      "name": "search_site_icons",
+      "does": "Find icons by what they show, best match first: the line-art set, the Technology set (cloud and database marks such as aws-lambda, postgresql, kafka) and the Brands set (SaaS tool marks such as brand…",
+      "readOnly": true
+    },
+    {
+      "name": "create_site",
+      "does": "Create a new site of pages: a tab from a \"blank-wireframe-\" template (browser for desktop, tablet, phone), then change_site_pages adds its pages, or a tab from a whole-site template.",
+      "readOnly": false
+    },
+    {
+      "name": "update_site",
+      "does": "Edit an existing tab.",
+      "readOnly": false
+    },
+    {
+      "name": "style_site",
+      "does": "Change the theme, finish or font of existing tabs (one, or every tab), as the editor’s Tab Style does: colours still on the old theme move to the new one, colours someone chose stay.",
+      "readOnly": false
+    },
+    {
+      "name": "share_site",
+      "does": "Create a shareable link to a site so anyone with the URL can open it, with no sign-in unless requireSignIn (accounts only) or domains (accounts at those email domains) asks for one, a rule over every…",
+      "readOnly": false
+    },
+    {
+      "name": "rename_site",
+      "does": "Rename a site.",
+      "readOnly": false
+    },
+    {
+      "name": "delete_site",
+      "does": "Delete a site by moving it to the Trash, where it can be restored for 7 days on Free, 30 on Pro (with restore_site, or from the Explorer's Trash) before it is purged.",
+      "readOnly": false
+    },
+    {
+      "name": "list_site_trash",
+      "does": "List the sites in the user’s Trash (their own and every team they belong to), each restorable with restore_site until it is purged: 7 days on Free, 30 on Pro.",
+      "readOnly": true
+    },
+    {
+      "name": "archive_site",
+      "does": "Move a site the user owns to their Archived.",
+      "readOnly": false
+    },
+    {
+      "name": "unarchive_site",
+      "does": "Move an archived site back: to the top of the user's personal library, or into the folder or team named.",
+      "readOnly": false
+    },
+    {
+      "name": "restore_site",
+      "does": "Bring a deleted site back from the Trash, to the folder it was in (or the root of its space if that folder is gone), with its tabs and share links.",
+      "readOnly": false
+    },
+    {
+      "name": "list_site_threads",
+      "does": "Read a site’s comment threads: open ones by default (status resolved or all for the rest), on every tab or one (tabId).",
+      "readOnly": true
+    },
+    {
+      "name": "change_site_threads",
+      "does": "Work a site’s comment threads, in order, each named by its element’s ref: start {ref, text} (comment on an element), reply {ref, text}, resolve {ref}, reopen {ref}, and edit {ref, comment, text} or d…",
+      "readOnly": false
+    },
+    {
+      "name": "list_site_rules",
+      "does": "Read a site’s Automations rules, in order: each one’s id, name, on or off, paused (and why), what it needs (needsAttention), its trigger, its sentence (\"When Comment Added then Send Email to the owne…",
+      "readOnly": true
+    },
+    {
+      "name": "change_site_rules",
+      "does": "Work a site’s Automations rules, in order: add {rule} (a whole body), set {rule, name?, trigger?, conditions?, steps?, chain?, timeZone?} (each part given replaces the saved one), on {rule}, off {rul…",
+      "readOnly": false
+    },
+    {
+      "name": "view_site_tab",
+      "does": "The interactive view’s own call: a page of a tab drawn as SVG with its elements’ boxes, the tab’s pages and the site’s tabs, for hosts that show the view.",
+      "readOnly": true
+    },
+    {
+      "name": "view_site_live",
+      "does": "The interactive view’s own call: a short-lived, view-only ticket into the site’s room, so the view draws the tab again when it changes.",
+      "readOnly": true
+    }
+  ],
+  "next": "list_app_tools with tools: [names] for their input schemas, then read_with_app_tool (readOnly) or change_with_app_tool."
+}

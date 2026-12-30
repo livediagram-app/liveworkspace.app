@@ -296,7 +296,9 @@ export function PlanBoardHeader({
           chips
         ) : (
           <>
-            <span data-board-title className="contents">
+            {/* data-menu-name: the name that rides in the menu box in a band, which the band's room counts on
+                (canvas-layer-insets BandMemo). */}
+            <span data-board-title data-menu-name="" className="contents">
               <BoardTitle
                 title={setup.title}
                 editing={renaming}

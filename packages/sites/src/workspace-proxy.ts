@@ -7,7 +7,7 @@
 //
 // Kept dependency-free and Worker-safe (fetch, URL, Headers only): it runs inside each app's router.
 
-import { explorerUrl, PLATFORM_SITE, type AppName } from './index';
+import { EXPLORER_APPS_PARAM, explorerUrl, PLATFORM_SITE, type AppName } from './index';
 import { isPageLoad, unreachablePage } from './unreachable-page';
 import { sameSiteOrigin } from './www';
 
@@ -117,9 +117,13 @@ function pageLoadToWww(
 // An app's /explorer/… is no page of its own: EXPLORER_ROUTE below redirects it to the same place on liveworkspace.app
 // (liveworkspace/docs/specs/004-index/one-explorer.md "One Explorer, on liveworkspace.app").
 
-/** Where an app's own pages open the Explorer's Home: its path on the app's address, which the router redirects. */
-export function explorerHomeHref(_app: AppName): string {
-  return '/explorer/home';
+/** Where an app's own pages (its landing page, help and dashboard: the header's Explorer link, the footer's) open the
+ *  Explorer's Home: its path on the app's address, which the router redirects, with Which apps on the app
+ *  (`?apps=<app>`), so it starts filtered to it (owner, 2026-12-29, Work Tracker 2051). Only where it starts: the
+ *  person changes it as ever, and nothing keeps it. An editor's links name the app with `?from=` alone and start on
+ *  All Apps. */
+export function explorerHomeHref(app: AppName): string {
+  return `/explorer/home?${EXPLORER_APPS_PARAM}=${app}`;
 }
 
 // ---------- What is forwarded ---------------------------------------------------------------------------------------
