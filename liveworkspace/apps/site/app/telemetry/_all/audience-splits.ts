@@ -96,7 +96,8 @@ export function splitView(
     Math.max(0, total.before - known('before')),
   );
   return {
-    rows: missing.now > 0 || missing.before > 0 ? [...rows, missing] : rows,
+    // Only for the window itself: Not Known is never compared, so the span before alone would make a row of nothing.
+    rows: missing.now > 0 ? [...rows, missing] : rows,
     total,
     comparable: sum(before) >= total.before * COMPARABLE_FROM,
   };

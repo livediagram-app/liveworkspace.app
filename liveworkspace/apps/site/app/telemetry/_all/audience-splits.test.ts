@@ -75,6 +75,15 @@ describe('a split', () => {
     ]);
   });
 
+  it('has no Not Known row for the span before alone', () => {
+    const summary = summarise(
+      row(0, 'livediagram.app', 'Session·SignedUp', 2),
+      row(0, 'livediagram.app', 'Session·SignedUpWith·Email', 2),
+      row(1, 'livediagram.app', 'Session·SignedUp', 3),
+    );
+    expect(figures(view(summary, 'signUps')).map(([title]) => title)).not.toContain('Not Known');
+  });
+
   it('is all Not Known before counting began, and with an answer from before the splits', () => {
     const before = summarise(row(0, 'livediagram.app', 'Participant·Created', 7));
     expect(figures(view(before, 'newVisitors'))).toEqual([

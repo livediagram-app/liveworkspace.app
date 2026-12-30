@@ -209,7 +209,8 @@ function SplitTable({
                   return (
                     <tr key={r.kind}>
                       <th scope="row" className={`${TABLE_CELL} font-normal`}>
-                        <span className="flex items-center gap-2 text-left">
+                        {/* Balanced, so a phone never leaves "In" alone under "Already Signed". */}
+                        <span className="flex items-center gap-2 text-left text-balance">
                           <span
                             aria-hidden
                             className={`h-2.5 w-2.5 shrink-0 rounded-sm ${paint.className}`}
