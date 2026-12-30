@@ -66,6 +66,10 @@ the site has it, somewhere else.
   ends both move by the same amount: pinned to elements riding the same offset, or free ends the
   gesture shifted. The element's grips, which sit in the grips layer above every element, ride the
   same offset. A frame of a move then renders no element view at all, however many it moves.
+- **The handles never leave the element.** Everything the grips layer draws for one element (its
+  handles, and a free arrow's frame) is where the element is on every frame of a move, on a page
+  (whose elements are cut off at its edges, and whose grips are not) as on an open canvas, and
+  stays exactly there on release.
 - **Each element rides its own offset**, so a collaborator's drag and ours, moving different
   elements by different amounts at once, both ride.
 - **Only the arrows between the moved and the unmoved re-route**: an arrow with one end on a moved

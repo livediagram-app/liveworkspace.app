@@ -134,10 +134,13 @@ drags for collaborators.
   none of them; with no arrow left to re-route, no preview board is built. `affectedArrows` takes the ride
   (`riding`): when it carries every arrow on the board, no moved box asks the arrow grid.
 - `createRideWriter` (`@liveworkspace/workbench/lib/drag-ride-dom`, one per layer store, its root the element
-  plane's parent, set by the plane's ref, `attachPlane`): `apply(rides)` puts `style.translate = "<dx>px <dy>px"`
+  plane's `rideRootOf`, set by the plane's ref, `attachPlane`): `apply(rides)` puts `style.translate = "<dx>px <dy>px"`
   on every `[data-ride-id="<id>"]` node of each riding id and `''` on the nodes of ids no longer riding. Tagged
   nodes: `BoxedElementView`'s root, the arrow `<svg data-arrow-svg>`, `SelectionChromeLayer`'s portalled box
   (`data-grips-for`) and `ArrowGripsPortal`'s `<g>` (the workbench's grips layer). React never sets `translate`.
+- `rideRootOf(plane)` (`drag-ride-dom`) is the plane's nearest ancestor that also holds the grips layer
+  (`[data-selection-grips]`), or its parent when none does. It is found once, as the plane mounts, never on
+  a frame. A free arrow's frame (`FreeArrowSelection`) is tagged too (`data-ride-id`).
 - Ride planes (spec "A very large move rides as one layer"): with at least `RIDE_PLANE_MIN_NODES` rides, the
   writer also finds the `[data-ride-plane]` nodes under the root: the element plane (`data-ride-plane`,
   `absolute inset-0`, always: its parent's box) and the grips layer's two hosts. Per plane, the commonest offset,

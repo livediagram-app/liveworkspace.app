@@ -135,12 +135,15 @@ arrowLinks, stackedIds)` (on a board without arrows, which has no `elementIndex`
   (`stackedIds`) never ride. No riding box, no ride. A riding element gets no entry, and riding
   arrows are taken out of the affected arrows, so a ride frame notifies none of them.
 - `createRideWriter` (`@liveworkspace/workbench/lib/drag-ride-dom`, one per layer store, its root
-  the element plane's parent, set by the plane's ref, `attachPlane`): `apply(rides)` puts
+  the element plane's `rideRootOf`, set by the plane's ref, `attachPlane`): `apply(rides)` puts
   `style.translate = "<dx>px <dy>px"` on every `[data-ride-id="<id>"]` node of each riding id and
   `''` on the nodes of ids no longer riding. It queries the root once per set of riding ids (and
   again when a node it holds is disconnected, as when React replaced it), and writes a node only
   when its offset changed. Tagged nodes: `BoxedElementView`'s root, the arrow `<svg data-arrow-svg>`,
   `BoxGripsPortal`'s portalled box and `ArrowGripsPortal`'s `<g>`. React never sets `translate`.
+- `rideRootOf(plane)` (`drag-ride-dom`) is the plane's nearest ancestor that also holds the grips layer
+  (`[data-selection-grips]`), or its parent when none does. It is found once, as the plane mounts, never on
+  a frame.
 - Ride planes (spec "A very large move rides as one layer"): with at least `RIDE_PLANE_MIN_NODES`
   rides, the writer also finds the `[data-ride-plane]` nodes under the root and their children: the
   element plane (`data-ride-plane`, `absolute inset-0`, always: its parent's box), the grips layer's arrows `<g>`
