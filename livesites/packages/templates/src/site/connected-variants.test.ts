@@ -191,6 +191,8 @@ describe('the Connected gallery', () => {
           { id: 'description', label: 'Description', kind: 'longtext' },
           { id: 'f-price', label: 'Price', kind: 'currency' },
         ],
+        slots: { title: 'title', body: 'description', price: 'f-price' },
+        total: 1,
         columns: [{ status: 'mains', name: 'Mains' }],
         cards: [
           {

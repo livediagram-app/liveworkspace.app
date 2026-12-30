@@ -177,7 +177,12 @@ export const CONNECTED_LIBRARY_KINDS: readonly {
     app: 'livediagram',
     blurb: 'Diagrams drawn from your tabs',
   },
-  { kind: 'cards', label: 'Cards', app: 'liveplanner', blurb: 'A menu, stock or list from a plan' },
+  {
+    kind: 'cards',
+    label: 'Cards',
+    app: 'liveplanner',
+    blurb: 'A menu, team or events from a board or sheet',
+  },
   { kind: 'deck', label: 'Slides', app: 'livedocuments', blurb: 'A slideshow from a deck' },
   {
     kind: 'infographic',

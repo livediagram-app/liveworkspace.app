@@ -25,7 +25,15 @@ describe('readConnected', () => {
           itemId: 'plan_menu',
           sort: 'board',
           count: 0,
+          show: 'grid',
+        }),
+        section('m', 'cards', {
+          app: 'liveplanner',
+          itemId: 'plan_menu',
+          sort: 'board',
+          count: 0,
           show: 'menu',
+          slots: { title: 'title', price: 'f-price', badge: '', body: '' },
         }),
         section('d', 'deck', { app: 'livedocuments', itemId: 'deck_launch', show: 'grid' }),
         section('f', 'deck', { app: 'livedocuments', itemId: 'deck_launch', show: 'featured' }),
@@ -34,8 +42,69 @@ describe('readConnected', () => {
     );
     expect(read.problems).toEqual([]);
     expect(read.pictures).toContain('/api/images/fx_rye?p=plan_menu');
+    expect(read.warnings).toEqual([]);
+    // A Menu draws no picture, so none is in what is published.
+    expect(JSON.stringify(read.content.m)).not.toContain('/api/images/');
     expect(JSON.stringify(read.content.d)).not.toContain('notes');
     expect(JSON.stringify(read.content.f)).toContain('notes');
+  });
+
+  it("fetches a sheet's pictures from the web, and never as the publisher's own media", async () => {
+    const base = fixtureReader();
+    const own = '/api/images/private1';
+    const reader: ConnectedReader = {
+      ...base,
+      read: async (s) => {
+        const read = await base.read(s);
+        // A sheet's editor typed one of our own picture addresses, and it got this far.
+        if (read.kind === 'cards') read.cards[0]!.values['t-photo'] = own;
+        return read;
+      },
+    };
+    const team = section('t', 'cards', {
+      app: 'liveplanner',
+      itemId: 'plan_menu',
+      sheet: 'sheet_team',
+      sort: 'board',
+      count: 0,
+      show: 'grid',
+    });
+    const read = await readConnected(site(team), reader);
+    expect(read.pictures).toEqual([]);
+    expect(read.webPictures).toHaveLength(2);
+    expect(read.webPictures).not.toContain(own);
+    expect(read.webPictures.every((a) => a.startsWith('https://images.example.com/'))).toBe(true);
+  });
+
+  it('publishes with a part left empty by a deleted field, and says which', async () => {
+    const read = await readConnected(
+      site(
+        section('c', 'cards', {
+          app: 'liveplanner',
+          itemId: 'plan_menu',
+          sheet: 'sheet_menu',
+          sort: 'board',
+          count: 0,
+          show: 'menu',
+          slots: { title: 'm-dish', price: 'm-gone' },
+          where: 'm-away',
+          is: 'x',
+        }),
+      ),
+      fixtureReader(),
+    );
+    expect(read.problems).toEqual([]);
+    expect(read.warnings).toEqual([
+      {
+        code: 'connected_field_missing',
+        route: '/',
+        message:
+          'The Cards section on the home page has no Price, as the field chosen for it was deleted or changed, and shows no rows, as the column it is filtered by was deleted or hidden. Choose another in its settings.',
+        blocking: false,
+      },
+    ]);
+    // Nothing the filter kept back is shown in its place.
+    expect(JSON.stringify(read.content.c)).not.toContain('Harbour Crab');
   });
 
   it('names the kind of a section it could not read', async () => {

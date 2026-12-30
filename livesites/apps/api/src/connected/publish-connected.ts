@@ -13,8 +13,11 @@ import {
   CONNECTED_LIMITS,
   mapLimit,
   ReadFailure,
+  sheetPicture,
   type ConnectedContent,
+  type ConnectedCards,
   type ConnectedReader,
+  SLOT_LABEL,
 } from '@liveworkspace/connected-content';
 import { CONNECTED_KIND_WORDS } from '@livesites/site-build';
 import type { PublishProblem } from '@livesites/api-schema/publish';
@@ -32,7 +35,31 @@ export type ConnectedRead = {
   problems: PublishProblem[];
   /** The picture addresses the content draws: article covers, and the pictures in articles' and docs pages' writing. */
   pictures: string[];
+  /** A sheet's pictures, on the web: fetched as anyone could, never trusted as the person's own media. */
+  webPictures: string[];
+  /** What the person should know that doesn't stop the publish: a part left empty by a deleted field. */
+  warnings: PublishProblem[];
 };
+
+const LOST_WORDS = {
+  where: 'shows no rows, as the column it is filtered by was deleted or hidden',
+  groupBy: "isn't grouped, as the column it was grouped by was deleted or hidden",
+  sortBy: "is in the sheet's own order, as the column it was sorted by was deleted or hidden",
+} as const;
+
+/** What a Cards section lost since it was set up, in a sentence, or null (connected-content.md "Field mapping"). */
+function lostWords(read: ConnectedCards): string | null {
+  const parts = (read.missing ?? []).map((slot) => SLOT_LABEL[slot]);
+  const said = [
+    ...(parts.length
+      ? [
+          `has no ${new Intl.ListFormat('en-GB', { type: 'disjunction' }).format(parts)}, as the field chosen for ${parts.length === 1 ? 'it' : 'each'} was deleted or changed`,
+        ]
+      : []),
+    ...(read.lost ?? []).map((k) => LOST_WORDS[k]),
+  ];
+  return said.length ? said.join(', and ') : null;
+}
 
 export async function readConnected(
   site: Site,
@@ -41,8 +68,10 @@ export async function readConnected(
   const sections = publishedConnected(site);
   const content: Record<string, ConnectedContent> = {};
   const problems: PublishProblem[] = [];
+  const warnings: PublishProblem[] = [];
   const pictures = new Set<string>();
-  if (!sections.length) return { content, problems, pictures: [] };
+  const webPictures = new Set<string>();
+  if (!sections.length) return { content, problems, pictures: [], webPictures: [], warnings };
   const routeOf = new Map(site.pages.map((p) => [p.id, p.route] as const));
   await mapLimit(sections, CONNECTED_LIMITS.concurrency, async (section) => {
     const route = routeOf.get(section.pageId) ?? null;
@@ -87,7 +116,20 @@ export async function readConnected(
         );
         for (const c of read.cards)
           for (const [id, v] of Object.entries(c.values))
-            if (pictured.has(id) && typeof v === 'string' && v.startsWith('/api/images/')) add(v);
+            if (pictured.has(id) && typeof v === 'string') {
+              // A sheet's cell is typed by anyone who can edit it, so it never names one of our own pictures.
+              if (s.kind === 'cards' && s.sheet) {
+                if (sheetPicture(v)) webPictures.add(v);
+              } else if (v.startsWith('/api/images/')) add(v);
+            }
+        const lost = lostWords(read);
+        if (lost)
+          warnings.push({
+            code: 'connected_field_missing',
+            route,
+            message: `The ${CONNECTED_KIND_WORDS[section.kind]} section on ${where} ${lost}. Choose another in its settings.`,
+            blocking: false,
+          });
       }
     } catch (err) {
       stop(
@@ -97,5 +139,11 @@ export async function readConnected(
       );
     }
   });
-  return { content, problems, pictures: [...pictures] };
+  return {
+    content,
+    problems,
+    pictures: [...pictures],
+    webPictures: [...webPictures],
+    warnings,
+  };
 }

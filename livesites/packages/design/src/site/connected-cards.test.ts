@@ -1,6 +1,6 @@
-// A Cards section drawn (docs/specs/050-connected-content/connected-content.md "Cards"): every Show, the field
-// mapping with its Automatic picks and fallbacks, sort and count at draw time, done ticks, escaping and no script.
-import type { ConnectedCards } from '@liveworkspace/connected-content';
+// A Cards section drawn (docs/specs/050-connected-content/connected-content.md "Cards"): every Show, the slots
+// the read resolved, links, a sheet's rows, done ticks, escaping and no script.
+import { resolveSlots, type ConnectedCards } from '@liveworkspace/connected-content';
 import { describe, expect, it } from 'vitest';
 import {
   CARDS_SHOWS,
@@ -13,7 +13,7 @@ import {
 
 const PIC = '/api/images/img_tart?p=plan1';
 
-const menu: ConnectedCards = {
+const read: Omit<ConnectedCards, 'slots'> = {
   kind: 'cards',
   name: 'Spring Menu',
   fields: [
@@ -56,8 +56,23 @@ const menu: ConnectedCards = {
     },
     { id: 'c3', status: 'done', done: true, values: { title: 'Winter Stew', 'f-price': '£12.00' } },
   ],
+  total: 3,
   version: 'v',
 };
+/** The content as the read answers it for a source: its slots resolved. */
+const contentFor = (s: SectionSource): ConnectedCards => ({
+  ...read,
+  slots: s.kind === 'cards' ? resolveSlots(read.fields, s.slots, s.show).slots : {},
+});
+const menu = contentFor({
+  kind: 'cards',
+  app: 'liveplanner',
+  itemId: 'plan1',
+  name: '',
+  sort: 'board',
+  count: 0,
+  show: 'grid',
+});
 
 const source = (over: Partial<Extract<SectionSource, { kind: 'cards' }>> = {}): SectionSource => ({
   kind: 'cards',
@@ -70,7 +85,7 @@ const source = (over: Partial<Extract<SectionSource, { kind: 'cards' }>> = {}): 
   ...over,
 });
 
-function draw(s: SectionSource, content: ConnectedCards = menu, editor = false): string {
+function draw(s: SectionSource, content: ConnectedCards = contentFor(s), editor = false): string {
   const site: Site = {
     v: 1,
     settings: { name: 'Bistro' },
@@ -109,13 +124,28 @@ describe('Cards', () => {
     expect(html).toContain('2 March 2026');
   });
 
-  it('follows a chosen slot, None, and falls back to Automatic for a field that is gone', () => {
+  it('follows a chosen slot and None, and draws nothing for a field that is gone', () => {
     const chosen = draw(source({ slots: { badge: 'f-veg', price: '', subtitle: 'f-gone' } }));
     expect(chosen).toContain('>Vegetarian<');
     expect(chosen).not.toContain('£6.50');
-    expect(chosen).toContain('Stock: 12');
-    // A slot naming a field of the wrong kind is Automatic too.
-    expect(draw(source({ slots: { price: 'labels' } }))).toContain('£6.50');
+    expect(chosen).not.toContain('Stock: 12');
+  });
+
+  it('opens a card by its Link, a web address only, in every Show that has one', () => {
+    const withLink = (url: string, show: (typeof CARDS_SHOWS)[number]) => {
+      const content = {
+        ...contentFor(source({ show })),
+        fields: [...read.fields, { id: 'f-link', label: 'Page', kind: 'link' as const }],
+        cards: [{ ...read.cards[0]!, values: { ...read.cards[0]!.values, 'f-link': url } }],
+      };
+      content.slots = { ...content.slots, link: 'f-link' };
+      return draw(source({ show }), content);
+    };
+    for (const show of ['grid', 'list', 'menu', 'table', 'agenda'] as const) {
+      const html = withLink('https://book.example/a?b=1&c=2', show);
+      expect(html).toContain('href="https://book.example/a?b=1&amp;c=2" rel="noopener">Soup');
+      expect(withLink('javascript:alert(1)', show)).not.toContain('javascript:');
+    }
   });
 
   it('draws Menu grouped by column, with a dotted leader to each price, and leaves empty columns out', () => {
@@ -156,13 +186,10 @@ describe('Cards', () => {
     expect(html).toContain('datetime="2026-01-15"');
   });
 
-  it('sorts and counts at draw time', () => {
-    const byTitle = draw(source({ show: 'list', sort: 'title' }));
-    expect(byTitle.indexOf('Apple Tart')).toBeLessThan(byTitle.indexOf('Soup'));
-    const byDate = draw(source({ show: 'list', sort: 'date' }));
-    expect(byDate.indexOf('Apple Tart')).toBeLessThan(byDate.indexOf('Soup'));
-    const two = draw(source({ show: 'list', count: 2 }));
-    expect(two).not.toContain('Winter Stew');
+  it('draws the cards in the order the read gave them', () => {
+    const list = { ...menu, cards: [...menu.cards].reverse() };
+    const html = draw(source({ show: 'list' }), list);
+    expect(html.indexOf('Winter Stew')).toBeLessThan(html.indexOf('Soup'));
   });
 
   it('says so with no cards', () => {
@@ -176,5 +203,48 @@ describe('Cards', () => {
     });
     expect(parsed).toMatchObject({ board: 'b1', column: 'starters', hideDone: true, count: 100 });
     expect((parsed as { slots?: object }).slots).toEqual({ price: 'f-price', badge: '' });
+  });
+  it('parses a sheet with its own settings, bounded, and none of a board', () => {
+    const parsed = parseSource('cards', {
+      ...source({ show: 'checklist', board: 'b1', hideDone: true }),
+      sheet: 's1',
+      groupBy: 'c1',
+      where: 'c2',
+      is: `  ${'x'.repeat(120)}`,
+      sortBy: 'c3',
+      reverse: true,
+    });
+    expect(parsed).toEqual({
+      kind: 'cards',
+      app: 'liveplanner',
+      itemId: 'plan1',
+      name: 'Spring Menu',
+      sheet: 's1',
+      groupBy: 'c1',
+      where: 'c2',
+      is: 'x'.repeat(100),
+      sortBy: 'c3',
+      reverse: true,
+      sort: 'board',
+      count: 0,
+      show: 'list',
+    });
+    // A filter with nothing to match is no filter, and a bad id is dropped.
+    const loose = parseSource('cards', {
+      ...source(),
+      sheet: 's1',
+      where: 'c2',
+      is: ' ',
+      sortBy: '?',
+    });
+    expect(loose).not.toHaveProperty('where');
+    expect(loose).not.toHaveProperty('sortBy');
+    // A plan's cards never carry a sheet's settings.
+    expect(parseSource('cards', { ...source(), where: 'c2', is: 'x' })).not.toHaveProperty('where');
+  });
+
+  it('says a sheet has no rows to show', () => {
+    const s = source({ sheet: 's1' });
+    expect(draw(s, { ...menu, cards: [] })).toContain('Spring Menu has no rows to show.');
   });
 });

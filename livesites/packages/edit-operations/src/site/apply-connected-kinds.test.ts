@@ -50,6 +50,24 @@ describe('connecting the newer kinds', () => {
     expect(section.source).toMatchObject({ kind: 'cards', count: 12, sort: 'board', show: 'menu' });
   });
 
+  it('connects a sheet’s rows with its mapping, filter and order', () => {
+    const { tab, id } = withSection('cards.connected');
+    const source = {
+      itemId: 'plan_1',
+      name: 'Team',
+      sheet: 's1',
+      where: 'c3',
+      is: 'Yes',
+      sortBy: 'c1',
+      slots: { title: 'c1', picture: 'c2', price: '' },
+      show: 'grid',
+    };
+    const out = apply([{ op: 'connect', section: id, source }], tab);
+    if ('refusal' in out) throw new Error(out.refusal.message);
+    const section = (out.tab.site as Site).sections.find((s) => s.id === id)!;
+    expect(section.source).toMatchObject(source);
+  });
+
   it('refuses a diagram with no tab', () => {
     const { tab, id } = withSection('diagram.connected');
     const out = apply([{ op: 'connect', section: id, source: { itemId: 'd1', name: 'D' } }], tab);

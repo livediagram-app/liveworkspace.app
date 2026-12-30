@@ -379,7 +379,7 @@ export async function publishSite(
     });
 
   emit({ type: 'step', step: 'pictures', detail: 'Preparing pictures and fonts' });
-  const addresses = [...pictureAddresses(site), ...sources.pictures];
+  const addresses = [...pictureAddresses(site), ...sources.pictures, ...sources.webPictures];
   // A cover the person could read is the site's to publish, as the site's own placed pictures are.
   const coverIds = sources.pictures
     .map((a) => mediaIdOf(a, pc.ownOrigins))
@@ -455,7 +455,10 @@ export async function publishSite(
       { problems: blocking.map(problemOf) },
     );
   }
-  const warnings = result.problems.filter((p) => !p.blocking).map(problemOf);
+  const warnings = [
+    ...sources.warnings,
+    ...result.problems.filter((p) => !p.blocking).map(problemOf),
+  ];
   if (!fonts.reached)
     warnings.push({
       code: 'fonts_unreachable',

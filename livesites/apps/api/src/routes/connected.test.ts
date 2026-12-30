@@ -147,6 +147,38 @@ describe('/api/connected', () => {
     expect((await read({ kind: 'infographic', itemId: 'ig_year' })).kind).toBe('infographic');
   });
 
+  it('answers only the mapped fields, of cards and of a sheet', async () => {
+    const read = async (source: Record<string, unknown>) => {
+      const body = { source: { kind: 'cards', itemId: 'plan_menu', show: 'menu', ...source } };
+      return (await call('POST', '/api/connected/read', { body })).text();
+    };
+    const none = { badge: '', body: '', link: '' };
+    const cards = await read({ slots: { ...none, title: 'title', price: 'f-price' } });
+    expect(cards).toContain('Harbour Crab');
+    const rows = await read({
+      sheet: 'sheet_menu',
+      slots: { ...none, title: 'm-dish', price: 'm-price' },
+    });
+    expect(rows).toContain('Harbour Crab');
+    for (const text of [cards, rows]) {
+      expect(text).toContain('£9.50');
+      for (const secret of ['Lemon and dill', 'Dairy Free', '/api/images/', '£4.20', 'Cost to Us'])
+        expect(text).not.toContain(secret);
+      for (const person of ['Ada Moss', 'Sam Okafor', 'f-chef', 'assignee', 'createdBy', '@'])
+        expect(text).not.toContain(person);
+    }
+  });
+
+  it('lists the sheets with their columns and none of their values', async () => {
+    const text = await (await call('GET', '/api/connected/plan-cards?planId=plan_menu')).text();
+    const outline = JSON.parse(text) as {
+      sheets: { name: string; columns: { label: string }[] }[];
+    };
+    expect(outline.sheets.map((s) => s.name)).toEqual(['Menu', 'Team', "What's On"]);
+    expect(outline.sheets[1]!.columns.map((c) => c.label)).toEqual(['Name', 'Role', 'Photo']);
+    for (const value of ['Harbour Crab', 'Ada Moss', '£']) expect(text).not.toContain(value);
+  });
+
   it('serves a card picture only the plan cards show', async () => {
     const ok = await call('GET', '/api/connected/picture?plan=plan_menu&image=fx_rye');
     expect(ok.status).toBe(200);
@@ -198,7 +230,13 @@ describe('sourceOf', () => {
     expect(sourceOf({ kind: 'diagram', itemId: 'd', tabs: Array(13).fill('t') })).toBeNull();
     expect(
       sourceOf({ kind: 'cards', itemId: 'p', board: 'b', column: 'x'.repeat(101), hideDone: true }),
-    ).toEqual({ kind: 'cards', itemId: 'p', board: 'b', hideDone: true, name: '' });
+    ).toMatchObject({ kind: 'cards', itemId: 'p', board: 'b', hideDone: true, name: '' });
+    expect(sourceOf({ kind: 'cards', itemId: 'p', column: 'x'.repeat(101) })).not.toHaveProperty(
+      'column',
+    );
+    expect(
+      sourceOf({ kind: 'cards', itemId: 'p', sheet: 's', where: 'c', is: 'x', board: 'b' }),
+    ).toMatchObject({ sheet: 's', where: 'c', is: 'x' });
     expect(sourceOf({ kind: 'deck', itemId: 'k', show: 'featured' })).toEqual({
       kind: 'deck',
       itemId: 'k',
