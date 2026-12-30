@@ -6,7 +6,7 @@
 import type { ShareRestriction } from '@liveworkspace/workbench/lib/share-restriction';
 import type { CommunityShareInfo, LiveDoc, ShareRole } from '@livedesign/api-schema';
 import { DESIGN_FORMAT_HEADER, BUILD_ID_HEADER } from '@livedesign/api-schema';
-import { noteServerBuild, noteServerDesignFormat } from '../server-release';
+import { noteServerBuild, noteServerFormat } from '@liveworkspace/workbench/lib/server-release';
 import { stampTabKind, type Tab } from '@livedesign/design';
 import { readGuestToken } from '../guest-token';
 import { API_BASE } from '@liveworkspace/workbench/lib/api/base';
@@ -78,7 +78,7 @@ const core = createApiCore({
   // The server release signal rides every response: the format number and the live build id
   // (docs/specs/016-platform/new-version-prompt.md, docs/specs/016-platform/stale-builds.md).
   noteResponse: (res) => {
-    noteServerDesignFormat(res.headers?.get(DESIGN_FORMAT_HEADER));
+    noteServerFormat(res.headers?.get(DESIGN_FORMAT_HEADER));
     noteServerBuild(res.headers?.get(BUILD_ID_HEADER));
   },
   // A workbench session's request outside its allow-list is refused unsent; every response passes it.

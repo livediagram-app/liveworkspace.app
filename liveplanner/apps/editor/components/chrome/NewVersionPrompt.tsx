@@ -5,14 +5,18 @@
 // format number, its server release store and its build id.
 import { PROJECT_FORMAT } from '@liveplanner/api-schema';
 import { NewVersionPrompt as SharedNewVersionPrompt } from '@liveworkspace/workbench/components/chrome/NewVersionPrompt';
-import { EDITOR_BUILD_ID, serverProjectFormat, subscribeServerRelease } from '@/lib/server-release';
+import {
+  EDITOR_BUILD_ID,
+  serverFormat,
+  subscribeServerRelease,
+} from '@liveworkspace/workbench/lib/server-release';
 
 export function NewVersionPrompt(props: { hasUnsavedChanges: () => boolean; reload?: () => void }) {
   return (
     <SharedNewVersionPrompt
       product="liveplanner"
       editorFormat={PROJECT_FORMAT}
-      serverFormat={serverProjectFormat}
+      serverFormat={serverFormat}
       subscribe={subscribeServerRelease}
       buildMetaName="liveplanner-build"
       editorBuildId={EDITOR_BUILD_ID}

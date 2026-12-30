@@ -646,6 +646,17 @@ Each step is its own PR, and both products build and pass their tests after ever
      Right-to-left text over several lines is now painted a line at a time instead of with `plaintext`, so no long
      line in it is slow to type. Still per product: the label toolbars, the note editors' surfaces, and the text box's
      geometry (`lib/text-hug`).
+   - Twelfth slice, what the editors still copied without touching an element model. First, copies of modules the
+     workbench already had: the tour slot, the split's seam controls (`canFit` greys Fit Both Sides), the canvas gesture
+     store, drag geometry and gestures, the select handlers, the agent focus overlay, the image search pane and hook,
+     the palette's tool rows and drag ghost, the dialog flags, the share state (`confined` for a workbench frame) and
+     the signed guest id, each now imported or bound. Then the plumbing of all six editors, one copy each:
+     `lib/api/error-report` (`createErrorReport`), `lib/stale-html-guard`, `lib/server-release` (imported directly, its
+     names neutral: `noteServerFormat`), `lib/editor-timing` (`createEditorTiming`), `lib/offline/offline-ids`
+     (`createOfflineIds`), `lib/upload-image` (`createImageUpload`), `lib/import-images/browser`,
+     `hooks/persistence/useWorkbenchPairings`, `hooks/ui/useShortcutsEnabled`, `components/tour/ShowMe` and
+     `components/image-search/GalleryImageButton`. livehuddle keeps its floating toolbar (it steers clear of a fresh
+     duplicate) and its canvas theme context (its themes hold a floor the shared type does not).
 5. **`api-core`** out of the two `apps/api` Workers.
    - First slices, the plumbing every product's api, MCP and CLI had in its own copy, each one copy
      now with the product's own names handed in:

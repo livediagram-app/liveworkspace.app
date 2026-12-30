@@ -27,7 +27,7 @@ import { reloadAfterRevert } from '@liveworkspace/snapshots/client';
 import { isCollabKey } from '@liveworkspace/api-schema/collab-key';
 import { opForTheWire } from '@liveplanner/project';
 import { splitPresenceFrame } from '../agent-presence-rows';
-import { noteServerBuild, noteServerProjectFormat } from '../server-release';
+import { noteServerBuild, noteServerFormat } from '@liveworkspace/workbench/lib/server-release';
 import { startEditorTiming } from '../timing';
 import { wsUrl } from './core';
 import { debugLog } from '@liveworkspace/workbench/lib/debug-log';
@@ -324,7 +324,7 @@ export function connectRoom(
         }
         // The server release signal (docs/specs/016-platform/new-version-prompt.md, stale-builds.md).
         else if (msg.kind === 'format') {
-          noteServerProjectFormat(msg.format);
+          noteServerFormat(msg.format);
           noteServerBuild(msg.build);
         } else if (msg.kind === 'op') applyOp(msg.from, msg.op, msg.seq, msg.epoch);
         else if (msg.kind === 'grant-renew') {

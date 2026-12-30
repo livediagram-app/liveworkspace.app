@@ -25,7 +25,7 @@ import { isCollabKey } from '@liveworkspace/api-schema/collab-key';
 import { noteRoomTime, opForTheWire } from '@livehuddle/document';
 import { splitPresenceFrame } from '../agent-presence-rows';
 import { ensureCollabSecret } from '../local-identity';
-import { noteServerBuild, noteServerDocumentFormat } from '../server-release';
+import { noteServerBuild, noteServerFormat } from '@liveworkspace/workbench/lib/server-release';
 import { startEditorTiming } from '../timing';
 import { wsUrl } from './core';
 import { debugLog } from '@liveworkspace/workbench/lib/debug-log';
@@ -274,7 +274,7 @@ export function connectRoom(
         }
         // The server release signal (docs/specs/016-platform/new-version-prompt.md, stale-builds.md).
         else if (msg.kind === 'format') {
-          noteServerDocumentFormat(msg.format);
+          noteServerFormat(msg.format);
           noteServerBuild(msg.build);
           noteRoomTime(msg.now);
           leanAvatars = msg.leanAvatars === true;
