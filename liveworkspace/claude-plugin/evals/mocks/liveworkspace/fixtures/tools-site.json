@@ -50,7 +50,7 @@
     },
     {
       "name": "create_site",
-      "does": "Create a website.",
+      "does": "Create a website from a template, blank or from a description; a name alone is enough.",
       "readOnly": false
     },
     {

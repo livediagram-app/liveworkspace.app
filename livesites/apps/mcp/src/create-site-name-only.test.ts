@@ -42,7 +42,9 @@ describe('what the site tools say they need', () => {
     const { tools } = await client.listTools();
     const create = tools.find((t) => t.name === 'create_site')!;
     expect(create.inputSchema.required).toEqual(['name']);
-    expect(create.description).toContain('Only "name" is needed');
+    expect(create.description).toMatch(
+      /^Create a website from a template, blank or from a description; a name alone is enough\./,
+    );
     const change = JSON.stringify(tools.find((t) => t.name === 'change_site')!.inputSchema);
     expect(change).toContain('page? (needed on a site of several pages; not for header or footer)');
   });
