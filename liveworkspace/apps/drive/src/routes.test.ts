@@ -1,17 +1,27 @@
 // The Worker's routes (liveworkspace/docs/specs/005-drive/drive.md "The service"): who may call what, the 503 when not configured,
-// config's cheap answer, the state and consent round trip, Google's push, and the index's and accounts' calls, over
+// config's cheap answer, the state and consent round trip, the marks across a person's spaces, and the index's and
+// accounts' calls, over
 // the test harness's mirror standing in for the Durable Object.
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { exportJWK, generateKeyPair, SignJWT, type JWK } from 'jose';
 import { DRIVE_SCOPES } from '@liveworkspace/drive';
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
-import { channelToken } from './channel-token';
 import { DRIVE_PICTURE_RECHECKS_MAX } from './mirror/picture';
 import type { Env } from './env';
 import { handle } from './dispatch';
 import type { MirrorApi, RouteDeps } from './routes';
-import { GOOGLE_USER, harness, ORIGIN, PERSON, TOKEN_KEY, type Harness } from './test-support';
+import { spaceKey } from './mirror/team';
+import {
+  FOLDER,
+  GOOGLE_USER,
+  harness,
+  ORIGIN,
+  PERSON,
+  SPACE,
+  TOKEN_KEY,
+  type Harness,
+} from './test-support';
 
 const ACCOUNTS = 'https://accounts.test';
 const ISSUER = `${ACCOUNTS}/api/auth`;
@@ -56,34 +66,33 @@ const ENV = {
 
 let h: Harness;
 let deps: RouteDeps;
-let pending: Promise<unknown>[];
 let objectWakes: number;
 
-/** The harness's mirror as the routes see the object: every call a promise. */
-function asObject(): MirrorApi {
-  const m = h.mirror;
-  const wake = () => objectWakes++;
+/** A harness's mirror as the routes see the object: every call a promise. */
+function asObject(of: Harness = h): MirrorApi {
+  const m = () => {
+    objectWakes++;
+    return of.mirror;
+  };
   return {
-    isConnected: async (p) => (wake(), m.isConnected(p)),
-    connectGoogle: (p, code, uri) => (wake(), m.connect(p, code, uri)),
-    connection: async (p, i) => (wake(), m.connectionSummary(p, i)),
-    confirmSwitch: (p) => (wake(), m.confirmSwitch(p)),
-    cancelSwitch: (p) => (wake(), m.cancelSwitch(p)),
-    disconnect: (p) => (wake(), m.disconnect(p)),
-    signal: (p, c) => (wake(), m.signal(p, c)),
-    check: (p) => (wake(), m.check(p)),
-    marks: async (p) => (wake(), m.marks(p)),
-    pickerToken: (p) => (wake(), m.pickerToken(p)),
-    adopt: (p, f, i) => (wake(), m.adopt(p, f, i)),
-    open: (p, t) => (wake(), m.open(p, t)),
-    importFile: (p, t) => (wake(), m.importFile(p, t)),
-    connectTeam: (k, a, code, uri, f) => (wake(), m.connectTeam(k, a, code, uri, f)),
-    teamTakenBy: async (k, a) => (wake(), m.teamTakenBy(k, a)),
-    teamSummary: async (k, v, i) => (wake(), m.teamSummary(k, v, i)),
-    renameTeamFolder: (k, a, f) => (wake(), m.renameTeamFolder(k, a, f)),
-    disconnectTeam: (k, a) => (wake(), m.disconnectTeam(k, a)),
+    connectGoogle: (k, a, code, uri, f) => m().connect(k, a, code, uri, f),
+    takenBy: (k, a) => m().takenBy(k, a),
+    summary: (k, v, i) => m().summary(k, v, i),
+    memberSummary: (k, v, i) => m().memberSummary(k, v, i),
+    rename: (k, a, f) => m().rename(k, a, f),
+    pause: (k, a, p) => m().pause(k, a, p),
+    disconnect: (k, a) => m().disconnect(k, a),
+    leaving: (k, p, reason, a) => m().leaving(k, p, reason, a),
+    signal: (k, c) => m().signal(k, c),
+    check: (k) => m().check(k),
+    sync: (k, v, runs) => m().sync(k, v, runs),
+    open: (k, p, t) => m().open(k, p, t),
+    importFile: (k, p, t) => m().importFile(k, p, t),
   };
 }
+
+// A Connect for My Work, as its card sends it.
+const MINE = { teamId: SPACE, folderName: FOLDER };
 
 beforeEach(() => {
   vi.spyOn(console, 'info').mockImplementation(() => {});
@@ -94,14 +103,12 @@ beforeEach(() => {
     throw new Error(`unexpected fetch ${url}`);
   });
   h = harness();
-  pending = [];
   objectWakes = 0;
   const object = asObject();
   deps = {
     mirrors: () => object,
     index: h.index,
     now: h.clock.now,
-    waitUntil: (p) => pending.push(p),
   };
 });
 
@@ -149,21 +156,22 @@ describe('config', () => {
       const marks = await call('/api/drive/marks', { env, bearer: await token(PERSON) });
       expect(marks.status).toBe(503);
       expect(await marks.json()).toEqual({ error: 'drive_not_configured' });
-      // Google's notifications still get 200, so it never retries or backs off the address.
-      const push = await call('/api/drive/push', { env, method: 'POST' });
-      expect(push.status).toBe(200);
     }
   });
 
-  it('answers from the index’s flag, never waking the object, and connected false for a guest', async () => {
-    h.index.mirrored.add(PERSON);
-    const res = await call('/api/drive/config', { bearer: await token(PERSON) });
-    expect(res.headers.get('Cache-Control')).toBe('private, no-store');
-    expect(await res.json()).toEqual({
-      enabled: true,
-      connected: true,
-      clientId: 'client',
+  it('answers from the index’s flags for My Work and the token’s spaces, waking no object, and false for a guest', async () => {
+    h.index.flags.set('team_1', true);
+    const res = await call('/api/drive/config', {
+      bearer: await token(PERSON, { teams: [{ id: 'team_1', name: 'Acme', role: 'member' }] }),
     });
+    expect(res.headers.get('Cache-Control')).toBe('private, no-store');
+    expect(await res.json()).toEqual({ enabled: true, connected: true, clientId: 'client' });
+    // Not in that space, and My Work has none.
+    const alone = await call('/api/drive/config', { bearer: await token(PERSON) });
+    expect(await alone.json()).toMatchObject({ connected: false });
+    h.index.flags.set(SPACE, true);
+    const mine = await call('/api/drive/config', { bearer: await token(PERSON) });
+    expect(await mine.json()).toMatchObject({ connected: true });
     const guest = await call('/api/drive/config', {
       bearer: await token('guest_1', { kind: 'guest' }),
     });
@@ -171,17 +179,18 @@ describe('config', () => {
     expect(objectWakes).toBe(0);
   });
 
-  it('asks the object only when the index can’t say', async () => {
-    h.index.isMirrored = async () => null;
-    await call('/api/drive/config', { bearer: await token(PERSON) });
-    expect(objectWakes).toBe(1);
+  it('says connected when the index can’t say, so that the marks are asked', async () => {
+    h.index.flagsDown = true;
+    const res = await call('/api/drive/config', { bearer: await token(PERSON) });
+    expect(await res.json()).toMatchObject({ connected: true });
+    expect((await call('/api/drive/marks', { bearer: await token(PERSON) })).status).toBe(503);
   });
 });
 
 describe('who may call', () => {
   it('refuses a guest, a bad token and none with 401', async () => {
     for (const bearer of [await token('guest_1', { kind: 'guest' }), 'nonsense', undefined]) {
-      const res = await call('/api/drive/connection', { bearer });
+      const res = await call('/api/drive/marks', { bearer });
       expect(res.status).toBe(401);
       expect(await res.json()).toEqual({ error: 'unauthorised' });
     }
@@ -194,7 +203,7 @@ describe('who may call', () => {
     const huddle = 'https://livehuddle.app/api';
     const env = { ...ENV, INDEX_AUDIENCES: `${AUDIENCE},${huddle}` } as Env;
     const guest = await token('guest_1', { kind: 'guest' }, huddle);
-    for (const path of ['/api/drive/connection', '/api/drive/marks']) {
+    for (const path of [`/api/drive/team-connection?team=${SPACE}`, '/api/drive/marks']) {
       expect((await call(path, { bearer: guest, env })).status).toBe(401);
     }
     expect(
@@ -207,7 +216,7 @@ describe('who may call', () => {
       method: 'POST',
       bearer,
       env,
-      body: { returnTo: 'http://localhost:3500/explorer?settings=account:account' },
+      body: { ...MINE, returnTo: 'http://localhost:3500/explorer?tab=people' },
     });
     const { state } = (await res.json()) as { state: string };
     const connect = await call('/api/drive/connect', {
@@ -218,12 +227,15 @@ describe('who may call', () => {
     });
     expect(await connect.json()).toEqual({
       outcome: 'connected',
-      returnTo: 'http://localhost:3500/explorer?settings=account:account',
+      returnTo: 'http://localhost:3500/explorer?tab=people',
     });
   });
 
-  it('answers 404 for an unknown route or method', async () => {
+  it('answers 404 for an unknown route or method, the individual sync’s own among them', async () => {
     const bearer = await token(PERSON);
+    for (const gone of ['connection', 'account-switch', 'picker-token', 'adopt', 'push'])
+      for (const method of ['GET', 'POST', 'DELETE'])
+        expect((await call(`/api/drive/${gone}`, { method, bearer })).status, gone).toBe(404);
     expect((await call('/api/drive/nope', { bearer })).status).toBe(404);
     expect((await call('/api/drive/marks', { method: 'DELETE', bearer })).status).toBe(404);
     expect((await call('/api/drive/marks/x', { bearer })).status).toBe(404);
@@ -237,7 +249,7 @@ describe('connecting through the routes', () => {
     const res = await call('/api/drive/state', {
       method: 'POST',
       bearer,
-      body: { returnTo: 'http://localhost:3200/explorer?x=1' },
+      body: { ...MINE, returnTo: 'http://localhost:3200/explorer?x=1' },
     });
     const answer = (await res.json()) as { state: string; authUrl: string; redirectUri: string };
     expect(answer.redirectUri).toBe(`${ORIGIN}/drive/connected`);
@@ -256,35 +268,16 @@ describe('connecting through the routes', () => {
       outcome: 'connected',
       returnTo: 'http://localhost:3200/explorer?x=1',
     });
-    expect(h.index.mirrored.has(PERSON)).toBe(true);
-    const connection = await call('/api/drive/connection', { bearer });
+    expect(h.index.flags.get(SPACE)).toBe(true);
+    const connection = await call(`/api/drive/team-connection?team=${SPACE}`, { bearer });
     expect(await connection.json()).toMatchObject({ connected: true, status: 'ok' });
   });
 
-  // Work Tracker 1973: a person's own Cloud Sync is the same on every tier; only a team's mirror asks for one.
-  it('never asks a tier for a person’s own sync', async () => {
-    const standing = vi.spyOn(h.index, 'teamStanding');
-    const access = vi.spyOn(h.index, 'teamAccess');
+  it('connects no one without naming a space', async () => {
     const bearer = await token(PERSON);
-    const res = await call('/api/drive/state', {
-      method: 'POST',
-      bearer,
-      body: { returnTo: 'http://localhost:3200/explorer' },
-    });
-    const { state } = (await res.json()) as { state: string };
-    const connect = await call('/api/drive/connect', {
-      method: 'POST',
-      bearer,
-      body: { code: h.google.consent(GOOGLE_USER), state },
-    });
-    expect(connect.status).toBe(200);
-    await h.runDue();
-    expect(standing).not.toHaveBeenCalled();
-    expect(access).not.toHaveBeenCalled();
-    expect(await (await call('/api/drive/connection', { bearer })).json()).toMatchObject({
-      connected: true,
-      status: 'ok',
-    });
+    const state = await call('/api/drive/state', { method: 'POST', bearer, body: {} });
+    expect(state.status).toBe(400);
+    expect(objectWakes).toBe(0);
   });
 
   // Work Tracker 1776: Drive connects any Google account, whatever its email address, and that account never becomes
@@ -299,7 +292,7 @@ describe('connecting through the routes', () => {
       throw new Error(`unexpected fetch ${url}`);
     });
     const bearer = await token(PERSON, { email: 'ada@example.com' });
-    const res = await call('/api/drive/state', { method: 'POST', bearer, body: {} });
+    const res = await call('/api/drive/state', { method: 'POST', bearer, body: MINE });
     const { state, authUrl } = (await res.json()) as { state: string; authUrl: string };
     const scopes = new URL(authUrl).searchParams.get('scope')!.split(' ');
     expect(scopes).toEqual([...DRIVE_SCOPES]);
@@ -311,7 +304,7 @@ describe('connecting through the routes', () => {
       body: { code: h.google.consent('ada.personal@gmail.com'), state },
     });
     expect(await connect.json()).toMatchObject({ outcome: 'connected' });
-    const connection = await call('/api/drive/connection', { bearer });
+    const connection = await call(`/api/drive/team-connection?team=${SPACE}`, { bearer });
     expect(await connection.json()).toMatchObject({ connected: true, status: 'ok' });
     // Only the accounts Worker's signing keys were asked for: no account, link or session was touched.
     expect(fetched.every((url) => url === `${ISSUER}/jwks`)).toBe(true);
@@ -327,7 +320,7 @@ describe('connecting through the routes', () => {
     const res = await call('/api/drive/state', {
       method: 'POST',
       bearer: await token(PERSON),
-      body: { returnTo: 'https://evil.test/' },
+      body: { ...MINE, returnTo: 'https://evil.test/' },
     });
     const { state } = (await res.json()) as { state: string };
     const other = await call('/api/drive/connect', {
@@ -342,28 +335,12 @@ describe('connecting through the routes', () => {
       bearer: await token(PERSON),
       body: { code: h.google.consent(GOOGLE_USER), state },
     });
-    expect(await self.json()).toMatchObject({ returnTo: `${ORIGIN}/explorer` });
+    expect(await self.json()).toMatchObject({ returnTo: `${ORIGIN}/explorer/people?at=drive` });
   });
 
-  it('disconnects with DELETE /connection, and 404s an account switch that isn’t pending', async () => {
+  it('refuses a malformed open or import', async () => {
     const bearer = await token(PERSON);
-    await h.connect();
-    expect((await call('/api/drive/account-switch', { method: 'POST', bearer })).status).toBe(404);
-    expect((await call('/api/drive/connection', { method: 'DELETE', bearer })).status).toBe(204);
-    expect(h.index.mirrored.has(PERSON)).toBe(false);
-  });
-
-  it('refuses Check now and the Picker for someone not connected', async () => {
-    const bearer = await token(PERSON);
-    const check = await call('/api/drive/check', { method: 'POST', bearer });
-    expect(check.status).toBe(404);
-    expect(await check.json()).toEqual({ error: 'not_connected' });
-    expect((await call('/api/drive/picker-token', { method: 'POST', bearer })).status).toBe(404);
-  });
-
-  it('refuses a malformed open, import or adopt', async () => {
-    const bearer = await token(PERSON);
-    for (const route of ['open', 'import', 'adopt']) {
+    for (const route of ['open', 'import']) {
       const res = await call(`/api/drive/${route}`, {
         method: 'POST',
         bearer,
@@ -371,33 +348,6 @@ describe('connecting through the routes', () => {
       });
       expect(res.status).toBe(400);
     }
-  });
-});
-
-describe('Google’s push', () => {
-  it('signals the person its token names, ignores sync and strangers, and always answers 200', async () => {
-    await h.connect();
-    await h.runDue();
-    const token = await channelToken(TOKEN_KEY, PERSON);
-    const push = (headers: Record<string, string>) =>
-      call('/api/drive/push', { method: 'POST', headers });
-
-    expect(
-      (await push({ 'X-Goog-Resource-State': 'sync', 'X-Goog-Channel-Token': token })).status,
-    ).toBe(200);
-    expect(pending).toHaveLength(0);
-    expect(
-      (await push({ 'X-Goog-Resource-State': 'change', 'X-Goog-Channel-Token': 'user_ada.forged' }))
-        .status,
-    ).toBe(200);
-    expect(pending).toHaveLength(0);
-    const before = h.alarm.at;
-    expect(
-      (await push({ 'X-Goog-Resource-State': 'change', 'X-Goog-Channel-Token': token })).status,
-    ).toBe(200);
-    await Promise.all(pending);
-    expect(h.alarm.at).toBe(h.clock.now() + 30_000);
-    expect(h.alarm.at).not.toBe(before);
   });
 });
 
@@ -418,6 +368,67 @@ describe('open and import', () => {
       expect(res.status).toBe(502);
       expect(await res.json()).toEqual({ error: 'google_failed' });
     }
+  });
+
+  it('reads with the person’s own sync alone, asking each space they run in turn, and imports into their My Work', async () => {
+    const flow = h.index.addItem({ name: 'Flow' });
+    // team_1's sync is Bo's; team_2's is Ada's, in another Google account's Drive.
+    const others = { team_1: harness(), team_2: harness() };
+    const connect = async (id: 'team_1' | 'team_2', person: string, user: string) => {
+      const of = others[id];
+      of.index.admins.set(id, new Set([person]));
+      const admin = { id: person, name: person };
+      const code = of.google.consent(user);
+      await of.mirror.connect(spaceKey(id), admin, code, `${ORIGIN}/drive/connected`, 'F');
+      h.index.flags.set(id, true);
+    };
+    await connect('team_1', 'user_bo', GOOGLE_USER);
+    await connect('team_2', PERSON, 'ada-work');
+    await h.connect();
+    await h.runDue();
+    const objects: Record<string, MirrorApi> = {
+      [SPACE]: asObject(),
+      team_1: asObject(others.team_1),
+      team_2: asObject(others.team_2),
+    };
+    deps = { ...deps, mirrors: (space) => objects[space]! };
+    const bearer = await token(PERSON, {
+      teams: ['team_1', 'team_2'].map((id) => ({ id, name: id, role: 'admin' })),
+    });
+    const post = async (route: string, fileId: string) =>
+      (await call(`/api/drive/${route}`, { method: 'POST', bearer, body: { fileId } })).json();
+    expect(await post('open', h.fileOf(flow.id)!.id)).toMatchObject({
+      action: 'open',
+      itemId: flow.id,
+    });
+    const copy = h.google.userCopy(h.fileOf(flow.id)!.id, { visibleToApp: true });
+    expect(await post('open', copy)).toMatchObject({ action: 'import', reason: 'copy' });
+    expect(await post('import', copy)).toMatchObject({ app: 'livediagram' });
+    expect(h.doors.imports[0]!.owner).toBe(PERSON);
+    // Only in the other account's Drive: the sync that reaches it answers.
+    const make = () =>
+      others.team_2.google.otherUserFile({
+        owner: 'ada-work',
+        name: 'Notes.livediagram',
+        mimeType: 'application/vnd.livediagram+json',
+        content: '{"kind":"livediagram.document"}',
+        appProperties: {},
+      });
+    // Each fake Google counts its own ids: one the first has no file by.
+    let theirs = make();
+    while (h.google.get(theirs)) theirs = make();
+    expect(await post('open', theirs)).toMatchObject({ action: 'import', reason: 'shared' });
+    expect(await post('import', theirs)).toMatchObject({ app: 'livediagram' });
+    expect(await post('open', 'nowhere')).toEqual({ action: 'allow_access' });
+    expect(await post('import', 'nowhere')).toEqual({ error: 'not_found' });
+    // Without a sync of their own there is nothing to read it with, whoever else's reaches it.
+    h.index.flags.clear();
+    h.index.flags.set('team_1', true);
+    expect(await post('open', h.fileOf(flow.id)!.id)).toEqual({ action: 'allow_access' });
+    expect(await post('import', copy)).toEqual({ error: 'not_connected' });
+    h.index.flagsDown = true;
+    expect(await post('open', copy)).toEqual({ error: 'team_unavailable' });
+    expect(await post('import', copy)).toEqual({ error: 'team_unavailable' });
   });
 
   it('answers 413 file_too_large for a file bigger than an import takes', async () => {
@@ -444,12 +455,12 @@ describe('the index’s and accounts’ calls', () => {
   it('takes the index’s signal with its key only', async () => {
     await h.connect();
     await h.runDue();
-    const body = { personId: PERSON, at: h.clock.now() };
+    const body = { teamId: SPACE, at: h.clock.now() };
     expect(
       (await call('/app/changes', { method: 'POST', body, bearer: 'accounts-key' })).status,
     ).toBe(401);
     expect(
-      (await call('/app/changes', { method: 'POST', body: { personId: 1 }, bearer: 'index-key' }))
+      (await call('/app/changes', { method: 'POST', body: { teamId: 1 }, bearer: 'index-key' }))
         .status,
     ).toBe(400);
     expect((await call('/app/changes', { method: 'POST', body, bearer: 'index-key' })).status).toBe(
@@ -466,7 +477,7 @@ describe('the index’s and accounts’ calls', () => {
     const signal = (extra: Record<string, unknown>) =>
       call('/app/changes', {
         method: 'POST',
-        body: { personId: PERSON, at: h.clock.now(), ...extra },
+        body: { teamId: SPACE, at: h.clock.now(), ...extra },
         bearer: 'index-key',
       });
     expect((await signal({ itemIds: ['item1', 7, '../x', 'item2'] })).status).toBe(204);
@@ -484,25 +495,57 @@ describe('the index’s and accounts’ calls', () => {
     expect(h.alarm.at).toBe(h.clock.now() + 30_000);
   });
 
+  const leaving = (body: unknown, bearer = 'accounts-key', env = ENV, person = PERSON) =>
+    call(`/app/people/${person}/leaving`, { method: 'POST', body, bearer, env });
+  const LEFT = { spaces: [SPACE], reason: 'left', actorId: 'user_bo' };
+
   it('takes the new key beside the old while a rotation runs, and neither alone once dropped', async () => {
-    const path = `/app/people/${PERSON}`;
     const rotating = { ...ENV, DRIVE_KEY_ACCOUNTS_NEXT: 'accounts-key-next' } as unknown as Env;
     for (const bearer of ['accounts-key', 'accounts-key-next'])
-      expect((await call(path, { method: 'DELETE', bearer, env: rotating })).status).toBe(404);
+      expect((await leaving(LEFT, bearer, rotating)).status).toBe(200);
     const promoted = { ...ENV, DRIVE_KEY_ACCOUNTS: 'accounts-key-next' } as unknown as Env;
-    expect(
-      (await call(path, { method: 'DELETE', bearer: 'accounts-key', env: promoted })).status,
-    ).toBe(401);
+    expect((await leaving(LEFT, 'accounts-key', promoted)).status).toBe(401);
+    expect((await leaving(LEFT, 'index-key')).status).toBe(401);
   });
 
-  it('forgets a deleted account with accounts’ key, 404 when it never connected', async () => {
-    const path = `/app/people/${PERSON}`;
-    expect((await call(path, { method: 'DELETE', bearer: 'index-key' })).status).toBe(401);
-    expect((await call(path, { method: 'DELETE', bearer: 'accounts-key' })).status).toBe(404);
+  it('stops the syncs a person who is leaving connected, saying which, before it answers', async () => {
+    expect(await (await leaving(LEFT)).json()).toEqual({ stopped: [] });
     await h.connect();
-    expect((await call(path, { method: 'DELETE', bearer: 'accounts-key' })).status).toBe(204);
+    const other = asObject();
+    deps = {
+      ...deps,
+      mirrors: (space) => (space === SPACE ? other : { ...other, leaving: async () => null }),
+    };
+    const res = await leaving({ ...LEFT, spaces: [SPACE, 'team_1', SPACE], reason: 'closed' });
+    expect(await res.json()).toEqual({ stopped: [{ space: SPACE, folderName: FOLDER }] });
     expect(h.store.connection()).toBeNull();
     expect(h.google.requests.some((r) => r.path === '/revoke')).toBe(true);
+  });
+
+  it('fails whole when one space’s object can’t be reached, so accounts keeps them and asks again', async () => {
+    vi.spyOn(console, 'error').mockImplementation(() => {});
+    const object = asObject();
+    const down = async () => Promise.reject(Object.assign(new Error('reset'), { retryable: true }));
+    deps = {
+      ...deps,
+      mirrors: (space) => (space === 'team_1' ? { ...object, leaving: down } : object),
+    };
+    expect((await leaving({ ...LEFT, spaces: [SPACE, 'team_1'] })).status).toBe(503);
+  });
+
+  it('refuses a malformed leaving', async () => {
+    for (const body of [
+      { ...LEFT, spaces: 'team_1' },
+      { ...LEFT, spaces: ['a:b'] },
+      { ...LEFT, spaces: Array.from({ length: 101 }, (_, i) => `team_${i}`) },
+      { ...LEFT, reason: 'bored' },
+      { ...LEFT, actorId: 7 },
+      {},
+    ])
+      expect((await leaving(body)).status).toBe(400);
+    expect((await leaving(LEFT, 'accounts-key', ENV, 'guest_1')).status).toBe(400);
+    const off = { ...ENV, GOOGLE_CLIENT_ID: '' } as Env;
+    expect((await leaving(LEFT, 'accounts-key', off)).status).toBe(503);
   });
 });
 
@@ -541,124 +584,69 @@ describe('when the mirror is unavailable', () => {
     const object = asObject();
     deps = {
       ...deps,
-      mirrors: () => ({ ...object, disconnect: async () => Promise.reject(outage()) }),
+      mirrors: () => ({ ...object, leaving: async () => Promise.reject(outage()) }),
     };
 
-    const res = await call('/app/people/user_secret_7', {
-      method: 'DELETE',
+    const res = await call('/app/people/user_secret_7/leaving', {
+      method: 'POST',
       bearer: 'accounts-key',
+      body: { spaces: [SPACE], reason: 'left', actorId: 'user_secret_7' },
     });
 
     expect(res.status).toBe(503);
     expect(error).toHaveBeenCalledWith(
-      '[durable-object] unavailable route=Delete.Drive.App.People',
+      '[durable-object] unavailable route=Post.Drive.App.People.Leaving',
       expect.any(Error),
     );
     for (const [line] of error.mock.calls) expect(String(line)).not.toContain('user_secret_7');
   });
 });
 
-// My Work's plan at the routes (drive.md "Pro").
-describe('My Work’s plan', () => {
-  const post = async (path: string, body?: unknown) =>
-    call(path, { method: 'POST', bearer: await token(PERSON), body });
-  const connection = async () =>
-    (await call('/api/drive/connection', { bearer: await token(PERSON) })).json();
-
-  async function signedState() {
-    return ((await (await post('/api/drive/state', {})).json()) as { state: string }).state;
-  }
-
-  async function connect(user = GOOGLE_USER) {
-    const state = await signedState();
-    return post('/api/drive/connect', { code: h.google.consent(user), state });
-  }
-
-  it('refuses a connect on Free 403 needs_pro, up front and at connect, and never reaches Google', async () => {
-    h.index.included.set(PERSON, false);
-    const refused = await post('/api/drive/state', {});
-    expect(refused.status).toBe(403);
-    expect(await refused.json()).toEqual({ error: 'needs_pro' });
-    expect(objectWakes).toBe(0);
-    // A state signed on Pro, then a downgrade before the code came back.
-    h.index.included.set(PERSON, true);
-    const state = await signedState();
-    h.index.included.set(PERSON, false);
-    const googleBefore = h.google.requests.length;
-    const res = await post('/api/drive/connect', { code: h.google.consent(GOOGLE_USER), state });
-    expect(res.status).toBe(403);
-    expect(await res.json()).toEqual({ error: 'needs_pro' });
-    expect(h.google.requests.length).toBe(googleBefore);
-    expect(h.store.connection()).toBeNull();
-    expect(await connection()).toEqual({ connected: false, included: false });
-  });
-
-  it('connects on Pro', async () => {
-    h.index.included.set(PERSON, true);
-    expect(await (await connect()).json()).toMatchObject({ outcome: 'connected' });
-    expect(await connection()).toMatchObject({ connected: true, included: true, reason: null });
-  });
-
-  it('answers a connect 503 plan_unavailable while the tier can’t be learnt', async () => {
-    const state = await signedState();
-    h.index.included.set(PERSON, null);
-    for (const res of [
-      await post('/api/drive/state', {}),
-      await post('/api/drive/connect', { code: h.google.consent(GOOGLE_USER), state }),
-    ]) {
-      expect(res.status).toBe(503);
-      expect(await res.json()).toEqual({ error: 'plan_unavailable' });
-    }
-    expect(h.store.connection()).toBeNull();
-  });
-
-  it('shows a downgraded mirror paused at once, keeps it so on Check now, and resumes on Pro', async () => {
-    await connect();
+// What the Explorer reads across a person's spaces (drive.md "The Explorer shows each item's sync").
+describe('the marks', () => {
+  it('answers each space with a sync: whose Drive to all in it, and the items’ marks to those who run it', async () => {
+    const item = h.index.addItem({ name: 'Flow' });
+    await h.connect();
     await h.runDue();
-    h.index.included.set(PERSON, false);
-    expect(await connection()).toMatchObject({ connected: true, included: false, reason: 'plan' });
-    const googleBefore = h.google.requests.length;
-    h.clock.advance(60_000);
-    expect(await (await post('/api/drive/check')).json()).toMatchObject({
-      included: false,
-      reason: 'plan',
+    const team = harness();
+    team.index.admins.set('team_1', new Set(['user_bo']));
+    const bo = { id: 'user_bo', name: 'Bo Chen' };
+    const code = team.google.consent('bo-google');
+    await team.mirror.connect(spaceKey('team_1'), bo, code, `${ORIGIN}/drive/connected`, 'Acme');
+    h.index.flags.set('team_1', true);
+    // Flagged, but disconnected since: left out.
+    h.index.flags.set('team_2', true);
+    const objects: Record<string, MirrorApi> = {
+      [SPACE]: asObject(),
+      team_1: asObject(team),
+      team_2: asObject(harness()),
+    };
+    deps = { ...deps, mirrors: (space) => objects[space]! };
+    const teams = [
+      { id: 'team_1', name: 'Acme', role: 'member' },
+      { id: 'team_2', name: 'Two', role: 'admin' },
+      { id: 'team_3', name: 'Three', role: 'admin' },
+    ];
+    const res = await call('/api/drive/marks', { bearer: await token(PERSON, { teams }) });
+    const { spaces } = (await res.json()) as { spaces: { space: string; admin: unknown }[] };
+    expect(spaces.map((s) => s.space)).toEqual([SPACE, 'team_1']);
+    expect(spaces[0]).toMatchObject({
+      connectedBy: { name: 'Ada Lovelace', you: true },
+      paused: false,
+      admin: { status: 'ok', reason: null, marks: [{ id: item.id, state: 'synced' }] },
     });
-    await h.runDue();
-    expect(h.google.requests.length).toBe(googleBefore);
-    const adopt = await post('/api/drive/adopt', { folderId: 'folder_x' });
-    expect(adopt.status).toBe(403);
-    expect(await adopt.json()).toEqual({ error: 'needs_pro' });
-    h.index.included.set(PERSON, true);
-    await post('/api/drive/check');
-    await h.runDue();
-    expect(h.store.connection()!.pausedReason).toBeNull();
-    expect(h.google.requests.length).toBeGreaterThan(googleBefore);
-  });
-
-  it('refuses to finish a switch of Google account on Free, keeping the account connected', async () => {
-    await connect();
-    expect(await (await connect('ada-other')).json()).toMatchObject({ outcome: 'switch_pending' });
-    h.index.included.set(PERSON, false);
-    const account = h.store.connection()!.googleAccount;
-    expect((await post('/api/drive/account-switch')).status).toBe(403);
-    expect(h.store.connection()!.googleAccount).toBe(account);
-  });
-
-  it('is asked of My Work alone: a team on Pro doesn’t carry it, nor My Work a team', async () => {
-    h.index.admins.set('team_1', new Set([PERSON]));
-    h.index.included.set(PERSON, false);
-    const team = { teamId: 'team_1', folderName: 'Acme' };
-    expect((await post('/api/drive/state', team)).status).toBe(200);
-    h.index.included.set(PERSON, true);
-    h.index.included.set('team_1', false);
-    const refused = await post('/api/drive/state', team);
-    expect(await refused.json()).toEqual({ error: 'team_needs_pro' });
+    expect(spaces[1]).toEqual({
+      space: 'team_1',
+      connectedBy: { name: 'Bo Chen', you: false },
+      paused: false,
+      admin: null,
+    });
   });
 });
 
-// A team's mirror through the routes (drive.md "A team's mirror", "The service's routes for a team"): who runs the team
-// is accounts' answer now, never the token; one connection per team, refused before the second admin leaves.
-describe('a team’s routes', () => {
+// One space's sync through the routes (drive.md "Who and what", "The service"): who runs the space is accounts' answer now,
+// never the token; one connection per space, refused before the second admin leaves.
+describe('a space’s routes', () => {
   const TEAM = 'team_1';
   const ADMIN = 'user_admin';
   const OTHER_ADMIN = 'user_admin2';
@@ -668,6 +656,7 @@ describe('a team’s routes', () => {
 
   beforeEach(() => {
     h.index.admins.set(TEAM, new Set([ADMIN, OTHER_ADMIN, ORG_ADMIN]));
+    h.index.members.set(TEAM, new Set([MEMBER]));
     h.index.names.set(ADMIN, 'Ada Admin');
     h.index.names.set(ORG_ADMIN, 'Olu Owner');
   });
@@ -712,42 +701,69 @@ describe('a team’s routes', () => {
         connectedByName: person === ADMIN ? 'Ada Admin' : 'Olu Owner',
         folderName: 'Acme',
       });
-      expect(h.index.teamAudit).toEqual([
-        { teamId: TEAM, change: 'connected', actorId: person, folderName: 'Acme' },
+      expect(h.index.audit).toEqual([
+        { space: TEAM, change: 'connected', actorId: person, folderName: 'Acme' },
       ]);
-      // A person's own flag is never set by a team's connect.
-      expect(h.index.mirrored.size).toBe(0);
     }
   });
 
-  it('mirrors nobody’s My Work as a team’s, whoever runs it', async () => {
-    const bearer = await token(MEMBER);
+  it('takes someone’s My Work as any space: its owner and an admin of it alike', async () => {
     const shared = 'my_user_ada';
-    for (const [path, init] of [
-      ['/api/drive/state', { method: 'POST', body: { teamId: shared, folderName: 'Hers' } }],
-      [`/api/drive/team-connection?team=${shared}`, { method: 'GET' }],
-      ['/api/drive/check', { method: 'POST', body: { teamId: shared } }],
-    ] as const) {
-      const res = await call(path, { ...init, bearer });
-      expect(res.status, path).toBe(400);
+    h.index.admins.get(shared)!.add(OTHER_ADMIN);
+    for (const person of [PERSON, OTHER_ADMIN]) {
+      const bearer = await token(person);
+      const body = { teamId: shared, folderName: 'Hers' };
+      expect((await call('/api/drive/state', { method: 'POST', bearer, body })).status).toBe(200);
     }
   });
 
-  it('refuses a member with 403 at every route, and wakes no object', async () => {
-    const bearer = await token(MEMBER);
+  it('refuses a member with 403 at every route but the read, and someone outside at that too; wakes no object', async () => {
     const routes: [string, { method: string; body?: unknown }][] = [
       ['/api/drive/state', { method: 'POST', body: { teamId: TEAM, folderName: 'Acme' } }],
-      [`/api/drive/team-connection?team=${TEAM}`, { method: 'GET' }],
       ['/api/drive/team-connection', { method: 'PATCH', body: { teamId: TEAM, folderName: 'X' } }],
       [`/api/drive/team-connection?team=${TEAM}`, { method: 'DELETE' }],
       ['/api/drive/check', { method: 'POST', body: { teamId: TEAM } }],
+      ['/api/drive/pause', { method: 'POST', body: { teamId: TEAM, paused: true } }],
     ];
-    for (const [path, init] of routes) {
-      const res = await call(path, { ...init, bearer });
-      expect(res.status).toBe(403);
-      expect(await res.json()).toEqual({ error: 'not_team_admin' });
+    const read = [`/api/drive/team-connection?team=${TEAM}`, { method: 'GET' }] as const;
+    for (const [person, asked] of [
+      [MEMBER, routes],
+      ['user_left', [...routes, read]],
+    ] as const) {
+      const bearer = await token(person);
+      for (const [path, init] of asked) {
+        const res = await call(path, { ...init, bearer });
+        expect(res.status, `${person} ${path}`).toBe(403);
+        expect(await res.json()).toEqual({ error: 'not_team_admin' });
+      }
     }
     expect(objectWakes).toBe(0);
+  });
+
+  it('tells a member that there is one, whose Drive it is and whether it is paused, and nothing more', async () => {
+    const read = async () =>
+      (
+        await call(`/api/drive/team-connection?team=${TEAM}`, { bearer: await token(MEMBER) })
+      ).json();
+    expect(await read()).toEqual({ view: 'member', connected: false });
+    await connectTeam(ADMIN);
+    await h.runDue();
+    const on = { view: 'member', connected: true, connectedBy: { name: 'Ada Admin', you: false } };
+    expect(await read()).toEqual({ ...on, paused: false });
+    h.index.included.set(TEAM, false);
+    expect(await read()).toEqual({ ...on, paused: true });
+  });
+
+  it('pauses and resumes for any admin, and answers the connection', async () => {
+    const bearer = await token(OTHER_ADMIN);
+    const pause = (paused: unknown, teamId: unknown = TEAM) =>
+      call('/api/drive/pause', { method: 'POST', bearer, body: { teamId, paused } });
+    expect((await pause(true)).status).toBe(404);
+    await connectTeam(ADMIN);
+    expect(await (await pause(true)).json()).toMatchObject({ connected: true, reason: 'admin' });
+    expect(await (await pause(false)).json()).toMatchObject({ connected: true, reason: null });
+    expect((await pause('yes')).status).toBe(400);
+    expect((await pause(true, 'a:b')).status).toBe(400);
   });
 
   it('refuses a guest, an API caller with no account, and no token with 401', async () => {
@@ -889,7 +905,7 @@ describe('a team’s routes', () => {
       }),
     ]);
     expect([ra.status, rb.status].sort()).toEqual([200, 409]);
-    expect(h.index.teamAudit.filter((x) => x.change === 'connected')).toHaveLength(1);
+    expect(h.index.audit.filter((x) => x.change === 'connected')).toHaveLength(1);
   });
 
   it('answers a bad team id, folder name or state shape with 400', async () => {
@@ -936,7 +952,7 @@ describe('a team’s routes', () => {
       body: { teamId: TEAM, folderName: ' Acme Drive ' },
     });
     expect(await renamed.json()).toMatchObject({ rootFolderName: 'Acme Drive' });
-    expect(h.index.teamAudit.at(-1)).toMatchObject({
+    expect(h.index.audit.at(-1)).toMatchObject({
       change: 'renamed',
       actorId: OTHER_ADMIN,
       from: 'Acme',
@@ -954,7 +970,7 @@ describe('a team’s routes', () => {
       bearer,
     });
     expect(gone.status).toBe(204);
-    expect(h.index.teamAudit.at(-1)).toMatchObject({
+    expect(h.index.audit.at(-1)).toMatchObject({
       change: 'disconnected',
       actorId: OTHER_ADMIN,
     });
@@ -984,7 +1000,7 @@ describe('a team’s routes', () => {
     expect(failed.status).toBe(502);
   });
 
-  it('answers a consent with no refresh token, and a code Google refuses, as personal connects do', async () => {
+  it('answers a consent with no refresh token, and a code Google refuses, storing nothing', async () => {
     h.google.omitRefreshToken = true;
     expect(await (await connectTeam(ADMIN)).json()).toMatchObject({ outcome: 'no_refresh_token' });
     h.google.omitRefreshToken = false;

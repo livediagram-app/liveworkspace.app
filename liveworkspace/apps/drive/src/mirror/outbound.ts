@@ -45,8 +45,6 @@ function rowFromFile(
   return {
     mirroredUpdatedAt: null,
     contentWrittenAt: null,
-    notice: null,
-    noticeParentId: null,
     ...base,
     driveFileId: file.id,
     ...fileState(file),
@@ -83,7 +81,7 @@ async function createItemFile(
   item: MirrorItem,
   previous?: DriveRow,
 ): Promise<boolean> {
-  const parentId = expectedItemParent(state.snapshot, item, previous);
+  const parentId = expectedItemParent(state.snapshot, item);
   if (parentId === null) {
     driveLog('deferred', { id: item.id, reason: 'parent-not-mirrored' });
     return false;
@@ -117,8 +115,6 @@ async function createItemFile(
         app: item.app,
         mirroredUpdatedAt: content.updatedAt,
         contentWrittenAt: deps.now(),
-        notice: previous?.notice ?? null,
-        noticeParentId: previous?.noticeParentId ?? null,
       },
       file,
       item.name,
@@ -133,7 +129,7 @@ async function runOp(state: PassState, op: OutboundOp): Promise<boolean> {
   const { drive } = state.rt;
   switch (op.op) {
     case 'create-folder': {
-      const parentId = expectedFolderParent(snap, op.folder, undefined);
+      const parentId = expectedFolderParent(snap, op.folder);
       if (parentId === null) return false;
       const file = await drive.createFolder({
         name: op.folder.name,
@@ -148,7 +144,7 @@ async function runOp(state: PassState, op: OutboundOp): Promise<boolean> {
     }
     case 'update-folder': {
       const row = snap.rows.get(rowKey('folder', op.folder.id)) ?? op.row;
-      const parentId = expectedFolderParent(snap, op.folder, row);
+      const parentId = expectedFolderParent(snap, op.folder);
       const move = op.move && parentId !== null && parentId !== row.parentId;
       // A move into a folder this pass was to create, which it couldn't: nothing to write.
       if (!op.rename && !move && !op.untrash) return false;
@@ -160,20 +156,14 @@ async function runOp(state: PassState, op: OutboundOp): Promise<boolean> {
         ...(op.untrash ? { trashed: false } : {}),
       });
       driveLog('outbound', { op: 'update-folder', id: op.folder.id });
-      state.record(
-        rowFromFile(
-          { ...row, ...(move ? { notice: null, noticeParentId: null } : {}) },
-          file,
-          op.folder.name,
-        ),
-      );
+      state.record(rowFromFile(row, file, op.folder.name));
       return true;
     }
     case 'create-file':
       return createItemFile(state, op.item);
     case 'update-file': {
       const row = snap.rows.get(rowKey('item', op.item.id)) ?? op.row;
-      const parentId = expectedItemParent(snap, op.item, row);
+      const parentId = expectedItemParent(snap, op.item);
       const move = op.move && parentId !== null && parentId !== row.parentId;
       const content = op.content ? await contentFor(state, op.item) : null;
       if (!op.rename && !move && !op.untrash && !content) return false;
@@ -206,7 +196,6 @@ async function runOp(state: PassState, op: OutboundOp): Promise<boolean> {
               ...(content
                 ? { mirroredUpdatedAt: content.updatedAt, contentWrittenAt: state.rt.deps.now() }
                 : {}),
-              ...(move ? { notice: null, noticeParentId: null } : {}),
             },
             file,
             op.item.name,
@@ -264,6 +253,8 @@ export async function runOutbound(
     if (written >= budget || !state.rt.meter.afford(OUTBOUND_OP_COST))
       return { written, more: true };
     state.rt.guard();
+    // An admin paused it since the last file.
+    if (store.team()?.pausedReason === 'admin') throw new PassAborted();
     const itemId = itemOf(op);
     try {
       if (await runOp(state, op)) written += 1;

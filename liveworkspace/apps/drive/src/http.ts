@@ -22,7 +22,6 @@ const STATUS_OF: Record<DriveErrorCode, number> = {
   needs_reconnect: 409,
   invalid_request: 400,
   invalid_state: 400,
-  rate_limited: 429,
   not_found: 404,
   file_too_large: 413,
   google_failed: 502,
@@ -30,8 +29,6 @@ const STATUS_OF: Record<DriveErrorCode, number> = {
   not_team_admin: 403,
   team_unavailable: 503,
   team_needs_pro: 403,
-  needs_pro: 403,
-  plan_unavailable: 503,
   storage_unavailable: 503,
   internal_error: 500,
 };

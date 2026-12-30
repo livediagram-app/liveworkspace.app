@@ -3,7 +3,7 @@
 // (a move and the Trash leave updatedAt alone, a rename and a save move it on).
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { DRIVE_ITEM_MIN_WRITE_INTERVAL_MS, DRIVE_PASS_DEBOUNCE_MS } from '@liveworkspace/drive';
-import { harness, nodeSql, PERSON, type Harness } from '../test-support';
+import { harness, KEY, nodeSql, PERSON, SPACE, type Harness } from '../test-support';
 import { BudgetSpent } from './meter';
 import { MirrorStore } from './store';
 import {
@@ -41,7 +41,7 @@ async function connected() {
 // The index's signal for changes that leave updatedAt alone, naming the items, then the pass it schedules (the
 // debounce after it, about 30 s), never a whole read's 10 minutes.
 async function signalled(itemIds: string[]) {
-  await h.mirror.signal(PERSON, { itemIds });
+  await h.mirror.signal(KEY, { itemIds });
   expect(h.alarm.at).toBe(h.clock.now() + DRIVE_PASS_DEBOUNCE_MS);
   h.clock.advance(DRIVE_PASS_DEBOUNCE_MS);
   await h.runDue();
@@ -126,7 +126,7 @@ describe('between whole reads', () => {
     const a = h.index.addItem({ name: 'Flow' });
     const b = h.index.addItem({ name: 'Other', folderId: work.id });
     await connected();
-    const root = h.files().find((f) => f.appProperties.lwRoot)!;
+    const root = h.files().find((f) => f.appProperties.lwTeamRoot)!;
     const whole = h.index.wholeReads;
 
     await settle();
@@ -145,14 +145,14 @@ describe('between whole reads', () => {
     expect(h.store.pictureRechecks()).toEqual([]);
   });
 
-  it('bins the file of an item moved into a team, or deleted for good from the live list, on the next pass', async () => {
+  it('bins the file of an item moved to another space, or deleted for good from the live list, on the next pass', async () => {
     const a = h.index.addItem({ name: 'Flow' });
     const b = h.index.addItem({ name: 'Other' });
     await connected();
     const whole = h.index.wholeReads;
 
     await settle();
-    // Into a team: the index answers it as not theirs. Deleted for good: gone. Both leave the person's lists.
+    // To another space: the index answers it as not here. Deleted for good: gone. Both leave the space's lists.
     h.index.items.delete(a.id);
     h.index.items.delete(b.id);
     await signalled([a.id, b.id]);
@@ -162,14 +162,14 @@ describe('between whole reads', () => {
     expect(h.index.wholeReads).toBe(whole);
   });
 
-  it('makes the file of an item moved out of a team, its updatedAt untouched, on the next pass', async () => {
+  it('makes the file of an item moved in from another space, its updatedAt untouched, on the next pass', async () => {
     await connected();
     await settle();
     const whole = h.index.wholeReads;
-    // A team's item, last saved long ago, moved into the person's own work.
-    const a = h.index.addItem({ name: 'From the team', updatedAt: 1 });
+    // Another space's item, last saved long ago, moved into this one.
+    const a = h.index.addItem({ name: 'From elsewhere', updatedAt: 1 });
     await signalled([a.id]);
-    expect(h.fileOf(a.id)).toMatchObject({ name: 'From the team.livediagram', trashed: false });
+    expect(h.fileOf(a.id)).toMatchObject({ name: 'From elsewhere.livediagram', trashed: false });
     expect(h.index.wholeReads).toBe(whole);
   });
 
@@ -187,7 +187,7 @@ describe('between whole reads', () => {
     // One signal per move, as the Explorer moves each item in its own request: the debounce gathers them.
     for (const id of few) {
       quietly.move(id, work.id);
-      await h.mirror.signal(PERSON, { itemIds: [id] });
+      await h.mirror.signal(KEY, { itemIds: [id] });
       h.clock.advance(1000);
     }
     h.clock.advance(DRIVE_PASS_DEBOUNCE_MS);
@@ -200,12 +200,12 @@ describe('between whole reads', () => {
     await settle();
     whole = h.index.wholeReads;
     for (const id of ids) quietly.move(id, null);
-    await h.mirror.signal(PERSON, { itemIds: ids });
+    await h.mirror.signal(KEY, { itemIds: ids });
     expect(h.store.pictureRechecks()).toHaveLength(DRIVE_PICTURE_RECHECKS_MAX + 1);
     h.clock.advance(DRIVE_PASS_DEBOUNCE_MS);
     await h.runDue();
     expect(h.index.wholeReads).toBe(whole + 1);
-    const root = h.files().find((f) => f.appProperties.lwRoot)!;
+    const root = h.files().find((f) => f.appProperties.lwTeamRoot)!;
     for (const id of ids) expect(h.fileOf(id)!.parents).toEqual([root.id]);
     expect(h.store.pictureRechecks()).toEqual([]);
   });
@@ -215,7 +215,7 @@ describe('between whole reads', () => {
     await settle();
     const whole = h.index.wholeReads;
     const merged = h.index.addItem({ name: 'From the guest', updatedAt: 1 });
-    await h.mirror.signal(PERSON, { full: true });
+    await h.mirror.signal(KEY, { full: true });
     h.clock.advance(DRIVE_PASS_DEBOUNCE_MS);
     await h.runDue();
     expect(h.index.wholeReads).toBe(whole + 1);
@@ -243,7 +243,7 @@ describe('between whole reads', () => {
     await settle();
     h.index.deleteFolderHere(work.id);
     await h.pass();
-    const root = h.files().find((f) => f.appProperties.lwRoot)!;
+    const root = h.files().find((f) => f.appProperties.lwTeamRoot)!;
     expect(h.fileOf(a.id)).toMatchObject({ trashed: false, parents: [root.id] });
     expect(h.index.wholeReads).toBe(whole + 1);
   });
@@ -262,27 +262,23 @@ describe('between whole reads', () => {
     for (const id of ids) expect(h.fileOf(id)!.trashed).toBe(false);
   });
 
-  it('reads whole on Check now, and after the mirror itself changed the index', async () => {
+  it('reads whole on Check now, and not after a change made in Drive', async () => {
     const a = h.index.addItem({ name: 'Flow' });
     await connected();
     let whole = h.index.wholeReads;
 
     h.clock.advance(60_000);
-    await h.mirror.check(PERSON);
+    await h.mirror.check(KEY);
     await h.runDue();
     expect(h.index.wholeReads).toBe(whole + 1);
 
-    // Binned in Drive: the mirror trashes it in the index, and the pass after reads whole.
-    whole = h.index.wholeReads;
+    // Binned in Drive: put back, with nothing changed in the index, so the next read is of what changed.
     h.clock.advance(1000);
     h.google.userTrash(h.fileOf(a.id)!.id);
     await h.pass();
-    expect(h.index.items.get(a.id)!.trashedAt).not.toBeNull();
-    expect(h.index.wholeReads).toBeGreaterThan(whole);
-    whole = h.index.wholeReads;
-    h.clock.advance(1000);
-    await h.pass();
-    expect(h.index.wholeReads).toBe(whole);
+    expect(h.index.items.get(a.id)!.trashedAt).toBeNull();
+    expect(h.fileOf(a.id)!.trashed).toBe(false);
+    expect(h.index.wholeReads).toBe(whole + 1);
   });
 });
 
@@ -294,7 +290,7 @@ describe('what a pass reads', () => {
       h.index.addItem({ name: `Item ${i}`, folderId: folders[i % 20]!, updatedAt: 1000 + i });
     }
     for (let i = 0; i < 30; i++) h.index.addItem({ name: `Old ${i}`, trashedAt: 5 });
-    const index = pictureIndex(h.index.forPerson(PERSON), store, h.clock.now);
+    const index = pictureIndex(h.index.forSpace(SPACE, PERSON), store, h.clock.now);
     const measure = async () => {
       const [requests, rows] = [h.index.requests, h.index.rowsRead];
       const picture = await index.picture();
@@ -332,7 +328,7 @@ describe('what a pass reads', () => {
     for (let i = 0; i < 12; i++) h.index.addItem({ name: `Old ${i}`, trashedAt: 50 + i });
     h.clock.advance(DRIVE_PICTURE_FULL_MS);
     // 6 pages of items, 1 of folders and 2 of the Trash: 9 pages, 4 a pass.
-    const pass = () => pictureIndex(h.index.forPerson(PERSON), store, h.clock.now, 4);
+    const pass = () => pictureIndex(h.index.forSpace(SPACE, PERSON), store, h.clock.now, 4);
     const marks: string[] = [];
     for (let i = 0; i < 2; i++) {
       await expect(pass().picture()).rejects.toThrow(BudgetSpent);
@@ -366,15 +362,14 @@ describe('what a pass reads', () => {
     expect(h.index.wholeReads).toBe(1);
   });
 
-  it('drops a whole read in progress when the mirror writes to the index, and starts it afresh', async () => {
+  it('drops a whole read in progress when a signal asks for a whole one, and starts it afresh', async () => {
     const store = new MirrorStore(nodeSql());
     h.index.pageSize = 10;
     for (let i = 0; i < 40; i++) h.index.addItem({ name: `Item ${i}`, updatedAt: 1000 + i });
-    const pass = () => pictureIndex(h.index.forPerson(PERSON), store, h.clock.now, 2);
+    const pass = () => pictureIndex(h.index.forSpace(SPACE, PERSON), store, h.clock.now, 2);
     await expect(pass().picture()).rejects.toThrow(BudgetSpent);
     expect(store.pictureRead()).not.toBeNull();
-    const [id] = [...h.index.items.keys()];
-    await pass().renameItem(id!, 'Renamed');
+    store.stalePicture();
     expect(store.pictureRead()).toBeNull();
     expect(store.stagedPicture()).toEqual({ items: [], folders: [], trash: [] });
     // A page from the dropped read lands on nothing.
@@ -387,8 +382,8 @@ describe('what a pass reads', () => {
   it('stages nothing from a page that lands after its read was dropped', async () => {
     const store = new MirrorStore(nodeSql());
     h.index.addItem({ name: 'Flow' });
-    const raw = h.index.forPerson(PERSON);
-    // A write elsewhere drops the read while its page is on the way.
+    const raw = h.index.forSpace(SPACE, PERSON);
+    // A signal drops the read while its page is on the way.
     const racing = {
       ...raw,
       picturePage: async (...args: Parameters<typeof raw.picturePage>) => {
@@ -409,7 +404,7 @@ describe('what a pass reads', () => {
     for (let i = 0; i < 30; i++)
       h.index.addItem({ name: `Item ${i}`, folderId: work, updatedAt: 1000 + i });
     h.clock.advance(DRIVE_PICTURE_FULL_MS);
-    const pass = () => pictureIndex(h.index.forPerson(PERSON), store, h.clock.now, 3);
+    const pass = () => pictureIndex(h.index.forSpace(SPACE, PERSON), store, h.clock.now, 3);
     await expect(pass().picture()).rejects.toThrow(BudgetSpent);
     h.clock.advance(1000);
     // The folder every item read so far was in goes: they move up untouched, which what changed can't show.
@@ -418,7 +413,11 @@ describe('what a pass reads', () => {
     expect(store.pictureRead()).toBeNull();
     expect(store.pictureState()!.fullAt).toBe(0);
     h.clock.advance(1000);
-    const picture = await pictureIndex(h.index.forPerson(PERSON), store, h.clock.now).picture();
+    const picture = await pictureIndex(
+      h.index.forSpace(SPACE, PERSON),
+      store,
+      h.clock.now,
+    ).picture();
     expect(picture.items.every((i) => i.folderId === null)).toBe(true);
     expect(h.index.wholeReads).toBe(2);
   });
@@ -428,7 +427,7 @@ describe('what a pass reads', () => {
     const work = h.index.addFolder('Work').id;
     // Saved long ago, so only what is done to them below can bring them into a read of what changed.
     const [a, b, c] = ['A', 'B', 'C'].map((name) => h.index.addItem({ name, updatedAt: 1 }).id);
-    const index = pictureIndex(h.index.forPerson(PERSON), store, h.clock.now);
+    const index = pictureIndex(h.index.forSpace(SPACE, PERSON), store, h.clock.now);
     await index.picture();
     h.clock.advance(PAST_SLACK);
     // a moved; b moved and renamed (what changed brings it); c moved, then trashed (the Trash says so).
@@ -448,7 +447,7 @@ describe('what a pass reads', () => {
     expect(store.pictureRechecks()).toEqual([]);
 
     // Named again while a read is on its way: that later signal stays for the next read.
-    const raw = h.index.forPerson(PERSON);
+    const raw = h.index.forSpace(SPACE, PERSON);
     const racing = {
       ...raw,
       readItem: async (id: string) => {
@@ -473,7 +472,7 @@ describe('what a pass reads', () => {
     // Named before the read begins: the read itself sees where it went.
     store.addPictureRechecks([first], h.clock.now(), DRIVE_PICTURE_RECHECKS_MAX + 1);
     h.clock.advance(1000);
-    const pass = () => pictureIndex(h.index.forPerson(PERSON), store, h.clock.now, 2);
+    const pass = () => pictureIndex(h.index.forSpace(SPACE, PERSON), store, h.clock.now, 2);
     await expect(pass().picture()).rejects.toThrow(BudgetSpent);
     expect(store.pictureRechecks()).toEqual([]);
     // Moved after its page was read (the newest items page first), and named.
@@ -497,7 +496,7 @@ describe('what a pass reads', () => {
 
   it('reads whole with nothing kept, and keeps only what differs', async () => {
     const store = new MirrorStore(nodeSql());
-    const index = pictureIndex(h.index.forPerson(PERSON), store, h.clock.now);
+    const index = pictureIndex(h.index.forSpace(SPACE, PERSON), store, h.clock.now);
     h.index.addItem({ name: 'Flow' });
     await index.picture();
     expect(h.index.wholeReads).toBe(1);

@@ -41,7 +41,9 @@ describe('a read of what changed', () => {
           : { items: url.pathname.endsWith('/items') ? [item('a')] : [], nextCursor: null },
       ),
     );
-    const picture = await createIndexApi(env).forPerson('user_ada').changedSince(1234);
+    const picture = await createIndexApi(env)
+      .forSpace('my_user_ada', 'user_ada')
+      .changedSince(1234);
     expect(picture.items.map((i) => i.id)).toEqual(['a']);
     const since = Object.fromEntries(
       urls.map((u) => [u.pathname.split('/').pop(), u.searchParams.get('since')]),
@@ -49,7 +51,7 @@ describe('a read of what changed', () => {
     expect(since).toEqual({ items: '1234', folders: null, trash: null });
   });
 
-  it('reads one item: live and their own, else null when gone, not theirs, or trashed', async () => {
+  it('reads one item: live and in the space, else null when gone, elsewhere, or trashed', async () => {
     const answers: Record<string, Response | (() => Response)> = {
       live: () => Response.json({ item: item('live') }),
       binned: () => Response.json({ item: item('binned', { trashedAt: 5 }) }),
@@ -60,7 +62,7 @@ describe('a read of what changed', () => {
       const answer = answers[url.pathname.split('/').pop()!]!;
       return typeof answer === 'function' ? answer() : answer;
     });
-    const index = createIndexApi(env).forPerson('user_ada');
+    const index = createIndexApi(env).forSpace('my_user_ada', 'user_ada');
     expect(await index.readItem('live')).toMatchObject({ id: 'live', name: 'Item live' });
     expect(await index.readItem('binned')).toBeNull();
     expect(await index.readItem('gone')).toBeNull();
@@ -70,7 +72,7 @@ describe('a read of what changed', () => {
 
 // Work Tracker 425: a whole read that spans passes reads one page of one list at a time, from the cursor it kept.
 describe('a page of the picture', () => {
-  it("reads one page of each list from its cursor, filtered to the person's own work", async () => {
+  it("reads one page of each list from its cursor, filtered to the space's work", async () => {
     const { env, urls } = indexOf((url) => {
       const list = url.pathname.split('/').pop();
       if (list === 'folders')
@@ -91,7 +93,7 @@ describe('a page of the picture', () => {
         nextCursor: 'next-page',
       });
     });
-    const index = createIndexApi(env).forPerson('user_ada');
+    const index = createIndexApi(env).forSpace('my_user_ada', 'user_ada');
     const items = await index.picturePage('items', 'from-here');
     expect(items).toEqual({
       picture: {
@@ -131,9 +133,9 @@ describe('a page of the picture', () => {
   });
 });
 
-// A team's mirror (drive.md "A team's mirror", "The index's side"): its reads act as the admin who connected it for
-// that team only, and keep only the team's work; who runs the team and the team's flag are the index's routes.
-describe('a team’s mirror', () => {
+// Contracts > The index: its reads act as the admin who connected it for that space only, and keep only its work; who runs
+// the space and is in it, and its flag, are the index's own routes.
+describe('one space', () => {
   type Call = { url: URL; method: string; headers: Headers; body: unknown };
   function recorder(answer: (call: Call) => Response | Promise<Response>) {
     const calls: Call[] = [];
@@ -155,7 +157,7 @@ describe('a team’s mirror', () => {
     return { env, calls };
   }
 
-  it('reads as the admin for the one team, keeping only that team’s items and folders', async () => {
+  it('reads as the admin for the one space, keeping only that space’s items and folders', async () => {
     const { env, calls } = recorder((call) => {
       const list = call.url.pathname.split('/').pop();
       if (list === 'folders')
@@ -175,24 +177,39 @@ describe('a team’s mirror', () => {
         nextCursor: null,
       });
     });
-    const picture = await createIndexApi(env).forTeam('team_1', 'user_ada').changedSince(0);
+    const picture = await createIndexApi(env).forSpace('team_1', 'user_ada').changedSince(0);
     expect(picture.items.map((i) => i.id)).toEqual(['t']);
     expect(picture.folders.map((f) => f.id)).toEqual(['tf']);
     for (const call of calls) {
       expect(call.headers.get('X-Index-Person')).toBe('user_ada');
       expect(call.headers.get('X-Index-Drive-Team')).toBe('team_1');
     }
-    // A person's reads never name a team.
-    const person = recorder(() => Response.json({ items: [], folders: [], nextCursor: null }));
-    await createIndexApi(person.env).forPerson('user_ada').changedSince(0);
-    expect(person.calls.every((c) => c.headers.get('X-Index-Drive-Team') === null)).toBe(true);
   });
 
-  it('asks who runs the team, with their name for the routes, and says null when the index can’t', async () => {
+  it('takes what a My Work’s owner owns, which the index names no space on, and what an admin of it reads as its', async () => {
+    const { env } = recorder((call) =>
+      call.url.pathname.endsWith('/folders')
+        ? Response.json({ folders: [], nextCursor: null })
+        : Response.json({
+            items: call.url.pathname.endsWith('/items')
+              ? [
+                  item('own'),
+                  item('seen', { teamId: 'my_user_ada' }),
+                  item('t', { teamId: 'team_1' }),
+                ]
+              : [],
+            nextCursor: null,
+          }),
+    );
+    const picture = await createIndexApi(env).forSpace('my_user_ada', 'user_bo').picture();
+    expect(picture.items.map((i) => i.id)).toEqual(['own', 'seen']);
+  });
+
+  it('asks who runs the space and is in it, with their name for the routes, and says null when the index can’t', async () => {
     const answers: (() => Response | Promise<Response>)[] = [
-      () => Response.json({ mirrored: false, admin: true, included: false }),
-      () => Response.json({ mirrored: true, admin: false, included: true, name: 'Bo' }),
-      () => Response.json({ mirrored: true, admin: true, name: 'Ada' }),
+      () => Response.json({ mirrored: false, admin: true, member: true, included: false }),
+      () =>
+        Response.json({ mirrored: true, admin: false, member: true, included: true, name: 'Bo' }),
       () => Response.json({ error: 'unavailable' }, { status: 503 }),
       () => Response.json({ admin: 'yes', included: 'no', name: 7 }),
       () => {
@@ -201,35 +218,32 @@ describe('a team’s mirror', () => {
     ];
     const { env, calls } = recorder(() => answers.shift()!());
     const api = createIndexApi(env);
-    // The team's tier beside it (Pro): `included`, null where the index sent none it can use.
-    expect(await api.teamStanding('team_1', 'user_ada')).toEqual({ admin: true, included: false });
-    expect(await api.teamAccess('team_1', 'user_bo')).toEqual({
-      admin: false,
-      included: true,
-      name: 'Bo',
-    });
     let charged = 0;
     expect(
-      await api.teamStanding('team_1', 'user_ada', { charge: () => charged++ } as never),
-    ).toEqual({ admin: true, included: null });
-    const unknown = { admin: null, included: null, name: null };
-    expect(await api.teamAccess('team_1', 'user_ada')).toEqual(unknown);
-    expect(await api.teamAccess('team_1', 'user_ada')).toEqual(unknown);
-    expect(await api.teamStanding('team_1', 'user_ada')).toEqual({ admin: null, included: null });
+      await api.spaceStanding('team_1', 'user_ada', { charge: () => charged++ } as never),
+    ).toEqual({ admin: true, member: true, included: false, mirrored: false });
+    expect(charged).toBe(1);
+    expect(await api.spaceAccess('team_1', 'user_bo')).toEqual({
+      admin: false,
+      member: true,
+      included: true,
+      mirrored: true,
+      name: 'Bo',
+    });
+    const unknown = { admin: null, member: null, included: null, mirrored: null, name: null };
+    for (let i = 0; i < 3; i++)
+      expect(await api.spaceAccess('team_1', 'user_ada')).toEqual(unknown);
     expect(calls[0]!.url.pathname).toBe('/api/index/app/teams/team_1/drive');
     expect(calls[0]!.url.searchParams.get('person')).toBe('user_ada');
     expect(calls[0]!.url.searchParams.get('name')).toBeNull();
     expect(calls[1]!.url.searchParams.get('name')).toBe('1');
     expect(calls[0]!.headers.get('Authorization')).toBe('Bearer index-drive-key');
-    expect(charged).toBeGreaterThan(0);
   });
 
-  it('asks whether My Work has the sync, metered in a pass, and says null when the index can’t', async () => {
+  it('asks which of a person’s spaces have a sync in one read, null when the index can’t say', async () => {
     const answers: (() => Response)[] = [
-      () => Response.json({ mirrored: true, included: false }),
-      () => Response.json({ mirrored: true, included: true }),
-      () => Response.json({ mirrored: true, included: null }),
-      () => Response.json({ mirrored: true }),
+      () => Response.json({ mirrored: ['team_1', 'elsewhere'] }),
+      () => Response.json({}),
       () => new Response(null, { status: 503 }),
       () => {
         throw new Error('down');
@@ -237,35 +251,37 @@ describe('a team’s mirror', () => {
     ];
     const { env, calls } = recorder(() => answers.shift()!());
     const api = createIndexApi(env);
-    let charged = 0;
-    const meter = { charge: () => charged++ } as never;
-    expect(await api.personIncluded('user_ada', meter)).toBe(false);
-    expect(charged).toBe(1);
-    expect(await api.personIncluded('user_ada')).toBe(true);
-    for (let i = 0; i < 4; i++) expect(await api.personIncluded('user_ada')).toBeNull();
-    expect(calls[0]!.url.pathname).toBe('/api/index/app/people/user_ada/drive');
-    expect(calls[0]!.method).toBe('GET');
-    expect(calls[0]!.headers.get('Authorization')).toBe('Bearer index-drive-key');
+    expect(await api.mirroredAmong([])).toEqual([]);
+    expect(calls).toHaveLength(0);
+    expect(await api.mirroredAmong(['my_user_ada', 'team_1'])).toEqual(['team_1']);
+    expect(`${calls[0]!.url.pathname}${calls[0]!.url.search}`).toBe(
+      '/api/index/app/drive/spaces?ids=my_user_ada,team_1',
+    );
+    for (let i = 0; i < 3; i++) expect(await api.mirroredAmong(['team_1'])).toBeNull();
   });
 
-  it('sets, notes a rename on, and clears the team’s flag with its audit row, and throws when the index refuses', async () => {
+  it('sends each change to the space’s flag as its own method and words, and throws when the index refuses', async () => {
     let fail = false;
-    const { env, calls } = recorder(() =>
-      fail ? new Response(null, { status: 500 }) : new Response(null, { status: 204 }),
-    );
+    const { env, calls } = recorder(() => new Response(null, { status: fail ? 500 : 204 }));
     const api = createIndexApi(env);
-    await api.setTeamMirrored('team_1', 'connected', { actorId: 'user_ada', folderName: 'Acme' });
-    await api.setTeamMirrored('team_1', 'renamed', {
-      actorId: 'user_ada',
-      folderName: 'B',
-      from: 'Acme',
-    });
-    await api.setTeamMirrored('team_1', 'disconnected', { actorId: 'user_bo', folderName: 'B' });
-    expect(calls.map((c) => c.method)).toEqual(['PUT', 'PATCH', 'DELETE']);
-    expect(calls[1]!.body).toEqual({ actorId: 'user_ada', folderName: 'B', from: 'Acme' });
+    const audit = { actorId: 'user_ada', folderName: 'Acme' };
+    await api.setSpaceMirrored('team_1', 'connected', audit);
+    await api.setSpaceMirrored('team_1', 'noted', audit);
+    await api.setSpaceMirrored('team_1', 'renamed', { ...audit, from: 'Old' });
+    await api.setSpaceMirrored('team_1', 'paused', audit);
+    await api.setSpaceMirrored('team_1', 'resumed', audit);
+    await api.setSpaceMirrored('team_1', 'disconnected', audit);
+    await api.setSpaceMirrored('team_1', 'stopped', { ...audit, stopped: 'left' });
+    expect(calls.map((c) => [c.method, c.body])).toEqual([
+      ['PUT', audit],
+      ['PUT', { ...audit, quiet: true }],
+      ['PATCH', { ...audit, from: 'Old' }],
+      ['PATCH', { ...audit, paused: true }],
+      ['PATCH', { ...audit, paused: false }],
+      ['DELETE', audit],
+      ['DELETE', { ...audit, stopped: 'left' }],
+    ]);
     fail = true;
-    await expect(
-      api.setTeamMirrored('team_1', 'connected', { actorId: 'user_ada', folderName: 'Acme' }),
-    ).rejects.toThrow();
+    await expect(api.setSpaceMirrored('team_1', 'connected', audit)).rejects.toThrow();
   });
 });

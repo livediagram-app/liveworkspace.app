@@ -1,20 +1,18 @@
-// A person's mirror outside its passes (liveworkspace/docs/specs/005-drive/drive.md "Connecting", "Tokens", "Folders liveworkspace
-// can't see", "Open with", "Disconnecting"): consent, the account switch, disconnect, the Picker's token, adopting a
-// folder, the marks, Check now, and what Open with does with a file.
+// My Work's sync outside its passes, a space's like any other (liveworkspace/docs/specs/005-drive/drive.md "Connecting",
+// "The Explorer shows each item's sync", "Pausing", "Open with"): consent, the marks, Check now, an admin's pause, and what
+// Open with does with a file.
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import {
-  DRIVE_ACCOUNT_SWITCH_TTL_MS,
-  DRIVE_IMPORT_MAX_BYTES,
-  DRIVE_PICKER_TOKENS_PER_MINUTE,
-} from '@liveworkspace/drive';
+import { DRIVE_IMPORT_MAX_BYTES } from '@liveworkspace/drive';
 import { IMPORT_MAX_BYTES } from '@liveworkspace/index-app';
 import {
   envelopeOf,
+  FOLDER,
   GOOGLE_USER,
   harness,
-  ORIGIN,
+  KEY,
   PERSON,
   REDIRECT_URI,
+  SPACE,
   type Harness,
 } from '../test-support';
 
@@ -33,11 +31,14 @@ async function connected() {
   await h.runDue();
 }
 
+/** What the Explorer reads as the space's admin. */
+const marks = async () => (await h.mirror.sync(KEY, PERSON, true))!.admin!;
+
 describe('connecting', () => {
-  it('stores the grant sealed, sets the index flag, opens a channel and schedules the first pass now', async () => {
+  it('stores the grant sealed, sets the space’s flag, opens no channel and schedules the first pass now', async () => {
     expect(await h.connect()).toEqual({ outcome: 'connected' });
-    expect(h.index.mirrored.has(PERSON)).toBe(true);
-    expect(h.google.channels.size).toBe(1);
+    expect(h.index.flags.get(SPACE)).toBe(true);
+    expect(h.google.channels.size).toBe(0);
     expect(h.alarm.at).toBe(h.clock.now());
     const sealed = h.store.connection()!.sealedRefresh;
     expect(sealed.startsWith('v1.')).toBe(true);
@@ -51,94 +52,11 @@ describe('connecting', () => {
   });
 
   it('answers google_failed for a code Google refuses', async () => {
-    expect(await h.mirror.connect(PERSON, 'bogus', REDIRECT_URI)).toEqual({
+    expect(
+      await h.mirror.connect(KEY, { id: PERSON, name: 'Ada' }, 'bogus', REDIRECT_URI, FOLDER),
+    ).toEqual({
       outcome: 'google_failed',
     });
-  });
-});
-
-describe('another Google account', () => {
-  beforeEach(connected);
-
-  it('waits for a confirmation, then starts afresh for the new account and revokes the old grant', async () => {
-    const answer = await h.connect('bob-google');
-    expect(answer).toEqual({
-      outcome: 'switch_pending',
-      until: h.clock.now() + DRIVE_ACCOUNT_SWITCH_TTL_MS,
-    });
-    expect(h.mirror.connectionSummary(PERSON, true)).toMatchObject({
-      pendingSwitchUntil: answer.outcome === 'switch_pending' ? answer.until : 0,
-    });
-    expect(h.store.connection()!.googleAccount).toBe(GOOGLE_USER);
-    expect(await h.mirror.confirmSwitch(PERSON)).toBe(true);
-    const connection = h.store.connection()!;
-    expect(connection).toMatchObject({
-      googleAccount: 'bob-google',
-      rootId: null,
-      pendingSealed: null,
-    });
-    expect(h.store.rows()).toEqual([]);
-    expect(h.google.requests.some((r) => r.path === '/revoke')).toBe(true);
-    await h.runDue();
-    expect(h.google.appFiles('bob-google').some((f) => f.appProperties.lwRoot === ORIGIN)).toBe(
-      true,
-    );
-  });
-
-  it('keeps the new account when a pass was still asking for the old one’s token', async () => {
-    h.index.addItem({ name: 'Flow' });
-    h.clock.advance(50 * 60_000);
-    await h.connect('bob-google');
-    // The pass starts on a lapsed token, and the switch is confirmed while Google is answering it.
-    h.clock.advance(15 * 60_000);
-    const google = h.google.fetch.bind(h.google);
-    let switched = false;
-    vi.spyOn(h.google, 'fetch').mockImplementation(async (input, init) => {
-      if (!switched && String(init?.body).includes('grant_type=refresh_token')) {
-        switched = true;
-        expect(await h.mirror.confirmSwitch(PERSON)).toBe(true);
-      }
-      return google(input, init);
-    });
-    await h.pass();
-    await h.runDue();
-    expect(switched).toBe(true);
-    expect(h.mirror.connectionSummary(PERSON, true)).toMatchObject({
-      connected: true,
-      status: 'ok',
-    });
-    expect(h.google.appFiles('bob-google').length).toBeGreaterThan(0);
-  });
-
-  it('drops the switch on cancel, keeping the connected account', async () => {
-    await h.connect('bob-google');
-    expect(await h.mirror.cancelSwitch(PERSON)).toBe(true);
-    expect(h.store.connection()).toMatchObject({ googleAccount: GOOGLE_USER, pendingSealed: null });
-    expect(await h.mirror.cancelSwitch(PERSON)).toBe(false);
-  });
-
-  it('refuses a switch confirmed too late', async () => {
-    await h.connect('bob-google');
-    h.clock.advance(DRIVE_ACCOUNT_SWITCH_TTL_MS + 1);
-    expect(await h.mirror.confirmSwitch(PERSON)).toBe(false);
-    expect(h.store.connection()).toMatchObject({ googleAccount: GOOGLE_USER, pendingSealed: null });
-  });
-});
-
-describe('disconnecting', () => {
-  it('revokes, closes the channel, forgets everything and clears the flag, leaving the files', async () => {
-    h.index.addItem({ name: 'Flow' });
-    await connected();
-    const files = h.files().length;
-    expect(await h.mirror.disconnect(PERSON)).toBe(true);
-    expect(h.store.connection()).toBeNull();
-    expect(h.store.rows()).toEqual([]);
-    expect(h.alarm.at).toBeNull();
-    expect(h.index.mirrored.has(PERSON)).toBe(false);
-    expect(h.google.channels.size).toBe(0);
-    expect(h.google.store.files.size).toBeGreaterThanOrEqual(files);
-    expect(h.mirror.connectionSummary(PERSON, true)).toEqual({ connected: false, included: true });
-    expect(await h.mirror.disconnect(PERSON)).toBe(false);
   });
 });
 
@@ -146,64 +64,58 @@ describe('Check now', () => {
   it('runs a pass now, writing every changed item, unless one finished in the last 30 s', async () => {
     await connected();
     h.alarm.at = null;
-    await h.mirror.check(PERSON);
+    await h.mirror.check(KEY);
     expect(h.alarm.at).toBeNull();
     h.clock.advance(31_000);
-    await h.mirror.check(PERSON);
+    await h.mirror.check(KEY);
     expect(h.alarm.at).toBe(h.clock.now());
     expect(h.store.connection()!.flushNext).toBe(true);
   });
 
-  it('refuses someone not connected', async () => {
-    expect(await h.mirror.check(PERSON)).toEqual({ refused: 'not_connected' });
-  });
-});
-
-describe('the Picker’s token', () => {
-  it('mints an hour’s token, ten a minute', async () => {
-    await connected();
-    for (let i = 0; i < DRIVE_PICKER_TOKENS_PER_MINUTE; i++) {
-      const answer = await h.mirror.pickerToken(PERSON);
-      expect(answer).toMatchObject({
-        accessToken: expect.any(String),
-        expiresAt: h.clock.now() + 3600_000,
-      });
-    }
-    expect(await h.mirror.pickerToken(PERSON)).toEqual({ refused: 'rate_limited' });
-    h.clock.advance(60_000);
-    expect(await h.mirror.pickerToken(PERSON)).toMatchObject({ accessToken: expect.any(String) });
+  it('refuses a space not connected', async () => {
+    expect(await h.mirror.check(KEY)).toEqual({ refused: 'not_connected' });
   });
 });
 
 describe('marks', () => {
-  it('says synced, waiting and failed from the rows alone, and nothing for someone not connected', async () => {
-    expect(await h.mirror.marks(PERSON)).toEqual({ marks: [] });
+  it('says synced, waiting and failed from the rows alone, and nothing for a space not connected', async () => {
+    expect(await h.mirror.sync(KEY, PERSON, true)).toBeNull();
     const a = h.index.addItem({ name: 'A' });
     const folder = h.index.addFolder('F');
     await connected();
-    expect((await h.mirror.marks(PERSON)).marks).toEqual(
+    expect((await marks()).marks).toEqual(
       expect.arrayContaining([
         {
           id: a.id,
           kind: 'item',
           state: 'synced',
-          notice: null,
           uploadedAt: h.index.items.get(a.id)!.updatedAt,
         },
-        { id: folder.id, kind: 'folder', state: 'synced', notice: null },
+        { id: folder.id, kind: 'folder', state: 'synced' },
       ]),
     );
-    const settled = await h.mirror.marks(PERSON);
+    const settled = await marks();
     expect(settled).toMatchObject({ syncing: false, pending: [], pendingTotal: 0 });
     expect(settled.lastSyncedAt).not.toBeNull();
     h.clock.advance(1000);
     h.index.edit(a.id, {});
     await h.pass();
-    const behind = await h.mirror.marks(PERSON);
+    const behind = await marks();
     expect(behind.marks.find((m) => m.id === a.id)!.state).toBe('waiting');
     // Saved inside the write interval: the next pass writes it, and the answer says when that is due.
     expect(behind.pending).toEqual([{ id: a.id, app: a.app, name: 'A', change: 'saved' }]);
     expect(behind.nextPassAt).toBe(h.alarm.at);
+  });
+
+  it('says whose Drive it is to a member, and nothing of what is in it', async () => {
+    h.index.addItem({ name: 'A' });
+    await connected();
+    expect(await h.mirror.sync(KEY, 'user_bo', false)).toEqual({
+      space: SPACE,
+      connectedBy: { name: 'Ada Lovelace', you: false },
+      paused: false,
+      admin: null,
+    });
   });
 
   it('lists what the next pass will write: new, renamed, moved and trashed', async () => {
@@ -221,7 +133,7 @@ describe('marks', () => {
     items.push({ ...kept.items.get(a.id)!, id: 'fresh', name: 'Fresh' });
     const trash = [{ id: c.id, app: c.app, name: 'C', trashedAt: 1 }];
     h.store.keepPicture({ items, trash }, h.store.pictureState()!);
-    const answer = await h.mirror.marks(PERSON);
+    const answer = await marks();
     expect(new Map(answer.pending!.map((p) => [p.id, p.change]))).toEqual(
       new Map([
         [a.id, 'renamed'],
@@ -235,40 +147,88 @@ describe('marks', () => {
       id: 'fresh',
       kind: 'item',
       state: 'waiting',
-      notice: null,
       uploadedAt: null,
     });
   });
 });
 
-describe('adopting a folder liveworkspace can’t see', () => {
-  it('makes the matching folder under its nearest mirrored ancestor and moves the noticed item in', async () => {
-    const work = h.index.addFolder('Work');
-    const a = h.index.addItem({ name: 'Flow' });
+describe('an admin’s pause', () => {
+  it('sends nothing until it is resumed, then catches up every change, and logs both', async () => {
+    const a = h.index.addItem({ name: 'A' });
     await connected();
-    const unseen = h.google.userCreateFolder(GOOGLE_USER, 'Private', h.folderFileOf(work.id)!.id);
-    h.google.userMove(h.fileOf(a.id)!.id, unseen);
+    expect(await h.mirror.pause(KEY, 'user_bo', true)).toBe(true);
+    expect(h.alarm.at).toBeNull();
+    expect(await h.mirror.summary(KEY, PERSON, true)).toMatchObject({
+      connected: true,
+      status: 'ok',
+      reason: 'admin',
+    });
+    expect(await h.mirror.memberSummary(KEY, 'user_cy', true)).toEqual({
+      view: 'member',
+      connected: true,
+      paused: true,
+      connectedBy: { name: 'Ada Lovelace', you: false },
+    });
+    // No signal, check or stray alarm starts it.
+    h.index.edit(a.id, { name: 'A2' });
+    const b = h.index.addItem({ name: 'B' });
+    const before = h.google.requests.length;
     h.clock.advance(60_000);
+    await h.mirror.signal(KEY, { itemIds: [a.id] });
+    await h.mirror.check(KEY);
+    expect(h.alarm.at).toBeNull();
     await h.pass();
-    expect((await h.mirror.marks(PERSON)).marks.find((m) => m.id === a.id)!.notice).toBe(
-      'unseen_folder',
-    );
-    h.google.grantAccess(GOOGLE_USER, unseen);
-    expect(await h.mirror.adopt(PERSON, unseen, a.id)).toEqual({ ok: true });
-    const made = [...h.index.folders.values()].find((f) => f.name === 'Private')!;
-    expect(made.parentId).toBe(work.id);
-    expect(h.index.items.get(a.id)!.folderId).toBe(made.id);
-    expect(h.google.get(unseen)!.appProperties).toEqual({ lwFolderId: made.id, lwOrigin: ORIGIN });
-    expect((await h.mirror.marks(PERSON)).marks.find((m) => m.id === a.id)!.notice).toBeNull();
-    // Nothing moves on the next pass: Drive and liveworkspace agree.
-    await h.pass();
-    expect(h.fileOf(a.id)!.parents).toEqual([unseen]);
+    expect(h.google.requests.length).toBe(before);
+    expect(h.alarm.at).toBeNull();
+    // Paused again, nothing changes and nothing more is logged.
+    expect(await h.mirror.pause(KEY, PERSON, true)).toBe(true);
+    expect(await h.mirror.pause(KEY, PERSON, false)).toBe(true);
+    await h.runDue();
+    expect(h.fileOf(a.id)!.name).toBe('A2.livediagram');
+    expect(h.fileOf(b.id)).toBeDefined();
+    expect(h.index.audit.map((x) => [x.change, x.actorId])).toEqual([
+      ['connected', PERSON],
+      ['paused', 'user_bo'],
+      ['resumed', PERSON],
+    ]);
   });
 
-  it('refuses a folder the grant doesn’t reach', async () => {
+  it('lets the file in hand finish, recorded, so a resume makes no second copy of it', async () => {
+    for (const name of ['A', 'B', 'C']) h.index.addItem({ name });
+    await h.connect();
+    const exportFile = h.doors.exportFile.bind(h.doors);
+    h.doors.exportFile = async (app, id) => {
+      if (h.doors.exports.length === 0) await h.mirror.pause(KEY, PERSON, true);
+      return exportFile(app, id);
+    };
+    await h.runDue();
+    expect(h.files().filter((f) => f.appProperties.lwItemId)).toHaveLength(1);
+    await h.mirror.pause(KEY, PERSON, false);
+    await h.runDue();
+    expect(h.files().filter((f) => f.appProperties.lwItemId)).toHaveLength(3);
+  });
+
+  it('keeps the plan’s pause under it, and changes nothing where there is no sync or a reconnect waits', async () => {
+    expect(await h.mirror.pause(KEY, PERSON, true)).toBe(false);
     await connected();
-    const unseen = h.google.userCreateFolder(GOOGLE_USER, 'Private');
-    expect(await h.mirror.adopt(PERSON, unseen, null)).toEqual({ refused: 'not_found' });
+    await h.mirror.pause(KEY, PERSON, true);
+    h.index.included.set(SPACE, false);
+    await h.mirror.pause(KEY, PERSON, false);
+    await h.runDue();
+    expect(h.store.team()!.pausedReason).toBe('plan');
+    h.index.included.set(SPACE, true);
+    h.google.revokeGrant(GOOGLE_USER);
+    h.clock.advance(2 * 3600_000);
+    await h.pass();
+    expect(await h.mirror.pause(KEY, PERSON, true)).toBe(true);
+    expect(h.store.team()!.pausedReason).toBe('revoked');
+  });
+
+  it('still pauses when the index can’t be told', async () => {
+    await connected();
+    h.index.flagsDown = true;
+    expect(await h.mirror.pause(KEY, PERSON, true)).toBe(true);
+    expect(h.store.team()!.pausedReason).toBe('admin');
   });
 });
 
@@ -281,7 +241,7 @@ describe('Open with', () => {
   });
 
   it('opens the item its file mirrors', async () => {
-    expect(await h.mirror.open(PERSON, { fileId: h.fileOf(a.id)!.id })).toEqual({
+    expect(await h.mirror.open(KEY, PERSON, { fileId: h.fileOf(a.id)!.id })).toEqual({
       action: 'open',
       app: 'livediagram',
       itemId: a.id,
@@ -291,13 +251,13 @@ describe('Open with', () => {
 
   it('offers a copy of a mirrored file as an import, and imports it into its app', async () => {
     const copy = h.google.userCopy(h.fileOf(a.id)!.id, { visibleToApp: true });
-    expect(await h.mirror.open(PERSON, { fileId: copy })).toEqual({
+    expect(await h.mirror.open(KEY, PERSON, { fileId: copy })).toEqual({
       action: 'import',
       app: 'livediagram',
       name: 'Copy of Flow',
       reason: 'copy',
     });
-    const imported = await h.mirror.importFile(PERSON, { fileId: copy });
+    const imported = await h.mirror.importFile(KEY, PERSON, { fileId: copy });
     expect(imported).toMatchObject({
       app: 'livediagram',
       url: expect.stringContaining('https://livediagram.test/'),
@@ -321,7 +281,7 @@ describe('Open with', () => {
       shareWith: GOOGLE_USER,
     });
     h.google.grantAccess(GOOGLE_USER, other);
-    expect(await h.mirror.open(PERSON, { fileId: other })).toMatchObject({
+    expect(await h.mirror.open(KEY, PERSON, { fileId: other })).toMatchObject({
       action: 'import',
       app: 'liveplanner',
       reason: 'other_environment',
@@ -336,10 +296,18 @@ describe('Open with', () => {
       content: '%PDF',
       appProperties: {},
     });
-    expect(await h.mirror.open(PERSON, { fileId: pdf })).toEqual({ action: 'not_ours' });
+    expect(await h.mirror.open(KEY, PERSON, { fileId: pdf })).toEqual({ action: 'not_ours' });
     const hidden = h.google.userCreateFolder(GOOGLE_USER, 'Hidden');
-    expect(await h.mirror.open(PERSON, { fileId: hidden })).toEqual({ action: 'allow_access' });
-    expect(await h.mirror.open('user_other', { fileId: pdf })).toEqual({ action: 'allow_access' });
+    expect(await h.mirror.open(KEY, PERSON, { fileId: hidden })).toEqual({
+      action: 'allow_access',
+    });
+    // Never with the grant of whoever connected it: another admin of the space is not answered.
+    expect(await h.mirror.open(KEY, 'user_other', { fileId: pdf })).toEqual({
+      action: 'allow_access',
+    });
+    expect(await h.mirror.importFile(KEY, 'user_other', { fileId: pdf })).toEqual({
+      refused: 'not_connected',
+    });
   });
 
   it('refuses to import a file larger than an app’s import door takes, without reading all of it', async () => {
@@ -351,7 +319,7 @@ describe('Open with', () => {
       content: `{"kind":"livediagram.document","pad":"${'x'.repeat(DRIVE_IMPORT_MAX_BYTES)}"}`,
       appProperties: {},
     });
-    expect(await h.mirror.importFile(PERSON, { fileId: big })).toEqual({
+    expect(await h.mirror.importFile(KEY, PERSON, { fileId: big })).toEqual({
       refused: 'file_too_large',
     });
   });
@@ -364,7 +332,7 @@ describe('Open with', () => {
       content: '{"kind":"something.else"}',
       appProperties: {},
     });
-    expect(await h.mirror.importFile(PERSON, { fileId: junk })).toEqual({
+    expect(await h.mirror.importFile(KEY, PERSON, { fileId: junk })).toEqual({
       refused: 'invalid_request',
     });
   });

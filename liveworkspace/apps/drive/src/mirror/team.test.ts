@@ -1,13 +1,13 @@
-// A team's mirror (liveworkspace/docs/specs/005-drive/drive.md "A team's mirror"): one connection per team, two admins
+// A space's sync (liveworkspace/docs/specs/005-drive/drive.md), here a team's: one connection per space, two admins
 // connecting at once, the folder the admin names, one way to Drive, the connecting admin leaving or revoking, the
 // folder gone in Drive, renaming it, disconnecting it, a reconnect finding its files again, and Pro (paused
 // on Free with nothing deleted, caught up on an upgrade), against the fake Google and an in-memory index.
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { GOOGLE_USER, harness, ORIGIN, REDIRECT_URI, type Harness } from '../test-support';
-import { driveFolderUrl, teamKey, teamOfKey } from './team';
+import { driveFolderUrl, mirrorObjectName, spaceKey, spaceOfKey } from './team';
 
 const TEAM = 'team_1';
-const KEY = teamKey(TEAM);
+const KEY = spaceKey(TEAM);
 const ADA = { id: 'user_ada', name: 'Ada Lovelace' };
 const BO = { id: 'user_bo', name: 'Bo Chen' };
 const FOLDER = 'Acme (liveworkspace)';
@@ -24,7 +24,7 @@ beforeEach(() => {
 afterEach(() => vi.restoreAllMocks());
 
 const connectAs = (admin = ADA, user = GOOGLE_USER, folder = FOLDER) =>
-  h.mirror.connectTeam(KEY, admin, h.google.consent(user), REDIRECT_URI, folder);
+  h.mirror.connect(KEY, admin, h.google.consent(user), REDIRECT_URI, folder);
 
 async function connected() {
   expect(await connectAs()).toEqual({ outcome: 'connected' });
@@ -35,10 +35,13 @@ const teamRoot = (user = GOOGLE_USER) =>
   h.google.appFiles(user).find((f) => f.appProperties.lwTeamRoot === TEAM);
 
 describe('keys', () => {
-  it('names a team’s object apart from any person’s', () => {
+  it('names a space’s sync apart from any account’s, and its object, My Work’s by its owner', () => {
     expect(KEY).toBe('team:team_1');
-    expect(teamOfKey(KEY)).toBe(TEAM);
-    expect(teamOfKey('user_ada')).toBeNull();
+    expect(spaceOfKey(KEY)).toBe(TEAM);
+    expect(spaceOfKey('user_ada')).toBeNull();
+    expect(mirrorObjectName(TEAM)).toBe('team:team_1');
+    // Where it always was, so that moving it copied nothing between objects.
+    expect(mirrorObjectName('my_user_ada')).toBe('user_ada');
     expect(driveFolderUrl('abc')).toBe('https://drive.google.com/drive/folders/abc');
   });
 });
@@ -47,7 +50,7 @@ describe('connecting a team', () => {
   it('stores the grant under the team, records who connected it, flags the team with its audit row, and opens no channel', async () => {
     expect(await connectAs()).toEqual({ outcome: 'connected' });
     const connection = h.store.connection()!;
-    expect(connection.personId).toBe(KEY);
+    expect(connection.key).toBe(KEY);
     expect(connection.sealedRefresh.startsWith('v1.')).toBe(true);
     expect(h.store.team()).toEqual({
       teamId: TEAM,
@@ -56,25 +59,18 @@ describe('connecting a team', () => {
       folderName: FOLDER,
       pausedReason: null,
     });
-    expect(h.index.teamFlags.get(TEAM)).toBe(true);
-    expect(h.index.teamAudit).toEqual([
-      { teamId: TEAM, change: 'connected', actorId: ADA.id, folderName: FOLDER },
+    expect(h.index.flags.get(TEAM)).toBe(true);
+    expect(h.index.audit).toEqual([
+      { space: TEAM, change: 'connected', actorId: ADA.id, folderName: FOLDER },
     ]);
-    // Never the person's own flag, and no push channel: a team's mirror reads nothing back.
-    expect(h.index.mirrored.size).toBe(0);
+    // No push channel: nothing done in Drive is read back but to be put right.
     expect(h.google.channels.size).toBe(0);
     expect(h.alarm.at).toBe(h.clock.now());
   });
 
   it('refuses a key that is not a team’s, and a consent without a refresh token', async () => {
     expect(
-      await h.mirror.connectTeam(
-        'user_ada',
-        ADA,
-        h.google.consent(GOOGLE_USER),
-        REDIRECT_URI,
-        FOLDER,
-      ),
+      await h.mirror.connect('user_ada', ADA, h.google.consent(GOOGLE_USER), REDIRECT_URI, FOLDER),
     ).toEqual({ outcome: 'google_failed' });
     h.google.omitRefreshToken = true;
     expect(await connectAs()).toEqual({ outcome: 'no_refresh_token' });
@@ -83,7 +79,7 @@ describe('connecting a team', () => {
   });
 
   it('answers google_failed for a code Google refuses, and keeps nothing', async () => {
-    expect(await h.mirror.connectTeam(KEY, ADA, 'bogus', REDIRECT_URI, FOLDER)).toEqual({
+    expect(await h.mirror.connect(KEY, ADA, 'bogus', REDIRECT_URI, FOLDER)).toEqual({
       outcome: 'google_failed',
     });
     expect(h.store.connection()).toBeNull();
@@ -96,8 +92,8 @@ describe('one connection per team', () => {
   it('refuses a second admin once connected, without a call to Google, and says who has it', async () => {
     await connected();
     const before = h.google.requests.length;
-    expect(h.mirror.teamTakenBy(KEY, BO.id)).toBe(true);
-    expect(h.mirror.teamTakenBy(KEY, ADA.id)).toBe(false);
+    expect(await h.mirror.takenBy(KEY, BO.id)).toBe(true);
+    expect(await h.mirror.takenBy(KEY, ADA.id)).toBe(false);
     expect(await connectAs(BO, 'bo-google')).toEqual({ outcome: 'team_already_connected' });
     // Only the consent's own code was minted; no token exchange for Bo.
     expect(h.google.requests.slice(before).filter((r) => r.path === '/token')).toEqual([]);
@@ -108,16 +104,16 @@ describe('one connection per team', () => {
     const [ada, bo] = await Promise.all([connectAs(ADA), connectAs(BO, 'bo-google')]);
     expect([ada.outcome, bo.outcome].sort()).toEqual(['connected', 'team_already_connected']);
     expect(h.store.team()!.connectedBy).toBe(ada.outcome === 'connected' ? ADA.id : BO.id);
-    expect(h.index.teamAudit.filter((a) => a.change === 'connected')).toHaveLength(1);
+    expect(h.index.audit.filter((a) => a.change === 'connected')).toHaveLength(1);
   });
 
   it('holds the claim only while a connect is in flight', async () => {
     const first = connectAs(ADA);
-    expect(h.mirror.teamTakenBy(KEY, BO.id)).toBe(true);
+    expect(await h.mirror.takenBy(KEY, BO.id)).toBe(true);
     expect(await first).toEqual({ outcome: 'connected' });
-    expect(h.mirror.teamTakenBy(KEY, BO.id)).toBe(true);
-    await h.mirror.disconnectTeam(KEY, BO.id);
-    expect(h.mirror.teamTakenBy(KEY, BO.id)).toBe(false);
+    expect(await h.mirror.takenBy(KEY, BO.id)).toBe(true);
+    await h.mirror.disconnect(KEY, BO.id);
+    expect(await h.mirror.takenBy(KEY, BO.id)).toBe(false);
   });
 
   it('lets the same admin connect again (a reconnect) and keeps the mirror', async () => {
@@ -140,7 +136,7 @@ describe('the team’s folder', () => {
     const root = teamRoot()!;
     expect(root.name).toBe(FOLDER);
     expect(root.appProperties).toEqual({ lwTeamRoot: TEAM, lwOrigin: ORIGIN });
-    // Never a person's root tag, so a person's own mirror can't take it for theirs.
+    // Never the tag a My Work sync's folder had before syncs belonged to spaces.
     expect(root.appProperties.lwRoot).toBeUndefined();
     expect(h.folderFileOf(work.id)!.parents).toEqual([root.id]);
     expect(h.folderFileOf(work.id)!.appProperties).toEqual({
@@ -157,8 +153,8 @@ describe('the team’s folder', () => {
     });
     expect(h.fileOf(loose.id)!.parents).toEqual([root.id]);
     // It read the team's work as the admin who connected it.
-    expect(h.index.teamReadsAs.every((r) => r.teamId === TEAM && r.adminId === ADA.id)).toBe(true);
-    expect(h.index.teamReadsAs.length).toBeGreaterThan(0);
+    expect(h.index.readsAs.every((r) => r.space === TEAM && r.adminId === ADA.id)).toBe(true);
+    expect(h.index.readsAs.length).toBeGreaterThan(0);
   });
 
   it('keeps new, renamed, moved and binned team items in step', async () => {
@@ -205,39 +201,39 @@ describe('the team’s folder', () => {
 
   it('is renamed in Drive at once, and the rename is audited', async () => {
     await connected();
-    expect(await h.mirror.renameTeamFolder(KEY, BO.id, 'Acme Drive')).toBe('ok');
+    expect(await h.mirror.rename(KEY, BO.id, 'Acme Drive')).toBe('ok');
     expect(teamRoot()!.name).toBe('Acme Drive');
     expect(h.store.team()!.folderName).toBe('Acme Drive');
-    expect(h.index.teamAudit.at(-1)).toEqual({
-      teamId: TEAM,
+    expect(h.index.audit.at(-1)).toEqual({
+      space: TEAM,
       change: 'renamed',
       actorId: BO.id,
       folderName: 'Acme Drive',
       from: FOLDER,
     });
     // The same name again changes nothing.
-    const audits = h.index.teamAudit.length;
-    expect(await h.mirror.renameTeamFolder(KEY, BO.id, 'Acme Drive')).toBe('ok');
-    expect(h.index.teamAudit).toHaveLength(audits);
+    const audits = h.index.audit.length;
+    expect(await h.mirror.rename(KEY, BO.id, 'Acme Drive')).toBe('ok');
+    expect(h.index.audit).toHaveLength(audits);
   });
 
   it('takes a rename before the folder exists as the name the first pass makes', async () => {
     expect(await connectAs()).toEqual({ outcome: 'connected' });
-    expect(await h.mirror.renameTeamFolder(KEY, ADA.id, 'Renamed')).toBe('ok');
+    expect(await h.mirror.rename(KEY, ADA.id, 'Renamed')).toBe('ok');
     await h.runDue();
     expect(teamRoot()!.name).toBe('Renamed');
   });
 
   it('refuses a rename with no connection, or while paused, and says when Google fails', async () => {
-    expect(await h.mirror.renameTeamFolder(KEY, ADA.id, 'X')).toBe('not_connected');
+    expect(await h.mirror.rename(KEY, ADA.id, 'X')).toBe('not_connected');
     await connected();
     h.google.fail({ status: 500, times: 10, match: (r) => r.path.includes('/files/') });
-    expect(await h.mirror.renameTeamFolder(KEY, ADA.id, 'X')).toBe('google_failed');
+    expect(await h.mirror.rename(KEY, ADA.id, 'X')).toBe('google_failed');
     h.google.revokeGrant(GOOGLE_USER);
     h.google.expireAccessTokens();
     h.clock.advance(2 * 60 * 60 * 1000);
-    expect(await h.mirror.renameTeamFolder(KEY, ADA.id, 'Y')).toBe('needs_reconnect');
-    expect(await h.mirror.renameTeamFolder(KEY, ADA.id, 'Z')).toBe('needs_reconnect');
+    expect(await h.mirror.rename(KEY, ADA.id, 'Y')).toBe('needs_reconnect');
+    expect(await h.mirror.rename(KEY, ADA.id, 'Z')).toBe('needs_reconnect');
   });
 });
 
@@ -249,7 +245,6 @@ describe('one way', () => {
     const folder = h.index.addFolder('F');
     const d = h.index.addItem({ name: 'D', folderId: folder.id });
     await connected();
-    const writes = h.index.writes.length;
     h.google.userRename(h.fileOf(a.id)!.id, 'Renamed in Drive.livediagram');
     h.google.userTrash(h.fileOf(b.id)!.id);
     h.google.userEditContent(h.fileOf(c.id)!.id, '{"edited":true}');
@@ -257,7 +252,6 @@ describe('one way', () => {
     const deleted = h.fileOf(a.id)!.id;
     await h.pass();
     // Nothing reached liveworkspace.
-    expect(h.index.writes.slice(writes)).toEqual([]);
     expect(h.index.items.get(a.id)!.name).toBe('A');
     expect(h.index.items.get(b.id)!.trashedAt).toBeNull();
     expect(h.index.items.get(d.id)!.folderId).toBe(folder.id);
@@ -296,11 +290,12 @@ describe('one way', () => {
   });
 });
 
-describe('when the connecting admin leaves or revokes access', () => {
-  it('pauses when they no longer run the team, keeping every file, and syncs nothing more', async () => {
+describe('when the connecting admin is made a member or revokes access', () => {
+  it('pauses when they are only a member now, keeping every file, and syncs nothing more', async () => {
     const a = h.index.addItem({ name: 'A' });
     await connected();
     h.index.admins.set(TEAM, new Set([BO.id]));
+    h.index.members.set(TEAM, new Set([ADA.id]));
     h.index.edit(a.id, { name: 'A2' });
     await h.pass();
     expect(h.store.connection()!.status).toBe('needs_reconnect');
@@ -308,7 +303,7 @@ describe('when the connecting admin leaves or revokes access', () => {
     expect(h.alarm.at).toBeNull();
     expect(h.fileOf(a.id)!.name).toBe('A.livediagram');
     expect(h.fileOf(a.id)!.trashed).toBe(false);
-    expect(h.mirror.teamSummary(KEY, BO.id, true)).toMatchObject({
+    expect(await h.mirror.summary(KEY, BO.id, true)).toMatchObject({
       connected: true,
       status: 'needs_reconnect',
       reason: 'admin_left',
@@ -341,7 +336,7 @@ describe('when the connecting admin leaves or revokes access', () => {
     await h.pass();
     expect(h.store.connection()!.status).toBe('needs_reconnect');
     expect(h.store.team()!.pausedReason).toBe('revoked');
-    expect(h.mirror.teamSummary(KEY, ADA.id, true)).toMatchObject({
+    expect(await h.mirror.summary(KEY, ADA.id, true)).toMatchObject({
       reason: 'revoked',
       connectedBy: { you: true },
     });
@@ -374,7 +369,7 @@ describe('disconnecting', () => {
     const a = h.index.addItem({ name: 'A' });
     await connected();
     const revokesBefore = h.google.requests.filter((r) => r.path === '/revoke').length;
-    expect(await h.mirror.disconnectTeam(KEY, BO.id)).toBe(true);
+    expect(await h.mirror.disconnect(KEY, BO.id)).toBe(true);
     expect(h.store.connection()).toBeNull();
     expect(h.store.team()).toBeNull();
     expect(h.store.rows()).toEqual([]);
@@ -382,15 +377,15 @@ describe('disconnecting', () => {
     expect(h.google.requests.filter((r) => r.path === '/revoke').length).toBe(revokesBefore);
     expect(h.fileOf(a.id)!.trashed).toBe(false);
     expect(teamRoot()!.trashed).toBe(false);
-    expect(h.index.teamFlags.get(TEAM)).toBe(false);
-    expect(h.index.teamAudit.at(-1)).toEqual({
-      teamId: TEAM,
+    expect(h.index.flags.get(TEAM)).toBe(false);
+    expect(h.index.audit.at(-1)).toEqual({
+      space: TEAM,
       change: 'disconnected',
       actorId: BO.id,
       folderName: FOLDER,
     });
-    expect(h.mirror.teamSummary(KEY, BO.id, true)).toEqual({ connected: false, included: true });
-    expect(await h.mirror.disconnectTeam(KEY, BO.id)).toBe(false);
+    expect(await h.mirror.summary(KEY, BO.id, true)).toEqual({ connected: false, included: true });
+    expect(await h.mirror.disconnect(KEY, BO.id)).toBe(false);
   });
 
   it('then lets that admin connect their own, and a reconnect by the first finds its folder and files again', async () => {
@@ -398,7 +393,7 @@ describe('disconnecting', () => {
     await connected();
     const root = teamRoot()!;
     const fileId = h.fileOf(a.id)!.id;
-    await h.mirror.disconnectTeam(KEY, BO.id);
+    await h.mirror.disconnect(KEY, BO.id);
     expect(await connectAs()).toEqual({ outcome: 'connected' });
     await h.runDue();
     expect(h.store.connection()!.rootId).toBe(root.id);
@@ -406,30 +401,28 @@ describe('disconnecting', () => {
     expect(h.fileOf(a.id)!.id).toBe(fileId);
   });
 
-  it('never adopts a person’s own files into a team’s mirror', async () => {
-    // A file the person's own mirror made for an item with the same id: no lwTeam tag.
+  it('never adopts files an earlier My Work sync made, which name no space', async () => {
     const a = h.index.addItem({ name: 'A' });
-    await h.connect();
-    await h.runDue();
-    const personal = h.fileOf(a.id)!;
-    await h.mirror.disconnect('user_ada');
-    expect(await connectAs()).toEqual({ outcome: 'connected' });
-    await h.runDue();
-    const teamFiles = h
+    await connected();
+    const earlier = h.fileOf(a.id)!;
+    delete earlier.appProperties.lwTeam;
+    await h.mirror.disconnect(KEY, ADA.id);
+    await connected();
+    const own = h
       .files()
-      .filter((f) => f.appProperties.lwItemId === a.id && f.appProperties.lwTeam === TEAM);
-    expect(teamFiles).toHaveLength(1);
-    expect(teamFiles[0]!.id).not.toBe(personal.id);
+      .filter((f) => f.appProperties.lwTeam === TEAM && f.appProperties.lwItemId);
+    expect(own).toHaveLength(1);
+    expect(own[0]!.id).not.toBe(earlier.id);
   });
 });
 
 describe('what admins read', () => {
   it('answers the connection, who made it, the folder and its link, and the sync', async () => {
-    expect(h.mirror.teamSummary(KEY, ADA.id, true)).toEqual({ connected: false, included: true });
+    expect(await h.mirror.summary(KEY, ADA.id, true)).toEqual({ connected: false, included: true });
     h.index.addItem({ name: 'A' });
     await connected();
     const root = teamRoot()!;
-    expect(h.mirror.teamSummary(KEY, ADA.id, true)).toEqual({
+    expect(await h.mirror.summary(KEY, ADA.id, true)).toEqual({
       connected: true,
       included: true,
       status: 'ok',
@@ -449,8 +442,25 @@ describe('what admins read', () => {
     await connected();
     h.clock.advance(60_000);
     h.alarm.at = null;
-    expect(await h.mirror.check(KEY)).toMatchObject({ connected: true });
+    expect(await h.mirror.check(KEY)).toEqual({ ok: true });
     expect(h.alarm.at).toBe(h.clock.now());
+  });
+});
+
+describe('the index’s flag and the name', () => {
+  it('sets a flag the connect couldn’t, and asks a name nobody had, at the next pass, logging nothing', async () => {
+    h.index.flagsDown = true;
+    h.index.names.set(ADA.id, ADA.name);
+    expect(await connectAs({ id: ADA.id, name: '' })).toEqual({ outcome: 'connected' });
+    expect(h.index.flags.get(TEAM)).toBeUndefined();
+    await h.runDue();
+    // Still down: the pass goes on without it.
+    expect(h.store.connection()!.status).toBe('ok');
+    h.index.flagsDown = false;
+    await h.pass();
+    expect(h.index.flags.get(TEAM)).toBe(true);
+    expect(h.index.audit.map((x) => x.change)).toEqual(['noted']);
+    expect(h.store.team()!.connectedByName).toBe(ADA.name);
   });
 });
 
@@ -485,11 +495,11 @@ describe('Pro', () => {
     expect(connection.sealedRefresh.startsWith('v1.')).toBe(true);
     expect(h.store.rows().length).toBeGreaterThan(0);
     expect(h.store.team()!.pausedReason).toBe('plan');
-    expect(h.index.teamFlags.get(TEAM)).toBe(true);
+    expect(h.index.flags.get(TEAM)).toBe(true);
     // Checked again at the fallback interval, from now.
     expect(h.alarm.at).toBe(h.clock.now() + FALLBACK_MS);
     // Its admins see the plan's pause, with the folder still linked.
-    expect(h.mirror.teamSummary(KEY, BO.id, false)).toMatchObject({
+    expect(await h.mirror.summary(KEY, BO.id, false)).toMatchObject({
       connected: true,
       included: false,
       status: 'ok',
@@ -526,7 +536,7 @@ describe('Pro', () => {
     expect(h.fileOf(a.id)!.name).toBe('A2.livediagram');
     expect(h.fileOf(b.id)!.trashed).toBe(true);
     expect(h.fileOf(c.id)!.name).toBe('C.livediagram');
-    expect(h.mirror.teamSummary(KEY, ADA.id, true)).toMatchObject({
+    expect(await h.mirror.summary(KEY, ADA.id, true)).toMatchObject({
       included: true,
       status: 'ok',
       reason: null,
@@ -553,22 +563,26 @@ describe('Pro', () => {
     expect(h.store.team()!.pausedReason).toBe('plan');
     expect(h.fileOf(a.id)!.name).toBe('A2.livediagram');
     // What admins read while it can't be learnt: as it was last.
-    expect(h.mirror.teamSummary(KEY, ADA.id, null)).toMatchObject({
+    expect(await h.mirror.summary(KEY, ADA.id, null)).toMatchObject({
       included: false,
       reason: 'plan',
     });
   });
 
   it('says whether the team has it before anyone connects, and a reconnect still wins over the plan', async () => {
-    expect(h.mirror.teamSummary(KEY, ADA.id, false)).toEqual({ connected: false, included: false });
-    expect(h.mirror.teamSummary(KEY, ADA.id, null)).toEqual({ connected: false, included: true });
+    expect(await h.mirror.summary(KEY, ADA.id, false)).toEqual({
+      connected: false,
+      included: false,
+    });
+    expect(await h.mirror.summary(KEY, ADA.id, null)).toEqual({ connected: false, included: true });
     await connected();
     h.index.admins.set(TEAM, new Set([BO.id]));
+    h.index.members.set(TEAM, new Set([ADA.id]));
     h.index.included.set(TEAM, false);
     h.clock.advance(60 * 1000);
     await h.mirror.check(KEY);
     await h.runDue();
-    expect(h.mirror.teamSummary(KEY, BO.id, false)).toMatchObject({
+    expect(await h.mirror.summary(KEY, BO.id, false)).toMatchObject({
       included: false,
       status: 'needs_reconnect',
       reason: 'admin_left',

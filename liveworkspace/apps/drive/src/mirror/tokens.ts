@@ -56,19 +56,19 @@ export class TokenSource {
     return minted.accessToken;
   }
 
-  /** A fresh hour-long token, not cached: the Picker's. */
-  async mint(): Promise<{ accessToken: string; expiresAt: number }> {
+  /** A fresh hour-long token. */
+  private async mint(): Promise<{ accessToken: string; expiresAt: number }> {
     const { store } = this.deps;
     const connection = store.connection();
     if (!connection) throw new NotConnected();
     if (connection.status === 'needs_reconnect') throw new NeedsReconnect();
-    const refresh = await this.open(connection.personId, connection.sealedRefresh);
+    const refresh = await this.open(connection.key, connection.sealedRefresh);
     if (!refresh) {
       // The key changed since the token was sealed: only a new consent helps.
-      driveWarn('token unreadable', { person: connection.personId });
+      driveWarn('token unreadable', { space: connection.key });
       this.needsReconnect();
     }
-    // A new consent, a switch or a disconnect can land while Google answers: what it says of the grant this began with
+    // A new consent, a stop or a disconnect can land while Google answers: what it says of the grant this began with
     // is then nothing to the connection there now.
     const replaced = () => store.connection()?.sealedRefresh !== connection.sealedRefresh;
     let minted: { accessToken: string; expiresAt: number };
@@ -77,7 +77,7 @@ export class TokenSource {
     } catch (err) {
       if (replaced()) throw new PassAborted();
       if (err instanceof GoogleOAuthError && err.kind === 'invalid_grant') {
-        driveWarn('token invalid_grant', { person: connection.personId });
+        driveWarn('token invalid_grant', { space: connection.key });
         this.needsReconnect();
       }
       throw err;
@@ -89,25 +89,24 @@ export class TokenSource {
   private needsReconnect(): never {
     this.cached = null;
     this.deps.store.updateConnection({ status: 'needs_reconnect', syncing: false, progress: null });
-    // A team's mirror says why it paused (drive.md "When the connecting admin leaves or revokes access").
-    if (this.deps.store.team()) this.deps.store.updateTeam({ pausedReason: 'revoked' });
+    this.deps.store.updateTeam({ pausedReason: 'revoked' });
     throw new NeedsReconnect();
   }
 
-  private async open(personId: string, sealed: string): Promise<string | null> {
-    const key = await importDriveKey(this.deps.tokenKey);
-    return key ? openRefreshToken(key, personId, sealed) : null;
+  private async open(key: string, sealed: string): Promise<string | null> {
+    const sealing = await importDriveKey(this.deps.tokenKey);
+    return sealing ? openRefreshToken(sealing, key, sealed) : null;
   }
 
   /** Revoke a sealed grant at Google, best effort: an unreadable token or an unreachable Google is logged. */
-  async revokeSealed(personId: string, sealed: string): Promise<boolean> {
-    const token = await this.open(personId, sealed);
+  async revokeSealed(key: string, sealed: string): Promise<boolean> {
+    const token = await this.open(key, sealed);
     if (!token) {
-      driveWarn('revoke-skipped token_unreadable', { person: personId });
+      driveWarn('revoke-skipped token_unreadable', { space: key });
       return false;
     }
     const revoked = await revokeToken(this.deps.google, token);
-    driveLog('revoke', { person: personId, revoked });
+    driveLog('revoke', { space: key, revoked });
     return revoked;
   }
 }

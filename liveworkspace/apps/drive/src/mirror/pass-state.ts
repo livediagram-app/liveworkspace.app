@@ -1,5 +1,5 @@
 // What one pass carries between its inbound and outbound halves: the snapshot (kept up to date as effects land), the
-// person's index, and the row writes, each persisted at once so a pass cut short leaves the rows it did write, and
+// space's index, and the row writes, each persisted at once so a pass cut short leaves the rows it did write, and
 // the next pass reads its own writes back as echoes.
 
 import {
@@ -14,10 +14,10 @@ import {
   type MirrorSnapshot,
 } from '@liveworkspace/drive';
 import { DriveApiError } from '@liveworkspace/drive/server';
-import type { Picture, PersonIndex } from '../index-api';
+import type { Picture, SpaceIndex } from '../index-api';
 import type { Runtime } from './context';
 
-/** Whether Drive still has a mirror's folder live: gone for good and in the bin both say no. Any other failure throws,
+/** Whether Drive still has the space's folder live: gone for good and in the bin both say no. Any other failure throws,
  *  so a pass that can't tell does nothing and is tried again. */
 export async function folderLive(rt: Runtime, folderId: string): Promise<boolean> {
   try {
@@ -30,32 +30,26 @@ export async function folderLive(rt: Runtime, folderId: string): Promise<boolean
 
 export class PassState {
   readonly rt: Runtime;
-  readonly index: PersonIndex;
+  readonly index: SpaceIndex;
   snapshot: MirrorSnapshot;
   // Rows recorded or dropped this pass: progress that stands even when the pass stops short.
   writes = 0;
-  private root: Promise<boolean> | null = null;
 
-  constructor(rt: Runtime, index: PersonIndex, snapshot: MirrorSnapshot) {
+  constructor(rt: Runtime, index: SpaceIndex, snapshot: MirrorSnapshot) {
     this.rt = rt;
     this.index = index;
     this.snapshot = snapshot;
   }
 
-  static build(rt: Runtime, index: PersonIndex, rootFolderId: string, picture: Picture): PassState {
+  static build(rt: Runtime, index: SpaceIndex, rootFolderId: string, picture: Picture): PassState {
     return new PassState(rt, index, snapshotOf(rt, rootFolderId, picture));
   }
 
-  /** The person's work read again, whole, after inbound changed it. */
+  /** The space's work read again, whole, after an adoption. */
   async reread(): Promise<Picture> {
     const picture = await this.index.picture({ full: true });
     this.snapshot = snapshotOf(this.rt, this.snapshot.rootFolderId, picture);
     return picture;
-  }
-
-  /** Whether the root folder is live now, read from Drive once a pass, the first time something hangs on it. */
-  rootLive(): Promise<boolean> {
-    return (this.root ??= folderLive(this.rt, this.snapshot.rootFolderId));
   }
 
   record(row: DriveRow): void {
@@ -80,9 +74,9 @@ export class PassState {
     };
   }
 
-  /** What a team's mirror adds to every file and folder it writes: the team, so each mirror adopts only its own. */
+  /** What the sync adds to every file and folder it writes: the space, so each adopts only its own. */
   extraProperties(): Record<string, string> {
-    return this.rt.team ? { [DRIVE_PROP_TEAM]: this.rt.team.id } : {};
+    return { [DRIVE_PROP_TEAM]: this.rt.space.id };
   }
 }
 
@@ -95,23 +89,4 @@ function snapshotOf(rt: Runtime, rootFolderId: string, picture: Picture): Mirror
     trash: picture.trash,
     rows: rt.deps.store.rows(),
   });
-}
-
-/** A folder and every folder under it, the folder first. */
-export function folderSubtree(snapshot: MirrorSnapshot, folderId: string): string[] {
-  const children = new Map<string, string[]>();
-  for (const f of snapshot.folders.values()) {
-    if (f.parentId === null) continue;
-    children.set(f.parentId, [...(children.get(f.parentId) ?? []), f.id]);
-  }
-  const out = [folderId];
-  const seen = new Set(out);
-  for (let i = 0; i < out.length; i++) {
-    for (const child of children.get(out[i]!) ?? []) {
-      if (seen.has(child)) continue;
-      seen.add(child);
-      out.push(child);
-    }
-  }
-  return out;
 }

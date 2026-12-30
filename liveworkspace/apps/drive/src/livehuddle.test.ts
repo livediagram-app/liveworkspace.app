@@ -1,6 +1,6 @@
 // livehuddle, mirrored while still held (liveworkspace/docs/specs/005-drive/drive.md "Who and what", "The apps"): the
-// index's picture keeps a person's own Spaces and drops the ones only shared with them (at any share level) or in a
-// team, and the service reaches livehuddle's doors at its origin with its own key.
+// index's picture keeps a space's own livehuddle Spaces and drops those only shared with its admin (at any share level)
+// or in another space, and the service reaches livehuddle's doors at its origin with its own key.
 import { describe, expect, it } from 'vitest';
 import { createAppDoors } from './app-doors';
 import type { Env } from './env';
@@ -37,8 +37,8 @@ function indexOf(items: unknown[], trash: unknown[] = []): Env {
   } as unknown as Env;
 }
 
-describe('the picture of a person with livehuddle Spaces', () => {
-  it('mirrors their own Spaces, never one shared with them at any level, in a team, or of no known app', async () => {
+describe('the picture of a My Work with livehuddle Spaces', () => {
+  it('mirrors their own Spaces, never one shared with them at any level, in another space, or of no known app', async () => {
     const env = indexOf(
       [
         space('own'),
@@ -51,7 +51,7 @@ describe('the picture of a person with livehuddle Spaces', () => {
       ],
       [space('binned', { trashedAt: 5 }), space('team-binned', { trashedAt: 5, teamId: 'team_1' })],
     );
-    const picture = await createIndexApi(env).forPerson('user_ada').picture();
+    const picture = await createIndexApi(env).forSpace('my_user_ada', 'user_ada').picture();
     expect(picture.items).toEqual([
       {
         id: 'own',

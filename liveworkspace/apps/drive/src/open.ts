@@ -1,10 +1,12 @@
 // Drive's "Open with" (liveworkspace/docs/specs/005-drive/drive.md "Open with"), carried over from livediagram's open-with.ts to the
 // server: what `<liveworkspace>/drive/open` should do with a file, and Import as a copy.
 //
-//   - open: the person reaches the item as their own, and the mirror records this file for it (or records none);
+//   - open: the item is in the space, live, and the sync records this file for it (or records none);
 //   - import: a copy of a mirrored item, a file someone shared, or one from another environment;
 //   - not ours: not a liveworkspace file;
-//   - allow access: not connected, or the grant doesn't reach this file.
+//   - allow access: the grant doesn't reach this file.
+//
+// Always with the grant of the person who opened it: through a space's sync only when they connected it (mirror.ts).
 
 import {
   APP_NAMES,
@@ -77,9 +79,9 @@ export async function resolveOpen(rt: Runtime, target: OpenTarget): Promise<Driv
     driveLog('open-with', { outcome: 'copy' });
     return { action: 'import', app, name, reason: 'copy' };
   }
-  const own = await rt.index.ownItem(itemId);
-  const url = own && isAppName(own.app) ? rt.doors.itemUrl(own.app, itemId) : null;
-  if (!own || !url || !isAppName(own.app)) {
+  const own = await rt.index.readItem(itemId);
+  const url = own && rt.doors.itemUrl(own.app, itemId);
+  if (!own || !url) {
     driveLog('open-with', { outcome: 'shared' });
     return { action: 'import', app, name, reason: 'shared' };
   }
@@ -94,9 +96,13 @@ export type ImportOutcome =
         'not_connected' | 'not_found' | 'invalid_request' | 'file_too_large' | 'google_failed';
     };
 
-/** Import as a copy: the file's contents, checked to be an app's envelope, made a new item of the person's own
+/** Import as a copy: the file's contents, checked to be an app's envelope, made a new item in the person's own My Work
  *  through that app's import door. */
-export async function importCopy(rt: Runtime, target: OpenTarget): Promise<ImportOutcome> {
+export async function importCopy(
+  rt: Runtime,
+  personId: string,
+  target: OpenTarget,
+): Promise<ImportOutcome> {
   const file = await readFile(rt, target);
   if (!file) return { refused: 'not_found' };
   let text: string;
@@ -127,7 +133,7 @@ export async function importCopy(rt: Runtime, target: OpenTarget): Promise<Impor
   }
   const { doors } = rt;
   const answer = await doors.importFile(format.app, {
-    owner: rt.personId,
+    owner: personId,
     folderId: null,
     name: nameOf(file, format.app),
     file: text,
