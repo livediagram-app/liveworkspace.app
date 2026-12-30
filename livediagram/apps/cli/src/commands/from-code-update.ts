@@ -24,7 +24,7 @@ import {
   type InfraFile,
 } from '@livediagram/document/infra-code';
 import { EXIT } from '@liveworkspace/cli-kit/exit-codes';
-import type { DebugLog } from '../debug';
+import type { DebugLog } from '@liveworkspace/cli-kit/debug';
 import type { CliIo } from '../io';
 import { CliError } from '../output/cli-error';
 import { drawFromCode } from './from-code';

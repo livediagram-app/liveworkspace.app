@@ -38,7 +38,8 @@
     "./testing/suites/workbench-pair": "./src/testing/suites/workbench-pair.ts",
     "./transport": "./src/transport.ts",
     "./unsent-fields": "./src/unsent-fields.ts",
-    "./version": "./src/version.ts"
+    "./version": "./src/version.ts",
+    "./app/*": "./src/app/*.ts"
   },
   "scripts": {
     "lint": "oxlint",
@@ -48,9 +49,13 @@
     "clean": "rm -rf node_modules .turbo coverage"
   },
   "dependencies": {
+    "@liveworkspace/agent-verbs": "workspace:*",
     "@liveworkspace/api-client": "workspace:*",
     "@liveworkspace/api-kit": "workspace:*",
+    "@liveworkspace/api-schema": "workspace:*",
+    "@liveworkspace/model-core": "workspace:*",
     "@liveworkspace/render-png": "workspace:*",
+    "@liveworkspace/telemetry": "workspace:*",
     "zod": "^4.6.7"
   },
   "devDependencies": {

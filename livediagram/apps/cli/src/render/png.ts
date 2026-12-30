@@ -7,7 +7,7 @@ import {
   type Picture,
   type PictureSize,
 } from '@liveworkspace/cli-kit/png';
-import { NPM_PACKAGE } from '../config/version';
+import { PRODUCT } from '../product';
 
 export { pictureLine, svgSize, type Picture } from '@liveworkspace/cli-kit/png';
 
@@ -18,4 +18,4 @@ export const writePicture = (
   svg: string,
   format: 'svg' | 'png',
   size?: PictureSize,
-): Promise<Picture> => writePictureOf(io, path, svg, format, NPM_PACKAGE, size);
+): Promise<Picture> => writePictureOf(io, path, svg, format, PRODUCT.npmPackage, size);
