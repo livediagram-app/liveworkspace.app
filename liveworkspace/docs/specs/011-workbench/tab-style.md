@@ -124,7 +124,9 @@ opener when it hangs below one. The centred dialog and the phone sheet have none
 On a screen 640 px wide and up the modal frame is a popover: hanging 8 px below the product's opener when it names one
 and it is on screen (livedocuments' page Style), else rising 8 px above the Theme & canvas button
 (`[data-tour-id="canvas-theme"]`) with its right edge on the bottom-right cluster's (`[data-zoom-cluster]`). With
-neither on screen it is the centred dialog; on a phone, a bottom sheet. It is read once as the dialog opens.
+neither on screen it is the centred dialog; on a phone, a bottom sheet. It is read as the
+dialog opens, and once more before it is first drawn, so what the same press moved (livesites' cluster taking the room
+of the sidebar that Style closes) is where it has come to rest.
 
 Rising from the cluster, the popover grows no higher than 8 px under the top chrome (the palette strip, the menu box
 and the top-right corner card: `[data-region=palette]`, `[data-toolbar-menu]`, `[data-corner-row]`,

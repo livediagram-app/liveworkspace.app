@@ -1,7 +1,9 @@
 // @vitest-environment jsdom
 // Where the Tab Style popover sits (liveworkspace/docs/specs/011-workbench/tab-style.md "Placement").
+import { act, renderHook } from '@testing-library/react';
+import { useInsertionEffect } from 'react';
 import { afterEach, describe, expect, it } from 'vitest';
-import { tabStyleAnchor } from './useTabStyleAnchor';
+import { tabStyleAnchor, useTabStyleAnchor } from './useTabStyleAnchor';
 
 afterEach(() => {
   document.body.innerHTML = '';
@@ -86,5 +88,23 @@ describe('tabStyleAnchor', () => {
     brush({ right: 1404, top: 492 });
     box(['data-corner-row', ''], { top: 12, bottom: 65, height: 53 });
     expect(tabStyleAnchor()).toMatchObject({ ceiling: 16 });
+  });
+});
+
+describe('useTabStyleAnchor', () => {
+  it('sits where the button comes to rest when the render that opens it also moves the button', async () => {
+    screenOf(1440);
+    const button = brush({ left: 1040, right: 1084, top: 840 });
+    // The cluster moves as the same render commits, after the hook first reads it (livesites' sidebar closing).
+    const { result } = await act(async () =>
+      renderHook(() => {
+        useInsertionEffect(() => {
+          button.getBoundingClientRect = () =>
+            ({ width: 44, left: 1340, right: 1384, top: 840 }) as DOMRect;
+        }, []);
+        return useTabStyleAnchor();
+      }),
+    );
+    expect(result.current).toMatchObject({ right: 56, arrow: 22 });
   });
 });
