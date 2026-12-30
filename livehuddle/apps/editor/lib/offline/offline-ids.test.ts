@@ -9,12 +9,14 @@ import {
   offlineSaveDocumentMeta,
   offlineSaveTab,
 } from './offline-store';
-import { OFFLINE_IDS_CHANNEL, subscribeOfflineIds, type OfflineIdChange } from './offline-ids';
+import type { OfflineIdChange } from '@liveworkspace/workbench/lib/offline/offline-ids';
+import { APP_ITEMS } from '@liveworkspace/sites';
 import { memBackend, testRecord as rec, testTab as tab } from './offline-test-utils';
 import type { OfflineBackend } from './offline-backend';
 
 // docs/specs/006-document/offline-mode.md "Persistence architecture": every tab of a browser keeps
-// its own cache of offline ids, told about the other tabs' changes on a BroadcastChannel.
+// its own cache of offline ids, told about the other tabs' changes on a BroadcastChannel. The cache itself is tested in
+// @liveworkspace/workbench/lib/offline/offline-ids; here, this editor's store over it.
 
 // Another tab of the same browser: its own channel on the same name.
 let otherTab: BroadcastChannel;
@@ -30,7 +32,7 @@ beforeEach(() => {
   backend = memBackend();
   __setOfflineBackend(backend);
   heard = [];
-  otherTab = new BroadcastChannel(OFFLINE_IDS_CHANNEL);
+  otherTab = new BroadcastChannel(APP_ITEMS.livehuddle.offlineStore.db);
   otherTab.onmessage = (e: MessageEvent) => heard.push(e.data as OfflineIdChange);
 });
 
@@ -50,47 +52,6 @@ describe('offline ids across tabs', () => {
       { kind: 'add', id: 'd1' },
       { kind: 'remove', id: 'd1' },
     ]);
-  });
-
-  it("applies another tab's add and remove to this tab's cache", async () => {
-    expect(await isOfflineId('d1')).toBe(false);
-    otherTab.postMessage({ kind: 'add', id: 'd1' });
-    await settle();
-    expect(isOfflineIdSync('d1')).toBe(true);
-    otherTab.postMessage({ kind: 'remove', id: 'd1' });
-    await settle();
-    expect(isOfflineIdSync('d1')).toBe(false);
-    expect(await isOfflineId('d1')).toBe(false);
-  });
-
-  it('drops an id another tab removed while this tab was still loading its cache', async () => {
-    await backend.put(rec({ id: 'd1' }));
-    isOfflineIdSync('d1'); // starts listening, as any check does
-    otherTab.postMessage({ kind: 'remove', id: 'd1' });
-    await settle();
-    // The load's snapshot still holds d1 (memBackend answers from before the purge here).
-    expect(await isOfflineId('d1')).toBe(false);
-  });
-
-  it("tells this tab's listeners about its own changes and another tab's, until they unsubscribe", async () => {
-    const told: string[] = [];
-    const stop = subscribeOfflineIds((id) => told.push(id));
-    await isOfflineId('d1');
-    await offlinePutRecord(rec({ id: 'd1' }));
-    otherTab.postMessage({ kind: 'remove', id: 'd2' });
-    await settle();
-    expect(told).toEqual(['d1', 'd2']);
-    stop();
-    await offlineDeleteDocument('d1');
-    expect(told).toEqual(['d1', 'd2']);
-  });
-
-  it('ignores a malformed message', async () => {
-    await isOfflineId('x');
-    otherTab.postMessage({ kind: 'add' });
-    otherTab.postMessage('d1');
-    await settle();
-    expect(isOfflineIdSync('d1')).toBe(false);
   });
 });
 

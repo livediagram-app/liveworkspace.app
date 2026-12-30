@@ -5,7 +5,7 @@
 // collections import from here; callers go through the lib/api-client.ts barrel.
 import type { CommunityShareInfo, LiveDoc, ShareRole } from '@liveknowledge/api-schema';
 import { DOCUMENT_FORMAT_HEADER, BUILD_ID_HEADER } from '@liveknowledge/api-schema';
-import { noteServerBuild, noteServerDocumentFormat } from '../server-release';
+import { noteServerBuild, noteServerFormat } from '@liveworkspace/workbench/lib/server-release';
 import type { Tab } from '@liveknowledge/document';
 import type { ShareRestriction } from '@liveworkspace/workbench/lib/share-restriction';
 import { readGuestToken } from '../guest-token';
@@ -25,8 +25,8 @@ export {
   getWorkbenchConfinement,
   setWorkbenchConfinement,
   subscribeWorkbenchSessionRefused,
-  WorkbenchConfinedError,
 } from './workbench-confinement';
+export { WorkbenchConfinedError } from '@liveworkspace/workbench/lib/embed/workbench-confinement';
 // Every non-2xx the expectOk* helpers throw, and every fetch that rejects in
 // apiFetch, is reported through here (docs/specs/017-telemetry/telemetry.md 'Error').
 import {
@@ -78,7 +78,7 @@ const core = createApiCore({
   // The server release signal rides every response: the format number and the live build id
   // (docs/specs/016-platform/new-version-prompt.md, docs/specs/016-platform/stale-builds.md).
   noteResponse: (res) => {
-    noteServerDocumentFormat(res.headers?.get(DOCUMENT_FORMAT_HEADER));
+    noteServerFormat(res.headers?.get(DOCUMENT_FORMAT_HEADER));
     noteServerBuild(res.headers?.get(BUILD_ID_HEADER));
   },
   // A workbench session's request outside its allow-list is refused unsent; every response passes it.

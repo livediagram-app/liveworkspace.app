@@ -33,7 +33,9 @@ const h = vi.hoisted(() => ({
 }));
 vi.mock('@/lib/telemetry', () => ({ track: h.track }));
 vi.mock('@liveworkspace/workbench/lib/download-blob', () => ({ downloadBlob: h.download }));
-vi.mock('@/lib/export-fonts', () => ({ embeddedFontFaceCss: async () => '' }));
+vi.mock('@liveworkspace/workbench/lib/export-fonts', () => ({
+  embeddedFontFaceCss: async () => '',
+}));
 vi.mock('@/lib/presentation-config', async (orig) => ({
   ...(await orig<typeof import('@/lib/presentation-config')>()),
   loadPresentationConfig: () => h.config,

@@ -26,7 +26,7 @@ export function useMenuCanvasProps({
     canvasTool,
     documentId,
     nameDocument,
-    renameDocumentNonce,
+    renameItemNonce,
     contextMenu,
     exitFormatTool,
     hydrated,
@@ -71,7 +71,7 @@ export function useMenuCanvasProps({
     currentDocumentId: documentId,
     currentShareCode: sessionShareCode,
     onRenameCurrentDocument: nameDocument,
-    renameCurrentNonce: renameDocumentNonce,
+    renameCurrentNonce: renameItemNonce,
     onNewDocument: newDocument,
     explorerMenuActions: {
       // The header's Share gate: the owner, or a joined member of the document's team

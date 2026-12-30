@@ -29,7 +29,7 @@ import {
   FIRST_TOUCH_BOOT_SCRIPT,
   SILENT_SIGN_IN_BOOT_SCRIPT,
 } from './pre-hydration-scripts';
-import { EDITOR_BUILD_ID } from '@/lib/server-release';
+import { EDITOR_BUILD_ID } from '@liveworkspace/workbench/lib/server-release';
 import { STALE_HTML_GUARD_ATTRIBUTES, STALE_HTML_GUARD_SCRIPT } from '@/lib/stale-html-guard';
 import './globals.css';
 

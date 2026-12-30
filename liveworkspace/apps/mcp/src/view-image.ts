@@ -14,7 +14,8 @@ import {
   type MediaApp,
 } from '@liveworkspace/media';
 import { pictureSvg } from '@liveworkspace/render-png/picture';
-import { APPS, KINDS, appOfKind, parseRef, refOf, type AppSpec } from './apps';
+import { refusalWords } from './grants';
+import { APPS, KINDS, appOfKind, parseRef, refOf, type AppId, type AppSpec } from './apps';
 import { TokenRefused, type ToolResult } from './app-client';
 import type { ListedTool } from './catalogue';
 
@@ -232,16 +233,14 @@ function routeRefusal(target: Target, response: Response): ToolResult | null {
 
 /** view_image: the picture, sized for a model, or a refusal in words. */
 export async function viewImage(
-  ctx: PictureReader & { allowed: readonly AppSpec[] },
+  ctx: PictureReader & { allowed: readonly AppSpec[]; notOffered?: ReadonlySet<AppId> },
   args: Record<string, unknown>,
 ): Promise<ToolResult> {
   const target = targetOf(args);
   if ('content' in target) return target;
   const { spec } = target;
   if (!ctx.allowed.some((a) => a.app === spec.app))
-    return refused(
-      `This connection may not reach ${spec.kind} items: they were left unticked when it was approved. Connect again to tick them.`,
-    );
+    return refused(refusalWords(spec, ctx.notOffered));
   if (!ctx.picture) return refused('Pictures can’t be read through this connection.');
   const path = picturePath(target.imageId, pictureItemParam(mediaAppOf(spec)), target.itemId);
   const response = await ctx.picture(spec, path);

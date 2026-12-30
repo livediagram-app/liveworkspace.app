@@ -225,7 +225,7 @@ groups all three (they're all in `isSelfDrawingShape` too).
   rows indented beneath it, so a tab holding only charts has content; the Mermaid export writes the same lines as the
   node's label (`n1["Pie Chart<br/>Apples: 30<br/>Pears: 20"]`), never a blank box. A chart with no rows is its
   heading alone.
-- CSV import (line): `parseCsvLineData` in `apps/editor/lib/csv.ts` (quoted-field
+- CSV import (line): `parseCsvLineData` in `../packages/workbench/src/lib/chart-csv.ts` (quoted-field
   aware) turns a pasted/uploaded CSV into categories + series. The separator is whichever of `,`, `;` and tab the
   header row uses most (a comma on a tie), so a spreadsheet saved where `;` separates (and `,` is the decimal point)
   or as tab-separated text imports rather than reading as one column and doing nothing. A value reads as the number a

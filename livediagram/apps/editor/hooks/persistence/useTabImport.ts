@@ -201,7 +201,7 @@ export function useTabImport({
           import('@/lib/import-images'),
           import('@/lib/import-images/browser'),
         ]);
-        const session = createBrowserImportImageSession({ ownerId, documentId });
+        const session = createBrowserImportImageSession({ ownerId, itemId: documentId });
         return attachImportImages(elements, requests, session, onProgress);
       },
     );

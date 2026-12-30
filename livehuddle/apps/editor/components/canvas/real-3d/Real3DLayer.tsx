@@ -36,7 +36,7 @@ import { AVATAR_PAD_HEIGHT } from '@/lib/real-3d/models/pad';
 import { RISE } from '@/lib/real-3d/models/kit';
 import { grassKey, onLawn } from '@/lib/real-3d/scene-grass';
 import { SceneMovers, useMoverRuns } from './scene-movers';
-import { useCanvasSurface } from '@/components/canvas/CanvasSurfaceContext';
+import { useCanvasSurface } from '@liveworkspace/workbench/components/canvas/CanvasSurfaceContext';
 import { openingsOf } from '@/lib/real-3d/opening-bounds';
 import { real3DViewMoved, setReal3DModels } from '@/lib/real-3d/real-3d-pick';
 import { installScenePicking } from './scene-picking';

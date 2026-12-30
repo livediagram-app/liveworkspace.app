@@ -14,7 +14,7 @@ import {
   type TimerState,
   type SessionPlan,
 } from '@liveplanner/project';
-import { usePressWithoutDrag } from '@/hooks/ui/usePressWithoutDrag';
+import { usePressWithoutDrag } from '@liveworkspace/workbench/hooks/ui/usePressWithoutDrag';
 import { SessionSettingsMenu } from '@/components/canvas/SessionSettingsMenu';
 import { StopwatchIcon, TimerIcon, VoteIcon } from '@/components/palette/palette-icons';
 

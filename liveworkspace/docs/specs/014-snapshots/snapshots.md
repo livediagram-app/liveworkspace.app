@@ -222,6 +222,20 @@ Share roles as every app applies them (each app's `013-workspace/share-roles.md`
 | An **API token** (agents, MCP, CLI)                                                                      | Refused (403 `snapshots_need_a_person`), an Editor's included |
 | A Community visitor, a workbench frame, an item kept **Offline**                                         | Nothing: no button (an offline item has no Durable Object)    |
 
+### Whose ids a reader sees
+
+A snapshot is stored whole, with the account or guest id of everyone who commented. Only the item's owner is read it
+that way. A snapshot read by anyone else leaves out other people's ids, as the live item's own reads do: on every
+comment the author id and API token id are left out unless the comment is their own, and the names and colours stay.
+The same goes for who took a snapshot, in the list and in a read: a name and a colour, with the id only for the person
+themselves (what "You" is read from) or a rule. A snapshot that can't be checked for ids is answered as unreadable,
+never sent as it is.
+
+Only what is sent changes. The stored snapshot keeps every id, and a revert reads the store, never a reader's copy, so
+each comment comes back under its author, whoever reverts. One rule for every app, told who owns the item by the app's
+door. It holds for every snapshot in the store, whoever or whatever took it, the versions livediagram leaves for a
+diagram kept in GitHub included. Where each app's comments are found is in its own `013-workspace/snapshots.md`.
+
 ## In History
 
 Snapshots live inside **History** in the footer's **Tools** menu ([The footer's Tools menu](../004-index/footer-tools-menu.md)),

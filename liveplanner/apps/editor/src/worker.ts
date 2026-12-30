@@ -137,7 +137,7 @@ export default {
     }
     // The workspace frame (docs/specs/013-workspace/workbench-embeds.md "Two scopes"): one static page backs every
     // place inside it, rewritten rather than redirected so the frame keeps its address. Under /embed: frameable.
-    if (isWorkspaceFramePath(url.pathname)) {
+    if (isWorkspaceFramePath(url.pathname, 'project')) {
       const rewritten = new URL(request.url);
       rewritten.pathname = WORKSPACE_FRAME_PAGE;
       return withSecurityHeaders(
@@ -154,5 +154,8 @@ export default {
 import { isEditorPath } from '../lib/editor-path';
 import { FORM_PLACEHOLDER_PATH, isFormPath } from '../lib/form-path';
 import { ROADMAP_PLACEHOLDER_PATH, isRoadmapPath } from '../lib/roadmap-path';
-import { isWorkspaceFramePath, WORKSPACE_FRAME_PAGE } from '../lib/workbench/workbench-frame-path';
+import {
+  isWorkspaceFramePath,
+  WORKSPACE_FRAME_PAGE,
+} from '@liveworkspace/workbench/lib/workbench/workbench-frame-path';
 import { isSharePagePath, sharePage } from './share-page';

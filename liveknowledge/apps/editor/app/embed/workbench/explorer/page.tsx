@@ -7,7 +7,7 @@ import { WorkbenchStatus } from '../WorkbenchStatus';
 // The workspace frame (docs/specs/013-workspace/workbench-embeds.md "Two scopes", "What renders"): the Explorer and
 // every document in it, inside a developer tool's frame, signed in by a workbench session. One static page backs
 // every place in the frame: the editor worker serves it for /embed/workbench/explorer/** and
-// /embed/workbench/document/** (lib/workbench/workbench-frame-path.ts), and the page reads the real address. Under
+// /embed/workbench/document/** (@liveworkspace/workbench/lib/workbench/workbench-frame-path), and the page reads the real address. Under
 // /embed, so frameable; the page binds to the minting workbench before it shows anything.
 export const metadata: Metadata = {
   title: 'Workbench | liveknowledge',

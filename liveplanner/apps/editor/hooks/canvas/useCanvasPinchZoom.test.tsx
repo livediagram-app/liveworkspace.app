@@ -6,7 +6,7 @@ import {
   WHEEL_SETTLE_MS,
   canvasGestureNow,
   resetCanvasGesturesForTests,
-} from '@/lib/canvas-gesture';
+} from '@liveworkspace/workbench/lib/canvas-gesture';
 import { SMOOTH_ZOOM_MS } from '@liveworkspace/workbench/lib/smooth-zoom';
 import { useCanvasPinchZoom } from './useCanvasPinchZoom';
 import { maximisePlanElement, releasePlanElement } from '@/hooks/plan/maximised-plan';

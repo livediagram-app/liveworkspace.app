@@ -886,7 +886,7 @@ describe('core verbs', () => {
   });
 });
 
-async function grant(apps: string[], token: string): Promise<string> {
+async function grant(apps: string[], token: string, offered?: string[]): Promise<string> {
   // The OAuth flow's last steps, as the consent page drives them.
   await env.OAUTH_KV.put(
     'session:s1',
@@ -901,7 +901,7 @@ async function grant(apps: string[], token: string): Promise<string> {
     new Request('https://mcp.liveworkspace.test/oauth/complete', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ session: 's1', token, apps }),
+      body: JSON.stringify({ session: 's1', token, apps, offered }),
     }),
     env,
     ctx,
@@ -1005,7 +1005,7 @@ describe('per-app consent', () => {
     expect(names).not.toContain('write_article');
     const result = await tool('read_item', { ref: 'doc:L1' }, { token });
     expect(result.isError).toBe(true);
-    expect(result.content[0]!.text).toContain('left unticked');
+    expect(result.content[0]!.text).toContain('livedocuments was left unticked');
     const found = await tool('find_items', {}, { token });
     expect(found.isError).toBeUndefined();
     expect(
@@ -1014,6 +1014,73 @@ describe('per-app consent', () => {
         .map((c) => c.app)
         .toSorted(),
     ).toEqual(['livediagram', 'liveplanner']);
+  });
+
+  // Every way in, the ones that take any ref or kind included.
+  const SITE_CALLS: [string, Record<string, unknown>][] = [
+    ['find_items', { kind: 'site' }],
+    ['find_items', { kind: 'site', where: 'trash' }],
+    ['read_item', { ref: 'site:s1' }],
+    ['create_item', { kind: 'site', name: 'Portfolio' }],
+    ['share_item', { ref: 'site:s1' }],
+    ['rename_item', { ref: 'site:s1', name: 'New' }],
+    ['style_item', { ref: 'site:s1', theme: 'slate' }],
+    ['trash_item', { ref: 'site:s1' }],
+    ['restore_item', { ref: 'site:s1' }],
+    ['view_image', { ref: 'site:s1', picture: 'img-1' }],
+    ['list_app_tools', { kind: 'site' }],
+    ['read_with_app_tool', { tool: 'read_site', arguments: { siteId: 's1' } }],
+    ['read_with_app_tool', { tool: 'find_sites', arguments: {} }],
+    ['change_with_app_tool', { tool: 'create_site', arguments: { name: 'Portfolio' } }],
+    ['change_with_app_tool', { tool: 'change_site', arguments: { siteId: 's1' } }],
+    ['change_with_app_tool', { tool: 'delete_site', arguments: { siteId: 's1' } }],
+  ];
+  const withoutSites = APPS.map((a) => a.app).filter((app) => app !== 'livesites');
+
+  it.each([
+    ['left unticked', 'lwt_cleared', APPS.map((a) => a.app)],
+    ['approved before livesites was offered', 'lwt_before', undefined],
+  ])('keeps every site tool away: %s', async (words, account, offered) => {
+    const token = await grant(withoutSites, account, offered);
+    for (const [name, args] of SITE_CALLS) {
+      const result = await tool(name, args, { token });
+      expect(result.isError, name).toBe(true);
+      expect(result.content[0]!.text, name).toContain(words);
+    }
+    expect((await tool('find_items', {}, { token })).isError).toBeUndefined();
+    for (const name of await listNames({ all: true, token })) expect(name).not.toMatch(/_sites?\b/);
+    const direct = await rpc(
+      'tools/call',
+      { name: 'create_site', arguments: { name: 'Portfolio' } },
+      { all: true, token },
+    );
+    expect(await direct.text()).toContain('Tool create_site not found');
+    expect(calls.filter((c) => c.app === 'livesites')).toEqual([]);
+  });
+
+  it('reaches livesites once everything is ticked', async () => {
+    const every = APPS.map((a) => a.app);
+    const token = await grant(every, 'lwt_again', every);
+    expect((await tool('find_items', { kind: 'site' }, { token })).isError).toBeUndefined();
+    const made = { tool: 'create_site', arguments: { name: 'Portfolio' } };
+    expect((await tool('change_with_app_tool', made, { token })).isError).toBeUndefined();
+    expect(calls.filter((c) => c.method === 'tools/call').map((c) => c.name)).toEqual([
+      'find_sites',
+      'create_site',
+    ]);
+  });
+
+  it('refuses a kind it does not serve as no kind of its own, never as unticked', async () => {
+    const token = await grant(['livediagram'], 'lwt_kinds');
+    for (const [name, args] of [
+      ['find_items', { kind: 'space' }],
+      ['read_item', { ref: 'space:s1' }],
+      ['list_app_tools', { kind: 'space' }],
+    ] as const) {
+      const { text } = (await tool(name, args, { token })).content[0]!;
+      expect(text).toContain('one of diagram, doc, plan');
+      expect(text).not.toContain('unticked');
+    }
   });
 
   it('answers 503 rather than every app when the grant can’t be read', async () => {

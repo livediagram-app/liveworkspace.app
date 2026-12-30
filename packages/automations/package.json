@@ -9,6 +9,7 @@
     "./cross-app": "./src/cross-app/index.ts",
     "./item": "./src/item/index.ts",
     "./room": "./src/room/index.ts",
+    "./testing/item-back-suite": "./src/testing/item-back-suite.ts",
     "./testing/room-world": "./src/testing/room-world.ts",
     "./testing/worker": "./src/testing/worker.ts",
     "./testing/workerd": "./src/testing/workerd.ts"

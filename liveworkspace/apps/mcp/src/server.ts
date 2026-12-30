@@ -13,7 +13,7 @@ import {
   ReadResourceRequestSchema,
 } from '@modelcontextprotocol/sdk/types.js';
 import { serverIdentity } from '@liveworkspace/mcp-kit/listing';
-import type { AppSpec } from './apps';
+import type { AppId, AppSpec } from './apps';
 import {
   AppRpcError,
   appCatalogue,
@@ -41,6 +41,8 @@ import { retiredToolRefusal } from './retired-tools';
 export type RequestState = {
   token: string | null;
   allowed: readonly AppSpec[];
+  // The apps it may not reach that its approval never offered (grants.ts), for the words of a refusal.
+  notOffered?: ReadonlySet<AppId>;
   // `?tools=all`: every editing tool listed beside the core verbs.
   all: boolean;
   refused: boolean;
@@ -64,6 +66,7 @@ function context(env: Env, state: RequestState): CoreContext {
   const token = state.token ?? '';
   return {
     allowed: state.allowed,
+    notOffered: state.notOffered,
     catalogue: (spec) => appCatalogue(env, spec, token),
     call: async (spec, appTool, args) => {
       const catalogue = await appCatalogue(env, spec, token);

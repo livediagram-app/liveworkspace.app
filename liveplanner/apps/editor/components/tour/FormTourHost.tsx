@@ -23,7 +23,7 @@ import { useLatest } from '@liveworkspace/workbench/hooks/ui/useLatest';
 import { debugLog } from '@liveworkspace/workbench/lib/debug-log';
 import { FORM_TOUR_RELAUNCH_EVENT } from '@/lib/form-tour';
 import { track } from '@/lib/telemetry';
-import { setActiveTour, useActiveTour } from '@/lib/tour-active';
+import { setActiveTour, useActiveTour } from '@liveworkspace/workbench/lib/tour-active';
 import { rebaseUserPreferences } from '@/lib/user-preferences';
 import { formTourSteps, formTourStepTelemetryType, type FormTourApi } from './form-tour-steps';
 import { TourStage } from './TourStage';

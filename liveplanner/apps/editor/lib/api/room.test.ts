@@ -2,7 +2,11 @@
 
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { PROJECT_FORMAT, ROOM_FULL_CLOSE, ROOM_FULL_RETRY_MS } from '@liveplanner/api-schema';
-import { resetServerReleaseForTests, serverBuild, serverProjectFormat } from '../server-release';
+import {
+  resetServerReleaseForTests,
+  serverBuild,
+  serverFormat,
+} from '@liveworkspace/workbench/lib/server-release';
 import {
   connectRoom,
   ROOM_KEEPALIVE_IDLE_MS,
@@ -111,7 +115,7 @@ describe('connectRoom reconnect cursor', () => {
     const socket = FakeSocket.all[0]!;
     socket.fire('open');
     socket.fire('message', { kind: 'format', format: PROJECT_FORMAT + 1, build: 'b2' });
-    expect(serverProjectFormat()).toBe(PROJECT_FORMAT + 1);
+    expect(serverFormat()).toBe(PROJECT_FORMAT + 1);
     expect(serverBuild()).toBe('b2');
     room.close();
     resetServerReleaseForTests();

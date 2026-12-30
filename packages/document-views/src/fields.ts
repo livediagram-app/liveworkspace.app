@@ -63,3 +63,25 @@ export function threadOf(
   const comments = arrayField(thread, 'comments').filter(isObject);
   return comments.length === 0 ? null : { comments, resolved: flagField(thread, 'resolved') };
 }
+
+// What people change in a thread: whether it is resolved, and each comment's words, reactions and whether it still asks
+// for a response. Who is named and what the server stamps (author ids, the token, the credit) differ between two reads
+// of the same comment by who read it and how it arrived, so none of it is a change.
+const reactionKey = (r: object) => `${stringField(r, 'by')} ${stringField(r, 'emoji')}`;
+const threadContent = (source: object): string => {
+  const thread = threadOf(source);
+  return JSON.stringify(
+    thread && [
+      thread.resolved,
+      thread.comments.map((c) => [
+        stringField(c, 'id'),
+        stringField(c, 'text'),
+        flagField(c, 'needsResponse'),
+        arrayField(c, 'reactions').filter(isObject).map(reactionKey).sort(),
+      ]),
+    ],
+  );
+};
+
+/** Whether two reads of an element hold the same conversation, whoever read each. */
+export const sameThread = (a: object, b: object): boolean => threadContent(a) === threadContent(b);

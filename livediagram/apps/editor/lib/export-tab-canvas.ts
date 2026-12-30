@@ -42,7 +42,7 @@ import {
   MAX_EXPORT_CANVAS_SIDE,
   type ExportArea,
 } from '@liveworkspace/model-core/export-canvas';
-import { embeddedFontFaceCss } from './export-fonts';
+import { embeddedFontFaceCss } from '@liveworkspace/workbench/lib/export-fonts';
 import { backgroundPatternDefs, type ImageExportOpts } from './export-tab-parts';
 
 // Rasterise an SVG string to an Image (for drawing the pattern onto the PNG /

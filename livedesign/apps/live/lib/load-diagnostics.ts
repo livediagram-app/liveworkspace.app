@@ -13,7 +13,7 @@ import {
   type BrowserIdentity,
 } from '@livedesign/ui';
 import { getLoadProgress, type LoadProgress } from './load-progress';
-import { EDITOR_BUILD_ID } from './server-release';
+import { EDITOR_BUILD_ID } from '@liveworkspace/workbench/lib/server-release';
 
 export type DiagnosticsInput = {
   /** The participant id the editor resolved, or null while still the placeholder. */

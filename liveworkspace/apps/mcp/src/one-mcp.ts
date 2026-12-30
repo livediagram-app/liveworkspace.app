@@ -8,7 +8,7 @@ import { bearerChallenge } from '@liveworkspace/mcp-kit/token-refusal';
 import { bearerTokenOf } from '@liveworkspace/api-kit/request-auth';
 import { resolveBearer, type Resolved } from './bearer';
 import type { Env } from './env';
-import { GrantUnreadable, allowedApps } from './grants';
+import { GrantUnreadable, grantOf } from './grants';
 import { LISTING } from './listing';
 import { OAUTH } from './oauth';
 import { movedChallenge, oldHostApp, oldHostMcp, oldHostSignIn } from './old-hosts';
@@ -93,7 +93,7 @@ export function oneMcp<E extends { OAUTH_KV: KVNamespace }>(
         }
         const state: RequestState = {
           token: upstream,
-          allowed: await allowedApps(env.OAUTH_KV, upstream),
+          ...(await grantOf(env.OAUTH_KV, upstream)),
           all: url.searchParams.get('tools') === 'all',
           refused: false,
         };

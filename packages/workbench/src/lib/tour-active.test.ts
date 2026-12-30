@@ -25,6 +25,12 @@ describe('tour-active', () => {
     expect(activeTour()).toBeNull();
   });
 
+  it('holds an element tour like the others', () => {
+    setActiveTour('element', true);
+    setActiveTour('welcome', false);
+    expect(activeTour()).toBe('element');
+  });
+
   it('re-renders a reader when it changes', () => {
     const { result } = renderHook(() => useActiveTour());
     expect(result.current).toBeNull();

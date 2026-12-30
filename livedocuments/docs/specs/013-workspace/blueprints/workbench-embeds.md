@@ -106,6 +106,12 @@ nothing (WB11).
 
 ### The workbench page (`/embed/workbench`)
 
+One copy of its rules serves every editor, in `@liveworkspace/workbench`: `lib/embed` (the page's phases, the ticket's
+address, the port, the session calls, the client confinement, the frame's places), `hooks/embed` (handshake, renewal,
+navigation, `place`) and `components/embed/WorkbenchStatus`, each with its tests. The files this blueprint names in
+`apps/editor/app/embed/workbench`, `lib/workbench` and `lib/api` bind them to the livedocuments messages, the `document` scope and this api's
+allow-list, covered by `workbench-bindings.test.ts`.
+
 `WorkbenchPhase` (`workbench-machine.ts`, `workbenchTransition`), from `INITIAL_WORKBENCH_PHASE`:
 
 | Phase       | Entered when                                                 | Shows                                    | Leaves to                                                       |
@@ -440,7 +446,7 @@ are none (WB47).
   messages, create in place, `WorkbenchPage`, `WorkspaceFrame`), `lib/workbench/*.test.ts`.
 - Editor: `useWorkbenchMessages.test.ts`, `useWorkbenchEnd.test.ts`, `useRoomConnection.workbench.test.tsx`,
   `WorkbenchAuthBridge.test.tsx`, `WorkbenchChrome.test.tsx`, `TabBar.workbench.test.tsx`,
-  `lib/api/workbench*.test.ts`, `useWorkbenchPairings.test.ts`.
+  `workbench-bindings.test.ts`, `useWorkbenchPairings.test.ts`.
 - CLI: `packages/agent-verbs/src/verbs/workbench.test.ts`, `apps/cli/src/commands/workbench-open.test.ts`,
   `workbench-pair.test.ts`.
 - End to end: `e2e/workbench-embed.spec.ts` and `e2e/workbench-workspace.spec.ts` against a fake workbench

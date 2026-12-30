@@ -2,7 +2,7 @@
 import { cleanup, render } from '@testing-library/react';
 import { afterEach, describe, expect, it } from 'vitest';
 import { createShape } from '@livehuddle/document';
-import { CanvasSurfaceProvider } from '@/components/canvas/CanvasSurfaceContext';
+import { CanvasSurfaceProvider } from '@liveworkspace/workbench/components/canvas/CanvasSurfaceContext';
 import { avatarClickIntent } from '@/lib/avatar-click-intent';
 import { hasPieceArt, PieceArt } from '@/components/canvas/PieceArt';
 import { FurnitureView, isFurnitureViewShape } from './FurnitureView';

@@ -7,7 +7,7 @@ import { bindDrawioTrace } from '@livediagram/drawio-import/trace';
 import { apiFetch, apiHeaders, currentBearer, expectOk, expectOkVoid } from './api/core';
 import { ZOOM_MAX } from '@liveworkspace/workbench/lib/zoom-range';
 import { PANEL_LAYOUT_CHANGED_EVENT } from './panel-layout';
-import { runningStaleBuild } from './server-release';
+import { runningStaleBuild } from '@liveworkspace/workbench/lib/server-release';
 import { track } from './telemetry';
 import { helpPathTelemetryId } from '@livediagram/help-registry/telemetry';
 import { readUserPreferences } from './user-preferences';

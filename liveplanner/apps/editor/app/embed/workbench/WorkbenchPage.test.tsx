@@ -5,7 +5,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { WorkbenchProjectSessionResponse } from '@liveplanner/api-schema';
 import type { WorkbenchPort } from '@/lib/workbench/workbench-port';
 import { useWorkbenchSession } from '@/components/providers/workbench-session-context';
-import { workbenchTransition, type WorkbenchPhase } from './workbench-machine';
+import { workbenchMachine, type WorkbenchPhase } from './workbench-machine';
 
 // The workbench page (docs/specs/013-workspace/blueprints/workbench-embeds.md "The workbench page",
 // "Presentation and UX"): a status screen with its copy until the workbench answers, then the editor
@@ -22,7 +22,10 @@ const harness = vi.hoisted(() => ({
 vi.mock('next/navigation', () => ({ usePathname: () => harness.pathname }));
 vi.mock('./useWorkbenchHandshake', () => ({
   useWorkbenchHandshake: () => {
-    const [phase, dispatch] = useReducer(workbenchTransition, harness.initial as WorkbenchPhase);
+    const [phase, dispatch] = useReducer(
+      workbenchMachine.workbenchTransition,
+      harness.initial as WorkbenchPhase,
+    );
     harness.dispatch = dispatch;
     return { phase, port: harness.port, dispatch };
   },

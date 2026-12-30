@@ -199,7 +199,7 @@ export function useTabImport({
       offline,
       createSession: async () => {
         const { createBrowserImportImageSession } = await import('@/lib/import-images/browser');
-        return createBrowserImportImageSession({ ownerId, documentId, offline });
+        return createBrowserImportImageSession({ ownerId, itemId: documentId, offline });
       },
       onStage,
     });
@@ -237,7 +237,7 @@ export function useTabImport({
       fixedKind: tabKind === 'slide' || tabKind === 'article' ? tabKind : null,
       createSession: async () => {
         const { createBrowserImportImageSession } = await import('@/lib/import-images/browser');
-        return createBrowserImportImageSession({ ownerId, documentId, offline });
+        return createBrowserImportImageSession({ ownerId, itemId: documentId, offline });
       },
       onStage,
     });

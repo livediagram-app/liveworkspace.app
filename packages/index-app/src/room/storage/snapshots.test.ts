@@ -25,6 +25,7 @@ describe('snapshotCallerOf', () => {
     owner: 'u1',
     workbench: false,
     person: async (o: string) => ({ id: o }),
+    itemOwner: async () => 'u1' as string | null,
   };
 
   it('lets an Editor of the whole item use them, naming them', async () => {
@@ -32,7 +33,19 @@ describe('snapshotCallerOf', () => {
       token: false,
       mayUse: true,
       person: { id: 'u1' },
+      reader: { id: 'u1', ownsItem: true },
     });
+  });
+
+  it("knows the item's owner from any other Editor, and from an item with none", async () => {
+    for (const itemOwner of ['u2', null]) {
+      const caller = await snapshotCallerOf({
+        ...base,
+        mayEdit: async () => true,
+        itemOwner: async () => itemOwner,
+      });
+      expect(caller).toMatchObject({ mayUse: true, reader: { id: 'u1', ownsItem: false } });
+    }
   });
 
   it('refuses nobody, a workbench session and a caller who may not edit, without asking who they are', async () => {
@@ -49,6 +62,7 @@ describe('snapshotCallerOf', () => {
       token: true,
       mayUse: false,
       person: null,
+      reader: { id: 'u1', ownsItem: false },
     });
   });
 });

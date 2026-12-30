@@ -29,6 +29,7 @@ kept? }` (`kept` in a list only), `automationAuthor`, the list, take, revert ans
 - `src/store.ts` (SN3 to SN9): the tables and their reads and writes, over the item's `D1Database` surface
   (`env.<ITEM>_DB`, the object's SQLite).
 - `src/routes.ts` (SN10 to SN15): `answerSnapshotRoute(request, rest, caller, door)`.
+- `src/reader.ts` (SN11, SN46): `snapshotTextFor`, `snapshotSummaryFor`, what one reader is sent.
 - `src/revert.ts` (SN12, SN13, SN36): `SnapshotDoor`, `revertToSnapshot`, `beforeRevertName`, `keptIdsOf`.
 - `src/fence.ts` (SN16 to SN18): `fenceStaleWrite`, `stampGeneration`.
 - `src/client.ts` (SN19 to SN21): the editor's calls and the fence's browser half.
@@ -140,8 +141,11 @@ SN10. Routes, after the app's item route (`rest` is the path after `/api/<items>
 
 Anything else under `snapshots` is 405 or 404 as the shape says.
 
-SN11. The caller: `{ itemId, person: { id, name, color } | null, token: boolean, mayUse: boolean }`. A token is 403
-`snapshots_need_a_person`, checked first, before any read. `mayUse` false is 404 `not_found`.
+SN11. The caller: `{ person: { id, name, color } | null, token: boolean, mayUse: boolean, reader: { id, ownsItem } }`. A
+token is 403 `snapshots_need_a_person`, checked first, before any read. `mayUse` false is 404 `not_found`. `reader` is
+required: each app's door says who owns the item (`snapshotCallerOf`'s `itemOwner`), and unless `ownsItem` the list and
+the read leave out other people's ids (spec "Whose ids a reader sees"). `snapshotSummaryFor` answers `author.id` as `''`
+unless it is the reader's own or `automation`.
 
 SN12. Revert, in order: read the target (SN6; `null` is 422 `snapshot_unreadable`, missing is 404); export the item
 now (`door.exportFile()`); take it as `before-revert` named `Before reverting to "<target name>"`, or `Before reverting`
@@ -258,8 +262,9 @@ moving focus into it; no motion beyond the dialog's own.
 ## Security and trust
 
 A token is refused before any read (SN11). The gate is the app's edit gate on the whole item, with a tab-scoped grant
-refused. The bodies never leave the object except as the item itself is read: the list carries no body. Author ids go
-out only as the viewer's own ("You").
+refused. The bodies never leave the object except as the item itself is read: the list carries no body. The item's
+owner is read every id; anyone else only their own ("You") and a rule's (SN11, SN46). A stored snapshot is never changed
+by a read, and a revert reads the store.
 
 ## Performance and limits
 
@@ -300,6 +305,9 @@ charts them (`apps/site/app/telemetry/_shared/snapshot-walkthrough-metrics.ts`).
   and no Delete, the next take's "removes the oldest" skipping a kept one).
 - Each app's api: snapshot, edit, revert gives the snapshot back; a sixth drops the oldest; Editor, Participant,
   Viewer, tab-scoped link and token gates; a stale write after a revert is refused.
+- Each app's api: `describeSnapshotReaders` (`@liveworkspace/snapshots/testing/reader-roles`), for the owner, an Editor, a
+  Participant and a Viewer, signed in and out; livediagram's versions of a diagram kept in GitHub the same way
+  (`github/keep-snapshot-readers.test.ts`).
 - Each app's room store: an account closed through the index's people purge reads "Deleted account" on the snapshots
   it took in someone else's item, read back through the snapshots route when the item is next opened; another
   author's snapshot and every body are unchanged.
@@ -385,4 +393,6 @@ per isolate); a list or take on a tier with an age limit adds one two-statement 
 - **SN46 read.** `GET …/snapshots/<id>` (spec "API"; livediagram's Compare versions, Work Tracker 1637): the same caller
   gate as every route (a token 403, anyone who may not use snapshots 404), then `getSnapshot` and `readSnapshotText`:
   200 `SnapshotReadResponse` `{ snapshot, text }`, 404 for no such snapshot, 422 `snapshot_unreadable` when its chunks
-  are short. Read only: no generation moves, nothing is dropped for its age. `snapshotsApi(...).read(id)` returns it.
+  are short. For anyone but the item's owner, `snapshotTextFor` drops `authorId` and `tokenId` from every comment that
+  isn't theirs, on this answer's copy alone, and a text it can't parse is the same 422. Read only: no
+  generation moves, nothing is dropped for its age. `snapshotsApi(...).read(id)` returns it.

@@ -18,4 +18,10 @@ describe('isWorkspaceFramePath', () => {
       expect(isWorkspaceFramePath(path)).toBe(false);
     },
   );
+
+  it('serves the item pages of the noun it is told', () => {
+    expect(isWorkspaceFramePath('/embed/workbench/design', 'design')).toBe(true);
+    expect(isWorkspaceFramePath('/embed/workbench/design/d1', 'design')).toBe(true);
+    expect(isWorkspaceFramePath('/embed/workbench/document/d1', 'design')).toBe(false);
+  });
 });

@@ -9,7 +9,7 @@ import type { DashboardLayout } from '@liveplanner/project';
 import { useOptionalEditorContext } from '@/app/project/[id]/EditorContext';
 import { markPlanTracksSeen, planTrackSeen } from '@/lib/plan-tour';
 import { track } from '@/lib/telemetry';
-import { setActiveTour, useActiveTour } from '@/lib/tour-active';
+import { setActiveTour, useActiveTour } from '@liveworkspace/workbench/lib/tour-active';
 import { rebaseUserPreferences } from '@/lib/user-preferences';
 import { ShowMeButton } from './ShowMe';
 import { useLatest } from '@liveworkspace/workbench/hooks/ui/useLatest';

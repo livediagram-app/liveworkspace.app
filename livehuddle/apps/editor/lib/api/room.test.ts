@@ -3,7 +3,11 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { DOCUMENT_FORMAT, ROOM_FULL_CLOSE, ROOM_FULL_RETRY_MS } from '@livehuddle/api-schema';
 import { roomClockOffset, setRoomClockOffset } from '@livehuddle/document';
-import { resetServerReleaseForTests, serverBuild, serverDocumentFormat } from '../server-release';
+import {
+  resetServerReleaseForTests,
+  serverBuild,
+  serverFormat,
+} from '@liveworkspace/workbench/lib/server-release';
 import {
   connectRoom,
   ROOM_KEEPALIVE_IDLE_MS,
@@ -120,7 +124,7 @@ describe('connectRoom reconnect cursor', () => {
     // Its time, which the gathering pieces go by (docs/specs/009-elements/gathering-pieces.md "Whose clock").
     expect(Math.round(roomClockOffset() / 1000)).toBe(90);
     setRoomClockOffset(0);
-    expect(serverDocumentFormat()).toBe(DOCUMENT_FORMAT + 1);
+    expect(serverFormat()).toBe(DOCUMENT_FORMAT + 1);
     expect(serverBuild()).toBe('b2');
     room.close();
     resetServerReleaseForTests();

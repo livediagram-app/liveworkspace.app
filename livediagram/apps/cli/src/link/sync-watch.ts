@@ -2,7 +2,8 @@
 // pass, then one room stream per covered document and a watch on the mirror directory. A document's burst of room
 // changes settles for WAIT_SETTLE_MS (RL20), a file's for SYNC_LOCAL_SETTLE_MS, then a pass narrowed to it runs;
 // passes run one at a time, merged per document. Coverage is read again every SYNC_WATCH_COVERAGE_MS (RL21). One
-// line per pass, none when it only skipped diagrams kept in GitHub already said (RL25); Ctrl-C ends it, exit 0. The lock is held per pass, never between passes (RL19).
+// line per pass, none when it only skipped diagrams kept in GitHub already said (RL25); Ctrl-C ends it, exit 0. The
+// lock is held per pass, never between passes (RL19).
 
 import {
   type LinkFile,

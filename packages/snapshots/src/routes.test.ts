@@ -22,7 +22,8 @@ import { testDb } from './test/db';
 import { SNAPSHOT_FENCED_HEADER, SNAPSHOT_GENERATION_HEADER } from './wire';
 
 const person = { id: 'user_a', name: 'Ada', color: '#f00' };
-const editor: SnapshotCaller = { token: false, mayUse: true, person };
+const reader = { id: 'user_a', ownsItem: true };
+const editor: SnapshotCaller = { token: false, mayUse: true, person, reader };
 
 // An item whose content is one string, exported and replaced as an app's door does.
 function item(initial = 'v1') {
@@ -197,13 +198,13 @@ describe('serveSnapshots: the routes', () => {
     const { door } = item();
     const exportFile = vi.spyOn(door, 'exportFile');
     const token = await serve(db, door, 'POST', ['snapshots'], {
-      caller: { token: true, mayUse: true, person },
+      caller: { token: true, mayUse: true, person, reader },
     });
     expect(token.status).toBe(403);
     expect(((await token.json()) as { error: string }).error).toBe('snapshots_need_a_person');
     for (const method of ['GET', 'POST']) {
       const viewer = await serve(db, door, method, ['snapshots'], {
-        caller: { token: false, mayUse: false, person },
+        caller: { token: false, mayUse: false, person, reader },
       });
       expect(viewer.status).toBe(404);
     }
@@ -227,11 +228,11 @@ describe('serveSnapshots: the routes', () => {
     expect(exportFile).not.toHaveBeenCalled();
     expect(await readGeneration(db, 'p1')).toBe(0);
     const token = await serve(db, door, 'GET', ['snapshots', snapshot.id], {
-      caller: { token: true, mayUse: true, person },
+      caller: { token: true, mayUse: true, person, reader },
     });
     expect(token.status).toBe(403);
     const viewer = await serve(db, door, 'GET', ['snapshots', snapshot.id], {
-      caller: { token: false, mayUse: false, person },
+      caller: { token: false, mayUse: false, person, reader },
     });
     expect(viewer.status).toBe(404);
     expect((await serve(db, door, 'GET', ['snapshots', 's_missing'])).status).toBe(404);
@@ -388,6 +389,19 @@ describe('serveSnapshots: the fence', () => {
   it('stampGeneration leaves an upgrade alone', () => {
     const upgrade = { status: 101 } as Response;
     expect(stampGeneration(upgrade, 2)).toBe(upgrade);
+  });
+});
+
+describe('a read by someone who is not the owner', () => {
+  it('answers a snapshot it could not check for ids as unreadable', async () => {
+    const { db } = testDb();
+    const { door } = item('{"authorId": ');
+    const taken = await serve(db, door, 'POST', ['snapshots']);
+    const { snapshot } = (await taken.json()) as { snapshot: { id: string } };
+    const visitor = { ...editor, reader: { id: 'user_b', ownsItem: false } };
+    const res = await serve(db, door, 'GET', ['snapshots', snapshot.id], { caller: visitor });
+    expect(res.status).toBe(422);
+    expect(await res.text()).not.toContain('authorId');
   });
 });
 

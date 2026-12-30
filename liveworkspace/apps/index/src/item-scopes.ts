@@ -1,6 +1,6 @@
 // `POST /app/item-scopes` (liveworkspace/docs/specs/004-index/one-explorer-contracts.md "A shared tab stays in one
 // scope"): the team and owner of some of the calling app's items, for a shared tab's drain, which detaches a holder
-// in another scope, and whether each is put away, for a plan that has heard it is and may have missed the word that it
+// in another scope, and whether each is put away, for a room that has heard it is and may have missed the word that it
 // is back ("Where an item stands"). Read only: one statement by primary key with one `json_each` parameter, whatever the number
 // asked (at most ITEM_SCOPES_MAX), so it stays inside D1's bound-parameter cap and never builds a compound query.
 

@@ -14,10 +14,10 @@ import { IconGlyph } from '@/components/primitives/icon-glyph';
 import { iconMakesRoomForLabel } from '@liveworkspace/workbench/components/primitives/icon-band';
 import { StickerView } from '@liveworkspace/workbench/components/canvas/StickerView';
 import { SKETCH_TILE_FILTER_ID } from '@liveworkspace/workbench/components/palette/palette-tile-finish';
-import { SketchArtPicture } from '@/components/canvas/SketchArtPicture';
+import { SketchArtPicture } from '@liveworkspace/workbench/components/canvas/SketchArtPicture';
 import { liveFiltersRedrawOnRepaint } from '@liveworkspace/workbench/lib/live-filter-cost';
 import type { BoxedElementViewProps } from '@/components/canvas/BoxedElementView.types';
-import { useCanvasSurface } from '@/components/canvas/CanvasSurfaceContext';
+import { useCanvasSurface } from '@liveworkspace/workbench/components/canvas/CanvasSurfaceContext';
 import { useElementFinish } from '@liveworkspace/workbench/components/canvas/CanvasFinishContext';
 
 type ShapeContentRouterProps = Pick<

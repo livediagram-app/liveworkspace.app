@@ -7,7 +7,7 @@
 import { act, cleanup, render } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { requestFormTourRelaunch } from '@/lib/form-tour';
-import { setActiveTour } from '@/lib/tour-active';
+import { setActiveTour } from '@liveworkspace/workbench/lib/tour-active';
 import {
   resetTourOffersForTests,
   tourOffer,

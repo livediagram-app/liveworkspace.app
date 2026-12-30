@@ -11,6 +11,7 @@ vi.mock('@/lib/explorer/telemetry', () => ({ trackMcpTokenCreated: (t: string) =
 vi.mock('./Pitch', () => ({ ConnectPitch: () => null }));
 vi.mock('@/lib/location-search', () => ({ useLocationSearch: () => '?session=s1' }));
 
+import { MCP_APPS } from '@liveworkspace/api-kit/mcp-apps';
 import { McpConsent } from './McpConsent';
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
@@ -62,14 +63,52 @@ const connect = async () => {
   await settle();
 };
 
+/** The apps on the page whose box is ticked, in order. */
+const offered = (page: HTMLElement) =>
+  [...page.querySelectorAll('li label')]
+    .filter((l) => l.querySelector<HTMLInputElement>('input[type=checkbox]')?.checked)
+    .map((l) => l.querySelector('span span')?.textContent);
+
 describe('McpConsent', () => {
   it('offers an AI tool the apps, every one ticked', async () => {
     client = { clientName: 'Claude', redirectHost: 'claude.ai', verified: false, clientId: 'c1' };
     act(() => root.render(<McpConsent />));
     await settle();
-    expect(container.querySelectorAll('input[type=checkbox]')).toHaveLength(6);
+    expect(offered(container)).toEqual([...MCP_APPS]);
     await connect();
+    expect(completed).toMatchObject({ apps: [...MCP_APPS], offered: [...MCP_APPS] });
     expect(tracked).toHaveBeenCalledWith('MCP');
+  });
+
+  // An app held out of the lists until its launch (UNLISTED_APPS) is still served, so it is offered here: left off, it
+  // is refused to every connection with no way to allow it (Work Tracker 2100).
+  it.each(['production', 'staging'])('offers every app the MCP serves in %s too', async (env) => {
+    vi.stubEnv('NEXT_PUBLIC_DEPLOY_ENV', env);
+    vi.resetModules();
+    const { McpConsent: Built } = await import('./McpConsent');
+    client = { clientName: 'Claude', redirectHost: 'claude.ai', verified: false, clientId: 'c1' };
+    act(() => root.render(<Built />));
+    await settle();
+    expect(offered(container)).toEqual([...MCP_APPS]);
+    // Each with its own mark.
+    expect(container.querySelectorAll('li label svg')).toHaveLength(MCP_APPS.length);
+    vi.unstubAllEnvs();
+    vi.resetModules();
+  });
+
+  it('sends a cleared app as offered and not allowed', async () => {
+    client = { clientName: 'Claude', redirectHost: 'claude.ai', verified: false, clientId: 'c1' };
+    act(() => root.render(<McpConsent />));
+    await settle();
+    const box = [...container.querySelectorAll('label')]
+      .find((l) => l.textContent.includes('livesites'))!
+      .querySelector('input')!;
+    await act(async () => box.click());
+    await connect();
+    expect(completed).toMatchObject({
+      apps: MCP_APPS.filter((app) => app !== 'livesites'),
+      offered: [...MCP_APPS],
+    });
   });
 
   it('tells the AI tool on Cancel, and says it is cancelled when the request has gone', async () => {
@@ -120,12 +159,15 @@ describe('McpConsent', () => {
     expect(container.textContent).not.toContain('app on this computer');
   });
 
-  it('offers an app’s CLI no app list, and grants it every app', async () => {
+  it.each([
+    ['the one CLI', 'liveworkspace'],
+    ['an app’s CLI', 'livediagram'],
+  ])('offers %s no app list, and grants it every app', async (_, name) => {
     client = {
-      clientName: 'livediagram CLI',
+      clientName: `${name} CLI`,
       redirectHost: '127.0.0.1',
       verified: true,
-      clientId: 'livediagram-cli',
+      clientId: `${name}-cli`,
     };
     act(() => root.render(<McpConsent />));
     await settle();

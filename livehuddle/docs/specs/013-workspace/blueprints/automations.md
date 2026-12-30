@@ -127,6 +127,7 @@ As livediagram's, through the platform's holders (`ItemEngine`, `ItemStandingKee
   `runSpaceAutomations` (`schedule.due(now)` then `runItemAutomations`) after the upkeep.
 - **Put away.** The index's standing push (`routes/internal-items.ts` `standing`) reaches `room.takeStanding` first;
   `route` hands every grant to `takeGrantStanding`.
+  Back, it owes the index no Inbox rows, as a Space has none.
 - **Purged.** After `deleteAll`: `forgetAutomations` (standing, engine, settlers).
 
 ## The kit

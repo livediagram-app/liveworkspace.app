@@ -6,7 +6,7 @@
 import type { ShareRestriction } from '@liveworkspace/workbench/lib/share-restriction';
 import type { CommunityShareInfo, Project, ShareRole } from '@liveplanner/api-schema';
 import { PROJECT_FORMAT_HEADER, BUILD_ID_HEADER } from '@liveplanner/api-schema';
-import { noteServerBuild, noteServerProjectFormat } from '../server-release';
+import { noteServerBuild, noteServerFormat } from '@liveworkspace/workbench/lib/server-release';
 import { stampTabKind, type Tab } from '@liveplanner/project';
 import { readGuestToken } from '../guest-token';
 import { API_BASE } from '@liveworkspace/workbench/lib/api/base';
@@ -25,8 +25,8 @@ export {
   getWorkbenchConfinement,
   setWorkbenchConfinement,
   subscribeWorkbenchSessionRefused,
-  WorkbenchConfinedError,
 } from './workbench-confinement';
+export { WorkbenchConfinedError } from '@liveworkspace/workbench/lib/embed/workbench-confinement';
 // Every non-2xx the expectOk* helpers throw, and every fetch that rejects in
 // apiFetch, is reported through here (docs/specs/017-telemetry/telemetry.md 'Error').
 import {
@@ -72,7 +72,7 @@ const core = createApiCore({
   // The server release signal rides every response: the format number and the live build id
   // (docs/specs/016-platform/new-version-prompt.md, docs/specs/016-platform/stale-builds.md).
   noteResponse: (res) => {
-    noteServerProjectFormat(res.headers?.get(PROJECT_FORMAT_HEADER));
+    noteServerFormat(res.headers?.get(PROJECT_FORMAT_HEADER));
     noteServerBuild(res.headers?.get(BUILD_ID_HEADER));
   },
   // A workbench session's request outside its allow-list is refused unsent; every response passes it.

@@ -16,7 +16,7 @@ import {
 import { resolveEditorCapabilities } from '@/lib/editor-capabilities';
 import { useElementSelectionActions as buildSelectionActions } from '@/hooks/canvas/useElementSelectionActions';
 import { storedAnnotation, storedFreehand, storedPath } from '@/test/retired-elements';
-import { CanvasSurfaceProvider } from './CanvasSurfaceContext';
+import { CanvasSurfaceProvider } from '@liveworkspace/workbench/components/canvas/CanvasSurfaceContext';
 import { ElementFaceRouter } from './ElementFaceRouter';
 import { CanvasZoomProvider } from '@liveworkspace/workbench/components/canvas/CanvasZoomContext';
 import { HIT_PAD_INWARD } from './element-parts';

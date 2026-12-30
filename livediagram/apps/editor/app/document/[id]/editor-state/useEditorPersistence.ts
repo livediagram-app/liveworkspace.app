@@ -9,7 +9,7 @@ import { useEditorPreferences } from '@/hooks/persistence/useEditorPreferences';
 import { writeUserPreferences } from '@/lib/user-preferences';
 import { apiSaveSelf } from '@/lib/api-client';
 import { useDocumentList } from '@/hooks/persistence/useDocumentList';
-import { useDocumentShareState } from '@liveworkspace/workbench/hooks/persistence/useDocumentShareState';
+import { useItemShareState } from '@liveworkspace/workbench/hooks/persistence/useItemShareState';
 import { autosaveReadOnly } from '../editor-page-helpers';
 import { useSyncInPlace } from '../useSyncInPlace';
 import { useTakeOfflineInPlace } from '../useTakeOfflineInPlace';
@@ -140,8 +140,8 @@ export function useEditorPersistence({
   // aggregator that Canvas consumes.
 
   // The document's links are the index's: the badge and the presence stack read them from there.
-  useDocumentShareState({
-    documentId,
+  useItemShareState({
+    itemId: documentId,
     serverStored: realtime.documentServerStored,
     sessionShareCode,
     shareDialogOpen: dialogs.shareDialogOpen,

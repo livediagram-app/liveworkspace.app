@@ -60,6 +60,27 @@ describe('compareEntries (CV3)', () => {
     expect(link.box).not.toBeNull();
   });
 
+  it('lists a comment thread only when someone changed it, not when its author ids differ', () => {
+    const comment = {
+      id: 'c1',
+      text: 'Hi',
+      createdAt: 1,
+      authorName: 'Bo',
+      authorColor: '#123456',
+    };
+    const noted = (over: object) =>
+      tabOf([
+        shapeAt('a', 0, 0, {
+          commentThread: { resolved: false, comments: [{ ...comment, ...over }] },
+        }),
+      ]);
+    const snapshot = noted({ authorId: 'user_bo' });
+    expect(compareEntries(snapshot, noted({}))).toEqual([]);
+    expect(compareEntries(snapshot, noted({ text: 'Hello' }))[0]!.words).toEqual([
+      'Comment thread changed',
+    ]);
+  });
+
   it('says what changed in words', () => {
     const { from, to } = everyKind();
     const words = Object.fromEntries(compareEntries(from, to).map((e) => [e.id, e.words]));

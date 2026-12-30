@@ -6,7 +6,7 @@
 import { pagesOf, type LaidOutPage, type Tab } from '@liveknowledge/document';
 import { exportTabAsSvg, renderTabToCanvas, type ImageExportOpts } from './export-tab';
 import { pdfLinksFor } from './export-pdf-links';
-import { embeddedFontFaceCss } from './export-fonts';
+import { embeddedFontFaceCss } from '@liveworkspace/workbench/lib/export-fonts';
 
 // Text in a system stack (no face of its own to draw) is set in Inter, fetched only when a page has such text.
 const fallbackFontCss = () => embeddedFontFaceCss(['inter']);

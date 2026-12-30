@@ -7,7 +7,7 @@ vi.mock('@/lib/api/card-threads', () => ({ fetchThreads: vi.fn(), writeThread: v
 vi.mock('@/lib/telemetry', () => ({ track: vi.fn() }));
 
 import { fetchThreads, writeThread } from '@/lib/api/card-threads';
-import { WorkbenchConfinedError } from '@/lib/api/workbench-confinement';
+import { WorkbenchConfinedError } from '@liveworkspace/workbench/lib/embed/workbench-confinement';
 import { track } from '@/lib/telemetry';
 import { createThreadStore, itemsWithCounts } from './thread-store';
 import { threadRefusalMessage, useCardThreads } from './useCardThreads';
