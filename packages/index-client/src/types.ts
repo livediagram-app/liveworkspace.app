@@ -592,7 +592,51 @@ export type CreateFolderInput = {
   parentId?: string | null;
   teamId?: string | null;
 };
-export type UpdateFolderInput = { name?: string; parentId?: string | null };
+export type UpdateFolderInput = {
+  name?: string;
+  parentId?: string | null;
+  // Another space moves the folder there with everything in it (one-explorer-contracts.md "Moving a folder to another
+  // space"): a team's id, or null for the person's own My Work. `parentId` is then a folder of that space.
+  teamId?: string | null;
+  // The plan the person agreed to (FolderMovePlan.version): the move is refused, `folder_changed`, once it is stale.
+  expect?: string;
+  // The move to put back, by its FolderMoved id: only the mover's own, within FOLDER_MOVE_UNDO_MS.
+  undo?: string;
+};
+
+// One file a folder's move would leave behind, so nothing moves: `other_app`, an app acting for a person moves only its
+// own files; `no_access`, the person can't move that one.
+export type FolderMoveBlock = {
+  id: string;
+  app: App;
+  title: string;
+  reason: 'other_app' | 'no_access';
+};
+// Some people, by name: how many, and the first FOLDER_MOVE_NAMES_MAX names that are known.
+export type FolderMovePeople = { count: number; names: string[] };
+
+// `GET /folders/:id/move`: what moving a folder to another space would do, before anything moves.
+export type FolderMovePlan = {
+  // The live files in it at every level, and its subfolders. What is in the Trash stays in the space it is in.
+  files: number;
+  folders: number;
+  trashed: number;
+  // Over FOLDER_MOVE_FILES_MAX or FOLDER_MOVE_FOLDERS_MAX: it can't move in one go, and the counts stop there.
+  tooLarge: boolean;
+  // The files that may not move (the first FOLDER_MOVE_BLOCKED_MAX of `blockedCount`): any at all, and nothing moves.
+  blocked: FolderMoveBlock[];
+  blockedCount: number;
+  // Who opens the files after and not before, and before and not after. Null while accounts can't say.
+  gains: FolderMovePeople | null;
+  loses: FolderMovePeople | null;
+  // Files with a share link, which keeps working, and those whose Community post comes down.
+  linked: number;
+  posts: number;
+  version: string;
+};
+
+/** What a folder's move to another space did; `id` names it to undo it. */
+export type FolderMoved = { id: string; files: number; folders: number };
 
 export type CreateShareLinkInput = {
   level?: Level;
