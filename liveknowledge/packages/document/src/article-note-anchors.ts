@@ -4,8 +4,8 @@
 // rather than lost; one holding nothing yet goes with its words, as before. Pure.
 import { articlesOf, normaliseRuns, type ArticleRun } from '@liveworkspace/article/article-flow';
 import { articleNoteIds } from './article-notes';
-import { elementActions } from './element-action';
-import type { CommentThread } from './comments';
+import { elementActions } from '@liveworkspace/document-model/element-action';
+import type { CommentThread } from '@liveworkspace/document-model/comments';
 import type { Element } from './index';
 
 // A note's words, shared with livedocuments (`@liveworkspace/article/article-note-quotes`).

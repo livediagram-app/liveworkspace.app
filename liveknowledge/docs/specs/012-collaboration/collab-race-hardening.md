@@ -41,7 +41,7 @@ Six shared risks, each closed by a rule below.
 
 For every field many people write at once, a room op, `{ kind: 'el-delta', tabId, elementId, delta }` (a mutation:
 sequenced, logged for catch-up, refused from a view-role sender), carries one change, applied by the sender and every
-receiver through the same pure `applyElementDelta` (`packages/document/src/element-deltas.ts`):
+receiver through the same pure `applyElementDelta` (`../packages/document-model/src/element-deltas.ts`):
 
 - `check`: one checklist row ticked or unticked. Rows have no ids, so the row is named by index and text; a peer who
   moved or retitled rows gets the row with that text, or nothing. A tick is not undoable.
@@ -63,7 +63,7 @@ Two rules keep the whole-element path from undoing it:
 ## The store keeps multi-writer fields
 
 **The room keeps a ledger** (risk 5). For every `el-delta` op it sequences, the Durable Object records the change in a
-small per-element ledger in its own storage (`packages/document/src/collab-ledger.ts`, pure; the DO only stores it):
+small per-element ledger in its own storage (`../packages/document-model/src/collab-ledger.ts`, pure; the DO only stores it):
 
 - checklist ticks: each row's latest state, by index and text;
 - comments: adds, removes and each thread's latest resolve.

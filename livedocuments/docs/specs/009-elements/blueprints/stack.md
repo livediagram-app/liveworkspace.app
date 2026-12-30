@@ -7,7 +7,7 @@ Derived from [The stack](../stack.md). Defaults in [DEFAULTS.md](DEFAULTS.md) as
 | `../packages/element-model/src/stack.ts`              | Fields, bounds, children, the layout, `settleStacks`      |
 | `../packages/element-model/src/containment.ts`        | `stack` joins `CONTAINER_KINDS`                           |
 | `apps/editor/lib/settle-tabs.ts`                      | Settles stacks per changed tab (after keys, before chips) |
-| `packages/document/src/stored-tab.ts`                 | Settles stacks on read                                    |
+| `../packages/document-model/src/stored-tab.ts`        | Settles stacks on read                                    |
 | `apps/editor/components/palette/StackMenuSection.tsx` | Arrangement, columns, gap, padding, align                 |
 | `apps/editor/app/canvas-motion.css`                   | The reflow glide                                          |
 
@@ -110,7 +110,7 @@ Menu tiles named "Row Stack", "Column Stack", "Grid Stack", "Align Start / Centr
 
 | Rule                              | Test file                                                  |
 | --------------------------------- | ---------------------------------------------------------- |
-| Children, layout per arrangement  | `packages/document/src/stack.test.ts`                      |
+| Children, layout per arrangement  | `../packages/document-model/src/stack.test.ts`             |
 | Settle (I1 to I3), nesting, carry | same                                                       |
 | Budget                            | `../packages/element-model/src/stack.perf.test.ts`         |
 | Menu section                      | `apps/editor/components/palette/StackMenuSection.test.tsx` |

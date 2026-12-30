@@ -12,11 +12,11 @@ import {
   chartPageGroundsFor,
   isPaletteChart,
 } from '@liveworkspace/element-model/chart-page-grounds';
-import { isMapShape } from './map-model';
+import { isMapShape } from '@liveworkspace/document-model/map-model';
 import { pageAt } from './page';
 import { elementAnchorPoint, pageFillTone } from './page-content';
-import { layerBands } from './layers';
-import { pageGroundUnder } from './page-ink-ground';
+import { layerBands } from '@liveworkspace/document-model/layers';
+import { pageGroundUnder } from '@liveworkspace/document-model/page-ink-ground';
 import { isBoxed } from './index';
 
 // The adapting itself (the floors, the memory, chartMarkInk and chartTextInk): one copy for every product,

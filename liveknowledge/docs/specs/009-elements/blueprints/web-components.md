@@ -8,13 +8,13 @@ Scope, by file:
 
 | File                                                             | Role                                                                             |
 | ---------------------------------------------------------------- | -------------------------------------------------------------------------------- |
-| `packages/document/src/web-components.ts`                        | Vocabulary, bounds, defaults, the pure layouts, `withWebRows`                    |
-| `packages/document/src/component-factories.ts`                   | `createComponent`, `createHero`, `createCalloutCard`, `COMPONENT_SIZE`           |
-| `packages/document/src/shape-factory.ts`                         | Default sizes and starting content per kind                                      |
-| `packages/document/src/shape-variants.ts`                        | `applyShapeVariant`: the `callout` Card preset                                   |
-| `packages/document/src/svg-render-web.ts`                        | `svgWebComponent`, `svgHeroCaption`: the headless render                         |
-| `packages/document/src/themes.ts`                                | `themeColourFields`: accent bars retheme only their stroke                       |
-| `packages/document/src/colors.ts`                                | `defaultTextColor`, `SELF_PAINTING_SHAPES`, `acceptsInlineIcon`, `RADIUS_SHAPES` |
+| `../packages/document-model/src/web-components.ts`               | Vocabulary, bounds, defaults, the pure layouts, `withWebRows`                    |
+| `../packages/document-model/src/component-factories.ts`          | `createComponent`, `createHero`, `createCalloutCard`, `COMPONENT_SIZE`           |
+| `../packages/document-model/src/shape-factory.ts`                | Default sizes and starting content per kind                                      |
+| `../packages/document-model/src/shape-variants.ts`               | `applyShapeVariant`: the `callout` Card preset                                   |
+| `../packages/document-model/src/svg-render-web.ts`               | `svgWebComponent`, `svgHeroCaption`: the headless render                         |
+| `../packages/document-model/src/themes.ts`                       | `themeColourFields`: accent bars retheme only their stroke                       |
+| `../packages/document-model/src/colors.ts`                       | `defaultTextColor`, `SELF_PAINTING_SHAPES`, `acceptsInlineIcon`, `RADIUS_SHAPES` |
 | `../packages/element-model/src/data-shapes.ts`                   | `isSelfDrawingShape`: stat row and process carry no label                        |
 | `packages/document/src/validate.ts`                              | Row, masthead and caption bounds; arrow ends `free`, `pinned` or `on-arrow`      |
 | `apps/editor/components/canvas/web/*.tsx`                        | One face per kind, `HeroCaptionCard`, `LabelRegion`, `WebFaceProps`              |
@@ -133,7 +133,7 @@ Invariants:
 ## Interfaces and contracts
 
 ```ts
-// packages/document/src/web-components.ts
+// ../packages/document-model/src/web-components.ts
 export type WebComponentShape = 'banner' | 'card' | 'stat-row' | 'process' | 'site-header';
 export type StatItem = { value: string; caption: string };
 export type HeroCaption = { title: string; subtitle: string };
@@ -142,7 +142,7 @@ export function withWebRows<T extends { shape: ShapeKind }>(el: T, rows: WebRows
 export function appendWebRow<T extends { shape: ShapeKind } & WebRows>(el: T): T;
 export function canAppendWebRow(el: { shape: ShapeKind } & WebRows): boolean;
 
-// packages/document/src/component-factories.ts
+// ../packages/document-model/src/component-factories.ts
 export type ComponentColors = { accent: string; surface: string; ink: string };
 export function createComponent(
   kind: ComponentKind,
@@ -239,21 +239,21 @@ None: web components log nothing of their own.
 
 | Rule                                         | Test                                                       | File                                                               |
 | -------------------------------------------- | ---------------------------------------------------------- | ------------------------------------------------------------------ |
-| One element per component, no `groupId` (I1) | every component builds exactly one element                 | `packages/document/src/web-components.test.ts`                     |
-| Colours per family                           | dresses the accent-bar kinds in the accent with white text | `packages/document/src/web-components.test.ts`                     |
-| Hero is an image with a caption              | the hero is an image with a caption card in the accent     | `packages/document/src/web-components.test.ts`                     |
-| Bounds (I3)                                  | validation bounds the rows (three cases)                   | `packages/document/src/web-components.test.ts`                     |
-| Layouts re-flow (I4)                         | layouts re-flow with the box (four cases)                  | `packages/document/src/web-components.test.ts`                     |
-| Accent bar retheme touches only stroke       | an accent bar retheme touches only its stroke              | `packages/document/src/web-components.test.ts`                     |
-| Export draws rows, title once, hero caption  | headless render (three cases)                              | `packages/document/src/web-components.test.ts`                     |
-| `withWebRows` / `appendWebRow`               | row writes (two cases)                                     | `packages/document/src/web-components.test.ts`                     |
+| One element per component, no `groupId` (I1) | every component builds exactly one element                 | `../packages/document-model/src/web-components.test.ts`            |
+| Colours per family                           | dresses the accent-bar kinds in the accent with white text | `../packages/document-model/src/web-components.test.ts`            |
+| Hero is an image with a caption              | the hero is an image with a caption card in the accent     | `../packages/document-model/src/web-components.test.ts`            |
+| Bounds (I3)                                  | validation bounds the rows (three cases)                   | `../packages/document-model/src/web-components.test.ts`            |
+| Layouts re-flow (I4)                         | layouts re-flow with the box (four cases)                  | `../packages/document-model/src/web-components.test.ts`            |
+| Accent bar retheme touches only stroke       | an accent bar retheme touches only its stroke              | `../packages/document-model/src/web-components.test.ts`            |
+| Export draws rows, title once, hero caption  | headless render (three cases)                              | `../packages/document-model/src/web-components.test.ts`            |
+| `withWebRows` / `appendWebRow`               | row writes (two cases)                                     | `../packages/document-model/src/web-components.test.ts`            |
 | Faces commit, inert until selected           | web component faces (six cases)                            | `apps/editor/components/canvas/web/WebComponentFace.test.tsx`      |
 | Menu add, remove, reorder, bounds            | WebRowsMenuSection (five cases)                            | `apps/editor/components/palette/context-menu-web-editors.test.tsx` |
 | Setters, caption toggle                      | useWebComponentSetters (five cases)                        | `apps/editor/hooks/canvas/useWebComponentSetters.test.ts`          |
 | ⌘G left to the browser                       | leaves Cmd+G to the browser now that there are no groups   | `apps/editor/hooks/canvas/useEditorKeyboardShortcuts.test.ts`      |
 | Single selection bounds itself               | a single selection is bounded by the element itself        | `apps/editor/lib/canvas-selection.test.ts`                         |
 | Drag-to-draw sizes per axis                  | sizes to the dragged box, per axis                         | `apps/editor/lib/draw-commit.test.ts`                              |
-| Disc glyphs on the cap band in export        | %s centres its disc glyph on its cap band                  | `packages/document/src/svg-cap-band-render.test.ts`                |
+| Disc glyphs on the cap band in export        | %s centres its disc glyph on its cap band                  | `../packages/document-model/src/svg-cap-band-render.test.ts`       |
 | Ring add hidden when full                    | none [GA14]                                                |                                                                    |
 | Export draws the inline icon                 | none [GA2]                                                 |                                                                    |
 

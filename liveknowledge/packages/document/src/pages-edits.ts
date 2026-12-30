@@ -38,8 +38,8 @@ import {
   withPageContentReplaced,
 } from './page-content';
 import { pagesInkFor, type InkMemory, type PageInk } from './page-ink';
-import { sameFill, withBackgroundPatch } from './page-paint';
-import { newPageBackgroundOf } from './tab-new-page-background';
+import { sameFill, withBackgroundPatch } from '@liveworkspace/document-model/page-paint';
+import { newPageBackgroundOf } from '@liveworkspace/document-model/tab-new-page-background';
 
 export type PageEditRefusal =
   | 'unknown_page'

@@ -7,7 +7,7 @@ snapping to it, and exporting it.
 
 ## One mode
 
-The mode stays a named value (`EditorMode`, `packages/document/src/editor-mode.ts`) whose only id is
+The mode stays a named value (`EditorMode`, `../packages/document-model/src/editor-mode.ts`) whose only id is
 `pages`, so the places that name a mode (a new document's creation intent, `CREATION_INTENT`) read through one type
 (`isEditorMode`). A tab stores no mode. There is no mode switch and no mode step on `/new`, and no surface reads the
 mode from a context: the editor resolves it once (`useEditorMode`) and hands it to the canvas and the tours that ask.
@@ -267,7 +267,7 @@ pages start on (`Tab.newPageBackground`, a fill and a pattern, never a picture; 
 While it has one, **every page made on it starts on that** instead of carrying over the page before or taking its
 kind's default: an added page of any kind, a page added like another, the first page's kind chosen (an article and a
 card included), and an agent's added page. A page keeps its own from then on; a duplicate copies its source as
-ever. Without one, the rules above stand (`newPageBackgroundOf`, `packages/document/src/tab-new-page-background.ts`).
+ever. Without one, the rules above stand (`newPageBackgroundOf`, `../packages/document-model/src/tab-new-page-background.ts`).
 
 A tab with no pages stored starts with one page, its kind unchosen.
 

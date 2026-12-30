@@ -19,8 +19,8 @@ import {
   type ThreadMentioner,
 } from '@liveworkspace/element-model/thread-mentioners';
 import { threadAiState, type ThreadAiState } from '@liveworkspace/model-core/comment-ai';
-import type { Comment } from './comments';
-import { elementActions, isClosedAction } from './element-action';
+import type { Comment } from '@liveworkspace/document-model/comments';
+import { elementActions, isClosedAction } from '@liveworkspace/document-model/element-action';
 import { elementDisplayLabel } from '@liveworkspace/element-model/element-display-label';
 import { isBoxed, type Element } from './index';
 

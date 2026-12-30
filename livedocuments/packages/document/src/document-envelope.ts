@@ -4,7 +4,7 @@
 // document with every tab, each tab's per-document folder, and the slide deck.
 // Images stay references to livedocuments's image store; no bytes are embedded.
 
-import { remapTabLinks } from './duplicate';
+import { remapTabLinks } from '@liveworkspace/document-model/duplicate';
 import type { Tab } from './index';
 import type { StoredPresentation } from './slide-deck';
 

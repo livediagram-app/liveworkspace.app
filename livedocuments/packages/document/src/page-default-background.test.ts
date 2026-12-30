@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { contrastRatio } from './colors';
-import { getBuiltInTheme, THEMES } from './themes';
+import { contrastRatio } from '@liveworkspace/document-model/colors';
+import { getBuiltInTheme, THEMES } from '@liveworkspace/document-model/themes';
 import { pagesOf } from './page';
 import { PEN_INK } from '@liveworkspace/element-model/pen-colours';
 import {

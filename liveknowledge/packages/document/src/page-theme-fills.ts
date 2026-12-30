@@ -4,7 +4,7 @@
 // theme's own when it is exactly one of these for that theme; nothing else marks it. Here rather
 // than in the editor so every path that makes a tab (a template on the api or the MCP worker too)
 // lands the same backgrounds. Pure.
-import { shade, tint } from './colors';
+import { shade, tint } from '@liveworkspace/document-model/colors';
 import { pagesOf, withPages, type PageFill, type PageMotion } from './page';
 import {
   DUSK_BOTTOM_SHADE,
@@ -15,9 +15,9 @@ import {
   themeSecondaries,
 } from './page-default-background';
 import { pagesInkFor } from './page-ink';
-import { PAGE_GRADIENT_ANGLE, sameFill } from './page-paint';
+import { PAGE_GRADIENT_ANGLE, sameFill } from '@liveworkspace/document-model/page-paint';
 import { themePresetColors } from '@liveworkspace/element-model/theme-presets';
-import { newPageBackgroundOf } from './tab-new-page-background';
+import { newPageBackgroundOf } from '@liveworkspace/document-model/tab-new-page-background';
 import type { Tab, ThemeDefinition } from './index';
 
 type ThemeColours = Partial<Pick<ThemeDefinition, 'elementStroke' | 'palette'>>;

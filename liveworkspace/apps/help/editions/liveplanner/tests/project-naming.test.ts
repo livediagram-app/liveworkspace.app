@@ -63,9 +63,9 @@ const PAGE_SEARCH_WORDS = /^\s*page: '[^']*\bdocument\b[^']*',$/;
 const DOM_WORDS =
   /ownerDocument|contentDocument|documentElement|compareDocumentPosition|DOCUMENT_POSITION_\w+|createDocumentFragment|DocumentFragment|DocumentTimeline|DocumentOrShadowRoot|[Dd]ocumentation|[Uu]ndocumented|[Dd]ocumented|[Dd]ocumenting/g;
 // Another liveworkspace app's own address for its items (livediagram's, livedocuments', livehuddle's and liveknowledge's `/document/`), which the
-// shared Explorer opens on that app's site.
+// shared Explorer opens on that app's site; and the shared package named `document-model`, in a path.
 const OTHER_APP_PATHS =
-  /^\s*(livediagram|livedocuments|livehuddle|liveknowledge): '\/document\/',$/;
+  /^\s*(livediagram|livedocuments|livehuddle|liveknowledge): '\/document\/',$|packages\/document-model\//;
 // livedocuments, the liveworkspace app whose items are Documents, named as the app it is.
 const OTHER_APP_NAME = /\blivedocuments(\.app)?\b/g;
 // A link into another app's own spec folder for its items (the shared warm open's livediagram blueprint).

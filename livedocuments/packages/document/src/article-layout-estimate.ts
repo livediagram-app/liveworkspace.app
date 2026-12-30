@@ -21,7 +21,7 @@ import type { ArticleRun } from '@liveworkspace/article/article-flow';
 import type { ArticleTableBlock } from '@liveworkspace/article/article-table';
 import { articleTocEntries, tocDepthOf } from '@liveworkspace/article/article-toc';
 import { hexToRgb } from '@liveworkspace/element-model/colour-math';
-import { isLightColor } from './colors';
+import { isLightColor } from '@liveworkspace/document-model/colors';
 import { resolveFontStack } from '@liveworkspace/model-core/fonts';
 import { legibleOn, pageFillTone } from './page-content';
 import type { LaidOutPage } from './page';

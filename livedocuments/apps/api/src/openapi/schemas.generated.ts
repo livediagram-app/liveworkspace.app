@@ -8601,13 +8601,13 @@ export const COMPONENT_SCHEMAS: ComponentSchemas = {
       }
     },
     "required": [
+      "height",
       "id",
-      "type",
       "shape",
-      "x",
-      "y",
+      "type",
       "width",
-      "height"
+      "x",
+      "y"
     ],
     "type": "object"
   },
@@ -9214,9 +9214,9 @@ export const COMPONENT_SCHEMAS: ComponentSchemas = {
       }
     },
     "required": [
+      "elements",
       "id",
-      "name",
-      "elements"
+      "name"
     ],
     "type": "object"
   },
@@ -9682,13 +9682,13 @@ export const COMPONENT_SCHEMAS: ComponentSchemas = {
       }
     },
     "required": [
+      "cells",
+      "height",
       "id",
       "type",
-      "x",
-      "y",
       "width",
-      "height",
-      "cells"
+      "x",
+      "y"
     ],
     "type": "object"
   },
@@ -10206,12 +10206,12 @@ export const COMPONENT_SCHEMAS: ComponentSchemas = {
       }
     },
     "required": [
+      "height",
       "id",
       "type",
-      "x",
-      "y",
       "width",
-      "height"
+      "x",
+      "y"
     ],
     "type": "object"
   },

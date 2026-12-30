@@ -10,7 +10,7 @@ import {
   withHeldNotesKept,
 } from './article-note-anchors';
 import { newArticleNote } from './article-notes';
-import { createElementAction } from './element-action';
+import { createElementAction } from '@liveworkspace/document-model/element-action';
 import type { Element } from './index';
 
 const comment = {

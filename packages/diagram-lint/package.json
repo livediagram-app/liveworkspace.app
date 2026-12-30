@@ -13,7 +13,9 @@
     "./order": "./src/order.ts",
     "./quote": "./src/quote.ts",
     "./ring": "./src/ring.ts",
-    "./pages-fixes": "./src/pages-fixes.ts"
+    "./pages-fixes": "./src/pages-fixes.ts",
+    "./document": "./src/document/index.ts",
+    "./testing/document-build": "./src/testing/document-build.ts"
   },
   "scripts": {
     "lint": "oxlint",
@@ -23,9 +25,12 @@
     "clean": "rm -rf node_modules .turbo coverage"
   },
   "dependencies": {
+    "@liveworkspace/api-schema": "workspace:*",
+    "@liveworkspace/document-model": "workspace:*",
     "@liveworkspace/model-core": "workspace:*"
   },
   "devDependencies": {
+    "@liveworkspace/edit-operations": "workspace:*",
     "@liveworkspace/oxlint-config": "workspace:*",
     "@liveworkspace/vitest-config": "workspace:*",
     "@types/node": "^26.6.11",

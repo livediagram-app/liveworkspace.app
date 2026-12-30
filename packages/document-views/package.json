@@ -13,7 +13,11 @@
     "./freehand-runs": "./src/freehand-runs.ts",
     "./reading-order": "./src/reading-order.ts",
     "./text": "./src/text.ts",
-    "./view-attribute": "./src/view-attribute.ts"
+    "./view-attribute": "./src/view-attribute.ts",
+    "./document": "./src/document/index.ts",
+    "./tab-views": "./src/tab-views.ts",
+    "./testing/build": "./src/document/__fixtures__/build.ts",
+    "./testing/checkout-tab": "./src/document/__fixtures__/checkout-tab.ts"
   },
   "scripts": {
     "lint": "oxlint",
@@ -23,6 +27,9 @@
     "clean": "rm -rf node_modules .turbo coverage"
   },
   "dependencies": {
+    "@liveworkspace/api-schema": "workspace:*",
+    "@liveworkspace/document-model": "workspace:*",
+    "@liveworkspace/element-model": "workspace:*",
     "@liveworkspace/model-core": "workspace:*"
   },
   "devDependencies": {

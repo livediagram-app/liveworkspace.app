@@ -2,15 +2,23 @@
 // build leniently, a slide's steps, what a slide shows at a step, and how a step moves through them. Pure, so the
 // editor's deck, its menu and its tests share one answer.
 
-import { BUILD_EFFECTS, type BuildEffect, type ElementBuild } from './build-types';
-import type { ArrowElement } from './arrow-types';
+import {
+  BUILD_EFFECTS,
+  type BuildEffect,
+  type ElementBuild,
+} from '@liveworkspace/document-model/build-types';
+import type { ArrowElement } from '@liveworkspace/document-model/arrow-types';
 import type { Element } from './element-union';
 import type { Tab } from './index';
 import { resolveSlide, type Slide } from './slide-deck';
 import { layOutPages, pageAt } from './page-layout';
 import { pagesOf } from './page';
 
-export { BUILD_EFFECTS, type BuildEffect, type ElementBuild } from './build-types';
+export {
+  BUILD_EFFECTS,
+  type BuildEffect,
+  type ElementBuild,
+} from '@liveworkspace/document-model/build-types';
 
 /** The element's build, or undefined: an order that is not a whole number from 1 is no build, and an unknown effect
  *  reads as Appear (the field is cosmetic and lenient, like the animation fields). Arrows never build. */
