@@ -13,6 +13,7 @@ import { relativeSince, useNow } from '../../time';
 import { FOCUS_RING, MUTED, SECTION_LINK, SKELETON } from '../../ui/classes';
 import type { ExplorerView } from '../../views';
 import { useExplorer } from '../context';
+import { useFolderElsewhere } from '../FolderInside';
 import { DashEmpty } from './DashEmpty';
 import { DashPanel, PanelEmpty, PanelLink } from './DashPanel';
 import { HomeFileCard } from './HomeFileCard';
@@ -68,6 +69,10 @@ export default function FolderWidget({
     epoch,
     enabled: !gone,
   });
+  const elsewhere = useFolderElsewhere(
+    folderId,
+    !gone && !state.loading && !state.error && state.items.length === 0,
+  );
   const max = rowsOf('folder', look);
   const shown = useMemo(() => folderShown(state.items, max), [state.items, max]);
   const inside = folder ? folders.childrenOf(folder.id, folder.teamId).length : 0;
@@ -125,10 +130,10 @@ export default function FolderWidget({
       ) : shown.length === 0 ? (
         <DashEmpty
           kind="folder"
-          title="This folder is empty"
+          title={elsewhere?.title ?? 'This folder is empty'}
           action={view ? { label: 'Open Folder', onSelect: () => navigate(view) } : null}
         >
-          New items saved here show up on Home.
+          {elsewhere?.description ?? 'New items saved here show up on Home.'}
         </DashEmpty>
       ) : (
         <>

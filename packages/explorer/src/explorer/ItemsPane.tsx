@@ -29,7 +29,8 @@ import {
 } from '../views';
 import { CardView } from './CardView';
 import { useExplorer } from './context';
-import { EmptyPane, SkeletonRows } from './EmptyPane';
+import { EMPTY_QUIET_LINK, EmptyPane, SkeletonRows } from './EmptyPane';
+import { useFolderElsewhere } from './FolderInside';
 import { FilteredEmpty, LensBar } from './lazy-lens';
 import { LensIssues } from './LensIssues';
 import { LensAnnouncer } from './LensAnnouncer';
@@ -157,6 +158,8 @@ export function ItemsPane({ view }: { view: ItemsView }) {
   const { onFolderShown } = ctx;
   const shownId =
     view.kind === 'folder' ? view.id : view.kind === 'team' ? (view.folderId ?? null) : null;
+  // Narrowed to some apps, a folder of other apps' files says so rather than "empty" (Work Tracker 2056).
+  const elsewhere = useFolderElsewhere(shownId, empty && !lensOn && !state.error);
   const shownName = shownId ? (folders.byId.get(shownId)?.name ?? null) : null;
   const shownCount = lensOn ? null : state.items.length;
   useEffect(() => {
@@ -298,7 +301,15 @@ export function ItemsPane({ view }: { view: ItemsView }) {
       // The header's Create's own rows (Work Tracker 1784): New Folder wherever the header offers it.
       onCreateFolder={createFolder}
       folderLabel={folderLabel}
-    />
+      title={elsewhere?.title}
+      description={elsewhere?.description}
+    >
+      {elsewhere ? (
+        <button type="button" onClick={() => ctx.setApps(null)} className={EMPTY_QUIET_LINK}>
+          Show All Apps
+        </button>
+      ) : null}
+    </EmptyPane>
   ) : view.kind === 'shared' ? (
     <SharedList {...sharedProps} />
   ) : !layouts ? (

@@ -28,7 +28,7 @@ import { useDropTarget, useFolderDrag } from '../drag/drag';
 import { DefaultFolderMarker } from '../defaults/DefaultFolderMarker';
 import { folderCountLabel, siteOf } from '../words';
 import { useExplorer } from './context';
-import { FolderAppBadges, FolderGlyph, useFolderInside } from './FolderInside';
+import { FolderAppBadges, FolderElsewhere, FolderGlyph, useFolderInside } from './FolderInside';
 import { FolderMenu } from './menus';
 import { useFolderBits } from './rows';
 
@@ -219,6 +219,7 @@ export function PrismFolder({
   onOpen,
   papers,
   papersArrive = false,
+  elsewhere,
   rename,
   marker,
   menuButton,
@@ -238,6 +239,8 @@ export function PrismFolder({
   // Its papers come after it is drawn (its previews were not known when it mounted): each fades in as it arrives
   // (one-explorer.md "Papers"). Papers known at mount show at once.
   papersArrive?: boolean;
+  // In place of papers: the logos of the other apps with items inside, while none of the chosen apps' are.
+  elsewhere?: ReactNode;
   // The rename field in place of the name, while renaming.
   rename: ReactNode;
   marker?: ReactNode;
@@ -290,6 +293,12 @@ export function PrismFolder({
           ))}
         </span>
       </button>
+      {/* Over the button, above a pocket of two lines; out of the way of a drag's chip. */}
+      {elsewhere ? (
+        <div className="pointer-events-none absolute inset-x-3 bottom-[60px] top-3 z-[5] flex items-center justify-center transition-opacity group-data-[drop-over]/prism:opacity-0 motion-reduce:transition-none sm:bottom-[72px]">
+          {elsewhere}
+        </div>
+      ) : null}
       {/* A folder with no badges (empty, or holding only folders) keeps no row for them: its pocket fits its name and
           count (Work Tracker 1853). */}
       <div
@@ -343,7 +352,8 @@ export function PrismFolder({
   );
 }
 
-/** The pocket's count in words: "Empty", "3 folders", "1 folder · 5 plans"; a space while unknown, so the line holds
+/** The pocket's count in words: "Empty", "3 folders", "1 folder · 5 plans", "No plans" (only other
+ *  apps' files inside); a space while unknown, so the line holds
  *  its height. A folder holding only folders leaves the items out rather than saying "0 plans". */
 export function pocketCount(
   empty: boolean | null,
@@ -353,6 +363,7 @@ export function pocketCount(
 ): string {
   if (empty) return 'Empty';
   if (items === undefined && !subfolders) return '\u00a0';
+  if (items === 0 && !subfolders) return `No ${words.lowerMany}`;
   return folderCountLabel(subfolders, items || (subfolders ? undefined : items), words);
 }
 
@@ -370,7 +381,7 @@ export const FolderPrismCard = memo(function FolderPrismCard({
   preview?: FolderPreview;
 }) {
   const bits = useFolderBits(folder);
-  const { folders, renderThumbnail, words } = useExplorer();
+  const { folders, renderThumbnail, words, apps, inScope } = useExplorer();
   const inside = useFolderInside(folder, preview);
   // Its previews not known yet as it mounts: the papers they bring fade in as they arrive.
   const [papersArrive] = useState(preview === undefined);
@@ -379,7 +390,14 @@ export const FolderPrismCard = memo(function FolderPrismCard({
   const drag = useFolderDrag(folder, renaming);
   const subfolders = folders.childrenOf(folder.id, folder.teamId);
   const tint = useMemo(() => prismTint(inside.apps), [inside.apps]);
-  const papers = prismPapers(preview, subfolders).map((paper): PaperShown => ({
+  const elsewhere = inside.elsewhere.length > 0;
+  // Several chosen apps are read as every app's: only theirs stand as papers. Other apps' files alone are never shown.
+  const shown = useMemo(
+    () =>
+      preview && apps ? { items: preview.items.filter((item) => inScope(item.app)) } : preview,
+    [preview, apps, inScope],
+  );
+  const papers = (elsewhere ? [] : prismPapers(shown, subfolders)).map((paper): PaperShown => ({
     key: paper.key,
     kind: paper.kind,
     style: paper.style,
@@ -423,6 +441,11 @@ export const FolderPrismCard = memo(function FolderPrismCard({
       onOpen={renaming ? undefined : bits.open}
       papers={papers}
       papersArrive={papersArrive}
+      elsewhere={
+        elsewhere ? (
+          <FolderElsewhere inside={inside} onOpen={renaming ? undefined : bits.open} />
+        ) : undefined
+      }
       rename={
         renaming ? (
           <InlineRenameInput

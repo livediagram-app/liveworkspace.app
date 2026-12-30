@@ -184,9 +184,12 @@ export function EmptyPane({
   folderLabel = 'New Folder',
   children,
   compact = false,
+  title,
   description,
 }: {
   view: ExplorerView;
+  /** The view's title, said otherwise where its own would not be true (a folder holding only other apps' files). */
+  title?: string;
   /** The view's line, said otherwise where its own would promise what can't be done there (Offline's New Subfolder
    *  alone). */
   description?: string;
@@ -205,7 +208,7 @@ export function EmptyPane({
   return (
     <EmptyState
       icon={copy.icon}
-      title={copy.title}
+      title={title ?? copy.title}
       description={description ?? copy.description}
       compact={compact}
     >
