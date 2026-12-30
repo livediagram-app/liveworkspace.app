@@ -463,6 +463,11 @@
           "description": "The card types it shows and takes, by name or id; an empty list takes none. Absent: the preset’s (todo takes Actions, roadmap Projects, sprint Stories, Tasks and Bugs...; the answer says), or every type for columns by name. A preset’s Bug or Story the plan lacks is added to its card types.",
           "type": "array",
           "items": { "type": "string" }
+        },
+        "layout": {
+          "description": "How it draws its cards: columns (cards move left to right; the default) or rows (each column a section that folds, each card one dense row with its fields lined up and a tick circle that moves it to the done column).",
+          "type": "string",
+          "enum": ["columns", "rows"]
         }
       },
       "required": ["projectId"],
@@ -521,6 +526,29 @@
           "description": "The board, by its title, or its id when two share a title (list_items lists them)."
         },
         "title": { "description": "A new title.", "type": "string" },
+        "layout": {
+          "description": "How it draws its cards: columns (cards move left to right) or rows (each column a section that folds, each card one dense row with its fields lined up and a tick circle that moves it to the done column).",
+          "type": "string",
+          "enum": ["columns", "rows"]
+        },
+        "sections": {
+          "description": "Rows: what its sections group by: column (the default), assignee, type, priority, status (an All Cards board only), or a field by name (\"App\", \"List\"). A drag between field sections changes that field, not the column. Kept while the board shows columns.",
+          "type": "string"
+        },
+        "rowFields": {
+          "description": "Rows: the fields each row lines up, in order, by name, whole: Number, Priority, Type, Assignee, Status, Start Date, Due Date, Estimate, Labels, Repeats, or a custom field by name. Kept while columns.",
+          "maxItems": 8,
+          "type": "array",
+          "items": { "type": "string" }
+        },
+        "tickCircles": {
+          "description": "Rows: whether each row has a tick circle (on by default where the board has a done column).",
+          "type": "boolean"
+        },
+        "tickColumn": {
+          "description": "Rows: the done column a tick moves a card to, by name; the first done column by default.",
+          "type": "string"
+        },
         "columns": {
           "description": "Every column, by name, left to right. A name the board has keeps its column and cards; a name other boards use shares their column; any other name is a new, empty column. A column left out leaves its cards off this board.",
           "minItems": 1,
@@ -686,7 +714,7 @@
                             "comments",
                             "votes"
                           ],
-                          "description": "text (one line), longtext (rich paragraphs, in a panel tab; written as Markdown), number, currency (an amount in the field’s currency, shown as \"£12,500\"), percent (how far along: a whole number from 0 to 100, drawn as a bar; \"40%\" is taken too, and a value outside 0 to 100 is refused), duration (hours and minutes, stored as whole minutes: written \"2h 30m\", \"90m\", \"1.5h\" or a number of minutes, read as \"2h 30m\"), date (YYYY-MM-DD), datetime (a moment: written as ISO 8601 with its offset, 2026-10-31T17:00:00Z, listed as its UTC instant, shown in each viewer’s time zone), daterange (a start and an end: an ISO 8601 interval 2026-10-31/2026-11-02 or a list of two), checkbox, link (a URL, shown as its site), pullrequest (a GitHub pull request: any of its addresses, stored as https://github.com/owner/repo/pull/42 and shown as owner/repo#42), email (one address), phone (a phone number as typed: digits, spaces, brackets, dashes and a leading +), choice (one of its options), multichoice (several of its options, as a list), rating (a whole number from 1 to its scale, drawn as stars), card (one card of its linkTypes, as \"#12\", or several with multiple), calculated (worked out from the cards linking to the card through a card field, by its calculation; read-only, never given a value), person (someone, by name, as the assignee takes one, or several with multiple), labels (a list, as labels takes one), colour (#rrggbb), checklist (rows of { text, done }), image (a picture, or up to 20 with multiple: upload with upload_image, then place its id with change_items), comments (its own comment threads: start one in it with change_threads) or votes (its own votes, from a session vote that counts in it; never set)."
+                          "description": "text (one line), longtext (rich paragraphs, in a panel tab; written as Markdown), number, currency (an amount in the field’s currency, shown as \"£12,500\"), percent (how far along: a whole number from 0 to 100, drawn as a bar; \"40%\" is taken too, and a value outside 0 to 100 is refused), duration (hours and minutes, stored as whole minutes: written \"2h 30m\", \"90m\", \"1.5h\" or a number of minutes, read as \"2h 30m\"), date (YYYY-MM-DD), datetime (a moment: written as ISO 8601 with its offset, 2026-10-31T17:00:00Z, listed as its UTC instant, shown in each viewer’s time zone), daterange (a start and an end: an ISO 8601 interval 2026-10-31/2026-11-02 or a list of two), checkbox, link (a URL, shown as its site), pullrequest (a GitHub pull request: any of its addresses, stored as https://github.com/owner/repo/pull/42 and shown as owner/repo#42), email (one address), phone (a phone number as typed: digits, spaces, brackets, dashes and a leading +), choice (one of its options), multichoice (several of its options, as a list), rating (a whole number from 1 to its scale, drawn as stars), card (one card of its linkTypes, as \"#12\", or several with multiple; with linkPlan, cards of another plan), calculated (worked out from the cards linking to the card through a card field, by its calculation; read-only, never given a value), person (someone, by name, as the assignee takes one, or several with multiple), labels (a list, as labels takes one), colour (#rrggbb), checklist (rows of { text, done }), image (a picture, or up to 20 with multiple: upload with upload_image, then place its id with change_items), comments (its own comment threads: start one in it with change_threads) or votes (its own votes, from a session vote that counts in it; never set)."
                         },
                         "options": {
                           "description": "A choice or multichoice field’s options, in order (up to 20).",
@@ -710,6 +738,10 @@
                             "type": "string",
                             "description": "A card type by name or id (\"Task\"), as list_items lists them."
                           }
+                        },
+                        "linkPlan": {
+                          "type": "string",
+                          "description": "Another plan whose cards a card field links to: its id (from find_projects), a plan in this plan’s space (the same team’s or, outside a team, the same person’s own; another space is refused). linkTypes are then that plan’s card types, by name. Calculations and rules can’t read through such a field. Leave out (or \"this\") for this plan."
                         },
                         "currency": {
                           "description": "A currency field’s ISO 4217 code (GBP, USD, EUR...); GBP when left out.",
@@ -1013,6 +1045,10 @@
                             "description": "A card type by name or id (\"Task\"), as list_items lists them."
                           }
                         },
+                        "linkPlan": {
+                          "type": "string",
+                          "description": "Same as \"changes[](op=add).custom[].linkPlan\" above."
+                        },
                         "currency": { "type": "string" },
                         "calculation": {
                           "type": "string",
@@ -1067,6 +1103,10 @@
                             "type": "string",
                             "description": "A card type by name or id (\"Task\"), as list_items lists them."
                           }
+                        },
+                        "linkPlan": {
+                          "description": "A card field’s plan, changed: another plan’s id, or \"this\". Give linkTypes with it, that plan’s card types.",
+                          "type": "string"
                         },
                         "currency": {
                           "description": "A currency field’s ISO 4217 code.",
@@ -1456,7 +1496,7 @@
                           "required": ["kind"],
                           "additionalProperties": {}
                         },
-                        "description": "1 to 20 actions in order, counting those inside an if or a for: {\"kind\":\"move\",\"status\":column}; {\"kind\":\"set_field\",\"field\":field,\"value\":{\"text\":\"...\"}|{\"number\":n}|{\"list\":[\"...\"]}|{\"date\":{\"today\":±days}} (today is {\"date\":{\"today\":0}})|{\"date\":{\"day\":\"YYYY-MM-DD\"}}|{\"from\":another field of the card}} (as the field’s kind takes it: start, due and a Date field a day, as a date or {\"text\":\"YYYY-MM-DD\"}; the estimate and a Number, Currency, Percent, Duration or Rating field a number; labels and a Multiple Choice field a list; a Checkbox (flagged too) {\"text\":\"Yes\"|\"No\"}; priority {\"text\":\"urgent\"|\"high\"|\"medium\"|\"low\"}; the assignee and a Person field {\"text\":person}; a Choice field {\"text\":one of its options}; any other field text); {\"kind\":\"clear_field\",\"field\":field} (neither ever sets nor clears a Time Spent, Votes, Comments or Calculated field); {\"kind\":\"assign\",\"to\":{\"person\":person}|{\"trigger\":true} (whoever triggered it)|{\"nobody\":true}|{\"rotate\":[2 to 10 people]} (each run the next, in turn)}; {\"kind\":\"add_label\",\"label\":\"...\"}; {\"kind\":\"remove_label\",\"label\":\"...\"}; {\"kind\":\"comment\",\"text\":\"...\"} (a new thread on the card, by Automation); {\"kind\":\"flag\"}; {\"kind\":\"unflag\"}; {\"kind\":\"archive\"}; {\"kind\":\"create_card\",\"type\":card type,\"title\":\"...\",\"status\"?:column,\"copy\"?:[\"assignee\",\"labels\",\"due\"],\"linkField\"?:a Card field of the new card pointing back,\"description\"?:\"...\",\"fields\"?:[{\"field\":its type’s Text, Long Text, Choice (option name), Link, Email or Image (picture id) field,\"text\":\"...\"}, up to 20, each once]} (text a field can’t take leaves it empty); at most one a run; {\"kind\":\"email\",\"to\":{\"assignee\":true}|{\"trigger\":true}|{\"person\":person}|{\"addresses\":[\"ana@example.com\",1 to 10]}|{\"field\":an Email field of the card},\"subject\":\"... up to 200\",\"body\":\"...\"} (a person of the plan with an account; or addresses the person asked for, never made up; or the address the card's Email field holds, to reply to whoever reported it: each can unsubscribe, and a plan sends at most 50 such emails a day); {\"kind\":\"set_type\",\"type\":card type,\"map\"?:[{\"from\":a field of any card type,\"to\":a field of the new type or \"description\"}, up to 13, each \"to\" once]} (its column must suit the new type; fields map by name and kind on their own, and \"map\" names fields whose names differ, winning over name matching and replacing the target's value); {\"kind\":\"set_colour\",\"colour\":\"#rrggbb\"|null}; {\"kind\":\"restore\"} (out of the archive); {\"kind\":\"copy_card\",\"status\"?:column} (a copy of the card, in its column or that one; counts as the run’s one new card); {\"kind\":\"add_checklist\",\"items\":[\"... up to 200\",1 to 20]} (unticked; an item already there is left out); {\"kind\":\"link_card\",\"field\":a Card field,\"to\":{\"card\":card id}|{\"trigger\":true}} (trigger: the card that started it, inside a for only); {\"kind\":\"mention\",\"to\":{\"assignee\":true}|{\"trigger\":true}|{\"person\":person},\"text\":\"...\"} (a thread @mentioning them, their Inbox and a mention email); {\"kind\":\"resolve_threads\"}; {\"kind\":\"wait\",\"hours\":1 to 720} (top level only, up to 3 a rule: the steps after it run when the time is up, if the conditions still hold); {\"kind\":\"notify\",\"via\":\"webhook\"|\"slack\"|\"teams\",\"webhook\":the webhook’s id from the plan’s Webhooks dialog,\"text\":\"...\"} (top level only, up to 5 a rule; only an Editor of the whole plan can name one); {\"kind\":\"ai\",\"task\":\"summarise\",\"field\"?:a Text or Long Text field (absent: a comment)}, {\"kind\":\"ai\",\"task\":\"card_type\",\"set\":true (set it)|false (comment the suggestion)} or {\"kind\":\"ai\",\"task\":\"triage\",\"priority\":true|false,\"labels\":true|false (at least one true)} (the AI actions: top level only, up to 3 a rule, each one of the plan’s 100 AI steps a day); {\"kind\":\"plan_card\",\"target\":{\"app\":\"liveplanner\",\"item\":the item's id,\"title\":its title},\"board\":a Board tab's id,\"column\":a column's name,\"title\":1 to 200 characters,\"description\"?:text,\"assignee\"?:a person's id or a value,\"dueDays\"?:0 to 365,\"linkBack\"?:true,\"skipIfOpen\"?:false} (values allowed; top level only); {\"kind\":\"kb_page\",\"target\":{\"app\":\"liveknowledge\",\"item\":the item's id,\"title\":its title},\"parent\"?:a page's id,\"title\":1 to 200 characters,\"body\":Markdown, 1 to 20000 characters} (values allowed; top level only); {\"kind\":\"space_post\",\"target\":{\"app\":\"livehuddle\",\"item\":the item's id,\"title\":its title},\"spaceTab\":the Space's tab id,\"text\":1 to 2000 characters} (values allowed; top level only); {\"kind\":\"doc_tab\",\"target\":{\"app\":\"livedocuments\" or \"livediagram\",\"item\":the item's id,\"title\":its title},\"docTemplate\":a template of that app,\"name\":1 to 200 characters} (values allowed; top level only); {\"kind\":\"inbox_notice\",\"to\":[1 to 10 of {\"person\":person} or {\"value\":a value naming one}],\"text\":1 to 2000 characters} (values allowed; top level only) (steps in other apps: up to 5 a rule, each run as you, only on items you can edit); {\"kind\":\"take_snapshot\",\"name\":1 to 120 characters, values allowed}; {\"kind\":\"revert_snapshot\",\"snapshot\":a snapshot’s id,\"name\"?:its name} (the rule’s last step; only a person saves it, never an API token) (the snapshot steps: top level only, of the whole plan; on a time trigger only a scheduled rule with no conditions and no card steps, which then runs once for the plan); {\"kind\":\"if\",\"conditions\":[conditions],\"then\":[actions],\"else\":[actions]} (actions only inside: no if, for, notify, ai or wait); {\"kind\":\"for\",\"related\":{\"kind\":\"linked\",\"field\"?:a Card field}|{\"kind\":\"blocked_by\"}|{\"kind\":\"blocking\"}|{\"kind\":\"children\"}|{\"kind\":\"saved_filter\",\"tab\":tab,\"filter\":id},\"conditions\":[conditions on the related card],\"then\":[1 to 10 actions, no if, for, create_card, copy_card, notify, ai or wait]} (each related card, up to 100). Text (a comment, a text value, an email body, a message, up to 2,000 characters; a new card’s title, up to 500) may hold values: {{card.title}}, {{card.key}}, {{card.url}}, {{card.assignee}}, {{card.column}}, {{card.due}}, {{card.field.<Field Name>}}, {{card.comments}} (its comment threads as text, oldest first), {{person}} (who triggered it), {{rule}}, {{now}}, {{now.date}}, {{now + 3d}} and {{now - 1d}}; inside a for, {{trigger.title}}, {{trigger.key}} and {{trigger.url}} name the card that started it. Each step reads the card as the steps before it left it; every step after a create_card acts on the card it made. Defaults to none: a rule with no action saves off."
+                        "description": "1 to 20 actions in order, counting those inside an if or a for: {\"kind\":\"move\",\"status\":column}; {\"kind\":\"set_field\",\"field\":field,\"value\":{\"text\":\"...\"}|{\"number\":n}|{\"list\":[\"...\"]}|{\"date\":{\"today\":±days}} (today is {\"date\":{\"today\":0}})|{\"date\":{\"day\":\"YYYY-MM-DD\"}}|{\"from\":another field of the card}} (as the field’s kind takes it: start, due and a Date field a day, as a date or {\"text\":\"YYYY-MM-DD\"}; the estimate and a Number, Currency, Percent, Duration or Rating field a number; labels and a Multiple Choice field a list; a Checkbox (flagged too) {\"text\":\"Yes\"|\"No\"}; priority {\"text\":\"urgent\"|\"high\"|\"medium\"|\"low\"}; the assignee and a Person field {\"text\":person}; a Choice field {\"text\":one of its options}; any other field text); {\"kind\":\"clear_field\",\"field\":field} (neither ever sets nor clears a Time Spent, Votes, Comments or Calculated field); {\"kind\":\"assign\",\"to\":{\"person\":person}|{\"trigger\":true} (whoever triggered it)|{\"nobody\":true}|{\"rotate\":[2 to 10 people]} (each run the next, in turn)}; {\"kind\":\"add_label\",\"label\":\"...\"}; {\"kind\":\"remove_label\",\"label\":\"...\"}; {\"kind\":\"comment\",\"text\":\"...\"} (a new thread on the card, by Automation); {\"kind\":\"flag\"}; {\"kind\":\"unflag\"}; {\"kind\":\"archive\"}; {\"kind\":\"create_card\",\"type\":card type,\"title\":\"...\",\"status\"?:column,\"copy\"?:[\"assignee\",\"labels\",\"due\"],\"linkField\"?:a Card field of the new card pointing back,\"description\"?:\"...\",\"fields\"?:[{\"field\":its type’s Text, Long Text, Choice (option name), Link, Email or Image (picture id) field,\"text\":\"...\"}, up to 20, each once]} (text a field can’t take leaves it empty); at most one a run; {\"kind\":\"email\",\"to\":{\"assignee\":true}|{\"trigger\":true}|{\"person\":person}|{\"addresses\":[\"ana@example.com\",1 to 10]}|{\"field\":an Email field of the card},\"subject\":\"... up to 200\",\"body\":\"...\"} (a person of the plan with an account; or addresses the person asked for, never made up; or the address the card's Email field holds, to reply to whoever reported it: each can unsubscribe, and a plan sends at most 50 such emails a day); {\"kind\":\"set_type\",\"type\":card type,\"map\"?:[{\"from\":a field of any card type,\"to\":a field of the new type or \"description\"}, up to 13, each \"to\" once]} (its column must suit the new type; fields map by name and kind on their own, and \"map\" names fields whose names differ, winning over name matching and replacing the target's value); {\"kind\":\"set_colour\",\"colour\":\"#rrggbb\"|null}; {\"kind\":\"restore\"} (out of the archive); {\"kind\":\"copy_card\",\"status\"?:column} (a copy of the card, in its column or that one; counts as the run’s one new card); {\"kind\":\"add_checklist\",\"items\":[\"... up to 200\",1 to 20]} (unticked; an item already there is left out); {\"kind\":\"link_card\",\"field\":a Card field,\"to\":{\"card\":card id}|{\"trigger\":true}} (trigger: the card that started it, inside a for only); {\"kind\":\"mention\",\"to\":{\"assignee\":true}|{\"trigger\":true}|{\"person\":person},\"text\":\"...\"} (a thread @mentioning them, their Inbox and a mention email); {\"kind\":\"resolve_threads\"}; {\"kind\":\"wait\",\"hours\":1 to 720} (top level only, up to 3 a rule: the steps after it run when the time is up, if the conditions still hold); {\"kind\":\"notify\",\"via\":\"webhook\"|\"slack\"|\"teams\",\"webhook\":the webhook’s id from the plan’s Webhooks dialog,\"text\":\"...\"} (top level only, up to 5 a rule; only an Editor of the whole plan can name one); {\"kind\":\"ai\",\"task\":\"summarise\",\"field\"?:a Text or Long Text field (absent: a comment),\"as\"?:\"reply\" (a reply to whoever reported the card, to email them; absent: a summary for the team)}, {\"kind\":\"ai\",\"task\":\"card_type\",\"set\":true (set it)|false (comment the suggestion)} or {\"kind\":\"ai\",\"task\":\"triage\",\"priority\":true|false,\"labels\":true|false (at least one true)} (the AI actions: top level only, up to 3 a rule, each one of the plan’s 100 AI steps a day); {\"kind\":\"plan_card\",\"target\":{\"app\":\"liveplanner\",\"item\":the item's id,\"title\":its title},\"board\":a Board tab's id,\"column\":a column's name,\"title\":1 to 200 characters,\"description\"?:text,\"assignee\"?:a person's id or a value,\"dueDays\"?:0 to 365,\"linkBack\"?:true,\"skipIfOpen\"?:false} (values allowed; top level only); {\"kind\":\"kb_page\",\"target\":{\"app\":\"liveknowledge\",\"item\":the item's id,\"title\":its title},\"parent\"?:a page's id,\"title\":1 to 200 characters,\"body\":Markdown, 1 to 20000 characters} (values allowed; top level only); {\"kind\":\"space_post\",\"target\":{\"app\":\"livehuddle\",\"item\":the item's id,\"title\":its title},\"spaceTab\":the Space's tab id,\"text\":1 to 2000 characters} (values allowed; top level only); {\"kind\":\"doc_tab\",\"target\":{\"app\":\"livedocuments\" or \"livediagram\",\"item\":the item's id,\"title\":its title},\"docTemplate\":a template of that app,\"name\":1 to 200 characters} (values allowed; top level only); {\"kind\":\"inbox_notice\",\"to\":[1 to 10 of {\"person\":person} or {\"value\":a value naming one}],\"text\":1 to 2000 characters} (values allowed; top level only) (steps in other apps: up to 5 a rule, each run as you, only on items you can edit); {\"kind\":\"take_snapshot\",\"name\":1 to 120 characters, values allowed}; {\"kind\":\"revert_snapshot\",\"snapshot\":a snapshot’s id,\"name\"?:its name} (the rule’s last step; only a person saves it, never an API token) (the snapshot steps: top level only, of the whole plan; on a time trigger only a scheduled rule with no conditions and no card steps, which then runs once for the plan); {\"kind\":\"if\",\"conditions\":[conditions],\"then\":[actions],\"else\":[actions]} (actions only inside: no if, for, notify, ai or wait); {\"kind\":\"for\",\"related\":{\"kind\":\"linked\",\"field\"?:a Card field}|{\"kind\":\"blocked_by\"}|{\"kind\":\"blocking\"}|{\"kind\":\"children\"}|{\"kind\":\"saved_filter\",\"tab\":tab,\"filter\":id},\"conditions\":[conditions on the related card],\"then\":[1 to 10 actions, no if, for, create_card, copy_card, notify, ai or wait]} (each related card, up to 100). Text (a comment, a text value, an email body, a message, up to 2,000 characters; a new card’s title, up to 500) may hold values: {{card.title}}, {{card.key}}, {{card.url}}, {{card.assignee}}, {{card.column}}, {{card.due}}, {{card.field.<Field Name>}}, {{card.comments}} (its comment threads as text, oldest first), {{person}} (who triggered it), {{rule}}, {{now}}, {{now.date}}, {{now + 3d}} and {{now - 1d}}; inside a for, {{trigger.title}}, {{trigger.key}} and {{trigger.url}} name the card that started it. Each step reads the card as the steps before it left it; every step after a create_card acts on the card it made. Defaults to none: a rule with no action saves off."
                       },
                       "chain": {
                         "type": "boolean",
@@ -3182,7 +3222,7 @@
   {
     "name": "add_form",
     "title": "Add a form",
-    "description": "Make a form (like Google Forms): a Form tab of questions, shared as a link anyone can fill in without an account. Each response becomes a card on a board (to work through: bug reports, requests, applications) or a row in a sheet (to count: RSVPs, feedback, surveys). From a starter, or from questions (or sections of them) of types short, paragraph, number, email, phone, link, date, datetime, daterange, single, multi, rating, checkbox, duration, colour, content. On a board, each answer can be the card’s title, its description, or a card field (made when the card type lacks it); setAutomatically gives every card a field value without a question (a priority, an option, Due = the submitted day + 7), and extraColumns fills sheet columns on every row. Without projectId it makes a plan of its own. Answers as read_form does; share_form publishes it.",
+    "description": "Make a form (like Google Forms): a Form tab of questions, shared as a link anyone can fill in without an account. Each response becomes a card on a board (to work through: bug reports, requests, applications) or a row in a sheet (to count: RSVPs, feedback, surveys). From a starter, or from questions (or sections of them) of types short, paragraph, number, email, phone, link, date, datetime, daterange, single, multi, rating, nps, agree, checkbox, duration, colour, content. On a board, each answer can be the card’s title, its description, or a card field (made when the card type lacks it); setAutomatically gives every card a field value without a question (a priority, an option, Due = the submitted day + 7), and extraColumns fills sheet columns on every row. Without projectId it makes a plan of its own. Answers as read_form does; share_form publishes it.",
     "inputSchema": {
       "type": "object",
       "properties": {
@@ -3196,7 +3236,7 @@
           "maxLength": 80
         },
         "starter": {
-          "description": "A ready-made form: bug-report, feature-request, job-application and contact send cards to a board; feedback and rsvp send rows to a sheet. Its questions, card type and fields come with it.",
+          "description": "A ready-made form: bug-report, feature-request, job-application and contact send cards to a board; feedback, rsvp and survey (an NPS and Agree or Disagree questions) send rows to a sheet. Its questions, card type and fields come with it.",
           "type": "string",
           "enum": [
             "bug-report",
@@ -3204,7 +3244,8 @@
             "feature-request",
             "rsvp",
             "job-application",
-            "contact"
+            "contact",
+            "survey"
           ]
         },
         "description": {
@@ -3234,12 +3275,14 @@
                   "single",
                   "multi",
                   "rating",
+                  "nps",
+                  "agree",
                   "checkbox",
                   "duration",
                   "colour",
                   "content"
                 ],
-                "description": "The question type: short (Short Answer), paragraph (Paragraph), number (Number), email (Email), phone (Phone), link (Link), date (Date), datetime (Date and Time), daterange (Date Range), single (Single Choice), multi (Multiple Choice), rating (Rating), checkbox (Checkbox), duration (Duration), colour (Colour), content (Content)."
+                "description": "The question type: short (Short Answer), paragraph (Paragraph), number (Number), email (Email), phone (Phone), link (Link), date (Date), datetime (Date and Time), daterange (Date Range), single (Single Choice), multi (Multiple Choice), rating (Rating), nps (NPS), agree (Agree or Disagree), checkbox (Checkbox), duration (Duration), colour (Colour), content (Content)."
               },
               "prompt": {
                 "type": "string",
@@ -3258,7 +3301,7 @@
                 "type": "string"
               },
               "options": {
-                "description": "single and multi: the options in order, 1 to 20, each up to 100 characters, unique.",
+                "description": "single and multi: the options in order, 1 to 20, each up to 100 characters, unique. Not for agree: its five answers are fixed.",
                 "type": "array",
                 "items": { "type": "string" }
               },
@@ -3295,15 +3338,15 @@
                 "enum": ["stars", "numbers"]
               },
               "lowLabel": {
-                "description": "rating with numbers: the label under the first, up to 40.",
+                "description": "nps, or rating with numbers: the label under the first, up to 40.",
                 "type": "string"
               },
               "highLabel": {
-                "description": "rating with numbers: the label under the last, up to 40.",
+                "description": "nps, or rating with numbers: the label under the last, up to 40.",
                 "type": "string"
               },
               "goesTo": {
-                "description": "Board forms: where the answer is kept on the response’s card: \"Title\" (one question at most; short, email, number, single or date), \"Description\" (the default: written under its prompt), or a card field’s name. A name the card type lacks makes that field, of the kind the question fits (a choice or rating shown on the card; a choice with \"other\" a text field, as an Other answer is no option). An existing currency field takes a number.",
+                "description": "Board forms: where the answer is kept on the response’s card: \"Title\" (one question at most; short, email, number, single or date), \"Description\" (the default: written under its prompt), or a card field’s name. A name the card type lacks makes that field, of the kind the question fits (a choice, rating or NPS shown on the card, an NPS as a number; a choice with \"other\" a text field, as an Other answer is no option). An existing currency field takes a number.",
                 "type": "string"
               }
             },
@@ -3331,13 +3374,13 @@
                 "properties": {
                   "question": {
                     "type": "string",
-                    "description": "An earlier Single Choice, Multiple Choice or Checkbox question."
+                    "description": "An earlier Single Choice, Multiple Choice, Checkbox, NPS or Agree or Disagree question."
                   },
                   "anyOf": {
                     "minItems": 1,
                     "type": "array",
                     "items": { "type": "string" },
-                    "description": "The answers that show the section: the question’s options, or \"Ticked\" / \"Not Ticked\"."
+                    "description": "The answers that show the section: the question’s options, \"Ticked\" / \"Not Ticked\", or an NPS’s scores as text (\"0\" to \"10\")."
                   }
                 },
                 "required": ["question", "anyOf"],
@@ -3363,6 +3406,8 @@
                         "single",
                         "multi",
                         "rating",
+                        "nps",
+                        "agree",
                         "checkbox",
                         "duration",
                         "colour",
@@ -3581,12 +3626,14 @@
                           "single",
                           "multi",
                           "rating",
+                          "nps",
+                          "agree",
                           "checkbox",
                           "duration",
                           "colour",
                           "content"
                         ],
-                        "description": "The question type: short (Short Answer), paragraph (Paragraph), number (Number), email (Email), phone (Phone), link (Link), date (Date), datetime (Date and Time), daterange (Date Range), single (Single Choice), multi (Multiple Choice), rating (Rating), checkbox (Checkbox), duration (Duration), colour (Colour), content (Content)."
+                        "description": "The question type: short (Short Answer), paragraph (Paragraph), number (Number), email (Email), phone (Phone), link (Link), date (Date), datetime (Date and Time), daterange (Date Range), single (Single Choice), multi (Multiple Choice), rating (Rating), nps (NPS), agree (Agree or Disagree), checkbox (Checkbox), duration (Duration), colour (Colour), content (Content)."
                       },
                       "prompt": {
                         "type": "string",
@@ -3605,7 +3652,7 @@
                         "type": "string"
                       },
                       "options": {
-                        "description": "single and multi: the options in order, 1 to 20, each up to 100 characters, unique.",
+                        "description": "single and multi: the options in order, 1 to 20, each up to 100 characters, unique. Not for agree: its five answers are fixed.",
                         "type": "array",
                         "items": { "type": "string" }
                       },
@@ -3642,15 +3689,15 @@
                         "enum": ["stars", "numbers"]
                       },
                       "lowLabel": {
-                        "description": "rating with numbers: the label under the first, up to 40.",
+                        "description": "nps, or rating with numbers: the label under the first, up to 40.",
                         "type": "string"
                       },
                       "highLabel": {
-                        "description": "rating with numbers: the label under the last, up to 40.",
+                        "description": "nps, or rating with numbers: the label under the last, up to 40.",
                         "type": "string"
                       },
                       "goesTo": {
-                        "description": "Board forms: where the answer is kept on the response’s card: \"Title\" (one question at most; short, email, number, single or date), \"Description\" (the default: written under its prompt), or a card field’s name. A name the card type lacks makes that field, of the kind the question fits (a choice or rating shown on the card; a choice with \"other\" a text field, as an Other answer is no option). An existing currency field takes a number.",
+                        "description": "Board forms: where the answer is kept on the response’s card: \"Title\" (one question at most; short, email, number, single or date), \"Description\" (the default: written under its prompt), or a card field’s name. A name the card type lacks makes that field, of the kind the question fits (a choice, rating or NPS shown on the card, an NPS as a number; a choice with \"other\" a text field, as an Other answer is no option). An existing currency field takes a number.",
                         "type": "string"
                       }
                     },
@@ -3698,6 +3745,8 @@
                           "single",
                           "multi",
                           "rating",
+                          "nps",
+                          "agree",
                           "checkbox",
                           "duration",
                           "colour",
@@ -3777,13 +3826,13 @@
                     "properties": {
                       "question": {
                         "type": "string",
-                        "description": "An earlier Single Choice, Multiple Choice or Checkbox question."
+                        "description": "An earlier Single Choice, Multiple Choice, Checkbox, NPS or Agree or Disagree question."
                       },
                       "anyOf": {
                         "minItems": 1,
                         "type": "array",
                         "items": { "type": "string" },
-                        "description": "The answers that show the section: the question’s options, or \"Ticked\" / \"Not Ticked\"."
+                        "description": "The answers that show the section: the question’s options, \"Ticked\" / \"Not Ticked\", or an NPS’s scores as text (\"0\" to \"10\")."
                       }
                     },
                     "required": ["question", "anyOf"],
@@ -4125,7 +4174,7 @@
           "type": "object",
           "propertyNames": { "type": "string" },
           "additionalProperties": {},
-          "description": "Each answer by its question’s id or prompt, as a respondent gives it: text for short, paragraph, email, link; a phone number for phone; a number for number and rating; \"YYYY-MM-DD\" for date; a time with its offset (\"2026-10-31T17:00:00Z\") for datetime; a list of two such (start, end) for daterange, dates or, with withTime, times; an option for single; a list of options for multi; true for checkbox. On a choice with Other, any other text is the Other answer. A question left out is unanswered."
+          "description": "Each answer by its question’s id or prompt, as a respondent gives it: text for short, paragraph, email, link; a phone number for phone; a number for number, rating and nps (0 is a score); one of the five answers for agree; \"YYYY-MM-DD\" for date; a time with its offset (\"2026-10-31T17:00:00Z\") for datetime; a list of two such (start, end) for daterange, dates or, with withTime, times; an option for single; a list of options for multi; true for checkbox. On a choice with Other, any other text is the Other answer. A question left out is unanswered."
         }
       },
       "required": ["projectId", "answers"],
@@ -4258,7 +4307,7 @@
                   "propertyNames": { "type": "string" },
                   "additionalProperties": {}
                 },
-                "description": "An array of element objects, in their whole format. Each element: { \"id\": a unique string, \"type\": \"shape\", \"shape\", \"x\", \"y\", \"width\", \"height\", and optional \"label\", \"locked\" }. A liveplanner tab holds only these shapes; any other element is refused. shape \"plan-board\": a Board tab's board: its columns and the card types it shows; its cards are items; takes \"planBoard\". shape \"plan-sheet\": a Sheet tab's spreadsheet: a frame over one of the plan's sheets, which it must name as planSheet { sheetId } (one with no sheet is refused: add_sheet, or the blank-spreadsheet template, makes the Sheet and its sheet together); its cells change through the sheet commands; takes \"planSheet\". shape \"plan-view\": a Dashboard's metric or chart of the cards (a Gantt, a calendar, workload, …); takes \"planView\", \"textSize\" (sm, md, lg, scale). shape \"bar-chart\": a bar or column chart of a Sheet's cells, in the Sheet or on a Dashboard; takes \"chartSource\", \"sheetAnchor\", \"chartVariant\", \"chartLegend\", \"chartValues\", \"chartPalette\", \"chartAxis\". shape \"line-chart\": a line, area or scatter chart of a Sheet's cells, in the Sheet or on a Dashboard; takes \"chartSource\", \"sheetAnchor\", \"chartVariant\", \"chartLegend\", \"chartValues\", \"chartPalette\", \"chartAxis\". shape \"pie-chart\": a pie or doughnut chart of a Sheet's cells, in the Sheet or on a Dashboard; takes \"chartSource\", \"sheetAnchor\", \"chartVariant\", \"chartLegend\", \"chartValues\", \"chartPalette\". planView is { \"view\", … }: \"view\" is a metric (metric:count, metric:progress, metric:people, metric:types, metric:priorities, metric:due, metric:unassigned, metric:points, metric:top-voted, metric:stale) or a chart (gantt, calendar, start-calendar, workload, priority-matrix, search, cycle-time, throughput, cumulative-flow); \"types\" (card type ids) limits a chart to them; a flow chart (cycle-time, throughput, cumulative-flow) takes \"rangeDays\", 14, 30 (the default), 90, 180. A chart's \"chartSource\" is { \"sheetId\", \"range\": { \"r1\", \"c1\", \"r2\", \"c2\" } }: a sheet of the plan (list_sheets) and the row and column ids of its first and last cells (read_sheet). Cards are items (change_items), cells are a sheet's (change_sheet), and a Dashboard is easiest made whole with \"dashboard\"."
+                "description": "An array of element objects, in their whole format. Each element: { \"id\": a unique string, \"type\": \"shape\", \"shape\", \"x\", \"y\", \"width\", \"height\", and optional \"label\", \"locked\" }. A liveplanner tab holds only these shapes; any other element is refused. shape \"plan-board\": a Board tab's board: its columns and the card types it shows; its cards are items; takes \"planBoard\". shape \"plan-sheet\": a Sheet tab's spreadsheet: a frame over one of the plan's sheets, which it must name as planSheet { sheetId } (one with no sheet is refused: add_sheet, or the blank-spreadsheet template, makes the Sheet and its sheet together); its cells change through the sheet commands; takes \"planSheet\". shape \"plan-view\": a Dashboard's metric or chart of the cards (a Gantt, a calendar, workload, …); takes \"planView\", \"textSize\" (sm, md, lg, scale). shape \"bar-chart\": a bar or column chart of a Sheet's cells, in the Sheet or on a Dashboard; takes \"chartSource\", \"sheetAnchor\", \"chartVariant\", \"chartLegend\", \"chartValues\", \"chartPalette\", \"chartAxis\". shape \"line-chart\": a line, area or scatter chart of a Sheet's cells, in the Sheet or on a Dashboard; takes \"chartSource\", \"sheetAnchor\", \"chartVariant\", \"chartLegend\", \"chartValues\", \"chartPalette\", \"chartAxis\". shape \"pie-chart\": a pie or doughnut chart of a Sheet's cells, in the Sheet or on a Dashboard; takes \"chartSource\", \"sheetAnchor\", \"chartVariant\", \"chartLegend\", \"chartValues\", \"chartPalette\". planView is { \"view\", … }: \"view\" is a metric (metric:count, metric:progress, metric:people, metric:types, metric:priorities, metric:due, metric:unassigned, metric:points, metric:top-voted, metric:stale), a field metric (field:sum:<fieldId>, any field widget view) or a chart (gantt, calendar, start-calendar, workload, priority-matrix, search, cycle-time, throughput, cumulative-flow); \"types\" (card type ids) limits a chart to them; a flow chart (cycle-time, throughput, cumulative-flow) takes \"rangeDays\", 14, 30 (the default), 90, 180. A chart's \"chartSource\" is { \"sheetId\", \"range\": { \"r1\", \"c1\", \"r2\", \"c2\" } }: a sheet of the plan (list_sheets) and the row and column ids of its first and last cells (read_sheet). Cards are items (change_items), cells are a sheet's (change_sheet), and a Dashboard is easiest made whole with \"dashboard\"."
               },
               "template": {
                 "description": "Start from a hand-tuned template scaffold instead of providing elements: a template kind from list_templates (e.g. \"kanban\", \"project-planner\", \"bug-triage\"). The server builds it and paints it with the chosen theme. Elements given with a template are added to its first tab as update_project would add them. A dashboard is given alone, never with a template or elements.",
@@ -4293,6 +4342,11 @@
                         "stale"
                       ]
                     }
+                  },
+                  "fields": {
+                    "description": "Field metric tiles after the metrics, as change_board names them (\"Total Cost Sum\").",
+                    "type": "array",
+                    "items": { "type": "string" }
                   },
                   "charts": {
                     "description": "Charts, two to a row; a Gantt takes a row of its own.",
@@ -4420,7 +4474,7 @@
             "propertyNames": { "type": "string" },
             "additionalProperties": {}
           },
-          "description": "An array of element objects, in their whole format. Each element: { \"id\": a unique string, \"type\": \"shape\", \"shape\", \"x\", \"y\", \"width\", \"height\", and optional \"label\", \"locked\" }. A liveplanner tab holds only these shapes; any other element is refused. shape \"plan-board\": a Board tab's board: its columns and the card types it shows; its cards are items; takes \"planBoard\". shape \"plan-sheet\": a Sheet tab's spreadsheet: a frame over one of the plan's sheets, which it must name as planSheet { sheetId } (one with no sheet is refused: add_sheet, or the blank-spreadsheet template, makes the Sheet and its sheet together); its cells change through the sheet commands; takes \"planSheet\". shape \"plan-view\": a Dashboard's metric or chart of the cards (a Gantt, a calendar, workload, …); takes \"planView\", \"textSize\" (sm, md, lg, scale). shape \"bar-chart\": a bar or column chart of a Sheet's cells, in the Sheet or on a Dashboard; takes \"chartSource\", \"sheetAnchor\", \"chartVariant\", \"chartLegend\", \"chartValues\", \"chartPalette\", \"chartAxis\". shape \"line-chart\": a line, area or scatter chart of a Sheet's cells, in the Sheet or on a Dashboard; takes \"chartSource\", \"sheetAnchor\", \"chartVariant\", \"chartLegend\", \"chartValues\", \"chartPalette\", \"chartAxis\". shape \"pie-chart\": a pie or doughnut chart of a Sheet's cells, in the Sheet or on a Dashboard; takes \"chartSource\", \"sheetAnchor\", \"chartVariant\", \"chartLegend\", \"chartValues\", \"chartPalette\". planView is { \"view\", … }: \"view\" is a metric (metric:count, metric:progress, metric:people, metric:types, metric:priorities, metric:due, metric:unassigned, metric:points, metric:top-voted, metric:stale) or a chart (gantt, calendar, start-calendar, workload, priority-matrix, search, cycle-time, throughput, cumulative-flow); \"types\" (card type ids) limits a chart to them; a flow chart (cycle-time, throughput, cumulative-flow) takes \"rangeDays\", 14, 30 (the default), 90, 180. A chart's \"chartSource\" is { \"sheetId\", \"range\": { \"r1\", \"c1\", \"r2\", \"c2\" } }: a sheet of the plan (list_sheets) and the row and column ids of its first and last cells (read_sheet). Cards are items (change_items), cells are a sheet's (change_sheet), and a Dashboard is easiest made whole with \"dashboard\"."
+          "description": "An array of element objects, in their whole format. Each element: { \"id\": a unique string, \"type\": \"shape\", \"shape\", \"x\", \"y\", \"width\", \"height\", and optional \"label\", \"locked\" }. A liveplanner tab holds only these shapes; any other element is refused. shape \"plan-board\": a Board tab's board: its columns and the card types it shows; its cards are items; takes \"planBoard\". shape \"plan-sheet\": a Sheet tab's spreadsheet: a frame over one of the plan's sheets, which it must name as planSheet { sheetId } (one with no sheet is refused: add_sheet, or the blank-spreadsheet template, makes the Sheet and its sheet together); its cells change through the sheet commands; takes \"planSheet\". shape \"plan-view\": a Dashboard's metric or chart of the cards (a Gantt, a calendar, workload, …); takes \"planView\", \"textSize\" (sm, md, lg, scale). shape \"bar-chart\": a bar or column chart of a Sheet's cells, in the Sheet or on a Dashboard; takes \"chartSource\", \"sheetAnchor\", \"chartVariant\", \"chartLegend\", \"chartValues\", \"chartPalette\", \"chartAxis\". shape \"line-chart\": a line, area or scatter chart of a Sheet's cells, in the Sheet or on a Dashboard; takes \"chartSource\", \"sheetAnchor\", \"chartVariant\", \"chartLegend\", \"chartValues\", \"chartPalette\", \"chartAxis\". shape \"pie-chart\": a pie or doughnut chart of a Sheet's cells, in the Sheet or on a Dashboard; takes \"chartSource\", \"sheetAnchor\", \"chartVariant\", \"chartLegend\", \"chartValues\", \"chartPalette\". planView is { \"view\", … }: \"view\" is a metric (metric:count, metric:progress, metric:people, metric:types, metric:priorities, metric:due, metric:unassigned, metric:points, metric:top-voted, metric:stale), a field metric (field:sum:<fieldId>, any field widget view) or a chart (gantt, calendar, start-calendar, workload, priority-matrix, search, cycle-time, throughput, cumulative-flow); \"types\" (card type ids) limits a chart to them; a flow chart (cycle-time, throughput, cumulative-flow) takes \"rangeDays\", 14, 30 (the default), 90, 180. A chart's \"chartSource\" is { \"sheetId\", \"range\": { \"r1\", \"c1\", \"r2\", \"c2\" } }: a sheet of the plan (list_sheets) and the row and column ids of its first and last cells (read_sheet). Cards are items (change_items), cells are a sheet's (change_sheet), and a Dashboard is easiest made whole with \"dashboard\"."
         },
         "template": {
           "description": "Start from a hand-tuned template scaffold instead of providing elements: a template kind from list_templates (e.g. \"kanban\", \"project-planner\", \"bug-triage\"). The server builds it and paints it with the chosen theme. Elements given with a template are added to its first tab as update_project would add them. A dashboard is given alone, never with a template or elements.",
@@ -4455,6 +4509,11 @@
                   "stale"
                 ]
               }
+            },
+            "fields": {
+              "description": "Field metric tiles after the metrics, as change_board names them (\"Total Cost Sum\").",
+              "type": "array",
+              "items": { "type": "string" }
             },
             "charts": {
               "description": "Charts, two to a row; a Gantt takes a row of its own.",
@@ -4564,7 +4623,7 @@
           "maximum": 9007199254740991
         },
         "elements": {
-          "description": "Replace mode: the full new element list. An array of element objects, in their whole format. Each element: { \"id\": a unique string, \"type\": \"shape\", \"shape\", \"x\", \"y\", \"width\", \"height\", and optional \"label\", \"locked\" }. A liveplanner tab holds only these shapes; any other element is refused. shape \"plan-board\": a Board tab's board: its columns and the card types it shows; its cards are items; takes \"planBoard\". shape \"plan-sheet\": a Sheet tab's spreadsheet: a frame over one of the plan's sheets, which it must name as planSheet { sheetId } (one with no sheet is refused: add_sheet, or the blank-spreadsheet template, makes the Sheet and its sheet together); its cells change through the sheet commands; takes \"planSheet\". shape \"plan-view\": a Dashboard's metric or chart of the cards (a Gantt, a calendar, workload, …); takes \"planView\", \"textSize\" (sm, md, lg, scale). shape \"bar-chart\": a bar or column chart of a Sheet's cells, in the Sheet or on a Dashboard; takes \"chartSource\", \"sheetAnchor\", \"chartVariant\", \"chartLegend\", \"chartValues\", \"chartPalette\", \"chartAxis\". shape \"line-chart\": a line, area or scatter chart of a Sheet's cells, in the Sheet or on a Dashboard; takes \"chartSource\", \"sheetAnchor\", \"chartVariant\", \"chartLegend\", \"chartValues\", \"chartPalette\", \"chartAxis\". shape \"pie-chart\": a pie or doughnut chart of a Sheet's cells, in the Sheet or on a Dashboard; takes \"chartSource\", \"sheetAnchor\", \"chartVariant\", \"chartLegend\", \"chartValues\", \"chartPalette\". planView is { \"view\", … }: \"view\" is a metric (metric:count, metric:progress, metric:people, metric:types, metric:priorities, metric:due, metric:unassigned, metric:points, metric:top-voted, metric:stale) or a chart (gantt, calendar, start-calendar, workload, priority-matrix, search, cycle-time, throughput, cumulative-flow); \"types\" (card type ids) limits a chart to them; a flow chart (cycle-time, throughput, cumulative-flow) takes \"rangeDays\", 14, 30 (the default), 90, 180. A chart's \"chartSource\" is { \"sheetId\", \"range\": { \"r1\", \"c1\", \"r2\", \"c2\" } }: a sheet of the plan (list_sheets) and the row and column ids of its first and last cells (read_sheet). Cards are items (change_items), cells are a sheet's (change_sheet), and a Dashboard is easiest made whole with \"dashboard\".",
+          "description": "Replace mode: the full new element list. An array of element objects, in their whole format. Each element: { \"id\": a unique string, \"type\": \"shape\", \"shape\", \"x\", \"y\", \"width\", \"height\", and optional \"label\", \"locked\" }. A liveplanner tab holds only these shapes; any other element is refused. shape \"plan-board\": a Board tab's board: its columns and the card types it shows; its cards are items; takes \"planBoard\". shape \"plan-sheet\": a Sheet tab's spreadsheet: a frame over one of the plan's sheets, which it must name as planSheet { sheetId } (one with no sheet is refused: add_sheet, or the blank-spreadsheet template, makes the Sheet and its sheet together); its cells change through the sheet commands; takes \"planSheet\". shape \"plan-view\": a Dashboard's metric or chart of the cards (a Gantt, a calendar, workload, …); takes \"planView\", \"textSize\" (sm, md, lg, scale). shape \"bar-chart\": a bar or column chart of a Sheet's cells, in the Sheet or on a Dashboard; takes \"chartSource\", \"sheetAnchor\", \"chartVariant\", \"chartLegend\", \"chartValues\", \"chartPalette\", \"chartAxis\". shape \"line-chart\": a line, area or scatter chart of a Sheet's cells, in the Sheet or on a Dashboard; takes \"chartSource\", \"sheetAnchor\", \"chartVariant\", \"chartLegend\", \"chartValues\", \"chartPalette\", \"chartAxis\". shape \"pie-chart\": a pie or doughnut chart of a Sheet's cells, in the Sheet or on a Dashboard; takes \"chartSource\", \"sheetAnchor\", \"chartVariant\", \"chartLegend\", \"chartValues\", \"chartPalette\". planView is { \"view\", … }: \"view\" is a metric (metric:count, metric:progress, metric:people, metric:types, metric:priorities, metric:due, metric:unassigned, metric:points, metric:top-voted, metric:stale), a field metric (field:sum:<fieldId>, any field widget view) or a chart (gantt, calendar, start-calendar, workload, priority-matrix, search, cycle-time, throughput, cumulative-flow); \"types\" (card type ids) limits a chart to them; a flow chart (cycle-time, throughput, cumulative-flow) takes \"rangeDays\", 14, 30 (the default), 90, 180. A chart's \"chartSource\" is { \"sheetId\", \"range\": { \"r1\", \"c1\", \"r2\", \"c2\" } }: a sheet of the plan (list_sheets) and the row and column ids of its first and last cells (read_sheet). Cards are items (change_items), cells are a sheet's (change_sheet), and a Dashboard is easiest made whole with \"dashboard\".",
           "type": "array",
           "items": {
             "type": "object",
@@ -4601,6 +4660,11 @@
                   "stale"
                 ]
               }
+            },
+            "fields": {
+              "description": "Field metric tiles after the metrics, as change_board names them (\"Total Cost Sum\").",
+              "type": "array",
+              "items": { "type": "string" }
             },
             "charts": {
               "description": "Charts, two to a row; a Gantt takes a row of its own.",
