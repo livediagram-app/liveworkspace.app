@@ -969,6 +969,7 @@ export const EXACT: Readonly<Record<string, string>> = {
   'Form|Created|Rsvp': 'Someone started a form from the Event RSVP starter.',
   'Form|Created|JobApplication': 'Someone started a form from the Job Application starter.',
   'Form|Created|Contact': 'Someone started a form from the Contact starter.',
+  'Form|Created|Survey': 'Someone started a form from the Survey starter.',
   'Form|Added|ShortAnswer': 'Someone added a Short Answer question to a form.',
   'Form|Added|Paragraph': 'Someone added a Paragraph question to a form.',
   'Form|Added|Number': 'Someone added a Number question to a form.',
@@ -978,6 +979,8 @@ export const EXACT: Readonly<Record<string, string>> = {
   'Form|Added|SingleChoice': 'Someone added a Single Choice question to a form.',
   'Form|Added|MultipleChoice': 'Someone added a Multiple Choice question to a form.',
   'Form|Added|Rating': 'Someone added a Rating question to a form.',
+  'Form|Added|Nps': 'Someone added an NPS question to a form.',
+  'Form|Added|AgreeDisagree': 'Someone added an Agree or Disagree question to a form.',
   'Form|Added|Checkbox': 'Someone added a Checkbox question to a form.',
   'Form|Linked|ConnectNewBoard':
     'Someone connected a form that sent its responses nowhere to a new board, from the box above its title.',

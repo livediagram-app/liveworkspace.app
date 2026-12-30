@@ -2,4 +2,4 @@
 // checked-in copy is livediagram's, so a plain `next dev` works. Do not edit by hand.
 import type { HelpScope } from '@liveworkspace/help-registry';
 
-export const SCOPE: HelpScope = 'livediagram';
+export const SCOPE: HelpScope = 'livehuddle';
