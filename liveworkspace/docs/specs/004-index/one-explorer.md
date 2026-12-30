@@ -1916,6 +1916,17 @@ still says how many (Work Tracker 1786). Each logo fills its disc (24px on the b
 mark the host hands in: a host's mark has no size of its own, and Safari drew it at 300px, a grey prism over the header,
 the hero's Help and its close on an iPhone (Work Tracker 1832).
 
+**Where Which apps starts** (owner, 2026-12-29, Work Tracker 2051: "when I open the explorer from the landing page of an
+app - it should filter the all apps to that app by default. But not when I come from the editor"). An app's own pages (its
+landing page, help centre and telemetry dashboard: the header's Explorer or Open Explorer, the footer's Explorer and the
+account menu's Explorer) open the Explorer with `?apps=<app>` beside `?from=<app>` (`explorerHomeHref` in
+`@liveworkspace/sites/workspace-proxy`, `explorerLandingHrefHere` in `@liveworkspace/account-menu`), so it starts on that
+app alone. An editor's links (the panel's Open Explorer, the logo, the account menu, the phone's apps drawer) carry
+`?from=<app>` alone and start on **All Apps**; `?from=` never filters. It is only where the page starts: the person
+changes it as ever, and nothing is stored, so the next Explorer opened from an editor, a bookmark or liveworkspace.app
+starts on All Apps. Automatically Open Explorer's homepage redirect (`OPEN_EXPLORER_TARGET`) skips the landing page, so it
+starts on All Apps too.
+
 #### The Explorer on each app's address (before 2026-12-12)
 
 What follows is how the router forwards the routes it still serves: the account reads, signing in and the site's
