@@ -12,7 +12,7 @@ import type {
   Tab,
 } from '@livedocuments/document';
 import type { ParticipantPresence } from './index';
-import type { DragPreviewPatch } from './drag-preview';
+import type { DragPreviewPatch } from '@liveworkspace/element-model/drag-preview';
 import type { ChangesetRoomOp } from './changesets';
 import type {
   CursorMessage,

@@ -44,7 +44,7 @@ import {
   landedRuleStatements,
   type CopiedRules,
 } from '@liveworkspace/automations/room';
-import { capStoredName } from '../names';
+import { capStoredName } from '@liveworkspace/api-kit/stored-name';
 
 // What the document knows of itself (document-schema.ts): its name, owner, team and provenance. Null until the
 // document is started, by a create or by its first open with a grant (initDocument).

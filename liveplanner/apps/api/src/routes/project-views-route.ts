@@ -32,7 +32,7 @@ import {
   type ViewRequest,
 } from '@liveplanner/project-views';
 import { redactPlanTabForCommunity } from '../community-redact';
-import { personTagFor } from '../person-tag';
+import { personTagFor } from '@liveworkspace/api-kit/person-tag';
 import { readRoomSelections } from '../room-client';
 import { getTab, tabBodiesInOrder } from '../db/tabs';
 import { json, textPlain } from '../responses';

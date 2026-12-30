@@ -68,7 +68,7 @@ for (const [file, ...suites] of [
   ['livedesign/apps/api/src/index.ts', '@livedesign/live', '@liveworkspace/index-app'],
   ['liveplanner/apps/marketing/lib/faq-content.tsx', '@liveplanner/editor'],
   ['livedocuments/apps/mcp/src/api.ts', '@livedocuments/api', '@livedocuments/editor'],
-  ['livediagram/apps/cli/src/auth/credentials.ts', '@livediagram/api'],
+  ['livediagram/apps/cli/src/commands/export.ts', '@livediagram/api'],
   ['livediagram/docs/specs/015-api/cli.md', '@livediagram/cli'],
   ['liveworkspace/apps/accounts/migrations/0099_new.sql', '@liveworkspace/migrate'],
   ['liveworkspace/apps/help/app/about/page.mdx', '@liveworkspace/marketing-site'],

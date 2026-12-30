@@ -12,7 +12,7 @@ import {
   shareSignInAskedOf,
 } from '@liveworkspace/index-app';
 import { communityService } from '../community-service';
-import { capStoredName } from '../names';
+import { capStoredName } from '@liveworkspace/api-kit/stored-name';
 import { planRoom } from '../plan-client';
 import { json, noContent } from '../responses';
 import { purgeAtHeaders } from '@liveplanner/api-schema';

@@ -72,7 +72,25 @@
     "./unfurl-fetch": "./src/unfurl-fetch.ts",
     "./snapshot-image-refs": "./src/snapshot-image-refs.ts",
     "./version-image-refs": "./src/version-image-refs.ts",
-    "./room/automations/*": "./src/room/automations/*.ts"
+    "./room/automations/*": "./src/room/automations/*.ts",
+    "./stored-name": "./src/stored-name.ts",
+    "./person-tag": "./src/person-tag.ts",
+    "./changeset-id": "./src/changeset-id.ts",
+    "./changeset-log": "./src/changeset-log.ts",
+    "./server-release": "./src/server-release.ts",
+    "./events-route": "./src/events-route.ts",
+    "./unfurl-route": "./src/unfurl-route.ts",
+    "./team-invites": "./src/team-invites.ts",
+    "./testing/service-bindings-suite": "./src/testing/service-bindings-suite.ts",
+    "./testing/room-suites": "./src/testing/room-suites.ts",
+    "./testing/archive-routes-suite": "./src/testing/archive-routes-suite.ts",
+    "./testing/scoped-images-suite": "./src/testing/scoped-images-suite.ts",
+    "./testing/closed-account-suite": "./src/testing/closed-account-suite.ts",
+    "./testing/request-failure-suite": "./src/testing/request-failure-suite.ts",
+    "./testing/events-suite": "./src/testing/events-suite.ts",
+    "./catalogues-route": "./src/catalogues-route.ts",
+    "./icon-search-route": "./src/icon-search-route.ts",
+    "./testing/catalogues-suite": "./src/testing/catalogues-suite.ts"
   },
   "scripts": {
     "lint": "oxlint",
@@ -84,10 +102,12 @@
   "dependencies": {
     "@liveworkspace/api-schema": "workspace:*",
     "@liveworkspace/auth-client": "workspace:*",
+    "@liveworkspace/icons": "workspace:*",
     "@liveworkspace/media": "workspace:*",
     "@liveworkspace/model-core": "workspace:*",
     "@liveworkspace/sites": "workspace:*",
-    "@liveworkspace/subscription": "workspace:*"
+    "@liveworkspace/subscription": "workspace:*",
+    "@liveworkspace/telemetry": "workspace:*"
   },
   "devDependencies": {
     "@cloudflare/workers-types": "^5.20261217.1",

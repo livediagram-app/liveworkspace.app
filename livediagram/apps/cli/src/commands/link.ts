@@ -19,8 +19,8 @@ import {
   type VerbContext,
 } from '@livediagram/agent-verbs';
 import type { ConfigFile } from '@liveworkspace/cli-kit/config-file';
-import type { Profile } from '../config/profiles';
-import { debugLog } from '../debug';
+import type { Profile } from '@liveworkspace/cli-kit/profiles';
+import { debugLog } from '@liveworkspace/cli-kit/debug';
 import type { CliIo } from '../io';
 import { CliError } from '../output/cli-error';
 import { EXIT } from '@liveworkspace/cli-kit/exit-codes';
@@ -34,6 +34,7 @@ import { linkStateDir } from '../link/local-state';
 import { readRemoteFacts } from '../link/remote';
 import { actionLine } from '../link/sync-lines';
 import { surveyLink } from '../link/sync-survey';
+import { PRODUCT } from '../product';
 
 type LinkInitInput = { folder?: string; doc?: string[]; level?: MirrorLevel; images?: boolean };
 
@@ -76,7 +77,7 @@ export async function linksFor(
 
 const syncContext = (io: CliIo, ctx: VerbContext): VerbContext => ({
   ...ctx,
-  log: debugLog(io, 'sync'),
+  log: debugLog(io, PRODUCT, 'sync'),
 });
 
 // A folder by its full id, an id prefix, or its name ignoring case (RL26), as every command names one.
@@ -109,7 +110,7 @@ export async function linkInit(
   ctx: VerbContext,
   input: LinkInitInput,
 ): Promise<{ path: string }> {
-  const log = debugLog(io, 'link');
+  const log = debugLog(io, PRODUCT, 'link');
   const path = posix.join(io.cwd, LINK_FILE_NAME);
   if ((await io.files.read(path)) !== null)
     throw new CliError({

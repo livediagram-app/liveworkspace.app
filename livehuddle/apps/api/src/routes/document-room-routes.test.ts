@@ -21,7 +21,7 @@ import { ITEM_GRANT_HEADER, sealRoomTicket } from '@liveworkspace/index-app';
 import { adderKeyFor } from '../adder-key';
 import { makeTestRouteContext } from './test-route-context';
 import { handleDocumentRoomRoutes } from './document-room-routes';
-import { personTagFor } from '../person-tag';
+import { personTagFor } from '@liveworkspace/api-kit/person-tag';
 import { getParticipant } from '../liveworkspace/profiles';
 
 // The profiles liveworkspace keeps (docs/specs/014-identity/auth-and-guest-access.md "Presence names"), by owner id.

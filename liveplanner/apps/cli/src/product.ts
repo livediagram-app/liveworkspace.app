@@ -4,4 +4,9 @@
 
 import { suiteProduct, type CliProduct } from '@liveworkspace/cli-kit/product';
 
-export const PRODUCT: CliProduct = suiteProduct('liveplanner', 'LIVEPLANNER');
+export const PRODUCT: CliProduct = suiteProduct(
+  'liveplanner',
+  'LIVEPLANNER',
+  // Where a person asks for help with it: its own contact page.
+  'https://www.liveplanner.app/help/contact/',
+);

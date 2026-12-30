@@ -21,11 +21,11 @@ import { getChangeset, getChangesetPart, getDocument, listChangesets } from '../
 import { getParticipant } from '../liveworkspace/profiles';
 import type { ChangesetRecord } from '../db';
 import { json, notFound } from '../responses';
-import { personTagFor } from '../person-tag';
+import { personTagFor } from '@liveworkspace/api-kit/person-tag';
 import { refreshAgentPresence } from '../room-client';
 import { agentPresenceStamps } from '@liveworkspace/api-kit/agent-presence-stamps';
 import { frontDoorOf } from '../changesets/front-door';
-import { engineLog } from '../changesets/log';
+import { engineLog } from '@liveworkspace/api-kit/changeset-log';
 import { parseChangesetRequest } from '../changesets/request';
 import { revertChangeset, tabBeforeChangeset } from '../changesets/revert';
 import { tabForReader } from './tab-for-reader';

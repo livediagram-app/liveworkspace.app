@@ -16,7 +16,7 @@ import {
   forgetPutAwayGrant,
   itemAgentOf,
 } from '@liveworkspace/index-app';
-import { capStoredName } from '../names';
+import { capStoredName } from '@liveworkspace/api-kit/stored-name';
 import {
   INDEX_GRANT_HEADER,
   indexIntentOf,

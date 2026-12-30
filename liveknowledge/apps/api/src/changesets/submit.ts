@@ -21,8 +21,8 @@ import {
 } from '@liveknowledge/edit-operations';
 import { rewriteCommentAuthors } from '../comments';
 import { lastChangesetRev } from '../db';
-import { capStoredName } from '../names';
-import { personTagFor } from '../person-tag';
+import { capStoredName } from '@liveworkspace/api-kit/stored-name';
+import { personTagFor } from '@liveworkspace/api-kit/person-tag';
 import {
   readRoomSelections,
   relayPages,
@@ -35,7 +35,7 @@ import { checkBase, type BaseOutcome } from './plans';
 import type { FrontDoor } from './front-door';
 import { heldTargets } from '@liveworkspace/api-kit/changeset-plans';
 import { lintResult } from './lint';
-import { changesetLog, engineLog } from './log';
+import { changesetLog, engineLog } from '@liveworkspace/api-kit/changeset-log';
 import { engineRefusal, type ParsedChangeset } from './request';
 import { scopedPictureRefusal } from './scoped-pictures';
 import { readStoredTab, withRev, type StoredTab } from './stored-tab';
