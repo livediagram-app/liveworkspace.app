@@ -1,9 +1,8 @@
 import type { ReactElement } from 'react';
-import type { TemplateKind } from '@livehuddle/templates';
-import { pv } from '@liveworkspace/template-previews/motion';
+import { pv } from '../motion';
 
-// Group 17: Workshop mode's blank (docs/specs/007-editor/templates-by-mode.md "Five blanks").
-// Static SVG preview tiles, one branch per TemplateKind; TemplatePreview chains the groups with ??.
+// The Blank Space (livehuddle/docs/specs/007-editor/templates-by-mode.md "Five blanks").
+// A static SVG preview tile.
 
 const FRAME = 'rgb(148 163 184)';
 const STICKY = 'rgb(254 240 138)';
@@ -11,12 +10,12 @@ const STICKY_EDGE = 'rgb(234 179 8)';
 const TIMER = 'rgb(14 165 233)';
 const PAD_LIGHT = 'rgb(34 211 238)';
 
-export function templatePreviewGroup17(kind: TemplateKind): ReactElement | null {
+export function blankSpacePreview(kind: string): ReactElement | null {
   switch (kind) {
     case 'blank-session':
       // Blank Space: an empty canvas framed like the other blanks, a timer ring at the top right,
       // two sticky notes waiting for the room, and the Avatar Pad people arrive on below the middle
-      // (docs/specs/009-elements/avatar-pad.md "Every Space and blank tab has one"). Hover story: the timer runs down.
+      // (livehuddle/docs/specs/009-elements/avatar-pad.md "Every Space and blank tab has one"). Hover story: the timer runs down.
       return (
         <svg width="72" height="40" viewBox="0 0 80 44" aria-hidden>
           <rect

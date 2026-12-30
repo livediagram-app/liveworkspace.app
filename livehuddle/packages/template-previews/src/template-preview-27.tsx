@@ -1,8 +1,19 @@
 import type { ReactElement } from 'react';
 import type { TemplateKind } from '@livehuddle/templates';
-import { Plant, WALL } from './template-preview-23';
-import { Arrival, Bar, RUG, Stools, WOOD } from './template-preview-24';
-import { Blocks, Rooms, site, type Rect, type Site } from './template-preview-25';
+import {
+  Arrival,
+  Bar,
+  Blocks,
+  Plant,
+  type Rect,
+  Rooms,
+  RUG,
+  type Site,
+  site,
+  Stools,
+  WALL,
+  WOOD,
+} from '@liveworkspace/template-previews/space-parts';
 
 // Group 27: the Games Rooms, the Homes and the Music Hall (docs/specs/012-collaboration/virtual-office-template.md
 // "Games Rooms", "Homes", "Venues", Work Tracker #641). Drawn as groups 25 and 26 draw their sites, in the template's

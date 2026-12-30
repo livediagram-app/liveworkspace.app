@@ -1,18 +1,9 @@
-import { FURNITURE, Room, WALL } from './template-preview-23';
-import {
-  PATH,
-  DECK,
-  POOL,
-  STAGE_FRONT,
-  STAGE_TOP,
-  TARMAC,
-  VELVET,
-  WOOD,
-} from './template-preview-24';
+import { FURNITURE, Room, WALL } from './office-rooms';
+import { PATH, DECK, POOL, STAGE_FRONT, STAGE_TOP, TARMAC, VELVET, WOOD } from './lounge-rooms';
 
 // The site pieces the hand-drawn Spaces' groups share (the fenced lawn, a site scaled onto the 80 x 50 tile, rooms
-// with their doorways, water and roads). The Campus Spaces it once drew are group 33's now, drawn from their builders'
-// plans (template-preview-33.tsx).
+// with their doorways, water and roads). The Campus Spaces it once drew are drawn from their builders'
+// plans in livehuddle's own previews (template-preview-33.tsx).
 
 export type Side = 'top' | 'bottom' | 'left' | 'right';
 export type Rect = readonly [x: number, y: number, w: number, h: number];
@@ -57,7 +48,7 @@ export const Stage = ({ s, at: [x, y, w, h] }: { s: Site; at: Rect }) => (
   </>
 );
 
-// Stage Curtains over a stage (docs/specs/009-elements/venue-pieces.md): a pelmet along its back and a drape either
+// Stage Curtains over a stage (livehuddle/docs/specs/009-elements/venue-pieces.md): a pelmet along its back and a drape either
 // side, open in the middle.
 export const Curtains = ({
   s,
@@ -166,3 +157,23 @@ export const Water = ({ s, at: [x, y, w, h] }: { s: Site; at: Rect }) => (
     strokeWidth="0.3"
   />
 );
+
+// A building's floor: its colour, inside an outline open at the entrance in the bottom wall.
+export function Floor({ s, fill, door }: { s: Site; fill: string; door?: number }) {
+  const [l, t, r, b] = [s.X(0), s.Y(0), s.X(s.width), s.Y(s.height)];
+  return (
+    <>
+      <rect x={l} y={t} width={r - l} height={b - t} rx="1" fill={fill} />
+      <path
+        d={
+          door === undefined
+            ? `M${l} ${t}H${r}V${b}H${l}Z`
+            : `M${s.X(door - 72)} ${b}H${l}V${t}H${r}V${b}H${s.X(door + 72)}`
+        }
+        fill="none"
+        stroke={WALL}
+        strokeWidth="0.5"
+      />
+    </>
+  );
+}
