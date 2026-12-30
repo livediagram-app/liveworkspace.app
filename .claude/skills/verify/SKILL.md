@@ -86,6 +86,8 @@ clients sit beside it. Ask before editing a `.dev.vars` you didn't make.
 - Drive it from a Sonnet subagent (`model: "sonnet"`), not inline in an Opus session: each browser step resends the
   whole context, so the driving loop costs several times more on Opus. The caller judges the shots it returns.
 - Sign in with local accounts only (codes from the accounts Worker's output), never a production session.
+- A browser opened on a live site that isn't driven by Playwright adds `LiveworkspaceBot/1.0` to its user agent, so
+  telemetry counts it as a bot (liveworkspace/docs/specs/008-telemetry/telemetry.md "Likely real and likely bots").
 - Create a document through the real user path: `http://localhost:<router>/new`, a two-step wizard
   (Template, then Theme, then Create). It lands on the document's page with `#t=<tabId>`.
 - The wizard modal REFLOWS between renders, so coordinate clicks misfire. Take a `page.snapshot()` and click by its
