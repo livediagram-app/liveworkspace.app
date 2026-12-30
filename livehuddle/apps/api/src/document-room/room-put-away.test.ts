@@ -55,3 +55,15 @@ describe('a grant from before the Space was put away', () => {
     expect(await w.room.takeGrantStanding({ iatMs: signedAt })).toBeNull();
   });
 });
+
+// Work Tracker 2093: every other app owes the index its Inbox rows again; a Space has no comments, actions or Inbox.
+describe('a Space back from Archived', () => {
+  it('owes the index no tab', async () => {
+    const w = roomWorld();
+    await w.create();
+    w.db.exec('DELETE FROM outbox');
+    await w.room.takeStanding(DOC, { archived: true, trashed: false, at: 1_000 });
+    await w.room.takeStanding(DOC, { archived: false, trashed: false, at: 2_000 });
+    expect(w.rows('SELECT kind FROM outbox')).toEqual([]);
+  });
+});
