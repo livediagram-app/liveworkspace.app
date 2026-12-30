@@ -2,12 +2,12 @@
 // read with smol-toml (RL1), then checked key by key. Unknown keys are refused by name at every level the spec
 // names, so a typo never silently does nothing; `[hooks]` and `[[sources]]` are checked and left unread (RL2).
 
-import { posix } from 'node:path';
 import { MIRROR_LEVELS } from '@livediagram/agent-verbs';
 import { parse, type TomlError } from 'smol-toml';
 import { didYouMean } from '@liveworkspace/cli-kit/did-you-mean';
-import { CliError } from '../output/cli-error';
+import { CliError } from '@liveworkspace/cli-kit/cli-error';
 import { EXIT, type ExitCode } from '@liveworkspace/cli-kit/exit-codes';
+import { dirname, tidyPath } from './posix';
 import { LINK_ID_MAX, MIRROR_DEFAULT_DIR, MIRROR_DEFAULT_LEVEL } from './constants';
 
 export type MirrorLevel = (typeof MIRROR_LEVELS)[number];
@@ -22,7 +22,8 @@ export type LinkFile = {
   covers: { folder: string | null; documents: string[] };
   // dir: normalised, POSIX separators, relative to root.
   // images: save the documents' images beside their mirror files.
-  mirror: { level: MirrorLevel; dir: string; images: boolean };
+  // inCharge: with the GitHub App connected, the documents are kept in the repository (github-diagrams.md).
+  mirror: { level: MirrorLevel; dir: string; images: boolean; inCharge: boolean };
   // Validated; read by the git slice.
   hooks: { block: boolean };
   // [[sources]], owned by diagram-sources; unread in this slice.
@@ -32,7 +33,7 @@ export type LinkFile = {
 const KEYS: Record<string, readonly string[]> = {
   '': ['host', 'covers', 'mirror', 'hooks', 'sources'],
   covers: ['folder', 'documents'],
-  mirror: ['level', 'dir', 'images'],
+  mirror: ['level', 'dir', 'images', 'in_charge'],
   hooks: ['block'],
 };
 
@@ -166,14 +167,13 @@ function coversOf(table: Table, path: string): LinkFile['covers'] {
 // `dir` normalised to POSIX segments; `.` is the link root itself; `..`, absolute and empty are refused (RL3).
 function dirOf(value: string, root: string, path: string): string {
   const slashed = value.replace(/\\/g, '/');
-  const normalised = posix.normalize(slashed).replace(/(.)\/+$/, '$1');
-  if (slashed.trim() === '' || posix.isAbsolute(normalised) || slashed.split('/').includes('..'))
+  if (slashed.trim() === '' || slashed.startsWith('/') || slashed.split('/').includes('..'))
     throw refuse(
       EXIT.rejected,
       'invalid_dir',
       `${path}: mirror.dir must stay inside ${root}, not "${value}"`,
     );
-  return normalised;
+  return tidyPath(slashed);
 }
 
 function mirrorOf(table: Table, root: string, path: string): LinkFile['mirror'] {
@@ -198,10 +198,21 @@ function mirrorOf(table: Table, root: string, path: string): LinkFile['mirror'] 
       `${path}: mirror.images saves images beside mirror files, which level "${level ?? MIRROR_DEFAULT_LEVEL}" does not write`,
       'set level = "files", or remove images',
     );
+  const inCharge = table.in_charge;
+  if (inCharge !== undefined && typeof inCharge !== 'boolean')
+    throw wrongType(path, 'mirror.in_charge', 'a boolean');
+  if (inCharge && level !== 'files')
+    throw refuse(
+      EXIT.rejected,
+      'in_charge_needs_files',
+      `${path}: mirror.in_charge keeps the diagrams in their mirror files, which level "${level ?? MIRROR_DEFAULT_LEVEL}" does not write`,
+      'set level = "files", or remove in_charge',
+    );
   return {
     level: (level ?? MIRROR_DEFAULT_LEVEL) as MirrorLevel,
     dir: dir === undefined ? MIRROR_DEFAULT_DIR : dirOf(dir, root, path),
     images: images ?? false,
+    inCharge: inCharge ?? false,
   };
 }
 
@@ -213,7 +224,7 @@ export function parseLinkFile(text: string, path: string): LinkFile {
     throw syntaxError(err as TomlError, path);
   }
   checkKeys(raw, '', path);
-  const root = posix.dirname(path);
+  const root = dirname(path);
   const host = stringAt(raw, 'host', 'host', path);
   const covers = tableAt(raw, 'covers', path);
   const mirror = tableAt(raw, 'mirror', path);

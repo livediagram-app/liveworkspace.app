@@ -2,6 +2,7 @@
 // the verb's input, the profile and credential, the host's capabilities, the handler, and what it prints. The
 // exit code is one of eight; stdout carries data only.
 
+import type { LinkFile } from '@livediagram/repository-link';
 import { signInHint } from '@liveworkspace/cli-kit/credentials';
 import { PRODUCT } from './product';
 import { graphLint, renderSkill, type Verb, type VerbContext } from '@livediagram/agent-verbs';
@@ -36,7 +37,6 @@ import { EXIT, exitCodeForStatus, type ExitCode } from '@liveworkspace/cli-kit/e
 import { failureOf } from './output/failure-of';
 import { render } from './output/print';
 import { bytesReader, bytesWriter, inputReader } from '@liveworkspace/cli-kit/input';
-import type { LinkFile } from './link/link-file';
 import { fileReadCopies } from './sync/read-copies';
 import { reportApiFailure, sendCliUsed, setTelemetry, type TelemetrySink } from './telemetry';
 import { transport } from './transport';

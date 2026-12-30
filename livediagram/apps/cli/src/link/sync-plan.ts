@@ -3,12 +3,15 @@
 // file, documents in index order (RL41), then the files that name no readable document, by path. Pure. A document
 // with no answer this pass (a pass narrowed to another) gets no action.
 
+import {
+  type MirrorFile,
+  type MirrorLevel,
+  mirrorPathCandidates,
+  mirrorPathFor,
+} from '@livediagram/repository-link';
 import type { OverviewView } from '@livediagram/api-schema';
 import type { Coverage } from './coverage';
 import { isCovered } from './coverage';
-import type { MirrorLevel } from './link-file';
-import type { MirrorFile } from './mirror-file';
-import { mirrorPathCandidates, mirrorPathFor } from './mirror-paths';
 import type { ScannedFile } from './mirror-scan';
 import { recordedStateOf, type RecordedDocument } from './recorded-state';
 import { remoteTabsOf, type RemoteFact } from './remote';

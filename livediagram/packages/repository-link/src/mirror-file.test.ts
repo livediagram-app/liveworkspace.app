@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { parseDocumentEnvelope } from '@livediagram/document';
-import { parsePullFile } from '../sync/pull-file';
+import { parsePullFile } from './pull-file';
 import { hasConflictMarkers, mirrorFileText, type MirrorFile } from './mirror-file';
 
 // The mirror file (docs/specs/027-repositories/blueprints/repository-link.md "The mirror file"): the pull file with

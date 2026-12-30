@@ -3,7 +3,7 @@
 // sorted at every depth (RL31) and each tab's elements print one a line, so a change to one element is a one-line
 // diff and `rg` lands on the element's line.
 
-import type { PullFile, PullSync } from '../sync/pull-file';
+import type { PullFile, PullSync } from './pull-file';
 import { canonicalJson } from '@livediagram/document';
 import { isRecord } from '@livediagram/document';
 

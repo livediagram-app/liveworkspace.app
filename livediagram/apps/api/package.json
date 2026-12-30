@@ -23,6 +23,7 @@
     "@livediagram/document-views": "workspace:*",
     "@livediagram/edit-operations": "workspace:*",
     "@livediagram/templates": "workspace:*",
+    "@livediagram/repository-link": "workspace:*",
     "@liveworkspace/ai": "workspace:*",
     "@liveworkspace/api-kit": "workspace:*",
     "@liveworkspace/api-schema": "workspace:*",

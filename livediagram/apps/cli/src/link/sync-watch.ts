@@ -4,6 +4,12 @@
 // passes run one at a time, merged per document. Coverage is read again every SYNC_WATCH_COVERAGE_MS (RL21). One
 // line per pass (RL25); Ctrl-C ends it, exit 0. The lock is held per pass, never between passes (RL19).
 
+import {
+  type LinkFile,
+  PULL_FILE_SUFFIX,
+  parsePullFile,
+  sha256,
+} from '@livediagram/repository-link';
 import { posix } from 'node:path';
 import type { VerbContext } from '@livediagram/agent-verbs';
 import { WAIT_SETTLE_MS } from '../commands/wait';
@@ -14,10 +20,8 @@ import { EXIT, type ExitCode } from '@liveworkspace/cli-kit/exit-codes';
 import { failureOf } from '../output/failure-of';
 import { classifyRoomOp } from '../room/room-events';
 import { openRoomStream, type RoomStream } from '../room/room-stream';
-import { parsePullFile, PULL_FILE_SUFFIX, sha256 } from '../sync/pull-file';
 import { SYNC_LOCAL_SETTLE_MS, SYNC_WATCH_COVERAGE_MS } from './constants';
 import { readCoverage, type Coverage } from './coverage';
-import type { LinkFile } from './link-file';
 import { runSyncPass, type PassResult } from './sync-run';
 
 type WatchOptions = {

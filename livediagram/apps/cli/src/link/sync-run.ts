@@ -4,6 +4,17 @@
 // coverage read or the credential stops the pass before anything is written. `--dry-run` takes no lock and writes
 // nothing, the local sync state included (RL13).
 
+import {
+  INDEX_FILE_NAME,
+  type LinkFile,
+  type MirrorFile,
+  type SavedImages,
+  indexFileText,
+  mirrorFileText,
+  outlineFileText,
+  outlinePathOf,
+  sha256,
+} from '@livediagram/repository-link';
 import { posix } from 'node:path';
 import type { VerbContext } from '@livediagram/agent-verbs';
 import { ApiError } from '@liveworkspace/api-client';
@@ -12,11 +23,8 @@ import { readDocumentSnapshot } from '../commands/snapshot';
 import type { CliIo } from '../io';
 import { EXIT, type ExitCode } from '@liveworkspace/cli-kit/exit-codes';
 import { failureOf } from '../output/failure-of';
-import { INDEX_FILE_NAME } from './constants';
 import type { Coverage } from './coverage';
 import { indexEntriesOf, type MirrorHeld } from './index-entries';
-import { indexFileText } from './index-file';
-import type { LinkFile } from './link-file';
 import { acquireLinkLock } from './lock';
 import {
   linkStateDir,
@@ -25,17 +33,13 @@ import {
   writeLinkState,
   type LinkState,
 } from './local-state';
-import { mirrorFileText, type MirrorFile } from './mirror-file';
-import { outlinePathOf } from './mirror-paths';
 import type { ScannedFile } from './mirror-scan';
 import { GENERATED_LINE_START, mirrorTree, type MirrorTree } from './mirror-tree';
-import { outlineFileText } from './outline-file';
 import { remoteTabsOf, type RemoteFact } from './remote';
 import { actionLine, totalsLine, type Totals } from './sync-lines';
 import type { PlanInput, SyncAction } from './sync-plan';
 import { surveyLink } from './sync-survey';
 import { didAnything, imageFilesOf, imagesDue, saveImages, type ImagesDone } from './sync-images';
-import { sha256, type SavedImages } from '../sync/pull-file';
 
 type PassOptions = {
   io: CliIo;

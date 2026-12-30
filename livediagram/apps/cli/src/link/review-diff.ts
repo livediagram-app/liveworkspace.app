@@ -2,8 +2,8 @@
 // 4): the files read at the merge base and at head, paired by document id (RL45), into each document's changed tabs
 // and, per tab, the elements added, changed and removed. Pure.
 
+import type { PullFile } from '@livediagram/repository-link';
 import { canonicalJson, type Tab } from '@livediagram/document';
-import type { PullFile } from '../sync/pull-file';
 
 export type ReviewFile = { path: string; file: PullFile };
 export type SkippedFile = { path: string; reason: string };

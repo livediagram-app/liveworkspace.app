@@ -4,12 +4,16 @@
 // file (RL9). Every path written or removed is remembered for `--watch` (RL23). Paths are relative to the mirror
 // directory.
 
+import {
+  IMAGE_FILE_NAME,
+  type LinkFile,
+  imagesDirOf,
+  outlinePathOf,
+  sha256,
+} from '@livediagram/repository-link';
 import { posix } from 'node:path';
 import type { CliIo } from '../io';
-import { IMAGE_FILE_NAME, sha256 } from '../sync/pull-file';
 import { gitMove } from './git';
-import type { LinkFile } from './link-file';
-import { imagesDirOf, outlinePathOf } from './mirror-paths';
 import { CliError } from '../output/cli-error';
 import { EXIT } from '@liveworkspace/cli-kit/exit-codes';
 

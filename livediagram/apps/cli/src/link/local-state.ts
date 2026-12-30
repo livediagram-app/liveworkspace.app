@@ -3,12 +3,12 @@
 // (each worktree its own), elsewhere at `<cache>/links/<link id>/`; directories 0700, files 0600 (RL8). It holds
 // what each document was at its last sync here (RL44), the lock, and the latest reports.
 
+import type { LinkFile } from '@livediagram/repository-link';
 import { posix } from 'node:path';
 import { cacheDir } from '../config/paths';
 import type { CliIo } from '../io';
 import { LINK_ID_HEX, SYNC_REPORTS_KEPT } from './constants';
 import { gitDirOf } from './git';
-import type { LinkFile } from './link-file';
 import type { RecordedDocument } from './recorded-state';
 import { isRecord } from '@livediagram/document';
 import { sha256Hex } from '@livediagram/api-schema';

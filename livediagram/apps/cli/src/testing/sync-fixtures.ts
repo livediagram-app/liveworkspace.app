@@ -1,13 +1,12 @@
 // Building blocks for the sync planner's suites: a document's overview and envelope as the api answers them, a
 // tracked mirror file of it, and coverage.
 
+import { type MirrorFile, tabHashes } from '@livediagram/repository-link';
 import type { OverviewView } from '@livediagram/api-schema';
 import type { Tab } from '@livediagram/document';
 import type { Coverage, CoveredDocument } from '../link/coverage';
-import type { MirrorFile } from '../link/mirror-file';
 import type { ScannedFile, TabHashes } from '../link/mirror-scan';
 import type { RemoteFact } from '../link/remote';
-import { tabHashes } from '../sync/pull-file';
 
 export type FixtureDoc = {
   id: string;

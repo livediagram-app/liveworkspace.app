@@ -3,8 +3,8 @@
 // another document's file holds takes the short id, then the whole id (CLI27, CLI85). Paths are relative to the
 // mirror directory, with POSIX separators.
 
-import { posix } from 'node:path';
-import { fileSlug, idSlug, PULL_FILE_SUFFIX } from '../sync/pull-file';
+import { tidyPath } from './posix';
+import { fileSlug, idSlug, PULL_FILE_SUFFIX } from './pull-file';
 
 type FolderNode = { id: string; name: string; parentId: string | null };
 
@@ -33,7 +33,9 @@ export function mirrorPathCandidates(
   // The whole id is the server's: kept to name-safe characters, so an id holding `/` or `..` never leaves the folder.
   const whole = document.id.replace(/[^A-Za-z0-9_-]/g, '-');
   const candidates = [slug, `${slug}-${idSlug(document.id)}`, `${slug}-${whole}`];
-  return candidates.map((name) => posix.join(...folderPath, `${name}${PULL_FILE_SUFFIX}`));
+  return candidates.map((name) =>
+    tidyPath([...folderPath, `${name}${PULL_FILE_SUFFIX}`].join('/')),
+  );
 }
 
 export function mirrorPathFor(

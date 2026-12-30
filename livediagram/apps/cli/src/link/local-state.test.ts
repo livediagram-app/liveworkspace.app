@@ -1,7 +1,7 @@
+import { parseLinkFile } from '@livediagram/repository-link';
 import { describe, expect, it } from 'vitest';
 import { fakeIo } from '../testing/fake-io';
 import { SYNC_REPORTS_KEPT } from './constants';
-import { parseLinkFile } from './link-file';
 import {
   linkIdOf,
   linkStateDir,

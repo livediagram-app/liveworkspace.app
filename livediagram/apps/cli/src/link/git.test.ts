@@ -1,3 +1,4 @@
+import { parseLinkFile } from '@livediagram/repository-link';
 import { spawnSync } from 'node:child_process';
 import {
   mkdtempSync,
@@ -15,7 +16,6 @@ import { withoutGitRepoEnv } from '@liveworkspace/cli-kit/git-env';
 import { nodeIo } from '../node-io';
 import { gitDirOf, gitMove, gitRemote } from './git';
 import { linkStateDir } from './local-state';
-import { parseLinkFile } from './link-file';
 
 // The git a sync asks, against a real git in a temporary directory (docs/specs/027-repositories/blueprints/
 // repository-link.md "Testing"); skipped where git is absent.

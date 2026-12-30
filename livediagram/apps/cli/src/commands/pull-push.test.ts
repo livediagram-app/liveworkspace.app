@@ -1,9 +1,8 @@
+import { type PullFile, mirrorFileText, parsePullFile } from '@livediagram/repository-link';
 import { describe, expect, it } from 'vitest';
 import type { ChangesetRequest } from '@livediagram/api-schema';
 import type { ShapeElement } from '@livediagram/document';
 import { run } from '../main';
-import { mirrorFileText } from '../link/mirror-file';
-import { parsePullFile, type PullFile } from '../sync/pull-file';
 import { fakeIo, NOW, TOKEN, type FakeIo, type Route } from '../testing/fake-io';
 
 // `pull` and `push` through the whole command (docs/specs/015-api/blueprints/cli.md "Pull and push", CLI27, CLI28,

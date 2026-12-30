@@ -1,3 +1,4 @@
+import { type PullFile, pullFileText } from '@livediagram/repository-link';
 import { describe, expect, it } from 'vitest';
 import {
   DOCUMENT_ENVELOPE_KIND,
@@ -6,7 +7,6 @@ import {
   type Tab,
 } from '@livediagram/document';
 import { run } from '../main';
-import { pullFileText, type PullFile } from '../sync/pull-file';
 import { fakeIo, NOW, TOKEN, type FakeIo, type Route } from '../testing/fake-io';
 import { EXPORT_RATE_RETRY_MS } from './export';
 

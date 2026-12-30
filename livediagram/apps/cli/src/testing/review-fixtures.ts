@@ -1,9 +1,8 @@
 // The `link review` suites' mirror files (docs/specs/027-repositories/blueprints/link-review.md "Testing"): boxes,
 // arrows and tabs, written as a sync writes them.
 
+import { type PullFile, type SavedImages, mirrorFileText } from '@livediagram/repository-link';
 import type { Element, Tab } from '@livediagram/document';
-import { mirrorFileText } from '../link/mirror-file';
-import type { PullFile, SavedImages } from '../sync/pull-file';
 
 export const box = (id: string, label: string, x: number, extra: object = {}): Element => ({
   id,

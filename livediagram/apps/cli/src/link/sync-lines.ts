@@ -1,7 +1,7 @@
 // What a pass prints, one line per action (docs/specs/027-repositories/blueprints/repository-link.md "Output
 // lines", final copy), then the totals. A document in step prints nothing of its own; it counts in the totals.
 
-import type { MirrorLevel } from './link-file';
+import type { MirrorLevel } from '@livediagram/repository-link';
 import type { SyncAction, TabMove } from './sync-plan';
 import { imagesText } from './sync-images';
 import { plural } from '@livediagram/document';

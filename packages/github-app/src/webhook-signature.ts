@@ -25,7 +25,9 @@ export async function hmacHex(secret: string, body: Uint8Array): Promise<string>
     false,
     ['sign'],
   );
-  const mac = new Uint8Array(await crypto.subtle.sign('HMAC', key, body as Uint8Array<ArrayBuffer>));
+  const mac = new Uint8Array(
+    await crypto.subtle.sign('HMAC', key, body as Uint8Array<ArrayBuffer>),
+  );
   return Array.from(mac, (b) => b.toString(16).padStart(2, '0')).join('');
 }
 

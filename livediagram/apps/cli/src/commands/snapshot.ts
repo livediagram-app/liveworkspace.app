@@ -2,12 +2,12 @@
 // blueprint "One sync pass" step 7): its envelope fields, then every tab's plain read with its ETag revision, in
 // `orderIndex` order, each kept as a read copy (CLI24, RL15) and hashed as written.
 
+import { type PulledTab, tabHashes } from '@livediagram/repository-link';
 import { readPlainTab, type VerbContext } from '@livediagram/agent-verbs';
 import type { DocumentResponse } from '@livediagram/api-schema';
 import type { Tab } from '@livediagram/document';
 import { CliError } from '../output/cli-error';
 import { EXIT } from '@liveworkspace/cli-kit/exit-codes';
-import { tabHashes, type PulledTab } from '../sync/pull-file';
 
 type DocumentSnapshot = {
   document: { id: string; name: string; presentation: string | null };

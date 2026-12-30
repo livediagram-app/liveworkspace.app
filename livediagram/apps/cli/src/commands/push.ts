@@ -4,6 +4,13 @@
 // travel: changed settings and a tab gone from the file are named, never applied. The file's revisions and hashes
 // follow the tabs that landed.
 
+import {
+  type PullFile,
+  mirrorFileText,
+  parsePullFile,
+  pullFileText,
+  tabHashes,
+} from '@livediagram/repository-link';
 import { sameHost } from '@liveworkspace/cli-kit/hosts';
 import { unsentFields } from '@liveworkspace/cli-kit/unsent-fields';
 import {
@@ -15,12 +22,10 @@ import {
 import type { ChangesetResponse, DocumentResponse } from '@livediagram/api-schema';
 import type { Tab } from '@livediagram/document';
 import type { CliIo } from '../io';
-import { mirrorFileText } from '../link/mirror-file';
 import { CliError, formatError } from '../output/cli-error';
 import { PRODUCT } from '../product';
 import { EXIT, type ExitCode } from '@liveworkspace/cli-kit/exit-codes';
 import { failureOf } from '../output/failure-of';
-import { parsePullFile, pullFileText, tabHashes, type PullFile } from '../sync/pull-file';
 
 export type PushInput = { file: string; dryRun?: boolean; summary?: string; waitHeld?: number };
 

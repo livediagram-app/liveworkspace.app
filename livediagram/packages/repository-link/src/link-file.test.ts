@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { CliError, type CliFailure } from '../output/cli-error';
+import { CliError, type CliFailure } from '@liveworkspace/cli-kit/cli-error';
 import { linkFileText, parseLinkFile } from './link-file';
 
 // livediagram.toml (docs/specs/027-repositories/blueprints/repository-link.md "The link file"): every key, its
@@ -28,6 +28,7 @@ describe('parseLinkFile', () => {
       'level = "files"',
       'dir = "./docs\\\\diagrams/"',
       'images = true',
+      'in_charge = true',
       '[hooks]',
       'block = true',
       '[[sources]]',
@@ -39,7 +40,7 @@ describe('parseLinkFile', () => {
       root: '/repo',
       host: 'https://www.example.org',
       covers: { folder: 'fld_8k2m4q', documents: ['doc_3h9x2a', 'doc_7'] },
-      mirror: { level: 'files', dir: 'docs/diagrams', images: true },
+      mirror: { level: 'files', dir: 'docs/diagrams', images: true, inCharge: true },
       hooks: { block: true },
       sources: [{ path: 'docs/arch.excalidraw', anything: 1 }],
     });
@@ -51,7 +52,7 @@ describe('parseLinkFile', () => {
       root: '/repo',
       host: null,
       covers: { folder: null, documents: ['d1'] },
-      mirror: { level: 'index', dir: 'diagrams', images: false },
+      mirror: { level: 'index', dir: 'diagrams', images: false, inCharge: false },
       hooks: { block: false },
       sources: [],
     });
@@ -59,6 +60,7 @@ describe('parseLinkFile', () => {
       level: 'index',
       dir: '.',
       images: false,
+      inCharge: false,
     });
   });
 
@@ -69,6 +71,24 @@ describe('parseLinkFile', () => {
       message: `${PATH} line 2, column 10: invalid value`,
       hint: 'fix the line; livediagram.toml is TOML',
     });
+  });
+
+  it('refuses in_charge at a level that writes no mirror files, and a value that is not a boolean', () => {
+    for (const [line, level] of [
+      ['', 'index'],
+      ['level = "none"\n', 'none'],
+    ] as const)
+      expect(failureOf(`[covers]\nfolder = "f"\n[mirror]\n${line}in_charge = true\n`)).toEqual({
+        exit: 1,
+        code: 'in_charge_needs_files',
+        message: `${PATH}: mirror.in_charge keeps the diagrams in their mirror files, which level "${level}" does not write`,
+        hint: 'set level = "files", or remove in_charge',
+      });
+    expect(failureOf('[covers]\nfolder = "f"\n[mirror]\nin_charge = "yes"\n').message).toBe(
+      `${PATH}: mirror.in_charge must be a boolean`,
+    );
+    const off = parseLinkFile('[covers]\nfolder = "f"\n[mirror]\nin_charge = false\n', PATH);
+    expect(off.mirror).toMatchObject({ level: 'index', inCharge: false });
   });
 
   it('refuses images at a level that writes no mirror files, naming the fix', () => {
@@ -101,7 +121,7 @@ describe('parseLinkFile', () => {
       exit: 2,
       code: 'unknown_key',
       message: `${PATH}: unknown key "mirror.where"`,
-      hint: 'the keys of [mirror]: level, dir, images',
+      hint: 'the keys of [mirror]: level, dir, images, in_charge',
     });
     expect(failureOf('[covers]\nfolder = "f"\n[hooks]\nblok = true\n')).toMatchObject({
       message: `${PATH}: unknown key "hooks.blok"`,

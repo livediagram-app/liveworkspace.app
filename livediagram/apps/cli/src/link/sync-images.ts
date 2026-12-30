@@ -2,6 +2,7 @@
 // "Images"): each image a document uses read once from the api as the person, named by a hash of its bytes, within
 // the limits, and recorded in the mirror file as the file it is saved as or why it is not.
 
+import type { ImageSkip, MirrorFile, SavedImage, SavedImages } from '@livediagram/repository-link';
 import type { VerbContext } from '@livediagram/agent-verbs';
 import { sha256Hex, tabImageIds } from '@livediagram/api-schema';
 import { plural } from '@livediagram/document';
@@ -9,14 +10,12 @@ import { ApiError } from '@liveworkspace/api-client';
 import { sniffImageType } from '@liveworkspace/api-schema/image-sniff';
 import { EXIT } from '@liveworkspace/cli-kit/exit-codes';
 import { failureOf } from '../output/failure-of';
-import type { ImageSkip, SavedImage, SavedImages } from '../sync/pull-file';
 import {
   IMAGE_FILE_HEX,
   SYNC_IMAGE_MAX_BYTES,
   SYNC_IMAGES_MAX,
   SYNC_IMAGES_TOTAL_BYTES,
 } from './constants';
-import type { MirrorFile } from './mirror-file';
 import type { MirrorTree } from './mirror-tree';
 
 // What a pass did with one document's images, for its line and its exit.
