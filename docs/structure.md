@@ -655,7 +655,10 @@ Each step is its own PR, and both products build and pass their tests after ever
      names neutral: `noteServerFormat`), `lib/editor-timing` (`createEditorTiming`), `lib/offline/offline-ids`
      (`createOfflineIds`), `lib/upload-image` (`createImageUpload`), `lib/import-images/browser`,
      `hooks/persistence/useWorkbenchPairings`, `hooks/ui/useShortcutsEnabled`, `components/tour/ShowMe` and
-     `components/image-search/GalleryImageButton`. livehuddle keeps its floating toolbar (it steers clear of a fresh
+     `components/image-search/GalleryImageButton`. Then the workbench page (`lib/embed`, `hooks/embed`,
+     `components/embed/WorkbenchStatus`): its phases, handshake, renewal, port, session calls, client confinement and
+     the workspace frame's places and navigation, each a factory an editor binds to its own messages and item noun.
+     livehuddle keeps its floating toolbar (it steers clear of a fresh
      duplicate) and its canvas theme context (its themes hold a floor the shared type does not).
 5. **`api-core`** out of the two `apps/api` Workers.
    - First slices, the plumbing every product's api, MCP and CLI had in its own copy, each one copy

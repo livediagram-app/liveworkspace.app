@@ -25,8 +25,8 @@ export {
   getWorkbenchConfinement,
   setWorkbenchConfinement,
   subscribeWorkbenchSessionRefused,
-  WorkbenchConfinedError,
 } from './workbench-confinement';
+export { WorkbenchConfinedError } from '@liveworkspace/workbench/lib/embed/workbench-confinement';
 // Every non-2xx the expectOk* helpers throw, and every fetch that rejects in
 // apiFetch, is reported through here (docs/specs/017-telemetry/telemetry.md 'Error').
 import {

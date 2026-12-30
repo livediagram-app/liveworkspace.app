@@ -1266,7 +1266,18 @@
     "./lib/article/article-carets-store": "./src/lib/article/article-carets-store.ts",
     "./lib/article/article-holds-store": "./src/lib/article/article-holds-store.ts",
     "./lib/article/article-holds": "./src/lib/article/article-holds.ts",
-    "./lib/article/article-peers": "./src/lib/article/article-peers.ts"
+    "./lib/article/article-peers": "./src/lib/article/article-peers.ts",
+    "./lib/embed/workbench-machine": "./src/lib/embed/workbench-machine.ts",
+    "./lib/embed/workbench-port": "./src/lib/embed/workbench-port.ts",
+    "./lib/embed/workbench-address": "./src/lib/embed/workbench-address.ts",
+    "./lib/embed/workbench-confinement": "./src/lib/embed/workbench-confinement.ts",
+    "./lib/embed/workbench-sessions": "./src/lib/embed/workbench-sessions.ts",
+    "./lib/embed/workspace-place": "./src/lib/embed/workspace-place.ts",
+    "./hooks/embed/useWorkbenchHandshake": "./src/hooks/embed/useWorkbenchHandshake.ts",
+    "./hooks/embed/useWorkbenchRenewal": "./src/hooks/embed/useWorkbenchRenewal.ts",
+    "./hooks/embed/useWorkspaceNavigation": "./src/hooks/embed/useWorkspaceNavigation.ts",
+    "./hooks/embed/useWorkspacePlaceMessages": "./src/hooks/embed/useWorkspacePlaceMessages.ts",
+    "./components/embed/WorkbenchStatus": "./src/components/embed/WorkbenchStatus.tsx"
   },
   "scripts": {
     "lint": "oxlint",
