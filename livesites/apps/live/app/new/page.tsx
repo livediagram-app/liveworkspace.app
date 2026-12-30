@@ -28,7 +28,7 @@ import { ensureGuestIdentity } from '@/lib/guest-identity';
 import { ensureGuestToken } from '@/lib/guest-token';
 import { useSignedGuestId } from '@/hooks/persistence/useSignedGuestId';
 import { handTemplatePick } from '@liveworkspace/explorer';
-import { isBlankTemplate, untitledNameForTemplate, type TemplateKind } from '@livesites/templates';
+import { UNTITLED_SITE_NAME, type TemplateKind } from '@livesites/templates';
 import { creationIntentOf } from '@livesites/api-schema';
 import {
   choosePlacementAgainUrl,
@@ -194,22 +194,20 @@ export default function NewSitePage() {
     const offline = isOfflineLocation(settings.saveLocation);
     const { siteId, tabId } = createIdsFor(retrying);
     // A blank asked for (`?blank=1`, `?start=blank`) opens with its start closed (close-start-for-blank.ts).
-    if (startsBlank) closeStartForBlank(tabId, templateKind);
+    if (startsBlank) closeStartForBlank(tabId);
     // A blank in the cloud: the template picked later on its start may move it to that template's default folder
     // (docs/specs/013-workspace/default-folders.md "A template picked after creation").
     // A site template's site is chosen already: no later pick to hand on.
     handTemplatePick(
-      !offline && !siteTemplate && (!templateKind || isBlankTemplate(templateKind))
+      !offline && !siteTemplate
         ? { itemId: siteId, tabId, placementChosen: settings.placementChosen === true }
         : null,
     );
     // A Retry re-runs the create, not the preference write below.
     lastCreateArgs.current = { kind: templateKind, settings, ids: { siteId, tabId } };
-    // Named after its template ("Untitled Diagram"); renamed in the editor.
     // A site template's design is named after its site ("Harbour & Hearth"), as Start a Site names it.
     // A blank kind (`?template=blank-wireframe-phone`) makes the Blank Site, named as any blank is.
-    const siteName =
-      siteTemplate?.name ?? untitledNameForTemplate(startsBlank ? 'blank' : templateKind);
+    const siteName = siteTemplate?.name ?? UNTITLED_SITE_NAME;
     markNameConfirmed();
     // Never create as the 'pending' placeholder: see resolveSelf above.
     const settleIdentity = resolveSelf;
@@ -226,10 +224,9 @@ export default function NewSitePage() {
         debugLog(`[new] background identity failed: ${String(err)}`),
       );
     }
-    // The template's tabs, or one blank tab: its start open unless a blank was asked for, which opens on the Blank
+    // One tab: its start open unless a blank was asked for, which opens on the Blank
     // Site (new-site-content.ts).
-    const { tabs, tab } = await newSiteContent({
-      templateKind,
+    const tab = await newSiteContent({
       themeId,
       tabId,
       ...(startsBlank ? { blankSite: { name: siteName } } : {}),
@@ -239,7 +236,7 @@ export default function NewSitePage() {
       if (offline) {
         // Offline Mode (docs/specs/006-site/offline-mode.md): create the site in IndexedDB only. This
         // also registers its id so every later load / save routes local.
-        await offlineCreateSite({ id: siteId, name: siteName, tabs: tabs ?? [tab] }, Date.now());
+        await offlineCreateSite({ id: siteId, name: siteName, tabs: [tab] }, Date.now());
         // New in Offline: filed in the local folder it was made from (a folder gone by then leaves it at the root).
         if (settings.localFolderId)
           moveThisBrowserItem('livesites', siteId, settings.localFolderId);
@@ -250,7 +247,7 @@ export default function NewSitePage() {
         await apiCreateSite(owner.id, {
           id: siteId,
           name: siteName,
-          tabs: tabs ?? [tab],
+          tabs: [tab],
           // Passed through as given: absent is no choice (a default folder may answer), a null
           // folder the root chosen on purpose (docs/specs/013-workspace/default-folders.md).
           teamId: settings.teamId,

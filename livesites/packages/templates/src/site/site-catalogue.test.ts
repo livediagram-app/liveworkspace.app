@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { TEMPLATES } from '../templates';
+import { TEMPLATE_KINDS } from '../templates';
 import { siteStartOf } from './kind-sites';
 import {
   BLANK_SITE_ID,
@@ -26,8 +26,8 @@ describe('siteTemplateCatalogue', () => {
 
   it('lists no wireframe kind', () => {
     const kinds = new Set(siteTemplateCatalogue().templates.map((t) => t.kind));
-    for (const t of TEMPLATES)
-      if (t.kind !== 'blank') expect(kinds.has(t.kind), t.kind).toBe(false);
+    for (const kind of TEMPLATE_KINDS)
+      if (kind !== 'blank') expect(kinds.has(kind), kind).toBe(false);
   });
 
   it('lists only categories something is in, each one used', () => {
@@ -52,7 +52,7 @@ describe('siteTemplateCatalogue', () => {
     for (const t of siteTemplateCatalogue().templates)
       expect(siteStartOf(t.kind), t.kind).not.toBeNull();
     expect(siteStartOf(BLANK_SITE_ID)).toEqual({ blank: true });
-    for (const t of TEMPLATES) expect(siteStartOf(t.kind), t.kind).not.toBeNull();
+    for (const kind of TEMPLATE_KINDS) expect(siteStartOf(kind), kind).not.toBeNull();
   });
 });
 

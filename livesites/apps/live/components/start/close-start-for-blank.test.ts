@@ -7,16 +7,9 @@ import { closeStartForBlank } from './close-start-for-blank';
 afterEach(() => localStorage.clear());
 
 describe('closeStartForBlank', () => {
-  it('closes the start of a blank', () => {
-    expect(closeStartForBlank('t', 'blank')).toBe(true);
+  it('closes the start of that tab alone', () => {
+    closeStartForBlank('t');
     expect(emptyCardDismissed('t:pages')).toBe(true);
-    expect(closeStartForBlank('u', 'blank-wireframe-phone')).toBe(true);
-    expect(emptyCardDismissed('u:pages')).toBe(true);
-  });
-
-  it('leaves a template and no template alone', () => {
-    expect(closeStartForBlank('t', 'wireframe-website')).toBe(false);
-    expect(closeStartForBlank('t', null)).toBe(false);
-    expect(emptyCardDismissed('t:pages')).toBe(false);
+    expect(emptyCardDismissed('u:pages')).toBe(false);
   });
 });

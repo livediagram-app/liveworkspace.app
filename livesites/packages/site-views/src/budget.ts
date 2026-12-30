@@ -1,6 +1,5 @@
-// Fitting a view to a token budget (docs/specs/024-agents/blueprints/site-views.md "Budgets"):
-// the outline steps down its own ladder (outline.ts); every other view keeps whole lines in order, then
-// says what it left out (VW40).
+// Fitting a view to a token budget (docs/specs/024-agents/blueprints/site-views.md "Budgets"): a view keeps whole
+// lines in order, then says what it left out (VW40).
 import type { Elision, ViewDoor } from '@livesites/api-schema';
 import { CHARS_PER_TOKEN } from './constants';
 import { buildElision, elisionLine, type ElisionArguments } from './elision';
@@ -11,7 +10,7 @@ export function estimateTokens(text: string | number): number {
   return Math.ceil(length / CHARS_PER_TOKEN);
 }
 
-export type Noun = { one: string; many: string };
+type Noun = { one: string; many: string };
 // A line and what it shows; a separator has no noun and is never counted.
 export type ViewLine = { text: string; noun?: Noun };
 type Omission = { noun: string; count: number };
@@ -27,9 +26,8 @@ type FittedLines = {
   fullTokens: number;
 };
 
-// How a view was fitted: the estimate of the whole view, and the step it took to fit (the outline's
-// ladder states, or `lines-dropped`).
-export type ViewFit = { estimate: number; state: string };
+// How a view was fitted: the estimate of the whole view, and the step it took to fit.
+type ViewFit = { estimate: number; state: string };
 export type ViewResult<J> = { text: string; json: J; fit: ViewFit };
 
 export function fitOf(fitted: FittedLines): ViewFit {
@@ -45,24 +43,21 @@ function omissionsOf(counts: ReadonlyMap<Noun, number>): Omission[] {
   );
 }
 
-// The header, as many whole lines as fit, the closing line (a view's totals, such as find's `<n> matches`, always
-// printed), then one elision line when anything is left out.
+// The header, as many whole lines as fit, then one elision line when anything is left out.
 export function fitLines(input: {
   header: string;
   lines: readonly ViewLine[];
   budget?: number;
   door: ViewDoor;
   fixed?: FixedOmission | null;
-  closing?: string;
 }): FittedLines {
-  const { header, lines, budget, door, fixed = null, closing } = input;
-  const closingLength = closing === undefined ? 0 : closing.length + 1;
+  const { header, lines, budget, door, fixed = null } = input;
   const elisionFor = (left: ReadonlyMap<Noun, number>, fullTokens: number): Elision => {
     const dropped = omissionsOf(left);
     const omitted = [...dropped, ...(fixed?.omitted ?? [])];
     if (omitted.length === 0) return null;
     const args = dropped.length > 0 || fixed === null ? { budget: fullTokens } : fixed.args;
-    return buildElision({ omitted }, args, door);
+    return buildElision(omitted, args, door);
   };
   const elisionLength = (elision: Elision) =>
     elision === null ? 0 : elisionLine(elision).length + 1;
@@ -70,15 +65,11 @@ export function fitLines(input: {
     [
       header,
       ...lines.slice(0, kept).map((l) => l.text),
-      ...(closing === undefined ? [] : [closing]),
       ...(elision ? [elisionLine(elision)] : []),
     ].join('\n');
 
   const none = new Map<Noun, number>();
-  const allLines = lines.reduce(
-    (n, line) => n + 1 + line.text.length,
-    header.length + closingLength,
-  );
+  const allLines = lines.reduce((n, line) => n + 1 + line.text.length, header.length);
   const fullTokens = estimateTokens(allLines + elisionLength(elisionFor(none, 0)));
   const whole = elisionFor(none, fullTokens);
   if (budget === undefined || fullTokens <= budget) {
@@ -97,7 +88,7 @@ export function fitLines(input: {
     return counts;
   };
   for (const line of lines) count(left, line.noun, 1);
-  let length = header.length + closingLength;
+  let length = header.length;
   let kept = 0;
   for (const line of lines) {
     const after = count(new Map(left), line.noun, -1);
