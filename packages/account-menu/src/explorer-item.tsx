@@ -1,6 +1,7 @@
 import {
   appOfAnyOrigin,
   appOfSite,
+  EXPLORER_APPS_PARAM,
   EXPLORER_PATH,
   explorerUrl,
   workspaceOriginFor,
@@ -36,6 +37,17 @@ export function explorerItemHrefHere(
   here: Here | null = (globalThis as { location?: Here }).location ?? null,
 ): string {
   return explorerAt(here, id ? `${ITEM_PARAM}=${encodeURIComponent(id)}` : '');
+}
+
+/** The same Explorer from one of the app's own pages (its landing page, help or dashboard; AppAccountMenu): Which apps
+ *  starts on that app (`?apps=<app>`, owner 2026-12-29, Work Tracker 2051), as the header's Explorer link does. An
+ *  editor's menu keeps `explorerHrefHere`, which starts on All Apps. */
+export function explorerLandingHrefHere(
+  here: Here | null = (globalThis as { location?: Here }).location ?? null,
+): string {
+  const site = here ? appOfAnyOrigin(here.origin) : null;
+  const app = site ? appOfSite(site) : null;
+  return explorerAt(here, app ? `${EXPLORER_APPS_PARAM}=${app}` : '');
 }
 
 function explorerAt(here: Here | null, search: string): string {

@@ -3,6 +3,7 @@
 import { useSyncExternalStore } from 'react';
 import { AccountMenu } from './AccountMenu';
 import { appSignInHref, appSignOut, appSignUpHref, pageHere, useAppAccount } from './app-account';
+import { explorerLandingHrefHere } from './explorer-item';
 import { AccountMenuPlaceholder, type DeferredMenuProps } from './placeholder';
 
 const noSubscription = () => () => {};
@@ -12,7 +13,8 @@ const notHydrated = () => false;
 // The account menu on an app's own pages (its marketing header): signed in, liveworkspace.app's menu, its Settings
 // the app's own Explorer on this address with the panel open (a marketing page has no panel; nothing here leaves the
 // app's address) and its Sign out the app's; signed out, the Guest menu, whose Sign in and Create account
-// are the app's own and come back to this page. `hint` is the app's readable `<prefix>signed_in` cookie, whose name
+// are the app's own and come back to this page. Its Explorer starts on the app (explorerLandingHrefHere), as the header's
+// Explorer link does (Work Tracker 2051). `hint` is the app's readable `<prefix>signed_in` cookie, whose name
 // cookie sits beside it. `openOnMount` and `focusOnMount` carry on from the Guest stand-in it replaces.
 export function AppAccountMenu({ hint, ...arrival }: { hint: string } & DeferredMenuProps) {
   const account = useAppAccount(hint);
@@ -35,6 +37,7 @@ export function AppAccountMenu({ hint, ...arrival }: { hint: string } & Deferred
       colour={account.colour}
       picture={account.picture}
       onSignOut={() => appSignOut()}
+      explorerHref={explorerLandingHrefHere()}
       {...arrival}
     />
   );
