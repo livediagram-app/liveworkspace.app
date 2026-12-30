@@ -2,8 +2,10 @@
 // `?apps=livediagram,liveplanner`, on every page of the Explorer while some are chosen.
 
 import type { App } from '@liveworkspace/index-client';
+import { EXPLORER_APPS_PARAM } from '@liveworkspace/sites';
 
-export const APPS_PARAM = 'apps';
+// The one name, shared with the apps' own pages, whose Explorer links name their app in it (Work Tracker 2051).
+export const APPS_PARAM = EXPLORER_APPS_PARAM;
 
 /** An Explorer page's address with the chosen apps in it; as it is for All Apps. */
 export function withApps(href: string, apps: readonly App[] | null): string {
