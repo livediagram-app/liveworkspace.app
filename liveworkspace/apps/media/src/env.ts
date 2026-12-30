@@ -42,6 +42,8 @@ export interface Env {
   ACCOUNTS_KEY_MEDIA?: string;
   // The one-off team gallery move (team-move.ts): the index's INDEX_KEY_MEDIA, with which it asks which team each
   // item placing a picture is, through the INDEX binding. Unset, the move waits.
+  // Also what proves the visitor whose wrong share codes the index counts (previews/access.ts): unset, a wrong code at
+  // a preview door counts against no one.
   INDEX_KEY_MEDIA?: string;
   // Pro (liveworkspace/docs/specs/019-subscription/subscription.md): the four vars `subscriptionClientOf(env,
   // 'liveworkspace.app')` reads. PRO_ENABLED is the flag (`true`, `1` or `on`; unset is off, and nothing asks the

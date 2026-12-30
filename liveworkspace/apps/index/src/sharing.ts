@@ -33,12 +33,12 @@ import {
 } from './codec';
 import type { PersonContext, RouteContext } from './context';
 import type { Env } from './env';
-import { badRequest, conflict, json, noContent, notFound, readObject } from './http';
+import { badRequest, conflict, json, noContent, notFound, readObject, unauthorized } from './http';
 import { parseListFilters, sharedWithUpsert } from './items';
 import { filterClauses } from './lists';
 import { firstVisitStatement, tellApp, wasFirstVisit } from './notices';
 import { hashSharePassword, verifySharePassword } from './password-hash';
-import { guessVisitorOf } from './share-guesses';
+import { codeVisitorOf, guessVisitorOf, shareCodeGuard } from './share-guesses';
 import {
   putSignIn,
   ruleOf,
@@ -334,9 +334,16 @@ export async function handleShareCode(ctx: RouteContext): Promise<Response> {
   const normalised = code.toUpperCase();
   const method = request.method;
 
-  if (segments.length === 2 && method === 'GET') return resolveShare(ctx, normalised);
+  // A code that opens nothing is a guess, limited per visitor's network (share-guesses.ts).
+  if (segments.length === 2 && method === 'GET') {
+    return shareCodeGuard(env, codeVisitorOf(request, env, caller.person), normalised, () =>
+      resolveShare(ctx, normalised),
+    );
+  }
 
-  // Managing a link, live or lapsed: its item's owner or team.
+  // Managing a link, live or lapsed: its item's owner or team. No one signed in is refused before the code is read, so
+  // the refusal never says whether it is a real one.
+  if (!caller.person) return unauthorized();
   const link = await getLink(env, normalised);
   if (!link) return notFound();
   const loaded = await loadItem(env, link.item_id, { person: caller.person, share: null }, 'edit', {

@@ -29,6 +29,7 @@ import {
   type ShareAccess,
 } from '@liveworkspace/index-client';
 import { accountsFetch, type KeysFetcher } from '@liveworkspace/auth-client';
+import { namedVisitorHeaders } from '@liveworkspace/api-kit/client-ip';
 import { withoutTrailingSlashes } from '@liveworkspace/api-schema/url-slashes';
 
 // The settings every app on the index has: the index's origin and the app's key there (a secret), and the INDEX
@@ -74,9 +75,12 @@ export type ItemGrant = {
 
 // Who the app asks for: an account it checked itself (an API token's, a workbench session's owner) with the
 // app's key, or a browser with its own bearer (an access or guest token, or none for a link visitor).
-export type GrantCaller =
+// `visitor` is the address of whoever the app is answering, when it has one: the index counts a wrong share code or
+// password against their network, never the app's (one-explorer-contracts.md "Reaching the index").
+export type GrantCaller = { visitor?: string | null } & (
   | { kind: 'delegate'; personId: string; teams: readonly string[] }
-  | { kind: 'bearer'; token: string | null };
+  | { kind: 'bearer'; token: string | null }
+);
 
 export type GrantOutcome =
   | { ok: true; grant: GrantResponse }
@@ -155,6 +159,7 @@ export function createIndexService<A extends App>(app: A) {
     const baseUrl = indexApiUrl(env);
     if (!baseUrl) return null;
     const via = indexFetch(env);
+    const headers = namedVisitorHeaders(caller.visitor, env.INDEX_KEY);
     if (caller.kind === 'delegate') {
       if (!env.INDEX_KEY) return null;
       return createIndexDelegateClient({
@@ -163,12 +168,14 @@ export function createIndexService<A extends App>(app: A) {
         personId: caller.personId,
         teams: caller.teams,
         baseUrl,
+        headers,
         ...(via ? { fetch: via } : {}),
       });
     }
     return createIndexClient({
       baseUrl,
       getToken: () => caller.token,
+      headers,
       ...(via ? { fetch: via } : {}),
     });
   }

@@ -187,7 +187,9 @@ export default function LivePage({ surface = 'app' }: { surface?: EditorSurface 
   // show the error card
   // instead of NotFound. Retry re-runs hydration via a full reload.
   if (loadError) {
-    const card = <LoadErrorCard embed={!appChrome} ownerId={ownerId} />;
+    const card = (
+      <LoadErrorCard limited={loadError === 'limited'} embed={!appChrome} ownerId={ownerId} />
+    );
     // Embed and workbench frames get the bare retry card: an app header + Explorer
     // panel inside someone else's page is noise (docs/specs/013-workspace/embeds.md).
     return !appChrome ? (

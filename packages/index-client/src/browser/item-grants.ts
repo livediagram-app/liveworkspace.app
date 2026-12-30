@@ -8,7 +8,7 @@
 // grant is fetched again a minute before it lapses so a save never waits on it. Each app makes one set with
 // createItemGrants, naming its index client, the window global its boot script leaves an early grant on, and the
 // api path segment its items live under (`/api/<segment>/<id>`).
-import { isIndexRefusal, type IndexClient } from '../client';
+import { IndexError, isIndexRefusal, type IndexClient } from '../client';
 import { ITEM_GRANT_HEADER, SHARE_CODE_HEADER, SHARE_PASSWORD_HEADER } from '../constants';
 import type { GrantResponse } from '../types';
 
@@ -85,6 +85,10 @@ export function createItemGrants(opts: ItemGrantOptions): ItemGrants {
   // The domains a sign-in refusal named, by key: what the visitor's restricted page says.
   const refusalDomains = new Map<string, string[]>();
 
+  // The items whose last request was refused for too many tries (429). No refusal: nothing is remembered and renewals go
+  // on, but an editor opening a link says to try again shortly.
+  const limited = new Set<string>();
+
   const keyOf = (itemId: string, share: ItemShare) => `${itemId}|${share?.code ?? ''}`;
   // Requests in flight are shared per item, link and password: one sent with a password typed meanwhile never joins
   // one sent without it (or with the wrong one), whose refusal it would otherwise be handed.
@@ -120,6 +124,7 @@ export function createItemGrants(opts: ItemGrantOptions): ItemGrants {
     refusals.delete(key);
     refusalLinks.delete(key);
     refusalDomains.delete(key);
+    limited.delete(key);
   };
 
   const fetchGrant = async (itemId: string, share: ItemShare, key: string) => {
@@ -148,10 +153,12 @@ export function createItemGrants(opts: ItemGrantOptions): ItemGrants {
         if ((kept?.seq ?? 0) < seq) {
           forgetRefusal(key);
           if (kept && !kept.grant) held.delete(key);
+          if (err instanceof IndexError && err.status === 429) limited.add(key);
         }
         return null;
       }
       if (remember(key, { grant: null, until: Date.now() + GRANT_REFUSAL_MEMORY_MS, seq })) {
+        limited.delete(key);
         refusals.set(key, err.code);
         if (err.link) refusalLinks.set(key, err.link);
         else refusalLinks.delete(key);
@@ -205,8 +212,12 @@ export function createItemGrants(opts: ItemGrantOptions): ItemGrants {
       const g = held.get(keyOf(itemId, share))?.grant;
       return g && g.expiresAt > Date.now() ? g.grant : null;
     },
-    // Why the index last refused this item (`password_required`, `password_invalid`, `not_found`, ...), or null.
-    refusal: (itemId, share = null) => refusals.get(keyOf(itemId, share)) ?? null,
+    // Why the index last refused this item (`password_required`, `password_invalid`, `not_found`, ...; `rate_limited`
+    // for too many tries), or null.
+    refusal: (itemId, share = null) => {
+      const key = keyOf(itemId, share);
+      return refusals.get(key) ?? (limited.has(key) ? 'rate_limited' : null);
+    },
     refusalDomains: (itemId, share = null) => refusalDomains.get(keyOf(itemId, share)) ?? null,
     // The link to open the item through when it was asked for with no code and refused for a password: a person who
     // opened that link before (one-explorer-contracts.md "Reopened without the code"). The held answer, else one
@@ -271,6 +282,7 @@ export function createItemGrants(opts: ItemGrantOptions): ItemGrants {
       refusals.clear();
       refusalLinks.clear();
       refusalDomains.clear();
+      limited.clear();
       for (const timer of renewTimers.values()) clearTimeout(timer);
       renewTimers.clear();
       freshKeepers.clear();

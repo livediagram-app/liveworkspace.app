@@ -257,9 +257,7 @@ export const DATA_SECTIONS: LegalSection[] = [
             Cloudflare Workers AI, through each app&rsquo;s own Cloudflare account, so what you ask
             about is answered by Cloudflare for us and goes to no one else. liveplanner&rsquo;s
             built-in AI calls pass through Cloudflare&rsquo;s AI Gateway on its account on the way,
-            which is Cloudflare too. The one exception is livediagram&rsquo;s sticky-note reader,
-            whose built-in reading is done by Google (see{' '}
-            <a href="#livediagram-sticky-notes">livediagram</a>).
+            which is Cloudflare too.
           </li>
           <li>
             <strong>Your own key, or your team&rsquo;s.</strong> You can save an Anthropic (Claude)

@@ -453,7 +453,8 @@ person follows [Which key wins](#which-key-wins), and says which AI it runs on.
   feature sets for built-in AI: the providers' models think first, and the thinking counts against the ceiling. The
   key's owner pays for what is written, not for the ceiling.
 - **A key that fails says so.** A call on a key the provider refuses (`bad-key`, `no-credit`,
-  `model-unavailable`) or that will not open is answered `ai_key_failed` with `aiKey: { source, provider, kind }`
+  `model-unavailable`), whose model can't read the picture it was sent (`no-pictures`: "The chosen model cannot read
+  pictures. Choose another in Settings.") or that will not open is answered `ai_key_failed` with `aiKey: { source, provider, kind }`
   and the kind's fixed words, never the provider's. It never falls back to built-in AI. Other failures on a key (busy,
   rate limited, declined) are said in the same fixed words and change nothing on the line.
 
@@ -505,7 +506,7 @@ Page, liveplanner's Add from Photo and liveknowledge's Ask, Describe to Set Up a
   AI pill in its field: which AI the next question runs on, and Answer With to switch between built-in AI and the key.
 - **livedocuments**: Describe a Page, on Ask's rules and day
   ([describe-a-page.md](../../../../livedocuments/docs/specs/007-editor/describe-a-page.md#which-ai-makes-it)).
-- **livediagram**: the photo reader ([note-reader.md](../../../../livediagram/docs/specs/021-event-storming/note-reader.md#on-your-own-key)), Send to Knowledge Base's summary ([send-to-knowledge.md](../004-index/send-to-knowledge.md#the-summary)), and Draw with AI, on Ask's rules and day ([ai-drawing.md](../../../../livediagram/docs/specs/024-agents/ai-drawing.md#which-ai-draws-it-and-what-it-costs)).
+- **livediagram**: the photo reader, which sends the diagram's team so its key applies ([note-reader.md](../../../../livediagram/docs/specs/021-event-storming/note-reader.md#which-ai-reads-the-notes)), Send to Knowledge Base's summary ([send-to-knowledge.md](../004-index/send-to-knowledge.md#the-summary)), and Draw with AI, on Ask's rules and day ([ai-drawing.md](../../../../livediagram/docs/specs/024-agents/ai-drawing.md#which-ai-draws-it-and-what-it-costs)).
   Its way in is [Build with AI](../../../../livediagram/docs/specs/019-marketing/build-with-ai.md#your-own-ai-key).
 
 ## What it costs

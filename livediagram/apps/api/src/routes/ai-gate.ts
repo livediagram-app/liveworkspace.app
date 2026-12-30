@@ -1,35 +1,23 @@
 import {
   forbidden,
-  json,
   methodNotAllowed,
   missingAuth,
   rateLimited,
   signInRequired,
 } from '../responses';
 import { clientRateKey } from '@liveworkspace/api-kit/client-ip';
-import { resolveAiProvider } from '../ai-provider';
-import { spendAiDailyBudget } from '../ai-daily-cap';
 import type { RouteContext } from './context';
 
 // May this caller use the model at all? (docs/specs/021-event-storming/note-reader.md.)
 //
-// The one answer to "who may spend the operator's model budget" for the
-// sticky-note photo reader — and the order matters as much as the checks: the origin allow-list runs BEFORE auth so a third-party
-// site cannot even probe the endpoint for state, the rate limiter runs after
-// the rest so a refused caller never consumes anyone's budget, and the
-// deployment's daily cap counts last, so only a caller every other check
-// admitted spends one of the day's requests.
+// The one answer to "who may ask the sticky-note photo reader", whichever AI then reads, and the order matters as
+// much as the checks: the origin allow-list runs BEFORE auth so a third-party site cannot even probe the endpoint for
+// state, and the rate limiter runs last so a refused caller never consumes anyone's budget. Whose AI reads, the day's
+// cap and AI credits come after, in the route (ai-read-notes.ts), for a request whose crops are good.
 //
-// Returns the Response to send, or null when the caller is admitted. `keyed`: the person's own key reads the notes
-// (note-reader.md "On your own key"), so the deployment needs no model of its own and no daily budget is spent.
-export async function aiGate(ctx: RouteContext, keyed = false): Promise<Response | null> {
+// Returns the Response to send, or null when the caller is admitted.
+export async function aiGate(ctx: RouteContext): Promise<Response | null> {
   const { request, env } = ctx;
-
-  // No usable provider: no key, or a half-configured generic
-  // (ai-provider.ts logs which). Same answer either way: this deployment does
-  // not do AI.
-  if (!keyed && !resolveAiProvider(env))
-    return json({ error: 'ai_not_configured' }, { status: 503 });
 
   // Origin allow-list. Optional: unset accepts any Origin, matching
   // the historical open default. When set, the request's Origin must
@@ -62,11 +50,6 @@ export async function aiGate(ctx: RouteContext, keyed = false): Promise<Response
     const { success } = await env.AI_RATE_LIMITER.limit({ key: ip });
     if (!success) return rateLimited();
   }
-
-  // The whole deployment's daily cap (ai-daily-cap.ts). Spent, it answers as a provider out of quota does, so the
-  // editor reads the rest on the device and says AI is resting for today.
-  if (!keyed && !(await spendAiDailyBudget(env)))
-    return json({ error: 'ai_quota' }, { status: 429 });
 
   return null;
 }

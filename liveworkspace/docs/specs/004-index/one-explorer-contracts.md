@@ -71,6 +71,11 @@ comma-separated, ≤ 50>`. Every person route then answers as that account, but 
   refusal says nothing about it: managing connections ([webhooks.md](webhooks.md), `webhooks_need_account`) and making
   a connection ([connected-tabs.md](connected-tabs.md)); opening a connection answers `404`.
   `createIndexDelegateClient` in `@liveworkspace/index-client` makes these calls.
+- **The visitor an app's server asks for**, on any call it makes while answering one: their address in
+  `X-Liveworkspace-Client-IP`, with the app's index key in `X-Liveworkspace-Proxy-Secret` beside it (`INDEX_KEY`; the
+  media service's is `INDEX_KEY_MEDIA`). It says whose network a wrong share code or password counts against, and gives
+  no other access. An address named beside neither a key nor the routers' secret is ignored, once the index holds that
+  secret.
 - **The Google Drive mirror's service acting for an account** ([drive.md](../005-drive/drive.md) "Contracts > The index"):
   `Authorization: Bearer <INDEX_KEY_DRIVE>`, `X-Index-App: drive` and `X-Index-Person: <account id>`. It answers
   as that account on `/items`, `/trash` and `/folders` only (every other person route, `/shared` and an item's
@@ -873,6 +878,23 @@ level, tabId, expiry, expiresAt, createdAt, public}`. Managing them needs the ow
   minute) on every door that takes one (this, `POST /items/:id/grant` and any read with `X-Share-Password`): over
   either, 429 `rate_limited` with `Retry-After` in seconds. Over the visitor's limit that is so even for the right
   one; the item's never turns the right one away, except for a request that names no visitor (an app's server).
+- **Wrong share codes are limited per visitor's network** (`SHARE_CODE_LIMITER`), 10 a minute, on every door that
+  takes a code: this one, any request with `X-Share-Code` (`POST /items/:id/grant` and the reads), and through this
+  one a link's live image, share card, name and oEmbed ([previews.md](../006-media/previews.md)). Each app's own
+  `GET /api/share/:code` follows the same rule on its own limiter.
+  - **What counts** is a code that opens nothing (a 404: unknown, revoked, lapsed, or its item in the Trash). A code
+    that opens something never counts, so a whole team behind one address can open a link at once. The same wrong
+    code asked again within the minute is one guess, so a dead link posted to a team costs its network one try.
+  - **Over the limit**, for the rest of that minute, every code from that network answers 429 `rate_limited` with
+    `Retry-After` in seconds, a real one exactly as an unknown one, so a refusal never says which it was. The owner
+    and the item's team open their own items as ever: their access does not come from the code.
+  - **Whose network:** the visitor's, never the app's. A router names the visitor beside its proof, and an app's
+    server and the media service name theirs beside their own index key ("Reaching the index"). A network has one
+    allowance at the index, whether it asks directly or through an app. A call that names no
+    visitor counts against the account it acts for, and with neither it isn't counted.
+  - The count is Cloudflare's, per location. The refusal that follows is held by the isolate that saw it, so guesses
+    already in flight, or landing on another isolate, may still be answered. Changing or revoking a link
+    (`PATCH`, `DELETE`, `POST …/extend`) needs a signed-in person before the code is read: 401 otherwise.
 - `PUT /items/:id/share-password {password}`: a new password is 6 to 256 characters after trimming
   (`SHARE_PASSWORD_MIN`, `SHARE_PASSWORD_MAX`): shorter is 400 `password_too_short`, longer `invalid_password`; one
   set before the minimum keeps working. Spaces alone, or null, clear it. Setting a new password or changing it holds for

@@ -3,6 +3,7 @@
 // collect it.
 
 import { clearFreshTeamsForTests } from './fresh-teams';
+import { clearShareCodeGuessesForTests } from './share-guesses';
 import { clearVisitorMemoryForTests } from './visitors';
 import { exportJWK, generateKeyPair, SignJWT, type JWK } from 'jose';
 import { afterEach, beforeAll, beforeEach, vi } from 'vitest';
@@ -57,6 +58,7 @@ export function useHarness(overrides: Partial<Env> = {}) {
     h.appAnswer = () => new Response(null, { status: 200 });
     h.pending = [];
     clearFreshTeamsForTests();
+    clearShareCodeGuessesForTests();
     clearVisitorMemoryForTests();
     vi.stubGlobal('fetch', async (input: RequestInfo | URL, init: RequestInit = {}) => {
       const url = String(input instanceof Request ? input.url : input);

@@ -127,7 +127,7 @@ describe('POST /api/legacy-guest/claim', () => {
     };
     const res = await claim(
       { legacyId: LEGACY, signature: null },
-      { env: envOf({ SHARE_RATE_LIMITER: limiter }) },
+      { env: envOf({ LEGACY_CLAIM_RATE_LIMITER: limiter }) },
     );
     expect(res.status).toBe(429);
     expect(keys[0]).toMatch(/^legacy-claim-ip:/);

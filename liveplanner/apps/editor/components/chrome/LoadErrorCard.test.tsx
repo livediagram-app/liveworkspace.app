@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { act, render, screen } from '@testing-library/react';
+import { act, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 vi.mock('@/lib/telemetry', () => ({ track: vi.fn() }));
@@ -28,6 +28,18 @@ describe('LoadErrorCard', () => {
   it('keeps an embed to the bare retry card', () => {
     render(<LoadErrorCard embed ownerId={null} reload={vi.fn()} />);
     expect(screen.queryByRole('button', { name: /copy diagnostics/i })).toBeNull();
+  });
+
+  // Too many wrong share codes from the visitor's network (429): the link may be good, and nothing here needs repair.
+  it('says to try again shortly when the link was refused for too many tries', () => {
+    const reload = vi.fn();
+    render(<LoadErrorCard limited embed={false} ownerId={null} reload={reload} />);
+    expect(screen.getByRole('heading', { name: 'Try again shortly' })).toBeTruthy();
+    expect(screen.getByText(/too many tries from your network just now/)).toBeTruthy();
+    expect(screen.queryByText(/Check your connection/)).toBeNull();
+    expect(screen.queryByRole('button', { name: /copy diagnostics/i })).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: /try again/i }));
+    expect(reload).toHaveBeenCalledTimes(1);
   });
 
   it('says it is offline, and reloads once the connection is back', () => {

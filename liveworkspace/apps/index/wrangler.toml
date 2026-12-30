@@ -91,6 +91,13 @@ name = "SHARE_GUESS_ITEM_LIMITER"
 namespace_id = "1108"
 simple = { limit = 30, period = 60 }
 
+# Wrong share codes (src/share-guesses.ts): a code that opens nothing counts against the visitor's network, and one that
+# opens never does. Over it every code is refused, 429 with Retry-After, until the minute is up.
+[[ratelimits]]
+name = "SHARE_CODE_LIMITER"
+namespace_id = "1116"
+simple = { limit = 10, period = 60 }
+
 # Opening a connected tab (src/connections.ts, IDX23): per person, else per network. Over it: 429 with Retry-After.
 [[ratelimits]]
 name = "CONNECTION_OPEN_LIMITER"
@@ -192,6 +199,11 @@ simple = { limit = 10, period = 60 }
 name = "SHARE_GUESS_ITEM_LIMITER"
 namespace_id = "2108"
 simple = { limit = 30, period = 60 }
+
+[[env.staging.ratelimits]]
+name = "SHARE_CODE_LIMITER"
+namespace_id = "2116"
+simple = { limit = 10, period = 60 }
 
 [[env.staging.ratelimits]]
 name = "CONNECTION_OPEN_LIMITER"

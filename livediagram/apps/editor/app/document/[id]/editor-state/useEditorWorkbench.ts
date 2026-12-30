@@ -39,7 +39,7 @@ export function useEditorWorkbench({
   useWorkbenchMessages({
     workbench,
     hydrated,
-    failed: documentNotFound || loadError,
+    failed: documentNotFound || !!loadError,
     documentId,
     documentName,
     tabs,

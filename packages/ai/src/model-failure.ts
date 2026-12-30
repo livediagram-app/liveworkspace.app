@@ -14,6 +14,7 @@ export type ModelFailureKind =
   | 'rate-limited'
   | 'overloaded'
   | 'model-unavailable'
+  | 'no-pictures'
   | 'refused'
   | 'other';
 
@@ -39,6 +40,8 @@ export function modelFailureWords(provider: ModelProviderId, kind: ModelFailureK
       return `${name} is busy right now. Try again in a moment.`;
     case 'model-unavailable':
       return 'This key cannot use the chosen model. Choose another in Settings.';
+    case 'no-pictures':
+      return 'The chosen model cannot read pictures. Choose another in Settings.';
     case 'refused':
       return `${name} declined to answer this.`;
     case 'other':

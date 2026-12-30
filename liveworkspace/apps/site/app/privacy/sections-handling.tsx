@@ -231,8 +231,7 @@ export const HANDLING_SECTIONS: LegalSection[] = [
           </li>
           <li>
             <strong>Google</strong>: sign-in with Google, if you choose it, showing your Google
-            picture, if you have one, Google Drive, if you connect it, and, in livediagram, reading
-            handwriting from a photo of sticky notes (Gemini).
+            picture, if you have one, and Google Drive, if you connect it.
           </li>
           <li>
             <strong>Anthropic or OpenAI</strong>: only if you, your team or a knowledgebase saved a

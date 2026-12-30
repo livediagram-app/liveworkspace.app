@@ -30,7 +30,7 @@ import {
   type App,
 } from '@liveworkspace/index-client';
 import { isId, isShareCode } from './codec';
-import { guessVisitorOf } from './share-guesses';
+import { codeVisitorOf, guessVisitorOf } from './share-guesses';
 import { accountsUrl, appKeys, audiences, type Env } from './env';
 
 export type Person = {
@@ -70,7 +70,13 @@ export const isGrantRoute = (method: string, segments: readonly string[]): boole
   method === 'POST' && segments.length === 3 && segments[0] === 'items' && segments[2] === 'grant';
 
 // `visitor`: the network a password guess is counted against (share-guesses.ts), null when the request can't say.
-export type ShareCredentials = { code: string; password: string | null; visitor: string | null };
+// `codeVisitor`: who a wrong code counts against, null for no one.
+export type ShareCredentials = {
+  code: string;
+  password: string | null;
+  visitor: string | null;
+  codeVisitor: string | null;
+};
 
 export type Caller = { person: Person | null; share: ShareCredentials | null };
 
@@ -117,7 +123,7 @@ async function personOf(request: Request, env: Env): Promise<Person | null> {
   };
 }
 
-function shareOf(request: Request, env: Env): ShareCredentials | null {
+function shareOf(request: Request, env: Env, person: Person | null): ShareCredentials | null {
   const code = request.headers.get(SHARE_CODE_HEADER);
   if (!isShareCode(code)) return null;
   const password = request.headers.get(SHARE_PASSWORD_HEADER);
@@ -125,6 +131,7 @@ function shareOf(request: Request, env: Env): ShareCredentials | null {
     code: code.toUpperCase(),
     password: password || null,
     visitor: guessVisitorOf(request, env),
+    codeVisitor: codeVisitorOf(request, env, person),
   };
 }
 
@@ -196,7 +203,8 @@ export async function callerOf(request: Request, env: Env): Promise<Caller | nul
   if (delegated === 'guest') return 'guest';
   // Neither the mirror nor the export ever comes in through a link.
   if (delegated?.drive || delegated?.export) return { person: delegated, share: null };
-  return { person: delegated ?? (await personOf(request, env)), share: shareOf(request, env) };
+  const person = delegated ?? (await personOf(request, env));
+  return { person, share: shareOf(request, env, person) };
 }
 
 // The app this request speaks for, or null when it doesn't carry that app's key.
