@@ -86,6 +86,8 @@ export type HeroDialogHeaderProps = {
   /** The dialog's ⋯ menu (its trigger a HeaderMenuButton): inside the pill, between Help and the close. Never in
    *  `actions`. */
   menu?: ReactNode;
+  /** The dialog's Maximise (a HeaderMaximiseButton): inside the pill, just before the close. Never in `actions`. */
+  maximise?: ReactNode;
   /** A phone sheet's header: the band runs up under its grab handle. Unset, it follows the dialog it sits in. */
   underHandle?: boolean;
   /** Extra classes, e.g. `[--hero-centre-end:15rem]` for wider actions. */
@@ -104,6 +106,7 @@ export function HeroDialogHeader({
   onClose,
   help,
   menu,
+  maximise,
   underHandle,
   className = '',
   onBack,
@@ -123,10 +126,10 @@ export function HeroDialogHeader({
         title={title}
         subtitle={subtitle}
         actions={
-          menu ? (
+          menu || maximise ? (
             <>
               {actions}
-              <HeaderCloseWell menu={menu} />
+              <HeaderCloseWell menu={menu} maximise={maximise} />
             </>
           ) : (
             actions
@@ -194,10 +197,10 @@ export function HeroDialogHeader({
           </p>
         ) : null}
       </div>
-      {actions || help || onClose || menu ? (
+      {actions || help || onClose || menu || maximise ? (
         <div className="flex shrink-0 items-center gap-2">
           {actions}
-          <HeaderCloseWell help={help} menu={menu} onClose={onClose} />
+          <HeaderCloseWell help={help} menu={menu} maximise={maximise} onClose={onClose} />
         </div>
       ) : null}
     </div>

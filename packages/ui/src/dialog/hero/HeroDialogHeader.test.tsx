@@ -3,6 +3,7 @@ import { fireEvent, render, screen } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 import { HeroDialogHeader } from './HeroDialogHeader';
 import { HeaderHelpLink } from '../HeaderHelpLink';
+import { HeaderMaximiseButton } from '../HeaderMaximiseButton';
 import { HeaderMenuButton } from '../HeaderMenuButton';
 import { DialogInlineContext } from '../dialog-slot';
 import { HERO_PLACE, heroTexture, type HeroArt } from './hero-art';
@@ -147,6 +148,40 @@ describe('the dialog hero header', () => {
       </DialogInlineContext.Provider>,
     );
     expect(screen.getByRole('button', { name: 'More' })).toBeTruthy();
+    expect(screen.queryByRole('button', { name: 'Close' })).toBeNull();
+  });
+
+  // close-button.md "Maximise, inside the pill" (Work Tracker 2049).
+  it('hands its Maximise to the pill, between Help and the close, after the actions', () => {
+    header({
+      actions: <button type="button">Share</button>,
+      help: <HeaderHelpLink href="/help/x/" title="Learn about Tours" />,
+      maximise: <HeaderMaximiseButton label="Full Screen" onClick={() => {}} tooltip={false} />,
+      onClose: () => {},
+    });
+    const well = document.querySelector('[data-header-close-well]')!;
+    expect(well.querySelector('[data-header-well-part="maximise"]')).not.toBeNull();
+    expect(
+      [...document.querySelectorAll('a, button')].map(
+        (b) => b.getAttribute('aria-label') ?? b.textContent,
+      ),
+    ).toEqual(['Share', 'Learn about Tours', 'Full Screen', 'Close']);
+  });
+
+  it('keeps its Maximise among the actions when drawn inside Tools', () => {
+    render(
+      <DialogInlineContext.Provider value>
+        <HeroDialogHeader
+          art={plain}
+          titleId="t"
+          title="Plain"
+          help={<HeaderHelpLink href="/help/x/" title="Learn" />}
+          maximise={<HeaderMaximiseButton label="Full Screen" onClick={() => {}} />}
+          onClose={() => {}}
+        />
+      </DialogInlineContext.Provider>,
+    );
+    expect(screen.getByRole('button', { name: 'Full Screen' })).toBeTruthy();
     expect(screen.queryByRole('button', { name: 'Close' })).toBeNull();
   });
 

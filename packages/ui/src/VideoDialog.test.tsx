@@ -2,6 +2,7 @@
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { createRef, lazy, Suspense } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { HeaderHelpLink } from './dialog/HeaderHelpLink';
 import { tourHeroArt } from './dialog/hero/art/tour';
 import { VideoDialog } from './VideoDialog';
 
@@ -130,5 +131,26 @@ describe('VideoDialog', () => {
     Object.assign(video, { requestFullscreen: undefined, webkitEnterFullscreen });
     fireEvent.click(screen.getByRole('button', { name: 'Full Screen' }));
     expect(webkitEnterFullscreen).toHaveBeenCalled();
+  });
+  // close-button.md "Maximise, inside the pill" (Work Tracker 2049): Full Screen is the pill's middle part, between
+  // Help and the close, and the page's own actions stay before the pill.
+  it('puts Full Screen inside the Help and close pill, between the two', () => {
+    render(
+      <VideoDialog
+        art={tourHeroArt}
+        title="livediagram tour"
+        src={SRC}
+        onClose={() => undefined}
+        help={<HeaderHelpLink href="/help/tours/" title="Learn about Tours" />}
+        actions={<button type="button">Share</button>}
+      />,
+    );
+    const full = screen.getByRole('button', { name: 'Full Screen' });
+    const pill = full.closest<HTMLElement>('[data-header-close-well]')!;
+    expect(pill).not.toBeNull();
+    expect(
+      [...pill.querySelectorAll('a, button')].map((el) => el.getAttribute('aria-label')),
+    ).toEqual(['Learn about Tours', 'Full Screen', 'Close']);
+    expect(pill.contains(screen.getByRole('button', { name: 'Share' }))).toBe(false);
   });
 });

@@ -755,7 +755,8 @@ In Plan mode:
     (hidden from assistive technology): a tab's name stays its accessible name and is its tooltip. A name longer
     than the strip allows (past 10 rem) is cut with an ellipsis, the tooltip giving it whole.
   - **Maximised**: on a desktop the header holds a **Maximise Card** button (the maximise glyph a board's own
-    Maximise uses) just left of the Help, ⋯ and close pill. Pressed, the panel grows to fill the window
+    Maximise uses) inside the Help, ⋯ and close pill, just before the close: `?`, ⋯, Maximise, X (Work Tracker
+    2049; close-button.md "Maximise, inside the pill"). Pressed, the panel grows to fill the window
     less a 1 rem margin on every side (corners kept rounded, the dimmed editor showing as a thin frame, so it
     still reads as the card over the plan: Escape, the close button and a press on that frame close it as
     before), and the button becomes **Minimise Card** (the minimise glyph, pressed), which puts it back to its
