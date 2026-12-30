@@ -47,10 +47,6 @@ delete, undo, label edit via Space) that already work on a selection.
   `role="img"`, a loading skeleton `role="status"`, a labelled wrapper `role="group"`, and a pill whose words
   matter speaks them as `sr-only` text over an `aria-hidden` face. On a plain span or div ARIA prohibits it and
   screen readers drop it. `apps/live/aria-label-roles.test.ts` scans the editor and `@livesites/ui` for it.
-- Boxed element wrappers get `role="img"` + `aria-label` derived from the
-  shared naming helpers in `lib/element-names.ts` (`kindLabel` /
-  `describeOne`): `Square "Login"`, `Sticky note`, `Arrow
-"yes"`. Arrows carry the same on their SVG group.
 - An element whose face holds controls of its own is a named `role="group"` instead (`elementRole`): checklists, a tab
   window (its Show a Tab and Open), a page (its title and subtitle lines), a table (its cells edit in place, and
   selected it shows its Column and Row options), an embed, a link card, an image still waiting for its picture, and
@@ -71,9 +67,6 @@ Arrow from 'Travel' to 'Hotel'`, so walking a map's connectors says where each r
   a short summary such as `Selected 3 elements`; cleared: `Selection cleared`), keyboard
   delete (`Deleted …`), and undo / redo. A clear that comes with a verb that said what happened (a delete) is
   not also spoken as `Selection cleared`, which would land over the verb's word.
-- Implementation: `hooks/canvas/useCanvasA11y.ts` (traversal + announcement
-  state, composed in `useEditorState`) + a small
-  `../packages/workbench/src/components/canvas/CanvasLiveRegion.tsx`.
 
 ## Telemetry
 

@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 // Work Tracker 1522: a guest's Change Name opens the name card over the canvas and nothing more. With the card open
 // (the state's `identityOnlyScreenOpen`, and `anyWelcomeOpen`, which only holds the tours) the header keeps Share or
-// Make a Copy and Prototype, and the tab bar stays, as with the card closed.
+// Make a Copy, as with the card closed.
 import { isValidElement, type ReactElement, type ReactNode } from 'react';
 import { describe, expect, it, vi } from 'vitest';
 import { editorViewFooter, editorViewHeader } from './editor-view-bars';
@@ -23,7 +23,7 @@ const ctxWith = (over: Record<string, unknown>): Ctx =>
     sessionCommunity: null,
     copying: false,
     workbench: null,
-    can: { playPrototype: true },
+    can: { level: 'view' },
     makeCopy: () => {},
     openSettingsOn: () => {},
     setShareDialogOpen: () => {},
@@ -31,7 +31,6 @@ const ctxWith = (over: Record<string, unknown>): Ctx =>
     activeTab: {
       id: 't1',
       elements: [],
-      pages: [{ id: 'p1', kind: 'wireframe', orientation: 'portrait' }],
     },
     followMe: { followingId: null, followerCount: 0 },
     selfParticipant: { id: 'guest-1', name: 'Clever Marlin' },
@@ -63,11 +62,10 @@ describe("a guest's name card", () => {
   for (const open of [false, true]) {
     it(`leaves the header as it is, with no bottom bar (card ${open ? 'open' : 'closed'})`, () => {
       const card = { identityOnlyScreenOpen: open, anyWelcomeOpen: open };
-      // A visitor: Make a Copy rather than Share, and Prototype on a wireframe tab.
+      // A visitor: Make a Copy rather than Share.
       const visitor = ctxWith({ ...card, canShareSite: false });
       const corner = cornerProps(editorViewHeader(visitor, headerView));
       expect(typeof corner.onMakeCopy).toBe('function');
-      expect(corner.leadAction).toBeTruthy();
       // A site has no editor bottom bar (site-editor.md "One site, one tab").
       expect(editorViewFooter(visitor, footerView)).toBeNull();
       // An Editor on a share link: Share.

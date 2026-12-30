@@ -1,7 +1,7 @@
 // The logo page card art (the Logos & wireframes section): a square artboard with its construction
 // guides, a mark drawn with Mirror on, a wordmark under it, and the Logo Kit it exports. Same
 // vocabulary as ./pages (page-kit's paper and panel, the fa-e-* loops in
-// app/feature-art/pages.css); under reduced motion it shows the finished mark.
+// @liveworkspace/marketing-site css/feature-art/pages.css); under reduced motion it shows the finished mark.
 
 import type { CSSProperties } from 'react';
 import { Frame } from '@liveworkspace/marketing-site/components/feature-art/shared';

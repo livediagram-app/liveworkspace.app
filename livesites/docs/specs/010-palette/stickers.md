@@ -4,7 +4,7 @@ Status: shipped
 
 ## What
 
-The **Stickers** side of the palette's Icons category, in the **Decorate** band ([Palette top-level categories and bands](palette-top-level-categories.md)),
+The **Stickers** side of the palette's Icons category, in the **Decorate** band (Palette top-level categories and bands),
 and a **`sticker` shape kind** behind it. Stickers was a category of its own, between Icons and Media, until the owner
 folded the two into one (2026-11-15): an Icons | Stickers switch picks the side, and one search finds both
 ([Canvas and palette](../008-canvas/canvas-and-palette.md) "Icons category"). Every page kind's Icons has the Stickers side, a logo page's too (Work Tracker 1910).
@@ -81,12 +81,6 @@ about icons and charts because those predated it, and had never heard of a
 sticker. With Presets, Colours and Border all empty, the whole **Appearance flyout
 stops rendering** for a sticker rather than opening onto nothing.
 
-**No text, by any route.** The selection toolbar drops its Add-text button,
-double-click doesn't open an editor, and type-to-edit refuses: all three off
-the one `isSelfDrawingShape` predicate, which already documented itself as
-exactly this behaviour. A caption under a die-cut sticker is the icon treatment
-it exists not to be.
-
 ## The artwork is built once
 
 `stickerArt(def)` in `@liveworkspace/icons` returns `{ viewBox, markup }` and is
@@ -126,7 +120,7 @@ rotated shape, or paste one, and it now enters at its angle.
 
 ## Legacy emoji stay icons
 
-[Emoji section in the Icons tab](emoji-icons.md) shipped ~60 of these emoji as **icons**, so saved sites hold
+Emoji section in the Icons tab shipped ~60 of these emoji as **icons**, so saved sites hold
 `{ shape: 'icon', iconId: 'emoji-thumbs-up' }` elements. Those are **not
 migrated**: silently restyling somebody's saved site with a plate, a shadow
 and a tilt is not ours to do.
@@ -159,9 +153,3 @@ entry builds art drawing both the plate and its own content, and the drop
 geometry for each flavour. The public
 OpenAPI schema is regenerated, so `sticker` / `stickerId` are part of the
 documented wire format.
-
-## No hover card on a sticker tile
-
-A sticker's palette tile has no hover card. One opened over the browse's breadcrumb, and then over the two-pane
-browse's heading, as the pointer crossed the grid, hiding the way round. The picture is the answer; its name is the
-button's accessible label.

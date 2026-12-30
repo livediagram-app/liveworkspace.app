@@ -5,7 +5,7 @@ import type { ToolRun } from '../io';
 
 export type FakeRepo = {
   // Commit id to its files.
-  commits: Record<string, Record<string, string>>;
+  commits: Record<string, Record<string, string | Uint8Array>>;
   // Ref to commit id.
   refs: Record<string, string>;
   // The merge base `merge-base` answers; null for none.
@@ -14,10 +14,16 @@ export type FakeRepo = {
   inside?: boolean;
   // Whether `diff` fails.
   diffFails?: boolean;
+  // Whether reading an image's bytes fails.
+  bytesFail?: boolean;
 };
 
 export function fakeGit(repo: FakeRepo) {
   const calls: string[][] = [];
+  const blob = (spec: string) => {
+    const at = spec.indexOf(':');
+    return repo.commits[spec.slice(0, at)]?.[spec.slice(at + 1)];
+  };
   const tool = (command: string, args: readonly string[]): ToolRun | null => {
     if (command !== 'git') return null;
     const [, , verb, ...rest] = args;
@@ -44,12 +50,19 @@ export function fakeGit(repo: FakeRepo) {
       return ok(paths.map((p) => `${p}\0`).join(''));
     }
     if (verb === 'show') {
-      const spec = rest[0]!;
-      const at = spec.indexOf(':');
-      const text = repo.commits[spec.slice(0, at)]?.[spec.slice(at + 1)];
-      return text === undefined ? fail : ok(text);
+      const text = blob(rest[0]!);
+      return text === undefined ? fail : ok(String(text));
+    }
+    if (verb === 'cat-file') {
+      const found = blob(rest[1]!);
+      return found === undefined ? fail : ok(`${found.length}\n`);
     }
     return fail;
   };
-  return { tool, calls };
+  // `git show` of an image, as bytes.
+  const toolBytes = (args: readonly string[]) => {
+    const found = blob(args.at(-1)!);
+    return found instanceof Uint8Array && !repo.bytesFail ? { code: 0, stdout: found } : null;
+  };
+  return { tool, toolBytes, calls };
 }

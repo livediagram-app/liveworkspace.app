@@ -136,7 +136,7 @@ Cost controls, all in `e2e-product.yml` and `playwright.config.ts`:
   (`livesites-playwright-report-shard-i`, `livesites-playwright-report-sites`, `livesites-playwright-report-signed-in`). Locally a trace is kept for a
   retry only.
 - **No waiting on what is not coming.** A helper waits for a thing only when the app owes it:
-  `dismissQuickTour` does nothing, since no tour offers itself (kept so the specs that call it need not change). `seedTab` returns once the seeded elements have
+  `seedTab` returns once the seeded elements have
   finished popping in (`settledBox`), so a test never measures or drags a box that is still changing.
 
 ## The stack under test
@@ -288,7 +288,7 @@ tests where it's cheap.
   `.test.ts` beside them is a Vitest unit test of a pure helper (`optical-snap.test.ts`, `guest-first.test.ts`),
   which `vitest.config.ts` runs and Playwright never loads.
 - `apps/live/e2e/fixtures.ts`: the `test` with its `pageErrors` fixture, `expectNoPageErrors`, and the
-  shared flows (`openStartBlank`, `startBlankSite`, `openBlankPage`, `onPage`, `seedTab`, `dismissQuickTour`).
+  shared flows (`openStartBlank`, `startBlankSite`, `openBlankPage`, `onPage`, `seedTab`).
 - `apps/live/e2e/fixtures/`: `audit-screens.ts` and `contrast.ts`: the screens and measurements the dark-mode audits share.
 - `scripts/e2e-stack.mjs`: this product's settings for the stack (its ports, canvas route, accounts client and
   the api's own vars); the root's `scripts/e2e-stack/stack.mjs` boots it and serves the static sites (live, help, marketing, liveworkspace's Explorer).

@@ -2,17 +2,12 @@
 
 Derived from [Accent edge](../accent-edge.md). Defaults in [DEFAULTS.md](DEFAULTS.md) as `Dn`.
 
-| File                                                                | Role                                                                |
-| ------------------------------------------------------------------- | ------------------------------------------------------------------- |
-| `../packages/element-model/src/accent-edge.ts`                      | Vocabulary, `supportsAccentEdge`, geometry, colour, `svgAccentEdge` |
-| `packages/design/src/element-types.ts`                              | `accentEdge`, `accentEdgeColor` on `ShapeElement`                   |
-| `packages/design/src/element-fields.ts`                             | Both fields listed for `shape`                                      |
-| `packages/design/src/svg-render-boxed.ts`                           | Appends `svgAccentEdge` after the box, before the face and label    |
-| `../packages/workbench/src/components/canvas/AccentEdgeOverlay.tsx` | The canvas bar, clipped by the wrapper's own radius                 |
-| `apps/live/components/canvas/boxed-element-face-parts.tsx`          | Mounts the overlay (one line)                                       |
-| `apps/live/components/palette/AccentEdgeRow.tsx`                    | The Border category's Accent Edge row + colour well                 |
-| `apps/live/lib/format-painter.ts`, `format-config.ts`               | Copied with Border                                                  |
-| `apps/live/lib/element-telemetry.ts` / telemetry schema             | `Element·Changed·AccentEdge`                                        |
+| File                                           | Role                                                                |
+| ---------------------------------------------- | ------------------------------------------------------------------- |
+| `../packages/element-model/src/accent-edge.ts` | Vocabulary, `supportsAccentEdge`, geometry, colour, `svgAccentEdge` |
+| `packages/design/src/element-types.ts`         | `accentEdge`, `accentEdgeColor` on `ShapeElement`                   |
+| `packages/design/src/element-fields.ts`        | Both fields listed for `shape`                                      |
+| `packages/design/src/svg-render-boxed.ts`      | Appends `svgAccentEdge` after the box, before the face and label    |
 
 ## Domain and naming
 
@@ -35,9 +30,7 @@ Banned: "stripe", "rail" (the timeline rail), "accent bar" (the banner's own bar
   element's own size.
 - Colour: `accentEdgeColor ?? drawnStroke`, where `drawnStroke` is the colour the border is drawn in (the same
   value the canvas and export already resolve), so a theme switch carries an unset colour.
-- Writes: `setAccentEdgeSelected(edge | null)` and `setAccentEdgeColorSelected(hex | null)` apply to every selected
-  shape that supports it, one history step; `null` deletes the field. Unsupported selected elements are untouched.
-- Style presets never write either field (D106). The format painter copies both with **Border** for shapes.
+- Style presets never write either field (D106).
 
 ## Interfaces and contracts
 
@@ -71,7 +64,7 @@ No migration.
 
 | #   | Case                                  | Handling                                                                   |
 | --- | ------------------------------------- | -------------------------------------------------------------------------- |
-| E1  | Stored on an unsupported kind         | Ignored by every renderer; menu hides the row                              |
+| E1  | Stored on an unsupported kind         | Ignored by every renderer                                                  |
 | E2  | Unknown stored value                  | Renders as None                                                            |
 | E3  | Element smaller than 6px on a side    | Thickness floors at 3, clipped by the box                                  |
 | E4  | Sketch finish                         | Drawn under the sketched body's outline, still clipped by the box's radius |
@@ -83,36 +76,15 @@ A colour string reaches the DOM as a style value and the export through `xmlEsca
 
 ## Performance and limits
 
-One absolutely positioned div per element that has one, nothing otherwise (the overlay returns `null`). No
-measurement, no effect, no subscription.
-
-## Presentation and UX
-
-- Row title **Accent Edge**, tiles **None**, **Left**, **Top**, **Bottom** (glyph: a square outline with the edge
-  thickened), in the Border category after Pattern.
-- When an edge is set, a colour row labelled **Edge Colour** (the shared `ColourRow`), and **Match Border** while
-  `accentEdgeColor` is set. Writes go through the menu's generic `ElementStyleOps` (`apps/live/lib/element-style-ops.ts`).
-
-## Accessibility
-
-Tiles are buttons with `aria-pressed`; the well is the shared picker's trigger. The bar is decorative
-(`aria-hidden`).
-
-## Observability
-
-`track('Element', 'Changed', 'AccentEdge')` before a write from the row; no logs (a cosmetic write has no failure
-path of its own).
+Nothing is drawn for an element without one.
 
 ## Testing
 
-| Rule                                     | Test file                                                                |
-| ---------------------------------------- | ------------------------------------------------------------------------ |
-| Supported kinds, resolution, E1, E2      | `packages/design/src/accent-edge.test.ts`                                |
-| Thickness clamp and rects per edge       | same                                                                     |
-| Export draws a clipped bar in the colour | same (`svgAccentEdge`), `svg-render.test.ts`                             |
-| Canvas overlay draws per edge / nothing  | `../packages/workbench/src/components/canvas/AccentEdgeOverlay.test.tsx` |
-| Row writes, hides on unsupported         | `apps/live/components/palette/AccentEdgeRow.test.tsx`                    |
-| Format painter maps both to Border       | `apps/live/lib/format-config.test.ts` (exhaustive table)                 |
+| Rule                                     | Test file                                    |
+| ---------------------------------------- | -------------------------------------------- |
+| Supported kinds, resolution, E1, E2      | `packages/design/src/accent-edge.test.ts`    |
+| Thickness clamp and rects per edge       | same                                         |
+| Export draws a clipped bar in the colour | same (`svgAccentEdge`), `svg-render.test.ts` |
 
 ## Constants and configuration
 

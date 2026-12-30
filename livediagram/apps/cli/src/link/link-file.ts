@@ -21,7 +21,8 @@ export type LinkFile = {
   host: string | null;
   covers: { folder: string | null; documents: string[] };
   // dir: normalised, POSIX separators, relative to root.
-  mirror: { level: MirrorLevel; dir: string };
+  // images: save the documents' images beside their mirror files.
+  mirror: { level: MirrorLevel; dir: string; images: boolean };
   // Validated; read by the git slice.
   hooks: { block: boolean };
   // [[sources]], owned by diagram-sources; unread in this slice.
@@ -31,7 +32,7 @@ export type LinkFile = {
 const KEYS: Record<string, readonly string[]> = {
   '': ['host', 'covers', 'mirror', 'hooks', 'sources'],
   covers: ['folder', 'documents'],
-  mirror: ['level', 'dir'],
+  mirror: ['level', 'dir', 'images'],
   hooks: ['block'],
 };
 
@@ -187,9 +188,20 @@ function mirrorOf(table: Table, root: string, path: string): LinkFile['mirror'] 
       'invalid_level',
       `${path}: mirror.level must be none, index or files, not "${level}"`,
     );
+  const images = table.images;
+  if (images !== undefined && typeof images !== 'boolean')
+    throw wrongType(path, 'mirror.images', 'a boolean');
+  if (images && level !== 'files')
+    throw refuse(
+      EXIT.rejected,
+      'images_need_files',
+      `${path}: mirror.images saves images beside mirror files, which level "${level ?? MIRROR_DEFAULT_LEVEL}" does not write`,
+      'set level = "files", or remove images',
+    );
   return {
     level: (level ?? MIRROR_DEFAULT_LEVEL) as MirrorLevel,
     dir: dir === undefined ? MIRROR_DEFAULT_DIR : dirOf(dir, root, path),
+    images: images ?? false,
   };
 }
 
@@ -232,6 +244,7 @@ export function linkFileText(link: {
   folder?: string | null;
   documents: readonly string[];
   level?: MirrorLevel;
+  images?: boolean;
 }): string {
   return [
     `# This repository's diagrams live in livediagram; see ${link.host}/help/developers/repositories/`,
@@ -243,6 +256,11 @@ export function linkFileText(link: {
       ? [`documents = [${link.documents.map(tomlString).join(', ')}]`]
       : []),
     ...(link.level ? ['', '[mirror]', `level = ${tomlString(link.level)}`] : []),
+    ...(link.images
+      ? [
+          "images = true # saves the diagrams' images here too: in a public repository, anyone can see them",
+        ]
+      : []),
     '',
   ].join('\n');
 }

@@ -21,10 +21,7 @@ Scope, by file:
 | `apps/live/hooks/ui/useImageSearch.ts`                                     | Search tab state (query, pages, status, picking): `createImageSearch` from `../packages/workbench/src/hooks/ui/useImageSearch.ts`, bound to this editor's telemetry and import session |
 | `apps/live/components/panels/ImageSearchPane.tsx`                          | The Search tab's form, grid, states and footer credit: `createImageSearchPane` from `../packages/workbench/src/components/image-search/ImageSearchPane.tsx`, bound to the hook         |
 | `apps/live/components/panels/ImagePicker.tsx`                              | Third tab; `onSelect(image: PickedImage)` carries the credit                                                                                                                           |
-| `apps/live/hooks/canvas/useEditorImages.ts`                                | `applyImageToElement` sets / drops `credit`; detach drops it                                                                                                                           |
-| `../packages/workbench/src/components/palette/ImageCreditRow.tsx`          | Credit line, mounted in `ElementContentSections`' Image section                                                                                                                        |
 | `apps/live/lib/telemetry-manifest.ts`                                      | `Element·Searched` in the emitted-pairs manifest                                                                                                                                       |
-| `../liveworkspace/apps/site/app/telemetry/livesites/catalogue/content.ts`  | `IMAGE_SEARCHES`, `IMAGE_SEARCH_PICKS` in Element Editing                                                                                                                              |
 | `../liveworkspace/apps/site/app/telemetry/livesites/event-explanations.ts` | Sentences for the two events                                                                                                                                                           |
 | `liveworkspace/apps/help/app/palette/tools/images/page.mdx`                | "Searching for an image" section                                                                                                                                                       |
 | liveworkspace.app/privacy (the shared policy, in the liveworkspace site)   | Openverse named under Service providers                                                                                                                                                |
@@ -92,10 +89,6 @@ fetch and `onStage('saving')` before each `session.store`:
 
 `name` is the result's title, else `openverse-<id>` (D149).
 
-Credit lifecycle on the element (`useEditorImages`):
-
-- `applyImageToElement(id, picked)`: `credit: picked.credit` when present, else the key is deleted.
-  `alt` keeps `el.alt ?? picked.originalName`.
 - `removeImageFromElement(id)`: deletes `credit` with `naturalWidth` / `naturalHeight`.
 
 ## Interfaces and contracts

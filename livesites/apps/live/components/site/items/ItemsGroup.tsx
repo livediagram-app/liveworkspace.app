@@ -4,9 +4,12 @@
 // row. A row a press selects on the canvas, dragged (a mouse by the row, a finger by its grip) or moved with Alt+Up and
 // Alt+Down, its More menu holding Move Earlier, Move Later, Duplicate and Remove; Add under the rows. Rows slide in
 // and out as they come and go. The header's group is its Links: the pages its navigation shows.
-import { Fragment, useRef, useState, type KeyboardEvent } from 'react';
+import { Fragment, useRef, useState, type KeyboardEvent, type ReactNode } from 'react';
 import { isComposingKey } from '@liveworkspace/ui';
-import { useRowReorderDrag } from '@liveworkspace/workbench/hooks/ui/useRowReorderDrag';
+import {
+  rowDropIndex,
+  useRowReorderDrag,
+} from '@liveworkspace/workbench/hooks/ui/useRowReorderDrag';
 import { useRowMotion } from '@liveworkspace/workbench/hooks/ui/useRowMotion';
 import { DropCaret } from '@liveworkspace/workbench/components/primitives/DropCaret';
 import {
@@ -32,19 +35,13 @@ import { HoverCard, lucideGlyph } from '@livesites/ui';
 import {
   SITE_HEADER,
   isCollectionRoute,
+  navPages,
   pageParents,
   type Site,
-  type SitePage,
   type SiteSection,
 } from '@livesites/design/site';
-import {
-  kindLabel,
-  sectionItemGroups,
-  sectionVariant,
-  type ItemGroup,
-  type SectionItems,
-} from '@livesites/templates/site';
-import { onlyOne } from './selected-item';
+import { sectionItemGroups, type ItemGroup, type SectionItems } from '@livesites/templates/site';
+import { limitWords, onlyOne } from './selected-item';
 import { PanelSection } from '../site-ui';
 import { setSiteEditor } from '../site-editor-store';
 import { usePageActions } from '../pages/usePageActions';
@@ -107,6 +104,97 @@ export function SectionItemsGroups({
   );
 }
 
+// --- The rows both lists draw ---------------------------------------------------------------------------------------
+
+const ROW_BUTTON =
+  'flex min-h-8 min-w-0 flex-1 cursor-pointer items-start gap-2 self-stretch rounded-md py-1.5 pr-1 text-left outline-none focus-visible:ring-2 focus-visible:ring-brand-500 pointer-coarse:items-center';
+const ADD_BUTTON =
+  'mt-1.5 flex h-8 w-full items-center justify-center gap-1.5 rounded-lg border border-dashed text-[13px] font-medium transition-colors duration-micro pointer-coarse:h-11';
+const ADD_READY =
+  'cursor-pointer border-slate-300 text-slate-700 hover:border-brand-500 hover:bg-brand-50 hover:text-brand-800 dark:border-slate-600 dark:text-slate-200 dark:hover:border-brand-400 dark:hover:bg-brand-400/10 dark:hover:text-brand-100';
+
+/** One row: its grip, its own button (`children`) and More, dragged by a mouse anywhere on it but More, by a finger on
+ *  its grip. `slot` is the attribute the list's reorder drag finds its rows by. */
+function PanelRow({
+  id,
+  index,
+  slot,
+  item,
+  motion,
+  reorder,
+  on = false,
+  name,
+  moreClass = '',
+  menuOpen,
+  onMore,
+  children,
+}: {
+  id: string;
+  index: number;
+  slot: Record<`data-${string}`, number>;
+  item?: Record<`data-${string}`, string>;
+  motion: ReturnType<typeof useRowMotion>;
+  reorder: ReturnType<typeof useRowReorderDrag>;
+  /** Selected on the canvas: tinted, its More always shown. */
+  on?: boolean;
+  name: string;
+  moreClass?: string;
+  menuOpen: boolean;
+  onMore: (anchor: HTMLElement) => void;
+  children: ReactNode;
+}) {
+  const row = motion.rowProps(index);
+  return (
+    <li
+      {...slot}
+      className={`pb-px ${row.className} ${reorder.moving && reorder.draggingId === id ? 'opacity-40' : ''}`}
+      onAnimationEnd={row.onAnimationEnd}
+    >
+      {reorder.caretBefore(index) ? <DropCaret /> : null}
+      <div
+        {...item}
+        data-selected={on ? '' : undefined}
+        onPointerDown={(e) => {
+          if (e.pointerType === 'touch') return;
+          if ((e.target as Element).closest('[data-row-more]')) return;
+          reorder.beginDrag(e, id);
+        }}
+        className={`group/row relative flex min-h-8 cursor-grab items-start gap-1 pointer-coarse:items-center rounded-lg pl-1 pr-1 transition-colors duration-micro active:cursor-grabbing pointer-coarse:min-h-11 motion-reduce:transition-none ${
+          on
+            ? 'bg-brand-50 text-brand-950 dark:bg-brand-400/10 dark:text-brand-50'
+            : 'text-slate-700 hover:bg-slate-100 dark:text-slate-200 dark:hover:bg-slate-800/70'
+        }`}
+      >
+        <span
+          aria-hidden
+          onPointerDown={(e) => {
+            if (e.pointerType === 'touch') reorder.beginDrag(e, id);
+          }}
+          className="flex h-8 w-4 shrink-0 touch-none items-center justify-center text-slate-400 dark:text-slate-400"
+        >
+          <Grip />
+        </span>
+        {children}
+        <button
+          type="button"
+          data-row-more=""
+          aria-label={`More for ${name}`}
+          aria-haspopup="menu"
+          aria-expanded={menuOpen}
+          onClick={(e) => onMore(e.currentTarget)}
+          className={`relative touch-target mt-1 flex size-6 pointer-coarse:mt-0 shrink-0 cursor-pointer items-center justify-center rounded-md text-slate-500 outline-none transition-opacity duration-micro hover:bg-slate-200/70 hover:text-slate-900 focus-visible:opacity-100 focus-visible:ring-2 focus-visible:ring-brand-500 pointer-coarse:opacity-100 motion-reduce:transition-none dark:text-slate-400 dark:hover:bg-slate-700 dark:hover:text-white ${moreClass} ${
+            menuOpen || on
+              ? 'opacity-100'
+              : 'opacity-0 group-focus-within/row:opacity-100 group-hover/row:opacity-100'
+          }`}
+        >
+          <More />
+        </button>
+      </div>
+    </li>
+  );
+}
+
 // --- A section's items -------------------------------------------------------------------------------------------
 
 function ItemsList({
@@ -126,25 +214,15 @@ function ItemsList({
   const count = ids.length;
   const one = titleNoun(noun[0]);
   const many = titleNoun(noun[1]);
-  const layout = sectionVariant(section.variant)?.label ?? kindLabel(section.kind);
   const full = count >= limits.max;
   const fewest = count <= limits.min;
-  const fullWhy = `${layout} shows ${limits.max} ${limits.max === 1 ? noun[0] : noun[1]} at most.`;
-  const fewestWhy = `${layout} keeps ${limits.min} ${limits.min === 1 ? noun[0] : noun[1]} at least.`;
+  const words = limitWords(section, limits, noun);
   const name = (i: number) => labels[i] || `${one} ${i + 1}`;
   const reorder = useRowReorderDrag({
     slot: 'site-item-slot',
     count,
     onDrop: (id, drop) => {
-      const from = ids.indexOf(id);
-      const to =
-        drop.side === 'inside'
-          ? null
-          : (() => {
-              let t = drop.side === 'before' ? drop.index : drop.index + 1;
-              if (from < t) t -= 1;
-              return t === from ? null : t;
-            })();
+      const to = rowDropIndex(ids.indexOf(id), drop, count);
       if (to !== null) actions.move(section.id, id, to);
     },
   });
@@ -196,78 +274,45 @@ function ItemsList({
       >
         {ids.map((id, i) => {
           const on = id === selectedId;
-          const row = motion.rowProps(i);
           return (
-            <li
+            <PanelRow
               key={id}
-              data-site-item-slot={i}
-              className={`pb-px ${row.className} ${reorder.moving && reorder.draggingId === id ? 'opacity-40' : ''}`}
-              onAnimationEnd={row.onAnimationEnd}
+              id={id}
+              index={i}
+              slot={{ 'data-site-item-slot': i }}
+              item={{ 'data-site-item': id }}
+              motion={motion}
+              reorder={reorder}
+              on={on}
+              name={name(i)}
+              moreClass="active:bg-slate-300/60 dark:active:bg-slate-600"
+              menuOpen={menu?.id === id}
+              onMore={(anchor) => setMenu({ id, anchor })}
             >
-              {reorder.caretBefore(i) ? <DropCaret /> : null}
-              <div
-                data-site-item={id}
-                data-selected={on ? '' : undefined}
-                onPointerDown={(e) => {
-                  if (e.pointerType === 'touch') return;
-                  if ((e.target as Element).closest('[data-row-more]')) return;
-                  reorder.beginDrag(e, id);
+              <button
+                type="button"
+                data-site-item-row={id}
+                aria-current={on ? 'true' : undefined}
+                aria-label={`${name(i)}, ${noun[0]} ${i + 1} of ${count}`}
+                onClick={(e) => {
+                  if (!reorder.consumeDragClick(e.timeStamp)) actions.select(section.id, id);
                 }}
-                className={`group/row relative flex min-h-8 cursor-grab items-start gap-1 pointer-coarse:items-center rounded-lg pl-1 pr-1 transition-colors duration-micro active:cursor-grabbing pointer-coarse:min-h-11 motion-reduce:transition-none ${
-                  on
-                    ? 'bg-brand-50 text-brand-950 dark:bg-brand-400/10 dark:text-brand-50'
-                    : 'text-slate-700 hover:bg-slate-100 dark:text-slate-200 dark:hover:bg-slate-800/70'
-                }`}
+                onKeyDown={(e) => onKey(e, i)}
+                className={ROW_BUTTON}
               >
                 <span
                   aria-hidden
-                  onPointerDown={(e) => {
-                    if (e.pointerType === 'touch') reorder.beginDrag(e, id);
-                  }}
-                  className="flex h-8 w-4 shrink-0 touch-none items-center justify-center text-slate-400 dark:text-slate-400"
+                  className="w-4 shrink-0 text-right text-[11px] font-medium leading-5 tabular-nums text-slate-500 dark:text-slate-400"
                 >
-                  <Grip />
+                  {i + 1}
                 </span>
-                <button
-                  type="button"
-                  data-site-item-row={id}
-                  aria-current={on ? 'true' : undefined}
-                  aria-label={`${name(i)}, ${noun[0]} ${i + 1} of ${count}`}
-                  onClick={(e) => {
-                    if (!reorder.consumeDragClick(e.timeStamp)) actions.select(section.id, id);
-                  }}
-                  onKeyDown={(e) => onKey(e, i)}
-                  className="flex min-h-8 min-w-0 flex-1 cursor-pointer items-start gap-2 self-stretch rounded-md py-1.5 pr-1 text-left outline-none focus-visible:ring-2 focus-visible:ring-brand-500 pointer-coarse:items-center"
+                <span
+                  className={`line-clamp-2 min-w-0 flex-1 break-words text-[13px] leading-5 ${on ? 'font-semibold' : 'font-medium'} ${labels[i] ? '' : 'text-slate-500 dark:text-slate-400'}`}
                 >
-                  <span
-                    aria-hidden
-                    className="w-4 shrink-0 text-right text-[11px] font-medium leading-5 tabular-nums text-slate-500 dark:text-slate-400"
-                  >
-                    {i + 1}
-                  </span>
-                  <span
-                    className={`line-clamp-2 min-w-0 flex-1 break-words text-[13px] leading-5 ${on ? 'font-semibold' : 'font-medium'} ${labels[i] ? '' : 'text-slate-500 dark:text-slate-400'}`}
-                  >
-                    {name(i)}
-                  </span>
-                </button>
-                <button
-                  type="button"
-                  data-row-more=""
-                  aria-label={`More for ${name(i)}`}
-                  aria-haspopup="menu"
-                  aria-expanded={menu?.id === id}
-                  onClick={(e) => setMenu({ id, anchor: e.currentTarget })}
-                  className={`relative touch-target mt-1 flex size-6 pointer-coarse:mt-0 shrink-0 cursor-pointer items-center justify-center rounded-md text-slate-500 outline-none transition-opacity duration-micro hover:bg-slate-200/70 hover:text-slate-900 focus-visible:opacity-100 focus-visible:ring-2 focus-visible:ring-brand-500 active:bg-slate-300/60 pointer-coarse:opacity-100 motion-reduce:transition-none dark:text-slate-400 dark:hover:bg-slate-700 dark:hover:text-white dark:active:bg-slate-600 ${
-                    menu?.id === id || on
-                      ? 'opacity-100'
-                      : 'opacity-0 group-focus-within/row:opacity-100 group-hover/row:opacity-100'
-                  }`}
-                >
-                  <More />
-                </button>
-              </div>
-            </li>
+                  {name(i)}
+                </span>
+              </button>
+            </PanelRow>
           );
         })}
         {reorder.caretAfterLast ? <DropCaret /> : null}
@@ -275,17 +320,17 @@ function ItemsList({
       <HoverCard
         block
         title={`Add ${one}`}
-        description={full ? fullWhy : `A new ${noun[0]} at the end, built like the others.`}
+        description={full ? words.most : `A new ${noun[0]} at the end, built like the others.`}
       >
         <button
           type="button"
           data-items-add={group}
           aria-disabled={full || undefined}
           onClick={add}
-          className={`mt-1.5 flex h-8 w-full items-center justify-center gap-1.5 rounded-lg border border-dashed text-[13px] font-medium transition-colors duration-micro pointer-coarse:h-11 ${
+          className={`${ADD_BUTTON} ${
             full
               ? 'cursor-not-allowed border-slate-200 text-slate-400 dark:border-slate-700 dark:text-slate-400'
-              : 'cursor-pointer border-slate-300 text-slate-700 hover:border-brand-500 hover:bg-brand-50 hover:text-brand-800 dark:border-slate-600 dark:text-slate-200 dark:hover:border-brand-400 dark:hover:bg-brand-400/10 dark:hover:text-brand-100'
+              : ADD_READY
           }`}
         >
           <Plus />
@@ -313,7 +358,7 @@ function ItemsList({
                 label: 'Duplicate',
                 icon: M('copy'),
                 disabled: full,
-                why: full ? fullWhy : undefined,
+                why: full ? words.most : undefined,
                 onClick: () => {
                   actions.duplicate(section.id, menu.id, group);
                   motion.enter(menuAt + 1);
@@ -325,7 +370,7 @@ function ItemsList({
                 label: 'Remove',
                 icon: M('bin'),
                 disabled: fewest,
-                why: fewest ? fewestWhy : undefined,
+                why: fewest ? words.fewest : undefined,
                 onClick: () => remove(menuAt),
               },
             ],
@@ -359,17 +404,13 @@ function ItemsList({
 
 // --- The header's links --------------------------------------------------------------------------------------------
 
-/** The pages the navigation shows, in order (render-html's nav: shown, and not a collection's page). */
-const navPages = (site: Site): SitePage[] =>
-  site.pages.filter((p) => p.nav !== false && !isCollectionRoute(p.route));
-
 function HeaderLinks({ site }: { site: Site }) {
   const pages = usePageActions();
   const phone = useIsMobileViewport();
   const motion = useRowMotion();
   const [menu, setMenu] = useState<{ id: string; anchor: HTMLElement } | null>(null);
   const [adding, setAdding] = useState<HTMLElement | null>(null);
-  const shown = navPages(site);
+  const shown = navPages(site.pages);
   const hidden = site.pages.filter((p) => p.nav === false && !isCollectionRoute(p.route));
   // A link moves among the links of pages at its own level: a move never puts a page inside another, or out of one,
   // which would change its address (that is the Pages sidebar's).
@@ -415,71 +456,41 @@ function HeaderLinks({ site }: { site: Site }) {
         onPointerCancel={reorder.endDrag}
       >
         {shown.map((page, i) => {
-          const row = motion.rowProps(i);
           const title = page.title || 'Untitled Page';
           return (
-            <li
+            <PanelRow
               key={page.id}
-              data-site-link-slot={i}
-              className={`pb-px ${row.className} ${reorder.moving && reorder.draggingId === page.id ? 'opacity-40' : ''}`}
-              onAnimationEnd={row.onAnimationEnd}
+              id={page.id}
+              index={i}
+              slot={{ 'data-site-link-slot': i }}
+              motion={motion}
+              reorder={reorder}
+              name={title}
+              menuOpen={menu?.id === page.id}
+              onMore={(anchor) => setMenu({ id: page.id, anchor })}
             >
-              {reorder.caretBefore(i) ? <DropCaret /> : null}
-              <div
-                onPointerDown={(e) => {
-                  if (e.pointerType === 'touch') return;
-                  if ((e.target as Element).closest('[data-row-more]')) return;
-                  reorder.beginDrag(e, page.id);
+              <button
+                type="button"
+                data-site-link-row={page.id}
+                aria-label={`${title}, ${page.route}`}
+                onClick={(e) => {
+                  if (!reorder.consumeDragClick(e.timeStamp)) pages.go(page.id);
                 }}
-                className="group/row relative flex min-h-8 cursor-grab items-start gap-1 pointer-coarse:items-center rounded-lg pl-1 pr-1 text-slate-700 transition-colors duration-micro hover:bg-slate-100 active:cursor-grabbing pointer-coarse:min-h-11 motion-reduce:transition-none dark:text-slate-200 dark:hover:bg-slate-800/70"
+                onKeyDown={(e) => {
+                  if (!e.altKey || (e.key !== 'ArrowUp' && e.key !== 'ArrowDown')) return;
+                  e.preventDefault();
+                  move(i, e.key === 'ArrowUp' ? -1 : 1);
+                }}
+                className={ROW_BUTTON}
               >
-                <span
-                  aria-hidden
-                  onPointerDown={(e) => {
-                    if (e.pointerType === 'touch') reorder.beginDrag(e, page.id);
-                  }}
-                  className="flex h-8 w-4 shrink-0 touch-none items-center justify-center text-slate-400 dark:text-slate-400"
-                >
-                  <Grip />
+                <span className="line-clamp-2 min-w-0 flex-1 break-words text-[13px] font-medium leading-5">
+                  {title}
                 </span>
-                <button
-                  type="button"
-                  data-site-link-row={page.id}
-                  aria-label={`${title}, ${page.route}`}
-                  onClick={(e) => {
-                    if (!reorder.consumeDragClick(e.timeStamp)) pages.go(page.id);
-                  }}
-                  onKeyDown={(e) => {
-                    if (!e.altKey || (e.key !== 'ArrowUp' && e.key !== 'ArrowDown')) return;
-                    e.preventDefault();
-                    move(i, e.key === 'ArrowUp' ? -1 : 1);
-                  }}
-                  className="flex min-h-8 min-w-0 flex-1 cursor-pointer items-start gap-2 self-stretch rounded-md py-1.5 pr-1 text-left outline-none focus-visible:ring-2 focus-visible:ring-brand-500 pointer-coarse:items-center"
-                >
-                  <span className="line-clamp-2 min-w-0 flex-1 break-words text-[13px] font-medium leading-5">
-                    {title}
-                  </span>
-                  <span className="max-w-24 shrink-0 truncate text-[11.5px] leading-5 tabular-nums text-slate-500 dark:text-slate-400">
-                    {page.route}
-                  </span>
-                </button>
-                <button
-                  type="button"
-                  data-row-more=""
-                  aria-label={`More for ${title}`}
-                  aria-haspopup="menu"
-                  aria-expanded={menu?.id === page.id}
-                  onClick={(e) => setMenu({ id: page.id, anchor: e.currentTarget })}
-                  className={`relative touch-target mt-1 flex size-6 pointer-coarse:mt-0 shrink-0 cursor-pointer items-center justify-center rounded-md text-slate-500 outline-none transition-opacity duration-micro hover:bg-slate-200/70 hover:text-slate-900 focus-visible:opacity-100 focus-visible:ring-2 focus-visible:ring-brand-500 pointer-coarse:opacity-100 motion-reduce:transition-none dark:text-slate-400 dark:hover:bg-slate-700 dark:hover:text-white ${
-                    menu?.id === page.id
-                      ? 'opacity-100'
-                      : 'opacity-0 group-focus-within/row:opacity-100 group-hover/row:opacity-100'
-                  }`}
-                >
-                  <More />
-                </button>
-              </div>
-            </li>
+                <span className="max-w-24 shrink-0 truncate text-[11.5px] leading-5 tabular-nums text-slate-500 dark:text-slate-400">
+                  {page.route}
+                </span>
+              </button>
+            </PanelRow>
           );
         })}
         {reorder.caretAfterLast ? <DropCaret /> : null}
@@ -490,7 +501,7 @@ function HeaderLinks({ site }: { site: Site }) {
         aria-haspopup="menu"
         aria-expanded={!!adding}
         onClick={(e) => setAdding(e.currentTarget)}
-        className="mt-1.5 flex h-8 w-full cursor-pointer items-center justify-center gap-1.5 rounded-lg border border-dashed border-slate-300 text-[13px] font-medium text-slate-700 transition-colors duration-micro hover:border-brand-500 hover:bg-brand-50 hover:text-brand-800 pointer-coarse:h-11 dark:border-slate-600 dark:text-slate-200 dark:hover:border-brand-400 dark:hover:bg-brand-400/10 dark:hover:text-brand-100"
+        className={`${ADD_BUTTON} ${ADD_READY}`}
       >
         <Plus />
         <span className="text-optical-line">Add Link</span>
@@ -508,13 +519,7 @@ function HeaderLinks({ site }: { site: Site }) {
                 setAdding(null);
                 pages.toggleNav(p.id);
                 // It joins the links at its place in the site's page order.
-                motion.enter(
-                  site.pages
-                    .filter(
-                      (x) => x.id === p.id || (x.nav !== false && !isCollectionRoute(x.route)),
-                    )
-                    .findIndex((x) => x.id === p.id),
-                );
+                motion.enter(site.pages.filter((x) => x === p || shown.includes(x)).indexOf(p));
               }}
             />
           ))}

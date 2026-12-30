@@ -7,7 +7,7 @@ import { useState } from 'react';
 import { Button } from '@livesites/ui';
 import type { BuildSummary } from '@livesites/api-schema/publish';
 import { rollBackTo } from './publish-client';
-import { PanelHeading, useNow } from './publish-ui';
+import { ActionError, PanelHeading, useNow } from './publish-ui';
 import { historyWords, whenWords } from './publish-words';
 import { usePublishAction } from './usePublishAction';
 
@@ -70,11 +70,7 @@ export function PublishHistory({
           );
         })}
       </ol>
-      {action.error ? (
-        <p role="alert" className="text-sm text-red-700 dark:text-red-300">
-          {action.error.message}
-        </p>
-      ) : null}
+      {action.error ? <ActionError message={action.error.message} /> : null}
       {history.length > FIRST_ROWS ? (
         <button
           type="button"

@@ -32,8 +32,6 @@ import { setSiteEditor, siteEditorState } from './site-editor-store';
 import { useSite } from './useSite';
 import { useGlideToSection } from './useGlideToSection';
 
-export type SectionActions = ReturnType<typeof useSectionActions>;
-
 export function useSectionActions() {
   const { commit, site } = useSite();
   const toast = useToast();

@@ -133,8 +133,11 @@ export function siteBarCategories({
       section: connected ? { id: connected.app, label: connected.app, icon: mark } : undefined,
     };
   };
-  const asCategory = (g: SiteGallery, section?: string): SiteBarCategory => {
-    const groups = g.kinds.map(kindGroup);
+  const asCategory = (
+    g: SiteGallery,
+    section?: string,
+    groups: GalleryGroups = g.kinds.map(kindGroup),
+  ): SiteBarCategory => {
     every.push({ id: g.id, label: g.label, groups });
     return {
       id: g.id,
@@ -150,7 +153,6 @@ export function siteBarCategories({
   // Concepts: the Concept Graphic kind's graphics down the side in the palette's Concepts groups (Layers, Process,
   // Relationships), not by kind (section-library.md "Concept graphics").
   const conceptsCategory = (): SiteBarCategory => {
-    const g = CONCEPTS_GALLERY;
     const variants = variantsOf('concept');
     const groups: GalleryGroups = CONCEPT_GROUPS.map((group) => ({
       id: group.id,
@@ -161,17 +163,7 @@ export function siteBarCategories({
         return v ? [card('concept', variantGlyph(v.id, CONCEPT_LIBRARY_KIND.icon), v)] : [];
       }),
     }));
-    every.push({ id: g.id, label: g.label, groups });
-    return {
-      id: g.id,
-      label: g.label,
-      description: g.blurb,
-      icon: kindGlyph(g.icon),
-      tiles: null,
-      content: gallery(g.id, g.label, groups, every),
-      width: PREVIEW_GALLERY_FLYOUT_PX,
-      section: 'Graphics',
-    };
+    return asCategory(CONCEPTS_GALLERY, 'Graphics', groups);
   };
   const kinds = SITE_GALLERIES.map((g) => asCategory(g));
   const moreOnly: SiteBarCategory[] = [

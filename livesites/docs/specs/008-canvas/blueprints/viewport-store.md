@@ -44,7 +44,6 @@ canvas, not the editor**. The same shape as the [Selection store](selection-stor
 | Publishing our view (follow-me) | `viewport.subscribe` in an effect, plus a send on a tab switch                                                                                    |
 | `useFollowMe`                   | applies a peer's view with one `setView` after recording it; while following, `viewport.subscribe` ends the follow on any other view              |
 | `useCanvasPinchZoom`            | zooms at a point through `smoothZoomFor(viewport)`, stepping from its `target()`: a notch eases (one `setView` a frame), a pinch is one `setView` |
-| `TourHost` (viewport centre)    | `viewport.get().offset` when the step runs                                                                                                        |
 | The editor context              | carries `viewport`, not `viewportZoom` / `viewportOffset`                                                                                         |
 | `EditorCanvasHost` → `Canvas`   | passes no view; `EditorView` provides the store (`ViewportStoreProvider`) and `CanvasView` subscribes with `useViewportOf`                        |
 

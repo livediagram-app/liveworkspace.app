@@ -9,7 +9,7 @@ import { lucideCheck, lucideCopy, lucideExternalLink } from '@liveworkspace/icon
 import { freeAddressLabel, type PublishStatus } from '@livesites/api-schema/publish';
 import { AddressField, useAddressCheck } from './AddressField';
 import { changeAddress } from './publish-client';
-import { PanelHeading, Reveal, RowButton, StateDot } from './publish-ui';
+import { ActionError, PanelHeading, Reveal, RowButton, StateDot } from './publish-ui';
 import { finishName } from './publish-words';
 import { usePublishAction } from './usePublishAction';
 
@@ -125,11 +125,7 @@ function FreeAddress({
                 hint="The old address forwards here for 30 days."
                 autoFocus={changing}
               />
-              {action.error ? (
-                <p role="alert" className="text-sm text-red-700 dark:text-red-300">
-                  {action.error.message}
-                </p>
-              ) : null}
+              {action.error ? <ActionError message={action.error.message} /> : null}
               <div className="flex gap-2">
                 <Button
                   size="sm"

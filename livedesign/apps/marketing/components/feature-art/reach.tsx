@@ -16,7 +16,7 @@ import {
   TEXT_STRONG,
 } from '@liveworkspace/marketing-site/components/feature-art/canvas-marks';
 import { Cursor, Frame, MONO } from '@liveworkspace/marketing-site/components/feature-art/shared';
-import { MiniPage } from './page-tiles';
+import { MiniPage } from '@liveworkspace/marketing-site/components/feature-art/page-tiles';
 
 // The search panel: "logo" typed after ⌘K, one hit in each of its groups in their order (Designs, Tabs,
 // Actions, Help; packages/workbench/src/lib/editor-search/build-search-results.ts): a design, a tab, Mirror Copy

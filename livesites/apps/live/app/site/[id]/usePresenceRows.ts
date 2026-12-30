@@ -1,11 +1,10 @@
 // Derived presence rows for the editor render, lifted out of
 // useEditorState. Wraps the pure builders in lib/presence-rows with
 // the memoisation + the live state they join over (usePresenceState
-// values, the local laser trail, the active tab). Pure derivation:
+// values, the active tab). Pure derivation:
 // no handlers, no setters, nothing here mutates state.
 
-import { useCallback, useMemo } from 'react';
-import { mapStore, type ReadableStore } from '@liveworkspace/workbench/lib/state-store';
+import { useMemo } from 'react';
 import {
   useLocalBesideTab,
   useRemoteBesideTabs,
@@ -14,17 +13,9 @@ import type { Tab } from '@livesites/design';
 import type { Participant } from '@/lib/identity';
 import { useOwnPicture } from '@/lib/own-picture';
 import type { PresenceClock } from './usePresenceState';
-import type { LaserPoint } from '@liveworkspace/workbench/lib/laser-buffer';
-import type { LaserConfig } from '@/lib/laser-config';
 import type { AgentPresence } from '@livesites/api-schema';
-import { buildAgentFocusByElement, foldAgentPresence } from '@/lib/agent-presence-rows';
-import {
-  buildLaserTrailRows,
-  buildParticipantsByTab,
-  buildRemoteCursorRows,
-  buildRemoteSelectionsByElement,
-  type RemoteSelection,
-} from '@/lib/presence-rows';
+import { foldAgentPresence } from '@/lib/agent-presence-rows';
+import { buildParticipantsByTab, buildRemoteCursorRows } from '@/lib/presence-rows';
 
 type PresenceRowsDeps = {
   siteShareable: boolean;
@@ -32,19 +23,13 @@ type PresenceRowsDeps = {
   activeId: string;
   selfParticipant: Participant;
   tabs: Tab[];
-  // Everything below comes from usePresenceState / useEditorBroadcast.
+  // Everything below comes from usePresenceState.
   livePresence: Participant[];
   // Agents present in the room (docs/specs/024-agents/agent-presence.md), folded into the tab rows.
   liveAgents: AgentPresence[];
   presenceClock: PresenceClock;
   remoteTabFocus: Map<string, string>;
   remoteCursors: Map<string, { tabId: string; x: number; y: number } | null>;
-  remoteSelections: Map<string, RemoteSelection>;
-  // Peers' trails, in a store: joined into the rows below for the laser overlay alone to read.
-  remoteLaserTrails: ReadableStore<Map<string, { tabId: string; points: LaserPoint[] }>>;
-  localLaserTrail: LaserPoint[];
-  // The local participant's laser pen (docs/specs/008-canvas/laser-panel.md).
-  selfLaserConfig?: LaserConfig;
 };
 
 export function usePresenceRows(deps: PresenceRowsDeps) {
@@ -59,19 +44,8 @@ export function usePresenceRows(deps: PresenceRowsDeps) {
     presenceClock,
     remoteTabFocus,
     remoteCursors,
-    remoteSelections,
-    remoteLaserTrails,
-    localLaserTrail,
-    // Our own pen (docs/specs/008-canvas/laser-panel.md): peers' arrive with their samples, ours is read
-    // from state so our trail never lags a change we just made.
-    selfLaserConfig,
   } = deps;
 
-  // Per-element remote-selection map. Looks up each participant id
-  // against the current `livePresence` so we can render their colour +
-  // initials without bringing the participant blob along in every
-  // `select` op. Self is filtered out: we don't need a "you're here"
-  // badge on top of our own selection ring.
   const livePresenceById = useMemo(
     () => new Map(livePresence.map((p) => [p.id, p] as const)),
     [livePresence],
@@ -131,74 +105,5 @@ export function usePresenceRows(deps: PresenceRowsDeps) {
     () => buildRemoteCursorRows(remoteCursors, livePresenceById, selfParticipant.id, activeId),
     [remoteCursors, livePresenceById, selfParticipant.id, activeId],
   );
-  // Laser trails for the LaserOverlay: local first, then any peers
-  // whose latest sample is on the active tab and whose participant
-  // entry is still live. The overlay handles fade + cleanup; we just
-  // assemble per-tab visibility here.
-  // A store, read by the laser overlay alone: a peer's trail moving renders the overlay, never this hook's owner.
-  const laserTrailRows = useMemo(
-    () =>
-      mapStore(remoteLaserTrails, (remote) =>
-        buildLaserTrailRows({
-          localLaserTrail,
-          remoteLaserTrails: remote,
-          livePresenceById,
-          selfId: selfParticipant.id,
-          selfColor: selfParticipant.color,
-          activeId,
-          selfLaserConfig,
-        }),
-      ),
-    [
-      localLaserTrail,
-      remoteLaserTrails,
-      livePresenceById,
-      selfParticipant.id,
-      selfParticipant.color,
-      activeId,
-      selfLaserConfig,
-    ],
-  );
-  const remoteSelectionsByElement = useMemo(
-    () =>
-      buildRemoteSelectionsByElement(
-        remoteSelections,
-        livePresenceById,
-        selfParticipant.id,
-        activeId,
-      ),
-    [remoteSelections, livePresenceById, selfParticipant.id, activeId],
-  );
-  // What each agent names in focus on the active tab, for the focus rings. Never part of the lock below: an agent
-  // holds nothing.
-  const activeTab = tabs.find((tab) => tab.id === activeId);
-  const agentFocusByElement = useMemo(
-    () =>
-      buildAgentFocusByElement(
-        liveAgents,
-        activeId,
-        new Set((activeTab?.elements ?? []).map((element) => element.id)),
-      ),
-    [liveAgents, activeId, activeTab],
-  );
-  // Concurrent-selection lock (docs/specs/007-editor/live-app.md): an element another participant
-  // has selected is off-limits to the local user. buildRemoteSelections-
-  // ByElement already filters out our own selection, so a hit here always
-  // means someone ELSE holds it. The selection hooks consult this to block
-  // select / edit / marquee; the element view uses it for the cursor +
-  // "Locked to <name>" hover card.
-  const lockedByOther = useCallback(
-    (id: string) => remoteSelectionsByElement.get(id)?.some((s) => s.holds) ?? false,
-    [remoteSelectionsByElement],
-  );
-
-  return {
-    livePresenceById,
-    participantsByTab,
-    remoteCursorRows,
-    laserTrailRows,
-    remoteSelectionsByElement,
-    agentFocusByElement,
-    lockedByOther,
-  };
+  return { participantsByTab, remoteCursorRows };
 }

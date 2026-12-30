@@ -18,7 +18,7 @@ const link = (sources: Record<string, unknown>[]): LinkFile => ({
   root: '/work',
   host: null,
   covers: { folder: null, documents: [DOC] },
-  mirror: { level: 'none', dir: 'diagrams' },
+  mirror: { level: 'none', images: false, dir: 'diagrams' },
   hooks: { block: false },
   sources,
 });

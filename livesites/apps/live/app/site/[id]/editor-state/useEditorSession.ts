@@ -1,7 +1,6 @@
-import { useRef, useState } from 'react';
+import { useMemo, useRef, useState } from 'react';
 import { embedOpensReadOnly, embedSessionRole } from '@liveworkspace/media/embed-read-only';
 import type { CommentMention } from '@livesites/design';
-import { useEditorContextMenu } from '@/hooks/canvas/useEditorContextMenu';
 import { useEditorPreferences } from '@/hooks/persistence/useEditorPreferences';
 import { useParticipantSession } from '../useParticipantSession';
 import { useConfirm } from '@liveworkspace/workbench/hooks/ui/useConfirm';
@@ -22,7 +21,7 @@ import type { EditorSelection } from './useEditorSelection';
 import type { EditorTools } from './useEditorTools';
 
 // Who is here and what they may do: the local participant, the sharing and realtime-room slice, the comment
-// threads, editor preferences, the context menu, confirm and toast, the persistence and presence state slices,
+// threads, editor preferences, confirm and toast, the persistence and presence state slices,
 // which tabs have loaded, the site id and hydration flag, the Trash state, the role preview and the Participant
 // session.
 //
@@ -59,7 +58,7 @@ export function useEditorSession({
   // Keyboard-shortcut catalog modal + per-device disable toggle.
   // The toggle gates EVERY shortcut in useEditorKeyboardShortcuts
   // below; the modal opens from a button in the TabBar.
-  const { enabled: shortcutsEnabled, setEnabled: setShortcutsEnabled } = useShortcutsEnabled();
+  const { enabled: shortcutsEnabled } = useShortcutsEnabled();
   // Sharing, session-permission and realtime-room infrastructure: the
   // shareable / team / share-code flags that gate the WS room, owner +
   // owner-badge info, the share-link list + password, the granted
@@ -111,7 +110,6 @@ export function useEditorSession({
     openComments,
     closeComments,
     addComment,
-    replaceCommentId,
     deleteComment,
     resolveThread,
     unresolveThread,
@@ -135,31 +133,13 @@ export function useEditorSession({
       ),
     openElsewhere: openSiteThread,
   });
-  // Per-user editor preferences (docs/specs/007-editor/user-preferences.md): the state, the ref mirrors
-  // the drag hook reads, and the localStorage read + D1 sync effects.
+  // Per-user editor preferences (docs/specs/007-editor/user-preferences.md): the state, and the localStorage read
+  // and D1 sync effects.
   // See useEditorPreferences.
-  const {
-    userPreferences,
-    setUserPreferences,
-    prefsSettled,
-    autoRebindArrowsRef,
-    alignmentGuidesRef,
-  } = useEditorPreferences({
+  const { userPreferences, setUserPreferences } = useEditorPreferences({
     ownerId: selfParticipant.id,
     passwordGated: sharePasswordGate !== null,
   });
-
-  // Per-element note popover (state + open/close/setNote handlers)
-  // lives in useEditorNotes. Invoked further down, after `commit`
-  // exists.
-
-  // Right-click context menu state (cursor position + element-scoped
-  // vs tab-scoped mode). See useEditorContextMenu.
-  const { contextMenu, setContextMenu, closeContextMenu } = useEditorContextMenu();
-
-  // Element link picker (open + anchor state) and the link read/write
-  // handlers live in useElementLinks. Invoked further down, after
-  // `openSite` + the selection helpers exist.
 
   const confirm = useConfirm();
   const toast = useToast();
@@ -184,11 +164,8 @@ export function useEditorSession({
     markSeen,
     remoteTabFocus,
     setRemoteTabFocus,
-    remoteSelections,
-    setRemoteSelections,
     remoteCursors,
     setRemoteCursors,
-    remoteLaserTrails,
     setRemoteLaserTrails,
     remoteViewports,
     setRemoteViewports,
@@ -197,13 +174,6 @@ export function useEditorSession({
   } = usePresenceState();
   // Who we follow, for the room connection to say again on a new socket; filled once useFollowMe exists below.
   const followingRef = useRef<string | null>(null);
-  // Local laser trail: held in state so the overlay re-renders when
-  // we append a point, but mutations stay cheap by always producing a
-  // bounded array.
-  // `localLaserTrail` now comes from useEditorBroadcast, declared
-  // further down once the WS gates (roomRef, siteShareable...)
-  // are in scope. Editor-page still reads it for the laserTrailRows
-  // aggregator that Canvas consumes.
   // Dismissing a "shared with you" row lives in useSiteListActions
   // (via useSiteActions below), shared with /explorer and /new.
   // Tab ids whose full payload has been fetched. Hydration loads the
@@ -302,11 +272,19 @@ export function useEditorSession({
   // (docs/specs/013-workspace/tab-scoped-share-links.md).
   const isStructureReadOnly = isReadOnly || sessionTabScope !== null;
 
+  // What reading the site's stored images takes, for an export and for the other pane's drawing; null until the site
+  // has an id to read them under.
+  const imageContext = useMemo(
+    () =>
+      siteId ? { ownerId: selfParticipant.id, siteId, shareCode: sessionShareCode } : undefined,
+    [siteId, selfParticipant.id, sessionShareCode],
+  );
+
   return {
+    imageContext,
     selfParticipant,
     setSelfParticipant,
     shortcutsEnabled,
-    setShortcutsEnabled,
     realtime,
     roomRef,
     siteShareable,
@@ -332,18 +310,11 @@ export function useEditorSession({
     openComments,
     closeComments,
     addComment,
-    replaceCommentId,
     deleteComment,
     resolveThread,
     unresolveThread,
     userPreferences,
     setUserPreferences,
-    prefsSettled,
-    autoRebindArrowsRef,
-    alignmentGuidesRef,
-    contextMenu,
-    setContextMenu,
-    closeContextMenu,
     confirm,
     toast,
     persistence,
@@ -361,11 +332,8 @@ export function useEditorSession({
     markSeen,
     remoteTabFocus,
     setRemoteTabFocus,
-    remoteSelections,
-    setRemoteSelections,
     remoteCursors,
     setRemoteCursors,
-    remoteLaserTrails,
     setRemoteLaserTrails,
     remoteViewports,
     setRemoteViewports,

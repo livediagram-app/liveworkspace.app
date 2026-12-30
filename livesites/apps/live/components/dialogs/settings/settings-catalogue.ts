@@ -237,8 +237,6 @@ export type SettingsCategorySpec = {
   rows: SettingsRowSpec[];
 };
 
-// A phone never draws the minimap (docs/specs/008-canvas/minimap.md), so all
-// three of its rows are inert there and share this note.
 // What every UI scale slider shares (docs/specs/007-editor/ui-scale.md).
 const UI_SCALE_SLIDER = {
   kind: 'slider',

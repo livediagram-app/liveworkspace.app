@@ -2,11 +2,10 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, renderHook } from '@testing-library/react';
 import { useEditorKeyboardShortcuts } from './useEditorKeyboardShortcuts';
-import { modalClosed, modalOpened, pageDimmed } from '@liveworkspace/workbench/lib/modal-guard';
+import { pageDimmed } from '@liveworkspace/workbench/lib/modal-guard';
 import type { EditorKeyboardShortcutsDeps } from './editor-shortcut-keys';
 
-// The listener itself, in a DOM: Delete AND Backspace delete the selection
-// (docs/specs/008-canvas/canvas-and-palette.md#selection-popover).
+// The listener itself, in a DOM: which keys it takes, which it leaves, and what stands in front of it.
 
 // A case states the selection as values; the hook reads it through readSelection.
 type Overrides = Partial<EditorKeyboardShortcutsDeps> & {
@@ -16,19 +15,13 @@ type Overrides = Partial<EditorKeyboardShortcutsDeps> & {
 
 function deps(overrides: Overrides = {}) {
   const spies = {
-    deleteSelected: vi.fn(),
-    deleteMultiSelected: vi.fn(),
     setCanvasTool: vi.fn(),
   };
   const target: Record<string, unknown> = {
-    formatSourceId: null,
-    pendingDraw: null,
     selectedId: 'a',
     multiSelectedIds: new Set<string>(),
-    editingId: null,
     isReadOnly: false,
     participant: false,
-    canvasTool: 'select',
     enabled: true,
     zenMode: false,
     siteTab: false,
@@ -61,60 +54,19 @@ afterEach(() => {
 
 // liveworkspace/docs/specs/004-index/one-explorer.md "The editors' panel: its size and the scrim".
 describe('with the Explorer over the dimmed page', () => {
-  it('nothing behind it is deleted or deselected, and search still opens', () => {
+  it('nothing behind it is deselected, and search still opens', () => {
     const onDeselect = vi.fn();
     const onOpenSearch = vi.fn();
-    const { bag, spies } = deps({ onDeselect, onOpenSearch });
+    const { bag } = deps({ onDeselect, onOpenSearch });
     renderHook(() => useEditorKeyboardShortcuts(bag));
     const clear = pageDimmed();
-    press('Delete');
     press('Escape');
     press('k', { ctrlKey: true });
     clear();
-    expect(spies.deleteSelected).not.toHaveBeenCalled();
     expect(onDeselect).not.toHaveBeenCalled();
     expect(onOpenSearch).toHaveBeenCalledTimes(1);
-    press('Delete');
-    expect(spies.deleteSelected).toHaveBeenCalledTimes(1);
-  });
-});
-
-describe('Delete and Backspace', () => {
-  it('both delete the single selection', () => {
-    const { bag, spies } = deps();
-    renderHook(() => useEditorKeyboardShortcuts(bag));
-    press('Delete');
-    press('Backspace');
-    expect(spies.deleteSelected).toHaveBeenCalledTimes(2);
-  });
-
-  it('both delete a multi-selection', () => {
-    const { bag, spies } = deps({ multiSelectedIds: new Set(['a', 'b']) });
-    renderHook(() => useEditorKeyboardShortcuts(bag));
-    press('Delete');
-    press('Backspace');
-    expect(spies.deleteMultiSelected).toHaveBeenCalledTimes(2);
-    expect(spies.deleteSelected).not.toHaveBeenCalled();
-  });
-
-  it('leave a view-only session and a text edit alone', () => {
-    const readOnly = deps({ isReadOnly: true });
-    renderHook(() => useEditorKeyboardShortcuts(readOnly.bag));
-    expect(press('Backspace').defaultPrevented).toBe(false);
-    expect(readOnly.spies.deleteSelected).not.toHaveBeenCalled();
-    cleanup();
-    const editing = deps({ editingId: 'a' });
-    renderHook(() => useEditorKeyboardShortcuts(editing.bag));
-    press('Delete');
-    expect(editing.spies.deleteSelected).not.toHaveBeenCalled();
-  });
-
-  // docs/specs/013-workspace/share-roles.md: a Participant deletes; the commit guard decides what goes.
-  it("reach a Participant's delete", () => {
-    const participant = deps({ isReadOnly: true, participant: true });
-    renderHook(() => useEditorKeyboardShortcuts(participant.bag));
-    press('Delete');
-    expect(participant.spies.deleteSelected).toHaveBeenCalled();
+    press('Escape');
+    expect(onDeselect).toHaveBeenCalledTimes(1);
   });
 });
 
@@ -134,112 +86,42 @@ describe('a canvas chord a role may not run', () => {
   );
 });
 
-// docs/specs/013-workspace/share-roles.md "The Participant palette": each tile works as an Editor's does, its key too.
-describe("a Participant's palette keys", () => {
-  it('add what its tiles add, and nothing an Editor alone adds', () => {
-    const addSticky = vi.fn();
-    const addText = vi.fn();
-    const addShape = vi.fn();
-    const { bag } = deps({
-      selectedId: null,
-      isReadOnly: true,
-      participant: true,
-      addSticky,
-      addText,
-      addShape,
-    });
-    renderHook(() => useEditorKeyboardShortcuts(bag));
-    expect(press('n').defaultPrevented).toBe(true);
-    press('t');
-    press('r');
-    expect(addSticky).toHaveBeenCalledTimes(1);
-    expect(addText).toHaveBeenCalledTimes(1);
-    expect(addShape).not.toHaveBeenCalled();
-  });
-
-  it("are not a Viewer's", () => {
-    const addSticky = vi.fn();
-    const { bag } = deps({ selectedId: null, isReadOnly: true, addSticky });
-    renderHook(() => useEditorKeyboardShortcuts(bag));
-    expect(press('n').defaultPrevented).toBe(false);
-    expect(addSticky).not.toHaveBeenCalled();
-  });
-});
-
 // docs/specs/004-interface-design/menus.md: while focus is inside a menu of either kind the
 // canvas's shortcuts stand down.
 describe('inside a menu', () => {
-  it('leaves Delete, the arrows and Escape to the menu', () => {
-    const { bag, spies } = deps();
+  it('leaves the arrows and Escape to the menu', () => {
+    const onDeselect = vi.fn();
+    const { bag } = deps({ onDeselect });
     renderHook(() => useEditorKeyboardShortcuts(bag));
     const menu = document.createElement('div');
     menu.setAttribute('data-menu-surface', 'control');
     const row = document.createElement('button');
     menu.append(row);
     document.body.append(menu);
-    for (const key of ['Delete', 'Backspace', 'ArrowDown', 'Escape']) {
+    for (const key of ['ArrowDown', 'Escape', 'z']) {
       const e = new KeyboardEvent('keydown', { key, bubbles: true, cancelable: true });
       row.dispatchEvent(e);
       expect(e.defaultPrevented).toBe(false);
     }
-    expect(spies.deleteSelected).not.toHaveBeenCalled();
+    expect(onDeselect).not.toHaveBeenCalled();
     menu.remove();
   });
 });
 
-// Text highlighted on the page is the browser's to copy, never the canvas's element copy.
-describe('Cmd+C', () => {
-  it('leaves Cmd+C to the browser while text on the page is highlighted', () => {
-    const copySelection = vi.fn();
-    const { bag } = deps({ copySelection });
-    renderHook(() => useEditorKeyboardShortcuts(bag));
-    const p = document.createElement('p');
-    p.textContent = 'https://livesites.app/s/abc';
-    document.body.appendChild(p);
-    window.getSelection()!.selectAllChildren(p);
-    expect(press('c', { metaKey: true }).defaultPrevented).toBe(false);
-    expect(copySelection).not.toHaveBeenCalled();
-    window.getSelection()!.removeAllRanges();
-    expect(press('c', { metaKey: true }).defaultPrevented).toBe(true);
-    expect(copySelection).toHaveBeenCalledOnce();
-    p.remove();
-  });
-});
-
-// Space taps a label edit on the selected shape, unless a dialog is open over the canvas: then Space is
-// the dialog's (pressing its toggle), never an edit on the shape behind it.
-describe('Space tap', () => {
-  const tap = () => {
-    document.dispatchEvent(
-      new KeyboardEvent('keydown', { code: 'Space', key: ' ', bubbles: true }),
-    );
-    document.dispatchEvent(new KeyboardEvent('keyup', { code: 'Space', key: ' ', bubbles: true }));
-  };
-
-  it('edits the selected shape, but not while a dialog is open', () => {
-    const onBeginEditSelected = vi.fn();
-    const { bag } = deps({ onBeginEditSelected });
-    renderHook(() => useEditorKeyboardShortcuts(bag));
-    tap();
-    expect(onBeginEditSelected).toHaveBeenCalledWith('a');
-    onBeginEditSelected.mockClear();
-    modalOpened();
-    try {
-      tap();
-    } finally {
-      modalClosed();
-    }
-    expect(onBeginEditSelected).not.toHaveBeenCalled();
-  });
-});
-
 describe('Escape with a selection', () => {
-  it('deselects', () => {
+  it('deselects, and leaves zen mode only once nothing is selected', () => {
     const onDeselect = vi.fn();
-    const { bag } = deps({ onDeselect });
-    renderHook(() => useEditorKeyboardShortcuts(bag));
+    const onToggleZen = vi.fn();
+    const zen = { onDeselect, onToggleZen, zenMode: true };
+    const view = renderHook(() => useEditorKeyboardShortcuts(deps(zen).bag));
     press('Escape');
     expect(onDeselect).toHaveBeenCalledTimes(1);
+    expect(onToggleZen).not.toHaveBeenCalled();
+    view.unmount();
+    renderHook(() => useEditorKeyboardShortcuts(deps({ ...zen, selectedId: null }).bag));
+    press('Escape');
+    expect(onDeselect).toHaveBeenCalledTimes(1);
+    expect(onToggleZen).toHaveBeenCalledTimes(1);
   });
 });
 
@@ -284,132 +166,36 @@ describe('undo and redo from the start search', () => {
     typed.remove();
     other.remove();
   });
-
-  it('keeps every other chord out of the empty search', () => {
-    const copySelection = vi.fn();
-    renderHook(() => useEditorKeyboardShortcuts(deps({ copySelection }).bag));
-    const input = searchBox('');
-    pressIn(input, 'c', { metaKey: true });
-    expect(copySelection).not.toHaveBeenCalled();
-    input.remove();
-  });
-});
-
-// docs/specs/007-editor/pages-mode.md "Getting around the pages": with nothing selected, the arrows
-// go between pages.
-describe('arrow keys between pages', () => {
-  it('steps forward on Right and Down, back on Left and Up, for every role', () => {
-    const onStepPage = vi.fn(() => true);
-    const { bag } = deps({ selectedId: null, isReadOnly: true, onStepPage });
-    renderHook(() => useEditorKeyboardShortcuts(bag));
-    expect(press('ArrowRight').defaultPrevented).toBe(true);
-    press('ArrowDown');
-    press('ArrowLeft');
-    press('ArrowUp');
-    expect(onStepPage.mock.calls.map((c) => (c as unknown[])[0])).toEqual([1, 1, -1, -1]);
-  });
-
-  it('lets the key be at either end of the row', () => {
-    const { bag } = deps({ selectedId: null, onStepPage: () => false });
-    renderHook(() => useEditorKeyboardShortcuts(bag));
-    expect(press('ArrowRight').defaultPrevented).toBe(false);
-  });
-
-  it('nudges a selection instead', () => {
-    const onStepPage = vi.fn(() => true);
-    const onNudgeSelection = vi.fn();
-    const { bag } = deps({ onStepPage, onNudgeSelection });
-    renderHook(() => useEditorKeyboardShortcuts(bag));
-    press('ArrowRight');
-    expect(onNudgeSelection).toHaveBeenCalledWith(1, 0);
-    expect(onStepPage).not.toHaveBeenCalled();
-  });
-});
-
-// Components (docs/specs/009-elements/components.md "Shortcuts"): matched on the key's code, as Alt changes the letter.
-describe('Make Component and Detach chords', () => {
-  it("runs them for an Editor, never Cmd+K's search, and does nothing for a Viewer", () => {
-    const onMakeComponent = vi.fn();
-    const onDetachComponent = vi.fn();
-    const onOpenSearch = vi.fn();
-    const { bag } = deps({ onMakeComponent, onDetachComponent, onOpenSearch });
-    const view = renderHook(() => useEditorKeyboardShortcuts(bag));
-    press('k', { metaKey: true, altKey: true, code: 'KeyK' });
-    press('b', { metaKey: true, altKey: true, code: 'KeyB' });
-    expect(onMakeComponent).toHaveBeenCalledOnce();
-    expect(onDetachComponent).toHaveBeenCalledOnce();
-    expect(onOpenSearch).not.toHaveBeenCalled();
-    view.unmount();
-    const viewer = deps({ onMakeComponent, isReadOnly: true });
-    renderHook(() => useEditorKeyboardShortcuts(viewer.bag));
-    expect(press('k', { metaKey: true, altKey: true, code: 'KeyK' }).defaultPrevented).toBe(true);
-    expect(onMakeComponent).toHaveBeenCalledOnce();
-  });
 });
 
 describe('Alt with a plain key (docs/specs/008-canvas/canvas-and-palette.md "Navigate & select")', () => {
-  it('runs no plain-key shortcut and types nothing, but a character Alt composes still types', () => {
+  it('runs no plain-key shortcut', () => {
     const onToggleZen = vi.fn();
-    const addShape = vi.fn();
-    const { bag } = deps({ selectedId: null, onToggleZen, addShape });
+    const { bag, spies } = deps({ selectedId: null, onToggleZen });
     renderHook(() => useEditorKeyboardShortcuts(bag));
-    expect(press('r', { code: 'KeyR', altKey: true }).defaultPrevented).toBe(false);
     expect(press('z', { code: 'KeyZ', altKey: true }).defaultPrevented).toBe(false);
-    expect(addShape).not.toHaveBeenCalled();
+    expect(press('h', { code: 'KeyH', altKey: true }).defaultPrevented).toBe(false);
     expect(onToggleZen).not.toHaveBeenCalled();
-    cleanup();
-
-    const onTypeIntoSelected = vi.fn(() => true);
-    const typed = deps({ onTypeIntoSelected });
-    renderHook(() => useEditorKeyboardShortcuts(typed.bag));
-    press('r', { code: 'KeyR', altKey: true });
-    expect(onTypeIntoSelected).not.toHaveBeenCalled();
-    // A Mac's Option+3 composes £.
-    press('£', { code: 'Digit3', altKey: true });
-    expect(onTypeIntoSelected).toHaveBeenCalledWith('a', '£');
+    expect(spies.setCanvasTool).not.toHaveBeenCalled();
   });
 });
 
-// docs/specs/008-canvas/align-and-distribute.md "Keys": an Editor's Alt+letter, taken only when the selection offers it.
-describe('the Align keys', () => {
-  it('run the action and take the key when the selection offers it', () => {
-    const onAlignSelection = vi.fn(() => true);
-    const { bag } = deps({ multiSelectedIds: new Set(['a', 'b']), onAlignSelection });
+describe('on a tab with no site', () => {
+  it('takes V and H as Select and Hand', () => {
+    const { bag, spies } = deps({ selectedId: null });
     renderHook(() => useEditorKeyboardShortcuts(bag));
-    const e = press('å', { code: 'KeyA', altKey: true });
-    expect(onAlignSelection).toHaveBeenCalledWith({ kind: 'align', edge: 'left' });
-    expect(e.defaultPrevented).toBe(true);
-  });
-
-  it('let the key go on when nothing is offered, and never for a Viewer', () => {
-    const onAlignSelection = vi.fn(() => false);
-    const { bag } = deps({ onAlignSelection });
-    renderHook(() => useEditorKeyboardShortcuts(bag));
-    expect(press('a', { code: 'KeyA', altKey: true }).defaultPrevented).toBe(false);
-    cleanup();
-    const viewer = deps({ isReadOnly: true, onAlignSelection: vi.fn(() => true) });
-    renderHook(() => useEditorKeyboardShortcuts(viewer.bag));
-    press('a', { code: 'KeyA', altKey: true });
-    expect(viewer.bag.onAlignSelection).not.toHaveBeenCalled();
+    press('h');
+    press('v');
+    expect(spies.setCanvasTool.mock.calls).toEqual([['pan'], ['select']]);
   });
 });
 
 describe('on a site tab', () => {
-  it('leaves the tool and element keys alone and keeps Z for zen', () => {
-    const addShape = vi.fn();
-    const addSticky = vi.fn();
+  it('leaves the tool keys alone and keeps Z for zen', () => {
     const onToggleZen = vi.fn();
-    const { bag, spies } = deps({
-      siteTab: true,
-      selectedId: null,
-      addShape,
-      addSticky,
-      onToggleZen,
-    });
+    const { bag, spies } = deps({ siteTab: true, selectedId: null, onToggleZen });
     renderHook(() => useEditorKeyboardShortcuts(bag));
-    for (const key of ['r', 'k', 'e', 'n', 'v', 'h', '2']) press(key);
-    expect(addShape).not.toHaveBeenCalled();
-    expect(addSticky).not.toHaveBeenCalled();
+    for (const key of ['r', 'v', 'h', '1']) expect(press(key).defaultPrevented).toBe(false);
     expect(spies.setCanvasTool).not.toHaveBeenCalled();
     press('z');
     expect(onToggleZen).toHaveBeenCalledTimes(1);

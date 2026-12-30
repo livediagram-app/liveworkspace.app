@@ -25,10 +25,6 @@ vi.mock('@/components/providers/workbench-session-context', async (importOrigina
   useWorkbenchSession: () => session.value,
 }));
 
-vi.mock('@/lib/pages-tour', async (importOriginal) => ({
-  ...(await importOriginal<object>()),
-  requestPagesTourRelaunch: vi.fn(),
-}));
 const { SettingsDialog } = await import('./SettingsDialog');
 
 function open() {
@@ -77,18 +73,5 @@ describe('SettingsDialog This app or All', () => {
     expect(open()).toBe(true);
     act(() => rememberPreferencesKeptLocally('user_1'));
     expect(panel.allowAll).toBe(false);
-  });
-});
-
-// The Pages tour (docs/specs/007-editor/pages-tour.md): a kind's row turned on from off reruns it on close.
-describe('SettingsDialog tours on close', () => {
-  it('reruns the Pages tour only when a kind is owed again', async () => {
-    const { requestPagesTourRelaunch } = await import('@/lib/pages-tour');
-    const { relaunchTours } = await import('./SettingsDialog');
-    const all = { pagesTourKinds: ['wireframe'] } as never;
-    relaunchTours(all, all);
-    expect(requestPagesTourRelaunch).not.toHaveBeenCalled();
-    relaunchTours(all, { pagesTourKinds: [] });
-    expect(requestPagesTourRelaunch).toHaveBeenCalledOnce();
   });
 });

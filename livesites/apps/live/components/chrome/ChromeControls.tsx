@@ -71,7 +71,7 @@ export function ChromeControls({
     // phone lays them straight into the bar (`contents`), at the bar's own gap.
     <div data-chrome-controls="" className={CHROME_CLUSTER}>
       {/* The Learn button, first in the cluster and left of Tools: the one way into a tour,
-          drawn only while one is on offer (docs/specs/007-editor/pages-tour.md "Where it appears"). Leading the cluster, it comes and
+          drawn only while one is on offer. Leading the cluster, it comes and
           goes without moving the controls beside it. */}
       <TourOfferButton labelled={labelled} learn={LEARN} />
       {/* Tools (liveworkspace/docs/specs/004-index/footer-tools-menu.md): the tools that work on the

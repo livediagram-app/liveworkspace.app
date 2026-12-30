@@ -1,10 +1,8 @@
 import type { ReactNode } from 'react';
 import {
   CheckIcon as SharedCheckIcon,
-  DuplicateIcon as SharedDuplicateIcon,
   Glyph,
   lucideGlyph,
-  PencilIcon as SharedPencilIcon,
   PlusIcon as SharedPlusIcon,
   SparkleIcon as SharedSparkleIcon,
   TrashIcon as SharedTrashIcon,
@@ -94,14 +92,6 @@ export function PlusIcon({ size = 12 }: IconProps) {
 
 export function CheckIcon({ size = 12 }: IconProps) {
   return <SharedCheckIcon size={size} />;
-}
-
-export function PencilIcon({ size = 13 }: IconProps) {
-  return <SharedPencilIcon size={size} />;
-}
-
-export function DuplicateIcon({ size = 13 }: IconProps) {
-  return <SharedDuplicateIcon size={size} />;
 }
 
 export function TrashIcon({ size = 13 }: IconProps) {

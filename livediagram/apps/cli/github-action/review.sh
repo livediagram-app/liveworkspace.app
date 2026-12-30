@@ -13,23 +13,52 @@ out="${RUNNER_TEMP:-/tmp}/livediagram-review"
 marker='<!-- livediagram-review -->'
 bot='github-actions[bot]'
 attempts=3
+# REVIEW_SWEEP_MAX: how many other pull requests a closed run asks GitHub about.
+sweep_max=20
 # The `livediagram` command of the one `liveworkspace` package, which installs six commands, so `-p` names it.
-cli=(npx --yes -p "liveworkspace@${REVIEW_CLI_VERSION:-0.4.0}" livediagram)
+cli=(npx --yes -p "liveworkspace@${REVIEW_CLI_VERSION:-^0.4.0}" livediagram)
 [[ -n "${REVIEW_CLI:-}" ]] && read -r -a cli <<<"$REVIEW_CLI"
 
 # The pull request number names a folder on the previews branch: only digits, so no value can reach another folder.
 [[ "$REVIEW_PR" =~ ^[0-9]+$ ]] || { echo "::error::REVIEW_PR must be a pull request number"; exit 1; }
 
+# GitHub runs no workflow for a pull request that conflicts with its base, so one closed in that state never removes its
+# own folder: a run for a closed pull request also finds the folders of others GitHub says are closed. Prints their
+# numbers. Only the exact answer "<n> closed" counts; any other (open, not found, rate limited, no answer) keeps the
+# folder. At most sweep_max are asked, from a start that moves on each run, so none waits for ever behind open ones.
+closed_leftovers() {
+  local folder number
+  local -a others=()
+  while IFS= read -r folder; do
+    [[ "$folder" =~ ^pr-([1-9][0-9]*)$ ]] || continue
+    number="${BASH_REMATCH[1]}"
+    [[ "$number" == "$REVIEW_PR" ]] || others+=("$number")
+  done < <(git ls-tree -d --name-only --full-tree FETCH_HEAD)
+  local count="${#others[@]}" start i
+  ((count > 0)) || return 0
+  start=$(((${GITHUB_RUN_NUMBER:-0} * sweep_max) % count))
+  for ((i = 0; i < count && i < sweep_max; i++)); do
+    number="${others[(start + i) % count]}"
+    if [[ "$(gh api "repos/${repo}/pulls/${number}" --jq '"\(.number) \(.state)"' 2>/dev/null)" == "${number} closed" ]]; then
+      echo "$number"
+    fi
+  done
+}
+
 # A closed pull request (optional: the workflow lists `closed` in its types) has its pr-<n>/ folder removed from the
-# previews branch, in one commit, and nothing else is done. The retry starts again from the branch's new tip.
+# previews branch, with the folders of the `leftovers`, in one commit. The retry starts again from the branch's new tip.
 remove_pictures() {
-  local tree="$1"
+  local tree="$1" number message="livediagram: remove pictures for #${REVIEW_PR}"
   git -C "$tree" fetch --no-tags --quiet --depth=1 origin "$branch" || return 1
   git -C "$tree" checkout --quiet --force --detach FETCH_HEAD || return 1
   git -C "$tree" rm -r -q --ignore-unmatch -- "pr-${REVIEW_PR}" || return 1
+  for number in $leftovers; do
+    git -C "$tree" rm -r -q --ignore-unmatch -- "pr-${number}" || return 1
+    message+=", #${number} (closed)"
+  done
   git -C "$tree" diff --cached --quiet && return 0
   git -C "$tree" -c user.name="$bot" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" \
-    commit --quiet -m "livediagram: remove pictures for #${REVIEW_PR}" || return 1
+    commit --quiet -m "$message" || return 1
   git -C "$tree" push --quiet origin "HEAD:refs/heads/${branch}"
 }
 
@@ -37,6 +66,10 @@ if [[ "${REVIEW_EVENT_ACTION:-}" == closed ]]; then
   if [[ "${REVIEW_FORK:-false}" != true ]] && git ls-remote --exit-code --heads origin "$branch" >/dev/null; then
     tree="$(mktemp -d)"
     git worktree add --quiet --detach "$tree" HEAD
+    leftovers=""
+    if git fetch --no-tags --quiet --depth=1 origin "$branch"; then
+      leftovers="$(closed_leftovers)"
+    fi
     for ((try = 1; ; try++)); do
       remove_pictures "$tree" && break
       if ((try >= attempts)); then
@@ -46,6 +79,9 @@ if [[ "${REVIEW_EVENT_ACTION:-}" == closed ]]; then
     done
     git worktree remove --force "$tree"
     echo "Removed the pictures for #${REVIEW_PR}."
+    for number in $leftovers; do
+      echo "Removed the pictures left behind by #${number}, which is closed."
+    done
   else
     echo "No pictures to remove for #${REVIEW_PR}."
   fi

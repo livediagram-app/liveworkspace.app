@@ -38,7 +38,8 @@ import { useSite } from './useSite';
 import { ToolButton } from './site-ui';
 import { useSectionActions } from './useSectionActions';
 import { useSiteEditor } from './site-editor-store';
-import { PAGE_LEAVES, placeSectionToolbar, type Box } from './toolbar-place';
+import { frameOf, type Box } from './frame-geometry';
+import { PAGE_LEAVES, placeSectionToolbar } from './toolbar-place';
 import { selectedItem } from './items/selected-item';
 import { FRAME_MOVED } from './canvas-motion';
 import { openCount, useSectionThreads } from './comments/useSectionThreads';
@@ -269,20 +270,13 @@ function placeOf(
   nodeId: string | null,
   zoom: number,
 ) {
-  const host = document.querySelector<HTMLElement>(
-    `[data-site-page="${CSS.escape(pageId)}"] [data-site-frame="${frame}"]`,
+  const drawn = frameOf(pageId, frame, zoom || 1);
+  const section = drawn?.root.querySelector<HTMLElement>(
+    `[data-section="${CSS.escape(sectionId)}"]`,
   );
-  const root = host?.shadowRoot;
-  const section = root?.querySelector<HTMLElement>(`[data-section="${CSS.escape(sectionId)}"]`);
-  if (!host || !root || !section) return null;
-  const h = host.getBoundingClientRect();
-  const scale = h.width / host.offsetWidth || zoom || 1;
-  const toFrame = (r: DOMRect): Box => ({
-    top: (r.top - h.top) / scale,
-    left: (r.left - h.left) / scale,
-    width: r.width / scale,
-    height: r.height / scale,
-  });
+  if (!drawn || !section) return null;
+  const { host, root, toFrame, scale } = drawn;
+  const top = host.getBoundingClientRect().top;
   const content: Box[] = [];
   for (const el of root.querySelectorAll(PAGE_LEAVES)) {
     const r = el.getBoundingClientRect();
@@ -305,7 +299,7 @@ function placeOf(
     size: { width: toolbar.offsetWidth / scale, height: toolbar.offsetHeight / scale },
     content,
     blocked,
-    visible: { top: -h.top / scale, bottom: (window.innerHeight - h.top) / scale },
+    visible: { top: -top / scale, bottom: (window.innerHeight - top) / scale },
     gap: 6 / scale,
   });
 }

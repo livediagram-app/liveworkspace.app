@@ -1,52 +1,8 @@
+> **Not in livesites's editor.** A site holds no canvas elements, so the editor neither draws nor edits this. It stays as the rule the stored element, the api, the agents' element tools and the exports keep. See [Not in livesites](../002-project-scope/not-in-livesites.md).
+
 # Layout cleanup
 
-The two layout tidiers, **Auto Layout** (in each style) and **Auto-align**, are run from
-the [command palette](../007-editor/command-palette.md)'s actions. A page's own **Tidy**, which aligns and spaces
-what is on one page, is a separate tool ([Pages mode](../007-editor/pages-mode.md#tidy)). They are
-complementary, not duplicates: one snaps current positions, the other recomputes them from the
-graph. Lining up or spacing a chosen few is [Align and Distribute](align-and-distribute.md), on the selection. Both are editor-only (they mutate) and run a single undoable operation.
-
-## Locked elements stay put
-
-Neither tidier moves or resizes a **locked element** or anything on a **locked layer**
-([Layers](../006-site/layers.md)): a lock means "protected from moves and resizes",
-and a cleanup is a bulk move. `cleanupElements` (`lib/tab-cleanup.ts`) collects those ids
-(`lockedElementIds`) and hands them to both passes. Auto-align leaves them unsnapped.
-Auto Layout treats a locked box as scenery rather than a graph node, so arrows to it are
-not edges and it is never placed, and a locked arrow keeps its anchors. The editor's Tidy Up
-treats a locked box like any box it does not move: the laid-out block steps clear of it, and
-arrows route around it. A box holding a
-locked element is never a [unit](#what-moves-together).
-
-## Auto-align (grid snap)
-
-`autoAlignElements` (`apps/live/lib/auto-align.ts`, positions in `auto-align-lines.ts`). A
-**grid snap that keeps what is already lined up**: so near-aligned shapes become exactly aligned
-and small drift collapses, without breaking the alignment the author already has. It never reads
-the arrow graph for structure and never moves anything far: the use case is "things are a few px
-off", not "this diagram has no layout".
-
-- **Sizes** round to the 10 px grid per element. A circle, diamond or actor drawn square stays
-  square; one drawn otherwise keeps its own proportions (a flowchart's decision is a wide
-  diamond, and squaring it doubled its height into the steps around it). An aspect-locked shape keeps
-  its ratio; one drawn square takes the square rule alone, so a locked circle stays round and does
-  not grow from press to press.
-- **Positions snap by shared lines, not box by box.** Every box offers a start, centre and end line
-  on each axis; lines of one kind within `ALIGN_TOLERANCE` (8 px) form a group, and two boxes an
-  arrow runs straight between (bottom to top, or side to side) also join a centre group within
-  `LINK_TOLERANCE` (16 px). Groups settle largest first onto a grid-snapped value (a centre onto
-  the half grid, where a grid-sized box's centre lies), so boxes of different widths centred on
-  one column stay centred and the arrows between them stay straight. Rounding each box's top-left
-  on its own had put a 250-wide step and a 220-wide step 5 px off each other, leaning the arrow
-  between them. A box in no group snaps its start.
-- **Even spacing is kept.** Three or more boxes in one line across, drawn an even step apart (a
-  key's rows), stay an even step apart; the step rounds to the grid only when that moves the last
-  box no further than the tolerance.
-- **Nothing breaks.** A snap that would make two boxes overlap that did not, or nudge a box part-way
-  out of a lane or frame that held it, is undone for both.
-- **Settled.** Passes repeat (at most 4) until one moves nothing, so running it twice changes
-  nothing: the second press finds the tab already tidy.
-- Free arrow endpoints snap to the grid; pinned ones follow their boxes.
+**Auto Layout** lays an arrow graph out as a clean diagram. The agents' `layout` operation runs it ([Edit operations](../024-agents/edit-operations.md)).
 
 ## Auto Layout (Tidy up)
 
@@ -157,7 +113,7 @@ carry a curve or a routing are left as they are.
 
 ### Tidy Up keeps a flowchart a flowchart
 
-The editor's Auto Layout (`cleanupElements` → `tidyLayoutElements`, a separate entry so plain-layout callers never load it,
+`tidyLayoutElements` (a separate entry so plain-layout callers never load it,
 `auto-layout-tidy.ts`) reads the drawing as well as the graph. On the checkout template the
 plain layout squared both decisions, straightened every elbow into a diagonal, ran the retry
 loop back through the column it returns along, and landed the flow on top of the title. The tidy
@@ -234,59 +190,10 @@ through the fewest boxes:
   curve or label position cleared, since it fitted the old route. The mindmap keeps its straight
   spokes, with the old elbow, curve and bends cleared the same way.
 
-### A tidy never trashes the work
-
-Every tidier is judged before it is offered (`lib/tidy-verdict.ts`, `assessCleanup`), on the tab as
-the author has it. It is **not offered** when its result would:
-
-| Verdict            | When                                                                                                                                                                                                                                   | Tile line                                  |
-| ------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------ |
-| `unchanged`        | No box moves and no arrow re-routes                                                                                                                                                                                                    | Already tidy                               |
-| `leaves-container` | A shape that sat inside a bigger box comes out of it, the box staying behind                                                                                                                                                           | Would pull shapes out of their lanes       |
-| `rearranges-lanes` | Lanes (two or more boxes holding wired shapes, alike in length, in line, stacked at most 48 px apart) reorder, fall out of line, or a gap between them changes by more than 16 px. Not judged for Auto-align, whose few px tidy a lane | Would rearrange your lanes                 |
-| `covers`           | A moved box newly overlaps another box                                                                                                                                                                                                 | Would cover a shape / Would cover N shapes |
-| `unsuited`         | Mindmap on a graph that loops back on itself (`tidyMindmapFits`)                                                                                                                                                                       | For ideas that branch, not loop            |
-
-The command palette refuses the
-command with an info notice naming the tidier (`verdictNotice`), and nothing is committed. So
-lanes, which the layouts move only as rigid blocks, are protected: a swimlane offers Auto-align
-and says why the layouts are not offered.
-
-One layered layout can't express every diagram: a mindmap wants its root in the
-middle, an org chart wants parents centred over their reports. So Auto Layout is a
-family of **styles**, all sharing the same pipeline (graph extraction → per-component
-positioning → origin pinning → arrow re-anchor → grid snap) and differing only in how
-a component's nodes are positioned:
-
-| Style                 | `AutoLayoutOptions`                  | Positioning                                                                                                                                                                                                                                  |
-| --------------------- | ------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Smart** (default)   | `{}`                                 | The layered layout with direction auto-detected from the elements' current rough positions. What plain "Auto Layout" always did.                                                                                                             |
-| **Flowchart (down)**  | `{ style: 'flow', direction: 'TB' }` | Layered, direction forced top-to-bottom.                                                                                                                                                                                                     |
-| **Flowchart (right)** | `{ style: 'flow', direction: 'LR' }` | Layered, direction forced left-to-right.                                                                                                                                                                                                     |
-| **Tree**              | `{ style: 'tree' }`                  | Tidy tree / org chart: a spanning tree from the roots (in-degree 0), each parent centred over its subtree, depth = rank, top-to-bottom; `direction: 'LR'` turns it left-to-right (the `layout` edit operation passes it; the tile does not). |
-| **Mindmap**           | `{ style: 'mindmap' }`               | Radial: the highest-degree node sits at the centre, each subtree gets an angular wedge sized by its leaf count, depth = ring radius.                                                                                                         |
-
-- The style lives in `AutoLayoutOptions` on `autoLayoutElements`: a caller that passes no style gets Smart.
-- **UI:** the command palette carries one command per style (Smart is the plain "Auto Layout (tidy up)", then
-  "Auto Layout: Mindmap", ...). All styles are the same single undoable op.
-- **Mindmap order** is measured clockwise from 12 o'clock, where its first branch is placed, so a
-  second tidy keeps the map still (measured from 9 o'clock, every tidy turned it a little).
-  The first branch's wedge is centred on 12 o'clock, so a map drawn with one branch up and one down stays
-  that way, and a branch a hair left of 12 (a grid snap off straight up) counts as at 12, first not last.
-- **A box of no height** (a rule drawn as a box) is routed like any other: its band is the last one starting at or
-  above its top.
-- Tree and Mindmap consume the same directed edge set as the layered layout; on a
-  graph that isn't a tree (extra in-edges, cycles) they lay out a BFS/longest-path
-  spanning tree and let the extra arrows re-anchor across it (deterministic, never
-  an error).
-- Telemetry: the existing `Tab` / `Aligned` event gains the style as its `type`
-  (`Smart`, `FlowchartDown`, `FlowchartRight`, `Tree`, `Mindmap`; Auto-align keeps
-  the bare event).
-
 ## Out of scope
 
 Force-directed ("organic") layouts, laying shapes out inside their lanes (a lane moves only as a
-rigid block, so lane diagrams are offered Auto-align), routing the plain layout's arrows around
+rigid block), routing the plain layout's arrows around
 obstacles, and any LLM
 involvement (Auto Layout is deterministic and offline-safe, and every deployment
 gets it). See issue #12 for the fuller rationale and open questions.

@@ -29,7 +29,6 @@ something it cannot.
    states for the pattern).
 7. **Lock it with tests.** At least: the server refuses the forbidden write for a Participant and a Viewer; the
    editor capability (or gate) is false for a Viewer and right for a Participant. The role tests that must keep
-   passing: `participant-content.leak.test.ts`, `editor-capabilities.test.ts`, `participant-palette.test.ts`,
-   `site-room-participant.test.ts`.
+   passing: `participant-content.leak.test.ts`, `editor-capabilities.test.ts`, `site-room-participant.test.ts`.
 8. **Look at it as each role.** Open the site through a Participant link and a Viewer link (`/site/shared?s=`)
    and try the feature; a guest browser profile per role keeps the identities apart.

@@ -1,35 +1,10 @@
+> **Not in livesites's editor.** A site holds no canvas elements, so the editor neither draws nor edits this. It stays as the rule the stored element, the api, the agents' element tools and the exports keep. See [Not in livesites](../002-project-scope/not-in-livesites.md).
+
 # Arrow-to-arrow connections
 
 An arrow's endpoint can connect to a point **along another arrow's line**, not
 just to a shape anchor. A branch arrow attaches to a trunk arrow at a chosen
 point, and stays attached as the trunk moves.
-
-## Behaviour
-
-- While dragging an arrow endpoint near another arrow, that arrow reveals a row
-  of **evenly-spaced snap points** along its line (~one every 24px, clamped to
-  4–40 divisions so short lines still get a few and long ones don't explode).
-  The endpoint snaps to the nearest division so connections line up neatly.
-- Element anchors win: if the cursor is also near a shape's connection anchor,
-  that pins as before. Arrow snapping only kicks in when no anchor is in range.
-- The connection is **persistent and dynamic**: the endpoint stores the target
-  arrow + a parametric position `t` (0 = the target's `from`, 1 = its `to`), and
-  resolves its absolute position from the target's centreline every render, so
-  it tracks the target as it moves, reshapes (straight / curved / angled), or
-  its own endpoints move.
-- A connected endpoint draws filled (like a pinned endpoint), not hollow.
-- It applies both ways an arrow is created: **repositioning** an existing
-  endpoint (live snap dots as you drag), and **drawing a new arrow** (the arrow
-  tool, or a pencil-recognised line): a fresh arrow's ends connect to a nearby
-  line at commit, so you don't have to drop it and nudge it after.
-- **Shift-drag the arrow HEAD forks a branch** ([Canvas and palette](canvas-and-palette.md)): holding Shift while
-  grabbing a selected arrow's head handle leaves the arrow untouched and
-  instead starts a NEW arrow whose tail is an `on-arrow` connection at ~70%
-  along the trunk's line; the branch's head follows the drag and lands like
-  any new arrow (anchor / arrow / free). One trunk can then point at several
-  targets (a Y-fork instead of parallel near-duplicate arrows), and the
-  branch inherits the trunk's stroke colour / weight / pattern so the fork
-  reads as one connector. Repositioning (the plain drag) is unchanged.
 
 ## Model
 
@@ -57,13 +32,6 @@ threshold, excludeId)` (`geometry-snapping.ts`) compute the dots + the nearest
   shared by Delete, the eraser, Combine and layer deletion).
 - A duplicate of an arrow alone keeps its ends' places. Pinned to the same anchors, the two are drawn side by side (the
   fan); with both ends riding other arrows, the copy's slide a tenth along their lines so it never lies over the original.
-- A paste keeps an uncopied `on-arrow` end only when its target is on the tab
-  it lands on: an arrow hung off a copied connector that could not land (its
-  boxes stayed behind) is dropped with it, never left naming the connector's
-  clipboard id.
-- Reveal distance (perpendicular) shows the dots; a tighter threshold connects.
-  Drag-snap lives in `apps/live/hooks/canvas/useEditorDrag.ts`.
-- Telemetry ([Telemetry + public transparency dashboard](../017-telemetry/telemetry.md)): `track('Element', 'Linked', 'ArrowPoint')`, once per drag.
 
 ## Out of scope (for now)
 

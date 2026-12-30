@@ -25,7 +25,7 @@ blocks on a network round-trip at boot.
   every liveworkspace app shares (`ALL_SETTING_KEYS` in
   `@liveworkspace/settings`: privacy, motion, notifications, the chrome's
   scale and opacity, your own swatches, and the editor
-  settings two or more apps have: the Home banner, the Collaborate, Quick Style and Map panels, alignment guides, auto-attach arrows, element indicators, quick-add on hover and Pages' Contents), and livesites's
+  settings two or more apps have, such as the Home banner and the Collaborate panel; the ones for a canvas's own panels and elements are the other apps'), and livesites's
   own for every other key. The api joins the two on a read
   (`joinSettings`) and splits a change between them on a write
   (`splitSettings`), so the editor sees one flat set. A shared key changed
@@ -116,7 +116,7 @@ liveworkspace apps would set motion, notifications and scale once per app.
 Keeping them with the account fixes both.
 
 **Panel corner layout is the deliberate exception.** Which corner
-each corner panel docks into ([Panel corner docking](panel-docking.md)) is a
+each corner panel docks into (Panel corner docking) is a
 per-device ergonomic choice (screen size, handedness, monitor), so it
 lives in its own **device-local** `localStorage` store
 (`livesites:panel-layout:v1`) and is **not** part of the synced
@@ -145,7 +145,7 @@ type UserPreferences = {
   // pinned arrow end to the side facing the other end once its drawn
   // path runs through a shape after a move (packages/site's
   // `rebindArrowAnchorsAfterMove`, see ../008-canvas/arrow-anchors.md).
-  // Defaults to ON.
+  // Defaults to ON. Nothing on a site has an arrow; the shared editor preferences still ask for it.
   autoRebindArrows?: boolean;
 
   // When false, the live editor's `track()` helper is a no-op:
@@ -200,17 +200,6 @@ type UserPreferences = {
   // actions (the only time either shows when on). Comments and actions
   // keep working from the elements themselves.
   collaboratePanelEnabled?: boolean;
-  // `quickStylePanelEnabled` false: the Quick Style bar never appears
-  // beside a selection's page title bar (the key keeps its old name). Style memory (../008-canvas/quick-style-panel.md)
-  // still remembers what you pick in the context menu.
-  quickStylePanelEnabled?: boolean;
-
-  // When false, the editor suppresses the faint alignment guide
-  // lines drawn along the edges / centres a dragged or resized
-  // element shares with its neighbours. The snap itself is
-  // unaffected; only the visual hint is hidden. Defaults to true
-  // (guides on). See docs/specs/008-canvas/canvas-and-palette.md's Alignment guides subsection.
-  alignmentGuides?: boolean;
 
   // When true, the editor adds `.reduce-motion` to <html> so globals.css
   // collapses decorative animations + transitions to ~instant
@@ -236,46 +225,9 @@ type UserPreferences = {
   // sent" email (sent to the team's admins). Defaults to true (notify).
   notifyInviteResponse?: boolean;
 
-  // The Pages tour's older single seen record (docs/specs/007-editor/pages-tour.md): written with every kind by
-  // Settings' Pages Tours switch, off; on its own it counts no kind.
-  pagesTourSeen?: boolean;
-  // The page kinds whose Pages tour track has been taken (completed or skipped). Feeds Settings' row per kind (Logo Tour, ...), which adds or removes its own kind, and which page a
-  // Start Pages Tour press prefers; the button offers the tour only while a kind on the tab is not in it.
-  pagesTourKinds?: PageKind[];
-  // Element tours (docs/specs/007-editor/element-tours.md): the toured element kinds whose tour has been started
-  // (a press of Start Tour). Surfaced in Settings as Tours › Show Me, one switch
-  // per kind (inverted); a kind in it is off the Learn button.
-  elementTourKinds?: ElementTourKind[];
-  // Counts every element tour as taken: Settings' Show Me on Every Element, switched off, writes it (as did the
-  // retired Power user mode's preset).
-  elementToursSeen?: boolean;
   // DEAD (docs/specs/012-collaboration/presentation-mode.md): presenter settings livesites has no use for.
   // Nothing reads or writes this; a stored value is ignored and left in place.
   presentation?: Record<string, unknown>;
-  // DEAD (../004-interface-design/colour-picker.md "Custom colours"): Custom colours are kept with the design's tabs, not per user.
-  // Nothing reads or writes this; it stays because it is already stored.
-  customSwatches?: string[];
-  // The Quick Style bar's custom swatches (../008-canvas/quick-style-panel.md
-  // "Custom swatches"): per theme, newest-edited first, which of a row's six
-  // slots you replaced with your own colour. `t` is the theme id, `s` the
-  // Stroke row and `f` the Fill row, slot (1-6) to lower-case #rrggbb.
-  // Short keys because the blob shares the 4 KB cap; at most 8 themes and
-  // 800 bytes, oldest-edited dropped first. Validated on read in the client
-  // (lib/swatch-overrides), like every field here.
-  quickSwatchOverrides?: {
-    t: string;
-    s?: Record<1 | 2 | 3 | 4 | 5 | 6, string>;
-    f?: Record<1 | 2 | 3 | 4 | 5 | 6, string>;
-  }[];
-  // How an element shows its link, note, action and comments
-  // (../008-canvas/element-indicators.md): glyphs inside its top-right corner
-  // ('top'), a row along its bottom edge ('footer') or none ('off'). Unset, or anything
-  // else, is Top (lib/element-indicator-style).
-  elementIndicatorStyle?: 'top' | 'footer' | 'off';
-  // Where the Contents sits on a desktop (./pages-mode.md "Contents"):
-  // docked as a sidebar beside the canvas, or minimised to its cluster button.
-  // Unset, or anything but 'button', is the sidebar (lib/contents-placement).
-  contentsPlacement?: 'sidebar' | 'button';
   // What a delete does with a picture nothing else uses (../009-elements/images.md
   // "Deleting an unused picture"): ask ('ask'), delete it from storage ('delete') or keep
   // it ('keep'). A common setting, one value in every app. Unset, or anything else, is
@@ -310,21 +262,6 @@ Missing key === undefined === default behaviour. Concretely:
   Setting it to `false` is the only state that opts out.
 - `panelLayout` and `minimalPanels`, which older blobs still carry, are
   ignored: there is one panel layout ([Toolbar layout](toolbar-layout.md#one-layout)).
-- `contentsPlacement` undefined → the Contents docked as a sidebar
-  flush against the canvas's edge on a desktop, with more than one page (the
-  default). `'button'` minimises it to its cluster button; a phone always has
-  the button. Which edge (left or right) is per device, kept in the browser
-  alone, never here
-  ([Pages](pages-mode.md#contents)). Written by the sidebar's
-  Collapse Contents (in its Contents Options), the popover's Dock as Sidebar and Settings › Editor's Pages section ›
-  Contents; emits `UI`/`Changed`/`ContentsPlacementSidebar` or
-  `ContentsPlacementButton`.
-- `elementIndicatorStyle` undefined → Top: an element's link, note, action
-  and comment glyphs sit inside it along its top, top-right on a box and centred
-  on a round or pointed shape (the default). `'footer'` moves them to a labelled
-  row along its bottom edge; `'off'` hides them
-  ([Element indicators](../008-canvas/element-indicators.md)). Emits `UI`/`Changed`/
-  `ElementIndicatorsTop`, `ElementIndicatorsFooter` or `ElementIndicatorsOff`.
 - `dockButtonNames` undefined / true → the editor's bottom buttons named
   beside their icons on a desktop (the default). `false` leaves them icons
   alone, each still named in its hover card. A phone shows icons alone
@@ -334,9 +271,6 @@ Missing key === undefined === default behaviour. Concretely:
   showed; none in this app. Pressing a tool's pin in Tools, or
   Unpin in a pinned button's menu, writes it ([Pinning a tool](../../../../liveworkspace/docs/specs/004-index/footer-tools-menu.md#pinning-a-tool)).
   Not a common setting: each app keeps its own.
-- `alignmentGuides` undefined → guides on (the default). Setting it
-  to `false` hides the faint guide lines during a move / resize; the
-  snap behaviour itself is unchanged.
 - `panelOpacity` undefined / 1 → every panel fully opaque (the
   default). A value below 1 makes every panel translucent at rest
   (snapping back to opaque on hover / focus) via the
@@ -357,7 +291,7 @@ Missing key === undefined === default behaviour. Concretely:
   reads as 1, out-of-range values clamp ([UI scale](ui-scale.md)). Emits
   `UI`/`Changed`/`UiScale` (or `UiScalePanels`, `UiScaleToolbar`,
   `UiScaleCornerButtons`) on release.
-- `collaboratePanelEnabled` / `quickStylePanelEnabled` undefined / true →
+- `collaboratePanelEnabled` undefined / true →
   the panel is on (the default). `false` removes it and the chrome that
   reaches it, leaving the feature working (see the data model). Emits
   `UI`/`Toggled`/`CollaboratePanel{On,Off}` and `QuickStylePanel{On,Off}`.
@@ -373,12 +307,6 @@ Missing key === undefined === default behaviour. Concretely:
   The keys livediagram stored for its other modes (`pagesModeEnabled`, `infographicModeEnabled`,
   `planModeEnabled`, `recogniseShapes`, `tourSeen`, `planTourSeen`, `planTourTracks`, `workshopTourSeen`,
   `drawTourSeen`, `formTourSeen`, the `whiteboard…` dock keys and `drawPattern`) are ignored the same way.
-- `quickAddOnHover` undefined / false → click to open an element's quick-add
-  `+` menu (the default; hover-open can feel twitchy, so it's opt-in). `true`
-  opens it on hover instead, closing a beat after the pointer leaves both the
-  `+` and the menu. A click still opens it either way, and the `+` buttons
-  still appear only on the selected element ([Canvas and palette](../008-canvas/canvas-and-palette.md)). Emits
-  `UI`/`Toggled`/`QuickAddHover{On,Off}`.
 - `reduceMotion` undefined / false → full motion (the default), still
   subject to the OS `prefers-reduced-motion` media query which
   `globals.css` always honours. Setting it to `true` adds
@@ -691,7 +619,7 @@ and the dialog stays as the one complete, browsable index of them.
   **Show Me** section of element tours with Show Me on Every Element over a switch per element) are not offered: they
   tour a site's pages and elements and start from the footer's Learn button, and a site tab has none of those. With
   them went the category's **Offer Again** section note and its closed section. The tour preferences (`pagesTourSeen`, `pagesTourKinds`, `elementToursSeen`,
-  `elementTourKinds`) stay in the data model, unread by Settings.
+  `elementTourKinds`) are no longer read or written; a stored value stays where it is, as any unknown key does.
 
   **Button Labels** (Appearance › Interface, `dockButtonNames`, on by default)
   names the editor's bottom buttons beside their icons: the footer bar's Tools (Settings

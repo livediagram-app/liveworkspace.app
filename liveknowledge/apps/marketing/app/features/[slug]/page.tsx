@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { FeatureGrid, Section } from '@liveworkspace/marketing-site/components/Section';
 
-import { Breadcrumb } from '@/components/Breadcrumb';
+import { Breadcrumb } from '@liveworkspace/marketing-site/components/Breadcrumb';
 import { BreadcrumbJsonLd } from '@/components/BreadcrumbJsonLd';
 import { FeatureCategoryHero } from '@/components/features/FeatureCategoryHero';
 import { OtherCategories } from '@/components/features/OtherCategories';

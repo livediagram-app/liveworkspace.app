@@ -77,6 +77,10 @@ export const linkInit = defineVerb({
     folder: z.string().optional().describe('A folder: its id, id prefix, name or path'),
     doc: z.array(z.string()).optional().describe('A document to link; repeat for more'),
     level: z.enum(MIRROR_LEVELS).optional().describe('What a sync writes; index by default'),
+    images: z
+      .boolean()
+      .optional()
+      .describe('With --level files: save images too (public in a public repository)'),
   }),
   output: z.object({ path: z.string() }),
   text: ({ path }) => [path],
@@ -198,7 +202,7 @@ export const linkReview = defineVerb({
   id: 'link.review',
   summary: 'Before and after pictures of changed mirror files',
   description:
-    'Compares the mirror files changed between the merge base of <base> and <head> (HEAD by default), and writes a before and an after PNG of each changed tab, changed elements outlined, plus comment.md for the pull request. Reads git only: no sign-in.',
+    'Compares the mirror files changed between the merge base of <base> and <head> (HEAD by default), and writes a before and an after PNG of each changed tab, changed elements outlined and a key below, plus comment.md for the pull request. Reads git only: no sign-in.',
   behaviour: 'read',
   local: true,
   offline: true,

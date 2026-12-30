@@ -8,18 +8,19 @@ file only adds engineering precision. Defaults applied where the spec is silent 
 
 Scope, by file:
 
-| File                                                               | Role                                                                                                                                             |
-| ------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `packages/page-lint/{package.json,tsconfig.json,oxlint.config.ts}` | The package `@livesites/page-lint`; depends on `@livesites/design` and `@livesites/api-schema` (tests also on `templates` and `edit-operations`) |
-| `packages/page-lint/vitest.config.ts`                              | `defineProject`, node environment, 100% coverage thresholds                                                                                      |
-| `packages/page-lint/src/index.ts`                                  | The barrel: `lintTab`, the formatters, the logger, the constants                                                                                 |
-| `packages/page-lint/src/lint.ts`                                   | `lintTab`: prepare, measure, check, order, log                                                                                                   |
-| `packages/page-lint/src/context.ts`, `boxes.ts`, `measures.ts`     | The visible elements, refs and boxes (LN1, LN2); the extent (LN16)                                                                               |
-| `packages/page-lint/src/checks/`                                   | `label-overflow`, `text-overflow`, in code order                                                                                                 |
-| `packages/page-lint/src/order.ts`, `quote.ts`, `fixes.ts`          | Finding order (LN18), label quoting (LN21), the fix catalogue (LN29)                                                                             |
-| `packages/page-lint/src/format.ts`                                 | The summary line, the verdict, the footer part and the text report (LN19 to LN22)                                                                |
-| `packages/api-schema/src/lint.ts`                                  | The wire types: `LintCode`, `LintSeverity`, `LintFinding`, `LintMeasures`, `LintReport` (LN25)                                                   |
-| `apps/api/src/changesets/lint.ts`                                  | `lintResult`: the api's call, logging where it ran, `null` when the lint throws (LN23)                                                           |
+| File                                                               | Role                                                                                                                                                                                       |
+| ------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `packages/page-lint/{package.json,tsconfig.json,oxlint.config.ts}` | The package `@livesites/page-lint`; depends on `@livesites/design`, `@livesites/api-schema` and the shared `@liveworkspace/diagram-lint` (tests also on `templates` and `edit-operations`) |
+| `packages/page-lint/vitest.config.ts`                              | `defineProject`, node environment, 100% coverage thresholds                                                                                                                                |
+| `packages/page-lint/src/index.ts`                                  | The barrel: `lintTab`, the formatters, the logger, the constants                                                                                                                           |
+| `packages/page-lint/src/lint.ts`                                   | `lintTab`: prepare, measure, check, order, log                                                                                                                                             |
+| `packages/page-lint/src/context.ts`, `boxes.ts`, `measures.ts`     | The visible elements, refs and boxes (LN1, LN2); the extent (LN16)                                                                                                                         |
+| `packages/page-lint/src/checks/`                                   | `label-overflow`, `text-overflow`, in code order                                                                                                                                           |
+| `packages/page-lint/src/order.ts`, `fixes.ts`                      | Finding order (LN18), over the shared sort; the fix catalogue (LN29)                                                                                                                       |
+| `../packages/diagram-lint/src/{order,quote,log,constants}.ts`      | Shared with every product's lint: the sort, label quoting (LN21), the logger, the constants                                                                                                |
+| `packages/page-lint/src/format.ts`                                 | The summary line, the verdict, the footer part and the text report (LN19 to LN22)                                                                                                          |
+| `packages/api-schema/src/lint.ts`                                  | The wire types: `LintCode`, `LintSeverity`, `LintFinding`, `LintMeasures`, `LintReport` (LN25)                                                                                             |
+| `apps/api/src/changesets/lint.ts`                                  | `lintResult`: the api's call, logging where it ran, `null` when the lint throws (LN23)                                                                                                     |
 
 ## Domain and naming
 
@@ -172,7 +173,7 @@ ran (`siteId`, `tabId`). A throw logs `[lint] failed` at the caller. No telemetr
 ## Testing
 
 - One fixture per finding, for each check (`checks/*.test.ts`), built with `packages/page-lint/src/fixtures/build.ts`.
-- `order.test.ts` pins the order (LN18); `format.test.ts` the summary, verdict, footer and report lines;
+- `../packages/diagram-lint/src/order.test.ts` pins the order (LN18); `format.test.ts` the summary, verdict, footer and report lines;
   `fixes.test.ts` that every fix parses as edit operations.
 - `templates.test.ts`: every template's text fits its box and prints over no other text, since agents start from them.
 - The move for two texts over each other carries `gap:<px>` when the first one's lines run further past its box than a

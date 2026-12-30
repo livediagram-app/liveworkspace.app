@@ -3,7 +3,6 @@
 import { useEffect, useRef, type Ref } from 'react';
 import type { Tab } from '@livesites/design';
 import { isTextEditFocused, Chip } from '@livesites/ui';
-import { useEditorContext } from '@/app/site/[id]/EditorContext';
 import { anyModalOpen } from '@liveworkspace/workbench/lib/modal-guard';
 import { SPLIT_HOVER_FOCUS_MS } from '@liveworkspace/workbench/lib/split-view';
 import type { CanvasAnchor } from '@liveworkspace/workbench/lib/split-pane-view';
@@ -41,7 +40,6 @@ export function SplitStaticPane({
   fitNonce: number;
   onFocus: (via: 'Click' | 'Hover') => void;
 }) {
-  const { editingId } = useEditorContext();
   const svg = useTabSvg(loaded ? tab : undefined);
 
   // The paper and pattern the editor would paint for this tab.
@@ -58,7 +56,7 @@ export function SplitStaticPane({
   const armDwell = (buttons: number) => {
     cancelDwell();
     // Typing in a field (a panel, the Explorer filter, a comment) keeps the editor where it is.
-    if (buttons !== 0 || editingId !== null || anyModalOpen() || isTextEditFocused()) return;
+    if (buttons !== 0 || anyModalOpen() || isTextEditFocused()) return;
     dwell.current = window.setTimeout(() => {
       dwell.current = null;
       if (!anyModalOpen() && !isTextEditFocused()) onFocus('Hover');

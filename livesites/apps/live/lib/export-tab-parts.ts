@@ -1,11 +1,17 @@
 // What the image exports share (export-tab.ts): their options and the tab's backdrop pattern. Split out of
 // export-tab.ts, which re-exports ImageExportOpts and EXPORT_PATTERN_COLOR.
 
-import type { LaidOutPage, CanvasSurface, ResolveTabWindow, Tab } from '@livesites/design';
-import { r2 } from '@livesites/design';
+import type { LaidOutPage, CanvasSurface, Element, ResolveTabWindow, Tab } from '@livesites/design';
+import { expandInstances, r2 } from '@livesites/design';
 import { backgroundPatternTile } from './canvas-backgrounds';
 import type { ExportImageMap } from './export-tab-images';
 import type { MotionFrameCache } from './page-motion-canvas';
+
+/** A tab (or anything with elements) as it is drawn: a stored component instance as a missing one, since a site keeps
+ *  no component library; itself when it holds none. */
+export function expandForExport<T extends { elements: Element[] }>(tab: T): T {
+  return expandInstances(tab, () => undefined);
+}
 
 // Shared options for the image exports (PNG / SVG / PDF). `pattern` paints the tab's backdrop pattern (grid / dots /
 // …); on by default, the user can switch it off in the Export dialog.
@@ -40,7 +46,7 @@ export type ImageExportOpts = {
   // A stored tab window's frame named for its tab (docs/specs/009-elements/tab-window.md, retired); without it the
   // frame reads "Tab Window".
   resolveTabWindow?: ResolveTabWindow;
-  // An element exported on its own from Inspect (docs/specs/007-editor/wireframe-pages.md "The Inspect panel"):
+  // An element exported on its own:
   // `scale` (a PNG's pixels per px, an SVG's size), `padding` round the content (absent: EXPORT_PADDING),
   // `transparent` leaves the ground clear, and `surface` is the paper its unpainted parts take their ink from (the
   // page it came off, rather than the tab's backdrop). A page export ignores all but `scale`.

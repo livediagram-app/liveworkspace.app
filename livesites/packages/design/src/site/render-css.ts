@@ -20,6 +20,7 @@ import {
   TEXT_STYLES,
   type Breakpoint,
   type NodeProps,
+  type OverrideBreakpoint,
   type SectionSpacing,
   type SiteNode,
   type SiteTheme,
@@ -28,6 +29,9 @@ import {
 
 export const ROOT_CLASS = 'ls-site';
 export const CONTAINER_NAME = 'ls-page';
+/** The container query for a page no wider than a breakpoint's widest. */
+export const atMost = (bp: OverrideBreakpoint) =>
+  `@container ${CONTAINER_NAME} (max-width: ${BREAKPOINT_MAX_WIDTH[bp]}px)`;
 /** The cascade layer the shared rules and text styles sit in, under every node's own rules. */
 export const BASE_LAYER = 'ls-base';
 
@@ -171,11 +175,11 @@ function layoutDecls(node: SiteNode, p: NodeProps, bp: Breakpoint, out: Decls): 
     out['text-align'] = align === 'center' ? 'center' : align === 'end' ? 'end' : 'start';
 }
 
-/** Whether a node holds the navigation, whose dropdowns hang below it and must not be clipped. */
 /** The colour words in the accent take: the accent (`--ls-at`, "accent text", short for the page budget: the root's default, reset by a band), unless a design background
  *  under them sets one that shows. */
 const ACCENT_TEXT = 'var(--ls-at)';
 
+/** Whether a node holds the navigation, whose dropdowns hang below it and must not be clipped. */
 function holdsNav(node: SiteNode): boolean {
   return node.type === 'nav' || (node.children ?? []).some(holdsNav);
 }
@@ -417,10 +421,8 @@ export function sectionCss(root: SiteNode): string {
   };
   walk(root, {});
   let css = base.join('\n');
-  if (tablet.length)
-    css += `\n@container ${CONTAINER_NAME} (max-width: ${BREAKPOINT_MAX_WIDTH.tablet}px){${tablet.join('')}}`;
-  if (phone.length)
-    css += `\n@container ${CONTAINER_NAME} (max-width: ${BREAKPOINT_MAX_WIDTH.phone}px){${phone.join('')}}`;
+  if (tablet.length) css += `\n${atMost('tablet')}{${tablet.join('')}}`;
+  if (phone.length) css += `\n${atMost('phone')}{${phone.join('')}}`;
   return css;
 }
 
@@ -528,8 +530,8 @@ export function baseCss(options: { motion: boolean; logos?: boolean; editor?: bo
     `${R} .ls-menu-acts{display:none;flex-direction:column;gap:8px;margin-top:8px;padding-top:12px;border-top:1px solid var(--ls-border)}`,
     `${R} .ls-menu-links .ls-menu-acts>.ls-btn{display:none;width:100%;padding:12px 22px}`,
     `${R} .ls-menu-links .ls-menu-acts>.ls-btn-ghost{padding-inline:0}`,
-    `@container ${CONTAINER_NAME} (max-width: ${BREAKPOINT_MAX_WIDTH.tablet}px){${R} .ls-menu-acts:has(>.ls-ma-t){display:flex}${R} .ls-menu-links .ls-menu-acts>.ls-ma-t{display:flex}}`,
-    `@container ${CONTAINER_NAME} (max-width: ${BREAKPOINT_MAX_WIDTH.phone}px){${R} .ls-nav{--ls-nav-links:none;--ls-nav-menu:block}${R} .ls-menu-acts{display:none}${R} .ls-menu-acts:has(>.ls-ma-p){display:flex}${R} .ls-menu-links .ls-menu-acts>.ls-btn{display:none}${R} .ls-menu-links .ls-menu-acts>.ls-ma-p{display:flex}}`,
+    `${atMost('tablet')}{${R} .ls-menu-acts:has(>.ls-ma-t){display:flex}${R} .ls-menu-links .ls-menu-acts>.ls-ma-t{display:flex}}`,
+    `${atMost('phone')}{${R} .ls-nav{--ls-nav-links:none;--ls-nav-menu:block}${R} .ls-menu-acts{display:none}${R} .ls-menu-acts:has(>.ls-ma-p){display:flex}${R} .ls-menu-links .ls-menu-acts>.ls-btn{display:none}${R} .ls-menu-links .ls-menu-acts>.ls-ma-p{display:flex}}`,
     `${R} .ls-field{display:flex;flex-direction:column;gap:6px;font-size:14px;font-weight:600;width:100%}`,
     `${R} .ls-field :where(input,textarea,select){font:400 16px/1.4 var(--ls-body-font);padding:13px 16px;border:1px solid var(--ls-border);border-radius:var(--ls-r-sm);background:var(--ls-background);color:var(--ls-text);width:100%}`,
     `${R} .ls-field textarea{min-height:120px;resize:vertical}`,

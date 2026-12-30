@@ -3,20 +3,11 @@
 import dynamic from 'next/dynamic';
 import { searchPanelSources } from '@/components/panels/search-panel-sources';
 
-import { buildPaletteSearchItems } from '@/lib/palette-search';
 import { HELP_SEARCH_ITEMS } from '@/lib/help-search';
 import { SETTINGS_SEARCH_ITEMS } from '@/lib/settings-search-items';
 import { useOfferedSettingItems } from '@liveworkspace/workbench/hooks/collab/useHideCursors';
 import { useEditorContext } from '@/app/site/[id]/EditorContext';
 import { useEditorCommands } from '@/hooks/canvas/useEditorCommands';
-import { useIconCatalogs } from '@liveworkspace/workbench/hooks/ui/useIconCatalogs';
-import { useBrandIcons } from '@liveworkspace/workbench/hooks/ui/useBrandIcons';
-import { tileHandler } from '@/components/palette/PaletteTileGrid';
-import { paletteOffer } from '@/components/palette/palette-layouts';
-import { usePaletteKind } from '@/lib/palette-kind';
-import { useEditorModeState } from '@/components/chrome/editor-mode/editor-mode-context';
-import { DEFAULT_EDITOR_MODE } from '@livesites/design';
-import { useEditorTileActions } from '@/components/palette/useEditorTileActions';
 import { explorerPath, teamFilesView } from '@liveworkspace/explorer';
 import { assignAppLocation } from '@liveworkspace/workbench/lib/app-location';
 import { indexClient } from '@liveworkspace/workbench/lib/index-client';
@@ -29,7 +20,7 @@ const SearchPanel = dynamic(
 );
 
 // The editor's search panel (docs/specs/008-canvas/canvas-and-palette.md "Search panel" + docs/specs/007-editor/command-palette.md): searches sites, folders, shared +
-// team sites, tabs/elements, and exposes palette adds, commands, and help.
+// team sites, tabs/elements, and exposes commands and help.
 // Reads everything from EditorContext (commands come from useEditorCommands,
 // itself context-driven), so EditorView just renders <EditorSearchPanel />.
 // Every app's work, from the index (Work Tracker #63): only what the person can open, as the index decides.
@@ -45,37 +36,11 @@ export function EditorSearchPanel() {
     openSite,
     setActiveId,
     setSelectedId,
-    isReadOnly,
-    addShape,
-    addIcon,
-    addSticker,
-    addImage,
     setSearchOpen,
     openSettingsAt,
     accountUserId,
   } = useEditorContext();
-  const { commandItems, runCommand } = useEditorCommands(searchOpen);
-  const tileActions = useEditorTileActions();
-  // The icon catalogues load async (@liveworkspace/workbench/lib/icon-registry.ts); subscribing here
-  // re-renders the panel, and rebuilds the palette items below, the moment
-  // they land, so "Add to canvas" results go from shapes-only to the full
-  // shapes + icons + stickers list without a reopen. (In practice the editor page
-  // kicked the load at mount, so by the time anyone opens search the data is
-  // almost always already in.)
-  const cataloguesLoaded = useIconCatalogs();
-  // Opening Search fetches the Brands marks (docs/specs/010-palette/brand-icons.md), so they are found by name.
-  const brandsLoaded = useBrandIcons(!isReadOnly);
-
-  // "Add to canvas" offers what the palette on screen offers (palette-layouts' paletteOffer): the current tab's kind's
-  // layout, so Search never adds what that palette does not.
-  const editorMode = useEditorModeState()?.mode ?? DEFAULT_EDITOR_MODE;
-  const activeTab = tabs.find((t) => t.id === activeId);
-  const paletteKind = usePaletteKind(activeTab?.pages);
-  // A site tab holds no canvas elements (docs/specs/007-editor/command-palette.md "On a site tab"): the palette's
-  // tiles, icons and stickers are not offered there.
-  const addsElements = !isReadOnly && !activeTab?.site;
-  const offer = paletteOffer(editorMode, { pagesKind: paletteKind });
-
+  const { commandItems, runCommand } = useEditorCommands();
   // Less the Hide Participant Cursors row on a tab that draws no cursors (collaborator-enhancements.md).
   const settingItems = useOfferedSettingItems(SETTINGS_SEARCH_ITEMS);
 
@@ -119,29 +84,6 @@ export function EditorSearchPanel() {
         setActiveId(tabId);
         setSelectedId(elementId);
       }}
-      paletteItems={
-        !addsElements
-          ? undefined
-          : buildPaletteSearchItems({
-              offer,
-              hasImage: !!addImage,
-              catalogues: cataloguesLoaded,
-              brands: brandsLoaded,
-            })
-      }
-      onAddPaletteItem={
-        !addsElements
-          ? undefined
-          : (add) => {
-              if (add.type === 'shape') addShape(add.shapeKind, { variant: add.variant });
-              else if (add.type === 'icon') addIcon(add.iconId);
-              else if (add.type === 'sticker') addSticker(add.stickerId);
-              else {
-                const def = offer.tiles.find((t) => t.id === add.tileId);
-                if (def) tileHandler(def, tileActions)();
-              }
-            }
-      }
       commandItems={commandItems}
       onRunCommand={runCommand}
       workspace={WORKSPACE}

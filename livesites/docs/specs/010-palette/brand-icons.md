@@ -6,20 +6,6 @@ slides and plans: Atlassian, Jira, Confluence, Trello, Notion, Slack, Microsoft 
 Before them people pasted screenshots of logos. The category is named **Brands** (owner's decision recorded on Work
 Tracker 1835, 2026-12-15; it can be renamed later).
 
-## In the palette
-
-**Brands** is the Icons category's **Brands side** (Work Tracker 1910; a category of its own before it). Every mode and page kind offers it, beside the Icons, Tech and Stickers sides, through the category's side picker (Icons, Tech, Brands, Stickers) ([Canvas and palette](../008-canvas/canvas-and-palette.md) "Icons category"). livesites
-had no drag type for a coloured mark, so it gains one (`TECH_ICON_DND_MIME`), and a Brands id added from a tile,
-the strip's Search or the Search panel always becomes a standalone element named for the brand, never an icon
-folded into a selected shape.
-Its ten groups browse down the side's rail (and, on a strip that shows the category's groups, as openers, each opening its marks); the category's one search and the
-toolbar's Search find a mark by name or alias, and a tile drags straight onto the canvas (on the Technology drag
-type: it lands as the same element). A placed mark carries the brand's name as its caption.
-
-A Brands tile is named for its mark, "Add Jira Logo", while its caption stays the brand's name ("Jira"). The word
-keeps a mark from sharing a name with an element type: Square the payments brand lists beside the Square shape in
-Search, and the shape keeps "Add Square".
-
 ## Source and licence
 
 - **The marks come from [Simple Icons](https://simpleicons.org) (CC0-1.0)**, pinned to one version
@@ -119,17 +105,6 @@ editor fetches on mount. `@liveworkspace/icons/brand-icon-catalog` is dynamic-im
 
 A surface that only lists the category (the palette's strip groups) subscribes with `useBrandIcons(false)`: it
 re-renders when the marks land and never fetches them itself.
-
-## Search
-
-The Icons category's one search, the toolbar's Search, the Add to canvas search and the MCP and CLI icon search
-(`searchIcons` in `../packages/icons/src/search.ts`, set `brand`) find a mark by its name in any case ("JIRA" finds
-Jira), by an alias ("g suite", "ms teams", "office 365", "sfdc"), by what it is for ("crm", "kanban") and by its
-group's name ("chat") or the longer name it once had ("meetings"). The MCP's `search_icons` names the Brands set in its description, so an agent
-drawing a tool landscape finds `brand-slack` as it finds `aws-lambda`.
-
-The Search panel ranks a mark whose name or alias is spelled whole above one whose keywords merely hold the words
-scattered: "ms teams" lists Microsoft Teams (its alias) before Basecamp (whose "teams" holds an "ms").
 
 ## Upkeep
 

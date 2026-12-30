@@ -9,6 +9,7 @@ import { useMemo } from 'react';
 import type { Site } from '@livesites/design/site';
 import type { Tab } from '@livesites/design';
 import { useOptionalEditorContext } from '@/app/site/[id]/EditorContext';
+import { editTabSite } from './useSite';
 
 /** The one field being typed into, across the panel: a second field starting ends the first. */
 let session: { key: string; tabId: string } | null = null;
@@ -51,13 +52,7 @@ export function makeLiveSiteEdit({
         markCheckpoint();
         session = { key, tabId };
       }
-      tickTabs((ts) =>
-        ts.map((t) => {
-          if (t.id !== tabId || !t.site) return t;
-          const next = fn(t.site);
-          return next === t.site ? t : { ...t, site: next };
-        }),
-      );
+      tickTabs((ts) => editTabSite(ts, tabId, fn));
     },
     end(key, unchanged) {
       if (session?.key === key) finish(unchanged);

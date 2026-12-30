@@ -1,19 +1,10 @@
+import type { Promise } from '@liveworkspace/marketing-site/lib/promises';
 import { REPO_URL } from '@livehuddle/ui';
 
 // The landing page's promises (docs/specs/019-marketing/marketing-site.md "Promises"): four things
 // that are true of livehuddle today, under the page's golden rule (no claim the product does not
 // keep). The site is international, so no promise names a currency. Each has a title, set in its own light, one line, and, where there is more to read, a
-// link. The art and hues live with the component (components/PromiseCanvas.tsx).
-
-export type PromiseId = 'no-account' | 'open-source' | 'private' | 'live';
-
-export type Promise = {
-  id: PromiseId;
-  // Set large in the card's hue. No Account Needed has none: its title says it all.
-  title: string;
-  line: string;
-  link?: { href: string; label: string; external?: boolean };
-};
+// link. The art and hues live with the shared band (@liveworkspace/marketing-site's PromisePrism).
 
 export const PROMISES: readonly Promise[] = [
   {

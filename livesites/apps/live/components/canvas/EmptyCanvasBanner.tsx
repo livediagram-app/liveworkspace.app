@@ -7,28 +7,16 @@ import {
 } from '@liveworkspace/workbench/components/canvas/EmptyCanvasCard';
 
 // livesites's empty-canvas card (docs/specs/007-editor/new-site-route.md "The empty-canvas hint"): the card every
-// editor shares (@liveworkspace/workbench EmptyCanvasCard), shown to a Participant or Viewer while the tab is still the
-// blank first page /new made. An Editor gets the tab's start instead. A Viewer reads the passive line; a Participant,
-// who adds stickies, text and images (share-roles.md), is pointed at them.
-export function EmptyCanvasBanner({
-  tabId,
-  tabName,
-  participant,
-}: {
-  tabId: string;
-  tabName: string;
-  participant: boolean;
-}) {
+// editor shares (@liveworkspace/workbench EmptyCanvasCard), shown to a Participant or Viewer while the tab has no
+// site yet. An Editor gets Start a Site instead. Neither can add anything until there is a site, so both read the
+// passive line.
+export function EmptyCanvasBanner({ tabId, tabName }: { tabId: string; tabName: string }) {
   return (
     <EmptyCanvasCard
       tabId={tabId}
       tabName={tabName}
       art={<SiteItemArt />}
-      line={
-        participant
-          ? 'Nothing here yet. Add a sticky, text or an image from the Palette to get it going.'
-          : EMPTY_CARD_VIEWER_LINE
-      }
+      line={EMPTY_CARD_VIEWER_LINE}
     />
   );
 }

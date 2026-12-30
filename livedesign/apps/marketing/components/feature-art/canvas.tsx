@@ -1,10 +1,16 @@
 // Feature illustrations: templates and themes and tidy editing (the canvas cards; tab links and folders are in ./tabs; the Collaborate cards live in ./together). Each is a small mock of the editor
 // surface its card describes, plain SVG on the card's 300 by 96 stage (Scene in ./canvas-parts),
 // composed across the full width. Motion runs on one shared 6s timeline
-// (app/feature-art/canvas.css, the canvas and collaboration block): pieces are drawn where they end up and staggered
+// (@liveworkspace/marketing-site css/feature-art/canvas.css, the canvas and collaboration block): pieces are drawn where they end up and staggered
 // with --d, and every one settles to its finished frame under reduced motion.
 
-import { ON_CANVAS, Panel, Scene, TEXT, at } from './canvas-parts';
+import {
+  ON_CANVAS,
+  Panel,
+  Scene,
+  TEXT,
+  at,
+} from '@liveworkspace/marketing-site/components/feature-art/canvas-parts';
 
 /* ───────────────────────── Templates and themes ───────────────────────── */
 

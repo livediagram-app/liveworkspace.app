@@ -7,7 +7,7 @@ issues a certificate and sends the domain's traffic to the host ([Hosting](hosti
 ## Who and when
 
 - **Pro.** A custom domain is Pro's: the subscription's `customDomains`, a yes or no like Subscribe to Calendar
-  ([Subscription](../../../liveworkspace/docs/specs/019-subscription/subscription.md) "Tiers and limits"). It follows
+  ([Subscription](../../../../liveworkspace/docs/specs/019-subscription/subscription.md) "Tiers and limits"). It follows
   the site's owner: the person's tier for their own site, the team's for a team's site. The api decides it on the
   server from the entitlement, never the browser.
 - **With Pro off** (`PRO_ENABLED` unset), a deployment that has set custom domains up has them for every site, as the

@@ -9,8 +9,8 @@ import {
   mixHex,
   type Appearance,
   type Element,
+  tabWithTheme,
 } from '@livesites/design';
-import { withThemeApplied } from './tab-theme-apply';
 import { tabAsSeen } from './export-as-seen';
 
 // docs/specs/011-theme/light-and-dark.md "What a viewer sees": every template reads in both halves of every theme, picked
@@ -98,7 +98,7 @@ describe('template labels read against what is drawn behind them under every the
       const problems: string[] = [];
       for (const theme of THEMES)
         for (const picker of APPEARANCES) {
-          const tab = withThemeApplied({ id: 't', name: 't', elements }, theme.id, picker);
+          const tab = tabWithTheme({ id: 't', name: 't', elements }, theme.id, picker);
           for (const viewer of APPEARANCES) {
             // Drawn as the canvas and the exports draw it.
             const seen = tabAsSeen(tab, viewer);

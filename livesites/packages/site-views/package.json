@@ -19,7 +19,8 @@
   "dependencies": {
     "@livesites/api-schema": "workspace:*",
     "@livesites/design": "workspace:*",
-    "@livesites/templates": "workspace:*"
+    "@livesites/templates": "workspace:*",
+    "@liveworkspace/document-views": "workspace:*"
   },
   "devDependencies": {
     "@liveworkspace/oxlint-config": "workspace:*",

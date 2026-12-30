@@ -8,7 +8,6 @@ import {
 } from '@livesites/api-schema';
 import type { Tab } from '@livesites/design';
 import type { WorkbenchSiteSession } from '@/components/providers/workbench-session-context';
-import { createRevealStore } from '@liveworkspace/workbench/lib/changeset-reveals';
 import { createSelectionStore } from '@liveworkspace/workbench/lib/selection-store';
 
 // The editor's workbench messages (docs/specs/013-workspace/blueprints/workbench-embeds.md "Workbench
@@ -60,7 +59,6 @@ type Props = {
 
 function mount(initial: Partial<Props> & { workbench: WorkbenchSiteSession | null }) {
   const selection = createSelectionStore();
-  const reveals = createRevealStore();
   const revealInView = vi.fn();
   const revOf = vi.fn((tabId: string) => (tabId === 'tab-a' ? 41 : 3));
   const hook = renderHook(
@@ -77,14 +75,12 @@ function mount(initial: Partial<Props> & { workbench: WorkbenchSiteSession | nul
         selection,
         revOf,
         revealInView,
-        reveals,
-        selfColor: '#0ea5e9',
       }),
     {
       initialProps: { hydrated: true, activeId: 'tab-a', siteName: 'Home screen', ...initial },
     },
   );
-  return { ...hook, selection, reveals, revealInView };
+  return { ...hook, selection, revealInView };
 }
 
 const settle = () =>
@@ -221,19 +217,15 @@ describe('useWorkbenchMessages', () => {
     expect(appearance.setAppearanceOverride).toHaveBeenLastCalledWith('dark');
   });
 
-  it('reveals the refs it can find on the active tab, outlined in the person’s colour', () => {
+  it('reveals the refs it can find on the active tab', () => {
     const { session, deliver } = fakeSession();
-    const { revealInView, reveals } = mount({ workbench: session });
-    const added = vi.spyOn(reveals, 'add');
+    const { revealInView } = mount({ workbench: session });
 
     act(() =>
       deliver({ type: 'livesites:reveal', v: 1, refs: ['el-play', 'el-grid', 'el-x', 'zz'] }),
     );
 
     expect(revealInView).toHaveBeenCalledWith('tab-a', ['el-play', 'el-grid']);
-    expect(added).toHaveBeenCalledWith(
-      expect.objectContaining({ tabId: 'tab-a', ids: ['el-play', 'el-grid'], color: '#0ea5e9' }),
-    );
     expect(warn).toHaveBeenCalledWith('[workbench] reveal-missed', { count: 2 });
   });
 

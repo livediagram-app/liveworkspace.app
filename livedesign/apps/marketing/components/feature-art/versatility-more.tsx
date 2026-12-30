@@ -14,7 +14,7 @@ import {
   Selection,
   delay,
 } from '@liveworkspace/marketing-site/components/feature-art/versatility-parts';
-import { MiniPage } from './page-tiles';
+import { MiniPage } from '@liveworkspace/marketing-site/components/feature-art/page-tiles';
 
 /* ──────────────── Zen, fonts ──────────────── */
 

@@ -45,11 +45,6 @@ export function isCollectionRoute(route: string): boolean {
   return route.endsWith(`/${COLLECTION_SEGMENT}`);
 }
 
-/** The key two routes clash on: a collection route's parameter is one slot whatever it is named. */
-function routeKey(route: string): string {
-  return route.toLowerCase();
-}
-
 /** Why `route` cannot be `pageId`'s among `pages`, or null when it may. */
 export function checkRoute(
   route: string,
@@ -73,8 +68,8 @@ export function checkRoute(
       if (!SEGMENT.test(s)) return 'bad-segment';
     }
   }
-  const key = routeKey(route);
-  const clash = pages.find((p) => p.id !== pageId && routeKey(p.route) === key);
+  const key = route.toLowerCase();
+  const clash = pages.find((p) => p.id !== pageId && p.route.toLowerCase() === key);
   if (clash) return route === HOME_ROUTE ? 'home-taken' : 'taken';
   return null;
 }
@@ -128,7 +123,6 @@ export function suggestRoute(
   return `${base}-${Date.now().toString(36)}`;
 }
 
-/** The site's routes are well formed: each valid, unique, and exactly one home page. Each page's problem, by id. */
 /** Whether a route has a route's shape at all (checkRoute's rules but the clash): what the renderer links to and the
  *  build writes. The editor never makes another, but a site's JSON comes from anyone with Edit, so `javascript:x`,
  *  `//host` or `/../x` is left out rather than written into a link or a file path. */
@@ -136,6 +130,7 @@ export function isRouteShape(route: string): boolean {
   return checkRoute(route, []) === null;
 }
 
+/** Each page's route problem, by id: none when every route is valid and unique. */
 export function checkRoutes(pages: readonly SitePage[]): Map<string, RouteProblem> {
   const out = new Map<string, RouteProblem>();
   for (const p of pages) {

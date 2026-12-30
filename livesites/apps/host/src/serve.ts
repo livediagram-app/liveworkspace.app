@@ -2,14 +2,15 @@
 // HEAD, the cache headers by kind of file, and the edge cache keyed by the build so a publish never waits for a purge.
 
 import { contentTypeOf } from './content-types';
+import { HOST_CSS } from './pages';
 
 export const IMMUTABLE = 'public, max-age=31536000, immutable';
-export const REVALIDATE = 'public, max-age=0, must-revalidate';
+const REVALIDATE = 'public, max-age=0, must-revalidate';
 /** How long the edge keeps a build's HTML: a build's files never change, so as long as it likes. */
 const EDGE_HTML = 'public, max-age=0, s-maxage=31536000, must-revalidate';
 
 /** Whether a path is one of the build's content-named files. */
-export function isImmutablePath(path: string): boolean {
+function isImmutablePath(path: string): boolean {
   return /^_(assets|media|fonts|social)\//.test(path);
 }
 
@@ -52,6 +53,15 @@ export function answer(
   return new Response(request.method === 'HEAD' ? null : body, { status, headers });
 }
 
+/** The host's own pages' stylesheet. */
+export const hostCss = (request: Request, security: Headers): Response =>
+  answer(
+    request,
+    HOST_CSS,
+    { path: 'host.css', etag: '"host-2"', size: null, contentType: 'text/css; charset=utf-8' },
+    security,
+  );
+
 /** A build file: the edge cache first (keyed by site, build and path), then R2. Null when the build has no such file. */
 export async function serveBuildFile(
   request: Request,
@@ -86,8 +96,10 @@ export async function serveBuildFile(
   // The build's own hash names an HTML file's version; R2's ETag the rest.
   const etag = `"${object.customMetadata?.hash ?? object.etag}"`;
   const contentType = object.httpMetadata?.contentType ?? contentTypeOf(path);
+  let body: ReadableStream = object.body;
   if (cache) {
-    const [toCache, toVisitor] = object.body.tee();
+    const [toCache, toVisitor] = body.tee();
+    body = toVisitor;
     waitUntil(
       cache.put(
         key,
@@ -101,19 +113,6 @@ export async function serveBuildFile(
         }),
       ),
     );
-    return answer(
-      request,
-      toVisitor,
-      { path, etag, size: object.size, contentType },
-      security,
-      status,
-    );
   }
-  return answer(
-    request,
-    object.body,
-    { path, etag, size: object.size, contentType },
-    security,
-    status,
-  );
+  return answer(request, body, { path, etag, size: object.size, contentType }, security, status);
 }

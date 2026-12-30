@@ -4,7 +4,7 @@ import type { OverviewView, ViewDoor } from '@livesites/api-schema';
 import { computeRefs } from '@livesites/design';
 import { fitLines, fitOf, type ViewLine, type ViewResult } from './budget';
 import { headerSegments, type HeaderFacts } from './header';
-import { jsonString, plural } from './text';
+import { jsonString, plural } from '@liveworkspace/document-views/text';
 
 type OverviewSite = { id: string; name: string; savedAt: number };
 // A tab outside a tab-scoped visitor's scope is named by its id alone; its body is never read.

@@ -18,7 +18,8 @@
   },
   "dependencies": {
     "@livesites/api-schema": "workspace:*",
-    "@livesites/design": "workspace:*"
+    "@livesites/design": "workspace:*",
+    "@liveworkspace/diagram-lint": "workspace:*"
   },
   "devDependencies": {
     "@livesites/edit-operations": "workspace:*",

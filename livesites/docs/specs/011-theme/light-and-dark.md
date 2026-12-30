@@ -20,9 +20,7 @@ does too, so the editor never asks anyone to switch mode to suit a tab.
   at 3:1 or more. Where a derived (or a native) colour falls short, its lightness is moved away from what it sits on
   until it passes, keeping its hue; where the range runs out first (white on a mid grey just darker than the turn,
   #777777, stuck at 4.48:1), it is walked the other way, past what it sits on.
-  `packages/design/src/theme-halves-contrast.test.ts` checks every theme in both halves, and
-  `apps/live/lib/tab-looks-contrast.test.ts` every look as a light- and a dark-mode viewer sees it (box text, outline
-  and arrow).
+  `packages/design/src/theme-halves-contrast.test.ts` checks every theme in both halves.
 - **Style presets meet the same floor.** Every shape preset's label reads on its fill at 4.5:1 or more in both halves
   of every theme, and every table preset's header title on its band. Bold stays white text, so its fill darkens until
   white reads on it; any other short label (Solid's white on a mid accent, the Border tier's accent on white) is walked
@@ -80,9 +78,6 @@ the header (`colourIsOpaque`).
   white, each at 4.5:1 or more, where the 3:1 walk above drew all three as one dim grey. A logo's espresso wordmark
   is drawn a pale warm brown. Words on a card or a block keep the 3:1 walk against it; a quiet caption the author
   made under 4.5:1 on white stays as quiet. Nothing stored changes, and an export prints the words as made.
-  `apps/live/lib/pages-template-contrast.test.ts` holds every Wireframes template, the Logo Design template
-  (Sunny Side) and the four logo explorations at 4.5:1 against the sheet or the card each word sits on, as the canvas
-  draws them in the light and the dark editor, under every theme picked in either half.
 - **Ink marks on the plain paper stay seen.** A filled part straight on the plain paper (a primary button, a chosen
   chip, a progress dot, a play disc and its prev and next arrows: its own opaque fill, nothing filled under it) that
   the dark paper sinks under 3:1 is drawn, in the dark editor, with its fill walked in lightness, hue and chroma kept,

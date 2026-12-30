@@ -79,6 +79,8 @@ export type LinkHost = {
   doc(id: string): HostDoc;
   // Moves a tab on: a new revision, with its elements when given.
   edit(documentId: string, tabIndex?: number, elements?: Element[]): void;
+  // What `GET /images/:id` answers: the bytes, or a failing status; an id it lacks is a 404.
+  images: Map<string, Uint8Array | number>;
   // Every api path asked, with its query.
   asked: string[];
 };
@@ -89,12 +91,14 @@ export function linkHost(
   teams: { id: string; name: string }[] = [],
 ): LinkHost {
   const asked: string[] = [];
+  const images: LinkHost['images'] = new Map();
   const live = (d: HostDoc) => d.state !== 'trashed' && d.state !== 'purged';
   const host: LinkHost = {
     docs,
     folders,
     teams,
     asked,
+    images,
     doc: (id) => docs.find((d) => d.id === id)!,
     edit: (documentId, tabIndex = 0, elements) => {
       const tab = host.doc(documentId).tabs[tabIndex]!;
@@ -121,6 +125,13 @@ export function linkHost(
           folders: folders.filter((f) => f.teamId === team[1]).map(folderDto),
           documents: docs.filter((d) => live(d) && d.teamId === team[1]).map(summary),
         });
+      const image = /^\/images\/([^/]+)$/.exec(path);
+      if (image) {
+        const answer = images.get(decodeURIComponent(image[1]!)) ?? 404;
+        return typeof answer === 'number'
+          ? Response.json({ error: 'no' }, { status: answer })
+          : new Response(new Uint8Array(answer));
+      }
       const match = /^\/documents\/([^/]+)(\/.*)?$/.exec(path);
       if (!match) return undefined;
       const doc = docs.find((d) => d.id === decodeURIComponent(match[1]!));

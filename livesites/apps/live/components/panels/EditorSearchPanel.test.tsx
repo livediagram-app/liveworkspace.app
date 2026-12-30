@@ -39,7 +39,6 @@ vi.mock('@/hooks/canvas/useEditorCommands', () => ({
 vi.mock('@liveworkspace/workbench/hooks/ui/useIconCatalogs', () => ({
   useIconCatalogs: () => undefined,
 }));
-vi.mock('@/components/palette/useEditorTileActions', () => ({ useEditorTileActions: () => ({}) }));
 
 import { EditorSearchPanel } from './EditorSearchPanel';
 
@@ -78,21 +77,5 @@ describe('EditorSearchPanel', () => {
     expect(opened).toHaveBeenCalledWith('own', 'code-1');
     pick({ id: 'mine', app: 'livesites', sharedVia: null });
     expect(opened).toHaveBeenLastCalledWith('mine', undefined);
-  });
-
-  // docs/specs/008-canvas/canvas-and-palette.md "Search panel": Add to canvas offers the current page's palette.
-  it("offers to add only what the current tab's palette offers", () => {
-    const itemIds = (kind: string) => {
-      context.current = {
-        isReadOnly: false,
-        tabs: [{ id: 't1', pages: [{ id: 'p1', kind }] }],
-      };
-      render(<EditorSearchPanel />);
-      return (panelProps.current?.paletteItems as { id: string }[] | undefined)?.map((i) => i.id);
-    };
-    const wireframe = itemIds('wireframe');
-    expect(wireframe).toContain('shape:square:wf-button');
-    expect(wireframe).not.toContain('tile:concepts:onion');
-    expect(panelProps.current?.onAddPaletteItem).toBeDefined();
   });
 });

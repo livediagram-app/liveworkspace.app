@@ -1,14 +1,26 @@
-// The Toolbar layout's strip row and card width (ToolbarPalette.tsx, docs/specs/007-editor/toolbar-layout.md
-// "On a phone"). Split out of ToolbarPalette.tsx.
+// The Toolbar layout's strip row and divider (docs/specs/007-editor/toolbar-layout.md
+// "On a phone").
 import type { ReactNode, RefObject } from 'react';
 import { atLeastInset, safeInlinePadding } from '@livesites/ui';
 import { LANDSCAPE_HANDLE_ROOM } from '@/components/chrome/LandscapeBars';
-import { SnapWidth } from '@liveworkspace/workbench/components/primitives/SnapWidth';
+import { STRIP_DIVIDER_ATTR } from '@liveworkspace/workbench/components/palette/useEdgeDividers';
 import {
   PACKED_TOOLBAR_ITEMS,
   PHONE_TOP_ROW_CARD,
 } from '@liveworkspace/workbench/components/chrome/phone-toolbar-items';
 import { TOOLBAR_CARD } from '@liveworkspace/workbench/components/chrome/toolbar-surface';
+
+/** The fixed divider between the strip's groups. */
+export function Divider() {
+  // Hairline margins on a phone, where every pixel of the strip is a tile's.
+  return (
+    <span
+      aria-hidden
+      {...{ [STRIP_DIVIDER_ATTR]: '' }}
+      className="mx-0.5 h-6 w-px shrink-0 bg-slate-200 phone:mx-px dark:bg-slate-700"
+    />
+  );
+}
 
 // The strip's card, and the leading card beside it on a phone. Its 36px items are packed 2px apart, so on a touch
 // screen each gets a full 44 x 44 pad behind it and a tap in a gap still picks a tile (PACKED_TOOLBAR_ITEMS,
@@ -52,12 +64,4 @@ export function StripRow({
       {children}
     </div>
   );
-}
-
-// Centred alone (desktop), the card is whole-pixel wide with the canvas's
-// parity (see SnapWidth). Beside the menu card (a phone) it is left-aligned
-// and may shrink to the row, its rail scrolling, so it is not snapped there.
-export function CardWidth({ swipe, children }: { swipe: boolean; children: ReactNode }) {
-  if (swipe) return <div className="flex min-w-0">{children}</div>;
-  return <SnapWidth matchParentParity>{children}</SnapWidth>;
 }

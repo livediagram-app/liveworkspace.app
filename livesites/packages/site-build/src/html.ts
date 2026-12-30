@@ -122,13 +122,6 @@ export function scanTags(html: string): Tag[] {
   return tags;
 }
 
-/** The text of `html` with every tag removed, whitespace collapsed: a heading's words. */
-export function textOf(html: string): string {
-  return unesc(html.replace(/<[^>]*>/g, ' '))
-    .replace(/\s+/g, ' ')
-    .trim();
-}
-
 /** A tag written back from its name and attributes, in the order given. `true` writes a bare attribute. */
 export function writeTag(
   name: string,

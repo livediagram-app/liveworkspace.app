@@ -10,8 +10,6 @@ whiteboards, diagrams, Markdown outlines and facilitation tools describe that pr
 
 Where a large tab spends its time during pan, zoom, drag and marquee.
 
-- ./canvas-performance.md - when a large tab feels slow: method, per-gesture breakdown, named hot spots
-
 ## Agent CLI
 
 How an AI agent should read, build, edit and comment on sites through a CLI, and work beside a person live.

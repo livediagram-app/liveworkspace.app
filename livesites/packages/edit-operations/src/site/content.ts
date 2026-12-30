@@ -2,6 +2,7 @@
 // "Content", "Props"): read into the Section Library's `SectionContent` and the model's `NodeProps`, every value
 // checked by the model's own reader. A link names a page by its ref; words past the model's limits are refused, never
 // cut silently.
+import { isRecord } from '@livesites/design';
 import {
   BUILT_IN_IMAGES,
   LOGO_MARKS,
@@ -29,9 +30,6 @@ const BUTTONS_MAX = 4;
 /** A link's address: http(s), a path on the site, or a place on the page. */
 const URL_START = /^(https?:\/\/|\/|#)/i;
 const EMAIL = /^[^\s@]{1,64}@[^\s@]{1,190}$/;
-
-const isRecord = (v: unknown): v is Record<string, unknown> =>
-  typeof v === 'object' && v !== null && !Array.isArray(v);
 
 function words(
   v: unknown,

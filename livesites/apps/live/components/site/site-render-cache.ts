@@ -21,8 +21,7 @@ import {
   type ConnectedSectionKind,
   renderSectionHtml,
   resolveProps,
-  SITE_FOOTER,
-  SITE_HEADER,
+  isChromeSlot,
   rootOpenTag,
   sectionCss,
   sectionRoot,
@@ -161,13 +160,10 @@ export function renderEditorPage(
     sharedCache.set(site.theme, shared);
   }
   // One `<h1>` a page, as published (site-model.md): its first section after the header's, none on a post page.
-  const post0 = postOf(site, pageId, connected);
+  const post = postOf(site, pageId, connected);
   const all = pageSections(site, pageId);
-  const first = post0
-    ? undefined
-    : all.find((s) => s.pageId !== SITE_HEADER && s.pageId !== SITE_FOOTER);
+  const first = post ? undefined : all.find((s) => !isChromeSlot(s.pageId));
   const sections = all.map((s) => renderSection(site, s, pageId, connected, s === first));
-  const post = post0;
   if (post) sections.splice(sections[0]?.kind === 'header' ? 1 : 0, 0, post);
   const designs = editorDesignCss(site, pageId);
   if (designs) shared = `${shared}\n${designs}`;

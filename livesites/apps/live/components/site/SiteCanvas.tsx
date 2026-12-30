@@ -6,9 +6,8 @@
 // the frame, drawn at screen size whatever the zoom. A change of device keeps the selected section in view, or frames the page afresh.
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import {
-  SITE_FOOTER,
-  SITE_HEADER,
   googleFontsHref,
+  isChromeSlot,
   pageSections,
   sectionsOf,
   setNodeProps,
@@ -475,5 +474,5 @@ function FoldLine({ height, zoom }: { height: number; zoom: number }) {
 
 function isChromeSelected(site: Site, sectionId: string): boolean {
   const s = site.sections.find((x) => x.id === sectionId);
-  return !!s && (s.pageId === SITE_HEADER || s.pageId === SITE_FOOTER);
+  return !!s && isChromeSlot(s.pageId);
 }

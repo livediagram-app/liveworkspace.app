@@ -1,5 +1,5 @@
 // livesites's movable panel props: the shared ones (@liveworkspace/workbench/components/primitives/MovablePanel.types),
-// over this editor's help-article keys, `layoutChrome` included (docs/specs/007-editor/panel-docking.md).
+// over this editor's help-article keys, `layoutChrome` included.
 import type { MovablePanelProps as SharedMovablePanelProps } from '@liveworkspace/workbench/components/primitives/MovablePanel.types';
 import type { HelpArticleKey } from '@/lib/help-articles';
 

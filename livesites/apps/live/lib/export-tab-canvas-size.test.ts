@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-// The PNG's pixel size (docs/specs/007-editor/wireframe-pages.md "The Inspect panel": a picture cut to the element's
+// The PNG's pixel size (a picture cut to the element's
 // own box). A box of 360.5 x 55.9 came out 360 x 55 pixels: the canvas was sized down to whole pixels, so the
 // element's last part-pixel row and column, its border and corners there, were cut off.
 import { describe, expect, it } from 'vitest';

@@ -26,7 +26,7 @@ editor: it runs in the api's Durable Object and in Vitest alike.
 | `src/checks/*.ts`    | `checkPages` (links, headings, alt text, forms, unsafe links), `brand-names.ts`                                     |
 | `src/speed.ts`       | `measurePage`, `estimateVitals`, ratings and the fix sentences                                                      |
 | `src/fingerprint.ts` | `fingerprints(site)`: per page (its sections and SEO), header, footer, Theme and settings                           |
-| `src/address.ts`     | `normaliseName`, `validateName`, `suggestName`, `RESERVED_NAMES`                                                    |
+| `src/address.ts`     | `validateName`, `nameFrom`, `RESERVED_NAMES`                                                                        |
 | `src/domain.ts`      | `normaliseHostname`, `validateCustomDomain`                                                                         |
 
 ## The input

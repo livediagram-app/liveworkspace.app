@@ -113,9 +113,6 @@ ColourPicker({
 
 - `lib/text-contrast-probe.ts` binds `textContrastProbesFor` to this model's `textGroundOf`, `defaultTextColor` and
   `exported`; `lib/text-ground-memo.ts` binds `textGroundMemo(compute = textGroundOf)`.
-- `useTextContrast(els, open)` (`hooks/ui/useTextContrast.ts`): the probes only while `open`, memoised on the tab,
-  `els` and surface, with one `textGroundMemo` per hook. `useCellTextContrast(table, cells, open)`: the stored
-  table's `cellContrastProbes` only while `open`.
 - `exported`: a page ground on a dark canvas (judged as the page exports).
 - `ColourPicker` keeps `useJudgedSwatch(contrast !== undefined)`: swatch `onPointerEnter` (mouse) previews and
   `hover`s, `onFocus` previews only when `focus` counts, the root's `onKeyDown` calls `keyed`, the pointer or focus
@@ -138,18 +135,8 @@ judged, onUse: onPick, onArrive })`; `onArrive` previews the swatch `arrive` ret
 
 ### Surfaces
 
-| Surface                   | File                                                                                                     | Leading                     | Standard                                                                                                                                         | Value                                 |
-| ------------------------- | -------------------------------------------------------------------------------------------------------- | --------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------- |
-| Element menu colour rows  | `components/palette/context-menu-input-rows.tsx` (`ColourRow`)                                           | `transparent` "No … colour" | `tone` prop (soft on Background, Heading, caption and cell background), by name where the row stores names (`ink` prop), else hex for the canvas | id via `onCommit` / `onChange`        |
-| Quick Style More colours  | `components/canvas/QuickMoreColours.tsx` (Text colour row: `judgeIds` = `view.targetIds`)                | none                        | strong by name (soft hex on Background)                                                                                                          | `setColour(role, id)`, `setPenColour` |
-| Quick Style custom swatch | `packages/workbench/src/components/canvas/SwatchOverridePopover.tsx`                                     | n/a (editor only)           | n/a                                                                                                                                              | Use saves and closes                  |
-| Page background           | `components/canvas/page-background-section.tsx`, `page-background-custom.tsx` (`PAGE_COLOUR_GROUPS`)     | Paper                       | soft "Light" + strong "Dark", light hex                                                                                                          | `PageFill` / undefined                |
-| Laser                     | `components/panels/LaserColourRow.tsx`                                                                   | Your colour (`presence`)    | strong by name for the canvas                                                                                                                    | `presence` / name / hex               |
-| Canvas, pattern           | `components/palette/palette-controls.tsx` (`useColourWell`, `ColorSwatch`)                               | none                        | soft + strong ("Soft colours", "Strong colours") by hex for the canvas; pattern strong only                                                      | hex                                   |
-| Element menu Text row     | `ElementColourBorderSections.tsx` (`useTextContrast([target], open)`); several: `MultiStyleSections.tsx` | as the colour rows          | as the colour rows                                                                                                                               | as the colour rows; `contrast` probe  |
-| Rich-text colour          | `components/canvas/RichTextToolbar.tsx` (`element`; `current` is the words' own colour)                  | none                        | strong hex for the canvas                                                                                                                        | hex                                   |
-| Table cell Text row       | `components/canvas/TableCellMenu.tsx` (`useCellTextContrast(element, cells, open)`)                      | as the colour rows          | as the colour rows                                                                                                                               | `applyStyle({ textColor })`           |
-| Pie and legend rows       | `components/palette/context-menu-data-editors.tsx`                                                       | none                        | strong light hex                                                                                                                                 | hex                                   |
+| Surface | File | Leading | Standard | Value |
+| ------- | ---- | ------- | -------- | ----- |
 
 ## Behaviour and state
 
@@ -167,8 +154,7 @@ judged, onUse: onPick, onArrive })`; `onArrive` previews the swatch `arrive` ret
 
 ## Data and persistence
 
-- No new stored field. `applyStrokeColorToEl` / `applyTextColorToEl` (`apps/live/lib/style-presets.ts`) store any pen
-  name by name where the element has `penColour` / `penTextColour` (shape, arrow, freehand; text, sticky), else its
+- No new stored field. A pen name is stored by name where the element has `penColour` / `penTextColour` (shape, arrow, freehand; text, sticky), else its
   light hex; Ink leaves a nameless element unchanged.
 - Laser config (`apps/live/lib/laser-config.ts`): colour is `presence`, a standard name, or `#rrggbb`; legacy `cyan`
   reads as `teal`, `white` as `ink`, anything else as `presence`. The room message carries it as a string.
@@ -207,11 +193,6 @@ from typed constants; nothing is injected as markup.
 - `siteColours`: reads at most 12 stored colours a tab, never the elements, so its cost is the tab count, not the
   design size; memoised on the tabs.
 - `ColourPicker` renders at most about 50 buttons; no context provider, no per-swatch store read.
-- A text ground is worked out only while its picker is open. A hover previews the colour live, changing the tab:
-  `textGroundMemo` then checks one pass over the elements (boxes under the text) instead of walking them in paint
-  order, measured at 5,000 elements: 0.32 ms uncached, 0.14 ms reused (`text-ground-memo.test.ts` holds it under
-  2 ms CPU). A table's cells are judged in one pass, alike cells sharing a probe: a whole 100 by 100 table selected
-  is two probes (`text-contrast-probe.test.ts` holds it under 100 ms CPU).
 
 ## Presentation and UX
 
@@ -243,27 +224,21 @@ Picks are reported by each surface's own write path (`track('Element', 'Changed'
 
 ## Testing
 
-| Rule                                                                      | Test                                                                                                                          |
-| ------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------- |
-| ten standard colours, both tones, readable                                | `../packages/element-model/src/standard-colours.test.ts`                                                                      |
-| Grey is a stock colour, not hued                                          | `packages/design/src/pen-colours.test.ts`                                                                                     |
-| one Tab stop, arrows wrap, Home/End                                       | `apps/live/components/colour/ColourPicker.test.tsx`                                                                           |
-| pick, custom Use, value matching, yours cap                               | `ColourPicker.test.tsx`                                                                                                       |
-| preview and revert                                                        | `ColourPicker.test.tsx`                                                                                                       |
-| skins open, pick closes, Escape refocuses                                 | `ColourSkins.test.tsx`                                                                                                        |
-| custom colours kept and listed                                            | `../packages/element-model/src/custom-colours.test.ts`, `apps/live/lib/site-colours.test.ts`                                  |
-| no new pickers: no colour well, editor only in the picker                 | `apps/live/components/colour/one-picker.test.ts`                                                                              |
-| element menu rows                                                         | `components/palette/context-menu-input-rows.test.tsx`                                                                         |
-| Quick Style rows, More colours, keys                                      | `components/canvas/QuickStyleBar.test.tsx`, `quick-style-rows.test.tsx`, `hooks/canvas/useQuickStyle.test.tsx`                |
-| page background                                                           | `page-background-section.test.tsx`                                                                                            |
-| laser and colour wells                                                    | `LaserColourRow.test.tsx`, `../packages/workbench/src/lib/laser-config.test.ts`, `components/palette/colour-wells.test.tsx`   |
-| ratios, large text, shade keeps hue and passes, cells, the judge          | `../packages/element-model/src/text-contrast.test.ts`, `text-contrast-judge.test.ts`, `text-contrast-probe.test.ts`           |
-| this model's grounds: pages, gradients, pictures skipped                  | `packages/design/src/text-contrast.test.ts`, `apps/live/lib/text-contrast-probe.test.ts`, `hooks/ui/useTextContrast.test.tsx` |
-| row height kept, reads line, wording, several grounds, the row arrived at | `../packages/workbench/src/components/colour/ContrastHint.test.tsx`                                                           |
-| hover judges, crossed swatches give way, focus once keyed, Use applies    | `useJudgedSwatch.test.ts`, `apps/live/components/colour/ColourPicker.contrast.test.tsx`                                       |
-| Quick Style, rich-text and table cell Text colours judge the text         | `components/colour/text-colour-surfaces.test.tsx`, `components/palette/MultiSelectionContextMenu.contrast.test.tsx`           |
-| ground reused across a hover, recomputed on change, CPU budget            | `lib/text-ground-memo.test.ts`                                                                                                |
-| rows fit                                                                  | the fork's Quick Style e2e specs are gone: livesites has no Quick Style bar                                                   |
+| Rule                                                                      | Test                                                                                                                |
+| ------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------- |
+| ten standard colours, both tones, readable                                | `../packages/element-model/src/standard-colours.test.ts`                                                            |
+| Grey is a stock colour, not hued                                          | `packages/design/src/pen-colours.test.ts`                                                                           |
+| one Tab stop, arrows wrap, Home/End                                       | `apps/live/components/colour/ColourPicker.test.tsx`                                                                 |
+| pick, custom Use, value matching, yours cap                               | `ColourPicker.test.tsx`                                                                                             |
+| preview and revert                                                        | `ColourPicker.test.tsx`                                                                                             |
+| skins open, pick closes, Escape refocuses                                 | `ColourSkins.test.tsx`                                                                                              |
+| custom colours kept and listed                                            | `../packages/element-model/src/custom-colours.test.ts`, `apps/live/lib/site-colours.test.ts`                        |
+| no new pickers: no colour well, editor only in the picker                 | `apps/live/components/colour/one-picker.test.ts`                                                                    |
+| ratios, large text, shade keeps hue and passes, cells, the judge          | `../packages/element-model/src/text-contrast.test.ts`, `text-contrast-judge.test.ts`, `text-contrast-probe.test.ts` |
+| this model's grounds: pages, gradients, pictures skipped                  | `packages/design/src/text-contrast.test.ts`, `apps/live/lib/text-contrast-probe.test.ts`                            |
+| row height kept, reads line, wording, several grounds, the row arrived at | `../packages/workbench/src/components/colour/ContrastHint.test.tsx`                                                 |
+| hover judges, crossed swatches give way, focus once keyed, Use applies    | `useJudgedSwatch.test.ts`, `apps/live/components/colour/ColourPicker.contrast.test.tsx`                             |
+| rows fit                                                                  | the fork's Quick Style e2e specs are gone: livesites has no Quick Style bar                                         |
 
 ## Constants and configuration
 

@@ -4,13 +4,12 @@
 import type { PublishProblem } from '@livesites/api-schema/publish';
 import { isPlaceholderLink, kindLabel } from '@livesites/templates/site';
 import {
+  isChromeSlot,
   isConnected,
   isConnectedKind,
   isContactForm,
   parseSendTo,
   sectionRoot,
-  SITE_FOOTER,
-  SITE_HEADER,
   type Site,
   type SiteNode,
 } from '@livesites/design/site';
@@ -102,7 +101,7 @@ export function publishContents(
   };
 
   for (const section of site.sections) {
-    const chrome = section.pageId === SITE_HEADER || section.pageId === SITE_FOOTER;
+    const chrome = isChromeSlot(section.pageId);
     const route = chrome ? home : routeOf.get(section.pageId);
     if (route === undefined) continue;
     walk(sectionRoot(site, section), route);

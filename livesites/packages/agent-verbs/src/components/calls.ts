@@ -138,4 +138,3 @@ export function componentSummary(c: CanvasComponent) {
     elements: c.elements.length,
   };
 }
-export type ComponentSummary = ReturnType<typeof componentSummary>;

@@ -54,7 +54,7 @@ const CSS_OUTLINE_KINDS: ReadonlySet<ShapeKind> = new Set<ShapeKind>([
   'page',
 ]);
 const DRAWN_KINDS: ReadonlySet<ShapeKind> = new Set(SHAPE_GEOMETRY_KINDS);
-// The corner a CSS-drawn box gets with no radius of its own (element-variant.ts).
+// The corner a CSS-drawn box gets with no radius of its own.
 export const CSS_DEFAULT_RADIUS_PX = 8;
 // The parts that take the element's fill: one table for every product (shape-geometry).
 export { FILLED_ROLES };
@@ -202,7 +202,7 @@ function cssOutline(el: ShapeElement, filled: boolean): Omit<ShapeHitOutline, 'h
     ring = roundedRectRing(inset, inset, w, h, r, r);
   }
   const lines: HitLine[] = [{ closed: true, points: ring }];
-  // The browser's chrome strip ends in a 1px rule (boxed-element-overlays.tsx BrowserChrome).
+  // The browser's chrome strip ends in a 1px rule.
   const rule = 2 * inset + BROWSER_CHROME.heightPx - 0.5;
   if (el.shape === 'browser' && rule < el.height) {
     lines.push({

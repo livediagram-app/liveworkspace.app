@@ -35,8 +35,7 @@ A picker shows up to three groups, always in this order, each under a small head
 
 1. **Theme Palette**, in every picker in the editor, whatever the surface (an element, a page background, the laser): the active tab's theme colours, as the
    theme derives them ([Canvas and palette](../008-canvas/canvas-and-palette.md#colours)), each named by a
-   colour word, never two alike ("Blue", "Light blue", "Deep blue"). A Quick Style row's More colours shows the
-   row's own colours here instead ([Quick Style bar](../008-canvas/quick-style-panel.md#colours)). Outside
+   colour word, never two alike ("Blue", "Light blue", "Deep blue"). Outside
    the editor (the Explorer) there is no active tab, so no group.
 2. **Standard Colours**: the **standard colours**, the same ten everywhere, in this order:
 
@@ -85,9 +84,6 @@ colour editor keeps the colour with the tab it was picked on (newest first, at m
   new to the list, such as one just picked with **Add a custom colour**, joins at the front. The order is worked out afresh each
   time the picker opens.
 
-Quick Style's per-theme
-slot overrides are unchanged: they replace a theme colour, they are not Custom colours.
-
 ## Picking a colour of your own
 
 Every picker ends Custom colours with **Add a custom colour** (four coloured dots). It opens the **custom colour editor** in place, under the
@@ -98,8 +94,6 @@ clear blue when nothing is picked). Use (or Enter in the hex field) applies the 
 - Where a line or text has to read on both appearances (the element menu's line and text rows), the editor warns
   when a colour is under 3:1 on either and offers a readable version beside the warning. Elsewhere it does not.
   A picker that colours text also judges the swatches against what the text sits on ("Reading on its ground").
-- Quick Style's custom swatch popover holds the same editor
-  ([Quick Style bar](../008-canvas/quick-style-panel.md#custom-swatches)).
 - There is **no system colour well** anywhere in the editor; the custom colour editor is the only one.
 
 ## Reading on its ground
@@ -108,8 +102,7 @@ Text is made to be read: a banner, a social image or a wireframe's screen goes o
 picker that colours text says when a colour would be hard to read where that text sits, and offers one that
 reads. It is a **hint, never a block**: any colour can still be picked.
 
-- **Where it shows**: the element menu's **Text** row (one element or several), the Quick Style bar's Text
-  colour **More colours**, the rich-text toolbar's **Text colour** (the selected words, judged where their
+- **Where it shows**: the element menu's **Text** row (one element or several), the rich-text toolbar's **Text colour** (the selected words, judged where their
   element sits), and a table cell menu's **Text** row (the selected cells).
 - **What it is judged against**: what the words sit on. A box's own fill (a shape, a sticky note); else the
   topmost filled box under the text; else the page's background: a solid colour, every colour a gradient runs
@@ -197,16 +190,7 @@ pick commits it, once, for undo.
 | ----------------- | ------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | **Inline**        | The picker drawn in place, inside a flyout, panel or popover                                | Page background                                                                                                                                                         |
 | **Row**           | A labelled row (the colour in force on its right) opening the picker in a popover beside it | Element, selection and table cell menu colour rows (the menu is 224px, narrower than the picker), the Laser Panel's Colour, the site Design panel's Background and Text |
-| **Swatch button** | A small swatch-only trigger opening the picker in a popover                                 | Rich-text label colour, gradient From and To, chart slice and legend colours, canvas and pattern colours, Quick Style's **More colours**                                |
-
-## Quick Style
-
-The [Quick Style bar](../008-canvas/quick-style-panel.md) keeps its compact rows: a theme row's seven and
-Ink. Each row draws the one swatch, follows the
-one keyboard model, and ends with **More colours**, a swatch button opening the full picker (the row's own
-colours as its Theme Palette, the standard colours, Custom colours). Its glyph is four dots of the standard
-colours (Red, Orange, Green, Blue) in a dashed square (`MoreColoursGlyph`): every trigger that opens the full
-picker from a quick row wears it, as does the picker's own **Add a custom colour**; none is a +.
+| **Swatch button** | A small swatch-only trigger opening the picker in a popover                                 | Rich-text label colour, gradient From and To, chart slice and legend colours, canvas and pattern colours                                                                |
 
 ## Not colour pickers
 

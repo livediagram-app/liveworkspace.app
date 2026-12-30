@@ -4,7 +4,7 @@ import type { LayoutView, ViewDoor } from '@livesites/api-schema';
 import { contentOrigin, type Endpoint } from '@livesites/design';
 import { fitLines, fitOf, type ViewLine, type ViewResult } from './budget';
 import type { ViewEdge } from './edges';
-import { boxOf, numberField } from './fields';
+import { boxOf, numberField } from '@liveworkspace/document-views/fields';
 import { headerLine, viewHeader } from './header';
 import type { ViewModel } from './model';
 import { rowsOf } from './reading-order';

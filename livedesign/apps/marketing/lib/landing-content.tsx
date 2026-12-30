@@ -130,7 +130,7 @@ export const LANDING_SECTIONS: LandingSection[] = [
           'A wireframe page draws a phone, a tablet, a browser, a laptop or a watch round the screen you are planning. Start from a ready-made flow, a sign-in, a feed or a checkout, already linked screen to screen, and Clear Example Content empties its sample words but keeps the layout.',
       },
       {
-        art: <ComponentsArt />,
+        art: <ComponentsArt noun="Design" />,
         group: 'Wireframes',
         title: 'Build once with components',
         description:
@@ -361,7 +361,7 @@ export const LANDING_SECTIONS: LandingSection[] = [
           'See who is in the design from the participant avatars on each tab. Status rings show online, away, or stale.',
       },
       {
-        art: <RealtimeArt />,
+        art: <RealtimeArt page="logo" />,
         href: '/help/collaboration/live-presence/',
         group: 'Work together live',
         title: 'Edits land live',
@@ -409,7 +409,7 @@ export const LANDING_SECTIONS: LandingSection[] = [
           "Back out a recent edit with Cmd-Z, or bring it back with Cmd-Shift-Z. A whole drag is one step, and your undo rewinds your own edits, not a teammate's.",
       },
       {
-        art: <SnapshotsArt />,
+        art: <SnapshotsArt edit="Moved the logo" />,
         href: '/help/collaboration/snapshots/',
         group: 'Work together live',
         title: 'Snapshots and History',
@@ -457,7 +457,7 @@ export const LANDING_SECTIONS: LandingSection[] = [
           'Press Z and every toolbar, panel and tab bar drops away, leaving just your pages. Only the zoom controls stay, with an exit button right beside them. Press Z or Esc to bring it all back.',
       },
       {
-        art: <ShareLinksArt />,
+        art: <ShareLinksArt host="livedesign.app" />,
         href: '/help/collaboration/sharing/',
         group: 'Share & access',
         title: 'Editor or view-only links',
@@ -473,7 +473,7 @@ export const LANDING_SECTIONS: LandingSection[] = [
           'Paste a share link into Notion, Medium or Ghost and it unfolds into a live, read-only view, or copy an iframe from the Share dialog for your own site. Where iframes are blocked, like a GitHub README, paste a live image: a picture URL that shows the latest version after every save.',
       },
       {
-        art: <TeamsArt />,
+        art: <TeamsArt items="designs" />,
         href: '/help/collaboration/teams/',
         group: 'Share & access',
         title: 'Teams with shared designs',
@@ -488,7 +488,7 @@ export const LANDING_SECTIONS: LandingSection[] = [
           'Select a mark, a lock-up or a screen part and Save to Library. It waits in the palette of every design, in your Personal library or your team’s, sorted into folders, ready to place with a click or a drag. livediagram and livedocuments share the same Library.',
       },
       {
-        art: <ApprovalArt />,
+        art: <ApprovalArt noun="design" />,
         href: '/help/collaboration/sharing/request-approval/',
         group: 'Share & access',
         title: 'Ask for approval',
@@ -544,7 +544,7 @@ export const LANDING_SECTIONS: LandingSection[] = [
           'Press Call and a livehuddle video call about the design opens in a new tab. Everyone with the design open sees it is on and can join. Wrap Up sends the summary to a knowledgebase and the actions to a plan.',
       },
       {
-        art: <AskAiArt />,
+        art: <AskAiArt noun="design" />,
         href: '/help/privacy-and-security/data-privacy/#ai-features',
         group: 'AI & your tools',
         title: 'Ask AI about the design',
@@ -552,7 +552,7 @@ export const LANDING_SECTIONS: LandingSection[] = [
           'Signed in, open Ask AI in Tools and ask about the design in plain words: what the sign-up flow asks for, or which screens mention pricing. The answer comes from the words on its pages, and each source it names is one press from its place on the page.',
       },
       {
-        art: <McpArt />,
+        art: <McpArt tool="livedesign.create_design" />,
         href: '/help/account-and-data/connect-ai-mcp/',
         group: 'AI & your tools',
         title: 'Make designs with AI',
@@ -560,7 +560,7 @@ export const LANDING_SECTIONS: LandingSection[] = [
           'Connect Claude or any MCP client and let it find, read, create, edit and share your designs for you. In Claude, each design it makes or reads opens as a live view beside the answer, to flip through page by page. It runs on a revocable token, read-only if you prefer.',
       },
       {
-        art: <ApiArt />,
+        art: <ApiArt host="livedesign.app" items="designs" />,
         href: '/help/developers/cli/',
         group: 'AI & your tools',
         title: 'A command line and an API',

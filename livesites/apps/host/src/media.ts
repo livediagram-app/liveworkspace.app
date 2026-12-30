@@ -36,7 +36,9 @@ export async function serveMedia(
   const original = head.httpMetadata?.contentType ?? 'application/octet-stream';
   // A background video is served whole or in the parts a browser asks for, never resized (video.ts).
   if (original.startsWith('video/'))
-    return width === null ? serveVideo(request, bucket, key, sha, original, security) : null;
+    return width === null
+      ? serveVideo(request, bucket, key, sha, original, head.size, security)
+      : null;
   const originalWidth = Number(head.customMetadata?.width) || null;
   if (width !== null && !PICTURE_WIDTHS.includes(width) && width !== originalWidth) return null;
   const format =

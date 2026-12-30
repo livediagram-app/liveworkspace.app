@@ -32,7 +32,7 @@ export function useEditorViewport({
   persistenceSlice: EditorPersistence;
   collaborationSlice: EditorCollaboration;
 }) {
-  const { activeId, setActiveId, readSelection } = selectionSlice;
+  const { activeId, setActiveId } = selectionSlice;
   const {
     roomRef,
     sharePasswordGate,
@@ -52,14 +52,11 @@ export function useEditorViewport({
     setViewportOffset,
     setViewportZoom,
     zoomRef,
-    viewportOffsetRef,
     canvasMainRef,
-    getViewportCenter,
-    getViewportCanvasRect,
     fitToScreen,
     fitToBounds,
     scrollIntoView,
-  } = useViewportState({ activeTab, readSelection });
+  } = useViewportState();
   // A phone's keyboard never hides the caret on the canvas (useKeyboardAvoidance).
   useKeyboardAvoidance({ canvasMainRef, zoomRef, setViewportOffset });
   // A phone's menu sheet never hides the element it is about (useSheetAvoidance).
@@ -147,10 +144,8 @@ export function useEditorViewport({
   const collabDeepLink = useCollabDeepLinkCapture();
 
   // Tab-entry side effects (URL #t= pin + fit-to-screen once per tab
-  // entry). See useTabEntryEffects. A tab showing pages frames the page you were
-  // last on (else its first) instead (set by usePagesMode below), never the whole row.
-  const frameFirstPageRef = useRef<(() => void) | null>(null);
-  const { requestFit } = useTabEntryEffects({
+  // entry). See useTabEntryEffects.
+  useTabEntryEffects({
     hydrated,
     activeId,
     elementCount: activeTab.elements.length,
@@ -160,7 +155,7 @@ export function useEditorViewport({
     fitToScreen: () => {
       // A site tab frames its current page's row of breakpoint frames (site-editor.md "The canvas").
       if (activeTab.site && siteFitRef.current) siteFitRef.current();
-      else (frameFirstPageRef.current ?? fitToScreen)();
+      else fitToScreen();
     },
     skipFitForTabRef: skipTabFitRef,
   });
@@ -177,11 +172,7 @@ export function useEditorViewport({
     viewport,
     setViewportOffset,
     setViewportZoom,
-    zoomRef,
-    viewportOffsetRef,
     canvasMainRef,
-    getViewportCenter,
-    getViewportCanvasRect,
     fitToScreen: fitView,
     scrollIntoView,
     followMe,
@@ -189,8 +180,6 @@ export function useEditorViewport({
     emailEnabled,
     isPinchingRef,
     collabDeepLink,
-    frameFirstPageRef,
-    requestFit,
   };
 }
 

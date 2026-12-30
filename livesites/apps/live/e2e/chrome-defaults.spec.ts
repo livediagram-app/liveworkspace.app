@@ -1,5 +1,5 @@
 import type { Page } from '@playwright/test';
-import { dismissQuickTour, expect, expectNoPageErrors, test } from './fixtures';
+import { expect, expectNoPageErrors, test } from './fixtures';
 
 // The chrome everyone gets: no header bar (experiment) and no Editing Mode tool in Tools, now Power user mode is retired (docs/specs/007-editor/power-user-mode.md), in a real browser, dark mode.
 test.use({ colorScheme: 'dark' });
@@ -16,7 +16,6 @@ async function openEditor(page: Page) {
   // Straight to a blank canvas: the /new?blank=1 bypass (Start Blank).
   await page.goto('/new?blank=1');
   await page.locator('[data-canvas-a11y-root]').waitFor();
-  await dismissQuickTour(page);
 }
 
 test.describe('Tools', () => {
@@ -90,8 +89,6 @@ test.describe('Retired power user keys', () => {
           alignmentGuides: true,
           autoRebindArrows: false,
           middleMousePan: false,
-          pagesTourSeen: true,
-          elementToursSeen: true,
         }),
       );
     }, PREFS_KEY);

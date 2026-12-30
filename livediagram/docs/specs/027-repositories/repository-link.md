@@ -2,7 +2,7 @@
 
 **Status: first slice built.** The link file, the `none`, `index` and `files` mirror levels, every sync state,
 `link init|status|ls`, `sync` (`--relocate`, `--dry-run`, `--all`) and `sync --watch` (CLI 0.2), and
-[Pull request review](#pull-request-review) (`link review` and its GitHub Action, CLI 0.3). Planned, and marked so where
+[Pull request review](#pull-request-review) (`link review` and its GitHub Action, CLI 0.3), and [Images](#images). Planned, and marked so where
 they are specified: the merge of `ahead` and `diverged` documents, `local-new` creation, `sync --resolve`, the git
 hooks and the merge driver, `link status --fail-behind`, and [Diagram sources](diagram-sources.md).
 
@@ -46,6 +46,7 @@ documents = ["doc_3h9x2a"]         # and any single documents, from anywhere the
 [mirror]
 level = "files"                    # none | index | files; default index
 dir = "docs/diagrams"              # relative to this file; default diagrams
+images = true                      # at files: save the diagrams' images here too; default false
 
 [hooks]
 block = false                      # true: a commit fails when its sync cannot run
@@ -62,6 +63,8 @@ These are every table and key a link file holds; [Diagram sources](diagram-sourc
   covered wherever it moves.
 - **Host.** Absent means the CLI's active profile's host. A link naming another host than the active profile is
   refused with the profile to use; a deployment link never contacts livediagram.app.
+- **Images** are saved only when `images = true`, never by default ([Images](#images)). It needs `level = "files"`;
+  at another level it is refused, naming the fix.
 - **Several links.** A command acts on the nearest `livediagram.toml` at or above the working directory; `--all`
   acts on every link below it. Two links covering one document each keep their own snapshot.
 - **Unknown keys** are refused by name, so a typo never silently does nothing.
@@ -98,6 +101,30 @@ tab names and counts; at `files` the outlines are in the outline files.
   `architecture.md` at the target is kept, the document stays where it is, and the sync refuses it naming that file.
 - Formatting is not meaning: a file reformatted by another tool parses alike, hashes alike (the hash is over
   canonical JSON), and is rewritten in the canonical form at its next change.
+
+### Images
+
+An image on a diagram is private to the people who can open the diagram, and a mirror file only names it. `images = true`
+under `[mirror]` saves the bytes beside the mirror file, so a picture of a commit ([Pull request
+review](#pull-request-review)) can show them with no sign-in.
+
+- **A clear choice.** Off unless someone writes `images = true`, or asks for it with `link init --level files --images`.
+  Both the line `link init` writes and its message say that a public repository makes the images public, and a sync
+  that saves an image says so again, with the fact that git history keeps an image after it is removed.
+- **Where.** `<slug>.images/<hash>.<ext>` beside the mirror file, named by a hash of the bytes, so an image used many
+  times in a document is saved once. Two documents using one image each hold a file of it, which git stores once.
+- **What the mirror file records.** `livediagramSync.images` holds, per image id, the file it is saved as or why it was
+  not: `too-large`, `past-limit`, `missing` (livediagram no longer has it) or `unsupported` (not a PNG, JPEG, WebP or
+  GIF). Image bytes never change under an id, so a swapped image is a new id and a new file.
+- **Limits.** An image over `SYNC_IMAGE_MAX_BYTES` is not saved. A document saves at most `SYNC_IMAGES_MAX` files and
+  `SYNC_IMAGES_TOTAL_BYTES`, in the document's order; what comes after is recorded as `past-limit` and not read.
+- **Turning it on** saves the images of documents already in step, at the next sync. **Turning it off** removes the
+  saved images and their record at the next sync; git history keeps them.
+- **A read that fails** for a transient reason records nothing, is reported, and is tried again at the next sync. The
+  document itself is still written.
+- Images no longer used, and a removed or relocated document's, are removed or moved with its mirror file. A sync only
+  ever removes files it named: one a person put in the folder stays.
+- A mirror file with no record of its images (saved before this, or with images off) works as it did.
 
 ### The outline file
 
@@ -191,16 +218,16 @@ report and the changeset's summary.
 
 ## Commands
 
-| Command                                             | Does                                                                                                                         |
-| --------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------- |
-| `link init [--folder <f>] [--doc <d>]... [--level]` | Writes `livediagram.toml`; with no folder, a picker of the person's folders                                                  |
-| `link status`                                       | Every covered document with its state; exits 0 ([In CI](#in-ci) for `--fail-behind`)                                         |
-| `link ls`                                           | The covered documents, as `document ls` prints them                                                                          |
-| `link from-code [<file>...] [--doc <d>]`            | Draws `wrangler.toml` / Compose files as a tab ([Infrastructure code import](../020-import-export/infrastructure-import.md)) |
-| `sync [--watch] [--relocate] [--dry-run] [--all]`   | One sync of the link; `--watch` keeps syncing until interrupted                                                              |
-| `link review <base> [<head>] [--out <dir>]`         | Before and after pictures of changed mirror files, and a comment ([Pull request review](#pull-request-review))               |
-| `sync --resolve <file>`                             | Planned: a mirror file git left conflicted, resolved by the driver's table                                                   |
-| `link hooks install\|uninstall`                     | Planned: the git hooks and the merge driver ([Git](#git))                                                                    |
+| Command                                                        | Does                                                                                                                         |
+| -------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------- |
+| `link init [--folder <f>] [--doc <d>]... [--level] [--images]` | Writes `livediagram.toml`; with no folder, a picker of the person's folders; `--images` also saves [images](#images)         |
+| `link status`                                                  | Every covered document with its state; exits 0 ([In CI](#in-ci) for `--fail-behind`)                                         |
+| `link ls`                                                      | The covered documents, as `document ls` prints them                                                                          |
+| `link from-code [<file>...] [--doc <d>]`                       | Draws `wrangler.toml` / Compose files as a tab ([Infrastructure code import](../020-import-export/infrastructure-import.md)) |
+| `sync [--watch] [--relocate] [--dry-run] [--all]`              | One sync of the link; `--watch` keeps syncing until interrupted                                                              |
+| `link review <base> [<head>] [--out <dir>]`                    | Before and after pictures of changed mirror files, and a comment ([Pull request review](#pull-request-review))               |
+| `sync --resolve <file>`                                        | Planned: a mirror file git left conflicted, resolved by the driver's table                                                   |
+| `link hooks install\|uninstall`                                | Planned: the git hooks and the merge driver ([Git](#git))                                                                    |
 
 - `link init` without `--folder` or `--doc` shows a picker of the person's folders on a terminal; where stdin or
   stdout is not a terminal it refuses, listing the folders as runnable `link init --folder <id>` commands.
@@ -292,9 +319,17 @@ of the two, as a pull request's diff does.
   solid, and a changed one in amber, dashed; on the before picture a removed element in red, dotted, and a changed
   one in amber, dashed. An element whose only change is on a hidden layer is not outlined. Colour is never the only
   mark: each kind has its own line and the comment names them.
-- **Pictures** are drawn by the same renderer as `graph render` and the editor's export, from the mirror file
-  alone. Images and media the file only references are drawn as the export's placeholder box, and the comment says
-  so for a tab that holds any.
+- **Pictures** are drawn by the same renderer as `graph render` and the editor's export, from the mirror file and the
+  [images](#images) saved beside it, both read from git at that picture's commit. So the pictures need no sign-in, and
+  an image swapped between the two commits shows the old one before, the new one after, outlined as changed. Where one
+  commit has no saved copy of an image and the other has, the other's is used: an image's bytes never change.
+- **Placeholders.** An image with no usable copy is drawn as a plain box with a picture sign, no text, and the
+  comment names each one under its tab with why: not saved in the repository (and how to turn that on), too large,
+  past the limit, no longer in livediagram, not an image it can draw, or its file missing from the commit. At most
+  `REVIEW_IMAGE_PIXELS` of images are drawn in one picture; the rest are placeholders, said alike.
+- **The key.** Every picture carries a small key under the drawing, **Added**, **Changed** and **Removed**, each beside
+  its own line, so a picture seen on its own explains its outlines. It is sized to the picture's width, so a large
+  diagram's key is not lost.
 - **Output.** PNGs and `comment.md` in `--out` (default `livediagram-review`). Each picture is named by a hash of its
   drawing, so an unchanged picture keeps its name from push to push. `--image-url` is the address each picture is
   linked at, `{file}` standing for its name; without it the comment links the bare names, so it reads beside the
@@ -329,18 +364,26 @@ account, and never through liveplanner's GitHub App, which is read-only by spec.
    When a later push leaves no changed tab, the comment is edited to say so; with no comment yet and nothing
    changed it posts nothing.
 4. **Cleanup when a pull request closes** is optional: a workflow that lists `closed` among the `pull_request` types
-   has the Action remove that pull request's `pr-<number>/` folder from the previews branch (and nothing else), so
-   the branch stops growing. Without `closed` nothing is removed.
+   has the Action remove that pull request's `pr-<number>/` folder from the previews branch, so the branch stops
+   growing. Without `closed` nothing is ever removed.
+   **A pull request closed with merge conflicts** starts no run, because GitHub runs no `pull_request` workflow while
+   it conflicts. So each run for a closed pull request also **sweeps**: it asks GitHub about the other `pr-<number>/`
+   folders on the branch and removes, in the same commit, those whose pull request GitHub says is `closed`. Any other
+   answer (open, not found, rate limited, no answer) keeps the folder, so an open pull request's pictures are never
+   removed. A run asks about at most `REVIEW_SWEEP_MAX` folders, starting at a different one each run, so every folder
+   gets its turn on a busy repository.
 5. **A pull request from a fork** gets a read-only token: the Action uploads the pictures and `comment.md` as a
    workflow artifact, names it in the job summary, and passes.
 
 ### Review limits
 
-| Constant                   | Value | Why                                                                      |
-| -------------------------- | ----- | ------------------------------------------------------------------------ |
-| `REVIEW_MAX_TABS`          | 10    | A reviewer looks at ten pairs of pictures; past that a list reads better |
-| `REVIEW_COMMENT_MAX_CHARS` | 60000 | GitHub refuses a comment over 65536 characters                           |
-| `REVIEW_PUSH_ATTEMPTS`     | 3     | Two pull requests' runs racing settle within a couple of retries         |
+| Constant                   | Value      | Why                                                                      |
+| -------------------------- | ---------- | ------------------------------------------------------------------------ |
+| `REVIEW_MAX_TABS`          | 10         | A reviewer looks at ten pairs of pictures; past that a list reads better |
+| `REVIEW_COMMENT_MAX_CHARS` | 60000      | GitHub refuses a comment over 65536 characters                           |
+| `REVIEW_PUSH_ATTEMPTS`     | 3          | Two pull requests' runs racing settle within a couple of retries         |
+| `REVIEW_SWEEP_MAX`         | 20         | One GitHub call each; leftovers are few, and later runs reach the rest   |
+| `REVIEW_IMAGE_PIXELS`      | 64 million | A picture decodes its images at full size: about 256 MB at most          |
 
 ## Local sync state
 
@@ -355,25 +398,28 @@ holds the base snapshots (the latest `SYNC_BASES_KEPT` per tab), the pending pro
   open; a teammate without access to a document finds it `unreadable`: its snapshot stays untouched and they are
   told so once per sync.
 - A view-level token syncs one way: snapshots are written, local changes are reported as not sent.
-- The mirror is as public as the repository: `link init` says so in one line when the repository has any git
-  remote. Document and folder ids in `livediagram.toml` grant nothing.
+- The mirror is as public as the repository, its [images](#images) included: `link init` says so in one line when the
+  repository has any git remote, and always with `--images`. Document and folder ids in `livediagram.toml` grant nothing.
 
 ## Limits
 
-| Constant               | Value | Why                                                                      |
-| ---------------------- | ----- | ------------------------------------------------------------------------ |
-| `SYNC_MERGE_ATTEMPTS`  | 3     | A busy tab settles within a few attempts; more means people are mid-edit |
-| `SYNC_LOCAL_SETTLE_MS` | 1500  | An editor's save and a formatter's rewrite land as one change            |
-| `SYNC_LOCK_WAIT_MS`    | 30000 | Longer than a sync of a large folder; shorter than a person's patience   |
-| `SYNC_HOOK_BUDGET_MS`  | 5000  | A commit never waits on a slow network for longer                        |
-| `SYNC_REPORTS_KEPT`    | 20    | Enough to find what last week's syncs did; small enough to never matter  |
-| `SYNC_BASES_KEPT`      | 5     | Covers several syncs while a local edit is in flight                     |
+| Constant                  | Value | Why                                                                      |
+| ------------------------- | ----- | ------------------------------------------------------------------------ |
+| `SYNC_MERGE_ATTEMPTS`     | 3     | A busy tab settles within a few attempts; more means people are mid-edit |
+| `SYNC_LOCAL_SETTLE_MS`    | 1500  | An editor's save and a formatter's rewrite land as one change            |
+| `SYNC_LOCK_WAIT_MS`       | 30000 | Longer than a sync of a large folder; shorter than a person's patience   |
+| `SYNC_HOOK_BUDGET_MS`     | 5000  | A commit never waits on a slow network for longer                        |
+| `SYNC_REPORTS_KEPT`       | 20    | Enough to find what last week's syncs did; small enough to never matter  |
+| `SYNC_BASES_KEPT`         | 5     | Covers several syncs while a local edit is in flight                     |
+| `SYNC_IMAGE_MAX_BYTES`    | 1 MB  | A logo or screenshot fits; git keeps every version of a file for good    |
+| `SYNC_IMAGES_MAX`         | 50    | Files a document; past that a repository is holding a gallery            |
+| `SYNC_IMAGES_TOTAL_BYTES` | 10 MB | A document's images together, so one diagram cannot bloat a clone        |
 
 ## Observability and telemetry
 
 - CLI debug fingerprints: `[sync] state`, `[sync] wrote`, `[sync] sent`, `[sync] merged`, `[sync] lost-local-value`,
-  `[sync] gone`, `[sync] unreadable`, `[sync] pending`, `[sync] resolved`, `[sync] refused`, `[sync] lock-wait`, each with the document and tab ids, never content.
+  `[sync] images`, `[sync] gone`, `[sync] unreadable`, `[sync] pending`, `[sync] resolved`, `[sync] refused`, `[sync] lock-wait`, each with the document and tab ids, never content.
 - Telemetry: category `Cli`, action `Used`, type the verb (`LinkInit`, `Sync`, `SyncWatch`, `LinkHooks`), as every
   command ([CLI](../015-api/cli.md#telemetry)). `link review` runs offline, as `graph render` does, and sends none.
 - `link review` debug fingerprints: `[review] range`, `[review] file`, `[review] skipped`, `[review] tab`,
-  `[review] capped`, with commit ids, document and tab ids and counts, never content.
+  `[review] placeholders`, `[review] capped`, with commit ids, document and tab ids and counts, never content.

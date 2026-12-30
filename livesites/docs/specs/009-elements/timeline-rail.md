@@ -8,7 +8,7 @@ Everything about it is in [Concept graphics](concept-graphics.md) "Timeline".
 
 - It moved from **Build** to **Concepts**, and became a concept graphic: rows (`conceptRows`, a name and a when each),
   edited in place, Add Milestone on the "+" ring, the Rows section in the menu, Build and Pulse, the theme's ramp and
-  its own [element tour](../007-editor/element-tours.md).
+  its own element tour.
 - It keeps its kind, `shape: 'timeline-rail'`, so every saved one opens. A saved rail's `railCount` and `railLabels`
   become its milestones on load and are never written again (`element-normalise.ts` `railToTimeline`).
 - Gone: the Points stepper, the rail's own Add Point, `RailView`, and the `RAIL_*` constants.

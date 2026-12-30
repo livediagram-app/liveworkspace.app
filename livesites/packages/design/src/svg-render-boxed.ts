@@ -251,7 +251,7 @@ function svgBoxedFace(source: BoxedElement, opts: BoxedExportOptions): string {
       tagColours: opts.tagColours,
     });
     // A SELF-PAINTING element's body is its own: the canvas gives it a
-    // wrapper with no border and no background (element-variant.ts), and the
+    // wrapper with no border and no background, and the
     // export drew one anyway, framing every chart, progress element, rating
     // and rail in a box that is not on the canvas. Also gated on having drawn
     // a face, so a self-painting kind the export cannot draw yet (portal, an

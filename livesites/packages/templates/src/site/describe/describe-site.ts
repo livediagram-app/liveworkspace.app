@@ -19,7 +19,7 @@ import { conceptOfReply } from './describe-concept';
 import { emailsIn, replaceEmails } from './emails';
 
 // Untrusted words made safe inside a fence: nothing in them can close it or open another.
-const fenced = (text: string): string =>
+export const fenced = (text: string): string =>
   text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 
 /** The longest description sent. */

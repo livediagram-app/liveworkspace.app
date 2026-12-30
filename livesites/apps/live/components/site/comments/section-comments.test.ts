@@ -27,7 +27,7 @@ import { resetSiteEditorForTests, setSiteEditor, siteEditorState } from '../site
 import { commentRoles, openCount, threadPlace } from './useSectionThreads';
 import { sectionMenuRows } from './SectionMenu';
 import { pinTops } from './pin-layout';
-import { DETACHED_SUFFIX, sectionThreadLabels, withoutThreadHosts } from './section-thread-rows';
+import { DETACHED_SUFFIX, sectionThreadLabels } from './section-thread-rows';
 
 const site = (): Site => ({
   v: 1,
@@ -179,13 +179,6 @@ describe('the Comments panel and the canvas', () => {
     const labels = sectionThreadLabels(gone, hosts);
     expect(labels.get('section-thread-a')).toBe('Hero on Home');
     expect(labels.get('section-thread-b')).toBe(`Pricing on Home${DETACHED_SUFFIX}`);
-  });
-  it('draws no host on a site tab, and leaves another tab alone', () => {
-    const sticky = { id: 's', type: 'sticky', x: 0, y: 0, width: 1, height: 1 } as Element;
-    const els = [sticky, withThread('a', ['x']) as Element];
-    expect(withoutThreadHosts(els, true)).toEqual([sticky]);
-    expect(withoutThreadHosts(els, false)).toBe(els);
-    expect(withoutThreadHosts([sticky], true)).toEqual([sticky]);
   });
 });
 

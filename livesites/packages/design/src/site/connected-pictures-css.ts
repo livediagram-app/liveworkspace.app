@@ -1,12 +1,11 @@
 // The rules Diagrams, Slides and Infographics draw with (connected-pictures.ts): the pictures in their own colours,
 // every frame around them (cards, the Split's columns, the Zoomable frame, the Slideshow's controls, the Tabs
 // switcher, the Lightbox) in the theme's variables, light and dark. Tablet and Phone as container queries.
-import { CONTAINER_NAME, ROOT_CLASS } from './render-css';
-import { BREAKPOINT_MAX_WIDTH } from './types';
+import { atMost, ROOT_CLASS } from './render-css';
 
 const R = `.${ROOT_CLASS}`;
-const TABLET = `@container ${CONTAINER_NAME} (max-width: ${BREAKPOINT_MAX_WIDTH.tablet}px)`;
-const PHONE = `@container ${CONTAINER_NAME} (max-width: ${BREAKPOINT_MAX_WIDTH.phone}px)`;
+const TABLET = atMost('tablet');
+const PHONE = atMost('phone');
 
 const SHADOW = '0 1px 2px rgb(0 0 0/.05),0 12px 32px rgb(0 0 0/.08)';
 const TABS = Array.from(

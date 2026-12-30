@@ -19,7 +19,7 @@ Design
 
 - A site has **one or more tabs**. New sites start with a single empty tab.
 - Each tab has its own independent canvas: pages, elements, layout, theme, optional lock state. Pages are themselves elements on the tab's canvas ([Pages mode](../007-editor/pages-mode.md)).
-- Tabs are **ordered**; users can drag-reorder them in the tab bar.
+- Tabs are **ordered**.
 - A site also holds a **component library** ([Components](../009-elements/components.md)): the mains its instances draw, the site's and not any tab's, so every tab can place them.
 - A tab has a name (default `"Tab 1"`, `"Tab 2"`, etc.) and is renameable.
 - **Auto-rename on first edit.** While a tab still has its default name (matching `^Tab \d+$`), editing the label of its first element renames the tab to that label. The rename only fires once: as soon as the tab name diverges from the default pattern (auto-rename or manual rename), subsequent label edits leave the tab name alone. This mirrors the design-name auto-fill from the default `Untitled site`.
@@ -37,7 +37,7 @@ Activating a tab/element/site link is a navigation action; a `url` link opens th
 ### Use cases
 
 - **Drill-down.** A wireframe screen's "Checkout" button links to the tab holding that flow's screens; clicking it dives into detail.
-- **Cross-references.** A logo page's mark links to the photo page it was traced from, without duplicating the content.
+- **Cross-references.** A page's Pricing button links to the pricing page, without duplicating the content.
 
 ## Data model
 
@@ -152,11 +152,3 @@ does not know is still a name and is kept, so an older browser never drops what 
 ### Why element IDs are unique across the whole site, not per tab
 
 Element IDs are design-scoped so cross-tab links are stable even if elements move between tabs (e.g. cut from Tab A, paste into Tab B). The id doesn't change; the link still resolves.
-
-## UI implications
-
-- The tab bar sits at the **bottom** of the editor (see [07-live-app.md](../007-editor/live-app.md)). The active tab fills the canvas area.
-- A `+` button on the tab bar adds a new empty tab and switches to it.
-- **Rename** a tab by double-clicking its label (inline input: Enter commits, Escape cancels). Also available via the per-tab ellipsis menu.
-- **Reorder** tabs by dragging a tab to a new position in the bar.
-- **Create a link** from the element's right-click context menu, click "Link Element", and pick a target (tab, element, another site, or an external URL); the link follows the element if it's moved.

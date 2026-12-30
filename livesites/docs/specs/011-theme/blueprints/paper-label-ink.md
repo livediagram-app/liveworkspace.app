@@ -59,10 +59,6 @@ its `textColor`, `fillColor` and `strokeColor` all match.
 
 ### Re-inking only what an edit changed
 
-The projector calls `reinkOnPaper(prev, stored, drawn, canvases)` (same file, Work Tracker 963), which keeps the last
-run (`InkedBoard`: both boards, the inked board, an id index, the canvases) and answers an edit, local or remote, from
-it:
-
 1. **Changed**: an element of the new board whose stored or drawn object differs from the last run's (by id), or that
    is new; and every id gone since. A panel (a shape or a sticky) among them, as it was and as it is, marks its box
    as a **dirty region**.
@@ -75,20 +71,10 @@ it:
    drawn board alike; the affected elements take the result, every other element keeps the last run's inked object.
    A sub-board answers as the whole board would: a backdrop is only ever a panel under the centre, painted before,
    and every such panel (and every panel under it, for its own walked fill) is in it.
-5. A whole re-ink instead when there is no last run or the canvases changed, when ids repeat, when the paint order
-   of kept elements changed (a bring to front), when more than `REINK_MAX_CHANGED` (32) elements changed or went,
-   or when affected and supports pass `REINK_MAX_SUB` (512).
-6. The drawn board itself when no element took a walk, as `inkedOnPaper` returns it.
+5. The drawn board itself when no element took a walk, as `inkedOnPaper` returns it.
 
 The projector forgets the last run whenever it drops its caches (a surface, theme map, canvas or page-view map
 change) and whenever it skips the walks.
-
-The Contents page pictures and the Map run no walk of their own. `EditorCanvasHost` hands the canvas its projected
-elements (`canvasElements`, through `inkedOnPaper`); `Canvas` spreads them into `CanvasChrome`, `useContentsChrome`
-builds the Contents tab from those `elements` unchanged, and `pageThumbFor` draws them as they are. The Map
-(`minimapBuild`) draws the same elements. A second projection in `pageThumbFor` was tried and dropped (Work Tracker 897):
-walking the already-projected elements again with the default theme map drifted a themed tab's fills (Mono's #2b2e32
-drawn #66696e, an Ocean card's #254752 drawn #4b6e7a).
 
 ## Interfaces and contracts
 
@@ -117,12 +103,6 @@ drawn #66696e, an Ocean card's #254752 drawn #4b6e7a).
   projector re-inks when an element or the canvas changes (a remote edit included), so a dark-editor board of
   thousands of sunk parts spent a few frames per edit. The 4,000-part budget test holds the mark walk at 150 ms (was
   400).
-- Re-inking only what an edit changed (Work Tracker 963), measured on the same kind of board through the projector,
-  one part moved per edit (4,000 parts, every one sunk, plus 40 cards with words), in Node on a loaded machine,
-  median of 40 edits: the walks 0.56 ms (a whole re-ink of the same board 10.1 ms), the projector's whole call 1 to
-  1.5 ms (was 9 to 12 ms). At a 4x CPU throttle that is about 2 ms for the walks, under the 16 ms frame. Finding what
-  changed is one pass over the board with a map lookup each; the dirty regions and the supports add one pass per
-  region round and per affected element, bounded by `REINK_MAX_CHANGED` and `REINK_MAX_SUB`.
 
 ## Testing
 
@@ -132,21 +112,6 @@ drawn #66696e, an Ocean card's #254752 drawn #4b6e7a).
 - `packages/design/src/paper-label-ink.test.ts` `withPaperMarkInks`: fills to 3:1 with a matching stroke, icons to
   their made contrast with their steps kept, light editor and unsunk parts untouched, parts on cards, washes, cycles,
   words, stroke-less icons and locked fills (`themeLockFill`) untouched, new and moved parts untouched, identity kept, a 4,000-part board in budget.
-- `apps/live/lib/paper-reink.test.ts`: `reinkOnPaper` equals a whole `inkedOnPaper` after every one of 960 random
-  edits (moves, recolours, resizes, adds, removals, a bring to front) on 24 seeded boards with nested cards, washes,
-  stickies, cycles, words and icons; a moved part re-inks alone and every other walked part keeps its object; a label
-  a part moves off or onto is re-inked, as is one under a card a moved card now holds; each whole re-ink case; a
-  4,000-part board re-inks one remote edit within 4 ms of CPU (16 ms at a 4x throttle); the projector after a remote
-  edit draws what a fresh projector draws.
-- `apps/live/lib/pages-template-contrast.test.ts`: every Wireframes template, the Logo Design template and the four
-  logo explorations at 4.5:1 in the light and the dark editor, as the canvas draws them, and at 3:1 under every theme
-  picked in either half and seen in either; each paper mark on the dark paper at 3:1 (or its made contrast, if less).
-- `apps/live/components/canvas/layout-render-thumb.test.tsx`: a dark tile draws the canvas's walked button fill.
-- `apps/live/lib/page-thumb.test.ts` "on the dark paper": a dark Contents picture of the canvas's projected elements
-  draws every fill the canvas draws (the default theme, Mono and Ocean screens) and the button the canvas lifted.
-- `apps/live/components/canvas/useContentsChrome.test.tsx`: Contents is handed the canvas's `elements` array as it is.
-- `apps/live/components/canvas/Minimap.build.test.ts`: the Map built from the canvas's dark projection draws the walked
-  button fill.
 
 ## Constants and configuration
 

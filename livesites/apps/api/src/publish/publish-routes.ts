@@ -3,6 +3,7 @@
 // grant's: a Participant reads the panel, an Editor publishes and rolls back, and only the owner (a grant without a
 // share code: the owner, or a team member through the team) changes the address, unpublishes or adds a domain.
 
+import { readCappedBody } from '@liveworkspace/api-kit/request-body';
 import { personScope, subscriptionClientOf, teamScope } from '@liveworkspace/subscription';
 import {
   DOMAIN_REFUSAL_TEXT,
@@ -36,10 +37,9 @@ import {
   type CustomHostname,
   type SaasConfig,
 } from './cloudflare-saas';
-import { DOMAIN_CHECK_FLOOR_MS } from './constants';
+import { DOMAIN_CHECK_FLOOR_MS, PICTURE_MAX_BYTES } from './constants';
 import { appBaseUrl } from '../email/client';
 import { readerFor } from '../connected/reader-env';
-import { bytesOfStream } from './pictures';
 import {
   cnameTargetOf,
   customDomainsOn,
@@ -61,6 +61,22 @@ import { siteRegistry } from './site-registry';
 
 /** Publishes under way, by design: one at a time per site. */
 const running = new Set<string>();
+
+const alreadyRunning = () =>
+  refuse(409, { error: 'publish_running', message: 'This site is being published already.' });
+
+const domainTaken = () =>
+  refuse(409, {
+    error: 'domain_taken',
+    message: 'That domain is used by another livesites site.',
+  });
+
+const publishFirst = () =>
+  refuse(409, { error: 'not_published', message: 'Publish the site first.' });
+
+/** The name a publish is signed with. */
+const nameOf = async (env: Env, userId: string) =>
+  (await getParticipant(env, userId).catch(() => null))?.name ?? null;
 
 function refuse(status: number, body: PublishRefusal): Response {
   return json(body, {
@@ -135,7 +151,10 @@ function contextOf(
         if (!media) return null;
         const got = await media.bytes(id);
         if (!got?.body) return null;
-        const bytes = await bytesOfStream(got.body);
+        const bytes = await readCappedBody(
+          got.body as ReadableStream<Uint8Array>,
+          PICTURE_MAX_BYTES,
+        );
         return bytes ? { owner: got.owner, bytes } : null;
       },
       owners,
@@ -149,11 +168,16 @@ function contextOf(
   };
 }
 
-function nameRefusal(reason: string): Response {
-  if (reason === 'taken')
-    return refuse(409, { error: 'name_taken', message: 'That address is taken. Try another.' });
-  const text = NAME_REFUSAL_TEXT[reason as NameRefusal] ?? "That address can't be used.";
-  return refuse(400, { error: 'name_invalid', reason, message: text });
+type NameRefused = NameRefusal | 'taken';
+
+const nameRefusalText = (reason: NameRefused): string =>
+  reason === 'taken' ? 'That address is taken. Try another.' : NAME_REFUSAL_TEXT[reason];
+
+function nameRefusal(reason: NameRefused): Response {
+  const message = nameRefusalText(reason);
+  return reason === 'taken'
+    ? refuse(409, { error: 'name_taken', message })
+    : refuse(400, { error: 'name_invalid', reason, message });
 }
 
 function failureResponse(err: PublishFailure): Response {
@@ -181,8 +205,7 @@ export async function handlePublishRoutes(ctx: SiteRouteContext): Promise<Respon
   const meta = await getSiteMeta(env, siteId);
   if (!meta) return refuse(404, { error: 'not_found', message: 'No such site.' });
   const registry = siteRegistry(env) as unknown as RegistryApi;
-  const pro = await proOf(env, meta);
-  const ownerMedia = await mediaOwner(meta.ownerId);
+  const [pro, ownerMedia] = await Promise.all([proOf(env, meta), mediaOwner(meta.ownerId)]);
   const pc = contextOf(env, siteId, registry, meta, pro, new Set([ownerMedia]), new Set());
   const can: PublishStatus['can'] = {
     publish: access.edit && access.signedIn,
@@ -215,11 +238,7 @@ export async function handlePublishRoutes(ctx: SiteRouteContext): Promise<Respon
           message: 'Too many publishes. Try again in a minute.',
           retryAfter: 60,
         });
-      if (running.has(siteId))
-        return refuse(409, {
-          error: 'publish_running',
-          message: 'This site is being published already.',
-        });
+      if (running.has(siteId)) return alreadyRunning();
       const body = await readOptionalBody(request);
       const name = typeof body.name === 'string' ? body.name : undefined;
       // A first publish's address may be changed only by the owner later; claiming one is an Editor's first publish.
@@ -227,7 +246,7 @@ export async function handlePublishRoutes(ctx: SiteRouteContext): Promise<Respon
       // Connected sources are read as the person publishing (connected-content.md "Publishing").
       pc.connected = readerFor(env, ctx.bearer);
       const by = ctx.verifiedUserId!;
-      const byName = (await getParticipant(env, by).catch(() => null))?.name ?? null;
+      const byName = await nameOf(env, by);
       const streamed = (request.headers.get('accept') ?? '').includes(PUBLISH_EVENTS_TYPE);
       running.add(siteId);
       if (!streamed) {
@@ -287,13 +306,9 @@ export async function handlePublishRoutes(ctx: SiteRouteContext): Promise<Respon
       const body = await readOptionalBody(request);
       if (typeof body.buildId !== 'string')
         return refuse(400, { error: 'not_found', message: 'Choose a version.' });
-      if (running.has(siteId))
-        return refuse(409, {
-          error: 'publish_running',
-          message: 'This site is being published already.',
-        });
+      if (running.has(siteId)) return alreadyRunning();
       const by = ctx.verifiedUserId!;
-      const byName = (await getParticipant(env, by).catch(() => null))?.name ?? null;
+      const byName = await nameOf(env, by);
       await rollBack(pc, { buildId: body.buildId, by, byName });
       return json(await status());
     }
@@ -315,16 +330,7 @@ export async function handlePublishRoutes(ctx: SiteRouteContext): Promise<Respon
       return json(
         check.ok
           ? { name, ok: true }
-          : {
-              name,
-              ok: false,
-              reason: check.reason,
-              message:
-                check.reason === 'taken'
-                  ? 'That address is taken. Try another.'
-                  : (NAME_REFUSAL_TEXT[check.reason as NameRefusal] ??
-                    "That address can't be used."),
-            },
+          : { name, ok: false, reason: check.reason, message: nameRefusalText(check.reason) },
       );
     }
 
@@ -337,8 +343,7 @@ export async function handlePublishRoutes(ctx: SiteRouteContext): Promise<Respon
         typeof body.name === 'string' ? body.name : '',
       );
       if (!changed.ok) {
-        if (changed.reason === 'not_published')
-          return refuse(409, { error: 'not_published', message: 'Publish the site first.' });
+        if (changed.reason === 'not_published') return publishFirst();
         return nameRefusal(changed.reason);
       }
       return json(await status());
@@ -354,8 +359,7 @@ export async function handlePublishRoutes(ctx: SiteRouteContext): Promise<Respon
           owner: meta.ownerId,
         });
       const body = await readOptionalBody(request);
-      if (!(await registry.site(siteId)))
-        return refuse(409, { error: 'not_published', message: 'Publish the site first.' });
+      if (!(await registry.site(siteId))) return publishFirst();
       await registry.setBadge(siteId, body.show !== false);
       return json(await status());
     }
@@ -425,8 +429,7 @@ async function domainDoor(rest: string, method: string, d: DomainDeps): Promise<
         owner: d.meta.ownerId,
       });
     const reg = await registry.site(siteId);
-    if (!reg?.name)
-      return refuse(409, { error: 'not_published', message: 'Publish the site first.' });
+    if (!reg?.name) return publishFirst();
     const body = await readOptionalBody(ctx.request);
     const hostname = normaliseHostname(typeof body.hostname === 'string' ? body.hostname : '');
     const refusal = validateCustomDomain(hostname, ourDomains(ctx.env));
@@ -437,11 +440,7 @@ async function domainDoor(rest: string, method: string, d: DomainDeps): Promise<
         message: DOMAIN_REFUSAL_TEXT[refusal],
       });
     const holder = await registry.siteOfHost(hostname);
-    if (holder && holder !== siteId)
-      return refuse(409, {
-        error: 'domain_taken',
-        message: 'That domain is used by another livesites site.',
-      });
+    if (holder && holder !== siteId) return domainTaken();
     // A different domain the site had goes first.
     if (reg.domain && reg.domain.hostname !== hostname && reg.domain.cfId)
       await deleteCustomHostname(saas, reg.domain.cfId);
@@ -462,12 +461,7 @@ async function domainDoor(rest: string, method: string, d: DomainDeps): Promise<
     });
     if (!set.ok) {
       await deleteCustomHostname(saas, created.id);
-      return set.reason === 'taken'
-        ? refuse(409, {
-            error: 'domain_taken',
-            message: 'That domain is used by another livesites site.',
-          })
-        : refuse(409, { error: 'not_published', message: 'Publish the site first.' });
+      return set.reason === 'taken' ? domainTaken() : publishFirst();
     }
     return json(await d.status());
   }

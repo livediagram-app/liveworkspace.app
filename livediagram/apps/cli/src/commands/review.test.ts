@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { run } from '../main';
 import { fakeGit, type FakeRepo } from '../testing/fake-git';
 import { fakeIo } from '../testing/fake-io';
-import { arrow, box, mirrorText, tab } from '../testing/review-fixtures';
+import { arrow, box, image, mirrorText, tab } from '../testing/review-fixtures';
 
 // `link review` (docs/specs/027-repositories/blueprints/link-review.md): offline, from git alone, real PNGs at
 // scale 2, each named by a hash of its drawing.
@@ -42,7 +42,8 @@ const repo: FakeRepo = {
 };
 
 async function review(argv: string[], r: FakeRepo = repo) {
-  const io = fakeIo({ tool: fakeGit(r).tool, env: { LIVEDIAGRAM_DEBUG: '1' } });
+  const { tool, toolBytes } = fakeGit(r);
+  const io = fakeIo({ tool, toolBytes, env: { LIVEDIAGRAM_DEBUG: '1' } });
   const code = await run(['link', 'review', ...argv], io);
   return { code, io, out: io.out(), err: io.err() };
 }
@@ -69,7 +70,7 @@ describe('link review', () => {
       const path = `/work/${line.split('  ')[0]}`;
       expect([...io.byteMap.get(path)!.slice(0, 4)]).toEqual(PNG);
     }
-    expect(lines.some((l) => l.includes('  448×248 · '))).toBe(true);
+    expect(lines.some((l) => l.includes('  448×286 · '))).toBe(true);
     const comment = io.fileMap.get('/work/livediagram-review/comment.md')!.data;
     expect(comment).toContain('3 tabs changed in 3 documents.');
     expect(comment).toContain('![Flow after](https://x/');
@@ -121,6 +122,114 @@ describe('link review', () => {
     expect(io.fileMap.get('/work/livediagram-review/comment.md')!.data).toContain(
       '2 more tabs not drawn',
     );
+  });
+
+  describe('images', () => {
+    // The smallest header the renderer's size check reads, `width` telling two apart.
+    const png = (width: number, side = 1) => {
+      const bytes = new Uint8Array(64);
+      bytes.set([
+        0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 0, 0, 0, 13, 0x49, 0x48, 0x44, 0x52,
+      ]);
+      new DataView(bytes.buffer).setUint32(16, width);
+      new DataView(bytes.buffer).setUint32(20, side);
+      return bytes;
+    };
+    const HOST = 'https://www.livediagram.app';
+    const [OLD, NEW] = ['0123456789abcdef.png', 'fedcba9876543210.png'];
+    const PATH = 'docs/shop.livediagram.json';
+    const DIR = 'docs/shop.images';
+    const shop = (elements: Parameters<typeof tab>[2], images?: Parameters<typeof mirrorText>[4]) =>
+      mirrorText('d1', 'Shop', [tab('flow', 'Flow', elements)], HOST, images);
+    const repoOf = (base: FakeRepo['commits'][string], head: FakeRepo['commits'][string]) => ({
+      commits: { base, head },
+      refs: { main: 'base', HEAD: 'head' },
+      mergeBase: 'base',
+    });
+    const commentOf = async (r: FakeRepo) => {
+      const result = await review(['main'], r);
+      expect(result.code).toBe(0);
+      expect(result.io.requests).toEqual([]);
+      return {
+        ...result,
+        comment: result.io.fileMap.get('/work/livediagram-review/comment.md')!.data,
+      };
+    };
+
+    it('draws a swapped image as it was at each commit, and outlines it as changed', async () => {
+      const r = repoOf(
+        { [PATH]: shop([image('i', 'old')], { old: { file: OLD } }), [`${DIR}/${OLD}`]: png(4) },
+        { [PATH]: shop([image('i', 'new')], { new: { file: NEW } }), [`${DIR}/${NEW}`]: png(8) },
+      );
+      const { comment, out, err } = await commentOf(r);
+      expect(comment).toContain('0 added, 1 changed, 0 removed');
+      expect(comment).not.toContain('placeholder');
+      expect(err).not.toContain('placeholders');
+      expect(out.trim().split('\n')).toHaveLength(3);
+    });
+
+    it('uses the other commit’s copy where one commit saved none, on either side', async () => {
+      const label = (text: string) => [
+        image('i', 'logo', { alt: 'logo.png' }),
+        box('a', text, 200),
+      ];
+      const saved = { logo: { file: OLD } };
+      for (const r of [
+        repoOf(
+          { [PATH]: shop(label('A')) },
+          { [PATH]: shop(label('B'), saved), [`${DIR}/${OLD}`]: png(4) },
+        ),
+        repoOf(
+          { [PATH]: shop(label('A'), saved), [`${DIR}/${OLD}`]: png(4) },
+          { [PATH]: shop(label('B'), { logo: { skipped: 'missing' } }) },
+        ),
+      ])
+        expect((await commentOf(r)).comment).not.toContain('placeholder');
+    });
+
+    it('draws a placeholder and says why for each image it cannot show, a file saved before images included', async () => {
+      const ids = ['unsaved', 'large', 'gone', 'uncommitted', 'huge', 'text', 'pixels'];
+      const elements = [
+        ...ids.map((id) => image(id, id, { alt: `${id}.png` })),
+        image('unnamed', 'unnamed'),
+        image('empty', null),
+        box('a', 'New', 200),
+      ];
+      const names = ['0', '1', '2', '3'].map((c) => `${c.repeat(16)}.png`);
+      const r = repoOf(
+        {},
+        {
+          [PATH]: shop(elements, {
+            large: { skipped: 'too-large' },
+            gone: { skipped: 'missing' },
+            uncommitted: { file: names[0]! },
+            huge: { file: names[1]! },
+            text: { file: names[2]! },
+            pixels: { file: names[3]! },
+          }),
+          [`${DIR}/${names[1]}`]: new Uint8Array(1024 * 1024 + 1),
+          [`${DIR}/${names[2]}`]: new TextEncoder().encode('<html>not a picture'),
+          [`${DIR}/${names[3]}`]: png(20_000, 20_000),
+        },
+      );
+      const { comment, err } = await commentOf(r);
+      expect(comment).toContain('- unsaved.png, Image: not saved in the repository: set');
+      expect(comment).toContain('- large.png, huge.png: too large, over 1 MB\n');
+      expect(comment).toContain('- gone.png: no longer in livediagram\n');
+      expect(comment).toContain('- uncommitted.png: its saved file is not in the commit');
+      expect(comment).toContain('- text.png: not a PNG, JPEG, WebP or GIF\n');
+      expect(comment).toContain('- pixels.png: more image than one picture can hold\n');
+      expect(err).toContain('[review] placeholders d1 flow after 8');
+    });
+
+    it('draws a placeholder for an image git finds but cannot read', async () => {
+      const r = repoOf(
+        {},
+        { [PATH]: shop([image('i', 'x')], { x: { file: OLD } }), [`${DIR}/${OLD}`]: png(4) },
+      );
+      const { comment } = await commentOf({ ...r, bytesFail: true });
+      expect(comment).toContain('- Image: its saved file is not in the commit');
+    });
   });
 
   it('refuses a bad ref with exit 2 and runs without git refused alike', async () => {

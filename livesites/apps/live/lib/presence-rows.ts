@@ -1,20 +1,10 @@
 // Pure aggregation of realtime presence state into the row shapes the
-// editor renders: per-tab presence buckets, remote cursor rows, laser-trail
-// rows, and the per-element remote-selection map. Lifted out of
+// editor renders: per-tab presence buckets and remote cursor rows. Lifted out of
 // useEditorState so this join logic (presence x tab-focus x idle, scoped
 // to the active tab and filtered to live participants) is unit-testable
 // without standing up the room. `now` and the last-seen map are passed in
 // rather than read from Date.now() / a ref, keeping the functions pure.
 import { participantKey, statusFromIdleMs, type Participant } from './identity';
-import { MAX_SELECTION_IDS } from '@livesites/api-schema';
-import {
-  heldElementIds,
-  remoteSelectionOf as readRemoteSelection,
-  type RemoteSelection,
-} from '@liveworkspace/workbench/lib/remote-selection';
-import type { LaserPoint } from '@liveworkspace/workbench/lib/laser-buffer';
-import type { LaserConfig } from './laser-config';
-
 // Row shapes the builders below return. Module-private: only this file's own
 // functions name them, so they carry no `export` (consumers get the inferred
 // return types).
@@ -26,24 +16,6 @@ type CursorRow = {
   y: number;
   picture?: string;
 };
-type LaserTrailRow = {
-  participantId: string;
-  color: string;
-  points: LaserPoint[];
-  // The pen this trail was drawn with (docs/specs/008-canvas/laser-panel.md). Absent for a peer on an
-  // older client, which draws the original laser.
-  config?: LaserConfig;
-};
-// `holds`: whether the selection locks the element against editing (docs/specs/013-workspace/share-roles.md): a
-// Viewer only looks, so its selection shows its badge and holds nothing. A peer with no role (an older room) holds.
-export type RemoteSelector = {
-  id: string;
-  name: string;
-  color: string;
-  holds: boolean;
-  picture?: string;
-};
-
 // Group participants by the tab they're focused on, so each TabBar entry
 // renders the right avatar dots. Always includes the local participant on
 // their active tab; remote peers without a tab-focus op yet default to the
@@ -178,92 +150,4 @@ export function buildRemoteCursorRows(
     });
   }
   return rows;
-}
-
-// Laser-trail rows for the overlay: the local trail first, then any peers
-// whose latest sample is on the active tab and who are still present.
-export function buildLaserTrailRows(input: {
-  localLaserTrail: LaserPoint[];
-  remoteLaserTrails: Map<string, { tabId: string; points: LaserPoint[]; config?: LaserConfig }>;
-  livePresenceById: Map<string, Participant>;
-  selfId: string;
-  selfColor: string;
-  activeId: string;
-  // Our own pen (docs/specs/008-canvas/laser-panel.md). Peers' pens arrive with their samples; ours is
-  // read straight from the panel's state, so our trail never lags a change we
-  // just made.
-  selfLaserConfig?: LaserConfig;
-}): LaserTrailRow[] {
-  const {
-    localLaserTrail,
-    remoteLaserTrails,
-    livePresenceById,
-    selfId,
-    selfColor,
-    activeId,
-    selfLaserConfig,
-  } = input;
-  const rows: LaserTrailRow[] = [];
-  if (localLaserTrail.length > 0) {
-    rows.push({
-      participantId: selfId,
-      color: selfColor,
-      points: localLaserTrail,
-      config: selfLaserConfig,
-    });
-  }
-  for (const [id, entry] of remoteLaserTrails) {
-    if (id === selfId) continue;
-    if (entry.tabId !== activeId) continue;
-    const p = livePresenceById.get(id);
-    if (!p) continue;
-    rows.push({ participantId: id, color: p.color, points: entry.points, config: entry.config });
-  }
-  return rows;
-}
-
-// A peer's `select` op as the badges and lock read it (@liveworkspace/workbench/lib/remote-selection: the whole
-// selection holds, docs/specs/007-editor/live-app.md "The whole selection holds"), capped like the sender caps it.
-export type { RemoteSelection };
-
-export const remoteSelectionOf = (op: {
-  elementId: string | null;
-  tabId?: string;
-  elementIds?: unknown;
-}): RemoteSelection => readRemoteSelection(op, MAX_SELECTION_IDS);
-
-// Per-element map of which remote participants have it selected (for the
-// on-element badges). Drops self + null (deselected) entries, and, like
-// cursors and lasers, entries scoped to a DIFFERENT tab: element ids
-// aren't unique across tabs in older sites (tab duplication used to
-// copy them verbatim), so an unscoped badge also LOCKED the same-id
-// element on other tabs via the docs/specs/007-editor/live-app.md selection lock.
-export function buildRemoteSelectionsByElement(
-  remoteSelections: Map<string, RemoteSelection>,
-  livePresenceById: Map<string, Participant>,
-  selfId: string,
-  activeTabId: string,
-): Map<string, RemoteSelector[]> {
-  const out = new Map<string, RemoteSelector[]>();
-  for (const [participantId, selection] of remoteSelections) {
-    const held = heldElementIds(selection);
-    if (held.length === 0) continue;
-    if (selection.tabId !== undefined && selection.tabId !== activeTabId) continue;
-    if (participantId === selfId) continue;
-    const participant = livePresenceById.get(participantId);
-    if (!participant) continue;
-    const selector: RemoteSelector = {
-      id: participant.id,
-      name: participant.name,
-      color: participant.color,
-      holds: participant.role !== 'view',
-      ...(participant.picture ? { picture: participant.picture } : {}),
-    };
-    for (const elementId of held) {
-      const list = out.get(elementId) ?? [];
-      list.push(selector);
-      out.set(elementId, list);
-    }
-  }
-  return out;
 }

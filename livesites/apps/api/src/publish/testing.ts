@@ -68,11 +68,9 @@ export function memoryBucket() {
   return { bucket: bucket as unknown as R2Bucket, objects };
 }
 
-/** The registry's core behind the async face the Durable Object's stub has. */
-export function testRegistry(now: () => number = Date.now, sitesDomain = 'livesites.app') {
-  const kv = memoryKv();
-  const core = new RegistryCore(nodeRegistrySql(), kv.kv, sitesDomain, now);
-  const api: RegistryApi = {
+/** A registry core behind the async face the Durable Object's stub has. */
+export function registryApiOf(core: RegistryCore): RegistryApi {
+  return {
     site: async (id) => core.site(id),
     siteOfHost: async (h) => core.siteOfHost(h),
     checkName: async (n, id) => core.checkName(n, id),
@@ -88,6 +86,13 @@ export function testRegistry(now: () => number = Date.now, sitesDomain = 'livesi
     unverifiedDomains: async (before, limit) => core.unverifiedDomains(before, limit),
     releaseDomain: (id, h) => core.releaseDomain(id, h),
   };
+}
+
+/** A registry of its own, over node's SQLite and an in-memory KV. */
+export function testRegistry(now: () => number = Date.now, sitesDomain = 'livesites.app') {
+  const kv = memoryKv();
+  const core = new RegistryCore(nodeRegistrySql(), kv.kv, sitesDomain, now);
+  const api = registryApiOf(core);
   return { core, api, kv };
 }
 

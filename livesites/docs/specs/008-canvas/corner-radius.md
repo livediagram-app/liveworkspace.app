@@ -1,3 +1,5 @@
+> **Not in livesites's editor.** A site holds no canvas elements, so the editor neither draws nor edits this. It stays as the rule the stored element, the api, the agents' element tools and the exports keep. See [Not in livesites](../002-project-scope/not-in-livesites.md).
+
 # Corner radius
 
 A rectangle's corners (and the other free-corner boxes: the browser frame, the banner, the
@@ -25,7 +27,3 @@ where a corner is drawn.
 **One definition** draws every corner: `cornerRadiusPx` in `@livesites/design`, read by the
 canvas (shapes, the dashed-border overlay, images, web components and each stat card), every export (SVG and PNG, which draws the SVG) and the hit outlines, so what is seen,
 exported and clicked always agree.
-
-## Where it is set
-
-- The context menu's Border category.

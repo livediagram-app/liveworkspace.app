@@ -20,6 +20,12 @@ export const SYNC_CONCURRENCY = 2;
 // As LIST_DEFAULT_LIMIT (CLI19), RL38.
 export const PICKER_PAGE = 20;
 export const SYNC_REPORTS_KEPT = 20;
+// A document's saved images (spec "Images").
+export const SYNC_IMAGE_MAX_BYTES = 1024 * 1024;
+export const SYNC_IMAGES_MAX = 50;
+export const SYNC_IMAGES_TOTAL_BYTES = 10 * 1024 * 1024;
+// RL50.
+export const IMAGE_FILE_HEX = 16;
 // `link review` (docs/specs/027-repositories/blueprints/link-review.md "Constants and configuration").
 export const REVIEW_MAX_TABS = 10;
 export const REVIEW_COMMENT_MAX_CHARS = 60_000;
@@ -30,4 +36,9 @@ export const REVIEW_FILE_HEX = 16;
 // RL47.
 export const REVIEW_MARK_OFFSET = 6;
 export const REVIEW_MARK_STROKE = 3;
+// A picture decodes its images at full size: about 256 MB at most.
+export const REVIEW_IMAGE_PIXELS = 64_000_000;
+// RL52: the key's letter size, a share of the picture's width, and the least it is drawn at.
+export const REVIEW_KEY_WIDTHS = 60;
+export const REVIEW_KEY_MIN_SIZE = 8;
 export const REVIEW_MARKER = '<!-- livediagram-review -->';

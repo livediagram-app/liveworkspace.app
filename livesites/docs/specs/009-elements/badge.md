@@ -59,8 +59,6 @@ attachAt?: 'top-left' | 'top' | 'top-right' | 'right' | 'bottom-right' | 'bottom
   the badge itself stays upright.
 - **Attaching.** Dropping a badge (from the palette or by dragging one) with its centre within 16px of a point on an
   element attaches it there, centred on the point.
-- **Detaching.** Dragging an attached badge away from its point (further than 16px) detaches it; dropping it on
-  another point re-attaches it there, possibly on another element.
 - **Hosts.** Any boxed element except a badge, a step number and the containers (frame, stack), whose corners are too far from what they hold to read as a mark on them (and a stack reflows under them). Arrows are not
   hosts.
 - **Following the host.** An attached badge moves with its host in a drag, a nudge and every layout (tidy,
@@ -71,7 +69,6 @@ attachAt?: 'top-left' | 'top' | 'top-right' | 'right' | 'bottom-right' | 'bottom
   it.
 - **On its own.** Copying, duplicating or deleting a badge on its own does just that; a pasted lone badge is
   detached. A badge whose host no longer exists (a peer deleted it, an import dropped it) is detached where it is.
-- **Locking.** A locked host still carries its badges; a locked badge stays attached and is not detached by a drag.
 
 Attachment is settled in one place, as every change to the board is committed, so every way a host moves, resizes,
 turns or is deleted (a drag, a nudge, a layout, an undo, an agent's edit) carries its badges with no gesture of its
@@ -86,42 +83,6 @@ A badge takes no connectors: no anchors, no quick-connect ring, not an arrow end
 
 A badge takes the **Shape** set for its body, along its pill silhouette ([Element animations](../028-animation/element-animations.md)).
 Pulse and Heartbeat suit "New" and alerts. Its text is too small to animate on its own, so it takes no Text set.
-
-## Palette
-
-**Components**: Badge (on a wireframe page, **Elements**).
-
-## Badge presets
-
-As with the Card ([The card](card.md) "Card presets"), the Badge tile on the Toolbar strip is an opener with a caret
-whose popover offers presets; elsewhere it places the New badge as before.
-
-| Preset  | Variant   | Text  | Look                     |
-| ------- | --------- | ----- | ------------------------ |
-| New     | (none)    | New   | Solid                    |
-| Beta    | `beta`    | Beta  | Tinted                   |
-| Version | `version` | v2.1  | Outline                  |
-| Count   | `count`   | 3×    | Ink                      |
-| Draft   | `draft`   | Draft | Quiet                    |
-| Warning | `warning` | PII   | Solid, in rose (#e11d48) |
-
-A preset's own colour is the badge's as it lands, on any tab: the tab's theme and the style the board remembers for
-badges dress a new badge first, and the preset's colour is put back over them (`withVariantColours`), so the Warning
-badge is rose whatever the theme. It is a plain colour, not a swatch, so a later theme change leaves it rose too.
-
-**Each tile is the badge it adds**: its own text in its own look and colours, drawn by the canvas's colour rule
-(`chipColours`) over the tab theme's element colours (the Default theme's sky without one), and a preset's own colour
-(the Warning's rose) wins, as on the canvas. So the tiles are untinted: the palette's theme fill never paints over a
-pill's look. The Badge tile itself shows the New badge it drops. One source: `badgePresetFace(variant)`
-(`packages/design/src/shape-variants.ts`) reads the preset the tile places; `BadgePresetGlyph`
-(`apps/live/components/palette/BadgePresetGlyph.tsx`) draws it.
-
-Each is an ordinary badge: its text, look and colour change afterwards like any badge's.
-
-## The menu
-
-A **Badge** section (Tools flyout), closed until opened: the five looks as tiles. The attachment point is changed by
-dragging, not from the menu; **Detach** is a row in the section while the badge is attached.
 
 ## Share roles
 

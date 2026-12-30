@@ -11,7 +11,7 @@ import {
   type ItemContent,
   type SectionContent,
 } from '../index';
-import { PRICE_PLACEHOLDER, guardContent } from './describe-page';
+import { PRICE_PLACEHOLDER, guardContent, kindLine } from './describe-page';
 import {
   CONCEPT_RULES,
   CONCEPT_SHAPE,
@@ -39,15 +39,7 @@ const fence = (s: string) => s.replace(/[<>]/g, (c) => (c === '<' ? '&lt;' : '&g
 /** The library as the model reads it: each kind with its variants' ids and names, then the Concept Graphic's
  *  graphics with their rows' bounds. */
 export function libraryContext(): string {
-  return [
-    ...LIBRARY_KINDS.map(
-      (k) =>
-        `- ${k.kind} (${k.label}): ${variantsOf(k.kind)
-          .map((v) => `${v.id} "${v.label}"`)
-          .join(', ')}`,
-    ),
-    conceptLibraryLine(),
-  ].join('\n');
+  return [...LIBRARY_KINDS.map((k) => kindLine(k.kind)), conceptLibraryLine()].join('\n');
 }
 
 const SHAPE = `{

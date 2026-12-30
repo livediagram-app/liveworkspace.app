@@ -27,6 +27,9 @@ export type DocumentReview = {
   path: string;
   status: ReviewStatus;
   tabs: TabReview[];
+  // Its mirror file at the merge base and at head.
+  before: ReviewFile | null;
+  after: ReviewFile | null;
 };
 
 // One file per document; a second file claiming a document already seen is skipped, naming the first.
@@ -99,6 +102,8 @@ export function reviewDocuments(
       path: shown.path,
       status: old === undefined ? 'added' : current === undefined ? 'removed' : 'changed',
       tabs,
+      before: old ?? null,
+      after: current ?? null,
     });
   };
   for (const [id, current] of now) add(id, was.get(id), current);

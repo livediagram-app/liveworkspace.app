@@ -18,7 +18,6 @@ import {
   PREFERENCES_SERVER_KEY,
 } from './preferences-sync';
 import {
-  autoRebindArrowsEnabled,
   fetchUserPreferences,
   PREFERENCES_CHANGED_EVENT,
   readUserPreferences,
@@ -28,21 +27,6 @@ import {
 
 const mockedGet = vi.mocked(apiGetPreferences);
 const mockedPut = vi.mocked(apiPutPreferences);
-
-// "Auto-Attach Arrows" is on by default (docs/specs/007-editor/user-preferences.md): a fresh profile
-// (missing key) must read as ON, and only an explicit false turns the
-// on-move rebind off. This helper is the single home for that default; the
-// palette settings popover and useEditorPreferences both consume it,
-// so pinning it here pins the shipped behaviour everywhere.
-describe('autoRebindArrowsEnabled', () => {
-  it('defaults to on for a fresh profile (missing key)', () => {
-    expect(autoRebindArrowsEnabled({})).toBe(true);
-  });
-  it('is off only when explicitly disabled', () => {
-    expect(autoRebindArrowsEnabled({ autoRebindArrows: true })).toBe(true);
-    expect(autoRebindArrowsEnabled({ autoRebindArrows: false })).toBe(false);
-  });
-});
 
 // Minimal in-memory `Storage` polyfill. Matches the parts of the
 // Web Storage interface this module actually uses (getItem /
@@ -123,7 +107,7 @@ describe('readUserPreferences (no window)', () => {
   });
 
   it('writeUserPreferences is a no-op without window (no throw)', () => {
-    expect(() => writeUserPreferences({ autoRebindArrows: false })).not.toThrow();
+    expect(() => writeUserPreferences({ homeBanner: false })).not.toThrow();
     expect(readUserPreferences()).toEqual({});
   });
 });
@@ -136,19 +120,19 @@ describe('readUserPreferences (with localStorage)', () => {
 
   it('round-trips a valid preferences object via write + read', () => {
     mockBrowser();
-    writeUserPreferences({ autoRebindArrows: false, telemetryEnabled: false });
+    writeUserPreferences({ homeBanner: false, telemetryEnabled: false });
     expect(readUserPreferences()).toEqual({
-      autoRebindArrows: false,
+      homeBanner: false,
       telemetryEnabled: false,
     });
   });
 
   it('uses a single shared storage key (no per-design suffix anymore)', () => {
     const { storage } = mockBrowser();
-    writeUserPreferences({ autoRebindArrows: false });
+    writeUserPreferences({ homeBanner: false });
     // The spec says the key lives at exactly one place; this asserts
     // there's no per-id suffix leakage from the earlier shape.
-    expect(storage.getItem(STORAGE_KEY)).toBe(JSON.stringify({ autoRebindArrows: false }));
+    expect(storage.getItem(STORAGE_KEY)).toBe(JSON.stringify({ homeBanner: false }));
   });
 
   it('returns {} when the stored JSON is malformed (graceful, no throw)', () => {
@@ -175,15 +159,15 @@ describe('readUserPreferences (with localStorage)', () => {
     // writes back, otherwise an older browser tab would silently
     // strip flags the user set in a newer tab.
     const { storage } = mockBrowser();
-    storage.setItem(STORAGE_KEY, JSON.stringify({ autoRebindArrows: false, futureFlag: 'yes' }));
+    storage.setItem(STORAGE_KEY, JSON.stringify({ homeBanner: false, futureFlag: 'yes' }));
     const read = readUserPreferences() as {
-      autoRebindArrows?: boolean;
+      homeBanner?: boolean;
       futureFlag?: string;
     };
     expect(read.futureFlag).toBe('yes');
     writeUserPreferences(read);
     const stored: unknown = JSON.parse(storage.getItem(STORAGE_KEY)!);
-    expect(stored).toEqual({ autoRebindArrows: false, futureFlag: 'yes' });
+    expect(stored).toEqual({ homeBanner: false, futureFlag: 'yes' });
   });
 
   it('handles an empty object correctly (the every-default-on state)', () => {
@@ -228,7 +212,7 @@ describe('writeUserPreferences (server sync)', () => {
     // Editor-page passes `selfParticipant?.id ?? null` so this branch
     // gets hit before identity resolves on a slow network.
     mockBrowser();
-    writeUserPreferences({ autoRebindArrows: false }, null);
+    writeUserPreferences({ homeBanner: false }, null);
     vi.runAllTimers();
     expect(mockedPut).not.toHaveBeenCalled();
   });
@@ -237,7 +221,7 @@ describe('writeUserPreferences (server sync)', () => {
   // 'self' placeholder, which is nobody's preferences row.
   it("keeps the write local under the 'self' placeholder", () => {
     mockBrowser();
-    writeUserPreferences({ autoRebindArrows: false }, 'self');
+    writeUserPreferences({ homeBanner: false }, 'self');
     vi.runAllTimers();
     expect(mockedPut).not.toHaveBeenCalled();
   });
@@ -248,38 +232,38 @@ describe('writeUserPreferences (server sync)', () => {
     const { storage, events } = mockBrowser();
     setWorkbenchConfinement({ scope: 'site', siteId: 'doc-1', ownerId: 'user_1' });
     try {
-      writeUserPreferences({ showMinimap: false }, 'user_1');
+      writeUserPreferences({ middleMousePan: false }, 'user_1');
     } finally {
       setWorkbenchConfinement(null);
     }
     vi.runAllTimers();
     expect(mockedPut).not.toHaveBeenCalled();
-    expect(JSON.parse(storage.getItem(STORAGE_KEY) ?? '{}')).toEqual({ showMinimap: false });
+    expect(JSON.parse(storage.getItem(STORAGE_KEY) ?? '{}')).toEqual({ middleMousePan: false });
     expect(events).toEqual([PREFERENCES_CHANGED_EVENT]);
   });
 
   it('still writes to localStorage when the PUT path runs (cache first, sync second)', () => {
     const { storage } = mockBrowser();
-    writeUserPreferences({ showMinimap: false }, 'owner-1');
-    expect(JSON.parse(storage.getItem(STORAGE_KEY) ?? '{}')).toEqual({ showMinimap: false });
+    writeUserPreferences({ middleMousePan: false }, 'owner-1');
+    expect(JSON.parse(storage.getItem(STORAGE_KEY) ?? '{}')).toEqual({ middleMousePan: false });
   });
 });
 
 describe('fetchUserPreferences', () => {
   it('returns null and leaves the cache untouched when the api call fails', async () => {
     const { storage } = mockBrowser();
-    storage.setItem(STORAGE_KEY, JSON.stringify({ autoRebindArrows: false }));
+    storage.setItem(STORAGE_KEY, JSON.stringify({ homeBanner: false }));
     mockedGet.mockResolvedValueOnce(null);
     const result = await fetchUserPreferences('owner-1');
     expect(result).toBeNull();
-    expect(JSON.parse(storage.getItem(STORAGE_KEY) ?? '{}')).toEqual({ autoRebindArrows: false });
+    expect(JSON.parse(storage.getItem(STORAGE_KEY) ?? '{}')).toEqual({ homeBanner: false });
   });
 
   it('merges the server response with the cache against the copy last agreed', async () => {
     const { storage } = mockBrowser();
     storage.setItem(
       STORAGE_KEY,
-      JSON.stringify({ autoRebindArrows: false, telemetryEnabled: true, callSpace: 'room-1' }),
+      JSON.stringify({ homeBanner: false, telemetryEnabled: true, callSpace: 'room-1' }),
     );
     storage.setItem(
       PREFERENCES_SERVER_KEY,
@@ -293,7 +277,7 @@ describe('fetchUserPreferences', () => {
     mockedGet.mockResolvedValueOnce({ telemetryEnabled: false, drawToAdd: true });
     const merged = await fetchUserPreferences('owner-1');
     const expected = {
-      autoRebindArrows: false, // changed only here, kept
+      homeBanner: false, // changed only here, kept
       telemetryEnabled: false, // changed on the server, taken
       drawToAdd: true, // new on the server, carried in
     }; // callSpace, removed on the server, is gone
@@ -303,13 +287,10 @@ describe('fetchUserPreferences', () => {
 
   it('keeps cache-only keys while nothing is agreed yet, the server winning on conflict', async () => {
     const { storage } = mockBrowser();
-    storage.setItem(
-      STORAGE_KEY,
-      JSON.stringify({ autoRebindArrows: false, telemetryEnabled: true }),
-    );
+    storage.setItem(STORAGE_KEY, JSON.stringify({ homeBanner: false, telemetryEnabled: true }));
     mockedGet.mockResolvedValueOnce({ telemetryEnabled: false, drawToAdd: true });
     expect(await fetchUserPreferences('owner-1')).toEqual({
-      autoRebindArrows: false,
+      homeBanner: false,
       telemetryEnabled: false,
       drawToAdd: true,
     });
@@ -349,6 +330,6 @@ describe('writeUserPreferences quota / failure handling', () => {
       localStorage: storage,
       dispatchEvent: () => true,
     } as unknown as Window;
-    expect(() => writeUserPreferences({ autoRebindArrows: false })).not.toThrow();
+    expect(() => writeUserPreferences({ homeBanner: false })).not.toThrow();
   });
 });

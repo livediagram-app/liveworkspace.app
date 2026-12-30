@@ -1,25 +1,20 @@
 // The shared theme ENGINE (catalogue, types, recolour / switch / reset / preset
 // transforms) now lives in @livesites/design so the MCP (docs/specs/015-api/mcp-server.md)
 // themes tabs identically to the editor. This file re-exports it and adds
-// the LIVE-ONLY layer: resolution in the viewer's appearance and the
-// new-element colour derivation that depends on it. The ~120 `@/lib/themes`
+// the LIVE-ONLY layer: resolution in the viewer's appearance. The ~120 `@/lib/themes`
 // consumers are unchanged: every symbol they imported is still exported here.
 import {
   getBuiltInTheme,
-  isDefaultSchemeBackdrop,
   THEMES,
   DEFAULT_BACKGROUND_COLOR,
   DEFAULT_PATTERN_COLOR,
   DEFAULT_SCHEME_ID,
-  deriveShapeColours,
-  deriveTextColorForBg,
   DEFAULT_SCHEME_LIGHT,
   themeColourMap,
   themeHalf,
   viewBackdropInTheme,
   type Appearance,
   type BackgroundPattern,
-  type BoxedElement,
   type Tab,
   type ThemeDefinition,
 } from '@livesites/design';
@@ -123,78 +118,4 @@ export function resolveTabBackdrop(
   const source = themeSource(tab.theme ?? DEFAULT_SCHEME_ID);
   if (!source) return stored;
   return { ...stored, ...viewBackdropInTheme(stored, source, appearance) };
-}
-
-// Colour projection for a NEWLY-added boxed element, given the active tab's
-// background + pattern colour + theme. Two-pass: (1) derive colours from the
-// tab's backdrop so a customised canvas drives the shape's fill / stroke / text;
-// (2) apply the active theme's explicit element overrides on top (the theme
-// always wins). Sticky notes keep their amber (return {}). Lives here, not in
-// the package, because it resolves the active theme in the viewer's appearance via getTheme.
-export function deriveNewBoxedColours(
-  base: BoxedElement,
-  tab: {
-    backgroundColor?: string | null;
-    patternColor?: string | null;
-    theme?: string;
-  },
-): { fillColor?: string; strokeColor?: string; textColor?: string } {
-  const colours: { fillColor?: string; strokeColor?: string; textColor?: string } = {};
-  const bg = tab.backgroundColor ?? DEFAULT_BACKGROUND_COLOR;
-  const patternColor = tab.patternColor ?? DEFAULT_PATTERN_COLOR;
-  // The Default scheme paints nothing onto an element, in either appearance:
-  // its whole trick is that an element carries no colour, so it can read as
-  // dark ink to one viewer and light ink to another (docs/specs/007-editor/live-app.md). Deriving from
-  // the dark half's canvas here would bake one viewer's chrome into the
-  // design for everybody. A canvas the USER coloured still derives normally:
-  // that is their choice, and it is stored.
-  if (
-    (tab.theme === undefined || tab.theme === DEFAULT_SCHEME_ID) &&
-    isDefaultSchemeBackdrop({ backgroundColor: bg, patternColor })
-  ) {
-    return colours;
-  }
-  // A page (docs/specs/009-elements/page-element.md) is paper, not a node in the tab's theme.
-  // Tinting it with the backdrop-derived shape colours is what stopped it
-  // reading as a page at all, so it keeps the fill / stroke createShape gave
-  // it. The user can still recolour it from the menu like anything else.
-  if (base.type === 'shape' && base.shape === 'page') return colours;
-  if (base.type === 'shape' || base.type === 'annotation') {
-    // Annotation markers derive fill + stroke from the backdrop like a shape
-    // does (text isn't used: the note is plain). See docs/specs/009-elements/annotations.md.
-    const derived = deriveShapeColours(patternColor, bg);
-    if (derived) {
-      colours.fillColor = derived.fill;
-      colours.strokeColor = derived.stroke;
-      colours.textColor = derived.text;
-    }
-  } else if (base.type === 'text') {
-    if (bg !== DEFAULT_BACKGROUND_COLOR) {
-      colours.textColor = deriveTextColorForBg(bg);
-    }
-  } else if (base.type === 'table') {
-    // Cells get a solid background matching the canvas so the pattern doesn't
-    // bleed through; text contrasts with it. (Grid lines use the slate default.)
-    colours.fillColor = bg;
-    colours.textColor = deriveTextColorForBg(bg);
-  }
-  // Theme overrides win. Per-shape themes (UML) paint a shape KIND its own
-  // colours; fall through to the theme's element colours otherwise.
-  const theme = getTheme(tab.theme);
-  const shapeOverride =
-    base.type === 'shape' && theme.shapeColors ? theme.shapeColors[base.shape] : undefined;
-  const elementFill = shapeOverride?.fill ?? theme.elementFill;
-  const elementStroke = shapeOverride?.stroke ?? theme.elementStroke;
-  const elementText = shapeOverride?.text ?? theme.elementText;
-  if (base.type === 'shape' || base.type === 'annotation') {
-    if (elementFill) colours.fillColor = elementFill;
-    if (elementStroke) colours.strokeColor = elementStroke;
-    if (elementText) colours.textColor = elementText;
-  } else if (base.type === 'text') {
-    if (theme.elementText) colours.textColor = theme.elementText;
-  } else if (base.type === 'table') {
-    if (theme.elementText) colours.textColor = theme.elementText;
-    if (theme.elementStroke) colours.strokeColor = theme.elementStroke;
-  }
-  return colours;
 }

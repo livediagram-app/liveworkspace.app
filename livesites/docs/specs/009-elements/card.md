@@ -88,46 +88,6 @@ included) and the **Text** set for its label ([Element animations](../028-animat
 title, meta line and tags are part of the body: a pulse or float moves the whole card, and they are not animated on
 their own.
 
-## Palette
-
-**Components**: Card and Callout; **Popular** keeps Callout. A wireframe page's **Elements** holds the Card instead
-([Wireframe pages](../007-editor/wireframe-pages.md)).
-
-The Card tile drops a card with a tile, a title, a meta line, a body and two tags, so the first one shows what the
-slots are; switching a slot off is quicker than discovering one exists.
-
-## Card presets
-
-A card has many possible shapes, so the palette offers a few to start close to what you want. On the Toolbar strip the
-Card tile is drawn as an opener (its glyph with a caret, as the Icons groups are) and pressing it opens a popover below
-it of the presets, two to a row: each places or drags exactly as a tile does,
-and using one closes the popover.
-
-| Preset  | Variant   | Slots                                                                      | Size      |
-| ------- | --------- | -------------------------------------------------------------------------- | --------- |
-| Service | (none)    | Tile media, title, meta line, body, two tags: the card's own starting copy | default   |
-| Compact | `compact` | Tile media, title and meta line; no body or tags                           | 240 × 64  |
-| Panel   | `panel`   | Header band, badge media, title, meta line and body; no tags               | 280 × 150 |
-| Person  | `person`  | Initial media, a name and role, a line about them, a Persona tag           | 280 × 140 |
-| Accent  | `accent`  | A left accent edge, title and body; no media, meta line or tags            | 260 × 110 |
-| Callout | `callout` | The Callout (below)                                                        | 380 × 116 |
-
-Every preset is an ordinary card, so any slot can be switched back on afterwards. Elsewhere (the category's More
-body, the rows view, Search) the Card tile places the Service preset as before. Telemetry: the placement's type
-carries the variant, as the Callout's and the Funnel's do.
-
-## Editing the slots
-
-A **Card** section in the element's menu (Tools flyout), closed until opened:
-
-- **Header Band**, **Title** and **Meta Line**, each on / off. Switching the title or meta line on gives it starting
-  words to type over; clearing its text in place switches it off.
-- **Media**: None, Badge, Tile, Initial (one row of tiles).
-- **Tags**: per-row inputs committing on blur, ↑ / ↓ reorder, × remove, Add (disabled at six), the web components'
-  row editor.
-
-The selection ring offers **Add Tag** while the card has fewer than six.
-
 ## Share roles
 
 | Role        | May                                                                                                      |

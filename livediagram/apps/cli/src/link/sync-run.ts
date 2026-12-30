@@ -34,7 +34,8 @@ import { remoteTabsOf, type RemoteFact } from './remote';
 import { actionLine, totalsLine, type Totals } from './sync-lines';
 import type { PlanInput, SyncAction } from './sync-plan';
 import { surveyLink } from './sync-survey';
-import { sha256 } from '../sync/pull-file';
+import { didAnything, imageFilesOf, imagesDue, saveImages, type ImagesDone } from './sync-images';
+import { sha256, type SavedImages } from '../sync/pull-file';
 
 type PassOptions = {
   io: CliIo;
@@ -66,7 +67,9 @@ const exitOf = (action: SyncAction): ExitCode =>
     ? action.exit
     : action.kind === 'refuse' || action.kind === 'held'
       ? EXIT.rejected
-      : EXIT.done;
+      : action.kind === 'write' && action.images
+        ? action.images.exit
+        : EXIT.done;
 
 const revsOf = (pulled: MirrorFile['livediagramSync']['tabs']) =>
   Object.fromEntries(Object.entries(pulled).map(([id, t]) => [id, t.rev]));
@@ -109,6 +112,8 @@ type Acting = {
   // A path relative to the mirror directory, as the working directory reaches it.
   pathOf: (rel: string) => string;
   now: number;
+  // Image files written this pass.
+  images: number;
 };
 
 // Whether the file at `now` still holds the bytes the scan read at `scanned` (absent then: absent now). The plan
@@ -179,6 +184,27 @@ async function relocateAct(
   }
 }
 
+// What the scan read as a document's mirror file.
+const trackedOf = (scan: readonly ScannedFile[], documentId: string) =>
+  scan.find(
+    (s): s is Extract<ScannedFile, { class: 'tracked' }> =>
+      s.class === 'tracked' && s.file.document.id === documentId,
+  );
+
+// A document's images saved beside `path` when the link asks for them, and its file with their record.
+async function imagesAct(
+  acting: Acting,
+  path: string,
+  file: MirrorFile,
+  before: SavedImages | undefined,
+): Promise<{ file: MirrorFile; done: ImagesDone | null }> {
+  const { ctx, host, link } = acting.options;
+  if (!link.mirror.images) return { file, done: null };
+  const result = await saveImages({ ctx, host, tree: acting.tree, path, file, before });
+  acting.images += result.done.saved;
+  return result;
+}
+
 async function writeAct(
   acting: Acting,
   action: Extract<SyncAction, { kind: 'write' }>,
@@ -219,7 +245,14 @@ async function writeAct(
   const path = acting.moved.get(action.documentId) ?? action.path!;
   if (!(await unchangedSinceScan(acting, action.path!, path)))
     return changedHere(acting, action, path, 'diverged');
+  const before = trackedOf(acting.scan, action.documentId)?.file.livediagramSync.images;
+  const images = await imagesAct(acting, path, file, before);
+  // Reading images takes a while: judged again, so an edit saved meanwhile is kept too.
+  if (images.done && !(await unchangedSinceScan(acting, action.path!, path)))
+    return changedHere(acting, action, path, 'diverged');
+  file = images.file;
   await acting.tree.write(path, mirrorFileText(file));
+  await acting.tree.removeImages(path, imageFilesOf(file.livediagramSync.images));
   if (!(await acting.tree.writeGenerated(outlinePathOf(path), outlineOf(file))))
     ctx.log(`kept ${outlinePathOf(path)}: not generated`);
   const revs = revsOf(file.livediagramSync.tabs);
@@ -228,7 +261,7 @@ async function writeAct(
   acting.mirrors.set(action.documentId, { path, tabs: file.document.tabs, revs });
   record(acting, action.documentId, file.document.name, revs);
   // The line names the revisions the reads found (E14).
-  const before = new Map(action.tabs.map((t) => [t.id, t.from]));
+  const revBefore = new Map(action.tabs.map((t) => [t.id, t.from]));
   return {
     ...action,
     name: file.document.name,
@@ -236,17 +269,36 @@ async function writeAct(
     tabs: file.document.tabs.map((t) => ({
       id: t.id,
       name: t.name,
-      from: before.get(t.id) ?? null,
+      from: revBefore.get(t.id) ?? null,
       to: revs[t.id]!,
     })),
+    ...(images.done && didAnything(images.done) ? { images: images.done } : {}),
   };
 }
 
-async function inStepAct(acting: Acting, action: Extract<SyncAction, { kind: 'none' }>) {
-  const tracked = acting.scan.find(
-    (s): s is Extract<ScannedFile, { class: 'tracked' }> =>
-      s.class === 'tracked' && s.file.document.id === action.documentId,
-  );
+// An in-step document whose images are not as the link asks: read and recorded, or removed. Its tabs stay as they are.
+async function dueImagesAct(
+  acting: Acting,
+  action: Extract<SyncAction, { kind: 'none' }>,
+  path: string,
+  file: MirrorFile,
+): Promise<SyncAction> {
+  const due = await imagesDue(acting.tree, path, file, acting.options.link.mirror.images);
+  if (!due) return action;
+  const { images: before, ...sync } = file.livediagramSync;
+  const next = await imagesAct(acting, path, { ...file, livediagramSync: sync }, before);
+  if (!(await unchangedSinceScan(acting, action.path!, path)))
+    return changedHere(acting, action, path, 'diverged');
+  await acting.tree.write(path, mirrorFileText(next.file));
+  await acting.tree.removeImages(path, imageFilesOf(next.file.livediagramSync.images));
+  return { ...action, kind: 'write', reason: 'behind', path, tabs: [], images: next.done ?? due };
+}
+
+async function inStepAct(
+  acting: Acting,
+  action: Extract<SyncAction, { kind: 'none' }>,
+): Promise<SyncAction> {
+  const tracked = trackedOf(acting.scan, action.documentId);
   if (acting.options.link.mirror.level === 'files' && tracked) {
     const path = acting.moved.get(action.documentId) ?? tracked.path;
     // Rewritten only when missing, so CLIs of different versions never rewrite each other's outlines (RL12).
@@ -255,7 +307,7 @@ async function inStepAct(acting: Acting, action: Extract<SyncAction, { kind: 'no
     const revs = revsOf(tracked.file.livediagramSync.tabs);
     acting.mirrors.set(action.documentId, { path, tabs: tracked.file.document.tabs, revs });
     record(acting, action.documentId, action.name, revs);
-    return;
+    return dueImagesAct(acting, action, path, tracked.file);
   }
   const fact = acting.remote.get(action.documentId) as Extract<RemoteFact, { kind: 'readable' }>;
   record(
@@ -264,6 +316,7 @@ async function inStepAct(acting: Acting, action: Extract<SyncAction, { kind: 'no
     action.name,
     Object.fromEntries(remoteTabsOf(fact.overview).map((t) => [t.tab.id, t.rev!])),
   );
+  return action;
 }
 
 async function removeAct(
@@ -286,6 +339,7 @@ async function removeAct(
   if (action.path) {
     await acting.tree.remove(action.path, false);
     await acting.tree.remove(outlinePathOf(action.path), true);
+    await acting.tree.removeImages(action.path, new Set());
   }
   if (action.kind === 'remove') delete acting.state.documents[action.documentId];
   return action;
@@ -304,7 +358,7 @@ async function act(acting: Acting, actions: readonly SyncAction[]): Promise<Sync
   const stuck = new Set(outcome.flatMap((a) => (a.kind === 'transient' ? [a.documentId] : [])));
   for (const [i, a] of actions.entries()) {
     if (a.kind === 'write' && !stuck.has(a.documentId)) outcome[i] = await writeAct(acting, a);
-    if (a.kind === 'none') await inStepAct(acting, a);
+    if (a.kind === 'none') outcome[i] = await inStepAct(acting, a);
   }
   for (const [i, a] of actions.entries())
     if (a.kind === 'remove' || a.kind === 'lower') outcome[i] = await removeAct(acting, a);
@@ -352,6 +406,23 @@ function dryRunOf(actions: readonly SyncAction[], relocate: boolean): SyncAction
   );
 }
 
+// A dry run's in-step documents whose images a real pass would save or remove, as the writes they would be.
+async function dryRunImages(
+  actions: readonly SyncAction[],
+  scan: readonly ScannedFile[],
+  tree: MirrorTree,
+  on: boolean,
+): Promise<SyncAction[]> {
+  return Promise.all(
+    actions.map(async (a): Promise<SyncAction> => {
+      const tracked = a.kind === 'none' ? trackedOf(scan, a.documentId) : undefined;
+      if (a.kind !== 'none' || !tracked) return a;
+      const images = await imagesDue(tree, tracked.path, tracked.file, on);
+      return images ? { ...a, kind: 'write', reason: 'behind', tabs: [], images } : a;
+    }),
+  );
+}
+
 // The path each written or in-step document's mirror file would hold after a dry run's pass.
 function plannedPaths(
   actions: readonly SyncAction[],
@@ -390,9 +461,13 @@ async function pass(options: PassOptions, stateDir: string): Promise<PassResult>
     scanned: new Map(scan.map((s) => [s.path, s.bytes])),
     pathOf,
     now: io.now(),
+    images: 0,
   };
   const outcome = dryRun
-    ? dryRunOf(plan.actions, options.relocate)
+    ? dryRunOf(
+        await dryRunImages(plan.actions, level === 'files' ? scan : [], tree, link.mirror.images),
+        options.relocate,
+      )
     : await act(acting, plan.actions);
   const { lines, totals } = linesOf(outcome, options, pathOf);
   const exit = Math.max(EXIT.done, ...outcome.map(exitOf)) as ExitCode;
@@ -432,6 +507,10 @@ async function pass(options: PassOptions, stateDir: string): Promise<PassResult>
       if (!dryRun) await tree.writeGenerated(INDEX_FILE_NAME, text);
     }
   }
+  if (acting.images > 0)
+    ctx.notice(
+      `images from your diagrams are saved in ${pathOf('.')}: in a public repository anyone can see them, and git history keeps them after they are removed`,
+    );
   lines.push(totalsLine(totals));
   if (dryRun) lines.push('dry run: nothing written');
   else {

@@ -43,8 +43,7 @@ export function makeTestRouteContext(
     // The index's grant on the site: given, or (undefined) worked out from a sqliteD1 env as the index would
     // (test-sqlite-d1.ts `testGrantFor`).
     grant?: SiteGrant | null;
-    // Per-test bindings (e.g. a PHOTO_BLOBS stub); an empty
-    // Env otherwise.
+    // Per-test bindings; an empty Env otherwise.
     env?: Env | SiteEnv;
     // Provide to observe background dispatches; absent = the unit-test
     // default where `ctx.waitUntil?.(...)` skips its argument.

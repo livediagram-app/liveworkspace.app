@@ -59,54 +59,6 @@ Every reader drops a value it does not know: a crop out of range, a mask not in 
   the other masks, so its dashed outline and Select Image button stay whole; the mask cuts the picture once there is
   one.
 
-## Cropping in the editor
-
-The Image section of the element's menu holds **Crop Image** between **Change Image** and **Remove Image**, for a
-picture only (an empty placeholder has nothing to crop). Pressing it closes the menu and starts **cropping** that
-image on the canvas:
-
-- **What shows**: the whole picture at the size it is drawn, the part outside the box dimmed under a dark veil; the
-  box as a white frame with faint thirds lines; eight handles on the frame (four corners, four edges), the same size on
-  screen at any zoom. The element's own resize handles step aside while it is cropped, and so do the selection
-  toolbar over it, the quick-add **+** buttons round it, and on a wireframe page its screen link marker and the link
-  handle at its corners, so nothing competes with the crop handles and the bar; all of them come back as cropping
-  ends, however it ends (Done, Cancel or Undo).
-- **Moving the picture**: dragging anywhere on the picture (inside the frame or the dimmed part) slides the picture
-  under the frame. It never leaves a gap: the frame always lies on the picture.
-- **Changing the crop**: dragging a handle moves that edge or corner of the frame, never past the picture's edge and
-  never smaller than 24 canvas px across. While an aspect is chosen (below) only the corners show, and they keep its
-  proportions; with Free, Shift held on a corner keeps the frame's own.
-- **The crop bar**, fixed at the foot of the screen while cropping (above the safe area on a phone):
-  - **Aspect**: **Free**, **Original** (the picture's own proportions), **Square**, **4:3** and **16:9**, as a
-    segmented control. A choice reshapes the frame to it about its centre, as large as fits inside the picture and no
-    larger than the frame was, and holds it while the corners are dragged; Free lets them go.
-  - **Zoom**: a slider from 100% to 400%, the picture's size against its fitted size. It scales the picture about the
-    frame's centre, kept covering the frame.
-  - **Reset** (back to the whole picture at the box's size, still cropping), **Cancel** and **Done**.
-- **Ending**: **Done** or Enter applies; **Cancel** or Escape leaves the image as it was; a press anywhere off the
-  picture applies, as clicking away does in a site app. Selecting another element, an undo (Ctrl or Cmd+Z, which
-  then undoes as usual), the image leaving the tab or losing its picture ends cropping without a change.
-- **The bar keeps its keys.** With focus on one of its controls, Enter presses that control (Enter on Cancel cancels)
-  and the arrows step the Zoom slider; Escape still cancels. A text field or a dialog elsewhere (Search, opened by its
-  chord while cropping) keeps every key.
-- **What Done stores**, one edit and one undo step: the box becomes the frame (it can move and change size) and
-  `crop` the part of the picture under it. Nothing is stored when the frame and the picture are where they began.
-- **A new picture starts whole.** Change Image and Remove Image drop the crop, in the same edit: it named a part
-  of the old picture, and a locked image (which cannot be cropped) would otherwise be stuck showing that part of
-  the new one. The box keeps its place and size, and the mask and greyscale stay, as they shape any picture.
-- **Rotation**: a rotated image is cropped in its own frame: the veil, the frame and the handles turn with it, and a
-  drag moves along its edges.
-
-## Masks in the editor
-
-The Image section holds **Mask**, a grid of tiles under the crop: **No Mask** then the eight shapes, each tile
-showing its shape. Hovering a tile previews it on the selected pictures; a press sets it (one edit), even while its own
-preview shows, and No Mask removes it. A mask applies to every selected image.
-
-## Greyscale in the editor
-
-The Image section's **Greyscale** toggle ("Draw the picture in shades of grey."): one edit, on every selected image.
-
 ## Export and preview
 
 - **SVG** (the export, the previews and the live image): the picture is drawn at its laid-out rectangle inside a clip
@@ -138,8 +90,3 @@ out of range is refused naming the field. `read_site` lists them with the elemen
   a CSS `clip-path: path()` on the same box; greyscale a CSS `filter`. None adds a layer per frame, and none redraws
   on pan or zoom. The mask's path is worked out once per box size.
 - **While cropping**, a drag updates one small subtree in the grips layer and commits once, on Done.
-
-## Telemetry
-
-`Element · Changed · ImageCrop` on Done (when something changed), `ImageMask` when a mask is set or removed,
-`ImageGreyscale` when greyscale is turned on or off.

@@ -4,9 +4,8 @@ import { useEffect, useState } from 'react';
 import { apiFetchImageBlobUrl, releaseImageBlobUrl } from '@/lib/api-client';
 
 // Resolve an image's authenticated bytes to a blob URL the caller can
-// hang on an `<img src>`. Encapsulates the lifecycle dance that both
-// ImageElementView (the canvas renderer) and ImagePicker's gallery
-// tiles need to do: fetch via the api client (which threads
+// hang on an `<img src>`. Encapsulates the lifecycle dance ImagePicker's
+// gallery tiles need to do: fetch via the api client (which threads
 // Authorization / X-Owner-Id / X-Share-Code), build a blob URL, and
 // revoke it on unmount or when the input changes so the browser
 // doesn't leak the underlying Blob.

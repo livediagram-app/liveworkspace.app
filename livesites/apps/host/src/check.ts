@@ -15,15 +15,15 @@ import {
 } from './challenge';
 import { deliverContact } from './contact';
 import { localHostsOn, type Env } from './env';
+import { messageAnchor, readForm } from './form-post';
 import { deliverForm } from './forms';
 import { lookupHost, lookupSite } from './lookup';
-import { HOST_CSS } from './pages';
 import { trimEndOf } from './paths';
-import { answer } from './serve';
+import { answer, hostCss } from './serve';
 
 /** How long kept answers wait for their check. */
 export const CHECK_TTL_S = 600;
-export const CHECK_ID = /^[A-Za-z0-9_-]{22}$/;
+const CHECK_ID = /^[A-Za-z0-9_-]{22}$/;
 /** The check page's post carries only the token. */
 const MAX_CHECK_BYTES = 8 * 1024;
 
@@ -142,18 +142,6 @@ export async function backIsTheSites(env: CheckEnv, kept: KeptCheck): Promise<bo
   return !!record && 'siteId' in record && record.siteId === kept.siteId;
 }
 
-async function readToken(request: Request): Promise<string> {
-  const len = Number(request.headers.get('content-length'));
-  if (Number.isFinite(len) && len > MAX_CHECK_BYTES) return '';
-  try {
-    const text = await request.text();
-    if (text.length > MAX_CHECK_BYTES) return '';
-    return new URLSearchParams(text).get(TOKEN_FIELD) ?? '';
-  } catch {
-    return '';
-  }
-}
-
 /** Answers `/live/_check/...` on the app's host: the page's two files, the page, and its post. */
 export async function answerCheck(
   request: Request,
@@ -162,13 +150,7 @@ export async function answerCheck(
 ): Promise<Response> {
   const rest = new URL(request.url).pathname.slice(CHECK_PREFIX.length);
   const read = request.method === 'GET' || request.method === 'HEAD';
-  if (read && rest === 'host.css')
-    return answer(
-      request,
-      HOST_CSS,
-      { path: 'host.css', etag: '"host-2"', size: null, contentType: 'text/css; charset=utf-8' },
-      security,
-    );
+  if (read && rest === 'host.css') return hostCss(request, security);
   if (read && rest === 'check.js')
     return answer(
       request,
@@ -203,7 +185,7 @@ export async function answerCheck(
     return checkPageAnswer(html, security, 200, new URL(kept.back).origin);
   };
   if (read) return show();
-  const token = await readToken(request);
+  const token = (await readForm(request, MAX_CHECK_BYTES))?.get(TOKEN_FIELD) ?? '';
   // Send before the widget answered: the page again, the answers still kept.
   if (!token) return show();
   // Used once: gone before anything is passed on.
@@ -223,7 +205,6 @@ export async function answerCheck(
         : await deliverContact(env, kept, kept.target, answers, token, ip);
   const headers = new Headers(security);
   headers.set('Cache-Control', 'no-store');
-  const anchor = kept.section ? `#form-${outcome.ok ? 'sent' : 'error'}-${kept.section}` : '';
-  headers.set('Location', `${kept.back}${anchor}`);
+  headers.set('Location', `${kept.back}${messageAnchor(kept.section, outcome.ok)}`);
   return new Response(null, { status: 303, headers });
 }

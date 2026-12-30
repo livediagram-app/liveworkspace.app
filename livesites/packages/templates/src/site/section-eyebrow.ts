@@ -14,7 +14,7 @@ import {
 import { SLOTS, node } from './section-kit';
 import { extractContent } from './section-content';
 import { sectionVariant } from './section-library';
-import { ownSlotNodes } from './section-more';
+import { editSiblings, ownSlotNodes } from './section-more';
 
 /** The words a new eyebrow starts with, selected to be written over. */
 export const NEW_EYEBROW = 'Eyebrow';
@@ -58,19 +58,8 @@ export function addSectionEyebrow(
   const heading = eyebrowPlace(root)!;
   const id = opts.id ?? siteNodeId();
   const made: SiteNode = { ...eyebrowLike(section.variant, root), id };
-  const next = updateSectionTree(site, sectionId, (tree) => {
-    const put = (n: SiteNode): SiteNode => {
-      const at = n.children?.findIndex((c) => c.id === heading.id) ?? -1;
-      if (at >= 0) {
-        const children = [...n.children!];
-        children.splice(at, 0, made);
-        return { ...n, children };
-      }
-      if (!n.children) return n;
-      const children = n.children.map(put);
-      return children.some((c, i) => c !== n.children![i]) ? { ...n, children } : n;
-    };
-    return put(tree);
-  });
+  const next = updateSectionTree(site, sectionId, (tree) =>
+    editSiblings(tree, heading.id, (all, at) => all.splice(at, 0, made)),
+  );
   return { site: next, id };
 }

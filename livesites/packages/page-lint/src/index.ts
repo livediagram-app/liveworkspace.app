@@ -2,5 +2,5 @@
 
 export { lintTab } from './lint';
 export { formatLintReport, lintFooterPart, lintSummaryLine, lintVerdict } from './format';
-export { consoleLintLogger, type LintLogger } from './log';
+export { consoleLintLogger, type LintLogger } from '@liveworkspace/diagram-lint/log';
 export * from './constants';

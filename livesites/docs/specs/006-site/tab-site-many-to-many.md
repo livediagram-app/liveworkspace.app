@@ -2,8 +2,7 @@
 
 ## Status
 
-Shipped. One tab can sit in several of a person's sites at once: **Add to Design** puts the active tab into
-another site, and an edit to it in either reaches the other. Each site's content lives in its own
+Shipped. One tab can sit in several of a person's sites at once: the link route puts a tab into another site, and an edit to it in either reaches the other. Each site's content lives in its own
 SQLite-backed Durable Object ([API app, Storage](../015-api/api.md#storage)), so every site holding a shared tab
 keeps its own copy of it under the same tab id, and the sites keep their copies in step. The mechanism is
 shared with livediagram, liveplanner and livedocuments (`@liveworkspace/index-app` `tab-shares.ts` and `tab-link.ts`);
@@ -101,18 +100,15 @@ saying those tabs stay in the other sites. Delete asks nothing: it moves the sit
 shared tabs stay in step, and Undo brings it back. It answers exactly the callers who may delete the site, in the DELETE's order: 400 with no
 caller, 404 when missing, 403 otherwise.
 
-## Add to Design
+## Linking a tab
 
-The tab menu's **Add to Design** row opens `AddTabToSiteDialog`, a filterable tile grid of the caller's other
-sites with their snapshot previews ([Design SVG snapshots](site-snapshots.md)). Picking one calls
-`apiLinkTab` (`apps/live/lib/api/tabs.ts`), the link route above with this site as `from`. The route answers
+The link route above puts a tab of `from` into the site it is called on; nothing in the editor calls it. The route answers
 `{ tab }` as the target now holds it; a repeat answers the tab as it is. It is the caller's to make on both sides
 (`linkSharedTab`, `mayLinkTabs`): they must edit the target and `from` as their own, an edit grant from the index on
 each (the request's for the target, one fetched for `from`) that no share link gave and no tab scope narrows, and not
 from a workbench session; and `from` must hold the tab. So nobody links a tab they cannot edit, or into a site
 they cannot edit: 403 otherwise, 404 for a tab or `from` that is not there, 400 with no `from` or `from` the target
-itself, 409 (`too_many_holders`) when the tab is already in 20 sites (`MAX_TAB_HOLDERS`). The row is offered for the sites `addToSiteTargets` lists
-(`apps/live/lib/add-to-site-targets.ts`).
+itself, 409 (`too_many_holders`) when the tab is already in 20 sites (`MAX_TAB_HOLDERS`).
 
 ### Cost
 

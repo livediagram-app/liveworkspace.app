@@ -88,7 +88,7 @@ export function previewPage(site: Site, pageId: string, options: PreviewOptions)
     linkFor: previewLinkFor(site, options.pageHref),
     ...(options.connected ? { connected: options.connected } : {}),
   });
-  const { html: body } = withLandmarks(
+  const body = withLandmarks(
     withFormsOff(rendered.html),
     rolesOf(site, pageId),
     rendered.title,

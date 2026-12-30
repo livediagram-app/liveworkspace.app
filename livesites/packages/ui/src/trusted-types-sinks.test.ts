@@ -9,16 +9,10 @@ describeTrustedTypesSinks({
   editorApp: 'live',
   csp: TRUSTED_TYPES_CSP,
   // Markup fed in unsanitised through the escape hatch (trustedConstant, builtMarkup): our own boot scripts and
-  // constants, and builder markup (catalogue icons and stickers, a look's sample preview, the face-finish ink from
-  // geometry and stored colours that dropUnsafeColours checked). Everything else (a site's drawing, a thumbnail,
+  // constants, and builder markup. Everything else (a site's drawing, a thumbnail,
   // an export preview) goes through sanitizedHtml.
   builderMarkup: [
     'apps/live/app/pre-hydration-scripts.ts',
-    'apps/live/components/canvas/WireframeDeviceOverlays.tsx',
-    'apps/live/components/canvas/WireframeDeviceSheet.tsx',
-    'apps/live/components/canvas/layout-render-thumb.tsx',
-    'apps/live/components/canvas/wireframe/DeviceMiniature.tsx',
-    'apps/live/components/dialogs/TabStylePreview.tsx',
     // A site's page as the site renderer builds it (@livesites/design/site renderSectionHtml): every word, address
     // and colour escaped or checked by the renderer, the same markup the published site serves.
     'apps/live/components/site/SiteFrame.tsx',

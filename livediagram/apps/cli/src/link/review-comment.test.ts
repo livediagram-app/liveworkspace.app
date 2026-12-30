@@ -25,6 +25,8 @@ const doc = (tabs: TabReview[], over: Partial<DocumentReview> = {}): DocumentRev
   path: 'docs/shop.livediagram.json',
   status: 'changed',
   tabs,
+  before: null,
+  after: null,
   ...over,
 });
 
@@ -54,7 +56,7 @@ describe('reviewCommentText', () => {
         REVIEW_MARKER,
         '### Diagram changes',
         '',
-        '1 tab changed in 1 document. Outlined: green solid is added, amber dashed is changed, red dotted is removed.',
+        '1 tab changed in 1 document. Outlined: green solid is added, amber dashed is changed, red dotted is removed. A changed element is outlined in both pictures.',
         '',
         '#### Shop',
         '',
@@ -72,7 +74,7 @@ describe('reviewCommentText', () => {
     expect(c).toMatchObject({ drawn: 1, listed: 0 });
   });
 
-  it('marks new and removed tabs and files, a missing side, placeholders, and escapes names', () => {
+  it('marks new and removed tabs and files, a missing side, and escapes names', () => {
     const added = tabReview('New [one]', {
       status: 'added',
       before: null,
@@ -95,13 +97,49 @@ describe('reviewCommentText', () => {
     expect(c.text).toContain('#### \\*Shop\\*');
     expect(c.text).toContain('`docs/shop.livediagram.json` · new file');
     expect(c.text).toContain(
-      '**New \\[one\\]** · 0 added, 1 changed, 0 removed · new tab\n\nPictures on this tab are drawn as placeholders.',
+      '**New \\[one\\]** · 0 added, 1 changed, 0 removed · new tab\n\n| Before',
     );
     expect(c.text).toContain('| (none) | ![New  one  after](n.png) |');
     expect(c.text).toContain('\n\n`docs/shop.livediagram.json` · file removed');
     expect(c.text).toContain('· tab removed');
     expect(c.text).toContain('| ![Old before](o.png) | (none) |');
     expect(c.text).not.toContain('evil');
+  });
+
+  it('names the images drawn as placeholders by why, a shared name counted, past three counted', () => {
+    const flow = tabReview('Flow');
+    const c = reviewCommentText({
+      documents: [doc([flow])],
+      pictures: drawn([flow], {
+        before: 'b.png',
+        after: 'a.png',
+        placeholders: new Map([
+          ['1', { name: 'logo_a.png', why: 'too-large' }],
+          ['2', { name: 'icon.png', why: 'unsaved' }],
+          ['3', { name: 'icon.png', why: 'unsaved' }],
+          ['4', { name: 'B', why: 'unsaved' }],
+          ['5', { name: 'C', why: 'unsaved' }],
+          ['6', { name: 'D', why: 'unsaved' }],
+        ]),
+      }),
+      skipped: [],
+    });
+    expect(c.text).toContain(
+      [
+        'Images drawn as placeholders:',
+        '',
+        '- logo\\_a.png: too large, over 1 MB',
+        '- icon.png ×2, B, C and 1 more: not saved in the repository: set `images = true` under `[mirror]` in livediagram.toml, then run `livediagram sync`',
+        '',
+        '| Before',
+      ].join('\n'),
+    );
+    const none = reviewCommentText({
+      documents: [doc([flow])],
+      pictures: drawn([flow], { before: 'b.png', after: 'a.png', placeholders: new Map() }),
+      skipped: [],
+    });
+    expect(none.text).not.toContain('placeholders');
   });
 
   it('lists tabs without pictures and files not drawn, and stays under the cap', () => {

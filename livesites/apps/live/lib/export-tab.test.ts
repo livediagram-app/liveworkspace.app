@@ -10,7 +10,6 @@ import {
   type ExportedTabEnvelope,
 } from '@livesites/design';
 import { exportScale, exportTabAsSvg, MAX_EXPORT_CANVAS_SIDE, renderTabToSvg } from './export-tab';
-import { parseImportedTab } from './import-tab';
 
 const shape = (id: string, overrides: Partial<ShapeElement> = {}): ShapeElement => ({
   id,
@@ -63,11 +62,10 @@ describe('exportTabAsJson', () => {
     expect(env.tab.id).toBe('tab-1');
   });
 
-  it('round-trips cleanly back through parseImportedTab', async () => {
+  it('holds the whole tab', async () => {
     const original = tab({ elements: [shape('a', { label: 'Box' })] });
-    const result = parseImportedTab(await text(exportTabAsJson(original)));
-    expect(result.ok).toBe(true);
-    if (result.ok) expect(result.tab).toEqual(original);
+    const env = JSON.parse(await text(exportTabAsJson(original))) as ExportedTabEnvelope;
+    expect(env.tab).toEqual(original);
   });
 });
 
@@ -75,8 +73,8 @@ async function blobType(blob: Blob | Promise<Blob>): Promise<string> {
   return (await blob).type;
 }
 
-// docs/specs/007-editor/wireframe-pages.md "The Inspect panel": an element exported on its own.
-describe('renderTabToSvg for Inspect', () => {
+// An element exported on its own.
+describe('renderTabToSvg of one element', () => {
   it('cuts to the content on a clear ground at the scale’s size', () => {
     const svg = renderTabToSvg(tab({ elements: [shape('a')], backgroundColor: '#fff7ed' }), {
       scale: 3,

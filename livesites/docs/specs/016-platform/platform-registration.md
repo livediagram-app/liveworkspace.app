@@ -1,9 +1,9 @@
 # Platform registration
 
-Status: **registered, launches on merge** (Work Tracker 1710, branch `feat/livesites`): every platform list names
+Status: **registered, launches on merge** (Work Tracker 1710, branch `feat/livesite`): every platform list names
 livesites, the one MCP and the one CLI hold it, and its CI group is no longer held ([Launch](#launch)). Merging the
 pull request is the launch: staging deploys from `main` straight after, production with the next Deploy Production.
-So the pull request stays not ready until the owner's steps [before merging](#before-merging) are done.
+So the owner's steps [before merging](#before-merging) come first.
 
 What makes livesites a liveworkspace app: one account, the One Explorer, media, telemetry, the site switcher, the
 Community, the Drive mirror, Download Your Data, status checks, CI, and its own domain. livesites reuses every platform
@@ -266,5 +266,4 @@ One change, the launch (build plan step 12), on the same branch as the rest:
   their articles' `apps` like every app's, with its own livesites CLI Commands article
   ([One help centre](../../../../liveworkspace/docs/specs/017-help/help-centre.md) "livesites").
 
-The pull request stays not ready until the owner's steps [before merging](#before-merging) are done; merging it is
-what launches livesites.
+The owner's steps [before merging](#before-merging) come first; merging the pull request is what launches livesites.

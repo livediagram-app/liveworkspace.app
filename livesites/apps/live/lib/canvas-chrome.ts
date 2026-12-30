@@ -1,3 +1,5 @@
+import type { CanvasTool } from './canvas-tool';
+
 // Small pure helpers for the canvas chrome, lifted out of Canvas.tsx so
 // they're unit-testable: the button-popover anchor math and the
 // cursor-class decision. Both are referentially transparent (geometry
@@ -44,35 +46,13 @@ export function computeDockAnchor(
 
 // The Tailwind cursor class for the canvas surface, resolved from the
 // current gesture + tool state. Order matters: an in-progress gesture
-// (draw / pan / marquee) wins over the resting tool cursor, and holding
-// Space (pan override) suppresses the laser/pan tool cursors.
+// (pan / marquee) wins over the resting tool cursor.
 export function canvasCursorClass(input: {
-  pendingDraw: boolean;
   pan: boolean;
   marquee: boolean;
-  canvasTool: string;
-  spaceHeld: boolean;
-  isPaintMode: boolean;
+  canvasTool: CanvasTool;
 }): string {
-  const { pendingDraw, pan, marquee, canvasTool, spaceHeld, isPaintMode } = input;
-  if (pendingDraw) return 'cursor-crosshair';
-  if (pan) return 'cursor-grabbing';
-  if (marquee) return 'cursor-crosshair';
-  if (canvasTool === 'laser' && !spaceHeld) return 'cursor-crosshair';
-  // Spotlight (docs/specs/008-canvas/canvas-and-palette.md): a custom glowing-dot cursor (see .cursor-spotlight
-  // in globals.css) pins the exact centre of the light. Space still pans, so
-  // defer to the grab cursor while it's held.
-  if (canvasTool === 'spotlight' && !spaceHeld) return 'cursor-spotlight';
-  // Eraser shows a custom eraser glyph (see .cursor-eraser in globals.css),
-  // unless Space is held for a temporary pan.
-  if (canvasTool === 'eraser' && !spaceHeld) return 'cursor-eraser';
-  // Format tool (docs/specs/008-canvas/canvas-and-palette.md): the copy cursor in both phases (picking a base
-  // and painting onto targets) signals "this click acts on the element".
-  if (canvasTool === 'format' && !spaceHeld) return 'cursor-copy';
-  if (canvasTool === 'pan' && !spaceHeld) return 'cursor-grab';
-  // Inspect (docs/specs/007-editor/wireframe-pages.md "Inspect"): the plain pointer, a press only selects.
-  if (canvasTool === 'inspect' && !spaceHeld) return 'cursor-default';
-  if (canvasTool === 'select') return 'cursor-crosshair';
-  if (isPaintMode) return 'cursor-copy';
+  if (input.pan) return 'cursor-grabbing';
+  if (input.marquee || input.canvasTool === 'select') return 'cursor-crosshair';
   return 'cursor-grab';
 }

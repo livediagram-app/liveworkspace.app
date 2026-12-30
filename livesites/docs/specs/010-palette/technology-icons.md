@@ -16,17 +16,6 @@ They are their own catalogue and their own lazily loaded chunk, and GitHub and G
 with a generic glyph, are now offered only as their Brands marks: a document holding `github` or `gitlab` still
 draws it, but no picker or search offers it.
 
-## In the palette: the Icons category's Tech side
-
-Every page kind's Icons category offers the marks as its **Tech side** (Work Tracker 1910; before it no livesites
-palette had a Technology category), through the category's side picker (Icons, Tech, Brands, Stickers) ([Canvas and
-palette](../008-canvas/canvas-and-palette.md) "Icons category"), and both Searches find them where the palette offers
-Icons. A tile adds a standalone mark, as a Brands tile does (`TECH_ICON_DND_MIME` when dragged). The catalogue, its
-renderer and its grid live in the shared packages
-(`../packages/workbench/src/components/palette/TechPickerTab.tsx`), bound in
-`apps/live/components/palette/TechPickerTab.tsx`. A 3D model page's Icons keeps the line art alone: a coloured mark
-has no outline to make a part from.
-
 ## Why a separate catalogue, not more entries in Icons
 
 The Icons catalogue (`../packages/workbench/src/lib/icons.ts`, [Canvas and palette](../008-canvas/canvas-and-palette.md)) is Feather/Lucide-style:
@@ -45,11 +34,6 @@ icon; the only difference is the id resolves in the **tech-icon registry**
 instead of the line-art catalogue. The shared `createShape('icon', …)` already
 gives icons the two properties this feature needs:
 
-- `aspectLocked`: Technology icons drop **unlocked**: the mark renders at a
-  fixed pixel size (see Rendering below), so warping the box can't warp the
-  mark, and the lock would only fight resizing the caption room. (Line-art
-  icons keep `createShape('icon')`'s `aspectLocked: true`; their glyph
-  scales with the box.)
 - `textAlignY: 'bottom'`: the label sits in a band **below** the glyph, the
   architecture-diagram convention (icon on top, caption beneath). This is why
   double-clicking a Technology icon to type drops the text under it, which is
@@ -244,22 +228,6 @@ mirrored for top / left / right captions). Line-art icons keep box anchors
 (their glyph scales with the box). The site package reads `isTechIconId` from `@liveworkspace/icons`
 (tech-icon-ids.ts, re-exported by `../packages/workbench/src/lib/tech-icons.ts`).
 
-**The format painter carries the icon fields.** Painting from one icon to
-another copies `iconSize` (the Technology mark's fixed-size preset),
-`iconAnimation` + `iconAnimationSpeed`, and every generic styling field
-(colours, border, text styling, alignment, size, opacity); the glyph
-identity (`iconId`) never paints, same as labels. The usual painter contract
-applies: fields the source leaves unset don't overwrite the target's.
-
-**Icon size presets in the context menu.** A Technology icon element's
-right-click menu gains an **Icon** category (single-element menu only, like
-the other type-specific categories): a 4-tile grid of size presets rendered
-as icon buttons: a rounded-square chip glyph at graduated sizes with a
-Small / Medium / Large / Huge caption under each (the `MenuTile` icon-over-
-label convention), the active preset highlighted. Picking one writes
-`iconSize` selection-wide (history-aware, `track('Element', 'Changed',
-'IconSize')`).
-
 **Exports and headless renders draw the same art.** The shared SVG renderer
 (`packages/design/src/svg-render.ts`) takes an injected `resolveIconArt`
 resolver; with it, a `shape: 'icon'` element exports its real glyph: a
@@ -272,15 +240,6 @@ registry (`resolveIconArtLoaded`, awaited via `ensureIconCatalogs` in the
 Export dialog); the api worker's live image / Explorer thumbnail and the MCP
 worker's inline render resolve via `@liveworkspace/icons/resolve` (a static
 import of the catalogue data).
-
-## Telemetry
-
-A Technology icon added to a site (a duplicate or a paste of one) fires `track('Element', 'Added', 'TechIcon')`, a
-distinct `type` from line-art icons (`'Icon'`) so the dashboard can tell
-architecture-icon usage apart, while reusing the closed `Element` / `Added`
-category/action pair ([Telemetry + public transparency dashboard](../017-telemetry/telemetry.md)). The `type` is the constant `'TechIcon'`, never
-the specific service id, keeping telemetry free of content. The Technology tab's own events (`UI·Searched·TechSearch`,
-`UI·Opened·TechGroup`) went with the category and are retired on the dashboard.
 
 ## Out of scope (v1)
 

@@ -72,26 +72,6 @@ export default [
     ],
   },
   {
-    id: 'I4',
-    level: 'medium',
-    prompt: 'Design a logo for a bakery called Crumb & Co.',
-    checks: [
-      ['a logo page', ({ snap }) => atLeast(1, pagesOfKind(snap, 'logo').length, 'logo pages')],
-      ['says Crumb & Co', ({ snap }) => mentionsAll(snap, [/crumb\s*(&|and)\s*co/i])],
-      [
-        'a mark beside the words (an icon or a shape)',
-        ({ snap }) =>
-          atLeast(
-            2,
-            pagesOf(snap)
-              .filter((p) => p.kind === 'logo')
-              .reduce((n, p) => n + (p.elements ?? 0), 0),
-            'logo elements',
-          ),
-      ],
-    ],
-  },
-  {
     id: 'I6',
     level: 'medium',
     // The user's own screenshots, uploaded in the editor under the names a screenshot tool gives: which is which

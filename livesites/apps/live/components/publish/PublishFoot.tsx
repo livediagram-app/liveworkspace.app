@@ -11,7 +11,7 @@ import { PreviewButton } from '@/components/site/preview/PreviewButton';
 import { freeAddressLabel, type PublishStatus } from '@livesites/api-schema/publish';
 import { unpublishSite } from './publish-client';
 import { startPublish } from './publish-store';
-import { Reveal } from './publish-ui';
+import { ActionError, Reveal } from './publish-ui';
 import { usePublishAction } from './usePublishAction';
 
 /** The primary button's words: what pressing it does next. */
@@ -60,9 +60,7 @@ export function PublishFoot({
             address stays yours for 30 days. Publishing again brings it back.
           </p>
           {action.error && action.error.key === 'unpublish' ? (
-            <p role="alert" className="pt-2 text-sm text-red-700 dark:text-red-300">
-              {action.error.message}
-            </p>
+            <ActionError message={action.error.message} className="pt-2" />
           ) : null}
         </div>
       </Reveal>

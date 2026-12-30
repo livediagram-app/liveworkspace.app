@@ -11,7 +11,13 @@ import {
   NEW_VISITORS,
   RETURNING_VISITORS,
 } from './metric-catalogue';
-import { groupMetrics, headlineCaption, isStack, type MetricGroup } from '../_shared/metric-series';
+import {
+  groupMetrics,
+  headlineCaption,
+  isStack,
+  matches,
+  type MetricGroup,
+} from '../_shared/metric-series';
 import { LIVESITES as APP } from './config';
 
 const DASHBOARD = APP.dashboard;
@@ -77,23 +83,15 @@ describe('stack headlines', () => {
   });
 });
 
-describe('the Elements Added stack', () => {
-  it('buckets every element type into exactly one chart', async () => {
-    const { ELEMENTS_ADDED } = await import('./metric-catalogue');
-    const { PALETTE_TELEMETRY_TYPES } = await import('@livesites/api-schema');
-    const samples = [
-      ...Object.values(PALETTE_TELEMETRY_TYPES).flat(),
-      'Code-block', // an old spelling folds into its tab
-      'Image',
-      'SomethingNew',
-      null,
-    ];
-    for (const type of samples) {
-      const hits = ELEMENTS_ADDED.members.filter((m) => m.typeIn?.(type));
+describe('the Site Parts Added chart', () => {
+  it('counts every part once, a kind it has never heard of included', () => {
+    const charts = DASHBOARD.flatMap(groupMetrics);
+    for (const type of ['SitePage', 'SiteSection', 'SiteConnectedDoc', 'SomethingNew', null]) {
+      const hits = charts.filter((m) => matches(m, 'Element', 'Added', type));
       expect(
         hits.map((m) => m.title),
         String(type),
-      ).toHaveLength(1);
+      ).toEqual(['Site Parts Added']);
     }
   });
 });

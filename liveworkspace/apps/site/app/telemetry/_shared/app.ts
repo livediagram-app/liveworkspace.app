@@ -78,7 +78,8 @@ export type TelemetryAppConfig = {
     aiOptIn: boolean;
   };
   palette: {
-    /** The palette's tabs (the app's PALETTE_TELEMETRY_TYPES). Collaborate shows only where present. */
+    /** The palette's tabs (the app's PALETTE_TELEMETRY_TYPES). Collaborate shows only where present. Empty for an app
+     *  with no element palette, which has no Palette tab. */
     tabs: Readonly<Record<string, readonly string[]>>;
     aliases: TypeAliases;
     /** The diagram palette's card subtitles; unused with `cards`. */
@@ -97,6 +98,8 @@ export type TelemetryAppConfig = {
     option?: RegExp;
     optionsSubtitle?: string;
   };
+  /** False for an app with no canvas backgrounds: Look & Feel leaves out its Canvas Styles ranking. */
+  canvasStyles?: false;
   settings: MetricGroup[];
   /** Theme·Changed types the Themes ranking leaves out (its palette-types' isNonThemePick). */
   isNonThemePick: NonThemePick;

@@ -93,11 +93,6 @@ export const NAME_REFUSAL_TEXT: Readonly<Record<NameRefusal, string>> = {
   brand: 'This address looks like it belongs to another company. Choose another.',
 };
 
-/** What a person typed, as an address reads it: trimmed and lower-cased (nothing else is changed: they see the rest). */
-export function normaliseName(input: string): string {
-  return input.trim().toLowerCase();
-}
-
 /** Why a name can't be an address, or null when it can (uniqueness is the api's to decide). */
 export function validateName(name: string): NameRefusal | null {
   if (name.length < NAME_MIN || name.length > NAME_MAX) return 'length';
@@ -124,16 +119,4 @@ export function nameFrom(siteName: string): string {
   if (name.length < NAME_MIN) name = name ? `${name}-site` : 'my-site';
   if (name.slice(2, 4) === '--') name = name.replace(/-+/g, '-');
   return name;
-}
-
-/** The first name of `base`, `base-2`, `base-3`, ... that is valid and not `taken`. A base that is refused for
- *  itself (reserved, a brand) starts from `my-site`. */
-export function suggestName(siteName: string, taken: (name: string) => boolean): string {
-  let base = nameFrom(siteName);
-  if (validateName(base)) base = 'my-site';
-  for (let n = 1; n < 1000; n++) {
-    const name = n === 1 ? base : `${base}-${n}`;
-    if (!validateName(name) && !taken(name)) return name;
-  }
-  return `${base}-${Date.now().toString(36)}`;
 }

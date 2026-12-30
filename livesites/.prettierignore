@@ -31,6 +31,5 @@ apps/api/src/openapi/schemas.generated.ts
 # (docs/specs/024-agents/blueprints/site-views.md "Testing").
 packages/site-views/src/__fixtures__/golden/
 
-# The first-run welcome manifest: JSON.stringify output its guard test compares byte for byte
-# (packages/template-previews/src/welcome-manifest.test.ts; WELCOME_WRITE=1 writes it).
+# The first-run welcome manifest: its pictures are long SVG strings, written as JSON.stringify writes them.
 packages/templates/welcome.json

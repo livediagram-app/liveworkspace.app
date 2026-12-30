@@ -2,7 +2,7 @@
 
 import type { LintCode, LintReport } from '@livesites/api-schema';
 import type { Element, Tab } from '@livesites/design';
-import type { LintLogger } from '../log';
+import type { LintLogger } from '@liveworkspace/diagram-lint/log';
 import { lintTab } from '../lint';
 
 export const box = (

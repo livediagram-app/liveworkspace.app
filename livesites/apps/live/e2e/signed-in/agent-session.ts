@@ -1,11 +1,11 @@
 import type { Page } from '@playwright/test';
+import { newSectionThreadHost } from '@livesites/design/site';
 import { blankSite } from '@livesites/templates/site';
-import { expect, putStartSiteAway } from '../fixtures';
+import { expect } from '../fixtures';
 import type { StubUser } from './session';
 
-// What the agent specs share (docs/specs/024-agents/): Webber, signed in, with his own unshared design holding one
-// square, his participant row, and an API token for his agent; and opening that site until its room greets the
-// editor.
+// What the agent specs share (docs/specs/024-agents/): Webber, signed in, with his own unshared Blank Site, his
+// participant row, and an API token for his agent; and opening that site until its room greets the editor.
 
 export const CANVAS = '[data-canvas-a11y-root]';
 export const WEBBER: StubUser = {
@@ -14,16 +14,17 @@ export const WEBBER: StubUser = {
   email: 'webber@example.com',
 };
 
-export type Setup = { id: string; tabId: string; token: string; session: Record<string, string> };
+export type Setup = {
+  id: string;
+  tabId: string;
+  hostId: string;
+  token: string;
+  session: Record<string, string>;
+};
 
-// Webber's personal site with one square (or, with `site`, a Blank Site and nothing else), his participant row,
-// and an API token for his agent.
-export async function arrange(
-  page: Page,
-  baseURL: string,
-  userId: string,
-  { site = false }: { site?: boolean } = {},
-): Promise<Setup> {
+// Webber's personal Blank Site, its header ready to hold comments (`hostId`, docs/specs/030-site/section-comments.md),
+// his participant row, and an API token for his agent.
+export async function arrange(page: Page, baseURL: string, userId: string): Promise<Setup> {
   const jwt = await (await page.request.get(`/e2e/token?sub=${userId}`)).text();
   const session = { Authorization: `Bearer ${jwt}`, Origin: new URL(baseURL).origin };
   await page.request.put(`/api/participants/${userId}`, {
@@ -32,6 +33,9 @@ export async function arrange(
   });
   const id = crypto.randomUUID();
   const tabId = crypto.randomUUID();
+  const site = blankSite('Payments');
+  const header = newSectionThreadHost(site, site.sections[0]!.id, () => 'Header');
+  expect(header).not.toBeNull();
   const created = await page.request.post('/api/sites', {
     headers: session,
     data: {
@@ -41,22 +45,8 @@ export async function arrange(
         {
           id: tabId,
           name: 'Board',
-          ...(site
-            ? { elements: [], site: blankSite('Payments') }
-            : {
-                elements: [
-                  {
-                    id: 'api',
-                    type: 'shape',
-                    shape: 'square',
-                    x: 200,
-                    y: 200,
-                    width: 180,
-                    height: 80,
-                    label: 'API',
-                  },
-                ],
-              }),
+          elements: [header],
+          site,
         },
       ],
     },
@@ -69,30 +59,14 @@ export async function arrange(
   });
   expect(minted.ok()).toBe(true);
   const { secret: token } = (await minted.json()) as { secret: string };
-  return { id, tabId, token, session };
-}
-
-export async function agentSubmits(page: Page, s: Setup, body: unknown) {
-  return page.request.post(`/api/sites/${s.id}/tabs/${s.tabId}/changesets`, {
-    headers: { Authorization: `Bearer ${s.token}`, 'X-Livesites-Client': 'cli' },
-    data: body,
-  });
-}
-
-export async function storedIds(page: Page, s: Setup): Promise<string[]> {
-  const res = await page.request.get(`/api/sites/${s.id}/tabs/${s.tabId}`, {
-    headers: { Authorization: `Bearer ${s.token}` },
-  });
-  const { tab } = (await res.json()) as { tab: { elements: { id: string }[] } };
-  return tab.elements.map((e) => e.id);
+  return { id, tabId, hostId: header!.id, token, session };
 }
 
 // Opens the site and waits for its room to greet the editor: from then on a changeset is relayed
 // live (one that lands before is caught up by the join check, without a toast).
-export async function open(page: Page, s: Setup, { site = false }: { site?: boolean } = {}) {
+export async function open(page: Page, s: Setup) {
   await page.addInitScript(() => {
     localStorage.setItem('livesites:v2:name-confirmed', '1');
-    localStorage.setItem('livesites:user-preferences:v1', JSON.stringify({ pagesTourSeen: true }));
   });
   // Listen on the socket from the moment it opens: the room's first presence frame can arrive before a listener
   // added after the socket event would be attached.
@@ -107,12 +81,5 @@ export async function open(page: Page, s: Setup, { site = false }: { site?: bool
   await page.goto(`/site/${s.id}`);
   await presence;
   await page.locator(CANVAS).waitFor();
-  if (site) {
-    await page.locator('[data-site-page] [data-site-frame]').first().waitFor();
-    return;
-  }
-  // The seeded tab has elements and no site, so Start a Site offers itself first: put away.
-  await putStartSiteAway(page);
-  // The square on the canvas: the Pages list draws each page's content too, so the bare text is there twice.
-  await expect(page.getByRole('img', { name: 'Square "API"' })).toBeVisible();
+  await page.locator('[data-site-page] [data-site-frame]').first().waitFor();
 }

@@ -58,30 +58,6 @@ Chevron process and a Timeline take no label (they draw all their own text).
 **Spokes** (`hubSpokes?: boolean`, on when absent): a Hub draws a line from the hub to each satellite. **Spokes** is an
 on / off row in the Hub's section; off leaves the satellites floating round the hub.
 
-**Editing.** Once the element is selected, click a row's label (or note) to edit it in place: Enter commits, Escape
-restores. A **Rows** section in the menu (Tools flyout) lists the rows in the same row editor as the web
-components: each row has a grip to drag it to a new place (Alt+Up and Alt+Down in its field move it too), its label
-input, a note input where the kind draws notes, and a **More** button (shown on hover or focus, always on touch)
-whose menu holds **Move Earlier** and **Move Later** (each left out at its end), **Duplicate** (off, saying why, at
-the kind's maximum) and **Remove** (off, saying why, at its minimum); **Add** sits under the rows, off at the
-maximum. Where the editor is narrow (a site's Design panel), each row is a **card**: its number (the grip on hover,
-always on touch) at its leading edge, the label as the card's first line and the note under it as a quieter second,
-each growing to fit its words, so no word is ever cut off; More sits at the card's top right (Thomas, 2026-12-29:
-"Poor UI, you must review all UI"). A **Chevron process** has no Rows section: its stages are edited on the canvas.
-While it is selected, the stage under the pointer shows a small bar inside its top edge, at a constant screen size:
-**Move Stage Left**, **Move Stage Right** (each off at its end), **Add Note** (only while no stage has a note, so the
-note line is not drawn to click into; it gives that stage the note "Note" to type over) and **Delete Stage** (off at
-two stages). The bar stays a moment after the pointer leaves the stage, so it can be reached, and while the pointer is
-on the stage's name; on a phone or any other touch screen (a tablet is wide but has no hover), every stage shows its
-bar. A bar keeps clear of its stage's name and its neighbours, never wider than the stage's words, which sit inside
-its body: zoomed out, it shrinks to fit the band above the name, and once that would make it too small to press (under three quarters of its size) it is
-not drawn until the view is zoomed in again. While the element is selected, the ring offers **Add Layer**, **Add Tier**,
-**Add Step**, **Add Satellite**, **Add Ring**, **Add Stage** or **Add Milestone**. A milestone's when shows the
-placeholder "When" until it is written.
-
-**Pyramid variant** (`pyramidVariant: 'pyramid' | 'inverted' | 'funnel'`, Pyramid by default) is three tiles in the
-same section.
-
 ## Layout
 
 Each kind has one pure layout in `@livesites/design` that the canvas and the headless renderer both call, so an
@@ -178,32 +154,10 @@ per-row `animation-delay` (no script), deterministic, `transform` / `opacity` on
 arcs, reduced motion and every export show the rest frame (every row shown), and an unknown stored value renders as
 no animation.
 
-## Palette
-
-A new category, **Concepts**, in the Structure band: **Layer Stack**, **Pyramid**, **Funnel**, **Cycle**, **Hub and
-Spoke**, **Onion**, **Chevrons**. The Funnel
-tile places a Pyramid with the Funnel variant (the variant is the decision, so it gets its own tile). The
-**Sankey** ([Sankey diagram](sankey.md)) joins them last: a flow drawn as wide as what it carries explains an idea
-the way a funnel or a cycle does. Every Pages palette but the wireframe's and the logo's offers Concepts.
-
 ## Templates
 
 The **Pyramid** and **Funnel** templates are one Pyramid element each (Pyramid and Funnel variants) with their copy as
 rows, and the **Flywheel** template's ring is one Cycle. Templates that sit beside them keep their own elements.
-
-## Element tours
-
-While an Editor has a concept graphic of a toured kind selected, the footer's Learn button offers its
-[element tour](../007-editor/element-tours.md) (**Start Pyramid Tour**, **Start Hub and Spoke Tour**, ...): on the graphic itself, its rows, typing in place,
-the "+" ring's add, the Rows section, the colour ramp and its animation previewed on it. Toured: the
-[layer stack](../007-editor/element-tours.md#the-layer-stack-tour), the
-[pyramid](../007-editor/element-tours.md#the-pyramid-tour), the
-[funnel](../007-editor/element-tours.md#the-funnel-tour), the
-[cycle](../007-editor/element-tours.md#the-cycle-tour), the
-[hub and spoke](../007-editor/element-tours.md#the-hub-and-spoke-tour), the
-[onion](../007-editor/element-tours.md#the-onion-tour) and the
-[chevron process](../007-editor/element-tours.md#the-chevrons-tour), whose tour holds a stage's bar open as if pointed
-at.
 
 ## Share roles
 

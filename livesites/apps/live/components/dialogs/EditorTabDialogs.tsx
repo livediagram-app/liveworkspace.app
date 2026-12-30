@@ -1,9 +1,7 @@
 'use client';
 
-import { useCallback } from 'react';
-import { useSelectionOf } from '@liveworkspace/workbench/hooks/canvas/useSelectionStore';
-import { EMPTY_SELECTION, type Selection } from '@liveworkspace/workbench/lib/selection-store';
 import dynamic from 'next/dynamic';
+import { laidOutPagesOf } from '@livesites/design';
 
 import { useEditorContext } from '@/app/site/[id]/EditorContext';
 import { useIsOfflineSite } from '@/hooks/persistence/useIsOfflineSite';
@@ -15,7 +13,6 @@ import { siteHandOver, shareHelpHref, trackShare } from '@/lib/explorer-share-ho
 import { randomName } from '@/lib/identity';
 import { firstPageLooksEmpty } from '@/lib/community-first-page';
 import { useToast } from '@/hooks/ui/useToast';
-import { svgAwareImporters } from '@/lib/svg-import/dialog-runners';
 
 const ExportTabDialog = dynamic(
   () => import('@/components/dialogs/ExportTabDialog').then((m) => m.ExportTabDialog),
@@ -24,10 +21,6 @@ const ExportTabDialog = dynamic(
 // A site tab exports its pages, not the canvas (docs/specs/020-import-export/site-export.md).
 const SiteExportDialog = dynamic(
   () => import('@/components/dialogs/SiteExportDialog').then((m) => m.SiteExportDialog),
-  { ssr: false },
-);
-const ImportTabDialog = dynamic(
-  () => import('@/components/dialogs/ImportTabDialog').then((m) => m.ImportTabDialog),
   { ssr: false },
 );
 // The shared Explorer's Share dialog (@liveworkspace/explorer), with livesites's Community tab
@@ -44,28 +37,18 @@ const ShareOfflineGate = dynamic(
   { ssr: false },
 );
 
-// Tab-scoped export / import dialogs + the site share dialog. Each is
-// gated on its own open flag and reads everything from EditorContext, so
-// EditorView just renders <EditorTabDialogs />. Grouped because all three
-// are "act on this tab / design as a whole" modals launched from the
-// header, distinct from the global editor modals in EditorModals.
+// The export and share dialogs. Each is gated on its own open flag and reads everything from EditorContext, so
+// EditorView just renders <EditorTabDialogs />.
 const NO_SHARE_TABS: { id: string; name: string }[] = [];
 
 export function EditorTabDialogs() {
   const {
     exportOpen,
-    exportScope,
-    pagesMode,
     activeTab,
     tabs,
     siteName,
     imageContext,
     setExportOpen,
-    importOpen,
-    importIntoActiveTab,
-    importTextIntoActiveTab,
-    importSvgText,
-    setImportOpen,
     shareDialogOpen,
     shareStartView,
     selfParticipant,
@@ -78,29 +61,11 @@ export function EditorTabDialogs() {
     setSelfParticipant,
   } = useEditorContext();
   const toast = useToast();
-  // The selection the export covers, read from the store while a selection export is open
-  // (docs/specs/008-canvas/blueprints/selection-store.md).
-  const exportingSelection = exportOpen && exportScope === 'selection';
-  const multiSelectedIds = useSelectionOf(
-    useCallback(
-      (sel: Selection) =>
-        exportingSelection ? sel.multiSelectedIds : EMPTY_SELECTION.multiSelectedIds,
-      [exportingSelection],
-    ),
-  );
-
   // Offline sites (docs/specs/006-site/offline-mode.md) can't be shared until they're synced to the
   // owner's account; the Share dialog says so and offers Sync Site, which converts the open site
   // in place ("Syncing in place"), and then shows the share options. Never as the 'self' placeholder an
   // early open runs under: the gate waits for the reader (`syncReady`).
   const isOffline = useIsOfflineSite(siteId);
-  // JSON replaces the tab; SVG adds editable shapes to the page (docs/specs/020-import-export/svg-import.md).
-  const importers = svgAwareImporters({
-    importText: importTextIntoActiveTab,
-    importFile: importIntoActiveTab,
-    importSvg: importSvgText,
-    locked: activeTab.locked === true,
-  });
   const readerKnown = selfParticipant.id !== 'self';
 
   return (
@@ -119,34 +84,13 @@ export function EditorTabDialogs() {
           // takes the resolved backdrop rather than the stored one, and, from
           // it, the ink for every element that carries no colours of its own. It is the tab's
           // canvas backdrop as the viewer sees it (docs/specs/011-theme/light-and-dark.md "What a viewer sees").
-          tab={tabAsSeen(
-            {
-              ...activeTab,
-              ...(exportScope === 'selection'
-                ? { elements: activeTab.elements.filter((el) => multiSelectedIds.has(el.id)) }
-                : {}),
-            },
-            undefined,
-            // Exported as its pages, a page's plain paper is white (pages-mode.md "Export").
-            exportScope === 'tab' && pagesMode ? { plainPaper: '#ffffff' } : {},
-          )}
-          scope={exportScope}
-          // In Pages mode the whole tab exports as its pages
-          // (docs/specs/007-editor/pages-mode.md "Export").
-          pages={exportScope === 'tab' ? pagesMode?.pages : undefined}
+          tab={tabAsSeen(activeTab, undefined, { plainPaper: '#ffffff' })}
+          pages={laidOutPagesOf(activeTab)}
           siteName={siteName}
           // A stored tab window's frame is named for its tab (docs/specs/009-elements/tab-window.md).
           siteTabs={tabs}
           imageContext={imageContext}
           onClose={() => setExportOpen(false)}
-        />
-      ) : null}
-      {importOpen ? (
-        <ImportTabDialog
-          tabName={activeTab.name}
-          onImportFile={importers.onImportFile}
-          onImportText={importers.onImportText}
-          onClose={() => setImportOpen(false)}
         />
       ) : null}
       {shareDialogOpen && isOffline ? (

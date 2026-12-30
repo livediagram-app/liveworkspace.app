@@ -5,7 +5,7 @@
 // picture or other leaf of the page, not the selected node, not the editor's floating chrome, and stays on screen.
 // When every place covers something, the one covering least wins. Pure: the canvas measures, this decides.
 
-export type Box = { top: number; left: number; width: number; height: number };
+import type { Box } from './frame-geometry';
 
 /** The page's leaves: what a person reads or presses, which a toolbar keeps off. A box (a card's padding, a band's
  *  colour) may be covered. */

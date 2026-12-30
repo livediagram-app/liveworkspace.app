@@ -57,7 +57,7 @@ export { loadTabImages } from './export-tab-images';
 
 // Webfont embedding for downloads (docs/specs/004-interface-design/fonts.md): the bytes travel with the file.
 import { embeddedFontFaceCss } from './export-fonts';
-import { expandForExport } from './component-registry';
+import { expandForExport } from './export-tab-parts';
 import { backgroundPatternDefs, type ImageExportOpts } from './export-tab-parts';
 import { renderTabToCanvas } from './export-tab-canvas';
 export { renderedExportScale, renderTabToCanvas } from './export-tab-canvas';

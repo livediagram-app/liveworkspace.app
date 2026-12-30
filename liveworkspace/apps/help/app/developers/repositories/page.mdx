@@ -102,7 +102,7 @@ env = "staging"                              # optional: the wrangler.toml envir
 
 ## Diagram Changes in Pull Requests
 
-A snapshot's text diff tells a reviewer that a diagram changed, not what it now looks like. `link review` draws it: each changed tab before and after, with the changed elements outlined (green solid for added, amber dashed for changed, red dotted for removed). It reads only git and your snapshots, so it needs no sign-in:
+A snapshot's text diff tells a reviewer that a diagram changed, not what it now looks like. `link review` draws it: each changed tab before and after, with the changed elements outlined: green solid for added, amber dashed for changed (in both pictures) and red dotted for removed. A key under each picture says the same. It reads only git and your snapshots, so it needs no sign-in:
 
 ```bash
 livediagram link review origin/main      # pictures and comment.md in livediagram-review/
@@ -115,7 +115,7 @@ To see the pictures on every pull request, add this workflow. It posts one comme
 name: Diagram changes
 on:
   pull_request:
-    types: [opened, synchronize, reopened, closed] # closed removes the pull request's pictures
+    types: [opened, synchronize, reopened, closed] # closed removes a closed pull request's pictures
 permissions:
   contents: write # the pictures go on a livediagram-previews branch
   pull-requests: write # the comment
@@ -129,10 +129,28 @@ jobs:
       - uses: livediagram-app/liveworkspace.app/livediagram/apps/cli/github-action@main
 ```
 
-The pictures are kept on a `livediagram-previews` branch of your repository, so only people who can read the repository can see them. When a pull request closes, the Action removes its folder from that branch, so the branch doesn't keep growing; leave `closed` out of `types` to keep the pictures. The comment draws up to ten tabs and lists the rest, and it has an **Open in livediagram** link for each canvas. Images on a canvas are drawn as placeholder boxes. A pull request from a fork can't comment, so its pictures are attached to the workflow run instead.
+The pictures are kept on a `livediagram-previews` branch of your repository, so only people who can read the repository can see them. When a pull request closes, the Action removes its folder from that branch, so the branch doesn't keep growing. GitHub runs no workflow for a pull request that has merge conflicts, so one closed in that state keeps its folder until another pull request closes: that run also removes the folders of pull requests GitHub says are closed, and never an open one's. Leave `closed` out of `types` to keep all the pictures. The comment draws up to ten tabs and lists the rest, and it has an **Open in livediagram** link for each canvas. A pull request from a fork can't comment, so its pictures are attached to the workflow run instead.
+
+### Show the Images on Your Canvases
+
+A snapshot names the images on a canvas but doesn't hold them, so by default the pictures draw each image as a plain placeholder box, and the comment says so. To show the real images, save them in the repository too:
+
+```toml
+[mirror]
+level = "files"
+images = true   # in a public repository, anyone can see them
+```
+
+For a new link, `livediagram link init --folder "Minigames" --level files --images` writes this for you. The next `livediagram sync` saves each image in a folder beside its snapshot (`home-screen.images/`). Commit that folder with the snapshot. An image used several times on a canvas is saved once, and if someone swaps an image, the pictures show the old one before and the new one after.
+
+- **Size limits:** an image over 1 MB isn't saved, and a canvas saves up to 50 images and 10 MB in total.
+- **Placeholders:** an image that is too large, over the limit or deleted from livediagram is drawn as a placeholder, and the comment names it and says why.
+- **Turning it off:** remove the line and sync, and the saved images are removed. Git history still holds them.
+
+Everyone who syncs the repository needs an up-to-date CLI (`npm install -g liveworkspace@latest`), because an older one doesn't know the `images` setting.
 
 ## Public Repositories
 
-Snapshots are as public as the repository they are committed to. `link init` reminds you when the repository has a remote. Choose `index` or `none` if the diagrams themselves should stay private.
+Snapshots are as public as the repository they are committed to, and so are the images saved with `images = true`. Git history keeps an image even after you remove it, so leave `images` out if any image on your canvases should stay private. `link init` reminds you when the repository has a remote. Choose `index` or `none` if the diagrams themselves should stay private.
 
 </ArticleLayout>

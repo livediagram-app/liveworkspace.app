@@ -119,6 +119,15 @@ export function Reveal({
   );
 }
 
+/** Why an action failed, under what was pressed. */
+export function ActionError({ message, className = '' }: { message: string; className?: string }) {
+  return (
+    <p role="alert" className={`${className} text-sm text-red-700 dark:text-red-300`}>
+      {message}
+    </p>
+  );
+}
+
 export type DotTone = 'live' | 'idle' | 'waiting' | 'working' | 'error';
 
 const DOT: Record<DotTone, string> = {

@@ -4,13 +4,8 @@
 // again) ends. Never while typing in a field or on a key a panel or dialog keeps, nor with a modifier held.
 import { useEffect } from 'react';
 import { siteEditorState, setSiteEditor } from '../site-editor-store';
-import { commentKeyStep, panelOwnsKey, SITE_COMMENT_KEY } from '../site-keys';
+import { commentKeyStep, panelOwnsKey, SITE_COMMENT_KEY, typing } from '../site-keys';
 import { useSectionThreads } from './useSectionThreads';
-
-function typing(target: EventTarget | null): boolean {
-  if (!(target instanceof HTMLElement)) return false;
-  return target.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(target.tagName);
-}
 
 export function useSiteCommentKeys(on: boolean): void {
   const { open } = useSectionThreads();

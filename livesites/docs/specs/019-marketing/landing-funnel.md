@@ -93,7 +93,7 @@ The slots:
 - `HeroSearch`: a template picked from the hero's search (`/new?template=<kind>`).
 - `HeroBlank`: **Start Blank** inside the hero's search bar (`/new?start=blank`).
 - `HeroFan`: one of the template cards fanned along the hero's foot (`/new?template=<kind>`).
-- `HeroBoard`: one of the template cards in the hero's moodboard, shown from `xl` (`/new?template=<kind>`).
+- `HeroBoard`: a slot of livedesign's hero that livesites' hero does not have; no link sends it.
 - `Gallery`: any card in the landing template gallery
   (`/new?template=<kind>`). The template itself is already reported by
   `Template·Used`, so it is not repeated in the source.

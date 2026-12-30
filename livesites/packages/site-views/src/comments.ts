@@ -4,10 +4,15 @@ import type { CommentsView, ViewDoor } from '@livesites/api-schema';
 import type { Element } from '@livesites/design';
 import { fitLines, fitOf, type ViewLine, type ViewResult } from './budget';
 import { LABEL_CUT_CHARS } from './constants';
-import { numberField, stringField, textField, threadOf } from './fields';
+import {
+  numberField,
+  stringField,
+  textField,
+  threadOf,
+} from '@liveworkspace/document-views/fields';
 import { headerLine, viewHeader } from './header';
 import type { ViewModel } from './model';
-import { attrValue, jsonString } from './text';
+import { attrValue, jsonString } from '@liveworkspace/document-views/text';
 import { depthFirst } from './tree';
 
 type CommentsOptions = { budget?: number; door?: ViewDoor; all?: boolean };

@@ -1,6 +1,6 @@
 // The Photo editing section's Make Sizes card (docs/specs/031-photo/photo-pages.md "Make Sizes"): the dialog's format
 // tiles, each the photo in that shape, three of them ticked, and Make 3 Sizes. Built on page-kit like ./photo, so it
-// reads in light and in dark; the ticks land through the fa-e-* loops in app/feature-art/pages.css and settle under
+// reads in light and in dark; the ticks land through the fa-e-* loops in @liveworkspace/marketing-site css/feature-art/pages.css and settle under
 // reduced motion.
 
 import { Frame } from '@liveworkspace/marketing-site/components/feature-art/shared';

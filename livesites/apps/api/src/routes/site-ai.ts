@@ -28,6 +28,7 @@ import {
   type SiteAiPurpose,
   type SiteAiResponse,
 } from '@livesites/api-schema';
+import { isRecord } from '@livesites/design';
 import {
   PAGE_BRIEF_MAX,
   SECTION_DESCRIBE_MAX,
@@ -86,9 +87,6 @@ const refuse = (
 
 const idOf = (v: unknown): string | null =>
   typeof v === 'string' && v !== '' && v.length <= ID_MAX ? v : null;
-
-const isRecord = (v: unknown): v is Record<string, unknown> =>
-  typeof v === 'object' && v !== null && !Array.isArray(v);
 
 async function bodyOf(request: Request): Promise<Record<string, unknown> | null> {
   try {

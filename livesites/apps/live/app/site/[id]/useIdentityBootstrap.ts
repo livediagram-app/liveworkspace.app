@@ -19,7 +19,6 @@ import { ensureCollabKey, getGuestSelfId, hasConfirmedName } from '@/lib/local-i
 import { trackDailyReturn } from '@/lib/daily-return';
 import { lastSeenCopies } from '@/lib/last-seen';
 import { readSignedInHint } from '@/lib/signed-in-hint';
-import { WARM_PAINT_CODE } from '@/lib/editor-deferred-code';
 import { armLoadWatchdog, getLoadProgress, setLoadStep } from '@/lib/load-progress';
 import { track } from '@/lib/telemetry';
 import { siteLoadOrigin, noteSiteLoadEnded, startEditorTiming } from '@/lib/timing';
@@ -69,7 +68,8 @@ const DEPS: IdentityBootstrapDeps<
   trackDailyReturn: (signedIn) => trackDailyReturn(signedIn),
   readSignedInHint: () => readSignedInHint(),
   lastSeenCopies: () => lastSeenCopies,
-  warmPaintCode: () => WARM_PAINT_CODE,
+  // A site's pages are drawn by the editor's own code, so a warm paint waits for none.
+  warmPaintCode: () => [],
   makeSeed: (s, ctx) => makeSeedFetchedSite(seedDeps(s, ctx)),
   makePaint: (s, ctx) => makePaintLastSeen(seedDeps(s, ctx)),
   openShareLink: ({ set, ...run }, link) =>

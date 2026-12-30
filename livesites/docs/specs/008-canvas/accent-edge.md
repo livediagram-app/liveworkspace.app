@@ -1,3 +1,5 @@
+> **Not in livesites's editor.** A site holds no canvas elements, so the editor neither draws nor edits this. It stays as the rule the stored element, the api, the agents' element tools and the exports keep. See [Not in livesites](../002-project-scope/not-in-livesites.md).
+
 # Accent edge
 
 ## What
@@ -34,20 +36,6 @@ kinds) do not offer it; a stored value on one is ignored.
 - Colour: `accentEdgeColor` when set, else the element's border colour as drawn (the theme accent on a fresh
   element), so a theme switch carries it.
 - Every export (PNG, SVG, PDF, thumbnails) draws it from the same geometry function as the canvas.
-
-## The menu
-
-In **Border**: an **Accent Edge** row of four tiles (None, Left, Top, Bottom), each previewing on hover. Picking an
-edge shows an **Edge Colour** row under it, the shared colour picker ([Colour picker](../004-interface-design/colour-picker.md)),
-showing the border's colour until one is picked; once the edge has its own colour, **Match Border** clears it. In a
-multi-selection it applies to every selected shape that supports it, one history step.
-
-The Quick Style bar does not offer it; it is a deliberate detail, not a most-used choice.
-
-## Style presets and the format painter
-
-Style presets ([Style presets](../010-palette/style-presets.md)) never set or clear it: like the corner radius, it is
-a choice the user makes on purpose. The format painter copies it with **Border**.
 
 ## Animation
 

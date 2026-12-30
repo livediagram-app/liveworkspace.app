@@ -10,8 +10,8 @@ import { getPlatformProxy } from 'wrangler';
 import { buildSiteFromTemplate, SITE_TEMPLATES } from '@livesites/templates/site';
 import { sqliteD1 } from '../src/test-sqlite-d1';
 import { RegistryCore } from '../src/publish/registry-core';
-import { nodeRegistrySql } from '../src/publish/testing';
-import { publishSite, publishStatus, type RegistryApi } from '../src/publish/publish-service';
+import { nodeRegistrySql, registryApiOf } from '../src/publish/testing';
+import { publishSite, publishStatus } from '../src/publish/publish-service';
 import { fixturePicture, fixtureReader } from '@liveworkspace/connected-content';
 import { withConnectedSections } from './connected-fixture-site';
 
@@ -47,22 +47,7 @@ try {
 
   // The registry's SQLite is in memory too: each run claims the name afresh, and its KV writes land in the host's.
   const core = new RegistryCore(nodeRegistrySql(), proxy.env.SITES_KV, 'livesites.app', Date.now);
-  const registry: RegistryApi = {
-    site: async (id) => core.site(id),
-    siteOfHost: async (h) => core.siteOfHost(h),
-    checkName: async (n, id) => core.checkName(n, id),
-    goLive: (i) => core.goLive(i),
-    unpublish: (id) => core.unpublish(id),
-    changeName: (id, n) => core.changeName(id, n),
-    setDomain: (id, d) => core.setDomain(id, d),
-    updateDomain: (id, u) => core.updateDomain(id, u),
-    removeDomain: (id) => core.removeDomain(id),
-    setBadge: async (id, show) => core.setBadge(id, show),
-    trash: (id) => core.trash(id),
-    untrash: (id) => core.untrash(id),
-    unverifiedDomains: async (before, limit) => core.unverifiedDomains(before, limit),
-    releaseDomain: (id, h) => core.releaseDomain(id, h),
-  };
+  const registry = registryApiOf(core);
 
   const pc = {
     db: env.SITE_DB,

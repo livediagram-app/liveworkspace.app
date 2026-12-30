@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { FONT } from '@/components/art-tokens';
+import { FONT } from '@liveworkspace/marketing-site/lib/art-tokens';
 
 // The site details grid's art (components/landing/SiteDetails.tsx): each detail as the one control or moment it is
 // about, drawn small in SVG in the brand's cyan, with the page white in light and slate in dark (classes, so it follows

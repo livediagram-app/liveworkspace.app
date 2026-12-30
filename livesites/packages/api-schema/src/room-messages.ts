@@ -368,7 +368,7 @@ export type RoomOp =
       tabId: string;
       x: number;
       y: number;
-      // The sender's pen (docs/specs/008-canvas/laser-panel.md): width / colour / trail / effect, each a
+      // The sender's pen: width / colour / trail / effect, each a
       // preset token. Optional, so a packet from an older client still parses
       // and simply draws the original laser. It rides the sample rather than a
       // separate op because a second packet would need ordering against the

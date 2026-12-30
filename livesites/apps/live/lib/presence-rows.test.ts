@@ -1,12 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { Participant } from './identity';
-import {
-  buildLaserTrailRows,
-  buildParticipantsByTab,
-  buildRemoteCursorRows,
-  buildRemoteSelectionsByElement,
-  remoteSelectionOf,
-} from './presence-rows';
+import { buildParticipantsByTab, buildRemoteCursorRows } from './presence-rows';
 
 const p = (id: string, over: Partial<Participant> = {}): Participant => ({
   id,
@@ -200,104 +194,5 @@ describe('buildRemoteCursorRows', () => {
     ]);
     const rows = buildRemoteCursorRows(cursors, byId(self, a, p('c')), 'me', 't1');
     expect(rows).toEqual([{ id: 'a', name: 'A', color: '#123456', x: 5, y: 6 }]);
-  });
-});
-
-describe('buildLaserTrailRows', () => {
-  it('puts the local trail first, then active-tab present peers', () => {
-    const self = p('me', { color: '#fff' });
-    const a = p('a', { color: '#aaa' });
-    const rows = buildLaserTrailRows({
-      localLaserTrail: [{ x: 0, y: 0, t: 1 }],
-      remoteLaserTrails: new Map([
-        ['a', { tabId: 't1', points: [{ x: 1, y: 1, t: 2 }] }],
-        ['b', { tabId: 't2', points: [{ x: 2, y: 2, t: 3 }] }], // other tab -> dropped
-      ]),
-      livePresenceById: byId(self, a),
-      selfId: 'me',
-      selfColor: '#fff',
-      activeId: 't1',
-    });
-    expect(rows.map((r) => r.participantId)).toEqual(['me', 'a']);
-    expect(rows[0]!.color).toBe('#fff');
-  });
-});
-
-describe('buildRemoteSelectionsByElement', () => {
-  // docs/specs/007-editor/live-app.md "The whole selection holds" (Work Tracker 862): a marquee holds every element, and an
-  // element let go of until its change lands holds with no primary element.
-  it("holds every element of a peer's whole selection, with or without a primary element", () => {
-    const out = buildRemoteSelectionsByElement(
-      new Map([
-        ['a', remoteSelectionOf({ elementId: null, tabId: 't1', elementIds: ['x', 'y', 7] })],
-        ['b', remoteSelectionOf({ elementId: 'y', tabId: 't1' })],
-      ]),
-      byId(p('a'), p('b')),
-      'me',
-      't1',
-    );
-    expect(out.get('x')!.map((s) => s.id)).toEqual(['a']);
-    expect(out.get('y')!.map((s) => s.id)).toEqual(['a', 'b']);
-  });
-
-  it('groups remote selectors per element, dropping self + deselected', () => {
-    const a = p('a');
-    const b = p('b');
-    const out = buildRemoteSelectionsByElement(
-      new Map([
-        ['a', { elementId: 'el1', tabId: 't1' }],
-        ['b', { elementId: 'el1', tabId: 't1' }],
-        ['me', { elementId: 'el2', tabId: 't1' }], // self -> dropped
-        ['c', { elementId: null, tabId: 't1' }], // deselected -> dropped
-      ]),
-      byId(a, b),
-      'me',
-      't1',
-    );
-    expect(out.get('el1')!.map((x) => x.id)).toEqual(['a', 'b']);
-    expect(out.has('el2')).toBe(false);
-  });
-
-  it('drops selections scoped to a different tab, keeps tab-unknown legacy frames', () => {
-    const a = p('a');
-    const b = p('b');
-    const out = buildRemoteSelectionsByElement(
-      new Map([
-        // Same element id living on ANOTHER tab (a duplicated tab's
-        // verbatim copy): must not badge or lock our copy.
-        ['a', { elementId: 'el1', tabId: 'other-tab' }],
-        // Older peer, no tabId: shown everywhere (the old behaviour).
-        ['b', { elementId: 'el1' }],
-      ]),
-      byId(a, b),
-      'me',
-      't1',
-    );
-    expect(out.get('el1')!.map((x) => x.id)).toEqual(['b']);
-  });
-});
-
-// docs/specs/013-workspace/share-roles.md: a Viewer only looks, so its selection holds nothing.
-describe('buildRemoteSelectionsByElement holds', () => {
-  it("marks a Viewer's selection as not holding, a Participant's and an Editor's as holding", () => {
-    const peer = (id: string, role?: 'view' | 'participate' | 'edit') =>
-      [id, { id, name: id, color: '#000', status: 'online', lastActiveAt: 0, role }] as const;
-    const presence = new Map([
-      peer('v', 'view'),
-      peer('p', 'participate'),
-      peer('e', 'edit'),
-      peer('old'),
-    ]);
-    const selections = new Map([
-      ['v', { elementId: 'a' }],
-      ['p', { elementId: 'b' }],
-      ['e', { elementId: 'c' }],
-      ['old', { elementId: 'd' }],
-    ]);
-    const out = buildRemoteSelectionsByElement(selections, presence, 'self', 't');
-    expect(out.get('a')?.[0]?.holds).toBe(false);
-    expect(out.get('b')?.[0]?.holds).toBe(true);
-    expect(out.get('c')?.[0]?.holds).toBe(true);
-    expect(out.get('d')?.[0]?.holds).toBe(true);
   });
 });

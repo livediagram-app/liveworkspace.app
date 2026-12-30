@@ -144,9 +144,8 @@ panel header), the 20 px size and ghost look of the reset and minimise beside
 it, never the modal's 44 px pill; as a drawer on a phone, or under a hero, the
 panel keeps the pill.
 
-Wired: Palette, Explorer, Activity, Layers (until the panel retired), Map, and the tool panels
-(Laser, Spotlight, Format, Eraser, Photo, and Inspect on a wireframe tab, which links
-`inspect`, the Inspect article under Wireframe Pages). This closed the gap the feature was written for and had never
+Wired: Palette, Explorer and Activity (the Map and the tool panels went with the
+[canvas editor](../002-project-scope/not-in-livesites.md)). This closed the gap the feature was written for and had never
 reached: 21 surfaces linked an article, and every one of them was a dialog, so
 a panel you were looking at could not tell you there was a page about it.
 

@@ -1,7 +1,7 @@
 // Feature illustrations for looking back and signing off (docs/specs/019-marketing/marketing-site.md "Feature
 // category pages"), the Collaborate category's Review & history cards: Version History with its restore, a request
 // for approval answered from its banner, a walkthrough played back over the document, and a Live Embed of another
-// app's file on a page. Same stage, parts and 6s timeline as ./together and ./sharing (app/feature-art/canvas.css);
+// app's file on a page. Same stage, parts and 6s timeline as ./together and ./sharing (@liveworkspace/marketing-site css/feature-art/canvas.css);
 // every piece settles to its finished frame under reduced motion.
 
 import {

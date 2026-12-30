@@ -1,6 +1,6 @@
 # Progress elements
 
-Two canvas elements for showing a 0–100 percentage: a **horizontal progress bar** and a **donut progress ring**. They're added from the palette's **Data** category (captions "Progress" and "Donut", [Palette top-level categories and bands](../010-palette/palette-top-level-categories.md)) and behave like any other shape (move, resize, colour, copy, format-paint, theme).
+Two canvas elements for showing a 0–100 percentage: a **horizontal progress bar** and a **donut progress ring**. They're added from the palette's **Data** category (captions "Progress" and "Donut", Palette top-level categories and bands) and behave like any other shape (move, resize, colour, copy, format-paint, theme).
 
 ## Model
 
@@ -18,8 +18,6 @@ They are `ShapeElement`s with the `ShapeKind`s `'progress-bar'` and `'progress-r
 
 ## Rendering
 
-`ProgressView` (`apps/live/components/canvas/ProgressView.tsx`), rendered by `ShapeContentRouter` (inside `BoxedElementView`) for the two kinds (ahead of the generic `ShapeSvgOverlay` branch, which has no case for them):
-
 - **Bar**: an HTML track (the element's **fill** colour, fully rounded) with an inner fill (the element's **stroke/accent** colour) sized to `progress%`.
 - **Ring**: an SVG track circle plus a progress arc (`pathLength={100}`, `stroke-dasharray="<pct> 100"`, round cap, starting at 12 o'clock).
 - Both render a centred **percentage label** and therefore **suppress the standard editable element label**.
@@ -33,16 +31,3 @@ The bar's percentage sits across the filled portion and the track, so one ink ca
 ### The percentage's size
 
 The bar's percentage is a fixed **14 px** readout: the bar's height is free, and its label sits across the fill. The ring's percentage **scales with the ring**: a **fifth of its diameter** (the box's shorter side, as the ring is drawn), in whole px, never below **14 px** so a small ring stays readable and never above **64 px** so a poster-sized ring keeps a readout rather than a headline. A fifth leaves "100%" inside the hole. The default 130 px ring reads at 26 px, a 180 px ring at 36 px. The element's text size does not change it (the ring sizes its own label, like the bar). The canvas and every export (SVG, PNG, PDF) draw the same size, from one helper (`progressRingLabelPx` in `@liveworkspace/model-core/progress-label`), at weight 600 with tabular numerals.
-
-## Context menu
-
-A **Progress** section inside the menu's **Tools** flyout (only for progress shapes; they are excluded from the **Shape** morph grid, which would drop the `progress` field) offers:
-
-- a **Percentage** slider (0–100, mirrors the Opacity row).
-
-The fill's animation is the **Progress** section of the menu's **Animation** row
-([Element animations](../028-animation/element-animations.md#the-menu)):
-
-- **Fill animation** tiles: None / Fill / Pulse / Stripes (live miniatures of a progress bar, `ProgressAnimPreview`); once an animation is picked, a **Speed** row (Slowest / Slow / Normal / Fast) and a **Repeat** toggle appear beneath it.
-
-Setters `setProgressSelected` / `setProgressAnimSelected` / `setProgressAnimSpeedSelected` / `setProgressAnimRepeatSelected` (`useDataShapeSetters`, exposed through `useElementStyle`) apply to every selected progress shape; changes emit `track('Element', 'Changed', 'Progress' | 'ProgressAnim')`.

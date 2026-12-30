@@ -84,6 +84,18 @@ export async function changedMirrorPaths(io: CliIo, range: ReviewRange): Promise
   return run.stdout.split('\0').filter((path) => path.endsWith(PULL_FILE_SUFFIX));
 }
 
+// A file's size in bytes at a commit, or null when it is not there.
+export async function blobSizeAt(io: CliIo, commit: string, path: string): Promise<number | null> {
+  const run = await git(io, ['cat-file', '-s', `${commit}:${path}`]);
+  return run?.code === 0 ? Number(run.stdout) : null;
+}
+
+// A file's bytes at a commit, or null when git cannot read it.
+export async function blobAt(io: CliIo, commit: string, path: string): Promise<ArrayBuffer | null> {
+  const run = await io.runToolBytes('git', ['-C', io.cwd, 'show', `${commit}:${path}`]);
+  return run?.code === 0 ? new Uint8Array(run.stdout).buffer : null;
+}
+
 // A file's text at a commit, or null when the file is not there.
 export async function fileAt(io: CliIo, commit: string, path: string): Promise<string | null> {
   const run = await git(io, ['show', `${commit}:${path}`]);

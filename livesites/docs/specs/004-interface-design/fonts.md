@@ -199,13 +199,6 @@ inline script right after it (`WEBFONTS_SWAP_SCRIPT`) switches it to
 cold visit blocking on it delayed every editor route's first paint,
 sign-in and the Explorer included, by a full round trip to Google.
 
-Both pickers **preview each face**: the per-element font menu shows an
-`Aa` glyph in the font beside its name, and the per-tab picker
-(Tab Style's Text panel, the shared `TextPanel`, `packages/workbench/src/components/dialogs/tab-style/TextPanel.tsx`) shows each face as a
-**specimen card**, "Aa" and its name in its own typeface, six to a carousel page
-(a native `<select>` can't: browsers / macOS ignore `font-family` on `<option>`,
-so the names would all look alike). Picking one letters the whole tab at once.
-
 ## Exports carry the face
 
 An exported image is the canvas as far as its reader is concerned, so PNG /
@@ -235,11 +228,6 @@ SVG / PDF paint the same typeface the canvas does, never the UI sans.
 - The PNG drawer awaits `document.fonts.ready` before painting: rasterising
   mid-swap would bake the fallback into the file.
 
-Implementation: `../packages/model-core/src/fonts.ts` (catalogue + resolver),
-`packages/workbench/src/components/dialogs/tab-style/TextPanel.tsx` (the per-tab typeface cards; element fonts use the
-rich-text toolbar's own font grid in `RichTextToolbar.tsx`),
-the label renderers (`element-labels.tsx`), `TableView`, and `ArrowView`
-apply the resolved stack; `useElementStyle.setFontSelected` and
-`useTabCanvas.setTabFont` are the mutators. See also
+Implementation: `../packages/model-core/src/fonts.ts` (catalogue + resolver). See also
 [Design structure](../006-site/site-structure.md) and
 [Canvas and palette](../008-canvas/canvas-and-palette.md).

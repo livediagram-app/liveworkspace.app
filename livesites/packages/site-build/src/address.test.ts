@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { nameFrom, suggestName, validateName } from './address';
+import { nameFrom, validateName } from './address';
 import { lookalikeBrand } from './checks/lookalike';
 
 describe('addresses', () => {
@@ -8,10 +8,6 @@ describe('addresses', () => {
     expect(nameFrom('Café Ölberg')).toBe('cafe-olberg');
     expect(nameFrom('A')).toBe('a-site');
     expect(nameFrom('!!!')).toBe('my-site');
-    expect(suggestName('Northwind', (n) => n === 'northwind' || n === 'northwind-2')).toBe(
-      'northwind-3',
-    );
-    expect(suggestName('www', () => false)).toBe('my-site');
   });
 
   it('refuses names that break the rules, each with its reason', () => {

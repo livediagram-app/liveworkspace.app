@@ -25,16 +25,6 @@ import type { SiteEnv } from './types';
 
 export { TAB_CAS_MAX_ATTEMPTS } from '@liveworkspace/api-kit/tab-swap';
 
-type ParticipantWriteFailure = TabSwapFailure;
-type ParticipantWriteResult = { ok: true; outcome: ParticipantOpResult } | ParticipantWriteFailure;
-
-type ParticipantOpRequest = {
-  siteId: string;
-  tabId: string;
-  op: ElementOp;
-  adderKey: string | null;
-};
-
 // One tab row of the site, as the swap reaches it.
 export function participantTabStore(
   env: SiteEnv,
@@ -61,18 +51,6 @@ export function participantOpChange(
   };
 }
 
-export async function writeParticipantOp(
-  env: SiteEnv,
-  req: ParticipantOpRequest,
-): Promise<ParticipantWriteResult> {
-  const result = await swapTabChange(
-    participantTabStore(env, req.siteId, req.tabId),
-    participantOpChange(req.op, req.adderKey),
-  );
-  if (!result.ok) return result;
-  return { ok: true, outcome: result.answer };
-}
-
 // A Participant's comment reaction (docs/specs/012-collaboration/comment-reactions.md), as the room stamped it,
 // into the stored tab: applied to the element it names through `applyElementDelta`, as every receiver applies it.
 // Nothing is written when the element or the comment is not stored yet (an Editor's, inside its autosave, which
@@ -80,7 +58,7 @@ export async function writeParticipantOp(
 export async function writeParticipantReaction(
   env: SiteEnv,
   req: { siteId: string; tabId: string; elementId: string; delta: ElementDelta },
-): Promise<{ ok: true; changed: boolean } | ParticipantWriteFailure> {
+): Promise<{ ok: true; changed: boolean } | TabSwapFailure> {
   const result = await swapTabChange(
     participantTabStore(env, req.siteId, req.tabId),
     (tab: Tab) => {

@@ -12,4 +12,4 @@ export * from './figures';
 export * from './cards';
 export { diagramTabsOf, slideNotes, svgPicture, type AppReads } from './pictures';
 export { FIXTURE_COVER, fixtureReader } from './fixtures';
-export { fixturePicture, FIXTURE_PICTURE_IDS } from './fixture-pictures';
+export { fixturePicture } from './fixture-pictures';

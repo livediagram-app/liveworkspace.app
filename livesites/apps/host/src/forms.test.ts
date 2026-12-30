@@ -3,7 +3,8 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { handle } from './index';
 import { clearLookupCache } from './lookup';
-import { answersOf, MIN_FILL_MS } from './forms';
+import { MIN_FILL_MS } from './form-post';
+import { answersOf } from './forms';
 import { resolvePath } from './paths';
 import { ctx, testEnv, TestHTMLRewriter, type Stored } from './testing';
 

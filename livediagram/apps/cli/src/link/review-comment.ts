@@ -5,9 +5,15 @@
 import { REVIEW_COMMENT_MAX_CHARS, REVIEW_MARKER } from './constants';
 import { codeSpan, markdownText } from './markdown';
 import type { DocumentReview, SkippedFile, TabReview } from './review-diff';
+import type { PlaceholderReason, Placeholders } from './review-images';
 
 // A drawn tab's picture names, null for a side the tab does not have.
-export type TabPictures = { before: string | null; after: string | null };
+export type TabPictures = {
+  before: string | null;
+  after: string | null;
+  // The images drawn as placeholders on either side.
+  placeholders?: Placeholders;
+};
 
 type ReviewComment = { text: string; drawn: number; listed: number };
 
@@ -15,6 +21,39 @@ type ReviewComment = { text: string; drawn: number; listed: number };
 const LISTING_RESERVE = 400;
 
 const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? '' : 's'}`;
+
+// Names listed per reason; the rest are counted.
+const PLACEHOLDER_NAMES = 3;
+
+const PLACEHOLDER_TEXT: Record<PlaceholderReason, string> = {
+  unsaved:
+    'not saved in the repository: set `images = true` under `[mirror]` in livediagram.toml, then run `livediagram sync`',
+  uncommitted:
+    'its saved file is not in the commit: commit the `.images` folder beside the diagram',
+  'too-large': 'too large, over 1 MB',
+  'past-limit': 'past the limit of 50 images or 10 MB a document',
+  missing: 'no longer in livediagram',
+  unsupported: 'not a PNG, JPEG, WebP or GIF',
+  'past-budget': 'more image than one picture can hold',
+};
+
+// One line per reason, a name several images share counted once.
+function placeholdersNote(placeholders: Placeholders | undefined): string {
+  if (!placeholders?.size) return '';
+  const byReason = new Map<PlaceholderReason, Map<string, number>>();
+  for (const { name, why } of placeholders.values()) {
+    const names = byReason.get(why) ?? new Map<string, number>();
+    byReason.set(why, names.set(name, (names.get(name) ?? 0) + 1));
+  }
+  const lines = [...byReason].map(([why, names]) => {
+    const shown = [...names]
+      .slice(0, PLACEHOLDER_NAMES)
+      .map(([name, n]) => `${markdownText(name)}${n > 1 ? ` ×${n}` : ''}`);
+    const more = names.size - shown.length;
+    return `- ${shown.join(', ')}${more > 0 ? ` and ${more} more` : ''}: ${PLACEHOLDER_TEXT[why]}\n`;
+  });
+  return `Images drawn as placeholders:\n\n${lines.join('')}\n`;
+}
 
 const countsOf = (t: TabReview) =>
   `${t.added.length} added, ${t.changed.length} changed, ${t.removed.length} removed`;
@@ -51,14 +90,9 @@ function tabSection(
 ): string {
   const cell = (file: string | null, side: string) =>
     file === null ? '(none)' : `![${altOf(tab.name)} ${side}](${urlOf(file)})`;
-  const placeholders = [tab.before, tab.after].some((t) =>
-    t?.elements.some((el) => el.type === 'image'),
-  )
-    ? 'Pictures on this tab are drawn as placeholders.\n\n'
-    : '';
   return [
     `**${markdownText(tab.name)}** · ${countsOf(tab)}${TAB_NOTE[tab.status]}\n\n`,
-    placeholders,
+    placeholdersNote(pictures.placeholders),
     '| Before | After |\n| --- | --- |\n',
     `| ${cell(pictures.before, 'before')} | ${cell(pictures.after, 'after')} |\n\n`,
   ].join('');
@@ -78,7 +112,7 @@ export function reviewCommentText(input: {
   let text = `${REVIEW_MARKER}\n### Diagram changes\n\n`;
   if (tabs === 0) text += 'No diagram changes in this pull request.\n\n';
   else
-    text += `${plural(tabs, 'tab')} changed in ${plural(input.documents.length, 'document')}. Outlined: green solid is added, amber dashed is changed, red dotted is removed.\n\n`;
+    text += `${plural(tabs, 'tab')} changed in ${plural(input.documents.length, 'document')}. Outlined: green solid is added, amber dashed is changed, red dotted is removed. A changed element is outlined in both pictures.\n\n`;
   // Sections while they fit; every other tab is listed.
   const listed: string[] = [];
   let drawn = 0;

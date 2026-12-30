@@ -5,7 +5,6 @@ import {
   HEADER_TRANSITION_NAME,
   pageTransitionCss,
   pageTransitionPlan,
-  planLength,
   webAnimation,
 } from './page-transition';
 import { THEME_PRESETS, defaultSiteTheme, themePreset } from './presets';
@@ -31,8 +30,9 @@ describe('page transition plans', () => {
           for (const f of h.frames)
             for (const k of Object.keys(f))
               expect(['opacity', 'transform', 'clipPath']).toContain(k);
-        expect(planLength(plan)).toBeLessThanOrEqual(900);
-        expect(planLength(plan)).toBeGreaterThanOrEqual(180);
+        const length = Math.max(...[plan.out, plan.in].map((h) => h.duration + h.delay));
+        expect(length).toBeLessThanOrEqual(900);
+        expect(length).toBeGreaterThanOrEqual(180);
       }
     }
   });

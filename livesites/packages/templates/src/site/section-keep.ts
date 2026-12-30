@@ -92,9 +92,6 @@ export function leftoverContent(content: SectionContent, shown: SectionContent):
   return out;
 }
 
-/** How much a section keeps hidden, for the toast that says so. */
-export type KeptSummary = { items: number; pieces: string[] };
-
 const ITEM_NOUNS: Partial<Record<SectionKind, [string, string]>> = {
   testimonials: ['quote', 'quotes'],
   team: ['person', 'people'],

@@ -1,6 +1,6 @@
 'use client';
 
-import { createContext, type ReactNode, useContext, useMemo, useRef, useState } from 'react';
+import { createContext, type ReactNode, useContext, useRef, useState } from 'react';
 import { NoMatches } from '@livesites/ui';
 import { SearchInput } from '@liveworkspace/workbench/components/primitives/SearchInput';
 import {
@@ -26,33 +26,6 @@ import type { NoMatchesElsewhere } from '@liveworkspace/workbench/components/pal
 // So the navigation lives here rather than once per tab. The tabs supply
 // their catalogue and their tile rendering; nothing about a glyph, a tool
 // tile or a brand mark leaks in.
-
-// The group a browse opens on, when its host opened it from one: the Toolbar strip's group tiles for Icons and
-// Stickers (docs/specs/007-editor/toolbar-layout.md "More"). Null opens the group grid. Read as the browse mounts,
-// so a host shows another group by remounting it. `bare` shows the group's entries alone, without the search or the
-// breadcrumb: the strip's group popover, where the strip itself is the way between groups.
-export const BrowseStartGroup = createContext<{ id: string; bare: boolean } | null>(null);
-
-// The group each browse last had open, by its root ("Icons", "Stickers"), for a host that unmounts the browse between
-// visits (the Toolbar strip's popovers): going back to Icons reopens the group you left it on, rather than the grid.
-// The host keeps it for the page load; no host means every visit starts on the grid. A query is not kept.
-type BrowseMemory = {
-  get: (root: string) => string | null;
-  set: (root: string, group: string | null) => void;
-};
-export const BrowseMemoryContext = createContext<BrowseMemory | null>(null);
-
-/** A browse memory for the page load. Stable across renders, so it never re-renders its consumers. */
-export function useBrowseMemory(): BrowseMemory {
-  const groups = useRef(new Map<string, string | null>());
-  return useMemo(
-    () => ({
-      get: (root) => groups.current.get(root) ?? null,
-      set: (root, group) => void groups.current.set(root, group),
-    }),
-    [],
-  );
-}
 
 // How a browse lays itself out: the drill-in grid (a category tile per group, a breadcrumb back), or the two-pane
 // rail (PaletteCategoryRail) the category bar's flyouts use, with every group in view down the side.
@@ -90,7 +63,7 @@ type Props<T> = {
   // drilled in or searching, where it would be answering a question nobody
   // asked.
   rootLeadIn?: ReactNode;
-  // A control on its own row above the search box: the Icons category's side picker (IconsCategoryTab).
+  // A control on its own row above the search box, such as a side picker.
   searchAccessory?: ReactNode;
   // The labelled groups a search's hits come in, listed down the rail while a search is typed (the Icons category's
   // four sides; PaletteCategoryRail `matchGroups`).
@@ -126,18 +99,11 @@ export function PaletteCategoryBrowser<T>({
   elsewhere,
 }: Props<T>) {
   // null = the category grid. Opening the tab starts there, so you see every
-  // category at once rather than one arbitrary group's contents; a strip's group tile opens on its group.
-  // A host's remembered group comes next (BrowseMemory).
-  const startGroup = useContext(BrowseStartGroup);
-  const memory = useContext(BrowseMemoryContext);
-  const [ownOpenId, setOpenIdState] = useState<string | null>(
-    startGroup?.id ?? memory?.get(root) ?? hostOpenId ?? null,
-  );
+  // category at once rather than one arbitrary group's contents.
+  const [ownOpenId, setOpenIdState] = useState<string | null>(hostOpenId ?? null);
   const setOpenId = (id: string | null) => {
     setOpenIdState(id);
     if (id !== null) onOpen?.(id);
-    // A bare group popover is the strip's own way between groups, not a visit to remember.
-    if (!startGroup?.bare) memory?.set(root, id);
   };
   const layout = useContext(BrowseLayoutContext);
   // The rail shows the host's group; the drill-in grid starts there and keeps its own, so its breadcrumb can go back
@@ -152,7 +118,6 @@ export function PaletteCategoryBrowser<T>({
   // with no group grid and no breadcrumb back to one.
   const sole = categories.length === 1 ? categories[0]! : null;
   const openCategory = categories.find((c) => c.id === openId) ?? sole;
-  if (startGroup?.bare && openCategory) return <>{renderItems(openCategory.items)}</>;
   const onSearch = (next: string) => {
     onQueryChange(next);
     if (!searchedRef.current && next.trim()) {

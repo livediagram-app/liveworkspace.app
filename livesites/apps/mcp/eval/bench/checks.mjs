@@ -41,8 +41,7 @@ export function find(snap, word) {
   return elementsOf(snap).filter((e) => re.test(wordsOf(e)));
 }
 
-// A tab's pages, from its pages view: `page 2 "Tip 2" page-99 · wireframe iPhone · at … · 16 elements`
-// (a logo page adds `· background #fff` before its count).
+// A tab's pages, from its pages view: `page 2 "Tip 2" page-99 · wireframe iPhone · at … · 16 elements`.
 // A page line's rectangle on the canvas: `at -960,-540 1920x1080`.
 function rectOf(line) {
   const r = / · at (-?[\d.]+),(-?[\d.]+) ([\d.]+)x([\d.]+)/.exec(line);
