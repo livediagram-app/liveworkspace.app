@@ -22,6 +22,7 @@ describe('eventLabel', () => {
     expect(typeLabel('square')).toBe('Square');
     expect(typeLabel('SessionButton')).toBe('Session Button');
     expect(typeLabel('AiOn')).toBe('AI On');
+    expect(typeLabel('GitHub')).toBe('GitHub');
     expect(typeLabel('Idea-box')).toBe('Idea Box');
     expect(typeLabel('your-first-diagram')).toBe('Your First Diagram');
     expect(typeLabel('Http403.SaveTab')).toBe('Http403.SaveTab');
