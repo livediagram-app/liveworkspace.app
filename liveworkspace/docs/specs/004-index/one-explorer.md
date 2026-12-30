@@ -1766,7 +1766,7 @@ liveworkspace.app.
 - **Gone from everywhere else.** Home (Most Used, Recent, the hero's count), Recent, Shared With
   Me, the Inbox, every folder and team, and the panel's lists leave it out. Archiving deletes its
   Recent, Most Used and Inbox rows for everyone, so moving it out starts fresh: not in Recent until it is opened
-  again. A plan's own cards, comments and published forms are back for its owner on their own (Work Tracker 2091). Its share links (and password) are deleted for good; a team document leaves the
+  again. Its own open comments, actions and suggested edits, and a plan's cards and published forms, are back for its owner on their own, with no edit (Work Tracker 2091, Work Tracker 2093). Its share links (and password) are deleted for good; a team document leaves the
   team for its owner's Archived, and its teammates no longer see it.
 - **Search.** Search results and the Search panel find archived documents (the person's own), each with an
   **Archived** badge (`ArchivedBadge`, slate, the archive-box icon) beside the title, so it reads as archived. A

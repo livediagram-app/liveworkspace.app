@@ -91,15 +91,29 @@ event. Naming neither keeps `a:<owner>` whatever the title. A move out tells the
 
 The move out puts back no row. An app that hears the item is live sends what the item holds again.
 
-| Cleared by the archive                                                 | After the move out                                                                                                                 |
-| ---------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------- |
-| `share_links`, `share_passwords`, `share_sign_in`, `shared_with`, team | never: other people's access is gone for good                                                                                      |
-| `opens`, `use_days`                                                    | never: Recent and Most Used start fresh                                                                                            |
-| `collab_forms` (a form's code)                                         | sent again by the plan (Work Tracker 2091): the same link works                                                                    |
-| `collab_form_reads`                                                    | the owner's are kept, so what they had read is not new again; everyone else's are gone                                             |
-| `collab_threads`, `collab_thread_people`, `collab_actions`             | sent again by a plan; another app's when the tab is next edited. Listed only for people who reach the item, so for its owner alone |
-| `collab_suggestions`                                                   | sent again when the page is next edited                                                                                            |
-| `item_updates`, `automation_notices`, `item_call_invites`              | never: news and invitations of their moment                                                                                        |
+| Cleared by the archive                                                 | After the move out                                                                                                  |
+| ---------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------- |
+| `share_links`, `share_passwords`, `share_sign_in`, `shared_with`, team | never: other people's access is gone for good                                                                       |
+| `opens`, `use_days`                                                    | never: Recent and Most Used start fresh                                                                             |
+| `collab_forms` (a form's code)                                         | sent again by the plan (Work Tracker 2091): the same link works                                                     |
+| `collab_form_reads`                                                    | the owner's are kept, so what they had read is not new again; everyone else's are gone                              |
+| `collab_threads`, `collab_thread_people`, `collab_actions`             | sent again by the item's app (Work Tracker 2093). Listed only for people who reach the item, so for its owner alone |
+| `collab_suggestions`                                                   | sent again by liveknowledge with the page's threads, for its owner alone                                            |
+| `item_updates`, `automation_notices`, `item_call_invites`              | never: news and invitations of their moment                                                                         |
+
+How an app sends them again, at every newer word that the item is live (a standing call, a grant signed since, or the
+room's own ask), whatever it kept before, since the word that it was archived may itself have been lost:
+
+- `ItemStandingKeeper.apply` (`@liveworkspace/automations/room`) calls `owe` before it keeps the word, so one that fails
+  is heard again. `newRoomStanding` binds it to `oweTabsAgain` (`@liveworkspace/index-app` `outbox.ts`): one `tab` key for
+  each tab of the item, a waiting or parked one replaced, and `flushAt` now. No tab is read until the drain, which
+  reads one at a time, 50 a drain (`DRAIN_TABS`), with the outbox's usual retries. livehuddle (`collab: false`) owes none.
+- liveplanner's `owePushes` (`plan-standing.ts`) does the same for its cards, tabs and forms.
+- A lost word: while put away, the room's alarm asks `POST /app/item-scopes` (`askIfBack`, run by `runRoomAutomations`),
+  at most once an hour (`STANDING_ASK_GAP_MS`), in practice once a day, with the upkeep. `away: false` is taken as a
+  standing from just before the ask, so an archive that lands meanwhile wins; no answer changes nothing.
+- Nothing is told twice: the push is the tab's rows alone (no summary or edit), each event's id is made from what it
+  says ([events.md](events.md)), and the comment triggers read a tab first seen since as no news (`CollabWatch`).
 
 ### Lists
 
@@ -197,6 +211,8 @@ one `items_live` range: pinned by `lists.test.ts` "query plans".
 | --------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `liveworkspace/apps/index/src/archive.test.ts`                  | the archive, its deletions, the refusals, previews, lists, move out, Trash, team, roles, guest merge, published forms and who reaches the item before, during and after |
 | `liveworkspace/apps/index/src/write-races.test.ts`              | an item moved or trashed as it is archived keeps its links                                                                                                              |
+| `<product>/apps/api/src/*-room/room-back.test.ts` (five apps)   | through the real room: the rows come back with no edit, nothing else is sent, no rule starts, a lost word heals                                                         |
+| `packages/automations/src/room/app/standing.test.ts`            | when rows are owed, and when the index is asked                                                                                                                         |
 | `liveworkspace/apps/index/src/lists.test.ts`                    | the Archived, Search and Trash plans                                                                                                                                    |
 | `liveworkspace/apps/index/src/standing.test.ts`                 | the app told on archive and move out, once, a failed call retried once, then dropped                                                                                    |
 | `packages/explorer/src/explorer/archived.test.tsx`              | the sidebar row, the view and empty state, the menu, the dialog, Change Folder's space, `?move=`                                                                        |

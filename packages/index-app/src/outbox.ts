@@ -157,6 +157,19 @@ export function flushAfterWrite(
   return at === null || (armed !== null && armed <= at) ? null : at;
 }
 
+/** Every tab the item holds, owed to the index again in the item's order: archiving it deleted its Inbox rows there, and
+ *  only the item can say them again (one-explorer-contracts.md "Archived", Work Tracker 2093). A tab's key already
+ *  waiting, in backoff or parked gives way to a fresh one. Only keys are written: the drain reads the tabs, one body at
+ *  a time, DRAIN_TABS a drain. `links`: the item's tab link table. */
+export function oweTabsAgain(sql: SqlExec, outbox: OutboxTable, links: string): void {
+  const { table, itemColumn } = outbox;
+  sql.exec(`DELETE FROM ${table} WHERE kind = 'tab' AND key IN (SELECT tab_id FROM ${links})`);
+  sql.exec(
+    `INSERT INTO ${table} (${itemColumn}, kind, key)
+     SELECT ${itemColumn}, 'tab', tab_id FROM ${links} ORDER BY order_index`,
+  );
+}
+
 // ---------- Who edited ---------------------------------------------------------------------------------------
 
 // An `edit` key is `<person>@<time>`: one per person, the time of their latest write, so a morning of saves is

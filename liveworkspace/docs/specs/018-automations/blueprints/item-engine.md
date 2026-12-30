@@ -67,7 +67,8 @@ packages/automations/
   src/room/app/           an app api's bindings: what every item app's Worker and room wire the same way
     host.ts                 ItemHost (AUTOMATIONS, COLLAB on the room's env), hearsEvent, queueEvent, writerOf,
                             roleOfLevel, asTabWriter, silently, keptSnapshots, queueAgentChanged, SOMEONE, AGENT_NAME
-    standing.ts             ItemStandingKeeper: archived or trashed at the index, kept in storage, newest word wins
+    standing.ts             ItemStandingKeeper: archived or trashed at the index, kept in storage, newest word wins;
+                            back, it owes the Inbox rows again (owe); put away, it asks if it still is (askIfBack)
     collab-watch.ts         CollabWatch, watchRules, tabElements, COLLAB_SEEN_SCHEMA_STEP: the outbox's collab diff
     anonymise.ts            anonymiseRules, ruleAnonymiseWrites, CLOSED_PERSON
     rules-file.ts           hostRulesForFile, copiedRulesOf, landedRuleStatements, CopiedRules
@@ -479,7 +480,9 @@ actions, values })` in the app's model package, which the editor and the api sha
    `accessRequested`, and `joined` with the level, each a line over `room/app` (`incomingItemHook`, `itemEmailOptOut`).
    A product room builds and drives them through `room-wiring.ts` (`newRoomEngine`, `newRoomCollabWatch`,
    `newRoomStanding`, `roomDoors`, `restoreRoomAutomations`, `runRoomAutomations`, `forgetRoomAutomations`), which
-   reads the room as the structural `AutomationsRoom`.
+   reads the room as the structural `AutomationsRoom`. `newRoomStanding` takes `asks` (the item's id, the room's
+   env and the index's client over it), so a put away room asks on its alarm whether it is back, and owes the Inbox rows again when it is, unless
+   `collab: false` ([archive.md](../../004-index/blueprints/archive.md) "What comes back").
 4. **The kit.** `outline`, `text` and `run` (its own steps) are the app's; `snapshots` (`kitSnapshots`), `mail`
    (`kitMail` over its email look), `sends` (`kitSends`), `addTab` (`addTemplateTab` over its template compiler) and
    `hookUrl` (`itemHookUrl`) are one call each, and `roomKitShared` binds `sends`, `crossApp`, `ai`, `telemetry`,

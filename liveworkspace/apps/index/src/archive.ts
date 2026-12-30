@@ -22,8 +22,8 @@ export const isArchived = (row: Pick<ItemRow, 'archived_at'>) => row.archived_at
 /** The refusal every opening verb answers an archived item's owner (grant, open, copy, share). */
 export const archivedRefusal = () => conflict('archived');
 
-// The tables that hold an item's Inbox rows, children first. An app that pushes them again when the item is back
-// (liveplanner's cards, comments and forms) gives its owner their Inbox and its forms their links again
+// The tables that hold an item's Inbox rows, children first. Its app pushes the threads, actions, forms and suggested
+// edits again when the item is back, which gives its owner their Inbox and its forms their links again
 // (blueprints/archive.md "What comes back"). Who had read a form is cleared apart (archiveStatements).
 const INBOX_TABLES = [
   'collab_thread_people',

@@ -94,6 +94,7 @@ As livediagram's, through the platform's holders (`ItemEngine`, `CollabWatch`, `
   `room.collab.baseline(now)` before the outbox's drain and `runSiteAutomations` after the upkeep.
 - **Put away.** The index's standing push (`routes/internal-items.ts` `standing`) reaches `room.takeStanding`, and
   `route` hands every grant to `takeGrantStanding`.
+  Back, the room owes the index every tab's Inbox rows again ([archive.md](../../../../../liveworkspace/docs/specs/004-index/blueprints/archive.md) "What comes back").
 - **Purged.** After `deleteAll`: `forgetAutomations` (standing, engine, settlers, collab).
 
 ## The kit

@@ -103,6 +103,7 @@ As livediagram's, through the platform's holders (`ItemEngine`, `CollabWatch`, `
 - **Put away.** livedocuments kept no standing in the room before: the index's standing push
   (`routes/internal-items.ts` `standing`) now reaches `room.takeStanding` first, and `route` hands every grant to
   `takeGrantStanding`.
+  Back, the room owes the index every tab's Inbox rows again ([archive.md](../../../../../liveworkspace/docs/specs/004-index/blueprints/archive.md) "What comes back").
 - **Purged.** After `deleteAll`: `forgetAutomations` (standing, engine, settlers, collab).
 
 ## The kit

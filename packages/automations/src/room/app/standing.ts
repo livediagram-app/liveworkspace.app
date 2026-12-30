@@ -6,6 +6,9 @@
 // and runs as before (fails open). A grant signed after the stored moment says where the item stands too (none is
 // signed for an archived item), so a lost restore mends itself the next time anyone opens the item. While it is put
 // away, a grant signed before it was (an API token's, cached by its worker) is refused (`refusal`, Work Tracker 1323).
+// An item that is back owes the index its Inbox rows again, which archiving deleted there (`owe`, Work Tracker 2093),
+// and one that is put away asks the index on its alarm whether it still is (`askIfBack`), so a word that it is back
+// lost twice mends with nobody opening it.
 import {
   putAwayRefusal,
   type KeptStanding,
@@ -28,6 +31,10 @@ export type { StandingGrant };
 export const waitPutAwayWords = (itemWord: ItemWord): string =>
   `The ${itemWord} was archived or in the Trash when this run was due`;
 
+// The least time between two asks of the index while an item is put away: its room wakes once a day for its upkeep, and
+// a wake for anything else soon after asks nothing.
+export const STANDING_ASK_GAP_MS = 60 * 60_000;
+
 export interface ItemStandingInput {
   // The storage key the standing is kept under.
   key: string;
@@ -39,10 +46,15 @@ export interface ItemStandingInput {
   // The comment triggers' watch, where the app has one.
   collab?: () => CollabWatch;
   arm: () => void;
+  // The item's Inbox rows owed to the index again, in an app that has an Inbox: keys in its outbox, no tab read.
+  owe?: () => void;
+  // Whether the index has the item put away now; undefined when it can't say.
+  away?: () => Promise<boolean | undefined>;
 }
 
 export class ItemStandingKeeper {
   private stored: StoredStanding | null = null;
+  private askedAt: number | null = null;
   private readonly input: ItemStandingInput;
 
   constructor(input: ItemStandingInput) {
@@ -91,9 +103,15 @@ export class ItemStandingKeeper {
   async apply(next: StoredStanding): Promise<void> {
     if (!this.newer(next)) return;
     const was = this.putAway;
+    // Owed at every word that the item is live, whatever was kept: the word that it was archived may have been lost.
+    // Before the word is kept, so one that fails here is heard again.
+    if (!next.putAway && this.input.ready()) this.input.owe?.();
     await this.input.put(this.input.key, next);
     this.stored = next;
-    if (was === next.putAway) return;
+    if (was === next.putAway) {
+      if (!next.putAway) this.input.arm();
+      return;
+    }
     const engine = this.input.engine();
     if (next.putAway) {
       engine.sync();
@@ -130,6 +148,21 @@ export class ItemStandingKeeper {
     return this.refusal(grant);
   }
 
+  /** The room's alarm while the item is put away: is it still? Taken as of before the ask, so an archive that lands
+   *  meanwhile is the newer word. An index that can't answer is asked again at a later wake. Never throws, and costs an
+   *  item that is not put away nothing. */
+  async askIfBack(now: number): Promise<void> {
+    if (!this.putAway || !this.input.away) return;
+    if (this.askedAt !== null && now - this.askedAt < STANDING_ASK_GAP_MS) return;
+    this.askedAt = now;
+    try {
+      if ((await this.input.away()) === false)
+        await this.apply({ putAway: false, trashed: false, at: now });
+    } catch (err) {
+      console.warn('[standing] not asked', { error: String(err) });
+    }
+  }
+
   /** Back from Archived or the Trash: a held run more than a day past its time is Skipped, the rules are heard again
    *  and the schedule restores. A time rule's next moment stays the one it waited for, so the wake that follows
    *  takes the latest moment missed, a day late at most, and no other (schedule.ts). */
@@ -153,5 +186,6 @@ export class ItemStandingKeeper {
   /** The item is gone. */
   forget(): void {
     this.stored = null;
+    this.askedAt = null;
   }
 }
