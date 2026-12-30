@@ -1,11 +1,11 @@
 'use client';
 // The choices a picked source offers before it can show (docs/specs/050-connected-content/connected-content.md
-// "Choose how it shows"): a plan's forms, a design's pages, a diagram's tabs, a plan's boards and card fields. Read
+// "Choose how it shows"): a plan's forms, a design's pages, a diagram's tabs, a plan's boards, sheets and card fields. Read
 // once per pick (and per Try Again), shared by Connect Content and the Design panel's From.
 import { useEffect, useState } from 'react';
 import type { ConnectedSectionKind } from '@livesites/design/site';
 import { connectedApi, ConnectedError } from '@/lib/api/connected';
-import type { ConnectDraft } from './connect-draft';
+import { cardsPatch, type ConnectDraft } from './connect-draft';
 
 export type ChoicesState = 'idle' | 'loading' | { error: string };
 type Patch = (d: ConnectDraft) => Partial<ConnectDraft>;
@@ -82,12 +82,15 @@ export function useConnectChoices(
         apply((d) => {
           if (keepLink) return { cardsOutline: outline };
           const board = outline.boards.find((b) => b.id === d.board);
-          return {
+          const got = {
+            ...d,
             cardsOutline: outline,
             board: board ? board.id : '',
             column: board?.columns.some((c) => c.status === d.column) ? d.column : '',
             cardType: outline.types.some((t) => t.id === d.cardType) ? d.cardType : '',
           };
+          // Every slot is written from here on by its field's id.
+          return { ...got, ...cardsPatch(got, {}) };
         });
       }, fail);
     return () => ctl.abort();

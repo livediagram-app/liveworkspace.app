@@ -2,7 +2,7 @@
 // what a read of another app's item answers, already shaped for drawing. Only what a page draws is here: never an
 // item's comments, its people beyond an author's name, or anything its app keeps to itself.
 
-import type { CardFieldKind } from './cards-slots';
+import type { CardFieldKind, CardSlot } from './cards-slots';
 
 /** The kinds of source, and the app each reads. */
 export const CONNECTED_APPS = {
@@ -44,17 +44,38 @@ export type SourceRef =
   | { kind: 'form'; itemId: string; tabId: string; code: string }
   | { kind: 'design'; itemId: string; tabId: string; pages: readonly string[] }
   | { kind: 'diagram'; itemId: string; tabs: readonly string[] }
-  | {
-      kind: 'cards';
-      itemId: string;
-      board?: string;
-      column?: string;
-      type?: string;
-      hideDone?: boolean;
-    }
+  | CardsRef
   /** A deck's notes are read only for Featured (`featured`), the one Show that draws them. */
   | { kind: 'deck'; itemId: string; featured?: boolean }
   | { kind: 'infographic'; itemId: string };
+
+/** Which cards or rows a Cards section reads, and which of their fields: everything that changes what is read, so the
+ *  answer holds that and no more (connected-content.md "Only the mapped fields leave the plan"). */
+export type CardsRef = {
+  kind: 'cards';
+  itemId: string;
+  /** Its Show: which slots are drawn, and whether the cards are grouped. Absent: Grid. */
+  show?: string;
+  /** Each slot's field or column id, '' for None; a slot left out takes the suggestion. */
+  slots?: Partial<Record<CardSlot, string>>;
+  /** How many; 0 or absent is every one, up to the limit. */
+  count?: number;
+  // The plan's cards.
+  board?: string;
+  column?: string;
+  type?: string;
+  hideDone?: boolean;
+  sort?: string;
+  // A sheet's rows, when `sheet` names one: its columns by id.
+  sheet?: string;
+  groupBy?: string;
+  where?: string;
+  is?: string;
+  sortBy?: string;
+  reverse?: boolean;
+};
+/** A sheet's setting that names a column. */
+export type SheetSetting = 'groupBy' | 'where' | 'sortBy';
 
 /** One row of Connect Content's list. */
 export type ListedSource = {
@@ -236,7 +257,7 @@ export type ConnectedCardField = { id: string; label: string; kind: CardFieldKin
 export type ConnectedCard = {
   id: string;
   status: string;
-  /** In a done column. */
+  /** In a done column (Reminders only). */
   done: boolean;
   /** Each field's value written for the site (blueprint model-and-render.md "The content"); a field with none is left
    *  out. A list for Multiple Choice and Labels; `YYYY-MM-DD` for a date; a picture address for an Image. */
@@ -245,11 +266,20 @@ export type ConnectedCard = {
 export type ConnectedCards = {
   kind: 'cards';
   name: string;
+  /** The field each of the Show's slots draws, '' for none. */
+  slots: Partial<Record<CardSlot, string>>;
+  /** Slots whose chosen field was deleted, hidden or no longer fits: drawn empty, and said in the editor. */
+  missing?: CardSlot[];
+  /** A sheet's settings whose column is gone. */
+  lost?: SheetSetting[];
+  /** The fields `slots` names, and no others. */
   fields: ConnectedCardField[];
-  /** The board's columns in order (or the plan's statuses), each card's `status` one of them. */
+  /** The groups in order, each card's `status` one of them; empty for a Show that doesn't group. */
   columns: { status: string; name: string; done?: true }[];
-  /** In board order: by column, then as the cards stand in it. */
+  /** In the order they are drawn, cut to the section's count. */
   cards: ConnectedCard[];
+  /** How many matched before the count cut them. No part of the version: it is never drawn on the site. */
+  total: number;
   version: string;
 };
 
@@ -295,6 +325,9 @@ export const CONNECTED_LIMITS = {
   designPages: 12,
   diagramTabs: 12,
   cards: 100,
+  /** One page of a plan's cards, and the most pages: a plan holds 5,000. */
+  cardsPage: 500,
+  cardsPages: 10,
   slides: 40,
   infographicPages: 12,
   formFields: 64,

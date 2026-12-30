@@ -1,7 +1,7 @@
 'use client';
 // The parts Connect Content's choices are made of (ShowOptions, DiagramOptions, CardsOptions): a labelled field, a
 // select and an input in the editor's look, a kind's Show as segments, and the skeleton while choices load.
-import type { ReactNode } from 'react';
+import { cloneElement, useId, type ReactElement } from 'react';
 import { SegmentedToggle } from '@liveworkspace/ui';
 import type { ShowChoice } from './connect-draft';
 
@@ -10,21 +10,29 @@ export const SELECT =
 export const INPUT =
   'w-full rounded-md border border-slate-200 bg-white px-2 py-1.5 text-sm text-slate-900 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100';
 
+/** A labelled control. Its hint describes it (`aria-describedby`), outside the label so it is no part of its name. */
 export function Field({
   label,
   children,
   hint,
 }: {
   label: string;
-  children: ReactNode;
+  children: ReactElement<{ 'aria-describedby'?: string | undefined }>;
   hint?: string | null;
 }) {
+  const id = useId();
   return (
-    <label className="flex flex-col gap-1.5 text-xs font-medium text-slate-600 dark:text-slate-300">
-      {label}
-      {children}
-      {hint ? <span className="font-normal text-amber-700 dark:text-amber-300">{hint}</span> : null}
-    </label>
+    <div className="flex flex-col gap-1.5 text-xs text-slate-600 dark:text-slate-300">
+      <label className="flex flex-col gap-1.5 font-medium">
+        {label}
+        {cloneElement(children, { 'aria-describedby': hint ? id : undefined })}
+      </label>
+      {hint ? (
+        <p id={id} className="text-amber-700 dark:text-amber-300">
+          {hint}
+        </p>
+      ) : null}
+    </div>
   );
 }
 

@@ -199,7 +199,7 @@ const CONNECTED: readonly ConnectedVariant[] = [
     width: 'wide',
   }),
   v('diagram.tabs', 'diagram', 'tabs', 'Tabs', 'The tabs’ names as a switcher.', { width: 'wide' }),
-  // Cards: a liveplanner plan's cards, their fields mapped.
+  // Cards: a liveplanner plan's cards or one of its sheets' rows, their fields mapped.
   v('cards.connected', 'cards', 'grid', 'Grid', 'Cards three across, each with its picture.', {
     width: 'wide',
   }),
@@ -219,9 +219,16 @@ const CONNECTED: readonly ConnectedVariant[] = [
   v('cards.board', 'cards', 'board', 'Board', 'The board’s columns side by side.', {
     width: 'wide',
   }),
-  v('cards.checklist', 'cards', 'checklist', 'Reminders', 'Round ticks and due dates, by column.', {
-    width: 'narrow',
-  }),
+  v(
+    'cards.checklist',
+    'cards',
+    'checklist',
+    'Reminders',
+    'Round ticks and due dates, by column. Cards only.',
+    {
+      width: 'narrow',
+    },
+  ),
   v('cards.agenda', 'cards', 'agenda', 'Agenda', 'Cards by date, each day a heading.'),
   // Slides: a livedocuments deck.
   v(

@@ -1,6 +1,7 @@
 // The stand-in content of the Diagrams, Cards, Slides and Infographics tiles (docs/specs/030-site/section-library.md
 // "Connected"): a diagram's tabs, a menu plan's cards, a launch deck and a year in numbers, drawn as their apps would,
 // so each Show reads as it will. Never saved and never published.
+import type { SectionSource } from '@livesites/design/site';
 import type {
   ConnectedCards,
   ConnectedDeck,
@@ -253,6 +254,16 @@ export const SAMPLE_CARDS: ConnectedCards = {
   kind: 'cards',
   name: 'Spring Menu',
   version: 'sample',
+  total: DISHES.length,
+  slots: {
+    title: 'title',
+    subtitle: 'f-stock',
+    price: 'f-price',
+    badge: 'labels',
+    picture: 'f-photo',
+    date: 'due',
+    body: 'description',
+  },
   columns: COLUMNS,
   fields: [
     { id: 'title', label: 'Title', kind: 'text' },
@@ -280,3 +291,12 @@ export const SAMPLE_CARDS: ConnectedCards = {
     },
   })),
 };
+
+/** The sample plan as a tile's link asks for it: read as liveplanner's own reader would order and cut it. */
+export function sampleCards(source: SectionSource | undefined): ConnectedCards {
+  if (source?.kind !== 'cards') return SAMPLE_CARDS;
+  const day = (c: ConnectedCards['cards'][number]) => String(c.values.due ?? '');
+  const open = SAMPLE_CARDS.cards.filter((c) => !source.hideDone || !c.done);
+  const list = source.sort === 'date' ? open.sort((a, b) => day(a).localeCompare(day(b))) : open;
+  return { ...SAMPLE_CARDS, cards: source.count ? list.slice(0, source.count) : list };
+}

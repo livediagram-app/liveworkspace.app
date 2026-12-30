@@ -11,7 +11,7 @@ Code: `apps/live/components/site/connected/`.
 | `SourceList.tsx`          | The listbox of items with each app's logo, skeleton rows, empty and error states                                                                                               |
 | `ShowOptions.tsx`         | Each kind's choices (shared by the sheet and From)                                                                                                                             |
 | `DiagramOptions.tsx`      | A diagram's tabs as checkboxes: one for a one-tab Show, up to 12 for Gallery and Tabs                                                                                          |
-| `CardsOptions.tsx`        | Which Cards (board, column, type, Hide Done Cards, sort, how many) and Fields (each slot's select)                                                                             |
+| `CardsOptions.tsx`        | Show From (a board or a sheet), Which Cards or Which Rows, and Fields (each slot's select, Missing)                                                                            |
 | `ConnectedPreview.tsx`    | The section drawn in the site's theme in a shadow root at the sheet's width                                                                                                    |
 | `ConnectedFrom.tsx`       | The Design panel's From: the source, Live, the choices, Edit in, Refresh, Change Source, Disconnect                                                                            |
 | `connect-draft.ts`        | The sheet's draft (the picked item and its choices) and the link it makes                                                                                                      |
@@ -26,8 +26,11 @@ Code: `apps/live/components/site/connected/`.
   (`setSiteEditor({ panel: 'connect', connectFor: sectionId })`).
 - The sheet asks `connectedApi.diagramTabs` once a diagram is picked (its tabs, the first ticked) and
   `connectedApi.planCards` once a plan is picked for Cards (its boards, types and fields), kept in the draft as a
-  form's choices are. A slot's select lists Automatic (naming the field it picks), None, then the fields its slot
-  takes; a change writes `slots` at once and reads nothing again (slots, sort and count are drawn).
+  form's choices are. When they land, `pinnedSlots` fills the Show's slots with their
+  suggestions; a later Show change (`cardsPatch`) keeps them and adds its new slots as `''`. So the link holds ids from the start and the
+  source is read once. A slot's select lists None, then the fields its slot takes; a chosen field that is gone is a
+  selected **Missing** option with its line under it. A source change also reads again: `drawnState(source, state)` in the store
+  keeps the item's last content on the canvas and in the preview until the new read lands.
 - `renderEditorPage(site, pageId, connected)`: connected sections' cache entries also key on their content object, so
   a read redraws only their sections.
 - What a connected section read carries no `data-node`, so a double press there types into nothing; its heading

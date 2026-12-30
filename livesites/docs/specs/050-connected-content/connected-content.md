@@ -2,19 +2,19 @@
 
 A **connected section** shows work from another liveworkspace app, read from that app at the time it is shown: in the
 editor, as the person editing can read it; on the published site, as it was when the site was last published. The
-site never holds a second copy to edit. Six kinds, the Section Library's **Connected** group
+site never holds a second copy to edit. Eight kinds, the Section Library's **Connected** group
 ([The Section Library](../030-site/section-library.md)):
 
-| Kind             | From                                | Shows on the site                                                                     |
-| ---------------- | ----------------------------------- | ------------------------------------------------------------------------------------- |
-| **Articles**     | livedocuments articles              | A blog or news list, and a page per article under a route (`/journal/<slug>`), a feed |
-| **Docs**         | a liveknowledge knowledgebase       | `/docs/...` pages with the page tree as side navigation, search and Previous and Next |
-| **Forms**        | a liveplanner plan's published form | The form's questions as the site's own form; answers land where the form sends them   |
-| **Designs**      | a livedesign design's pages         | A gallery or a showcase of the chosen pages as pictures                               |
-| **Diagrams**     | a livediagram diagram's tabs        | One tab drawn crisp, framed, beside words, zoomable, or several as a gallery or tabs  |
-| **Cards**        | a liveplanner plan's cards          | A menu, a stock list, a table, a board, reminders or an agenda, its fields mapped     |
-| **Slides**       | a livedocuments slide deck          | A slideshow with arrows and dots, a filmstrip, a grid, a featured slide with notes    |
-| **Infographics** | a livedocuments infographic         | Full width, framed, beside words, a tall scroll panel, a gallery or a lightbox        |
+| Kind             | From                                | Shows on the site                                                                      |
+| ---------------- | ----------------------------------- | -------------------------------------------------------------------------------------- |
+| **Articles**     | livedocuments articles              | A blog or news list, and a page per article under a route (`/journal/<slug>`), a feed  |
+| **Docs**         | a liveknowledge knowledgebase       | `/docs/...` pages with the page tree as side navigation, search and Previous and Next  |
+| **Forms**        | a liveplanner plan's published form | The form's questions as the site's own form; answers land where the form sends them    |
+| **Designs**      | a livedesign design's pages         | A gallery or a showcase of the chosen pages as pictures                                |
+| **Diagrams**     | a livediagram diagram's tabs        | One tab drawn crisp, framed, beside words, zoomable, or several as a gallery or tabs   |
+| **Cards**        | a liveplanner plan's cards or sheet | A menu, a team, events, a stock list, a table, a board or an agenda, its fields mapped |
+| **Slides**       | a livedocuments slide deck          | A slideshow with arrows and dots, a filmstrip, a grid, a featured slide with notes     |
+| **Infographics** | a livedocuments infographic         | Full width, framed, beside words, a tall scroll panel, a gallery or a lightbox         |
 
 Diagrams and Cards were asked for by Thomas on 2026-12-29: "Connected needs to offer me things like Diagram category
 and sections, allowing me to select a diagram file and tab and render it nicely in different ways. Cards - from a
@@ -25,14 +25,14 @@ connected categories btw".
 ## Names
 
 - The **source** is the item a section reads: an article document, a folder of them, a knowledgebase, a plan's form,
-  a site, a diagram's tabs, a plan's cards. Its app is the **source app**.
+  a site, a diagram's tabs, a plan's cards or one of its sheets. Its app is the **source app**.
 - The **link** is what the section keeps (`SiteSection.source`, [The site model](../030-site/site-model.md)): the
   source app, the item, its name when connected, and how it shows. Nothing in it is secret except as the source
   already makes it public (a form's public code), and it opens nothing by itself.
 - The **content** is what a read of the source answers, already shaped for display (`ConnectedContent`): an
   article's title, date, author, cover, reading time and body; a knowledgebase's page tree and pages; a form's
-  questions; a site's pages as pictures; a diagram's tabs as pictures; a plan's cards with the values of the fields
-  the section maps, already written as words. It holds only what the site draws.
+  questions; a site's pages as pictures; a diagram's tabs as pictures; a plan's cards or a sheet's rows with the
+  values of the fields the section maps and no others, already written as words. It holds only what the site draws.
 - A **post** is an article's own page on the site; a **docs page** is a knowledgebase page's.
 
 ## Reading a source
@@ -43,15 +43,18 @@ Every read is the reading person's own: the same rule as live embeds and sheet s
 - livesites's api asks the index for the person's grant on the item (`POST /api/index/items/:id/grant`, with the
   person's own token) and reads the item from its app with that grant (`X-Index-Grant`), through the app's existing
   reads: a document's tab, a knowledgebase's tabs, a plan's form link and its public form, a site's page as SVG, a
-  diagram's tabs and each tab as SVG (livediagram's `render.svg`), a plan's outline and its cards.
-  No new door is added to any app, and no key of another app is held.
+  diagram's tabs and each tab as SVG (livediagram's `render.svg`), a plan's outline and its cards. A plan's sheets are
+  read through two reads of liveplanner's own (its api.md "Sheet rows for a site"), because a sheet's cells are
+  formulas only liveplanner can work out, and so that only the mapped columns ever leave the plan. No key of another
+  app is held.
 - A person who cannot open the item gets nothing: the index refuses the grant, and the section says "You can't open
-  this article any more" with **Open in livedocuments**.
+  this article" with **Open in livedocuments**. It never says "any more": nothing here knows whether they once could.
 - Only a signed-in person reads sources: a guest, a link visitor and an API token are refused (`401`, "Sign in to
   connect content"). Connecting is an Editor's; drawing a connected section on the canvas reads as whoever is
   looking, and someone who cannot read the source sees its last name and "Connected to Changelog" in place of its
   content.
-- Reads are bounded: 60 articles a section, 200 knowledgebase pages, 12 design pages, 12 diagram tabs, 100 cards,
+- Reads are bounded: 60 articles a section, 200 knowledgebase pages, 12 design pages, 12 diagram tabs, 100 cards or
+  sheet rows ("How much is read" below),
   40 slides, 12 infographic pages,
   64 questions, each body cut at 200 KB; a read that takes longer than 15 seconds fails with "livedocuments didn't answer. Try again."
 - The reader names no product: it is `@liveworkspace/connected-content`, which any app may use to show another app's
@@ -90,11 +93,16 @@ connected section's **Change Source**.
     the diagram's tabs as a list of checkboxes in the diagram's order, the first ticked. A Show of one tab (Full
     Width, Framed, Split, Zoomable) keeps one tick, a tick moving it; Gallery and Tabs take up to 12, in the order
     ticked. Diagrams "Diagrams" below.
-  - **Cards**: Show (**Grid**, **List**, **Menu**, **Table**, **Board**, **Reminders**, **Agenda**), then **Which
-    Cards**: the board (Every Board, or one of the plan's boards), the column (Every Column, or one of that board's),
-    the card type (Every Type, or one), **Hide Done Cards**, the sort (**Board Order**, **Title**, **Date**,
-    **Newest**, **Recently Changed**) and how many (6, 12, 24, 48, All). Then **Fields**: each of the Show's slots
-    with the card field it shows ("Cards" below).
+  - **Cards**: **Show From** (Every Board, one of the plan's boards, or one of its sheets, in two groups), then Show
+    (**Grid**, **List**, **Menu**, **Table**, **Board**, **Reminders**, **Agenda**; a sheet has no Reminders, as a row
+    is never done).
+    - From cards, **Which Cards**: the column (Every Column, or one of that board's), the card type (Every Type, or
+      one), **Hide Done Cards**, the sort (**Board Order**, **Title**, **Date**, **Newest**, **Recently Changed**) and
+      how many (6, 12, 24, 48, All).
+    - From a sheet, **Which Rows**: **Group By** (a column, or None; for Menu and Board, which draw groups), **Only Rows
+      Where** (Every Row, or a column) with **Is** (the words its cell holds), the sort (**Sheet Order**, or a column)
+      with **Reverse Order**, and how many.
+    - Then **Fields**: each of the Show's slots with the card field or sheet column it shows ("Field mapping" below).
   - **Slides**: Show (**Slideshow**, **Filmstrip**, **Grid**, **Featured**, **Stack**, **Split**); Featured also
     the slide it features (the first by default).
   - **Infographics**: Show (**Full Width**, **Framed**, **Split**, **Scroll Panel**, **Gallery**, **Lightbox**).
@@ -352,43 +360,107 @@ name.
   - **How many**: 6, 12, 24, 48 or All (up to 100).
 - **Columns**: the board's columns in its order (with Every Board, the plan's statuses in order); Menu, Board and
   Reminders group by them, and a group with no cards is left out.
-- **Field mapping**: each Show draws **slots**, and each slot shows one card field:
 
-  | Slot     | Takes these fields                                              | Automatic picks                                                 |
-  | -------- | --------------------------------------------------------------- | --------------------------------------------------------------- |
-  | Title    | Title, Text                                                     | Title                                                           |
-  | Subtitle | Text, Number, Currency, Percent, Rating, Choice, Labels, Status | The first Number or Text field no other slot uses ("Stock: 12") |
-  | Price    | Currency, Number                                                | The first Currency field, else a Number named like a price      |
-  | Picture  | Image, Attachments                                              | The first Image field, else the card's cover attachment         |
-  | Badge    | Choice, Multiple Choice, Labels, Priority, Status, Checkbox     | The first Choice field, else Labels                             |
-  | Date     | Due, Start, Date, Date and Time, Created At, Last Edited At     | Due, else the first Date field                                  |
-  | Body     | Description, Long Text, Text                                    | Description                                                     |
-  - Each slot is **Automatic** (the pick above, among the fields the plan has), **None**, or one field by name. The
-    sheet and the Design panel list the chosen Show's slots under **Fields**, each a select; a change draws at once.
-    A slot whose field is gone draws as Automatic.
-  - Which slots each Show draws: Grid all seven; List Title, Subtitle, Price, Picture, Date and Body; Menu Title,
-    Price, Badge and Body; Table Title, Subtitle, Price, Badge and Date; Board Title, Badge, Date and Picture;
-    Reminders Title, Badge and Date; Agenda Title, Subtitle, Badge, Date and Body.
-  - People fields (Assignee, Created By, any Person field), email, phone, comments, votes, links to other cards and
-    worked-out fields are never offered: a site never shows who a card is on.
-  - Values are written for the site by the reader: a Currency in its own currency (`£8.50`), a Number with its
-    field's name in a Subtitle ("Stock: 12"), a Choice or Label as itself, several joined by commas ("Vegan, Gluten
-    Free"; a Badge shows the first), a Priority by its name ("High"), a Status by its column's name, a Checkbox's
-    Badge its field's name when ticked, a date as the site writes dates (`15 December 2026`). A Body is the field's
-    plain text, cut at 400 characters.
-  - Thomas's example: a menu plan whose columns are Starters, Mains and Desserts, each card a dish with a Price
-    (Currency), a Picture (Image) and Dietary (Labels). Menu draws it with no mapping changed: the dish, a dotted
-    leader to its price, its description under it, grouped by course. A stock list (Quantity a Number) reads
-    "Quantity: 12" as its Subtitle in a Grid or a Table the same way.
+### Sheet rows
+
+- **The table**: a sheet's first row with anything in it names the columns; each row under it with anything in it is an
+  item. A column with no name is "Column C". Values are what the sheet shows: a formula's result, written in its cell's
+  format (`£8.50`). A cell with an error is empty.
+- **Hidden stays hidden**: a row or column someone hid, and a row the sheet's filter hides, is never offered or read.
+- **What a column holds** is worked out from its cells: whichever of these most of its filled cells are, Number,
+  Currency (a number in a currency format), Date, Checkbox, Link (web addresses), Picture (web addresses of pictures:
+  they end in a picture's file type, or the column's name says photo, picture or image), else Text. A cell of a Date,
+  Link, Picture or Checkbox column that isn't one is empty.
+- **Emails never leave**: a column where half or more of the filled cells are email addresses is not offered, and a
+  cell that is an email address is empty in any other column.
+- **Group By**: the rows' values of one column, in the order each first appears (Starters, Mains); a row with none goes
+  last, under Other. **Only Rows Where**: rows whose cell reads the same as the words typed, case and spaces at the ends
+  aside. **Sort**: by one column, numbers and dates by value and words A to Z, empty cells last either way round.
+- A **Picture** is only a web address (`https`), never one of the platform's own picture addresses: a cell's words can't
+  open a picture its writer couldn't. At publish it is fetched and kept as the site's own picture is; in the editor it is
+  drawn from its address.
+
+### Field mapping
+
+Each Show draws **slots**, and each slot shows one card field or sheet column:
+
+| Slot     | Takes these fields                                                | Suggested                                                                        |
+| -------- | ----------------------------------------------------------------- | -------------------------------------------------------------------------------- |
+| Title    | Title, Text                                                       | Title, else the first Text field                                                 |
+| Subtitle | Text, Number, Currency, Percent, Rating, Choice, Labels, Status   | A Text named like one (Subtitle, Tagline, Role, Position, Job Title)             |
+| Price    | Currency, Number, Text                                            | A Currency, Number or Text named like a price (Price, Fee, £)                    |
+| Picture  | Image, Attachments                                                | The first Image field, else the card's cover attachment                          |
+| Badge    | Choice, Multiple Choice, Labels, Priority, Status, Checkbox, Text | The first Choice field, else Labels                                              |
+| Date     | Due, Start, Date, Date and Time, Created At, Last Edited At       | Due, else the first Date field                                                   |
+| Body     | Description, Long Text, Text                                      | Description, else a Long Text or Text named like one (Description, Details, Bio) |
+| Link     | Link                                                              | The first Link field                                                             |
+
+- **What is suggested is published, so only a clear fit is suggested**: the right type, and for a Price, Subtitle or
+  Body a name that says so. A field whose name says it is the business's own (Cost, Cost Price, Wholesale, Supplier,
+  Margin, Salary, Internal, Private and the like) is never suggested for any part but the Title. Everything else starts
+  as **None**.
+- **Another Show never publishes a field that wasn't shown.** Changing the Show (in the panel, or by Swap Layout or
+  Shuffle) keeps the parts it shares and starts the parts only the new Show draws as None, until someone chooses.
+- **The choice is the person's, and it is kept.** Picking a source fills each slot with the suggestion, and Connect
+  writes the **ids** of the fields and columns chosen, never their names. Renaming a field or moving a column changes
+  nothing. A field added to the plan later is never shown until someone chooses it.
+- **A field that is gone leaves its part empty.** When a chosen field or column was deleted, hidden, or no longer holds
+  something the slot can draw, the slot draws nothing, on the canvas and on the site, and never another field in its
+  place. Its select in Fields reads **Missing**, with "This field was deleted or changed, so this part is empty. Choose
+  another." under it, and the Publish sheet warns, naming the part and the page; the warning never stops the publish. A
+  sort, filter or Group By column that is gone does the same: a sort or group is left off; a filter whose column is
+  gone shows **no rows**, since showing every row could publish what it kept back.
+- A link never mapped (one an agent wrote with no Title chosen) uses the suggestions, and the selects show which. Once
+  a link holds a Title, a field or None, it is mapped: a slot it doesn't name draws nothing.
+- Which slots each Show draws: Grid all eight; List all but Badge; Menu Title, Price, Badge, Body and Link; Table Title,
+  Subtitle, Price, Badge, Date and Link; Board Title, Badge, Date and Picture; Reminders Title, Badge and Date; Agenda
+  Title, Subtitle, Badge, Date, Body and Link.
+- **Link** makes the item's title a link to its web address (`http` or `https` only).
+- People fields (Assignee, Created By, any Person field), email, phone, comments, votes, links to other cards and
+  worked-out fields are never offered: a site never shows who a card is on.
+- Values are written for the site by the reader: a Currency in its own currency (`£8.50`), a Number with its
+  field's name in a Subtitle ("Stock: 12"), a Choice or Label as itself, several joined by commas ("Vegan, Gluten
+  Free"; a Badge shows the first), a Priority by its name ("High"), a Status by its column's name, a Checkbox's
+  Badge its field's name when ticked, a date as the site writes dates (`15 December 2026`). A Body is the field's
+  plain text, cut at 400 characters.
+- Thomas's example: a menu plan whose columns are Starters, Mains and Desserts, each card a dish with a Price
+  (Currency), a Picture (Image) and Dietary (Labels). Menu draws it with nothing changed: the dish, a dotted
+  leader to its price, its description under it, grouped by course. The same menu in a sheet (Dish, Course, Price,
+  Description) draws the same with Group By Course.
+
+### Only the mapped fields leave the plan
+
+A published site is public, and a site's other editors may not be able to open the plan, so a read holds the least it can:
+
+- A read's answer has the names and values of the fields its Show's slots draw, and of **no other**: not in the answer
+  the editor gets, not in what a publish builds from, and not among the pictures it copies. A Show that draws no picture
+  reads none.
+- The columns' names and each card's column are there only for a Show that groups by them (Menu, Board, Reminders), and
+  whether a card is done only for Reminders.
+- The field a section sorts, filters or groups by is used inside the read and left out of its answer, unless a slot shows
+  it too (a group's name is shown, so it is there).
+- The list of fields to choose from (`plan-cards`, `sheet-columns`) names fields and never a value.
+
+### How much is read
+
+- A section shows at most **100** cards or rows. When more match, Connect Content and the Design panel say so under How
+  Many: "Showing the first 100 of 140. A section shows up to 100." With a smaller How Many it says "Showing 12 of 140."
+- Cards are read from the plan in pages of 500, each card cut to the fields asked for, up to the plan's own limit of
+  5,000, so the order and the filter are always right. A sheet's rows are filtered, sorted and cut to the section's
+  count by liveplanner before they are sent.
+- A mapping, sort or filter change reads again. What was drawn stays in place until the new read lands.
+
+### How it draws
 
 - **Read-only**: a card's done state, its tick and its badge are drawn, never changed; the site writes nothing back.
-  A card is not a link (there is no page per card yet).
+  A card's title is a link only when its Link slot shows one (there is no page per card yet).
 - **Reminders** is drawn like liveplanner's Rows layout and its reminders board (liveplanner's board-layouts.md
   "Rows"): a folding section per column (`<details>`, open, its name and count), each card a row with a round tick
   (filled, with a check, for a card in a done column), its title (struck through and muted when done), its Badge,
   and its Date at the row's end, muted. No script.
 - **Pictures**: a card's picture is drawn as an article's cover is: fetched through `/api/connected/picture` in the
-  editor with the person's grant, and served at publish from the site's own pictures.
+  editor with the person's grant, and served at publish from the site's own pictures. A sheet row's is its web address in
+  the editor, and the site's own copy once published.
 
 ## Slides
 
@@ -424,8 +496,17 @@ name.
 - A publish reads every connected source again, as the person publishing, and builds with what it reads: the
   published site always shows the source as it was at that publish. The api reads; the build only draws
   (blueprint reads-and-publish.md).
-- A source that can't be read stops the publish with the section's page and words ("The Journal section on
-  /journal couldn't read Changelog. Open it, or disconnect the section."), and nothing goes live.
+- **The publisher's own access is checked each time**, with a new grant, when connecting and again at every publish. Any
+  access that opens the item is enough, a Viewer's included. Someone who has lost it, or a plan that was deleted, is in
+  the Trash or is archived, stops the publish as below, whoever connected the section.
+- A source that can't be read stops the publish with the section's page and words ("The Articles section on
+  /journal couldn't read Changelog. Open it, or disconnect the section."), and nothing goes live. Sections of one kind
+  that share a source and a reason are said **once**: "7 Cards sections on the home page couldn't read Kanban. This plan
+  is in the Trash. Open it, or disconnect the sections.", and on several pages, "3 Cards sections, 2 on the home page
+  and 1 on /team, couldn't read Kanban.", with a **Show Me** for each page.
+- **A visitor never learns the name of an empty source.** A published section with nothing in it says "Nothing to show
+  yet."; the editor names the source and what it lacks ("Kanban has no rows to show."). A Table's and a Carousel's names
+  for a screen reader are "Table" and "Articles", never the plan's or the folder's.
 - A change in a source reaches the site only when the site is published: the site's owner chooses when their site
   changes. The editor makes a waiting change plain, by comparing what it reads now with the version each section's
   source had in the live build (`PublishStatus.connected`, by section id); a source not read yet is not known to have
@@ -476,5 +557,7 @@ them only.
   renderer; the post leaves it out.
 - **Tags**: livedocuments articles carry none, so the list filters by folder only.
 - **Republish when the source changes**: a publish takes the current content; changes are counted, not pushed.
+- **Reading a sheet's rows as a filter's choices**: Is takes typed words; a list of a column's values would send values
+  of a column the section doesn't map.
 - **Sheets as data** (a chart's numbers from a liveplanner sheet, the approved desktop's Data tab "Bars From"): live
   data for site sections is a later step.

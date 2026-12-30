@@ -66,7 +66,7 @@ function Linked({
   // A diagram's tab names and a plan's boards, for their choices here; what the link shows stays.
   const ownerId = useConnectedOwner();
   const listsFor = source.kind === 'diagram' || source.kind === 'cards' ? source.itemId : null;
-  useConnectChoices(
+  const { state: choices, retry } = useConnectChoices(
     source.kind,
     ownerId,
     listsFor,
@@ -128,13 +128,23 @@ function Linked({
       ) : null}
       {kind === 'docs' ? null : (
         <div className="mb-3">
-          <ShowOptions
-            kind={kind}
-            draft={draft}
-            onChange={change}
-            routeProblem={routeProblem}
-            state={state}
-          />
+          {kind === 'cards' && typeof choices === 'object' && !failed ? (
+            <p className="text-xs text-amber-800 dark:text-amber-200">
+              {choices.error}{' '}
+              <button type="button" onClick={retry} className={LINK}>
+                Try Again
+              </button>
+            </p>
+          ) : kind === 'cards' && typeof choices === 'object' ? null : (
+            <ShowOptions
+              kind={kind}
+              draft={draft}
+              onChange={change}
+              routeProblem={routeProblem}
+              loadingChoices={kind === 'cards' && choices === 'loading'}
+              state={state}
+            />
+          )}
         </div>
       )}
       <div className="flex flex-wrap gap-x-4 gap-y-2">

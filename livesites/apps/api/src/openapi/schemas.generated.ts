@@ -6135,10 +6135,17 @@ export const COMPONENT_SCHEMAS: ComponentSchemas = {
             "description": "How many to draw; 0 draws every one read (up to 100).",
             "type": "number"
           },
+          "groupBy": {
+            "description": "The column whose values group the rows (Menu and Board).",
+            "type": "string"
+          },
           "hideDone": {
             "const": true,
             "description": "Leaves out cards in a done column.",
             "type": "boolean"
+          },
+          "is": {
+            "type": "string"
           },
           "itemId": {
             "type": "string"
@@ -6150,12 +6157,20 @@ export const COMPONENT_SCHEMAS: ComponentSchemas = {
           "name": {
             "type": "string"
           },
+          "reverse": {
+            "const": true,
+            "type": "boolean"
+          },
+          "sheet": {
+            "description": "One of the plan's sheets: its rows are the cards, and the five settings after it are used in place of the five above.",
+            "type": "string"
+          },
           "show": {
             "$ref": "#/components/schemas/CardsShow"
           },
           "slots": {
             "additionalProperties": false,
-            "description": "Each slot's field id, '' for None; a slot left out is Automatic.",
+            "description": "Each slot's field or column id, '' for None; a slot left out takes the suggestion.",
             "properties": {
               "badge": {
                 "type": "string"
@@ -6164,6 +6179,9 @@ export const COMPONENT_SCHEMAS: ComponentSchemas = {
                 "type": "string"
               },
               "date": {
+                "type": "string"
+              },
+              "link": {
                 "type": "string"
               },
               "picture": {
@@ -6184,8 +6202,16 @@ export const COMPONENT_SCHEMAS: ComponentSchemas = {
           "sort": {
             "$ref": "#/components/schemas/CardsSort"
           },
+          "sortBy": {
+            "description": "The column the rows are sorted by; absent: the sheet's own order.",
+            "type": "string"
+          },
           "type": {
             "description": "One card type's cards; absent: every type's.",
+            "type": "string"
+          },
+          "where": {
+            "description": "Only the rows whose `where` column reads `is`.",
             "type": "string"
           }
         },

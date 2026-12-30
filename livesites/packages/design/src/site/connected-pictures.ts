@@ -11,7 +11,7 @@ import type {
   ConnectedSlide,
 } from '@liveworkspace/connected-content';
 import type { ConnectedCtx } from './connected-html';
-import { connectedSrc, noticeHtml } from './connected-html';
+import { connectedSrc, emptyHtml } from './connected-html';
 import { escapeHtml } from './render-html';
 import type { SectionSource } from './types';
 
@@ -95,7 +95,7 @@ export function diagramHtml(
   const byId = new Map(content.tabs.map((t) => [t.id, t] as const));
   const chosen = source.tabs.map((id) => byId.get(id)).filter((t): t is ConnectedPicture => !!t);
   const tabs = chosen.length ? chosen : content.tabs;
-  if (!tabs.length) return noticeHtml('This diagram has no tabs to show.');
+  if (!tabs.length) return emptyHtml('This diagram has no tabs to show.', ctx);
   const alt = (p: ConnectedPicture) => `${p.name}, a diagram`;
   const first = tabs[0]!;
   switch (source.show) {
@@ -164,7 +164,7 @@ const notesHtml = (notes: string) =>
 
 export function deckHtml(source: Src<'deck'>, content: ConnectedDeck, ctx: ConnectedCtx): string {
   const slides = content.slides;
-  if (!slides.length) return noticeHtml(`${source.name || 'This deck'} has no slides to show.`);
+  if (!slides.length) return emptyHtml(`${source.name || 'This deck'} has no slides to show.`, ctx);
   const n = slides.length;
   const named = (s: ConnectedSlide, i: number) => s.name || `Slide ${i + 1}`;
   switch (source.show) {
@@ -231,7 +231,7 @@ export function infographicHtml(
 ): string {
   const pages = content.pages;
   if (!pages.length)
-    return noticeHtml(`${source.name || 'This infographic'} has no pages to show.`);
+    return emptyHtml(`${source.name || 'This infographic'} has no pages to show.`, ctx);
   const docName = content.name || source.name;
   const alt = (p: ConnectedPicture) => p.name || docName || 'Infographic';
   const first = pages[0]!;

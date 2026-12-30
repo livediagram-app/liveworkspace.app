@@ -10,7 +10,11 @@ import {
   type SectionSource,
   type Site,
 } from '@livesites/design/site';
-import type { ConnectedContent, SourceRef } from '@liveworkspace/connected-content';
+import {
+  CARD_SLOTS,
+  type ConnectedContent,
+  type SourceRef,
+} from '@liveworkspace/connected-content';
 import { connectedApi, connectedPictureUrl, ConnectedError } from '@/lib/api/connected';
 
 /** How long a read is fresh when the tab comes back into view. */
@@ -46,17 +50,11 @@ export function sourceRef(source: SectionSource): SourceRef & { name: string } {
       };
     case 'diagram':
       return { kind: 'diagram', itemId: source.itemId, tabs: source.tabs, name: source.name };
-    // Which cards alone: the sort, the count and the slots are drawn, so changing them reads nothing again.
-    case 'cards':
-      return {
-        kind: 'cards',
-        itemId: source.itemId,
-        ...(source.board ? { board: source.board } : {}),
-        ...(source.column ? { column: source.column } : {}),
-        ...(source.type ? { type: source.type } : {}),
-        ...(source.hideDone ? { hideDone: true } : {}),
-        name: source.name,
-      };
+    // The whole link: the read holds only what the section draws, so every choice is part of it, as at a publish.
+    case 'cards': {
+      const { app: _app, ...ref } = source;
+      return ref;
+    }
     // A deck's notes are read only for Featured, the one Show that draws them.
     case 'deck':
       return {
@@ -84,7 +82,28 @@ export function sourceKey(source: SectionSource | SourceRef): string {
     case 'diagram':
       return `diagram:${source.itemId}:${source.tabs.join(',')}`;
     case 'cards':
-      return `cards:${source.itemId}:${source.board ?? ''}:${source.column ?? ''}:${source.type ?? ''}:${source.hideDone ? 'open' : 'all'}`;
+      return `cards:${JSON.stringify([
+        source.itemId,
+        source.show ?? 'grid',
+        source.count ?? 0,
+        ...(source.sheet
+          ? [
+              source.sheet,
+              source.groupBy ?? '',
+              source.where ?? '',
+              source.is ?? '',
+              source.sortBy ?? '',
+              !!source.reverse,
+            ]
+          : [
+              source.board ?? '',
+              source.column ?? '',
+              source.type ?? '',
+              !!source.hideDone,
+              source.sort ?? 'board',
+            ]),
+        ...CARD_SLOTS.map((slot) => source.slots?.[slot] ?? null),
+      ])}`;
     case 'deck': {
       const featured =
         'featured' in source ? source.featured : 'show' in source && source.show === 'featured';
@@ -98,6 +117,22 @@ export function sourceKey(source: SectionSource | SourceRef): string {
 type Entry = { state: ConnectedState; at: number; run: number };
 
 const entries = new Map<string, Entry>();
+/** Each plan's or sheet's last content, by what it was read from: a Cards section reads again at each choice, and
+ *  draws this until the new read lands rather than blinking to a skeleton. */
+const lasts = new Map<string, ConnectedContent>();
+const lastKey = (source: SectionSource): string | null =>
+  source.kind === 'cards' ? `${source.itemId}:${source.sheet ?? ''}` : null;
+const landed = (source: SectionSource, content: ConnectedContent) => {
+  const key = lastKey(source);
+  if (key) lasts.set(key, content);
+};
+
+/** What to draw for a source: its read, or while a Cards section's is on its way, the last from the same place. */
+export function drawnState(source: SectionSource, state: ConnectedState): ConnectedState {
+  const key = state === 'loading' ? lastKey(source) : null;
+  return (key && lasts.get(key)) || state;
+}
+
 const listeners = new Set<() => void>();
 let version = 0;
 let owner: string | null = null;
@@ -202,6 +237,7 @@ function read(key: string, source: SectionSource): void {
       (content) => {
         if (entries.get(key)?.run !== run) return;
         entries.set(key, { state: content, at: Date.now(), run });
+        landed(source, content);
         emit();
       },
       (err: unknown) => {
@@ -219,6 +255,7 @@ export function setConnectedOwner(ownerId: string | null): void {
   if (owner === ownerId) return;
   owner = ownerId;
   entries.clear();
+  lasts.clear();
   emit();
 }
 
@@ -283,7 +320,8 @@ function readsFor(sections: Site['sections'] | undefined): ConnectedReadsMap {
     return readsCache.map;
   const map: Record<string, ConnectedState> = {};
   for (const s of sections)
-    if (isConnected(s)) map[s.id] = entries.get(sourceKey(s.source))?.state ?? 'loading';
+    if (isConnected(s))
+      map[s.id] = drawnState(s.source, entries.get(sourceKey(s.source))?.state ?? 'loading');
   readsCache = { sections, version, map };
   return map;
 }
@@ -309,6 +347,7 @@ export function useConnectedRevisit(site: Site | null): void {
 /** Test seam. */
 export function resetConnectedForTests(): void {
   entries.clear();
+  lasts.clear();
   owner = null;
   emit();
 }
