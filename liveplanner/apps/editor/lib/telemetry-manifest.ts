@@ -230,6 +230,8 @@ export const EMITTED_EVENT_PAIRS: readonly string[] = [
   'UI·Copied',
   // Send to Plan's card made (liveworkspace/docs/specs/004-index/send-to-plan.md "Telemetry").
   'UI·Created',
+  // Delete Meeting (liveworkspace/docs/specs/004-index/item-calls.md "Deleting a meeting").
+  'UI·Deleted',
   'UI·Ended',
   'UI·Moved',
   'UI·Opened',
