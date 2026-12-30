@@ -3,12 +3,16 @@
 import { useEffect, useState, useSyncExternalStore } from 'react';
 import { prefersReducedMotion } from '@liveworkspace/workbench/lib/motion-preference';
 import { curtainFadeMs, sceneReady } from '@/lib/real-3d/scene-ready';
+import { useMeetingShown } from '@/lib/meeting/meeting-store';
 import { sceneDrawOff } from '@/lib/real-3d/scene-draw-switch';
 import { DocumentLoading } from './DocumentLoading';
 
 // The opening screen over the editor on a first load (docs/specs/008-canvas/3d-engine.md "First load"): up while the
 // document loads, and kept up once the editor mounts under it until the Space's first whole frame is ready
-// (lib/real-3d/scene-ready.ts), then crossfaded out once (at once under reduced motion). The editor page keeps this
+// (lib/real-3d/scene-ready.ts), then crossfaded out once (at once under reduced motion). A tab that opens as a Meeting
+// shows its Meeting view, not the Space, so the screen goes as soon as that is drawn, the room still being built under
+// it; Go to Space before the room is ready brings the screen back until it is (docs/specs/012-collaboration/
+// meetings.md "The room behind it"). The editor page keeps this
 // one element mounted across the document arriving, so the screen never remounts as the editor comes in under it.
 
 type Phase = 'up' | 'fading' | 'gone';
@@ -24,7 +28,8 @@ export function FirstLoadCurtain({ loading }: { loading: boolean }) {
   useEffect(() => {
     if (!loading) sceneReady.arm(sceneDrawOff());
   }, [loading]);
-  const up = loading || state !== 'ready';
+  const meetingShown = useMeetingShown();
+  const up = loading || (state !== 'ready' && !meetingShown);
   const [phase, setPhase] = useState<Phase>(up ? 'up' : 'gone');
   if (up && phase !== 'up') setPhase('up');
   // Under reduced motion it goes at once, with no fade.

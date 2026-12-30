@@ -11,6 +11,7 @@ import {
   MenuActionRow,
   PortalMenu,
 } from '@liveworkspace/workbench/components/primitives/PortalMenu';
+import type { TabOpensAs } from '@livehuddle/document';
 import type { CallSignal } from '@/lib/calls/call-config';
 import { useCallSelf } from '@/lib/calls/calls-store';
 import { switchToMeeting } from '@/lib/meeting/meeting-actions';
@@ -33,10 +34,13 @@ export const MEETING_SEGMENT_TEXT = {
 
 export function MeetingDockSegment({
   tabId,
+  opensAs,
   send,
   canInvite,
 }: {
   tabId: string;
+  // The tab's Opens As: a Meeting has one, whatever Room you stand in.
+  opensAs?: TabOpensAs;
   // Sends to the room; absent without one (no invites, nothing to switch to).
   send?: (signal: CallSignal) => void;
   // An Editor or a Participant.
@@ -59,7 +63,7 @@ export function MeetingDockSegment({
               label={SWITCH_TO_MEETING}
               onClick={() => {
                 close();
-                switchToMeeting(tabId, spaceZone());
+                switchToMeeting(tabId, spaceZone(), opensAs);
               }}
             />
             {canInvite ? (

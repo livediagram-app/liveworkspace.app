@@ -23,6 +23,15 @@ afterEach(() => {
 
 // docs/specs/012-collaboration/meetings.md "Switching", "Meeting groups", "Opens As".
 describe('switching', () => {
+  // Work Tracker 2073: the room behind a call is one Room, so its Meeting would have been another, with nobody in it.
+  it('goes back to the same Meeting from inside a Room on a tab that opens as one', () => {
+    startMeeting('t1');
+    const call = meetingState()?.meetingId;
+    goToSpace('t1');
+    switchToMeeting('t1', { id: 'pod', name: 'Team Pod' }, 'meeting');
+    expect(meetingState()).toEqual({ meetingId: call, kind: 'space' });
+  });
+
   it("joins a Room's Meeting inside it, the tab's on the open floor, and goes back to the Space", () => {
     switchToMeeting('t1', { id: 'r1', name: 'Board Room' });
     expect(meetingState()).toEqual({ meetingId: 'room-r1', kind: 'room', name: 'Board Room' });

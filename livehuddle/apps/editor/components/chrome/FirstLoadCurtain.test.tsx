@@ -8,6 +8,7 @@ vi.mock('@/lib/telemetry', () => ({ track: vi.fn() }));
 // then crossfades out (at once under reduced motion); the suite's scene switch lets it go at once.
 
 import * as gate from '@/lib/real-3d/scene-ready';
+import { setMeetingShown } from '@/lib/meeting/meeting-store';
 import { FirstLoadCurtain } from './FirstLoadCurtain';
 
 async function load() {
@@ -23,6 +24,7 @@ beforeEach(() => {
 });
 afterEach(() => {
   vi.useRealTimers();
+  setMeetingShown(false);
   document.documentElement.classList.remove('reduce-motion');
 });
 
@@ -45,6 +47,35 @@ describe('FirstLoadCurtain', () => {
     expect(curtain()?.getAttribute('data-first-load-curtain')).toBe('fading');
     expect((curtain() as HTMLElement).style.pointerEvents).toBe('none');
     expect((curtain() as HTMLElement).style.opacity).toBe('0');
+    act(() => {
+      vi.advanceTimersByTime(CURTAIN_FADE_MS);
+    });
+    expect(curtain()).toBeNull();
+  });
+
+  // docs/specs/012-collaboration/meetings.md "The room behind it": a Meeting never waits for the room under it.
+  it('goes as soon as the Meeting view is drawn, and comes back for a Space not ready yet', async () => {
+    const { FirstLoadCurtain, sceneReady, SCENE_SETTLE_MS, CURTAIN_FADE_MS } = await load();
+    const view = render(<FirstLoadCurtain loading />);
+    // Drawn while the document still loads (it can't be, but the load wins).
+    act(() => setMeetingShown(true));
+    expect(curtain()?.getAttribute('data-first-load-curtain')).toBe('up');
+    view.rerender(<FirstLoadCurtain loading={false} />);
+    expect(sceneReady.state).toBe('waiting');
+    expect(curtain()?.getAttribute('data-first-load-curtain')).toBe('fading');
+    act(() => {
+      vi.advanceTimersByTime(CURTAIN_FADE_MS);
+    });
+    expect(curtain()).toBeNull();
+    // Go to Space before the room is built: never a floor that fills in.
+    act(() => setMeetingShown(false));
+    expect(curtain()?.getAttribute('data-first-load-curtain')).toBe('up');
+    act(() => {
+      sceneReady.stage('code');
+      sceneReady.stage('board');
+      sceneReady.frame(true);
+      vi.advanceTimersByTime(SCENE_SETTLE_MS);
+    });
     act(() => {
       vi.advanceTimersByTime(CURTAIN_FADE_MS);
     });

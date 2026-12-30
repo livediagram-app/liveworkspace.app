@@ -75,6 +75,27 @@ export function setMeetingPage(ids: readonly string[]): void {
 export const onMeetingPage = (listener: () => void): (() => void) =>
   pageListeners.subscribe(listener);
 
+// The Meeting view is drawn, not only entered: what covers the Space, so the opening screen need not wait for it.
+let shown = false;
+const shownListeners = createListeners();
+
+/** The Meeting view telling it is on screen, or has gone. */
+export function setMeetingShown(next: boolean): void {
+  if (shown === next) return;
+  shown = next;
+  shownListeners.notify();
+}
+
+/** Whether the Meeting view covers the Space now. */
+export function useMeetingShown(): boolean {
+  const covers = useSyncExternalStore(
+    shownListeners.subscribe,
+    () => shown,
+    () => false,
+  );
+  return covers;
+}
+
 let zone: SpaceZone | null = null;
 
 /** Where your feet are in the Space (the canvas's call sets it as you cross a wall). */
@@ -89,6 +110,8 @@ export function resetMeeting(): void {
   holdWalk('meeting', false);
   zone = null;
   page = [];
+  shown = false;
   listeners.clear();
   pageListeners.clear();
+  shownListeners.clear();
 }

@@ -81,7 +81,12 @@ export function useTemplateFlow(opts: {
 
   // `counted: false` for the start's × (docs/specs/007-editor/start-diagramming.md "Bringing it back"): it lands the
   // Blank Space's Avatar Pad, as choosing the blank does, but a close is not a pick, so it counts no Template·Used.
-  const chooseTemplate = async (kind: TemplateKind, opts: { counted?: boolean } = {}) => {
+  // `named: false` for the room behind a Meeting (docs/specs/012-collaboration/meetings.md "The room behind it"): it is
+  // not what the Space is about, so the Space keeps its name.
+  const chooseTemplate = async (
+    kind: TemplateKind,
+    opts: { counted?: boolean; named?: boolean } = {},
+  ) => {
     // Applying a template REPLACES the tab's elements, and a start only shows on an empty tab, so a pick landing on a
     // tab with work on it (a collaborator drew first) touches nothing rather than wipe the tab.
     if ((tabs.find((t) => t.id === activeId)?.elements.length ?? 0) > 0) return;
@@ -142,7 +147,7 @@ export function useTemplateFlow(opts: {
     });
     // The first tab's template names a document still on a default name ("Untitled Flowchart",
     // docs/specs/007-editor/templates-by-mode.md "The document's name"); a name someone gave it stays.
-    if (tabs[0]?.id === activeId && isDefaultDocumentName(documentName)) {
+    if (opts.named !== false && tabs[0]?.id === activeId && isDefaultDocumentName(documentName)) {
       const named = untitledNameForTemplate(kind);
       if (named !== documentName) nameDocument(named);
     }

@@ -12,6 +12,7 @@ import { startClosedKey } from '@/components/start/start-closed-key';
 import { StartViewTransition } from '@liveworkspace/workbench/components/start/StartViewTransition';
 import { useTemplatePickMove } from '@/components/start/useTemplatePickMove';
 import { startMeeting } from '@/lib/meeting/meeting-actions';
+import { meetingRoom } from '@/lib/meeting/meeting-room';
 import { track } from '@/lib/telemetry';
 
 // The template starts (docs/specs/007-editor/start-diagramming.md) carry every template's preview: loaded the first time
@@ -97,10 +98,10 @@ export function EditorStartPanels() {
                 void ctx.chooseTemplate(kind, { counted: false });
                 track('Canvas', 'Used', 'SpaceStart');
               }}
-              // Start a Meeting (docs/specs/012-collaboration/meetings.md "Starting a Meeting"): the blank's Avatar Pad, so
-              // everyone has a spot, the tab set to open as a Meeting, and its Meeting open at once.
-              onStartMeeting={(kind) => {
-                void ctx.chooseTemplate(kind, { counted: false });
+              // Start a Meeting (docs/specs/012-collaboration/meetings.md "Starting a Meeting"): the person's room
+              // behind it, the tab set to open as a Meeting, and its Meeting open at once.
+              onStartMeeting={() => {
+                void ctx.chooseTemplate(meetingRoom(), { counted: false, named: false });
                 ctx.setTabOpensAs('meeting');
                 startMeeting(activeTab.id);
               }}
