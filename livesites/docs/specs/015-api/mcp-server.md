@@ -290,14 +290,15 @@ Its `tabs` list gives each tab in a [tab folder](../006-site/tab-folders.md#agen
 
 ### 4.3 `create_site`
 
-Create a new site. Input: `name`; `site`, the site to start from (a site template, or the business's own names and
+Create a new site. Only `name` is required. Input: `name`; `site`, the site to start from (a site template, or the business's own names and
 sections, [Sites for agents](../024-agents/site-for-agents.md)); or `tabs: [{ name?, template?, theme? }]` (one tab: a
 site has one; a call with two or more is refused before anything is written, in the words of
 [§4.3a](#43a-tools-a-site-no-longer-has)); `theme`, `finish` and the optional `markUsed` (boolean, default `true`).
 `template` is a site template's id (`bakery`, `saas`, ...) or one of the fork's template kinds
 ([§4.5](#45-list_templates)). Either makes a site, never wireframe pages: a kind makes the site template closest to
 it, a blank kind the Blank Site ([The fork's template kinds](../030-site/section-library.md#the-forks-template-kinds)),
-named after the site unless the tab is named. With neither, the site starts blank. Elements, or a `layout` for them,
+named after the site unless the tab is named. With neither (a name alone, as the one MCP's `create_item` makes a site), the site is made with one tab holding no
+pages yet, and `change_site`'s `start` begins it. Elements, or a `layout` for them,
 are refused before anything is written: `change_site` fills the site in once made. A `theme` (the site's or a tab's)
 must be one of the theme ids the description lists; an unknown one is refused by the input check
 rather than taken silently as the Default scheme. The MCP:
@@ -620,6 +621,8 @@ Publish, as [Sites for agents](../024-agents/site-for-agents.md) defines it, ove
   changes in order as one edit (`start`, `add_page`, `set_page`, `move_page`, `duplicate_page`, `remove_page`,
   `add_section`, `move_section`, `duplicate_section`, `remove_section`, `swap_section`, `fill_section`, `add_item`,
   `duplicate_item`, `remove_item`, `move_item`, `set_node`, `reset_node`, `theme`, `settings`, `connect`, `disconnect`), through `POST /api/sites/:id/tabs/:tabId/site`.
+  `add_section`'s
+  `page` is needed only on a site of several pages, and the `op`'s description says so.
   Answers `{ siteId, tabId, rev, lines, pages, checks, url }`. A refusal names the change and writes nothing.
 - **`publish_site`** (destructive: it makes the site public, or takes it down): `{ siteId, name?, unpublish? }`
   through the Publish panel's routes; answers the publish state and address.
