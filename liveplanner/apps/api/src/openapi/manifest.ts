@@ -2699,7 +2699,7 @@ export const ROUTE_MANIFEST: RouteSpec[] = [
     segment: 'trash',
     tag: 'Trash',
     summary:
-      'The plans the caller may restore: their personal Trash and every joined team Trash, newest first.',
+      'The plans the caller may restore: their personal Trash and every joined team Trash, the soonest to be removed for good first.',
     auth: 'guest-or-clerk',
     tokenUsable: true,
     responseSchema: listOf('trash', 'TrashedProject'),
