@@ -44,8 +44,8 @@ async function* drawnSheets(
 
 export async function handleSiteSheetRoutes(ctx: PlanRouteContext): Promise<Response | null> {
   const { segments, request, url } = ctx;
-  const door = segments[3];
-  if ((door !== 'sheet-columns' && door !== 'sheet-rows') || segments.length !== 4) return null;
+  if (segments[3] !== 'sheet-columns' && segments[3] !== 'sheet-rows') return null;
+  if (segments.length !== 4) return null;
   if (request.method !== 'GET') return methodNotAllowed();
   const projectId = segments[2]!;
   const caller = await sheetCaller(ctx, projectId, 'read');
@@ -53,7 +53,7 @@ export async function handleSiteSheetRoutes(ctx: PlanRouteContext): Promise<Resp
   const q = url.searchParams;
   const sheetId = q.get('sheet');
 
-  if (door === 'sheet-columns') {
+  if (segments[3] === 'sheet-columns') {
     const sheets: SiteSheet[] = [];
     for await (const { wb, sheet } of drawnSheets(ctx, projectId, caller.scopeTab, sheetId)) {
       if (sheets.length >= SITE_SHEETS_MAX) break;

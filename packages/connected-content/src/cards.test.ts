@@ -102,6 +102,86 @@ describe('cards from a plan', () => {
     expect(contentVersion({ ...few, total: 99 })).toBe(few.version);
   });
 
+  it('sorts by date, newest and last changed, those with no date last', () => {
+    const plan = {
+      statuses: [{ status: 's', name: 'S' }],
+      types: [{ id: 't', custom: [{ id: 'when', label: 'When', kind: 'date' }] }],
+    };
+    const item = (id: string, when: string, createdAt: number, updatedAt: number) => ({
+      id,
+      type: 't',
+      createdAt,
+      updatedAt,
+      fields: { title: id, when, status: 's' },
+    });
+    const items = [
+      item('a', '', 1, 9),
+      item('b', '2027-03-02', 3, 1),
+      item('c', '2027-01-02', 2, 5),
+    ];
+    const order = (sort: string) =>
+      cardsOf(plan, items, src({ sort, slots: { date: 'when' } }), '').cards.map((c) => c.id);
+    expect(order('date')).toEqual(['c', 'b', 'a']);
+    expect(order('newest')).toEqual(['b', 'c', 'a']);
+    expect(order('changed')).toEqual(['a', 'c', 'b']);
+  });
+
+  it('makes a team and an events list from cards, holding no person and no other field', () => {
+    const plan = {
+      statuses: [{ status: 's', name: 'S' }],
+      types: [
+        {
+          id: 't',
+          custom: [
+            { id: 'role', label: 'Role', kind: 'text' },
+            { id: 'photo', label: 'Photo', kind: 'image' },
+            { id: 'when', label: 'Date', kind: 'date' },
+            { id: 'book', label: 'Book', kind: 'link' },
+            { id: 'boss', label: 'Manager', kind: 'person' },
+            { id: 'pay', label: 'Pay', kind: 'text' },
+          ],
+        },
+      ],
+    };
+    const fields = {
+      title: 'Ada',
+      role: 'Head Baker',
+      photo: 'img_ada',
+      when: '2027-03-20',
+      book: 'https://tickets.example.com/supper',
+      boss: { id: 'user_9', name: 'Grace' },
+      pay: 'Band Seven',
+      status: 's',
+    };
+    const items = [
+      { id: 'x', type: 't', fields },
+      { id: 'y', type: 't', fields: { ...fields, title: 'Bo', book: 'javascript:alert(1)' } },
+    ];
+    const read = (show: string, slots: Record<string, string>) => {
+      const c = cardsOf(plan, items, src({ show, slots }), '');
+      for (const secret of ['Band Seven', 'user_9', 'Grace', 'Manager', 'Pay'])
+        expect(JSON.stringify(c)).not.toContain(secret);
+      return c.cards.map((x) => x.values);
+    };
+    const off = { price: '', badge: '', body: '', date: '', link: '' };
+    const team = read('grid', { ...off, title: 'title', subtitle: 'role', picture: 'photo' });
+    expect(team[0]).toMatchObject({ title: 'Ada', role: 'Head Baker' });
+    expect(team[0]!.photo).toContain('/api/images/img_ada');
+    const events = read('agenda', {
+      ...off,
+      title: 'title',
+      subtitle: '',
+      date: 'when',
+      link: 'book',
+    });
+    expect(events[0]).toEqual({
+      title: 'Ada',
+      when: '2027-03-20',
+      book: 'https://tickets.example.com/supper',
+    });
+    expect(events[1]).not.toHaveProperty('book');
+  });
+
   it('narrows by board, column, type and done', () => {
     expect(fixtureCards(src({ column: 'mains' }), '').cards).toHaveLength(3);
     expect(

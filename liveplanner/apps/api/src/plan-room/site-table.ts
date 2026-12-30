@@ -12,7 +12,6 @@ import {
   isError,
   isoFromSerial,
   layoutIndex,
-  type Scalar,
   type Sheet,
   type Workbook,
 } from '@liveplanner/sheets';
@@ -49,7 +48,8 @@ function webAddress(text: string): URL | null {
   }
 }
 
-type Cell = { v: Scalar; text: string; date: boolean; money: boolean; link: string | null };
+type Shown = number | string | boolean;
+type Cell = { v: Shown; text: string; date: boolean; money: boolean; link: string | null };
 type Column = SiteSheetColumn & { at: number };
 
 export type SiteTable = {
@@ -196,7 +196,7 @@ export type SiteRowsAsk = {
 const plain = (text: string) => text.trim().toLowerCase();
 const words = new Intl.Collator('en', { sensitivity: 'base', numeric: true });
 
-function compare(a: Scalar, b: Scalar): number {
+function compare(a: Shown, b: Shown): number {
   const na = typeof a === 'number';
   const nb = typeof b === 'number';
   if (na && nb) return a - b;
