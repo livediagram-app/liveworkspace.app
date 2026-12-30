@@ -14,8 +14,8 @@ vi.mock('@/components/subscription/SiteSubscription', () => ({
 }));
 vi.mock('@liveworkspace/subscription-ui', () => ({
   billingErrorMessage: () => 'Could not start the checkout.',
-  pricePeriod: () => '/ month',
-  tierPrice: () => '£8',
+  PRICE_PERIOD: 'a member a month',
+  memberPrice: () => '£6',
   usePrices: () => ({}),
   useSubscription: () => ({
     status: 'ready',
@@ -39,7 +39,7 @@ afterEach(() => {
   state.checkout.mockReset();
 });
 
-describe('the Pro for Individuals step', () => {
+describe('the Pro step', () => {
   it('offers Pro with what it adds, and saves the welcome before the checkout opens', async () => {
     const onOffered = vi.fn();
     const beforeCheckout = vi.fn(async () => {
@@ -48,7 +48,7 @@ describe('the Pro for Individuals step', () => {
     render(<ProStep onOffered={onOffered} beforeCheckout={beforeCheckout} />);
     expect(onOffered).toHaveBeenLastCalledWith(true);
     expect(screen.getByRole('list', { name: 'What Pro adds' }).children).toHaveLength(4);
-    expect(screen.getByText('£8')).toBeTruthy();
+    expect(screen.getByText('£6')).toBeTruthy();
     // What Get Pro agrees to, under it, before the checkout (Work Tracker 1953).
     expect(document.querySelector('[data-terms-consent]')?.textContent).toBe(
       'By continuing you agree to the Terms of Use and Privacy Policy.',

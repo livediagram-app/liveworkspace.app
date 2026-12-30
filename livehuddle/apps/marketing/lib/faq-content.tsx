@@ -43,12 +43,12 @@ export const FAQ_CATEGORIES: FaqCategory[] = [
           <>
             No. Open a Space straight away, with no sign-up. Your work saves in your browser as you
             go, and pressing Share puts it online for others to join. Signing in (also free) keeps
-            your spaces with you across devices and unlocks teams, API tokens and Google Drive sync.
-            See <a href="/help/getting-started/guest-vs-account/">guest vs account</a>.
+            your spaces with you across devices and unlocks teams and API tokens. See{' '}
+            <a href="/help/getting-started/guest-vs-account/">guest vs account</a>.
           </>
         ),
         aText:
-          'No. Open a Space straight away, with no sign-up. Your work saves in your browser as you go, and pressing Share puts it online for others to join. Signing in (also free) keeps your spaces with you across devices and unlocks teams, API tokens and Google Drive sync. See guest vs account.',
+          'No. Open a Space straight away, with no sign-up. Your work saves in your browser as you go, and pressing Share puts it online for others to join. Signing in (also free) keeps your spaces with you across devices and unlocks teams and API tokens. See guest vs account.',
       },
       {
         q: 'How do I open my first Space?',
@@ -108,12 +108,12 @@ export const FAQ_CATEGORIES: FaqCategory[] = [
   {
     id: 'free-and-open-source',
     title: 'Free and open source',
-    blurb: 'Every feature, on the free plan.',
+    blurb: 'Almost every feature, on the free plan.',
     icon: lucideGlyph(lucideGift, ICON),
     items: [
       {
         q: 'Is it really free?',
-        a: 'Yes. Every feature works on the free plan, with no trial and no card. Paid plans raise a few limits.',
+        a: 'Yes. Almost every feature works on the free plan, with no trial and no card. Pro adds Google Drive sync and raises a few limits.',
       },
       {
         q: 'Is the code open source?',
@@ -374,7 +374,7 @@ export const FAQ_CATEGORIES: FaqCategory[] = [
       },
       {
         q: 'Can I keep a copy in my own Google Drive?',
-        a: 'Yes, once you sign in. Connect Google Drive in Settings and your spaces, with your work from every other liveworkspace app, are kept in step with matching files and folders in your own Drive, so you always hold a copy.',
+        a: 'Yes, with Pro. Signed in, connect Google Drive in Settings and your spaces, with your work from every other liveworkspace app, are kept in step with matching files and folders in your own Drive, so you always hold a copy.',
       },
     ],
   },

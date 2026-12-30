@@ -1,6 +1,6 @@
 'use client';
 
-// Step 6, Pro (liveworkspace/docs/specs/003-accounts/onboarding.md "The flow"; subscription.md): Pro for Individuals
+// Step 6, Pro (liveworkspace/docs/specs/003-accounts/onboarding.md "The flow"; subscription.md): Pro
 // before Start. The four biggest steps up Pro gives over Free, each Free's figure beside it, Pro's price in the person's
 // currency, and Get Pro, which saves the flow at Start and opens the checkout (it comes back to the welcome there). Not
 // Now is the dock's Continue. Someone already on Pro is told so. Only shown while Pro is on in the build (flowSteps).
@@ -8,8 +8,8 @@ import { useEffect, useState } from 'react';
 import { proHighlights, type OwnerScope } from '@liveworkspace/subscription';
 import {
   billingErrorMessage,
-  pricePeriod,
-  tierPrice,
+  PRICE_PERIOD,
+  memberPrice,
   useBilling,
   usePrices,
   useSubscription,
@@ -76,7 +76,7 @@ function ProBody({ onOffered, beforeCheckout }: ProStepProps) {
   return (
     <div className="grid w-full gap-3 lg:grid-cols-[minmax(0,1fr)_320px] lg:gap-4">
       <ul aria-label="What Pro adds" className="m-0 grid list-none gap-2.5 p-0 sm:grid-cols-2">
-        {proHighlights('pro').map((f) => (
+        {proHighlights().map((f) => (
           <li key={f.key} className={`flex items-center gap-3 ${TILE}`}>
             <span
               aria-hidden
@@ -93,7 +93,7 @@ function ProBody({ onOffered, beforeCheckout }: ProStepProps) {
       </ul>
 
       <section
-        aria-label="Pro for Individuals"
+        aria-label="Pro for My Work"
         className={`${GLASS} flex flex-col gap-3 !rounded-[22px] p-4 lg:p-5`}
       >
         {onPro ? (
@@ -108,13 +108,13 @@ function ProBody({ onOffered, beforeCheckout }: ProStepProps) {
               <span className={`text-lg font-semibold ${INK}`}>You&rsquo;re on Pro</span>
             </span>
             <p className={`m-0 text-[13px] leading-[18px] ${MUTED}`}>
-              Everything here is already yours, across your whole personal library.
+              Everything here is already yours, across everything in My Work.
             </p>
           </>
         ) : (
           <>
             <span className="flex items-center justify-between gap-2">
-              <span className={`text-[15px] font-semibold ${INK}`}>Pro for Individuals</span>
+              <span className={`text-[15px] font-semibold ${INK}`}>Pro for My Work</span>
               <span className="rounded-full bg-slate-950 px-2 py-0.5 text-[11px] font-bold uppercase tracking-[0.08em] text-white dark:bg-white dark:text-slate-950">
                 <span className="text-optical-centre">Pro</span>
               </span>
@@ -122,7 +122,7 @@ function ProBody({ onOffered, beforeCheckout }: ProStepProps) {
             <p className="m-0 flex items-baseline gap-1.5">
               {prices ? (
                 <span className={`text-[34px] font-bold leading-none tabular-nums ${INK}`}>
-                  {tierPrice(prices, 'pro')}
+                  {memberPrice(prices)}
                 </span>
               ) : (
                 <span
@@ -130,10 +130,11 @@ function ProBody({ onOffered, beforeCheckout }: ProStepProps) {
                   className="h-[34px] w-16 animate-pulse rounded-md bg-slate-200 motion-reduce:animate-none dark:bg-white/10"
                 />
               )}
-              <span className={`text-[13px] ${FAINT}`}>{pricePeriod('pro')}</span>
+              <span className={`text-[13px] ${FAINT}`}>{PRICE_PERIOD}</span>
             </p>
             <p className={`m-0 text-[13px] leading-[18px] ${MUTED}`}>
-              Higher limits across your entire personal library, in every app.
+              Room for more people and higher limits in My Work, in every app. It’s just you until
+              you add someone.
             </p>
             <button
               type="button"

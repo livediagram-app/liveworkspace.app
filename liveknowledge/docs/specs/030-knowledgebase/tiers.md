@@ -8,12 +8,12 @@ A knowledgebase follows its **owner's** tier, or its team's for a team's knowled
 A guest's knowledgebase has Free's limits, and nobody is offered an upgrade. A knowledgebase that is nobody's yet
 has the limits that apply with Pro off.
 
-| Limit                 | Pro off | Free         | Pro     | Pro for Teams        |
-| --------------------- | ------- | ------------ | ------- | -------------------- |
-| AI Knowledge History  | 90 days | 30 days      | 1 year  | 1 year               |
-| Built-in AI           | caps    | credits      | credits | credits              |
-| AI Credits, a month   | none    | 50           | 500     | 500 a member, pooled |
-| Public Knowledgebases | none    | not included | none    | none                 |
+| Limit                 | Pro off | Free         | Pro                  |
+| --------------------- | ------- | ------------ | -------------------- |
+| AI Knowledge History  | 90 days | 30 days      | 1 year               |
+| Built-in AI           | caps    | credits      | credits              |
+| AI Credits, a month   | none    | 50           | 300 a member, pooled |
+| Public Knowledgebases | none    | not included | none                 |
 
 The caps on built-in AI and on Ask ([Search and Ask](search-and-ask.md) "Built-in AI") hold on every tier. They are
 abuse bounds, set beside the tier's limits and never replaced by them.
@@ -53,8 +53,7 @@ costs"), shown before it starts. Your own Claude or OpenAI key, set on a knowled
   a Describe Structure draft 1 and a Send to Diagram draft 1 (Work Tracker 1588; each one's second ask is free).
 - **Credits are the limit people meet** (Work Tracker 1588; 019 "Credits first, ceilings behind"). The built-in daily
   caps (30 questions a person and 100 a knowledgebase, 10 setups, 10 structures and 10 diagrams a person) hold with Pro
-  off. With Pro on, for a knowledgebase whose owner pays, they become abuse ceilings: 500 a person a day for each
-  (`BUILT_IN_CEILING_PER_PERSON_PER_DAY`, a whole Pro month) and 2,500 built-in questions a knowledgebase a day
+  off. With Pro on, for a knowledgebase whose owner pays, they become abuse ceilings: 1,500 a person a day for each (`BUILT_IN_CEILING_PER_PERSON_PER_DAY`, a whole Pro month for a space of five) and 3,000 built-in questions a knowledgebase a day
   (`BUILT_IN_CEILING_PER_ITEM_PER_DAY`). At a ceiling the call is refused `built-in-ceiling` (429): "Built-in AI has
   done all it can for you today. Try again tomorrow, or add your team's AI key in AI Settings.", no figure. The hourly
   caps and the caps on every path (a key's too) are unchanged. A guest's knowledgebase, which spends nobody's credits,
@@ -83,7 +82,7 @@ costs"), shown before it starts. Your own Claude or OpenAI key, set on a knowled
   told the owner (or a member of the owning team; nobody else is sent the figures, 019 "What a collaborator is told") their month, the line adds "· 962 left this month" (in Ask, the Built-In AI row of its AI menu) (the Ask stream's
   `X-AI-Credits: <used>/<limit>` header, and the setup answer's `credits`). On a key, the line reads as it does
   today. When the credits are used, a notice replaces the line: "This month's AI credits are used. They start again
-  on 1 December. Add your own Claude key to ask now, or Pro gives 500 a month." (in Describe to Set Up, "...to set
+  on 1 December. Add your own Claude key to ask now, or Pro gives 300 a member a month." (in Describe to Set Up, "...to set
   up now..."). Add a Key opens AI Settings for an Editor. Upgrade to Pro follows the shared action rules. A
   collaborator who may not act reads "The owner's AI credits for this month are used." The notice takes the line's
   place (no "Uses 1 AI credit" under it, and no cost in Ask's pill); its button is the upgrade offer, else Add a Key, and with both Add a Key
@@ -106,7 +105,7 @@ costs"), shown before it starts. Your own Claude or OpenAI key, set on a knowled
 ## Public Knowledgebases
 
 Owner, 2026-12-06 (Free published 1 and Pro 10 from 2026-11-22): publishing to the web is Pro's. Free publishes
-none, Pro and Pro for Teams any number, counted over all the owner's knowledgebases. Everything else about Publish to the Web works on every tier, and a published
+none, Pro any number, counted over all the owner's knowledgebases. Everything else about Publish to the Web works on every tier, and a published
 site's readers and searches are never limited. The rule in full is [Publish to the Web](publishing.md) "Tiers".
 
 - **Counted** by the subscription service's `publicKnowledgebases` gauge, one entry per published knowledgebase, its

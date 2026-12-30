@@ -9,8 +9,8 @@ import { withoutTrailingSlashes } from '@liveworkspace/api-schema/url-slashes';
 import { proEnabled } from './flag';
 import { isOwnerScope, type OwnerScope } from './owner';
 import {
-  isTier,
   limitsFor,
+  readTier,
   TIER_LIMITS,
   TIERS,
   type LimitKey,
@@ -24,8 +24,6 @@ import {
   type Gauge,
   type GaugeRequest,
   type GaugeResult,
-  type ItemCountRequest,
-  type ItemCountResult,
   type SpendMeter,
   type SpendRequest,
   type SpendResult,
@@ -33,7 +31,6 @@ import {
   type UnmeteredReason,
   SPEND_METER_LIMIT,
   GAUGE_LIMIT,
-  ITEM_METER_LIMIT,
 } from './wire';
 
 /** A service binding, or anything else with its `fetch`. */
@@ -138,9 +135,6 @@ export type SubscriptionClient = {
   /** Adds one entry to a counted gauge, refused at the limit and wherever a spend would be. */
   addToGauge: (owner: OwnerScope, gauge: Gauge, key: string) => Promise<GaugeResult>;
   removeFromGauge: (owner: OwnerScope, gauge: Gauge, key: string) => Promise<void>;
-  /** Tells the service an item's standing count. A growing count (`adding`) is refused past the owner's limit and
-   *  wherever a gauge add would be; any other is recorded whatever the total. */
-  countItem: (request: ItemCountRequest) => Promise<ItemCountResult>;
   /** The next read of this owner asks again. What was held stays the last answer, for a service out of reach. */
   forget: (owner: OwnerScope) => void;
 };
@@ -170,10 +164,10 @@ function limitFrom(key: LimitKey, sent: unknown, own: Limits[LimitKey]): Limits[
  */
 function entitlementFrom(owner: OwnerScope, value: unknown): Entitlement | null {
   if (!isRecord(value) || value.owner !== owner || !isOwnerScope(value.owner)) return null;
-  if (!isTier(value.tier) || !isRecord(value.limits)) return null;
+  const tier = readTier(value.tier);
+  if (tier === null || !isRecord(value.limits)) return null;
   const { seats, limits: sent } = value;
   if (typeof seats !== 'number' || !Number.isInteger(seats) || seats < 1) return null;
-  const tier: Tier = value.tier;
   const own = limitsFor(tier, seats);
   const limits = Object.fromEntries(
     (Object.keys(own) as LimitKey[]).map((key) => [key, limitFrom(key, sent[key], own[key])]),
@@ -190,13 +184,12 @@ function isSpendResult(value: unknown): value is SpendResult {
     typeof value.ok === 'boolean' &&
     typeof value.used === 'number' &&
     isLimit(value.limit) &&
-    isTier(value.tier)
+    readTier(value.tier) !== null
   );
 }
 
 // The two answers have one shape.
 const isGaugeResult: (value: unknown) => value is GaugeResult = isSpendResult;
-const isCountResult: (value: unknown) => value is ItemCountResult = isSpendResult;
 
 /** What a call to the service came to: its answer, no answer at all, or a refusal with its status. */
 type Answer =
@@ -349,16 +342,18 @@ export function createSubscriptionClient(config: SubscriptionClientConfig): Subs
   }
 
   /** One metered call: the service's own answer when it gave one of the right shape, else the client's. */
-  async function metered<R extends SpendResult | GaugeResult | ItemCountResult>(
+  async function metered<R extends SpendResult | GaugeResult>(
     path: string,
-    body: SpendRequest | GaugeRequest | ItemCountRequest,
+    body: SpendRequest | GaugeRequest,
     key: LimitKey,
     isResult: (value: unknown) => value is R,
   ): Promise<R | (SpendResult & GaugeResult)> {
     if (!ready) return unmetered(body.owner, key, 'no_key');
     const answer = await post(path, body);
     if (answer.kind === 'answered') {
-      if (isResult(answer.body)) return answer.body;
+      // `isResult` has checked the tier reads as one; an older service's `team` becomes `pro` here.
+      if (isResult(answer.body))
+        return { ...answer.body, tier: readTier(answer.body.tier) as Tier };
       return unmetered(body.owner, key, misshapen(path));
     }
     return unmetered(body.owner, key, answer.kind);
@@ -382,10 +377,6 @@ export function createSubscriptionClient(config: SubscriptionClientConfig): Subs
     addToGauge: (owner, name, key) => gauge({ owner, gauge: name, op: 'add', key }),
     removeFromGauge: async (owner, name, key) => {
       await gauge({ owner, gauge: name, op: 'remove', key });
-    },
-    countItem: async (request) => {
-      if (!config.enabled) return off(ITEM_METER_LIMIT[request.meter]);
-      return metered('item-count', request, ITEM_METER_LIMIT[request.meter], isCountResult);
     },
     forget: (owner) => {
       const held = cache.get(owner);

@@ -68,7 +68,7 @@ export async function organisationView(
   const [row, rows] = await Promise.all([readSubscription(db, owner), rowsOf(db, owners)]);
   const live = row && isLive(row, now) ? row : null;
   const currency = live ? live.currency : currencyOf(request, env, url);
-  const unitAmount = live ? live.unit_amount : PRICES[currency].team;
+  const unitAmount = live ? live.unit_amount : PRICES[currency];
   const chosen = new Set(coverage.chosen);
   const seats = live ? live.seats : seatsFor(read.seats);
   const body: OrganisationBilling = {
@@ -76,7 +76,7 @@ export async function organisationView(
     organisationId: read.organisation.id,
     name: read.organisation.name,
     allTeams: coverage.all,
-    tier: live ? 'team' : 'free',
+    tier: live ? 'pro' : 'free',
     state: row ? stateAt(row, now) : null,
     currency,
     unitAmount,

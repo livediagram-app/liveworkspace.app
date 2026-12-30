@@ -108,8 +108,18 @@ category, in Diagram and Workshop (the modes with a bar), never on an event-stor
   tile so it reads as part of it. On a phone each pick is 32px wide (the top row's card grows its other items to 44px;
   the picks keep 32px, 44px tall to tap), so the selection mode and all five fit at rest, as the design draws them.
   The keys are not drawn on a touch screen ([Touch targets](../004-interface-design/touch-targets.md) "Keyboard
-  hints": a letter there teaches a key with no keyboard to press it), as for every strip tile. A hairline divider parts them from the categories. Only a mode that offers fewer
+  hints": a letter there teaches a key with no keyboard to press it), as for every strip tile. Only a mode that offers fewer
   than five tiles shows fewer slots, so the bar never changes width as the picks change.
+- **One soft tray** (Work Tracker 2072, Thomas, 2026-12-30: "because they've got a white background, like the
+  categories, it kind of blends all into one ... a slightly different background. Match the theme, but not as dark as
+  the selection mode"): the picks sit on a rounded tray, a faint wash of the brand ramp with a hairline edge of the
+  same ramp, so they read as one group apart from the categories. A themed tab retargets that ramp, so the tray wears
+  the theme in light and dark. Its wash is lighter than the Selection Mode button beside it and than an armed tile, so
+  it never looks pressed; the edge is what draws the group. The tray replaces the hairline divider that parted the
+  picks from the categories. It wraps however many picks there are, and with none there is no tray. A hovered pick takes
+  a stronger wash of the ramp (the strip's grey hover disappears on a tint), an armed one the strip's pressed look, both
+  in the tray's own corner radius. A pick's key is a step darker than on the plain strip in light, to read at 4.5:1 on
+  the tray and on an armed pick.
 - **What it holds**: the elements this person used last in this mode, newest first, then the mode's **starters** in
   their order to fill the five, never one twice. Diagram's starters are Square, Circle, Diamond, Arrow and Shape Pen;
   Workshop has no Shape Pen, so Sticky Note takes its slot. A starter the mode's palette does not offer is skipped.

@@ -27,6 +27,8 @@ export type DriveSyncState = {
   byId: ReadonlyMap<string, DriveMark>;
   // Google refused the stored grant: the banner offers Reconnect.
   needsReconnect: boolean;
+  // Paused because My Work is on Free (drive.md "Pro"): nothing goes up until it is on Pro again.
+  paused: boolean;
   status: DriveStatus | null;
   syncing: boolean;
   nextPassAt: number | null;
@@ -40,6 +42,7 @@ export const DRIVE_OFF: DriveSyncState = {
   on: false,
   byId: new Map(),
   needsReconnect: false,
+  paused: false,
   status: null,
   syncing: false,
   nextPassAt: null,
@@ -82,7 +85,8 @@ export function itemDriveState(
   sync: DriveSyncState,
   viewerId: string | null,
 ): ItemDriveState | null {
-  if (!sync.on) return null;
+  // Paused on Free: nothing is on its way, and a check could be out of date, so no item is marked.
+  if (!sync.on || sync.paused) return null;
   const mark = sync.byId.get(item.id);
   if (mark?.notice) return null;
   const onItsWay: DriveMarkState = sync.syncing ? 'syncing' : 'waiting';
@@ -145,7 +149,7 @@ export function nextReadIn(
   now: number,
   streak: { syncing: number; idle: number },
 ): number | null {
-  if (!sync.on || sync.needsReconnect) return null;
+  if (!sync.on || sync.needsReconnect || sync.paused) return null;
   if (sync.syncing)
     return streak.syncing >= DRIVE_SYNCING_PATIENCE
       ? DRIVE_SYNCING_SLOW_READ_MS

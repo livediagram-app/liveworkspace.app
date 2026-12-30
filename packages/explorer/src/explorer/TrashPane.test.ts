@@ -62,10 +62,9 @@ describe('the Trash by plan', () => {
     expect(staySpan({ trashedAt: now, purgeAt: null }, now)).toBe(30);
   });
 
-  it('keeps 7 days on Free and 30 on every other tier, the newest item’s stay while it is not known', () => {
+  it('keeps 7 days on Free and 30 on Pro, the newest item’s stay while it is not known', () => {
     expect(trashKeepDays('free', [], now)).toBe(7);
     expect(trashKeepDays('pro', [], now)).toBe(30);
-    expect(trashKeepDays('team', [], now)).toBe(30);
     expect(trashKeepDays(null, [], now)).toBe(30);
     const items = [
       { trashedAt: now - 9 * DAY, purgeAt: null },

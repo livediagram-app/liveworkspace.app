@@ -6,10 +6,14 @@
 
 import { TRUSTED_TYPES_CSP } from '@livehuddle/ui/trusted-types';
 
+import { viaBinding, type ServiceBinding } from '@liveworkspace/sites/workspace-proxy';
+
 type AssetsBinding = { fetch: (request: Request) => Promise<Response> };
 // PREVIEWS_ORIGIN: where the share page's link preview (./share-page.ts) asks liveworkspace's previews for the
 // document's name (liveworkspace/docs/specs/006-media/previews.md). Unset means production's; staging names its own.
-type Env = { ASSETS: AssetsBinding; PREVIEWS_ORIGIN?: string };
+// WORKSPACE_MEDIA: that service itself, asked over the binding when there is one, so the visitor this Worker names is
+// believed (and a fetch to another Worker's public route can stall).
+type Env = { ASSETS: AssetsBinding; PREVIEWS_ORIGIN?: string; WORKSPACE_MEDIA?: ServiceBinding };
 
 // Defense-in-depth response headers. None of these block existing
 // functionality; they shut down whole classes of attack surface that
@@ -86,7 +90,10 @@ export default {
         // A share link's page names its document for link previews (docs/specs/013-workspace/share-link-previews.md).
         if (isSharePagePath(url.pathname)) {
           return withSecurityHeaders(
-            await sharePage(request, shell, { previewsOrigin: env.PREVIEWS_ORIGIN }),
+            await sharePage(request, shell, {
+              previewsOrigin: env.PREVIEWS_ORIGIN,
+              fetch: viaBinding(env.WORKSPACE_MEDIA),
+            }),
           );
         }
         return withSecurityHeaders(await shell());

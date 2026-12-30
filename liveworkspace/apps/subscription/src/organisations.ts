@@ -1,7 +1,7 @@
 // Organisations pay for their teams (liveworkspace/docs/specs/019-subscription/subscription.md "Organisations"). The
 // organisation's own subscription is its row in `subscriptions` (owner o:<id>), written by the billing provider as a
 // team's is. Each team it covers gets a row of its own (owner t:<teamId>, provider `organisation`, provider_ref
-// o:<id>) mirroring it, so everything that reads a team's tier reads a covered team as Pro for Teams. This file keeps
+// o:<id>) mirroring it, so everything that reads a team's tier reads a covered team as Pro. This file keeps
 // those rows, and the organisation's seats, in step with accounts.
 
 import {
@@ -133,7 +133,7 @@ export function mirrorRow(
   return {
     ...org,
     owner: teamScope(teamId),
-    tier: 'team',
+    tier: 'pro',
     seats: seatsFor(members),
     provider: ORGANISATION_PROVIDER,
     provider_ref: org.owner,

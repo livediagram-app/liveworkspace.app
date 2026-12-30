@@ -1,4 +1,4 @@
-// New Team outside the Explorer (the pricing page's Pro for Teams card, subscription.md "The pricing page"): the team
+// New Team outside the Explorer (the pricing page's Choose a Space, subscription.md "The pricing page"): the team
 // dialog, its Refresh check and the account API's teams client, without the rest of the Explorer. The first-run
 // setup's Team step (liveworkspace/docs/specs/003-accounts/onboarding.md) takes the teams client from here too.
 export { TeamFormDialog } from './TeamFormDialog';

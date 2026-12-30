@@ -115,7 +115,7 @@ The model's own words are never shown.
 - The reply is JSON to a schema: either **a form** or **not a form**. Nothing else is read.
 - **A form** is held strictly: every text cleaned of control characters and of any link the request didn't hold, and
   cut to the form's own limits (heading 80, description 1,000, a section title 80, a prompt 200, help 500, an option
-  40, a scale's end label 40); every question's type one of the thirteen; a Single or Multiple Choice with **2 to 10**
+  40, a scale's end label 40); every question's type one the builder offers; a Single or Multiple Choice with **2 to 10**
   options, none twice; a Rating's scale 3 to 10; a Number's bounds and a Multiple Choice's picks in range; every
   prompt given. Then it goes through `readForm`, the reader every stored form meets, and must come out whole: a
   question or section it would drop is a refusal, never a silent loss.
@@ -136,7 +136,7 @@ dialog closes; `/api/form-drafts` answers `403 ai_off`. The list of every livepl
 
 - **One AI budget per account, on built-in AI.** On a key a draft counts toward nothing. On built-in AI, Describe a Form shares Describe a Plan's count: **10 drafts a day** (UTC), plans and
   forms together, counted per account on the server wherever they ask. With Pro on, where someone's AI credits pay
-  (not a guest's plan), the credits are the limit and the 10 an abuse ceiling of 1,000, as Describe a Plan's
+  (not a guest's plan), the credits are the limit and the 10 an abuse ceiling of 1,500, as Describe a Plan's
   (Work Tracker 1588). A second count would double what one account
   can spend for no gain; one keeps the bill Describe a Plan's spec measured. Describe a Plan's cap words say so too.
 - An ask has **15 seconds** and answers at most **2,000 tokens**. The ask is about **4,400 characters** (about 1,100

@@ -9,7 +9,7 @@ import type { Env } from './env';
 import { inTeamNow } from './fresh-teams';
 import { fail, json, notFound, unauthorized } from './http';
 import { isRememberedSharePassword, verifySharePassword } from './password-hash';
-import { guessRefusal, wrongGuessRefusal } from './share-guesses';
+import { codeRefusal, guessRefusal, wrongCodeRefusal, wrongGuessRefusal } from './share-guesses';
 import {
   ruleIsOn,
   signInRefusal,
@@ -17,7 +17,15 @@ import {
   SIGN_IN_JOIN,
   type SignInColumns,
 } from './share-sign-in';
-import { directAccess, getItemRow, LIVE_LINK, type Access, type ItemRow } from './rows';
+import { spaceIdOf } from './my-work';
+import {
+  directAccess,
+  getItemRow,
+  LIVE_LINK,
+  memberAccess,
+  type Access,
+  type ItemRow,
+} from './rows';
 
 type LinkRow = {
   code: string;
@@ -99,17 +107,24 @@ export async function linkAccess(
 
 // What the caller may do with a row. A trashed item is reached only by its owner and team.
 export async function accessTo(env: Env, row: ItemRow, caller: Caller): Promise<Access | Response> {
-  const own = await ownAccess(env, row, caller.person);
+  let own = await ownAccess(env, row, caller.person);
   // The owner's and a member's own access, unless the request comes in through a public link (a Community post's):
   // that is a viewing surface for everyone, its author and their team included, so it opens at the link's level as
   // any visitor's does (one-explorer-contracts.md "Sharing and access"). Only a request that names a code asks.
   if (own && !caller.share) return own;
   if (!caller.person && !caller.share) return unauthorized();
+  // Someone with no access of their own, held for wrong codes (share-guesses.ts): refused before this one is read.
+  const held = !own && caller.share ? codeRefusal(caller.share) : null;
+  if (held) return held;
   const link = await linkFor(env, row.id, caller);
+  // Nobody's link opens it: someone added to its owner's My Work since their token was minted is in that space now.
+  // Asked only here, so a link's visitor waits on nothing.
+  if (!own && !link && caller.person) own = await joinedMyWork(env, row, caller.person);
   if (own && !link?.public) return own;
-  if (row.trashed_at !== null) return notFound();
-  // An item the caller can't reach answers as missing, revealing nothing.
-  if (!link) return notFound();
+  // An item the caller can't reach answers as missing, revealing nothing. The code they sent for it is a wrong one.
+  if (row.trashed_at !== null || !link) {
+    return (caller.share && (await wrongCodeRefusal(env, caller.share))) || notFound();
+  }
   return linkAccess(
     env,
     row.id,
@@ -122,10 +137,18 @@ export async function accessTo(env: Env, row: ItemRow, caller: Caller): Promise<
   );
 }
 
+// The access of someone in the item's owner's My Work, as accounts has it now.
+async function joinedMyWork(env: Env, row: SpaceRow, person: Person): Promise<Access | null> {
+  const space = row.team_id === null ? spaceIdOf(row) : null;
+  return space && (await inTeamNow(env, person, space)) ? memberAccess(row, person) : null;
+}
+
+type SpaceRow = Pick<ItemRow, 'owner_id' | 'team_id' | 'archived_at'>;
+
 // The owner's or a joined member's access, or null for anyone else.
 export async function ownAccess(
   env: Env,
-  row: Pick<ItemRow, 'owner_id' | 'team_id'>,
+  row: SpaceRow,
   person: Person | null,
 ): Promise<Access | null> {
   const direct = directAccess(row, person);

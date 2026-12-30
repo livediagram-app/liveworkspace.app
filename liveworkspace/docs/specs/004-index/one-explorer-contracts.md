@@ -71,6 +71,11 @@ comma-separated, ≤ 50>`. Every person route then answers as that account, but 
   refusal says nothing about it: managing connections ([webhooks.md](webhooks.md), `webhooks_need_account`) and making
   a connection ([connected-tabs.md](connected-tabs.md)); opening a connection answers `404`.
   `createIndexDelegateClient` in `@liveworkspace/index-client` makes these calls.
+- **The visitor an app's server asks for**, on any call it makes while answering one: their address in
+  `X-Liveworkspace-Client-IP`, with the app's index key in `X-Liveworkspace-Proxy-Secret` beside it (`INDEX_KEY`; the
+  media service's is `INDEX_KEY_MEDIA`). It says whose network a wrong share code or password counts against, and gives
+  no other access. An address named beside neither a key nor the routers' secret is ignored, once the index holds that
+  secret.
 - **The Google Drive mirror's service acting for an account** ([drive.md](../005-drive/drive.md) "Contracts > The index"):
   `Authorization: Bearer <INDEX_KEY_DRIVE>`, `X-Index-App: drive` and `X-Index-Person: <account id>`. It answers
   as that account on `/items`, `/trash` and `/folders` only (every other person route, `/shared` and an item's
@@ -320,7 +325,7 @@ nothing, rather than a restore that changed nothing or a purge of a live item (`
 days"). The Trash is a Pro limit (`trashDays`, [subscription.md](../019-subscription/subscription.md) "Tiers and
 limits"), and it follows the **owner of the space** the item was deleted from: My Work's Trash keeps what the
 account's own tier keeps, a team's Trash what the team's tier keeps, whoever deleted it. Free keeps an item 7 days;
-Pro and Pro for Teams keep it 30. A guest's item is Free's (subscription.md "A guest's item"); an item that names no
+Pro keeps it 30. A guest's item is Free's (subscription.md "A guest's item"); an item that names no
 owner keeps 30. With `PRO_ENABLED` off there are no tiers and every Trash keeps 30 days, as it always did.
 
 - **The date is set when the item goes in.** Every move into the Trash (an Explorer Delete, an app's delete door,
@@ -344,7 +349,7 @@ owner keeps 30. With `PRO_ENABLED` off there are no tiers and every Trash keeps 
   tier, and nothing in it is the index's to purge.
 
 - [x] TR1: with Pro on, an item deleted from a Free owner's space gets `purgeAt` = `trashedAt` + 7 days, and from a
-      Pro or Pro for Teams owner's space + 30 days; a team's item follows the team's tier, never the deleter's.
+      Pro space + 30 days; a team's item follows the team's tier, never the deleter's.
 - [x] TR2: with Pro off, every item gets 30 days, and a shorter date already stored is moved out to 30 days.
 - [x] TR3: an item trashed before `purge_at` existed keeps `trashedAt` + 30 days on every tier.
 - [x] TR4: an owner who upgrades sees every item in their Trash at `trashedAt` + 30 days; after a downgrade those
@@ -804,6 +809,27 @@ updatedAt}`; 409 `folder_exists`, `cycle`. Deleting moves children (folders and 
   and the Explorer shows it as the app's entry while that holds none. Clearing the app's entry clears its retired
   keys too, so the entry says what a create does; setting it leaves them, since the app's key wins.
 
+## A shared My Work
+
+A person can add people to My Work ([accounts.md](../003-accounts/accounts.md#sharing-my-work)). Its items and folders
+stay exactly as they were: `owner_id` the owner, `team_id` null, scope `p:<owner>`. What changes is who reaches them.
+
+- **Its id on the wire** is `my_<ownerId>` (`myWorkId` and `myWorkOwner` in `@liveworkspace/api-schema`), the only id a
+  `teams` claim, an `X-Index-Teams` or a `team=` ever names it by. It is never stored on a row here.
+- **Access.** A person whose teams hold `my_<ownerId>` edits every item and folder of that owner's whose `team_id` is
+  null, as a joined member edits a team's. Nothing else of the owner's: not what is in their **Archived** (scope
+  `a:<owner>`), not another space's, not an item shared with them, and none of what is a person's rather than a space's
+  (their Inbox, history, settings, kits, AI keys, picture gallery and Drive connection).
+- **As its scope.** `my_<ownerId>` reads as the scope `p:<ownerId>` in every list, search, dashboard, Trash and folder
+  tree, so a member finds it wherever they find a team.
+- **Making and moving there.** An item or folder a member makes in it, or moves into it, is the owner's (`owner_id` the
+  owner, `team_id` null), so it stays when they leave, and the owner's My Work pays for it. Moving one out needs the
+  same access and gives it to the place it goes.
+- **As a member sees it,** an item in it carries `teamId: my_<ownerId>`; its owner sees `teamId: null` as always.
+- **Someone removed, or never in it,** reaches its items only by a share link, as any stranger does. A claim that
+  doesn't hold it yet is asked of accounts, as for a team; one that holds it after a removal ends with its token.
+- **A grant** names the owner and no team, so every app's limits, meters and rooms treat it as My Work's.
+
 ## Sharing and access
 
 - `GET/POST/DELETE /items/:id/share`, `PATCH/DELETE /share/:code`, `POST /share/:code/extend`,
@@ -852,6 +878,23 @@ level, tabId, expiry, expiresAt, createdAt, public}`. Managing them needs the ow
   minute) on every door that takes one (this, `POST /items/:id/grant` and any read with `X-Share-Password`): over
   either, 429 `rate_limited` with `Retry-After` in seconds. Over the visitor's limit that is so even for the right
   one; the item's never turns the right one away, except for a request that names no visitor (an app's server).
+- **Wrong share codes are limited per visitor's network** (`SHARE_CODE_LIMITER`), 10 a minute, on every door that
+  takes a code: this one, any request with `X-Share-Code` (`POST /items/:id/grant` and the reads), and through this
+  one a link's live image, share card, name and oEmbed ([previews.md](../006-media/previews.md)). Each app's own
+  `GET /api/share/:code` follows the same rule on its own limiter.
+  - **What counts** is a code that opens nothing (a 404: unknown, revoked, lapsed, or its item in the Trash). A code
+    that opens something never counts, so a whole team behind one address can open a link at once. The same wrong
+    code asked again within the minute is one guess, so a dead link posted to a team costs its network one try.
+  - **Over the limit**, for the rest of that minute, every code from that network answers 429 `rate_limited` with
+    `Retry-After` in seconds, a real one exactly as an unknown one, so a refusal never says which it was. The owner
+    and the item's team open their own items as ever: their access does not come from the code.
+  - **Whose network:** the visitor's, never the app's. A router names the visitor beside its proof, and an app's
+    server and the media service name theirs beside their own index key ("Reaching the index"). A network has one
+    allowance at the index, whether it asks directly or through an app. A call that names no
+    visitor counts against the account it acts for, and with neither it isn't counted.
+  - The count is Cloudflare's, per location. The refusal that follows is held by the isolate that saw it, so guesses
+    already in flight, or landing on another isolate, may still be answered. Changing or revoking a link
+    (`PATCH`, `DELETE`, `POST …/extend`) needs a signed-in person before the code is read: 401 otherwise.
 - `PUT /items/:id/share-password {password}`: a new password is 6 to 256 characters after trimming
   (`SHARE_PASSWORD_MIN`, `SHARE_PASSWORD_MAX`): shorter is 400 `password_too_short`, longer `invalid_password`; one
   set before the minimum keeps working. Spaces alone, or null, clear it. Setting a new password or changing it holds for

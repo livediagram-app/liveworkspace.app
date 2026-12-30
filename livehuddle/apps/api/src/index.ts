@@ -37,6 +37,7 @@ import { handleFolders } from './routes/folders';
 import { handleImages } from './routes/images';
 import { handleParticipants } from './routes/participants';
 import { handlePreferences } from './routes/preferences';
+import { createShareCodeDoor } from '@liveworkspace/api-kit/share-code-guesses';
 import { handleShare } from './routes/share';
 import { handleTeams } from './routes/teams';
 import { handleTrash } from './routes/trash';
@@ -44,6 +45,9 @@ import { handleAsk } from './routes/ask';
 import { withServerRelease } from './server-release-header';
 import type { Env } from './types';
 import { pollCallsBudget } from './calls/calls-budget';
+
+// GET /api/share/:code within its limit; what it remembers is this isolate's.
+const shareCodeDoor = createShareCodeDoor(json);
 
 // Through the service keys' wrapper (liveworkspace/docs/specs/001-platform-scope/service-keys.md): while a rotation
 // switches this Worker's senders, its handlers and Durable Objects read each key's new value.
@@ -224,16 +228,6 @@ async function routeApiRequest(
     if (!ok.success) return rateLimited();
   }
 
-  // Throttle blind share-code / password guessing on the share-resolve
-  // read (GET /api/share/<code>), which carries the optional share
-  // password and is otherwise an unauthenticated read exempt from the
-  // write limiter above. Per-IP. Absent binding → allow.
-  // A link's previews are liveworkspace's (liveworkspace/docs/specs/006-media/previews.md), so only the resolve itself counts here.
-  if (request.method === 'GET' && segments[1] === 'share' && env.SHARE_RATE_LIMITER) {
-    const key = clientRateKey(request);
-    if (!(await env.SHARE_RATE_LIMITER.limit({ key })).success) return rateLimited();
-  }
-
   // Dispatch on the resource segment to its route module. Each
   // handler owns every request for its segment and returns
   // notFound() for sub-paths / methods it doesn't recognise, so an
@@ -274,7 +268,12 @@ async function routeApiRequest(
     case 'events':
       return await handleEvents(ctx);
     case 'share':
-      return await handleShare(ctx);
+      // Wrong codes are limited per network, 10 a minute; a code that opens never counts (docs/specs/015-api/api.md
+      // "Rate limiting"). No binding, no limit.
+      return await shareCodeDoor(
+        { request, segments, limiter: env.SHARE_RATE_LIMITER, tokenId: tokenAuth?.tokenId },
+        () => handleShare(ctx),
+      );
     case 'community':
       return await handleCommunity(ctx);
     case 'images':

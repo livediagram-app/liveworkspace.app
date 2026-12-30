@@ -76,6 +76,8 @@ const BY_CODE: Readonly<Record<string, string>> = {
     'first: its link stays, and publish opens it again.',
   form_changed:
     'someone changed the form since it was read: read_form again, then redo the change.',
+  client_outdated:
+    'the form holds a question this version does not know and would drop: update it, then read the form again.',
   form_not_ready: 'the form is not ready to publish: read_form lists its problems.',
   form_destination_missing: 'responses have nowhere to go: set respondsTo with change_form.',
   form_suspensions:

@@ -160,28 +160,26 @@ describe('the card’s states', () => {
     expect(screen.getByRole('button', { name: 'Disconnect' })).toBeTruthy();
   });
 
-  // Work Tracker 1973 (drive.md "Pro for Teams").
-  describe('on a team without Pro for Teams', () => {
+  // Work Tracker 1973 (drive.md "Pro").
+  describe('on a team on Free', () => {
     beforeEach(() => setProForTests(true));
     afterEach(() => setProForTests(false));
 
-    it('keeps the card, with the Pro badge and Upgrade Team, and never the connect flow', async () => {
+    it('keeps the card, with the Pro badge and Upgrade to Pro, and never the connect flow', async () => {
       const el = card(teamClient(ok({ connected: false, included: false })));
-      expect(
-        await screen.findByText(/Google Drive sync for teams comes with Pro for Teams\./),
-      ).toBeTruthy();
+      expect(await screen.findByText(/Google Drive sync comes with Pro\./)).toBeTruthy();
       expect(el()!.getAttribute('data-team-drive')).toBe('pro');
-      expect(screen.getByRole('img', { name: 'Part of Pro for Teams' })).toBeTruthy();
-      expect(screen.getAllByText('Pro for Teams').length).toBeGreaterThan(0);
+      expect(screen.getByRole('img', { name: 'Part of Pro' })).toBeTruthy();
+      expect(screen.getAllByText('Pro').length).toBeGreaterThan(0);
       expect(screen.queryByRole('textbox', { name: 'Folder name' })).toBeNull();
       expect(screen.queryByRole('button', { name: 'Connect Google Drive' })).toBeNull();
-      // No upgrade dialog mounted here: Upgrade Team goes to the pricing page.
-      fireEvent.click(screen.getByRole('button', { name: 'Upgrade Team' }));
+      // No upgrade dialog mounted here: Upgrade to Pro goes to the pricing page.
+      fireEvent.click(screen.getByRole('button', { name: 'Upgrade to Pro' }));
       expect(assign).toHaveBeenCalledTimes(1);
       expect(String(assign.mock.calls[0]![0])).toMatch(/\/pricing/);
     });
 
-    it('shows a mirror its team dropped off Pro for Teams paused, its folder kept, with Upgrade Team and Disconnect', async () => {
+    it('shows a mirror its team took off Pro paused, its folder kept, with Upgrade to Pro and Disconnect', async () => {
       const el = card(
         teamClient(
           ok({
@@ -194,20 +192,20 @@ describe('the card’s states', () => {
       );
       expect(
         await screen.findByText(
-          'Syncing is paused because this team is no longer on Pro for Teams. The folder and files already in Google Drive stay, and syncing picks up where it left off once the team upgrades.',
+          'Syncing is paused because this space is on Free. The folder and files already in Google Drive stay, and syncing picks up where it left off once it has Pro.',
         ),
       ).toBeTruthy();
       expect(el()!.getAttribute('data-team-drive')).toBe('paused');
       expect(screen.getAllByText('Paused').length).toBeGreaterThan(0);
       expect(screen.getByRole('link', { name: /Design \(liveworkspace\)/ })).toBeTruthy();
-      expect(screen.getByRole('img', { name: 'Part of Pro for Teams' })).toBeTruthy();
-      expect(screen.getByRole('button', { name: 'Upgrade Team' })).toBeTruthy();
+      expect(screen.getByRole('img', { name: 'Part of Pro' })).toBeTruthy();
+      expect(screen.getByRole('button', { name: 'Upgrade to Pro' })).toBeTruthy();
       expect(screen.getByRole('button', { name: 'Disconnect' })).toBeTruthy();
       expect(screen.queryByRole('button', { name: 'Reconnect' })).toBeNull();
       expect(screen.queryByRole('button', { name: 'Rename Folder' })).toBeNull();
     });
 
-    it('offers the upgrade once a mirror paused for another reason on a team off Pro for Teams is disconnected', async () => {
+    it('offers the upgrade once a mirror paused for another reason on a team off Pro is disconnected', async () => {
       // needs_reconnect wins over the plan's pause (drive.md "Two reasons at once"), so `reason` is revoked.
       const client = teamClient(
         ok({ ...CONNECTED, included: false, status: 'needs_reconnect', reason: 'revoked' }),
@@ -217,7 +215,7 @@ describe('the card’s states', () => {
       fireEvent.click(
         within(await screen.findByRole('dialog')).getByRole('button', { name: 'Disconnect' }),
       );
-      expect(await screen.findByRole('button', { name: 'Upgrade Team' })).toBeTruthy();
+      expect(await screen.findByRole('button', { name: 'Upgrade to Pro' })).toBeTruthy();
       expect(screen.queryByRole('button', { name: 'Connect Google Drive' })).toBeNull();
     });
 
@@ -228,7 +226,7 @@ describe('the card’s states', () => {
       fireEvent.click(
         within(await screen.findByRole('dialog')).getByRole('button', { name: 'Disconnect' }),
       );
-      expect(await screen.findByRole('button', { name: 'Upgrade Team' })).toBeTruthy();
+      expect(await screen.findByRole('button', { name: 'Upgrade to Pro' })).toBeTruthy();
       expect(screen.queryByRole('button', { name: 'Connect Google Drive' })).toBeNull();
       expect(client.disconnectTeam).toHaveBeenCalledWith('t1');
     });
@@ -376,11 +374,11 @@ describe('the card’s states', () => {
 });
 
 describe('a team without a connection', () => {
-  it('asks the plain read for the plan when Check now says not connected, so Free shows Upgrade Team', async () => {
+  it('asks the plain read for the plan when Check now says not connected, so Free shows Upgrade to Pro', async () => {
     const client = teamClient(ok({ connected: false, included: false }));
     client.checkTeam.mockResolvedValue(refused(404, 'not_connected'));
     card(client);
-    expect(await screen.findByRole('button', { name: 'Upgrade Team' })).toBeTruthy();
+    expect(await screen.findByRole('button', { name: 'Upgrade to Pro' })).toBeTruthy();
     expect(screen.queryByRole('button', { name: 'Connect Google Drive' })).toBeNull();
   });
 });
@@ -487,7 +485,7 @@ describe('who sees it', () => {
   }
 
   const people: ExplorerView = { kind: 'team', id: 't1', tab: 'people' };
-  const aside = () => screen.findByRole('complementary', { name: 'About the team' });
+  const aside = () => screen.findByRole('complementary', { name: 'About the space' });
 
   it('shows an admin the card on People, and the ⋯ menu’s Google Drive Sync opens it', async () => {
     const client = teamClient(ok(CONNECTED));

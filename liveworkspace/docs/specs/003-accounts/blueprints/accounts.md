@@ -212,7 +212,7 @@ own Settings (the editors count their own), under the signup app read before the
 
 ## Performance and limits
 
-Lists are bounded: 50 teams an account, 200 members a team, 20 live API tokens, 100 ids a profile, email or notify
+Lists are bounded: 50 teams an account, a space's members by its tier, 20 live API tokens, 100 ids a profile, email or notify
 read, 16,384 bytes of settings a row, 500 rows a change-feed page. Every cron sweep takes a bounded batch (25 purges,
 10 x 100 team events, 100 accounts a lifecycle stage, 500 expiries and 100 reminders a stage, 100 token
 warnings, 500 idle guests). Measured numbers are in [sign-in.md "Performance"](../sign-in.md#performance).
@@ -402,67 +402,69 @@ Every log line the service writes, by its fingerprint (the first literal of the 
 
 **Production**
 
-| Setting                           | Value                                                                                                                        |
-| --------------------------------- | ---------------------------------------------------------------------------------------------------------------------------- |
-| Worker name                       | `liveworkspace-accounts`                                                                                                     |
-| Route                             | `www.liveworkspace.app/api/auth/*`, `liveworkspace.app/api/auth/*`                                                           |
-| Route                             | `www.liveworkspace.app/api/account/*`, `liveworkspace.app/api/account/*`                                                     |
-| Route                             | `www.liveworkspace.app/.well-known/openid-configuration*`, `liveworkspace.app/.well-known/openid-configuration*`             |
-| Route                             | `www.liveworkspace.app/.well-known/oauth-authorization-server*`, `liveworkspace.app/.well-known/oauth-authorization-server*` |
-| D1 `AUTH_DB`                      | `liveworkspace-accounts`, migrations `migrations`                                                                            |
-| Service `INDEX`                   | `liveworkspace-index`                                                                                                        |
-| Service `TELEMETRY`               | `liveworkspace-telemetry`                                                                                                    |
-| Service `DRIVE`                   | `liveworkspace-drive`                                                                                                        |
-| Service `SUBSCRIPTION`            | `liveworkspace-subscription`                                                                                                 |
-| Durable Object `WORKBENCH`        | class `WorkbenchStore`                                                                                                       |
-| Rate limit `CODE_IP_LIMITER`      | 10 per 60 s                                                                                                                  |
-| Rate limit `CODE_EMAIL_LIMITER`   | 3 per 60 s                                                                                                                   |
-| Rate limit `GUEST_LIMITER`        | 60 per 60 s                                                                                                                  |
-| Rate limit `TEAM_LINK_LIMITER`    | 20 per 60 s                                                                                                                  |
-| Rate limit `WORKBENCH_LIMITER`    | 30 per 60 s                                                                                                                  |
-| Rate limit `LEGACY_GUEST_LIMITER` | 10 per 60 s                                                                                                                  |
-| Email `EMAIL`                     | `send_email`                                                                                                                 |
-| Crons                             | `17 * * * *`, `*/15 * * * *`                                                                                                 |
-| Var `ENVIRONMENT`                 | `production`                                                                                                                 |
-| Var `BASE_URL`                    | `https://www.liveworkspace.app`                                                                                              |
-| Var `INDEX_URL`                   | `https://www.liveworkspace.app/api/index`                                                                                    |
-| Var `EMAIL_FROM`                  | `sign-in@liveworkspace.app`                                                                                                  |
-| Var `TURNSTILE_SITE_KEY`          | `0x4AAAAAAFlfZFYIdJsaQor8`                                                                                                   |
-| Var `TELEMETRY_URL`               | `https://www.liveworkspace.app/api/telemetry`                                                                                |
-| Var `SIGN_IN_ON_APP_ORIGINS`      | `true`                                                                                                                       |
-| Var `GOOGLE_ON_APP_ORIGINS`       | `false`                                                                                                                      |
+| Setting                                      | Value                                                                                                                                            |
+| -------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Worker name                                  | `liveworkspace-accounts`                                                                                                                         |
+| Route                                        | `www.liveworkspace.app/api/auth/*`, `liveworkspace.app/api/auth/*`                                                                               |
+| Route                                        | `www.liveworkspace.app/api/account/*`, `liveworkspace.app/api/account/*`                                                                         |
+| Route                                        | `www.liveworkspace.app/.well-known/openid-configuration*`, `liveworkspace.app/.well-known/openid-configuration*`                                 |
+| Route                                        | `www.liveworkspace.app/.well-known/oauth-authorization-server*`, `liveworkspace.app/.well-known/oauth-authorization-server*`                     |
+| D1 `AUTH_DB`                                 | `liveworkspace-accounts`, migrations `migrations`                                                                                                |
+| Service `INDEX`                              | `liveworkspace-index`                                                                                                                            |
+| Service `TELEMETRY`                          | `liveworkspace-telemetry`                                                                                                                        |
+| Service `DRIVE`                              | `liveworkspace-drive`                                                                                                                            |
+| Service `SUBSCRIPTION`                       | `liveworkspace-subscription`                                                                                                                     |
+| Var `PRO_ENABLED`, secret `SUBSCRIPTION_KEY` | How many people a space holds is asked with them (`teams/space-limit.ts`); the key is the subscription Worker's `SUBSCRIPTION_KEY_LIVEWORKSPACE` |
+| Durable Object `WORKBENCH`                   | class `WorkbenchStore`                                                                                                                           |
+| Rate limit `CODE_IP_LIMITER`                 | 10 per 60 s                                                                                                                                      |
+| Rate limit `CODE_EMAIL_LIMITER`              | 3 per 60 s                                                                                                                                       |
+| Rate limit `GUEST_LIMITER`                   | 60 per 60 s                                                                                                                                      |
+| Rate limit `TEAM_LINK_LIMITER`               | 20 per 60 s                                                                                                                                      |
+| Rate limit `WORKBENCH_LIMITER`               | 30 per 60 s                                                                                                                                      |
+| Rate limit `LEGACY_GUEST_LIMITER`            | 10 per 60 s                                                                                                                                      |
+| Email `EMAIL`                                | `send_email`                                                                                                                                     |
+| Crons                                        | `17 * * * *`, `*/15 * * * *`                                                                                                                     |
+| Var `ENVIRONMENT`                            | `production`                                                                                                                                     |
+| Var `BASE_URL`                               | `https://www.liveworkspace.app`                                                                                                                  |
+| Var `INDEX_URL`                              | `https://www.liveworkspace.app/api/index`                                                                                                        |
+| Var `EMAIL_FROM`                             | `sign-in@liveworkspace.app`                                                                                                                      |
+| Var `TURNSTILE_SITE_KEY`                     | `0x4AAAAAAFlfZFYIdJsaQor8`                                                                                                                       |
+| Var `TELEMETRY_URL`                          | `https://www.liveworkspace.app/api/telemetry`                                                                                                    |
+| Var `SIGN_IN_ON_APP_ORIGINS`                 | `true`                                                                                                                                           |
+| Var `GOOGLE_ON_APP_ORIGINS`                  | `false`                                                                                                                                          |
 
 **`env.staging`**
 
-| Setting                           | Value                                                               |
-| --------------------------------- | ------------------------------------------------------------------- |
-| Worker name                       | `liveworkspace-accounts-staging`                                    |
-| Route                             | `staging.liveworkspace.app/api/auth/*`                              |
-| Route                             | `staging.liveworkspace.app/api/account/*`                           |
-| Route                             | `staging.liveworkspace.app/.well-known/openid-configuration*`       |
-| Route                             | `staging.liveworkspace.app/.well-known/oauth-authorization-server*` |
-| D1 `AUTH_DB`                      | `liveworkspace-accounts-staging`, migrations `migrations`           |
-| Service `INDEX`                   | `liveworkspace-index-staging`                                       |
-| Service `TELEMETRY`               | `liveworkspace-telemetry-staging`                                   |
-| Service `DRIVE`                   | `liveworkspace-drive-staging`                                       |
-| Service `SUBSCRIPTION`            | `liveworkspace-subscription-staging`                                |
-| Durable Object `WORKBENCH`        | class `WorkbenchStore`                                              |
-| Rate limit `CODE_IP_LIMITER`      | 10 per 60 s                                                         |
-| Rate limit `CODE_EMAIL_LIMITER`   | 3 per 60 s                                                          |
-| Rate limit `GUEST_LIMITER`        | 60 per 60 s                                                         |
-| Rate limit `TEAM_LINK_LIMITER`    | 20 per 60 s                                                         |
-| Rate limit `WORKBENCH_LIMITER`    | 30 per 60 s                                                         |
-| Rate limit `LEGACY_GUEST_LIMITER` | 10 per 60 s                                                         |
-| Email `EMAIL`                     | `send_email`                                                        |
-| Crons                             | `17 * * * *`, `*/15 * * * *`                                        |
-| Var `ENVIRONMENT`                 | `staging`                                                           |
-| Var `BASE_URL`                    | `https://staging.liveworkspace.app`                                 |
-| Var `INDEX_URL`                   | `https://staging.liveworkspace.app/api/index`                       |
-| Var `EMAIL_FROM`                  | `sign-in@liveworkspace.app`                                         |
-| Var `TURNSTILE_SITE_KEY`          | `0x4AAAAAAFlfZFYIdJsaQor8`                                          |
-| Var `TELEMETRY_URL`               | `https://staging.liveworkspace.app/api/telemetry`                   |
-| Var `SIGN_IN_ON_APP_ORIGINS`      | `true`                                                              |
-| Var `GOOGLE_ON_APP_ORIGINS`       | `false`                                                             |
+| Setting                                      | Value                                                                                                                                            |
+| -------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Worker name                                  | `liveworkspace-accounts-staging`                                                                                                                 |
+| Route                                        | `staging.liveworkspace.app/api/auth/*`                                                                                                           |
+| Route                                        | `staging.liveworkspace.app/api/account/*`                                                                                                        |
+| Route                                        | `staging.liveworkspace.app/.well-known/openid-configuration*`                                                                                    |
+| Route                                        | `staging.liveworkspace.app/.well-known/oauth-authorization-server*`                                                                              |
+| D1 `AUTH_DB`                                 | `liveworkspace-accounts-staging`, migrations `migrations`                                                                                        |
+| Service `INDEX`                              | `liveworkspace-index-staging`                                                                                                                    |
+| Service `TELEMETRY`                          | `liveworkspace-telemetry-staging`                                                                                                                |
+| Service `DRIVE`                              | `liveworkspace-drive-staging`                                                                                                                    |
+| Service `SUBSCRIPTION`                       | `liveworkspace-subscription-staging`                                                                                                             |
+| Var `PRO_ENABLED`, secret `SUBSCRIPTION_KEY` | How many people a space holds is asked with them (`teams/space-limit.ts`); the key is the subscription Worker's `SUBSCRIPTION_KEY_LIVEWORKSPACE` |
+| Durable Object `WORKBENCH`                   | class `WorkbenchStore`                                                                                                                           |
+| Rate limit `CODE_IP_LIMITER`                 | 10 per 60 s                                                                                                                                      |
+| Rate limit `CODE_EMAIL_LIMITER`              | 3 per 60 s                                                                                                                                       |
+| Rate limit `GUEST_LIMITER`                   | 60 per 60 s                                                                                                                                      |
+| Rate limit `TEAM_LINK_LIMITER`               | 20 per 60 s                                                                                                                                      |
+| Rate limit `WORKBENCH_LIMITER`               | 30 per 60 s                                                                                                                                      |
+| Rate limit `LEGACY_GUEST_LIMITER`            | 10 per 60 s                                                                                                                                      |
+| Email `EMAIL`                                | `send_email`                                                                                                                                     |
+| Crons                                        | `17 * * * *`, `*/15 * * * *`                                                                                                                     |
+| Var `ENVIRONMENT`                            | `staging`                                                                                                                                        |
+| Var `BASE_URL`                               | `https://staging.liveworkspace.app`                                                                                                              |
+| Var `INDEX_URL`                              | `https://staging.liveworkspace.app/api/index`                                                                                                    |
+| Var `EMAIL_FROM`                             | `sign-in@liveworkspace.app`                                                                                                                      |
+| Var `TURNSTILE_SITE_KEY`                     | `0x4AAAAAAFlfZFYIdJsaQor8`                                                                                                                       |
+| Var `TELEMETRY_URL`                          | `https://staging.liveworkspace.app/api/telemetry`                                                                                                |
+| Var `SIGN_IN_ON_APP_ORIGINS`                 | `true`                                                                                                                                           |
+| Var `GOOGLE_ON_APP_ORIGINS`                  | `false`                                                                                                                                          |
 
 Env fields (`env.ts`): `ACCOUNTS_KEY_MEDIA`, `ADMIN_TOKEN`, `BASE_URL`, `BETTER_AUTH_SECRET`, `DRIVE_KEY_ACCOUNTS`, `EMAIL_FROM`, `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `GOOGLE_ON_APP_ORIGINS`, `INDEX_MERGE_KEY`, `INDEX_URL`, `LEGACY_GUEST_ID_HMAC_SECRET`, `LEGACY_GUEST_REKEY_SECRET`, `SIGN_IN_ON_APP_ORIGINS`, `TELEMETRY_KEY_LIVEDESIGN`, `TELEMETRY_KEY_LIVEDIAGRAM`, `TELEMETRY_KEY_LIVEDOCUMENTS`, `TELEMETRY_KEY_LIVEPLANNER`, `TELEMETRY_URL`, `TURNSTILE_SECRET_KEY`, `TURNSTILE_SITE_KEY`.
 
@@ -620,7 +622,7 @@ redo it (or drop it once upstream batches the lookup) and keep that test passing
 | `SIGN_IN_OPTIONS_PATH`               | `'/sign-in-options'`                                                             | `sign-in-options.ts` |
 | `TEAM_NAME_MAX_LENGTH`               | `80`                                                                             | `teams/shared.ts`    |
 | `MAX_TEAMS_PER_ACCOUNT`              | `50`                                                                             | `teams/shared.ts`    |
-| `MAX_MEMBERS_PER_TEAM`               | `200`                                                                            | `teams/shared.ts`    |
+| `LEGACY_MEMBERS_PER_SPACE`           | `200` (with Pro off; with it on, the tier's `spaceMembers`)                      | `teams/shared.ts`    |
 | `ORGANISATION_MAX_LENGTH`            | `80`                                                                             | `teams/shared.ts`    |
 | `INVITE_LINK_TTL_MS`                 | `7 * 24 * 60 * 60 * 1000`                                                        | `teams/shared.ts`    |
 | `REMINDER_AGES_MS`                   | `[1 * DAY_MS, 7 * DAY_MS, 21 * DAY_MS] as const`                                 | `teams/shared.ts`    |

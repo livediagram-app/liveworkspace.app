@@ -405,17 +405,17 @@ describe('event-storming board commands', () => {
 });
 
 // Photo import (docs/specs/021-event-storming/event-storming.md Phase 8) is offered only where it can actually run:
-// an event-storming board, on a deployment that has a model key.
+// an event-storming board, where photos can be read.
 describe('the photo-import command', () => {
   it('is absent on an ordinary diagram', () => {
     expect(ids({ ...base, photoImportAvailable: true })).not.toContain('photo-import');
   });
 
-  it('is absent without a model key, however much of a board this is', () => {
+  it('is absent where photos cannot be read, however much of a board this is', () => {
     expect(ids({ ...base, esBoard: true })).not.toContain('photo-import');
   });
 
-  it('is offered on an ES board when the model is configured', () => {
+  it('is offered on an ES board where photos can be read', () => {
     expect(ids({ ...base, esBoard: true, photoImportAvailable: true })).toContain('photo-import');
   });
 

@@ -7,6 +7,7 @@ import {
   formatTierLimit,
   LIMIT_GROUPS,
   LIMIT_ROWS,
+  priceList,
   PRICES,
   type MeResponse,
   type OwnerScope,
@@ -19,6 +20,7 @@ import {
 } from '@liveworkspace/subscription-ui';
 import {
   meResponse,
+  personal,
   serviceFetch,
   setProForTests,
   summary,
@@ -36,8 +38,8 @@ import { preloadSubscriptionPanel, subscriptionRows } from './rows';
 import { SubscriptionScope } from './SubscriptionScope';
 import { SubscriptionTierHint } from './TierHint';
 
-// Settings › Subscription (liveworkspace/docs/specs/019-subscription/subscription.md "What people see"): your tier,
-// your teams and your usage, with the banners for a failed renewal and a cancel still running out.
+// Settings › Subscription (liveworkspace/docs/specs/019-subscription/subscription.md "What people see"): your spaces
+// and your usage, with the banners for a failed renewal and a cancel still running out.
 
 const ME: OwnerScope = 'p:user_ada';
 const NORTH: OwnerScope = 't:team_north';
@@ -63,7 +65,7 @@ afterEach(() => {
 
 const renderRow = (row: SettingsRow): ReactNode => (row.kind === 'custom' ? row.render() : null);
 
-/** The category's three cells, as the panel draws them, over the service the test stands in. */
+/** The category's two cells, as the panel draws them, over the service the test stands in. */
 async function panel(service: Service = {}, token: string | null = 'tok') {
   const { fetcher, calls } = serviceFetch(service);
   const navigate = vi.fn();
@@ -77,8 +79,8 @@ async function panel(service: Service = {}, token: string | null = 'tok') {
   const cell = (name: string) =>
     document.querySelector(`[data-settings-cell="subscription-${name}"]`) as HTMLElement;
   // The cells' own chunk has landed.
-  await waitFor(() => expect(cell('tier').querySelector('[aria-busy].rounded-lg')).toBeNull());
-  return { calls, navigate, tier: cell('tier'), teams: cell('teams'), usage: cell('usage') };
+  await waitFor(() => expect(cell('spaces').querySelector('[aria-busy].rounded-lg')).toBeNull());
+  return { calls, navigate, tier: cell('spaces'), teams: cell('spaces'), usage: cell('usage') };
 }
 
 const ready = (tier: HTMLElement) =>
@@ -101,8 +103,7 @@ describe('the Subscription category', () => {
     )!;
     expect(category.label).toBe('Subscription');
     expect(category.rows.map((row) => [row.key, row.section])).toEqual([
-      ['subscriptionTier', undefined],
-      ['subscriptionTeams', 'Your Teams'],
+      ['subscriptionSpaces', 'Your Spaces'],
       ['subscriptionUsage', 'Your Usage'],
     ]);
     const { container } = render(<SettingsCategoryTile id="subscription" />);
@@ -136,7 +137,7 @@ describe('the Subscription category', () => {
     expect(hint()!.textContent).toBe('');
     await waitFor(() => expect(hint()!.textContent).toBe('Free'));
     free.unmount();
-    rail({ me: meResponse({ personal: summary(ME, 'pro') }) });
+    rail({ me: meResponse({ personal: personal('pro') }) });
     await waitFor(() => expect(hint()!.textContent).toBe('Pro'));
     // No other category carries a hint.
     expect(document.querySelectorAll('[data-settings-hint]')).toHaveLength(1);
@@ -174,7 +175,7 @@ describe('the Subscription category', () => {
     expect(calls).toEqual([]);
   });
 
-  it('mounts its own read where the page has none: one for all three cells', async () => {
+  it('mounts its own read where the page has none: one for both cells', async () => {
     const { fetcher, calls } = serviceFetch();
     const seen: string[] = [];
     vi.stubGlobal('fetch', (input: RequestInfo | URL, init?: RequestInit) => {
@@ -212,45 +213,48 @@ describe('the Subscription category', () => {
   });
 });
 
-describe('Settings › Subscription, your tier', () => {
+describe('Settings › Subscription, My Work', () => {
   it('Free: what Pro adds, Upgrade to Pro and its price a month', async () => {
     const { tier } = await panel();
     await ready(tier);
     expect(
       tier.querySelector('[data-subscription-tier]')!.getAttribute('data-subscription-tier'),
     ).toBe('free');
-    expect(within(tier).getByText('Free')).toBeTruthy();
-    expect(within(tier).queryByRole('img', { name: 'You Have Pro' })).toBeNull();
-    expect(within(tier).getByText(`${formatPrice(PRICES.GBP.pro, 'GBP')} a month`)).toBeTruthy();
-    fireEvent.click(within(tier).getByRole('button', { name: 'Upgrade to Pro' }));
+    expect(
+      within(tier).getByText(`Just you · Free · Pro is ${formatPrice(PRICES.GBP, 'GBP')} a month`),
+    ).toBeTruthy();
+    expect(within(tier).queryByRole('img')).toBeNull();
+    fireEvent.click(within(tier).getByRole('button', { name: 'Upgrade to Pro: My Work' }));
     // The dialog's code is in (beforeAll), so the press itself draws it: nothing to wait for.
     expect(screen.getByRole('dialog', { name: 'One Upgrade, Every App' })).toBeTruthy();
   });
 
   it('Pro: the badge, the price in the subscription’s own currency, the renewal day and Manage Billing', async () => {
     const me = meResponse({
-      personal: summary(ME, 'pro', { currency: 'USD', amount: 10, periodEnd: RENEWS }),
+      personal: personal('pro', { currency: 'USD', amount: 10, periodEnd: RENEWS }),
       // The visitor's own prices are another currency: the subscription's wins.
-      prices: { currency: 'GBP', ...PRICES.GBP },
+      prices: priceList('GBP'),
     });
     const { tier, calls, navigate } = await panel({ me });
     await ready(tier);
-    expect(within(tier).getByRole('img', { name: 'You Have Pro' })).toBeTruthy();
+    expect(within(tier).getByRole('img', { name: 'My Work Is on Pro' })).toBeTruthy();
     expect(
-      within(tier).getByText(`${formatPrice(10, 'USD')} a month. Renews ${formatDay(RENEWS)}.`),
+      within(tier).getByText(
+        `1 seat · ${formatPrice(10, 'USD')} a month · Renews ${formatDay(RENEWS)}`,
+      ),
     ).toBeTruthy();
-    expect(within(tier).queryByRole('button', { name: 'Upgrade to Pro' })).toBeNull();
+    expect(within(tier).queryByRole('button', { name: /Upgrade/ })).toBeNull();
     expect(within(tier).queryByRole('status')).toBeNull();
-    fireEvent.click(within(tier).getByRole('button', { name: 'Manage Billing' }));
+    fireEvent.click(within(tier).getByRole('button', { name: 'Manage Billing: My Work' }));
     await waitFor(() => expect(navigate).toHaveBeenCalled());
     expect(calls.find((call) => call.path === '/portal')!.body).toMatchObject({ owner: ME });
   });
 
   it('Back from the portal out of the browser’s cache lets Manage Billing go', async () => {
-    const me = meResponse({ personal: summary(ME, 'pro', { periodEnd: RENEWS }) });
+    const me = meResponse({ personal: personal('pro', { periodEnd: RENEWS }) });
     const { tier, navigate } = await panel({ me });
     await ready(tier);
-    const button = within(tier).getByRole('button', { name: 'Manage Billing' });
+    const button = within(tier).getByRole('button', { name: 'Manage Billing: My Work' });
     fireEvent.click(button);
     await waitFor(() => expect(navigate).toHaveBeenCalled());
     // Left for the portal: busy until the page goes (busy-buttons.md).
@@ -264,7 +268,7 @@ describe('Settings › Subscription, your tier', () => {
 
   it('past due: the banner with the day grace ends, and Update Payment opens the portal', async () => {
     const me = meResponse({
-      personal: summary(ME, 'pro', { state: 'past_due', graceEnds: GRACE_ENDS, periodEnd: RENEWS }),
+      personal: personal('pro', { state: 'past_due', graceEnds: GRACE_ENDS, periodEnd: RENEWS }),
     });
     const { tier, calls, navigate } = await panel({ me });
     await ready(tier);
@@ -276,16 +280,16 @@ describe('Settings › Subscription, your tier', () => {
       `Pro stays on until ${formatDay(GRACE_ENDS)} while you sort it out.`,
     );
     expect(banner.textContent).not.toContain('7 days');
-    fireEvent.click(within(banner).getByRole('button', { name: 'Update Payment' }));
+    fireEvent.click(within(banner).getByRole('button', { name: 'Update Payment: My Work' }));
     await waitFor(() => expect(navigate).toHaveBeenCalled());
     expect(calls.some((call) => call.path === '/portal')).toBe(true);
     // Still Pro while in grace.
-    expect(within(tier).getByRole('img', { name: 'You Have Pro' })).toBeTruthy();
+    expect(within(tier).getByRole('img', { name: 'My Work Is on Pro' })).toBeTruthy();
   });
 
   it('cancelling: the banner with the day Pro ends, and Keep Pro opens the portal', async () => {
     const me = meResponse({
-      personal: summary(ME, 'pro', { state: 'cancelling', periodEnd: RENEWS }),
+      personal: personal('pro', { state: 'cancelling', periodEnd: RENEWS }),
     });
     const { tier, calls, navigate } = await panel({ me });
     await ready(tier);
@@ -293,15 +297,15 @@ describe('Settings › Subscription, your tier', () => {
     expect(banner.getAttribute('data-callout')).toBe('info');
     expect(banner.textContent).toContain(`Pro Ends on ${formatDay(RENEWS)}`);
     expect(banner.textContent).toContain('you won’t be charged again');
-    expect(within(tier).getByText(new RegExp(`Ends ${formatDay(RENEWS)}\\.$`))).toBeTruthy();
-    fireEvent.click(within(banner).getByRole('button', { name: 'Keep Pro' }));
+    expect(within(tier).getByText(new RegExp(`Ends ${formatDay(RENEWS)}$`))).toBeTruthy();
+    fireEvent.click(within(banner).getByRole('button', { name: 'Keep Pro: My Work' }));
     await waitFor(() => expect(navigate).toHaveBeenCalled());
     expect(calls.some((call) => call.path === '/portal')).toBe(true);
   });
 
   const ENDED = Date.UTC(2026, 10, 18);
   const ended = (over: Parameters<typeof summary>[2] = {}) =>
-    meResponse({ personal: summary(ME, 'free', { endedAt: ENDED, endedTier: 'pro', ...over }) });
+    meResponse({ personal: personal('free', { endedAt: ENDED, ...over }) });
 
   it('back on Free, as the service says: what changed, nothing deleted, and the way back', async () => {
     const { tier } = await panel({
@@ -309,29 +313,26 @@ describe('Settings › Subscription, your tier', () => {
     });
     await ready(tier);
     const card = tier.querySelector('[data-back-on-free]') as HTMLElement;
-    expect(card.getAttribute('data-back-on-free')).toBe('pro');
+    expect(card.getAttribute('data-back-on-free')).toBe('mine');
     expect(within(card).getByRole('heading', { name: 'You’re Back on Free' })).toBeTruthy();
-    expect(card.textContent).toContain('Pro has ended. Nothing was deleted.');
+    expect(card.textContent).toContain('My Work’s Pro has ended. Nothing was deleted.');
     const change = (key: string) =>
       card.querySelector(`[data-lapsed-change="${key}"]`)!.textContent;
     expect(change('runs')).toBe(
-      'Automation Runs250 a month across all your items again, down from 5,000. Rules that send to Slack, Teams or a webhook stay on.Lower Limit',
+      'Automation Runs250 a month across all My Work’s items again, down from 2,000 a member. Rules that send to Slack, Teams or a webhook stay on.Lower Limit',
     );
-    expect(change('rules')).toBe(
-      'Automation Rules25 across all your items, down from unlimited. Every rule stays; new ones wait until you are under.Lower Limit',
-    );
+    expect(change('members')).toContain('Up to 5 again.');
     // Over Free's storage: every image stays, and uploads wait.
     expect(change('images')).toBe(
-      'Image Storage2.1 GB of 500 MB. Every image stays; uploads pause until you are under.Uploads Paused',
+      'Image Storage2.1 GB of 500 MB. Every image stays; uploads pause until My Work is under.Uploads Paused',
     );
     expect(change('history')).toContain('kept for 7 days.');
-    // One leading button: the card's, while it is shown.
     expect(
       within(tier)
         .getAllByRole('button')
         .map((button) => button.textContent),
     ).toEqual(['Go Pro Again', 'Dismiss', 'Upgrade to Pro']);
-    fireEvent.click(within(card).getByRole('button', { name: 'Go Pro Again' }));
+    fireEvent.click(within(card).getByRole('button', { name: 'Go Pro Again: My Work' }));
     expect(screen.getByRole('dialog')).toBeTruthy();
   });
 
@@ -340,9 +341,9 @@ describe('Settings › Subscription, your tier', () => {
     await ready(tier);
     const card = tier.querySelector('[data-back-on-free]') as HTMLElement;
     expect(card.querySelector('[data-lapsed-change="images"]')!.textContent).toBe(
-      'Image Storage500 MB again, down from 25 GB. Every image stays.Lower Limit',
+      'Image Storage500 MB again, down from 5 GB a member. Every image stays.Lower Limit',
     );
-    fireEvent.click(within(card).getByRole('button', { name: 'Dismiss' }));
+    fireEvent.click(within(card).getByRole('button', { name: 'Dismiss: My Work' }));
     expect(tier.querySelector('[data-back-on-free]')).toBeNull();
     // The service keeps the word, so another browser says nothing either.
     await waitFor(() =>
@@ -372,7 +373,6 @@ describe('Settings › Subscription, your tier', () => {
       teams: [
         team(GARDEN, 'Garden', role, 'free', {
           endedAt: ENDED,
-          endedTier: 'team',
           usage: { imageStorageBytes: { used: 900_000_000 } },
         }),
       ],
@@ -381,26 +381,26 @@ describe('Settings › Subscription, your tier', () => {
   it("back on Free for a team: its admin sees what changed, the team's Drive sync paused among it", async () => {
     const { tier, teams } = await panel({ me: endedTeam('admin') });
     await ready(tier);
-    // The person's own tier never ended: their card says nothing of it.
-    expect(tier.querySelector('[data-back-on-free]')).toBeNull();
+    // The person's own tier never ended: one card, the space's.
+    expect(tier.querySelectorAll('[data-back-on-free]')).toHaveLength(1);
     const row = await waitFor(
-      () => teams.querySelector(`[data-subscription-team="team_garden"]`) as HTMLElement,
+      () => teams.querySelector(`[data-subscription-space="team_garden"]`) as HTMLElement,
     );
     const card = row.querySelector('[data-back-on-free]') as HTMLElement;
-    expect(card.getAttribute('data-back-on-free')).toBe('team');
+    expect(card.getAttribute('data-back-on-free')).toBe('team_garden');
     expect(within(card).getByRole('heading', { name: 'Garden Is Back on Free' })).toBeTruthy();
-    expect(card.textContent).toContain('The team’s Pro for Teams has ended. Nothing was deleted.');
+    expect(card.textContent).toContain('Garden’s Pro has ended. Nothing was deleted.');
     const change = (key: string) =>
       card.querySelector(`[data-lapsed-change="${key}"]`)?.textContent;
     expect(change('runs')).toContain(
-      'across all the team’s items again, down from 2,500 a member.',
+      'across all the space’s items again, down from 2,000 a member.',
     );
-    expect(change('images')).toContain('uploads pause until the team is under.');
+    expect(change('images')).toContain('uploads pause until the space is under.');
     expect(change('drive')).toBe(
-      'Team Google Drive SyncNothing more is copied to the team’s Google Drive folder until Pro for Teams is back. The connection, the folder and every file in it stay.Paused',
+      'Google Drive SyncNothing more is copied to the space’s Google Drive folder until Pro is back. The connection, the folder and every file in it stay.Paused',
     );
     expect(change('reader-insights')).toBe(
-      'Reader InsightsShared documents show readers from the last 7 days. Readers recorded on Pro for Teams are kept for 180 days and show again when Pro for Teams is back.Lower Limit',
+      'Reader InsightsShared documents show readers from the last 7 days. Readers recorded on Pro are kept for 180 days and show again when Pro is back.Lower Limit',
     );
     fireEvent.click(within(card).getByRole('button', { name: 'Go Pro Again: Garden' }));
     expect(screen.getByRole('dialog')).toBeTruthy();
@@ -425,19 +425,19 @@ describe('Settings › Subscription, your tier', () => {
     const { tier, teams } = await panel({ me: endedTeam('member') });
     await ready(tier);
     await waitFor(() =>
-      expect(teams.querySelector('[data-subscription-team="team_garden"]')).not.toBeNull(),
+      expect(teams.querySelector('[data-subscription-space="team_garden"]')).not.toBeNull(),
     );
     expect(teams.querySelector('[data-back-on-free]')).toBeNull();
   });
 
   it('a refused portal says why, in place', async () => {
-    const me = meResponse({ personal: summary(ME, 'pro') });
+    const me = meResponse({ personal: personal('pro') });
     const { tier, navigate } = await panel({
       me,
       refuse: { status: 409, error: 'not_subscribed' },
     });
     await ready(tier);
-    fireEvent.click(within(tier).getByRole('button', { name: 'Manage Billing' }));
+    fireEvent.click(within(tier).getByRole('button', { name: 'Manage Billing: My Work' }));
     expect((await within(tier).findByRole('alert')).textContent).toContain(
       'There is no subscription here to manage yet.',
     );
@@ -457,7 +457,7 @@ describe('Settings › Subscription, your tier', () => {
       </SubscriptionProvider>,
     );
     await waitFor(() =>
-      expect(screen.getAllByLabelText('Loading your subscription')).toHaveLength(3),
+      expect(screen.getAllByLabelText('Loading your subscription')).toHaveLength(2),
     );
     answer(meResponse());
     await waitFor(() => expect(document.querySelector('[data-subscription-tier]')).not.toBeNull());
@@ -465,19 +465,18 @@ describe('Settings › Subscription, your tier', () => {
   });
 
   it('signed out: says so, and asks nothing', async () => {
-    const { tier, teams, usage, calls } = await panel({}, null);
+    const { tier, usage, calls } = await panel({}, null);
     await waitFor(() => expect(tier.textContent).toContain('Sign in to see your subscription.'));
-    expect(teams.textContent).toBe('Shown once you are signed in.');
     expect(usage.textContent).toBe('Shown once you are signed in.');
     expect(calls).toEqual([]);
   });
 
   it('an unreachable service: one error with Try Again, which reads again', async () => {
     const service: Service = { down: true };
-    const { tier, teams, calls } = await panel(service);
+    const { tier, usage, calls } = await panel(service);
     const alert = await within(tier).findByRole('alert');
     expect(alert.textContent).toContain('Couldn’t load your subscription.');
-    expect(teams.textContent).toBe('Not loaded.');
+    expect(usage.textContent).toBe('Not loaded.');
     service.down = false;
     fireEvent.click(within(alert).getByRole('button', { name: 'Try Again' }));
     await ready(tier);
@@ -485,10 +484,10 @@ describe('Settings › Subscription, your tier', () => {
   });
 });
 
-describe('Settings › Subscription, your teams', () => {
+describe('Settings › Subscription, every other space', () => {
   const me = meResponse({
     teams: [
-      team(NORTH, 'Northwind Studio', 'admin', 'team', {
+      team(NORTH, 'Northwind Studio', 'admin', 'pro', {
         members: 12,
         seats: 12,
         amount: 72,
@@ -499,15 +498,13 @@ describe('Settings › Subscription, your teams', () => {
     ],
   });
   const row = (teams: HTMLElement, id: string) =>
-    teams.querySelector(`[data-subscription-team="${id}"]`) as HTMLElement;
+    teams.querySelector(`[data-subscription-space="${id}"]`) as HTMLElement;
 
   it('an admin of a subscribed team: its tier, cost and renewal, and Manage Billing', async () => {
     const { tier, teams, calls, navigate } = await panel({ me });
     await ready(tier);
     const north = row(teams, 'team_north');
-    expect(
-      within(north).getByRole('img', { name: 'Northwind Studio Has Pro for Teams' }),
-    ).toBeTruthy();
+    expect(within(north).getByRole('img', { name: 'Northwind Studio Is on Pro' })).toBeTruthy();
     expect(north.textContent).toContain(
       `You’re an admin · 12 seats · ${formatPrice(72, 'GBP')} a month · Renews ${formatDay(RENEWS)}`,
     );
@@ -518,17 +515,19 @@ describe('Settings › Subscription, your teams', () => {
     expect(calls.find((call) => call.path === '/portal')!.body).toMatchObject({ owner: NORTH });
   });
 
-  it('an admin of a team on Free: Upgrade Team opens the dialog on that team', async () => {
+  it('an admin of a team on Free: Upgrade to Pro opens the dialog on it', async () => {
     const { tier, teams } = await panel({ me });
     await ready(tier);
     const garden = row(teams, 'team_garden');
-    expect(garden.textContent).toContain('You’re an admin · 6 members · Free');
+    expect(garden.textContent).toContain(
+      `You’re an admin · 6 members · Free · Pro is ${formatPrice(36, 'GBP')} a month`,
+    );
     expect(within(garden).queryByRole('img')).toBeNull();
-    fireEvent.click(within(garden).getByRole('button', { name: 'Upgrade Team: Garden Club' }));
+    fireEvent.click(within(garden).getByRole('button', { name: 'Upgrade to Pro: Garden Club' }));
     const dialog = screen.getByRole('dialog', { name: 'One Upgrade, Every App' });
     await waitFor(() =>
-      expect(within(dialog).getByRole<HTMLSelectElement>('combobox', { name: 'Team' }).value).toBe(
-        'team_garden',
+      expect(within(dialog).getByRole<HTMLSelectElement>('combobox', { name: 'Space' }).value).toBe(
+        GARDEN,
       ),
     );
   });
@@ -543,7 +542,7 @@ describe('Settings › Subscription, your teams', () => {
     expect(screen.getByRole('dialog', { name: 'Ask an Admin About Pro' })).toBeTruthy();
   });
 
-  it('an admin of a team on Free is told who asked for Pro for Teams, why, when and their note', async () => {
+  it('an admin of a team on Free is told who asked for Pro, why, when and their note', async () => {
     const asked = Date.UTC(2026, 10, 21, 9);
     const { tier, teams } = await panel({
       me: meResponse({
@@ -554,8 +553,8 @@ describe('Settings › Subscription, your teams', () => {
               latest: [
                 {
                   name: 'Bea Lee',
-                  limit: 'automationRules',
-                  note: 'We need more rules.',
+                  limit: 'automationRunsPerMonth',
+                  note: 'We need more runs.',
                   at: asked,
                 },
                 { name: null, limit: null, note: null, at: asked - 86_400_000 },
@@ -572,20 +571,18 @@ describe('Settings › Subscription, your teams', () => {
       }),
     });
     await ready(tier);
-    const garden = row(teams, 'team_garden').querySelector('[data-team-requests]') as HTMLElement;
+    const garden = row(teams, 'team_garden').querySelector('[data-space-requests]') as HTMLElement;
     expect(garden.tagName).toBe('DETAILS');
     expect((garden as HTMLDetailsElement).open).toBe(false);
-    expect(garden.querySelector('summary')!.textContent).toBe(
-      '7 members have asked for Pro for Teams›',
-    );
+    expect(garden.querySelector('summary')!.textContent).toBe('7 members have asked for Pro›');
     // The days are in the reader's locale, so the test words them as this machine's does.
-    expect(garden.textContent).toContain(`Bea Lee · Automation Rules · ${formatShortDay(asked)}`);
-    expect(garden.textContent).toContain('“We need more rules.”');
+    expect(garden.textContent).toContain(`Bea Lee · Automation Runs · ${formatShortDay(asked)}`);
+    expect(garden.textContent).toContain('“We need more runs.”');
     expect(garden.textContent).toContain(`A member · ${formatShortDay(asked - 86_400_000)}`);
     expect(garden.textContent).toContain('and 5 more');
     expect(
-      row(teams, 'team_north').querySelector('[data-team-requests] summary')!.textContent,
-    ).toBe('Cy asked for Pro for Teams›');
+      row(teams, 'team_north').querySelector('[data-space-requests] summary')!.textContent,
+    ).toBe('Cy asked for Pro›');
   });
 
   it('a member who asked today is told so beside the team', async () => {
@@ -597,21 +594,21 @@ describe('Settings › Subscription, your teams', () => {
     });
     await ready(tier);
     const side = row(teams, 'team_side');
-    expect(side.querySelector('[data-team-asked]')!.textContent).toBe(
+    expect(side.querySelector('[data-space-asked]')!.textContent).toBe(
       `You asked on ${formatShortDay(askedAt)}`,
     );
-    expect(side.querySelector('[data-team-requests]')).toBeNull();
+    expect(side.querySelector('[data-space-requests]')).toBeNull();
   });
 
   it('a member of a subscribed team sees its tier, not its price, and has nothing to press', async () => {
     const { tier, teams } = await panel({
       me: meResponse({
-        teams: [team(NORTH, 'Northwind Studio', 'member', 'team', { amount: 72 })],
+        teams: [team(NORTH, 'Northwind Studio', 'member', 'pro', { amount: 72 })],
       }),
     });
     await ready(tier);
     const north = row(teams, 'team_north');
-    expect(north.textContent).toContain('You’re a member · 3 seats · Pro for Teams');
+    expect(north.textContent).toContain('You’re a member · 3 seats · Pro');
     expect(north.textContent).not.toContain(formatPrice(72, 'GBP'));
     expect(north.querySelector('button')).toBeNull();
   });
@@ -620,49 +617,62 @@ describe('Settings › Subscription, your teams', () => {
     const { tier, teams } = await panel({
       me: meResponse({
         teams: [
-          team(NORTH, 'Northwind Studio', 'member', 'team', { members: 5, seats: 3 }),
-          team('t:team_south', 'South', 'member', 'team', { members: 2, seats: 3 }),
+          team(NORTH, 'Northwind Studio', 'member', 'pro', { members: 5, seats: 3 }),
+          team('t:team_south', 'South', 'member', 'pro', { members: 3, seats: 3 }),
         ],
       }),
     });
     await ready(tier);
     expect(row(teams, 'team_north').textContent).toContain(
-      'You’re a member · 3 seats · Pro for Teams · 5 members now, seats update within the hour',
+      'You’re a member · 3 seats · Pro · 5 members now, seats update within the hour',
     );
-    // Two members pay for the smallest team's 3 seats: nothing to catch up.
     expect(row(teams, 'team_south').textContent).not.toContain('seats update');
   });
 
   it('a member is sent a team’s tier and counts alone, and the panel draws that without its billing', async () => {
     // What the service sends someone who is not an admin: no currency, amount, renewal or grace day, on a paid tier.
-    const stripped = team(NORTH, 'Northwind Studio', 'member', 'team', {
+    const stripped = team(NORTH, 'Northwind Studio', 'member', 'pro', {
       state: 'past_due',
       currency: null,
       amount: null,
       periodEnd: null,
       graceEnds: null,
-      usage: { rules: { used: 40 } },
+      usage: { automationRuns: { used: 40 } },
     });
     const { tier, teams } = await panel({ me: meResponse({ teams: [stripped] }) });
     await ready(tier);
     const north = row(teams, 'team_north');
-    expect(north.textContent).toContain('You’re a member · 3 seats · Pro for Teams');
+    expect(north.textContent).toContain('You’re a member · 3 seats · Pro');
     expect(north.textContent).not.toMatch(/null|undefined|NaN|Invalid Date/);
     expect(north.textContent).not.toMatch(/Renews|Payment failed|a month/);
     expect(north.querySelector('button')).toBeNull();
   });
 
-  it('no teams: the section hides itself, heading and note too', async () => {
-    const { tier, teams } = await panel();
+  it('a space its organisation pays for names no price, and its billing is the organisation’s page', async () => {
+    const { tier, teams, calls } = await panel({
+      me: meResponse({ teams: [team(NORTH, 'Northwind', 'admin', 'pro', { paidBy: 'org_1' })] }),
+    });
     await ready(tier);
-    expect(teams.textContent).not.toContain('No Teams Yet');
-    expect(teams.querySelector('[data-settings-hide-section]')).not.toBeNull();
+    const north = row(teams, 'team_north');
+    expect(north.textContent).toContain('Pro · Paid for by its organisation');
+    const assign = vi.fn();
+    vi.stubGlobal('location', { ...window.location, assign });
+    fireEvent.click(within(north).getByRole('button', { name: 'Manage Billing: Northwind' }));
+    expect(assign).toHaveBeenCalledWith(
+      expect.stringContaining('/explorer/organisation?id=org_1&tab=billing'),
+    );
+    expect(calls.some((call) => call.path === '/portal')).toBe(false);
+  });
+
+  it('in no other space: My Work alone', async () => {
+    const { tier } = await panel();
+    await ready(tier);
+    expect(tier.querySelectorAll('li[data-subscription-space]')).toHaveLength(1);
   });
 });
 
 describe('Settings › Subscription, your usage', () => {
-  // A person's own usage: every row but a team's alone (Team Google Drive Sync, Work Tracker 1973).
-  it('lists every row from LIMIT_ROWS but a team’s, grouped, each with its app’s logo', async () => {
+  it('lists every row from LIMIT_ROWS, grouped, each with its app’s logo', async () => {
     const { tier, usage } = await panel();
     await ready(tier);
     expect(
@@ -675,13 +685,10 @@ describe('Settings › Subscription, your usage', () => {
     ).toEqual(
       LIMIT_GROUPS.map((group) => ({
         group,
-        rows: LIMIT_ROWS.filter((row) => row.group === group && !row.teamOnly).map(
-          (row) => row.key,
-        ),
+        rows: LIMIT_ROWS.filter((row) => row.group === group).map((row) => row.key),
       })),
     );
-    expect(usage.querySelector('[data-usage-row="teamDriveSync"]')).toBeNull();
-    for (const row of LIMIT_ROWS.filter((r) => !r.teamOnly)) {
+    for (const row of LIMIT_ROWS) {
       const line = usage.querySelector(`[data-usage-row="${row.key}"]`) as HTMLElement;
       expect(line.textContent).toContain(row.label);
       expect(line.querySelector('svg')).not.toBeNull();
@@ -700,7 +707,7 @@ describe('Settings › Subscription, your usage', () => {
     expect(usage.textContent).not.toContain('The grey figure');
     expect(line('automationRunsPerMonth').textContent).toContain('Every app');
     expect(line('automationRunsPerMonth').textContent).not.toContain('per item');
-    expect(line('automationRunsPerMonth').textContent).toContain('5,000 a month on Pro');
+    expect(line('automationRunsPerMonth').textContent).toContain('2,000 a member on Pro');
     // Not counted: the limit in words.
     const history = LIMIT_ROWS.find((row) => row.key === 'historyDays')!;
     expect(within(line('historyDays')).queryByRole('meter')).toBeNull();
@@ -715,7 +722,7 @@ describe('Settings › Subscription, your usage', () => {
   it('on Pro: Pro’s limits and no grey figures', async () => {
     const { tier, usage } = await panel({
       me: meResponse({
-        personal: summary(ME, 'pro', {
+        personal: personal('pro', {
           usage: { automationRuns: { used: 40 }, emailToBoard: { used: 40 } },
         }),
       }),
@@ -725,7 +732,7 @@ describe('Settings › Subscription, your usage', () => {
     expect(usage.textContent).not.toContain('The grey figure');
     const runs = usage.querySelector('[data-usage-row="automationRunsPerMonth"]') as HTMLElement;
     expect(within(runs).getByRole('meter').getAttribute('aria-valuetext')).toBe(
-      '40 of 5,000 this month',
+      '40 of 2,000 this month',
     );
     expect(within(runs).queryByRole('button')).toBeNull();
     // Unlimited on Pro: the count alone, no meter to fill.
@@ -741,15 +748,15 @@ describe('Settings › Subscription, Show Usage For (Work Tracker 1553)', () => 
       .getByRole('meter')
       .getAttribute('aria-valuetext');
 
-  it('opens on the personal library and switches to each team’s usage, and back', async () => {
+  it('opens on My Work and switches to each space’s usage, and back', async () => {
     const { tier, usage } = await panel({
       me: meResponse({
         teams: [
           team(NORTH, 'North', 'member', 'free', {
             usage: { automationRuns: { used: 12 } },
           }),
-          team(GARDEN, 'Garden', 'admin', 'team', {
-            seats: 1,
+          team(GARDEN, 'Garden', 'admin', 'pro', {
+            seats: 6,
             usage: { automationRuns: { used: 900 } },
           }),
         ],
@@ -758,19 +765,19 @@ describe('Settings › Subscription, Show Usage For (Work Tracker 1553)', () => 
     await ready(tier);
     const select = within(usage).getByLabelText<HTMLSelectElement>('Show Usage For');
     expect([...select.options].map((option) => option.textContent)).toEqual([
-      'Personal Library',
+      'My Work',
       'North',
       'Garden',
     ]);
-    expect(select.value).toBe('');
+    expect(select.value).toBe(ME);
     expect(usage.querySelector('[data-usage-list]')?.getAttribute('data-usage-list')).toBe(ME);
     expect(usage.textContent).toContain(
-      'Items in your personal library count toward these limits.',
+      'Everything in My Work’s library counts toward these limits.',
     );
     expect(runs(usage)).toBe('205 of 250 this month');
 
     // A team the person is only a member of: its usage all the same.
-    fireEvent.change(select, { target: { value: 'team_north' } });
+    fireEvent.change(select, { target: { value: NORTH } });
     await waitFor(() =>
       expect(usage.querySelector('[data-usage-list]')?.getAttribute('data-usage-list')).toBe(NORTH),
     );
@@ -781,24 +788,24 @@ describe('Settings › Subscription, Show Usage For (Work Tracker 1553)', () => 
       'Everything in North’s library counts toward these limits, shared by everyone in it.',
     );
     expect(runs(usage)).toBe('12 of 250 this month');
-    // On Free, what Pro for Teams allows beside each row.
-    expect(usage.textContent).toContain('on Pro for Teams');
+    // On Free, what Pro allows beside each row.
+    expect(usage.textContent).toContain('on Pro');
 
-    fireEvent.change(select, { target: { value: 'team_garden' } });
+    fireEvent.change(select, { target: { value: GARDEN } });
     await waitFor(() =>
       expect(usage.textContent).toContain(
-        'Everything in Garden’s library counts toward these limits: each member’s share, pooled across 1 seat.',
+        'Everything in Garden’s library counts toward these limits: each member’s share, pooled across 6 members.',
       ),
     );
     expect(runs(usage)).toMatch(/^900 of /);
 
-    fireEvent.change(select, { target: { value: '' } });
+    fireEvent.change(select, { target: { value: ME } });
     await waitFor(() =>
       expect(usage.querySelector('[data-usage-list]')?.getAttribute('data-usage-list')).toBe(ME),
     );
   });
 
-  it('shows no selector to someone in no team', async () => {
+  it('shows no selector to someone in no other space', async () => {
     const { tier, usage } = await panel();
     await ready(tier);
     expect(within(usage).queryByLabelText('Show Usage For')).toBeNull();

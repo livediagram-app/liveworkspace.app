@@ -2,7 +2,7 @@
 
 // Subscribe to Calendar on a tier without calendar feeds, with Pro on (docs/specs/026-plan/calendar-feed.md "Tiers",
 // "What the dialog shows"): the outline Pro badge, what it means for this feed (none can be made, or the one there is
-// paused), and the right offer for whoever is looking: Upgrade to Pro (Upgrade Team) for the owner or a team's admin,
+// paused), and the right offer for whoever is looking: Upgrade to Pro for the owner or a team's admin,
 // Ask an Admin for a team's other members, nothing for anyone else. A plain card, as Publish Roadmap's limit: a
 // choice to make, not a warning.
 

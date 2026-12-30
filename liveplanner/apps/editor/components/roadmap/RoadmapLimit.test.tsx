@@ -6,6 +6,7 @@
 import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { PublishedRoadmap, RoadmapBoard, RoadmapsResponse } from '@liveplanner/api-schema';
+import { ASK_ADMIN_SENTENCE } from '@liveworkspace/subscription-ui';
 import { setProForTests } from '@liveworkspace/subscription-ui/testing';
 import { ownerOf, proOnForTests, proService, withPro, type Who } from '@/test/pro';
 import { roadmapLimitOf, RoadmapLimitReached } from './roadmap-limit';
@@ -194,7 +195,7 @@ describe('Publish Roadmap at the owner’s limit', () => {
     await waitFor(() =>
       expect(within(panel()!).getByRole('button', { name: 'Ask an Admin' })).toBeTruthy(),
     );
-    expect(panel()!.textContent).toContain('A team admin can move this team to Pro for Teams.');
+    expect(panel()!.textContent).toContain(ASK_ADMIN_SENTENCE);
     expect(within(panel()!).queryByRole('button', { name: /Upgrade/ })).toBeNull();
     expect(within(panel()!).getByRole('button', { name: 'Publish This One Instead' })).toBeTruthy();
   });

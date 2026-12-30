@@ -20,12 +20,12 @@ export interface Env {
   BILLING_PROVIDER?: string;
   // The Stripe provider (subscription.md "Stripe"). Secrets (wrangler secret put): a restricted key with write access
   // to Checkout Sessions, Customer Portal sessions and Subscriptions and read access to Invoices, and the webhook
-  // endpoint's signing secret. Vars: the two monthly Prices' ids, and optionally the portal configuration (bpc_...)
+  // endpoint's signing secret. Vars: Pro's monthly Price, the Prices it was sold at before (comma separated), and optionally the portal configuration (bpc_...)
   // to open, else the account's default.
   STRIPE_SECRET_KEY?: string;
   STRIPE_WEBHOOK_SECRET?: string;
   STRIPE_PRICE_PRO?: string;
-  STRIPE_PRICE_TEAM?: string;
+  STRIPE_PRICE_LEGACY?: string;
   STRIPE_PORTAL_CONFIGURATION?: string;
   // Where liveworkspace.app's pages live, without a trailing slash: the mock checkout and portal pages are the
   // site's. Unset means production's.
@@ -49,7 +49,7 @@ export interface Env {
   // on its own zone can stall. Without it the public route is used.
   ACCOUNTS?: KeysFetcher;
   // An OAuth client at accounts, for a team's joined members (its seats) and for who its admins are now. Without
-  // them a team's seats are the minimum, or whatever its subscription last held, and a team's checkout, portal and
+  // them a team's seats are 1, or whatever its subscription last held, and a team's checkout, portal and
   // billing changes are refused (`accounts_unavailable`): a team's billing never rests on a token's claim alone.
   ACCOUNTS_CLIENT_ID?: string;
   ACCOUNTS_CLIENT_SECRET?: string;

@@ -3,14 +3,11 @@
 import {
   addMonth,
   GRACE_MS,
+  limitsFor,
   RENEWAL_TOLERANCE_MS,
-  TEAM_SEATS_MAX,
   type SubscriptionState,
 } from '@liveworkspace/subscription';
 import { describe, expect, it } from 'vitest';
-import { readFileSync } from 'node:fs';
-import { fileURLToPath } from 'node:url';
-import { SEATS_MAX } from '../config';
 import { ENTITLED_LIMIT, limitBinds } from '../meters/limits';
 import { DAY, rowOf, subscribe } from '../test-kit';
 import { testDb } from '../test-sqlite-d1';
@@ -107,7 +104,7 @@ describe('each change, from each state', () => {
     grace_ended: ['past_due'],
     period_ended: ['active', 'cancelling'],
     renewed: ['active'],
-    seats: [],
+    seats: ['active', 'cancelling', 'past_due'],
   };
   // Each at the end of its period, where a renewal is taken.
   const rows = {
@@ -118,7 +115,7 @@ describe('each change, from each state', () => {
   };
 
   for (const [kind, from] of Object.entries(allowed)) {
-    it(`${kind} is allowed only from ${from.join(', ') || 'a live team'}`, () => {
+    it(`${kind} is allowed only from ${from.join(', ')}`, () => {
       for (const [state, row] of Object.entries(rows)) {
         const patch = changed(row, { kind, seats: 5 } as SubscriptionChange, NOW);
         expect(patch !== null, `${kind} from ${state}`).toBe(
@@ -251,33 +248,26 @@ describe('each change, from each state', () => {
     ).toBeNull();
   });
 
-  it("seats change a live team's only, never below three or over a team's two hundred", () => {
+  it("seats change a live space's only, My Work's too, from one with no most", () => {
     const team = rowOf('t:team_1', NOW);
     expect(changed(team, { kind: 'seats', seats: 12 }, NOW)).toEqual({
       seats: 12,
       seats_checked_at: NOW,
     });
-    expect(changed(team, { kind: 'seats', seats: 1 }, NOW)).toEqual({
-      seats: 3,
-      seats_checked_at: NOW,
-    });
-    expect(changed(team, { kind: 'seats', seats: 200 }, NOW)).toMatchObject({ seats: 200 });
-    expect(changed(pro('active'), { kind: 'seats', seats: 5 }, NOW)).toBeNull();
+    for (const row of [team, pro('active')]) {
+      for (const seats of [1, 2, 200, 201, 10_000])
+        expect(changed(row, { kind: 'seats', seats }, NOW)).toEqual({
+          seats,
+          seats_checked_at: NOW,
+        });
+    }
     expect(
       changed(rowOf('t:team_1', NOW, { state: 'ended' }), { kind: 'seats', seats: 5 }, NOW),
     ).toBeNull();
-    for (const seats of [0, -1, 1.5, 201, 10_000, SEATS_MAX + 1, Number.NaN]) {
+    for (const seats of [0, -1, 1.5, Number.NaN, Number.POSITIVE_INFINITY, 2 ** 53]) {
       expect(changed(team, { kind: 'seats', seats }, NOW)).toBeNull();
     }
     expect(seatsOf('5')).toBeNull();
-    expect(SEATS_MAX).toBe(TEAM_SEATS_MAX);
-    // The most people accounts lets a team have, read from its source (its types are not this Worker's to
-    // compile): the two move together or this fails.
-    const shared = readFileSync(
-      fileURLToPath(new URL('../../../accounts/src/teams/shared.ts', import.meta.url).href),
-      'utf8',
-    );
-    expect(Number(/MAX_MEMBERS_PER_TEAM = (\d+);/.exec(shared)?.[1])).toBe(SEATS_MAX);
   });
 });
 
@@ -308,14 +298,14 @@ describe('the mock provider’s own renewal', () => {
 });
 
 describe('a new subscription', () => {
-  it('is active for one month from now, a person on one seat', () => {
+  it('is active for one month from now, on the seats it was taken for', () => {
     const row = subscribed(
       {
         owner: 'p:user_ada',
         tier: 'pro',
-        seats: 9,
+        seats: 2,
         currency: 'USD',
-        unitAmount: 10,
+        unitAmount: 8,
         provider: 'mock',
         providerRef: 'ref',
         subscribedBy: 'user_ada',
@@ -324,9 +314,9 @@ describe('a new subscription', () => {
     );
     expect(row).toMatchObject({
       state: 'active',
-      seats: 1,
+      seats: 2,
       currency: 'USD',
-      unit_amount: 10,
+      unit_amount: 8,
       period_start: NOW,
       period_end: addMonth(NOW),
       anchor_day: 20,
@@ -335,31 +325,43 @@ describe('a new subscription', () => {
     });
   });
 
-  it("holds a team's seats, never fewer than three", () => {
+  it("holds any space's seats, one at the fewest and with no most", () => {
     const base = {
-      owner: 't:team_1' as const,
-      tier: 'team' as const,
+      tier: 'pro' as const,
       currency: 'GBP' as const,
       unitAmount: 6,
       provider: 'mock',
       providerRef: null,
       subscribedBy: 'user_ada',
     };
-    expect(subscribed({ ...base, seats: 2 }, NOW).seats).toBe(3);
-    expect(subscribed({ ...base, seats: 8 }, NOW).seats).toBe(8);
+    for (const owner of ['p:user_ada', 't:team_1'] as const) {
+      for (const seats of [1, 2, 8, 250])
+        expect(subscribed({ ...base, owner, seats }, NOW).seats, `${owner} ${seats}`).toBe(seats);
+      expect(subscribed({ ...base, owner, seats: 0 }, NOW).seats).toBe(1);
+    }
   });
 });
 
 describe('what a row is worth', () => {
   it('is Free without a row, and once the clock has ended it', () => {
-    expect(tierAt('p:user_ada', null, NOW)).toBe('free');
-    expect(tierAt('p:user_ada', pro('cancelling', { period_end: NOW }), NOW)).toBe('free');
-    expect(
-      tierAt('p:user_ada', pro('active', { period_end: NOW - RENEWAL_TOLERANCE_MS }), NOW),
-    ).toBe('free');
+    expect(tierAt(null, NOW)).toBe('free');
+    expect(tierAt(pro('cancelling', { period_end: NOW }), NOW)).toBe('free');
+    expect(tierAt(pro('active', { period_end: NOW - RENEWAL_TOLERANCE_MS }), NOW)).toBe('free');
     // An active one whose renewal is on its way is still paid.
-    expect(tierAt('p:user_ada', pro('active', { period_end: NOW }), NOW)).toBe('pro');
+    expect(tierAt(pro('active', { period_end: NOW }), NOW)).toBe('pro');
     expect(entitlementAt('p:user_ada', null, NOW)).toMatchObject({ tier: 'free', seats: 1 });
+  });
+
+  it('is Pro for a row of the tier a team’s Pro had before, pooled by its seats', () => {
+    const row = rowOf('t:team_1', NOW, { tier: 'team' as never, seats: 2 });
+    expect(tierAt(row, NOW)).toBe('pro');
+    expect(entitlementAt('t:team_1', row, NOW)).toEqual({
+      owner: 't:team_1',
+      tier: 'pro',
+      seats: 2,
+      limits: limitsFor('pro', 2),
+    });
+    expect(summaryAt('t:team_1', row, {}, NOW)).toMatchObject({ tier: 'pro', amount: 12 });
   });
 
   it('is Pro for a person in every paid state', () => {
@@ -367,7 +369,7 @@ describe('what a row is worth', () => {
       expect(entitlementAt('p:user_ada', row, NOW)).toMatchObject({
         tier: 'pro',
         seats: 1,
-        limits: { aiCreditsPerMonth: 500, ownAiKey: true },
+        limits: { aiCreditsPerMonth: 300, ownAiKey: true },
       });
     }
   });
@@ -375,12 +377,14 @@ describe('what a row is worth', () => {
   it("pools a team's per-member limits by its seats and leaves the rest", () => {
     const entitlement = entitlementAt('t:team_1', rowOf('t:team_1', NOW, { seats: 5 }), NOW);
     expect(entitlement).toMatchObject({
-      tier: 'team',
+      tier: 'pro',
       seats: 5,
       limits: {
-        aiCreditsPerMonth: 2500,
-        callMinutesPerMonth: 12_500,
-        automationRunsPerMonth: 12_500,
+        aiCreditsPerMonth: 1500,
+        callMinutesPerMonth: 10_000,
+        automationRunsPerMonth: 10_000,
+        formResponsesPerMonth: 2500,
+        imageStorageBytes: 25_000_000_000,
         publicRoadmaps: null,
       },
     });
@@ -389,7 +393,7 @@ describe('what a row is worth', () => {
   it('summarises a paid owner with its price, period and grace', () => {
     const team = summaryAt('t:team_1', rowOf('t:team_1', NOW, { seats: 4 }), {}, NOW);
     expect(team).toMatchObject({
-      tier: 'team',
+      tier: 'pro',
       state: 'active',
       seats: 4,
       currency: 'GBP',
@@ -418,7 +422,7 @@ describe('what a row is worth', () => {
     expect(summaryAt('p:user_ada', plain, {}, NOW).periodEnd).toBe(plain.period_end);
   });
 
-  it('summarises a Free owner with no price, a team by the seats it would be billed', () => {
+  it('summarises a Free owner with no price, by the seats it would be billed', () => {
     expect(summaryAt('p:user_ada', pro('ended'), {}, NOW)).toMatchObject({
       tier: 'free',
       state: null,
@@ -428,6 +432,7 @@ describe('what a row is worth', () => {
       periodEnd: null,
     });
     expect(summaryAt('t:team_1', null, {}, NOW, 7).seats).toBe(7);
-    expect(summaryAt('t:team_1', null, {}, NOW).seats).toBe(3);
+    expect(summaryAt('p:user_ada', null, {}, NOW, 2).seats).toBe(2);
+    expect(summaryAt('t:team_1', null, {}, NOW).seats).toBe(1);
   });
 });

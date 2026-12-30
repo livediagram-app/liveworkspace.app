@@ -150,6 +150,44 @@ describe('resolveItemGrant', () => {
     ).toBeNull();
   });
 
+  it('names the visitor to the index beside the app key, for a link visitor and a delegate', async () => {
+    const share = req({ 'X-Share-Code': 'CODE' });
+    const visitor = '203.0.113.7';
+    await resolveItemGrant(service, ENV, share, { kind: 'bearer', token: null, visitor }, 'I');
+    const teams: string[] = [];
+    await resolveItemGrant(
+      service,
+      ENV,
+      share,
+      { kind: 'delegate', personId: 'user_a', teams, visitor },
+      'I',
+    );
+    for (const call of calls) {
+      expect(call.headers.get('X-Liveworkspace-Client-IP')).toBe(visitor);
+      expect(call.headers.get('X-Liveworkspace-Proxy-Secret')).toBe('k');
+    }
+    expect(calls).toHaveLength(2);
+    // Neither without a key to prove it, nor without an address.
+    calls = [];
+    const keyless = { INDEX_ORIGIN: ENV.INDEX_ORIGIN };
+    await resolveItemGrant(service, keyless, share, { kind: 'bearer', token: 't', visitor }, 'I');
+    await resolveItemGrant(service, ENV, share, { kind: 'bearer', token: 'u', visitor: null }, 'I');
+    expect(calls.map((c) => c.headers.get('X-Liveworkspace-Client-IP'))).toEqual([null, null]);
+  });
+
+  it('answers too many wrong tries as the index does, never as not found', async () => {
+    answer = () => Response.json({ error: 'rate_limited' }, { status: 429 });
+    const res = await resolveItemGrant(
+      service,
+      ENV,
+      req({ 'X-Share-Code': 'CODE' }),
+      { kind: 'bearer', token: null },
+      'I',
+    );
+    expect((res as Response).status).toBe(429);
+    expect(await (res as Response).json()).toEqual({ error: 'rate_limited' });
+  });
+
   it('answers an archived item’s refusal as the index’s, for its owner to act on', async () => {
     answer = () => Response.json({ error: 'archived' }, { status: 409 });
     const res = await resolveItemGrant(service, ENV, req(), { kind: 'bearer', token: 'x' }, 'A');

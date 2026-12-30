@@ -17,6 +17,8 @@ const CONFIG: DriveConfigAnswer = {
 };
 const CONNECTION: DriveConnectionAnswer = {
   connected: true,
+  included: true,
+  reason: null,
   status: 'ok',
   rootFolderName: 'liveworkspace',
   connectedAt: 0,

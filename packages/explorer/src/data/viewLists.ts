@@ -125,6 +125,7 @@ export function viewList(
     case 'brand':
     case 'offline':
     case 'usage':
+    case 'people':
     case 'dashboard':
       return null;
     case 'all':

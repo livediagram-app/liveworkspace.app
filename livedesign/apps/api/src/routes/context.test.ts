@@ -137,12 +137,25 @@ describe('who the index is asked for', () => {
       kind: 'delegate',
       personId: 'user_a',
       teams: ['team_1'],
+      visitor: null,
     });
   });
 
   it('is a browser’s own bearer otherwise (none for a link visitor)', () => {
-    expect(grantCallerOf(makeCtx({ bearer: 'tok' }))).toEqual({ kind: 'bearer', token: 'tok' });
-    expect(grantCallerOf(makeCtx())).toEqual({ kind: 'bearer', token: null });
+    expect(grantCallerOf(makeCtx({ bearer: 'tok' }))).toEqual({
+      kind: 'bearer',
+      token: 'tok',
+      visitor: null,
+    });
+    expect(grantCallerOf(makeCtx())).toEqual({ kind: 'bearer', token: null, visitor: null });
+  });
+
+  it('names the visitor’s network, which a wrong share code or password counts against', () => {
+    const headers = { 'CF-Connecting-IP': '203.0.113.9' };
+    expect(grantCallerOf(makeCtx({ headers })).visitor).toBe('203.0.113.9');
+    expect(
+      grantCallerOf(makeCtx({ headers, token: { id: 't' }, verifiedUserId: 'user_a' })).visitor,
+    ).toBe('203.0.113.9');
   });
 
   it('sends a link’s code and password on', () => {

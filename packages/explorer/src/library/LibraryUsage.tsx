@@ -4,7 +4,13 @@
 // walkthroughs.md "The Explorer's Walkthroughs"): the kit's usage meter, one quiet line on what each upload may be,
 // and on Free the ProNote with what Pro keeps. The figures are the server's, read with the list; nothing is drawn with
 // Pro off, where the list carries none.
-import { formatBytes, limitsFor, type OwnerScope } from '@liveworkspace/subscription';
+import {
+  formatBytes,
+  formatTierLimit,
+  limitRow,
+  limitsFor,
+  type OwnerScope,
+} from '@liveworkspace/subscription';
 import { ownerViewOf, ProNote, UsageMeter } from '@liveworkspace/subscription-ui';
 import { proOn } from '@liveworkspace/subscription-ui/flag';
 import { useOwnerView } from '@liveworkspace/subscription-ui/provider';
@@ -42,7 +48,7 @@ export function usageWords(props: LibraryUsageProps): { each: string; note: stri
   if (props.kind === 'images') {
     return {
       each: `Each image up to ${formatBytes(props.maxImageBytes)}. Your images in every app count here.`,
-      note: `Free keeps ${formatBytes(props.limit)}. Pro keeps ${formatBytes(pro.imageStorageBytes)}.`,
+      note: `Free keeps ${formatBytes(props.limit)}. Pro keeps ${formatTierLimit(limitRow('imageStorageBytes'), 'pro')}.`,
     };
   }
   const kept =
@@ -73,7 +79,7 @@ export function LibraryUsage(props: LibraryUsageProps) {
         label={props.kind === 'images' ? 'Storage' : 'Stored'}
         used={props.used}
         limit={props.limit}
-        pro={tier === 'pro' || tier === 'team'}
+        pro={tier === 'pro'}
         layout={props.compact ? 'stacked' : 'auto'}
       />
       {props.compact ? null : (

@@ -10,6 +10,9 @@ import type { PendingDraw } from '@/lib/draw-mode';
 import { PALETTE_DND_MIME } from '@/lib/dnd-mime';
 import { quickPickKey, resetQuickPicks } from '@/lib/quick-pick';
 import { PALETTE_ADD_HANDLER_KEYS, type PaletteAddHandlers } from './palette-add-handlers';
+import type { PaletteTileActions } from './PaletteTileGrid';
+import type { PaletteTileDef } from './palette-tile-defs';
+import { QuickPick } from './QuickPick';
 import { ToolbarPalette } from './ToolbarPalette';
 
 beforeAll(() => {
@@ -135,6 +138,54 @@ describe('Quick Pick', () => {
     const key = [...square.querySelectorAll('[aria-hidden]')].find((n) => n.textContent === 'R');
     expect(key?.textContent).toBe('R');
     expect(key?.className).toMatch(/\bpointer-coarse:hidden\b/);
+  });
+
+  // The tray (Work Tracker 2072): the theme's own ramp, a step lighter than an armed pick, in light and dark.
+  it('sets the picks on one soft tray in the brand ramp, in place of a divider', () => {
+    show();
+    const tray = quickPick()!.className.split(/\s+/);
+    expect(tray).toEqual(
+      expect.arrayContaining([
+        'bg-brand-50/60',
+        'ring-brand-100',
+        'dark:bg-brand-500/[0.08]',
+        'dark:ring-brand-500/20',
+      ]),
+    );
+    // Nothing between the tray and the first category.
+    expect(quickPick()!.nextElementSibling?.hasAttribute('data-category-bar-button')).toBe(true);
+  });
+
+  it('keeps an armed pick and a hovered one apart from the tray', () => {
+    show({ pendingDraw: { type: 'shape', kind: 'circle' } });
+    const armed = pick('Add Circle');
+    expect(armed.getAttribute('aria-pressed')).toBe('true');
+    expect(armed.className).toMatch(/(^|\s)bg-brand-100(\s|$)/);
+    expect(armed.className).toMatch(/(^|\s)ring-brand-300(\s|$)/);
+    // The strip's grey hover disappears on the tint: a pick hovers in the ramp.
+    const rest = pick('Add Square');
+    expect(rest.className).toContain('enabled:hover:bg-brand-100/60');
+    expect(rest.className).not.toContain('hover:bg-slate-100');
+  });
+
+  it('wraps however many picks there are, and is not drawn with none', () => {
+    const props = {
+      actions: {} as PaletteTileActions,
+      pendingDraw: null,
+      onRemove: vi.fn(),
+    };
+    const tile = (id: string): PaletteTileDef => ({
+      id,
+      label: `Add ${id}`,
+      description: id,
+      section: 'shapes',
+      icon: null,
+      action: { type: 'text' },
+    });
+    const view = render(<QuickPick picks={[tile('One'), tile('Two')]} {...props} />);
+    expect(picks()).toEqual(['One', 'Two']);
+    view.rerender(<QuickPick picks={[]} {...props} />);
+    expect(view.container.childElementCount).toBe(0);
   });
 
   it('starts Workshop with a Sticky Note in the Shape Pen’s slot', () => {

@@ -6,7 +6,17 @@
 import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { CallMinutesResponse } from '@livehuddle/api-schema';
-import { setProForTests } from '@liveworkspace/subscription-ui/testing';
+import { limitsFor } from '@liveworkspace/subscription';
+import { ASK_ADMIN_SENTENCE } from '@liveworkspace/subscription-ui';
+import {
+  GARDEN,
+  meResponse,
+  ownerView,
+  personal,
+  serviceFetch,
+  setProForTests,
+  team,
+} from '@liveworkspace/subscription-ui/testing';
 import {
   callMinutes,
   noteCallMinutesUsed,
@@ -126,7 +136,7 @@ describe('the month is used', () => {
     ).toBeTruthy();
     expect(
       screen.getByText(
-        `Calls start again on ${FIRST}. The Space, its chat and everything on its walls still work. Pro has 5,000.`,
+        `Calls start again on ${FIRST}. The Space, its chat and everything on its walls still work. Pro has 2,000 a member.`,
       ),
     ).toBeTruthy();
     const meter = screen.getByRole('meter', { name: 'Call Minutes' });
@@ -136,16 +146,16 @@ describe('the month is used', () => {
     expect(onClose).toHaveBeenCalledOnce();
   });
 
-  it('offers a team admin the team’s upgrade', async () => {
+  it('offers a space’s admin the same upgrade', async () => {
     open('admin');
-    expect(await screen.findByRole('button', { name: 'Upgrade Team' })).toBeTruthy();
-    expect(screen.getByText(/Pro for Teams has 2,500 a member\./)).toBeTruthy();
+    expect(await screen.findByRole('button', { name: 'Upgrade to Pro' })).toBeTruthy();
+    expect(screen.getByText(/Pro has 2,000 a member\./)).toBeTruthy();
   });
 
   it('points a team’s member at an admin, with no upgrade of their own', async () => {
     open('member');
     expect(await screen.findByRole('button', { name: 'Ask an Admin' })).toBeTruthy();
-    expect(screen.getByText(/A team admin can move this team to Pro for Teams\./)).toBeTruthy();
+    expect(screen.getByText(new RegExp(ASK_ADMIN_SENTENCE))).toBeTruthy();
     expect(screen.getByRole('meter', { name: 'Call Minutes' })).toBeTruthy();
     expect(screen.queryByRole('button', { name: /Upgrade/ })).toBeNull();
   });
@@ -176,7 +186,9 @@ describe('in a call, running low', () => {
 
   it('tells the owner how many are left and what Pro has, once', async () => {
     const first = show('owner');
-    expect(await screen.findByText('80 call minutes left this month. Pro has 5,000.')).toBeTruthy();
+    expect(
+      await screen.findByText('80 call minutes left this month. Pro has 2,000 a member.'),
+    ).toBeTruthy();
     expect(screen.getByRole('button', { name: 'See Pro' })).toBeTruthy();
     expect(api.apiCallMinutes).toHaveBeenCalledWith(CALLER);
     first.unmount();
@@ -194,17 +206,17 @@ describe('in a call, running low', () => {
   });
 
   it('tells an owner already on Pro when the minutes start again, with no offer', async () => {
-    show('owner-pro', reading('owner-pro', { used: 4950, limit: 5_000, low: true }));
+    show('owner-pro', reading('owner-pro', { used: 3950, limit: 4_000, low: true }));
     expect(
       await screen.findByText(`50 call minutes left this month. They start again on ${FIRST}.`),
     ).toBeTruthy();
     expect(screen.queryByRole('button', { name: 'See Pro' })).toBeNull();
   });
 
-  it('offers a team admin what Pro for Teams has', async () => {
+  it('offers a space’s admin what Pro has', async () => {
     show('admin');
     expect(
-      await screen.findByText('80 call minutes left this month. Pro for Teams has 2,500 a member.'),
+      await screen.findByText('80 call minutes left this month. Pro has 2,000 a member.'),
     ).toBeTruthy();
   });
 
@@ -264,7 +276,7 @@ describe('Call Minutes in Collaborators', () => {
     const meter = screen.getByRole('meter', { name: 'Call Minutes' });
     expect(meter.getAttribute('aria-valuenow')).toBe('240');
     expect(meter.getAttribute('aria-valuetext')).toBe('240 of 1,000 used');
-    expect(screen.getByText(`Resets on ${FIRST}. Pro has 5,000.`)).toBeTruthy();
+    expect(screen.getByText(`Resets on ${FIRST}. Pro has 2,000 a member.`)).toBeTruthy();
     expect(screen.getByRole('button', { name: 'See Pro' })).toBeTruthy();
   });
 
@@ -274,18 +286,31 @@ describe('Call Minutes in Collaborators', () => {
   });
 
   it('shows an owner on Pro their month with the badge and no offer', async () => {
-    show('owner-pro', reading('owner-pro', { limit: 5_000 }));
-    expect(await screen.findByText('of 5,000 used')).toBeTruthy();
+    show('owner-pro', reading('owner-pro', { limit: 2_000 }));
+    expect(await screen.findByText('of 2,000 used')).toBeTruthy();
     expect(screen.getByText(`Resets on ${FIRST}.`)).toBeTruthy();
     expect(screen.getByRole('img', { name: 'You Have Pro' })).toBeTruthy();
     expect(screen.queryByRole('button', { name: /See Pro|Ask an Admin/ })).toBeNull();
   });
 
+  it('shows a Pro space of 2 the 4,000 its members share', async () => {
+    api.apiCallMinutes.mockResolvedValue(reading('admin', { used: 3_100, limit: 4_000 }));
+    const pool = { seats: 2, limits: limitsFor('pro', 2) };
+    const { fetcher } = serviceFetch({
+      me: meResponse({ teams: [team(GARDEN, 'Garden', 'admin', 'pro', pool)] }),
+      owners: { [GARDEN]: { ...ownerView(GARDEN, 'manage', 'pro'), limits: pool.limits } },
+    });
+    render(withPro(<CallMinutesSection caller={CALLER} />, fetcher));
+    expect(await screen.findByText('of 4,000 used')).toBeTruthy();
+    expect(screen.queryByRole('button', { name: /See Pro|Ask an Admin/ })).toBeNull();
+  });
+
   it('shows an owner just upgraded the new limit while the api still answers the old one', async () => {
     show('owner-pro', reading('owner-pro', { used: 5, limit: 5 }));
-    expect(await screen.findByText('of 5,000 used')).toBeTruthy();
+    const pool = personal('pro').limits.callMinutesPerMonth.toLocaleString('en-GB');
+    expect(await screen.findByText(`of ${pool} used`)).toBeTruthy();
     expect(screen.getByRole('meter', { name: 'Call Minutes' }).getAttribute('aria-valuetext')).toBe(
-      '5 of 5,000 used',
+      `5 of ${pool} used`,
     );
   });
 
@@ -384,7 +409,9 @@ describe('the Call dock', () => {
     api.apiCallMinutes.mockResolvedValue(reading('owner', { used: 930, low: true }));
     render(withPro(<CallMinutesHost />, proService('owner').fetcher));
     act(() => noteCallSessionMinutes({ owner: ownerOf('owner'), low: true }, CALLER));
-    expect(await screen.findByText('70 call minutes left this month. Pro has 5,000.')).toBeTruthy();
+    expect(
+      await screen.findByText('70 call minutes left this month. Pro has 2,000 a member.'),
+    ).toBeTruthy();
     expect(document.querySelector('[data-call-minutes-low]')).toBeTruthy();
   });
 

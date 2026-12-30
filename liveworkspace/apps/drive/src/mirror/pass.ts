@@ -28,6 +28,7 @@ import { adoptExisting, applyInbound, readChanges, type InboundRun } from './inb
 import { BudgetSpent } from './meter';
 import { runOutbound } from './outbound';
 import { PassState } from './pass-state';
+import { personGate } from './plan';
 import type { Connection, StoredRow } from './store';
 import { ensureTeamRoot, readBackTeam, teamGate } from './team';
 import { NeedsReconnect } from './tokens';
@@ -39,7 +40,7 @@ type PassOutcome =
   | { kind: 'failed'; retryAt: number }
   // Nothing to schedule: disconnected meanwhile, or the grant needs a new consent.
   | { kind: 'stopped' }
-  // A team's mirror paused for its plan (team.ts teamGate): nothing done, checked again at the fallback interval.
+  // Paused for its space's plan (plan.ts personGate, team.ts teamGate): nothing done, checked again at the fallback interval.
   | { kind: 'paused' };
 
 // The root folder, by id: found again by its lwRoot after a reconnect (one the person owns), made in My Drive otherwise. The first page
@@ -155,12 +156,10 @@ export async function runPass(rt: Runtime): Promise<PassOutcome> {
   const pictureBefore = store.pictureReadMark();
   let state: PassState | null = null;
   try {
-    // A team's mirror first checks the admin who connected it still runs the team, and the team's plan (team.ts).
-    if (rt.team) {
-      const gate = await teamGate(rt);
-      if (gate === 'paused') return { kind: 'stopped' };
-      if (gate === 'plan') return { kind: 'paused' };
-    }
+    // The space's plan first, and for a team's mirror that the admin who connected it still runs the team.
+    const gate = rt.team ? await teamGate(rt) : await personGate(rt);
+    if (gate === 'paused') return { kind: 'stopped' };
+    if (gate === 'plan') return { kind: 'paused' };
     await rt.tokens.get();
     const root = rt.team ? await ensureTeamRoot(rt, connection) : await ensureRoot(rt, connection);
     // A team's mirror reads nothing back from Drive (drive.md "One way"): no channel, no change feed.

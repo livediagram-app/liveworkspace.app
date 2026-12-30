@@ -3,6 +3,7 @@
 // collect it.
 
 import { clearFreshTeamsForTests } from './fresh-teams';
+import { clearShareCodeGuessesForTests } from './share-guesses';
 import { clearVisitorMemoryForTests } from './visitors';
 import { exportJWK, generateKeyPair, SignJWT, type JWK } from 'jose';
 import { afterEach, beforeAll, beforeEach, vi } from 'vitest';
@@ -38,6 +39,10 @@ export const h: Harness = {
   pending: [],
 };
 
+/** The calls to the apps: every one but accounts asked whose spaces somebody is in, which anyone turned away from a
+ *  personal item asks once (access.ts). */
+export const toApps = () => h.appCalls.filter((c) => !c.url.endsWith('/account/index/teams'));
+
 export function useHarness(overrides: Partial<Env> = {}) {
   beforeAll(async () => {
     const pair = await generateKeyPair('EdDSA', { crv: 'Ed25519' });
@@ -53,6 +58,7 @@ export function useHarness(overrides: Partial<Env> = {}) {
     h.appAnswer = () => new Response(null, { status: 200 });
     h.pending = [];
     clearFreshTeamsForTests();
+    clearShareCodeGuessesForTests();
     clearVisitorMemoryForTests();
     vi.stubGlobal('fetch', async (input: RequestInfo | URL, init: RequestInit = {}) => {
       const url = String(input instanceof Request ? input.url : input);

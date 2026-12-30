@@ -26,31 +26,40 @@ export type DriveStatus =
 
 /** GET /api/drive/connection: Cloud Sync's row. */
 export type DriveConnectionAnswer =
-  | { connected: false }
-  | {
-      connected: true;
-      status: DriveStatus;
-      rootFolderName: string;
-      connectedAt: number;
-      lastSyncedAt: number | null;
-      // A pass is running now; `progress` while a first mirror or a big catch-up writes in batches.
-      syncing: boolean;
-      progress: { done: number; total: number } | null;
-      // Items mirrored, and those with a notice (moved in Drive into a folder liveworkspace can't see).
-      items: number;
-      notices: { id: string; app: AppName | null; kind: 'item' | 'folder'; name: string }[];
-      // A consent by another Google account waits for Switch / Cancel until this time.
-      pendingSwitchUntil: number | null;
-    };
+  // `included`: whether My Work's plan has Google Drive sync (drive.md "Pro"); always true with Pro off.
+  | { connected: false; included: boolean }
+  // `reason`: `plan` while it is paused because My Work is on Free. Null while the grant needs reconnecting, which is
+  // the person's to do whatever the plan.
+  | (DriveConnectedState & { included: boolean; reason: DrivePauseReason | null });
 
-/** Why a team's mirror stopped (drive.md "When the connecting admin leaves or revokes access", "Pro for Teams"): the
- *  admin who connected it no longer runs the team, Google refused their grant, or the team is no longer on Pro for
- *  Teams (`plan`: its status is left as it was, and it resumes by itself on an upgrade). */
+/** Why a person's mirror is paused with its connection kept. */
+export type DrivePauseReason = 'plan';
+
+/** A connected mirror as it stands, its plan aside. */
+export type DriveConnectedState = {
+  connected: true;
+  status: DriveStatus;
+  rootFolderName: string;
+  connectedAt: number;
+  lastSyncedAt: number | null;
+  // A pass is running now; `progress` while a first mirror or a big catch-up writes in batches.
+  syncing: boolean;
+  progress: { done: number; total: number } | null;
+  // Items mirrored, and those with a notice (moved in Drive into a folder liveworkspace can't see).
+  items: number;
+  notices: { id: string; app: AppName | null; kind: 'item' | 'folder'; name: string }[];
+  // A consent by another Google account waits for Switch / Cancel until this time.
+  pendingSwitchUntil: number | null;
+};
+
+/** Why a team's mirror stopped (drive.md "When the connecting admin leaves or revokes access", "Pro"): the
+ *  admin who connected it no longer runs the team, Google refused their grant, or the team is no longer on Pro
+ *  (`plan`: its status is left as it was, and it resumes by itself on an upgrade). */
 export type DriveTeamPauseReason = 'admin_left' | 'revoked' | 'plan';
 
 /** GET /api/drive/team-connection?team=<id>: the team's one connection, for its admins (drive.md "A team's mirror"). */
 export type DriveTeamConnectionAnswer =
-  // `included`: whether the team's tier has the mirror (drive.md "Pro for Teams"); always true with Pro off.
+  // `included`: whether the team's tier has the mirror (drive.md "Pro"); always true with Pro off.
   | { connected: false; included: boolean }
   | {
       connected: true;
@@ -154,8 +163,11 @@ export type DriveErrorCode =
   | 'team_already_connected'
   | 'not_team_admin'
   | 'team_unavailable'
-  // A team's connect while the team isn't on Pro for Teams (403, drive.md "Pro for Teams").
+  // A team's connect while the team isn't on Pro (403, drive.md "Pro").
   | 'team_needs_pro'
+  // The same for My Work (403), and its plan can't be learnt now (503).
+  | 'needs_pro'
+  | 'plan_unavailable'
   // Any request that threw (liveworkspace/docs/specs/002-architecture/architecture.md "When a request fails"): a
   // mirror's storage failing on its side (503 with Retry-After), or anything else (500).
   | 'storage_unavailable'

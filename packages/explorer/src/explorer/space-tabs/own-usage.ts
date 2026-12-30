@@ -5,10 +5,10 @@
 // usage can't be shown (Pro off, signed out, the service unreachable). It reads the subscription the page already
 // holds: no request of its own.
 
-import type { SubscriptionSummary } from '@liveworkspace/subscription';
+import type { PersonalSubscription } from '@liveworkspace/subscription';
 import { proOn, useSubscription } from '@liveworkspace/subscription-ui';
 
-export type OwnUsage = SubscriptionSummary | 'loading' | null;
+export type OwnUsage = PersonalSubscription | 'loading' | null;
 
 export function useOwnUsage(): OwnUsage {
   const load = useSubscription();

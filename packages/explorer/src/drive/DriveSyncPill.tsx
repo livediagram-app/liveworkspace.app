@@ -41,22 +41,25 @@ export function GoogleDriveLogo({ className }: { className?: string }) {
   );
 }
 
-export const SYNC_PILL_NAME = 'Sync Enabled: Google Drive. Open Cloud Sync settings';
+export const syncPillName = (paused: boolean) =>
+  `${paused ? 'Sync Paused' : 'Sync Enabled'}: Google Drive. Open Cloud Sync settings`;
 
 /** The pill, for My Work's header only; nothing while Drive isn't connected. */
 export function DriveSyncPill() {
   const drive = useDriveSync();
   if (!drive) return null;
+  // On Free (drive.md "Pro"): connected, and nothing goes up until My Work is on Pro.
+  const { paused } = drive.marks;
   return (
     <button
       type="button"
       data-drive-sync-pill=""
-      aria-label={SYNC_PILL_NAME}
+      aria-label={syncPillName(paused)}
       onClick={cloudSyncOpener(drive.openCloudSync)}
       className="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-slate-100 px-2 py-0.5 text-[11px] font-semibold text-slate-600 ring-1 ring-slate-200 transition-colors hover:bg-slate-200/80 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-500 dark:bg-slate-700 dark:text-slate-300 dark:ring-slate-600 dark:hover:bg-slate-600"
     >
       <GoogleDriveLogo className="size-3 shrink-0" />
-      <span className="text-optical-line">Sync Enabled</span>
+      <span className="text-optical-line">{paused ? 'Sync Paused' : 'Sync Enabled'}</span>
     </button>
   );
 }

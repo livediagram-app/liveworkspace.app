@@ -15,14 +15,13 @@ import {
 // Two readers, one interface, and the choice is made by what the deployment
 // has rather than by what the author asks for:
 //
-//   a model configured on the api  → the SERVER reads (crops are uploaded)
-//   no model configured            → the BROWSER reads (nothing leaves)
+//   built-in AI, or a key applies  → the SERVER reads (crops are uploaded)
+//   neither, or No AI              → the BROWSER reads (nothing leaves)
 //
 // The server wins when it exists because it is markedly better — measured on a
 // real wall, a hosted model reads 99% of the words against ~80% for the
 // largest model worth downloading (docs/research/vision/handwriting-readers.md). The
-// browser reader is what makes the import work with NO key at all, which is
-// the case every new deployment starts in.
+// browser reader is what makes the import work with no AI service at all.
 //
 // When the server's budget is spent (`ai_quota`), the notes it did not read
 // are read in the browser instead, and the review is told so. Whose budget it
@@ -95,11 +94,11 @@ function withBudgetFailover(server: CropReader, device: CropReader): CropReader 
   };
 }
 
-// `keyed`: the person's own key applies (note-reader.md "On your own key"), so the server reads on it even where the
-// deployment has no model. `onDevice`: the person chose to read on this device, or a charged read's re-read with no
+// `keyed`: the team's or person's own key applies (note-reader.md "On your own key"), so the server reads on it even where the
+// deployment has no built-in AI. `onDevice`: the person chose to read on this device, or a charged read's re-read with no
 // live pass ("What the editor shows"), so nothing is sent and nothing spent.
 // No AI (liveworkspace ai-keys.md "No AI"): nothing goes to the server's AI reader or a key; this device reads, as a
-// deployment with no model does.
+// deployment without built-in AI does.
 export function selectReader(deps: {
   aiEnabled: boolean;
   ownerId: string;

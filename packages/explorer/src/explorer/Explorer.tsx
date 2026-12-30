@@ -46,6 +46,7 @@ import {
   ThisBrowserPane,
   InvitesPane,
   OrganisationPane,
+  MyWorkPeople,
   MyWorkUsage,
   OfflineTrashPane,
   preloadExplorerPanesWhenIdle,
@@ -494,6 +495,22 @@ function OwnUsagePane() {
   );
 }
 
+/** My Work's People tab (one-explorer.md "My Work's People"): its page for its signed-in owner; else its address gives way
+ *  to My Work's Files. */
+function OwnPeoplePane() {
+  const { navigate } = useExplorerContext();
+  const can = Boolean(useTeams().host?.shareMyWork);
+  useEffect(() => {
+    if (!can) navigate({ kind: 'all' }, { replace: true });
+  }, [can, navigate]);
+  if (!can) return null;
+  return (
+    <SpacePage space={MY_WORK} tab="people">
+      <MyWorkPeople />
+    </SpacePage>
+  );
+}
+
 function Pane({
   view,
   hero,
@@ -516,6 +533,8 @@ function Pane({
       return <OrganisationPane organisationId={view.id} tab={view.tab} />;
     case 'usage':
       return <OwnUsagePane />;
+    case 'people':
+      return <OwnPeoplePane />;
     // A space's Dashboard (one-explorer.md "A space's Dashboard"): My Work's, and a team's at its own address. A team's
     // People, Brand (in its Assets), Usage and Audit Log are drawn by its page; the Dashboard stands as its content, so a tab the reader
     // can't see (Usage with Pro off, the Audit Log for a Member) lands on it.

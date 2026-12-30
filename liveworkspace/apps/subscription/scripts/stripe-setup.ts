@@ -7,31 +7,20 @@
 //   ... --webhook-url https://staging.liveworkspace.app/api/subscription/stripe/webhook   # and the endpoint
 //   ... --live                                                               # allow a live key
 //
-// For each tier: a Product with an eligible software tax code, and one monthly Price holding every currency's amount
+// Pro is one Product with an eligible software tax code, and one monthly Price a member, holding every currency's amount
 // from the contract (PRICES), tax included. Prices can't be changed at Stripe, so an amount that differs is reported,
 // and `--replace-prices` makes a new Price that takes the lookup key over (subscriptions on the old one keep it).
 // The portal: cancel at the period's end, the card, invoices; never the plan or the seats.
 
-import {
-  CURRENCIES,
-  PRICES,
-  type Currency,
-  type PaidTier,
-} from '../../../../packages/subscription/src/prices.ts';
+import { CURRENCIES, PRICES, type Currency } from '../../../../packages/subscription/src/prices.ts';
 import { STRIPE_EVENTS } from '../src/billing/stripe/events.ts';
 
 const API = 'https://api.stripe.com/v1';
 const VERSION = '2026-04-22.dahlia';
-const TIERS: PaidTier[] = ['pro', 'team'];
-const LOOKUP: Record<PaidTier, string> = {
-  pro: 'liveworkspace_pro_monthly',
-  team: 'liveworkspace_team_monthly',
-};
-const PRODUCT: Record<PaidTier, { name: string; tax_code: string; unit_label?: string }> = {
-  // Software as a service, personal use; and business use, for teams.
-  pro: { name: 'Pro (for Individuals)', tax_code: 'txcd_10103000' },
-  team: { name: 'Pro (for Teams)', tax_code: 'txcd_10103001', unit_label: 'member' },
-};
+// The key the £6 a member Price has had since teams first paid by it: Prices keep their keys, so it is not renamed.
+const LOOKUP = 'liveworkspace_team_monthly';
+// Software as a service, business use.
+const PRODUCT = { name: 'Pro', tax_code: 'txcd_10103001', unit_label: 'member' };
 const MARK = 'liveworkspace_subscription';
 
 const args = new Set(process.argv.slice(2));
@@ -79,26 +68,26 @@ type Price = {
 /** Minor units: Stripe's amounts are pence and cents. */
 const minor = (amount: number) => Math.round(amount * 100);
 
-function priceForm(tier: PaidTier, product: string, transfer: boolean): Form {
+function priceForm(product: string, transfer: boolean): Form {
   const form: Form = {
     product,
     currency: 'gbp',
-    unit_amount: minor(PRICES.GBP[tier]),
+    unit_amount: minor(PRICES.GBP),
     tax_behavior: 'inclusive',
     'recurring[interval]': 'month',
-    lookup_key: LOOKUP[tier],
+    lookup_key: LOOKUP,
     transfer_lookup_key: transfer || undefined,
   };
   for (const currency of CURRENCIES.filter((c) => c !== 'GBP')) {
     const lower = currency.toLowerCase();
-    form[`currency_options[${lower}][unit_amount]`] = minor(PRICES[currency][tier]);
+    form[`currency_options[${lower}][unit_amount]`] = minor(PRICES[currency]);
     form[`currency_options[${lower}][tax_behavior]`] = 'inclusive';
   }
   return form;
 }
 
 /** How a Price differs from the contract, one line each. */
-function differences(tier: PaidTier, price: Price): string[] {
+function differences(price: Price): string[] {
   const found: string[] = [];
   if (price.recurring?.interval !== 'month') found.push('not monthly');
   for (const currency of CURRENCIES) {
@@ -107,7 +96,7 @@ function differences(tier: PaidTier, price: Price): string[] {
       lower === price.currency
         ? { unit_amount: price.unit_amount, tax_behavior: price.tax_behavior }
         : price.currency_options?.[lower];
-    const want = minor(PRICES[currency as Currency][tier]);
+    const want = minor(PRICES[currency as Currency]);
     if (!option) found.push(`${currency}: missing`);
     else {
       if (option.unit_amount !== want)
@@ -119,32 +108,40 @@ function differences(tier: PaidTier, price: Price): string[] {
   return found;
 }
 
-async function findPrice(tier: PaidTier): Promise<Price | null> {
+async function findPrice(): Promise<Price | null> {
   const list = await stripe<{ data: Price[] }>('GET', '/prices', {
-    'lookup_keys[0]': LOOKUP[tier],
+    'lookup_keys[0]': LOOKUP,
     'expand[0]': 'data.currency_options',
   });
   return list.data[0] ?? null;
 }
 
-async function ensurePrice(tier: PaidTier): Promise<{ price: Price | null; problems: string[] }> {
-  let price = await findPrice(tier);
+async function ensurePrice(): Promise<{ price: Price | null; problems: string[] }> {
+  let price = await findPrice();
   if (!price && !checkOnly) {
     const product = await stripe<{ id: string }>('POST', '/products', {
-      name: PRODUCT[tier].name,
-      tax_code: PRODUCT[tier].tax_code,
-      unit_label: PRODUCT[tier].unit_label,
-      [`metadata[${MARK}]`]: tier,
+      name: PRODUCT.name,
+      tax_code: PRODUCT.tax_code,
+      unit_label: PRODUCT.unit_label,
+      [`metadata[${MARK}]`]: 'pro',
     });
-    await stripe('POST', '/prices', priceForm(tier, product.id, false));
-    price = await findPrice(tier);
+    await stripe('POST', '/prices', priceForm(product.id, false));
+    price = await findPrice();
   }
   if (!price) return { price: null, problems: ['no Price with its lookup key'] };
-  let problems = differences(tier, price);
+  let problems = differences(price);
   if (problems.length > 0 && args.has('--replace-prices') && !checkOnly) {
-    await stripe('POST', '/prices', priceForm(tier, price.product, true));
-    price = await findPrice(tier);
-    problems = price ? differences(tier, price) : ['the new Price was not found'];
+    await stripe('POST', '/prices', priceForm(price.product, true));
+    price = await findPrice();
+    problems = price ? differences(price) : ['the new Price was not found'];
+  }
+  // The Product is what a checkout, an invoice and the portal call it.
+  if (price) {
+    const product = await stripe<{ id: string; name: string }>('GET', `/products/${price.product}`);
+    if (product.name !== PRODUCT.name) {
+      if (checkOnly) problems = [...problems, `its Product is named "${product.name}"`];
+      else await stripe('POST', `/products/${product.id}`, { name: PRODUCT.name });
+    }
   }
   return { price, problems };
 }
@@ -199,14 +196,11 @@ async function ensureWebhook(url: string): Promise<void> {
   );
 }
 
-for (const tier of TIERS) {
-  const { price, problems } = await ensurePrice(tier);
-  const name = tier === 'pro' ? 'STRIPE_PRICE_PRO' : 'STRIPE_PRICE_TEAM';
-  console.log(
-    `${name} = "${price?.id ?? ''}"${problems.length ? `  DIFFERS: ${problems.join('; ')}` : ''}`,
-  );
-  if (problems.length) process.exitCode = 1;
-}
+const { price, problems } = await ensurePrice();
+console.log(
+  `STRIPE_PRICE_PRO = "${price?.id ?? ''}"${problems.length ? `  DIFFERS: ${problems.join('; ')}` : ''}`,
+);
+if (problems.length) process.exitCode = 1;
 const portal = await ensurePortal();
 console.log(`STRIPE_PORTAL_CONFIGURATION = "${portal ?? ''}"`);
 const webhook = option('--webhook-url');

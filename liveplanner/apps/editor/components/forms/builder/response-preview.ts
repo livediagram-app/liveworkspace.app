@@ -93,6 +93,10 @@ export function sampleAnswer(q: FormQuestion, now: Date = new Date()): AnswerVal
       const scale = q.scale ?? 5;
       return Math.max(1, Math.min(scale, Math.round(scale * 0.8)));
     }
+    case 'nps':
+      return 9;
+    case 'agree':
+      return 'Agree';
     case 'checkbox':
       return true;
     case 'duration':
@@ -147,6 +151,7 @@ function fixedText(v: unknown): string {
 function ruleAnswer(q: FormQuestion, rule: CardTypeRule): AnswerValue {
   const first = rule.anyOf[0] ?? '';
   if (q.type === 'checkbox') return first === CHECKBOX_TICKED;
+  if (q.type === 'nps') return Number(first);
   return q.type === 'multi' ? [first] : first;
 }
 
@@ -179,7 +184,13 @@ export function previewCard(
       answered.add(target.field.id);
       lines.push({
         label: target.field.label || 'Untitled',
-        value: kept === undefined ? '' : answerText(q, kept as AnswerValue),
+        // A Percent field holds an NPS as its share of 10, which is no score to read out of 10.
+        value:
+          kept === undefined
+            ? ''
+            : q.type === 'nps' && target.field.kind === 'percent'
+              ? `${kept as number}%`
+              : answerText(q, kept as AnswerValue),
         questionId: q.id,
       });
     } else toDescription.push(q);

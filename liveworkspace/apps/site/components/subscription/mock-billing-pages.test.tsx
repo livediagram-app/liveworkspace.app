@@ -63,7 +63,7 @@ const TEAM_CHECKOUT: MockCheckout = {
   id: 'chk_1',
   owner: 't:team_garden',
   ownerName: 'Garden Club',
-  tier: 'team',
+  tier: 'pro',
   seats: 6,
   currency: 'GBP',
   unitAmount: 6,
@@ -78,9 +78,9 @@ describe('the mock checkout', () => {
     render(<MockCheckoutPage />);
     const summary = await screen.findByLabelText('Order summary');
     expect(sent[0]).toMatchObject({ url: '/api/subscription/mock/checkout/chk_1', method: 'GET' });
-    expect(screen.getByText('Subscribe to Pro for Teams')).toBeTruthy();
+    expect(screen.getByText('Subscribe to Pro')).toBeTruthy();
     expect(document.querySelector('[data-checkout-total]')!.textContent).toBe(gbp(36));
-    expect(summary.textContent).toContain('For Garden Club, a team’s shared library');
+    expect(summary.textContent).toContain('For Garden Club');
     expect(summary.textContent).toContain(`6 × ${gbp(6)} a member`);
     expect(summary.textContent).toContain(`Total a Month${gbp(36)}`);
     // No card fields, and Test Mode said twice: the band and the payment panel.
@@ -88,7 +88,7 @@ describe('the mock checkout', () => {
     expect(screen.getAllByText(TEST_MODE)).toHaveLength(2);
   });
 
-  it('a person’s checkout has no seats row, in the subscription’s own currency', async () => {
+  it('My Work is charged for one member, with no minimum, in the subscription’s own currency', async () => {
     window.history.replaceState(null, '', '/subscription/checkout?session=chk_2');
     serve(() => ({
       body: {
@@ -99,16 +99,16 @@ describe('the mock checkout', () => {
         tier: 'pro',
         seats: 1,
         currency: 'USD',
-        unitAmount: 10,
-        amount: 10,
+        unitAmount: 8,
+        amount: 8,
       } satisfies MockCheckout,
     }));
     render(<MockCheckoutPage />);
     const summary = await screen.findByLabelText('Order summary');
-    expect(summary.textContent).toContain('For Ada Lovelace, your personal library');
-    expect(summary.textContent).not.toContain('Seats');
+    expect(summary.textContent).toContain('For Ada Lovelace, My Work');
+    expect(summary.textContent).toContain(`1 × ${formatPrice(8, 'USD')} a member`);
     expect(document.querySelector('[data-checkout-total]')!.textContent).toBe(
-      formatPrice(10, 'USD'),
+      formatPrice(8, 'USD'),
     );
   });
 
@@ -186,14 +186,14 @@ describe('the mock checkout', () => {
 function subscription(over: Partial<SubscriptionSummary> = {}): SubscriptionSummary {
   return {
     owner: 't:team_garden',
-    tier: 'team',
+    tier: 'pro',
     state: 'active',
     seats: 6,
     currency: 'GBP',
     amount: 36,
     periodEnd: RENEWS,
     graceEnds: null,
-    limits: limitsFor('team', 6),
+    limits: limitsFor('pro', 6),
     usage: {},
     ...over,
   };
@@ -230,7 +230,7 @@ describe('the mock billing portal', () => {
     expect(sent[0]).toMatchObject({ url: '/api/subscription/mock/portal/prt_1', method: 'GET' });
     const card = document.querySelector('[data-billing-state]') as HTMLElement;
     expect(card.getAttribute('data-billing-state')).toBe('active');
-    expect(card.textContent).toContain('Pro for Teams');
+    expect(card.textContent).toContain('Pro');
     expect(card.textContent).toContain('Active');
     expect(card.textContent).toContain(`The next payment is on ${formatDay(RENEWS)}.`);
     expect(card.textContent).toContain(`${gbp(36)} a month`);
@@ -303,16 +303,14 @@ describe('the mock billing portal', () => {
     expect(said().getAttribute('data-callout')).toBe('warning');
     expect(said().textContent).toBe('A renewal failed, and grace has begun.');
     expect(document.querySelector('[data-billing-state]')!.textContent).toContain(
-      `The last renewal failed. Pro for Teams stays on until ${formatDay(GRACE)}.`,
+      `The last renewal failed. Pro stays on until ${formatDay(GRACE)}.`,
     );
     expect(button('Simulate Failed Payment').disabled).toBe(true);
 
     fireEvent.click(button('Simulate Payment Recovered'));
     await waitFor(() => expect(state()).toBe('active'));
     expect(said().getAttribute('data-callout')).toBe('success');
-    expect(said().textContent).toBe(
-      'The payment went through. Pro for Teams is paid and renewing.',
-    );
+    expect(said().textContent).toBe('The payment went through. Pro is paid and renewing.');
 
     fireEvent.click(button('Simulate Failed Payment'));
     await waitFor(() => expect(state()).toBe('past_due'));
@@ -347,13 +345,16 @@ describe('the mock billing portal', () => {
     );
   });
 
-  it('a team’s seats follow its members; a person has no seats at all', async () => {
+  it('a space’s seats follow its members from one up; a My Work of one shows none', async () => {
     servePortal(portal(), { set_seats: portal({ seats: 9, amount: 54 }, { members: 9 }) });
     const first = render(<MockBillingPage />);
     const field = await screen.findByLabelText<HTMLInputElement>('Joined Members');
     expect(field.value).toBe('6');
     fireEvent.change(field, { target: { value: '2' } });
-    expect(screen.getByText('Billed as 3 seats: never fewer than 3.')).toBeTruthy();
+    expect(screen.queryByText(/never fewer/)).toBeNull();
+    expect(screen.getByRole<HTMLButtonElement>('button', { name: 'Set Seats' }).disabled).toBe(
+      false,
+    );
     fireEvent.change(field, { target: { value: '9' } });
     fireEvent.click(screen.getByRole('button', { name: 'Set Seats' }));
     await waitFor(() =>
@@ -364,12 +365,12 @@ describe('the mock billing portal', () => {
 
     servePortal(
       portal(
-        { owner: 'p:user_ada', tier: 'pro', seats: 1, amount: 8, limits: limitsFor('pro') },
+        { owner: 'p:user_ada', tier: 'pro', seats: 1, amount: 6, limits: limitsFor('pro', 1) },
         { ownerName: 'Ada Lovelace', members: null },
       ),
     );
     render(<MockBillingPage />);
-    expect(await screen.findByText('Ada Lovelace, personal library')).toBeTruthy();
+    expect(await screen.findByText('Ada Lovelace, My Work')).toBeTruthy();
     expect(screen.queryByLabelText('Joined Members')).toBeNull();
     expect(screen.queryByText(/joined member/)).toBeNull();
   });
@@ -389,8 +390,8 @@ describe('the mock billing portal', () => {
   it('a refused action says why in plain words, never that the connection failed', async () => {
     for (const [error, status, words] of [
       ['invalid_state', 409, 'That can’t be done to this subscription as it is now.'],
-      ['not_team_admin', 403, 'Only an admin of this team can change its billing'],
-      ['accounts_unavailable', 503, 'Couldn’t confirm you’re an admin of this team just now.'],
+      ['not_team_admin', 403, 'Only an admin of this space can change its billing'],
+      ['accounts_unavailable', 503, 'Couldn’t confirm you’re an admin of this space just now.'],
     ] as const) {
       serve((call) => (call.method === 'POST' ? { status, body: { error } } : { body: portal() }));
       render(<MockBillingPage />);

@@ -12,7 +12,6 @@ import {
   INVITER_APP,
   isUniqueClash,
   MAX_DECLINE_HASHES,
-  MAX_MEMBERS_PER_TEAM,
   MAX_TEAMS_PER_ACCOUNT,
   memberGuard,
   ok,
@@ -28,9 +27,12 @@ import {
   JOINED_TEAMS,
   joinedTeamCount,
   type Member,
+  JOINED_MEMBERS,
   OPEN_MEMBERS,
   UNEXPIRED,
 } from './reads.ts';
+import { isMyWorkOwner } from './my-work.ts';
+import { memberLimitRefusal, type SpaceLimit, withoutPro } from './space-limit.ts';
 import { newDeclineToken } from './tokens.ts';
 import { deleteTeamRows } from './manage.ts';
 import type { KeyProviderId } from '@liveworkspace/ai';
@@ -46,6 +48,8 @@ export async function inviteMember(
   rawEmail: unknown,
   rawRole: unknown,
   now = Date.now(),
+  limitOf: SpaceLimit = withoutPro,
+  again = false,
 ): Promise<Result<{ member: Member; teamName: string; declineToken: string }>> {
   const email = cleanEmail(rawEmail);
   if (!email) return fail(400, 'email_invalid');
@@ -69,7 +73,8 @@ export async function inviteMember(
   const lapsed = counts?.lapsed ?? null;
   const stillOpen = (counts?.open ?? 0) - (lapsed ? 1 : 0);
   if ((counts?.same ?? 0) - (lapsed ? 1 : 0) > 0) return fail(409, 'already_invited');
-  if (stillOpen >= MAX_MEMBERS_PER_TEAM) return fail(409, 'member_limit_reached');
+  const limit = await limitOf(teamId, stillOpen);
+  if (limit === 'unknown' || stillOpen >= limit) return memberLimitRefusal(limit);
   const id = crypto.randomUUID();
   const decline = await newDeclineToken(id);
   let written: D1Result[] = [];
@@ -84,7 +89,7 @@ export async function inviteMember(
           `UPDATE team_member SET status = 'removed', updatedAt = ?, rev = ${REV}
            WHERE teamId = ? AND email = ? AND status = 'declined' AND ${OPEN_MEMBERS} < ?`,
         )
-        .bind(now, teamId, email, teamId, MAX_MEMBERS_PER_TEAM),
+        .bind(now, teamId, email, teamId, limit),
       db.prepare(BUMP),
       db
         .prepare(
@@ -92,19 +97,7 @@ export async function inviteMember(
                                     declineTokenHashes, clockStartedAt)
            SELECT ?, ?, NULL, ?, ?, 'invited', ?, ?, ?, ${REV}, ?, ? WHERE ${OPEN_MEMBERS} < ?`,
         )
-        .bind(
-          id,
-          teamId,
-          email,
-          role,
-          actor.id,
-          now,
-          now,
-          decline.hash,
-          now,
-          teamId,
-          MAX_MEMBERS_PER_TEAM,
-        ),
+        .bind(id, teamId, email, role, actor.id, now, now, decline.hash, now, teamId, limit),
       teamEvent(
         db,
         {
@@ -126,9 +119,13 @@ export async function inviteMember(
     if (isUniqueClash(err)) return fail(409, 'already_invited');
     throw err;
   }
-  // Refused at the member cap, inside the write.
+  // Refused at the member limit, inside the write: others were added since the count, so it is asked about once more
+  // with them in it (Free's limit may no longer be this space's).
   // The insert follows the lapsed invitation's two statements when there was one.
-  if (!written[lapsed ? 5 : 3]?.meta.changes) return fail(409, 'member_limit_reached');
+  if (!written[lapsed ? 5 : 3]?.meta.changes)
+    return again
+      ? memberLimitRefusal(limit)
+      : inviteMember(db, actor, teamId, rawEmail, rawRole, now, limitOf, true);
   return ok({
     member: {
       id,
@@ -300,6 +297,7 @@ export async function setMemberRole(
   const target = await openMember(db, teamId, memberId);
   if (!target) return fail(404, 'not_found');
   if (target.role === rawRole) return ok({ id: memberId, role: rawRole });
+  if (isMyWorkOwner(teamId, target.userId)) return fail(409, 'owner_of_my_work');
   // A team always keeps someone who can run it.
   if (
     target.status === 'joined' &&
@@ -359,6 +357,8 @@ export async function removeMember(
   const target =
     (await openMember(db, teamId, memberId)) ?? (await declinedMember(db, teamId, memberId));
   if (!target) return fail(404, 'not_found');
+  // A My Work's owner is always in it: nobody removes them, and they can't leave.
+  if (isMyWorkOwner(teamId, target.userId)) return fail(409, 'owner_of_my_work');
   // Who went: the person themselves leaving, an invitation withdrawn, or a member removed.
   const removed = self ? 'self' : target.status === 'joined' ? 'member' : 'invite';
   if (target.status === 'joined' && target.role === 'admin') {
@@ -463,6 +463,7 @@ export async function answerInvitation(
   memberId: string,
   accept: boolean,
   now = Date.now(),
+  limitOf: SpaceLimit = withoutPro,
 ): Promise<
   Result<{
     id: string;
@@ -486,6 +487,7 @@ export async function answerInvitation(
     .first<{ id: string; teamId: string; teamName: string; inviterApp: string | null }>();
   if (!row) return fail(404, 'not_found');
   const inviterApp = appOrNull(row.inviterApp);
+  let limit: number | Result<never> = 0;
   if (accept) {
     // Restrict Members: domains set since the invitation was sent still hold.
     const offDomain = await domainRefusal(db, row.teamId, actor.email);
@@ -512,6 +514,10 @@ export async function answerInvitation(
         answered: false,
       });
     }
+    // A space over its limit (it was Pro when they were asked) takes nobody until it is Pro again. The invitation
+    // stays open.
+    limit = await joinLimit(db, row.teamId, limitOf);
+    if (typeof limit !== 'number') return limit;
   }
   const status: 'joined' | 'declined' = accept ? 'joined' : 'declined';
   const [, updated] = await db.batch([
@@ -519,7 +525,7 @@ export async function answerInvitation(
     db
       .prepare(
         `UPDATE team_member AS m SET status = ?, userId = ?, updatedAt = ?, rev = ${REV}
-         WHERE id = ? AND status = 'invited' AND ${UNEXPIRED} AND (? = 0 OR ${JOINED_TEAMS} < ?)`,
+         WHERE id = ? AND status = 'invited' AND ${UNEXPIRED} AND (? = 0 OR (${JOINED_TEAMS} < ? AND ${JOINED_MEMBERS} < ?))`,
       )
       .bind(
         status,
@@ -530,6 +536,8 @@ export async function answerInvitation(
         accept ? 1 : 0,
         actor.id,
         MAX_TEAMS_PER_ACCOUNT,
+        row.teamId,
+        limit,
       ),
     teamEvent(
       db,
@@ -556,6 +564,19 @@ export async function answerInvitation(
   return after?.status === status && (!accept || after.userId === actor.id)
     ? ok({ ...answer, answered: false })
     : fail(404, 'not_found');
+}
+
+/** The most joined members `teamId` may have, for the write that lets one more in on an invitation; or the refusal. An
+ *  invitation already counts towards the limit, so only the people in it do here. */
+export async function joinLimit(
+  db: D1Database,
+  teamId: string,
+  limitOf: SpaceLimit,
+): Promise<number | Result<never>> {
+  const joined =
+    (await db.prepare(`SELECT ${JOINED_MEMBERS} AS n`).bind(teamId).first<{ n: number }>())?.n ?? 0;
+  const limit = await limitOf(teamId, joined);
+  return limit === 'unknown' || joined >= limit ? memberLimitRefusal(limit) : limit;
 }
 
 // What a closed account's team rows say in place of its address (as the apps say it in place of its name).
@@ -598,6 +619,11 @@ export async function leaveAllTeams(
   // Each team it ran alone, with its delete's place in the batch.
   const alone: { teamId: string; at: number }[] = [];
   for (const row of results) {
+    // Its own My Work ends with it, whoever is in it, and never passes to them: the work was always its owner's.
+    if (isMyWorkOwner(row.teamId, userId)) {
+      statements.push(...deleteTeamRows(db, row.teamId, now));
+      continue;
+    }
     if (row.joined <= 1) {
       // Only while nobody else is in it, checked inside the delete; should someone have joined since the count, the
       // statements below pass the team to them, and otherwise they find the row already removed and change nothing.

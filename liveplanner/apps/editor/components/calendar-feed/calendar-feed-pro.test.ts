@@ -15,18 +15,18 @@ const OWNER_VOICE = {
 };
 const ADMIN_VOICE = {
   tier: 'Free',
-  offer: { tier: 'team' as const, name: 'Pro for Teams' },
+  offer: { tier: 'pro' as const, name: 'Pro' },
   whose: 'team' as const,
 };
 
 describe('the Pro panel’s words', () => {
-  it('offers the owner Pro, and a team’s admin Pro for Teams', () => {
+  it('offers Pro to the owner and to a space’s admin', () => {
     expect(calendarFeedProWords(false, OWNER_VOICE)).toEqual({
       sentence: 'Subscribe to Calendar comes with Pro.',
       offer: 'Pro keeps this plan’s dates in your calendar.',
     });
     expect(calendarFeedProWords(false, ADMIN_VOICE).offer).toBe(
-      'Pro for Teams keeps this plan’s dates in your calendar.',
+      'Pro keeps this plan’s dates in your calendar.',
     );
     expect(calendarFeedProWords(false, OWNER_VOICE, true).offer).toBe(
       'Pro keeps your cards in your calendar.',
@@ -69,8 +69,8 @@ describe('the api’s refusal', () => {
 
 describe('whether the owner’s tier has calendar feeds', () => {
   const me = meResponse({
-    personal: summary('p:user_ada', 'free'),
-    teams: [team('t:team_garden', 'Garden', 'member', 'team')],
+    personal: { ...summary('p:user_ada', 'free'), members: 1 },
+    teams: [team('t:team_garden', 'Garden', 'member', 'pro')],
   });
 
   it('follows the team for a team’s plan, else the person', () => {
@@ -93,7 +93,9 @@ describe('whether the owner’s tier has calendar feeds', () => {
     expect(feedsIncludedIn({ status: 'off' }, 'p:user_ada')).toBeNull();
     // A service from before calendar feeds were a limit sends none.
     const { calendarFeeds: _gone, ...older } = limitsFor('pro');
-    const old = meResponse({ personal: summary('p:user_ada', 'pro', { limits: older as never }) });
+    const old = meResponse({
+      personal: { ...summary('p:user_ada', 'pro', { limits: older as never }), members: 1 },
+    });
     expect(feedsIncludedIn({ status: 'ready', me: old }, 'p:user_ada')).toBeNull();
   });
 });

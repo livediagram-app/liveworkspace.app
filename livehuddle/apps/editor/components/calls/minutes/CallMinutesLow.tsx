@@ -1,7 +1,7 @@
 'use client';
 
 // In a call, running low (docs/specs/012-collaboration/call-minutes.md "What people see"): "80 call minutes left this
-// month. Pro has 5,000." above the Call dock, once a month, only for someone who may do something about it (the
+// month. Pro has 2,000 a member." above the Call dock, once a month, only for someone who may do something about it (the
 // Space's owner, or an admin of its team). The room says the month is low; the number is read from the api, which
 // gives it to the owner and the owning team alone.
 import { useEffect, useState } from 'react';
@@ -9,7 +9,7 @@ import { CALL_MINUTES_LOW } from '@livehuddle/api-schema';
 import { Button } from '@livehuddle/ui';
 import { Callout } from '@liveworkspace/ui/callout';
 import { isOwnerScope, monthKey } from '@liveworkspace/subscription';
-import { ownerViewOf, upgradeTier, useOwnerView, useUpgrade } from '@liveworkspace/subscription-ui';
+import { ownerViewOf, useOwnerView, useUpgrade } from '@liveworkspace/subscription-ui';
 import { apiCallMinutes, type CallsCaller } from '@/lib/api/calls';
 import { clearCallMinutesLow } from '@/lib/calls/call-minutes-store';
 import { callMinutesLowWords } from '@/lib/calls/call-minutes-words';
@@ -64,7 +64,7 @@ export function CallMinutesLow({ owner, caller }: { owner: string; caller: Calls
   }, [showing, seenKey]);
   if (!showing || !view) return null;
   // The tier above is offered only to someone on Free who may move to it.
-  const offer = view.action === 'upgrade' && view.tier === 'free' ? upgradeTier(view) : null;
+  const offer = view.action === 'upgrade' && view.tier === 'free' ? 'pro' : null;
   return (
     // Hung over the dock's card, centred on it, and never wider than the window.
     <div data-call-minutes-low="" className="relative w-0">

@@ -451,7 +451,7 @@ export function FreeArt() {
         </div>
         <div className="mt-2 flex items-center justify-center gap-1 text-[10px] font-semibold text-emerald-700 dark:text-emerald-300">
           <CheckGlyph />
-          {proOn() ? 'No card, no trial, every feature' : 'No card, no trial, no paywall'}
+          {proOn() ? 'No card and no trial' : 'No card, no trial, no paywall'}
         </div>
       </div>
     </ArtFrame>

@@ -11,10 +11,10 @@ import {
   listMyInvitations,
   listMyTeams,
   makeInviteLink,
-  MAX_MEMBERS_PER_TEAM,
   MAX_TEAMS_PER_ACCOUNT,
   type Actor,
 } from './teams.ts';
+import { MEMBERS_WITHOUT_PRO } from './teams/space-limit.ts';
 import { addUser, testD1 } from './test-d1.ts';
 
 const SECRET = 'test-secret-test-secret-test-secret';
@@ -156,11 +156,11 @@ describe('the member cap, racing', () => {
   async function nearlyFull(): Promise<string> {
     const id = await team(ADA, 'Big');
     // The admin and 198 invitations: one place left.
-    for (let i = 0; i < MAX_MEMBERS_PER_TEAM - 2; i++) {
+    for (let i = 0; i < MEMBERS_WITHOUT_PRO - 2; i++) {
       const invited = await inviteMember(db, ADA, id, `p${i}@example.com`, 'member', T0);
       if (!invited.ok) throw new Error(invited.error);
     }
-    expect(openCount(id)).toBe(MAX_MEMBERS_PER_TEAM - 1);
+    expect(openCount(id)).toBe(MEMBERS_WITHOUT_PRO - 1);
     return id;
   }
 
@@ -171,13 +171,13 @@ describe('the member cap, racing', () => {
       ['a', 'b', 'c'].map((who) => inviteMember(race, ADA, id, `${who}@example.com`, 'member', T0)),
     );
     expect(errors(results)).toEqual(['member_limit_reached', 'member_limit_reached', 'ok']);
-    expect(openCount(id)).toBe(MAX_MEMBERS_PER_TEAM);
+    expect(openCount(id)).toBe(MEMBERS_WITHOUT_PRO);
     // Only the invitation made is queued for the audit log.
     expect(
       sql
         .prepare(`SELECT COUNT(*) AS n FROM index_events_outbox WHERE id LIKE 'team_invite_sent:%'`)
         .get(),
-    ).toEqual({ n: MAX_MEMBERS_PER_TEAM - 1 });
+    ).toEqual({ n: MEMBERS_WITHOUT_PRO - 1 });
   });
 
   it('lets only one of several link joins take the last place', async () => {
@@ -188,7 +188,7 @@ describe('the member cap, racing', () => {
       [BEA, CY].map((who) => joinByInviteLink(race, who, token, T0)),
     );
     expect(errors(results)).toEqual(['member_limit_reached', 'ok']);
-    expect(openCount(id)).toBe(MAX_MEMBERS_PER_TEAM);
+    expect(openCount(id)).toBe(MEMBERS_WITHOUT_PRO);
   });
 });
 

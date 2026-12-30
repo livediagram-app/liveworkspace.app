@@ -84,7 +84,7 @@ beforeEach(() => {
         if (full) return Response.json({ ok: false, used: 50, limit: 50, tier: 'free' });
         const body = JSON.parse(init?.body as string) as (typeof spends)[number];
         spends.push({ owner: body.owner, meter: body.meter, amount: body.amount });
-        return Response.json({ ok: true, used: spends.length, limit: 1000, tier: 'team' });
+        return Response.json({ ok: true, used: spends.length, limit: 1000, tier: 'pro' });
       },
     },
   } as unknown as Env;

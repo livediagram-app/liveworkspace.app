@@ -779,7 +779,7 @@ export const ROUTE_MANIFEST: RouteSpec[] = [
     segment: 'projects',
     tag: 'Automations',
     summary:
-      'Make a rule, last in the list: on once it has an action. Up to the plan’s rule limit (rulesMax on the list; 50 unless its owner’s tier sets another), names unique. Needs edit access to the whole plan, signed in or through that person’s API token (a read-only token only reads); never a link to one tab.',
+      'Make a rule, last in the list: on once it has an action. Up to the plan’s rule limit (rulesMax on the list; 50), names unique. Needs edit access to the whole plan, signed in or through that person’s API token (a read-only token only reads); never a link to one tab.',
     auth: 'clerk',
     tokenUsable: true,
     requestSchema: 'AutomationRuleBody',
@@ -1804,12 +1804,16 @@ export const ROUTE_MANIFEST: RouteSpec[] = [
     segment: 'projects',
     tag: 'Plans',
     summary:
-      "Replace a Form tab's form whole (an agent's form write): `{ form, rev? }`. The tab takes the form's heading as its name, and the change reaches everyone with the plan open. 409 form_changed (with `rev`) when the tab moved past the revision given, 409 form_locked while the form takes responses and the change is more than its settings, 400 not_a_form_tab. Edit access.",
+      "Replace a Form tab's form whole (an agent's form write): `{ form, rev?, format? }`. The tab takes the form's heading as its name, and the change reaches everyone with the plan open. 409 form_changed (with `rev`) when the tab moved past the revision given, 409 form_locked while the form takes responses and the change is more than its settings, 409 client_outdated when the form sent lacks an nps or agree question the stored one holds and `format` (the project format the caller was built for) is below 12 or absent, 400 not_a_form_tab. Edit access.",
     auth: 'guest-or-clerk',
     tokenUsable: true,
     requestSchema: {
       type: 'object',
-      properties: { form: { type: 'object' }, rev: { type: 'integer', minimum: 0 } },
+      properties: {
+        form: { type: 'object' },
+        rev: { type: 'integer', minimum: 0 },
+        format: { type: 'integer', minimum: 1 },
+      },
       required: ['form'],
     },
     statuses: [200, 400, 401, 403, 404, 409, 410, 413],
@@ -2203,7 +2207,7 @@ export const ROUTE_MANIFEST: RouteSpec[] = [
     segment: 'images',
     tag: 'Images',
     summary:
-      "Upload a picture for an Image field of plan p (raw bytes, up to 10 MB; PNG, JPEG, WebP or GIF; X-Image-Width, X-Image-Height and X-Image-Original-Name headers). Into the caller's gallery at liveworkspace's media service; the plan may then serve it. An Editor or a Participant of the plan. 413 file_too_large names the cap in limitBytes; with subscriptions on the cap is a tier's (the better of the caller's and the plan owner's: 5 MB on Free, 25 MB on Pro and Pro for Teams) and the refusal also carries limit, current and owner.",
+      "Upload a picture for an Image field of plan p (raw bytes, up to 10 MB; PNG, JPEG, WebP or GIF; X-Image-Width, X-Image-Height and X-Image-Original-Name headers). Into the caller's gallery at liveworkspace's media service; the plan may then serve it. An Editor or a Participant of the plan. 413 file_too_large names the cap in limitBytes; with subscriptions on the cap is 25 MB on every tier and the refusal also carries limit, current and owner.",
     auth: 'guest-or-clerk',
     tokenUsable: true,
     query: [

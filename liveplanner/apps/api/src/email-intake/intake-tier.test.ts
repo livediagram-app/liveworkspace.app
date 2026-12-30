@@ -127,9 +127,9 @@ describe('the owner’s month', () => {
     expect(await mail()).toBeNull();
   });
 
-  it('is the team’s for a team’s plan, unlimited on Pro for Teams, when a collaborator’s mail arrives', async () => {
-    // A Free person's plan in a Pro for Teams library: the team's month, which has no limit (owner, 2026-12-06).
-    await world({ 't:team_1': 'team' });
+  it('is the team’s for a team’s plan, unlimited on Pro, when a collaborator’s mail arrives', async () => {
+    // A Free person's plan in a Pro space: the team's month, which has no limit (owner, 2026-12-06).
+    await world({ 't:team_1': 'pro' });
     setPlanOwner(w.plans.get('A')!.db, 'A', OWNER, 'team_1');
     spentThisMonth(15_000, 't:team_1');
     expect(await mail('bo@example.com')).toBeNull();

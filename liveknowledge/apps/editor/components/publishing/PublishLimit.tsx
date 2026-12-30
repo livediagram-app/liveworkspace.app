@@ -5,7 +5,7 @@
 // shared notice: Upgrade to Pro for the owner or a team admin (the offer in the sentence), Ask an Admin for a team's
 // member, the plain limit for anyone else and for a guest's knowledgebase.
 import { isOwnerScope } from '@liveworkspace/subscription';
-import { LimitNotice, upgradeTier, useOwnerView } from '@liveworkspace/subscription-ui';
+import { LimitNotice, useOwnerView } from '@liveworkspace/subscription-ui';
 import { publishLimitSentence } from '@/lib/publishing/publish-limit';
 
 export function PublishLimit({
@@ -20,7 +20,7 @@ export function PublishLimit({
 }) {
   const load = useOwnerView(isOwnerScope(owner) ? owner : null);
   const view = load.status === 'ready' ? load.view : null;
-  const offer = view?.action === 'upgrade' ? upgradeTier(view) : null;
+  const offer = view?.action === 'upgrade' ? 'pro' : null;
   return (
     <div data-publish-limit="">
       <LimitNotice

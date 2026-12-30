@@ -30,6 +30,7 @@ describe('form templates', () => {
       'Event RSVP Form',
       'Job Application Form',
       'Contact Form',
+      'Survey Form',
     ]);
     expect(TEMPLATES.filter((t) => t.editorOnly).map((t) => t.kind)).toEqual([
       ...FORM_TEMPLATE_KINDS,
@@ -49,6 +50,7 @@ describe('form templates', () => {
       'rsvp-form': 'events',
       'job-application-form': 'hiring',
       'contact-form': 'support',
+      'survey-form': 'support',
     });
   });
 

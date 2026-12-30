@@ -251,11 +251,13 @@ Spec: [ai-keys.md "In the apps"](../ai-keys.md#in-the-apps).
 - **`keyedRunner`** takes the Workers AI request the drafts already build (`messages`, `response_format`,
   `max_tokens`), puts the system message and the schema's instruction in the provider-neutral `ModelRequest`, and
   answers `{ response: text }`, so `readAiReply` and every reader stay as they are. A failure throws the
-  `ModelCallError`; the bounded `ask` turns a key's (`bad-key`, `no-credit`, `model-unavailable`) into
-  `{ ok: false, keyFailure }`, which the route answers as `ai_key_failed`.
+  `ModelCallError`; the bounded `ask` turns a key's (`bad-key`, `no-credit`, `model-unavailable`,
+  `no-pictures`) into `{ ok: false, keyFailure }`, which the route answers as `ai_key_failed`.
 - **Images.** `ModelMessage.content` may be a list of parts (`text`, `image` with a media type and base64 data), for
   livediagram's photo reader; Claude gets `image` blocks with a base64 source, OpenAI `input_image` with a data URL,
-  built-in AI the text parts only.
+  built-in AI `image_url` with a data URL, on its picture model. A 400 whose message says the model takes no images
+  (`refusesPictures`, `picture-refusal.ts`, a fixed list of the providers' phrases) is the kind `no-pictures`; a
+  picture the provider could not open is not.
 - **No AI.** `ownKeyOf({ status: 'off' })` is `{ status: 'refused', reason: 'off', words: AI_OFF_WORDS }`; each
   route answers it `403 AI_OFF` (`ai_off`). A route that lets the person pick built-in AI asks accounts anyway and
   reads the answer through `builtInUnlessOff`, which keeps only the off refusal. One accounts call per AI request, as

@@ -171,14 +171,17 @@ is new is added.
 
 <Tip>
   The photo never leaves your machine. Your browser finds the stickies in it, so the room, the
-  whiteboard behind, and whoever is standing in front of it stay with you. Where the server has a
-  reading model, only small crops of individual notes are sent to be read. Where it has none (or its
-  quota is spent), the handwriting is read in your browser too, and the first import downloads that
-  reading model, about 180 MB. The note-finding model is small, under half a megabyte. If you are
-  signed in with [your own AI key](/help/account-and-data/ai-keys/), the crops are read by your key's
-  provider instead. The line under the photo says which reads them, and **Setup Key** opens
-  Settings › AI without closing the photo.
+  whiteboard behind, and whoever is standing in front of it stay with you. Only small crops of
+  individual notes are sent to be read.
 </Tip>
+
+### Which AI Reads the Notes
+
+- **Built-in AI** reads them unless you have a key. There is nothing to set up.
+- **Your own key, or your team's**, reads them instead when [one applies](/help/account-and-data/ai-keys/). The crops go to that key's provider, and no AI credits are used. The key's model has to read pictures: if it can't, or the key fails, the photo says so with **Fix Key**, and the notes are not sent to built-in AI instead.
+- **Your browser** reads them when AI is turned off for you or your team, or when built-in AI has reached its limit for the day. Nothing is sent, fewer words are read right, and the first time downloads a reading model of about 180 MB.
+
+If you are signed in, the line under the photo says which AI reads them, and **Setup Key** opens Settings › AI without closing the photo.
 
 <Note>
   It will not get a whole wall in one go. Handwriting in pen, a note half-covered by another, a

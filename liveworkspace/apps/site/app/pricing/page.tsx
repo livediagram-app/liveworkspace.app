@@ -3,13 +3,13 @@ import { notFound } from 'next/navigation';
 import { proOn } from '@liveworkspace/subscription-ui/flag';
 import { PricingPage } from '@/components/subscription/PricingPage';
 
-// Pricing (liveworkspace/docs/specs/019-subscription/subscription.md "What people see", "The pricing page"): the three
+// Pricing (liveworkspace/docs/specs/019-subscription/subscription.md "What people see", "The pricing page"): the two
 // tiers and every limit side by side, with the visitor's own usage when signed in. Static; the prices and the usage
 // are asked of the subscription service in the browser. There is no such page in a build with Pro off.
 
 const TITLE = 'Pricing · liveworkspace';
 const DESCRIPTION =
-  'Every liveworkspace app is free to use. Pro raises the limits for you, and Pro for Teams raises them for a team’s shared library. Every limit, side by side.';
+  'Every liveworkspace app is free to use. Pro makes room for more people in a space and raises its limits, priced by the member. Every limit, side by side.';
 
 export const metadata: Metadata = proOn()
   ? {

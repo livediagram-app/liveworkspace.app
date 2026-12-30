@@ -154,6 +154,7 @@ export function createOEmbed(config: OEmbedConfig): OEmbed {
 
       const card = await fetchShareCard(request, code, options, 'oembed');
       if (card === 'denied') return refuse(404, 'not_found');
+      if (card === 'limited') return refuse(429, 'rate_limited', { 'Retry-After': '60' });
       if (card === 'unavailable') return refuse(503, 'previews_unavailable');
 
       const origin = asked.origin;

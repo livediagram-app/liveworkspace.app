@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useState, useSyncExternalStore, type ReactNode } from 'react';
+import { myWorkOwner } from '@liveworkspace/api-schema/my-work';
 import { accountApi, errorMessage, type JoinPreview } from '@/lib/account-api';
 import { signInHref, signUpHref } from '@/lib/accounts';
 import { isolatedName, joinTokenFrom, memberCountLabel, teamPath, INVITES_PATH } from '@/lib/teams';
@@ -114,7 +115,9 @@ export function JoinPage() {
             {memberCountLabel(state.preview.memberCount)}
           </p>
           <p className="mt-4 max-w-sm text-sm text-slate-600 dark:text-slate-400">
-            A team is the same in every liveworkspace app: its work shows up for everyone in it.
+            {/* Someone's My Work is joined as a team is, but is no team to the person joining it. */}
+            A {myWorkOwner(state.preview.teamId) === null ? 'team' : 'space'} is the same in every
+            liveworkspace app: its work shows up for everyone in it.
           </p>
           {state.preview.signedIn ? (
             // The row never outgrows the card: the Join button's label (it names the team) wraps anywhere, and Not

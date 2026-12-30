@@ -73,7 +73,10 @@ export function removalCopy(
   name: string,
   teamName: string,
   alone = false,
+  myWork = false,
 ): { title: string; message: string; confirm: string } {
+  // Someone's My Work is no team, and its name already says whose work it is.
+  const access = myWork ? teamName : `${teamName}’s work`;
   switch (kind) {
     case 'self':
       return alone
@@ -83,9 +86,9 @@ export function removalCopy(
             confirm: 'Leave and Delete',
           }
         : {
-            title: 'Leave Team?',
-            message: `You’ll lose access to ${teamName}’s work in every app. You can be invited back.`,
-            confirm: 'Leave Team',
+            title: myWork ? 'Leave My Work?' : 'Leave Team?',
+            message: `You’ll lose access to ${access} in every app. You can be invited back.`,
+            confirm: myWork ? 'Leave My Work' : 'Leave Team',
           };
     case 'invite':
       return {
@@ -102,7 +105,7 @@ export function removalCopy(
     case 'member':
       return {
         title: 'Remove Member?',
-        message: `${name} loses access to ${teamName}’s work in every app. You can invite them back.`,
+        message: `${name} loses access to ${access} in every app. You can invite them back.`,
         confirm: 'Remove Member',
       };
   }

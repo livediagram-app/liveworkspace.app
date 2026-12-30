@@ -8,11 +8,10 @@ import { APP_NAMES, type AppName } from '@liveworkspace/sites';
 import { SubscriptionProvider } from '@liveworkspace/subscription-ui/provider';
 import {
   GARDEN,
-  ME,
   meResponse,
   serviceFetch,
   setProForTests,
-  summary,
+  personal,
   team,
 } from '@liveworkspace/subscription-ui/testing';
 import { proOnForTests } from '@liveworkspace/subscription-ui/testing/who';
@@ -31,8 +30,8 @@ const GARDEN_ID = GARDEN.slice(2);
 function hostedBy(app: AppName) {
   const { fetcher, calls } = serviceFetch({
     me: meResponse({
-      personal: summary(ME, 'pro'),
-      teams: [team(GARDEN, 'Garden', 'admin', 'team')],
+      personal: personal('pro'),
+      teams: [team(GARDEN, 'Garden', 'admin', 'pro')],
     }),
   });
   const urls: string[] = [];

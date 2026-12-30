@@ -52,6 +52,42 @@ function Control({
         ))}
       </g>
     );
+  // Eleven small buttons, one picked.
+  if (type === 'nps')
+    return (
+      <g>
+        {Array.from({ length: 11 }, (_, i) => (
+          <rect
+            key={i}
+            x={x + 0.5 + i * 10.9}
+            y={y}
+            width={8.5}
+            height={7}
+            rx={1.5}
+            fill={i === 9 ? accent : 'none'}
+            stroke={i === 9 ? accent : line}
+            strokeWidth={0.9}
+          />
+        ))}
+      </g>
+    );
+  // Five answers along a scale, one picked.
+  if (type === 'agree')
+    return (
+      <g>
+        {[0, 1, 2, 3, 4].map((i) => (
+          <circle
+            key={i}
+            cx={x + 3 + i * 15}
+            cy={y + 3}
+            r={2.6}
+            fill={i === 3 ? accent : 'none'}
+            stroke={i === 3 ? accent : line}
+            strokeWidth={1.2}
+          />
+        ))}
+      </g>
+    );
   if (type === 'single' || type === 'multi')
     return (
       <g>

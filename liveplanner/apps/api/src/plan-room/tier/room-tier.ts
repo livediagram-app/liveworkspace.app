@@ -1,5 +1,5 @@
 // The plan room's tier (plan-tier.ts; docs/specs/026-plan/blueprints/automations.md "Tiers (Pro)"): the PlanTier on
-// the room's own row and background work, and the two Automations limits it sets.
+// the room's own row and background work.
 import { subscriptionClientOf } from '@liveworkspace/subscription';
 import { AUTOMATION_RULES_MAX } from '@liveplanner/items';
 import type { PlanRoom } from '../plan-room';
@@ -25,12 +25,8 @@ export function roomTier(room: PlanRoom): PlanTier {
   });
 }
 
-// The plan's own fixed runs a day and rules (and Free's rules for a guest's plan): the shared engine's.
-export { automationLimitsOf } from '@liveworkspace/automations/room';
-
 // The most rules a copy or a file's plan keeps (automation-copy.ts): the plan's own fixed 50 on every tier (spec
-// "Tiers"). The owner's total is not asked as the copy lands (it has no owner yet); the copy counts from its first
-// change on.
+// "Tiers"). The rules themselves are counted for nobody.
 export function rulesCopyMax(): number {
   return AUTOMATION_RULES_MAX;
 }

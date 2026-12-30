@@ -87,7 +87,7 @@ describe('a form whose month is full', () => {
       expect(within(notice()).getByRole('button', { name: 'Upgrade to Pro' })).toBeTruthy(),
     );
     expect(notice().textContent).toContain(
-      `Your forms have taken Free’s 100 responses for the month. This form takes responses again on ${DAY}, or now with 10,000 a month on Pro.`,
+      `Your forms have taken Free’s 100 responses for the month. This form takes responses again on ${DAY}, or now with 500 a member on Pro.`,
     );
     fireEvent.click(within(notice()).getByRole('button', { name: 'View Responses' }));
     expect(onOpenResponses).toHaveBeenCalled();
@@ -100,7 +100,7 @@ describe('a form whose month is full', () => {
       expect(within(notice()).getByRole('button', { name: 'Ask an Admin' })).toBeTruthy(),
     );
     expect(notice().textContent).toContain(
-      'This team’s forms have taken Free’s 100 responses for the month.',
+      'This space’s forms have taken Free’s 100 responses for the month.',
     );
     expect(notice().textContent).not.toContain('or now with');
     expect(within(notice()).queryByRole('button', { name: /Upgrade/ })).toBeNull();
