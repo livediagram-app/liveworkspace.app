@@ -169,8 +169,16 @@ export function dropSession<S extends PresenceSession>(
 export type LiveSession = { name: string; color: string; personTag: string | null };
 
 // Every hello'd session with a live socket, by presence id: what the selection store answers against, so an entry
-// whose socket is gone never holds anything. `more` adds a product's own fields.
-export function liveSessions<S extends PresenceSession, E extends object = object>(
+// whose socket is gone never holds anything. `more` adds a product's own fields: a caller that needs them has to give
+// it, so a map without them never passes for one with them.
+export function liveSessions<S extends PresenceSession>(
+  host: RoomHost<S>,
+): Map<string, LiveSession>;
+export function liveSessions<S extends PresenceSession, E extends object>(
+  host: RoomHost<S>,
+  more: (session: S, presence: NonNullable<S['presence']>) => E,
+): Map<string, LiveSession & E>;
+export function liveSessions<S extends PresenceSession, E extends object>(
   host: RoomHost<S>,
   more?: (session: S, presence: NonNullable<S['presence']>) => E,
 ): Map<string, LiveSession & E> {

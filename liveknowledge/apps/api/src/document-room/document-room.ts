@@ -18,7 +18,7 @@ import { DurableObject } from 'cloudflare:workers';
 import { ROOM_PING, ROOM_PONG, type AccessLevel } from '@liveknowledge/api-schema';
 import { RoomParticipantWrites } from '../room-participant';
 import { documentLedger, type DocumentLedger } from './document-room-ledger';
-import { RoomSelectionStore } from '../room-selections';
+import { RoomSelectionStore } from '@liveworkspace/api-core/room-selections';
 import { agentPresenceLog, RoomAgentPresence } from '@liveworkspace/api-kit/room-agent-presence';
 import { armRoomAlarm } from '@liveworkspace/api-kit/room-alarm';
 import type { DocumentEnv, Env, ServerMessage } from '../types';

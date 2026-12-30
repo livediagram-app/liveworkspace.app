@@ -1,4 +1,9 @@
-import { DOCUMENT_FORMAT, isRoomOpRef, parseBuildId } from '@livediagram/api-schema';
+import {
+  DOCUMENT_FORMAT,
+  isRoomOpRef,
+  parseBuildId,
+  MAX_SELECTION_IDS,
+} from '@livediagram/api-schema';
 import { imageIdsNamedByOp, namesForeignImage } from '@liveworkspace/api-kit/image-refs';
 import { opForTheWire, stampCommentAuthor } from '@livediagram/document';
 import { helloChangesRoster } from '@liveworkspace/api-kit/room-roster';
@@ -7,7 +12,7 @@ import { noteFollow } from '@liveworkspace/index-app/room/sessions/presence';
 import { admitFrame, helloPresence, MAX_TAB_ID_LEN, resolveCatchup } from '../document-room-rules';
 import { scopedTabOp } from '../room-scope';
 import { gateClientOp } from '../room-op-gate';
-import { selectionFromOp } from '../room-selections';
+import { selectionFromOp } from '@liveworkspace/api-core/room-selections';
 import type { SessionAttachment } from '../room-session';
 import type { ClientMessage } from '../types';
 import { storedTabName } from './room-content-state';
@@ -181,7 +186,9 @@ export function roomMessage(
     // (docs/specs/024-agents/agent-changesets.md "Held elements"). The DO's output gate holds
     // what follows until the write lands.
     if (opKind === 'select') {
-      void room.selections.note(sender.id, selectionFromOp(msg.op)).catch(() => {});
+      void room.selections
+        .note(sender.id, selectionFromOp(msg.op, MAX_SELECTION_IDS))
+        .catch(() => {});
     }
     if (opKind === 'tab-focus') {
       const { tabId, besideTabId } = msg.op as { tabId?: unknown; besideTabId?: unknown };
