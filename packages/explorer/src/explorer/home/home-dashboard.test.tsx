@@ -637,7 +637,7 @@ describe('Live Now and Most Used', () => {
       useOpens: 2,
       useDays: 1,
     });
-    home(createFakeIndex({ items: [...opened(3), edited] }));
+    home(createFakeIndex({ items: [...opened(3), ...madeLater(), edited] }));
     await screen.findByText('Edited Only');
     expect(within(section('most-used')!).getByText('Edited Only')).toBeTruthy();
     expect(section('recent')?.textContent ?? '').not.toContain('Edited Only');
