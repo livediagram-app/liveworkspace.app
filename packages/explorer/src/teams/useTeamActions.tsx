@@ -241,6 +241,7 @@ export function useTeamActions({
         memberName(removing.member, removing.self),
         team.name,
         rule.alone,
+        Boolean(myWork),
       )
     : null;
   const deleteWords = deleteCopy(team.name);
