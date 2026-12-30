@@ -1,8 +1,8 @@
-// The emoji a preview draws (docs/specs/015-api/mcp-server.md §5 "Fonts"): a Worker has no colour-emoji font, so an
+// The emoji a preview draws (each product's docs/specs/015-api/mcp-server.md §5 "Fonts"): a Worker has no colour-emoji font, so an
 // emoji sticker or icon drew as a disc labelled "emoji" and an agent could not judge it. Each emoji the tab uses is
 // drawn from its Twemoji SVG instead, fetched from a pinned release (graphics CC-BY 4.0, THIRD_PARTY_NOTICES.md) by
 // its code points. Best effort, as fonts are: one that cannot be fetched in time draws as the disc. Each file is kept
-// in the Cache API, so a document's previews fetch nothing after the first.
+// in the Cache API, so an item's previews fetch nothing after the first.
 import {
   emojiArtOf,
   iconEmojiGlyph,
@@ -10,7 +10,6 @@ import {
   twemojiFileName,
   type EmojiArt,
 } from '@liveworkspace/icons/resolve';
-import type { Element } from '@liveknowledge/document';
 import { cached, type Fetcher } from './preview-fonts';
 
 export const TWEMOJI_BASE = 'https://cdn.jsdelivr.net/gh/jdecked/twemoji@15.1.0/assets/svg/';
@@ -20,17 +19,25 @@ export const PREVIEW_EMOJI_MAX = 40;
 export const PREVIEW_EMOJI_TIMEOUT_MS = 2500;
 const EMOJI_BYTES_MAX = 64_000;
 
-// The emoji the elements draw: each emoji sticker's and emoji icon's, once each, in order.
-export function emojiGlyphsOf(elements: readonly Element[]): string[] {
+// What an emoji is read from: every product's element has these where it draws one.
+type Drawn = { type: string; shape?: string; stickerId?: string; iconId?: string };
+
+// The emoji the elements draw: each emoji sticker's and emoji icon's, once each, in order. `more` names the emoji of an
+// element only one product has.
+export function emojiGlyphsOf<E extends { type: string }>(
+  elements: readonly E[],
+  more: (el: E) => string | undefined = () => undefined,
+): string[] {
   const glyphs = new Set<string>();
-  for (const el of elements) {
+  for (const element of elements) {
+    const el: Drawn = element;
     if (el.type !== 'shape') continue;
     const glyph =
       el.shape === 'sticker' && el.stickerId
         ? stickerEmojiGlyph(el.stickerId)
         : el.shape === 'icon' && el.iconId
           ? iconEmojiGlyph(el.iconId)
-          : undefined;
+          : more(element);
     if (glyph !== undefined) glyphs.add(glyph);
   }
   return [...glyphs];

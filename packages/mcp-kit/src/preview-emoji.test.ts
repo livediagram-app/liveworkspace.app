@@ -1,5 +1,4 @@
 import { describe, expect, it, vi } from 'vitest';
-import type { Element } from '@liveknowledge/document';
 import {
   emojiGlyphsOf,
   previewEmoji,
@@ -8,9 +7,9 @@ import {
   TWEMOJI_BASE,
 } from './preview-emoji';
 
-// docs/specs/015-api/mcp-server.md §5 "Fonts": a preview's emoji drawn from their Twemoji art, fetched by code point.
+// Each product's docs/specs/015-api/mcp-server.md §5 "Fonts": a preview's emoji drawn from their Twemoji art, fetched by code point.
 const box = { x: 0, y: 0, width: 80, height: 80 };
-const el = (id: string, extra: object) => ({ id, type: 'shape', ...box, ...extra }) as Element;
+const el = (id: string, extra: object) => ({ id, type: 'shape', ...box, ...extra });
 const SVG = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 36 36"><path d="M0 0"/></svg>';
 
 describe('preview emoji', () => {
@@ -25,6 +24,19 @@ describe('preview emoji', () => {
         { id: 'g', type: 'text', ...box, label: '🚀' },
       ]),
     ).toEqual(['👍', '🔥']);
+  });
+
+  it('adds the emoji of an element one product has, in its place', () => {
+    expect(
+      emojiGlyphsOf(
+        [
+          el('a', { shape: 'reaction-pad' }),
+          el('b', { shape: 'sticker', stickerId: 'emoji-fire' }),
+          el('c', { shape: 'square' }),
+        ],
+        (e) => ('shape' in e && e.shape === 'reaction-pad' ? '🎉' : undefined),
+      ),
+    ).toEqual(['🎉', '🔥']);
   });
 
   it('fetches each emoji by its Twemoji name and reads its art, leaving out one that fails', async () => {
