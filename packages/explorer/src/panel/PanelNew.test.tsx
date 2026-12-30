@@ -1,4 +1,4 @@
-// The editors' panel's New <Kind> (liveworkspace/docs/specs/004-index/one-explorer.md "The editors' panel: a mini
+// The editors' panel's New <Kind> (liveworkspace/docs/specs/004-index/one-explorer.md "The editors' panel: Home's
 // dashboard", Work Tracker 1915): first in the header, Open Explorer after it (Work Tracker 2042), Home's New through the
 // host's create path, not drawn where the editor offers no New, busy once pressed, the plus alone on a phone's sheet.
 import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react';

@@ -1,10 +1,11 @@
 // Home's dashboard (liveworkspace/docs/specs/004-index/one-explorer.md "Home"): Continue, Pinned and the movable
-// widgets from one items read; pins from a card, a menu and the full dialog; Edit Layout saved to the account or, for
-// a guest, this browser; the Inbox widget's rows; each item once.
-import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
+// widgets from one items read; pins from a card, a menu and the full dialog; Edit Layout saved to the index, a guest's
+// too; the Inbox widget's rows; each item once.
+import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import {
   IndexError,
+  type HomeLayout,
   type InboxAction,
   type Item,
   type LiveNowItem,
@@ -13,6 +14,7 @@ import { createFakeIndex, madeLater, makeItem } from '../../test/fakeClient';
 import { Explorer, type ExplorerProps } from '../Explorer';
 import { HOME_LAYOUT_KEY } from './useHomeLayout';
 import { hintOf } from '../../test/hint';
+import { comeBackToPage, leaveReturnClock } from '../../data/return-to-tab-testing';
 
 const NOW = Date.now();
 const MIN = 60_000;
@@ -364,17 +366,57 @@ describe('Edit Layout', () => {
     await waitFor(() => expect(screen.queryByRole('button', { name: 'Done' })).toBeNull());
   });
 
-  it('keeps a guest’s layout in this browser', async () => {
-    const { index } = home(undefined, { signedIn: false });
+  const recentToSide = async () => {
     fireEvent.click(await screen.findByRole('button', { name: 'Edit Layout' }));
     await screen.findByRole('button', { name: 'Drag Recent' });
     press('Recent', 'ArrowRight');
     fireEvent.click(screen.getByRole('button', { name: 'Done' }));
-    await waitFor(() => expect(localStorage.getItem(HOME_LAYOUT_KEY)).toBeTruthy());
-    expect(
-      (JSON.parse(localStorage.getItem(HOME_LAYOUT_KEY)!) as { side: string[] }).side,
-    ).toContain('recent');
-    expect(index.count('saveHomeLayout')).toBe(0);
+  };
+  const MOVED = { main: ['recent', 'live'], side: ['inbox', 'used'] } as HomeLayout;
+
+  it('saves a guest’s layout to the index, as anyone’s, so every app shows the one layout', async () => {
+    const { index } = home(undefined, { signedIn: false });
+    await waitFor(() => expect(columns().main).toEqual(['recent']));
+    await recentToSide();
+    await waitFor(() => expect(index.home.layout?.side).toContain('recent'));
+    // Nothing is left here once the index has it.
+    await waitFor(() => expect(localStorage.getItem(HOME_LAYOUT_KEY)).toBeNull());
+  });
+
+  it('keeps a guest’s layout in this browser when the index refuses it', async () => {
+    const index = createFakeIndex({ items: opened() });
+    index.fail.set('saveHomeLayout', new IndexError(500, 'boom'));
+    home(index, { signedIn: false });
+    await recentToSide();
+    await waitFor(() => expect(index.count('saveHomeLayout')).toBe(1));
+    expect(localStorage.getItem(HOME_LAYOUT_KEY)).toContain('recent');
+    expect(columns().side).toContain('recent');
+  });
+
+  it('sends a layout a guest kept in this browser once, and lets the index’s own win', async () => {
+    localStorage.setItem(HOME_LAYOUT_KEY, JSON.stringify(MOVED));
+    const { index } = home(undefined, { signedIn: false });
+    await waitFor(() => expect(index.home.layout).toEqual(MOVED));
+    await waitFor(() => expect(localStorage.getItem(HOME_LAYOUT_KEY)).toBeNull());
+    expect(columns()).toEqual(MOVED);
+    expect(index.count('saveHomeLayout')).toBe(1);
+    cleanup();
+    localStorage.setItem(HOME_LAYOUT_KEY, JSON.stringify(MOVED));
+    const theirs = { main: ['recent'], side: ['used', 'inbox', 'live'] } as HomeLayout;
+    const other = home(createFakeIndex({ items: opened(), layout: theirs }), { signedIn: false });
+    await waitFor(() => expect(columns()).toEqual(theirs));
+    await waitFor(() => expect(localStorage.getItem(HOME_LAYOUT_KEY)).toBeNull());
+    expect(other.index.count('saveHomeLayout')).toBe(0);
+  });
+
+  it('shows a layout changed elsewhere on coming back, even after a save from here', async () => {
+    const { index } = home();
+    await recentToSide();
+    await waitFor(() => expect(index.home.layout?.side).toContain('recent'));
+    index.home.layout = MOVED;
+    act(() => comeBackToPage());
+    await waitFor(() => expect(columns()).toEqual(MOVED));
+    leaveReturnClock();
   });
 });
 

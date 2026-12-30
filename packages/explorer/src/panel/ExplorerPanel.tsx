@@ -1,9 +1,8 @@
 'use client';
 
-// The editors' floating Explorer panel (liveworkspace/docs/specs/004-index/one-explorer.md "The editors' panel: a mini
-// dashboard", owner 2026-12-15, Work Tracker 1858): no rail, no pane and no Inbox list of its own, but a mini dashboard
-// of the dashboards' own widgets (PanelDashboard.tsx): This <Kind> on top, the person's chosen widgets under it, and
-// the host's foot with an Inbox link at its end. Any view the widgets or the shared menus lead to opens the full
+// The editors' floating Explorer panel (liveworkspace/docs/specs/004-index/one-explorer.md "The editors' panel: Home's
+// dashboard", Work Tracker 1858 and 2057): no rail, no pane and no Inbox list of its own, but what is about the open
+// item on top and Home's own dashboard under it (PanelDashboard.tsx), and the host's foot with an Inbox link at its end. Any view the widgets or the shared menus lead to opens the full
 // Explorer. It shares the full Explorer's data layer, so a rename shows here at once.
 
 import { useCallback, useMemo, type ReactNode } from 'react';
@@ -48,8 +47,8 @@ export { ExplorerPanelHeaderSlot } from './header-slot';
 
 /**
  * How the panel lays out: `side`, a desktop or tablet popover, its widgets in two columns where it has the room;
- * `stacked`, the same in a narrow corner panel; `sheet`, filling a phone's sheet, one column, arranging folding each
- * widget to its bar.
+ * `stacked`, the same in a narrow corner panel; `sheet`, filling a phone's sheet, one column, with no
+ * arranging.
  */
 export type PanelLayout = 'side' | 'stacked' | 'sheet';
 
@@ -315,6 +314,7 @@ function PanelInner({
               thisItem={thisItem}
               shareItem={localCurrent ? null : current}
               currentId={openId}
+              aboutId={localCurrent ? null : (current?.id ?? null)}
               notice={notice}
               sheet={sheet}
               canCreate={canCreate}

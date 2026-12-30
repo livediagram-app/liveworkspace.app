@@ -1,5 +1,5 @@
 // Where a dragged widget lands, Home's and the editors' panel's alike (one-explorer.md "Edit layout", "The editors'
-// panel: a mini dashboard"), and each widget's name.
+// panel: Home's dashboard"), and each widget's name.
 import { afterEach, describe, expect, it } from 'vitest';
 import { dropPlace, widgetName } from './widget-layout';
 

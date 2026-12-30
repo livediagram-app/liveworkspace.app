@@ -125,15 +125,8 @@ export function AddWidgetDialog({
   onAdded,
   onClose,
   where = 'Home',
-  line,
-  only,
   extra = [],
 }: {
-  /** Which of Home's kinds this place offers, where it shows fewer than `can` says (the panel in an app without an
-   *  Inbox leaves out the Inbox-based ones). */
-  only?: (kind: HomeAddedKind) => boolean;
-  /** What the dialog says under its title, where `where`'s own words don't say enough (the editors' panel's). */
-  line?: string;
   /** Where the widgets go, as the dialog says it ("Home", "this Dashboard"). */
   where?: string;
   /** A space's own widgets it can add back, each once. */
@@ -157,10 +150,7 @@ export function AddWidgetDialog({
   onAdded: (arrived: HomeWidgetId | null, said: string) => void;
   onClose: () => void;
 }) {
-  const offers = useMemo(
-    () => addOffers(layout, can).filter((o) => !only || only(o.kind)),
-    [layout, can, only],
-  );
+  const offers = useMemo(() => addOffers(layout, can), [layout, can]);
   const onAdd = (kind: HomeAddedKind, target: string | null) => {
     const to: HomeWidgetId =
       kind === 'folder'
@@ -218,10 +208,9 @@ export function AddWidgetDialog({
       help={<ExplorerHelp article="home" />}
       title="Add Widget"
       line={
-        line ??
-        (where === 'Home'
+        where === 'Home'
           ? 'Add more to Home. It lands at the top of the side column.'
-          : `Add more to ${where}. It lands at the top of the last column.`)
+          : `Add more to ${where}. It lands at the top of the last column.`
       }
       art={addWidgetHeroArt}
       noun="widget"
@@ -281,8 +270,6 @@ export function gallerySections(
   return WIDGET_GROUPS.map((g) => ({
     id: g.id,
     name: g.name,
-    // The panel's This Item widgets are new (owner, 2026-12-15, Work Tracker 1858).
-    ...(g.id === 'item' ? { badge: 'New' } : {}),
     tiles: order
       .filter((id) => WIDGET_LOOK[id].group === g.id)
       .map((id) => {

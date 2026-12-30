@@ -184,7 +184,7 @@ export function useLocalCurrent(
   return listed ?? stand;
 }
 
-// The card both draw, in the panel's This <Kind> (one-explorer.md "The editors' panel: a mini dashboard"): the picture
+// The card both draw, in the panel's This <Kind> (one-explorer.md "The editors' panel: Home's dashboard"): the picture
 // in its 16:9 frame, the name (click to rename, for someone who may), where it lives and when it changed, and the ⋯
 // menu at the right. The dashboard card around it says "This <Kind>".
 function CurrentCard({

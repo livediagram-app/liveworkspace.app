@@ -17,17 +17,6 @@ const BAR =
 const LABEL =
   'min-w-0 flex-1 truncate text-[12px] font-semibold text-brand-800 dark:text-brand-200';
 
-/** The bar of a widget that stays where it is while the layout is edited (the editors' panel's This <Kind>, "Always
- *  first"): the same strip, with what it says in place of the grip and Remove. */
-export function WidgetFixedBar({ label }: { label: string }) {
-  return (
-    <div data-widget-edit-bar="" data-widget-fixed="" className={BAR}>
-      <span className="inline-flex size-8 shrink-0 pointer-coarse:size-11" aria-hidden />
-      <span className={LABEL}>{label}</span>
-    </div>
-  );
-}
-
 export function WidgetEditBar({
   name,
   place,

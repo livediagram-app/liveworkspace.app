@@ -6,7 +6,9 @@
 // and one pure pass (`homeDashboard`) decides what each part shows, each item once. The pane's own width sets the
 // look: one column below 60rem, the main column 8 of 12 (9 of 12 from 120rem), the phone's compact Continue and small
 // pin tiles below 40rem. Edit Layout arranges the widgets by buttons or by dragging; the moves slide into place. Add
-// Widget adds My Cards, a Folder or Ask Knowledge ("Widgets you add"), each shown only once added.
+// Widget adds My Cards, a Folder or Ask Knowledge ("Widgets you add"), each shown only once added. The editors' panel
+// draws this same component, from the same saved layout ("The editors' panel: Home's dashboard", Work Tracker 2057): `host`
+// is the little it may differ in (dash-host.ts).
 
 import {
   lazy,
@@ -26,7 +28,7 @@ import type { ShownItem } from '../../data/overlay';
 import { useItemList } from '../../data/useItemList';
 import { homeOpenedLoader } from '../../data/viewLists';
 import { appHasInbox } from '../../inbox-apps';
-import { SKELETON } from '../../ui/classes';
+import { FOCUS_RING, SKELETON } from '../../ui/classes';
 import { useExplorer } from '../context';
 import { EmptyPane } from '../EmptyPane';
 import { createAt } from '../NewChoices';
@@ -45,6 +47,7 @@ import {
   stepWidget,
 } from './dashboard';
 import { DashPanel } from './DashPanel';
+import type { HomeDashHost } from './dash-host';
 import { editorWords, type LiveInfo } from './live-info';
 import { LayoutBar } from './LayoutBar';
 import { useFlip, usePointerDrag, type DragPoint } from './motion';
@@ -145,12 +148,25 @@ export function usePaneWidth<T extends HTMLElement>() {
   return { ref, width };
 }
 
-export function HomeDashboard() {
-  const { client, app, overlay, epoch, onHome, viewerId, folders, inboxHost, only } = useExplorer();
+export function HomeDashboard({ host = null }: { host?: HomeDashHost | null }) {
+  const {
+    client,
+    app,
+    overlay,
+    epoch,
+    returns,
+    onHome,
+    viewerId,
+    folders,
+    inboxHost,
+    only,
+    toast,
+  } = useExplorer();
+  const openId = host?.openId ?? null;
   const { ref, width } = usePaneWidth<HTMLDivElement>();
   // The Explorer's first load fans the dashboard in as it is first drawn, its panels with their loading looks if the
   // read is still out (ui/first-load.ts, one-explorer.md "The first load fans in").
-  useFirstLoadFanIn(ref, true);
+  useFirstLoadFanIn(ref, host === null);
   useEffect(() => {
     void loadContinue();
     void loadPinned();
@@ -160,7 +176,7 @@ export function HomeDashboard() {
     void loadMostUsed();
     void loadEditBar();
   }, []);
-  const single = width < SINGLE_BELOW;
+  const single = width < (host?.singleBelow ?? SINGLE_BELOW);
   const phone = width < PHONE_BELOW;
   const beforeMax = width >= BEFORE_FROM ? HOME_BEFORE_MAX : 0;
 
@@ -175,12 +191,13 @@ export function HomeDashboard() {
     overlay,
     belongs: notHidden,
     epoch,
+    fresh: returns,
   });
   const made = useHomeNew();
-  const dash = useHomeDash();
+  const dash = useHomeDash(true, host === null);
   // Live Now's editors by name: the index keeps only their ids (one-explorer.md "Live Now").
   const liveRows = useNamedEditors(dash.live);
-  const layoutState = useHomeLayout(dash.layout, dash.answered);
+  const layoutState = useHomeLayout(dash.layout, dash.error);
   const { live: local } = useThisBrowserItems();
   const pinsStore = usePins();
 
@@ -253,13 +270,15 @@ export function HomeDashboard() {
   const usedMax = rowsOf('used', lookOf(columnOf('used')));
 
   const parts = useMemo(() => {
-    const opened = [...recent.items, ...local.filter((i) => i.lastOpenedAt !== null)];
-    const madeShown = made.error ? [] : made.shown;
-    const used = recent.items.filter((i) => (i.useOpens ?? i.useDays ?? 0) > 0);
+    // In an editor's panel the open item is This <Kind>'s: Continue would otherwise always offer it.
+    const other = (i: { id: string }) => i.id !== openId;
+    const opened = [...recent.items, ...local.filter((i) => i.lastOpenedAt !== null)].filter(other);
+    const madeShown = made.error ? [] : made.shown.filter(other);
+    const used = recent.items.filter((i) => other(i) && (i.useOpens ?? i.useDays ?? 0) > 0);
     return homeDashboard({
       activity: activityOf<ShownItem | (typeof local)[number]>(opened, madeShown),
       pins,
-      live: liveRows,
+      live: liveRows.filter((l) => other(l.item)),
       used: used.sort((a, b) => (b.useOpens ?? b.useDays ?? 0) - (a.useOpens ?? a.useDays ?? 0)),
       layout,
       beforeMax,
@@ -268,6 +287,7 @@ export function HomeDashboard() {
       usedMax,
     });
   }, [
+    openId,
     recent.items,
     local,
     made.error,
@@ -311,7 +331,9 @@ export function HomeDashboard() {
   const inbox = useExplorer().inbox;
   const inboxEmpty =
     !inboxShown || (!inbox.loading && (inbox.data === null || isInboxEmpty(inbox.data)));
+  // With an item open in an editor there is something, though its panel leaves it out: the widgets stay, as on Home.
   const nothing =
+    openId === null &&
     !loading &&
     !failed &&
     !dash.loading &&
@@ -334,15 +356,29 @@ export function HomeDashboard() {
     );
   };
   const move = (widget: HomeWidgetId, next: HomeLayout) => {
-    layoutState.change(withHidden(next, layoutState.layout, can));
+    layoutState.update((had) => withHidden(next, had, can));
     say(widget, next);
   };
+  // Outside arranging a Remove or a Reset is saved at once, so it says so with an Undo that puts back the layout before
+  // it. While arranging it lands on the draft, which Cancel puts back, so it is only said.
+  const undoable = (said: string, change: () => void) => {
+    const before = layoutState.layout;
+    change();
+    if (editing) setAnnounce(said);
+    else
+      toast.show(said, {
+        action: { label: 'Undo', run: () => layoutState.update(() => before) },
+      });
+  };
+  const resetIt = () => undoable('Layout reset to the default.', layoutState.reset);
+  const addIt = () => setAdding({ start: 'choose', replace: null, current: null });
   const dragging = useRef<HomeWidgetId | null>(null);
   const layoutRef = useRef(layout);
   useInsertionEffect(() => {
     layoutRef.current = layout;
   });
-  const arranging = editing && !single;
+  const canArrange = host ? host.arrange : !single;
+  const arranging = editing && canArrange;
   const over = useCallback((point: DragPoint) => dropPlace(grid.current, point), []);
   const begin = usePointerDrag<{ column: keyof HomeLayout; index: number }>({
     arranging,
@@ -351,7 +387,7 @@ export function HomeDashboard() {
       const widget = dragging.current;
       if (!widget || !place) return;
       const next = moveWidget(layoutRef.current, widget, place.column, place.index);
-      layoutState.change(withHidden(next, layoutState.layout, can));
+      layoutState.update((had) => withHidden(next, had, can));
     },
     onDrop: () => {
       const widget = dragging.current;
@@ -361,10 +397,12 @@ export function HomeDashboard() {
   });
 
   // One column (a phone, a narrow pane) has no Edit Layout: a pane that narrows while editing leaves it, unsaved, and
-  // the saved layout shows in its stacked order.
+  // the saved layout shows in its stacked order. The editors' panel arranges in one column too.
   useEffect(() => {
-    if (single && layoutState.editing) layoutState.cancel();
-  }, [single, layoutState]);
+    if (!canArrange && layoutState.editing) layoutState.cancel();
+  }, [canArrange, layoutState]);
+  const onEditing = host?.onEditing;
+  useEffect(() => onEditing?.(editing), [onEditing, editing]);
 
   // The widget just added rises in, once.
   const [arrived, setArrived] = useState<HomeWidgetId | null>(null);
@@ -374,19 +412,27 @@ export function HomeDashboard() {
     replace: HomeWidgetId | null;
     current: string | null;
   } | null>(null);
-  const removeAdded = (id: HomeWidgetId) => {
-    layoutState.update((l) => removeWidget(l, id));
-    setAnnounce(`${nameOf(id)} removed.`);
-  };
+  const removeAdded = (id: HomeWidgetId) =>
+    undoable(`Removed ${nameOf(id)}.`, () => layoutState.update((l) => removeWidget(l, id)));
+  const inHost = host !== null;
+  const menuOpen = host?.menuOpen ?? false;
   useEffect(() => {
-    if (!layoutState.editing || adding) return;
+    if (!layoutState.editing || adding || menuOpen) return;
     const onKey = (e: KeyboardEvent) => {
       // A press a dialog over the page already took (Add Widget's own Escape) leaves the edit as it is.
-      if (e.key === 'Escape' && !e.defaultPrevented) layoutState.cancel();
+      if (e.key !== 'Escape' || e.defaultPrevented) return;
+      if (inHost) {
+        // Taken before the panel's own Escape, which would close it; a drag's own goes first.
+        if (grid.current?.querySelector('[data-dragging]')) return;
+        e.preventDefault();
+        e.stopPropagation();
+      }
+      layoutState.cancel();
+      setAnnounce('Left without saving.');
     };
-    window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
-  }, [layoutState.editing, layoutState.cancel, layoutState, adding]);
+    window.addEventListener('keydown', onKey, inHost);
+    return () => window.removeEventListener('keydown', onKey, inHost);
+  }, [layoutState.editing, layoutState.cancel, layoutState, adding, menuOpen, inHost]);
 
   if (nothing) return <HomeNothing />;
 
@@ -497,8 +543,9 @@ export function HomeDashboard() {
         data-widget={id}
         data-arrived={arrived === id ? '' : undefined}
         onAnimationEnd={arrived === id ? () => setArrived(null) : undefined}
-        className={`flex min-w-0 flex-col ${grow} ${FAN_PIECE} ${arrived === id ? ARRIVE : ''}`}
+        className={`flex min-w-0 flex-col ${grow} ${FAN_PIECE} ${arrived === id ? ARRIVE : ''} ${host ? HOST_WIDGET : ''}`}
         style={fanIndex(fanAt)}
+        {...host?.widgetProps(id, nameOf(id))}
       >
         {body}
       </div>
@@ -519,7 +566,7 @@ export function HomeDashboard() {
             data-empty-column=""
             className="flex min-h-40 flex-1 items-center justify-center rounded-[20px] border-2 border-dashed border-brand-200 bg-brand-50/40 px-4 text-center text-[13px] font-medium text-brand-700 dark:border-brand-400/30 dark:bg-brand-500/5 dark:text-brand-200"
           >
-            {`Drag a widget here, or use its Move to ${name === 'main' ? 'Main' : 'Side'} button. Left empty, the other column takes the full width.`}
+            Drag a widget here. Left empty, the other column takes the full width.
           </div>
         ) : null}
       </div>
@@ -586,18 +633,21 @@ export function HomeDashboard() {
               </Suspense>
             )}
           </div>
-          {single ? null : (
+          {!canArrange ? null : (
             <LayoutBar
               editing={editing}
               ready={layoutState.ready}
               isDefault={layoutState.isDefault}
-              hint="Drag a widget by its grip, or use its buttons. Escape leaves without saving."
+              hint={
+                host?.hint ??
+                'Drag a widget by its grip. Escape leaves without saving.'
+              }
+              slot={host?.slot}
+              start={host?.start}
+              hintShown={inHost}
               onStart={layoutState.start}
-              onReset={() => {
-                layoutState.reset();
-                setAnnounce('Layout reset to the default.');
-              }}
-              onAdd={() => setAdding({ start: 'choose', replace: null, current: null })}
+              onReset={resetIt}
+              onAdd={addIt}
               onCancel={layoutState.cancel}
               onDone={layoutState.done}
               className={`flex ${FAN_PIECE}`}
@@ -645,9 +695,28 @@ export function HomeDashboard() {
           </div>
         </div>
       )}
+      {host?.menu({
+        layout,
+        editing,
+        isDefault: layoutState.isDefault,
+        nameOf,
+        move,
+        remove: removeAdded,
+        reset: resetIt,
+        add: addIt,
+        customise: (id) => {
+          const added = addedWidgetOf(id);
+          const kind = added?.kind;
+          if (!added?.target || (kind !== 'folder' && kind !== 'knowledge')) return null;
+          return () => setAdding({ start: kind, replace: id, current: added.target });
+        },
+      })}
     </div>
   );
 }
+
+// A widget in the editors' panel is a stop in the Tab order, so its menu is reachable from the keyboard.
+const HOST_WIDGET = `rounded-[20px] ${FOCUS_RING}`;
 
 // A widget just added rises in (explorer.css); under reduced motion it is simply there.
 const ARRIVE = 'lw-widget-in';
