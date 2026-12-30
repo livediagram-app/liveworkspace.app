@@ -1,6 +1,7 @@
 // Which AI a feature runs on, as its source line says it (liveworkspace/docs/specs/003-accounts/ai-keys.md "The source
 // line (AiSource)"): worked out in the page from the same `GET /api/account/ai-key` Settings › AI reads, by the same
-// order the servers follow (the item's team's key for a joined member, else the person's own, else built-in AI). Pure,
+// order the servers follow (the item's team's key for a joined member, else the person's own unless they picked
+// built-in AI in that team's work, else built-in AI). Pure,
 // apart from the change event's two lines. Nothing here ever holds a key: the answer has none.
 import { aiKeyFailureWords, type AiKeyFailure } from '@liveworkspace/ai/key-failure';
 import { modelLabel, type AiKeysAnswer, type AiProviderId } from '../account-panels/ai/ai-keys';
@@ -77,7 +78,9 @@ export function aiSourceOf(
       model: modelLabel(answer.providers, team.key),
       canChange: team.canManage,
     };
-  if (answer.key)
+  // A member who picked built-in AI in this team's work skips their own key there (ai-keys.md "Your choice in a team's
+  // work"); the team's key above still wins.
+  if (answer.key && team?.use !== 'built-in')
     return {
       kind: 'key',
       owner: 'you',
