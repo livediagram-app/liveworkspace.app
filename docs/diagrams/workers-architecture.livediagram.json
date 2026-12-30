@@ -708,7 +708,7 @@
         "documentId": "5526dee7-e755-4459-99c9-eda4520bda6c",
         "elements": [
           {"height":44,"id":"title-12","label":"Drive Service","textAlignX":"left","textBold":true,"textColor":"#143a34","textSize":"lg","type":"text","width":1400,"x":0,"y":0},
-          {"height":28,"id":"caption-13","label":"liveworkspace-drive: mirrors every app's personal items to the person's Google Drive and back. One Durable Object per connected account.","textAlignX":"left","textAlignY":"top","textColor":"#143a34","textSize":"sm","type":"text","width":1400,"x":0,"y":45},
+          {"height":28,"id":"caption-13","label":"liveworkspace-drive: mirrors each person's and team's items to Google Drive; names, folders and the bin sync back. One Durable Object per person or team.","textAlignX":"left","textAlignY":"top","textColor":"#143a34","textSize":"sm","type":"text","width":1400,"x":0,"y":45},
           {"fillColor":"#ffffff","height":304,"id":"callers","label":"Callers over service bindings","padding":"lg","shape":"frame","strokeColor":"#107a6c","textAlignX":"left","textAlignY":"top","textBold":true,"textColor":"#143a34","textSize":"sm","type":"shape","width":300,"x":0,"y":416},
           {"fillColor":"#ffffff","height":260,"id":"cf","label":"Cloudflare: liveworkspace account","padding":"lg","shape":"frame","strokeColor":"#107a6c","textAlignX":"left","textAlignY":"top","textBold":true,"textColor":"#143a34","textSize":"sm","type":"shape","width":654,"x":380,"y":376},
           {"fillColor":"#ffffff","height":162,"id":"stores","label":"Bindings","padding":"lg","shape":"frame","strokeColor":"#107a6c","textAlignX":"left","textAlignY":"top","textBold":true,"textColor":"#143a34","textSize":"sm","type":"shape","width":620,"x":380,"y":676},
@@ -743,9 +743,9 @@
         "name": "Drive",
         "orderIndex": 14,
         "patternColor": "#c1e3df",
-        "rev": 7,
+        "rev": 8,
         "theme": "abyss",
-        "updatedAt": 1796547749259
+        "updatedAt": 1798631444600
       },
       {
         "backgroundColor": "#eafbfa",
@@ -852,9 +852,9 @@
         "settingsHash": "44cf9bad757a36e1219fdee6c3c170c772bea498b83c8f683091893c2ff060ad"
       },
       "45c6f0be-4b1c-4abb-be98-f378f6d28180": {
-        "hash": "f244dbb1400010f9a48bc945e698c240fe94884bd5f483c60826ba43a2f40397",
-        "rev": 7,
-        "settingsHash": "168e956b018c7cfc02ec295aedbcda30b637bba314be8e59c70788772b14cf81"
+        "hash": "eedd488bbf61fa52b13320c109f720cfc0c303cb96a106a5d2265b8cec4da550",
+        "rev": 8,
+        "settingsHash": "7298b9835d442b487fb88db94b65f1541258d84ea48d3db30736142b4b0bec70"
       },
       "5b2fbbaf-6d68-42b5-8a8c-ef115df699f7": {
         "hash": "2ac80e8a0d8fd1c7c461c57a7dd92b5fafda4e80130dd58667f5e6c0b251031f",

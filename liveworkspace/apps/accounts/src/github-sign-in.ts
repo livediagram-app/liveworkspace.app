@@ -44,10 +44,13 @@ export function githubNames(
     : { givenName: whole, familyName: '', name: whole };
 }
 
+// The token must never follow a redirect to another address. `manual` hands the redirect back unfollowed, and as it is
+// never `ok` it is a failure here. Not `redirect: 'error'`: Workers refuse that value and throw before sending anything
+// (test/workerd-github/github.workerd.test.ts runs this in their runtime; Node, where the other tests run, takes it).
 async function read(path: string, accessToken: string): Promise<unknown> {
   const response = await fetch(`${API}${path}`, {
     headers: { ...HEADERS, authorization: `Bearer ${accessToken}` },
-    redirect: 'error',
+    redirect: 'manual',
   });
   if (!response.ok) throw new Error(`GitHub ${path} answered ${response.status}`);
   return response.json();

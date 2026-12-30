@@ -1,0 +1,6 @@
+{
+  "name": "github-sign-in-test",
+  "main": "worker.ts",
+  "compatibility_date": "2026-05-29",
+  "compatibility_flags": ["nodejs_compat"]
+}
