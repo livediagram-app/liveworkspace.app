@@ -43,8 +43,8 @@ owner, 2026-12-11).
    Saved through the profile API, the same as Settings › Profile: the colour, the picture choice and the time zone at
    once, a refused one put back to what the server last took and said why. The ten colours orbit the avatar in the picture, and
    pressing one there picks it, as its swatch does.
-2. **Connect.** Google Drive (keep a copy of everything in your Drive,
-   [005-drive](../005-drive/drive.md)), Google Sign-In for an account made with an email code, and notifications in
+2. **Connect.** Google Drive for My Work (keep a copy of everything in it in your Drive: the same connection as My Work's
+   Google Drive card, [005-drive](../005-drive/drive.md)), Google Sign-In for an account made with an email code, and notifications in
    this browser ([push.md](push.md)). On an iPhone or iPad that has not added the site to its Home Screen the
    notifications row offers **Add to Home Screen** with the same steps as Settings. Each one is optional and says
    so; Drive and Google leave for Google and come back to this step. Each sits in a tile of its own (a bordered card,
@@ -55,7 +55,7 @@ owner, 2026-12-11).
      own consent ([005-drive "Connecting"](../005-drive/drive.md#connecting)), and that account never becomes a way to
      sign in. Google Sign-In links only the Google account with the same email address as the liveworkspace account
      (Better Auth's account linking, which refuses any other with `email_does_not_match`). The tiles say so: Drive's
-     "Keep a copy of all your work in your Drive. Any Google account works.", Google Sign-In's "One-click sign-in with the Google account
+     "Keep a copy of everything in My Work in your Drive. Any Google account works.", Google Sign-In's "One-click sign-in with the Google account
      for <address>" on a desktop (the address on a line of its own), and "One-click sign-in with the Google account for
      your liveworkspace email" on a phone, whose tile is too narrow for an address beside Connect. The note under the
      tiles says both rules, except while a Google refusal shows under it, which says them itself: then the note keeps

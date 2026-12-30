@@ -520,7 +520,7 @@ and the dialog stays as the one complete, browsable index of them.
   dark-mode toggle. The "Keyboard Shortcuts" command in search
   ([Command palette (⌘K)](command-palette.md)) opens it on the **Keyboard** category; that category replaced the standalone
   Shortcuts dialog and the footer's keyboard button. Settings can also open on a **section**
-  of a category (the Google Drive connect flow returns to Account > Cloud Sync): the section
+  of a category: the section
   scrolls into view and its heading takes focus. The Explorer and the editor both take
   `?settings=<category>&section=<section>` in their URL: it opens Settings there on load, and
   stays in the URL while Settings is open (removed when it closes), so a page left for
@@ -596,8 +596,7 @@ and the dialog stays as the one complete, browsable index of them.
   **Explorer** (once its own **Canvases** category, id kept: **Automatically Open Explorer** (`autoOpenExplorer`, common, off by default: the homepage opens the Explorer, [one-explorer.md](../../../../liveworkspace/docs/specs/004-index/one-explorer.md#opening-on-the-explorer)), **Show Home Banner**, then a **Default Folders** section with one row per
   [default folder](../013-workspace/default-folders.md#surfaces) entry, with Change and Clear; those are not a
   preference, they read and write the index's `/placement-defaults`); Show Home Banner
-  writes `homeBanner` (missing means shown; [Explorer Home](../013-workspace/explorer-home.md))), **Account** (identity, **Cloud Sync** (the shared
-  `@liveworkspace/settings-ui` section, for an account, where the deployment offers [Google Drive sync](../../../../liveworkspace/docs/specs/005-drive/drive.md)), **Reset All Settings** and delete account, the two rows of its Danger Zone, see
+  writes `homeBanner` (missing means shown; [Explorer Home](../013-workspace/explorer-home.md))), **Account** (identity, **Reset All Settings** and delete account, the two rows of its Danger Zone, see
   [Account settings & email notifications](../014-identity/profile-and-email-notifications.md); with the
   sub-categories **Notifications** (in-editor, plus the seven email preferences) and **API Tokens** (create, view and
   revoke API tokens, see [Public API and tokens §3.6](../015-api/public-api-and-tokens.md#36-management-the-settings-dialogs-api-tokens-category);
@@ -829,7 +828,7 @@ and the dialog stays as the one complete, browsable index of them.
   `settings-catalogue.ts`, `settings-model.tsx` (its catalogue bound to the live preferences: the
   standard kinds through the package's `bindRow` (`../packages/settings-ui/src/bind.ts`), which tracks each change before writing it,
   and its own rows as `custom` rows), its icons and illustrations, and the rows only it has
-  (appearance, shortcuts, tokens and pairings, identity, reset all settings, delete account, default folders, Cloud Sync).
+  (appearance, shortcuts, tokens and pairings, identity, reset all settings, delete account, default folders).
   liveworkspace.app renders the same view over this app's derived catalogue
   ([liveworkspace/docs/specs/010-site/site.md](../../../../liveworkspace/docs/specs/010-site/site.md) "Settings"), so the app's
   settings look the same there as here.

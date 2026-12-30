@@ -183,6 +183,8 @@ do, and everything in it was made while it was private, so nothing about it is s
   **membership record**; without `accepted` it is refused (`400 warning_not_accepted`). Until the record exists every
   route that would add anyone answers `409 my_work_not_shared`, whatever the page did, so no request can add a person
   before the warning is accepted.
+  The warning also says when a Google Drive sync is on: everything in My Work, what they add included, is copied to the
+  Drive of whoever connected it ([drive.md](../005-drive/drive.md#the-spaces-card)).
 - **The record** is a row in `team` whose id is made from the account's, `my_<accountId>`, with the owner as its one
   permanent admin. Invitations, the join link, reminders, roles, removal, the audit log and the member limit are a
   team's, by the same code. No item moves and no item's owner changes
@@ -1215,8 +1217,8 @@ own hop, the same steps (`link-social.ts`):
 
 Linking Google, or GitHub, is a **sign-in method**, so it needs the provider's account with the same email address as
 the liveworkspace account (`account.accountLinking` stays on, with no `allowDifferentEmails`; owner, 2026-12-13, Work
-Tracker 1776). Every row that offers it says so. Google Drive's connection is not a sign-in method: it is the Drive
-service's own consent, whose sealed token lives in the person's Drive object and never in the `account` table, so it
+Tracker 1776). Every row that offers it says so. Connecting a space's Google Drive is not a sign-in method: it is the Drive
+service's own consent, whose sealed token lives in the space's Drive object and never in the `account` table, so it
 connects any Google account and that account can't sign in ([005-drive "Connecting"](../005-drive/drive.md#connecting)).
 On liveworkspace.app itself Settings links Google and GitHub through Better Auth's own `/link-social`, with
 `callbackURL` and `errorCallbackURL` both the Explorer with Settings open on the Profile (`?settings=profile`, and
@@ -1805,6 +1807,10 @@ account`, it says the code deletes the account and everything in it in every app
   about to expire) are liveworkspace's: they are about the account and its teams, which are the same in every app,
   and their links go to liveworkspace.app. Each has a short heading over its own wording, its button in ink, and its
   sign-off under the rule (why it came, and where to turn it off when it can be).
+- **Google Drive sync stopped** goes to a space's other admins when the person who connected its sync leaves, is removed or
+  closes their account. It says who, that nothing more is copied, that their copy stays in their Drive, and that any admin
+  can connect their own, with a button to the space's Google Drive card. It can't be turned off: their files stopped
+  being copied.
 - **Every email has a plain-text part** beside its HTML, with the same words and each link written out. Every value
   a person chose (a name, a team's name, a token's name) is escaped wherever it lands in the HTML.
 
@@ -2015,6 +2021,11 @@ asked when an app closes it. The answers are the apps' (`{ sent: true }`, `{ del
 emailed to the address it had ([blueprints/email.md](blueprints/email.md), "Account closed"), as each app's api sends its own after its
 close. The bearer door (an app's token) has neither route: an app closes an account through its own server.
 
+Before anything else, once the code is known to be right and before it is spent, what must not outlive their account
+stops, and is confirmed to have ([What stops when a person leaves](#what-stops-when-a-person-leaves)): every Google Drive
+sync they connected. If it can't be confirmed the account stays open and the request answers `503 drive_unavailable`; the
+code is still good, so trying again needs no other.
+
 Then:
 
 1. It leaves every team: a team it ran alone is deleted, and one where it was the only admin passes to
@@ -2043,15 +2054,32 @@ Then:
    before step 2 deletes the profile), so the index can take them off what keeps a name with no id beside it (a
    meeting's list of who was in it, a mention in a comment's text). Only this first send carries them: `pending_purges`
    keeps no name, so a resend by the cron names none and the index uses the names its own rows kept beside the id.
-6. After the answer, the Google Drive mirror is told (`DELETE /app/people/<id>` on the `DRIVE` service binding,
-   `Bearer ${DRIVE_KEY_ACCOUNTS}`; `src/drive-disconnect.ts`): it revokes the grant and forgets the token and every
-   mirror row, and leaves the files in Drive ([drive.md](../005-drive/drive.md#disconnecting-and-account-deletion)). Best
-   effort and never retried: a failure is logged, and without the binding or the key nothing is sent.
-7. After the answer too, the export service deletes the person's latest export and its file
+6. After the answer, the export service deletes the person's latest export and its file
    (`DELETE /internal/exports/personal:<id>` on the `EXPORT` binding, `Bearer ${EXPORT_KEY_ACCOUNTS}`;
-   [data-export.md](data-export.md#the-service)), best effort as Drive's is.
-8. After the answer too, the subscription service is told, so what the person and the teams deleted in step 1 paid for
+   [data-export.md](data-export.md#the-service)), best effort: a failure is logged and never retried.
+7. After the answer too, the subscription service is told, so what the person and the teams deleted in step 1 paid for
    is cancelled at once ("Telling billing", below).
+
+### What stops when a person leaves
+
+Some of what is in a space belongs to one of its people and must not go on once they are out. Whichever way they go
+(they leave, an admin removes them, an organisation's admin is removed from it, their account closes), one step deals
+with it (`src/teams/leaving.ts`):
+
+- **Before their access ends**, what another service runs for them is stopped and confirmed (`leavingSteps`). Today that is
+  the space's [Google Drive sync](../005-drive/drive.md#when-it-stops), when they are the one who connected it:
+  `POST /app/people/<id>/leaving` on the `DRIVE` service binding with `Bearer ${DRIVE_KEY_ACCOUNTS}`
+  (`src/drive-leaving.ts`), 20 s, asked twice. A step that can't be confirmed refuses the whole change
+  (`503 drive_unavailable`): the person is still in, nothing has changed, and whoever asked is told to try again. Without
+  the binding or the key there is no Drive here and nothing is asked.
+- **In the batch that ends their access**, what this database holds goes: a team AI key they set and their choice in the
+  team's work ([ai-keys.md](ai-keys.md#deletion-and-export)), `leavingStatements`.
+- **After they have gone**, whoever needs to know is told: a sync that stopped emails the space's other admins.
+
+Something else that must stop with a person is another entry in one of those lists; nothing that calls them changes. An
+organisation's admin runs its teams without being in them, so being removed as one stops what they connected in the
+teams they are not a member of. Someone made a member keeps what they connected, paused
+([drive.md](../005-drive/drive.md#when-it-stops)).
 
 ### Telling billing
 

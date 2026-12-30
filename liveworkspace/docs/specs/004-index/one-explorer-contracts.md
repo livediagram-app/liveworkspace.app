@@ -76,15 +76,13 @@ comma-separated, ≤ 50>`. Every person route then answers as that account, but 
   media service's is `INDEX_KEY_MEDIA`). It says whose network a wrong share code or password counts against, and gives
   no other access. An address named beside neither a key nor the routers' secret is ignored, once the index holds that
   secret.
-- **The Google Drive mirror's service acting for an account** ([drive.md](../005-drive/drive.md) "Contracts > The index"):
-  `Authorization: Bearer <INDEX_KEY_DRIVE>`, `X-Index-App: drive` and `X-Index-Person: <account id>`. It answers
-  as that account on `/items`, `/trash` and `/folders` only (every other person route, `/shared` and an item's
-  `share` routes among them, is 404), for the account's **personal** items in every app: its lists are not
-  filtered to one app (an `app` or `apps` filter it sends still applies) but every view is narrowed to the
-  personal scope, so nothing shared with them or in a team is listed (`view=shared` is empty, a `team` filter is
-  403, `any` is 400); a team's item, or anyone else's, answers 404 to read and write; it cannot move an item into
-  a team or make one there (403). Folders are the account's own tree. `X-Index-Teams` and `X-Share-Code` are
-  ignored. A guest id is refused 403; a wrong key, a link or a malformed person 401.
+- **The Google Drive sync's service acting for a space** ([drive.md](../005-drive/drive.md) "Contracts > The index"):
+  `Authorization: Bearer <INDEX_KEY_DRIVE>`, `X-Index-App: drive`, `X-Index-Person: <who connected it>` and
+  `X-Index-Drive-Team: <space>`, a team's id or `my_<accountId>` for a My Work. It reads (`GET` only) `/items`, `/trash`
+  and `/folders` (every other person route is 404) for that space's items in every app: its lists are not filtered to one
+  app (an `app` or `apps` filter it sends still applies) but every view is narrowed to the space, with nothing archived;
+  another space's item answers 404. `X-Index-Teams` and `X-Share-Code` are ignored. No space named, or a guest id, is
+  refused 403; a wrong key, a link or a malformed person 401.
 
 Errors are `{ "error": "<code>" }` with a 4xx status, save a request that threw: `503 storage_unavailable` (with
 `Retry-After: 5`) when the index's database is down, `500 internal_error` otherwise
@@ -701,7 +699,8 @@ leaves its detail. A team that closed with the account loses its log.
 The connections they added ([webhooks.md](webhooks.md)) are paused, their creator `deleted`, for anyone who can edit
 the document to delete or resume; those on their own documents go with the documents when those are deleted.
 
-Their Google Drive mirror's flag (`drive_mirrored`, below) goes too; accounts tells the mirror's service itself.
+Their My Work's Google Drive flag (`drive_teams`, below) goes too, and the old `drive_people` one; accounts has stopped
+every sync they connected before it asks.
 
 Grants are not stored (they lapse within 10 minutes), and the link codes of their own items go with the
 items. The request is recorded first and done in chunks of 500 rows, so it holds for any number of items:
@@ -1475,26 +1474,28 @@ the item for the person and has that app write it.
   30 seconds to answer. If the app fails, the item row is deleted again (its events go with it) and the
   answer is 502 `migration_failed`. Otherwise `{id, app}` (201).
 
-## The Google Drive mirror
+## Google Drive sync
 
-The index's half of [drive.md](../005-drive/drive.md) "Contracts > The index" (`apps/index/src/drive.ts`):
+The index's half of [drive.md](../005-drive/drive.md) "Contracts > The index" (`apps/index/src/drive.ts`). One kind of
+flag, a space's (`drive_teams`), a My Work's under `my_<accountId>`. With `INDEX_KEY_DRIVE` only (an app's key is 401, and
+the Drive key opens no other `/app` route):
 
-- `PUT /app/people/:id/drive` and `DELETE /app/people/:id/drive` (`204`) set and clear the person's
-  `drive_mirrored` flag; `GET` answers `{ mirrored }`. With `INDEX_KEY_DRIVE` only (an app's key is 401, and the
-  Drive key opens no other `/app` route); a guest id is 403.
-- **The change signal.** After any request that changed a flagged person's personal item or folder, the index
+- `GET /app/teams/:id/drive?person=` answers `{ mirrored, admin, member, included }`: whether it has a sync, whether that
+  person runs it and is in it now (accounts' answer, null when it can't say; a My Work's owner always does), and whether
+  its plan has the sync; `&name=1` adds their name. `PUT { actorId, folderName, quiet? }` sets the flag, `DELETE
+{ actorId, folderName, stopped? }` clears it and `PATCH { actorId, folderName, from? | paused? }` notes a rename, a pause or a
+  resume, each with its audit row in one batch (`204`; none for a `quiet` PUT).
+- `GET /app/drive/spaces?ids=` (at most 100) answers `{ mirrored }`: which of those spaces have one.
+- **The change signal.** After any request that changed a flagged space's item or folder, the index
   calls its `DRIVE` service binding after the response (`waitUntil`): `POST https://drive/app/changes`
-  `{ personId, at, itemIds?, full? }` with `Authorization: Bearer <DRIVE_KEY_INDEX>`, once per person per request.
-  `itemIds` names the items the request moved (between folders, into or out of a team, into Archived) or deleted
-  for good while live: a move leaves `updatedAt` alone, so the mirror reads each on its own; `full: true` asks it
+  `{ teamId, at, itemIds?, full? }` with `Authorization: Bearer <DRIVE_KEY_INDEX>`, once per space per request.
+  `itemIds` names the items the request moved (between folders, into or out of the space, into Archived) or deleted
+  for good while live: a move leaves `updatedAt` alone, so the sync reads each on its own; `full: true` asks it
   for a whole read instead (a guest's work merged in, or more than `DRIVE_SIGNAL_ITEMS_MAX`, 100, ids). What counts: an
-  item made, renamed, moved (between folders, or into or out of a team, which signals its personal owner),
-  trashed, restored, copied or purged (one by one, the Trash emptied, or the daily sweep, which also signals for
-  the empty items it trashes), a folder made, renamed, moved or deleted, a guest's work merged into the account,
-  and a summary push that raised the item's `updatedAt`. A team's item or folder signals its team, when the team
-  has a mirror ([drive.md "A team's mirror"](../005-drive/drive.md#a-teams-mirror)): `{ teamId, at, itemIds?,
-full? }`, and a move into or out of a team signals both sides. The request collects the people and teams it
-  touched; one primary-key read each of `drive_people` and `drive_teams` picks out the flagged ones. A failed
+  item made, renamed, moved (between spaces, which signals both), trashed, restored, copied or purged (one by one, the
+  Trash emptied, or the daily sweep, which also signals for the empty items it trashes), a folder made, renamed, moved or
+  deleted, a guest's work merged into the account, and a summary push that raised the item's `updatedAt`. The request
+  collects the spaces it touched; one primary-key read of `drive_teams` picks out the flagged ones. A failed
   call is logged (`index: drive-signal failed`, with the status) and dropped. Without the binding nothing is
   read or sent.
 

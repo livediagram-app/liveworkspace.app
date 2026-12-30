@@ -1,4 +1,4 @@
-# Google Drive mirror: blueprint
+# Google Drive sync: blueprint
 
 Derived from [drive.md](../drive.md). The spec decides; this file only adds engineering precision, read from the
 code. Defaults applied where the spec is silent are ledgered in [DEFAULTS.md](DEFAULTS.md) and cited as `DRVn`. Paths
@@ -6,95 +6,123 @@ are relative to the repository root.
 
 Scope, by file:
 
-| File                                                    | Role                                                                                                                            |
-| ------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------- |
-| `liveworkspace/apps/drive/src/index.ts`                 | The Worker: `fetch` to `handle`; exports `DriveMirror`                                                                          |
-| `liveworkspace/apps/drive/src/dispatch.ts`              | `/api/drive/<route>` (one segment) and `/app/…`; `routeDeps` (object by `idFromName(personId)`)                                 |
-| `liveworkspace/apps/drive/src/env.ts`                   | `Env`, `appKey`, `appOrigin`, `environmentOf`, `publicOrigin`, `accountsUrl`, `audiences`, `driveConfigured`, `googleConfig`    |
-| `liveworkspace/apps/drive/src/auth.ts`                  | `accountOf` (account access tokens only), `carriesKey`                                                                          |
-| `liveworkspace/apps/drive/src/http.ts`                  | `json` (`private, no-store`), `STATUS_OF`, `fail`, `readObject` (16 KiB)                                                        |
-| `liveworkspace/apps/drive/src/routes.ts`                | The browser routes and `MirrorApi`                                                                                              |
-| `liveworkspace/apps/drive/src/app-routes.ts`            | `handlePush` (Google), `handleApp` (index, accounts)                                                                            |
-| `liveworkspace/apps/drive/src/consent.ts`               | `redirectUriOf`, `safeReturnTo`, `consentUrl`                                                                                   |
-| `liveworkspace/apps/drive/src/channel-token.ts`         | `channelToken`, `channelPerson`                                                                                                 |
-| `liveworkspace/apps/drive/src/index-api.ts`             | `createIndexApi`: the index acting as the person; `everyPage`; the `drive_mirrored` flag                                        |
-| `liveworkspace/apps/drive/src/app-doors.ts`             | Each app's export and import doors, `itemUrl`                                                                                   |
-| `liveworkspace/apps/drive/src/open.ts`                  | `resolveOpen`, `importCopy`                                                                                                     |
-| `liveworkspace/apps/drive/src/thumbnail.ts`             | `workerRasterise`                                                                                                               |
-| `liveworkspace/apps/drive/src/log.ts`                   | `driveLog`, `driveWarn`, `errorKind`                                                                                            |
-| `liveworkspace/apps/drive/src/mirror/durable-object.ts` | `DriveMirror`: RPC shell, `alarm`                                                                                               |
-| `liveworkspace/apps/drive/src/mirror/mirror.ts`         | `Mirror`: every call; the `epoch` guard                                                                                         |
-| `liveworkspace/apps/drive/src/mirror/connect.ts`        | `connect`, `confirmSwitch`, `cancelSwitch`, `disconnect`                                                                        |
-| `liveworkspace/apps/drive/src/mirror/team.ts`           | A team's mirror: `teamKey`, `teamOfKey`, `connectTeam` (the one-connection claim), `teamAnswer`, `renameTeamFolder`, `teamGate` |
-| `liveworkspace/apps/drive/src/team-routes.ts`           | `/api/drive/team-connection`, and the team's half of `state`, `connect` and `check`; `teamAccess` (admins now)                  |
-| `liveworkspace/apps/drive/src/mirror/tokens.ts`         | `TokenSource`, `NeedsReconnect`, `NotConnected`                                                                                 |
-| `liveworkspace/apps/drive/src/mirror/channel.ts`        | `channelLive`, `pageTokenOf`, `maintainChannel`, `stopChannel`                                                                  |
-| `liveworkspace/apps/drive/src/mirror/pass.ts`           | `runPass`, `nextPassAt`                                                                                                         |
-| `liveworkspace/apps/drive/src/mirror/picture.ts`        | `pictureIndex`: the kept picture, read whole or as what changed; `DRIVE_PICTURE_*`                                              |
-| `liveworkspace/apps/drive/src/mirror/pass-state.ts`     | `PassState`, `folderSubtree`                                                                                                    |
-| `liveworkspace/apps/drive/src/mirror/inbound.ts`        | `readChanges`, `applyInbound`, `adoptExisting`                                                                                  |
-| `liveworkspace/apps/drive/src/mirror/outbound.ts`       | `runOutbound`, `isRunFatal`                                                                                                     |
-| `liveworkspace/apps/drive/src/mirror/meter.ts`          | `SubrequestMeter`, `BudgetSpent`, `meteredFetch`, `meteredDoors`                                                                |
-| `liveworkspace/apps/drive/src/mirror/answers.ts`        | `connectionAnswer`, `marksAnswer`, `pendingOf` (what the next pass will write)                                                  |
-| `liveworkspace/apps/drive/src/mirror/store.ts`          | `MirrorStore`: the object's SQLite                                                                                              |
-| `packages/drive/src/constants.ts`                       | Every timing and size; `appProperties` keys; `isDriveId`; `driveRootName`                                                       |
-| `packages/drive/src/formats.ts`                         | `APP_FILE_FORMATS`, `driveFileName`, `stripDriveName`, `formatOfMime`, `formatOfKind`                                           |
-| `packages/drive/src/backoff.ts`                         | `backoffHit`, `writeIntervalMs`, `fallbackCheckMs`                                                                              |
-| `packages/drive/src/wire.ts`                            | `DRIVE_API_PATH`, every answer type, `DriveErrorCode`                                                                           |
-| `packages/drive/src/client.ts`                          | `createDriveClient` for the browser, the connect URL, `parseDriveOpenState`                                                     |
-| `packages/explorer/src/drive/*`                         | The Explorer's side: `useDriveSync` (the one read), `itemDriveState`, the marks, `DriveSyncButton`, `DriveSyncPill`             |
-| `packages/drive/src/plan/*`                             | `buildSnapshot`, `planInbound`, `planAdoption`, `orderChanges`, `planOutbound`: pure planners                                   |
-| `packages/drive/src/server/*`                           | Google OAuth, the Drive REST client, sealing, the consent `state`                                                               |
+| File                                                    | Role                                                                                                                                                                                                                       |
+| ------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `liveworkspace/apps/drive/src/index.ts`                 | The Worker: `fetch` to `handle`; exports `DriveMirror`                                                                                                                                                                     |
+| `liveworkspace/apps/drive/src/dispatch.ts`              | `/api/drive/<route>` (one segment) and `/app/…`; `routeDeps` (a space's object by `idFromName(mirrorObjectName(spaceId))`)                                                                                                 |
+| `liveworkspace/apps/drive/src/env.ts`                   | `Env`, `appKey`, `appOrigin`, `environmentOf`, `publicOrigin`, `accountsUrl`, `audiences`, `driveConfigured`, `googleConfig`                                                                                               |
+| `liveworkspace/apps/drive/src/auth.ts`                  | `callerOf` (an account access token's person and the spaces it names, with whether they run each), `carriesKey`                                                                                                            |
+| `liveworkspace/apps/drive/src/http.ts`                  | `json` (`private, no-store`), `STATUS_OF`, `fail`, `readObject` (16 KiB)                                                                                                                                                   |
+| `liveworkspace/apps/drive/src/routes.ts`                | The browser routes that span a person's spaces (`config`, `marks`, `open`, `import`) and `MirrorApi`                                                                                                                       |
+| `liveworkspace/apps/drive/src/app-routes.ts`            | `handleApp`: the index's change signal, and accounts' `leaving`                                                                                                                                                            |
+| `liveworkspace/apps/drive/src/consent.ts`               | `redirectUriOf`, `safeReturnTo`, `consentUrl`                                                                                                                                                                              |
+| `liveworkspace/apps/drive/src/index-api.ts`             | `createIndexApi`: the index acting for a space; `everyPage`; `spaceStanding`, `spaceAccess`, `setSpaceMirrored`, `mirroredAmong`                                                                                           |
+| `liveworkspace/apps/drive/src/app-doors.ts`             | Each app's export and import doors, `itemUrl`                                                                                                                                                                              |
+| `liveworkspace/apps/drive/src/open.ts`                  | `resolveOpen`, `importCopy`                                                                                                                                                                                                |
+| `liveworkspace/apps/drive/src/thumbnail.ts`             | `workerRasterise`                                                                                                                                                                                                          |
+| `liveworkspace/apps/drive/src/log.ts`                   | `driveLog`, `driveWarn`, `errorKind`                                                                                                                                                                                       |
+| `liveworkspace/apps/drive/src/mirror/durable-object.ts` | `DriveMirror`: RPC shell, `alarm`                                                                                                                                                                                          |
+| `liveworkspace/apps/drive/src/mirror/mirror.ts`         | `Mirror`: every call; `settle` (the move, first in each); the `epoch` guard and the count of Google requests in flight                                                                                                     |
+| `liveworkspace/apps/drive/src/mirror/connect.ts`        | `connect`: the one-connection claim, a first connect or a reconnect                                                                                                                                                        |
+| `liveworkspace/apps/drive/src/mirror/team.ts`           | `spaceKey`, `spaceOfKey`, `mirrorObjectName`, `spaceGate`, `ensureRoot`, `readBack`, `adminAnswer`, `memberAnswer`, `pauseReason`, `renameFolder`, `endSync`                                                               |
+| `liveworkspace/apps/drive/src/mirror/move.ts`           | A My Work sync made before syncs belonged to spaces: `relabel`, `needsMove`, `moveToSpace`, `clearLeftovers`                                                                                                               |
+| `liveworkspace/apps/drive/src/team-routes.ts`           | One space's routes: `state`, `connect`, `team-connection`, `check`, `pause`; who runs it now (`spaceAccess`)                                                                                                               |
+| `liveworkspace/apps/drive/src/mirror/tokens.ts`         | `TokenSource`, `NeedsReconnect`, `NotConnected`                                                                                                                                                                            |
+| `liveworkspace/apps/drive/src/mirror/pass.ts`           | `runPass`, `nextPassAt`                                                                                                                                                                                                    |
+| `liveworkspace/apps/drive/src/mirror/picture.ts`        | `pictureIndex`: the kept picture, read whole or as what changed; `DRIVE_PICTURE_*`                                                                                                                                         |
+| `liveworkspace/apps/drive/src/mirror/pass-state.ts`     | `PassState`, `folderSubtree`                                                                                                                                                                                               |
+| `liveworkspace/apps/drive/src/mirror/inbound.ts`        | `readChanges` (Drive's change feed), `adoptExisting`                                                                                                                                                                       |
+| `liveworkspace/apps/drive/src/mirror/outbound.ts`       | `runOutbound`, `isRunFatal`                                                                                                                                                                                                |
+| `liveworkspace/apps/drive/src/mirror/meter.ts`          | `SubrequestMeter`, `BudgetSpent`, `meteredFetch`, `meteredDoors`                                                                                                                                                           |
+| `liveworkspace/apps/drive/src/mirror/answers.ts`        | `connectionAnswer`, `marksAnswer`, `pendingOf` (what the next pass will write)                                                                                                                                             |
+| `liveworkspace/apps/drive/src/mirror/store.ts`          | `MirrorStore`: the object's SQLite                                                                                                                                                                                         |
+| `packages/drive/src/constants.ts`                       | Every timing and size; `appProperties` keys; `isDriveId`; `driveRootName`                                                                                                                                                  |
+| `packages/drive/src/formats.ts`                         | `APP_FILE_FORMATS`, `driveFileName`, `stripDriveName`, `formatOfMime`, `formatOfKind`                                                                                                                                      |
+| `packages/drive/src/backoff.ts`                         | `backoffHit`, `writeIntervalMs`, `fallbackCheckMs`                                                                                                                                                                         |
+| `packages/drive/src/wire.ts`                            | `DRIVE_API_PATH`, every answer type, `DriveErrorCode`                                                                                                                                                                      |
+| `packages/drive/src/client.ts`                          | `createDriveClient` for the browser, the connect URL, `parseDriveOpenState`                                                                                                                                                |
+| `packages/explorer/src/drive/*`                         | The Explorer's side: `useDriveMarks` (the one read), `sync-state.ts` (`driveStateOf`, `itemDriveState`, `nextReadIn`), `sync-summary.ts` (the icon's sums), the marks, `DriveSyncButton`, `DriveSyncPill`, `driveCardView` |
+| `packages/explorer/src/teams/page/TeamDriveCard.tsx`    | The space's card, its words in `drive/team-drive-copy.ts`                                                                                                                                                                  |
+| `liveworkspace/apps/accounts/src/teams/leaving.ts`      | What stops when a person leaves; its Drive step is `src/drive-leaving.ts`                                                                                                                                                  |
+| `packages/drive/src/plan/*`                             | `buildSnapshot`, `planAdoption`, `planOutbound`: pure planners                                                                                                                                                             |
+| `packages/drive/src/server/*`                           | Google OAuth, the Drive REST client, sealing, the consent `state`                                                                                                                                                          |
 
 ## Domain and naming
 
-| Term       | Identifier                                                 | Meaning                                                                                                                                                                                                                                           |
-| ---------- | ---------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Person     | account id (never `guest_…`)                               | One `DriveMirror` by `idFromName(accountId)`                                                                                                                                                                                                      |
-| Team       | `team:<teamId>` (`teamKey`)                                | One `DriveMirror` by `idFromName('team:<teamId>')`; the connection's `person_id` is that key (the sealing's associated data), `drive_team` names who connected it                                                                                 |
-| Connection | `drive_connection` row `id = 1`                            | The sealed grant, the root, the page token, status, the push channel, back-off, progress                                                                                                                                                          |
-| Row        | `drive_items (kind, id)`; `rowKey(kind, id)` = `kind:id`   | The last Drive state known for one item or folder                                                                                                                                                                                                 |
-| Root       | `lwRoot = <origin>` folder in My Drive                     | `liveworkspace`, or `liveworkspace (staging)` / `(development)`                                                                                                                                                                                   |
-| Status     | `DriveStatus`: `ok`, `needs_reconnect`, `error`            | Cloud Sync's state                                                                                                                                                                                                                                |
-| Pass       | `runPass`                                                  | One alarm: inbound, then outbound in a batch                                                                                                                                                                                                      |
-| Echo       | `planInbound` → `echo`                                     | A change that carries nothing the row doesn't                                                                                                                                                                                                     |
-| Notice     | `notice = 'unseen_folder'`                                 | An item moved in Drive into a folder liveworkspace can't see                                                                                                                                                                                      |
-| Mark       | `DriveMarkState`: `synced`, `syncing`, `waiting`, `failed` | The Explorer's per-item sync mark                                                                                                                                                                                                                 |
-| File       | `APP_FILE_FORMATS[app]`                                    | `.livediagram` (`application/vnd.livediagram+json`, kind `livediagram.document`), `.liveplanner` (`liveplanner.project`), `.livedocuments` (`livedocuments.document`), `.livedesign` (`livedesign.design`), `.livehuddle` (`livehuddle.document`) |
+| Term       | Identifier                                                           | Meaning                                                                                                                                                                                                                                                         |
+| ---------- | -------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Space      | `team:<spaceId>` (`spaceKey`); a My Work is `my_<accountId>`         | One `DriveMirror` by `mirrorObjectName(spaceId)`: the key, but a My Work's by its owner's account id (where it was before the move); the connection's `person_id` is the key (the sealing's associated data), `drive_team` names the space and who connected it |
+| Connection | `drive_connection` row `id = 1`                                      | The sealed grant, the root, the page token, status, back-off, progress                                                                                                                                                                                          |
+| Row        | `drive_items (kind, id)`; `rowKey(kind, id)` = `kind:id`             | The last Drive state known for one item or folder                                                                                                                                                                                                               |
+| Root       | the folder tagged `lwTeamRoot = <spaceId>` and `lwOrigin = <origin>` | Named as its admin chose; a moved My Work's is the one tagged `lwRoot = <origin>`                                                                                                                                                                               |
+| Status     | `DriveStatus`: `ok`, `needs_reconnect`, `error`                      | The connection's state                                                                                                                                                                                                                                          |
+| Pause      | `DriveTeamPauseReason`: `admin_left`, `revoked`, `plan`, `admin`     | Why it stands still (`drive_team.paused_reason`)                                                                                                                                                                                                                |
+| Stopped    | `DriveStoppedReason`: `left`, `closed`                               | Why the last sync ended by itself (`drive_stopped`)                                                                                                                                                                                                             |
+| Pass       | `runPass`                                                            | One alarm: the gate, Drive read back, then outbound in a batch                                                                                                                                                                                                  |
+| Mark       | `DriveMarkState`: `synced`, `syncing`, `waiting`, `failed`           | The Explorer's per-item sync mark                                                                                                                                                                                                                               |
+| File       | `APP_FILE_FORMATS[app]`                                              | `.livediagram` (`application/vnd.livediagram+json`, kind `livediagram.document`), `.liveplanner` (`liveplanner.project`), `.livedocuments` (`livedocuments.document`), `.livedesign` (`livedesign.design`), `.livehuddle` (`livehuddle.document`)               |
 
-`appProperties` keys: `lwItemId`, `lwApp`, `lwFolderId`, `lwOrigin`, `lwRoot` (key plus value at most 124 bytes).
+`appProperties` keys: `lwItemId`, `lwApp`, `lwFolderId`, `lwOrigin`, `lwTeam`, `lwTeamRoot`, `lwRoot` (key plus value at most 124 bytes).
 Scopes: `drive.file` and `drive.install`.
 
 ## Behaviour and state
 
 ### The connection's status
 
-| From                           | Event                                                                  | To                | Effect                                                                                                   |
-| ------------------------------ | ---------------------------------------------------------------------- | ----------------- | -------------------------------------------------------------------------------------------------------- |
-| none                           | `connect` with a refresh token                                         | `ok`              | row created; token primed; index flag set; channel; alarm now                                            |
-| none                           | `connect` without a refresh token                                      | none              | `no_refresh_token`                                                                                       |
-| `ok`/`error`/`needs_reconnect` | `connect`, same Google account                                         | `ok`              | the new sealed token if any; a pending switch revoked; started                                           |
-| any                            | `connect`, another Google account                                      | unchanged         | `pending*` set for 30 min; an older pending grant revoked                                                |
-| pending                        | `confirmSwitch` in time                                                | `ok`              | old channel stopped, old grant revoked, rows cleared, root, page token, channel, back-off reset; started |
-| pending                        | `confirmSwitch` late, `cancelSwitch`, or the alarm past `pendingUntil` | unchanged         | the pending grant revoked                                                                                |
-| any                            | refresh `invalid_grant`, or a sealed token the key can't open          | `needs_reconnect` | syncing off, progress cleared; alarm deleted after the pass                                              |
-| `ok`                           | a pass fails (not a budget stop)                                       | `error`           | retry after the write interval                                                                           |
-| `error`                        | a pass completes                                                       | `ok`              |                                                                                                          |
-| any                            | `disconnect` or account deletion                                       | none              | channel stopped, grants revoked, rows and alarm cleared, flag cleared, `storage.deleteAll()`             |
+| From    | Event                                                                  | To                | Effect                                                                                                                |
+| ------- | ---------------------------------------------------------------------- | ----------------- | --------------------------------------------------------------------------------------------------------------------- |
+| none    | `connect` with a refresh token                                         | `ok`              | rows created; token primed; `drive_stopped` cleared; index flag set (`drive_connected`); alarm now                    |
+| none    | `connect` without a refresh token                                      | none              | `no_refresh_token`                                                                                                    |
+| any     | `connect` by the same admin, same Google account                       | `ok`              | the new sealed token; the pause cleared; started                                                                      |
+| any     | `connect` by the same admin, another Google account                    | `ok`              | rows, root and page token cleared; a fresh folder there                                                               |
+| any     | `connect` by another admin                                             | unchanged         | `team_already_connected`                                                                                              |
+| any     | refresh `invalid_grant`, or a sealed token the key can't open          | `needs_reconnect` | `paused_reason: revoked`; syncing off, progress cleared; alarm deleted after the pass                                 |
+| `ok`    | a pass fails (not a budget stop)                                       | `error`           | retry after the write interval                                                                                        |
+| `error` | a pass completes                                                       | `ok`              |                                                                                                                       |
+| any     | the gate: a member of the space now                                    | `needs_reconnect` | `paused_reason: admin_left`                                                                                           |
+| any     | the gate: on Free                                                      | unchanged         | `paused_reason: plan`; asked again at the fallback check                                                              |
+| any     | `pause(true)` / `pause(false)`                                         | unchanged         | `paused_reason: admin`, alarm deleted / cleared, the picture stale, alarm now                                         |
+| any     | `disconnect`                                                           | none              | everything forgotten; flag cleared (`drive_disconnected`); no revoke                                                  |
+| any     | `leaving` by whoever connected it, or the gate: no longer in the space | none              | the same, `drive_stopped` kept with the reason, `drive_stopped` in the audit log; revoked at Google for `closed` only |
 
-`disconnect` and `confirmSwitch` bump `epoch`; a pass begun earlier throws `PassAborted` at its next row write.
+`disconnect`, `leaving` and a connect to another Google account bump `epoch`; a pass begun earlier throws
+`PassAborted` at its next row write or Google request. A pause does not: a file half written is finished and its row
+recorded (else resuming would make a second one), and the pass stops between files.
+
+### Leaving (`Mirror.leaving`)
+
+`POST /app/people/<id>/leaving` asks each named space's object. One whose `drive_team.connected_by` (or a connect in
+flight, `claim.by`) is someone else answers null and changes nothing. Else, in order: `epoch` bumps, so every request to
+Google that hasn't started is refused (`guardedFetch`); `quiet()` waits for those that have; `endSync` clears the token
+and every row before anything else is awaited, deletes the alarm, clears the index's flag; then it answers the folder's
+name. Accounts ends the person's access only after the whole answer. A failed flag write is logged: a signal for a space
+with no connection does nothing.
+
+### The move (`mirror/move.ts`)
+
+`Mirror.settle` runs first in every call and alarm. `needsMove` is a connection whose key is an account's (no `team:`).
+`moveToSpace`: `relabel(tokenKey, sealed, accountId, 'team:my_<accountId>')` opens, seals again and opens that again; the
+index is asked their name; then, if the connection is still the one read, `drive_team`, the key, the sealed token and the
+pause (`revoked`, `plan` from the old `paused_reason`, or none) are written with nothing awaited between, which the object
+commits as one. Calls made at once share one move (`Mirror.moving`). The index's flag is noted (`quiet`, no audit row);
+`0046_drive_spaces.sql` has set it already. The next pass's `clearLeftovers` closes the old push channel and revokes an
+unanswered switch of Google account. A token that won't open is kept as it was and the sync needs reconnecting.
+`adoptExisting` and `ensureRoot` take a folder and files that name no space only for the owner of that My Work
+(`namesNoSpaceIsOurs`). Undone by `relabel` the other way (`move.test.ts`).
 
 ### A pass (`runPass`), in order
 
 1. No connection or `needs_reconnect`: stopped. Mark `syncing`; read `flushNext`.
-2. `tokens.get()` (cached until 1 min before expiry).
-3. `ensureRoot`: the stored root, else take the page token first, then the folder tagged `lwRoot = origin` that the
-   person owns, else create one in My Drive; store `rootId`, `rootName`.
-4. `maintainChannel`: skip while one lives more than a day, or one failed within 30 min; else stop the old one and
-   `changes.watch` for 7 days with a fresh id and the signed channel token. A failure is logged and stamped
-   `channelFailedAt`.
+2. `spaceGate`: `index.spaceStanding(spaceId, connectedBy)`, one metered call (none while an admin has it paused).
+   `{ admin, member, included, mirrored }`: not in the space, `left` (`Mirror.alarm` ends the sync); in it and not an admin,
+   `admin_left`; `admin` null throws (an `error` pass). `included` false pauses for the `plan` before a token, the picture
+   or Drive is touched; true after that pause clears it and marks the picture stale, so the pass reads it whole and
+   catches up; null keeps a pause and lets a running sync run. A missing flag or name is noted again.
+3. `clearLeftovers` (above), then `tokens.get()` (cached until 1 min before expiry).
+4. `ensureRoot`: the stored root, read (`getFile`); binned or gone, the rows and the root are cleared. Else the folder tagged
+   for this space and origin that the admin owns, else one made in their My Drive named `drive_team.folder_name`.
 5. `index.picture({ full })` (`picture.ts`, `full` on Check now or a fresh root): a whole read is every page of
-   personal items, folders and trash (`picturePage`, `LIST_LIMIT_MAX` a page), filtered to the person's own, live,
+   the space's items, folders and trash (`picturePage`, `LIST_LIMIT_MAX` a page), filtered to its live,
    unshared items of the five apps (`isAppName`: livehuddle, still held, is one of them). It reads a round of one page
    of each unfinished list at a time, at most `drivePicturePagesPerPass(budget)` (a quarter of the meter's budget, 200) pages a pass, each page staged at once (`drive_picture_next`, its list's cursor and done flag in
    `drive_picture_read` with the read's `startedAt`); past that it throws `BudgetSpent`, and the next pass resumes it,
@@ -111,49 +139,36 @@ Scopes: `drive.file` and `drive.install`.
    began. More than `DRIVE_PICTURE_RECHECKS_MAX` (10) to read on their own, or a kept item's folder is gone: a whole
    read instead. Every
    picture read is kept (`drive_picture`, only the rows that differ written) with its `readAt` and `fullAt`
-   (`drive_picture_state`); any write the mirror makes to the index marks it stale (`fullAt` 0) and drops a whole read
-   in progress, so the next read, the re-read in step 9 among them, is whole and starts afresh. `runPass` notes the
+   (`drive_picture_state`); resuming marks it stale (`fullAt` 0) and drops a whole read
+   in progress, so the next read is whole and starts afresh. `runPass` notes the
    read's progress (`pictureReadMark`) before it starts, so a pass that only moved a whole read on counts as moved on.
 6. A fresh root: `adoptExisting` (files tagged `lwOrigin = origin`, `planAdoption`).
-7. Inbound behind the gate: `getStartPageToken`; equal to the stored token (or none stored) is nothing new. Else
-   `readChanges` page by page (`DRIVE_CHANGES_PAGE_SIZE` 1000); a `400`/`404` token restarts from now and adopts. The
-   root removed: rows cleared, root forgotten, a new root next batch. Else `applyInbound`.
-8. Inbound stopped short (`DRIVE_PASS_MAX_INBOUND` 200 effectful changes, or the meter can't afford 4 more): log and
-   continue in 1 s (the write interval once stalled, below), no outbound.
-9. Re-read the picture if anything was adopted or applied; `noteSeen` each item's `updatedAt`.
-10. `planOutbound(snapshot, { now, flush, writeIntervalMs })`; `runOutbound` up to `DRIVE_PASS_MAX_WRITES` (40), each
-    op needing 6 subrequests of headroom. A move into a folder with no row yet (one this pass creates) is planned
-    with `move: true`; each op resolves its Drive parent when it runs, after the folder creates.
-11. Store progress, `status: 'ok'`, `lastPassAt`; when finished, `lastSyncedAt` and `flushNext: false`.
+7. `readBack`: `getStartPageToken`; equal to the stored token (or none stored) is nothing new. Else `readChanges` page by
+   page (`DRIVE_CHANGES_PAGE_SIZE` 1000), and each recorded file's row takes Drive's state: a file deleted for good drops
+   its row, one whose contents were edited is marked unwritten, and the folder's own name is put back. Nothing is applied to
+   liveworkspace. A `400`/`404` token restarts from now.
+8. `noteSeen` each item's `updatedAt`.
+9. `planOutbound(snapshot, { now, flush, writeIntervalMs })`; `runOutbound` up to `DRIVE_PASS_MAX_WRITES` (40), each
+   op needing 6 subrequests of headroom. A move into a folder with no row yet (one this pass creates) is planned
+   with `move: true`; each op resolves its Drive parent when it runs, after the folder creates.
+10. Store progress, `status: 'ok'`, `lastPassAt`; when finished, `lastSyncedAt` and `flushNext: false`.
 
 Failures (`failed`): `PassAborted` stops; `BudgetSpent` continues in 1 s; `NeedsReconnect` stops; a Drive rate limit
 (`403 userRateLimitExceeded`, `429`) raises back-off; anything else is `error`, retried after the write interval.
 
 ### The next alarm (`nextPassAt`)
 
-The soonest of: `lastPassAt` + the fallback check (6 h with a live channel, 30 min without, doubled per back-off level
-up to 6 h); a failure's `retryAt`; `now + 1 s` for more, or `now` + the write interval for more after
-`DRIVE_PASS_STALLS_MAX` (3) stalled passes in a row; the plan's `nextDueAt`; the channel's renewal (expiry minus
-24 h) when still ahead, never sooner than a second from now (`roomAlarmAt`, `@liveworkspace/api-kit/room-alarm`). An
+The soonest of: `lastPassAt` + the fallback check (30 min, doubled per back-off level up to 6 h); a failure's `retryAt`;
+`now + 1 s` for more, or `now` + the write interval for more after `DRIVE_PASS_STALLS_MAX` (3) stalled passes in a row; the
+plan's `nextDueAt`; never sooner than a second from now (`roomAlarmAt`, `@liveworkspace/api-kit/room-alarm`). An
 earlier alarm already set stands. `signal` sets `now + 30 s` unless sooner is set, first keeping the signal's
 `itemIds` (`addPictureRechecks`, at most `DRIVE_PICTURE_RECHECKS_MAX + 1` rows) or, for `full`, marking the kept
 picture stale; `check`
 sets `now` with `flushNext` unless syncing or a pass ended within 30 s.
 
 A pass that ends with more to do is `stalled` when it moved nothing on: no row recorded or dropped (`PassState.writes`),
-no change applied, no file written, and the page token and the root as they were when it began. `Mirror` counts stalled
-passes in a row in memory (`stalls`, reset by any other outcome, and by a fresh object). Saving the page token part-way
-through `readChanges` was not chosen: inbound orders a whole read (folders first, the root's last change), so a token
-between pages could skip a folder a later page's item needs.
-
-### Inbound effects (`applyEffect`, through the index as the person)
-
-`rename-item`, `move-item`, `trash-item`, `restore-item` (folder `null`), `purge-item` (row dropped), `rename-folder`,
-`move-folder` (a `409` cycle is logged and outbound puts Drive back), `bin-folder` (its items to the Trash with rows
-marked trashed, then folders deepest first), `recreate-folder` (create, then list its children into the queue). An
-index `404` skips the effect (`inbound-missing`). Decisions: `echo`, `ignore` (`binned-folder`, `deleted-here`,
-`duplicate`, `foreign-copy`, `not-ours`, `removed`, `root`, `unknown-removed`, `unrecorded`, `unrecorded-item`),
-`forget`, `adopt`, `apply` (the row re-recorded with Drive's state unless purged or binned).
+no file written, and the page token and the root as they were when it began. `Mirror` counts stalled
+passes in a row in memory (`stalls`, reset by any other outcome, and by a fresh object).
 
 ### Outbound ops (`runOp`)
 
@@ -166,9 +181,11 @@ run; any other marks the item in `drive_failures` and carries on.
 
 ### Open with and import
 
-`resolveOpen`: no file reachable is `allow_access`; no app by `lwApp`, MIME or extension is `not_ours`; no `lwItemId`
+The routes ask each space the person runs that has a sync (`syncedSpaces`, at most 20), and the best answer wins (`open`
+or `import/copy` at once, then any `import`, then `not_ours`). A space's object answers only whoever connected it, else
+`allow_access`. `resolveOpen`: no file reachable is `allow_access`; no app by `lwApp`, MIME or extension is `not_ours`; no `lwItemId`
 is `import/shared`; another `lwOrigin` is `import/other_environment`; a row naming another file is `import/copy`; the
-person's own live item with a URL is `open`, else `import/shared`. `importCopy` downloads at most 32 MiB, checks the
+space's own live item with a URL is `open`, else `import/shared`. `importCopy` downloads at most 32 MiB, checks the
 envelope's `kind`, and calls the app's import door with `{ owner, folderId: null, name, file }`.
 
 ### The wait screens (the site's `/drive/*` pages)
@@ -185,229 +202,188 @@ flowing dashes and the breathing ring, still under `prefers-reduced-motion`.
 
 Every answer is JSON with `Cache-Control: private, no-store`; errors are `{ error: DriveErrorCode }` with
 `STATUS_OF`: `drive_not_configured` 503, `unauthorised` 401, `not_connected` 404, `needs_reconnect` 409,
-`invalid_request` 400, `invalid_state` 400, `rate_limited` 429, `not_found` 404, `file_too_large` 413,
-`team_already_connected` 409, `not_team_admin` 403, `team_needs_pro` 403, `needs_pro` 403, `team_unavailable` 503,
-`plan_unavailable` 503,
+`invalid_request` 400, `invalid_state` 400, `not_found` 404, `file_too_large` 413,
+`team_already_connected` 409, `not_team_admin` 403, `team_needs_pro` 403, `team_unavailable` 503,
 `google_failed` 502, `storage_unavailable` 503 (with `Retry-After: 5`), `internal_error` 500. Bodies over 16 KiB or not a
 JSON object are `invalid_request`. `handle` (`dispatch.ts`) runs every request inside `guardRequest`; its route words
 name an app door under Drive's path (`Delete.Drive.App.People`), never an id.
 
 ### Browser routes (`/api/drive/<route>`, an account access token)
 
-| Route                   | Request                    | Answers                                                                                                                                                                                                  |
-| ----------------------- | -------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `GET config`            | token optional             | `{ enabled, connected, clientId }`; all off when not configured                                                                                                                                          |
-| `GET connection`        |                            | `DriveConnectionAnswer`: `{ connected: false, included }` or `{ connected, included, reason, status, rootFolderName, connectedAt, lastSyncedAt, syncing, progress, items, notices, pendingSwitchUntil }` |
-| `DELETE connection`     |                            | `204`                                                                                                                                                                                                    |
-| `POST state`            | `{ returnTo? }`            | `{ state, redirectUri, authUrl }`                                                                                                                                                                        |
-| `POST connect`          | `{ code, state }`          | `{ outcome: 'connected' \| 'no_refresh_token', returnTo }` or `{ outcome: 'switch_pending', returnTo, until }`; `400 invalid_state`; `502`                                                               |
-| `POST account-switch`   |                            | the connection; `404` none or expired                                                                                                                                                                    |
-| `DELETE account-switch` |                            | `204`                                                                                                                                                                                                    |
-| `POST check`            |                            | the connection; `404 not_connected`                                                                                                                                                                      |
-| `GET marks`             |                            | `{ marks: [{ id, kind, state, notice, uploadedAt }], syncing, nextPassAt, lastSyncedAt, pending: [{ id, app, name, change }], pendingTotal }` (`pendingOf`)                                              |
-| `POST picker-token`     |                            | `{ accessToken, expiresAt }`; `404`, `409`, `429` (10 a minute), `502`                                                                                                                                   |
-| `POST adopt`            | `{ folderId, itemId? }`    | `204`; `400` not a folder; `404`; `409`; `502`                                                                                                                                                           |
-| `POST open`             | `{ fileId, resourceKey? }` | `DriveOpenAnswer`: `open`, `import` (`copy`, `shared`, `other_environment`), `not_ours`, `allow_access`                                                                                                  |
-| `POST import`           | `{ fileId, resourceKey? }` | `{ app, itemId, url }`; `400`, `404`, `413`, `502`                                                                                                                                                       |
+| Route                          | Request                             | Answers                                                                                                                                                                                                                                                                                                               |
+| ------------------------------ | ----------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `GET config`                   | token optional                      | `{ enabled, connected, clientId }` from the index's flags alone (`connected` true when it can't say); all off when not configured                                                                                                                                                                                     |
+| `GET team-connection?team=`    |                                     | `DriveTeamConnectionAnswer`: an admin's (`{ connected: false, included, stopped? }` or the whole connection), a member's (`{ view: 'member', connected, paused, connectedBy }`), `403 not_team_admin` for anyone else                                                                                                 |
+| `PATCH team-connection`        | `{ teamId, folderName }`            | the connection; `403 team_needs_pro`; `409 needs_reconnect`; `502`                                                                                                                                                                                                                                                    |
+| `DELETE team-connection?team=` |                                     | `204`; `404 not_connected`                                                                                                                                                                                                                                                                                            |
+| `POST pause`                   | `{ teamId, paused }`                | the connection; `404 not_connected`                                                                                                                                                                                                                                                                                   |
+| `POST check`                   | `{ teamId }`                        | the connection; `404 not_connected`                                                                                                                                                                                                                                                                                   |
+| `POST state`                   | `{ returnTo?, teamId, folderName }` | `{ state, redirectUri, authUrl }`; `403 not_team_admin`, `team_needs_pro`; `409 team_already_connected`; `503 team_unavailable`                                                                                                                                                                                       |
+| `POST connect`                 | `{ code, state }`                   | `{ outcome: 'connected' \| 'no_refresh_token', returnTo }`; `400 invalid_state`; the refusals of `state`; `502`                                                                                                                                                                                                       |
+| `GET marks`                    |                                     | `{ spaces: DriveSpaceSync[] }`, at most `DRIVE_MARKS_SPACES_MAX` (20): `{ space, connectedBy: { name, you }, paused, admin }`, `admin` (null for a member) with `status`, `reason` and the marks (`{ id, kind, state, uploadedAt }`, `syncing`, `nextPassAt`, `lastSyncedAt`, `pending`, `pendingTotal`, `pendingOf`) |
+| `POST open`                    | `{ fileId, resourceKey? }`          | `DriveOpenAnswer`: `open`, `import` (`copy`, `shared`, `other_environment`), `not_ours`, `allow_access`                                                                                                                                                                                                               |
+| `POST import`                  | `{ fileId, resourceKey? }`          | `{ app, itemId, url }`, made in the person's My Work; `400`, `404`, `413`, `502`                                                                                                                                                                                                                                      |
 
 A route but `config` answers `503` when not configured, then `401` without an account token.
+Who runs a space is asked of the index on each of its own routes (`GET /app/teams/:id/drive?person=`); the marks, `open`
+and `import` read it from the token's spaces.
 
 ### Service routes
 
-| Route                                               | Caller   | Auth                        | Answers                                                                                    |
-| --------------------------------------------------- | -------- | --------------------------- | ------------------------------------------------------------------------------------------ |
-| `POST /api/drive/push`                              | Google   | `X-Goog-Channel-Token`      | always `200` at once (unconfigured too); `sync` ignored; a bad token logged; else `signal` |
-| `POST /app/changes` `{ personId, itemIds?, full? }` | index    | `Bearer DRIVE_KEY_INDEX`    | `204` after `signal` (ids that aren't ids ignored); `400`; `401`                           |
-| `DELETE /app/people/:personId`                      | accounts | `Bearer DRIVE_KEY_ACCOUNTS` | `204` disconnected; `404` none                                                             |
+| Route                                                              | Caller   | Auth                        | Answers                                                                                                                              |
+| ------------------------------------------------------------------ | -------- | --------------------------- | ------------------------------------------------------------------------------------------------------------------------------------ |
+| `POST /app/changes` `{ teamId, at, itemIds?, full? }`              | index    | `Bearer DRIVE_KEY_INDEX`    | `204` after `signal` (ids that aren't ids ignored); `400`; `401`                                                                     |
+| `POST /app/people/:personId/leaving` `{ spaces, reason, actorId }` | accounts | `Bearer DRIVE_KEY_ACCOUNTS` | `{ stopped: [{ space, folderName }] }` once each is stopped (at most 100 spaces); `400`; `401`; `503` when an object is out of reach |
 
 ### Calls out
 
 - **Index** (`INDEX` binding, base `https://index/api/index`, else `INDEX_URL`): `Bearer INDEX_KEY_DRIVE`,
-  `X-Index-App: drive`, `X-Index-Person: <id>`; items, folders, trash, get, update, delete, restore, folder routes;
-  and `GET|PUT|DELETE /app/people/:id/drive` for the `drive_mirrored` flag, whose `GET` answers
-  `{ mirrored, included }` (`included`: whether My Work's plan has the sync, null when unknown).
+  `X-Index-App: drive`, `X-Index-Person: <who connected it>` and `X-Index-Drive-Team: <space>`; items, folders and trash,
+  read only. `GET|PUT|PATCH|DELETE /app/teams/:id/drive` for the space's flag, its audit rows, who runs it and its plan;
+  `GET /app/drive/spaces?ids=` for which spaces have one.
 - **Apps** (`APP_ORIGIN_<APP>`, `Bearer DRIVE_KEY_<APP>`, 20 s): `GET /api/internal/items/:id/export?format=file`
   (`200` with an `ETag` version, `404` skipped), `?format=svg` (thumbnail), `POST /api/internal/items/import` (`201
 { id }`, `400`, `413`).
-- **Google** (10 s per call): OAuth code exchange, refresh, revoke, the account id; Drive files, changes, watch, stop.
+- **Google** (10 s per call): OAuth code exchange, refresh, revoke, the account id; Drive files, changes, and stop (an
+  old channel's).
 
 ## Data and persistence
 
 The object's SQLite (`new_sqlite_classes = ["DriveMirror"]`, migration `v1`), made on first write; reads check
 `sqlite_master` first, so a signal for someone not connected writes nothing.
 
-| Table                    | Key              | Columns                                                                                                                                                                                                                                                                                                                                                                                                                                                                        |
-| ------------------------ | ---------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `drive_connection`       | `id = 1` (CHECK) | `person_id`, `sealed_refresh`, `google_account`, `connected_at`, `status`, `root_id`, `root_name`, `page_token`, `pending_sealed`, `pending_account`, `pending_until`, `channel_id`, `channel_resource`, `channel_expires_at`, `channel_failed_at`, `backoff_level` (0), `backoff_error_at`, `last_pass_at`, `last_synced_at`, `syncing` (0), `progress_done`, `progress_total`, `flush_next` (0), `picker_window_start`, `picker_count` (0), `paused_reason` (`plan` \| null) |
-| `drive_items`            | `(kind, id)`     | `app`, `drive_file_id` UNIQUE, `name`, `parent_id`, `trashed`, `md5`, `head_revision_id`, `local_name`, `mirrored_updated_at`, `content_written_at`, `notice`, `notice_parent_id`, `seen_updated_at`                                                                                                                                                                                                                                                                           |
-| `drive_failures`         | `id`             | `at`                                                                                                                                                                                                                                                                                                                                                                                                                                                                           |
-| `drive_picture`          | `id`             | `app`, `name`, `folder_id`, `updated_at`, `created_at`, `trashed_at` (null: live): the last picture read                                                                                                                                                                                                                                                                                                                                                                       |
-| `drive_picture_state`    | `id = 1` (CHECK) | `read_at`, `full_at` (0: stale, the next read is whole)                                                                                                                                                                                                                                                                                                                                                                                                                        |
-| `drive_picture_read`     | `id = 1` (CHECK) | `started_at`, `items_cursor`, `items_done`, `folders_cursor`, `folders_done`, `trash_cursor`, `trash_done`: a whole read in progress (none: none)                                                                                                                                                                                                                                                                                                                              |
-| `drive_picture_next`     | `list`, `id`     | `row` (the row as JSON): the pages a whole read in progress has read so far, by list (`items`, `folders`, `trash`)                                                                                                                                                                                                                                                                                                                                                             |
-| `drive_picture_rechecks` | `id`             | `at` (when the signal came): an item the index's signal named, moved or deleted for good, which the next read takes in on its own (at most 11 rows)                                                                                                                                                                                                                                                                                                                            |
-| `drive_team`             | `id = 1` (CHECK) | `team_id`, `connected_by`, `connected_by_name`, `folder_name`, `paused_reason` (`admin_left` \| `revoked` \| `plan` \| null): a team's mirror only                                                                                                                                                                                                                                                                                                                             |
+| Table                    | Key              | Columns                                                                                                                                                                                                                                                                          |
+| ------------------------ | ---------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `drive_connection`       | `id = 1` (CHECK) | `person_id` (the space's key), `sealed_refresh`, `google_account`, `connected_at`, `status`, `root_id`, `root_name`, `page_token`, `backoff_level` (0), `backoff_error_at`, `last_pass_at`, `last_synced_at`, `syncing` (0), `progress_done`, `progress_total`, `flush_next` (0) |
+| `drive_items`            | `(kind, id)`     | `app`, `drive_file_id` UNIQUE, `name`, `parent_id`, `trashed`, `md5`, `head_revision_id`, `local_name`, `mirrored_updated_at`, `content_written_at`, `seen_updated_at`                                                                                                           |
+| `drive_failures`         | `id`             | `at`                                                                                                                                                                                                                                                                             |
+| `drive_picture`          | `id`             | `app`, `name`, `folder_id`, `updated_at`, `created_at`, `trashed_at` (null: live): the last picture read                                                                                                                                                                         |
+| `drive_picture_state`    | `id = 1` (CHECK) | `read_at`, `full_at` (0: stale, the next read is whole)                                                                                                                                                                                                                          |
+| `drive_picture_read`     | `id = 1` (CHECK) | `started_at`, `items_cursor`, `items_done`, `folders_cursor`, `folders_done`, `trash_cursor`, `trash_done`: a whole read in progress (none: none)                                                                                                                                |
+| `drive_picture_next`     | `list`, `id`     | `row` (the row as JSON): the pages a whole read in progress has read so far, by list (`items`, `folders`, `trash`)                                                                                                                                                               |
+| `drive_picture_rechecks` | `id`             | `at` (when the signal came): an item the index's signal named, moved or deleted for good, which the next read takes in on its own (at most 11 rows)                                                                                                                              |
+| `drive_team`             | `id = 1` (CHECK) | `team_id` (the space), `connected_by`, `connected_by_name`, `folder_name`, `paused_reason` (`admin_left` \| `revoked` \| `plan` \| `admin` \| null)                                                                                                                              |
+| `drive_stopped`          | `id = 1` (CHECK) | `reason` (`left` \| `closed`): why the last sync ended, until one is connected                                                                                                                                                                                                   |
 
 `putRow` first deletes any other row naming the same Drive file. The alarm is the object's one alarm. The access token
-lives only in memory. Sealed tokens are `v1.<iv>.<ciphertext>`, AES-GCM under `DRIVE_TOKEN_KEY`, a 12-byte IV, the
-person id as additional data. The consent `state` and the channel token are HMAC-SHA256 under HKDF-derived keys
-(`liveworkspace drive state`, `liveworkspace drive channel`); the state expires in 10 minutes and carries
-`{ sub, redirectUri, returnTo, exp, nonce }`.
+lives only in memory. An object made before the move also has columns no new one is given (`pending_*`, `channel_*`,
+`picker_*`, `paused_reason`, `notice*`), read only by `takeLeftovers` and `earlierPlanPause`. Sealed tokens are `v1.<iv>.<ciphertext>`, AES-GCM under `DRIVE_TOKEN_KEY`, a 12-byte IV, the
+space's key as additional data. The consent `state` is HMAC-SHA256 under an HKDF-derived key
+(`liveworkspace drive state`); the state expires in 10 minutes and carries
+`{ sub, redirectUri, returnTo, team: { teamId, folderName }, exp, nonce }`.
 
-### My Work's plan (`mirror/plan.ts`)
+### One connection a space
 
-- **A pass** calls `personGate` first (`index.personIncluded`, one metered call). `false` writes `paused_reason: plan`
-  (the status kept) and stops with outcome `paused`, before a token, the picture or Drive is touched, checked again at
-  `DRIVE_FALLBACK_CHECK_MS`; `true` after a pause clears it and marks the picture stale, so the pass reads it whole and
-  catches up; `null` keeps a pause and lets a running mirror run.
-- **Routes.** `POST state`, `connect` and `account-switch` refuse `needs_pro` on Free and `plan_unavailable` when the
-  plan can't be learnt; `POST adopt` refuses the same (`plan_unavailable` only while paused), since it writes to Drive.
-  Disconnecting is always allowed.
-- **What Cloud Sync reads.** `personAnswer` adds `included` and `reason: 'plan'`, from the plan now, so a move to Free
-  shows before the next pass; `reason` is null while `status` is `needs_reconnect`.
-
-### A team's mirror (`mirror/team.ts`)
-
-- **The claim.** `connectTeam(rt, code, redirectUri, { by, name, folderName })` first, with no await before it: a
-  `drive_team` row naming another admin, or a live in-memory claim (`Mirror.teamClaim`, `{ by, until }`, until
-  `now + DRIVE_STATE_TTL_MS`) by another admin, is `{ outcome: 'team_already_connected' }`; else the claim is taken,
-  and released in a `finally`. Then the personal `connect` (no switch: another Google account clears the rows and
-  the root, as a confirmed switch does), and `drive_team` written. The same admin connecting again is a reconnect.
-- **A pass** (`runPass`, `rt.team` set): `teamGate` first, `index.teamStanding(teamId, connectedBy)` (one call:
-  `{ admin, included }`): `admin` false pauses (`status: needs_reconnect`, `paused_reason: admin_left`) and stops;
-  null throws (an `error` pass). Then `included` (Pro, drive.md "Pro"): false writes
-  `paused_reason: plan` (the status kept) and stops with outcome `paused`, before a token, the picture or Drive is
-  touched, and `nextPassAt` sets the fallback check (`DRIVE_FALLBACK_CHECK_MS`) from now; true after a `plan` pause
-  clears it and marks the picture stale (`stalePicture`), so the pass reads it whole and catches up; null keeps a
-  `plan` pause paused and lets a running mirror run. Signals still keep their items (`addPictureRechecks`) while
-  paused for the plan. Then the root:
-  stored, it is read (`getFile`); trashed or `404` clears the rows and the root. `ensureRoot` looks for
-  `lwTeamRoot = <teamId>` and `lwOrigin = <origin>` owned by the person, else makes the folder (named
-  `drive_team.folder_name`) in My Drive. No channel and no inbound: `readBackTeam` reads the change feed behind the
-  gate and only records Drive's state on each row it names (a removed file drops its row; an edited one is marked
-  unwritten; the folder's name is put back), so `planOutbound` writes liveworkspace's state back over it.
-  `adoptExisting` keeps only files tagged `lwTeam = <teamId>` (a person's keeps only files with no `lwTeam`).
-- **Tags.** `PassState.extraProperties` adds `lwTeam` to every file and folder a team's pass makes.
-- **Pro at the routes.** `teamState`, `teamConnect` and `teamConnection`'s `PATCH` (a rename) refuse
-  `team_needs_pro` when `teamAccess` answers `included: false`; a connect is `team_unavailable` when it is null. `teamConnection` and `teamCheck` pass `included` to
-  `teamSummary`, whose `teamAnswer` adds it and answers `reason: 'plan'` for a connected mirror on Free (its status
-  as it was), or for one still marked `plan` while the tier can't be learnt. A Check now on Free answers the summary
-  and runs no pass.
-- **The index's side.** `handleTeamDriveFlag`'s `GET` adds `included` from `teamDriveIncluded(env, teamId)`
-  (`apps/index/src/drive.ts`): the team's `confirmedEntitlement`'s `driveSync`, `true` with Pro off, `null` when
-  `'unknown'`.
-- **The card.** `team-drive-copy.ts` adds the `pro` phase (`included: false`, not connected: the outline badge, the
-  sentence and Upgrade to Pro, no form) and `paused` for `reason: 'plan'` (Upgrade to Pro and Disconnect);
-  `TeamDriveCard.tsx` opens the upgrade dialog with `useUpgrade().openUpgrade({ owner: 't:<id>' })`.
-- **Paused by Google.** `TokenSource.needsReconnect` also writes `paused_reason: revoked` when a `drive_team` row is
-  there.
-- **Disconnect** for a team: no revoke at Google; the index's team flag cleared with `actorId` and the folder's
-  name (the audit row).
+- **The claim.** `connect` first, with no await before it: a `drive_team` row naming another admin, or a live in-memory
+  claim (`{ by, until }`, until `now + DRIVE_STATE_TTL_MS`) by another, is `team_already_connected`; else the claim is
+  taken, and released in a `finally`.
+- **Tags.** `PassState.extraProperties` adds `lwTeam` to every file and folder a pass makes.
+- **Pro at the routes.** `state`, `connect` and a rename refuse `team_needs_pro` when the index answers
+  `included: false`; a connect is `team_unavailable` when it is null. A Check now on Free answers the connection and runs
+  no pass. Pausing and disconnecting are always allowed.
+- **Which reason shows** (`pauseReason`): needing a reconnect first, then an admin's pause, then the plan's, read from the
+  tier now.
+- **The index's side.** `driveIncluded(env)` (`apps/index/src/drive.ts`): the `confirmedEntitlement`'s `driveSync` of the
+  space's payer (`p:<owner>` for a My Work, else `t:<id>`), `true` with Pro off, `null` when `'unknown'`.
 
 ## Errors and edge cases
 
 | Case                                       | Behaviour                                                                                   |
 | ------------------------------------------ | ------------------------------------------------------------------------------------------- |
 | `DRIVE_TOKEN_KEY` set but not 32 bytes     | not configured; `drive: key-invalid` once per isolate                                       |
-| A row naming another person                | refused, `person-mismatch`                                                                  |
+| A key naming another space                 | refused, `space-mismatch`                                                                   |
 | The index list longer than 100 pages       | the pass throws; nothing binned                                                             |
 | Page token rejected                        | restart from now and adopt                                                                  |
 | Root deleted in Drive                      | rows cleared; a new root next batch                                                         |
 | A file deleted in Drive the mirror updates | re-created where it belongs                                                                 |
-| A folder move making a cycle               | refused by the index; Drive put back                                                        |
 | Item moved into a team or purged           | its file to Drive's bin, row kept (the index can't tell which)                              |
-| A push with a bad token                    | `200`, logged `push-refused`                                                                |
 | A pass past 800 subrequests                | stops cleanly, continues in 1 s; after 3 with no progress, in the write interval            |
 | Index flag write fails                     | logged; the fallback check covers it                                                        |
 | The mirror's Durable Object out of reach   | `503 storage_unavailable`, never `502 google_failed`; logged `[durable-object] unavailable` |
 | Anything else a route throws               | `500 internal_error`, logged `api error route=<route words>`                                |
-| A switch never answered                    | revoked on the next alarm past 30 min                                                       |
+| Leaving while a pass writes                | the request in flight is waited for, no other starts, then the answer                       |
+| Accounts can't reach the service           | `503 drive_unavailable`: the person is kept in, the account kept open                       |
+| The index can't say who runs a space       | the pass fails before any write and tries again                                             |
 
 ## Security and trust
 
-- Only account tokens reach a mirror (`claims.kind === 'account'`); push maps to a person by a signed token, never a
-  lookup; service calls carry their own keys, compared in constant time.
+- Only account tokens reach a mirror (`claims.kind === 'account'`); each space's route asks
+  the index who runs it now; service calls carry their own keys, compared in constant time.
 - A root counts only when the person owns it (anyone can tag and share a folder). `returnTo` must be liveworkspace's
   or an app's origin in this environment, http(s), no userinfo, at most 2,048 characters.
-- Refresh tokens are sealed at rest and bound to the person; consent always asks (`prompt=consent`), so a refresh
-  token comes back; every grant left behind is revoked.
+- Refresh tokens are sealed at rest and bound to the space; consent always asks (`prompt=consent`), so a refresh
+  token comes back. A grant is revoked only when its account closes: the same Google account may carry another space's sync.
 - Logs carry ids and error kinds (name, status, reason, kind), never names, addresses or messages.
 
 ## Performance and limits
 
 Per invocation: 800 subrequests (`DRIVE_PASS_SUBREQUEST_BUDGET`), counted before each request; `cpu_ms = 120000`. Per
-pass: 40 writes, 200 inbound changes with an effect. Thumbnails: 440 px long side, at most 2,000,000 bytes, resvg
-loaded on first use. Uploads over 5 MiB go resumable. Picker tokens: 10 a minute per person.
+pass: 40 writes. Thumbnails: 440 px long side, at most 2,000,000 bytes, resvg
+loaded on first use. Uploads over 5 MiB go resumable. Marks: at most 20 spaces a read.
 
 ## Observability
 
-Every line is `drive: <step>` with ids. `driveLog`: `route <name>`, `connect`, `account-switch`, `disconnect`,
-`revoke`, `check`, `root-found`, `root-created`, `channel-open`, `channel-stopped`, `pass`, `budget-spent`,
-`inbound`, `inbound-batch`, `inbound-ignored`, `inbound-foreign-copy`, `inbound-forget`, `adopted`,
-`adopt-existing`, `adopt-folder`, `outbound`, `recreated`, `deferred`, `export-missing`, `open-with`,
-`open-with-imported`, `account-deleted`. `driveWarn`: `key-invalid`, `person-mismatch`, `connect exchange-failed`,
-`flag-failed`, `token unreadable`, `token invalid_grant`, `revoke-skipped token_unreadable`, `channel-failed`,
-`channel-stop-failed`, `root-missing`, `backoff`, `pass-failed`, `pass-stalled`, `alarm-failed`, `page-token-rejected`,
-`inbound-cycle`, `inbound-missing`, `adopt-ambiguous`, `adopt-failed`, `outbound-failed`, `thumbnail-failed`,
-`import-refused`, `import-download-failed`, `push-refused`, `push-signal-failed`, `<route>-failed`.
+Every line is `drive: <step>` with ids. `driveLog`: `route <name>`, `connect`, `disconnect`, `stopped`, `leaving`,
+`paused`, `resumed`, `plan-paused`, `plan-resumed`, `moved-to-space` (space, items, root), `channel-stopped`, `revoke`,
+`check`, `rename`, `root-found`, `root-created`, `pass`, `budget-spent`, `read-back`, `adopt-existing`, `outbound`,
+`recreated`, `deferred`, `export-missing`, `open-with`, `open-with-imported`. `driveWarn`: `key-invalid`,
+`space-mismatch`, `connect exchange-failed`, `flag-failed`, `admin-left`, `move token-unreadable`, `move-failed`,
+`token unreadable`, `token invalid_grant`, `revoke-skipped token_unreadable`, `channel-stop-failed`, `root-missing`,
+`rename-failed`, `backoff`, `pass-failed`, `pass-stalled`, `alarm-failed`, `page-token-rejected`, `adopt-ambiguous`,
+`outbound-failed`, `thumbnail-failed`, `import-refused`, `import-download-failed`, `<route>-failed`.
 
 ## Testing
 
-| Test                                                                            | Pins                                                                                                                                                                                                                                                                           |
-| ------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `apps/drive/src/routes.test.ts` (21)                                            | config off and on; who may call; connecting through the routes; Google's push; open and import; the index's and accounts' calls                                                                                                                                                |
-| `apps/drive/src/mirror/mirror.test.ts` (20)                                     | connecting; another Google account; disconnecting; Check now; the Picker's token; marks; adopting a folder; Open with                                                                                                                                                          |
-| `apps/drive/src/mirror/pass.test.ts` (23)                                       | the first mirror; the root; outbound; inbound; cadence                                                                                                                                                                                                                         |
-| `apps/drive/src/mirror/budget.test.ts` (8)                                      | a burst of Drive-side changes stays in budget; the meter; a pass that makes no progress slows to the write interval                                                                                                                                                            |
-| `apps/drive/src/mirror/picture.test.ts` (20)                                    | the kept picture: what changed between whole reads, the items a signal names (moves, moves into and out of a team, deletes for good) on the next pass, a burst of moves in one pass, whole reads over several passes                                                           |
-| `apps/drive/src/consent.test.ts` (3)                                            | `safeReturnTo`; the channel token                                                                                                                                                                                                                                              |
-| `apps/drive/src/mirror/team.test.ts`                                            | a team's mirror: the one-connection rule (two admins at once), the folder, one way, the connecting admin leaving or revoking, disconnect and rename; Pro: paused on Free with nothing written or binned, resumed and caught up on re-upgrade, an unknown tier changing nothing |
-| `apps/drive/src/routes.test.ts`                                                 | "a team's routes": by role (an organisation's admin, an admin, a member, a guest), the state's team, the audit calls                                                                                                                                                           |
-| `packages/drive/src/plan/plan-inbound.test.ts` (53)                             | items, folders, unrecorded files, adoption, change order                                                                                                                                                                                                                       |
-| `packages/drive/src/plan/plan-outbound.test.ts` (31)                            | first mirror, folders, items, contents and the write interval, items leaving, order                                                                                                                                                                                            |
-| `packages/drive/src/plan/snapshot.test.ts` (6)                                  | the snapshot                                                                                                                                                                                                                                                                   |
-| `packages/drive/src/server/*.test.ts` (59)                                      | sealing, state, the Drive client and channels, OAuth calls and their timeout                                                                                                                                                                                                   |
-| `packages/drive/src/{backoff,base64,client,constants,formats}.test.ts` (44)     | back-off, base64, the browser client, the cadence, formats and names                                                                                                                                                                                                           |
-| `apps/site/lib/drive/progress.test.ts`, `apps/site/components/drive/*.test.tsx` | each wait screen's steps, their states, slow after 8 s, the way back, every answer's screen                                                                                                                                                                                    |
+| Test                                                                            | Pins                                                                                                                                                                                                       |
+| ------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `apps/drive/src/routes.test.ts`                                                 | config off and on; every route by role (admin, member, someone out, a guest); connecting through the routes; pause; marks over several spaces; open and import; the index's and accounts' calls            |
+| `apps/drive/src/mirror/move.test.ts`                                            | the move: same folder, same files, nothing uploaded or binned; done twice, cut short, called at once; its pauses; an unreadable token; what two-way sync left; undone                                      |
+| `apps/drive/src/mirror/leaving.test.ts`                                         | nothing reaches a leaver's Drive after the answer: a pass half way, a request in flight, a queued alarm, a connect in flight; a member or a stranger leaving changes nothing; another admin connects after |
+| `apps/drive/src/mirror/mirror.test.ts`                                          | connecting, reconnecting, disconnecting, Check now, marks, Open with                                                                                                                                       |
+| `apps/drive/src/mirror/team.test.ts`                                            | the one-connection rule, the folder, one way, the gate, pausing, Pro, rename                                                                                                                               |
+| `apps/drive/src/mirror/{pass,budget,picture}.test.ts`                           | the first copy; outbound; cadence; the meter; stalls; the kept picture and whole reads over several passes                                                                                                 |
+| `apps/drive/src/{consent,http,index-api,livehuddle}.test.ts`                    | `safeReturnTo`; the answers; the index's client; a Space's file                                                                                                                                            |
+| `apps/index/src/drive.test.ts`                                                  | the service's reach in a space, the flags, who runs it, the change signal and the items it names                                                                                                           |
+| `apps/accounts/src/leaving.test.ts`                                             | the order (stopped, then out), a refusal keeping them in, each way of leaving, the emails                                                                                                                  |
+| `packages/drive/src/**/*.test.ts`                                               | the planners, sealing, state, the Drive and OAuth clients, back-off, the browser client, the cadence, formats and names                                                                                    |
+| `packages/explorer/src/drive/*.test.ts*`, `teams/page/team-drive-card.test.tsx` | the marks, the icon, the pill and the card, by role and state                                                                                                                                              |
+| `apps/site/lib/drive/*.test.ts`, `apps/site/components/drive/*.test.tsx`        | each wait screen's steps, slow after 8 s, the way back, every answer's screen                                                                                                                              |
 
 ## Constants and configuration
 
-| Constant                                       | Value            | Used by                                |
-| ---------------------------------------------- | ---------------- | -------------------------------------- |
-| `DRIVE_STATE_TTL_MS`                           | 10 min           | consent `state`                        |
-| `DRIVE_ACCOUNT_SWITCH_TTL_MS`                  | 30 min           | a pending switch                       |
-| `DRIVE_PASS_DEBOUNCE_MS`                       | 30 s             | `signal`                               |
-| `DRIVE_ITEM_MIN_WRITE_INTERVAL_MS` / `_MAX_MS` | 5 min / 30 min   | content writes                         |
-| `DRIVE_FALLBACK_CHECK_MS`                      | 30 min           | no live channel; channel retry         |
-| `DRIVE_FALLBACK_CHECK_WATCHED_MS`              | 6 h              | a live channel                         |
-| `DRIVE_FALLBACK_CHECK_MAX_MS`                  | 6 h              | back-off ceiling                       |
-| `DRIVE_CHECK_MIN_GAP_MS`                       | 30 s             | `check`; a failed alarm's retry        |
-| `DRIVE_PASS_MAX_WRITES`                        | 40               | outbound batch                         |
-| `DRIVE_PASS_CONTINUE_MS`                       | 1 s              | the next batch                         |
-| `DRIVE_PASS_STALLS_MAX`                        | 3                | stalled passes before slowing          |
-| `DRIVE_PASS_MAX_INBOUND`                       | 200              | inbound batch                          |
-| `DRIVE_PASS_SUBREQUEST_BUDGET`                 | 800              | `SubrequestMeter`                      |
-| `DRIVE_CHANGES_PAGE_SIZE`                      | 1000             | `listChanges`                          |
-| `DRIVE_BACKOFF_CALM_MS` / `_MAX_LEVEL`         | 1 h / 5          | back-off                               |
-| `DRIVE_TOKEN_RENEW_BEFORE_MS`                  | 1 min            | `TokenSource`                          |
-| `DRIVE_SLOW_STEP_MS`                           | 8 s              | a wait screen's slow line              |
-| `DRIVE_CHANNEL_TTL_MS` / `_RENEW_BEFORE_MS`    | 7 d / 24 h       | the push channel                       |
-| `DRIVE_MULTIPART_MAX_BYTES`                    | 5 MiB            | uploads                                |
-| `DRIVE_IMPORT_MAX_BYTES`                       | 32 MiB           | import                                 |
-| `DRIVE_THUMBNAIL_PX` / `_MAX_BYTES`            | 440 / 2,000,000  | thumbnails                             |
-| `DRIVE_PICKER_TOKENS_PER_MINUTE`               | 10               | `pickerToken`                          |
-| `GOOGLE_CALL_TIMEOUT_MS`                       | 10 s             | Google calls                           |
-| `DRIVE_LIST_PAGES_MAX`                         | 100              | `everyPage`                            |
-| `drivePicturePagesPerPass` (`picture.ts`)      | budget / 4 (200) | pages of a whole read in one pass      |
-| `DRIVE_PICTURE_FULL_MS` (`picture.ts`)         | 10 min           | the longest between whole reads        |
-| `DRIVE_PICTURE_SLACK_MS` (`picture.ts`)        | 5 min            | a read of what changed looks back      |
-| `DRIVE_PICTURE_RECHECKS_MAX` (`picture.ts`)    | 10               | items out of the Trash read one by one |
-| `DRIVE_NAME_MAX` / `LOCAL_NAME_MAX`            | 1024 / 200       | names                                  |
-| `DOOR_TIMEOUT_MS` (`app-doors.ts`)             | 20 s             | the apps' doors                        |
-| `MAX_BODY_BYTES` (`http.ts`)                   | 16 KiB           | `readObject`                           |
-| `OUTBOUND_OP_COST` / `INBOUND_CHANGE_COST`     | 6 / 4            | the meter's headroom                   |
-| `TOKEN_MAX` (`channel-token.ts`)               | 256              | channel tokens                         |
-| `RETURN_MAX` (`consent.ts`)                    | 2048             | `returnTo`                             |
+| Constant                                              | Value            | Used by                                |
+| ----------------------------------------------------- | ---------------- | -------------------------------------- |
+| `DRIVE_STATE_TTL_MS`                                  | 10 min           | consent `state`                        |
+| `DRIVE_PASS_DEBOUNCE_MS`                              | 30 s             | `signal`                               |
+| `DRIVE_ITEM_MIN_WRITE_INTERVAL_MS` / `_MAX_MS`        | 5 min / 30 min   | content writes                         |
+| `DRIVE_FALLBACK_CHECK_MS`                             | 30 min           | the longest between passes             |
+| `DRIVE_MARKS_SPACES_MAX`                              | 20               | `marks`, `open`, `import`              |
+| `LEAVING_SPACES_MAX` (`app-routes.ts`)                | 100              | one `leaving` call                     |
+| `TIMEOUT_MS` / `TRIES` (accounts' `drive-leaving.ts`) | 20 s / 2         | the call before someone leaves         |
+| `DRIVE_FALLBACK_CHECK_MAX_MS`                         | 6 h              | back-off ceiling                       |
+| `DRIVE_CHECK_MIN_GAP_MS`                              | 30 s             | `check`; a failed alarm's retry        |
+| `DRIVE_PASS_MAX_WRITES`                               | 40               | outbound batch                         |
+| `DRIVE_PASS_CONTINUE_MS`                              | 1 s              | the next batch                         |
+| `DRIVE_PASS_STALLS_MAX`                               | 3                | stalled passes before slowing          |
+| `DRIVE_PASS_SUBREQUEST_BUDGET`                        | 800              | `SubrequestMeter`                      |
+| `DRIVE_CHANGES_PAGE_SIZE`                             | 1000             | `listChanges`                          |
+| `DRIVE_BACKOFF_CALM_MS` / `_MAX_LEVEL`                | 1 h / 5          | back-off                               |
+| `DRIVE_TOKEN_RENEW_BEFORE_MS`                         | 1 min            | `TokenSource`                          |
+| `DRIVE_SLOW_STEP_MS`                                  | 8 s              | a wait screen's slow line              |
+| `DRIVE_MULTIPART_MAX_BYTES`                           | 5 MiB            | uploads                                |
+| `DRIVE_IMPORT_MAX_BYTES`                              | 32 MiB           | import                                 |
+| `DRIVE_THUMBNAIL_PX` / `_MAX_BYTES`                   | 440 / 2,000,000  | thumbnails                             |
+| `GOOGLE_CALL_TIMEOUT_MS`                              | 10 s             | Google calls                           |
+| `DRIVE_LIST_PAGES_MAX`                                | 100              | `everyPage`                            |
+| `drivePicturePagesPerPass` (`picture.ts`)             | budget / 4 (200) | pages of a whole read in one pass      |
+| `DRIVE_PICTURE_FULL_MS` (`picture.ts`)                | 10 min           | the longest between whole reads        |
+| `DRIVE_PICTURE_SLACK_MS` (`picture.ts`)               | 5 min            | a read of what changed looks back      |
+| `DRIVE_PICTURE_RECHECKS_MAX` (`picture.ts`)           | 10               | items out of the Trash read one by one |
+| `DRIVE_NAME_MAX` / `LOCAL_NAME_MAX`                   | 1024 / 200       | names                                  |
+| `DOOR_TIMEOUT_MS` (`app-doors.ts`)                    | 20 s             | the apps' doors                        |
+| `MAX_BODY_BYTES` (`http.ts`)                          | 16 KiB           | `readObject`                           |
+| `OUTBOUND_OP_COST`                                    | 6                | the meter's headroom                   |
+| `RETURN_MAX` (`consent.ts`)                           | 2048             | `returnTo`                             |
 
 | Setting            | Production                                                                                                                                                | Staging                                |
 | ------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------- |

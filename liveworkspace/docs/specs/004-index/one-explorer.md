@@ -1277,8 +1277,8 @@ between them, the same on every space and in every app's Explorer:
   through its Delete with its Undo, a folder through Delete Folder, an offline item deleted for good after asking).
 - **The header**: a team's is the team's ([A team's page](#a-teams-page)). My Work's is its sky disc, **My Work**
   with the Pro badge while the person has Pro and a "Free Plan" pill while they are on Free (owner, 2026-12-12), beside it a
-  "Sync Enabled" pill with Google Drive's logo while their Google Drive is connected, which opens Settings › Cloud Sync
-  ([drive.md](../005-drive/drive.md#my-works-sync-enabled-pill), Work Tracker 1782), and one line, "Your personal space, unless you share a pass to open a file". Offline's is its teal
+  "Sync Enabled" pill with Google Drive's logo while My Work has a Google Drive sync, as every space's header has
+  ([drive.md](../005-drive/drive.md#a-spaces-sync-enabled-pill), Work Tracker 1782), and one line, "Your personal space, unless you share a pass to open a file". Offline's is its teal
   disc, **Offline** and "Kept in this browser only". Inside a folder the head and tabs stay, Files lit
   ([below](#a-folder-keeps-its-spaces-head)).
 - **The toolbar**: under the tabs, one row: the lens's chips (Made by AI, Edited, People, ...) on the left and the
@@ -2427,9 +2427,9 @@ The journeys, one way each:
    - **Invite Link** (admins, a side card): On or Off; on, the link, Copy, **Make a New Link** (the old one stops
      working) and **Turn Off**, and the day it ends; off, **Turn On Link**. It lasts 7 days. The header's **Copy
      Link** copies it, or opens Invite by Link while it is off.
-   - **Google Drive** (admins, a side card under Invite Link, and **Google Drive Sync** in the ⋯ menu): the team's one
-     Drive mirror, connected, shown and disconnected by any admin
-     ([drive.md "The team's card"](../005-drive/drive.md#the-teams-card)). Members see neither.
+   - **Google Drive** (a side card under Invite Link, and for admins **Google Drive Sync** in the ⋯ menu): the space's one
+     sync, connected, paused and disconnected by any admin; members see that it is on and whose Drive it copies to
+     ([drive.md "The space's card"](../005-drive/drive.md#the-spaces-card)). My Work's People has the same card.
    - **Roles and removal** (admins): each member row's role select (on a phone, the role is a pill and its change
      is in the row's ⋯ menu, with Remove Member), each confirmed in words that say which. The only admin's own row
      is pinned (no select, no menu), marked "Only admin".
@@ -2724,7 +2724,7 @@ publishing or a Plan's cross-item caches); everything the Explorer needs is gone
 
 ### 7. Google Drive
 
-The Drive mirror covers every app, not just livediagram. It moves to liveworkspace: liveworkspace
+Google Drive sync covers every app, not just livediagram. It moves to liveworkspace: liveworkspace
 walks the index, asks each item's app for an export of its content, and keeps Drive in step.
 
 ## Order it was built in

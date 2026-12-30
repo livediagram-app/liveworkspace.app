@@ -21,7 +21,7 @@ made once, a person's work and identity follow them from app to app, and an app 
 | --------- | ----------------------------------------------------------------------------------------------- | ---------------------------------------------- |
 | Accounts  | Sign-in by email code or Google, sessions, guests, teams, API tokens, settings, profiles, email | [003-accounts](../003-accounts/README.md)      |
 | Index     | Where every item is and who can reach it: folders, sharing, the Inbox, History, Trash           | [004-index](../004-index/README.md)            |
-| Drive     | Each person's items mirrored to their Google Drive                                              | [005-drive](../005-drive/README.md)            |
+| Drive     | A space's items copied to one admin's Google Drive                                              | [005-drive](../005-drive/README.md)            |
 | Export    | Download Your Data: everything a person or team owns, as one zip                                | [003-accounts](../003-accounts/data-export.md) |
 | Media     | Every app's uploaded images, and every item's previews, live images and share cards             | [006-media](../006-media/README.md)            |
 | Community | Every app's public Community listings                                                           | [007-community](../007-community/README.md)    |
@@ -56,8 +56,8 @@ It never keeps its own copy of a platform record (no teams mirror, no folders ta
 ## Out of scope
 
 - Content. The platform never stores or searches an item's content; that stays in the item's Durable Object in its
-  app. Two services pass it through for a short time and keep no copy of their own: the Drive mirror, writing it to
-  the person's Google Drive ([drive.md](../005-drive/drive.md)), and Download Your Data, which keeps the zip it builds
+  app. Two services pass it through for a short time and keep no copy of their own: Google Drive sync, writing it
+  to the Google Drive of the admin who connected it ([drive.md](../005-drive/drive.md)), and Download Your Data, which keeps the zip it builds
   in R2 only until its link lapses, 3 days at most ([data-export.md](../003-accounts/data-export.md#privacy)).
 - Card handling. Every app is free to use and MIT-licensed. Pro, the subscription that raises limits, is the
   platform's ([subscription.md](../019-subscription/subscription.md)), off by default, and its payments are a
