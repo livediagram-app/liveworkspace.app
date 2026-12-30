@@ -21,7 +21,10 @@ const ADA: Actor = { id: 'user_ada', email: 'ada@example.com', name: 'Ada' };
 const BEA: Actor = { id: 'user_bea', email: 'bea@example.com', name: 'Bea' };
 const CY: Actor = { id: 'user_cy', email: 'cy@example.com', name: 'Cy' };
 
-type Asked = { person: string; body: { spaces: string[]; reason: string; actorId: string } };
+type Asked = {
+  person: string;
+  body: { spaces: string[]; reason: string; actorId: string; leaving: string };
+};
 
 let db: D1Database;
 let sql: ReturnType<typeof testD1>['sql'];
@@ -107,7 +110,10 @@ describe('a member who leaves or is removed', () => {
     expect(during).toEqual([true]);
     expect(await isIn(team, BEA)).toBe(false);
     expect(asked).toEqual([
-      { person: BEA.id, body: { spaces: [team], reason: 'left', actorId: ADA.id } },
+      {
+        person: BEA.id,
+        body: { spaces: [team], reason: 'left', actorId: ADA.id, leaving: expect.any(String) },
+      },
     ]);
     // The other admins are told, once they have gone: not the member, and not the one who left.
     expect(mails).toEqual([
@@ -186,6 +192,63 @@ describe('a member who leaves or is removed', () => {
   });
 });
 
+// The service stops a sync once, and names it again to whoever asks for the same leaving (drive.md "When it stops").
+describe('a stop whose answer was lost', () => {
+  let stoppedBy: Map<string, string>;
+  // Answers to lose before one gets through.
+  let lost: number;
+
+  beforeEach(() => {
+    stoppedBy = new Map();
+    lost = 0;
+    answer = (spaces) => {
+      const { leaving } = asked.at(-1)!.body;
+      for (const space of spaces) if (theirs.delete(space)) stoppedBy.set(space, leaving);
+      const stopped = spaces.filter((space) => stoppedBy.get(space) === leaving);
+      if (lost-- > 0) throw new TypeError('network');
+      return Response.json({ stopped: stopped.map((space) => ({ space, folderName: 'F' })) });
+    };
+  });
+
+  it('is asked for again as the same leaving, so the admins are told, once', async () => {
+    const team = await teamWith([BEA, 'admin']);
+    theirs.add(team);
+    lost = 1;
+    expect(await removeMember(db, ADA, team, await memberId(team, BEA), 5, stop())).toMatchObject({
+      ok: true,
+    });
+    expect(asked).toHaveLength(2);
+    expect(mails).toHaveLength(1);
+    // Back in and out again with nothing connected: another leaving, so nobody is told a second time.
+    await join(team, [BEA, 'admin']);
+    await removeMember(db, ADA, team, await memberId(team, BEA), 6, stop());
+    expect(mails).toHaveLength(1);
+  });
+
+  it('tells them when both tries were lost and the removal is made again later', async () => {
+    const team = await teamWith([BEA, 'admin']);
+    theirs.add(team);
+    lost = 2;
+    const id = await memberId(team, BEA);
+    expect(await removeMember(db, ADA, team, id, 5, stop())).toMatchObject({ ok: false });
+    expect(mails).toEqual([]);
+    expect(await removeMember(db, ADA, team, id, 9, stop())).toMatchObject({ ok: true });
+    expect(mails).toHaveLength(1);
+  });
+
+  it('is one leaving for each way out, and says nothing of who', async () => {
+    const leaving = { userId: BEA.id, spaces: ['t'], reason: 'closed', actorId: BEA.id } as const;
+    await driveLeavingStep(env).stop(leaving);
+    await driveLeavingStep(env).stop({ ...leaving, reason: 'left', place: 'row-1' });
+    await driveLeavingStep(env).stop({ ...leaving, reason: 'left', place: 'row-2' });
+    await driveLeavingStep(env).stop(leaving);
+    const ids = asked.map((a) => a.body.leaving);
+    expect(ids[3]).toBe(ids[0]);
+    expect(new Set(ids).size).toBe(3);
+    for (const id of ids) expect(id).toMatch(/^[0-9a-f]{64}$/);
+  });
+});
+
 describe('an organisation’s admin', () => {
   async function organisationWith(...admins: Actor[]) {
     sql.exec(
@@ -210,11 +273,14 @@ describe('an organisation’s admin', () => {
     const remove = () => removeOrganisationAdmin(db, ADA, 'org_1', CY.id, 5, stop());
     expect(await remove()).toMatchObject({ ok: false, error: 'drive_unavailable' });
     expect(role()).toHaveLength(1);
+    const first = asked[0]!.body.leaving;
     asked = [];
     answer = (spaces) => Response.json({ stopped: spaces.map((space) => ({ space })) });
     expect(await remove()).toMatchObject({ ok: true });
     expect(role()).toHaveLength(0);
     expect(asked.map((a) => a.body.spaces)).toEqual([[outside]]);
+    // The same leaving, asked for again.
+    expect(asked[0]!.body.leaving).toBe(first);
     expect(asked.flatMap((a) => a.body.spaces)).not.toContain(inside);
     expect(mails.map((m) => m.to)).toEqual([ADA.email]);
   });

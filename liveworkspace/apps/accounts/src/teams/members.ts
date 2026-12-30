@@ -375,6 +375,7 @@ export async function removeMember(
       spaces: target.status === 'joined' && target.userId ? [teamId] : [],
       reason: 'left',
       actorId: actor.id,
+      place: memberId,
     }));
   if (target.status === 'joined' && target.role === 'admin') {
     const joined = await db

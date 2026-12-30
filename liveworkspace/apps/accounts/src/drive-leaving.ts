@@ -1,7 +1,8 @@
 // A person's Google Drive sync stops before they leave (liveworkspace/docs/specs/005-drive/drive.md "When it stops"):
 // `POST /app/people/<id>/leaving` on the Drive service, with `DRIVE_KEY_ACCOUNTS` through the DRIVE service binding. Its
 // answer means that nothing more reaches their Drive, the files already there left where they are. It names the spaces
-// whose sync ended, and each one's other admins are emailed once the person has gone.
+// whose sync ended, and each one's other admins are emailed once the person has gone. A stop whose answer was lost is asked
+// for again by the same `leaving` id, and is named again, so the emails still go out.
 import { sendDriveStoppedEmails } from './email.ts';
 import type { Env } from './env.ts';
 import type { Leaving, LeavingStep } from './teams/leaving.ts';
@@ -23,10 +24,11 @@ export const driveLeavingStep = (env: Env): LeavingStep => ({
   async stop(leaving) {
     const key = env.DRIVE_KEY_ACCOUNTS?.trim();
     if (!env.DRIVE || !key) return null;
+    const id = await leavingId(leaving);
     const stopped: Stopped[] = [];
     for (let i = 0; i < leaving.spaces.length; i += SPACES_PER_CALL) {
       const spaces = leaving.spaces.slice(i, i + SPACES_PER_CALL);
-      const answer = await stopIn(env.DRIVE, key, { ...leaving, spaces });
+      const answer = await stopIn(env.DRIVE, key, { ...leaving, spaces }, id);
       if (!answer) return 'failed';
       stopped.push(...answer);
     }
@@ -37,14 +39,27 @@ export const driveLeavingStep = (env: Env): LeavingStep => ({
   },
 });
 
-async function stopIn(drive: Fetcher, key: string, leaving: Leaving): Promise<Stopped[] | null> {
+// The same for the same leaving however often it is tried, another for the next one, and nothing of who in it: the service
+// keeps it once they have gone.
+async function leavingId({ userId, reason, place }: Leaving): Promise<string> {
+  const bytes = new TextEncoder().encode(JSON.stringify([userId, reason, place ?? null]));
+  const digest = new Uint8Array(await crypto.subtle.digest('SHA-256', bytes));
+  return [...digest].map((byte) => byte.toString(16).padStart(2, '0')).join('');
+}
+
+async function stopIn(
+  drive: Fetcher,
+  key: string,
+  leaving: Leaving,
+  id: string,
+): Promise<Stopped[] | null> {
   const { userId, spaces, reason, actorId } = leaving;
   for (let attempt = 1; attempt <= TRIES; attempt++) {
     try {
       const response = await drive.fetch(`${PEOPLE_URL}${encodeURIComponent(userId)}/leaving`, {
         method: 'POST',
         headers: { authorization: `Bearer ${key}`, 'content-type': 'application/json' },
-        body: JSON.stringify({ spaces, reason, actorId }),
+        body: JSON.stringify({ spaces, reason, actorId, leaving: id }),
         signal: AbortSignal.timeout(TIMEOUT_MS),
       });
       const body = (await response.json().catch(() => null)) as {

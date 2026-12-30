@@ -18,12 +18,14 @@ import type { Env } from '../env.ts';
 import { type Actor, fail, ok, type Result } from './shared.ts';
 
 /** Who is going, from which spaces, and why: they left or were removed (`left`), or their account is closing. `actorId`
- *  is whoever did it, themselves included. */
+ *  is whoever did it, themselves included. `place` names the place they are leaving (their member row, their time as an
+ *  organisation's admin): tried again it is the same one, and back in and out again another; an account closes once. */
 export type Leaving = {
   userId: string;
   spaces: readonly string[];
   reason: 'left' | 'closed';
   actorId: string;
+  place?: string;
 };
 
 /** Run once they have gone; never throws. */
