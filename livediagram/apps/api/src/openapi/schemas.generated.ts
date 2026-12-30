@@ -1505,6 +1505,9 @@ export const COMPONENT_SCHEMAS: ComponentSchemas = {
       "emailEnabled": {
         "type": "boolean"
       },
+      "githubEnabled": {
+        "type": "boolean"
+      },
       "liveStatusEnabled": {
         "type": "boolean"
       },
@@ -3179,6 +3182,9 @@ export const COMPONENT_SCHEMAS: ComponentSchemas = {
           "null"
         ]
       },
+      "github": {
+        "$ref": "#/components/schemas/GithubKeepSummary"
+      },
       "id": {
         "type": "string"
       },
@@ -4357,6 +4363,475 @@ export const COMPONENT_SCHEMAS: ComponentSchemas = {
       "run",
       "refs",
       "closed"
+    ],
+    "type": "object"
+  },
+  "GithubAccountResponse": {
+    "additionalProperties": false,
+    "description": "`GET /api/github`.",
+    "properties": {
+      "connections": {
+        "items": {
+          "$ref": "#/components/schemas/GithubConnectionView"
+        },
+        "type": "array"
+      },
+      "login": {
+        "type": [
+          "string",
+          "null"
+        ]
+      }
+    },
+    "required": [
+      "login",
+      "connections"
+    ],
+    "type": "object"
+  },
+  "GithubConnectionView": {
+    "additionalProperties": false,
+    "properties": {
+      "account": {
+        "type": "string"
+      },
+      "connectedAt": {
+        "type": "number"
+      },
+      "installationId": {
+        "type": "number"
+      },
+      "manageUrl": {
+        "type": "string"
+      },
+      "repositories": {
+        "items": {
+          "$ref": "#/components/schemas/GithubRepositoryView"
+        },
+        "type": "array"
+      }
+    },
+    "required": [
+      "installationId",
+      "account",
+      "connectedAt",
+      "manageUrl",
+      "repositories"
+    ],
+    "type": "object"
+  },
+  "GithubFileProblemKind": {
+    "enum": [
+      "not_json",
+      "not_a_diagram",
+      "other_diagram",
+      "file_too_large",
+      "deleted",
+      "duplicate",
+      "too_large"
+    ],
+    "type": "string"
+  },
+  "GithubKeepNotice": {
+    "additionalProperties": false,
+    "properties": {
+      "at": {
+        "type": "number"
+      },
+      "id": {
+        "type": "string"
+      },
+      "kind": {
+        "enum": [
+          "merged",
+          "closed",
+          "idle",
+          "main_changed"
+        ],
+        "type": "string"
+      },
+      "pull": {
+        "type": "number"
+      }
+    },
+    "required": [
+      "id",
+      "kind",
+      "at"
+    ],
+    "type": "object"
+  },
+  "GithubKeepResponse": {
+    "additionalProperties": false,
+    "description": "The answer of every move: where the diagram stands now.",
+    "properties": {
+      "github": {
+        "anyOf": [
+          {
+            "$ref": "#/components/schemas/GithubKeepView"
+          },
+          {
+            "type": "null"
+          }
+        ]
+      }
+    },
+    "required": [
+      "github"
+    ],
+    "type": "object"
+  },
+  "GithubKeepState": {
+    "enum": [
+      "locked",
+      "editing",
+      "review",
+      "clash",
+      "file_problem"
+    ],
+    "type": "string"
+  },
+  "GithubKeepSummary": {
+    "additionalProperties": false,
+    "description": "A diagram's read carries this when it is kept in GitHub, so the editor's first paint and the CLI know.",
+    "properties": {
+      "state": {
+        "$ref": "#/components/schemas/GithubKeepState"
+      }
+    },
+    "required": [
+      "state"
+    ],
+    "type": "object"
+  },
+  "GithubKeepView": {
+    "additionalProperties": false,
+    "properties": {
+      "branch": {
+        "type": "string"
+      },
+      "changes": {
+        "items": {
+          "$ref": "#/components/schemas/GithubTabChange"
+        },
+        "type": "array"
+      },
+      "file": {
+        "additionalProperties": false,
+        "properties": {
+          "path": {
+            "type": "string"
+          },
+          "url": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "path",
+          "url"
+        ],
+        "type": "object"
+      },
+      "holder": {
+        "additionalProperties": false,
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "since": {
+            "type": "number"
+          },
+          "you": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "name",
+          "since",
+          "you"
+        ],
+        "type": "object"
+      },
+      "locking": {
+        "type": "boolean"
+      },
+      "login": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "main": {
+        "additionalProperties": false,
+        "properties": {
+          "ahead": {
+            "type": "boolean"
+          },
+          "at": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "by": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "by",
+          "at",
+          "ahead"
+        ],
+        "type": "object"
+      },
+      "mayUnlock": {
+        "type": "boolean"
+      },
+      "notice": {
+        "$ref": "#/components/schemas/GithubKeepNotice"
+      },
+      "problem": {
+        "additionalProperties": false,
+        "properties": {
+          "at": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "by": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "kind": {
+            "$ref": "#/components/schemas/GithubFileProblemKind"
+          },
+          "line": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "url": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "kind",
+          "line",
+          "by",
+          "at"
+        ],
+        "type": "object"
+      },
+      "pull": {
+        "additionalProperties": false,
+        "properties": {
+          "by": {
+            "type": "string"
+          },
+          "byYou": {
+            "type": "boolean"
+          },
+          "number": {
+            "type": "number"
+          },
+          "openedAt": {
+            "type": "number"
+          },
+          "title": {
+            "type": "string"
+          },
+          "url": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "number",
+          "title",
+          "url",
+          "by",
+          "byYou",
+          "openedAt"
+        ],
+        "type": "object"
+      },
+      "repository": {
+        "additionalProperties": false,
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "private": {
+            "type": "boolean"
+          },
+          "url": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "name",
+          "url",
+          "private"
+        ],
+        "type": "object"
+      },
+      "state": {
+        "$ref": "#/components/schemas/GithubKeepState"
+      },
+      "unchanged": {
+        "type": "boolean"
+      }
+    },
+    "required": [
+      "state",
+      "locking",
+      "mayUnlock",
+      "login"
+    ],
+    "type": "object"
+  },
+  "GithubLinkState": {
+    "enum": [
+      "waiting",
+      "in_charge",
+      "no_link_file",
+      "not_in_charge",
+      "other_host",
+      "unreadable",
+      "too_many_files"
+    ],
+    "type": "string"
+  },
+  "GithubNotKeptReason": {
+    "enum": [
+      "no_access",
+      "no_file",
+      "file_problem",
+      "other_repository",
+      "shared_tab"
+    ],
+    "type": "string"
+  },
+  "GithubRepositoryView": {
+    "additionalProperties": false,
+    "properties": {
+      "branch": {
+        "type": "string"
+      },
+      "diagrams": {
+        "items": {
+          "additionalProperties": false,
+          "properties": {
+            "id": {
+              "type": "string"
+            },
+            "name": {
+              "type": "string"
+            },
+            "pull": {
+              "type": "number"
+            },
+            "reason": {
+              "$ref": "#/components/schemas/GithubNotKeptReason"
+            },
+            "state": {
+              "$ref": "#/components/schemas/GithubKeepState"
+            }
+          },
+          "type": "object"
+        },
+        "type": "array"
+      },
+      "id": {
+        "type": "number"
+      },
+      "link": {
+        "$ref": "#/components/schemas/GithubLinkState"
+      },
+      "linkError": {
+        "type": "string"
+      },
+      "name": {
+        "type": "string"
+      },
+      "private": {
+        "type": "boolean"
+      }
+    },
+    "required": [
+      "id",
+      "name",
+      "private",
+      "branch",
+      "link",
+      "diagrams"
+    ],
+    "type": "object"
+  },
+  "GithubStartResponse": {
+    "additionalProperties": false,
+    "description": "`POST /api/github/connect` and `/sign-in`: where to send the person.",
+    "properties": {
+      "url": {
+        "type": "string"
+      }
+    },
+    "required": [
+      "url"
+    ],
+    "type": "object"
+  },
+  "GithubTabChange": {
+    "additionalProperties": false,
+    "description": "One changed tab, as the panel lists it: the names of at most a few of its changed elements.",
+    "properties": {
+      "added": {
+        "items": {
+          "type": "string"
+        },
+        "type": "array"
+      },
+      "changed": {
+        "items": {
+          "type": "string"
+        },
+        "type": "array"
+      },
+      "kind": {
+        "enum": [
+          "added",
+          "removed",
+          "changed",
+          "renamed"
+        ],
+        "type": "string"
+      },
+      "removed": {
+        "items": {
+          "type": "string"
+        },
+        "type": "array"
+      },
+      "tab": {
+        "type": "string"
+      },
+      "total": {
+        "type": "number"
+      }
+    },
+    "required": [
+      "tab",
+      "kind",
+      "added",
+      "removed",
+      "changed",
+      "total"
     ],
     "type": "object"
   },
@@ -9287,7 +9762,10 @@ export const COMPONENT_SCHEMAS: ComponentSchemas = {
       "Refused",
       "Played",
       "Tested",
-      "Ran"
+      "Ran",
+      "Connected",
+      "Disconnected",
+      "GaveUp"
     ],
     "type": "string"
   },
@@ -9329,6 +9807,7 @@ export const COMPONENT_SCHEMAS: ComponentSchemas = {
       "Explorer",
       "Agent",
       "Community",
+      "Github",
       "Timing",
       "Snapshot",
       "Walkthrough",

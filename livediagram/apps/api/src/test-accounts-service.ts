@@ -24,6 +24,8 @@ export type TestAccountsService = {
   sightings: Set<string>;
   milestones: Set<string>;
   activity: { userId: string; at?: number }[];
+  // The teams each account is in now (`/teams/of`).
+  memberships: Map<string, { id: string; name: string; role: 'admin' | 'member' }[]>;
   teams: { id: string; name: string; organisation: string | null; admin: string }[];
   // Each sender's allowance uses, by `<personId> <kind>`: when each was taken.
   allowances: Map<string, number[]>;
@@ -53,6 +55,7 @@ export function accountsServiceFor(env: Partial<Env>): TestAccountsService {
     milestones: new Set(),
     activity: [],
     teams: [],
+    memberships: new Map(),
     allowances: new Map(),
     pushes: [],
     calls: [],
@@ -182,6 +185,8 @@ function answer(service: TestAccountsService, route: string, body: Record<string
     case '/activity':
       service.activity.push({ userId: String(body.userId), at: body.at as number | undefined });
       return json({ ok: true });
+    case '/teams/of':
+      return json({ teams: service.memberships.get(String(body.userId)) ?? [] });
     case '/teams': {
       const admin = String(body.accessToken).replace(/^token-for-/, '');
       const name = typeof body.name === 'string' ? body.name.trim() : '';

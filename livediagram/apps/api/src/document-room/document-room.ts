@@ -37,6 +37,11 @@ import {
 } from '@liveworkspace/index-app';
 import { giveBackOwnerReadIn, takeOwnerReadIn } from './owner-reads';
 import { hasDocumentSchema } from './document-schema';
+import { guardKept, keepEnvOf } from './github/keep-env';
+import { RoomGithub } from './github/keep-room';
+import { KeepStore } from './github/keep-store';
+import type { SyncAnswer, SyncFacts, SyncTexts } from './github/keep-sync';
+import { noteGeneration } from '@liveworkspace/snapshots/server';
 import {
   importDocumentCopy,
   readDocumentOutline,
@@ -243,6 +248,10 @@ export class DocumentRoom extends DurableObject<Env> {
   roomEnv: DocumentEnv | undefined;
   // The document's SQLite behind the D1-shaped surface the content modules use (@liveworkspace/index-app item-db.ts).
   readonly db: ItemDb;
+  // The diagram's row when a repository keeps it, and what may be done with it (github/; docs/specs/027-repositories/
+  // github-diagrams.md): while it stands, `db` refuses every content write.
+  readonly keep = new KeepStore(this);
+  readonly github = new RoomGithub(this);
   // The document this object is, from the first call that names it (every RPC and room join does).
   documentId: string | null = null;
   schemaReady = false;
@@ -329,6 +338,7 @@ export class DocumentRoom extends DurableObject<Env> {
       transaction: (fn) => state.storage.transactionSync(fn),
       ensureSchema: () => this.ensureSchema(),
       onWrite: () => this.noteWrite(),
+      guard: (query) => guardKept(this, query),
     });
     this.standing = newStanding(this);
     this.automations = newDocumentAutomations(this);
@@ -341,7 +351,12 @@ export class DocumentRoom extends DurableObject<Env> {
           COLLAB: this.collab,
           DOCUMENT_ROOM: localNamespace(this, env.DOCUMENT_ROOM),
           ROOM_PEOPLE: () => roomPeople(this),
-          SNAPSHOT_REVERTED: () => closeAllReverted(this, this.ledger),
+          SNAPSHOT_REVERTED: (generation) => {
+            // The replace may have run on another handle of this store (github/keep-env.ts).
+            if (this.documentId) noteGeneration(this.db.asD1(), this.documentId, generation);
+            closeAllReverted(this, this.ledger);
+          },
+          GITHUB_KEEP: this.github,
         }
       : undefined;
     this.tier = newRoomTier(this);
@@ -354,6 +369,7 @@ export class DocumentRoom extends DurableObject<Env> {
       sendTo: (ws, payload) => this.sendTo(ws, payload),
       position: () => ({ epoch: this.epoch, seq: this.seq }),
       readLedger: (tabId) => this.ledger.read(tabId),
+      commentsOnly: () => (this.keep.get() ? keepEnvOf(this) : null),
     });
     this.poll = new RoomLivePoll(state.storage);
     this.internal = newInternalRoom(this);
@@ -603,11 +619,24 @@ export class DocumentRoom extends DurableObject<Env> {
     return rpc.anonymise(this, documentId, personId, guestIds);
   }
 
+  // ---------- RPC: kept in GitHub (github/keep-room.ts), asked by the installation alone --------------------------
+
+  githubSync(documentId: string, facts: SyncFacts, texts: SyncTexts): Promise<SyncAnswer> {
+    this.bindDocument(documentId);
+    return this.github.sync(documentId, facts, texts);
+  }
+
+  async githubRelease(documentId: string, repositoryId: number): Promise<void> {
+    this.bindDocument(documentId);
+    await this.github.free(documentId, repositoryId);
+  }
+
   // ---------- RPC: a tab shared with other documents (tab-shares.ts) ----------------------------------------------
 
   // A document joining this tab's holders: the tab as held here and who holds it.
   async sharedTabCopy(documentId: string, tabId: string): Promise<SharedTabCopy | null> {
     this.bindDocument(documentId);
+    if (this.keep.get()) return null;
     return documentShares.copyOf(this.requireEnv(), documentId, tabId);
   }
 
@@ -619,6 +648,7 @@ export class DocumentRoom extends DurableObject<Env> {
     seenUpdatedAt: number,
   ): Promise<boolean> {
     this.bindDocument(documentId);
+    if (this.keep.get()) return false;
     return documentShares.recordJoin(this.requireEnv(), documentId, tabId, member, seenUpdatedAt);
   }
 

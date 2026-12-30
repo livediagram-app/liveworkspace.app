@@ -58,6 +58,7 @@ import { handleCommunityOwnerRoutes } from './community-owner-routes';
 import { relayDeckSlides, relayDocumentRename } from '../room-client';
 import { lockCreatedTabs, lockRecommittedTabs } from '../whole-tab-lock';
 import { handleDocumentRoomRoutes } from './document-room-routes';
+import { handleDocumentGithubRoutes } from './document-github-routes';
 import { handleDocumentSubresources } from './document-subresource-routes';
 import { compileSeededTabs, seedIntentOf } from './document-seed';
 import type { DocumentDTO } from '../types';
@@ -431,7 +432,9 @@ export async function handleDocumentRequest(ctx: DocumentRouteContext): Promise<
       );
       // The overview view (docs/specs/024-agents/document-views.md), after the same gate and scope.
       if (view) return answerOverview(ctx, view, liveDoc, grant.tabScope, grant.community);
-      return json({ document: liveDoc });
+      // Kept in GitHub: the editor's first paint and the CLI know. A Community visitor sees any read-only diagram.
+      const github = grant.community || ctx.workbench ? undefined : env.GITHUB_KEEP?.summary();
+      return json({ document: github ? { ...liveDoc, github } : liveDoc });
     }
     if (request.method === 'PUT') {
       // Body: { name?, tabIds?, tabs?, presentation? }: name renames the canvas here (the index's title is the
@@ -521,6 +524,12 @@ export async function handleDocumentRequest(ctx: DocumentRouteContext): Promise<
   {
     const sharedTabsResp = await handleDocumentSharedTabs(ctx);
     if (sharedTabsResp) return sharedTabsResp;
+  }
+
+  // /api/documents/<id>/github: kept in GitHub (docs/specs/027-repositories/github-diagrams.md).
+  {
+    const githubResp = await handleDocumentGithubRoutes(ctx);
+    if (githubResp) return githubResp;
   }
 
   const subResp = await handleDocumentSubresources(ctx);

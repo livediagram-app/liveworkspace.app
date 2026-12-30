@@ -217,6 +217,15 @@ async function withProbe<T>(work: (send: Send) => Promise<T>): Promise<T> {
     MEDIA_URL: 'http://media.invalid/api/media',
     MEDIA_KEY: 'probe-key',
     INDEX_ORIGIN: 'https://index.probe',
+    // Diagrams kept in GitHub (docs/specs/027-repositories/github-diagrams.md); GitHub itself is the trapped `fetch`.
+    GITHUB_INSTALLATION: trap('GITHUB_INSTALLATION'),
+    GITHUB_APP_ID: '1',
+    GITHUB_APP_SLUG: 'probe',
+    GITHUB_APP_PRIVATE_KEY: 'probe-key',
+    GITHUB_APP_CLIENT_ID: 'probe',
+    GITHUB_APP_CLIENT_SECRET: 'probe-key',
+    GITHUB_WEBHOOK_SECRET: 'probe-key',
+    GITHUB_TOKEN_KEY: btoa('0'.repeat(32)),
   } as unknown as Env;
   const now = Math.floor(Date.now() / 1000);
   setGrantVerifierForTests(async () => ({
@@ -238,6 +247,7 @@ async function withProbe<T>(work: (send: Send) => Promise<T>): Promise<T> {
   const documentEnv = {
     ...env,
     DOCUMENT_DB: trap('DOCUMENT_DB'),
+    GITHUB_KEEP: trap('GITHUB_KEEP'),
     DOCUMENT_ROOM: { idFromName: (name: string) => name, get: () => trap('DOCUMENT_ROOM (local)') },
   } as unknown as DocumentEnv;
   const room = new Proxy(

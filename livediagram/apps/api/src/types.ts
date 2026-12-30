@@ -22,6 +22,8 @@ export type {
 import type { AutomationsAi, ItemHost } from '@liveworkspace/automations/room';
 import type { DocumentRoom } from './document-room/document-room';
 import type { PersonStore } from './person-store/person-store';
+import type { RoomGithub } from './document-room/github/keep-room';
+import type { GithubInstallation } from './github/github-installation';
 import type { SubscriptionFetcher } from '@liveworkspace/subscription';
 
 // Worker bindings injected by Cloudflare at runtime. Not part of the
@@ -33,6 +35,22 @@ export type Env = {
   // Each person's Durable Object (src/person-store/person-store.ts): what livediagram keeps for one person rather
   // than for one canvas (their shape libraries). Reached through person-client.ts `personStore(env, personId)`.
   PERSON_STORE: DurableObjectNamespace<PersonStore>;
+  // Each GitHub App installation's Durable Object (src/github/github-installation.ts), for diagrams kept in GitHub
+  // (docs/specs/027-repositories/github-diagrams.md).
+  GITHUB_INSTALLATION?: DurableObjectNamespace<GithubInstallation>;
+  // livediagram's own GitHub App (src/github/github-config.ts). Secrets (wrangler secret put); with any of them unset
+  // the feature is off. GITHUB_TOKEN_KEY, base64 of 32 bytes, seals people's GitHub sign-ins at rest.
+  GITHUB_APP_ID?: string;
+  GITHUB_APP_SLUG?: string;
+  GITHUB_APP_PRIVATE_KEY?: string;
+  GITHUB_APP_CLIENT_ID?: string;
+  GITHUB_APP_CLIENT_SECRET?: string;
+  GITHUB_WEBHOOK_SECRET?: string;
+  GITHUB_TOKEN_KEY?: string;
+  // Local development only: a stand-in GitHub's two addresses (scripts/fake-github). Honoured only while APP_BASE_URL
+  // is a localhost origin; never set on a deployed Worker.
+  GITHUB_API_URL?: string;
+  GITHUB_WEB_URL?: string;
   // The key liveworkspace's index presents on this app's internal endpoints (`/api/internal/items/*`,
   // liveworkspace/docs/specs/004-index/one-explorer-contracts.md). A secret; unset, those endpoints answer 404.
   INDEX_KEY?: string;
@@ -216,6 +234,7 @@ export type Env = {
 // already looking at it (docs/specs/014-identity/phone-notifications.md).
 // `SNAPSHOT_REVERTED`: a snapshot's revert landed (docs/specs/013-workspace/snapshots.md), so the room forgets its
 // ledger and closes every socket with SNAPSHOT_REVERTED_CLOSE.
+// `GITHUB_KEEP`: the diagram's standing when a repository keeps it (document-room/github/keep-room.ts).
 // `AUTOMATIONS` (ItemHost): the document's rules engine (document-room/automations/), so a write a rule hears queues its trigger
 // beside itself; `COLLAB`: the comment triggers' watch the outbox's drain hands each changed tab to. Both absent
 // outside a room (a test's env, the route probe), where nothing is heard.
@@ -224,4 +243,5 @@ export type DocumentEnv = Env &
     DOCUMENT_DB: D1Database;
     ROOM_PEOPLE?: () => ReadonlySet<string>;
     SNAPSHOT_REVERTED?: (generation: number) => void;
+    GITHUB_KEEP?: RoomGithub;
   };

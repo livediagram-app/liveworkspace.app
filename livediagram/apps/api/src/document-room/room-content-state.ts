@@ -191,6 +191,8 @@ export async function maintain(room: DocumentRoom, now: number): Promise<void> {
     // nobody has the document open (docs/specs/012-collaboration/presentation-mode.md "A deleted tab's slides").
     if (
       room.state.getWebSockets().length === 0 &&
+      // A diagram kept in GitHub changes by its repository alone.
+      !room.keep.get() &&
       (await dropGoneTabSlides(env.DOCUMENT_DB, documentId))
     )
       console.info('[deck] slides of deleted tabs dropped', { documentId });

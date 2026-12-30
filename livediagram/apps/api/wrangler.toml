@@ -111,6 +111,13 @@ class_name = "DocumentRoom"
 name = "PERSON_STORE"
 class_name = "PersonStore"
 
+# Each GitHub App installation's Durable Object (src/github/github-installation.ts): one SQLite-backed instance per
+# installation id, holding who connected it, its repositories and the diagrams they keep, and running their syncs one
+# at a time (docs/specs/027-repositories/github-diagrams.md). Idle until the App's secrets are set.
+[[durable_objects.bindings]]
+name = "GITHUB_INSTALLATION"
+class_name = "GithubInstallation"
+
 # livediagram ships fresh on new infrastructure, so the classes start SQLite-backed with no history.
 [[migrations]]
 tag = "v1"
@@ -121,6 +128,11 @@ new_sqlite_classes = ["DocumentRoom", "PersonStore", "WorkbenchStore"]
 [[migrations]]
 tag = "v2"
 deleted_classes = ["WorkbenchStore"]
+
+# Diagrams kept in GitHub (docs/specs/027-repositories/github-diagrams.md).
+[[migrations]]
+tag = "v3"
+new_sqlite_classes = ["GithubInstallation"]
 
 # No scheduled jobs: each canvas keeps itself (its Durable Object's alarm: the index outbox, the Community check,
 # the daily upkeep) and each person's stores keep theirs. Teams, tokens and the Trash are liveworkspace's.
@@ -271,6 +283,15 @@ binding = "AI"
 #   - Production and staging: `wrangler secret put DRIVE_KEY` (and `--env staging`).
 #
 # Unset = the mirror cannot export or import canvases (the two doors take only the index's key).
+
+# The GitHub App that keeps diagrams in people's repositories (docs/specs/027-repositories/github-diagrams.md "The
+# App"). All seven are set out-of-band; while any is missing the feature is off: its routes answer 404 and nothing locks.
+#   GITHUB_APP_ID, GITHUB_APP_SLUG              the App's id and its name in github.com/apps/<slug>
+#   GITHUB_APP_CLIENT_ID, GITHUB_APP_CLIENT_SECRET
+#   GITHUB_APP_PRIVATE_KEY                      the .pem GitHub gives, whole
+#   GITHUB_WEBHOOK_SECRET                       the App's webhook secret
+#   GITHUB_TOKEN_KEY                            seals people's GitHub sign-ins at rest: `openssl rand -base64 32`
+#   - Production and staging, each with its own App: `wrangler secret put <NAME>` (and `--env staging`).
 
 # DATA_EXPORT_KEY is livediagram's secret on liveworkspace's data export (liveworkspace/docs/specs/003-accounts/data-export.md
 # "The apps' doors"); the service holds the same value as DATA_EXPORT_KEY_LIVEDIAGRAM. It opens the internal export
@@ -424,6 +445,10 @@ class_name = "DocumentRoom"
 name = "PERSON_STORE"
 class_name = "PersonStore"
 
+[[env.staging.durable_objects.bindings]]
+name = "GITHUB_INSTALLATION"
+class_name = "GithubInstallation"
+
 [[env.staging.migrations]]
 tag = "v1"
 new_sqlite_classes = ["DocumentRoom", "PersonStore", "WorkbenchStore"]
@@ -431,6 +456,10 @@ new_sqlite_classes = ["DocumentRoom", "PersonStore", "WorkbenchStore"]
 [[env.staging.migrations]]
 tag = "v2"
 deleted_classes = ["WorkbenchStore"]
+
+[[env.staging.migrations]]
+tag = "v3"
+new_sqlite_classes = ["GithubInstallation"]
 
 # Email Service's binding, restated because bindings don't inherit. Staging sends real email, to the same
 # people production would (docs/specs/016-platform/staging-environment.md), from the same sender.

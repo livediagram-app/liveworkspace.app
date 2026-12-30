@@ -31,6 +31,7 @@ export async function purge(room: DocumentRoom, documentId?: string): Promise<vo
   await room.ledger.settled();
   await disarmRoomAlarm(room.state.storage);
   await room.state.storage.deleteAll();
+  room.keep.forget();
   room.schemaReady = false;
   room.documentRowReady = false;
   room.flushAt = null;
@@ -60,7 +61,7 @@ async function leaveShares(room: DocumentRoom): Promise<void> {
 // The room's one alarm, at the earliest of: the facilitator grace deadline, an agent presence expiry
 // (agent-presence I5, PR29), a session's grant to ask for or lapse, the outbox's next push, the next send to a
 // shared tab's holders, the Community post's next check, the document's next upkeep, the next live status round, and
-// its Automations (a waiting trigger, a time rule's moment, a Wait's end, a quiet stretch's end, the comment
+// its unlock's idle hour, its Automations (a waiting trigger, a time rule's moment, a Wait's end, a quiet stretch's end, the comment
 // triggers' baseline). None when nothing is due.
 export function armAlarm(room: DocumentRoom): void {
   const due = [
@@ -74,6 +75,7 @@ export function armAlarm(room: DocumentRoom): void {
     room.serviceStatus.at,
     room.automations.schedule.wakeAt,
     room.collab.at,
+    room.github.dueAt(),
   ];
   // Never sooner than a second from now, and no write when it already stands there (api-kit room-alarm.ts).
   armRoomAlarm(room.state.storage, due, Date.now());
@@ -96,6 +98,8 @@ export async function alarm(room: DocumentRoom): Promise<void> {
   // A shared tab written while the push was in flight (its write armed nothing then).
   room.shares.noteWrite();
   if (room.shares.due(now)) await drainShares(room);
+  // An unlock nobody has touched for an hour (github/keep-room.ts). Never throws.
+  await room.github.alarm(now);
   if (room.communityAt !== null && room.communityAt <= now) await checkCommunity(room, now);
   if (room.maintenanceAt !== null && room.maintenanceAt <= now) await maintain(room, now);
   // The document's rules, after the drain that may have queued their comment triggers. Never throws.

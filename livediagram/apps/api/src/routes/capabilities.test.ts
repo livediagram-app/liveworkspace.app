@@ -23,6 +23,26 @@ describe('aiEnabled (docs/specs/021-event-storming/note-reader.md)', () => {
   });
 });
 
+describe('githubEnabled (docs/specs/027-repositories/github-diagrams.md "The App")', () => {
+  const settings: Partial<Env> = {
+    GITHUB_INSTALLATION: {} as Env['GITHUB_INSTALLATION'],
+    GITHUB_APP_ID: '1',
+    GITHUB_APP_SLUG: 'livediagram',
+    GITHUB_APP_PRIVATE_KEY: 'pem',
+    GITHUB_APP_CLIENT_ID: 'c',
+    GITHUB_APP_CLIENT_SECRET: 's',
+    GITHUB_WEBHOOK_SECRET: 'w',
+    GITHUB_TOKEN_KEY: btoa('k'.repeat(32)),
+  };
+  it('is on with every setting, and off with any one missing', async () => {
+    expect((await capabilities(settings)).githubEnabled).toBe(true);
+    for (const name of Object.keys(settings))
+      expect((await capabilities({ ...settings, [name]: undefined })).githubEnabled, name).toBe(
+        false,
+      );
+  });
+});
+
 describe('liveStatusEnabled (docs/specs/009-elements/live-status.md "Scope")', () => {
   it('is on only when LIVE_STATUS_ENABLED is "true"', async () => {
     expect((await capabilities({})).liveStatusEnabled).toBe(false);
