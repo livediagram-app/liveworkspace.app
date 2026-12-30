@@ -18,7 +18,7 @@ import {
 import { pointerToCanvas } from '@/lib/canvas';
 import { landZoomEase } from '@liveworkspace/workbench/lib/smooth-zoom';
 import { useViewportStoreIfAny } from '@liveworkspace/workbench/hooks/canvas/useViewportStore';
-import { beginCanvasGesture } from '@/lib/canvas-gesture';
+import { beginCanvasGesture } from '@liveworkspace/workbench/lib/canvas-gesture';
 import { useLatest } from '@liveworkspace/workbench/hooks/ui/useLatest';
 import { createStateStore, type ReadableStore } from '@liveworkspace/workbench/lib/state-store';
 import { isPressableControl } from '@liveplanner/ui';

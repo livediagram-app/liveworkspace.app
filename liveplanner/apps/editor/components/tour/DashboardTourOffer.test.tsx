@@ -5,7 +5,7 @@
 // starts on its own.
 import { act, cleanup, renderHook } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { setActiveTour } from '@/lib/tour-active';
+import { setActiveTour } from '@liveworkspace/workbench/lib/tour-active';
 import {
   resetTourOffersForTests,
   tourOffer,

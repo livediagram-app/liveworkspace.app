@@ -9,7 +9,8 @@ import {
   type ImageElement,
 } from '@livehuddle/document';
 import { useElementFinish } from '@liveworkspace/workbench/components/canvas/CanvasFinishContext';
-import { useCanvasSurface, useCanvasTheme } from '@/components/canvas/CanvasSurfaceContext';
+import { useCanvasSurface } from '@liveworkspace/workbench/components/canvas/CanvasSurfaceContext';
+import { useCanvasTheme } from './CanvasThemeContext';
 import { ImageEmptyFace } from '@/components/canvas/ImageEmptyFace';
 import {
   IMAGE_BROKEN_TONE,

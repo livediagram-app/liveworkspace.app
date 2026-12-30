@@ -73,7 +73,7 @@ result for a click whose obvious meaning is "tell me about this person".
 
 ### Implementation notes
 
-- `apps/editor/lib/collaborator-roster.ts` builds the grouped roster from the
+- `../packages/workbench/src/lib/collaborator-roster.ts` builds the grouped roster from the
   same `participantsByTab` map the tab bar already renders, so the modal and
   the stacks cannot disagree about who is where.
 - `CollaboratorsDialog` is its own dialog file on the shared `Dialog` shell;

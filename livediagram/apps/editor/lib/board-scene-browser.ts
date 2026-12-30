@@ -14,8 +14,11 @@ export type CreateImageSession = (o: {
 export type HugText = (elements: Element[], tabFont: string | undefined) => Promise<Element[]>;
 
 // Lazily, so the pipeline's DOM code stays out of the editor's first bundle.
-export const browserImageSession: CreateImageSession = async (o) =>
-  (await import('@/lib/import-images/browser')).createBrowserImportImageSession(o);
+export const browserImageSession: CreateImageSession = async ({ documentId, ...rest }) =>
+  (await import('@/lib/import-images/browser')).createBrowserImportImageSession({
+    itemId: documentId,
+    ...rest,
+  });
 
 // The canvas's own measurer, once the faces the boxes draw in have loaded (a measure in a
 // fallback face would hug the wrong width).

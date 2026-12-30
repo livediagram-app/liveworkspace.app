@@ -42,7 +42,7 @@ import {
   translateBoxedSelection,
 } from './boxed-drag-resolve';
 import { measureDrawnText } from '@liveworkspace/workbench/components/label-editor/plain-text-hug-measure';
-import { useSnapGuideState } from './useSnapGuideState';
+import { useSnapGuideState } from '@liveworkspace/workbench/hooks/canvas/useSnapGuideState';
 import { useBoxedDragHandlers } from './useBoxedDragHandlers';
 import { useLatest } from '@liveworkspace/workbench/hooks/ui/useLatest';
 import { debugLog } from '@liveworkspace/workbench/lib/debug-log';

@@ -216,4 +216,18 @@ describe('tabChanges (CV1)', () => {
   it('finds nothing between a tab and itself', () => {
     expect(tabChanges(checkoutTab(), checkoutTab())).toEqual([]);
   });
+
+  it('says nothing of a comment nobody changed, whoever read each side', () => {
+    const base = { id: 'c1', text: 'Hi', createdAt: 1, authorName: 'Bo', authorColor: '#123456' };
+    const noted = (over: object) =>
+      tabOf([
+        shapeAt('square', 'a', 0, 0, 100, 50, {
+          commentThread: { resolved: false, comments: [{ ...base, ...over }] },
+        }),
+      ]);
+    const stored = noted({ authorId: 'user_bo', tokenId: 'tok_1' });
+    expect(tabChanges(stored, noted({}))).toEqual([]);
+    const edited = tabChanges(stored, noted({ text: 'Hello' }));
+    expect(edited[0]!.changes).toMatchObject([{ field: 'other', after: ['commentThread'] }]);
+  });
 });

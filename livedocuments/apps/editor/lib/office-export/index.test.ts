@@ -11,7 +11,9 @@ const toBlob = vi.fn((done: (b: Blob | null) => void) =>
 vi.mock('../export-tab', () => ({
   renderTabToCanvas: vi.fn(async () => ({ toBlob })),
 }));
-vi.mock('../export-fonts', () => ({ embeddedFontFaceCss: vi.fn(async () => '') }));
+vi.mock('@liveworkspace/workbench/lib/export-fonts', () => ({
+  embeddedFontFaceCss: vi.fn(async () => ''),
+}));
 
 const { renderTabToCanvas } = await import('../export-tab');
 const { exportOfficeFile, OFFICE_EXPORT_MESSAGES } = await import('./index');

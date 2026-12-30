@@ -17,6 +17,7 @@ vi.mock('@/lib/offline/offline-convert', async (orig) => ({
 }));
 vi.mock('@/lib/offline/offline-store', () => ({
   offlineListDesigns: () => Promise.resolve([{ id: 'doc-1' }]),
+  isOfflineIdSync: () => false,
 }));
 vi.mock('@liveworkspace/explorer', async (orig) => ({
   ...(await orig<typeof import('@liveworkspace/explorer')>()),

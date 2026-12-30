@@ -9,7 +9,7 @@ import { usePageView } from '@/hooks/canvas/usePageView';
 import { drawnArrowAsShown } from '@/lib/drawn-arrow-preview';
 import { useCallback, useState } from 'react';
 import dynamic from 'next/dynamic';
-import { LockedElementMenu } from '@/components/canvas/LockedElementMenu';
+import { LockedElementMenu } from '@liveworkspace/workbench/components/canvas/LockedElementMenu';
 import { useQuickConnectStart } from '@/hooks/canvas/useQuickConnectStart';
 import { useEditModeContextMenu } from '@/hooks/canvas/useEditModeContextMenu';
 import { track } from '@/lib/telemetry';

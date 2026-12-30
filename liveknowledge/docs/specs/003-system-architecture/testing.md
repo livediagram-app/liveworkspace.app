@@ -350,7 +350,7 @@ never replays a cached pass of those guards.
 
   State that lives in hooks rather than pure helpers is only testable this way: the
   editor's autosave (`useAutosave.test.tsx`), its changeset feed (`useChangesetFeed.test.tsx`) and the
-  workbench page's renewal (`useWorkbenchRenewal.test.ts`) each render their hook.
+  workbench page's renewal (`workbench-bindings.test.ts`) each render their hook.
 
   Both workspaces load the same setup file, `react-cleanup` out of
   `@liveworkspace/vitest-config`, one copy for the repo rather than one per

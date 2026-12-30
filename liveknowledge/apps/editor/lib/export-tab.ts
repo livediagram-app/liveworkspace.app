@@ -52,7 +52,7 @@ import { motionFrameHref } from './page-motion-canvas';
 export { loadTabImages } from './export-tab-images';
 
 // Webfont embedding for downloads (docs/specs/004-interface-design/fonts.md) — the bytes travel with the file.
-import { embeddedFontFaceCss } from './export-fonts';
+import { embeddedFontFaceCss } from '@liveworkspace/workbench/lib/export-fonts';
 import { pageRulingOf, pageWriting, pageWritingFonts } from './article/article-export';
 import { articleOpsToSvg } from './article/article-draw';
 import {

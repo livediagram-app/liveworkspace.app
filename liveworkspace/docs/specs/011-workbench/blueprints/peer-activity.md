@@ -57,7 +57,7 @@ Defaults are cited as `PAn` ([DEFAULTS.md](DEFAULTS.md)). Paths are relative to 
   per mounted list, cleared on unmount; the overlay subscribes, so a cursor coming or going re-renders the overlay
   alone, and a cursor moving re-renders nothing there.
 - An agent's name: each product's changeset feed names a changeset written through a token (`agentKey`) by
-  `agentRowName(author.name)` from its `lib/agent-presence-rows.ts`, for the reveal and the toast alike
+  `agentRowName(author.name)` from `packages/workbench/src/lib/agent-presence-rows.ts`, for the reveal and the toast alike
   (`changesetAuthorName`); the join check's catch-up does so for a listed changeset with `agent`; an `article` op's
   `by` (always an agent's write) through `usePeerEditReveals({ nameAgent })`; liveplanner's `items` and `sheets` ops
   with `agent` in `lib/peer-write-marks.ts`.

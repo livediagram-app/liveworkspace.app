@@ -7,7 +7,7 @@ import { describe, expect, it, vi } from 'vitest';
 const svgPagesToPdf = vi.fn(async () => new Blob(['%PDF'], { type: 'application/pdf' }));
 vi.mock('@liveworkspace/vector-export/pdf', () => ({ svgPagesToPdf }));
 // Text in a system stack is set in Inter: its faces, fetched by the product's embedder.
-vi.mock('./export-fonts', () => ({
+vi.mock('@liveworkspace/workbench/lib/export-fonts', () => ({
   embeddedFontFaceCss: vi.fn(async (ids: string[]) => `css:${ids.join(',')}`),
 }));
 vi.mock('./export-tab', () => ({

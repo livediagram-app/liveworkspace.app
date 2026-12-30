@@ -34,19 +34,22 @@ export type PaletteToolRowsDeps<T extends ToolRowTile<unknown>, X, D> = {
   tileHandler: (def: T, actions: X, pendingDraw?: D | null) => () => void;
   visibleTiles: (defs: T[], hasImage: boolean) => T[];
   tileDragStart: (action: T['action']) => ((e: React.DragEvent) => void) | undefined;
+  // A tile the pointer carries, so Space turns it on its way; absent where nothing turns.
+  tileCarryStart?: (action: T['action']) => ((e: React.PointerEvent) => void) | undefined;
   setPaletteDragPreview: (next: null) => void;
 };
 
 /** The Tools tab's rows, made once per editor at module scope. */
 export function createPaletteToolRows<
   T extends ToolRowTile<unknown>,
-  X extends { hasImage: boolean },
+  X extends { hasImage?: boolean },
   D,
 >({
   tileActive,
   tileHandler,
   visibleTiles,
   tileDragStart,
+  tileCarryStart,
   setPaletteDragPreview,
 }: PaletteToolRowsDeps<T, X, D>) {
   function PaletteToolRow({
@@ -96,6 +99,7 @@ export function createPaletteToolRows<
         // stickers alike, including the rows a search turns up (the Toolbar strip's More popover).
         draggable={dragStart !== undefined}
         onDragStart={dragStart}
+        onPointerDown={dragStart ? tileCarryStart?.(def.action) : undefined}
         // Clearing the preview is NOT optional: it is what removes the canvas
         // ghost. Without it every dragged row left its placemarker behind after
         // the element landed, on the drop AND on a cancelled drag.
@@ -161,7 +165,7 @@ export function createPaletteToolRows<
     // Prefix for the per-row DOM ids the caller points aria-activedescendant at.
     optionIdPrefix?: string;
   }) {
-    const defs = visibleTiles(tiles, actions.hasImage);
+    const defs = visibleTiles(tiles, actions.hasImage ?? false);
     return (
       <div className="flex flex-col gap-0.5" role={optionIdPrefix ? 'listbox' : undefined}>
         {defs.map((def, i) => (

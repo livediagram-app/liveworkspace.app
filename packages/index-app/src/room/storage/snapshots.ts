@@ -16,7 +16,9 @@ export function snapshotRouteOf(
 }
 
 /** Editors of the whole item: a tab-scoped link, a workbench embed and a Participant or Viewer see nothing, and an
- *  API token is refused before anything is read. */
+ *  API token is refused before anything is read. `itemOwner` is the item's own owner, asked only for a caller who may
+ *  use them: they alone are read everyone's ids (each product's docs/specs/013-workspace/snapshots.md "Whose ids a
+ *  reader sees"). */
 export async function snapshotCallerOf<Person>(opts: {
   token: boolean;
   owner: string | null;
@@ -24,13 +26,20 @@ export async function snapshotCallerOf<Person>(opts: {
   workbench: boolean;
   mayEdit: () => Promise<boolean>;
   person: (owner: string) => Promise<Person>;
-}): Promise<{ token: boolean; mayUse: boolean; person: Person | null }> {
+  itemOwner: () => Promise<string | null>;
+}): Promise<{
+  token: boolean;
+  mayUse: boolean;
+  person: Person | null;
+  reader: { id: string | null; ownsItem: boolean };
+}> {
   const { owner } = opts;
   const mayUse = owner !== null && !opts.workbench && (await opts.mayEdit());
   return {
     token: opts.token,
     mayUse,
     person: mayUse && owner !== null ? await opts.person(owner) : null,
+    reader: { id: owner, ownsItem: mayUse && owner === (await opts.itemOwner()) },
   };
 }
 

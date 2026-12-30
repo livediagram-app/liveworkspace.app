@@ -7,16 +7,16 @@ import { DOCUMENT_FORMAT } from '@livediagram/api-schema';
 import { NewVersionPrompt as SharedNewVersionPrompt } from '@liveworkspace/workbench/components/chrome/NewVersionPrompt';
 import {
   EDITOR_BUILD_ID,
-  serverDocumentFormat,
+  serverFormat,
   subscribeServerRelease,
-} from '@/lib/server-release';
+} from '@liveworkspace/workbench/lib/server-release';
 
 export function NewVersionPrompt(props: { hasUnsavedChanges: () => boolean; reload?: () => void }) {
   return (
     <SharedNewVersionPrompt
       product="livediagram"
       editorFormat={DOCUMENT_FORMAT}
-      serverFormat={serverDocumentFormat}
+      serverFormat={serverFormat}
       subscribe={subscribeServerRelease}
       buildMetaName="livediagram-build"
       editorBuildId={EDITOR_BUILD_ID}

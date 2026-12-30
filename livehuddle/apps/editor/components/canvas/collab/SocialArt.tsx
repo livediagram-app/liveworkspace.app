@@ -19,7 +19,7 @@ import {
   PING_PONG_TOP_SIDE,
   SOCIAL_TONES,
 } from '@livehuddle/document';
-import { useCanvasSurface } from '@/components/canvas/CanvasSurfaceContext';
+import { useCanvasSurface } from '@liveworkspace/workbench/components/canvas/CanvasSurfaceContext';
 import { useJukeboxPlaying } from '@/lib/jukebox-listening';
 import { useGameOn } from '@/lib/table-games/table-game-scene';
 

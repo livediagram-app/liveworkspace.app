@@ -16,6 +16,7 @@ import {
   boxOf,
   fieldOf,
   numberField,
+  sameThread,
   textField,
   threadOf,
 } from '@liveworkspace/document-views/fields';
@@ -230,7 +231,10 @@ function changesOf(before: ViewModel, after: ViewModel, a: Element, b: Element):
   const covered = new Set([...ALWAYS_COVERED, ...changes.flatMap((c) => c.covers)]);
   const keys = new Set([...Object.keys(a), ...Object.keys(b)]);
   const others = [...keys].filter(
-    (key) => !covered.has(key) && !same(fieldOf(a, key), fieldOf(b, key)),
+    (key) =>
+      !covered.has(key) &&
+      // The conversation, not the ids on it: a snapshot and a live tab carry those differently (compare-versions.md).
+      !(key === 'commentThread' ? sameThread(a, b) : same(fieldOf(a, key), fieldOf(b, key))),
   );
   if (others.length > 0)
     add(

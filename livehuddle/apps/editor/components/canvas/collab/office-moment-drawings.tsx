@@ -6,7 +6,7 @@
 
 import { useId } from 'react';
 import { type Side } from '@/lib/piece-moments';
-import { useCanvasSurface } from '@/components/canvas/CanvasSurfaceContext';
+import { useCanvasSurface } from '@liveworkspace/workbench/components/canvas/CanvasSurfaceContext';
 import { vars } from './moment-kit';
 
 // Steam and cold air: a light slate on light paper, where white vanishes; lighter on dark.

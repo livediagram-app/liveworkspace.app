@@ -124,19 +124,19 @@ Apply points (user-drawn only), each passing the built element through `styleNew
 
 ## Testing
 
-| Spec rule                                                    | Test                                                               |
-| ------------------------------------------------------------ | ------------------------------------------------------------------ |
-| Seven swatches, default first, six from the palette          | `quick-swatches.test.ts`                                           |
-| Toned hues, readable backgrounds, visible strokes            | `quick-swatches.test.ts`                                           |
-| Text swatches read at 4.5:1 on the canvas                    | `quick-swatches.test.ts`                                           |
-| Bound colours follow a theme change (shapes + arrows + text) | `quick-swatch-rederive.test.ts`                                    |
-| Hand-set colour / preset / reset clears the binding          | `style-presets.test.ts`, `reset-colours.test.ts`                   |
-| Validation rejects a bad slot                                | `validate.test.ts`                                                 |
-| Memory per kind, arrows separate, field by field             | `style-memory.test.ts`                                             |
-| Theme defaults are not memories                              | `style-memory.test.ts`                                             |
-| Parse drops junk                                             | `style-memory.test.ts`                                             |
-| Storage key, debounce, flush on unmount                      | `useStyleMemory.test.tsx`                                          |
-| A floating panel announces its arrival and departure         | `apps/editor/components/primitives/MovablePanel.presence.test.tsx` |
+| Spec rule                                                    | Test                                                                             |
+| ------------------------------------------------------------ | -------------------------------------------------------------------------------- |
+| Seven swatches, default first, six from the palette          | `quick-swatches.test.ts`                                                         |
+| Toned hues, readable backgrounds, visible strokes            | `quick-swatches.test.ts`                                                         |
+| Text swatches read at 4.5:1 on the canvas                    | `quick-swatches.test.ts`                                                         |
+| Bound colours follow a theme change (shapes + arrows + text) | `quick-swatch-rederive.test.ts`                                                  |
+| Hand-set colour / preset / reset clears the binding          | `style-presets.test.ts`, `reset-colours.test.ts`                                 |
+| Validation rejects a bad slot                                | `validate.test.ts`                                                               |
+| Memory per kind, arrows separate, field by field             | `style-memory.test.ts`                                                           |
+| Theme defaults are not memories                              | `style-memory.test.ts`                                                           |
+| Parse drops junk                                             | `style-memory.test.ts`                                                           |
+| Storage key, debounce, flush on unmount                      | `useStyleMemory.test.tsx`                                                        |
+| A floating panel announces its arrival and departure         | `../packages/workbench/src/components/primitives/MovablePanel.presence.test.tsx` |
 
 ## Constants and configuration
 

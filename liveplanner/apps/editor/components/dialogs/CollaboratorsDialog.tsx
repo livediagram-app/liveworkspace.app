@@ -15,7 +15,7 @@ import {
   participantBadges,
   collaboratorRowDetail,
   rosterSummary,
-} from '@/lib/collaborator-roster';
+} from '@liveworkspace/workbench/lib/collaborator-roster';
 import type { Participant } from '@/lib/identity';
 import { useRelativeNow } from '@/lib/relative-time';
 import { legibleTabAccent } from '@/lib/tab-accent';

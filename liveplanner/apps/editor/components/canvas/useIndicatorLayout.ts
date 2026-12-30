@@ -14,7 +14,7 @@ import {
   type BoxedElement,
   type IndicatorBox,
 } from '@liveplanner/project';
-import { useElementIndicatorStyle } from '@/components/canvas/ElementIndicatorStyleContext';
+import { useElementIndicatorStyle } from '@liveworkspace/workbench/components/canvas/ElementIndicatorStyleContext';
 import type { ElementIndicatorStyle } from '@/lib/element-indicator-style';
 import {
   clusterSize,

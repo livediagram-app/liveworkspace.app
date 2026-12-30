@@ -38,6 +38,20 @@ As the platform spec's table, through this app's edit gate on the whole plan ([S
 Editor of the whole plan takes, reverts and deletes; a tab-scoped link, a Participant and a Viewer see nothing (404);
 an API token is refused (403).
 
+### Whose ids a reader sees
+
+A snapshot is stored whole, with the account or guest id of everyone who commented. Only the plan's owner is read it
+that way. Any other Editor is read it as the live plan's own reads serve them: on every comment the author id and API
+token id are left out unless the comment is their own, and the names and colours stay. Comments are found on an
+element's thread and on a Sheet cell's; the threads of its cards are stored without ids to begin with. The same goes
+for who took a snapshot, in the list and in a read: a name and a colour, with the id only for the person themselves
+(what "You" is read from) or a rule. A snapshot that can't be checked for ids is answered as unreadable, never sent as
+it is.
+
+Only what is sent changes. The stored snapshot keeps every id, and a revert reads the store, never a reader's copy, so
+each comment comes back under its author, whoever reverts. One rule for every app: `@liveworkspace/snapshots`
+(`reader.ts`), told who owns the plan by this app's door.
+
 ## With Pro on
 
 What is kept follows the plan's **owner's** tier, whoever takes the snapshot

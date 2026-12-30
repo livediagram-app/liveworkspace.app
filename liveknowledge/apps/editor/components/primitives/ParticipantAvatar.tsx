@@ -5,7 +5,8 @@ import {
   statusRingColor,
   type Participant,
 } from '@/lib/identity';
-import { agentRowDetail } from '@/lib/agent-presence-rows';
+import { AGENT_AT_WORK } from '@/lib/collaborator-roster';
+import { agentRowDetail } from '@liveworkspace/workbench/lib/agent-presence-rows';
 import { relativeSince, useRelativeNow } from '@/lib/relative-time';
 import {
   AgentIcon,
@@ -99,7 +100,7 @@ export function ParticipantAvatar({
   // An agent row says only what it is doing (docs/specs/024-agents/blueprints/agent-presence.md "Presentation and
   // UX"); a person's row their status and how long ago they were active.
   const description = participant.agent
-    ? agentRowDetail(participant)
+    ? agentRowDetail(participant, AGENT_AT_WORK)
     : `${statusLabel(participant.status)}${idleSuffix}`;
   const title =
     badges && badges.length > 0 ? (

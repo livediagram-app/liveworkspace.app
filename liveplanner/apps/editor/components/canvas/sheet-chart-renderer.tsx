@@ -8,7 +8,7 @@
 import { useCallback, type ComponentProps, type ReactNode } from 'react';
 import { resolveFontStack, type ShapeElement } from '@liveplanner/project';
 import { BoxedElementView } from './BoxedElementView';
-import { ElementIndicatorStyleProvider } from './ElementIndicatorStyleContext';
+import { ElementIndicatorStyleProvider } from '@liveworkspace/workbench/components/canvas/ElementIndicatorStyleContext';
 
 type BoxedProps = ComponentProps<typeof BoxedElementView>;
 

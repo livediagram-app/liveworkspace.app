@@ -43,7 +43,7 @@ import { useTextHug } from '@/components/canvas/useTextHug';
 import { PieceArt, hasPieceArt } from '@/components/canvas/PieceArt';
 import { isCssNativeBorderStyle } from '@liveworkspace/workbench/components/canvas/border-css';
 import { describeVariant, editingLook } from '@/components/canvas/element-variant';
-import { useCanvasSurface } from '@/components/canvas/CanvasSurfaceContext';
+import { useCanvasSurface } from '@liveworkspace/workbench/components/canvas/CanvasSurfaceContext';
 import { useElementFinish } from '@liveworkspace/workbench/components/canvas/CanvasFinishContext';
 import { SketchOverlay, useSketchPaint } from '@/components/canvas/SketchOverlay';
 import { SketchFace } from '@liveworkspace/workbench/components/canvas/SketchFace';

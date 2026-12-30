@@ -6,7 +6,7 @@
 import type { ShareRestriction } from '@liveworkspace/workbench/lib/share-restriction';
 import type { CommunityShareInfo, LiveDoc, ShareRole } from '@livehuddle/api-schema';
 import { DOCUMENT_FORMAT_HEADER, BUILD_ID_HEADER } from '@livehuddle/api-schema';
-import { noteServerBuild, noteServerDocumentFormat } from '../server-release';
+import { noteServerBuild, noteServerFormat } from '@liveworkspace/workbench/lib/server-release';
 import { stampTabKind, type Tab } from '@livehuddle/document';
 import { readGuestToken } from '../guest-token';
 import { API_BASE } from '@liveworkspace/workbench/lib/api/base';
@@ -70,7 +70,7 @@ const core = createApiCore({
   // The server release signal rides every response: the format number and the live build id
   // (docs/specs/016-platform/new-version-prompt.md, docs/specs/016-platform/stale-builds.md).
   noteResponse: (res) => {
-    noteServerDocumentFormat(res.headers?.get(DOCUMENT_FORMAT_HEADER));
+    noteServerFormat(res.headers?.get(DOCUMENT_FORMAT_HEADER));
     noteServerBuild(res.headers?.get(BUILD_ID_HEADER));
   },
   // The snapshot generation fence (liveworkspace/docs/specs/014-snapshots/snapshots.md "The generation fence"): every

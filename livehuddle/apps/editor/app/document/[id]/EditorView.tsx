@@ -13,14 +13,14 @@ import { useEffect, useState } from 'react';
 import { addToDocumentTargets } from '@/lib/add-to-document-targets';
 import { canvasSurface } from '@livehuddle/document';
 import { resolveTabBackdrop } from '@/lib/themes';
-import { CanvasSurfaceProvider } from '@/components/canvas/CanvasSurfaceContext';
+import { CanvasSurfaceProvider } from '@liveworkspace/workbench/components/canvas/CanvasSurfaceContext';
 import { CanvasFinishProvider } from '@liveworkspace/workbench/components/canvas/CanvasFinishContext';
-import { SketchFilterDefs } from '@/components/canvas/SketchFilterDefs';
+import { SketchFilterDefs } from '@liveworkspace/workbench/components/canvas/SketchFilterDefs';
 import {
   ChangesetRevealContext,
   RevealShowContext,
 } from '@/components/canvas/ChangesetRevealOverlay';
-import { AgentFocusContext } from '@/components/canvas/AgentFocusOverlay';
+import { AgentFocusContext } from '@liveworkspace/workbench/components/canvas/AgentFocusOverlay';
 import { SelectionStoreProvider } from '@liveworkspace/workbench/hooks/canvas/useSelectionStore';
 import { ViewportStoreProvider } from '@liveworkspace/workbench/hooks/canvas/useViewportStore';
 import { EditorCanvasHost } from '@/components/canvas/EditorCanvasHost';

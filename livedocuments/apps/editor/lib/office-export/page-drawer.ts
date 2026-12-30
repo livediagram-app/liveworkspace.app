@@ -4,7 +4,7 @@
 
 import { exportFontIds, type LaidOutPage, type PageRect, type Tab } from '@livedocuments/document';
 import { renderTabToCanvas, type ImageExportOpts } from '../export-tab';
-import { embeddedFontFaceCss } from '../export-fonts';
+import { embeddedFontFaceCss } from '@liveworkspace/workbench/lib/export-fonts';
 import type { PageDrawer } from './pptx-build';
 
 /** Thrown when the browser will not read a drawn canvas back. */

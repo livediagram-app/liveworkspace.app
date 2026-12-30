@@ -7,27 +7,27 @@ storage path is the [Import image pipeline](../../020-import-export/import-image
 
 Scope, by file:
 
-| File                                                                     | Role                                                                                        |
-| ------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------- |
-| `../packages/model-core/src/image-credit.ts`                             | `ImageCredit`, its two limits, `isCreditUrl`, `isImageCredit`                               |
-| `packages/document/src/element-types.ts`                                 | `ImageElement.credit`                                                                       |
-| `packages/document/src/validate.ts`                                      | Image branch calls `isImageCredit` on `credit`                                              |
-| `apps/editor/lib/upload-image.ts`                                        | `PickedImage`: what every picker tab hands back                                             |
-| `../packages/workbench/src/lib/image-search/openverse.ts`                | Pure: `openverseSearchUrl`, `parseOpenverseSearch`, `creditFor`                             |
-| `../packages/workbench/src/lib/image-search/search.ts`                   | `searchOpenverse`: one page over an injected `fetch`, typed errors                          |
-| `../packages/workbench/src/lib/image-search/telemetry.ts`                | `searchWarningType`, `pickWarningType`: failure → `Error·Warning` token                     |
-| `../packages/workbench/src/lib/image-search/pick.ts`                     | `storeSearchResult`: download (full, else thumbnail) and store                              |
-| `../packages/workbench/src/lib/image-search/read-capped.ts`              | `readCapped`: read a body, refusing past a byte cap                                         |
-| `apps/editor/hooks/ui/useImageSearch.ts`                                 | Search tab state: query, pages, status, picking (binds the workbench's `createImageSearch`) |
-| `apps/editor/components/panels/ImageSearchPane.tsx`                      | The Search tab's form, grid, states and footer credit                                       |
-| `apps/editor/components/panels/ImagePicker.tsx`                          | Third tab; `onSelect(image: PickedImage)` carries the credit                                |
-| `apps/editor/hooks/canvas/useEditorImages.ts`                            | `applyImageToElement` sets / drops `credit`; detach drops it                                |
-| `../packages/workbench/src/components/palette/ImageCreditRow.tsx`        | Credit line, mounted in `ElementContentSections`' Image section                             |
-| `apps/editor/lib/telemetry-manifest.ts`                                  | `Element·Searched` in the emitted-pairs manifest                                            |
-| liveworkspace/apps/site/app/telemetry/livediagram/catalogue/content.ts   | `IMAGE_SEARCHES`, `IMAGE_SEARCH_PICKS` in Element Editing                                   |
-| liveworkspace/apps/site/app/telemetry/livediagram/event-explanations.ts  | Sentences for the two events                                                                |
-| `liveworkspace/apps/help/app/palette/tools/images/page.mdx`              | "Searching for an image" section                                                            |
-| liveworkspace.app/privacy (the shared policy, in the liveworkspace site) | Openverse named under Service providers                                                     |
+| File                                                                                                                                    | Role                                                                                        |
+| --------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------- |
+| `../packages/model-core/src/image-credit.ts`                                                                                            | `ImageCredit`, its two limits, `isCreditUrl`, `isImageCredit`                               |
+| `packages/document/src/element-types.ts`                                                                                                | `ImageElement.credit`                                                                       |
+| `packages/document/src/validate.ts`                                                                                                     | Image branch calls `isImageCredit` on `credit`                                              |
+| `apps/editor/lib/upload-image.ts`                                                                                                       | `PickedImage`: what every picker tab hands back                                             |
+| `../packages/workbench/src/lib/image-search/openverse.ts`                                                                               | Pure: `openverseSearchUrl`, `parseOpenverseSearch`, `creditFor`                             |
+| `../packages/workbench/src/lib/image-search/search.ts`                                                                                  | `searchOpenverse`: one page over an injected `fetch`, typed errors                          |
+| `../packages/workbench/src/lib/image-search/telemetry.ts`                                                                               | `searchWarningType`, `pickWarningType`: failure → `Error·Warning` token                     |
+| `../packages/workbench/src/lib/image-search/pick.ts`                                                                                    | `storeSearchResult`: download (full, else thumbnail) and store                              |
+| `../packages/workbench/src/lib/image-search/read-capped.ts`                                                                             | `readCapped`: read a body, refusing past a byte cap                                         |
+| `apps/editor/hooks/ui/useImageSearch.ts`                                                                                                | Search tab state: query, pages, status, picking (binds the workbench's `createImageSearch`) |
+| `apps/editor/components/panels/ImageSearchPane.tsx`, bound over `../packages/workbench/src/components/image-search/ImageSearchPane.tsx` | The Search tab's form, grid, states and footer credit                                       |
+| `apps/editor/components/panels/ImagePicker.tsx`                                                                                         | Third tab; `onSelect(image: PickedImage)` carries the credit                                |
+| `apps/editor/hooks/canvas/useEditorImages.ts`                                                                                           | `applyImageToElement` sets / drops `credit`; detach drops it                                |
+| `../packages/workbench/src/components/palette/ImageCreditRow.tsx`                                                                       | Credit line, mounted in `ElementContentSections`' Image section                             |
+| `apps/editor/lib/telemetry-manifest.ts`                                                                                                 | `Element·Searched` in the emitted-pairs manifest                                            |
+| liveworkspace/apps/site/app/telemetry/livediagram/catalogue/content.ts                                                                  | `IMAGE_SEARCHES`, `IMAGE_SEARCH_PICKS` in Element Editing                                   |
+| liveworkspace/apps/site/app/telemetry/livediagram/event-explanations.ts                                                                 | Sentences for the two events                                                                |
+| `liveworkspace/apps/help/app/palette/tools/images/page.mdx`                                                                             | "Searching for an image" section                                                            |
+| liveworkspace.app/privacy (the shared policy, in the liveworkspace site)                                                                | Openverse named under Service providers                                                     |
 
 ## Domain and naming
 
@@ -246,23 +246,23 @@ dropped as stale sends nothing.
 
 ## Testing
 
-| Rule                                                         | Test file                                                        |
-| ------------------------------------------------------------ | ---------------------------------------------------------------- |
-| URL carries q, page, page_size 20, licence filter, mature    | `../packages/workbench/src/lib/image-search/openverse.test.ts`   |
-| Parse keeps valid results, drops broken ones, rejects junk   | `../packages/workbench/src/lib/image-search/openverse.test.ts`   |
-| Credit text, licence labels, no landing URL → no credit      | `../packages/workbench/src/lib/image-search/openverse.test.ts`   |
-| 429 → rate-limited; 500, network, bad JSON → failed          | `../packages/workbench/src/lib/image-search/search.test.ts`      |
-| Full image stored; CORS / non-image / unsupported → thumb    | `../packages/workbench/src/lib/image-search/pick.test.ts`        |
-| Gallery-full is final; both downloads fail → download-failed | `../packages/workbench/src/lib/image-search/pick.test.ts`        |
-| Warning token per search kind and pick failure               | `../packages/workbench/src/lib/image-search/telemetry.test.ts`   |
-| Thumbnail fallback reported once, not on a direct store      | `../packages/workbench/src/lib/image-search/pick.test.ts`        |
-| Over the source cap: refused, no thumbnail, nothing stored   | `../packages/workbench/src/lib/image-search/pick.test.ts`        |
-| Cap by Content-Length, mid-stream cancel, under-cap join     | `../packages/workbench/src/lib/image-search/read-capped.test.ts` |
-| Stages: downloading, saving; again for the thumbnail         | `../packages/workbench/src/lib/image-search/pick.test.ts`        |
-| Placeholders while searching; a tile's until it loads        | `apps/editor/components/panels/ImageSearchPane.test.tsx`         |
-| Picked tile busy, stage copy, others disabled, hand-off      | `apps/editor/components/panels/ImageSearchPane.test.tsx`         |
-| `credit` validation accepts good, rejects bad text / URLs    | `packages/document/src/validate.test.ts`                         |
-| Search tab end to end                                        | Browser verification (no e2e: external network)                  |
+| Rule                                                         | Test file                                                                    |
+| ------------------------------------------------------------ | ---------------------------------------------------------------------------- |
+| URL carries q, page, page_size 20, licence filter, mature    | `../packages/workbench/src/lib/image-search/openverse.test.ts`               |
+| Parse keeps valid results, drops broken ones, rejects junk   | `../packages/workbench/src/lib/image-search/openverse.test.ts`               |
+| Credit text, licence labels, no landing URL → no credit      | `../packages/workbench/src/lib/image-search/openverse.test.ts`               |
+| 429 → rate-limited; 500, network, bad JSON → failed          | `../packages/workbench/src/lib/image-search/search.test.ts`                  |
+| Full image stored; CORS / non-image / unsupported → thumb    | `../packages/workbench/src/lib/image-search/pick.test.ts`                    |
+| Gallery-full is final; both downloads fail → download-failed | `../packages/workbench/src/lib/image-search/pick.test.ts`                    |
+| Warning token per search kind and pick failure               | `../packages/workbench/src/lib/image-search/telemetry.test.ts`               |
+| Thumbnail fallback reported once, not on a direct store      | `../packages/workbench/src/lib/image-search/pick.test.ts`                    |
+| Over the source cap: refused, no thumbnail, nothing stored   | `../packages/workbench/src/lib/image-search/pick.test.ts`                    |
+| Cap by Content-Length, mid-stream cancel, under-cap join     | `../packages/workbench/src/lib/image-search/read-capped.test.ts`             |
+| Stages: downloading, saving; again for the thumbnail         | `../packages/workbench/src/lib/image-search/pick.test.ts`                    |
+| Placeholders while searching; a tile's until it loads        | `../packages/workbench/src/components/image-search/ImageSearchPane.test.tsx` |
+| Picked tile busy, stage copy, others disabled, hand-off      | `../packages/workbench/src/components/image-search/ImageSearchPane.test.tsx` |
+| `credit` validation accepts good, rejects bad text / URLs    | `packages/document/src/validate.test.ts`                                     |
+| Search tab end to end                                        | Browser verification (no e2e: external network)                              |
 
 ## Constants and configuration
 

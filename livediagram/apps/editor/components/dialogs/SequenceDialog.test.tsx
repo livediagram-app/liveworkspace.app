@@ -7,7 +7,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { createShape, type ShapeElement } from '@livediagram/document';
 import { SequenceDialog, type SequenceRows } from './SequenceDialog';
 import { sequenceDialog } from '@liveworkspace/workbench/lib/sequence-dialog-handle';
-import { setActiveTour } from '@/lib/tour-active';
+import { setActiveTour } from '@liveworkspace/workbench/lib/tour-active';
 
 afterEach(cleanup);
 

@@ -197,7 +197,7 @@ export function ImageBackgroundChoices({
     <>
       <ImageSearchPane
         ownerId={access.ownerId}
-        designId={access.designId}
+        itemId={access.designId}
         filters={pageImageFilters(page)}
         columns={3}
         autoFocus={false}
