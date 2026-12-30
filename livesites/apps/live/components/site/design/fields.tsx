@@ -20,10 +20,10 @@ import { ColourPopover } from '@/components/colour/ColourPopover';
 import { PAGE_COLOUR_GROUPS } from '@/components/canvas/page-background-custom';
 import { useSiteColours } from '@/hooks/ui/useSiteColours';
 import type { PropEditor } from '../SiteDesignPanel';
+import { PLACEHOLDER } from './placeholder';
 
 /** A typed field's look: 32px tall, the panel's one input. */
-export const INPUT =
-  'h-8 w-full rounded-md border border-slate-200 bg-white px-2.5 text-[13px] text-slate-900 outline-none transition-colors duration-micro placeholder:text-slate-400 hover:border-slate-300 focus:border-brand-500 focus:ring-2 focus:ring-brand-500/25 motion-reduce:transition-none dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100 dark:placeholder:text-slate-400 dark:hover:border-slate-600 dark:focus:border-brand-400';
+export const INPUT = `h-8 w-full rounded-md border border-slate-200 bg-white px-2.5 text-[13px] text-slate-900 outline-none transition-colors duration-micro ${PLACEHOLDER} hover:border-slate-300 focus:border-brand-500 focus:ring-2 focus:ring-brand-500/25 motion-reduce:transition-none dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100 dark:hover:border-slate-600 dark:focus:border-brand-400`;
 
 /** A control's own label, inside it at its leading edge: quieter than what it is set to, the same in every control.
  *  Leading labels share one width, so the values of a group's controls start on one line. */
@@ -54,8 +54,7 @@ export const INSIDE_BOX =
   'flex w-full min-w-0 items-center gap-2 rounded-md border border-slate-200 bg-white px-2.5 text-[13px] text-slate-900 transition-colors duration-micro hover:border-slate-300 focus-within:border-brand-500 focus-within:ring-2 focus-within:ring-brand-500/25 motion-reduce:transition-none dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100 dark:hover:border-slate-600 dark:focus-within:border-brand-400';
 
 /** The input inside an INSIDE_BOX: no box of its own. */
-export const INSIDE_INPUT =
-  'min-w-0 flex-1 bg-transparent text-[13px] text-slate-900 outline-none placeholder:text-slate-400 dark:text-slate-100 dark:placeholder:text-slate-400';
+export const INSIDE_INPUT = `min-w-0 flex-1 bg-transparent text-[13px] text-slate-900 outline-none ${PLACEHOLDER} dark:text-slate-100`;
 
 /** What a field is set to, for its label row: a name, then a quieter detail ("XL", "32px"). */
 export type Readout = { name: string; detail?: string };

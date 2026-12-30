@@ -11,6 +11,7 @@ import {
   type DescribedSection,
 } from '@livesites/templates/site/describe';
 import { useDescribeSender } from './describe-client';
+import { PLACEHOLDER } from '../design/placeholder';
 
 const Sparkles = lucideGlyph(lucideSparkles, 16);
 
@@ -83,7 +84,7 @@ export function DescribeNewOne({
           disabled={disabled || busy}
           onChange={(e) => setWords(e.target.value)}
           placeholder="A menu with prices in two columns"
-          className="min-h-9 min-w-0 flex-1 rounded-md border border-slate-200 bg-white px-2.5 py-1.5 text-sm text-slate-900 outline-none placeholder:text-slate-400 focus:border-cyan-600 focus:ring-2 focus:ring-cyan-600/20 disabled:opacity-60 max-md:min-h-11 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100"
+          className={`min-h-9 min-w-0 flex-1 rounded-md border border-slate-200 bg-white px-2.5 py-1.5 text-sm text-slate-900 outline-none ${PLACEHOLDER} focus:border-cyan-600 focus:ring-2 focus:ring-cyan-600/20 disabled:opacity-60 max-md:min-h-11 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100`}
         />
         <Button
           type="submit"
