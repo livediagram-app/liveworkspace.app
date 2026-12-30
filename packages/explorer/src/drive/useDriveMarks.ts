@@ -1,14 +1,16 @@
-// Where each of the person's items stands with Google Drive, for the Explorer's marks, the bottom bar's sync icon and My
-// Work's pill (liveworkspace/docs/specs/005-drive/drive.md "The Explorer shows each item's sync"). The config answer says
-// first whether the person is connected; only then are the marks (and the connection, for the banner and the status)
-// asked for, so someone who never connected costs one cheap read per Explorer and nothing more. Read once per mount,
+// Where the items of each space the person runs stand with Google Drive, and which of their spaces have a sync, for the
+// Explorer's marks, the bottom bar's sync icon and each space's pill (liveworkspace/docs/specs/005-drive/drive.md "The
+// Explorer shows each item's sync"). The config answer says first whether a space of theirs has a sync; only then are
+// the marks asked for, so anyone else costs one cheap read per Explorer and nothing more. Read once per mount,
 // again when the window regains focus (at most every DRIVE_MARKS_MIN_GAP_MS), and, while anything is on its way, once
-// just after the service's next pass is due (sync-state.ts nextReadIn). Nothing while the tab is hidden; no loop.
+// just after the next pass is due (sync-state.ts nextReadIn). Nothing while the tab is hidden; no loop.
 import { useCallback, useEffect, useInsertionEffect, useMemo, useRef, useState } from 'react';
 import type { DriveClient } from '@liveworkspace/drive/client';
 import {
   DRIVE_OFF,
+  driveStateOf,
   nextReadIn,
+  runsOf,
   stillSeen,
   type DriveSeenItem,
   type DriveSeenNote,
@@ -17,27 +19,25 @@ import {
 
 export type { DriveMark } from './sync-state';
 
-/** The Drive service's calls the Explorer makes: a Drive client (createDriveClient) over the host's own origin. */
-export type DriveMarksClient = Pick<DriveClient, 'config' | 'marks' | 'connection'> &
-  Partial<Pick<DriveClient, 'check'>>;
+/** The Drive service's calls the Explorer's marks make: a Drive client (createDriveClient) over the host's own origin. */
+export type DriveMarksClient = Pick<DriveClient, 'config' | 'marks'>;
 
-/** A team's mirror's calls (drive.md "A team's mirror"): its admins' Google Drive card on the team's page. */
+/** A space's sync's calls (drive.md "The space's card"): its Google Drive card on its page, and the sync icon's Sync
+ *  Now. */
 export type TeamDriveClient = Pick<
   DriveClient,
-  'teamConnection' | 'renameTeamFolder' | 'disconnectTeam' | 'checkTeam'
+  'teamConnection' | 'renameTeamFolder' | 'pauseTeam' | 'disconnectTeam' | 'checkTeam'
 >;
 
-/** What a host hands the Explorer for Drive: the client, liveworkspace's origin for the banner's Reconnect, and how to
- *  open Settings › Cloud Sync in place (else the page goes to its own address with Cloud Sync named on it); `team`
- *  where the host's pages draw a team's Google Drive card. */
+/** What a host hands the Explorer for Drive: the client, and liveworkspace's origin, where Connect goes; `team` where
+ *  the host's pages draw a space's Google Drive card. */
 export type ExplorerDriveHost = {
   client: DriveMarksClient;
   workspaceOrigin: string;
-  openCloudSync?: () => void;
   team?: TeamDriveClient;
 };
 
-/** The own items the Explorer saw on their way to Drive before the service listed them (sync-state.ts), kept while
+/** The items the Explorer saw on their way to Drive before the service listed them (sync-state.ts), kept while
  *  they are, for the sync icon's list. Noted by the marks as they draw. */
 export class DriveSeen {
   private items = new Map<string, DriveSeenItem>();
@@ -97,7 +97,7 @@ export class DriveSeen {
 
 export type DriveMarks = DriveSyncState & {
   seen: DriveSeen;
-  // Sync Now: the service's Check now, then a read.
+  // Sync Now: the service's Check now for each space they run, then a read.
   checkNow: () => Promise<void>;
 };
 
@@ -106,6 +106,17 @@ export const DRIVE_MARKS_MIN_GAP_MS = 30_000;
 
 const noCheck = async () => {};
 
+// What moves as a pass gets on: two reads alike in it found nothing new.
+const progressOf = (sync: DriveSyncState): string =>
+  JSON.stringify(
+    [...runsOf(sync)].map(({ space, run }) => [
+      space,
+      run.lastSyncedAt,
+      run.pendingTotal,
+      run.syncing,
+    ]),
+  );
+
 export function useDriveMarks(
   host: ExplorerDriveHost | null | undefined,
   now: () => number = Date.now,
@@ -113,10 +124,12 @@ export function useDriveMarks(
   const [sync, setSync] = useState<DriveSyncState>(DRIVE_OFF);
   const [seen] = useState(() => new DriveSeen());
   const client = host?.client ?? null;
+  const team = useRef(host?.team);
   // The clock is the caller's (a test's); read through a ref so a fresh function each render changes nothing.
   const clock = useRef(now);
   useInsertionEffect(() => {
     clock.current = now;
+    team.current = host?.team;
   });
   // The read the effect below set up, for Sync Now.
   const readNow = useRef<() => Promise<void>>(noCheck);
@@ -158,39 +171,19 @@ export function useDriveMarks(
           connected = config.data.enabled && config.data.connected;
         }
         if (!connected) return;
-        const [answer, connection] = await Promise.all([client.marks(), client.connection()]);
-        if (!live) return;
-        if (connection.ok && !connection.data.connected) {
-          // Disconnected elsewhere: nothing shows, as for someone never connected.
+        const answer = await client.marks();
+        if (!live || !answer.ok) return;
+        const next = driveStateOf(answer.data.spaces ?? []);
+        if (next.spaces.size === 0) {
+          // Disconnected elsewhere: nothing shows, as for someone with no sync.
           connected = false;
           current = DRIVE_OFF;
           seen.clear();
           setSync(DRIVE_OFF);
           return;
         }
-        const previous = current;
-        const data = answer.ok ? answer.data : null;
-        const conn = connection.ok && connection.data.connected ? connection.data : null;
-        const next: DriveSyncState = {
-          on: true,
-          byId: data ? new Map(data.marks.map((m) => [m.id, m])) : previous.byId,
-          needsReconnect: conn ? conn.status === 'needs_reconnect' : previous.needsReconnect,
-          paused: conn ? conn.reason === 'plan' : previous.paused,
-          status: conn?.status ?? previous.status,
-          syncing: data?.syncing ?? conn?.syncing ?? previous.syncing,
-          nextPassAt: data ? (data.nextPassAt ?? null) : previous.nextPassAt,
-          lastSyncedAt: data?.lastSyncedAt ?? conn?.lastSyncedAt ?? previous.lastSyncedAt,
-          pending: data ? (data.pending ?? []) : previous.pending,
-          pendingTotal: data
-            ? (data.pendingTotal ?? data.pending?.length ?? 0)
-            : previous.pendingTotal,
-        };
-        streak.syncing = next.syncing ? streak.syncing + 1 : 0;
-        const same =
-          next.lastSyncedAt === previous.lastSyncedAt &&
-          next.pendingTotal === previous.pendingTotal &&
-          next.syncing === previous.syncing;
-        streak.idle = same ? streak.idle + 1 : 0;
+        streak.syncing = [...runsOf(next)].some((s) => s.run.syncing) ? streak.syncing + 1 : 0;
+        streak.idle = progressOf(next) === progressOf(current) ? streak.idle + 1 : 0;
         current = next;
         seen.prune(next);
         setSync(next);
@@ -201,7 +194,9 @@ export function useDriveMarks(
     };
     readNow.current = async () => {
       // A Check now within 30 s of the last is the service's to skip; the read shows where things stand either way.
-      if (connected && client.check) await client.check();
+      const check = team.current?.checkTeam;
+      if (connected && check)
+        await Promise.all([...runsOf(current)].filter((s) => !s.paused).map((s) => check(s.space)));
       streak.idle = 0;
       lastRead = -Infinity;
       await read();
@@ -209,7 +204,7 @@ export function useDriveMarks(
 
     void read();
     const onFocus = () => {
-      // Someone not connected was answered once; a connection made elsewhere shows on the next visit. A failed config
+      // Someone with no sync was answered once; one connected elsewhere shows on the next visit. A failed config
       // read left `connected` unknown, so it is asked again here.
       if (connected === false) return;
       if (clock.current() - lastRead < DRIVE_MARKS_MIN_GAP_MS) return;

@@ -6,6 +6,7 @@
 
 import { lazy, Suspense, type ReactNode } from 'react';
 import type { TrashSpace } from '../../drag/drag';
+import { myWorkId } from '@liveworkspace/api-schema/my-work';
 import { MyWorkIcon } from '../../ui/icons';
 // My Work's plan pill loads after the page (site.md "Performance and limits"): it waits on the subscription anyway.
 const SpacePlanBadge = lazy(() =>
@@ -16,7 +17,7 @@ import { BrowserIcon } from '../host';
 import { TeamPage } from '../TeamPane';
 import { useExplorer } from '../context';
 import { useTeams } from '../../teams/context';
-import { LazyDriveSyncPill as DriveSyncPill } from '../../drive/drive-context';
+import { LazyDriveSyncPill } from '../../drive/drive-context';
 import { filesCountOf, type FilesCountNote, type SpaceTab } from './space';
 import { SpaceShell } from './SpaceShell';
 
@@ -63,6 +64,7 @@ function OwnSpacePage({
   children: ReactNode;
 }) {
   const offline = 'offline' in space;
+  const { viewerId } = useExplorer();
   const members = useTeams().myTeams?.myWork?.members ?? 1;
   return (
     <SpaceShell
@@ -76,8 +78,8 @@ function OwnSpacePage({
             <Suspense fallback={null}>
               <SpacePlanBadge teamId={null} />
             </Suspense>
-            {/* Beside the plan, while Google Drive is connected (drive.md "My Work's Sync Enabled pill"). */}
-            <DriveSyncPill />
+            {/* Beside the plan, while it has a Google Drive sync (drive.md "A space's Sync Enabled pill"). */}
+            {viewerId ? <LazyDriveSyncPill space={myWorkId(viewerId)} /> : null}
           </>
         )
       }

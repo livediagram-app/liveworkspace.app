@@ -64,7 +64,7 @@ import { copyText } from './copy-link';
 import type { InviteComposerHandle } from './InviteComposer';
 import { RowMenu } from './PeopleList';
 import { PeopleTab } from './PeopleTab';
-import { useDriveHost } from '../../drive/drive-context';
+import { LazyDriveSyncPill, useDriveHost } from '../../drive/drive-context';
 import { TeamBrandTab } from './TeamBrandTab';
 import { SpaceBadge } from '../SpaceBadge';
 import { useTeams } from '../context';
@@ -304,7 +304,7 @@ function TeamHeader({
   details: TeamDetails;
   actions: TeamActions;
   onInvite: () => void;
-  /** Opens People at the team's Google Drive card (its admins, where the host offers it). */
+  /** Opens People at the space's Google Drive card (its admins, where the host offers it). */
   onDrive: () => void;
   /** Opens the People tab: the members' discs lead there, as the tab does. */
   onPeople: () => void;
@@ -338,8 +338,11 @@ function TeamHeader({
         : actions.askLink(),
     );
   };
-  // Someone's My Work has a team's People, but its name, logo, Drive and organisation are its owner's own.
+  // Someone's My Work has a team's People, but its name, logo and organisation are its owner's own.
   const { myWork } = actions;
+  const driveRow = drive?.team
+    ? [{ label: 'Google Drive Sync', icon: <CloudIcon />, run: onDrive }]
+    : [];
   const menu = [
     ...(actions.admin && !myWork
       ? [
@@ -354,9 +357,7 @@ function TeamHeader({
               ]
             : []),
           { label: 'Invite Link', icon: <LinkIcon />, run: actions.askLink },
-          ...(drive?.team
-            ? [{ label: 'Google Drive Sync', icon: <CloudIcon />, run: onDrive }]
-            : []),
+          ...driveRow,
           ...(teamsHost?.changeOrganisation
             ? [
                 {
@@ -367,7 +368,9 @@ function TeamHeader({
               ]
             : []),
         ]
-      : []),
+      : actions.admin
+        ? driveRow
+        : []),
     ...(phone && helpHref
       ? [
           {
@@ -431,6 +434,8 @@ function TeamHeader({
             ) : (
               <SpaceProBadge teamId={team.id} size="md" />
             )}
+            {/* Beside the plan, while the space has a Google Drive sync (drive.md "A space's Sync Enabled pill"). */}
+            <LazyDriveSyncPill space={team.id} />
           </div>
           <p className={`m-0 truncate text-[13px] ${MUTED}`}>
             {pending ? (

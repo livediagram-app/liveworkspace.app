@@ -25,8 +25,7 @@ import {
 import { SpacePlaces } from './SpacePlaces';
 import { InviteLinkCard, LeaveTeam, RolesCard } from './TeamSideCards';
 
-// A team's Google Drive card, loaded only on an admin's People tab where the host offers it (drive.md "The team's
-// card").
+// The space's Google Drive card, loaded where the host offers Drive (drive.md "The space's card").
 const TeamDriveCard = lazy(() =>
   import('./TeamDriveCard').then((m) => ({ default: m.TeamDriveCard })),
 );
@@ -46,7 +45,7 @@ export function PeopleTab({
   reload: () => void;
   helpHref?: string;
   composer?: React.RefObject<InviteComposerHandle | null>;
-  /** The member it opens at. */
+  /** The member it opens at, or the Google Drive card (DRIVE_TEAM_AT). */
   at?: string | null;
   /** Whose plan the side card shows: the team's, or null for the person's own My Work. */
   planOf?: string | null;
@@ -145,11 +144,12 @@ export function PeopleTab({
             beforeAdding={beforeAdding}
           />
         ) : null}
-        {actions.admin && !actions.myWork && drive?.team ? (
+        {drive?.team ? (
           <Suspense fallback={null}>
             <TeamDriveCard
               teamId={details.team.id}
               teamName={details.team.name}
+              admin={actions.admin}
               host={{ ...drive, team: drive.team }}
             />
           </Suspense>

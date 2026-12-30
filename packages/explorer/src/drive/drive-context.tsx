@@ -1,17 +1,15 @@
 'use client';
 
-// The Explorer page's one Drive state (useDriveMarks), for the parts drawn away from the items: the bottom bar's sync icon
-// and My Work's Sync Enabled pill (liveworkspace/docs/specs/005-drive/drive.md "The Explorer's sync indicator", "My
-// Work's Sync Enabled pill"). Null outside the page, and for a guest.
+// The Explorer page's one Drive state (useDriveMarks), for the parts drawn away from the items: the bottom bar's sync
+// icon and each space's Sync Enabled pill (liveworkspace/docs/specs/005-drive/drive.md "The Explorer's sync indicator",
+// "A space's Sync Enabled pill"). Null outside the page, for a guest, and for someone in no space with a sync.
 
 import { createContext, lazy, Suspense, useContext, useMemo, type ReactNode } from 'react';
+import { runsOf } from './sync-state';
 import type { DriveMarks, ExplorerDriveHost } from './useDriveMarks';
 
-/** The marks, and the host's way to Settings › Cloud Sync (open-cloud-sync.ts falls back on the address without one). */
-export type DriveSyncValue = { marks: DriveMarks; openCloudSync: (() => void) | undefined };
-
-const DriveSyncContext = createContext<DriveSyncValue | null>(null);
-// The host's Drive, connected or not: a team's Google Drive card asks it whatever the viewer's own Cloud Sync is.
+const DriveSyncContext = createContext<DriveMarks | null>(null);
+// The host's Drive, synced or not: a space's Google Drive card asks it whatever the marks say.
 const DriveHostContext = createContext<ExplorerDriveHost | null>(null);
 
 export function DriveSyncProvider({
@@ -23,10 +21,7 @@ export function DriveSyncProvider({
   marks: DriveMarks;
   children: ReactNode;
 }) {
-  const value = useMemo(
-    () => (host && marks.on ? { marks, openCloudSync: host.openCloudSync } : null),
-    [host, marks],
-  );
+  const value = useMemo(() => (host && marks.spaces.size > 0 ? marks : null), [host, marks]);
   return (
     <DriveHostContext.Provider value={host ?? null}>
       <DriveSyncContext.Provider value={value}>{children}</DriveSyncContext.Provider>
@@ -34,25 +29,26 @@ export function DriveSyncProvider({
   );
 }
 
-/** The host's Drive (null where it has none), for a team's Google Drive card. */
+/** The host's Drive (null where it has none), for a space's Google Drive card. */
 export function useDriveHost(): ExplorerDriveHost | null {
   return useContext(DriveHostContext);
 }
 
-/** The person's Drive state while they are connected; null otherwise (nothing Drive's shows). */
-export function useDriveSync(): DriveSyncValue | null {
+/** The Drive state while a space of theirs has a sync; null otherwise (nothing Drive's shows). */
+export function useDriveSync(): DriveMarks | null {
   return useContext(DriveSyncContext);
 }
 
-// The bottom bar's sync icon and My Work's pill, from their own chunks: only someone connected draws them, so their
-// code (the icon's popover, its words and buttons, the Drive logo) stays out of the Explorer's first load (site.md
+// The bottom bar's sync icon and a space's pill, from their own chunks: only someone with a synced space draws them, so
+// their code (the icon's popover, its words and buttons, the Drive logo) stays out of the Explorer's first load (site.md
 // "Performance and limits"). The context says yes first; only then does the chunk load.
 const Sync = lazy(() => import('./DriveSyncButton').then((m) => ({ default: m.DriveSyncButton })));
 const Pill = lazy(() => import('./DriveSyncPill').then((m) => ({ default: m.DriveSyncPill })));
 
-/** The bottom bar's sync icon, while Drive is connected; `className` is the bar's control chrome. */
+/** The bottom bar's sync icon, for whoever runs a space with a sync; `className` is the bar's control chrome. */
 export function LazyDriveSyncButton({ className }: { className: string }) {
-  if (!useDriveSync()) return null;
+  const sync = useDriveSync();
+  if (!sync || runsOf(sync).next().done) return null;
   return (
     <Suspense fallback={null}>
       <Sync className={className} />
@@ -60,12 +56,12 @@ export function LazyDriveSyncButton({ className }: { className: string }) {
   );
 }
 
-/** My Work's Sync Enabled pill, while Drive is connected. */
-export function LazyDriveSyncPill() {
-  if (!useDriveSync()) return null;
+/** A space's Sync Enabled pill, for everyone in it while it has a sync. */
+export function LazyDriveSyncPill({ space }: { space: string }) {
+  if (!useDriveSync()?.spaces.has(space)) return null;
   return (
     <Suspense fallback={null}>
-      <Pill />
+      <Pill space={space} />
     </Suspense>
   );
 }

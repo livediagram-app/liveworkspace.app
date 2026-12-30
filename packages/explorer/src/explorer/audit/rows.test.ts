@@ -159,7 +159,7 @@ describe('auditSentence', () => {
     expect(says('webhook_removed', { title: 'Alerts' })).toBe(
       'Ann Lee removed the connection Alerts',
     );
-    // A team's Google Drive mirror (drive.md "A team's mirror"): the folder's name, from the detail or the title.
+    // A space's Google Drive sync (drive.md "Audit"): the folder's name, from the detail or the title.
     const folder = {
       title: 'Design (liveworkspace)',
       detail: { folder: 'Design (liveworkspace)' },
@@ -172,7 +172,10 @@ describe('auditSentence', () => {
     );
     expect(
       says('drive_folder_changed', { title: 'New', detail: { folder: 'New', from: 'Old' } }),
-    ).toMatch(/^Ann Lee renamed the team’s Drive folder to .*New/);
+    ).toMatch(/^Ann Lee renamed the Google Drive folder to .*New/);
+    expect(says('drive_paused', folder)).toMatch(/^Ann Lee paused Google Drive sync to .*Design/);
+    expect(says('drive_resumed', folder)).toMatch(/^Ann Lee resumed Google Drive sync to .*Design/);
+    expect(says('drive_stopped', folder)).toMatch(/^Ann Lee ended Google Drive sync to .*Design/);
     expect(says('drive_connected', { title: 'Only title', detail: null })).toContain('Only title');
   });
 
@@ -215,6 +218,14 @@ describe('auditDetail', () => {
     expect(auditDetail(ev('webhook_removed', { detail: { kind: 'odd' } }))).toBeNull();
     expect(auditDetail(ev('trashed'))).toBeNull();
     expect(auditDetail(ev('drive_connected'))).toBe('Google Drive');
+    expect(auditDetail(ev('drive_paused'))).toBe('Google Drive');
+    expect(auditDetail(ev('drive_stopped', { detail: { reason: 'left' } }))).toBe(
+      'The person who connected it left the space',
+    );
+    expect(auditDetail(ev('drive_stopped', { detail: { reason: 'closed' } }))).toBe(
+      'The person who connected it closed their account',
+    );
+    expect(auditDetail(ev('drive_stopped'))).toBe('Google Drive');
     expect(auditDetail(ev('drive_folder_changed', { detail: { from: 'Old' } }))).toContain('Old');
   });
 });

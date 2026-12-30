@@ -16,7 +16,6 @@ export const DRIVE_MARK_LABEL: Record<DriveMarkState, string> = {
   syncing: 'Syncing to Google Drive…',
   failed: 'Couldn’t sync to Google Drive. Trying again automatically.',
 };
-const DRIVE_NOTICE_LABEL = 'Moved to a Drive folder liveworkspace can’t see.';
 
 // Lucide's cloud glyphs on their 24-unit grid: cloud-check and cloud-alert split into the cloud, which stays as quiet
 // as the metadata beside it, and the symbol on it, which alone takes a colour; and the whole cloud, for the ring.
@@ -48,12 +47,19 @@ export function DriveCloud({
   settling = false,
   calm = false,
 }: {
-  state: DriveMarkState;
+  /** `paused` is the cloud alone, with nothing on it: a sync that stands still because an admin said so. */
+  state: DriveMarkState | 'paused';
   size?: number;
   settling?: boolean;
   calm?: boolean;
 }) {
   const mask = useId();
+  if (state === 'paused')
+    return (
+      <Glyph size={size} units={24}>
+        <path d={CLOUD.whole} />
+      </Glyph>
+    );
   if (state === 'waiting' || state === 'syncing') {
     return (
       <Glyph size={size} units={24}>
@@ -134,30 +140,3 @@ export function DriveSyncMark({
     </Tooltip>
   );
 }
-
-export function DriveNoticeMark() {
-  return (
-    <Tooltip label={DRIVE_NOTICE_LABEL}>
-      <span
-        role="img"
-        tabIndex={0}
-        aria-label={DRIVE_NOTICE_LABEL}
-        data-drive-notice=""
-        className="inline-flex shrink-0 items-center rounded-sm text-amber-600 focus-visible:outline-2 focus-visible:outline-brand-500 dark:text-amber-400"
-      >
-        <Glyph size={13} units={24}>
-          <rect x={14} y={17} width={8} height={5} rx={1} />
-          {FOLDER_LOCK.map((d) => (
-            <path key={d} d={d} />
-          ))}
-        </Glyph>
-      </span>
-    </Tooltip>
-  );
-}
-
-// Lucide's folder-lock.
-const FOLDER_LOCK = [
-  'M10 20H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h3.9a2 2 0 0 1 1.69.9l.81 1.2a2 2 0 0 0 1.67.9H20a2 2 0 0 1 2 2v2.5',
-  'M20 17v-2a2 2 0 1 0-4 0v2',
-] as const;
