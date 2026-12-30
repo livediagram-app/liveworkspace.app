@@ -134,6 +134,15 @@ export function SendToDiagramDialog({
     };
   }, []);
 
+  // After the draw that shows it: a frame asked for with the draft can come first, with nothing yet to scroll to.
+  useEffect(() => {
+    if (!preview) return;
+    previewRef.current?.scrollIntoView?.({
+      block: 'nearest',
+      behavior: prefersReducedMotion() ? 'auto' : 'smooth',
+    });
+  }, [preview]);
+
   const busy = phase !== 'idle';
   const shown = preview && preview.kind === kind ? preview.graph : null;
   const named = where.mode === 'update' || name.trim() !== '';
@@ -150,12 +159,6 @@ export function SendToDiagramDialog({
       setPreview({ graph, kind });
       setPhase('idle');
       workbench.track('UI', 'Used', 'SendToDiagram');
-      requestAnimationFrame(() =>
-        previewRef.current?.scrollIntoView?.({
-          block: 'nearest',
-          behavior: prefersReducedMotion() ? 'auto' : 'smooth',
-        }),
-      );
     } catch (err) {
       workbench.track('UI', 'Refused', 'SendToDiagram');
       if (!live.current) return;
