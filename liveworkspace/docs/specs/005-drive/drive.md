@@ -560,6 +560,14 @@ Sync Enabled pill leads there. The card reads
 `GET /api/drive/team-connection?team=<id>` when People opens; a deployment without Drive (`503 drive_not_configured`)
 draws no card at all.
 
+- **The card and the page agree, with no reload.** What the card does or learns (Pause, Resume, Rename Folder,
+  Disconnect, a connection just made, a sync that stopped) has the marks, the pill and the sync icon read again at once.
+  When someone in the space is removed or changes role beside it, the card reads again, and once more 5 s later for the
+  pass that pauses a sync whose connector is no longer an admin.
+- **Not read:** the first read failed, so whether there is a sync isn't known. "Couldn't read this space's Google Drive
+  sync just now." with **Try Again**, the status "Offline". No folder field and no Connect, which could start a second
+  sync.
+
 - **Not on Pro** (`included: false`, not connected): the card is still there, never a missing control. Its
   title carries the outline Pro badge, and it reads "Copy this space's files and folders into one Google Drive
   folder. Google Drive sync comes with Pro." with **Upgrade to Pro**, which opens the upgrade
