@@ -27,9 +27,8 @@ import { ChoiceSkeleton, Field, INPUT, SELECT, ShowToggle } from './option-parts
 const HEAD = 'text-xs font-semibold text-slate-900 dark:text-slate-100';
 const CHECK =
   'flex cursor-pointer items-center gap-2 text-sm text-slate-800 pointer-coarse:min-h-10 dark:text-slate-100';
-/** A select or field whose choice has gone. */
-const GONE = 'border-amber-500 dark:border-amber-400';
-const lookOf = (gone: boolean) => `${SELECT} pointer-coarse:min-h-10 ${gone ? GONE : ''}`;
+/** A select, edged in amber while its choice has gone (`aria-invalid`). */
+const PICK = `${SELECT} pointer-coarse:min-h-10 aria-invalid:border-amber-500 dark:aria-invalid:border-amber-400`;
 
 type Props = {
   draft: ConnectDraft;
@@ -82,7 +81,12 @@ function ShowFrom({ draft, onChange }: Props) {
   };
   return (
     <Field label="Show From">
-      <select className={lookOf(gone)} value={value} onChange={(e) => pick(e.currentTarget.value)}>
+      <select
+        className={PICK}
+        aria-invalid={gone || undefined}
+        value={value}
+        onChange={(e) => pick(e.currentTarget.value)}
+      >
         {gone ? <option value={value}>Missing</option> : null}
         <optgroup label="Cards">
           <option value="">Every Board</option>
@@ -110,7 +114,7 @@ function HowMany({ draft, onChange }: Props) {
   return (
     <Field label="How Many">
       <select
-        className={lookOf(false)}
+        className={PICK}
         value={draft.cardsCount}
         onChange={(e) => onChange({ cardsCount: Number(e.currentTarget.value) })}
       >
@@ -136,7 +140,7 @@ function CardChoices({ draft, onChange }: Props) {
       <div className="grid grid-cols-2 gap-2.5">
         <Field label="Column">
           <select
-            className={`${lookOf(false)} disabled:cursor-not-allowed disabled:opacity-50`}
+            className={`${PICK} disabled:cursor-not-allowed disabled:opacity-50`}
             value={draft.column}
             disabled={!board}
             onChange={(e) => onChange({ column: e.currentTarget.value })}
@@ -152,7 +156,7 @@ function CardChoices({ draft, onChange }: Props) {
         {outline.types.length > 1 ? (
           <Field label="Card Type">
             <select
-              className={lookOf(false)}
+              className={PICK}
               value={draft.cardType}
               onChange={(e) => onChange({ cardType: e.currentTarget.value })}
             >
@@ -167,7 +171,7 @@ function CardChoices({ draft, onChange }: Props) {
         ) : null}
         <Field label="Sort">
           <select
-            className={lookOf(false)}
+            className={PICK}
             value={draft.sort}
             onChange={(e) => onChange({ sort: e.currentTarget.value as ConnectDraft['sort'] })}
           >
@@ -213,7 +217,8 @@ function ColumnSelect({
   return (
     <Field label={label} hint={missing ? gone : null}>
       <select
-        className={lookOf(missing)}
+        className={PICK}
+        aria-invalid={missing || undefined}
         value={value}
         onChange={(e) => onPick(e.currentTarget.value)}
       >
@@ -339,7 +344,8 @@ function FieldChoices({ draft, onChange }: Props) {
           <PartRow key={slot} label={SLOT_LABEL[slot]} gone={gone}>
             {({ id, note }) => (
               <select
-                className={lookOf(gone)}
+                className={PICK}
+                aria-invalid={gone || undefined}
                 value={value}
                 id={id}
                 aria-describedby={note}

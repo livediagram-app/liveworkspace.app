@@ -89,7 +89,9 @@ describe('the choices of a Cards section', () => {
     expect(price.selectedOptions[0]!.textContent).toBe('Missing');
     const note = document.getElementById(price.getAttribute('aria-describedby')!)!;
     expect(note.textContent).toMatch(/^This field was deleted or changed, so this part is empty/);
+    expect(price.getAttribute('aria-invalid')).toBe('true');
     pick('Price', 'f-price');
+    expect(price.getAttribute('aria-invalid')).toBeNull();
     expect(last().slots?.price).toBe('f-price');
     expect(price.getAttribute('aria-describedby')).toBeNull();
   });
