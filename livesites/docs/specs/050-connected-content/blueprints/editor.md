@@ -28,7 +28,7 @@ Code: `apps/live/components/site/connected/`.
   `connectedApi.planCards` once a plan is picked for Cards (its boards, types and fields), kept in the draft as a
   form's choices are. When they land, `pinnedSlots` fills the Show's slots, so the link holds ids from the start and the
   source is read once. A slot's select lists None, then the fields its slot takes; a chosen field that is gone is a
-  selected **Missing** option with its line under it. A source change also reads again: `lastRead(source)` in the store
+  selected **Missing** option with its line under it. A source change also reads again: `drawnState(source, state)` in the store
   keeps the item's last content on the canvas and in the preview until the new read lands.
 - `renderEditorPage(site, pageId, connected)`: connected sections' cache entries also key on their content object, so
   a read redraws only their sections.
