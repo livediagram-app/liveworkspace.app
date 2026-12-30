@@ -189,6 +189,42 @@ describe('ingest', () => {
     expect(env.rows).toHaveLength(0);
   });
 
+  // New accounts and sign-ins by method (telemetry.md "How people sign in"): the accounts Worker's alone.
+  it('takes the method events for an app from its Worker, and for liveworkspace.app with any app’s key', async () => {
+    const prod = () => testEnv({ ENVIRONMENT: 'production' });
+    const platform = prod();
+    const made = { category: 'Session', action: 'AccountCreated', type: 'Google' };
+    const back = { category: 'Session', action: 'AccountSignedIn', type: 'Email' };
+    const old = { category: 'Session', action: 'SignedInWith', type: 'AlreadySignedIn' };
+    const view = { category: 'UI', action: 'Toggled', type: 'ExplorerViewCard' };
+    const batch = (env: ReturnType<typeof prod>, headers: Record<string, string>) =>
+      handleIngest(
+        post({ app: 'liveworkspace.app', events: [made, back, view, old] }, headers),
+        env,
+      );
+    await batch(platform, { 'X-Telemetry-Key': 'lp-key' });
+    expect(platform.rows.map((r) => [r.app, r.action, r.type])).toEqual([
+      ['liveworkspace.app', 'AccountCreated', 'Google'],
+      ['liveworkspace.app', 'AccountSignedIn', 'Email'],
+    ]);
+    const planner = prod();
+    await handleIngest(
+      post({ app: 'liveplanner.app', events: [made, back] }, { 'X-Telemetry-Key': 'lp-key' }),
+      planner,
+    );
+    expect(planner.rows.map((r) => r.app)).toEqual(['liveplanner.app', 'liveplanner.app']);
+    const refused = prod();
+    // A key that is no app's, and any page: an app's own or liveworkspace.app's.
+    await batch(refused, { 'X-Telemetry-Key': 'wrong' });
+    for (const [app, origin] of [
+      ['liveplanner.app', 'https://liveplanner.app'],
+      ['liveplanner.app', 'https://liveworkspace.app'],
+      ['liveworkspace.app', 'https://liveworkspace.app'],
+    ] as const)
+      await handleIngest(post({ app, events: [made, back] }, fromPage(origin)), refused);
+    expect(refused.rows).toEqual([]);
+  });
+
   it('takes localhost pages only in development', async () => {
     const prod = testEnv({ ENVIRONMENT: 'production' });
     const dev = testEnv();
