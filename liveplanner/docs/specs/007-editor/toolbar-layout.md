@@ -38,7 +38,7 @@ couldn't load, not found) have no menu button and no Explorer. The popover hangs
 button's left edge (`computeDockAnchor(..., 'button')`). The button has no hover card: it
 got in the way of the Explorer's app switcher, and the logo is plain. Its `aria-label` ("Explorer") names it.
 
-The Explorer's header holds New <Kind> and **Open Explorer** (the whole Explorer, on liveworkspace.app: liveworkspace's one-explorer.md "The editors' panel: a mini dashboard"), then its own **⋯** menu: New Plan, then the open plan's own verbs
+The Explorer's header holds New <Kind> and **Open Explorer** (the whole Explorer, on liveworkspace.app: liveworkspace's one-explorer.md "The editors' panel: Home's dashboard"), then its own **⋯** menu: New Plan, then the open plan's own verbs
 (**Share**, **Export**, and the open plan's own **Webhooks**), then the app's rows (Search, Settings and the like). Webhooks is
 offered to a signed-in account who can edit the whole plan (not a Viewer, a Participant or a one-tab link) and opens
 the same Webhooks dialog as an item's ⋯ menu in the Explorer, for this plan alone

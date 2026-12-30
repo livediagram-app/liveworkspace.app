@@ -27,7 +27,7 @@ same id to `ArrivedItemContext`, so the list views' `useRevealArrived` brings th
 CF3. `CONTAINING_RING_MS` = 6,000: the provider drops `shown` that long after `show`. `useArrivedItem`'s cleanup takes
 `data-arrived` and `aria-current` off the rows it marked, so the ring goes when the id does (the view's rows stay).
 
-CF4. The editors' panel shows no place (it is a mini dashboard, Work Tracker 1858): its `here` is never true, and its
+CF4. The editors' panel shows no place (it is Home's dashboard, Work Tracker 2057): its `here` is never true, and its
 `navigate` opens the full Explorer at the place, where the page's own provider marks the row.
 
 ## Tests
