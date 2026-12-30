@@ -88,6 +88,7 @@ type IndexItem = {
   createdAt: number;
   updatedAt: number;
   trashedAt?: number | null;
+  archivedAt?: number | null;
   summary?: { pageKind?: unknown; pages?: unknown; [k: string]: unknown };
 };
 
@@ -153,12 +154,12 @@ export function connectedReader(deps: ReaderDeps): ConnectedReader {
         res.status >= 500 ? 'unavailable' : 'no_access',
         res.status >= 500
           ? "Your Explorer didn't answer. Try again."
-          : `You can't open this ${noun} any more.`,
+          : `You can't open this ${noun}.`,
       );
     const body = await bodyOf<{ grant?: string; expiresAt?: number; trashed?: boolean }>(res);
     if (body.trashed) throw new ReadFailure('gone', `This ${noun} is in the Trash.`);
     if (typeof body.grant !== 'string')
-      throw new ReadFailure('no_access', `You can't open this ${noun} any more.`);
+      throw new ReadFailure('no_access', `You can't open this ${noun}.`);
     // The index answers `expiresAt` in seconds or ms; either way a minute before it.
     const raw = typeof body.expiresAt === 'number' ? body.expiresAt : 0;
     const expires = raw > 0 && raw < 1e12 ? raw * 1000 : raw || now() + 600_000;
@@ -184,7 +185,7 @@ export function connectedReader(deps: ReaderDeps): ConnectedReader {
     if (res.status >= 500) throw unavailable(app);
     if (res.status === 404 || res.status === 410)
       throw new ReadFailure('gone', `This ${noun} isn't there any more.`);
-    if (!res.ok) throw new ReadFailure('no_access', `You can't open this ${noun} any more.`);
+    if (!res.ok) throw new ReadFailure('no_access', `You can't open this ${noun}.`);
     return res;
   }
 
@@ -192,11 +193,14 @@ export function connectedReader(deps: ReaderDeps): ConnectedReader {
     `/api/${ITEMS_SEGMENT[app]}/${encodeURIComponent(id)}`;
 
   async function listItems(query: Record<string, string>): Promise<IndexItem[]> {
-    const qs = new URLSearchParams({ view: 'all', limit: '60', ...query });
+    // `search` is everything the person can open, items they were only sent a link to included; a folder's list is all.
+    const view = query.folder ? 'all' : 'search';
+    const qs = new URLSearchParams({ view, limit: '60', ...query });
     const res = await index(`/api/index/items?${qs}`);
     if (!res.ok) throw new ReadFailure('unavailable', "Your Explorer couldn't be read. Try again.");
     const body = await bodyOf<{ items?: IndexItem[] }>(res);
-    return (body.items ?? []).filter((i) => !i.trashedAt);
+    // An archived item can't be shown until it is moved out (its grant says so).
+    return (body.items ?? []).filter((i) => !i.trashedAt && !i.archivedAt);
   }
 
   async function lookup(ids: readonly string[]): Promise<IndexItem[]> {
@@ -205,7 +209,7 @@ export function connectedReader(deps: ReaderDeps): ConnectedReader {
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ ids }),
     });
-    if (!res.ok) throw new ReadFailure('no_access', "You can't open this article any more.");
+    if (!res.ok) throw new ReadFailure('no_access', "You can't open this article.");
     const body = await bodyOf<{ items?: IndexItem[] }>(res);
     return (body.items ?? []).filter((i) => !i.trashedAt);
   }
@@ -254,7 +258,7 @@ export function connectedReader(deps: ReaderDeps): ConnectedReader {
       ? (await listItems({ app: 'livedocuments', folder: source.itemId })).filter(isArticle)
       : await lookup([source.itemId]);
     if (!source.folder && items.length === 0)
-      throw new ReadFailure('no_access', "You can't open this article any more.");
+      throw new ReadFailure('no_access', "You can't open this article.");
     const newest = [...items]
       .sort((a, b) => b.updatedAt - a.updatedAt)
       .slice(0, CONNECTED_LIMITS.articles);

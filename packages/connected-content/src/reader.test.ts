@@ -174,6 +174,26 @@ describe('the reader', () => {
     expect(rows[0]).toMatchObject({ folder: true, detail: 'livedocuments folder · 1 article' });
   });
 
+  it('lists a plan someone was only sent a link to, and leaves out an archived one', async () => {
+    const asked: string[] = [];
+    const plan = { app: 'liveplanner', ownerId: 'u2', folderId: null, createdAt: 1, updatedAt: 2 };
+    const reader = connectedReader({
+      index: async (path) => {
+        asked.push(path);
+        // The index's `all` is the person's own spaces; its `search` adds the links they opened.
+        const items = [
+          { ...plan, id: 'sent', title: 'Kanban' },
+          { ...plan, id: 'old', title: 'Old', archivedAt: 5 },
+        ];
+        return json({ items: path.includes('view=search') ? items : [] });
+      },
+      app: async () => json({}, 404),
+    });
+    expect((await reader.list('cards')).map((r) => r.itemId)).toEqual(['sent']);
+    await reader.list('articles', { folder: 'f1' });
+    expect(asked.at(-1)).toContain('view=all');
+  });
+
   it('reads a folder, leaving out an article it cannot open', async () => {
     const { reader } = world({
       grant: (id) => (id === 'doc1' ? json({ grant: 'g', expiresAt: 9e12 }) : json({}, 404)),
@@ -182,11 +202,11 @@ describe('the reader', () => {
     expect(c.kind === 'articles' && c.articles.map((a) => a.id)).toEqual(['doc1']);
   });
 
-  it('says plainly when the person can no longer open an item', async () => {
+  it('says plainly when the person cannot open an item', async () => {
     const { reader } = world({ grant: () => json({ error: 'not_found' }, 404) });
     await expect(reader.read({ kind: 'docs', itemId: 'kb' })).rejects.toMatchObject({
       code: 'no_access',
-      message: "You can't open this knowledgebase any more.",
+      message: "You can't open this knowledgebase.",
     });
   });
 

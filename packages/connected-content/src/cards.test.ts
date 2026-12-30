@@ -1,5 +1,12 @@
 import { describe, expect, it } from 'vitest';
-import { autoSlots, pinnedSlots, resolveSlots, slotChoices } from './cards-slots';
+import {
+  autoSlots,
+  pinnedSlots,
+  resolveSlots,
+  slotChoices,
+  slotsForShow,
+  type SlotField,
+} from './cards-slots';
 import { cardsOf, cardsOutlineOf, cardPictureIdsOf } from './cards';
 import { MENU_ITEMS, fixtureCards, fixtureCardsOutline } from './fixtures-more';
 import { connectedReader, type ReaderDeps } from './reader';
@@ -266,7 +273,7 @@ describe('slot rules', () => {
       picture: 'f-picture',
       badge: 'f-dietary',
       date: 'due',
-      subtitle: 'f-stock',
+      subtitle: '',
       link: '',
     });
   });
@@ -276,6 +283,55 @@ describe('slot rules', () => {
     expect(r.missing).toEqual(['subtitle', 'price']);
     expect(slotChoices('price', fields).map((f) => f.id)).toContain('f-price');
     expect(slotChoices('price', fields).map((f) => f.id)).not.toContain('f-picture');
+  });
+  // The verifier's sheet and the same as card fields: what each part is suggested, whatever the Show.
+  const priced = (kind: SlotField['kind']): SlotField[] => [
+    { id: 'dish', label: 'Dish', kind: 'text' },
+    { id: 'course', label: 'Course', kind: 'text' },
+    { id: 'words', label: 'Description', kind: 'text' },
+    { id: 'cost', label: 'Cost', kind },
+    { id: 'price', label: 'Price', kind },
+  ];
+  it.each(['number', 'currency', 'text'] as const)(
+    'suggests a Price by its name and never Cost, for %s columns',
+    (kind) => {
+      const none = { subtitle: '', picture: '', badge: '', date: '', link: '' };
+      expect(autoSlots(priced(kind))).toEqual({
+        title: 'dish',
+        body: 'words',
+        price: 'price',
+        ...none,
+      });
+      const costOnly = priced(kind).filter((f) => f.id !== 'price');
+      expect(autoSlots(costOnly).price).toBe('');
+      const cards = priced(kind).map((f) => (f.id === 'dish' ? { ...f, id: 'title' } : f));
+      expect(Object.values(autoSlots(cards))).not.toContain('cost');
+    },
+  );
+  it('suggests nothing for a name that says the column is private', () => {
+    const own: SlotField[] = [
+      { id: 'a', label: 'Name', kind: 'text' },
+      { id: 'b', label: 'Internal Details', kind: 'longtext' },
+      { id: 'c', label: 'Notes', kind: 'longtext' },
+      { id: 'd', label: 'Cost Price', kind: 'currency' },
+      { id: 'e', label: 'Supplier', kind: 'choice' },
+    ];
+    expect(Object.values(autoSlots(own)).filter(Boolean)).toEqual(['a']);
+  });
+  it('leaves what another Show adds as None once a link is mapped, in the read too', () => {
+    const team: SlotField[] = [
+      { id: 'n', label: 'Name', kind: 'text' },
+      { id: 'r', label: 'Role', kind: 'text' },
+      { id: 'p', label: 'Photo', kind: 'image' },
+    ];
+    const menu = pinnedSlots(team, {}, 'menu');
+    expect(menu).toMatchObject({ title: 'n', body: '' });
+    expect(resolveSlots(team, menu, 'grid').slots).toMatchObject({ subtitle: '', picture: '' });
+    expect(pinnedSlots(team, menu, 'grid')).toMatchObject({ subtitle: '', picture: '' });
+    // Never mapped, and its Show swapped with no fields at hand: only the new parts are None.
+    const swapped = slotsForShow(undefined, 'menu', 'list');
+    expect(swapped).toEqual({ subtitle: '', picture: '', date: '' });
+    expect(resolveSlots(team, swapped, 'list').slots).toMatchObject({ title: 'n', picture: '' });
   });
   it('pins every slot of the Show by id, keeping what was chosen', () => {
     expect(pinnedSlots(fields, { price: '', picture: 'f-picture' }, 'menu')).toEqual({
