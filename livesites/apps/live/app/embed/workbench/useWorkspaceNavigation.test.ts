@@ -111,7 +111,6 @@ describe('useWorkspaceNavigation', () => {
     expect(create.createSiteInPlace).toHaveBeenCalledWith('user_1', {
       folderId: 'f1',
       teamId: null,
-      templateKind: null,
     });
     expect(path()).toBe('/embed/workbench/site/doc-new');
   });
