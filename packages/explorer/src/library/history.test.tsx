@@ -1,7 +1,7 @@
 // History on an item's menu: the item's own events in a dialog, one `itemHistory` page at a time, on a
 // day-by-day rail with filter chips and runs of one kind by one person folded into one entry.
 import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { IndexError, type ItemEvent } from '@liveworkspace/index-client';
 import { createFakeIndex, makeEvent, makeItem } from '../test/fakeClient';
 import { Explorer } from '../explorer/Explorer';
@@ -43,10 +43,18 @@ const entries = (dialog: HTMLElement) =>
 const mine = (i: number, over: Partial<ItemEvent> = {}) =>
   makeEvent(i, { id: `e-${i}`, itemId: 'item-1', ...over });
 
+// A fixed midday (local): the events are minutes old, so just after midnight they fall on yesterday's day, or on two
+// days, and the Today heading and the folded runs are not there to find.
+const NOW = new Date(2026, 11, 9, 12, 0);
+
 describe('History', () => {
   beforeEach(() => {
+    vi.useFakeTimers({ toFake: ['Date'], now: NOW });
     localStorage.clear();
     localStorage.setItem('liveworkspace:explorer-view-mode', 'details');
+  });
+  afterEach(() => {
+    vi.useRealTimers();
   });
 
   it("shows the item's own events on a rail, and pages", async () => {
