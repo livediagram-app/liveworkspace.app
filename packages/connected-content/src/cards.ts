@@ -1,17 +1,18 @@
 // A liveplanner plan's cards for a site (livesites/docs/specs/050-connected-content/connected-content.md "Cards";
 // blueprint model-and-render.md "The content"): the plan's outline (`GET /api/projects/:id/plan`) and its cards
-// (`GET /api/projects/:id/items`), read with the person's grant, narrowed by the link's board, column, type and done,
-// in board order, each value written for the site. Only fields a site may show are read out: never a person, an
+// (`GET /api/projects/:id/items?fields=`), read with the person's grant, narrowed by the link's board, column, type and
+// done, ordered and cut to its count, each value written for the site. Only the fields the section's slots draw are
+// read out (connected-content.md "Only the mapped fields leave the plan"), and only ones a site may show: never a person, an
 // email, a phone, comments, votes, links to other cards or worked-out fields. Pure shaping, apart from the reads.
-import { type CardFieldKind } from './cards-slots';
+import { GROUPED_SHOWS, resolveSlots, type CardFieldKind } from './cards-slots';
 import { itemPathOf, type AppReads } from './pictures';
 import {
   CONNECTED_LIMITS,
   ReadFailure,
   type ConnectedCard,
   type ConnectedCardField,
+  type CardsRef,
   type ConnectedCards,
-  type SourceRef,
 } from './types';
 import { contentVersion } from './version';
 
@@ -62,7 +63,10 @@ export type CardsOutline = {
   boards: CardsBoardChoice[];
   types: { id: string; label: string }[];
   fields: ConnectedCardField[];
+  sheets: SheetChoice[];
 };
+/** One of the plan's sheets, with the columns a section may map. */
+export type SheetChoice = { id: string; name: string; columns: ConnectedCardField[] };
 
 /** The built-in fields a site may show, with the kind each reads as. */
 const BUILT_INS: readonly ConnectedCardField[] = [
@@ -94,6 +98,7 @@ const CUSTOM_KINDS: Readonly<Record<string, CardFieldKind>> = {
   labels: 'labels',
   checkbox: 'checkbox',
   image: 'image',
+  link: 'link',
   date: 'date',
   datetime: 'datetime',
 };
@@ -139,16 +144,21 @@ export function boardsOf(plan: PlanOutline): CardsBoardChoice[] {
     }));
 }
 
-export function cardsOutlineOf(plan: PlanOutline): CardsOutline {
+export function cardsOutlineOf(
+  plan: PlanOutline,
+  sheets: readonly SheetChoice[] = [],
+): CardsOutline {
   return {
     boards: boardsOf(plan),
     types: (plan.types ?? []).map((t) => ({ id: t.id, label: (t.label ?? '').trim() || t.id })),
     fields: cardFieldsOf(plan).map(({ id, label, kind }) => ({ id, label, kind })),
+    sheets: [...sheets],
   };
 }
 
 const BODY_MAX = 400;
-const cut = (text: string) =>
+/** A text cut to what a site draws of it. */
+export const cut = (text: string) =>
   text.length > BODY_MAX ? `${text.slice(0, BODY_MAX - 1).trimEnd()}…` : text;
 const isoDay = (ms: number) => new Date(ms).toISOString().slice(0, 10);
 
@@ -157,6 +167,17 @@ function money(n: number, currency: string): string {
     return new Intl.NumberFormat('en-GB', { style: 'currency', currency }).format(n);
   } catch {
     return new Intl.NumberFormat('en-GB', { style: 'currency', currency: 'GBP' }).format(n);
+  }
+}
+
+/** A web address a site may link to (`http`, `https`), or null. */
+export function webHref(text: string): string | null {
+  const t = text.trim();
+  if (t.length > 2_048 || !/^https?:\/\//i.test(t)) return null;
+  try {
+    return new URL(t).href;
+  } catch {
+    return null;
   }
 }
 
@@ -217,6 +238,8 @@ export function cardValue(
       return typeof raw === 'number' && Number.isFinite(raw)
         ? money(raw, field.currency ?? 'GBP')
         : null;
+    case 'link':
+      return typeof raw === 'string' ? webHref(raw) : null;
     case 'choice':
       return typeof raw === 'string' && raw.trim() ? raw.trim() : null;
     case 'multichoice':
@@ -244,11 +267,17 @@ export function cardValue(
   }
 }
 
+/** What a section's cards are filtered and ordered by, whatever its slots draw. */
+const WORKING_FIELDS = ['status', 'archived'];
+
+const byText = (a: string, b: string) => a.localeCompare(b, 'en', { sensitivity: 'base' });
+const byValue = (a: string, b: string) => (a < b ? -1 : a > b ? 1 : 0);
+
 /** The plan's cards as a Cards section reads them. */
 export function cardsOf(
   plan: PlanOutline,
   items: readonly PlanItem[],
-  source: Extract<SourceRef, { kind: 'cards' }>,
+  source: CardsRef,
   name: string,
 ): ConnectedCards {
   const boards = boardsOf(plan);
@@ -269,6 +298,19 @@ export function cardsOf(
   const order = new Map(columns.map((c, i) => [c.status, i] as const));
   const names = new Map(columns.map((c) => [c.status, c.name] as const));
   const statusOf = (i: PlanItem) => (typeof i.fields?.status === 'string' ? i.fields.status : '');
+
+  const offered = cardFieldsOf(plan);
+  const { slots, missing } = resolveSlots(offered, source.slots, source.show);
+  const mapped = new Set(Object.values(slots).filter(Boolean));
+  const fields = offered.filter((f) => mapped.has(f.id));
+  const byId = new Map(fields.map((f) => [f.id, f] as const));
+  const ctx = { planId: source.itemId, statusName: (s: string) => names.get(s) ?? s };
+  const slotText = (item: PlanItem, id: string | undefined) => {
+    const f = id ? byId.get(id) : undefined;
+    const v = f ? cardValue(f, item, ctx) : null;
+    return typeof v === 'string' ? v : '';
+  };
+
   const shown = items
     .filter((i) => i && typeof i.id === 'string' && i.fields?.archived !== true)
     .filter(
@@ -280,36 +322,79 @@ export function cardsOf(
     .sort((a, b) => {
       const ca = order.get(statusOf(a)) ?? columns.length;
       const cb = order.get(statusOf(b)) ?? columns.length;
-      if (ca !== cb) return ca - cb;
-      const ra = a.rank ?? '';
-      const rb = b.rank ?? '';
-      return ra < rb ? -1 : ra > rb ? 1 : 0;
-    })
-    .slice(0, CONNECTED_LIMITS.cards);
-  const fields = cardFieldsOf(plan);
-  const ctx = {
-    planId: source.itemId,
-    statusName: (s: string) => names.get(s) ?? s,
-  };
-  const cards: ConnectedCard[] = shown.map((item) => {
+      return ca - cb || byValue(a.rank ?? '', b.rank ?? '');
+    });
+  switch (source.sort) {
+    case 'title':
+      sortBy(shown, (i) => slotText(i, slots.title), byText);
+      break;
+    case 'date':
+      sortBy(shown, (i) => slotText(i, slots.date), byValue);
+      break;
+    case 'newest':
+      shown.sort((a, b) => (b.createdAt ?? 0) - (a.createdAt ?? 0));
+      break;
+    case 'changed':
+      shown.sort((a, b) => (b.updatedAt ?? 0) - (a.updatedAt ?? 0));
+      break;
+  }
+  const grouped = GROUPED_SHOWS.includes(source.show ?? 'grid');
+  const ticks = source.show === 'checklist';
+  const cards: ConnectedCard[] = shown.slice(0, countOf(source.count)).map((item) => {
     const values: Record<string, string | string[]> = {};
     for (const f of fields) {
       const v = cardValue(f, item, ctx);
       if (v !== null) values[f.id] = v;
     }
-    return { id: item.id, status: statusOf(item), done: done.has(statusOf(item)), values };
+    return {
+      id: item.id,
+      status: grouped ? statusOf(item) : '',
+      done: ticks && done.has(statusOf(item)),
+      values,
+    };
   });
-  const content: ConnectedCards = {
+  return finished({
     kind: 'cards',
     name,
+    slots,
+    ...(missing.length ? { missing } : {}),
     fields: fields.map(({ id, label, kind }) => ({ id, label, kind })),
-    columns,
+    columns: grouped
+      ? columns.map((c) => ({
+          status: c.status,
+          name: c.name,
+          ...(ticks && c.done ? { done: true as const } : {}),
+        }))
+      : [],
     cards,
+    total: shown.length,
     version: '',
-  };
-  content.version = contentVersion(content);
-  return content;
+  });
 }
+
+/** Sorted by a text, those with none last. */
+function sortBy(
+  list: PlanItem[],
+  text: (i: PlanItem) => string,
+  compare: (a: string, b: string) => number,
+) {
+  const at = new Map(list.map((i) => [i.id, text(i)] as const));
+  list.sort((a, b) => {
+    const x = at.get(a.id)!;
+    const y = at.get(b.id)!;
+    if (!x || !y) return x ? -1 : y ? 1 : 0;
+    return compare(x, y);
+  });
+}
+
+/** How many a section draws: its count, never past the limit. */
+export const countOf = (count: number | undefined): number =>
+  count && count > 0 ? Math.min(count, CONNECTED_LIMITS.cards) : CONNECTED_LIMITS.cards;
+
+export const finished = (content: ConnectedCards): ConnectedCards => ({
+  ...content,
+  version: contentVersion(content),
+});
 
 /** The media ids the plan's cards show as pictures: each Image field's and each card's cover attachment. */
 export function cardPictureIdsOf(plan: PlanOutline, items: readonly PlanItem[]): string[] {
@@ -326,39 +411,57 @@ export function cardPictureIdsOf(plan: PlanOutline, items: readonly PlanItem[]):
   return [...ids];
 }
 
-async function planAndItems(r: AppReads, planId: string) {
+const planPath = (planId: string) => itemPathOf('liveplanner', planId);
+
+async function readPlan(r: AppReads, planId: string) {
   const grant = await r.grantFor(planId, 'plan');
-  const base = itemPathOf('liveplanner', planId);
-  const [plan, items] = await Promise.all([
-    r.appGet('liveplanner', `${base}/plan`, grant, 'plan').then((res) => r.json<PlanOutline>(res)),
-    r
-      .appGet('liveplanner', `${base}/items`, grant, 'plan')
-      .then((res) => r.json<{ items?: PlanItem[] }>(res)),
-  ]);
-  return { plan, items: Array.isArray(items.items) ? items.items : [] };
+  const res = await r.appGet('liveplanner', `${planPath(planId)}/plan`, grant, 'plan');
+  return { grant, plan: await r.json<PlanOutline>(res) };
 }
 
-export async function readCardsOutline(r: AppReads, planId: string): Promise<CardsOutline> {
-  const grant = await r.grantFor(planId, 'plan');
-  const res = await r.appGet(
-    'liveplanner',
-    `${itemPathOf('liveplanner', planId)}/plan`,
-    grant,
-    'plan',
-  );
-  return cardsOutlineOf(await r.json<PlanOutline>(res));
+/** Every card of the plan holding only `fields`, a page at a time. */
+async function readItems(r: AppReads, planId: string, grant: string, fields: readonly string[]) {
+  const out: PlanItem[] = [];
+  let after = '';
+  for (let page = 0; page < CONNECTED_LIMITS.cardsPages; page++) {
+    const q = new URLSearchParams({
+      fields: fields.join(','),
+      limit: String(CONNECTED_LIMITS.cardsPage),
+      ...(after ? { after } : {}),
+    });
+    const res = await r.appGet('liveplanner', `${planPath(planId)}/items?${q}`, grant, 'plan');
+    const body = await r.json<{ items?: PlanItem[]; next?: string }>(res);
+    if (Array.isArray(body.items)) out.push(...body.items);
+    if (!body.next || body.next === after) break;
+    after = body.next;
+  }
+  return out;
 }
 
 export async function readCards(
   r: AppReads,
-  source: Extract<SourceRef, { kind: 'cards' }>,
+  source: CardsRef,
   name: string,
 ): Promise<ConnectedCards> {
-  const { plan, items } = await planAndItems(r, source.itemId);
-  return cardsOf(plan, items, source, name);
+  const { plan, grant } = await readPlan(r, source.itemId);
+  const { slots } = resolveSlots(cardFieldsOf(plan), source.slots, source.show);
+  const fields = new Set([...WORKING_FIELDS, ...Object.values(slots).filter(Boolean)]);
+  return cardsOf(plan, await readItems(r, source.itemId, grant, [...fields]), source, name);
+}
+
+export async function readPlanOutline(r: AppReads, planId: string): Promise<PlanOutline> {
+  return (await readPlan(r, planId)).plan;
 }
 
 export async function readCardPictureIds(r: AppReads, planId: string): Promise<string[]> {
-  const { plan, items } = await planAndItems(r, planId);
-  return cardPictureIdsOf(plan, items);
+  const { plan, grant } = await readPlan(r, planId);
+  const pictures = cardFieldsOf(plan)
+    .filter((f) => f.kind === 'image' || f.kind === 'attachments')
+    .map((f) => f.id)
+    .slice(0, 38);
+  if (!pictures.length) return [];
+  return cardPictureIdsOf(
+    plan,
+    await readItems(r, planId, grant, [...WORKING_FIELDS, ...pictures]),
+  );
 }

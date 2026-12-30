@@ -80,7 +80,9 @@ export function previewRender(site: Site, key: string): EditorPageRender | null 
       sections: [section],
     },
     PREVIEW_PAGE,
-    isConnectedKind(section.kind) ? { [section.id]: sampleContent(section.kind) } : undefined,
+    isConnectedKind(section.kind)
+      ? { [section.id]: sampleContent(section.kind, section.source) }
+      : undefined,
   );
   if (hasConceptDrawer()) drawnConcepts.add(out);
   if (hit && hit.sections[0]?.html === out.sections[0]?.html) return hit;

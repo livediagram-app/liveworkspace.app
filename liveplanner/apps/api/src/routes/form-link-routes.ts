@@ -53,7 +53,8 @@ async function answer(
   ctx: PlanRouteContext,
   projectId: string,
   tabId: string,
-  owner: string,
+  // Null for a reader with only a grant (another app's api, asked for a person): it has seen nothing to count from.
+  owner: string | null,
   editor: boolean,
   // Known already (the reader has just seen them all): no need to ask the index.
   unseenKnown?: number,
@@ -78,13 +79,14 @@ async function answer(
     responses,
     received,
     // A deleted new response is not still new.
-    unseen: !live
-      ? 0
-      : Math.min(
-          responses,
-          unseenKnown ??
-            (await unseenFormResponses(ctx.env, projectId, tabId, owner, live.responses)),
-        ),
+    unseen:
+      !live || owner === null
+        ? 0
+        : Math.min(
+            responses,
+            unseenKnown ??
+              (await unseenFormResponses(ctx.env, projectId, tabId, owner, live.responses)),
+          ),
     suspendedAt: live ? null : (suspended?.suspended_at ?? null),
     canPublish: suspensions < FORM_SUSPENSIONS_MAX,
     ...(await monthOf(ctx, live)),
@@ -127,14 +129,19 @@ export async function handleFormLinkRoutes(ctx: PlanRouteContext): Promise<Respo
     return null;
   const projectId = segments[2]!;
   const tabId = segments[4]!;
-  const owner = requireOwner(ctx);
-  if (owner instanceof Response) return owner;
+  // The link's read is any grant's (docs/specs/015-api/api.md): livesites asks with the person's grant alone, to offer
+  // the plan's forms in Connect Content. Every other door here acts as someone, so it needs a caller.
+  const grantRead = request.method === 'GET' && segments[5] === 'form-link';
+  const caller = grantRead ? ctx.resolveOwner() : requireOwner(ctx);
+  if (caller instanceof Response) return caller;
   const doc = await getProject(env, projectId);
   if (!doc) return missingProject(ctx, projectId);
   // A grant confined to another tab is told 404, as on every tab door (no existence leak); no grant, 403.
   if (!(await gateRead(ctx, projectId, doc.ownerId, doc.teamId, tabId)))
     return deniedOnTab(ctx, doc);
   const editor = await gateEdit(ctx, projectId, doc.ownerId, doc.teamId, tabId);
+  if (grantRead) return answer(ctx, projectId, tabId, caller, editor);
+  const owner = caller!;
   // The Inbox's Form Responses (forms/form-inbox.ts), told after the answer.
   const later = (work: Promise<void>) => (ctx.waitUntil ? ctx.waitUntil(work) : void work);
 
@@ -167,7 +174,6 @@ export async function handleFormLinkRoutes(ctx: PlanRouteContext): Promise<Respo
     return sent;
   }
 
-  if (request.method === 'GET') return answer(ctx, projectId, tabId, owner, editor);
   if (!editor) return forbidden();
   const live = await getLiveFormLink(env, projectId, tabId);
 

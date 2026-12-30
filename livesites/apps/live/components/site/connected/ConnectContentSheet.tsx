@@ -70,7 +70,11 @@ function Sheet({
     setDraft((d) => ({ ...d, ...fn(d) })),
   );
 
-  const source = useMemo(() => draftSource(kind, draft), [kind, draft]);
+  // A plan's cards wait for its fields, so the first read asks for the ones mapped and there is only one.
+  const source = useMemo(
+    () => (kind === 'cards' && !draft.cardsOutline ? null : draftSource(kind, draft)),
+    [kind, draft],
+  );
   const state = useSourceState(source);
   const routeProblem =
     kind === 'articles' && draft.postsOn ? postsRouteProblem(site, draft.postsUnder) : null;
@@ -94,6 +98,12 @@ function Sheet({
             board: '',
             column: '',
             cardType: '',
+            sheet: '',
+            groupBy: '',
+            where: '',
+            is: '',
+            sortBy: '',
+            reverse: false,
             slots: {},
             slide: '',
           }

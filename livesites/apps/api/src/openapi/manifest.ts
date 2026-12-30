@@ -1495,7 +1495,7 @@ export const ROUTE_MANIFEST: RouteSpec[] = [
     segment: 'connected',
     tag: 'Sites',
     summary:
-      'A liveplanner plan’s boards with their columns, its card types and the card fields a Cards section may show (`planId`; never a person, email or phone field), read with the caller’s own grant. Signed in only.',
+      'A liveplanner plan’s boards with their columns, its card types, its sheets with their columns, and the card fields a Cards section may show (`planId`; never a person, email or phone field, and never a value), read with the caller’s own grant. Signed in only.',
     auth: 'account',
     statuses: [200, 400, 401, 403, 404, 405, 503],
   },
@@ -1564,7 +1564,7 @@ export const ROUTE_MANIFEST: RouteSpec[] = [
     segment: 'connected',
     tag: 'Sites',
     summary:
-      'Reads one source as the caller (`source`: its kind, item and, for a form or a site, which part) and answers it shaped for drawing: an article’s title, date, author, cover, reading time and body; a knowledgebase’s pages; a form’s questions; a site’s pages as SVG pictures. Nothing is kept. Signed in only.',
+      'Reads one source as the caller (`source`: its kind, item and, for a form or a site, which part) and answers it shaped for drawing: an article’s title, date, author, cover, reading time and body; a knowledgebase’s pages; a form’s questions; a site’s pages as SVG pictures; a plan’s cards or a sheet’s rows holding only the fields its slots name, filtered, ordered and cut, with `total` for how many matched and `missing` and `lost` for the fields that have gone. Nothing is kept. Signed in only.',
     auth: 'account',
     requestSchema: {
       type: 'object',

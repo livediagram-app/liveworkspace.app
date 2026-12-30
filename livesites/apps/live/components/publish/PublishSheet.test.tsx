@@ -294,6 +294,27 @@ describe('the Publish sheet', () => {
     expect(screen.getByRole('button', { name: 'Try Again' })).toBeTruthy();
   });
 
+  it('says one shared problem once', () => {
+    show(liveStatus());
+    const message =
+      "2 Cards sections, 1 on the home page and 1 on /team, couldn't read Kanban. This plan is in the Trash.";
+    act(() => {
+      const run = runAfter(
+        { steps: [], percent: 2, outcome: null, failure: null, warnings: [], startedAt: 0 },
+        {
+          type: 'failed',
+          error: 'checks_failed',
+          message,
+          problems: [{ code: 'connected_unreadable', route: null, message, blocking: true }],
+        },
+      );
+      Object.assign(getPublishState(), { run });
+      acceptStatus('site-1', liveStatus());
+    });
+    expect(screen.getAllByText(message)).toHaveLength(1);
+    expect(screen.queryByRole('list', { name: /./ })).toBeNull();
+  });
+
   it('keeps Connect Domain on Free, greyed with why: Part of Pro, and Upgrade', () => {
     show(liveStatus({ customDomains: { available: true, included: false } }));
     const domain = within(screen.getByRole('region', { name: 'Custom Domain' }));

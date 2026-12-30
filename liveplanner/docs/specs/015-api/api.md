@@ -442,6 +442,30 @@ contact form", relayed to everyone with the plan open, its history begun as a fo
 `GET /api/projects/:id/card-targets` (an Editor of the whole plan): `{ types: [{ id, label, columns: [{ status, name }] }] }`,
 the card types the plan's boards show with their columns.
 
+### Sheet rows for a site
+
+A livesites Cards section can show a plan's cards or a sheet's rows on a public website (livesites's
+connected-content.md "Only the mapped fields leave the plan"), so these reads answer the least that section needs. Each
+wants only read access, the caller's own (`X-Index-Grant`); a grant confined to one tab names it (`tabId`) and reaches
+that tab's sheets only; a Community post's link reads cards redacted, as before, and is refused the sheets (403).
+
+- `GET /api/projects/:id/items?fields=<ids>&limit=<1 to 500>[&after=<item id>]`: each card as its `id`, `type`, `rank`,
+  `createdAt`, `updatedAt` and, in `fields`, only the fields asked for (at most 40): never who made or changed it, its
+  comments or anything else. Archived cards are left out. In id order; `next` is the id to ask `after`, absent on the
+  last page. Without `fields` the read is as before.
+- `GET /api/projects/:id/sheet-columns[?sheet=<id>]`: `{ sheets: [{ id, name, tabId, columns: [{ id, label, kind }] }] }`,
+  every sheet of the plan (at most 50, in tab order) or the one named. `kind` is `text`, `number`, `currency`, `date`,
+  `checkbox`, `link` or `image`, read from the column's first 200 filled cells. It never holds a row's value, only the
+  headings.
+- `GET /api/projects/:id/sheet-rows?sheet=<id>&cols=<ids>&limit=<1 to 100>[&offset=][&group=&where=&is=&sort=&reverse=1]`:
+  `{ columns: [{ id, label, kind }], rows: [{ id, group?, values: { [colId]: string } }], groups?, total }`. `columns` and
+  `values` hold only the columns in `cols` (at most 12); `group` a row's Group By words and `groups` them all in order;
+  `total` how many rows matched. Dates are `YYYY-MM-DD`; a ticked checkbox `true`; anything else the text the sheet
+  shows. 400 `invalid`; 404 `sheet_not_found`; 409 `column_gone` when the column of `where` is gone.
+
+A heading is the first row with anything in it. Hidden rows and columns, rows the filter hides, columns that are mostly
+email addresses and any cell that is one are left out of all of it.
+
 A plan made for a Contact form's answers (livesites's section library, "A plan made for the answers"; Thomas,
 2026-12-29: "should offer to create one configured correctly for them") comes through
 `POST /api/internal/site-contact-plan`, opened by the same key. Body `{ owner, siteName, fields: [{ label, kind }] }`:

@@ -8,6 +8,7 @@ import {
   type SiteSection,
 } from '@livesites/design/site';
 import type { ConnectedContent, ConnectedPicture } from '@liveworkspace/connected-content';
+import { fixtureCards } from '@liveworkspace/connected-content/fixtures-more';
 import { gzipSync } from 'node:zlib';
 import { describe, expect, it } from 'vitest';
 import { buildSite } from '../build';
@@ -80,7 +81,9 @@ const content: Record<string, ConnectedContent> = {
       { id: 'title', label: 'Title', kind: 'text' },
       { id: 'f-photo', label: 'Photo', kind: 'image' },
     ],
-    columns: [{ status: 'mains', name: 'Mains' }],
+    slots: { title: 'title', picture: 'f-photo' },
+    total: 1,
+    columns: [],
     cards: [
       {
         id: 'c1',
@@ -163,6 +166,40 @@ describe('a build with pictures and cards', () => {
       expect(html).not.toContain('data:image/svg');
       expect(html).toMatch(/<img[^>]+src="\/_assets\/(diagram|slide|infographic)\./);
     }
+  });
+
+  it("holds only a sheet's mapped columns, in no file of the build", async () => {
+    const source = {
+      kind: 'cards' as const,
+      itemId: 'plan_menu',
+      sheet: 'sheet_menu',
+      show: 'menu' as const,
+      groupBy: 'm-course',
+      count: 0,
+      slots: { title: 'm-dish', price: 'm-price', badge: '', body: '', link: '' },
+    };
+    const base = input();
+    const { files, problems } = await buildSite({
+      ...base,
+      site: {
+        ...base.site,
+        sections: base.site.sections.map((s) =>
+          s.id === 'sc'
+            ? { ...s, source: { app: 'liveplanner', name: 'Menu', sort: 'board', ...source } }
+            : s,
+        ),
+      },
+      connected: { ...content, sc: fixtureCards(source, 'Menu') },
+    });
+    expect(problems.filter((p) => p.blocking)).toEqual([]);
+    const page = files.find((f) => f.path === 'menu/index.html')!.body;
+    expect(page).toContain('Harbour Crab on Toast');
+    expect(page).toContain('£9.50');
+    expect(page).toContain('Starters');
+    const all = files.map((f) => f.body).join('\n');
+    // Its words, its cost and the headings are the plan's own: nothing mapped them.
+    for (const secret of ['Lemon and dill', '£4.20', 'Cost to Us', 'm-cost', 'sheet_menu'])
+      expect(all).not.toContain(secret);
   });
 
   it('adds the Zoomable and Slideshow scripts only where they are used, each under 2 KB gzipped', async () => {

@@ -1,9 +1,9 @@
 // A Cards section drawn (docs/specs/050-connected-content/connected-content.md "Cards"; blueprint
-// model-and-render.md "Drawing"): a liveplanner plan's cards in its Show, each slot showing the field the link maps
-// to it (`resolveSlots`), sorted and cut to the link's count at draw time so changing them reads nothing again.
+// model-and-render.md "Drawing"): a liveplanner plan's cards in its Show, or a sheet's rows as cards, each slot
+// showing the field the read resolved for it. The read filters, orders and cuts (packages/connected-content), so this
+// draws what it is given and nothing it was not.
 // Read-only: a done card's tick is drawn, never a control. No script, no inline handler.
 import {
-  resolveSlots,
   SHOW_SLOTS,
   type CardSlot,
   type ConnectedCard,
@@ -11,8 +11,8 @@ import {
   type ConnectedCards,
 } from '@liveworkspace/connected-content';
 import type { ConnectedCtx } from './connected-html';
-import { connectedSrc, noticeHtml, siteDate } from './connected-html';
-import { escapeHtml } from './render-html';
+import { connectedSrc, emptyHtml, siteDate } from './connected-html';
+import { escapeHtml, safeHref } from './render-html';
 import type { SectionSource } from './types';
 
 type CardsSource = Extract<SectionSource, { kind: 'cards' }>;
@@ -20,7 +20,7 @@ type CardsSource = Extract<SectionSource, { kind: 'cards' }>;
 /** What one draw knows: the fields, the field each slot shows, and how to read a card's slot. */
 type Drawn = {
   fields: Map<string, ConnectedCardField>;
-  slots: Record<CardSlot, string>;
+  slots: ConnectedCards['slots'];
   ctx: ConnectedCtx;
 };
 
@@ -42,7 +42,7 @@ function raw(d: Drawn, card: ConnectedCard, slot: CardSlot): string | string[] |
 function words(d: Drawn, card: ConnectedCard, slot: CardSlot): string {
   const v = raw(d, card, slot);
   if (v === undefined) return '';
-  const field = d.fields.get(d.slots[slot]);
+  const field = d.fields.get(d.slots[slot] ?? '');
   const kind = field?.kind;
   if (kind === 'checkbox') return v === 'true' ? (field?.label ?? '') : '';
   if (kind === 'date' || kind === 'datetime') {
@@ -59,6 +59,16 @@ function words(d: Drawn, card: ConnectedCard, slot: CardSlot): string {
 }
 
 const titleOf = (d: Drawn, card: ConnectedCard) => words(d, card, 'title') || 'Untitled';
+
+/** A card's name, a link when its Link slot has a web address. */
+function nameHtml(d: Drawn, card: ConnectedCard): string {
+  const name = escapeHtml(titleOf(d, card));
+  const v = raw(d, card, 'link');
+  const href = typeof v === 'string' && /^https?:/i.test(v) ? safeHref(v) : null;
+  return href
+    ? `<a class="ls-cx-name" href="${escapeHtml(href)}" rel="noopener">${name}</a>`
+    : name;
+}
 
 function timeHtml(d: Drawn, card: ConnectedCard, cls: string): string {
   const v = raw(d, card, 'date');
@@ -83,43 +93,6 @@ function pictureHtml(d: Drawn, card: ConnectedCard, cls: string): string {
   return `<figure class="${cls}"><img src="${escapeHtml(src)}" alt="${escapeHtml(titleOf(d, card))}" loading="lazy" decoding="async"></figure>`;
 }
 
-/** The cards in the link's order, cut to its count. Hide Done Cards is the read's, and kept here too, so a read made
- *  before it was ticked draws the same. */
-function ordered(source: CardsSource, d: Drawn, cards: readonly ConnectedCard[]): ConnectedCard[] {
-  const list = source.hideDone ? cards.filter((c) => !c.done) : [...cards];
-  const by = (slotOrField: string, desc = false) => {
-    const val = (c: ConnectedCard) => {
-      const v = c.values[slotOrField];
-      return typeof v === 'string' ? v : '';
-    };
-    list.sort((a, b) => {
-      const x = val(a);
-      const y = val(b);
-      if (!x && !y) return 0;
-      if (!x) return 1;
-      if (!y) return -1;
-      return desc ? (x < y ? 1 : x > y ? -1 : 0) : x < y ? -1 : x > y ? 1 : 0;
-    });
-  };
-  switch (source.sort) {
-    case 'title':
-      list.sort((a, b) =>
-        titleOf(d, a).localeCompare(titleOf(d, b), 'en', { sensitivity: 'base' }),
-      );
-      break;
-    case 'date':
-      if (d.slots.date) by(d.slots.date);
-      break;
-    case 'newest':
-      by('createdAt', true);
-      break;
-    case 'changed':
-      by('updatedAt', true);
-      break;
-  }
-  return source.count > 0 ? list.slice(0, source.count) : list;
-}
-
 /** The cards grouped by column, in the columns' order; a column with none is left out. */
 function groups(content: ConnectedCards, cards: readonly ConnectedCard[]) {
   const out: { name: string; done: boolean; cards: ConnectedCard[] }[] = [];
@@ -142,14 +115,14 @@ function gridCard(d: Drawn, card: ConnectedCard): string {
     spanOf('ls-cx-kc-sub', words(d, card, 'subtitle')) +
     spanOf('ls-cx-price', words(d, card, 'price'), 'strong');
   const meta = badgeHtml(d, card) + timeHtml(d, card, 'ls-cx-kc-date');
-  return `<article class="ls-cx-kc">${pictureHtml(d, card, 'ls-cx-kc-pic')}<div class="ls-cx-kc-body">${meta ? `<div class="ls-cx-kc-meta">${meta}</div>` : ''}<h3 class="ls-t-h3">${escapeHtml(titleOf(d, card))}</h3>${line ? `<p class="ls-cx-kc-line">${line}</p>` : ''}${spanOf('ls-cx-kc-text', words(d, card, 'body'), 'p')}</div></article>`;
+  return `<article class="ls-cx-kc">${pictureHtml(d, card, 'ls-cx-kc-pic')}<div class="ls-cx-kc-body">${meta ? `<div class="ls-cx-kc-meta">${meta}</div>` : ''}<h3 class="ls-t-h3">${nameHtml(d, card)}</h3>${line ? `<p class="ls-cx-kc-line">${line}</p>` : ''}${spanOf('ls-cx-kc-text', words(d, card, 'body'), 'p')}</div></article>`;
 }
 
 function listRow(d: Drawn, card: ConnectedCard): string {
   const end = words(d, card, 'price')
     ? spanOf('ls-cx-price', words(d, card, 'price'), 'strong')
     : timeHtml(d, card, 'ls-cx-kl-date');
-  return `<article class="ls-cx-kl">${pictureHtml(d, card, 'ls-cx-kl-pic')}<div class="ls-cx-kl-main"><h3 class="ls-cx-kl-t">${escapeHtml(titleOf(d, card))}</h3>${spanOf('ls-cx-kl-sub', words(d, card, 'subtitle'), 'p')}${spanOf('ls-cx-kl-text', words(d, card, 'body'), 'p')}</div>${end ? `<div class="ls-cx-kl-end">${end}</div>` : ''}</article>`;
+  return `<article class="ls-cx-kl">${pictureHtml(d, card, 'ls-cx-kl-pic')}<div class="ls-cx-kl-main"><h3 class="ls-cx-kl-t">${nameHtml(d, card)}</h3>${spanOf('ls-cx-kl-sub', words(d, card, 'subtitle'), 'p')}${spanOf('ls-cx-kl-text', words(d, card, 'body'), 'p')}</div>${end ? `<div class="ls-cx-kl-end">${end}</div>` : ''}</article>`;
 }
 
 function menuHtml(content: ConnectedCards, d: Drawn, cards: readonly ConnectedCard[]): string {
@@ -159,7 +132,7 @@ function menuHtml(content: ConnectedCards, d: Drawn, cards: readonly ConnectedCa
     list
       .map((c) => {
         const price = words(d, c, 'price');
-        return `<li class="ls-cx-mi"><div class="ls-cx-mi-line"><span class="ls-cx-mi-name">${escapeHtml(titleOf(d, c))}</span>${badgeHtml(d, c)}<span class="ls-cx-mi-dots" aria-hidden="true"></span>${price ? `<span class="ls-cx-mi-price">${escapeHtml(price)}</span>` : ''}</div>${spanOf('ls-cx-mi-words', words(d, c, 'body'), 'p')}</li>`;
+        return `<li class="ls-cx-mi"><div class="ls-cx-mi-line"><span class="ls-cx-mi-name">${nameHtml(d, c)}</span>${badgeHtml(d, c)}<span class="ls-cx-mi-dots" aria-hidden="true"></span>${price ? `<span class="ls-cx-mi-price">${escapeHtml(price)}</span>` : ''}</div>${spanOf('ls-cx-mi-words', words(d, c, 'body'), 'p')}</li>`;
       })
       .join('');
   const body = gs
@@ -171,20 +144,20 @@ function menuHtml(content: ConnectedCards, d: Drawn, cards: readonly ConnectedCa
   return `<div class="ls-cx-cards ls-cx-menu${one ? ' ls-cx-menu-one' : ''}">${body}</div>`;
 }
 
-function tableHtml(source: CardsSource, d: Drawn, cards: readonly ConnectedCard[]): string {
-  const cols = (SHOW_SLOTS.table ?? []).filter((s) => d.slots[s]);
+function tableHtml(d: Drawn, cards: readonly ConnectedCard[]): string {
+  const cols = (SHOW_SLOTS.table ?? []).filter((s) => s !== 'link' && d.slots[s]);
   const numeric = (s: CardSlot) => {
-    const k = d.fields.get(d.slots[s])?.kind;
-    return s === 'price' || (!!k && (NUMERIC.has(k) || k === 'currency'));
+    const k = d.fields.get(d.slots[s] ?? '')?.kind;
+    return (s === 'price' && k !== 'text') || (!!k && (NUMERIC.has(k) || k === 'currency'));
   };
   const head = cols
     .map(
       (s) =>
-        `<th scope="col"${numeric(s) ? ' class="ls-num"' : ''}>${escapeHtml(d.fields.get(d.slots[s])?.label ?? s)}</th>`,
+        `<th scope="col"${numeric(s) ? ' class="ls-num"' : ''}>${escapeHtml(d.fields.get(d.slots[s] ?? '')?.label ?? s)}</th>`,
     )
     .join('');
   const cell = (c: ConnectedCard, s: CardSlot) => {
-    if (s === 'title') return `<th scope="row">${escapeHtml(titleOf(d, c))}</th>`;
+    if (s === 'title') return `<th scope="row">${nameHtml(d, c)}</th>`;
     if (s === 'badge') return `<td>${badgeHtml(d, c)}</td>`;
     if (s === 'date') return `<td class="ls-cx-tdate">${timeHtml(d, c, '')}</td>`;
     // A number in a table cell is the number alone: its field heads the column.
@@ -198,7 +171,7 @@ function tableHtml(source: CardsSource, d: Drawn, cards: readonly ConnectedCard[
     return `<td${numeric(s) ? ' class="ls-num"' : ''}>${escapeHtml(text)}</td>`;
   };
   const rows = cards.map((c) => `<tr>${cols.map((s) => cell(c, s)).join('')}</tr>`).join('');
-  return `<div class="ls-cx-cards ls-cx-twrap" role="region" aria-label="${escapeHtml(source.name || 'Cards')}"${d.ctx.editor ? '' : ' tabindex="0"'}><table class="ls-cx-table"><thead><tr>${head}</tr></thead><tbody>${rows}</tbody></table></div>`;
+  return `<div class="ls-cx-cards ls-cx-twrap" role="region" aria-label="Table"${d.ctx.editor ? '' : ' tabindex="0"'}><table class="ls-cx-table"><thead><tr>${head}</tr></thead><tbody>${rows}</tbody></table></div>`;
 }
 
 function boardHtml(content: ConnectedCards, d: Drawn, cards: readonly ConnectedCard[]): string {
@@ -241,7 +214,7 @@ function agendaHtml(d: Drawn, cards: readonly ConnectedCard[]): string {
     else days.set(iso, [...(days.get(iso) ?? []), c]);
   }
   const item = (c: ConnectedCard) =>
-    `<li class="ls-cx-ai"><div class="ls-cx-ai-head"><h4 class="ls-cx-ai-t">${escapeHtml(titleOf(d, c))}</h4>${badgeHtml(d, c)}</div>${spanOf('ls-cx-ai-sub', words(d, c, 'subtitle'), 'p')}${spanOf('ls-cx-ai-text', words(d, c, 'body'), 'p')}</li>`;
+    `<li class="ls-cx-ai"><div class="ls-cx-ai-head"><h4 class="ls-cx-ai-t">${nameHtml(d, c)}</h4>${badgeHtml(d, c)}</div>${spanOf('ls-cx-ai-sub', words(d, c, 'subtitle'), 'p')}${spanOf('ls-cx-ai-text', words(d, c, 'body'), 'p')}</li>`;
   const day = (head: string, list: readonly ConnectedCard[]) =>
     `<section class="ls-cx-day"><h3 class="ls-cx-day-h">${head}</h3><ul class="ls-cx-day-list">${list.map(item).join('')}</ul></section>`;
   const out = [...days.keys()].sort().map((iso) => {
@@ -257,18 +230,22 @@ function agendaHtml(d: Drawn, cards: readonly ConnectedCard[]): string {
 export function cardsHtml(source: CardsSource, content: ConnectedCards, ctx: ConnectedCtx): string {
   const d: Drawn = {
     fields: new Map(content.fields.map((f) => [f.id, f] as const)),
-    slots: resolveSlots(content.fields, source.slots),
+    slots: content.slots,
     ctx,
   };
-  const cards = ordered(source, d, content.cards);
-  if (!cards.length) return noticeHtml(`${source.name || 'This plan'} has no cards to show.`);
+  const { cards } = content;
+  if (!cards.length)
+    return emptyHtml(
+      `${source.name || 'This plan'} has no ${source.sheet ? 'rows' : 'cards'} to show.`,
+      ctx,
+    );
   switch (source.show) {
     case 'list':
       return `<div class="ls-cx-cards ls-cx-klist">${cards.map((c) => listRow(d, c)).join('')}</div>`;
     case 'menu':
       return menuHtml(content, d, cards);
     case 'table':
-      return tableHtml(source, d, cards);
+      return tableHtml(d, cards);
     case 'board':
       return boardHtml(content, d, cards);
     case 'checklist':

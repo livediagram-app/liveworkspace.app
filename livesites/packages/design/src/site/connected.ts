@@ -1,5 +1,6 @@
 // Connected sections in the site model (docs/specs/050-connected-content/blueprints/model-and-render.md "The link"):
 // which kinds are connected, a link read defensively, and where a connected section's own pages go.
+import { showsRows } from '@liveworkspace/connected-content/cards-slots';
 import { isRecord } from './is-record';
 import { COLLECTION_SEGMENT, HOME_ROUTE, isCollectionRoute } from './routes';
 import {
@@ -146,6 +147,30 @@ export function parseSource(kind: SectionKind, v: unknown): SectionSource | unde
       const column =
         typeof v.column === 'string' && v.column.length <= 100 && v.column ? v.column : undefined;
       const type = id(v.type);
+      // A sheet's rows: its own settings, and none of a board's.
+      const sheet = id(v.sheet);
+      const show = oneOf(CARDS_SHOWS, v.show, 'grid');
+      if (sheet) {
+        const groupBy = id(v.groupBy);
+        const is = typeof v.is === 'string' ? v.is.trim().slice(0, 100) : '';
+        const where = is ? id(v.where) : undefined;
+        const sortBy = id(v.sortBy);
+        return {
+          kind,
+          app: 'liveplanner',
+          itemId: v.itemId,
+          name,
+          sheet,
+          ...(groupBy ? { groupBy } : {}),
+          ...(where ? { where, is } : {}),
+          ...(sortBy ? { sortBy, ...(v.reverse === true ? { reverse: true as const } : {}) } : {}),
+          sort: 'board',
+          count: Math.max(0, Math.min(100, count)),
+          ...(Object.keys(slots).length ? { slots } : {}),
+          // A row is never done, so a sheet has no Reminders.
+          show: showsRows(show) ? show : 'list',
+        };
+      }
       return {
         kind,
         app: 'liveplanner',
@@ -158,7 +183,7 @@ export function parseSource(kind: SectionKind, v: unknown): SectionSource | unde
         sort: oneOf(CARDS_SORTS, v.sort, 'board'),
         count: Math.max(0, Math.min(100, count)),
         ...(Object.keys(slots).length ? { slots } : {}),
-        show: oneOf(CARDS_SHOWS, v.show, 'grid'),
+        show,
       };
     }
     case 'deck':

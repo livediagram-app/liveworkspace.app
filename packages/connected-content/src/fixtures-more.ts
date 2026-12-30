@@ -7,9 +7,12 @@ import {
   cardsOutlineOf,
   type PlanItem,
   type PlanOutline,
+  type SheetChoice,
 } from './cards';
+import { rowsQuery, sheetRowsOf } from './sheet-rows';
 import { svgPicture } from './pictures';
 import type {
+  CardsRef,
   ConnectedCards,
   ConnectedDeck,
   ConnectedDiagram,
@@ -18,6 +21,7 @@ import type {
   ListedSource,
   SourceRef,
 } from './types';
+import { ReadFailure } from './types';
 import { contentVersion } from './version';
 
 const BASE = Date.UTC(2026, 11, 1);
@@ -243,12 +247,116 @@ export const MENU_ITEMS: readonly PlanItem[] = [
   dish(12, 'mains', 'Old Winter Stew', 'Off the menu.', 12, { archived: true }),
 ];
 
-export const fixtureCardsOutline = () => cardsOutlineOf(MENU_PLAN);
+// The plan's sheets: the menu again, the team and what's on, each column as liveplanner answers it. A Cost the menu keeps
+// to itself is a column nothing maps.
+type FixtureSheet = SheetChoice & { rows: Record<string, string>[] };
+const PICS = 'https://images.example.com/harbour';
+const SHEETS: readonly FixtureSheet[] = [
+  {
+    id: 'sheet_menu',
+    name: 'Menu',
+    columns: [
+      { id: 'm-dish', label: 'Dish', kind: 'text' },
+      { id: 'm-course', label: 'Course', kind: 'text' },
+      { id: 'm-words', label: 'Description', kind: 'text' },
+      { id: 'm-price', label: 'Price', kind: 'currency' },
+      { id: 'm-cost', label: 'Cost to Us', kind: 'currency' },
+    ],
+    rows: (
+      [
+        ['Sourdough and Cultured Butter', 'Starters', 'Warmed, with sea salt.', '£5.50', '£1.10'],
+        ['Harbour Crab on Toast', 'Starters', 'Lemon and dill on rye.', '£9.50', '£4.20'],
+        ['Wood-Fired Flatbread', 'Mains', 'Wild garlic and ricotta.', '£13.50', '£3.90'],
+        ['Slow Lamb Shoulder', 'Mains', 'White beans and salsa verde.', '£19.50', '£8.75'],
+        ['Burnt Honey Tart', 'Desserts', 'With cultured cream.', '£7.50', '£2.05'],
+      ] as const
+    ).map(([dish_, course, words, price, cost]) => ({
+      'm-dish': dish_,
+      'm-course': course,
+      'm-words': words,
+      'm-price': price,
+      'm-cost': cost,
+    })),
+  },
+  {
+    id: 'sheet_team',
+    name: 'Team',
+    columns: [
+      { id: 't-name', label: 'Name', kind: 'text' },
+      { id: 't-role', label: 'Role', kind: 'text' },
+      { id: 't-photo', label: 'Photo', kind: 'image' },
+    ],
+    rows: (
+      [
+        ['Ada Moss', 'Head Baker', 'ada'],
+        ['Sam Okafor', 'Kitchen', 'sam'],
+        ['Priya Nair', 'Front of House', 'priya'],
+      ] as const
+    ).map(([name, role, pic]) => ({
+      't-name': name,
+      't-role': role,
+      't-photo': `${PICS}/${pic}.jpg`,
+    })),
+  },
+  {
+    id: 'sheet_events',
+    name: "What's On",
+    columns: [
+      { id: 'e-name', label: 'Event', kind: 'text' },
+      { id: 'e-date', label: 'Date', kind: 'date' },
+      { id: 'e-link', label: 'Book', kind: 'link' },
+    ],
+    rows: (
+      [
+        ['Sourdough for Beginners', '2027-04-10', 'sourdough'],
+        ['Harbour Supper Club', '2027-03-20', 'supper'],
+        ['Easter Bun Morning', '2027-03-27', 'buns'],
+      ] as const
+    ).map(([name, date, slug]) => ({
+      'e-name': name,
+      'e-date': date,
+      'e-link': `https://tickets.example.com/${slug}`,
+    })),
+  },
+];
+
+/** One of the fixture's sheets read as liveplanner would answer it: only the columns asked for. */
+function fixtureRows(source: CardsRef, name: string): ConnectedCards {
+  const sheet = SHEETS.find((s) => s.id === source.sheet);
+  if (!sheet) throw new ReadFailure('gone', "This sheet isn't there any more.");
+  const q = rowsQuery(sheet, source);
+  if (!q) return sheetRowsOf(sheet, { rows: [], total: 0 }, source, name);
+  const where = q.get('where');
+  const sort = q.get('sort');
+  const group = q.get('group');
+  const list = sheet.rows
+    .map((values, i) => ({ id: `row${i + 1}`, values }))
+    .filter(
+      (r) => !where || r.values[where]?.toLowerCase() === (q.get('is') ?? '').trim().toLowerCase(),
+    );
+  const groups = group ? [...new Set(list.map((r) => r.values[group] ?? ''))].filter(Boolean) : [];
+  if (sort)
+    list.sort((a, b) => {
+      const n = (a.values[sort] ?? '').localeCompare(b.values[sort] ?? '', 'en', { numeric: true });
+      return q.get('reverse') ? -n : n;
+    });
+  const cols = q.get('cols')!.split(',');
+  const rows = list.slice(0, Number(q.get('limit'))).map((r) => ({
+    id: r.id,
+    ...(group ? { group: r.values[group] ?? '' } : {}),
+    values: Object.fromEntries(cols.map((c) => [c, r.values[c]])),
+  }));
+  return sheetRowsOf(sheet, { rows, groups, total: list.length }, source, name);
+}
+
+export const fixtureCardsOutline = () =>
+  cardsOutlineOf(
+    MENU_PLAN,
+    SHEETS.map(({ id, name, columns }) => ({ id, name, columns: [...columns] })),
+  );
 export const fixtureCardPictureIds = () => cardPictureIdsOf(MENU_PLAN, MENU_ITEMS);
-export const fixtureCards = (
-  source: Extract<SourceRef, { kind: 'cards' }>,
-  name: string,
-): ConnectedCards => cardsOf(MENU_PLAN, MENU_ITEMS, source, name);
+export const fixtureCards = (source: CardsRef, name: string): ConnectedCards =>
+  source.sheet ? fixtureRows(source, name) : cardsOf(MENU_PLAN, MENU_ITEMS, source, name);
 
 // --- The deck and the infographic ------------------------------------------------------------------------------
 
