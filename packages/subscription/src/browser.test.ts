@@ -94,7 +94,7 @@ describe('a page', () => {
 
   it('asks a team for Pro for Teams and dismisses the word that a tier ended, as the signed-in person', async () => {
     const { client, seen } = setup(() => Response.json({ sent: true, askedAt: 5 }));
-    expect(await client.askTeam('t:team_1', 'automationRules', 'Please')).toEqual({
+    expect(await client.askTeam('t:team_1', 'aiCreditsPerMonth', 'Please')).toEqual({
       sent: true,
       askedAt: 5,
     });
@@ -104,7 +104,7 @@ describe('a page', () => {
       [
         '/api/subscription/team-request',
         'POST',
-        '{"owner":"t:team_1","limit":"automationRules","note":"Please"}',
+        '{"owner":"t:team_1","limit":"aiCreditsPerMonth","note":"Please"}',
       ],
       ['/api/subscription/team-request', 'POST', '{"owner":"t:team_1","limit":null,"note":null}'],
       ['/api/subscription/ended/dismiss', 'POST', '{"owner":"p:user_ada"}'],

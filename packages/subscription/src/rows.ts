@@ -10,6 +10,7 @@ export { formatBytes, formatDays } from './format';
 import type { UsageKey } from './wire';
 
 export const LIMIT_GROUPS = [
+  'People',
   'Automation',
   'Publishing',
   'AI',
@@ -53,16 +54,29 @@ export type LimitRow = {
   /** A yes or no that Free has part of: how a tier without it and a tier with it read (Reader Insights: "Last 7 days",
    *  "180 days"). Such a row is never "Not included", so no screen locks it behind Pro. */
   tierWords?: { readonly without: string; readonly with: string };
+  /** A count Free caps rather than spends: "Up to 5". */
+  atMost?: true;
   /** The usage shown beside it, when there is any to show. */
   usage?: UsageKey;
   /** Left out of the tier comparison: the same on every tier, so nothing to compare (Largest Image, owner
    *  2026-11-23). Its row still words a refusal at it. */
   compared?: false;
-  /** A team's alone (Team Google Drive Sync): left out of a person's own usage, where it can never apply. */
-  teamOnly?: true;
 };
 
 export const LIMIT_ROWS: readonly LimitRow[] = [
+  {
+    key: 'spaceMembers',
+    label: 'Members in a Space',
+    group: 'People',
+    apps: EVERY_APP,
+    info: [
+      'Everyone who can open and edit the space’s work.',
+      'An invitation waiting for an answer keeps a place.',
+      'People you share one item with don’t count.',
+    ],
+    unit: 'count',
+    atMost: true,
+  },
   {
     key: 'automationRunsPerMonth',
     label: 'Automation Runs',
@@ -77,18 +91,6 @@ export const LIMIT_ROWS: readonly LimitRow[] = [
     unit: 'count',
     per: 'a month',
     usage: 'automationRuns',
-  },
-  {
-    key: 'automationRules',
-    label: 'Automation Rules',
-    group: 'Automation',
-    apps: EVERY_APP,
-    info: [
-      'How many automation rules you can hold at once.',
-      'Counted across your plans, diagrams, documents, designs and knowledgebases.',
-    ],
-    unit: 'count',
-    usage: 'rules',
   },
   {
     key: 'emailToBoardPerMonth',
@@ -201,7 +203,7 @@ export const LIMIT_ROWS: readonly LimitRow[] = [
     apps: ['liveknowledge'],
     info: [
       'Use your own Claude or OpenAI key for AI.',
-      'Set it for your own work or your team’s.',
+      'Set it for My Work or any space you run.',
       'Free on every plan, and it spends no AI credits.',
     ],
     unit: 'free',
@@ -256,18 +258,16 @@ export const LIMIT_ROWS: readonly LimitRow[] = [
     unit: 'days',
   },
   {
-    key: 'teamDriveSync',
-    label: 'Team Google Drive Sync',
+    key: 'driveSync',
+    label: 'Google Drive Sync',
     group: 'Storage and History',
-    // A team's items in every app are mirrored.
     apps: EVERY_APP,
     info: [
-      'A team’s files and folders, kept in one Google Drive folder.',
-      'One admin connects it for the whole team.',
-      'Your own Google Drive sync is free on every plan.',
+      'The space’s files and folders, kept in one Google Drive folder.',
+      'One admin connects it for everyone in the space.',
+      'On Free it pauses. Nothing already in Drive is deleted.',
     ],
     unit: 'included',
-    teamOnly: true,
   },
   {
     key: 'walkthroughMaxMs',
@@ -328,7 +328,8 @@ export function formatTierLimit(row: LimitRow, tier: Tier): string {
   if (value === null) return 'Unlimited';
   if (value === 0) return 'Not included';
   const amount = formatAmount(row, value);
-  if (tier === 'team' && isPerMemberLimit(row.key)) return `${amount} a member`;
+  if (tier === 'pro' && isPerMemberLimit(row.key)) return `${amount} a member`;
+  if (row.atMost) return `Up to ${amount}`;
   return row.per ? `${amount} ${row.per}` : amount;
 }
 

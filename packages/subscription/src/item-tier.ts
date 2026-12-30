@@ -7,10 +7,6 @@
 // A guest's item (its owner has no account) gets Free's limits here and is never sent to the service: no entitlement,
 // spend, gauge or report (019 "A guest's item", the one rule of `itemPayer`). An item that is nobody's yet is not
 // counted at all: every limit is the legacy one, as with Pro off.
-//
-// An item's standing counts (its rules, its pages) are told to the service, which sums them over everything the
-// owner holds: a count that grows is asked first and refused past the owner's limit, one that shrinks is told in the
-// background. When the item changes owner the counts it told move with it.
 import { ENTITLEMENT_FRESH_MS, limitOf, type SubscriptionClient } from './client';
 import { GUEST_LIMITS, itemPayer } from './item-payer';
 import type { OwnerScope } from './owner';
@@ -20,8 +16,6 @@ import {
   type Entitlement,
   type Gauge,
   type GaugeResult,
-  type ItemCountResult,
-  type ItemMeter,
   type SpendMeter,
   type SpendResult,
 } from './wire';
@@ -60,12 +54,6 @@ export class ItemTier {
   // The gauge keys the service holds for this owner, as it last answered here.
   private readonly accepted = new Set<string>();
   private held: SubscriptionClient | null | undefined;
-  // The standing counts this room has told the service for its owner, by `<meter>:<item>`: what moves with the item
-  // when its owner changes.
-  private readonly counted = new Map<string, { meter: ItemMeter; item: string; used: number }>();
-  // What this room last told the service of each count, by `<meter>:<item>`, zeros too, for the owner it was told
-  // for: a settle that would tell the same again asks nothing.
-  private readonly lastTold = new Map<string, { owner: OwnerScope; used: number }>();
   private readonly deps: ItemTierDeps;
 
   constructor(deps: ItemTierDeps) {
@@ -118,7 +106,6 @@ export class ItemTier {
     const entitlement = owner === null ? null : await client.entitlement(owner);
     // A new owner starts from nothing, and so does an owner whose limits moved (an upgrade): a place refused a
     // moment ago is asked for again.
-    if (owner !== this.owner) this.moveCounts(client, this.owner, owner);
     if (
       owner !== this.owner ||
       JSON.stringify(before?.limits) !== JSON.stringify(entitlement?.limits)
@@ -175,10 +162,7 @@ export class ItemTier {
 
   // The service's own answer names the owner's tier now: where that is not the tier the limits here were read for
   // (the owner upgraded, or their subscription ended, inside the minute), they are read again at the next ask.
-  private heard<R extends SpendResult | GaugeResult | ItemCountResult>(
-    owner: OwnerScope,
-    result: R,
-  ): R {
+  private heard<R extends SpendResult | GaugeResult>(owner: OwnerScope, result: R): R {
     if (!result.unmetered && this.entitlement && result.tier !== this.entitlement.tier) {
       this.client?.forget(owner);
       this.readAt = 0;
@@ -226,85 +210,6 @@ export class ItemTier {
     if (this.accepted.delete(key) && used !== undefined)
       this.gaugeUsed.set(gauge, Math.max(0, used - 1));
     this.gauged.set(key, { counted: false, at: this.now() });
-  }
-
-  /**
-   * The item's standing count told to the service, which sums it with the owner's other items. `adding`: it grows
-   * because someone adds (a rule, a page), so the answer may refuse it, and nothing is recorded then; otherwise it is
-   * recorded whatever the total. Null with Pro off, for a guest's item and for one that is nobody's: those keep to
-   * their own per-item bound.
-   */
-  async count(
-    meter: ItemMeter,
-    item: string,
-    used: number,
-    adding = false,
-  ): Promise<ItemCountResult | null> {
-    const client = this.client;
-    if (!client?.enabled || this.payer().kind !== 'owner') return null;
-    if (!this.fresh()) await this.refresh();
-    // Fresh, for an owner's item, is read for that owner.
-    const owner = this.owner!;
-    const result = this.heard(
-      owner,
-      await client.countItem({ owner, meter, item, used, ...(adding ? { adding: true } : {}) }),
-    );
-    if (result.ok) this.remember(meter, item, used);
-    return result;
-  }
-
-  /** A count that did not grow (a delete), told in the background. */
-  recount(meter: ItemMeter, item: string, used: number): void {
-    const client = this.client;
-    const owner = this.owner;
-    if (!client?.enabled || owner === null || this.guest) return;
-    this.remember(meter, item, used);
-    this.deps.defer(client.countItem({ owner, meter, item, used }));
-  }
-
-  /**
-   * The item's standing counts told again, so a count the service missed heals (019 "Meters": "Counts heal"): an
-   * item nobody has changed since Pro was switched on, or a count lost on the way. Each is told as `recount` tells
-   * it (in the background, never refused), skipped where this room last told the same number to the same owner, so
-   * a room calls it on every join and in its daily upkeep for at most one call a meter a wake. Nothing with Pro off,
-   * for a guest's item and for one that is nobody's. Never throws: the limits' read answers its last, or Free.
-   */
-  async settle(item: string, counts: Partial<Record<ItemMeter, number>>): Promise<void> {
-    const client = this.client;
-    if (!client?.enabled || this.payer().kind !== 'owner') return;
-    if (!this.fresh()) await this.refresh();
-    // Fresh, for an owner's item, is read for that owner.
-    const owner = this.owner!;
-    for (const meter of Object.keys(counts) as ItemMeter[]) {
-      const used = counts[meter];
-      if (used === undefined || !Number.isFinite(used) || used < 0) continue;
-      const last = this.lastTold.get(`${meter}:${item}`);
-      if (last && last.owner === owner && last.used === used) continue;
-      this.recount(meter, item, used);
-    }
-  }
-
-  private remember(meter: ItemMeter, item: string, used: number): void {
-    const key = `${meter}:${item}`;
-    // Only ever called with an owner read (count and recount ask nothing without one).
-    this.lastTold.set(key, { owner: this.owner!, used });
-    if (used === 0) this.counted.delete(key);
-    else this.counted.set(key, { meter, item, used });
-  }
-
-  // The item changed owner: the old owner holds none of its counts now, and the new one holds them all, as the
-  // item already does (recorded whatever the total, as anything an item already holds is).
-  private moveCounts(
-    client: SubscriptionClient,
-    from: OwnerScope | null,
-    to: OwnerScope | null,
-  ): void {
-    if (from === null) return;
-    for (const { meter, item, used } of this.counted.values()) {
-      this.deps.defer(client.countItem({ owner: from, meter, item, used: 0 }));
-      if (to !== null) this.deps.defer(client.countItem({ owner: to, meter, item, used }));
-    }
-    if (to === null) this.counted.clear();
   }
 }
 

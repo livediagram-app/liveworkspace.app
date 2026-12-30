@@ -12,11 +12,11 @@ import {
 describe('prices', () => {
   it("are the spec's, in every currency sold", () => {
     expect(PRICES).toEqual({
-      GBP: { pro: 8, team: 6 },
-      USD: { pro: 10, team: 8 },
-      EUR: { pro: 9, team: 7 },
-      CAD: { pro: 14, team: 11 },
-      AUD: { pro: 15, team: 12 },
+      GBP: 6,
+      USD: 8,
+      EUR: 7,
+      CAD: 11,
+      AUD: 12,
     });
     expect(Object.keys(PRICES)).toEqual([...CURRENCIES]);
     expect(DEFAULT_CURRENCY).toBe('GBP');
@@ -41,8 +41,8 @@ describe('prices', () => {
     for (const value of ['eur', 'JPY', '', null, 5]) expect(isCurrency(value)).toBe(false);
   });
 
-  it('list one currency and each paid tier in it', () => {
-    expect(priceList('CAD')).toEqual({ currency: 'CAD', pro: 14, team: 11 });
+  it('list one currency and Pro in it', () => {
+    expect(priceList('CAD')).toEqual({ currency: 'CAD', pro: 11 });
   });
 
   it('are written as the locale writes them, without decimals when there are none', () => {
