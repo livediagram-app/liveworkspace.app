@@ -5,11 +5,11 @@ import { ConnectedContentScene } from '@/editions/livesites/components/illustrat
 export const metadata = helpMetadata({
   title: 'Connected Content',
   description:
-    'Fill livesites sections from your other apps: livedocuments articles as a blog, liveknowledge docs, liveplanner forms and livedesign designs.',
+    'Fill livesites sections from your other apps: livedocuments articles as a blog, liveknowledge docs, liveplanner forms, cards and sheets, and livedesign designs.',
   path: '/help/site/connected-content/',
 });
 
-<ArticleLayout path="site/connected-content" title="Connected Content" description="Fill a section from your other apps: articles as a blog, knowledgebase pages as docs, forms and designs." categoryTitle="Your Site" categorySlug="site">
+<ArticleLayout path="site/connected-content" title="Connected Content" description="Fill a section from your other apps: articles, help pages, forms, designs, and a menu, team or events from a plan's cards or a sheet." categoryTitle="Your Site" categorySlug="site">
 
 A **connected section** shows work from another liveworkspace app. The site never keeps a second copy: change the article and the post on the site changes with it the next time you publish.
 
@@ -18,6 +18,7 @@ A **connected section** shows work from another liveworkspace app. The site neve
 | **Articles** | livedocuments | An article, or a folder of articles, as a blog, each post on its own page   |
 | **Docs**     | liveknowledge | A knowledgebase as help pages with side navigation, search and Next/Previous |
 | **Forms**    | liveplanner   | A published form; its answers land in the plan's sheet, as they always do    |
+| **Cards**    | liveplanner   | A plan's cards or a sheet's rows, as a menu, a team, an events list or a table |
 | **Designs**  | livedesign    | A design's pages as pictures, as a gallery or a showcase                    |
 
 <Figure caption="Connect Content's three steps, the app, the item and how it shows, filling an Articles section on the page.">
@@ -43,7 +44,8 @@ A **connected section** shows work from another liveworkspace app. The site neve
   Magazine, how many, and **A Page per Article** under a route such as `/journal`. **Docs**:
   Sidebar, Right Rail, Focus, Cards, Help Centre or Contents. **Forms**: which form, the button's
   words, and Stacked, Two Columns, Card, Split, Inline or Underlined. **Designs**: which pages, as a
-  Gallery, Showcase, Filmstrip, Browser Frames, Stack or Mosaic. The preview draws it in your theme.
+  Gallery, Showcase, Filmstrip, Browser Frames, Stack or Mosaic. **Cards**: where from, which ones,
+  and [which field fills each part](#cards-or-a-sheet). The preview draws it in your theme.
   Each layout is also its own card under **More**, **Connect**; picking one opens this sheet on it.
   Another Look for the section later changes how it shows.
 </Step>
@@ -52,6 +54,37 @@ A **connected section** shows work from another liveworkspace app. The site neve
   Read the line under the preview, then press **Connect**. With A Page per Article on, the post
   page (`/journal/[slug]`) is added too, left out of the navigation.
 </Step>
+
+## Cards or a Sheet
+
+A **Cards** section shows part of a liveplanner plan: its cards, or the rows of
+one of its sheets. Pick the plan, then set up the section from the top down.
+
+1. **Show From** picks every board, one board, or one of the plan's sheets. A sheet's first row names its columns, and
+   each row under it is an item.
+2. **Show** picks the layout: Grid, List, Menu, Table, Board, Agenda, or Reminders for cards.
+3. **Which Cards** picks a column, a card type, the sort and how many, and **Hide Done Cards** leaves finished ones out.
+   For a sheet, **Which Rows** can **Group By** a column, show **Only Rows Where** a column says something, and sort by
+   a column.
+4. **Fields** picks what fills each part: the title, price, badge, picture, date, body and link. Choose **None** to
+   leave a part out. The preview shows your real cards or rows as you choose.
+
+| To make        | Show from a board                                          | Show from a sheet with columns    |
+| -------------- | ---------------------------------------------------------- | --------------------------------- |
+| A menu         | Menu, with Price from a currency field                     | Dish, Course, Description, Price  |
+| A team page    | Grid, with Subtitle from the role and Picture from a photo | Name, Role, Photo                 |
+| An events list | Agenda, with Date from the due date and Link from a link   | Event, Date, Booking Link         |
+
+**Only the fields you choose are published.** Everything else on the cards or in the sheet stays in the plan. From cards,
+people, email address and phone number fields are never offered. From a sheet, email addresses and hidden rows and
+columns are left out. Comments are never read. A picture in
+a sheet is a web address that starts with `https://`.
+
+**A renamed field keeps working.** If a field or column is deleted, its part of the section is empty and **Fields** says
+**Missing**, so you can choose another. If the column in **Only Rows Where** is deleted, no rows show until you choose
+again.
+
+**A section shows up to 100 items.** When there are more, the panel says how many it is showing.
 
 ## On the Canvas
 
@@ -62,8 +95,8 @@ was read, and how it shows.
 
 ## When You Publish
 
-Publishing reads every connected source again, so the site gets the current article, pages, form
-and designs. **Changes to Publish** counts a connected section whose source has changed since the
+Publishing reads every connected source again, so the site gets the current article, pages, form,
+cards, rows and designs. **Changes to Publish** counts a connected section whose source has changed since the
 last publish. If a source can't be read (it was deleted, or you lost access), the publish stops and
 says which section, so you can open it or disconnect the section.
 
@@ -75,13 +108,15 @@ says which section, so you can open it or disconnect the section.
 - **Forms** draw their questions on the site. Answers go to the form in liveplanner and land in its
   sheet. The site checks required answers before sending, and quietly turns away automated
   sign-ups.
+- **Cards** publish the chosen fields of each card or row as they are now, with the site's own copy of each picture.
 - **Designs** publish each page as a picture.
 
 ## Who Sees What
 
 A connected section reads through your access to the item, as Connect File does. Publishing makes
 what the section shows public on the site: Connect Content says so plainly before you connect, so
-connect only what you mean to publish.
+connect only what you mean to publish. Your access is checked again every time you publish. Being a Viewer of the item
+is enough.
 
 ## A Page per Article
 
