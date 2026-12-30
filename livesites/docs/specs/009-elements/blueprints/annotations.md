@@ -7,16 +7,16 @@ silent are ledgered in [DEFAULTS.md](DEFAULTS.md) and cited as `Dn`.
 
 Scope, by file:
 
-| File                                         | Role                                                                |
-| -------------------------------------------- | ------------------------------------------------------------------- |
-| `packages/design/src/element-types.ts`       | `AnnotationElement`                                                 |
-| `packages/design/src/element-union.ts`       | `isBoxed` and the `BoxedElement` union include `'annotation'`       |
-| `packages/design/src/factories.ts`           | `createAnnotation`, `ANNOTATION_SIZE`                               |
-| `packages/design/src/colors.ts`              | Per-type colour and padding defaults; `DARK_INK`; `supportsColours` |
-| `packages/design/src/themes.ts`              | `THEME_COLOUR_FIELDS.annotation`: fill + stroke                     |
-| `packages/design/src/svg-render-describe.ts` | Export shape: an ellipse                                            |
-| `apps/live/lib/canvas.ts`                    | `inheritedSizeFor` keeps the marker size                            |
-| `apps/live/lib/themes.ts`                    | `deriveNewBoxedColours` treats an annotation like a shape           |
+| File                                                  | Role                                                                |
+| ----------------------------------------------------- | ------------------------------------------------------------------- |
+| `packages/design/src/element-types.ts`                | `AnnotationElement`                                                 |
+| `../packages/design-model/src/element-union.ts`       | `isBoxed` and the `BoxedElement` union include `'annotation'`       |
+| `../packages/design-model/src/factories.ts`           | `createAnnotation`, `ANNOTATION_SIZE`                               |
+| `../packages/design-model/src/colors.ts`              | Per-type colour and padding defaults; `DARK_INK`; `supportsColours` |
+| `../packages/design-model/src/themes.ts`              | `THEME_COLOUR_FIELDS.annotation`: fill + stroke                     |
+| `../packages/design-model/src/svg-render-describe.ts` | Export shape: an ellipse                                            |
+| `apps/live/lib/canvas.ts`                             | `inheritedSizeFor` keeps the marker size                            |
+| `apps/live/lib/themes.ts`                             | `deriveNewBoxedColours` treats an annotation like a shape           |
 
 ## Domain and naming
 
@@ -70,7 +70,7 @@ export type AnnotationElement = {
   // …remaining shared boxed fields, declared for the union paths
 };
 
-// packages/design/src/factories.ts
+// ../packages/design-model/src/factories.ts
 export function createAnnotation(x: number, y: number): AnnotationElement;
 ```
 
@@ -106,9 +106,9 @@ The code emits no log here (GD1).
 
 | Rule                                         | Test                                         | File                                                                   |
 | -------------------------------------------- | -------------------------------------------- | ---------------------------------------------------------------------- |
-| New marker is 44 × 44, no note               | `createAnnotation is a 44x44 boxed marker`   | `packages/design/src/factories.test.ts`                                |
+| New marker is 44 × 44, no note               | `createAnnotation is a 44x44 boxed marker`   | `../packages/design-model/src/factories.test.ts`                       |
 | No shadow; arrows do not hide behind it      | shadow / arrow-behind exclusions             | `../packages/element-model/src/shadow.test.ts`, `arrow-behind.test.ts` |
-| Dark fill a shade above the shape fill (D89) | lifts an annotation marker a shade above ... | `packages/design/src/canvas-ink.test.ts`                               |
+| Dark fill a shade above the shape fill (D89) | lifts an annotation marker a shade above ... | `../packages/design-model/src/canvas-ink.test.ts`                      |
 | Themes fill + stroke, not text               | none                                         | (GD7)                                                                  |
 | Glyph and ring at 3:1 in both appearances    | none                                         | (GD16) [QD18]                                                          |
 | `supportsColours` true                       | none                                         | (GD7)                                                                  |

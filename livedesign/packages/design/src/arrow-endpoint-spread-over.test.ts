@@ -3,7 +3,7 @@ import {
   arrowEndpointSpread,
   spreadOverBase,
 } from '@liveworkspace/element-model/arrow-endpoint-spread';
-import { createShape } from './factories';
+import { createShape } from '@liveworkspace/design-model/factories';
 import type { ArrowElement, Element, Endpoint } from './index';
 
 // A drag preview's board is the document's index with the dragged elements replaced (spreadOverBase,

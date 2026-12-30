@@ -16,7 +16,7 @@ import {
 import { PHOTO_MAX_PAGES } from '@livedesign/photo-engine';
 import { MODEL_MAX_PAGES } from '@livedesign/model-engine';
 import { pagesOf, type Page } from './page';
-import { MAX_PAGES } from './page-sizes';
+import { MAX_PAGES } from '@liveworkspace/design-model/page-sizes';
 import type { Tab } from './index';
 
 /** `photos`: the pages whose picture the save changed, set or removed (each picture from the saved tab); `models` the

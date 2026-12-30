@@ -20,12 +20,12 @@ does too, so the editor never asks anyone to switch mode to suit a tab.
   at 3:1 or more. Where a derived (or a native) colour falls short, its lightness is moved away from what it sits on
   until it passes, keeping its hue; where the range runs out first (white on a mid grey just darker than the turn,
   #777777, stuck at 4.48:1), it is walked the other way, past what it sits on.
-  `packages/design/src/theme-halves-contrast.test.ts` checks every theme in both halves.
+  `../packages/element-model/src/theme-halves-contrast.test.ts` checks every theme in both halves.
 - **Style presets meet the same floor.** Every shape preset's label reads on its fill at 4.5:1 or more in both halves
   of every theme, and every table preset's header title on its band. Bold stays white text, so its fill darkens until
   white reads on it; any other short label (Solid's white on a mid accent, the Border tier's accent on white) is walked
   away from its fill. A preset that already read is unchanged. The shared walk lives in
-  `../packages/element-model/src/readable-colour.ts`; `packages/design/src/theme-presets.test.ts` checks every preset.
+  `../packages/element-model/src/readable-colour.ts`; `../packages/design-model/src/theme-presets.test.ts` checks every preset.
 
 ## Colours an agent writes
 
@@ -52,7 +52,7 @@ the header (`colourIsOpaque`).
 - **A box's text and fill are drawn as a pair.** Each colour is redrawn on its own, so a box whose fill is one of the
   theme's colours but whose text is someone's choice (a template's white box with slate text) would get the half's
   fill under the stored text. Where that would put the text on its fill below 4.5:1, and read worse than the stored
-  pair does, the box keeps its stored fill and text instead (its outline still follows the half). `packages/design/src/theme-halves.test.ts` covers the rule.
+  pair does, the box keeps its stored fill and text instead (its outline still follows the half). `../packages/design-model/src/theme-halves.test.ts` covers the rule.
 - **A theme never sinks a label into what is behind it.** Picking a theme or a look, or drawing a tab in the other
   half, repaints each colour on its own, so it can move a label's backdrop (a panel the theme paints, the canvas)
   without its ink, or the ink without the backdrop: a template's dark `PAPER_INK` on a panel a dark theme repaints

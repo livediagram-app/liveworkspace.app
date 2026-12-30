@@ -13,6 +13,10 @@ export function describeCliRun<Io extends FakeIo>(
     word?: string;
     /** The positional its verbs name an item by: `doc`, `project`. */
     arg: string;
+    /** The `tab view` that asks the api for JSON, where that is not its default, `outline`. */
+    view?: string;
+    /** What the `edit` guide says it is for, where that is not `Edit a tab`. */
+    editGuide?: string;
     /** What the api answers for a tab as JSON. */
     tabJson: unknown;
     /** The one error finding `tabJson` holds, for a product with `tab lint`. */
@@ -111,8 +115,16 @@ export function describeCliRun<Io extends FakeIo>(
       const ls = await cli([item, 'ls', 'auth', '--json=id,name']);
       expect(ls.code).toBe(0);
       expect(JSON.parse(ls.out)).toHaveProperty(items, [{ id: DOC, name: 'Auth flow' }]);
-      const view = await cli(['tab', 'view', 'auth flow', '--json']);
-      expect(view.io.requests.some((r) => /view=outline&json=1$/.test(r.url))).toBe(true);
+      const view = await cli([
+        'tab',
+        'view',
+        'auth flow',
+        ...(f.view ? ['--view', f.view] : []),
+        '--json',
+      ]);
+      expect(
+        view.io.requests.some((r) => r.url.endsWith(`view=${f.view ?? 'outline'}&json=1`)),
+      ).toBe(true);
     });
 
     const { lint } = f;
@@ -273,7 +285,7 @@ export function describeCliRun<Io extends FakeIo>(
       const width = Math.max(12, ...f.guideTopics.map((t) => t.length + 2));
       for (const topic of f.guideTopics) expect(guides).toContain(`\n  ${topic.padEnd(width)}`);
       expect((await cli(['guide'], fakeIo())).out).toContain(`Guides: ${product} guide <topic>`);
-      expect((await cli(['guide', 'edit'], fakeIo())).out).toContain('Edit a tab');
+      expect((await cli(['guide', 'edit'], fakeIo())).out).toContain(f.editGuide ?? 'Edit a tab');
       expect((await cli(['skill', 'print'], fakeIo())).out).toBe(f.renderSkill());
     });
 

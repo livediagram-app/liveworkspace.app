@@ -9,7 +9,7 @@ Scope, by file:
 
 | File                                                              | Role                                                                                               |
 | ----------------------------------------------------------------- | -------------------------------------------------------------------------------------------------- |
-| `packages/design/src/arrow-types.ts`                              | `Anchor` (16 ids), `ALL_ANCHORS`, `Endpoint`                                                       |
+| `../packages/design-model/src/arrow-types.ts`                     | `Anchor` (16 ids), `ALL_ANCHORS`, `Endpoint`                                                       |
 | `../packages/element-model/src/anchors.ts`                        | The anchor table: side, position class, box fraction, outward vector                               |
 | `../packages/element-model/src/shape-outline.ts`                  | Anchoring outlines, outline projection, point-inside test                                          |
 | `../packages/model-core/src/svg-path-outline.ts`                  | `sampleSvgPath`: an outline polygon from a drawn path (cloud, design)                              |
@@ -21,7 +21,7 @@ Scope, by file:
 | `packages/design/src/arrow-rebind.ts`                             | `rebindArrowAnchorsAfterMove`, `arrowReferencesAny`, `withAttachedArrows`                          |
 | `../packages/element-model/src/arrow-rebind-swap.ts`              | `swapCrossingEnds`                                                                                 |
 | `../packages/element-model/src/arrow-endpoint-spread.ts`          | Quarter fans                                                                                       |
-| `packages/design/src/validate.ts`                                 | `ANCHORS` derived from `ALL_ANCHORS`                                                               |
+| `../packages/design-model/src/validate.ts`                        | `ANCHORS` derived from `ALL_ANCHORS`                                                               |
 | `../packages/element-model/src/legacy-groups.ts`                  | Legacy group anchors resolved through the table                                                    |
 | `packages/design/src/duplicate.ts`                                | Endpoint copy without `manual`                                                                     |
 | `apps/live/lib/user-preferences.ts`                               | `autoRebindArrowsEnabled`: on unless `false`                                                       |

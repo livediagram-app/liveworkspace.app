@@ -15,9 +15,8 @@ import {
 import {
   remapElementLinks,
   remapElementRefs as sharedRemapElementRefs,
-  remapTabLinks,
 } from '@liveworkspace/model-core/id-remap';
-import { withoutHeldMembers, type DesignComponent } from './components';
+import { withoutHeldMembers } from './components';
 import { containersFirst } from '@liveworkspace/element-model/containment';
 
 // What a COPY regenerates rather than inherits. EVERY copy path must spread this: the set duplication below, and
@@ -230,19 +229,3 @@ export const remapElementRefs = <E extends Element>(
   elements: E[],
   idMap: Map<ElementId, ElementId>,
 ): E[] => sharedRemapElementRefs(elements, idMap, ELEMENT_REF_FIELDS);
-
-// Re-point tab and element links (and Tab Windows) after a whole file is copied with fresh tab ids.
-export { remapTabLinks };
-
-/** The library's mains in a copy of a whole design, the tab and element links on their elements re-pointed as the
- *  tabs' are: Detach and an edit session give each back to its element, so left alone they opened the ORIGINAL's
- *  tabs. */
-export function remapComponentTabLinks(
-  components: readonly DesignComponent[],
-  tabIdMap: ReadonlyMap<string, string>,
-): DesignComponent[] {
-  return components.map((main) => ({
-    ...main,
-    elements: remapTabLinks(main.elements, tabIdMap),
-  }));
-}

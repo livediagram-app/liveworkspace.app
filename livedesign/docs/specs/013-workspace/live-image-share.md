@@ -10,7 +10,7 @@
 >   livedesign only draws it, through its export door. One picture, shared with the Explorer thumbnail.
 > - **Renderer already shared.** The "main work" below (extracting the renderer
 >   into a new package) is moot: `renderElementsToSvg` already lives DOM-free in
->   `@livedesign/design` (`packages/design/src/svg-render.ts`) and powers the
+>   `@livedesign/design` (`../packages/design-model/src/svg-render.ts`) and powers the
 >   MCP worker ([MCP server](../015-api/mcp-server.md)), so the worker imports it directly. No `@livedesign/render`
 >   package was created.
 >

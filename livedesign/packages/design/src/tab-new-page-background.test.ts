@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { newPageBackgroundOf, withNewPageBackground } from './tab-new-page-background';
+import { withNewPageBackground } from './tab-new-page-background';
 import { pagesGivenNewPageBackground } from './pages-background-copy';
 import { pageAdded, pageAddedLike } from './pages-edits';
 import { withPageKindChosen } from './page-units';
@@ -11,7 +11,6 @@ import type { Tab } from './index';
 
 const mint = { kind: 'solid' as const, color: '#ccfbf1' };
 const steel = { kind: 'gradient' as const, from: '#f1f5f9', to: '#cbd5e1', angle: 160 };
-const picture = { kind: 'image' as const, imageId: 'img-1' };
 
 const wireframe = (id: string, extra: Partial<Page> = {}): Page => ({
   id,
@@ -27,20 +26,6 @@ const tabOf = (pages: Page[], extra: Partial<Tab> = {}): Tab => ({
   ...extra,
 });
 const backgrounds = (tab: Tab) => Object.fromEntries(pagesOf(tab).map((p) => [p.id, p.background]));
-
-describe('newPageBackgroundOf', () => {
-  it('reads none, the chosen paper, and a fill with its pattern, dropping a picture and junk', () => {
-    expect(newPageBackgroundOf({})).toBeUndefined();
-    expect(newPageBackgroundOf({ newPageBackground: 3 })).toBeUndefined();
-    expect(newPageBackgroundOf({ newPageBackground: [] })).toBeUndefined();
-    expect(newPageBackgroundOf({ newPageBackground: {} })).toEqual({});
-    expect(newPageBackgroundOf({ newPageBackground: { fill: mint, pattern: 'dots' } })).toEqual({
-      fill: mint,
-      pattern: 'dots',
-    });
-    expect(newPageBackgroundOf({ newPageBackground: { fill: picture } })).toEqual({});
-  });
-});
 
 describe('withNewPageBackground', () => {
   it('patches a part, keeps the paper when both go, clears with null, the same tab for no change', () => {

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { cpuBudgetMs, cpuMsOf } from '@liveworkspace/vitest-config/cpu-time';
-import { contrastRatio } from './colors';
+import { contrastRatio } from '@liveworkspace/design-model/colors';
 import { hexOklch } from '@liveworkspace/element-model/pen-colours';
 import { LABEL_BACKDROP_CONTRAST } from './label-backdrop';
 import {

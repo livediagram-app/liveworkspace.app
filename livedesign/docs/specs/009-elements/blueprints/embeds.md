@@ -12,12 +12,12 @@ Scope, by file:
 | `../packages/model-core/src/youtube.ts`                                          | `youtubeVideoId`, the URL builders, `createEmbedTargetFor`, provider tables      |
 | `packages/design/src/youtube.ts`                                                 | `embedTargetFor`: the shared rules bound to the host Figma is told, `livedesign` |
 | `packages/design/src/element-types.ts`                                           | `VideoElement`                                                                   |
-| `packages/design/src/factories.ts`                                               | `createVideo`: 480×270, `aspectLocked`, optional `embedProvider`                 |
+| `../packages/design-model/src/factories.ts`                                      | `createVideo`: 480×270, `aspectLocked`, optional `embedProvider`                 |
 | `packages/design/src/element-union.ts`                                           | `isBoxed` includes `video`                                                       |
-| `packages/design/src/colors.ts`                                                  | Default fill / stroke / text, `supportsColours`, paper-independent ink           |
-| `packages/design/src/themes.ts`                                                  | `THEME_COLOUR_FIELDS.video` is empty                                             |
+| `../packages/design-model/src/colors.ts`                                         | Default fill / stroke / text, `supportsColours`, paper-independent ink           |
+| `../packages/design-model/src/themes.ts`                                         | `THEME_COLOUR_FIELDS.video` is empty                                             |
 | `../packages/element-model/src/shadow.ts`                                        | `supportsShadow` includes `video`                                                |
-| `packages/design/src/validate.ts`                                                | `ELEMENT_TYPES` has `video`; `embedProvider` must be in `EMBED_PROVIDERS`        |
+| `../packages/design-model/src/validate.ts`                                       | `ELEMENT_TYPES` has `video`; `embedProvider` must be in `EMBED_PROVIDERS`        |
 | `packages/design/src/element-kind-label.ts`                                      | `elementKindLabel`: `video` reads "Embed"                                        |
 | `packages/design/src/svg-render-describe.ts`                                     | Headless export: the generic rect branch [QC2]                                   |
 | `apps/live/components/canvas/VideoView.tsx`                                      | The face: empty state, poster, load card, player, controls, no-load notice       |
@@ -399,7 +399,7 @@ through `elementTelemetryType`), `Element·Used·Video` on play or load.
 | Banner names the provider, 16:9 note off on mobile                                                | two `drawBannerMessage` tests                                       | `apps/live/lib/draw-mode.test.ts`                                        |
 | `Video` has a telemetry bucket                                                                    | `gives every NON-shape element kind a bucket too`                   | `apps/live/lib/palette-telemetry-coverage.test.ts`                       |
 | Embed group has tiles and a renderer                                                              | tile-group coverage                                                 | `apps/live/components/palette/palette-tile-defs.test.tsx`                |
-| `video` is in the element vocabulary                                                              | vocabulary fixture                                                  | `packages/design/src/element-type-vocabulary.test.ts`                    |
+| `video` is in the element vocabulary                                                              | vocabulary fixture                                                  | `../packages/design-model/src/element-type-vocabulary.test.ts`           |
 | No iframe until play (I1)                                                                         | `mounts the player only once play is pressed`                       | `apps/live/components/canvas/VideoView.test.tsx`                         |
 | A link change tears the player down (D60)                                                         | `stops the player when the link changes`                            | `VideoView.test.tsx`                                                     |
 | Pointer-inert iframe; sandbox on website only; controls; load card; empty and unembeddable states | none (GC2)                                                          | none                                                                     |

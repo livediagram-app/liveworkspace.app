@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { MAX_PAGES, type Page } from './page';
+import { MAX_PAGES } from '@liveworkspace/design-model/page-sizes';
+import { type Page } from './page';
 import type { Tab } from './index';
 import {
   mergeSaveOverStored,

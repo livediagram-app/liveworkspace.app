@@ -9,12 +9,12 @@ Scope, by file:
 | File                                                                           | Role                                                                                                                      |
 | ------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------- |
 | `packages/design/src/element-types.ts`                                         | `LinkCardElement`, `LinkCardMeta`                                                                                         |
-| `packages/design/src/factories.ts`                                             | `createLinkCard`: 280×120, no link, no meta                                                                               |
-| `packages/design/src/element-union.ts`                                         | `isBoxed` includes `link-card`; `elementSupportsText` excludes it                                                         |
-| `packages/design/src/colors.ts`                                                | Default fill, stroke, text; `supportsColours` true                                                                        |
-| `packages/design/src/themes.ts`                                                | `THEME_COLOUR_FIELDS['link-card'] = []`                                                                                   |
-| `packages/design/src/validate.ts`                                              | Link card carries no extra required fields                                                                                |
-| `packages/design/src/svg-render-boxed.ts`                                      | Export: generic `rect` branch                                                                                             |
+| `../packages/design-model/src/factories.ts`                                    | `createLinkCard`: 280×120, no link, no meta                                                                               |
+| `../packages/design-model/src/element-union.ts`                                | `isBoxed` includes `link-card`; `elementSupportsText` excludes it                                                         |
+| `../packages/design-model/src/colors.ts`                                       | Default fill, stroke, text; `supportsColours` true                                                                        |
+| `../packages/design-model/src/themes.ts`                                       | `THEME_COLOUR_FIELDS['link-card'] = []`                                                                                   |
+| `../packages/design-model/src/validate.ts`                                     | Link card carries no extra required fields                                                                                |
+| `../packages/design-model/src/svg-render-boxed.ts`                             | Export: generic `rect` branch                                                                                             |
 | `packages/api-schema/src/index.ts`                                             | `UnfurlResult`                                                                                                            |
 | `apps/api/src/routes/unfurl.ts`                                                | `handleUnfurl`: routing, the per-IP throttle, this product's User-Agent                                                   |
 | `../packages/api-kit/src/unfurl.ts`, `../packages/api-kit/src/unfurl-fetch.ts` | `UnfurlResult`, `isBlockedHost`, `parsePublicHttpUrl`, `buildUnfurlResult`; `unfurl` (the bounded fetch), every product's |
@@ -203,7 +203,7 @@ export function apiUnfurl(url: string): Promise<UnfurlResult | null>;
 | http(s) only                                            | `parsePublicHttpUrl` suite                                  | `../packages/api-kit/src/unfurl.test.ts`              |
 | og:\* precedence, relative resolution, favicon fallback | `buildUnfurlResult` suite                                   | `../packages/api-kit/src/unfurl.test.ts`              |
 | Rate limit, redirect re-check, non-HTML, timeout, cap   | none (GB16)                                                 |                                                       |
-| 280×120 factory, no link or meta                        | `createLinkCard is a 280x120 boxed bookmark…`               | `packages/design/src/factories.test.ts`               |
+| 280×120 factory, no link or meta                        | `createLinkCard is a 280x120 boxed bookmark…`               | `../packages/design-model/src/factories.test.ts`      |
 | Boxed                                                   | `isBoxed is true for every boxed-element kind…`             | `../packages/element-model/src/geometry.test.ts`      |
 | Shadow supported                                        | `supportsShadow` suite                                      | `../packages/element-model/src/shadow.test.ts`        |
 | Theme leaves cards alone                                | none                                                        |                                                       |

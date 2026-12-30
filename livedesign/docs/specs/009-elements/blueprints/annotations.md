@@ -11,9 +11,9 @@ Scope, by file:
 | ------------------------------------------------------------------ | ----------------------------------------------------------------------------- |
 | `packages/design/src/element-types.ts`                             | `AnnotationElement`                                                           |
 | `packages/design/src/element-union.ts`                             | `isBoxed` and the `BoxedElement` union include `'annotation'`                 |
-| `packages/design/src/factories.ts`                                 | `createAnnotation`, `ANNOTATION_SIZE`                                         |
-| `packages/design/src/colors.ts`                                    | Per-type colour and padding defaults; `DARK_INK`; `supportsColours`           |
-| `packages/design/src/themes.ts`                                    | `THEME_COLOUR_FIELDS.annotation`: fill + stroke                               |
+| `../packages/design-model/src/factories.ts`                        | `createAnnotation`, `ANNOTATION_SIZE`                                         |
+| `../packages/design-model/src/colors.ts`                           | Per-type colour and padding defaults; `DARK_INK`; `supportsColours`           |
+| `../packages/design-model/src/themes.ts`                           | `THEME_COLOUR_FIELDS.annotation`: fill + stroke                               |
 | `packages/design/src/svg-render-describe.ts`                       | Export shape: an ellipse                                                      |
 | `apps/live/lib/canvas.ts`                                          | `inheritedSizeFor` keeps the marker size                                      |
 | `apps/live/lib/canvas-selection.ts`                                | No quick-connect plus on an annotation                                        |
@@ -117,7 +117,7 @@ export type AnnotationElement = {
   // …remaining shared boxed fields, declared for the union paths
 };
 
-// packages/design/src/factories.ts
+// ../packages/design-model/src/factories.ts
 export function createAnnotation(x: number, y: number): AnnotationElement;
 
 // ../packages/workbench/src/components/canvas/AnnotationMarker.tsx
@@ -208,7 +208,7 @@ Telemetry: an annotation reports as `Annotation` (`elementTelemetryType`); openi
 | Telemetry token `Annotation`                   | `elementTelemetryType`                         | `apps/live/lib/element-telemetry.test.ts`                              |
 | No inline text (I1)                            | `elementHasText` false for annotation          | `packages/design/src/element-has-text.test.ts`                         |
 | No shadow; arrows do not hide behind it        | shadow / arrow-behind exclusions               | `../packages/element-model/src/shadow.test.ts`, `arrow-behind.test.ts` |
-| Dark fill a shade above the shape fill (D89)   | lifts an annotation marker a shade above ...   | `packages/design/src/canvas-ink.test.ts`                               |
+| Dark fill a shade above the shape fill (D89)   | lifts an annotation marker a shade above ...   | `../packages/design-model/src/canvas-ink.test.ts`                      |
 | Themes fill + stroke, not text                 | none                                           | (GD7)                                                                  |
 | Glyph and ring at 3:1 in both appearances      | none                                           | (GD16) [QD18]                                                          |
 | `supportsColours` true                         | none                                           | (GD7)                                                                  |

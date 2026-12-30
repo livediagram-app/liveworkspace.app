@@ -6,8 +6,8 @@ Derived from [Accent edge](../accent-edge.md). Defaults in [DEFAULTS.md](DEFAULT
 | ------------------------------------------------------------------- | ------------------------------------------------------------------- |
 | `../packages/element-model/src/accent-edge.ts`                      | Vocabulary, `supportsAccentEdge`, geometry, colour, `svgAccentEdge` |
 | `packages/design/src/element-types.ts`                              | `accentEdge`, `accentEdgeColor` on `ShapeElement`                   |
-| `packages/design/src/element-fields.ts`                             | Both fields listed for `shape`                                      |
-| `packages/design/src/svg-render-boxed.ts`                           | Appends `svgAccentEdge` after the box, before the face and label    |
+| `../packages/design-model/src/element-fields.ts`                    | Both fields listed for `shape`                                      |
+| `../packages/design-model/src/svg-render-boxed.ts`                  | Appends `svgAccentEdge` after the box, before the face and label    |
 | `../packages/workbench/src/components/canvas/AccentEdgeOverlay.tsx` | The canvas bar, clipped by the wrapper's own radius                 |
 | `apps/live/components/canvas/boxed-element-face-parts.tsx`          | Mounts the overlay (one line)                                       |
 | `apps/live/components/palette/AccentEdgeRow.tsx`                    | The Border category's Accent Edge row + colour well                 |
@@ -107,7 +107,7 @@ path of its own).
 
 | Rule                                     | Test file                                                                |
 | ---------------------------------------- | ------------------------------------------------------------------------ |
-| Supported kinds, resolution, E1, E2      | `packages/design/src/accent-edge.test.ts`                                |
+| Supported kinds, resolution, E1, E2      | `../packages/design-model/src/accent-edge.test.ts`                       |
 | Thickness clamp and rects per edge       | same                                                                     |
 | Export draws a clipped bar in the colour | same (`svgAccentEdge`), `svg-render.test.ts`                             |
 | Canvas overlay draws per edge / nothing  | `../packages/workbench/src/components/canvas/AccentEdgeOverlay.test.tsx` |

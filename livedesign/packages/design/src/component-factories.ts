@@ -10,8 +10,8 @@
 // this package theme-agnostic) and each component takes the ones it wears.
 
 import type { Element, ImageElement, ShapeElement, ShapeKind } from './index';
-import { createImage } from './factories';
-import { createShape, SHAPE_DEFAULT_SIZE } from './shape-factory';
+import { createImage } from '@liveworkspace/design-model/factories';
+import { createShape, SHAPE_DEFAULT_SIZE } from '@liveworkspace/design-model/shape-factory';
 import { applyShapeVariant } from './shape-variants';
 import { ACCENT_BAR_TEXT, HERO_DEFAULT_CAPTION } from '@liveworkspace/element-model/web-components';
 

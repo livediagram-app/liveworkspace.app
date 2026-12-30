@@ -5,8 +5,8 @@ import {
   tidyLayoutElements,
   tidyMindmapFits,
 } from '@liveworkspace/element-model/auto-layout-tidy';
-import { createPinnedArrow, createText } from './factories';
-import { createShape } from './shape-factory';
+import { createPinnedArrow, createText } from '@liveworkspace/design-model/factories';
+import { createShape } from '@liveworkspace/design-model/shape-factory';
 import { arrowPathPolyline } from '@liveworkspace/element-model/arrow-path';
 import { endpointPosition } from '@liveworkspace/element-model/geometry';
 import type { Anchor, ArrowElement, BoxedElement, Element, ShapeElement, ShapeKind } from './index';

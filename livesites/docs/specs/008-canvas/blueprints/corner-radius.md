@@ -27,7 +27,7 @@ export function cornerRadiusPx(
 | File                                                              | Fallback px             |
 | ----------------------------------------------------------------- | ----------------------- |
 | `../packages/element-model/src/svg-render-border.ts` (`borderOf`) | `DEFAULT_BOX_RADIUS_PX` |
-| `packages/design/src/svg-render-describe.ts`                      | 4 (images)              |
+| `../packages/design-model/src/svg-render-describe.ts`             | 4 (images)              |
 | `../packages/element-model/src/svg-render-web.ts`                 | the caller's fallback   |
 
 The PNG export rasterises the SVG export, so it follows. Web component faces whose sub-boxes (a stat
@@ -35,11 +35,11 @@ row's cards) are smaller than the element pass the sub-box size.
 
 ## Testing
 
-| Rule                                                              | Test                                                                        |
-| ----------------------------------------------------------------- | --------------------------------------------------------------------------- |
-| Quarter cap, presets, fallback, Full exempt, None 0, broken sides | `../packages/model-core/src/corner-radius.test.ts`                          |
-| Shorter side at least 4x the preset: unchanged, every preset      | same                                                                        |
-| SVG export and hit outline use the rule (small rounded square)    | `packages/design/src/corner-radius-renderers.test.ts`, `svg-render.test.ts` |
+| Rule                                                              | Test                                                                                 |
+| ----------------------------------------------------------------- | ------------------------------------------------------------------------------------ |
+| Quarter cap, presets, fallback, Full exempt, None 0, broken sides | `../packages/model-core/src/corner-radius.test.ts`                                   |
+| Shorter side at least 4x the preset: unchanged, every preset      | same                                                                                 |
+| SVG export and hit outline use the rule (small rounded square)    | `../packages/design-model/src/corner-radius-renderers.test.ts`, `svg-render.test.ts` |
 
 ## Constants and configuration
 

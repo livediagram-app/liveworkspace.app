@@ -507,10 +507,10 @@ per command letter.
 
 | Rule                                                         | Test                                                                                                     |
 | ------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------- |
-| resolve order, unknown values, Professional fallbacks, font  | `packages/design/src/finish.test.ts`                                                                     |
+| resolve order, unknown values, Professional fallbacks, font  | `../packages/design-model/src/finish.test.ts`                                                            |
 | determinism, seeds differ, outlines, hatching bounds/caps    | `../packages/element-model/src/sketch.test.ts`                                                           |
 | budgets                                                      | `../packages/document-model/src/sketch.perf.test.ts`                                                     |
-| export draws sketch strokes / hatching / Professional radius | `packages/design/src/svg-render-finish.test.ts`                                                          |
+| export draws sketch strokes / hatching / Professional radius | `../packages/design-model/src/svg-render-finish.test.ts`                                                 |
 | variant drops shadow / peel / border per finish              | `apps/live/components/canvas/element-variant.test.ts`                                                    |
 | menu rows commit, preview, Follow Tab clears                 | `../packages/workbench/src/components/palette/FinishSection.test.tsx`                                    |
 | backdrops: what sits on a shape, order, finish, speed        | `../packages/element-model/src/sketch-backdrop.test.ts`                                                  |
@@ -519,13 +519,13 @@ per command letter.
 | applyFinishToEl                                              | `apps/live/lib/style-presets.test.ts`                                                                    |
 | preview draws each finish, stable, in the tab's font         | `apps/live/lib/finish-preview.test.ts`                                                                   |
 | dialog tab sets, previews, Apply to All clears               | `apps/live/components/dialogs/CanvasThemeDialog.test.tsx`, `apps/live/hooks/canvas/useTabCanvas.test.ts` |
-| Participant cannot write `finish`                            | `packages/design/src/participant-content.leak.test.ts`                                                   |
-| which elements split their face                              | `packages/design/src/finish.test.ts`                                                                     |
-| Marker: finish rules, font, widths, icon weight, sticky      | `packages/design/src/finish.test.ts`                                                                     |
+| Participant cannot write `finish`                            | `../packages/design-model/src/participant-content.leak.test.ts`                                          |
+| which elements split their face                              | `../packages/design-model/src/finish.test.ts`                                                            |
+| Marker: finish rules, font, widths, icon weight, sticky      | `../packages/design-model/src/finish.test.ts`                                                            |
 | Marker: strokes, layers, gestures, pins, trim, heads, rows   | `../packages/element-model/src/marker.test.ts`                                                           |
-| Marker: budgets                                              | `packages/design/src/marker.perf.test.ts`                                                                |
-| one door to both pens; Marker in the export; backdrops       | `packages/design/src/hand-drawn.test.ts`                                                                 |
-| export split, body placement, tab window frame, defs, fonts  | `packages/design/src/svg-render-sketch.test.ts`                                                          |
+| Marker: budgets                                              | `../packages/design-model/src/marker.perf.test.ts`                                                       |
+| one door to both pens; Marker in the export; backdrops       | `../packages/design-model/src/hand-drawn.test.ts`                                                        |
+| export split, body placement, tab window frame, defs, fonts  | `../packages/design-model/src/svg-render-sketch.test.ts`                                                 |
 | ink copy, settle and longest wait, single render             | `../packages/workbench/src/components/canvas/SketchFace.test.tsx`                                        |
 | a board's takes: one read pass per batch, stages, cancel     | `../packages/workbench/src/components/canvas/face-take-batch.test.ts`                                    |
 | face split per finish, element font on the wrapper           | `apps/live/components/canvas/BoxedElementView.sketch-face.test.tsx`                                      |

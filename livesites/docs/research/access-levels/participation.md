@@ -154,7 +154,7 @@ Widening participation to a level beneath Editor changes who can reach each of t
 holds today and what a Participant level would expose.
 
 1. **A participant writes somebody else's answer.** The `response` delta carries a client-supplied `participantId`
-   (`packages/design/src/element-deltas.ts:45`), and the `vote` op a client-supplied `voter`. Collab keys are
+   (`../packages/design-model/src/element-deltas.ts:45`), and the `vote` op a client-supplied `voter`. Collab keys are
    published on the roster on purpose (Per-participant responses).
    Today only editors can send either, and an editor can rewrite the whole element anyway, so nothing is lost. A
    Participant cannot rewrite the element, so for them the claimed id **is** the boundary: without a check they

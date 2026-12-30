@@ -9,12 +9,12 @@ Scope, by file:
 | File                                                                           | Role                                                                                                                      |
 | ------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------- |
 | `packages/design/src/element-types.ts`                                         | `LinkCardElement`, `LinkCardMeta`                                                                                         |
-| `packages/design/src/factories.ts`                                             | `createLinkCard`: 280×120, no link, no meta                                                                               |
+| `../packages/design-model/src/factories.ts`                                    | `createLinkCard`: 280×120, no link, no meta                                                                               |
 | `packages/design/src/element-union.ts`                                         | `isBoxed` includes `link-card`; `elementSupportsText` excludes it                                                         |
-| `packages/design/src/colors.ts`                                                | Default fill, stroke, text; `supportsColours` true                                                                        |
-| `packages/design/src/themes.ts`                                                | `THEME_COLOUR_FIELDS['link-card'] = []`                                                                                   |
-| `packages/design/src/validate.ts`                                              | Link card carries no extra required fields                                                                                |
-| `packages/design/src/svg-render-boxed.ts`                                      | Export: generic `rect` branch                                                                                             |
+| `../packages/design-model/src/colors.ts`                                       | Default fill, stroke, text; `supportsColours` true                                                                        |
+| `../packages/design-model/src/themes.ts`                                       | `THEME_COLOUR_FIELDS['link-card'] = []`                                                                                   |
+| `../packages/design-model/src/validate.ts`                                     | Link card carries no extra required fields                                                                                |
+| `../packages/design-model/src/svg-render-boxed.ts`                             | Export: generic `rect` branch                                                                                             |
 | `packages/api-schema/src/index.ts`                                             | `UnfurlResult`                                                                                                            |
 | `apps/api/src/routes/unfurl.ts`                                                | `handleUnfurl`: routing, the per-IP throttle, this product's User-Agent                                                   |
 | `../packages/api-kit/src/unfurl.ts`, `../packages/api-kit/src/unfurl-fetch.ts` | `UnfurlResult`, `isBlockedHost`, `parsePublicHttpUrl`, `buildUnfurlResult`; `unfurl` (the bounded fetch), every product's |

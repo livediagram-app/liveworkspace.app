@@ -2,12 +2,12 @@
 // the fields kept on it, a row's copy of the template, and the one tab edit that adds the made pages after it.
 // Measuring words is the editor's (it needs the DOM); everything here is tab in, tab out.
 import type { Element, Tab } from './index';
-import { BULK_FIELDS_MAX, type BulkFields } from './bulk-fields';
+import { BULK_FIELDS_MAX, type BulkFields } from '@liveworkspace/design-model/bulk-fields';
 import { remapPageLinks } from '@liveworkspace/model-core/id-remap';
 import { elementIdsOnPage, pageCopiesMapped, pageCopySet } from './page-content';
 import { layOutPages, MAX_PAGES, PAGE_NAME_MAX, pagesOf, withPages, type Page } from './page';
 import type { PageEdit, PageEditRefusal } from './pages-edits';
-import { cutText } from './text-cut';
+import { cutText } from '@liveworkspace/model-core/text-cut';
 
 /** Rows built between frames, so a run never holds the main thread long. */
 export const BULK_BUILD_CHUNK = 25;

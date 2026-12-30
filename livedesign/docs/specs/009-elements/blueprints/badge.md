@@ -9,8 +9,8 @@ Derived from [The badge](../badge.md) and [The step number](../step-number.md). 
 | `../packages/element-model/src/attachment.ts`                                                                           | `AttachPoint`, `canHost`, `attachPointXY`, `settleChips`, `withAttached` |
 | `packages/design/src/shape-kind.ts`, `validate.ts`                                                                      | `'badge'`, `'step'`                                                      |
 | `packages/design/src/element-types.ts`, `element-fields.ts`, `validate-shape.ts`                                        | `chipLook`, `attachedTo`, `attachAt`, `stepSequence`                     |
-| `packages/design/src/shape-factory.ts`                                                                                  | Sizes and starting content                                               |
-| `packages/design/src/colors.ts`                                                                                         | Both in `SELF_PAINTING_SHAPES`                                           |
+| `../packages/design-model/src/shape-factory.ts`                                                                         | Sizes and starting content                                               |
+| `../packages/design-model/src/colors.ts`                                                                                | Both in `SELF_PAINTING_SHAPES`                                           |
 | `packages/design/src/layers.ts`                                                                                         | `paintTier`: an attached chip paints in the top tier                     |
 | `packages/design/src/duplicate.ts`                                                                                      | `attachedTo` follows a copied host, else the copy is detached            |
 | `../packages/element-model/src/svg-render-chip.ts`                                                                      | `svgChip`: the headless body                                             |
@@ -188,7 +188,7 @@ Telemetry: `Element·Added·Badge` / `Step`; `Element·Changed·ChipLook`, `Chip
 
 | Rule                                                | Test file                                                                                                                                |
 | --------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------- |
-| Points, rotation, snap, attach, detach, follow (I1) | `packages/design/src/attachment.test.ts`                                                                                                 |
+| Points, rotation, snap, attach, detach, follow (I1) | `../packages/design-model/src/attachment.test.ts`                                                                                        |
 | Host deleted removes, unknown host detaches (I2)    | same                                                                                                                                     |
 | Badge fit (I3), next number, renumber, looks        | `packages/design/src/chip.test.ts`                                                                                                       |
 | Duplicate remap / detach                            | `packages/design/src/duplicate.test.ts`                                                                                                  |

@@ -130,13 +130,13 @@ on key-up.
 
 ## Testing
 
-| Rule                                | Test file                                                                                                                  |
-| ----------------------------------- | -------------------------------------------------------------------------------------------------------------------------- |
-| Settling (I1, I2, deletes, carries) | `packages/design/src/pointer-note.test.ts`                                                                                 |
-| Leader, snapping, export (I3)       | same                                                                                                                       |
-| Face, tip handle drag and keys      | `../packages/workbench/src/components/canvas/PointerNoteOverlay.test.tsx`                                                  |
-| Menu section                        | `apps/live/components/palette/PointerNoteMenuSection.test.tsx`                                                             |
-| E5, no turn kept or offered         | `packages/design/src/unturnable-rotation.test.ts`; `apps/live/components/palette/MultiPlacementSections.rotation.test.tsx` |
+| Rule                                | Test file                                                                                                                           |
+| ----------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------- |
+| Settling (I1, I2, deletes, carries) | `../packages/design-model/src/pointer-note.test.ts`                                                                                 |
+| Leader, snapping, export (I3)       | same                                                                                                                                |
+| Face, tip handle drag and keys      | `../packages/workbench/src/components/canvas/PointerNoteOverlay.test.tsx`                                                           |
+| Menu section                        | `apps/live/components/palette/PointerNoteMenuSection.test.tsx`                                                                      |
+| E5, no turn kept or offered         | `../packages/design-model/src/unturnable-rotation.test.ts`; `apps/live/components/palette/MultiPlacementSections.rotation.test.tsx` |
 
 ## Constants and configuration
 

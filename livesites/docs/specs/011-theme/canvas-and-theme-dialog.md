@@ -23,7 +23,7 @@ Theme). It is saved with the tab and reaches everyone on the site as a `tab-meta
 An agent changes a tab's theme, finish and font after the tab is made with `style_site`
 ([MCP server](../015-api/mcp-server.md#49g-restyling-a-tab-style_site)), one tab or every tab of the site. Its theme
 is applied by one pure transform, `tabWithTheme(tab, id, appearance, options)` with
-`isTabThemeId(id)` (`packages/design/src/tab-theme-apply.ts`), which the server runs in the light half, as every agent's change paints. The tab's `keepElementColours`
+`isTabThemeId(id)` (`../packages/design-model/src/tab-theme-apply.ts`), which the server runs in the light half, as every agent's change paints. The tab's `keepElementColours`
 holds for it. It reaches everyone with the site open as a `tab-meta` patch and the changeset of
 its recoloured elements ([Restyling](../024-agents/site-for-agents.md#restyling-style_site)).
 

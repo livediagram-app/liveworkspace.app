@@ -2,8 +2,8 @@
 // values"): a label capped to a heading, and a box sized to fit a label. Estimates (no DOM here), shared by
 // the edit operations and the lint.
 
-import { SHAPE_DEFAULT_SIZE } from './factories';
-import { coerceShapeKind } from './validate';
+import { SHAPE_DEFAULT_SIZE } from '@liveworkspace/design-model/factories';
+import { coerceShapeKind } from '@liveworkspace/design-model/validate';
 
 export const GRAPH_LABEL_MAX = 40;
 
