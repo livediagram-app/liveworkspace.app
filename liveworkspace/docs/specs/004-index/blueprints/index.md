@@ -113,7 +113,10 @@ with the ids of the items the request moved or deleted for good while live: `upd
 `DRIVE_KEY_INDEX` through the `DRIVE` binding, 6 at a time; failures are logged, never thrown. Without the binding
 nothing is read. A summary push signals when `updated_at` moved on. `handleTeamDriveFlag` and `handleDriveSpaces`, with
 `INDEX_KEY_DRIVE`, are the routes in [one-explorer-contracts.md](../one-explorer-contracts.md#google-drive-sync);
-`driveIncluded` reads the payer's `driveSync` (`p:<owner>` for a My Work). A bad id is `400`.
+`driveIncluded` reads the payer's `driveSync` (`p:<owner>` for a My Work). For a My Work's owner the `GET` asks
+`accountsAccount` (one `POST /api/account/index/people`, the name in the same answer) in place of `accountsTeamStanding`:
+an account, named or not, is `admin`, one left out is closed and stands nowhere, and any other answer is unknown. A bad id
+is `400`.
 
 ### The crons (`scheduled`)
 

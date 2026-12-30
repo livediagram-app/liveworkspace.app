@@ -11,8 +11,9 @@ The engineering of [../organisations.md](../organisations.md).
   (`readOrganisation`: teams, people, requests, by role), Merge Organisations' choices (`readMergeChoices`: the other
   organisations the reader runs, each with its live teams and its people counted once, in one statement), the authority check (`organisationRole`), the internal read
   for the subscription service (`organisationBilling`: admins, teams with members, seats counted once).
-- `src/organisations/writes.ts`: making one with a team, renaming, admins (`addOrganisationAdmin`,
-  `removeOrganisationAdmin` with the last-admin guard in the statement), adding a team directly, requests and their
+- `src/organisations/admins.ts`: its admins (`addOrganisationAdmin`, `removeOrganisationAdmin` with the last-admin guard
+  in the statement) and who may change it (`asAdmin`), read through `writes.ts`.
+- `src/organisations/writes.ts`: making one with a team, renaming, adding a team directly, requests and their
   answers, an admin joining a team they entered, merging, deleting one left with no team (`deleteOrganisation`, the
   emptiness checked in the deleting statement), and closing an account's admin rows.
 - `migrations/0030_unique_organisation_names.sql`: `organisation.nameKey` and its unique index over live organisations

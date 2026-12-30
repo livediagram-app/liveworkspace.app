@@ -1481,8 +1481,8 @@ flag, a space's (`drive_teams`), a My Work's under `my_<accountId>`. With `INDEX
 the Drive key opens no other `/app` route):
 
 - `GET /app/teams/:id/drive?person=` answers `{ mirrored, admin, member, included }`: whether it has a sync, whether that
-  person runs it and is in it now (accounts' answer, null when it can't say; a My Work's owner always does), and whether
-  its plan has the sync; `&name=1` adds their name. `PUT { actorId, folderName, quiet? }` sets the flag, `DELETE
+  person runs it and is in it now (accounts' answer, null when it can't say; a My Work's owner does while they
+  have an account), and whether its plan has the sync; `&name=1` adds their name. `PUT { actorId, folderName, quiet? }` sets the flag, `DELETE
 { actorId, folderName, stopped? }` clears it and `PATCH { actorId, folderName, from? | paused? }` notes a rename, a pause or a
   resume, each with its audit row in one batch (`204`; none for a `quiet` PUT).
 - `GET /app/drive/spaces?ids=` (at most 100) answers `{ mirrored }`: which of those spaces have one.

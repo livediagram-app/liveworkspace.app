@@ -35,6 +35,7 @@ Scope, by file:
 | `liveworkspace/apps/drive/src/mirror/outbound.ts`       | `runOutbound`, `isRunFatal`                                                                                                                                                                                                |
 | `liveworkspace/apps/drive/src/mirror/meter.ts`          | `SubrequestMeter`, `BudgetSpent`, `meteredFetch`, `meteredDoors`                                                                                                                                                           |
 | `liveworkspace/apps/drive/src/mirror/answers.ts`        | `connectionAnswer`, `marksAnswer`, `pendingOf` (what the next pass will write)                                                                                                                                             |
+| `liveworkspace/apps/drive/src/mirror/store-schema.ts`   | `SCHEMA`: its tables, with the columns kept for a rollback                                                                                                                                                                 |
 | `liveworkspace/apps/drive/src/mirror/store.ts`          | `MirrorStore`: the object's SQLite                                                                                                                                                                                         |
 | `packages/drive/src/constants.ts`                       | Every timing and size; `appProperties` keys; `isDriveId`; `driveRootName`                                                                                                                                                  |
 | `packages/drive/src/formats.ts`                         | `APP_FILE_FORMATS`, `driveFileName`, `stripDriveName`, `formatOfMime`, `formatOfKind`                                                                                                                                      |
@@ -95,7 +96,9 @@ recorded (else resuming would make a second one), and the pass stops between fil
 flight, `claim.by`) is someone else answers null and changes nothing. Else, in order: `epoch` bumps, so every request to
 Google that hasn't started is refused (`guardedFetch`); `quiet()` waits for those that have; `endSync` clears the token
 and every row before anything else is awaited, deletes the alarm, clears the index's flag; then it answers the folder's
-name. Accounts ends the person's access only after the whole answer. A failed flag write is logged: a signal for a space
+name. `leaving` in the body (accounts' id for it) is kept in `drive_stopped` with the folder's name; asked again with the
+same id while nothing has been connected since, it waits for `quiet()` and answers that name again (`stoppedBy`), with no
+second audit row. Accounts ends the person's access only after the whole answer. A failed flag write is logged: a signal for a space
 with no connection does nothing.
 
 ### The move (`mirror/move.ts`)
@@ -105,8 +108,8 @@ with no connection does nothing.
 index is asked their name; then, if the connection is still the one read, `drive_team`, the key, the sealed token and the
 pause (`revoked`, `plan` from the old `paused_reason`, or none) are written with nothing awaited between, which the object
 commits as one. Calls made at once share one move (`Mirror.moving`). The index's flag is noted (`quiet`, no audit row);
-`0046_drive_spaces.sql` has set it already. The next pass's `clearLeftovers` closes the old push channel and revokes an
-unanswered switch of Google account. A token that won't open is kept as it was and the sync needs reconnecting.
+`0046_drive_spaces.sql` has set it already. The next pass's `clearLeftovers` closes the old push channel and
+forgets the token of an unanswered switch of Google account, revoking nothing. A token that won't open is kept as it was and the sync needs reconnecting.
 `adoptExisting` and `ensureRoot` take a folder and files that name no space only for the owner of that My Work
 (`namesNoSpaceIsOurs`). Undone by `relabel` the other way (`move.test.ts`).
 
@@ -115,7 +118,8 @@ unanswered switch of Google account. A token that won't open is kept as it was a
 1. No connection or `needs_reconnect`: stopped. Mark `syncing`; read `flushNext`.
 2. `spaceGate`: `index.spaceStanding(spaceId, connectedBy)`, one metered call (none while an admin has it paused).
    `{ admin, member, included, mirrored }`: not in the space, `left` (`Mirror.alarm` ends the sync); in it and not an admin,
-   `admin_left`; `admin` null throws (an `error` pass). `included` false pauses for the `plan` before a token, the picture
+   `admin_left`; `admin` null throws (an `error` pass). `accessOf` (`index-api.ts`) reads an answer with no `member` (an
+   index deployed before this service) as null unless it says `admin: true` of a space that is no My Work. `included` false pauses for the `plan` before a token, the picture
    or Drive is touched; true after that pause clears it and marks the picture stale, so the pass reads it whole and
    catches up; null keeps a pause and lets a running sync run. A missing flag or name is noted again.
 3. `clearLeftovers` (above), then `tokens.get()` (cached until 1 min before expiry).
@@ -225,15 +229,17 @@ name an app door under Drive's path (`Delete.Drive.App.People`), never an id.
 | `POST import`                  | `{ fileId, resourceKey? }`          | `{ app, itemId, url }`, made in the person's My Work; `400`, `404`, `413`, `502`                                                                                                                                                                                                                                      |
 
 A route but `config` answers `503` when not configured, then `401` without an account token.
-Who runs a space is asked of the index on each of its own routes (`GET /app/teams/:id/drive?person=`); the marks, `open`
-and `import` read it from the token's spaces.
+Who runs a space is asked of the index on each of its own routes (`GET /app/teams/:id/drive?person=`). `marks` takes the
+spaces from the token and asks the same (`spaceStanding`) for each synced one it calls them an admin of, My Work's owner
+aside, before waking an object (`standingNow`): `503 team_unavailable` when any can't be learnt. `open` and `import` read
+it from the token's spaces, and the object answers only whoever connected it.
 
 ### Service routes
 
-| Route                                                              | Caller   | Auth                        | Answers                                                                                                                              |
-| ------------------------------------------------------------------ | -------- | --------------------------- | ------------------------------------------------------------------------------------------------------------------------------------ |
-| `POST /app/changes` `{ teamId, at, itemIds?, full? }`              | index    | `Bearer DRIVE_KEY_INDEX`    | `204` after `signal` (ids that aren't ids ignored); `400`; `401`                                                                     |
-| `POST /app/people/:personId/leaving` `{ spaces, reason, actorId }` | accounts | `Bearer DRIVE_KEY_ACCOUNTS` | `{ stopped: [{ space, folderName }] }` once each is stopped (at most 100 spaces); `400`; `401`; `503` when an object is out of reach |
+| Route                                                                        | Caller   | Auth                        | Answers                                                                                                                                                                     |
+| ---------------------------------------------------------------------------- | -------- | --------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `POST /app/changes` `{ teamId, at, itemIds?, full? }`                        | index    | `Bearer DRIVE_KEY_INDEX`    | `204` after `signal` (ids that aren't ids ignored); `400`; `401`                                                                                                            |
+| `POST /app/people/:personId/leaving` `{ spaces, reason, actorId, leaving? }` | accounts | `Bearer DRIVE_KEY_ACCOUNTS` | `{ stopped: [{ space, folderName }] }` once each is stopped (at most 100 spaces), the same again for the same `leaving`; `400`; `401`; `503` when an object is out of reach |
 
 ### Calls out
 
@@ -263,11 +269,13 @@ The object's SQLite (`new_sqlite_classes = ["DriveMirror"]`, migration `v1`), ma
 | `drive_picture_next`     | `list`, `id`     | `row` (the row as JSON): the pages a whole read in progress has read so far, by list (`items`, `folders`, `trash`)                                                                                                                                                               |
 | `drive_picture_rechecks` | `id`             | `at` (when the signal came): an item the index's signal named, moved or deleted for good, which the next read takes in on its own (at most 11 rows)                                                                                                                              |
 | `drive_team`             | `id = 1` (CHECK) | `team_id` (the space), `connected_by`, `connected_by_name`, `folder_name`, `paused_reason` (`admin_left` \| `revoked` \| `plan` \| `admin` \| null)                                                                                                                              |
-| `drive_stopped`          | `id = 1` (CHECK) | `reason` (`left` \| `closed`): why the last sync ended, until one is connected                                                                                                                                                                                                   |
+| `drive_stopped`          | `id = 1` (CHECK) | `reason` (`left` \| `closed`): why the last sync ended, until one is connected; `leaving` (accounts' opaque id of the leaving that stopped it, or null) and `folder_name`, for a repeated ask                                                                                    |
 
 `putRow` first deletes any other row naming the same Drive file. The alarm is the object's one alarm. The access token
-lives only in memory. An object made before the move also has columns no new one is given (`pending_*`, `channel_*`,
-`picker_*`, `paused_reason`, `notice*`), read only by `takeLeftovers` and `earlierPlanPause`. Sealed tokens are `v1.<iv>.<ciphertext>`, AES-GCM under `DRIVE_TOKEN_KEY`, a 12-byte IV, the
+lives only in memory. `drive_connection` also has `pending_*`, `channel_*` and `picker_*`, and `drive_items` `notice` and
+`notice_parent_id`: written by the service before syncs belonged to spaces, kept on new objects for a rollback to it
+(`store-schema.ts` says when they can go) and holding something only on an object made then, where `takeLeftovers` and
+`earlierPlanPause` (`paused_reason`, on those objects alone) read them. Sealed tokens are `v1.<iv>.<ciphertext>`, AES-GCM under `DRIVE_TOKEN_KEY`, a 12-byte IV, the
 space's key as additional data. The consent `state` is HMAC-SHA256 under an HKDF-derived key
 (`liveworkspace drive state`); the state expires in 10 minutes and carries
 `{ sub, redirectUri, returnTo, team: { teamId, folderName }, exp, nonce }`.
@@ -339,6 +347,8 @@ Every line is `drive: <step>` with ids. `driveLog`: `route <name>`, `connect`, `
 | `apps/drive/src/routes.test.ts`                                                 | config off and on; every route by role (admin, member, someone out, a guest); connecting through the routes; pause; marks over several spaces; open and import; the index's and accounts' calls            |
 | `apps/drive/src/mirror/move.test.ts`                                            | the move: same folder, same files, nothing uploaded or binned; done twice, cut short, called at once; its pauses; an unreadable token; what two-way sync left; undone                                      |
 | `apps/drive/src/mirror/leaving.test.ts`                                         | nothing reaches a leaver's Drive after the answer: a pass half way, a request in flight, a queued alarm, a connect in flight; a member or a stranger leaving changes nothing; another admin connects after |
+| `apps/drive/src/mirror/older-index.test.ts`                                     | an index deployed before this service: unknown, tried again, carrying on once the new one answers                                                                                                          |
+| `apps/drive/src/mirror/rollback.test.ts`                                        | the earlier service's statements on a new object's tables                                                                                                                                                  |
 | `apps/drive/src/mirror/mirror.test.ts`                                          | connecting, reconnecting, disconnecting, Check now, marks, Open with                                                                                                                                       |
 | `apps/drive/src/mirror/team.test.ts`                                            | the one-connection rule, the folder, one way, the gate, pausing, Pro, rename                                                                                                                               |
 | `apps/drive/src/mirror/{pass,budget,picture}.test.ts`                           | the first copy; outbound; cadence; the meter; stalls; the kept picture and whole reads over several passes                                                                                                 |

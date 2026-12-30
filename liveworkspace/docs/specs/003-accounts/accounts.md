@@ -2069,7 +2069,9 @@ with it (`src/teams/leaving.ts`):
 - **Before their access ends**, what another service runs for them is stopped and confirmed (`leavingSteps`). Today that is
   the space's [Google Drive sync](../005-drive/drive.md#when-it-stops), when they are the one who connected it:
   `POST /app/people/<id>/leaving` on the `DRIVE` service binding with `Bearer ${DRIVE_KEY_ACCOUNTS}`
-  (`src/drive-leaving.ts`), 20 s, asked twice. A step that can't be confirmed refuses the whole change
+  (`src/drive-leaving.ts`), 20 s, asked twice, each time with the same `leaving` id: a hash of the person, the reason and
+  the place they are leaving (`place`: their member row, or their time as the organisation's admin; an account closes
+  once), so a stop whose answer was lost is named again and its email still goes out, once. A step that can't be confirmed refuses the whole change
   (`503 drive_unavailable`): the person is still in, nothing has changed, and whoever asked is told to try again. Without
   the binding or the key there is no Drive here and nothing is asked.
 - **In the batch that ends their access**, what this database holds goes: a team AI key they set and their choice in the

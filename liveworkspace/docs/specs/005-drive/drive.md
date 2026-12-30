@@ -279,6 +279,9 @@ The sync writes into one person's Google Drive, so it ends with that person's pl
 - **If the service can't confirm it,** the person is not removed and nobody's account is closed: the request answers
   `503 drive_unavailable`, saying to try again in a moment. A failure never leaves someone out of a space whose files
   still go to them.
+- **Asked again, it says the same.** When a stop's answer is lost, accounts asks again for the same leaving (`leaving`, an
+  id made from the place they are leaving, opaque and naming nobody), and the service names what that leaving stopped,
+  so the admins still hear of it, once. Back in the space and out again, it is another leaving, and names nothing.
 - **The admins are told:** an email to every other admin of the space ("Google Drive sync stopped in <space>", who had
   connected it, and that any admin can connect theirs), a `drive_stopped` row in the audit log, and the card says so
   until someone connects again.
@@ -288,7 +291,9 @@ The sync writes into one person's Google Drive, so it ends with that person's pl
   an admin of the organisation.
 - **The gate behind it:** each pass still asks the index first whether the person is in the space. Should they be out by
   a way that told no one (the space deleted, the space taken out of its organisation), it stops there, before anything
-  is read or written. When accounts can't say, the pass fails and tries again.
+  is read or written. My Work's owner is always in it, for as long as they have an account: once it is closed they are
+  out, so a sync whose stop was missed ends there too, before a pass could take the emptied space for one whose files all
+  go to the bin. When accounts can't say, the pass fails and tries again.
 - **Made a member, still in the space:** the sync **pauses** (`needs_reconnect`, `reason: admin_left`) at its next pass,
   since only an admin's Drive may hold it. Any admin disconnects it and connects their own, or makes them an admin
   again and they reconnect.
@@ -316,12 +321,26 @@ anything else is done:
   reconnect by the same person finds the folder by the tag it has always had (`lwRoot`) and adopts its files, which name
   no space.
 - **Its pauses come with it:** on Free it stays paused for the plan, and one that needed reconnecting still does.
-- **What it had for two-way sync goes:** the push channel is closed, a switch of Google account not yet confirmed is
-  dropped, and an item whose file had been put in a folder liveworkspace can't see goes back to its own place in the
+- **What it had for two-way sync goes:** the push channel is closed, the token of a switch of Google account not yet
+  confirmed is forgotten (not revoked: that Google account may carry another space's sync), and an item whose file had been put in a folder liveworkspace can't see goes back to its own place in the
   folder.
 - **Confirmed** by one log line each, `drive: moved-to-space space=… items=… root=…`, and the space's flag in the index.
   **Undone** by the same relabelling the other way (`relabel`, `mirror/move.ts`): the account's id is in the space's, and
   nothing else was changed.
+
+## While a deploy is under way
+
+CI deploys this service before the index, and the index before accounts, so for some minutes each may ask an older one.
+
+- **What an older service doesn't say is unknown, never a no.** An index from before syncs belonged to spaces names no
+  `member` and knows no My Work. Its answer about a My Work, and its no about anyone, is unknown: a pass fails and is
+  tried again, a route answers `503 team_unavailable`, and nothing is paused, stopped or asked to reconnect. Once the
+  new index answers, the sync carries on by itself.
+- **Rolling back this service alone loses no file and copies none twice.** Its new tables keep, unread, the columns the
+  earlier service writes (`mirror/store-schema.ts`). They go once a rollback to it is out of the question: when a release
+  after this one has been live in production for two weeks. The service is still best rolled forward, or
+  rolled back with the index and accounts: the earlier one alone shows a moved My Work as not connected, and refuses the
+  call accounts makes before anyone leaves.
 
 ## Pro
 
@@ -635,7 +654,7 @@ exactly as the index does, the keys fetched through its `ACCOUNTS` service bindi
 | `POST /api/drive/open`                                     | `{ fileId }`: what Open with should do                                                                                              |
 | `POST /api/drive/import`                                   | `{ fileId }`: import a copy, answering the new item's address                                                                       |
 | `POST /app/changes`                                        | the index's change signal (`DRIVE_KEY_INDEX`)                                                                                       |
-| `POST /app/people/<id>/leaving`                            | accounts, before a person leaves spaces: `{ spaces, reason, actorId }` (`DRIVE_KEY_ACCOUNTS`)                                       |
+| `POST /app/people/<id>/leaving`                            | accounts, before a person leaves spaces: `{ spaces, reason, actorId, leaving? }` (`DRIVE_KEY_ACCOUNTS`)                             |
 
 `DriveTeamConnectionAnswer` is `{ connected: false, included, stopped? }` or `{ connected: true, included, status, reason,
 connectedBy: { id, name, you }, rootFolderName, rootFolderUrl, connectedAt, lastSyncedAt, syncing, progress, items }`,
@@ -648,7 +667,8 @@ or `{ view: 'member', connected: true, paused, connectedBy: { name, you } }`.
 `drive_items` (`kind` `item` | `folder`, `app` for an item, the liveworkspace id, the Drive file id, the last written name /
 parent / trashed / md5 / head revision, the `updatedAt` last uploaded, the liveworkspace name it mirrors), `drive_team`
 (one row: the space, who connected it and their name then, the folder's chosen name, why it paused) and `drive_stopped`
-(one row, while there is no connection: why the last one ended and when, never who). Its alarm runs passes. A D1-free
+(one row, while there is no connection: why the last one ended, the folder's name, and which leaving stopped it by its
+opaque id, never who). Its alarm runs passes. A D1-free
 service: the index's `drive_teams` flag (below) is the only record outside it.
 
 **As built** (where the service settles what the above leaves open):
@@ -658,6 +678,9 @@ service: the index's `drive_teams` flag (below) is the only record outside it.
 - `config` and `marks` take the person's spaces from their access token's `teams` claim and their own My Work, and ask
   the index in one read which have a sync, so a page view wakes no object of a space without one. `marks` reads at most
   `DRIVE_MARKS_SPACES_MAX` (20) of them.
+- The token can be 15 minutes old, so `marks` asks the index, for each of those spaces it calls the person an admin of
+  (never their own My Work), whether they still are, before any object is woken: a member now reads what a member does,
+  someone out of the space nothing, and while it can't be learnt the answer is `503 team_unavailable`.
 - A failed flag write on connect is logged, and the next pass sets it again.
 - Check now sets the next pass to write every changed item regardless of the per-item interval.
 - An import lands in the person's own My Work, at its top level (`folderId: null`). An import door that refuses the envelope answers
@@ -691,7 +714,8 @@ The service reaches the index through its `INDEX` service binding.
   set or cleared and the audit row written in one batch (`204`). `PUT` with `quiet: true` sets the row with no audit row (a
   moved sync, or a flag a pass finds missing). `GET /app/teams/:id/drive?person=<id>` answers
   `{ mirrored, admin, member, included }`, `admin` and `member` being whether that person runs the space and is in it now
-  (accounts' answer), or null when accounts can't say, and `included` whether the space's tier has the sync ([Pro](#pro)).
+  (accounts' answer), or null when accounts can't say (a My Work's owner does and is while their account is there, and is
+  neither once it is closed), and `included` whether the space's tier has the sync ([Pro](#pro)).
   `GET /app/drive/spaces?ids=<ids>` answers `{ mirrored: [ids] }`, those of at most 100 that have the flag.
 - **Acting for the space.** With `Authorization: Bearer <INDEX_KEY_DRIVE>`, `X-Index-App: drive`, `X-Index-Person: <who
 connected it>` and `X-Index-Drive-Team: <space>`, the index lets the service read that space's items, folders and Trash
