@@ -6,15 +6,17 @@
 // full width and interactive; it follows the draft live, as the editor's room brings each edit. Its pages are
 // addresses of their own, so Back, Forward and a reload work as on the published site.
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { BREAKPOINT_WIDTHS, type Breakpoint } from '@livesites/design/site';
+import type { Breakpoint } from '@livesites/design/site';
 import { previewPage, previewPageOf, siteOfTabs } from '@livesites/site-build';
 import { useEditorContext } from '@/app/site/[id]/EditorContext';
 import { editorHref, previewHref, previewRouteFromPath } from '@/lib/preview-path';
 import { useConceptDrawer } from '@/lib/concept-drawer';
 import { readAt } from '@liveworkspace/workbench/lib/read-at';
+import { useViewportWidth } from '@liveworkspace/workbench/hooks/ui/useViewportWidth';
 import { useConnectedReads } from '../connected/useConnectedReads';
 import { PreviewBar } from './PreviewBar';
 import { PreviewFrame } from './PreviewFrame';
+import { previewOffers, previewView } from './preview-device';
 
 /** How long the forms notice stays. */
 const NOTICE_MS = 4000;
@@ -90,7 +92,8 @@ export function SitePreview() {
     () => (theme && pages ? { theme, routes: pages.map((p) => p.route) } : undefined),
     [theme, pages],
   );
-  const width = device === 'desktop' ? null : BREAKPOINT_WIDTHS[device];
+  const windowWidth = useViewportWidth();
+  const { width, shown } = previewView(device, windowWidth);
   return (
     <main
       data-site-preview-view=""
@@ -124,7 +127,13 @@ export function SitePreview() {
           </p>
         </div>
       ) : null}
-      <PreviewBar device={device} onDevice={setDevice} hasForms={!!doc?.hasForms} onBack={back} />
+      <PreviewBar
+        device={shown}
+        offers={(d) => previewOffers(d, windowWidth)}
+        onDevice={setDevice}
+        hasForms={!!doc?.hasForms}
+        onBack={back}
+      />
     </main>
   );
 }

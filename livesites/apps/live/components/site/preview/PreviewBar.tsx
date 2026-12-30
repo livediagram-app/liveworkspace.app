@@ -35,13 +35,16 @@ const BTN =
   'flex h-7 cursor-pointer items-center justify-center gap-1.5 rounded-full text-slate-200 transition hover:bg-white/10 hover:text-white focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-white';
 
 type Props = {
+  /** The device whose layout the page is drawn at. */
   device: Breakpoint;
+  /** Whether the window can show a device's layout: one it cannot is shown but not offered. */
+  offers: (device: Breakpoint) => boolean;
   onDevice: (device: Breakpoint) => void;
   hasForms: boolean;
   onBack: () => void;
 };
 
-export function PreviewBar({ device, onDevice, hasForms, onBack }: Props) {
+export function PreviewBar({ device, offers, onDevice, hasForms, onBack }: Props) {
   const [hidden, setHidden] = useState(false);
   if (hidden)
     return (
@@ -70,14 +73,16 @@ export function PreviewBar({ device, onDevice, hasForms, onBack }: Props) {
           {DEVICES.map(({ id, label }) => {
             const Icon = DEVICE_ICONS[id];
             const on = device === id;
+            const offered = on || offers(id);
             return (
-              <Tooltip key={id} label={label}>
+              <Tooltip key={id} label={offered ? label : `${label}, Wider Than This Window`}>
                 <button
                   type="button"
                   aria-pressed={on}
                   aria-label={label}
+                  disabled={!offered}
                   onClick={() => onDevice(id)}
-                  className={`${BTN} w-7 ${on ? 'bg-white/15 text-white' : ''}`}
+                  className={`${BTN} w-7 ${on ? 'bg-white/15 text-white' : ''} disabled:cursor-default disabled:opacity-40 disabled:hover:bg-transparent`}
                 >
                   <Icon />
                 </button>

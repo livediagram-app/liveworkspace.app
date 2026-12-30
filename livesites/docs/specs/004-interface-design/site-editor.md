@@ -296,7 +296,7 @@ added ([The Section Library](../030-site/section-library.md)).
   otherwise glyphs alone (a tablet). On a phone every gallery shows named and the bar swipes sideways, Pages before it.
 - **A gallery's flyout** is livediagram's Diagrams gallery (`PreviewGalleryTab`, 45rem): its kinds down a rail on
   the left, each with its glyph and how many layouts it has (a row of chips on a phone), and the open kind's layouts on
-  the right as cards two across. **Every card always shows its preview**: the real section renderer drawing that
+  the right as cards one to a row ([Section Library](../030-site/section-library.md) "In the category bar"). **Every card always shows its preview**: the real section renderer drawing that
   layout at Desktop width in the site's own style, scaled to the card, over its name, **In Use** when the current page
   shows it, and its one-line blurb. A search at the top ("Search sections…") looks through every kind in the gallery,
   its hits in labelled groups. A search with no hits here that another gallery has says where they are instead of a
@@ -395,7 +395,8 @@ editor').
   the words stay whole). Preview is the eye
   alone and opens the Publish panel's own Preview ([Preview](#preview)). **Add Page opens a popover** above it (Thomas, 2026-12-28: "Add Page should use a popover
   that lets me choose the title and url"), as Page Settings is, never inline, as wide as the foot row it stands over
-  so it never overhangs the sidebar at any width it is dragged to: **Title**, and **Address**, which
+  so it never overhangs the sidebar at any width it is dragged to: **Title** (its example "Like Menu", short enough
+  never to be cut at the sidebar's narrowest), and **Address**, which
   follows the title (`suggestRoute`, or under the parent for Add Page Inside) until it is typed into and is then
   checked as typed with the reason when it cannot be used; Enter or **Add Page** adds it, Escape, Cancel or a press
   outside drops it. Its fields, and Page Settings', carry their labels inside them, as the Design panel's do, one
@@ -808,7 +809,9 @@ yet it is disabled, and its hover card says why ("Add a page to preview the site
 - **Forms:** nothing is sent. Pressing a form's button shows a short notice ("Forms don't send in preview. Publish the
   site to take answers."), and while the page has a form the bar says **Forms are off**.
 - **The bar:** a thin pill at the bottom centre, over the page, saying **Preview**, with the device switch (Desktop,
-  Tablet, Phone: the page at that width, centred) and **Back to Editor**, which closes the preview tab and returns to
+  Tablet, Phone: the page at that width, centred; the switch shows the device whose layout the page is drawn at, so a
+  window narrower than a device's width draws the whole window and shows its own device, Phone in a phone's window, and a
+  device wider than the window is shown but not offered) and **Back to Editor**, which closes the preview tab and returns to
   the editor that opened it (or opens the editor, when the preview was opened on its own). Its **Hide** tucks it to a
   small **Preview** chip in the bottom left corner, which brings it back.
 - **Who:** only someone who can open the site in the editor: the preview loads as the editor does, with its sign in,
@@ -859,7 +862,7 @@ The editor is used on desktop, tablet and phone, as every liveworkspace editor i
 - **Phone** (under 640): the platform's phone chrome. The canvas draws the current page at Phone by default, the
   toolbar holding the device selector (its glyph), **Pages** (the site map sheet), the category bar (every gallery
   named; the bar swipes sideways) and **Design** (the selection's settings as a bottom sheet: Look, Words,
-  Layout with On Phone). A gallery's flyout lies under the bar across the screen, its kinds as a row of chips over its cards, two across. The bottom-right
+  Layout with On Phone). A gallery's flyout lies under the bar across the screen, its kinds as a row of chips over its cards, one to a row. The bottom-right
   cluster holds Undo and Redo, Style and Fit; Style opens as a bottom sheet, as livedocuments' does. Editing words, swapping looks, adding
   sections and changing the look all work on a phone.
 
