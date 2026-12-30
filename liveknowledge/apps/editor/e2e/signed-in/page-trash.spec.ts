@@ -56,3 +56,25 @@ test('a deleted page waits in the Trash, and Restore puts it back with its subpa
   await expect(trashRow(page)).toHaveCount(0);
   expectNoPageErrors(pageErrors);
 });
+
+test('the Trash row counts a page whose delete was slow to land', async ({ page, pageErrors }) => {
+  await signedInKnowledgebase(page);
+  await nameOpenPage(page, 'Guides');
+  await addSubpage(page, 'Guides', 'Setup');
+  await addPage(page, 'Notes');
+  await saveAndGoOn(page);
+
+  // The deletes reach the server well after the Trash is read on its timer (TRASH_REFRESH_MS).
+  await page.route(/\/api\/documents\/[^/]+\/tabs\/[^/?]+/, async (route) => {
+    if (route.request().method() === 'DELETE') await new Promise((r) => setTimeout(r, 4_000));
+    await route.fallback();
+  });
+  await rowVerb(page, 'Guides', 'Delete');
+  await expect(trashRow(page)).toHaveAccessibleName('Trash, 2 pages', { timeout: 15_000 });
+
+  // Undo saves the pages again, and the row goes with them.
+  await page.getByRole('button', { name: 'Undo deleting Guides' }).click();
+  await expect(trashRow(page)).toHaveCount(0);
+  await expect.poll(() => treeShape(page)).toContain('2 Setup');
+  expectNoPageErrors(pageErrors);
+});

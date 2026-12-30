@@ -523,8 +523,9 @@ listed.
 ### Presentation and UX (editor)
 
 - `pageTrashStore` (`lib/knowledge/page-trash-store.ts`): one knowledgebase's Trash as last read, `refresh()`, and
-  `scheduleRefresh()` (`TRASH_REFRESH_MS`, 1.5 s, after the page list's count changes, which is after the autosave's
-  DELETEs land); a read a session may not make is never sent. `openPageTrash(focus?)` opens the dialog.
+  `scheduleRefresh()` (`TRASH_REFRESH_MS`, 1.5 s, after the page list's count changes). A delete, or an Undo's save, that lands
+  after that read calls `changeLanded()` from the autosave (`useAutosave.ts`), which reads again `TRASH_LANDED_MS`
+  later, so a slow connection never leaves the count wrong; a read a session may not make is never sent. `openPageTrash(focus?)` opens the dialog.
 - `PageTrashRow` (`components/page-trash/PageTrashRow.tsx`): after the `PageTree` inside the list's scroll area in
   `PageTreeSidebar` and `PageTreeSheet`, a 32 px row (44 on touch) with the tree's `DeleteIcon`, "Trash" and the
   count's `CountBadge`; renders nothing while the Trash is empty; named "Trash, 3 pages". On the rail, an icon button
@@ -623,3 +624,4 @@ seen in a browser since.
 | `PAGE_TRASH_DAYS`                      | 30     | `page-trash.ts`           | The spec's retention, the platform Trash's 30 days                     |
 | `MAX_TRASHED_PAGES`                    | 500    | `page-trash.ts`           | The knowledgebase's own page limit: the Trash never outgrows the tree  |
 | `TRASH_REFRESH_MS`                     | 1500   | `page-trash-store.ts`     | After the autosave's 600 ms and its DELETEs, before a person looks     |
+| `TRASH_LANDED_MS`                      | 100    | `page-trash-store.ts`     | One read for a page and its subpages, whose DELETEs land one by one    |

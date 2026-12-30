@@ -3,7 +3,8 @@
 // The open knowledgebase's page Trash as the editor last read it (docs/specs/030-knowledgebase/
 // knowledgebases-and-pages.md "The page Trash"; blueprint page-tree.md "The page Trash"), and whether its dialog is
 // open. One knowledgebase at a time: a session for another drops what was read. Read as the sidebar mounts and
-// again TRASH_REFRESH_MS after the page count changes (the autosave's DELETEs have landed by then), never per render.
+// again TRASH_REFRESH_MS after the page count changes, and TRASH_LANDED_MS after a save that changes the Trash lands
+// later than that (a slow connection), never per render.
 import { useSyncExternalStore } from 'react';
 import type { PageRestoreResponse, TrashedPage } from '@liveknowledge/api-schema';
 import {
@@ -17,6 +18,10 @@ import type { KnowledgeCaller } from '@/lib/api/knowledge';
 /** After a change of the page count, how long before the Trash is read again (ms): past the autosave's 600 ms and
  *  its DELETEs, before a person looks. */
 export const TRASH_REFRESH_MS = 1500;
+
+/** After a delete, or an Undo's save, has landed, how long before the Trash is read again (ms): one read for a page and
+ *  its subpages, which land one by one. */
+export const TRASH_LANDED_MS = 100;
 
 /** Who reads the Trash, and of which knowledgebase. */
 export type TrashSession = { documentId: string; who: KnowledgeCaller };
@@ -127,6 +132,7 @@ export function createPageTrashStore() {
     attach(next: TrashSession | null): void {
       if (next && sameSession(next)) return;
       clearTimeout(timer);
+      timer = undefined;
       session = next;
       reading++;
       leaving.clear();
@@ -139,7 +145,16 @@ export function createPageTrashStore() {
     scheduleRefresh(delay = TRASH_REFRESH_MS): void {
       if (!session) return;
       clearTimeout(timer);
-      timer = setTimeout(() => void refresh(), delay);
+      timer = setTimeout(() => {
+        timer = undefined;
+        void refresh();
+      }, delay);
+    },
+    /** A write that changes this knowledgebase's Trash has landed: read again, unless a read is already to come. One
+     *  sent before the write landed can have missed it. */
+    changeLanded(documentId: string): void {
+      if (session?.documentId !== documentId || timer !== undefined) return;
+      this.scheduleRefresh(TRASH_LANDED_MS);
     },
     open(focus: string | null = null): void {
       if (!session) return;
