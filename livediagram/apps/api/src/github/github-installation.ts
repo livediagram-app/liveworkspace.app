@@ -78,7 +78,7 @@ export class GithubInstallation extends DurableObject<Env> {
       this.store.setMeta(input.installationId, input.account);
       this.store.connect(input.person, now);
       this.store.setReach(input.person.id, input.repositories);
-      for (const r of input.repositories) this.store.want(r.id, now, true);
+      for (const r of input.repositories) this.want(r.id, now, true);
     });
     console.info('[github-diagrams] sync', {
       installationId: input.installationId,
@@ -102,7 +102,7 @@ export class GithubInstallation extends DurableObject<Env> {
             await documentRoom(this.env, doc.documentId).githubRelease(repoId);
           this.store.dropDocument(repoId, doc.documentId);
         }
-        if (others) this.store.want(repoId, Date.now(), true);
+        if (others) this.want(repoId, Date.now(), true);
         else this.store.dropRepository(repoId);
       }
       await this.arm();
@@ -157,10 +157,10 @@ export class GithubInstallation extends DurableObject<Env> {
     const now = Date.now();
     if (!this.store.hear(hint.delivery, now)) return;
     // Asked from the alarm: GitHub waits ten seconds for a delivery's answer.
-    if (hint.reach) this.store.want(REACH_JOB, now, true);
+    if (hint.reach) this.want(REACH_JOB, now, true);
     const known = this.store.repositories().map((r) => r.id);
     const ids = hint.repositories === 'all' ? known : hint.repositories;
-    for (const id of ids) if (known.includes(id)) this.store.want(id, now, hint.reach);
+    for (const id of ids) if (known.includes(id)) this.want(id, now, hint.reach);
     await this.arm();
   }
 
@@ -168,7 +168,8 @@ export class GithubInstallation extends DurableObject<Env> {
   syncNow(repoId: number): Promise<SyncNow> {
     return this.inTurn(async () => {
       if (!this.store.exists() || !this.store.repository(repoId)) return 'gone';
-      const done = await this.run({ repoId, dueAt: 0, attempts: 0, soon: 0, full: true });
+      const job = { repoId, dueAt: 0, attempts: 0, soon: 0, full: true };
+      const done = await this.pass(repoId, () => this.run(job));
       await this.arm();
       return done;
     });
@@ -179,7 +180,7 @@ export class GithubInstallation extends DurableObject<Env> {
     if (!this.store.exists()) return;
     const doc = this.store.documents(repoId).find((d) => d.documentId === documentId);
     if (doc) this.store.saveDocument(repoId, { ...doc, pull, pullSeen: null });
-    if (this.store.repository(repoId)) this.store.want(repoId, Date.now() + SYNC_SOON_MS, true);
+    if (this.store.repository(repoId)) this.want(repoId, Date.now() + SYNC_SOON_MS, true);
     await this.arm();
   }
 
@@ -190,8 +191,10 @@ export class GithubInstallation extends DurableObject<Env> {
     await this.inTurn(async () => {
       for (const job of this.store.jobs()) {
         if (job.dueAt > Date.now()) break;
-        if (job.repoId === REACH_JOB) await this.runReach(job);
-        else await this.run(job);
+        await this.pass(job.repoId, async () => {
+          if (job.repoId === REACH_JOB) await this.runReach(job);
+          else await this.run(job);
+        });
         // The App was removed: nothing is left to look at.
         if (!this.store.exists()) return;
       }
@@ -204,6 +207,37 @@ export class GithubInstallation extends DurableObject<Env> {
     if (!next) return;
     // Never sooner than now: a past due time would be refused by nothing, but reads oddly in the dashboard.
     await this.ctx.storage.setAlarm(Math.max(next.dueAt, Date.now()));
+  }
+
+  // A look asked for. One that comes while the same one is under way may have come too late for it to see, and what the
+  // pass writes when it ends (due in an hour, or done) would forget it: held, and asked again then.
+  private running: number | null = null;
+  private asked: { at: number; full: boolean } | null = null;
+  private want(repoId: number, at: number, full: boolean): void {
+    if (this.running === repoId)
+      this.asked = {
+        at: Math.min(at, this.asked?.at ?? at),
+        full: full || this.asked?.full === true,
+      };
+    this.store.want(repoId, at, full);
+  }
+
+  private askedMeanwhile(): { at: number; full: boolean } | null {
+    return this.asked;
+  }
+
+  private async pass<T>(repoId: number, run: () => Promise<T>): Promise<T> {
+    this.running = repoId;
+    this.asked = null;
+    try {
+      return await run();
+    } finally {
+      this.running = null;
+      const asked = this.askedMeanwhile();
+      this.asked = null;
+      if (asked && this.store.exists() && (repoId === REACH_JOB || this.store.repository(repoId)))
+        this.store.want(repoId, asked.at, asked.full);
+    }
   }
 
   // What each person can push to, asked again; a GitHub that doesn't answer is asked later.
@@ -388,7 +422,7 @@ export class GithubInstallation extends DurableObject<Env> {
       const now = new Set(list.value.map((r) => r.id));
       this.ctx.storage.transactionSync(() => {
         this.store.setReach(c.personId, list.value);
-        for (const id of now) this.store.want(id, Date.now(), true);
+        for (const id of now) this.want(id, Date.now(), true);
       });
       // Out of everyone's reach: its diagrams unlock.
       for (const id of before)
