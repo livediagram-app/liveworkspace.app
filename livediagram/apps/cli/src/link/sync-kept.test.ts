@@ -68,6 +68,21 @@ describe('sync, a diagram this repository is in charge of', () => {
     expect(file(io, INDEX)).toContain('Menu');
   });
 
+  it('takes a tab added to the file by hand, which has no sync record yet', async () => {
+    const { io, doc } = await synced();
+    doc.github = { state: 'locked' };
+    const held = JSON.parse(file(io, MIRROR)!) as {
+      document: { tabs: { id: string; name: string }[] };
+    };
+    held.document.tabs.push({ ...held.document.tabs[0]!, id: 't-added', name: 'Added by hand' });
+    io.fileMap.set(MIRROR, { data: `${JSON.stringify(held, null, 2)}\n`, mode: 0o644 });
+    const before = file(io, MIRROR);
+    expect((await sync(io)).code).toBe(0);
+    expect(file(io, MIRROR)).toBe(before);
+    expect(file(io, OUTLINE)).toContain('Added by hand');
+    expect(file(io, INDEX)).toContain('Added by hand');
+  });
+
   it('writes a missing outline again, and nothing at all on a dry run', async () => {
     const { io, doc } = await synced();
     doc.github = { state: 'locked' };
