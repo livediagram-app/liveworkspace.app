@@ -34,8 +34,9 @@ with a 600 s TTL), `CHECK_RATE_LIMITER` (ratelimit, namespace `1010`, 5 / 60 s p
 `APP_HOST` (`www.livesites.app`, staging `staging.livesites.app`: the host free addresses are paths on), `APP_ORIGIN`
 (dev only, `http://localhost:3700`: where the check page is; unset, `https://<APP_HOST>`), `LOCAL_HOSTS` (dev only:
 any host is the app's).
-Routes: production `*/*` only (custom hostnames through Cloudflare for SaaS), on the `livesites.app` zone; staging
-none. Free addresses arrive from the router's `HOST` binding. `workers_dev = false`.
+Routes: none while the api's `CUSTOM_DOMAINS` is `"false"`; with it `"true"`, production's `*/*` on the `livesites.app`
+zone (custom hostnames through Cloudflare for SaaS), both in one change (`custom-domains-route-guard.test.ts`). Staging never
+has one. Free addresses arrive from the router's `HOST` binding. `workers_dev = false`.
 
 ## Rules
 
