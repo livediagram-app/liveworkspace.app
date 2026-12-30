@@ -158,7 +158,10 @@ describe('the written templates', () => {
 
   it('write the Project Brief and Working Backwards as documents that are passed round', () => {
     const brief = articleTemplateOverrides().articles!['art-brief']!;
+    // Narrow margins and the smaller text keep the brief to its one page.
     expect(brief.style).toEqual({
+      margins: 'narrow',
+      textSize: 'small',
       header: { left: 'Self-Serve Returns', right: 'Draft' },
       pageNumbers: true,
     });
