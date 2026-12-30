@@ -27,6 +27,8 @@ export function accountsApi(origin: string = currentOrigin()): string {
 export interface SignInOptions {
   turnstileSiteKey: string;
   google: boolean;
+  // GitHub signs in on liveworkspace.app's own page only: its OAuth app comes back there alone.
+  github: boolean;
   nameMaxLength: number;
   // liveworkspace.app (or staging's, or the local one): where Google signs in while it can't come back to an app.
   accountsUrl: string;
