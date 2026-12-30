@@ -5,12 +5,12 @@
 // Explorer's picture of a knowledgebase is the look its readers see. Pure and DOM-free.
 import { mixHex } from '@liveworkspace/model-core/color-wash';
 import { DEFAULT_SCHEME_ID } from '@liveworkspace/element-model/themes';
-import { contrastRatio, shade, tint } from './colors';
+import { contrastRatio, shade, tint } from '@liveworkspace/document-model/colors';
 import { articlesOf } from '@liveworkspace/article/article-flow';
 import { knowledgeThemeAccent } from './knowledge-accent';
 import { knowledgeArticleStyle, type KnowledgeStyle } from './knowledge-style';
 import { pagesOf } from './page';
-import { themedForTab } from './themes';
+import { themedForTab } from '@liveworkspace/document-model/themes';
 import type { Tab } from './index';
 
 /** The writing's accent: the one someone picked, else the theme's. Held legible on its paper where it is drawn. */

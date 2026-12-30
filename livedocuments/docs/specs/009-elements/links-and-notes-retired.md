@@ -15,11 +15,11 @@ retired them entirely. livediagram, liveplanner and livedesign keep theirs.
   card or a video. Linking a tab into an element (Linking Across Tabs) goes with them.
 - **Agents, MCP and the API.** Setting `note`, `noteRich`, or `link` on anything but a link card or a video is
   refused: `invalid_value` with the hint "element links and notes are retired"
-  (`packages/edit-operations/src/fields.ts`, and the MCP's raw element values in `apps/mcp/src/element-values.ts`).
+  (`../packages/edit-operations/src/document/fields.ts`, and the MCP's raw element values in `apps/mcp/src/element-values.ts`).
   The `note` alias is gone, a shape's long label is cut (warning `label_capped`, "the rest was cut") rather than
   moved into a note, and the reads stop reporting them: no `note=` or `link=` attribute in the outline and pages
   views except a link card's or a video's `link=`, no `note` field in `find`, and the outline budget ladder has no
-  notes step (`packages/document-views/src/outline.ts`). Diagram lint's long-label fix suggests a shorter label.
+  notes step (`../packages/document-views/src/document/outline.ts`). Diagram lint's long-label fix suggests a shorter label.
 - **Help.** The Links, Notes and Linking Across Tabs articles are deleted; their URLs redirect to their sections
   (`packages/help-registry/src/catalogue/redirects.ts`).
 - **Telemetry.** `Note·Added`, `Note·Changed`, `Note·Deleted`, `Note·Opened` and `Note·Used` are no longer sent, and

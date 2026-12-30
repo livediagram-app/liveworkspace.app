@@ -404,6 +404,9 @@ describe('the boot script', () => {
       'Mozilla/5.0 (compatible; bingbot/2.0)',
       'facebookexternalhit/1.1',
       'Slackbot-LinkExpanding 1.0',
+      'Mozilla/5.0 (X11; Linux x86_64) HeadlessChrome/143.0.0.0 Safari/537.36',
+      // Our own test browsers' name (@liveworkspace/sites/automated-browser).
+      'Mozilla/5.0 (Macintosh) Chrome/143.0.0.0 Safari/537.36 LiveworkspaceBot/1.0',
       'Mozilla/5.0 (Linux; Android 11) Chrome/120.0 Mobile Safari/537.36 Chrome-Lighthouse',
     ]) {
       expect(boot({ userAgent }).to).toBeNull();

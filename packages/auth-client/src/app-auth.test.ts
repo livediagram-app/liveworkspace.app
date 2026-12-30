@@ -165,6 +165,72 @@ describe('the options a product binds', () => {
   });
 });
 
+describe('counting a completed sign-in', () => {
+  const access = (claims: Record<string, unknown>) =>
+    Response.json({
+      access_token: jwt({ sub: 'user_1', ...claims }),
+      refresh_token: 'r2',
+      id_token: jwt({ sub: 'user_1' }),
+      expires_in: 60,
+    });
+
+  // A clicked sign-in, or a silent bounce, back at the callback with its own cookie.
+  async function signIn(
+    reportSignIn: Parameters<typeof createAppAuth>[0]['reportSignIn'],
+    { silent = false, waitUntil = (_p: Promise<unknown>) => {}, claims = {} } = {},
+  ) {
+    const auth = routes({ reportSignIn });
+    const out = await call(
+      auth,
+      silent ? '/api/auth/silent?return=/x' : '/api/auth/sign-in?return_to=/x',
+    );
+    const state = new URL(out.headers.get('Location')!).searchParams.get('state')!;
+    const cookie = out.headers.getSetCookie().map((c) => c.split(';')[0]);
+    fetchMock.mockResolvedValueOnce(access(claims));
+    const request = new Request(`${APP}/api/auth/callback?code=c&state=${state}`, {
+      headers: { Cookie: cookie.join('; ') },
+    });
+    return auth.handleAuth(request, ENV, ['api', 'auth', 'callback'], waitUntil);
+  }
+  const signedIn = (res: Response) =>
+    res.headers.get('Location') === '/x' &&
+    res.headers.getSetCookie().some((c) => c.startsWith('x_refresh=r2'));
+
+  it.each([false, true])(
+    'hands over the session the tokens came from (silent: %s)',
+    async (silent) => {
+      const report = vi.fn(async () => null);
+      await signIn(report, { silent, claims: { sid: 'sess_1' } });
+      expect(report).toHaveBeenCalledWith(ENV, 'user_1', expect.any(Request), 'sess_1');
+      await signIn(report, { silent });
+      expect(report).toHaveBeenLastCalledWith(ENV, 'user_1', expect.any(Request), null);
+    },
+  );
+
+  it.each([false, true])(
+    'signs in whether counting rejects, throws, hangs or can’t be kept alive (silent: %s)',
+    async (silent) => {
+      const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+      const kept: Promise<unknown>[] = [];
+      const waitUntil = (p: Promise<unknown>) => void kept.push(p);
+      const rejects = await signIn(async () => Promise.reject(new Error('user_1 a@b.c')), {
+        silent,
+        waitUntil,
+      });
+      expect(signedIn(rejects)).toBe(true);
+      await expect(Promise.all(kept)).resolves.toBeDefined();
+      const throws = () => {
+        throw new Error('user_1 a@b.c');
+      };
+      expect(signedIn(await signIn(throws, { silent }))).toBe(true);
+      expect(signedIn(await signIn(() => new Promise(() => {}), { silent }))).toBe(true);
+      expect(signedIn(await signIn(async () => null, { silent, waitUntil: throws }))).toBe(true);
+      // The log line names nobody.
+      expect(JSON.stringify(warn.mock.calls)).not.toMatch(/user_1|a@b\.c/);
+    },
+  );
+});
+
 describe('sign-in screens', () => {
   it('asks for the registration page, a fresh sign-in, or the plain sign-in', async () => {
     const promptOf = async (query: string) => {

@@ -8,7 +8,6 @@ import {
   type TelemetryWindowKey,
 } from '@liveworkspace/telemetry';
 import type { Rising } from '../_shared/metric-series';
-import type { StackSeries } from '../_shared/StackTrendChart';
 import { TrendBadge } from '../_shared/TrendBadge';
 import { ActivityGlyph } from '../_shared/glyphs';
 import { previousSpanLabel, windowHighlightFrom, windowLabel } from '../_shared/windows';
@@ -26,18 +25,11 @@ import {
   type ComparedRow,
   type Comparison,
 } from './apps-compared';
-import { SeriesChart } from './SeriesChart';
+import { AudienceSplits } from './AudienceSplits';
+import { ChartBlock, SECOND } from './ChartBlock';
 import { signupsBySource } from './signups-by-source';
-import { Swatch } from '../_shared/chart-hover/Swatch';
-import { emphasisProps, useEmphasisStore } from '../_shared/chart-hover/emphasis';
 import { CARD, TABLE_CELL, TABLE_HEAD, TOTAL_ROW } from './styles';
 import { AppBrand, appName } from '../AppBrand';
-
-// The second line of each chart: neutral slate, dashed, so the two read apart by shape as well as colour.
-export const SECOND: Pick<StackSeries, 'className' | 'dashed'> = {
-  className: 'text-slate-500 dark:text-slate-400',
-  dashed: true,
-};
 
 // Visitors and Accounts (liveworkspace/docs/specs/008-telemetry/telemetry.md "Apps Compared"): new and returning
 // visitors, sign-ups and sign-ins for every app added up or one app, as tiles against the span before, two daily
@@ -166,6 +158,15 @@ export function VisitorsAndAccounts({
             />
           </div>
 
+          <AudienceSplits
+            summary={summary}
+            scope={scope}
+            row={row}
+            active={active}
+            against={against}
+            highlight={highlight}
+          />
+
           <AudienceTable comparison={comparison} active={active} />
           <SourcesTable summary={summary} active={active} against={against} />
         </>
@@ -198,6 +199,23 @@ export function VisitorsAndAccounts({
             it landed on (a shared link, a comparison page), or the site that sent it. Not Known is
             a browser that kept no first touch, as when telemetry was off, so the channels add up to
             the sign-ups.
+          </li>
+          <li>
+            Sign-Ups by Method and Sign-Ins by Method count each one by how the person signed in
+            that time: an emailed code, Google or GitHub, never another one they have connected.
+            Already Signed In is someone with a liveworkspace session open who opened another app,
+            so no method was used. Not Known is anything whose method wasn’t read, and everything
+            before counting by method began, at the end of December 2026. The rows add up to the
+            sign-ups and the sign-ins.
+          </li>
+          <li>
+            Real or Bot is an estimate. A likely bot is a browser that says it is automated, one
+            that names itself as a crawler or one of our own tests, one Cloudflare scores as a bot
+            when it gives a score, or one with two weaker signs together, such as a data centre’s
+            network and no language. One weak sign is never enough, so a person on a VPN counts as
+            real, and a bot that hides itself well does too. New Visitors still counts everyone, and
+            days before this began, at the end of December 2026, are Not Known. Returning visitors
+            aren’t split: a bot starts fresh each time, so it hardly ever returns.
           </li>
           <li>
             A browser that has turned telemetry off, or asks sites not to track, sends no visits;
@@ -289,54 +307,6 @@ export function Tile({
   );
 }
 
-export function ChartBlock({
-  title,
-  caption,
-  days,
-  highlight,
-  series,
-  totalLabel,
-}: {
-  title: string;
-  caption: string;
-  days: number[];
-  highlight: number;
-  series: StackSeries[];
-  totalLabel?: string;
-}) {
-  const emphasis = useEmphasisStore();
-  return (
-    <div>
-      <div className="flex flex-wrap items-baseline justify-between gap-2">
-        <h4 className="text-xs font-semibold text-slate-700 dark:text-slate-200">{title}</h4>
-        <ul className="flex gap-3 text-[11px] text-slate-500 dark:text-slate-400">
-          {series.map((s) => (
-            <li
-              key={s.label}
-              className="flex items-center gap-1.5"
-              {...emphasisProps(emphasis, s.label)}
-            >
-              <Swatch series={s} />
-              {s.label}
-            </li>
-          ))}
-        </ul>
-      </div>
-      <div className="mt-3">
-        <SeriesChart
-          caption={caption}
-          days={days}
-          series={series}
-          highlightFromIndex={highlight}
-          heightClassName="h-32"
-          totalLabel={totalLabel}
-          emphasis={emphasis}
-        />
-      </div>
-    </div>
-  );
-}
-
 // Every app side by side in the window, and the Total, whatever the scope above.
 function AudienceTable({
   comparison,
@@ -365,7 +335,7 @@ function AudienceTable({
         </caption>
         <thead>
           <tr>
-            <th scope="col" className={`${TABLE_HEAD} text-left`}>
+            <th scope="col" className={`${TABLE_HEAD} text-left!`}>
               App
             </th>
             {heads.map((h) => (
@@ -433,7 +403,7 @@ function SourcesTable({
           </caption>
           <thead>
             <tr>
-              <th scope="col" className={`${TABLE_HEAD} text-left`}>
+              <th scope="col" className={`${TABLE_HEAD} text-left!`}>
                 Source
               </th>
               {heads.map((h) => (

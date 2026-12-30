@@ -13,6 +13,7 @@ import { useTelemetryApp } from './app';
 import { stackAccent } from './stack-colours';
 import { StackDeck } from './StackDeck';
 import { StackTrendChart, type StackSeries } from './StackTrendChart';
+import { Swatch } from './chart-hover/Swatch';
 import { emphasisProps, useEmphasisStore } from './chart-hover/emphasis';
 import { TrendBadge } from './TrendBadge';
 
@@ -87,7 +88,11 @@ export function MetricStackCard({
             {...(entry.color ? emphasisProps(emphasis, entry.label) : {})}
           >
             {entry.color ? (
-              <span className="h-2 w-2 rounded-full" style={{ backgroundColor: entry.color }} />
+              entry.line ? (
+                <Swatch series={entry.line} />
+              ) : (
+                <span className="h-2 w-2 rounded-full" style={{ backgroundColor: entry.color }} />
+              )
             ) : null}
             {entry.label}
             <span className="font-semibold text-slate-900 dark:text-slate-100">
@@ -119,7 +124,8 @@ export function MetricStackCard({
 // A few members' busiest charts for a summarised head's legend.
 const LEGEND_TOP = 4;
 
-type LegendEntry = { label: string; count: number; color?: string };
+// `line` for a member with a dash of its own somewhere in the stack: a dot can't show it.
+type LegendEntry = { label: string; count: number; color?: string; line?: StackSeries };
 
 // What the head draws. Up to MAX_STACK_LINES members, one coloured line each
 // with a matching legend. Past that the lines turn to spaghetti (Emails Sent
@@ -133,9 +139,15 @@ function headView(
   accent: string,
 ): { chart: StackSeries[]; legend: LegendEntry[]; hidden: number } {
   if (stackDrawsLines(series.length)) {
+    const patterned = series.some((s) => s.dash !== undefined);
     return {
       chart: series,
-      legend: series.map((s, i) => ({ label: s.label, count: counts[i] ?? 0, color: s.color })),
+      legend: series.map((s, i) => ({
+        label: s.label,
+        count: counts[i] ?? 0,
+        color: s.color,
+        line: patterned ? s : undefined,
+      })),
       hidden: 0,
     };
   }

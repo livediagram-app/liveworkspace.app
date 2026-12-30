@@ -36,6 +36,7 @@ export {
 export { createDailyReturn } from './daily-return';
 export { onPageHide } from './page-hide';
 export * from './timing';
+export { visitorKind } from './visitor-kind';
 
 /**
  * The opt-out rule (a product's docs/specs/007-editor/user-preferences.md) applied to the raw stored

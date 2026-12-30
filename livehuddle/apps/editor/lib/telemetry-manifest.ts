@@ -82,6 +82,7 @@ export const EMITTED_EVENT_PAIRS: readonly string[] = [
   'Folder·Moved',
   'Folder·Renamed',
   'Participant·Created',
+  'Participant·Judged',
   'Participant·Returned',
   'Search·Opened',
   'Search·Searched',

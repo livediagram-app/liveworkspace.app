@@ -7,6 +7,7 @@
 import { type ClientCredentials } from './oauth';
 import { ACCOUNT_WRITE_TIMEOUT_MS, call } from './account-call';
 import type { SettingsApp } from './account-settings';
+import { signInMethodToken, type SignInMethodToken } from './sign-in-methods';
 export {
   type SettingsApp,
   type SettingsPrefs,
@@ -248,21 +249,26 @@ export async function liveTokenIds(
 
 // --- Sign-ups, milestones and emails, per app ---
 
-// Records that this app has seen a signed-in account. True only the first time this app sees it,
-// which the app counts as a sign-up. The app is this client's own.
+// `first`: this is the first time this app sees the account, which the app counts as a sign-up. `method`: how this
+// sign-in was made (sign-in-methods.ts), Not Known when it can't be told.
+export type Sighting = { first: boolean; method: SignInMethodToken };
+
+// Records that this app has seen a signed-in account, and reads how they signed in: `sessionId` is the access token's
+// `sid`, the liveworkspace session it came from. The app is this client's own.
 export async function recordSighting(
   credentials: ClientCredentials,
-  userId: string,
+  { userId, sessionId }: { userId: string; sessionId?: string | null },
   fetcher: typeof fetch = fetch,
-): Promise<boolean> {
+): Promise<Sighting> {
   const response = await call(
     credentials,
     '/sightings',
-    { method: 'POST', body: { userId } },
+    { method: 'POST', body: { userId, ...(sessionId && { sessionId }) } },
     fetcher,
   );
   if (!response.ok) throw new Error(`sighting failed: ${response.status}`);
-  return ((await response.json()) as { first: boolean }).first;
+  const { first, method } = (await response.json()) as { first: boolean; method?: unknown };
+  return { first, method: signInMethodToken(method) };
 }
 
 // This app's one-time milestone emails: `milestone` (the tenth item) and `firstShare`.

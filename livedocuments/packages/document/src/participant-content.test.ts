@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { createImage } from './factories';
+import { createImage } from '@liveworkspace/document-model/factories';
 import type { Element, Tab } from './index';
 import {
   applyParticipantOp,

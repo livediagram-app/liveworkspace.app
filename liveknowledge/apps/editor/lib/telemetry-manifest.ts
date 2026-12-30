@@ -111,6 +111,7 @@ export const EMITTED_EVENT_PAIRS: readonly string[] = [
   'Library·Created',
   // Note·* left with element notes (docs/specs/009-elements/links-and-notes-retired.md).
   'Participant·Created',
+  'Participant·Judged',
   'Participant·Returned',
   'Search·Opened',
   'Search·Searched',

@@ -12,7 +12,7 @@ snapping to it, and exporting it.
 
 ## One mode
 
-The mode stays a named value (`EditorMode`, `packages/document/src/editor-mode.ts`) whose only id is
+The mode stays a named value (`EditorMode`, `../packages/document-model/src/editor-mode.ts`) whose only id is
 `pages`, so the places that name a mode (a new document's creation intent, `CREATION_INTENT`) read through one type
 (`isEditorMode`). A tab stores no mode. There is no mode switch and no mode step on `/new`, and no surface reads the
 mode from a context: the editor resolves it once (`useEditorMode`) and hands it to the canvas and the tours that ask.

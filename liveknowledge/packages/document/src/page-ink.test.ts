@@ -1,11 +1,16 @@
 import { describe, expect, it } from 'vitest';
-import { contrastRatio, defaultStrokeColor, defaultTextColor, hexToRgb } from './colors';
+import {
+  contrastRatio,
+  defaultStrokeColor,
+  defaultTextColor,
+  hexToRgb,
+} from '@liveworkspace/document-model/colors';
 import { createArrow, createShape, createSticky, createTable, createText } from './index';
 import type { Element, ShapeElement, TextElement } from './index';
 import { pagesOf, layOutPages, type Page, type PageFill } from './page';
 import { pageBackgroundSet } from './pages-edits';
 import { worstContrast } from '@liveworkspace/element-model/page-ink-contrast';
-import { pageGroundUnder } from './page-ink-ground';
+import { pageGroundUnder } from '@liveworkspace/document-model/page-ink-ground';
 import { pageInkFor, pagesInkFor, withPageInkFor, type InkMemory } from './page-ink';
 import { cpuBudgetMs, cpuNowMs } from '@liveworkspace/vitest-config/cpu-time';
 

@@ -52,6 +52,9 @@ Scope, by file:
 | Window          | `TelemetryWindowKey` `today` / `last7` / `last30`                                                   | 1, 7 or 30 UTC calendar days ending today (`TELEMETRY_WINDOW_DAYS`)                                                                                         |
 | Metric key      | `metricKey(category, action, type)` = `category\|action\|type`                                      | One event's series key; `type` null is `''`                                                                                                                 |
 | Audience key    | `TelemetryAudienceKey`: `newVisitors`, `returningGuests`, `returningSignedIn`, `signUps`, `signIns` | `Participant·Created`, `Participant·Returned·Anonymous` / `Authenticated`, `Session·SignedUp`, `Session·SignedIn` (`audienceKeyOf`; any other type is none) |
+| Split           | `TelemetrySplitKey`: `signUps`, `signIns`, `newVisitors`                                            | `Session·SignedUpWith`, `Session·SignedInWith`, `Participant·Judged` (`audienceSplitOf`; an unlisted type counts as `Unknown`)                              |
+| Sign-in method  | `SignInMethodToken`, from `SIGN_IN_METHODS`                                                         | `Email`, `Google`, `GitHub`, plus `AlreadySignedIn` and `Unknown`                                                                                           |
+| Visitor kind    | `VisitorKind`, from `VISITOR_KINDS`                                                                 | `Real` or `Bot`                                                                                                                                             |
 | Server-only     | `isServerEmittedEvent` (each app's `api-schema`)                                                    | Events only the app's Workers may count (a sign-up, an email sent)                                                                                          |
 | First touch     | `FirstTouch` `{ source, medium, campaign, ref, referrer, landing }` in the `lw_first_touch` cookie  | A browser's first landing on an app (or liveworkspace.app), kept once, never overwritten                                                                    |
 | Sign-up channel | `SignupChannel`, one of `SIGNUP_CHANNELS`; sent as `Session·Attributed·<Channel>`                   | The token a first touch reduces to (`signupChannelOf`); `Unknown` when there is none                                                                        |
@@ -221,6 +224,24 @@ reads `Session·Attributed·*` from `windows[window].rows` and `previousWindows[
 a channel with a count in either span, by count then channel order, and the Total; `VisitorsAndAccounts.tsx`
 draws it as a table under the comparison. `apps/site/app/telemetry/_shared/signup-sources.ts` has `SIGN_UPS_BY_SOURCE`, a
 `MetricStack` of one `Metric` a channel (`Session·Attributed·<Channel>`), the first group of every app's `pages` tab.
+
+### How people sign in, and likely real or bot
+
+- **Method.** `app-auth.ts` passes `reportSignIn(env, userId, request, sessionId)`, the access token's `sid`, inside
+  `waitUntil`, with a rejection, a throw or a missing `sid` swallowed. `reportSession` sends `SignedUp`, `Attributed`,
+  `SignedUpWith` or `SignedIn`, `SignedInWith` in one `reportServerEvents`. `recordSighting` turns any answer outside the
+  list into `Unknown`. `sessionId` isn't sent with telemetry off.
+- **Visitor kind.** `reportParticipantCreated` tracks `Created`, then `Judged` with `visitorKind()`
+  (`@liveworkspace/telemetry-client`). `judgeVisitors(request, events)` (`apps/telemetry/src/visitor-kind.ts`) runs
+  after the vocabulary filters: each `Judged` gets `visitorKindOf(request, type)`, and any past the batch's `Created`
+  count is dropped. `DATA_CENTRES` is its list of AS numbers; `LIKELY_AUTOMATED_BELOW` is 30.
+- **Summary.** `audience.splits` (`packages/telemetry/src/audience-splits.ts`): sparse, per app, split and kind, for
+  `daily`, `windows` and `previousWindows`. Optional, as `audience` is.
+- **Dashboard.** `_all/audience-splits.ts` (pure): `splitView` (rows, Not Known as the total less the known kinds,
+  `comparable` when 95% of the span before has a kind), `splitSeries`, `countingSince`. `_all/AudienceSplits.tsx` draws
+  them; `_shared/signup-splits.ts` has each app's stacks. `_shared/split-lines.ts` gives a method its colour and dash:
+  the bar and rows read it, and a stack's member as `Metric.line` (`StackSeries.dash`, drawn by the line and `Swatch`).
+  A member without one keeps its shade from `stackMemberColors`.
 
 ### Retention (`scheduled`)
 

@@ -33,21 +33,21 @@ export function cornerRadiusPx(
 | `../packages/workbench/src/components/canvas/web/SiteHeaderFace.tsx`                 | `md`'s px (12)              |
 | `apps/editor/components/canvas/web/StatRowFace.tsx`                                  | `md`'s px (12)              |
 | `../packages/element-model/src/svg-render-border.ts` (`borderOf`)                    | `DEFAULT_BOX_RADIUS_PX`     |
-| `packages/document/src/svg-render-describe.ts`                                       | 4 (images)                  |
-| `packages/document/src/svg-render-web.ts`                                            | the caller's fallback       |
-| `packages/document/src/shape-hit.ts`                                                 | `CSS_DEFAULT_RADIUS_PX`     |
+| `../packages/document-model/src/svg-render-describe.ts`                              | 4 (images)                  |
+| `../packages/document-model/src/svg-render-web.ts`                                   | the caller's fallback       |
+| `../packages/document-model/src/shape-hit.ts`                                        | `CSS_DEFAULT_RADIUS_PX`     |
 
 The PNG export rasterises the SVG export, so it follows. Web component faces whose sub-boxes (a stat
 row's cards) are smaller than the element pass the sub-box size.
 
 ## Testing
 
-| Rule                                                              | Test                                                                          |
-| ----------------------------------------------------------------- | ----------------------------------------------------------------------------- |
-| Quarter cap, presets, fallback, Full exempt, None 0, broken sides | `../packages/model-core/src/corner-radius.test.ts`                            |
-| Shorter side at least 4x the preset: unchanged, every preset      | same                                                                          |
-| SVG export and hit outline use the rule (small rounded square)    | `packages/document/src/corner-radius-renderers.test.ts`, `svg-render.test.ts` |
-| Canvas variant uses the rule (presets, kind defaults, Full)       | `apps/editor/components/canvas/element-variant.test.ts`                       |
+| Rule                                                              | Test                                                                                   |
+| ----------------------------------------------------------------- | -------------------------------------------------------------------------------------- |
+| Quarter cap, presets, fallback, Full exempt, None 0, broken sides | `../packages/model-core/src/corner-radius.test.ts`                                     |
+| Shorter side at least 4x the preset: unchanged, every preset      | same                                                                                   |
+| SVG export and hit outline use the rule (small rounded square)    | `../packages/document-model/src/corner-radius-renderers.test.ts`, `svg-render.test.ts` |
+| Canvas variant uses the rule (presets, kind defaults, Full)       | `apps/editor/components/canvas/element-variant.test.ts`                                |
 
 ## Constants and configuration
 

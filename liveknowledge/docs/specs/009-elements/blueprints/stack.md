@@ -110,7 +110,7 @@ Menu tiles named "Row Stack", "Column Stack", "Grid Stack", "Align Start / Centr
 
 | Rule                              | Test file                                                  |
 | --------------------------------- | ---------------------------------------------------------- |
-| Children, layout per arrangement  | `packages/document/src/stack.test.ts`                      |
+| Children, layout per arrangement  | `../packages/document-model/src/stack.test.ts`             |
 | Settle (I1 to I3), nesting, carry | same                                                       |
 | Budget                            | `../packages/element-model/src/stack.perf.test.ts`         |
 | Menu section                      | `apps/editor/components/palette/StackMenuSection.test.tsx` |

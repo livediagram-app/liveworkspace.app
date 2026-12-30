@@ -9,8 +9,8 @@ Scope, by file:
 | --------------------------------------------------- | ----------------------------------------------------------------- |
 | `../packages/element-model/src/hierarchy.ts`        | The branch walk: `assignBranches`, `branchOfArrow`, `ROOT_BRANCH` |
 | `../packages/element-model/src/theme-graph.ts`      | The four wrappers and the per-element branch resolution           |
-| `packages/document/src/themes-data.ts`              | The five built-in multi-colour themes                             |
-| `packages/document/src/colors.ts`                   | `contrastRatio`, the WCAG contrast helper (D3)                    |
+| `../packages/document-model/src/themes-data.ts`     | The five built-in multi-colour themes                             |
+| `../packages/document-model/src/colors.ts`          | `contrastRatio`, the WCAG contrast helper (D3)                    |
 | `apps/editor/components/primitives/ThemeSwatch.tsx` | The card preview                                                  |
 
 ## Domain and naming
@@ -112,7 +112,7 @@ export function resetThemeElementsToTheme(elements: Element[], theme: ThemeDefin
 export function resetArrowsToTheme(elements: Element[], theme: ThemeDefinition): Element[];
 ```
 
-New, in `packages/document/src/colors.ts` (D3):
+New, in `../packages/document-model/src/colors.ts` (D3):
 
 ```ts
 // WCAG 2.2 contrast ratio of two #rrggbb colours, in [1, 21]; order-independent.
@@ -127,7 +127,7 @@ contrast test cannot pass on a malformed colour. `hexToRgb` itself also reads CS
 ## Data and persistence
 
 - **Static data.** The `palette` and `rootColor` of built-in themes live in
-  `packages/document/src/themes-data.ts` and ship in the bundle.
+  `../packages/document-model/src/themes-data.ts` and ship in the bundle.
 - **Never persisted.** The branch map is derived on every apply and never stored. An element stores
   only the resolved colours the wrapper wrote.
 
@@ -149,7 +149,7 @@ contrast test cannot pass on a malformed colour. `hexToRgb` itself also reads CS
 
 ## Security and trust
 
-- **No trust boundary.** Every palette is built in, in `packages/document/src/themes-data.ts`; nothing a caller
+- **No trust boundary.** Every palette is built in, in `../packages/document-model/src/themes-data.ts`; nothing a caller
   sends becomes a palette. Rendering reads at most one entry per element.
 
 ## Performance and limits

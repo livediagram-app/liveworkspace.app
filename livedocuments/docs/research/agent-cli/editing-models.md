@@ -50,7 +50,7 @@ What works well and should carry over:
 
 - Id-addressed, ordered, atomic (one `PUT`, so all or nothing).
 - Positions preserved; only touched elements are normalised (`normaliseElement`).
-- `update` is a shallow merge (`mergeElementUpdate` in `packages/document/src/element-normalise.ts`), close
+- `update` is a shallow merge (`mergeElementUpdate` in `../packages/document-model/src/element-normalise.ts`), close
   to JSON Merge Patch at the top level.
 - Off-vocabulary shape kinds are coerced; lanes are kept painting behind (`lanesToFront`).
 
@@ -61,7 +61,7 @@ Gaps an agent will hit, each verified in the code:
 | `update` on an unknown id              | `byId.set(op.elementId, mergeElementUpdate(byId.get(op.elementId), el))` with `prev` undefined                                   | Silently creates a partial element, then fails validation with a generic message |
 | `remove` on an unknown id              | `byId.delete` of a missing key                                                                                                   | Silent no-op: a hallucinated id "succeeds"                                       |
 | Removing a node leaves dangling arrows | `isValidTab` checks a pinned endpoint is a non-empty string with a valid anchor (`validate.ts:223`), not that the element exists | Broken arrows persist                                                            |
-| One generic error                      | `'The resulting elements are invalid. See the livedocuments://schema/elements resource.'`                                            | No op index, field or reason; the model guesses                                  |
+| One generic error                      | `'The resulting elements are invalid. See the livedocuments://schema/elements resource.'`                                        | No op index, field or reason; the model guesses                                  |
 | Absolute geometry only on `add`        | `add` takes a full element                                                                                                       | The model must compute `x/y/width/height` and anchors for every insertion        |
 | Shallow merge only                     | Nested fields (`from`, `to`, `entityFields`) replace wholesale; no way to unset a field                                          | Easy to drop an arrow's anchor or styling by sending a partial endpoint          |
 | No preconditions                       | Read-modify-write against D1, no revision check                                                                                  | A stale read silently overwrites newer work                                      |
@@ -70,7 +70,7 @@ Gaps an agent will hit, each verified in the code:
 
 ### 2.2 The realtime op model
 
-- `packages/document/src/element-ops.ts`: `ElementOp` is `add` (with z-index `at`), `update` (whole
+- `../packages/document-model/src/element-ops.ts`: `ElementOp` is `add` (with z-index `at`), `update` (whole
   element by id), `remove`, `reorder` (full id order). `diffToElementOps(before, after)` derives
   them; `applyElementOp` applies by id, and an op for a removed id is a safe no-op.
 - Element-level last-writer-wins in room order; different elements merge
@@ -229,8 +229,8 @@ Derived from the above, in the order they bite:
 Resource-verb, consistent with the rest of the CLI. Editing verbs only; read views belong to the
 reading angle and are referenced where editing depends on them.
 
-| Command                                                     | Purpose                                                                                    |
-| ----------------------------------------------------------- | ------------------------------------------------------------------------------------------ |
+| Command                                                         | Purpose                                                                                    |
+| --------------------------------------------------------------- | ------------------------------------------------------------------------------------------ |
 | `livedocuments edit <doc> [--tab T] [-f FILE \| -]`             | Apply a batch of ops (line form or JSON lines). The core verb                              |
 | `livedocuments edit … --dry-run [--png FILE]`                   | Print the plan (and render it) without writing                                             |
 | `livedocuments el set <doc> <sel> k=v…`                         | One-op sugar for `set`; every op has such a verb so `--help` teaches the vocabulary        |
@@ -646,8 +646,8 @@ When this becomes a spec, the deltas are:
 - Penpot MCP: <https://github.com/penpot/penpot-mcp>
 - VS Code `WorkspaceEdit`: <https://code.visualstudio.com/api/references/vscode-api#WorkspaceEdit>
 - Kubernetes declarative management, three-way merge: <https://kubernetes.io/docs/tasks/manage-kubernetes-objects/declarative-config/>
-- livedocuments: `apps/mcp/src/tools.ts`, `packages/document/src/element-normalise.ts`, `packages/agent-verbs/src/mcp/schema.ts`,
-  `packages/document/src/element-ops.ts`, `element-deltas.ts`, `collab-ledger.ts`, `validate.ts`,
+- livedocuments: `apps/mcp/src/tools.ts`, `../packages/document-model/src/element-normalise.ts`, `packages/agent-verbs/src/mcp/schema.ts`,
+  `../packages/document-model/src/element-ops.ts`, `element-deltas.ts`, `collab-ledger.ts`, `validate.ts`,
   `mermaid-serialise.ts`, `arrow-rebind.ts`, `anchor-choice.ts`, `graph-authoring.ts`,
   `apps/api/src/routes/document-subresource-routes.ts`, `apps/api/src/db/tabs.ts`,
   [API app](../../specs/015-api/api.md), [MCP server](../../specs/015-api/mcp-server.md),

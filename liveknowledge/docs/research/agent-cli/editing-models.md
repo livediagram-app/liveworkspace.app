@@ -50,7 +50,7 @@ What works well and should carry over:
 
 - Id-addressed, ordered, atomic (one `PUT`, so all or nothing).
 - Positions preserved; only touched elements are normalised (`normaliseElement`).
-- `update` is a shallow merge (`mergeElementUpdate` in `packages/document/src/element-normalise.ts`), close
+- `update` is a shallow merge (`mergeElementUpdate` in `../packages/document-model/src/element-normalise.ts`), close
   to JSON Merge Patch at the top level.
 - Off-vocabulary shape kinds are coerced; lanes are kept painting behind (`lanesToFront`).
 
@@ -70,7 +70,7 @@ Gaps an agent will hit, each verified in the code:
 
 ### 2.2 The realtime op model
 
-- `packages/document/src/element-ops.ts`: `ElementOp` is `add` (with z-index `at`), `update` (whole
+- `../packages/document-model/src/element-ops.ts`: `ElementOp` is `add` (with z-index `at`), `update` (whole
   element by id), `remove`, `reorder` (full id order). `diffToElementOps(before, after)` derives
   them; `applyElementOp` applies by id, and an op for a removed id is a safe no-op.
 - Element-level last-writer-wins in room order; different elements merge
@@ -646,8 +646,8 @@ When this becomes a spec, the deltas are:
 - Penpot MCP: <https://github.com/penpot/penpot-mcp>
 - VS Code `WorkspaceEdit`: <https://code.visualstudio.com/api/references/vscode-api#WorkspaceEdit>
 - Kubernetes declarative management, three-way merge: <https://kubernetes.io/docs/tasks/manage-kubernetes-objects/declarative-config/>
-- liveknowledge: `apps/mcp/src/tools.ts`, `packages/document/src/element-normalise.ts`, `packages/agent-verbs/src/mcp/schema.ts`,
-  `packages/document/src/element-ops.ts`, `element-deltas.ts`, `collab-ledger.ts`, `validate.ts`,
+- liveknowledge: `apps/mcp/src/tools.ts`, `../packages/document-model/src/element-normalise.ts`, `packages/agent-verbs/src/mcp/schema.ts`,
+  `../packages/document-model/src/element-ops.ts`, `element-deltas.ts`, `collab-ledger.ts`, `validate.ts`,
   `mermaid-serialise.ts`, `arrow-rebind.ts`, `anchor-choice.ts`, `graph-authoring.ts`,
   `apps/api/src/routes/document-subresource-routes.ts`, `apps/api/src/db/tabs.ts`,
   [API app](../../specs/015-api/api.md), [MCP server](../../specs/015-api/mcp-server.md),

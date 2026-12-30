@@ -6,17 +6,22 @@
 //
 // All of these are account-only: a guest has no address and no sign-up.
 
-import { accountEmails, recordSighting } from '@liveworkspace/auth-client';
+import { accountEmails, recordSighting, type Sighting } from '@liveworkspace/auth-client';
 import type { Env } from '../types';
 import { accountsClient, isAccountOwner } from './client';
 
-// Records that livedesign has seen this account. True only the first time, which counts as a sign-up.
+// Records that livedesign has seen this account. `first` only the first time, which counts
+// as a sign-up, with how they signed in when `sessionId` is given (@liveworkspace/auth-client recordSighting).
 // Null when there is no accounts Worker, or it couldn't be reached (logged): the caller counts nothing.
-export async function recordAccountSighting(env: Env, userId: string): Promise<boolean | null> {
+export async function recordAccountSighting(
+  env: Env,
+  userId: string,
+  sessionId?: string | null,
+): Promise<Sighting | null> {
   const client = accountsClient(env);
   if (!client || !isAccountOwner(userId)) return null;
   try {
-    return await recordSighting(client, userId);
+    return await recordSighting(client, { userId, sessionId });
   } catch (err) {
     console.warn('[accounts] sighting_failed', err instanceof Error ? err.message : 'unknown');
     return null;

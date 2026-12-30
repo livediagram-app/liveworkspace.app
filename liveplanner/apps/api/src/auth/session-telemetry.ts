@@ -14,10 +14,11 @@
 // liveplanner sign-up. The sighting is recorded whether or not telemetry is on, so
 // the accounts Worker knows every app an account has used.
 
+import type { SignInMethodToken } from '@liveworkspace/auth-client/sign-in-methods';
 import { signupChannelFromCookies } from '@liveworkspace/attribution';
 import type { Env } from '../types';
 import { recordOwnerSighting } from '../person/account-app';
-import { reportServerEvent, reportServerEvents, telemetryEnabled } from '../server-telemetry';
+import { reportServerEvents, telemetryEnabled } from '../server-telemetry';
 
 type AuthSighting = 'SignedUp' | 'SignedIn' | null;
 
@@ -27,24 +28,33 @@ export async function reportSignIn(
   env: Env,
   userId: string,
   request?: Request,
+  sessionId?: string | null,
 ): Promise<AuthSighting> {
-  const first = await recordOwnerSighting(env, userId);
-  if (first === null || !telemetryEnabled(env)) return null;
+  const counting = telemetryEnabled(env);
+  const sighting = await recordOwnerSighting(env, userId, counting ? sessionId : null);
+  if (!sighting || !counting) return null;
   // Never throws: a telemetry service that can't be reached counts nothing.
-  const action = first ? 'SignedUp' : 'SignedIn';
-  await reportSession(env, action, request);
+  const action = sighting.first ? 'SignedUp' : 'SignedIn';
+  await reportSession(env, action, sighting.method, request);
   return action;
 }
 
 // A sign-up goes with the channel of this browser's first touch on the app, in the same batch, so the channels add
 // up to the sign-ups (liveworkspace/docs/specs/008-telemetry/telemetry.md "Where sign-ups come from"). Only the
-// channel token leaves: never the cookie's source, campaign or referrer.
+// channel token leaves: never the cookie's source, campaign or referrer. Each also goes with how the person signed
+// in, a token of the shared list, so the methods add up too ("How people sign in" there).
 async function reportSession(
   env: Env,
   action: 'SignedUp' | 'SignedIn',
+  method: SignInMethodToken,
   request: Request | undefined,
 ): Promise<void> {
-  if (action === 'SignedIn') return reportServerEvent(env, 'Session', 'SignedIn');
+  if (action === 'SignedIn') {
+    return reportServerEvents(env, [
+      { category: 'Session', action: 'SignedIn', type: null },
+      { category: 'Session', action: 'SignedInWith', type: method },
+    ]);
+  }
   return reportServerEvents(env, [
     { category: 'Session', action: 'SignedUp', type: null },
     {
@@ -52,5 +62,6 @@ async function reportSession(
       action: 'Attributed',
       type: signupChannelFromCookies(request?.headers.get('Cookie')),
     },
+    { category: 'Session', action: 'SignedUpWith', type: method },
   ]);
 }

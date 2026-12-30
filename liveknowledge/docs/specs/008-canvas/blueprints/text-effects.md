@@ -10,9 +10,9 @@ Scope, by file:
 | ----------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------- |
 | `packages/model-core/src/rich-text.ts` (shared)                         | `TextRun.highlight`, `TextRun.gradient`, `RunPatch`, `ATTR_KEYS`                                                       |
 | `packages/element-model/src/text-effects.ts` (shared)                   | `TEXT_GRADIENTS`, `TextGradientId`, `textGradientOf`, `isHighlightColour`, `highlightBandCss`, band geometry constants |
-| `liveknowledge/packages/document/src/shadow.ts`                         | `supportsShadow` takes `text`; `shadowTextCss`                                                                         |
+| `packages/document-model/src/shadow.ts`                                 | `supportsShadow` takes `text`; `shadowTextCss`                                                                         |
 | `liveknowledge/packages/document/src/element-types.ts`                  | `TextElement.shadow`                                                                                                   |
-| `liveknowledge/packages/document/src/svg-render-describe.ts`            | `ExportRun.highlight` / `.gradient` resolved from runs                                                                 |
+| `packages/document-model/src/svg-render-describe.ts`                    | `ExportRun.highlight` / `.gradient` resolved from runs                                                                 |
 | `packages/element-model/src/svg-render-labels.ts` (shared)              | Band rects and gradient defs in `svgRichWrappedLabel`; `wrapExportRuns` keeps fragments apart by effect                |
 | `packages/element-model/src/svg-render-text-effects.ts` (shared)        | `svgLineEffects`, `highlightBandRect`, `sameEffects`, `exportRunEffects`, `hasTextEffects`                             |
 | `apps/editor/components/canvas/label-style.ts`                          | `effectiveRunStyle` paints both effects                                                                                |

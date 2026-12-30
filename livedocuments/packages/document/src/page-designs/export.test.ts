@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { Tab } from '../index';
 import { layOutPages, pagesOf, type Page } from '../page';
-import { pageExportFrame } from '../page-frame';
+import { pageExportFrame } from '@liveworkspace/document-model/page-frame';
 import { renderPageToSvg } from '../svg-render-pages';
 import { pageDesignExportSvg, pageWearsDesign } from './export';
 

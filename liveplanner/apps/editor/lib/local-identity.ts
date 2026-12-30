@@ -20,6 +20,7 @@ import {
   readLocalStorageSafe,
   writeLocalStorageSafe,
 } from '@liveworkspace/workbench/lib/local-storage-safe';
+import { visitorKind } from '@liveworkspace/telemetry-client';
 import { readGuestToken } from './guest-token';
 import { GUEST_TOKEN_STORAGE_KEY } from './guest-token-key';
 import { track } from './telemetry';
@@ -94,6 +95,8 @@ export function reportParticipantCreated(): void {
   if (participantCreatedReported) return;
   participantCreatedReported = true;
   track('Participant', 'Created');
+  // Likely a person or a bot, by the shared check: an estimate, and only that word is sent.
+  track('Participant', 'Judged', visitorKind());
 }
 
 // Read the existing project-write key, or mint + persist a fresh one

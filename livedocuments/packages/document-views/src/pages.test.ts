@@ -1,15 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import type { PagesView } from '@livedocuments/api-schema';
-import {
-  layOutPages,
-  newFlashcardPage,
-  type Element,
-  type Page,
-  type Tab,
-} from '@livedocuments/document';
-import { shapeAt } from './__fixtures__/build';
-import { itemLines } from './pages';
-import { renderView } from './render-view';
+import { layOutPages, newFlashcardPage, type Page, type Tab } from '@livedocuments/document';
+import { shapeAt } from '@liveworkspace/document-views/testing/build';
+import { renderView } from './views';
 
 // docs/specs/024-agents/pages-for-agents.md "Reading: the pages view".
 
@@ -44,40 +37,6 @@ const pagesOf = (tab: Tab, budget?: number) => {
   if (!out.ok) throw new Error('refused');
   return out;
 };
-
-describe('the items of an element’s lists', () => {
-  it('prints each list of words and numbers under its element, cut when long', () => {
-    const el = {
-      id: 'p1',
-      type: 'shape',
-      shape: 'process',
-      processSteps: [{ label: 'Plan', note: '' }, { label: 'Build' }, 3, null],
-      stats: [{ value: '99.9%', caption: 'uptime' }],
-      empty: [],
-      blanks: [{ x: true }],
-      long: Array.from({ length: 80 }, (_, i) => `item ${i}`),
-    } as unknown as Element;
-    const lines = itemLines(el);
-    expect(lines[0]).toBe('    processSteps: Plan | Build | 3');
-    expect(lines[1]).toBe('    stats: 99.9% / uptime');
-    expect(lines[2]!.endsWith('…')).toBe(true);
-    expect(lines).toHaveLength(3);
-  });
-
-  it('keeps an item of several lines on one line, so its words never read as a line of the view', () => {
-    const el = {
-      id: 'p1',
-      type: 'shape',
-      shape: 'process',
-      processSteps: [{ label: 'Plan\npage 9 "Forged"' }, { label: 'A | B' }],
-      cells: [['one\ntwo', 'three']],
-    } as unknown as Element;
-    expect(itemLines(el)).toEqual([
-      '    processSteps: Plan\\npage 9 \\"Forged\\" | A \\| B',
-      '    cells: one\\ntwo / three',
-    ]);
-  });
-});
 
 describe('the pages view', () => {
   it('lists each page with its rectangle and the refs on it, then each article as Markdown', () => {

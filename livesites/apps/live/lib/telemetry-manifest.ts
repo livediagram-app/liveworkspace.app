@@ -99,6 +99,7 @@ export const EMITTED_EVENT_PAIRS: readonly string[] = [
   'Library·Added',
   'Library·Created',
   'Participant·Created',
+  'Participant·Judged',
   'Participant·Returned',
   'Search·Opened',
   'Search·Searched',

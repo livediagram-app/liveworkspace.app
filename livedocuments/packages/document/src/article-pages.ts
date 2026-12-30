@@ -2,7 +2,7 @@
 // docs/specs/007-editor/pages-mode.md "Page actions"): the row read as units (an
 // infographic page, or a whole article), and the pure tab edits that act on a whole article:
 // add, duplicate, remove, move, and grow or shrink to the pages its writing reaches.
-import { isBrandLogo } from './brand-logo';
+import { isBrandLogo } from '@liveworkspace/document-model/brand-logo';
 import { cutText } from '@liveworkspace/model-core/text-cut';
 import { fnv1aString } from '@liveworkspace/model-core/string-hash';
 import {
@@ -14,7 +14,7 @@ import {
   type ArticleBlock,
   type ArticleFlow,
 } from '@liveworkspace/article/article-flow';
-import { duplicateElements } from './duplicate';
+import { duplicateElements } from '@liveworkspace/document-model/duplicate';
 import {
   pagesOf,
   layOutPages,

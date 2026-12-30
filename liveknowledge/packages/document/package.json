@@ -8,12 +8,13 @@
   "types": "./src/index.ts",
   "exports": {
     ".": "./src/index.ts",
-    "./map-geometry": "./src/map-geometry.generated.ts",
+    "./map-geometry": "./src/map-geometry.ts",
     "./automations": "./src/automations/index.ts"
   },
   "dependencies": {
     "@liveworkspace/article": "workspace:*",
     "@liveworkspace/automations": "workspace:^",
+    "@liveworkspace/document-model": "workspace:*",
     "@liveworkspace/element-model": "workspace:*",
     "@liveworkspace/icons": "workspace:*",
     "@liveworkspace/model-core": "workspace:*",
@@ -25,8 +26,7 @@
     "stroke-points": "node --import ../../../scripts/ts-source-hooks.mjs scripts/expand-stroke-points.ts",
     "test:coverage": "vitest run --coverage && vitest-budgets",
     "typecheck": "tsc --noEmit",
-    "clean": "rm -rf node_modules .turbo coverage",
-    "world-map": "node scripts/build-world-map.mjs"
+    "clean": "rm -rf node_modules .turbo coverage"
   },
   "devDependencies": {
     "@liveworkspace/oxlint-config": "workspace:*",
