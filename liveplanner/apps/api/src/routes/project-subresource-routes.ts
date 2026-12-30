@@ -33,6 +33,7 @@ import { handleGithubRoutes } from './github-routes';
 import { handleCalendarFeedRoutes } from './calendar-feed-routes';
 import { handleEmailIntakeRoutes } from './email-intake-routes';
 import { handleCardTargets } from './card-targets-route';
+import { handleSiteSheetRoutes } from './site-sheet-routes';
 import { handleRoadmapRoutes } from './roadmap-routes';
 import {
   COMMUNITY_CONTENT,
@@ -281,6 +282,9 @@ export async function handleProjectSubresources(ctx: PlanRouteContext): Promise<
   // The card types and columns another app may make cards in (a livesites Contact form's).
   const cardTargets = await handleCardTargets(ctx);
   if (cardTargets) return cardTargets;
+  // A Sheet's headings and rows for a public website's section (a livesites Cards section's).
+  const siteSheets = await handleSiteSheetRoutes(ctx);
+  if (siteSheets) return siteSheets;
 
   // /api/projects/<id>/tabs/<tabId>/link — share a tab from another of the caller's plans into this one.
   const linked = await handleTabLink(ctx);

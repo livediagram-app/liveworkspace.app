@@ -6,7 +6,7 @@
 // author: every answer is redacted for the caller, and the room hears none (docs/specs/026-plan/items.md
 // "Comments").
 
-import type { ItemResponse, ItemsResponse } from '@liveplanner/api-schema';
+import type { ItemFieldsResponse, ItemResponse, ItemsResponse } from '@liveplanner/api-schema';
 import { withoutLegacyThread } from '@liveplanner/project';
 import {
   ITEM_WRITE_RETRIES,
@@ -35,6 +35,7 @@ import {
   getItemsRev,
   listItemPlaces,
   listItems,
+  listItemsAfter,
   planFullFor,
   readItem,
   updateItemAtRev,
@@ -107,6 +108,7 @@ export {
 async function list(ctx: PlanRouteContext, projectId: string): Promise<Response> {
   const caller = await itemCaller(ctx, projectId, 'read', COMMUNITY_CONTENT);
   if (caller instanceof Response) return caller;
+  if (ctx.url.searchParams.has('fields')) return listFields(ctx, caller);
   const [items, rev] = await Promise.all([
     caller.items ?? listItems(ctx.env, projectId),
     getItemsRev(ctx.env, projectId),
@@ -123,6 +125,42 @@ async function list(ctx: PlanRouteContext, projectId: string): Promise<Response>
   }
   return json(body);
 }
+
+// A page of the cards holding only the fields asked for (docs/specs/015-api/api.md "Sheet rows for a site"): what a
+// public website's section reads, so nothing else about a card leaves the plan.
+async function listFields(ctx: PlanRouteContext, caller: ItemReader): Promise<Response> {
+  const q = ctx.url.searchParams;
+  const fields = [...new Set((q.get('fields') ?? '').split(',').filter(Boolean))];
+  const limit = Number(q.get('limit') ?? ITEM_PAGE_MAX);
+  if (!fields.length || fields.length > ITEM_FIELDS_MAX) return badPage();
+  if (!Number.isInteger(limit) || limit < 1 || limit > ITEM_PAGE_MAX) return badPage();
+  const after = q.get('after') ?? '';
+  let page: Item[];
+  if (caller.scope) {
+    const shown = (caller.items ?? []).filter((i) => caller.scope!.has(i.id) && i.id > after);
+    page = shown.sort((a, b) => (a.id < b.id ? -1 : 1)).slice(0, limit);
+  } else page = await listItemsAfter(ctx.env, caller.projectId, after, limit);
+  const body: ItemFieldsResponse = {
+    items: forCaller(caller, page)
+      .filter((i) => i.fields['archived'] !== true)
+      .map((i) => ({
+        id: i.id,
+        type: i.type,
+        rank: i.rank,
+        createdAt: i.createdAt,
+        updatedAt: i.updatedAt,
+        fields: Object.fromEntries(
+          fields.filter((f) => Object.hasOwn(i.fields, f)).map((f) => [f, i.fields[f]]),
+        ),
+      })),
+    ...(page.length === limit ? { next: page.at(-1)!.id } : {}),
+  };
+  return json(body, { headers: { 'Cache-Control': 'no-store' } });
+}
+
+const ITEM_PAGE_MAX = 500;
+const ITEM_FIELDS_MAX = 40;
+const badPage = () => json({ error: 'invalid' }, { status: 400 });
 
 // Each card's Calculated field values (docs/specs/026-plan/item-types.md "Calculated fields"), only when asked and
 // only when a type has one: the boards are read for their done columns as GET /plan reads them, a tab-scoped

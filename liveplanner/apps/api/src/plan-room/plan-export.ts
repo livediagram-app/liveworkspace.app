@@ -100,7 +100,7 @@ function boardTable(tab: StoredTab, reads: PlanReads): ExportTable | null {
 }
 
 // The Sheets a tab's Sheet elements draw, in canvas order (a copy not yet made draws none of its own).
-const sheetIdsOf = (elements: readonly Element[]): string[] =>
+export const sheetIdsOf = (elements: readonly Element[]): string[] =>
   elements.flatMap((el) =>
     el.type === 'shape' && el.shape === 'plan-sheet' && el.planSheet?.sheetId
       ? [el.planSheet.sheetId]
@@ -150,8 +150,19 @@ export async function sheetWorkbook(
   if (!meta) return null;
   const head = await readSheetHead(env, planId, sheetId);
   if (!head) return 'no_sheet';
-  const sheets = (await listSheets(env, planId, { tabId: head.tabId })).map(sheetFromJson);
-  const sheet = sheets.find((s) => s.id === sheetId)!;
+  const { wb, sheets } = await tabWorkbook(env, planId, itemTypes, head.tabId, scope);
+  return { wb, sheet: sheets.find((s) => s.id === sheetId)! };
+}
+
+// One tab's Sheets, worked out together, with the plan's cards when a formula reads them (`scope` as above).
+export async function tabWorkbook(
+  env: PlanEnv,
+  planId: string,
+  itemTypes: Awaited<ReturnType<typeof readPlanHead>>['itemTypes'],
+  tabId: string,
+  scope: string | null,
+): Promise<{ wb: Workbook; sheets: Sheet[] }> {
+  const sheets = (await listSheets(env, planId, { tabId })).map(sheetFromJson);
   const wb = new Workbook({ sheets, locale: EXPORT_LOCALE });
   if (wb.usesCards()) {
     const tabs = await readTabs(env, planId);
@@ -159,7 +170,7 @@ export async function sheetWorkbook(
     const items = scope === null ? [...r.items.values()] : shownOn(tabs, scope, r.items.values());
     wb.setCards(cardSourceOf(items, r.types, { statusNames: r.statusNames, isDone: r.isDone }));
   }
-  return { wb, sheet };
+  return { wb, sheets };
 }
 
 // The cards one tab shows (none for a tab the plan no longer has).
