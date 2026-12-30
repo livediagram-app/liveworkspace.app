@@ -26,7 +26,7 @@ function setup(initial: Props, failing: readonly string[] = []) {
           props = { ...props, activeId: id };
           view.rerender(props);
         },
-        documentId: 'doc',
+        itemId: 'doc',
         hydrated: true,
         loadedTabIds: new Set(['a']),
         loadTabs,

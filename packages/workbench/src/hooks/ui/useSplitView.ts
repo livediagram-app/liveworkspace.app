@@ -54,7 +54,7 @@ export function useSplitView({
   tabs,
   activeId,
   selectTab,
-  documentId,
+  itemId,
   hydrated,
   loadedTabIds,
   loadTabs,
@@ -63,7 +63,7 @@ export function useSplitView({
   tabs: readonly { id: string }[];
   activeId: string;
   selectTab: (tabId: string) => void;
-  documentId: string | null;
+  itemId: string | null;
   // The document's tabs are the real ones (not the pre-load placeholder), so a stored split can be
   // matched against them.
   hydrated: boolean;
@@ -111,9 +111,9 @@ export function useSplitView({
 
   // Restore the design's split on arrival, once its tabs are known.
   const [restoredFor, setRestoredFor] = useState<string | null>(null);
-  if (hydrated && documentId && restoredFor !== documentId && tabIds.length > 0) {
-    setRestoredFor(documentId);
-    const restored = restoredPair(readStoredPair(documentId), activeId, tabIds);
+  if (hydrated && itemId && restoredFor !== itemId && tabIds.length > 0) {
+    setRestoredFor(itemId);
+    const restored = restoredPair(readStoredPair(itemId), activeId, tabIds);
     if (restored) {
       current = { pair: restored, seenActive: activeId };
       setState(current);
@@ -124,9 +124,9 @@ export function useSplitView({
   const leftId = pair?.leftId ?? null;
   const rightId = pair?.rightId ?? null;
   useEffect(() => {
-    if (documentId && restoredFor === documentId)
-      writeStoredPair(documentId, leftId && rightId ? { leftId, rightId } : null);
-  }, [documentId, restoredFor, leftId, rightId]);
+    if (itemId && restoredFor === itemId)
+      writeStoredPair(itemId, leftId && rightId ? { leftId, rightId } : null);
+  }, [itemId, restoredFor, leftId, rightId]);
 
   // The pane not holding the editor draws its tab: fetch a never-opened tab's content for it.
   const staticId = pair ? (pair.leftId === activeId ? pair.rightId : pair.leftId) : null;

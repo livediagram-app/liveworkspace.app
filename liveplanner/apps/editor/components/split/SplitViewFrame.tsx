@@ -89,7 +89,7 @@ export function SplitViewFrame({
     tabs,
     activeId,
     selectTab,
-    documentId: projectId,
+    itemId: projectId,
     hydrated,
     loadedTabIds,
     loadTabs: loadAllTabs,
