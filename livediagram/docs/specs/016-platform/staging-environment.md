@@ -144,7 +144,7 @@ Cloudflare Email Service it reports `emailEnabled: true` on staging as on produc
 | **Sign-in**: ON   | Staging is its **own OAuth client** of the liveworkspace accounts Worker (its own `ACCOUNTS_CLIENT_ID` / `ACCOUNTS_CLIENT_SECRET`) with its **own resource** (`API_RESOURCE`), so its access tokens carry an audience production's api refuses: a staging session cannot reach production data. The client's registered redirect URI is `https://staging.livediagram.app/api/auth/callback`.                                                                             |
 | **Telemetry**: ON | Events land in liveworkspace's staging telemetry service, so the **public** `/telemetry` dashboard on production is unaffected; staging's dashboard shows staging's own traffic, which is how you verify a new event actually lands.                                                                                                                                                                                                                                     |
 | **Email**: ON     | Cloudflare Email Service, through the `[[env.staging.send_email]]` binding `EMAIL` ([Email](../../../../liveworkspace/docs/specs/003-accounts/email.md)), restated because bindings don't inherit. No key. `APP_BASE_URL` and `EMAIL_FROM` are set, so every link points back at staging. Staging sends the same notification emails as production, from the same sender, so it mails **real people** (see the warning below). To turn it off, drop the staging binding. |
-| **AI models**: ON | Keyed by hand, as production is: `wrangler secret put GOOGLE_AI_STUDIO_API_KEY --env staging`, which turns on the server reader for the event-storming photo import ([Note reader](../021-event-storming/note-reader.md)). `AI_ALLOWED_ORIGINS` restricts the endpoint to the staging origin. It spends real money per request; `GET /api/capabilities` reports whether it is on.                                                                                        |
+| **AI models**: ON | Workers AI through the `[env.staging.ai]` binding, restated because bindings don't inherit, with no key: every built-in AI feature, the event-storming photo reader included ([Note reader](../021-event-storming/note-reader.md)). `AI_ALLOWED_ORIGINS` restricts the photo reader to the staging origin. It spends real money per request; `GET /api/capabilities` reports whether it is on.                                                                           |
 
 > **Email warning.** Staging sends the same notification emails as production (comments,
 > mentions, assigned actions, first-share and milestone notes). With the `EMAIL` binding in
@@ -162,8 +162,7 @@ own resource, the access-token audience), `ACCOUNTS_CLIENT_ID` and
 and `LIVEDIAGRAM_TELEMETRY_KEY` on staging's one MCP Worker, the same value on both and on the staging telemetry service, or
 server-side counts silently go missing,
 [Telemetry + public transparency dashboard](../017-telemetry/telemetry.md)), and
-`COMMUNITY_KEY`, `MEDIA_KEY`, `DRIVE_KEY` and the model key (`GOOGLE_AI_STUDIO_API_KEY`)
-for staging liveworkspace's services and the note reader.
+`COMMUNITY_KEY`, `MEDIA_KEY` and `DRIVE_KEY` for staging liveworkspace's services.
 
 A deploy writes no secret, so they survive every deploy
 ([Secrets policy](../002-project-scope/secrets-policy.md)). The one CI credential,
@@ -204,8 +203,7 @@ tiers bootstrap them in the right order: the api first, then the sites, then the
 ([Deployment](deployment.md) "Deploy").
 
 **Secrets** are set by `corepack pnpm keys install --env staging` (the list under [Secrets](#secrets)):
-it generates the service keys and asks once for the third-party ones, such as `GOOGLE_AI_STUDIO_API_KEY` for the note
-reader.
+it generates the service keys and asks once for any third-party ones.
 
 **Hostnames**: only the router gets one, `staging.livediagram.app` → `livediagram-router-staging`, declared as a custom domain in its `[env.staging]` block and attached by
 the deploy ([Deployment](deployment.md#custom-domain)).

@@ -413,7 +413,7 @@ no cookies, runs no analytics and loads no third-party fonts, that its forms are
 keeps (90 days, a network hash, never the address). That wording is the owner's to review before launch. Where the code breaks a promise the page makes, the page keeps the
 promise and the break is a bug card, never a softer sentence. The operator's legal name, address and ICO
 registration, the refund and cancellation terms, and the vendor settings the policy relies on (AI Gateway logging,
-the Gemini key's paid tier, the providers' transfer terms) are the owner's to confirm, never guessed here. Pro stays
+the providers' transfer terms) are the owner's to confirm, never guessed here. Pro stays
 out of both pages while it is off: the terms' availability sentence and Paid Plans, and the privacy policy's Stripe
 line and Paying for Pro, read `proOn()`. The products' landing-page privacy promises are one shared builder,
 `@liveworkspace/marketing-site/components/privacy/privacy-promises`, so a promise changes in every product together; each

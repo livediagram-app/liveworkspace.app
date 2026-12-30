@@ -175,19 +175,11 @@ node ../liveworkspace/apps/cli/dist/livediagram.mjs document ls
 CLI keeps its files under `$XDG_CONFIG_HOME/liveworkspace`, shared by every app, and
 `$XDG_CACHE_HOME/liveworkspace/livediagram` (`~/.config` and `~/.cache` by default); point both at a scratch directory to keep a test run apart from your own sign-in.
 
-## Enabling the photo reader locally (optional)
+## The photo reader locally
 
-The event-storming photo import reads the handwriting on each sticky in the browser unless the api worker has a model key, in which case a hosted model reads it instead, markedly better ([Note reader](../specs/021-event-storming/note-reader.md)). To turn the server reader on locally:
+The event-storming photo import reads the handwriting on each sticky with built-in AI, the api worker's `AI` binding, or your own AI key ([Note reader](../specs/021-event-storming/note-reader.md)). There is no key to set. The binding is in `apps/api/wrangler.toml` with no `remote`, so `wrangler dev` needs no login, and a built-in read made locally fails with "The photo reader could not finish". To read for real, save a key of your own in Settings › AI, or run a copy of the config whose `[ai]` has `remote = true` (it needs `wrangler login` and spends the account's Workers AI). To read on the device instead, see [Trying the photo import without AI](#trying-the-photo-import-without-ai).
 
-```sh
-# apps/api/.dev.vars (gitignored).
-GOOGLE_AI_STUDIO_API_KEY=...   # the reader defaults to gemini-2.5-flash-lite
-# AI_API_KEY=...               # or any other OpenAI-compatible provider, used only when
-# AI_BASE_URL=http://127.0.0.1:8080/v1  # the Google key is not set; needs both of these
-# AI_VISION_MODEL=...          # the reader's model; required for AI_API_KEY, optional on Google
-```
-
-Restart `corepack pnpm dev:diagram`. `GET /api/capabilities` will start reporting `{ aiEnabled: true }` and the photo import sends its crops to the server reader. The two spend-DoS knobs `AI_ALLOWED_ORIGINS` and `AI_REQUIRE_SIGN_IN` are hosted-only; leave them unset locally so the guest path keeps working. Production declares `AI_ALLOWED_ORIGINS` in `apps/api/wrangler.toml` `[vars]`, which `wrangler dev` also reads, so the api's `dev` script (and the e2e stack) blank it with `--var AI_ALLOWED_ORIGINS:`; without that, every reader request from a localhost editor answers 403 `origin_not_allowed`. See `apps/api/.env.example` for the full set of vars the worker reads.
+The two spend-DoS knobs `AI_ALLOWED_ORIGINS` and `AI_REQUIRE_SIGN_IN` are hosted-only; leave them unset locally so the guest path keeps working. Production declares `AI_ALLOWED_ORIGINS` in `apps/api/wrangler.toml` `[vars]`, which `wrangler dev` also reads, so the api's `dev` script (and the e2e stack) blank it with `--var AI_ALLOWED_ORIGINS:`; without that, every reader request from a localhost editor answers 403 `origin_not_allowed`. See `apps/api/.env.example` for the full set of vars the worker reads.
 
 ## Running tests
 
@@ -208,10 +200,10 @@ run it from `liveworkspace/apps/drive` as that page says. The router sends `/api
 `apps/router/wrangler.toml`), and the api needs only `DRIVE_KEY` in `apps/api/.dev.vars` for the service's export and
 import doors.
 
-## Trying the photo import without an AI key
+## Trying the photo import without AI
 
 The e2e stack (`scripts/e2e-stack.mjs`) can serve the built editor a second
-time, beside a running stack, as a deployment WITHOUT an AI key runs it, so
+time, beside a running stack, as a deployment WITHOUT built-in AI runs it, so
 the photo import reads the handwriting with the in-browser model (and shows
 its download the first time):
 

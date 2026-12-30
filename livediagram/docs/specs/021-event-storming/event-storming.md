@@ -580,8 +580,8 @@ paper above the notes lanes too low).
   lanes would move whenever that note changed, was dragged, deleted, re-kinded, imported over, pasted, undone, moved
   by a peer or hidden with its layer.
 - **A failed read still lands the layout.** When the DETECTOR succeeded in the browser but the READ failed (quota,
-  a spike, the model gone), the notes land blank, the toast names the specific reason, and the bar says WHY (“the
-  model key has used up its quota”, “the model is busy right now”, …) followed by “type the words in yourself”,
+  a spike, the model gone), the notes land blank, the toast names the specific reason, and the bar says WHY (“AI is
+  resting for today”, “the model is busy right now”, …) followed by “type the words in yourself”,
   because a generic “could not finish” tells the author nothing about whether retrying will help. A detection
   failure lands nothing.
 - **Lanes are not a mode.** There is no switch, command-palette verb, canvas-menu verb, telemetry or stored field
@@ -824,10 +824,9 @@ low-threshold capture surface can least afford.
   the model and discards them. Whoever is standing in front of the wall, and
   whatever else is in the room, stays in the browser.
 - **Detection needs no key ([Note reader](note-reader.md)).** The stickies are found in the browser, always. Only
-  the handwriting reading may use a server model, and only when the deployment has a model key
-  (`GOOGLE_AI_STUDIO_API_KEY` or the generic `AI_API_KEY`, [Note reader](note-reader.md), "Whose model? The key
-  says."): any OpenAI-compatible endpoint, which is Gemini on the hosted site and can be a local llama.cpp on a
-  laptop. Without one, the editor reads the crops in the browser.
+  the handwriting reading uses a server model: built-in AI, or the team's or person's own key
+  ([Note reader](note-reader.md#which-ai-reads-the-notes)). Where the deployment has no built-in AI, or the account
+  has No AI on, the editor reads the crops in the browser.
 
 - **Placement composes the lanes and insertion.** New notes land on the lanes, through the same placement the
   board uses everywhere.
@@ -1110,8 +1109,8 @@ Decisions from the operator:
   photo's edge draws up to the edge.
 - **The reader is PLUGGABLE, and the import needs no key either way.** Two
   readers behind one interface (`apps/editor/lib/reading/`), chosen by what the
-  deployment HAS rather than by what the author asks for: a model configured on
-  the api reads the crops (`POST /api/ai/read-notes`), and when there is none an
+  deployment HAS rather than by what the author asks for: built-in AI or an own
+  key reads the crops through the api (`POST /api/ai/read-notes`), and when there is neither an
   in-browser model reads them (`browser-reader.ts`, SmolVLM-256M through
   transformers.js, ~180 MB fetched once and cached, WebGPU where the driver
   allows it and WASM everywhere else). Detection is in-browser in both cases,
@@ -1325,24 +1324,23 @@ Decisions from the operator:
   every batch failed is a failure.
 
 - **With Pro on, a charged read asks first.** Once the stickies are found, a read that would spend AI credits
-  (signed in, a server reader, a diagram that is not a guest's) shows a choice on the photo before anything is
+  (signed in, a server reader, no key of the person's or team's, a diagram that is not a guest's) shows a choice on the photo before anything is
   sent: **Read 30 Notes with AI** with "Uses 2 AI credits" (one credit for every 24 notes) and what is left, or
   **Read on This Device** for nothing. Too few credits left disables the AI choice and says why; none left shows the
   used notice with its offer. Nothing is read until one is picked. An uncharged read starts at once, as before
   ([Note reader](note-reader.md#what-the-editor-shows)).
 
 - **When the free budget is spent, this device reads instead.** A server
-  reader that refuses for quota (`ai_quota`, a 429: the provider's key is out
-  of quota, or the deployment's [daily cap](note-reader.md#security) is
-  reached), for every batch or for some, hands the notes it did not read to
+  reader that refuses for quota (`ai_quota`, a 429: the deployment's
+  [daily cap](note-reader.md#security) is reached), for every batch or for some, hands the notes it did not read to
   the in-browser reader, automatically, and the review says so: "AI is resting
   for today. Reading on this device instead." Whose budget it was (the
-  deployment's key, its daily cap, or the author's free share) is
+  deployment's daily cap, or the diagram's share of its owner's credits) is
   deliberately not said. The
   words the server did read stay; only the unread crops are read here, and the
   progress bar carries on from where the server stopped. If the in-browser
   reader cannot start either, that is told the way it always is ("The reading
-  model couldn't start in this browser"). A keyless deployment never sees the
+  model couldn't start in this browser"). A deployment without built-in AI never sees the
   budget note: it has no budget, and its reader is the in-browser one from the
   start. Any other server failure is not a failover: it is told as before.
 
