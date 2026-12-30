@@ -2,25 +2,18 @@
 
 import { ExplorerMenuButtons } from '@liveworkspace/workbench/components/chrome/phone-apps/ExplorerMenuButtons';
 import type { Ref } from 'react';
-
-import { Brand } from '@liveplanner/ui';
-import { explorerItemHref } from '@liveworkspace/workbench/lib/explorer-href';
 import { useEditorInbox } from '@liveworkspace/workbench/components/chrome/useEditorInbox';
-import {
-  MENU_CARD_IN_ROW,
-  MenuCardLogo,
-} from '@liveworkspace/workbench/components/chrome/MenuCardLogo';
 import { PHONE_TOP_ROW_CARD } from '@liveworkspace/workbench/components/chrome/phone-toolbar-items';
 import { useOptionalEditorContext } from '@/app/project/[id]/EditorContext';
 import { useUiScale } from '@liveworkspace/workbench/components/providers/ui-scale';
 import { toSurfacePx, uiScaleStyle } from '@liveworkspace/workbench/lib/ui-scale';
-import { useIsMobileViewport } from '@liveworkspace/workbench/hooks/ui/useIsMobileViewport';
 import { MenuNameSlot } from '@/components/plan/menu-name-slot';
 import { BAND_BLEND, BAND_FLUSH, BAND_TINT } from './toolbar-surface';
 import { PHONE_TOOLBAR_ITEMS } from './phone-toolbar-items';
 
 // The Toolbar layout's menu button (docs/specs/007-editor/toolbar-layout.md), top-left of the canvas where
-// the Explorer panel would float. It toggles that same Explorer panel open as
+// the Explorer panel would float: the app's logo (Work Tracker 2042; the hamburger beside it is gone). It toggles that
+// same Explorer panel open as
 // a popover hanging under it, through the dock's popover path (it hands
 // itself to the toggle as the anchor), so it is the real Explorer, not a
 // second menu that could drift from it.
@@ -50,13 +43,10 @@ export function ToolbarExplorerButton({
   // the corner. Inline it sits in the strip, which is scaled already.
   const scale = useUiScale('toolbar');
   const scaled = !inline && scale !== 1;
-  const phone = useIsMobileViewport();
-  // Experiment (no header bar): the logo in a card of its own left of this one (MenuCardLogo), opening the Explorer on
-  // the plan's place. Not on a phone, whose top row has no room for it, nor inline.
+  // The open plan, for the phone's Apps drawer's Explorer tile.
   const projectId = useOptionalEditorContext()?.projectId ?? null;
-  const withLogo = !inline && !phone;
   const inbox = useEditorInbox('liveplanner');
-  // The hamburger, or on a phone the logo and Apps (phone-apps-drawer.md), which then holds the logo itself.
+  // The logo, which opens the Explorer panel, or on a phone the logo as Apps (phone-apps-drawer.md).
   const button = (
     <ExplorerMenuButtons
       app="liveplanner"
@@ -76,14 +66,14 @@ export function ToolbarExplorerButton({
       data-tour-id="dock-explorer"
       data-toolbar-menu=""
       style={
-        scaled && !withLogo
+        scaled
           ? { ...uiScaleStyle(scale), top: toSurfacePx(12, scale), left: toSurfacePx(12, scale) }
           : undefined
       }
       className={
         inline
           ? 'flex items-center gap-1'
-          : `pointer-events-auto ${withLogo ? MENU_CARD_IN_ROW : `absolute left-3 top-3 phone:left-1.5 z-[var(--z-toolbar)]`} flex items-center gap-1 rounded-xl border border-slate-200 bg-white p-1 shadow-md shadow-slate-900/5 dark:border-slate-700 dark:bg-slate-900 dark:shadow-slate-950/40 ${BAND_TINT} ${BAND_BLEND} ${BAND_FLUSH} ${PHONE_TOOLBAR_ITEMS} ${PHONE_TOP_ROW_CARD}`
+          : `pointer-events-auto absolute left-3 top-3 phone:left-1.5 z-[var(--z-toolbar)] flex items-center gap-1 rounded-xl border border-slate-200 bg-white p-1 shadow-md shadow-slate-900/5 dark:border-slate-700 dark:bg-slate-900 dark:shadow-slate-950/40 ${BAND_TINT} ${BAND_BLEND} ${BAND_FLUSH} ${PHONE_TOOLBAR_ITEMS} ${PHONE_TOP_ROW_CARD}`
       }
       onPointerDown={(e) => e.stopPropagation()}
       onContextMenu={(e) => {
@@ -98,29 +88,9 @@ export function ToolbarExplorerButton({
       {inline ? null : <MenuNameSlot />}
     </div>
   );
-  const shown = withLogo ? (
-    <MenuCardLogo
-      scale={scale}
-      card={card}
-      // On a maximised board's header band it sits flush on the header, as this card does, so with no frames to set
-      // the two apart, the gap and its right inset give way: the hamburger stands as near the logo as one control to the
-      // next.
-      logoClassName={`${BAND_TINT} ${BAND_BLEND} ${BAND_FLUSH} [[data-band-blend]_&]:-mr-2 [[data-band-blend]_&]:pr-0`}
-      logo={
-        <Brand
-          href={explorerItemHref(projectId)}
-          size="sm"
-          wordmarkClassName="hidden lg:inline"
-          className="relative touch-target"
-        />
-      }
-    />
-  ) : (
-    card
-  );
   return (
     <>
-      {shown}
+      {card}
       {inbox.notices}
     </>
   );

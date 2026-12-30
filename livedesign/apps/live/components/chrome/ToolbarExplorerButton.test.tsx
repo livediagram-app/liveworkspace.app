@@ -84,13 +84,33 @@ describe('the menu box joined to the Contents sidebar', () => {
     expect(card().className.split(' ')).toContain('border-transparent!');
     expect(card().className.split(' ')).toContain('bg-transparent!');
     expect(card().style.width).toBe('216px');
-    // The button is as ever; the logo leads the band.
-    expect(screen.getByRole('button', { name: 'Explorer' }).className).toContain('h-9 w-9');
-    expect(document.querySelector('[data-logo-in-band]')).not.toBeNull();
+    // The logo is the button, its wordmark kept while the card heads the sidebar.
+    const logo = screen.getByRole('button', { name: 'Explorer' });
+    expect(logo.hasAttribute('data-explorer-logo')).toBe(true);
+    expect(logo.querySelector('[data-logotype]')?.className).toContain(
+      '[[data-menu-joined]_&]:inline',
+    );
   });
 
   it('never joins inline in the strip’s row', () => {
     render(<ToolbarExplorerButton open={false} inline onToggle={vi.fn()} joinedWidth={236} />);
     expect(card().hasAttribute('data-menu-joined')).toBe(false);
+  });
+});
+
+// Work Tracker 2042 (owner, 2026-12-29: "remove the hamburger menu and make it so the logo click on desktop opens the
+// explorer panel rather than the explorer page navigation"): on a computer the logo is the button.
+describe('the logo opens the Explorer panel', () => {
+  it('is the app’s logo, a button for the panel, with no hamburger and no link to the Explorer page', () => {
+    const onToggle = vi.fn();
+    render(<ToolbarExplorerButton open={false} onToggle={onToggle} />);
+    const logo = screen.getByRole('button', { name: 'Explorer' });
+    expect(logo.hasAttribute('data-explorer-logo')).toBe(true);
+    expect(logo.querySelector('[data-logotype]')).not.toBeNull();
+    expect(logo.getAttribute('aria-haspopup')).toBe('dialog');
+    expect(logo.querySelector('path[d="M4 6h12M4 10h12M4 14h12"]')).toBeNull();
+    expect(screen.queryByRole('link')).toBeNull();
+    fireEvent.click(logo);
+    expect(onToggle).toHaveBeenCalledWith(logo);
   });
 });

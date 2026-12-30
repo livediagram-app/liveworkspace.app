@@ -43,12 +43,10 @@ export function useMenuCardClearance(
     const card = document.querySelector<HTMLElement>('[data-toolbar-menu]');
     if (!card || typeof ResizeObserver === 'undefined')
       return () => window.removeEventListener('resize', measure);
-    // The card changes width when the tab is renamed or the switch's form changes, and moves when the logo's card
-    // before it changes width (its wordmark shows from lg, no header bar): one observer on both, no per-frame work.
+    // The card changes width when the tab is renamed, the switch's form changes or the logo's wordmark shows (from
+    // lg): one observer on it, no per-frame work.
     const observer = new ResizeObserver(measure);
     observer.observe(card);
-    const logo = card.parentElement?.querySelector<HTMLElement>(':scope > [data-logo-card]');
-    if (logo) observer.observe(logo);
     return () => {
       observer.disconnect();
       window.removeEventListener('resize', measure);

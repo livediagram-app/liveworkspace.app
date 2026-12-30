@@ -84,9 +84,13 @@ describe('the menu box joined to the Contents sidebar', () => {
     expect(card().className.split(' ')).toContain('border-transparent!');
     expect(card().className.split(' ')).toContain('bg-transparent!');
     expect(card().style.width).toBe('216px');
-    // The button is as ever; the logo leads the band.
-    expect(screen.getByRole('button', { name: 'Explorer' }).className).toContain('h-9 w-9');
-    expect(document.querySelector('[data-logo-in-band]')).not.toBeNull();
+    // The logo is the button, its wordmark kept while the card heads the sidebar, the Beta badge beside it.
+    const logo = screen.getByRole('button', { name: 'Explorer' });
+    expect(logo.hasAttribute('data-explorer-logo')).toBe(true);
+    expect(logo.querySelector('[data-logotype]')?.className).toContain(
+      '[[data-menu-joined]_&]:inline',
+    );
+    expect(document.querySelector('[data-beta-badge]')).not.toBeNull();
   });
 
   it('never joins inline in the strip’s row', () => {

@@ -11,8 +11,11 @@ import { CompactEmptyState, lucideGlyph } from '@liveplanner/ui';
 import { lucideGripVertical, lucideLayoutGrid } from '@liveworkspace/icons/lucide';
 import { dashboardNeighbour, moveDashboardSlot, removeDashboardSlot } from '@liveplanner/project';
 import { useUndoableAction } from '@liveworkspace/ui/undo';
-import { WidgetMenu } from '../widget-menu/WidgetMenu';
-import { useWidgetMenuOpener, type WidgetMenuPoint } from '../widget-menu/useWidgetMenuOpener';
+import { WidgetMenu } from '@liveworkspace/workbench/components/widget-menu/WidgetMenu';
+import {
+  useWidgetMenuOpener,
+  type WidgetMenuPoint,
+} from '@liveworkspace/workbench/components/widget-menu/useWidgetMenuOpener';
 import { slotRemovedKey } from '../widget-menu/undo-toast-keys';
 import { usePlan } from '../PlanContext';
 import { slotMenuTitle } from './slot-menu-title';

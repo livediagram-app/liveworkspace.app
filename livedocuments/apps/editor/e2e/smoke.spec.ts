@@ -80,10 +80,12 @@ test('the editor header has a plain logo, with no site switcher or apps menu', a
   pageErrors,
 }) => {
   await openStartBlank(page);
-  // No header bar (experiment): the logo has a card of its own beside the menu card (MenuCardLogo).
+  // No header bar (experiment): the logo leads the menu card, the button that opens the Explorer panel (Work Tracker
+  // 2042), with no link to the Explorer page.
   await expect(page.locator('header[data-region="header"]')).toHaveCount(0);
-  const header = page.locator('[data-toolbar-menu]').locator('..');
-  await expect(header.getByRole('link', { name: 'livedocuments' })).toBeVisible();
+  const header = page.locator('[data-toolbar-menu]');
+  await expect(header.locator('[data-explorer-logo]')).toBeVisible();
+  await expect(header.getByRole('link')).toHaveCount(0);
   await expect(header.getByRole('button', { name: 'Switch site' })).toHaveCount(0);
   // The product's links (ProductNavLinks, a "Go to" navigation) are the Explorer panel's, not the header's.
   await expect(header.getByRole('navigation', { name: 'Go to' })).toHaveCount(0);

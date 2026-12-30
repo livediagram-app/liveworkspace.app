@@ -17,6 +17,11 @@ export {
   type PanelLayout,
 } from './panel/ExplorerPanel';
 export { useOpenItem } from './panel/useOpenItem';
+export type {
+  PanelWidgetMenuKit,
+  PanelWidgetMenuProps,
+  PanelWidgetMenuRow,
+} from './panel/widget-menu-kit';
 export { MoveToFolderDialog, type MoveToFolderDialogProps } from './dialogs/MoveToFolderDialog';
 export type { PickerFolder, PickerTeam, Destination } from './dialogs/PlacementBrowser';
 export {

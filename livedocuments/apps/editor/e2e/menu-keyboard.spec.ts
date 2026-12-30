@@ -123,16 +123,17 @@ test.describe('menus by keyboard', () => {
     expectNoPageErrors(pageErrors);
   });
 
-  // In an editor the logo is a plain link, with no site switcher: no chevron to reach, and hovering it opens no
+  // In an editor the logo is the Explorer panel's button, with no site switcher: no chevron to reach, and hovering it opens no
   // card (liveworkspace/docs/specs/010-site/site-switcher.md "Where it shows").
   test('the editor logo opens no site switcher, on hover or from the keyboard', async ({
     page,
     pageErrors,
   }) => {
     await startBlankDocument(page);
-    // No header bar (experiment): the logo has a card of its own beside the menu card (MenuCardLogo).
-    const header = page.locator('[data-toolbar-menu]').locator('..');
-    const logo = header.getByRole('link', { name: 'livedocuments' });
+    // No header bar (experiment): the logo leads the menu card, the button that opens the Explorer panel (Work Tracker
+    // 2042).
+    const header = page.locator('[data-toolbar-menu]');
+    const logo = header.locator('[data-explorer-logo]');
     await untilHydrated(logo);
     await logo.hover();
     await logo.focus();

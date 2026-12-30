@@ -92,6 +92,9 @@ describe('the request', () => {
     expect(screen.getByRole('alert').textContent).toBe(
       'Couldn’t find that canvas in this browser.',
     );
+    // No item to name: the drawing's dashed outline instead.
+    expect(document.querySelector('[data-offline-item]')).toBeNull();
+    expect(document.querySelector('[data-sheet]')).toBeNull();
     expect(props.remove).not.toHaveBeenCalled();
     // The Explorer listed it: the list goes again, so a lingering entry for it is replaced.
     expect(props.resend).toHaveBeenCalledWith(APP);
@@ -124,10 +127,45 @@ describe('Delete', () => {
     const { replace, props } = mount({ do: 'delete', id: 'd1', return: RETURN }, { remove });
     await settle();
     expect(screen.getByRole('status').textContent).toBe('Deleting…');
+    // The card names the item and draws the bin at work.
+    expect(document.querySelector('[data-offline-item]')!.textContent).toBe('Title d1');
+    expect(document.querySelector('svg.ofa')!.getAttribute('data-phase')).toBe('working');
     expect(remove).toHaveBeenCalledWith('d1');
     await act(async () => done());
     expect(props.resend).toHaveBeenCalledWith(APP);
     expect(replace).toHaveBeenCalledWith(RETURN);
+  });
+
+  it('shows Deleted, with its tick, as it goes back, and waits for nothing', async () => {
+    keep([item('d1')]);
+    const seen: (string | null | undefined)[] = [];
+    const replace = vi.fn(() => {
+      seen.push(screen.getByRole('status').textContent);
+      seen.push(document.querySelector('[data-badge]')?.getAttribute('data-badge'));
+    });
+    mount(
+      { do: 'delete', id: 'd1', return: RETURN },
+      {
+        location: {
+          search: search({ do: 'delete', id: 'd1', return: RETURN }),
+          host: HOST,
+          replace,
+        },
+      },
+    );
+    await settle();
+    expect(replace).toHaveBeenCalledTimes(1);
+    expect(seen).toEqual(['Deleted', 'tick']);
+    expect(screen.getByText('Taking you back to the Explorer.')).toBeTruthy();
+  });
+
+  it('opens on the app’s prism while it reads the address', async () => {
+    keep([item('d1')]);
+    const { container } = mount({ do: 'sync', id: 'd1', return: RETURN }, { identity: null });
+    await settle();
+    expect(screen.getByRole('status').textContent).toBe('One moment…');
+    expect(container.querySelector('[data-offline-stage] svg.ofa')).toBeNull();
+    expect(container.querySelector('[data-offline-stage] svg')).toBeTruthy();
   });
 
   it('asks first when the visit came from anywhere else, and Cancel goes back untouched', async () => {
@@ -172,6 +210,10 @@ describe('Delete', () => {
     expect(screen.getByRole('alert').textContent).toBe(
       'Couldn’t finish that. The canvas is as it was.',
     );
+    // The item, where it was, with the amber mark.
+    expect(document.querySelector('[data-offline-item]')!.textContent).toBe('Title d1');
+    expect(document.querySelector('[data-sheet="start"]')).toBeTruthy();
+    expect(document.querySelector('[data-badge]')!.getAttribute('data-badge')).toBe('mark');
     expect(props.resend).not.toHaveBeenCalled();
     expect(replace).not.toHaveBeenCalled();
   });
@@ -213,6 +255,7 @@ describe('Sync', () => {
     expect(screen.getByRole('alert').textContent).toBe(
       'Sign in to sync this canvas to your account.',
     );
+    expect(document.querySelector('[data-offline-item]')!.textContent).toBe('Title d1');
     expect(props.sync).not.toHaveBeenCalled();
   });
 
@@ -272,7 +315,10 @@ describe('Move', () => {
       '1.5rem',
     ]);
     expect(radios[1]!.checked).toBe(true);
+    expect(radios[1]!.parentElement!.hasAttribute('data-chosen')).toBe(true);
     fireEvent.click(radios[2]!);
+    expect(radios[2]!.parentElement!.hasAttribute('data-chosen')).toBe(true);
+    expect(radios[1]!.parentElement!.hasAttribute('data-chosen')).toBe(false);
     fireEvent.click(screen.getByRole('button', { name: 'Move' }));
     await settle();
     expect(readThisBrowserStore(APP).items[0]!.folderId).toBe('f3');
@@ -332,6 +378,32 @@ describe('Move', () => {
     await settle();
     expect(readThisBrowserStore(APP).items[0]!.archivedAt ?? null).toBeNull();
     expect(replace).toHaveBeenCalledWith(RETURN);
+  });
+
+  it('says which folder it is moving into while it works', async () => {
+    keep([item('d1')], folders);
+    let sent = () => {};
+    mount(
+      { do: 'move', id: 'd1', return: RETURN },
+      { resend: vi.fn(() => new Promise<void>((resolve) => (sent = resolve))) },
+    );
+    await settle();
+    fireEvent.click(screen.getAllByRole('radio')[2]!);
+    fireEvent.click(screen.getByRole('button', { name: 'Move' }));
+    expect(await screen.findByText('Into Inner.')).toBeTruthy();
+    expect(screen.getByRole('status').textContent).toBe('Moving…');
+    await act(async () => sent());
+  });
+
+  it('names a folder gone since as Offline', async () => {
+    keep([item('d1', { folderId: 'gone' })], folders);
+    mount(
+      { do: 'move', id: 'd1', return: RETURN },
+      { resend: vi.fn(() => new Promise<void>(() => {})) },
+    );
+    await settle();
+    fireEvent.click(screen.getByRole('button', { name: 'Move' }));
+    expect(await screen.findByText('Into Offline.')).toBeTruthy();
   });
 
   it('stops when the move is refused', async () => {

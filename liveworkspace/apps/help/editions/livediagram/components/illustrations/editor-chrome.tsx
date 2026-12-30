@@ -13,7 +13,6 @@ import type { ReactNode } from 'react';
 import {
   lucideBrushCleaning,
   lucideLayers,
-  lucideMenu,
   lucidePalette,
   lucideSquareDashedMousePointer,
   lucideUndo2,
@@ -98,7 +97,7 @@ export function LogoCard({ x, y }: { x: number; y: number }) {
   );
 }
 
-export const MENU_W = 97;
+export const MENU_W = 73;
 
 /** The mode switch, top-left at (x, y), 66 wide and 20 tall: the mode's mark and name in brand on its pale tile, then
  *  the chevron. `open` deepens the tile, as while its menu is showing. */
@@ -140,7 +139,7 @@ function ModeSwitch({
   );
 }
 
-/** The menu card beside the logo: the menu button, then the mode switch. */
+/** The mode switch beside the logo, which opens the Explorer panel (no menu button). */
 export function MenuCard({
   x,
   y,
@@ -154,8 +153,7 @@ export function MenuCard({
 }) {
   return (
     <Card x={x} y={y} w={MENU_W}>
-      <Icon prims={lucideMenu} x={x + 14} y={y + CARD_H / 2} />
-      <ModeSwitch x={x + 27} y={y + 3} mode={mode} open={modeOpen} />
+      <ModeSwitch x={x + 3} y={y + 3} mode={mode} open={modeOpen} />
     </Card>
   );
 }

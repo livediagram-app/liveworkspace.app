@@ -1,6 +1,6 @@
 // The editors' panel's New <Kind> (liveworkspace/docs/specs/004-index/one-explorer.md "The editors' panel: a mini
-// dashboard", Work Tracker 1915): left of Edit Widgets in the header, Home's New through the host's create path, hidden
-// while arranging and where the editor offers no New, busy once pressed, the plus alone on a phone's sheet.
+// dashboard", Work Tracker 1915): first in the header, Open Explorer after it (Work Tracker 2042), Home's New through the
+// host's create path, not drawn where the editor offers no New, busy once pressed, the plus alone on a phone's sheet.
 import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { App } from '@liveworkspace/index-client';
@@ -43,16 +43,12 @@ afterEach(() => {
 });
 
 describe("the panel's New <Kind>", () => {
-  it('stands left of Edit Widgets, named for the kind, and looks like it', () => {
+  it('stands before Open Explorer, named for the kind, and looks like it', () => {
     panel();
     const add = header().getByRole('button', { name: 'New Canvas' });
-    const edit = header().getByRole('button', { name: 'Edit Widgets' });
+    const edit = header().getByRole('link', { name: 'Open Explorer' });
     expect(add.compareDocumentPosition(edit) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
-    // Outside the Layout group, which holds Edit Widgets and its controls alone.
-    expect(
-      within(header().getByRole('group', { name: 'Layout' })).queryByText('New Canvas'),
-    ).toBeNull();
-    // Edit Widgets' own ghost look, and a deeper wash pressed.
+    // The same ghost look as Open Explorer, and a deeper wash pressed.
     for (const c of ['text-sm', 'font-medium', 'px-3', 'py-1.5', 'hover:bg-slate-100']) {
       expect(edit.className).toContain(c);
       expect(add.className).toContain(c);
@@ -90,21 +86,9 @@ describe("the panel's New <Kind>", () => {
     expect(onCreate).toHaveBeenCalledTimes(2);
   });
 
-  it('hides while Edit Widgets is on, and comes back when it ends', async () => {
-    panel();
-    fireEvent.click(header().getByRole('button', { name: 'Edit Widgets' }));
-    await screen.findByRole('button', { name: 'Done' });
-    expect(header().queryByRole('button', { name: 'New Canvas' })).toBeNull();
-    fireEvent.click(header().getByRole('button', { name: 'Cancel' }));
-    expect(await header().findByRole('button', { name: 'New Canvas' })).toBeTruthy();
-    fireEvent.click(header().getByRole('button', { name: 'Edit Widgets' }));
-    fireEvent.click(await header().findByRole('button', { name: 'Done' }));
-    expect(await header().findByRole('button', { name: 'New Canvas' })).toBeTruthy();
-  });
-
   it('is not drawn where the editor offers no New', () => {
     panel({ canCreate: false });
-    expect(header().getByRole('button', { name: 'Edit Widgets' })).toBeTruthy();
+    expect(header().getByRole('link', { name: 'Open Explorer' })).toBeTruthy();
     expect(header().queryByRole('button', { name: /^New/ })).toBeNull();
   });
 
@@ -125,10 +109,9 @@ describe("the panel's New <Kind>", () => {
     expect(add.className).toContain('min-w-11');
     expect(add.getAttribute('aria-label')).toBe('New Canvas');
     expect(within(add).getByText('New Canvas').className).toBe('sr-only');
-    expect(header().getByRole('button', { name: 'Edit' }).className).toContain('min-h-11');
   });
 
-  it('keeps a row of its own with Edit Widgets where the editor drew no header slot', () => {
+  it('keeps a row of its own with Open Explorer where the editor drew no header slot', () => {
     const index = createFakeIndex({ items: [] });
     render(
       <ExplorerPanel
@@ -139,7 +122,7 @@ describe("the panel's New <Kind>", () => {
       />,
     );
     const add = screen.getByRole('button', { name: 'New Canvas' });
-    const edit = screen.getByRole('button', { name: 'Edit Widgets' });
+    const edit = screen.getByRole('link', { name: 'Open Explorer' });
     expect(add.compareDocumentPosition(edit) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
   });
 });

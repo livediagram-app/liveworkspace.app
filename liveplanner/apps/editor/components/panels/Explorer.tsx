@@ -18,6 +18,7 @@ import Link from 'next/link';
 import { BrandMark, ProductNavLinks } from '@liveplanner/ui';
 import { leaveArchivedItem } from '@liveworkspace/workbench/lib/archived';
 import { useIsMobileViewport } from '@liveworkspace/workbench/hooks/ui/useIsMobileViewport';
+import { EXPLORER_PANEL_WIDGET_MENU } from '@liveworkspace/workbench/components/widget-menu/explorer-panel';
 import { MovablePanel } from '@/components/primitives/MovablePanel';
 import { SignInPrompt } from '@/components/chrome/SignInPrompt';
 import { ExplorerHeaderMenu } from '@/components/panels/ExplorerHeaderMenu';
@@ -172,11 +173,7 @@ function ExplorerImpl({
           <>
             <ExplorerPanelHeaderSlot />
             {sheet ? null : (
-              <ExplorerHeaderMenu
-                onNewProject={onNewProject}
-                actions={menuActions}
-                itemId={currentProjectId}
-              />
+              <ExplorerHeaderMenu onNewProject={onNewProject} actions={menuActions} />
             )}
           </>
         }
@@ -214,8 +211,10 @@ function ExplorerImpl({
                 }
               : undefined
           }
-          // New <Kind> left of Edit Widgets, where this editor offers a New (as its ⋯ menu's).
+          // New <Kind> first in the header, before Open Explorer, where this editor offers a New (as its ⋯ menu's).
           canCreate={Boolean(onNewProject)}
+          // The one widget menu every app's widgets share (@liveworkspace/workbench), on the panel's widgets.
+          widgetMenu={EXPLORER_PANEL_WIDGET_MENU}
           onCreate={(placement) =>
             onNewProject && !placement.folderId && !placement.teamId
               ? onNewProject()

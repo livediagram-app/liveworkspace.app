@@ -1,6 +1,6 @@
 'use client';
 
-// The editors' panel header's slot for Edit Widgets and its arranging controls (liveworkspace/docs/specs/004-index/
+// The editors' panel header's slot for New <Kind>, Open Explorer and Edit Widgets (liveworkspace/docs/specs/004-index/
 // one-explorer.md "The editors' panel: a mini dashboard"): each editor draws the popover's header itself (its
 // MovablePanel), so it puts this slot among its header actions and the panel's dashboard portals its controls into it,
 // as a space's Dashboard puts Edit Layout in the tab bar (explorer/space-tabs/controls-slot.ts). One panel is open at a
@@ -39,7 +39,7 @@ export function usePanelHeaderSlot(): HTMLElement | null {
   );
 }
 
-/** Put among the Explorer panel's header actions, before its ⋯ menu: Edit Widgets stands here. */
+/** Put among the Explorer panel's header actions, before its ⋯ menu: New <Kind>, Open Explorer and Edit Widgets stand here. */
 export function ExplorerPanelHeaderSlot() {
   return (
     <span ref={hold} data-explorer-panel-header-slot="" className="flex min-w-0 items-center" />

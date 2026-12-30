@@ -1,12 +1,13 @@
 'use client';
 
 // The menu card's buttons, one copy for every editor's ToolbarExplorerButton
-// (liveworkspace/docs/specs/011-workbench/phone-apps-drawer.md "The rule"). From the phone breakpoint up: the hamburger,
-// which toggles the Explorer panel and wears the Inbox's count. On a phone: the app's logo alone in the hamburger's
-// place, named Apps, which opens the Apps drawer with what the corner card held; a phone has no Explorer panel.
+// (liveworkspace/docs/specs/011-workbench/phone-apps-drawer.md "The rule"). From the phone breakpoint up: the app's logo,
+// which toggles the Explorer panel and wears the Inbox's count (Work Tracker 2042, owner 2026-12-29: "remove the
+// hamburger menu and make it so the logo click on desktop opens the explorer panel rather than the explorer page
+// navigation"); the panel's header has Open Explorer for the whole Explorer. On a phone: the logo alone, named Apps,
+// which opens the Apps drawer with what the corner card held; a phone has no Explorer panel.
 import { lazy, Suspense, useState, type Ref } from 'react';
-import { BrandMark, type BrandApp } from '@liveworkspace/brand';
-import { Glyph } from '@liveworkspace/ui';
+import { Brand, BrandMark, type BrandApp } from '@liveworkspace/brand';
 import { inboxButtonLabel } from '@liveworkspace/explorer/inbox-notices';
 import { workbench } from '../../../bindings';
 import { useIsMobileViewport } from '../../../hooks/ui/useIsMobileViewport';
@@ -21,7 +22,15 @@ const AppsDrawer = lazy(() => loadDrawer().then((m) => ({ default: m.AppsDrawer 
 const MENU_BTN =
   'relative flex h-9 w-9 cursor-pointer items-center justify-center rounded-md transition';
 const MENU_OPEN = 'bg-brand-100 text-brand-700 dark:bg-brand-500/20 dark:text-brand-100';
-const MENU_REST = 'text-slate-600 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-800';
+// The logo as a button: the mark and, where there is room, the wordmark, on the menu button's own height and washes.
+// Whatever follows it in the menu box (a tab's name, the mode switch) stands 8px clear of its wash, the strip's own gap
+// (the row's 4px and 4px more), so neither the wordmark nor the hover and open wash ever touches it (Work Tracker 2052,
+// owner 2026-12-29: "we need a little spacing after the liveplanner logo between it and the tab name, they touch").
+// Only while that sibling holds something: an empty name slot leaves the box's padding even.
+const LOGO_BTN =
+  'relative flex h-9 shrink-0 cursor-pointer items-center rounded-md px-1.5 transition touch-target [&:has(+*:not(:empty))]:mr-1';
+const LOGO_REST =
+  'hover:bg-slate-100 active:bg-slate-200/80 dark:hover:bg-slate-800 dark:active:bg-slate-700/80';
 
 export type ExplorerMenuButtonsProps = {
   app: BrandApp;
@@ -35,6 +44,8 @@ export type ExplorerMenuButtonsProps = {
   itemId: string | null;
   // The app's Inbox (useEditorInbox); absent where it keeps none (livehuddle).
   inbox?: EditorInbox | undefined;
+  // The wordmark's classes beside the mark (`hidden lg:inline`: the mark alone on a narrow window).
+  wordmarkClassName?: string | undefined;
 };
 
 export function ExplorerMenuButtons({
@@ -44,6 +55,7 @@ export function ExplorerMenuButtons({
   buttonRef,
   itemId,
   inbox,
+  wordmarkClassName = 'hidden lg:inline',
 }: ExplorerMenuButtonsProps) {
   const phone = useIsMobileViewport();
   const toggle = (button: HTMLElement) => {
@@ -52,17 +64,20 @@ export function ExplorerMenuButtons({
   };
   if (!phone) {
     return (
+      // Named for what it opens, the panel's own title. `data-dock-button`: the panel's outside-click check skips it,
+      // so a press while the panel is open closes it through the toggle rather than closing and reopening it.
       <button
         ref={buttonRef}
         type="button"
+        data-explorer-logo=""
+        data-dock-button=""
         aria-label={inbox ? inbox.label('Explorer') : 'Explorer'}
         aria-expanded={open}
+        aria-haspopup="dialog"
         onClick={(e) => toggle(e.currentTarget)}
-        className={`${MENU_BTN} ${open ? MENU_OPEN : MENU_REST}`}
+        className={`${LOGO_BTN} ${open ? MENU_OPEN : LOGO_REST}`}
       >
-        <Glyph size={18} units={20} strokeLinejoin="miter">
-          <path d="M4 6h12M4 10h12M4 14h12" />
-        </Glyph>
+        <Brand app={app} size="sm" wordmarkClassName={wordmarkClassName} />
         {inbox?.badge}
       </button>
     );

@@ -10,7 +10,7 @@ Excalidraw's tool bar works. The strip is the **category bar** (below): the pale
 flyout of its tiles:
 
 ```
- ☰       ┌──────────────────────────────────────────────────────────────────────────┐
+ ◆       ┌──────────────────────────────────────────────────────────────────────────┐
  │        │ [↖ Edit|👣 Walk] │ Shapes Write Draw │ Layout │ Ask Session │ Icons … │ [🔍] │
  ▼        └──────────────────────────────────────────────────────────────────────────┘
  Explorer            (Undo/Redo, zoom: the bottom-right cluster)
@@ -433,16 +433,18 @@ so a new page load starts on the palette's landing.
 
 ## The Explorer and the other panels
 
-There is no Explorer **panel** floating in a corner. A **menu button** (☰) in
+There is no Explorer **panel** floating in a corner. A **menu button**, the app's logo (Work Tracker 2042: it was a ☰ beside a logo that linked to
+the Explorer page; the hamburger is gone and the logo no longer navigates; whatever follows it in the box stands 8 px
+clear of its wash, Work Tracker 2052, liveworkspace phone-apps-drawer.md "The rule"), in
 the top-left corner of the canvas toggles the real Explorer open as a
 popover hanging under it, and closed again. It starts closed on every page and is never
 reopened from a remembered state; pressing the button is the only thing that opens it. A press
 outside, Esc, the button again or opening an item closes it. The status screens (deleted,
 couldn't load, not found) have no menu button and no Explorer. The popover hangs from the
 button's left edge (`computeDockAnchor(..., 'button')`). The button has no hover card: it
-got in the way of the Explorer's app switcher, and the icon is plain. Its `aria-label` ("Explorer") names it.
+got in the way of the Explorer's app switcher, and the logo is plain. Its `aria-label` ("Explorer") names it.
 
-The Explorer's header has its own **⋯** menu: New Space and Open Explorer, then the open space's own verbs
+The Explorer's header holds New <Kind> and **Open Explorer** (the whole Explorer, on liveworkspace.app: liveworkspace's one-explorer.md "The editors' panel: a mini dashboard"), then its own **⋯** menu: New Space, then the open space's own verbs
 (**Share** and **Export**), then the app's rows (Search, Settings and the like). It has no Webhooks row: what is left
 of a webhook is a connection, on the Connections tab inside [Automations](../013-workspace/automations.md).
 

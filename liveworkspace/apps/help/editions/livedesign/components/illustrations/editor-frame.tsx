@@ -63,7 +63,6 @@ export function PagesRail({
         strokeWidth={HAIR}
       />
       <Wordmark x={x + 8} y={y + 19} />
-      <Glyph name="menu" x={x + 100} y={y + 19} />
       <line
         x1={x + 6}
         y1={y + 37}

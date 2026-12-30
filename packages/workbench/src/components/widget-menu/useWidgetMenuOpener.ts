@@ -1,7 +1,7 @@
 'use client';
 
-// What opens a widget's menu (docs/specs/026-plan/board-widgets.md "The widget menu"), for a board widget and a
-// Dashboard slot alike: a right-click, a touch long press (the shared useLongPress, so a finger that moves lets it go
+// What opens a widget's menu (liveworkspace/docs/specs/011-workbench/widget-menu.md), for a liveplanner board widget, a
+// Dashboard slot and the editors' Explorer panel's widgets alike: a right-click, a touch long press (the shared useLongPress, so a finger that moves lets it go
 // and the lift presses nothing), and from the keyboard the Menu key, Shift+F10 or, on the widget itself, Enter. One
 // opener serves every widget of a host: each press notes whose it is. It stands aside for the text being typed in a
 // widget (the Filter's words keep the browser's copy and paste menu) and for anything inside with a menu of its own
@@ -13,8 +13,8 @@ import type {
   MouseEvent as ReactMouseEvent,
   PointerEvent as ReactPointerEvent,
 } from 'react';
-import { closeOpenHint } from '@liveplanner/ui';
-import { useLongPress } from '@liveworkspace/workbench/hooks/ui/useLongPress';
+import { closeOpenHint } from '@liveworkspace/ui';
+import { useLongPress } from '../../hooks/ui/useLongPress';
 
 export type WidgetMenuPoint = { x: number; y: number };
 

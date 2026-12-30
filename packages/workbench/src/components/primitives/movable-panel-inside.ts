@@ -10,4 +10,6 @@ export const MOVABLE_PANEL_INSIDE = [
   '[role="alertdialog"]',
   '[data-confirm-popover]',
   '[data-popover-scrim]',
+  // A toast's press (its Undo of what was just done in the panel) leaves it open, so the undone work shows.
+  '[data-toast-id]',
 ].join(',');
