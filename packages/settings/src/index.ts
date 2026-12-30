@@ -73,6 +73,9 @@ export const ALL_SETTING_KEYS = [
   // Your Calls Space (liveworkspace/docs/specs/004-index/item-calls.md "Your Calls Space"): the livehuddle Space every
   // app's Call opens in, `@meeting` or `''` for a new Meeting or Space each call, absent for the default (a new Meeting).
   'callSpace',
+  // The room behind a new Meeting (item-calls.md "The room behind a new Meeting"): a livehuddle template's kind, absent
+  // for the default, Team Pod.
+  'callRoom',
   // The first-run setup's progress (liveworkspace/docs/specs/003-accounts/onboarding.md, ./onboarding.ts): seeded `due`
   // by the accounts Worker for a new account, moved on by liveworkspace.app's /welcome.
   'onboarding',
