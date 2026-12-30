@@ -1,9 +1,9 @@
 import { describe, expect, it } from 'vitest';
-import { createShape } from '@liveworkspace/document-model/shape-factory';
-import { createArrow } from '@liveworkspace/document-model/factories';
+import { createShape } from './shape-factory';
+import { createArrow } from './factories';
 import { migrateIncomingTab } from './stored-tab';
-import { dropMalformedStyles } from '@liveworkspace/document-model/malformed-styles';
-import { renderElementsToSvg } from '@liveworkspace/document-model/svg-render';
+import { dropMalformedStyles } from './malformed-styles';
+import { renderElementsToSvg } from './svg-render';
 import type { Element, Tab } from './index';
 
 // Style fields have their types (docs/specs/006-document/document-structure.md "Styles have their types").
@@ -66,5 +66,18 @@ describe('a mistyped style on the way in', () => {
       elements: [shape({ padding: 12, opacity: '50%' })],
     }) as Tab;
     expect(renderElementsToSvg(tab)).not.toMatch(/NaN/);
+  });
+
+  it('writes no markup into an exported drawing from a font weight that is text', () => {
+    const tab = migrateIncomingTab({
+      id: 't',
+      name: 'T',
+      elements: [
+        shape({ label: 'Hello', fontWeight: '700"/><script>1</script><g a="', letterSpacing: 0.1 }),
+      ],
+    }) as Tab;
+    const svg = renderElementsToSvg(tab);
+    expect(svg).toContain('Hello');
+    expect(svg).not.toContain('<script');
   });
 });

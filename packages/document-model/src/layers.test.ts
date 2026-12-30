@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { endpointPosition } from '@liveworkspace/element-model/geometry';
 import { snapToAnchor } from '@liveworkspace/element-model/geometry-snapping';
 import { snapToArrowPoint } from '@liveworkspace/element-model/arrow-snapping';
-import { layerSnapTargets } from '@liveworkspace/document-model/layers';
+import { layerSnapTargets } from './layers';
 import type { Element as SnapElement } from './index';
 import {
   layerBands,
@@ -372,7 +372,7 @@ describe('layer opacity / clear / hide others', () => {
   it('paints a container shape behind what it holds, the larger backdrop first', () => {
     const els = [
       box('item'),
-      box('panel', { width: 200, height: 200, container: true }),
+      box('panel', { width: 200, height: 200, container: true } as Partial<ShapeElement>),
       box('stack', { shape: 'stack', width: 400, height: 400 }),
     ];
     expect(ids(layerBands(els, [L(DEFAULT_LAYER_ID)])[0]!.elements)).toEqual([

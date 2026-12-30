@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import { createImage } from '@liveworkspace/document-model/factories';
-import { elementValidationIssue } from '@liveworkspace/document-model/validate';
-import { renderElementsToSvg } from '@liveworkspace/document-model/svg-render';
+import { createImage } from './factories';
+import { elementValidationIssue } from './validate';
+import { renderElementsToSvg } from './svg-render';
 
 // docs/specs/009-elements/picture-crop-and-mask.md: the three fields on this package's image element, refused on the
 // write paths and drawn by its SVG export. The shared rules are tested in @liveworkspace/element-model/image-frame.
@@ -21,6 +21,13 @@ describe('validation', () => {
     ).toBe('crop');
     expect(elementValidationIssue({ ...img, mask: 'heart' })?.field).toBe('mask');
     expect(elementValidationIssue({ ...img, greyscale: 'yes' })?.field).toBe('greyscale');
+  });
+
+  // liveworkspace/docs/specs/011-workbench/remove-background.md "The field".
+  it("takes a cut-out's original as a non-empty string and names anything else", () => {
+    expect(elementValidationIssue({ ...img, originalImageId: 'orig' })).toBeNull();
+    expect(elementValidationIssue({ ...img, originalImageId: '' })?.field).toBe('originalImageId');
+    expect(elementValidationIssue({ ...img, originalImageId: 3 })?.field).toBe('originalImageId');
   });
 });
 

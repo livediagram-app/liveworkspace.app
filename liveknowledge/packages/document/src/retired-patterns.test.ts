@@ -1,9 +1,4 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import {
-  RETIRED_PATTERNS,
-  isBackgroundPattern,
-  migrateRetiredPattern,
-} from '@liveworkspace/document-model/retired-patterns';
 import { migrateIncomingTab, migrateStoredTab } from './stored-tab';
 import type { Tab } from './index';
 
@@ -21,21 +16,6 @@ describe('the retired Isometric pattern', () => {
       patternColor: '#cbd5e1',
       elements: [],
     }) as unknown as Tab;
-
-  it('is no pattern this product offers', () => {
-    expect(isBackgroundPattern('isometric')).toBe(false);
-    expect(isBackgroundPattern('crosshatch')).toBe(true);
-    expect(RETIRED_PATTERNS.isometric).toBe('crosshatch');
-  });
-
-  it('reads a tab that wore it as Crosshatch, its colour kept', () => {
-    vi.spyOn(console, 'info').mockImplementation(() => {});
-    const tab = migrateRetiredPattern(saved());
-    expect(tab.backgroundPattern).toBe('crosshatch');
-    expect(tab.patternColor).toBe('#cbd5e1');
-    const graph = { id: 't', name: 'T', backgroundPattern: 'graph', elements: [] } as Tab;
-    expect(migrateRetiredPattern(graph)).toBe(graph);
-  });
 
   // docs/specs/030-knowledgebase/page-surface.md "No tab has a style": a knowledgebase's tab keeps no surround at
   // all, so a stored or arriving tab opens without one, and still opens (it is never refused for the retired name).

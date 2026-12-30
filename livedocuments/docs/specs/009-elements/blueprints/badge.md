@@ -7,12 +7,12 @@ Derived from [The badge](../badge.md) and [The step number](../step-number.md). 
 | ------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------ |
 | `../packages/element-model/src/chip.ts`                                                                                   | `ChipLook`, `chipColours`, `badgeSize`, step numbering, `renumberSteps`  |
 | `../packages/element-model/src/attachment.ts`                                                                             | `AttachPoint`, `canHost`, `attachPointXY`, `settleChips`, `withAttached` |
-| `packages/document/src/shape-kind.ts`, `validate.ts`                                                                      | `'badge'`, `'step'`                                                      |
+| `../packages/document-model/src/shape-kind.ts`, `validate.ts`                                                             | `'badge'`, `'step'`                                                      |
 | `packages/document/src/element-types.ts`, `element-fields.ts`, `validate-shape.ts`                                        | `chipLook`, `attachedTo`, `attachAt`, `stepSequence`                     |
-| `packages/document/src/shape-factory.ts`                                                                                  | Sizes and starting content                                               |
-| `packages/document/src/colors.ts`                                                                                         | Both in `SELF_PAINTING_SHAPES`                                           |
-| `packages/document/src/layers.ts`                                                                                         | `paintTier`: an attached chip paints in the top tier                     |
-| `packages/document/src/duplicate.ts`                                                                                      | `attachedTo` follows a copied host, else the copy is detached            |
+| `../packages/document-model/src/shape-factory.ts`                                                                         | Sizes and starting content                                               |
+| `../packages/document-model/src/colors.ts`                                                                                | Both in `SELF_PAINTING_SHAPES`                                           |
+| `../packages/document-model/src/layers.ts`                                                                                | `paintTier`: an attached chip paints in the top tier                     |
+| `../packages/document-model/src/duplicate.ts`                                                                             | `attachedTo` follows a copied host, else the copy is detached            |
 | `../packages/element-model/src/svg-render-chip.ts`                                                                        | `svgChip`: the headless body                                             |
 | `apps/editor/app/document/[id]/useEditorState.ts`                                                                         | `settleChips(prev, next)` at the commit choke point                      |
 | `../packages/workbench/src/components/canvas/ChipFace.tsx`                                                                | The pill / disc face                                                     |
@@ -188,12 +188,12 @@ Telemetry: `Element·Added·Badge` / `Step`; `Element·Changed·ChipLook`, `Chip
 
 | Rule                                                | Test file                                                                                                                  |
 | --------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------- |
-| Points, rotation, snap, attach, detach, follow (I1) | `packages/document/src/attachment.test.ts`                                                                                 |
+| Points, rotation, snap, attach, detach, follow (I1) | `../packages/document-model/src/attachment.test.ts`                                                                        |
 | Host deleted removes, unknown host detaches (I2)    | same                                                                                                                       |
-| Badge fit (I3), next number, renumber, looks        | `packages/document/src/chip.test.ts`                                                                                       |
-| Duplicate remap / detach                            | `packages/document/src/duplicate.test.ts`                                                                                  |
+| Badge fit (I3), next number, renumber, looks        | `../packages/document-model/src/chip.test.ts`                                                                              |
+| Duplicate remap / detach                            | `../packages/document-model/src/duplicate.test.ts`                                                                         |
 | Paint tier                                          | `packages/document/src/layers.test.ts`                                                                                     |
-| Export draws pill / disc in its look                | `packages/document/src/chip.test.ts`                                                                                       |
+| Export draws pill / disc in its look                | `../packages/document-model/src/chip.test.ts`                                                                              |
 | Face, menu section                                  | `../packages/workbench/src/components/canvas/ChipFace.test.tsx`, `apps/editor/components/palette/ChipMenuSection.test.tsx` |
 | Settle budget                                       | `../packages/element-model/src/attachment.perf.test.ts`                                                                    |
 | Templates and layouts land settled                  | `packages/templates/src/template-settled.test.ts`                                                                          |

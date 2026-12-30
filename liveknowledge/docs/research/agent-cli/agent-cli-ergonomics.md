@@ -678,7 +678,7 @@ must settle.
 - Local, read-only measurements: installed `gh`, `kubectl`, `wrangler`, `git`, `jq`; `@liveknowledge/templates`
   `buildTemplate`; `apps/mcp` `registerTools` via `mcp-test-client.ts`; `js-tiktoken` `o200k_base`.
 - Repo context: `docs/specs/015-api/mcp-server.md`, `docs/specs/015-api/public-api-and-tokens.md`,
-  `docs/specs/015-api/api.md` (tab `PUT` row), `apps/api/src/room-client.ts`, `packages/document/src/comments.ts`,
+  `docs/specs/015-api/api.md` (tab `PUT` row), `apps/api/src/room-client.ts`, `../packages/document-model/src/comments.ts`,
   `packages/document/src/validate.ts`.
 
 Unreachable during research (DNS): Armin Ronacher's "Tools: code is all you need", Simon Willison's skills post,

@@ -9,12 +9,12 @@ Scope, by file:
 | File                                                                           | Role                                                                                                                      |
 | ------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------- |
 | `packages/document/src/element-types.ts`                                       | `LinkCardElement`, `LinkCardMeta`                                                                                         |
-| `packages/document/src/factories.ts`                                           | `createLinkCard`: 280×120, no link, no meta                                                                               |
+| `../packages/document-model/src/factories.ts`                                  | `createLinkCard`: 280×120, no link, no meta                                                                               |
 | `packages/document/src/element-union.ts`                                       | `isBoxed` includes `link-card`; `elementSupportsText` excludes it                                                         |
-| `packages/document/src/colors.ts`                                              | Default fill, stroke, text; `supportsColours` true                                                                        |
-| `packages/document/src/themes.ts`                                              | `THEME_COLOUR_FIELDS['link-card'] = []`                                                                                   |
+| `../packages/document-model/src/colors.ts`                                     | Default fill, stroke, text; `supportsColours` true                                                                        |
+| `../packages/document-model/src/themes.ts`                                     | `THEME_COLOUR_FIELDS['link-card'] = []`                                                                                   |
 | `packages/document/src/validate.ts`                                            | Link card carries no extra required fields                                                                                |
-| `packages/document/src/svg-render-boxed.ts`                                    | Export: generic `rect` branch                                                                                             |
+| `../packages/document-model/src/svg-render-boxed.ts`                           | Export: generic `rect` branch                                                                                             |
 | `packages/api-schema/src/index.ts`                                             | `UnfurlResult`                                                                                                            |
 | `apps/api/src/routes/unfurl.ts`                                                | `handleUnfurl`: routing, the per-IP throttle, this product's User-Agent                                                   |
 | `../packages/api-kit/src/unfurl.ts`, `../packages/api-kit/src/unfurl-fetch.ts` | `UnfurlResult`, `isBlockedHost`, `parsePublicHttpUrl`, `buildUnfurlResult`; `unfurl` (the bounded fetch), every product's |
@@ -269,25 +269,25 @@ LinkUnfurled` exist.
 
 ## Testing
 
-| Rule                                                    | Test                                                        | File                                                  |
-| ------------------------------------------------------- | ----------------------------------------------------------- | ----------------------------------------------------- |
-| Blocked hosts and ranges                                | `blocks loopback / localhost / .local / metadata + private` | `../packages/api-kit/src/unfurl.test.ts`              |
-| Public hosts allowed                                    | `allows public hosts + public IPs`                          | `../packages/api-kit/src/unfurl.test.ts`              |
-| Domains starting `fc` / `fd` allowed `[QB12]`           | `allows public hosts + public IPs`                          | `../packages/api-kit/src/unfurl.test.ts`              |
-| Same hosts refused as webhooks and image uploads        | `refuses every private, internal and metadata host`         | `../packages/api-kit/src/private-host-parity.test.ts` |
-| http(s) only                                            | `parsePublicHttpUrl` suite                                  | `../packages/api-kit/src/unfurl.test.ts`              |
-| og:\* precedence, relative resolution, favicon fallback | `buildUnfurlResult` suite                                   | `../packages/api-kit/src/unfurl.test.ts`              |
-| Rate limit, redirect re-check, non-HTML, timeout, cap   | none (GB16)                                                 |                                                       |
-| 280×120 factory, no link or meta                        | `createLinkCard is a 280x120 boxed bookmark…`               | `packages/document/src/factories.test.ts`             |
-| Drawn to size                                           | `draws a link card to the dragged box`                      | `apps/editor/lib/draw-commit.test.ts`                 |
-| Draw banner copy                                        | `drawBannerMessage` case                                    | `apps/editor/lib/draw-mode.test.ts`                   |
-| Telemetry token `LinkCard`                              | `elementTelemetryType` case                                 | `apps/editor/lib/element-telemetry.test.ts`           |
-| Boxed                                                   | `isBoxed is true for every boxed-element kind…`             | `packages/document/src/geometry.test.ts`              |
-| No inline text                                          | `is false for label-less kinds…`                            | `packages/document/src/element-has-text.test.ts`      |
-| Shadow supported                                        | `supportsShadow` suite                                      | `packages/document/src/shadow.test.ts`                |
-| Theme leaves cards alone                                | none                                                        |                                                       |
-| Stale-meta guard, unfurl only for cards, meta commit    | none (GB9, GB11, GB16)                                      |                                                       |
-| Contrast                                                | none (GB14)                                                 |                                                       |
+| Rule                                                    | Test                                                        | File                                                      |
+| ------------------------------------------------------- | ----------------------------------------------------------- | --------------------------------------------------------- |
+| Blocked hosts and ranges                                | `blocks loopback / localhost / .local / metadata + private` | `../packages/api-kit/src/unfurl.test.ts`                  |
+| Public hosts allowed                                    | `allows public hosts + public IPs`                          | `../packages/api-kit/src/unfurl.test.ts`                  |
+| Domains starting `fc` / `fd` allowed `[QB12]`           | `allows public hosts + public IPs`                          | `../packages/api-kit/src/unfurl.test.ts`                  |
+| Same hosts refused as webhooks and image uploads        | `refuses every private, internal and metadata host`         | `../packages/api-kit/src/private-host-parity.test.ts`     |
+| http(s) only                                            | `parsePublicHttpUrl` suite                                  | `../packages/api-kit/src/unfurl.test.ts`                  |
+| og:\* precedence, relative resolution, favicon fallback | `buildUnfurlResult` suite                                   | `../packages/api-kit/src/unfurl.test.ts`                  |
+| Rate limit, redirect re-check, non-HTML, timeout, cap   | none (GB16)                                                 |                                                           |
+| 280×120 factory, no link or meta                        | `createLinkCard is a 280x120 boxed bookmark…`               | `../packages/document-model/src/factories.test.ts`        |
+| Drawn to size                                           | `draws a link card to the dragged box`                      | `apps/editor/lib/draw-commit.test.ts`                     |
+| Draw banner copy                                        | `drawBannerMessage` case                                    | `apps/editor/lib/draw-mode.test.ts`                       |
+| Telemetry token `LinkCard`                              | `elementTelemetryType` case                                 | `apps/editor/lib/element-telemetry.test.ts`               |
+| Boxed                                                   | `isBoxed is true for every boxed-element kind…`             | `../packages/document-model/src/geometry.test.ts`         |
+| No inline text                                          | `is false for label-less kinds…`                            | `../packages/document-model/src/element-has-text.test.ts` |
+| Shadow supported                                        | `supportsShadow` suite                                      | `../packages/document-model/src/shadow.test.ts`           |
+| Theme leaves cards alone                                | none                                                        |                                                           |
+| Stale-meta guard, unfurl only for cards, meta commit    | none (GB9, GB11, GB16)                                      |                                                           |
+| Contrast                                                | none (GB14)                                                 |                                                           |
 
 ## Constants and configuration
 

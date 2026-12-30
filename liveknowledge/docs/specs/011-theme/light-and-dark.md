@@ -54,7 +54,7 @@ the header (`colourIsOpaque`).
 - **A box's text and fill are drawn as a pair.** Each colour is redrawn on its own, so a box whose fill is one of the
   theme's colours but whose text is someone's choice (a template's white box with slate text) would get the half's
   fill under the stored text. Where that would put the text on its fill below 4.5:1, and read worse than the stored
-  pair does, the box keeps its stored fill and text instead (its outline still follows the half). `packages/document/src/theme-halves.test.ts` covers the rule, and
+  pair does, the box keeps its stored fill and text instead (its outline still follows the half). `../packages/document-model/src/theme-halves.test.ts` covers the rule, and
   `apps/editor/lib/template-theme-contrast.test.ts` every template under every theme, for a light- and a dark-mode
   viewer.
 - **A theme never sinks a label into what is behind it.** Picking a theme or a look, or drawing a tab in the other
@@ -63,7 +63,7 @@ the header (`colourIsOpaque`).
   what is drawn behind it (the topmost larger filled element under its centre, else the plain paper) and read worse
   than it did on white, it is drawn in its ink walked in lightness, hue and chroma kept, until it reaches 3:1
   (`withReadableLabelInks`, shared by every product in `packages/model-core/src/label-backdrop.ts`, bound here in
-  `packages/document/src/label-backdrop.ts`). A template's dark words made for white paper (a resume's job titles, a
+  `../packages/document-model/src/label-backdrop.ts`). A template's dark words made for white paper (a resume's job titles, a
   heading) are drawn walked in the dark editor rather than vanishing; dark words on a light panel keep their ink, since
   the panel is what they are read against. Nothing stored changes, and an export prints them as made. Words on a page
   with a fill of its own are drawn for that page (the next point), never walked against the paper. A label no redraw

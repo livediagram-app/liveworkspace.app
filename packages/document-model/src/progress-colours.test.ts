@@ -6,10 +6,10 @@ import {
   defaultTextColor,
   MIN_TEXT_CONTRAST,
   type CanvasSurface,
-} from '@liveworkspace/document-model/colors';
-import { createShape } from '@liveworkspace/document-model/shape-factory';
+} from './colors';
+import { createShape } from './shape-factory';
 import { svgProgressBar } from '@liveworkspace/element-model/svg-render-data';
-import { svgBoxed } from '@liveworkspace/document-model/svg-render';
+import { svgBoxed } from './svg-render';
 import {
   PROGRESS_TRACK_DEFAULT,
   progressLabelInks,

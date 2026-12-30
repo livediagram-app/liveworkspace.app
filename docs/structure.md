@@ -34,6 +34,7 @@ liveworkspace/                 git root, one pnpm workspace, one lockfile, one t
 │  ├─ comparisons              every app's comparison pages, built once; each app's marketing hosts its own
 │  ├─ data-export              Download Your Data's contract: limits, export keys and states, the link's message, the doors' paths
 │  ├─ diagram-lint             the numbers, line formats and ring test livediagram's and livedocuments' diagram lint judge by, and the fixes livedocuments' and liveknowledge's findings end with (`pages-fixes`)
+│  ├─ document-model           the model livedocuments and liveknowledge share: the element union, its factories, themes, layers, validation, stored-data repairs, realtime ops and SVG export; each product's document package re-exports it with its pages and its own fields
 │  ├─ document-views           the agent views of a document that read no element union (budgets, elision, fields), for livediagram and livedocuments
 │  ├─ drive                    the Drive mirror's contract: cadence, formats, the plan, wire shapes, backoff, and the in-memory Google (Drive v3 and OAuth) its tests and the mirror's run against (`fake-google`)
 │  ├─ e2e-kit                  the editors' Playwright measuring sticks: the contrast audit, the optical audit and its snap, the canvas probe's runner (`canvas-probe`, its gestures) and calibration, interactive reading, trace tasks and budget, and the api's answers the specs read back (`stored`)
@@ -346,6 +347,20 @@ Each step is its own PR, and both products build and pass their tests after ever
      one out, the reference's node view) is one copy too, `@liveworkspace/article/article-footnote-editor`, imported
      by path so the document packages that re-export the index carry no ProseMirror; it reads the `footnote` and
      `table_row` nodes by name, as each product's writing schema differs in its other marks.
+   - `document`, the union slice: `@liveworkspace/document-model` (`packages/document-model`) holds what livedocuments'
+     and liveknowledge's document packages share, the element union itself included, about 75 modules and 128 tests.
+     Their unions held the same kinds, and differed only by optional fields: livedocuments' `container`,
+     `progressHidePercent`, `chartAxisFromData`, `backdrop` and `tableRules`, liveknowledge's `due` on an assigned
+     action. So the shared types hold the common fields (generic over the action), each product's `element-types` and
+     `element-union` add its own, and the two are assignable to each other both ways
+     ([architecture.md](../liveworkspace/docs/specs/002-architecture/architecture.md#the-shared-document-model)).
+     The differences became bindings: `createDocumentValidation` (a text's Backdrop, a page's parent),
+     `createStoredTabMigration` (a knowledgebase page's own steps), `tabToJsonTextAs` (the product's file kind). Where
+     liveknowledge was behind it took livedocuments' side: a copied container goes in before what it holds, and a
+     picture's kept original is mapped with it into an offline copy. Still in each product: `page.ts` and what calls
+     `pagesOf`, because the two products read a stored page differently (flashcards and page designs against the
+     continuous page), and with it the article layout, page edits, decks and page inks; the stored field lists; and
+     automations.
    - Still in each product's model package: everything typed on its element union (`Element`, `ShapeElement`,
      `ArrowElement`, `BoxedElement`, `Tab`), which differs per product. That is most of the identical code
      (about 130 more files that read the same in all four, from arrow paths to the SVG renderer), because they

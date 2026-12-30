@@ -3772,6 +3772,7 @@ export const COMPONENT_SCHEMAS: ComponentSchemas = {
     ]
   },
   "ElementAction": {
+    "additionalProperties": false,
     "properties": {
       "assignee": {
         "$ref": "#/components/schemas/ElementActionAssignee"
@@ -3811,15 +3812,15 @@ export const COMPONENT_SCHEMAS: ComponentSchemas = {
       }
     },
     "required": [
-      "assignee",
-      "assignerId",
-      "assignerName",
-      "createdAt",
-      "description",
       "id",
       "name",
-      "status",
+      "description",
+      "assignee",
       "teamId",
+      "assignerId",
+      "assignerName",
+      "status",
+      "createdAt",
       "updatedAt"
     ],
     "type": "object"

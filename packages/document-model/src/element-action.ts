@@ -31,8 +31,7 @@ export type ElementActionAssignee = {
 export const ACTION_STATUSES = ['open', 'done', 'wont-do'] as const;
 export type ElementActionStatus = (typeof ACTION_STATUSES)[number];
 
-// An assigned action, with the optional fields a product adds to it.
-export type ElementAction<Extra extends object = object> = Extra & {
+type ActionFields = {
   id: string;
   // Required, short ("Confirm the retry budget").
   name: string;
@@ -51,6 +50,11 @@ export type ElementAction<Extra extends object = object> = Extra & {
   createdAt: number; // unix ms
   updatedAt: number; // unix ms
 };
+
+export type ElementAction = ActionFields;
+
+// An assigned action with the optional fields a product adds to it.
+export type ElementActionWith<Extra extends object> = ActionFields & Extra;
 
 export function createElementAction(input: {
   name: string;

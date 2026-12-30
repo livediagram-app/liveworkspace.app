@@ -40,7 +40,7 @@ EA1 onwards in [DEFAULTS.md](DEFAULTS.md).
 | ---------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------ |
 | `../packages/model-core/src/animation-sets.ts`                   | the six catalogues, reveals, titles, labels, telemetry types, kept values; a leaf                                                          |
 | `../packages/model-core/src/animation.ts`                        | speed, `animLoops`, icon and progress sets; re-exports `animation-sets`                                                                    |
-| `packages/document/src/animation-membership.ts`                  | `bodyAnimationSetOf`, `takesShapeMotions`, `shapeAnimationsFor`, `animationSectionOf`, `carriesWords`, `inAnimationSet`, `animationSetsOf` |
+| `../packages/document-model/src/animation-membership.ts`         | `bodyAnimationSetOf`, `takesShapeMotions`, `shapeAnimationsFor`, `animationSectionOf`, `carriesWords`, `inAnimationSet`, `animationSetsOf` |
 | `apps/editor/lib/animation-set-writes.ts`                        | `withSetAnimation`, `withSetAnimationSpeed`, `withSetAnimationRepeat`, `withoutAnimations`, `setAnimationState`                            |
 | `apps/editor/lib/animation-classes.ts`                           | `ANIMATION_CLASS_PREFIX`, `setAnimationClass`, `bodySetClass`                                                                              |
 | `apps/editor/components/palette/AnimationSections.tsx`           | every animation category for a selection, `animationCategoriesOf` (single and multi menus)                                                 |
@@ -303,17 +303,17 @@ in `../liveworkspace/apps/site/app/telemetry/liveknowledge/event-explanations.ts
 
 ## Testing
 
-| Rule                                                                | Test                                                        |
-| ------------------------------------------------------------------- | ----------------------------------------------------------- |
-| Membership, Shape motions, carries words, set order, kept values    | `packages/document/src/animation-membership.test.ts`        |
-| Every option has a rule in its sheet, none orphaned, reduced motion | `apps/editor/app/animation-classes.test.ts`                 |
-| One category per set present                                        | `apps/editor/components/palette/AnimationSections.test.tsx` |
-| Tiles, labels, kept tile                                            | `apps/editor/components/palette/AnimationSetTiles.test.tsx` |
-| Writes act on members only; None per section; Text clears legacy    | `apps/editor/lib/animation-set-writes.test.ts`              |
-| A motion plays on a photo, a chart, a concept graphic               | `apps/editor/components/canvas/animation-routing.test.ts`   |
-| Painter copies within a set, a motion to its takers, Text to words  | `apps/editor/lib/format-painter.test.ts`                    |
-| Granularity, fallbacks, counting, determinism, aria, budget         | `apps/editor/components/canvas/animated-words.test.tsx`     |
-| New stylesheets kept out of the chrome motion budget                | `apps/editor/motion-budget.test.ts`                         |
+| Rule                                                                | Test                                                          |
+| ------------------------------------------------------------------- | ------------------------------------------------------------- |
+| Membership, Shape motions, carries words, set order, kept values    | `../packages/document-model/src/animation-membership.test.ts` |
+| Every option has a rule in its sheet, none orphaned, reduced motion | `apps/editor/app/animation-classes.test.ts`                   |
+| One category per set present                                        | `apps/editor/components/palette/AnimationSections.test.tsx`   |
+| Tiles, labels, kept tile                                            | `apps/editor/components/palette/AnimationSetTiles.test.tsx`   |
+| Writes act on members only; None per section; Text clears legacy    | `apps/editor/lib/animation-set-writes.test.ts`                |
+| A motion plays on a photo, a chart, a concept graphic               | `apps/editor/components/canvas/animation-routing.test.ts`     |
+| Painter copies within a set, a motion to its takers, Text to words  | `apps/editor/lib/format-painter.test.ts`                      |
+| Granularity, fallbacks, counting, determinism, aria, budget         | `apps/editor/components/canvas/animated-words.test.tsx`       |
+| New stylesheets kept out of the chrome motion budget                | `apps/editor/motion-budget.test.ts`                           |
 
 ## Constants and configuration
 

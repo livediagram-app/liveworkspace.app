@@ -1,10 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
 import { createShape, isValidElement, isValidTab } from './index';
-import {
-  mergeElementUpdate,
-  normaliseElement,
-  normaliseElements,
-} from '@liveworkspace/document-model/element-normalise';
+import { mergeElementUpdate, normaliseElement, normaliseElements } from './element-normalise';
 
 // docs/specs/015-api/mcp-server.md §4.7a: the content-carrying kinds are made safe before validation.
 

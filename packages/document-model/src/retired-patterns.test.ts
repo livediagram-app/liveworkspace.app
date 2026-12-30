@@ -1,9 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import {
-  RETIRED_PATTERNS,
-  isBackgroundPattern,
-} from '@liveworkspace/document-model/retired-patterns';
-import { migrateIncomingTab, migrateStoredTab } from '@liveworkspace/document-model/stored-tab';
+import { RETIRED_PATTERNS, isBackgroundPattern, migrateRetiredPattern } from './retired-patterns';
+import { migrateIncomingTab, migrateStoredTab } from './stored-tab';
 import type { Tab } from './index';
 
 // The Isometric background pattern left this product on 2026-10-25 (docs/specs/008-canvas/canvas-and-palette.md
@@ -42,5 +39,6 @@ describe('the retired Isometric pattern', () => {
   it('leaves a tab on any other pattern as it is', () => {
     const tab = { id: 't', name: 'T', backgroundPattern: 'graph', elements: [] } as Tab;
     expect(migrateStoredTab(tab).backgroundPattern).toBe('graph');
+    expect(migrateRetiredPattern(tab)).toBe(tab);
   });
 });

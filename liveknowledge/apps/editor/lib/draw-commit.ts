@@ -27,6 +27,7 @@ import {
   defaultIconAnimation,
   type ArrowElement,
   type ArrowEnds,
+  type BoxedElement,
   type Element,
   type LaidOutPage,
   type Tab,
@@ -252,7 +253,7 @@ export function buildDrawnBoxed(
   endY: number,
   inheritFrom: Element | null,
   activeTab: Tab,
-) {
+): BoxedElement {
   // A text style is its own size and alignment, whatever is selected and whatever the tab's text size.
   if (intent.type === 'text') {
     const text = buildDrawnText(

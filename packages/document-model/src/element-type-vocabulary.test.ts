@@ -5,7 +5,7 @@ import { ELEMENT_TYPES, isValidElement, isValidTab } from './validate';
 
 // The element vocabulary exists twice, like the shape vocabulary next door
 // (shape-kind.test.ts): as the `Element` union — nine boxed interfaces in
-// element-types.ts plus `ArrowElement` in arrow-types.ts, each with a literal
+// element-types.ts and the two files it re-exports, plus `ArrowElement` in arrow-types.ts, each with a literal
 // `type` discriminant — and as the runtime `ELEMENT_TYPES` set in validate.ts.
 //
 // This one is worth MORE than the shape guard, because the failure is bigger.
@@ -30,7 +30,9 @@ function read(name: string): string {
   return readFileSync(fileURLToPath(new URL(name, import.meta.url)), 'utf8');
 }
 
-const BOXED_SRC = read('./element-types.ts');
+const BOXED_SRC = ['./shape-element.ts', './text-elements.ts', './element-types.ts']
+  .map(read)
+  .join('\n');
 const ARROW_SRC = read('./arrow-types.ts');
 const UNION_SRC = read('./element-union.ts');
 

@@ -9,12 +9,12 @@ Scope, by file:
 
 | File                                                          | Role                                                                                                  |
 | ------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------- |
-| `packages/document/src/web-components.ts`                     | `StatItem.change`, `STAT_CHANGE_MAX`, `statRowLayout` (value / caption / change rects), `withWebRows` |
+| `../packages/document-model/src/web-components.ts`            | `StatItem.change`, `STAT_CHANGE_MAX`, `statRowLayout` (value / caption / change rects), `withWebRows` |
 | `../packages/element-model/src/stat-count.ts`                 | `statTrend`, `statTrendColour`, `parseCountable`, `countFrame`, `STAT_COUNT_MS`                       |
-| `packages/document/src/shape-variants.ts`                     | The `big-number` variant                                                                              |
-| `packages/document/src/validate-shape.ts`                     | `stats[].change`, `statCountUp`                                                                       |
+| `../packages/document-model/src/shape-variants.ts`            | The `big-number` variant                                                                              |
+| `../packages/document-model/src/validate-shape.ts`            | `stats[].change`, `statCountUp`                                                                       |
 | `packages/document/src/element-types.ts`, `element-fields.ts` | `statCountUp`                                                                                         |
-| `packages/document/src/svg-render-web.ts`                     | The export draws value, caption and change pill from the layout                                       |
+| `../packages/document-model/src/svg-render-web.ts`            | The export draws value, caption and change pill from the layout                                       |
 | `packages/document-views/src/state-attribute.ts`              | `value caption (change)`                                                                              |
 | `packages/agent-verbs/src/mcp/element-docs.ts`                | The element docs                                                                                      |
 | `apps/editor/components/canvas/web/StatRowFace.tsx`           | The face, the change pill, `CountUpValue`                                                             |

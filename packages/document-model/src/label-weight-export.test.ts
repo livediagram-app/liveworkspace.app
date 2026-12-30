@@ -3,9 +3,9 @@ import { labelCssFont, labelWeight } from '@liveworkspace/element-model/label-we
 import { resetLabelMeasureContext } from '@liveworkspace/element-model/svg-render-primitives';
 import { wrapExportRuns } from '@liveworkspace/element-model/svg-render-labels';
 import { standInBrowser, standInWidth } from '@liveworkspace/element-model/testing/font-stand-in';
-import { createShape, createSticky, createText } from '@liveworkspace/document-model/factories';
-import { describeBoxedExport } from '@liveworkspace/document-model/svg-render-describe';
-import { renderElementsToSvg } from '@liveworkspace/document-model/svg-render';
+import { createShape, createSticky, createText } from './factories';
+import { describeBoxedExport } from './svg-render-describe';
+import { renderElementsToSvg } from './svg-render';
 
 // docs/specs/020-import-export/export-fidelity.md "A label is set at the canvas's weight" (Work Tracker 1769).
 const text = (o: object = {}) => ({

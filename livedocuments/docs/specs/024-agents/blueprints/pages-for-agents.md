@@ -18,7 +18,7 @@ function and a test here; nothing here adds design.
 | Markdown in / out | `articleFromMarkdown(text, current?)`, `articleToMarkdown(flow)`, `articleWordCount`, `articleTitleOf`, `ARTICLE_MARKDOWN_MAX`                                                                | `../packages/article/src/article-markdown-io.ts`                                                     |
 | paste reading     | `parseMarkdownBlocks`, `parseInline`, `looksLikeMarkdown`, `plainTextBlocks` (moved); marks read by `readInlineRuns`                                                                          | `../packages/article/src/article-markdown.ts`, `article-inline-reader.ts`                            |
 | layout build      | `buildPageLayout(layout, page)` (moved)                                                                                                                                                       | `packages/templates/src/page-layout-build.ts`                                                        |
-| page paint        | `withBackgroundPatch`, `sameFill`, `PAGE_GRADIENT_ANGLE` (moved)                                                                                                                              | `packages/document/src/page-paint.ts`                                                                |
+| page paint        | `withBackgroundPatch`, `sameFill`, `PAGE_GRADIENT_ANGLE` (moved)                                                                                                                              | `../packages/document-model/src/page-paint.ts`                                                       |
 | summaries         | `pageSummaries`, `articleSummaries`, `describeBackground`                                                                                                                                     | `packages/api-schema/src/pages-summary.ts`                                                           |
 | article frames    | `tabArticleOps(before, after, { agent })`, `ARTICLE_FRAME_CHARS` (moved)                                                                                                                      | `packages/api-schema/src/article-frames.ts`                                                          |
 | submit            | `submitPages`, `pagesRoomOps`                                                                                                                                                                 | `apps/api/src/changesets/pages.ts`                                                                   |
@@ -44,7 +44,7 @@ Banned synonyms: "document" for an article, "slide deck" for a tab of slides (it
 2. `buildPageLayout` now lives in `packages/templates/src/page-layout-build.ts`; the editor's callers import it
    from `@livedocuments/templates`.
 3. `withBackgroundPatch`, `sameFill` and `PAGE_GRADIENT_ANGLE` now live in
-   `packages/document/src/page-paint.ts`; the editor's paint module re-exports them and keeps only what
+   `../packages/document-model/src/page-paint.ts`; the editor's paint module re-exports them and keeps only what
    draws.
 4. The tab transforms inside `apps/editor/hooks/editor/page-edits.ts` became pure functions in
    `packages/document/src/pages-edits.ts`. Each takes the tab and answers `{ tab } | { refused: PageEditRefusal }`

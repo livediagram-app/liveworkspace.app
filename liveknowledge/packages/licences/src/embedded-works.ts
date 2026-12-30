@@ -47,7 +47,7 @@ export const EMBEDDED_WORKS: readonly EmbeddedWork[] = [
   LUCIDE_WORK,
   FEATHER_WORK,
   // The map element's country outlines and places (docs/specs/009-elements/map.md "Geometry"), generated from
-  // Natural Earth 1:110m into the document package's own source.
+  // Natural Earth 1:110m into the shared document model.
   {
     id: 'natural-earth',
     name: 'Natural Earth',
@@ -55,7 +55,7 @@ export const EMBEDDED_WORKS: readonly EmbeddedWork[] = [
     licence: 'LicenseRef-Public-Domain',
     carrier: 'liveknowledge source (map geometry)',
     homepage: 'https://www.naturalearthdata.com',
-    trigger: { sources: ['packages/document/src/map-geometry.generated.ts'] },
+    trigger: { sources: ['packages/document-model/src/map-geometry.generated.ts'] },
     texts: text('natural-earth-5.1.2-LICENSE.txt'),
   },
 ];

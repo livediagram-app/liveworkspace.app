@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import { migrateRetiredTheme, RETIRED_THEMES } from '@liveworkspace/document-model/retired-themes';
+import { migrateRetiredTheme } from '@liveworkspace/document-model/retired-themes';
 import { migrateStoredTab } from './stored-tab';
-import { RETIRED_THEME_IDS, THEMES } from '@liveworkspace/document-model/themes-data';
+import { THEMES } from '@liveworkspace/document-model/themes-data';
 import type { Element } from './index';
 
 const box = (extra: Record<string, unknown>) =>
@@ -19,11 +19,6 @@ const box = (extra: Record<string, unknown>) =>
 // UML, retired here while livediagram keeps it (docs/specs/011-theme/retired-schemes.md "UML").
 describe('the retired UML theme', () => {
   const mono = THEMES.find((t) => t.id === 'mono')!;
-
-  it('is gone from this catalogue, and every theme left out of it has a migration', () => {
-    expect(THEMES.map((t) => t.id)).not.toContain('uml');
-    for (const id of RETIRED_THEME_IDS) expect(Object.hasOwn(RETIRED_THEMES, id), id).toBe(true);
-  });
 
   it("moves a stored tab on UML to Mono on read, UML's colours to Mono's and a picked colour kept", () => {
     const out = migrateStoredTab({

@@ -5,11 +5,11 @@ precision.
 
 Scope, by file:
 
-| File                                   | Role                                                                  |
-| -------------------------------------- | --------------------------------------------------------------------- |
-| `packages/document/src/themes-data.ts` | `THEMES`: the catalogue; a scheme outside it is simply absent         |
-| `packages/document/src/themes.ts`      | `getBuiltInTheme(id, appearance)`: an unknown id resolves to Default  |
-| `packages/document/src/stored-tab.ts`  | `migrateStoredTab`: the stored-tab settle, with no colour-scheme step |
+| File                                            | Role                                                                  |
+| ----------------------------------------------- | --------------------------------------------------------------------- |
+| `../packages/document-model/src/themes-data.ts` | `THEMES`: the catalogue; a scheme outside it is simply absent         |
+| `../packages/document-model/src/themes.ts`      | `getBuiltInTheme(id, appearance)`: an unknown id resolves to Default  |
+| `../packages/document-model/src/stored-tab.ts`  | `migrateStoredTab`: the stored-tab settle, with no colour-scheme step |
 
 ## Domain and naming
 
@@ -47,15 +47,15 @@ Nothing is stored or rewritten for an unknown id. `Tab.theme` keeps whatever id 
 
 Derived from [Retired colour schemes, UML](../retired-schemes.md#uml). Scope, by file:
 
-| File                                                | Role                                                                                                                             |
-| --------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------- |
-| `packages/element-model/src/retired-themes.ts`      | `bindRetiredThemes(retired, deps?)`, the role-by-role rewrite; `UML_AS_RETIRED`, frozen                                          |
-| `packages/element-model/src/retired-uml.ts`         | `RETIRED_THEME_IDS` (`uml`), `THEMES` (the shared catalogue less UML), `RETIRED_THEMES` (`uml` to `mono`), `migrateRetiredTheme` |
-| `packages/document/src/themes-data.ts`, `themes.ts` | Re-export `THEMES` (and `RETIRED_THEME_IDS`) from `retired-uml` over the shared modules                                          |
-| `packages/document/src/retired-themes.ts`           | `packages/document/src/retired-themes.ts` re-exports `migrateRetiredTheme` and `RETIRED_THEMES`                                  |
-| `packages/document/src/stored-tab.ts`               | `migrateStoredTab` runs `migrateRetiredTheme` on every read                                                                      |
-| `apps/editor/lib/tab-looks.ts`                      | Textbook and Schematic wear `mono`; Textbook sits before Spectrum, Whiteboard after it                                           |
-| `../packages/workbench/src/lib/themes-taxonomy.ts`  | `THEME_DESCRIPTIONS` is `Record<Exclude<ThemeId, 'uml'>, string>`: UML has no blurb                                              |
+| File                                                         | Role                                                                                                                             |
+| ------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------- |
+| `packages/element-model/src/retired-themes.ts`               | `bindRetiredThemes(retired, deps?)`, the role-by-role rewrite; `UML_AS_RETIRED`, frozen                                          |
+| `packages/element-model/src/retired-uml.ts`                  | `RETIRED_THEME_IDS` (`uml`), `THEMES` (the shared catalogue less UML), `RETIRED_THEMES` (`uml` to `mono`), `migrateRetiredTheme` |
+| `../packages/document-model/src/themes-data.ts`, `themes.ts` | Re-export `THEMES` (and `RETIRED_THEME_IDS`) from `retired-uml` over the shared modules                                          |
+| `../packages/document-model/src/retired-themes.ts`           | `../packages/document-model/src/retired-themes.ts` re-exports `migrateRetiredTheme` and `RETIRED_THEMES`                         |
+| `../packages/document-model/src/stored-tab.ts`               | `migrateStoredTab` runs `migrateRetiredTheme` on every read                                                                      |
+| `apps/editor/lib/tab-looks.ts`                               | Textbook and Schematic wear `mono`; Textbook sits before Spectrum, Whiteboard after it                                           |
+| `../packages/workbench/src/lib/themes-taxonomy.ts`           | `THEME_DESCRIPTIONS` is `Record<Exclude<ThemeId, 'uml'>, string>`: UML has no blurb                                              |
 
 Behaviour, `migrateRetiredTheme(tab)`:
 

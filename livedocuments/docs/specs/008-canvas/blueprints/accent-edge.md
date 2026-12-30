@@ -7,7 +7,7 @@ Derived from [Accent edge](../accent-edge.md). Defaults in [DEFAULTS.md](DEFAULT
 | `../packages/element-model/src/accent-edge.ts`                      | Vocabulary, `supportsAccentEdge`, geometry, colour, `svgAccentEdge` |
 | `packages/document/src/element-types.ts`                            | `accentEdge`, `accentEdgeColor` on `ShapeElement`                   |
 | `packages/document/src/element-fields.ts`                           | Both fields listed for `shape`                                      |
-| `packages/document/src/svg-render-boxed.ts`                         | Appends `svgAccentEdge` after the box, before the face and label    |
+| `../packages/document-model/src/svg-render-boxed.ts`                | Appends `svgAccentEdge` after the box, before the face and label    |
 | `../packages/workbench/src/components/canvas/AccentEdgeOverlay.tsx` | The canvas bar, clipped by the wrapper's own radius                 |
 | `apps/editor/components/canvas/boxed-element-face-parts.tsx`        | Mounts the overlay (one line)                                       |
 | `apps/editor/components/palette/AccentEdgeRow.tsx`                  | The Border category's Accent Edge row + colour well                 |
@@ -108,7 +108,7 @@ path of its own).
 
 | Rule                                     | Test file                                                                |
 | ---------------------------------------- | ------------------------------------------------------------------------ |
-| Supported kinds, resolution, E1, E2      | `packages/document/src/accent-edge.test.ts`                              |
+| Supported kinds, resolution, E1, E2      | `../packages/document-model/src/accent-edge.test.ts`                     |
 | Thickness clamp and rects per edge       | same                                                                     |
 | Export draws a clipped bar in the colour | same (`svgAccentEdge`), `svg-render.test.ts`                             |
 | Canvas overlay draws per edge / nothing  | `../packages/workbench/src/components/canvas/AccentEdgeOverlay.test.tsx` |

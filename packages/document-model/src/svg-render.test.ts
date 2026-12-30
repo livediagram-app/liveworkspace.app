@@ -8,11 +8,11 @@ import type {
   Tab,
   TableElement,
 } from './index';
-import { createPinnedArrow, createShape } from '@liveworkspace/document-model/factories';
+import { createPinnedArrow, createShape } from './factories';
 import { tableHeaderColours } from '@liveworkspace/element-model/table-header-colours';
 import { freehandPenStroke, penStrokePath } from '@liveworkspace/element-model/pen-stroke';
 import { r2 } from '@liveworkspace/element-model/svg-render-primitives';
-import { contentBounds, renderElementsToSvg } from '@liveworkspace/document-model/svg-render';
+import { contentBounds, renderElementsToSvg } from './svg-render';
 import { arrowLabelFontStack } from '@liveworkspace/element-model/svg-render-arrows';
 import { arrowLabelPass, layoutArrowLabels } from '@liveworkspace/element-model/arrow-label-layout';
 import { encodeStrokePoints } from '@liveworkspace/model-core/stroke-points';
@@ -198,6 +198,16 @@ describe('renderElementsToSvg', () => {
       expect(svg).not.toContain('stroke-dasharray="4 4"');
       expect(svg.split('A photo')).toHaveLength(3);
       expect(svg).toContain('<title>A photo</title></image>');
+    });
+
+    // docs/specs/009-elements/images.md "The white under a picture": a brand kit's logo has none.
+    it('draws a picture on white, and a brand kit’s logo on the page itself', () => {
+      const resolveImageHref = () => 'data:image/png;base64,AAAA';
+      const white = '<rect x="0" y="0" width="100" height="80" fill="#ffffff"/>';
+      expect(renderElementsToSvg(tab([image('i')]), { resolveImageHref })).toContain(white);
+      const logo = renderElementsToSvg(tab([image('brand-logo-p1')]), { resolveImageHref });
+      expect(logo).toContain('<image');
+      expect(logo).not.toContain(white);
     });
 
     // docs/specs/009-elements/images.md "Alt text": the SVG export names the picture by its alt text.
