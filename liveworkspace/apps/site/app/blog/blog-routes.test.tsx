@@ -68,7 +68,13 @@ describe('the blog’s static pages', () => {
     expect(paths).toContain('/blog/app/livediagram');
     expect(paths).toContain('/blog/topic/meetings');
     expect(paths).toContain('/blog/app/livedesign');
-    for (const entry of blog) expect(entry.lastModified).toBe('2026-12-29');
+    // A guide is dated by its own last change, the blog and each filter by the newest of theirs.
+    const dated = Object.fromEntries(
+      blog.map((e) => [new URL(e.url).pathname, e.lastModified as string]),
+    );
+    for (const a of BLOG_ARTICLES) expect(dated[`/blog/${a.slug}`]).toBe(a.updated);
+    expect(dated['/blog']).toBe('2026-12-30');
+    expect(dated['/blog/topic/ai']).toBe('2026-12-29');
   });
 
   it('serves the feed as RSS', async () => {

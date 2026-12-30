@@ -23,7 +23,10 @@ describe('the blog’s lookups', () => {
     expect(articleBySlug('nope')).toBeUndefined();
     expect(topicById('meetings')?.name).toBe('Better Meetings');
     expect(topicById('nope')).toBeUndefined();
-    expect(articlesForApp('livedesign').map((a) => a.slug)).toEqual(['mobile-app-wireframe']);
+    expect(articlesForApp('livedesign').map((a) => a.slug)).toEqual([
+      'website-wireframe',
+      'mobile-app-wireframe',
+    ]);
     expect(articlesForTopic('ai').map((a) => a.slug)).toEqual([
       'claude-architecture-diagram',
       'connect-claude-to-project-board',
@@ -38,7 +41,7 @@ describe('the blog’s lookups', () => {
   });
 
   it('dates a list by its newest change, and writes days the same in every locale', () => {
-    expect(lastChanged(BLOG_ARTICLES)).toBe('2026-12-29');
+    expect(lastChanged(BLOG_ARTICLES)).toBe('2026-12-30');
     expect(lastChanged([])).toBe('');
     expect(longDate('2026-12-29')).toBe('29 December 2026');
     expect(longDate('2027-01-06')).toBe('6 January 2027');

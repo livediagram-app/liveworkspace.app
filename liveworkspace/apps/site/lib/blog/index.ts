@@ -2,24 +2,44 @@ import type { BrandApp } from '@liveworkspace/brand';
 import { BRAND_APPS } from '@liveworkspace/brand';
 import { thirtySixtyNinetyDayPlan } from './articles/30-60-90-day-plan';
 import { aiKnowledgeBase } from './articles/ai-knowledge-base';
+import { businessProposal } from './articles/business-proposal';
 import { claudeArchitectureDiagram } from './articles/claude-architecture-diagram';
+import { clientOnboarding } from './articles/client-onboarding';
 import { connectClaude } from './articles/connect-claude-to-project-board';
+import { contentCalendar } from './articles/content-calendar';
+import { customerJourneyMap } from './articles/customer-journey-map';
+import { erDiagram } from './articles/er-diagram';
+import { fishboneDiagram } from './articles/fishbone-diagram';
 import { ganttChart } from './articles/gantt-chart';
 import { importTrelloBoard } from './articles/import-trello-board';
 import { incidentPostmortem } from './articles/incident-postmortem';
 import { leaveJira } from './articles/leave-jira';
+import { mermaidDiagramEditor } from './articles/mermaid-diagram-editor';
 import { mobileAppWireframe } from './articles/mobile-app-wireframe';
+import { moveFromAsana } from './articles/move-from-asana';
 import { moveFromConfluence } from './articles/move-from-confluence';
+import { moveFromLucidchart } from './articles/move-from-lucidchart';
 import { moveWiki } from './articles/move-wiki-from-notion';
 import { okrs } from './articles/okrs';
+import { openVisioFile } from './articles/open-visio-file';
+import { orgChart } from './articles/org-chart';
 import { planningPoker } from './articles/planning-poker';
 import { processMap } from './articles/process-map';
+import { projectBrief } from './articles/project-brief';
 import { publicRoadmap } from './articles/public-roadmap';
 import { quarterlyBusinessReview } from './articles/quarterly-business-review';
 import { raciMatrix } from './articles/raci-matrix';
+import { simpleCrm } from './articles/simple-crm';
 import { sprintPlanning } from './articles/sprint-planning';
 import { sprintRetrospective } from './articles/sprint-retrospective';
+import { standardOperatingProcedure } from './articles/standard-operating-procedure';
+import { swotAnalysis } from './articles/swot-analysis';
+import { terraformDiagram } from './articles/terraform-diagram';
+import { trainingCourse } from './articles/training-course';
+import { userStoryMap } from './articles/user-story-map';
+import { virtualAllHands } from './articles/virtual-all-hands';
 import { virtualOffice } from './articles/virtual-office-remote-teams';
+import { websiteWireframe } from './articles/website-wireframe';
 import { plainText } from './inline';
 import type { BlogArticle, BlogTopic, BlogTopicId } from './types';
 
@@ -62,6 +82,26 @@ export const BLOG_TOPICS: readonly BlogTopic[] = [
 
 /** Every guide, newest first: the first is the blog's lead guide. */
 export const BLOG_ARTICLES: readonly BlogArticle[] = [
+  moveFromLucidchart,
+  terraformDiagram,
+  openVisioFile,
+  mermaidDiagramEditor,
+  moveFromAsana,
+  userStoryMap,
+  customerJourneyMap,
+  clientOnboarding,
+  contentCalendar,
+  standardOperatingProcedure,
+  erDiagram,
+  orgChart,
+  simpleCrm,
+  websiteWireframe,
+  businessProposal,
+  virtualAllHands,
+  trainingCourse,
+  fishboneDiagram,
+  projectBrief,
+  swotAnalysis,
   importTrelloBoard,
   ganttChart,
   moveFromConfluence,
