@@ -1,5 +1,11 @@
 // A chrome.* stand-in for the tests: storage in memory, listeners collected, calls recorded.
+import { configure } from '@testing-library/dom';
 import { vi } from 'vitest';
+
+// A find waits one second. Under coverage the first draw of a page can take longer than that on a busy CI runner (the
+// new tab's did, on main), so there it waits ten, inside the 30 the shared config gives the test (docs/ci.md "Speed
+// budgets"). It still ends the moment the text is there.
+if (process.env.LIVEWORKSPACE_COVERAGE) configure({ asyncUtilTimeout: 10_000 });
 
 type Listener = (...args: unknown[]) => unknown;
 

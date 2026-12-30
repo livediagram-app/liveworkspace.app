@@ -339,6 +339,11 @@ the work takes tens of milliseconds or more (one stray collection is small besid
 cost five times the suite's time), and where a second run would not be the same work: a cache the first run
 fills, state it consumes, or a cold first call that is the thing being held to the budget.
 
+Coverage slows waiting too. A coverage run gives a test 30 s in place of 5, but Testing Library's `find` and `waitFor`
+still give up after one second, which a page's first draw can pass on a busy runner. A suite that meets it raises
+`asyncUtilTimeout` under coverage in its setup file, as the browser extension's does
+(`liveworkspace/apps/extension/src/test/setup.ts`), rather than one `find` at a time.
+
 Coverage never judges a budget. Instrumentation runs the same work several times slower, and budgets read
 under it were the commonest red on CI (15 of 25 failed runs in November 2026, each a miss of 1% to 50%). In a
 coverage run `cpuBudgetMs` is unbounded: the test still runs and its lines still count. **`vitest-budgets`**
