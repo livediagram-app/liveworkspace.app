@@ -1,0 +1,39 @@
+{
+  "name": "@liveworkspace/api-core",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "sideEffects": false,
+  "exports": {
+    "./*": "./src/*.ts"
+  },
+  "scripts": {
+    "lint": "oxlint",
+    "test": "vitest run",
+    "test:coverage": "vitest run --coverage && vitest-budgets",
+    "typecheck": "tsc --noEmit",
+    "clean": "rm -rf node_modules .turbo coverage"
+  },
+  "dependencies": {
+    "@liveworkspace/api-kit": "workspace:*",
+    "@liveworkspace/api-schema": "workspace:*",
+    "@liveworkspace/ask": "workspace:*",
+    "@liveworkspace/auth-client": "workspace:*",
+    "@liveworkspace/automations": "workspace:*",
+    "@liveworkspace/element-model": "workspace:*",
+    "@liveworkspace/index-app": "workspace:*",
+    "@liveworkspace/index-client": "workspace:*",
+    "@liveworkspace/model-core": "workspace:*",
+    "@liveworkspace/subscription": "workspace:*"
+  },
+  "devDependencies": {
+    "@cloudflare/workers-types": "^5.20261217.1",
+    "@liveworkspace/oxlint-config": "workspace:*",
+    "@liveworkspace/vitest-config": "workspace:*",
+    "@types/node": "^26.6.11",
+    "@vitest/coverage-v8": "^5.1.2",
+    "oxlint": "^1.98.0",
+    "typescript": "^7.1.2",
+    "vitest": "^5.1.2"
+  }
+}

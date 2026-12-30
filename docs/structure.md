@@ -13,6 +13,7 @@ liveworkspace/                 git root, one pnpm workspace, one lockfile, one t
 │  ├─ ask                      Ask AI in every app but liveknowledge (liveworkspace/docs/specs/020-ask/ask.md): the passages, the request and the answer's reader (shared with liveknowledge's Ask), the `/api/ask` route, built-in AI's daily count and its AI credits with Pro on, the tool in the footer's Tools
 │  ├─ attribution              where sign-ups come from (liveworkspace/docs/specs/008-telemetry/telemetry.md "Where sign-ups come from"): the first-touch cookie, its boot script for the marketing sites, editors and the site, and the closed list of sign-up channels
 │  ├─ api-kit                  the api Workers' plumbing and the protocol helpers their MCPs and CLIs share: responses and CORS, a write body's byte cap, rate-limit keys, link unfurls, refusal logs, the realtime room's element-op gate, a Durable Object alarm's one-second floor, the server renders' image embedder (`embedImages`), the answer to a request that threw (a storage outage 503, else a 500) for every Worker that owns storage, bearer and loopback reads, base64, the API-token shape, OAuth device codes and PKCE, and D1's compound-SELECT limit (`unionAll`, and the test databases' guard)
+│  ├─ api-core                 what every product's api Worker does with its own item, over `api-kit` and `index-app`: factories a product binds once with its nouns, store and gates, and the test suites each api runs over its own routes, store and room (`testing/*-suite`)
 │  ├─ api-schema               the wire shapes every product's api, MCP and CLI agree on: access levels, presence, API tokens, build ids, what a product whose item is a document shares (its page path, its Trash's noun), and livedocuments' and liveknowledge's article caret, calls to action, Jump back in's use window and their lint codes (`pages-lint`)
 │  ├─ article                  an article's writing, for livedocuments and liveknowledge: blocks and runs, footnotes (and the editors' ProseMirror footnotes, `article-footnote-editor`), tables, headers and footers, the table of contents, and Markdown read (paste) and written (agents, the Markdown export), the readability check, a paragraph hold's wire shape, and the safe HTML an article publishes as (`article-html`: liveknowledge's Publish to the Web and livesites's posts)
 │  ├─ connected-content        another app's item read for display, as the person (their grant from the index, the app's own reads): articles, a knowledgebase's pages, a form's questions and a design's pages, shaped for drawing; livesites's connected sections
@@ -185,8 +186,8 @@ liveworkspace/
 │  │                               tabs, explorer, panels, chrome, split view, start
 │  │                               screen, toasts, providers. A product hands it the tab
 │  │                               kinds it offers.
-│  └─ api-core                     NEW: the shared API routes (documents, sharing,
-│                                  teams, tokens, trash) that each product's API Worker mounts
+│  └─ api-core                     what each product's API Worker does with its item (its routes, room and
+│                                  store), as factories it binds once and the suites it runs over them
 ├─ liveworkspace/apps/
 │  ├─ accounts                     sign-in, teams, tokens, settings
 │  ├─ telemetry                    every product's anonymous events; the dashboard is the site's /telemetry
@@ -779,6 +780,14 @@ Each step is its own PR, and both products build and pass their tests after ever
      the messages only it has). To `element-model`: a drag's preview on the wire (`drag-preview`, `drag-preview-ride`).
      livesites binds both slices too: its CLI keeps no read copies (`readCopies` answers none) and refuses the commands
      a site no longer has in their own words (`RETIRED_VERBS`, an option of `createRoute`).
+   - Seventh slice, the tests every api repeated over its own routes, store and room. `@liveworkspace/api-core` is a
+     new package: it sits on `api-kit` and `index-app` (which itself uses `api-kit`, so none of this could live there).
+     Its `testing/` holds one suite per subject (`tab-delta-suite`, `ask-suite`, `reorder-suite` and so on), each a
+     function a product's test calls with its item's noun, its handlers and its `sqliteD1`. A product's test file keeps
+     its module mocks, that call, and the cases only it has. Where the products really differ, the suite takes the
+     difference as a binding that has to be given, never a default that hides it: who may save a tab delta
+     (liveknowledge's Participant may), what a one-tab link to another tab's delta answers (403 or 404), and what a
+     comment on a full tab answers (410 in livehuddle, which has no comments, else 413).
 
 6. **Avatar mode out of livediagram's editor**, so a second product (livehuddle) can walk the same characters.
    `@liveworkspace/avatar` (`packages/avatar` then) held the parts of Avatar mode that read no element union: the sprite
