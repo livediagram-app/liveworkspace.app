@@ -1,7 +1,8 @@
 'use client';
 
 import { aiEnabledNow } from '@liveworkspace/settings-ui/ai-enabled';
-import { hasOwnAiKey } from '@liveworkspace/workbench/components/ai/ai-source-scope';
+import { aiKeyFailureWords } from '@liveworkspace/ai/key-failure';
+import { aiKeyApplies } from '@liveworkspace/workbench/components/ai/ai-source-scope';
 import { ReadKeyFailed } from '@/lib/api/ai';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import {
@@ -69,7 +70,7 @@ export function usePhotoDraft(deps: PhotoDraftDeps): PhotoDraftApi {
   // Cancel pressed in that window must not land a draft over a board the
   // author has moved on from.
   const runRef = useRef(0);
-  // Whether the person's own key read this run's notes, so a re-read goes the same way.
+  // Whether the team's or person's own key read this run's notes, so a re-read goes the same way.
   const keyedRef = useRef(false);
   // The tab this session's draft landed on, while its view state stands.
   const landedOnRef = useRef<string | null>(null);
@@ -190,10 +191,10 @@ export function usePhotoDraft(deps: PhotoDraftDeps): PhotoDraftApi {
     async (detection: PhotoDetection, controller: AbortController, run: number) => {
       const current = () => runRef.current === run;
       try {
-        // A deployment with no model still reads on the person's own key: asked here, when a photo is read, never on load.
+        // A deployment without built-in AI still reads on a key: asked here, when a photo is read, never on load.
         const { aiEnabled, signedIn } = live.current;
         // With No AI on nothing asks for a key: this device reads (selectReader).
-        keyedRef.current = !aiEnabled && signedIn && aiEnabledNow() ? await hasOwnAiKey() : false;
+        keyedRef.current = !aiEnabled && signedIn && aiEnabledNow() ? await aiKeyApplies() : false;
         if (!current()) return;
         const { read } = selectReader({
           aiEnabled,
@@ -243,7 +244,7 @@ export function usePhotoDraft(deps: PhotoDraftDeps): PhotoDraftApi {
           );
         } else if (answer.failure) {
           live.current.toastError(
-            `${answer.unread ?? 0} notes could not be read (${answer.failure}). Type those in yourself.`,
+            `${answer.unread ?? 0} notes could not be read. Type those in yourself.`,
           );
         }
       } catch (err) {
@@ -253,7 +254,11 @@ export function usePhotoDraft(deps: PhotoDraftDeps): PhotoDraftApi {
         setReview((prev) =>
           prev && prev.detection === detection ? { ...prev, readError: token, keyFailure } : prev,
         );
-        live.current.toastError(ERROR_TOASTS[token] ?? ERROR_TOASTS.ai_error!);
+        live.current.toastError(
+          keyFailure
+            ? aiKeyFailureWords(keyFailure)
+            : (ERROR_TOASTS[token] ?? ERROR_TOASTS.ai_error!),
+        );
       } finally {
         if (abortRef.current === controller) abortRef.current = null;
       }
@@ -353,10 +358,12 @@ export function usePhotoDraft(deps: PhotoDraftDeps): PhotoDraftApi {
       // picked: most documents never import one (docs/specs/016-platform/web-performance.md).
       let pipeline: typeof import('@/lib/photo-detect') | null = null;
       // Whether the read will spend AI credits, loaded beside the pipeline. If it cannot load, the choice is still
-      // offered wherever a read could be charged: never a silent spend.
+      // offered wherever a read could be charged: never a silent spend. A key that applies spends none, so it asks
+      // nothing (docs/specs/021-event-storming/note-reader.md "On your own key").
       const charging = import('@/lib/reading/read-charged')
         .then((m) => m.readCharged(live.current.signedIn, live.current.aiEnabled))
-        .catch(() => proOn() && live.current.signedIn && live.current.aiEnabled);
+        .catch(() => proOn() && live.current.signedIn && live.current.aiEnabled)
+        .then(async (charged) => charged && !(await aiKeyApplies()));
       try {
         pipeline = await import('@/lib/photo-detect');
         detection = await pipeline.detectAndCrop(file, { signal: controller.signal });

@@ -4,7 +4,11 @@ import type { ModelDownload as Download } from '@/lib/reading/download-progress'
 import { ModelDownload } from './ModelDownload';
 import type { ProcessorReason, ReaderBackend } from '@/lib/reading/reader-protocol';
 import type { ReaderFallback } from '@/lib/reading/types';
+import { aiKeyFailureWords, type AiKeyFailure } from '@liveworkspace/ai/key-failure';
+import { readErrorLine } from '@/hooks/canvas/photo-draft';
 import { ReadCreditsHost } from './ReadCreditsHost';
+
+const sentence = (line: string) => line.charAt(0).toUpperCase() + line.slice(1);
 
 // Why the reader is on the processor, said in the author's terms.
 const PROCESSOR_WHY: Record<ProcessorReason, string> = {
@@ -73,6 +77,7 @@ export function PhotoStatus({
   detected,
   reading,
   readError,
+  keyFailure = null,
 }: {
   detecting: boolean;
   foundNothing: boolean;
@@ -96,6 +101,8 @@ export function PhotoStatus({
   detected: number;
   reading: boolean;
   readError: string | null;
+  // The key that failed the read, whose own words say why.
+  keyFailure?: AiKeyFailure | null;
 }) {
   return (
     <div
@@ -148,7 +155,7 @@ export function PhotoStatus({
           editor shows"). Nothing with Pro off. */}
       <ReadCreditsHost reading={reading} />
       {readerFallback === 'budget' ? (
-        // Whose budget it was (the deployment's key, its daily cap, or the author's free
+        // Whose budget it was (the deployment's daily cap, or the diagram owner's
         // share) is deliberately not said.
         <Pill tone="warn" testId="photo-reader-fallback">
           AI is resting for today. Reading on this device instead.
@@ -171,7 +178,8 @@ export function PhotoStatus({
         </Pill>
       ) : readError ? (
         <Pill tone="warn">
-          The reader could not finish ({readError}). Type the words in yourself.
+          {keyFailure ? aiKeyFailureWords(keyFailure) : `${sentence(readErrorLine(readError))}.`}{' '}
+          Type the words in yourself.
         </Pill>
       ) : null}
       {modelDownload && !modelDownload.done && modelDownload.total > 0 ? (

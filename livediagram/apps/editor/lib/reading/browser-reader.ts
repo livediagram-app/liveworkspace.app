@@ -9,8 +9,8 @@ import type {
 import type { ReadOptions, ReadText } from './types';
 
 // Reading the handwriting with a model that runs HERE, in this browser
-// (docs/specs/021-event-storming/event-storming.md Phase 9) — the reader a deployment with no model key gets, which
-// is why the photo import needs no key at all. See reader-model.ts for the
+// (docs/specs/021-event-storming/event-storming.md Phase 9): the reader a deployment without built-in AI, and an
+// account with No AI on, gets, so the photo import always works. See reader-model.ts for the
 // model and why it is this one.
 //
 // The model runs in a WORKER (reader.worker.ts); this is the page's side: it

@@ -431,6 +431,7 @@ export function PhotoReviewOverlay({
           detected={detected.length}
           reading={reading}
           readError={review.readError}
+          keyFailure={review.keyFailure ?? null}
           dropped={detection?.dropped ?? 0}
           labelError={labelError}
           modelDownload={modelDownload}
@@ -456,7 +457,7 @@ export function PhotoReviewOverlay({
               allowance={
                 proOn()
                   ? 'Built-in AI uses the diagram owner’s AI credits. This device reads for free.'
-                  : 'Included with livediagram: this deployment’s model, or this device.'
+                  : 'Included with livediagram. At the day’s limit, this device reads instead.'
               }
             />
           </div>

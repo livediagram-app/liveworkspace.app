@@ -158,14 +158,28 @@ export const ERROR_TOASTS: Record<string, string> = {
   photo_unreadable: 'That photo could not be opened. Try another one.',
   photo_too_large: 'That photo is too large, even after resizing. Try a smaller one.',
   photo_invalid: 'That photo could not be read. Try another one.',
-  ai_not_configured: 'Reading photos is not enabled on this deployment.',
+  ai_not_configured: 'Built-in AI is not available here. Type the words in yourself.',
   sign_in_required: 'Sign in to read a photo of your wall.',
   origin_not_allowed: 'Reading photos is not available from here.',
   rate_limited: 'Too many photos just now. Wait a moment and try again.',
-  ai_quota: 'The model key is out of quota. Try later, or raise its limit.',
+  ai_quota: 'AI is resting for today. Type the words in yourself, or try again tomorrow.',
+  ai_off: 'AI is turned off, so the notes were not read. Type the words in yourself.',
   ai_error: 'The photo reader could not finish. Try again in a moment.',
-  ai_key_failed: 'Your AI key could not read the notes. Fix it in Settings › AI, then try again.',
 };
+
+// What each reader failure MEANS where the words would be (the review's pill, the draft's bar): short enough for the
+// line, specific enough that the author knows whether retrying will help.
+const READ_ERROR_LINES: Record<string, string> = {
+  ai_quota: 'AI is resting for today',
+  rate_limited: 'AI is busy right now',
+  ai_off: 'AI is turned off',
+  ai_key_failed: 'the AI key could not read the notes',
+  sign_in_required: 'sign in to read the photo',
+  origin_not_allowed: 'reading is not available from here',
+  ai_not_configured: 'built-in AI is not available here',
+};
+export const readErrorLine = (token: string): string =>
+  READ_ERROR_LINES[token] ?? 'the reader could not finish';
 
 // Why a pick was refused. One per reason: "something is in the way" is not
 // actionable, and the thing in the way is always on screen already.

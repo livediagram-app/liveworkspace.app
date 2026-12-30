@@ -23,14 +23,14 @@ import {
 vi.mock('@/lib/telemetry', () => ({ track: vi.fn(), titleCaseType: (s: string) => s }));
 vi.mock('@/lib/reading/select', () => ({ selectReader: vi.fn() }));
 vi.mock('@liveworkspace/workbench/components/ai/ai-source-scope', () => ({
-  hasOwnAiKey: vi.fn(async () => false),
+  aiKeyApplies: vi.fn(async () => false),
 }));
 vi.mock('@/lib/photo-detect', async () => {
   const actual = await vi.importActual<typeof import('@/lib/photo-detect')>('@/lib/photo-detect');
   return { ...actual, detectAndCrop: vi.fn(), cropBoxes: vi.fn() };
 });
 
-import { hasOwnAiKey } from '@liveworkspace/workbench/components/ai/ai-source-scope';
+import { aiKeyApplies } from '@liveworkspace/workbench/components/ai/ai-source-scope';
 import { ReadKeyFailed } from '@/lib/api/ai';
 import { selectReader, type SelectedReader } from '@/lib/reading/select';
 import { setProForTests } from '@liveworkspace/subscription-ui/testing';
@@ -468,7 +468,7 @@ describe('landing a draft', () => {
     expect(h.api().review?.readError).toBe('ai_quota');
     expect(h.api().review?.textById.size).toBe(0);
     expect(h.elements()).toEqual([]);
-    expect(h.toasts[0]).toMatch(/quota/i);
+    expect(h.toasts[0]).toMatch(/resting for today/i);
   });
 
   it('still keeps the blank draft through Add after a failed read', async () => {
@@ -657,7 +657,7 @@ describe('the pure lifecycle the hook leans on', () => {
 // Phase 9). The hook must pass the capability through and use whatever reader
 // comes back — the import works either way.
 describe('choosing the reader', () => {
-  it('asks for the server reader when the api reports a model', async () => {
+  it('asks for the server reader when the api reports built-in AI', async () => {
     const h = harness({ aiEnabled: true });
     await act(async () => {
       await h.api().startFromFile(file());
@@ -668,19 +668,19 @@ describe('choosing the reader', () => {
     expect(readCrops).toHaveBeenCalled();
   });
 
-  it('asks for the in-browser reader when no model is configured', async () => {
+  it('asks for the in-browser reader without built-in AI', async () => {
     const h = harness();
     await act(async () => {
       await h.api().startFromFile(file());
     });
     expect(selectReader).toHaveBeenCalledWith(expect.objectContaining({ aiEnabled: false }));
     expect(readCrops).toHaveBeenCalled();
-    expect(hasOwnAiKey).not.toHaveBeenCalled();
+    expect(aiKeyApplies).not.toHaveBeenCalled();
   });
 
-  // note-reader.md "On your own key": a signed-in person's own key reads where the deployment has no model.
-  it('reads on the person’s own key where the deployment has no model', async () => {
-    vi.mocked(hasOwnAiKey).mockResolvedValueOnce(true);
+  // note-reader.md "On your own key": a signed-in person's own key reads where the deployment has no built-in AI.
+  it('reads on a key where the deployment has no built-in AI', async () => {
+    vi.mocked(aiKeyApplies).mockResolvedValueOnce(true);
     const h = harness({ signedIn: true });
     await act(async () => {
       await h.api().startFromFile(file());
@@ -690,13 +690,24 @@ describe('choosing the reader', () => {
     );
   });
 
-  it('never asks for a key where the deployment has a model', async () => {
+  it('never asks for a key where built-in AI reads for nothing', async () => {
     const h = harness({ signedIn: true, aiEnabled: true });
     await act(async () => {
       await h.api().startFromFile(file());
     });
-    expect(hasOwnAiKey).not.toHaveBeenCalled();
+    expect(aiKeyApplies).not.toHaveBeenCalled();
     expect(selectReader).toHaveBeenCalledWith(expect.objectContaining({ keyed: false }));
+  });
+
+  it('says on the review and in the toast that the key’s model cannot read pictures', async () => {
+    const aiKey = { source: 'team', provider: 'openai', kind: 'no-pictures' } as const;
+    vi.mocked(readCrops).mockRejectedValue(new ReadKeyFailed(aiKey));
+    const h = await reviewed({ signedIn: true, aiEnabled: true });
+    expect(h.api().review?.keyFailure).toEqual(aiKey);
+    expect(h.toasts).toEqual([
+      'The chosen model cannot read pictures. Choose another in Settings.',
+    ]);
+    expect(readCrops).toHaveBeenCalledTimes(1);
   });
 
   it('says a failed key on the review, and keeps the boxes blank', async () => {
@@ -710,7 +721,7 @@ describe('choosing the reader', () => {
       provider: 'anthropic',
       kind: 'bad-key',
     });
-    expect(h.toasts[0]).toMatch(/Settings › AI/);
+    expect(h.toasts[0]).toBe('Claude did not accept the API key. Replace it in Settings.');
   });
 });
 
@@ -1008,6 +1019,16 @@ describe('the choice before a charged read', () => {
     setProForTests(pro);
     const h = await reviewed(opts);
     expect(h.api().state.readChoice).toBeUndefined();
+    expect(readCrops).toHaveBeenCalled();
+  });
+
+  // note-reader.md "On your own key": a key spends no credits, so no cost is shown and nothing is asked.
+  it('reads at once when the team’s or person’s own key applies', async () => {
+    vi.mocked(aiKeyApplies).mockResolvedValueOnce(true);
+    const h = await charged();
+    expect(h.api().state.readChoice).toBeUndefined();
+    expect(readRun()).toMatchObject({ charged: false });
+    expect(selectReader).toHaveBeenLastCalledWith(expect.objectContaining({ onDevice: false }));
     expect(readCrops).toHaveBeenCalled();
   });
 

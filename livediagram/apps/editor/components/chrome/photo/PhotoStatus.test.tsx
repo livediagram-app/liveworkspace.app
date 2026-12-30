@@ -60,3 +60,25 @@ describe('the reading pills while the graphics card reads', () => {
     expect(screen.getByTestId('photo-rereading').querySelector('.animate-spin')).not.toBeNull();
   });
 });
+
+// Which failure it was, in words, never a code (docs/specs/021-event-storming/note-reader.md).
+describe('a read that failed', () => {
+  it('says why in words', () => {
+    render(<PhotoStatus {...base} reading={false} readError="ai_error" />);
+    expect(
+      screen.getByText(/^The reader could not finish\. Type the words in yourself\.$/),
+    ).toBeTruthy();
+  });
+
+  it('says the key’s own reason, such as a model that cannot read pictures', () => {
+    render(
+      <PhotoStatus
+        {...base}
+        reading={false}
+        readError="ai_key_failed"
+        keyFailure={{ source: 'team', provider: 'openai', kind: 'no-pictures' }}
+      />,
+    );
+    expect(screen.getByText(/The chosen model cannot read pictures\. Choose another/)).toBeTruthy();
+  });
+});

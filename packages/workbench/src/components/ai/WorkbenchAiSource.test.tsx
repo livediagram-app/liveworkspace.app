@@ -19,7 +19,7 @@ vi.mock('../../bindings', () => ({
 vi.mock('../../lib/open-settings', () => ({ requestOpenSettings: hoisted.open }));
 
 import { WorkbenchAiSource } from './WorkbenchAiSource';
-import { hasOwnAiKey, useAiSourceScope } from './ai-source-scope';
+import { aiKeyApplies, editorAiTeamId, useAiSourceScope } from './ai-source-scope';
 
 function Editor({
   teamId,
@@ -156,13 +156,28 @@ describe('WorkbenchAiSource', () => {
   });
 });
 
-describe('hasOwnAiKey', () => {
+describe('aiKeyApplies', () => {
   it('is whether the person has a key of their own, false on any failure to read', async () => {
-    expect(await hasOwnAiKey()).toBe(false);
+    expect(await aiKeyApplies()).toBe(false);
     held = { ...held, key: KEY };
-    expect(await hasOwnAiKey()).toBe(true);
+    expect(await aiKeyApplies()).toBe(true);
     hoisted.bearer.mockResolvedValueOnce(null);
-    expect(await hasOwnAiKey()).toBe(false);
+    expect(await aiKeyApplies()).toBe(false);
+  });
+
+  it('counts the open item’s team’s key, and built-in AI picked for that team’s work', async () => {
+    const team = { id: 'team_1', name: 'Payments', canManage: false, use: 'own', key: KEY };
+    held = { ...held, teams: [team] };
+    expect(await aiKeyApplies()).toBe(false);
+    render(
+      <Editor teamId="team_1" signedIn>
+        <p />
+      </Editor>,
+    );
+    expect(editorAiTeamId()).toBe('team_1');
+    expect(await aiKeyApplies()).toBe(true);
+    held = { ...held, key: KEY, teams: [{ ...team, key: null, use: 'built-in' }] };
+    expect(await aiKeyApplies()).toBe(false);
   });
 });
 
