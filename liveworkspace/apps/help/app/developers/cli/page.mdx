@@ -18,7 +18,7 @@ export const metadata = helpMetadata({
   subArticles={getSubArticles("cli")}
 >
 
-<Cli /> is a command line for <Per livediagram="the livediagram API" liveplanner="the liveplanner API" livedocuments="the livedocuments API" livedesign="the livedesign API" livesites="the livesites API" liveknowledge="a Knowledgebase" all="every liveworkspace app" />. It is built first for **coding agents** (an agent working in your repository, or one changing your work while you talk to it) and second for **scripts**: <Per livediagram="finding canvases, reading a tab as text, changing it with edit operations, answering comments, and syncing canvases to files" liveplanner="finding plans, reading a tab as text, adding and moving cards, filling in Sheets, answering comments, and syncing plans to files" livedocuments="finding documents, reading a tab as text, changing it with edit operations, answering comments, and syncing documents to files" livedesign="finding designs, reading a tab as text, changing it with edit operations, answering comments, and syncing designs to files" livesites="finding sites, reading a tab as text, changing it with edit operations, answering comments, and syncing sites to files" liveknowledge="reading, searching and writing its pages" all="finding your work, reading it as text, changing it, answering comments, and syncing it to files" />.<ForApps app="liveknowledge"> `liveknowledge`'s own commands are on [The liveknowledge CLI](/help/developers/liveknowledge-cli/); this page and the ones under it cover what it shares with every other app's CLI: installing, signing in, scripting and troubleshooting.</ForApps>
+<Cli /> is a command line for <Per livediagram="the livediagram API" liveplanner="the liveplanner API" livedocuments="the livedocuments API" livedesign="the livedesign API" livesites="the livesites API" liveknowledge="a Knowledgebase" all="every liveworkspace app" />. It is built first for **coding agents** (an agent working in your repository, or one changing your work while you talk to it) and second for **scripts**: <Per livediagram="finding canvases, reading a tab as text, changing it with edit operations, answering comments, and syncing canvases to files" liveplanner="finding plans, reading a tab as text, adding and moving cards, filling in Sheets, answering comments, and syncing plans to files" livedocuments="finding documents, reading a tab as text, changing it with edit operations, answering comments, and syncing documents to files" livedesign="finding designs, reading a tab as text, changing it with edit operations, answering comments, and syncing designs to files" livesites="finding sites, reading a site as text, changing its pages and sections, publishing it, answering comments, and backing sites up to files" liveknowledge="reading, searching and writing its pages" all="finding your work, reading it as text, changing it, answering comments, and syncing it to files" />.<ForApps app="liveknowledge"> `liveknowledge`'s own commands are on [The liveknowledge CLI](/help/developers/liveknowledge-cli/); this page and the ones under it cover what it shares with every other app's CLI: installing, signing in, scripting and troubleshooting.</ForApps>
 
 It sits beside the [MCP server](/help/account-and-data/connect-ai-mcp/), not in place of it. Both call the same [API](/help/developers/api-overview/) with an [API token](/help/account-and-data/api-tokens/), and the API owns every change, so an older copy of the CLI never writes the old way.
 
@@ -151,10 +151,9 @@ livedesign tab render "Brand logo" --png logo.png           # 5. a picture
 ```bash
 livesites site ls studio                                    # 1. find: sites whose name contains "studio"
 livesites site view "Harbour Studio"                        # 2. read: its tabs, pages and open threads
-livesites tab view "Harbour Studio"                         #    the first tab, as an outline
-livesites tab lint "Harbour Studio"                         # 3. check: text that does not fit where it is drawn
-livesites element set "Harbour Studio" n3 label="Book a visit"  # 4. change it
-livesites tab render "Harbour Studio" --png home.png        # 5. a picture
+livesites tab view "Harbour Studio"                         #    its pages and sections, with their ids
+livesites site change "Harbour Studio" --changes site.json  # 3. change it: many changes as one edit
+livesites site publish "Harbour Studio" --name harbour     # 4. publish it
 ```
 
 </AppNote>
@@ -172,11 +171,11 @@ liveknowledge suggest Handbook Deploying --reason "Moved in March" --old "on Tue
 
 <NotFor app="liveknowledge">
 
-Every write prints what changed, the new revision and the command that undoes it. Wherever a command takes a <Noun />, you can give its name, the start of its id, or a pasted link.
+Every write prints what changed<Per livesites=" and the new revision" all=", the new revision and the command that undoes it" />. Wherever a command takes a <Noun />, you can give its name, the start of its id, or a pasted link.
 
 </NotFor>
 
-Commands are a resource, then a verb (`tab view`, `auth login`), and a few stand alone (`edit`, `wait`, `pull`). When you are stuck, ask the CLI itself: help is kept short on purpose, and the longer how-tos are under `guide`.
+Commands are a resource, then a verb (`tab view`, `auth login`), and a few stand alone (<NotFor app="livesites">`edit`, </NotFor>`wait`, `pull`). When you are stuck, ask the CLI itself: help is kept short on purpose, and the longer how-tos are under `guide`.
 
 <AppNote app="livediagram">
 
@@ -276,7 +275,7 @@ Each app's own commands:
 
 <AppNote app="livedesign,livesites">
 
-- <Per livedesign={<a href="/help/developers/cli/livedesign-commands/">livedesign CLI Commands</a>} livesites={<a href="/help/developers/cli/livesites-commands/">livesites CLI Commands</a>} all="The CLI commands" />: pages, components and the image gallery.
+- <Per livedesign={<a href="/help/developers/cli/livedesign-commands/">livedesign CLI Commands</a>} livesites={<a href="/help/developers/cli/livesites-commands/">livesites CLI Commands</a>} all="The CLI commands" />: <Per livesites="pages, sections, theme and publishing" all="pages, components and the image gallery" />.
 
 </AppNote>
 
