@@ -72,6 +72,24 @@ function draw(
 }
 
 describe('the comments at a page’s foot, by role', () => {
+  it('links the web addresses in a comment and a reply, for a Viewer too (linked-text.md)', () => {
+    draw('viewer', [
+      {
+        ...OPEN,
+        comments: [
+          { ...mine, text: 'See https://example.com/a.' },
+          { ...theirs, text: '[Notes](https://example.com/b) [no](javascript:alert(1))' },
+        ],
+      },
+    ]);
+    expect(screen.getAllByRole('link').map((a) => [a.textContent, a.getAttribute('href')])).toEqual(
+      [
+        ['https://example.com/a', 'https://example.com/a'],
+        ['Notes', 'https://example.com/b'],
+      ],
+    );
+  });
+
   for (const who of ['editor', 'participant', 'edit-link guest'] as const)
     it(`lets ${who === 'editor' ? 'an' : 'a'} ${who} start a thread, reply and resolve`, async () => {
       const { change } = draw(who, [OPEN]);

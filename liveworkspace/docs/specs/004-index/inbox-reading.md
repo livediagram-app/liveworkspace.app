@@ -37,7 +37,8 @@ or wider, in the list's place on a phone and in every editor's panel, under the 
 `GET /api/<items>/:id/comments?status=all`, a Plan card's thread from `GET /api/projects/:id/threads?item=<card id>`
 (the threads on that one card). An AI's comment in the thread reads the assistant's name, the **AI** chip and
 "for <person>" (the person whose token it wrote with: **for You** when that is the reader). A read that fails keeps
-the row's latest comment, as before.
+the row's latest comment, as before. A comment's web addresses are links in the pane and plain text in the row
+([Links in written text](../022-interface-design/linked-text.md)).
 
 ## A Plan card's row: the whole card, in place
 
