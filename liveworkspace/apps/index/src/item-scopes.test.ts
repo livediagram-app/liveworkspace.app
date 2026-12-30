@@ -9,7 +9,7 @@ useHarness();
 const scopes = (payload: unknown, app = 'liveplanner', key = 'lp-key', method = 'POST') =>
   call('/app/item-scopes', { method, auth: key, headers: { 'X-Index-App': app }, body: payload });
 
-type Scopes = { scopes: { id: string; team: string | null; owner: string }[] };
+type Scopes = { scopes: { id: string; team: string | null; owner: string; away: boolean }[] };
 
 describe('POST /app/item-scopes', () => {
   it("answers each of the app's items' team and owner, leaving out unknown ids", async () => {
@@ -21,8 +21,8 @@ describe('POST /app/item-scopes', () => {
     const answer = await body<Scopes>(res);
     expect(answer.scopes.sort((a, b) => (a.id < b.id ? -1 : 1))).toEqual(
       [
-        { id: own.id, team: null, owner: 'user_a' },
-        { id: team.id, team: 'team1', owner: 'user_a' },
+        { id: own.id, team: null, owner: 'user_a', away: false },
+        { id: team.id, team: 'team1', owner: 'user_a', away: false },
       ].sort((a, b) => (a.id < b.id ? -1 : 1)),
     );
   });
@@ -38,7 +38,17 @@ describe('POST /app/item-scopes', () => {
     expect(moved.status).toBe(200);
     await call(`/items/${item.id}`, { method: 'DELETE', auth: ada.auth });
     const answer = await body<Scopes>(await scopes({ ids: [item.id] }));
-    expect(answer.scopes).toEqual([{ id: item.id, team: 'team1', owner: 'user_a' }]);
+    expect(answer.scopes).toEqual([{ id: item.id, team: 'team1', owner: 'user_a', away: true }]);
+  });
+
+  it('says an item is put away while it is archived, and no longer once it is moved out', async () => {
+    const ada = await person('user_a');
+    const item = await makeItem(ada.auth);
+    const away = async () => (await body<Scopes>(await scopes({ ids: [item.id] }))).scopes[0]?.away;
+    await call(`/items/${item.id}/archive`, { method: 'POST', auth: ada.auth });
+    expect(await away()).toBe(true);
+    await call(`/items/${item.id}`, { method: 'PATCH', auth: ada.auth, body: { teamId: null } });
+    expect(await away()).toBe(false);
   });
 
   it("leaves out another app's items", async () => {

@@ -47,7 +47,8 @@ Timeline (0017 deletes their rows): `share_link_expiring`, `image_uploaded`, `ta
   themselves (time, title, actor name move on). One statement, plus one copying it into its team's audit log when it is a kind the log keeps (none for the
   item's connections, which hear no events: [webhooks.md](webhooks.md)).
 - `bulkEventStatements`: any number of events in one statement through `json_each`; the same id again moves its time
-  and takes the newest title and detail. Then its audit log's statement, as above.
+  and takes the newest title and detail, but a `commented` event keeps the detail it has (a thread pushed again after
+  Archived would count every comment as new). Then its audit log's statement, as above.
 - A push from further ahead than 5 minutes is dated now (`FUTURE_SLACK_MS`).
 - Team audit ([team-audit-log.md](team-audit-log.md)): `eventStatements` adds one `itemAuditStatement` for a
   `shared`, `unshared`, `moved`, `trashed` or `restored` (the item's team, or a move's `auditTeams`), and
@@ -76,7 +77,7 @@ Timeline (0017 deletes their rows): `share_link_expiring`, `image_uploaded`, `ta
 Compared with what the tab held, in the batch that replaces it: more comments is `commented` (detail carries the
 words, `reply` past the first); turned resolved is `comment_resolved`; an open action with a new assignee is
 `action_assigned` (detail `{ action, assigneeId, assigneeName }`); turned done is `action_done`. Anything dated before
-the item was made is not news. `retractedComments`: a thread with fewer comments drops its `commented` events past
+the item was made, or more than `EVENT_RETENTION_MS` ago, is not news. `retractedComments`: a thread with fewer comments drops its `commented` events past
 the count; a thread gone drops them and its `comment_resolved` too; a push at the 500-thread cap is never read as
 deletions.
 

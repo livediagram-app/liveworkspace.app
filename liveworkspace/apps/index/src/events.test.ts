@@ -422,6 +422,28 @@ describe('collaboration, from the collab push', () => {
     ...over,
   });
 
+  it('keeps one line for what an app pushes again after Archived, its count as it was, and none for old words', async () => {
+    const next = tick();
+    const ada = await person('user_c1');
+    const item = await makeItem(ada.auth, { title: 'Roadmap' });
+    next();
+    const later = TODAY * DAY + 9000;
+    const old = thread({ elementId: 'el-old', latestAt: 1 });
+    h.db.sql.prepare('UPDATE items SET created_at = 0 WHERE id = ?').run(item.id);
+    const push = (commentCount: number) =>
+      asApp(`/app/items/${item.id}/collab/tab1`, {
+        threads: [thread({ commentCount, latestAt: later }), old],
+        actions: [],
+      });
+    await push(1);
+    await push(3);
+    await call(`/items/${item.id}/archive`, { method: 'POST', auth: ada.auth });
+    await call(`/items/${item.id}`, { method: 'PATCH', auth: ada.auth, body: { teamId: null } });
+    await push(3);
+    const lines = (await history(ada.auth, item.id)).events.filter((e) => e.type === 'commented');
+    expect(lines.map((e) => e.detail?.count).sort()).toEqual(['1', '2']);
+  });
+
   it('records comments, resolutions, assignments and actions done once each', async () => {
     const next = tick();
     const ada = await person('user_c1');

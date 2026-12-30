@@ -13,6 +13,7 @@ import {
   runRepeats,
 } from './plan-room-content';
 import { checkGrants, nextGrantDue } from './plan-room-grants';
+import { askIfBack } from './plan-standing';
 
 /** The alarm set at the earliest of: an agent presence expiry (agent-presence I5, PR29), the outbox's next push, the
  *  Community post's next check, the plan's next upkeep, a repeating card's next copy, a rule's next run, a grant's
@@ -53,6 +54,9 @@ export async function wakePlanRoom(room: PlanRoom): Promise<void> {
   room.shares.noteWrite();
   if (room.shares.due(now)) await drainShares(room);
   if (room.communityAt !== null && room.communityAt <= now) await checkCommunity(room, now);
-  if (room.maintenanceAt !== null && room.maintenanceAt <= now) await maintain(room, now);
+  if (room.maintenanceAt !== null && room.maintenanceAt <= now) {
+    await askIfBack(room, now);
+    await maintain(room, now);
+  }
   armPlanAlarm(room);
 }
