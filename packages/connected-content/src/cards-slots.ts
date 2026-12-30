@@ -11,6 +11,7 @@ export const CARD_SLOTS = [
   'badge',
   'date',
   'body',
+  'link',
 ] as const;
 export type CardSlot = (typeof CARD_SLOTS)[number];
 
@@ -30,6 +31,7 @@ export const CARD_FIELD_KINDS = [
   'checkbox',
   'image',
   'attachments',
+  'link',
   'date',
   'datetime',
 ] as const;
@@ -52,23 +54,30 @@ export const SLOT_KINDS: Readonly<Record<CardSlot, readonly CardFieldKind[]>> = 
     'labels',
     'status',
   ],
-  price: ['currency', 'number'],
+  price: ['currency', 'number', 'text'],
   picture: ['image', 'attachments'],
-  badge: ['choice', 'multichoice', 'labels', 'priority', 'status', 'checkbox'],
+  badge: ['choice', 'multichoice', 'labels', 'priority', 'status', 'checkbox', 'text'],
   date: ['date', 'datetime'],
   body: ['longtext', 'text'],
+  link: ['link'],
 };
 
 /** The slots each Cards Show draws (connected-content.md "Field mapping"). */
 export const SHOW_SLOTS: Readonly<Record<string, readonly CardSlot[]>> = {
   grid: CARD_SLOTS,
-  list: ['title', 'subtitle', 'price', 'picture', 'date', 'body'],
-  menu: ['title', 'price', 'badge', 'body'],
-  table: ['title', 'subtitle', 'price', 'badge', 'date'],
+  list: ['title', 'subtitle', 'price', 'picture', 'date', 'body', 'link'],
+  menu: ['title', 'price', 'badge', 'body', 'link'],
+  table: ['title', 'subtitle', 'price', 'badge', 'date', 'link'],
   board: ['title', 'badge', 'date', 'picture'],
   checklist: ['title', 'badge', 'date'],
-  agenda: ['title', 'subtitle', 'badge', 'date', 'body'],
+  agenda: ['title', 'subtitle', 'badge', 'date', 'body', 'link'],
 };
+/** The Shows that draw the cards in groups: the only ones that read the columns' names. */
+export const GROUPED_SHOWS: readonly string[] = ['menu', 'board', 'checklist'];
+/** The Shows a sheet's rows may take: every one but Reminders, as a row is never done. */
+export const showsRows = (show: string): boolean => show !== 'checklist';
+export const slotsOfShow = (show: string | undefined): readonly CardSlot[] =>
+  SHOW_SLOTS[show ?? 'grid'] ?? SHOW_SLOTS.grid!;
 
 /** The slot's own name, for the sheet and a Table's header when no field is shown. */
 export const SLOT_LABEL: Readonly<Record<CardSlot, string>> = {
@@ -79,12 +88,14 @@ export const SLOT_LABEL: Readonly<Record<CardSlot, string>> = {
   badge: 'Badge',
   date: 'Date',
   body: 'Body',
+  link: 'Link',
 };
 
 const fits = (slot: CardSlot, f: SlotField) => SLOT_KINDS[slot].includes(f.kind);
 const PRICE_NAME = /price|cost|amount|£|\$|€/i;
+const BODY_NAME = /description|details|about|notes|bio|words/i;
 
-/** The Automatic pick of each slot among `fields` (each field used once), or '' when none fits. */
+/** The suggestion for each slot among `fields` (each field used once), or '' when none fits. */
 export function autoSlots(fields: readonly SlotField[]): Record<CardSlot, string> {
   const used = new Set<string>();
   const byId = (id: string) => fields.find((f) => f.id === id);
@@ -96,10 +107,14 @@ export function autoSlots(fields: readonly SlotField[]): Record<CardSlot, string
   const first = (pred: (f: SlotField) => boolean) => fields.find((f) => !used.has(f.id) && pred(f));
   const out = {} as Record<CardSlot, string>;
   out.title = take(byId('title') ?? first((f) => f.kind === 'text'));
-  out.body = take(byId('description') ?? first((f) => f.kind === 'longtext'));
+  out.body = take(
+    byId('description') ??
+      first((f) => f.kind === 'longtext') ??
+      first((f) => f.kind === 'text' && BODY_NAME.test(f.label)),
+  );
   out.price = take(
     first((f) => f.kind === 'currency') ??
-      first((f) => f.kind === 'number' && PRICE_NAME.test(f.label)),
+      first((f) => (f.kind === 'number' || f.kind === 'text') && PRICE_NAME.test(f.label)),
   );
   out.picture = take(first((f) => f.kind === 'image') ?? byId('attachments'));
   out.badge = take(
@@ -108,6 +123,7 @@ export function autoSlots(fields: readonly SlotField[]): Record<CardSlot, string
       first((f) => f.kind === 'labels' || f.kind === 'multichoice'),
   );
   out.date = take(byId('due') ?? first((f) => f.kind === 'date' && f.id !== 'start'));
+  out.link = take(first((f) => f.kind === 'link'));
   out.subtitle = take(
     first((f) => f.kind === 'number' && f.id !== 'estimate') ??
       first((f) => f.kind === 'text' && f.id !== 'title'),
@@ -115,23 +131,41 @@ export function autoSlots(fields: readonly SlotField[]): Record<CardSlot, string
   return out;
 }
 
-/** The field each slot shows: the chosen one when it is there and fits, '' for None, else Automatic's. */
+export type ChosenSlots = Partial<Record<CardSlot, string>>;
+
+/** The field each of the Show's slots draws: the chosen one when it is there and fits, '' for None, and the suggestion
+ *  for a slot never chosen. A chosen field that is gone, or can't fill its slot any more, draws nothing and is named in
+ *  `missing`: another field never takes its place, as that could publish one nobody chose. */
 export function resolveSlots(
   fields: readonly SlotField[],
-  chosen: Partial<Record<CardSlot, string>> | undefined,
-): Record<CardSlot, string> {
+  chosen: ChosenSlots | undefined,
+  show: string | undefined,
+): { slots: ChosenSlots; missing: CardSlot[] } {
   const auto = autoSlots(fields);
-  const out = { ...auto };
-  for (const slot of CARD_SLOTS) {
+  const slots: ChosenSlots = {};
+  const missing: CardSlot[] = [];
+  for (const slot of slotsOfShow(show)) {
     const id = chosen?.[slot];
-    if (id === undefined) continue;
-    if (id === '') {
-      out[slot] = '';
-      continue;
+    if (id === undefined) slots[slot] = auto[slot];
+    else {
+      const f = id ? fields.find((x) => x.id === id) : undefined;
+      slots[slot] = f && fits(slot, f) ? id : '';
+      if (id && !slots[slot]) missing.push(slot);
     }
-    const f = fields.find((x) => x.id === id);
-    if (f && fits(slot, f)) out[slot] = id;
   }
+  return { slots, missing };
+}
+
+/** What Connect writes: every slot of the Show by its field's id, a choice kept and the rest their suggestions, so a
+ *  field added or deleted later never changes what the site shows. */
+export function pinnedSlots(
+  fields: readonly SlotField[],
+  chosen: ChosenSlots,
+  show: string,
+): ChosenSlots {
+  const auto = autoSlots(fields);
+  const out: ChosenSlots = { ...chosen };
+  for (const slot of slotsOfShow(show)) out[slot] ??= auto[slot];
   return out;
 }
 

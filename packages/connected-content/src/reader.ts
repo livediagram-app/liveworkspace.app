@@ -5,7 +5,14 @@ import { articleFlowOf, articleOf, coverOf, type ArticleItem } from './articles'
 import { docsPagesOf, docsTree, type TreeRow } from './docs';
 import { zoneFiguresOf } from './figures';
 import { formOf, type PublicFormAnswer } from './forms';
-import { readCardPictureIds, readCards, readCardsOutline, type CardsOutline } from './cards';
+import {
+  cardsOutlineOf,
+  readCardPictureIds,
+  readCards,
+  readPlanOutline,
+  type CardsOutline,
+} from './cards';
+import { readSheetChoices, readSheetRows } from './sheet-rows';
 import {
   base64,
   diagramTabsOf,
@@ -60,7 +67,7 @@ export type ConnectedReader = {
   designTab(designId: string): Promise<{ tabId: string; tab: object }>;
   /** A livediagram diagram's tabs, in its order, for Connect Content's choice. */
   diagramTabs(diagramId: string): Promise<{ id: string; name: string }[]>;
-  /** A plan's boards, card types and the fields a Cards section may show. */
+  /** A plan's boards, card types and sheets, and the fields and columns a Cards section may show: never a value. */
   cardsOutline(planId: string): Promise<CardsOutline>;
   /** The media ids a plan's cards show as pictures: what the editor may show of the media service for that plan. */
   cardPictureIds(planId: string): Promise<string[]>;
@@ -517,7 +524,10 @@ export function connectedReader(deps: ReaderDeps): ConnectedReader {
     designTab: async (designId) => designTabWith(designId, await grantFor(designId, 'design')),
 
     diagramTabs: (diagramId) => diagramTabsOf(reads, diagramId),
-    cardsOutline: (planId) => readCardsOutline(reads, planId),
+    async cardsOutline(planId) {
+      const plan = await readPlanOutline(reads, planId);
+      return cardsOutlineOf(plan, await readSheetChoices(reads, planId));
+    },
     cardPictureIds: (planId) => readCardPictureIds(reads, planId),
 
     async pictureIds(itemId, tabId) {
@@ -552,7 +562,9 @@ export function connectedReader(deps: ReaderDeps): ConnectedReader {
         case 'diagram':
           return readDiagram(reads, source, name);
         case 'cards':
-          return readCards(reads, source, name);
+          return source.sheet
+            ? readSheetRows(reads, { ...source, sheet: source.sheet }, name)
+            : readCards(reads, source, name);
         case 'deck':
           return readDeck(reads, source, name);
         case 'infographic':

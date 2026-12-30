@@ -1,9 +1,10 @@
 import { describe, expect, it } from 'vitest';
-import { autoSlots, resolveSlots, slotChoices } from './cards-slots';
+import { autoSlots, pinnedSlots, resolveSlots, slotChoices } from './cards-slots';
 import { cardsOf, cardsOutlineOf, cardPictureIdsOf } from './cards';
-import { MENU_ITEMS, fixtureCards } from './fixtures-more';
+import { MENU_ITEMS, fixtureCards, fixtureCardsOutline } from './fixtures-more';
 import { connectedReader, type ReaderDeps } from './reader';
 import { ReadFailure } from './types';
+import { contentVersion } from './version';
 
 const json = (body: unknown, status = 200) =>
   new Response(JSON.stringify(body), { status, headers: { 'Content-Type': 'application/json' } });
@@ -13,7 +14,8 @@ const src = (over: Record<string, unknown> = {}) =>
 
 describe('cards from a plan', () => {
   it('reads every card but archived ones, in board order, its values written for the site', () => {
-    const c = fixtureCards(src(), 'Spring Menu');
+    const slots = { badge: 'f-dietary', subtitle: 'f-stock', date: 'status' };
+    const c = fixtureCards(src({ show: 'board', slots }), 'Spring Menu');
     expect(c.cards.map((x) => x.id)).not.toContain('dish_12');
     expect(c.cards.map((x) => x.status)).toEqual([
       'starters',
@@ -29,28 +31,82 @@ describe('cards from a plan', () => {
       'soldout',
     ]);
     const crab = c.cards.find((x) => x.id === 'dish_2')!;
-    expect(crab.values['f-price']).toBe('£9.50');
     expect(crab.values['f-dietary']).toEqual(['Dairy Free']);
-    expect(crab.values.status).toBe('Starters');
-    expect(crab.values['f-stock']).toMatch(/^\d+$/);
+    const menu = fixtureCards(src({ show: 'menu', slots: { badge: 'status' } }), '');
+    const dish = menu.cards.find((x) => x.id === 'dish_2')!;
+    expect(dish.values['f-price']).toBe('£9.50');
+    expect(dish.values.status).toBe('Starters');
     const soup = c.cards.find((x) => x.id === 'dish_3')!;
     expect(soup.values['f-picture']).toBe('/api/images/fx_buns?p=plan_menu');
-    expect(c.cards.find((x) => x.id === 'dish_11')!.done).toBe(true);
-    expect(c.columns.at(-1)).toEqual({ status: 'soldout', name: 'Sold Out', done: true });
+    expect(c.columns.at(-1)).toEqual({ status: 'soldout', name: 'Sold Out' });
+    const ticks = fixtureCards(src({ show: 'checklist' }), '');
+    expect(ticks.cards.find((x) => x.id === 'dish_11')!.done).toBe(true);
+    expect(ticks.columns.at(-1)).toEqual({ status: 'soldout', name: 'Sold Out', done: true });
   });
 
   it('never reads people, whatever field holds them', () => {
     const c = fixtureCards(src(), 'Spring Menu');
-    const ids = c.fields.map((f) => f.id);
+    const ids = [...c.fields, ...fixtureCardsOutline().fields].map((f) => f.id);
     expect(ids).not.toContain('f-chef');
     expect(ids).not.toContain('assignee');
     expect(JSON.stringify(c)).not.toContain('Ada Moss');
     expect(JSON.stringify(c)).not.toContain('Sam Okafor');
   });
 
+  it('holds only the fields its slots draw, and no grouping a Show does not draw', () => {
+    const slots = { title: 'title', price: 'f-price', badge: '', body: '', link: '' };
+    const c = fixtureCards(src({ show: 'menu', slots }), 'Spring Menu');
+    expect(c.fields.map((f) => f.id)).toEqual(['title', 'f-price']);
+    for (const card of c.cards)
+      for (const id of Object.keys(card.values)) expect(['title', 'f-price']).toContain(id);
+    const text = JSON.stringify(c);
+    for (const secret of ['Lemon', 'Dairy Free', '/api/images/', 'f-stock', 'Ada Moss'])
+      expect(text).not.toContain(secret);
+    const grid = fixtureCards(
+      src({ slots: { ...slots, subtitle: '', picture: '', date: '' } }),
+      '',
+    );
+    expect(grid.columns).toEqual([]);
+    expect(JSON.stringify(grid)).not.toContain('starters');
+  });
+
+  it('draws nothing where a chosen field was deleted, says which, and never picks another', () => {
+    const c = fixtureCards(src({ show: 'menu', slots: { price: 'f-gone', body: 'f-price' } }), '');
+    expect(c.missing).toEqual(['price', 'body']);
+    expect(c.slots).toMatchObject({ price: '', body: '', title: 'title' });
+    expect(JSON.stringify(c)).not.toContain('£');
+  });
+
+  it('keeps the choice when its field is renamed, as it is held by id', () => {
+    const plan = (label: string) => ({
+      types: [{ id: 't', custom: [{ id: 'f1', label, kind: 'currency' }] }],
+      statuses: [{ status: 's', name: 'S' }],
+    });
+    const items = [{ id: 'x', type: 't', fields: { title: 'X', f1: 4, status: 's' } }];
+    const read = (label: string) =>
+      cardsOf(plan(label), items, src({ show: 'menu', slots: { price: 'f1' } }), '');
+    expect(read('Price').cards[0]!.values.f1).toBeTruthy();
+    expect(read('How Much').cards).toEqual(read('Price').cards);
+    expect(read('How Much').missing).toBeUndefined();
+  });
+
+  it('orders and counts before anything is sent, and says how many there were', () => {
+    const titles = (over: Record<string, unknown>) =>
+      fixtureCards(src(over), '').cards.map((x) => x.values.title as string);
+    const az = titles({ sort: 'title' });
+    expect(az).toEqual([...az].sort((a, b) => a.localeCompare(b)));
+    const few = fixtureCards(src({ count: 2 }), '');
+    expect(few.cards).toHaveLength(2);
+    expect(few.total).toBe(11);
+    // How many matched is never drawn, so a different total is no change to publish.
+    expect(contentVersion({ ...few, total: 99 })).toBe(few.version);
+  });
+
   it('narrows by board, column, type and done', () => {
     expect(fixtureCards(src({ column: 'mains' }), '').cards).toHaveLength(3);
-    expect(fixtureCards(src({ hideDone: true }), '').cards.some((x) => x.done)).toBe(false);
+    expect(
+      fixtureCards(src({ show: 'checklist', hideDone: true }), '').cards.some((x) => x.done),
+    ).toBe(false);
     expect(fixtureCards(src({ type: 'bug' }), '').cards).toHaveLength(0);
     expect(fixtureCards(src({ board: 'menu_board' }), '').cards).toHaveLength(11);
     expect(() => fixtureCards(src({ board: 'gone' }), '')).toThrow(ReadFailure);
@@ -65,6 +121,7 @@ describe('cards from a plan', () => {
     }));
     const c = cardsOf({ statuses: [{ status: 'todo', name: 'To Do' }] }, many, src(), '');
     expect(c.cards).toHaveLength(100);
+    expect(c.total).toBe(140);
     expect(c.cards[0]!.values.title).toBe('Card 0');
   });
 
@@ -120,7 +177,7 @@ describe('cards from a plan', () => {
 });
 
 describe('slot rules', () => {
-  const fields = fixtureCards(src(), '').fields;
+  const fields = fixtureCardsOutline().fields;
   it('picks each slot automatically by field kind, each field once', () => {
     expect(autoSlots(fields)).toEqual({
       title: 'title',
@@ -130,16 +187,25 @@ describe('slot rules', () => {
       badge: 'f-dietary',
       date: 'due',
       subtitle: 'f-stock',
+      link: '',
     });
   });
-  it('keeps a chosen field that fits, None as empty, and falls back to Automatic', () => {
-    const r = resolveSlots(fields, { badge: '', price: 'title', subtitle: 'gone' });
-    expect(r.badge).toBe('');
-    expect(r.price).toBe('f-price');
-    expect(r.subtitle).toBe('f-stock');
-    expect(slotChoices('price', fields).map((f) => f.id)).toEqual(
-      ['estimate', 'f-price', 'f-stock'].filter((id) => fields.some((f) => f.id === id)),
-    );
+  it('keeps a chosen field that fits, None as empty, and leaves a gone or unfit one empty', () => {
+    const r = resolveSlots(fields, { badge: '', price: 'f-picture', subtitle: 'gone' }, 'grid');
+    expect(r.slots).toMatchObject({ badge: '', price: '', subtitle: '', title: 'title' });
+    expect(r.missing).toEqual(['subtitle', 'price']);
+    expect(slotChoices('price', fields).map((f) => f.id)).toContain('f-price');
+    expect(slotChoices('price', fields).map((f) => f.id)).not.toContain('f-picture');
+  });
+  it('pins every slot of the Show by id, keeping what was chosen', () => {
+    expect(pinnedSlots(fields, { price: '', picture: 'f-picture' }, 'menu')).toEqual({
+      title: 'title',
+      price: '',
+      badge: 'f-dietary',
+      body: 'description',
+      link: '',
+      picture: 'f-picture',
+    });
   });
 });
 
@@ -157,10 +223,32 @@ describe('the reader asks liveplanner with the grant', () => {
     };
     const c = await connectedReader(deps).read({ kind: 'cards', itemId: 'p1', name: 'P' });
     expect(c.kind === 'cards' && c.cards[0]!.values.title).toBe('One');
-    expect(seen.map((s) => s.path).sort()).toEqual([
-      '/api/projects/p1/items',
-      '/api/projects/p1/plan',
-    ]);
     expect(seen.every((s) => s.grant === 'g1')).toBe(true);
+    // Asked by name for what its slots draw, and nothing else.
+    const items = seen.filter((s) => s.path.includes('/items'));
+    expect(items).toHaveLength(1);
+    const asked = new URL(items[0]!.path, 'https://x').searchParams;
+    expect(asked.get('fields')).toBe('status,archived,title,attachments,labels,due,description');
+    expect(asked.get('limit')).toBe('500');
+  });
+
+  it('pages through a big plan, and stops at the page limit', async () => {
+    let pages = 0;
+    const deps: ReaderDeps = {
+      index: async () => json({ grant: 'g1', expiresAt: 4_000_000_000 }),
+      app: async (_app, path) => {
+        if (path.endsWith('/plan')) return json({ statuses: [{ status: 's', name: 'S' }] });
+        pages++;
+        const after = new URL(path, 'https://x').searchParams.get('after');
+        expect(after).toBe(pages === 1 ? null : `n${pages - 1}`);
+        return json({
+          items: [{ id: `i${pages}`, type: 't', fields: { title: `C${pages}`, status: 's' } }],
+          next: `n${pages}`,
+        });
+      },
+    };
+    const c = await connectedReader(deps).read({ kind: 'cards', itemId: 'p1', name: 'P' });
+    expect(pages).toBe(10);
+    expect(c.kind === 'cards' && c.total).toBe(10);
   });
 });

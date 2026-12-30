@@ -10,6 +10,7 @@ export * from './slug';
 export * from './version';
 export * from './figures';
 export * from './cards';
+export { sheetPicture, type SheetRowsAnswer } from './sheet-rows';
 export { diagramTabsOf, slideNotes, svgPicture, type AppReads } from './pictures';
 export { FIXTURE_COVER, fixtureReader } from './fixtures';
 export { fixturePicture } from './fixture-pictures';
