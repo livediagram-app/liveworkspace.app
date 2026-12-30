@@ -31,7 +31,8 @@ function clearAsk(): void {
   const url = new URL(window.location.href);
   if (!url.searchParams.has(GET_PRO_PARAM)) return;
   url.searchParams.delete(GET_PRO_PARAM);
-  window.history.replaceState(window.history.state, '', url);
+  // Null, not history.state: Next copies its own state across, and skips the update when handed it back.
+  window.history.replaceState(null, '', url);
 }
 
 /**
