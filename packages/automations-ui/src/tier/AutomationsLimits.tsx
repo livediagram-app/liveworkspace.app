@@ -2,15 +2,14 @@
 
 // The Automations screen's tier limits with Pro on, in every app (liveworkspace/docs/specs/018-automations/
 // automations.md "Runs, limits and loops"; 019-subscription/subscription.md "What people see"): the owner's Runs This
-// Month meter, the line under the tabs as the month runs low and once it is used, and the notice once no rule may be
-// added. The month's figures are the owner's and the owning team's alone (their summary); anyone else sees the item's
+// Month meter, and the line under the tabs as the month runs low and once it is used. The month's figures are the owner's and the owning team's alone (their summary); anyone else sees the item's
 // Runs today. Each offers the upgrade to the owner or a team's admin, Ask an Admin to a team's member, and says what
 // happened and no more to anyone else. Every number is the api's.
 
 import { LimitNotice, UsageMeter } from '@liveworkspace/subscription-ui';
 import { usedOf } from '@liveworkspace/subscription-ui/item-tier';
 import type { AutomationsTier } from './automations-tier';
-import { rulesFullWords, runsNearWords, runsUsedWords } from './tier-words';
+import { runsNearWords, runsUsedWords } from './tier-words';
 
 type Month = { used: number; limit: number };
 
@@ -65,36 +64,6 @@ export function RunsNotice({
       owner={tier.item.owner}
       sentence={words.sentence}
       offer={words.offer}
-      className={className}
-    />
-  );
-}
-
-/** The owner's rules over everything they own are at their tier's: why New Rule, the templates and Duplicate are
- *  off, and the way on. `held` and `max` are the owner's. */
-export function RulesNotice({
-  tier,
-  held,
-  max,
-  item,
-  className,
-}: {
-  tier: AutomationsTier;
-  held: number;
-  max: number;
-  item: string;
-  className?: string;
-}) {
-  if (!tier.item.settled) return null;
-  return (
-    <LimitNotice
-      limitKey="automationRules"
-      used={held}
-      limit={max}
-      owner={tier.item.owner}
-      sentence={rulesFullWords(held, max, tier.item.voice, item, true)}
-      offer=""
-      near={false}
       className={className}
     />
   );

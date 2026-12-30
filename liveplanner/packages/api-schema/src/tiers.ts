@@ -5,7 +5,6 @@
 /** The tier limits liveplanner enforces. */
 export const TIER_LIMIT_KEYS = [
   'automationRunsPerMonth',
-  'automationRules',
   'emailToBoardPerMonth',
   'formResponsesPerMonth',
   'publicRoadmaps',

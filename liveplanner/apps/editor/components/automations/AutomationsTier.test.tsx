@@ -1,9 +1,9 @@
 // @vitest-environment jsdom
 // docs/specs/026-plan/automations.md "Tiers", "What the editor shows": the shared Automations screen and the plan's owner's
 // tier. With Pro off it is as it always was: Runs today against the plan's 1,000, its 50 rules, and nothing asked of
-// the subscription service. With Pro on the owner and the owning team see the owner's Runs This Month and their rules
-// over everything they own; the notices, New Rule and Duplicate follow them, and the offer follows the plan's owner:
-// Upgrade for the owner, Ask an Admin for a team's member, nothing for a collaborator (who sees Runs today).
+// the subscription service. With Pro on the owner and the owning team see the owner's Runs This Month, and the offer follows the plan's owner:
+// Upgrade for the owner, Ask an Admin for a team's member, nothing for a collaborator (who sees Runs today). New Rule,
+// Duplicate and a rule's switch follow the plan's own 50, in the same words on every tier.
 import './test-kit';
 import {
   cleanup,
@@ -22,10 +22,19 @@ import {
   AutomationsContext,
   type AutomationsTarget,
 } from '@liveworkspace/automations-ui/AutomationsContext';
+import { ASK_ADMIN_SENTENCE } from '@liveworkspace/subscription-ui';
 import { monthResetDay } from '@liveworkspace/subscription-ui/item-tier';
-import { setProForTests } from '@liveworkspace/subscription-ui/testing';
+import {
+  GARDEN,
+  meResponse,
+  ownerView,
+  serviceFetch,
+  setProForTests,
+  personal,
+  team,
+} from '@liveworkspace/subscription-ui/testing';
 import { PlanProvider, type PlanContextValue } from '@/components/plan/PlanContext';
-import type { Usage } from '@liveworkspace/subscription';
+import { limitsFor, type Usage } from '@liveworkspace/subscription';
 import { ownerOf, proOnForTests, proService, withPro, type Who } from '@/test/pro';
 import { PLAN_AUTOMATIONS_PLUMBING } from './plan-plumbing';
 import { forgetAutomations } from './use-automations';
@@ -169,7 +178,7 @@ describe('the Runs This Month meter', () => {
     list('owner');
     open('owner', undefined, { automationRuns: { used: 205 } });
     const nudge = await noticeSaying(
-      '45 automation runs left this month. Pro gives you 5,000 a month.',
+      '45 automation runs left this month. Pro gives you 2,000 a member a month.',
     );
     expect(within(nudge).getByRole('button', { name: 'See Pro' })).toBeTruthy();
     fireEvent.click(within(nudge).getByRole('button', { name: 'Dismiss' }));
@@ -180,7 +189,7 @@ describe('the Runs This Month meter', () => {
     list('owner');
     open('owner', undefined, { automationRuns: { used: 250 } });
     const notice = await noticeSaying(USED);
-    expect(notice.textContent).toContain('Pro has 5,000 a month.');
+    expect(notice.textContent).toContain('Pro has 2,000 a member a month.');
     expect(within(notice).getByRole('button', { name: 'Upgrade to Pro' })).toBeTruthy();
     expect(document.querySelector('[data-usage-meter]')!.getAttribute('data-usage-meter')).toBe(
       'reached',
@@ -190,7 +199,7 @@ describe('the Runs This Month meter', () => {
   it('shows a team’s member the team’s month, pointing them at an admin', async () => {
     list('member');
     open('member', undefined, { automationRuns: { used: 250 } });
-    const notice = await noticeSaying('A team admin can move this team to Pro for Teams.');
+    const notice = await noticeSaying(ASK_ADMIN_SENTENCE);
     expect(notice.textContent).toContain('This month’s automation runs are used.');
     expect(within(notice).getByRole('button', { name: 'Ask an Admin' })).toBeTruthy();
     expect(screen.getByRole('meter', { name: 'Runs This Month' })).toBeTruthy();
@@ -210,110 +219,116 @@ describe('the Runs This Month meter', () => {
 
   it('shows an owner on Pro the solid badge, and at their limit no offer', async () => {
     list('owner-pro');
-    open('owner-pro', undefined, { automationRuns: { used: 5000 } });
+    const pool = personal('pro').limits.automationRunsPerMonth;
+    open('owner-pro', undefined, { automationRuns: { used: pool } });
     const notice = await noticeSaying(/This month’s automation runs are used/);
     await waitFor(() => expect(screen.getByRole('img', { name: 'You Have Pro' })).toBeTruthy());
     expect(within(notice).queryByRole('button')).toBeNull();
-    expect(screen.getByRole('meter').getAttribute('aria-valuetext')).toBe('5,000 of 5,000');
+    expect(screen.getByRole('meter').getAttribute('aria-valuetext')).toBe(
+      `${pool.toLocaleString('en-GB')} of ${pool.toLocaleString('en-GB')}`,
+    );
+  });
+
+  it('shows a Pro space of 2 its pool of 4,000, and once used says so with no offer', async () => {
+    list('admin');
+    const space = { seats: 2, limits: limitsFor('pro', 2) };
+    const { fetcher } = serviceFetch({
+      me: meResponse({
+        teams: [
+          team(GARDEN, 'Garden', 'admin', 'pro', {
+            ...space,
+            usage: { automationRuns: { used: 4000 } },
+          }),
+        ],
+      }),
+      owners: { [GARDEN]: { ...ownerView(GARDEN, 'manage', 'pro'), limits: space.limits } },
+    });
+    render(withPro(<Harness />, fetcher));
+    const notice = await noticeSaying(USED);
+    expect(within(notice).queryByRole('button')).toBeNull();
+    expect(
+      screen.getByRole('meter', { name: 'Runs This Month' }).getAttribute('aria-valuetext'),
+    ).toBe('4,000 of 4,000');
   });
 });
 
-describe('Automation Rules over the owner’s total', () => {
-  it('at the limit says why, offers the owner the upgrade, and turns New Rule and Duplicate off', async () => {
-    list('owner', { rules: rules(5) });
-    open('owner', undefined, { rules: { used: 25 } });
-    const notice = await noticeSaying(
-      'You have 25 rules, the most Free holds. Delete one to add another, or hold as many as you like with Pro.',
-    );
-    expect(within(notice).getByRole('button', { name: 'Upgrade to Pro' })).toBeTruthy();
-    for (const button of screen.getAllByRole('button', { name: /New Rule/ }))
-      expect(button).toHaveProperty('disabled', true);
-    fireEvent.click(screen.getByRole('button', { name: 'More for Rule 0' }));
-    const duplicate = screen.getByRole('menuitem', { name: 'Duplicate' });
-    expect(duplicate.getAttribute('aria-disabled')).toBe('true');
-    fireEvent.click(duplicate);
-    expect(client.duplicateRule).not.toHaveBeenCalled();
+describe('the plan’s own 50 rules', () => {
+  const FULL = 'This plan has 50 rules, the most a plan can hold. Delete one to add another.';
+  // What a rule that is off reads as: its switch.
+  const switchOf = (name: string) =>
+    within(screen.getByText(name).closest('li')!).getByRole('switch', { name });
+
+  it.each(['owner', 'owner-pro', 'member', 'collaborator'] as const)(
+    'reads the same to a %s: no tier named, nothing offered, New Rule and Duplicate off',
+    async (who) => {
+      list(who, { rules: rules(50) });
+      open(who);
+      const notice = await noticeSaying(FULL);
+      expect(notice.textContent).not.toMatch(/Free|Pro/);
+      expect(within(notice).queryByRole('button')).toBeNull();
+      for (const button of screen.getAllByRole('button', { name: /New Rule/ }))
+        expect(button).toHaveProperty('disabled', true);
+      fireEvent.click(screen.getByRole('button', { name: 'More for Rule 0' }));
+      const duplicate = await screen.findByRole('menuitem', { name: 'Duplicate' });
+      expect(duplicate.getAttribute('aria-disabled')).toBe('true');
+      fireEvent.click(duplicate);
+      expect(client.duplicateRule).not.toHaveBeenCalled();
+    },
+  );
+
+  it('reads the same in a guest’s plan, with no word of signing in', async () => {
+    list('guest', { rules: rules(50), owner: undefined, guest: true });
+    open('guest');
+    const notice = await noticeSaying(FULL);
+    expect(within(notice).queryByRole('link')).toBeNull();
+    expect(document.body.textContent).not.toMatch(/before you sign in/);
   });
 
-  it('says the same on Templates, whose tiles open nothing', async () => {
-    list('owner', { rules: rules(5) });
-    open('owner', { view: 'templates' }, { rules: { used: 25 } });
-    await noticeSaying(/the most Free holds/);
+  it('says it once on Templates, whose tiles open nothing', async () => {
+    list('owner', { rules: rules(50) });
+    open('owner', { view: 'templates' });
+    await noticeSaying(FULL);
+    await waitFor(() => expect(screen.getAllByText(FULL)).toHaveLength(1));
     expect(screen.getByRole('button', { name: /Overdue Nudge/ })).toHaveProperty('disabled', true);
-    expect(screen.queryByText(/the most a plan can hold/)).toBeNull();
   });
 
-  it('a team’s member is pointed at an admin', async () => {
-    list('member', { rules: rules(5) });
-    open('member', undefined, { rules: { used: 25 } });
-    const asked = await noticeSaying('A team admin can move this team to Pro for Teams.');
-    expect(asked.textContent).toContain('This team has 25 rules, the most Free holds.');
-    expect(within(asked).getByRole('button', { name: 'Ask an Admin' })).toBeTruthy();
-  });
-
-  it('a collaborator is told by the api’s refusal, offered nothing', async () => {
-    list('collaborator', { rules: rules(5) });
-    client.duplicateRule.mockRejectedValue(
-      new AutomationRefusal(409, {
-        error: 'automation_rules_full',
-        limit: 'automationRules',
-        used: 25,
-        max: 25,
-      }),
-    );
-    open('collaborator');
+  it('leaves a Free owner of 26 rules every way to add one, with no notice', async () => {
+    list('owner', { rules: [...rules(25), rule({ id: 'off', name: 'Kept Off', enabled: false })] });
+    open('owner');
     fireEvent.click(await screen.findByRole('button', { name: 'More for Rule 0' }));
-    fireEvent.click(screen.getByRole('menuitem', { name: 'Duplicate' }));
-    await waitFor(() =>
-      expect(toast.error).toHaveBeenCalledWith(
-        'Its owner has 25 rules, the most allowed. Delete one to add another.',
-      ),
-    );
+    const duplicate = await screen.findByRole('menuitem', { name: 'Duplicate' });
+    expect(duplicate.getAttribute('aria-disabled')).toBeNull();
+    await screen.findByRole('meter', { name: 'Runs This Month' });
+    expect(switchOf('Kept Off')).toHaveProperty('disabled', false);
     expect(notices()).toEqual([]);
   });
 
-  it('at the plan’s own 50 says so with no tier named', async () => {
-    list('owner', { rules: rules(50) });
+  it('keeps an Off rule’s switch off while the plan holds more than its 50', async () => {
+    list('owner', { rules: [...rules(50), rule({ id: 'off', name: 'Kept Off', enabled: false })] });
     open('owner');
-    const notice = await noticeSaying(
-      'This plan has 50 rules, the most a plan can hold. Delete one to add another.',
-    );
-    expect(within(notice).queryByRole('button', { name: /Upgrade/ })).toBeNull();
-  });
-
-  it('while the owner holds more than their tier keeps an Off rule’s switch off, saying why', async () => {
-    list('owner', { rules: [...rules(3), rule({ id: 'off', name: 'Kept Off', enabled: false })] });
-    open('owner', undefined, { rules: { used: 27 } });
-    // The owner's total lands after the list: the switch is drawn again once it does.
-    await waitFor(() =>
-      expect(
-        within(screen.getByText('Kept Off').closest('li')!).getByRole('switch', {
-          name: 'Kept Off',
-        }),
-      ).toHaveProperty('disabled', true),
-    );
+    await screen.findByText('Kept Off');
+    await waitFor(() => expect(switchOf('Kept Off')).toHaveProperty('disabled', true));
     // An On rule still switches off.
-    expect(
-      within(screen.getByText('Rule 0').closest('li')!).getByRole('switch', { name: 'Rule 0' }),
-    ).toHaveProperty('disabled', false);
+    expect(switchOf('Rule 0')).toHaveProperty('disabled', false);
   });
 
   it('with Pro off leaves every switch on, as before', async () => {
     setProForTests(false);
-    list('owner', { rules: [...rules(3), rule({ id: 'off', name: 'Kept Off', enabled: false })] });
-    open('owner', undefined, { rules: { used: 27 } });
-    const row = (await screen.findByText('Kept Off')).closest('li')!;
-    expect(within(row).getByRole('switch', { name: 'Kept Off' })).toHaveProperty('disabled', false);
+    list('owner', { rules: [...rules(50), rule({ id: 'off', name: 'Kept Off', enabled: false })] });
+    open('owner');
+    await screen.findByText('Kept Off');
+    expect(switchOf('Kept Off')).toHaveProperty('disabled', false);
   });
 
-  it('below the limit shows no notice and leaves Duplicate on', async () => {
-    list('owner', { rules: rules(9) });
-    open('owner', undefined, { rules: { used: 24 } });
+  it('says a refusal for a rule made elsewhere meanwhile in the same words', async () => {
+    list('collaborator', { rules: rules(49) });
+    client.duplicateRule.mockRejectedValue(
+      new AutomationRefusal(409, { error: 'automation_rules_full' }),
+    );
+    open('collaborator');
     fireEvent.click(await screen.findByRole('button', { name: 'More for Rule 0' }));
-    expect(
-      screen.getByRole('menuitem', { name: 'Duplicate' }).getAttribute('aria-disabled'),
-    ).toBeNull();
-    expect(notices()).toEqual([]);
+    fireEvent.click(await screen.findByRole('menuitem', { name: 'Duplicate' }));
+    await waitFor(() => expect(toast.error).toHaveBeenCalledWith(FULL));
   });
 });
 

@@ -174,7 +174,7 @@ describe('the clock', () => {
   });
 });
 
-describe('on Pro and Pro for Teams', () => {
+describe('on Pro', () => {
   it('keeps the latest 50 with no age limit, a revert’s safety snapshot included', async () => {
     const { db } = testDb();
     const [oldest] = await seed(db, [400, ...Array.from({ length: 49 }, (_, n) => 300 - n)]);
@@ -228,11 +228,11 @@ describe('snapshotRetention', () => {
     expect(asked).toEqual([]);
   });
 
-  it('is the item’s owner’s tier: Free keeps five for 7 days, a team on Pro for Teams keeps fifty', async () => {
+  it('is the item’s owner’s tier: Free keeps five for 7 days, a space on Pro keeps fifty', async () => {
     const mine = owner();
     expect(await snapshotRetention(env({}), 'livediagram.app', mine)).toEqual(retentionOf(7, mine));
     const team: OwnerScope = `t:team_snap${++serial}`;
-    expect(await snapshotRetention(env({ [team]: 'team' }), 'livediagram.app', team)).toEqual(
+    expect(await snapshotRetention(env({ [team]: 'pro' }), 'livediagram.app', team)).toEqual(
       retentionOf(null, team),
     );
     const pro = owner();

@@ -35,9 +35,6 @@ describe('publishLimitSentence', () => {
     expect(publishLimitSentence(0, 'pro')).toBe(
       'Publishing to the web comes with Pro. Pro publishes as many as you like.',
     );
-    expect(publishLimitSentence(0, 'team')).toBe(
-      'Publishing to the web comes with Pro. Pro for Teams publishes as many as you like.',
-    );
     expect(publishLimitSentence(0, null)).toBe('Publishing to the web comes with Pro.');
   });
 
