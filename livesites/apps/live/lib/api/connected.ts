@@ -18,7 +18,7 @@ import { API_BASE, apiFetch, apiHeaders } from './core';
 
 /** A diagram's tabs, for Connect Content's tab choice. */
 export type DiagramTabChoice = { id: string; name: string };
-/** A plan's boards, card types and the fields a Cards section may show (`/api/connected/plan-cards`). */
+/** A plan's boards, card types and sheets, and the fields a Cards section may show (`/api/connected/plan-cards`). */
 export type PlanCardsOutline = {
   boards: {
     id: string;
@@ -28,6 +28,8 @@ export type PlanCardsOutline = {
   }[];
   types: { id: string; label: string }[];
   fields: SlotField[];
+  /** The plan's sheets, each with the columns a section may show. */
+  sheets: { id: string; name: string; columns: SlotField[] }[];
 };
 
 const FAILED = "Couldn't reach livesites. Check your connection and try again.";
