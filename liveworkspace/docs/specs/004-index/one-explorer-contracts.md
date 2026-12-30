@@ -868,7 +868,8 @@ level, tabId, expiry, expiresAt, createdAt, public}`. Managing them needs the ow
     `Retry-After` in seconds, a real one exactly as an unknown one, so a refusal never says which it was. The owner
     and the item's team open their own items as ever: their access does not come from the code.
   - **Whose network:** the visitor's, never the app's. A router names the visitor beside its proof, and an app's
-    server and the media service name theirs beside their own index key ("Reaching the index"). A call that names no
+    server and the media service name theirs beside their own index key ("Reaching the index"). A network has one
+    allowance at the index, whether it asks directly or through an app. A call that names no
     visitor counts against the account it acts for, and with neither it isn't counted.
   - The count is Cloudflare's, per location. The refusal that follows is held by the isolate that saw it, so guesses
     already in flight, or landing on another isolate, may still be answered. Changing or revoking a link

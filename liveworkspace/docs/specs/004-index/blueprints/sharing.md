@@ -103,7 +103,8 @@ no visitor.
    60 seconds and answers as in 1.
 3. Anything else is checked against the hold once more, then sent. It counts nothing.
 
-The visitor is `guessVisitorOf`'s, else `p:<person id>` for an app acting for an account, else the connection's
+The visitor (`codeVisitorOf`) is a proven address with no `via:` (it counts with that network's direct requests), else
+`guessVisitorOf`'s, else `p:<person id>` for an app acting for an account, else the connection's
 address for another Worker's call; none of them, not counted. Holds and counted codes are per isolate, at most
 5,000 each, oldest out.
 
