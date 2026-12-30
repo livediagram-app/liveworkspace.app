@@ -237,13 +237,19 @@ Everything each app's own MCP serves reaches the person through the one MCP, for
 ## Sign-in and per-app consent
 
 OAuth 2.1 with PKCE, dynamic registration and Client ID Metadata Documents (`@liveworkspace/mcp-kit`). The consent
-page is liveworkspace.app's `/oauth/consent` (signed in, never indexed, linked from nowhere). It lists the seven apps,
-each ticked; clearing one keeps that app's tools away from this connection. Approving makes an ordinary account
+page is liveworkspace.app's `/oauth/consent` (signed in, never indexed, linked from nowhere). It lists every
+app this server serves, each ticked; clearing one keeps that app's tools away from this connection. The page and the server read
+one list (`MCP_APPS`, `@liveworkspace/api-kit/mcp-apps`), so an app held out of the headers, app switchers and footers until its
+launch is offered here all the same: left off, it would be refused to every connection with no way to allow it. Approving makes an ordinary account
 token named after the client (the Settings panel's API Tokens list it, and revoke it), hands it to the server, which
 keeps it and hands the client tokens of its own ([Tokens](#tokens)), and the server keeps which apps it may reach, by
 the account token's hash, as long as the client's registration. A token with no such record (one pasted from Settings,
 during the [move-over window](#existing-connections)) reaches every app; when the record can't be read (the store fails), the request
-answers 503, try again, rather than guessing, so a failure never widens a connection to every app. A reconnect replaces the client's earlier token, as each
+answers 503, try again, rather than guessing, so a failure never widens a connection to every app. A record is never widened either: an app it does not name stays out of
+reach until the person approves the connection again, which is all it takes. The page sends the apps it offered with the ones
+ticked, so a refusal says which it was: the app **was left unticked**, or the connection **was approved before the app was
+offered**, each with what to do (connect again). A kind this server does not serve is refused as no kind of its own, never as
+unticked, and a call to a tool no allowed app has names the kinds out of reach, since the tool may be one of theirs. A reconnect replaces the client's earlier token, as each
 app's MCP does: the server keeps the ids it handed each client per account (the account the minted token belongs to, asked of liveworkspace as a request's token is), the last five, and answers the consent page only that account's. A client whose id many people share (a Client ID Metadata Document's URL, such as
 Claude's) so never hands one person's earlier token ids to another, nor loses a person's own among everyone else's; when the
 account can't be learnt, nothing is kept and nothing replaced. Cancel mints nothing: the server forgets the request and the browser goes back to the client's
