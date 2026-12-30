@@ -33,8 +33,8 @@ livehuddle room: hello / tab-focus / close ── 1.5 s settle ─▶ PUT /app/i
 | Shape             | Fields                                                                                                                                                                          |
 | ----------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `ItemCall`        | `id`, `spaceId` (null once its Space is purged), `link` (the Space's Participant link, `''` with no Space), `people`, `names`, `startedAt`, `endedAt` (null while live), `live` |
-| `ItemMeeting`     | `ItemCall` and `summary: {title, link} \| null`, `plan: {id, title, link} \| null`, `you` (the reader hosted it)                                                                |
-| `ItemCallsRead`   | `{live: ItemCall \| null, meetings: ItemMeeting[]}`                                                                                                                             |
+| `ItemMeeting`     | `ItemCall` and `summary: {title, link} \| null`, `plan: {id, title, link} \| null`, `you` (the reader hosted it), `spaceGoes?: true` (deleting it moves its Space to the Trash) |
+| `ItemCallsRead`   | `{live: ItemCall \| null, meetings: ItemMeeting[], canDelete?: boolean}` (the reader may delete its meetings; an older index sends none, read as no)                            |
 | `ItemCallStart`   | `{call: ItemCall, started: boolean, fallback?: 'unavailable' \| 'busy'}` (the Calls Space was skipped, and why)                                                                 |
 | `ItemCallAsk`     | `{space?: id}`: the start's body, the person's Calls Space when they chose one                                                                                                  |
 | `SpaceCall`       | `{id, item: {app, id, title, link}, host: boolean, chosen: boolean (held in a Calls Space: End Call), live, names, startedAt, summary, summaryDefault: {id, title} \| null}`    |
@@ -68,6 +68,7 @@ livehuddle room: hello / tab-focus / close ── 1.5 s settle ─▶ PUT /app/i
 - `IndexClient.keepCallSpace(spaceId)` (`POST /items/:space/call/keep`, 204): the Space chosen as the Calls Space
   loses the made-by-Call mark.
 - `IndexClient.endSpaceCall(spaceId, share?)` (`POST /items/:space/call/end`, 204): End Call.
+- `IndexClient.deleteMeeting(itemId, meetingId, share?)` (`DELETE /items/:id/calls/:call`, 204): Delete Meeting.
 - `IndexClient.startItemCall(itemId, share?, space?)` (sends `{space}` only when given), `IndexClient.itemCalls(itemId, share?)`, `IndexClient.spaceCall(spaceId,
 share?)`, `IndexClient.sendCallSummary(spaceId, ask)`, `IndexClient.callInvitePeople(spaceId, share?)` (`GET
 /items/:space/call/people`: `{teamId, people}`, who Invite may name), `IndexClient.inviteToCall(spaceId, ask)`;
@@ -79,6 +80,7 @@ share?)`, `IndexClient.sendCallSummary(spaceId, ask)`, `IndexClient.callInvitePe
 src/item-calls.ts         POST|GET /items/:id/calls, GET /items/:space/call, POST /items/:space/call/summary,
                           POST /items/:space/call/invite
 src/item-call-end.ts      POST /items/:space/call/end (End Call); `letGo`, `endedForGood`, `clearRoomMark`
+src/item-call-delete.ts   DELETE /items/:id/calls/:call (Delete Meeting); `mayDeleteMeetings`
 src/item-call-people.ts   PUT /app/items/:space/call-people (livehuddle's room), the signal to the item
 src/item-call-reads.ts    rows to wire: ItemCall, ItemMeeting (with the reader's access to the page and the plan)
 src/item-call-sweep.ts    the quarter-hourly run: ended calls' Spaces made by Call to the Trash; `keepMadeSpace`
@@ -151,6 +153,24 @@ NULL`); the call link is the Space's newest `participate` link that a call row n
 - `GET /items/:id/calls`: `loadItem(view)` with the caller (a guest with the link included); the newest
   `ITEM_CALLS_READ_MAX` rows; the summary's knowledgebase and the plan checked with the reader's own access (at most
   `ITEM_CALL_CHECKS_MAX` distinct items, each `loadItem(view)` with no share code), shown only where it opens.
+- `DELETE /items/:id/calls/:call` (Delete Meeting, Work Tracker 2060): `loadItem(view)` with the caller, their share
+  code included, then `edit` on the whole item, so an Editor through a link may, a guest too; a delegate and a one-tab link 403; a public link 404; the
+  item in the Trash or Archived 404. `mayDeleteMeetings(loaded, person)` is that rule, and what the read's `canDelete`
+  answers. The row is read by `id` and `item_id` (none: 404 `meeting_gone`, another item's meeting included); a live
+  one is 409 `meeting_live`. Then:
+  1. `trashEndedSpace` (item-call-sweep.ts, the sweep's own move for one call, its cutoff now rather than the grace
+     ago): the Space made by Call to the Trash, if the row is still marked, has been live and is empty. Before the
+     delete, as its checks read the row.
+  2. `DELETE FROM item_calls WHERE id = ? AND item_id = ? AND NOT (<live>)`. Its invites cascade. No row deleted:
+     409 `meeting_live` when it is still there, else 404 `meeting_gone`.
+  3. In `waitUntil`: the item told (`tellItemCalls`, its `itemId` the Space's id, or the call's own once it has none),
+     and, when the row was the Space's newest, the room's mark cleared (`clearRoomMark`). An older row of a Space now
+     in another call clears nothing.
+
+  No limiter: each delete takes a row that is there, and tidying a list of accidents is many in a row. No migration:
+  `item_calls` and its cascade are as they were. Call minutes are the subscription service's and the room's
+  (livehuddle `call-meter.ts`), which know no meeting, so none come back. Logged `[index] meeting deleted`.
+
 - `GET /items/:space/call`: the Space's newest row first (one indexed read; none answers `{call: null}`), then
   `loadItem(view)` on the Space with the caller. A row `endedForGood` (below) is let go there and then and answers
   `{call: null}`. `chosen` is the row's `chosen = 1`. `summary` only for a reader who can open its whole
@@ -278,6 +298,12 @@ CALL_SPACES_LISTED})`) kept with `choosableSpaces` and previewed with `useSpaceP
   `useItemCallAction()` with the button as the popover's anchor), `meeting-words.ts` (`meetingWhen`, `meetingDay`,
   `meetingTime`, `meetingLength`, `meetingWho`, `liveFor`) and livehuddle's Open Item draws an item's app by its logo
   (`livehuddle/apps/editor/components/item-call/ItemAppMark.tsx`).
+- `MeetingDelete.tsx`: Delete Meeting in an opened meeting's foot, shown while the read says `canDelete` and the meeting
+  is not live, so a call going live again takes the button and its question away. A `ConfirmPopover` beside the button,
+  then `deleteMeeting` (item-call-store.ts): the index's 204 or `meeting_gone` drops the meeting from the store at once
+  and reads the calls again; anything else throws and changes nothing. `MeetingsScreen` goes back to the list whenever
+  the open meeting leaves the read, focus on the row that followed it (the one before it at the end, the list itself
+  with none left); one this reader didn't delete says so in a toast, unless newer meetings pushed it past the read's cap.
 - Each app passes `call={<ItemCallButton />}` to its corner card and mounts `ItemCallHost` beside `SendToPlanHost`.
   The button and host are the only call code in the item's tab; Meetings' screen loads on its first open.
 - The item's tab names itself `itemTabName(itemId)` while the host is mounted, so Open Item in the call finds it.
@@ -291,6 +317,13 @@ CALL_SPACES_LISTED})`) kept with `choosableSpaces` and previewed with `useSpaceP
   Space (made before the mark), and a made Space renamed, moved, archived, restored, chosen (keep) or started in as a
   Calls Space are kept; a rejoin between the read and the move keeps it; a purged Space leaves the meeting with its
   summary and plan, and the next Call makes a new Space; keep is the owner's or team's alone.
+
+- Deleting (index, `item-call-delete.test.ts`, Work Tracker 2060): the owner, a teammate, an Editor link's account and
+  its guest delete a meeting somebody else started; a Participant, a Viewer, a one-tab Editor, a stranger, nobody, a
+  delegate and the Community are refused, nothing written; a live call, one in its start's grace and one rejoined
+  mid-delete stay; only that meeting's row and invites go, every other row of the index the same before and after; the
+  summary's knowledgebase and the plan stay; a Space made by Call goes to the Trash and one kept, never joined or
+  chosen stays; the room's mark is cleared for the Space's newest call alone; the item's editors are told.
 
 - Ending (index, `item-call-end.test.ts`, Work Tracker 1544): End Call by the host and by a Space Editor lets go,
   tells the item and clears the room's mark; a Participant of the Space, a Viewer, a guest and a made-by-Call Space
@@ -316,5 +349,7 @@ CALL_SPACES_LISTED})`) kept with `choosableSpaces` and previewed with `useSpaceP
   null over a set Space, Cancel, Escape and a press outside start nothing, Enter starts, the Spaces' loading, empty
   and error states, the phone tile opens it with no anchor; Join and Start open the named tab, Meetings' screen
   (the live call pinned with Join, the day groups, a row opening the meeting and Back and Escape returning, the
-  Spaces' names, paging, the skeleton, the empty state, Start New Meeting opening the popover above it and Join Call), the store re-reads on a `calls` signal and on nothing else.
+  Spaces' names, paging, the skeleton, the empty state, Start New Meeting opening the popover above it and Join Call), the store re-reads on a `calls` signal and on nothing else;
+  Delete Meeting (`meeting-delete.test.tsx`: who sees it, the question, the return to the list and the count, a failure,
+  a call gone live again, a meeting somebody else deleted).
 - Every app: its corner card holds the button (a render test).

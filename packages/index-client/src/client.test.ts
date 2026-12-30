@@ -787,6 +787,16 @@ describe('keepCallSpace', () => {
   });
 });
 
+describe('deleteMeeting', () => {
+  it('deletes the one meeting of the one item, with the link the item was opened through', async () => {
+    const { seen, doFetch } = fakeFetch(() => new Response(null, { status: 204 }));
+    const client = createIndexClient({ getToken: () => 'tok', fetch: doFetch });
+    await client.deleteMeeting('ld_1', 'ic_1', { code: 'abc' });
+    expect(seen[0]).toMatchObject({ method: 'DELETE', url: '/api/index/items/ld_1/calls/ic_1' });
+    expect(seen[0]!.headers.get('X-Share-Code')).toBe('abc');
+  });
+});
+
 describe('endSpaceCall', () => {
   it("posts End Call to the Space's end door", async () => {
     const { seen, doFetch } = fakeFetch(() => new Response(null, { status: 204 }));

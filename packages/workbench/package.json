@@ -720,6 +720,7 @@
     "./components/sheet-links/sheet-links": "./src/components/sheet-links/sheet-links.ts",
     "./components/item-call/ItemCallButton": "./src/components/item-call/ItemCallButton.tsx",
     "./components/item-call/ItemCallHost": "./src/components/item-call/ItemCallHost.tsx",
+    "./components/item-call/MeetingDelete": "./src/components/item-call/MeetingDelete.tsx",
     "./components/item-call/MeetingsScreen": "./src/components/item-call/MeetingsScreen.tsx",
     "./components/item-call/item-call-test-kit": "./src/components/item-call/item-call-test-kit.tsx",
     "./components/item-call/meeting-words": "./src/components/item-call/meeting-words.ts",

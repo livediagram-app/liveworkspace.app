@@ -66,6 +66,18 @@ export function meetingWho(names: readonly string[]): string {
 /** "1 person", "4 people". */
 export const peopleWords = (n: number): string => `${n} ${n === 1 ? 'person' : 'people'}`;
 
+/** What Delete Meeting asks (item-calls.md "Deleting a meeting"): what goes for everyone, its Space too when that was
+ *  made for it, and what stays. The question first, as ConfirmPopover splits it. A page or plan is said whether or not
+ *  this reader can see one, so the question never tells them of one they can't open. */
+export function deleteMeetingQuestion(m: Pick<ItemMeeting, 'spaceGoes'>, noun: string): string {
+  return [
+    'Delete this meeting?',
+    `Its time, length and who came are deleted for everyone who can open this ${noun}. This can’t be undone.`,
+    ...(m.spaceGoes ? ['The Space made for it goes to the Trash.'] : []),
+    'Any summary page or plan it saved stays.',
+  ].join(' ');
+}
+
 export type MeetingDayGroup = { day: string; meetings: ItemMeeting[] };
 
 /** The meetings under their days, in the order given (newest first). */

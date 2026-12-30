@@ -25,7 +25,7 @@ vi.mock('../../bindings', () => ({
 import { useToolsDoorItems } from '../chrome/tools-door';
 import { toolCountLabel } from '../chrome/ChromeToolsMenu';
 import { ItemCallHost } from './ItemCallHost';
-import { setCallSource } from './item-call-store';
+import { deleteMeeting, setCallSource } from './item-call-store';
 import { emitSourceChanged } from '../sheet-links/sheet-link-signal';
 
 const meeting = (i: number): ItemMeeting => ({
@@ -86,6 +86,20 @@ describe('Meetings’ count', () => {
     editor();
     await flush();
     expect(screen.getByText('Count: none')).toBeTruthy();
+  });
+
+  it('drops by one as a meeting is deleted, and stays 20+ where a longer history fills its place', async () => {
+    const remover = { deleteMeeting: async () => undefined };
+    itemCalls.mockResolvedValue(read(3));
+    editor();
+    await flush();
+    itemCalls.mockReturnValue(new Promise(() => undefined));
+    await act(async () => deleteMeeting('ic_1', remover));
+    // At once, before the read behind it lands.
+    expect(screen.getByText('Count: 2 meetings')).toBeTruthy();
+    itemCalls.mockResolvedValue(read(ITEM_CALLS_READ_MAX));
+    await act(async () => deleteMeeting('ic_2', remover));
+    expect(screen.getByText('Count: 20+ meetings')).toBeTruthy();
   });
 
   it('says one meeting, and 20+ at the read’s cap', async () => {

@@ -544,6 +544,9 @@ export function createIndexClient({
         share: options.share ?? null,
         signal: options.signal,
       }),
+    // Delete Meeting (item-calls.md "Deleting a meeting"): one that is over, by an Editor of the item, for everyone.
+    deleteMeeting: (itemId: string, meetingId: string, share?: ShareAccess | null) =>
+      call<void>(`/items/${enc(itemId)}/calls/${enc(meetingId)}`, { method: 'DELETE', share }),
     spaceCall: (spaceId: string, options: RequestOptions & { share?: ShareAccess | null } = {}) =>
       call<{ call: SpaceCall | null }>(`/items/${enc(spaceId)}/call`, {
         share: options.share ?? null,

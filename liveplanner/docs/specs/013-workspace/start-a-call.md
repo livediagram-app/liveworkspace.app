@@ -14,19 +14,23 @@ Meetings are the platform's and livehuddle's; this file says only where they sit
   Work Tracker 1470). Join, while a call is live, opens it at once.
 - While a call about the plan is live, the same place holds the pill: a pulsing green dot, "3 in Call" (the count
   alone on a phone) and **Join**.
-- **Meetings** is a row in the footer's Tools, under Collaborate.
+- **Meetings** is a row in the footer's Tools, under Collaborate. An Editor can delete a meeting that is over from its
+  details ([Deleting a meeting](../../../../liveworkspace/docs/specs/004-index/item-calls.md#deleting-a-meeting), Work
+  Tracker 2060).
 - The editor loads nothing of livehuddle's: only the button, the pill and the Meetings list, from
   `@liveworkspace/workbench`.
 
 ## Who sees it
 
-| Role                                            | Call (start) | Join          | Meetings |
-| ----------------------------------------------- | ------------ | ------------- | -------- |
-| Editor, Participant, Viewer (an account)        | Yes          | Yes           | Yes      |
-| A guest holding the plan's link                 | No           | Yes, as guest | Yes      |
-| Offline, embed, workbench frame, Community copy | No           | No            | No       |
+| Role                                            | Call (start) | Join          | Meetings | Delete Meeting |
+| ----------------------------------------------- | ------------ | ------------- | -------- | -------------- |
+| Editor (an account)                             | Yes          | Yes           | Yes      | Yes            |
+| Participant, Viewer (an account)                | Yes          | Yes           | Yes      | No             |
+| A guest holding the plan's link                 | No           | Yes, as guest | Yes      | An Editor link |
+| Offline, embed, workbench frame, Community copy | No           | No            | No       | No             |
 
 ## Telemetry
 
 The platform's Start a Call Here events (`UI·Started·ItemCall`, `UI·Opened·ItemCall`, `UI·Refused·ItemCall`,
-`UI·Opened·Meetings`), sent under this app's name.
+`UI·Opened·Meetings`, `UI·Opened·MeetingSummary`, `UI·Deleted·Meeting`, `UI·Refused·MeetingDelete`), sent under this
+app's name.

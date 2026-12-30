@@ -76,9 +76,16 @@ export type ItemMeeting = ItemCall & {
   plan: { id: string; title: string; link: string } | null;
   // The reader started it.
   you: boolean;
+  // Deleting it puts its Space, made by Call and not yet in the Trash, there (item-calls.md "Deleting a meeting").
+  spaceGoes?: true;
 };
 
-export type ItemCallsRead = { live: ItemCall | null; meetings: ItemMeeting[] };
+export type ItemCallsRead = {
+  live: ItemCall | null;
+  meetings: ItemMeeting[];
+  // The reader may delete the meetings that are over: an Editor of the whole item. An older index sends none.
+  canDelete?: boolean;
+};
 /** Why a start skipped the person's Calls Space: it can't be chosen now, or it is in another item's live call. */
 export type CallSpaceFallback = 'unavailable' | 'busy';
 export type ItemCallStart = { call: ItemCall; started: boolean; fallback?: CallSpaceFallback };

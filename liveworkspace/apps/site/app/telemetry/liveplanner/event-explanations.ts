@@ -2945,6 +2945,7 @@ export const BY_ACTION: Readonly<Record<string, string>> = {
   'UI|Closed':
     'Someone closed or dismissed a banner, card, or presentation somewhere in the editor.',
   'UI|Copied': "Someone copied something to their clipboard, such as a browser's diagnostics.",
+  'UI|Deleted': 'Someone deleted something from a tool in the editor, such as a past meeting.',
   'UI|Ended': 'The welcome tour finished, either completed in full or skipped partway through.',
   'UI|Moved': "Someone dragged something to a new position in the editor's interface.",
   'UI|Opened':

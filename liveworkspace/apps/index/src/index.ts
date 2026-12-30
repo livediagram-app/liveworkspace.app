@@ -175,7 +175,8 @@ async function route(ctx: RouteContext): Promise<Response> {
     // Send to Knowledge Base (knowledge-sends.ts): a source's sends, a knowledgebase's received sends, a page's headings.
     if (segments[2] === 'knowledge-sends') return readKnowledgeSends(ctx, id, segments.slice(3));
     // Start a Call Here (item-calls.ts): the item's calls, and a Space's call with its summary and invites.
-    if (segments[2] === 'calls' && segments.length === 3) return handleItemCalls(ctx, id);
+    if (segments[2] === 'calls' && segments.length <= 4)
+      return handleItemCalls(ctx, id, segments[3]);
     if (segments[2] === 'call') return handleSpaceCall(ctx, id, segments.slice(3));
     // Write It Up (write-up.ts): something from the item written as a knowledgebase page, as the person.
     if (segments[2] === 'write-up' && segments.length === 3) return handleWriteUp(ctx, id);

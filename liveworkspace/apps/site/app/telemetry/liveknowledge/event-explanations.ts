@@ -2192,6 +2192,7 @@ export const BY_ACTION: Readonly<Record<string, string>> = {
     'Someone closed or dismissed a banner, card, or presentation somewhere in the editor.',
   'UI|Copied':
     'Someone copied something to their clipboard from a Share or invite control, such as a share link, an embed snippet, a live image URL, or a team invite link.',
+  'UI|Deleted': 'Someone deleted something from a tool in the editor, such as a past meeting.',
   'UI|Ended':
     'Something someone started finished or was stopped: a tour completed or skipped, or an answer from Ask stopped.',
   'UI|Moved': "Someone dragged something to a new position in the editor's interface.",

@@ -3,6 +3,7 @@
 //
 //   POST /items/:id/calls                 start the item's call, or join the live one, as the person  → 201|200
 //   GET  /items/:id/calls                 the item's live call and meetings, on the reader's access    → 200
+//   DELETE /items/:id/calls/:call         Delete Meeting, an Editor's of the item (item-call-delete.ts)  → 204
 //   GET  /items/:space/call               a Space's call, for livehuddle's editor                      → 200
 //   GET  /items/:space/call/people        whom the call may invite beside the item's team               → 200
 //   POST /items/:space/call/summary       the host's summary, written in a knowledgebase as the host   → 201
@@ -54,6 +55,7 @@ import {
   readObject,
   unauthorized,
 } from './http';
+import { deleteMeeting, mayDeleteMeetings } from './item-call-delete';
 import { endCall, endedForGood, letGoOfEnded } from './item-call-end';
 import { keepMadeSpace } from './item-call-sweep';
 import {
@@ -330,10 +332,20 @@ async function readCalls(ctx: RouteContext, itemId: string): Promise<Response> {
   if (item instanceof Response) return item;
   // A Community visitor hears of no call: neither who was in one, nor its way in.
   if (item.access.public) return json({ live: null, meetings: [] } satisfies ItemCallsRead);
-  return json(await readMeetings(env, itemId, caller.person, Date.now()));
+  const read = await readMeetings(env, itemId, caller.person, Date.now());
+  return json({
+    ...read,
+    canDelete: mayDeleteMeetings(item, caller.person),
+  } satisfies ItemCallsRead);
 }
 
-export async function handleItemCalls(ctx: RouteContext, id: string): Promise<Response> {
+export async function handleItemCalls(
+  ctx: RouteContext,
+  id: string,
+  callId?: string,
+): Promise<Response> {
+  if (callId !== undefined)
+    return ctx.request.method === 'DELETE' ? deleteMeeting(ctx, id, callId) : notFound();
   if (ctx.request.method === 'POST') return startCall(ctx, id);
   if (ctx.request.method === 'GET') return readCalls(ctx, id);
   return notFound();

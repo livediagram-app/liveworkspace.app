@@ -4,8 +4,8 @@
 // 1670, design A): the live call pinned on top with Join, then each meeting under its day, newest first, every row one
 // button that opens the meeting in place (the band's back and Escape return, through ToolViewContext.nest). Start New
 // Meeting sits in a sticky footer and does what Call in the top corner does: the same Start a Call popover, opening
-// above it. It reads nothing of its own but the Spaces' names (one bounded read, for an account): the calls' store
-// already holds the item's calls.
+// above it. An Editor deletes a meeting that is over from its details (Work Tracker 2060). It reads nothing of its own
+// but the Spaces' names (one bounded read, for an account): the calls' store already holds the item's calls.
 import {
   useEffect,
   useId,
@@ -15,7 +15,8 @@ import {
   useState,
   type ReactNode,
 } from 'react';
-import type { ItemMeeting } from '@liveworkspace/index-client';
+import { IndexError, ITEM_CALLS_READ_MAX, type ItemMeeting } from '@liveworkspace/index-client';
+import { APP_ITEMS } from '@liveworkspace/sites';
 import { initials } from '@liveworkspace/account-menu/initials';
 import { presenceColourOf } from '@liveworkspace/settings/presence';
 import {
@@ -34,11 +35,13 @@ import {
   lucideVideo,
 } from '@liveworkspace/icons/lucide';
 import { workbench } from '../../bindings';
+import { useToast } from '../../hooks/ui/useToast';
 import { IDENTITY_FILL, identityVars } from '../../lib/identity-fill';
 import type { ToolViewContext } from '../chrome/ChromeToolsMenu';
 import { listCallSpaces } from './call-spaces-read';
-import { useItemCalls } from './item-call-store';
+import { deleteMeeting, refreshItemCalls, useItemCalls } from './item-call-store';
 import { joinCall } from './ItemCallButton';
+import { MeetingDelete } from './MeetingDelete';
 import {
   groupByDay,
   liveFor,
@@ -504,14 +507,40 @@ export function MeetingsScreen({ ctx }: { ctx: ToolViewContext }) {
     return () => nest(null);
   }, [opened, nest]);
 
+  // The open meeting left the calls: deleted, here or by somebody else (item-calls.md "Deleting a meeting"), or, in a
+  // full read, pushed past its cap by newer ones. Back to the list either way, never a meeting that isn't there.
+  const toast = useToast();
+  const removing = useRef(new Set<string>());
+  // The open meeting as last read, and the row to land on should it go: the one after it, else the one before.
+  const last = useRef<{ meeting: ItemMeeting; beside: string } | null>(null);
+  useEffect(() => {
+    if (opened) {
+      const at = past.findIndex((m) => m.id === opened.id);
+      last.current = { meeting: opened, beside: (past[at + 1] ?? past[at - 1])?.id ?? '' };
+      return;
+    }
+    const left = last.current;
+    last.current = null;
+    if (!openId || !left || meetings === null) return;
+    // The keyboard was in what went: it lands beside where the meeting was. Anywhere else, it stays there.
+    setReturnTo(document.activeElement === document.body ? left.beside : null);
+    setOpenId(null);
+    const aged =
+      meetings.length >= ITEM_CALLS_READ_MAX &&
+      left.meeting.startedAt < meetings[meetings.length - 1]!.startedAt;
+    if (!aged && !removing.current.has(left.meeting.id)) toast.info('That meeting was deleted');
+  }, [opened, openId, meetings, past, toast]);
+
   // A meeting opens at its top; back on the list, where it was scrolled to, focus on the row that was open.
   useLayoutEffect(() => {
     if (openId && scroller.current) scroller.current.scrollTop = 0;
-    if (openId || !returnTo) return;
+    if (openId || returnTo === null) return;
     if (scroller.current) scroller.current.scrollTop = kept.current;
-    scroller.current
-      ?.querySelector<HTMLElement>(`[data-meeting-row="${CSS.escape(returnTo)}"]`)
-      ?.focus({ preventScroll: true });
+    // No row to land on (the last meeting was deleted): the list itself.
+    const row = scroller.current?.querySelector<HTMLElement>(
+      `[data-meeting-row="${CSS.escape(returnTo)}"]`,
+    );
+    (row ?? scroller.current)?.focus({ preventScroll: true });
   }, [openId, returnTo]);
 
   // The next page joins as the list's foot comes near.
@@ -538,6 +567,26 @@ export function MeetingsScreen({ ctx }: { ctx: ToolViewContext }) {
     if (!source) return;
     workbench.track('UI', 'Opened', 'ItemCall');
     joinCall(source, m);
+  };
+
+  const remove = async (m: ItemMeeting) => {
+    removing.current.add(m.id);
+    try {
+      await deleteMeeting(m.id);
+      workbench.track('UI', 'Deleted', 'Meeting');
+      toast.success('Meeting deleted');
+    } catch (err) {
+      removing.current.delete(m.id);
+      workbench.track('UI', 'Refused', 'MeetingDelete');
+      const live = err instanceof IndexError && err.code === 'meeting_live';
+      toast.error(
+        live
+          ? 'The meeting is live again, so it wasn’t deleted.'
+          : 'The meeting couldn’t be deleted. Try again in a moment.',
+      );
+      // It is on again, or this reader may no longer delete it: show it as it stands.
+      void refreshItemCalls();
+    }
   };
 
   let body: ReactNode;
@@ -589,13 +638,24 @@ export function MeetingsScreen({ ctx }: { ctx: ToolViewContext }) {
     <div data-meetings="" className="flex min-h-0 flex-1 flex-col">
       <div
         ref={scroller}
+        role="group"
+        aria-label="Meetings"
+        tabIndex={-1}
         data-meetings-list=""
-        className="flex min-h-0 flex-1 flex-col overflow-y-auto overscroll-contain"
+        className="flex min-h-0 flex-1 flex-col overflow-y-auto overscroll-contain outline-none"
       >
         {body}
       </div>
       {opened ? (
-        <DetailFooter meeting={opened} sheet={sheet} onJoin={() => join(opened)} />
+        <DetailFooter
+          key={opened.id}
+          meeting={opened}
+          sheet={sheet}
+          noun={source ? APP_ITEMS[source.app].noun.toLowerCase() : 'item'}
+          canDelete={read?.canDelete === true}
+          onJoin={() => join(opened)}
+          onDelete={() => remove(opened)}
+        />
       ) : (
         <StartFooter sheet={sheet} />
       )}
@@ -603,17 +663,25 @@ export function MeetingsScreen({ ctx }: { ctx: ToolViewContext }) {
   );
 }
 
-// A meeting's foot: Join while it is live, Open the Space while it still holds a link to it.
+// A meeting's foot: Join while it is live; once over, Open the Space while it still holds a link to it, and Delete
+// Meeting beside it for an Editor (under it where the two don't fit side by side).
 function DetailFooter({
   meeting,
   sheet,
+  noun,
+  canDelete,
   onJoin,
+  onDelete,
 }: {
   meeting: ItemMeeting;
   sheet: boolean;
+  noun: string;
+  canDelete: boolean;
   onJoin: () => void;
+  onDelete: () => Promise<void>;
 }) {
-  if (!meeting.link) return null;
+  const deletes = canDelete && !meeting.live;
+  if (!meeting.link && !deletes) return null;
   const tall = sheet ? 'h-[50px] text-[15px]' : 'h-10';
   return (
     <ToolFooter className={sheet ? 'pb-[max(0.5rem,env(safe-area-inset-bottom))]' : ''}>
@@ -623,16 +691,28 @@ function DetailFooter({
           Join
         </ToolFooterButton>
       ) : (
-        <a
-          href={meeting.link}
-          target="_blank"
-          rel="noopener noreferrer"
-          data-meeting-space=""
-          className={`flex w-full cursor-pointer items-center justify-center gap-2 rounded-lg border border-slate-200 bg-white px-3 text-[13px] font-medium text-slate-700 transition hover:border-brand-300 hover:text-brand-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-700 dark:border-slate-700 dark:bg-slate-800/60 dark:text-slate-200 dark:hover:border-brand-500/60 dark:hover:text-brand-300 ${tall}`}
-        >
-          <VideoGlyph aria-hidden />
-          Open the Space
-        </a>
+        <div className="flex flex-wrap gap-2">
+          {meeting.link ? (
+            <a
+              href={meeting.link}
+              target="_blank"
+              rel="noopener noreferrer"
+              data-meeting-space=""
+              className={`flex flex-[1_1_10rem] cursor-pointer items-center justify-center gap-2 rounded-lg border border-slate-200 bg-white px-3 text-[13px] font-medium text-slate-700 transition hover:border-brand-300 hover:text-brand-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-700 dark:border-slate-700 dark:bg-slate-800/60 dark:text-slate-200 dark:hover:border-brand-500/60 dark:hover:text-brand-300 ${tall}`}
+            >
+              <VideoGlyph aria-hidden />
+              Open the Space
+            </a>
+          ) : null}
+          {deletes ? (
+            <MeetingDelete
+              meeting={meeting}
+              noun={noun}
+              className={`flex-[1_1_10rem] whitespace-nowrap ${tall}`}
+              onDelete={onDelete}
+            />
+          ) : null}
+        </div>
       )}
     </ToolFooter>
   );

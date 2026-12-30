@@ -19,8 +19,10 @@ import { isComposingKey } from './composing-key';
 // exclude it. Esc cancels, Enter confirms (on a focused button, Enter presses that button). Sits just above `--z-popover`
 // (so above the `--z-overlay` context menus, the modals and the anchored popovers, such as a Tools panel, that spawn
 // it) so the "are you sure?" prompt is never hidden behind the menu or panel it was opened from. A press anywhere but
-// the popover, its anchor or a popover opened above it cancels, and Escape
-// hands focus back to the anchor. Every editor's and the Explorer's.
+// the popover, its anchor or a popover opened above it cancels, and Escape and Cancel
+// hand focus back to the anchor. Where neither side has room it stands above the anchor (below when there is no room
+// there), so a second tap on the anchor never lands on Confirm; an Enter held down never confirms either.
+// Every editor's and the Explorer's.
 
 const WIDTH = 240;
 
@@ -107,14 +109,20 @@ export function ConfirmPopover({
       const roomLeft = a.left - GAP - WIDTH >= EDGE;
       const side: 'left' | 'right' = roomLeft ? 'left' : 'right';
       const beside = side === 'left' ? a.left - GAP - WIDTH : a.right + GAP;
-      // With room on neither side (a full-width row on a phone), it stays on screen over the anchor, with no
-      // arrow: placed beside it, the whole popover, Confirm focused, would sit past the right edge.
+      // With room on neither side (a button or a full-width row on a phone), it stands above the anchor, else below,
+      // with no arrow: over the anchor, Confirm sat under the finger, and a double tap deleted.
       const left = clampIntoRange(beside, EDGE, window.innerWidth - WIDTH - EDGE);
-      // Vertically centre on the anchor, clamped to the viewport.
-      const top = clampIntoRange(a.top + a.height / 2 - h / 2, EDGE, window.innerHeight - h - EDGE);
+      const isBeside = left === beside;
+      const above = a.top - GAP - h;
+      // Beside it: vertically centred on the anchor. Always clamped to the viewport.
+      const top = clampIntoRange(
+        isBeside ? a.top + a.height / 2 - h / 2 : above >= EDGE ? above : a.bottom + GAP,
+        EDGE,
+        window.innerHeight - h - EDGE,
+      );
       // Arrow sits level with the anchor's centre, relative to the panel.
       const arrowTop = clampIntoRange(a.top + a.height / 2 - top, ARROW, h - ARROW * 2);
-      setLayout({ left, top, side: left === beside ? side : null, arrowTop });
+      setLayout({ left, top, side: isBeside ? side : null, arrowTop });
     };
     place();
     window.addEventListener('resize', place);
@@ -136,8 +144,11 @@ export function ConfirmPopover({
       // An input method's Enter picks its word (composing-key.ts), never confirms.
       // A focused button presses itself: Enter on Cancel cancels. Taking every Enter as Confirm deleted
       // the thing a keyboard user had just tabbed to Cancel to keep.
-      if (e.target instanceof HTMLButtonElement && ref.current?.contains(e.target)) return;
+      // A held Enter repeats onto the focused Confirm the popover opened with: that is not a second press.
+      const onButton = e.target instanceof HTMLButtonElement && ref.current?.contains(e.target);
+      if (onButton && !e.repeat) return;
       e.preventDefault();
+      if (e.repeat) return;
       onConfirm();
     }
   });
@@ -188,7 +199,15 @@ export function ConfirmPopover({
         <div className="flex justify-end gap-2">
           {/* py-1 keeps the popover's tighter rhythm; the classes append
               after the size scale, so they win. */}
-          <Button variant="secondary" size="xs" onClick={onCancel} className="px-2.5 py-1">
+          <Button
+            variant="secondary"
+            size="xs"
+            onClick={() => {
+              onCancel();
+              anchor.focus();
+            }}
+            className="px-2.5 py-1"
+          >
             {cancelLabel}
           </Button>
           <Button
