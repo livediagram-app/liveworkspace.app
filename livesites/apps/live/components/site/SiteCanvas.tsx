@@ -1,9 +1,9 @@
 'use client';
 // The site on the canvas (docs/specs/004-interface-design/site-editor.md "The canvas"): the current page in ONE frame,
 // at the width of the device the toolbar's selector shows (device-preview.md), its height marked as the fold, a live
-// render in the canvas's world so pan, zoom and Fit work as on every tab. A press selects; a double press types into
-// words. The selected section's toolbar and the Add Section line sit over the frame, drawn at screen size whatever
-// the zoom. A change of device keeps the selected section in view, or frames the page afresh.
+// render in the canvas's world so pan, zoom and Fit work as on every tab. A press selects, one level in at a time
+// (press-depth.ts); a double press types into words. The selected section's toolbar and the Add Section line sit over
+// the frame, drawn at screen size whatever the zoom. A change of device keeps the selected section in view, or frames the page afresh.
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import {
   SITE_FOOTER,
@@ -42,6 +42,7 @@ import { useFontsSettled } from './site-fonts-settled';
 import { EmptyPageCard, emptySlotHeight, pageIsEmpty, withEmptySlot } from './EmptyPageCard';
 import { useConceptDrawer } from '@/lib/concept-drawer';
 import { readAt } from '@liveworkspace/workbench/lib/read-at';
+import { pressNode, pressTarget } from './press-depth';
 
 /** World layout: a label band above the frame, room under it to scroll past the page's end. */
 export const LABEL_BAND = 40;
@@ -141,11 +142,17 @@ function SitePageCanvas({
         openThread(pick.sectionId, { pageId, frame: pick.breakpoint });
         return;
       }
-      const node = pick.nodeId;
-      setSiteEditor({
-        selection: { sectionId: pick.sectionId, ...(node ? { nodeId: node } : {}) },
-        pageId,
-      });
+      // One level in at a time: a section first, then an item, then the part pressed; a double press goes straight to
+      // the deepest, so words type in one gesture (site-editor.md "A press goes one level in at a time").
+      const selection = pressTarget(
+        site,
+        siteEditorState().selection,
+        pick.sectionId,
+        pick.nodeId,
+        pick.detail,
+      );
+      const node = selection.nodeId;
+      setSiteEditor({ selection, pageId });
       if (pick.detail >= 2 && node && canEdit) {
         // Words only: a double press on a box selects it.
         const el = findNodeType(site, pick.sectionId, node);
@@ -257,6 +264,12 @@ function PageFrame(props: {
   onDropVariant: (pageId: string, variantId: string, index: number) => void;
 }) {
   const { site, pageId, frame: bp, zoom, connected } = props;
+  // What a press would select, for the hover outline (press-depth.ts).
+  const selected = props.selection;
+  const hoverNode = useCallback(
+    (sectionId: string, nodeId: string | null) => pressNode(site, selected, sectionId, nodeId),
+    [site, selected],
+  );
   const page = site.pages.find((p) => p.id === pageId)!;
   const scheme = useSiteEditor((s) => s.scheme);
   // Sections whose source changed since the last publish say so on the canvas (connected-content.md "Publishing").
@@ -371,6 +384,7 @@ function PageFrame(props: {
             label={`${title} at ${FRAME_LABEL[bp]} Width${props.device === FRAME_LABEL[bp] ? '' : `, on ${props.device}`}`}
             commenting={props.commenting && props.canComment}
             onPick={(pick) => props.onPick(pageId, pick)}
+            pressNode={hoverNode}
             onMenu={(pick, at) => props.onMenu(pageId, pick, at)}
             onHoverSection={(sectionId, box) =>
               props.onHover(sectionId && box ? { frame: bp, pageId, sectionId, box } : null)

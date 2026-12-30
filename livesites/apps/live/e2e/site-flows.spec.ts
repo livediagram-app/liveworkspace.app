@@ -289,9 +289,10 @@ test.describe('a site', () => {
   }) => {
     await startSite(page, { template: 'bakery' });
     const before = await saved(page, () => true);
-    // The first picture on the page, selected in the frame.
+    // The first picture on the page, selected in the frame: a press selects its section first and goes one level in
+    // per press, so a double press goes straight to the picture (site-editor.md "A press goes one level in at a time").
     const picture = pageRows(page).first().locator('[data-site-frame="desktop"] .ls-img').first();
-    await picture.click();
+    await picture.dblclick();
     const siteItem = page.getByRole('complementary', { name: 'Design' });
     const nodeId = await picture.getAttribute('data-node');
     await expect(siteItem.locator('[data-image-field]')).toContainText('Built In');

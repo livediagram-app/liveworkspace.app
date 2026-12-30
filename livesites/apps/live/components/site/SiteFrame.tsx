@@ -52,6 +52,9 @@ type Props = {
   label?: string;
   /** Comment mode is on (docs/specs/030-site/section-comments.md): a press opens a thread, under a comment cursor. */
   commenting?: boolean;
+  /** What a press at a node (or a section's own space, null) would select, for the hover outline: the node, or null
+   *  for the section (press-depth.ts). Without it the hover outlines the node under the pointer. */
+  pressNode?: (sectionId: string, nodeId: string | null) => string | null;
   /** A right-click on a section, or a long press on a touch screen: the section menu, at a screen point. */
   onMenu?: (pick: FramePick, at: { x: number; y: number }) => void;
   /** End the page with "Built with livesites", as the published page does (section-library.md "Footer"):
@@ -110,12 +113,23 @@ const COMMENT_CURSOR = `url("data:image/svg+xml,${encodeURIComponent(
   '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24"><path d="M2 22V11a9 9 0 1 1 9 9H2z" fill="#0e7490" stroke="#fff" stroke-width="1.5" stroke-linejoin="round"/></svg>',
 )}") 2 22, crosshair`;
 
+/** What the pointer is over: the deepest node under it (null on a section's own space) and its section. */
+type Pointed = { section: string; node: string | null } | null;
+
 function chromeCss(
   section: string | null,
   node: string | null,
-  hover: string | null,
+  pointed: Pointed,
+  pressNode: ((sectionId: string, nodeId: string | null) => string | null) | undefined,
   commenting = false,
 ): string {
+  // The hover outlines, faintly, what a press would select: the next level in, or a section not yet selected.
+  const hover = pointed
+    ? pressNode
+      ? pressNode(pointed.section, pointed.node)
+      : pointed.node
+    : null;
+  const hoverSection = pointed && !hover && pointed.section !== section ? pointed.section : null;
   const out = [
     ':host{display:block;contain:content}',
     '.ls-site a,.ls-site button,.ls-site summary{cursor:default}',
@@ -136,6 +150,8 @@ function chromeCss(
     out.push(
       `[data-node="${CSS.escape(hover)}"]{outline:1px solid ${SELECTION}88;outline-offset:-1px}`,
     );
+  if (hoverSection && !commenting)
+    out.push(`[data-section="${CSS.escape(hoverSection)}"]::after{border-color:${SELECTION}88}`);
   if (section && !node)
     out.push(`[data-section="${CSS.escape(section)}"]::after{border-color:${SELECTION}}`);
   if (node) {
@@ -184,7 +200,7 @@ function SiteFrameImpl(props: Props) {
     builtWith: Element;
     open: string;
     drawn: Map<string, { html: string; el: Element }>;
-    hover: string | null;
+    hover: Pointed;
     /** Whether the root was last marked for reduced motion (the editor's own setting can change any time). */
     reduced: boolean;
     /** Its entrances, played as they come into the canvas's view (canvas-motion.ts). */
@@ -355,6 +371,7 @@ function SiteFrameImpl(props: Props) {
       props.selectedSection,
       props.selectedNode,
       p.hover,
+      latest.current.pressNode,
       props.commenting,
     );
   }, [props.selectedSection, props.selectedNode, props.commenting]);
@@ -521,12 +538,14 @@ function SiteFrameImpl(props: Props) {
           markStill(p.mount, reduced);
           if (reduced) p.motion.stop();
         }
-        if (nodeId !== p.hover) {
-          p.hover = nodeId;
+        const section = sectionEl?.getAttribute('data-section') ?? null;
+        if (nodeId !== (p.hover?.node ?? null) || section !== (p.hover?.section ?? null)) {
+          p.hover = section ? { section, node: nodeId } : null;
           p.chrome.textContent = chromeCss(
             props.selectedSection,
             props.selectedNode,
-            nodeId,
+            p.hover,
+            props.pressNode,
             props.commenting,
           );
         }
@@ -546,6 +565,7 @@ function SiteFrameImpl(props: Props) {
           props.selectedSection,
           props.selectedNode,
           null,
+          props.pressNode,
           props.commenting,
         );
       }}
