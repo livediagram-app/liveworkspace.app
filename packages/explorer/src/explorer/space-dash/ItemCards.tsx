@@ -1,20 +1,16 @@
 'use client';
 
-// The editors' panel's widgets about the item open there, and its Recent (liveworkspace/docs/specs/004-index/
-// one-explorer.md "The editors' panel: a mini dashboard", Work Tracker 1858): each a space Dashboard's card, with the
-// rows Recently Changed and Waiting on Me draw. Comments Here narrows the Explorer's one Inbox read to the open item;
-// Here Now asks the index for the item's call and reads the every-space Dashboard's past hour of edits, which Live Now
-// shares; Recent is one page of what the person opened. A chunk of its own, loaded only while one of them is shown.
+// The editors' panel's cards about the item open there (liveworkspace/docs/specs/004-index/one-explorer.md "The
+// editors' panel: Home's dashboard"): each a space Dashboard's card, with the rows Recently Changed and Waiting on Me
+// draw. They stand above Home's dashboard, never in its layout. Comments Here narrows the Explorer's one Inbox read to
+// the open item; Here Now asks the index for the item's call and reads the every-space Dashboard's past hour of edits.
+// With nothing to show each is one quiet line, so the dashboard under them stays in sight. A chunk of its own.
 
-import { useEffect, useMemo, useState, type MouseEvent } from 'react';
-import { CompactEmptyState } from '@liveworkspace/ui';
+import { useEffect, useMemo, useState, type MouseEvent, type ReactNode } from 'react';
 import type { InboxAction, InboxThread, ItemCall } from '@liveworkspace/index-client';
-import { useItemList } from '../../data/useItemList';
-import { jumpBackInLoader } from '../../data/viewLists';
-import type { ShownItem } from '../../data/overlay';
 import { useNow } from '../../time';
-import { FOCUS_RING } from '../../ui/classes';
-import { ActionIcon, ClockIcon, CommentIcon, EyeIcon, VideoIcon } from '../../ui/icons';
+import { FOCUS_RING, MUTED } from '../../ui/classes';
+import { ActionIcon, ClockIcon, CommentIcon, VideoIcon } from '../../ui/icons';
 import { useExplorer } from '../context';
 import { editorWords } from '../home/live-info';
 import { callWords, Faces } from '../home/HomeItem';
@@ -23,8 +19,12 @@ import { openInPlace } from '../inbox/open-in-place';
 import { DashCard } from './DashCard';
 import { CardLink } from './DashLink';
 import { agoWords } from './dash-model';
-import { Body, count, ItemRow, PlaceRow, SHOWN } from './MoreCards';
+import { Body, PlaceRow, SHOWN } from './MoreCards';
 import { useSpaceDash } from './useSpaceDash';
+
+const Quiet = ({ children }: { children: ReactNode }) => (
+  <p className={`m-0 px-1.5 text-[13px] leading-5 ${MUTED}`}>{children}</p>
+);
 
 /** One row of Comments Here: an open thread or an open action on the item. */
 export type HereRow =
@@ -73,13 +73,7 @@ export function CommentsHereCard({ itemId }: { itemId: string | null }) {
         loading={inbox.loading && !inbox.data}
         failed={inbox.error && !inbox.data}
         failedWords="Couldn’t load the comments here."
-        empty={
-          <CompactEmptyState
-            icon={<CommentIcon />}
-            title="No open comments here"
-            description="Open threads and actions on this item show up here, the newest first."
-          />
-        }
+        empty={<Quiet>No open comments here</Quiet>}
       >
         {rows.length === 0
           ? null
@@ -174,13 +168,7 @@ export function HereNowCard({ itemId }: { itemId: string | null }) {
         loading={loading}
         failed={false}
         failedWords=""
-        empty={
-          <CompactEmptyState
-            icon={<EyeIcon />}
-            title="Nobody else here now"
-            description="When someone calls about this or edits it, they show up here."
-          />
-        }
+        empty={<Quiet>Nobody else here now</Quiet>}
       >
         {!call && !edit ? null : (
           <>
@@ -249,64 +237,6 @@ export function HereNowCard({ itemId }: { itemId: string | null }) {
             ) : null}
           </>
         )}
-      </Body>
-    </DashCard>
-  );
-}
-
-const live = (i: ShownItem) => i.trashedAt === null && !i.hiddenFromRecent;
-
-/** Recent: what the person opened last, the item open in the editor left out. One page of the index's Recent. */
-export function RecentCard({ currentId }: { currentId: string | null }) {
-  const { client, overlay, epoch, returns } = useExplorer();
-  const now = useNow();
-  // Most used rides with Recent's page; one more than shown, so leaving out the open item still fills the card.
-  const load = useMemo(() => jumpBackInLoader(client, 1, SHOWN + 1), [client]);
-  const list = useItemList({
-    key: 'panel-recent',
-    load,
-    overlay,
-    belongs: live,
-    epoch,
-    fresh: returns,
-  });
-  const rows = useMemo(
-    () =>
-      list.items
-        .filter((i) => i.id !== currentId && i.lastOpenedAt !== null)
-        .sort((a, b) => (b.lastOpenedAt ?? 0) - (a.lastOpenedAt ?? 0))
-        .slice(0, SHOWN),
-    [list.items, currentId],
-  );
-  return (
-    <DashCard
-      id="recent"
-      title="Recent"
-      count={count(rows.length)}
-      busy={list.loading}
-      link={<CardLink view={{ kind: 'recent' }} label="See All" />}
-    >
-      <Body
-        loading={list.loading}
-        failed={Boolean(list.error)}
-        failedWords="Couldn’t load what you opened."
-        empty={
-          <CompactEmptyState
-            icon={<ClockIcon />}
-            title="Nothing else opened yet"
-            description="What you open shows up here, the last first."
-          />
-        }
-      >
-        {rows.length === 0
-          ? null
-          : rows.map((item) => (
-              <ItemRow
-                key={item.id}
-                item={item}
-                line={now && item.lastOpenedAt ? `Opened ${agoWords(item.lastOpenedAt, now)}` : ''}
-              />
-            ))}
       </Body>
     </DashCard>
   );

@@ -4,13 +4,13 @@ import { helpMetadata } from '@/lib/seo';
 export const metadata = helpMetadata({
   title: 'Explorer Panel',
   description:
-    'The Explorer inside the editor: a small dashboard of the widgets you choose, about the work you are in and what is waiting for you.',
+    'The Explorer inside the editor: what is happening on the work you are in, and your own Home dashboard under it.',
   path: '/help/explorer/explorer-panel/',
 });
 
-<ArticleLayout path="explorer/explorer-panel" title="Explorer Panel" description="The Explorer inside the editor: a small dashboard of the widgets you choose, about the work you are in and what is waiting for you." categoryTitle="Explorer" categorySlug="explorer">
+<ArticleLayout path="explorer/explorer-panel" title="Explorer Panel" description="The Explorer inside the editor: what is happening on the work you are in, and your own Home dashboard under it." categoryTitle="Explorer" categorySlug="explorer">
 
-The **Explorer panel** is the Explorer inside the editor. Click the <AppName /> **logo** in the top-left corner of the <Noun /> and it opens under the logo; click the logo again, click anywhere outside it or press Escape, and it closes. To go to the full-page Explorer, press **Open Explorer** in the panel's header. While it is open, the rest of the window dims so the panel stands out; it opens wide and tall, nearly the height of the window. A phone has no Explorer panel: there the <AppName /> logo opens a drawer whose **Explorer** tile takes you to the full [Explorer](/help/explorer/explorer-page/). It is a small dashboard: the <Noun /> you are in across the top, and under it the widgets you choose, the same widgets as on [Home and a space's Dashboard](/help/explorer/explorer-page/). It reads the same library as the full-page Explorer, so a rename or a move shows in both at once.
+The **Explorer panel** is the Explorer inside the editor. Click the <AppName /> **logo** in the top-left corner of the <Noun /> and it opens under the logo; click the logo again, click anywhere outside it or press Escape, and it closes. To go to the full-page Explorer, press **Open Explorer** in the panel's header. While it is open, the rest of the window dims so the panel stands out; it opens wide and tall, nearly the height of the window. A phone has no Explorer panel: there the <AppName /> logo opens a drawer whose **Explorer** tile takes you to the full [Explorer](/help/explorer/explorer-page/). It shows the <Noun /> you are in across the top, and under it **your dashboard from the Explorer's [Home](/help/explorer/explorer-page/)**: the same widgets, in the same places. Change it in one and it changes in the other. It reads the same library as the full-page Explorer, so a rename or a move shows in both at once.
 
 <AppNote app="liveplanner">
   The logo sits at the top left of the plan, with a maximised element's name beside it.
@@ -19,29 +19,23 @@ The **Explorer panel** is the Explorer inside the editor. Click the <AppName /> 
 ## What the panel shows
 
 - **This <Noun capital />** at the top: its picture, its name, its visibility badge (**Private**, **Shared**, **Team**, **Public** or **Offline**) and its **⋯** menu, with **Share** at the card's top right when you may share it. **Click the name to rename it** in place: Enter saves, Escape keeps the old name. A <Noun /> saved only in this browser shows here too, with the **Offline** badge; its **⋯** menu offers **Open**, **Sync <Noun capital />** (when you are signed in), **Move to Folder**, **Move to Archived** and **Delete <Noun capital />**, which removes it for good.
-- **Your widgets** under it, in two columns where the panel has the room and one on a phone. <NotFor app="livehuddle">Until you change them they are **Waiting on Me** and **Comments Here** on the left, **Due Soon** and **Live Now** on the right.</NotFor><AppNote app="livehuddle">Until you change them they are **Live Now**; the Inbox's widgets are not offered here.</AppNote>
+- **About this <Noun />**, under it: <NotFor app="livehuddle">**Comments Here** and </NotFor>**Here Now**.
+- **Your Dashboard**: the dashboard you see on the Explorer's Home, with **Continue**, **Pinned** and every widget you have there. The <Noun /> you are in is left out of all but **Pinned**, so **Continue** offers the thing you were on before it.
 - Along the foot are <AppName />'s other places: **Home**, **Explorer**, **Community** (when it is on) and **Help**<NotFor app="livehuddle">, and at the right the **Inbox**, with how many things wait for you</NotFor>.
 
 The panel lists no folders and no Inbox of its own: a widget's heading link (**Inbox**, **See All**), the foot's links and **Open Containing Folder** open the full-page Explorer at that place.
 
-## The widgets
+## About the <Noun /> you are in
 
 <NotFor app="livehuddle">
 
 - **Comments Here**: the open comment threads and actions on the <Noun /> you are in, newest first. Pick one to go to it.
-- **Here Now**: who is in a call about the <Noun /> you are in, with **Join**, and who else edited it in the past hour.
-- **Waiting on Me** and **Due Soon**: what the [Inbox](/help/explorer/activity/) holds for you, across every space. The heading's **Inbox** link opens it.
 
 </NotFor>
 
-<AppNote app="livehuddle">
-  **Here Now** shows who is in a call about the Space you are in, with **Join**, and who else
-  edited it in the past hour.
-</AppNote>
+- **Here Now**: who is in a call about the <Noun /> you are in, with **Join**, and who else edited it in the past hour.
 
-- **Live Now**: what is being worked on right now, and by whom (the <Noun /> you are in left out).
-- **Recent**: what you opened last, the <Noun /> you are in left out.
-- Any widget you can add to Home: **My Cards**, **Form Responses**, **Automations**, **Folder**, **Ask Knowledge**, **Recently Changed**, **Calls**, **Activity**, **Shared by Link** and **Trash**.
+These stay at the top of the panel. They are not part of your dashboard, so they never show on Home.
 
 ## Making a new <Noun />
 
@@ -51,30 +45,25 @@ The panel lists no folders and no Inbox of its own: a widget's heading link (**I
 
 **Open Explorer**, after <Per livehuddle={<strong>New</strong>} all={<strong>New <Noun capital /></strong>} /> in the panel's header, opens the full-page [Explorer](/help/explorer/explorer-page/) on liveworkspace.app, where this <Noun /> lives. Middle-click it, or Cmd-click or Ctrl-click, to open it in a new tab.
 
-## Choosing your widgets
+## Changing your dashboard
 
-Right-click a widget, or press and hold it on a touch screen, to open its menu. From the keyboard, Tab to the widget and press Enter, Shift+F10 or the Menu key.
+There is one dashboard, shown on the Explorer's Home and in this panel in every liveworkspace app. Whatever you change here is on Home the next time you look at it, and the other way round.
 
-- **Customise…** changes what a **Folder** or **Ask Knowledge** widget shows.
-- **Move Up** and **Move Down** move it within its column, and **Move to Right Column** or **Move to Left Column** moves it across.
-- **Add Widget…** opens the gallery, with the panel's own **This Item** widgets first; a new widget lands at the top of the right column.
-- **Reset Widgets** puts the default set back.
-- **Remove** takes the widget off.
-
-Every change is saved straight away. After **Remove** or **Reset Widgets** a message offers **Undo**, which puts your widgets back as they were. **This <Noun capital />** always stays first: its menu has **Add Widget…** and **Reset Widgets**. If you remove every widget, the panel offers **Add Widget** in their place.
-
-### Rearranging several at once
-
-**Edit Widgets**, after **Open Explorer** in the panel's header, puts every widget into an editing mode:
+**Edit Widgets**, after **Open Explorer** in the panel's header, is Home's **Edit Layout**:
 
 - Drag a widget by its grip to move it, or focus the grip and use the arrow keys: Up and Down within its column, Left and Right across. On a touch screen, press and hold the grip, then drag.
-- **Remove** on a widget's bar takes it off.
-- **Add Widget** opens the gallery, and **Reset** puts the default set back.
+- **Add Widget** opens the gallery. A new widget lands at the top of the side column.
+- **Remove** on a widget you added takes it off. **Recent**, **Inbox**, **Live Now** and **Most Used** can be moved but not removed.
+- **Reset** puts the default layout back.
 - **Done** saves your changes. **Cancel**, or Escape, leaves without saving.
 
-The widget menu still works while you are editing, and makes the same changes. On a small screen each widget folds to its bar while you edit, so the whole list fits.
+For one quick change, right-click a widget, or press and hold it on a touch screen, to open its menu. From the keyboard, Tab to the widget and press Enter, Shift+F10 or the Menu key.
 
-Your choice is kept in this browser, for you: someone else signed in on the same browser keeps their own.
+- **Customise…** changes what a **Folder** or **Ask Knowledge** widget shows.
+- **Move Up** and **Move Down** move it within its column, and **Move to Side Column** or **Move to Main Column** moves it across.
+- **Add Widget…**, **Reset Widgets** and **Remove** do what they do above.
+
+A change from the menu is saved straight away. After **Remove** or **Reset Widgets** a message offers **Undo**, which puts your dashboard back as it was.
 
 Each <Noun /> has the same menu as on the Explorer page, from its **⋯** button or a right-click, so **Change Folder**, **Share** and the rest work here too. **History** is left out of the panel's menus: for the <Noun /> you are in, find it under **Tools** in the footer, beside **Automations…**. The panel's menu adds **Take Offline**, which moves a <Noun /> into this browser ([Offline Mode](/help/privacy-and-security/offline-mode/)); **Sync <Noun capital />** moves one back to your account.
 

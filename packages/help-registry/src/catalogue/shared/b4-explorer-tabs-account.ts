@@ -287,9 +287,9 @@ export const articles: Article[] = [
     slug: 'explorer-panel',
     title: 'Explorer Panel',
     description:
-      'Browse your library and open other work from a panel, without leaving the editor.',
+      "See and arrange Explorer Home's dashboard from a panel, without leaving the editor.",
     keywords:
-      'sidebar overview spaces more tree keyboard switch documents diagrams files library in editor menu button hamburger popover open new share export github canvas rail projects explorer every app plans designs space',
+      'home dashboard widgets edit arrange add reset comments here now switch documents diagrams files library in editor menu button hamburger popover open new share export github canvas rail projects explorer every app plans designs space',
     category: 'Explorer',
     categorySlug: 'explorer',
     group: 'Your Library',

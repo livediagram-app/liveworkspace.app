@@ -9,7 +9,6 @@ import {
   ExplorerPanel,
   type ExplorerPanelProps,
 } from './ExplorerPanel';
-import { panelLayoutKey } from './usePanelLayout';
 import type { ThisBrowserHost } from '../explorer/ThisBrowser';
 import { writeThisBrowser, type ThisBrowserItem } from '../this-browser';
 import { comeBackToPage, leaveReturnClock } from '../data/return-to-tab-testing';
@@ -43,7 +42,7 @@ describe('<ExplorerPanel>', () => {
     expect(EXPLORER_POPOVER_HEIGHT).toBe('45rem');
   });
 
-  // Work Tracker 1858: no rail, no pane and no Inbox list; a mini dashboard under This <Kind>.
+  // Work Tracker 1858: no rail, no pane and no Inbox list; Home's dashboard under This <Kind> (Work Tracker 2057).
   it('draws no rail and no Inbox list: This Plan on top with the notice, then the widgets', async () => {
     const item = makeItem(1);
     renderPanel(createFakeIndex({ items: [item] }), {
@@ -58,7 +57,14 @@ describe('<ExplorerPanel>', () => {
     expect(card.compareDocumentPosition(within(top).getByText('Sign in note'))).toBe(
       Node.DOCUMENT_POSITION_FOLLOWING,
     );
-    for (const name of ['Waiting on Me', 'Comments Here', 'Due Soon', 'Live Now'])
+    for (const name of [
+      'Comments Here',
+      'Here Now',
+      'Your Dashboard',
+      'Recent',
+      'Inbox',
+      'Live Now',
+    ])
       expect(await screen.findByRole('heading', { name })).toBeTruthy();
   });
 
@@ -78,12 +84,17 @@ describe('<ExplorerPanel>', () => {
     expect(within(other).queryByRole('button', { name: 'Share' })).toBeNull();
   });
 
-  it('opens the Inbox in the full Explorer from Waiting on Me and the foot', async () => {
-    const { onOpenExplorer } = renderPanel(createFakeIndex({ items: [] }), {
+  it('opens the Inbox in the full Explorer from the Inbox widget and the foot', async () => {
+    const opened = makeItem(1, { lastOpenedAt: 5_000_000 });
+    const { onOpenExplorer } = renderPanel(createFakeIndex({ items: [opened] }), {
       viewerId: 'user_me',
     });
-    const waiting = await screen.findByRole('region', { name: 'Waiting on Me' });
-    fireEvent.click(await within(waiting).findByRole('link', { name: /Inbox/ }));
+    const inbox = await waitFor(() => {
+      const el = document.querySelector<HTMLElement>('[data-home-section="inbox"]');
+      expect(el).toBeTruthy();
+      return el!;
+    });
+    fireEvent.click(await within(inbox).findByRole('link', { name: /Open Inbox/ }));
     expect(onOpenExplorer).toHaveBeenLastCalledWith({ kind: 'inbox' });
     const foot = document.querySelector<HTMLAnchorElement>('[data-panel-inbox-link]')!;
     expect(foot.getAttribute('href')).toBe('/explorer/inbox');
@@ -527,10 +538,7 @@ describe("the panel's Offline", () => {
 // Work Tracker 1461: renamed in another tab, a widget's rows show the new name on coming back, as the Current card
 // does, with no reopening; a read that fails then keeps the rows; a closed panel asks nothing.
 describe('<ExplorerPanel> widgets on a return to the page', () => {
-  beforeEach(() => {
-    localStorage.clear();
-    localStorage.setItem(panelLayoutKey(null), JSON.stringify({ main: ['recent'], side: [] }));
-  });
+  beforeEach(() => localStorage.clear());
   afterEach(leaveReturnClock);
 
   it('reads Recent again while the panel shows, keeping its rows when that read fails', async () => {

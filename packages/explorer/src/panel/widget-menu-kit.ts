@@ -1,5 +1,5 @@
 // The widget menu the editors' panel opens on a widget (liveworkspace/docs/specs/004-index/one-explorer.md "The editors'
-// panel: a mini dashboard", Work Tracker 2039): the one widget menu every app's widgets share, which lives in
+// panel: Home's dashboard", Work Tracker 2039): the one widget menu every app's widgets share, which lives in
 // @liveworkspace/workbench (components/widget-menu, its `explorer-panel` kit). The workbench builds on this package, so
 // this package can't import it: each editor hands the kit to its ExplorerPanel (`widgetMenu`), and these are the shapes
 // it must have. The workbench's kit is checked against them where it is made.

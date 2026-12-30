@@ -451,7 +451,7 @@ couldn't load, not found) have no menu button and no Explorer. The popover hangs
 button's left edge (`computeDockAnchor(..., 'button')`). The button has no hover card: it
 got in the way of the Explorer's app switcher, and the logo is plain. Its `aria-label` ("Explorer") names it.
 
-The Explorer's header holds New <Kind> and **Open Explorer** (the whole Explorer, on liveworkspace.app: liveworkspace's one-explorer.md "The editors' panel: a mini dashboard"), then its own **⋯** menu: New Canvas, then the open canvas's own verbs
+The Explorer's header holds New <Kind> and **Open Explorer** (the whole Explorer, on liveworkspace.app: liveworkspace's one-explorer.md "The editors' panel: Home's dashboard"), then its own **⋯** menu: New Canvas, then the open canvas's own verbs
 (**Share** and **Export**), then the app's rows (Search, Settings and the like). It has no Webhooks row: what is left
 of a webhook is a connection, on the Connections tab inside [Automations](../013-workspace/automations.md).
 

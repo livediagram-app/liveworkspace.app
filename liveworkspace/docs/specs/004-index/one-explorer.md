@@ -528,7 +528,7 @@ ramp and at the start header's height, mark and title: [The dialog hero header](
 
 Under the hero, Home is one dashboard (`HomeDashboard` in `@liveworkspace/explorer`, its parts in `explorer/home/`):
 two fixed panels, then four widgets the person arranges. The same in every app's Explorer and on liveworkspace.app;
-the editors' panel is a mini dashboard of its own ("The editors' panel: a mini dashboard" below), and a first run shows
+the editors' panel draws this very dashboard, from the same layout ("The editors' panel: Home's dashboard" below), and a first run shows
 its starting points in its place, as it does for the rest.
 
 Each panel (`home/DashPanel.tsx`) sets its heading 16 px in from its top edge, as from its side, the rhythm a space
@@ -552,6 +552,8 @@ The top row's left panel: the one thing the person was last on.
 - **Which.** The item they last opened or made, whichever is later (an item made and never opened counts from when
   it was made): from Recent's first page and New's items (`newest`), both in Home's one read, and Offline's opened
   items where the Explorer reads them. A pinned item is never Continue's: it is one click away already.
+  Most Used's items come with Recent's page: one the person edited but never opened has no open to date, so it is no
+  Continue or Recent candidate by it.
 - **The card.** Its real preview (the host's thumbnail, `renderThumbnail`) large on the left, filling the panel's
   height; on the right its kind and app ("Canvas · livediagram", the app's mark before it), its name, where it lives
   ("Design Team"), when it was opened or made ("Opened 12 minutes ago"), and who is in it now: the people in its
@@ -768,19 +770,25 @@ pane 60rem and wider): in one column (a phone, a narrow pane) the button is left
 arranging leaves it without saving (a drag under way ends too), and the saved layout shows in its stacked order (main, then side). Pins are
 still pinned, unpinned and reordered there.
 
-- Each widget shows a grip and its buttons: **Move Up**, **Move Down**, and **Move to Main** or **Move to Side** (by
-  keyboard and touch, each a real button with its name and tooltip). Dragging a widget by its grip moves it within
+- Each widget shows a grip, its one move control: focused, its arrow keys move the widget too (Up and Down in its
+  column, Left and Right to the other one). Dragging a widget by its grip moves it within
   its column or to the other one, the others sliding aside to show where it lands (a pointer drag; under reduced
   motion nothing slides). Only the dragged panel moves per pointer move; the widgets re-render only when the drop
   place changes, and on drop.
+- Outside arranging, a **Remove** (an added widget's own, or the panel's widget menu's) is saved at once and says so in a
+  toast with **Undo**, which puts the layout before it back.
 - **Edit Layout** is disabled until the saved layout has been read (Home's and a space's Dashboard's alike), so an
   arrangement begun on the default is never saved over it.
 - **Done** saves; **Reset** puts the default back (main: Recent; side: Inbox, Live Now, Most Used; every added
   widget removed); Escape leaves without saving.
 - A column may be emptied; the other then takes the full width. Continue and Pinned never move.
-- **Saved.** Signed in, to the account (`PUT /home-layout`), so it follows the person to every device and app, read
-  back in Home's one read; as a guest, or where the Explorer reads only this browser, in this browser's
-  localStorage. A layout saved before one of the four movable widgets existed takes it into its default column; an
+- **Saved.** To the person's account (`PUT /home-layout`), so it follows them to every device and app, read back in
+  Home's one read. A guest's goes to the index too, since a guest is the same person in every app: without it, Home on
+  liveworkspace.app and an editor's panel on the app's own address could never show one layout (Work Tracker 2057). A
+  guest's layout kept in this browser from before is sent once, when the index has none, then cleared. Where the index
+  can't be reached, a guest's change stays in this browser's localStorage. Saves go one at a time, in the order they were
+  made, and a layout read after the last save has landed wins over it, so a change made in another tab, device or editor
+  shows on the next read: on opening, and on coming back to the page. A layout saved before one of the four movable widgets existed takes it into its default column; an
   added widget is only ever where the person put it.
 
 ##### Screen readers and keys
@@ -1137,8 +1145,8 @@ sliding in from the left (under reduced motion it appears): a top row naming it,
 or any change of view (Back included), and gives focus back to the bar. The editor's panel has no such bar and no
 sections: it is a dashboard, and its foot's links lead to the full Explorer.
 
-**The editor's panel** has no accordion, rail or sections (owner, 2026-12-15, Work Tracker 1858): it is a mini
-dashboard ("The editors' panel: a mini dashboard" below). A view picked from a shared menu (Open Containing Folder, a
+**The editor's panel** has no accordion, rail or sections (owner, 2026-12-15, Work Tracker 1858): it is the
+open item's cards over Home's dashboard ("The editors' panel: Home's dashboard" below). A view picked from a shared menu (Open Containing Folder, a
 heading's link) opens the full Explorer there. The editor's pickers show the open item's space first
 ([media.md](../006-media/media.md#team-galleries)).
 
@@ -1379,8 +1387,8 @@ Seven more widgets join the set (owner, 2026-12-13), each off by default and off
   item's `itemTeamId`).
 - **Most Used**: what the reader opened most in the space over 14 days (`GET /space-dash` `used`, at most 6).
 
-The editors' panel is the set's third place ([The editors' panel: a mini dashboard](#the-editors-panel-a-mini-dashboard)):
-its widgets draw across every space, as Home's do, and it adds the This Item widgets about the open item.
+The editors' panel is the set's third place ([The editors' panel: Home's dashboard](#the-editors-panel-homes-dashboard)):
+it draws Home's own dashboard, from Home's layout, under the cards about the open item, which are in no layout.
 
 Waiting on Me, Due Soon, Form Responses and Automations narrow the Explorer's one Inbox read to the space (an
 item's team, or none for My Work); Calls, Pinned and Most Used ride in the Dashboard's one read (`calls`, one bounded
@@ -2121,36 +2129,42 @@ which the panel's **Open Explorer** does. On a phone the logo keeps opening the 
 once the editor is idle). The editors' status screens (deleted, couldn't load, not found) show neither the panel
 nor the menu button.
 
-##### The editors' panel: a mini dashboard
+##### The editors' panel: Home's dashboard
 
-The panel keeps the person in the editor and shows what they need beside the open item, drawn as a space's Dashboard
-is (owner, 2026-12-15, Work Tracker 1858, design Option A: "make it feel like the widgets in the space dashboard, with
-the card effects and general aesthetics"). It has no Inbox list, rail or sections: the Inbox, the spaces, their
-folders, Libraries and Trash, and Offline are the full Explorer's, one link away in the panel's foot.
+The panel keeps the person in the editor and shows what is about the open item, then **Home's own dashboard** (owner,
+2026-12-30, Work Tracker 2057: "I want it to exactly use them. I don't want it to duplicate them and rebuild them. I
+want it to be the same widgets", "if I edit the dashboard on the Explorer home, I get that same dashboard in the Explorer
+panel"). It replaces the mini dashboard of Work Tracker 1858, which kept a layout of its own and drew its own Recent,
+Live Now, Waiting on Me and Due Soon. It has no Inbox list, rail or sections: the Inbox, the spaces, their folders,
+Libraries and Trash, and Offline are the full Explorer's, one link away in the panel's foot.
 
-- **Its widgets are the dashboards' own.** Every widget is a space Dashboard's card (`space-dash/DashCard.tsx`, its
-  light from `dash-art.tsx`, its heading link from `DashLink.tsx`, its rows as Recently Changed's), or the very widget
-  Home and the space dashboards draw for it (Live Now, My Cards, a Folder, Ask Knowledge, `home/AddedWidget.tsx`),
-  never a look-alike. Every widget here has one title row: Home's own widgets take the dashboard cards' heading (14 px
-  semibold, the count a quiet number after it, not a pill), asked for by the panel (`home/heading-look.ts`); on Home
-  they keep Home's (Work Tracker 1868). A heading's link opens the full Explorer at that view: Waiting on Me's, Due Soon's and Comments
-  Here's **Inbox** (the Inbox has no view of cards alone, so Due Soon's leads there too).
-- **The layout.** On top, across the panel, **This <Kind>** ("This Diagram", "This Plan"): the open item's card
-  ("This <Kind>" below), always first, never moved or removed. Under it two columns, **Left** and **Right**, of the
-  widgets the person chose, each column top to bottom. The default is Waiting on Me then Comments Here on the left,
-  Due Soon then Live Now on the right. Below 34rem of panel (a phone's sheet, a narrow window) the columns stack, the
-  left's then the right's, in one column.
-- **What it offers.** Add Widget lists, under **This Item** (first, marked **New**), widgets about the open item:
-  **Comments Here** (open comment threads and actions on it from the Explorer's one Inbox read, the newest first, each
-  opening its place) and **Here Now** (its live call, who is in it and Join, from `GET /items/:id/calls`; and who else
-  edited it in the past hour, from the every-space Dashboard read Live Now shares). Then the set every dashboard offers
-  ([One set of widgets](#one-set-of-widgets)), drawn across every space as on Home: Waiting on Me, Due Soon, My Cards
-  (signed in, where the app has an Inbox), Form Responses, Automations, Folder, Ask Knowledge (where the panel reaches
-  liveknowledge), **Recent** (what the person opened or made last, the open item left out), Recently Changed, Live Now,
-  Calls, Activity, Shared by Link and Trash. **Cards That Link Here** is not offered: no read finds a plan's cards by
-  the item they link to (each plan keeps its cards in its own room), so it waits for one. A widget the app's Explorer
-  can't show (the Inbox-based ones in an app with no Inbox) is neither drawn nor offered, and keeps its place in the
-  saved layout.
+- **About the open item**, on top and outside the dashboard: **This <Kind>** ("This Diagram", "This Plan"), the open
+  item's card ("This <Kind>" below), across the panel; under it, side by side, **Comments Here** (open comment threads
+  and actions on it from the Explorer's one Inbox read, the newest first, each opening its place; only where the app has
+  an Inbox) and **Here Now** (its live call, who is in it and Join, from `GET /items/:id/calls`; and who else edited it
+  in the past hour, from the every-space Dashboard read). They make no sense on Home, so they are never in its layout,
+  never moved or removed, and have no widget menu. With nothing to show each is one quiet line ("No open comments
+  here", "Nobody else here now"), so the dashboard stays in sight. An item kept only in this browser has This <Kind>
+  alone: no index knows its comments or calls.
+- **Your Dashboard**, under a heading line that says **Same as Explorer Home**: the very component Home draws
+  (`HomeDashboard`, `explorer/home/`), with Continue, Pinned and every widget, in the order, columns and settings Home
+  has them. Nothing is copied: a widget added to Home, a look changed or a setting made is in the panel with no work of
+  its own. One read fills both ([The read](#the-read)).
+- **One layout.** The panel and Home read and write the one saved layout ([Edit layout](#edit-layout), "Saved"): add,
+  remove, move or customise a widget in either and the other shows it, in every app's editor. The panel reads it each
+  time it opens and when the person comes back to the page, and so does Home. The panel's own layout
+  (`liveworkspace:explorer-panel-layout:<person>` in the browser) is retired: Home's wins for whoever had both, and the
+  old one is cleared as the panel opens.
+- **The same person.** Every editor tells the panel who the person is, a guest included, as the Explorer page does, so
+  their own edits are never "Someone" and every widget Home offers a guest is offered here.
+- **What differs in the panel**, and nothing else does:
+  - **The open item is left out** of Continue, Recent, Live Now and Most Used, as This <Kind> shows it: Continue would
+    otherwise always offer the item already open. A pin of it stays in Pinned.
+  - **Two columns from 50rem** of dashboard (Home's from 60rem), so the 56rem popover draws the two columns Home does on
+    a laptop. Narrower it is Home's one column, main then side.
+  - **Edit Widgets** is Edit Layout, in the panel's header under the name the owner gave it there, and it works in one
+    column too, so a narrow window can still arrange. Leaving with Escape closes the arranging, never the panel.
+  - **The widget menu** (below), which the editors have and the Explorer page doesn't.
 - **New <Kind>.** The panel header's first control (owner, Work Tracker 1915: "add a New Canvas button to the left of
   Edit Widgets"), makes a new item of the app's kind without leaving for the dashboard: **New
   Canvas** in livediagram, **New Plan** in liveplanner, **New Document** in livedocuments, **New Design** in
@@ -2172,59 +2186,37 @@ folders, Libraries and Trash, and Offline are the full Explorer's, one link away
   Explorer of the product's own. The ⋯ menu no longer has an Open Explorer row: the header shows it. Like New <Kind>
   it steps aside while Edit Widgets is on, the header then holding the arranging controls alone.
 - **The header's order** (owner, 2026-12-29): **New <Kind>**, **Open Explorer**, **Edit Widgets**, then the ⋯ menu.
-  Two ways arrange the widgets and they make the same changes through the same code (one move, one Remove, one Reset,
-  one Add Widget, `PanelDashboard.tsx` over `usePanelLayout`): the widget menu, quick and in place, and Edit Widgets,
-  a clear mode for rearranging several at once.
-- **The widget menu** (Work Tracker 2039, owner: "A", the same menu liveplanner's board widgets got in Work Tracker
-  2031), beside Edit Widgets (below). Every widget opens the one widget
-  menu every app's widgets share ([widget-menu.md](../011-workbench/widget-menu.md)): a right-click, a touch long
-  press, the Menu key, Shift+F10, or Enter on the widget itself (each widget is a stop in the Tab order, a named group
-  with the focus ring). Its header names the widget; then **Customise…** where the widget has a choice to change (a
-  Folder's folder, Ask Knowledge's knowledgebase: the same picker its own Change opens); **Move Up**, **Move Down**
-  and **Move to Right Column** (**Move to Left Column** from the right), a move that can't happen greyed in place;
-  **Add Widget…** and **Reset Widgets** (greyed while the layout is the default); and **Remove** last under its own
-  separator. **This <Kind>**, always first and never moved or removed, opens a menu of Add Widget… and Reset Widgets
-  alone. A right-click something inside already took (a row's or the card's own ⋯ menu) keeps it, and text being
-  typed keeps the browser's menu. Outside Edit Widgets each change is saved at once: a move is said ("Due Soon moved to place 2 of 2 in the
-  right column."), and **Remove** and **Reset Widgets** say so in a toast with **Undo**, which puts the layout before
-  it back ("Removed Due Soon.", "Widgets reset to the default."). From the keyboard the focus stays on a widget that
-  moved, and after a Remove goes to the next widget (This <Kind> when none is left). Add Widget is the dashboards'
-  gallery (`home/AddWidgetDialog.tsx`): "Add more to the panel. It lands at the top of the right column. This Item
-  widgets follow whatever you have open." With no widget left the panel says "No widgets here. Add one to keep what
-  you need beside your work." over an **Add Widget** button.
+  New <Kind> and Open Explorer show at once, before the dashboard's code has landed.
 - **Edit Widgets** (Work Tracker 2053, owner 2026-12-29: "bring the Edit Widgets button back beside the right-click
-  menu, as a clear way into rearranging"). The header's **Edit Widgets** (a pencil, **Edit** on a phone's sheet)
-  arranges the widgets with the dashboards' own controls ([Edit layout](#edit-layout)): the header holds the hint
-  "Drag by the grip. Escape leaves without saving.", **Reset**, **Add Widget**, **Cancel** and **Done**
-  (`home/LayoutBar.tsx`); each widget wears the dashboards' edit bar (`home/WidgetEditBar.tsx`): its grip (drag it,
-  or focus it and use the arrow keys: Up and Down in its column, Left and Right across), its column's name and
-  **Remove**. This <Kind>'s bar says **Always first** and has neither. A drag shows a dashed **Drop <widget> here**
-  where it will land, and an empty column says "Drag a widget here. Left empty, the right column takes the full
-  width." The changes go to a draft: Done saves it, Cancel or Escape drops it ("Left without saving."), Reset puts
-  the default in it. A Remove there is said ("Removed Due Soon.") with no toast, since Cancel puts it back. The widget
-  menu still opens on a widget's card while arranging and changes the same draft; a press on a widget's edit bar is
-  its grip's (on a touch screen a press and hold there drags), and while a widget's menu is open Escape closes the
-  menu first, leaving the arranging as it was. Pressing Edit Widgets moves focus to the first arranging control;
-  leaving puts it back. On a phone's sheet arranging folds each card to its bar, named by the widget, so the whole
-  list fits ("Press and hold a grip to drag. Closing leaves without saving."), with the controls under the list,
-  every one 44 px. The Explorer page's own Home and space Dashboards keep their Edit Layout, the same controls.
+  menu, as a clear way into rearranging") arranges with Home's own controls ([Edit layout](#edit-layout)): the header
+  holds the hint "Drag by the grip. Escape leaves without saving.", **Reset**, **Add Widget**, **Cancel** and **Done**,
+  and each widget wears its edit bar. Done saves to Home's layout; Cancel or Escape drops the draft. As on Home, Recent,
+  Inbox, Live Now and Most Used move but are never removed.
+- **The widget menu** (Work Tracker 2039). Every dashboard widget opens the one widget menu every app's widgets share
+  ([widget-menu.md](../011-workbench/widget-menu.md)): a right-click, a touch long press, the Menu key, Shift+F10, or
+  Enter on the widget itself (each is a stop in the Tab order, a named group with the focus ring). Its header names the
+  widget; then **Customise…** where the widget has a choice to change (a Folder's folder, Ask Knowledge's
+  knowledgebase); **Move Up**, **Move Down** and **Move to Side Column** (**Move to Main Column** from the side), a move
+  that can't happen greyed in place; **Add Widget…** and **Reset Widgets** (greyed while the layout is the default); and
+  **Remove** last, on a widget the person added. A right-click something inside already took (a row's or a card's own ⋯
+  menu) keeps it, and text being typed keeps the browser's menu. Outside Edit Widgets each change is saved at once: a
+  move is said ("My Cards moved to place 2 of 5 in the side column."), and **Remove** and **Reset Widgets** say so in a
+  toast with **Undo** ("Removed My Cards.", "Layout reset to the default."). While arranging they change the draft. From
+  the keyboard the focus stays on a widget that moved, and after a Remove goes to the next widget. While a widget's menu
+  is open Escape closes the menu first.
 - **No panel on a phone.** A phone opens no Explorer panel at all: its logo opens the Apps drawer, whose Explorer tile
   goes to the Explorer page ([phone-apps-drawer.md](../011-workbench/phone-apps-drawer.md) "The rule", Work Tracker
-  2023). The panel's sheet form (`popoverSheet`, which a phone drew before) keeps its layout: the widgets in one
-  column, the widget menu opening as a bottom sheet on a long press, Edit folding each card to its bar, and Add Widget
-  rising as its own sheet. Every control there is at least 44 px.
-- **Each person's own.** Kept per person in this browser, as a guest's Home layout is (`ui/storage`, under its own
-  key, `liveworkspace:explorer-panel-layout:<person>`), so each person on a shared browser keeps their own and it is
-  never mixed with Home's or a space's. No account read or write: the panel opens with nothing to wait for.
+  2023). The panel's sheet form (`popoverSheet`, which a phone drew before) keeps its layout: everything in one column,
+  Home's phone look, the widget menu a bottom sheet on a long press. As on a phone's Home there is no arranging mode, so
+  no Edit Widgets. Every control there is at least 44 px.
 - **The foot** keeps the product's links (Home, Explorer, Community, Help) and adds **Inbox** with its count at the
   right, which opens the full Inbox.
-- **Cost.** The panel's code still loads the first time it opens. The dashboard's frame (the layout, the menu's rows,
-  This <Kind>) is in that chunk; each widget is a chunk of its own, fetched as the panel mounts and shown with its
-  loading look meanwhile, and the edit bar (fetched as the panel mounts) and Add Widget load as chunks of their own. The widget menu is the editor's own code (it already
-  ships the workbench's ContextMenu), opened from one opener for the whole panel. Its reads are the Explorer's one Inbox
-  read (as the rail's count read it before), the open item's read, and, only while a widget that needs it is shown,
-  the every-space Dashboard read (Live Now, Here Now, Calls, Recently Changed), the open item's calls (Here Now) and
-  Recent's one page.
+- **Cost.** The panel's code still loads the first time it opens. This <Kind>, New <Kind> and Open Explorer are in that
+  chunk; Comments Here and Here Now are one chunk of their own, and Home's dashboard another, fetched as the panel mounts
+  and shown with a loading look meanwhile, its widgets each a chunk of their own as on Home. The widget menu is the
+  editor's own code (it already ships the workbench's ContextMenu), opened from one opener for the whole panel. Its reads
+  are Home's one items read, the Explorer's one Inbox read (as the foot's count reads it), the open item's read and its
+  calls, and the every-space Dashboard read Here Now shares with any widget that needs it.
 
 **The editors' panel: its size and the scrim.** On a desktop or tablet the popover is roomy: up to **56rem** (896 px) wide, kept 1rem
 inside the window, and up to **45rem** (720 px) tall, kept on the canvas below its button and 24 px short of the

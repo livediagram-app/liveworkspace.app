@@ -30,7 +30,7 @@ const CARD_APP: Record<string, BrandApp> = {
   forms: 'liveplanner',
   automations: 'livedesign',
   used: 'liveknowledge',
-  // The editors' panel's own (one-explorer.md "The editors' panel: a mini dashboard").
+  // The editors' panel's own (one-explorer.md "The editors' panel: Home's dashboard").
   'comments-here': 'livedocuments',
   'here-now': 'livehuddle',
 };

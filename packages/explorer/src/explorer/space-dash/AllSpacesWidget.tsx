@@ -113,7 +113,7 @@ export default function AllSpacesWidget({
       />
     );
   return (
-    <div data-all-spaces-widget={id} className={`flex min-w-0 flex-col ${className}`}>
+    <div data-all-spaces-widget={id} className={`flex min-w-0 flex-col rounded-2xl ${className}`}>
       {editBar}
       {card}
     </div>

@@ -1,7 +1,7 @@
 'use client';
 
 // The Inbox at the right of the editors' panel's foot (liveworkspace/docs/specs/004-index/one-explorer.md "The editors'
-// panel: a mini dashboard"): the panel lists no Inbox of its own, so this opens the full Explorer's, with the count the
+// panel: Home's dashboard"): the panel lists no Inbox of its own, so this opens the full Explorer's, with the count the
 // page's sidebar and the editor's button draw (inbox-count.ts). Nothing where the app has no Inbox.
 
 import { useExplorer } from '../explorer/context';

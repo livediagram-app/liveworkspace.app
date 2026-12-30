@@ -531,8 +531,8 @@ shapes and limits are `@liveworkspace/index-client`'s `home-dash.ts`.
   cascading, read by `pins_person (person_id, position)`, and a trigger refusing a seventh row for one person
   (`pins_full`) whatever writes it; and `home_layouts (person_id, layout, updated_at)`. Migration
   `0039_home_dashboard.sql`, which only adds tables.
-- **Guests** have pins as anyone does (the index knows them). The Explorer keeps a guest's layout in their browser;
-  the index would keep one sent for a guest like anyone's. **Signing up** moves a guest's pins to the account
+- **Guests** have pins and a layout as anyone does (the index knows them): a guest is the same person in every app, so
+  Home and every editor's panel show the one layout. **Signing up** moves a guest's pins to the account
   (`merge`: the account's own first, then the guest's, up to six), and a layout the account has none of.
 - **Closing an account** deletes its pins and layout with the rest of the person's rows.
 - **Agents.** The MCP and CLI have no pin or layout verbs: pins are a person's Home, not their work.

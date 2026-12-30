@@ -268,8 +268,9 @@ export function createFakeIndex(
             .map(bare);
         }
         if (query.used && query.view === 'recent' && !query.cursor) {
-          result.mostUsed = select(query)
-            .filter((i) => (i.useOpens ?? i.useDays ?? 0) > 0)
+          // By use, not by opens, as the index has it: one edited but never opened counts.
+          result.mostUsed = select({ ...query, view: undefined })
+            .filter((i) => !i.hiddenFromRecent && (i.useOpens ?? i.useDays ?? 0) > 0)
             .sort(
               (a, b) =>
                 (b.useOpens ?? b.useDays!) - (a.useOpens ?? a.useDays!) ||
