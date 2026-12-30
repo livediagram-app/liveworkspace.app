@@ -1,9 +1,9 @@
 # Sign-in
 
 One account across every liveworkspace app. People sign in once at **liveworkspace.app/sign-in** with a code sent
-to their email or with Google, and every app trusts that sign-in. The accounts Worker
+to their email, with Google or with GitHub, and every app trusts that sign-in. The accounts Worker
 (`liveworkspace/apps/accounts`) runs on Cloudflare Workers and D1, using [Better Auth](https://www.better-auth.com)
-with its email-code (`emailOTP`), Google and OAuth 2.1 / OpenID Connect provider plugins. Teams, API tokens,
+with its email-code (`emailOTP`), Google, GitHub and OAuth 2.1 / OpenID Connect provider plugins. Teams, API tokens,
 guests, settings, profiles and the rest of the account are in [accounts.md](accounts.md).
 
 The accounts Worker is an API only, on liveworkspace.app's origin: it is routed `/api/auth/*`, `/api/account/*`
@@ -21,7 +21,7 @@ cookie. Each app sends the browser to the accounts site and gets it back with a 
    cookie from the older Latin-1 encoding still reads, so a sign-in in flight across a deploy finishes. The
    path is kept percent-encoded, as a browser sends it, because it goes back in a `Location` header; a path
    that isn't on the app's own site reads as no cookie and the sign-in starts again.
-2. Not signed in there yet? The person continues with Google, or types their email, gets a
+2. Not signed in there yet? The person continues with Google or GitHub, or types their email, gets a
    6-digit code, and enters it, on the app's own address (`livediagram.app/sign-in`, served by the
    app's router). One quick hop to liveworkspace.app then gives it its own first-party cookie
    ([accounts.md](accounts.md#signing-in-on-the-apps-own-address)). The code's six boxes take a paste or the phone's
@@ -38,7 +38,7 @@ cookie. Each app sends the browser to the accounts site and gets it back with a 
 `/sign-in` and `/sign-up` are livediagram's account pages, in liveworkspace's slate: the site's
 header, the card, and beside it what an account adds (`apps/site/components/account/`). They are
 static pages that call this API; on arrival they ask it for the deployment's options
-(`GET /api/auth/sign-in-options`: the Turnstile site key, whether Google is set up, and the name
+(`GET /api/auth/sign-in-options`: the Turnstile site key, whether Google and GitHub are each set up, and the name
 length), so one build of the site serves production and staging. Both ask for an email, then a
 6-digit code. Registration also asks for a **first and last name**, stored as `givenName` and
 `familyName` on the account (with `name` the two joined). Someone who signs in with a code to an
@@ -48,8 +48,8 @@ The card's line under the heading reads "One free account that works for every a
 **The terms** (Work Tracker 1953). Under the email step's button both pages say "By continuing you agree to the Terms of
 Use and Privacy Policy.", each name a link to liveworkspace.app's `/terms` and `/privacy` (staging's from a staging
 address) that opens in a new tab, so the form, and the signed request its address carries, stay where they are.
-`/sign-in` says it as well as `/sign-up`: Continue with Google makes an account for an address that has none, from
-either page. It is `TermsConsent` (`@liveworkspace/subscription-ui/terms-consent`), the same line every checkout shows
+`/sign-in` says it as well as `/sign-up`: Continue with Google or GitHub makes an account for an address that has
+none, from either page. It is `TermsConsent` (`@liveworkspace/subscription-ui/terms-consent`), the same line every checkout shows
 ([subscription.md "The terms before payment"](../019-subscription/subscription.md#what-people-see)).
 
 The code step keeps the keyboard in the code: focus is on the first box when the step opens, after a wrong code,
@@ -76,10 +76,49 @@ button `/sign-in` says so (`/sign-up` doesn't: a new account takes Google's own 
 liveworkspace account. Google Drive can use any Google account."), since a Google account of another address makes a
 new account instead. Google Drive's connection ([005-drive](../005-drive/drive.md#connecting)) is never a way to sign
 in. Both `callbackURL` and `errorCallbackURL` are the page itself, so a refusal comes back to it with
-`?error=<code>`, said in the words every Google refusal uses (`@liveworkspace/sites/google-refusals`), never as an
+`?error=<code>`, said in the words every refusal uses (`@liveworkspace/sites/sign-in-refusals`), never as an
 expired link.
 From `/sign-up`, the provider sends the browser back to `/sign-up`, which sees it is signed in and
 finishes the registration as the email form does.
+
+**Continue with GitHub** (Work Tracker 2046) sits under Continue with Google, the same outlined button with GitHub's
+mark, when the Worker has a GitHub OAuth app (`GITHUB_CLIENT_ID` and `GITHUB_CLIENT_SECRET`, reported by
+`sign-in-options` as `github`; without both the button isn't shown, and either provider shows alone when it is the only
+one). It works as Google does: the page hands the signed request to `/sign-in/social` with `provider: 'github'`, the
+same page as `callbackURL` and `errorCallbackURL`, and the provider finishes the sign-in when GitHub sends the browser
+back, so a new account lands in the same welcome ([onboarding.md](onboarding.md)) as one made with Google.
+
+- **Only GitHub's verified primary address is trusted.** The Worker asks GitHub for the `user:email` scope alone and,
+  with the access token GitHub's token endpoint has just handed over, reads `GET https://api.github.com/user` (who it
+  is: GitHub's numeric id, which keys the link, its login and display name) and `GET https://api.github.com/user/emails`
+  (`github-sign-in.ts`). It takes the address GitHub marks `primary`, only when GitHub marks it `verified`, lower-cased.
+  The profile's public address is never used. With none (a primary address not verified, no addresses, or a list
+  GitHub wouldn't give) the sign-in carries no address, so Better Auth makes and joins nothing: signing in comes back
+  `?error=email_not_found`, connecting `?error=unable_to_link_account`. A private address is listed with that scope,
+  so it signs in like any other.
+- **It reaches an existing account only through the same verified address**, as Google does (`account.accountLinking`,
+  neither provider trusted): an address that already has an account, made with a code or with Google, signs in to that
+  same account and makes no second one. A GitHub account whose primary address is another makes a new account of that
+  address instead. Under the buttons `/sign-in` says so; with both providers, in one line: "Signing in with Google or
+  GitHub needs the account with the same email address as your liveworkspace account (on GitHub, its verified primary
+  email). Google Drive can use any Google account." (GitHub alone: "Signing in with GitHub needs the GitHub account
+  whose verified primary email is the same address as your liveworkspace account."). `/sign-up` says neither.
+- **Names, and no picture.** A new account takes GitHub's display name, its last word as the last name and the rest as
+  the first (one word is a first name alone), or the login when there is no display name. It leaves GitHub's avatar
+  behind: a picture is Google's or none ([accounts.md](accounts.md#profile-pictures)), so signing in with GitHub never
+  changes a Google picture or the Show My Google Picture switch.
+- **On an app's address** the button always goes to liveworkspace.app's own page with the same signed request and
+  `#github`, which starts GitHub there: a GitHub OAuth app has one callback address, so GitHub never comes back to an
+  app's. The person comes back to the app signed in, as with Google before `GOOGLE_ON_APP_ORIGINS`.
+- **Coming back refused** says the provider's own words (`@liveworkspace/sites/sign-in-refusals`, the page's tab-storage
+  mark naming which provider the trip was): a cancel at GitHub (`access_denied`) is "Nothing changed: GitHub was
+  cancelled before it finished.", no verified primary address (`email_not_found`) "That GitHub account has no verified
+  primary email, so it can't sign in here. Verify your primary email in your GitHub email settings and try again, or
+  use your email code.", a stale trip the stale-trip words. Never an error code.
+- **Separate from liveplanner's GitHub connection.** liveplanner's pull request link is a GitHub App of liveplanner's
+  own Worker ([liveplanner automations](../../../../liveplanner/docs/specs/026-plan/automations.md)); it never reaches
+  the accounts Worker and never signs anyone in. This is the accounts Worker's own GitHub OAuth app, a sign-in method
+  only.
 
 An app's "Create account" opens `/sign-up` by sending `prompt=create` to the authorize endpoint.
 Once the account is made, the page tells the provider with `POST /oauth2/continue`
@@ -163,12 +202,18 @@ reads as someone signed out.
 What a deploy never writes, set once per environment and kept across deploys:
 
 - **Secrets**, with `corepack pnpm keys install` (liveworkspace/docs/specs/001-platform-scope/service-keys.md): it generates `BETTER_AUTH_SECRET` and the other services' keys, and asks once
-  for `TURNSTILE_SECRET_KEY`, `ADMIN_TOKEN` and, for Google, `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET`.
+  for `TURNSTILE_SECRET_KEY`, `ADMIN_TOKEN` and, for Google, `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET`, and for
+  GitHub, `GITHUB_CLIENT_ID` and `GITHUB_CLIENT_SECRET` (each pair optional: without it that button isn't shown).
 - **The Turnstile widget** for `liveworkspace.app` and every app's hostnames ([accounts.md](accounts.md#before-deploy)),
   its site key in `TURNSTILE_SITE_KEY`.
 - **The Google OAuth client** (Web application) in Google Cloud, with
   `https://www.liveworkspace.app/api/auth/callback/google` as its redirect URI (and the staging one), and the apps' own
   addresses ([accounts.md](accounts.md#before-deploy)).
+- **The GitHub OAuth app** (GitHub, Settings, Developer settings, OAuth Apps), one per environment, its
+  Authorization callback URL `https://www.liveworkspace.app/api/auth/callback/github` (staging's:
+  `https://staging.liveworkspace.app/api/auth/callback/github`; locally `http://localhost:3000/api/auth/callback/github`),
+  its client id and a generated client secret set as `GITHUB_CLIENT_ID` and `GITHUB_CLIENT_SECRET` on that
+  environment's accounts Worker. It needs no extra permission: the `user:email` scope is asked for at sign-in.
 - **Each app's OAuth client**, registered once per environment (below).
 
 ## Registering an app
@@ -275,7 +320,9 @@ sign-in route shows a calm page instead:
   again in a moment. Too many tries (`429`): **Too Many Tries Just Now**, wait a minute. A request refused (`4xx`, or
   Better Auth's error page for anything but a server error): **This Sign-In Didn’t Work**, the link may have expired
   or been opened twice. The status code stays the answer's own. Better Auth's error page words each code it knows
-  for what it is, never as an expired link (Work Tracker 1776), from `@liveworkspace/sites/google-refusals`: another
+  for what it is, never as an expired link (Work Tracker 1776), from `@liveworkspace/sites/sign-in-refusals` in
+  Google's words (the page can't tell which provider sent it, and GitHub's flows always pass their own
+  `errorCallbackURL`): another
   email address (`email_does_not_match`) is **That Google Account Uses Another Email** ("Signing in with Google needs
   the Google account with the same email address as your liveworkspace account. Google Drive can use any Google
   account."); a Google account already on another account (`account_already_linked_to_different_user`), an address
