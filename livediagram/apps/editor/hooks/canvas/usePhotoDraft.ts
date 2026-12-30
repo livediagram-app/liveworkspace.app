@@ -1,7 +1,6 @@
 'use client';
 
 import { aiEnabledNow } from '@liveworkspace/settings-ui/ai-enabled';
-import { aiKeyFailureWords } from '@liveworkspace/ai/key-failure';
 import { aiKeyApplies } from '@liveworkspace/workbench/components/ai/ai-source-scope';
 import { ReadKeyFailed } from '@/lib/api/ai';
 import { useCallback, useEffect, useRef, useState } from 'react';
@@ -30,7 +29,6 @@ import {
   BUSY_TOASTS,
   EMPTY,
   ERROR_TOASTS,
-  NO_NOTES_TOAST,
   REREAD_FAILED_TOAST,
   allMatchedToast,
   buildDraftNotes,
@@ -108,7 +106,7 @@ export function usePhotoDraft(deps: PhotoDraftDeps): PhotoDraftApi {
   const fail = useCallback(
     (token: string) => {
       setState({ ...EMPTY, error: token });
-      live.current.toastError(ERROR_TOASTS[token] ?? ERROR_TOASTS.ai_error!);
+      live.current.toastError(ERROR_TOASTS[token] ?? ERROR_TOASTS.photo_unreadable!);
     },
     [live],
   );
@@ -163,7 +161,8 @@ export function usePhotoDraft(deps: PhotoDraftDeps): PhotoDraftApi {
 
   // The words arrive AFTER the review is already on screen: the crops are read
   // in the background and the text fields fill in batch by batch. A failure
-  // leaves the fields blank and says why; the photo and boxes stay.
+  // leaves the fields blank and the review says why, once: never in a toast too,
+  // which would cover the review's own words and buttons. The photo and boxes stay.
   // What any read tells the review besides the words: where it runs, why,
   // the model download, and a budget failover (docs/specs/021-event-storming/event-storming.md Phase 9).
   const readerCallbacks = useCallback((run: number): ReadOptions => {
@@ -238,26 +237,12 @@ export function usePhotoDraft(deps: PhotoDraftDeps): PhotoDraftApi {
               }
             : prev,
         );
-        if (answer.failure === 'reader_unavailable') {
-          live.current.toastError(
-            `The reading model couldn't start in this browser (${answer.detail ?? 'unknown reason'}). Type the words in yourself, or try again later.`,
-          );
-        } else if (answer.failure) {
-          live.current.toastError(
-            `${answer.unread ?? 0} notes could not be read. Type those in yourself.`,
-          );
-        }
       } catch (err) {
         if (controller.signal.aborted || !current()) return;
         const token = err instanceof Error ? err.message : 'ai_error';
         const keyFailure = err instanceof ReadKeyFailed ? err.aiKey : null;
         setReview((prev) =>
           prev && prev.detection === detection ? { ...prev, readError: token, keyFailure } : prev,
-        );
-        live.current.toastError(
-          keyFailure
-            ? aiKeyFailureWords(keyFailure)
-            : (ERROR_TOASTS[token] ?? ERROR_TOASTS.ai_error!),
         );
       } finally {
         if (abortRef.current === controller) abortRef.current = null;
@@ -393,7 +378,6 @@ export function usePhotoDraft(deps: PhotoDraftDeps): PhotoDraftApi {
         // and closing the dialog throws away the thing it is about. Never spend
         // a model call on it.
         abortRef.current = null;
-        live.current.toastError(NO_NOTES_TOAST);
         return;
       }
 

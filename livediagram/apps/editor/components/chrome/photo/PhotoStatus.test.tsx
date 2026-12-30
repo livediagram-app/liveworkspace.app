@@ -79,6 +79,23 @@ describe('a read that failed', () => {
         keyFailure={{ source: 'team', provider: 'openai', kind: 'no-pictures' }}
       />,
     );
-    expect(screen.getByText(/The chosen model cannot read pictures\. Choose another/)).toBeTruthy();
+    const words = screen.getByText(/The chosen model cannot read pictures\. Choose another/);
+    expect(words.className).not.toContain('sr-only');
+  });
+
+  it('only speaks the key’s reason when the source line shows it, beside its Fix Key', () => {
+    render(
+      <PhotoStatus
+        {...base}
+        reading={false}
+        readError="ai_key_failed"
+        keyFailure={{ source: 'account', provider: 'openai', kind: 'no-pictures' }}
+        keyFailureSaid
+      />,
+    );
+    const words = screen.getByText(/The chosen model cannot read pictures/);
+    expect(words.className).toContain('sr-only');
+    expect(words.closest('[aria-live="polite"]')).toBeTruthy();
+    expect(screen.getByText(/Type the words in yourself\./).className).not.toContain('sr-only');
   });
 });

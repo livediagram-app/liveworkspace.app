@@ -150,6 +150,7 @@ export type PhotoDraftApi = {
   chooseRead: (onDevice: boolean) => void;
 };
 
+// Why a photo could not be opened, which closes the review. A read that fails is said in the review itself.
 export const ERROR_TOASTS: Record<string, string> = {
   crops_too_large: 'Those stickies came out too large to send. Try a smaller photo.',
   photo_unsupported_heic:
@@ -158,19 +159,13 @@ export const ERROR_TOASTS: Record<string, string> = {
   photo_unreadable: 'That photo could not be opened. Try another one.',
   photo_too_large: 'That photo is too large, even after resizing. Try a smaller one.',
   photo_invalid: 'That photo could not be read. Try another one.',
-  ai_not_configured: 'Built-in AI is not available here. Type the words in yourself.',
-  sign_in_required: 'Sign in to read a photo of your wall.',
-  origin_not_allowed: 'Reading photos is not available from here.',
-  rate_limited: 'Too many photos just now. Wait a moment and try again.',
-  ai_quota: 'AI is resting for today. Type the words in yourself, or try again tomorrow.',
-  ai_off: 'AI is turned off, so the notes were not read. Type the words in yourself.',
-  ai_error: 'The photo reader could not finish. Try again in a moment.',
 };
 
 // What each reader failure MEANS where the words would be (the review's pill, the draft's bar): short enough for the
 // line, specific enough that the author knows whether retrying will help.
 const READ_ERROR_LINES: Record<string, string> = {
   ai_quota: 'AI is resting for today',
+  crops_too_large: 'the notes are too large to send',
   rate_limited: 'AI is busy right now',
   ai_off: 'AI is turned off',
   ai_key_failed: 'the AI key could not read the notes',
@@ -191,9 +186,6 @@ export const BUSY_TOASTS = {
 
 export const REREAD_FAILED_TOAST =
   'The changed notes could not be read again. Type their words in yourself.';
-
-export const NO_NOTES_TOAST =
-  'No stickies found in this photo. Fill the frame with the wall, shoot straight on, and give it good light.';
 
 // Every note in the photo was on the board already: nothing lands, and the board says so.
 export const allMatchedToast = (differences: number): string => {

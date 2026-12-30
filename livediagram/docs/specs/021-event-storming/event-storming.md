@@ -580,7 +580,7 @@ paper above the notes lanes too low).
   lanes would move whenever that note changed, was dragged, deleted, re-kinded, imported over, pasted, undone, moved
   by a peer or hidden with its layer.
 - **A failed read still lands the layout.** When the DETECTOR succeeded in the browser but the READ failed (quota,
-  a spike, the model gone), the notes land blank, the toast names the specific reason, and the bar says WHY (“AI is
+  a spike, the model gone), the notes land blank, the review names the specific reason, and the bar says WHY (“AI is
   resting for today”, “the model is busy right now”, …) followed by “type the words in yourself”,
   because a generic “could not finish” tells the author nothing about whether retrying will help. A detection
   failure lands nothing.
@@ -947,6 +947,15 @@ Decisions from the operator:
   ticked boxes, the boxes the author drew and the words as edited to the one
   place a draft is written (the `esDraft` machinery of [Import a photo of the wall](#import-a-photo-of-the-wall)).
 
+  **The review says each thing once.** A read that failed, a part of it that did, a reader that could not start and a
+  photo with no notes are said by the review's own pill, never by a toast too: it would repeat the words over the
+  review's buttons. A key that failed is said by the source line, beside **Fix Key**; the pill then shows only "Type
+  the words in yourself." and speaks the reason to a screen reader.
+
+  **On a phone** Show Me, Help and the zoom sit in a row just above the photo and the pills over that row, in a strip
+  kept clear for them, so they cover neither each other nor a note. Below the photo the count has a line of its own, and
+  **Cancel** and **Add N notes** share the next at full size.
+
   **The photograph zooms and pans** the way a photo viewer does: the scroll
   wheel (and a trackpad pinch) zooms about the pointer, two fingers on a touch
   screen pinch-zoom and pan together, a middle-button drag (or Space + drag)
@@ -1123,7 +1132,7 @@ Decisions from the operator:
   words against ~80% for the largest model worth downloading. Whichever reads,
   a crop it cannot read lands a BLANK note rather than a guess, and if a reader
   fails entirely every note still lands (the paper was found) with the reason in
-  a toast. Crops keep the ORIGINAL resolution up to `CROP_MAX_EDGE_PX` (1024).
+  the review. Crops keep the ORIGINAL resolution up to `CROP_MAX_EDGE_PX` (1024).
   See `docs/research/vision/handwriting-readers.md` for the measurements.
 
   The reader is not a printed-text OCR engine (Tesseract and the like): across a whole wall such an engine reads

@@ -1,6 +1,7 @@
 'use client';
 
 import { WorkbenchAiSource } from '@liveworkspace/workbench/components/ai/WorkbenchAiSource';
+import type { AiSourceLine } from '@liveworkspace/settings-ui/ai-source';
 import { useAiEnabled } from '@liveworkspace/settings-ui/ai-enabled';
 import dynamic from 'next/dynamic';
 import { proOn } from '@liveworkspace/subscription-ui/flag';
@@ -68,6 +69,9 @@ const ReadChoice = dynamic(() => import('./photo/ReadChoice').then((m) => m.Read
   ssr: false,
 });
 
+// The two ways out: a phone gives each half the row at a finger's height.
+const ACTION = 'whitespace-nowrap max-sm:min-h-11 max-sm:flex-1';
+
 const revealStepMs = (boxes: number) =>
   boxes <= 0 ? REVEAL_INTERVAL_MS : Math.min(REVEAL_INTERVAL_MS, REVEAL_BUDGET_MS / boxes);
 
@@ -122,6 +126,8 @@ export function PhotoReviewOverlay({
   useModalGuard(true);
   // No AI (liveworkspace ai-keys.md "No AI"): this device reads, so no line says which AI does.
   const aiEnabled = useAiEnabled();
+  // Whether that line is up and saying something: a key that failed is then said there, beside its Fix Key.
+  const [sourceKind, setSourceKind] = useState<AiSourceLine['kind']>('loading');
   // And for the keyboard: focus moves onto the review as it opens, Tab stays inside it rather than walking the
   // editor hidden behind, and focus goes back to what opened it (the toolbar's photo button) as it closes.
   const dialogRef = useRef<HTMLDivElement>(null);
@@ -135,6 +141,7 @@ export function PhotoReviewOverlay({
   const frame = detection?.imageSize ?? { width: 1, height: 1 };
   // Still looking. Distinct from "looked and found nothing", which is advice.
   const detecting = detection === null;
+  const sourceSaid = detection !== null && aiEnabled && sourceKind !== 'loading';
   const foundNothing = detection !== null && detected.length === 0;
   // Whether the browser has actually PAINTED the photograph yet. The surface
   // opens before the image has been decoded, so there is a moment with a frame
@@ -294,7 +301,7 @@ export function PhotoReviewOverlay({
       data-detector={detection?.detector.path}
       ref={dialogRef}
       tabIndex={-1}
-      className="fixed inset-0 z-[var(--z-modal)] flex items-center justify-center bg-black/80 p-2 outline-none"
+      className="fixed inset-0 z-[var(--z-modal)] flex items-center justify-center bg-black/80 p-2 outline-none max-sm:pb-52 max-sm:pt-44"
       role="dialog"
       aria-modal="true"
       aria-label="Review the notes found in your photo"
@@ -310,14 +317,18 @@ export function PhotoReviewOverlay({
         void openLabel(file);
       }}
     >
-      <div
-        data-testid="photo-frame"
-        // A minimum size so the frame is THERE from the first paint, before
-        // the image has any dimensions of its own to give it — and a flex
-        // centre, because the picture inside it is its own size.
-        className="relative flex min-h-[40vmin] min-w-[40vmin] items-center justify-center overflow-hidden rounded-lg bg-slate-800/60 shadow-2xl"
-      >
-        {/*
+      {/* What Show Me, the zoom and the status pills are placed against. They sit on the photo's top edge, but on a
+          phone, where they would cover each other and the notes, in the strip the overlay's top padding keeps clear
+          above it: the controls in a row, the pills over them. */}
+      <div className="relative">
+        <div
+          data-testid="photo-frame"
+          // A minimum size so the frame is THERE from the first paint, before
+          // the image has any dimensions of its own to give it — and a flex
+          // centre, because the picture inside it is its own size.
+          className="relative flex min-h-[40vmin] min-w-[40vmin] items-center justify-center overflow-hidden rounded-lg bg-slate-800/60 shadow-2xl"
+        >
+          {/*
           THE BOXES ARE MEASURED AGAINST THE PICTURE, NOT THE FRAME. Every box
           is placed as a percentage, so the element those percentages resolve
           against must be exactly the image and nothing more. This wrapper
@@ -327,103 +338,105 @@ export function PhotoReviewOverlay({
           the picture. Measured before this existed: 101px of drift at
           900×1100, and it moved as the window was resized.
         */}
-        {/*
+          {/*
           The VIEWPORT clips the zoomed picture to the fitted size. The picture
           inside it keeps its fitted LAYOUT size and is zoomed with a
           transform, so the percentages above still resolve against exactly
           the image, and the pointer maths — which reads the picture's
           on-screen rect — is right at every zoom without knowing there is one.
         */}
-        <div
-          ref={viewportRef}
-          data-testid="photo-viewport"
-          // `touch-none`: a pinch here zooms the PHOTO, never the whole page.
-          className="relative touch-none overflow-hidden"
-          style={hand ? { cursor: hand } : undefined}
-          {...viewportHandlers}
-        >
           <div
-            ref={photoRef}
-            data-testid="photo-picture"
-            className={`relative select-none ${hand ? '' : 'cursor-crosshair'}`}
-            style={{
-              transform: `translate(${view.x}px, ${view.y}px) scale(${view.zoom})`,
-              transformOrigin: '0 0',
-            }}
-            {...draw.handlers}
-            // A press on bare photo lets go of the selected box (and may draw
-            // a new one); a press on a box's body never reaches here.
-            onPointerDown={(e) => {
-              select(null);
-              draw.handlers.onPointerDown(e);
-            }}
+            ref={viewportRef}
+            data-testid="photo-viewport"
+            // `touch-none`: a pinch here zooms the PHOTO, never the whole page.
+            className="relative touch-none overflow-hidden"
+            style={hand ? { cursor: hand } : undefined}
+            {...viewportHandlers}
           >
-            <img
-              src={review.photoUrl}
-              alt="The photographed wall"
-              draggable={false}
-              onLoad={() => setPhotoShown(true)}
-              // Room at the bottom for the action bar, so it never covers a
-              // note's words.
-              className="block h-auto max-h-[88vh] w-auto max-w-[96vw] object-contain"
-            />
-            {notes.map((s) => (
-              <NoteBox
-                key={s.id}
-                note={s}
-                frame={frame}
-                text={textOf(s.id)}
-                reading={reading && !edited.has(s.id)}
-                ticked={edits.ticked.has(s.id)}
-                // A box the author DREW appears at once; only the detector's own
-                // are revealed one at a time.
-                shown={(revealAt.get(s.id) ?? -1) < revealed}
-                onToggle={() => edits.toggle(s.id)}
-                selected={selected === s.id}
-                onGrab={(e) => {
-                  select(s.id);
-                  boxDrag.begin(e, s, 'move');
-                }}
-                onResizeStart={(e, corner) => boxDrag.begin(e, s, corner)}
-                onKind={(kind) => edits.update(s.id, withKind(s, kind))}
-                onDelete={() => remove(s.id)}
-                onEdit={(value) => editText(s.id, value)}
-                zoom={view.zoom}
+            <div
+              ref={photoRef}
+              data-testid="photo-picture"
+              className={`relative select-none ${hand ? '' : 'cursor-crosshair'}`}
+              style={{
+                transform: `translate(${view.x}px, ${view.y}px) scale(${view.zoom})`,
+                transformOrigin: '0 0',
+              }}
+              {...draw.handlers}
+              // A press on bare photo lets go of the selected box (and may draw
+              // a new one); a press on a box's body never reaches here.
+              onPointerDown={(e) => {
+                select(null);
+                draw.handlers.onPointerDown(e);
+              }}
+            >
+              <img
+                src={review.photoUrl}
+                alt="The photographed wall"
+                draggable={false}
+                onLoad={() => setPhotoShown(true)}
+                // Room at the bottom for the action bar, so it never covers a
+                // note's words. On a phone, room above for the controls and the status pills too: the
+                // overlay's paddings, so nothing moves as they come and go.
+                className="block h-auto max-h-[88vh] w-auto max-w-[96vw] object-contain max-sm:max-h-[calc(100dvh-24rem)]"
               />
-            ))}
-            {draw.drawing ? (
-              <div
+              {notes.map((s) => (
+                <NoteBox
+                  key={s.id}
+                  note={s}
+                  frame={frame}
+                  text={textOf(s.id)}
+                  reading={reading && !edited.has(s.id)}
+                  ticked={edits.ticked.has(s.id)}
+                  // A box the author DREW appears at once; only the detector's own
+                  // are revealed one at a time.
+                  shown={(revealAt.get(s.id) ?? -1) < revealed}
+                  onToggle={() => edits.toggle(s.id)}
+                  selected={selected === s.id}
+                  onGrab={(e) => {
+                    select(s.id);
+                    boxDrag.begin(e, s, 'move');
+                  }}
+                  onResizeStart={(e, corner) => boxDrag.begin(e, s, corner)}
+                  onKind={(kind) => edits.update(s.id, withKind(s, kind))}
+                  onDelete={() => remove(s.id)}
+                  onEdit={(value) => editText(s.id, value)}
+                  zoom={view.zoom}
+                />
+              ))}
+              {draw.drawing ? (
+                <div
+                  aria-hidden
+                  className="pointer-events-none absolute border-2 border-dashed border-white"
+                  style={{
+                    left: `${Math.min(draw.drawing.x1, draw.drawing.x2)}%`,
+                    top: `${Math.min(draw.drawing.y1, draw.drawing.y2)}%`,
+                    width: `${Math.abs(draw.drawing.x2 - draw.drawing.x1)}%`,
+                    height: `${Math.abs(draw.drawing.y2 - draw.drawing.y1)}%`,
+                  }}
+                />
+              ) : null}
+            </div>
+          </div>
+          {photoShown ? null : (
+            // On the FRAME, not on the picture: before the image has loaded the
+            // picture has no dimensions to fill, and a skeleton in a collapsed
+            // box is a blank overlay.
+            <div
+              data-testid="photo-loading"
+              className="absolute inset-0 flex animate-pulse items-center justify-center gap-2 text-xs text-slate-500 dark:text-slate-400"
+            >
+              <span
                 aria-hidden
-                className="pointer-events-none absolute border-2 border-dashed border-white"
-                style={{
-                  left: `${Math.min(draw.drawing.x1, draw.drawing.x2)}%`,
-                  top: `${Math.min(draw.drawing.y1, draw.drawing.y2)}%`,
-                  width: `${Math.abs(draw.drawing.x2 - draw.drawing.x1)}%`,
-                  height: `${Math.abs(draw.drawing.y2 - draw.drawing.y1)}%`,
-                }}
+                className="h-3 w-3 shrink-0 animate-spin rounded-full border-2 border-slate-500 border-t-brand-400"
               />
-            ) : null}
-          </div>
+              Loading your photo…
+            </div>
+          )}
         </div>
-        {photoShown ? null : (
-          // On the FRAME, not on the picture: before the image has loaded the
-          // picture has no dimensions to fill, and a skeleton in a collapsed
-          // box is a blank overlay.
-          <div
-            data-testid="photo-loading"
-            className="absolute inset-0 flex animate-pulse items-center justify-center gap-2 text-xs text-slate-500 dark:text-slate-400"
-          >
-            <span
-              aria-hidden
-              className="h-3 w-3 shrink-0 animate-spin rounded-full border-2 border-slate-500 border-t-brand-400"
-            />
-            Loading your photo…
-          </div>
-        )}
         {detection ? (
           <PhotoReviewShowMe tour={tour} onStart={() => freeze(notes[0]?.id ?? null)} />
         ) : null}
-        <div className="pointer-events-none absolute right-2 top-2">
+        <div className="pointer-events-none absolute right-2 top-2 max-sm:bottom-full max-sm:right-0 max-sm:top-auto max-sm:mb-2">
           <ZoomControls zoom={view.zoom} onZoomIn={zoomIn} onZoomOut={zoomOut} onFit={fit} />
         </div>
         <PhotoStatus
@@ -434,6 +447,7 @@ export function PhotoReviewOverlay({
           reading={reading}
           readError={review.readError}
           keyFailure={review.keyFailure ?? null}
+          keyFailureSaid={sourceSaid}
           dropped={detection?.dropped ?? 0}
           labelError={labelError}
           modelDownload={modelDownload}
@@ -460,6 +474,7 @@ export function PhotoReviewOverlay({
           >
             <WorkbenchAiSource
               failure={review.keyFailure ?? null}
+              onKind={setSourceKind}
               allowance={
                 proOn()
                   ? 'Built-in AI uses the diagram owner’s AI credits. This device reads for free.'
@@ -479,10 +494,11 @@ export function PhotoReviewOverlay({
             onDismiss={() => setTipDismissed(true)}
           />
         ) : null}
-        <div className="pointer-events-none flex items-center justify-center gap-3">
+        {/* On a phone the count takes a line of its own, and Cancel and Add share the next at full size. */}
+        <div className="pointer-events-none flex w-full flex-col items-center justify-center gap-2 sm:flex-row sm:gap-3">
           <p
             data-tour-id="photo-count"
-            className="pointer-events-auto rounded-full bg-slate-900/85 px-3 py-1.5 text-xs text-white shadow-lg backdrop-blur"
+            className="pointer-events-auto whitespace-nowrap rounded-full bg-slate-900/85 px-3 py-1.5 text-xs text-white shadow-lg backdrop-blur"
           >
             {detecting
               ? 'Finding the stickies…'
@@ -498,19 +514,22 @@ export function PhotoReviewOverlay({
               onOpen={(file) => void openLabel(file)}
             />
           ) : null}
-          <PillButton onClick={onCancel}>
-            <span className="text-optical-line">Cancel</span>
-          </PillButton>
-          <PillButton
-            tone="primary"
-            onClick={confirm}
-            disabled={edits.ticked.size === 0}
-            data-tour-id="photo-add"
-          >
-            <span className="text-optical-line">
-              Add {edits.ticked.size} {edits.ticked.size === 1 ? 'note' : 'notes'}
-            </span>
-          </PillButton>
+          <div className="flex gap-3 max-sm:w-full max-sm:max-w-md">
+            <PillButton onClick={onCancel} className={ACTION}>
+              <span className="text-optical-line">Cancel</span>
+            </PillButton>
+            <PillButton
+              tone="primary"
+              className={ACTION}
+              onClick={confirm}
+              disabled={edits.ticked.size === 0}
+              data-tour-id="photo-add"
+            >
+              <span className="text-optical-line">
+                Add {edits.ticked.size} {edits.ticked.size === 1 ? 'note' : 'notes'}
+              </span>
+            </PillButton>
+          </div>
         </div>
       </div>
       <PhotoReviewTourStage tour={tour} />

@@ -374,7 +374,7 @@ describe('landing a draft', () => {
     const h = await reviewed();
     expect(h.api().review?.textById.get(0)?.text).toBe('Order placed');
     expect(h.api().review?.readError).toBe('partial:1');
-    expect(h.toasts.at(-1)).toContain('1 notes could not be read');
+    expect(h.toasts).toEqual([]);
   });
 
   it('selects the batch, so the author can see what arrived', async () => {
@@ -439,7 +439,6 @@ describe('landing a draft', () => {
     const h = await landed();
     expect(h.elements()).toEqual([]);
     expect(h.steps()).toBe(0);
-    expect(h.toasts[0]).toMatch(/no stickies found/i);
     // The photo STAYS on screen (docs/specs/021-event-storming/event-storming.md: the dialog stays open for another
     // try). The advice is about this photograph, and closing the dialog throws
     // away the thing the advice is about — along with the chance to draw the
@@ -468,7 +467,8 @@ describe('landing a draft', () => {
     expect(h.api().review?.readError).toBe('ai_quota');
     expect(h.api().review?.textById.size).toBe(0);
     expect(h.elements()).toEqual([]);
-    expect(h.toasts[0]).toMatch(/resting for today/i);
+    // The review says why; a toast would say it twice, over the review's buttons.
+    expect(h.toasts).toEqual([]);
   });
 
   it('still keeps the blank draft through Add after a failed read', async () => {
@@ -699,14 +699,12 @@ describe('choosing the reader', () => {
     expect(selectReader).toHaveBeenCalledWith(expect.objectContaining({ keyed: false }));
   });
 
-  it('says on the review and in the toast that the key’s model cannot read pictures', async () => {
+  it('hands the review the key’s model that cannot read pictures, with no toast over it', async () => {
     const aiKey = { source: 'team', provider: 'openai', kind: 'no-pictures' } as const;
     vi.mocked(readCrops).mockRejectedValue(new ReadKeyFailed(aiKey));
     const h = await reviewed({ signedIn: true, aiEnabled: true });
     expect(h.api().review?.keyFailure).toEqual(aiKey);
-    expect(h.toasts).toEqual([
-      'The chosen model cannot read pictures. Choose another in Settings.',
-    ]);
+    expect(h.toasts).toEqual([]);
     expect(readCrops).toHaveBeenCalledTimes(1);
   });
 
@@ -721,7 +719,7 @@ describe('choosing the reader', () => {
       provider: 'anthropic',
       kind: 'bad-key',
     });
-    expect(h.toasts[0]).toBe('Claude did not accept the API key. Replace it in Settings.');
+    expect(h.toasts).toEqual([]);
   });
 });
 
@@ -789,7 +787,8 @@ describe('the photo is on screen before the detector runs', () => {
     // closing the dialog throws away the thing the advice is about.
     expect(h.api().reviewOpen).toBe(true);
     expect(h.api().review?.detection?.stickies).toHaveLength(0);
-    expect(h.toasts.join(' ')).toMatch(/no stickies found/i);
+    // The review's own advice says so, once.
+    expect(h.toasts).toEqual([]);
   });
 });
 
@@ -840,8 +839,7 @@ describe('when the reading model cannot start', () => {
     });
     const h = await reviewed();
     expect(h.api().review?.readError).toBe('reader_unavailable');
-    expect(h.toasts.at(-1)).toMatch(/reading model couldn.t start/i);
-    expect(h.toasts.at(-1)).toMatch(/stalled/);
+    expect(h.toasts).toEqual([]);
   });
 });
 

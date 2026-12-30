@@ -54,8 +54,8 @@ a share-link password gate ([Share password](../013-workspace/share-password.md)
 - **The editor asks when a photo is read**, never on load (`GET /api/workspace/account/ai-key`): where the deployment
   has no built-in AI, so a key still reads; and before a read it would otherwise charge, so someone on a key is never
   shown a cost or asked to choose. A re-read in the same review goes the same way.
-- **A key that fails** (`ai_key_failed`) is said in the review with **Fix Key**, and the notes are never sent to
-  built-in AI or read on the device instead: refused, out of credit, a model it can't use, or **a model that can't
+- **A key that fails** (`ai_key_failed`) is said once in the review, by the source line with **Fix Key**, and the
+  notes are never sent to built-in AI or read on the device instead: refused, out of credit, a model it can't use, or **a model that can't
   read pictures** (`no-pictures`: "The chosen model cannot read pictures. Choose another in Settings.").
 - **The review shows the source line** (`AiSource`) under its reading progress: **Built-in AI**, or **Your Key** (or
   **Your Team's Key**) with the provider and model, and **Setup Key** or **Change**, which opens Settings on its AI
