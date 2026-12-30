@@ -3,10 +3,13 @@
 // The bar fixed at Catch Up's foot (docs/specs/026-plan/catch-up.md "The bar"): Summarise with AI, its answer over it,
 // and Mark All Seen; two equal buttons on a phone. Its buttons are off while the range loads. Mounted afresh for each
 // range, so an answer never outlives the changes it was about.
-import { ToolFooter, ToolFooterButton } from '@liveworkspace/ui';
+import { ToolFooter, ToolFooterButton, lucideGlyph } from '@liveworkspace/ui';
+import { lucideCheck } from '@liveworkspace/icons/lucide';
 import type { CatchUp } from '@liveplanner/items';
 import type { ItemsScope } from '@/lib/api/items';
 import { CatchUpSummaryButton, CatchUpSummaryPanel, useCatchUpSummary } from './CatchUpAiSummary';
+
+const CheckIcon = lucideGlyph(lucideCheck, 14);
 
 export function CatchUpBar({
   scope,
@@ -35,6 +38,7 @@ export function CatchUpBar({
         ) : null}
         {onSeen ? (
           <ToolFooterButton disabled={!catchUp} onClick={onSeen} className={`ml-auto ${width}`}>
+            <CheckIcon />
             Mark All Seen
           </ToolFooterButton>
         ) : null}

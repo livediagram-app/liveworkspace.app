@@ -94,7 +94,7 @@ plan_id = ? AND at >= ? ORDER BY id DESC LIMIT ?` with `limit = CATCH_UP_ENTRIES
   `CatchUpKey` (above), `CatchUpChart`, `CatchUpKey` (below), `CatchUpCards`. `CatchUpSkeleton` draws the same from
   `catchUpSpans`.
 - `CatchUpChart.tsx`: a `role="group"` of column buttons, one roving `tabIndex`; Left, Right, Home and End choose and
-  focus, and stop at the group. Two blocks to a row in a sheet or from `COMPACT_COLUMNS = 7`; the part above the line is
+  focus, and stop at the group. Two blocks to a row from `COMPACT_COLUMNS = 7` (`COMPACT_COLUMNS_PHONE = 5` in a sheet); the part above the line is
   at least 4 rows high. Columns are at least 44px (`min-w-11`), the track scrolling sideways with the chosen one in view.
 - `CatchUpCards.tsx`: the heading, the first `CATCH_UP_ROWS_FIRST = 8` rows (D198; nine when there are nine) and Show
   All, which focuses the first row it adds; rows past it are `content-visibility: auto`. A lone card is drawn larger. A row

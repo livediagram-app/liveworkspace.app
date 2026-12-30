@@ -3,7 +3,7 @@
 // A key to Catch Up's chart (docs/specs/026-plan/catch-up.md "The keys"): an icon, a bold count and a label for each
 // kind that has something. Pressing one lists that kind's cards across every day; pressing it again goes back.
 import type { CatchUp, CatchUpGroupId } from '@liveplanner/items';
-import { KIND_BLOCK, KIND_ICON } from './catch-up-kinds';
+import { KIND_ICON, KIND_TEXT } from './catch-up-kinds';
 
 const LABELS: Readonly<Record<CatchUpGroupId, string>> = {
   finished: 'Finished',
@@ -56,14 +56,16 @@ export function CatchUpKey({
                 : 'text-slate-600 hover:bg-slate-100 hover:text-slate-800 active:bg-slate-200 dark:text-slate-300 dark:hover:bg-white/[0.06] dark:hover:text-slate-100 dark:active:bg-white/[0.1]'
             }`}
           >
-            <span
-              aria-hidden
-              className={`flex size-[18px] shrink-0 items-center justify-center rounded-[5px] ${KIND_BLOCK[kind]}`}
-            >
-              <Icon size={12} />
+            <span aria-hidden className={`flex shrink-0 ${on ? '' : KIND_TEXT[kind]}`}>
+              <Icon size={14} />
             </span>
             <span className="whitespace-nowrap">
-              <b className="font-bold tabular-nums">{count}</b> {LABELS[kind]}
+              <b
+                className={`text-[13px] font-bold tabular-nums ${on ? '' : 'text-slate-900 dark:text-slate-100'}`}
+              >
+                {count}
+              </b>{' '}
+              {LABELS[kind]}
             </span>
           </button>
         );

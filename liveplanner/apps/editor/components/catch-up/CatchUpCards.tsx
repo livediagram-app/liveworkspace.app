@@ -91,7 +91,7 @@ function CardButton({
         className={`${PRESS} overflow-hidden rounded-xl border border-slate-200 bg-white hover:border-slate-300 hover:bg-slate-50 focus-visible:outline-offset-1 active:bg-slate-100 dark:border-slate-700 dark:bg-slate-800/60 dark:hover:border-slate-600 dark:hover:bg-slate-800 dark:active:bg-slate-700/70`}
       >
         <span
-          className={`flex h-8 items-center gap-1.5 px-3 text-[12px] font-semibold ${KIND_TINT[row.kind]}`}
+          className={`flex h-8 items-center gap-1.5 border-b px-3 text-[12px] font-semibold ${KIND_TINT[row.kind]}`}
         >
           <NoteIcon kind={row.kind} note={row.note} size={14} />
           {row.note.kind === 'flagged' ? 'Flagged' : HAPPENED[row.kind]}
@@ -116,7 +116,7 @@ function CardButton({
     >
       <span
         aria-hidden
-        className={`flex size-7 shrink-0 items-center justify-center rounded-lg ${KIND_TINT[row.kind]}`}
+        className={`flex size-7 shrink-0 items-center justify-center rounded-lg border ${KIND_TINT[row.kind]}`}
       >
         <NoteIcon kind={row.kind} note={row.note} size={15} />
       </span>

@@ -188,15 +188,20 @@ describe('the chart', () => {
     expect(today.getAttribute('aria-label')).toContain('42 moving along, 10 needing a look');
   });
 
-  it('puts blocks two to a row, icons alone, with seven days and on a phone', () => {
+  it('puts blocks two to a row, icons alone, with seven days, or five on a phone', () => {
     const c = card('done');
     show([c], [entry(c, at(17), FINISH)], { since: at(11, 0) });
     expect(columns()).toHaveLength(7);
     expect(document.querySelector('[data-catch-up-block]')!.textContent).toBe('');
     expect(document.querySelector('[data-catch-up-block]')!.className).toContain('w-[calc(50%');
     cleanup();
-    show([c], [entry(c, at(17), FINISH)], { phone: true });
+    show([c], [entry(c, at(17), FINISH)], { since: at(13, 0), phone: true });
+    expect(columns()).toHaveLength(5);
     expect(document.querySelector('[data-catch-up-block]')!.textContent).toBe('');
+    cleanup();
+    // Four columns on a phone still have room for the card's number.
+    show([c], [entry(c, at(17), FINISH)], { phone: true });
+    expect(document.querySelector('[data-catch-up-block]')!.textContent).toMatch(/1$/);
     cleanup();
     show([c], [entry(c, at(17), FINISH)]);
     expect(document.querySelector('[data-catch-up-block]')!.textContent).toMatch(/1$/);

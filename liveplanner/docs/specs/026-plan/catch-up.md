@@ -121,10 +121,11 @@ One semibold line, the tool's live status:
   ("Mon 16", "Tue 17", **Today**).
 - **Above the line**, stacked up from it: finished cards, then new, then other. **Below it** (under the name), stacked
   down: moved back or flagged, then now overdue. With nothing below the line on any day, that part is left out.
-- **A block** is 20px high with its kind's icon and the card's number ("HB-41"). With seven columns or more, or on a
-  phone, blocks go two to a row and show the icon alone.
+- **A block** is 20px high with its kind's icon and the card's number ("HB-41"). With seven columns or more, or five or
+  more on a phone, there is no room for the number: blocks go two to a row and show the icon alone.
 - **Colours**, each with an icon of its own, so colour is never the only sign: finished green, new the brand's, other a
-  pale outlined block, moved back and flagged amber, overdue red. In dark mode the lighter tints, with dark text.
+  pale outlined block, moved back and flagged amber, overdue red. In dark mode the lighter tints, with dark text, and
+  other stays quiet: a dim outlined block.
 - **A tall column is capped** at 8 rows of blocks on each side of the line, then a "+34" block for the rest. Neither side
   is ever cut without the count.
 - **The chosen day** has a brand border, a pale brand background and its name filled in brand with white text. It opens

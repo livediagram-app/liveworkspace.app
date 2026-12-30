@@ -18,8 +18,10 @@ const ROW_PX = 22;
 // The least rows the part over the line has, so a quiet range and the skeleton stand as tall as a usual one.
 const ABOVE_ROWS_MIN = 4;
 const PAD_PX = 4;
-/** From this many columns, blocks go two to a row and show the icon alone. */
+/** From this many columns, blocks go two to a row and show the icon alone: there is no room for a card's number. */
 export const COMPACT_COLUMNS = 7;
+/** The same on a phone, whose columns are narrower. */
+export const COMPACT_COLUMNS_PHONE = 5;
 
 const sidePx = (rows: number) => rows * ROW_PX + PAD_PX * 2 - 2;
 
@@ -89,7 +91,7 @@ export function CatchUpChart({
   onPick: (index: number) => void;
 }) {
   const track = useRef<HTMLDivElement>(null);
-  const perRow = phone || columns.length >= COMPACT_COLUMNS ? 2 : 1;
+  const perRow = columns.length >= (phone ? COMPACT_COLUMNS_PHONE : COMPACT_COLUMNS) ? 2 : 1;
   const rowsOf = (side: 'above' | 'below') =>
     Math.max(...columns.map((c) => catchUpBlocksShown(c[side].length, perRow).rows));
   const above = Math.max(ABOVE_ROWS_MIN, rowsOf('above'));
@@ -168,10 +170,10 @@ export function CatchUpChart({
             />
             <span
               aria-hidden
-              className={`${BAND} w-full whitespace-nowrap text-[11px] font-semibold ${
+              className={`${BAND} w-full whitespace-nowrap text-[12px] font-semibold ${
                 on
                   ? 'bg-brand-700 text-white dark:bg-brand-600'
-                  : 'text-slate-600 dark:text-slate-300'
+                  : 'bg-slate-200/60 text-slate-800 dark:bg-white/[0.05] dark:text-slate-100'
               }`}
             >
               {columnName(column)}
