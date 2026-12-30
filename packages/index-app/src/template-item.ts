@@ -4,7 +4,12 @@
 // every check, limit and undo the import has applies: the app hands in the file of a template (its envelope text, as
 // its `/new?template=` would start the item) and its import, run with source `template`.
 
-import { KIT_LINK_KINDS, KIT_PARTS_MAX, KIT_TEMPLATE_MAX } from '@liveworkspace/index-client';
+import {
+  CALL_SCREEN_APPS,
+  KIT_LINK_KINDS,
+  KIT_PARTS_MAX,
+  KIT_TEMPLATE_MAX,
+} from '@liveworkspace/index-client';
 import type {
   ImportInput,
   ImportResult,
@@ -58,15 +63,10 @@ export async function itemFromTemplate(
 }
 
 // The Screens' file (kits.md "The apps' door"): a live embed's link and its name, nothing more. The apps a live embed
-// shows and the name's cap are @liveworkspace/element-model live-item.ts's LIVE_EMBED_APPS and LIVE_NAME_MAX, restated
-// as the accounts Worker restates them (the app's own validation checks the element again on import).
-const SCREEN_APPS: ReadonlySet<string> = new Set([
-  'livediagram',
-  'liveplanner',
-  'livedocuments',
-  'livedesign',
-  'liveknowledge',
-]);
+// shows are the index's own list (CALL_SCREEN_APPS), and the name's cap is @liveworkspace/element-model live-item.ts's
+// LIVE_NAME_MAX, restated as the accounts Worker restates it (the app's own validation checks the element again on
+// import).
+const SCREEN_APPS: ReadonlySet<string> = new Set(CALL_SCREEN_APPS);
 const SCREEN_NAME_MAX = 200;
 
 export function isTemplateScreen(v: unknown): v is TemplateScreen {

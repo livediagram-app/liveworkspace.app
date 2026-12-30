@@ -1,12 +1,10 @@
 import type { ReactElement } from 'react';
-import type { TemplateKind } from '@livehuddle/templates';
-import { Plant } from './template-preview-23';
-import { Arrival, RUG, WOOD } from './template-preview-24';
-import { Blocks, Seats, site } from './template-preview-25';
-import { Floor } from './template-preview-26';
+import { Plant } from './office-rooms';
+import { Arrival, RUG, WOOD } from './lounge-rooms';
+import { Blocks, Floor, Seats, site } from './site-parts';
 
-// Group 31: the Document Room (Work Tracker 1427 and 1608, docs/specs/012-collaboration/virtual-office-template.md
-// "Document Room"), drawn as group 29 draws its rooms, in the template's own canvas px scaled onto the 80 x 50 tile:
+// The Document Room (Work Tracker 1427 and 1608, livehuddle/docs/specs/012-collaboration/virtual-office-template.md
+// "Document Room"), drawn in the template's own canvas px scaled onto the 80 x 50 tile:
 // one medium room, the wall screen lit with a page on it, and a long table running up the room from just under it on a
 // rug, its head open, its chairs close down both sides and one at its foot. Its hover story: a character walks in at
 // the door.
@@ -73,6 +71,5 @@ function documentRoom(): ReactElement {
   );
 }
 
-export function templatePreviewGroup31(kind: TemplateKind): ReactElement | null {
-  return kind === 'document-room' ? documentRoom() : null;
-}
+export const documentRoomPreview = (kind: string): ReactElement | null =>
+  kind === 'document-room' ? documentRoom() : null;

@@ -1,14 +1,13 @@
 import type { ReactElement } from 'react';
-import type { TemplateKind } from '@livehuddle/templates';
-import { pv } from '@liveworkspace/template-previews/motion';
-import { FILL_BOX } from '@liveworkspace/template-previews/story-parts';
+import { pv } from '../motion';
+import { FILL_BOX } from '../story-parts';
 
-// Group 23: the Virtual Office and its sibling spaces (docs/specs/012-collaboration/virtual-office-template.md): floor plans of rooms
+// The Virtual Office and its sibling spaces (livehuddle/docs/specs/012-collaboration/virtual-office-template.md): floor plans of rooms
 // either side of a corridor, a meeting table, desks, plants and a coffee machine. Its hover story: a character
 // walks in from the corridor.
-// Static SVG preview tiles, one branch per TemplateKind; TemplatePreview chains the groups with ??.
+// Static SVG preview tiles, one branch per template kind; SpacePreview (space-preview.tsx) chains the groups.
 
-// The palette and the room and plant the other Spaces' group (template-preview-24.tsx) draws with too.
+// The palette and the room and plant the other Spaces' group (lounge-rooms.tsx) draws with too.
 export const WALL = 'rgb(148 163 184)';
 const FLOOR = 'rgb(245 240 230)';
 export const FURNITURE = 'rgb(203 213 225)';
@@ -56,7 +55,7 @@ export const Plant = ({ x, y }: { x: number; y: number }) => (
   </>
 );
 
-export function templatePreviewGroup23(kind: TemplateKind): ReactElement | null {
+export function officeRoomPreview(kind: string): ReactElement | null {
   switch (kind) {
     case 'virtual-office':
       return (
@@ -138,27 +137,38 @@ export function templatePreviewGroup23(kind: TemplateKind): ReactElement | null 
         </svg>
       );
     case 'team-pod':
-      // One room: four desks together and a table, the stand-up's Timer on the floor beside it.
+      // One room: four desks together and a table, the stand-up's Timer on the floor beside it. Drawn at the left edge and moved to the
+      // middle of the tile.
       return (
         <svg width="80" height="50" viewBox="0 0 80 50" aria-hidden>
-          <Room x={3} y={6} w={50} h={38} door="bottom" />
-          {[8, 18].map((x) =>
-            [11, 17].map((y) => (
-              <rect key={`${x}-${y}`} x={x} y={y} width="8" height="4" rx="0.8" fill={FURNITURE} />
-            )),
-          )}
-          <rect x={31} y={12} width="16" height="8" rx="1.2" fill={FURNITURE} />
-          <rect x={8} y={31} width="4" height="4" rx="0.6" fill={FURNITURE} />
-          <Plant x={45} y={34} />
-          <rect x={39} y={23} width="8" height="5" rx="1" fill="rgb(51 65 85)" />
-          <rect x={40.2} y={24} width="5.6" height="2.4" rx="0.5" fill="rgb(248 250 252)" />
-          <g
-            className="pv-arrive"
-            style={{ ...pv({ '--pv-at': '400ms', '--pv-from-y': '10px' }), ...FILL_BOX }}
-            opacity="0"
-          >
-            <circle cx="28" cy="40" r="1.3" fill="rgb(251 191 146)" />
-            <rect x="26.8" y="41.1" width="2.4" height="2.4" rx="0.4" fill={SHIRT} />
+          <g transform="translate(12 0)">
+            <Room x={3} y={6} w={50} h={38} door="bottom" />
+            {[8, 18].map((x) =>
+              [11, 17].map((y) => (
+                <rect
+                  key={`${x}-${y}`}
+                  x={x}
+                  y={y}
+                  width="8"
+                  height="4"
+                  rx="0.8"
+                  fill={FURNITURE}
+                />
+              )),
+            )}
+            <rect x={31} y={12} width="16" height="8" rx="1.2" fill={FURNITURE} />
+            <rect x={8} y={31} width="4" height="4" rx="0.6" fill={FURNITURE} />
+            <Plant x={45} y={34} />
+            <rect x={39} y={23} width="8" height="5" rx="1" fill="rgb(51 65 85)" />
+            <rect x={40.2} y={24} width="5.6" height="2.4" rx="0.5" fill="rgb(248 250 252)" />
+            <g
+              className="pv-arrive"
+              style={{ ...pv({ '--pv-at': '400ms', '--pv-from-y': '10px' }), ...FILL_BOX }}
+              opacity="0"
+            >
+              <circle cx="28" cy="40" r="1.3" fill="rgb(251 191 146)" />
+              <rect x="26.8" y="41.1" width="2.4" height="2.4" rx="0.4" fill={SHIRT} />
+            </g>
           </g>
         </svg>
       );
@@ -170,7 +180,7 @@ export function templatePreviewGroup23(kind: TemplateKind): ReactElement | null 
           {/* The stage: its top, and the front face you see below it. */}
           <rect x={25} y={7} width="30" height="6" rx="1" fill="rgb(236 201 143)" />
           <rect x={25} y={12} width="30" height="2.4" rx="0.6" fill="rgb(124 74 42)" />
-          {/* Its curtains framing it, and the presenter's podium (docs/specs/009-elements/venue-pieces.md). */}
+          {/* Its curtains framing it, and the presenter's podium (livehuddle/docs/specs/009-elements/venue-pieces.md). */}
           <rect x={24.5} y={5.6} width="31" height="1.2" rx="0.4" fill="rgb(185 28 28)" />
           <rect x={24.5} y={5.6} width="1.6" height="6.4" rx="0.5" fill="rgb(185 28 28)" />
           <rect x={53.9} y={5.6} width="1.6" height="6.4" rx="0.5" fill="rgb(185 28 28)" />

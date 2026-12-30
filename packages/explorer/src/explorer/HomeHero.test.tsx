@@ -178,6 +178,27 @@ describe('Home’s hero', () => {
     expect(onCreate).toHaveBeenCalledWith({ folderId: null, teamId: null }, 'livediagram');
   });
 
+  it('hands on livehuddle’s Start a Meeting, not a plain New, in the app and in no app', async () => {
+    const at = { folderId: null, teamId: null };
+    const start = async (over: Partial<ExplorerProps>) => {
+      const { onCreate, unmount } = renderHome(createFakeIndex({ items: [makeItem(1)] }), over);
+      const hero = await waitFor(() => {
+        const el = document.querySelector<HTMLElement>('[data-home-hero]');
+        expect(el).toBeTruthy();
+        return el!;
+      });
+      fireEvent.click(within(hero).getByRole('button', { name: 'New' }));
+      fireEvent.click(await screen.findByRole('menuitem', { name: 'Start a Meeting' }));
+      const asked = onCreate.mock.calls;
+      unmount();
+      return asked;
+    };
+    expect(await start({ app: 'livehuddle' })).toEqual([[at, undefined, 'meeting']]);
+    expect(
+      await start({ app: 'livehuddle', inApp: false, newApps: ['livediagram', 'livehuddle'] }),
+    ).toEqual([[at, 'livehuddle', 'meeting']]);
+  });
+
   it('counts what this browser keeps beside My Work, its trashed ones not', async () => {
     const index = createFakeIndex({ items: [makeItem(1)] });
     const kept = (n: number, trashedAt: number | null = null) => ({

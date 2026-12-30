@@ -44,7 +44,7 @@ describe('an ask’s attempt', () => {
     ['a call’s summary', readCallSummaryAsk, { knowledgebase: 'kb', title: 'T', body: 'B' }],
     ['a call', readItemCallAsk, {}],
     ['a call in a Space', readItemCallAsk, { space: 'lh_room' }],
-    ['a Meeting', readItemCallAsk, { meeting: true }],
+    ['a Meeting', readItemCallAsk, { meeting: true, room: 'cafe' }],
   ])(
     'is read for %s, may be left out, and refuses the ask when it does not read',
     (_w, read, ask) => {

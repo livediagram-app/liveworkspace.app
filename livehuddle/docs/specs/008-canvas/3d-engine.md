@@ -660,6 +660,10 @@ is the Space as it stands, never a floor that fills in.
 - **Never stuck**: whatever is still out after `SCENE_READY_TIMEOUT_MS` (8 s from the editor mounting), the screen goes
   anyway and the rest comes in as before. A Poster's picture and a live wall screen fill in after it, as they do on
   any change.
+- **Not for a Meeting** (Work Tracker 2073): the Meeting view covers the Space, so the screen goes as soon as that view is
+  drawn, whatever the scene still has to do. The scene builds behind it, then draws no frames until you go to the Space;
+  going there before it is ready puts the screen back until it is ([The room behind
+  it](../012-collaboration/meetings.md#the-room-behind-it)).
 - **Never slower**: the 3D code (the scene, the GPU floor, the walls layer) and both character packs are fetched as the
   editor mounts, in parallel with the document's own fetch, rather than after it. The packs follow the code, so the
   code is first in line.

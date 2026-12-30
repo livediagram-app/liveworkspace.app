@@ -93,9 +93,9 @@ export function StartFromTemplates({
   // The × (and Escape, and the phone's drag down) starts from a blank space: it lands the blank's Avatar Pad as
   // choosing the blank does, but is no pick (docs/specs/007-editor/start-diagramming.md "Bringing it back").
   onStartBlank?: (kind: TemplateKind) => void;
-  // Start a Meeting (docs/specs/012-collaboration/meetings.md "Starting a Meeting"): the blank's Avatar Pad lands as the
-  // × does, then the tab opens as a Meeting at once. Absent, the start offers only the Space.
-  onStartMeeting?: (blank: TemplateKind) => void;
+  // Start a Meeting (docs/specs/012-collaboration/meetings.md "Starting a Meeting"): the person's room lands, then the tab
+  // opens as a Meeting at once. Absent, the start offers only the Space.
+  onStartMeeting?: () => void;
   // Leaving for a Community tile's copy (a full navigation; tests watch it instead).
   leave?: (href: string) => void;
 }) {
@@ -199,7 +199,7 @@ export function StartFromTemplates({
             <StartKindSwitch
               onStartMeeting={() => {
                 close();
-                onStartMeeting(start.blank);
+                onStartMeeting();
               }}
             />
           ) : undefined

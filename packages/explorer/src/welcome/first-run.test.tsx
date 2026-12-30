@@ -1,4 +1,4 @@
-import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { createFakeIndex, makeItem } from '../test/fakeClient';
 import { Explorer, type ExplorerProps } from '../explorer/Explorer';
@@ -174,6 +174,23 @@ describe('Home’s first run', () => {
     await waitFor(() => expect(index.count('listItems')).toBe(1));
     expect(screen.queryByRole('heading', { name: 'Start Blank' })).toBeNull();
     expect(screen.getByRole('heading', { level: 1 }).textContent).not.toMatch(/Welcome/);
+  });
+
+  it('hands on Start a Meeting from the large field’s New in no app', async () => {
+    const onCreate = vi.fn();
+    const { onSelected } = renderHome(createFakeIndex(), {
+      app: 'livehuddle',
+      inApp: false,
+      newApps: ['livediagram', 'livehuddle'],
+      onCreate,
+    });
+    const search = await screen.findByRole('search');
+    fireEvent.click(within(search).getByRole('button', { name: 'New' }));
+    fireEvent.click(await screen.findByRole('menuitem', { name: 'Start a Meeting' }));
+    expect(onSelected).toHaveBeenCalledWith('Welcome.StartBlank');
+    expect(onCreate.mock.calls).toEqual([
+      [{ folderId: null, teamId: null }, 'livehuddle', 'meeting'],
+    ]);
   });
 
   it('asks nothing without a welcome', async () => {

@@ -1,13 +1,12 @@
 import type { ReactElement } from 'react';
-import type { TemplateKind } from '@livehuddle/templates';
-import { pv } from '@liveworkspace/template-previews/motion';
-import { FILL_BOX } from '@liveworkspace/template-previews/story-parts';
-import { FURNITURE, LEAF, Plant, Room, SHIRT, WALL } from './template-preview-23';
+import { pv } from '../motion';
+import { FILL_BOX } from '../story-parts';
+import { FURNITURE, LEAF, Plant, Room, SHIRT, WALL } from './office-rooms';
 
-// Group 24: the six Spaces that followed the first four (docs/specs/012-collaboration/virtual-office-template.md
+// The Spaces that followed the first four (livehuddle/docs/specs/012-collaboration/virtual-office-template.md
 // "Spaces"): the Focus Library, the Training Room, the Rooftop Bar, the Cafe, the Garden Retreat and the City Park,
-// drawn as group 23 draws its floor plans. Each hover story: a character walks in through the doorway or the gate.
-// Static SVG preview tiles, one branch per TemplateKind; TemplatePreview chains the groups with ??.
+// drawn as office-rooms.tsx draws its floor plans. Each hover story: a character walks in through the doorway or the gate.
+// Static SVG preview tiles, one branch per template kind; SpacePreview (space-preview.tsx) chains the groups.
 
 export const RUG = 'rgb(253 230 138)';
 export const WOOD = 'rgb(194 137 75)';
@@ -15,7 +14,7 @@ const COUNTER = 'rgb(87 83 78)';
 export const POD = 'rgb(165 180 252)';
 export const GRASS = 'rgb(155 210 122)';
 export const PATH = 'rgb(231 220 196)';
-const TREE = 'rgb(34 197 94)'; // The stage's honey boards and stained front edge (docs/specs/009-elements/venue-pieces.md "The stronger Stage").
+const TREE = 'rgb(34 197 94)'; // The stage's honey boards and stained front edge (livehuddle/docs/specs/009-elements/venue-pieces.md "The stronger Stage").
 export const STAGE_TOP = 'rgb(236 201 143)';
 export const STAGE_FRONT = 'rgb(124 74 42)';
 // The venue pieces' velvet, steel and tarmac, and a pool's water.
@@ -104,7 +103,7 @@ const Table = ({ x, y, w = 15, h = 9 }: { x: number; y: number; w?: number; h?: 
   </>
 );
 
-export function templatePreviewGroup24(kind: TemplateKind): ReactElement | null {
+export function loungeRoomPreview(kind: string): ReactElement | null {
   switch (kind) {
     case 'focus-library':
       // Shelves along the back, study desks before them, two pods at the back right and a reading corner.

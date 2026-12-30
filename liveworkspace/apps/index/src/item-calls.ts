@@ -17,10 +17,11 @@
 
 import { sha256Hex } from '@liveworkspace/api-schema/sha256';
 import {
+  CALL_ROOM_DEFAULT,
+  CALL_SCREEN_APPS,
   CALL_SPACE_LINK_DAYS,
   ITEM_CALL_APP,
   ITEM_CALL_START_GRACE_MS,
-  ITEM_CALL_MEETING_TEMPLATE,
   ITEM_CALL_NAME_SUFFIX,
   ITEM_CALL_TEMPLATE,
   readCallInviteAsk,
@@ -55,6 +56,7 @@ import {
   readObject,
   unauthorized,
 } from './http';
+import { makeCallRoom } from './item-call-room';
 import { deleteMeeting, mayDeleteMeetings } from './item-call-delete';
 import { endCall, endedForGood, letGoOfEnded } from './item-call-end';
 import { keepMadeSpace } from './item-call-sweep';
@@ -137,18 +139,24 @@ async function startCall(ctx: RouteContext, itemId: string): Promise<Response> {
 
   // The Space: a Document Room of the person's own, named for the item, the item on its wall Screen (item-calls.md
   // "Starting", Work Tracker 1427). Only a link and a name: each person in the room sees it with their own access.
-  // A new Meeting (Work Tracker 1937) is the blank Space opening as a Meeting, the item its pinned tile instead.
+  // A new Meeting (Work Tracker 1937) opens in the Meeting view with the item its pinned tile, and the room behind it is
+  // the starter's choice (Work Tracker 2073), its Screens, where it has any, showing the item the same way.
   const name = cutText(`${item.row.title || 'Untitled'}${ITEM_CALL_NAME_SUFFIX}`, NAME_MAX);
-  const made = ask.meeting
-    ? { template: ITEM_CALL_MEETING_TEMPLATE, opensAs: 'meeting' as const }
-    : {
-        template: ITEM_CALL_TEMPLATE,
-        screen: {
-          app: item.row.app,
-          itemId: item.row.id,
-          name: cutText(item.row.title || 'Untitled', SCREEN_NAME_MAX),
-        },
-      };
+  const asked = {
+    owner: person.id,
+    folderId: null,
+    name,
+    // A site has no live frame for a Screen to show, and the door refuses one that names it.
+    ...(CALL_SCREEN_APPS.includes(item.row.app)
+      ? {
+          screen: {
+            app: item.row.app,
+            itemId: item.row.id,
+            name: cutText(item.row.title || 'Untitled', SCREEN_NAME_MAX),
+          },
+        }
+      : {}),
+  };
   const { answer: res } = await makeOnce(
     env,
     person,
@@ -156,13 +164,15 @@ async function startCall(ctx: RouteContext, itemId: string): Promise<Response> {
     ['item-call', item.row.id, ask.meeting === true],
     ask.attempt,
     (named) =>
-      callAppForJson(
-        env,
-        ITEM_CALL_APP,
-        '/items/from-template',
-        { owner: person.id, folderId: null, name, ...made, ...named },
-        KIT_CREATE_TIMEOUT_MS,
-      ),
+      ask.meeting
+        ? makeCallRoom(env, ask.room ?? CALL_ROOM_DEFAULT, { ...asked, ...named })
+        : callAppForJson(
+            env,
+            ITEM_CALL_APP,
+            '/items/from-template',
+            { ...asked, template: ITEM_CALL_TEMPLATE, ...named },
+            KIT_CREATE_TIMEOUT_MS,
+          ),
   );
   const spaceId = res.ok ? res.body.id : undefined;
   const space = isId(spaceId) ? await getItemRow(env, spaceId) : null;

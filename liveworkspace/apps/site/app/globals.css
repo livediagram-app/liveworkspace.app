@@ -1,5 +1,6 @@
 @import 'tailwindcss';
 @import '@liveworkspace/tailwind-config';
+@import '@liveworkspace/template-previews/preview-art-tile.css';
 @import '@liveworkspace/marketing-site/css/licences.css';
 @import '@liveworkspace/marketing-site/css/hero-tall.css';
 

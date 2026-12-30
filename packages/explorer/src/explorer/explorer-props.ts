@@ -49,8 +49,9 @@ export type ExplorerProps = {
   onNavigate: (view: ExplorerView, href: string, options?: NavigateOptions) => void;
   /** An item's address in its own app (another app's item opens there), optionally at a tab and element. */
   itemHref: ItemHref;
-  /** New: make an item of this app's kind (or `app`'s, one of `newApps`) at this placement, then open it. */
-  onCreate: (placement: Placement, app?: App) => void;
+  /** New: make an item of this app's kind (or `app`'s, one of `newApps`) at this placement, then open it. `variant`:
+   *  one of the app's other ways to make it (APP_CREATE_VARIANTS: livehuddle's 'meeting'). */
+  onCreate: (placement: Placement, app?: App, variant?: string) => void;
   /** In no app (`inApp` false): the apps New offers, as a choice. Without it, with one app, or in an app, New makes
    *  this app's kind. */
   newApps?: readonly App[];

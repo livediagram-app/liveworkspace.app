@@ -11,6 +11,7 @@ import { useTemplateFlow } from './useTemplateFlow';
 async function pick(
   kind: TemplateKind,
   onLanded?: (tabId: string) => void,
+  opts: { behindMeeting?: boolean } = {},
 ): Promise<ReturnType<typeof vi.fn>> {
   let tabs: Tab[] = [{ id: 't1', name: '', elements: [] }];
   const putToolDown = vi.fn();
@@ -36,7 +37,7 @@ async function pick(
     }),
   );
   await act(async () => {
-    await result.current.chooseTemplate(kind);
+    await result.current.chooseTemplate(kind, opts);
   });
   return putToolDown;
 }
@@ -63,6 +64,16 @@ describe('chooseTemplate and opening walking', () => {
   it('asks nothing for the blank', async () => {
     const onLanded = vi.fn();
     await pick('blank-session', onLanded);
+    expect(onLanded).not.toHaveBeenCalled();
+  });
+});
+
+// docs/specs/012-collaboration/meetings.md "Starting a Meeting": the room lands behind an open Meeting, which a tool put
+// down or a walk judged afresh would leave.
+describe('chooseTemplate and the room behind a Meeting', () => {
+  it('leaves the tool and the walk as they are', async () => {
+    const onLanded = vi.fn();
+    expect(await pick('team-pod', onLanded, { behindMeeting: true })).not.toHaveBeenCalled();
     expect(onLanded).not.toHaveBeenCalled();
   });
 });

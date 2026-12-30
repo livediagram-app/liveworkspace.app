@@ -29,6 +29,7 @@ export * from './plan-diagrams';
 export * from './diagram-sends';
 export * from './document-sends';
 export * from './knowledge-sends';
+export * from './call-rooms';
 export * from './item-calls';
 export * from './write-up';
 export * from './updates';

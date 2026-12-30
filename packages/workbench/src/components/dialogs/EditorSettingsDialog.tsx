@@ -43,6 +43,7 @@ export type EditorSettingsBinding<C, P> = {
     | 'renderDataExport'
     | 'renderExtension'
     | 'renderCalls'
+    | 'renderCallRoom'
   >;
   cloudSyncHost: () => CloudSyncHost;
   renderLogo: (id: SettingsAppId | 'all') => ReactNode;

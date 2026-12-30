@@ -16,6 +16,8 @@
     "./template-catalogue": "./src/template-catalogue.ts",
     "./template-search": "./src/template-search.ts",
     "./analysis-data": "./src/analysis-data.ts",
+    "./space-preview": "./src/spaces/space-preview.tsx",
+    "./space-parts": "./src/spaces/space-parts.ts",
     "./testing": "./src/testing.tsx",
     "./preview-art-tile.css": "./src/preview-art-tile.css",
     "./preview-motion.css": "./src/preview-motion.css"

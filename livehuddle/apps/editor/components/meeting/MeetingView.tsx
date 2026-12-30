@@ -51,6 +51,7 @@ import { MeetingTile } from './MeetingTile';
 import { MeetingControls } from './MeetingControls';
 import { MeetingItemStage, MeetingItemTile } from './MeetingItemStage';
 import { useActiveSpeaker } from './useActiveSpeaker';
+import { useMeetingCovers } from './useMeetingCovers';
 
 const GridIcon = lucideGlyph(lucideLayoutGrid, 18);
 const PeopleIcon = lucideGlyph(lucideUsers, 16);
@@ -114,6 +115,7 @@ function OpenMeetingView({
   onOpenPeople,
   doNotDisturb = false,
 }: MeetingViewProps & { meeting: MeetingState }) {
+  useMeetingCovers();
   const titleId = useId();
   const roster = useMeetingRoster();
   const self = useCallSelf();
