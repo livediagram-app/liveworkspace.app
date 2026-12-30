@@ -1,11 +1,12 @@
 // Who may be named as an approver (liveworkspace/docs/specs/004-index/approvals.md "Who may be named"): an account who
-// reaches the whole item now, at any level: its owner (a personal item), a joined member of its team (as accounts says
-// now), or someone in its Shared with me through a live link that opens every tab. Checked on the server for every
+// reaches the whole item now, at any level: its owner (a personal item), a joined member of its team or of its owner's
+// My Work (as accounts says now), or someone in its Shared with me through a live link that opens every tab. Checked on the server for every
 // request; the editor's list of candidates is presentation.
 
 import { APPROVAL_PEOPLE_MAX, type ApprovalCandidate } from '@liveworkspace/index-client';
 import { accountsPeopleNames, accountsPersonTeams } from './accounts-access';
 import type { Env } from './env';
+import { spaceIdOf } from './my-work';
 import { LIVE_LINK, type ItemRow } from './rows';
 
 export const isAccountId = (id: string) => id.startsWith('user_');
@@ -35,12 +36,13 @@ export async function checkNameable(
   const linked = await viaLink(env, row.id, rest);
   const left = rest.filter((id) => !linked.has(id));
   if (left.length === 0) return 'ok';
-  if (row.team_id === null) return 'cannot';
-  // A team item: the rest must be in its team as accounts says now, each asked at once.
+  const space = spaceIdOf(row);
+  if (space === null) return 'cannot';
+  // The rest must be in its team, or its owner's My Work, as accounts says now, each asked at once.
   const teamsOf = accountsPersonTeams(env);
   const teams = await Promise.all(left.map((id) => teamsOf(id)));
   if (teams.some((t) => t === null)) return 'unavailable';
-  return teams.every((t) => t!.has(row.team_id!)) ? 'ok' : 'cannot';
+  return teams.every((t) => t!.has(space)) ? 'ok' : 'cannot';
 }
 
 /** Whom an Editor may name beside the team's members: the owner of a personal item, then the accounts who came in

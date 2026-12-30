@@ -12,7 +12,6 @@ import { isOwnerScope } from '@liveworkspace/subscription';
 import {
   ownerViewOf,
   proOn,
-  upgradeTier,
   UsageMeter,
   useOwnerView,
   useSubscription,
@@ -70,7 +69,7 @@ export function CallMinutesSection({ caller }: { caller: CallsCaller | null }) {
     summary?.limits.callMinutesPerMonth ?? view.limits?.callMinutesPerMonth ?? read.limit;
   const used = Math.max(read.used ?? 0, summary?.usage.callMinutes?.used ?? 0);
   // The tier above is named only to someone on Free who may move to it.
-  const offer = view.tier === 'free' && view.action === 'upgrade' ? upgradeTier(view) : null;
+  const offer = view.tier === 'free' && view.action === 'upgrade' ? 'pro' : null;
   const target = { owner: view.owner, limit: 'callMinutesPerMonth' as const };
   return (
     <section

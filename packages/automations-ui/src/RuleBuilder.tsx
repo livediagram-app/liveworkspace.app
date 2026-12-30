@@ -156,12 +156,11 @@ export function RuleBuilder({
     setFault(null);
   };
 
-  // The item's rule limit as the list answered it, and who is reading: a full item said in the tier's own numbers.
+  // The item's rule limit as the list answered it, for a full item.
   const tier = useAutomationsTier();
   const said = (r: AutomationRefusal) =>
     refusalWords(r, words.item, kit.sentence.refusalPicks, {
       max: tier?.rulesMax,
-      voice: tier?.item.voice,
     });
 
   const refused = (r: AutomationRefusal) => {

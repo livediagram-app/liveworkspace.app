@@ -85,6 +85,12 @@ export function noticeHtml(text: string): string {
   return `<div class="ls-cx-note" role="note"><p>${escapeHtml(text)}</p></div>`;
 }
 
+/** The line for a source with nothing in it: its name and what it lacks for whoever edits the site, and only that there
+ *  is nothing yet for a visitor, who never learns the name of the item behind the page. */
+export const emptyHtml = (words: string, ctx: Pick<ConnectedCtx, 'editor'>): string =>
+  noticeHtml(ctx.editor ? words : NOTHING_YET);
+export const NOTHING_YET = 'Nothing to show yet.';
+
 const postHref = (base: string | null, a: ConnectedArticle) =>
   base ? `${base === '/' ? '' : base}/${a.slug}` : null;
 
@@ -130,7 +136,7 @@ function articlesHtml(
 ): string {
   const count = source.show === 'latest' ? 3 : source.count || content.articles.length;
   const list = content.articles.slice(0, count);
-  if (!list.length) return noticeHtml(`${source.name || 'This folder'} has no articles yet.`);
+  if (!list.length) return emptyHtml(`${source.name || 'This folder'} has no articles yet.`, ctx);
   const feed =
     ctx.postsBase && !ctx.editor
       ? `<p class="ls-cx-feed"><a href="${escapeHtml(`${ctx.postsBase === '/' ? '' : ctx.postsBase}/feed.xml`)}">Subscribe by RSS</a></p>`
@@ -149,7 +155,7 @@ function articlesHtml(
       return `<div class="ls-cx-index">${list.map((a) => indexRowHtml(a, ctx)).join('')}</div>${feed}`;
     case 'carousel':
       // A row that scrolls sideways and snaps; focusable so a keyboard can scroll it.
-      return `<div class="ls-cx-carousel" role="group" aria-label="${escapeHtml(source.name || 'Articles')}" tabindex="0">${list.map((a) => cardHtml(a, ctx, false)).join('')}</div>${feed}`;
+      return `<div class="ls-cx-carousel" role="group" aria-label="Articles" tabindex="0">${list.map((a) => cardHtml(a, ctx, false)).join('')}</div>${feed}`;
     default: {
       const row = source.show === 'list';
       return `<div class="ls-cx-posts ls-cx-${source.show}">${list.map((a) => cardHtml(a, ctx, row)).join('')}</div>${feed}`;
@@ -202,7 +208,7 @@ function designHtml(
       return `<figure class="ls-cx-shot">${pic}${caption}</figure>`;
     })
     .join('');
-  if (!shots) return noticeHtml(`${source.name || 'This design'} has no pages to show.`);
+  if (!shots) return emptyHtml(`${source.name || 'This design'} has no pages to show.`, ctx);
   const scroll =
     source.show === 'filmstrip'
       ? ` role="group" aria-label="${escapeHtml(source.name || 'Design pages')}" tabindex="0"`
@@ -217,7 +223,7 @@ export function connectedHtml(
   ctx: ConnectedCtx,
 ): string {
   if (state === undefined || state === 'loading') return skeletonHtml(source.kind);
-  if ('error' in state) return noticeHtml(state.error);
+  if ('error' in state) return emptyHtml(state.error, ctx);
   if (state.kind !== source.kind) return skeletonHtml(source.kind);
   switch (state.kind) {
     case 'articles':

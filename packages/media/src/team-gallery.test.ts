@@ -2,6 +2,7 @@ import { describe, expect, it, vi } from 'vitest';
 import {
   galleryTeamIn,
   pickerTeamGallery,
+  readsMyWorkPicture,
   readsTeamPicture,
   requestGalleryOf,
   teamGalleryOwner,
@@ -105,5 +106,53 @@ describe('team galleries', () => {
     expect(await on({ level: 'edit', team: 't1', trashed: true })).toBeNull();
     expect(await on({ level: 'edit', team: null })).toBeNull();
     expect(await on(null)).toBeNull();
+  });
+
+  // media.md "A shared My Work": `user_ada`'s, with Bea added.
+  describe("someone's My Work", () => {
+    const beas = [...teams, { id: 'my_user_ada', name: 'My Work', role: 'admin' }];
+    const item: UploadItemGrantLike = { level: 'edit', team: null, owner: 'user_ada' };
+    const upload = (own: string, grant: UploadItemGrantLike, claim: typeof beas = beas) =>
+      uploadGalleryOf({ own, team: null, item: async () => grant, teams: async () => claim });
+
+    it("takes a member's upload for an item in it into the owner's gallery, which pays for it", async () => {
+      const mine = { owner: 'user_bea', team: null };
+      expect(await upload('user_bea', item)).toEqual({
+        owner: 'user_ada',
+        team: null,
+        shared: true,
+      });
+      // Its owner's own, someone with only a link, a viewer, and an item in the Trash.
+      expect(await upload('user_ada', item)).toEqual({ owner: 'user_ada', team: null });
+      expect(await upload('user_cy', item, teams)).toEqual({ ...mine, owner: 'user_cy' });
+      expect(await upload('user_bea', { ...item, level: 'view' })).toEqual(mine);
+      expect(await upload('user_bea', { ...item, trashed: true })).toEqual(mine);
+    });
+
+    it("never shows its owner's gallery to anyone it was shared with, an admin included", async () => {
+      const read = async () => beas;
+      expect(
+        await requestGalleryOf({ own: 'user_bea', team: 'my_user_ada', teams: read }),
+      ).toBeNull();
+      expect(await readsTeamPicture('user_ada', read)).toBe(false);
+      expect(await readsTeamPicture('team:my_user_ada', read)).toBe(false);
+    });
+
+    it('serves a picture just added to an item there, only through that item and only to an editor of it', async () => {
+      const reads = (
+        owner: string,
+        grant: UploadItemGrantLike | null,
+        claim: typeof beas | null = beas,
+      ) => readsMyWorkPicture(owner, claim, async () => grant);
+      expect(await reads('user_ada', item)).toBe(true);
+      expect(await reads('user_ada', null)).toBe(false);
+      expect(await reads('user_ada', { ...item, level: 'view' })).toBe(false);
+      expect(await reads('user_ada', { ...item, trashed: true })).toBe(false);
+      expect(await reads('user_ada', { ...item, owner: 'user_bea' })).toBe(false);
+      expect(await reads('user_ada', { ...item, team: 't1' })).toBe(false);
+      expect(await reads('user_cy', { ...item, owner: 'user_cy' })).toBe(false);
+      expect(await reads('user_ada', item, teams)).toBe(false);
+      expect(await reads('user_ada', item, null)).toBe(false);
+    });
   });
 });

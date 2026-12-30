@@ -9,7 +9,7 @@ describe('DEV_FREE_LIMITS', () => {
   it('keeps only known numeric limits that are whole and not negative', () => {
     expect(
       parseDevLimits(
-        '{"automationRunsPerMonth":3,"automationRules":-1,"aiCreditsPerMonth":1.5,"ownAiKey":1,"nonsense":4}',
+        '{"automationRunsPerMonth":3,"spaceMembers":-1,"aiCreditsPerMonth":1.5,"ownAiKey":1,"nonsense":4}',
       ),
     ).toEqual({ automationRunsPerMonth: 3 });
     expect(parseDevLimits('not json')).toEqual({});
@@ -20,7 +20,7 @@ describe('DEV_FREE_LIMITS', () => {
   it("lowers Free's limits in development, for the entitlement an app is given", () => {
     readDevLimits({ ENVIRONMENT: 'development', DEV_FREE_LIMITS: '{"automationRunsPerMonth":3}' });
     expect(freeLimits().automationRunsPerMonth).toBe(3);
-    expect(freeLimits().automationRules).toBe(TIER_LIMITS.free.automationRules);
+    expect(freeLimits().spaceMembers).toBe(TIER_LIMITS.free.spaceMembers);
     expect(entitlementAt('p:user_1', null, 0).limits.automationRunsPerMonth).toBe(3);
   });
 

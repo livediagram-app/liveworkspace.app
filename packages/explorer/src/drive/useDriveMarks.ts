@@ -175,6 +175,7 @@ export function useDriveMarks(
           on: true,
           byId: data ? new Map(data.marks.map((m) => [m.id, m])) : previous.byId,
           needsReconnect: conn ? conn.status === 'needs_reconnect' : previous.needsReconnect,
+          paused: conn ? conn.reason === 'plan' : previous.paused,
           status: conn?.status ?? previous.status,
           syncing: data?.syncing ?? conn?.syncing ?? previous.syncing,
           nextPassAt: data ? (data.nextPassAt ?? null) : previous.nextPassAt,

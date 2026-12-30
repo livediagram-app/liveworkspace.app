@@ -4,7 +4,6 @@ import {
   isPayerScope,
   organisationIdOf,
   organisationScope,
-  paidTierOf,
   parseOwnerScope,
   parsePayerScope,
   personScope,
@@ -45,15 +44,6 @@ describe('an owner', () => {
     }
     expect(isOwnerScope('t:team_1')).toBe(true);
   });
-
-  it('pays for Pro for Teams as a team, and Pro as anyone else', () => {
-    expect(paidTierOf('t:team_1')).toBe('team');
-    expect(paidTierOf('p:user_ada')).toBe('pro');
-    expect(paidTierOf({ kind: 'team', id: 'team_1' })).toBe('team');
-    expect(paidTierOf({ kind: 'person', id: 'user_ada' })).toBe('pro');
-    for (const value of ['', 't:', 'team_1', null, undefined])
-      expect(paidTierOf(value)).toBe('pro');
-  });
 });
 
 describe('an organisation, which pays for its teams (Work Tracker 1540)', () => {
@@ -65,9 +55,5 @@ describe('an organisation, which pays for its teams (Work Tracker 1540)', () => 
     expect(parsePayerScope('o:org_1')).toEqual({ kind: 'organisation', id: 'org_1' });
     expect(parsePayerScope('t:team_1')).toEqual({ kind: 'team', id: 'team_1' });
     for (const value of ['o:', 'o:a b', 'org_1', null]) expect(isPayerScope(value)).toBe(false);
-  });
-
-  it('pays Pro for Teams', () => {
-    expect(paidTierOf('o:org_1')).toBe('team');
   });
 });

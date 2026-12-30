@@ -19,6 +19,7 @@ import {
 import { sendEmail } from '../email.ts';
 import type { Env } from '../env.ts';
 import { readOwnProfile } from '../profiles.ts';
+import { NOT_MY_WORK } from '../teams/my-work.ts';
 import { readSettings } from '../settings.ts';
 import { exportEmail } from './email.ts';
 import { checkLink, linkUrl } from './link.ts';
@@ -39,6 +40,7 @@ async function adminTeams(db: D1Database, userId: string): Promise<AdminTeam[]> 
     .prepare(
       `SELECT t.id, t.name FROM team_member m JOIN team t ON t.id = m.teamId
        WHERE m.userId = ? AND m.status = 'joined' AND m.role = 'admin' AND t.deletedAt IS NULL
+         AND ${NOT_MY_WORK('t')}
        ORDER BY t.name, t.id LIMIT ?`,
     )
     .bind(userId, EXPORT_STATUS_KEYS_MAX - 1)
@@ -50,7 +52,8 @@ async function adminOf(db: D1Database, userId: string, teamId: string): Promise<
   return db
     .prepare(
       `SELECT t.id, t.name FROM team_member m JOIN team t ON t.id = m.teamId
-       WHERE m.teamId = ? AND m.userId = ? AND m.status = 'joined' AND m.role = 'admin' AND t.deletedAt IS NULL`,
+       WHERE m.teamId = ? AND m.userId = ? AND m.status = 'joined' AND m.role = 'admin' AND t.deletedAt IS NULL
+         AND ${NOT_MY_WORK('t')}`,
     )
     .bind(teamId, userId)
     .first<AdminTeam>();

@@ -238,7 +238,7 @@ function sourceOf(section: SiteSection, input: unknown): SectionSource {
         diagram:
           'A diagram source is { itemId, name, tabs: [1 to 12 tab ids], show: full|framed|split|gallery|zoom|tabs }.',
         cards:
-          'A cards source is { itemId, name, board?, column?, type?, hideDone?, sort: board|title|date|newest|changed, count (0 to 100), slots?, show: grid|list|menu|table|board|checklist|agenda }.',
+          'A cards source is { itemId, name, board?, column?, type?, hideDone?, sort: board|title|date|newest|changed, count (0 to 100), slots?: { title|subtitle|price|badge|picture|date|body|link: a field id, or "" for none }, show: grid|list|menu|table|board|checklist|agenda }. For a sheet’s rows give sheet, with groupBy?, where? and is?, sortBy? and reverse? (column ids) in place of board, column, type, hideDone and sort.',
         deck: 'A deck source is { itemId, name, slide?, show: slideshow|filmstrip|grid|featured|stack|split }.',
         infographic:
           'An infographic source is { itemId, name, show: full|framed|split|scroll|gallery|lightbox }.',

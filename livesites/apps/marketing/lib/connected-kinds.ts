@@ -68,7 +68,7 @@ export const CONNECTED_KINDS: readonly ConnectedKind[] = [
     id: 'cards',
     name: 'Cards',
     app: 'liveplanner',
-    line: 'A plan’s cards as a menu with prices, a roadmap, a timetable or a team page.',
+    line: 'A plan’s cards or a sheet’s rows as a menu with prices, a team page or an events list.',
     shows: ['Grid', 'Menu', 'Board'],
   },
   {

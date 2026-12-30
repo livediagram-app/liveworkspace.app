@@ -1,58 +1,51 @@
 'use client';
 
 import { useId, useState } from 'react';
-import type { MeResponse, SubscriptionSummary } from '@liveworkspace/subscription';
-import { useSubscription } from '@liveworkspace/subscription-ui';
+import type { OwnerScope } from '@liveworkspace/subscription';
+import { spacesOf, useSubscription, type Space } from '@liveworkspace/subscription-ui';
 import { UsageList, usageScopeLine } from '@liveworkspace/subscription-ui/usage-list';
 import { Select } from '@liveworkspace/ui';
 import { SETTINGS_CARD_SLOT } from '../../SettingsGroup';
 import { CellFallback, CellSkeleton } from './states';
 
-/** The selector's value for the personal library: no team id is empty. */
-const PERSONAL = '';
-
 /**
  * Your Usage (subscription.md "Settings, Subscription"): the shared usage list (UsageList) over the person's own
- * subscription, each group in the Settings card's slot. In a team, Show Usage For picks whose: the personal library
- * (the first, and where it opens) or one of their teams, whose usage everyone in it may see.
+ * spaces, each group in the Settings card's slot. In more than one space, Show Usage For picks whose: My Work (the
+ * first, and where it opens) or another, whose usage everyone in it may see.
  */
 export function SubscriptionUsageCell() {
   const load = useSubscription();
-  const [picked, setPicked] = useState(PERSONAL);
+  const [picked, setPicked] = useState<OwnerScope | null>(null);
   if (load.status !== 'ready')
     return <CellFallback load={load} skeleton={<CellSkeleton rows={5} />} />;
-  const { me } = load;
-  // A team the person has since left reads as the personal library again.
-  const team = me.teams.find((candidate) => candidate.teamId === picked) ?? null;
-  const summary: SubscriptionSummary = team ?? me.personal;
+  const spaces = spacesOf(load.me);
+  // A space the person has since left reads as My Work again.
+  const space = spaces.find((candidate) => candidate.owner === picked) ?? spaces[0]!;
   return (
     <UsageList
-      summary={summary}
+      summary={space.summary}
       sectionClassName={SETTINGS_CARD_SLOT}
       before={
-        me.teams.length > 0 ? (
-          <UsageFor me={me} value={team?.teamId ?? PERSONAL} onChange={setPicked} />
-        ) : null
+        spaces.length > 1 ? <UsageFor spaces={spaces} space={space} onChange={setPicked} /> : null
       }
     />
   );
 }
 
 function UsageFor({
-  me,
-  value,
+  spaces,
+  space,
   onChange,
 }: {
-  me: MeResponse;
-  value: string;
-  onChange: (teamId: string) => void;
+  spaces: readonly Space[];
+  space: Space;
+  onChange: (owner: OwnerScope) => void;
 }) {
   const fieldId = useId();
   const lineId = useId();
-  const team = me.teams.find((candidate) => candidate.teamId === value) ?? null;
   return (
     <div
-      data-usage-for={team ? team.teamId : 'personal'}
+      data-usage-for={space.teamId ?? 'mine'}
       className={`flex flex-col gap-1.5 px-4 py-3 ${SETTINGS_CARD_SLOT}`}
     >
       <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5">
@@ -64,14 +57,13 @@ function UsageFor({
         </label>
         <Select
           id={fieldId}
-          value={value}
+          value={space.owner}
           aria-describedby={lineId}
-          onChange={(event) => onChange(event.target.value)}
+          onChange={(event) => onChange(event.target.value as OwnerScope)}
           className="min-w-0 flex-[1_1_12rem] sm:max-w-72"
         >
-          <option value={PERSONAL}>Personal Library</option>
-          {me.teams.map((candidate) => (
-            <option key={candidate.teamId} value={candidate.teamId}>
+          {spaces.map((candidate) => (
+            <option key={candidate.owner} value={candidate.owner}>
               {candidate.name}
             </option>
           ))}
@@ -82,7 +74,7 @@ function UsageFor({
         aria-live="polite"
         className="m-0 text-xs leading-normal text-slate-500 dark:text-slate-400"
       >
-        {usageScopeLine(team, team ? `${team.name}’s` : undefined)}
+        {usageScopeLine(space.summary, `${space.name}’s`)}
       </p>
     </div>
   );

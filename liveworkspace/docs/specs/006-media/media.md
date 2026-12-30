@@ -94,6 +94,11 @@ member deleting answers `403 { error: "admin_only" }`. A guest has no teams.
   every member sees it. Any other upload goes to the uploader's own gallery, as before, and so does an upload a
   caller sends with `?team=` for a team they are not in (refused, 404). An explicit `?team=<id>` (the Explorer's team
   Gallery) uploads to that team's. The editor names the item on every upload (`?d=`), whether Pro is on or off.
+- **A shared My Work.** An upload for an item in someone else's My Work ([accounts.md](../003-accounts/accounts.md#sharing-my-work)),
+  by a person in it who may add to the item, goes to its owner's gallery and counts against its Image Storage, 5 GB for
+  each of its members on Pro. The gallery itself stays the owner's alone: `?team=my_…` answers `404`, and the uploader
+  reads such a picture only through the item. liveplanner keeps its uploads in their uploader's gallery, there as in a
+  team. Nobody's Library is shared with their My Work.
 - **Pictures from before team galleries move once** (owner, 2026-12-01: a team document's pictures sat in its
   uploader's My Work). The service's daily run looks at every picture a person uploaded before the move first ran, a
   page at a time, until it has seen each once (`team_gallery_backfill` keeps its place and when it finished). A
@@ -301,10 +306,10 @@ With `PRO_ENABLED` off (the default) everything above is as written: 10 MB a fil
 `[vars]`. With it on ([subscription.md](../019-subscription/subscription.md) "Tiers and limits") two limits come from
 a tier instead, and the service works both out itself, from entitlements it reads with its own key:
 
-| Limit         | Free   | Pro   | Pro for Teams | In place of                                           |
-| ------------- | ------ | ----- | ------------- | ----------------------------------------------------- |
-| Largest Image | 25 MB  | 25 MB | 25 MB         | The 10 MB cap (a PDF follows the same limit)          |
-| Image Storage | 500 MB | 25 GB | 25 GB a seat  | `IMAGE_MAX_BYTES_PER_OWNER`; no count cap on any tier |
+| Limit         | Free   | Pro           | In place of                                           |
+| ------------- | ------ | ------------- | ----------------------------------------------------- |
+| Largest Image | 25 MB  | 25 MB         | The 10 MB cap (a PDF follows the same limit)          |
+| Image Storage | 500 MB | 5 GB a member | `IMAGE_MAX_BYTES_PER_OWNER`; no count cap on any tier |
 
 **Who pays.** A picture lives in its uploader's gallery, so storage is counted against the uploader, as it always
 was, and the two limits follow two rules:
@@ -329,7 +334,7 @@ was, and the two limits follow two rules:
   app's api, which works out the same limit the same way (`imageAllowance` in `@liveworkspace/media`). An app's api
   with Pro on does not buffer an upload before that check, and then reads no more than the limit.
 - Only bytes are capped, never a count of images. Pictures already over a new limit stay: nothing is deleted because a
-  tier or a team's seats changed, and the gallery takes no more until it is under. A team's gallery keeps 25 GB for
+  tier or a team's seats changed, and the gallery takes no more until it is under. A team's gallery keeps 5 GB for
   each of its seats (owner, 2026-12-06; 50 GB from 2026-12-01), from the seats its entitlement answers.
 - **What Subscription shows.** The service reports nothing. The subscription service asks it, when a person reads
   their usage: `POST /app/usage/owners` with `{ owners }` (up to 60 owner scopes), `X-Media-App: subscription` and
@@ -349,7 +354,7 @@ The refusals say what the limit is, for the editor to word:
 `GET /app/images?owner=` also answers `storage: { used, limit, maxImageBytes, owner }` with Pro on (the uploader's own
 tier: a gallery is one person's), which each app's `GET /api/images` passes on, and the image library draws as its
 storage meter: Storage and "312 MB of 500 MB", then "Each image up to 5 MB. Your images in every app count here.", and
-on Free a ProNote, "Free keeps 500 MB, each image up to 5 MB. Pro keeps 25 GB, up to 25 MB each." with See Pro
+on Free a ProNote, "Free keeps 500 MB, each image up to 5 MB. Pro keeps 5 GB a member, up to 25 MB each." with See Pro
 (owner, 2026-11-22). With Pro off there is no `storage`.
 
 **What still uses the 10 MB cap.** An email's pictures and PDFs (liveplanner's Email to Board), a picture fetched by
@@ -359,7 +364,7 @@ person's limit is.
 
 **In the editors.** The server's refusal is drawn by one shared notice (`ImageLimitNotice`,
 `@liveworkspace/subscription-ui`): "This Image Is Over 25 MB" over "Free takes images up to 25 MB." with **Choose
-Another** and no offer (every tier takes the same), and "Image Storage Is Full" over "Your images are all safe. Delete some to upload more, or get 25 GB with Pro." with **Upgrade to Pro**
+Another** and no offer (every tier takes the same), and "Image Storage Is Full" over "Your images are all safe. Delete some to upload more, or get 5 GB a member with Pro." with **Upgrade to Pro**
 and **Manage Images**. The offer is only for someone who may upgrade the owner named; anyone else reads the limit and
 nothing more. With Pro off the editors' messages are as they were.
 

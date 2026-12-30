@@ -15,7 +15,6 @@ import { SLOTS, intro, link, section as sectionNode, stack } from './section-kit
 import { extractContent, type ItemContent, type SectionContent } from './section-content';
 import { sectionVariant } from './section-library';
 import {
-  resolveSlots,
   type CardSlot,
   type ConnectedCard,
   type ConnectedContent,
@@ -201,13 +200,13 @@ function cardsSection(
   content: Extract<ConnectedContent, { kind: 'cards' }>,
 ) {
   const { show, count } = section.source;
-  const slots = resolveSlots(content.fields, section.source.slots);
+  const { slots } = content;
   const kinds = new Map(content.fields.map((f) => [f.id, f] as const));
   const value = (c: ConnectedCard, slot: CardSlot): string => {
     const id = slots[slot];
     const v = id ? c.values[id] : undefined;
     if (v === undefined) return '';
-    const f = kinds.get(id);
+    const f = kinds.get(id ?? '');
     if (f?.kind === 'date' || f?.kind === 'datetime') {
       const ms = typeof v === 'string' ? Date.parse(`${v.slice(0, 10)}T00:00:00Z`) : Number.NaN;
       return Number.isFinite(ms) ? siteDate(ms) : '';

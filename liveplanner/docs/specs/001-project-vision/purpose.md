@@ -83,8 +83,8 @@ never arrives.
   not the goal.
 - **Not a desktop app.** The web, with collaboration, is the product. Offline Mode is a per-project choice, not
   the default posture ([Offline Mode](../006-project/offline-mode.md)).
-- **One paid feature.** Pro, where it is on, adds public roadmaps (owner, 2026-12-06) and otherwise only raises
-  limits ([Business model + licence](../002-project-scope/business-model-and-licence.md)).
+- **Few paid features.** Pro, where it is on, adds public roadmaps (owner, 2026-12-06), calendar feeds and the platform's
+  Google Drive sync, and otherwise only raises limits ([Business model + licence](../002-project-scope/business-model-and-licence.md)).
 - **Not a closed codebase.** The code is MIT licensed and its repository (the liveworkspace monorepo) is public; the product is free to use.
 
 ## Boundaries set by other specs

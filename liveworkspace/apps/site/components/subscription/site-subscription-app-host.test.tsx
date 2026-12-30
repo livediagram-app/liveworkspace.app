@@ -8,11 +8,10 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { useSubscription } from '@liveworkspace/subscription-ui/provider';
 import {
   GARDEN,
-  ME,
   meResponse,
   serviceFetch,
   setProForTests,
-  summary,
+  personal,
   team,
 } from '@liveworkspace/subscription-ui/testing';
 import { SiteSubscription } from './SiteSubscription';
@@ -31,8 +30,8 @@ let calls: ReturnType<typeof serviceFetch>['calls'] = [];
 beforeEach(() => {
   const service = serviceFetch({
     me: meResponse({
-      personal: summary(ME, 'pro'),
-      teams: [team(GARDEN, 'Garden', 'admin', 'team')],
+      personal: personal('pro'),
+      teams: [team(GARDEN, 'Garden', 'admin', 'pro')],
     }),
   });
   calls = service.calls;
@@ -65,7 +64,7 @@ describe('SiteSubscription on an app’s address', () => {
         <Tiers />
       </SiteSubscription>,
     );
-    expect(await screen.findByText('pro, Garden team')).toBeTruthy();
+    expect(await screen.findByText('pro, Garden pro')).toBeTruthy();
     expect(urls.length).toBeGreaterThan(0);
     expect(
       urls.every((u) => u.startsWith('https://staging.liveworkspace.app/api/subscription/')),

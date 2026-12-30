@@ -49,7 +49,8 @@ export async function lookupItems(
     else if (row.team_id && (await inTeamNow(env, person, row.team_id))) {
       known.set(row.id, { level: 'edit', tabId: null, via: 'team', code: null });
     }
-    // Anyone else's through a live link, never in the Trash.
+    // Anyone else's through a live link, never in the Trash. (Someone added to a My Work a moment ago finds its items
+    // here once their token is minted again: a lookup never asks accounts about every owner it meets.)
     else if (row.trashed_at === null) viaLink.push(row);
   }
   if (viaLink.length > 0) {

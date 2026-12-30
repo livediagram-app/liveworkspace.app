@@ -600,7 +600,7 @@ describe('declining in the Inbox', () => {
     fireEvent.click(
       within(section).getByRole('button', { name: 'Decline: Cy asks to join Design in Northwind' }),
     );
-    expect(await screen.findByText(/A team can have up to 200 members/)).toBeTruthy();
+    expect(await screen.findByText(/A free space holds up to 5 people/)).toBeTruthy();
     fireEvent.click(
       within(section).getByRole('button', { name: 'Decline: Cy asks to join Design in Northwind' }),
     );

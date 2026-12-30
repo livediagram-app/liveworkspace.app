@@ -129,7 +129,7 @@ export function skipReason(r: ImportRowOutcome, organisation: string): string {
     case 'email_domain_restricted':
       return `${r.domain || 'That domain'} is outside ${organisation}’s domains`;
     case 'team_full':
-      return `${team} is full: a team holds 200 people and invitations`;
+      return `${team} is full: a free space holds 5 people, invitations included`;
     case 'organisation_team_limit':
       return `${organisation} has 200 teams, the most it can`;
     case 'team_failed':

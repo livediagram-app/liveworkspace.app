@@ -32,6 +32,8 @@ const connection = (over: Partial<DriveConnected> = {}): DriveConnected => ({
   items: 12,
   notices: [],
   pendingSwitchUntil: null,
+  included: true,
+  reason: null,
   ...over,
 });
 const connected = (over: Partial<DriveConnected> = {}): DriveRowConnection => ({
@@ -42,6 +44,23 @@ const status = (row: DriveRowConnection, connect: Partial<DriveConnectState> = {
   driveSyncCopy(row, { ...IDLE, ...connect }, NOW);
 
 describe('Cloud Sync row: the status', () => {
+  // drive.md "Cloud Sync on Free".
+  it('says Paused on Free, whatever else it would say, and stops reading', () => {
+    const paused = connected({
+      included: false,
+      reason: 'plan',
+      lastSyncedAt: null,
+      syncing: true,
+    });
+    expect(status(paused)).toEqual({
+      phase: 'paused',
+      status: { text: 'Paused', warn: true },
+      problem: null,
+    });
+    expect(driveStatusOptions(paused, 'paused')).toHaveLength(1);
+    expect(driveRowBusy(paused, IDLE)).toBe(false);
+  });
+
   it('says Checking…, Not connected and Connecting… before a connection', () => {
     expect(status({ kind: 'checking' }).status.text).toBe('Checking…');
     expect(status({ kind: 'not_connected' }).status.text).toBe('Not connected');

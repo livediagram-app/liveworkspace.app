@@ -5,6 +5,7 @@
 import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { EmailIntakesResponse } from '@liveplanner/api-schema';
+import { ASK_ADMIN_SENTENCE } from '@liveworkspace/subscription-ui';
 import { setProForTests } from '@liveworkspace/subscription-ui/testing';
 import { workbench } from '@liveworkspace/workbench/bindings';
 import { ownerOf, proOnForTests, proService, withPro, type Who } from '@/test/pro';
@@ -129,7 +130,7 @@ describe('Email to Board’s month', () => {
     await waitFor(() =>
       expect(within(notice).getByRole('button', { name: 'Ask an Admin' })).toBeTruthy(),
     );
-    expect(notice.textContent).toContain('A team admin can move this team to Pro for Teams.');
+    expect(notice.textContent).toContain(ASK_ADMIN_SENTENCE);
     expect(within(notice).queryByRole('button', { name: /Upgrade/ })).toBeNull();
   });
 

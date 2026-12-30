@@ -58,8 +58,8 @@ export function useOpenSpace(space: TrashSpace): (() => void) | null {
   return () => navigate(filesViewOf(space));
 }
 
-/** Goes to one of a space's own tabs (its Dashboard, Files, Assets, Trash, My Work's Usage); false for a tab it doesn't
- *  own (a team's others, its Usage among them). */
+/** Goes to one of a space's own tabs (its Dashboard, Files, Assets, Trash, My Work's People and Usage); false for a tab it doesn't
+ *  own (a team's others). */
 export function useSpaceTabNav(space: TrashSpace): (tab: SpaceTab) => boolean {
   const { navigate } = useExplorer();
   const kinds = useAssetKinds(space);
@@ -71,7 +71,7 @@ export function useSpaceTabNav(space: TrashSpace): (tab: SpaceTab) => boolean {
     else if (tab === 'assets') {
       const to = assetsViewOf(kinds, teamOfSpace(space));
       if (to) navigate(to);
-    } else if (tab === 'usage' && isMyWork(space)) navigate({ kind: 'usage' });
+    } else if ((tab === 'usage' || tab === 'people') && isMyWork(space)) navigate({ kind: tab });
     else return false;
     return true;
   };

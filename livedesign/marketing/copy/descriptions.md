@@ -60,7 +60,7 @@ For Product Hunt, app store short descriptions, README intros.
 > build a part to 3D print and export it for your slicer.
 > Start from a template and export your pages as PDF, PNG or SVG.
 >
-> It is MIT-licensed and free to use, with every feature on the free plan. [122 words]
+> It is MIT-licensed and free to use, with almost every feature on the free plan. [123 words]
 
 ---
 
@@ -92,8 +92,8 @@ For longer listing bodies and "about this project" sections.
 > Editor, Participant or Viewer and revoke them whenever you like, and keep everything in tabs
 > and nested folders.
 >
-> livedesign is MIT-licensed, free to use, with every
-> feature on the free plan. [258 words]
+> livedesign is MIT-licensed, free to use, with almost every
+> feature on the free plan. [259 words]
 
 ---
 
@@ -148,8 +148,8 @@ detailed GitHub / Product Hunt write-up.
 > #### Free, open, and yours
 >
 > livedesign is MIT-licensed and publicly viewable. The hosted version at
-> livedesign.app is free to use, with every feature on the free plan and
+> livedesign.app is free to use, with almost every feature on the free plan and
 > no trial. The open-source core never calls home and never gates features behind
 > a license check.
 >
-> Open a link, design together, show it. That is the whole pitch. [443 words]
+> Open a link, design together, show it. That is the whole pitch. [444 words]

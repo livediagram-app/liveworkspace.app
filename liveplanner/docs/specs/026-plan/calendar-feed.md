@@ -35,7 +35,7 @@ With [Pro on](../../../../liveworkspace/docs/specs/019-subscription/subscription
   account.
 - **Share roles** ([share-roles.md](../013-workspace/share-roles.md)): the feed reads, so any level the owner or a
   team member holds may have one; it never writes, so no role gains anything through it.
-- **With Pro on, only on Pro**: the plan's owner must have Pro (Pro for Teams for a team's plan), and for the My Work
+- **With Pro on, only on Pro**: the plan's owner must have Pro (the team, for a team's plan), and for the My Work
   feed the person must ("Tiers").
 
 ## The feed link
@@ -249,7 +249,7 @@ reset (Plan·Changed·MyWorkCalendarFeedLink), copied (Plan·Copied·MyWorkCalen
 With Pro off nothing here applies: everyone who may have a feed has one. With
 [Pro on](../../../../liveworkspace/docs/specs/019-subscription/subscription.md) calendar feeds are **Pro's** (owner,
 2026-12-10, Work Tracker 1666: "Subscribe to Calendar should be a Pro Tier option, not available for free accounts"),
-the subscription's `calendarFeeds`, a yes or no: Free has none, Pro and Pro for Teams have them. It follows Publish to
+the subscription's `calendarFeeds`, a yes or no: Free has none, Pro has them. It follows Publish to
 the Web ([public-roadmap.md](public-roadmap.md) "Tiers"):
 
 - **Whose tier**: a plan's feed follows the **plan's owner** (019 "Who pays for an item"): the person for a plan in
@@ -283,9 +283,7 @@ Only with Pro on, and only while the api says the owner's tier has no calendar f
 above the dialog's state, as Publish to the Web's notice:
 
 - **Off**: "Subscribe to Calendar comes with Pro." The owner (or an admin of the owning team) also reads "Pro keeps
-  this plan's dates in your calendar." ("your cards" on My Work; "Pro for Teams" for a team's plan) with **Upgrade
-  to Pro** (**Upgrade Team** for a team); another member of the team reads "A team admin can move this team to Pro
-  for Teams." with **Ask an Admin**; anyone else reads the sentence alone. Make Calendar Link stays on: the tier may
+  this plan's dates in your calendar." ("your cards" on My Work) with **Upgrade to Pro**; another member of the team reads "An admin can move this space to Pro." with **Ask an Admin**; anyone else reads the sentence alone. Make Calendar Link stays on: the tier may
   be from before an upgrade, so a press asks the api, which answers 403 `calendar_feed_needs_pro` while it still
   holds, and the dialog stays as it was with the panel.
 - **On** (a feed made earlier, now paused): "Your calendar link is paused. Made <date>." in place of "is on", and the
@@ -298,7 +296,7 @@ above the dialog's state, as Publish to the Web's notice:
 ### Help and the comparison
 
 The comparison (the pricing page, the upgrade dialog, Settings' Your Usage) carries **Subscribe to Calendar** in
-Publishing, liveplanner's logo, "Not included" on Free and "Included" on Pro and Pro for Teams. The help article says it
+Publishing, liveplanner's logo, "Not included" on Free and "Included" on Pro. The help article says it
 is Pro's. Neither the MCP server nor the CLI makes feeds (the routes take no API token), so they say nothing of it.
 
 ## Parts

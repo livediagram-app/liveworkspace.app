@@ -49,7 +49,7 @@ const productRows = (): Row[] => [
         {
           href: '/pricing',
           label: 'Pricing',
-          hint: 'Free, Pro and Pro for Teams',
+          hint: 'Free and Pro, by the space',
           icon: lucideGlyph(lucideTag, 16),
         },
       ]

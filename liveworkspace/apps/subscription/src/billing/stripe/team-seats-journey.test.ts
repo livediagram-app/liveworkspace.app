@@ -1,6 +1,6 @@
 // @vitest-environment node
-// Pro for Teams seats over a team's life (subscription.md "Tiers and limits", "Stripe"): a team subscribes at the
-// minimum of 3 seats, then its joined members grow to 4, 5 and 6 and later shrink. Every request this Worker sends
+// Seats over a space's life (subscription.md "Tiers and limits", "Stripe"): a space subscribes with its 3 members,
+// which grow to 4, 5 and 6 and later shrink to 2, then 1. Every request this Worker sends
 // to Stripe is recorded, so the test shows exactly what Stripe is asked to bill, and when.
 import { limitsFor } from '@liveworkspace/subscription';
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -63,8 +63,8 @@ const leave = (userId: string) => {
   accounts.state.teams.team_1 = accounts.state.teams.team_1!.filter((p) => p.userId !== userId);
 };
 
-describe('Pro for Teams seats, from 3 to 6 and back', () => {
-  it('bills the joined members, never fewer than 3, each change prorated on the next invoice', async () => {
+describe('the seats of a space, from 3 to 6 and down to 1', () => {
+  it('bills the joined members, with no minimum, each change prorated on the next invoice', async () => {
     // Subscribed on 1 November with its 3 members: 3 seats at Stripe.
     await subscribe(db.env, 't:team_1', START, {
       provider: 'stripe',
@@ -84,8 +84,8 @@ describe('Pro for Teams seats, from 3 to 6 and back', () => {
     expect(await sweepAt(START + HOUR)).toEqual(['4']);
     expect(await seats()).toBe(4);
     // The pooled limits follow the seats: 4 x the per-member figure.
-    expect(limitsFor('team', 4).aiCreditsPerMonth).toBe(4 * 500);
-    expect(limitsFor('team', 4).callMinutesPerMonth).toBe(4 * 2500);
+    expect(limitsFor('pro', 4).aiCreditsPerMonth).toBe(4 * 300);
+    expect(limitsFor('pro', 4).callMinutesPerMonth).toBe(4 * 2000);
 
     // A 5th joins, and someone is invited but has not joined: only the joined count.
     join('user_eve');
@@ -103,9 +103,14 @@ describe('Pro for Teams seats, from 3 to 6 and back', () => {
     // No change since: Stripe is not asked anything.
     expect(await sweepAt(START + 4 * DAY + 4 * HOUR)).toEqual([]);
 
-    // Four leave, leaving 2: seats go down to the minimum of 3, never 2, prorated as a credit.
+    // Four leave, leaving 2: seats go down to 2, prorated as a credit.
     for (const id of ['user_cy', 'user_dee', 'user_eve', 'user_fox']) leave(id);
-    expect(await sweepAt(START + 5 * DAY + 5 * HOUR)).toEqual(['3']);
-    expect(await seats()).toBe(3);
+    expect(await sweepAt(START + 5 * DAY + 5 * HOUR)).toEqual(['2']);
+    expect(await seats()).toBe(2);
+
+    // Another leaves: the one member left is charged for one.
+    leave('user_bea');
+    expect(await sweepAt(START + 6 * DAY + 6 * HOUR)).toEqual(['1']);
+    expect(await seats()).toBe(1);
   });
 });

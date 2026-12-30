@@ -13,8 +13,12 @@ export function MyWorkUsage() {
   const usage = useOwnUsage();
   if (usage === 'loading') return <SkeletonRows count={5} />;
   if (!usage) return null;
-  // The personal library's line, so the figures never read as a team's.
   return (
-    <UsageCard summary={usage} line={usageScopeLine(null)} space="personal" upgrade="upgrade" />
+    <UsageCard
+      summary={usage}
+      line={usageScopeLine(usage, 'My Work’s')}
+      space="personal"
+      upgrade="upgrade"
+    />
   );
 }

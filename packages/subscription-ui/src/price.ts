@@ -1,32 +1,27 @@
-// How a price reads beside its amount (subscription.md "Price"): monthly only, and Pro for Teams by the member from
-// its smallest team. The amounts come from the service, formatted for the browser's locale by the contract.
+// How a price reads beside its amount (subscription.md "Price"): by the member, monthly only, with no minimum. The amounts come from the service, formatted for the browser's locale by the contract.
 import {
   formatPrice,
   seatsFor,
-  TEAM_SEATS_MIN,
-  type PaidTier,
   type PriceList,
   type SubscriptionSummary,
 } from '@liveworkspace/subscription';
 
-/** "a month" for Pro; "a member a month, 3 or more" for Pro for Teams. */
-export function pricePeriod(tier: PaidTier): string {
-  return tier === 'team' ? `a member a month, ${TEAM_SEATS_MIN} or more` : 'a month';
+/** What a price is for. */
+export const PRICE_PERIOD = 'a member a month';
+
+/** Pro for one member, in the visitor's currency: "£6". */
+export function memberPrice(prices: PriceList, locale?: string): string {
+  return formatPrice(prices.pro, prices.currency, locale);
 }
 
-/** A paid tier's amount in the visitor's currency: "£8". */
-export function tierPrice(prices: PriceList, tier: PaidTier, locale?: string): string {
-  return formatPrice(prices[tier], prices.currency, locale);
+/** "£6 a member a month". */
+export function memberPriceLine(prices: PriceList, locale?: string): string {
+  return `${memberPrice(prices, locale)} ${PRICE_PERIOD}`;
 }
 
-/** "£8 a month", "£6 a member a month, 3 or more". */
-export function tierPriceLine(prices: PriceList, tier: PaidTier, locale?: string): string {
-  return `${tierPrice(prices, tier, locale)} ${pricePeriod(tier)}`;
-}
-
-/** What a team of `members` pays a month in all: its seats (never fewer than the minimum) times the member price. */
-export function teamTotal(prices: PriceList, members: number, locale?: string): string {
-  return formatPrice(prices.team * seatsFor(members), prices.currency, locale);
+/** What a space of `members` pays a month in all. */
+export function membersTotal(prices: PriceList, members: number, locale?: string): string {
+  return formatPrice(prices.pro * seatsFor(members), prices.currency, locale);
 }
 
 /** A day as the reader's locale writes it in full: "27 November 2026". */
@@ -43,7 +38,7 @@ export function formatShortDay(ms: number, locale?: string): string {
   );
 }
 
-/** What a subscription costs a month in all, in its own currency: "£8 a month". Null on Free. */
+/** What a subscription costs a month in all, in its own currency: "£6 a month". Null on Free. */
 export function monthlyCost(summary: SubscriptionSummary, locale?: string): string | null {
   if (summary.amount === null || summary.currency === null) return null;
   return `${formatPrice(summary.amount, summary.currency, locale)} a month`;
@@ -61,15 +56,15 @@ export function standing(summary: SubscriptionSummary, locale?: string): string 
 }
 
 /**
- * A subscribed team whose joined members no longer match the seats it pays for (subscription.md "Billing": seats
+ * A subscribed space whose joined members no longer match the seats it pays for (subscription.md "Billing": seats
  * follow members at the hourly sweep, which leaves time to undo a wrong invite): "5 members now, seats update within
  * the hour". Null on Free, and when the seats already match.
  */
-export function seatsCatchingUp(team: {
+export function seatsCatchingUp(space: {
   tier: string;
   members: number;
   seats: number;
 }): string | null {
-  if (team.tier === 'free' || seatsFor(team.members) === team.seats) return null;
-  return `${team.members} ${team.members === 1 ? 'member' : 'members'} now, seats update within the hour`;
+  if (space.tier === 'free' || seatsFor(space.members) === space.seats) return null;
+  return `${space.members} ${space.members === 1 ? 'member' : 'members'} now, seats update within the hour`;
 }

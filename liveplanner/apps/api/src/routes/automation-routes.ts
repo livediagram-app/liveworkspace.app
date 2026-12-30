@@ -62,16 +62,7 @@ import { githubConfig } from '../github/github-config';
 import { readConnection } from '../plan-room/github/github-store';
 import { gateEdit, missingProject, readBody, requireOwner, type PlanRouteContext } from './context';
 import { tierOn, type PlanTier } from '../plan-room/tier/plan-tier';
-import { tierRefusal } from '../plan-room/tier/tier-refusal';
-import {
-  listTier,
-  recountRules,
-  itemRulesFull,
-  rulesAtLimit,
-  rulesOverLimit,
-  runsUsedBody,
-  type RulesFull,
-} from './automation-tier';
+import { itemRulesFull, itemRulesOver, listTier, runsUsedBody } from './automation-tier';
 
 // `ai`: the caller is an API token (an agent), whose stamps and Run Rule say so. `tier`: the plan's owner's limits,
 // current for this request, with Pro on; null with it off (spec "Tiers").
@@ -93,19 +84,8 @@ const refuse = (
 
 const notFoundRule = () => refuse(404, 'automation_not_found');
 
-// No rule may be added: with Pro on, the owner's total names their tier's limit (and a guest's plan says it is one);
-// the plan's own fixed 50 names none.
-const rulesFull = (g: Gated, full: RulesFull) =>
-  refuse(
-    409,
-    'automation_rules_full',
-    full.owner || g.tier?.guest ? tierRefusal(g.tier, 'automationRules', full.used, full.max) : {},
-  );
-
-// The plan's rule count told again where it moved past the one just told (another add landed meanwhile).
-const recounted = (g: Gated, told: number) => {
-  if (g.hook.store.count() !== told) recountRules(g.tier, g.projectId, g.hook.store);
-};
+// The plan holds its own fixed 50 rules, the same on every tier: no tier is named and nothing is offered.
+const rulesFull = () => refuse(409, 'automation_rules_full');
 
 // Who may come through (spec "Who may do what"): a signed-in person, or an API token of one (its account verified),
 // never a workbench session, a guest or a link visitor with no account.
@@ -332,27 +312,12 @@ function snapshotRefusal(
 async function create(ctx: PlanRouteContext, g: Gated): Promise<Response> {
   const body = await bodyOf(ctx, g.projectId);
   if (body instanceof Response) return body;
-  const clash = () => {
-    const rules = g.hook.store.list();
-    const snapped = snapshotRefusal(g, body, rules);
-    if (snapped) return snapped;
-    return ruleNameTaken(body.name, rules)
-      ? refuse(409, 'automation_name_taken', { path: 'name' })
-      : null;
-  };
-  const refused = clash();
-  if (refused) return refused;
-  // With Pro on the owner's total is asked (and the new count recorded when it is taken).
-  const held = g.hook.store.count();
-  const full = await rulesAtLimit(g.hook.store, g.tier, held, g.projectId);
-  if (full) return rulesFull(g, full);
-  // Checked again on the rules as they are after the ask: another add may have landed.
-  const filled = itemRulesFull(g.hook.store);
-  const taken = filled ? rulesFull(g, filled) : clash();
-  if (taken) {
-    recounted(g, held + 1);
-    return taken;
-  }
+  const rules = g.hook.store.list();
+  const snapped = snapshotRefusal(g, body, rules);
+  if (snapped) return snapped;
+  if (ruleNameTaken(body.name, rules))
+    return refuse(409, 'automation_name_taken', { path: 'name' });
+  if (itemRulesFull(g.hook.store)) return rulesFull();
   const stamp = stampOf(g);
   const rule: AutomationRule = {
     ...body,
@@ -362,7 +327,6 @@ async function create(ctx: PlanRouteContext, g: Gated): Promise<Response> {
     edited: stamp,
   };
   g.hook.store.insert(rule);
-  recounted(g, held + 1);
   console.info('[automations] rule.made', { trigger: rule.trigger.kind, enabled: rule.enabled });
   return answerRule(ctx, g, rule, 201);
 }
@@ -399,7 +363,7 @@ async function save(ctx: PlanRouteContext, g: Gated, read: AutomationRule): Prom
 async function toggle(ctx: PlanRouteContext, g: Gated, read: AutomationRule): Promise<Response> {
   const raw = await readBody(ctx);
   if (raw instanceof Response) return raw;
-  let held = stillHeld(g, read);
+  const held = stillHeld(g, read);
   if (!held) return notFoundRule();
   if (typeof raw['enabled'] !== 'boolean')
     return refuse(400, 'automation_invalid', {
@@ -407,21 +371,13 @@ async function toggle(ctx: PlanRouteContext, g: Gated, read: AutomationRule): Pr
       message: 'enabled must be true or false',
     });
   const enabled = raw['enabled'];
-  const noAction = () =>
-    refuse(400, 'automation_invalid', {
+  if (enabled && !ruleHasAction(held))
+    return refuse(400, 'automation_invalid', {
       path: 'steps',
       message: 'a rule needs an action to be on',
     });
-  if (enabled && !ruleHasAction(held)) return noAction();
-  // A plan over its tier's rules (kept when its tier dropped) switches nothing on until it is back within it.
-  if (enabled && !held.enabled) {
-    const over = await rulesOverLimit(g.hook.store, g.tier, g.hook.store.count(), g.projectId);
-    if (over) return rulesFull(g, over);
-    // The rule as it is after the ask: a save that landed meanwhile stands.
-    held = stillHeld(g, read);
-    if (!held) return notFoundRule();
-    if (!ruleHasAction(held)) return noAction();
-  }
+  // A plan over its own bound switches nothing on until it is back within it.
+  if (enabled && !held.enabled && itemRulesOver(g.hook.store)) return rulesFull();
   const { paused: _paused, ...rest } = held;
   const rule: AutomationRule = enabled ? { ...rest, enabled } : { ...held, enabled };
   g.hook.store.update(rule, enabled ? 0 : undefined);
@@ -429,25 +385,11 @@ async function toggle(ctx: PlanRouteContext, g: Gated, read: AutomationRule): Pr
   return answerRule(ctx, g, rule);
 }
 
-async function duplicate(ctx: PlanRouteContext, g: Gated, read: AutomationRule): Promise<Response> {
-  const count = g.hook.store.count();
-  const full = await rulesAtLimit(g.hook.store, g.tier, count, g.projectId);
-  if (full) return rulesFull(g, full);
-  // The rule as it is after the ask: deleted meanwhile, there is nothing to copy.
-  const held = stillHeld(g, read);
-  if (!held) {
-    recounted(g, count + 1);
-    return notFoundRule();
-  }
-  // The rules as they are after the ask, so the copy's name is free among any added meanwhile.
+function duplicate(ctx: PlanRouteContext, g: Gated, held: AutomationRule): Promise<Response> {
   const rules = g.hook.store.list();
   // A copy names the same snapshots, so it keeps no more; a token still may not make a rule that reverts.
-  const filled = itemRulesFull(g.hook.store);
-  const refused = filled ? rulesFull(g, filled) : snapshotRefusal(g, held, rules);
-  if (refused) {
-    recounted(g, count + 1);
-    return refused;
-  }
+  const refused = itemRulesFull(g.hook.store) ? rulesFull() : snapshotRefusal(g, held, rules);
+  if (refused) return Promise.resolve(refused);
   const { paused: _paused, replaced: _replaced, ...rest } = held;
   const stamp = stampOf(g);
   const rule: AutomationRule = {
@@ -459,7 +401,6 @@ async function duplicate(ctx: PlanRouteContext, g: Gated, read: AutomationRule):
     edited: stamp,
   };
   g.hook.store.insert(rule);
-  recounted(g, count + 1);
   return answerRule(ctx, g, rule, 201);
 }
 
@@ -602,7 +543,6 @@ type RuleDoor = (ctx: PlanRouteContext, g: Gated, held: AutomationRule) => Promi
 
 function remove(_ctx: PlanRouteContext, g: Gated, held: AutomationRule): Promise<Response> {
   g.hook.store.remove(held.id);
-  recountRules(g.tier, g.projectId, g.hook.store);
   return Promise.resolve(noContent());
 }
 

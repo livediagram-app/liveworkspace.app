@@ -1,9 +1,9 @@
 'use client';
 
-// New Team from the pricing page's Choose a Team (subscription.md "The pricing page"): the Explorer's own team dialog
-// over this origin's account API, in Choose a Team's place. Made, the token is read again so the subscription service
-// sees the new team, and Choose a Team comes back with it chosen, ready to subscribe. Loaded only when Create a New
-// Team is pressed.
+// New Space from the pricing page's Choose a Space (subscription.md "The pricing page"): the Explorer's own New Team dialog, in this page's word for one
+// over this origin's account API, in Choose a Space's place. Made, the token is read again so the subscription service
+// sees the new space, and Choose a Space comes back with it chosen, ready to subscribe. Loaded only when Create a New
+// Space is pressed.
 
 import {
   createTeamsHost,
@@ -17,7 +17,7 @@ import { renewIdentity } from '@/lib/explorer/new-team';
 
 const teams = createTeamsHost({ fetch: accountFetch });
 
-export default function PricingNewTeam({
+export default function PricingNewSpace({
   onClose,
   onMade,
 }: {
@@ -32,6 +32,7 @@ export default function PricingNewTeam({
   return (
     <TeamFormDialog
       mode="create"
+      word="space"
       onClose={onClose}
       search={teams.searchOrganisations}
       onSubmit={async (input) => {

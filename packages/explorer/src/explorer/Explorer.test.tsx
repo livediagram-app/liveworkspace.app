@@ -155,12 +155,17 @@ describe('<Explorer>', () => {
           pendingTotal: 0,
         },
       })),
-      connection: vi.fn(async () => ({ ok: true as const, data: { connected: false as const } })),
+      connection: vi.fn(async () => ({
+        ok: true as const,
+        data: { connected: false as const, included: true },
+      })),
     };
     client.connection.mockResolvedValue({
       ok: true as const,
       data: {
         connected: true,
+        included: true,
+        reason: null,
         status: 'ok',
         rootFolderName: 'liveworkspace',
         connectedAt: 0,

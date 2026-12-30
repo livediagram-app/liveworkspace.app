@@ -99,8 +99,8 @@ class FakeIndex implements IndexApi {
   // can't say), people's names, each team's flag, the audit rows sent with it, and whom each team read acted as.
   admins = new Map<string, Set<string>>();
   adminsUnknown = false;
-  // Whether each team's tier has the mirror (Pro for Teams): every team unless set here, as with Pro off; null for a
-  // tier the index couldn't learn.
+  // Whether each space's tier has the mirror, by team id or account id: every one unless set here, as with Pro off;
+  // null for a tier the index couldn't learn.
   included = new Map<string, boolean | null>();
   names = new Map<string, string>();
   teamFlags = new Map<string, boolean>();
@@ -289,6 +289,12 @@ class FakeIndex implements IndexApi {
   forTeam(teamId: string, adminId: string, meter?: Charge): PersonIndex {
     this.teamReadsAs.push({ teamId, adminId });
     return this.forPerson(adminId, meter);
+  }
+
+  async personIncluded(personId: string, meter?: Charge): Promise<boolean | null> {
+    meter?.charge();
+    this.requests += 1;
+    return this.included.has(personId) ? this.included.get(personId)! : true;
   }
 
   async teamStanding(teamId: string, personId: string, meter?: Charge): Promise<TeamStanding> {

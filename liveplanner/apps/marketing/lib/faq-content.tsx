@@ -74,7 +74,7 @@ export const FAQ_CATEGORIES: FaqCategory[] = [
   {
     id: 'free',
     title: 'Free to use',
-    blurb: 'Every feature, on the free plan.',
+    blurb: 'Almost every feature, on the free plan.',
     icon: lucideGlyph(lucideGift, ICON),
     items: [
       {

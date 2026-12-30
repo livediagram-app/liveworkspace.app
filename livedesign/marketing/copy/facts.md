@@ -70,8 +70,8 @@ The unit of value is the team, not the individual.
 ## Open source and price
 
 - MIT-licensed and publicly viewable.
-- Hosted free at livedesign.app, every feature works on the free plan. Pro, a paid tier,
-  only raises a few limits; no feature is Pro-only. Don't claim there is no
+- Hosted free at livedesign.app, almost every feature works on the free plan. Pro, a paid tier,
+  adds Google Drive sync and raises a few limits; no other feature is Pro-only. Don't claim there is no
   paid tier, and don't lead with Pro.
 - The open-source core never calls home and never gates features behind a
   license check. Sign-in through liveworkspace accounts is the one optional

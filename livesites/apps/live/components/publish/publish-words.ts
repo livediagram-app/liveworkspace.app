@@ -131,7 +131,7 @@ export const ERROR_WORDS: Record<PublishError, string> = {
 
 /** A problem the checks found, with where it is. */
 export function problemWords(problem: PublishProblem): string {
-  return problem.route && problem.route !== '/'
+  return problem.route && problem.route !== '/' && !problem.message.includes(problem.route)
     ? `${problem.message} (${problem.route})`
     : problem.message;
 }

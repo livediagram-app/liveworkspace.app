@@ -41,9 +41,10 @@ vi.mock('@/components/subscription/SiteSubscription', () => ({
   SiteSubscription: ({ children }: { children: ReactNode }) => <>{children}</>,
 }));
 vi.mock('@liveworkspace/subscription-ui', () => ({
+  ProBadge: () => null,
   billingErrorMessage: () => 'Could not start the checkout.',
-  pricePeriod: () => '/ month',
-  tierPrice: () => '£8',
+  PRICE_PERIOD: 'a member a month',
+  memberPrice: () => '£6',
   usePrices: () => ({}),
   useSubscription: () => ({
     status: 'ready',

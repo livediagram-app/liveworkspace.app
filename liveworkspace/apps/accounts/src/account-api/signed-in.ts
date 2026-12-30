@@ -14,6 +14,8 @@ import {
   readDeclineToken,
   declineByToken,
   joinByInviteLink,
+  myWorkRefusal,
+  spaceLimitOf,
 } from '../teams.ts';
 import { pushDeviceRoutes } from '../push/routes.ts';
 import { reportServerEvent } from '../telemetry.ts';
@@ -149,6 +151,10 @@ export async function handleSignedIn(
     return closeOwnAccount(request, env, auth, actor.id, waitUntil);
   }
 
+  // What a My Work can't have, before any route reads it (teams/my-work.ts).
+  const refused = await myWorkRefusal(db, actor.id, method, parts);
+  if (refused) return answer(refused);
+
   // Their AI key and their teams' (ai-keys/routes.ts); a write has passed the same-origin check above.
   const ai = await aiKeyRoutes(request, env, actor, parts, waitUntil);
   if (ai) return ai;
@@ -163,7 +169,7 @@ export async function handleSignedIn(
   // Joining through a team's join link. Its preview (GET) is open: handleOpen.
   if (section === 'join' && id && !sub && method === 'POST') {
     if (await overLinkLimit(request, env)) return error(429, 'rate_limited');
-    const result = await joinByInviteLink(db, actor, id);
+    const result = await joinByInviteLink(db, actor, id, Date.now(), spaceLimitOf(env));
     if (result.ok && !result.value.alreadyMember)
       reportServerEvent(env, 'Team', 'Joined', null, home);
     return answer(result);

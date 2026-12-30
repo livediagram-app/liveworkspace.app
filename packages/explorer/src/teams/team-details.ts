@@ -27,17 +27,20 @@ const keptOf = (host: object | null | undefined, teamId: string): TeamLoad | nul
   return kept ? { state: 'found', details: kept } : null;
 };
 
-/** A team's members, read when it opens (and on `reload`), the last read shown meanwhile. */
-export function useTeamDetails(teamId: string) {
+/** A team's members, read when it opens (and on `reload`), the last read shown meanwhile. `null` asks nothing (My Work,
+ *  while it is only its owner's). */
+export function useTeamDetails(teamId: string | null) {
   const { host } = useTeams();
-  const [load, setLoad] = useState<{ teamId: string; load: TeamLoad }>(() => ({
+  const [load, setLoad] = useState<{ teamId: string | null; load: TeamLoad }>(() => ({
     teamId,
-    load: keptOf(host, teamId) ?? { state: host ? 'loading' : 'unknown' },
+    load: (teamId ? keptOf(host, teamId) : null) ?? {
+      state: host && teamId ? 'loading' : 'unknown',
+    },
   }));
   const [epoch, setEpoch] = useState(0);
   useEffect(() => {
     // No host: nothing to ask, and the team shows as unknown (below).
-    if (!host) return;
+    if (!host || !teamId) return;
     const controller = new AbortController();
     host.team(teamId, controller.signal).then(
       (details) => {
@@ -60,11 +63,12 @@ export function useTeamDetails(teamId: string) {
     return () => controller.abort();
   }, [host, teamId, epoch]);
   const reload = useCallback(() => setEpoch((n) => n + 1), []);
-  const current: TeamLoad = !host
-    ? { state: 'unknown' }
-    : load.teamId === teamId
-      ? load.load
-      : (keptOf(host, teamId) ?? { state: 'loading' });
+  const current: TeamLoad =
+    !host || !teamId
+      ? { state: 'unknown' }
+      : load.teamId === teamId
+        ? load.load
+        : (keptOf(host, teamId) ?? { state: 'loading' });
   return [current, reload] as const;
 }
 

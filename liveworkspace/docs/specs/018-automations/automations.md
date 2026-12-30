@@ -246,8 +246,7 @@ As liveplanner's, the same numbers everywhere:
 | Rules one change may chain through          | 5                                                              |
 | Failures in a row before a rule pauses      | 10                                                             |
 
-With Pro on ([subscription.md](../019-subscription/subscription.md) "Tiers and limits"), Automation Runs and
-Automation Rules are the **owner's**, over everything they own in every app (owner, 2026-11-22), never an item's:
+With Pro on ([subscription.md](../019-subscription/subscription.md) "Tiers and limits"), Automation Runs are the **owner's**, over everything they own in every app (owner, 2026-11-22), never an item's:
 
 - **Runs a month.** Each run that does something spends one of the owner's Automation Runs through the room's
   ItemTier, once its trigger and conditions have matched and before its first step acts, so a No Match never spends.
@@ -259,12 +258,8 @@ Automation Rules are the **owner's**, over everything they own in every app (own
   same words once the rest is done. When the subscription service cannot be reached, or refuses the request, the
   run goes ahead (the per-item 1,000 a day still bounds it). With Pro off, for a guest's item and for one that is
   nobody's, nothing is spent. A wake that has been told the month is used asks no more for the rest of it.
-- **Rules held.** Every rule an owner's items hold counts, on or off. Adding or duplicating one is refused when the
-  owner holds every rule their tier allows, and switching a rule that is off on is refused while they hold more
-  than that (409 `automation_rules_full`, with `limit` `automationRules`, `used` the owner's total, `max` and
-  `guest`). Where the service refuses the request itself the rule is added, held by the item's own 50, as runs go
-  ahead uncounted. Owners over the limit keep every rule,
-  running and editable. A guest's item holds at most Free's 25 itself.
+- **Rules are not limited on any tier** (Work Tracker 2069): the runs are the gate, and nothing counts rules across
+  items. Adding or duplicating one is refused only at the item's own 50 (409 `automation_rules_full`).
 - **The fixed bounds** (50 rules an item, however many are added at once; 1,000 runs an item a UTC day; the rest of the table) hold on
   every tier.
   They are abuse bounds, never on the pricing page, and their refusals offer no upgrade.
@@ -501,8 +496,7 @@ apps so far, and each rule that ran in it (`<app>:<item>:<rule>`).
 - **AI steps follow the shared key and credit rules**: a Summarise with AI step before a Write a Page is one of the
   item's AI asks a day (100), on the item's own key where it has one. At the cap **only the AI steps wait until
   tomorrow**: the rest of the rule runs (`{{summary}}` reads empty) and the run is Skipped. With Pro on, where the
-  item's owner's AI credits pay, the credits are the limit and the 100 asks and 20 drafts a day are abuse ceilings of
-  2,500 ([subscription.md](../019-subscription/subscription.md) "Credits first, ceilings behind").
+  item's owner's AI credits pay, the credits are the limit and the 100 asks and 20 drafts a day are abuse ceilings of 3,000 ([subscription.md](../019-subscription/subscription.md) "Credits first, ceilings behind").
 - The side panel's **Limits** shows the rule's runs today against 100, and the account's against 500.
 
 ### Where it shows

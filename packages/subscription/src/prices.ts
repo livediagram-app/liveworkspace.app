@@ -1,4 +1,4 @@
-// What each paid tier costs, in each currency it is sold in (subscription.md "Price"). Monthly only. Every amount is
+// What Pro costs a member a month, in each currency it is sold in (subscription.md "Price"). Monthly only. Every amount is
 // a set figure for its currency, in whole units, never a conversion. With Stripe these mirror each Price's
 // per-currency amounts.
 
@@ -14,13 +14,13 @@ export function isCurrency(value: unknown): value is Currency {
 
 export type PaidTier = Exclude<Tier, 'free'>;
 
-/** A month of Pro, and a month of one member of Pro for Teams. */
-export const PRICES: Record<Currency, Record<PaidTier, number>> = {
-  GBP: { pro: 8, team: 6 },
-  USD: { pro: 10, team: 8 },
-  EUR: { pro: 9, team: 7 },
-  CAD: { pro: 14, team: 11 },
-  AUD: { pro: 15, team: 12 },
+/** A month of Pro for one member of a space. */
+export const PRICES: Record<Currency, number> = {
+  GBP: 6,
+  USD: 8,
+  EUR: 7,
+  CAD: 11,
+  AUD: 12,
 };
 
 const EURO_COUNTRIES = [
@@ -60,11 +60,11 @@ export function currencyForCountry(country: string | null | undefined): Currency
   return COUNTRY_CURRENCY.get(country.trim().toUpperCase()) ?? DEFAULT_CURRENCY;
 }
 
-/** The prices a page shows: one currency and each paid tier's monthly amount in it. */
-export type PriceList = { currency: Currency; pro: number; team: number };
+/** The price a page shows: one currency and a member's month of Pro in it. */
+export type PriceList = { currency: Currency; pro: number };
 
 export function priceList(currency: Currency): PriceList {
-  return { currency, ...PRICES[currency] };
+  return { currency, pro: PRICES[currency] };
 }
 
 /** An amount as the visitor's locale writes it, without decimals when it has none: £8, $10, 9 €. */

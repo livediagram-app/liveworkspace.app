@@ -1,6 +1,6 @@
 // Facts livediagram states on more than one comparison page, written once so the pages cannot drift apart
 // (packages/comparisons/README.md "Keep pace with the product").
-export const PRICE_US = 'Free, every feature (a few limits rise on paid plans)';
+export const PRICE_US = 'Free, almost every feature (a few limits rise on Pro)';
 export const COMPARE_VERSIONS =
   'Compare versions: two versions of a tab shown as one picture with what changed drawn on it, from a snapshot or from an AI or agent change.';
 export const DRAW_WITH_AI =

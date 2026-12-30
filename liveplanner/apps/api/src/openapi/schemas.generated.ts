@@ -8753,6 +8753,55 @@ export const COMPONENT_SCHEMAS: ComponentSchemas = {
     },
     "type": "object"
   },
+  "ItemFieldsResponse": {
+    "additionalProperties": false,
+    "properties": {
+      "items": {
+        "items": {
+          "additionalProperties": false,
+          "properties": {
+            "createdAt": {
+              "type": "number"
+            },
+            "fields": {
+              "additionalProperties": {},
+              "type": "object"
+            },
+            "id": {
+              "type": "string"
+            },
+            "rank": {
+              "type": "string"
+            },
+            "type": {
+              "type": "string"
+            },
+            "updatedAt": {
+              "type": "number"
+            }
+          },
+          "required": [
+            "createdAt",
+            "fields",
+            "id",
+            "rank",
+            "type",
+            "updatedAt"
+          ],
+          "type": "object"
+        },
+        "type": "array"
+      },
+      "next": {
+        "description": "The id to ask `after` for the next page; absent on the last.",
+        "type": "string"
+      }
+    },
+    "required": [
+      "items"
+    ],
+    "type": "object"
+  },
   "ItemHistoryChange": {
     "anyOf": [
       {
@@ -14977,6 +15026,136 @@ export const COMPONENT_SCHEMAS: ComponentSchemas = {
       "incoming",
       "outgoing",
       "omitted"
+    ],
+    "type": "object"
+  },
+  "SiteSheet": {
+    "additionalProperties": false,
+    "properties": {
+      "columns": {
+        "items": {
+          "$ref": "#/components/schemas/SiteSheetColumn"
+        },
+        "type": "array"
+      },
+      "id": {
+        "type": "string"
+      },
+      "name": {
+        "type": "string"
+      },
+      "tabId": {
+        "type": "string"
+      }
+    },
+    "required": [
+      "id",
+      "name",
+      "tabId",
+      "columns"
+    ],
+    "type": "object"
+  },
+  "SiteSheetColumn": {
+    "additionalProperties": false,
+    "properties": {
+      "id": {
+        "type": "string"
+      },
+      "kind": {
+        "$ref": "#/components/schemas/SiteSheetKind"
+      },
+      "label": {
+        "type": "string"
+      }
+    },
+    "required": [
+      "id",
+      "label",
+      "kind"
+    ],
+    "type": "object"
+  },
+  "SiteSheetColumnsResponse": {
+    "additionalProperties": false,
+    "properties": {
+      "sheets": {
+        "items": {
+          "$ref": "#/components/schemas/SiteSheet"
+        },
+        "type": "array"
+      }
+    },
+    "required": [
+      "sheets"
+    ],
+    "type": "object"
+  },
+  "SiteSheetKind": {
+    "enum": [
+      "text",
+      "number",
+      "currency",
+      "date",
+      "checkbox",
+      "link",
+      "image"
+    ],
+    "type": "string"
+  },
+  "SiteSheetRow": {
+    "additionalProperties": false,
+    "properties": {
+      "group": {
+        "type": "string"
+      },
+      "id": {
+        "type": "string"
+      },
+      "values": {
+        "additionalProperties": {
+          "type": "string"
+        },
+        "type": "object"
+      }
+    },
+    "required": [
+      "id",
+      "values"
+    ],
+    "type": "object"
+  },
+  "SiteSheetRowsResponse": {
+    "additionalProperties": false,
+    "properties": {
+      "columns": {
+        "items": {
+          "$ref": "#/components/schemas/SiteSheetColumn"
+        },
+        "type": "array"
+      },
+      "groups": {
+        "description": "Every Group By value, in the order the sheet has them.",
+        "items": {
+          "type": "string"
+        },
+        "type": "array"
+      },
+      "rows": {
+        "items": {
+          "$ref": "#/components/schemas/SiteSheetRow"
+        },
+        "type": "array"
+      },
+      "total": {
+        "description": "How many rows matched, before the page was cut.",
+        "type": "number"
+      }
+    },
+    "required": [
+      "columns",
+      "rows",
+      "total"
     ],
     "type": "object"
   },

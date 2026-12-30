@@ -21,14 +21,21 @@ const TEXT_ACTION =
 export function InviteLinkCard({
   link,
   actions,
+  beforeAdding,
 }: {
   link: InviteLink | null;
   actions: TeamActions;
+  /** Asked before the link is turned on; false leaves it off. */
+  beforeAdding?: () => Promise<boolean>;
 }) {
   const toast = useToast();
   const [busy, setBusy] = useState(false);
   const change = async (on: boolean) => {
     setBusy(true);
+    if (on && beforeAdding && !(await beforeAdding())) {
+      setBusy(false);
+      return;
+    }
     const result = await actions.setLink(on);
     setBusy(false);
     if (!result.ok) toast.error(teamErrorMessage(result.error));
@@ -99,8 +106,8 @@ export function InviteLinkCard({
 }
 
 const ROLES: { role: string; words: string; admin: boolean }[] = [
-  { role: 'Admin', words: 'Invites people and runs the team.', admin: true },
-  { role: 'Member', words: 'Works in the team’s library.', admin: false },
+  { role: 'Admin', words: 'Invites people and runs the space.', admin: true },
+  { role: 'Member', words: 'Sees and edits everything in the space.', admin: false },
 ];
 
 export function RolesCard({ helpHref }: { helpHref?: string }) {
@@ -140,13 +147,13 @@ export function RolesCard({ helpHref }: { helpHref?: string }) {
 }
 
 export function LeaveTeam({ actions }: { actions: TeamActions }) {
-  // An organisation's admin who entered the team is not in it: nothing to leave.
-  if (!actions.me) return null;
+  // An organisation's admin who entered the team is not in it, and nobody leaves their own My Work: nothing to leave.
+  if (!actions.me || actions.myWork === 'own') return null;
   const blocked = !actions.rule.canLeave;
   return (
     <div className="flex flex-col gap-1 max-sm:items-center">
       <QuietAction onClick={actions.askLeave} disabled={blocked} icon={<LogOutIcon />}>
-        Leave Team
+        {actions.myWork ? 'Leave My Work' : 'Leave Team'}
       </QuietAction>
       {actions.admin && !actions.rule.canLeave ? (
         <p className="m-0 text-xs text-slate-500 dark:text-slate-400">

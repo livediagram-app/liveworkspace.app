@@ -72,7 +72,7 @@ describe('checkout', () => {
     const form = Object.fromEntries(made!.form);
     expect(form).toMatchObject({
       mode: 'subscription',
-      'line_items[0][price]': 'price_team',
+      'line_items[0][price]': 'price_pro',
       'line_items[0][quantity]': '4',
       currency: 'usd',
       'managed_payments[enabled]': 'true',
@@ -82,6 +82,7 @@ describe('checkout', () => {
       'subscription_data[metadata][owner]': 't:team_1',
       'subscription_data[metadata][by]': 'user_ada',
       'subscription_data[metadata][unit_amount]': '8',
+      'subscription_data[description]': 'Pro: Design',
       expires_at: String(Math.floor(NOW / 1000) + 3600),
       customer_email: 'ada@example.com',
     });
@@ -195,7 +196,7 @@ describe('webhooks', () => {
     expect(res.status).toBe(200);
     expect(await res.json()).toEqual({ received: true, synced: 'written' });
     expect(await readSubscription(db.env.SUBSCRIPTION_DB, 't:team_1')).toMatchObject({
-      tier: 'team',
+      tier: 'pro',
       state: 'active',
       seats: 4,
       provider_ref: 'sub_1',
