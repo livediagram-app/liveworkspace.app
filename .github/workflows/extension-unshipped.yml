@@ -1,0 +1,49 @@
+name: Extension Unshipped
+
+# Notices extension changes merged to main that no Extension Release has sent to the Chrome Web Store yet, and keeps one
+# issue, "Extension changes waiting for a release", open while there are any (liveworkspace/docs/specs/024-extension/
+# extension.md "Releases"). Each morning, by hand, and after every Extension Release, so the issue closes as soon as a
+# release has carried them. It sends nothing to the store.
+
+on:
+  schedule:
+    - cron: '17 7 * * *'
+  workflow_run:
+    workflows: [Extension Release]
+    types: [completed]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  actions: read # the Extension Release runs and their jobs
+  issues: write # the one issue
+
+concurrency:
+  group: extension-unshipped
+  cancel-in-progress: false
+
+env:
+  # A checkout whose connection stalls gives up after a minute and tries again (docs/ci.md "A stalled checkout").
+  GIT_HTTP_LOW_SPEED_LIMIT: '1'
+  GIT_HTTP_LOW_SPEED_TIME: '60'
+
+jobs:
+  check:
+    name: Check
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      # main's whole history, so the commits since the last release can be listed.
+      - uses: actions/checkout@v7
+        with:
+          ref: main
+          fetch-depth: 0
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+
+      - name: List the waiting changes
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: node .github/scripts/extension-unshipped.mjs
