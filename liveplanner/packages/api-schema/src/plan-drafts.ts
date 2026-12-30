@@ -41,7 +41,7 @@ export type PlanDraftError = (typeof PLAN_DRAFT_ERRORS)[number];
 export type AiKeyFailureBody = {
   source: 'item' | 'team' | 'account';
   provider: 'anthropic' | 'openai' | null;
-  kind: 'bad-key' | 'no-credit' | 'model-unavailable' | 'unreadable';
+  kind: 'bad-key' | 'no-credit' | 'model-unavailable' | 'no-pictures' | 'unreadable';
 };
 
 export interface PlanDraftErrorBody extends Partial<TierLimitRefusal> {

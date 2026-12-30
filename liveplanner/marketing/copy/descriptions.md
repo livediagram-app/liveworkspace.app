@@ -61,8 +61,8 @@ For Product Hunt, app store short descriptions, README intros.
 > Planner, Bug Tracker or Budget Planner, and let your AI tools move cards over
 > MCP.
 >
-> It is free to use, with every feature on the free plan, no ads and no
-> third-party trackers. [109 words]
+> It is free to use, with almost every feature on the free plan, no ads and no
+> third-party trackers. [110 words]
 
 ---
 
@@ -94,8 +94,8 @@ For longer listing bodies and "about this project" sections.
 > an Event RSVP form. Share editor, participant or view-only links, and let AI agents
 > read and change the plan over MCP, the API or the CLI.
 >
-> liveplanner is free to use, with every feature on the free plan, no ads
-> and no third-party trackers. [253 words]
+> liveplanner is free to use, with almost every feature on the free plan, no ads
+> and no third-party trackers. [254 words]
 
 ---
 
@@ -146,7 +146,7 @@ detailed Product Hunt write-up.
 > Planner, Content Calendar, Hiring Pipeline, OKRs, Product Launch, Feedback
 > Board, Task Tracker), a spreadsheet (Budget Planner, Timesheet, Invoice,
 > Expense Report, Sales Pipeline, Inventory), a form (Bug Report, Feedback,
-> Feature Request, Event RSVP, Job Application, Contact), or start blank. File
+> Feature Request, Event RSVP, Job Application, Contact, Survey), or start blank. File
 > plans into folders, share a folder with a team, and catch up on what
 > changed from Home and the Inbox.
 >
@@ -158,10 +158,10 @@ detailed Product Hunt write-up.
 >
 > #### Free, private, and yours
 >
-> liveplanner at liveplanner.app is free to use, with every feature on the free plan
+> liveplanner at liveplanner.app is free to use, with almost every feature on the free plan
 > and no trial. There are no ads and no third-party trackers, only
 > anonymous first-party counts listed publicly on /telemetry. Export a board as
 > CSV, an image, a PDF or a Markdown outline, and a sheet as CSV, whenever you
 > like.
 >
-> Open a link, plan, share. That is the whole pitch. [505 words]
+> Open a link, plan, share. That is the whole pitch. [506 words]

@@ -30,7 +30,7 @@ const NAMES: Record<string, string> = {
   'Organisation.AiOn': 'AI in Teams On',
   'Organisation.Unrestricted': 'Restrict Members Off',
   'Organisation.TeamRemoved': 'Removed From Organisation',
-  'Organisation.UpgradeTeam': 'Upgrade Team',
+  'Organisation.UpgradeTeam': 'Upgrade Space to Pro',
   'Courses.Opened': 'Courses Tab: Open a Course',
   'Courses.Results': 'Courses Tab: Results',
   'Courses.Unread': "Courses Tab: Didn't Load",

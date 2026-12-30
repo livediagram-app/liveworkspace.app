@@ -79,12 +79,11 @@ export type Env = {
   // real document writes. Keyed on CF-Connecting-IP. Optional: absent
   // falls through to "allow", same as the write limiter.
   EVENTS_RATE_LIMITER?: { limit: (input: { key: string }) => Promise<{ success: boolean }> };
-  // Per-IP limiter for share-code resolution (GET /api/share/<code>),
-  // which carries the optional share password and is otherwise an
-  // unauthenticated read exempt from WRITE_RATE_LIMITER. Bounds blind
-  // password / share-code guessing. Keyed on CF-Connecting-IP. Optional:
-  // absent → "allow".
+  // Wrong share codes, 10 a minute per network (GET /api/share/<code>, @liveworkspace/api-kit/share-code-guesses).
+  // Optional: absent → no limit.
   SHARE_RATE_LIMITER?: { limit: (input: { key: string }) => Promise<{ success: boolean }> };
+  // Old guest claims, 30 a minute per network and per caller (routes/legacy-guest.ts). Optional: absent → no limit.
+  LEGACY_CLAIM_RATE_LIMITER?: { limit: (input: { key: string }) => Promise<{ success: boolean }> };
   // Per-IP throttle for GET /api/unfurl (docs/specs/009-elements/link-cards.md) — an unauthenticated
   // outbound page fetch, so bound abuse. Keyed on CF-Connecting-IP. Optional:
   // absent → "allow".
@@ -165,22 +164,6 @@ export type Env = {
   // Public origin used to build links in emails (optional). Defaults to
   // "https://www.livediagram.app".
   APP_BASE_URL?: string;
-  // WHOSE model reads sticky notes from a photo, and where
-  // (docs/specs/021-event-storming/note-reader.md). The PROVIDER is inferred
-  // from which of these keys is set, because a key is provider-specific and its
-  // name should say so — see ai-provider.ts. None = the photo reader is hidden
-  // (capabilities reports aiEnabled:false and /api/ai/read-notes answers 503),
-  // which is the default when unset.
-  //
-  // Set via `wrangler secret put <NAME>` in production; drop into
-  // `apps/api/.dev.vars` for local dev (gitignored, never commit).
-  GOOGLE_AI_STUDIO_API_KEY?: string;
-  // Any other OpenAI-compatible endpoint (Mistral, OpenRouter, a local
-  // llama.cpp or Ollama). Needs AI_BASE_URL and AI_VISION_MODEL with it.
-  AI_API_KEY?: string;
-  AI_BASE_URL?: string;
-  // The reader's model, beating the Google default.
-  AI_VISION_MODEL?: string;
   // Per-IP rate limiter for POST /api/ai/read-notes. Caps AI requests at
   // 20/60s per IP so a single client can't exhaust the operator's model budget.
   // Optional: absent falls through to "allow".

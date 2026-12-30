@@ -14,7 +14,7 @@ import {
 const OWNER: TierVoice = { tier: 'Free', offer: { tier: 'pro', name: 'Pro' }, whose: 'yours' };
 const ADMIN: TierVoice = {
   tier: 'Free',
-  offer: { tier: 'team', name: 'Pro for Teams' },
+  offer: { tier: 'pro', name: 'Pro' },
   whose: 'team',
 };
 const MEMBER: TierVoice = { tier: 'Free', offer: null, whose: 'team' };
@@ -23,18 +23,18 @@ const NOVEMBER = Date.UTC(2026, 10, 20, 12);
 
 describe('email to board', () => {
   it('says the owner’s month in the limit the read answered, and when it starts again', () => {
-    // Pro and Pro for Teams take as many as you like (owner, 2026-12-06).
+    // Pro takes as many as you like (owner, 2026-12-06).
     expect(emailsSpentWords(100, OWNER, NOVEMBER, 'en-GB')).toEqual({
       sentence:
         'This month’s 100 emails to your boards have become cards. More are turned away until 1 December, and the sender is told.',
       offer: 'Pro takes as many as you like.',
     });
     expect(emailsSpentWords(100, ADMIN, NOVEMBER, 'en-GB').offer).toBe(
-      'Pro for Teams takes as many as you like.',
+      'Pro takes as many as you like.',
     );
     expect(emailsSpentWords(100, MEMBER, NOVEMBER, 'en-GB')).toEqual({
       sentence:
-        'This month’s 100 emails to this team’s boards have become cards. More are turned away until 1 December, and the sender is told.',
+        'This month’s 100 emails to this space’s boards have become cards. More are turned away until 1 December, and the sender is told.',
       offer: '',
     });
     expect(emailsSpentWords(100, PLAIN_VOICE, NOVEMBER, 'en-GB').sentence).toBe(
@@ -46,10 +46,10 @@ describe('email to board', () => {
 describe('form responses', () => {
   it('names the tier and the tier above to the owner', () => {
     expect(formMonthFullWords(100, OWNER, NOVEMBER, 'en-GB')).toBe(
-      'Your forms have taken Free’s 100 responses for the month. This form takes responses again on 1 December, or now with 10,000 a month on Pro.',
+      'Your forms have taken Free’s 100 responses for the month. This form takes responses again on 1 December, or now with 500 a member on Pro.',
     );
     expect(formMonthFullWords(1500, ADMIN, NOVEMBER, 'en-GB')).toBe(
-      'This team’s forms have taken Free’s 1,500 responses for the month. This form takes responses again on 1 December, or now with 5,000 a member on Pro for Teams.',
+      'This space’s forms have taken Free’s 1,500 responses for the month. This form takes responses again on 1 December, or now with 500 a member on Pro.',
     );
   });
 
@@ -67,7 +67,7 @@ describe('public roadmaps', () => {
       offer: 'Pro publishes as many as you like.',
     });
     expect(roadmapsFullWords(0, { where: 'elsewhere' }, ADMIN).offer).toBe(
-      'Pro for Teams publishes as many as you like.',
+      'Pro publishes as many as you like.',
     );
     expect(roadmapsFullWords(0, { where: 'elsewhere' }, MEMBER)).toEqual({
       sentence: 'Public roadmaps come with Pro.',
@@ -104,7 +104,7 @@ describe('public roadmaps', () => {
       offer: '',
     });
     expect(roadmapsFullWords(1, { where: 'elsewhere' }, ADMIN).offer).toBe(
-      'Pro for Teams publishes as many as you like.',
+      'Pro publishes as many as you like.',
     );
   });
 

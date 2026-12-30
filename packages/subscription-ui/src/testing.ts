@@ -7,6 +7,7 @@ import {
   type OrganisationBilling,
   type OwnerScope,
   type OwnerView,
+  type PersonalSubscription,
   type SubscriptionSummary,
   type TeamSubscription,
   type Tier,
@@ -32,11 +33,26 @@ export function summary(
     state: paid ? 'active' : null,
     seats: 3,
     currency: paid ? 'GBP' : null,
-    amount: paid ? (tier === 'team' ? 18 : 8) : null,
+    amount: paid ? 18 : null,
     periodEnd: paid ? Date.UTC(2026, 11, 20) : null,
     graceEnds: null,
     limits: limitsFor(tier, 3),
     usage: {},
+    ...over,
+  };
+}
+
+/** The person's own My Work: theirs alone unless the test shares it. */
+export function personal(
+  tier: Tier = 'free',
+  over: Partial<PersonalSubscription> = {},
+): PersonalSubscription {
+  return {
+    ...summary(ME, tier),
+    seats: 1,
+    amount: tier === 'free' ? null : 6,
+    limits: limitsFor(tier, 1),
+    members: 1,
     ...over,
   };
 }
@@ -53,9 +69,7 @@ export function team(
 
 export function meResponse(over: Partial<MeResponse> = {}): MeResponse {
   return {
-    personal: summary(ME, 'free', {
-      usage: { automationRuns: { used: 205 }, rules: { used: 6 } },
-    }),
+    personal: personal('free', { usage: { automationRuns: { used: 205 } } }),
     teams: [],
     prices: priceList('GBP'),
     provider: 'mock',
@@ -80,7 +94,7 @@ export type Service = {
   refuse?: { status: number; error: string };
   /** The whole service is down. */
   down?: boolean;
-  /** What a request for Pro for Teams is answered: sent now, unless told it was already asked. */
+  /** What a request for Pro is answered: sent now, unless told it was already asked. */
   teamRequest?: { sent: boolean; askedAt: number };
   /** `/team?id=`: the teams an organisation's admin may read though their token doesn't name them. */
   entered?: Record<string, TeamSubscription>;
@@ -88,7 +102,7 @@ export type Service = {
   organisations?: Record<string, OrganisationBilling>;
 };
 
-/** When the tests' requests for Pro for Teams are made: 21 November 2026. */
+/** When the tests' requests for Pro are made: 21 November 2026. */
 export const ASKED_AT = Date.UTC(2026, 10, 21, 9);
 
 export type Call = { path: string; method: string; auth: string | null; body: unknown };

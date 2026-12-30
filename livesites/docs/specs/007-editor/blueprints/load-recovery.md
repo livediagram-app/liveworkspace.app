@@ -77,7 +77,9 @@ Invariant: on every path the bootstrap leaves `loadingSite` false or the watchdo
 - `SiteLoading`: `!online` renders the offline line ahead of `healing` and `slow`.
 - `LoadErrorCard` (`components/chrome/`), the lazy chunk behind the editor's `loadError` branch:
   `ApiErrorPage` with the offline eyebrow / title / message while offline, `LoadRecoveryCard` unless
-  `embed`. A ref notes having been offline; the online transition after it calls `reload` once.
+  `embed`. `limited` (`loadError === 'limited'`: a share link's load failed with a 429, `shareLoadErrorOf` in
+  workbench's `share-restriction.ts`) shows `SHARE_LIMITED_WORDS` ("Try again shortly") with no recovery card; offline
+  wins over it. A ref notes having been offline; the online transition after it calls `reload` once.
 - `OfflineBanner` (`components/chrome/`): first child of `TopCenterStack` in `TopCenterChrome`,
   `TopCenterBanner tone="neutral" shape="card"` (`leading-snug`, so a wrapped line on a phone stays inside its corners), copy by `readOnly`, `role="status"`, in a
   `TopCenterRow across`: on a phone the row spans the stack (`left-3 right-3`), so the banner sits centred between

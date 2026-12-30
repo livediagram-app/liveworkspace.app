@@ -4,10 +4,15 @@
 // place of the form, read from the cards or the sheet rows they became. Loaded only when Summary is opened.
 import { useEffect, useMemo, type ReactNode } from 'react';
 import {
+  NPS_GROUPS,
+  NPS_GROUP_NAMES,
+  npsShareText,
   promptOf,
   sheetResponses,
   summariseResponses,
   type FormDefinition,
+  type NpsGroup,
+  type NpsResult,
   type QuestionSummary,
   type ResponseAnswers,
 } from '@liveplanner/forms';
@@ -224,6 +229,8 @@ function QuestionCard({
               />
             </div>
           </div>
+        ) : s.kind === 'nps' ? (
+          <Nps nps={s.nps} />
         ) : s.kind === 'number' ? (
           <div className="flex flex-wrap gap-x-10 gap-y-4">
             <Figure value={oneDecimal(s.average ?? 0)} label="Average" />
@@ -266,6 +273,37 @@ function Figure({ value, label }: { value: ReactNode; label: string }) {
   );
 }
 
+const NPS_RANGES: Readonly<Record<NpsGroup, string>> = {
+  promoters: '9 or 10',
+  passives: '7 or 8',
+  detractors: '0 to 6',
+};
+
+// The score beside the three groups it comes from; the shares are the ones the score was worked out from.
+function Nps({ nps }: { nps: NpsResult }) {
+  const score = nps.score ?? 0;
+  return (
+    <div className="flex flex-wrap items-start gap-x-8 gap-y-4">
+      <Figure
+        // A true minus sign, as wide as the figures.
+        value={score < 0 ? `\u2212${-score}` : String(score)}
+        label={`NPS score, from \u2212100 to 100`}
+      />
+      <div className="min-w-0 flex-1 basis-64">
+        <Bars
+          rows={NPS_GROUPS.map((g) => ({
+            label: NPS_GROUP_NAMES[g],
+            hint: NPS_RANGES[g],
+            count: nps.groups[g].count,
+            share: npsShareText(nps.groups[g], nps.answered),
+          }))}
+          of={nps.answered}
+        />
+      </div>
+    </div>
+  );
+}
+
 const HEX = /^#[0-9a-f]{6}$/i;
 
 // One row an answer: its name, how many gave it and their share, over a thin bar. One hue: the bars show how many,
@@ -275,7 +313,8 @@ function Bars({
   of,
   narrowLabels = false,
 }: {
-  rows: readonly { label: string; count: number }[];
+  // `hint` says what a row covers; `share` its share when it is not the count's own rounded one.
+  rows: readonly { label: string; count: number; hint?: string; share?: string }[];
   of: number;
   narrowLabels?: boolean;
 }) {
@@ -298,8 +337,13 @@ function Bars({
                 />
               ) : null}
               {row.label}
+              {row.hint ? (
+                <span className="text-[13px] text-slate-500 dark:text-slate-400">{row.hint}</span>
+              ) : null}
             </span>
-            {narrowLabels ? null : <Share count={row.count} of={of} />}
+            {narrowLabels ? null : (
+              <Share count={row.count} share={row.share ?? percent(row.count, of)} />
+            )}
           </div>
           <div
             aria-hidden
@@ -310,20 +354,20 @@ function Bars({
               style={{ width: `${of ? (row.count / of) * 100 : 0}%` }}
             />
           </div>
-          {narrowLabels ? <Share count={row.count} of={of} fixed /> : null}
+          {narrowLabels ? <Share count={row.count} share={percent(row.count, of)} fixed /> : null}
         </li>
       ))}
     </ul>
   );
 }
 
-function Share({ count, of, fixed = false }: { count: number; of: number; fixed?: boolean }) {
+function Share({ count, share, fixed = false }: { count: number; share: string; fixed?: boolean }) {
   return (
     <span
       className={`shrink-0 whitespace-nowrap text-[13px] tabular-nums text-slate-600 dark:text-slate-300 ${fixed ? 'w-20 text-right' : ''}`}
     >
       <strong className="font-semibold text-slate-900 dark:text-slate-50">{whole(count)}</strong>
-      <span className="ml-1.5">{percent(count, of)}</span>
+      <span className="ml-1.5">{share}</span>
     </span>
   );
 }

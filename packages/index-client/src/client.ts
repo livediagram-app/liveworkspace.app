@@ -718,6 +718,8 @@ export type IndexDelegateOptions = {
   teams?: readonly string[];
   // The index API, when not production's.
   baseUrl?: string | null;
+  // Sent beside those: the visitor the app is answering (@liveworkspace/api-kit/client-ip `namedVisitorHeaders`).
+  headers?: Record<string, string>;
   fetch?: typeof fetch;
 };
 
@@ -731,12 +733,14 @@ export function createIndexDelegateClient({
   personId,
   teams = [],
   baseUrl,
+  headers,
   fetch: doFetch,
 }: IndexDelegateOptions): IndexClient {
   return createIndexClient({
     baseUrl: withoutTrailingSlashes(baseUrl || `https://www.liveworkspace.app${INDEX_API_PATH}`),
     getToken: () => key,
     headers: {
+      ...headers,
       [INDEX_APP_HEADER]: app,
       [INDEX_PERSON_HEADER]: personId,
       [INDEX_TEAMS_HEADER]: teams.slice(0, DELEGATED_TEAMS_MAX).join(','),

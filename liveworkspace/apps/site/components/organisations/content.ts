@@ -84,7 +84,7 @@ export const CAPABILITIES: readonly Capability[] = [
     points: [
       { text: 'All teams includes every team made later', href: HELP.pro },
       { text: 'A team already paying is never charged twice', href: HELP.pro },
-      { text: 'Priced a seat a month, as Pro for Teams', href: '/pricing' },
+      { text: 'The same price a member as any space on Pro', href: '/pricing' },
     ],
     link: { label: 'Pro for an organisation', href: HELP.pro },
     capture: 'billing',

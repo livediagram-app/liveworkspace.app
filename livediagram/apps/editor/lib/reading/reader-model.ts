@@ -18,8 +18,8 @@ import { debugLog } from '@liveworkspace/workbench/lib/debug-log';
 // hundreds of generations, and on the page they took the main thread whole.
 //
 // Nothing leaves the machine: the weights come down once and the crops are
-// read locally. This is the reader a deployment with no model key gets, and it
-// is why the photo import needs no key at all.
+// read locally. This is the reader a deployment without built-in AI, and an
+// account with No AI on, gets, so the photo import always works.
 
 // The model, and why this one. SmolVLM-256M is the smallest that reads real
 // handwriting; the 500M variant is twice the download for about two points of

@@ -1,5 +1,6 @@
 // Reading teams (teams.ts): an account's teams, invitations and memberships, and a team's members.
 
+import { myWorkOwner } from '@liveworkspace/api-schema/my-work';
 import { profilePictureOf } from '@liveworkspace/sites/picture';
 import { INVITATION_TTL_MS, MAX_TEAMS_PER_ACCOUNT, type TeamRole } from './shared.ts';
 
@@ -32,6 +33,8 @@ export interface MyTeam {
   memberCount: number;
   // Invitations still waiting.
   invitedCount: number;
+  // Someone else's My Work (accounts.md "Sharing My Work"): whose. Absent for any other space.
+  myWorkOf?: { id: string; name: string | null };
   members: MemberPreview[];
 }
 
@@ -43,6 +46,7 @@ interface MyTeamRow {
   role: TeamRole;
   memberCount: number;
   invitedCount: number;
+  ownerName: string | null;
   memberId: string | null;
   memberName: string | null;
   memberEmail: string | null;
@@ -50,7 +54,7 @@ interface MyTeamRow {
   memberPicture: string | null;
 }
 
-// The teams an account has joined, by name, each with its counts and first few members: one
+// The teams an account has joined (its own shared My Work aside: `myWorkOf`), by name, each with its counts and first few members: one
 // statement however many teams (up to 50), so the list page needs no request per team. The members
 // are ranked per team by a window function and cut to LIST_PREVIEW_MEMBERS; a team's rows come back
 // together, in rank order.
@@ -60,7 +64,7 @@ export async function listMyTeams(db: D1Database, userId: string): Promise<MyTea
       `WITH mine AS (
          SELECT t.id, t.name, t.organisationId, COALESCE(o.name, t.organisation) AS organisation, m.role
          FROM team t JOIN team_member m ON m.teamId = t.id LEFT JOIN organisation o ON o.id = t.organisationId
-         WHERE m.userId = ? AND m.status = 'joined' AND t.deletedAt IS NULL
+         WHERE m.userId = ? AND m.status = 'joined' AND t.deletedAt IS NULL AND t.id <> 'my_' || m.userId
        ),
        counts AS (
          SELECT c.teamId,
@@ -82,6 +86,9 @@ export async function listMyTeams(db: D1Database, userId: string): Promise<MyTea
        SELECT mine.id, mine.name, mine.organisation, mine.organisationId, mine.role,
               COALESCE(counts.memberCount, 0) AS memberCount,
               COALESCE(counts.invitedCount, 0) AS invitedCount,
+              CASE WHEN substr(mine.id, 1, 3) = 'my_' THEN (
+                SELECT COALESCE(NULLIF(op.name, ''), NULLIF(ou.name, '')) FROM "user" ou
+                LEFT JOIN profile op ON op.owner_id = ou.id WHERE ou.id = substr(mine.id, 4)) END AS ownerName,
               r.id AS memberId, r.name AS memberName, r.email AS memberEmail, r.role AS memberRole,
               r.picture AS memberPicture
        FROM mine
@@ -103,6 +110,9 @@ export async function listMyTeams(db: D1Database, userId: string): Promise<MyTea
         role: row.role,
         memberCount: row.memberCount,
         invitedCount: row.invitedCount,
+        ...(myWorkOwner(row.id)
+          ? { myWorkOf: { id: myWorkOwner(row.id)!, name: row.ownerName } }
+          : {}),
         members: [],
       };
       teams.push(team);
@@ -131,7 +141,7 @@ interface TeamClaim {
 // Teams entered as an organisation's admin, at most this many in one answer: an organisation's own cap.
 export const MAX_ENTERED_TEAMS = 200;
 
-// What the apps' access tokens carry: every team the account is in, so an app can tell from the token
+// What the apps' access tokens carry: every team the account is in (someone else's My Work among them, never its own), so an app can tell from the token
 // alone when its copy of the account's teams is out of date (liveworkspace/docs/specs/003-accounts/accounts.md).
 // With `entered` (the "now" answers the index and the apps ask on a miss, never a minted token, which stays small),
 // also every team of the organisations the account runs that it is not in, as an admin, `via: 'organisation'`.
@@ -148,7 +158,7 @@ export async function teamsClaim(
                 WHERE a.organisationId = t.organisationId AND a.userId = m.userId) THEN 'admin' ELSE 'member' END
               AS role
        FROM team t JOIN team_member m ON m.teamId = t.id
-       WHERE m.userId = ? AND m.status = 'joined' AND t.deletedAt IS NULL
+       WHERE m.userId = ? AND m.status = 'joined' AND t.deletedAt IS NULL AND t.id <> 'my_' || m.userId
        ORDER BY t.id LIMIT ?`,
     )
     .bind(userId, MAX_TEAMS_PER_ACCOUNT)
@@ -282,11 +292,13 @@ export async function getMembership(
 }
 
 // The teams an account (the one `?`) is in, as SQL: the caps are read before a write for its answer, and again inside
-// the write, so requests racing past the first read can't together go over (MAX_TEAMS_PER_ACCOUNT,
-// MAX_MEMBERS_PER_TEAM).
+// the write, so requests racing past the first read can't together go over (MAX_TEAMS_PER_ACCOUNT, and the space's
+// member limit, space-limit.ts). Their own shared My Work is not one of them.
 export const JOINED_TEAMS = `(SELECT COUNT(*) FROM team_member jm JOIN team jt ON jt.id = jm.teamId
-  WHERE jm.userId = ? AND jm.status = 'joined' AND jt.deletedAt IS NULL)`;
-// A team's (the one `?`) open rows, invited or joined.
+  WHERE jm.userId = ? AND jm.status = 'joined' AND jt.deletedAt IS NULL
+    AND jt.id <> 'my_' || jm.userId)`;
+// A team's (the one `?`) joined rows, and its open ones: invited or joined.
+export const JOINED_MEMBERS = `(SELECT COUNT(*) FROM team_member om WHERE om.teamId = ? AND om.status = 'joined')`;
 export const OPEN_MEMBERS = `(SELECT COUNT(*) FROM team_member om WHERE om.teamId = ? AND om.status IN ('invited', 'joined'))`;
 // An invitation `m` still in its 28 days (the one `?` is now - INVITATION_TTL_MS): the hourly sweep marks it expired
 // later, and until then it can't be accepted.

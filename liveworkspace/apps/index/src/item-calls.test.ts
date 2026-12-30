@@ -425,7 +425,8 @@ describe('invites', () => {
     await start(ada.auth, doc.id);
     const invite = (auth: string, people: string[]) =>
       call(`/items/${space.id}/call/invite`, { method: 'POST', auth, body: { people } });
-    // Ben can't open Retro yet.
+    // Ben can't open Retro yet, and accounts says he is in no space of Ada's.
+    h.appAnswer = () => Response.json({ teams: [] });
     expect((await invite(ada.auth, ['user_ben'])).status).toBe(403);
     await visit(ada.auth, doc.id, ben.auth);
     const res = await invite(ada.auth, ['user_ben', 'user_ada']);

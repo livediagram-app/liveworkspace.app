@@ -286,7 +286,7 @@ describe('readForm', () => {
       destination: { tabId: 'tab 1', typeId: 'bug', status: 'x' },
       closesAt: -1,
       limit: 0,
-      starter: 'survey',
+      starter: 'poll',
     })!;
     // The tab a destination was last seen on is a hint: one that does not read is dropped, the destination kept.
     expect(read).toEqual({

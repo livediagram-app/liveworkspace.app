@@ -9,6 +9,7 @@ import {
   type ClaudeRequest,
 } from './claude-request';
 import { ModelCallError, modelFailureWords, type ModelFailureKind } from './model-failure';
+import { refusesPictures } from './picture-refusal';
 import { eventData, parseEvent } from './sse';
 
 /** The kinds are every provider's (model-failure.ts). */
@@ -20,6 +21,7 @@ const CLAUDE_KINDS: readonly ModelFailureKind[] = [
   'rate-limited',
   'overloaded',
   'model-unavailable',
+  'no-pictures',
   'refused',
   'other',
 ];
@@ -55,7 +57,9 @@ const KIND_OF_STATUS: Readonly<Record<number, ClaudeFailureKind>> = {
   529: 'overloaded',
 };
 
-type ErrorBody = { error?: { type?: unknown; details?: { error_code?: unknown } } };
+type ErrorBody = {
+  error?: { type?: unknown; message?: unknown; details?: { error_code?: unknown } };
+};
 
 /** The kind of a failure from its HTTP status and the API's error body
  *  (`{ type: "error", error: { type, message, details? } }`). A 429 for a spend cap is the account out of credit,
@@ -64,6 +68,7 @@ export function claudeFailureKind(status: number | undefined, body: unknown): Cl
   const error = (body as ErrorBody | null)?.error;
   if (error?.details?.error_code === 'enforced_spend_limit_reached') return 'no-credit';
   const byType = typeof error?.type === 'string' ? KIND_OF_TYPE[error.type] : undefined;
+  if (!byType && refusesPictures(status, error?.message)) return 'no-pictures';
   return byType ?? (status === undefined ? undefined : KIND_OF_STATUS[status]) ?? 'other';
 }
 

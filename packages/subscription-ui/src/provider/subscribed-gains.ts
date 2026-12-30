@@ -10,31 +10,24 @@ const amount = (tier: PaidTier | 'free', key: Parameters<typeof limitRow>[0]): s
   return typeof value === 'number' ? formatAmount(limitRow(key), value) : '';
 };
 
-/** The three gains said on the way back from a checkout: more runs, more rules, and room for AI, images and
- *  history. Each is counted across everything the owner has, in every app. */
+/** The three gains said on the way back from a checkout: more runs, room for more people, and more AI, images and
+ *  history. The monthly ones are each member's, shared by the space. */
 export function subscribedGains(tier: PaidTier): readonly Gain[] {
-  // A team's figures are for each member, pooled.
-  const perMember = tier === 'team';
   return [
     {
       key: 'runs',
-      lead: `${amount(tier, 'automationRunsPerMonth')} automation runs a month${perMember ? ' for each member' : ''}`,
-      rest: ` across ${perMember ? 'the team’s' : 'all your'} items, up from ${amount('free', 'automationRunsPerMonth')}. A message to Slack, Teams or a webhook is one run.`,
+      lead: `${amount(tier, 'automationRunsPerMonth')} automation runs a month`,
+      rest: ` for each member, up from ${amount('free', 'automationRunsPerMonth')}.`,
     },
     {
-      key: 'rules',
-      // Pro's rules are unlimited (owner, 2026-12-06), and never counted for each member: only a limit that is
-      // a number can be said as one.
-      lead:
-        TIER_LIMITS[tier].automationRules === null
-          ? 'Unlimited automation rules'
-          : `${amount(tier, 'automationRules')} automation rules`,
-      rest: `, up from ${amount('free', 'automationRules')}.`,
+      key: 'members',
+      lead: 'As many people as you like',
+      rest: `, up from ${TIER_LIMITS.free.spaceMembers}.`,
     },
     {
       key: 'room',
-      lead: `${amount(tier, 'aiCreditsPerMonth')} AI credits ${perMember ? 'a member' : 'a month'}, ${amount(tier, 'imageStorageBytes')} of images${perMember ? ' a member' : ''}`,
-      rest: ', and every version and snapshot kept.',
+      lead: `${amount(tier, 'aiCreditsPerMonth')} AI credits a month and ${amount(tier, 'imageStorageBytes')} of images`,
+      rest: ' for each member, and every version kept.',
     },
   ];
 }

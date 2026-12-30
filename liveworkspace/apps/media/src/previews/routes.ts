@@ -26,7 +26,7 @@ import {
 } from '@liveworkspace/media';
 import { PREVIEW_READER_PARAM, previewReaderKey } from '@liveworkspace/media/preview-reader';
 import type { Env } from '../env';
-import { reachItem, reachLink, type PreviewItem } from './access';
+import { isRefused, reachItem, reachLink, type PreviewItem, type Reach } from './access';
 import { shareCardPng } from './share-card-png';
 import { cardKey, drawing, svgText, type Defer, type Drawing, type Subject } from './store';
 
@@ -57,6 +57,24 @@ const unavailable = () =>
     status: 503,
     headers: { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' },
   });
+
+// Why there is no item to draw, as the caller hears it: missing, the index out of reach, or too many wrong tries.
+function refusedAnswer(
+  reach: Extract<Reach, string | { limited: true }>,
+  headers: Record<string, string> = {},
+): Response {
+  if (reach === 'unavailable') return unavailable();
+  if (reach === 'denied') return denied(headers);
+  return new Response(JSON.stringify({ error: 'rate_limited' }), {
+    status: 429,
+    headers: {
+      'Content-Type': 'application/json',
+      'Cache-Control': 'no-store',
+      'Retry-After': reach.retryAfter,
+      ...headers,
+    },
+  });
+}
 
 function svgResponse(
   d: Extract<Drawing, { kind: 'svg' }>,
@@ -101,8 +119,7 @@ async function itemPreview(request: Request, env: Env, url: URL, id: string, def
   }
   const appearance = asked;
   const item = await reachItem(env, request, id);
-  if (item === 'unavailable') return unavailable();
-  if (item === 'denied') return denied();
+  if (isRefused(item)) return refusedAnswer(item);
   // What it shows depends on who asks, and a browser keeps it by its URL alone: kept only under a URL naming this
   // reader, else asked again every time (previews.md "Only for the reader it names"). A public link's picture must not
   // outlive its post in a browser: no day-long cache for it.
@@ -125,15 +142,15 @@ async function itemPreview(request: Request, env: Env, url: URL, id: string, def
 // ---------- A share link's doors -----------------------------------------------------------------------------------
 
 async function shareDoor(
+  request: Request,
   url: URL,
   env: Env,
   code: string,
   door: SharePreviewDoor,
   defer: Defer,
 ): Promise<Response> {
-  const item = await reachLink(env, code);
-  if (item === 'unavailable') return unavailable();
-  if (item === 'denied') return denied(PUBLIC_HEADERS);
+  const item = await reachLink(env, request, code);
+  if (isRefused(item)) return refusedAnswer(item, PUBLIC_HEADERS);
   const isPublic = item.publicCode !== null;
 
   if (door === 'card') {
@@ -245,7 +262,7 @@ export async function handlePreviews(
   if (head === 'items' && key && segments.length === 2)
     return itemPreview(request, env, url, key, defer);
   if (head === 'share' && key && segments.length === 3 && isSharePreviewDoor(door)) {
-    return shareDoor(url, env, key, door, defer);
+    return shareDoor(request, url, env, key, door, defer);
   }
   return denied();
 }

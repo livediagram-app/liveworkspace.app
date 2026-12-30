@@ -59,7 +59,7 @@ For Product Hunt, app store short descriptions, README intros.
 > templates, recolor everything with 31 themes, and step back any slip with
 > undo. Share links as an editor, participant or viewer any time.
 >
-> It is MIT-licensed and free to use, with every feature on the free plan. [108 words]
+> It is MIT-licensed and free to use, with almost every feature on the free plan. [109 words]
 
 ---
 
@@ -91,8 +91,8 @@ For longer listing bodies and "about this project" sections.
 > or viewer and revoke them whenever you like. Export any tab to JSON, Mermaid,
 > Markdown, Excalidraw, PNG, SVG, or PDF.
 >
-> livediagram is MIT-licensed and free to use, with every
-> feature on the free plan. [244 words]
+> livediagram is MIT-licensed and free to use, with almost every
+> feature on the free plan. [245 words]
 
 ---
 
@@ -149,8 +149,8 @@ detailed GitHub / Product Hunt write-up.
 > #### Free, open, and yours
 >
 > livediagram is MIT-licensed and publicly viewable. The hosted version at
-> livediagram.app is free to use, with every feature on the free plan and
+> livediagram.app is free to use, with almost every feature on the free plan and
 > no trial. The open-source core never
 > calls home and never gates features behind a license check.
 >
-> Open a link, draw, share. That is the whole pitch. [475 words]
+> Open a link, draw, share. That is the whole pitch. [476 words]

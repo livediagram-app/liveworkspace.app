@@ -8,6 +8,7 @@
 import { useEffect, useSyncExternalStore } from 'react';
 import { watchAiEnabled } from '@liveworkspace/settings-ui/ai-enabled';
 import { bearerSettingsRequest, type SettingsRequest } from '@liveworkspace/settings-ui/request';
+import type { AiKeysAnswer } from '@liveworkspace/settings-ui/ai-source';
 import { workbench } from '../../bindings';
 
 export type AiSourceScope = {
@@ -57,10 +58,22 @@ export const accountDoor = (): SettingsRequest =>
     token: () => workbench.api.currentBearer(),
   }));
 
-/** Whether the person's own key applies (no item, so no team key): asked when a feature is about to run, never on
- *  load. False on any failure to read, so the feature runs as it would with no key. */
-export async function hasOwnAiKey(): Promise<boolean> {
-  // The door answers every failure (offline, signed out) rather than throwing. Only `key` is read.
-  const answer = await accountDoor()<{ key: unknown }>('/ai-key');
-  return answer.ok && answer.data.key !== null;
+/** The team whose key may read the open item's work: null for a personal item, or a guest. */
+export const editorAiTeamId = (): string | null => (scope.signedIn ? scope.teamId : null);
+
+/** Whether a key applies to the open item's work, the team's or the person's own, by the same order the source line
+ *  and the servers follow: asked when a feature is about to run, never on load. False on any failure to read, so the
+ *  feature runs as it would with no key. */
+export async function aiKeyApplies(): Promise<boolean> {
+  const teamId = editorAiTeamId();
+  // The door answers every failure (offline, signed out) rather than throwing.
+  const answer = await accountDoor()<AiKeysAnswer>('/ai-key');
+  if (!answer.ok) return false;
+  // The line's own rule, loaded with the dialog that shows the line, so an editor's first load carries none of it.
+  try {
+    const { aiSourceOf } = await import('@liveworkspace/settings-ui/ai-source');
+    return aiSourceOf(answer.data, teamId).kind === 'key';
+  } catch {
+    return false;
+  }
 }

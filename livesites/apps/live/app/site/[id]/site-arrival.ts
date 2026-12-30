@@ -24,7 +24,7 @@ import { siteGrant, sitePasswordLink } from '@/lib/api/site-grants';
 import { isEditorPath } from '@/lib/legacy-editor-path';
 import { resolveSiteSession } from './editor-page-helpers';
 import type { CommunitySession } from './editor-realtime';
-import type { ShareGate } from '@liveworkspace/workbench/lib/share-restriction';
+import type { LoadError, ShareGate } from '@liveworkspace/workbench/lib/share-restriction';
 
 type SetState<T> = Dispatch<SetStateAction<T>>;
 
@@ -34,7 +34,7 @@ export type BootstrapSet = {
   setSiteId: SetState<string | null>;
   setSiteName: SetState<string>;
   setSiteNotFound: SetState<boolean>;
-  setLoadError: SetState<boolean>;
+  setLoadError: SetState<LoadError>;
   // The site is in the Trash (docs/specs/013-workspace/trash.md).
   setSiteTrashed: (trashed: boolean) => void;
   setSiteOwnerName: SetState<string | null>;

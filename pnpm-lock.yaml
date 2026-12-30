@@ -8274,6 +8274,9 @@ importers:
       '@liveworkspace/sites':
         specifier: workspace:*
         version: link:../../../packages/sites
+      '@liveworkspace/subscription':
+        specifier: workspace:^
+        version: link:../../../packages/subscription
       '@liveworkspace/telemetry':
         specifier: workspace:*
         version: link:../../../packages/telemetry
@@ -9452,6 +9455,9 @@ importers:
 
   liveworkspace/apps/subscription:
     dependencies:
+      '@liveworkspace/api-schema':
+        specifier: workspace:*
+        version: link:../../../packages/api-schema
       '@liveworkspace/auth-client':
         specifier: workspace:*
         version: link:../../../packages/auth-client
@@ -11311,6 +11317,9 @@ importers:
 
   packages/media:
     dependencies:
+      '@liveworkspace/api-schema':
+        specifier: workspace:*
+        version: link:../api-schema
       '@liveworkspace/model-core':
         specifier: workspace:*
         version: link:../model-core

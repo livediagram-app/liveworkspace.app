@@ -7,6 +7,7 @@
 // A workspace frame opening a project shared with the person opens it by its link, as the Explorer does (WB53):
 // the link's code resolves the project and its role, the password gate asks when the link has one, and the code
 // rides every later request of the project.
+import { shareLoadErrorOf, type LoadError } from '@liveworkspace/workbench/lib/share-restriction';
 import type { Dispatch, MutableRefObject, SetStateAction } from 'react';
 import { capWorkbenchRole, type Project, type ShareRole } from '@liveplanner/api-schema';
 import type { WorkbenchProjectSession } from '@/components/providers/workbench-session-context';
@@ -43,7 +44,7 @@ type WorkbenchBootstrapDeps = {
     setSelfParticipant: SetState<Participant>;
     setProjectId: SetState<string | null>;
     setProjectTrashed: (trashed: boolean) => void;
-    setLoadError: SetState<boolean>;
+    setLoadError: SetState<LoadError>;
     setProjectNotFound: SetState<boolean>;
     setProjectServerStored: (stored: boolean) => void;
     setIsOwner: SetState<boolean>;
@@ -98,7 +99,7 @@ export async function loadWorkbenchProject({
       : await loadAsOwner(self.id, projectId);
   } catch (err) {
     if (isProjectTrashedError(err)) set.setProjectTrashed(true);
-    else set.setLoadError(true);
+    else set.setLoadError(shareLoadErrorOf(err));
     settle();
     return;
   }

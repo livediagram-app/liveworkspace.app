@@ -17,7 +17,6 @@ import { person, subscriptionStub } from './test-subscription';
 const BASE = 'https://liveworkspace.app/api/media';
 const FREE = TIER_LIMITS.free;
 const PRO = TIER_LIMITS.pro;
-const TEAM = TIER_LIMITS.team;
 
 let db: TestDb;
 beforeEach(() => {
@@ -167,9 +166,9 @@ describe('Largest Image', () => {
 });
 
 describe('who pays', () => {
-  it('lends a Free uploader none of a Pro for Teams item’s storage', async () => {
+  it('lends a Free uploader none of a Pro team’s item’s storage', async () => {
     const owner = person('free');
-    const sub = subscriptionStub({ 't:team_garden': 'team' });
+    const sub = subscriptionStub({ 't:team_garden': 'pro' });
     const env = { ...db.env, ...sub.env };
     const headers = { [MEDIA_ITEM_OWNER_HEADER]: 't:team_garden' };
     // Their gallery is their own: it fills at Free's 500 MB in the team's item too (it was the team's pool, in
@@ -184,7 +183,7 @@ describe('who pays', () => {
       current: FREE.imageStorageBytes,
       owner: `p:${owner}`,
     });
-    expect(TEAM.imageStorageBytes).toBeGreaterThan(FREE.imageStorageBytes);
+    expect(PRO.imageStorageBytes).toBeGreaterThan(FREE.imageStorageBytes);
   });
 
   it('holds a guest’s gallery to Free in a paying owner’s item', async () => {
@@ -276,53 +275,72 @@ describe('Image Storage', () => {
     expect((await upload(env, png(100), { owner })).status).toBe(200);
   });
 
-  // A team's gallery pools 25 GB a seat (owner, 2026-12-06). Its seats come from the entitlement, never the request.
+  // A team's gallery pools 5 GB a member (Thomas, 2026-12-30). How many come from the entitlement, never the request.
   const GB = 1000 * 1000 * 1000;
-  it('fills a three-seat team’s gallery at 75 GB, naming the team', async () => {
+  it('fills a three-person team’s gallery at 15 GB, naming the team', async () => {
     const team = 'team:team_three';
-    const sub = subscriptionStub({ 't:team_three': 'team' }, { 't:team_three': 3 });
+    const sub = subscriptionStub({ 't:team_three': 'pro' }, { 't:team_three': 3 });
     const env = { ...db.env, ...sub.env };
-    await fill(team, 75 * GB - 100);
+    await fill(team, 15 * GB - 100);
     expect((await upload(env, png(100, 1), { owner: team })).status).toBe(200);
     const full = await upload(env, png(100, 2), { owner: team });
     expect(full.status).toBe(403);
     expect(await full.json()).toEqual({
       error: 'gallery_full',
       reason: 'bytes',
-      limit: 75 * GB,
-      current: 75 * GB,
+      limit: 15 * GB,
+      current: 15 * GB,
       owner: 't:team_three',
     });
   });
 
-  it('lets a ten-seat team’s gallery fill to 250 GB', async () => {
+  it('lets a ten-person team’s gallery fill to 50 GB', async () => {
     const team = 'team:team_ten';
-    const sub = subscriptionStub({ 't:team_ten': 'team' }, { 't:team_ten': 10 });
+    const sub = subscriptionStub({ 't:team_ten': 'pro' }, { 't:team_ten': 10 });
     const env = { ...db.env, ...sub.env };
-    await fill(team, 250 * GB - 100);
+    await fill(team, 50 * GB - 100);
     expect((await upload(env, png(100, 1), { owner: team })).status).toBe(200);
     expect(await (await upload(env, png(100, 2), { owner: team })).json()).toMatchObject({
       error: 'gallery_full',
-      limit: 250 * GB,
+      limit: 50 * GB,
     });
-    expect((await list(env, team)).storage).toMatchObject({ used: 250 * GB, limit: 250 * GB });
+    expect((await list(env, team)).storage).toMatchObject({ used: 50 * GB, limit: 50 * GB });
   });
 
   it('keeps every image of a team already over its pool, refusing only new uploads', async () => {
-    // Stored under the flat 250 GB a team had before, now three seats: 75 GB.
+    // Stored under the 25 GB a seat a team had before, now 5 GB for each of its three people.
     const team = 'team:team_over';
-    const sub = subscriptionStub({ 't:team_over': 'team' }, { 't:team_over': 3 });
+    const sub = subscriptionStub({ 't:team_over': 'pro' }, { 't:team_over': 3 });
     const env = { ...db.env, ...sub.env };
-    await fill(team, 250 * GB);
+    await fill(team, 60 * GB);
     const refused = await upload(env, png(100), { owner: team });
     expect(await refused.json()).toMatchObject({
       error: 'gallery_full',
-      limit: 75 * GB,
-      current: 250 * GB,
+      limit: 15 * GB,
+      current: 60 * GB,
     });
     const listed = await list(env, team);
     expect(listed.images).toHaveLength(1);
-    expect(listed.storage).toMatchObject({ used: 250 * GB, limit: 75 * GB });
+    expect(listed.storage).toMatchObject({ used: 60 * GB, limit: 15 * GB });
+  });
+
+  it('takes more again once a team over its pool deletes enough, and holds a Pro space of one to 5 GB', async () => {
+    const alone = person('pro');
+    const sub = subscriptionStub({ [`p:${alone}`]: 'pro' }, { [`p:${alone}`]: 1 });
+    const env = { ...db.env, ...sub.env };
+    await fill(alone, 5 * GB - 100);
+    const last = await upload(env, png(100, 1), { owner: alone });
+    const { image } = (await last.json()) as { image: { id: string } };
+    const full = await upload(env, png(100, 2), { owner: alone });
+    expect(await full.json()).toMatchObject({ error: 'gallery_full', limit: 5 * GB });
+    await worker.fetch(
+      new Request(`${BASE}/app/images/${image.id}?owner=${alone}`, {
+        method: 'DELETE',
+        headers: { Authorization: 'Bearer ld-key', 'X-Media-App': 'livediagram.app' },
+      }),
+      env,
+    );
+    expect((await upload(env, png(100, 2), { owner: alone })).status).toBe(200);
   });
 
   it('answers the gallery with its storage, from the owner’s own tier', async () => {

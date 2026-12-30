@@ -6,10 +6,11 @@ import { inTeamNow, reachesFolder } from './fresh-teams';
 import { FOLDER_NAME_MAX, TITLE_MAX, type Folder } from '@liveworkspace/index-client';
 import { truncateName } from '@liveworkspace/model-core/names';
 import { cutText } from '@liveworkspace/model-core/text-cut';
-import { personalScope, scopeOf, scopesOf, teamScope, type Person } from './auth';
+import { personalScope, scopesOf, teamScope, type Person } from './auth';
 import { decodeCursor, encodeCursor, isId, parseLimit } from './codec';
 import type { PersonContext } from './context';
 import { touchItem } from './drive';
+import { placeOf, spaceSeenBy } from './my-work';
 import type { Env } from './env';
 import { handleFolderPreviews } from './folder-previews';
 import { badRequest, conflict, forbidden, json, noContent, notFound, readObject } from './http';
@@ -25,11 +26,11 @@ export type FolderRow = {
   updated_at: number;
 };
 
-const toFolder = (row: FolderRow): Folder => ({
+const toFolder = (row: FolderRow, person: Person): Folder => ({
   id: row.id,
   name: row.name,
   parentId: row.parent_id,
-  teamId: row.team_id,
+  teamId: spaceSeenBy(row, person.id),
   ownerId: row.owner_id,
   createdAt: row.created_at,
   updatedAt: row.updated_at,
@@ -109,7 +110,7 @@ export async function handleFolders(ctx: PersonContext): Promise<Response> {
       const page = more ? results.slice(0, limit) : results;
       const last = page[page.length - 1];
       return json({
-        folders: page.map(toFolder),
+        folders: page.map((row) => toFolder(row, person)),
         nextCursor: more && last ? encodeCursor({ at: last.created_at, id: last.id }) : null,
       });
     }
@@ -152,12 +153,13 @@ async function createFolder(ctx: PersonContext): Promise<Response> {
   if (body.teamId != null && !isId(body.teamId)) return badRequest('invalid_team');
   const teamId = (body.teamId as string | null | undefined) ?? null;
   if (teamId && !(await inTeamNow(env, person, teamId))) return forbidden('not_team_member');
-  const scope = scopeOf(person.id, teamId);
+  // Made in someone's My Work, it is theirs (my-work.ts).
+  const place = placeOf(person.id, teamId);
   let parentId: string | null = null;
   if (body.parentId != null) {
     if (!isId(body.parentId)) return badRequest('invalid_folder');
     const parent = await getFolderRow(env, body.parentId);
-    if (!parent || parent.scope !== scope) return notFound('folder_not_found');
+    if (!parent || parent.scope !== place.scope) return notFound('folder_not_found');
     parentId = parent.id;
   }
   const now = Date.now();
@@ -165,9 +167,9 @@ async function createFolder(ctx: PersonContext): Promise<Response> {
     id: (body.id as string | undefined) ?? crypto.randomUUID(),
     name,
     parent_id: parentId,
-    owner_id: person.id,
-    team_id: teamId,
-    scope,
+    owner_id: place.ownerId,
+    team_id: place.teamId,
+    scope: place.scope,
     created_at: now,
     updated_at: now,
   };
@@ -184,7 +186,7 @@ async function createFolder(ctx: PersonContext): Promise<Response> {
     throw err;
   }
   touchItem(ctx.drive, row);
-  return json({ folder: toFolder(row) }, { status: 201 });
+  return json({ folder: toFolder(row, person) }, { status: 201 });
 }
 
 async function updateFolder(ctx: PersonContext, folder: FolderRow): Promise<Response> {
@@ -231,5 +233,5 @@ async function updateFolder(ctx: PersonContext, folder: FolderRow): Promise<Resp
   const updated = await getFolderRow(env, folder.id);
   if (!updated) return notFound();
   if (name !== undefined || parentId !== undefined) touchItem(ctx.drive, folder);
-  return json({ folder: toFolder(updated) });
+  return json({ folder: toFolder(updated, ctx.person) });
 }

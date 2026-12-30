@@ -402,6 +402,7 @@ a notice queue's two lines are literals in its own file, written by `notice-queu
 | Rate limit `MIGRATION_LIMITER`           | 60 per 60 s                                                        |
 | Rate limit `SHARE_GUESS_VISITOR_LIMITER` | 10 per 60 s                                                        |
 | Rate limit `SHARE_GUESS_ITEM_LIMITER`    | 30 per 60 s                                                        |
+| Rate limit `SHARE_CODE_LIMITER`          | 10 per 60 s                                                        |
 | Crons                                    | `23 4 * * *`, `*/15 * * * *`                                       |
 | Var `ENVIRONMENT`                        | `production`                                                       |
 | Var `ACCOUNTS_URL`                       | `https://www.liveworkspace.app`                                    |
@@ -423,6 +424,7 @@ a notice queue's two lines are literals in its own file, written by `notice-queu
 | Rate limit `MIGRATION_LIMITER`           | 60 per 60 s                                            |
 | Rate limit `SHARE_GUESS_VISITOR_LIMITER` | 10 per 60 s                                            |
 | Rate limit `SHARE_GUESS_ITEM_LIMITER`    | 30 per 60 s                                            |
+| Rate limit `SHARE_CODE_LIMITER`          | 10 per 60 s                                            |
 | Crons                                    | `23 4 * * *`, `*/15 * * * *`                           |
 | Var `ENVIRONMENT`                        | `staging`                                              |
 | Var `ACCOUNTS_URL`                       | `https://staging.liveworkspace.app`                    |

@@ -329,3 +329,10 @@ in 51 scopes and 30,000 events: about 20 ms CPU locally, `home-dash.test.ts`). A
 
 - `IDX4`: a copy reached through a link lands at the root of the copier's own space, in no team.
 - `IDX5`: a move leaves `updated_at` alone; only a rename or a content push moves it.
+
+## A shared My Work
+
+`my-work.ts`: `placeOf(personId, teamId)` turns a wire id into what a row stores (`my_<owner>` into `owner_id` the owner,
+`team_id` null, scope `p:<owner>`). `teamScope('my_<owner>')` is `p:<owner>`. `directAccess` lets a person whose teams hold
+`my_<row.owner_id>` edit a row whose `team_id` and `archived_at` are both null, `via: 'team'`, and `toItem` then answers
+`teamId: my_<owner>`.

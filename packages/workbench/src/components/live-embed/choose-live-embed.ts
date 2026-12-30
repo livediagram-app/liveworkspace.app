@@ -121,6 +121,8 @@ export async function resolvePastedLink(
           ok: false,
           words: 'This link has a password. Open it once in its app, then choose it from Recent.',
         };
+      if (error.status === 429)
+        return { ok: false, words: 'Too many tries just now. Wait a minute and try again.' };
       if (error.status === 410) return { ok: false, words: 'That file is no longer there.' };
       if (error.status === 404 || error.status === 403)
         return { ok: false, words: 'That link no longer opens anything.' };

@@ -1,3 +1,4 @@
+import { answerEvents, fakeFetch, streamResponse } from '@liveworkspace/ai/testing';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { AI_CREDITS_USED } from '@liveplanner/items';
 import type { FormDraftErrorBody, PlanDraftErrorBody } from '@liveplanner/api-schema';
@@ -19,6 +20,12 @@ import { makeTestRouteContext } from './test-route-context';
 // Pro on, one of the signed-in PERSON's credits for the month a draft, spent before the model is asked; with Pro
 // off, nothing. The subscription service and Workers AI are stand-ins.
 vi.mock('../server-telemetry', () => ({ reportServerEvent: async () => {} }));
+// Whose key applies: none, so built-in AI, unless a test says otherwise.
+const keyFor = vi.hoisted(() => vi.fn(async (): Promise<unknown> => null));
+vi.mock('@liveworkspace/auth-client/ai-key', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('@liveworkspace/auth-client/ai-key')>()),
+  personAiKey: keyFor,
+}));
 
 const PLAN = {
   outcome: 'plan',
@@ -73,9 +80,14 @@ function world(tiers?: Parameters<typeof fakeSubscription>[0]) {
 beforeEach(() => {
   asked = 0;
   counts = new Map();
+  keyFor.mockReset();
+  keyFor.mockResolvedValue(null);
   vi.spyOn(console, 'info').mockImplementation(() => {});
 });
-afterEach(() => vi.restoreAllMocks());
+afterEach(() => {
+  vi.unstubAllGlobals();
+  vi.restoreAllMocks();
+});
 
 const draft = (kind: 'plan' | 'form', body: Record<string, unknown> = {}, account = 'user_a') => {
   reply = kind === 'plan' ? PLAN : FORM;
@@ -141,7 +153,7 @@ describe.each(['plan', 'form'] as const)('Describe a %s', (kind) => {
     world({ 'p:user_a': 'pro' });
     for (let i = 0; i < 11; i += 1) expect((await draft(kind)).status).toBe(200);
     expect(fake.to('spend')).toHaveLength(11);
-    // At the ceiling (a Pro month, 1,000): refused, no credit spent, and no "today's 10".
+    // At the ceiling: refused, no credit spent, and no "today's 10".
     counts.get(planDraftCountName('user_a'))!.set(PLAN_DRAFT_COUNT_KEY, {
       day: new Date().toISOString().slice(0, 10),
       count: BUILT_IN_CEILING_PER_PERSON_PER_DAY,
@@ -154,6 +166,28 @@ describe.each(['plan', 'form'] as const)('Describe a %s', (kind) => {
     expect(body.message).not.toMatch(/\d/);
     expect(fake.to('spend')).toHaveLength(11);
   });
+
+  it.each(['free', 'pro'] as const)(
+    'on their own key spends no credit on %s, the month used up',
+    async (tier) => {
+      world({ 'p:user_a': tier });
+      fake.spent.set('p:user_a:aiCredits', 100_000);
+      keyFor.mockResolvedValue({
+        status: 'key',
+        source: 'account',
+        provider: 'anthropic',
+        model: 'claude-opus-5-5',
+        key: 'sk-ant-test',
+      });
+      const answer = JSON.stringify(kind === 'plan' ? PLAN : FORM);
+      const { fetch, sent } = fakeFetch(() => streamResponse(answerEvents([answer])));
+      vi.stubGlobal('fetch', fetch);
+      expect((await draft(kind)).status).toBe(200);
+      expect(sent).toHaveLength(1);
+      expect(asked).toBe(0);
+      expect(fake.to('spend')).toEqual([]);
+    },
+  );
 
   it('keeps the day’s 10, in their words, with Pro off', async () => {
     world();
@@ -172,6 +206,6 @@ describe('the day’s bound on drafts', () => {
     expect(draftMetered(on, null)).toBe(true);
     expect(draftMetered(on, 't:team_1')).toBe(true);
     expect(draftDayCap(false)).toBe(10);
-    expect(draftDayCap(true)).toBe(500);
+    expect(draftDayCap(true)).toBe(BUILT_IN_CEILING_PER_PERSON_PER_DAY);
   });
 });

@@ -49,7 +49,7 @@ const billing = {
   organisationId: 'org_north',
   name: 'Northwind',
   allTeams: false,
-  tier: 'team',
+  tier: 'pro',
   state: 'active',
   currency: 'usd',
   unitAmount: 800,

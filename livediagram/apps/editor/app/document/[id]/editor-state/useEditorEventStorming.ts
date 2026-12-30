@@ -59,7 +59,7 @@ export function useEditorEventStorming({
 
   // Photo import (docs/specs/021-event-storming/event-storming.md Phase 8): reads a photographed wall, reconciles it
   // against this board and lands the result as an on-canvas DRAFT. Detection
-  // and reading are both in-browser now (Phase 9), so this needs no model key.
+  // is in-browser, and reading is too where there is no built-in AI and no key, so it is always offered.
   const photoDraft = usePhotoDraft({
     activeTab,
     activeId,

@@ -19,22 +19,24 @@ import { ContentBlockView } from './ContentBlockView';
 
 const AlertIcon = lucideGlyph(lucideCircleAlert, 16);
 
-// An optional pick can be taken back (forms.md "Filling in a form", Clear Answer): radio buttons, a rating and a
-// colour have no empty choice of their own, so a slip on one was otherwise an answer for good. A dropdown has
+// An optional pick can be taken back (forms.md "Filling in a form", Clear Answer): radio buttons, a rating, an
+// NPS, an Agree or Disagree and a colour have no empty choice of their own, so a slip on one was otherwise an answer for good. A dropdown has
 // "Choose…", and a text, date or tick answer empties in its own box.
 function clearsAnswer(question: PublicQuestion, value: unknown): boolean {
   if (question.required) return false;
   if (question.type === 'single')
     return !labelsAsOne(question) && typeof value === 'string' && value !== '';
-  if (question.type === 'rating') return typeof value === 'number';
-  if (question.type === 'colour') return typeof value === 'string' && value !== '';
+  // A score of 0 is an answer, so it can be taken back like any other.
+  if (question.type === 'rating' || question.type === 'nps') return typeof value === 'number';
+  if (question.type === 'colour' || question.type === 'agree')
+    return typeof value === 'string' && value !== '';
   return false;
 }
 
 // A single control is labelled by its prompt as a <label>; a group (choices, a rating) names itself by the prompt.
 export function labelsAsOne(question: PublicQuestion): boolean {
   return (
-    !['single', 'multi', 'rating', 'checkbox', 'colour'].includes(question.type) ||
+    !['single', 'multi', 'rating', 'nps', 'agree', 'checkbox', 'colour'].includes(question.type) ||
     (question.type === 'single' &&
       (!!question.dropdown || (question.options?.length ?? 0) > DROPDOWN_AFTER))
   );

@@ -57,7 +57,10 @@ describe('a burst of Drive-side changes', () => {
     expect(h.alarmStats().alarms).toBeGreaterThanOrEqual(Math.ceil(500 / DRIVE_PASS_MAX_INBOUND));
     expectWithinBudget(h, DRIVE_PASS_SUBREQUEST_BUDGET);
     // Done: nothing more to apply, nothing written back, and the page token caught up.
-    expect(h.mirror.connectionSummary(PERSON)).toMatchObject({ syncing: false, status: 'ok' });
+    expect(h.mirror.connectionSummary(PERSON, true)).toMatchObject({
+      syncing: false,
+      status: 'ok',
+    });
     h.index.writes = [];
     const uploads = h.google.requests.length;
     await h.pass();
@@ -132,7 +135,10 @@ describe('a picture bigger than the budget', () => {
     const made = h.index.addItem({ name: 'Made meanwhile' });
     h.index.items.get(binned!)!.trashedAt = h.clock.now();
     await h.runDue(200);
-    expect(h.mirror.connectionSummary(PERSON)).toMatchObject({ syncing: false, status: 'ok' });
+    expect(h.mirror.connectionSummary(PERSON, true)).toMatchObject({
+      syncing: false,
+      status: 'ok',
+    });
     expect(h.index.wholeReads).toBe(whole + 1);
     // At least the 62 pages over a quarter of the budget each, and never a pass past the budget.
     expect(h.alarmStats().alarms).toBeGreaterThanOrEqual(Math.ceil(62 / (budget / 4)));
@@ -167,7 +173,7 @@ describe('a pass that makes no progress', () => {
     await h.pass();
     expect(h.alarmStats().alarms).toBe(DRIVE_PASS_STALLS_MAX);
     expectWaiting(h);
-    expect(h.mirror.connectionSummary(PERSON)).toMatchObject({ syncing: true, status: 'ok' });
+    expect(h.mirror.connectionSummary(PERSON, true)).toMatchObject({ syncing: true, status: 'ok' });
     // Still no progress: one pass per wait, never back to every second.
     h.resetAlarmStats();
     h.clock.advance(h.alarm.at! - h.clock.now());
@@ -178,7 +184,10 @@ describe('a pass that makes no progress', () => {
     h.setBudget(undefined);
     h.clock.advance(DRIVE_ITEM_MIN_WRITE_INTERVAL_MS);
     await h.runDue();
-    expect(h.mirror.connectionSummary(PERSON)).toMatchObject({ syncing: false, status: 'ok' });
+    expect(h.mirror.connectionSummary(PERSON, true)).toMatchObject({
+      syncing: false,
+      status: 'ok',
+    });
   }
 
   it('slows to the write interval when the budget runs out before anything is applied', async () => {
@@ -222,6 +231,6 @@ describe('a pass that makes no progress', () => {
     await h.runDue(100);
     // Every batch wrote something, so none slowed: all done within the alarms run straight away.
     expect(h.alarmStats().alarms).toBeGreaterThan(DRIVE_PASS_STALLS_MAX);
-    expect(h.mirror.connectionSummary(PERSON)).toMatchObject({ syncing: false });
+    expect(h.mirror.connectionSummary(PERSON, true)).toMatchObject({ syncing: false });
   });
 });

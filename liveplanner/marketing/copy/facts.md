@@ -55,7 +55,7 @@ team, not the individual.
   Content Calendar, Hiring Pipeline, OKRs, Product Launch, Feedback Board and
   Task Tracker; spreadsheets such as Budget Planner, Timesheet, Invoice,
   Expense Report, Sales Pipeline and Inventory; forms such as Bug Report,
-  Feedback, Feature Request, Event RSVP, Job Application and Contact; or a blank
+  Feedback, Feature Request, Event RSVP, Job Application, Contact and Survey; or a blank
   board, sheet or form.
 - Real-time collaboration: live presence, edits that land for everyone at once,
   each person's selection in their own colour, comments, and undo and redo
@@ -75,7 +75,7 @@ team, not the individual.
 
 - MIT licensed and open source, in the liveworkspace monorepo.
 - Free at liveplanner.app, almost every feature works on the free plan. Pro, a paid tier,
-  adds public roadmaps and calendar feeds (Subscribe to Calendar) and raises a few limits; no other feature
+  adds public roadmaps, calendar feeds (Subscribe to Calendar) and Google Drive sync, and raises a few limits; no other feature
   is Pro-only. Don't claim there is no paid tier, and don't lead with Pro.
 - No ads and no third-party trackers. Boards and sheets export (CSV, image,
   PDF, Markdown outline), so work is never locked in.

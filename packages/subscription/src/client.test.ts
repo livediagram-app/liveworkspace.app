@@ -87,17 +87,14 @@ describe('with Pro off', () => {
       tier: 'free',
     });
     await client.removeFromGauge(ADA, 'publicRoadmaps', 'b1');
-    expect(
-      await client.countItem({ owner: ADA, meter: 'rules', item: 'plan-1', used: 3, adding: true }),
-    ).toEqual({ ok: true, used: 0, limit: 25, tier: 'free' });
     expect(calls).toEqual([]);
   });
 
   it('enforces the legacy cap, where there was one', () => {
-    expect(limitOf(null, 'automationRules', 50)).toBe(50);
+    expect(limitOf(null, 'historyDays', 50)).toBe(50);
     expect(limitOf(null, 'formResponsesPerMonth', null)).toBeNull();
-    expect(limitOf(pro(), 'automationRules', 50)).toBeNull();
-    expect(limitOf(freeEntitlement(ADA), 'automationRules', 50)).toBe(25);
+    expect(limitOf(pro(), 'historyDays', 50)).toBeNull();
+    expect(limitOf(freeEntitlement(ADA), 'spaceMembers', 200)).toBe(5);
     expect(limitOf(freeEntitlement(ADA), 'historyDays', 30)).toBe(7);
   });
 });
@@ -107,12 +104,10 @@ describe('without a key', () => {
     for (const key of [undefined, '']) {
       const { client, calls } = setup(() => Response.json(pro()), { key });
       expect(await client.entitlement(ADA)).toEqual(freeEntitlement(ADA));
-      expect(
-        await client.countItem({ owner: ADA, meter: 'rules', item: 'plan-1', used: 3 }),
-      ).toEqual({
+      expect(await client.spend(ADA, 'formResponses')).toEqual({
         ok: true,
         used: 0,
-        limit: 25,
+        limit: 100,
         tier: 'free',
         unmetered: 'no_key',
       });
@@ -260,7 +255,7 @@ describe('an entitlement', () => {
   });
 
   it('fills a limit the service did not send, or sent wrong, from this build’s own: never unlimited', async () => {
-    const own = limitsFor('team', 4);
+    const own = limitsFor('pro', 4);
     const sent = {
       ...own,
       // A key this build knows and an older service does not: absent.
@@ -273,9 +268,9 @@ describe('an entitlement', () => {
       automationRunsPerMonth: null,
       walkthroughsStored: null,
       // ...and where one has, it is kept.
-      automationRules: null,
+      emailToBoardPerMonth: null,
       ownAiKey: 'yes',
-      // A yes-or-no an older service never sent: this build's own for the tier (Pro for Teams has calendar feeds).
+      // A yes-or-no an older service never sent: this build's own for the tier (Pro has calendar feeds).
       calendarFeeds: undefined,
       // What the service did say is kept, a number where this build has none included.
       publicRoadmaps: 7,
@@ -288,30 +283,31 @@ describe('an entitlement', () => {
     const entitlement = await client.entitlement('t:team_1');
     expect(entitlement).toEqual({
       owner: 't:team_1',
-      tier: 'team',
+      // The tier a service from before the two tiers says: Pro.
+      tier: 'pro',
       seats: 4,
       limits: {
         ...own,
-        automationRules: null,
+        emailToBoardPerMonth: null,
         publicRoadmaps: 7,
         imageStorageBytes: 123,
       },
     });
-    // The pooled limits filled in are the team's seats' worth.
-    expect(entitlement?.limits.aiCreditsPerMonth).toBe(2000);
+    // The pooled limits filled in are its seats' worth.
+    expect(entitlement?.limits.aiCreditsPerMonth).toBe(1200);
     expect(Object.keys(entitlement!.limits).sort()).toEqual(Object.keys(own).sort());
     const flagged = setup(() =>
       Response.json({ ...pro(), limits: { ...limitsFor('pro'), ownAiKey: false } }),
     );
     expect((await flagged.client.entitlement(ADA))?.limits.ownAiKey).toBe(false);
     expect(entitlement?.limits.calendarFeeds).toBe(true);
-    // A service deployed before team Drive sync was gated sends none: Pro for Teams' own yes (Work Tracker 1973).
-    expect(entitlement?.limits.teamDriveSync).toBe(true);
+    // A service deployed before Drive sync was Pro's sends none: Pro's own yes.
+    expect(entitlement?.limits.driveSync).toBe(true);
     const free = setup(() =>
-      Response.json({ ...pro(), tier: 'free', seats: 1, limits: { automationRules: 25 } }),
+      Response.json({ ...pro(), tier: 'free', seats: 1, limits: { emailToBoardPerMonth: 100 } }),
     );
     expect((await free.client.entitlement(ADA))?.limits.calendarFeeds).toBe(false);
-    expect((await free.client.entitlement(ADA))?.limits.teamDriveSync).toBe(false);
+    expect((await free.client.entitlement(ADA))?.limits.driveSync).toBe(false);
   });
 
   it('is remembered for no more owners than the cache holds: the oldest goes first', async () => {
@@ -573,7 +569,7 @@ describe('a spend', () => {
     expect(await client.spend(ADA, 'aiCredits')).toEqual({
       ok: true,
       used: 0,
-      limit: 500,
+      limit: 300,
       tier: 'pro',
       unmetered: 'unreachable',
     });
@@ -701,21 +697,15 @@ describe('a gauge', () => {
   });
 });
 
-describe("an item's count", () => {
-  it('is told to the service, which answers the owner’s total', async () => {
-    const answer = { ok: false, used: 24, limit: 25, tier: 'free' } as const;
-    const { client, calls } = setup(() => Response.json(answer));
-    const request = { owner: ADA, meter: 'rules', item: 'plan-1', used: 7, adding: true } as const;
-    expect(await client.countItem(request)).toEqual(answer);
-    expect(calls[0]!.url.endsWith('/internal/item-count')).toBe(true);
-    expect(calls[0]!.body).toEqual(request);
-  });
-
-  it('is allowed, uncounted, with the service out of reach', async () => {
-    const { client } = setup(() => new Response(null, { status: 500 }));
-    expect(await client.countItem({ owner: ADA, meter: 'rules', item: 'plan-1', used: 7 })).toEqual(
-      { ok: true, used: 0, limit: 25, tier: 'free', unmetered: 'unreachable' },
-    );
+describe('a spend answered by a service from before the two tiers', () => {
+  it('reads its team tier as Pro', async () => {
+    const { client } = setup(() => Response.json({ ok: true, used: 1, limit: 7500, tier: 'team' }));
+    expect(await client.spend('t:team_1', 'automationRuns')).toEqual({
+      ok: true,
+      used: 1,
+      limit: 7500,
+      tier: 'pro',
+    });
   });
 });
 

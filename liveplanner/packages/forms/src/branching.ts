@@ -2,21 +2,44 @@
 // a respondent's answers show, which questions a rule may use, and whether a rule still holds together. Pure: the
 // builder, the respondent's page and the api's check all ask here, so they agree.
 import type { FormDefinition, FormQuestion, FormSection, SectionRule } from './model';
+import { NPS_SCORES, npsScoreOf } from './nps';
 
 // What a Checkbox question's answer reads as in a rule.
 export const CHECKBOX_TICKED = 'Ticked';
 export const CHECKBOX_UNTICKED = 'Not Ticked';
 
-const RULE_TYPES: ReadonlySet<FormQuestion['type']> = new Set(['single', 'multi', 'checkbox']);
+const RULE_TYPES: ReadonlySet<FormQuestion['type']> = new Set([
+  'single',
+  'multi',
+  'checkbox',
+  'nps',
+  'agree',
+]);
 
-// The answers a question offers a rule: a choice's options, a Checkbox's two states.
+// The answers a question offers a rule: a choice's options, a Checkbox's two states, an NPS's scores.
 export function ruleChoices(q: FormQuestion): string[] {
   if (q.type === 'checkbox') return [CHECKBOX_TICKED, CHECKBOX_UNTICKED];
+  if (q.type === 'nps') return NPS_SCORES.map(String);
   return [...(q.options ?? [])];
 }
 
-// The questions a rule on the section at `index` may use: every Single Choice, Multiple Choice or Checkbox question of
-// an earlier section, in form order.
+/** A rule's answers as its badge reads them: an NPS's scores in order, three or more in a row as a range ("0 to 6"). */
+export function ruleAnswerNames(q: Pick<FormQuestion, 'type'>, anyOf: readonly string[]): string[] {
+  if (q.type !== 'nps') return [...anyOf];
+  const scores = NPS_SCORES.filter((n) => anyOf.includes(String(n)));
+  const out: string[] = [];
+  for (let i = 0; i < scores.length;) {
+    let end = i;
+    while (scores[end + 1] === scores[end]! + 1) end += 1;
+    if (end - i >= 2) out.push(`${scores[i]} to ${scores[end]}`);
+    else for (let k = i; k <= end; k += 1) out.push(String(scores[k]));
+    i = end + 1;
+  }
+  return out;
+}
+
+// The questions a rule on the section at `index` may use: every Single Choice, Multiple Choice, Checkbox, NPS or
+// Agree or Disagree question of an earlier section, in form order.
 export function ruleQuestions(
   form: Pick<FormDefinition, 'sections'>,
   index: number,
@@ -49,6 +72,10 @@ export function ruleHolds(
 ): boolean {
   if (q.type === 'checkbox')
     return rule.anyOf.includes(answer === true ? CHECKBOX_TICKED : CHECKBOX_UNTICKED);
+  if (q.type === 'nps') {
+    const score = npsScoreOf(answer);
+    return score !== null && rule.anyOf.includes(String(score));
+  }
   if (Array.isArray(answer)) return answer.some((a) => rule.anyOf.includes(a as string));
   return typeof answer === 'string' && rule.anyOf.includes(answer);
 }

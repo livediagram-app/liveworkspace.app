@@ -5,7 +5,7 @@ import { describe, expect, it } from 'vitest';
 import { isLive, liveUntil } from '../../subscriptions/state';
 import { rowOf } from '../../test-kit';
 import { formOf } from './api';
-import { stripeConfig, tierOfPrice, type StripeConfig } from './config';
+import { isOurPrice, stripeConfig, type StripeConfig } from './config';
 import { isSignedByStripe, signatureOf } from './signature';
 import { rowFromStripe } from './sync';
 import { STRIPE_EVENTS } from './events';
@@ -70,14 +70,28 @@ describe('formOf', () => {
 });
 
 describe('stripeConfig', () => {
-  it('exists only with the key, the webhook secret and two different Prices', () => {
-    expect(config.prices).toEqual({ pro: 'price_pro', team: 'price_team' });
+  it('exists only with the key, the webhook secret and its Price', () => {
+    expect(config).toMatchObject({ price: 'price_pro', legacyPrices: ['price_old'] });
     expect(stripeConfig({ ...STRIPE_ENV, STRIPE_SECRET_KEY: ' ' })).toBeNull();
     expect(stripeConfig({ ...STRIPE_ENV, STRIPE_WEBHOOK_SECRET: undefined })).toBeNull();
-    expect(stripeConfig({ ...STRIPE_ENV, STRIPE_PRICE_TEAM: undefined })).toBeNull();
-    expect(stripeConfig({ ...STRIPE_ENV, STRIPE_PRICE_TEAM: 'price_pro' })).toBeNull();
-    expect(tierOfPrice(config, 'price_team')).toBe('team');
-    expect(tierOfPrice(config, 'price_other')).toBeNull();
+    // The Prices sold before never stand in for the one sold now, and are never needed.
+    expect(stripeConfig({ ...STRIPE_ENV, STRIPE_PRICE_PRO: undefined })).toBeNull();
+    expect(stripeConfig({ ...STRIPE_ENV, STRIPE_PRICE_PRO: ' ' })).toBeNull();
+    expect(stripeConfig({ ...STRIPE_ENV, STRIPE_PRICE_LEGACY: undefined })?.legacyPrices).toEqual(
+      [],
+    );
+  });
+
+  it('knows the Prices Pro was sold at before, however they are listed', () => {
+    const listed = stripeConfig({
+      ...STRIPE_ENV,
+      STRIPE_PRICE_LEGACY: ' price_a ,, price_b,price_pro, ',
+    })!;
+    expect(listed.legacyPrices).toEqual(['price_a', 'price_b']);
+    for (const price of ['price_pro', 'price_a', 'price_b'])
+      expect(isOurPrice(listed, price), price).toBe(true);
+    for (const price of ['price_old', 'price_other', '', ' '])
+      expect(isOurPrice(listed, price), price).toBe(false);
   });
 });
 
@@ -139,11 +153,11 @@ describe('rowFromStripe', () => {
     return result.row;
   };
 
-  it('makes an active row for its period, in its currency, at the amount the checkout showed', () => {
+  it('makes an active row for its period, in its currency, at the price of Pro there', () => {
     const row = made(
       stripeSub(ME, NOW, {
         currency: 'usd',
-        metadata: { owner: ME, by: 'user_ada', unit_amount: '10' },
+        metadata: { owner: ME, by: 'user_ada', unit_amount: '8' },
       }),
     );
     expect(row).toMatchObject({
@@ -152,7 +166,7 @@ describe('rowFromStripe', () => {
       state: 'active',
       seats: 1,
       currency: 'USD',
-      unit_amount: 10,
+      unit_amount: 8,
       period_start: Math.floor(NOW / 1000) * 1000,
       provider: 'stripe',
       provider_ref: 'sub_1',
@@ -168,12 +182,42 @@ describe('rowFromStripe', () => {
     const row = made(
       stripeSub(ME, NOW, { currency: 'jpy', metadata: { owner: ME, by: 'user_ada' } }),
     );
-    expect(row).toMatchObject({ currency: 'GBP', unit_amount: 8 });
+    expect(row).toMatchObject({ currency: 'GBP', unit_amount: 6 });
   });
 
-  it("follows a team's quantity, never below 3", () => {
-    expect(made(stripeSub(TEAM, NOW, { quantity: 7 })).seats).toBe(7);
-    expect(made(stripeSub(TEAM, NOW, { quantity: 1 })).seats).toBe(3);
+  it("follows a space's quantity, My Work's too, from one with no most", () => {
+    for (const owner of [ME, TEAM])
+      for (const quantity of [1, 2, 7, 250])
+        expect(made(stripeSub(owner, NOW, { quantity })).seats, `${owner} ${quantity}`).toBe(
+          quantity,
+        );
+  });
+
+  it('is Pro on a Price sold before, at what that checkout charged, and at Pro’s once Stripe moves it', () => {
+    const metadata = { owner: ME, by: 'user_ada', unit_amount: '8' };
+    const old = made(stripeSub(ME, NOW, { price: 'price_old', metadata }));
+    expect(old).toMatchObject({ tier: 'pro', state: 'active', unit_amount: 8 });
+    // Its metadata still says 8: the Price it is on is what counts.
+    expect(made(stripeSub(ME, NOW, { metadata }), old, NOW + 1000)).toMatchObject({
+      tier: 'pro',
+      unit_amount: 6,
+    });
+    // One whose metadata says nothing usable shows Pro's price.
+    for (const unit_amount of ['eight', '-1', '7.5'])
+      expect(
+        made(stripeSub(ME, NOW, { price: 'price_old', metadata: { ...metadata, unit_amount } }))
+          .unit_amount,
+        unit_amount,
+      ).toBe(6);
+  });
+
+  it('writes Pro over a row of the tier a team’s Pro had before', () => {
+    const held = rowOf(TEAM, NOW, {
+      tier: 'team' as never,
+      provider: 'stripe',
+      provider_ref: 'sub_1',
+    });
+    expect(made(stripeSub(TEAM, NOW), held).tier).toBe('pro');
   });
 
   it('is cancelling when cancelled at the period end or at a set time', () => {
@@ -253,7 +297,9 @@ describe('rowFromStripe', () => {
     expect(at(stripeSub(ME, NOW, { metadata: {} }))).toBe('not_ours');
     expect(at(stripeSub(ME, NOW, { metadata: { owner: 'x:1', by: 'a' } }))).toBe('not_ours');
     expect(at(stripeSub(ME, NOW, { price: 'price_other' }))).toBe('not_ours');
-    expect(at(stripeSub(ME, NOW, { price: 'price_team' }))).toBe('not_ours');
+    const unlisted = stripeConfig({ ...STRIPE_ENV, STRIPE_PRICE_LEGACY: undefined })!;
+    const old = stripeSub(ME, NOW, { price: 'price_old' });
+    expect(rowFromStripe(unlisted, old, null, NOW)).toBe('not_ours');
     expect(at({ ...stripeSub(ME, NOW), items: { data: [] } })).toBe('not_ours');
     for (const status of ['incomplete', 'incomplete_expired', 'paused'] as const) {
       expect(at(stripeSub(ME, NOW, { status }))).toBe('not_used');

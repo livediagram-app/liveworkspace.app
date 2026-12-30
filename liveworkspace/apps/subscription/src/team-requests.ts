@@ -1,4 +1,4 @@
-// A member's request for Pro for Teams (subscription.md "Ask an Admin"): kept here, one row per member, team and UTC
+// A member's request for Pro (subscription.md "Ask an Admin"): kept here, one row per member, team and UTC
 // day, and shown to the team's admins in Settings, under the team. Nothing is sent anywhere and no address is kept:
 // an admin reads who asked (by the name accounts shows the team), why and their note the next time they open
 // Subscription.
@@ -87,7 +87,7 @@ type Asked = {
 };
 
 type TeamRequestsRead = {
-  /** By team: how many members asked lately, and the newest few. A team nobody asked is absent. */
+  /** By team: how many members asked lately, and the newest few. A space nobody asked is absent. */
   byTeam: Map<OwnerScope, TeamRequests>;
   /** By team: when `account` themself asked today. */
   mine: Map<OwnerScope, number>;

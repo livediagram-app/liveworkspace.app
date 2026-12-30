@@ -82,7 +82,7 @@ describe('the words', () => {
     const base = { owner: ME, used: 0 } as const;
     expect(usageWords({ ...base, kind: 'images', limit: 500e6, maxImageBytes: 25e6 })).toEqual({
       each: 'Each image up to 25 MB. Your images in every app count here.',
-      note: 'Free keeps 500 MB. Pro keeps 25 GB.',
+      note: 'Free keeps 500 MB. Pro keeps 5 GB a member.',
     });
     expect(usageWords({ ...base, kind: 'walkthroughs', limit: 1, maxMs: 300_000 }).note).toBe(
       'Free keeps 1 walkthrough of up to 5 minutes. Pro keeps 250, up to 30 minutes.',

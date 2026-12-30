@@ -2,6 +2,7 @@
 // (app/<item>/[id]/useIdentityBootstrap.ts): the setters every editor names alike, what the seed is handed, and the
 // editor's own side (IdentityBootstrapDeps), each module read at call time so the editors' tests can mock it.
 import type { Dispatch, MutableRefObject, SetStateAction } from 'react';
+import type { LoadError } from '../../lib/share-restriction';
 import type { LastSeenCopy, LastSeenFirstTab } from '../../lib/api/last-seen-copies';
 import type { WarmOpenCopies } from '../../lib/warm-open';
 
@@ -9,7 +10,7 @@ export type BootstrapTiming = { endAfterPaint: () => void; cancel: () => void };
 
 /** The setters every editor names alike. */
 export type BootstrapCommonSet<P> = {
-  setLoadError: (failed: boolean) => void;
+  setLoadError: (failed: LoadError) => void;
   setHydrated: (hydrated: boolean) => void;
   setNameConfirmed: (confirmed: boolean) => void;
   setSelfParticipant: (participant: P) => void;

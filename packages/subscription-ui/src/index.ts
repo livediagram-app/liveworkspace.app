@@ -31,8 +31,7 @@ export {
   limitReachedSentence,
   nearLimitSentence,
   offerSentence,
-  upgradeLabel,
-  upgradeTier,
+  UPGRADE_LABEL,
 } from './limit-copy';
 export { ProNote, type ProNoteProps } from './ProNote';
 export { PRO_HELP_HREF, ProHelp } from './ProHelp';
@@ -59,15 +58,24 @@ export {
 } from './comparison/ComparisonGrid';
 export { InfoPopover } from './comparison/InfoPopover';
 export { billingErrorMessage } from './upgrade/billing-errors';
-export { initialTeam, upgradeAction, type UpgradeAction } from './upgrade/upgrade-model';
+export {
+  initialSpace,
+  membersWords,
+  MY_WORK,
+  myWorkSpace,
+  spaceLine,
+  spacesOf,
+  type Space,
+} from './spaces';
+export { upgradeAction, type UpgradeAction } from './upgrade/upgrade-model';
 export {
   formatDay,
   formatShortDay,
   monthlyCost,
-  pricePeriod,
+  PRICE_PERIOD,
   seatsCatchingUp,
   standing,
-  teamTotal,
-  tierPrice,
-  tierPriceLine,
+  memberPrice,
+  memberPriceLine,
+  membersTotal,
 } from './price';

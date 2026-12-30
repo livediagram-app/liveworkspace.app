@@ -3,6 +3,7 @@
 // A team's own menu in the sidebar (one-explorer.md "The sidebar"), loaded when it first opens (rowMenus.tsx), so the
 // Explorer's first load carries none of it (site.md "Performance and limits").
 
+import { myWorkOwner } from '@liveworkspace/api-schema/my-work';
 import { MenuActionRow, MenuGroupSeparator, MenuHeader, PortalMenu } from '../ui/Menu';
 import {
   LinkIcon,
@@ -41,7 +42,9 @@ export function TeamMenu({
   const [load] = useTeamDetails(team.id);
   const rename = onRename ?? setRenamingId;
   const details = load.state === 'found' ? load.details : null;
-  const admin = details?.team.myRole === 'admin';
+  // Someone's My Work is run on its People tab: nothing of it to edit, move or delete (accounts.md "Sharing My Work").
+  const myWork = myWorkOwner(team.id) !== null;
+  const admin = details?.team.myRole === 'admin' && !myWork;
   const canLeave =
     !!details &&
     details.team.myMemberId !== null &&
@@ -95,7 +98,11 @@ export function TeamMenu({
       ) : null}
       {canLeave || admin ? <MenuGroupSeparator /> : null}
       {canLeave ? (
-        <MenuActionRow label="Leave Team" icon={<LogOutIcon />} onClick={open('leave')} />
+        <MenuActionRow
+          label={myWork ? 'Leave My Work' : 'Leave Team'}
+          icon={<LogOutIcon />}
+          onClick={open('leave')}
+        />
       ) : null}
       {admin ? (
         <MenuActionRow label="Delete Team" icon={<TrashIcon />} onClick={open('delete')} />

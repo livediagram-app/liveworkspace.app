@@ -6,24 +6,24 @@ import { matchesServiceKey } from '@liveworkspace/api-kit/service-keys';
 import {
   GAUGE_KEY_MAX,
   isGauge,
-  isItemMeter,
-  isOwnerScope,
   isSpendMeter,
   isSubscriptionApp,
+  organisationIdOf,
+  organisationScope,
   SPEND_AMOUNT_MAX,
   SUBSCRIPTION_APP_HEADER,
-  type ItemCountResult,
   type OwnerScope,
   type SubscriptionApp,
 } from '@liveworkspace/subscription';
 import { bearerOf } from './account';
-import { ITEM_ID_MAX, REPORTED_MAX } from './config';
 import { appKeys, type Env } from './env';
 import { badRequest, json, methodNotAllowed, notFound, readObject, refusal } from './http';
 import { addToGauge, removeFromGauge } from './meters/gauges';
-import { countItem } from './meters/item-usage';
 import { spend } from './meters/spend';
+import { readCoverage, syncOrganisation } from './organisations';
+import { ownerNamed, payerNamed } from './spaces';
 import { entitlementAt } from './subscriptions/entitlement';
+import { isLive } from './subscriptions/state';
 import { readSubscription } from './subscriptions/store';
 
 /** The app this request speaks for, or null when it doesn't carry that app's key. */
@@ -61,26 +61,33 @@ async function gauging(env: Env, body: Body, now: number): Promise<Response> {
   return json(await (op === 'add' ? addToGauge : removeFromGauge)(db, owner, gauge, key, now));
 }
 
-// Knowledgebase Pages left the tiers (owner, 2026-12-06): a liveknowledge api from before still reports its pages, and
-// is let through, uncounted, so no page add fails while the two deploy. Remove once every api is past it.
-const RETIRED_METERS = new Set(['pages']);
+// No limit is an item's standing count any more: Knowledgebase Pages left the tiers (owner, 2026-12-06), and Automation
+// Rules after them (Work Tracker 2069). An api from before still reports its own, and is let through, uncounted, so no
+// page or rule fails to be added while the two deploy. Remove once every api is past it.
+const RETIRED_METERS = new Set(['pages', 'rules']);
 
-async function itemCount(env: Env, body: Body, now: number): Promise<Response> {
-  const { owner, meter, item, used, adding } = body;
-  if (typeof meter === 'string' && RETIRED_METERS.has(meter)) {
-    const result: ItemCountResult = { ok: true, used: 0, limit: null, tier: 'free' };
-    return json(result);
-  }
-  if (!isItemMeter(meter) || !isText(item, ITEM_ID_MAX) || !isWhole(used, 0, REPORTED_MAX))
-    return badRequest();
-  if (adding !== undefined && typeof adding !== 'boolean') return badRequest();
-  return json(
-    await countItem(
-      env.SUBSCRIPTION_DB,
-      { owner, meter, item, used, adding: adding === true },
-      now,
-    ),
-  );
+async function itemCount(_env: Env, body: Body): Promise<Response> {
+  if (typeof body.meter !== 'string' || !RETIRED_METERS.has(body.meter)) return badRequest();
+  return json({ ok: true, used: 0, limit: null, tier: 'free' });
+}
+
+/**
+ * Whether an organisation pays for its spaces now, its covered ones brought up to date first (`syncOrganisation`).
+ * Accounts asks before it refuses a member for a space in one (subscription.md "Organisations"): a space made a moment
+ * ago has no row of its own until the next sweep. `all` is whether one made next will be covered too. Accounts' own
+ * question, so only its key asks it.
+ */
+async function organisationCovers(env: Env, organisation: unknown, now: number): Promise<Response> {
+  const owner = payerNamed(organisation);
+  const id = organisationIdOf(owner);
+  if (!id) return badRequest();
+  // One that doesn't pay covers nothing, and nothing is asked or written about it.
+  const row = await readSubscription(env.SUBSCRIPTION_DB, organisationScope(id));
+  if (row === null || !isLive(row, now)) return json({ covered: false, all: false });
+  if ((await syncOrganisation(env, id, now)) === 'unknown')
+    return refusal('accounts_unavailable', { 'Retry-After': '5' });
+  const { all } = await readCoverage(env.SUBSCRIPTION_DB, organisationScope(id));
+  return json({ covered: true, all });
 }
 
 const ROUTES: Record<string, (env: Env, body: Body, now: number) => Promise<Response>> = {
@@ -91,11 +98,17 @@ const ROUTES: Record<string, (env: Env, body: Body, now: number) => Promise<Resp
 };
 
 export async function handleInternal(request: Request, env: Env, path: string): Promise<Response> {
-  if (!(await callerApp(request, env))) return refusal('unauthorised');
+  const app = await callerApp(request, env);
+  if (!app) return refusal('unauthorised');
+  if (path === '/organisation' && app === 'liveworkspace.app') {
+    if (request.method !== 'POST') return methodNotAllowed('POST');
+    return organisationCovers(env, (await readObject(request))?.organisation, Date.now());
+  }
   const route = Object.hasOwn(ROUTES, path) ? ROUTES[path] : undefined;
   if (!route) return notFound();
   if (request.method !== 'POST') return methodNotAllowed('POST');
   const body = await readObject(request);
-  if (!body || !isOwnerScope(body.owner)) return badRequest();
-  return route(env, body as Body, Date.now());
+  const owner = ownerNamed(body?.owner);
+  if (!body || !owner) return badRequest();
+  return route(env, { ...body, owner }, Date.now());
 }

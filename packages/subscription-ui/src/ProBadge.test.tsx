@@ -55,8 +55,8 @@ describe('ProBadge', () => {
   });
 
   it('takes its own name, for a team', () => {
-    render(<ProBadge label="Northwind Studio Has Pro for Teams" />);
-    expect(screen.getByRole('img', { name: 'Northwind Studio Has Pro for Teams' })).toBeTruthy();
+    render(<ProBadge label="Northwind Studio Is on Pro" />);
+    expect(screen.getByRole('img', { name: 'Northwind Studio Is on Pro' })).toBeTruthy();
   });
 
   it('is nothing with Pro off', () => {

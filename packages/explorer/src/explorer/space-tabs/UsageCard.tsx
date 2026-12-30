@@ -6,7 +6,7 @@
 // out of the Explorer's first load.
 
 import { TIER_NAMES, type SubscriptionSummary } from '@liveworkspace/subscription';
-import { ProBadge, useUpgrade } from '@liveworkspace/subscription-ui';
+import { ProBadge, UPGRADE_LABEL, useUpgrade } from '@liveworkspace/subscription-ui';
 import { UsageList } from '@liveworkspace/subscription-ui/usage-list';
 
 export function UsageCard({
@@ -49,7 +49,6 @@ function PlanBand({
 }) {
   const host = useUpgrade();
   const free = summary.tier === 'free';
-  const paidName = summary.tier === 'team' ? TIER_NAMES.team : TIER_NAMES.pro;
   return (
     <div
       data-space-usage-plan={summary.tier}
@@ -59,11 +58,11 @@ function PlanBand({
         <ProBadge form={free ? 'outline' : 'solid'} size="md" decorative />
         <div className="flex min-w-0 flex-col">
           <span className="text-[15px] font-semibold leading-5 text-slate-900 dark:text-slate-100">
-            {free ? `You’re on the ${TIER_NAMES.free} Plan` : `You’re on ${paidName}`}
+            {free ? `You’re on the ${TIER_NAMES.free} Plan` : `You’re on ${TIER_NAMES.pro}`}
           </span>
           <span className="text-[12.5px] leading-[18px] text-slate-500 dark:text-slate-400">
             {free
-              ? `${summary.owner.startsWith('t:') ? TIER_NAMES.team : TIER_NAMES.pro} raises every limit below.`
+              ? `${TIER_NAMES.pro} raises the limits below.`
               : 'Every limit below is the paid one.'}
           </span>
         </div>
@@ -78,11 +77,7 @@ function PlanBand({
           }
           className={`inline-flex h-9 shrink-0 cursor-pointer items-center rounded-lg px-4 text-[13px] font-semibold shadow-sm transition duration-micro motion-safe:active:scale-[0.98] max-sm:w-full max-sm:justify-center ${upgrade === 'ask' ? 'border border-slate-200 bg-white text-slate-800 hover:bg-slate-50 dark:border-slate-600 dark:bg-slate-800 dark:text-slate-100 dark:hover:bg-slate-700' : 'bg-brand-700 text-white hover:bg-brand-800 dark:bg-brand-600 dark:hover:bg-brand-700'}`}
         >
-          {upgrade === 'ask'
-            ? 'Ask an Admin'
-            : summary.owner.startsWith('t:')
-              ? 'Upgrade Team'
-              : 'Upgrade to Pro'}
+          {upgrade === 'ask' ? 'Ask an Admin' : UPGRADE_LABEL}
         </button>
       ) : null}
     </div>

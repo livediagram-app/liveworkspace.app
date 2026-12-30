@@ -60,6 +60,8 @@ export function auditSentence(event: TeamAuditEvent, teamId: string): AuditSente
         : { who, action: 'removed', target: about };
     case 'team_renamed':
       return { who, action: 'renamed the team to', target: title };
+    case 'my_work_shared':
+      return { who, action: 'shared', target: 'My Work' };
     case 'team_logo_changed':
       return {
         who,
@@ -330,6 +332,7 @@ export function auditPill(type: TeamAuditEventType): AuditPill {
       return 'AI Key';
     case 'setting_changed':
     case 'team_logo_changed':
+    case 'my_work_shared':
       return 'Settings';
     case 'shared':
     case 'unshared':

@@ -23,9 +23,9 @@ type Sent =
   | { state: 'failed'; message: string };
 
 const REFUSALS: Record<string, string> = {
-  not_team_member: 'Only a member of this team can ask its admins.',
-  already_subscribed: 'This team already has Pro for Teams.',
-  accounts_unavailable: 'Couldn’t confirm you’re in this team just now. Try again in a moment.',
+  not_team_member: 'Only a member of this space can ask its admins.',
+  already_subscribed: 'This space is already on Pro.',
+  accounts_unavailable: 'Couldn’t confirm you’re in this space just now. Try again in a moment.',
   rate_limited: 'Too many tries in a row. Wait a minute and try again.',
   unauthorised: 'You’re signed out. Sign in and try again.',
 };
@@ -38,9 +38,9 @@ function refusalOf(error: unknown): string {
 const capitalise = (words: string) => words.charAt(0).toUpperCase() + words.slice(1);
 
 /**
- * Ask an Admin (subscription.md "Ask an Admin"). A member of a team on Free sends its admins a request for Pro for
- * Teams, with the limit that prompted it and a note: the admins find it in Settings, under Subscription, beside the
- * team. One a day per member and team; who the admins are is never shown. Copy Note stays for sending it some other
+ * Ask an Admin (subscription.md "Ask an Admin"). A member of a space on Free sends its admins a request for Pro,
+ * with the limit that prompted it and a note: the admins find it in Settings, under Subscription, beside the
+ * space. One a day per member and space; who the admins are is never shown. Copy Note stays for sending it some other
  * way.
  */
 export function AskAdminDialog({
@@ -56,10 +56,10 @@ export function AskAdminDialog({
   const billing = useBilling();
   const team =
     load.status === 'ready' ? load.me.teams.find((t) => t.owner === target.owner) : undefined;
-  const teamName = team?.name ?? null;
-  const tier = TIER_NAMES.team;
+  const spaceName = team?.name ?? null;
+  const tier = TIER_NAMES.pro;
   const [note, setNote] = useState(() => {
-    const ask = `Could we move ${teamName ?? 'the team'} to ${tier}?`;
+    const ask = `Could we move ${spaceName ?? 'this space'} to ${tier}?`;
     return target.limit ? `We reached the limit for ${limitRow(target.limit).label}. ${ask}` : ask;
   });
   const { copied, flash } = useCopiedFlash();
@@ -83,7 +83,7 @@ export function AskAdminDialog({
   };
 
   const owner = target.owner;
-  const canSend = !!billing && !!owner?.startsWith('t:');
+  const canSend = !!billing && !!owner && !!team;
   const send = async () => {
     if (!billing || !owner) return;
     setSent({ state: 'sending' });
@@ -95,7 +95,7 @@ export function AskAdminDialog({
     }
   };
 
-  const where = teamName ? `the admins of ${teamName}` : 'the team’s admins';
+  const where = spaceName ? `the admins of ${spaceName}` : 'the space’s admins';
   const status =
     sent.state === 'sent'
       ? sent.fresh
@@ -115,9 +115,9 @@ export function AskAdminDialog({
         titleId={titleId}
         title="Ask an Admin About Pro"
         subtitle={
-          teamName
-            ? `Only an admin of ${teamName} can subscribe the team.`
-            : 'Only a team admin can subscribe the team.'
+          spaceName
+            ? `Only an admin of ${spaceName} can subscribe it.`
+            : 'Only an admin of the space can subscribe it.'
         }
         help={<ProHelp />}
         onClose={onClose}

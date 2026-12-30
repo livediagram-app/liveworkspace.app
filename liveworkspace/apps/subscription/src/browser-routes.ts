@@ -5,9 +5,7 @@
 import {
   isLimitKey,
   isOwnerScope,
-  isPayerScope,
   organisationIdOf,
-  paidTierOf,
   parseOwnerScope,
   personScope,
   priceList,
@@ -15,7 +13,6 @@ import {
   seatsFor,
   teamScope,
   TEAM_REQUEST_NOTE_MAX,
-  TEAM_SEATS_MIN,
   type MeResponse,
   type OwnerScope,
   type OwnerView,
@@ -25,6 +22,7 @@ import {
   type TeamRequestResponse,
   type TeamSubscription,
 } from '@liveworkspace/subscription';
+import { myWorkId, myWorkOwner } from '@liveworkspace/api-schema/my-work';
 import type { TeamClaim } from '@liveworkspace/auth-client';
 import { callerOf, type Caller } from './account';
 import { billingProvider, providerName } from './billing/provider';
@@ -38,12 +36,14 @@ import { safeReturnTo } from './origins';
 import { withinBudget } from './rate';
 import {
   accountName,
+  canCountMembers,
   enteredTeamNow,
+  spaceMembers,
   teamAdminNow,
   teamMemberNow,
-  teamMembers,
   teamsMembers,
 } from './seats';
+import { ownerNamed, ownerOfSpace, payerNamed, spaceOfOwner } from './spaces';
 import { teamBillingRefusal } from './team-billing';
 import { recordTeamRequest, teamRequestsFrom, teamRequestStatements } from './team-requests';
 import { entitlementAt, summaryAt, tierAt } from './subscriptions/entitlement';
@@ -59,22 +59,18 @@ function prices(request: Request, env: Env, url: URL): Response {
 }
 
 /**
- * Each team's joined members, as `/me` shows them, at the cost of at most ONE call to accounts however many teams:
- * remembered briefly, else asked for together (`teamsMembers`), so a member who joined a moment ago is counted on the
+ * Each space's joined members, the caller's own My Work's too, as `/me` shows them: one call to accounts for every 50
+ * of them (two only for someone in 50 besides their own),
+ * remembered briefly (`teamsMembers`), so a member who joined a moment ago is counted on the
  * next read. A subscribed team's too: its seats are its row's, and its members beside them say when the seats are
  * catching up (subscription.md "Settings, Subscription"). A team accounts did not answer for is absent.
  */
 async function membersOf(
   env: Env,
-  teams: readonly TeamClaim[],
+  spaces: readonly string[],
   now: number,
 ): Promise<Map<string, number>> {
-  if (teams.length === 0) return new Map();
-  return teamsMembers(
-    env,
-    teams.map((team) => team.id),
-    now,
-  );
+  return teamsMembers(env, spaces, now);
 }
 
 /**
@@ -83,7 +79,7 @@ async function membersOf(
  */
 function forMember(summary: SubscriptionSummary): SubscriptionSummary {
   // When the team's paid tier ended is its billing too: a member is told only that it is Free now.
-  const { endedAt: _endedAt, endedTier: _endedTier, ...rest } = summary;
+  const { endedAt: _endedAt, ...rest } = summary;
   return { ...rest, currency: null, amount: null, periodEnd: null, graceEnds: null };
 }
 
@@ -91,11 +87,12 @@ async function me(request: Request, env: Env, url: URL, caller: Caller): Promise
   const now = Date.now();
   const personal = personScope(caller.userId);
   const teams = caller.teams.slice(0, ME_TEAMS_MAX);
-  const owners = [personal, ...teams.map((team) => teamScope(team.id))];
-  const scopesOf = (role: TeamClaim['role']) =>
-    teams.filter((team) => team.role === role).map((team) => teamScope(team.id));
-  const [read, held] = await Promise.all([
-    // Who asked for Pro for Teams rides in the same batch as the owners' rows.
+  const owners = [personal, ...teams.map((team) => ownerOfSpace(team.id))];
+  // Who runs a space's billing: a My Work's owner alone, whatever role someone else has in it.
+  const payerOf = (team: TeamClaim) => team.role === 'admin' && myWorkOwner(team.id) === null;
+  const mySpace = spaceOfOwner(personal);
+  const [read, held, members] = await Promise.all([
+    // Who asked for Pro rides in the same batch as the owners' rows.
     readOwners(
       env.SUBSCRIPTION_DB,
       owners,
@@ -103,14 +100,17 @@ async function me(request: Request, env: Env, url: URL, caller: Caller): Promise
       teamRequestStatements(
         env.SUBSCRIPTION_DB,
         caller.userId,
-        { admin: scopesOf('admin'), member: scopesOf('member') },
+        {
+          admin: [personal, ...teams.filter(payerOf).map((team) => ownerOfSpace(team.id))],
+          member: teams.filter((team) => !payerOf(team)).map((team) => ownerOfSpace(team.id)),
+        },
         now,
       ),
     ),
     mediaUsage(env, owners),
+    membersOf(env, [mySpace, ...teams.map((team) => team.id)], now),
   ]);
   const requests = teamRequestsFrom(read.beside);
-  const members = await membersOf(env, teams, now);
   const summary = (owner: OwnerScope, count?: number) =>
     summaryAt(
       owner,
@@ -120,17 +120,22 @@ async function me(request: Request, env: Env, url: URL, caller: Caller): Promise
       count,
     );
   const mine = read.subscriptions.get(personal);
+  /** A space's members, for its owner's row. Unknown (no credentials, accounts out of reach): a subscribed space's
+   *  seats, so it never says its seats are catching up when nobody knows; else the fewest a space has. */
+  const countOf = (spaceId: string, owner: OwnerScope) => {
+    const held = read.subscriptions.get(owner);
+    return members.get(spaceId) ?? (held && isLive(held, now) ? held.seats : 1);
+  };
+  const own = countOf(mySpace, personal);
+  const ownSummary = summary(personal, own);
+  const ownRequests = ownSummary.tier === 'free' ? requests.byTeam.get(personal) : undefined;
   const body: MeResponse = {
-    personal: summary(personal),
+    personal: { ...ownSummary, members: own, ...(ownRequests ? { requests: ownRequests } : {}) },
     teams: teams.map((team): TeamSubscription => {
-      const owner = teamScope(team.id);
-      // Unknown (no credentials, accounts out of reach, not theirs to be asked for): a subscribed team's seats, so it
-      // never says its seats are catching up when nobody knows; else the fewest a team is.
-      const held = read.subscriptions.get(owner);
-      const count =
-        members.get(team.id) ?? (held && isLive(held, now) ? held.seats : TEAM_SEATS_MIN);
+      const owner = ownerOfSpace(team.id);
+      const count = countOf(team.id, owner);
       const shown = summary(owner, count);
-      // Who asked for Pro for Teams is for the admins of a team still on Free; a member is told only that they
+      // Who asked for Pro is for the admins of a team still on Free; a member is told only that they
       // themself asked today.
       const asked = shown.tier === 'free' ? requests.byTeam.get(owner) : undefined;
       const mine = shown.tier === 'free' ? requests.mine.get(owner) : undefined;
@@ -141,10 +146,10 @@ async function me(request: Request, env: Env, url: URL, caller: Caller): Promise
           ? organisationIdOf(row.provider_ref)
           : null;
       return {
-        ...(team.role === 'admin' ? shown : forMember(shown)),
+        ...(payerOf(team) ? shown : forMember(shown)),
         teamId: team.id,
         name: team.name,
-        role: team.role,
+        role: payerOf(team) ? 'admin' : 'member',
         members: count,
         ...(asked ? { requests: asked } : {}),
         ...(mine === undefined ? {} : { askedAt: mine }),
@@ -185,7 +190,12 @@ type Standing = 'billing' | 'member' | 'other';
 
 function standingOf(caller: Caller, owner: OwnerScope): Standing {
   const parsed = parseOwnerScope(owner);
-  if (parsed?.kind === 'person') return parsed.id === caller.userId ? 'billing' : 'other';
+  if (parsed?.kind === 'person') {
+    if (parsed.id === caller.userId) return 'billing';
+    // Someone else's My Work the caller is in: only its owner pays for it.
+    const mine = myWorkId(parsed.id);
+    return caller.teams.some((claim) => claim.id === mine) ? 'member' : 'other';
+  }
   const team = caller.teams.find((claim) => claim.id === parsed?.id);
   if (!team) return 'other';
   return team.role === 'admin' ? 'billing' : 'member';
@@ -197,8 +207,8 @@ function actionOf(standing: Standing, paid: boolean): OwnerView['action'] {
 }
 
 async function ownerView(env: Env, url: URL, caller: Caller): Promise<Response> {
-  const owner = url.searchParams.get('scope');
-  if (!isOwnerScope(owner)) return badRequest();
+  const owner = ownerNamed(url.searchParams.get('scope'));
+  if (!owner) return badRequest();
   const standing = standingOf(caller, owner);
   const headers = { 'Cache-Control': 'no-store' };
   // Someone outside the owner learns nothing of its subscription, and no row is read for them.
@@ -242,8 +252,8 @@ async function billingRequest(
   caller: Caller,
 ): Promise<Billing | Response> {
   const body = await readObject(request);
-  const owner = body?.owner;
-  if (!isPayerScope(owner)) return badRequest();
+  const owner = payerNamed(body?.owner);
+  if (!owner) return badRequest();
   // An organisation's admins are accounts' to say, below; a person's and a team's start from the token. A team the
   // token doesn't name may be one its organisation's admin entered: accounts says so below, or refuses it.
   if (isOwnerScope(owner)) {
@@ -269,25 +279,21 @@ async function checkout(request: Request, env: Env, url: URL, caller: Caller): P
   const asked = await billingRequest(request, env, caller);
   if (asked instanceof Response) return asked;
   const { owner, returnTo, row, now } = asked;
-  if (tierAt(owner, row, now) !== 'free') return refusal('already_subscribed');
+  if (tierAt(row, now) !== 'free') return refusal('already_subscribed');
   const provider = billingProvider(env);
   if (!provider) return refusal('billing_unavailable');
-  const tier = paidTierOf(owner);
   const currency = currencyOf(request, env, url);
-  const team = tier === 'team' ? parseOwnerScope(owner) : null;
   const organisation = organisationIdOf(owner);
   const seats = organisation
     ? await organisationSeats(env, organisation)
-    : team
-      ? seatsFor((await teamMembers(env, team.id, now)) ?? 0)
-      : 1;
+    : await spaceSeats(env, owner as OwnerScope, now);
   if (seats === null) return refusal('accounts_unavailable', { 'Retry-After': '5' });
   const ownerName = await ownerNameOf(env, caller, owner);
-  const unitAmount = PRICES[currency][tier];
+  const unitAmount = PRICES[currency];
   const start = {
     owner,
     ownerName,
-    tier,
+    spaceName: parseOwnerScope(owner)?.kind === 'person' ? 'My Work' : ownerName,
     seats,
     currency,
     unitAmount,
@@ -297,6 +303,14 @@ async function checkout(request: Request, env: Env, url: URL, caller: Caller): P
   };
   const started = await provided(() => provider.startCheckout(start, now));
   return typeof started === 'string' ? refusal(started) : json(started);
+}
+
+/** A space's seats as its checkout charges them: its joined members now. Null when accounts, which this Worker can ask,
+ *  did not say: nobody is charged for a guess. */
+async function spaceSeats(env: Env, owner: OwnerScope, now: number): Promise<number | null> {
+  const members = await spaceMembers(env, spaceOfOwner(owner), now);
+  if (members === null) return canCountMembers(env) ? null : 1;
+  return seatsFor(members);
 }
 
 /** An organisation's seats as its checkout charges them: its people counted once across the teams it covers. */
@@ -321,7 +335,7 @@ async function portal(request: Request, env: Env, _url: URL, caller: Caller): Pr
   const asked = await billingRequest(request, env, caller);
   if (asked instanceof Response) return asked;
   const { owner, returnTo, row, now } = asked;
-  if (tierAt(owner, row, now) === 'free') return refusal('not_subscribed');
+  if (tierAt(row, now) === 'free') return refusal('not_subscribed');
   const provider = billingProvider(env);
   if (!provider) return refusal('billing_unavailable');
   const ownerName = await ownerNameOf(env, caller, owner);
@@ -332,7 +346,7 @@ async function portal(request: Request, env: Env, _url: URL, caller: Caller): Pr
 }
 
 /**
- * A team's member asks its admins for Pro for Teams (subscription.md "Ask an Admin"), with the limit that prompted it
+ * A space's member asks its admins for Pro (someone else's My Work, its owner) (subscription.md "Ask an Admin"), with the limit that prompted it
  * and a note of their own. The request is kept for the admins to read in Settings: nothing is sent, and the member is
  * told nothing of who the admins are. Only someone
  * accounts says is a joined member of the team at this moment may ask, once a team a day, and never of a team that
@@ -345,21 +359,20 @@ async function teamRequest(
   caller: Caller,
 ): Promise<Response> {
   const body = await readObject(request);
-  const owner = body?.owner;
-  const team = isOwnerScope(owner) ? parseOwnerScope(owner) : null;
+  const owner = ownerNamed(body?.owner);
   const limit = body?.limit ?? null;
   const note = body?.note ?? null;
-  if (!isOwnerScope(owner) || team?.kind !== 'team') return badRequest();
+  if (!owner) return badRequest();
   if (limit !== null && !isLimitKey(limit)) return badRequest();
   if (note !== null && (typeof note !== 'string' || note.length > TEAM_REQUEST_NOTE_MAX))
     return badRequest();
   if (!(await withinBudget(env, `account:${caller.userId}`))) return refusal('rate_limited');
   const now = Date.now();
-  const standing = await teamMemberNow(env, team.id, caller.userId, now);
+  const standing = await teamMemberNow(env, spaceOfOwner(owner), caller.userId, now);
   if (standing === 'unknown') return refusal('accounts_unavailable', { 'Retry-After': '5' });
   if (standing === 'not_member') return refusal('not_team_member');
   const db = env.SUBSCRIPTION_DB;
-  if (tierAt(owner, await readSubscription(db, owner), now) !== 'free')
+  if (tierAt(await readSubscription(db, owner), now) !== 'free')
     return refusal('already_subscribed');
   const answer: TeamRequestResponse = await recordTeamRequest(
     db,
@@ -377,8 +390,8 @@ async function endedDismiss(
   _url: URL,
   caller: Caller,
 ): Promise<Response> {
-  const owner = (await readObject(request))?.owner;
-  if (!isOwnerScope(owner)) return badRequest();
+  const owner = ownerNamed((await readObject(request))?.owner);
+  if (!owner) return badRequest();
   if (!(await withinBudget(env, `account:${caller.userId}`))) return refusal('rate_limited');
   const now = Date.now();
   const team = parseOwnerScope(owner);

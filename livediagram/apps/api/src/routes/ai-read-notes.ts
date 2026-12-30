@@ -2,6 +2,7 @@ import {
   CROP_MAX_BYTES,
   isPhotoAcceptedType,
   READ_MAX_CROPS_PER_REQUEST,
+  type NoteCrop,
   type NoteText,
   type ReadNotesRequest,
   type ReadNotesResponse,
@@ -13,26 +14,30 @@ import {
   isKeyFailureKind,
   AI_OFF,
   ownKeyOf,
-  type KeyCaller,
+  type BuiltInAiBinding,
   type ModelPart,
+  type ModelReply,
+  type ModelRequest,
   type OwnKey,
 } from '@liveworkspace/ai';
 import { personAiKey } from '@liveworkspace/auth-client/ai-key';
 import { cutText } from '@livediagram/document';
 import { accountCredentials } from '../auth/accounts';
 import { aiError, CORS_HEADERS, json } from '../responses';
-import { chatCompletions, providerOf } from '../ai-client';
+import { spendAiDailyBudget } from '../ai-daily-cap';
 import { chargeRead } from './ai-credits';
 import { aiGate } from './ai-gate';
 import { buildReadNotesPrompt, READ_NOTES_SCHEMA } from './ai-read-prompt';
 import type { RouteContext } from './context';
 
-// Enough for 16 short phrases with room to spare; a sticky holds a few words.
+// Enough for a batch of short phrases with room to spare; a sticky holds a few words.
 const MAX_TOKENS = 2000;
+// The key providers' models think before they answer, and the thinking counts.
+const KEYED_MAX_TOKENS = 8000;
 // A note is a phrase, not an essay. Anything longer is a model running away.
 const MAX_TEXT_CHARS = 200;
 
-// Read the handwriting on sticky-note crops (docs/specs/021-event-storming/event-storming.md Phase 8).
+// Read the handwriting on sticky-note crops (docs/specs/021-event-storming/note-reader.md).
 //
 // The crops arrive already cut out by the browser, which is also where the
 // stickies were FOUND. This route does one thing: hand the pictures to the
@@ -41,20 +46,7 @@ const MAX_TEXT_CHARS = 200;
 export async function handleAiReadNotes(ctx: RouteContext): Promise<Response> {
   const { request, env } = ctx;
 
-  // The person's own key reads the notes when they have one (note-reader.md "On your own key"): asked of accounts only
-  // for a signed-in person in person (a bearer, so a stranger's request never reaches accounts), before the gate,
-  // which needs the answer to skip the provider check. The request names no canvas, so only their own key applies.
-  const ask = () => personAiKey(accountCredentials(env), ctx, null);
-  const own: OwnKey =
-    request.method === 'POST' && ctx.accountUserId ? ownKeyOf(await ask()) : { status: 'built-in' };
-  if (own.status === 'refused')
-    return own.reason === 'unreadable'
-      ? json({ error: AI_KEY_FAILED, message: own.words, aiKey: own.failure }, { status: 422 })
-      : own.reason === 'off'
-        ? json({ error: AI_OFF, message: own.words }, { status: 403 })
-        : json({ error: 'ai_error', message: own.words }, { status: 503 });
-
-  const refused = await aiGate(ctx, own.status === 'key');
+  const refused = await aiGate(ctx);
   if (refused) return refused;
 
   let body: ReadNotesRequest;
@@ -81,119 +73,129 @@ export async function handleAiReadNotes(ctx: RouteContext): Promise<Response> {
     }
   }
 
+  // Whose AI reads (note-reader.md "Which AI reads the notes"): asked of accounts only for a signed-in person in
+  // person. The team is the diagram's as the editor says it; accounts applies its key to a joined member alone, so a
+  // team made up here changes nothing.
+  const teamId = typeof body.teamId === 'string' && body.teamId ? body.teamId : null;
+  const own: OwnKey = ctx.accountUserId
+    ? ownKeyOf(await personAiKey(accountCredentials(env), ctx, teamId))
+    : { status: 'built-in' };
+  if (own.status === 'refused')
+    return own.reason === 'unreadable'
+      ? json({ error: AI_KEY_FAILED, message: own.words, aiKey: own.failure }, { status: 422 })
+      : own.reason === 'off'
+        ? json({ error: AI_OFF, message: own.words }, { status: 403 })
+        : json({ error: 'ai_error', message: own.words }, { status: 503 });
   if (own.status === 'key') return readOnKey(own, crops);
+
+  if (!env.AI) return json({ error: 'ai_not_configured' }, { status: 503 });
+  // The whole deployment's daily cap (ai-daily-cap.ts), counted once every other check has admitted the request.
+  if (!(await spendAiDailyBudget(env))) return json({ error: 'ai_quota' }, { status: 429 });
   // With Pro on, the read's AI credits are spent here, before the model is called, from the diagram's owner
-  // (docs/specs/021-event-storming/note-reader.md "AI credits (Pro)"). With Pro off this asks nothing.
+  // (note-reader.md "AI credits (Pro)"). With Pro off this asks nothing.
   const charge = await chargeRead(ctx, body);
   if ('refused' in charge) return charge.refused;
   // A request that spent and then failed still hands back its pass, so the read's other batches are not charged
   // again for a model that stumbled (note-reader.md "What a read costs").
-  const failed = (error: 'ai_error' | 'ai_quota') =>
-    json(charge.credits ? { error, credits: charge.credits } : { error }, {
-      status: error === 'ai_quota' ? 429 : 502,
-    });
+  const credits = charge.credits ? { credits: charge.credits } : {};
 
-  // The gate has already refused a deployment with no usable provider.
-  const provider = providerOf(env)!;
-  const model = provider.model;
-  // One user message: each crop introduced by the id it must be answered
-  // under, so the model never has to infer which picture it is talking about.
-  const content: unknown[] = [{ type: 'text', text: `Read these ${crops.length} sticky notes.` }];
+  const caller = { provider: 'built-in', ai: env.AI } as const;
+  const asked = readRequest(crops, MAX_TOKENS);
+  // Asked once more when it fails or answers something unreadable, for nothing: one bad answer would otherwise lose
+  // every note of the batch.
+  const answer =
+    (await readBuiltIn(caller, asked, crops)) ?? (await readBuiltIn(caller, asked, crops));
+  if (!answer) return json({ error: 'ai_error', ...credits }, { status: 502 });
+  return json({ ...answer, ...credits }, { headers: CORS_HEADERS });
+}
+
+/** One ask of built-in AI: the notes' words, or null when it failed or its answer cannot be read. */
+async function readBuiltIn(
+  caller: { provider: 'built-in'; ai: BuiltInAiBinding },
+  request: ModelRequest,
+  crops: readonly NoteCrop[],
+): Promise<ReadNotesResponse | null> {
+  try {
+    return answerOf(await callModel({ ...caller, request }), 'built-in', crops);
+  } catch {
+    // The failure's words are fixed ones and say no more than this does.
+    console.error(`[ai/read-notes] call failed: provider=built-in crops=${crops.length}`);
+    return null;
+  }
+}
+
+/** The crops read on the team's or person's own key. A key the provider refuses, or whose model reads no pictures, is
+ *  said as `ai_key_failed`: the notes never go to built-in AI instead. */
+async function readOnKey(
+  own: Extract<OwnKey, { status: 'key' }>,
+  crops: readonly NoteCrop[],
+): Promise<Response> {
+  try {
+    const reply = await callModel({
+      ...own.caller,
+      request: readRequest(crops, KEYED_MAX_TOKENS),
+    });
+    const answer = answerOf(reply, own.provider, crops);
+    return answer ? json(answer, { headers: CORS_HEADERS }) : aiError();
+  } catch (err) {
+    if (
+      err instanceof ModelCallError &&
+      err.provider !== 'built-in' &&
+      isKeyFailureKind(err.kind)
+    ) {
+      const aiKey = { source: own.source, provider: err.provider, kind: err.kind };
+      return json({ error: AI_KEY_FAILED, message: err.message, aiKey }, { status: 422 });
+    }
+    console.error(`[ai/read-notes] call failed: provider=${own.provider} crops=${crops.length}`);
+    return aiError();
+  }
+}
+
+/** What the model is asked, the same whichever AI reads. One user message: each crop introduced by the id it must be
+ *  answered under, so the model never has to infer which picture it is talking about. */
+function readRequest(crops: readonly NoteCrop[], maxTokens: number): ModelRequest {
+  const content: ModelPart[] = [{ type: 'text', text: `Read these ${crops.length} sticky notes.` }];
   for (const crop of crops) {
+    const comma = crop.image.indexOf(',');
+    const mediaType = crop.image.slice('data:'.length, crop.image.indexOf(';'));
     content.push({ type: 'text', text: `Crop ${crop.id}:` });
-    content.push({ type: 'image_url', image_url: { url: crop.image, detail: 'high' } });
+    content.push({ type: 'image', mediaType, data: crop.image.slice(comma + 1) });
   }
+  return {
+    system: `${buildReadNotesPrompt()}\n\nReply with one JSON object only, matching this JSON Schema:\n${JSON.stringify(READ_NOTES_SCHEMA)}`,
+    messages: [{ role: 'user', content }],
+    maxTokens,
+    effort: 'low',
+  };
+}
 
-  let res: Response;
-  try {
-    res = await chatCompletions(provider, {
-      model,
-      max_tokens: MAX_TOKENS,
-      messages: [
-        { role: 'system', content: buildReadNotesPrompt() },
-        { role: 'user', content },
-      ],
-      // A strict schema where the provider is known to honour one; JSON mode
-      // for a generic endpoint. Every field is validated below either way — a
-      // promise from a provider is not a check.
-      response_format: provider.strictSchema
-        ? { type: 'json_schema', json_schema: READ_NOTES_SCHEMA }
-        : { type: 'json_object' },
-    });
-  } catch (err) {
+/** The reply as an answer for every crop, or null when it holds no JSON. Logged by codes, counts and lengths alone,
+ *  never what the model said: it is the author's handwriting. */
+function answerOf(
+  reply: ModelReply,
+  provider: string,
+  crops: readonly NoteCrop[],
+): ReadNotesResponse | null {
+  const payload = extractJson(reply.text);
+  if (payload === null) {
+    // An answer cut off at the ceiling reads exactly like a malformed one, so its reason goes in the log.
     console.error(
-      '[ai/read-notes] provider call failed:',
-      err instanceof Error ? err.message : String(err),
+      `[ai/read-notes] unparseable content: provider=${provider} crops=${crops.length} length=${reply.text.length} stop=${reply.stopReason}`,
     );
-    return failed('ai_error');
+    return null;
   }
-
-  if (!res.ok) {
-    // The status and the size of the body, never the body: a provider can echo
-    // the request back, and the request is the author's handwriting.
-    const detail = await res.text().catch(() => '');
-    console.error(
-      `[ai/read-notes] provider responded ${res.status} crops=${crops.length} body_length=${detail.length}`,
-    );
-    // A key that has run out for the day is not "try again in a moment": it is
-    // "try again tomorrow, or raise the limit". Passing it through as one more
-    // ai_error sends the author back to retry something that cannot work yet.
-    if (res.status === 429) return failed('ai_quota');
-    return failed('ai_error');
-  }
-
-  let payload: unknown;
-  try {
-    const completion = await res.json<{
-      choices?: { finish_reason?: string; message?: { content?: string } }[];
-    }>();
-    const choice = completion.choices?.[0];
-    const raw = choice?.message?.content;
-    // A reasoning model spends part of the budget THINKING, so a batch can run
-    // out mid-answer and arrive as half-written JSON. That is indistinguishable
-    // from a malformed answer unless the provider's own reason is carried into
-    // the log — and "unparseable" would send someone after the parser rather
-    // than after MAX_TOKENS.
-    if (choice?.finish_reason === 'length') {
-      console.error(
-        `[ai/read-notes] answer truncated: finish_reason=length model=${model} crops=${crops.length} max_tokens=${MAX_TOKENS} — raise MAX_TOKENS or send fewer crops`,
-      );
-      return failed('ai_error');
-    }
-    if (!raw) {
-      payload = null;
-    } else {
-      payload = extractJson(raw);
-      if (payload === null) {
-        // A malformed answer has to be diagnosable without being read: log its
-        // length, never what the model said (it is the author's handwriting),
-        // then fail rather than hand back a silent empty list.
-        console.error(`[ai/read-notes] unparseable content: length=${raw.length}`);
-        return failed('ai_error');
-      }
-    }
-  } catch (err) {
-    console.error(
-      '[ai/read-notes] provider returned unparseable content:',
-      err instanceof Error ? err.message : String(err),
-    );
-    return failed('ai_error');
-  }
-
   const answer = collate(
     payload,
     crops.map((c) => c.id),
   );
   const legible = answer.texts.filter((t) => t.legible).length;
-  console.info(`[ai/read-notes] ok model=${model} crops=${crops.length} legible=${legible}`);
-  return json(charge.credits ? { ...answer, credits: charge.credits } : answer, {
-    headers: CORS_HEADERS,
-  });
+  console.info(`[ai/read-notes] ok provider=${provider} crops=${crops.length} legible=${legible}`);
+  return answer;
 }
 
-// The model is asked for JSON and given JSON mode, but a reasoning model still
+// The model is asked for JSON alone, but still
 // sometimes wraps its answer in a fence or a sentence. Take the JSON out of
-// whatever shape it arrived in, rather than trusting the mode to have worked.
+// whatever shape it arrived in, rather than trusting it to have listened.
 function extractJson(raw: string): unknown {
   const trimmed = raw.trim();
   try {
@@ -258,62 +260,3 @@ function collate(payload: unknown, ids: number[]): ReadNotesResponse {
     texts: ids.map((id) => byId.get(id) ?? { id, text: '', legible: false }),
   };
 }
-
-// The crops read on the person's own key (Claude or OpenAI, both of which read pictures), through `callModel`: the
-// same prompt and the same checks of the answer as the deployment's model. A key the provider refuses is said as
-// `ai_key_failed`, and the notes never go to the deployment's model instead. Nothing about an image or the key reaches
-// a log line.
-async function readOnKey(
-  own: Extract<OwnKey, { status: 'key' }>,
-  crops: ReadNotesRequest['crops'],
-): Promise<Response> {
-  const content: ModelPart[] = [{ type: 'text', text: `Read these ${crops.length} sticky notes.` }];
-  for (const crop of crops) {
-    const comma = crop.image.indexOf(',');
-    const mediaType = crop.image.slice('data:'.length, crop.image.indexOf(';'));
-    content.push({ type: 'text', text: `Crop ${crop.id}:` });
-    content.push({ type: 'image', mediaType, data: crop.image.slice(comma + 1) });
-  }
-  const caller: KeyCaller = own.caller;
-  let text: string;
-  try {
-    const reply = await callModel({
-      ...caller,
-      request: {
-        system: `${buildReadNotesPrompt()}\n\nReply with one JSON object only, matching this JSON Schema:\n${JSON.stringify(READ_NOTES_SCHEMA.schema)}`,
-        messages: [{ role: 'user', content }],
-        maxTokens: KEYED_MAX_TOKENS,
-        effort: 'low',
-      },
-    });
-    text = reply.text;
-  } catch (err) {
-    if (
-      err instanceof ModelCallError &&
-      err.provider !== 'built-in' &&
-      isKeyFailureKind(err.kind)
-    ) {
-      const aiKey = { source: own.source, provider: err.provider, kind: err.kind };
-      return json({ error: AI_KEY_FAILED, message: err.message, aiKey }, { status: 422 });
-    }
-    console.error('[ai/read-notes] key call failed', {
-      provider: own.provider,
-      crops: crops.length,
-    });
-    return aiError();
-  }
-  const payload = extractJson(text);
-  if (payload === null) {
-    console.error('[ai/read-notes] key answer unparseable', { provider: own.provider });
-    return aiError();
-  }
-  const answer = collate(
-    payload,
-    crops.map((c) => c.id),
-  );
-  console.info(`[ai/read-notes] ok key=${own.provider} crops=${crops.length}`);
-  return json(answer, { headers: CORS_HEADERS });
-}
-
-// The providers' models think before they answer, and the thinking counts.
-const KEYED_MAX_TOKENS = 8000;

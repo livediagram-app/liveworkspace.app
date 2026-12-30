@@ -8,13 +8,11 @@
 
 import {
   GAUGE_LIMIT,
-  ITEM_METER_LIMIT,
   isOwnerScope,
-  paidTierOf,
+  parseOwnerScope,
   SPEND_METER_LIMIT,
   TIER_NAMES,
   type Gauge,
-  type ItemMeter,
   type OwnerView,
   type PaidTier,
   type SpendMeter,
@@ -28,12 +26,12 @@ import { useMemo } from 'react';
 /** How a limit is worded for this person: the owner's tier by name where they may know it, and the tier above where
  *  they may move to it. */
 export type TierVoice = {
-  /** "Free", "Pro", "Pro for Teams"; null for someone outside the owner, who is never told. */
+  /** "Free", "Pro"; null for someone outside the owner, who is never told. */
   tier: string | null;
   /** The tier this person may move the owner to; null for a team's member, a collaborator, and an owner already
    *  there. */
   offer: { tier: PaidTier; name: string } | null;
-  /** Whose the item is, for "until you have Pro" and "until this team has Pro for Teams". */
+  /** Whose the item is, for "until you have Pro" and "until this space has Pro". */
   whose: 'yours' | 'team' | 'owner';
 };
 
@@ -48,7 +46,7 @@ export type ItemTierView = {
    *  the reader from the plain ones to the owner's. */
   settled: boolean;
   action: OwnerView['action'];
-  /** The owner has Pro or Pro for Teams, where this person may know it: the solid badge follows a meter. */
+  /** The owner has Pro, where this person may know it: the solid badge follows a meter. */
   paid: boolean;
   voice: TierVoice;
   /** The owner's subscription and usage, for the owner or someone on the owning team; null for anyone else. */
@@ -67,16 +65,16 @@ export const ITEM_TIER_OFF: ItemTierView = {
 
 function voiceOf(view: OwnerView | null): TierVoice {
   if (!view) return PLAIN_VOICE;
-  const to = paidTierOf(view.owner);
-  const team = to === 'team';
+  // A team's item, or one in someone else's My Work that this person was added to.
+  const shared = parseOwnerScope(view.owner)?.kind === 'team' || view.action === 'ask_admin';
   const may = view.action === 'upgrade' || view.action === 'manage';
   return {
     tier: view.tier ? TIER_NAMES[view.tier] : null,
     offer:
-      view.action === 'upgrade' && view.tier !== null && view.tier !== to
-        ? { tier: to, name: TIER_NAMES[to] }
+      view.action === 'upgrade' && view.tier === 'free'
+        ? { tier: 'pro', name: TIER_NAMES.pro }
         : null,
-    whose: team && view.action !== 'none' ? 'team' : may ? 'yours' : 'owner',
+    whose: shared && view.action !== 'none' ? 'team' : may ? 'yours' : 'owner',
   };
 }
 
@@ -114,20 +112,16 @@ export function useOwnTier(): ItemTierView {
   return useItemTier(scope);
 }
 
-/** What the owner has used of a monthly meter this month, of a standing count (their rules, their pages) or of a
- *  gauge (their published roadmaps) over everything they own, and its most, where this person may know both. A
+/** What the owner has used of a monthly meter this month, or of a gauge (their published
+ *  roadmaps) over everything they own, and its most, where this person may know both. A
  *  limit of none reads as null. */
 export function tierUsage(
   tier: ItemTierView,
-  usage: SpendMeter | ItemMeter | Gauge,
+  usage: SpendMeter | Gauge,
 ): { used: number; limit: number } | null {
   if (!tier.summary) return null;
   const key =
-    usage in ITEM_METER_LIMIT
-      ? ITEM_METER_LIMIT[usage as ItemMeter]
-      : usage in GAUGE_LIMIT
-        ? GAUGE_LIMIT[usage as Gauge]
-        : SPEND_METER_LIMIT[usage as SpendMeter];
+    usage in GAUGE_LIMIT ? GAUGE_LIMIT[usage as Gauge] : SPEND_METER_LIMIT[usage as SpendMeter];
   const limit = tier.summary.limits[key];
   if (limit === null) return null;
   return { used: tier.summary.usage[usage]?.used ?? 0, limit };

@@ -73,7 +73,10 @@ function MemberRow({ m, actions }: { m: TeamMember; actions: TeamActions }) {
   const name = memberName(m, self);
   const manage = actions.admin;
   // The team's only admin, on their own row: their role can't change until someone else is admin.
-  const pinned = self && actions.rule.onlyAdmin;
+  // A My Work's owner, on anyone's screen: always in it, always its admin.
+  const owner = actions.isOwner(m);
+  const pinned = owner || (self && actions.rule.onlyAdmin);
+  const why = owner ? 'Owner' : 'Only admin';
   const added = addedOn(m);
   const other: TeamRole = m.role === 'admin' ? 'member' : 'admin';
   const menu =
@@ -101,7 +104,8 @@ function MemberRow({ m, actions }: { m: TeamMember; actions: TeamActions }) {
             <bdi className="truncate text-sm font-semibold text-slate-900 dark:text-slate-100">
               {name}
             </bdi>
-            {self ? <span className={`${PILL} ${PILL_QUIET}`}>you</span> : null}
+            {/* Their name unknown, the row already reads You. */}
+            {self && name !== 'You' ? <span className={`${PILL} ${PILL_QUIET}`}>you</span> : null}
           </span>
           {m.email ? (
             <bdi className="truncate text-[13px] text-slate-500 dark:text-slate-400">{m.email}</bdi>
@@ -126,12 +130,18 @@ function MemberRow({ m, actions }: { m: TeamMember; actions: TeamActions }) {
             </Select>
           </>
         ) : (
-          <Tooltip label={pinned ? 'Only admin' : ''}>
+          <Tooltip label={pinned && !owner ? why : ''}>
             <span className="flex items-center gap-1.5">
-              <RolePill role={m.role} />
+              {owner ? null : <RolePill role={m.role} />}
               {pinned ? (
-                <span className="text-[11px] text-slate-500 max-sm:hidden dark:text-slate-400">
-                  Only admin
+                <span
+                  className={
+                    owner
+                      ? `${PILL} ${PILL_QUIET}`
+                      : 'text-[11px] text-slate-500 max-sm:hidden dark:text-slate-400'
+                  }
+                >
+                  {why}
                 </span>
               ) : null}
             </span>

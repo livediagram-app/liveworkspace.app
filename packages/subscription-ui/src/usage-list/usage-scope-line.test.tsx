@@ -9,15 +9,18 @@ import { UsageList, usageScopeLine } from './UsageList';
 afterEach(cleanup);
 
 describe('usageScopeLine', () => {
-  it('names the personal library, a Free team’s shared library and a subscribed team’s pooled seats', () => {
-    expect(usageScopeLine(null)).toBe('Items in your personal library count toward these limits.');
-    expect(usageScopeLine({ tier: 'free', seats: 3 })).toBe(
-      'Everything in the team’s library counts toward these limits, shared by everyone in it.',
+  it('names the space, who shares it, and on Pro each member’s share pooled', () => {
+    const alone = { tier: 'free', seats: 1, members: 1 } as const;
+    expect(usageScopeLine(alone, 'My Work’s')).toBe(
+      'Everything in My Work’s library counts toward these limits.',
     );
-    expect(usageScopeLine({ tier: 'team', seats: 3 }, 'Garden’s')).toBe(
-      'Everything in Garden’s library counts toward these limits: each member’s share, pooled across 3 seats.',
+    expect(usageScopeLine({ ...alone, members: 3 })).toBe(
+      'Everything in this space’s library counts toward these limits, shared by everyone in it.',
     );
-    expect(usageScopeLine({ tier: 'team', seats: 1 })).toMatch(/pooled across 1 seat\.$/);
+    expect(usageScopeLine({ tier: 'pro', seats: 3, members: 3 }, 'Garden’s')).toBe(
+      'Everything in Garden’s library counts toward these limits: each member’s share, pooled across 3 members.',
+    );
+    expect(usageScopeLine({ ...alone, tier: 'pro' })).toMatch(/toward these limits\.$/);
   });
 });
 
@@ -71,23 +74,34 @@ describe('UsageList', () => {
     expect(row('pro')).not.toContain('Part of Pro');
   });
 
-  it('lists Team Google Drive Sync for a team only: Part of Pro on Free, Included on Pro for Teams', () => {
+  it('lists Google Drive Sync for every space, My Work among them: Part of Pro on Free, Included on Pro', () => {
     const { fetcher } = serviceFetch();
-    const row = (owner: typeof ME, tier: 'free' | 'pro' | 'team') => {
+    const row = (owner: typeof ME, tier: 'free' | 'pro') => {
       const { container, unmount } = render(
         <SubscriptionProvider getToken={tokenOf(null)} fetch={fetcher} navigate={() => {}}>
           <UsageList summary={summary(owner, tier)} />
         </SubscriptionProvider>,
       );
-      const found = container.querySelector('[data-usage-row="teamDriveSync"]');
-      const text = found ? (found.textContent ?? '') : null;
+      const text = container.querySelector('[data-usage-row="driveSync"]')?.textContent ?? '';
       unmount();
       return text;
     };
-    // A person's own list never shows it: their own Pro can't reach a team's work.
-    expect(row(ME, 'free')).toBeNull();
-    expect(row(ME, 'pro')).toBeNull();
-    expect(row(GARDEN, 'free')).toContain('Part of Pro');
-    expect(row(GARDEN, 'team')).toContain('Included');
+    for (const owner of [ME, GARDEN]) {
+      expect(row(owner, 'free')).toContain('Part of Pro');
+      expect(row(owner, 'pro')).toContain('Included');
+    }
+  });
+
+  it('counts the people in a space against Free’s 5, and has no row for automation rules', () => {
+    const { fetcher } = serviceFetch();
+    const { container } = render(
+      <SubscriptionProvider getToken={tokenOf(null)} fetch={fetcher} navigate={() => {}}>
+        <UsageList summary={summary(GARDEN, 'free')} />
+      </SubscriptionProvider>,
+    );
+    const row = container.querySelector('[data-usage-row="spaceMembers"]')!;
+    expect(row.textContent).toContain('Up to 5');
+    expect(row.textContent).toContain('Unlimited on Pro');
+    expect(container.textContent).not.toContain('Automation Rules');
   });
 });

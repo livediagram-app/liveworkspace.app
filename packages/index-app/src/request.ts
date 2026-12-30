@@ -46,9 +46,15 @@ export {
   type StandingGrant,
 };
 
-// The refusals the caller can act on, answered as the index's: the item's password, and an archived item (its owner
-// moves it out of Archived first, one-explorer-contracts.md "Archived").
-const ACTIONABLE_REFUSALS = new Set(['password_required', 'password_invalid', 'archived']);
+// The refusals the caller can act on, answered as the index's: the item's password, an archived item (its owner
+// moves it out of Archived first, one-explorer-contracts.md "Archived"), and too many wrong share codes or passwords
+// from their network (try again shortly; never "not found").
+const ACTIONABLE_REFUSALS = new Set([
+  'password_required',
+  'password_invalid',
+  'archived',
+  'rate_limited',
+]);
 // And a share's sign-in rule: sign in, or with an account at one of its domains (one-explorer-contracts.md "Sharing
 // and access").
 const SIGN_IN_REFUSALS = new Set(['sign_in_required', 'domain_not_allowed']);

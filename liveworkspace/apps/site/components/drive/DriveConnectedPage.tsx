@@ -14,6 +14,7 @@ import {
   connectedView,
   defaultReturn,
   isWelcomeReturn,
+  MY_WORK_NEEDS_PRO_BODY,
   NEEDS_PRO_BODY,
   planConnected,
   takeConsent,
@@ -58,7 +59,7 @@ type Step = { kind: 'working' } | { kind: 'done' } | ConnectedView;
 type FailedReason = Extract<ConnectedView, { kind: 'failed' }>['reason'];
 
 /** What a failed connect says, naming where to connect again from: Cloud Sync, or the team's page. */
-function failedBody(reason: FailedReason, where: string): string {
+function failedBody(reason: FailedReason, where: string, team: boolean): string {
   switch (reason) {
     case 'invalid_state':
       return `This connection wasn’t started here, or it took too long. Connect again from ${where}.`;
@@ -73,7 +74,7 @@ function failedBody(reason: FailedReason, where: string): string {
     case 'not_admin':
       return 'Only the team’s admins can connect Google Drive for it.';
     case 'needs_pro':
-      return NEEDS_PRO_BODY;
+      return team ? NEEDS_PRO_BODY : MY_WORK_NEEDS_PRO_BODY;
   }
 }
 
@@ -175,7 +176,7 @@ export function DriveConnectedPage() {
           steps={steps}
           where={where}
           title="Google Drive couldn’t be connected"
-          body={failedBody(step.reason, toTeam ? 'the team’s page' : 'Cloud Sync')}
+          body={failedBody(step.reason, toTeam ? 'the team’s page' : 'Cloud Sync', toTeam)}
           actions={<PrimaryLink href={step.returnTo}>{backLabel}</PrimaryLink>}
         />
       ) : step.kind === 'done' ? (

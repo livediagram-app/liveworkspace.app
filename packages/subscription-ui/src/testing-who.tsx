@@ -13,7 +13,7 @@ import {
   ownerView,
   serviceFetch,
   setProForTests,
-  summary,
+  personal,
   team,
   tokenOf,
 } from './testing';
@@ -52,7 +52,7 @@ export function proService(who: Who, usage: Usage = {}) {
   const mine = owner === ME ? usage : {};
   return serviceFetch({
     me: meResponse({
-      personal: summary(ME, tier, { usage: mine }),
+      personal: personal(tier, { usage: mine }),
       teams:
         owner === GARDEN
           ? [team(GARDEN, 'Garden', who === 'admin' ? 'admin' : 'member', 'free', { usage })]

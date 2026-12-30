@@ -16,13 +16,14 @@ vi.mock('@liveworkspace/auth-client/ai-key', async (importOriginal) => ({
 // The index's grant on the item for the asker (020-ask "AI credits"): who pays a built-in question with Pro on.
 const granted = vi.hoisted(() => ({
   level: 'edit' as string | null,
+  team: null as string | null,
   asked: [] as string[],
 }));
 vi.mock('./document-grant', () => ({
   resolveDocumentGrant: vi.fn(async (_ctx: unknown, itemId: string) => {
     granted.asked.push(itemId);
     return granted.level
-      ? { item: itemId, level: granted.level, owner: 'user_owner', team: null }
+      ? { item: itemId, level: granted.level, owner: 'user_owner', team: granted.team }
       : null;
   }),
 }));
@@ -150,6 +151,7 @@ describe('POST /api/ask on AI credits (020-ask "AI credits")', () => {
 
   beforeEach(() => {
     granted.level = 'edit';
+    granted.team = null;
     granted.asked = [];
   });
 
@@ -190,4 +192,54 @@ describe('POST /api/ask on AI credits (020-ask "AI credits")', () => {
     expect(await used.json()).toMatchObject({ error: 'ai_credits_used', owner: 'p:user_owner' });
     expect(asked).toHaveLength(asksBefore);
   });
+
+  // Bring your own key: the space's key answers with the month's credits used up, and none is spent.
+  it.each(['free', 'pro'] as const)(
+    "on the space's own key, spends no credit on %s",
+    async (tier) => {
+      const service = fakeSubscription({ 't:team_1': tier });
+      service.spent.set('t:team_1:aiCredits', 100_000);
+      granted.team = 'team_1';
+      keyFor.mockResolvedValue({
+        status: 'key',
+        source: 'team',
+        provider: 'anthropic',
+        model: 'claude-opus-5-5',
+        key: 'sk-ant-test',
+      });
+      const sentTo: string[] = [];
+      vi.stubGlobal('fetch', async (url: string) => {
+        sentTo.push(new URL(url).host);
+        const events = [
+          { type: 'message_start', message: { model: 'claude-opus-5-5' } },
+          { type: 'content_block_start', index: 0, content_block: { type: 'text', text: '' } },
+          {
+            type: 'content_block_delta',
+            index: 0,
+            delta: { type: 'text_delta', text: '<answer>It waits [1].</answer>' },
+          },
+          { type: 'message_delta', delta: { stop_reason: 'end_turn' } },
+          { type: 'message_stop' },
+        ];
+        return new Response(
+          events.map((e) => `event: ${e.type}\ndata: ${JSON.stringify(e)}\n\n`).join(''),
+        );
+      });
+      try {
+        const res = await askAbout({
+          PRO_ENABLED: 'true',
+          SUBSCRIPTION_KEY: 'app-key',
+          SUBSCRIPTION_URL: 'https://subscription.test/ask',
+          SUBSCRIPTION: service.fetcher,
+        });
+        expect(res.status).toBe(200);
+        expect(await lastEvent(res)).toMatchObject({ type: 'done', provider: 'anthropic' });
+      } finally {
+        vi.unstubAllGlobals();
+      }
+      expect(sentTo).toEqual(['api.anthropic.com']);
+      expect(asked).toEqual([]);
+      expect(service.to('spend')).toEqual([]);
+    },
+  );
 });

@@ -223,7 +223,7 @@ function ruleFor(
   if (!fits.some((q) => q.id === found.question.id))
     return refuse(
       'rule_question_unfit',
-      `A section shows on an earlier Single Choice, Multiple Choice or Checkbox question. Earlier ones: ${
+      `A section shows on an earlier Single Choice, Multiple Choice, Checkbox, NPS or Agree or Disagree question. Earlier ones: ${
         fits.map((q) => `"${promptOf(q)}"`).join(', ') || 'none yet: add one first'
       }.`,
     );

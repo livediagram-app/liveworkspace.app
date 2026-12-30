@@ -87,6 +87,12 @@ later.
 
 ## The recovery card
 
+A share link refused for too many tries (429 `rate_limited`: wrong codes or wrong passwords from the visitor's
+network, liveworkspace's [one-explorer-contracts.md](../../../../liveworkspace/docs/specs/004-index/one-explorer-contracts.md)
+"Sharing and access") is neither broken nor a connection problem. The load-error card says so instead: **Try again
+shortly**, "There were too many tries from your network just now. Wait a minute, then try again.", with Try again and
+no recovery card, since nothing in the browser needs repairing.
+
 The load-error screen ("Couldn't load canvas") carries, beneath its Retry
 button, a recovery card. It shows for every load error, timed out or not:
 

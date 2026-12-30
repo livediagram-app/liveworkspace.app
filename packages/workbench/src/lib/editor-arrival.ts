@@ -8,7 +8,7 @@
 import { parseStoredLevel, type AccessLevel } from '@liveworkspace/api-schema/access-levels';
 import { isArchivedLoadError } from './archived';
 import { indexClient } from './index-client';
-import type { ShareRestriction } from './share-restriction';
+import { shareLoadErrorOf, type LoadError, type ShareRestriction } from './share-restriction';
 import type { LastSeenDoors, LastSeenFirstTab, LastSeenInput } from './api/last-seen-copies';
 
 /** What a load answers for an item: enough to tell its owner and to address it. */
@@ -86,7 +86,7 @@ export type ArrivalProduct<
 export type ArrivalSetters<Role, Community> = {
   setItemId: (id: string) => void;
   setNotFound: (notFound: boolean) => void;
-  setLoadError: (failed: boolean) => void;
+  setLoadError: (failed: LoadError) => void;
   // The item is in the Trash (docs/specs/013-workspace/trash.md).
   setTrashed: (trashed: boolean) => void;
   setServerStored: (stored: boolean) => void;
@@ -196,7 +196,7 @@ export async function openShareLink<
     if (product.isTrashedError(err)) {
       set.setTrashed(true);
       forgetCopy(product.lastSeen, self.id, id, shareCodeParam);
-    } else set.setLoadError(true);
+    } else set.setLoadError(shareLoadErrorOf(err));
     return endShort(product, set);
   }
   if (!resolution) {
@@ -445,7 +445,7 @@ export async function openOwnAddress<
       // with its remembered password or the gate, never an error screen.
       const link = await passwordLinkOf(product, id);
       if (link) return openThroughLink(product, run, id, link);
-      set.setLoadError(true);
+      set.setLoadError(shareLoadErrorOf(err));
     }
     return endShort(product, set);
   }

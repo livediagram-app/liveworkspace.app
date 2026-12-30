@@ -10,14 +10,22 @@ export const metadata = helpMetadata({
 
 <ArticleLayout path="account-and-data/google-drive" title="Google Drive" description="Keep a copy of your work in your own Google Drive, in folders that match yours, synced both ways." categoryTitle="Account and Data" categorySlug="account-and-data">
 
-Google Drive sync belongs to your **liveworkspace** account, so it is the same in <AppName /> and every other liveworkspace app, and one connection covers them all. When you are signed in, each of your <Noun plural /> becomes a <code>.<AppName /></code> file in a **liveworkspace** folder in your Drive, in folders that match yours. Renames, moves and deletions sync both ways, and it keeps up on liveworkspace's servers whether or not <AppName /> is open.
+Google Drive sync belongs to your **liveworkspace** account, so it is the same in <AppName /> and every other liveworkspace app, and one connection covers them all. It comes with [Pro](/help/account-and-data/pro/), for My Work and for a team alike. Once it is connected, each of your <Noun plural /> becomes a <code>.<AppName /></code> file in a **liveworkspace** folder in your Drive, in folders that match yours. Renames, moves and deletions sync both ways, and it keeps up on liveworkspace's servers whether or not <AppName /> is open.
 
 To connect, open **Settings**, choose **Profile** (under **Account**), and find **Google Drive** under **Cloud Sync**. Any Google account works, whatever its email address: connecting Drive doesn't let that Google account sign in to liveworkspace. In the Explorer, a small cloud by each <Noun />'s Updated time says where it stands: a slowly turning ring while it waits for the next sync, a quicker one while it syncs, and a green check once it is in Drive. A new <Noun /> shows the ring from the moment you make it. A cloud in the bar at the bottom of the Explorer, left of **Settings**, sums it up: a slowly turning ring while anything waits or syncs, a check once everything is in Drive, and a red cloud if a sync fails. Press it to see what is waiting, when the next sync runs, and **Sync Now**. While sync is on, **My Work** shows a **Sync Enabled** pill beside your plan, which opens **Cloud Sync**.
 
 **[Read the full Google Drive guide on liveworkspace.app](https://www.liveworkspace.app/help/google-drive)**: connecting, what is synced and how often, the Explorer's marks, folders liveworkspace can't see, opening files from Drive with **Open with**, switching Google account and disconnecting.
 
+## Google Drive and Pro
+
+- **My Work on Free:** the **Google Drive** row under **Cloud Sync** wears the Pro badge, with **Upgrade to Pro** in place of Connect.
+- **Already syncing on Free:** syncing is paused, and Cloud Sync says so, with **Upgrade to Pro** and **Disconnect**. The pill on My Work reads **Sync Paused**. Nothing in your Drive is deleted: the folder and its files stay where they are.
+- **Once My Work has Pro,** syncing picks up where it left off and catches up on everything that changed in the meantime.
+
+A copy of liveworkspace you run yourself with subscriptions off syncs for everyone.
+
 <Tip>
-  Your own sync covers only your own work: <Noun plural /> in a team, <Noun plural /> shared with you
+  Your own sync covers only My Work: <Noun plural /> in a team, <Noun plural /> shared with you
   and <Noun plural /> kept only in this browser stay out of it. A team has a Drive folder of its own,
   set up by one of its admins (below).
 </Tip>
@@ -27,17 +35,17 @@ To connect, open **Settings**, choose **Profile** (under **Account**), and find 
 A team's admins can mirror the team's files and folders into one Google Drive folder. There is **one connection per team**, never one per person: an admin connects it for everyone, and members don't need Google.
 
 <Tip>
-  Google Drive sync for a team comes with **Pro for Teams**, paid by the team or by its
-  organisation. Your own Google Drive sync, above, is free on every plan.
+  Google Drive sync for a team comes with **Pro** on the team, paid by the team or by its
+  organisation. Pro on your My Work doesn't cover a team.
 </Tip>
 
-- **On a team without Pro for Teams:** admins still see the **Google Drive** card, marked with the Pro badge, with **Upgrade Team** in place of **Connect Google Drive**. It opens the upgrade with the team chosen. See [Pro and Pro for Teams](/help/account-and-data/pro/).
+- **On a Free team:** admins still see the **Google Drive** card, marked with the Pro badge, with **Upgrade to Pro** in place of **Connect Google Drive**. It opens the upgrade with the team chosen. See [Pro](/help/account-and-data/pro/).
 
 - **Setting it up:** on the team's page, open **People** (or **Google Drive Sync** on the team's ⋯ menu). The **Google Drive** card, which only admins see, offers a **Folder name** (the team's name with "(liveworkspace)" after it to start with) and **Connect Google Drive**. The folder is made in that admin's Google Drive; they can move it anywhere there afterwards.
 - **Already set up:** any other admin opening the card sees who connected it, the folder (a link to it in Drive), and when it last synced or what went wrong. A second admin can't connect another one.
 - **What it mirrors:** the team's <Noun plural /> and folders, as they are in the team. New, renamed, moved and deleted ones follow within a few minutes. It is one way: changes made to the folder in Drive don't come back to the team, and are put back at the next sync.
 - **Rename Folder and Disconnect:** any admin can rename the folder or disconnect it, whoever connected it. Disconnecting stops the sync and leaves the folder and its files in Drive; any admin can then connect again, with their own Google Drive.
-- **If the team leaves Pro for Teams:** syncing pauses and the card says so, with **Upgrade Team** and **Disconnect**. Nothing in the folder is deleted, moved or put in Drive's bin, and the connection and folder are kept. Once the team is on Pro for Teams again, syncing picks up where it left off and copies everything that changed in the meantime.
+- **If the team goes back to Free:** syncing pauses and the card says so, with **Upgrade to Pro** and **Disconnect**. Nothing in the folder is deleted, moved or put in Drive's bin, and the connection and folder are kept. Once the team is on Pro again, syncing picks up where it left off and copies everything that changed in the meantime.
 - **When the admin who connected it leaves:** if they leave the team, stop being an admin, or remove liveworkspace's access in their Google account, syncing pauses and the card says why. Nothing in the folder is deleted. The admin who connected it can **Reconnect** if access was removed; otherwise another admin disconnects it and connects their own.
 - **The Audit Log** records when Google Drive is connected, disconnected, and when the folder is renamed.
 

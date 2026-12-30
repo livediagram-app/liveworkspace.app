@@ -144,32 +144,42 @@ const runsArt = (
   </Art>
 );
 
-/** Automation Rules: rules stacked, each "when this, do that". */
-const rulesArt = (
-  <Art label="Automation rules, each a trigger and its steps">
+/** Members in a Space: five people around the work they share, and room for one more. */
+const spaceMembersArt = (
+  <Art label="People in one space, sharing its work">
+    <rect x="98" y="36" width="84" height="48" rx="10" className={CARD} strokeWidth={1.5} />
+    <rect x="110" y="48" width="60" height="5" rx="2.5" className={BRAND} />
+    <rect x="110" y="59" width="44" height="4" rx="2" className={LINE} />
+    <rect x="110" y="69" width="52" height="4" rx="2" className={LINE} />
     {[
-      { y: 14, tone: BRAND },
-      { y: 46, tone: 'fill-amber-400' },
-      { y: 78, tone: 'fill-emerald-400' },
-    ].map((r, i) => (
-      <g
-        key={r.y}
-        className={i === 1 ? FLOAT : undefined}
-        style={i === 1 ? FLOAT_STYLE : undefined}
-      >
-        <rect x="58" y={r.y} width="164" height="28" rx="8" className={CARD} strokeWidth={1.5} />
-        <circle cx="74" cy={r.y + 14} r="6" className={r.tone} />
-        <rect x="86" y={r.y + 12} width="34" height="4" rx="2" className={LINE} />
-        <path
-          d={`M130 ${r.y + 14} h22 m-6 -5 l6 5 -6 5`}
-          className={STROKE_SOFT}
-          strokeWidth={1.8}
-          strokeLinecap="round"
-          strokeLinejoin="round"
-        />
-        <rect x="162" y={r.y + 8} width="48" height="12" rx="4" className={SOFT} />
+      { x: 54, y: 34, tone: BRAND },
+      { x: 54, y: 86, tone: 'fill-amber-400' },
+      { x: 140, y: 16, tone: 'fill-emerald-400' },
+      { x: 140, y: 104, tone: 'fill-sky-400' },
+      { x: 226, y: 34, tone: 'fill-rose-400' },
+    ].map((p) => (
+      <g key={`${p.x}-${p.y}`}>
+        <circle cx={p.x} cy={p.y} r="13" className={p.tone} />
+        <circle cx={p.x} cy={p.y - 3.5} r="4" className="fill-white/90" />
+        <path d={`M${p.x - 7} ${p.y + 8.5}a7 6 0 0 1 14 0Z`} className="fill-white/90" />
       </g>
     ))}
+    <g className={FLOAT} style={FLOAT_STYLE}>
+      <circle
+        cx="226"
+        cy="86"
+        r="13"
+        className={STROKE_BRAND}
+        strokeWidth={1.8}
+        strokeDasharray="3 4"
+      />
+      <path
+        d="M226 80 v12 M220 86 h12"
+        className={STROKE_BRAND}
+        strokeWidth={2}
+        strokeLinecap="round"
+      />
+    </g>
   </Art>
 );
 
@@ -545,9 +555,9 @@ const aiKnowledgeHistoryArt = (
   </Art>
 );
 
-/** Team Google Drive Sync: a team's items, copied into one Drive folder. */
-const teamDriveSyncArt = (
-  <Art label="A team's files copied into one Google Drive folder">
+/** Google Drive Sync: a team's items, copied into one Drive folder. */
+const driveSyncArt = (
+  <Art label="A space's files copied into one Google Drive folder">
     {[22, 50, 78].map((y, i) => (
       <g key={y}>
         <rect x="30" y={y} width="72" height="20" rx="5" className={CARD} strokeWidth={1.5} />
@@ -606,14 +616,14 @@ const customDomainsArt = (
 
 const LIMIT_ART: Record<LimitKey, ReactNode> = {
   automationRunsPerMonth: runsArt,
-  automationRules: rulesArt,
+  spaceMembers: spaceMembersArt,
   emailToBoardPerMonth: emailToBoardArt,
   formResponsesPerMonth: formResponsesArt,
   publicRoadmaps: publicRoadmapsArt,
   publicKnowledgebases: publicKnowledgebasesArt,
   calendarFeeds: calendarFeedArt,
   customDomains: customDomainsArt,
-  teamDriveSync: teamDriveSyncArt,
+  driveSync: driveSyncArt,
   readerInsights: readerInsightsArt,
   aiCreditsPerMonth: aiCreditsArt,
   ownAiKey: ownAiKeyArt,

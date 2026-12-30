@@ -55,13 +55,13 @@ describe('a spend against no limit', () => {
       ok: true,
       used: 900,
       limit: null,
-      tier: 'team',
+      tier: 'pro',
     });
     unlimited.paid = false;
     // With its real limit back, the same owner is refused past it, in the service's numbers.
     expect(await spend(env.SUBSCRIPTION_DB, 't:team_1', 'callMinutes', 1000, NOW)).toMatchObject({
       ok: true,
-      limit: 17_500,
+      limit: 14_000,
     });
   });
 });

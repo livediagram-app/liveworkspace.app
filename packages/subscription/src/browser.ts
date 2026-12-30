@@ -67,7 +67,7 @@ export type SubscriptionBrowserClient = {
     into: string,
     check?: boolean,
   ) => Promise<{ ok: boolean; moves: boolean }>;
-  /** Asks a team's admins for Pro for Teams, as one of its members, with the limit that prompted it and a note.
+  /** Asks a team's admins for Pro, as one of its members, with the limit that prompted it and a note.
    *  `sent` false: already asked today. */
   askTeam: (
     owner: OwnerScope,

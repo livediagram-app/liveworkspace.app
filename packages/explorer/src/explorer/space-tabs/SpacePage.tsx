@@ -2,7 +2,7 @@
 
 // A space's page with its tabs (liveworkspace/docs/specs/004-index/one-explorer.md "A space's tabs"): the space's
 // header, its tabs and the open tab's content under them. A team's is the team's page (TeamPage, with its own header
-// and People, Usage and Audit Log); My Work's and Offline's are drawn here, Files, Assets and Trash alone.
+// and People, Usage and Audit Log); My Work's and Offline's are drawn here.
 
 import { lazy, Suspense, type ReactNode } from 'react';
 import type { TrashSpace } from '../../drag/drag';
@@ -15,6 +15,7 @@ import { SIDEBAR_LABELS } from '../../views';
 import { BrowserIcon } from '../host';
 import { TeamPage } from '../TeamPane';
 import { useExplorer } from '../context';
+import { useTeams } from '../../teams/context';
 import { LazyDriveSyncPill as DriveSyncPill } from '../../drive/drive-context';
 import { filesCountOf, type FilesCountNote, type SpaceTab } from './space';
 import { SpaceShell } from './SpaceShell';
@@ -62,6 +63,7 @@ function OwnSpacePage({
   children: ReactNode;
 }) {
   const offline = 'offline' in space;
+  const members = useTeams().myTeams?.myWork?.members ?? 1;
   return (
     <SpaceShell
       space={space}
@@ -82,7 +84,9 @@ function OwnSpacePage({
       line={
         offline
           ? 'Kept in this browser only'
-          : 'Your personal space, unless you share a pass to open a file'
+          : members > 1
+            ? `Your space, with ${members} members who can see and edit everything in it`
+            : 'Your personal space, unless you share a pass to open a file'
       }
       icon={offline ? <BrowserIcon /> : <MyWorkIcon />}
       tone={offline ? 'teal' : 'sky'}

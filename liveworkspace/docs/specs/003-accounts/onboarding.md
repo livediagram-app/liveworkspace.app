@@ -122,7 +122,7 @@ owner, 2026-12-11).
    New Team's is: one already taken says "An organisation with this name already exists. Ask its admins to add this
    team." and Continue asks to join it instead (the team is made on its own, waiting for that organisation's admins);
    one the person runs is made in directly ([organisations.md](organisations.md#organisation-names-are-unique)).
-6. **Pro: "Go further with Pro."** (owner, 2026-12-13). Pro for Individuals, before Start, lighting livedesign.
+6. **Pro: "Go further with Pro."** (owner, 2026-12-13). Pro for My Work, before Start, lighting livedesign.
    The picture shows the Pro badge in the prism with four tiles orbiting it, the four biggest steps up Pro gives over
    Free (the same four as a space Dashboard's Upgrade to Pro, from the tiers' own table: version history, AI credits,
    storage, publishing to the web). The dock lists them as four rows, each Free's figure beside Pro's, with Pro's

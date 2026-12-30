@@ -3,18 +3,16 @@
 // Usage against the limits (subscription.md "Settings, Subscription" and "A team's page in the Explorer"): every
 // limit from the contract's rows, grouped as the comparison groups them, each with its app's logo. A limit that is
 // counted shows a meter; one that is not shows what the tier allows in words; a feature the tier does not include says
-// it is part of Pro. On Free each row also says what the next tier allows: Pro for a person, Pro for Teams for a team.
-// One list for Settings' Your Usage and a team page's Usage tab. A team's own row (Team Google Drive Sync) is left out
-// of a person's list.
+// it is part of Pro. On Free each row also says what Pro allows.
+// One list for Settings' Your Usage and every space's Usage tab.
 
 import {
   formatTierLimit,
   LIMIT_GROUPS,
   LIMIT_ROWS,
-  parseOwnerScope,
   type LimitRow,
   type SubscriptionSummary,
-  type TeamSubscription,
+  type Tier,
 } from '@liveworkspace/subscription';
 import type { ReactNode } from 'react';
 import { rowAppLine } from '../comparison/ComparisonGrid';
@@ -30,18 +28,19 @@ const GROUPED = LIMIT_GROUPS.map((group) => ({
 })).filter(({ rows }) => rows.length > 0);
 
 /**
- * Whose library counts toward a usage list, in a sentence: the personal library (`team` null), or a team's, shared
- * on Free and pooled across its seats on Pro for Teams. `whose` names the team ("Garden’s"); a team's own page
- * says "the team’s".
+ * What counts toward a usage list, in a sentence: everything in the space, shared by whoever is in it, and on Pro each
+ * member's share pooled. `whose` names it ("Garden’s", "My Work’s"); a space's own page says "this space’s".
  */
 export function usageScopeLine(
-  team: Pick<TeamSubscription, 'tier' | 'seats'> | null,
-  whose = 'the team’s',
+  space: { tier: Tier; seats: number; members: number },
+  whose = 'this space’s',
 ): string {
-  if (!team) return 'Items in your personal library count toward these limits.';
   const counts = `Everything in ${whose} library counts toward these limits`;
-  if (team.tier === 'free') return `${counts}, shared by everyone in it.`;
-  return `${counts}: each member’s share, pooled across ${team.seats} ${team.seats === 1 ? 'seat' : 'seats'}.`;
+  if (space.tier !== 'free')
+    return space.seats > 1
+      ? `${counts}: each member’s share, pooled across ${space.seats} members.`
+      : `${counts}.`;
+  return space.members > 1 ? `${counts}, shared by everyone in it.` : `${counts}.`;
 }
 
 export function UsageList({
@@ -55,7 +54,6 @@ export function UsageList({
   /** What stands above the first group, a sibling of the groups (Settings' Show Usage For), so a card's slots line up. */
   before?: ReactNode;
 }) {
-  const team = parseOwnerScope(summary.owner)?.kind === 'team';
   return (
     <div className="flex flex-col" data-usage-list={summary.owner}>
       {before}
@@ -65,7 +63,7 @@ export function UsageList({
             {group}
           </h4>
           <ul className="flex flex-col">
-            {(team ? rows : rows.filter((row) => !row.teamOnly)).map((row) => (
+            {rows.map((row) => (
               <UsageRow key={row.key} row={row} summary={summary} />
             ))}
           </ul>
@@ -79,9 +77,7 @@ function UsageRow({ row, summary }: { row: LimitRow; summary: SubscriptionSummar
   const upgrade = useUpgrade();
   const used = rowUsage(row, summary);
   const now = formatTierLimit(row, summary.tier);
-  const team = parseOwnerScope(summary.owner)?.kind === 'team';
-  const next = team ? 'team' : 'pro';
-  const onNext = formatTierLimit(row, next);
+  const onPro = formatTierLimit(row, 'pro');
   const free = summary.tier === 'free';
   // Not included on this tier (a limit of 0, or a yes-or-no that is no): the way to it is the upgrade. A row with words
   // for each side (Reader Insights' last 7 days) is never locked: Free has part of it.
@@ -136,9 +132,9 @@ function UsageRow({ row, summary }: { row: LimitRow; summary: SubscriptionSummar
               {used ? used.words : now}
             </span>
           )}
-          {free && !locked && onNext !== now ? (
+          {free && !locked && onPro !== now ? (
             <span className="text-right text-xs text-slate-500 dark:text-slate-400">
-              {onNext} on {team ? 'Pro for Teams' : 'Pro'}
+              {onPro} on Pro
             </span>
           ) : null}
         </div>

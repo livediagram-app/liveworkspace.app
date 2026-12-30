@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { beforeAll, describe, expect, it } from 'vitest';
 import { TIER_LIMITS } from '@liveworkspace/subscription';
 import { LimitNotice } from './LimitNotice';
@@ -37,12 +37,12 @@ describe('LimitNotice', () => {
     const notice = screen.getByRole('status');
     expect(notice.getAttribute('data-callout')).toBe('warning');
     expect(notice.textContent).toContain(`this month’s limit of ${LIMIT} is reached`);
-    expect(notice.textContent).toContain('Pro gives you 5,000 a month.');
+    expect(notice.textContent).toContain('Pro gives 2,000 a member.');
     expect(screen.getByRole('button', { name: 'Upgrade to Pro' })).toBeTruthy();
     expect(screen.queryByRole('button', { name: 'Ask an Admin' })).toBeNull();
   });
 
-  it('a team admin: Upgrade Team, and what Pro for Teams gives the team', () => {
+  it('a space’s admin: the same offer, for the space', () => {
     render(
       <LimitNotice
         limitKey="automationRunsPerMonth"
@@ -50,10 +50,8 @@ describe('LimitNotice', () => {
         owner={ownerView(GARDEN, 'upgrade')}
       />,
     );
-    expect(screen.getByRole('status').textContent).toContain(
-      'Pro for Teams gives the team 2,500 a member.',
-    );
-    expect(screen.getByRole('button', { name: 'Upgrade Team' })).toBeTruthy();
+    expect(screen.getByRole('status').textContent).toContain('Pro gives 2,000 a member.');
+    expect(screen.getByRole('button', { name: 'Upgrade to Pro' })).toBeTruthy();
   });
 
   it('a team member: Ask an Admin, and no price or offer of their own', () => {
@@ -83,12 +81,12 @@ describe('LimitNotice', () => {
     render(
       <LimitNotice
         limitKey="automationRunsPerMonth"
-        used={TIER_LIMITS.pro.automationRunsPerMonth}
+        used={3 * TIER_LIMITS.pro.automationRunsPerMonth}
         owner={ownerView(ME, 'manage', 'pro')}
       />,
     );
     const notice = screen.getByRole('status');
-    expect(notice.textContent).toContain('this month’s limit of 5,000 is reached');
+    expect(notice.textContent).toContain('this month’s limit of 6,000 is reached');
     expect(notice.querySelector('button')).toBeNull();
   });
 
@@ -153,11 +151,11 @@ describe('LimitNotice', () => {
         used={LIMIT}
         owner={ownerView(ME, 'upgrade')}
         sentence="Daily limit reached: rules run again tomorrow."
-        offer="Pro runs 5,000 a month."
+        offer="Pro runs 2,000 a month."
       />,
     );
     expect(screen.getByRole('status').textContent).toContain(
-      'Daily limit reached: rules run again tomorrow. Pro runs 5,000 a month.',
+      'Daily limit reached: rules run again tomorrow. Pro runs 2,000 a month.',
     );
   });
 
@@ -177,14 +175,14 @@ describe('LimitNotice', () => {
   it('with the server’s own limit and no owner view, says the limit and offers nothing', () => {
     render(
       <LimitNotice
-        limitKey="automationRules"
+        limitKey="publicRoadmaps"
         used={10}
         limit={10}
         owner={{ status: 'signed_out' }}
       />,
     );
     const notice = screen.getByRole('status');
-    expect(notice.textContent).toContain('Automation Rules: the limit of 10 is reached.');
+    expect(notice.textContent).toContain('Public Roadmaps: the limit of 10 is reached.');
     expect(notice.querySelector('button')).toBeNull();
   });
 
@@ -240,15 +238,14 @@ describe('LimitNotice', () => {
       return <LimitNotice limitKey="automationRunsPerMonth" used={LIMIT} owner={owner} />;
     }
     render(withProvider(<Board />, fetcher));
-    fireEvent.click(await screen.findByRole('button', { name: 'Upgrade Team' }));
+    fireEvent.click(await screen.findByRole('button', { name: 'Upgrade to Pro' }));
     const dialog = await screen.findByRole('dialog');
     await waitFor(() =>
-      expect(
-        dialog.querySelector('[role="group"][aria-label="Subscribe For"] [aria-pressed="true"]')
-          ?.textContent,
-      ).toBe('A Team'),
+      expect((screen.getByRole('combobox', { name: 'Space' }) as HTMLSelectElement).value).toBe(
+        GARDEN,
+      ),
     );
-    expect(screen.getByRole('button', { name: 'Get Pro for Teams' })).toBeTruthy();
+    expect(within(dialog).getByRole('button', { name: 'Upgrade to Pro' })).toBeTruthy();
   });
 
   it('Ask an Admin opens the note, which names the team and the limit', async () => {
@@ -263,7 +260,7 @@ describe('LimitNotice', () => {
     render(withProvider(<Board />, fetcher));
     fireEvent.click(await screen.findByRole('button', { name: 'Ask an Admin' }));
     const dialog = await screen.findByRole('dialog', { name: 'Ask an Admin About Pro' });
-    expect(dialog.textContent).toContain('Only an admin of Garden Club can subscribe the team.');
+    expect(dialog.textContent).toContain('Only an admin of Garden Club can subscribe it.');
     expect((screen.getByLabelText('Your Note') as HTMLTextAreaElement).value).toContain(
       'Automation Runs',
     );

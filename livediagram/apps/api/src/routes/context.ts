@@ -94,11 +94,13 @@ export type DocumentRouteContext = RouteContext & { env: DocumentEnv };
 // Who the index sees: an API token or workbench session delegates (the app checked the person, with the app's key),
 // anyone else's own bearer goes as it is (a link visitor's is null).
 export function grantCallerOf(ctx: RouteContext): GrantCaller {
+  // Whose network the index counts a wrong share code or password against.
+  const visitor = ctx.request.headers.get('CF-Connecting-IP');
   if (ctx.token || ctx.workbench) {
     const personId = ctx.verifiedUserId ?? ctx.resolveOwner() ?? '';
-    return { kind: 'delegate', personId, teams: (ctx.teams ?? []).map((t) => t.id) };
+    return { kind: 'delegate', personId, teams: (ctx.teams ?? []).map((t) => t.id), visitor };
   }
-  return { kind: 'bearer', token: ctx.bearer ?? null };
+  return { kind: 'bearer', token: ctx.bearer ?? null, visitor };
 }
 
 // A link visitor's share code (X-Share-Code) and its password (X-Share-Password), as @liveworkspace/index-app

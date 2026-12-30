@@ -3,7 +3,7 @@
 // (`/document/<id>`). DOCUMENT_ARRIVAL names the document's loaders, share-password store and session kernel, and
 // arrivalSetters hands the bootstrap's guarded setters to the arrival under its names.
 import type { Dispatch, SetStateAction } from 'react';
-import type { ShareGate } from '@liveworkspace/workbench/lib/share-restriction';
+import type { LoadError, ShareGate } from '@liveworkspace/workbench/lib/share-restriction';
 import type { CommunityShareInfo } from '@liveknowledge/api-schema';
 import type { ArrivalProduct, ArrivalSetters } from '@liveworkspace/workbench/lib/editor-arrival';
 import {
@@ -35,7 +35,7 @@ export type BootstrapSet = {
   setDocumentName: SetState<string>;
   setDocumentPresentation: SetState<string | null>;
   setDocumentNotFound: SetState<boolean>;
-  setLoadError: SetState<boolean>;
+  setLoadError: SetState<LoadError>;
   // The document is in the Trash (docs/specs/013-workspace/trash.md).
   setDocumentTrashed: (trashed: boolean) => void;
   setDocumentOwnerName: SetState<string | null>;

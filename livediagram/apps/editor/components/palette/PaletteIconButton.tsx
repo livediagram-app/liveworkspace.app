@@ -127,7 +127,8 @@ type IconButtonProps = {
   shortcutAlwaysVisible?: boolean;
   // A Quick Pick tile (docs/specs/007-editor/toolbar-layout.md "Quick Pick"): on a phone it keeps the strip tile's
   // 32px width inside the top row's card, which grows 36px items (`w-9`) to 44px, so the selection mode and all five
-  // picks fit at rest, as the design draws them.
+  // picks fit at rest, as the design draws them. It sits on Quick Pick's tray, so it takes the tray's corners, a hover
+  // that shows on the tint and a key that reads on it (Work Tracker 2072).
   quickPick?: boolean;
   // Keeps the tile's hover card shut (HoverCard `disabled`): a Quick Pick's own menu is open over it, or a touch hold
   // on it is opening that menu rather than the card (Work Tracker 1986).
@@ -208,7 +209,11 @@ export function IconButton({
     : active
       ? // Inset, as the dock's (DOCK_PRESSED): on a strip centred to a half pixel an outer ring lost its left edge.
         'bg-brand-100 text-brand-700 ring-1 ring-inset ring-brand-300 dark:bg-brand-500/20 dark:text-brand-200 dark:ring-brand-500/50'
-      : 'text-slate-600 enabled:hover:bg-slate-100 enabled:hover:text-slate-900 dark:text-slate-100 dark:enabled:hover:bg-slate-800 dark:enabled:hover:text-white';
+      : `text-slate-600 enabled:hover:text-slate-900 dark:text-slate-100 dark:enabled:hover:text-white ${
+          quickPick
+            ? 'enabled:hover:bg-brand-100/60 dark:enabled:hover:bg-brand-500/15'
+            : 'enabled:hover:bg-slate-100 dark:enabled:hover:bg-slate-800'
+        }`;
   const { glyphStyle, glyphClass } = useTileGlyph({
     dragKind,
     filled,
@@ -247,7 +252,7 @@ export function IconButton({
         picture
           ? pictureTileClass({ active: !!active, disabled })
           : hideCaption
-            ? `relative flex h-9 ${quickPick ? 'w-[36px]' : 'w-9'} items-center justify-center rounded-md transition disabled:cursor-not-allowed disabled:opacity-50 ${stripTile ? 'phone:w-8' : ''} ${tone}`
+            ? `relative flex h-9 ${quickPick ? 'w-[36px] rounded-lg' : 'w-9 rounded-md'} items-center justify-center transition disabled:cursor-not-allowed disabled:opacity-50 ${stripTile ? 'phone:w-8' : ''} ${tone}`
             : `relative flex w-full flex-col items-center justify-start gap-0.5 rounded-md px-0.5 py-1 transition disabled:cursor-not-allowed disabled:opacity-50 ${tone}`
       }
     >
@@ -287,7 +292,7 @@ export function IconButton({
         <span
           aria-hidden
           // Tucked against the glyph's lower right, inside the tile, so it reads as part of the tile.
-          className="pointer-events-none absolute bottom-[3px] right-1 text-[8px] font-medium uppercase leading-none text-slate-500 dark:text-slate-400 pointer-coarse:hidden"
+          className={`pointer-events-none absolute bottom-[3px] right-1 text-[8px] font-medium uppercase leading-none ${quickPick ? 'text-slate-600' : 'text-slate-500'} dark:text-slate-400 pointer-coarse:hidden`}
         >
           {shortcut}
         </span>

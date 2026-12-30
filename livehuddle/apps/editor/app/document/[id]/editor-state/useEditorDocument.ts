@@ -1,5 +1,6 @@
 'use client';
 
+import type { LoadError } from '@liveworkspace/workbench/lib/share-restriction';
 import { surfaceFlags, type EditorSurface } from '../editor-surface';
 import { useCallback, useRef, useState } from 'react';
 import { type Tab } from '@livehuddle/document';
@@ -60,7 +61,7 @@ export function useEditorDocument(opts: { surface?: EditorSurface }) {
   const [documentNotFound, setDocumentNotFound] = useState(false);
   // Distinct from documentNotFound (a clean 404): the load call itself
   // FAILED (network down / 5xx), which is retryable. Drives ApiErrorPage.
-  const [loadError, setLoadError] = useState(false);
+  const [loadError, setLoadError] = useState<LoadError>(false);
   // Loading screen is the default — every first paint shows the
   // spinner, including SSG output, so users hitting a `?d=` / `?s=`
   // URL never glimpse the empty canvas and assume their data is gone.

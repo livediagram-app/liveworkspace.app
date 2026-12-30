@@ -8,7 +8,8 @@ export type AiKeySource = 'item' | 'team' | 'account';
 
 /** The failures of a key a person fixes in Settings, and one that will not open. */
 export type AiKeyFailureKind =
-  Extract<ModelFailureKind, 'bad-key' | 'no-credit' | 'model-unavailable'> | 'unreadable';
+  | Extract<ModelFailureKind, 'bad-key' | 'no-credit' | 'model-unavailable' | 'no-pictures'>
+  | 'unreadable';
 
 /** A key's failure as a refusal carries it (`aiKey` beside `error: 'ai_key_failed'`): never any part of the key. */
 export type AiKeyFailure = {
@@ -38,6 +39,7 @@ export const isKeyFailureKind = (kind: unknown): kind is AiKeyFailureKind =>
   kind === 'bad-key' ||
   kind === 'no-credit' ||
   kind === 'model-unavailable' ||
+  kind === 'no-pictures' ||
   kind === 'unreadable';
 
 /** Reads `aiKey` from a refusal's body: null for anything else. */

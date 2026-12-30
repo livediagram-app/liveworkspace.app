@@ -61,15 +61,20 @@ export function creditsResetWords(now: Date = new Date(), locale?: string): stri
   return UTC_DAY.format(next, locale);
 }
 
-/** The used-up notice's sentence: for someone who may act, with the ways on; for anyone else, the plain fact. */
+/** The used-up notice's sentence: for someone who may act, with the ways on; for anyone else, the plain fact.
+ *  `proCredits`: what Pro gives each member, or null for an owner already on it. */
 export function creditsUsedSentence(
   mayAct: boolean,
   doing: 'ask' | 'set up',
-  proCredits: number,
+  proCredits: number | null,
   now?: Date,
 ): string {
   if (!mayAct) return "The owner's AI credits for this month are used.";
-  return `This month's AI credits are used. They start again on ${creditsResetWords(now)}. Add your own Claude key to ${doing} now, or Pro gives ${proCredits.toLocaleString('en-US')} a month.`;
+  const pro =
+    proCredits === null
+      ? ''
+      : `, or Pro gives ${proCredits.toLocaleString('en-US')} a member a month`;
+  return `This month's AI credits are used. They start again on ${creditsResetWords(now)}. Add your own Claude key to ${doing} now${pro}.`;
 }
 
 /** Tests only. */

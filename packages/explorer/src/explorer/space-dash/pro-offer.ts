@@ -6,7 +6,6 @@
 import {
   TIER_NAMES,
   type OwnerScope,
-  type PaidTier,
   proHighlights,
   type ProHighlight,
 } from '@liveworkspace/subscription';
@@ -15,14 +14,14 @@ import type { SubscriptionLoad } from '@liveworkspace/subscription-ui';
 export type DashProOffer =
   /** My Work on Free: Upgrade to Pro. */
   | { kind: 'me'; owner: OwnerScope }
-  /** A Free team's admin: Upgrade Team (or the organisation's Teams tab, ProCard decides). */
+  /** A Free space's admin: Upgrade to Pro (or the organisation's Teams tab, ProCard decides). */
   | { kind: 'admin'; owner: OwnerScope }
   /** A Free team's member: Ask an Admin. */
   | { kind: 'member'; owner: OwnerScope };
 
 /**
  * The offer for this space, or null: Pro off (`load` is `off`), the plan not read yet or unreadable, the space on a
- * paid tier (its own, a team's, or its organisation's coverage: `/me` reports a covered team as Pro for Teams), or a
+ * paid tier (its own, a team's, or its organisation's coverage: `/me` reports a covered team as Pro), or a
  * team `/me` doesn't list. `team` null is My Work.
  */
 export function dashProOffer(load: SubscriptionLoad, team: string | null): DashProOffer | null {
@@ -40,16 +39,8 @@ export function dashProOffer(load: SubscriptionLoad, team: string | null): DashP
 export type DashProFeature = ProHighlight;
 export const dashProFeatures = proHighlights;
 
-/** The paid tier a space would move to: Pro for My Work, Pro for Teams for a team. */
-export const dashProTier = (offer: DashProOffer): PaidTier =>
-  offer.kind === 'me' ? 'pro' : 'team';
-
-/** The card's one line on what the paid tier adds. */
-export function dashProLine(offer: DashProOffer): string {
-  return offer.kind === 'me'
-    ? `${TIER_NAMES.pro} raises your limits in every app.`
-    : `${TIER_NAMES.team} raises the team’s limits in every app.`;
-}
+/** The card's one line on what Pro adds to any space. */
+export const DASH_PRO_LINE = `${TIER_NAMES.pro} makes room for more people and raises the space’s limits in every app.`;
 
 /** The plan the space is on, as the card names it. */
 export const DASH_PRO_PLAN = `${TIER_NAMES.free} Plan`;
