@@ -22,12 +22,13 @@ export const isArchived = (row: Pick<ItemRow, 'archived_at'>) => row.archived_at
 /** The refusal every opening verb answers an archived item's owner (grant, open, copy, share). */
 export const archivedRefusal = () => conflict('archived');
 
-// The tables that hold an item's Inbox rows, children first.
+// The tables that hold an item's Inbox rows, children first. An app that pushes them again when the item is back
+// (liveplanner's cards, comments and forms) gives its owner their Inbox and its forms their links again
+// (blueprints/archive.md "What comes back"). Who had read a form is cleared apart (archiveStatements).
 const INBOX_TABLES = [
   'collab_thread_people',
   'collab_threads',
   'collab_actions',
-  'collab_form_reads',
   'collab_forms',
   'collab_suggestions',
   // Its updates (their people go with them), and its rules' notices and its cards' moves.
@@ -74,8 +75,12 @@ function archiveStatements(
     // Every person's Recent and Most Used rows, so moving it out starts fresh.
     byItem('opens'),
     byItem('use_days'),
-    // Its Inbox: threads, the people in them, actions, forms and who read them, suggestions, updates and notices.
+    // Its Inbox: threads, the people in them, actions, forms, suggestions, updates and notices.
     ...INBOX_TABLES.map(byItem),
+    // How far its owner had read each form stays: only this index holds it, so what they had seen would come back as new.
+    db
+      .prepare(`DELETE FROM collab_form_reads WHERE item_id = ? AND person_id <> ? AND ${landed}`)
+      .bind(row.id, row.owner_id, row.id, now),
     // The invitations to its calls.
     db
       .prepare(

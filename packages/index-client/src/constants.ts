@@ -66,8 +66,9 @@ export const COMMUNITY_STATES_MAX = 100;
 // scope"): at most this many ids a request, more than a drain's holders (DRAIN_SHARES) and the item itself.
 export const ITEM_SCOPES_MAX = 100;
 
-// An item's scope as the index has it: its team, else its owner.
-export type ItemScopeAnswer = { id: string; team: string | null; owner: string };
+// An item's scope as the index has it: its team, else its owner. `away`: archived or in the Trash (absent from an index
+// that does not say).
+export type ItemScopeAnswer = { id: string; team: string | null; owner: string; away?: boolean };
 
 // Where a Community post's item stands, as the index reads it: `gone` (missing, another app's, archived, a closed
 // account's, or its link no longer the item's), `away` (in the Trash, or not the post owner's), `closed` (in a team or
