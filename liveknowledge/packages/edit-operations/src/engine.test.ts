@@ -113,17 +113,16 @@ describe('rm of a stack', () => {
 
 describe('longer words set on a text', () => {
   it('widen it only as far as the element beside it', () => {
-    const at = (id: string, x: number, width: number): Element =>
-      ({
-        id,
-        type: 'text',
-        x,
-        y: 0,
-        width,
-        height: 30,
-        label: 'Hi',
-        textAlignX: 'left',
-      }) as Element;
+    const at = (id: string, x: number, width: number): Element => ({
+      id,
+      type: 'text',
+      x,
+      y: 0,
+      width,
+      height: 30,
+      label: 'Hi',
+      textAlignX: 'left',
+    });
     const widened = (...beside: Element[]) => {
       const tab: Tab = { id: 't', name: 'T', elements: [at('t1', 0, 40), ...beside] };
       const fields = { label: 'Many more words than there were' };

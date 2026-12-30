@@ -189,8 +189,8 @@ describe('layoutArrowLabels: obstacles', () => {
   });
 
   // A frame is a kind some products add, so the shared union leaves it out.
-  it.each(['stack', 'frame'])('ignores a %s, which is a backdrop', (kind) => {
-    const back = box('f', -50, -50, 700, 100, { shape: kind as ShapeElement['shape'] });
+  it.each(['stack', 'frame'])('ignores a %s, which is a backdrop', (shape) => {
+    const back = box('f', -50, -50, 700, 100, { shape });
     expect(layoutOf([back, line()], 'a').center).toEqual({ x: 300, y: 0 });
   });
 

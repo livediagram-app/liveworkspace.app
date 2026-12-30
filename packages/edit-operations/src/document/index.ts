@@ -57,18 +57,22 @@ export type {
 } from './types';
 
 export type EditOperations<T extends Tab, R extends EditRejection, L extends ResultLine> = {
-  applyEditOperations(
+  applyEditOperations: (
     tab: T,
     operations: readonly EditOperation[],
     options?: ApplyOptions,
-  ): ApplyOutcome<T, R, L>;
-  applyReplace(tab: T | null, body: ReplaceBody, options: ReplaceOptions): ApplyOutcome<T, R, L>;
-  parseEditOperations(text: string, log?: EditLog): ParseOutcome<R>;
-  validateEditOperation(raw: unknown, operation: number): EditOperation | R;
-  validateEditOperations(raw: readonly unknown[]): ParseOutcome<R>;
-  elementFormatText(kind: string): string | null;
-  elementKindsText(): string;
-  formatResultFooter(footer: ResultFooter): string;
+  ) => ApplyOutcome<T, R, L>;
+  applyReplace: (
+    tab: T | null,
+    body: ReplaceBody,
+    options: ReplaceOptions,
+  ) => ApplyOutcome<T, R, L>;
+  parseEditOperations: (text: string, log?: EditLog) => ParseOutcome<R>;
+  validateEditOperation: (raw: unknown, operation: number) => EditOperation | R;
+  validateEditOperations: (raw: readonly unknown[]) => ParseOutcome<R>;
+  elementFormatText: (kind: string) => string | null;
+  elementKindsText: () => string;
+  formatResultFooter: (footer: ResultFooter) => string;
 };
 
 /** The engine as one product runs it. `T`, `R` and `L` are the product's own tab, refusals and result lines: `R` and

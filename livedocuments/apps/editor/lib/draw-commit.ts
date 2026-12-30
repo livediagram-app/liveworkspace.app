@@ -435,5 +435,5 @@ export function buildDrawnBoxed(
     ...(intent.type === 'shape' && intent.kind === 'sticker' && intent.stickerId
       ? { stickerId: intent.stickerId }
       : {}),
-  } as typeof base;
+  };
 }

@@ -94,7 +94,7 @@ export const EMBEDDED_WORKS: readonly EmbeddedWork[] = [
     licence: 'LicenseRef-Public-Domain',
     carrier: 'livedocuments source (map geometry)',
     homepage: 'https://www.naturalearthdata.com',
-    trigger: { sources: ['packages/document-model/src/map-geometry.generated.ts'] },
+    trigger: { sources: ['../packages/document-model/src/map-geometry.generated.ts'] },
     texts: text('natural-earth-5.1.2-LICENSE.txt'),
   },
 ];
