@@ -191,6 +191,11 @@ export const TEMPLATE_COPY: Readonly<Record<string, TemplatePageCopy>> = {
     useFor: 'Collecting ratings and comments through a shared link, ready to sort and act on.',
     usedBy: 'Customer success teams, event hosts and trainers after a session.',
   },
+  'survey-form': {
+    useFor:
+      'Asking how likely people are to recommend you and how far they agree, with the NPS score worked out for you.',
+    usedBy: 'Customer success teams, founders and anyone running a regular survey.',
+  },
   'feature-request-form': {
     useFor:
       'Taking feature ideas from customers or colleagues through a link, then voting on them as a team.',
