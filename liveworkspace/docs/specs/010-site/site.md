@@ -1024,7 +1024,8 @@ Explorer does.
     with the same hue, motif or picture, neighbours with the same layout, or a medallion outside the middle, fails.
 - **Set It Up.** The picked kit leads, with its picture, title and line. Then **Project Name** (the kit's title as its
   placeholder, used when left empty, at most `KIT_NAME_MAX`) and **Role** as the three-way switch Connect File draws
-  (Editor, Participant, Viewer; Editor chosen), with its words under it, the only line under a control on this page
+  (Editor, Participant, Viewer; Editor chosen), as tall as Project Name beside it, with its words under it (under the
+  switch, not the name, where the two stand side by side), the only line under a control on this page
   because it is the one choice that shares: "Anyone who can open one of these files can edit the others." (take part
   in, view). When the chosen role is one a chosen piece's app does not offer, a second line says what that piece gets
   instead ("livehuddle has no Viewer role, so Team Space opens to Participants."). Then the pieces, then **Create

@@ -130,7 +130,7 @@ export function KitPieces({
             {single
               ? null
               : group.parts.map((part) => (
-                  <div key={part.slot} className="border-t border-slate-100 dark:border-slate-800">
+                  <div key={part.slot} className="border-t border-slate-100 dark:border-slate-700">
                     <SwitchRow
                       checked={!off.has(part.slot)}
                       onColor={ON_COLOUR}

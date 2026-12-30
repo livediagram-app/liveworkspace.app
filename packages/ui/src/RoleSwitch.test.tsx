@@ -46,7 +46,7 @@ describe('RoleSwitch', () => {
 
   it('walks with the arrows, round the ends, and Home and End', () => {
     const { group, onChange } = draw('edit', 'large');
-    expect(screen.getAllByRole('radio')[0]!.className).toContain('min-h-11');
+    expect(screen.getAllByRole('radio')[0]!.className).toContain('min-h-13');
     for (const key of ['ArrowRight', 'ArrowDown', 'ArrowLeft', 'ArrowUp', 'Home', 'End', 'Tab'])
       fireEvent.keyDown(group, { key });
     expect(onChange.mock.calls.map((c): unknown => c[0])).toEqual([

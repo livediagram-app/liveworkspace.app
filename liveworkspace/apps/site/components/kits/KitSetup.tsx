@@ -23,7 +23,7 @@ import {
 
 // The step's card surface, shared with the run's card that takes its place.
 export const DOCK =
-  'rounded-2xl border border-slate-200 bg-white shadow-[0_18px_40px_-24px_rgba(2,6,23,0.45)] dark:border-slate-800 dark:bg-slate-900';
+  'rounded-2xl border border-slate-200 bg-white shadow-[0_18px_40px_-24px_rgba(2,6,23,0.45)] dark:border-slate-700 dark:bg-slate-900';
 
 const ROLE_OPTIONS = LEVELS.map((value) => ({ value, label: LEVEL_TITLES[value] }));
 
@@ -71,8 +71,8 @@ export function KitSetup({
         if (signedIn === 'in' && !none) onCreate();
       }}
     >
-      <div className="grid gap-5 border-b border-slate-200 p-4 sm:grid-cols-[minmax(0,15rem)_minmax(0,1fr)] sm:items-center sm:p-6 dark:border-slate-800">
-        <div className="overflow-hidden rounded-xl border border-slate-200 dark:border-slate-800">
+      <div className="grid gap-5 border-b border-slate-200 p-4 sm:grid-cols-[minmax(0,15rem)_minmax(0,1fr)] sm:items-center sm:p-6 dark:border-slate-700">
+        <div className="overflow-hidden rounded-xl border border-slate-200 dark:border-slate-700">
           <KitFileArt kit={kit} />
         </div>
         <div className="flex flex-col gap-1.5">
@@ -101,7 +101,7 @@ export function KitSetup({
             className="w-full bg-transparent text-base text-slate-900 placeholder:text-slate-500 focus:outline-none dark:text-white dark:placeholder:text-slate-400"
           />
         </label>
-        <div className="flex flex-col justify-center lg:min-h-14">
+        <div className="flex flex-col justify-center">
           <RoleSwitch
             value={level}
             options={ROLE_OPTIONS}
@@ -111,7 +111,11 @@ export function KitSetup({
             size="large"
           />
         </div>
-        <div id={lineId} className="-mt-3 text-xs text-slate-600 lg:col-span-2 dark:text-slate-400">
+        {/* Under the switch it speaks for, wrapping to the switch's width rather than widening its column. */}
+        <div
+          id={lineId}
+          className="-mt-3 text-xs text-slate-600 lg:col-start-2 lg:w-0 lg:min-w-full dark:text-slate-400"
+        >
           <p>{roleLine(level)}</p>
           {fallbacks.map((line) => (
             <p key={line} className="mt-1">
@@ -123,7 +127,7 @@ export function KitSetup({
       <div className="px-4 pb-4 sm:px-6 sm:pb-6">
         <KitPieces kit={kit} off={off} onOff={onOff} />
       </div>
-      <div className="flex flex-col-reverse gap-3 border-t border-slate-200 p-4 sm:flex-row sm:items-center sm:justify-end sm:p-6 dark:border-slate-800">
+      <div className="flex flex-col-reverse gap-3 border-t border-slate-200 p-4 sm:flex-row sm:items-center sm:justify-end sm:p-6 dark:border-slate-700">
         <p
           id={reasonId}
           className={`text-sm sm:mr-auto ${none ? 'font-medium text-slate-900 dark:text-white' : 'text-slate-600 dark:text-slate-400'}`}
