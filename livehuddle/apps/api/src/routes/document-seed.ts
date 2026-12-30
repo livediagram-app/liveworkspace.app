@@ -7,7 +7,7 @@ import { creationIntentOf, type CreationIntent } from '@livehuddle/api-schema';
 import { SHAPE_KINDS, type Tab } from '@livehuddle/document';
 import { applyReplace, SHAPES_RETIRED, type ReplaceBody } from '@livehuddle/edit-operations';
 import { isTemplateKind, templateKindOf, templateFamilyOf } from '@livehuddle/templates';
-import { engineLog } from '../changesets/log';
+import { engineLog } from '@liveworkspace/api-kit/changeset-log';
 import { engineRefusal } from '../changesets/request';
 import { isRecord } from '@livehuddle/document';
 

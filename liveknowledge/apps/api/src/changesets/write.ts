@@ -27,7 +27,7 @@ import { relayChangeset } from '../room-client';
 import type { DocumentEnv } from '../types';
 import { asTabWriter, writerOf } from '@liveworkspace/automations/room';
 import { queueAgentChanged } from '../document-room/automations/version-events';
-import { mintChangesetId } from './changeset-id';
+import { mintChangesetId } from '@liveworkspace/api-kit/changeset-id';
 import { agentKeyFor, changesetRoomOp } from './room-op';
 import type { StoredTab } from './stored-tab';
 

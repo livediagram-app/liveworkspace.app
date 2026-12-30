@@ -340,7 +340,7 @@ hardening landed first:
   name / theme-definition / participant / share-password caps
   (`apps/api/src/limits.ts`); a per-frame cap in the realtime room. Project
   and tab names are shortened to the 60-character name cap rather than
-  rejected (`apps/api/src/names.ts`, [Tab and project name length](../006-project/name-length.md)).
+  rejected (`../packages/api-kit/src/stored-name.ts`, [Tab and project name length](../006-project/name-length.md)).
 - **Throughout**: every SQL statement is parameterised; session JWT
   verification; share-link expiry + constant-time password compare + per-IP
   brute-force limiter; WS-upgrade auth; realtime role re-stamping + op-rate cap.

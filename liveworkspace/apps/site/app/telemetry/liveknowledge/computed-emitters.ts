@@ -22,7 +22,11 @@ import {
   HOME_FRAME_PICKS,
   VISITOR_KINDS,
 } from '@liveworkspace/telemetry';
-import { platformComputedEmitters } from '../platform-emitters';
+import {
+  platformComputedEmitters,
+  SHARED_CLI_EMITTER,
+  SHARED_MCP_EMITTER,
+} from '../platform-emitters';
 import { PAGES_FILTERS, RECENT_FILTERS } from './sidebar-view-tokens';
 import {
   LEVEL_TELEMETRY_TYPE,
@@ -233,16 +237,16 @@ export const COMPUTED_EMITTERS: Record<string, ComputedValues> = {
     open: 'Internal.<Method>.<Route>, the route the worker was serving',
   },
 
-  // The CLI (apps/cli).
-  'apps/cli/src/telemetry.ts Cli·Used': { values: CLI_VERBS },
-  'apps/cli/src/telemetry.ts Error·Api': {
+  // The CLI (apps/cli, over the shared run).
+  [`${SHARED_CLI_EMITTER} Cli·Used`]: { values: CLI_VERBS },
+  [`${SHARED_CLI_EMITTER} Error·Api`]: {
     values: ['Http503.TabView', 'Internal.DocumentLs'],
     open: 'a status or Internal, plus the command that failed',
   },
 
   // The MCP worker.
   'apps/mcp/src/tool-annotations.ts Mcp·Used': { values: MCP_TOOLS },
-  'apps/mcp/src/api.ts Error·Api': {
+  [`${SHARED_MCP_EMITTER} Error·Api`]: {
     values: ['Http503.CreateDocument', 'Internal.ReadDocument'],
     open: 'a status or Internal, plus the tool that failed',
   },

@@ -7,7 +7,7 @@ import { documentToEnvelopeText, type Element, type GraphInput } from '@livediag
 import { applyReplace } from '@livediagram/edit-operations';
 import type { DiagramFromGraphInput } from '@liveworkspace/index-client';
 import { attemptFirstTabId, type ImportResult } from '@liveworkspace/index-app';
-import { engineLog } from '../changesets/log';
+import { engineLog } from '@liveworkspace/api-kit/changeset-log';
 import { importDocumentFileFor } from './internal-file';
 import { documentRoom, type DocumentRoomClient } from '../document-client';
 import type { Env } from '../types';

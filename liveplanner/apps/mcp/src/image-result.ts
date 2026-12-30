@@ -31,7 +31,7 @@ import { planTabKindOf } from '@liveplanner/plan-art';
 // The preview resolvers: an emoji (no emoji font in a Worker) draws from its fetched art, else as a labelled disc,
 // never as missing-glyph boxes.
 import { previewResolvers } from '@liveworkspace/icons/resolve';
-import { emojiGlyphsOf, previewEmoji } from './preview-emoji';
+import { emojiGlyphsOf, previewEmoji } from '@liveworkspace/mcp-kit/preview-emoji';
 import { chartsReadLive } from '@liveplanner/agent-verbs';
 import { svgToPngBase64 } from '@liveworkspace/mcp-kit/render';
 import { INTER_ITALIC, previewFonts } from './preview-fonts';

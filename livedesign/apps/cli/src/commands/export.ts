@@ -11,9 +11,10 @@ import { designToEnvelopeText, type EnvelopeTab, type Tab } from '@livedesign/de
 import type { CliIo } from '@liveworkspace/cli-kit/io';
 import { CliError, formatError } from '../output/cli-error';
 import { EXIT, type ExitCode } from '@liveworkspace/cli-kit/exit-codes';
-import { failureOf } from '../output/failure-of';
+import { failureOf } from '@liveworkspace/cli-kit/app/failure-of';
 import { fileSlug, idSlug, PULL_FILE_SUFFIX } from '../sync/pull-file';
 import { withoutTrailingSlashes } from '@liveworkspace/api-schema/url-slashes';
+import { PRODUCT } from '../product';
 
 const EXPORT_CONCURRENCY = 2;
 export const EXPORT_RATE_RETRY_MS = 60_000;
@@ -162,7 +163,7 @@ export async function exportAll(
       try {
         results[index] = await exportDesign(io, ctx, doc.id, slugs.get(doc.id)!, input.to, formats);
       } catch (err) {
-        const failure = failureOf(err, host);
+        const failure = failureOf(err, host, PRODUCT);
         io.stderr(
           formatError(
             { ...failure, message: `${JSON.stringify(doc.name)}: ${failure.message}` },

@@ -1,299 +1,39 @@
 // The core verbs, always listed (liveworkspace/docs/specs/021-mcp/mcp.md "Three layers"): ten tools that work on
 // any item by its ref, each mapped onto the app's own tools (view_image onto its picture route), plus the two that
-// reach an app's editing tools.
-import { APPS, CREATE_KINDS, KINDS, appOfKind, parseRef, refOf, type AppSpec } from './apps';
+// reach an app's editing tools. core-tools.ts holds how each is listed; this module runs them.
+import {
+  APPS,
+  CREATE_KINDS,
+  KINDS,
+  appOfKind,
+  parseRef,
+  refOf,
+  type AppId,
+  type AppSpec,
+} from './apps';
 import { nameRewriter, rewriteUnquoted, type AppCatalogue, type ListedTool } from './catalogue';
 import { TokenRefused, type ToolResult } from './app-client';
+import { refusalWords } from './grants';
 import { cutText } from '@liveworkspace/model-core/text-cut';
 import { unknownKeyRefusal } from '@liveworkspace/mcp-kit/unknown-keys';
 import { retiredToolRefusal } from './retired-tools';
 import { toolArguments } from './tool-arguments';
-import { VIEW_IMAGE_TOOL, viewImage, type PictureReader } from './view-image';
+import { CORE_NAMES, CORE_TOOLS } from './core-tools';
+import { viewImage, type PictureReader } from './view-image';
+
+export { CORE_NAMES, CORE_TOOLS };
 
 // What a core verb needs from the request: the apps this connection may reach, each one's catalogue, and a call
 // to an app's own tool by its own name.
 export type CoreContext = {
   allowed: readonly AppSpec[];
+  // The apps out of reach that the connection's approval never offered (grants.ts).
+  notOffered?: ReadonlySet<AppId>;
   catalogue: (spec: AppSpec) => Promise<AppCatalogue>;
   call: (spec: AppSpec, appTool: string, args: Record<string, unknown>) => Promise<ToolResult>;
   // The app's own MCP guidance, for list_app_tools; absent (the eval), none is given.
   guide?: (spec: AppSpec) => Promise<string>;
 } & PictureReader;
-
-const REF = {
-  type: 'string',
-  description:
-    'The item’s ref, "<kind>:<id>" (such as "diagram:Ab3dE"), as find_items or create_item answer it.',
-};
-
-const KIND_LIST =
-  'diagram (livediagram), doc (livedocuments: slide decks, articles, infographics), plan (liveplanner: boards of ' +
-  'cards, sheets, forms, dashboards), design (livedesign: logos, social posts, mockups), knowledgebase ' +
-  '(liveknowledge: a team wiki), site (livesites: a website of pages)';
-
-const APP_TOOL_INPUT = {
-  type: 'object',
-  properties: {
-    tool: { type: 'string', description: 'The tool’s name, as list_app_tools gives it.' },
-    arguments: { type: 'object', description: 'Its arguments, as its input schema says.' },
-    ref: {
-      type: 'string',
-      description:
-        'The item it works on, as a ref ("plan:<id>"): it goes in as the tool’s own id argument, so that can be left out.',
-    },
-  },
-  required: ['tool'],
-  additionalProperties: false,
-};
-
-export const CORE_TOOLS: readonly ListedTool[] = [
-  {
-    name: 'find_items',
-    title: 'Find items',
-    description:
-      'Find the person’s items by name across their liveworkspace apps: ' +
-      KIND_LIST +
-      '. Answers each match with its ref ("diagram:<id>"), which every other tool takes. Pass kind to look in one ' +
-      'app only, and where "archived" or "trash" to look there. Not for what a knowledgebase says: for that, ' +
-      'search_knowledge_pages (list_app_tools with kind "knowledgebase").',
-    inputSchema: {
-      type: 'object',
-      properties: {
-        query: {
-          type: 'string',
-          description: 'Words in the item’s name. Left out: the most recent.',
-        },
-        kind: { type: 'string', enum: [...KINDS], description: 'Only this kind of item.' },
-        where: {
-          type: 'string',
-          enum: ['library', 'archived', 'trash'],
-          description: 'Where to look: the library (default), archived items, or the Trash.',
-        },
-        limit: {
-          type: 'integer',
-          minimum: 1,
-          maximum: 50,
-          description: 'At most this many per app (default 20).',
-        },
-      },
-      additionalProperties: false,
-    },
-    annotations: { readOnlyHint: true, openWorldHint: false },
-  },
-  {
-    name: 'read_item',
-    title: 'Read an item',
-    description:
-      'Read one item by its ref: a diagram’s, doc’s, plan’s, design’s or site’s tabs and what is on them; ' +
-      'a knowledgebase’s page tree. For more detail use the kind’s own tools from list_app_tools: a plan’s ' +
-      'cards (list_cards), a sheet’s cells (read_sheet), a knowledgebase page (read_knowledge_page).',
-    inputSchema: {
-      type: 'object',
-      properties: {
-        ref: REF,
-        tabId: { type: 'string', description: 'Only this tab (not for a knowledgebase).' },
-      },
-      required: ['ref'],
-      additionalProperties: false,
-    },
-    annotations: { readOnlyHint: true, openWorldHint: false },
-  },
-  {
-    name: 'create_item',
-    title: 'Create an item',
-    description:
-      'Make a new item: a diagram, a slide deck, an article, an infographic, a plan, a design, a knowledgebase or a site. ' +
-      'It starts blank (a plan from the kanban template), or from a template (each kind’s list_*_templates tool lists them; list_app_tools). ' +
-      'Answers its ref. To fill it (boxes and arrows, slides, article text, cards, pages) use the kind’s editing ' +
-      'tools: list_app_tools.',
-    inputSchema: {
-      type: 'object',
-      properties: {
-        kind: {
-          type: 'string',
-          enum: Object.keys(CREATE_KINDS),
-          description:
-            'What to make. A deck, an article and an infographic are docs (livedocuments).',
-        },
-        name: { type: 'string', description: 'Its name. Keep it short: at most 60 characters.' },
-        template: {
-          type: 'string',
-          description: 'Start from this template kind instead (not for a knowledgebase page tree).',
-        },
-        theme: { type: 'string', description: 'A preset theme id (not for a knowledgebase).' },
-        style: {
-          type: 'string',
-          description:
-            'A doc or diagram only: its whole look in one choice, "auto" to suit its name, or a recipe: for a doc ' +
-            'such as formal-report, product-pitch, keynote, technical, workshop (livedocuments://guide/styles), for a ' +
-            'diagram such as architecture, process, business, mind-map, workshop (livediagram://guide/styles). A theme ' +
-            'given wins over the recipe’s. A diagram left without one is dressed to suit its name.',
-        },
-        font: {
-          type: 'string',
-          description: 'A doc or diagram only: its typeface, such as inter, lora, poppins.',
-        },
-      },
-      required: ['kind', 'name'],
-      additionalProperties: false,
-    },
-    annotations: { readOnlyHint: false, destructiveHint: false, openWorldHint: false },
-  },
-  {
-    name: 'share_item',
-    title: 'Share an item',
-    description:
-      'Make or change an item’s share link: what it grants ("participate" by default, or "view", "edit") and ' +
-      'when it stops working. Answers the link.',
-    inputSchema: {
-      type: 'object',
-      properties: {
-        ref: REF,
-        role: {
-          type: 'string',
-          enum: ['participate', 'view', 'edit'],
-          description: 'What the link grants: "participate" (default), "view" or "edit".',
-        },
-        expiry: {
-          type: 'string',
-          enum: ['never', 'week', 'month', 'sixMonths'],
-          description: 'When the link stops working: "never" (default).',
-        },
-      },
-      required: ['ref'],
-      additionalProperties: false,
-    },
-    // A link opens the item to anyone who has it (an edit link to change or delete it), so a client asks first.
-    annotations: { readOnlyHint: false, destructiveHint: true, openWorldHint: false },
-  },
-  {
-    name: 'rename_item',
-    title: 'Rename an item',
-    description: 'Rename an item by its ref.',
-    inputSchema: {
-      type: 'object',
-      properties: { ref: REF, name: { type: 'string', description: 'The new name.' } },
-      required: ['ref', 'name'],
-      additionalProperties: false,
-    },
-    annotations: {
-      readOnlyHint: false,
-      destructiveHint: false,
-      idempotentHint: true,
-      openWorldHint: false,
-    },
-  },
-  {
-    name: 'style_item',
-    title: 'Restyle an item',
-    description:
-      'Change an item’s theme (and font, finish) at any time, on one tab or all; colours set by hand stay. ' +
-      'A doc or diagram also takes a whole look.',
-    inputSchema: {
-      type: 'object',
-      properties: {
-        ref: REF,
-        tab: { type: 'string', description: 'One tab’s id; every tab when left out.' },
-        theme: { type: 'string', description: 'A preset theme id.' },
-        font: { type: 'string', description: 'A font id.' },
-        finish: {
-          type: 'string',
-          enum: ['flexible', 'professional', 'sketch', 'marker'],
-          description: 'How shapes are drawn (not a knowledgebase).',
-        },
-        style: {
-          type: 'string',
-          description: 'A doc or diagram only: a whole look, as create_item’s, or "auto".',
-        },
-      },
-      required: ['ref'],
-      additionalProperties: false,
-    },
-    annotations: {
-      readOnlyHint: false,
-      destructiveHint: false,
-      idempotentHint: true,
-      openWorldHint: false,
-    },
-  },
-  {
-    name: 'trash_item',
-    title: 'Move an item to the Trash',
-    description: 'Move an item to the Trash. restore_item brings it back.',
-    inputSchema: {
-      type: 'object',
-      properties: { ref: REF },
-      required: ['ref'],
-      additionalProperties: false,
-    },
-    annotations: { readOnlyHint: false, destructiveHint: true, openWorldHint: false },
-  },
-  {
-    name: 'restore_item',
-    title: 'Restore an item',
-    description: 'Bring an item back from the Trash (find_items with where "trash" lists them).',
-    inputSchema: {
-      type: 'object',
-      properties: { ref: REF },
-      required: ['ref'],
-      additionalProperties: false,
-    },
-    annotations: {
-      readOnlyHint: false,
-      destructiveHint: false,
-      idempotentHint: true,
-      openWorldHint: false,
-    },
-  },
-  VIEW_IMAGE_TOOL,
-  {
-    name: 'list_app_tools',
-    title: 'List a kind’s editing tools',
-    description:
-      'The editing tools for one kind of item, beyond these core ones: a diagram’s boxes and arrows, a doc’s ' +
-      'slides and article text, a plan’s cards, sheets and forms, a design’s pages, a knowledgebase’s ' +
-      'pages, a site’s pages, plus each kind’s comments, templates, pictures and automations. Without tools: each tool’s ' +
-      'name, what it does and whether it only reads. With tools: those tools’ full descriptions and input ' +
-      'schemas. read_with_app_tool runs a tool that only reads; change_with_app_tool runs one that changes something.',
-    inputSchema: {
-      type: 'object',
-      properties: {
-        kind: { type: 'string', enum: [...KINDS], description: KIND_LIST },
-        tools: {
-          type: 'array',
-          items: { type: 'string' },
-          maxItems: 10,
-          description: 'Tool names (from the list without this) to describe in full.',
-        },
-      },
-      required: ['kind'],
-      additionalProperties: false,
-    },
-    annotations: { readOnlyHint: true, openWorldHint: false },
-  },
-  {
-    name: 'read_with_app_tool',
-    title: 'Read with an editing tool',
-    description:
-      'Call one of the tools list_app_tools marks readOnly (list_cards, read_plan_sheet, search_knowledge_pages, ' +
-      'view_diagram_tab...) with its arguments, as its input schema says. It only reads; a tool that changes ' +
-      'something runs through change_with_app_tool.',
-    inputSchema: APP_TOOL_INPUT,
-    annotations: { readOnlyHint: true, openWorldHint: false },
-  },
-  {
-    name: 'change_with_app_tool',
-    title: 'Change with an editing tool',
-    description:
-      'Call one of the tools list_app_tools marks as changing something (update_diagram, change_cards, ' +
-      'write_article, change_plan_sheet, write_knowledge_page...) with its arguments, as its input schema says. ' +
-      'A tool that only reads runs through read_with_app_tool.',
-    inputSchema: APP_TOOL_INPUT,
-    annotations: { readOnlyHint: false, destructiveHint: true, openWorldHint: false },
-  },
-];
-
-export const CORE_NAMES: ReadonlySet<string> = new Set(CORE_TOOLS.map((t) => t.name));
 
 export function textResult(value: unknown, isError = false): ToolResult {
   return {
@@ -308,10 +48,8 @@ function allowedSpec(ctx: CoreContext, spec: AppSpec | null): AppSpec | null {
   return spec && ctx.allowed.some((a) => a.app === spec.app) ? spec : null;
 }
 
-function notAllowed(kind: string): ToolResult {
-  return refused(
-    `This connection may not reach ${kind} items: they were left unticked when it was approved. Connect again to tick them.`,
-  );
+function notAllowed(ctx: CoreContext, spec: AppSpec): ToolResult {
+  return refused(refusalWords(spec, ctx.notOffered));
 }
 
 function byRef(ctx: CoreContext, args: Record<string, unknown>) {
@@ -322,7 +60,7 @@ function byRef(ctx: CoreContext, args: Record<string, unknown>) {
         `ref must be "<kind>:<id>", the kind one of ${KINDS.join(', ')} (find_items answers refs).`,
       ),
     };
-  if (!allowedSpec(ctx, parsed.spec)) return { error: notAllowed(parsed.spec.kind) };
+  if (!allowedSpec(ctx, parsed.spec)) return { error: notAllowed(ctx, parsed.spec) };
   return { spec: parsed.spec, id: parsed.id };
 }
 
@@ -386,9 +124,10 @@ function inTrash(
 
 async function findItems(ctx: CoreContext, args: Record<string, unknown>): Promise<ToolResult> {
   const kind = typeof args.kind === 'string' ? args.kind : null;
-  const only = kind ? allowedSpec(ctx, appOfKind(kind)) : null;
+  const asked = kind ? appOfKind(kind) : null;
+  const only = allowedSpec(ctx, asked);
   if (kind && !only)
-    return appOfKind(kind) ? notAllowed(kind) : refused(`kind must be one of ${KINDS.join(', ')}.`);
+    return asked ? notAllowed(ctx, asked) : refused(`kind must be one of ${KINDS.join(', ')}.`);
   const specs = only ? [only] : ctx.allowed;
   const where = args.where === 'trash' || args.where === 'archived' ? args.where : 'library';
   const limit =
@@ -423,7 +162,7 @@ async function createItem(ctx: CoreContext, args: Record<string, unknown>): Prom
   const made = typeof args.kind === 'string' ? CREATE_KINDS[args.kind] : undefined;
   if (!made) return refused(`kind must be one of ${Object.keys(CREATE_KINDS).join(', ')}.`);
   const spec = allowedSpec(ctx, appOfKind(made.kind));
-  if (!spec) return notAllowed(made.kind);
+  if (!spec) return notAllowed(ctx, appOfKind(made.kind)!);
   const template =
     typeof args.template === 'string' && args.template ? args.template : made.template;
   const theme = typeof args.theme === 'string' && args.theme ? args.theme : undefined;
@@ -476,9 +215,10 @@ function withRef(spec: AppSpec, result: ToolResult): ToolResult {
 
 async function listAppTools(ctx: CoreContext, args: Record<string, unknown>): Promise<ToolResult> {
   const kind = typeof args.kind === 'string' ? args.kind : '';
-  const spec = allowedSpec(ctx, appOfKind(kind));
+  const known = appOfKind(kind);
+  const spec = allowedSpec(ctx, known);
   if (!spec)
-    return appOfKind(kind) ? notAllowed(kind) : refused(`kind must be one of ${KINDS.join(', ')}.`);
+    return known ? notAllowed(ctx, known) : refused(`kind must be one of ${KINDS.join(', ')}.`);
   const catalogue = await ctx.catalogue(spec);
   const asked = Array.isArray(args.tools) ? args.tools.filter((t) => typeof t === 'string') : [];
   if (asked.length === 0) {
@@ -622,7 +362,13 @@ async function callEditingTool(
     // A tool an app no longer has is refused in the app's words (a site has one tab), not as an unknown name.
     const retired = await retiredToolRefusal(ctx.allowed, ctx.catalogue, name);
     if (retired) return retired;
-    return refused(`No tool named "${name}" here. list_app_tools lists each kind’s tools.`);
+    // The tool may be one of an app out of reach, so each of those is named with why.
+    const outOfReach = APPS.filter((spec) => !allowedSpec(ctx, spec)).map(
+      (spec) => ` ${refusalWords(spec, ctx.notOffered)}`,
+    );
+    return refused(
+      `No tool named "${name}" here. list_app_tools lists each kind’s tools.${outOfReach.join('')}`,
+    );
   }
   // Reading and changing never share a tool (Claude's connector directory refuses one that does both).
   const readOnly = found.readOnly;

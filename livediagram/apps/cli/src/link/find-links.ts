@@ -3,12 +3,13 @@
 // byte order of names, skipping `.git`, `node_modules` and dot-directories, never following a symbolic link (RL4).
 
 import { posix } from 'node:path';
-import { debugLog } from '../debug';
+import { debugLog } from '@liveworkspace/cli-kit/debug';
 import type { CliIo } from '../io';
 import { CliError } from '../output/cli-error';
 import { EXIT } from '@liveworkspace/cli-kit/exit-codes';
 import { LINK_FILE_NAME } from './constants';
 import { parseLinkFile, type LinkFile } from './link-file';
+import { PRODUCT } from '../product';
 
 const noLink = (cwd: string, where: 'above' | 'below') =>
   new CliError({
@@ -42,6 +43,7 @@ async function readLink(io: CliIo, path: string): Promise<LinkFile | null> {
   await checkMirrorDir(io, link);
   debugLog(
     io,
+    PRODUCT,
     'sync',
   )(`link unread: hooks block ${link.hooks.block}, ${link.sources.length} sources`);
   return link;

@@ -25,7 +25,7 @@ import { asTabWriter, writerOf } from '@liveworkspace/automations/room';
 import { TabTooLargeError } from '../limits';
 import { relayChangeset } from '../room-client';
 import type { DocumentEnv } from '../types';
-import { mintChangesetId } from './changeset-id';
+import { mintChangesetId } from '@liveworkspace/api-kit/changeset-id';
 import { agentKeyFor, changesetRoomOp } from './room-op';
 import type { StoredTab } from './stored-tab';
 

@@ -8,10 +8,8 @@ import { Callout } from '@liveworkspace/ui/callout';
 import { accountApi } from '@/lib/account-api';
 import { trackMcpTokenCreated } from '@/lib/explorer/telemetry';
 import { signInHref } from '@/lib/accounts';
-import { listedApps } from '@/lib/apps';
 import { useLocationSearch } from '@/lib/location-search';
 import {
-  LISTED_MCP_APPS,
   MCP_APPS,
   cancelConnect,
   connect,
@@ -23,6 +21,7 @@ import {
   type McpApp,
 } from '@/lib/mcp-connect';
 import { useSession } from '@/lib/session';
+import { siteOfApp } from '@liveworkspace/sites';
 import { AppMark } from '../landing/AppLogo';
 import {
   AccountCard,
@@ -52,7 +51,7 @@ function ConsentCard() {
   const signedIn = useSession();
   const [request, setRequest] = useState<ConsentSession | null | undefined>(undefined);
   const [ticked, setTicked] = useState<ReadonlySet<McpApp>>(
-    () => new Set(LISTED_MCP_APPS.map((a) => a.app)),
+    () => new Set(MCP_APPS.map((a) => a.app)),
   );
   const [readOnly, setReadOnly] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -72,13 +71,6 @@ function ConsentCard() {
     () => (typeof window === 'undefined' ? '' : mcpOrigin(window.location)),
     [],
   );
-  const apps = useMemo(() => {
-    const listed = listedApps();
-    return LISTED_MCP_APPS.map((a) => ({
-      ...a,
-      listed: listed.find((l) => l.id === a.site) ?? null,
-    }));
-  }, []);
 
   useEffect(() => {
     if (!session || !origin) return;
@@ -276,7 +268,7 @@ function ConsentCard() {
                 Apps it can use
               </legend>
               <ul className="divide-y divide-slate-100 rounded-lg border border-slate-200 dark:divide-slate-700 dark:border-slate-700">
-                {apps.map((a) => (
+                {MCP_APPS.map((a) => (
                   <li key={a.app}>
                     <label className="flex min-h-12 cursor-pointer items-center gap-3 px-3 py-2 hover:bg-slate-50 dark:hover:bg-slate-800">
                       <input
@@ -285,7 +277,7 @@ function ConsentCard() {
                         onChange={() => toggle(a.app)}
                         className="size-4 cursor-pointer accent-slate-900 dark:accent-slate-100"
                       />
-                      {a.listed ? <AppMark app={a.listed} className="size-6 shrink-0" /> : null}
+                      <AppMark app={siteOfApp(a.app)} className="size-6 shrink-0" />
                       <span className="min-w-0">
                         <span className="block text-sm font-semibold text-slate-900 dark:text-slate-100">
                           {a.app}

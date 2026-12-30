@@ -778,6 +778,9 @@ importers:
       '@liveworkspace/edit-operations':
         specifier: workspace:*
         version: link:../../../packages/edit-operations
+      '@liveworkspace/element-model':
+        specifier: workspace:*
+        version: link:../../../packages/element-model
       '@liveworkspace/model-core':
         specifier: workspace:*
         version: link:../../../packages/model-core
@@ -1995,6 +1998,9 @@ importers:
       '@liveworkspace/community':
         specifier: workspace:*
         version: link:../../../packages/community
+      '@liveworkspace/element-model':
+        specifier: workspace:*
+        version: link:../../../packages/element-model
       '@liveworkspace/telemetry':
         specifier: workspace:*
         version: link:../../../packages/telemetry
@@ -3265,6 +3271,9 @@ importers:
       '@liveworkspace/edit-operations':
         specifier: workspace:*
         version: link:../../../packages/edit-operations
+      '@liveworkspace/element-model':
+        specifier: workspace:*
+        version: link:../../../packages/element-model
       '@liveworkspace/model-core':
         specifier: workspace:*
         version: link:../../../packages/model-core
@@ -4195,6 +4204,9 @@ importers:
       '@liveworkspace/community':
         specifier: workspace:*
         version: link:../../../packages/community
+      '@liveworkspace/element-model':
+        specifier: workspace:*
+        version: link:../../../packages/element-model
       '@liveworkspace/model-core':
         specifier: workspace:*
         version: link:../../../packages/model-core
@@ -5359,6 +5371,9 @@ importers:
       '@liveworkspace/edit-operations':
         specifier: workspace:*
         version: link:../../../packages/edit-operations
+      '@liveworkspace/element-model':
+        specifier: workspace:*
+        version: link:../../../packages/element-model
       '@liveworkspace/model-core':
         specifier: workspace:*
         version: link:../../../packages/model-core
@@ -6588,6 +6603,9 @@ importers:
       '@liveworkspace/community':
         specifier: workspace:^
         version: link:../../../packages/community
+      '@liveworkspace/element-model':
+        specifier: workspace:*
+        version: link:../../../packages/element-model
       '@liveworkspace/model-core':
         specifier: workspace:*
         version: link:../../../packages/model-core
@@ -9892,6 +9910,9 @@ importers:
       '@liveworkspace/auth-client':
         specifier: workspace:*
         version: link:../auth-client
+      '@liveworkspace/icons':
+        specifier: workspace:*
+        version: link:../icons
       '@liveworkspace/media':
         specifier: workspace:*
         version: link:../media
@@ -9904,6 +9925,9 @@ importers:
       '@liveworkspace/subscription':
         specifier: workspace:*
         version: link:../subscription
+      '@liveworkspace/telemetry':
+        specifier: workspace:*
+        version: link:../telemetry
     devDependencies:
       '@cloudflare/workers-types':
         specifier: ^5.20261217.1
@@ -10349,15 +10373,27 @@ importers:
 
   packages/cli-kit:
     dependencies:
+      '@liveworkspace/agent-verbs':
+        specifier: workspace:*
+        version: link:../agent-verbs
       '@liveworkspace/api-client':
         specifier: workspace:*
         version: link:../api-client
       '@liveworkspace/api-kit':
         specifier: workspace:*
         version: link:../api-kit
+      '@liveworkspace/api-schema':
+        specifier: workspace:*
+        version: link:../api-schema
+      '@liveworkspace/model-core':
+        specifier: workspace:*
+        version: link:../model-core
       '@liveworkspace/render-png':
         specifier: workspace:*
         version: link:../render-png
+      '@liveworkspace/telemetry':
+        specifier: workspace:*
+        version: link:../telemetry
       zod:
         specifier: ^4.6.7
         version: 4.6.7
@@ -11304,12 +11340,18 @@ importers:
       '@liveworkspace/api-kit':
         specifier: workspace:*
         version: link:../api-kit
+      '@liveworkspace/icons':
+        specifier: workspace:*
+        version: link:../icons
       '@liveworkspace/model-core':
         specifier: workspace:*
         version: link:../model-core
       '@liveworkspace/render-png':
         specifier: workspace:*
         version: link:../render-png
+      '@liveworkspace/telemetry':
+        specifier: workspace:*
+        version: link:../telemetry
       '@modelcontextprotocol/sdk':
         specifier: ^1.32.3
         version: 1.32.3(zod@4.6.7)

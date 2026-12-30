@@ -13,7 +13,7 @@ import {
 } from '@liveplanner/items';
 import type { Tab } from '@liveplanner/project';
 import { isValidTab, migrateIncomingTab } from '@liveplanner/project';
-import { capStoredName } from '../names';
+import { capStoredName } from '@liveworkspace/api-kit/stored-name';
 import { MAX_TAB_BYTES, TabTooLargeError, logTabRefused, tabDataBytes } from '../limits';
 import {
   INTENT_INVALID,

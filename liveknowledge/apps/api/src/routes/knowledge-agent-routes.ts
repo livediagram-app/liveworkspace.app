@@ -79,7 +79,7 @@ import {
 } from '../knowledge/page-read';
 import { pageHealthWires } from '../knowledge/page-health-read';
 import { TabTooLargeError } from '../limits';
-import { capStoredName } from '../names';
+import { capStoredName } from '@liveworkspace/api-kit/stored-name';
 import { getParticipant, getParticipants } from '../person/profiles';
 import {
   conflict,

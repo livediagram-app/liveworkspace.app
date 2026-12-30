@@ -28,7 +28,7 @@ import {
   REACTION_PERSON_HEADER,
   reactionPersonFor,
 } from '@liveworkspace/api-kit/collab-key';
-import { personTagFor } from '../person-tag';
+import { personTagFor } from '@liveworkspace/api-kit/person-tag';
 import {
   badRequest,
   documentTrashed,

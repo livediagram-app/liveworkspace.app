@@ -25,7 +25,7 @@ import {
 import { TabTooLargeError } from '../limits';
 import { relayChangeset, relayRoomOps } from '../room-client';
 import type { PlanEnv } from '../types';
-import { mintChangesetId } from './changeset-id';
+import { mintChangesetId } from '@liveworkspace/api-kit/changeset-id';
 import { agentKeyFor, changesetRoomOp } from './room-op';
 import type { StoredTab } from './stored-tab';
 

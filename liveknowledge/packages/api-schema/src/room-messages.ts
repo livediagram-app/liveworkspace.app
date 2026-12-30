@@ -6,7 +6,7 @@ import type { CollabKeyMessage } from '@liveworkspace/api-schema/collab-key';
 import type { IdListStep } from '@liveworkspace/model-core/id-list-steps';
 import type { ArticleOp, ElementDelta, RoomElementOp, Tab } from '@liveknowledge/document';
 import type { ParticipantPresence } from './index';
-import type { DragPreviewPatch } from './drag-preview';
+import type { DragPreviewPatch } from '@liveworkspace/element-model/drag-preview';
 import type { KnowledgeSettingsWire, KnowledgeStyleWire } from './knowledge';
 import type { PageThreadOp } from './page-threads';
 import type { PageReactionOp } from './page-reactions';

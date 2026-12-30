@@ -424,7 +424,7 @@
         "$TURBO_ROOT$/liveworkspace/apps/help/app/palette/tools/images/page.mdx"
       ]
     },
-    // Each CLI's commands are held to its spec, and its version to the one CLI that is published.
+    // Each CLI's commands are held to its spec, and livediagram's review action to the version of the one CLI published.
     "@livediagram/cli#test:coverage": {
       "dependsOn": ["^build"],
       "outputs": ["coverage/**"],
@@ -438,38 +438,22 @@
     "@liveplanner/cli#test:coverage": {
       "dependsOn": ["^build"],
       "outputs": ["coverage/**"],
-      "inputs": [
-        "$TURBO_DEFAULT$",
-        "$TURBO_ROOT$/liveworkspace/apps/cli/package.json",
-        "$TURBO_ROOT$/liveplanner/docs/specs/015-api/cli.md"
-      ]
+      "inputs": ["$TURBO_DEFAULT$", "$TURBO_ROOT$/liveplanner/docs/specs/015-api/cli.md"]
     },
     "@livedesign/cli#test:coverage": {
       "dependsOn": ["^build"],
       "outputs": ["coverage/**"],
-      "inputs": [
-        "$TURBO_DEFAULT$",
-        "$TURBO_ROOT$/liveworkspace/apps/cli/package.json",
-        "$TURBO_ROOT$/livedesign/docs/specs/015-api/cli.md"
-      ]
+      "inputs": ["$TURBO_DEFAULT$", "$TURBO_ROOT$/livedesign/docs/specs/015-api/cli.md"]
     },
     "@livedocuments/cli#test:coverage": {
       "dependsOn": ["^build"],
       "outputs": ["coverage/**"],
-      "inputs": [
-        "$TURBO_DEFAULT$",
-        "$TURBO_ROOT$/liveworkspace/apps/cli/package.json",
-        "$TURBO_ROOT$/livedocuments/docs/specs/015-api/cli.md"
-      ]
+      "inputs": ["$TURBO_DEFAULT$", "$TURBO_ROOT$/livedocuments/docs/specs/015-api/cli.md"]
     },
     "@liveknowledge/cli#test:coverage": {
       "dependsOn": ["^build"],
       "outputs": ["coverage/**"],
-      "inputs": [
-        "$TURBO_DEFAULT$",
-        "$TURBO_ROOT$/liveworkspace/apps/cli/package.json",
-        "$TURBO_ROOT$/liveknowledge/docs/specs/015-api/cli.md"
-      ]
+      "inputs": ["$TURBO_DEFAULT$", "$TURBO_ROOT$/liveknowledge/docs/specs/015-api/cli.md"]
     },
     // The routers are held to the paths their spec lists.
     "@livediagram/router#test": {

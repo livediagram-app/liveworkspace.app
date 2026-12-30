@@ -9,7 +9,7 @@ import type { CliIo } from '../io';
 import { CliError } from '../output/cli-error';
 import { EXIT } from '@liveworkspace/cli-kit/exit-codes';
 import { classifyRoomOp, onTab, type RoomEvent } from '../room/room-events';
-import { openRoomStream } from '../room/room-stream';
+import { openRoomStream } from '@liveworkspace/cli-kit/app/room-stream';
 import { oneLine } from '@liveworkspace/cli-kit/one-line';
 
 export const WAIT_SETTLE_MS = 2_000;
@@ -96,7 +96,8 @@ export async function waitFor(
       io,
       api: ctx.api,
       apiBase,
-      documentId: document.id,
+      collection: 'documents',
+      itemId: document.id,
       log: ctx.log,
       notice: ctx.notice,
       onOp: (op) => {
