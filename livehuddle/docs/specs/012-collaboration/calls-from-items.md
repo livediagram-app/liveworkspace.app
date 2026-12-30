@@ -23,11 +23,14 @@ bubbles](video-and-screen-bubbles.md)): no second video stack. Presenting the it
 offers works in it, and its minutes are the host's as any Space's ([Call Minutes](call-minutes.md)).
 
 **A new-Meeting call** (Work Tracker 1937, the platform's [Starting](../../../../liveworkspace/docs/specs/004-index/item-calls.md#starting)
-"A new Meeting") is a Space made the same way from the **blank Space** (`blank-session`: one tab, its Avatar Pad, no
-Screen), its tab carrying `opensAs: 'meeting'` (the template door's `opensAs`), as `/new?as=meeting` makes one. So
+"A new Meeting") is a Space made the same way from the starter's **room for new Meetings**: Team Pod until they choose
+another in Settings › Calls (Work Tracker 2073, the platform's [The room behind a new
+Meeting](../../../../liveworkspace/docs/specs/004-index/item-calls.md#the-room-behind-a-new-meeting)), its tab carrying `opensAs: 'meeting'` (the template door's `opensAs`), as `/new?as=meeting` makes one. So
 whoever walks in through the call's link, the starter first, enters its [Meeting](meetings.md) at once, with no
 template start, tour or Receptionist offered while the Meeting view shows, and the item pinned as the large tile
-([below](#the-item-in-a-meeting)). **Go to Space** there reaches the blank Space, as in any Meeting. It is made by
+([below](#the-item-in-a-meeting)). **Go to Space** there reaches that room, the same one for everyone whoever presses it first, and where the
+room has a Screen the item is on it, each person seeing it with their own access. **Switch to Meeting** goes back to
+the call's own Meeting from anywhere in the room ([Meetings](meetings.md#the-room-behind-it)). It is made by
 Call, named, joined, wrapped up and sent to the Trash exactly as a Document Room call is.
 
 **A Space made for a call is deleted when the call ends** (Work Tracker 1445, the platform's [When a call

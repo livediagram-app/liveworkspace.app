@@ -76,7 +76,8 @@ share)` once opened (the item's team and the people it is shared with), the team
 - MeetingView with an item: pinned on the stage with the people in the strip; Unpin returns the grid with the item
   first and Pin brings it back; a shared screen takes the stage and the item goes to the strip; a room or side meeting
   and a Space with no call show no item; Open Item opens it.
-- internal-template: `opensAs: 'meeting'` stamps every tab; without it nothing changes.
+- internal-template: `opensAs: 'meeting'` stamps every tab, whatever the room (the starter's, `item-call-room.ts` in the
+  index); without it nothing changes.
 - useSpaceCall: a `calls` frame for this Space reads again, one for another item does not; a new call's notice shows.
 - room-item-call: `markItemCall(null)` drops the mark and pushes nothing after; a 404 push drops it; both broadcast.
 - InviteDialog: the team first, the cap, Send Invites' call.
