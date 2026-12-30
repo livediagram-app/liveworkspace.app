@@ -303,7 +303,7 @@ function People({
           <span className="ml-auto tabular-nums">{count(people.count, 'person', 'people')}</span>
         ) : null}
       </dt>
-      <dd className="line-clamp-2 text-sm text-slate-900 dark:text-slate-100">
+      <dd className="text-sm break-words text-slate-900 dark:text-slate-100">
         {peopleWords(people)}
       </dd>
     </div>
