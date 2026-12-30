@@ -361,7 +361,7 @@ export {
 export * from './placement-defaults';
 // Explorer Home's use window (docs/specs/013-workspace/explorer-home.md).
 export * from '@liveworkspace/api-schema/use-window';
-export * from './drag-preview';
+export * from '@liveworkspace/element-model/drag-preview';
 export * from '@liveworkspace/api-schema/article-caret';
 export * from '@liveworkspace/article/article-hold';
 // Within reach: N most used plus N recent (docs/specs/004-interface-design/within-reach.md).

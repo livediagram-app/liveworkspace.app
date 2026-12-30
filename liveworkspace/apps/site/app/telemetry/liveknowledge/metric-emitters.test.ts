@@ -4,7 +4,13 @@ import { SETTINGS_CHANGED, SETTINGS_STACKS } from './metric-catalogue';
 import { COMPUTED_EMITTERS } from './computed-emitters';
 import { COMPUTED, scanEmitters, type Emit } from '../emitter-scan';
 import { isValidTelemetryEvent } from '@liveknowledge/api-schema';
-import { platformEmitters, sharedClientEmitters, sharedSiteEmitters } from '../platform-emitters';
+import {
+  platformEmitters,
+  sharedClientEmitters,
+  sharedSiteEmitters,
+  sharedAgentEmitters,
+  SHARED_MCP_EMITTER,
+} from '../platform-emitters';
 import { RECOVERY_TYPES } from '../_shared/ExceptionsView';
 import { NON_PATTERN_CANVAS_TYPES, THEME_ALIASES } from '../_shared/LookAndFeelView';
 import * as CATALOGUE from './metric-catalogue';
@@ -66,6 +72,8 @@ const EMITS = [
   }),
   // Every app's help-centre views, votes and searches, sent by the shared help site.
   ...sharedSiteEmitters(),
+  // The shared CLI run and MCP api client, which this app's CLI and MCP bind.
+  ...sharedAgentEmitters(),
   // No edition of the help centre yet (liveknowledge/docs/specs/016-platform/platform-registration.md "Help centre").
 ];
 
@@ -143,7 +151,7 @@ describe('the emitter scan', () => {
     expect(has('Help', 'Unhelpful', COMPUTED as never)).toBe(true);
     expect(has('Session', 'SignedUp', null)).toBe(true); // reportServerEvent(env, ...), const action
     expect(has('Email', 'Sent', COMPUTED as never)).toBe(true);
-    expect(KNOWN.some((e) => e.category === 'Error' && e.path.startsWith('apps/mcp/'))).toBe(true);
+    expect(KNOWN.some((e) => e.category === 'Error' && e.path === SHARED_MCP_EMITTER)).toBe(true);
     expect(KNOWN.some((e) => e.category === 'Error' && e.path === 'apps/api/src/index.ts')).toBe(
       true,
     );

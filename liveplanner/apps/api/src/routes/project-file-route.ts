@@ -9,7 +9,7 @@ import { getProject } from '../db';
 import { byteLength } from '../limits';
 import { isMediaUnavailable } from '@liveworkspace/media/unavailable';
 import { ImportClaimRefused } from '../plan-room/copy-image-claims';
-import { capStoredName } from '../names';
+import { capStoredName } from '@liveworkspace/api-kit/stored-name';
 import {
   exportProjectFile,
   importProjectFile,

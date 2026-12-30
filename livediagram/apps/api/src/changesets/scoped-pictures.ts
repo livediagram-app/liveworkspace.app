@@ -5,7 +5,7 @@ import { foreignImageIds, foreignImageRefusal } from '@liveworkspace/api-kit/ima
 import { imageOwners } from '../db/image-grants';
 import { mediaOwner } from '../media';
 import type { DocumentEnv } from '../types';
-import { changesetLog } from './log';
+import { changesetLog } from '@liveworkspace/api-kit/changeset-log';
 
 /** The refusal of a write leaving `next` where `stored` was, or null. A write naming no new picture asks nothing. */
 export async function scopedPictureRefusal(

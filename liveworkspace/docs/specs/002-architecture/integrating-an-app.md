@@ -286,8 +286,10 @@ production's builds hold it out of every list above, exactly as a held app is he
   and a fork's deploy, which list it). Its row stays in `APP_SITES`, so everything that makes it work (token
   audiences, routing, the Drive's Open, its own brand on its own pages) is unchanged; every list a person sees reads
   `LISTED_APP_SITES` (and `LISTED_APP_NAMES`) instead, which leave it out on staging and in production. The lists that keep their
-  own rows (the welcome's apps, the MCP consent's, the Start a Project kits, the Community's menus, the help centre's
-  Pick an App, other products' Together cards and the create-beside menu) filter through `isListedApp`.
+  own rows (the welcome's apps, the Start a Project kits, the Community's menus, the help centre's
+  Pick an App, other products' Together cards and the create-beside menu) filter through `isListedApp`. The one MCP's approval
+  page is not such a list: it offers every app the MCP serves, an unlisted one too
+  ([mcp.md](../021-mcp/mcp.md#sign-in-and-per-app-consent)).
 - **Launch** is one line: its id leaves `UNLISTED_APPS`, and staging and production list it. As every site and Worker that lists apps
   depends on `@liveworkspace/sites`, that change rebuilds and redeploys each of them.
 - **Today:** livesites, until its production launch.

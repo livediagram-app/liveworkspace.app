@@ -9,6 +9,15 @@ import {
   PHONE_WIDTH_MEDIA_QUERY,
 } from '../responsive';
 
+/** What `css` holds between the first `open` and the next `close`; empty when either is missing. */
+function between(css: string, open: string, close: string): string {
+  const start = css.indexOf(open);
+  if (start < 0) return '';
+  const from = start + open.length;
+  const end = css.indexOf(close, from);
+  return end < 0 ? '' : css.slice(from, end);
+}
+
 export function describeGlobalsCss(
   css: string,
   {
@@ -36,17 +45,15 @@ export function describeGlobalsCss(
     });
 
     it('matches the `landscape-phone:` variant to its query', () => {
-      expect(css.match(/@custom-variant landscape-phone \{\s*@media ([^{]+) \{/)?.[1]).toBe(
-        LANDSCAPE_PHONE_MEDIA_QUERY,
-      );
+      const variant = between(css, '@custom-variant landscape-phone {', '@slot');
+      expect(between(variant, '@media ', '{').trim()).toBe(LANDSCAPE_PHONE_MEDIA_QUERY);
     });
 
     // The sticky's peel caster runs 9px past a note's sides, more than the gap between notes in a tight row: as
     // a hit target it swallowed a drop between two notes (e2e smoke "a note dropped between two notes").
     it('lets the sticky peel take no pointer, so a click or a drop beside a note reaches the board', () => {
-      const rule = /\.lvd-sticky-peel::before \{([^}]*)\}/.exec(css);
-      if (!rule) throw new Error('the peel caster rule is missing from globals.css');
-      expect(rule[1]).toContain('pointer-events: none');
+      const rule = between(css, '.lvd-sticky-peel::before {', '}');
+      expect(rule, 'the peel caster rule').toContain('pointer-events: none');
     });
   });
 }

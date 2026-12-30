@@ -12,6 +12,7 @@
 import { fenceStaleWrite, requestGeneration, stampGeneration } from './fence';
 import { SNAPSHOTS_KEPT, SNAPSHOT_NAME_MAX } from './limits';
 import { keptWhileUnknown, snapshotKeep, type SnapshotRetention } from './retention';
+import { snapshotSummaryFor, snapshotTextFor, type SnapshotReader } from './reader';
 import { keptIdsOf, revertToSnapshot, type RevertRefusal, type SnapshotDoor } from './revert';
 import {
   deleteSnapshot,
@@ -42,6 +43,8 @@ export type SnapshotCaller = {
   /** An Editor of the whole item. */
   mayUse: boolean;
   person: SnapshotAuthor | null;
+  /** Who a snapshot is read out to: anyone but the item's owner gets it without other people's ids (reader.ts). */
+  reader: SnapshotReader;
 };
 
 export type ServeSnapshots = {
@@ -160,7 +163,7 @@ export async function answerSnapshotRoute(opts: ServeSnapshots): Promise<Respons
     return refusal('not_found', 404);
   }
   // SN46: a read changes nothing, so it asks neither the door nor the tier.
-  if (route.kind === 'read') return readRoute(db, itemId, route.id);
+  if (route.kind === 'read') return readRoute(db, itemId, route.id, caller.reader);
   const door = opts.door();
   // SN35: the snapshots the item's rules name, read once a request.
   const keptIds = await keptIdsOf(door);
@@ -188,7 +191,8 @@ export async function answerSnapshotRoute(opts: ServeSnapshots): Promise<Respons
     const named = new Set(keptIds);
     const snapshots = await listSnapshots(db, itemId);
     const body: SnapshotListResponse = {
-      snapshots: snapshots.map((s) => {
+      snapshots: snapshots.map((stored) => {
+        const s = snapshotSummaryFor(stored, caller.reader);
         const kept = named.has(s.id);
         // One a rule names is kept beside the tier's count and never ages out.
         return maxAgeMs === null || kept
@@ -253,18 +257,25 @@ export async function answerSnapshotRoute(opts: ServeSnapshots): Promise<Respons
   return json(body);
 }
 
-// SN46: one snapshot whole, for an app's compare view: 404 for none, 422 when its chunks are short.
-async function readRoute(db: SnapshotDb, itemId: string, id: string): Promise<Response> {
-  const [snapshot, text] = await Promise.all([
+// SN46: one snapshot whole, for an app's compare view, as this reader may see it: 404 for none, 422 when its chunks
+// are short or it can't be checked for ids.
+async function readRoute(
+  db: SnapshotDb,
+  itemId: string,
+  id: string,
+  reader: SnapshotReader,
+): Promise<Response> {
+  const [snapshot, stored] = await Promise.all([
     getSnapshot(db, itemId, id),
     readSnapshotText(db, itemId, id),
   ]);
-  if (!snapshot || text === undefined) return refusal('not_found', 404);
+  if (!snapshot || stored === undefined) return refusal('not_found', 404);
+  const text = stored === null ? null : snapshotTextFor(stored, reader);
   if (text === null) {
     console.warn('[snapshots] refused', { itemId, snapshotId: id, reason: 'unreadable' });
     return refusal('snapshot_unreadable', 422);
   }
-  const body: SnapshotReadResponse = { snapshot, text };
+  const body: SnapshotReadResponse = { snapshot: snapshotSummaryFor(snapshot, reader), text };
   return json(body);
 }
 

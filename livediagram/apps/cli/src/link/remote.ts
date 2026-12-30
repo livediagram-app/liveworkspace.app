@@ -6,8 +6,9 @@ import type { VerbContext } from '@livediagram/agent-verbs';
 import { ApiError } from '@liveworkspace/api-client';
 import type { DocumentResponse, OverviewView } from '@livediagram/api-schema';
 import { EXIT } from '@liveworkspace/cli-kit/exit-codes';
-import { failureOf } from '../output/failure-of';
+import { failureOf } from '@liveworkspace/cli-kit/app/failure-of';
 import { SYNC_CONCURRENCY } from './constants';
+import { PRODUCT } from '../product';
 
 // What a mirror file holds of a document besides its tabs' contents (RL37).
 export type EnvelopeFields = {
@@ -76,7 +77,7 @@ function answerOf(ctx: VerbContext, id: string, err: unknown, host: string): Rem
     ctx.log(`unreadable ${id}`);
     return { kind: 'unreadable' };
   }
-  const failure = failureOf(err, host);
+  const failure = failureOf(err, host, PRODUCT);
   if (failure.exit !== EXIT.rateLimited && failure.exit !== EXIT.failure) throw err;
   const reason = err instanceof ApiError ? String(err.status) : 'network';
   ctx.log(`transient ${id} ${reason}`);

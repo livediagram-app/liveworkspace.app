@@ -8,7 +8,7 @@
 import { creationIntentOf, type CreationIntent } from '@livedesign/api-schema';
 import { isFinish, isRecord, type Tab } from '@livedesign/design';
 import { applyReplace, type ApplyOutcome } from '@livedesign/edit-operations';
-import { engineLog } from '../changesets/log';
+import { engineLog } from '@liveworkspace/api-kit/changeset-log';
 import { engineRefusal } from '../changesets/request';
 
 type Refusal = { status: number; body: Record<string, unknown> };

@@ -20,6 +20,7 @@ export const SUITE = {
       : SOURCE_VERSION,
   // The one MCP's built-in client for this CLI (liveworkspace/apps/mcp/src/oauth.ts).
   clientId: 'liveworkspace-cli',
+  issues: 'https://github.com/livediagram-app/liveworkspace.app/issues',
   // The CLI's documentation, in the help centre (liveworkspace/docs/specs/023-cli/cli.md "The CLI docs"): help and
   // hints link to it.
   guide: 'https://www.liveworkspace.app/help/developers/cli/',

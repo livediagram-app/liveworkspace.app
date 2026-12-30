@@ -451,7 +451,7 @@ hardening landed first:
   name / participant / share-password caps
   (`apps/api/src/limits.ts`); a per-frame cap in the realtime room. Document
   and tab names are shortened to the 60-character name cap rather than
-  rejected (`apps/api/src/names.ts`, [Tab and document name length](../006-document/name-length.md)).
+  rejected (`../packages/api-kit/src/stored-name.ts`, [Tab and document name length](../006-document/name-length.md)).
 - **Already solid** (pre-existing): every SQL statement is parameterized; session JWT
   verification; share-link expiry + constant-time password compare + per-IP
   brute-force limiter; WS-upgrade auth; realtime role re-stamping + op-rate cap.

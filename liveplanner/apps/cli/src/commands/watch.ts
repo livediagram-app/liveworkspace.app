@@ -15,7 +15,7 @@ import {
   type Names,
   type RoomEvent,
 } from '../room/room-events';
-import { openRoomStream } from '../room/room-stream';
+import { openRoomStream } from '@liveworkspace/cli-kit/app/room-stream';
 import { trashedError, type StreamResult } from './wait';
 
 export type WatchInput = { project: string; tab?: string };
@@ -82,7 +82,8 @@ export async function watch(
       io,
       api: ctx.api,
       apiBase,
-      projectId: project.id,
+      collection: 'projects',
+      itemId: project.id,
       log: ctx.log,
       notice: ctx.notice,
       onOp: (op) => {

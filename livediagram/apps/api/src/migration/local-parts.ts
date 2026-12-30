@@ -26,7 +26,7 @@ import {
 } from '@liveworkspace/index-client';
 import { APP_ITEMS, APP_SITES } from '@liveworkspace/sites';
 import { indexApiUrl } from '../index-service';
-import { capStoredName } from '../names';
+import { capStoredName } from '@liveworkspace/api-kit/stored-name';
 import type { Env } from '../types';
 import { pageRectsOf } from './page-rects';
 import { upgradeStoredTabKeepingRetired } from './upgrade-tab';

@@ -4,7 +4,7 @@
 // reads each list once. Where stdin or stdout is not a terminal, the folders as runnable commands instead (RL39).
 
 import type { FolderChoice } from '@livediagram/agent-verbs';
-import type { DebugLog } from '../debug';
+import type { DebugLog } from '@liveworkspace/cli-kit/debug';
 import type { CliIo } from '../io';
 import { CliError } from '../output/cli-error';
 import { EXIT } from '@liveworkspace/cli-kit/exit-codes';

@@ -14,7 +14,7 @@ import {
 import { COPY_SUMMARY, type VersionCopyResponse } from '@livedocuments/api-schema';
 import { lastChangesetRev, type StoredVersion } from '../db';
 import { copiedPageSlidesStatement } from '../document-room/document-content';
-import { capStoredName } from '../names';
+import { capStoredName } from '@liveworkspace/api-kit/stored-name';
 import type { DocumentDTO, DocumentEnv } from '../types';
 import { writeChangeset, type Author } from '../changesets/write';
 import { parseVersionBody } from './restore-tab';

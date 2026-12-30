@@ -1,8 +1,10 @@
 // The apps behind the one MCP (liveworkspace/docs/specs/021-mcp/mcp.md): each app's kind, its MCP Worker's binding,
 // the tools the core verbs map to and how its tools are renamed. livehuddle has no MCP, so it is not here.
 
-export type AppId =
-  'livediagram' | 'livedocuments' | 'liveplanner' | 'livedesign' | 'liveknowledge' | 'livesites';
+import type { McpApp } from '@liveworkspace/api-kit/mcp-apps';
+
+/** One of the apps the approval page offers (MCP_APPS, the one list; grants.test.ts holds APPS to it). */
+export type AppId = McpApp;
 
 /** What `<kind>:<id>` refs name, one per app. */
 export type Kind = 'diagram' | 'doc' | 'plan' | 'design' | 'knowledgebase' | 'site';

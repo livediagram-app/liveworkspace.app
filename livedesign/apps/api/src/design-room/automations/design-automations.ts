@@ -16,6 +16,7 @@ import {
   type ItemEngine,
   type ItemStandingKeeper,
 } from '@liveworkspace/automations/room';
+import { indexAppClient } from '../../index-service';
 import type { DesignRoom } from '../design-room';
 import { ensureSchema } from '../design-room-content';
 import { designKit } from './design-kit';
@@ -33,7 +34,11 @@ export const newCollabWatch = (room: DesignRoom): CollabWatch =>
 
 /** Where the design stands at the index. */
 export const newStanding = (room: DesignRoom): ItemStandingKeeper =>
-  newRoomStanding(room, { item: 'design', itemWord: KINDS.itemWord });
+  newRoomStanding(room, {
+    item: 'design',
+    itemWord: KINDS.itemWord,
+    asks: { id: () => room.designId, env: () => room.roomEnv, index: indexAppClient },
+  });
 
 /** The room as the public doors need it (an Incoming Webhook call, a rule email's unsubscribe). */
 export const automationDoors = (room: DesignRoom): ItemDoorRoom =>

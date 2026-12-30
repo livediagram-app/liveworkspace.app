@@ -378,7 +378,7 @@ export {
 // Default folders: the keys in force and the creation intent a create carries
 // (docs/specs/013-workspace/default-folders.md).
 export * from './placement-defaults';
-export * from './drag-preview';
+export * from '@liveworkspace/element-model/drag-preview';
 // Within reach: N most used plus N recent (docs/specs/004-interface-design/within-reach.md).
 export * from '@liveworkspace/api-schema/within-reach';
 // Making a project is a use, a bulk import is not (docs/specs/013-workspace/explorer-home.md).

@@ -12,7 +12,7 @@ import {
   templateKindOf,
   templateFamilyOf,
 } from '@livediagram/templates';
-import { engineLog } from '../changesets/log';
+import { engineLog } from '@liveworkspace/api-kit/changeset-log';
 import { engineRefusal } from '../changesets/request';
 import { isRecord } from '@livediagram/document';
 

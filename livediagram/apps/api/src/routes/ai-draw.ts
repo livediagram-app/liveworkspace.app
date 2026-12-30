@@ -38,14 +38,14 @@ import {
 } from '@livediagram/api-schema';
 import { isRecord } from '@livediagram/document';
 import { accountCredentials } from '../auth/accounts';
-import { engineLog } from '../changesets/log';
+import { engineLog } from '@liveworkspace/api-kit/changeset-log';
 import { parseChangesetRequest } from '../changesets/request';
 import { readStoredTab } from '../changesets/stored-tab';
 import { submitChangeset } from '../changesets/submit';
 import { getDocument } from '../db';
 import { planAiDraw, type AiDrawAsker } from '../ai-draw/plan';
 import { replayAsker, replaysAiDraw } from '../ai-draw/replay';
-import { personTagFor } from '../person-tag';
+import { personTagFor } from '@liveworkspace/api-kit/person-tag';
 import { json, notFound, signInRequired } from '../responses';
 import { deleteAgentPresence, putAgentPresence } from '../room-client';
 import { reportServerEvent } from '../server-telemetry';

@@ -59,7 +59,8 @@ Changes: start, add_page, set_page, move_page, duplicate_page, remove_page, add_
 move_section, duplicate_section, remove_section, swap_section, fill_section, add_item,
 duplicate_item, remove_item, move_item, set_node, reset_node, theme, settings, connect,
 disconnect. A section is its id, header, footer, or @new (the one added last); a page its id,
-route, place or title. The end of the outline lists every section variant.
+route, place or title, which add_section may leave out on a site of one page. The end of the outline
+lists every section variant.
 
 A refusal names the change it stopped at, and nothing is written. The answer says what each
 change did, then the pages and any route or contrast problems.`,

@@ -8,6 +8,8 @@ import {
   platformEmitters,
   sharedClientEmitters,
   sharedSiteEmitters,
+  sharedAgentEmitters,
+  SHARED_MCP_EMITTER,
   helpEditionEmitters,
 } from '../platform-emitters';
 import { RECOVERY_TYPES } from '../_shared/ExceptionsView';
@@ -75,6 +77,8 @@ const EMITS = [
   }),
   // Every app's help-centre views, votes and searches, sent by the shared help site.
   ...sharedSiteEmitters(),
+  // The shared CLI run and MCP api client, which this app's CLI and MCP bind.
+  ...sharedAgentEmitters(),
   // This app's edition of the one help centre (Repair this Browser).
   ...helpEditionEmitters('livediagram'),
 ];
@@ -156,7 +160,7 @@ describe('the emitter scan', () => {
     // The Community page on liveworkspace.app, reporting in this app's name with each type literal.
     expect(has('Community', 'Liked', 'Post')).toBe(true);
     expect(has('Community', 'Reported', 'PersonalInfo')).toBe(true);
-    expect(KNOWN.some((e) => e.category === 'Error' && e.path.startsWith('apps/mcp/'))).toBe(true);
+    expect(KNOWN.some((e) => e.category === 'Error' && e.path === SHARED_MCP_EMITTER)).toBe(true);
     expect(KNOWN.some((e) => e.category === 'Error' && e.path === 'apps/api/src/index.ts')).toBe(
       true,
     );

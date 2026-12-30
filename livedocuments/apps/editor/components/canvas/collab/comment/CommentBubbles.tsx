@@ -108,6 +108,7 @@ export function CommentBubbles({
                     <MentionText
                       text={c.text}
                       mentions={c.mentions}
+                      linkClassName="text-inherit"
                       // Falls back to the text colour where no card accent is in
                       // scope (the presentation popover reuses these bubbles).
                       chipStyle={{

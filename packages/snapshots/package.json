@@ -10,7 +10,8 @@
     "./server": "./src/server.ts",
     "./client": "./src/client.ts",
     "./ui": "./src/ui/index.ts",
-    "./named-store-schema": "./src/named-store-schema.ts"
+    "./named-store-schema": "./src/named-store-schema.ts",
+    "./testing/reader-roles": "./src/test/reader-roles.ts"
   },
   "scripts": {
     "lint": "oxlint",

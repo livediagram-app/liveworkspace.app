@@ -21,7 +21,7 @@ liveworkspace/                 git root, one pnpm workspace, one lockfile, one t
 │  ├─ automations-ui           the Automations screen and builder every app mounts (liveworkspace/docs/specs/018-automations): Rules, Templates, Audit Trail and Connections, the pickers, Insert a Value, Describe a Rule and Test Rule, drawn from an app's kit (its kinds, panels, pictures and words)
 │  ├─ brand                    every app's logo drawn once: the Living Prism and wordmark, as React and as SVG strings
 │  ├─ capture                  a browser's microphone and camera: the constraints, the device list and picker, the level meter, for livehuddle's calls and the walkthroughs
-│  ├─ cli-kit                  a product CLI's shared modules, and the one CLI's identity (suite.ts): the io shape, exit codes and errors, config.toml, XDG paths, debug lines, credentials and the keychain, OAuth sign-in, the api transport, PNG pictures; each product binds its names
+│  ├─ cli-kit                  a product CLI's shared modules, and the one CLI's identity (suite.ts): the io shape, exit codes and errors, config.toml, XDG paths, debug lines, credentials and the keychain, OAuth sign-in, the api transport, PNG pictures, and the run from argv to an exit code (`app/`); each product binds its names, verbs and handlers
 │  ├─ feedback                 Send Feedback in every footer and landing page (liveworkspace/docs/specs/007-community/feedback.md): the report's contract and webhook body, the window, the capture overlay and the redacted capture
 │  ├─ help-registry            the one help centre's catalogue (every app's articles, with the apps each applies to), its scopes, links, search and telemetry ids; each product's @<product>/help-registry is its app's slice
 │  ├─ explorer                 the One Explorer UI over the index, rendered at every app's /explorer
@@ -440,7 +440,7 @@ Each step is its own PR, and both products build and pass their tests after ever
      api's OpenAPI document names (`TrashedProject`, `ProjectSource`, `DesignCommentThread`, …) keep a local
      declaration, so `/api/openapi.json` did not change. The SHA-256 digest four packages each held is one copy in
      `@liveworkspace/model-core/sha256`. Each module is a subpath and each product's `api-schema` re-exports it, so
-     no caller changed. Still per product: what is typed on its element model (`drag-preview`, and `embed-images`' ids, over `@liveworkspace/api-kit/embed-images`), its
+     no caller changed. Still per product: what is typed on its element model (`embed-images`' ids, over `@liveworkspace/api-kit/embed-images`), its
      vocabularies (telemetry, lint, room ops, changesets, views, CTA surfaces, page views), the workbench messages
      (their types carry the product's prefix) and its envelopes, which name its noun.
    - `ui`, third slice, with `template-previews` and the licences bindings: the palette icons and the diagram build
@@ -728,8 +728,7 @@ Each step is its own PR, and both products build and pass their tests after ever
        the api transport and PNG pictures. Each CLI's `product.ts` names it (`CliProduct`) and thin
        modules bind it, so callers did not change.
    - Still per product: the routes, tools and commands themselves, and what sits on a product's
-     `api-schema`, `agent-verbs` or fake host (`route.ts`, `parse-flags.ts`, `print.ts`,
-     `testing/fake-io.ts` and the suites on it). Those follow `api-schema` and `agent-verbs` in
+     `api-schema`, `agent-verbs` or fake host (`testing/fake-io.ts`). Those follow `api-schema` and `agent-verbs` in
      step 3.
 
    - Second slices, the copies the first ones left, each one copy now:
@@ -759,7 +758,7 @@ Each step is its own PR, and both products build and pass their tests after ever
        binds its brand and keeps its builders; `templates-golden.test.ts` pins every rendered email by hash, so
        the output is byte-identical.
      - Still per product: the lint and test configs (a few lines each), the CLI's version, png and io bindings,
-       `room-scope.ts` (its op kinds are the product's) and `person-tag.ts`.
+       `room-scope.ts` (its op kinds are the product's).
    - Fourth slices, what the product CLIs, MCPs, apis, help and marketing apps still copied, each one copy now:
      `api-kit`'s hosted-vars script (`scripts/hosted-vars.mjs`, each api's `scripts/hosted-vars.mjs` binding its
      `hosted-vars.json`), the image reference index's SQL (`image-ref-index`) and the workbench pairing's room closer
@@ -769,6 +768,23 @@ Each step is its own PR, and both products build and pass their tests after ever
      and hero cursor; `help-site`'s Explorer Home illustration; `vitest-config`'s `workspace-manifests`. The product
      folders' own `scripts/git-hooks`, `.githooks` and `ci-test-filters.mjs`, which the root's hooks and CI plan
      replaced, are gone, and `ts-source-hooks.mjs` is one root script.
+
+   - Fifth slice, the product CLIs' run: `cli-kit`'s `app/` holds one command from argv to an exit code (`createRun`),
+     the router (`createRoute`), the local verbs (`guide`, `skill`, `api`, `auth`), `workbench pair`, the usage count,
+     the read copies, the room stream, failures and printing. Each CLI's `main.ts` binds its verbs, guides, help, item
+     words and own handlers (livediagram its links and graphs, liveknowledge its import), and its tests run the shared
+     suites in `testing/suites`. The thin bindings (`auth/`, `config/`, `debug`, `transport`) went: a caller hands
+     `PRODUCT` to `cli-kit` itself. livediagram and liveplanner now wait quietly on a full room, as the others did.
+   - Sixth slice, what the apis, MCPs and wire schemas still copied. To `api-kit`: a stored name's cap (`stored-name`),
+     the person tag, a changeset's id and log lines, the release headers (`createServerRelease`), the telemetry relay
+     (`events-route`), the link unfurl (`unfurl-route`), the catalogues with icon search apart so an api without it
+     never bundles the icons (`catalogues-route`, `icon-search-route`) and the invitations list (`team-invites`); each
+     product binds its responses, vocabulary and headers, and its rate limiters stay its own. The tests every api
+     repeated are suites under `api-kit/testing` (service bindings, a failed request, hostile frames, the ids a Viewer
+     sees, archive routes, a scoped changeset's pictures, a closed account's rules, the relay, the catalogues). To
+     `mcp-kit`: the tools' api client and telemetry (`createProductApi`), the preview's emoji and the freehand packer.
+     To `api-schema`: the workbench messages (`createWorkbenchMessageParser`, each product its name, its item's word and
+     the messages only it has). To `element-model`: a drag's preview on the wire (`drag-preview`, `drag-preview-ride`).
 
 6. **Avatar mode out of livediagram's editor**, so a second product (livehuddle) can walk the same characters.
    `@liveworkspace/avatar` (`packages/avatar` then) held the parts of Avatar mode that read no element union: the sprite

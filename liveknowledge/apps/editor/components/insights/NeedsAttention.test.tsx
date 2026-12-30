@@ -230,6 +230,17 @@ describe('open comments and waiting approvals', () => {
     expect(onOpenPage.mock.calls).toEqual([['p1'], ['p2']]);
   });
 
+  it('links an address in a comment’s line, unless the line was cut through it (linked-text.md)', () => {
+    const threads = [
+      { ...thread, line: 'See https://example.com/a' },
+      { ...thread, id: 't2', line: 'See https://example.com/lo…' },
+    ];
+    shown({ openComments: { total: 2, threads } });
+    expect(screen.getAllByRole('link').map((a) => a.textContent)).toEqual([
+      'https://example.com/a',
+    ]);
+  });
+
   it('marks a wait of a week or more, and an agent’s request with the AI sparkle', () => {
     shown(
       {

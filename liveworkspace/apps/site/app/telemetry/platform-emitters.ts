@@ -175,6 +175,21 @@ export function platformEmailKinds(): string[] {
 // scan adds them as its own, with paths from the monorepo root.
 const SHARED_SITE_ROOTS = ['liveworkspace/packages/help-site/src'];
 
+// The shared CLI run (@liveworkspace/cli-kit's src/app) counts each command that succeeds (Cli·Used), each api failure
+// (Error·Api) and the count's own switch, and the shared MCP api client (@liveworkspace/mcp-kit's product-api.ts) each
+// failure a tool meets (Error·Api), to the api of the product that binds them. A product whose CLI and MCP are
+// bindings of these adds them as its own, with paths from the monorepo root.
+const SHARED_AGENT_ROOTS = ['packages/cli-kit/src/app', 'packages/mcp-kit/src'];
+export const SHARED_CLI_EMITTER = 'packages/cli-kit/src/app/telemetry.ts';
+export const SHARED_MCP_EMITTER = 'packages/mcp-kit/src/product-api.ts';
+
+let agentCached: Emit[] | undefined;
+
+export function sharedAgentEmitters(): Emit[] {
+  agentCached ??= scanEmitters(MONOREPO, SHARED_AGENT_ROOTS, '');
+  return agentCached;
+}
+
 // What an app's edition of the one help centre sends in its name (liveworkspace/apps/help/editions/<app>: the
 // Repair this Browser tool's copied diagnostics and repairs), with paths from the monorepo root. An app whose edition
 // is not made yet sends nothing through one.

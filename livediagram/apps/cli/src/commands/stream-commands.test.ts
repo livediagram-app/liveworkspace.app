@@ -2,9 +2,10 @@ import { describe, expect, it } from 'vitest';
 import { DOCUMENT_TRASHED_CLOSE, type DocumentCommentThread } from '@livediagram/api-schema';
 import { run } from '../main';
 import { capabilities, fakeIo, NOW, TOKEN, type FakeIo, type Route } from '../testing/fake-io';
-import { DEFAULT_PROFILE } from '../config/profiles';
-import { fileReadCopies } from '../sync/read-copies';
+import { DEFAULT_PROFILE } from '@liveworkspace/cli-kit/profiles';
+import { fileReadCopies } from '@liveworkspace/cli-kit/app/read-copies';
 import { WAIT_SETTLE_MS } from './wait';
+import { PRODUCT } from '../product';
 
 // `wait` and `watch` through the whole command (docs/specs/015-api/blueprints/cli.md "The room stream", CLI33, CLI80):
 // a fake host, a fake room socket, and a clock the suite moves.
@@ -129,7 +130,7 @@ describe('wait --for change', () => {
 
   it('names the revisions and the diff since the last read, when there is one', async () => {
     const seed = (rev: number) => async (io: FakeIo) =>
-      fileReadCopies(io, DEFAULT_PROFILE, () => {}).record(DOC, 'main', {
+      fileReadCopies(io, PRODUCT, DEFAULT_PROFILE, () => {}).record(DOC, 'main', {
         rev,
         tab: { id: 'main', name: 'Main', elements: [] },
       });

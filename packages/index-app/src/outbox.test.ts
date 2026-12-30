@@ -37,6 +37,7 @@ import {
   RETRY_MAX_MS,
   retryDelayMs,
   settleOutbox,
+  oweTabsAgain,
   type SqlExec,
 } from './outbox';
 import { ItemDb } from './item-db';
@@ -642,5 +643,27 @@ describe('a connected tab that left', () => {
     expect(calls.removed).toEqual(['H/cn_abcdefghijklmnop/t2']);
     // Without an index configured, the key is done.
     expect((await drainIndexOutbox('H', [left], null, source)).done).toEqual([1]);
+  });
+});
+
+describe('oweTabsAgain', () => {
+  it('owes every tab afresh in the item’s order, a parked or waiting key included, and nothing else', () => {
+    const sql = sqlite();
+    sql.exec(`CREATE TABLE outbox (id INTEGER PRIMARY KEY, site_id TEXT, kind TEXT, key TEXT,
+      attempts INTEGER NOT NULL DEFAULT 0, retry_at INTEGER NOT NULL DEFAULT 0)`);
+    sql.exec('CREATE TABLE site_tabs (site_id TEXT, tab_id TEXT, order_index INTEGER)');
+    sql.exec("INSERT INTO site_tabs VALUES ('s', 'b', 2), ('s', 'a', 1)");
+    // A parked tab, a tab that is gone and still to be said so, and a summary waiting out a failure.
+    sql.exec(`INSERT INTO outbox (site_id, kind, key, attempts, retry_at) VALUES
+      ('s', 'tab', 'a', ${OUTBOX_MAX_ATTEMPTS}, 9), ('s', 'tab', 'gone', 0, 0), ('s', 'summary', '', 1, 5)`);
+    oweTabsAgain(sql, { table: 'outbox', itemColumn: 'site_id' }, 'site_tabs');
+    expect(
+      sql.exec('SELECT site_id, kind, key, attempts, retry_at FROM outbox ORDER BY id').toArray(),
+    ).toEqual([
+      { site_id: 's', kind: 'tab', key: 'gone', attempts: 0, retry_at: 0 },
+      { site_id: 's', kind: 'summary', key: '', attempts: 1, retry_at: 5 },
+      { site_id: 's', kind: 'tab', key: 'a', attempts: 0, retry_at: 0 },
+      { site_id: 's', kind: 'tab', key: 'b', attempts: 0, retry_at: 0 },
+    ]);
   });
 });

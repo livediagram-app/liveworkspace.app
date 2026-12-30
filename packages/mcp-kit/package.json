@@ -39,7 +39,11 @@
     "./eval/task-bank": "./eval/task-bank.mjs",
     "./eval/mcp-call": "./eval/mcp-call.mjs",
     "./eval/run": "./eval/run.mjs",
-    "./eval/transcript": "./eval/transcript.mjs"
+    "./eval/transcript": "./eval/transcript.mjs",
+    "./product-api": "./src/product-api.ts",
+    "./preview-emoji": "./src/preview-emoji.ts",
+    "./freehand-points": "./src/freehand-points.ts",
+    "./testing/freehand-points-suite": "./src/testing/freehand-points-suite.ts"
   },
   "scripts": {
     "lint": "oxlint",
@@ -50,10 +54,12 @@
   },
   "dependencies": {
     "@liveworkspace/agent-verbs": "workspace:*",
-    "@liveworkspace/api-kit": "workspace:*",
     "@liveworkspace/api-client": "workspace:*",
+    "@liveworkspace/api-kit": "workspace:*",
+    "@liveworkspace/icons": "workspace:*",
     "@liveworkspace/model-core": "workspace:*",
     "@liveworkspace/render-png": "workspace:*",
+    "@liveworkspace/telemetry": "workspace:*",
     "@modelcontextprotocol/sdk": "^1.32.3",
     "ajv": "^8.17.1",
     "ajv-formats": "^3.0.1",

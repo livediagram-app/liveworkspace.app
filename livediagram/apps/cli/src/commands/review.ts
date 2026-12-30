@@ -4,7 +4,7 @@
 // profile and sends nothing.
 
 import { posix } from 'node:path';
-import { debugLog } from '../debug';
+import { debugLog } from '@liveworkspace/cli-kit/debug';
 import type { CliIo } from '../io';
 import {
   REVIEW_FILE_HEX,
@@ -26,6 +26,7 @@ import { reviewImages, type CommittedFile, type Placeholders } from '../link/rev
 import { reviewSvg, type ReviewMark } from '../link/review-picture';
 import { pictureLine, writePicture } from '../render/png';
 import { parsePullFile, sha256 } from '../sync/pull-file';
+import { PRODUCT } from '../product';
 
 type PlaceholderOf = Placeholders extends ReadonlyMap<string, infer P> ? P : never;
 
@@ -54,7 +55,7 @@ const marksOf = (tab: TabReview, side: 'before' | 'after'): ReviewMark[] =>
       ];
 
 export async function linkReview(io: CliIo, input: ReviewInput): Promise<ReviewOutput> {
-  const log = debugLog(io, 'review');
+  const log = debugLog(io, PRODUCT, 'review');
   const range = await reviewRange(io, input.base, input.head);
   const paths = await changedMirrorPaths(io, range);
   log(`range ${range.base} ${range.head} files ${paths.length}`);

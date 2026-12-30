@@ -99,6 +99,11 @@ The view's differences come from the CLI's tab diff model: `tabChanges(before, a
 `tab diff`) prints the same entries. The editor classifies its entries into the kinds above; nothing is computed
 twice or copied.
 
+**A comment thread has changed** when someone changed it: a comment added, deleted or edited, a reaction, a request for
+a response answered, or the thread resolved or opened again. Who a comment is credited to is no change: a snapshot, a
+tab read and a comment that arrived live carry the author's id differently for each reader
+([Snapshots](snapshots.md) "Whose ids a reader sees"), so ids and the server's own stamps are never compared.
+
 ## Speed
 
 A 500-element tab diffs and draws inside one frame's budget twice over (a test keeps a CPU budget). The picture is one
