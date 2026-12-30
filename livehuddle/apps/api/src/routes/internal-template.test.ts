@@ -3,7 +3,7 @@
 // source `template`. Every kit part of livehuddle names a template this file builds, so a renamed or retired template
 // fails here, never in a person's run.
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { kitPartsOf } from '@liveworkspace/index-client';
+import { CALL_ROOMS, kitPartsOf } from '@liveworkspace/index-client';
 import { parseDocumentEnvelope } from '@livehuddle/document';
 
 // The index as the owner reaches it with this app's key: the items it is asked to make.
@@ -121,6 +121,28 @@ describe('the template file', () => {
     expect(floors.length).toBeGreaterThan(1);
     expect(floors.every((t) => t.opensAs === 'meeting')).toBe(true);
   });
+
+  // Work Tracker 2073: every room Settings › Calls offers, made as a new Meeting's Space is.
+  it.each(CALL_ROOMS.map((room) => [room.kind, room.screen] as const))(
+    'makes the room %s as a Meeting of one tab, the call’s item on its Screen: %s',
+    (kind, hasScreen) => {
+      const file = templateDocumentFile(kind, 'Launch Plan Call', {
+        opensAs: 'meeting',
+        screen: { app: 'livediagram', itemId: 'D1', name: 'Launch Plan' },
+      })!;
+      expect(readDocumentFile(file).ok).toBe(true);
+      const tabs = tabsOf(file);
+      expect(tabs.map((t) => t.opensAs)).toEqual(['meeting']);
+      const shapes = tabs[0]!.elements.flatMap((el) => (el.type === 'shape' ? [el] : []));
+      expect(shapes.some((el) => el.shape === 'avatar-pad')).toBe(true);
+      const showing = shapes.filter((el) => 'liveItem' in el);
+      expect(showing.length > 0).toBe(hasScreen);
+      // A link the reader's own access opens: nothing of the item itself is stored in the room.
+      for (const el of showing)
+        expect(el).toMatchObject({ liveItem: { app: 'livediagram', itemId: 'D1' } });
+      expect(file).not.toContain('livePoster');
+    },
+  );
 
   it('has no file for a kind the app has no template of', () => {
     expect(templateDocumentFile('no-such-template', 'Apollo')).toBeNull();
