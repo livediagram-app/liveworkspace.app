@@ -83,6 +83,28 @@ The ⋯ is `@liveworkspace/ui`'s `HeaderMenuButton`, handed to the pill as `menu
 too and passes it on); the menu it opens is the app's own. A guard fails a header that draws the pill and a ⋯ menu
 without handing the menu to the pill.
 
+### Maximise, inside the pill
+
+A header with a **Maximise** (or a video's **Full Screen**) as well as Help and the close puts it inside the pill too,
+just before the X: `?`, then Maximise, then X (Thomas, Work Tracker 2049: "The Maximise buttons in modal headers should be
+in between the help and X, like the ... in cards in liveplanner"). With a ⋯ as well the pill reads `?`, ⋯, Maximise, X:
+Maximise sits beside the close, as a window's controls do. Never a loose Maximise square beside the pill.
+
+- **The part.** The ⋯'s twin: a 44 px square hit area between two 20 px hairlines, the maximise glyph (two diagonal
+  arrows) at 16 px, so its ink reads the weight of the X. Hover, press, focus, the hairlines' fade, light and dark and
+  the dark tone are the ⋯'s exactly (above). Its lit shape is its part of the pill, square at both hairlines.
+- **Maximised.** A toggle (a card's Maximise Card) is `aria-pressed`; pressed, its glyph turns to Minimise (the arrows
+  pointing in) and its name and tooltip say Minimise Card. A one-way action (a video's Full Screen, which the browser's
+  own Escape leaves) has no pressed state.
+- **Names and keys.** A real button named for what it does now, with its tooltip (a video's Full Screen has none, owner,
+  2026-11-17: the icon says it), and the shared focus ring. Tab reaches Help, then the ⋯, then Maximise, then the X.
+- **Fewer parts.** With no close it ends the pill, rounding its right end; with no Help it starts it. Inside Tools it
+  stays, as the ⋯ does, a circle of its own. On a phone a card has no Maximise; a video's Full Screen stays.
+
+It is `@liveworkspace/ui`'s `HeaderMaximiseButton`, handed to the pill as `maximise` (the dialog hero header takes
+`maximise` too and passes it on). A guard fails a header that draws the pill and a maximise or full-screen glyph without
+handing it to the pill, or with it in a hero header's `actions`.
+
 The pill is `@liveworkspace/ui`'s `HeaderCloseWell` (the dialog hero header draws it from its `help` and `onClose`);
 Help's half is `HeaderHelpLink`, which each app's help link draws as its `header` look; `tone="dark"` on the pill is the
 dark tone; `size="compact"` on the pill (Help alone, no close) is the compact `?`, which Help takes from the pill too.

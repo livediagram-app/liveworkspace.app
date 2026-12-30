@@ -90,6 +90,7 @@ liveworkspace/                 git root, one pnpm workspace, one lockfile, one t
 │  ├─ apps/export              Download Your Data's service, behind accounts only: one Durable Object per export, the zip in R2
 │  ├─ apps/redirect            the bare liveworkspace.app: a page load's one 301 to www., everything else to the site
 │  ├─ apps/migrate             the one-off move from the historical livediagram.app, run from a laptop, never deployed
+│  ├─ claude-plugin            the Claude plugin bundle for Claude's directory: the one MCP's address and a skill per app (liveworkspace/docs/specs/021-mcp/claude-plugin.md)
 │  ├─ docs/specs               the platform's specs and blueprints, one category per service
 │  ├─ packages/app-doors       the platform's calls on each app's internal doors (export, import, link), for the Drive mirror and the data export
 │  ├─ packages/help-site       the one help centre's pages, components, styles, SEO and catalogue checks (liveworkspace/apps/help binds it per scope)

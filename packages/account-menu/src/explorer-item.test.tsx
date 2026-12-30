@@ -12,6 +12,7 @@ import {
   ExplorerIcon,
   explorerHrefHere,
   explorerItemHrefHere,
+  explorerLandingHrefHere,
 } from './explorer-item';
 
 // Every account menu's Explorer item (Work Tracker 1877): from every app's pages, on every deployment, it opens the
@@ -68,6 +69,29 @@ describe('explorerHrefHere', () => {
       explorerHrefHere(at('https://www.livediagram.app')),
     );
     expect(explorerItemHrefHere(undefined)).toBe('/explorer');
+  });
+
+  // Work Tracker 2051: from an app's own pages the Explorer starts on that app; from an editor, on All Apps.
+  it('starts on the app from its own pages, on every deployment, and on All Apps from an editor', () => {
+    for (const site of APP_SITES) {
+      const app = appOfSite(site.id)!;
+      for (const origin of appOrigins(site.id as AppSiteId, 'production')) {
+        expect(explorerLandingHrefHere(at(origin))).toBe(
+          `${PLATFORM_SITE.url}/explorer?apps=${app}&from=${app}`,
+        );
+        // An editor's Explorer links (its account menu, logo, Open Explorer) name the app but never filter.
+        expect(explorerHrefHere(at(origin))).not.toContain('apps=');
+        expect(explorerItemHrefHere('d1', at(origin))).not.toContain('apps=');
+      }
+      for (const origin of appOrigins(site.id as AppSiteId, 'staging'))
+        expect(explorerLandingHrefHere(at(origin))).toBe(
+          `https://staging.liveworkspace.app/explorer?apps=${app}&from=${app}`,
+        );
+    }
+    // On liveworkspace.app, or anywhere that is no app's, there is no app to start on.
+    expect(explorerLandingHrefHere(at('https://www.liveworkspace.app'))).toBe('/explorer');
+    expect(explorerLandingHrefHere(null)).toBe('/explorer');
+    expect(explorerLandingHrefHere()).toBe('/explorer');
   });
 
   it('names the item Explorer, with the four-tile icon', () => {

@@ -49,6 +49,22 @@ CREATE TABLE ai_key (
 CREATE INDEX ai_key_version ON ai_key (key_version);
 ```
 
+```sql
+-- 0033_ai_team_use.sql: a member's choice in a team's work (ai-keys.md "Your choice in a team's work").
+CREATE TABLE ai_team_use (
+  user_id TEXT    NOT NULL,
+  team_id TEXT    NOT NULL,
+  source  TEXT    NOT NULL CHECK (source IN ('own', 'built-in')),
+  set_at  INTEGER NOT NULL,
+  PRIMARY KEY (user_id, team_id)
+) WITHOUT ROWID;
+CREATE INDEX ai_team_use_team ON ai_team_use (team_id);
+```
+
+No row is `'own'`. Written only by `setAiTeamUseStatement` (an upsert that writes only while the person is a joined
+member of the undeleted team); deleted with the member (`removeMember`'s batch, `leaveAllTeams`), the team
+(`deleteTeamRows`, `deleteTeamAiUseStatement`) and the account (`deleteAccountAiKey`).
+
 No foreign key: an account's row is deleted explicitly with its settings (`deleteAccountAiKey`), a team's in
 `deleteTeamRows`' batch (`deleteTeamAiKeyStatement`). `set_by` is an account id kept as text; the read names it with
 `"user".name`, "Deleted account" for none.
@@ -85,6 +101,13 @@ check). Null for any other path.
 - `PATCH { model }`: `isProviderModel(stored provider, model)` else `400 invalid_model`; no provider call; a team's
   audit event `model`.
 - `DELETE`: the row goes (`404 no_key` with none), the audit event and the email.
+- `GET ai-key` also reads each team's `use` in `readTeamAiKeys`' one query (a `LEFT JOIN` on `ai_team_use`).
+- `POST ai-key/check` and `POST teams/:id/ai-key/check`: secrets (else `503`), the team's admins only, the write
+  limiter on `check:<user id>` (else `429`), the stored row (else `404 no_key`), `openAiKey` (an `AiKeySealError` is
+  `unreadable`), then `checkProviderKey` through `providerFetch`. `{ health: { state, checkedAt } }`; nothing written.
+- `PUT teams/:id/ai-use { use }`: `'own'` or `'built-in'` else `400 invalid_use`; `setAiTeamUseStatement`, whose
+  guard makes a non-member's write change nothing (`404 not_found`); no secret, limiter, email or audit event (it is
+  the person's own preference). Logged `[ai-keys] team-use { use }`.
 - `GET ai-off`: `readAiOff` (`ai-off.ts`), one read of the `all` settings row by its primary key
   (`json_extract(prefs, '$.noAi')`). `PUT ai-off { off }`: `writeAiOff`, `writeSettings(…, reserved = true)` with
   `{ noAi: true }` or `{ noAi: null }`; no secret and no write limiter (no provider is called); answers the `GET
@@ -116,6 +139,8 @@ invalid_client`.
    `aiKeySecrets(env)`, else `503 ai_keys_unavailable`, so No AI holds where no keys are kept.
 8. The read (`readApplyingKeys`): the person's row and, with a team, the team's row if the person is a joined member
    of that undeleted team (a `JOIN` on `team_member` and `team`). The team's wins.
+   With a team but no team row and a personal row, `readAiTeamUse` (one primary-key read): `'built-in'` answers
+   `{ source: null }`.
 9. `want: 'key'`: open it; `AiKeySealError` answers `409 ai_key_unreadable` `{ source }`, logged as
    `[ai-keys] unreadable { source, version }`.
 

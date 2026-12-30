@@ -20,9 +20,19 @@ import { getTeamAuthority } from '../teams.ts';
 import { readAiOff, writeAiOff } from './ai-off.ts';
 import { readMemberTeamAiOff, readTeamsAiOff, setTeamAiOff } from './no-ai-scopes.ts';
 import { sendAiKeyChanged, teamAiKeyEvent, type AiKeyChange } from './notify.ts';
-import { aiKeyHint, aiKeySecrets, isAiKeyShaped, sealAiKey, type AiKeyOwner } from './seal.ts';
+import {
+  aiKeyHint,
+  aiKeySecrets,
+  AiKeySealError,
+  isAiKeyShaped,
+  openAiKey,
+  sealAiKey,
+  type AiKeyOwner,
+} from './seal.ts';
 import {
   aiKeySaved,
+  isAiTeamUse,
+  setAiTeamUseStatement,
   deleteAiKeyStatement,
   readAiKey,
   readTeamAiKeys,
@@ -59,10 +69,25 @@ const CHECK_REFUSAL: Partial<Record<ModelFailureKind, [number, string]>> = {
 // refused before it is read.
 const MAX_AI_KEY_BODY_BYTES = 4096;
 
-/** Whether `parts` is an AI route (`['ai-key']`, `['ai-off']`, `['teams', id, 'ai-key']`). */
+// A saved key's health, as Settings › AI says it (ai-keys.md "Checking a saved key"): the provider's answer to the
+// same cheap call saving makes, or that the key no longer opens.
+type KeyHealth =
+  'working' | 'rejected' | 'no-credit' | 'model-unavailable' | 'unreachable' | 'unreadable';
+const HEALTH_OF: Partial<Record<ModelFailureKind, KeyHealth>> = {
+  'bad-key': 'rejected',
+  'no-credit': 'no-credit',
+  'model-unavailable': 'model-unavailable',
+};
+
+const TEAM_ROUTES = new Set(['ai-key', 'ai-off', 'ai-use']);
+
+/** Whether `parts` is an AI route (`['ai-key']`, `['ai-off']`, `['ai-key', 'check']`, `['teams', id, 'ai-key']`,
+ *  `['teams', id, 'ai-off']`, `['teams', id, 'ai-use']`, `['teams', id, 'ai-key', 'check']`). */
 export const isAiKeyPath = (parts: string[]): boolean =>
   (parts.length === 1 && (parts[0] === 'ai-key' || parts[0] === 'ai-off')) ||
-  (parts.length === 3 && parts[0] === 'teams' && (parts[2] === 'ai-key' || parts[2] === 'ai-off'));
+  (parts.length === 2 && parts[0] === 'ai-key' && parts[1] === 'check') ||
+  (parts.length === 3 && parts[0] === 'teams' && TEAM_ROUTES.has(parts[2]!)) ||
+  (parts.length === 4 && parts[0] === 'teams' && parts[2] === 'ai-key' && parts[3] === 'check');
 
 type Owner = { kind: AiKeyOwnerKind; id: string; teamName?: string };
 
@@ -92,6 +117,8 @@ async function readState(env: Env, userId: string) {
         // an organisation").
         noAi: teamsOff.get(team.id)?.team ?? false,
         organisationNoAi: teamsOff.get(team.id)?.organisation ?? false,
+        // The person's own choice in the team's work (ai-keys.md "Your choice in a team's work"); theirs alone.
+        use: team.use,
       };
     }),
     providers: AI_PROVIDERS,
@@ -141,6 +168,24 @@ export async function aiKeyRoutes(
     if (!done.ok) return error(done.status, done.error);
     return json(await readState(env, actor.id));
   }
+  // The person's own choice in a team's work (ai-keys.md "Your choice in a team's work"): any joined member, for
+  // themselves. No key is involved, so no secret and no write limit.
+  if (parts[2] === 'ai-use') {
+    if (request.method !== 'PUT') return error(405, 'method_not_allowed');
+    const { use } = await readBody(request);
+    if (!isAiTeamUse(use)) return error(400, 'invalid_use');
+    const done = await setAiTeamUseStatement(
+      env.AUTH_DB,
+      actor.id,
+      parts[1]!,
+      use,
+      (deps.now ?? Date.now)(),
+    ).run();
+    if (!done.meta.changes) return error(404, 'not_found');
+    console.info('[ai-keys] team-use', { use });
+    return json(await readState(env, actor.id));
+  }
+  if (parts.at(-1) === 'check') return checkSavedKey(request, env, actor.id, parts, deps);
   const personal = parts.length === 1;
   const team = !personal;
   const { method } = request;
@@ -272,4 +317,57 @@ export async function aiKeyRoutes(
   console.info('[ai-keys] saved', { kind: owner.kind, provider });
   tell.email();
   return json(await readState(env, actor.id));
+}
+
+/** Checks a saved key with its provider now (ai-keys.md "Checking a saved key"): the same free call saving makes, the
+ *  key opened for it and dropped after, nothing written. A team's only for its admins. */
+async function checkSavedKey(
+  request: Request,
+  env: Env,
+  actorId: string,
+  parts: string[],
+  deps: AiKeyDeps,
+): Promise<Response> {
+  if (request.method !== 'POST') return error(405, 'method_not_allowed');
+  const db = env.AUTH_DB;
+  let owner: { kind: AiKeyOwnerKind; id: string } = { kind: 'account', id: actorId };
+  if (parts[0] === 'teams') {
+    const me = await getTeamAuthority(db, parts[1]!, actorId);
+    if (!me) return error(404, 'not_found');
+    if (me.role !== 'admin') return error(403, 'admin_only');
+    owner = { kind: 'team', id: parts[1]! };
+  }
+  const secrets = aiKeySecrets(env);
+  if (!secrets) return error(503, 'ai_keys_unavailable');
+  // Each check calls the provider, so it is limited as saves are, counted apart from them.
+  if (
+    env.AI_KEY_WRITE_LIMITER &&
+    !(await env.AI_KEY_WRITE_LIMITER.limit({ key: `check:${actorId}` })).success
+  ) {
+    return error(429, 'rate_limited');
+  }
+  const stored = await readAiKey(db, owner.kind, owner.id);
+  if (!stored) return error(404, 'no_key');
+  const checkedAt = (deps.now ?? Date.now)();
+  let state: KeyHealth;
+  try {
+    const apiKey = await openAiKey(
+      secrets,
+      `${owner.kind}:${owner.id}` as AiKeyOwner,
+      stored.provider,
+      stored.sealed,
+    );
+    const check = await checkProviderKey({
+      provider: stored.provider,
+      apiKey,
+      model: stored.model,
+      fetch: providerFetch(stored.provider, deps.fetch),
+    });
+    state = check.ok ? 'working' : (HEALTH_OF[check.kind] ?? 'unreachable');
+  } catch (cause) {
+    if (!(cause instanceof AiKeySealError)) throw cause;
+    state = 'unreadable';
+  }
+  console.info('[ai-keys] checked', { kind: owner.kind, provider: stored.provider, state });
+  return json({ health: { state, checkedAt } });
 }

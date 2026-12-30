@@ -550,6 +550,10 @@ export function appOfSite(id: SiteId): AppName | null {
 // shows that app's logo and its lists open filtered to it.
 export const EXPLORER_PATH = '/explorer';
 export const EXPLORER_FROM_PARAM = 'from';
+/** The Explorer's Which apps, in its address (`?apps=livediagram,liveplanner`; one-explorer.md "Which apps, several at
+ *  once"). An app's own pages open the Explorer with it naming the app, so it starts on that app alone; an editor's
+ *  links carry only `?from=`, so it starts on All Apps (Work Tracker 2051). */
+export const EXPLORER_APPS_PARAM = 'apps';
 
 /** The liveworkspace Explorer, at `path` under /explorer (`''` for Home), opened from `from`. `search` and `hash`
  *  are kept as given (with or without their `?` and `#`), so a redirect keeps the whole address. */

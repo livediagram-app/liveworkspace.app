@@ -9,14 +9,14 @@ import type { Env } from './env.ts';
 import { RESOURCES } from './resources.ts';
 import { isSettingsApp } from './settings.ts';
 
-// 0033_livesites.sql: the four app columns take livesites (livesites/docs/specs/016-platform/platform-registration.md),
+// 0034_livesites.sql: the four app columns take livesites (livesites/docs/specs/016-platform/platform-registration.md),
 // and nothing already there is lost on the way.
 
 const MIGRATIONS = fileURLToPath(new URL('../migrations/', import.meta.url).href);
 const FILES = readdirSync(MIGRATIONS)
   .filter((f) => f.endsWith('.sql'))
   .sort();
-const LIVESITES = '0033_livesites.sql';
+const LIVESITES = '0034_livesites.sql';
 
 function migrated(upTo: (file: string) => boolean): DatabaseSync {
   const sql = new DatabaseSync(':memory:');
@@ -60,7 +60,7 @@ function seed(sql: DatabaseSync): void {
                     'Safari on iOS', 'livehuddle', 5, 6)`);
 }
 
-describe('0033_livesites.sql', () => {
+describe('0034_livesites.sql', () => {
   it('keeps every row and index of the four tables', () => {
     const before = migrated((f) => f < LIVESITES);
     seed(before);

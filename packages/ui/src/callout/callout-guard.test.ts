@@ -71,6 +71,8 @@ const ALLOWED: Readonly<Record<string, string>> = {
   // Moved with the Automations screen from liveplanner's editor to the platform's package.
   'packages/automations-ui/src/step-panels/IncomingWebhookPanel.tsx':
     'the Secret Made state card with a copy field',
+  'packages/settings-ui/src/account-panels/ai/SavedKey.tsx':
+    'the Remove Key confirm strip with two buttons',
   'liveplanner/apps/editor/components/forms/respond/FormFill.tsx':
     'the public form error summary, a focus target',
   'liveplanner/apps/editor/components/plan/time/TimerReadouts.tsx': 'a chip',

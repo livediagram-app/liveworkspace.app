@@ -9,8 +9,8 @@ vi.mock('@liveworkspace/workbench/hooks/ui/useIsMobileViewport', () => ({
   useIsMobileViewport: () => viewport.mobile,
 }));
 
-// docs/specs/026-plan/plan-board.md "Maximised": a desktop's header holds Maximise Card just left of the close
-// button; pressed, the panel fills the window and the button becomes Minimise Card. A phone has no button and never
+// docs/specs/026-plan/plan-board.md "Maximised": a desktop's header holds Maximise Card inside the Help, ⋯ and close
+// pill, just before the close; pressed, the panel fills the window and the button becomes Minimise Card. A phone has no button and never
 // maximises, whatever the preference says.
 
 afterEach(() => {
@@ -61,17 +61,23 @@ function panel(maximised: boolean, onMaximise?: (on: boolean) => void) {
 }
 
 describe('Maximise Card', () => {
-  it('sits just before the Help, ⋯ and close pill, and maximises when pressed (a Viewer too)', () => {
+  it('sits inside the Help, ⋯ and close pill, just before the close, and maximises when pressed (a Viewer too)', () => {
     const onMaximise = vi.fn();
     panel(false, onMaximise);
     const button = screen.getByRole('button', { name: 'Maximise Card' });
     expect(button.getAttribute('aria-pressed')).toBe('false');
+    const pill = button.closest('[data-header-close-well]');
+    expect(pill).not.toBeNull();
+    expect(button.closest('[data-header-well-part]')?.getAttribute('data-header-well-part')).toBe(
+      'maximise',
+    );
     const order = [
-      button,
       screen.getByRole('link', { name: /Learn about/ }),
       screen.getByRole('button', { name: 'More for T-4' }),
+      button,
       screen.getByRole('button', { name: 'Close' }),
     ];
+    for (const el of order) expect(pill!.contains(el)).toBe(true);
     for (let i = 1; i < order.length; i++)
       expect(
         order[i - 1]!.compareDocumentPosition(order[i]!) & Node.DOCUMENT_POSITION_FOLLOWING,

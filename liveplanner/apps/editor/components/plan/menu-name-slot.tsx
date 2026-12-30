@@ -89,7 +89,15 @@ export function InMenuBox({ render }: { render: (inBox: boolean) => ReactNode })
   return (
     <>
       <span ref={marker} hidden />
-      {inBox ? createPortal(render(true), target) : render(false)}
+      {/* In its header the name is marked, so the band's room counts it before it rides in the box
+          (canvas-layer-insets BandMemo); the wrapper draws nothing of its own. */}
+      {inBox ? (
+        createPortal(render(true), target)
+      ) : (
+        <span data-menu-name="" className="contents">
+          {render(false)}
+        </span>
+      )}
     </>
   );
 }

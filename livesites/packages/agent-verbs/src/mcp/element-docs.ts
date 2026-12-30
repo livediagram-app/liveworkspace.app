@@ -336,6 +336,4 @@ carries the element format in brief; every field and value of it is in the schem
 Each element has a unique "id"; a box with words is a "shape" element and "text" is a heading, a caption or running
 copy; and the theme owns colours (a sticky keeps its own). Tables, code blocks and charts carry content fields,
 documented on each tool's element argument. search_icons finds icon ids for "iconId"; list_images lists the user's
-pictures for an image element's "imageId".
-A site's routes, its sections from the Section Library, its Theme Studio theme, the content connected from other apps
-and Publish are set in the livesites editor, at the site's link: these tools do not read or change them.`;
+pictures for an image element's "imageId".`;

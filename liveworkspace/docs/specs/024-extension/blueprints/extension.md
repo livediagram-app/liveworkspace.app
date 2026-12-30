@@ -56,6 +56,13 @@ How [extension.md](../extension.md) is built: the package `@liveworkspace/extens
   `https://chromewebstore.googleapis.com`: `GET …/publishers/{publisher}/items/{item}:fetchStatus`, `POST
 /upload/v2/…:upload` (the zip as the body; polled through `fetchStatus` while `IN_PROGRESS`), `POST …:publish`
   (`publishType` `DEFAULT_PUBLISH` or `STAGED_PUBLISH`).
+- Waiting changes (extension.md "Releases"): `.github/scripts/extension-unshipped.mjs`, run by
+  `extension-unshipped.yml` (cron `17 7 * * *`, `workflow_run` after Extension Release, `workflow_dispatch`) with the
+  job's `GITHUB_TOKEN` (`actions: read`, `issues: write`). The last release is the newest successful
+  `extension-release.yml` run whose job is not named `Dry run` (the job is named after its Release input); its
+  `head_sha`, through `git merge-base` with `main`, is where `git log --name-only` starts. `isShipped(path)` says which
+  files count. The one issue is found among the open issues by its title, made, edited or closed with a comment;
+  `--dry-run` (or no token) prints and touches nothing.
 - Sizes (production, minified): `content/overlay.js` 339 KB (about 98 KB gzipped, React DOM most of it), injected only
   when the person opens the command bar or captures; `content/links.js` 33 KB on every page while Live links is on;
   `background.js` 45 KB; the whole `dist/` 860 KB.

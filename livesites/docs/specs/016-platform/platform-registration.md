@@ -53,7 +53,7 @@ change: it updated [liveworkspace/docs/specs](../../../../liveworkspace/docs/spe
 3. **Accounts.** `liveworkspace/apps/accounts/src/resources.ts` (production and staging API resources), `clients.ts`,
    `email.ts` (the sign-in email's list of apps), `data-export/email.ts`, `telemetry.ts` and `env.ts`
    (`TELEMETRY_KEY_LIVESITES`), `ai-keys/internal.ts` (an AI key reader), `scripts/local-clients.ts`
-   (`local-livesites`, port 3700) and `scripts/map-clients.ts`. A D1 migration, `migrations/0033_livesites.sql`,
+   (`local-livesites`, port 3700) and `scripts/map-clients.ts`. A D1 migration, `migrations/0034_livesites.sql`,
    rebuilds the four tables whose CHECK names the apps (`oauth_client_app`, `account_app`, `email_lifecycle`,
    `push_device`), exactly as `0024_liveknowledge.sql` did (`src/livesites-migration.test.ts`).
 4. **Index.** `packages/index-client/src/constants.ts` (`APPS`, `KINDS` with `site`, every link level, Editor the
@@ -181,7 +181,7 @@ its `HOST` binding ([Hosting](../040-publishing/hosting.md)), so the host deploy
 second tier).
 
 The platform's own Workers deploy with the registration, in the same deploy: accounts and the index apply
-`0033_livesites.sql` and `0045_items_livesites.sql` then. Every internal service key (`INDEX_KEY_LIVESITES` and the rest,
+`0034_livesites.sql` and `0045_items_livesites.sql` then. Every internal service key (`INDEX_KEY_LIVESITES` and the rest,
 `LIVESITES_TELEMETRY_KEY` on the one MCP included) is made by that deploy's service-key top-up and set on every holder
 (docs/ci.md "Service keys"); no one types them in. A livesites Worker whose resources are missing (a bucket, a KV id, the
 zone) fails its deploy, and the one MCP, which binds `livesites-api`, fails with it, so the owner's resources come
@@ -217,11 +217,11 @@ deploy, and the one MCP, which binds `livesites-api`, fails with it, holding bac
 
 ### After merging
 
-- **Staging first.** The deploy that follows the merge applies `0033_livesites.sql` and `0045_items_livesites.sql` on
+- **Staging first.** The deploy that follows the merge applies `0034_livesites.sql` and `0045_items_livesites.sql` on
   staging, deploys livesites's Workers and the one MCP with `LIVESITES_API`, and its service-key top-up makes every
   internal key livesites's Workers and the platform's hold for it (`INDEX_KEY_LIVESITES` and the rest, and
   `LIVESITES_TELEMETRY_KEY` on the one MCP): no one types those in (docs/ci.md "Service keys").
-- **Accounts client**, per environment once that environment's accounts has applied `0033_livesites.sql` (it names
+- **Accounts client**, per environment once that environment's accounts has applied `0034_livesites.sql` (it names
   the app): `register-client.ts` (`--name livesites --app livesites.app`, redirects on `www.livesites.app` and
   `livesites.app`, or `staging.livesites.app`, `--resource https://livesites.app/api`), then the api's pasted secrets
   `ACCOUNTS_URL`, `API_RESOURCE`, `ACCOUNTS_CLIENT_ID` and `ACCOUNTS_CLIENT_SECRET` with

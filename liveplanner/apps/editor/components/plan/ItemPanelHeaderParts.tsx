@@ -2,7 +2,7 @@
 
 // The current card's part of the item panel header (docs/specs/026-plan/plan-board.md "The header reads part by
 // part"): its Card Type picker as a bordered pill (a plain label with one type to offer), its number as a quiet tag that copies "#12", and the desktop's
-// Maximise / Minimise Card button beside the close button ("Maximised").
+// loose Maximise / Minimise Card button, where the panel has no Help and close pill to hold it ("Maximised").
 import type { ItemTypeDef } from '@liveplanner/items';
 import {
   ChevronDownIcon,

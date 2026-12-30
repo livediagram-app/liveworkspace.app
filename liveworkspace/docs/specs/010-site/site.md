@@ -787,10 +787,13 @@ built once here and shown only here: an app's `/explorer/…` redirects here
   shows Try again rather than its placeholders.
 - **Which app.** The app the person came from: `?from=`, then the referrer. The page wears that app's colours (its
   brand ramp, light and dark), its logo in the header and its backdrop on Home's hero, and New makes its kind. The
-  page opens on every app's items, every time, wherever the Explorer opens; the header's **Which apps** switch, just
-  before the account control, narrows every list to that app's items and back (Work Tracker 1671, one-explorer.md
-  "Which apps"). The choice lasts while the person moves between the Explorer's pages and is never kept: a reload or
-  a new tab opens on **All Apps** again. The app itself is kept: every move between the Explorer's pages (a link, a
+  page opens on every app's items (`?from=` never filters), unless the address names the apps (`?apps=`); the
+  header's **Which apps** switch, just before the account control, narrows every list to that app's items and back
+  (Work Tracker 1671, one-explorer.md "Which apps"). The choice rides in the address, so it lasts while the person
+  moves between the Explorer's pages, a reload and Back, and nothing else keeps it: a new visit opens on **All Apps**.
+  An app's own pages (its landing page, help and dashboard) link here with `?apps=<app>`, so the Explorer opened from
+  them starts on that app alone; an editor's links carry `?from=` alone and start on All Apps (Work Tracker 2051,
+  one-explorer.md "Where Which apps starts"). The app itself is kept: every move between the Explorer's pages (a link, a
   folder, a tab, a search result) carries `?from=<app>` on, so a reload or a copied address of a later page opens in
   the same app, in its colours and with its switch (Work Tracker 1681). On an app's own address the address names
   the app, so nothing is added. Below `lg` each side of the switch is its logo alone, so it fits a phone's
@@ -1345,7 +1348,9 @@ the browser on to the Explorer with the panel open ([Your account](#your-account
     in a new tab, and **Learn More**, the help article (`/help/supported-devices/browser-extension/` on
     liveworkspace.app). A line under them suits the browser: free from the Chrome Web Store for Chrome, Brave and
     the other Chromium browsers; in Edge, allow extensions from other stores when it asks; in Firefox, Safari or on
-    a phone, it runs in a Chromium browser on a computer.
+    a phone, it runs in a Chromium browser on a computer. In a Chromium browser a muted line follows: "Installed it
+    already? **Reload** this page.", Reload a button that reloads the page, since a browser lets a page ask an
+    extension only if it was there (at a version that can answer) when the page loaded.
   - **Installed:** **Connected: the extension is installed in this browser.** in green, then **Find it in Chrome**:
     click the puzzle piece at the right of the toolbar, then the pin beside liveworkspace, drawn as the toolbar with
     its extensions menu open, the two places numbered (our own drawing, not Google's pixels), and **Learn More**.

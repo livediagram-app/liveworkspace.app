@@ -467,6 +467,35 @@ describe('<Explorer>', () => {
     expect(await screen.findByRole('link', { name: 'Flow' })).toBeTruthy();
   });
 
+  // Work Tracker 2051: an app's landing page opens the Explorer with `?apps=<app>&from=<app>`, an editor with `?from=`
+  // alone. The first starts on the app, the second on All Apps, and neither leaves anything behind for the next visit.
+  it('starts on the app from its landing page and on All Apps from an editor, keeping neither', async () => {
+    const index = createFakeIndex({
+      items: [makeItem(1), makeItem(2, { app: 'livediagram', kind: 'canvas', title: 'Flow' })],
+    });
+    const stored = { ...localStorage };
+    window.history.replaceState(null, '', '/explorer/home?apps=livediagram&from=livediagram');
+    const landing = renderExplorer(index, { kind: 'all' });
+    await waitFor(() => expect(rows()).toHaveLength(1));
+    expect(await screen.findByRole('link', { name: 'Flow' })).toBeTruthy();
+    expect(screen.getByRole('button', { name: /^Which apps: livediagram/ })).toBeTruthy();
+    // Only where it starts: All Apps is a tick away, and the address drops the app.
+    await openWhichApps();
+    fireEvent.click(appBox(/^All Apps/));
+    await waitFor(() => expect(rows()).toHaveLength(2));
+    expect(window.location.search).toBe('?from=livediagram');
+    landing.unmount();
+
+    // From an editor (its Open Explorer, logo or account menu): `?from=` names the app but filters nothing.
+    window.history.replaceState(null, '', '/explorer?from=livediagram');
+    renderExplorer(index, { kind: 'all' });
+    await waitFor(() => expect(rows()).toHaveLength(2));
+    expect(screen.getByRole('button', { name: 'Which apps: All Apps' })).toBeTruthy();
+    // Nothing of the landing page's start was saved in this browser.
+    expect({ ...localStorage }).toEqual(stored);
+    window.history.replaceState(null, '', '/');
+  });
+
   it('shows several apps at once, asking the index for just those', async () => {
     const index = createFakeIndex({
       items: [

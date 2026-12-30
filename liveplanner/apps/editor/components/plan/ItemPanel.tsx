@@ -47,7 +47,7 @@ import {
   isTrashed,
 } from '@liveplanner/items';
 import { Chip } from '@liveplanner/ui';
-import { HeaderCloseWell } from '@liveworkspace/ui';
+import { HeaderCloseWell, HeaderMaximiseButton } from '@liveworkspace/ui';
 import { Dialog } from '@liveworkspace/workbench/components/dialogs/Dialog';
 import { useIsMobileViewport } from '@liveworkspace/workbench/hooks/ui/useIsMobileViewport';
 import { DebouncedText } from './item-field-editors';
@@ -89,6 +89,7 @@ import {
   namedLinkedTab,
   panelTabs,
 } from './ItemPanelTabs';
+import { tabFieldsWithInserted } from './tab-fields-with-inserted';
 import { track } from '@/lib/telemetry';
 import { CardActivityTab } from './threads/CardActivity';
 import { CardThreads } from './threads/CardThreads';
@@ -524,13 +525,24 @@ function ItemPanelContent({
         </Tooltip>
       ) : null}
       {pill ? null : menu}
-      {onMaximise && !mobile ? (
+      {/* A desktop's Maximise Card: inside the pill, just before the close (close-button.md "Maximise, inside the
+          pill"); loose only where the panel has no pill of its own. */}
+      {onMaximise && !mobile && !pill ? (
         <ItemMaximiseButton maximised={maximised} onToggle={onMaximise} />
       ) : null}
       {pill ? (
         <HeaderCloseWell
           help={<HelpArticleLink article="planCards" variant="header" />}
           menu={menu}
+          maximise={
+            onMaximise && !mobile ? (
+              <HeaderMaximiseButton
+                label={maximised ? 'Minimise Card' : 'Maximise Card'}
+                maximised={maximised}
+                onClick={() => onMaximise(!maximised)}
+              />
+            ) : undefined
+          }
           onClose={onClose}
         />
       ) : null}
@@ -780,17 +792,3 @@ function ItemPanelContent({
 }
 
 const TITLE_SIZE = { md: 'text-[20px]', lg: 'text-[22px]', xl: 'text-[26px]' } as const;
-
-// A tab's fields with sections (Blocked By, Linked as) placed before its first Comments field (or last when it has
-// none).
-function tabFieldsWithInserted(
-  type: ItemTypeDef,
-  fields: readonly string[],
-  mainField: (f: string) => ReactNode,
-  sections: readonly ReactNode[],
-): ReactNode[] {
-  const comments = new Set(commentsFieldsOf(type));
-  const at = fields.findIndex((f) => comments.has(f));
-  const cut = at < 0 ? fields.length : at;
-  return [...fields.slice(0, cut).map(mainField), ...sections, ...fields.slice(cut).map(mainField)];
-}
