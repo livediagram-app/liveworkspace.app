@@ -1,0 +1,158 @@
+{
+  "kind": "diagram",
+  "app": "livediagram",
+  "guide": "Tools to find, view, create, add tabs to, edit, share, rename, archive and unarchive, delete (to the Trash) and restore the user's livediagram documents, export a tab (SVG, PNG, Mermaid), list and revert the changes agents made, and import Mermaid, Excalidraw or draw.io. An archived document is its owner's alone: it can't be read or changed until unarchive_diagram moves it out, and find_diagrams lists archived documents only with archived true.\nThe calling model produces the diagram elements AND decides their layout; this\nserver validates, persists, and renders them, and only auto-arranges the graph\nwhen you ask it to (or leave nodes unplaced). Each tool's element argument carries the element format in\nbrief; every field and value of it is in the schema resource livediagram://schema/elements. The \"graph\" argument (nodes + edges by id, or the same as Mermaid text in\n\"mermaid\") builds any node/edge diagram (flowchart, process, architecture, org chart, state machine, swimlanes, a\ncycle, a mind map) in the template look with no coordinates: template-sized boxes, elbow lines, a decision's side\nexit level beside it, loops and skipped ranks routed round the boxes, flowchart steps toned by their \"shape\" (a\nstadium starts or ends, a diamond decides; a node's \"role\" is a person's job title, for an org chart), node tones and\nicons, and a title, subtitle and shape key when given. Its styles: flow (layered), tree (hierarchy),\nmindmap, lanes (each group a swimlane), cycle (a ring) and c4 (a level of the C4 model). A node's label is its heading (up to 40 characters,\nlonger ones shortened with the full text kept in the node's note). Raw \"elements\" are for content a graph cannot\nexpress (charts, tables, stickies, free placement). Either way:\nuse a unique \"id\" per element, make nodes \"shape\" elements (a labelled box) NOT\n\"text\" (text is only for titles/captions), prefer pinned arrows (node -> node),\nand the theme owns colours (a sticky keeps its own). Stickies, tables, code blocks,\nentities, lanes and charts carry content fields, documented on each tool's\nelement argument. For a standard artefact that is not a node/edge graph (swot, roadmap,\ngantt, retrospective, ...) list_diagram_templates has hand-tuned scaffolds: pass its kind as\n\"template\" on create_diagram / add_diagram_tab, then fill in real labels with\nupdate_diagram. search_diagram_icons finds icon ids for \"iconId\" and a graph node's \"icon\".\nThe look (theme, finish, font) is chosen to fit the content: \"style\" names a whole look by kind of diagram\n(architecture, uml, data-model, business, process, product, teaching, mind-map, workshop, draft, playful, nature); left out, the server picks one from the diagram\n(system, data and business diagrams Professional, workshops and brainstorms Marker or Sketch) and says which; anything\nnamed wins, and style_diagram changes it later. livediagram://guide/styles says when to use each theme, finish, font\nand look. A crossing warning on a write names the call that fixes it; \"tidy\" untangles a graph. Improving or tidying\nan existing tab is a targeted update_diagram edit (\"ops\" or \"edits\"), which keeps every element's icon and styling; a\n\"replace\" rebuilds the whole tab.",
+  "tools": [
+    {
+      "name": "list_diagram_images",
+      "does": "List the pictures in the user’s image gallery (what they uploaded to livediagram, such as screenshots), newest first: id, name, width, height, size and when.",
+      "readOnly": true
+    },
+    {
+      "name": "upload_diagram_image",
+      "does": "Add a picture to the user’s image gallery (the one list_diagram_images lists, shared by every app they use), so an image element can show it.",
+      "readOnly": false
+    },
+    {
+      "name": "delete_diagram_image",
+      "does": "Remove pictures from the user’s own image gallery, by id from list_diagram_images (1 to 20 a call).",
+      "readOnly": false
+    },
+    {
+      "name": "find_diagrams",
+      "does": "Search the user’s documents by name — their personal library AND the shared libraries of every team they belong to.",
+      "readOnly": true
+    },
+    {
+      "name": "read_diagram",
+      "does": "Read one tab as text: by default its outline, one line per element with its ref, label and arrows, about a tenth of the element JSON.",
+      "readOnly": true
+    },
+    {
+      "name": "list_diagram_templates",
+      "does": "Browse the template library — the same hand-tuned scaffolds the editor’s Quick Start offers (flowchart, SWOT, gantt, retrospective, ...).",
+      "readOnly": true
+    },
+    {
+      "name": "search_diagram_icons",
+      "does": "Find icons by what they show, best match first: the line-art set, the Technology set (cloud and database marks such as aws-lambda, postgresql, kafka) and the Brands set (SaaS tool marks such as brand…",
+      "readOnly": true
+    },
+    {
+      "name": "create_diagram",
+      "does": "Create a new document: a diagram (flowchart, architecture, org chart, mind map, sequence, ER), a whiteboard or a workshop.",
+      "readOnly": false
+    },
+    {
+      "name": "add_diagram_tab",
+      "does": "Add a NEW tab (its own canvas) to an existing document — e.g.",
+      "readOnly": false
+    },
+    {
+      "name": "update_diagram",
+      "does": "Edit an existing tab.",
+      "readOnly": false
+    },
+    {
+      "name": "style_diagram",
+      "does": "Change a tab’s theme, finish or font (or all three with \"style\", a whole look by kind of diagram), or every tab’s without tabId, as the editor’s Tab Style does: a theme recolours what is on the old t…",
+      "readOnly": false
+    },
+    {
+      "name": "share_diagram",
+      "does": "Create a shareable link to a document so anyone with the URL can open it, with no sign-in unless requireSignIn (accounts only) or domains (accounts at those email domains) asks for one, a rule over e…",
+      "readOnly": false
+    },
+    {
+      "name": "rename_diagram",
+      "does": "Rename a document, or (with tabId) one of its tabs.",
+      "readOnly": false
+    },
+    {
+      "name": "change_diagram_tabs",
+      "does": "Put a document's tabs in tab folders (named groups on its tab bar), as the editor's Organise in Tab Folder does: move a tab into a folder (an existing name joins it, a new name starts one) or out of …",
+      "readOnly": false
+    },
+    {
+      "name": "delete_diagram",
+      "does": "Delete a document by moving it to the Trash, where it can be restored for 7 days on Free, 30 on Pro (with restore_diagram, or from the Explorer's Trash) before it is purged.",
+      "readOnly": false
+    },
+    {
+      "name": "list_diagram_trash",
+      "does": "List the documents in the user’s Trash (their own and every team they belong to), each restorable with restore_diagram until it is purged: 7 days on Free, 30 on Pro.",
+      "readOnly": true
+    },
+    {
+      "name": "archive_diagram",
+      "does": "Move a document the user owns to their Archived.",
+      "readOnly": false
+    },
+    {
+      "name": "unarchive_diagram",
+      "does": "Move an archived document back: to the top of the user's personal library, or into the folder or team named.",
+      "readOnly": false
+    },
+    {
+      "name": "restore_diagram",
+      "does": "Bring a deleted document back from the Trash, to the folder it was in (or the root of its space if that folder is gone), with its tabs and share links.",
+      "readOnly": false
+    },
+    {
+      "name": "export_diagram",
+      "does": "Export one tab as an SVG file’s text, a PNG picture or Mermaid text, drawn by the same renderer as the editor’s Export: for putting a diagram in a README, a pull request, a page or another tool.",
+      "readOnly": true
+    },
+    {
+      "name": "list_diagram_changes",
+      "does": "List the recent changes agents and scripts made to a document (every write through this server is one change): who, which tab, what they said it does, how many elements it added, changed and removed,…",
+      "readOnly": true
+    },
+    {
+      "name": "revert_diagram_change",
+      "does": "Undo one change (from list_diagram_changes) as a new change, shown live to everyone with the tab open.",
+      "readOnly": false
+    },
+    {
+      "name": "import_diagram",
+      "does": "Make a new document from a diagram drawn in another tool: Mermaid or PlantUML text, an Excalidraw file’s JSON or a draw.io file’s XML, read by the same importers as the editor’s Import (an Excalidraw…",
+      "readOnly": false
+    },
+    {
+      "name": "list_diagram_threads",
+      "does": "Read a document’s comment threads: open ones by default (status resolved or all for the rest), on every tab or one (tabId).",
+      "readOnly": true
+    },
+    {
+      "name": "change_diagram_threads",
+      "does": "Work a document’s comment threads, in order, each named by its element’s ref: start {ref, text} (comment on an element), reply {ref, text}, resolve {ref}, reopen {ref}, and edit {ref, comment, text} …",
+      "readOnly": false
+    },
+    {
+      "name": "list_diagram_rules",
+      "does": "Read a document’s Automations rules, in order: each one’s id, name, on or off, paused (and why), what it needs (needsAttention), its trigger, its sentence (\"When Comment Added then Send Email to the …",
+      "readOnly": true
+    },
+    {
+      "name": "change_diagram_rules",
+      "does": "Work a document’s Automations rules, in order: add {rule} (a whole body), set {rule, name?, trigger?, conditions?, steps?, chain?, timeZone?} (each part given replaces the saved one), on {rule}, off …",
+      "readOnly": false
+    },
+    {
+      "name": "view_diagram_tab",
+      "does": "The interactive view’s own call: a tab drawn as SVG with its elements’ boxes and the document’s tabs, for hosts that show the view.",
+      "readOnly": true
+    },
+    {
+      "name": "view_diagram_live",
+      "does": "The interactive view’s own call: a short-lived, view-only ticket into the document’s room, so the view draws the tab again when it changes.",
+      "readOnly": true
+    },
+    {
+      "name": "view_diagram_edit",
+      "does": "The interactive view’s own call: elements renamed or moved by the person in the view, saved as one changeset, answered with the tab drawn again.",
+      "readOnly": false
+    }
+  ],
+  "next": "list_app_tools with tools: [names] for their input schemas, then read_with_app_tool (readOnly) or change_with_app_tool."
+}
