@@ -180,7 +180,7 @@ export function useTabImport({
       offline,
       createSession: async () => {
         const { createBrowserImportImageSession } = await import('@/lib/import-images/browser');
-        return createBrowserImportImageSession({ ownerId, documentId, offline });
+        return createBrowserImportImageSession({ ownerId, itemId: documentId, offline });
       },
       onStage,
     });

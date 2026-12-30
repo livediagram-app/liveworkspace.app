@@ -14,7 +14,10 @@ import { useOwnPicture } from '@liveworkspace/workbench/lib/own-picture';
 import type { Participant } from '@/lib/identity';
 import type { PresenceClock } from './usePresenceState';
 import type { AgentPresence } from '@liveknowledge/api-schema';
-import { buildAgentFocusByElement, foldAgentPresence } from '@/lib/agent-presence-rows';
+import {
+  buildAgentFocusByElement,
+  foldAgentPresence,
+} from '@liveworkspace/workbench/lib/agent-presence-rows';
 import {
   buildParticipantsByTab,
   buildRemoteCursorRows,

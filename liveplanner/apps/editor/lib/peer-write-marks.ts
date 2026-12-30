@@ -4,7 +4,7 @@
 // write that names nobody (an import, a form).
 import type { ItemsRoomOp, SheetsRoomOp } from '@liveplanner/api-schema';
 import type { RevealKind } from '@liveworkspace/workbench/lib/changeset-reveals';
-import { agentRowName } from './agent-presence-rows';
+import { agentRowName } from '@liveworkspace/workbench/lib/agent-presence-rows';
 
 type Person = { id: string; name: string; color: string };
 type Marks = { by: Person; tabId: string; items: { id: string; kind: RevealKind }[] };

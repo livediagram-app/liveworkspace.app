@@ -5,7 +5,11 @@ import {
   DOCUMENT_FORMAT,
   DOCUMENT_FORMAT_HEADER,
 } from '@liveknowledge/api-schema';
-import { resetServerReleaseForTests, serverBuild, serverDocumentFormat } from '../server-release';
+import {
+  resetServerReleaseForTests,
+  serverBuild,
+  serverFormat,
+} from '@liveworkspace/workbench/lib/server-release';
 
 // The guest token is the only identity core.ts reads besides the session's (liveworkspace/docs/one-explorer-
 // contracts.md "Guests"); mock it so each case says whether there is one.
@@ -266,7 +270,7 @@ describe('apiFetch and the document format header', () => {
         ),
     );
     await apiFetch(`${API_BASE}/documents/d1`);
-    expect(serverDocumentFormat()).toBe(DOCUMENT_FORMAT + 1);
+    expect(serverFormat()).toBe(DOCUMENT_FORMAT + 1);
   });
 
   it('notes the live build id beside it (docs/specs/016-platform/stale-builds.md)', async () => {
@@ -285,7 +289,7 @@ describe('apiFetch and the document format header', () => {
   it('notes nothing from a response without the header', async () => {
     vi.stubGlobal('fetch', vi.fn().mockResolvedValue(new Response('{}', { status: 200 })));
     await apiFetch(`${API_BASE}/documents`);
-    expect(serverDocumentFormat()).toBeNull();
+    expect(serverFormat()).toBeNull();
   });
 });
 

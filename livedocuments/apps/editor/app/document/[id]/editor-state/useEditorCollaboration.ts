@@ -40,7 +40,7 @@ import {
   apiTakeDraftReplay,
   onTabDraft,
 } from '@/lib/api-client';
-import { agentRowName } from '@/lib/agent-presence-rows';
+import { agentRowName } from '@liveworkspace/workbench/lib/agent-presence-rows';
 
 // This editor's tab calls' draft doors, for the shared drafts hook (read when called).
 const TAB_DRAFT_DOORS: TabDraftDoors<Tab> = {

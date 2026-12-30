@@ -11,7 +11,7 @@ import { apiAnnounceRoomName, apiSaveSelf } from '@/lib/api-client';
 import { getGuestSelfId } from '@/lib/local-identity';
 import { announceRoomColour, announceRoomName } from '../room-name-sync';
 import { useDocumentList } from '@/hooks/persistence/useDocumentList';
-import { useDocumentShareState } from '@liveworkspace/workbench/hooks/persistence/useDocumentShareState';
+import { useItemShareState } from '@liveworkspace/workbench/hooks/persistence/useItemShareState';
 import { autosaveReadOnly } from '../editor-page-helpers';
 import { useSyncInPlace } from '../useSyncInPlace';
 import { useTakeOfflineInPlace } from '../useTakeOfflineInPlace';
@@ -114,8 +114,8 @@ export function useEditorPersistence({
   const { setSaveStatus, setSavedAt, documentName, setDocumentName, setImportError } = persistence;
 
   // The document's links are the index's: the badge and the presence stack read them from there.
-  useDocumentShareState({
-    documentId,
+  useItemShareState({
+    itemId: documentId,
     serverStored: realtime.documentServerStored,
     sessionShareCode,
     shareDialogOpen: dialogs.shareDialogOpen,

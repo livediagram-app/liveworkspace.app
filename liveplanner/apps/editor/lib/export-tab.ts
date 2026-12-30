@@ -97,7 +97,7 @@ export type ImageExportOpts = {
 };
 
 // Webfont embedding for downloads (docs/specs/004-interface-design/fonts.md) — the bytes travel with the file.
-import { embeddedFontFaceCss } from './export-fonts';
+import { embeddedFontFaceCss } from '@liveworkspace/workbench/lib/export-fonts';
 
 // Default backdrop pattern colour when a tab leaves it unset (matches the
 // editor's fallback).

@@ -1,7 +1,11 @@
 import type { Tab } from '@livehuddle/document';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { BUILD_ID_HEADER, DOCUMENT_FORMAT, DOCUMENT_FORMAT_HEADER } from '@livehuddle/api-schema';
-import { resetServerReleaseForTests, serverBuild, serverDocumentFormat } from '../server-release';
+import {
+  resetServerReleaseForTests,
+  serverBuild,
+  serverFormat,
+} from '@liveworkspace/workbench/lib/server-release';
 
 // readGuestToken is the only ../guest-token symbol core.ts uses; mock it so
 // the guest's Bearer is deterministic per case.
@@ -284,7 +288,7 @@ describe('apiFetch and the document format header', () => {
         ),
     );
     await apiFetch(`${API_BASE}/documents/d1`);
-    expect(serverDocumentFormat()).toBe(DOCUMENT_FORMAT + 1);
+    expect(serverFormat()).toBe(DOCUMENT_FORMAT + 1);
   });
 
   it('notes the live build id beside it (docs/specs/016-platform/stale-builds.md)', async () => {
@@ -303,6 +307,6 @@ describe('apiFetch and the document format header', () => {
   it('notes nothing from a response without the header', async () => {
     vi.stubGlobal('fetch', vi.fn().mockResolvedValue(new Response('{}', { status: 200 })));
     await apiFetch(`${API_BASE}/documents`);
-    expect(serverDocumentFormat()).toBeNull();
+    expect(serverFormat()).toBeNull();
   });
 });

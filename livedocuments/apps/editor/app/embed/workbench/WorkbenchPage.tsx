@@ -17,7 +17,7 @@ import { markFrameLayout } from '@liveworkspace/workbench/lib/responsive';
 import { addressOf } from './workbench-fragment';
 import { useWorkbenchHandshake } from './useWorkbenchHandshake';
 import { useWorkbenchRenewal } from './useWorkbenchRenewal';
-import { endReasonOfInvalidSession } from './workbench-machine';
+import { endReasonOfInvalidSession } from '@liveworkspace/workbench/lib/embed/workbench-machine';
 import { WorkbenchStatus } from './WorkbenchStatus';
 
 const loadEditor = () => import('../../document/[id]/editor-page');

@@ -66,7 +66,7 @@ export function EditorCanvasHost() {
     documentId,
     documentName,
     nameDocument,
-    renameDocumentNonce,
+    renameItemNonce,
     sessionShareCode,
     duplicateMultiSelected,
     alignSelection,
@@ -343,7 +343,7 @@ export function EditorCanvasHost() {
             currentDocumentId={documentId}
             currentShareCode={sessionShareCode}
             onRenameCurrentDocument={nameDocument}
-            renameCurrentNonce={renameDocumentNonce}
+            renameCurrentNonce={renameItemNonce}
             onNewDocument={newDocument}
             explorerMenuActions={explorerMenuActions}
             onDeselect={onDeselect}

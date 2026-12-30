@@ -106,8 +106,8 @@ export function createEditorDialogs<CanvasThemeTab extends string>({
     // monotonic counter: the canvas chrome opens the Explorer on the item's name for the first
     // (useRenameCurrentRequest), and TabBar enters edit mode for the second. A number (not a
     // boolean) so a repeated request always re-triggers.
-    const [renameDocumentNonce, setRenameDocumentNonce] = useState(0);
-    const requestRenameDocument = useCallback(() => setRenameDocumentNonce((n) => n + 1), []);
+    const [renameItemNonce, setRenameItemNonce] = useState(0);
+    const requestRenameItem = useCallback(() => setRenameItemNonce((n) => n + 1), []);
     const [renameTabNonce, setRenameTabNonce] = useState(0);
     const requestRenameTab = useCallback(() => setRenameTabNonce((n) => n + 1), []);
 
@@ -137,8 +137,8 @@ export function createEditorDialogs<CanvasThemeTab extends string>({
       collaborators,
       openCollaborators,
       closeCollaborators,
-      renameDocumentNonce,
-      requestRenameDocument,
+      renameItemNonce,
+      requestRenameItem,
       renameTabNonce,
       requestRenameTab,
     };

@@ -1,5 +1,5 @@
 import type { AlignAction } from '@liveworkspace/workbench/lib/align-actions';
-import type { SnapGuideStore } from '@/hooks/canvas/useSnapGuideState';
+import type { SnapGuideStore } from '@liveworkspace/workbench/hooks/canvas/useSnapGuideState';
 import type { RemoteSelector } from '@/lib/presence-rows';
 import type { Dispatch, SetStateAction } from 'react';
 // Prop contract for the Canvas component, split out of Canvas.tsx

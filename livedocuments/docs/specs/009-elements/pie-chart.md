@@ -230,7 +230,7 @@ groups all three (they're all in `isSelfDrawingShape` too).
   `../packages/element-model/src/chart-frame.ts` (re-exported from `apps/editor/lib/chart.ts`,
   which holds `chartAnim`); the frame, readout and legend are drawn by
   `ChartSurface`; hover wiring in `useChartHover` + `ChartReadout`.
-- CSV import (line): `parseCsvLineData` in `apps/editor/lib/csv.ts` (quoted-field
+- CSV import (line): `parseCsvLineData` in `../packages/workbench/src/lib/chart-csv.ts` (quoted-field
   aware) turns a pasted/uploaded CSV into categories + series. The separator is whichever of `,`, `;` and tab the
   header row uses most (a comma on a tie), so a spreadsheet saved where `;` separates (and `,` is the decimal point)
   or as tab-separated text imports rather than reading as one column and doing nothing. A value reads as the number a

@@ -476,7 +476,7 @@ Each step is its own PR, and both products build and pass their tests after ever
      them moved, each a subpath at its old path, with their tests: 22 modules and 14 tests, about 1,920 lines in
      `packages/`, and about 5,500 fewer in the products. To `@liveworkspace/workbench`: the editor surface, the
      share-link ops, the tab save queue, `useTabRevisions` and `useTabScope` (now `hooks/editor/`), livedesign's
-     and livedocuments' `canvas-gesture`, `tour-active` and `tour-tracks`, the Settings icons, the document share
+     and livedocuments' `canvas-gesture`, `tour-active` and `tour-tracks` (every editor's `canvas-gesture` and `tour-active` since), the Settings icons, the document share
      state, the tombstones and the workspace frame path; the editors import them from there (livehuddle keeps a
      binding for the share-link ops while its room hook is being reworked). To `@liveworkspace/model-core`:
      `animation` and `animation-sets` (livedesign and livedocuments; livediagram's sets are older and stay),
@@ -539,8 +539,7 @@ Each step is its own PR, and both products build and pass their tests after ever
      which the product re-exports. That moved 44 more files (27 modules, 17 tests; about 3,200
      lines), about 2,600 lines fewer in each editor.
    - Still in each editor: the settings catalogue and the modules on it (`settings-kit`,
-     `settings-model` differ per product; `lib/search.ts` binds the shared search since the eighth slice); `lib/canvas-gesture.ts` (liveplanner has no
-     erase gesture) and the drag, long-task and selection code on `DragState`, which is typed on each
+     `settings-model` differ per product; `lib/search.ts` binds the shared search since the eighth slice); the drag, long-task and selection code on `DragState`, which is typed on each
      product's element union; and the identical tests of modules that differ. Those are product
      differences or a change to the element model, not a missing binding.
    - Third slice: the editor code two or more editors carried in the same words, 99 modules, each at its editor
@@ -676,6 +675,24 @@ Each step is its own PR, and both products build and pass their tests after ever
      Right-to-left text over several lines is now painted a line at a time instead of with `plaintext`, so no long
      line in it is slow to type. Still per product: the label toolbars, the note editors' surfaces, and the text box's
      geometry (`lib/text-hug`).
+   - Twelfth slice, what the editors still copied without touching an element model. First, copies of modules the
+     workbench already had: the tour slot, the split's seam controls (`canFit` greys Fit Both Sides), the canvas gesture
+     store, drag geometry and gestures, the select handlers, the agent focus overlay, the image search pane and hook,
+     the palette's tool rows and drag ghost, the dialog flags, the share state (`confined` for a workbench frame) and
+     the signed guest id, each now imported or bound. Then the plumbing of all six editors, one copy each:
+     `lib/api/error-report` (`createErrorReport`), `lib/stale-html-guard`, `lib/server-release` (imported directly, its
+     names neutral: `noteServerFormat`), `lib/editor-timing` (`createEditorTiming`), `lib/offline/offline-ids`
+     (`createOfflineIds`), `lib/upload-image` (`createImageUpload`), `lib/import-images/browser`,
+     `hooks/persistence/useWorkbenchPairings`, `hooks/ui/useShortcutsEnabled`, `components/tour/ShowMe` and
+     `components/image-search/GalleryImageButton`. Then the workbench page (`lib/embed`, `hooks/embed`,
+     `components/embed/WorkbenchStatus`): its phases, handshake, renewal, port, session calls, client confinement and
+     the workspace frame's places and navigation, each a factory an editor binds to its own messages and item noun.
+     Then `lib/chart-csv`, `lib/export-fonts` (`createFontEmbedder`; livedesign adds its display faces) and
+     `lib/agent-presence-rows`, and one copy of the tests the editors repeated over shared code (the popovers and
+     panels, the roster, relative times, the phone query). What an editor's `app/globals.css` must hold for that code
+     is one check, `lib/testing/globals-css`, run over each editor's own file.
+     livehuddle keeps its floating toolbar (it steers clear of a fresh
+     duplicate) and its canvas theme context (its themes hold a floor the shared type does not).
 5. **`api-core`** out of the two `apps/api` Workers.
    - First slices, the plumbing every product's api, MCP and CLI had in its own copy, each one copy
      now with the product's own names handed in:

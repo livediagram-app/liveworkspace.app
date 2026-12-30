@@ -96,4 +96,4 @@ touched (`forgetStyleKinds`), so the next element of those kinds is the default 
 - `../packages/element-model/src/quick-swatches.test.ts` and `quick-swatch-rederive.test.ts`: the derivation and the re-read on
   a theme change; `validate.test.ts`: the slot bounds.
 - `apps/editor/lib/style-presets.test.ts`: any other colour edit drops a binding.
-- `apps/editor/components/primitives/MovablePanel.presence.test.tsx`: a panel announces its arrival and departure.
+- `../packages/workbench/src/components/primitives/MovablePanel.presence.test.tsx`: a panel announces its arrival and departure.

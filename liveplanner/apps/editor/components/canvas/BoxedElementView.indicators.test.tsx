@@ -7,7 +7,7 @@ import { BoxedElementView } from '@/components/canvas/BoxedElementView';
 import {
   ElementIndicatorStyleProvider,
   SuppressElementIndicators,
-} from '@/components/canvas/ElementIndicatorStyleContext';
+} from '@liveworkspace/workbench/components/canvas/ElementIndicatorStyleContext';
 import type { ElementIndicatorStyle } from '@/lib/element-indicator-style';
 
 // docs/specs/008-canvas/element-indicators.md, through the real element view: the indicators draw

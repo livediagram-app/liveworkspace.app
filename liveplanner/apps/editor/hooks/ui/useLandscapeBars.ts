@@ -4,6 +4,6 @@
 // "A phone held sideways"), from @liveworkspace/workbench/hooks/ui/useLandscapeBars, with this editor's tours.
 import { createLandscapeBars } from '@liveworkspace/workbench/hooks/ui/useLandscapeBars';
 import { track } from '@/lib/telemetry';
-import { useActiveTour } from '@/lib/tour-active';
+import { useActiveTour } from '@liveworkspace/workbench/lib/tour-active';
 
 export const useLandscapeBars = createLandscapeBars({ useActiveTour, track });

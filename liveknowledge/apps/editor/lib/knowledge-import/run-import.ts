@@ -125,7 +125,7 @@ export async function runImport(args: RunImportArgs): Promise<RunImportResult> {
     (session ??= import('@/lib/import-images/browser').then((m) =>
       m.createBrowserImportImageSession({
         ownerId: host.ownerId,
-        documentId,
+        itemId: documentId,
         offline: host.offline,
       }),
     ));

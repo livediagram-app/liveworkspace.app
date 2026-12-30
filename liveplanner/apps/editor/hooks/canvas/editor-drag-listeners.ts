@@ -20,8 +20,11 @@ import {
 } from './boxed-drag-resolve';
 import { measureDrawnText } from '@liveworkspace/workbench/components/label-editor/plain-text-hug-measure';
 import { debugLog } from '@liveworkspace/workbench/lib/debug-log';
-import { beginCanvasGesture } from '@/lib/canvas-gesture';
-import { dragWaitsToEngage, gestureOfDrag } from './drag-gesture';
+import { beginCanvasGesture } from '@liveworkspace/workbench/lib/canvas-gesture';
+import {
+  dragWaitsToEngage,
+  gestureOfDrag,
+} from '@liveworkspace/workbench/hooks/canvas/drag-gesture';
 import type { useSnapGuideState } from '@liveworkspace/workbench/hooks/canvas/useSnapGuideState';
 import { createDragRelease } from './editor-drag-release';
 

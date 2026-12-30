@@ -7,9 +7,9 @@ import { DOCUMENT_FORMAT } from '@livedocuments/api-schema';
 import { NewVersionPrompt as SharedNewVersionPrompt } from '@liveworkspace/workbench/components/chrome/NewVersionPrompt';
 import {
   EDITOR_BUILD_ID,
-  serverDocumentFormat,
+  serverFormat,
   subscribeServerRelease,
-} from '@/lib/server-release';
+} from '@liveworkspace/workbench/lib/server-release';
 import { useEditorChromeStore } from '@/app/document/[id]/EditorContext';
 
 export function NewVersionPrompt(props: { hasUnsavedChanges: () => boolean; reload?: () => void }) {
@@ -17,7 +17,7 @@ export function NewVersionPrompt(props: { hasUnsavedChanges: () => boolean; relo
     <SharedNewVersionPrompt
       product="livedocuments"
       editorFormat={DOCUMENT_FORMAT}
-      serverFormat={serverDocumentFormat}
+      serverFormat={serverFormat}
       subscribe={subscribeServerRelease}
       buildMetaName="livedocuments-build"
       editorBuildId={EDITOR_BUILD_ID}

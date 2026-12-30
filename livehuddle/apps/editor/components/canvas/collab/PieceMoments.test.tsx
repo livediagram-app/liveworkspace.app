@@ -9,7 +9,7 @@ import {
   resetPieceMoments,
   type MomentKind,
 } from '@/lib/piece-moments';
-import { CanvasSurfaceProvider } from '@/components/canvas/CanvasSurfaceContext';
+import { CanvasSurfaceProvider } from '@liveworkspace/workbench/components/canvas/CanvasSurfaceContext';
 import { PieceArt } from '@/components/canvas/PieceArt';
 import { FurnitureView } from './FurnitureView';
 import { DARK_FLARE, PieceMoment } from './PieceMoments';

@@ -39,7 +39,7 @@ vi.mock('@liveworkspace/workbench/lib/motion-preference', () => ({
 }));
 
 import { track } from '@/lib/telemetry';
-import { CanvasSurfaceProvider } from '@/components/canvas/CanvasSurfaceContext';
+import { CanvasSurfaceProvider } from '@liveworkspace/workbench/components/canvas/CanvasSurfaceContext';
 import { avatarClickIntent } from '@/lib/avatar-click-intent';
 import { isPieceControlPress } from '@/lib/piece-control';
 import { resetBell } from '@/lib/office/reception-bell';

@@ -5,7 +5,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { createShape, type BoxedElement } from '@liveplanner/project';
 import { BoxedElementView } from '@/components/canvas/BoxedElementView';
 import { clearingInset } from '@liveworkspace/workbench/components/canvas/InsetContent';
-import { ElementIndicatorStyleProvider } from '@/components/canvas/ElementIndicatorStyleContext';
+import { ElementIndicatorStyleProvider } from '@liveworkspace/workbench/components/canvas/ElementIndicatorStyleContext';
 import type { ElementIndicatorStyle } from '@/lib/element-indicator-style';
 
 // docs/specs/008-canvas/canvas-and-palette.md "Shape primitives", through the real element view: a

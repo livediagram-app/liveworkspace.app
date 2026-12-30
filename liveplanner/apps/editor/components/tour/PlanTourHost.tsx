@@ -12,7 +12,7 @@ import {
   type BoardSheetTrack,
 } from '@/lib/plan-tour';
 import { track } from '@/lib/telemetry';
-import { setActiveTour, useActiveTour } from '@/lib/tour-active';
+import { setActiveTour, useActiveTour } from '@liveworkspace/workbench/lib/tour-active';
 import { rebaseUserPreferences } from '@/lib/user-preferences';
 import { boardRoot, visiblePlanWork } from './plan-tour-steps';
 import { PracticeSheetDialog } from './PracticeSheetDialog';

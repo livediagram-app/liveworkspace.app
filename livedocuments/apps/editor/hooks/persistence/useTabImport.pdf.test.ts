@@ -76,7 +76,7 @@ describe('importFileIntoActiveTab, PDF', () => {
     await deps.createSession();
     expect(createSession).toHaveBeenCalledWith({
       ownerId: 'owner',
-      documentId: 'doc',
+      itemId: 'doc',
       offline: false,
     });
     expect(commitTabs).toHaveBeenCalledOnce();

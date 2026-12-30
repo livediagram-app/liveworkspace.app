@@ -26,7 +26,7 @@ import { useIsLandscapePhone } from '@liveworkspace/workbench/hooks/ui/useIsMobi
 import { Canvas } from '@/components/canvas/Canvas';
 import { useEditorContext } from '@/app/document/[id]/EditorContext';
 import { useTimerPieceControls } from '@/lib/timer-piece-controls';
-import { CanvasThemeProvider } from '@/components/canvas/CanvasSurfaceContext';
+import { CanvasThemeProvider } from './CanvasThemeContext';
 import { useCanvasMenuProps, type LockedMenuState } from '@/components/canvas/useCanvasMenuProps';
 import { useCanvasWalkProps } from '@/components/canvas/useCanvasWalkProps';
 
@@ -74,7 +74,7 @@ export function EditorCanvasHost() {
     documentId,
     documentName,
     nameDocument,
-    renameDocumentNonce,
+    renameItemNonce,
     dropPaletteItem,
     duplicateMultiSelected,
     contextMenu,
@@ -316,7 +316,7 @@ export function EditorCanvasHost() {
         currentDocumentId={documentId}
         currentShareCode={sessionShareCode}
         onRenameCurrentDocument={nameDocument}
-        renameCurrentNonce={renameDocumentNonce}
+        renameCurrentNonce={renameItemNonce}
         onNewDocument={newDocument}
         explorerMenuActions={{
           // The header's Share gate: the owner, or a joined member of the document's team

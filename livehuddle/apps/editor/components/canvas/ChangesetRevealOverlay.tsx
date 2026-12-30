@@ -2,7 +2,7 @@
 
 import { elementBounds, type Element } from '@livehuddle/document';
 import { ChangesetRevealOverlay as SharedRevealOverlay } from '@liveworkspace/workbench/components/canvas/ChangesetRevealOverlay';
-import { useCanvasSurface } from './CanvasSurfaceContext';
+import { useCanvasSurface } from '@liveworkspace/workbench/components/canvas/CanvasSurfaceContext';
 
 // The marks an agent's changeset and a person's edit draw where they landed: the workbench's one overlay
 // (liveworkspace/docs/specs/011-workbench/peer-activity.md), bound to this editor's element bounds and canvas surface.

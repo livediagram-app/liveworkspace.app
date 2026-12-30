@@ -20,7 +20,7 @@ import { CURRICULUM, topicCard } from '@/lib/replay/curriculum';
 import type { ReplayMode } from '@/lib/replay/topic';
 import { WATCH_RELAUNCH_EVENT } from '@/lib/watch-relaunch';
 import { markTopicTaken, topicsOwed, topicTaken } from '@/lib/watch-topics';
-import { setActiveTour, useActiveTour } from '@/lib/tour-active';
+import { setActiveTour, useActiveTour } from '@liveworkspace/workbench/lib/tour-active';
 import { rebaseUserPreferences } from '@/lib/user-preferences';
 import { track } from '@/lib/telemetry';
 import type { ReplayEnd } from './WatchItBuiltPlayer';

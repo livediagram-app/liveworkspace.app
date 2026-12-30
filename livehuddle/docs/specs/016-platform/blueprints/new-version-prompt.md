@@ -9,7 +9,7 @@ Derived from [New version prompt](../new-version-prompt.md).
 | Document format number | `DOCUMENT_FORMAT`            | The version of the stored document shapes                                 |
 | Format header          | `DOCUMENT_FORMAT_HEADER`     | `X-Livehuddle-Format`, on every api response                              |
 | Room format message    | `{ kind: 'format'; format }` | The room's number, sent to each socket on `hello`                         |
-| Server format          | `serverDocumentFormat()`     | The highest number this page has heard from the server                    |
+| Server format          | `serverFormat()`             | The highest number this page has heard from the server                    |
 | Newer editor live      | `checkLiveEditor()`          | What a reload would load: the page's build meta against `EDITOR_BUILD_ID` |
 | Prompt                 | `NewVersionPrompt`           | The status panel offering "Reload"                                        |
 
@@ -23,7 +23,7 @@ Derived from [New version prompt](../new-version-prompt.md).
 | `apps/api/src/responses.ts`                                        | `CORS_HEADERS` exposes the header                                                                      |
 | `apps/api/src/document-room/room-message.ts`                       | Sends the room format message on `hello`                                                               |
 | `packages/api-schema/src/room-messages.ts`                         | The `format` kind on `ServerMessage` and `RoomIncoming`                                                |
-| `apps/editor/lib/server-release.ts`                                | The page's server release store (format number and build id, docs/specs/016-platform/stale-builds.md)  |
+| `../packages/workbench/src/lib/server-release.ts`                  | The page's server release store (format number and build id, docs/specs/016-platform/stale-builds.md)  |
 | `apps/editor/lib/api/core.ts`                                      | `apiFetch` notes the header                                                                            |
 | `apps/editor/lib/api/room.ts`                                      | The room client notes the message                                                                      |
 | `../packages/workbench/src/lib/reload-when-saved.ts`               | `reloadWhenSaved`: wait for a settled save, then reload, or give up                                    |
@@ -45,9 +45,9 @@ export function parseDocumentFormat(value: unknown): number | null; // a positiv
 // apps/api/src/server-release-header.ts
 export function withServerRelease(response: Response, buildId: string | null | undefined): Response;
 
-// apps/editor/lib/server-release.ts
-export function noteServerDocumentFormat(value: unknown): void; // ignores anything unparsable
-export function serverDocumentFormat(): number | null;
+// ../packages/workbench/src/lib/server-release.ts
+export function noteServerFormat(value: unknown): void; // ignores anything unparsable
+export function serverFormat(): number | null;
 export function subscribeServerRelease(listener: () => void): () => void;
 export function resetServerReleaseForTests(): void;
 
@@ -113,7 +113,7 @@ export function checkLiveEditor(opts: {
 - `withServerRelease`: returns the response itself for status 101 (a WebSocket upgrade carries
   its socket and must not be rebuilt); otherwise a response with the header set, rebuilt from
   body, status and headers when the original's headers are immutable.
-- `noteServerDocumentFormat` keeps the maximum seen and notifies listeners only when it rises.
+- `noteServerFormat` keeps the maximum seen and notifies listeners only when it rises.
 
 ## Behaviour and state
 
@@ -201,7 +201,7 @@ The number is not a secret and grants nothing; a forged value can only show a re
 | Format parsing                                                              | `packages/api-schema/src/document-format.test.ts`                       |
 | Header on responses, not on a 101; CORS exposes it                          | `apps/api/src/server-release-header.test.ts`                            |
 | Room sends its format on hello                                              | `apps/api/src/document-room.test.ts`                                    |
-| Store keeps the maximum, notifies on rise, ignores junk                     | `apps/editor/lib/server-release.test.ts`                                |
+| Store keeps the maximum, notifies on rise, ignores junk                     | `../packages/workbench/src/lib/server-release.test.ts`                  |
 | `apiFetch` and the room client note the number                              | `apps/editor/lib/api/core.test.ts`, `apps/editor/lib/api/room.test.ts`  |
 | Reload waits for a settled save, gives up after the wait                    | `../packages/workbench/src/lib/reload-when-saved.test.ts`               |
 | Build meta read, page check: same, newer, unknown, streaming stops, timeout | `../packages/workbench/src/lib/live-editor-build.test.ts`               |

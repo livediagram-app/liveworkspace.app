@@ -9,7 +9,7 @@
 import { act, cleanup, render } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { requestWatchRelaunch } from '@/lib/watch-relaunch';
-import { setActiveTour, useActiveTour } from '@/lib/tour-active';
+import { setActiveTour, useActiveTour } from '@liveworkspace/workbench/lib/tour-active';
 import { setStartPanelOpen } from '@liveworkspace/workbench/components/start/start-panel-open';
 import {
   resetTourOffersForTests,

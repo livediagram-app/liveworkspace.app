@@ -6,7 +6,7 @@ import type { LineSeries } from '@liveknowledge/document';
 import { Dialog } from '@liveworkspace/workbench/components/dialogs/Dialog';
 import { HelpArticleLink } from '@/components/primitives/HelpArticleLink';
 import { NumberDraftInput } from '@liveworkspace/workbench/components/primitives/NumberDraftInput';
-import { parseCsvLineData } from '@/lib/csv';
+import { parseCsvLineData } from '@liveworkspace/workbench/lib/chart-csv';
 import { readTextFile } from '@liveworkspace/model-core/read-text-file';
 
 // Line-chart data editor in a modal (docs/specs/009-elements/pie-chart.md). The context menu's Data category

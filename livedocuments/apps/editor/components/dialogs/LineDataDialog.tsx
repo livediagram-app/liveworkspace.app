@@ -8,7 +8,7 @@ import { HelpArticleLink } from '@/components/primitives/HelpArticleLink';
 import { useLatest } from '@liveworkspace/workbench/hooks/ui/useLatest';
 import { registerChartDataDialog } from '@liveworkspace/workbench/lib/chart-data-dialog-handle';
 import { NumberDraftInput } from '@liveworkspace/workbench/components/primitives/NumberDraftInput';
-import { parseCsvLineData } from '@/lib/csv';
+import { parseCsvLineData } from '@liveworkspace/workbench/lib/chart-csv';
 import { useActiveTour } from '@liveworkspace/workbench/lib/tour-active';
 import { readTextFile } from '@liveworkspace/model-core/read-text-file';
 

@@ -11,7 +11,7 @@ import { useRef } from 'react';
 import { Glyph, Prims, Tooltip } from '@livehuddle/ui';
 import { lucideTrash2 } from '@liveworkspace/icons/lucide';
 import { useCanvasZoom } from '@liveworkspace/workbench/components/canvas/CanvasZoomContext';
-import { useCanvasSurface } from '@/components/canvas/CanvasSurfaceContext';
+import { useCanvasSurface } from '@liveworkspace/workbench/components/canvas/CanvasSurfaceContext';
 
 // A retired element's placeholder (docs/specs/002-project-scope/not-in-livehuddle.md "Retired elements"): a stored
 // element whose kind or type livehuddle no longer has (a Collaborate element Work Tracker #423 part 4 deleted, a

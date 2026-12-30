@@ -7,7 +7,7 @@ import { planBoardFontStyle } from '@/lib/plan-font';
 import { usePlanTextScale } from './PlanTextScaleContext';
 import type { ShapeElement } from '@liveplanner/project';
 import { useCanvasSurface } from '@/components/canvas/CanvasSurfaceContext';
-import { usePressWithoutDrag } from '@/hooks/ui/usePressWithoutDrag';
+import { usePressWithoutDrag } from '@liveworkspace/workbench/hooks/ui/usePressWithoutDrag';
 import { usePlan } from './PlanContext';
 import { PlanCardFace } from './PlanCardFace';
 import { planOwnColours, planPalette } from './plan-palette';
