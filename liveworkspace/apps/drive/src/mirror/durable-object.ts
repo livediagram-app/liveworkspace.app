@@ -48,8 +48,8 @@ export class DriveMirror extends DurableObject<Env> {
     return this.mirror.connect(personId, code, redirectUri);
   }
 
-  connection(personId: string) {
-    return this.mirror.connectionSummary(personId);
+  connection(personId: string, included: boolean | null) {
+    return this.mirror.connectionSummary(personId, included);
   }
 
   confirmSwitch(personId: string) {

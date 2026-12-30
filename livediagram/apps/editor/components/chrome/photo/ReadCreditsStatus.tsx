@@ -7,12 +7,7 @@
 // else is told the credits are used and nothing more. The kit's notice decides the action.
 import { useState } from 'react';
 import { isOwnerScope, photoReadCredits } from '@liveworkspace/subscription';
-import {
-  LimitNotice,
-  ownerViewOf,
-  upgradeTier,
-  useOwnerView,
-} from '@liveworkspace/subscription-ui';
+import { LimitNotice, ownerViewOf, useOwnerView } from '@liveworkspace/subscription-ui';
 import { readRun, type ReadCreditsState } from '@/lib/reading/read-credits';
 import {
   CREDITS_USED_PLAIN,
@@ -57,9 +52,7 @@ export function ReadCreditsStatus({
           title={theirs ? creditsUsedTitle(spent.max) : undefined}
           sentence={theirs ? creditsUsedWords(now) : CREDITS_USED_PLAIN}
           offer={
-            view?.action === 'upgrade' && view.tier === 'free'
-              ? creditsOffer(upgradeTier(view))
-              : undefined
+            view?.action === 'upgrade' && view.tier === 'free' ? creditsOffer('pro') : undefined
           }
           near={false}
         />

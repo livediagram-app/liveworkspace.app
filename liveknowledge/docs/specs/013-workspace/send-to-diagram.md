@@ -43,7 +43,7 @@ the graph to the index.
 - **Limits**: 20 drafts a person an hour and 100 a knowledgebase a day (the room's counters, `diagram:` scopes); on
   built-in AI, 10 a person a UTC day wherever they ask (`~send-to-diagram:` count). With Pro on a built-in draft
   spends 1 AI credit from the owner's month (`AI_CREDIT_COSTS.knowledgeDiagram`, Work Tracker 1588) and the 10 is an
-  abuse ceiling of 1,000 ([tiers.md](../030-knowledgebase/tiers.md) "Built-in AI on AI credits"). Words over 8,000 characters are
+  abuse ceiling of 1,500 ([tiers.md](../030-knowledgebase/tiers.md) "Built-in AI on AI credits"). Words over 8,000 characters are
   refused before anything is asked.
 - **Refusals** are fixed words: no words, too many words, a limit, built-in AI not set up or unable to answer, "The AI
   couldn't find a diagram in these words", or the provider's failure kind (`modelFailureWords`).

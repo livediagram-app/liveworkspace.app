@@ -8,7 +8,6 @@
 
 export {
   MAX_TEAMS_PER_ACCOUNT,
-  MAX_MEMBERS_PER_TEAM,
   INVITE_LINK_TTL_MS,
   INVITATION_TTL_MS,
   RESEND_GAP_MS,
@@ -31,6 +30,13 @@ export {
   type Member,
   listMembers,
 } from './teams/reads.ts';
+export { myWorkOf, myWorkRefusal, shareMyWork, type MyWork } from './teams/my-work.ts';
+export {
+  memberLimitRefusal,
+  newSpaceLimitOf,
+  spaceLimitOf,
+  type SpaceLimit,
+} from './teams/space-limit.ts';
 export { createTeam, updateTeam, deleteTeam } from './teams/manage.ts';
 export {
   inviteMember,

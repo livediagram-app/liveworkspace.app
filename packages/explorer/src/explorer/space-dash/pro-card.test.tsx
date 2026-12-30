@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 // Upgrade to Pro on a Free space's Dashboard (liveworkspace/docs/specs/004-index/one-explorer.md "A space's Dashboard",
-// Work Tracker 1757): My Work on Free offers Upgrade to Pro, a Free team's admin Upgrade Team (or its organisation's
+// Work Tracker 1757): My Work on Free offers Upgrade to Pro, a Free team's admin the same (or its organisation's
 // Teams tab, when the organisation already pays), its member Ask an Admin; nothing on a paid space, with Pro off or
 // while the plan loads.
 import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
@@ -8,11 +8,10 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { OrganisationBilling } from '@liveworkspace/subscription';
 import {
   GARDEN,
-  ME,
   meResponse,
   serviceFetch,
   setProForTests,
-  summary,
+  personal,
   team,
   type Service,
 } from '@liveworkspace/subscription-ui/testing';
@@ -100,14 +99,14 @@ const card = () => document.querySelector<HTMLElement>('[data-space-dash-pro]');
 const dashDrawn = () =>
   waitFor(() => expect(document.querySelector('[data-space-widget="changed"]')).toBeTruthy());
 
-function billing(tier: 'free' | 'team'): OrganisationBilling {
+function billing(tier: 'free' | 'pro'): OrganisationBilling {
   return {
     owner: `o:${ORG}`,
     organisationId: ORG,
     name: 'Northwind',
     allTeams: false,
     tier,
-    state: tier === 'team' ? 'active' : null,
+    state: tier === 'pro' ? 'active' : null,
     currency: 'GBP',
     unitAmount: 6,
     seats: 3,
@@ -123,10 +122,14 @@ describe('The Dashboard’s Upgrade to Pro', () => {
     const section = await screen.findByRole('region', { name: 'Upgrade to Pro' });
     expect(section.getAttribute('data-space-dash-pro')).toBe('me');
     expect(within(section).getByText('You’re on the Free Plan')).toBeTruthy();
-    expect(within(section).getByText('Pro raises your limits in every app.')).toBeTruthy();
+    expect(
+      within(section).getByText(
+        'Pro makes room for more people and raises the space’s limits in every app.',
+      ),
+    ).toBeTruthy();
     // The four biggest steps up, figures from the tiers' own table.
     expect(section.querySelector('[data-space-dash-pro-gain="storage"]')?.textContent).toContain(
-      '25 GB of Storage',
+      '5 GB of Storage Each',
     );
     expect(section.querySelector('[data-space-dash-pro-gain="history"]')?.textContent).toContain(
       'Unlimited Version History',
@@ -135,21 +138,23 @@ describe('The Dashboard’s Upgrade to Pro', () => {
     expect(await screen.findByRole('dialog')).toBeTruthy();
   });
 
-  it('offers a Free team’s admin Upgrade Team, in Pro for Teams’ figures', async () => {
+  it('offers a Free space’s admin the same, in the same figures', async () => {
     open(
       GARDEN_DASH,
       { me: meResponse({ teams: [team(GARDEN, 'Garden', 'admin')] }) },
       teamsHost('admin'),
     );
-    const section = await screen.findByRole('region', { name: 'Upgrade to Pro for Teams' });
+    const section = await screen.findByRole('region', { name: 'Upgrade to Pro' });
     expect(section.getAttribute('data-space-dash-pro')).toBe('admin');
     expect(
-      within(section).getByText('Pro for Teams raises the team’s limits in every app.'),
+      within(section).getByText(
+        'Pro makes room for more people and raises the space’s limits in every app.',
+      ),
     ).toBeTruthy();
     expect(section.querySelector('[data-space-dash-pro-gain="storage"]')?.textContent).toContain(
-      '25 GB of Storage Each',
+      '5 GB of Storage Each',
     );
-    fireEvent.click(within(section).getByRole('button', { name: 'Upgrade Team' }));
+    fireEvent.click(within(section).getByRole('button', { name: 'Upgrade to Pro' }));
     expect(await screen.findByRole('dialog')).toBeTruthy();
   });
 
@@ -160,7 +165,7 @@ describe('The Dashboard’s Upgrade to Pro', () => {
       teamsHost('member'),
     );
     await screen.findAllByRole('region');
-    expect(screen.queryByRole('region', { name: 'Upgrade to Pro for Teams' })).toBeNull();
+    expect(screen.queryByRole('region', { name: 'Upgrade to Pro' })).toBeNull();
   });
 
   it('sends an admin who runs a paying organisation to its Billing, to include the team', async () => {
@@ -168,16 +173,14 @@ describe('The Dashboard’s Upgrade to Pro', () => {
       GARDEN_DASH,
       {
         me: meResponse({ teams: [team(GARDEN, 'Garden', 'admin')] }),
-        organisations: { [ORG]: billing('team') },
+        organisations: { [ORG]: billing('pro') },
       },
       teamsHost('admin', 'admin'),
     );
-    const section = await screen.findByRole('region', { name: 'Upgrade to Pro for Teams' });
+    const section = await screen.findByRole('region', { name: 'Upgrade to Pro' });
     expect(section.getAttribute('data-space-dash-pro')).toBe('organisation');
     expect(
-      within(section).getByText(
-        'Northwind pays for Pro for Teams. Include this team from its Teams tab.',
-      ),
+      within(section).getByText('Northwind pays for Pro. Include this space from its Teams tab.'),
     ).toBeTruthy();
     fireEvent.click(within(section).getByRole('link', { name: 'Open Teams' }));
     expect(onNavigate).toHaveBeenLastCalledWith(
@@ -186,7 +189,7 @@ describe('The Dashboard’s Upgrade to Pro', () => {
     );
   });
 
-  it('keeps Upgrade Team for an organisation admin whose organisation doesn’t pay, or whose billing can’t be read', async () => {
+  it('keeps Upgrade to Pro for an organisation admin whose organisation doesn’t pay, or whose billing can’t be read', async () => {
     open(
       GARDEN_DASH,
       {
@@ -195,26 +198,26 @@ describe('The Dashboard’s Upgrade to Pro', () => {
       },
       teamsHost('admin', 'admin'),
     );
-    const section = await screen.findByRole('region', { name: 'Upgrade to Pro for Teams' });
-    expect(within(section).getByRole('button', { name: 'Upgrade Team' })).toBeTruthy();
+    const section = await screen.findByRole('region', { name: 'Upgrade to Pro' });
+    expect(within(section).getByRole('button', { name: 'Upgrade to Pro' })).toBeTruthy();
     cleanup();
     open(
       GARDEN_DASH,
       { me: meResponse({ teams: [team(GARDEN, 'Garden', 'admin')] }) },
       teamsHost('admin', 'admin'),
     );
-    const unread = await screen.findByRole('region', { name: 'Upgrade to Pro for Teams' });
+    const unread = await screen.findByRole('region', { name: 'Upgrade to Pro' });
     expect(unread.getAttribute('data-space-dash-pro')).toBe('admin');
   });
 
-  it('shows nothing on Pro, on a team on Pro for Teams or paid by its organisation', async () => {
-    open(MY_WORK, { me: meResponse({ personal: summary(ME, 'pro') }) });
+  it('shows nothing on Pro, on a space on Pro or paid by its organisation', async () => {
+    open(MY_WORK, { me: meResponse({ personal: personal('pro') }) });
     await dashDrawn();
     expect(card()).toBeNull();
     cleanup();
     open(
       GARDEN_DASH,
-      { me: meResponse({ teams: [team(GARDEN, 'Garden', 'admin', 'team')] }) },
+      { me: meResponse({ teams: [team(GARDEN, 'Garden', 'admin', 'pro')] }) },
       teamsHost('admin'),
     );
     await dashDrawn();
@@ -222,7 +225,7 @@ describe('The Dashboard’s Upgrade to Pro', () => {
     cleanup();
     open(
       GARDEN_DASH,
-      { me: meResponse({ teams: [team(GARDEN, 'Garden', 'member', 'team', { paidBy: ORG })] }) },
+      { me: meResponse({ teams: [team(GARDEN, 'Garden', 'member', 'pro', { paidBy: ORG })] }) },
       teamsHost('member'),
     );
     await dashDrawn();
@@ -260,12 +263,11 @@ describe('pro-offer', () => {
   });
 
   it('names the four biggest steps up from the tiers’ table', () => {
-    expect(dashProFeatures('pro').map((f) => f.title)).toEqual([
+    expect(dashProFeatures().map((f) => f.title)).toEqual([
       'Unlimited Version History',
-      '10× the AI',
-      '25 GB of Storage',
+      '6× the AI',
+      '5 GB of Storage Each',
       'Publish to the Web',
     ]);
-    expect(dashProFeatures('team')[2]?.title).toBe('25 GB of Storage Each');
   });
 });

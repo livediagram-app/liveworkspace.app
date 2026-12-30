@@ -8,7 +8,12 @@
 // read each finds which of them are flagged and each is signalled once. Without the DRIVE binding nothing is read or
 // sent, so a deployment with no one connected pays nothing.
 
-import { subscriptionClientOf, teamScope } from '@liveworkspace/subscription';
+import {
+  personScope,
+  subscriptionClientOf,
+  teamScope,
+  type OwnerScope,
+} from '@liveworkspace/subscription';
 import {
   accountsAdminTeams,
   accountsPeopleNames,
@@ -130,11 +135,13 @@ export async function sendDriveSignals(
   }
 }
 
-// /app/people/:id/drive with the service's key: PUT sets the flag, DELETE clears it, GET reads it.
+// /app/people/:id/drive with the service's key: PUT sets the flag, DELETE clears it, GET reads it with
+// whether My Work's tier has Google Drive sync (`included`, drive.md "Pro"), null when that can't be learnt.
 export async function handleDriveFlag(
   request: Request,
   env: Env,
   personId: string,
+  included: DriveIncluded = personDriveIncluded(env),
 ): Promise<Response> {
   if (!(await isDriveCaller(request, env))) return unauthorized();
   if (!isId(personId) || personId.includes(':')) return badRequest();
@@ -154,32 +161,39 @@ export async function handleDriveFlag(
     return noContent();
   }
   if (request.method === 'GET') {
-    const row = await db
-      .prepare('SELECT 1 AS found FROM drive_people WHERE person_id = ?')
-      .bind(personId)
-      .first<{ found: number }>();
-    return json({ mirrored: row !== null });
+    const [row, has] = await Promise.all([
+      db
+        .prepare('SELECT 1 AS found FROM drive_people WHERE person_id = ?')
+        .bind(personId)
+        .first<{ found: number }>(),
+      included(personId),
+    ]);
+    return json({ mirrored: row !== null, included: has });
   }
   return notFound();
 }
 
-/** Whether a team's tier has its Google Drive mirror (drive.md "Pro for Teams", Work Tracker 1973): `true` with Pro off,
- *  the team's `teamDriveSync` (Pro for Teams, its own or its organisation's) with it on, and null while the
- *  subscription service can't say and nothing of the team's is remembered: an outage never reads as Free here, so it
- *  never pauses a mirror. On the client's minute cache, so a pass or a card read asks the service at most once a
- *  minute a team. */
-export type TeamDriveIncluded = (teamId: string) => Promise<boolean | null>;
+/** Whether a space's tier has Google Drive sync (drive.md "Pro"), by account id or team id: `true` with Pro off, the
+ *  space's `driveSync` (its own or its organisation's) with it on, and null while the subscription service can't say
+ *  and nothing of the space's is remembered: an outage never reads as Free here, so it never pauses a mirror. On the
+ *  client's minute cache, so a pass or a card read asks the service at most once a minute a space. */
+export type DriveIncluded = (id: string) => Promise<boolean | null>;
 
-export function teamDriveIncluded(env: Env): TeamDriveIncluded {
-  return async (teamId) => {
+function driveIncluded(env: Env, scopeOf: (id: string) => OwnerScope): DriveIncluded {
+  return async (id) => {
     const client = subscriptionClientOf(env, 'liveworkspace.app');
-    if (!client.enabled) return true;
-    const entitlement = await client.confirmedEntitlement(teamScope(teamId));
+    const entitlement = await client.confirmedEntitlement(scopeOf(id));
     if (entitlement === null) return true;
     if (entitlement === 'unknown') return null;
-    return entitlement.limits.teamDriveSync;
+    return entitlement.limits.driveSync;
   };
 }
+
+/** A person's My Work. */
+export const personDriveIncluded = (env: Env): DriveIncluded => driveIncluded(env, personScope);
+
+/** Any other space. */
+export const teamDriveIncluded = (env: Env): DriveIncluded => driveIncluded(env, teamScope);
 
 // The most a team's Drive folder name may be (drive.md "The folder").
 export const DRIVE_FOLDER_NAME_MAX = 100;
@@ -192,7 +206,7 @@ const readFolderName = (value: unknown): string | null => {
 
 /** /app/teams/:id/drive with the service's key (drive.md "A team's mirror", "The index's side"): `GET ?person=`
  *  answers whether the team is mirrored, whether that person runs it now (accounts' answer, null when it can't say)
- *  and whether the team's tier has the mirror (`included`, Pro for Teams), with `&name=1` their name now too (null
+ *  and whether the team's tier has the mirror (`included`), with `&name=1` their name now too (null
  *  when accounts doesn't know it); `PUT`, `PATCH` and `DELETE` set the flag, note a renamed folder, or clear it, each
  *  with its audit row in one batch. */
 export async function handleTeamDriveFlag(
@@ -201,7 +215,7 @@ export async function handleTeamDriveFlag(
   teamId: string,
   adminTeams: AdminTeams = accountsAdminTeams(env),
   peopleNames: PeopleNames = accountsPeopleNames(env),
-  included: TeamDriveIncluded = teamDriveIncluded(env),
+  included: DriveIncluded = teamDriveIncluded(env),
 ): Promise<Response> {
   if (!(await isDriveCaller(request, env))) return unauthorized();
   if (!isId(teamId) || teamId.includes(':')) return badRequest();

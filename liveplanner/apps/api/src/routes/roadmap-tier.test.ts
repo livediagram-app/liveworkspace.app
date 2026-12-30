@@ -132,8 +132,8 @@ describe('the owner’s roadmaps', () => {
     expect((await list()).usage).toEqual({ used: 1, limit: null });
   });
 
-  it('allows as many as you like on Pro, and on Pro for Teams', async () => {
-    await world({ [ME]: 'pro', 't:team_1': 'team' });
+  it('allows as many as you like on Pro, and in a Pro space', async () => {
+    await world({ [ME]: 'pro', 't:team_1': 'pro' });
     expect((await publish('b1')).status).toBe(201);
     expect((await publish('b2')).status).toBe(201);
     expect((await list()).usage).toEqual({ used: 2, limit: null });
@@ -166,7 +166,7 @@ describe('the owner’s roadmaps', () => {
         method: 'PUT',
         headers: {
           'Content-Type': 'application/json',
-          'X-Tier': 'team',
+          'X-Tier': 'pro',
           'X-Owner-Scope': 'p:user_ada',
         },
         body: JSON.stringify(settingsOf()),

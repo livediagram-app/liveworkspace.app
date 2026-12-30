@@ -89,7 +89,7 @@ export function ProArt({ phone }: { me: ArtState; phone: boolean }) {
             </span>
           </At>
         </div>
-        {proHighlights('pro').map((f) => {
+        {proHighlights().map((f) => {
           const place = PLACES[f.key];
           return (
             <Orbiter

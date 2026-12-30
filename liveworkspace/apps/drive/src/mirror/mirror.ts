@@ -20,6 +20,7 @@ import {
   localFolderForParent,
   rowKey,
   stripDriveName,
+  type DriveConnectedState,
   type DriveConnectionAnswer,
   type DriveErrorCode,
   type DriveMarksAnswer,
@@ -42,6 +43,7 @@ import {
 } from './team';
 import { meteredDoors, meteredFetch, SubrequestMeter } from './meter';
 import { nextPassAt, runPass } from './pass';
+import { personAnswer, planRefusal } from './plan';
 import { PassState } from './pass-state';
 import { DRIVE_PICTURE_RECHECKS_MAX, drivePicturePagesPerPass, pictureIndex } from './picture';
 import { NeedsReconnect, NotConnected, TokenSource } from './tokens';
@@ -175,7 +177,7 @@ export class Mirror {
     );
   }
 
-  /** What a team's admins read, with the team's tier now (`included`, Pro for Teams; null when unknown). */
+  /** What a team's admins read, with the team's tier now (`included`; null when unknown). */
   teamSummary(key: string, viewerId: string, included: boolean | null): DriveTeamConnectionAnswer {
     if (!this.connection(key)) return { connected: false, included: included ?? true };
     return teamAnswer(this.deps.store, this.runtime(key), viewerId, included);
@@ -194,9 +196,10 @@ export class Mirror {
     return disconnectTeam(this.runtime(key), actorId);
   }
 
-  connectionSummary(personId: string): DriveConnectionAnswer {
-    if (!this.connection(personId)) return { connected: false };
-    return connectionAnswer(this.deps.store, this.deps.environment, this.deps.now());
+  /** What Cloud Sync reads, with My Work's tier now (`included`; null when unknown). */
+  connectionSummary(personId: string, included: boolean | null): DriveConnectionAnswer {
+    if (!this.connection(personId)) return { connected: false, included: included ?? true };
+    return personAnswer(this.deps.store, this.deps.environment, this.deps.now(), included);
   }
 
   async confirmSwitch(personId: string): Promise<boolean> {
@@ -232,7 +235,7 @@ export class Mirror {
   }
 
   /** Cloud Sync opened: a pass now, writing every changed item, unless one is running or finished in the last 30 s. */
-  async check(personId: string): Promise<DriveConnectionAnswer | Refusal> {
+  async check(personId: string): Promise<DriveConnectedState | { connected: false } | Refusal> {
     const connection = this.connection(personId);
     if (!connection) return { refused: 'not_connected' };
     const now = this.deps.now();
@@ -284,6 +287,9 @@ export class Mirror {
     if (!connection?.rootId) return { refused: 'not_connected' };
     const rt = this.runtime(personId);
     const { origin, newId } = this.deps;
+    // It tags a folder in Drive and moves items here, so it waits for Pro as a pass does.
+    const unpaid = await planRefusal(rt);
+    if (unpaid) return { refused: unpaid };
     try {
       const { index } = rt;
       const state = PassState.build(rt, index, connection.rootId, await index.picture());

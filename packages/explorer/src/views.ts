@@ -25,6 +25,8 @@ export type ExplorerView =
   // My Work's Usage tab (one-explorer.md "A space's tabs"): the person's own usage against their limits. A team's is
   // its team view's `tab`.
   | { kind: 'usage' }
+  // My Work's People tab (accounts.md "Sharing My Work"): who its owner has added. A team's is its team view's `tab`.
+  | { kind: 'people' }
   // The person's Archived: documents put away, out of every other list and closed until moved out.
   | { kind: 'archived' }
   // Open actions and unresolved threads, across every app.
@@ -143,6 +145,7 @@ export type ItemsView = Exclude<
       | 'brand'
       | 'offline'
       | 'usage'
+      | 'people'
       | 'dashboard'
       | 'organisation';
   }
@@ -244,6 +247,7 @@ export function viewFromLocation(
     case 'home':
     case 'invites':
     case 'usage':
+    case 'people':
     case 'dashboard':
     case 'brand':
       return { kind: section };
@@ -369,6 +373,7 @@ export const VIEW_TITLES: Record<Exclude<ExplorerViewKind, 'folder' | 'team'>, s
   dashboard: SIDEBAR_LABELS.myWork,
   // A tab of My Work's page, whose heading names the space.
   usage: SIDEBAR_LABELS.myWork,
+  people: SIDEBAR_LABELS.myWork,
   trash: SIDEBAR_LABELS.trash,
   archived: SIDEBAR_LABELS.archived,
   recent: 'Recent',

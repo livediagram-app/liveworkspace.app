@@ -16,6 +16,7 @@ import {
   type DriveReturnOutcome,
 } from '@liveworkspace/drive/client';
 import { signInRefusal } from '@liveworkspace/sites/sign-in-refusals';
+import { ProBadge } from '@liveworkspace/subscription-ui';
 import { usePageRestore } from '@liveworkspace/ui';
 import type { CloudSyncHost } from '@liveworkspace/settings-ui';
 import type { AccountSignInMethods } from '@liveworkspace/settings-ui';
@@ -96,7 +97,8 @@ export type ConnectProps = {
   here?: () => string;
 };
 
-type RowState = 'loading' | 'hidden' | 'off' | 'on' | 'busy';
+// `pro`: Google Drive on a Free My Work, which the service refuses to connect (drive.md "Pro").
+type RowState = 'loading' | 'hidden' | 'off' | 'on' | 'busy' | 'pro';
 
 function Row({
   icon,
@@ -195,11 +197,14 @@ export function ConnectStep({
     if (!drive) return;
     let live = true;
     const outcome = driveReturn;
-    void drive.client.config().then((result) => {
+    void drive.client.config().then(async (result) => {
       if (!live) return;
       if (!result.ok || !result.data.enabled) return setDriveState('hidden');
       const on = result.data.connected || outcome === 'connected';
-      setDriveState(on ? 'on' : 'off');
+      // Whether My Work's plan has it: asked only while there is something to connect.
+      const plan = on ? null : await drive.client.connection();
+      if (!live) return;
+      setDriveState(on ? 'on' : plan?.ok && !plan.data.included ? 'pro' : 'off');
       if (outcome === 'connected') announce('Google Drive connected.');
       else if (outcome === 'cancelled' || outcome === 'failed') {
         setProblem(DRIVE_RETURN_WORDS[outcome]);
@@ -373,10 +378,16 @@ export function ConnectStep({
             icon={<DriveMark size={22} />}
             title="Google Drive"
             state={driveState}
-            description="Keep a copy of all your work in your Drive. Any Google account works."
+            description={
+              driveState === 'pro'
+                ? 'Keep a copy of all your work in your Drive. Comes with Pro: connect it in Settings once you have it.'
+                : 'Keep a copy of all your work in your Drive. Any Google account works.'
+            }
             control={
               driveState === 'on' ? (
                 <StatusPill ok>Syncing</StatusPill>
+              ) : driveState === 'pro' ? (
+                <ProBadge form="outline" size="md" />
               ) : driveState === 'loading' ? (
                 <StatusPill ok={false}>Checking</StatusPill>
               ) : (

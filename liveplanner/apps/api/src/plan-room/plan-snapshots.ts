@@ -171,7 +171,7 @@ export function servePlanSnapshots(
     door: () => planSnapshotDoor(ctx.env, planId),
     handle,
     // With Pro on, what the plan's owner's tier keeps (liveworkspace/docs/specs/014-snapshots/snapshots.md "With Pro
-    // on"): Free the latest five for 7 days, Pro and Pro for Teams the latest 50. The owner is the index's grant's
+    // on"): Free the latest five for 7 days, Pro the latest 50. The owner is the index's grant's
     // (the team for a team's plan), whoever acts, and only an entitlement the service confirmed is applied
     // (snapshotRetention), so an unknown tier prunes nothing. Nothing is asked with Pro off.
     retention: () =>

@@ -222,6 +222,7 @@ const platform = [
   ]),
   pair('subscription-liveworkspace', [
     h('subscription', 'SUBSCRIPTION_KEY_LIVEWORKSPACE', true, true),
+    h('accounts', 'SUBSCRIPTION_KEY', true, false),
     h('index', 'SUBSCRIPTION_KEY', true, false),
     h('media', 'SUBSCRIPTION_KEY', true, true),
   ]),

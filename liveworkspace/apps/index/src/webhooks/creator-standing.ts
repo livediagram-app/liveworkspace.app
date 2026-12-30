@@ -10,6 +10,7 @@
 // Only an event the index has not stored yet pauses anything: accounts resends a batch until it lands, and a resend
 // must not pause a connection someone resumed since. So these statements go before the event's own insert.
 
+import { myWorkOwner } from '../my-work';
 import type { WebhookPauseReason } from '@liveworkspace/index-client';
 
 /** The parts of an account event this reads. */
@@ -34,8 +35,9 @@ function standingPause(
 }
 
 // The connections an event reaches: live ones its person added to an item of its team, while the event is new.
-const REACHED = `paused_at IS NULL AND created_by = ?2
-  AND item_id IN (SELECT id FROM items WHERE team_id = ?3)
+// `?3` is the team, or a shared My Work's owner (my-work.ts).
+const reachedIn = (where: string) => `paused_at IS NULL AND created_by = ?2
+  AND item_id IN (SELECT id FROM items WHERE ${where})
   AND NOT EXISTS (SELECT 1 FROM events WHERE id = ?4)`;
 
 /** The statements that pause what the events reach, to run before the events are stored. */
@@ -47,17 +49,19 @@ export function creatorStandingStatements(
   return events.flatMap((event) => {
     const pause = standingPause(event);
     if (!pause) return [];
-    const args = [now, pause.personId, pause.teamId, event.id] as const;
+    const owner = myWorkOwner(pause.teamId);
+    const reached = reachedIn(owner ? 'owner_id = ?3 AND team_id IS NULL' : 'team_id = ?3');
+    const args = [now, pause.personId, owner ?? pause.teamId, event.id] as const;
     return [
       // What was waiting is given up first, while the connections still read as live.
       db
         .prepare(
           `UPDATE webhook_deliveries SET state = 'failed', error = 'paused', next_at = ?1
-           WHERE state = 'pending' AND webhook_id IN (SELECT id FROM webhooks WHERE ${REACHED})`,
+           WHERE state = 'pending' AND webhook_id IN (SELECT id FROM webhooks WHERE ${reached})`,
         )
         .bind(...args),
       db
-        .prepare(`UPDATE webhooks SET paused_at = ?1, paused_reason = ?5 WHERE ${REACHED}`)
+        .prepare(`UPDATE webhooks SET paused_at = ?1, paused_reason = ?5 WHERE ${reached}`)
         .bind(...args, pause.reason),
     ];
   });

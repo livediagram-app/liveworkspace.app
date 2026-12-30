@@ -27,7 +27,7 @@ export function ProItem({ close }: { close: () => void }) {
   if (!upgrade.inPlace) {
     return (
       <a href={upgrade.pricingHref} role="menuitem" tabIndex={-1} className={ITEM}>
-        <ItemBody icon={ProIcon} label="See Pro" hint="Compare Free, Pro and Pro for Teams" />
+        <ItemBody icon={ProIcon} label="See Pro" hint="Compare Free and Pro" />
       </a>
     );
   }

@@ -26,7 +26,7 @@ import { ConfirmDialog } from '@liveworkspace/workbench/components/dialogs/Confi
 import { Dialog } from '@liveworkspace/workbench/components/dialogs/Dialog';
 import { useToast } from '@liveworkspace/workbench/hooks/ui/useToast';
 import { debugLog } from '@liveworkspace/workbench/lib/debug-log';
-import { AutomationRefusal, type AutomationTierRefusal } from './automations-client';
+import { AutomationRefusal } from './automations-client';
 import type { AutomationsTarget } from './AutomationsContext';
 import { automationsHeroArt } from './AutomationsHeroArt';
 import { ConnectionsTab } from './ConnectionsTab';
@@ -53,23 +53,12 @@ import { localZone, useMinuteClock } from './screen-clock';
 import { ScreenTabs, screenPanelId, screenTabId, type ScreenTab } from './ScreenTabs';
 import { templateStart } from './template-start';
 import { TemplatesGallery } from './TemplatesGallery';
-import {
-  GuestLimitNote,
-  PLAIN_VOICE,
-  useItemTier,
-  useTierReread,
-} from '@liveworkspace/subscription-ui/item-tier';
-import {
-  AutomationsTierContext,
-  automationsTierOf,
-  monthOfRuns,
-  ownerRules,
-} from './tier/automations-tier';
-import { RulesNotice, RunsNotice, TierRunsMeter } from './tier/AutomationsLimits';
+import { useItemTier, useTierReread } from '@liveworkspace/subscription-ui/item-tier';
+import { AutomationsTierContext, automationsTierOf, monthOfRuns } from './tier/automations-tier';
+import { RunsNotice, TierRunsMeter } from './tier/AutomationsLimits';
 import {
   addRuleOffWords,
   duplicateOffWords,
-  guestRulesWords,
   ruleOnOffWords,
   rulesFullWords,
 } from './tier/tier-words';
@@ -235,10 +224,11 @@ export function AutomationsDialog({
     debugLog(`[automations] ${what}.failed`, { error: String(error) });
     toast.error(
       error instanceof AutomationRefusal
-        ? // A rule made elsewhere since the list was read filled the item or the owner's total: said in the
-          // refusal's own numbers with Pro on, else the item's own bound.
+        ? // A rule made elsewhere since the list was read filled the item.
           error.code === 'automation_rules_full'
-          ? rulesRefusedWords(error.tier, what === 'toggle')
+          ? what === 'toggle'
+            ? ruleOnOffWords(rules.length, rulesMax, words.item)
+            : rulesFullWords(rulesMax, rulesMax, words.item)
           : error.message
         : `Couldn’t ${verb} “${name}”. Check your connection and try again.`,
     );
@@ -260,15 +250,12 @@ export function AutomationsDialog({
           failed('duplicate', 'duplicate', rule.name),
         ),
     // With Pro on, a full item's Duplicate is off and says why, and so is a rule's switch while the item holds more
-    // rules than its tier allows (owner, 2026-11-22): never a press the api refuses.
-    duplicateOff:
-      itemTier.on && full ? duplicateOffWords(fullAt, words.item, fullWhose) : undefined,
+    // rules than its own bound (owner, 2026-11-22): never a press the api refuses.
+    duplicateOff: saysWhy && full ? duplicateOffWords(rulesMax, words.item) : undefined,
     switchOnOff:
-      itemTier.on && rules.length > rulesMax
+      saysWhy && rules.length > rulesMax
         ? ruleOnOffWords(rules.length, rulesMax, words.item)
-        : itemTier.on && owned && owned.used > owned.limit
-          ? ruleOnOffWords(owned.used, owned.limit, words.item, itemTier.voice.whose)
-          : undefined,
+        : undefined,
     onRunLog: () => onTarget({ view: 'runs', ruleId: rule.id }),
     onFixConnection: () => onTarget({ view: 'connections' }),
     onTakeOver: () =>
@@ -307,32 +294,14 @@ export function AutomationsDialog({
     fromList(() => onTarget({ view: 'rule', ruleId: null, template: id }))();
   };
   const rulesMax = tier?.rulesMax ?? AUTOMATION_RULES_MAX;
-  // The owner's rules over everything they own, for the owner and the owning team (their summary): their total at
-  // their tier's limit is full too, so New Rule is off before the api would refuse it.
-  const owned = ownerRules(tier);
-  const itemFull = rules.length >= rulesMax;
-  const ownerFull = !itemFull && !!owned && owned.used >= owned.limit;
-  const full = itemFull || ownerFull;
-  const fullAt = ownerFull ? owned.limit : rulesMax;
-  const fullWhose = ownerFull ? itemTier.voice.whose : null;
-  // With Pro on, New Rule and the templates say why they are off (Duplicate says it in its own words).
-  const addRuleOff =
-    itemTier.on && full ? addRuleOffWords(fullAt, words.item, fullWhose) : undefined;
-  // A guest's item (the api names no owner and says so): Free's limits, and the way on is to sign in.
-  const guestItem = api.data?.guest === true;
+  // The item's own fixed bound, the same on every tier: no tier limits how many rules an owner has.
+  const full = rules.length >= rulesMax;
+  // With Pro on (a guest's item, whose api names no owner, says it is one), New Rule and the templates say why they are
+  // off (Duplicate says it in its own words).
+  const saysWhy = itemTier.on || api.data?.guest === true;
+  const addRuleOff = saysWhy && full ? addRuleOffWords(rulesMax, words.item) : undefined;
   // The owner's month of runs, for the owner and the owning team; anyone else sees the item's Runs today.
   const month = monthOfRuns(tier);
-  const rulesRefusedWords = (refused: AutomationTierRefusal | null, toggle: boolean): string => {
-    if (refused?.guest) return guestRulesWords(refused.max, words.item);
-    if (!refused)
-      return toggle
-        ? ruleOnOffWords(rules.length, rulesMax, words.item)
-        : rulesFullWords(rulesMax, rulesMax, PLAIN_VOICE, words.item);
-    return toggle
-      ? ruleOnOffWords(refused.used, refused.max, words.item, itemTier.voice.whose)
-      : rulesFullWords(refused.used, refused.max, itemTier.voice, words.item, true);
-  };
-  const signInHref = kit.connections.useSignInHref();
   const zone = localZone();
   // No AI (ai-keys.md "No AI"): Describe a Rule is offered nowhere, and an open one closes.
   const aiEnabled = useAiEnabled();
@@ -468,16 +437,9 @@ export function AutomationsDialog({
     if (target.view === 'templates')
       return (
         <div className={`min-h-0 flex-1 overflow-y-auto ${phone ? 'px-4 py-4' : 'px-6 py-5'}`}>
-          {full && guestItem ? (
-            <div className="mb-4">
-              <GuestLimitNote
-                sentence={guestRulesWords(rulesMax, words.item)}
-                signInHref={signInHref}
-              />
-            </div>
-          ) : full && !itemTier.on ? (
+          {full && !saysWhy ? (
             <Callout tone="warning" size="md" className="mb-4">
-              {rulesFullWords(rules.length, rulesMax, PLAIN_VOICE, words.item)}
+              {rulesFullWords(rules.length, rulesMax, words.item)}
             </Callout>
           ) : null}
           <p className="mb-4 text-[13px] text-slate-500 dark:text-slate-400">
@@ -642,27 +604,16 @@ export function AutomationsDialog({
             className={`mt-3 ${phone ? 'mx-4' : 'mx-6'}`}
           />
         ) : null}
-        {/* No rule may be added: New Rule, the templates and Duplicate are off. The owner's total offers the tier
-            above; the item's own 50 offers nothing. */}
-        {tier?.item.on && api.data && full && screenTab !== 'runs' && !guestItem ? (
-          ownerFull ? (
-            <RulesNotice
-              tier={tier}
-              held={owned.used}
-              max={owned.limit}
-              item={words.item}
-              className={`mt-3 ${phone ? 'mx-4' : 'mx-6'}`}
-            />
-          ) : (
-            <Callout
-              tone="warning"
-              size="md"
-              role="status"
-              className={`mt-3 ${phone ? 'mx-4' : 'mx-6'}`}
-            >
-              {rulesFullWords(rules.length, rulesMax, PLAIN_VOICE, words.item)}
-            </Callout>
-          )
+        {/* No rule may be added: New Rule, the templates and Duplicate are off. The item's own bound offers nothing. */}
+        {saysWhy && api.data && full && screenTab !== 'runs' ? (
+          <Callout
+            tone="warning"
+            size="md"
+            role="status"
+            className={`mt-3 ${phone ? 'mx-4' : 'mx-6'}`}
+          >
+            {rulesFullWords(rules.length, rulesMax, words.item)}
+          </Callout>
         ) : null}
         {/* The item spent its fixed runs for the day, on every tier: the meter is full and says why. */}
         {api.data &&

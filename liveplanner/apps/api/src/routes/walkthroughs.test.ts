@@ -118,7 +118,7 @@ describe('with Pro on', () => {
   it('never passes on an owner or a tier the request claims', async () => {
     resolvePlanGrant.mockResolvedValue({ ...PERSONAL, owner: 'guest_1' });
     const env = world(true);
-    const claimed = { 'X-Media-Item-Owner': 't:team_garden', 'X-Subscription-Tier': 'team' };
+    const claimed = { 'X-Media-Item-Owner': 't:team_garden', 'X-Subscription-Tier': 'pro' };
     expect((await start(env, 'user_ada', 2000, claimed)).status).toBe(201);
     // A guest's plan names no owner: the recorder's own tier applies.
     expect(calls).toEqual([{ method: 'POST', itemOwner: null, claimed: null }]);

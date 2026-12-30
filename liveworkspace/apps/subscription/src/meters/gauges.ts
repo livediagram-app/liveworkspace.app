@@ -9,18 +9,18 @@ import {
 } from '@liveworkspace/subscription';
 import { ENTITLED_LIMIT, limitBinds, meterResult, type MeterRow } from './limits';
 
-// What an owner holds of a gauge now: ?5 is the owner, ?7 the gauge.
-const HELD = `(SELECT COUNT(*) FROM gauge_entries WHERE owner = ?5 AND gauge = ?7)`;
+// What an owner holds of a gauge now: ?4 is the owner, ?6 the gauge.
+const HELD = `(SELECT COUNT(*) FROM gauge_entries WHERE owner = ?4 AND gauge = ?6)`;
 
 // Adds the entry only while the owner is under the limit. An entry already there conflicts and is left as it is.
 const ADD = `${ENTITLED_LIMIT}
 INSERT INTO gauge_entries (owner, gauge, key, created_at)
-SELECT ?5, ?7, ?8, ?6 FROM ent WHERE ent.lim < 0 OR ${HELD} < ent.lim
+SELECT ?4, ?6, ?7, ?5 FROM ent WHERE ent.lim < 0 OR ${HELD} < ent.lim
 ON CONFLICT (owner, gauge, key) DO NOTHING`;
 
 const STATE = `${ENTITLED_LIMIT}
 SELECT ${HELD} AS used, paid, lim,
-  EXISTS (SELECT 1 FROM gauge_entries WHERE owner = ?5 AND gauge = ?7 AND key = ?8) AS present
+  EXISTS (SELECT 1 FROM gauge_entries WHERE owner = ?4 AND gauge = ?6 AND key = ?7) AS present
 FROM ent`;
 
 type State = MeterRow & { present: number };
@@ -50,7 +50,7 @@ export async function addToGauge(
     stateAfter(db, owner, gauge, key, now),
   ]);
   const state = after!.results[0]!;
-  return meterResult(owner, state.present === 1, state);
+  return meterResult(state.present === 1, state);
 }
 
 /** Removes an entry. One that was never there is a success too. */
@@ -67,5 +67,5 @@ export async function removeFromGauge(
       .bind(owner, gauge, key),
     stateAfter(db, owner, gauge, key, now),
   ]);
-  return meterResult(owner, true, after!.results[0]!);
+  return meterResult(true, after!.results[0]!);
 }

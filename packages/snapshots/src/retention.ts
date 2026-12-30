@@ -1,5 +1,5 @@
 // What an item's owner's tier keeps of its snapshots, with Pro on (liveworkspace/docs/specs/014-snapshots/snapshots.md
-// "With Pro on"): on Free the latest five, each for 7 days; on Pro and Pro for Teams the latest 50 with no age limit.
+// "With Pro on"): on Free the latest five, each for 7 days; on Pro the latest 50 with no age limit.
 // With PRO_ENABLED off there is no retention to apply (null) and nothing is asked of the subscription service.
 
 import {

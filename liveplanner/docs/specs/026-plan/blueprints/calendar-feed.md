@@ -399,7 +399,7 @@ Derived from the spec's "Tiers". With Pro off nothing below runs: `tierOn` answe
 
 ### Files
 
-- `packages/subscription/src/tiers.ts`: `calendarFeeds: boolean`, Free `false`, Pro and Pro for Teams `true`.
+- `packages/subscription/src/tiers.ts`: `calendarFeeds: boolean`, Free `false`, Pro `true`.
   `rows.ts`: the Publishing row **Subscribe to Calendar** (liveplanner), unit `included` ("Included" / "Not
   included"). `client.ts` `limitFrom` already takes a boolean and fills one the service did not send from this
   build's tier.
@@ -452,7 +452,7 @@ Derived from the spec's "Tiers". With Pro off nothing below runs: `tierOn` answe
 - `packages/subscription`: `tiers.test.ts`, `rows.test.ts`, `client.test.ts` (a service that sends no
   `calendarFeeds`).
 - `packages/subscription-ui`: `ProBadge.test.tsx` (round), `usage-scope-line.test.tsx` (Part of Pro, Included).
-- api: `routes/calendar-feed-tier.test.ts` (Pro off; Free refused; Pro and Pro for Teams made; a team's plan follows
+- api: `routes/calendar-feed-tier.test.ts` (Pro off; Free refused; Pro made; a team's plan follows
   the team; a guest's plan; a make straight after an upgrade; paused, kept, changed, restored; a gone plan),
   `routes/my-work-calendar-feed.test.ts` ("the My Work feed with Pro on").
 - Editor: `CalendarFeedPro.test.tsx` (owner, member, paused, refused Make, My Work, Pro, Pro off, the Tools mark),

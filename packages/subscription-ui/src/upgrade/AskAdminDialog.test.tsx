@@ -14,7 +14,7 @@ import {
   type Service,
 } from '../test/fixture';
 
-// subscription.md "Ask an Admin": a team's member sends its admins a request for Pro for Teams, with the limit that
+// subscription.md "Ask an Admin": a team's member sends its admins a request for Pro, with the limit that
 // prompted it and a note, once a day; Copy Note stays for sending it another way.
 
 // The day they asked, as this machine's locale writes it ("21 November", "November 21"): the dialog words it for
@@ -33,7 +33,7 @@ function Opener() {
     <>
       <button
         type="button"
-        onClick={() => upgrade.openAskAdmin({ owner: GARDEN, limit: 'automationRules' })}
+        onClick={() => upgrade.openAskAdmin({ owner: GARDEN, limit: 'publicRoadmaps' })}
       >
         Open
       </button>
@@ -66,7 +66,7 @@ describe('Ask an Admin', () => {
     expect(calls.find((call) => call.path === '/team-request')).toMatchObject({
       method: 'POST',
       auth: 'Bearer tok',
-      body: { owner: GARDEN, limit: 'automationRules', note: 'Please?' },
+      body: { owner: GARDEN, limit: 'publicRoadmaps', note: 'Please?' },
     });
     // The page's own read now knows they asked, without reading it all again.
     await waitFor(() => expect(screen.getByTestId('asked').textContent).toBe(String(ASKED_AT)));
@@ -94,8 +94,8 @@ describe('Ask an Admin', () => {
 
   it("says what the service refused, in the person's words", async () => {
     for (const [error, words] of [
-      ['already_subscribed', 'This team already has Pro for Teams.'],
-      ['not_team_member', 'Only a member of this team can ask its admins.'],
+      ['already_subscribed', 'This space is already on Pro.'],
+      ['not_team_member', 'Only a member of this space can ask its admins.'],
       ['teapot', 'Couldn’t send it. Check your connection and try again.'],
     ] as const) {
       await open({ refuse: { status: 409, error } });

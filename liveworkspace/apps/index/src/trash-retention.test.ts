@@ -7,7 +7,7 @@ import { h, useHarness, person, makeItem, call, body } from './test-support';
 import type { Env } from './env';
 
 // How long the Trash keeps an item (one-explorer-contracts.md "How long the Trash keeps an item", Work Tracker 1582):
-// 7 days on Free, 30 on Pro and Pro for Teams, by the space's owner; 30 with Pro off and while a tier is unknown;
+// 7 days on Free, 30 on Pro, by the space's owner; 30 with Pro off and while a tier is unknown;
 // nothing already in the Trash goes sooner; an upgrade extends and a downgrade shortens nothing.
 
 const DAY = 24 * 60 * 60 * 1000;
@@ -93,7 +93,7 @@ describe('a delete sets the purge date by the space’s owner’s tier', () => {
 
   it('follows the team’s tier for a team’s item, never the person who deleted it', async () => {
     fake.tiers.set('p:user_pro', 'pro');
-    fake.tiers.set('t:team_paid', 'team');
+    fake.tiers.set('t:team_paid', 'pro');
     const pro = await person('user_pro', { teams: [{ id: 'team_free' }, { id: 'team_paid' }] });
     const free = await person('user_free', { teams: [{ id: 'team_paid' }] });
     const inFreeTeam = await makeItem(pro.auth, { teamId: 'team_free' });
@@ -221,7 +221,7 @@ describe('the daily purge by tier', () => {
   });
 
   it('extends instead of purging where the space upgraded since', async () => {
-    fake.tiers.set('t:team_paid', 'team');
+    fake.tiers.set('t:team_paid', 'pro');
     const ada = await person('user_ada', { teams: [{ id: 'team_paid' }] });
     const a = await makeItem(ada.auth, { teamId: 'team_paid' });
     const now = Date.now();

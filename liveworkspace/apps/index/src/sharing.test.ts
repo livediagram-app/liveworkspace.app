@@ -4,7 +4,7 @@ import type { Item, ShareLink, SharedWithItem } from '@liveworkspace/index-clien
 import { decodeJwt } from 'jose';
 import { describe, expect, it, vi } from 'vitest';
 import { hashSharePassword } from './password-hash';
-import { body, call, h, makeItem, person, settle, useHarness } from './test-support';
+import { body, call, h, makeItem, person, settle, useHarness, toApps } from './test-support';
 
 useHarness();
 
@@ -56,7 +56,7 @@ describe('share links', () => {
       204,
     );
     await settle();
-    expect(h.appCalls).toEqual([
+    expect(toApps()).toEqual([
       // The rescope, so the link's visitors reload into what it now opens.
       expect.objectContaining({
         method: 'POST',
@@ -77,7 +77,7 @@ describe('share links', () => {
     const link = await share(ada.auth, item.id, { level: 'view' });
     await call(`/share/${link.code}`, { method: 'PATCH', auth: ada.auth, body: { level: 'view' } });
     await settle();
-    expect(h.appCalls).toEqual([]);
+    expect(toApps()).toEqual([]);
   });
 
   it('refuses a bad level, tab or expiry', async () => {
@@ -433,7 +433,7 @@ describe('setting a password on links already opened', () => {
     expect(await sharedOf(bob.auth)).toEqual([]);
     expect(h.db.sql.prepare('SELECT COUNT(*) AS n FROM shared_with').get()).toEqual({ n: 0 });
     // Every link's sessions reload into what the link now asks: the password.
-    expect(h.appCalls).toEqual([
+    expect(toApps()).toEqual([
       expect.objectContaining({
         method: 'POST',
         url: `https://liveplanner.app/api/internal/items/${item.id}/revoke`,
@@ -464,7 +464,7 @@ describe('setting a password on links already opened', () => {
     // The same password again changes nothing for anyone.
     await setPassword(ada.auth, item.id, ' opened-2 ');
     await settle();
-    expect(h.appCalls).toEqual([]);
+    expect(toApps()).toEqual([]);
     expect(await sharedOf(bob.auth)).toHaveLength(1);
     // A new one cuts them off again.
     await setPassword(ada.auth, item.id, 'opened-3');
@@ -480,7 +480,7 @@ describe('setting a password on links already opened', () => {
     h.appCalls = [];
     await setPassword(ada.auth, item.id, null);
     await settle();
-    expect(h.appCalls).toEqual([]);
+    expect(toApps()).toEqual([]);
     expect(await sharedOf(bob.auth)).toHaveLength(1);
   });
 });

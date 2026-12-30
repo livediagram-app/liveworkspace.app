@@ -36,6 +36,8 @@ export type TeamEventType =
   | 'team_ai_off_changed'
   // An admin set, replaced or removed the team's square logo (accounts.md "The team's logo").
   | 'team_logo_changed'
+  // Someone shared their My Work, having accepted that whoever they add sees everything in it (teams/my-work.ts).
+  | 'my_work_shared'
   // An organisation's change (organisations.md "The audit log"), logged under the organisation's id.
   | 'organisation_changed';
 

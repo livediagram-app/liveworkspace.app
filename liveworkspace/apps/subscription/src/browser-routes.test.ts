@@ -109,23 +109,23 @@ const from = (country: string | undefined, path: string, env: Env = db.env) => {
 };
 
 describe('prices', () => {
-  const COUNTRIES: [string | undefined, string, number, number][] = [
-    ['GB', 'GBP', 8, 6],
-    ['US', 'USD', 10, 8],
-    ['DE', 'EUR', 9, 7],
-    ['IE', 'EUR', 9, 7],
-    ['CA', 'CAD', 14, 11],
-    ['AU', 'AUD', 15, 12],
-    ['JP', 'GBP', 8, 6],
-    ['T1', 'GBP', 8, 6],
-    [undefined, 'GBP', 8, 6],
+  const COUNTRIES: [string | undefined, string, number][] = [
+    ['GB', 'GBP', 6],
+    ['US', 'USD', 8],
+    ['DE', 'EUR', 7],
+    ['IE', 'EUR', 7],
+    ['CA', 'CAD', 11],
+    ['AU', 'AUD', 12],
+    ['JP', 'GBP', 6],
+    ['T1', 'GBP', 6],
+    [undefined, 'GBP', 6],
   ];
 
-  for (const [country, currency, pro, team] of COUNTRIES) {
+  for (const [country, currency, pro] of COUNTRIES) {
     it(`are in ${currency} for a visitor from ${country ?? 'nowhere known'}`, async () => {
       const res = await from(country, '/prices');
       expect(res.status).toBe(200);
-      expect((await res.json()) as PricesResponse).toEqual({ prices: { currency, pro, team } });
+      expect((await res.json()) as PricesResponse).toEqual({ prices: { currency, pro } });
     });
   }
 
@@ -196,13 +196,14 @@ describe('/me', () => {
       tier: 'free',
       state: null,
       seats: 1,
+      members: 1,
       currency: null,
       amount: null,
       periodEnd: null,
       graceEnds: null,
       usage: {},
     });
-    expect(body.personal.limits.automationRules).toBe(25);
+    expect(body.personal.limits.spaceMembers).toBe(5);
     expect(body.teams).toHaveLength(2);
     expect(body.teams[0]).toMatchObject({
       teamId: 'team_1',
@@ -214,7 +215,7 @@ describe('/me', () => {
       members: 3,
     });
     expect(body.teams[1]).toMatchObject({ teamId: 'team_2', role: 'member', tier: 'free' });
-    expect(body.prices).toEqual({ currency: 'GBP', pro: 8, team: 6 });
+    expect(body.prices).toEqual({ currency: 'GBP', pro: 6 });
     expect(body.provider).toBe('mock');
   });
 
@@ -225,17 +226,11 @@ describe('/me', () => {
   });
 
   it("shows each owner's own subscription and usage, a team's pooled limits and price", async () => {
-    await subscribe(db.env, 'p:user_ada', NOW, { currency: 'USD', unit_amount: 10 });
+    await subscribe(db.env, 'p:user_ada', NOW, { currency: 'USD', unit_amount: 8 });
     await subscribe(db.env, 't:team_2', NOW, {
       seats: 5,
       state: 'past_due',
       grace_end: NOW + 7 * DAY,
-    });
-    await asApp(db.env, '/item-count', {
-      owner: 't:team_2',
-      meter: 'rules',
-      item: 'plan-9',
-      used: 40,
     });
     await asApp(db.env, '/spend', { owner: 'p:user_ada', meter: 'aiCredits', amount: 12 });
     await asApp(db.env, '/spend', { owner: 't:team_2', meter: 'callMinutes', amount: 30 });
@@ -246,22 +241,16 @@ describe('/me', () => {
       op: 'add',
       key: 'b1',
     });
-    await asApp(db.env, '/item-count', {
-      owner: 'p:user_ada',
-      meter: 'rules',
-      item: 'plan-1',
-      used: 7,
-    });
     const { body } = await get<MeResponse>('/me');
     expect(body.personal).toMatchObject({
       tier: 'pro',
       state: 'active',
       currency: 'USD',
-      amount: 10,
+      amount: 8,
       periodEnd: NOW + 30 * DAY,
-      usage: { aiCredits: { used: 12 }, rules: { used: 7 } },
+      usage: { aiCredits: { used: 12 } },
     });
-    expect(body.teams[0]).toMatchObject({ tier: 'team', usage: { publicRoadmaps: { used: 1 } } });
+    expect(body.teams[0]).toMatchObject({ tier: 'pro', usage: { publicRoadmaps: { used: 1 } } });
     // Ada is a member of Platform, not one of its admins: its tier, state, seats, limits and how much is used are
     // hers to see. What it pays, and when it renews or lapses, are its admins'.
     expect(body.teams[1]).toEqual({
@@ -269,7 +258,7 @@ describe('/me', () => {
       teamId: 'team_2',
       name: 'Platform',
       role: 'member',
-      tier: 'team',
+      tier: 'pro',
       state: 'past_due',
       seats: 5,
       // Its joined members, beside the seats it pays for: the page says the seats are catching up.
@@ -278,10 +267,9 @@ describe('/me', () => {
       amount: null,
       periodEnd: null,
       graceEnds: null,
-      limits: expect.objectContaining({ aiCreditsPerMonth: 2500 }),
+      limits: expect.objectContaining({ aiCreditsPerMonth: 1500 }),
       usage: {
         callMinutes: { used: 30 },
-        rules: { used: 40 },
         imageStorageBytes: { used: 0 },
         walkthroughsStored: { used: 0 },
       },
@@ -296,7 +284,7 @@ describe('/me', () => {
       amount: 30,
       periodEnd: NOW + 30 * DAY,
       graceEnds: NOW + 30 * DAY,
-      usage: { rules: { used: 40 } },
+      usage: { callMinutes: { used: 30 } },
     });
     // A subscriber is shown the currency their subscription was taken in.
     expect(body.prices.currency).toBe('USD');
@@ -314,11 +302,14 @@ describe('/me', () => {
     const { body } = await get<MeResponse>('/me', many);
     expect(body.teams).toHaveLength(50);
     expect(batch).toHaveBeenCalledTimes(1);
-    // The four owner reads and the two of requests for Pro for Teams, in that one batch.
-    expect(prepare).toHaveBeenCalledTimes(6);
-    // And accounts once for every team's members together, never once a team.
+    // The three owner reads and the two of requests for Pro, in that one batch.
+    expect(prepare).toHaveBeenCalledTimes(5);
+    // And accounts for every space's members together, fifty a call, the person's own My Work first: never once a team.
     expect(accounts.state.asked).toEqual([]);
-    expect(accounts.state.counted).toEqual([teams.slice(0, 50).map((team) => team.id)]);
+    expect(accounts.state.counted).toEqual([
+      ['my_user_cal', ...teams.slice(0, 49).map((team) => team.id)],
+      ['team_49'],
+    ]);
   });
 
   it('falls back to Free the moment the clock ends a subscription', async () => {
@@ -355,15 +346,14 @@ describe('/me', () => {
     await subscribe(db.env, 't:team_0', NOW, { seats: 9 });
     const many = await keys.token('user_cal', { teams });
     const first = (await get<MeResponse>('/me', many)).body;
-    expect(accounts.state.counted).toEqual([teams.map((team) => team.id)]);
+    expect(accounts.state.counted).toEqual([['my_user_cal', ...teams.map((team) => team.id)]]);
     expect(accounts.state.asked).toEqual([]);
-    // A Free team is counted in its joined members (never fewer seats than a team is billed for), members' and
-    // admins' alike.
+    // A Free team's seats are its joined members, one at the fewest, members' and admins' alike.
     expect(first.teams.map((team) => [team.members, team.seats]).slice(0, 4)).toEqual([
       [5, 9],
       [5, 5],
       [5, 5],
-      [1, 3],
+      [1, 1],
     ]);
     // A second read a moment later asks nothing: each answer is remembered briefly.
     await get<MeResponse>('/me', many);
@@ -377,12 +367,13 @@ describe('/me', () => {
     expect(later.teams[3]!.members).toBe(2);
   });
 
-  it('falls back to the fewest a team is billed for when accounts cannot count', async () => {
+  it('falls back to the fewest a space has when accounts cannot count', async () => {
     vi.spyOn(console, 'warn').mockImplementation(() => {});
     accounts.state.down = true;
     const { res, body } = await get<MeResponse>('/me');
     expect(res.status).toBe(200);
-    expect(body.teams.map((team) => team.members)).toEqual([3, 3]);
+    expect(body.teams.map((team) => team.members)).toEqual([1, 1]);
+    expect(body.personal.members).toBe(1);
     // A subscribed team's members are its seats then: nothing says they are catching up.
     await subscribe(db.env, 't:team_1', NOW, { seats: 7 });
     expect((await get<MeResponse>('/me')).body.teams[0]).toMatchObject({ members: 7, seats: 7 });
@@ -442,7 +433,7 @@ describe('/owner', () => {
     await subscribe(db.env, 'p:user_ada', NOW);
     const paid = await view('p:user_ada');
     expect(paid).toMatchObject({ tier: 'pro', action: 'manage' });
-    expect(paid.limits?.automationRules).toBeNull();
+    expect(paid.limits?.spaceMembers).toBeNull();
   });
 
   it("offers a team's admin the same, and tells its other members to ask one", async () => {
@@ -450,8 +441,8 @@ describe('/owner', () => {
     expect(await view('t:team_2')).toMatchObject({ tier: 'free', action: 'ask_admin' });
     await subscribe(db.env, 't:team_1', NOW);
     await subscribe(db.env, 't:team_2', NOW);
-    expect(await view('t:team_1')).toMatchObject({ tier: 'team', action: 'manage' });
-    expect(await view('t:team_2')).toMatchObject({ tier: 'team', action: 'ask_admin' });
+    expect(await view('t:team_1')).toMatchObject({ tier: 'pro', action: 'manage' });
+    expect(await view('t:team_2')).toMatchObject({ tier: 'pro', action: 'ask_admin' });
   });
 
   it('tells someone outside the owner nothing of its subscription', async () => {
@@ -490,7 +481,7 @@ describe('checkout', () => {
       tier: 'pro',
       seats: 1,
       currency: 'GBP',
-      unit_amount: 8,
+      unit_amount: 6,
       return_to: BACK,
       created_by: 'user_ada',
       expires_at: NOW + 30 * 60 * 1000,
@@ -504,7 +495,7 @@ describe('checkout', () => {
     expect(db.sql.prepare('SELECT * FROM mock_checkout_sessions').get()).toMatchObject({
       owner: 't:team_1',
       owner_name: 'Design',
-      tier: 'team',
+      tier: 'pro',
       seats: 3,
       currency: 'CAD',
       unit_amount: 11,
@@ -517,7 +508,7 @@ describe('checkout', () => {
     expect(db.sql.prepare('SELECT owner_name FROM mock_checkout_sessions').get()).toEqual({
       owner_name: 'Ada Byron',
     });
-    // Accounts out of reach: the email, never a failed checkout.
+    // Accounts out of reach for the name, its members counted a moment ago: the email, never a failed checkout.
     vi.spyOn(console, 'warn').mockImplementation(() => {});
     db.sql.exec('DELETE FROM mock_checkout_sessions');
     accounts.state.down = true;
@@ -684,8 +675,21 @@ describe('checkout', () => {
     expect(db.sql.prepare('SELECT COUNT(*) AS n FROM mock_checkout_sessions').get()).toEqual({
       n: 0,
     });
-    // A person's own checkout asks accounts nothing.
-    expect((await start('p:user_ada')).res.status).toBe(200);
+  });
+
+  it('charges nobody for a guess: a My Work’s checkout waits for accounts to count its members', async () => {
+    vi.spyOn(console, 'warn').mockImplementation(() => {});
+    accounts.state.down = true;
+    const down = await start('p:user_ada');
+    expect(down.res.status).toBe(503);
+    expect(down.res.headers.get('Retry-After')).toBe('5');
+    expect(down.body.error).toBe('accounts_unavailable');
+    const sessions = () => db.sql.prepare('SELECT owner, seats FROM mock_checkout_sessions').all();
+    expect(sessions()).toEqual([]);
+    // With no client at accounts nobody can be counted: its owner's one seat.
+    const none = { ...db.env, ACCOUNTS_CLIENT_ID: undefined, ACCOUNTS_CLIENT_SECRET: undefined };
+    expect((await start('p:user_ada', ada, BACK, none)).res.status).toBe(200);
+    expect(sessions()).toEqual([{ owner: 'p:user_ada', seats: 1 }]);
   });
 
   it('has a budget per account', async () => {
@@ -776,9 +780,9 @@ describe('Ask an Admin', () => {
   const ask = (
     owner: unknown,
     bearer = ada,
-    limit: unknown = 'automationRules',
+    limit: unknown = 'automationRunsPerMonth',
     env: Env = db.env,
-    note: unknown = '  Could we move Platform to Pro for Teams?  ',
+    note: unknown = '  Could we move Platform to Pro?  ',
   ) => post<TeamRequestResponse>('/team-request', { owner, limit, note }, bearer, env);
   const rows = () => db.sql.prepare('SELECT * FROM team_requests ORDER BY created_at').all();
 
@@ -804,8 +808,8 @@ describe('Ask an Admin', () => {
         account: 'user_ada',
         day: '2026-11-20',
         name: 'Ada Byron',
-        limit_key: 'automationRules',
-        note: 'Could we move Platform to Pro for Teams?',
+        limit_key: 'automationRunsPerMonth',
+        note: 'Could we move Platform to Pro?',
         created_at: NOW,
       },
     ]);
@@ -831,8 +835,8 @@ describe('Ask an Admin', () => {
         latest: [
           {
             name: 'Ada Byron',
-            limit: 'automationRules',
-            note: 'Could we move Platform to Pro for Teams?',
+            limit: 'automationRunsPerMonth',
+            note: 'Could we move Platform to Pro?',
             at: NOW,
           },
         ],
@@ -871,6 +875,19 @@ describe('Ask an Admin', () => {
     expect((await get<MeResponse>('/me', later)).body.teams[0]!.requests).toBeUndefined();
   });
 
+  it('names no limit for a request at one the tiers no longer have', async () => {
+    db.sql
+      .prepare(
+        "INSERT INTO team_requests VALUES ('t:team_1', 'user_bea', '2026-11-20', 'Bea', 'automationRules', NULL, ?)",
+      )
+      .run(NOW);
+    expect((await get<MeResponse>('/me')).body.teams[0]!.requests).toEqual({
+      count: 1,
+      latest: [{ name: 'Bea', limit: null, note: null, at: NOW }],
+    });
+    expect((await ask('t:team_2', ada, 'automationRules')).res.status).toBe(400);
+  });
+
   it('is only for a joined member of the team now, whatever the token says', async () => {
     for (const people of [
       [{ userId: 'user_ada', status: 'invited' as const }],
@@ -904,9 +921,9 @@ describe('Ask an Admin', () => {
     expect(rows()).toEqual([]);
   });
 
-  it('refuses what it cannot read: a person, a bad scope, an unknown limit', async () => {
+  it('refuses what it cannot read: an organisation, a bad scope, an unknown limit', async () => {
     for (const [owner, limit] of [
-      ['p:user_ada', null],
+      ['o:org_1', null],
       ['team_2', null],
       ['t:', null],
       ['t:team_2', 'nope'],
@@ -940,7 +957,7 @@ describe("You're Back on Free", () => {
   const dismiss = (owner: unknown, bearer = ada) =>
     post<{ ok: boolean }>('/ended/dismiss', { owner }, bearer);
 
-  it('says when a paid tier ended, and what it was, for thirty days', async () => {
+  it('says when Pro ended for thirty days', async () => {
     await subscribe(db.env, 'p:user_ada', NOW - 40 * DAY, {
       state: 'cancelling',
       cancel_at_period_end: 1,
@@ -950,7 +967,6 @@ describe("You're Back on Free", () => {
     expect((await get<MeResponse>('/me')).body.personal).toMatchObject({
       tier: 'free',
       endedAt: NOW - DAY,
-      endedTier: 'pro',
     });
     await at(NOW + 29 * DAY - 1);
     expect((await get<MeResponse>('/me')).body.personal.endedAt).toBe(NOW - DAY);
@@ -968,10 +984,9 @@ describe("You're Back on Free", () => {
     await subscribe(db.env, 't:team_1', NOW - 40 * DAY, { state: 'ended', ended_at: NOW - DAY });
     await subscribe(db.env, 't:team_2', NOW - 40 * DAY, { state: 'ended', ended_at: NOW - DAY });
     const { teams } = (await get<MeResponse>('/me')).body;
-    expect(teams[0]).toMatchObject({ role: 'admin', endedAt: NOW - DAY, endedTier: 'team' });
+    expect(teams[0]).toMatchObject({ role: 'admin', endedAt: NOW - DAY });
     expect(teams[1]!.role).toBe('member');
     expect(teams[1]).not.toHaveProperty('endedAt');
-    expect(teams[1]).not.toHaveProperty('endedTier');
     // A member's dismiss is answered as if there were nothing to dismiss, and changes nothing.
     expect((await dismiss('t:team_2')).res.status).toBe(200);
     expect(
@@ -985,10 +1000,12 @@ describe("You're Back on Free", () => {
     expect((await get<MeResponse>('/me')).body.teams[0]).not.toHaveProperty('endedAt');
   });
 
-  it("says a team's Pro for Teams ended for thirty days, as a person's", async () => {
+  it("says a team's Pro ended for thirty days, as a person's", async () => {
     await subscribe(db.env, 't:team_1', NOW - 40 * DAY, { state: 'ended', ended_at: NOW - DAY });
     await at(NOW + 29 * DAY - 1);
-    expect((await get<MeResponse>('/me')).body.teams[0]).toMatchObject({ endedTier: 'team' });
+    expect((await get<MeResponse>('/me')).body.teams[0]).toMatchObject({
+      endedAt: NOW - DAY,
+    });
     await at(NOW + 29 * DAY);
     expect((await get<MeResponse>('/me')).body.teams[0]).not.toHaveProperty('endedAt');
   });

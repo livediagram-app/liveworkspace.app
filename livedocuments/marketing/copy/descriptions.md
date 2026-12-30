@@ -60,8 +60,8 @@ For Product Hunt, app store short descriptions, README intros.
 > actions. Start from 23 templates, recolour every page with one of twenty-four
 > themes, and share view or edit links any time.
 >
-> It is MIT-licensed, every feature works on the free plan, and it is open for
-> anyone to read. [105 words]
+> It is MIT-licensed, almost every feature works on the free plan, and it is open for
+> anyone to read. [106 words]
 
 ---
 
@@ -93,8 +93,8 @@ For longer listing bodies and "about this project" sections.
 > AI assistants and scripts can work on documents too, through the MCP server,
 > the CLI and the API.
 >
-> livedocuments is MIT-licensed and free to use: every feature works on the free plan, with no
-> trial. [237 words]
+> livedocuments is MIT-licensed and free to use: almost every feature works on the free plan, with no
+> trial. [238 words]
 
 ---
 
@@ -158,8 +158,8 @@ detailed GitHub / Product Hunt write-up.
 > #### Free, open, and yours
 >
 > livedocuments is MIT-licensed and publicly viewable. The hosted version at
-> livedocuments.app is free for everyone, with no trial and no card; every feature
-> works on the free plan, and paid plans raise a few limits. The open-source
+> livedocuments.app is free for everyone, with no trial and no card; almost every feature
+> works on the free plan, and Pro adds Google Drive sync and raises a few limits. The open-source
 > core never calls home and never gates features behind a license check.
 >
-> Write it, present it, share it. [406 words]
+> Write it, present it, share it. [411 words]

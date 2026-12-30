@@ -20,13 +20,13 @@ export const SUBSCRIBED_NOTICE_MS = 20_000;
  */
 export function SubscribedNotice({
   tier,
-  teamName,
+  spaceName,
   pricingHref,
   onDismiss,
 }: {
   tier: PaidTier;
-  /** The team's name, for a team's subscription; null for the person's own. */
-  teamName: string | null;
+  /** The space's name; null for the person's own My Work. */
+  spaceName: string | null;
   /** Where every limit is laid out side by side. */
   pricingHref: string;
   onDismiss: () => void;
@@ -67,12 +67,10 @@ export function SubscribedNotice({
           <div className="flex min-w-0 flex-1 flex-col items-start gap-2">
             <ProBadge form="solid" ground="ink" tooltip={false} label="Pro" />
             <p className="text-lg leading-tight font-bold tracking-tight">
-              {teamName ? `${teamName} Is on ${name}` : `You’re on ${name}`}
+              {spaceName ? `${spaceName} Is on ${name}` : `You’re on ${name}`}
             </p>
             <p className="text-[13px] leading-normal text-slate-300">
-              {teamName
-                ? 'The team’s new limits are live in every app.'
-                : 'Your new limits are live in every app.'}
+              Your space’s new limits are live in every app.
             </p>
           </div>
           <Tooltip label="Dismiss">

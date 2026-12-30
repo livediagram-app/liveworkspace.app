@@ -2,6 +2,7 @@
 // person's or a team's. Reads never answer `sealed` to anything but the internal door and the reseal sweep, which
 // open it; every other reader takes the row without it (`AiKeyState`).
 import type { KeyProviderId } from '@liveworkspace/ai';
+import { NOT_MY_WORK } from '../teams/my-work.ts';
 import { MAX_TEAMS_PER_ACCOUNT } from '../teams/shared.ts';
 import {
   openAiKey,
@@ -75,7 +76,7 @@ export async function readTeamAiKeys(db: D1Database, userId: string): Promise<Te
        FROM team_member m JOIN team t ON t.id = m.teamId
        LEFT JOIN ai_key k ON k.owner_kind = 'team' AND k.owner_id = t.id
        LEFT JOIN ai_team_use u ON u.user_id = m.userId AND u.team_id = t.id
-       WHERE m.userId = ? AND m.status = 'joined' AND t.deletedAt IS NULL
+       WHERE m.userId = ? AND m.status = 'joined' AND t.deletedAt IS NULL AND ${NOT_MY_WORK('t')}
        ORDER BY t.name COLLATE NOCASE, t.id LIMIT ?`,
     )
     .bind(userId, MAX_TEAMS_PER_ACCOUNT)

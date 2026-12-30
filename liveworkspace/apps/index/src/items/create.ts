@@ -9,7 +9,8 @@ import {
   type ItemAgent,
   type ItemSource,
 } from '@liveworkspace/index-client';
-import { type Person, scopeOf } from '../auth';
+import type { Person } from '../auth';
+import { placeOf } from '../my-work';
 import { isId } from '../codec';
 import { defaultPlacement } from '../default-placement';
 import { touchItem } from '../drive';
@@ -19,7 +20,7 @@ import type { Env } from '../env';
 import { readTitle, getFolderRow } from '../folders';
 import { signingKey, mintGrant } from '../grants';
 import { readObject, badRequest, forbidden, notFound, fail, conflict, json } from '../http';
-import { type ItemRow, type Access, decorate } from '../rows';
+import { type ItemRow, type Access, decorate, memberAccess } from '../rows';
 import { eventStatements } from '../events';
 import { drainTombstonesSoon } from '../purge';
 import { DEFAULT_TITLE } from './shared';
@@ -59,18 +60,22 @@ export async function createItem(ctx: PersonContext): Promise<Response> {
   // The agent an API client's create was made by (Work Tracker 1381), for its `created` event.
   const agent = parseItemAgent(body.agent);
   if (agent === undefined) return badRequest('invalid_agent');
-  let teamId = body.teamId ?? null;
+  const teamId = body.teamId ?? null;
   if (teamId && !(await inTeamNow(env, person, teamId))) return forbidden('not_team_member');
-  let scope = scopeOf(person.id, teamId);
+  // In someone's My Work it is made theirs, so it stays when its maker leaves (my-work.ts).
+  let place = placeOf(person.id, teamId);
   let folderId = body.folderId ?? null;
   if (folderId) {
     const folder = await getFolderRow(env, folderId);
-    if (!folder || folder.scope !== scope) return notFound('folder_not_found');
+    if (!folder || folder.scope !== place.scope) return notFound('folder_not_found');
   }
   // No place named (no `folderId` key, no team) and an intent: the person's default folder for it, if any.
   if (!('folderId' in body) && teamId === null && intent !== null) {
     const placed = await defaultPlacement(env, person, body.app, intent as string);
-    if (placed) ({ folderId, teamId, scope } = placed);
+    if (placed) {
+      folderId = placed.folderId;
+      place = { ownerId: placed.ownerId, teamId: placed.teamId, scope: placed.scope };
+    }
   }
   // Without a key there would be no grant to open it with: refuse before making the row.
   if (!(await signingKey(env))) return fail(503, 'grants_unavailable');
@@ -80,9 +85,9 @@ export async function createItem(ctx: PersonContext): Promise<Response> {
     id: (body.id as string | undefined) ?? crypto.randomUUID(),
     app: body.app,
     kind: APP_KINDS[body.app],
-    owner_id: person.id,
-    team_id: teamId,
-    scope,
+    owner_id: place.ownerId,
+    team_id: place.teamId,
+    scope: place.scope,
     folder_id: folderId,
     title,
     source: source as ItemSource | null,
@@ -104,6 +109,7 @@ export async function createItem(ctx: PersonContext): Promise<Response> {
       row,
       createdDetail(row.source, agent),
       body.synced === true ? 'synced' : 'created',
+      person.id,
     );
   } catch (err) {
     if (err instanceof ItemPurgingError) return conflict('item_purging');
@@ -111,7 +117,7 @@ export async function createItem(ctx: PersonContext): Promise<Response> {
     throw err;
   }
   touchItem(ctx.drive, row);
-  const access: Access = { level: 'edit', tabId: null, via: 'owner', code: null };
+  const access = memberAccess(row, person);
   const grant = await mintGrant(env, {
     app: row.app,
     sub: person.id,
@@ -119,11 +125,11 @@ export async function createItem(ctx: PersonContext): Promise<Response> {
     level: 'edit',
     tabId: null,
     ownerId: row.owner_id,
-    teamId,
+    teamId: row.team_id,
   });
   console.info('[index] created', {
     app: row.app,
-    team: teamId !== null,
+    team: row.team_id !== null,
     filed: !('folderId' in body) && folderId !== null ? 'default' : 'given',
   });
   return json({ item: await itemFor(env, person, row, access), grant }, { status: 201 });
@@ -165,6 +171,8 @@ export async function insertItem(
   row: ItemRow,
   detail: Record<string, string | null> | null = null,
   type: 'created' | 'synced' = 'created',
+  // Who made it: its owner, but for one made in someone else's My Work.
+  actorId: string = row.owner_id,
 ): Promise<void> {
   const db = env.INDEX_DB;
   const insert = db
@@ -194,7 +202,7 @@ export async function insertItem(
     ...eventStatements(db, {
       itemId: row.id,
       type,
-      actorId: row.owner_id,
+      actorId,
       detail,
       at: row.created_at,
     }),

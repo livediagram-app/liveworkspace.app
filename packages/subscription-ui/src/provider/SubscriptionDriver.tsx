@@ -23,6 +23,7 @@ import {
   type SubscriptionLoad,
 } from '../state';
 import {
+  organisationHrefOn,
   pricingHrefOn,
   SUBSCRIPTION_STALE_MS,
   type SubscriptionHost,
@@ -386,7 +387,6 @@ export function SubscriptionDriver({
       patchOwner(owner, (summary) => {
         const next = { ...summary };
         delete next.endedAt;
-        delete next.endedTier;
         return next;
       });
       // Gone here at once; another browser hears it from the service. A failed word comes back on the next read.
@@ -415,6 +415,7 @@ export function SubscriptionDriver({
       organisations,
       enterTeam,
       pricingHref: pricingHrefOn(origin),
+      organisationHref: (id) => organisationHrefOn(origin, id),
       signInHref: signInHref ?? null,
     }),
     [
@@ -456,7 +457,7 @@ export function SubscriptionDriver({
       {welcomed ? (
         <SubscribedNotice
           tier={welcomed.tier}
-          teamName={welcomed.name}
+          spaceName={welcomed.name}
           pricingHref={host.pricingHref}
           onDismiss={dismissWelcome}
         />
@@ -470,7 +471,7 @@ export function SubscriptionDriver({
  * service says it is paid. A checkout only starts for an owner that is Free (the service refuses any other), so that
  * owner paid now is something gained since leaving. Nothing when the browser kept no word of leaving (storage
  * refused, an address with the marker opened cold) or left for the portal: what was gained cannot be known, and a
- * cancelled team checkout must never announce the person's own Pro.
+ * cancelled checkout for another space must never announce My Work's.
  */
 export function subscribedSummary(
   me: { personal: SubscriptionSummary; teams: (SubscriptionSummary & { name: string })[] },

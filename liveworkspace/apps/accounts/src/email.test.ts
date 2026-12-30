@@ -227,7 +227,7 @@ describe('teamInviteEmail', () => {
   it('keeps its plain-text part, every link written out', () => {
     const email = teamInviteEmail(base, 'Design', 'Ada', 'tok_1');
     expect(email.subject).toBe('Ada invited you to Design on liveworkspace');
-    expect(email.text).toContain('Ada invited you to join the team Design on liveworkspace.');
+    expect(email.text).toContain('Ada invited you to join Design on liveworkspace.');
     expect(email.text).toContain('https://liveworkspace.app/explorer/invites?invite=tok_1');
     expect(email.text).toContain('https://liveworkspace.app/join/decline?token=tok_1');
   });

@@ -66,7 +66,7 @@ function asObject(): MirrorApi {
   return {
     isConnected: async (p) => (wake(), m.isConnected(p)),
     connectGoogle: (p, code, uri) => (wake(), m.connect(p, code, uri)),
-    connection: async (p) => (wake(), m.connectionSummary(p)),
+    connection: async (p, i) => (wake(), m.connectionSummary(p, i)),
     confirmSwitch: (p) => (wake(), m.confirmSwitch(p)),
     cancelSwitch: (p) => (wake(), m.cancelSwitch(p)),
     disconnect: (p) => (wake(), m.disconnect(p)),
@@ -558,6 +558,104 @@ describe('when the mirror is unavailable', () => {
   });
 });
 
+// My Work's plan at the routes (drive.md "Pro").
+describe('My Work’s plan', () => {
+  const post = async (path: string, body?: unknown) =>
+    call(path, { method: 'POST', bearer: await token(PERSON), body });
+  const connection = async () =>
+    (await call('/api/drive/connection', { bearer: await token(PERSON) })).json();
+
+  async function signedState() {
+    return ((await (await post('/api/drive/state', {})).json()) as { state: string }).state;
+  }
+
+  async function connect(user = GOOGLE_USER) {
+    const state = await signedState();
+    return post('/api/drive/connect', { code: h.google.consent(user), state });
+  }
+
+  it('refuses a connect on Free 403 needs_pro, up front and at connect, and never reaches Google', async () => {
+    h.index.included.set(PERSON, false);
+    const refused = await post('/api/drive/state', {});
+    expect(refused.status).toBe(403);
+    expect(await refused.json()).toEqual({ error: 'needs_pro' });
+    expect(objectWakes).toBe(0);
+    // A state signed on Pro, then a downgrade before the code came back.
+    h.index.included.set(PERSON, true);
+    const state = await signedState();
+    h.index.included.set(PERSON, false);
+    const googleBefore = h.google.requests.length;
+    const res = await post('/api/drive/connect', { code: h.google.consent(GOOGLE_USER), state });
+    expect(res.status).toBe(403);
+    expect(await res.json()).toEqual({ error: 'needs_pro' });
+    expect(h.google.requests.length).toBe(googleBefore);
+    expect(h.store.connection()).toBeNull();
+    expect(await connection()).toEqual({ connected: false, included: false });
+  });
+
+  it('connects on Pro', async () => {
+    h.index.included.set(PERSON, true);
+    expect(await (await connect()).json()).toMatchObject({ outcome: 'connected' });
+    expect(await connection()).toMatchObject({ connected: true, included: true, reason: null });
+  });
+
+  it('answers a connect 503 plan_unavailable while the tier can’t be learnt', async () => {
+    const state = await signedState();
+    h.index.included.set(PERSON, null);
+    for (const res of [
+      await post('/api/drive/state', {}),
+      await post('/api/drive/connect', { code: h.google.consent(GOOGLE_USER), state }),
+    ]) {
+      expect(res.status).toBe(503);
+      expect(await res.json()).toEqual({ error: 'plan_unavailable' });
+    }
+    expect(h.store.connection()).toBeNull();
+  });
+
+  it('shows a downgraded mirror paused at once, keeps it so on Check now, and resumes on Pro', async () => {
+    await connect();
+    await h.runDue();
+    h.index.included.set(PERSON, false);
+    expect(await connection()).toMatchObject({ connected: true, included: false, reason: 'plan' });
+    const googleBefore = h.google.requests.length;
+    h.clock.advance(60_000);
+    expect(await (await post('/api/drive/check')).json()).toMatchObject({
+      included: false,
+      reason: 'plan',
+    });
+    await h.runDue();
+    expect(h.google.requests.length).toBe(googleBefore);
+    const adopt = await post('/api/drive/adopt', { folderId: 'folder_x' });
+    expect(adopt.status).toBe(403);
+    expect(await adopt.json()).toEqual({ error: 'needs_pro' });
+    h.index.included.set(PERSON, true);
+    await post('/api/drive/check');
+    await h.runDue();
+    expect(h.store.connection()!.pausedReason).toBeNull();
+    expect(h.google.requests.length).toBeGreaterThan(googleBefore);
+  });
+
+  it('refuses to finish a switch of Google account on Free, keeping the account connected', async () => {
+    await connect();
+    expect(await (await connect('ada-other')).json()).toMatchObject({ outcome: 'switch_pending' });
+    h.index.included.set(PERSON, false);
+    const account = h.store.connection()!.googleAccount;
+    expect((await post('/api/drive/account-switch')).status).toBe(403);
+    expect(h.store.connection()!.googleAccount).toBe(account);
+  });
+
+  it('is asked of My Work alone: a team on Pro doesn’t carry it, nor My Work a team', async () => {
+    h.index.admins.set('team_1', new Set([PERSON]));
+    h.index.included.set(PERSON, false);
+    const team = { teamId: 'team_1', folderName: 'Acme' };
+    expect((await post('/api/drive/state', team)).status).toBe(200);
+    h.index.included.set(PERSON, true);
+    h.index.included.set('team_1', false);
+    const refused = await post('/api/drive/state', team);
+    expect(await refused.json()).toEqual({ error: 'team_needs_pro' });
+  });
+});
+
 // A team's mirror through the routes (drive.md "A team's mirror", "The service's routes for a team"): who runs the team
 // is accounts' answer now, never the token; one connection per team, refused before the second admin leaves.
 describe('a team’s routes', () => {
@@ -622,6 +720,19 @@ describe('a team’s routes', () => {
     }
   });
 
+  it('mirrors nobody’s My Work as a team’s, whoever runs it', async () => {
+    const bearer = await token(MEMBER);
+    const shared = 'my_user_ada';
+    for (const [path, init] of [
+      ['/api/drive/state', { method: 'POST', body: { teamId: shared, folderName: 'Hers' } }],
+      [`/api/drive/team-connection?team=${shared}`, { method: 'GET' }],
+      ['/api/drive/check', { method: 'POST', body: { teamId: shared } }],
+    ] as const) {
+      const res = await call(path, { ...init, bearer });
+      expect(res.status, path).toBe(400);
+    }
+  });
+
   it('refuses a member with 403 at every route, and wakes no object', async () => {
     const bearer = await token(MEMBER);
     const routes: [string, { method: string; body?: unknown }][] = [
@@ -677,14 +788,14 @@ describe('a team’s routes', () => {
     expect(h.store.connection()).toBeNull();
   });
 
-  // Work Tracker 1973 (drive.md "Pro for Teams").
-  it('refuses a team not on Pro for Teams 403 team_needs_pro, up front and at connect, and never reaches Google', async () => {
+  // Work Tracker 1973 (drive.md "Pro").
+  it('refuses a team not on Pro 403 team_needs_pro, up front and at connect, and never reaches Google', async () => {
     h.index.included.set(TEAM, false);
     const refused = await teamState(ADMIN);
     expect(refused.status).toBe(403);
     expect(await refused.json()).toEqual({ error: 'team_needs_pro' });
     expect(objectWakes).toBe(0);
-    // A state signed while it had Pro for Teams, then a downgrade before the code came back.
+    // A state signed while it had Pro, then a downgrade before the code came back.
     h.index.included.set(TEAM, true);
     const { state } = (await (await teamState(ADMIN)).json()) as { state: string };
     h.index.included.set(TEAM, false);

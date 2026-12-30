@@ -43,7 +43,7 @@ const LIST: Alternative[] = [
     rows: [
       {
         label: 'Price',
-        us: 'Free, every feature (a few limits rise on paid plans)',
+        us: 'Free, almost every feature (a few limits rise on Pro)',
         them: 'Paid per member after a 30-day free trial',
       },
       { label: 'Open source', us: 'Yes, MIT-licensed', them: 'No, a hosted product' },
@@ -86,7 +86,7 @@ const LIST: Alternative[] = [
       'Calendar sync, so a scheduled meeting opens in the right room.',
     ],
     usBest: [
-      'Free for everyone and MIT-licensed, with every feature on the free plan, no trial that runs out and no card.',
+      'Free for everyone and MIT-licensed, with almost every feature on the free plan, no trial that runs out and no card.',
       'Open a link and you are in, with no sign-up, even to create a Space or to talk, and nothing to install.',
       'Walk up to someone and you hear them: voices fade as you walk away, a camera or a shared screen shows as a bubble above your character, and a room’s walls keep its call private.',
       'Walk the office in real 3D, drawn in your browser: walls stand up with framed doorways and windows, the light follows your clock with lamps after dark and now and then rain or snow, and birds, butterflies and ducks go about the place.',
@@ -98,7 +98,7 @@ const LIST: Alternative[] = [
       'Share links for each role: an Editor reshapes the office, and a Participant, the default, walks, talks and reacts without moving a thing. Add a password or an expiry, or revoke a link at any time.',
       'A free REST API, so your own scripts can set up your Spaces, and Automations: rules a Space runs on its own, so a room tidies itself once everyone leaves and Slack or Teams hears when the office opens.',
       'Calls start from the work: press Call on your work in livediagram, liveplanner, livedocuments, livedesign or liveknowledge and a call about it opens, and Wrap Up sends the summary to a knowledgebase.',
-      'Your Spaces can sync to your own Google Drive, or stay Offline and never reach our servers.',
+      'Your Spaces can sync to your own Google Drive with Pro, or stay Offline and never reach our servers.',
       'Start a Meeting when a team just wants to talk: a grid of tiles, each showing an avatar until the camera is on, where everyone hears everyone at full volume, on the same call and with the same share links as the 3D Space.',
       'Line the office up with Align and Distribute on a Space’s pieces, a Room carrying its Doors and Windows along.',
     ],
@@ -128,7 +128,7 @@ const LIST: Alternative[] = [
       {
         heading: 'Free to start, and open',
         paragraphs: [
-          'livehuddle keeps no feature behind a paywall: every feature works on the free plan at livehuddle.app, and paid plans raise a few limits, such as call minutes. The whole codebase is MIT-licensed and public, so anyone can read exactly how it works. A guest’s new Space is kept in their browser until they press Share, which syncs it in one step, and accounts are optional.',
+          'Almost every feature works on the free plan at livehuddle.app, and Pro adds Google Drive sync and raises a few limits, such as call minutes. The whole codebase is MIT-licensed and public, so anyone can read exactly how it works. A guest’s new Space is kept in their browser until they press Share, which syncs it in one step, and accounts are optional.',
         ],
       },
     ],
@@ -147,7 +147,7 @@ const LIST: Alternative[] = [
       },
       {
         q: 'Is livehuddle really free?',
-        a: 'Yes. Every feature works on the free plan, with no trial and no card; paid plans raise a few limits, such as call minutes. The code is MIT-licensed and public.',
+        a: 'Yes. Almost every feature works on the free plan, with no trial and no card; Pro adds Google Drive sync and raises a few limits, such as call minutes. The code is MIT-licensed and public.',
       },
     ],
   },
@@ -163,7 +163,7 @@ const LIST: Alternative[] = [
     rows: [
       {
         label: 'Price',
-        us: 'Free, every feature (a few limits rise on paid plans)',
+        us: 'Free, almost every feature (a few limits rise on Pro)',
         them: 'Free for up to 5 members, then $16 per member a month',
       },
       { label: 'Open source', us: 'Yes, MIT-licensed', them: 'No, a hosted product' },
@@ -206,7 +206,7 @@ const LIST: Alternative[] = [
       'Furniture and decor you can customise for an office that looks its best.',
     ],
     usBest: [
-      'Free for everyone and MIT-licensed: no limits on people, guests, floors or rooms, on any plan.',
+      'Free for everyone and MIT-licensed: no limits on who walks in, guests, floors or rooms, on any plan.',
       'Open a link and walk in, with no sign-up, even to create a Space or to talk, and nothing to install.',
       'Voices fade as you walk away, cameras and shared screens show as bubbles above the characters, and a meeting room’s walls keep its call private.',
       'Walk the office in real 3D, drawn in your browser: walls stand up with framed doorways and windows, the light follows your clock with lamps after dark and now and then rain or snow, and birds, butterflies and ducks go about the place.',
@@ -218,7 +218,7 @@ const LIST: Alternative[] = [
       'Participant links let people walk, talk and react without moving the furniture, and a Space can take a password and any link an expiry.',
       'A free REST API, so a script can set up a Space, and Automations, so a meeting room puts itself back once everyone leaves and Slack or Teams hears when the first person arrives.',
       'Calls start from the work: press Call on your work in livediagram, liveplanner, livedocuments, livedesign or liveknowledge and a call about it opens, and Wrap Up sends the summary to a knowledgebase.',
-      'Your Spaces can sync to your own Google Drive, or stay Offline and never reach our servers.',
+      'Your Spaces can sync to your own Google Drive with Pro, or stay Offline and never reach our servers.',
       'Start a Meeting when a team just wants to talk: a grid of tiles, each showing an avatar until the camera is on, where everyone hears everyone at full volume, on the same call and with the same share links as the 3D Space.',
       'Line the office up with Align and Distribute on a Space’s pieces, a Room carrying its Doors and Windows along.',
     ],
@@ -245,7 +245,7 @@ const LIST: Alternative[] = [
       {
         heading: 'Free, open and yours',
         paragraphs: [
-          'Every feature works on the free plan, with no trial and no card. The whole codebase is MIT-licensed and public. Anyone can create a Space without signing up; a guest’s new Space is kept in their browser until they press Share, which syncs it in one step. Export a tab as PNG, SVG, a PDF with real, selectable text, or a JSON file that imports back, and script the rest with the free REST API.',
+          'Almost every feature works on the free plan, with no trial and no card. The whole codebase is MIT-licensed and public. Anyone can create a Space without signing up; a guest’s new Space is kept in their browser until they press Share, which syncs it in one step. Export a tab as PNG, SVG, a PDF with real, selectable text, or a JSON file that imports back, and script the rest with the free REST API.',
         ],
       },
     ],

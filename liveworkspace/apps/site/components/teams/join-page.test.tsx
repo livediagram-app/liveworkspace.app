@@ -46,6 +46,26 @@ afterEach(() => {
 });
 
 describe('JoinPage', () => {
+  it('calls someone’s My Work a space, never a team, to whoever is joining it', async () => {
+    vi.mocked(fetch).mockResolvedValueOnce(
+      new Response(
+        JSON.stringify({
+          teamId: 'my_user_ada',
+          teamName: 'Ada’s My Work',
+          organisation: null,
+          memberCount: 1,
+          signedIn: true,
+          alreadyMember: false,
+        }),
+        { status: 200 },
+      ),
+    );
+    act(() => root.render(<JoinPage />));
+    await act(async () => new Promise((r) => setTimeout(r, 0)));
+    expect(container.textContent).toContain('A space is the same in every liveworkspace app');
+    expect(container.textContent).not.toContain('A team is the same');
+  });
+
   it('isolates the organisation, so its direction never turns the member count around', async () => {
     act(() => root.render(<JoinPage />));
     await act(async () => new Promise((r) => setTimeout(r, 0)));

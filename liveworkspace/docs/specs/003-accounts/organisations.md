@@ -238,7 +238,7 @@ outside it).
   - someone already in that team, or already invited to it, is skipped ("Already in Design");
   - with Restrict Members on, an address off the organisation's domains is skipped ("gmail.com is outside Harbour
     Studio's domains");
-  - a team that would pass 200 members and invitations skips the rows past it ("Design is full"), and new teams past
+  - a team that would pass what its tier holds ([accounts.md](accounts.md#how-many-people-a-space-holds)) skips the rows past it ("Design is full"), and new teams past
     the organisation's 200 skip theirs ("Harbour Studio has 200 teams").
 - **The report** (**Check File**, the dialog widening into it) changes nothing. Before anything happens every word is
   in the future tense: three counts, **Will Be Added**, **Team Will Be Created** (or Teams) and **Rows Will Be Skipped**

@@ -9,7 +9,7 @@ import {
   meResponse,
   serviceFetch,
   setProForTests,
-  summary,
+  personal,
   team,
 } from '@liveworkspace/subscription-ui/testing';
 import { proOnForTests, withPro, type Who } from '@liveworkspace/subscription-ui/testing/who';
@@ -24,8 +24,8 @@ afterEach(cleanup);
 const service = () =>
   serviceFetch({
     me: meResponse({
-      personal: summary(ME, 'free', { usage: { automationRuns: { used: 40 } } }),
-      teams: [team(GARDEN, 'Garden', 'admin', 'team')],
+      personal: personal('free', { usage: { automationRuns: { used: 40 } } }),
+      teams: [team(GARDEN, 'Garden', 'admin', 'pro')],
     }),
   });
 
@@ -76,12 +76,12 @@ describe('My Work’s Usage tab', () => {
     });
     // The personal library's line, never a team's, over the shared list of the person's own summary.
     expect(
-      within(card).getByText('Items in your personal library count toward these limits.'),
+      within(card).getByText('Everything in My Work’s library counts toward these limits.'),
     ).toBeTruthy();
     expect(card.querySelector('[data-usage-list]')?.getAttribute('data-usage-list')).toBe(ME);
     const runs = card.querySelector('[data-usage-row="automationRunsPerMonth"]') as HTMLElement;
     expect(within(runs).getByText(/40/)).toBeTruthy();
-    // Free: what Pro (not Pro for Teams) allows beside the row.
+    // Free: what Pro allows beside the row.
     expect(within(runs).getByText(/on Pro$/)).toBeTruthy();
     expect(screen.getByRole('heading', { name: 'My Work' })).toBeTruthy();
   });

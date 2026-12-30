@@ -12,13 +12,13 @@ export const STRIPE_ENV: Pick<
   | 'STRIPE_SECRET_KEY'
   | 'STRIPE_WEBHOOK_SECRET'
   | 'STRIPE_PRICE_PRO'
-  | 'STRIPE_PRICE_TEAM'
+  | 'STRIPE_PRICE_LEGACY'
 > = {
   BILLING_PROVIDER: 'stripe',
   STRIPE_SECRET_KEY: 'rk_test_1',
   STRIPE_WEBHOOK_SECRET: 'whsec_test_1',
   STRIPE_PRICE_PRO: 'price_pro',
-  STRIPE_PRICE_TEAM: 'price_team',
+  STRIPE_PRICE_LEGACY: 'price_old',
 };
 
 type StripeCallRecord = {
@@ -61,13 +61,13 @@ export function stripeSub(
     ended_at: null,
     billing_cycle_anchor: seconds,
     created: seconds,
-    metadata: { owner, by: 'user_ada', unit_amount: team ? '6' : '8' },
+    metadata: { owner, by: 'user_ada', unit_amount: '6' },
     items: {
       data: [
         {
           id: 'si_1',
           quantity: quantity ?? (team ? 3 : 1),
-          price: { id: price ?? (team ? 'price_team' : 'price_pro') },
+          price: { id: price ?? 'price_pro' },
           current_period_start: Math.floor((periodStart ?? now) / 1000),
           current_period_end: Math.floor((periodEnd ?? now + 30 * 86_400_000) / 1000),
         },

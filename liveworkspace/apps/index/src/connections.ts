@@ -444,7 +444,11 @@ async function openAnswer(env: Env, person: Person | null, row: OpenRow): Promis
   // The target is there, so its title and owner are too.
   const base = { app, itemId: row.target_item_id, name: row.target_title! };
   // Its owner, or a joined member of its team, goes to it directly.
-  const direct = await ownAccess(env, { owner_id: row.owner_id!, team_id: row.team_id }, person);
+  const direct = await ownAccess(
+    env,
+    { owner_id: row.owner_id!, team_id: row.team_id, archived_at: row.archived_at },
+    person,
+  );
   if (direct) {
     const open: ConnectionOpen = {
       ...base,

@@ -28,6 +28,7 @@
     "./image-sniff": "./src/image-sniff.ts",
     "./image-summary": "./src/image-summary.ts",
     "./mcp-origin": "./src/mcp-origin.ts",
+    "./my-work": "./src/my-work.ts",
     "./participants": "./src/participants.ts",
     "./placement": "./src/placement.ts",
     "./ref-errors": "./src/ref-errors.ts",

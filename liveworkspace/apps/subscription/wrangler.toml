@@ -22,10 +22,10 @@ workers_dev = false
 #   SUBSCRIPTION_KEY_LIVEHUDDLE     shared with livehuddle's api Worker as SUBSCRIPTION_KEY
 #   SUBSCRIPTION_KEY_LIVEKNOWLEDGE  shared with liveknowledge's api Worker as SUBSCRIPTION_KEY
 #   SUBSCRIPTION_KEY_LIVESITES       shared with livesites's api Worker as SUBSCRIPTION_KEY
-#   SUBSCRIPTION_KEY_LIVEWORKSPACE  shared with the platform's own Workers (media) as SUBSCRIPTION_KEY
+#   SUBSCRIPTION_KEY_LIVEWORKSPACE  shared with the platform's own Workers (media, index, accounts) as SUBSCRIPTION_KEY
 # And, for a team's seats (its joined members, src/seats.ts), an OAuth client at accounts:
 #   ACCOUNTS_CLIENT_ID, ACCOUNTS_CLIENT_SECRET
-# Without them a team's seats are the minimum (3), or whatever the mock portal set, and a team's checkout, portal and
+# Without them a team's seats are 1, or whatever the mock portal set, and a team's checkout, portal and
 # billing changes answer 503 `accounts_unavailable`: who a team's admins are is asked of accounts, never read from a
 # token alone.
 [vars]
@@ -33,12 +33,13 @@ ENVIRONMENT = "production"
 # Pro is off by default (subscription.md "The flag"): every route answers 404 until this is "true".
 PRO_ENABLED = "false"
 # Stripe, with Managed Payments (subscription.md "Stripe"). It exists only once it has everything it needs: the
-# secrets STRIPE_SECRET_KEY and STRIPE_WEBHOOK_SECRET (wrangler secret put) and the two Prices below. Until then
+# secrets STRIPE_SECRET_KEY and STRIPE_WEBHOOK_SECRET (wrangler secret put) and the Price below. Until then
 # checkout and the portal answer 503 `billing_unavailable`. The mock NEVER runs in production, whatever this says.
 BILLING_PROVIDER = "stripe"
 # The live account (liveworkspace), set up by `stripe:setup --live` with the production webhook URL.
-STRIPE_PRICE_PRO = "price_1UhVeSE6jpyGAZ14D6zGetPP"
-STRIPE_PRICE_TEAM = "price_1UhVeTE6jpyGAZ14sdjy9u8i"
+STRIPE_PRICE_PRO = "price_1UhVeTE6jpyGAZ14sdjy9u8i"
+# Sold once and never again: the £8 Pro for one person, still Pro for whoever is on it (comma separated).
+STRIPE_PRICE_LEGACY = "price_1UhVeSE6jpyGAZ14D6zGetPP"
 STRIPE_PORTAL_CONFIGURATION = "bpc_1UhVeUE6jpyGAZ14xHVcFBOd"
 # Where media answers what each owner holds (Image Storage, Walkthroughs Stored), with the key the two Workers share
 # (src/media-usage.ts). The service binding below is used when it is there.
@@ -96,8 +97,8 @@ PRO_ENABLED = "true"
 # Staging bills through Stripe's sandbox (account liveworkspace sandbox), set up by `stripe:setup` with its test key
 # and the staging webhook URL. Its secrets STRIPE_SECRET_KEY and STRIPE_WEBHOOK_SECRET are the sandbox's.
 BILLING_PROVIDER = "stripe"
-STRIPE_PRICE_PRO = "price_1UfbclCqBPzPcNNfkITKfwBW"
-STRIPE_PRICE_TEAM = "price_1UfbcmCqBPzPcNNf7J3gLs0h"
+STRIPE_PRICE_PRO = "price_1UfbcmCqBPzPcNNf7J3gLs0h"
+STRIPE_PRICE_LEGACY = "price_1UfbclCqBPzPcNNfkITKfwBW"
 STRIPE_PORTAL_CONFIGURATION = "bpc_1UfbcnCqBPzPcNNfswenK2EY"
 MEDIA_URL = "https://staging.liveworkspace.app/api/media"
 SITE_ORIGIN = "https://staging.liveworkspace.app"

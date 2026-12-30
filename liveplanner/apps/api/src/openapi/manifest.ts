@@ -779,7 +779,7 @@ export const ROUTE_MANIFEST: RouteSpec[] = [
     segment: 'projects',
     tag: 'Automations',
     summary:
-      'Make a rule, last in the list: on once it has an action. Up to the plan’s rule limit (rulesMax on the list; 50 unless its owner’s tier sets another), names unique. Needs edit access to the whole plan, signed in or through that person’s API token (a read-only token only reads); never a link to one tab.',
+      'Make a rule, last in the list: on once it has an action. Up to the plan’s rule limit (rulesMax on the list; 50), names unique. Needs edit access to the whole plan, signed in or through that person’s API token (a read-only token only reads); never a link to one tab.',
     auth: 'clerk',
     tokenUsable: true,
     requestSchema: 'AutomationRuleBody',
@@ -2207,7 +2207,7 @@ export const ROUTE_MANIFEST: RouteSpec[] = [
     segment: 'images',
     tag: 'Images',
     summary:
-      "Upload a picture for an Image field of plan p (raw bytes, up to 10 MB; PNG, JPEG, WebP or GIF; X-Image-Width, X-Image-Height and X-Image-Original-Name headers). Into the caller's gallery at liveworkspace's media service; the plan may then serve it. An Editor or a Participant of the plan. 413 file_too_large names the cap in limitBytes; with subscriptions on the cap is a tier's (the better of the caller's and the plan owner's: 5 MB on Free, 25 MB on Pro and Pro for Teams) and the refusal also carries limit, current and owner.",
+      "Upload a picture for an Image field of plan p (raw bytes, up to 10 MB; PNG, JPEG, WebP or GIF; X-Image-Width, X-Image-Height and X-Image-Original-Name headers). Into the caller's gallery at liveworkspace's media service; the plan may then serve it. An Editor or a Participant of the plan. 413 file_too_large names the cap in limitBytes; with subscriptions on the cap is 25 MB on every tier and the refusal also carries limit, current and owner.",
     auth: 'guest-or-clerk',
     tokenUsable: true,
     query: [

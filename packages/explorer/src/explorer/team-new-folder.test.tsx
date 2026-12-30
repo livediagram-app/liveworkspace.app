@@ -52,6 +52,25 @@ describe('New Folder on a team’s page', () => {
     expect(await screen.findByDisplayValue('New Folder')).toBeTruthy();
   });
 
+  it('calls someone’s shared My Work a space, never a team, when it holds nothing', async () => {
+    render(
+      <Explorer
+        app="liveplanner"
+        client={createFakeIndex().client}
+        view={{ kind: 'team', id: 'my_user_ada', tab: 'files' }}
+        onNavigate={vi.fn()}
+        itemHref={(item) => `https://${item.app}.app/open/${item.id}`}
+        onCreate={vi.fn()}
+        teams={[{ id: 'my_user_ada', name: 'Ada’s My Work' }]}
+      />,
+    );
+    const empty = (await screen.findByText('No files yet')).closest<HTMLElement>(
+      '[data-empty-state]',
+    )!;
+    expect(within(empty).getByText('Files here are open to everyone in the space.')).toBeTruthy();
+    expect(screen.queryByText(/team files|in the team/)).toBeNull();
+  });
+
   it('offers it in the header’s New beside the team’s files', async () => {
     const index = createFakeIndex({ items: [makeItem(1, { teamId: 'team_1' })] });
     renderTeam(index, FILES);

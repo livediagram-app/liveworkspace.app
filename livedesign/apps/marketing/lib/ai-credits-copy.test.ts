@@ -18,6 +18,8 @@ describe.runIf(copyMustSayCredits(process.env.NEXT_PUBLIC_PRO_ENABLED))('AI limi
   });
 
   it('names the monthly allowance with the tiers numbers', () => {
-    expect(AI_CREDITS_ALLOWANCE).toMatch(/^monthly AI credits \(\d+ on Free, \d+ on Pro\)$/);
+    expect(AI_CREDITS_ALLOWANCE).toMatch(
+      /^monthly AI credits \(\d+ on Free, \d+ a member on Pro\)$/,
+    );
   });
 });

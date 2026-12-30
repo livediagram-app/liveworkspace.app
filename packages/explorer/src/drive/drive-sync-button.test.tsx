@@ -9,7 +9,7 @@ import {
   syncWords,
   whenWords,
 } from './DriveSyncButton';
-import { DriveSyncPill, SYNC_PILL_NAME } from './DriveSyncPill';
+import { DriveSyncPill, syncPillName } from './DriveSyncPill';
 import { DRIVE_OFF, type DriveSyncState } from './sync-state';
 import { DriveSeen, type DriveMarks } from './useDriveMarks';
 
@@ -284,7 +284,7 @@ describe('syncWords and whenWords', () => {
 describe('DriveSyncPill', () => {
   it('opens Cloud Sync, named for what it is', () => {
     const openCloudSync = renderIcon(marks());
-    const pill = screen.getByRole('button', { name: SYNC_PILL_NAME });
+    const pill = screen.getByRole('button', { name: syncPillName(false) });
     expect(pill.textContent).toBe('Sync Enabled');
     expect(pill.querySelectorAll('svg path')).toHaveLength(6);
     fireEvent.click(pill);

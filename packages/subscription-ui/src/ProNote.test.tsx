@@ -31,7 +31,7 @@ describe('ProNote', () => {
     expect(screen.getByRole('note')).toBeTruthy();
     rerender(<ProNote owner={ownerView(ME, 'manage', 'pro')}>{WORDS}</ProNote>);
     expect(container.innerHTML).toBe('');
-    rerender(<ProNote owner={ownerView(GARDEN, 'ask_admin', 'team')}>{WORDS}</ProNote>);
+    rerender(<ProNote owner={ownerView(GARDEN, 'ask_admin', 'pro')}>{WORDS}</ProNote>);
     expect(container.innerHTML).toBe('');
   });
 

@@ -11,7 +11,12 @@ import type { Env } from './env';
 import type { FolderRow } from './folders';
 import { reachesFolder } from './fresh-teams';
 
-type DefaultPlacement = { folderId: string; teamId: string | null; scope: string };
+type DefaultPlacement = {
+  folderId: string;
+  ownerId: string;
+  teamId: string | null;
+  scope: string;
+};
 
 /** The first working default of this create's keys, or null. One read for the defaults and their folders. */
 export async function defaultPlacement(
@@ -22,17 +27,19 @@ export async function defaultPlacement(
 ): Promise<DefaultPlacement | null> {
   const keys = placementDefaultKeysFor(app, intent);
   const { results } = await env.INDEX_DB.prepare(
-    `SELECT d.default_key, f.id, f.team_id, f.scope FROM placement_defaults d
+    `SELECT d.default_key, f.id, f.owner_id, f.team_id, f.scope FROM placement_defaults d
      JOIN folders f ON f.id = d.folder_id
      WHERE d.person_id = ? AND d.default_key IN (${keys.map(() => '?').join(', ')})`,
   )
     .bind(person.id, ...keys)
-    .all<{ default_key: string } & Pick<FolderRow, 'id' | 'team_id' | 'scope'>>();
+    .all<{ default_key: string } & Pick<FolderRow, 'id' | 'owner_id' | 'team_id' | 'scope'>>();
   if (results.length === 0) return null;
   for (const key of keys) {
     const row = results.find((r) => r.default_key === key);
     if (row && (await reachesFolder(env, person, row))) {
-      return { folderId: row.id, teamId: row.team_id, scope: row.scope };
+      // A folder in someone's My Work files what is made in it as theirs, as every create there is.
+      const ownerId = row.team_id === null ? row.owner_id : person.id;
+      return { folderId: row.id, ownerId, teamId: row.team_id, scope: row.scope };
     }
   }
   return null;

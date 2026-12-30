@@ -86,7 +86,7 @@ export function DeclinePage() {
       {state.kind === 'ready' && state.status === 'invited' && (
         <Notice
           title={`Decline the invitation to ${isolatedName(state.teamName)}?`}
-          body="You won’t join the team, and its admins will see you declined. To accept instead, sign in with the address it was sent to."
+          body="You won’t join the space, and its admins will see you declined. To accept instead, sign in with the address it was sent to."
         >
           <Button
             variant="none"

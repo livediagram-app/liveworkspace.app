@@ -13,7 +13,6 @@ import {
   type PaidTier,
   type SubscriptionState,
 } from '@liveworkspace/subscription';
-import { SEATS_MAX } from '../config';
 
 /** One row of `subscriptions`, as it is stored. */
 export type SubscriptionRow = {
@@ -109,10 +108,9 @@ type SubscriptionPatch = Partial<
   >
 >;
 
-/** A whole number of seats a team may hold, or null. */
+/** A whole number of seats a space may hold, or null. There is no most: Pro has no member limit. */
 export function seatsOf(value: unknown): number | null {
-  if (typeof value !== 'number' || !Number.isInteger(value) || value < 1 || value > SEATS_MAX)
-    return null;
+  if (typeof value !== 'number' || !Number.isSafeInteger(value) || value < 1) return null;
   return seatsFor(value);
 }
 
@@ -131,7 +129,7 @@ export function seatsOf(value: unknown): number | null {
  * - period_ended: active or cancelling to ended, now.
  * - renewed: active moves on a month from its period's end, on its anchor day, and only within the tolerance of
  *   that end: reported earlier it is refused, so months never stack.
- * - seats: a live team's seats, never below the minimum.
+ * - seats: a live space's seats, never fewer than 1.
  */
 export function changed(
   row: SubscriptionRow,
@@ -168,7 +166,7 @@ export function changed(
       return state === 'active' && now >= row.period_end - RENEWAL_TOLERANCE_MS ? nextPeriod : null;
     case 'seats': {
       const seats = seatsOf(change.seats);
-      if (row.tier !== 'team' || state === 'ended' || seats === null) return null;
+      if (state === 'ended' || seats === null) return null;
       return { seats, seats_checked_at: now };
     }
   }
@@ -209,7 +207,7 @@ export function subscribed(
     owner: input.owner,
     tier: input.tier,
     state: 'active',
-    seats: input.tier === 'team' ? seatsFor(input.seats) : 1,
+    seats: seatsFor(input.seats),
     currency: input.currency,
     unit_amount: input.unitAmount,
     period_start: now,
