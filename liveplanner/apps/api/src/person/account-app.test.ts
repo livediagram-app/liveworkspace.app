@@ -21,8 +21,8 @@ afterEach(() => {
 
 describe('account-app', () => {
   it('records a sighting, first only the first time, and never for a guest', async () => {
-    expect(await recordOwnerSighting(env, 'user_a')).toBe(true);
-    expect(await recordOwnerSighting(env, 'user_a')).toBe(false);
+    expect(await recordOwnerSighting(env, 'user_a')).toEqual({ first: true, method: 'Unknown' });
+    expect(await recordOwnerSighting(env, 'user_a')).toEqual({ first: false, method: 'Unknown' });
     expect(await recordOwnerSighting(env, GUEST)).toBeNull();
     expect(accounts.calls.map((c) => c.path)).toEqual(['/sightings', '/sightings']);
   });

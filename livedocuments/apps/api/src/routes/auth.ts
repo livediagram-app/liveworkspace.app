@@ -50,7 +50,7 @@ const auth = createAppAuth<Env, AuthUser & AppAuthUser>({
   notFound: () => notFound(),
   rateLimited: () => rateLimited(),
   clientRateKey,
-  reportSignIn: (env, userId, request) => reportSignIn(env, userId, request),
+  reportSignIn: (env, userId, request, sessionId) => reportSignIn(env, userId, request, sessionId),
 });
 
 // The refresh cookie cleared, the hint at `0` and the name cookies dropped, together.

@@ -20,6 +20,8 @@ export type HoverSeries = {
   // Styles the swatch and marker (a neutral line's `text-slate-500`, for a `currentColor` colour).
   className?: string;
   dashed?: boolean;
+  // A dash pattern of its own (SVG's stroke-dasharray).
+  dash?: string;
   // This line is the chart's Total: the tooltip shows it as the Total row, under the others.
   total?: boolean;
   // Each bucket's marker height, as a percentage from the plot's top; null draws no marker there.

@@ -140,6 +140,27 @@ An app's "Use Another Account" (a share link's restricted page, for someone sign
 `prompt=login` to the authorize endpoint (`/api/auth/sign-in?screen=switch`), so the accounts site asks who is signing
 in rather than handing back the session it already holds.
 
+## Counting how people sign in
+
+Telemetry shows sign-ups and sign-ins by the method used ([telemetry.md](../008-telemetry/telemetry.md#how-people-sign-in)).
+The method is known where the session is made, here, and counted by the app, so `sign-in-method.ts` carries it over:
+
+1. **Noted.** When Better Auth makes a session, the route that made it says how: `/sign-in/email-otp` is Email,
+   `/callback/google` Google, `/callback/github` GitHub. Never the account's connected providers. Connecting one makes
+   no session, so it is never noted.
+2. **Kept**, after the response, as a row of the `verification` table: `sign-in-method:<session id>`, holding the method
+   and the OAuth client the sign-in was for (none on liveworkspace.app itself). It lasts an hour, long enough for a new
+   account's welcome, and the daily sweep deletes it.
+3. **Spent.** The app reports the sign-in with its access token's `sid` (`POST internal/sightings`), and the first report
+   from that client takes the method and spends the note.
+
+**An existing session.** A report from any other app, or a later one from the same app, is `AlreadySignedIn`: the person
+used no method that time. So is a session older than the hour. A session younger than that with no note is `Unknown`: the
+note failed.
+
+Nothing here can slow or fail a sign-in: the note is written in `waitUntil`, and every failure is swallowed with a log line
+that names nobody.
+
 ## Closing an account
 
 An app's Delete Account closes the whole liveworkspace account, for every app. Being signed in is not enough on its

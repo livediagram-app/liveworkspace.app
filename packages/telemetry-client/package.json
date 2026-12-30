@@ -17,6 +17,7 @@
   },
   "dependencies": {
     "@liveworkspace/attribution": "workspace:*",
+    "@liveworkspace/sites": "workspace:*",
     "@liveworkspace/telemetry": "workspace:*"
   },
   "devDependencies": {

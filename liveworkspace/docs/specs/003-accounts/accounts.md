@@ -1741,6 +1741,7 @@ don't outlive their use:
 | An app's OAuth access token                                                                                                 | 7 days after it expired                 |
 | An app's OAuth refresh token (and the access tokens minted from it)                                                         | 7 days after it expired or was revoked  |
 | An API token                                                                                                                | 30 days after it expired or was revoked |
+| The note of how a session was signed in to (the method and the app, kept an hour)                                           | 1 day after it expired                  |
 | A sign-in or account deletion code                                                                                          | 1 day after it expired                  |
 | A team invitation declined, expired unanswered, or withdrawn (a `removed` row with no account)                              | 90 days after its last change           |
 
@@ -1768,7 +1769,8 @@ Each app counts a sign-up the first time it sees an account, and some send a one
 `account_app` (`migrations/0007_account_apps.sql`, `src/account-apps.ts`), which goes with the account.
 The app is always the calling client's own ([Which app a client is](#which-app-a-client-is)).
 
-- **A sighting** (`POST /api/account/internal/sightings` `{ userId }`) answers `{ first }`: true only
+- **A sighting** (`POST /api/account/internal/sightings` `{ userId, sessionId? }`) answers `{ first, method? }`: `method`,
+  given a session, is how the person signed in ([Counting how people sign in](sign-in.md#counting-how-people-sign-in)); `first` is true only
   the first time this app sees the account. One statement, an insert whose `RETURNING` row says it was
   new, so two requests racing still count one sign-up. An unknown account is never first.
 - **A milestone** (`POST /api/account/internal/milestones/claim` `{ userId, milestone }`, `milestone`
@@ -2195,7 +2197,7 @@ provider's own introspection and remembered per isolate for five minutes):
 | `POST /api/account/internal/owners/gone`         | `{ owners }` (up to 100 of `p:<account>`, `t:<team>`, `o:<organisation>`) → `{ owners: { [owner]: 'here' \| 'gone' \| 'unknown' } }`, for the subscription service |
 | `POST /api/account/internal/profiles/read`       | `{ ids }` (up to 100) → `{ profiles: Profile[] }`, the ids found                                                                                                   |
 | `POST /api/account/internal/profiles/write`      | `{ owner, name?, color? }` → `{ profile }`; null clears a field                                                                                                    |
-| `POST /api/account/internal/sightings`           | `{ userId }` → `{ first }`, for the client's own app                                                                                                               |
+| `POST /api/account/internal/sightings`           | `{ userId, sessionId? }` → `{ first, method? }`, for the client's own app                                                                                          |
 | `POST /api/account/internal/milestones/claim`    | `{ userId, milestone }` → `{ claimed }`, for the client's own app                                                                                                  |
 | `POST /api/account/internal/emails`              | `{ ids }` (up to 100 accounts) → `{ emails }`, verified addresses only                                                                                             |
 | `POST /api/account/internal/activity`            | `{ userId, at? }` → `{ ok }`: they saved something they own (a guest's is ignored)                                                                                 |

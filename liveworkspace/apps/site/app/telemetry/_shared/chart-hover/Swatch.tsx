@@ -1,12 +1,25 @@
 import type { HoverSeries } from './hover-model';
 
-// A line's swatch, in a legend or a tooltip row: a short stroke in the line's colour, dashed for a dashed line. Its
+// A line's swatch, in a legend or a tooltip row: a short stroke in the line's colour, dashed for a dashed line, in the line's own
+// `dash` when it has one. Its
 // `data-app` scopes `var(--color-brand-500)` to the line's app, and `className` colours a `currentColor` line.
 export function Swatch({
   series,
 }: {
-  series: Pick<HoverSeries, 'app' | 'dashed' | 'className' | 'color'>;
+  series: Pick<HoverSeries, 'app' | 'dashed' | 'dash' | 'className' | 'color'>;
 }) {
+  if (series.dash) {
+    return (
+      <svg
+        aria-hidden
+        data-app={series.app}
+        viewBox="0 0 22 2"
+        className={`h-0.5 w-[22px] shrink-0 ${series.className ?? ''}`}
+      >
+        <path d="M0 1H22" stroke={series.color} strokeWidth={2} strokeDasharray={series.dash} />
+      </svg>
+    );
+  }
   return (
     <span
       aria-hidden

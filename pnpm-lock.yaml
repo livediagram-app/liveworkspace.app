@@ -9531,6 +9531,9 @@ importers:
       '@liveworkspace/settings':
         specifier: workspace:*
         version: link:../../../packages/settings
+      '@liveworkspace/sites':
+        specifier: workspace:*
+        version: link:../../../packages/sites
       '@liveworkspace/telemetry':
         specifier: workspace:*
         version: link:../../../packages/telemetry
@@ -11860,6 +11863,9 @@ importers:
       '@liveworkspace/attribution':
         specifier: workspace:*
         version: link:../attribution
+      '@liveworkspace/sites':
+        specifier: workspace:*
+        version: link:../sites
       '@liveworkspace/telemetry':
         specifier: workspace:*
         version: link:../telemetry

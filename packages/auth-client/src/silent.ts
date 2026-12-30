@@ -37,6 +37,7 @@ import {
 } from './oauth';
 import { decodePkceCookie, encodePkceCookie } from './pkce-cookie';
 import { normalisedReturnPath } from './return-path';
+import { automatedBrowserSource } from '@liveworkspace/sites/automated-browser';
 import { withoutTrailingSlashes } from '@liveworkspace/api-schema/url-slashes';
 
 // The once-per-browser-session mark, in each app's own sessionStorage.
@@ -405,9 +406,9 @@ export function silentSignInBootScript(options: SilentBootOptions): string {
         `var b=st.getItem(${back});if(b!==null){st.removeItem(${back});` +
         `if(b===l.pathname+l.search)d.documentElement.setAttribute('${SILENT_RETURN_ATTRIBUTE}','')}`
       : '') +
-    // A frame (an embed, the workbench, a preview), a crawler, an audit or other automated browser, or no cookies
-    // to come back with.
-    `if(w.top!==w.self||n.webdriver||!n.cookieEnabled||/bot|crawl|spider|slurp|mediapartners|facebookexternalhit|embedly|preview|lighthouse/i.test(n.userAgent||''))return;` +
+    // A frame (an embed, the workbench, a preview), a crawler, an audit or other automated browser (the one check,
+    // @liveworkspace/sites/automated-browser), or no cookies to come back with.
+    `if(w.top!==w.self||!n.cookieEnabled||${automatedBrowserSource('n')})return;` +
     `if(skipped(l.pathname))return;` +
     // The tab's mark holds only while the person can't have signed in anywhere else since it was set: it goes when
     // the page was opened from another site (the tab may have been through a sign-in there) and when the tab comes
