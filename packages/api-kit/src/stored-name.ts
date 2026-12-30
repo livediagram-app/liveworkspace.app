@@ -1,10 +1,8 @@
-// The server half of the name cap (docs/specs/006-document/name-length.md): every
-// document and tab name the worker stores passes through here, so API-token
+// The server half of the name cap (each product's name-length.md): every item
+// and tab name an api stores passes through here, so API-token
 // callers, MCP tools and copies meet the same NAME_MAX_LENGTH the editor applies.
 
-import { NAME_MAX_LENGTH, truncateName } from '@liveknowledge/document';
-
-type CappedNameKind = 'document' | 'tab';
+import { NAME_MAX_LENGTH, truncateName } from '@liveworkspace/model-core/names';
 
 // Shortens a new or changed name with the shared truncateName. A name sent back
 // identical to the stored one is left alone, so an autosave or reorder echoing
@@ -12,7 +10,8 @@ type CappedNameKind = 'document' | 'tab';
 export function capStoredName(
   incoming: string,
   stored: string | null,
-  kind: CappedNameKind,
+  // What the log line calls it: the product's item, or `tab`.
+  kind: string,
 ): string {
   if (stored !== null && incoming === stored) return incoming;
   const capped = truncateName(incoming);

@@ -1,10 +1,10 @@
 import { describe, expect, it } from 'vitest';
-import { CHANGESET_ID_PATTERN } from '@liveknowledge/api-schema';
 import { mintChangesetId } from './changeset-id';
 
 describe('mintChangesetId', () => {
   it('mints cs_ and 10 lowercase Crockford base32 characters', () => {
-    for (let i = 0; i < 50; i += 1) expect(mintChangesetId()).toMatch(CHANGESET_ID_PATTERN);
+    for (let i = 0; i < 50; i += 1)
+      expect(mintChangesetId()).toMatch(/^cs_[0-9a-hjkmnp-tv-z]{10}$/);
   });
 
   it('spends 50 bits of randomness, 5 a character', () => {

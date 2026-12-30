@@ -410,7 +410,7 @@ Each step is its own PR, and both products build and pass their tests after ever
      api's OpenAPI document names (`TrashedProject`, `ProjectSource`, `DesignCommentThread`, …) keep a local
      declaration, so `/api/openapi.json` did not change. The SHA-256 digest four packages each held is one copy in
      `@liveworkspace/model-core/sha256`. Each module is a subpath and each product's `api-schema` re-exports it, so
-     no caller changed. Still per product: what is typed on its element model (`drag-preview`, and `embed-images`' ids, over `@liveworkspace/api-kit/embed-images`), its
+     no caller changed. Still per product: what is typed on its element model (`embed-images`' ids, over `@liveworkspace/api-kit/embed-images`), its
      vocabularies (telemetry, lint, room ops, changesets, views, CTA surfaces, page views), the workbench messages
      (their types carry the product's prefix) and its envelopes, which name its noun.
    - `ui`, third slice, with `template-previews` and the licences bindings: the palette icons and the diagram build
@@ -694,7 +694,7 @@ Each step is its own PR, and both products build and pass their tests after ever
        binds its brand and keeps its builders; `templates-golden.test.ts` pins every rendered email by hash, so
        the output is byte-identical.
      - Still per product: the lint and test configs (a few lines each), the CLI's version, png and io bindings,
-       `room-scope.ts` (its op kinds are the product's) and `person-tag.ts`.
+       `room-scope.ts` (its op kinds are the product's).
    - Fourth slices, what the product CLIs, MCPs, apis, help and marketing apps still copied, each one copy now:
      `api-kit`'s hosted-vars script (`scripts/hosted-vars.mjs`, each api's `scripts/hosted-vars.mjs` binding its
      `hosted-vars.json`), the image reference index's SQL (`image-ref-index`) and the workbench pairing's room closer
@@ -711,6 +711,16 @@ Each step is its own PR, and both products build and pass their tests after ever
      words and own handlers (livediagram its links and graphs, liveknowledge its import), and its tests run the shared
      suites in `testing/suites`. The thin bindings (`auth/`, `config/`, `debug`, `transport`) went: a caller hands
      `PRODUCT` to `cli-kit` itself. livediagram and liveplanner now wait quietly on a full room, as the others did.
+   - Sixth slice, what the apis, MCPs and wire schemas still copied. To `api-kit`: a stored name's cap (`stored-name`),
+     the person tag, a changeset's id and log lines, the release headers (`createServerRelease`), the telemetry relay
+     (`events-route`), the link unfurl (`unfurl-route`), the catalogues with icon search apart so an api without it
+     never bundles the icons (`catalogues-route`, `icon-search-route`) and the invitations list (`team-invites`); each
+     product binds its responses, vocabulary and headers, and its rate limiters stay its own. The tests every api
+     repeated are suites under `api-kit/testing` (service bindings, a failed request, hostile frames, the ids a Viewer
+     sees, archive routes, a scoped changeset's pictures, a closed account's rules, the relay, the catalogues). To
+     `mcp-kit`: the tools' api client and telemetry (`createProductApi`), the preview's emoji and the freehand packer.
+     To `api-schema`: the workbench messages (`createWorkbenchMessageParser`, each product its name, its item's word and
+     the messages only it has). To `element-model`: a drag's preview on the wire (`drag-preview`, `drag-preview-ride`).
 
 6. **Avatar mode out of livediagram's editor**, so a second product (livehuddle) can walk the same characters.
    `@liveworkspace/avatar` (`packages/avatar` then) held the parts of Avatar mode that read no element union: the sprite

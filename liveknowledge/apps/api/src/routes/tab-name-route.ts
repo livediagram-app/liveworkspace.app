@@ -4,7 +4,7 @@
 // the room as the same tab-meta an editor's own rename sends (CS42).
 
 import { getDocument, renameTab } from '../db';
-import { capStoredName } from '../names';
+import { capStoredName } from '@liveworkspace/api-kit/stored-name';
 import { forbidden, json, notFound } from '../responses';
 import { relayTabRename } from '../room-client';
 import {

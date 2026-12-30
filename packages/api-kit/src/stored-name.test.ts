@@ -1,6 +1,6 @@
-import { NAME_MAX_LENGTH } from '@liveknowledge/document';
+import { NAME_MAX_LENGTH } from '@liveworkspace/model-core/names';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { capStoredName } from './names';
+import { capStoredName } from './stored-name';
 
 const long = 'Quarterly platform migration plan for the payments team and friends';
 

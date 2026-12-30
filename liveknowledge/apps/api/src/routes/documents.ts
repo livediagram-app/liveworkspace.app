@@ -37,7 +37,7 @@ import {
 } from '@liveworkspace/index-app';
 import { aiEditingChange, carriedKnowledgeSettings } from '../knowledge/ai-editing-audit';
 import { DOCUMENT_OUTBOX } from '../document-room/document-outbox';
-import { capStoredName } from '../names';
+import { capStoredName } from '@liveworkspace/api-kit/stored-name';
 import {
   MAX_DECK_LEN,
   MAX_TAB_BYTES,

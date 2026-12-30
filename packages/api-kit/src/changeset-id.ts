@@ -1,9 +1,10 @@
-import { CHANGESET_ID_LENGTH } from '@liveknowledge/api-schema';
+// Every product's api-schema reads an id back by the same length (`changesets.ts` CHANGESET_ID_PATTERN).
+const CHANGESET_ID_LENGTH = 10;
 
 // Lowercase Crockford base32: no i, l, o or u, so an id read aloud or retyped survives (CS7).
 const ALPHABET = '0123456789abcdefghjkmnpqrstvwxyz';
 
-// A changeset id (docs/specs/024-agents/agent-changesets.md "What a changeset is"): `cs_` and 10
+// A changeset id (each product's docs/specs/024-agents/agent-changesets.md "What a changeset is"): `cs_` and 10
 // characters, 5 random bits each. A collision with an existing record is refused by the primary
 // key, and the pipeline mints again once (CS7).
 export function mintChangesetId(

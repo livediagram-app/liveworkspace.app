@@ -35,7 +35,7 @@ import {
   REACTION_PERSON_HEADER,
   reactionPersonFor,
 } from '@liveworkspace/api-kit/collab-key';
-import { personTagFor } from '../person-tag';
+import { personTagFor } from '@liveworkspace/api-kit/person-tag';
 import { isAccountOwner } from '../person/owner';
 import { documentRoom } from '../document-client';
 import type { Env } from '../types';
