@@ -201,6 +201,17 @@ of a version being approved; nobody reinstalls, and settings in the browser's sy
   cannot create them.
 - The job's summary names the version, what the store said (`PENDING_REVIEW`, `STAGED`, `PUBLISHED`) and any warning,
   and keeps the zip as an artifact for 30 days.
+- **Waiting changes are noticed.** Since a merge ships nothing, a change can be merged, its card done, and no browser
+  ever get it (a page asking a copy from before a feature reads it as missing, "Talking to the sites" above).
+  **Extension Unshipped** (`.github/workflows/extension-unshipped.yml`)
+  runs each morning, by hand, and after every Extension Release. It takes the commit the last release that sent
+  something (not a dry run) was built from, and lists the commits merged to `main` since that change what the
+  extension ships: anything in `liveworkspace/apps/extension` but its tests and test and lint config, and the
+  pages' contract with it (`packages/sites/src/extension.ts`). With any, it keeps one issue open, **Extension changes
+  waiting for a release**, naming each commit, the release it is measured from and how to send one; with none, it
+  closes that issue, naming the release. Shared packages the extension bundles are not counted: they change most days
+  for the apps, and would hold the issue open for good. A version the store later rejects counts as sent; the
+  Developer Dashboard says so by email.
 
 ## Speed
 

@@ -1273,7 +1273,9 @@ the browser on to the Explorer with the panel open ([Your account](#your-account
     in a new tab, and **Learn More**, the help article (`/help/supported-devices/browser-extension/` on
     liveworkspace.app). A line under them suits the browser: free from the Chrome Web Store for Chrome, Brave and
     the other Chromium browsers; in Edge, allow extensions from other stores when it asks; in Firefox, Safari or on
-    a phone, it runs in a Chromium browser on a computer.
+    a phone, it runs in a Chromium browser on a computer. In a Chromium browser a muted line follows: "Installed it
+    already? **Reload** this page.", Reload a button that reloads the page, since a browser lets a page ask an
+    extension only if it was there (at a version that can answer) when the page loaded.
   - **Installed:** **Connected: the extension is installed in this browser.** in green, then **Find it in Chrome**:
     click the puzzle piece at the right of the toolbar, then the pin beside liveworkspace, drawn as the toolbar with
     its extensions menu open, the two places numbered (our own drawing, not Google's pixels), and **Learn More**.

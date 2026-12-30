@@ -56,6 +56,29 @@ describe('Browser Extension, not installed', () => {
     expect(host.textContent).not.toContain('Connected');
   });
 
+  it('offers Reload for an extension added or updated after the page loaded, where it can run', async () => {
+    const reload = vi.fn();
+    await renderPanel({ detect: answer({ installed: false }), browser: 'chromium', reload });
+    expect(host.textContent).toContain('Installed it already? Reload this page.');
+    const button = [...host.querySelectorAll('button')].find((b) => b.textContent === 'Reload')!;
+    expect(button.type).toBe('button');
+    act(() => button.click());
+    expect(reload).toHaveBeenCalledOnce();
+
+    await renderPanel({ detect: answer({ installed: false }), browser: 'edge', reload });
+    expect(host.textContent).toContain('Installed it already?');
+    await renderPanel({ detect: answer({ installed: false }), browser: 'unsupported', reload });
+    expect(host.textContent).not.toContain('Installed it already?');
+    act(() => root.unmount());
+    root = createRoot(host);
+    await renderPanel({
+      detect: answer({ installed: true, version: '1', settings: false }),
+      browser: 'chromium',
+      reload,
+    });
+    expect(host.textContent).not.toContain('Installed it already?');
+  });
+
   it('is the store listing of the published item', () => {
     expect(EXTENSION_STORE_URL).toBe(
       `https://chromewebstore.google.com/detail/liveworkspace/${EXTENSION_ID}`,
@@ -207,6 +230,16 @@ describe('browserKind', () => {
       ),
     ).toBe('unsupported');
     expect(browserKind()).toBe('unsupported'); // jsdom
+  });
+
+  // Brave sends Chrome's own user agent (older builds added a Brave/ token), and installs from the same store listing.
+  // Detection never reads the browser at all, only the page's chrome.runtime, which Brave gives a page as Chrome does
+  // (checked with the store's 0.1.2 and main's build in Brave 159 and Chromium, Work Tracker 2047).
+  it('reads Brave as a Chromium browser', () => {
+    const brave =
+      'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/143.0.0.0 Safari/537.36';
+    expect(browserKind(brave)).toBe('chromium');
+    expect(browserKind(`${brave} Brave/143`)).toBe('chromium');
   });
 });
 

@@ -255,6 +255,11 @@ each workflow to it.
   Identity Federation (the `liveworkspace` project's `github` pool, this repository only) as the `extension-release`
   service account; no secret.
 
+- **Extension Unshipped** (`extension-unshipped.yml`): each morning, by hand, and after every Extension Release. It
+  lists the extension changes merged to `main` since the commit the last release (not a dry run) was built from,
+  and keeps one issue, "Extension changes waiting for a release", open while there are any and closed once there are
+  none (extension.md "Releases"). Its token reads Actions runs and writes issues, nothing else; no secret.
+
 - **The CLI** (`liveworkspace` on npm, the workspace `@liveworkspace/cli`, liveworkspace/docs/specs/023-cli/cli.md): every app's commands ship in one npm
   package. CI builds and packs it (`npm pack --dry-run`, in the platform's Build) on every run that reaches it, and
   a change to any app's `apps/cli` reaches it through turbo's graph. Deploy Production publishes it: see
