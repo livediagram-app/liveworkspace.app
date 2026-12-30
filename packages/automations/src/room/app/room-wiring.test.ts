@@ -27,13 +27,21 @@ type TestRoom = {
   -readonly [K in keyof AutomationsRoom]: AutomationsRoom[K];
 } & { stored: Map<string, StoredStanding>; armed: number; deferred: Promise<unknown>[] };
 
+// What the item holds and owes the index.
+const OUTBOX = `
+  CREATE TABLE item_tabs (item_id TEXT, tab_id TEXT, order_index INTEGER);
+  CREATE TABLE outbox (id INTEGER PRIMARY KEY, item_id TEXT, kind TEXT, key TEXT);
+  INSERT INTO item_tabs VALUES ('i1', 'second', 2), ('i1', 'first', 1);`;
+
 function roomOf(w: World, withCollab: boolean): TestRoom {
   w.sql.exec(COLLAB_SEEN_SCHEMA_STEP);
+  w.sql.exec(OUTBOX);
   const room = {
     stored: new Map<string, StoredStanding>(),
     armed: 0,
     deferred: [] as Promise<unknown>[],
     schemaReady: true,
+    flushAt: null,
     tier: null,
   } as unknown as TestRoom;
   room.state = {
@@ -230,5 +238,61 @@ describe('crossAppAuthor', () => {
     expect(
       await crossAppAuthor('u4', () => Promise.reject(new Error('accounts are down'))),
     ).toMatchObject({ id: 'u4', name: 'Someone' });
+  });
+});
+
+describe('an item that is back', () => {
+  const owed = (w: World) =>
+    w.sql
+      .exec<{ key: string }>("SELECT key FROM outbox WHERE kind = 'tab' ORDER BY id")
+      .toArray()
+      .map((r) => r.key);
+  const back = async (room: TestRoom) => {
+    await room.standing.take({ archived: true, trashed: false, at: 1 });
+    await room.standing.take({ archived: false, trashed: false, at: 2 });
+  };
+
+  it('owes the index every tab at once, where the app has an Inbox', async () => {
+    const w = world();
+    const room = roomOf(w, true);
+    await back(room);
+    expect(owed(w)).toEqual(['first', 'second']);
+    expect(room.flushAt).toBeLessThanOrEqual(Date.now());
+
+    const plain = world();
+    const without = roomOf(plain, false);
+    await back(without);
+    expect(owed(plain)).toEqual([]);
+    expect(without.flushAt).toBeNull();
+  });
+
+  it('asks the index on its alarm while it is put away, by its id', async () => {
+    const room = roomOf(world(), false);
+    const itemScopes = vi.fn(async () => [{ id: 'i1', team: null, owner: 'o', away: false }]);
+    const has = { id: null as string | null, env: undefined as object | undefined, bound: false };
+    room.standing = newRoomStanding(room, {
+      item: 'item',
+      itemWord: 'document',
+      collab: false,
+      asks: {
+        id: () => has.id,
+        env: () => has.env,
+        index: () => (has.bound ? { itemScopes } : null),
+      },
+    });
+    await room.standing.take({ archived: true, trashed: false, at: 1 });
+    const hour = 60 * 60_000;
+    // No env, no index bound, then no id yet: nobody to ask, and nothing to ask of.
+    await runRoomAutomations(room, hour);
+    has.env = {};
+    await runRoomAutomations(room, 2 * hour);
+    has.bound = true;
+    await runRoomAutomations(room, 3 * hour);
+    expect(itemScopes).not.toHaveBeenCalled();
+    expect(room.standing.putAway).toBe(true);
+    has.id = 'i1';
+    await runRoomAutomations(room, 4 * hour);
+    expect(itemScopes).toHaveBeenCalledWith(['i1']);
+    expect(room.standing.putAway).toBe(false);
   });
 });
