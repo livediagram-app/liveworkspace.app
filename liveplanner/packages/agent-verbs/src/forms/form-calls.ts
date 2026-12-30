@@ -4,7 +4,7 @@
 // draft, and writes only once every change has been checked: card types first, then the form (a new Form tab by a
 // changeset, an existing form through its route), then the tabs its responses go to.
 import type { ApiClient } from '@liveworkspace/api-client';
-import { CLIENT_HEADER, type FormLinkResponse } from '@liveplanner/api-schema';
+import { CLIENT_HEADER, PROJECT_FORMAT, type FormLinkResponse } from '@liveplanner/api-schema';
 import type { Tab } from '@liveplanner/project';
 import {
   FORM_VERSION,
@@ -384,6 +384,8 @@ export async function changeForm(
         body: JSON.stringify({
           form: d.form,
           rev: read.tab.rev,
+          // What this build reads, so the api can refuse one that would drop a question it does not know.
+          format: PROJECT_FORMAT,
           ...(d.themeChanged && d.formTab.theme ? { theme: d.formTab.theme } : {}),
         }),
       });

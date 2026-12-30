@@ -146,7 +146,7 @@ detailed Product Hunt write-up.
 > Planner, Content Calendar, Hiring Pipeline, OKRs, Product Launch, Feedback
 > Board, Task Tracker), a spreadsheet (Budget Planner, Timesheet, Invoice,
 > Expense Report, Sales Pipeline, Inventory), a form (Bug Report, Feedback,
-> Feature Request, Event RSVP, Job Application, Contact), or start blank. File
+> Feature Request, Event RSVP, Job Application, Contact, Survey), or start blank. File
 > plans into folders, share a folder with a team, and catch up on what
 > changed from Home and the Inbox.
 >

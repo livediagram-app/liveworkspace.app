@@ -13161,6 +13161,8 @@ export const COMPONENT_SCHEMAS: ComponentSchemas = {
       "single",
       "multi",
       "rating",
+      "nps",
+      "agree",
       "checkbox",
       "duration",
       "colour",
@@ -15018,7 +15020,8 @@ export const COMPONENT_SCHEMAS: ComponentSchemas = {
       "feature-request",
       "rsvp",
       "job-application",
-      "contact"
+      "contact",
+      "survey"
     ],
     "type": "string"
   },

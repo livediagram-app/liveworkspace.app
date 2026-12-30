@@ -1804,12 +1804,16 @@ export const ROUTE_MANIFEST: RouteSpec[] = [
     segment: 'projects',
     tag: 'Plans',
     summary:
-      "Replace a Form tab's form whole (an agent's form write): `{ form, rev? }`. The tab takes the form's heading as its name, and the change reaches everyone with the plan open. 409 form_changed (with `rev`) when the tab moved past the revision given, 409 form_locked while the form takes responses and the change is more than its settings, 400 not_a_form_tab. Edit access.",
+      "Replace a Form tab's form whole (an agent's form write): `{ form, rev?, format? }`. The tab takes the form's heading as its name, and the change reaches everyone with the plan open. 409 form_changed (with `rev`) when the tab moved past the revision given, 409 form_locked while the form takes responses and the change is more than its settings, 409 client_outdated when the form sent lacks an nps or agree question the stored one holds and `format` (the project format the caller was built for) is below 12 or absent, 400 not_a_form_tab. Edit access.",
     auth: 'guest-or-clerk',
     tokenUsable: true,
     requestSchema: {
       type: 'object',
-      properties: { form: { type: 'object' }, rev: { type: 'integer', minimum: 0 } },
+      properties: {
+        form: { type: 'object' },
+        rev: { type: 'integer', minimum: 0 },
+        format: { type: 'integer', minimum: 1 },
+      },
       required: ['form'],
     },
     statuses: [200, 400, 401, 403, 404, 409, 410, 413],

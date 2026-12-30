@@ -261,11 +261,11 @@ export function setRespondsTo(
   return null;
 }
 
-// The field New Field makes for `q` (newFieldFor: a choice with "Other" gets a text kind). A choice or rating field
-// is drawn on the card face, as a starter's are, so it reads at a glance on the board.
+// The field New Field makes for `q` (newFieldFor: a choice with "Other" gets a text kind). A choice or rating field,
+// or an NPS's number, is drawn on the card face, as a starter's are, so it reads at a glance on the board.
 function newFieldOf(q: FormQuestion, id: string, label: string): CustomFieldDef {
   const field = newFieldFor(q, id, label);
-  return ['choice', 'multichoice', 'rating'].includes(field.kind)
+  return q.type === 'nps' || ['choice', 'multichoice', 'rating'].includes(field.kind)
     ? { ...field, onCard: true }
     : field;
 }

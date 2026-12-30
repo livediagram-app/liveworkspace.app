@@ -71,14 +71,15 @@ describe('TEMPLATES catalogue', () => {
     'rsvp-form',
     'job-application-form',
     'contact-form',
+    'survey-form',
   ];
 
   // Hidden templates are buildable but never listed, so every user-facing count (the picker grids, the MCP
   // catalogue) is over the listed subset. The mechanism is generic; nothing ships hidden today.
   const listed = TEMPLATES.filter((t) => !t.hidden);
 
-  it('lists exactly 42 templates', () => {
-    expect(listed).toHaveLength(45);
+  it('lists exactly 46 templates', () => {
+    expect(listed).toHaveLength(46);
   });
 
   it('ships no hidden templates', () => {

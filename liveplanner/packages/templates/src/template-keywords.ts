@@ -157,6 +157,7 @@ const OWN_KEYWORDS: Readonly<Record<TemplateKind, readonly string[]>> = {
   'rsvp-form': ['rsvp', 'event', 'invite', 'attendance', 'party', 'guest', 'sign up'],
   'job-application-form': ['job', 'application', 'hiring', 'candidate', 'recruitment', 'careers'],
   'contact-form': ['contact', 'enquiry', 'inquiry', 'message', 'support', 'get in touch'],
+  'survey-form': ['nps', 'recommend', 'satisfaction', 'likert', 'agree', 'questionnaire', 'poll'],
   'team-retro': [
     'retro',
     'retrospective',

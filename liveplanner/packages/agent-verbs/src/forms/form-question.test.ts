@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { blankQuestion, OPTION_MAX } from '@liveplanner/forms';
+import { AGREE_OPTIONS, blankQuestion, OPTION_MAX } from '@liveplanner/forms';
 import { applyQuestionSet, questionFrom } from './form-question';
 
 // An agent's question (docs/specs/030-forms/forms.md "Agents", blueprint §15 "Question input"): made as the builder
@@ -22,6 +22,35 @@ describe('questionFrom', () => {
     });
     const rating = questionFrom({ type: 'rating', prompt: 'Rate us' }, 'q-2');
     expect(rating.ok && rating.question).toMatchObject({ scale: 5, style: 'stars' });
+  });
+
+  it('makes an NPS with the builder’s labels or its own, and an Agree or Disagree with its five', () => {
+    const nps = questionFrom({ type: 'nps', prompt: 'Recommend us?' }, 'q');
+    expect(nps.ok && nps.question).toMatchObject({
+      lowLabel: 'Not likely',
+      highLabel: 'Very likely',
+    });
+    const own = questionFrom(
+      { type: 'nps', prompt: 'Recommend us?', lowLabel: 'Never', highLabel: '' },
+      'q',
+    );
+    expect(own.ok && own.question).toEqual({
+      id: 'q',
+      type: 'nps',
+      prompt: 'Recommend us?',
+      lowLabel: 'Never',
+    });
+    const agree = questionFrom({ type: 'agree', prompt: 'It was easy' }, 'q');
+    expect(agree.ok && agree.question.options).toEqual([...AGREE_OPTIONS]);
+  });
+
+  it('refuses a scale for an NPS and options for an Agree or Disagree, as both are fixed', () => {
+    const scale = questionFrom({ type: 'nps', prompt: 'x', scale: 5 }, 'q');
+    expect(scale).toMatchObject({ ok: false, code: 'setting_not_for_type' });
+    expect(!scale.ok && scale.message).toContain('Its settings: lowLabel, highLabel.');
+    expect(questionFrom({ type: 'agree', prompt: 'x', options: ['Yes', 'No'] }, 'q')).toMatchObject(
+      { ok: false, code: 'setting_not_for_type' },
+    );
   });
 
   // docs/specs/030-forms/forms.md "Question types": a Date Range's Include Time, a Phone's placeholder.

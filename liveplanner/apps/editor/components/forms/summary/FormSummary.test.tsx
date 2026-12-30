@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
-import type { FormDefinition } from '@liveplanner/forms';
+import { AGREE_OPTIONS, type FormDefinition } from '@liveplanner/forms';
 import { cellKey, type Cell } from '@liveplanner/sheets';
 import { FormSummary } from './FormSummary';
 
@@ -123,6 +123,54 @@ describe('a board form', () => {
     ]);
     expect(
       why.getByText(/The newest 5 of 6\. Every answer is on Feedback Responses\./),
+    ).toBeTruthy();
+  });
+
+  // How an NPS score is rounded (forms.md): the score on screen is the shares on screen, taken away.
+  it('gives an NPS’s score with its three groups, and an agreement in scale order', () => {
+    const form: FormDefinition = {
+      ...FORM,
+      sections: [
+        {
+          id: 's',
+          title: '',
+          questions: [
+            { id: 'q-nps', type: 'nps', prompt: 'Recommend us?' },
+            { id: 'q-easy', type: 'agree', prompt: 'Easy', options: [...AGREE_OPTIONS] },
+          ],
+        },
+      ],
+    };
+    world.items = new Map([
+      card(1, 'A', 'Recommend us?\n0 / 10\n\nEasy\nAgree'),
+      card(2, 'B', 'Recommend us?\n10 / 10\n\nEasy\nStrongly Disagree'),
+      card(3, 'C', 'Recommend us?\n6 / 10'),
+    ]);
+    show(form);
+    const nps = within(screen.getByRole('region', { name: 'Recommend us?' }));
+    expect(nps.getByText('3 of 3 answered')).toBeTruthy();
+    expect(nps.getByText('\u221233')).toBeTruthy();
+    expect(nps.getByText('NPS score, from \u2212100 to 100')).toBeTruthy();
+    expect(nps.getAllByRole('listitem').map((li) => li.textContent)).toEqual([
+      'Promoters9 or 10133.3%',
+      'Passives7 or 800%',
+      'Detractors0 to 6266.7%',
+    ]);
+    const easy = within(screen.getByRole('region', { name: 'Easy' }));
+    expect(easy.getAllByRole('listitem').map((li) => li.textContent)).toEqual([
+      'Strongly Disagree150%',
+      'Disagree00%',
+      'Neither Agree nor Disagree00%',
+      'Agree150%',
+      'Strongly Agree00%',
+    ]);
+    cleanup();
+    world.items = new Map([card(1, 'A', 'Easy\nAgree')]);
+    show(form);
+    expect(
+      within(screen.getByRole('region', { name: 'Recommend us?' })).getByText(
+        'Nobody has answered this one.',
+      ),
     ).toBeTruthy();
   });
 

@@ -838,6 +838,40 @@ describe('responses to a Sheet (docs/specs/030-forms/forms.md "Responses to a Sh
     expect(textAt('ra02')).toContainEqual({ s: 'Only a sheet' });
   });
 
+  // NPS and Agree or Disagree (docs/specs/030-forms/forms.md "Question types"): 0 is an answer all the way in.
+  const survey = (): FormDefinition['sections'] => [
+    {
+      id: 's-1',
+      title: '',
+      questions: [
+        { id: 'q-nps', type: 'nps', prompt: 'Recommend us?', required: true },
+        { id: 'q-easy', type: 'agree', prompt: 'It was easy' },
+      ],
+    },
+  ];
+
+  it('writes an NPS of 0 to its sheet as the number 0, and an agreement as its words', async () => {
+    seedSheet();
+    writeForm(
+      form({
+        destination: undefined,
+        sheet: { tabId: 'stab', sheetId: SHEET },
+        sections: survey(),
+      }),
+    );
+    const code = await publish();
+    const res = await pub('POST', `${code}/responses`, {
+      answers: { 'q-nps': 0, 'q-easy': 'Strongly Disagree' },
+    });
+    expect(res).toEqual({ status: 201, body: { number: 1 } });
+    expect(textAt('ra02')).toContainEqual({ n: 0 });
+    expect(textAt('ra02')).toContainEqual({ s: 'Strongly Disagree' });
+    // Left out, the Required score is refused: 0 is not what an empty one reads as.
+    const none = await pub('POST', `${code}/responses`, { answers: { 'q-easy': 'Agree' } });
+    expect(none.status).toBe(400);
+    expect(none.body).toMatchObject({ errors: { 'q-nps': 'required' } });
+  });
+
   it('writes one row for a send repeated after its answer was lost, even one that closed the form', async () => {
     seedSheet();
     writeForm(form({ limit: 1, sheet: { tabId: 'stab', sheetId: SHEET } }));
@@ -1182,6 +1216,32 @@ describe('an agent’s form write (docs/specs/030-forms/forms.md "Agents")', () 
     expect(res.body.error).toBe('invalid_value');
     expect(res.body.valid).toContain('forest');
     expect(stored().name).toBe('Bug Report');
+  });
+
+  // forms.md "Through a deploy": a writer built before NPS and Agree or Disagree read the form without them.
+  it('refuses an older writer that would drop a question it does not know, and no other write', async () => {
+    const nps = { id: 'q-nps', type: 'nps' as const, prompt: 'Recommend us?' };
+    const without = form();
+    const having = form({
+      sections: [{ ...without.sections[0]!, questions: [...without.sections[0]!.questions, nps] }],
+    });
+    const send = (f: FormDefinition, format?: number) =>
+      owner<{ error?: string }>('POST', 'form', {
+        body: { form: f, ...(format === undefined ? {} : { format }) },
+      });
+    // An older writer changes a form with neither type as before, and one that keeps the question too.
+    expect((await send(form({ limit: 5 }))).status).toBe(200);
+    expect((await send(having)).status).toBe(200);
+    for (const format of [undefined, 11]) {
+      const old = await send(without, format);
+      expect(old).toMatchObject({ status: 409, body: { error: 'client_outdated' } });
+    }
+    expect(stored().form.sections[0]!.questions.at(-1)).toMatchObject(nps);
+    // One that knows the question may delete it.
+    expect((await send(without, 12)).status).toBe(200);
+    expect(stored().form.sections[0]!.questions).toHaveLength(
+      without.sections[0]!.questions.length,
+    );
   });
 
   it('refuses a form changed since it was read, naming the revision', async () => {

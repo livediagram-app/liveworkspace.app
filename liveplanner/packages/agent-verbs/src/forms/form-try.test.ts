@@ -1,6 +1,11 @@
 import { describe, expect, it } from 'vitest';
 import type { FormLinkResponse } from '@liveplanner/api-schema';
-import { OTHER_ANSWER, SHORT_ANSWER_MAX, type FormDefinition } from '@liveplanner/forms';
+import {
+  AGREE_OPTIONS,
+  OTHER_ANSWER,
+  SHORT_ANSWER_MAX,
+  type FormDefinition,
+} from '@liveplanner/forms';
 import { fakeApi } from '../testing/fake-api';
 import { bugForm, firstStatus, formPlan, formTabBody } from '../testing/forms';
 import { tryForm } from './form-try';
@@ -74,6 +79,35 @@ describe('tryForm', () => {
         },
       },
     ]);
+  });
+
+  it('takes an NPS of 0 and an agreement, and makes the card with both', async () => {
+    const base = bugForm();
+    const { client, writes } = api({
+      ...base,
+      sections: [
+        {
+          ...base.sections[0]!,
+          questions: [
+            { id: 'q-nps', type: 'nps', prompt: 'Recommend us?', required: true },
+            {
+              id: 'q-easy',
+              type: 'agree',
+              prompt: 'It was easy',
+              options: [...AGREE_OPTIONS],
+            },
+          ],
+        },
+      ],
+    });
+    const r = await tryForm(client, 'doc', undefined, {
+      'Recommend us?': 0,
+      'q-easy': 'Strongly Disagree',
+    });
+    expect(r).toMatchObject({ ok: true, made: 'card' });
+    expect(writes[0]!.body).toMatchObject({
+      fields: { description: 'Recommend us?\n0 / 10\n\nIt was easy\nStrongly Disagree' },
+    });
   });
 
   it('sends a published form’s preview to the api, which counts it', async () => {

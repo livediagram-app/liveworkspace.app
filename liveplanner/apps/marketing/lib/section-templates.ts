@@ -48,6 +48,7 @@ export const SECTION_TEMPLATE_KINDS: Readonly<Record<string, readonly TemplateKi
   forms: [
     'contact-form',
     'feedback-form',
+    'survey-form',
     'rsvp-form',
     'bug-report-form',
     'feature-request-form',

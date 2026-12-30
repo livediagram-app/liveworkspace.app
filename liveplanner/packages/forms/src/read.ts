@@ -33,6 +33,7 @@ import {
 import { isBuiltInFixedId } from './fixed';
 import { isBuiltInTargetId } from './built-in-targets';
 import { checkAnswer } from './answers';
+import { AGREE_OPTIONS } from './nps';
 import {
   CALLOUT_TONES,
   CONTENT_BLOCKS,
@@ -146,6 +147,8 @@ function readQuestion(v: unknown): FormQuestion | null {
     q.options = readOptions(v['options']);
     if (v['other'] === true) q.other = true;
   }
+  // The scale is fixed: whatever was stored, the five are the five.
+  if (type === 'agree') q.options = [...AGREE_OPTIONS];
   if (type === 'single' && v['dropdown'] === true) q.dropdown = true;
   if (type === 'number' || type === 'multi') {
     let min = finite(v['min']) ? v['min'] : undefined;
@@ -171,12 +174,12 @@ function readQuestion(v: unknown): FormQuestion | null {
         ? (scale as number)
         : RATING_SCALE_DEFAULT;
     q.style = v['style'] === 'numbers' ? 'numbers' : 'stars';
-    if (q.style === 'numbers') {
-      const low = text(v['lowLabel'], SCALE_LABEL_MAX);
-      const high = text(v['highLabel'], SCALE_LABEL_MAX);
-      if (low) q.lowLabel = low;
-      if (high) q.highLabel = high;
-    }
+  }
+  if (type === 'nps' || q.style === 'numbers') {
+    const low = text(v['lowLabel'], SCALE_LABEL_MAX);
+    const high = text(v['highLabel'], SCALE_LABEL_MAX);
+    if (low) q.lowLabel = low;
+    if (high) q.highLabel = high;
   }
   if (type === 'checkbox') {
     const label = text(v['checkLabel'], CHECK_LABEL_MAX);

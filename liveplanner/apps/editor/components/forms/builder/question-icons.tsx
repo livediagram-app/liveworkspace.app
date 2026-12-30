@@ -17,10 +17,12 @@ import {
   lucideTimer,
   lucideLink,
   lucideListChecks,
+  lucideMegaphone,
   lucidePhone,
   lucideSquareCheck,
   lucideStar,
   lucideTextCursorInput,
+  lucideThumbsUp,
 } from '@liveworkspace/icons/lucide';
 import type { ContentBlock, QuestionType } from '@liveplanner/forms';
 
@@ -37,6 +39,8 @@ export const QUESTION_TYPE_ICONS: Readonly<Record<QuestionType, ReturnType<typeo
   single: lucideGlyph(lucideCircleDot, 16),
   multi: lucideGlyph(lucideListChecks, 16),
   rating: lucideGlyph(lucideStar, 16),
+  nps: lucideGlyph(lucideMegaphone, 16),
+  agree: lucideGlyph(lucideThumbsUp, 16),
   checkbox: lucideGlyph(lucideSquareCheck, 16),
   duration: lucideGlyph(lucideTimer, 16),
   colour: lucideGlyph(lucidePalette, 16),
@@ -58,6 +62,8 @@ export const QUESTION_TYPE_ORDER: readonly QuestionType[] = [
   'single',
   'multi',
   'rating',
+  'nps',
+  'agree',
   'email',
   'phone',
   'number',
