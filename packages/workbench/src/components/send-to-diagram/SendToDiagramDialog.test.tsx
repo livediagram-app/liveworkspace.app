@@ -172,6 +172,24 @@ describe('SendToDiagramDialog', () => {
     },
   );
 
+  it('brings the preview into view when a frame comes before the preview is drawn', async () => {
+    const scroll = vi.fn();
+    Element.prototype.scrollIntoView = scroll;
+    vi.stubGlobal('requestAnimationFrame', (run: FrameRequestCallback) => {
+      run(0);
+      return 0;
+    });
+    try {
+      setup();
+      fireEvent.click(button('Preview'));
+      await screen.findByRole('img', { name: /sketch/ });
+      await waitFor(() => expect(scroll).toHaveBeenCalledTimes(1));
+    } finally {
+      vi.unstubAllGlobals();
+      Reflect.deleteProperty(Element.prototype, 'scrollIntoView');
+    }
+  });
+
   it('records the send for the chips', async () => {
     setDiagramSendSource('kb', null, { diagramSends: vi.fn().mockResolvedValue({ sends: [] }) });
     const { onClose } = setup();
