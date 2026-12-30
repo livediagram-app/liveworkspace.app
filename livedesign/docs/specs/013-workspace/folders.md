@@ -290,8 +290,7 @@ toggle ([Live app](../007-editor/live-app.md)).
 - Team folders are the **same folder row** as the personal tree, handed
   a team's rows: same chevron rule, same right-click menu, and team
   design rows play the same slide-out when deleted. What differs is
-  data, not markup: team folders take no drag-and-drop, and Show in
-  Explorer opens the team page.
+  data, not markup: Show in Explorer opens the team page.
 - **Right-clicking anywhere on a folder or design row** opens that row's ellipsis menu (suppressing the browser's default context menu), anchored to the row's ellipsis button: the same menu the `⋯` click opens. Applies in both the editor's Explorer and the full-page `/explorer`, including the page's sidebar folder tree (a no-op while a row is being renamed). Every row and card shares one `useRowMenu` hook and one `EllipsisTriggerButton`, so the trigger always reports `aria-expanded` and, on the panel's hover-revealed rows, stays visible while its menu is open.
 - Folder-row ellipsis menu: Rename, New subfolder, Change Folder, Use as Default for (the [default folder](default-folders.md#use-as-default-for) submenu), Delete.
 - Deleting a design moves it to the [Trash](trash.md) for 30 days. A design restored after its folder was deleted lands in that folder's parent (the folder delete moved it there, [Deleting a folder](#deleting-a-folder)).
