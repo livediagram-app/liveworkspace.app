@@ -5,6 +5,7 @@
 // Their explanation sentences stay in event-explanations.ts for Search.
 
 import { isRetiredExplorerEvent } from '../_shared/retired-explorer';
+import { isRetiredSignInMethod } from '../_shared/retired-sign-in-methods';
 import { isRetiredAgentSignInToken } from '../_shared/retired-agent-sign-in-tokens';
 import { isRetiredSignInBannerEvent } from '../_shared/retired-sign-in-banner';
 
@@ -345,6 +346,7 @@ export function isRetiredEvent(category: string, action: string, type: string | 
   if (category === 'UI' && AGENT_WRITE_GRANT_UI.has(`${action}|${type ?? ''}`)) return true;
   if (category === 'UI' && CONNECT_MCP_TAB_UI.has(`${action}|${type ?? ''}`)) return true;
   if (isRetiredExplorerEvent(category, action, type)) return true;
+  if (isRetiredSignInMethod(category, action)) return true;
   if (isRetiredSignInBannerEvent(category, action, type)) return true;
   // An AI tool's and a CLI's tokens (Token·Created·MCP / Cli): the one MCP's consent and device pages on
   // liveworkspace.app count them in liveworkspace's own name (liveworkspace/docs/specs/021-mcp/mcp.md "The app MCPs

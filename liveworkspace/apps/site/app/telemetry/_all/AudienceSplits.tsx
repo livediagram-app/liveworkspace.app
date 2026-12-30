@@ -1,19 +1,25 @@
 import { useMemo } from 'react';
-import type {
-  TelemetrySplitKey,
-  TelemetrySummary,
-  TelemetryWindowKey,
-} from '@liveworkspace/telemetry';
+import type { TelemetrySummary, TelemetryWindowKey } from '@liveworkspace/telemetry';
 import { useSiteAppearance } from '@/lib/appearance/appearance-hooks';
 import { fmtDay } from '../_shared/chart-utils';
+import { methodsBeganNote, methodsCounted } from '../_shared/methods-counted';
 import type { StackSeries } from '../_shared/StackTrendChart';
 import { methodLine, NOT_KNOWN_LINE } from '../_shared/split-lines';
 import { TrendBadge } from '../_shared/TrendBadge';
 import { windowLabel } from '../_shared/windows';
-import { formatShare, type AudienceScope, type ComparedRow } from './apps-compared';
+import { formatShare, TOTAL, type AudienceScope, type ComparedRow } from './apps-compared';
 import { ChartBlock, SECOND } from './ChartBlock';
-import { countingSince, splitSeries, splitView, type AudienceSplitView } from './audience-splits';
+import {
+  methodView,
+  onPlatform,
+  visitorSeries,
+  visitorsSince,
+  visitorView,
+  type AudienceSplitView,
+  type MethodSplit,
+} from './audience-splits';
 import { TABLE_CELL, TABLE_HEAD, TOTAL_ROW } from './styles';
+import { appName } from '../AppBrand';
 
 type Paint = { className?: string; style?: { backgroundColor: string } };
 
@@ -25,9 +31,9 @@ function paintOf(kind: string, appearance: 'light' | 'dark'): Paint {
   return { style: { backgroundColor: methodLine(kind)[appearance] } };
 }
 
-// Sign-ups and sign-ins by the method used, and new visitors split into likely real and likely bots
-// (liveworkspace/docs/specs/008-telemetry/telemetry.md "How people sign in" and "Likely real and likely bots"): for the
-// section's scope and window, each adding up to the tile above it.
+// New accounts and sign-ins by the method used, with a total of their own, and new visitors split into likely real and
+// likely bots, adding up to the tile above (liveworkspace/docs/specs/008-telemetry/telemetry.md "How people sign in" and
+// "Likely real and likely bots"): for the section's scope and window.
 export function AudienceSplits({
   summary,
   scope,
@@ -43,12 +49,12 @@ export function AudienceSplits({
   against: string | null;
   highlight: number;
 }) {
-  const view = (split: TelemetrySplitKey) =>
-    splitView(summary, scope, split, active, { now: row.now[split], before: row.before[split] });
+  const counted = useMemo(() => methodsCounted(summary), [summary]);
+  const methods = (split: MethodSplit) =>
+    methodView(summary, scope, split, active, counted.comparable[active]);
   const { appearance } = useSiteAppearance();
-  const visitors = useMemo(() => splitSeries(summary, scope, 'newVisitors'), [summary, scope]);
-  const methodsSince = useMemo(() => countingSince(summary, ['signUps', 'signIns']), [summary]);
-  const visitorsSince = useMemo(() => countingSince(summary, ['newVisitors']), [summary]);
+  const visitors = useMemo(() => visitorSeries(summary, scope), [summary, scope]);
+  const judgedSince = useMemo(() => visitorsSince(summary), [summary]);
   const inWindow = active === 'today' ? 'today' : `in the ${windowLabel(active).toLowerCase()}`;
 
   return (
@@ -57,28 +63,44 @@ export function AudienceSplits({
         <SplitTable
           title="Sign-Ups by Method"
           head="Method"
-          none={`No sign-ups ${inWindow}.`}
-          view={view('signUps')}
+          none={`No new accounts ${inWindow}.`}
+          view={methods('signUps')}
           inWindow={inWindow}
           against={against}
         />
         <SplitTable
           title="Sign-Ins by Method"
           head="Method"
-          none={`No sign-ins ${inWindow}.`}
-          view={view('signIns')}
+          none={`No sign-ins with a method ${inWindow}.`}
+          view={methods('signIns')}
           inWindow={inWindow}
           against={against}
         />
       </div>
-      <SinceNote since={methodsSince} what="by method" />
+      <Note>
+        {[
+          scope === TOTAL
+            ? 'Each new liveworkspace account counts once, by the method that made it, and each sign-in with a method counts once, on any app or on liveworkspace.app.'
+            : `Each new liveworkspace account made from ${appName(scope)} counts once, by the method that made it, and each sign-in with a method there counts once.`,
+          'The totals differ from the Sign-Ups and Sign-Ins tiles, which count per app, and also count someone opening an app already signed in.',
+          scope === TOTAL &&
+            platformNote(
+              onPlatform(summary, 'signUps', active),
+              onPlatform(summary, 'signIns', active),
+            ),
+          methodsBeganNote(counted.began),
+        ]}
+      </Note>
 
       <div className="mt-6 grid grid-cols-1 gap-6 lg:grid-cols-2">
         <SplitTable
           title="New Visitors, Real or Bot"
           head="Visitor"
           none={`No new visitors ${inWindow}.`}
-          view={view('newVisitors')}
+          view={visitorView(summary, scope, active, {
+            now: row.now.newVisitors,
+            before: row.before.newVisitors,
+          })}
           inWindow={inWindow}
           against={against}
         />
@@ -100,34 +122,36 @@ export function AudienceSplits({
           })}
         />
       </div>
-      <SinceNote since={visitorsSince} what="as real or bot">
-        An estimate, not a fact about anyone.
-      </SinceNote>
+      <Note>
+        {[
+          'An estimate, not a fact about anyone.',
+          judgedSince === 'none' && 'Nothing has been counted as real or bot yet.',
+          typeof judgedSince === 'number' &&
+            `Counted as real or bot since ${fmtDay(judgedSince)}. Anything before is Not Known.`,
+        ]}
+      </Note>
     </>
   );
 }
 
-// When counting by kind began, while the 30 days still reach behind it, so what came before isn't read as a split.
-function SinceNote({
-  since,
-  what,
-  children,
-}: {
-  since: ReturnType<typeof countingSince>;
-  what: string;
-  children?: string;
-}) {
-  if (since === null && !children) return null;
+const some = (n: number, one: string) => `${n.toLocaleString('en-GB')} ${one}${n === 1 ? '' : 's'}`;
+
+// What All Apps has that no app in the picker does, so the apps not adding up to it isn't read as a mistake.
+function platformNote(accounts: number, signIns: number): string | null {
+  const parts = [
+    accounts > 0 && some(accounts, 'new account'),
+    signIns > 0 && some(signIns, 'sign-in'),
+  ].filter(Boolean);
+  if (parts.length === 0) return null;
+  const were = accounts + signIns === 1 ? 'was' : 'were';
+  return `Of these, ${parts.join(' and ')} ${were} on liveworkspace.app itself, which no single app’s numbers include.`;
+}
+
+// The sentences under a pair of blocks: what their numbers mean, and when they began.
+function Note({ children }: { children: readonly (string | false | null)[] }) {
   return (
-    <p className="mt-2 text-xs text-slate-500 dark:text-slate-400">
-      {[
-        children,
-        since === 'none' && `Nothing has been counted ${what} yet.`,
-        typeof since === 'number' &&
-          `Counted ${what} since ${fmtDay(since)}. Anything before is Not Known.`,
-      ]
-        .filter(Boolean)
-        .join(' ')}
+    <p className="mt-3 max-w-3xl text-xs leading-relaxed text-slate-500 dark:text-slate-400">
+      {children.filter(Boolean).join(' ')}
     </p>
   );
 }
@@ -136,7 +160,7 @@ function SplitTable({
   title,
   head,
   none,
-  view: { rows, total, comparable },
+  view: { rows, total, comparable, totalComparable },
   inWindow,
   against,
 }: {
@@ -161,7 +185,7 @@ function SplitTable({
           >
             {rows.map((r) => {
               const paint = paintOf(r.kind, appearance);
-              return r.now > 0 ? (
+              return r.now > 0 && r.share !== null ? (
                 <span
                   key={r.kind}
                   className={`h-full min-w-1 ${paint.className ?? ''}`}
@@ -193,8 +217,7 @@ function SplitTable({
                   return (
                     <tr key={r.kind}>
                       <th scope="row" className={`${TABLE_CELL} font-normal`}>
-                        {/* Balanced, so a phone never leaves "In" alone under "Already Signed". */}
-                        <span className="flex items-center gap-2 text-left text-balance">
+                        <span className="flex items-center gap-2 text-left">
                           <span
                             aria-hidden
                             className={`h-2.5 w-2.5 shrink-0 rounded-sm ${paint.className ?? ''}`}
@@ -210,9 +233,7 @@ function SplitTable({
                           now={r.now}
                           before={r.before}
                           against={comparable && r.kind !== 'Unknown' ? against : null}
-                          rising={
-                            r.kind === 'Bot' || r.kind === 'AlreadySignedIn' ? 'neutral' : 'good'
-                          }
+                          rising={r.kind === 'Bot' ? 'neutral' : 'good'}
                         />
                       </td>
                     </tr>
@@ -225,9 +246,13 @@ function SplitTable({
                     <span className="flex">Total</span>
                   </th>
                   <td className={TABLE_CELL}>{total.now.toLocaleString('en-GB')}</td>
-                  <td className={TABLE_CELL}>{formatShare(total.now > 0 ? 1 : null)}</td>
+                  <td className={TABLE_CELL}>{formatShare(total.share)}</td>
                   <td className={TABLE_CELL}>
-                    <Change now={total.now} before={total.before} against={against} />
+                    <Change
+                      now={total.now}
+                      before={total.before}
+                      against={totalComparable ? against : null}
+                    />
                   </td>
                 </tr>
               </tfoot>
