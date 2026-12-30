@@ -275,7 +275,9 @@ A): Tools' band names it, its back button leads to the Tools home and its close 
   that opens it in a new tab; "Nothing was saved from this meeting." with neither), and **Who came**, everyone who
   joined, first come, with "You started it" for the reader who did. Its foot has **Open the Space** while the
   meeting still holds a link to its Space, and **Join** while it is live. A call stores no recording or transcript
-  ([Recording](#recording)): the summary page and the plan are what a meeting keeps.
+  ([Recording](#recording)): the summary page and the plan are what a meeting keeps. Beside Open the Space, an Editor
+  has **Delete Meeting** ([Deleting a meeting](#deleting-a-meeting)), alone across the foot when there is no Space to
+  open.
 - **Space names.** The Space each meeting was held in is named from one read of the reader's Spaces (the same
   bounded read, `CALL_SPACES_LISTED`, the Start a Call popover makes), made once as Meetings opens and only for an
   account. A Space the reader can't list, or one purged from the Trash (`spaceId` null), shows no name.
@@ -296,6 +298,45 @@ Meetings' icon in Tools counts the item's meetings on its corner (Work Tracker 1
 cap, spoken "3 meetings"), from the read the Call button already holds, so opening Tools reads nothing
 ([Tools](./footer-tools-menu.md) "Marks on an icon").
 
+### Deleting a meeting
+
+Anyone with Editor access to the item may delete any of its meetings that is over, whoever started it (Work Tracker
+2060, Thomas 2026-12-30: a call started by accident stayed in the list for good). It is permanent, for everyone.
+
+- **Who.** An Editor of the whole item: its owner, its team, or someone through an Editor link, a guest included. A
+  Participant, a Viewer and an Editor of one tab only (a meeting is about the whole item) see no Delete Meeting, and
+  the index refuses them (`403`). It says who may in its read of the item's calls (`canDelete`), so the button and the
+  refusal follow one rule. An item in the Trash or Archived has none.
+- **Asked first.** Delete Meeting opens the shared confirm beside the button: "Delete this meeting?", then what is
+  lost ("Its time, length and who came are deleted for everyone who can open this <noun>. This can't be undone.") and
+  what is not ("Any summary page or plan it saved stays."). When the meeting's Space goes too (below) it says so: "The
+  Space made for it goes to the Trash." Cancel, Escape or a press outside deletes nothing.
+- **What goes.** The meeting's record: when it ran, how long, who was in it, who started it, and its links to its
+  summary and its plan; and its invites, which leave the Inboxes they are in. That is all a meeting holds: a call has
+  no recording and no transcript, and should it ever store one held for that meeting alone, it goes with the meeting.
+- **What stays.** Whatever was saved as an item of its own: the summary's page in its knowledgebase, and the plan with
+  its actions' cards. So do the item's other meetings and any other item's, a Calls Space with everything in it
+  (it only stops being that call's, as when a call there ends), and a Space its owner made their own. A call link on a
+  Space that stays is that Space's, and works until it runs out or its owner stops it.
+- **A Space made by Call.** The notes on a Space made for the call are held for that meeting alone, and the
+  quarter-hourly run was about to put that Space in the Trash ([When a call ends](#when-a-call-ends)). Its record gone,
+  the run could no longer find it, so deleting the meeting moves it there at once, under the same checks: made by Call,
+  the call has been live, and nobody is in it. Its owner can restore it like any other. A Space nobody ever joined is
+  left, as the run leaves it.
+- **Never a live one.** A call someone is in, or that started within `ITEM_CALL_START_GRACE_MS`, offers Join and no
+  Delete Meeting, and the index refuses it (`409`) in the same statement that would delete it, so someone rejoining a
+  moment before keeps their call.
+- **Then the overview.** The button reads "Deleting" until the index answers. The meeting is then gone, Meetings shows
+  its list again with focus on the next meeting, the count on its icon is right, and a toast says "Meeting deleted".
+- **For everyone else.** The index tells the item's open editors, which read its calls again: the meeting leaves
+  their lists, and someone looking at it goes back to the list with a toast, "That meeting was deleted". An old link
+  to the meeting's Space opens the Space, or says it is gone, as any Space's link does.
+- **When it fails** the meeting stays, still open, and a toast says "The meeting couldn't be deleted. Try again in a
+  moment.", or "The meeting is live again, so it wasn't deleted." One somebody else deleted first counts as deleted.
+- **Call minutes** already used stay used: they are the host's month's, counted as the call ran
+  ([Call Minutes](../../../../livehuddle/docs/specs/012-collaboration/call-minutes.md)), and nothing about a meeting
+  gives them back.
+
 ## Recording
 
 A call is never recorded: livehuddle records nothing. Every person who joins a call from an item is told so once, in
@@ -304,12 +345,14 @@ host's choice alone, off until they turn it on, with a notice to everyone in the
 
 ## Who may do what
 
-| Who                                        | Start | Join          | Invite | Wrap Up    | End Call (a Calls Space)   | Meetings |
-| ------------------------------------------ | ----- | ------------- | ------ | ---------- | -------------------------- | -------- |
-| Editor, Participant, Viewer (an account)   | Yes   | Yes           | Yes    | The host's | The host's or Space Editor | Yes      |
-| A Viewer of the call's Space (an account)  | n/a   | Watches       | No     | No         | No                         | n/a      |
-| A guest holding the item's link            | No    | Yes, as guest | No     | No         | No                         | Yes      |
-| Offline, embed, workbench frame, Community | No    | No            | No     | No         | No                         | No       |
+| Who                                        | Start | Join          | Invite | Wrap Up    | End Call (a Calls Space)   | Meetings | Delete Meeting |
+| ------------------------------------------ | ----- | ------------- | ------ | ---------- | -------------------------- | -------- | -------------- |
+| Editor (an account)                        | Yes   | Yes           | Yes    | The host's | The host's or Space Editor | Yes      | Yes            |
+| Participant, Viewer (an account)           | Yes   | Yes           | Yes    | The host's | The host's or Space Editor | Yes      | No             |
+| A Viewer of the call's Space (an account)  | n/a   | Watches       | No     | No         | No                         | n/a      | n/a            |
+| A guest holding the item's link            | No    | Yes, as guest | No     | No         | No                         | Yes      | An Editor link |
+| An Editor link to one tab                  | Yes   | Yes           | Yes    | The host's | The host's or Space Editor | Yes      | No             |
+| Offline, embed, workbench frame, Community | No    | No            | No     | No         | No                         | No       | No             |
 
 ## Limits
 
@@ -347,6 +390,8 @@ Built-in AI for the summary is Ask AI's allowance ([Ask AI](../020-ask/ask.md) "
 - **No backdoor.** The summary is written by the knowledgebase's own door with the host's grant at their own access;
   the actions are Send to Plan's sends, each checked as any.
 - **The signal carries ids only.** A `source-changed` with `calls` says nothing of who or how many.
+- **Deleting a meeting** is an Editor's of the whole item, checked by the index on every delete, and removes one row
+  named by both the item and the meeting, never one that is live. An app or an agent acting for a person can't.
 - **Purges.** A meeting goes with its item. Its Space going (to the Trash and then purged) leaves the meeting, with
   no Space: it can't be joined again. An invite goes with its meeting or its person.
 - **Ending is the host's or the Space's Editors'.** End Call is refused (`403`) to anyone else, a Participant of the
@@ -360,8 +405,9 @@ Built-in AI for the summary is Ask AI's allowance ([Ask AI](../020-ask/ask.md) "
 
 Each app sends these under its own name through the workbench's `track`, in the UI category, typed by the feature and
 never by an item or a person: `UI·Started·ItemCall` (a call started), `UI·Opened·ItemCall` (Join pressed),
-`UI·Refused·ItemCall` (a start turned away), `UI·Opened·Meetings` (Meetings opened) and `UI·Opened·MeetingSummary` (a
-summary opened from Meetings). livehuddle sends
+`UI·Refused·ItemCall` (a start turned away), `UI·Opened·Meetings` (Meetings opened), `UI·Opened·MeetingSummary` (a
+summary opened from Meetings), `UI·Deleted·Meeting` (a meeting deleted) and `UI·Refused·MeetingDelete` (a delete that
+failed or was turned away). livehuddle sends
 `UI·Opened·CallItem` (Open Item), `UI·Created·CallSummary` (a summary written to a knowledgebase),
 `UI·Used·CallSummaryAi` (Write With AI), `UI·Created·CallInvite` (an Invite sent) and `UI·Ended·ItemCall` (End
 Call). Charted on the site's telemetry
