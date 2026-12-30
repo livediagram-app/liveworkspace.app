@@ -3,7 +3,7 @@ import { OfflineAction } from '@/components/dialogs/OfflineAction';
 
 // The action page for an Offline space (liveworkspace/docs/specs/004-index/one-explorer.md "Offline on
 // liveworkspace.app"): the Explorer on liveworkspace.app sends Sync, Delete, Move and Archive here, and it goes straight
-// back. No Explorer page: a line saying what it is doing, and a question only where one is needed.
+// back. No Explorer page: one card drawing what it does to the item, and a question only where one is needed.
 export const metadata: Metadata = {
   title: 'Offline | livehuddle',
   robots: { index: false, follow: false },

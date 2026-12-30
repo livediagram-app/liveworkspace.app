@@ -40,8 +40,16 @@ Spec: [one-explorer.md "Offline, a Space"](../one-explorer.md#offline-a-space) a
     (`liveworkspace:offline-pointers:<app>`).
   - `packages/explorer/src/offline-action.ts`: the action page's address (`offlineActionHref`, `readOfflineAction`,
     `safeOfflineReturn`, `fromWorkspace`), shared by liveworkspace.app (which builds it) and the apps (which read it).
-  - `packages/workbench/src/components/offline-action/OfflineActionPage.tsx`: the action page's run and its few
-    states, with the app's own Delete and Sync handed in; each app's `app/offline-action/page.tsx` mounts it.
+  - `packages/workbench/src/components/offline-action/OfflineActionPage.tsx`: the action page's run and its states
+    (start, ask, pick, working, done, stopped), with the app's own Delete and Sync handed in; each app's
+    `app/offline-action/page.tsx` mounts it. `OfflineActionCard.tsx` is its frame (the app's `Brand`, the Offline
+    pill, the stage, the item chip) and `OfflineActionArt.tsx` the drawings: one SVG per verb (`delete`, `sync`,
+    `move`, `archive`) plus `none` (the bare sheet) and `start` (the `BrandMark`), each in a `phase` (`rest`,
+    `working`, `done`, `stopped`) drawn in `brand-*` classes so each app's palette colours it. Its keyframes are
+    a `<style>` the drawing carries (`OFFLINE_ART_CSS`, loaded only on this page), looping and so ambient under
+    the motion budget, the done tick's pop within `long`, and all of it still under `prefers-reduced-motion`
+    and `:root.reduce-motion`. `done` is set after the pointers are sent, just before `location.replace`, so the
+    page never waits to show it.
   - `liveworkspace/apps/site/lib/explorer/offline-pointers.ts` (`useOfflinePointers`) and
     `components/explorer/useExplorerThisBrowser.ts`: the pointers as liveworkspace.app's `ThisBrowserHost`
     (`elsewhere: true`, `appOf`, `unavailable` for another browser's, and each verb as the action page's address).

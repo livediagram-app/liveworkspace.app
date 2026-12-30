@@ -1870,6 +1870,20 @@ the address's fragment (Work Tracker 2018) was fragile and is gone.
   the app's own Offline folders there (liveworkspace.app doesn't know them), then goes back. **Archive** marks it in
   this browser (`setThisBrowserArchived`), and it leaves liveworkspace.app's lists. A failure says what failed, with
   Back to the Explorer. Signed in, Sync's place is My Work's root.
+- **How the action page looks** (owner, 2026-12-29, Work Tracker 2054): one designed card on the app's page colour,
+  the same in every app (`OfflineActionPage`), headed by the app's logo and an Offline pill. Under it sits a small
+  inline drawing in the app's own colours of what the verb does to the item, drawn as a sheet carrying the app's
+  mini-diagram motif (the empty states' style): **Delete** drops it into a bin whose lid tips open, **Sync** carries
+  it along a dotted arc from a browser window up into a cloud, **Move to Folder** lifts it into an open folder, and
+  **Move to Archived** lowers it into an archive box whose lid lifts. Every state is drawn and names the item (the
+  file's name in a chip with the app's mark): **One moment** (the app's prism, floating) while the page reads the
+  address; **the question** (Delete, or Sync reached from elsewhere) shows the drawing at rest, before the act;
+  **the folder pick** the folder drawing over a list of Offline and its folders, each with a folder glyph, the chosen
+  row in the app's colour; **working** the drawing in motion with a thin running bar ("Deleting…"); **done** the end
+  of the drawing with a green tick ("Deleted"), shown only for the moment the page takes to go back (no wait is
+  added); **stopped** the item where it was with an amber mark and what went wrong, and Back to the Explorer. The
+  drawings are inline SVG (no images); under reduced motion (the system's, or the app's Reduce Motion) they hold
+  still on their key frame. On a phone the card fills the width and its buttons stack, the main one on top.
 - **Consistency.** Workers KV is eventually consistent: a write is read at once where it was made (the person's own
   nearby location) and within about a minute elsewhere. This browser's entries are read by their keys, never through
   a list, so what this browser just sent shows; another browser's may show up to a minute late.

@@ -379,6 +379,8 @@
     "./components/providers/KeyboardAvoidanceBoot": "./src/components/providers/KeyboardAvoidanceBoot.tsx",
     "./components/providers/StaleBuildBoot": "./src/components/providers/StaleBuildBoot.tsx",
     "./components/providers/OfflinePointerBoot": "./src/components/providers/OfflinePointerBoot.tsx",
+    "./components/offline-action/OfflineActionArt": "./src/components/offline-action/OfflineActionArt.tsx",
+    "./components/offline-action/OfflineActionCard": "./src/components/offline-action/OfflineActionCard.tsx",
     "./components/offline-action/OfflineActionPage": "./src/components/offline-action/OfflineActionPage.tsx",
     "./components/providers/deferred-auth": "./src/components/providers/deferred-auth.tsx",
     "./components/providers/subscription-mount": "./src/components/providers/subscription-mount.tsx",
