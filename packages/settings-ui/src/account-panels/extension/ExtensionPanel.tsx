@@ -41,12 +41,15 @@ export function ExtensionPanel({
   browser = browserKind(),
   readSettings = readExtensionSettings,
   changeSetting = changeExtensionSetting,
+  reload = reloadPage,
 }: {
   store?: string;
   detect?: () => Promise<ExtensionPresence>;
   browser?: BrowserKind;
   readSettings?: ReadExtensionSettings;
   changeSetting?: ChangeExtensionSetting;
+  /** Reloads the page, after an install or update the page could not have heard of. */
+  reload?: () => void;
 }) {
   const [presence, setPresence] = useState<Presence>(() =>
     detect === detectExtension && !canAskExtension() ? { installed: false } : 'checking',
@@ -85,7 +88,7 @@ export function ExtensionPanel({
         {presence === 'checking' ? null : presence.installed ? (
           <Connected />
         ) : (
-          <Install store={store} browser={browser} />
+          <Install store={store} browser={browser} reload={reload} />
         )}
       </div>
       {presence !== 'checking' && presence.installed && presence.settings ? (
@@ -116,7 +119,19 @@ const BROWSER_NOTE: Record<BrowserKind, string> = {
     'It runs in Chrome, Edge, Brave and other Chromium browsers on a computer. Open Settings in one of them to add it.',
 };
 
-function Install({ store, browser }: { store: string; browser: BrowserKind }) {
+const reloadPage = () => window.location.reload();
+
+// A browser lets a page ask an extension only if it was installed, at a version that can answer, when the page loaded:
+// after adding or updating it, this page keeps reading it as missing until it is reloaded.
+function Install({
+  store,
+  browser,
+  reload,
+}: {
+  store: string;
+  browser: BrowserKind;
+  reload: () => void;
+}) {
   return (
     <>
       <div className="flex flex-wrap items-center gap-2">
@@ -126,6 +141,19 @@ function Install({ store, browser }: { store: string; browser: BrowserKind }) {
         <LearnMore />
       </div>
       <p className="text-xs text-slate-500 dark:text-slate-400">{BROWSER_NOTE[browser]}</p>
+      {browser === 'unsupported' ? null : (
+        <p className="-mt-2 text-xs text-slate-500 dark:text-slate-400">
+          Installed it already?{' '}
+          <button
+            type="button"
+            onClick={reload}
+            className="cursor-pointer font-semibold text-slate-700 underline underline-offset-2 hover:decoration-2 dark:text-slate-200"
+          >
+            Reload
+          </button>{' '}
+          this page.
+        </p>
+      )}
     </>
   );
 }
