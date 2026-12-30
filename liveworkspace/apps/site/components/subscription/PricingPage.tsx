@@ -1,6 +1,7 @@
 'use client';
 
 import { PageHero } from '@liveworkspace/marketing-site/components/PageHero';
+import { TIER_LIMITS } from '@liveworkspace/subscription';
 import { buttonClassName, ButtonContent } from '@liveworkspace/ui';
 import { SiteSubscription } from '@/components/subscription/SiteSubscription';
 import { useSession } from '@/lib/session';
@@ -13,7 +14,7 @@ import { PricingTiers } from './PricingTiers';
 
 /**
  * The pricing page (liveworkspace/docs/specs/019-subscription/subscription.md "The pricing page"): an illustrated
- * hero holding the three tiers, then every limit side by side in a band of its own. The page's one read of the subscription
+ * hero holding the two tiers, then every limit side by side in a band of its own. The page's one read of the subscription
  * wraps the header too, so its account menu asks nothing again; a visitor's page asks for the prices alone.
  */
 export function PricingPage() {
@@ -31,7 +32,7 @@ export function PricingPage() {
               <span className="inline-block">Pro for the Heavy Lifting.</span>
             </>
           }
-          lede="Every app is free to use, Pro raises the limits on features that cost us money to run. Support liveworkspace by subscribing to help keep the service going."
+          lede={`Every app is free to use, with up to ${TIER_LIMITS.free.spaceMembers} people in a space. Pro makes room for more, raises the limits on features that cost us money to run, and funds what we build next.`}
           art={<PricingHeroArt />}
           below={<PricingTiers account={session.state} />}
         >

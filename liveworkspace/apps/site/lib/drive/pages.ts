@@ -121,7 +121,7 @@ export type ConnectedView =
   | {
       kind: 'failed';
       // `team_taken`, `not_admin`, `needs_pro`: a team's connect another admin got to first, by someone who no longer
-      // runs the team (drive.md "A team's mirror"), or for a team not on Pro for Teams ("Pro for Teams").
+      // runs the team (drive.md "A team's mirror"), or for a space on Free ("Pro").
       reason:
         | 'invalid_state'
         | 'no_refresh_token'
@@ -133,9 +133,12 @@ export type ConnectedView =
       returnTo: string;
     };
 
-/** What the wait screens say when a team's connect is refused for its plan (drive.md "Pro for Teams"). */
+/** What the wait screens say when a connect is refused for the space's plan (drive.md "Pro"). */
 export const NEEDS_PRO_BODY =
-  'This team isn’t on Pro for Teams. An admin can upgrade it from the team’s page, then connect Google Drive.';
+  'This space is on Free. An admin can upgrade it to Pro from its People tab, then connect Google Drive.';
+/** The same for the person's own My Work. */
+export const MY_WORK_NEEDS_PRO_BODY =
+  'My Work is on Free. Upgrade it to Pro, then connect Google Drive from Settings.';
 
 /** What the service's answer to the code means for the page. `fallback` is the return page this tab remembered (or
  *  the Explorer), for an answer that names none. `inPlace` names a return page that says a failure itself (the
@@ -163,7 +166,7 @@ export function connectedView(
             ? 'team_taken'
             : result.error === 'not_team_admin'
               ? 'not_admin'
-              : result.error === 'team_needs_pro'
+              : result.error === 'team_needs_pro' || result.error === 'needs_pro'
                 ? 'needs_pro'
                 : 'refused',
       fallback,

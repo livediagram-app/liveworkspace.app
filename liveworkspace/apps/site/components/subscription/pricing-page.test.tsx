@@ -2,7 +2,7 @@
 import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
-import { formatPrice, LIMIT_ROWS, PRICES, TEAM_SEATS_MIN } from '@liveworkspace/subscription';
+import { formatPrice, LIMIT_ROWS, PRICES } from '@liveworkspace/subscription';
 import {
   formatDay,
   preloadUpgradeDialog,
@@ -10,6 +10,7 @@ import {
 } from '@liveworkspace/subscription-ui';
 import {
   meResponse,
+  personal,
   serviceFetch,
   setProForTests,
   summary,
@@ -25,15 +26,14 @@ import BillingRoute from '@/app/subscription/billing/page';
 import { Footer } from '../Footer';
 import { Header } from '../Header';
 import { PricingComparison } from './PricingComparison';
-import { teamChoiceLine } from './PricingTeamDialog';
 import { PricingTiers, standingSentence } from './PricingTiers';
 
 // The pricing page (liveworkspace/docs/specs/019-subscription/subscription.md "The pricing page", "The flag").
 
 vi.mock('@/components/AccountControl', () => ({ AccountControl: () => null }));
-// New Team's dialog, standing in for the Explorer's: Create makes the team the test names.
+// New Space's dialog, standing in for the Explorer's: Create makes the space the test names.
 const madeTeam = vi.hoisted(() => ({ id: 'team_new', name: 'New Crew' }));
-vi.mock('./PricingNewTeam', () => ({
+vi.mock('./PricingNewSpace', () => ({
   // As the real one: made, it tells the page, then closes.
   default: ({
     onMade,
@@ -42,12 +42,12 @@ vi.mock('./PricingNewTeam', () => ({
     onMade: (team: { id: string; name: string }) => Promise<void>;
     onClose: () => void;
   }) => (
-    <div role="dialog" aria-label="New Team">
+    <div role="dialog" aria-label="New Space">
       <button type="button" onClick={() => void onMade(madeTeam).then(onClose)}>
-        Create Team
+        Create Space
       </button>
       <button type="button" onClick={onClose}>
-        Cancel New Team
+        Cancel New Space
       </button>
     </div>
   ),
@@ -132,40 +132,33 @@ describe('with Pro on', () => {
 });
 
 describe('the pricing page, signed out', () => {
-  it('shows the three tiers with the service’s prices, and asks for nothing but the prices', async () => {
+  it('shows Free and Pro with the service’s price, and asks for nothing but the prices', async () => {
     const { calls, card } = pricing({}, 'out');
-    await waitFor(() => expect(card('pro').textContent).toContain(gbp(PRICES.GBP.pro)));
+    await waitFor(() => expect(card('pro').textContent).toContain(gbp(PRICES.GBP)));
     expect(card('free').textContent).toContain(`${gbp(0)}always`);
-    expect(card('pro').textContent).toContain(`${gbp(PRICES.GBP.pro)}a month`);
-    expect(card('team').textContent).toContain(
-      `${gbp(PRICES.GBP.team)}a member a month, ${TEAM_SEATS_MIN} or more`,
-    );
-    expect(
-      within(card('pro')).getByRole('heading', { name: 'Pro (for Individuals)' }),
-    ).toBeTruthy();
-    expect(within(card('team')).getByRole('heading', { name: 'Pro (for Teams)' })).toBeTruthy();
-    // Both Pro cards carry the Pro badge; Free's does not.
+    expect(card('pro').textContent).toContain(`${gbp(PRICES.GBP)}a member a month`);
+    expect(document.querySelectorAll('section[aria-labelledby^="tier-"]')).toHaveLength(2);
+    expect(within(card('pro')).getByRole('heading', { name: 'Pro' })).toBeTruthy();
+    // Pro's card carries the Pro badge; Free's does not.
     expect(within(card('pro')).getByRole('img', { name: 'Pro' })).toBeTruthy();
-    expect(within(card('team')).getByRole('img', { name: 'Pro' })).toBeTruthy();
     expect(within(card('free')).queryByRole('img', { name: 'Pro' })).toBeNull();
+    // No minimum is a fact, not a line on the page (Thomas).
+    expect(document.body.textContent).not.toMatch(/minimum|for Teams|for Individuals/i);
+    expect(screen.getByRole('link', { name: 'About Organisations' }).getAttribute('href')).toBe(
+      '/organisations',
+    );
     expect(calls).toEqual([{ path: '/prices', method: 'GET', auth: null, body: null }]);
   });
 
-  it('every button goes to sign in or sign up and comes back to /pricing', async () => {
+  it('Get Pro signs in and comes back to Choose a Space; Start Free signs up and lands in My Work', () => {
     const { card } = pricing({}, 'out');
-    const back = encodeURIComponent('/pricing');
-    expect(
-      within(card('pro')).getByRole('link', { name: 'Get Pro' }).getAttribute('href'),
-    ).toContain(`/sign-in?`);
-    expect(
-      within(card('pro')).getByRole('link', { name: 'Get Pro' }).getAttribute('href'),
-    ).toContain(back);
-    expect(
-      within(card('team')).getByRole('link', { name: 'Get Pro for Teams' }).getAttribute('href'),
-    ).toContain(back);
-    expect(
-      within(card('free')).getByRole('link', { name: 'Start Free' }).getAttribute('href'),
-    ).toContain('/sign-up?');
+    const href = (tier: string, name: string) =>
+      within(card(tier)).getByRole('link', { name }).getAttribute('href')!;
+    expect(href('pro', 'Get Pro')).toContain('/sign-in?');
+    expect(href('pro', 'Get Pro')).toContain(encodeURIComponent('/pricing?get-pro=1'));
+    expect(href('free', 'Start Free')).toContain('/sign-up?');
+    expect(href('free', 'Start Free')).toContain(encodeURIComponent('/explorer/all'));
+    expect(href('free', 'Start Free')).not.toContain('pricing');
   });
 
   it('the comparison has every compared row and no usage column, with the way to see your own', () => {
@@ -176,14 +169,13 @@ describe('the pricing page, signed out', () => {
     );
     // Largest Image is the same on every tier, so it is not compared (owner, 2026-11-23).
     expect(table.querySelector('[data-limit-row="imageMaxBytes"]')).toBeNull();
-    // Team Google Drive Sync is Pro for Teams' alone (Work Tracker 1973): Free, Pro, Pro for Teams.
-    const drive = table.querySelector('[data-limit-row="teamDriveSync"]') as HTMLElement;
-    expect(drive.textContent).toContain('Team Google Drive Sync');
+    // Google Drive sync is Pro's on every space (Work Tracker 2069): Free, then Pro.
+    const drive = table.querySelector('[data-limit-row="driveSync"]') as HTMLElement;
     expect(
       within(drive)
         .getAllByRole('cell')
         .map((c) => c.textContent),
-    ).toEqual(['Not included', 'Not included', 'Included']);
+    ).toEqual(['Not included', 'Included']);
     expect(within(table).queryByRole('columnheader', { name: 'Your Usage Now' })).toBeNull();
     const link = screen.getByRole('link', { name: 'Compare Your Usage' });
     expect(link.getAttribute('href')).toContain(encodeURIComponent('/pricing'));
@@ -217,129 +209,111 @@ describe('the pricing page, signed in', () => {
     aiKey.answer = { ok: true, data: { key: null } };
   });
 
-  it('marks your tier, shows your usage, and Get Pro starts the checkout', async () => {
-    const { calls, navigate, card } = pricing(
-      { checkoutUrl: '/subscription/checkout?session=c1' },
-      'in',
-    );
-    await waitFor(() => expect(within(card('free')).getByText('Your Tier')).toBeTruthy());
-    expect(screen.getByText('Comparing your personal usage')).toBeTruthy();
+  // Choose a Space, once open (a cheap selector to wait on; its role asserted after).
+  const chooser = async () => {
+    await waitFor(() => expect(document.querySelector('[data-space-choices]')).not.toBeNull());
+    return screen.getByRole('dialog', { name: 'Choose a Space' });
+  };
+  const choice = (id: string) =>
+    document.querySelector(`[data-space-choice="${id}"]`) as HTMLElement;
+  const checked = (id: string) => within(choice(id)).getByRole<HTMLInputElement>('radio').checked;
+  const open = async (card: (tier: string) => HTMLElement) => {
+    const button = within(card('pro')).getByRole('button', { name: 'Get Pro' });
+    await waitFor(() => expect(button.hasAttribute('disabled')).toBe(false));
+    fireEvent.pointerEnter(button);
+    fireEvent.focus(button);
+    fireEvent.click(button);
+    return chooser();
+  };
+
+  it('shows My Work’s usage, and Free’s button opens My Work', async () => {
+    const { card } = pricing({}, 'in');
+    await waitFor(() => expect(screen.getByText('Comparing My Work’s usage')).toBeTruthy());
     const table = screen.getByRole('table', { name: 'What each tier allows' });
     expect(within(table).getByRole('columnheader', { name: 'Your Usage Now' })).toBeTruthy();
+    const runs = table.querySelector('[data-limit-row="automationRunsPerMonth"]') as HTMLElement;
+    await waitFor(() =>
+      expect(within(runs).getAllByRole('cell')[0]!.textContent).toBe('205 of 250 this month'),
+    );
     expect(
-      within(
-        table.querySelector('[data-limit-row="automationRunsPerMonth"]') as HTMLElement,
-      ).getAllByRole('cell')[0]!.textContent,
-    ).toBe('205 of 250 this month');
-    expect(
-      within(card('free')).getByRole('link', { name: 'Compare the Limits' }).getAttribute('href'),
-    ).toBe('#compare');
+      within(card('free')).getByRole('link', { name: 'Open My Work' }).getAttribute('href'),
+    ).toBe('/explorer/all');
     // What Get Pro agrees to, under the cards, before the checkout (Work Tracker 1953).
     expect(document.querySelector('[data-terms-consent]')?.textContent).toBe(
       'By continuing you agree to the Terms of Use and Privacy Policy.',
     );
-    fireEvent.click(within(card('pro')).getByRole('button', { name: 'Get Pro' }));
-    await waitFor(() => expect(navigate).toHaveBeenCalled());
-    expect(navigate.mock.calls[0]![0]).toContain('/subscription/checkout?session=c1');
-    expect(calls.find((call) => call.path === '/checkout')!.body).toMatchObject({
-      owner: 'p:user_ada',
-    });
   });
 
-  // Choose a Team, once open (a cheap selector to wait on; its role asserted after).
-  const chooser = async () => {
-    await waitFor(() => expect(document.querySelector('[data-team-choices]')).not.toBeNull());
-    return screen.getByRole('dialog', { name: 'Choose a Team' });
-  };
-  const choice = (teamId: string) =>
-    document.querySelector(`[data-team-choice="${teamId}"]`) as HTMLElement;
-
-  it('Pro for Teams’ card holds one button, which opens Choose a Team and starts the chosen team’s checkout', async () => {
+  it('Get Pro opens Choose a Space: My Work and every space with its members and price, then its checkout', async () => {
     const { calls, navigate, card } = pricing(
       {
         me: meResponse({
-          teams: [team('t:team_garden', 'Garden Club', 'admin', 'free', { members: 1 })],
+          teams: [team('t:team_garden', 'Garden Club', 'admin', 'free', { members: 8 })],
         }),
       },
       'in',
     );
-    const button = within(card('team')).getByRole('button', { name: 'Get Pro for Teams' });
-    await waitFor(() => expect(button.hasAttribute('disabled')).toBe(false));
-    // Nothing of the person's teams in the card itself (Work Tracker 1555).
-    expect(within(card('team')).queryByLabelText('Team')).toBeNull();
-    expect(within(card('team')).queryByRole('combobox')).toBeNull();
-    expect(within(card('team')).queryByRole('button', { name: /Create a/ })).toBeNull();
-    expect(within(card('team')).getAllByRole('button')).toHaveLength(1);
-    expect(button.getAttribute('aria-haspopup')).toBe('dialog');
-    // Its code is fetched as the pointer or focus reaches the button, so the modal opens at once.
-    fireEvent.pointerEnter(button);
-    fireEvent.focus(button);
-
-    fireEvent.click(button);
-    const dialog = await chooser();
-    expect(within(dialog).getByRole('heading', { name: 'Choose a Team' })).toBeTruthy();
-    const garden = within(choice('team_garden')).getByRole<HTMLInputElement>('radio');
-    expect(garden.checked).toBe(true);
+    const dialog = await open(card);
+    expect(checked('mine')).toBe(true);
+    // One member is charged for one, and eight for eight.
+    expect(choice('mine').textContent).toContain(`Just you, ${gbp(PRICES.GBP)} a month`);
     expect(choice('team_garden').textContent).toContain(
-      `1 member, so ${TEAM_SEATS_MIN} seats, ${gbp(PRICES.GBP.team * TEAM_SEATS_MIN)} a month`,
+      `8 members, ${gbp(PRICES.GBP * 8)} a month`,
     );
+    expect(
+      within(dialog).getByRole('button', { name: `Get Pro for ${gbp(PRICES.GBP)} a Month` }),
+    ).toBeTruthy();
     expect(navigate).not.toHaveBeenCalled();
     // The modal covers the page's own line, so it says the terms by its button too.
-    expect(dialog.querySelector('[data-terms-consent]')?.textContent).toBe(
-      'By continuing you agree to the Terms of Use and Privacy Policy.',
-    );
     expect(within(dialog).getByRole('link', { name: 'Terms of Use' }).getAttribute('href')).toMatch(
       /\/terms$/,
     );
-    fireEvent.click(within(dialog).getByRole('button', { name: 'Get Pro for Teams' }));
+    fireEvent.click(within(choice('team_garden')).getByRole('radio'));
+    fireEvent.click(
+      within(dialog).getByRole('button', { name: `Get Pro for ${gbp(PRICES.GBP * 8)} a Month` }),
+    );
     await waitFor(() => expect(navigate).toHaveBeenCalled());
     expect(calls.find((call) => call.path === '/checkout')!.body).toMatchObject({
       owner: 't:team_garden',
     });
   });
 
-  it('Choose a Team picks among several teams, manages a subscribed one, and asks an admin as a member', async () => {
+  it('back from signing in with Get Pro pressed, Choose a Space stands open, once', async () => {
+    window.history.replaceState(null, '', '/pricing?get-pro=1');
+    pricing({}, 'in');
+    await chooser();
+    expect(window.location.search).toBe('');
+    window.history.replaceState(null, '', '/');
+  });
+
+  it('manages a space already on Pro, and asks an admin as a member', async () => {
     const { calls, navigate, card } = pricing(
       {
         me: meResponse({
+          personal: personal('pro'),
           teams: [
             team('t:team_garden', 'Garden Club', 'member'),
-            team('t:team_choir', 'Choir', 'admin', 'team'),
+            team('t:team_choir', 'Choir', 'admin', 'pro'),
           ],
         }),
       },
       'in',
     );
-    const open = async () => {
-      const button = within(card('team')).getByRole('button', { name: 'Get Pro for Teams' });
-      await waitFor(() => expect(button.hasAttribute('disabled')).toBe(false));
-      fireEvent.click(button);
-      return chooser();
-    };
-    let dialog = await open();
-    // No team of theirs is Free and theirs to run: it starts on the one they run.
-    expect(within(choice('team_choir')).getByRole<HTMLInputElement>('radio').checked).toBe(true);
-    expect(choice('team_choir').textContent).toContain('Has Pro for Teams');
-    expect(
-      within(choice('team_choir')).getByRole('img', { name: 'Choir Has Pro for Teams' }),
-    ).toBeTruthy();
+    let dialog = await open(card);
+    expect(choice('team_choir').textContent).toContain('Already on Pro');
     expect(choice('team_garden').textContent).toContain('Only an admin can subscribe');
     fireEvent.click(within(choice('team_garden')).getByRole('radio'));
     fireEvent.click(within(dialog).getByRole('button', { name: 'Ask an Admin' }));
-    // Choose a Team gives way to Ask an Admin.
-    await waitFor(() => expect(document.querySelector('[data-team-choices]')).toBeNull());
+    // Choose a Space gives way to Ask an Admin.
+    await waitFor(() => expect(document.querySelector('[data-space-choices]')).toBeNull());
     expect(await screen.findByRole('dialog', { name: 'Ask an Admin About Pro' })).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: 'Close' }));
     await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
 
-    dialog = await open();
-    // It opens on the team last chosen.
-    expect(within(choice('team_garden')).getByRole<HTMLInputElement>('radio').checked).toBe(true);
+    dialog = await open(card);
+    // It opens on the space last chosen.
+    expect(checked('team_garden')).toBe(true);
     fireEvent.click(within(choice('team_choir')).getByRole('radio'));
-    // The portal never changes seats: they follow the team's members.
-    expect(dialog.textContent).toContain(
-      'Change payment or cancel in Manage Billing. Seats follow the team’s members.',
-    );
     fireEvent.click(within(dialog).getByRole('button', { name: 'Manage Billing' }));
     await waitFor(() => expect(navigate).toHaveBeenCalled());
     expect(calls.find((call) => call.path === '/portal')!.body).toMatchObject({
@@ -347,103 +321,81 @@ describe('the pricing page, signed in', () => {
     });
   });
 
-  it('a team’s line before the prices are known names its members alone', () => {
-    expect(teamChoiceLine(team('t:team_garden', 'Garden Club', 'admin'), null)).toBe('6 members');
-    expect(
-      teamChoiceLine(team('t:team_garden', 'Garden Club', 'member', 'free', { members: 1 }), null),
-    ).toBe('1 member. Only an admin can subscribe');
-  });
-
-  it('Choose a Team says why nothing can be pressed for a subscribed team’s member, and Cancel closes it', async () => {
+  it('a space its organisation pays for goes to the organisation’s billing', async () => {
     const { card } = pricing(
-      { me: meResponse({ teams: [team('t:team_choir', 'Choir', 'member', 'team')] }) },
+      {
+        me: meResponse({
+          teams: [team('t:team_choir', 'Choir', 'admin', 'pro', { paidBy: 'org_1' })],
+        }),
+      },
       'in',
     );
-    const button = within(card('team')).getByRole('button', { name: 'Get Pro for Teams' });
-    await waitFor(() => expect(button.hasAttribute('disabled')).toBe(false));
-    fireEvent.click(button);
-    const dialog = await chooser();
-    const go = within(dialog)
-      .getAllByRole('button', { name: 'Get Pro for Teams' })
-      .find((b) => dialog.contains(b))!;
-    expect(go.hasAttribute('disabled')).toBe(true);
-    expect(dialog.querySelector('[data-team-action]')?.textContent).toBe(
-      'Choir already has Pro for Teams.',
+    const dialog = await open(card);
+    fireEvent.click(within(choice('team_choir')).getByRole('radio'));
+    expect(dialog.querySelector('[data-space-action]')?.textContent).toBe(
+      'Its organisation pays for it, with its other spaces.',
+    );
+    expect(dialog.querySelector('[data-terms-consent]')).toBeNull();
+  });
+
+  it('says why nothing can be pressed for a Pro space’s member, and Cancel closes it', async () => {
+    const { card } = pricing(
+      { me: meResponse({ teams: [team('t:team_choir', 'Choir', 'member', 'pro')] }) },
+      'in',
+    );
+    const dialog = await open(card);
+    fireEvent.click(within(choice('team_choir')).getByRole('radio'));
+    expect(dialog.querySelector('[data-space-action]')?.textContent).toBe(
+      'Choir is already on Pro.',
     );
     // Nothing to pay for here: no terms line in the modal.
     expect(dialog.querySelector('[data-terms-consent]')).toBeNull();
     fireEvent.click(within(dialog).getByRole('button', { name: 'Cancel' }));
-    await waitFor(() => expect(document.querySelector('[data-team-choices]')).toBeNull());
+    await waitFor(() => expect(document.querySelector('[data-space-choices]')).toBeNull());
   });
 
-  it('Choose a Team shows a checkout that would not open, in the modal', async () => {
-    const { card } = pricing(
-      {
-        me: meResponse({ teams: [team('t:team_garden', 'Garden Club', 'admin')] }),
-        refuse: { status: 500, error: 'checkout_failed' },
-      },
+  it('shows a checkout that would not open, in the modal, free to try again', async () => {
+    const { card, navigate } = pricing(
+      { refuse: { status: 409, error: 'already_subscribed' } },
       'in',
     );
-    const button = within(card('team')).getByRole('button', { name: 'Get Pro for Teams' });
-    await waitFor(() => expect(button.hasAttribute('disabled')).toBe(false));
-    fireEvent.click(button);
-    const dialog = await chooser();
-    fireEvent.click(within(dialog).getByRole('button', { name: 'Get Pro for Teams' }));
+    const dialog = await open(card);
+    const go = () =>
+      within(dialog).getByRole<HTMLButtonElement>('button', { name: /^Get Pro for/ });
+    fireEvent.click(go());
     await waitFor(() => expect(dialog.querySelector('[role="alert"]')).not.toBeNull());
-    // Free to try again, or to pick another.
-    expect(
-      within(dialog).getByRole('button', { name: 'Get Pro for Teams' }).hasAttribute('disabled'),
-    ).toBe(false);
+    expect(dialog.querySelector('[role="alert"]')!.textContent).toContain(
+      'This is already subscribed.',
+    );
+    expect(go().disabled).toBe(false);
+    expect(navigate).not.toHaveBeenCalled();
   });
 
-  it('Choose a Team with no team yet makes one with New Team, then comes back with it chosen for its checkout', async () => {
+  it('Create a New Space makes one, then comes back with it chosen for its checkout', async () => {
     const service: Service = { me: meResponse() };
     const { calls, navigate, card } = pricing(service, 'in');
-    const button = within(card('team')).getByRole('button', { name: 'Get Pro for Teams' });
-    await waitFor(() => expect(button.hasAttribute('disabled')).toBe(false));
-    fireEvent.click(button);
-    await waitFor(() =>
-      expect(document.querySelector('[data-team-choices="none"]')).not.toBeNull(),
-    );
-    let dialog = screen.getByRole('dialog', { name: 'Choose a Team' });
-    expect(within(dialog).getByText('No Teams Yet')).toBeTruthy();
-    // Cancelled, New Team gives Choose a Team back.
-    fireEvent.click(within(dialog).getByRole('button', { name: 'Create a Team' }));
-    fireEvent.click(await screen.findByRole('button', { name: 'Cancel New Team' }));
-    await waitFor(() =>
-      expect(document.querySelector('[data-team-choices="none"]')).not.toBeNull(),
-    );
-    dialog = screen.getByRole('dialog', { name: 'Choose a Team' });
-    fireEvent.click(within(dialog).getByRole('button', { name: 'Create a Team' }));
-    // The team made: the service now lists it, and Choose a Team comes back with it chosen.
+    let dialog = await open(card);
+    // Cancelled, New Space gives Choose a Space back.
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Create a New Space' }));
+    fireEvent.click(await screen.findByRole('button', { name: 'Cancel New Space' }));
+    dialog = await chooser();
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Create a New Space' }));
+    // The space made: the service now lists it, and Choose a Space comes back with it chosen.
     service.me = meResponse({
       teams: [
         team('t:team_other', 'Other', 'admin', 'free', { members: 2 }),
         team('t:team_new', 'New Crew', 'admin', 'free', { members: 1 }),
       ],
     });
-    fireEvent.click(await screen.findByRole('button', { name: 'Create Team' }));
+    fireEvent.click(await screen.findByRole('button', { name: 'Create Space' }));
     await waitFor(() => expect(choice('team_new')).not.toBeNull());
-    expect(within(choice('team_new')).getByRole<HTMLInputElement>('radio').checked).toBe(true);
-    dialog = screen.getByRole('dialog', { name: 'Choose a Team' });
-    expect(within(dialog).getByRole('button', { name: 'Create a New Team' })).toBeTruthy();
-    fireEvent.click(within(dialog).getByRole('button', { name: 'Get Pro for Teams' }));
+    expect(checked('team_new')).toBe(true);
+    dialog = await chooser();
+    fireEvent.click(within(dialog).getByRole('button', { name: /^Get Pro for/ }));
     await waitFor(() => expect(navigate).toHaveBeenCalled());
     expect(calls.find((call) => call.path === '/checkout')!.body).toMatchObject({
       owner: 't:team_new',
     });
-  });
-
-  it('a subscriber: Pro is their tier, and its button manages billing', async () => {
-    const { calls, navigate, card } = pricing(
-      { me: meResponse({ personal: summary('p:user_ada', 'pro') }) },
-      'in',
-    );
-    await waitFor(() => expect(within(card('pro')).getByText('Your Tier')).toBeTruthy());
-    expect(within(card('free')).queryByText('Your Tier')).toBeNull();
-    fireEvent.click(within(card('pro')).getByRole('button', { name: 'Manage Billing' }));
-    await waitFor(() => expect(navigate).toHaveBeenCalled());
-    expect(calls.some((call) => call.path === '/portal')).toBe(true);
   });
 
   it('a subscriber is told where their subscription stands, in the line under the cards', async () => {
@@ -456,11 +408,11 @@ describe('the pricing page, signed in', () => {
     cleanup();
 
     expect(standingSentence(summary('p:user_ada', 'pro', { periodEnd: day }))).toBe(
-      `Your Pro renews on ${formatDay(day)}. Cancel any time in Manage Billing.`,
+      `My Work’s Pro renews on ${formatDay(day)}. Cancel any time in Manage Billing.`,
     );
     expect(
       standingSentence(summary('p:user_ada', 'pro', { state: 'cancelling', periodEnd: day })),
-    ).toBe(`Your Pro ends on ${formatDay(day)}. Keep it in Manage Billing.`);
+    ).toBe(`My Work’s Pro ends on ${formatDay(day)}. Keep it in Manage Billing.`);
     expect(standingSentence(summary('p:user_ada', 'pro', { periodEnd: null }))).toBeNull();
     expect(standingSentence(summary('p:user_ada', 'free'))).toBeNull();
     expect(
@@ -470,7 +422,7 @@ describe('the pricing page, signed in', () => {
     pricing(
       {
         me: meResponse({
-          personal: summary('p:user_ada', 'pro', { state: 'past_due', graceEnds: day }),
+          personal: personal('pro', { state: 'past_due', graceEnds: day }),
         }),
       },
       'in',
@@ -478,7 +430,7 @@ describe('the pricing page, signed in', () => {
     await waitFor(() => expect(line()).not.toBeNull());
     expect(line()!.getAttribute('data-standing')).toBe('past_due');
     expect(line()!.textContent).toBe(
-      `Your Pro payment failed. It stays on until ${formatDay(day)}: update your payment in Manage Billing.`,
+      `The payment for My Work’s Pro failed. It stays on until ${formatDay(day)}: update your payment in Manage Billing.`,
     );
     expect(line()!.className).toContain('text-amber-800');
     expect(screen.queryByText(/Monthly, with no yearly commitment/)).toBeNull();
@@ -504,19 +456,11 @@ describe('the pricing page, signed in', () => {
     ).toBe(true);
     service.down = false;
     fireEvent.click(within(alert).getByRole('button', { name: 'Try Again' }));
-    await waitFor(() => expect(within(card('free')).getByText('Your Tier')).toBeTruthy());
-    expect(calls.filter((call) => call.path === '/me')).toHaveLength(2);
-  });
-
-  it('a refused checkout says why under the tiers', async () => {
-    const { card, navigate } = pricing(
-      { refuse: { status: 409, error: 'already_subscribed' } },
-      'in',
+    await waitFor(() =>
+      expect(
+        within(card('pro')).getByRole<HTMLButtonElement>('button', { name: 'Get Pro' }).disabled,
+      ).toBe(false),
     );
-    const button = within(card('pro')).getByRole('button', { name: 'Get Pro' });
-    await waitFor(() => expect(button.hasAttribute('disabled')).toBe(false));
-    fireEvent.click(button);
-    expect((await shownAlert()).textContent).toContain('This is already subscribed.');
-    expect(navigate).not.toHaveBeenCalled();
+    expect(calls.filter((call) => call.path === '/me')).toHaveLength(2);
   });
 });

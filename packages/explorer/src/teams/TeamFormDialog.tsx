@@ -46,8 +46,12 @@ export function TeamFormDialog({
   organisationRow = null,
   search,
   addToOrganisationFirst = false,
+  word = 'team',
 }: {
   mode: 'create' | 'edit';
+  /** What New Team calls it: the pricing page, which prices spaces, asks for a New Space (subscription.md "The
+   *  pricing page"). */
+  word?: 'team' | 'space';
   initial?: { name: string; organisation: string | null };
   /** The name check's search, outside the Explorer's teams (the pricing page); inside, the Explorer's own. */
   search?: TeamsHost['searchOrganisations'];
@@ -99,8 +103,9 @@ export function TeamFormDialog({
   // Opened from Create an Organisation, it says so while Add to Organisation is on: the person asked for an
   // organisation, and the team named is its first. Turned off, it is New Team again.
   const forOrganisation = offersOrganisation && addToOrganisationFirst && addToOrganisation;
+  const Word = word === 'space' ? 'Space' : 'Team';
   const title =
-    mode === 'create' ? (forOrganisation ? 'New Organisation' : 'New Team') : 'Edit Team';
+    mode === 'create' ? (forOrganisation ? 'New Organisation' : `New ${Word}`) : 'Edit Team';
   const unchanged =
     mode === 'edit' &&
     name.trim() === (initial?.name ?? '') &&
@@ -161,7 +166,7 @@ export function TeamFormDialog({
               htmlFor={nameId}
               className="text-xs font-medium text-slate-700 dark:text-slate-300"
             >
-              Team Name
+              {Word} Name
             </label>
             <input
               id={nameId}
@@ -205,7 +210,7 @@ export function TeamFormDialog({
                     className="text-xs text-slate-500 dark:text-slate-400"
                   >
                     {!addToOrganisation
-                      ? 'Optional. Left off, the team stands on its own.'
+                      ? `Optional. Left off, the ${word} stands on its own.`
                       : match.state === 'taken' || match.state === 'runs'
                         ? // The name is one that exists: no new organisation is made, so the line no longer says
                           // one is (the hint under the field says which way it goes).
@@ -308,7 +313,7 @@ export function TeamFormDialog({
                   ? 'Create and Ask to Join'
                   : forOrganisation
                     ? 'Create Organisation'
-                    : 'Create Team'
+                    : `Create ${Word}`
               : busy
                 ? 'Saving…'
                 : 'Save'}
