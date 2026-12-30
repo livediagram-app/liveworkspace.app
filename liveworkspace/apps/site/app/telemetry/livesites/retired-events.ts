@@ -42,6 +42,43 @@ const HIGHLIGHTER_SETTINGS_UI = new Set(['Changed|HighlighterColour', 'Changed|H
 // already in a site still counts as Element·Added·TechIcon when it is pasted or duplicated.
 const TECHNOLOGY_CATEGORY_UI = new Set(['Searched|TechSearch', 'Opened|TechGroup']);
 
+// Drawing by an agent (removed, livesites/docs/specs/024-agents/site-for-agents.md "No drawn elements"): the MCP tools
+// and CLI commands for elements, wireframe pages and components, the element views, and a changeset refused because
+// something it touched had changed or was held, which no change an agent can still make answers.
+const DRAWING_EVENTS = new Set([
+  ...['UpdateSite', 'ChangePages', 'ChangeComponents'].map((tool) => `Mcp|Used|${tool}`),
+  ...[
+    'TabLint',
+    'TabDiff',
+    'ElementAdd',
+    'ElementSet',
+    'ElementRm',
+    'ElementMove',
+    'ElementConnect',
+    'ElementInsert',
+    'ElementWrap',
+    'ElementDetach',
+    'ComponentLs',
+    'ComponentMake',
+    'ComponentSet',
+    'PageLs',
+    'PageSet',
+    'ChangesetApply',
+    'Push',
+    'SchemaView',
+  ].map((verb) => `Cli|Used|${verb}`),
+  ...['Components', 'Outline', 'Graph', 'Layout', 'Show', 'Find', 'Pages', 'Lint'].map(
+    (view) => `Agent|Viewed|${view}`,
+  ),
+]);
+
+function isRetiredDrawing(category: string, action: string, key: string): boolean {
+  return (
+    DRAWING_EVENTS.has(key) ||
+    (category === 'Agent' && (action === 'Conflicted' || action === 'Held'))
+  );
+}
+
 export function isRetiredEvent(category: string, action: string, type: string | null): boolean {
   const key = `${category}|${action}|${type ?? ''}`;
   if (isRetiredExplorerEvent(category, action, type)) return true;
@@ -51,6 +88,7 @@ export function isRetiredEvent(category: string, action: string, type: string | 
   // fold in"), so this app has no AI Tools Connected or CLI Sign-ins chart.
   if (isRetiredAgentSignInToken(category, action, type)) return true;
   if (isRetiredTabWindow(category, action, type)) return true;
+  if (isRetiredDrawing(category, action, key)) return true;
   if (ISOMETRIC_VIEW.has(key)) return true;
   if (category === 'UI' && HIGHLIGHTER_SETTINGS_UI.has(`${action}|${type ?? ''}`)) return true;
   if (category === 'UI' && TECHNOLOGY_CATEGORY_UI.has(`${action}|${type ?? ''}`)) return true;
