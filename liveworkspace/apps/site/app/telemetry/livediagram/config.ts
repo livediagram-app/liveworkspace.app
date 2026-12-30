@@ -35,6 +35,7 @@ import { API_OPERATIONS, BY_ACTION, EXACT } from './event-explanations';
 import {
   ACCOUNT_ACTIVITY,
   AGENT_CHANGESETS,
+  GITHUB_DIAGRAMS,
   AGENT_VIEWED,
   ALL_VISITORS,
   API_TOKEN_ACTIVITY,
@@ -173,6 +174,8 @@ const CATEGORY_COLORS: Record<Exclude<TelemetryCategory, RetiredCategory>, strin
   Cli: '#1e293b',
   // Burnt orange: the agents' changesets, apart from MCP's rose and Activity's amber.
   Agent: '#c2410c',
+  // GitHub's own near-black, a step from Cli's ink.
+  Github: '#24292f',
   // Pink, the heart on a Community card.
   Community: '#db2777',
   Email: '#0d9488',
@@ -379,8 +382,11 @@ export const LIVEDIAGRAM: TelemetryAppConfig = {
     ],
   },
   connections: {
-    intro: 'API tokens and agent changes, beside the MCP and CLI on the Dashboard',
-    groups: [{ title: 'Connections', metrics: [API_TOKEN_ACTIVITY, AGENT_CHANGESETS] }],
+    intro:
+      'API tokens, agent changes and diagrams in GitHub, beside the MCP and CLI on the Dashboard',
+    groups: [
+      { title: 'Connections', metrics: [API_TOKEN_ACTIVITY, AGENT_CHANGESETS, GITHUB_DIAGRAMS] },
+    ],
   },
   pages: [
     // Where sign-ups come from (liveworkspace/docs/specs/008-telemetry/telemetry.md): the channel each came through.
