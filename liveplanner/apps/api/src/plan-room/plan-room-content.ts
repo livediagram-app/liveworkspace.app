@@ -36,6 +36,7 @@ import {
   readCommunityPost,
   type CommunityPost,
 } from './community-post';
+import { reportFormLinks } from '../forms/form-inbox';
 import { drainOutbox } from './plan-outbox';
 import type { PlanRoom } from './plan-room';
 import type { PlanEnv } from '../types';
@@ -202,7 +203,8 @@ export async function releaseImages(room: PlanRoom, now: number): Promise<void> 
 
 // The plan's daily upkeep, once a day per plan with content: sheets unreferenced for 30 days expire
 // (sheet-sweep.ts), changesets past their retention go (CS28), and so do card history entries past their age
-// (db/item-history.ts) and flow counts past theirs (db/flow-counts.ts).
+// (db/item-history.ts) and flow counts past theirs (db/flow-counts.ts). Its live form links are sent to the index again,
+// so one whose code the index lost works again within a day.
 export async function maintain(room: PlanRoom, now: number): Promise<void> {
   const env = room.roomEnv;
   const planId = room.planId;
@@ -221,6 +223,7 @@ export async function maintain(room: PlanRoom, now: number): Promise<void> {
     // An import's parts left waiting for its last (db/item-imports.ts).
     const held = await sweepHeldImports(env, planId, now - ITEM_IMPORT_HOLD_MS);
     if (held > 0) console.info('[items] import.swept', { planId, cards: held });
+    if (!room.standing.putAway) await reportFormLinks(env, planId);
     // With Pro on, the plan's roadmaps as its owner's count should hold them (roadmap/roadmap-gauge.ts).
     await syncPlanRoadmaps(env, planId);
   } catch (error) {

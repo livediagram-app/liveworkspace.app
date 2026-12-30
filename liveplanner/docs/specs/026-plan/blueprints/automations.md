@@ -1545,7 +1545,8 @@ ITEM_DESCRIPTION_MAX)` when not empty; then each field: the plan lacks it, `fail
 A plan archived or in the Trash runs no rule ([automations.md](../automations.md#put-away)). The index pushes where
 the plan stands (`POST /api/internal/items/:id/standing {archived, trashed, at}`,
 [one-explorer-contracts.md](../../../../../liveworkspace/docs/specs/004-index/one-explorer-contracts.md) "Where an
-item stands"); the plan never asks, so a time wake costs no index call.
+item stands"); the plan never asks as it wakes, so a time wake costs no index call. Only the daily upkeep of a plan
+that is put away asks (below).
 
 - **Decision: push, not pull.** Pull (the time wake asking the index first) would cost one index call per wake of
   every plan with a time rule, and stall each wake on the index. Push costs one call per archive, move out, trash or
@@ -1558,6 +1559,13 @@ item stands"); the plan never asks, so a time wake costs no index call.
   and `trashed` to `PlanStanding.fromGrant`: no grant is signed for an archived item, so one signed after the stored
   `at` says the plan is live (or in the Trash, with `trashed`). One comparison in memory per request; storage is
   written only when the standing changes.
+- **Mending with nobody there** (`askIfBack`, Work Tracker 2091): the daily upkeep of a plan that is put away asks
+  `POST /app/item-scopes` whether it still is. `away: false` is taken as a live standing dated before the ask; any other
+  answer, or none, changes nothing and is asked again a day later.
+- **Back** (`owePushes`, before the standing is kept, so a failure is heard again): every newer word that the plan is
+  live queues all its tabs and its cards in the outbox, since archiving deleted their Inbox rows and form codes at the
+  index ([the forms blueprint](../../030-forms/blueprints/forms.md) "After Archived"). It is asked of a plan that never
+  heard it was archived too.
 - **While put away** the room's schedules read as empty: `RepeatSchedule` and `AutomationSchedule` are built with a
   `ready` that is false while put away, so neither restores a wake, and `PlanAutomations.kinds` answers an empty set,
   so no write, comment or GitHub delivery builds an event. The alarm clears both schedules first while put away (a
@@ -1574,7 +1582,8 @@ item stands"); the plan never asks, so a time wake costs no index call.
   statements (`UPDATE item_repeats`, a `DELETE ... RETURNING` on `automation_waiting`, at most 500 rows) and the two
   `MIN` reads of a restore.
 - **Tests**: `plan-room/plan-standing.test.ts` (archive, trash, restore, an older `at`, a grant that mends, a plan that
-  never heard: the unreachable index), `routes/internal-items.test.ts` (the door).
+  never heard: the unreachable index), `plan-room/plan-back.test.ts` (what the plan owes the index once it is back, and
+  every lost call), `routes/internal-items.test.ts` (the door).
 
 ## Starter rules (Work Tracker 1073)
 

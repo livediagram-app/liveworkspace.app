@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { createFormPlaces } from './forms';
+import { FORM_MISS_TTL_MS, createFormPlaces } from './forms';
 import { cpuBudgetMs, cpuNowMs } from '@liveworkspace/vitest-config/cpu-time';
 
 describe('createFormPlaces', () => {
@@ -28,6 +28,17 @@ describe('createFormPlaces', () => {
     places.forget('B');
     await places.lookup(client, 'B', 2);
     expect(asked).toEqual(['A', 'B', 'A', 'B']);
+  });
+
+  it('trusts a miss for less, so a code works again soon after its item is back from Archived', async () => {
+    const answers: Record<string, { itemId: string; tabId: string } | null> = {};
+    const { asked, client } = index(answers);
+    const places = createFormPlaces(60_000, 10);
+    expect(await places.lookup(client, 'A', 0)).toBeNull();
+    answers.A = { itemId: 'p1', tabId: 't1' };
+    expect(await places.lookup(client, 'A', FORM_MISS_TTL_MS - 1)).toBeNull();
+    expect(await places.lookup(client, 'A', FORM_MISS_TTL_MS)).toEqual(answers.A);
+    expect(asked).toEqual(['A', 'A']);
   });
 
   it('keeps at most `max` answers, the oldest going first, and lets an index failure through', async () => {

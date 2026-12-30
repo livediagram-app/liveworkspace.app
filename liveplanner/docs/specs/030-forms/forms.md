@@ -942,7 +942,12 @@ time the button shows it in a page load), `Started` `FormTour` (a press), `View`
 - **Open**: the form accepts responses while it is open, its Close On time has not passed, its Response Limit is not
   reached. The Response Limit counts responses received (the response number), so deleting a response's card or row
   never gives its place back. Otherwise it is **closed**, and the form link shows the closed page. A project in the Trash or archived
-  shows no form at all: its link answers as a missing one (below) until the project is back.
+  shows no form at all: its link answers as a missing one (below) until the project is back. Then the same form link
+  works again, on its own and in a website's section, with nothing for the owner to do (Work Tracker 2091): the project
+  tells liveworkspace's index of its live form links again as it comes back (within seconds; a page asked for while it
+  was away can take a few more), tries until the index takes them, and checks once a day besides, so no lost call
+  leaves a form link dead. A link deleted or suspended stays so. Archiving still removes everyone else's access to
+  the project for good.
   Closing and reopening keep the link and the response number.
 - **Live**: the form link always shows the form as its Form tab holds it now. A question added, reworded or removed
   takes effect for the next person to open the link; a respondent already filling it in submits against what they
