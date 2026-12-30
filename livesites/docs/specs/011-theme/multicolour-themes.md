@@ -1,6 +1,6 @@
 # Multi-colour (rainbow) themes
 
-Most themes in the catalogue ([Canvas and palette](../008-canvas/canvas-and-palette.md), `packages/design/src/themes-data.ts`) paint every element one colour: a single fill / stroke / text triple applied uniformly. **Multi-colour themes** instead carry a _palette_ of several colour triples and assign each branch of the tab's hierarchy a different one, the way XMind's "Rainbow" theme tints each main branch of a mind map a distinct hue.
+Most themes in the catalogue ([Canvas and palette](../008-canvas/canvas-and-palette.md), `../packages/design-model/src/themes-data.ts`) paint every element one colour: a single fill / stroke / text triple applied uniformly. **Multi-colour themes** instead carry a _palette_ of several colour triples and assign each branch of the tab's hierarchy a different one, the way XMind's "Rainbow" theme tints each main branch of a mind map a distinct hue.
 
 ## What they are
 
@@ -38,7 +38,7 @@ The walk is a pure function over the element list, so it is unit-tested without 
 
 ## Where it applies
 
-Multi-colour assignment needs the **whole element list** (to see the arrow graph), unlike the single-colour path which is per-element. So `../packages/element-model/src/theme-graph.ts` exposes graph-aware wrappers alongside the per-element helpers in `packages/design/src/themes.ts`:
+Multi-colour assignment needs the **whole element list** (to see the arrow graph), unlike the single-colour path which is per-element. So `../packages/element-model/src/theme-graph.ts` exposes graph-aware wrappers alongside the per-element helpers in `../packages/design-model/src/themes.ts`:
 
 - `recolourElementsForTheme(elements, theme)`: used when a template or an agent's tab is painted with a theme.
   A template's words and glyphs on a fill of its own (`themeLockFill`: a poster's band, a coloured pill) keep the ink

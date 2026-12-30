@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo } from 'react';
 import type { PollCandidate } from '@/lib/poll-collaborators';
-import { withoutAgentRows } from '@/lib/agent-presence-rows';
+import { withoutAgentRows } from '@liveworkspace/workbench/lib/agent-presence-rows';
 import { usePresenceRows } from '../usePresenceRows';
 import type { EditorDocumentSlice } from './useEditorDocument';
 import type { EditorHistorySlice } from './useEditorUndoState';

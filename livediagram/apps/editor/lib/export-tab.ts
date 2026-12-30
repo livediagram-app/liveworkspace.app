@@ -57,7 +57,7 @@ import {
   ISO_TILT_DEG,
 } from './isometric';
 // Webfont embedding for downloads (docs/specs/004-interface-design/fonts.md): the bytes travel with the file.
-import { embeddedFontFaceCss } from './export-fonts';
+import { embeddedFontFaceCss } from '@liveworkspace/workbench/lib/export-fonts';
 import { exportChartInk } from './export-chart-ink';
 import { renderTabToCanvas } from './export-tab-canvas';
 import { backgroundPatternDefs, type ImageExportOpts } from './export-tab-parts';

@@ -2,7 +2,12 @@
 // the other (docs/specs/011-theme/light-and-dark.md "A theme never sinks a label into what is behind it"). The rules
 // are every product's (@liveworkspace/model-core/label-backdrop); this binds them to this package's colours. Pure.
 import { labelInks } from '@liveworkspace/model-core/label-backdrop';
-import { canvasSurface, contrastRatio, defaultFillColor, defaultTextColor } from './colors';
+import {
+  canvasSurface,
+  contrastRatio,
+  defaultFillColor,
+  defaultTextColor,
+} from '@liveworkspace/design-model/colors';
 import { reachContrast } from '@liveworkspace/element-model/readable-colour';
 import type { BoxedElement, Element } from './index';
 

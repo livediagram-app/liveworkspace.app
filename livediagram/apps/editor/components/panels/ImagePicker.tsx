@@ -207,7 +207,7 @@ export function ImagePicker({
             ) : null}
           </div>
         ) : tab === 'search' ? (
-          <ImageSearchPane ownerId={ownerId} documentId={documentId} onPicked={onSelect} />
+          <ImageSearchPane ownerId={ownerId} itemId={documentId} onPicked={onSelect} />
         ) : (
           <GalleryGrid
             ownerId={ownerId}
@@ -301,7 +301,7 @@ function GalleryTile({
       <GalleryImageButton
         image={image}
         ownerId={ownerId}
-        documentId={documentId}
+        itemId={documentId}
         onClick={onSelect}
         ariaLabel={`Use ${image.originalName ?? 'image'}`}
       />

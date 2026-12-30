@@ -1,12 +1,17 @@
 import { useSyncExternalStore } from 'react';
 import { createListeners } from './listeners';
 
-// Which guided tour is on screen (docs/specs/007-editor/pages-tour.md "Where it appears"): the Pages tour and
-// the element tours never run at once, so each host publishes itself here while it is active and waits for the
-// others to clear. A module store, like the modal guard: one editor per page.
+// Which guided tour is on screen (docs/specs/007-editor/pages-tour.md "Where it appears"): an editor's tours never
+// run at once, so each host publishes itself here while it is active and waits for the others to clear. A module
+// store, like the modal guard: one editor per page. The union is every editor's tours; each has a few.
 type ActiveTour =
-  | 'pages'
+  | 'avatar'
+  | 'dashboard'
   | 'element'
+  | 'form'
+  | 'pages'
+  | 'plan'
+  | 'welcome'
   // Any Show Me running (ShowMeStage): an offer never comes up beside one.
   | 'show-me';
 

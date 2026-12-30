@@ -2,12 +2,12 @@
 
 Derived from [Tag colours](../tag-colours.md). Defaults in [DEFAULTS.md](DEFAULTS.md) as `Dn`.
 
-| File                                               | Role                                                                   |
-| -------------------------------------------------- | ---------------------------------------------------------------------- |
-| `../packages/element-model/src/tag-colours.ts`     | Type, bounds, lookup, write, the card's tag colour, the render overlay |
-| `packages/design/src/validate.ts` (tab checks)     | `tagColours` validation                                                |
-| `../packages/element-model/src/accent-edge.ts`     | `resolvedAccentEdge` takes the tab's map                               |
-| `../packages/element-model/src/svg-render-card.ts` | Tinted tag chips in export                                             |
+| File                                                    | Role                                                                   |
+| ------------------------------------------------------- | ---------------------------------------------------------------------- |
+| `../packages/element-model/src/tag-colours.ts`          | Type, bounds, lookup, write, the card's tag colour, the render overlay |
+| `../packages/design-model/src/validate.ts` (tab checks) | `tagColours` validation                                                |
+| `../packages/element-model/src/accent-edge.ts`          | `resolvedAccentEdge` takes the tab's map                               |
+| `../packages/element-model/src/svg-render-card.ts`      | Tinted tag chips in export                                             |
 
 ## Domain and naming
 
@@ -82,10 +82,10 @@ A lookup is O(map) ≤ 12 per tag ≤ 6 per card; cards only.
 
 ## Testing
 
-| Rule                         | Test file                                 |
-| ---------------------------- | ----------------------------------------- |
-| Map writes, lookup, I1 to I2 | `packages/design/src/tag-colours.test.ts` |
-| Export (I3)                  | same                                      |
+| Rule                         | Test file                                          |
+| ---------------------------- | -------------------------------------------------- |
+| Map writes, lookup, I1 to I2 | `../packages/design-model/src/tag-colours.test.ts` |
+| Export (I3)                  | same                                               |
 
 ## Constants and configuration
 

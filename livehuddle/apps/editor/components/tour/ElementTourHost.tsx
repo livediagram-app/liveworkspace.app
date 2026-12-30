@@ -18,7 +18,7 @@ import {
 import { helpArticleHref } from '@/lib/help-articles';
 import type { Selection } from '@liveworkspace/workbench/lib/selection-store';
 import { track } from '@/lib/telemetry';
-import { setActiveTour, useActiveTour } from '@/lib/tour-active';
+import { setActiveTour, useActiveTour } from '@liveworkspace/workbench/lib/tour-active';
 import { rebaseUserPreferences } from '@/lib/user-preferences';
 import { useStartPanelOpen } from '@liveworkspace/workbench/components/start/start-panel-open';
 import type { ElementTourApi } from './element-tour-api';

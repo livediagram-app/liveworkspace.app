@@ -23,7 +23,7 @@ import {
 } from '@liveworkspace/index-app/room/storage/snapshots';
 import type { TabConnection } from '@liveworkspace/index-client';
 import { hearsEvent, keptSnapshots, queueEvent, silently } from '@liveworkspace/automations/room';
-import { setDocumentPresentation } from './document-content';
+import { setDocumentPresentation, readDocumentMeta } from './document-content';
 import { exportDocumentFile, readDocumentFile } from './document-file';
 
 export function documentSnapshotDoor(
@@ -60,6 +60,7 @@ const snapshotCaller = (ctx: DocumentRouteContext, documentId: string): Promise<
     workbench: false,
     mayEdit: () => gateEdit(ctx, documentId),
     person: (owner) => authorOf(ctx, owner),
+    itemOwner: async () => (await readDocumentMeta(ctx.env, documentId))?.ownerId ?? null,
   });
 
 // Every request the room answers passes here: `/api/documents/<id>/snapshots...` is answered, a write on the Space

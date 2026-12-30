@@ -10,6 +10,10 @@ import { RELATIVE_TICK_MS, useRelativeNow } from './relative-now';
 afterEach(() => vi.useRealTimers());
 
 describe('useRelativeNow', () => {
+  it('ticks every 30 seconds', () => {
+    expect(RELATIVE_TICK_MS).toBe(30_000);
+  });
+
   it('ticks every subscriber together on one interval, and stops when the last leaves', () => {
     vi.useFakeTimers();
     vi.setSystemTime(1_000_000);
@@ -31,6 +35,15 @@ describe('useRelativeNow', () => {
     const c = renderHook(() => useRelativeNow());
     expect(c.result.current).toBe(5_000_000);
     c.unmount();
+  });
+
+  it('gives a subscriber that arrives between ticks the same instant from the next one', () => {
+    vi.useFakeTimers();
+    const a = renderHook(() => useRelativeNow());
+    act(() => void vi.advanceTimersByTime(12_000));
+    const b = renderHook(() => useRelativeNow());
+    act(() => void vi.advanceTimersByTime(RELATIVE_TICK_MS));
+    expect(a.result.current).toBe(b.result.current);
   });
 
   it('answers 0 when prerendered, so the first client render agrees', () => {

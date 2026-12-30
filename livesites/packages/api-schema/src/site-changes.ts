@@ -104,6 +104,7 @@ export type SiteChange =
   | { op: 'remove_page'; page: SitePageRef }
   | {
       op: 'add_section';
+      /** May be left out on a site of one page, and for a header or footer. */
       page?: SitePageRef;
       variant: string;
       content?: SiteContentInput;

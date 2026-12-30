@@ -6,10 +6,11 @@ import { useSyncExternalStore } from 'react';
 import type { Breakpoint, Site } from '@livesites/design/site';
 import type { ShuffleKeep } from '@livesites/design/site';
 import { DEFAULT_FRAME, type FrameDevice } from './devices';
+import { typing } from './site-keys';
 
-// `style`: the right panel's Style (a bottom sheet on a phone); `pages`: a phone's site map sheet (a desktop has the
-// sidebar always); `design`: a phone's settings sheet (a desktop shows Design whenever something is selected). Sections
-// are added from the category bar, which has no panel.
+// `style`: the Style popover (a bottom sheet on a phone), never open with the right panel (setSiteEditor); `pages`: a
+// phone's site map sheet (a desktop has the sidebar always); `design`: a phone's settings sheet (a desktop shows Design
+// whenever something is selected). Sections are added from the category bar, which has no panel.
 export type SitePanel = 'pages' | 'style' | 'design' | 'remix' | 'connect' | null;
 
 /** The part of the look Style shows past its home (theme-studio.md "Fine Tune"). */
@@ -140,7 +141,25 @@ export function siteEditorState(): SiteEditorState {
   return state;
 }
 
+/** Leaves the field or the page's words being typed into, wherever they are (the frame's words are in its shadow
+ *  root), so the edit is committed as a press elsewhere commits it. A button keeps the focus. */
+function leaveField(): void {
+  if (typeof document === 'undefined') return;
+  let el = document.activeElement;
+  while (el?.shadowRoot?.activeElement) el = el.shadowRoot.activeElement;
+  if (el instanceof HTMLElement && typing(el)) el.blur();
+}
+
+/** What closes the right panel, as its own close does: nothing selected, no section being connected. */
+const RIGHT_PANEL_CLOSED = { selection: null, editing: null, connectFor: null } as const;
+
 export function setSiteEditor(patch: Partial<SiteEditorState>): void {
+  // Opening Style, by any way, closes the right panel (site-editor.md "Style", Opening). The edit being typed is
+  // committed first, while its field and what it edits are still there.
+  if (patch.panel === 'style' && state.panel !== 'style') {
+    leaveField();
+    patch = { ...patch, ...RIGHT_PANEL_CLOSED };
+  }
   let changed = false;
   for (const [k, v] of Object.entries(patch)) {
     if (state[k as keyof SiteEditorState] !== v) changed = true;

@@ -1,6 +1,6 @@
 import { useEditorContext } from '@/app/design/[id]/EditorContext';
 import type { CanvasProps } from '@/components/canvas/Canvas.types';
-import type { LockHolder } from '@/components/canvas/LockedElementMenu';
+import type { LockHolder } from '@liveworkspace/workbench/components/canvas/LockedElementMenu';
 import { openSearchWithPrefetch } from '@liveworkspace/workbench/lib/open-search';
 import { track } from '@/lib/telemetry';
 

@@ -14,7 +14,7 @@ function and a test here; nothing here adds design.
 | the engine      | `applyPageChanges(tab, changes, ctx)`                                                                                                                                                         | `packages/edit-operations/src/pages/`                                         |
 | pure page edits | `pageAdded`, `pageRenamed`, `pageResized`, `pageTurned`, `pageBackgroundSet`, `pageLockSet`, `pageLaidOut`, `pageMovedTo`, `pageDuplicated`, `pageRemoved`; `pagesSharing`, `pageLockRefuses` | `packages/design/src/pages-edits.ts`                                          |
 | layout build    | `buildPageLayout(layout, page)` (moved)                                                                                                                                                       | `packages/templates/src/page-layout-build.ts`                                 |
-| page paint      | `withBackgroundPatch`, `sameFill`, `PAGE_GRADIENT_ANGLE` (moved)                                                                                                                              | `packages/design/src/page-paint.ts`                                           |
+| page paint      | `withBackgroundPatch`, `sameFill`, `PAGE_GRADIENT_ANGLE` (moved)                                                                                                                              | `../packages/design-model/src/page-paint.ts`                                  |
 | summaries       | `pageSummaries`, `describeBackground`                                                                                                                                                         | `packages/api-schema/src/pages-summary.ts`                                    |
 | submit          | `submitPages`, `pagesRoomOps`                                                                                                                                                                 | `apps/api/src/changesets/pages.ts`                                            |
 | relay           | `relayPages`                                                                                                                                                                                  | `apps/api/src/room-client.ts`                                                 |
@@ -35,7 +35,7 @@ Banned synonyms: "slide deck" for a tab of pages (it is a tab of pages),
 1. `buildPageLayout` now lives in `packages/templates/src/page-layout-build.ts`; the editor's callers import it
    from `@livedesign/templates`.
 2. `withBackgroundPatch`, `sameFill` and `PAGE_GRADIENT_ANGLE` now live in
-   `packages/design/src/page-paint.ts`; the editor's paint module re-exports them and keeps only what
+   `../packages/design-model/src/page-paint.ts`; the editor's paint module re-exports them and keeps only what
    draws.
 3. The tab transforms inside `apps/live/hooks/editor/page-edits.ts` became pure functions in
    `packages/design/src/pages-edits.ts`. Each takes the tab and answers `{ tab } | { refused: PageEditRefusal }`

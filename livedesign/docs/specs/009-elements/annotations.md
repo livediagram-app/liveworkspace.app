@@ -61,7 +61,7 @@ and `note` is the plain-text mirror.
 through every generic boxed path (selection, drag, layering, lock,
 link, colours, comments, the note feature). It carries the shared boxed
 fields plus `note?: string` (and `noteRich?: TextRun[]`, [Rich-text notes](rich-text-notes.md)). `createAnnotation(x, y)` (in
-`packages/design/src/factories.ts`) returns one at the default 44×44 marker
+`../packages/design-model/src/factories.ts`) returns one at the default 44×44 marker
 size. `isBoxed` and the `BoxedElement` union include it.
 
 - **Sizing:** `inheritedSizeFor` keeps an annotation at its intrinsic marker
@@ -71,7 +71,7 @@ size. `isBoxed` and the `BoxedElement` union include it.
   `strokeColor` (ring + glyph) via `THEME_COLOUR_FIELDS`, exactly like a
   shape's fill + stroke; it has no themed text (the note is not drawn on the
   marker). The
-  per-type colour defaults live in `packages/design/src/colors.ts`
+  per-type colour defaults live in `../packages/design-model/src/colors.ts`
   (`defaultFillColor` / `defaultStrokeColor` / `defaultTextColor` /
   `defaultPadding`) and `supportsColours` returns true for it.
 - **Controls hidden:** the Shape morph grid, Border accordion, and aspect-lock

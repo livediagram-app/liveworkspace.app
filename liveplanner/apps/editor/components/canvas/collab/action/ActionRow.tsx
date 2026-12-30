@@ -6,7 +6,7 @@
 import { COLLAB_DONE_COLOR as ACTION_DONE, type ElementAction } from '@liveplanner/project';
 import { GlyphDisc } from '@liveplanner/ui';
 import { initialsOf } from '@/lib/identity';
-import { usePressWithoutDrag } from '@/hooks/ui/usePressWithoutDrag';
+import { usePressWithoutDrag } from '@liveworkspace/workbench/hooks/ui/usePressWithoutDrag';
 import { tint } from '../collab-chrome';
 import { CheckGlyph, COLLAB_ACCENT, COLLAB_ON_ACCENT, stopPointer } from '../collab-parts';
 import { SlashGlyph } from './action-parts';

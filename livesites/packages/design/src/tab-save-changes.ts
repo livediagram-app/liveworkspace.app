@@ -12,7 +12,7 @@ import {
   type PageCap,
 } from '@liveworkspace/model-core/tab-page-steps';
 import { pagesOf, type Page } from './page';
-import { MAX_PAGES } from './page-sizes';
+import { MAX_PAGES } from '@liveworkspace/design-model/page-sizes';
 import type { Tab } from './index';
 import { mergeSite, parseSiteSteps, siteStepsOf, type SiteSteps } from './site/site-steps';
 

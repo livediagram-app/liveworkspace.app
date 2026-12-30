@@ -489,39 +489,39 @@ O6 to O9 exist; the cap, R2 and retention logs are the service's own ([media.md]
 
 ## Testing
 
-| Rule                                                 | Test                                                      | File                                             |
-| ---------------------------------------------------- | --------------------------------------------------------- | ------------------------------------------------ |
-| 503 without the service                              | `503 without the media service…`                          | `apps/api/src/routes/images.test.ts`             |
-| Owner required                                       | `400 listing the gallery with no owner`                   | `apps/api/src/routes/images.test.ts`             |
-| Gallery from every app, remembered                   | `lists the gallery from every app…`                       | `apps/api/src/routes/images.test.ts`             |
-| Upload, dedupe, owner remembered; guest hashed       | `uploads to the service…`, `keeps a guest's id…`          | `apps/api/src/routes/images.test.ts`             |
-| Type and size refused before the service             | `refuses an unsupported type or an oversize file…`        | `apps/api/src/routes/images.test.ts`             |
-| Service refusals passed on                           | `passes the service's refusals on…`                       | `apps/api/src/routes/images.test.ts`             |
-| Hash shortcut only for the owner's editor (E4a)      | `the hash-only dedupe shortcut` suite                     | `apps/api/src/routes/images.test.ts`             |
-| Read: owner, unknown id remembered, document gate    | `the byte read` suite                                     | `apps/api/src/routes/images.test.ts`             |
-| Read of another app's upload through a document      | `serves an image uploaded in another app…`                | `apps/api/src/routes/images.test.ts`             |
-| Delete: owner, idempotent, forgotten here            | `DELETE` suite                                            | `apps/api/src/routes/images.test.ts`             |
-| Unused after a delete: owner, guest, ids, service    | `GET /api/images/unused` suite                            | `apps/api/src/routes/images.test.ts`             |
-| A document's set pushed on change, kept on failure   | `a document's images` suite                               | `apps/api/src/media.test.ts`                     |
-| Owner asked once per image, forgotten on delete      | `whose an image is` suite                                 | `apps/api/src/media.test.ts`                     |
-| Account deletion and guest merge reach the service   | `the account` suite                                       | `apps/api/src/media.test.ts`                     |
-| Hosted profile points at the media service           | `turns telemetry on and points each environment…`         | `apps/api/src/hosted-vars.test.ts`               |
-| Sniff, strip, caps, dedupe, racing inserts           | the service's suites                                      | `liveworkspace/apps/media/src/*.test.ts`         |
-| Whitelist, cap, no SVG                               | `MAX_IMAGE_BYTES`, `ACCEPTED_IMAGE_TYPES`                 | `packages/api-schema/src/image-limits.test.ts`   |
-| Usage from the index                                 | `usageOf`                                                 | `apps/api/src/routes/images.test.ts` (`usage`)   |
-| Reference index and placement grants                 | [Image reference index](image-reference-index.md#testing) |                                                  |
-| Snapshot embeds, missing or unservable placeholder   | three `drawDocument` tests                                | `apps/api/src/thumbnail.test.ts`                 |
-| Embed budget in document order                       | `spends a total budget in document order…`                | `packages/api-schema/src/embed-images.test.ts`   |
-| Export embeds `<image>`, placeholder without href    | `image elements` suite                                    | `packages/document/src/svg-render.test.ts`       |
-| Client gate: type, size, empty, error mapping        | `uploadImageFile` suites                                  | `apps/editor/lib/upload-image.test.ts`           |
-| Upload headers, 503 → null                           | `apiUploadImage`, `apiListImages` suites                  | `apps/editor/lib/api-client.test.ts`             |
-| Placeholder factory, aspect lock on                  | `createImage drops a 200x150 placeholder…`                | `packages/document/src/factories.test.ts`        |
-| No colour controls                                   | `supportsColours covers … freehand; not image`            | `packages/document/src/geometry.test.ts`         |
-| Offline data-URI rewrite                             | `offline-images` suites                                   | `apps/editor/lib/offline/offline-images.test.ts` |
-| Palette hides without the service `[QB1]`            | none                                                      |                                                  |
-| Set / Cleared image log `[QB4]` (retired)            | n/a                                                       |                                                  |
-| Picker, placeholder states, paste, export in browser | none (GB8)                                                |                                                  |
-| Escaped `href`, validated `imageId` (GB1)            | none                                                      |                                                  |
+| Rule                                                 | Test                                                      | File                                                 |
+| ---------------------------------------------------- | --------------------------------------------------------- | ---------------------------------------------------- |
+| 503 without the service                              | `503 without the media service…`                          | `apps/api/src/routes/images.test.ts`                 |
+| Owner required                                       | `400 listing the gallery with no owner`                   | `apps/api/src/routes/images.test.ts`                 |
+| Gallery from every app, remembered                   | `lists the gallery from every app…`                       | `apps/api/src/routes/images.test.ts`                 |
+| Upload, dedupe, owner remembered; guest hashed       | `uploads to the service…`, `keeps a guest's id…`          | `apps/api/src/routes/images.test.ts`                 |
+| Type and size refused before the service             | `refuses an unsupported type or an oversize file…`        | `apps/api/src/routes/images.test.ts`                 |
+| Service refusals passed on                           | `passes the service's refusals on…`                       | `apps/api/src/routes/images.test.ts`                 |
+| Hash shortcut only for the owner's editor (E4a)      | `the hash-only dedupe shortcut` suite                     | `apps/api/src/routes/images.test.ts`                 |
+| Read: owner, unknown id remembered, document gate    | `the byte read` suite                                     | `apps/api/src/routes/images.test.ts`                 |
+| Read of another app's upload through a document      | `serves an image uploaded in another app…`                | `apps/api/src/routes/images.test.ts`                 |
+| Delete: owner, idempotent, forgotten here            | `DELETE` suite                                            | `apps/api/src/routes/images.test.ts`                 |
+| Unused after a delete: owner, guest, ids, service    | `GET /api/images/unused` suite                            | `apps/api/src/routes/images.test.ts`                 |
+| A document's set pushed on change, kept on failure   | `a document's images` suite                               | `apps/api/src/media.test.ts`                         |
+| Owner asked once per image, forgotten on delete      | `whose an image is` suite                                 | `apps/api/src/media.test.ts`                         |
+| Account deletion and guest merge reach the service   | `the account` suite                                       | `apps/api/src/media.test.ts`                         |
+| Hosted profile points at the media service           | `turns telemetry on and points each environment…`         | `apps/api/src/hosted-vars.test.ts`                   |
+| Sniff, strip, caps, dedupe, racing inserts           | the service's suites                                      | `liveworkspace/apps/media/src/*.test.ts`             |
+| Whitelist, cap, no SVG                               | `MAX_IMAGE_BYTES`, `ACCEPTED_IMAGE_TYPES`                 | `packages/api-schema/src/image-limits.test.ts`       |
+| Usage from the index                                 | `usageOf`                                                 | `apps/api/src/routes/images.test.ts` (`usage`)       |
+| Reference index and placement grants                 | [Image reference index](image-reference-index.md#testing) |                                                      |
+| Snapshot embeds, missing or unservable placeholder   | three `drawDocument` tests                                | `apps/api/src/thumbnail.test.ts`                     |
+| Embed budget in document order                       | `spends a total budget in document order…`                | `packages/api-schema/src/embed-images.test.ts`       |
+| Export embeds `<image>`, placeholder without href    | `image elements` suite                                    | `packages/document/src/svg-render.test.ts`           |
+| Client gate: type, size, empty, error mapping        | `uploadImageFile` suites                                  | `../packages/workbench/src/lib/upload-image.test.ts` |
+| Upload headers, 503 → null                           | `apiUploadImage`, `apiListImages` suites                  | `apps/editor/lib/api-client.test.ts`                 |
+| Placeholder factory, aspect lock on                  | `createImage drops a 200x150 placeholder…`                | `packages/document/src/factories.test.ts`            |
+| No colour controls                                   | `supportsColours covers … freehand; not image`            | `packages/document/src/geometry.test.ts`             |
+| Offline data-URI rewrite                             | `offline-images` suites                                   | `apps/editor/lib/offline/offline-images.test.ts`     |
+| Palette hides without the service `[QB1]`            | none                                                      |                                                      |
+| Set / Cleared image log `[QB4]` (retired)            | n/a                                                       |                                                      |
+| Picker, placeholder states, paste, export in browser | none (GB8)                                                |                                                      |
+| Escaped `href`, validated `imageId` (GB1)            | none                                                      |                                                      |
 
 ## Constants and configuration
 

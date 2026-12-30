@@ -34,6 +34,7 @@ liveworkspace/                 git root, one pnpm workspace, one lockfile, one t
 │  ├─ comparisons              every app's comparison pages, built once; each app's marketing hosts its own
 │  ├─ data-export              Download Your Data's contract: limits, export keys and states, the link's message, the doors' paths
 │  ├─ diagram-lint             the numbers, line formats and ring test livediagram's and livedocuments' diagram lint judge by, and the fixes livedocuments' and liveknowledge's findings end with (`pages-fixes`); and, whole, the lint of the shared document elements (`document`)
+│  ├─ design-model             the model livedesign and livesites share: the element union (generic over the product's item link), its factories, components, layers, validation, stored-data repairs, realtime ops, wireframe devices, page backgrounds and SVG export; each product's design package re-exports it with its pages and its own fields
 │  ├─ document-model           the model livedocuments and liveknowledge share: the element union, its factories, themes, layers, validation, stored-data repairs, realtime ops and SVG export; each product's document package re-exports it with its pages and its own fields
 │  ├─ document-views           the agent views of a document that read no element union (budgets, elision, fields), for livediagram and livedocuments; the views' names and JSON forms (`tab-views`); and, whole, the views of the shared document elements (`document`)
 │  ├─ drive                    the Drive mirror's contract: cadence, formats, the plan, wire shapes, backoff, and the in-memory Google (Drive v3 and OAuth) its tests and the mirror's run against (`fake-google`)
@@ -366,6 +367,15 @@ Each step is its own PR, and both products build and pass their tests after ever
      `pagesOf`, because the two products read a stored page differently (flashcards and page designs against the
      continuous page), and with it the article layout, page edits, decks and page inks; the stored field lists; and
      automations.
+   - `design`, the union slice: `@liveworkspace/design-model` (`packages/design-model`) holds what livedesign's and
+     livesites' design packages share, the element union itself included: about 70 modules and 133 tests, each once.
+     Their unions differed in one field, the link to another item (`designId` or `siteId`, stored and published), so
+     the shared types take that link as a parameter and shared code that hands elements back is generic over them
+     ([architecture.md](../liveworkspace/docs/specs/002-architecture/architecture.md#the-shared-design-model)). Page
+     code takes the product's parser, sizes and frame (`pagesReader`, `layOutPagesBy`, `pageExportFrame`). Still in
+     each product: which pages it has and how a stored one is read, its file format, its automations; in livedesign
+     what only it uses (logo, photo and 3D model pages, Bulk Create, Inspect, what the toolbar offers), in livesites
+     its site model.
    - Still in each product's model package: everything typed on its element union (`Element`, `ShapeElement`,
      `ArrowElement`, `BoxedElement`, `Tab`), which differs per product. That is most of the identical code
      (about 130 more files that read the same in all four, from arrow paths to the SVG renderer), because they
@@ -476,7 +486,7 @@ Each step is its own PR, and both products build and pass their tests after ever
      them moved, each a subpath at its old path, with their tests: 22 modules and 14 tests, about 1,920 lines in
      `packages/`, and about 5,500 fewer in the products. To `@liveworkspace/workbench`: the editor surface, the
      share-link ops, the tab save queue, `useTabRevisions` and `useTabScope` (now `hooks/editor/`), livedesign's
-     and livedocuments' `canvas-gesture`, `tour-active` and `tour-tracks`, the Settings icons, the document share
+     and livedocuments' `canvas-gesture`, `tour-active` and `tour-tracks` (every editor's `canvas-gesture` and `tour-active` since), the Settings icons, the document share
      state, the tombstones and the workspace frame path; the editors import them from there (livehuddle keeps a
      binding for the share-link ops while its room hook is being reworked). To `@liveworkspace/model-core`:
      `animation` and `animation-sets` (livedesign and livedocuments; livediagram's sets are older and stay),
@@ -539,8 +549,7 @@ Each step is its own PR, and both products build and pass their tests after ever
      which the product re-exports. That moved 44 more files (27 modules, 17 tests; about 3,200
      lines), about 2,600 lines fewer in each editor.
    - Still in each editor: the settings catalogue and the modules on it (`settings-kit`,
-     `settings-model` differ per product; `lib/search.ts` binds the shared search since the eighth slice); `lib/canvas-gesture.ts` (liveplanner has no
-     erase gesture) and the drag, long-task and selection code on `DragState`, which is typed on each
+     `settings-model` differ per product; `lib/search.ts` binds the shared search since the eighth slice); the drag, long-task and selection code on `DragState`, which is typed on each
      product's element union; and the identical tests of modules that differ. Those are product
      differences or a change to the element model, not a missing binding.
    - Third slice: the editor code two or more editors carried in the same words, 99 modules, each at its editor
@@ -676,6 +685,24 @@ Each step is its own PR, and both products build and pass their tests after ever
      Right-to-left text over several lines is now painted a line at a time instead of with `plaintext`, so no long
      line in it is slow to type. Still per product: the label toolbars, the note editors' surfaces, and the text box's
      geometry (`lib/text-hug`).
+   - Twelfth slice, what the editors still copied without touching an element model. First, copies of modules the
+     workbench already had: the tour slot, the split's seam controls (`canFit` greys Fit Both Sides), the canvas gesture
+     store, drag geometry and gestures, the select handlers, the agent focus overlay, the image search pane and hook,
+     the palette's tool rows and drag ghost, the dialog flags, the share state (`confined` for a workbench frame) and
+     the signed guest id, each now imported or bound. Then the plumbing of all six editors, one copy each:
+     `lib/api/error-report` (`createErrorReport`), `lib/stale-html-guard`, `lib/server-release` (imported directly, its
+     names neutral: `noteServerFormat`), `lib/editor-timing` (`createEditorTiming`), `lib/offline/offline-ids`
+     (`createOfflineIds`), `lib/upload-image` (`createImageUpload`), `lib/import-images/browser`,
+     `hooks/persistence/useWorkbenchPairings`, `hooks/ui/useShortcutsEnabled`, `components/tour/ShowMe` and
+     `components/image-search/GalleryImageButton`. Then the workbench page (`lib/embed`, `hooks/embed`,
+     `components/embed/WorkbenchStatus`): its phases, handshake, renewal, port, session calls, client confinement and
+     the workspace frame's places and navigation, each a factory an editor binds to its own messages and item noun.
+     Then `lib/chart-csv`, `lib/export-fonts` (`createFontEmbedder`; livedesign adds its display faces) and
+     `lib/agent-presence-rows`, and one copy of the tests the editors repeated over shared code (the popovers and
+     panels, the roster, relative times, the phone query). What an editor's `app/globals.css` must hold for that code
+     is one check, `lib/testing/globals-css`, run over each editor's own file.
+     livehuddle keeps its floating toolbar (it steers clear of a fresh
+     duplicate) and its canvas theme context (its themes hold a floor the shared type does not).
 5. **`api-core`** out of the two `apps/api` Workers.
    - First slices, the plumbing every product's api, MCP and CLI had in its own copy, each one copy
      now with the product's own names handed in:
@@ -750,6 +777,8 @@ Each step is its own PR, and both products build and pass their tests after ever
      `mcp-kit`: the tools' api client and telemetry (`createProductApi`), the preview's emoji and the freehand packer.
      To `api-schema`: the workbench messages (`createWorkbenchMessageParser`, each product its name, its item's word and
      the messages only it has). To `element-model`: a drag's preview on the wire (`drag-preview`, `drag-preview-ride`).
+     livesites binds both slices too: its CLI keeps no read copies (`readCopies` answers none) and refuses the commands
+     a site no longer has in their own words (`RETIRED_VERBS`, an option of `createRoute`).
 
 6. **Avatar mode out of livediagram's editor**, so a second product (livehuddle) can walk the same characters.
    `@liveworkspace/avatar` (`packages/avatar` then) held the parts of Avatar mode that read no element union: the sprite

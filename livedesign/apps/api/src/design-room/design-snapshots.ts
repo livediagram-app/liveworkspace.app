@@ -25,6 +25,7 @@ import {
 import type { TabConnection } from '@liveworkspace/index-client';
 import { hearsEvent, keptSnapshots, queueEvent, silently } from '@liveworkspace/automations/room';
 import type { DesignEnv } from '../types';
+import { readDesignMeta } from './design-content';
 import { exportDesignFile, readDesignFile } from './design-file';
 
 export function designSnapshotDoor(env: DesignEnv, designId: string): SnapshotDoor {
@@ -71,6 +72,7 @@ const snapshotCaller = (ctx: DesignRouteContext, designId: string): Promise<Snap
     workbench: !!ctx.workbench,
     mayEdit: () => gateEdit(ctx, designId),
     person: (owner) => authorOf(ctx, owner),
+    itemOwner: async () => (await readDesignMeta(ctx.env, designId))?.ownerId ?? null,
   });
 
 // Every request the room answers passes here: `/api/designs/<id>/snapshots...` is answered, a write on the design

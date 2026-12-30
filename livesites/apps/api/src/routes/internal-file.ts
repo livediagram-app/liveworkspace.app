@@ -7,7 +7,7 @@ import { importItemAs, type ImportInput, type ImportResult } from '@liveworkspac
 import { siteRoom } from '../site-client';
 import { readSiteFile } from '../site-room/site-file';
 import { INDEX_APP, indexFor } from '../index-service';
-import { capStoredName } from '../names';
+import { capStoredName } from '@liveworkspace/api-kit/stored-name';
 import type { Env } from '../types';
 
 // `source`: a Drive file's `import`, or a project kit's `template` (internal-template.ts).

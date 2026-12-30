@@ -551,7 +551,7 @@ O6 to O9 exist; the cap, R2 and sweep failures are the service's own logs ([medi
 | Preview embeds, missing or unservable placeholder       | three `drawDocument` tests                                | `apps/api/src/thumbnail.test.ts`                                           |
 | Embed budget in document order                          | `spends a total budget in document order…`                | `packages/api-schema/src/embed-images.test.ts`                             |
 | Export embeds `<image>`, placeholder without href       | `image elements` suite                                    | `../packages/document-model/src/svg-render.test.ts`                        |
-| Client gate: type, size, empty, error mapping           | `uploadImageFile` suites                                  | `apps/editor/lib/upload-image.test.ts`                                     |
+| Client gate: type, size, empty, error mapping           | `uploadImageFile` suites                                  | `../packages/workbench/src/lib/upload-image.test.ts`                       |
 | Upload headers, 503 → null                              | `apiUploadImage`, `apiListImages` suites                  | `apps/editor/lib/api-client.test.ts`                                       |
 | Alt text cleaned: bidi, white space, ends, cap, empty   | `cleanImageAlt` suite                                     | `../packages/document-model/src/image-alt.test.ts`                         |
 | Every stored path cleans `alt`; untouched list kept     | `cleanImageAlts` suite                                    | `../packages/document-model/src/image-alt.test.ts`                         |

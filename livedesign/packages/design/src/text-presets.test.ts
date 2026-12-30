@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { labelFontPx, TEXT_PX_MAX, TEXT_PX_MIN } from '@liveworkspace/model-core/label-font';
-import { createShape } from './factories';
+import { createShape } from '@liveworkspace/design-model/factories';
 import {
   applyTextPreset,
   createPresetText,

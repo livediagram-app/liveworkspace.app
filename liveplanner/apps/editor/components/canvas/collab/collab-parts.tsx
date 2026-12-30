@@ -2,7 +2,7 @@
 // they paint with, their glyphs, the dashed accent bar and the empty state. Shared by the Comment and Action
 // panels, the composer and the temperature check so they read as one family.
 
-import { usePressWithoutDrag } from '@/hooks/ui/usePressWithoutDrag';
+import { usePressWithoutDrag } from '@liveworkspace/workbench/hooks/ui/usePressWithoutDrag';
 import { tint } from './collab-chrome';
 import { Glyph, GlyphDisc } from '@liveplanner/ui';
 

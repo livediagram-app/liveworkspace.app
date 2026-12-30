@@ -19,9 +19,9 @@ Scope, by file:
 | `packages/api-schema/src/index.ts`                                                 | `TabRecord.rev`; re-exports `changesets.ts`                                                                                           |
 | `packages/api-schema/src/room-messages.ts`                                         | `RoomOp` `changeset`; `select` gains `elementIds`; `SYSTEM_OP_KINDS` gains `changeset`                                                |
 | `packages/api-schema/src/telemetry-schema.ts`                                      | Category `Agent`; actions `Conflicted`, `Held` (`Applied`, `Reverted`, `Opened` exist)                                                |
-| `packages/design/src/element-fingerprint.ts`                                       | `canonicalElementJson`, `elementFingerprint`                                                                                          |
+| `../packages/design-model/src/element-fingerprint.ts`                              | `canonicalElementJson`, `elementFingerprint`                                                                                          |
 | `packages/design/src/comments.ts`                                                  | Exports `LIVE_ELEMENT_FIELDS`; `opForTheWire` strips comment author ids from a `changeset` op                                         |
-| `packages/design/src/element-ops.ts`                                               | `invertElementOps(before, ops)`, shared by the engine and the revert                                                                  |
+| `../packages/design-model/src/element-ops.ts`                                      | `invertElementOps(before, ops)`, shared by the engine and the revert                                                                  |
 | `apps/api/src/design-room/design-schema.ts`                                        | `tabs.rev`, the `tabs_rev_advances` trigger, `agent_changesets`, `agent_changeset_parts`                                              |
 | `apps/api/src/tab-row.ts`                                                          | `TabRow.rev`; `rowToTab` returns it                                                                                                   |
 | `apps/api/src/db/tabs.ts`                                                          | `getTab` reads `rev`; `upsertTab`, `seedTabs`, `swapTabData` advance it; new `upsertTabAtRev`, `renameTab`                            |
@@ -604,7 +604,7 @@ rows wait with their design and go with its purge (cascade). A tab unlinked from
   "Undid {name}'s change, {k} kept because they changed since";
   on failure an error toast "Could not undo {name}'s change".
 - Colour is the author's; the name in the editor is the agent's: a changeset relayed with `agentKey` (written through a
-  token) is named `agentRowName(author.name)` ("Webber's Agent changed 3 elements"), from `lib/agent-presence-rows.ts`,
+  token) is named `agentRowName(author.name)` ("Webber's Agent changed 3 elements"), from `../packages/workbench/src/lib/agent-presence-rows.ts`,
   in its reveal's name tag and its toast (`authorNameOf` in `changeset-toast.ts`); a listed one with `agent` likewise
   in the join check's catch-up toast. A revert made in an editor (an Undo, no token) names the person.
 - No toast on a skipped op; a refetched op toasts as soon as the refetch lands. With "Show notifications" off there
@@ -712,7 +712,7 @@ type `frontDoorOf(request)`: `Mcp`, `Cli`, `Api` or, for the toast's Undo, `Edit
 | Token write limit                                                                                             | `index.test.ts` "a changeset counts against the token's writes"                                                                                |
 | Logs                                                                                                          | each api test above asserts its fingerprint on a spied `console`                                                                               |
 | Telemetry, `Editor` type, Show tracked                                                                        | `changesets.test.ts` telemetry rows; `useChangesetFeed.test.tsx`; `../liveworkspace/apps/site/app/telemetry/livedesign` catalogue suite        |
-| Fingerprint stability across api, CLI and MCP                                                                 | `packages/design/src/element-fingerprint.test.ts` (golden values, key order, live fields)                                                      |
+| Fingerprint stability across api, CLI and MCP                                                                 | `../packages/design-model/src/element-fingerprint.test.ts` (golden values, key order, live fields)                                             |
 | Room op vocabulary                                                                                            | `room-op-vocabulary.test.ts` stays green with the `changeset` branch                                                                           |
 | OpenAPI parity                                                                                                | `apps/api/src/openapi/*.test.ts`                                                                                                               |
 | Owner columns                                                                                                 | `account-owner-columns.test.ts` entry for `agent_changesets.author_id`                                                                         |

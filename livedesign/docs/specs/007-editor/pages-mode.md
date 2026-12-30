@@ -7,7 +7,7 @@ snapping to it, and exporting it.
 
 ## One mode
 
-The mode stays a named value (`EditorMode`, `packages/design/src/editor-mode.ts`) whose only id is
+The mode stays a named value (`EditorMode`, `../packages/design-model/src/editor-mode.ts`) whose only id is
 `pages`, so the places that name a mode (a tab's `opensIn`, a `/new?mode=` link, an `opens-in:` Explorer
 filter) read through one function. A stored mode from livediagram (`diagram`, `draw`, `workshop`, `plan`
 and Pages' older names, `illustrate` and `infographic`) reads as Pages (`parseEditorMode`); anything else

@@ -1,7 +1,7 @@
 # Plan tour blueprint
 
 Derived from [Plan tour](../plan-tour.md). The footer's Learn button, the offer ranks and the one-tour-at-a-time
-store live once in `@liveworkspace/workbench/components/tour` and `apps/editor/lib/tour-active.ts`
+store live once in `@liveworkspace/workbench/components/tour` and `../packages/workbench/src/lib/tour-active.ts`
 ([Editor tours](../../007-editor/editor-tour.md)). The three tracks here do not use the step engine: they run
 missions, checked from live state, in a mission strip of their own.
 
@@ -45,7 +45,7 @@ missions, checked from live state, in a mission strip of their own.
 | `apps/editor/components/tour/layout-missions.ts`      | `layoutMissions(start, condensed)`, `emptyCount`, `LAYOUT_VIEW_REVEAL`                                                                    |
 | `apps/editor/components/tour/LayoutView.tsx`          | The Dashboards track: the grid overlay (`RowGuides`), missions, finish                                                                    |
 | `apps/editor/components/tour/DashboardTour.tsx`       | `useDashboardTour`, `useDashboardTourOffer`, `DashboardShowMeButton`, `DashboardTourStage`                                                |
-| `apps/editor/lib/tour-active.ts`                      | Which tour is on screen (`'plan' \| 'dashboard' \| 'form' \| 'show-me' \| null`), a module store                                          |
+| `../packages/workbench/src/lib/tour-active.ts`        | Which tour is on screen (`'plan' \| 'dashboard' \| 'form' \| 'show-me' \| null`), a module store                                          |
 | `apps/editor/lib/plan-tour.ts`                        | Relaunch event, tracks, `planTrackSeen` / `markPlanTracksSeen`, the old tour's `PlanTourContent` record                                   |
 | `apps/editor/hooks/plan/usePlanTourLeftovers.ts`      | The sweep of an old tour's leftover record; nothing new is placed (see Leftovers)                                                         |
 

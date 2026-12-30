@@ -4,9 +4,9 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { DESIGN_FORMAT } from '@livedesign/api-schema';
 import {
   EDITOR_BUILD_ID,
-  noteServerDesignFormat,
+  noteServerFormat,
   resetServerReleaseForTests,
-} from '@/lib/server-release';
+} from '@liveworkspace/workbench/lib/server-release';
 import { ToastProvider } from '@liveworkspace/ui/toast';
 import { NewVersionPrompt } from './NewVersionPrompt';
 
@@ -33,10 +33,10 @@ describe('NewVersionPrompt', () => {
         <NewVersionPrompt hasUnsavedChanges={() => false} reload={reload} />
       </ToastProvider>,
     );
-    act(() => noteServerDesignFormat(DESIGN_FORMAT));
+    act(() => noteServerFormat(DESIGN_FORMAT));
     await act(async () => vi.advanceTimersByTimeAsync(0));
     expect(container.innerHTML).toBe('');
-    act(() => noteServerDesignFormat(DESIGN_FORMAT + 1));
+    act(() => noteServerFormat(DESIGN_FORMAT + 1));
     await act(async () => vi.advanceTimersByTimeAsync(0));
     expect(screen.getByRole('status').textContent).toContain(
       'A new version of livedesign is ready.',

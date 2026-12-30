@@ -4,7 +4,11 @@
 // reading of the model that could drift from them.
 import { displayFontById, FONTS } from './fonts';
 import { DEFAULT_BORDER_STYLE } from '@liveworkspace/model-core/border-style';
-import { SELF_PAINTING_SHAPES, supportsFillColor, type CanvasSurface } from './colors';
+import {
+  SELF_PAINTING_SHAPES,
+  supportsFillColor,
+  type CanvasSurface,
+} from '@liveworkspace/design-model/colors';
 import { isChipShape } from '@liveworkspace/element-model/chip';
 import { isChartShape } from '@liveworkspace/element-model/data-shapes';
 import { isSankeyShape } from '@liveworkspace/element-model/sankey-model';

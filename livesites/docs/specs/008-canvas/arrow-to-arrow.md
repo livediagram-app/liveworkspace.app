@@ -9,7 +9,7 @@ point, and stays attached as the trunk moves.
 ## Model
 
 `Endpoint` gains a third kind alongside `free` and `pinned`
-(`@livesites/design`, declared in `src/arrow-types.ts`):
+(`@livesites/design`, declared in `../packages/design-model/src/arrow-types.ts`):
 
 ```ts
 | { kind: 'on-arrow'; arrowId: ElementId; t: number }

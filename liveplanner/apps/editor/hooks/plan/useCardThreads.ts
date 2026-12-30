@@ -29,7 +29,7 @@ import { storedThreadField, type ItemPerson } from '@liveplanner/items';
 import { fetchThreads, writeThread, type ThreadAction } from '@/lib/api/card-threads';
 import type { ItemsScope } from '@/lib/api/items';
 import { track } from '@/lib/telemetry';
-import { WorkbenchConfinedError } from '@/lib/api/workbench-confinement';
+import { WorkbenchConfinedError } from '@liveworkspace/workbench/lib/embed/workbench-confinement';
 import { useLatest } from '@liveworkspace/workbench/hooks/ui/useLatest';
 import { createThreadStore, type ThreadStore } from './thread-store';
 

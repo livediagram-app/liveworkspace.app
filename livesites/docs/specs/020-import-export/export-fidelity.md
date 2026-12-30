@@ -136,7 +136,7 @@ a bare `.png`.
 
 ## Checking it
 
-`packages/design/src/export-consistency.test.ts` holds the wiring rather than
+`../packages/design-model/src/export-consistency.test.ts` holds the wiring rather than
 pixels: that the exporter reads the canvas font table, that every kind with a
 body draws more than a box, that a face's title is not also printed as a centred
 label, and that every kind whose body the SVG draws is one the PNG rasterises.

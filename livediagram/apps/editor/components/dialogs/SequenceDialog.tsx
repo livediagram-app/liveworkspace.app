@@ -27,7 +27,7 @@ import { Dialog } from '@liveworkspace/workbench/components/dialogs/Dialog';
 import { DialogTabs } from '@liveworkspace/workbench/components/dialogs/DialogTabs';
 import { useLatest } from '@liveworkspace/workbench/hooks/ui/useLatest';
 import { registerSequenceDialog } from '@liveworkspace/workbench/lib/sequence-dialog-handle';
-import { useActiveTour } from '@/lib/tour-active';
+import { useActiveTour } from '@liveworkspace/workbench/lib/tour-active';
 import { HelpArticleLink } from '@/components/primitives/HelpArticleLink';
 import { SequenceFace } from '@/components/canvas/SequenceFace';
 import { SequenceParticipantStrip } from '@liveworkspace/workbench/components/dialogs/SequenceParticipantStrip';

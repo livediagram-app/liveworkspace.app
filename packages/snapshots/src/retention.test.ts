@@ -42,7 +42,12 @@ function serve(
       ...(method === 'POST' ? { body: '{}' } : {}),
     }),
     rest,
-    caller: async () => ({ token: false, mayUse: true, person: null }),
+    caller: async () => ({
+      token: false,
+      mayUse: true,
+      person: null,
+      reader: { id: 'user_a', ownsItem: true },
+    }),
     door: () => door,
     handle: async () => new Response('handled'),
     ...(retention === undefined

@@ -453,7 +453,9 @@ editor').
 
 Down the canvas's right on a desktop, joined to the corner card ("Joined to the corners"), 300 px at the panels' UI
 scale; Fit keeps the lane at that width. It holds one thing at a time. Style is not one of them: it is a popover from
-the bottom-right Style button ([Style](#style) below). **A selection takes over from Style** (Thomas, 2026-12-28:
+the bottom-right Style button ([Style](#style) below), and the two are never open together. **Opening Style closes
+the right panel** (Thomas, 2026-12-30: "if I click Style to open the style [popover], close the right sidebar if it's
+open"), whatever it holds and however Style is opened ([Style](#style), "Opening"). **A selection takes over from Style** (Thomas, 2026-12-28:
 "that should take precedence if I click an element while style bar is open"): picking a section or element while
 Style is open closes Style and shows that selection's Design panel. **A click on the empty canvas closes it** (Thomas, 2026-12-29: "if I
 click on the canvas around the page - outside it - close the right sidebar"): a press and release on the canvas
@@ -714,6 +716,15 @@ parts"). See [Theme Studio](../030-site/theme-studio.md) for every control.
   fade alone under reduced motion) with an arrow at the button, and no taller than the room under the top chrome
   (the corner card). The dialog hero header: the swatch fan's band, the title (**Style**, or the part open) and its
   line, then Help and the close in one pill. No dimming: every pick restyles the frames behind it.
+- **Opening.** The Style button, the search's **Style**, **Shuffle** (Shift+S, or from the search) and Remix's **Open
+  Style** all open it, and each **closes the right panel first** if it is open, whether it holds Design or Connect
+  Content (on a phone, the Design or Connect Content sheet gives way to Style's sheet). The panel closes as its own
+  close does, so what was selected is let go of, and closing Style never opens the panel again. An edit still being
+  typed, in the panel or in the page's words, is kept as if its field had been left. The bottom-right cluster takes the
+  room the panel gave back, and the popover rises from where the button comes to rest. With the panel already closed,
+  Style opens the same way and nothing else changes.
+- **Focus.** It moves into Style as it opens, and to the Style button when Style closes, unless the person has pressed
+  somewhere else or another panel has taken it.
 - **The home.** Five cards, two to a row, each a small picture of the site's own setting, its name in capitals over
   its value and a chevron: **Type**, **Colours**, **Dark Mode for Visitors**, **Shape and Motion** and **Page
   Transitions**, the fifth across both columns (Theme Studio's "Fine Tune"). Under them **Presets**: the twelve presets six at a time, three to a row, in the shared paged carousel

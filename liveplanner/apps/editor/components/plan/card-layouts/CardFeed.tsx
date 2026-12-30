@@ -7,6 +7,7 @@
 import { useState } from 'react';
 import { SparkleIcon, lucideGlyph, relativeSince } from '@liveplanner/ui';
 import { lucideArrowRight, lucideGitPullRequest } from '@liveworkspace/icons/lucide';
+import { LinkedText } from '@liveworkspace/ui/linked-text';
 import { PersonDisc } from '../PersonDisc';
 import { InboxTag, useInboxFocus } from '../inbox-focus';
 import { useCardThreadsContext } from '../threads/CardThreadsContext';
@@ -293,7 +294,7 @@ function CommentEntry({
                 : 'bg-slate-100 text-slate-800 dark:bg-slate-800 dark:text-slate-100'
           } ${right ? 'rounded-tr-md' : 'rounded-tl-md'}`}
         >
-          {lead}
+          <LinkedText text={lead} linkClassName="text-inherit" />
         </div>
         {choices.length > 0 && canAnswer ? (
           <div role="group" aria-label="Answers" className="flex flex-wrap gap-1.5">

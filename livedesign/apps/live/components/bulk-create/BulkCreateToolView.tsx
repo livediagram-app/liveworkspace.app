@@ -106,7 +106,7 @@ export function BulkCreateToolView({ sheet = false }: { sheet?: boolean }) {
       const { createBrowserImportImageSession } = await import('@/lib/import-images/browser');
       const session = createBrowserImportImageSession({
         ownerId: ctx.selfParticipant.id,
-        designId: ctx.designId ?? null,
+        itemId: ctx.designId ?? null,
       });
       return (source) => session.store(source);
     },

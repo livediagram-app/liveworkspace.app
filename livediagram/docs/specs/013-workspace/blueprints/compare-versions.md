@@ -21,7 +21,9 @@ in the spec.
 
 - CV1. `tabChanges(before, after, context?)` (`packages/document-views/src/diff.ts`) is the diff's model: removals in
   `before`'s printed order, then additions and changes in `after`'s. `diffView` maps each `TabChange` to its line and
-  its `DiffView` entry; the CLI's output is unchanged (its goldens hold it).
+  its `DiffView` entry; the CLI's output is unchanged (its goldens hold it). `commentThread` is compared with
+  `sameThread` (`@liveworkspace/document-views/fields`): resolved, and each comment's id, text, `needsResponse` and
+  reactions, never an author id, token id or server stamp.
 - CV2. `classifyChange(change)` (`apps/editor/components/compare/compare-model.ts`): `+` is `added`, `-` is
   `removed`; for `~`, each field maps: `moved` to `moved`, `resized` to `resized`, `label` to `relabelled`,
   `restyled` to `restyled`, anything else to `changed` (once). The kinds keep that order.
@@ -54,7 +56,8 @@ in the spec.
   the changeset's tab, the changeset is unknown, its parts are gone or its tab is gone. The tab is the stored tab with
   `planRevert`'s elements, redacted as the tab read redacts it for this reader (`tabForReader`, `apps/api/src/routes/tab-for-reader.ts`).
 - CV10. `GET …/snapshots/<snapshotId>` (`@liveworkspace/snapshots`, SN10): 200 `{ snapshot, text }`, 404 missing,
-  422 `snapshot_unreadable`; the same caller gate as the list. `snapshotsApi(...).read(id)`.
+  422 `snapshot_unreadable`; the same caller gate as the list. For anyone but the document's owner, `text` and
+  `snapshot.author` carry no one else's ids (`snapshotTextFor`, `snapshotSummaryFor`). `snapshotsApi(...).read(id)`.
 - CV11. The snapshots door takes an optional `compare(snapshot)`; `SnapshotRow` draws **Compare** when it is given.
 - CV12. `useItemToolsRows` takes an optional `usePins` hook whose pins join the snapshots' on History's rail; a pin
   with `counts: 'event'` (`HistoryPinAt`) counts among its day's events. The editor's is `useChangePins`

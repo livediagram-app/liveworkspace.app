@@ -11,9 +11,10 @@ import { siteToEnvelopeText, type EnvelopeTab, type Tab } from '@livesites/desig
 import type { CliIo } from '@liveworkspace/cli-kit/io';
 import { CliError, formatError } from '../output/cli-error';
 import { EXIT, type ExitCode } from '@liveworkspace/cli-kit/exit-codes';
-import { failureOf } from '../output/failure-of';
+import { failureOf } from '@liveworkspace/cli-kit/app/failure-of';
 import { fileSlug, idSlug, PULL_FILE_SUFFIX } from '../sync/pull-file';
 import { withoutTrailingSlashes } from '@liveworkspace/api-schema/url-slashes';
+import { PRODUCT } from '../product';
 
 const EXPORT_CONCURRENCY = 2;
 export const EXPORT_RATE_RETRY_MS = 60_000;
@@ -126,8 +127,8 @@ async function exportSite(
       const path = `${base}.${TAB_FILES[format]}`;
       if (format === 'svg') await write(path, body);
       else {
-        const { writePicture } = await import('../render/png');
-        written.push((await writePicture(io, path, body, 'png')).path);
+        const { writePicture } = await import('@liveworkspace/cli-kit/png');
+        written.push((await writePicture(io, path, body, 'png', PRODUCT.npmPackage)).path);
       }
     }
   }
@@ -162,7 +163,7 @@ export async function exportAll(
       try {
         results[index] = await exportSite(io, ctx, site.id, slugs.get(site.id)!, input.to, formats);
       } catch (err) {
-        const failure = failureOf(err, host);
+        const failure = failureOf(err, host, PRODUCT);
         io.stderr(
           formatError(
             { ...failure, message: `${JSON.stringify(site.name)}: ${failure.message}` },

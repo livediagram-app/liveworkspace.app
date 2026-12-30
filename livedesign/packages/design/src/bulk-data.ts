@@ -1,7 +1,7 @@
 // Bulk Create's data (docs/specs/007-editor/bulk-create.md "1. Data"): the columns and rows a run makes pages from,
 // read from a CSV or a Sheet's rows, every value text. Pure: no reading, only shaping what was read.
 import { parseCsv } from '@liveworkspace/model-core/csv';
-import { cutText } from './text-cut';
+import { cutText } from '@liveworkspace/model-core/text-cut';
 
 /** The most rows one run makes pages from (the card's decision). */
 export const BULK_ROWS_MAX = 500;

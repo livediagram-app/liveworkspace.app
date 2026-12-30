@@ -8,13 +8,22 @@ the corner card, Style in the bottom-right cluster, and no tab bar.
 
 `components/site/site-editor-store.ts` holds the site editor's local state. What changed for the one-frame chrome:
 
-| Field            | Meaning                                                                                                                                  |
-| ---------------- | ---------------------------------------------------------------------------------------------------------------------------------------- |
-| `frame`          | The device shown (`FrameDevice`: a device id from `devices.ts` or `custom`, `landscape`, and Custom's width and height)                  |
-| `breakpoint`     | The breakpoint edited: always `frameBreakpoint(frame)`, the band the frame's width falls in, written with it by `setFrame`               |
-| `panel`          | `'style'` (the right panel's Style), `'pages'` (a phone's site map sheet), `'design'` (a phone's sheet), `'remix'`, `'connect'`, or null |
-| `styleView`      | Which Fine Tune part Style shows (`'type'`, `'colours'`, `'dark'`, `'shape'`) or null for its home                                       |
-| `pagesCollapsed` | The sidebar as the rail; read from and written to `localStorage['livesites:pages-sidebar']`                                              |
+| Field            | Meaning                                                                                                                            |
+| ---------------- | ---------------------------------------------------------------------------------------------------------------------------------- |
+| `frame`          | The device shown (`FrameDevice`: a device id from `devices.ts` or `custom`, `landscape`, and Custom's width and height)            |
+| `breakpoint`     | The breakpoint edited: always `frameBreakpoint(frame)`, the band the frame's width falls in, written with it by `setFrame`         |
+| `panel`          | `'style'` (the Style popover), `'pages'` (a phone's site map sheet), `'design'` (a phone's sheet), `'remix'`, `'connect'`, or null |
+| `styleView`      | Which Fine Tune part Style shows (`'type'`, `'colours'`, `'dark'`, `'shape'`) or null for its home                                 |
+| `pagesCollapsed` | The sidebar as the rail; read from and written to `localStorage['livesites:pages-sidebar']`                                        |
+
+`setSiteEditor` holds the one rule between Style and the right panel, so no way of opening Style can miss it. A patch
+that turns `panel` to `'style'` first blurs the field being typed into (`leaveField`, through open shadow roots, so
+the page's own words count; a button keeps its focus), which commits it as leaving it does, then clears `selection`,
+`editing` and `connectFor` with the patch: `rightPanelContent` is null in the same render. A patch that selects while
+`panel` is `'style'` and names no panel closes Style. Tests: `site-editor-store.test.tsx`.
+
+`SiteStyle` puts focus on the Style button (`STYLE_BUTTON`) as it unmounts when focus went with the popover, whatever
+opened it. Tests: `style/SiteStyle.test.tsx`.
 
 The device is remembered per site in `localStorage['livesites:frame:<design id>']` as JSON (`site-frame.ts`, which also
 holds `setFrame`, `switchFrame` and the labels), written on every change and read when the site opens

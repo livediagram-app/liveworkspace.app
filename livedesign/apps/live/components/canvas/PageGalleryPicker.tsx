@@ -113,7 +113,7 @@ function GalleryChoices({
           <GalleryImageButton
             image={image}
             ownerId={ownerId}
-            designId={designId}
+            itemId={designId}
             ariaLabel={`Use ${image.originalName ?? 'image'}`}
             onClick={() => void choose(image)}
           />

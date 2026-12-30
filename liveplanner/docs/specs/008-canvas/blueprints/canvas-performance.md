@@ -378,7 +378,7 @@ export function useCanvasGesture(): CanvasGestureState;
 export function selectionMoving(gesture: CanvasGestureState): boolean;
 export function resetCanvasGesturesForTests(): void;
 
-// apps/editor/hooks/canvas/drag-gesture.ts
+// ../packages/workbench/src/hooks/canvas/drag-gesture.ts
 export function gestureOfDrag(drag: DragState): CanvasGesture;
 export function dragWaitsToEngage(drag: DragState): boolean;
 

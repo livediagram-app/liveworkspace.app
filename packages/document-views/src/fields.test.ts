@@ -4,6 +4,7 @@ import {
   boxOf,
   flagField,
   numberField,
+  sameThread,
   objectField,
   stringField,
   textField,
@@ -56,5 +57,41 @@ describe('field readers', () => {
     expect(threadOf({ commentThread: { comments: [], resolved: false } })).toBeNull();
     expect(threadOf({ commentThread: { comments: [null], resolved: false } })).toBeNull();
     expect(threadOf({})).toBeNull();
+  });
+
+  it('tell two threads apart by what people said and did, never by the ids on them', () => {
+    const comment = {
+      id: 'c1',
+      text: 'Hi',
+      authorName: 'Ada',
+      authorId: 'user_ada',
+      tokenId: 'tok_1',
+      reactions: [
+        { emoji: 'heart', by: 'k1', name: 'Ada' },
+        { emoji: 'eyes', by: 'k2', name: 'Bo' },
+      ],
+    };
+    const el = (comments: object[], resolved = false) => ({
+      commentThread: { comments, resolved },
+    });
+    // Read by someone else: no ids, stamped by the server, its keys and reactions in another order.
+    const { authorId: _a, tokenId: _t, text, ...rest } = comment;
+    const reread = {
+      ...rest,
+      text,
+      roomCredited: true,
+      reactions: [...comment.reactions].reverse(),
+    };
+    expect(sameThread(el([comment]), el([reread]))).toBe(true);
+    expect(sameThread({}, el([]))).toBe(true);
+    for (const changed of [
+      el([{ ...comment, text: 'Hello' }]),
+      el([{ ...comment, reactions: [] }]),
+      el([{ ...comment, needsResponse: true }]),
+      el([{ ...comment, id: 'c2' }]),
+      el([comment], true),
+      {},
+    ])
+      expect(sameThread(el([comment]), changed)).toBe(false);
   });
 });

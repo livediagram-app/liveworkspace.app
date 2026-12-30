@@ -33,6 +33,7 @@ import {
   setDocumentPresentation,
   setKnowledgeSettings,
   setKnowledgeStyle,
+  readDocumentMeta,
 } from './document-content';
 import { exportDocumentFile, readDocumentFile } from './document-file';
 
@@ -89,6 +90,7 @@ const snapshotCaller = (ctx: DocumentRouteContext, documentId: string): Promise<
     workbench: !!ctx.workbench,
     mayEdit: () => gateEdit(ctx, documentId),
     person: (owner) => authorOf(ctx, owner),
+    itemOwner: async () => (await readDocumentMeta(ctx.env, documentId))?.ownerId ?? null,
   });
 
 // Every request the room answers passes here: `/api/documents/<id>/snapshots...` is answered, a write on the document

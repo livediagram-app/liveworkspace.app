@@ -32,6 +32,21 @@ describe('inlineGenericAliases', () => {
     });
   });
 
+  it("gives an instance over an unexported type the generic's own name, unless that is taken", () => {
+    const out = inlineGenericAliases({
+      Element: { anyOf: [{ $ref: '#/definitions/Shape%3Calias-1-2-3%3E' }] },
+      'Shape<alias-1-2-3>': generic,
+      Text: { type: 'string' },
+      'Text<alias-1-2-3>': generic,
+    });
+    expect(out).toEqual({
+      Element: { anyOf: [{ $ref: '#/definitions/Shape' }] },
+      Shape: generic,
+      Text: { type: 'string' },
+      'Text<alias-1-2-3>': generic,
+    });
+  });
+
   it('leaves plain refs, refs with siblings, and a generic it was not given alone', () => {
     const input = {
       Plain: { $ref: '#/definitions/Other' },

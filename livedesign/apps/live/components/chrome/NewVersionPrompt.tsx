@@ -5,14 +5,18 @@
 // format number, its server release store and its build id.
 import { DESIGN_FORMAT } from '@livedesign/api-schema';
 import { NewVersionPrompt as SharedNewVersionPrompt } from '@liveworkspace/workbench/components/chrome/NewVersionPrompt';
-import { EDITOR_BUILD_ID, serverDesignFormat, subscribeServerRelease } from '@/lib/server-release';
+import {
+  EDITOR_BUILD_ID,
+  serverFormat,
+  subscribeServerRelease,
+} from '@liveworkspace/workbench/lib/server-release';
 
 export function NewVersionPrompt(props: { hasUnsavedChanges: () => boolean; reload?: () => void }) {
   return (
     <SharedNewVersionPrompt
       product="livedesign"
       editorFormat={DESIGN_FORMAT}
-      serverFormat={serverDesignFormat}
+      serverFormat={serverFormat}
       subscribe={subscribeServerRelease}
       buildMetaName="livedesign-build"
       editorBuildId={EDITOR_BUILD_ID}

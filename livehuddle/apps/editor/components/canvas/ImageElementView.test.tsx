@@ -9,7 +9,8 @@ import {
   type ImageElement,
   type ThemeDefinition,
 } from '@livehuddle/document';
-import { CanvasSurfaceProvider, CanvasThemeProvider } from './CanvasSurfaceContext';
+import { CanvasSurfaceProvider } from '@liveworkspace/workbench/components/canvas/CanvasSurfaceContext';
+import { CanvasThemeProvider } from './CanvasThemeContext';
 import { ImageElementView } from './ImageElementView';
 import { IMAGE_BACKING_INSET_PX, IMAGE_BACKING_INSET_VAR } from '@livehuddle/document';
 import {

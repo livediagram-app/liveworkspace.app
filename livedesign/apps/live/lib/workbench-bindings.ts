@@ -5,7 +5,7 @@ import { configureWorkbench } from '@liveworkspace/workbench/bindings';
 import { apiFetch, apiHeaders, currentBearer, expectOk, expectOkVoid } from './api/core';
 import { zoomMax } from './canvas';
 import { PANEL_LAYOUT_CHANGED_EVENT } from './panel-layout';
-import { runningStaleBuild } from './server-release';
+import { runningStaleBuild } from '@liveworkspace/workbench/lib/server-release';
 import { track } from './telemetry';
 import { helpPathTelemetryId } from '@livedesign/help-registry/telemetry';
 import { readUserPreferences } from './user-preferences';

@@ -100,7 +100,7 @@ export function useEditorCommands(open: boolean): {
     deleteDocument,
     setShareDialogOpen,
     setCanvasThemeTab,
-    requestRenameDocument,
+    requestRenameItem,
     requestRenameTab,
     undo,
     redo,
@@ -237,7 +237,7 @@ export function useEditorCommands(open: boolean): {
       if (selectedId) openComments(selectedId);
     },
     createTab: addTab,
-    renameDocument: requestRenameDocument,
+    renameDocument: requestRenameItem,
     // deleteDocument confirms internally and (for the current document)
     // redirects to /explorer; it needs the document's own id.
     deleteDocument: () => {
