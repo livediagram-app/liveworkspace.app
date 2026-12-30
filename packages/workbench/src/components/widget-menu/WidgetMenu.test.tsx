@@ -3,7 +3,7 @@ import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { WidgetMenu } from './WidgetMenu';
 
-// docs/specs/026-plan/board-widgets.md "The widget menu", keyboard: ArrowDown and ArrowUp move between the rows,
+// liveworkspace/docs/specs/011-workbench/widget-menu.md, keyboard: ArrowDown and ArrowUp move between the rows,
 // wrapping at either end.
 globalThis.ResizeObserver ??= class {
   observe() {}
@@ -65,5 +65,39 @@ describe('WidgetMenu arrow keys', () => {
     fireEvent.click(row('Remove'));
     expect(onClose).toHaveBeenCalled();
     expect(onRemove).toHaveBeenCalled();
+  });
+});
+
+describe('WidgetMenu groups', () => {
+  it("draws the host's rows between Customise… and Remove, keeps a disabled one greyed, and leaves out what is absent", async () => {
+    const up = vi.fn();
+    const add = vi.fn();
+    const onClose = vi.fn();
+    render(
+      <WidgetMenu
+        at={{ x: 10, y: 10 }}
+        title="Due Soon"
+        groups={[
+          [
+            { id: 'up', label: 'Move Up', icon: <span />, onSelect: up, disabled: true },
+            { id: 'down', label: 'Move Down', icon: <span />, onSelect: vi.fn() },
+          ],
+          [],
+          [{ id: 'add', label: 'Add Widget…', icon: <span />, onSelect: add }],
+        ]}
+        onClose={onClose}
+      />,
+    );
+    const dialog = await screen.findByRole('dialog', { name: 'Widget menu' });
+    const names = [...dialog.querySelectorAll('button, [aria-disabled]')].map((b) => b.textContent);
+    expect(names).toEqual(['Move Up', 'Move Down', 'Add Widget…']);
+    // Greyed in place, so the menu keeps its shape, and not pressable.
+    fireEvent.click(screen.getByText('Move Up').closest('[aria-disabled]')!);
+    expect(screen.queryByRole('button', { name: 'Remove' })).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Customise…' })).toBeNull();
+    fireEvent.click(row('Add Widget…'));
+    expect(onClose).toHaveBeenCalled();
+    expect(add).toHaveBeenCalled();
+    expect(up).not.toHaveBeenCalled();
   });
 });

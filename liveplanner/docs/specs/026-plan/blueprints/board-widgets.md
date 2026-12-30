@@ -35,10 +35,10 @@ apps/editor/components/plan/widgets/board-widget-measures.tsx WIP, Due, Points, 
                                                               Top Voted, Stale
 apps/editor/components/plan/widgets/BoardWidgetZone.tsx the zone: order, reorder drag, keys, the widget menu, the + and
                                                         its picker
-apps/editor/components/plan/widget-menu/useWidgetMenuOpener.ts  what opens a widget's menu: right-click, touch long press
+packages/workbench/src/components/widget-menu/useWidgetMenuOpener.ts (repo root; shared, liveworkspace 011-workbench/widget-menu.md)  what opens a widget's menu: right-click, touch long press
                                                         (useLongPress), Menu key, Shift+F10, Enter (board widgets
                                                         and Dashboard slots alike)
-apps/editor/components/plan/widget-menu/WidgetMenu.tsx  the menu: MenuHeader, Customise…, Remove (ContextMenu)
+packages/workbench/src/components/widget-menu/WidgetMenu.tsx (repo root; shared)  the menu: MenuHeader, Customise…, Remove (ContextMenu)
 apps/editor/components/plan/widget-menu/undo-toast-keys.ts  Remove toast keys; useCloseRemovedToasts closes one once
                                                         its widget or slot is back
 apps/editor/components/plan/widgets/FieldWidgetCustomise.tsx  Customise <name>: Show As (OptionRows), customisableViews

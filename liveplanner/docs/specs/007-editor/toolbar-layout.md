@@ -19,23 +19,26 @@ button keeps the top-left corner, and Undo/Redo, the Plan strip and zoom sit in 
 - While a board, Sheet, view or Dashboard fills the tab (or is maximised), its own name rides in the box
   ([The name rides in the menu box](../026-plan/plan-board.md)): the chrome's ink, 14 px at regular weight (never
   bold), cut short with an ellipsis past 16rem (`IN_BOX_TITLE_CLASS`, `menu-name-slot.tsx`), a name alone, never an
-  icon beside it.
+  icon beside it, 8 px clear of the logo before it (owner, 2026-12-29: "after the liveplanner logo we need spacing
+  between it and the tab name").
 - Every name in the box renames on a single click, whichever it is (a board's, a Sheet's, a chart's, a
   Dashboard's): in the box a click has nothing else to do. In an element's own header a press moves the element, so
   there a double-click renames, as before.
 
 ## The Explorer and the other panels
 
-There is no Explorer **panel** floating in a corner. A **menu button** (☰) in
+There is no Explorer **panel** floating in a corner. A **menu button**, the app's logo (Work Tracker 2042: it was a ☰ beside a logo that linked to
+the Explorer page; the hamburger is gone and the logo no longer navigates; whatever follows it in the box stands 8 px
+clear of its wash, Work Tracker 2052, liveworkspace phone-apps-drawer.md "The rule"), in
 the top-left corner of the canvas toggles the real Explorer open as a
 popover hanging under it, and closed again. It starts closed on every page and is never
 reopened from a remembered state; pressing the button is the only thing that opens it. A press
 outside, Esc, the button again or opening an item closes it. The status screens (deleted,
 couldn't load, not found) have no menu button and no Explorer. The popover hangs from the
 button's left edge (`computeDockAnchor(..., 'button')`). The button has no hover card: it
-got in the way of the Explorer's app switcher, and the icon is plain. Its `aria-label` ("Explorer") names it.
+got in the way of the Explorer's app switcher, and the logo is plain. Its `aria-label` ("Explorer") names it.
 
-The Explorer's header has its own **⋯** menu: New Plan and Open Explorer, then the open plan's own verbs
+The Explorer's header holds New <Kind> and **Open Explorer** (the whole Explorer, on liveworkspace.app: liveworkspace's one-explorer.md "The editors' panel: a mini dashboard"), then its own **⋯** menu: New Plan, then the open plan's own verbs
 (**Share**, **Export**, and the open plan's own **Webhooks**), then the app's rows (Search, Settings and the like). Webhooks is
 offered to a signed-in account who can edit the whole plan (not a Viewer, a Participant or a one-tab link) and opens
 the same Webhooks dialog as an item's ⋯ menu in the Explorer, for this plan alone

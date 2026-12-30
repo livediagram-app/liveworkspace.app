@@ -23,12 +23,12 @@ import {
 import type { WidgetSuggestion } from '@liveplanner/plan-art';
 import { PlusIcon } from '@liveplanner/ui';
 import type { PlanPalette } from '../plan-palette';
-import { WidgetMenu } from '../widget-menu/WidgetMenu';
+import { WidgetMenu } from '@liveworkspace/workbench/components/widget-menu/WidgetMenu';
 import {
   useWidgetMenuOpener,
   type WidgetMenuPoint,
   type WidgetMenuSource,
-} from '../widget-menu/useWidgetMenuOpener';
+} from '@liveworkspace/workbench/components/widget-menu/useWidgetMenuOpener';
 import { FieldWidgetCustomise, customisableViews } from './FieldWidgetCustomise';
 import { widgetSlotAt } from '@/hooks/plan/widget-slot';
 import { BoardWidgetPicker } from './BoardWidgetPicker';

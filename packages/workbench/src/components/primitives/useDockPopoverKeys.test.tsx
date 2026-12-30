@@ -45,6 +45,16 @@ describe('useDockPopoverKeys', () => {
     expect(document.activeElement).toBe(button);
   });
 
+  it('leaves Escape to a context menu open over the panel, and the panel stays', () => {
+    const { field, onClose } = setup();
+    const menu = document.createElement('div');
+    menu.setAttribute('data-context-menu', '');
+    document.body.append(menu);
+    field.focus();
+    expect(escape().defaultPrevented).toBe(false);
+    expect(onClose).not.toHaveBeenCalled();
+  });
+
   it('closes from its button', () => {
     const { button, onClose } = setup();
     button.focus();

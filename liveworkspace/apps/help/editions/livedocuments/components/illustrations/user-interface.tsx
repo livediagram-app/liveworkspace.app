@@ -22,7 +22,6 @@ import {
   CornerCluster,
   Icon,
   LOGO_W,
-  MenuButtonCard,
   LogoCard,
   STRIP_W,
   Strip,
@@ -237,12 +236,11 @@ export function TitleBarParts() {
     ['Share', W - 8 - CORNER_W + 14],
     ['Account', W - 8 - CORNER_W + 40],
   ];
-  const stripX = 8 + LOGO_W + 6 + 28 + 8;
+  const stripX = 8 + LOGO_W + 8;
   parts[2]![1] = stripX + STRIP_W / 2;
   return (
     <Scene w={W} h={96}>
       <LogoCard x={8} y={16} />
-      <MenuButtonCard x={8 + LOGO_W + 6} y={16} />
       <Strip x={stripX} y={16} />
       <CornerCard x={W - 8 - CORNER_W} y={16} initial="A" />
       {parts.map(([name, x], i) => {

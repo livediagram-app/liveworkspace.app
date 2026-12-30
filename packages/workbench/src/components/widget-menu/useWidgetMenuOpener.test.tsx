@@ -3,7 +3,7 @@ import { cleanup, createEvent, fireEvent, render, screen } from '@testing-librar
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { isMenuKey, isTypingTarget, underneath, useWidgetMenuOpener } from './useWidgetMenuOpener';
 
-// docs/specs/026-plan/board-widgets.md "The widget menu": what opens it, and what it leaves alone.
+// liveworkspace/docs/specs/011-workbench/widget-menu.md: what opens it, and what it leaves alone.
 afterEach(cleanup);
 
 function Widget({ enabled = true, open }: { enabled?: boolean; open: () => void }) {

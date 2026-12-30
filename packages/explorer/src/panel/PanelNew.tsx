@@ -3,8 +3,8 @@
 // The editors' panel's New <Kind> (liveworkspace/docs/specs/004-index/one-explorer.md "The editors' panel: a mini
 // dashboard", Work Tracker 1915, owner: "add a New Canvas button to the left of Edit Widgets"): Home's New, so the item
 // is made through the editor's own create path, with Home's place and defaults, and opens. It stands first in the
-// header's slot (PanelDashboard hands it to LayoutBar), drawn as Edit Widgets beside it is, and is not there while the
-// widgets are arranged or where the editor offers no New.
+// header's slot, Open Explorer and Edit Widgets after it (PanelDashboard, Work Tracker 2042 and 2053), and is not there
+// while the widgets are arranged or where the editor offers no New.
 
 import { useEffect, useState } from 'react';
 import { buttonClassName, Spinner } from '@liveworkspace/ui';
@@ -19,7 +19,7 @@ export const PANEL_NEW_BUSY_MS = 4000;
 // The panel is no place of its own: New lands where Home's does.
 const HOME_PLACE: Placement = { folderId: null, teamId: null };
 
-// Edit Widgets' own look (a small ghost button), with a deeper wash while pressed.
+// A small ghost button, as Open Explorer and Edit Widgets beside it, with a deeper wash while pressed.
 const LOOK = buttonClassName({
   variant: 'ghost',
   size: 'sm',

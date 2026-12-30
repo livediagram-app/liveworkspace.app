@@ -10,12 +10,8 @@ vi.mock('@liveworkspace/workbench/lib/clamp-to-viewport', () => ({
   clampToViewport: () => ({ x: 0, y: 0 }),
 }));
 
-const { assignAppLocation } = vi.hoisted(() => ({ assignAppLocation: vi.fn() }));
-vi.mock('@liveworkspace/workbench/lib/app-location', () => ({ assignAppLocation }));
-
 afterEach(() => {
   vi.restoreAllMocks();
-  assignAppLocation.mockReset();
 });
 
 function openMenu() {
@@ -45,18 +41,12 @@ describe('ExplorerHeaderMenu', () => {
   });
 });
 
-// Open Explorer opens the place that holds the open canvas (liveworkspace/docs/specs/004-index/one-explorer.md
-// "Opening from an open item"); with none, the Explorer as before.
-describe('ExplorerHeaderMenu Open Explorer', () => {
-  it.each([
-    ['d1', '/explorer?item=d1'],
-    [null, '/explorer'],
-  ])('with %s opens %s', (itemId, href) => {
-    render(<ExplorerHeaderMenu itemId={itemId} />);
-    fireEvent.click(screen.getByRole('button', { name: 'More' }));
-    fireEvent.click(
-      within(screen.getByRole('menu')).getByRole('menuitem', { name: 'Open Explorer' }),
-    );
-    expect(assignAppLocation).toHaveBeenCalledWith(href);
+// Open Explorer left this menu for the panel's header, after New <Kind> (Work Tracker 2042): one way there, in sight.
+describe('ExplorerHeaderMenu without Open Explorer', () => {
+  it('has no Open Explorer row', () => {
+    openMenu();
+    expect(
+      within(screen.getByRole('menu')).queryByRole('menuitem', { name: 'Open Explorer' }),
+    ).toBeNull();
   });
 });

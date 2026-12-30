@@ -1,7 +1,6 @@
 'use client';
 
-import { explorerItemHref } from '@liveworkspace/workbench/lib/explorer-href';
-import { OpenIcon, PlusIcon } from '@/components/primitives/explorer-icons';
+import { PlusIcon } from '@/components/primitives/explorer-icons';
 import { useState, type ReactNode } from 'react';
 import { EllipsisTriggerButton } from '@liveworkspace/workbench/components/primitives/EllipsisTriggerButton';
 import {
@@ -12,7 +11,6 @@ import {
 import { SettingsIcon, ScaleIcon, SearchGlyph } from '@/components/chrome/tab-bar-icons';
 import { Glyph } from '@liveplanner/ui';
 import type { ExplorerMenuActions } from './Explorer.types';
-import { assignAppLocation } from '@liveworkspace/workbench/lib/app-location';
 
 // The Explorer panel header's ⋯ menu (docs/specs/013-workspace/folders.md): the project-level verbs that
 // used to be split between a "+ New" chip here and the editor's bottom bar.
@@ -24,12 +22,9 @@ import { assignAppLocation } from '@liveworkspace/workbench/lib/app-location';
 export function ExplorerHeaderMenu({
   onNewProject,
   actions = {},
-  itemId = null,
 }: {
   onNewProject?: () => void;
   actions?: ExplorerMenuActions;
-  // The open item's id: Open Explorer opens the place that holds it.
-  itemId?: string | null;
 }) {
   const [anchor, setAnchor] = useState<HTMLElement | null>(null);
   const close = () => setAnchor(null);
@@ -51,15 +46,6 @@ export function ExplorerHeaderMenu({
             onClick={run(onNewProject)}
           />
         ) : null,
-        <MenuActionRow
-          key="open"
-          plain
-          icon={<OpenIcon />}
-          label="Open Explorer"
-          onClick={run(() => {
-            assignAppLocation(explorerItemHref(itemId));
-          })}
-        />,
       ],
     },
     {

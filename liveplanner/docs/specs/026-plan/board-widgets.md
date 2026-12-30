@@ -87,8 +87,10 @@ header; they are not in the palette.
   no dragging: adding and ordering them is a wider screen's job ([Plan board](plan-board.md#on-a-phone)). A long press
   still opens a widget's menu there, so an Editor can customise or remove one from a phone.
 - The zone ends in a **+** (for someone who may edit, tooltip-free, named "Add a widget") that opens the widget
-  gallery below it. There is no pencil and no edit mode: a widget is changed or taken off from its own menu
-  ([The widget menu](#the-widget-menu)).
+  gallery below it, after the last widget (or after More). There is no pencil and no edit mode: a widget is changed or
+  taken off from its own menu ([The widget menu](#the-widget-menu)). The + and the menu stand together (Work Tracker
+  2053, owner 2026-12-29: "the board was meant to also keep the + button to add a widget"); unlike the Explorer panel,
+  a board has no Edit Widgets mode, since dragging a widget along the row already reorders it.
 - A press on the zone's empty space selects (and moves) the board, as the rest of the header does.
 - A board holds each kind **at most once**: a filter is the board's filter, not one of several.
 - **Widgets that narrow the board**: pressing a person in People, a type in Card Types, the overdue or due-soon
@@ -260,7 +262,9 @@ A team that opens the same slice every standup ("My Bugs", "Due This Week") save
 
 ## The widget menu
 
-Every widget has a menu of its own (Work Tracker 2031), so a widget is changed or taken off where it sits.
+Every widget has a menu of its own (Work Tracker 2031), so a widget is changed or taken off where it sits. It is the one widget menu every app's widgets share, the
+editors' Explorer panel's too (Work Tracker 2039), from the workbench
+([liveworkspace widget-menu.md](../../../../liveworkspace/docs/specs/011-workbench/widget-menu.md)).
 
 - **Opening it**: right-click on a widget, a long press on it on a touch screen, or, with the widget focused, the
   Menu key, Shift+F10 or Enter. It opens at the press (at the widget's lower left from the keyboard), as the card

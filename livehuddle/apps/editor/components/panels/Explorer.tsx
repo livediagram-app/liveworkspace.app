@@ -17,6 +17,7 @@ import Link from 'next/link';
 import { BrandMark, ProductNavLinks, useCommunityEnabled } from '@livehuddle/ui';
 import { leaveArchivedItem } from '@liveworkspace/workbench/lib/archived';
 import { useIsMobileViewport } from '@liveworkspace/workbench/hooks/ui/useIsMobileViewport';
+import { EXPLORER_PANEL_WIDGET_MENU } from '@liveworkspace/workbench/components/widget-menu/explorer-panel';
 import { MovablePanel } from '@/components/primitives/MovablePanel';
 import { SignInPrompt } from '@/components/chrome/SignInPrompt';
 import { ExplorerHeaderMenu } from '@/components/panels/ExplorerHeaderMenu';
@@ -149,17 +150,13 @@ function ExplorerImpl({
         // On a phone it opens as a sheet: edge to edge, down to the tab bar.
         popoverSheet={sheet}
         onMoveTo={NO_MOVE}
-        // The panel's New <Kind> and Edit Widgets stand first, in its slot. A phone's sheet drops the ⋯ menu: every entry is a tap away
+        // The panel's New <Kind> and Open Explorer stand first, in its slot. A phone's sheet drops the ⋯ menu: every entry is a tap away
         // there already.
         headerActions={
           <>
             <ExplorerPanelHeaderSlot />
             {sheet ? null : (
-              <ExplorerHeaderMenu
-                onNewDocument={onNewDocument}
-                actions={menuActions}
-                itemId={currentDocumentId}
-              />
+              <ExplorerHeaderMenu onNewDocument={onNewDocument} actions={menuActions} />
             )}
           </>
         }
@@ -196,8 +193,10 @@ function ExplorerImpl({
           }
           // Create a Space, or Start a Meeting (variant 'meeting', docs/specs/012-collaboration/meetings.md), which
           // always goes through /new?as=meeting.
-          // New <Kind> left of Edit Widgets, where this editor offers a New (as its ⋯ menu's).
+          // New <Kind> first in the header, before Open Explorer, where this editor offers a New (as its ⋯ menu's).
           canCreate={Boolean(onNewDocument)}
+          // The one widget menu every app's widgets share (@liveworkspace/workbench), on the panel's widgets.
+          widgetMenu={EXPLORER_PANEL_WIDGET_MENU}
           onCreate={(placement, _app, variant) =>
             onNewDocument && !variant && !placement.folderId && !placement.teamId
               ? onNewDocument()

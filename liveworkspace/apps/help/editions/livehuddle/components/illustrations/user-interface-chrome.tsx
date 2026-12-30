@@ -257,7 +257,7 @@ export function CornerCluster({ x, y, level = '100%' }: { x: number; y: number; 
   );
 }
 
-/** The logo's card at the top-left, before the menu button's (ToolbarExplorerButton's MenuCardLogo): the mark
+/** The logo at the top-left (ToolbarExplorerButton, which opens the Explorer panel): the mark
  *  alone, as a narrow window draws it. */
 export function LogoCard({ x, y }: { x: number; y: number }) {
   return (

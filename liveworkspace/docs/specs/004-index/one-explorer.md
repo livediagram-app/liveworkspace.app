@@ -2063,8 +2063,12 @@ The extra hop cost one Worker-to-Worker fetch on the HTML and payloads (assets c
 
 The editors' floating Explorer panel and move-to-folder picker use the same package, inside each app.
 The panel is never docked and never open on its own: in every editor it starts closed, is never reopened
-from a remembered state, and opens only as a popover from the canvas's top-left menu button (☰), closing on a
-press outside, Esc, the button again or opening an item. Its code loads the first time it opens (fetched ahead
+from a remembered state, and opens only as a popover from the app's logo at the canvas's top left (Work Tracker
+2042, owner 2026-12-29: "remove the hamburger menu and make it so the logo click on desktop opens the explorer panel
+rather than the explorer page navigation"), closing on a press outside, Esc, the logo again or opening an item. The
+logo is a button named **Explorer** (with the Inbox's count, as the hamburger beside it was before), `aria-expanded`
+while the panel is open, and focus goes back to it when the panel closes; it no longer goes to the Explorer page,
+which the panel's **Open Explorer** does. On a phone the logo keeps opening the Apps drawer, unchanged. Its code loads the first time it opens (fetched ahead
 once the editor is idle). The editors' status screens (deleted, couldn't load, not found) show neither the panel
 nor the menu button.
 
@@ -2098,42 +2102,77 @@ folders, Libraries and Trash, and Offline are the full Explorer's, one link away
   the item they link to (each plan keeps its cards in its own room), so it waits for one. A widget the app's Explorer
   can't show (the Inbox-based ones in an app with no Inbox) is neither drawn nor offered, and keeps its place in the
   saved layout.
-- **New <Kind>.** The panel header's first control, left of Edit Widgets (owner, Work Tracker 1915: "add a New Canvas
-  button to the left of Edit Widgets"), makes a new item of the app's kind without leaving for the dashboard: **New
+- **New <Kind>.** The panel header's first control (owner, Work Tracker 1915: "add a New Canvas button to the left of
+  Edit Widgets"), makes a new item of the app's kind without leaving for the dashboard: **New
   Canvas** in livediagram, **New Plan** in liveplanner, **New Document** in livedocuments, **New Design** in
   livedesign and **New Knowledgebase** in liveknowledge; in livehuddle, which makes a Space or a Meeting, it is **New**
   with a chevron opening the same choice as its dashboard's New. It is Home's New (`NewItemButton`, with no place):
   the panel is no place of its own, so the item lands where Home's New puts it, through the editor's own create path, the same `/new` flow, defaults and `Created` event, and opens.
-  It looks like Edit Widgets beside it (a ghost button: the plus and its words, 14 px icon, the same height, weight
-  and spacing, hover, focus ring and pressed wash, light and dark); once pressed it reads busy until the new item
-  opens. On a phone's sheet it is the plus alone, named in full, 44 px tall like Edit. It hides while Edit Widgets is
-  on ("Don't show it when Edit Widgets mode is on") and comes back when arranging ends, and it is not drawn where the
-  editor offers no New (`canCreate` false, as its ⋯ menu then has no New <Kind>). Every visitor who can open an
-  editor can make their own item in it (a guest has the full feature set; a view-only share's viewer makes their
-  own), so it shows for them: it is never a button that fails.
-- **Edit Widgets.** The panel header's **Edit Widgets** (a pencil, **Edit** on a phone's sheet) arranges the widgets
-  with the dashboards' own controls ([Edit layout](#edit-layout)): the header holds the hint "Drag by the grip.
-  Escape leaves without saving.", **Reset**, **Add Widget**, **Cancel** and **Done** (`home/LayoutBar.tsx`); each
-  widget wears the dashboards' edit bar (`home/WidgetEditBar.tsx`): its grip (drag it, or focus it and use the arrow
-  keys: Up and Down in its column, Left and Right across), its column's name and **Remove**. This <Kind>'s bar says
-  **Always first** and has neither. A drag shows a dashed **Drop <widget> here** where it will land. Add Widget is the
-  dashboards' gallery (`home/AddWidgetDialog.tsx`): "Add more to the panel. It lands at the top of the right column.
-  This Item widgets follow whatever you have open." Done saves, Cancel or Escape drops the changes, Reset puts the
-  default in the draft. Pressing Edit Widgets moves focus to the first arranging control; leaving puts it back.
+  It looks like Edit Widgets after it (a ghost button: the plus and its words, 14 px icon, the same height, weight and
+  spacing, hover, focus ring and pressed wash, light and dark); once pressed it reads busy until the new item opens.
+  On a phone's sheet it is the plus alone, named in full, 44 px square. It hides while Edit Widgets is on ("Don't
+  show it when Edit Widgets mode is on") and comes back when arranging ends, and it is not drawn where the editor
+  offers no New (`canCreate` false, as its ⋯ menu then has no New <Kind>).
+  Every visitor who can open an editor can make their own item in it (a guest has the full feature set; a view-only
+  share's viewer makes their own), so it shows for them: it is never a button that fails.
+- **Open Explorer.** After New <Kind>, before Edit Widgets (Work Tracker 2042, owner 2026-12-29: "Add Open Explorer
+  between New Plan and Edit Widgets"): the panel's way to the whole Explorer, now the logo opens the panel. It looks like New <Kind> (the Explorer's four-tile icon and its words; the icon alone on a phone's
+  sheet, named in full, 44 px), and is a link, so a middle-click or Cmd-click opens it in a tab of its own. It goes to
+  the one Explorer on liveworkspace.app, opened from the app (`?from=<app>`) on the place that holds the open item
+  (`?item=<id>`, "Opening from an open item"), from `explorerItemHrefHere` (`@liveworkspace/account-menu`), never to an
+  Explorer of the product's own. The ⋯ menu no longer has an Open Explorer row: the header shows it. Like New <Kind>
+  it steps aside while Edit Widgets is on, the header then holding the arranging controls alone.
+- **The header's order** (owner, 2026-12-29): **New <Kind>**, **Open Explorer**, **Edit Widgets**, then the ⋯ menu.
+  Two ways arrange the widgets and they make the same changes through the same code (one move, one Remove, one Reset,
+  one Add Widget, `PanelDashboard.tsx` over `usePanelLayout`): the widget menu, quick and in place, and Edit Widgets,
+  a clear mode for rearranging several at once.
+- **The widget menu** (Work Tracker 2039, owner: "A", the same menu liveplanner's board widgets got in Work Tracker
+  2031), beside Edit Widgets (below). Every widget opens the one widget
+  menu every app's widgets share ([widget-menu.md](../011-workbench/widget-menu.md)): a right-click, a touch long
+  press, the Menu key, Shift+F10, or Enter on the widget itself (each widget is a stop in the Tab order, a named group
+  with the focus ring). Its header names the widget; then **Customise…** where the widget has a choice to change (a
+  Folder's folder, Ask Knowledge's knowledgebase: the same picker its own Change opens); **Move Up**, **Move Down**
+  and **Move to Right Column** (**Move to Left Column** from the right), a move that can't happen greyed in place;
+  **Add Widget…** and **Reset Widgets** (greyed while the layout is the default); and **Remove** last under its own
+  separator. **This <Kind>**, always first and never moved or removed, opens a menu of Add Widget… and Reset Widgets
+  alone. A right-click something inside already took (a row's or the card's own ⋯ menu) keeps it, and text being
+  typed keeps the browser's menu. Outside Edit Widgets each change is saved at once: a move is said ("Due Soon moved to place 2 of 2 in the
+  right column."), and **Remove** and **Reset Widgets** say so in a toast with **Undo**, which puts the layout before
+  it back ("Removed Due Soon.", "Widgets reset to the default."). From the keyboard the focus stays on a widget that
+  moved, and after a Remove goes to the next widget (This <Kind> when none is left). Add Widget is the dashboards'
+  gallery (`home/AddWidgetDialog.tsx`): "Add more to the panel. It lands at the top of the right column. This Item
+  widgets follow whatever you have open." With no widget left the panel says "No widgets here. Add one to keep what
+  you need beside your work." over an **Add Widget** button.
+- **Edit Widgets** (Work Tracker 2053, owner 2026-12-29: "bring the Edit Widgets button back beside the right-click
+  menu, as a clear way into rearranging"). The header's **Edit Widgets** (a pencil, **Edit** on a phone's sheet)
+  arranges the widgets with the dashboards' own controls ([Edit layout](#edit-layout)): the header holds the hint
+  "Drag by the grip. Escape leaves without saving.", **Reset**, **Add Widget**, **Cancel** and **Done**
+  (`home/LayoutBar.tsx`); each widget wears the dashboards' edit bar (`home/WidgetEditBar.tsx`): its grip (drag it,
+  or focus it and use the arrow keys: Up and Down in its column, Left and Right across), its column's name and
+  **Remove**. This <Kind>'s bar says **Always first** and has neither. A drag shows a dashed **Drop <widget> here**
+  where it will land, and an empty column says "Drag a widget here. Left empty, the right column takes the full
+  width." The changes go to a draft: Done saves it, Cancel or Escape drops it ("Left without saving."), Reset puts
+  the default in it. A Remove there is said ("Removed Due Soon.") with no toast, since Cancel puts it back. The widget
+  menu still opens on a widget's card while arranging and changes the same draft; a press on a widget's edit bar is
+  its grip's (on a touch screen a press and hold there drags), and while a widget's menu is open Escape closes the
+  menu first, leaving the arranging as it was. Pressing Edit Widgets moves focus to the first arranging control;
+  leaving puts it back. On a phone's sheet arranging folds each card to its bar, named by the widget, so the whole
+  list fits ("Press and hold a grip to drag. Closing leaves without saving."), with the controls under the list,
+  every one 44 px. The Explorer page's own Home and space Dashboards keep their Edit Layout, the same controls.
 - **No panel on a phone.** A phone opens no Explorer panel at all: its logo opens the Apps drawer, whose Explorer tile
   goes to the Explorer page ([phone-apps-drawer.md](../011-workbench/phone-apps-drawer.md) "The rule", Work Tracker
   2023). The panel's sheet form (`popoverSheet`, which a phone drew before) keeps its layout: the widgets in one
-  column, and Edit folds each card to its bar,
-  named by the widget, so the whole list fits ("Press and hold a grip to drag"), with Add Widget under the list, and
-  Reset and Done; Add Widget rises as its own sheet. Every control there is at least 44 px.
+  column, the widget menu opening as a bottom sheet on a long press, Edit folding each card to its bar, and Add Widget
+  rising as its own sheet. Every control there is at least 44 px.
 - **Each person's own.** Kept per person in this browser, as a guest's Home layout is (`ui/storage`, under its own
   key, `liveworkspace:explorer-panel-layout:<person>`), so each person on a shared browser keeps their own and it is
   never mixed with Home's or a space's. No account read or write: the panel opens with nothing to wait for.
 - **The foot** keeps the product's links (Home, Explorer, Community, Help) and adds **Inbox** with its count at the
   right, which opens the full Inbox.
-- **Cost.** The panel's code still loads the first time it opens. The dashboard's frame (the layout, the edit state,
+- **Cost.** The panel's code still loads the first time it opens. The dashboard's frame (the layout, the menu's rows,
   This <Kind>) is in that chunk; each widget is a chunk of its own, fetched as the panel mounts and shown with its
-  loading look meanwhile, and Add Widget and the edit bar load only when used. Its reads are the Explorer's one Inbox
+  loading look meanwhile, and the edit bar (fetched as the panel mounts) and Add Widget load as chunks of their own. The widget menu is the editor's own code (it already
+  ships the workbench's ContextMenu), opened from one opener for the whole panel. Its reads are the Explorer's one Inbox
   read (as the rail's count read it before), the open item's read, and, only while a widget that needs it is shown,
   the every-space Dashboard read (Live Now, Here Now, Calls, Recently Changed), the open item's calls (Here Now) and
   Recent's one page.
@@ -2146,8 +2185,9 @@ lives once in the package (`EXPLORER_POPOVER_WIDTH`, `EXPLORER_POPOVER_HEIGHT`) 
 slate (lighter in light mode, deeper in dark), fading in where motion is allowed, over the canvas and its chrome but
 under the panel and everything the panel opens (its menus, dialogs and legends); the editor's header keeps its own
 layer above, its menus live. A press on the scrim closes the panel, as a press outside always did, and never reaches
-the canvas under it; Esc still closes it wherever the focus is (while arranging, Esc leaves the edit first); either way focus goes back to
-the menu button. While the panel is up no editing key reaches what lies behind the scrim: Delete deletes nothing there, a letter
+the canvas under it; Esc still closes it wherever the focus is (an open widget menu closes first, and while arranging,
+Esc leaves the edit first); either way focus goes back to
+the logo. While the panel is up no editing key reaches what lies behind the scrim: Delete deletes nothing there, a letter
 takes no tool, undo waits. Only the search chords (Cmd/Ctrl+K, Cmd/Ctrl+.) still answer, since search opens above the panel.
 
 **This <Kind>** (the Current card) shows the item open in the editor on top of the panel whenever there is one: a

@@ -1,7 +1,7 @@
 # The phone's top row: the logo and the Apps drawer
 
-Every editor floats two cards across a phone's top: the menu card at the left (a hamburger that opens the Explorer
-panel, an app's mode switch), the palette strip beside it, and a corner card at the right with Call, Share, Copy,
+Every editor floats two cards across a phone's top: the menu card at the left (the app's logo, which opens the Explorer
+panel on a computer, an app's mode switch), the palette strip beside it, and a corner card at the right with Call, Share, Copy,
 Present, the approval's badge and the account. On a 390 px phone the corner card took a third of the row, its buttons
 were glyphs alone, and the palette strip scrolled after three tools. Owner, 2026-11-24 (Work Tracker 1407, the approved
 "Phone Editor Header" design): one header card, everything else in a drawer.
@@ -12,7 +12,7 @@ On a phone (`PHONE_MEDIA_QUERY`: narrower than 640 px, or a touch screen under 5
 every editor (livediagram, liveplanner, livedocuments, livedesign, livehuddle, liveknowledge):
 
 1. **The menu card holds the app's logo alone, and the logo is Apps.** The logo (the app's prism, `BrandMark`) takes
-   the hamburger's place and opens the Apps drawer; its accessible name is **Apps** (with the Inbox's count, below).
+   the menu card and opens the Apps drawer; its accessible name is **Apps** (with the Inbox's count, below).
    There is no separate Apps button (Work Tracker 2023, Thomas 2026-12-28: "I want the logo which currently opens the
    explorer panel to open the grid menu, and then not ever show the explorer panel on mobile. This means we can remove
    the grid menu"). An app's mode switch (livediagram's) leaves the top row for the drawer (**The app's section**,
@@ -24,7 +24,7 @@ every editor (livediagram, liveplanner, livedocuments, livedesign, livehuddle, l
    right-hand actions slot the same way.
 3. **The logo opens the Apps drawer**, the shared `PhoneDrawer` ([phone-drawers.md](phone-drawers.md)): its handle,
    scrim, Escape, focus kept inside and handed back to the logo when it closes. Pressed, the logo wears the open look
-   (`aria-expanded`), as the hamburger does on a desktop.
+   (`aria-expanded`), as the logo does on a desktop.
 4. **No Explorer panel on a phone.** The panel never opens on a phone, from any control or request: the logo opens the
    drawer instead, and the Rename command's and the Share legend's Team stop's requests to open it
    (`useRenameCurrentRequest`) lapse there, as they do where a frame withholds the panel. Each editor withholds the
@@ -36,8 +36,13 @@ every editor (livediagram, liveplanner, livedocuments, livedesign, livehuddle, l
 5. **Bigger targets.** The menu card and the palette strip grow from 36 px buttons in about 48 px cards to **44 px
    buttons in 56 px cards**, 14 px corners, 6 px from the screen's sides and from each other. liveknowledge's top row is
    56 px on a phone already.
-6. **Desktop and tablet are unchanged**: from the phone breakpoint up the menu card has its hamburger, which opens the
-   Explorer panel, the logo its own card (a link to the Explorer), and the corner card its place.
+6. **Desktop and tablet**: from the phone breakpoint up the menu card leads with the app's logo, a button that opens
+   and closes the Explorer panel (Work Tracker 2042: the hamburger beside it is gone, and the logo no longer goes to
+   the Explorer page; the panel's header has **Open Explorer** for that), and the corner card keeps its place.
+   Whatever follows the logo in the menu card (a tab's name, the mode switch) stands 8 px clear of its wash, the
+   strip's own gap, so neither the wordmark nor the hover and open wash ever touches it (Work Tracker 2052, owner
+   2026-12-29: "we need a little spacing after the liveplanner logo between it and the tab name, they touch"); an empty
+   name slot leaves no gap.
 
 The footer's Inbox bell stays as it is.
 

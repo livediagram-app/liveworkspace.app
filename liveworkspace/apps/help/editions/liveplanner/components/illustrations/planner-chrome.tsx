@@ -90,24 +90,17 @@ const TOP_H = 25;
 /** The logo card's width. */
 const LOGO_W = 88;
 
-/** The floating cards a Sheet, Dashboard or Form tab keeps: the logo card, then the menu card with the tab's name
- *  (when `tab` is given) at (x, y); returns nothing on the right. Use AccountCard for the top-right card. */
+/** The floating card a Sheet, Dashboard or Form tab keeps: the menu card, led by the logo (which opens the Explorer
+ *  panel), with the tab's name after it (when `tab` is given) at (x, y); returns nothing on the right. Use AccountCard
+ *  for the top-right card. */
 export function TopCards({ x, y, tab }: { x: number; y: number; tab?: string }) {
-  const menuW = tab ? 22 + textW(tab, 9.5) + 10 : TOP_H;
+  const cardW = tab ? LOGO_W + textW(tab, 9.5) + 8 : LOGO_W;
   return (
     <g>
-      <ChromeCard x={x} y={y} w={LOGO_W} h={TOP_H} />
+      <ChromeCard x={x} y={y} w={cardW} h={TOP_H} />
       <Wordmark x={x + 6} y={y + TOP_H / 2} />
-      <ChromeCard x={x + LOGO_W + 5} y={y} w={menuW} h={TOP_H} />
-      <Glyph name="menu" x={x + LOGO_W + 5 + (tab ? 12 : TOP_H / 2)} y={y + TOP_H / 2} s={0.85} />
       {tab && (
-        <Label
-          x={x + LOGO_W + 5 + 23}
-          y={y + TOP_H / 2 + 0.5}
-          size={9.5}
-          weight={500}
-          tone="strong"
-        >
+        <Label x={x + LOGO_W} y={y + TOP_H / 2 + 0.5} size={9.5} weight={500} tone="strong">
           {tab}
         </Label>
       )}
@@ -342,7 +335,7 @@ export function BoardHeader({
   account?: boolean;
 }) {
   const mid = y + HEADER_H / 2;
-  const first = x + 106 + textW(title, 10) + 12;
+  const first = x + 94 + textW(title, 10) + 12;
   const lefts = types.map(
     (_, i) => first + types.slice(0, i).reduce((a, t) => a + 14 + textW(t.name) + 10, 0),
   );
@@ -362,8 +355,7 @@ export function BoardHeader({
   return (
     <g>
       <Wordmark x={x + 6} y={mid} />
-      <Glyph name="menu" x={x + 94} y={mid} s={0.85} />
-      <Label x={x + 106} y={mid + 0.5} size={10} weight={500} tone="strong">
+      <Label x={x + 94} y={mid + 0.5} size={10} weight={500} tone="strong">
         {title}
       </Label>
       {typeEls}
@@ -384,6 +376,6 @@ export function BoardHeader({
 /** The x where a board header's widgets may start, for a title and its types. */
 export function headerWidgetsX(x: number, title: string, types: HeaderType[]): number {
   return (
-    x + 106 + textW(title, 10) + 12 + types.reduce((a, t) => a + 14 + textW(t.name) + 10, 0) + 2
+    x + 94 + textW(title, 10) + 12 + types.reduce((a, t) => a + 14 + textW(t.name) + 10, 0) + 2
   );
 }

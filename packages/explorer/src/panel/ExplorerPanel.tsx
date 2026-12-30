@@ -42,6 +42,7 @@ import { useDriveMarks, type ExplorerDriveHost } from '../drive/useDriveMarks';
 import { CurrentItem, LocalCurrentItem, useLocalCurrent } from './CurrentItem';
 import { PanelDashboard } from './PanelDashboard';
 import { PanelInboxLink } from './PanelInboxLink';
+import type { PanelWidgetMenuKit } from './widget-menu-kit';
 
 export { ExplorerPanelHeaderSlot } from './header-slot';
 
@@ -128,8 +129,12 @@ export type ExplorerPanelProps = {
   /** Other people's names and Google pictures, as on the Explorer page (`createExplorerAccounts` over the app's
    *  router with the person's token): the Inbox's and history's avatars then show pictures. Without it, initials. */
   accounts?: ExplorerAccounts | null;
-  /** The editor offers a New (its ⋯ menu's New <Kind>): the header's New <Kind> stands left of Edit Widgets. */
+  /** The editor offers a New (its ⋯ menu's New <Kind>): the header's New <Kind> stands first, before Open Explorer. */
   canCreate?: boolean;
+  /** The one widget menu every app's widgets share and its opener (the workbench's EXPLORER_PANEL_WIDGET_MENU), which
+   *  the widgets and This <Kind> open on a right-click, a long press, the Menu key, Shift+F10 or Enter. The workbench
+   *  builds on this package, so each editor hands it in (widget-menu-kit.ts). Without it no widget menu opens. */
+  widgetMenu?: PanelWidgetMenuKit | null;
 } & LibraryHostProps;
 
 export function ExplorerPanel({
@@ -209,6 +214,7 @@ function PanelInner({
   notice,
   footer,
   canCreate = true,
+  widgetMenu = null,
 }: Omit<ExplorerPanelProps, keyof LibraryHostProps | 'teamsHost' | 'teams' | 'thisBrowser'>) {
   const { teams } = useTeams();
   const driveMarks = useDriveMarks(drive);
@@ -312,6 +318,7 @@ function PanelInner({
               notice={notice}
               sheet={sheet}
               canCreate={canCreate}
+              widgetMenu={widgetMenu}
             />
           </div>
           <div data-explorer-panel-foot="" className="flex min-w-0 items-center">
