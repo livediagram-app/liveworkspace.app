@@ -250,7 +250,7 @@ describe('Apps Compared', () => {
     expect(rowOf(table('Sign-Ins by Method'), 'Not Known')).toBeUndefined();
     expect(text()).toContain('The totals differ from the Sign-Ups and Sign-Ins tiles');
     expect(text()).toContain(
-      'Of these, 1 new account and 3 sign-ins were on liveworkspace.app itself',
+      'Of the totals above, 1 new account and 3 sign-ins were on liveworkspace.app itself',
     );
     // The day in the reader's own order.
     expect(text()).toMatch(/Counted this way since (10 Nov|Nov 10)/);
@@ -260,7 +260,7 @@ describe('Apps Compared', () => {
     expect(cells('Sign-Ups by Method', 'Total')).toEqual(['3', '100%', '–']);
     expect(text()).toContain('No sign-ins with a method today.');
     expect(text()).toContain('Each new liveworkspace account made from livediagram counts once');
-    expect(text()).not.toContain('Of these,');
+    expect(text()).not.toContain('Of the totals above,');
     pick('liveplanner');
     expect(text()).toContain('No new accounts today.');
   });
@@ -274,7 +274,7 @@ describe('Apps Compared', () => {
     await show(summary, 'today', VISITORS);
     expect(cells('Sign-Ins by Method', 'Email')[2]).not.toBe('–');
     expect(cells('Sign-Ins by Method', 'Total')[2]).not.toBe('–');
-    expect(text()).toContain('Of these, 1 sign-in was on liveworkspace.app itself');
+    expect(text()).toContain('Of the totals above, 1 sign-in was on liveworkspace.app itself');
     expect(text()).not.toContain('Counted this way since');
   });
 
@@ -282,7 +282,7 @@ describe('Apps Compared', () => {
     await show(busy, 'today', VISITORS);
     expect(text()).toContain('No new accounts today.');
     expect(text()).toContain('Nothing has been counted this way yet.');
-    expect(text()).not.toContain('Of these,');
+    expect(text()).not.toContain('Of the totals above,');
   });
 
   it('splits new visitors into real and bots, adding up to the tile', async () => {

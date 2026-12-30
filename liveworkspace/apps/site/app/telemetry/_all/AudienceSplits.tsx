@@ -144,7 +144,7 @@ function platformNote(accounts: number, signIns: number): string | null {
   ].filter(Boolean);
   if (parts.length === 0) return null;
   const were = accounts + signIns === 1 ? 'was' : 'were';
-  return `Of these, ${parts.join(' and ')} ${were} on liveworkspace.app itself, which no single app’s numbers include.`;
+  return `Of the totals above, ${parts.join(' and ')} ${were} on liveworkspace.app itself, which no single app’s numbers include.`;
 }
 
 // The sentences under a pair of blocks: what their numbers mean, and when they began.
