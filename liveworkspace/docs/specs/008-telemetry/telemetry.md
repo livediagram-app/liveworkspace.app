@@ -87,7 +87,8 @@ stored.
 
 **From a Worker** (the apps' api Workers and the one MCP report server-side events, such as a sign-up, an
 email sent or a 500), the request carries `X-Telemetry-Key` with that app's own secret. A key only
-ever speaks for its own app. The accounts Worker holds each app's key too: it counts the onboarding
+ever speaks for its own app, but for the two events of [How people sign in](#how-people-sign-in), which any app's key may
+send in liveworkspace.app's name. The accounts Worker holds each app's key too: it counts the onboarding
 emails it sends once per account under the app each one speaks for
 ([accounts.md](../003-accounts/accounts.md#onboarding-emails)), and the team invitation, reminder and answer emails
 under the app the inviter signed up through ([accounts.md](../003-accounts/accounts.md#reminders-and-expiry)), and
@@ -101,7 +102,8 @@ Decline, which needs no account, under the inviter's): `Team·Created`, `Team·C
 `Team·Joined`, `Team·Declined·Invite` / `Email`, `Team·Shared·MyWork` (a My Work shared for the first time), `Token·Created·Manual` and `Token·Removed`. Each is
 reported after the change succeeds and the app is looked up only when the batch goes, after the
 response, so a request does no extra query or request for it. One that speaks for liveworkspace.app
-itself isn't counted, since no dashboard charts the platform. An account closed from liveworkspace.app's own Settings (Work Tracker 1758) counts as `Session·Deleted·Account` the same way, in that app's Account Activity chart beside the editors' own
+itself isn't counted, since no dashboard charts it. The two exceptions are new accounts and sign-ins by method, which it
+counts in liveworkspace.app's name too ([How people sign in](#how-people-sign-in)). An account closed from liveworkspace.app's own Settings (Work Tracker 1758) counts as `Session·Deleted·Account` the same way, in that app's Account Activity chart beside the editors' own
 count of it; its app is read before the close, which deletes the record of it, so that one request does one extra
 query. The media service counts its own crashes and storage outages the same way, under the app that called it
 (`Error·Api·Internal.<Route>` and `Error·Api·Unavailable.<Route>`, [media.md](../006-media/media.md#telemetry), Work
@@ -324,11 +326,11 @@ window above and compares it with the same number of days just before it.
    with a dashed Total; the window is shaded. A legend entry per line hides or shows it (hiding the Total spreads
    the apps' lines over the chart). Under it, a table: each app's events in the window, its share of them, its
    change against the span before, and its events per visit, then liveworkspace.app's own events (the Explorer and
-   Settings on All Apps) when it has any, and the Total. An app's name opens its dashboard.
+   Settings on All Apps, accounts made and signed in to there) when it has any, and the Total. An app's name opens its dashboard.
 2. **Visitors and Accounts.** For All Apps (every app added up) or one app, picked beside the title: six tiles
    (Avg Daily Visitors, New Visitors, Returning Share, Sign-Ups, Sign-Ins, Sign-Ups per 100 New), each with its
    arrow against the span before where it has one; a chart of new and returning visitors per day and one of
-   sign-ups and sign-ins per day, the window shaded; sign-ups and sign-ins by method
+   sign-ups and sign-ins per day, the window shaded; new accounts and real sign-ins by method
    ([How people sign in](#how-people-sign-in)); new visitors as likely real and likely bots
    ([Likely real and likely bots](#likely-real-and-likely-bots)); and a table comparing every app, whatever the pick: Avg Daily
    Visitors, New, Returning, Returning Share, Signed In of Returning, Sign-Ups, Sign-Ins and Sign-Ups per New, with
@@ -564,43 +566,80 @@ to the service, its query or its tables.
 
 ## How people sign in
 
-Which way in people use: an emailed code, Google or GitHub (Work Tracker 2076).
+Which way in people choose: an emailed code, Google or GitHub (Work Tracker 2076, Work Tracker 2099).
 
-**The events.** Each sign-up and sign-in an app's api counts goes with one more event in the same batch:
-`Session·SignedUpWith·<Method>` beside `Session·SignedUp`, and `Session·SignedInWith·<Method>` beside
-`Session·SignedIn`. The existing events keep their names and no type, so their totals, their history and Sign-Ups by
-Source are unchanged. Only an app's Workers may send them.
+**What is counted.** Two things, each once, and only when someone used a method:
 
-| Token             | Shown as          | When                                                                                       |
-| ----------------- | ----------------- | ------------------------------------------------------------------------------------------ |
-| `Email`           | Email             | The person typed the emailed code                                                          |
-| `Google`          | Google            | They came back from Continue with Google                                                   |
-| `GitHub`          | GitHub            | They came back from Continue with GitHub                                                   |
-| `AlreadySignedIn` | Already Signed In | They had a liveworkspace session open and opened this app, so no method was used           |
-| `Unknown`         | Not Known         | The method couldn't be read. The dashboard adds everything counted before the events began |
+- **A new liveworkspace account**, by the method that made it, wherever it was made: from an app's sign-in or on
+  liveworkspace.app itself.
+- **A sign-in to an account that already existed**, by the method used that time, wherever it was. Making an account is
+  a sign-up and not a sign-in as well.
+
+Opening an app with a liveworkspace session already open uses no method, so it counts nothing, the first time in that app
+or any other. Connecting Google or GitHub in Settings or the welcome is not a sign-in and counts nothing.
+
+**Why the totals differ from the Sign-Ups and Sign-Ins tiles.** The tiles count per app: an account's first time in each
+app is a sign-up there, and every arrival after it a sign-in, with a method or not. The methods count per account and per
+real sign-in. Someone who joins through livediagram with Google and then opens liveplanner is two sign-ups on the tile and
+one under Google. Someone who joins on liveworkspace.app and opens no app is none on the tile and one here. Neither number
+is a share of the other, so the method charts have a total of their own and say so.
+
+**Where it is counted.** The accounts Worker, the one place every account and session is made
+([Counting how people sign in](../003-accounts/sign-in.md#counting-how-people-sign-in)). It sends, after the response:
+
+| Event                              | When                                             |
+| ---------------------------------- | ------------------------------------------------ |
+| `Session·AccountCreated·<Method>`  | A liveworkspace account was made                 |
+| `Session·AccountSignedIn·<Method>` | Someone signed in to an account they already had |
+
+| Token     | Shown as  | When                                                                                  |
+| --------- | --------- | ------------------------------------------------------------------------------------- |
+| `Email`   | Email     | The person typed the emailed code                                                     |
+| `Google`  | Google    | They came back from Continue with Google                                              |
+| `GitHub`  | GitHub    | They came back from Continue with GitHub                                              |
+| `Unknown` | Not Known | The account or sign-in is real, but the method couldn't be read, or isn't in the list |
 
 The list is `@liveworkspace/auth-client/sign-in-methods`: another way to sign in (Apple, say) is one more entry there,
-and every app, the service and the dashboard take it from it.
+and the accounts Worker, the service and the dashboard take it from it. **The method is the one used that time**, never
+another provider the account has connected.
 
-**The method is the one used that time**, never another provider the account has connected. The accounts Worker knows it
-and tells the app when the app reports the sign-in
-([Counting how people sign in](../003-accounts/sign-in.md#counting-how-people-sign-in)). Connecting Google or GitHub
-in Settings or the welcome is not a sign-in and counts nothing.
+**In whose name.** The app whose sign-in it was, with that app's key. On liveworkspace.app itself, or from a client that
+is no app's, it is `liveworkspace.app`. The platform has no key, so the service takes these two events, and nothing
+else, in its name from a Worker that proves itself with any app's key. They are one shared list
+(`ACCOUNT_METHOD_EVENTS`, `@liveworkspace/telemetry`), not part of any app's vocabulary, and only a Worker may send them.
 
-**Counting never holds up a sign-in.** The note, the lookup and the events all happen after the response, and a failure
-at any of them ends in Not Known or in nothing, never in a failed sign-in. With telemetry off, the api doesn't ask for
-the method.
+**Counting never holds up a sign-in.** It is one push to a list in memory while the account or session is made. Finding
+the app and sending the batch happen after the response, bounded at two seconds, and a failure ends in nothing counted,
+never in a failed sign-in.
 
-**Privacy.** Only the token is sent and stored: never an address, an account, a session or a provider's id.
+**With telemetry off** (no `TELEMETRY_URL` on the accounts Worker, or `TELEMETRY_ENABLED` off on the service) nothing is
+held, or nothing is stored. A person's own switch turns off what their browser sends. It doesn't reach the counts only a
+server can make, sign-ups and sign-ins among them, as Privacy and What We Collect say.
 
-**On the dashboard.** Visitors & Accounts has **Sign-Ups by Method** and **Sign-Ins by Method** side by side, for the
-section's window and app: a bar of the shares, then a row a method with its count, share and change against the span
-before, in the list's order, and the Total, which is the tile's own number. Not Known is a row only when something is.
-A method's change shows a dash when the span before wasn't counted by method. While the 30 days reach behind it, a line
-says the day counting by method began. Each app's **Pages** tab has the same two as stacks.
+**Privacy.** Only the method's token and the app's name are sent and stored: never an address, an account, a session or a
+provider's id.
+
+**On the dashboard.** Visitors & Accounts has **Sign-Ups by Method** and **Sign-Ins by Method** side by side: a bar of
+the shares, then a row a method with its count, share and change against the span before, in the list's order, and the
+Total. Under them a line says what the total means and why it isn't the tile's number.
+
+- **Shares** are of Email, Google and GitHub together. Not Known is a row only when there is one. It is in the Total, with
+  no share and no part of the bar.
+- **The app picker.** All Apps is every account and sign-in, liveworkspace.app's own included. An app is the accounts made
+  from its sign-in and the sign-ins started there. So the apps don't add up to All Apps: what is missing was on
+  liveworkspace.app, and the line under the charts gives its number.
+- **Each app's Pages tab** has the same two as stacks, for that app, with the same meaning in their blurb.
+
+**When it began.** The events are new, so a day counted the old way is never mixed in. The old ones
+(`Session·SignedUpWith·*` and `Session·SignedInWith·*`, sent by each app's api for a short while in December 2026, with an
+Already Signed In that hid which method people prefer) are retired: nothing reads them but the check for when the new
+count began, and each app's dashboard drops them. While the 30 days reach behind the first day counted this way, a line
+under the charts, and in each app's stacks, names that day. A change shows a dash when the span before wasn't wholly
+counted this way.
+
 Each method has one colour and one dash in both places, whatever the app's accent, at least 3:1 on the card in light and
-dark (`_shared/split-lines.ts`): Email blue and solid, Google orange, GitHub violet, Already Signed In and Not Known
-neutral. A stack's legend shows the dash, so crossing lines never rely on colour alone.
+dark (`_shared/split-lines.ts`): Email blue and solid, Google orange, GitHub violet, Not Known neutral. A stack's legend
+shows the dash, so crossing lines never rely on colour alone.
 
 ## Likely real and likely bots
 
@@ -747,7 +786,7 @@ out livehuddle's `apps/mcp`, `apps/cli` and `packages/agent-verbs`: livehuddle d
   (59 days × 2 apps × 1,500 events) inside a time budget.
 - **The splits** (methods, real or bot) add no query, table or request: one more map lookup a row in the summary, a
   second event in a batch already sent, and a few comparisons per new visitor in ingest. The method costs the accounts
-  Worker one indexed insert after a sign-in's response, and one read and one update when the app reports it.
+  Worker one array push during a sign-in, then one primary-key read (the app) and one batch after the response.
 - **Apps Compared** adds no query, statement or table: the five audience events are found with one map lookup
   per day-count row in the fold the summary already makes, and add about 1,000 numbers (a few KB, before gzip) to
   the All Apps answer: six senders (the five apps and liveworkspace.app, whose stay 0), five numbers, 30 days,
