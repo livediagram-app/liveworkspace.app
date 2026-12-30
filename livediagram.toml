@@ -1,0 +1,14 @@
+# This repository's diagrams live in livediagram; docs/diagrams holds saved copies of them (docs/ci.md "Diagram Changes").
+# After a change to one of them, run `livediagram sync` here and commit what it writes: the pull request then shows the
+# diagram before and after. Both are public with this repository.
+host = "https://www.livediagram.app"
+
+[covers]
+documents = [
+  "5526dee7-e755-4459-99c9-eda4520bda6c", # Workers Architecture
+  "6a2cbb0e-987c-4eef-a503-d99fb93061eb", # Database Schema
+]
+
+[mirror]
+level = "files"
+dir = "docs/diagrams"

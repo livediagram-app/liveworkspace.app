@@ -244,6 +244,13 @@ each workflow to it.
   11 to 21 minutes on every push) was turned off on 2026-11-06 to free runners: the `main` ruleset no
   longer requires it.
 
+- **Diagram Changes** (`diagram-changes.yml`): on pull requests that change `docs/diagrams/`, the saved copies of the
+  Workers Architecture and Database Schema diagrams that the root `livediagram.toml` links. It runs livediagram's own
+  GitHub Action (livediagram/docs/specs/027-repositories/repository-link.md "Pull request review") from the checkout,
+  and keeps one comment on the pull request with each changed tab before and after. The pictures go on the
+  `livediagram-previews` branch and are removed when the pull request closes. A change to one of those diagrams needs
+  `livediagram sync` run at the root and its files committed, or no comment comes. It holds no secret.
+
 - **MCP Registry** (`mcp-registry.yml`): only by hand (`workflow_dispatch`), never on a push. It publishes
   `liveworkspace/server.json`, the one MCP's descriptor (the apps have no MCP of their own to list), to the official
   MCP Registry, signed in with the repository's GitHub OIDC token, which proves the `io.github.livediagram-app`
