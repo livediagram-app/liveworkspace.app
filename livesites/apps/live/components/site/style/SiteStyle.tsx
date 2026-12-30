@@ -30,6 +30,7 @@ import {
   StyleShuffleHeading,
 } from '@liveworkspace/workbench/components/dialogs/tab-style/StyleCard';
 import { useIsMobileViewport } from '@liveworkspace/workbench/hooks/ui/useIsMobileViewport';
+import { placeFocus } from '@liveworkspace/ui';
 import { HelpArticleLink } from '@/components/primitives/HelpArticleLink';
 import { track } from '@/lib/telemetry';
 import { setSiteEditor, useSiteEditor, type StyleView } from '../site-editor-store';
@@ -58,6 +59,9 @@ const TILE = 200;
 /** A press on these keeps Style open: the bottom-right cluster it rises from (Undo, Redo, Zoom, the Style button that
  *  toggles it) and the toasts (a theme's Compare and Undo). */
 export const STYLE_KEEPS_OPEN_ON = '[data-zoom-cluster], [data-toast-stack]';
+
+/** The Style button in the bottom-right cluster (ThemeStrip), which the focus goes back to. */
+const STYLE_BUTTON = '[data-tour-id="canvas-theme"]';
 
 const VIEW_TITLE: Record<StyleView, string> = {
   type: 'Type',
@@ -111,6 +115,17 @@ export function SiteStyle() {
   useEffect(() => {
     if (theme) loadSiteFonts(googleFontsHref(themeFonts(theme)));
   }, [theme]);
+  // Closed, the focus goes to the Style button whatever opened Style: the search, a shortcut or a field of the right
+  // panel is gone by then. Only when it went with the popover, never from where the person has since pressed.
+  useEffect(
+    () => () => {
+      const now = document.activeElement;
+      if (now && now !== document.body) return;
+      const button = document.querySelector<HTMLElement>(STYLE_BUTTON);
+      if (button) placeFocus(button, { preventScroll: true });
+    },
+    [],
+  );
   const edit = useCallback(
     (fn: (t: SiteTheme) => SiteTheme) => commit((s) => setTheme(s, fn(s.theme))),
     [commit],

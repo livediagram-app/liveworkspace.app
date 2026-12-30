@@ -16,7 +16,7 @@ export const SITE_RIGHT_LANE_MIN_WINDOW = 1200;
 export type RightPanelContent = 'connect' | 'design' | null;
 
 /** What the right panel shows for this state, or null (closed). An Editor's alone. Style is a popover of its own
- *  (site-editor.md "Style"), never the panel's: Design stays beside it while something is selected. */
+ *  (site-editor.md "Style"), never the panel's: opening it closes the panel (site-editor-store.ts). */
 export function rightPanelContent(
   s: Pick<SiteEditorState, 'panel' | 'selection'>,
   canEdit: boolean,
