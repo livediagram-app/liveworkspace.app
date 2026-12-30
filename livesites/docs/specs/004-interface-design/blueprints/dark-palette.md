@@ -190,22 +190,22 @@ The Charcoal migration logs as its blueprint states.
 
 ## Testing
 
-| Rule                                                         | Test                                                               |
-| ------------------------------------------------------------ | ------------------------------------------------------------------ |
-| Dark canvas, blended pattern, ink values                     | `packages/design/src/canvas-ink.test.ts`, `default-scheme.test.ts` |
-| Stroke >= 3:1 on canvas and fill; text >= 4.5:1              | `canvas-ink.test.ts`, "dark ink contrast"                          |
-| Caption colour (B3, I4)                                      | `canvas-ink.test.ts`, "defaultArrowLabelColor"                     |
-| Export caption uses the same colour                          | `svg-render.test.ts`, "caption colour on dark paper"               |
-| Surface + Steel tokens; light ramp unchanged (I1)            | `apps/live/app/dark-palette.test.ts`, "the dark palette tokens"    |
-| Wordmark accent dark-only                                    | `dark-palette.test.ts`, "the wordmark"                             |
-| I2 solid fills, I3 brand text                                | `dark-palette.test.ts`, "solid brand fills", "brand-coloured text" |
-| I5 identity colours                                          | `dark-palette.test.ts`, "white text on an identity colour"         |
-| `identityDeep` at AA on every colour; fallback; pass-through | `apps/live/lib/identity-fill.test.ts`                              |
-| Tint outranks base (B2)                                      | `../packages/workbench/src/hooks/ui/editor-accent.test.ts`         |
-| Tile lands on canvas; marketing rule unchanged               | `apps/live/app/dark-mode-coverage.test.ts`                         |
-| No slate-500 text in dark (I6)                               | `dark-palette.test.ts`, "secondary text in dark mode"              |
-| Real screens meet AA in dark                                 | `apps/live/e2e/contrast-audit.spec.ts`                             |
-| Default tab paints the new dark canvas + ink                 | `apps/live/e2e/appearance.spec.ts`                                 |
+| Rule                                                         | Test                                                                                             |
+| ------------------------------------------------------------ | ------------------------------------------------------------------------------------------------ |
+| Dark canvas, blended pattern, ink values                     | `packages/design/src/canvas-ink.test.ts`, `../packages/element-model/src/default-scheme.test.ts` |
+| Stroke >= 3:1 on canvas and fill; text >= 4.5:1              | `canvas-ink.test.ts`, "dark ink contrast"                                                        |
+| Caption colour (B3, I4)                                      | `canvas-ink.test.ts`, "defaultArrowLabelColor"                                                   |
+| Export caption uses the same colour                          | `svg-render.test.ts`, "caption colour on dark paper"                                             |
+| Surface + Steel tokens; light ramp unchanged (I1)            | `apps/live/app/dark-palette.test.ts`, "the dark palette tokens"                                  |
+| Wordmark accent dark-only                                    | `dark-palette.test.ts`, "the wordmark"                                                           |
+| I2 solid fills, I3 brand text                                | `dark-palette.test.ts`, "solid brand fills", "brand-coloured text"                               |
+| I5 identity colours                                          | `dark-palette.test.ts`, "white text on an identity colour"                                       |
+| `identityDeep` at AA on every colour; fallback; pass-through | `apps/live/lib/identity-fill.test.ts`                                                            |
+| Tint outranks base (B2)                                      | `../packages/workbench/src/hooks/ui/editor-accent.test.ts`                                       |
+| Tile lands on canvas; marketing rule unchanged               | `apps/live/app/dark-mode-coverage.test.ts`                                                       |
+| No slate-500 text in dark (I6)                               | `dark-palette.test.ts`, "secondary text in dark mode"                                            |
+| Real screens meet AA in dark                                 | `apps/live/e2e/contrast-audit.spec.ts`                                                           |
+| Default tab paints the new dark canvas + ink                 | `apps/live/e2e/appearance.spec.ts`                                                               |
 
 ## Constants and configuration
 

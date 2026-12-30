@@ -332,7 +332,7 @@ per command letter.
 | ------------------------------------------------------------ | ------------------------------------------------------- |
 | resolve order, unknown values, Professional fallbacks, font  | `packages/design/src/finish.test.ts`                    |
 | determinism, seeds differ, outlines, hatching bounds/caps    | `../packages/element-model/src/sketch.test.ts`          |
-| budgets                                                      | `packages/design/src/sketch.perf.test.ts`               |
+| budgets                                                      | `../packages/document-model/src/sketch.perf.test.ts`    |
 | export draws sketch strokes / hatching / Professional radius | `packages/design/src/svg-render-finish.test.ts`         |
 | backdrops: what sits on a shape, order, finish, speed        | `../packages/element-model/src/sketch-backdrop.test.ts` |
 | Participant cannot write `finish`                            | `packages/design/src/participant-content.leak.test.ts`  |

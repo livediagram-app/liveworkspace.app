@@ -131,7 +131,7 @@ as unread without being scanned. A test bounds hostile 5,000-character lines at 
 
 | Rule                                                              | Test                                                               |
 | ----------------------------------------------------------------- | ------------------------------------------------------------------ |
-| Graph, set-aside reasons, caps, loops                             | `packages/design/src/sankey.test.ts`                               |
+| Graph, set-aside reasons, caps, loops                             | `../packages/element-model/src/sankey.test.ts`                     |
 | Columns, scale, stacking, no crossing, worst-case budget          | `sankey.test.ts`                                                   |
 | Text formats, round trip                                          | `sankey.test.ts`                                                   |
 | Labels, collisions, colours, readouts, summary                    | `packages/design/src/sankey-render.test.ts`                        |
