@@ -42,11 +42,11 @@ SITES_DOMAIN = "livesites.app"
 SITES_CNAME_TARGET = "sites.livesites.app"
 CUSTOM_DOMAINS = "false"
 # The person check on every published form post (docs/specs/040-publishing/hosting.md "The person check"): the
-# Turnstile widget's site key (public, for the host's check page on the app's host; the widget lists only
-# www.livesites.app and staging.livesites.app). Empty until the owner makes the widget
-# in the Cloudflare dashboard and sets its secret (`wrangler secret put TURNSTILE_SECRET_KEY`); with no secret every
-# form post is refused. Locally `.dev.vars` sets Cloudflare's test keys.
-TURNSTILE_SITE_KEY = ""
+# Turnstile widget's site key (public, for the host's check page on the app's host): the platform's one widget,
+# shared with liveworkspace accounts, which lists www.livesites.app and staging.livesites.app among its hostnames.
+# Its secret is set by the owner (`wrangler secret put TURNSTILE_SECRET_KEY`); with no secret every form post is
+# refused. Locally `.dev.vars` sets Cloudflare's test keys.
+TURNSTILE_SITE_KEY = "0x4AAAAAAFlfZFYIdJsaQor8"
 
 # The central index (liveworkspace/docs/specs/004-index/one-explorer.md): where every site is filed and who may open it. The
 # grants this api checks are signed by `${INDEX_ORIGIN}/api/index/jwks`, and the site rooms push their summaries
@@ -388,7 +388,7 @@ SITES_CNAME_TARGET = "sites-staging.livesites.app"
 CUSTOM_DOMAINS = "false"
 # The person check's site key (see the top-level [vars]): the one widget, which lists www.livesites.app and
 # staging.livesites.app.
-TURNSTILE_SITE_KEY = ""
+TURNSTILE_SITE_KEY = "0x4AAAAAAFlfZFYIdJsaQor8"
 # Staging's own subscription service, for when Pro is on.
 SUBSCRIPTION_URL = "https://staging.liveworkspace.app/api/subscription"
 # APP_BASE_URL comes from `hosted-vars.json` per environment, so staging's email and workbench links point

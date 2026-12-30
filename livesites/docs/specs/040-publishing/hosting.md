@@ -201,8 +201,9 @@ Every Form and Contact answer must pass a Cloudflare Turnstile check that the li
 honeypot, the time trap and the per-network and per-site limits stay, in front of it. The check happens in one place
 only, livesites's own **check page** on the app's host, never on a site's address (Thomas, 2026-12-29, option A: "send
 every custom-domain form through the 'One More Step' page on www.livesites.app, so only our own two hostnames are
-needed"). So the one Turnstile widget lists `www.livesites.app` and `staging.livesites.app` and nothing else, however
-many custom domains there are.
+needed"). So the widget needs only `www.livesites.app` and `staging.livesites.app`, however many custom domains there are.
+It is the platform's one widget, shared with liveworkspace accounts (site key `0x4AAAAAAFlfZFYIdJsaQor8`, Thomas,
+2026-12-30), with those two hostnames added.
 
 The check passes only when Siteverify says `success`, the token's `action` is the form's (`contact` for a Contact
 form, `form` for a Form section), its `cdata` is the site's id, and its `hostname` is the app's own host (the host of

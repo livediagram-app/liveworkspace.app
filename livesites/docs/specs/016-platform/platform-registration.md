@@ -229,10 +229,11 @@ deploy, and the one MCP, which binds `livesites-api`, fails with it, holding bac
 - **Google:** `application/vnd.livesites+json` (`.livesites`) added to the Google Cloud project's Drive UI MIME types,
   and the new domain among the Google sign-in origins.
 - **Any third-party keys** the fork carries over, added for the new domain.
-- **Forms Turnstile widget** ([Hosting](../040-publishing/hosting.md) "The person check"): one widget in the
-  Cloudflare dashboard (Turnstile, Managed) whose hostnames are `www.livesites.app` and `staging.livesites.app` only.
+- **Forms Turnstile widget** ([Hosting](../040-publishing/hosting.md) "The person check"): the platform's one
+  widget, shared with liveworkspace accounts (Thomas, 2026-12-30), with `www.livesites.app` and `staging.livesites.app`
+  added to its hostnames (done).
   No custom domain is ever added to it, since every check is made on the app's host, and local development uses
-  Cloudflare's test keys, so `localhost` isn't needed. Its site key goes in `TURNSTILE_SITE_KEY` in
+  Cloudflare's test keys, so `localhost` isn't needed. Its site key is in `TURNSTILE_SITE_KEY` in
   `apps/api/wrangler.toml` (top-level and `[env.staging.vars]`), and its secret on the api as
   `TURNSTILE_SECRET_KEY` (`wrangler secret put`, production and staging). Until then every form post is refused.
 - **Moderation:** `MODERATION_TOKEN` on the api (`wrangler secret put`, production and staging), and `ABUSE_EMAIL`
