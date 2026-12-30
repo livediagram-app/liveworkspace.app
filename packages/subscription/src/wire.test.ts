@@ -71,7 +71,7 @@ describe('the wire', () => {
     expect(MOCK_PORTAL_ACTIONS).toHaveLength(8);
   });
 
-  it('says a tier ended, and keeps a request for Pro for Teams, for thirty days', () => {
+  it('says a tier ended, and keeps a request for Pro, for thirty days', () => {
     const day = 24 * 60 * 60 * 1000;
     expect(ENDED_SHOWN_DAYS).toBe(30);
     expect(ENDED_SHOWN_MS).toBe(30 * day);

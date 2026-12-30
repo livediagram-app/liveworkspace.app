@@ -24,7 +24,6 @@ import {
 } from '../../explorer/space-tabs/hooks';
 import { OpenSpaceMark, SpaceTitle } from '../../explorer/space-tabs/SpaceTitle';
 import { SPACE_PANEL_CLASS } from '../../explorer/space-tabs/steady';
-import { teamMemberSelector, useRingArrived } from '../../explorer/space-dash/ring-arrived';
 import { DashTeamContext } from '../../explorer/space-dash/team-context';
 import { SpaceTabs } from '../../explorer/space-tabs/SpaceTabs';
 import {
@@ -42,7 +41,7 @@ import { initialsOf as personInitials } from '@liveworkspace/model-core/names';
 import type { TeamDetails, TeamMember } from '../../data/teams';
 import { DEFAULT_TEAM_TAB, teamFilesView, viewLens, withLens } from '../../views';
 
-import { FOCUS_RING, MUTED, ROW_COLUMNS_FRAME } from '../../ui/classes';
+import { FOCUS_RING, MUTED } from '../../ui/classes';
 import {
   CloudIcon,
   HelpMarkIcon,
@@ -54,25 +53,17 @@ import {
   TrashIcon,
 } from '../../ui/icons';
 import { useIsPhone } from '../../explorer/useViewMode';
-import { FindField } from '../../ui/FindField';
 import { useToast } from '../../ui/Toasts';
 import { LogOutIcon } from '../../ui/icons';
 import { memberName } from '../rules';
 import { initialsOf, teamFacts } from '../team-details';
-import { TeamPlan, SpaceProBadge, useTeamTier } from '../TeamPlan';
+import { SpaceProBadge, useTeamTier } from '../TeamPlan';
 import { TeamUsage, useTeamSubscription } from './TeamUsage';
 import { useTeamActions, type TeamActions } from '../useTeamActions';
 import { copyText } from './copy-link';
-import { InviteComposer, type InviteComposerHandle } from './InviteComposer';
-import { MemberTable, RowMenu, WaitingList } from './PeopleList';
-import {
-  PEOPLE_FILTER_LABELS,
-  PEOPLE_FILTERS,
-  peopleCounts,
-  shownPeople,
-  type PeopleFilter,
-} from './people';
-import { InviteLinkCard, LeaveTeam, RolesCard } from './TeamSideCards';
+import type { InviteComposerHandle } from './InviteComposer';
+import { RowMenu } from './PeopleList';
+import { PeopleTab } from './PeopleTab';
 import { useDriveHost } from '../../drive/drive-context';
 import { TeamBrandTab } from './TeamBrandTab';
 import { SpaceBadge } from '../SpaceBadge';
@@ -84,11 +75,6 @@ import { useExplorer } from '../../explorer/context';
 // The Courses tab's code, loaded only when it opens (one-explorer.md "A space's Courses tab").
 const SpaceCoursesTab = lazy(() =>
   import('../../explorer/courses/SpaceCoursesTab').then((m) => ({ default: m.SpaceCoursesTab })),
-);
-// A team's Google Drive card, loaded only on an admin's People tab where the host offers it (drive.md "The team's
-// card").
-const TeamDriveCard = lazy(() =>
-  import('./TeamDriveCard').then((m) => ({ default: m.TeamDriveCard })),
 );
 
 export function TeamView({
@@ -125,7 +111,10 @@ export function TeamView({
   // Brand where the host can read a team's kit (brand-kit.md "Where people edit it"), the Assets folder's last kind
   // (Work Tracker 1720); every member sees it.
   const { host } = useTeams();
-  const brand = Boolean(host?.brandKit && host.saveBrandKit);
+  // Someone's My Work has none of a team's own things: no Brand, no Courses, no Audit Log (one-explorer.md "My Work's
+  // People").
+  const { myWork } = actions;
+  const brand = !myWork && Boolean(host?.brandKit && host.saveBrandKit);
   const kinds = useMemo<AssetKind[]>(
     () => (brand ? [...hostKinds, 'brand'] : hostKinds),
     [brand, hostKinds],
@@ -138,7 +127,7 @@ export function TeamView({
   const showCourses = coursesTabShown(courses.data, tab === 'courses');
   const noCourses = tab === 'courses' && courses.data !== null && courses.data.courses.length === 0;
   const shown: SpaceTab =
-    (tab === 'audit' && !actions.admin) ||
+    (tab === 'audit' && (!actions.admin || myWork !== null)) ||
     (tab === 'usage' && !usage) ||
     (brandOpen && !brand) ||
     noCourses
@@ -200,7 +189,7 @@ export function TeamView({
           'trash',
           'people',
           ...(usage ? (['usage'] as const) : []),
-          ...(actions.admin ? (['audit'] as const) : []),
+          ...(actions.admin && !myWork ? (['audit'] as const) : []),
         ]}
         current={shown}
         counts={{
@@ -349,8 +338,10 @@ function TeamHeader({
         : actions.askLink(),
     );
   };
+  // Someone's My Work has a team's People, but its name, logo, Drive and organisation are its owner's own.
+  const { myWork } = actions;
   const menu = [
-    ...(actions.admin
+    ...(actions.admin && !myWork
       ? [
           { label: 'Edit Team', icon: <PencilIcon />, run: actions.askEdit },
           ...(actions.askLogo
@@ -387,9 +378,15 @@ function TeamHeader({
         ]
       : []),
     ...(actions.rule.canLeave && actions.me
-      ? [{ label: 'Leave Team', icon: <LogOutIcon />, run: actions.askLeave }]
+      ? [
+          {
+            label: myWork ? 'Leave My Work' : 'Leave Team',
+            icon: <LogOutIcon />,
+            run: actions.askLeave,
+          },
+        ]
       : []),
-    ...(actions.admin
+    ...(actions.admin && !myWork
       ? [{ label: 'Delete Team', icon: <TrashIcon />, run: actions.askDelete }]
       : []),
   ];
@@ -536,119 +533,5 @@ function AvatarStack({
         ) : null}
       </button>
     </HoverCard>
-  );
-}
-
-// ---------- People ----------
-
-function PeopleTab({
-  details,
-  actions,
-  reload,
-  helpHref,
-  composer,
-  at,
-}: {
-  details: TeamDetails;
-  actions: TeamActions;
-  reload: () => void;
-  helpHref?: string;
-  composer: React.RefObject<InviteComposerHandle | null>;
-  at: string | null;
-}) {
-  useRingArrived(at ? teamMemberSelector(at) : null);
-
-  const [chosen, setFilter] = useState<PeopleFilter>('everyone');
-  const [query, setQuery] = useState('');
-  const counts = useMemo(() => peopleCounts(details.members), [details.members]);
-  // Pending's chip goes with the last invitation, and the list goes back to Everyone with it.
-  const filter = chosen === 'pending' && counts.pending === 0 ? 'everyone' : chosen;
-  const { joined, waiting } = useMemo(
-    () => shownPeople(details.members, filter, query, actions.isSelf),
-    // oxlint-disable-next-line react/exhaustive-deps -- isSelf reads the team and the viewer, both in details; it is a new function each render
-    [details, filter, query],
-  );
-  const nothing = joined.length === 0 && waiting.length === 0;
-  const drive = useDriveHost();
-  return (
-    // The pane's whole width (Work Tracker 1997, as the Trash since Work Tracker 1913): the list takes all but the side
-    // cards' 18rem, and its rows stand in columns once it is wide (ROW_COLUMNS, in PeopleList).
-    <div
-      data-team-people=""
-      className="grid w-full grid-cols-1 gap-5 lg:grid-cols-[minmax(0,1fr)_18rem]"
-    >
-      <div className="flex min-w-0 flex-col gap-4">
-        {actions.admin ? (
-          <InviteComposer ref={composer} teamId={details.team.id} onInvited={reload} />
-        ) : null}
-        <section
-          aria-label="People"
-          className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm dark:border-slate-700 dark:bg-slate-800"
-        >
-          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 px-3 py-2.5 dark:border-slate-700/60">
-            <div
-              role="group"
-              aria-label="Show"
-              className="flex min-w-0 gap-1 overflow-x-auto [scrollbar-width:none]"
-            >
-              {PEOPLE_FILTERS.map((f) =>
-                f === 'pending' && counts.pending === 0 ? null : (
-                  <button
-                    key={f}
-                    type="button"
-                    aria-pressed={filter === f}
-                    onClick={() => setFilter(f)}
-                    className={`relative touch-target-y inline-flex h-8 shrink-0 cursor-pointer items-center gap-1.5 rounded-lg px-2.5 text-[13px] font-medium transition ${
-                      filter === f
-                        ? 'bg-slate-100 text-slate-900 dark:bg-slate-700 dark:text-white'
-                        : 'text-slate-600 hover:bg-slate-50 hover:text-slate-900 dark:text-slate-300 dark:hover:bg-slate-700/60 dark:hover:text-white'
-                    }`}
-                  >
-                    {PEOPLE_FILTER_LABELS[f]}
-                    <span className="text-xs tabular-nums text-slate-500 dark:text-slate-400">
-                      {counts[f]}
-                    </span>
-                  </button>
-                ),
-              )}
-            </div>
-            <FindField
-              label="Find a person"
-              value={query}
-              onChange={setQuery}
-              className="flex-[0_1_14rem] max-sm:flex-1"
-            />
-          </div>
-          {nothing ? (
-            <p className={`m-0 px-4 py-8 text-center text-sm ${MUTED}`} data-team-no-people="">
-              {query ? `No one matches “${query.trim()}”.` : 'No one here yet.'}
-            </p>
-          ) : (
-            // The list's own size container: its rows turn columns by its width, not the pane's.
-            <div className={ROW_COLUMNS_FRAME}>
-              {joined.length > 0 ? <MemberTable members={joined} actions={actions} /> : null}
-              <WaitingList invites={waiting} actions={actions} />
-            </div>
-          )}
-        </section>
-      </div>
-      <aside className="flex min-w-0 flex-col gap-4" aria-label="About the team">
-        {actions.admin ? (
-          <InviteLinkCard link={details.inviteLink ?? null} actions={actions} />
-        ) : null}
-        {actions.admin && drive?.team ? (
-          <Suspense fallback={null}>
-            <TeamDriveCard
-              teamId={details.team.id}
-              teamName={details.team.name}
-              host={{ ...drive, team: drive.team }}
-            />
-          </Suspense>
-        ) : null}
-        <TeamPlan teamId={details.team.id} look="card" />
-        <RolesCard helpHref={helpHref} />
-        <LeaveTeam actions={actions} />
-      </aside>
-    </div>
   );
 }

@@ -15,7 +15,7 @@ import type { ItemTierView } from './item-tier';
 import { creditsLeftLine, creditsUsedWords } from './tier-words';
 import type { CreditsSpent } from './use-ai-credits';
 
-/** The offer alone, where a panel lays its own actions out: Upgrade to Pro (Upgrade Team for a team's admin), Ask an
+/** The offer alone, where a panel lays its own actions out: Upgrade to Pro, Ask an
  *  Admin for a team's member, nothing for anyone else or an owner with nowhere higher to go. */
 export function TierOfferButton({
   tier,

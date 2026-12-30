@@ -7,17 +7,22 @@
 // request of its own is an organisation's billing, for a Free team's admin who also runs its organisation.
 
 import { useEffect, useState, type MouseEvent, type ReactNode } from 'react';
-import type { OrganisationBilling } from '@liveworkspace/subscription';
-import { proOn, useBilling, useSubscription, useUpgrade } from '@liveworkspace/subscription-ui';
+import { TIER_NAMES, type OrganisationBilling } from '@liveworkspace/subscription';
+import {
+  proOn,
+  UPGRADE_LABEL,
+  useBilling,
+  useSubscription,
+  useUpgrade,
+} from '@liveworkspace/subscription-ui';
 import { useTeams } from '../../teams/context';
 import type { ExplorerView } from '../../views';
 import { useExplorer } from '../context';
 import {
+  DASH_PRO_LINE,
   DASH_PRO_PLAN,
   dashProFeatures,
-  dashProLine,
   dashProOffer,
-  dashProTier,
   type DashProFeature,
   type DashProOffer,
 } from './pro-offer';
@@ -64,8 +69,8 @@ export function ProCard({
   );
 }
 
-/** For a Free team's admin who runs the team's organisation: the organisation, when it already pays for Pro for Teams
- *  (so the team is one it doesn't cover), `none` otherwise or when the read fails, `loading` while it is out. */
+/** For a Free team's admin who runs the team's organisation: the organisation, when it already pays for Pro (so the
+ *  team is one it doesn't cover), `none` otherwise or when the read fails, `loading` while it is out. */
 function useOrganisationOffer(
   offer: DashProOffer | null,
   organisationId: string | null,
@@ -94,7 +99,7 @@ function useOrganisationOffer(
   }, [reader, organisationId]);
   if (!reader) return 'none';
   if (answer?.id !== organisationId) return 'loading';
-  return answer.billing?.tier === 'team' ? answer.billing : 'none';
+  return answer.billing?.tier === 'pro' ? answer.billing : 'none';
 }
 
 /** The card's main action: white on its brand ground. */
@@ -119,14 +124,13 @@ function ProCardBody({
 }) {
   const upgrade = useUpgrade();
   const { viewHref, navigate, onWorkspace } = useExplorer();
-  const tier = dashProTier(offer);
   const target = { owner: offer.owner };
   const teamsView: ExplorerView | null = organisation
     ? { kind: 'organisation', id: organisation.organisationId }
     : null;
   const line = organisation
-    ? `${organisation.name} pays for Pro for Teams. Include this team from its Teams tab.`
-    : dashProLine(offer);
+    ? `${organisation.name} pays for Pro. Include this space from its Teams tab.`
+    : DASH_PRO_LINE;
   const action = teamsView ? (
     <a
       href={viewHref(teamsView)}
@@ -152,13 +156,13 @@ function ProCardBody({
         upgrade.openUpgrade(target);
       }}
     >
-      {offer.kind === 'me' ? 'Upgrade to Pro' : 'Upgrade Team'}
+      {UPGRADE_LABEL}
     </button>
   );
-  const features = dashProFeatures(tier);
+  const features = dashProFeatures();
   return (
     <section
-      aria-label={offer.kind === 'me' ? 'Upgrade to Pro' : 'Upgrade to Pro for Teams'}
+      aria-label={UPGRADE_LABEL}
       data-space-dash-pro={organisation ? 'organisation' : offer.kind}
       className={`relative isolate flex flex-col overflow-hidden rounded-2xl bg-gradient-to-br from-brand-600 via-brand-700 to-indigo-800 p-5 text-white shadow-[0_18px_40px_-18px_color-mix(in_srgb,var(--color-brand-700)_70%,transparent)] ring-1 ring-white/10 ${className}`}
     >
@@ -178,14 +182,14 @@ function ProCardBody({
       <div className="flex items-center gap-2">
         <span className="inline-flex h-6 items-center gap-1 rounded-full bg-white/15 px-2.5 text-[11px] font-semibold uppercase tracking-wider ring-1 ring-white/25 backdrop-blur">
           <SparkleIcon />
-          <span className="text-optical-centre">{tier === 'team' ? 'Pro for Teams' : 'Pro'}</span>
+          <span className="text-optical-centre">{TIER_NAMES.pro}</span>
         </span>
         <span className="ml-auto text-[11.5px] font-medium text-white/70">
           You’re on the {DASH_PRO_PLAN}
         </span>
       </div>
       <h2 className="m-0 mt-4 text-[19px] font-semibold leading-6 tracking-tight">
-        {offer.kind === 'me' ? 'Do more with Pro' : 'Take this team further'}
+        {offer.kind === 'me' ? 'Do more with Pro' : 'Take this space further'}
       </h2>
       <p className="m-0 mt-1 text-pretty text-[13px] leading-[18px] text-white/75">
         <bdi>{line}</bdi>

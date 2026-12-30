@@ -85,6 +85,13 @@ export const MyWorkUsage = lazyPanel(
   { fallback: SkeletonRows },
 );
 
+/** My Work's People tab (`/explorer/people`, Work Tracker 2069): the members' list, the invitations and the warning. */
+export const MyWorkPeople = lazyPanel(
+  'my-work-people',
+  () => import('./space-tabs/MyWorkPeople').then((m) => m.MyWorkPeople),
+  { fallback: SkeletonRows },
+);
+
 /** A space's Dashboard (`/explorer/dashboard`, a team's `/explorer/team?id=`, Work Tracker 1673): its widgets' code, and
  *  their card skeletons, stay out of the first load (the site's first-load budget); the list's skeleton rows stand in
  *  for the moment it takes to land, and the idle preload fetches it early. */
@@ -113,6 +120,7 @@ const PANES = [
   DetailsView,
   SectionsDrawer,
   MyWorkUsage,
+  MyWorkPeople,
   SpaceDashboard,
   SpaceHead,
   LensBar,

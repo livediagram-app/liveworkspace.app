@@ -128,13 +128,20 @@ export type MyTeams = {
     organisation?: string | null;
     /** The person's role in it: Add a Team offers only the teams they run. */
     role?: TeamRole;
+    /** Someone else's My Work the person was added to (accounts.md "Sharing My Work"): whose. */
+    myWorkOf?: { id: string; name: string | null };
   }[];
   invitations: PendingInvitation[];
+  /** The person's own My Work once they have shared it, with who is in it and who is asked; null (or absent, from an
+   *  older accounts) until then. */
+  myWork?: SharedMyWork | null;
   /** The organisations the person is in (a team of theirs is in it, or they run it), with their role in each. */
   organisations?: OrganisationRef[];
   /** What waits on them from organisations: requests to answer and notices (none from an older accounts). */
   organisationInbox?: OrganisationInbox;
 };
+
+export type SharedMyWork = { id: string; members: number; invited: number };
 
 export type OrganisationRole = 'admin' | 'member';
 export type OrganisationRef = { id: string; name: string; role: OrganisationRole };
@@ -332,6 +339,9 @@ export type TeamsHost = {
   removeMember: (teamId: string, memberId: string) => Promise<TeamResult<RemovedMember>>;
   /** Emails an open invitation again and starts its 28 days over (admins; not within 10 minutes of the last). */
   resendInvite: (teamId: string, memberId: string) => Promise<TeamResult<null>>;
+  /** The person accepts that whoever they add to My Work sees and edits everything in it (accounts.md "Sharing My
+   *  Work"): until this is sent nobody can be added. A host without it offers no People on My Work. */
+  shareMyWork?: () => Promise<TeamResult<SharedMyWork>>;
   /** Turns the join link on, or makes a new one (the old stops working). */
   resetInviteLink: (teamId: string) => Promise<TeamResult<InviteLink>>;
   clearInviteLink: (teamId: string) => Promise<TeamResult<null>>;
@@ -436,7 +446,13 @@ const MESSAGES: Record<string, string> = {
   name_required: 'Give the team a name.',
   email_invalid: 'That doesn’t look like an email address.',
   already_invited: 'That address is already in the team, or invited.',
-  member_limit_reached: 'A team can have up to 200 members and invitations.',
+  member_limit_reached:
+    'A free space holds up to 5 people, invitations included. Pro has no limit.',
+  plan_unavailable: 'Couldn’t check this space’s plan just now. Try again in a moment.',
+  my_work_not_shared: 'My Work isn’t shared yet. Accept what sharing it means first.',
+  warning_not_accepted: 'My Work isn’t shared yet. Accept what sharing it means first.',
+  owner_of_my_work: 'This is their My Work, so they’re always in it, as its admin.',
+  my_work_fixed: 'That can’t be changed for someone’s My Work.',
   team_limit_reached: 'You can be in up to 50 teams.',
   last_admin: 'A team needs an admin. Make someone else an admin first.',
   admin_only: 'Only the team’s admins can do that.',
@@ -598,8 +614,10 @@ export function createTeamsHost({
           organisationId: t.organisationId ?? null,
           organisation: t.organisation ?? null,
           ...(t.role === 'admin' || t.role === 'member' ? { role: t.role } : {}),
+          ...(t.myWorkOf ? { myWorkOf: t.myWorkOf } : {}),
         })),
         invitations: res.invitations,
+        myWork: res.myWork ?? null,
         organisations: res.organisations ?? [],
         organisationInbox: {
           requests: res.organisationInbox?.requests ?? [],
@@ -740,6 +758,7 @@ export function createTeamsHost({
     resendInvite: (teamId, memberId) =>
       change(`/teams/${id(teamId)}/members/${id(memberId)}/resend`, 'POST', undefined, none),
     resetInviteLink: (teamId) => change(`/teams/${id(teamId)}/invite-link`, 'POST'),
+    shareMyWork: () => change<SharedMyWork>('/my-work/share', 'POST', { accepted: true }),
     clearInviteLink: (teamId) =>
       change(`/teams/${id(teamId)}/invite-link`, 'DELETE', undefined, none),
     answer: (invitationId, accept) =>

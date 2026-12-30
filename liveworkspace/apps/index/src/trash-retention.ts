@@ -1,6 +1,6 @@
 // How long the Trash keeps an item (liveworkspace/docs/specs/004-index/one-explorer-contracts.md "How long the Trash
 // keeps an item", Work Tracker 1582): the purge date each item is given as it goes in, from its space's owner's tier
-// (7 days on Free, 30 on Pro and Pro for Teams, 30 for everyone with Pro off), and the two places a date is moved
+// (7 days on Free, 30 on Pro, 30 for everyone with Pro off), and the two places a date is moved
 // later: the Trash's list (an upgrade shows at once) and the daily sweep (nothing is purged on a stale tier).
 //
 // A date is only ever moved later. Tiers are read once a space (`trashDaysForHeads`, on the subscription client's

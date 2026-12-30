@@ -168,7 +168,7 @@ export type ItemOwner = (typeof ITEM_OWNERS)[number];
 export const EMPTY_TRASH_MAX = 1000;
 // How many calls `emptyWholeTrash` makes at most: a bound on one press, far past any Trash a person keeps.
 export const EMPTY_TRASH_ROUNDS_MAX = 50;
-// The longest the Trash keeps an item (Pro and Pro for Teams, and every tier with Pro off), and the date of one with no
+// The longest the Trash keeps an item (Pro, and every tier with Pro off), and the date of one with no
 // stored purge date. Free keeps 7 days (Work Tracker 1582); each item's own date is its `purgeAt`.
 export { TRASH_RETENTION_MS } from '@liveworkspace/api-schema/trash';
 // An item with nothing in it (its summary's `hasContent` is false, or it never pushed one) and unchanged this long

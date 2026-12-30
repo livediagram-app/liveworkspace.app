@@ -32,8 +32,9 @@ export function emptyCopy(
   w: Words,
 ): { icon: ReactNode; title: string; description: string; cta: boolean } {
   switch (view.kind) {
-    // My Work's Usage lists no items; its space's words stand in.
+    // My Work's Usage and People list no items; its space's words stand in.
     case 'usage':
+    case 'people':
     case 'dashboard':
     case 'all':
       return {

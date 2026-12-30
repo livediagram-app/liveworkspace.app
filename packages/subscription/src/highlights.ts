@@ -20,7 +20,7 @@ export function proHighlights(): ProHighlight[] {
   const free = TIER_LIMITS.free;
   const paid = TIER_LIMITS.pro;
   const figure = (key: LimitKey, t: Tier) => formatTierLimit(limitRow(key), t);
-  // The figure alone ("25 GB"), without the per-member words the comparison adds.
+  // The figure alone ("5 GB"), without the per-member words the comparison adds.
   const storage = (t: Tier) => figure('imageStorageBytes', t).replace(/ a member$/, '');
   const times = Math.round(paid.aiCreditsPerMonth / free.aiCreditsPerMonth);
   return [
