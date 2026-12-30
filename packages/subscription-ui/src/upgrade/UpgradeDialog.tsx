@@ -111,7 +111,7 @@ export function UpgradeDialog({ target, onClose }: { target: UpgradeTarget; onCl
         art={upgradeHeroArt}
         titleId={titleId}
         title="One Upgrade, Every App"
-        subtitle="Higher limits, and room for everyone, for the space you choose."
+        subtitle="Higher limits, and room for everyone in a space."
         className="[--hero-centre-end:15.5rem]"
         actions={
           <TierPrice
