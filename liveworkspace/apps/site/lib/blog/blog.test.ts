@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
+  BLOG_APPS,
   BLOG_ARTICLES,
   BLOG_TOPICS,
   articleBySlug,
@@ -22,17 +23,17 @@ describe('the blog’s lookups', () => {
     expect(articleBySlug('nope')).toBeUndefined();
     expect(topicById('meetings')?.name).toBe('Better Meetings');
     expect(topicById('nope')).toBeUndefined();
-    expect(articlesForApp('livediagram').map((a) => a.slug)).toEqual([
-      'sprint-retrospective',
-      'process-map',
+    expect(articlesForApp('livedesign').map((a) => a.slug)).toEqual(['mobile-app-wireframe']);
+    expect(articlesForTopic('ai').map((a) => a.slug)).toEqual([
+      'claude-architecture-diagram',
+      'connect-claude-to-project-board',
     ]);
-    expect(articlesForApp('livedesign')).toEqual([]);
-    expect(articlesForTopic('knowledge').map((a) => a.slug)).toEqual(['move-wiki-from-notion']);
     expect(isBlogApp('liveplanner')).toBe(true);
     expect(isBlogApp('liveworkspace')).toBe(false);
   });
 
-  it('files every guide under a topic, and every topic has a guide', () => {
+  it('files every guide under a topic, and every topic and app has a guide', () => {
+    for (const app of BLOG_APPS) expect(articlesForApp(app).length, app).toBeGreaterThan(0);
     for (const topic of BLOG_TOPICS) expect(articlesForTopic(topic.id).length).toBeGreaterThan(0);
   });
 
