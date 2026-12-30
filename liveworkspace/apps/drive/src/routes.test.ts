@@ -720,6 +720,19 @@ describe('a team’s routes', () => {
     }
   });
 
+  it('mirrors nobody’s My Work as a team’s, whoever runs it', async () => {
+    const bearer = await token(MEMBER);
+    const shared = 'my_user_ada';
+    for (const [path, init] of [
+      ['/api/drive/state', { method: 'POST', body: { teamId: shared, folderName: 'Hers' } }],
+      [`/api/drive/team-connection?team=${shared}`, { method: 'GET' }],
+      ['/api/drive/check', { method: 'POST', body: { teamId: shared } }],
+    ] as const) {
+      const res = await call(path, { ...init, bearer });
+      expect(res.status, path).toBe(400);
+    }
+  });
+
   it('refuses a member with 403 at every route, and wakes no object', async () => {
     const bearer = await token(MEMBER);
     const routes: [string, { method: string; body?: unknown }][] = [

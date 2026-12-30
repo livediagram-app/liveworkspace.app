@@ -5,6 +5,7 @@
 // says whether the team's tier has the mirror (drive.md "Pro"): a connect on Free is `403 team_needs_pro`,
 // before anyone leaves for Google, and every answer carries it, so the card shows the upgrade or the plan's pause.
 
+import { myWorkOwner } from '@liveworkspace/api-schema/my-work';
 import {
   readTeamFolderName,
   type DriveStateAnswer,
@@ -18,11 +19,12 @@ import { driveLog } from './log';
 import { teamKey } from './mirror/team';
 import type { RouteDeps } from './routes';
 
-// A team's id as accounts makes them: letters, digits, `_` and `-`, never a `:`.
+// A team's id as accounts makes them: letters, digits, `_` and `-`, never a `:`. Never a shared My Work's (`my_…`): that
+// is its owner's own to mirror, not a space its admins may send to their Google Drive.
 const TEAM_ID = /^[A-Za-z0-9_-]{1,64}$/;
 
 export const isTeamId = (value: unknown): value is string =>
-  typeof value === 'string' && TEAM_ID.test(value);
+  typeof value === 'string' && TEAM_ID.test(value) && myWorkOwner(value) === null;
 
 function logTeam(route: string, outcome: string, person: string): void {
   driveLog(`route ${route}`, { outcome, person, team: true });

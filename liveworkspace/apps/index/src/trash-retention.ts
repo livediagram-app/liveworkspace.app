@@ -6,6 +6,7 @@
 // A date is only ever moved later. Tiers are read once a space (`trashDaysForHeads`, on the subscription client's
 // minute cache), never once an item, and a tier that cannot be learnt never deletes sooner.
 
+import { myWorkOwner } from './my-work';
 import { TRASH_DAYS_MAX, TRASH_RETENTION_MS } from '@liveworkspace/api-schema/trash';
 import { DAY_MS } from '@liveworkspace/api-schema/within-reach';
 import type { Item } from '@liveworkspace/index-client';
@@ -106,7 +107,11 @@ export async function extendListedDates(env: Env, items: Listed[]): Promise<void
       item.purgeAt < item.trashedAt + TRASH_RETENTION_MS,
   );
   if (short.length === 0) return;
-  const heads = short.map((item) => ({ owner_id: item.ownerId, team_id: item.teamId }));
+  // Someone's My Work is its owner's to pay for, whoever lists it (my-work.ts).
+  const heads = short.map(({ ownerId, teamId }) => ({
+    owner_id: ownerId,
+    team_id: teamId !== null && myWorkOwner(teamId) ? null : teamId,
+  }));
   const days = await trashDaysOfHeads(env, heads);
   const byDays = new Map<number, string[]>();
   short.forEach((item, i) => {

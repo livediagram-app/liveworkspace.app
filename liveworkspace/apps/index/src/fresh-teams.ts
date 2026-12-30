@@ -9,6 +9,7 @@ import { createTeamAccess, type TeamReader } from '@liveworkspace/index-app';
 import { accountsFetch, deadlineSignal, readTeamsClaim } from '@liveworkspace/auth-client';
 import { scopesOf, teamScope, type Person } from './auth';
 import { accountsUrl, type Env } from './env';
+import { myWorkId } from './my-work';
 
 const access = createTeamAccess();
 
@@ -39,6 +40,8 @@ function readerFor(env: Env): TeamReader | null {
 // they are now. Accounts only: a guest has no teams, an app's delegated person carries the teams the app
 // checked (the app asks the same way, @liveworkspace/index-app teams.ts), and the Drive mirror reaches no team.
 export async function inTeamNow(env: Env, person: Person, teamId: string): Promise<boolean> {
+  // Their own My Work, by the name others know it by.
+  if (teamId === myWorkId(person.id)) return true;
   if (person.teams.includes(teamId)) return true;
   if (person.kind !== 'account' || person.app || person.drive || person.export) return false;
   const claimed = person.teams.map((id) => ({ id, name: '', role: 'member' as const }));
@@ -63,10 +66,10 @@ export async function inTeamsNow(
 export async function reachesFolder(
   env: Env,
   person: Person,
-  row: { scope: string; team_id: string | null },
+  row: { scope: string; owner_id: string; team_id: string | null },
 ): Promise<boolean> {
   if (scopesOf(person).includes(row.scope)) return true;
-  return row.team_id !== null && row.scope === teamScope(row.team_id)
-    ? inTeamNow(env, person, row.team_id)
-    : false;
+  // A folder is never archived, so one of no team's is in its owner's My Work.
+  const space = row.team_id ?? myWorkId(row.owner_id);
+  return row.scope === teamScope(space) ? inTeamNow(env, person, space) : false;
 }

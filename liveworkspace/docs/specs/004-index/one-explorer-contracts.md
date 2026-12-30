@@ -809,7 +809,7 @@ updatedAt}`; 409 `folder_exists`, `cycle`. Deleting moves children (folders and 
 A person can add people to My Work ([accounts.md](../003-accounts/accounts.md#sharing-my-work)). Its items and folders
 stay exactly as they were: `owner_id` the owner, `team_id` null, scope `p:<owner>`. What changes is who reaches them.
 
-- **Its id on the wire** is `my_<ownerId>` (`myWorkId` and `myWorkOwner` in `@liveworkspace/index-client`), the only id a
+- **Its id on the wire** is `my_<ownerId>` (`myWorkId` and `myWorkOwner` in `@liveworkspace/api-schema`), the only id a
   `teams` claim, an `X-Index-Teams` or a `team=` ever names it by. It is never stored on a row here.
 - **Access.** A person whose teams hold `my_<ownerId>` edits every item and folder of that owner's whose `team_id` is
   null, as a joined member edits a team's. Nothing else of the owner's: not what is in their **Archived** (scope
