@@ -34,7 +34,8 @@ a share-link password gate ([Share password](../013-workspace/share-password.md)
   same checks of the answer whichever AI reads.
 - **The built-in model** is the platform's picture model (`BUILT_IN_VISION_MODEL`), Gemma 4 26B A4B, its thinking off.
   Measured on photos of real walls (neat and scrawled marker, steep angles, dim light, faint pencil, glare) it read
-  about nine words in ten and invented none, the most accurate of Workers AI's picture models and the cheapest
+  about nine words in ten and invented none, with the fewest wrong characters of the Workers AI models tried and the
+  lowest price
   ([Handwriting readers](../../research/vision/handwriting-readers.md#built-in-ais-models-measured)).
 - **One more ask.** Built-in AI that fails, or whose answer cannot be read, is asked once more before the request
   fails: one bad answer would lose every note of its batch. The second ask spends nothing. A key is asked once: its
@@ -92,8 +93,8 @@ route answers `403 ai_off` if called. The import itself stays, as it needs no AI
   Pro off nothing of that runs.
 - Per-IP rate limiter (`AI_RATE_LIMITER` binding, 20 req/60 s). Optional: absent on
   deployments falls through to "allow".
-- A daily cap on the whole deployment's built-in reader requests, counted after every other check, so a refused
-  caller never spends one. The per-IP limiter alone still lets one address spend
+- A daily cap on the whole deployment's built-in reader requests, counted after the gate, the crops' checks and the
+  key, so none of those refusals spends one. The per-IP limiter alone still lets one address spend
   28,800 requests a day, and guests are admitted, so nothing else bounds the Workers AI bill.
   The cap defaults to **1,000 requests a UTC day** (`AI_DAILY_CAP`, a Worker var, overrides
   it with a positive whole number). A request is about six stickies, so that is roughly a
