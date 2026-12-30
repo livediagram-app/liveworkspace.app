@@ -108,6 +108,9 @@ describe('a pasted share link', () => {
     expect(await words(new IndexError(403, 'forbidden'))).toBe(
       'That link no longer opens anything.',
     );
+    expect(await words(new IndexError(429, 'rate_limited'))).toBe(
+      'Too many tries just now. Wait a minute and try again.',
+    );
     expect(await words(new IndexError(503, 'down'))).toMatch(/just now/);
     expect(await words(new Error('offline'))).toMatch(/just now/);
   });

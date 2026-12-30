@@ -19,7 +19,7 @@ const LIST: Alternative[] = [
     rows: [
       {
         label: 'Price',
-        us: 'Free, every feature (a few limits rise on paid plans)',
+        us: 'Free, almost every feature (a few limits rise on Pro)',
         them: 'Free with a Google account',
       },
       { label: 'Open source', us: 'Yes, MIT-licensed', them: 'No, proprietary' },
@@ -97,7 +97,7 @@ const LIST: Alternative[] = [
       'Describe a Document: say what the deck, article or infographic should be, check the outline, and AI makes every page on a layout that suits it; Describe a Page adds the next one, and AI on selected text rewrites, shortens, expands, corrects or translates your own words.',
       'A brand kit of logo, colours and fonts, saved once for a person or a team: Tab Style offers it first, the colour and font pickers list it, and pages AI drafts wear it.',
       '44 templates to start from, from a launch keynote and a class lesson to a board update.',
-      'Free and MIT-licensed, with no feature behind a paywall.',
+      'Free and MIT-licensed, with almost every feature on the free plan.',
     ],
     sections: [
       {
@@ -124,7 +124,7 @@ const LIST: Alternative[] = [
       {
         heading: 'Free, open and no account needed',
         paragraphs: [
-          'Slides is free with a Google account. livedocuments needs no account at all: open the editor and start, and a guest’s document stays in their browser until they press Share, which syncs it in one step. The whole product is MIT-licensed, and every feature works on the free plan. When a deck has to travel, export it as an editable PowerPoint file that opens in Slides, PowerPoint and Keynote, any page as a PNG, SVG or a print-ready PDF, or the whole deck as an animated GIF.',
+          'Slides is free with a Google account. livedocuments needs no account at all: open the editor and start, and a guest’s document stays in their browser until they press Share, which syncs it in one step. The whole product is MIT-licensed, and almost every feature works on the free plan. When a deck has to travel, export it as an editable PowerPoint file that opens in Slides, PowerPoint and Keynote, any page as a PNG, SVG or a print-ready PDF, or the whole deck as an animated GIF.',
         ],
       },
     ],
@@ -151,7 +151,7 @@ const LIST: Alternative[] = [
       },
       {
         q: 'Is livedocuments free?',
-        a: 'Yes. It is MIT-licensed open source with a free hosted version, every feature on the free plan, and no trial or card. You can even use it without creating an account at all.',
+        a: 'Yes. It is MIT-licensed open source with a free hosted version, almost every feature on the free plan, and no trial or card. You can even use it without creating an account at all.',
       },
     ],
   },

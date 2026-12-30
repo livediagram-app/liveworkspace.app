@@ -4,7 +4,7 @@
  *  20: each is the whole item. One a rule names is kept beside them, uncounted. */
 export const SNAPSHOTS_KEPT = 5;
 
-/** How many an item keeps on Pro and Pro for Teams, with Pro on (snapshots.md "With Pro on"). Fifty at the size cap
+/** How many an item keeps on Pro, with Pro on (snapshots.md "With Pro on"). Fifty at the size cap
  *  are 1.6 GiB, inside a Durable Object's 10 GB of storage. */
 export const SNAPSHOTS_KEPT_PAID = 50;
 

@@ -26,6 +26,23 @@ export type SheetsResponse = { sheets: SheetDto[] };
 
 export type SheetResponse = { sheet: SheetDto };
 
+// A plan's sheets for a public website's section (docs/specs/015-api/api.md "Sheet rows for a site"): the headings to
+// map (GET /sheet-columns, never a row's value), and one sheet's rows holding only the columns asked for
+// (GET /sheet-rows).
+export type SiteSheetKind = 'text' | 'number' | 'currency' | 'date' | 'checkbox' | 'link' | 'image';
+export type SiteSheetColumn = { id: string; label: string; kind: SiteSheetKind };
+export type SiteSheet = { id: string; name: string; tabId: string; columns: SiteSheetColumn[] };
+export type SiteSheetColumnsResponse = { sheets: SiteSheet[] };
+export type SiteSheetRow = { id: string; group?: string; values: Record<string, string> };
+export type SiteSheetRowsResponse = {
+  columns: SiteSheetColumn[];
+  rows: SiteSheetRow[];
+  /** Every Group By value, in the order the sheet has them. */
+  groups?: string[];
+  /** How many rows matched, before the page was cut. */
+  total: number;
+};
+
 // A new sheet: a blank one (layout made by the client), one filled (a CSV, a paste, a restore), or a copy of
 // another of the project's sheets (`copyOf`, its cells copied on the server).
 export type SheetCreateRequest = {

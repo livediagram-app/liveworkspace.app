@@ -21,6 +21,7 @@ import {
 import { APP_ITEMS } from '@liveworkspace/sites';
 import { appOrigin, type Env } from '../env';
 import type { PersonTeams } from '../accounts-access';
+import { myWorkId } from '../my-work';
 import { LIVE_LINK } from '../rows';
 import { parseWebhookUrl, resolvesPublic, type Resolve } from './address';
 import {
@@ -208,7 +209,7 @@ type Counts = { delivered: number; failed: number; retrying: number };
 
 /**
  * Whether a webhook's creator can still edit all of its document, as the access rule says (access.ts): its owner (a
- * personal one), a member of its team now, or holding a live Editor link to every tab under Shared. Null when accounts
+ * personal one), a member of its team or its owner's My Work now, or holding a live Editor link to every tab under Shared. Null when accounts
  * can't say whether they are still in the team.
  */
 async function creatorCanEdit(
@@ -226,9 +227,8 @@ async function creatorCanEdit(
     .bind(head.created_by, head.document_id, now)
     .first();
   if (link) return true;
-  if (head.team_id === null) return false;
   const teams = await teamsOf(head.created_by);
-  return teams && teams.has(head.team_id);
+  return teams && teams.has(head.team_id ?? myWorkId(head.owner_id));
 }
 
 /** One webhook's due deliveries, in order. */

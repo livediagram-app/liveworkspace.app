@@ -1084,6 +1084,18 @@ describe('the team rules', () => {
     expect(removalCopy('self', 'You', 'Design').message).not.toContain(ends);
   });
 
+  it('never calls someone’s My Work a team, leaving it or removed from it', () => {
+    const name = 'Ada’s My Work';
+    expect(removalCopy('self', 'You', name, false, true)).toEqual({
+      title: 'Leave My Work?',
+      message: 'You’ll lose access to Ada’s My Work in every app. You can be invited back.',
+      confirm: 'Leave My Work',
+    });
+    expect(removalCopy('member', 'Bea', 'My Work', false, true).message).toBe(
+      'Bea loses access to My Work in every app. You can invite them back.',
+    );
+  });
+
   it('shows a team left here again only once a later read lists it (added back elsewhere)', () => {
     const known = [{ id: 't1', name: 'Design' }];
     const before = teamChanges.stamp();

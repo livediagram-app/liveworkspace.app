@@ -52,7 +52,7 @@ export function TeamsTab({
   const pro = new Map(billing?.teams.map((t) => [t.teamId, t]) ?? []);
   const coveredCount = billing?.teams.filter((t) => t.covered).length ?? 0;
   // Pro is the organisation's only while its subscription is live: before that the choice is Billing's to make.
-  const subscribed = billing?.tier === 'team';
+  const subscribed = billing?.tier === 'pro';
   // The advert only while a team still reads Free in the Pro column (Work Tracker 1773): never over teams all on Pro.
   const anyFree = page.teams.some((t) => teamTier(pro.get(t.id), subscribed) === 'free');
   return (
@@ -156,7 +156,7 @@ export function TeamsTab({
                           ...(billing && !row?.covered && !row?.paysItself
                             ? [
                                 {
-                                  label: 'Upgrade Team',
+                                  label: 'Upgrade to Pro',
                                   icon: <SparkleIcon />,
                                   run: () => {
                                     onWorkspace?.('Organisation.UpgradeTeam');
@@ -209,9 +209,9 @@ function TierPill({ tier }: { tier: TeamTier }) {
   );
 }
 
-/** No subscription yet, and a team still Free: what Pro for Teams brings, and the way to it (the organisation's Billing tab). */
+/** No subscription yet, and a team still Free: what Pro brings, and the way to it (the organisation's Billing tab). */
 function ProAdvert({ onPlans }: { onPlans: () => void }) {
-  const features = dashProFeatures('team');
+  const features = dashProFeatures();
   return (
     <section
       data-organisation-seats="none"

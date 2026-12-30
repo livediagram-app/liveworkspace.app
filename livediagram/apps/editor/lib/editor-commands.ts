@@ -92,7 +92,7 @@ export type CommandContext = {
   // Are timeline lanes on right now (docs/specs/021-event-storming/event-storming.md Phase 6)? Names the verb
   // honestly rather than offering a switch whose direction you have to guess.
   // Can this deployment read a photographed wall (docs/specs/021-event-storming/event-storming.md Phase 8)? False
-  // without a model key, where the verb would be an offer nobody can accept.
+  // where it can't, where the verb would be an offer nobody can accept.
   photoImportAvailable: boolean;
   // A stored canvas this session can read in full (docs/specs/013-workspace/compare-versions.md "Where it opens"):
   // not offline, embedded, in a workbench or a Community copy. Offers Compare Versions, view-safe.

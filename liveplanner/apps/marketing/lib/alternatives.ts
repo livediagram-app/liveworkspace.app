@@ -261,7 +261,7 @@ const LIST: Alternative[] = [
       'You need enterprise permissions, audit and administration at scale.',
     ],
     usBest: [
-      'Every feature on the free plan, with no seats needed as the team grows.',
+      'Almost every feature on the free plan, with no seat needed to work on a shared plan.',
       'Card types with fields of your own, and one card that can sit on several boards at once.',
       'Dashboards whose slots are live: work on the board, edit the sheet, and watch the chart redraw, all on one page.',
       'Sheet tabs with over 150 functions, conditional formatting, dropdowns and charts from any cells.',

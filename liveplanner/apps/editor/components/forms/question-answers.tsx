@@ -24,6 +24,14 @@ const ColourPopover = dynamic(
 import { DateTimeInput } from '../plan/DateTimeInput';
 import { FIELD, FIELD_BAD, FIELD_OK } from './answer-field';
 
+// One option's box, picked or not: a row the whole width can be clicked on.
+export const optionLook = (on: boolean, invalid: boolean, disabled: boolean) =>
+  `form-box flex min-h-11 cursor-pointer items-center gap-3 rounded-lg border px-3 py-2 text-[15px] transition ${
+    on
+      ? 'border-[var(--form-accent)] bg-[color-mix(in_srgb,var(--form-accent)_8%,transparent)] text-slate-900 dark:text-slate-50'
+      : `${invalid ? 'border-red-300 dark:border-red-500/50' : 'form-ink border-slate-200 dark:border-slate-700'} text-slate-800 hover:border-slate-300 hover:bg-slate-50 dark:text-slate-100 dark:hover:border-slate-600 dark:hover:bg-slate-800/60`
+  } ${disabled ? 'pointer-events-none opacity-70' : ''}`;
+
 // Radio buttons or checkboxes, each option a row the whole width can be clicked on, with Other and its text.
 export function Choices({
   q,
@@ -80,12 +88,7 @@ export function Choices({
           ? `Pick at least ${q.min}`
           : `Pick up to ${q.max}`
       : null;
-  const row = (on: boolean) =>
-    `form-box flex min-h-11 cursor-pointer items-center gap-3 rounded-lg border px-3 py-2 text-[15px] transition ${
-      on
-        ? 'border-[var(--form-accent)] bg-[color-mix(in_srgb,var(--form-accent)_8%,transparent)] text-slate-900 dark:text-slate-50'
-        : `${invalid ? 'border-red-300 dark:border-red-500/50' : 'form-ink border-slate-200 dark:border-slate-700'} text-slate-800 hover:border-slate-300 hover:bg-slate-50 dark:text-slate-100 dark:hover:border-slate-600 dark:hover:bg-slate-800/60`
-    } ${disabled ? 'pointer-events-none opacity-70' : ''}`;
+  const row = (on: boolean) => optionLook(on, invalid, disabled);
   const input = 'h-[18px] w-[18px] shrink-0 cursor-pointer accent-[var(--form-accent)]';
   const otherOn = picks.includes(OTHER_ANSWER);
   return (

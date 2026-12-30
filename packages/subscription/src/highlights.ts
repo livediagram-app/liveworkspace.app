@@ -4,8 +4,7 @@
 // tiers' own table, so a change to a limit changes every place that names it.
 
 import { formatTierLimit, limitRow } from './rows';
-import type { PaidTier } from './prices';
-import { TIER_LIMITS, type LimitKey } from './tiers';
+import { TIER_LIMITS, type LimitKey, type Tier } from './tiers';
 
 export type ProHighlight = {
   key: 'history' | 'ai' | 'storage' | 'publish';
@@ -17,14 +16,12 @@ export type ProHighlight = {
 export const historyTitle = (days: number | null): string =>
   days === null ? 'Unlimited Version History' : `${days} Days of History`;
 
-export function proHighlights(tier: PaidTier): ProHighlight[] {
+export function proHighlights(): ProHighlight[] {
   const free = TIER_LIMITS.free;
-  const paid = TIER_LIMITS[tier];
-  const figure = (key: LimitKey, t: 'free' | PaidTier) => formatTierLimit(limitRow(key), t);
-  const each = tier === 'team' ? ' a member' : '';
-  // The figure alone ("25 GB"), without the per-member words the comparison adds.
-  const storage = (t: 'free' | PaidTier) =>
-    figure('imageStorageBytes', t).replace(/ a member$/, '');
+  const paid = TIER_LIMITS.pro;
+  const figure = (key: LimitKey, t: Tier) => formatTierLimit(limitRow(key), t);
+  // The figure alone ("5 GB"), without the per-member words the comparison adds.
+  const storage = (t: Tier) => figure('imageStorageBytes', t).replace(/ a member$/, '');
   const times = Math.round(paid.aiCreditsPerMonth / free.aiCreditsPerMonth);
   return [
     {
@@ -35,11 +32,11 @@ export function proHighlights(tier: PaidTier): ProHighlight[] {
     {
       key: 'ai',
       title: `${times}× the AI`,
-      detail: `${paid.aiCreditsPerMonth} credits a month${each}, up from ${free.aiCreditsPerMonth}`,
+      detail: `${paid.aiCreditsPerMonth} credits a month a member, up from ${free.aiCreditsPerMonth}`,
     },
     {
       key: 'storage',
-      title: `${storage(tier)} of Storage${tier === 'team' ? ' Each' : ''}`,
+      title: `${storage('pro')} of Storage Each`,
       detail: `For images and files, up from ${storage('free')}`,
     },
     {

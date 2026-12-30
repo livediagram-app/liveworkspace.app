@@ -14,7 +14,15 @@ import type {
   InfographicShow,
   SectionSource,
 } from '@livesites/design/site';
-import type { DesignPageChoice, FormChoice, ListedSource } from '@liveworkspace/connected-content';
+import {
+  GROUPED_SHOWS,
+  pinnedSlots,
+  showsRows,
+  type DesignPageChoice,
+  type FormChoice,
+  type ListedSource,
+  type SlotField,
+} from '@liveworkspace/connected-content';
 import type { DiagramTabChoice, PlanCardsOutline } from '@/lib/api/connected';
 
 export type ConnectDraft = {
@@ -50,6 +58,13 @@ export type ConnectDraft = {
   hideDone: boolean;
   sort: CardsSort;
   cardsCount: number;
+  // Cards from a sheet, when `sheet` names one: how its rows are grouped, filtered and sorted, each by a column's id.
+  sheet: string;
+  groupBy: string;
+  where: string;
+  is: string;
+  sortBy: string;
+  reverse: boolean;
   slots: Partial<Record<CardSlot, string>>;
   // Slides: its layout and Featured's slide.
   deckShow: DeckShow;
@@ -117,9 +132,9 @@ export const DIAGRAM_SHOW_CHOICES: ShowChoice<DiagramShow>[] = [
 export const CARDS_SHOW_CHOICES: ShowChoice<CardsShow>[] = [
   { id: 'grid', label: 'Grid', words: 'Cards three across, with their pictures.' },
   { id: 'list', label: 'List', words: 'One card to a row.' },
-  { id: 'menu', label: 'Menu', words: 'Names and prices with dotted leaders, by column.' },
+  { id: 'menu', label: 'Menu', words: 'Names and prices with dotted leaders, in groups.' },
   { id: 'table', label: 'Table', words: 'A table of the fields, one card to a row.' },
-  { id: 'board', label: 'Board', words: 'The columns side by side.' },
+  { id: 'board', label: 'Board', words: 'The columns or groups side by side.' },
   { id: 'checklist', label: 'Reminders', words: 'Round ticks and due dates, done struck through.' },
   { id: 'agenda', label: 'Agenda', words: 'Cards under their dates.' },
 ];
@@ -159,6 +174,66 @@ export const MANY_TABS: readonly DiagramShow[] = ['gallery', 'tabs'];
 const isOf = <T extends string>(list: ShowChoice<T>[], v: string | undefined): v is T =>
   list.some((c) => c.id === v);
 
+type CardsLink = Extract<SectionSource, { kind: 'cards' }>;
+
+/** A Cards link as the draft holds it: every choice, so an undo or someone else's change shows at once. */
+const cardsLink = (source: CardsLink) => ({
+  cardsShow: source.show,
+  board: source.board ?? '',
+  column: source.column ?? '',
+  cardType: source.type ?? '',
+  hideDone: !!source.hideDone,
+  sort: source.sort,
+  cardsCount: source.count,
+  sheet: source.sheet ?? '',
+  groupBy: source.groupBy ?? '',
+  where: source.where ?? '',
+  is: source.is ?? '',
+  sortBy: source.sortBy ?? '',
+  reverse: !!source.reverse,
+  slots: { ...source.slots },
+});
+
+/** The Shows this draft may take: a sheet's rows are never done, so it has no Reminders. */
+export const cardsShows = (d: Pick<ConnectDraft, 'sheet'>): ShowChoice<CardsShow>[] =>
+  d.sheet ? CARDS_SHOW_CHOICES.filter((c) => showsRows(c.id)) : CARDS_SHOW_CHOICES;
+
+/** Whether a Show draws its cards in groups. */
+export const isGrouped = (show: CardsShow): boolean => GROUPED_SHOWS.includes(show);
+
+/** The fields the draft maps from: its sheet's columns, else the plan's card fields. */
+export function cardsFields(d: Pick<ConnectDraft, 'cardsOutline' | 'sheet'>): SlotField[] {
+  if (!d.cardsOutline) return [];
+  if (!d.sheet) return d.cardsOutline.fields;
+  return d.cardsOutline.sheets.find((s) => s.id === d.sheet)?.columns ?? [];
+}
+
+const NO_SHEET = { sheet: '', groupBy: '', where: '', is: '', sortBy: '', reverse: false };
+
+/** A choice made on a Cards draft, with what follows from it (connected-content.md "Field mapping"): another source
+ *  starts its mapping again from the suggestions, and every slot the Show draws is then written by its field's id, never
+ *  left to be picked later. Another Show keeps what is shown and starts its new parts as None. A chosen field that has gone is kept, so the panel can say so. */
+export function cardsPatch(d: ConnectDraft, patch: Partial<ConnectDraft>): Partial<ConnectDraft> {
+  const moved =
+    (patch.sheet !== undefined && patch.sheet !== d.sheet) ||
+    (patch.board !== undefined && !!d.sheet);
+  const next: Partial<ConnectDraft> = {
+    ...patch,
+    ...(moved
+      ? { ...NO_SHEET, sheet: patch.sheet ?? '', slots: {}, board: patch.board ?? '', column: '' }
+      : {}),
+  };
+  const now = { ...d, ...next };
+  if (now.sheet && !showsRows(now.cardsShow)) next.cardsShow = 'list';
+  const fields = cardsFields(now);
+  // Nothing to map to (the sheet is gone, or empty): what was chosen stays.
+  if (fields.length) {
+    const shown = moved ? {} : pinnedSlots(fields, d.slots, d.cardsShow);
+    next.slots = pinnedSlots(fields, { ...shown, ...now.slots }, next.cardsShow ?? now.cardsShow);
+  }
+  return next;
+}
+
 /** The draft's Show fields as the link has them: the link's Show is the truth once connected, so a Look chosen
  *  elsewhere (Swap Layout, Shuffle) shows here at once. */
 export function linkShows(source: SectionSource): Partial<ConnectDraft> {
@@ -174,7 +249,7 @@ export function linkShows(source: SectionSource): Partial<ConnectDraft> {
     case 'diagram':
       return { diagramShow: source.show };
     case 'cards':
-      return { cardsShow: source.show };
+      return cardsLink(source);
     case 'deck':
       return { deckShow: source.show };
     case 'infographic':
@@ -215,6 +290,7 @@ export function draftFrom(
     hideDone: false,
     sort: 'board',
     cardsCount: 12,
+    ...NO_SHEET,
     slots: {},
     deckShow: isOf(DECK_SHOW_CHOICES, preset) ? preset : 'slideshow',
     slide: '',
@@ -251,14 +327,7 @@ export function draftFrom(
     draft.diagramTabs = [...source.tabs];
   }
   if (source.kind === 'cards') {
-    draft.cardsShow = source.show;
-    draft.board = source.board ?? '';
-    draft.column = source.column ?? '';
-    draft.cardType = source.type ?? '';
-    draft.hideDone = !!source.hideDone;
-    draft.sort = source.sort;
-    draft.cardsCount = source.count;
-    draft.slots = { ...source.slots };
+    Object.assign(draft, cardsLink(source));
   }
   if (source.kind === 'deck') {
     draft.deckShow = source.show;
@@ -331,11 +400,22 @@ export function draftSource(kind: ConnectedSectionKind, d: ConnectDraft): Sectio
         app: 'liveplanner',
         itemId: p.itemId,
         name: p.name,
-        ...(d.board ? { board: d.board } : {}),
-        ...(d.board && d.column ? { column: d.column } : {}),
-        ...(d.cardType ? { type: d.cardType } : {}),
-        ...(d.hideDone ? { hideDone: true as const } : {}),
-        sort: d.sort,
+        ...(d.sheet
+          ? {
+              sheet: d.sheet,
+              ...(d.groupBy ? { groupBy: d.groupBy } : {}),
+              ...(d.where && d.is.trim() ? { where: d.where, is: d.is.trim() } : {}),
+              ...(d.sortBy ? { sortBy: d.sortBy } : {}),
+              ...(d.sortBy && d.reverse ? { reverse: true as const } : {}),
+              sort: 'board' as const,
+            }
+          : {
+              ...(d.board ? { board: d.board } : {}),
+              ...(d.board && d.column ? { column: d.column } : {}),
+              ...(d.cardType ? { type: d.cardType } : {}),
+              ...(d.hideDone ? { hideDone: true as const } : {}),
+              sort: d.sort,
+            }),
         count: d.cardsCount,
         ...(Object.keys(d.slots).length ? { slots: { ...d.slots } } : {}),
         show: d.cardsShow,

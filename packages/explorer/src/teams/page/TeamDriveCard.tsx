@@ -3,9 +3,9 @@
 // A team's Google Drive card, on its page's People tab for its admins (liveworkspace/docs/specs/005-drive/drive.md
 // "The team's card"): one connection for the whole team. Not connected, it offers the folder's name and Connect; set
 // up, every admin sees who connected it, the folder, and its sync, with Rename Folder and Disconnect; paused, why,
-// with Reconnect for the admin who connected it. It is Pro for Teams' ("Pro for Teams"): a team without it sees the
-// card with the outline Pro badge and Upgrade Team in place of Connect, and a mirror its team dropped off it is
-// paused, with Upgrade Team and Disconnect. Its own chunk: only an admin's People tab draws it (LazyTeamDriveCard).
+// with Reconnect for the admin who connected it. It is part of Pro ("Pro"): a space on Free sees the
+// card with the outline Pro badge and Upgrade to Pro in place of Connect, and a mirror whose space went back to Free is
+// paused, with Upgrade to Pro and Disconnect. Its own chunk: only an admin's People tab draws it (LazyTeamDriveCard).
 import { useCallback, useEffect, useId, useRef, useState, useSyncExternalStore } from 'react';
 import { lucideTriangleAlert } from '@liveworkspace/icons/lucide';
 import {
@@ -17,7 +17,7 @@ import {
   usePageRestore,
 } from '@liveworkspace/ui';
 import { teamScope } from '@liveworkspace/subscription';
-import { ProBadge, useUpgrade } from '@liveworkspace/subscription-ui';
+import { ProBadge, UPGRADE_LABEL, useUpgrade } from '@liveworkspace/subscription-ui';
 import {
   driveTeamFolderName,
   DRIVE_TEAM_FOLDER_NAME_MAX,
@@ -221,12 +221,11 @@ export function TeamDriveCard({
   const { phase, status, problem } = copy;
   const folderName = readTeamFolderName(folder);
   const needsPro = teamDriveNeedsPro(row);
-  // The upgrade dialog on A Team, this team chosen, pointed at this row (the pricing page where none is mounted).
-  const upgradeTeam = () =>
-    upgrade.openUpgrade({ owner: teamScope(teamId), limit: 'teamDriveSync' });
+  // The upgrade dialog, this space chosen, pointed at this row (the pricing page where none is mounted).
+  const upgradeTeam = () => upgrade.openUpgrade({ owner: teamScope(teamId), limit: 'driveSync' });
   const upgradeButton = (
     <Button variant="primary" size="sm" onClick={upgradeTeam}>
-      Upgrade Team
+      {UPGRADE_LABEL}
     </Button>
   );
 
@@ -256,7 +255,7 @@ export function TeamDriveCard({
     const result = await client.disconnectTeam(teamId);
     settled();
     setBusy(false);
-    // Disconnected: a team without Pro for Teams is offered the upgrade, never Connect. The connection's own `included`
+    // Disconnected: a space on Free is offered the upgrade, never Connect. The connection's own `included`
     // says so even when another pause won over the plan's (drive.md "Two reasons at once").
     if (result.ok || result.error === 'not_connected')
       setRow({
@@ -302,9 +301,7 @@ export function TeamDriveCard({
             <DriveCloud state="synced" size={16} />
           </span>
           Google Drive
-          {needsPro ? (
-            <ProBadge form="outline" size="sm" label="Part of Pro for Teams" className="ml-0.5" />
-          ) : null}
+          {needsPro ? <ProBadge form="outline" size="sm" className="ml-0.5" /> : null}
         </h2>
         <Status options={teamDriveStatusOptions(phase)} current={status} />
       </div>

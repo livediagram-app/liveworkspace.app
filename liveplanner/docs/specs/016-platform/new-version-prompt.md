@@ -13,7 +13,8 @@ the open editor asks, calmly, to be reloaded.
   stored shape that replaces an old one, or a new card field kind or Calculated field calculation
   (an older editor keeps such a field read-only, [Fields from a newer
   version](../026-plan/item-types.md#fields-from-a-newer-version), and only a reload lets it be
-  edited; editors built before `3` refuse the whole card-type catalogue instead). A new optional
+  edited; editors built before `3` refuse the whole card-type catalogue instead), or a
+  new form question type. A new optional
   setting elsewhere that old editors ignore does not bump it, so an ordinary deploy never prompts anybody. A new key
   in a card type's stored shape (on the type, a panel tab or a custom field) does: editors built before `6` drop a key
   they do not know when they save the type, so the reload comes first.
@@ -49,6 +50,8 @@ the open editor asks, calmly, to be reloaded.
   - `11`: a Card field's [plan](../026-plan/item-types.md#cross-plan-card-fields) when it links to another plan's cards
     (`linkPlan`, 18 December 2026), which editors built on `6` to `10` keep through a save and read as a link to their
     own plan (its links read Missing card there and are never rewritten).
+  - `12`: a form's [NPS and Agree or Disagree](../030-forms/forms.md#question-types) questions (30 December 2026), which
+    editors built on `11` and before leave out of the form they show, and out of a form they save.
 
 ## How a running editor learns the server's number
 

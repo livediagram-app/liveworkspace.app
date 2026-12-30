@@ -2,6 +2,7 @@ import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
 import { MAX_IMAGE_MB } from '@livediagram/api-schema';
+import * as ai from '@liveworkspace/ai';
 import { MAX_BODY_BYTES, MAX_IMAGE_BYTES, bodyExceedsCap, declaredBodyBytes } from './limits';
 
 // The image cap is one number written in four places a reader will believe:
@@ -67,8 +68,15 @@ describe('docs/specs/021-event-storming/note-reader.md lists the error tokens th
         ),
       ].map((m) => [(m[1] ?? m[2])!, m[3]!]),
     );
+    // A token shared with every AI feature is a constant of @liveworkspace/ai (`error: AI_OFF`), so its name is
+    // looked up there; one the package doesn't hold fails by name rather than going unread.
     const emitted = [
       ...[...route.matchAll(/error: '([a-z_]+)'/g)].map((m) => m[1]!),
+      ...[...route.matchAll(/error: ([A-Z][A-Z_]+)\b/g)].map((m) => {
+        const token = (ai as Record<string, unknown>)[m[1]!];
+        expect(token, `@liveworkspace/ai exports no ${m[1]}`).toBeTypeOf('string');
+        return token as string;
+      }),
       ...[...route.matchAll(/\b(?:forbidden|conflict)\('([a-z_]+)'\)/g)].map((m) => m[1]!),
       ...[...route.matchAll(/\b(\w+)\(\)/g)].flatMap((m) => helperTokens.get(m[1]!) ?? []),
     ];

@@ -7,6 +7,7 @@
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { CalendarFeedResponse } from '@liveplanner/api-schema';
+import { ASK_ADMIN_SENTENCE } from '@liveworkspace/subscription-ui';
 import { setProForTests } from '@liveworkspace/subscription-ui/testing';
 import { ownerOf, proOnForTests, proService, withPro, type Who } from '@/test/pro';
 import { CalendarFeedDialog } from './CalendarFeedDialog';
@@ -82,7 +83,7 @@ describe('the dialog on a tier without calendar feeds', () => {
   it('points a team’s member at an admin', async () => {
     await open('member');
     const shown = await panel();
-    expect(shown.textContent).toContain('A team admin can move this team to Pro for Teams.');
+    expect(shown.textContent).toContain(ASK_ADMIN_SENTENCE);
     expect(await screen.findByRole('button', { name: 'Ask an Admin' })).toBeTruthy();
   });
 

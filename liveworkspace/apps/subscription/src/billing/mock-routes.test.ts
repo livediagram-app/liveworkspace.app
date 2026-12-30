@@ -82,7 +82,7 @@ describe('the mock checkout', () => {
       id,
       owner: 't:team_1',
       ownerName: 'Design',
-      tier: 'team',
+      tier: 'pro',
       seats: 3,
       currency: 'USD',
       unitAmount: 8,
@@ -102,7 +102,7 @@ describe('the mock checkout', () => {
       state: 'active',
       seats: 1,
       currency: 'EUR',
-      unit_amount: 9,
+      unit_amount: 7,
       period_start: NOW,
       period_end: addMonth(NOW),
       grace_end: null,
@@ -114,7 +114,7 @@ describe('the mock checkout', () => {
     expect(await tierOf('p:user_ada')).toBe('pro');
   });
 
-  it("paying for a team answers its members' requests for Pro for Teams", async () => {
+  it("paying for a team answers its members' requests for Pro", async () => {
     const insert = db.sql.prepare(
       "INSERT INTO team_requests (team, account, day, created_at) VALUES (?, 'user_bea', '2026-11-20', ?)",
     );
@@ -310,7 +310,7 @@ describe('the mock portal', () => {
       returnTo: BACK,
       subscription: {
         owner: 't:team_1',
-        tier: 'team',
+        tier: 'pro',
         state: 'active',
         seats: 4,
         amount: 24,
@@ -319,9 +319,21 @@ describe('the mock portal', () => {
     });
   });
 
-  it('has no members for a person', async () => {
+  it("counts a My Work's members: its owner alone, then whoever joins it", async () => {
     await subscribe(db.env, 'p:user_ada', NOW);
-    expect((await (await portal()).read()).members).toBeNull();
+    const { read } = await portal();
+    expect((await read()).members).toBe(1);
+    accounts.state.teams.my_user_ada = [
+      { userId: 'user_ada', role: 'admin' },
+      { userId: 'user_bea' },
+    ];
+    forgetMembers();
+    expect((await read()).members).toBe(2);
+    // Accounts out of reach: the seats it pays for, so nothing says they are catching up.
+    vi.spyOn(console, 'warn').mockImplementation(() => {});
+    forgetMembers();
+    accounts.state.down = true;
+    expect((await read()).members).toBe(1);
   });
 
   it('cancel keeps Pro until the period ends, and resume takes it back', async () => {
@@ -505,19 +517,21 @@ describe('the mock portal', () => {
     });
   });
 
-  it("a change of seats changes a team's pooled limits and price, never below three", async () => {
+  it("a change of seats changes a space's pooled limits and price, from one with no most", async () => {
     await subscribe(db.env, 't:team_1', NOW);
     const { act } = await portal('t:team_1');
     const grown = await act('set_seats', { seats: 10 });
     expect(grown.body.subscription).toMatchObject({ seats: 10, amount: 60 });
-    expect(grown.body.subscription.limits.aiCreditsPerMonth).toBe(5000);
-    expect((await act('set_seats', { seats: 1 })).body.subscription.seats).toBe(3);
-    // A team holds at most 200 people: no reviewer sets 10,000 seats and pools five million AI credits.
-    const most = await act('set_seats', { seats: 200 });
-    expect(most.body.subscription).toMatchObject({ seats: 200, amount: 1200 });
-    expect(most.body.subscription.limits.aiCreditsPerMonth).toBe(100_000);
+    expect(grown.body.subscription.limits.aiCreditsPerMonth).toBe(3000);
+    expect((await act('set_seats', { seats: 1 })).body.subscription).toMatchObject({
+      seats: 1,
+      amount: 6,
+    });
+    const most = await act('set_seats', { seats: 250 });
+    expect(most.body.subscription).toMatchObject({ seats: 250, amount: 1500 });
+    expect(most.body.subscription.limits.aiCreditsPerMonth).toBe(75_000);
     expect((await act('set_seats', { seats: 3 })).status).toBe(200);
-    for (const seats of [0, 2.5, '4', undefined, 201, 10_000, 10_001]) {
+    for (const seats of [0, -1, 2.5, '4', undefined]) {
       const refused = await act('set_seats', { seats });
       expect([400, 409], String(seats)).toContain(refused.status);
     }
@@ -577,7 +591,7 @@ describe('the mock portal', () => {
     }
   });
 
-  it('a person’s own subscription asks accounts nothing', async () => {
+  it('a person’s own subscription needs nobody’s leave: accounts is not asked who runs it', async () => {
     await subscribe(db.env, 'p:user_ada', NOW);
     const { act } = await portal();
     accounts.state.down = true;
@@ -586,10 +600,13 @@ describe('the mock portal', () => {
     expect(accounts.state.asked).toEqual([]);
   });
 
-  it("refuses a change of seats for a person's subscription", async () => {
+  it("takes a change of seats for a person's My Work too", async () => {
     await subscribe(db.env, 'p:user_ada', NOW);
     const { act } = await portal();
-    expect((await act('set_seats', { seats: 5 })).status).toBe(409);
+    expect((await act('set_seats', { seats: 5 })).body.subscription).toMatchObject({
+      seats: 5,
+      amount: 30,
+    });
   });
 
   it('refuses an action it does not know', async () => {

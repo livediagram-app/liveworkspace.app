@@ -51,7 +51,7 @@ export function BillingTab({
         <span className={`h-32 w-full ${SKELETON}`} />
       </div>
     );
-  const subscribed = billing.tier === 'team';
+  const subscribed = billing.tier === 'pro';
   const money = (amount: number) => formatPrice(amount, billing.currency);
   const leave = (kind: 'checkout' | 'portal') => {
     if (!host) return;
@@ -86,7 +86,7 @@ export function BillingTab({
             <h2
               className={`m-0 text-[12px] font-semibold uppercase tracking-wider ${subscribed ? 'text-white/75' : 'text-brand-700 dark:text-brand-300'}`}
             >
-              {subscribed ? TIER_NAMES.team : 'Free Plan'}
+              {subscribed ? TIER_NAMES.pro : 'Free Plan'}
             </h2>
             <p className="m-0 flex items-baseline gap-2">
               <span
@@ -95,13 +95,13 @@ export function BillingTab({
                 {money(subscribed ? billing.amount : billing.unitAmount)}
               </span>
               <span className={`text-[13px] ${subscribed ? 'text-white/75' : MUTED}`}>
-                {subscribed ? 'a month' : 'a seat a month'}
+                {subscribed ? 'a month' : 'a member a month'}
               </span>
             </p>
             <p className={`m-0 text-[13px] ${subscribed ? 'text-white/80' : MUTED}`}>
               {subscribed
                 ? `${billing.seats} ${billing.seats === 1 ? 'seat' : 'seats'} at ${money(billing.unitAmount)} a month: ${money(billing.amount)} a month in all.`
-                : `One subscription for the teams you choose: ${money(billing.unitAmount)} a seat a month, ${billing.seats} ${billing.seats === 1 ? 'seat' : 'seats'} now.`}
+                : `One subscription for the teams you choose: ${money(billing.unitAmount)} for each person a month, ${billing.seats} ${billing.seats === 1 ? 'seat' : 'seats'} now.`}
             </p>
             {/* What Subscribe agrees to, before the checkout (subscription.md "The terms before payment"). */}
             {host && !subscribed ? <TermsConsent className={`text-xs ${MUTED}`} /> : null}

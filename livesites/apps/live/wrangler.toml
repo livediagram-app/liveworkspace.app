@@ -28,6 +28,12 @@ run_worker_first = ["/*", "!/_next/*"]
 # A share link's preview names its site from liveworkspace's previews (liveworkspace/docs/specs/006-media/previews.md), at
 # https://www.liveworkspace.app unless PREVIEWS_ORIGIN says otherwise (staging below).
 
+# The share page asks for its item's name over this binding (src/share-page.ts), so the visitor it names is believed
+# (liveworkspace/docs/specs/006-media/previews.md "The share page's head").
+[[services]]
+binding = "WORKSPACE_MEDIA"
+service = "liveworkspace-media"
+
 # Staging (docs/specs/016-platform/staging-environment.md): same path-rewrite worker, same static `./out`, deployed
 # as `livesites-live-staging`. `main` is inheritable; the assets binding is
 # restated so this block describes the staging worker in full.
@@ -47,3 +53,7 @@ run_worker_first = ["/*", "!/_next/*"]
 
 [env.staging.vars]
 PREVIEWS_ORIGIN = "https://staging.liveworkspace.app"
+
+[[env.staging.services]]
+binding = "WORKSPACE_MEDIA"
+service = "liveworkspace-media-staging"

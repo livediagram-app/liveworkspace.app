@@ -57,6 +57,8 @@ export interface Env {
   // (tests, local), not limited.
   SHARE_GUESS_VISITOR_LIMITER?: RateLimit;
   SHARE_GUESS_ITEM_LIMITER?: RateLimit;
+  // Wrong share codes (share-guesses.ts), 10 a minute per visitor's network. Absent (tests, local), not limited.
+  SHARE_CODE_LIMITER?: RateLimit;
   // Opening a connected tab (connections.ts), 60 a minute per person, else per network. Absent (tests, local), not
   // limited.
   CONNECTION_OPEN_LIMITER?: RateLimit;

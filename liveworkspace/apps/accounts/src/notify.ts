@@ -2,6 +2,7 @@
 // emails"), beside the addresses (account-apps.ts `verifiedEmails`): whether each person has turned an
 // email off, read for many people at once, and the people in a team, which an app checks a mention or
 // an assignment against before it writes to anyone.
+import { myWorkOwner } from '@liveworkspace/api-schema/my-work';
 import type { SettingsApp } from './settings.ts';
 
 // The most people one settings read names, and the most switches.
@@ -114,5 +115,7 @@ export async function teamMemberCounts(
     .bind(JSON.stringify([...new Set(teamIds)]))
     .all<{ id: string; members: number }>();
   for (const row of results) counts[row.id] = row.members;
+  // A My Work nobody was added to has no row: it is one person's, so a caller never reads it as a count not given.
+  for (const id of teamIds) if (myWorkOwner(id)) counts[id] ??= 1;
   return counts;
 }

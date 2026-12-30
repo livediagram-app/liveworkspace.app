@@ -3,7 +3,7 @@
 **Moved to liveworkspace's index (October 2026).** The Trash is the index's. Deleting a plan moves it to the Trash (7 days on Free, 30 on Pro), restorable to its folder, and the index's daily sweep purges it after that, telling liveplanner to delete the plan's content. A trashed item is reached only by its owner and team, so a share link to it grants nothing. The shared Explorer's Trash view offers Restore, Delete Forever and Empty Trash. liveplanner's trash columns, its local Trash and its daily purge are gone.
 
 **How long (Work Tracker 1582).** The Trash keeps a deleted plan for as long as its space's owner's tier does: **7
-days on Free, 30 days on Pro and Pro for Teams**, and 30 days for everyone while Pro is off
+days on Free, 30 days on Pro**, and 30 days for everyone while Pro is off
 ([one-explorer-contracts.md](../../../../liveworkspace/docs/specs/004-index/one-explorer-contracts.md) "How long the Trash keeps an item"). My Work's Trash follows the account's own tier,
 a team's Trash the team's, whoever deleted the plan. The purge date is set when the plan goes in and is only ever
 moved later: upgrading moves what is already in the Trash out to 30 days, downgrading shortens nothing already there,

@@ -32,7 +32,7 @@ export function useEditorWorkbench({
   useWorkbenchMessages({
     workbench,
     hydrated,
-    failed: siteNotFound || loadError,
+    failed: siteNotFound || !!loadError,
     siteId,
     siteName,
     tabs,

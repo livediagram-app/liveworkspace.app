@@ -1,7 +1,7 @@
 // The subscription service's own numbers (liveworkspace/docs/specs/019-subscription/blueprints/README.md
 // "Constants"). The tiers, limits and prices are the contract's (@liveworkspace/subscription), never restated here.
 
-import { SUBSCRIPTION_API_PATH, TEAM_SEATS_MAX } from '@liveworkspace/subscription';
+import { SUBSCRIPTION_API_PATH } from '@liveworkspace/subscription';
 
 export const API_PATH = SUBSCRIPTION_API_PATH;
 
@@ -19,21 +19,11 @@ export const MOCK_CHECKOUT_TTL_MS = 30 * MINUTE_MS;
 /** How long a mock billing portal's link works. */
 export const MOCK_PORTAL_TTL_MS = 60 * MINUTE_MS;
 
-/** The most seats a team's subscription holds, whatever a provider or the mock portal says: the most people accounts
- *  lets a team have (`MAX_MEMBERS_PER_TEAM`, liveworkspace/apps/accounts/src/teams/shared.ts; a test holds the two
- *  together). */
-export const SEATS_MAX = TEAM_SEATS_MAX;
-
 /** The sweep renews no more mock subscriptions than this in one run: the rest wait an hour, live meanwhile. */
 export const MOCK_RENEWALS_PER_SWEEP = 200;
 
 /** A call to accounts or to media is given up on after this long. */
 export const SERVICE_CALL_TIMEOUT_MS = 3000;
-
-/** A reported gauge value and an item's count are whole numbers no larger than this (1 PB of bytes). */
-export const REPORTED_MAX = 1e15;
-/** An item's id, as its app names it. */
-export const ITEM_ID_MAX = 200;
 
 /** `/me` answers for no more teams than this: the ones the token lists first. */
 export const ME_TEAMS_MAX = 50;
@@ -45,10 +35,10 @@ export const MEMBERS_CACHE_MAX = 500;
 
 /** The sweep keeps this many months of spend counters, the current one included. */
 export const SPEND_MONTHS_KEPT = 13;
-/** A subscribed team's seats are set from its joined members again after this long: under the hourly cron's own hour,
+/** A subscribed space's seats are set from its joined members again after this long: under the hourly cron's own hour,
  *  so a run a moment early never waits for the next one, and seats follow members within the hour. */
 export const SEATS_CHECK_EVERY_MS = 30 * MINUTE_MS;
-/** The sweep checks no more teams' seats than this in one run: asked of accounts 50 teams a call. */
+/** The sweep checks no more spaces' seats than this in one run: asked of accounts 50 a call. */
 export const SEATS_CHECKS_PER_SWEEP = 200;
 
 /** How often the sweep asks accounts which owners are gone (its own cron's hour): what turns its pages. */

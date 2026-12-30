@@ -8,8 +8,14 @@ import { ownErrorWords } from '@liveworkspace/ui/error-words';
 const MESSAGES: Record<string, string> = {
   name_required: 'Give it a name.',
   email_invalid: 'That doesn’t look like an email address.',
-  already_invited: 'That address is already in the team, or invited.',
-  member_limit_reached: 'A team can have up to 200 members and invitations.',
+  already_invited: 'That address is already in the space, or invited.',
+  member_limit_reached:
+    'A free space holds up to 5 people, invitations included. Pro has no limit.',
+  plan_unavailable: 'Couldn’t check this space’s plan just now. Try again in a moment.',
+  my_work_not_shared: 'My Work isn’t shared yet. Share it first, then invite people.',
+  warning_not_accepted: 'Read what sharing My Work means, then share it.',
+  owner_of_my_work: 'My Work’s owner is always in it, and always its admin.',
+  my_work_fixed: 'That can’t be changed for My Work.',
   invite_limit_reached:
     'You’ve sent all the invitation emails you can in a day (1,000). Try again tomorrow.',
   team_limit_reached: 'You can be in up to 50 teams.',

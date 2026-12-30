@@ -1811,11 +1811,11 @@ export const ROUTE_MANIFEST: RouteSpec[] = [
     segment: 'ai',
     tag: 'AI',
     summary:
-      "Read the handwriting on sticky-note crops cut from a wall photo. With Pro on, a read declares its `notes` and spends one AI credit of the diagram's owner's month for every 24 of them before the model is called; 400 `notes_required` or `notes_exceeded` for a missing count or a crop past it, 429 `ai_credits_used` when too few are left.",
+      "Read the handwriting on sticky-note crops cut from a wall photo, on built-in AI or, for a signed-in person, on the key that applies (their team's, with `teamId`, or their own); 422 `ai_key_failed` for a key that fails, 403 `ai_off` with No AI on. With Pro on, a read on built-in AI declares its `notes` and spends one AI credit of the diagram's owner's month for every 24 of them before the model is called; 400 `notes_required` or `notes_exceeded` for a missing count or a crop past it, 429 `ai_credits_used` when too few are left.",
     auth: 'guest-or-clerk',
     requestSchema: 'ReadNotesRequest',
     responseSchema: 'ReadNotesResponse',
-    statuses: [200, 400, 401, 403, 413, 429, 502, 503],
+    statuses: [200, 400, 401, 403, 413, 422, 429, 502, 503],
   },
 
   // ---- Link unfurl ----

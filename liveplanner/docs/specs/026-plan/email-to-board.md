@@ -193,7 +193,7 @@ Every answer is `no-store`.
 
 With Pro off nothing here applies: nothing is counted and the hourly rates above are the only limits. With
 [Pro on](../../../../liveworkspace/docs/specs/019-subscription/subscription.md) each email made into a card spends one
-of the plan's **owner's** Email to Board for the UTC month (Free 100; Pro and Pro for Teams unlimited, owner
+of the plan's **owner's** Email to Board for the UTC month (Free 100; Pro unlimited, owner
 2026-12-06), over every plan the owner has (owner, 2026-11-22): a team's for a plan in a team's library, never the
 sender's or the person who turned the address on.
 

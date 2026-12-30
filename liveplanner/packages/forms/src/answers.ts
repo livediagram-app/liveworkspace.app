@@ -11,6 +11,7 @@ import {
 import { cutText } from '@liveworkspace/model-core/text-cut';
 import { OTHER_MAX, PARAGRAPH_MAX, SHORT_ANSWER_MAX } from './limits';
 import { shownQuestions } from './branching';
+import { AGREE_OPTIONS, NPS_MAX, npsScoreOf } from './nps';
 import type { FormDefinition, FormQuestion } from './model';
 
 export type AnswerValue = string | number | boolean | string[];
@@ -76,7 +77,7 @@ export function normaliseLink(v: string): string | null {
 // The text of an Other answer: what was typed, trimmed and capped.
 const otherText = (v: unknown) => (typeof v === 'string' ? cutText(v.trim(), OTHER_MAX) : '');
 
-// An answer that says nothing: no value, empty text, no picks, an unticked box.
+// An answer that says nothing: no value, empty text, no picks, an unticked box. 0 says something.
 export function isEmptyAnswer(v: unknown): boolean {
   return (
     v === undefined ||
@@ -190,6 +191,15 @@ export function checkAnswer(q: FormQuestion, raw: unknown, other?: unknown): Ans
         ? { value: n }
         : { error: 'out_of_scale' };
     }
+    // 0 is a score like any other: npsScoreOf tells it from no score.
+    case 'nps': {
+      const n = npsScoreOf(raw);
+      return n === null ? { error: 'out_of_scale' } : { value: n };
+    }
+    case 'agree':
+      return typeof raw === 'string' && (AGREE_OPTIONS as readonly string[]).includes(raw)
+        ? { value: raw }
+        : { error: 'not_an_option' };
     case 'checkbox':
       return raw === true ? { value: true } : { error: 'must_tick' };
     // Whole minutes, read as a Duration field reads what is typed ("2h 30m", "90m", "1.5h").
@@ -286,7 +296,9 @@ export function answerErrorMessage(q: FormQuestion, error: AnswerError): string 
     case 'too_many':
       return `Pick at most ${q.max}`;
     case 'out_of_scale':
-      return `Pick a rating from 1 to ${q.scale ?? 5}`;
+      return q.type === 'nps'
+        ? `Pick a score from 0 to ${NPS_MAX}`
+        : `Pick a rating from 1 to ${q.scale ?? 5}`;
     case 'not_a_duration':
       return 'Enter a duration like 2h 30m, 90m or 1.5h';
     case 'not_a_colour':

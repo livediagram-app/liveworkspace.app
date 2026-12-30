@@ -13,12 +13,18 @@ import {
   cleanEmail,
   cleanTeamName,
   fail,
-  MAX_MEMBERS_PER_TEAM,
   ok,
   type Result,
   REV,
   type TeamRole,
 } from '../teams/shared.ts';
+import {
+  memberLimitRefusal,
+  MEMBERS_WITHOUT_PRO,
+  type NewSpaceLimit,
+  type SpaceLimit,
+  withoutPro,
+} from '../teams/space-limit.ts';
 import { newDeclineToken } from '../teams/tokens.ts';
 import { domainOf, onDomains, readDomains } from './domains.ts';
 import {
@@ -167,7 +173,10 @@ export function roleOf(cell: string): TeamRole | null {
 
 /** What the plan reads of the organisation, in one batch. */
 export interface ImportContext {
-  teams: { id: string; name: string; open: number }[];
+  /** `limit`: the most people it may hold. */
+  teams: { id: string; name: string; open: number; limit?: number }[];
+  /** The same for a team this import makes. */
+  newTeamLimit?: number;
   /** `${teamId} ${email}` for each address already in a team or invited to it. */
   existing: Set<string>;
   domains: string[];
@@ -177,6 +186,7 @@ interface PlannedTeam {
   id: string | null;
   name: string;
   open: number;
+  limit?: number;
 }
 
 /**
@@ -192,7 +202,7 @@ export function planImport(
   for (const t of context.teams) {
     const key = teamKey(t.name);
     if (!key) continue;
-    byKey.set(key, [...(byKey.get(key) ?? []), { id: t.id, name: t.name, open: t.open }]);
+    byKey.set(key, [...(byKey.get(key) ?? []), { ...t }]);
   }
   const alsoCreate = new Set(options.createTeams.map(teamKey).filter((k): k is string => !!k));
   const made = new Map<string, PlannedTeam>();
@@ -253,12 +263,12 @@ export function planImport(
         skip('organisation_team_limit', at);
         continue;
       }
-      team = { id: null, name: teamName, open: 0 };
+      team = { id: null, name: teamName, open: 0, limit: context.newTeamLimit };
       made.set(key, team);
       newTeams.push(teamName);
       teamCount++;
     }
-    if (team.open >= MAX_MEMBERS_PER_TEAM) {
+    if (team.open >= (team.limit ?? MEMBERS_WITHOUT_PRO)) {
       skip('team_full', at);
       continue;
     }
@@ -321,6 +331,46 @@ async function readContext(
   };
 }
 
+/** How many people each team, and one this import makes, may hold (teams/space-limit.ts). */
+export interface ImportLimits {
+  of: SpaceLimit;
+  ofNew: NewSpaceLimit;
+}
+
+const LIMITS_AT_ONCE = 6;
+
+/** `context` with the limit of every team these rows add to, each asked about with all its rows in it; null when nobody
+ *  can say, so an import is never half refused by a guess. */
+async function withLimits(
+  context: ImportContext,
+  organisationId: string,
+  rows: readonly ImportRowInput[],
+  limits: ImportLimits,
+): Promise<ImportContext | null> {
+  const adding = new Map<string, number>();
+  for (const { team } of rows) {
+    const key = teamKey(team);
+    if (key) adding.set(key, (adding.get(key) ?? 0) + 1);
+  }
+  const known = context.teams.filter((t) => t.id && adding.has(teamKey(t.name) ?? ''));
+  for (let i = 0; i < known.length; i += LIMITS_AT_ONCE) {
+    const read = await Promise.all(
+      known.slice(i, i + LIMITS_AT_ONCE).map(async (team) => {
+        // The last row's place: as many people as would be in it already by then.
+        const before = team.open + adding.get(teamKey(team.name)!)! - 1;
+        const limit = await limits.of(team.id!, before);
+        if (limit !== 'unknown') team.limit = limit;
+        return limit;
+      }),
+    );
+    if (read.includes('unknown')) return null;
+  }
+  const names = new Set(context.teams.map((t) => teamKey(t.name)));
+  const most = Math.max(0, ...[...adding].map(([key, count]) => (names.has(key) ? 0 : count)));
+  const newTeamLimit = most > 0 ? await limits.ofNew(organisationId, most) : undefined;
+  return newTeamLimit === 'unknown' ? null : { ...context, newTeamLimit };
+}
+
 /** What the rows a team gets are written as: one JSON array bound once, so a team of 200 is three statements. */
 interface Invitee {
   id: string;
@@ -350,6 +400,7 @@ function teamStatements(
   organisation: { id: string; name: string },
   team: { id: string; name: string; created: boolean },
   invitees: readonly Invitee[],
+  limit: number,
   sendEmails: boolean,
   now: number,
 ): D1PreparedStatement[] {
@@ -408,7 +459,7 @@ function teamStatements(
       `(SELECT COUNT(*) FROM team_member WHERE teamId = ?1
           AND id IN (SELECT json_extract(value, '$.id') FROM json_each(?2))) = ?3
        AND (SELECT COUNT(*) FROM team_member WHERE teamId = ?1 AND status IN ('invited', 'joined')) <= ?4`,
-      [team.id, list, invitees.length, MAX_MEMBERS_PER_TEAM],
+      [team.id, list, invitees.length, limit],
     ),
     // An address that turned an earlier invitation down is invited afresh, as Invite People does.
     db.prepare(BUMP),
@@ -441,6 +492,7 @@ export async function importPeople(
   // Takes the import's emails from the person's day (teams/invite-day.ts): false refuses it before anything is saved.
   takeEmails: (count: number) => Promise<boolean>,
   now = Date.now(),
+  limits: ImportLimits = { of: withoutPro, ofNew: withoutPro },
 ): Promise<Result<ImportReport | (ImportDone & { invitations: ImportedInvitation[] })>> {
   const standing = await organisationStanding(db, organisationId, actor.id);
   if (!standing?.role) return fail(404, 'not_found');
@@ -449,7 +501,13 @@ export async function importPeople(
   if (!read.ok) return read;
   const rows = read.value;
   if (rows.length === 0) return fail(400, 'rows_invalid');
-  const context = await readContext(db, organisationId, rows);
+  const context = await withLimits(
+    await readContext(db, organisationId, rows),
+    organisationId,
+    rows,
+    limits,
+  );
+  if (!context) return memberLimitRefusal('unknown');
   const report = planImport(rows, context, options);
   if (options.check) return ok(report);
   if (options.sendEmails) {
@@ -475,6 +533,9 @@ export async function importPeople(
     group.rows.push(r);
   }
 
+  const limitOfTeam = new Map(context.teams.map((t) => [teamKey(t.name), t.limit]));
+  const limitFor = (key: string) =>
+    (limitOfTeam.has(key) ? limitOfTeam.get(key) : context.newTeamLimit) ?? MEMBERS_WITHOUT_PRO;
   const organisation = { id: organisationId, name: standing.name };
   const teams: ImportedTeam[] = [];
   const failedTeams: string[] = [];
@@ -491,7 +552,16 @@ export async function importPeople(
     }
     try {
       await db.batch(
-        teamStatements(db, actor, organisation, group, invitees, options.sendEmails, now),
+        teamStatements(
+          db,
+          actor,
+          organisation,
+          group,
+          invitees,
+          limitFor(key),
+          options.sendEmails,
+          now,
+        ),
       );
     } catch (err) {
       console.error('[organisations] import: a team failed', err);

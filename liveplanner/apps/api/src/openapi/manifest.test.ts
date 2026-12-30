@@ -70,7 +70,10 @@ function handledMethodsBySegment(): Map<string, Set<string>> {
     }
   };
   const out = new Map<string, Set<string>>();
-  for (const m of index.matchAll(/case '([^']+)':\s*\n\s*return await (\w+)\(/g)) {
+  // The share segment's handler runs inside its door, which limits wrong codes and reads no verb of its own.
+  for (const m of index.matchAll(
+    /case '([^']+)':\s*\n(?:\s*\/\/[^\n]*\n)*\s*return await (?:shareCodeDoor\([\s\S]{0,300}?\(\) => )?(\w+)\(/g,
+  )) {
     const file = handlerFile.get(m[2]!);
     const source = file ? read(file) : null;
     if (!source) continue;

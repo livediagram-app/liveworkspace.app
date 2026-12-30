@@ -26,7 +26,7 @@ function checkoutFields(
   const metadata = { owner: start.owner, by: start.by, unit_amount: start.unitAmount };
   return {
     mode: 'subscription',
-    line_items: [{ price: config.prices[start.tier], quantity: start.seats }],
+    line_items: [{ price: config.price, quantity: start.seats }],
     currency: start.currency.toLowerCase(),
     // Stripe is the merchant of record: it works out and files the tax, which every price includes.
     managed_payments: { enabled: true },
@@ -40,7 +40,7 @@ function checkoutFields(
     metadata,
     subscription_data: {
       metadata,
-      description: start.tier === 'team' ? `Pro (for Teams): ${start.ownerName}` : undefined,
+      description: `Pro: ${start.spaceName}`,
     },
   };
 }
@@ -109,7 +109,7 @@ export function stripeProvider(
 }
 
 /**
- * Sets a team's Stripe subscription to `seats` (subscription.md "Stripe": seats follow its joined members), charged
+ * Sets a space's Stripe subscription to `seats` (subscription.md "Stripe": seats follow its joined members), charged
  * for the rest of the month on the next invoice, and answers whether Stripe took it. The row is written from what
  * Stripe then holds.
  */

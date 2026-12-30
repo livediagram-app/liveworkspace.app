@@ -44,7 +44,7 @@ export function usePhotoReviewTour(select: (id: number | null) => void): {
   return { tour, freeze };
 }
 
-// Show Me and Help, in a card on the photo's top-left corner (the zoom has the other). A press on it is not a drag
+// Show Me and Help, in a card on the photo's top-left corner (the zoom has the other), or just above it on a phone. A press on it is not a drag
 // that draws a box.
 export function PhotoReviewShowMe({
   tour,
@@ -55,7 +55,7 @@ export function PhotoReviewShowMe({
 }) {
   return (
     <div
-      className="pointer-events-auto absolute left-2 top-2 flex items-center gap-0.5 rounded-lg bg-white/95 p-0.5 shadow-lg dark:bg-slate-900/95"
+      className="pointer-events-auto absolute left-2 top-2 flex max-sm:bottom-full max-sm:left-0 max-sm:top-auto max-sm:mb-2 items-center gap-0.5 rounded-lg bg-white/95 p-0.5 shadow-lg dark:bg-slate-900/95"
       onPointerDown={(e) => e.stopPropagation()}
     >
       <ShowMeButton

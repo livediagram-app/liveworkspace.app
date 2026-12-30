@@ -249,7 +249,7 @@ export {
 
 // Response body for GET /api/capabilities.
 export type CapabilitiesResponse = {
-  // Whether the sticky-note photo reader has a model (docs/specs/021-event-storming/note-reader.md).
+  // Whether built-in AI is there for the sticky-note photo reader (docs/specs/021-event-storming/note-reader.md).
   aiEnabled: boolean;
   // For the CLI (docs/specs/015-api/blueprints/cli.md "Capabilities"), each optional so an older worker parses:
   // where the api answers, whether sign-in exists, the OAuth server, the stored document format, and the

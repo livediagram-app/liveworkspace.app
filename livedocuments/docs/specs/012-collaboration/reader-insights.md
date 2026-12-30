@@ -160,12 +160,12 @@ icon is drawn.
 
 With Pro off nothing here is Pro's: every document records, keeps its opens 180 days and reads every range. With Pro
 on, every plan records and reads the last 7 days, and the longer history is the subscription's `readerInsights`, a yes
-or no: Free has none, Pro and Pro for Teams have it.
+or no: Free has none, Pro has it.
 
 | Plan                  | Ranges                    | An open recorded now is kept |
 | --------------------- | ------------------------- | ---------------------------- |
 | Free                  | 7 Days                    | 7 days                       |
-| Pro, Pro for Teams    | 7 Days, 30 Days, All Time | 180 days                     |
+| Pro                   | 7 Days, 30 Days, All Time | 180 days                     |
 | Pro off (self-hosted) | 7 Days, 30 Days, All Time | 180 days                     |
 
 - **The owner's plan decides**, for the owner and every Editor alike (the team's plan for a team's document): what a

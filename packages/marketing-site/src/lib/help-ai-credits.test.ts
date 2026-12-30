@@ -5,7 +5,7 @@ import { AI_CREDITS_FREE, AI_CREDITS_PRO, dailyAiLimitWording } from './ai-credi
 
 // The one help centre states built-in AI limits in monthly AI credits (Work Tracker 1954). A daily figure may
 // appear only as an abuse ceiling, or as what a server with subscriptions off keeps, and says so in the same line;
-// and every "N on Free, M on Pro" it writes next to AI credits is what the tiers say.
+// and every "N on Free, M a member on Pro" it writes next to AI credits is what the tiers say.
 const HELP_APP = join(__dirname, '../../../../liveworkspace/apps/help/app');
 
 function articles(dir: string): string[] {
@@ -44,7 +44,9 @@ describe('help articles on built-in AI limits', () => {
       .filter((l) => /AI credits?/i.test(l.text))
       .flatMap((l) =>
         [
-          ...l.text.matchAll(/(\d[\d,]*) (?:a month )?on Free, (\d[\d,]*) (?:a month )?on Pro/g),
+          ...l.text.matchAll(
+            /(\d[\d,]*) (?:a month )?on Free, (\d[\d,]*) a member (?:a month )?on Pro/g,
+          ),
         ].map((m) => ({ where: l.where, free: m[1], pro: m[2] })),
       );
     expect(stated.length).toBeGreaterThan(10);

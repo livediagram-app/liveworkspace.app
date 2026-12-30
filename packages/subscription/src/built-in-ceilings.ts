@@ -6,12 +6,13 @@
 import { TIER_LIMITS } from './tiers';
 
 /** With Pro on, the most of one built-in AI operation one person may run in a UTC day, when credits pay for it: a
- *  whole Pro month of AI credits (500), so nobody meets it before their month is spent. */
-export const BUILT_IN_CEILING_PER_PERSON_PER_DAY = TIER_LIMITS.pro.aiCreditsPerMonth;
+ *  whole month of credits for a space of five, so nobody meets it in normal use. It bounds a fault, not a plan, so it
+ *  doesn't follow a space's seats. */
+export const BUILT_IN_CEILING_PER_PERSON_PER_DAY = 5 * TIER_LIMITS.pro.aiCreditsPerMonth;
 
 /** With Pro on, the most built-in AI calls one item (a knowledgebase, a plan, a space) may take in a UTC day, when
- *  credits pay for them: five Pro months, room for a busy team on pooled credits. */
-export const BUILT_IN_CEILING_PER_ITEM_PER_DAY = 5 * TIER_LIMITS.pro.aiCreditsPerMonth;
+ *  credits pay for them: a month for a space of ten. */
+export const BUILT_IN_CEILING_PER_ITEM_PER_DAY = 10 * TIER_LIMITS.pro.aiCreditsPerMonth;
 
 /** The words a ceiling says: no figure, so nobody with credits left is told of "today's 10". `way`: the step on,
  *  after "Try again tomorrow, or ". */

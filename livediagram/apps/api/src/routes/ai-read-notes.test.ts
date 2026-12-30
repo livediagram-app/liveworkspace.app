@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { CROP_MAX_BYTES, READ_MAX_CROPS_PER_REQUEST, type NoteText } from '@livediagram/api-schema';
-import type { KeyAnswer } from '@liveworkspace/ai';
+import { BUILT_IN_VISION_MODEL, type KeyAnswer } from '@liveworkspace/ai';
 import { answerEvents, errorResponse, fakeFetch, streamResponse } from '@liveworkspace/ai/testing';
 import { handleAiReadNotes } from './ai-read-notes';
 import type { RouteContext } from './context';
@@ -21,24 +21,24 @@ vi.mock('@liveworkspace/auth-client/ai-key', async (importOriginal) => ({
 
 const TINY_JPEG = 'data:image/jpeg;base64,AAAA';
 
-function providerSays(body: unknown, status = 200) {
-  return vi.fn(
-    async () =>
-      new Response(JSON.stringify({ choices: [{ message: { content: JSON.stringify(body) } }] }), {
-        status,
-        headers: { 'Content-Type': 'application/json' },
-      }),
-  ) as typeof fetch;
-}
+// Built-in AI, standing in: what it answers, and what it was asked.
+let run: ReturnType<typeof vi.fn<(model: string, input: object) => Promise<unknown>>>;
+const says = (text: string) => vi.fn(async () => ({ response: text })) as typeof run;
+const builtInSays = (body: unknown) => says(JSON.stringify(body));
+const AI = { run: (model: string, input: object) => run(model, input) } as unknown as Env['AI'];
 
 const originalFetch = globalThis.fetch;
 beforeEach(() => {
-  globalThis.fetch = providerSays({ texts: [] });
+  run = builtInSays({ texts: [] });
+  // Only a key's provider is reached over the network: a built-in read never is.
+  globalThis.fetch = vi.fn(async () => {
+    throw new Error('no network');
+  });
   keyFor.mockReset();
   keyFor.mockResolvedValue(null);
+  vi.spyOn(console, 'info').mockImplementation(() => {});
 });
 afterEach(() => {
-  vi.useRealTimers();
   globalThis.fetch = originalFetch;
   vi.restoreAllMocks();
 });
@@ -68,7 +68,7 @@ function makeCtx(
   });
   return {
     request,
-    env: { GOOGLE_AI_STUDIO_API_KEY: 'test-key', ...opts.env } as Env,
+    env: { AI, ...opts.env } as Env,
     url: new URL(request.url),
     segments: ['api', 'ai', 'read-notes'],
     accountUserId: opts.accountUserId ?? null,
@@ -81,8 +81,8 @@ function makeCtx(
 const answer = async (res: Response) => await res.json<{ texts: NoteText[] }>();
 
 describe('the shared gate still guards this route', () => {
-  it('503 without a key — the default when unset', async () => {
-    const res = await handleAiReadNotes(makeCtx({ env: { GOOGLE_AI_STUDIO_API_KEY: undefined } }));
+  it('503 without the AI binding', async () => {
+    const res = await handleAiReadNotes(makeCtx({ env: { AI: undefined } }));
     expect(res.status).toBe(503);
     expect(await res.json()).toEqual({ error: 'ai_not_configured' });
   });
@@ -99,7 +99,7 @@ describe('the shared gate still guards this route', () => {
     expect(res.status).toBe(403);
   });
 
-  it('401 on the guest path when the deployment is Clerk-only', async () => {
+  it('401 on the guest path when the deployment is sign-in-only', async () => {
     const res = await handleAiReadNotes(makeCtx({ env: { AI_REQUIRE_SIGN_IN: 'true' } }));
     expect(res.status).toBe(401);
   });
@@ -121,8 +121,8 @@ describe('the shared gate still guards this route', () => {
     expect(res.status).toBe(429);
   });
 
-  it('reaches the provider when the rate limiter admits the caller', async () => {
-    globalThis.fetch = providerSays({ texts: [] });
+  it('reaches the model when the rate limiter admits the caller', async () => {
+    run = builtInSays({ texts: [] });
     const res = await handleAiReadNotes(
       makeCtx({
         env: { AI_RATE_LIMITER: { limit: async () => ({ success: true }) } },
@@ -131,14 +131,14 @@ describe('the shared gate still guards this route', () => {
     expect(res.status).toBe(200);
   });
 
-  it('answers 429 ai_quota once the deployment has spent its daily cap, without calling the provider', async () => {
+  it('answers 429 ai_quota once the deployment has spent its daily cap, without calling the model', async () => {
     const env = { PERSON_STORE: testPersonStores(), AI_DAILY_CAP: '1' };
     expect((await handleAiReadNotes(makeCtx({ env }))).status).toBe(200);
-    globalThis.fetch = providerSays({ texts: [] });
+    run = builtInSays({ texts: [] });
     const res = await handleAiReadNotes(makeCtx({ env, owner: 'someone-else' }));
     expect(res.status).toBe(429);
     expect(await res.json()).toEqual({ error: 'ai_quota' });
-    expect(globalThis.fetch).not.toHaveBeenCalled();
+    expect(run).not.toHaveBeenCalled();
   });
 
   it('never counts a caller the rate limiter refused against the daily cap', async () => {
@@ -148,9 +148,15 @@ describe('the shared gate still guards this route', () => {
     expect((await handleAiReadNotes(makeCtx({ env }))).status).toBe(200);
   });
 
-  it('never calls the provider when the gate refuses', async () => {
-    await handleAiReadNotes(makeCtx({ env: { GOOGLE_AI_STUDIO_API_KEY: undefined } }));
-    expect(globalThis.fetch).not.toHaveBeenCalled();
+  it('never calls the model when the gate refuses', async () => {
+    await handleAiReadNotes(makeCtx({ owner: null }));
+    expect(run).not.toHaveBeenCalled();
+  });
+
+  it('never counts a body with no good crops against the daily cap', async () => {
+    const env = { PERSON_STORE: testPersonStores(), AI_DAILY_CAP: '1' };
+    expect((await handleAiReadNotes(makeCtx({ env, body: { crops: [] } }))).status).toBe(400);
+    expect((await handleAiReadNotes(makeCtx({ env }))).status).toBe(200);
   });
 });
 
@@ -205,9 +211,9 @@ describe('what counts as a crop', () => {
   });
 });
 
-describe('when the provider answers', () => {
+describe('when built-in AI answers', () => {
   it('returns the words it read', async () => {
-    globalThis.fetch = providerSays({
+    run = builtInSays({
       texts: [{ id: 1, text: 'Order placed', legible: true }],
     });
     const res = await handleAiReadNotes(makeCtx());
@@ -215,8 +221,8 @@ describe('when the provider answers', () => {
     expect(await answer(res)).toEqual({ texts: [{ id: 1, text: 'Order placed', legible: true }] });
   });
 
-  it('gives every crop an answer, even one the provider skipped', async () => {
-    globalThis.fetch = providerSays({ texts: [{ id: 2, text: 'Read', legible: true }] });
+  it('gives every crop an answer, even one the model skipped', async () => {
+    run = builtInSays({ texts: [{ id: 2, text: 'Read', legible: true }] });
     const res = await handleAiReadNotes(
       makeCtx({
         body: {
@@ -235,7 +241,7 @@ describe('when the provider answers', () => {
   });
 
   it('drops an id nobody asked about', async () => {
-    globalThis.fetch = providerSays({
+    run = builtInSays({
       texts: [
         { id: 1, text: 'Mine', legible: true },
         { id: 99, text: 'Invented', legible: true },
@@ -246,7 +252,7 @@ describe('when the provider answers', () => {
   });
 
   it('does not believe "legible" when nothing came with it', async () => {
-    globalThis.fetch = providerSays({ texts: [{ id: 1, text: '   ', legible: true }] });
+    run = builtInSays({ texts: [{ id: 1, text: '   ', legible: true }] });
     expect((await answer(await handleAiReadNotes(makeCtx()))).texts[0]).toEqual({
       id: 1,
       text: '',
@@ -255,216 +261,95 @@ describe('when the provider answers', () => {
   });
 
   it('caps a text that ran away', async () => {
-    globalThis.fetch = providerSays({ texts: [{ id: 1, text: 'x'.repeat(5000), legible: true }] });
+    run = builtInSays({ texts: [{ id: 1, text: 'x'.repeat(5000), legible: true }] });
     expect((await answer(await handleAiReadNotes(makeCtx()))).texts[0]!.text.length).toBe(200);
   });
 
-  it('502 on a provider failure, a throw, or unparseable content', async () => {
-    // The provider call retries once after a pause; fake timers skip the wait.
-    vi.useFakeTimers();
-    const settled = async (pending: Promise<Response>) => {
-      await vi.runAllTimersAsync();
-      return pending;
-    };
-    globalThis.fetch = vi.fn(async () => new Response('no', { status: 500 }));
-    expect((await settled(handleAiReadNotes(makeCtx()))).status).toBe(502);
+  it('asks once more when a read fails or cannot be read, then answers 502', async () => {
+    vi.spyOn(console, 'error').mockImplementation(() => {});
+    const good = { response: JSON.stringify({ texts: [{ id: 1, text: 'Paid', legible: true }] }) };
+    run = says('not json').mockResolvedValueOnce({ response: 'nope' }).mockResolvedValueOnce(good);
+    expect((await answer(await handleAiReadNotes(makeCtx()))).texts[0]!.text).toBe('Paid');
+    run = says('').mockRejectedValueOnce(new Error('busy')).mockResolvedValueOnce(good);
+    expect((await handleAiReadNotes(makeCtx())).status).toBe(200);
 
-    globalThis.fetch = vi.fn(async () => {
-      throw new Error('network');
-    });
-    expect((await settled(handleAiReadNotes(makeCtx()))).status).toBe(502);
+    for (const failing of [
+      says('not json'),
+      vi.fn(async () => Promise.reject(new Error('busy'))),
+    ]) {
+      run = failing;
+      const res = await handleAiReadNotes(makeCtx());
+      expect(res.status).toBe(502);
+      expect(await res.json()).toEqual({ error: 'ai_error' });
+      expect(run).toHaveBeenCalledTimes(2);
+    }
+  });
 
-    globalThis.fetch = vi.fn(
-      async () =>
-        new Response(JSON.stringify({ choices: [{ message: { content: 'not json' } }] }), {
-          status: 200,
-        }),
-    );
-    expect((await handleAiReadNotes(makeCtx())).status).toBe(502);
+  it('spends one of the day’s requests however often it asks', async () => {
+    vi.spyOn(console, 'error').mockImplementation(() => {});
+    const env = { PERSON_STORE: testPersonStores(), AI_DAILY_CAP: '2' };
+    run = says('not json');
+    expect((await handleAiReadNotes(makeCtx({ env }))).status).toBe(502);
+    run = builtInSays({ texts: [] });
+    expect((await handleAiReadNotes(makeCtx({ env }))).status).toBe(200);
+    expect((await handleAiReadNotes(makeCtx({ env }))).status).toBe(429);
   });
 
   it('recovers JSON that arrived fenced or wrapped in words', async () => {
     const valid = { texts: [{ id: 1, text: 'Order placed', legible: true }] };
-    const says = (content: string) =>
-      vi.fn(
-        async () =>
-          new Response(JSON.stringify({ choices: [{ message: { content } }] }), {
-            status: 200,
-            headers: { 'Content-Type': 'application/json' },
-          }),
-      ) as typeof fetch;
-
-    globalThis.fetch = says(`Here you go:\n\`\`\`json\n${JSON.stringify(valid)}\n\`\`\``);
-    expect((await answer(await handleAiReadNotes(makeCtx()))).texts[0]).toEqual({
-      id: 1,
-      text: 'Order placed',
-      legible: true,
-    });
-  });
-});
-
-describe('the answer shape the provider is held to', () => {
-  const sentBody = async (env: Partial<Env>) => {
-    globalThis.fetch = providerSays({ texts: [{ id: 1, text: 'Order placed', legible: true }] });
-    await handleAiReadNotes(makeCtx({ env }));
-    return JSON.parse(
-      (vi.mocked(globalThis.fetch).mock.calls[0]![1] as RequestInit).body as string,
-    ) as {
-      response_format: { type: string; json_schema?: { strict?: boolean; schema?: unknown } };
-    };
-  };
-
-  it('asks Google for a strict schema of the answer', async () => {
-    const sent = await sentBody({ GOOGLE_AI_STUDIO_API_KEY: 'k' });
-    expect(sent.response_format.type).toBe('json_schema');
-    expect(sent.response_format.json_schema?.strict).toBe(true);
-    expect(JSON.stringify(sent.response_format.json_schema?.schema)).toContain('legible');
-  });
-
-  it('keeps JSON mode for a generic endpoint, whose support is unknown', async () => {
-    const sent = await sentBody({
-      GOOGLE_AI_STUDIO_API_KEY: undefined,
-      AI_API_KEY: 'k',
-      AI_BASE_URL: 'http://localhost:8080/v1',
-      AI_VISION_MODEL: 'local',
-    });
-    expect(sent.response_format).toEqual({ type: 'json_object' });
+    const fenced = `\`\`\`json\n${JSON.stringify(valid)}\n\`\`\``;
+    for (const text of [fenced, `Here you go:\n${fenced}`]) {
+      run = says(text);
+      expect((await answer(await handleAiReadNotes(makeCtx()))).texts).toEqual(valid.texts);
+    }
   });
 });
 
 describe('what leaves this worker', () => {
-  it('sends the crops labelled by id, and writes none of them down', async () => {
-    const log = vi.spyOn(console, 'info').mockImplementation(() => {});
-    globalThis.fetch = providerSays({ texts: [{ id: 7, text: 'Order placed', legible: true }] });
+  it('asks the platform’s picture model, the crops labelled by id and the answer’s shape said', async () => {
+    run = builtInSays({ texts: [{ id: 7, text: 'Order placed', legible: true }] });
     await handleAiReadNotes(makeCtx({ body: { crops: [{ id: 7, image: TINY_JPEG }] } }));
-    const sent: unknown = JSON.parse(
-      (vi.mocked(globalThis.fetch).mock.calls[0]![1] as RequestInit).body as string,
-    );
-    expect(JSON.stringify(sent)).toContain('Crop 7:');
-    expect(JSON.stringify(sent)).toContain(TINY_JPEG);
-    expect(sent).not.toHaveProperty('stream');
-    for (const call of log.mock.calls) {
-      expect(String(call[0])).not.toContain('base64');
-      expect(String(call[0])).not.toContain('Order placed');
-    }
-  });
-
-  it('asks the vision model when one is named', async () => {
-    globalThis.fetch = providerSays({ texts: [] });
-    await handleAiReadNotes(makeCtx({ env: { AI_VISION_MODEL: 'flash-vision' } }));
-    const sent: unknown = JSON.parse(
-      (vi.mocked(globalThis.fetch).mock.calls[0]![1] as RequestInit).body as string,
-    );
-    expect(sent).toHaveProperty('model', 'flash-vision');
-  });
-
-  it('goes wherever the KEY says — a Google key reaches Google', async () => {
-    globalThis.fetch = providerSays({ texts: [] });
-    await handleAiReadNotes(makeCtx({ env: { GOOGLE_AI_STUDIO_API_KEY: 'g' } }));
-    expect(vi.mocked(globalThis.fetch).mock.calls[0]![0]).toBe(
-      'https://generativelanguage.googleapis.com/v1beta/openai/chat/completions',
-    );
-  });
-
-  it('reads with Google on its reader default when no model is named', async () => {
-    globalThis.fetch = providerSays({ texts: [] });
-    const res = await handleAiReadNotes(makeCtx({ env: { GOOGLE_AI_STUDIO_API_KEY: 'g' } }));
-    expect(res.status).toBe(200);
-    const [url, init] = vi.mocked(globalThis.fetch).mock.calls[0]!;
-    expect(url).toBe('https://generativelanguage.googleapis.com/v1beta/openai/chat/completions');
-    expect(new Headers((init as RequestInit).headers).get('Authorization')).toBe('Bearer g');
-    expect(JSON.parse((init as RequestInit).body as string)).toHaveProperty(
-      'model',
-      'gemini-2.5-flash-lite',
-    );
-  });
-});
-
-describe('what the author is told when the provider says no', () => {
-  it('tells quota exhaustion apart from a passing spike', async () => {
-    // A key that has run out for the day is not "try again in a moment": it is
-    // "try again tomorrow, or pay". Reporting both as one error sends the
-    // author back to retry a thing that cannot work.
-    globalThis.fetch = vi.fn(
-      async () =>
-        new Response(JSON.stringify({ error: { code: 429, message: 'exceeded your quota' } }), {
-          status: 429,
-        }),
-    );
-    const res = await handleAiReadNotes(makeCtx());
-    expect(res.status).toBe(429);
-    expect(await res.json()).toEqual({ error: 'ai_quota' });
-  });
-});
-
-// A reasoning model spends part of its token budget THINKING, and when the
-// budget runs out the provider returns a half-written answer with
-// `finish_reason: "length"`. That reads exactly like a malformed answer, so
-// without naming it the log sends whoever is on call hunting a parser bug
-// instead of raising a limit. Measured: gemini-3.6-flash truncates at
-// max_tokens=300 for six crops and answers cleanly at 2000.
-describe('a truncated answer says so', () => {
-  it('names the cut-off rather than blaming the parser', async () => {
-    const warnings: string[] = [];
-    const spy = vi.spyOn(console, 'error').mockImplementation((...args: unknown[]) => {
-      warnings.push(args.map(String).join(' '));
-    });
-    globalThis.fetch = vi.fn(
-      async () =>
-        new Response(
-          JSON.stringify({
-            choices: [{ finish_reason: 'length', message: { content: '{"texts":[{"id":' } }],
-          }),
-          { status: 200 },
-        ),
-    );
-
-    expect((await handleAiReadNotes(makeCtx())).status).toBe(502);
-    expect(warnings.join(' ')).toMatch(/finish_reason=length|truncated/i);
-    spy.mockRestore();
+    const [model, input] = run.mock.calls[0]!;
+    expect(model).toBe(BUILT_IN_VISION_MODEL);
+    const { messages } = input as { messages: { content: unknown }[] };
+    expect(messages[0]!.content).toContain('VERBATIM');
+    expect(messages[0]!.content).toContain('"legible"');
+    expect(messages[1]!.content).toEqual([
+      { type: 'text', text: 'Read these 1 sticky notes.' },
+      { type: 'text', text: 'Crop 7:' },
+      { type: 'image_url', image_url: { url: TINY_JPEG } },
+    ]);
   });
 });
 
 // What the reader transcribed is the author's handwriting: the log carries
-// codes and lengths, never the model's reply or the provider's body.
+// codes and lengths, never the crops, the model's reply or its error.
 describe('the log never carries content', () => {
   const SECRET = 'Dear Margaret the rent is overdue';
-  const logged = () => {
+
+  it('whether a read works, cannot be read or fails', async () => {
     const lines: string[] = [];
-    vi.spyOn(console, 'error').mockImplementation((...a: unknown[]) => {
-      lines.push(a.map(String).join(' '));
-    });
-    return lines;
-  };
-
-  it('an unparseable reply is logged by length only', async () => {
-    const lines = logged();
-    globalThis.fetch = vi.fn(
-      async () =>
-        new Response(
-          JSON.stringify({ choices: [{ message: { content: `not json ${SECRET}` } }] }),
-          {
-            status: 200,
-          },
-        ),
+    const keep = (...a: unknown[]) => void lines.push(a.map(String).join(' '));
+    vi.spyOn(console, 'info').mockImplementation(keep);
+    vi.spyOn(console, 'error').mockImplementation(keep);
+    run = builtInSays({ texts: [{ id: 1, text: SECRET, legible: true }] });
+    await handleAiReadNotes(makeCtx());
+    run = says(`not json ${SECRET}`);
+    await handleAiReadNotes(makeCtx());
+    run = vi.fn(async () => Promise.reject(new Error(SECRET))) as typeof run;
+    await handleAiReadNotes(makeCtx());
+    const out = lines.join('\n');
+    expect(out).toContain('ok provider=built-in crops=1 legible=1');
+    expect(out).toContain(
+      `unparseable content: provider=built-in crops=1 length=${SECRET.length + 9}`,
     );
-    expect((await handleAiReadNotes(makeCtx())).status).toBe(502);
-    const out = lines.join('\n');
-    expect(out).toContain('unparseable content: length=');
+    expect(out).toContain('call failed: provider=built-in');
     expect(out).not.toContain(SECRET);
-  });
-
-  it('a provider error body is logged by length only', async () => {
-    const lines = logged();
-    globalThis.fetch = vi.fn(async () => new Response(`bad request: ${SECRET}`, { status: 400 }));
-    expect((await handleAiReadNotes(makeCtx())).status).toBe(502);
-    const out = lines.join('\n');
-    expect(out).toMatch(/provider responded 400 .*body_length=\d+/);
-    expect(out).not.toContain(SECRET);
+    expect(out).not.toContain('base64');
   });
 });
 
-describe('on the person’s own key', () => {
+describe('on an own key', () => {
   const KEY = 'sk-ant-api03-planted-secret-key-3d3d';
   const MINE: KeyAnswer = {
     status: 'key',
@@ -479,16 +364,18 @@ describe('on the person’s own key', () => {
     globalThis.fetch = faked.fetch;
     return faked.sent;
   };
-  const signedIn = (env: Partial<Env> = {}) =>
-    makeCtx({ accountUserId: 'user_a', env: { GOOGLE_AI_STUDIO_API_KEY: undefined, ...env } });
+  const signedIn = (env: Partial<Env> = {}, body?: unknown) =>
+    makeCtx({ accountUserId: 'user_a', env, body });
 
-  it('reads the crops on the key’s provider, where the deployment has no model, spending no daily cap', async () => {
+  it('reads the crops on the key’s provider, even with no built-in AI, spending no daily cap or credits', async () => {
     const reply = { texts: [{ id: 1, text: 'Order placed', legible: true }] };
     const sent = onKey(() => streamResponse(answerEvents([JSON.stringify(reply)])));
     const spend = vi.fn();
     const res = await handleAiReadNotes(
       signedIn({
-        AI_DAILY_CAP: '0',
+        AI: undefined,
+        PRO_ENABLED: 'true',
+        AI_DAILY_CAP: '1',
         PERSON_STORE: { idFromName: spend } as unknown as Env['PERSON_STORE'],
       }),
     );
@@ -502,14 +389,50 @@ describe('on the person’s own key', () => {
     expect(spend).not.toHaveBeenCalled();
   });
 
-  it('says a key the provider refuses, never reading on the deployment’s model instead', async () => {
+  it('says a key the provider refuses, never reading on built-in AI instead', async () => {
     onKey(() => errorResponse(401, 'authentication_error'));
-    const res = await handleAiReadNotes(signedIn({ GOOGLE_AI_STUDIO_API_KEY: 'deployment-key' }));
+    const res = await handleAiReadNotes(signedIn());
     expect(res.status).toBe(422);
     const body = await res.json<Record<string, unknown>>();
     expect(body['error']).toBe('ai_key_failed');
     expect(body['aiKey']).toEqual({ source: 'account', provider: 'anthropic', kind: 'bad-key' });
     expect(JSON.stringify(body)).not.toContain(KEY);
+    expect(run).not.toHaveBeenCalled();
+  });
+
+  it('says a model that cannot read pictures, never reading on built-in AI instead', async () => {
+    keyFor.mockResolvedValue({ ...MINE, source: 'team', provider: 'openai', model: 'gpt-text' });
+    globalThis.fetch = fakeFetch(() =>
+      Response.json(
+        {
+          error: {
+            type: 'invalid_request_error',
+            message: 'This model does not support image inputs.',
+          },
+        },
+        { status: 400 },
+      ),
+    ).fetch;
+    const res = await handleAiReadNotes(signedIn());
+    expect(res.status).toBe(422);
+    expect(await res.json()).toEqual({
+      error: 'ai_key_failed',
+      message: 'The chosen model cannot read pictures. Choose another in Settings.',
+      aiKey: { source: 'team', provider: 'openai', kind: 'no-pictures' },
+    });
+    expect(run).not.toHaveBeenCalled();
+  });
+
+  it('asks accounts for the diagram’s team, and reads on built-in AI when no key applies', async () => {
+    keyFor.mockResolvedValue({ status: 'none' });
+    const crops = [{ id: 1, image: TINY_JPEG }];
+    const res = await handleAiReadNotes(signedIn({}, { crops, teamId: 'team_1' }));
+    expect(res.status).toBe(200);
+    expect(keyFor).toHaveBeenCalledWith(null, expect.anything(), 'team_1');
+    expect(run).toHaveBeenCalledTimes(1);
+    // Anything but a name is no team.
+    await handleAiReadNotes(signedIn({}, { crops, teamId: 7 }));
+    expect(keyFor).toHaveBeenLastCalledWith(null, expect.anything(), null);
   });
 
   it('answers a passing failure, or a reply it cannot read, as the reader’s own error', async () => {
@@ -538,12 +461,14 @@ describe('on the person’s own key', () => {
     const off = await handleAiReadNotes(signedIn());
     expect(off.status).toBe(403);
     expect((await off.json<Record<string, unknown>>())['error']).toBe('ai_off');
+    expect(run).not.toHaveBeenCalled();
     expect(globalThis.fetch).not.toHaveBeenCalled();
   });
 
-  it('never asks for a key for a guest, or for anything but a read', async () => {
+  it('never asks for a key for a guest, or for a request the gate or the crops’ checks refuse', async () => {
     await handleAiReadNotes(makeCtx());
     await handleAiReadNotes(makeCtx({ accountUserId: 'user_a', method: 'GET' }));
+    await handleAiReadNotes(signedIn({}, { crops: [] }));
     expect(keyFor).not.toHaveBeenCalled();
   });
 });

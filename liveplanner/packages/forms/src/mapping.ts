@@ -28,6 +28,9 @@ export const MAPPABLE_KINDS: Readonly<Record<QuestionType, readonly CustomFieldK
   single: ['choice', 'text', 'risk', 'labels'],
   multi: ['multichoice', 'longtext', 'labels', 'checklist'],
   rating: ['rating', 'number', 'percent'],
+  // Never a Rating field: one starts at 1 and an empty one is no rating, so 0 would read as unanswered there.
+  nps: ['number', 'percent'],
+  agree: ['choice', 'text', 'labels'],
   checkbox: ['checkbox'],
   duration: ['duration', 'number'],
   colour: ['colour', 'text'],
@@ -58,6 +61,8 @@ export const NEW_FIELD_KIND: Readonly<Record<QuestionType, CustomFieldKind>> = {
   single: 'choice',
   multi: 'multichoice',
   rating: 'rating',
+  nps: 'number',
+  agree: 'choice',
   checkbox: 'checkbox',
   duration: 'duration',
   colour: 'colour',
@@ -70,11 +75,12 @@ export const NEW_FIELD_KIND: Readonly<Record<QuestionType, CustomFieldKind>> = {
 export function fieldTakes(q: FormQuestion, field: CustomFieldDef): boolean {
   if (!MAPPABLE_KINDS[q.type].includes(field.kind)) return false;
   if (field.kind === 'rating') return ratingScaleOf(field) >= (q.scale ?? RATING_SCALE_DEFAULT);
-  // A Percent holds a whole 0 to 100: a Rating fits on any scale (it is kept as its share), a Number only while its
+  // A Percent holds a whole 0 to 100: a Rating fits on any scale and an NPS too (kept as its share), a Number only while its
   // bounds keep it there (choosing a Percent field sets them; forms.md "Mapping").
   if (field.kind === 'percent')
     return (
       q.type === 'rating' ||
+      q.type === 'nps' ||
       (q.whole === true && q.min !== undefined && q.min >= 0 && q.max !== undefined && q.max <= 100)
     );
   // A Time Spent field is tracked, never typed (item-types.md "Time Spent").
@@ -144,7 +150,9 @@ export function newFieldFor(q: FormQuestion, id: string, label: string): CustomF
   if (q.other && (q.type === 'single' || q.type === 'multi'))
     return { id, label, kind: MAPPABLE_KINDS[q.type][1]! };
   const kind = NEW_FIELD_KIND[q.type];
-  const field: CustomFieldDef = { id, label, kind };
+  // An NPS's number and an Agree or Disagree's five are drawn on the card face (forms.md, Mapping).
+  const face = q.type === 'nps' || q.type === 'agree';
+  const field: CustomFieldDef = { id, label, kind, ...(face ? { onCard: true } : {}) };
   if (kind === 'choice' || kind === 'multichoice')
     return { ...field, options: [...(q.options ?? [])] };
   if (kind === 'rating' && (q.scale ?? RATING_SCALE_DEFAULT) !== RATING_SCALE_DEFAULT)

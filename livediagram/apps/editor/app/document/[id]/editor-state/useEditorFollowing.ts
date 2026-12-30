@@ -156,7 +156,7 @@ export function useEditorFollowing({
   useAssignRef(receiveFocusRef, focusInvite.receiveFocusHere);
 
   // Server capabilities. Fetched once at mount; `aiEnabled` decides whether the sticky-note photo
-  // import reads on the server or in the browser (docs/specs/021-event-storming/note-reader.md).
+  // import reads on built-in AI or in the browser (docs/specs/021-event-storming/note-reader.md).
   const capabilities = useCapabilities(sharePasswordGate === null);
   const { emailEnabled } = capabilities;
   // A workbench offers no photo reading: the person's agent sits beside it.

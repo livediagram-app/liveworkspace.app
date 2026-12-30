@@ -349,6 +349,44 @@ const SCENES: Readonly<Record<AddKind, (p: { tone: ToneClasses }) => ReactNode>>
       </span>
     </Question>
   ),
+  nps: ({ tone }) => (
+    <Question className="w-[82%]">
+      <span className="flex items-center gap-[2px]">
+        {[0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map((n) => (
+          <span
+            key={n}
+            className="relative h-[11px] min-w-0 flex-1 rounded-[2px] border border-slate-300 bg-white dark:border-slate-500 dark:bg-slate-900"
+          >
+            {n === 9 ? (
+              <span
+                className={`ats-t ats-in ats-pop absolute -inset-px rounded-[2px] ${tone.solid}`}
+                style={at('none', POP, 160)}
+              />
+            ) : null}
+          </span>
+        ))}
+      </span>
+    </Question>
+  ),
+  agree: ({ tone }) => (
+    <Question className="w-[82%]">
+      <span className="flex items-start justify-between">
+        {[0, 1, 2, 3, 4].map((i) => (
+          <span key={i} className="flex flex-col items-center gap-[3px]">
+            <span className="relative size-[10px] rounded-full border border-slate-300 bg-white dark:border-slate-500 dark:bg-slate-900">
+              {i === 3 ? (
+                <span
+                  className={`ats-t ats-in ats-pop absolute -inset-px rounded-full ${tone.solid}`}
+                  style={at('none', POP, 160)}
+                />
+              ) : null}
+            </span>
+            <span className="h-[2px] w-[13px] rounded-full bg-slate-200 dark:bg-slate-600" />
+          </span>
+        ))}
+      </span>
+    </Question>
+  ),
   number: ({ tone }) => (
     <Question className="w-[58%]">
       <Box tone={tone}>

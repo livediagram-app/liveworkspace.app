@@ -62,5 +62,5 @@ of that link sees, so it needs no gate beyond the link's own.
 
 The card, its picture and their caching and limits are the platform's
 ([Previews](../../../../liveworkspace/docs/specs/006-media/previews.md) "Cost"). Both doors answer only what the live image already
-answers for the same code, so they add no way to learn more from a guessed code. The api's `SHARE_RATE_LIMITER`
-counts only the share resolve itself.
+answers for the same code, so they add no way to learn more from a guessed code. A wrong code at
+either counts against the visitor's network at the index, as one tried anywhere else does.

@@ -56,7 +56,10 @@ export function AiCreditsNotice({
   const owner = useOwnerView(isOwnerScope(tier?.owner) ? tier.owner : null);
   const upgrade = useUpgrade();
   if (!tier || !credits?.usedUp) return null;
-  const action = owner.status === 'ready' ? owner.view.action : 'none';
+  const view = owner.status === 'ready' ? owner.view : null;
+  // An owner already on Pro has nowhere to move to: its own key is the way on.
+  const paid = view?.tier === 'pro';
+  const action = view && !paid ? view.action : 'none';
   const target = isOwnerScope(tier.owner)
     ? { owner: tier.owner, limit: 'aiCreditsPerMonth' as const }
     : undefined;
@@ -73,7 +76,7 @@ export function AiCreditsNotice({
   return (
     <div data-ai-credits-used="">
       <Callout tone="warning" role="status" {...(action_ ? { action: action_ } : {})}>
-        {creditsUsedSentence(mayAct, doing, TIER_LIMITS.pro.aiCreditsPerMonth)}
+        {creditsUsedSentence(mayAct, doing, paid ? null : TIER_LIMITS.pro.aiCreditsPerMonth)}
         {offer && addKey ? (
           <>
             {' '}

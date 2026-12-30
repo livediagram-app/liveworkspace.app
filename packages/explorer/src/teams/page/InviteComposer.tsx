@@ -20,8 +20,13 @@ type Refusal = { address: string; reason: string };
 
 export const InviteComposer = forwardRef<
   InviteComposerHandle,
-  { teamId: string; onInvited: () => void }
->(function InviteComposer({ teamId, onInvited }, ref) {
+  {
+    teamId: string;
+    onInvited: () => void;
+    /** Asked before the first is sent; false sends none, and what was typed stays. */
+    beforeAdding?: () => Promise<boolean>;
+  }
+>(function InviteComposer({ teamId, onInvited, beforeAdding }, ref) {
   const { host } = useTeams();
   const toast = useToast();
   const fieldId = useId();
@@ -49,6 +54,11 @@ export const InviteComposer = forwardRef<
     if (!host || !canSend || busy) return;
     setBusy(true);
     setRefused([]);
+    if (beforeAdding && !(await beforeAdding())) {
+      setBusy(false);
+      field.current?.focus();
+      return;
+    }
     const sent: string[] = [];
     const failed: Refusal[] = [];
     for (const address of all) {

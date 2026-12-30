@@ -5,7 +5,7 @@ import { lucideGlyph } from '@liveworkspace/ui';
 import type { ReactNode } from 'react';
 import {
   assistantsArt,
-  driveArt,
+  automationsArt,
   importExportArt,
   liveArt,
   offlineArt,
@@ -26,9 +26,19 @@ const PROMISES = [
   'Export your work any time',
 ] as const;
 
+// On this page a livehuddle Space is a huddle room, so "space" means one thing (Thomas, Work Tracker 2069).
+const PITCHES: Partial<Record<string, string>> = {
+  livehuddle: 'Meet up in shared huddle rooms',
+};
+
 type Feature = { title: string; body: string; art: () => ReactNode };
 
 const FEATURES: readonly Feature[] = [
+  {
+    title: 'MCP and CLI',
+    body: 'Connect Claude and your other AI tools with MCP, or script your work from the CLI.',
+    art: assistantsArt,
+  },
   {
     title: 'Work Together Live',
     body: 'Live cursors, comments and threads, with Editor, Participant and Viewer roles.',
@@ -50,15 +60,10 @@ const FEATURES: readonly Feature[] = [
     art: offlineArt,
   },
   {
-    title: 'Google Drive',
-    // Your own sync: a team's mirror is Pro for Teams' (Work Tracker 1973), so it is not named here.
-    body: 'Sync your own work to your Drive, and open files from it.',
-    art: driveArt,
-  },
-  {
-    title: 'AI Assistants and Scripts',
-    body: 'Connect Claude or any MCP assistant, or script your work from the CLI.',
-    art: assistantsArt,
+    title: 'Automation Rules',
+    // The rules are free without a count; what they do each month is a limit of its own, in the table above.
+    body: 'Make as many as you like, in every app. None are held back for Pro.',
+    art: automationsArt,
   },
 ];
 
@@ -113,8 +118,8 @@ export function PricingFreeFeatures() {
                 Every App, Unlimited Items
               </h3>
               <p className="mt-1.5 text-sm text-pretty text-slate-600 dark:text-slate-300">
-                Make as many diagrams, plans, documents, designs, spaces and knowledgebases as you
-                like. No plan counts them.
+                Make as many diagrams, plans, documents, designs, huddle rooms and knowledgebases as
+                you like. No plan counts them.
               </p>
               <ul className="mt-4 flex flex-col gap-2 text-sm text-slate-700 dark:text-slate-200">
                 {PROMISES.map((promise) => (
@@ -143,7 +148,7 @@ export function PricingFreeFeatures() {
                       {site.name}
                     </span>
                     <span className="block text-xs text-slate-500 dark:text-slate-400">
-                      {site.pitch}
+                      {PITCHES[site.name] ?? site.pitch}
                     </span>
                   </span>
                 </li>

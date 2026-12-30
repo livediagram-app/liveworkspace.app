@@ -1,7 +1,6 @@
 // The site's content state for its room (site-room.ts): the schema on first use, the write notes that arm the
 // outbox, the drains to the index and to shared tabs' holders, the daily upkeep, the Community post's checks and
 // the purge. Each takes the room it acts for.
-import { leaveRuleCount, settleRuleCount } from '@liveworkspace/automations/room';
 import {
   FLUSH_IDLE_MS,
   FLUSH_RETRY_MS,
@@ -165,8 +164,6 @@ export async function maintain(room: SiteRoom, now: number): Promise<void> {
   try {
     const gone = await deleteOldChangesets(env, now - CHANGESET_RETENTION_MS);
     if (gone > 0) console.info('[changeset] retention', { siteId, deleted: gone });
-    // With Pro on, its rules as its owner's count should hold them (019 "Meters": counts heal).
-    await settleRuleCount(room.tier, siteId, room.automations.store);
   } catch (error) {
     console.warn('[site-room] upkeep failed', { siteId, error: String(error) });
   }
@@ -242,8 +239,6 @@ export async function purge(room: SiteRoom, siteId?: string): Promise<void> {
   // A site going for good takes its Community post with it: the service hears it is gone.
   if (room.siteId !== null && room.storedSchema())
     await leaveCommunity(room.requireEnv(), room.siteId);
-  // Its rules leave its owner's total (019 "Meters": item counts). Nothing with Pro off.
-  if (room.siteId !== null && room.storedSchema()) await leaveRuleCount(room.tier, room.siteId);
   await room.ledger.settled();
   // What the site holds outside its own storage: its images' references at the media service.
   const env = room.roomEnv;

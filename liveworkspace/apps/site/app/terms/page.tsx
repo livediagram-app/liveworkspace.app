@@ -107,7 +107,8 @@ const SECTIONS: LegalSection[] = [
         <p>
           When you create a share link, anyone with it can open the document; an editor link lets
           them change it. You decide who gets a link, you can protect it with a password or an
-          expiry, and you can revoke it at any time. Treat share links like keys.
+          expiry, and you can revoke it at any time. Treat share links like keys. Anyone you add to
+          a space, My Work included, can open and change everything in it until they are removed.
         </p>
       </>
     ),
@@ -321,11 +322,12 @@ const SECTIONS: LegalSection[] = [
           body: (
             <ul>
               <li>
-                <strong>What you buy.</strong> Pro, for you, and Pro for Teams, for a team, are
-                monthly subscriptions at the prices on our <a href="/pricing">pricing page</a>,
-                which include tax. Pro for Teams is charged per member, for 3 members at least;
-                adding or removing members changes the next bill in proportion. There is no free
-                trial.
+                <strong>What you buy.</strong> Pro is a monthly subscription for one space, My Work
+                or any other, at the price on our <a href="/pricing">pricing page</a>, which
+                includes tax. It is charged for each member of the space, you included; adding or
+                removing members changes the next bill in proportion. An organisation can pay for
+                several of its spaces at once, and pays once for each person in them. There is no
+                free trial.
               </li>
               <li>
                 <strong>Who sells it.</strong> Stripe sells it to you as the merchant of record, so
@@ -341,8 +343,9 @@ const SECTIONS: LegalSection[] = [
               </li>
               <li>
                 <strong>When Pro ends</strong> you move to Free. Nothing you made is deleted, but
-                you cannot add more than Free allows, and earlier versions older than Free keeps are
-                removed.
+                you cannot add more than Free allows (people included: everyone already in the space
+                stays), syncing to Google Drive pauses, and earlier versions older than Free keeps
+                are removed.
               </li>
             </ul>
           ),

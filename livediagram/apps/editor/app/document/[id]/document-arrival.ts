@@ -23,7 +23,7 @@ import { isDocumentTrashedError } from '@/lib/document-trashed';
 import { documentGrant, documentPasswordLink } from '@/lib/api/document-grants';
 import { resolveDocumentSession } from './editor-page-helpers';
 import type { CommunitySession } from './editor-realtime';
-import type { ShareGate } from '@liveworkspace/workbench/lib/share-restriction';
+import type { LoadError, ShareGate } from '@liveworkspace/workbench/lib/share-restriction';
 
 type SetState<T> = Dispatch<SetStateAction<T>>;
 
@@ -34,7 +34,7 @@ export type BootstrapSet = {
   setDocumentName: SetState<string>;
   setDocumentPresentation: SetState<string | null>;
   setDocumentNotFound: SetState<boolean>;
-  setLoadError: SetState<boolean>;
+  setLoadError: SetState<LoadError>;
   // The document is in the Trash (docs/specs/013-workspace/trash.md).
   setDocumentTrashed: (trashed: boolean) => void;
   setDocumentOwnerName: SetState<string | null>;

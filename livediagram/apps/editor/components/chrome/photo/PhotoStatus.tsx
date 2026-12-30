@@ -4,7 +4,11 @@ import type { ModelDownload as Download } from '@/lib/reading/download-progress'
 import { ModelDownload } from './ModelDownload';
 import type { ProcessorReason, ReaderBackend } from '@/lib/reading/reader-protocol';
 import type { ReaderFallback } from '@/lib/reading/types';
+import { aiKeyFailureWords, type AiKeyFailure } from '@liveworkspace/ai/key-failure';
+import { readErrorLine } from '@/hooks/canvas/photo-draft';
 import { ReadCreditsHost } from './ReadCreditsHost';
+
+const sentence = (line: string) => line.charAt(0).toUpperCase() + line.slice(1);
 
 // Why the reader is on the processor, said in the author's terms.
 const PROCESSOR_WHY: Record<ProcessorReason, string> = {
@@ -17,8 +21,9 @@ const PROCESSOR_WHY: Record<ProcessorReason, string> = {
 //
 // Pills rather than a panel: the photo is the whole interface, and a strip of
 // chrome beside it would be the sidebar coming back through the window. They
-// float in a fixed row at the top of the frame, so one appearing or going
-// never moves anything else.
+// float in a fixed row at the top of the frame (on a phone, over the controls in the strip the
+// overlay keeps clear above it), so one appearing or going never moves
+// anything else.
 
 export function Pill({
   tone = 'quiet',
@@ -73,6 +78,8 @@ export function PhotoStatus({
   detected,
   reading,
   readError,
+  keyFailure = null,
+  keyFailureSaid = false,
 }: {
   detecting: boolean;
   foundNothing: boolean;
@@ -96,11 +103,16 @@ export function PhotoStatus({
   detected: number;
   reading: boolean;
   readError: string | null;
+  // The key that failed the read, whose own words say why.
+  keyFailure?: AiKeyFailure | null;
+  // The source line is up and shows those words beside its Fix Key, so here they are only spoken: that line is not a
+  // live region, and this is.
+  keyFailureSaid?: boolean;
 }) {
   return (
     <div
       aria-live="polite"
-      className="pointer-events-none absolute inset-x-0 top-0 flex flex-col items-center gap-2 p-3"
+      className="pointer-events-none absolute inset-x-0 top-0 flex flex-col items-center gap-2 p-3 max-sm:bottom-full max-sm:top-auto max-sm:mb-12 max-sm:px-0"
     >
       {detecting ? (
         <Pill testId="photo-finding">
@@ -148,7 +160,7 @@ export function PhotoStatus({
           editor shows"). Nothing with Pro off. */}
       <ReadCreditsHost reading={reading} />
       {readerFallback === 'budget' ? (
-        // Whose budget it was (the deployment's key, its daily cap, or the author's free
+        // Whose budget it was (the deployment's daily cap, or the diagram owner's
         // share) is deliberately not said.
         <Pill tone="warn" testId="photo-reader-fallback">
           AI is resting for today. Reading on this device instead.
@@ -171,7 +183,16 @@ export function PhotoStatus({
         </Pill>
       ) : readError ? (
         <Pill tone="warn">
-          The reader could not finish ({readError}). Type the words in yourself.
+          <span>
+            {keyFailure ? (
+              <span className={keyFailureSaid ? 'sr-only' : undefined}>
+                {aiKeyFailureWords(keyFailure)}{' '}
+              </span>
+            ) : (
+              `${sentence(readErrorLine(readError))}. `
+            )}
+            Type the words in yourself.
+          </span>
         </Pill>
       ) : null}
       {modelDownload && !modelDownload.done && modelDownload.total > 0 ? (

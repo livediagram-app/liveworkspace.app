@@ -178,7 +178,7 @@ describe('when the free budget is spent', () => {
     expect(readCropsInBrowser).not.toHaveBeenCalled();
   });
 
-  it('never mentions a budget on a keyless deployment', async () => {
+  it('never mentions a budget on a deployment without built-in AI', async () => {
     vi.mocked(readCropsInBrowser).mockResolvedValue({ textById: new Map() });
     const onFallback = vi.fn();
     const result = await selectReader({ aiEnabled: false, ownerId: 'o' }).read(two, { onFallback });

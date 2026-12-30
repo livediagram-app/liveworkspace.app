@@ -247,9 +247,9 @@ function OrganisationView({
   const pro = proOn() && admin && Boolean(org.reader);
   // Organisation Logo: its admins only (organisations.md "The organisation's logo").
   const canSetLogo = admin && Boolean(teams.host?.setOrganisationLogo);
-  // Teams on Free (not covered by the subscription, not paying for themselves): the menu offers Upgrade Team to Pro,
+  // Teams on Free (not covered by the subscription, not paying for themselves): the menu offers Upgrade Space to Pro,
   // to the Teams tab's switches once subscribed, else to Billing.
-  const subscribed = org.billing?.tier === 'team';
+  const subscribed = org.billing?.tier === 'pro';
   const freeTeams = org.billing
     ? page.teams.filter((t) => {
         const row = org.billing!.teams.find((b) => b.teamId === t.id);
@@ -296,7 +296,7 @@ function OrganisationView({
     navigate({ kind: 'all' });
   };
   const covered =
-    org.billing?.tier === 'team' ? org.billing.teams.filter((t) => t.covered).length : 0;
+    org.billing?.tier === 'pro' ? org.billing.teams.filter((t) => t.covered).length : 0;
   const facts = [
     `${page.teams.length} ${page.teams.length === 1 ? 'team' : 'teams'}`,
     `${organisation.people} ${organisation.people === 1 ? 'person' : 'people'}`,
@@ -393,7 +393,7 @@ function OrganisationView({
                 ...(pro && freeTeams > 0
                   ? [
                       {
-                        label: freeTeams === 1 ? 'Upgrade Team to Pro' : 'Upgrade Teams to Pro',
+                        label: freeTeams === 1 ? 'Upgrade Space to Pro' : 'Upgrade Spaces to Pro',
                         icon: <SparkleIcon />,
                         run: () => {
                           onWorkspace?.('Organisation.UpgradeTeam');

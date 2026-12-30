@@ -2,7 +2,7 @@
 // Worker"): where it lives, the headers it reads, and the shapes it takes and gives.
 
 import type { OrganisationScope, OwnerScope, PayerScope } from './owner';
-import type { Currency, PaidTier, PriceList } from './prices';
+import type { Currency, PriceList } from './prices';
 import { TIER_LIMITS, type LimitKey, type Limits, type Tier } from './tiers';
 
 export const SUBSCRIPTION_API_PATH = '/api/subscription';
@@ -99,23 +99,7 @@ export const MEDIA_USAGE_OWNERS_MAX = 60;
 /** An owner media holds nothing for is absent. */
 export type MediaUsageResponse = { usage: Partial<Record<OwnerScope, Record<MediaCount, number>>> };
 
-/**
- * Standing counts an owner holds over every item they own (their automation rules):
- * each item tells the service its own count, and the service sums them. A count that grows is refused, atomically,
- * when it would take the owner's total past the limit; one that does not grow is always recorded.
- */
-export const ITEM_METERS = ['rules'] as const;
-export type ItemMeter = (typeof ITEM_METERS)[number];
-
-export function isItemMeter(value: unknown): value is ItemMeter {
-  return ITEM_METERS.some((meter) => meter === value);
-}
-
-export const ITEM_METER_LIMIT = {
-  rules: 'automationRules',
-} as const satisfies Record<ItemMeter, keyof Limits>;
-
-export type UsageKey = SpendMeter | Gauge | MediaCount | ItemMeter;
+export type UsageKey = SpendMeter | Gauge | MediaCount;
 
 /** What an owner has used of one limit. */
 export type UsageEntry = { used: number };
@@ -123,7 +107,7 @@ export type Usage = Partial<Record<UsageKey, UsageEntry>>;
 
 // --- The apps' Workers ---
 
-/** What an app's Worker enforces for an owner: the tier and its limits, a team's pooled ones already multiplied. */
+/** What an app's Worker enforces for an owner: the tier and its limits, the pooled ones already multiplied by its seats. */
 export type Entitlement = {
   owner: OwnerScope;
   tier: Tier;
@@ -160,27 +144,6 @@ export type GaugeResult = {
   unmetered?: UnmeteredReason;
 };
 
-/** One item's standing count. `adding`: the count grows because someone is adding (a rule, a page), so it is refused
- *  past the owner's limit; without it the count is recorded whatever the total (a delete, an item that changed
- *  owner, a count told again). */
-export type ItemCountRequest = {
-  owner: OwnerScope;
-  meter: ItemMeter;
-  item: string;
-  used: number;
-  adding?: boolean;
-};
-/** `ok` false means the count was not recorded: it would take the owner past the limit, or (`unmetered`) the service
- *  refused the request. `used` is the owner's total over every item, with this item's count when it was recorded.
- *  `unmetered` is absent on the service's own answer. */
-export type ItemCountResult = {
-  ok: boolean;
-  used: number;
-  limit: number | null;
-  tier: Tier;
-  unmetered?: UnmeteredReason;
-};
-
 export const GAUGE_KEY_MAX = 200;
 /** No single spend is larger than this: a call's minutes are spent as they pass, never in one lump. */
 export const SPEND_AMOUNT_MAX = 1000;
@@ -206,17 +169,16 @@ export type SubscriptionSummary = {
   graceEnds: number | null;
   limits: Limits;
   usage: Usage;
-  /** Only on Free, for an owner whose paid tier ended within `ENDED_SHOWN_MS` and who has not dismissed the word
-   *  of it: when it ended, in ms, and the tier it was. Never for a team's member who is not one of its admins. */
+  /** Only on Free, for an owner whose Pro ended within `ENDED_SHOWN_MS` and who has not dismissed the word
+   *  of it: when it ended, in ms. Never for a team's member who is not one of its admins. */
   endedAt?: number;
-  endedTier?: PaidTier;
 };
 
 /** How long after a paid tier ended its owner is still told so ("You're Back on Free"). */
 export const ENDED_SHOWN_DAYS = 30;
 export const ENDED_SHOWN_MS = ENDED_SHOWN_DAYS * 24 * 60 * 60 * 1000;
 
-/** One member's request for Pro for Teams, as the team's admins see it: who, the limit that prompted it, their note
+/** One member's request for Pro, as the team's admins see it: who, the limit that prompted it, their note
  *  (at most `TEAM_REQUEST_NOTE_MAX` characters), when. */
 export type TeamRequest = {
   name: string | null;
@@ -224,7 +186,7 @@ export type TeamRequest = {
   note: string | null;
   at: number;
 };
-/** The longest note a member may send with a request for Pro for Teams. */
+/** The longest note a member may send with a request for Pro. */
 export const TEAM_REQUEST_NOTE_MAX = 500;
 /** How many members have asked lately, and the newest few of them. */
 export type TeamRequests = { count: number; latest: TeamRequest[] };
@@ -234,16 +196,18 @@ export const TEAM_REQUESTS_KEPT_MS = TEAM_REQUESTS_KEPT_DAYS * 24 * 60 * 60 * 10
 /** No more requests than this are named to an admin; `count` covers the rest. */
 export const TEAM_REQUESTS_SHOWN = 5;
 
+/** A space the person is in, other than their own My Work. Someone else's My Work is one (`teamId` `my_<accountId>`, its
+ *  owner scope `p:<accountId>`), always as a `member`: only its owner pays for it. */
 export type TeamSubscription = SubscriptionSummary & {
   teamId: string;
   name: string;
   role: 'admin' | 'member';
   members: number;
-  /** A Free team's members who asked for Pro for Teams lately. Only for its admins, and absent when nobody has. */
+  /** A Free team's members who asked for Pro lately. Only for its admins, and absent when nobody has. */
   requests?: TeamRequests;
   /** When the caller themself last asked this team's admins, in ms. Absent when they have not lately. */
   askedAt?: number;
-  /** The organisation that pays for its Pro for Teams (subscription.md "Organisations"), its id. Absent when the
+  /** The organisation that pays for its Pro (subscription.md "Organisations"), its id. Absent when the
    *  team pays itself or is Free. */
   paidBy?: string;
 };
@@ -261,7 +225,7 @@ export type OrganisationTeamBilling = {
   /** Whether the organisation pays for its Pro now: chosen, while the organisation's own subscription is live. Never
    *  true before it subscribes or after its subscription ended, so nothing reads as Pro that the limits don't give. */
   covered: boolean;
-  /** Whether it pays for Pro for Teams itself (its own subscription, live), "Pays itself". While covered too, the
+  /** Whether it pays for Pro itself (its own subscription, live), "Pays itself". While covered too, the
    *  organisation takes it on when what it paid for ends. */
   paysItself: boolean;
 };
@@ -279,7 +243,7 @@ export type OrganisationBilling = {
   currency: Currency;
   /** One seat's monthly price. */
   unitAmount: number;
-  /** People counted once across the covered teams (never fewer than the fewest a team pays for), and what they cost a
+  /** People counted once across the covered teams, and what they cost a
    *  month. */
   seats: number;
   amount: number;
@@ -287,8 +251,15 @@ export type OrganisationBilling = {
   teams: OrganisationTeamBilling[];
 };
 
+/** The person's own My Work as `/me` tells it: its joined members (1 until they share it), and who among them asked for
+ *  Pro lately. */
+export type PersonalSubscription = SubscriptionSummary & {
+  members: number;
+  requests?: TeamRequests;
+};
+
 export type MeResponse = {
-  personal: SubscriptionSummary;
+  personal: PersonalSubscription;
   teams: TeamSubscription[];
   prices: PriceList;
   /** `stripe`, `mock` (never in production), or `none` when no provider is set up. */
@@ -311,7 +282,7 @@ export function isLimitKey(value: unknown): value is LimitKey {
   return typeof value === 'string' && Object.hasOwn(TIER_LIMITS.free, value);
 }
 
-/** `POST /team-request`: a team's member asks its admins for Pro for Teams, naming the limit that prompted it.
+/** `POST /team-request`: a team's member asks its admins for Pro, naming the limit that prompted it.
  *  `sent` false means this member already asked this team today: nothing new was recorded, and `askedAt` is when
  *  they did. */
 export type TeamRequestResponse = { sent: boolean; askedAt: number };
@@ -327,7 +298,7 @@ export const SUBSCRIPTION_ERRORS = [
   'bad_request',
   'not_found',
   'not_team_admin',
-  /** A request for Pro for Teams from someone who is not a joined member of that team now. */
+  /** A request for Pro from someone who is not a joined member of that team now. */
   'not_team_member',
   'already_subscribed',
   'not_subscribed',
@@ -373,7 +344,7 @@ export type MockPortal = {
   id: string;
   ownerName: string;
   subscription: SubscriptionSummary;
-  /** A team's joined members, which its seats follow. Null for a person. */
+  /** The space's joined members, which its seats follow. Null when accounts could not say, or for an organisation. */
   members: number | null;
   returnTo: string;
 };

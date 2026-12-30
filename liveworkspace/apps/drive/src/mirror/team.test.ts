@@ -1,6 +1,6 @@
 // A team's mirror (liveworkspace/docs/specs/005-drive/drive.md "A team's mirror"): one connection per team, two admins
 // connecting at once, the folder the admin names, one way to Drive, the connecting admin leaving or revoking, the
-// folder gone in Drive, renaming it, disconnecting it, a reconnect finding its files again, and Pro for Teams (paused
+// folder gone in Drive, renaming it, disconnecting it, a reconnect finding its files again, and Pro (paused
 // on Free with nothing deleted, caught up on an upgrade), against the fake Google and an in-memory index.
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { GOOGLE_USER, harness, ORIGIN, REDIRECT_URI, type Harness } from '../test-support';
@@ -454,9 +454,9 @@ describe('what admins read', () => {
   });
 });
 
-// Work Tracker 1973 (drive.md "Pro for Teams"): the mirror is Pro for Teams'. A team that drops to Free keeps its
-// connection and folder, writes nothing more and deletes nothing, and catches up when it is back on Pro for Teams.
-describe('Pro for Teams', () => {
+// Work Tracker 1973 (drive.md "Pro"): the mirror is Pro's. A team that drops to Free keeps its
+// connection and folder, writes nothing more and deletes nothing, and catches up when it is back on Pro.
+describe('Pro', () => {
   const FALLBACK_MS = 30 * 60 * 1000;
 
   it('pauses on Free before touching Google: nothing written, binned or deleted, the connection and folder kept', async () => {
@@ -503,7 +503,7 @@ describe('Pro for Teams', () => {
     expect(h.alarm.at).toBe(h.clock.now() + FALLBACK_MS);
   });
 
-  it('resumes on Pro for Teams again and catches up every change made while paused', async () => {
+  it('resumes on Pro again and catches up every change made while paused', async () => {
     const a = h.index.addItem({ name: 'A' });
     const b = h.index.addItem({ name: 'B' });
     await connected();
@@ -518,7 +518,7 @@ describe('Pro for Teams', () => {
     h.clock.advance(60 * 1000);
     await h.runDue();
     expect(h.fileOf(c.id)).toBeUndefined();
-    // Back on Pro for Teams: the next check (here the fallback's) resumes it and reads the whole picture.
+    // Back on Pro: the next check (here the fallback's) resumes it and reads the whole picture.
     h.index.included.set(TEAM, true);
     h.clock.advance(FALLBACK_MS);
     await h.runDue();

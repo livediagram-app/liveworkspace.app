@@ -29,7 +29,7 @@ export const tierPlural = (n: number, one: string, many: string): string => (n =
 export function tierAbove(key: LimitKey, tier: PaidTier): string | null {
   const value = TIER_LIMITS[tier][key];
   if (typeof value !== 'number') return null;
-  return `${tierCount(value)}${tier === 'team' && isPerMemberLimit(key) ? ' a member' : ''}`;
+  return `${tierCount(value)}${isPerMemberLimit(key) ? ' a member' : ''}`;
 }
 
 /** What the tier this person may move to allows of `key`, with its name; null with nobody offered or no limit. */
@@ -61,7 +61,7 @@ export function creditsLeftLine(used: number, limit: number): string {
 }
 
 /** The month's AI credits are used: "This month's AI credits are used. They start again on 1 December." and, for
- *  someone who may upgrade, "Pro has 500 a month." */
+ *  someone who may upgrade, "Pro has 300 a member a month." */
 export function creditsUsedWords(
   voice: TierVoice,
   now: number,

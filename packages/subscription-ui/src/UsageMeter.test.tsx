@@ -68,11 +68,11 @@ describe('UsageMeter', () => {
     const { container } = render(
       <UsageMeter
         limitKey="imageStorageBytes"
-        used={312_000_000}
+        used={60_000_000}
         limit={TIER_LIMITS.pro.imageStorageBytes}
       />,
     );
-    expect(screen.getByText('312 MB of 25 GB')).toBeTruthy();
+    expect(screen.getByText('60 MB of 5 GB')).toBeTruthy();
     expect(container.querySelector<HTMLElement>('.bg-brand-600')!.style.width).toBe('2%');
   });
 
@@ -87,14 +87,14 @@ describe('UsageMeter', () => {
 
   it('stacked puts the bar under the label and numbers; auto stacks on a phone only', () => {
     const { container, rerender } = render(
-      <UsageMeter limitKey="automationRules" used={6} limit={10} layout="stacked" />,
+      <UsageMeter limitKey="publicRoadmaps" used={6} limit={10} layout="stacked" />,
     );
     expect(container.firstElementChild!.classList).toContain('grid');
     expect(screen.getByRole('meter').classList).toContain('col-span-2');
-    rerender(<UsageMeter limitKey="automationRules" used={6} limit={10} />);
+    rerender(<UsageMeter limitKey="publicRoadmaps" used={6} limit={10} />);
     expect(container.firstElementChild!.classList).toContain('grid');
     expect(container.firstElementChild!.classList).toContain('sm:flex');
-    rerender(<UsageMeter limitKey="automationRules" used={6} limit={10} layout="inline" />);
+    rerender(<UsageMeter limitKey="publicRoadmaps" used={6} limit={10} layout="inline" />);
     expect(container.firstElementChild!.classList).toContain('flex');
     expect(container.firstElementChild!.classList).not.toContain('grid');
   });

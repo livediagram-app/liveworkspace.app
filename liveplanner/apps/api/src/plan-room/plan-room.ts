@@ -111,7 +111,7 @@ import type { HookAnswer, HookCall } from './automations/automation-incoming';
 import type { GithubRoomAnswer, GithubRoomCall } from './github/github-room';
 import { roomEnv, roomHead, roomParticipantWrites, roomInternal } from './plan-room-wiring';
 import { roomAgents } from './plan-room-wiring';
-import { automationLimitsOf, roomTier } from './tier/room-tier';
+import { roomTier } from './tier/room-tier';
 import { dropSession, broadcastPresence } from './plan-room-presence';
 import { restoreRoom } from './plan-room-restore';
 import type { FeedRoomAnswer, FeedRoomCall } from '../calendar/feed-room';
@@ -251,7 +251,6 @@ export class PlanRoom extends DurableObject<Env> {
     () => this.armAlarm(),
     () => automationDeps(this),
     () => this.standing.putAway,
-    () => automationLimitsOf(this.tier),
   );
   // The plan's tier (tier/plan-tier.ts; docs/specs/026-plan/automations.md "Tiers"): its owner's limits, read from
   // the subscription service at most once a minute. With Pro off it asks nothing.

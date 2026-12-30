@@ -15,7 +15,7 @@ edit is recorded one by one, and nothing is kept beyond the latest five and the 
 retention ideas (the owner's direction, 2026-11-15). They are on every tier.
 
 **With Pro on** ([subscription.md](../019-subscription/subscription.md) "Tiers and limits") the item's owner's tier sets
-how much is kept: on Free the latest five, each for 7 days from when it was taken; on Pro and Pro for Teams the latest
+how much is kept: on Free the latest five, each for 7 days from when it was taken; on Pro the latest
 50, with no age limit. A snapshot past its 7 days is dropped the next time the item's snapshots are listed or one is
 taken, never while a revert to it is running. A rule's Take Snapshot and Revert to Snapshot keep the same count as a
 person's, from the owner the item's room names (`ruleSnapshotKeep`), so a rule never cuts a Pro item's fifty to five.

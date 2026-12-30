@@ -142,10 +142,10 @@ With `PRO_ENABLED` off (the default) the bounds above stand. With it on
 ([Subscription](../../../../liveworkspace/docs/specs/019-subscription/subscription.md) "Tiers and limits") the
 document's owner's tier, a person's or a team's, sets how long automatic versions are kept:
 
-| Tier                  | Automatic versions kept for | Newest kept, per tab | Bytes kept, per tab |
-| --------------------- | --------------------------- | -------------------- | ------------------- |
-| Free                  | 7 days                      | 50                   | 16 MiB              |
-| Pro and Pro for Teams | No age limit                | 500                  | 64 MiB              |
+| Tier | Automatic versions kept for | Newest kept, per tab | Bytes kept, per tab |
+| ---- | --------------------------- | -------------------- | ------------------- |
+| Free | 7 days                      | 50                   | 16 MiB              |
+| Pro  | No age limit                | 500                  | 64 MiB              |
 
 - The count and byte caps on Pro are safety caps, not a tier's promise: 500 versions is about five months of
   sessions on a busy tab, and 64 MiB per tab with 25 named versions of the largest tab stays near 115 MB, inside a

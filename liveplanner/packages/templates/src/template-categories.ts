@@ -122,6 +122,7 @@ const TEMPLATE_CATEGORY: Record<Exclude<TemplateKind, BlankKind>, TemplateCatego
   'client-onboarding': 'support',
   'contact-form': 'support',
   'feedback-form': 'support',
+  'survey-form': 'support',
   // Education.
   'study-planner': 'education',
   'grade-book': 'education',

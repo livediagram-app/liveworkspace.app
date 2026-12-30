@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { bakerySite } from '@livesites/site-build/testing';
-import { fixtureReader } from '@liveworkspace/connected-content';
+import { connectedReader, fixtureReader } from '@liveworkspace/connected-content';
 import type { Site } from '@livesites/design/site';
 import { sqliteD1 } from '../test-sqlite-d1';
 import { KEEP_BUILDS } from './constants';
@@ -426,5 +426,131 @@ describe('publishing connected content', () => {
       () => {},
     ).catch((e: unknown) => e)) as PublishFailure;
     expect(err.message).toContain('Sign in to publish connected content.');
+  });
+});
+
+// A Cards section's publish, the plan answered by the apps as the publisher's grant lets it be (connected-content.md
+// "Publishing"): their access is asked for again each time, and only the mapped columns reach what is stored.
+describe('publishing a sheet as cards', () => {
+  const withTeam = (): Site => {
+    const site = bakerySite();
+    return {
+      ...site,
+      pages: [...site.pages, { id: 'team', route: '/team', title: 'Team' }],
+      sections: [
+        ...site.sections,
+        {
+          id: 'st',
+          pageId: 'team',
+          kind: 'cards',
+          root: { id: 'rt', type: 'section', props: {}, children: [] },
+          source: {
+            kind: 'cards',
+            app: 'liveplanner',
+            itemId: 'plan1',
+            name: 'People',
+            sheet: 'sheet1',
+            sort: 'board',
+            count: 0,
+            slots: {
+              title: 'c-name',
+              subtitle: 'c-role',
+              price: '',
+              badge: '',
+              body: '',
+              link: '',
+            },
+            show: 'list',
+          },
+        },
+      ],
+    };
+  };
+  type State = { grant: number; plan: number; trashed?: boolean; name: string; gone?: boolean };
+  const planReader = (state: State, asked: string[]) =>
+    connectedReader({
+      index: async (path) => {
+        asked.push(path);
+        return new Response(
+          JSON.stringify(
+            state.grant === 200
+              ? {
+                  grant: 'g',
+                  expiresAt: 4_000_000_000,
+                  role: 'view',
+                  ...(state.trashed ? { trashed: true } : {}),
+                }
+              : { error: 'no' },
+          ),
+          { status: state.grant },
+        );
+      },
+      app: async (_app, path) => {
+        asked.push(path);
+        const columns = [
+          { id: 'c-name', label: 'Name', kind: 'text' },
+          ...(state.gone ? [] : [{ id: 'c-role', label: state.name, kind: 'text' }]),
+          { id: 'c-pay', label: 'Salary Band', kind: 'text' },
+        ];
+        const values = { 'c-name': 'Ada', 'c-role': 'Head Baker', 'c-pay': 'Band Seven' };
+        return new Response(
+          JSON.stringify(
+            path.includes('/sheet-columns')
+              ? { sheets: [{ id: 'sheet1', name: 'People', columns }] }
+              : { rows: [{ id: 'r1', values }], total: 1 },
+          ),
+          { status: state.plan },
+        );
+      },
+    });
+  const go = (pc: ReturnType<typeof setUp>['pc']) =>
+    publishSite(pc, { name: 'team-site', by: 'user_o', byName: null }, () => {});
+
+  it('stores only the mapped columns, in no file of the build, for a Viewer of the plan too', async () => {
+    const { pc, objects } = setUp(withTeam());
+    const asked: string[] = [];
+    pc.connected = planReader({ grant: 200, plan: 200, name: 'Role' }, asked);
+    const done = await go(pc);
+    const files = [...objects.entries()].filter(([k]) => k.includes(done.buildId));
+    const text = files
+      .map(([, o]) => (typeof o.body === 'string' ? o.body : new TextDecoder().decode(o.body)))
+      .join('\n');
+    expect(text).toContain('Head Baker');
+    for (const secret of ['Band Seven', 'Salary Band', 'c-pay', 'sheet1'])
+      expect(text).not.toContain(secret);
+    // The pay column was never asked for either.
+    expect(asked.find((p) => p.includes('/sheet-rows'))).toContain('cols=c-name%2Cc-role');
+  });
+
+  it('checks access again at every publish: lost, in the Trash or deleted, nothing new goes live', async () => {
+    const { pc, registry } = setUp(withTeam());
+    const state: State = { grant: 200, plan: 200, name: 'Role' };
+    const read = () => (pc.connected = planReader(state, []));
+    read();
+    const first = await go(pc);
+    for (const [change, words] of [
+      [{ grant: 403 }, "You can't open this plan."],
+      [{ trashed: true }, 'This plan is in the Trash.'],
+      [{ grant: 200, plan: 404 }, "This sheet isn't there any more."],
+    ] as const) {
+      Object.assign(state, { grant: 200, plan: 200, trashed: false }, change);
+      read();
+      const err = (await go(pc).catch((e: unknown) => e)) as PublishFailure;
+      expect(err).toBeInstanceOf(PublishFailure);
+      expect(err.message).toBe(
+        `The Cards section on /team couldn't read People. ${words} Open it, or disconnect the section.`,
+      );
+      expect((await registry.api.site('site-1'))?.buildId).toBe(first.buildId);
+    }
+  });
+
+  it('keeps a renamed column, and leaves a deleted one empty with a warning', async () => {
+    const { pc } = setUp(withTeam());
+    pc.connected = planReader({ grant: 200, plan: 200, name: 'What They Do' }, []);
+    expect((await go(pc)).warnings.map((w) => w.code)).not.toContain('connected_field_missing');
+    pc.connected = planReader({ grant: 200, plan: 200, name: 'Role', gone: true }, []);
+    expect((await go(pc)).warnings).toContainEqual(
+      expect.objectContaining({ code: 'connected_field_missing', route: '/team' }),
+    );
   });
 });

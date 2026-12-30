@@ -2,6 +2,7 @@
 // asks nothing and answers as before; with it on, one credit for every 24 notes is spent before the model is called, from the OWNER of
 // the diagram the notes are read into (never the reader, and never what the request claims), a read is paid for
 // once, and with none left the model is never called.
+import { answerEvents, fakeFetch, streamResponse } from '@liveworkspace/ai/testing';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { AccessLevel, ReadNotesResponse } from '@livediagram/api-schema';
 import type { TeamClaim } from '@liveworkspace/auth-client';
@@ -18,6 +19,12 @@ vi.mock('./document-grant', () => ({
     if (grant instanceof Error) throw grant;
     return grant;
   }),
+}));
+// Whose key reads the notes: none, so the deployment's reader, unless a test says so.
+const keyFor = vi.hoisted(() => vi.fn(async (): Promise<unknown> => null));
+vi.mock('@liveworkspace/auth-client/ai-key', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('@liveworkspace/auth-client/ai-key')>()),
+  personAiKey: keyFor,
 }));
 const { handleAiReadNotes } = await import('./ai-read-notes');
 const { OWNER_READS_BY_OTHERS_PER_DAY, READ_PASS_MS, readPassHolds, sealReadPass } =
@@ -84,6 +91,8 @@ const DOCUMENT_ROOM = {
 };
 
 const originalFetch = globalThis.fetch;
+// Built-in AI, standing in.
+let model: (...args: unknown[]) => Promise<unknown>;
 beforeEach(() => {
   rooms = new Map();
   roomDown = false;
@@ -95,13 +104,12 @@ beforeEach(() => {
   refusing = null;
   grant = null;
   granted.asked = [];
-  globalThis.fetch = vi.fn(async () => {
+  keyFor.mockReset();
+  keyFor.mockResolvedValue(null);
+  model = vi.fn(async () => {
     order.push('model');
-    return new Response(
-      JSON.stringify({ choices: [{ message: { content: JSON.stringify({ texts: [] }) } }] }),
-      { status: 200 },
-    );
-  }) as typeof fetch;
+    return { response: { texts: [] } };
+  });
   vi.spyOn(console, 'info').mockImplementation(() => {});
   vi.spyOn(console, 'warn').mockImplementation(() => {});
 });
@@ -141,7 +149,7 @@ function read(
   const ctx: RouteContext = {
     request,
     env: {
-      GOOGLE_AI_STUDIO_API_KEY: 'test-key',
+      AI: { run: (...args: unknown[]) => model(...args) } as unknown as Env['AI'],
       PRO_ENABLED: 'true',
       SUBSCRIPTION_KEY: 'app-key',
       // An address of its own per request set, so one test's outage is never another's.
@@ -180,6 +188,30 @@ describe('with Pro off', () => {
     }
     expect(order).toEqual(['model', 'model']);
     expect(granted.asked).toEqual([]);
+  });
+});
+
+describe('on the reader’s own key', () => {
+  // Free's 50 a month and a Pro owner's 300, both used up: the service is asked for nothing on either.
+  it.each([50, 300])('spends no credit with a month of %i used up', async (month) => {
+    grant = grantOn(OWNER);
+    limit = month;
+    used.set('p:user_owner', month);
+    keyFor.mockResolvedValue({
+      status: 'key',
+      source: 'account',
+      provider: 'anthropic',
+      model: 'claude-opus-5-5',
+      key: 'sk-ant-test',
+    });
+    const reply = JSON.stringify({ texts: [{ id: 1, text: 'Order placed', legible: true }] });
+    const { fetch, sent } = fakeFetch(() => streamResponse(answerEvents([reply])));
+    globalThis.fetch = fetch;
+    const res = await read({ documentId: DOC, read: READ }, { account: OWNER });
+    expect(res.status).toBe(200);
+    expect(sent).toHaveLength(1);
+    expect(order).toEqual([]);
+    expect(used.get('p:user_owner')).toBe(month);
   });
 });
 
@@ -241,21 +273,22 @@ describe('the credits, before the model is called', () => {
   it('hands back the pass of a read that spent and then failed, so its next batch is not charged again', async () => {
     vi.spyOn(console, 'error').mockImplementation(() => {});
     grant = grantOn(OWNER);
-    globalThis.fetch = vi.fn(async () => new Response('busy', { status: 503 })) as typeof fetch;
+    model = vi.fn(async () => Promise.reject(new Error('busy')));
     const res = await read({ documentId: DOC, read: READ, notes: 30 }, { account: OWNER });
     expect(res.status).toBe(502);
     const body = await res.json<{ error: string; credits: { pass: string } }>();
     expect(body).toMatchObject({ error: 'ai_error', credits: { owner: 'p:user_owner', cost: 2 } });
-    globalThis.fetch = vi.fn(async () => new Response('out', { status: 429 })) as typeof fetch;
+    // Asked once more, for nothing, before it is given up.
+    expect(model).toHaveBeenCalledTimes(2);
     const again = await read(
       { documentId: DOC, read: READ, notes: 30, pass: body.credits.pass },
       { account: OWNER },
     );
-    expect(await again.json()).toMatchObject({ error: 'ai_quota', credits: { cost: 2 } });
+    expect(await again.json()).toMatchObject({ error: 'ai_error', credits: { cost: 2 } });
     expect(used.get('p:user_owner')).toBe(2);
     // With nobody charged, a failure says nothing of credits.
     const guest = await read({}, { account: null });
-    expect(await guest.json()).toEqual({ error: 'ai_quota' });
+    expect(await guest.json()).toEqual({ error: 'ai_error' });
   });
 
   it('refuses with none left, and never calls the model', async () => {

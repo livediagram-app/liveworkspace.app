@@ -166,6 +166,26 @@ describe('the Connected gallery', () => {
     expect(connectedVariantOf('deck', 'slideshow')).toBe('deck.connected');
   });
 
+  it('swaps a Menu to a List with no part it did not show', () => {
+    const menu = {
+      ...buildSection('cards.menu'),
+      pageId: 'p',
+      source: {
+        kind: 'cards' as const,
+        app: 'liveplanner' as const,
+        itemId: 'plan',
+        name: 'Menu',
+        sort: 'board' as const,
+        count: 0,
+        show: 'menu' as const,
+      },
+    };
+    expect(swapLayout(menu, 'cards.list')!.source).toMatchObject({
+      show: 'list',
+      slots: { subtitle: '', picture: '', date: '' },
+    });
+  });
+
   it('leaves a Menu of cards as a Price List, and a diagram as a gallery of frames', () => {
     const links = { formHref: (c: string) => `https://example.com/form/${c}` };
     const menu = disconnectedSection(
@@ -191,6 +211,8 @@ describe('the Connected gallery', () => {
           { id: 'description', label: 'Description', kind: 'longtext' },
           { id: 'f-price', label: 'Price', kind: 'currency' },
         ],
+        slots: { title: 'title', body: 'description', price: 'f-price' },
+        total: 1,
         columns: [{ status: 'mains', name: 'Mains' }],
         cards: [
           {

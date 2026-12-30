@@ -36,7 +36,7 @@ const tokenOf = (path: string) => /\/(lpf_[A-Za-z0-9_-]{43})\.ics$/.exec(path)![
 let w: AutomationWorld;
 let fake: FakeSubscription;
 
-const world = async (tiers?: Record<string, 'free' | 'pro' | 'team'>) => {
+const world = async (tiers?: Record<string, 'free' | 'pro'>) => {
   fake = fakeSubscription(tiers ?? {});
   w = await automationWorld('A', tiers ? { pro: fake } : {});
 };
@@ -111,8 +111,8 @@ describe('with Pro on', () => {
     expect((await w.as('owner', 'DELETE', '/calendar-feed')).status).toBe(204);
   });
 
-  it('makes a Pro owner’s feed, and a team member’s on a Pro for Teams plan', async () => {
-    await world({ [ME]: 'pro', 't:team_1': 'team' });
+  it('makes a Pro owner’s feed, and a team member’s on a Pro space’s plan', async () => {
+    await world({ [ME]: 'pro', 't:team_1': 'pro' });
     expect(await read()).toMatchObject({ included: true, owner: ME });
     expect((await make()).status).toBe(201);
     setPlanOwner(plan().db, 'A', OWNER, 'team_1');

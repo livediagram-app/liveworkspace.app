@@ -23,7 +23,7 @@
 //   E2E_EDITOR_ONLY=1  serve the static editor only, proxying to the api already listening on E2E_API_PORT (no
 //                    second worker), for trying the editor beside a stack that is already up.
 //   E2E_CACHE_POLICY=off, E2E_WORKSPACE_SITE_OUT: see scripts/e2e-stack/static-serving.mjs and stack.mjs.
-//   E2E_NO_AI=1      answer /api/capabilities with aiEnabled: false, as a deployment with no AI key does, so the
+//   E2E_NO_AI=1      answer /api/capabilities with aiEnabled: false, as a deployment without built-in AI does, so the
 //                    photo import reads with the in-browser model.
 //   E2E_AI_BUDGET_SPENT=1  answer /api/ai/read-notes with 429 `ai_quota`, as a hosted reader whose free budget is
 //                    spent does, so the photo import fails over to the in-browser model.

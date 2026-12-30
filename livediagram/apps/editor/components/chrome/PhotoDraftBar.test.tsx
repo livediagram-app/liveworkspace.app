@@ -20,9 +20,7 @@ describe('PhotoDraftBar', () => {
       <PhotoDraftBar {...base} draftCount={4} read={4} readError="ai_quota" matchedCount={0} />,
     );
     expect(
-      screen.getByText(
-        /4 found · the model key has used up its quota · type the words in yourself/,
-      ),
+      screen.getByText(/4 found · AI is resting for today · type the words in yourself/),
     ).toBeTruthy();
   });
 

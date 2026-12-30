@@ -137,7 +137,8 @@ export const virtualOffice: BlogArticle = {
     },
     {
       question: 'Is it free?',
-      answer: 'Yes. livehuddle is free and open source, and every feature works on the free plan.',
+      answer:
+        'Yes. livehuddle is free and open source, and almost every feature works on the free plan.',
     },
   ],
   try: {

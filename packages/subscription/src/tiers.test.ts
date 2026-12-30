@@ -6,8 +6,8 @@ import {
   limitReached,
   limitsFor,
   PER_MEMBER_LIMITS,
+  readTier,
   seatsFor,
-  TEAM_SEATS_MIN,
   TIER_LIMITS,
   TIER_NAMES,
   TIERS,
@@ -18,24 +18,31 @@ const GB = 1000 * MB;
 const MINUTE = 60_000;
 
 describe('the tiers', () => {
-  it('are Free, Pro and Pro for Teams', () => {
-    expect(TIERS).toEqual(['free', 'pro', 'team']);
-    expect(TIER_NAMES).toEqual({ free: 'Free', pro: 'Pro', team: 'Pro for Teams' });
-    expect(isTier('team')).toBe(true);
-    for (const value of ['Pro', 'legacy', '', null, 1]) expect(isTier(value)).toBe(false);
+  it('are Free and Pro', () => {
+    expect(TIERS).toEqual(['free', 'pro']);
+    expect(TIER_NAMES).toEqual({ free: 'Free', pro: 'Pro' });
+    expect(isTier('pro')).toBe(true);
+    for (const value of ['team', 'Pro', 'legacy', '', null, 1]) expect(isTier(value)).toBe(false);
+  });
+
+  it('read a stored team tier as Pro, and nothing else as one', () => {
+    expect(readTier('team')).toBe('pro');
+    expect(readTier('pro')).toBe('pro');
+    expect(readTier('free')).toBe('free');
+    for (const value of ['Team', '', null, undefined, 1]) expect(readTier(value)).toBeNull();
   });
 
   it("hold the spec's limits, number for number", () => {
     expect(TIER_LIMITS.free).toEqual({
+      spaceMembers: 5,
       automationRunsPerMonth: 250,
-      automationRules: 25,
       emailToBoardPerMonth: 100,
       formResponsesPerMonth: 100,
       publicRoadmaps: 0,
       publicKnowledgebases: 0,
       calendarFeeds: false,
       customDomains: false,
-      teamDriveSync: false,
+      driveSync: false,
       readerInsights: false,
       aiCreditsPerMonth: 50,
       imageStorageBytes: 500 * MB,
@@ -49,46 +56,24 @@ describe('the tiers', () => {
       ownAiKey: true,
     });
     expect(TIER_LIMITS.pro).toEqual({
-      automationRunsPerMonth: 5000,
-      automationRules: null,
+      spaceMembers: null,
+      automationRunsPerMonth: 2000,
       emailToBoardPerMonth: null,
-      formResponsesPerMonth: 10_000,
+      formResponsesPerMonth: 500,
       publicRoadmaps: null,
       publicKnowledgebases: null,
       calendarFeeds: true,
       customDomains: true,
-      teamDriveSync: false,
+      driveSync: true,
       readerInsights: true,
-      aiCreditsPerMonth: 500,
-      imageStorageBytes: 25 * GB,
+      aiCreditsPerMonth: 300,
+      imageStorageBytes: 5 * GB,
       imageMaxBytes: 25 * MB,
       historyDays: null,
       trashDays: 30,
       walkthroughMaxMs: 30 * MINUTE,
       walkthroughsStored: 250,
-      callMinutesPerMonth: 5000,
-      aiKnowledgeHistoryDays: 365,
-      ownAiKey: true,
-    });
-    expect(TIER_LIMITS.team).toEqual({
-      automationRunsPerMonth: 2500,
-      automationRules: null,
-      emailToBoardPerMonth: null,
-      formResponsesPerMonth: 5000,
-      publicRoadmaps: null,
-      publicKnowledgebases: null,
-      calendarFeeds: true,
-      customDomains: true,
-      teamDriveSync: true,
-      readerInsights: true,
-      aiCreditsPerMonth: 500,
-      imageStorageBytes: 25 * GB,
-      imageMaxBytes: 25 * MB,
-      historyDays: null,
-      trashDays: 30,
-      walkthroughMaxMs: 30 * MINUTE,
-      walkthroughsStored: 250,
-      callMinutesPerMonth: 2500,
+      callMinutesPerMonth: 2000,
       aiKnowledgeHistoryDays: 365,
       ownAiKey: true,
     });
@@ -103,61 +88,54 @@ describe('the tiers', () => {
       'callMinutesPerMonth',
     ]);
     expect(isPerMemberLimit('aiCreditsPerMonth')).toBe(true);
-    expect(isPerMemberLimit('automationRules')).toBe(false);
+    expect(isPerMemberLimit('spaceMembers')).toBe(false);
     expect(isPerMemberLimit('emailToBoardPerMonth')).toBe(false);
     expect(isPerMemberLimit('imageStorageBytes')).toBe(true);
     expect(isPerMemberLimit('imageMaxBytes')).toBe(false);
   });
 
-  it("count a team's seats as its members, never fewer than three", () => {
-    expect(TEAM_SEATS_MIN).toBe(3);
-    expect(seatsFor(0)).toBe(3);
-    expect(seatsFor(2)).toBe(3);
-    expect(seatsFor(3)).toBe(3);
-    expect(seatsFor(12)).toBe(12);
+  it("count a space's seats as its members, 1 for one nobody else is in, with no most", () => {
+    expect(seatsFor(0)).toBe(1);
+    expect(seatsFor(1)).toBe(1);
+    expect(seatsFor(2)).toBe(2);
     expect(seatsFor(7.9)).toBe(7);
-    expect(seatsFor(-4)).toBe(3);
-    expect(seatsFor(Number.NaN)).toBe(3);
-    expect(seatsFor(Number.POSITIVE_INFINITY)).toBe(3);
+    expect(seatsFor(201)).toBe(201);
+    expect(seatsFor(5000)).toBe(5000);
+    expect(seatsFor(-4)).toBe(1);
+    expect(seatsFor(Number.NaN)).toBe(1);
+    expect(seatsFor(Number.POSITIVE_INFINITY)).toBe(1);
   });
 
-  it("multiply a team's pooled limits by its seats and leave a person's alone", () => {
+  it("multiply Pro's pooled limits by the space's seats, and Free's never", () => {
     expect(limitsFor('free')).toBe(TIER_LIMITS.free);
-    expect(limitsFor('pro', 40)).toBe(TIER_LIMITS.pro);
-    expect(limitsFor('team')).toMatchObject({ aiCreditsPerMonth: 1500, callMinutesPerMonth: 7500 });
-    expect(limitsFor('team', 1)).toMatchObject({
-      aiCreditsPerMonth: 1500,
-      callMinutesPerMonth: 7500,
+    expect(limitsFor('free', 40)).toBe(TIER_LIMITS.free);
+    expect(limitsFor('pro')).toEqual(TIER_LIMITS.pro);
+    expect(limitsFor('pro', 2)).toMatchObject({
+      automationRunsPerMonth: 4000,
+      formResponsesPerMonth: 1000,
+      aiCreditsPerMonth: 600,
+      imageStorageBytes: 10 * GB,
+      callMinutesPerMonth: 4000,
     });
-    const ten = limitsFor('team', 10);
-    expect(ten).toMatchObject({
-      imageStorageBytes: 250 * GB,
-      automationRunsPerMonth: 25_000,
-      formResponsesPerMonth: 50_000,
-      aiCreditsPerMonth: 5000,
-      callMinutesPerMonth: 25_000,
+    // Past the 200 a team was once capped at.
+    const large = limitsFor('pro', 250);
+    expect(large).toMatchObject({
+      automationRunsPerMonth: 500_000,
+      formResponsesPerMonth: 125_000,
+      aiCreditsPerMonth: 75_000,
+      imageStorageBytes: 1250 * GB,
+      callMinutesPerMonth: 500_000,
     });
-    // Rules and Email to Board are unlimited on Pro for Teams, so seats never touch them.
-    expect(ten.automationRules).toBeNull();
-    expect(ten.emailToBoardPerMonth).toBeNull();
+    // Nothing else grows with seats.
+    const { pro } = TIER_LIMITS;
     expect({
-      ...ten,
-      automationRunsPerMonth: 2500,
-      formResponsesPerMonth: 5000,
-      aiCreditsPerMonth: 500,
-      imageStorageBytes: 25 * GB,
-      callMinutesPerMonth: 2500,
-    }).toEqual(TIER_LIMITS.team);
-  });
-
-  it("pool a team's Image Storage at 25 GB a seat, with no floor above the three-seat minimum (owner, 2026-12-06)", () => {
-    expect(limitsFor('team', 3).imageStorageBytes).toBe(75 * GB);
-    expect(limitsFor('team', 5).imageStorageBytes).toBe(125 * GB);
-    expect(limitsFor('team', 10).imageStorageBytes).toBe(250 * GB);
-    // Fewer joined members still pool the minimum three seats.
-    expect(limitsFor('team', 1).imageStorageBytes).toBe(75 * GB);
-    // Largest Image is one upload's size: it never grows with seats.
-    expect(limitsFor('team', 10).imageMaxBytes).toBe(TIER_LIMITS.team.imageMaxBytes);
+      ...large,
+      automationRunsPerMonth: pro.automationRunsPerMonth,
+      formResponsesPerMonth: pro.formResponsesPerMonth,
+      aiCreditsPerMonth: pro.aiCreditsPerMonth,
+      imageStorageBytes: pro.imageStorageBytes,
+      callMinutesPerMonth: pro.callMinutesPerMonth,
+    }).toEqual(pro);
   });
 
   it('say when a limit is reached, unlimited never running out', () => {
@@ -172,10 +150,9 @@ describe('the first tier that includes a limit', () => {
   it('is Pro for one Free leaves out, and Free for one every tier has', () => {
     expect(firstTierWith('publicRoadmaps')).toBe('pro');
     expect(firstTierWith('publicKnowledgebases')).toBe('pro');
-    expect(firstTierWith('automationRules')).toBe('free');
+    expect(firstTierWith('spaceMembers')).toBe('free');
     expect(firstTierWith('ownAiKey')).toBe('free');
-    // Only Pro for Teams has a team's Drive mirror: a person's Pro never reaches a team's work.
-    expect(firstTierWith('teamDriveSync')).toBe('team');
+    expect(firstTierWith('driveSync')).toBe('pro');
     expect(firstTierWith('calendarFeeds')).toBe('pro');
     expect(firstTierWith('customDomains')).toBe('pro');
     expect(firstTierWith('readerInsights')).toBe('pro');

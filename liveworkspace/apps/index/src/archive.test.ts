@@ -379,6 +379,114 @@ describe('while archived', () => {
   });
 });
 
+describe('its published forms', () => {
+  const FORM = { heading: 'H', boardTabId: null, responses: 3, latestAt: 1, code: 'Ab3_x' };
+  const pushForm = (id: string, form: unknown = FORM) =>
+    asApp(`/app/items/${id}/forms/f1`, { form });
+  const pushSeen = (id: string, personId: string, seen: number) =>
+    asApp(`/app/items/${id}/forms/f1/seen`, { personId, seen });
+  const code = async () =>
+    (
+      await call('/app/forms/Ab3_x', {
+        auth: 'lp-key',
+        headers: { 'X-Index-App': 'liveplanner' },
+      })
+    ).status;
+  const moveOut = (auth: string, id: string, teamId: string | null = null) =>
+    call(`/items/${id}`, { method: 'PATCH', auth, body: { teamId } });
+  const reads = (id: string) =>
+    h.db.sql
+      .prepare('SELECT person_id, seen FROM collab_form_reads WHERE item_id = ? ORDER BY person_id')
+      .all(id);
+
+  it('name no plan while it is archived, whatever is pushed, and do again once its app sends them', async () => {
+    const ada = await person('user_a');
+    const item = await makeItem(ada.auth);
+    await pushForm(item.id);
+    expect(await code()).toBe(200);
+    await archive(ada.auth, item.id);
+    expect(await code()).toBe(404);
+    // A response's push that crossed the archive, or an app that never heard of it.
+    expect((await pushForm(item.id)).status).toBe(204);
+    expect((await pushSeen(item.id, 'user_b', 1)).status).toBe(204);
+    expect(await code()).toBe(404);
+    expect(count('collab_forms', item.id)).toBe(0);
+    expect(reads(item.id)).toEqual([]);
+    await moveOut(ada.auth, item.id);
+    await pushForm(item.id);
+    expect(await code()).toBe(200);
+  });
+
+  it('keep the code in the Trash and through a restore', async () => {
+    const ada = await person('user_a');
+    const item = await makeItem(ada.auth);
+    await pushForm(item.id);
+    await call(`/items/${item.id}`, { method: 'DELETE', auth: ada.auth });
+    await call(`/items/${item.id}/restore`, { method: 'POST', auth: ada.auth });
+    expect(await code()).toBe(200);
+  });
+
+  it('keep what their owner had read, and nobody else’s', async () => {
+    const ada = await person('user_a', { teams: [{ id: 'team1' }] });
+    const item = await makeItem(ada.auth, { teamId: 'team1' });
+    await pushForm(item.id);
+    await pushSeen(item.id, 'user_a', 3);
+    await pushSeen(item.id, 'user_b', 2);
+    await archive(ada.auth, item.id);
+    expect(reads(item.id)).toEqual([{ person_id: 'user_a', seen: 3 }]);
+  });
+
+  it('write nothing for a push that says what is held', async () => {
+    const ada = await person('user_a');
+    const item = await makeItem(ada.auth);
+    await pushForm(item.id);
+    const writes = () => (h.db.sql.prepare('SELECT total_changes() AS n').get() as { n: number }).n;
+    const before = writes();
+    await pushForm(item.id);
+    expect(writes()).toBe(before);
+    await pushForm(item.id, { ...FORM, responses: 4 });
+    expect(writes()).toBe(before + 1);
+  });
+
+  it('bring back nobody’s access: an Editor link, a teammate and a stranger, before, during and after', async () => {
+    const teams = [{ id: 'team1' }];
+    const ada = await person('user_a', { teams });
+    const people = {
+      owner: ada.auth,
+      teammate: (await person('user_t', { teams })).auth,
+      editor: (await person('user_e')).auth,
+      stranger: (await person('user_s')).auth,
+    };
+    const item = await makeItem(ada.auth, { teamId: 'team1' });
+    const link = await share(ada.auth, item.id);
+    await visited(item.id, link.code, people.editor);
+    await pushForm(item.id);
+    const reach = async () => {
+      const out: Record<string, number> = {};
+      for (const [who, auth] of Object.entries(people)) {
+        const headers: Record<string, string> =
+          who === 'editor' ? { 'X-Share-Code': link.code } : {};
+        const res = await call(`/items/${item.id}/grant`, { method: 'POST', auth, headers });
+        out[who] = res.status;
+      }
+      return out;
+    };
+    expect(await reach()).toEqual({ owner: 200, teammate: 200, editor: 200, stranger: 404 });
+    await archive(ada.auth, item.id);
+    expect(await reach()).toEqual({ owner: 409, teammate: 404, editor: 404, stranger: 404 });
+    await moveOut(ada.auth, item.id);
+    await pushForm(item.id);
+    expect(await code()).toBe(200);
+    expect(await reach()).toEqual({ owner: 200, teammate: 404, editor: 404, stranger: 404 });
+    for (const table of ['share_links', 'shared_with', 'opens', 'use_days'])
+      expect(count(table, item.id), table).toBe(0);
+    // Their Inboxes neither: the form's responses are its owner's alone to hear of.
+    const forms = async (auth: string) =>
+      (await body<{ forms: unknown[] }>(await call('/inbox', { auth }))).forms.length;
+    expect(await Promise.all(Object.values(people).map(forms))).toEqual([1, 0, 0, 0]);
+  });
+});
+
 describe('the lists', () => {
   it('leave it out everywhere but Archived and Search', async () => {
     const ada = await person('user_a');

@@ -6,11 +6,11 @@ photo; 24 were labelled by eye (verbatim, casing as written) and 4 were
 labelled blank (two pieces of tape, the photographer's two shoes). Every reader
 got the same crops, cut exactly as `apps/editor/lib/photo-detect.ts` cuts them.
 
-**What shipped** ([Event storming](../../specs/021-event-storming/event-storming.md) Phase 9): the reader is pluggable. A model configured
-on the api reads the crops: Google defaults to `gemini-2.5-flash-lite` for this
-route, the cheapest tier and, measured here, also the most accurate. With no
-model configured the browser reads them with SmolVLM-256M, which keeps the photo
-import working with no key at all. Detection is in-browser either way.
+**What shipped** ([Note reader](../../specs/021-event-storming/note-reader.md)): the reader is pluggable. Built-in AI
+(Gemma 4 on Workers AI, [measured below](#built-in-ais-models-measured)) or a person's or team's own key reads the
+crops. With neither, the browser reads them with SmolVLM-256M, which keeps the photo
+import working with no AI service at all. The Google and `AI_BASE_URL` readers in this page's first table were options
+until 2026-12-30 and are kept as measurements. Detection is in-browser either way.
 
 Scoring is case- and punctuation-insensitive: **exact** is whole notes read
 perfectly, **words** is the share of true words present in the answer, **CER**
@@ -56,9 +56,7 @@ in the photo.
   Keep the plain prompt; handle blanks by the model's own consistent "No."
   answer, and let the review overlay catch the rest.
 - **A 7B VLM on a consumer GPU is near-perfect and free per call**, through
-  the existing `POST /api/ai/read-notes` route with `AI_BASE_URL` pointed at a
-  llama.cpp server. This is the cheapest "very good" option for anyone with a
-  GPU (or patience: it runs on CPU too).
+  a llama.cpp server.
 - **Cloud is a rounding error in cost.** On the cheap vision tier
   (Gemini Flash-Lite, gpt-5-nano, Qwen-VL-8B) a crop is ~300 prompt tokens and
   ~20 out, so a 40-note wall is a tenth of a cent; Google's free tier makes it
@@ -68,8 +66,7 @@ in the photo.
   `gemini-3.6-flash` (95% / 1.1%) while being about four times cheaper per token
   and four times faster on the same wall. Reading a sticky is a narrow, literal
   task, and the reasoning a bigger model adds is spent on a job that does not
-  need it. `AI_VISION_MODEL` exists precisely so the read path can differ from
-  the assistant's model.
+  need it.
 - **Budget headroom is not optional with a thinking model.** Reasoning tokens
   come out of `max_tokens`: at 300 for six crops `gemini-3.6-flash` returns
   half-written JSON with `finish_reason: "length"`, which looks exactly like a
@@ -253,8 +250,43 @@ walls, same crops:
 The strict schema removed the failures (0 of 123 batches against 5 of 41).
 Accuracy is the same within the noise of five runs; a small cost in character
 error is possible and not established. A failed batch loses six notes outright,
-so the worker now asks google for the strict schema, and keeps JSON
-mode only for a generic endpoint whose support is unknown ([Note reader](../../specs/021-event-storming/note-reader.md)).
+so the worker asked Google for the strict schema. Built-in AI is told the schema in words instead, answered every batch
+of its test readably that way, and is asked once more if one does not parse.
+
+## Built-in AI's models, measured
+
+2026-12-30 (Work Tracker 1592): can a model on Workers AI, which needs no key, read notes well enough to be the reader?
+Every model there that takes pictures read the same 42 crops, six to a request, with the worker's own prompt. The crops
+were cut by hand from freely licensed photos and labelled by eye; scoring is as above, and brackets hold the number of
+notes scored.
+
+- **Angled**: 18 English notes, neat to scrawled marker, shot from the side.
+- **Dim**: 12 German notes, neat and messy, in poor light.
+- **Pencil**: 6 notes in faint pencil; 3 could be labelled, 1 could not be read by eye either (a check on invention).
+- **Glare**: 6 of the angled notes with glare drawn over them. Simulated: no freely licensed photo with real glare
+  was found.
+
+| Model                                      | Angled (18): exact, words, CER | Dim (12)      | Pencil (3)    | Glare (6)    | Failed requests | Time a request | USD per M in / out |
+| ------------------------------------------ | ------------------------------ | ------------- | ------------- | ------------ | --------------- | -------------- | ------------------ |
+| **Gemma 4 26B A4B**, strict schema         | 14, 88%, 4.7%                  | 6, 94%, 4.5%  | 0, 79%, 6%    | 6, 100%, 0%  | 0/7             | 1.7 to 7.2 s   | 0.10 / 0.30        |
+| **Gemma 4 26B A4B**, as shipped (streamed) | 14, 88%, 5.0%                  | 6, 95%, 3.5%  | 1, 88%, 4%    | 6, 100%, 0%  | 0/7             | 2.7 to 26.3 s  | 0.10 / 0.30        |
+| DeepSeek V4.1 Flash                        | 14, 92%, 6.3%                  | 5, 91%, 5.6%  | 1, 71%, 11.3% | 6, 100%, 0%  | 0/7             | 1.4 to 2.5 s   | 0.30 / 1.20        |
+| Qwen 3.8 27B                               | 14, 94%, 7.6%                  | 3, 90%, 4.9%  | 0, 63%, 23.3% | 6, 100%, 0%  | 0/7             | 3.1 to 10.7 s  | 0.45 / 3.20        |
+| Llama 4 Scout                              | 12, 88%, 6.9%                  | 2, 85%, 7.6%  | 1, 71%, 16%   | 5, 95%, 0.8% | 0/7             | 6.9 to 22.2 s  | 0.27 / 0.85        |
+| Mistral Small 3.1                          | 10, 71%, 18.9%                 | 2, 79%, 10.8% | 0, 54%, 22.7% | 4, 89%, 2.3% | 0/7             | 2.3 to 6.8 s   | 0.351 / 0.555      |
+| Inkling 2 Small                            | 14, 88%, 4.7%                  | failed        | failed        | 3, 79%, 3.8% | 3/7             | 3.6 to 6.5 s   | 0.30 / 1.00        |
+
+- **Gemma 4 reads well enough.** About nine words in ten, no request failed, and what it gets wrong is mostly a letter
+  or two. No model invented words for the note that could not be read.
+- **It is a step below the Google model it replaces in accuracy**, by different photos (99% of words on one straight,
+  well lit wall), so the two numbers are not a fair race. The review shows every note's words before any is added.
+- **It costs almost nothing**: 13,257 tokens in and 1,112 out for the 42 notes, about $0.0017, so an AI credit's 24
+  notes cost about $0.001.
+- The set is small: a difference of one or two notes between models is noise.
+
+Photos, from Wikimedia Commons: "Stickies to brainstorm Edit.2014..jpg" (CC BY-SA 3.0), "TechnicalWishlist Workshop
+Search 16-18 Munich StickyNotesWall2.jpg" (CC BY 4.0) and "Sticky notes attached to a closet (2018) 01.jpg"
+(CC BY-SA 4.0).
 
 ## Browser feasibility, honestly
 
@@ -299,7 +331,7 @@ Worth re-running when any of these is true:
 What would actually change the shipped decision: an in-browser reader within a
 few points of the hosted one, at a download a phone will tolerate. At that point
 the server path becomes the fallback rather than the default, and the photo
-import stops needing a key for full quality.
+import stops needing a server for full quality.
 
 ## Reproducing
 
@@ -312,16 +344,17 @@ pnpm bench:readers --photo ~/wall.png --truth ~/wall-truth.json
 
 # Fill in each note's words by eye from the crops it wrote ("" for a blank one),
 # then score any OpenAI-compatible reader against them:
-GOOGLE_AI_STUDIO_API_KEY=... pnpm bench:readers \
-  --photo ~/wall.png --truth ~/wall-truth.json --model gemini-2.5-flash-lite
+CLOUDFLARE_API_TOKEN=... pnpm bench:readers --photo ~/wall.png --truth ~/wall-truth.json \
+  --base https://api.cloudflare.com/client/v4/accounts/<account id>/ai/v1 \
+  --model @cf/google/gemma-4-26b-a4b-it --key-var CLOUDFLARE_API_TOKEN
 
 # A local llama.cpp, or anything else that speaks the same wire:
 pnpm bench:readers --photo ~/wall.png --truth ~/wall-truth.json \
-  --base http://127.0.0.1:4271/v1 --model qwen2.5-vl-7b --key-var NONE
+  --base http://127.0.0.1:4271/v1 --model qwen2.5-vl-7b
 ```
 
 It cuts crops at the resolution production uses, sends them through the api
-worker's own prompt and request shape (six per call, JSON mode, the same token
+worker's own prompt (six per call, a strict schema of the answer, the same token
 budget), and appends a scored row to `read-bench-results.md` beside the truth
 file. Labels are keyed by each note's POSITION rather than its index, because an
 index silently rots the moment the detector finds one sticky more than last time,

@@ -183,7 +183,7 @@ export interface AutomationErrorBody {
   aiKey?: {
     source: 'item' | 'team' | 'account';
     provider: 'anthropic' | 'openai' | null;
-    kind: 'bad-key' | 'no-credit' | 'model-unavailable' | 'unreadable';
+    kind: 'bad-key' | 'no-credit' | 'model-unavailable' | 'no-pictures' | 'unreadable';
   };
   // With Pro on, a refusal a tier limit caused (liveworkspace/docs/specs/019-subscription/subscription.md "What
   // people see"): which limit, what is used and the most the owner's tier allows; `guest`: the owner has no account.

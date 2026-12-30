@@ -61,6 +61,9 @@ const TYPE_SETTINGS: Readonly<Record<QuestionType, readonly Setting[]>> = {
   single: ['options', 'other', 'dropdown'],
   multi: ['options', 'other', 'min', 'max'],
   rating: ['scale', 'style', 'lowLabel', 'highLabel'],
+  nps: ['lowLabel', 'highLabel'],
+  // Its five answers are fixed.
+  agree: [],
   checkbox: [],
   duration: ['placeholder'],
   colour: [],
@@ -177,7 +180,7 @@ export function applyQuestionSet(
   if ((next.lowLabel || next.highLabel) && next.type === 'rating' && next.style !== 'numbers')
     return refuse(
       'labels_need_numbers',
-      'Low and high labels show on a rating whose style is "numbers".',
+      'Low and high labels show on an NPS, or on a rating whose style is "numbers".',
     );
   if (next.type === 'multi') {
     // As the builder counts them: its options and Other, when it has one. 0 is no bound, as a stored form reads it.

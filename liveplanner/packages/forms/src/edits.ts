@@ -11,6 +11,7 @@ import {
   SECTIONS_MAX,
 } from './limits';
 import { TITLE_TYPES } from './mapping';
+import { AGREE_OPTIONS, NPS_HIGH_LABEL, NPS_LOW_LABEL } from './nps';
 import {
   questionsOf,
   type AnswerTarget,
@@ -66,6 +67,11 @@ export function blankQuestion(type: QuestionType, id: string): FormQuestion {
     q.scale = RATING_SCALE_DEFAULT;
     q.style = 'stars';
   }
+  if (type === 'nps') {
+    q.lowLabel = NPS_LOW_LABEL;
+    q.highLabel = NPS_HIGH_LABEL;
+  }
+  if (type === 'agree') q.options = [...AGREE_OPTIONS];
   return q;
 }
 
@@ -211,7 +217,8 @@ export function updateQuestion(
   });
 }
 
-// A new type keeps the prompt, help and required; options carry between the two choice types; anything the new type
+// A new type keeps the prompt, help and required; options carry between the two choice types, and from
+// an Agree or Disagree to either; anything the new type
 // cannot use goes, and so does a Title mapping it cannot take (a field mapping is checked where it is shown, as a
 // field may fit or not by its options).
 export function setQuestionType(
@@ -227,7 +234,7 @@ export function setQuestionType(
     if (q.help) next.help = q.help;
     if (q.required) next.required = true;
     const choice = (t: QuestionType) => t === 'single' || t === 'multi';
-    if (choice(q.type) && choice(type)) {
+    if ((choice(q.type) || q.type === 'agree') && choice(type)) {
       next.options = [...(q.options ?? [])];
       if (q.other) next.other = true;
     }

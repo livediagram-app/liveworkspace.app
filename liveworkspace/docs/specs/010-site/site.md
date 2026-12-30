@@ -405,7 +405,7 @@ GitHub, Email to Board and calendar feeds, Hugging Face and GitHub among the pro
 merchant of record), Where Your Data Is Kept (no region is pinned, so transfers outside the UK and EEA), Why We Use
 Your Data (the lawful bases) and Your Rights (how each is exercised, and the ICO). The terms gained Paid Plans, saying
 only what the code and [subscription.md](../019-subscription/subscription.md) do (monthly, tax included, Stripe the
-seller, cancel at the period's end, 7 days of grace, per member with 3 at least, no trial, nothing deleted on a
+seller, cancel at the period's end, 7 days of grace, £6 for each member of the space with no least number, no trial, nothing deleted on a
 downgrade but history older than the tier keeps). livesites's published sites (2026-12-20, from livesites/docs/specs/040-publishing: abuse.md and hosting.md) are in both:
 the terms say a published site is its owner's public content, that publishing at a lasting address needs an account,
 what a free address may not ask for, the Report page, holds and takedown; the privacy policy says a published site sets
@@ -413,7 +413,7 @@ no cookies, runs no analytics and loads no third-party fonts, that its forms are
 keeps (90 days, a network hash, never the address). That wording is the owner's to review before launch. Where the code breaks a promise the page makes, the page keeps the
 promise and the break is a bug card, never a softer sentence. The operator's legal name, address and ICO
 registration, the refund and cancellation terms, and the vendor settings the policy relies on (AI Gateway logging,
-the Gemini key's paid tier, the providers' transfer terms) are the owner's to confirm, never guessed here. Pro stays
+the providers' transfer terms) are the owner's to confirm, never guessed here. Pro stays
 out of both pages while it is off: the terms' availability sentence and Paid Plans, and the privacy policy's Stripe
 line and Paying for Pro, read `proOn()`. The products' landing-page privacy promises are one shared builder,
 `@liveworkspace/marketing-site/components/privacy/privacy-promises`, so a promise changes in every product together; each
@@ -523,7 +523,7 @@ home page's look in both modes:
    - **People** (violet): everyone with their teams; Make Admin and Remove Admin, always at least one admin; find
      anyone by name; Import From CSV, checked and reported before anything is saved.
    - **Billing** (emerald, only with Pro on): All teams or Chosen teams; a seat once a person; a team already paying
-     is never charged twice; priced per seat a month as Pro for Teams, linking to Pricing.
+     is never charged twice; priced per member a month as Pro, linking to Pricing.
    - **AI** (amber): AI in Teams turns AI off in every one of its teams' work at once; a team can turn it off, never
      back on where the organisation turned it off; every change in the Audit Log; a team's own Anthropic or OpenAI
      key.

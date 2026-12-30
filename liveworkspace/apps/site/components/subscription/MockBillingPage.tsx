@@ -22,7 +22,7 @@ type Load =
 
 /**
  * The mock billing portal (subscription.md "Billing", Manage Billing): the subscription and its state, Cancel
- * Subscription and Resume, a team's seats, and, set apart, the Test Controls that stand in for what the payment
+ * Subscription and Resume, its seats, and, set apart, the Test Controls that stand in for what the payment
  * provider will report (a failed renewal, a recovered payment, grace running out, the period ending, a renewal, a
  * change of seats). Every action answers with the subscription as it now stands, and the page draws that.
  */
@@ -100,7 +100,7 @@ export function MockBillingPage() {
               </h1>
               <p className="text-sm text-slate-600 dark:text-slate-300">
                 {load.portal.ownerName}
-                {load.portal.members === null ? ', personal library' : ', team library'}
+                {load.portal.members === null ? ', My Work' : ''}
               </p>
             </div>
             <a

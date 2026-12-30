@@ -87,10 +87,10 @@ export const articles: Article[] = [
   },
   {
     slug: 'pro',
-    title: 'Pro and Pro for Teams',
-    description: 'What Pro raises, whose limits an item uses, upgrading, and asking a team admin.',
+    title: 'Pro',
+    description: 'What Pro raises, whose limits an item uses, upgrading, and asking an admin.',
     keywords:
-      'pro pro for teams subscription subscribe upgrade plan tier free paid price pricing billing manage billing checkout limits usage ai credits automation runs storage ask an admin choose a team seats',
+      'pro team pro subscription subscribe upgrade plan tier free paid price pricing billing manage billing checkout limits usage ai credits automation runs storage ask an admin choose a space team teams seats members price per member limit people',
     category: 'Account and Data',
     categorySlug: 'account-and-data',
     apps: [
@@ -433,9 +433,10 @@ export const articles: Article[] = [
   {
     slug: 'personal-space',
     title: 'My Work and Folders',
-    description: 'Your own library: the folders you create, and your unfiled canvases at its root.',
+    description:
+      'The space that comes with your account: your folders, your unfiled canvases, and the people you add.',
     keywords:
-      'my documents personal space library work your diagrams own files root folder organise organize unsorted unfiled made by ai generated bookmark pin quick access canvas projects plans designs spaces',
+      'my documents personal space library work your diagrams own files root folder organise organize unsorted unfiled made by ai generated bookmark pin quick access canvas projects plans designs spaces share my work invite people add people members people tab',
     category: 'Explorer',
     categorySlug: 'explorer',
     group: 'Your Library',
@@ -451,7 +452,7 @@ export const articles: Article[] = [
     byApp: {
       liveknowledge: {
         description:
-          'Your own library: the folders you create, and your unfiled knowledgebases at its root.',
+          'The space that comes with your account: your folders, your unfiled knowledgebases, and the people you add.',
       },
     },
   },

@@ -98,11 +98,13 @@ export { shareAccessOf } from '@liveworkspace/index-app';
 // Who the index is asked for on this request's behalf (index-service.ts): an API token's or a workbench session's
 // account, vouched for with this app's key, or the browser's own bearer (none for a link visitor).
 export function grantCallerOf(ctx: RouteContext): GrantCaller {
+  // Whose network the index counts a wrong share code or password against.
+  const visitor = ctx.request.headers.get('CF-Connecting-IP');
   if (ctx.token || ctx.workbench) {
     const personId = ctx.verifiedUserId ?? ctx.resolveOwner() ?? '';
-    return { kind: 'delegate', personId, teams: (ctx.teams ?? []).map((t) => t.id) };
+    return { kind: 'delegate', personId, teams: (ctx.teams ?? []).map((t) => t.id), visitor };
   }
-  return { kind: 'bearer', token: ctx.bearer ?? null };
+  return { kind: 'bearer', token: ctx.bearer ?? null, visitor };
 }
 
 // What a caller holds on a plan (docs/specs/013-workspace/share-roles.md): a level, the one tab it is confined to

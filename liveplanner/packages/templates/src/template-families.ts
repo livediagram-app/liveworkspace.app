@@ -55,6 +55,7 @@ const TEMPLATE_FAMILY: Record<TemplateKind, TemplateFamily | null> = {
   'rsvp-form': null,
   'job-application-form': null,
   'contact-form': null,
+  'survey-form': null,
 };
 
 /** The family a project made from this template belongs to; null for no template or no family. */

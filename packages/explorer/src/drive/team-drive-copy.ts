@@ -1,14 +1,14 @@
 // A team's Google Drive card, its words and phases (liveworkspace/docs/specs/005-drive/drive.md "The team's card"):
 // pure, so every state is tested; teams/page/TeamDriveCard.tsx draws them. The status keeps the Cloud Sync row's
-// words, and one width per phase (the card reserves the widest of the phase). A team not on Pro for Teams (drive.md
-// "Pro for Teams") sees the `pro` phase in place of Connect, and a mirror its team dropped off it is paused.
+// words, and one width per phase (the card reserves the widest of the phase). A space on Free (drive.md
+// "Pro") sees the `pro` phase in place of Connect, and a mirror its team left on Free is paused.
 import type { DriveTeamConnectionAnswer } from '@liveworkspace/drive';
 import type { DriveCallError } from '@liveworkspace/drive/client';
 import { relativeSince } from '../time';
 
 export type TeamDriveConnection = Extract<DriveTeamConnectionAnswer, { connected: true }>;
 
-/** What the card knows: still asking, not connected (`included` false: the team isn't on Pro for Teams), connected
+/** What the card knows: still asking, not connected (`included` false: the space is on Free), connected
  *  (kept, marked unreachable when a later read failed), unreachable with nothing known, or no Drive in this deployment
  *  (no card). */
 export type TeamDriveRow =
@@ -37,12 +37,12 @@ export const TEAM_DRIVE_OFFLINE = 'Can’t reach Google Drive. Trying again auto
 export const TEAM_DRIVE_TAKEN = 'Another admin connected Google Drive first.';
 export const TEAM_DRIVE_NOT_ADMIN = 'Only the team’s admins can set up Google Drive.';
 export const TEAM_DRIVE_FAILED = 'Couldn’t do that just now. Try again in a moment.';
-/** The team isn't on Pro for Teams: what the card offers in place of Connect. */
+/** The space is on Free: what the card offers in place of Connect. */
 export const TEAM_DRIVE_PRO_INTRO =
-  'Mirror this team’s files and folders into one Google Drive folder. Google Drive sync for teams comes with Pro for Teams.';
+  'Mirror this team’s files and folders into one Google Drive folder. Google Drive sync comes with Pro.';
 export const TEAM_DRIVE_PLAN_PAUSED =
-  'Syncing is paused because this team is no longer on Pro for Teams. The folder and files already in Google Drive stay, and syncing picks up where it left off once the team upgrades.';
-export const TEAM_DRIVE_NEEDS_PRO = 'Google Drive sync for teams comes with Pro for Teams.';
+  'Syncing is paused because this space is on Free. The folder and files already in Google Drive stay, and syncing picks up where it left off once it has Pro.';
+export const TEAM_DRIVE_NEEDS_PRO = 'Google Drive sync comes with Pro.';
 
 const plain = (text: string): TeamDriveStatus => ({ text, warn: false });
 const warn = (text: string): TeamDriveStatus => ({ text, warn: true });
@@ -55,7 +55,7 @@ const STATUS = {
   notSynced: plain('Not synced yet'),
   offline: warn('Offline'),
   paused: warn('Paused'),
-  pro: plain('Pro for Teams'),
+  pro: plain('Pro'),
 } as const;
 
 const copying = (p: { done: number; total: number }) => plain(`Copying ${p.done} of ${p.total}…`);
@@ -80,7 +80,7 @@ export function teamDrivePhase(row: TeamDriveRow): TeamDrivePhase {
     : 'connected';
 }
 
-/** Whether the card offers Upgrade Team: the team isn't on Pro for Teams, connected or not. */
+/** Whether the card offers Upgrade to Pro: the space is on Free, connected or not. */
 export function teamDriveNeedsPro(row: TeamDriveRow): boolean {
   return (
     (row.kind === 'not_connected' && row.included === false) ||

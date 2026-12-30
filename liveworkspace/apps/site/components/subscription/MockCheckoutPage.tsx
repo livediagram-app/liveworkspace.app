@@ -4,7 +4,6 @@ import { useEffect, useState } from 'react';
 import { lucideLock } from '@liveworkspace/icons/lucide';
 import {
   formatPrice,
-  paidTierOf,
   TIER_NAMES,
   type MockCheckout,
   type MockCheckoutAction,
@@ -119,8 +118,6 @@ function CheckoutCard({
   onCancel: () => void;
 }) {
   const tier = TIER_NAMES[checkout.tier];
-  // A team's checkout, or an organisation's for its teams: priced by the seat.
-  const team = paidTierOf(checkout.owner) === 'team';
   const money = (amount: number) => formatPrice(amount, checkout.currency);
   const total = money(checkout.amount);
   return (
@@ -151,21 +148,19 @@ function CheckoutCard({
                 <ProBadge form="solid" size="sm" label="Pro" tooltip={false} />
               </span>
               <span className="text-xs text-slate-500 dark:text-slate-400">
-                {team
-                  ? `For ${checkout.ownerName}, a team’s shared library`
-                  : `For ${checkout.ownerName}, your personal library`}
+                {checkout.owner.startsWith('p:')
+                  ? `For ${checkout.ownerName}, My Work`
+                  : `For ${checkout.ownerName}`}
               </span>
             </dt>
             <dd className="font-medium text-slate-900 tabular-nums dark:text-white">{total}</dd>
           </div>
-          {team ? (
-            <div className="flex items-center justify-between gap-4 text-slate-600 dark:text-slate-300">
-              <dt>Seats</dt>
-              <dd className="tabular-nums">
-                {checkout.seats} × {money(checkout.unitAmount)} a member
-              </dd>
-            </div>
-          ) : null}
+          <div className="flex items-center justify-between gap-4 text-slate-600 dark:text-slate-300">
+            <dt>Members</dt>
+            <dd className="tabular-nums">
+              {checkout.seats} × {money(checkout.unitAmount)} a member
+            </dd>
+          </div>
           <div className="flex items-center justify-between gap-4 border-t border-slate-200 pt-3 font-semibold text-slate-900 dark:border-slate-700 dark:text-white">
             <dt>Total a Month</dt>
             <dd className="tabular-nums">{total}</dd>

@@ -101,7 +101,14 @@ is; this records how it is built.
 - Slot: `PaletteTile` `compact quickPick` (the strip tile: 36px, `w-[36px]` so the phone top row's `[&_.w-9]:w-11` passes
   it by and `phone:w-8` keeps it 32px wide; the key at `bottom-[3px] right-1`, hidden on touch), keyed
   by index so slots never move; inside, a span keyed by the tile id with `animate-fade-in motion-reduce:animate-none`
-  (150ms) so a changed occupant fades in place. A `Divider` follows the group.
+  (150ms) so a changed occupant fades in place.
+- Tray (Work Tracker 2072): the group itself is `rounded-lg bg-brand-50/60 ring-1 ring-inset ring-brand-100
+dark:bg-brand-500/[0.08] dark:ring-brand-500/20` (`QUICK_PICK_TRAY`), against the Selection Mode button's `bg-brand-50`
+  / `brand-500/15` and an armed tile's `bg-brand-100` / `brand-500/20` with a `brand-300` ring. The ring is inset, so a
+  phone's swiping rail never clips it and the tray adds no size. It stands 4px off its neighbours (`ml-0.5 mr-1`, the
+  left margin dropped on a phone) in place of a `Divider`. No picks, no group, no tray.
+- On the tray a tile (`quickPick`) is `rounded-lg`, hovers `brand-100/60` (dark `brand-500/15`), and draws its key in
+  `slate-600` (dark `slate-400`).
 - No empty state: the starters always fill the slots.
 
 ## Accessibility

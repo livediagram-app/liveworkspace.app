@@ -14,12 +14,12 @@ async function capabilities(env: Partial<Env>) {
 }
 
 describe('aiEnabled (docs/specs/021-event-storming/note-reader.md)', () => {
-  it('is off with no model key', async () => {
+  it('is off without the AI binding', async () => {
     expect((await capabilities({})).aiEnabled).toBe(false);
   });
 
-  it('is on with one key', async () => {
-    expect((await capabilities({ GOOGLE_AI_STUDIO_API_KEY: 'g' })).aiEnabled).toBe(true);
+  it('is on with it, and needs no key', async () => {
+    expect((await capabilities({ AI: { run: async () => null } })).aiEnabled).toBe(true);
   });
 });
 

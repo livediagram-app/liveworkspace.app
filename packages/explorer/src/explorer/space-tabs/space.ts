@@ -93,7 +93,7 @@ export function assetViewOf(kind: AssetKind, team: string | null): ExplorerView 
 }
 
 /** The space a view is the tab of, and which tab: a space's Dashboard, its root list (Files), one of its Assets kinds,
- *  its Trash or My Work's Usage. Null for any other view, a folder's included (a folder's page has no tabs). A team's
+ *  its Trash or My Work's People or Usage. Null for any other view, a folder's included (a folder's page has no tabs). A team's
  *  Dashboard, Files, People, Usage and Audit Log are its team view's own tabs, and its Brand the Assets tab's. */
 export function spaceTabOfView(view: ExplorerView): { space: TrashSpace; tab: SpaceTab } | null {
   switch (view.kind) {
@@ -103,6 +103,8 @@ export function spaceTabOfView(view: ExplorerView): { space: TrashSpace; tab: Sp
       return { space: { team: null }, tab: 'files' };
     case 'usage':
       return { space: { team: null }, tab: 'usage' };
+    case 'people':
+      return { space: { team: null }, tab: 'people' };
     case 'brand':
       return { space: { team: null }, tab: 'assets' };
     case 'team':

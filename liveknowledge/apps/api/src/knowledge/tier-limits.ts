@@ -15,8 +15,6 @@ import {
   type Entitlement,
   type Gauge,
   type GaugeResult,
-  type ItemCountResult,
-  type ItemMeter,
   type ItemTier,
   type Limits,
   type LimitKey,
@@ -40,17 +38,6 @@ type KnowledgeTier = Pick<ItemTier, 'on' | 'guest' | 'limit'> & {
 /** The most pages one knowledgebase holds: a fixed bound on every tier (MAX_KNOWLEDGEBASE_PAGES, 500). An owner's
  *  pages over all their knowledgebases are not limited (owner, 2026-12-06). */
 export const knowledgePagesMax = (_tier?: KnowledgeTier | null): number => MAX_KNOWLEDGEBASE_PAGES;
-
-/** The knowledgebase is going for good: its rules leave its owner's counts (019 "Meters": item counts),
- *  told while its head still names the owner, in the background. Nothing with Pro off; a refresh never throws. */
-export async function leaveItemCounts(
-  tier: Pick<ItemTier, 'on' | 'fresh' | 'refresh' | 'recount'>,
-  documentId: string,
-): Promise<void> {
-  if (!tier.on) return;
-  if (!tier.fresh()) await tier.refresh();
-  tier.recount('rules', documentId, 0);
-}
 
 /** The days of page reads and agents seen kept: the tier's AI Knowledge History, 90 with Pro off. */
 export const knowledgeHistoryDays = (tier: KnowledgeTier | null): number =>
@@ -119,30 +106,6 @@ export class WorkerTier implements KnowledgeTier {
   async spend(meter: SpendMeter, amount = 1): Promise<SpendResult | null> {
     if (!this.on || !this.owner) return null;
     return this.client.spend(this.owner, meter, amount);
-  }
-
-  /** The knowledgebase's standing count told to the service (ItemTier's `count`): null with Pro off, for a guest's
-   *  and for nobody's. */
-  async count(
-    meter: ItemMeter,
-    item: string,
-    used: number,
-    adding = false,
-  ): Promise<ItemCountResult | null> {
-    if (!this.on || !this.owner) return null;
-    return this.client.countItem({
-      owner: this.owner,
-      meter,
-      item,
-      used,
-      ...(adding ? { adding: true } : {}),
-    });
-  }
-
-  /** A count that did not grow (a delete): recorded whatever the total, never refused. */
-  async recount(meter: ItemMeter, item: string, used: number): Promise<void> {
-    if (!this.on || !this.owner) return;
-    await this.client.countItem({ owner: this.owner, meter, item, used }).catch(() => undefined);
   }
 
   /**

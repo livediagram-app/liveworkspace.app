@@ -12,13 +12,11 @@ import type {
 } from '@liveworkspace/subscription';
 import type { OwnerViewLoad, SubscriptionLoad } from '../state';
 
-/** What the upgrade dialog opens on: whose subscription (the person's own when not given), the limit that was met,
- *  which the comparison points at, and the side to start on where no one team is meant (the pricing page's Get Pro
- *  for Teams). */
+/** What the upgrade dialog opens on: whose subscription (My Work when not given), and the limit that was met,
+ *  which the comparison points at. */
 export type UpgradeTarget = {
   owner?: OwnerScope | null;
   limit?: LimitKey | null;
-  subscribeFor?: 'me' | 'team';
 };
 
 /** Whether the page knows who is signed in yet. A page that does not ask until it knows hands `checking`. */
@@ -51,7 +49,7 @@ export type SubscriptionHost = {
   /** A team its organisation's admin entered, outside their token: its plan is read once and listed among their
    *  teams in `load` from then on. Absent where the host has no service. */
   enterTeam?: (teamId: string) => void;
-  /** Asks a team's admins for Pro for Teams, as one of its members; the team's `askedAt` follows the answer.
+  /** Asks a space's admins for Pro, as one of its members; the space's `askedAt` follows the answer.
    *  Rejects with the service's refusal. */
   askTeam: (
     owner: OwnerScope,
@@ -62,6 +60,8 @@ export type SubscriptionHost = {
    *  again. */
   dismissEnded: (owner: OwnerScope) => void;
   pricingHref: string;
+  /** An organisation's Billing tab, where what it pays for its spaces is managed. */
+  organisationHref: (organisationId: string) => string;
   /** Where signing in goes, coming back to the given address. Null where the host handed none. */
   signInHref: ((returnTo: string) => string) | null;
 };
@@ -69,6 +69,10 @@ export type SubscriptionHost = {
 /** The pricing page's address on the service's origin. */
 export const pricingHrefOn = (origin: string): string =>
   `${withoutTrailingSlashes(origin)}/pricing`;
+
+/** An organisation's Billing tab on the service's origin. */
+export const organisationHrefOn = (origin: string, organisationId: string): string =>
+  `${withoutTrailingSlashes(origin)}/explorer/organisation?id=${encodeURIComponent(organisationId)}&tab=billing`;
 
 /** `refresh` where there is nothing to read again: no provider, Pro off, or the provider's working half not in yet. */
 export const noRefresh = async (): Promise<void> => {};

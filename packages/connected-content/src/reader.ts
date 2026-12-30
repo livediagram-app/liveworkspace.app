@@ -5,7 +5,14 @@ import { articleFlowOf, articleOf, coverOf, type ArticleItem } from './articles'
 import { docsPagesOf, docsTree, type TreeRow } from './docs';
 import { zoneFiguresOf } from './figures';
 import { formOf, type PublicFormAnswer } from './forms';
-import { readCardPictureIds, readCards, readCardsOutline, type CardsOutline } from './cards';
+import {
+  cardsOutlineOf,
+  readCardPictureIds,
+  readCards,
+  readPlanOutline,
+  type CardsOutline,
+} from './cards';
+import { readSheetChoices, readSheetRows } from './sheet-rows';
 import {
   base64,
   diagramTabsOf,
@@ -60,7 +67,7 @@ export type ConnectedReader = {
   designTab(designId: string): Promise<{ tabId: string; tab: object }>;
   /** A livediagram diagram's tabs, in its order, for Connect Content's choice. */
   diagramTabs(diagramId: string): Promise<{ id: string; name: string }[]>;
-  /** A plan's boards, card types and the fields a Cards section may show. */
+  /** A plan's boards, card types and sheets, and the fields and columns a Cards section may show: never a value. */
   cardsOutline(planId: string): Promise<CardsOutline>;
   /** The media ids a plan's cards show as pictures: what the editor may show of the media service for that plan. */
   cardPictureIds(planId: string): Promise<string[]>;
@@ -81,6 +88,7 @@ type IndexItem = {
   createdAt: number;
   updatedAt: number;
   trashedAt?: number | null;
+  archivedAt?: number | null;
   summary?: { pageKind?: unknown; pages?: unknown; [k: string]: unknown };
 };
 
@@ -146,12 +154,12 @@ export function connectedReader(deps: ReaderDeps): ConnectedReader {
         res.status >= 500 ? 'unavailable' : 'no_access',
         res.status >= 500
           ? "Your Explorer didn't answer. Try again."
-          : `You can't open this ${noun} any more.`,
+          : `You can't open this ${noun}.`,
       );
     const body = await bodyOf<{ grant?: string; expiresAt?: number; trashed?: boolean }>(res);
     if (body.trashed) throw new ReadFailure('gone', `This ${noun} is in the Trash.`);
     if (typeof body.grant !== 'string')
-      throw new ReadFailure('no_access', `You can't open this ${noun} any more.`);
+      throw new ReadFailure('no_access', `You can't open this ${noun}.`);
     // The index answers `expiresAt` in seconds or ms; either way a minute before it.
     const raw = typeof body.expiresAt === 'number' ? body.expiresAt : 0;
     const expires = raw > 0 && raw < 1e12 ? raw * 1000 : raw || now() + 600_000;
@@ -177,7 +185,7 @@ export function connectedReader(deps: ReaderDeps): ConnectedReader {
     if (res.status >= 500) throw unavailable(app);
     if (res.status === 404 || res.status === 410)
       throw new ReadFailure('gone', `This ${noun} isn't there any more.`);
-    if (!res.ok) throw new ReadFailure('no_access', `You can't open this ${noun} any more.`);
+    if (!res.ok) throw new ReadFailure('no_access', `You can't open this ${noun}.`);
     return res;
   }
 
@@ -185,11 +193,14 @@ export function connectedReader(deps: ReaderDeps): ConnectedReader {
     `/api/${ITEMS_SEGMENT[app]}/${encodeURIComponent(id)}`;
 
   async function listItems(query: Record<string, string>): Promise<IndexItem[]> {
-    const qs = new URLSearchParams({ view: 'all', limit: '60', ...query });
+    // `search` is everything the person can open, items they were only sent a link to included; a folder's list is all.
+    const view = query.folder ? 'all' : 'search';
+    const qs = new URLSearchParams({ view, limit: '60', ...query });
     const res = await index(`/api/index/items?${qs}`);
     if (!res.ok) throw new ReadFailure('unavailable', "Your Explorer couldn't be read. Try again.");
     const body = await bodyOf<{ items?: IndexItem[] }>(res);
-    return (body.items ?? []).filter((i) => !i.trashedAt);
+    // An archived item can't be shown until it is moved out (its grant says so).
+    return (body.items ?? []).filter((i) => !i.trashedAt && !i.archivedAt);
   }
 
   async function lookup(ids: readonly string[]): Promise<IndexItem[]> {
@@ -198,7 +209,7 @@ export function connectedReader(deps: ReaderDeps): ConnectedReader {
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ ids }),
     });
-    if (!res.ok) throw new ReadFailure('no_access', "You can't open this article any more.");
+    if (!res.ok) throw new ReadFailure('no_access', "You can't open this article.");
     const body = await bodyOf<{ items?: IndexItem[] }>(res);
     return (body.items ?? []).filter((i) => !i.trashedAt);
   }
@@ -247,7 +258,7 @@ export function connectedReader(deps: ReaderDeps): ConnectedReader {
       ? (await listItems({ app: 'livedocuments', folder: source.itemId })).filter(isArticle)
       : await lookup([source.itemId]);
     if (!source.folder && items.length === 0)
-      throw new ReadFailure('no_access', "You can't open this article any more.");
+      throw new ReadFailure('no_access', "You can't open this article.");
     const newest = [...items]
       .sort((a, b) => b.updatedAt - a.updatedAt)
       .slice(0, CONNECTED_LIMITS.articles);
@@ -517,7 +528,10 @@ export function connectedReader(deps: ReaderDeps): ConnectedReader {
     designTab: async (designId) => designTabWith(designId, await grantFor(designId, 'design')),
 
     diagramTabs: (diagramId) => diagramTabsOf(reads, diagramId),
-    cardsOutline: (planId) => readCardsOutline(reads, planId),
+    async cardsOutline(planId) {
+      const plan = await readPlanOutline(reads, planId);
+      return cardsOutlineOf(plan, await readSheetChoices(reads, planId));
+    },
     cardPictureIds: (planId) => readCardPictureIds(reads, planId),
 
     async pictureIds(itemId, tabId) {
@@ -552,7 +566,9 @@ export function connectedReader(deps: ReaderDeps): ConnectedReader {
         case 'diagram':
           return readDiagram(reads, source, name);
         case 'cards':
-          return readCards(reads, source, name);
+          return source.sheet
+            ? readSheetRows(reads, { ...source, sheet: source.sheet }, name)
+            : readCards(reads, source, name);
         case 'deck':
           return readDeck(reads, source, name);
         case 'infographic':

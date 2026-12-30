@@ -27,7 +27,7 @@ const png = (size: number, seed = 1) => {
   bytes[size - 1] = seed;
   return bytes;
 };
-// Largest Image, the same 25 MB on every tier (Free, Pro and Pro for Teams).
+// Largest Image, the same 25 MB on every tier (Free and Pro).
 const FREE_MAX = IMAGE_MAX_BYTES;
 
 let db: SqliteD1;
@@ -166,10 +166,10 @@ describe('with Pro on', () => {
     expect(await lied.json()).toMatchObject({ error: 'file_too_large', limit: FREE_MAX });
   });
 
-  it('holds every uploader to 25 MB, in a Pro for Teams item too', async () => {
+  it('holds every uploader to 25 MB, in a Pro space’s item too', async () => {
     const env = proOn();
     const owner = person();
-    tiers['t:team_garden'] = 'team';
+    tiers['t:team_garden'] = 'pro';
     resolveDocumentGrant.mockResolvedValue(teamGrant('participate'));
     const sent = { owner, env, path: '/api/images?d=doc-1' };
     expect((await upload(png(1024), sent)).status).toBe(200);
@@ -187,13 +187,13 @@ describe('with Pro on', () => {
   it('never takes a tier or an item owner from the browser', async () => {
     const env = proOn();
     const owner = person();
-    tiers['t:team_garden'] = 'team';
+    tiers['t:team_garden'] = 'pro';
     const claimed = await upload(png(FREE_MAX + 1), {
       owner,
       env,
       headers: {
         'X-Media-Item-Owner': 't:team_garden',
-        'X-Subscription-Tier': 'team',
+        'X-Subscription-Tier': 'pro',
         'X-Tier': 'pro',
       },
     });
