@@ -7236,7 +7236,8 @@ export const COMPONENT_SCHEMAS: ComponentSchemas = {
             "type": "string"
           },
           "page": {
-            "$ref": "#/components/schemas/SitePageRef"
+            "$ref": "#/components/schemas/SitePageRef",
+            "description": "May be left out on a site of one page, and for a header or footer."
           },
           "variant": {
             "type": "string"
