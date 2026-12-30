@@ -1,10 +1,10 @@
-// A dragger's preview on the wire (docs/specs/008-canvas/drag-preview.md "Live movement for
+// A dragger's preview on the wire (each product's docs/specs/008-canvas/drag-preview.md "Live movement for
 // collaborators"): one patch per element the gesture changes, geometry only, so a collaborator can
 // draw the movement live. Presence: relayed unordered, never logged, never replayed.
 
-import type { ArrowElement, Endpoint } from '@livedesign/design';
+import type { ArrowElement, Endpoint } from './element';
 
-// docs/specs/008-canvas/blueprints/DEFAULTS.md D71: past this, a gesture sends no patches and
+// Each product's docs/specs/008-canvas/blueprints/DEFAULTS.md D71: past this, a gesture sends no patches and
 // collaborators see it on release.
 export const DRAG_PREVIEW_MAX_ELEMENTS = 200;
 
@@ -37,7 +37,8 @@ const num = (v: unknown): v is number => typeof v === 'number' && Number.isFinit
 const obj = (v: unknown): v is Record<string, unknown> => typeof v === 'object' && v !== null;
 const delta = (v: unknown) => obj(v) && num(v.dx) && num(v.dy);
 
-function endpoint(v: unknown): Endpoint | null {
+// `entityFields` keeps the entity field an end joins (where a product's arrows join one); without it the field is left out.
+function endpoint(v: unknown, entityFields: boolean): Endpoint | null {
   if (!obj(v)) return null;
   if (v.kind === 'free' && num(v.x) && num(v.y)) return { kind: 'free', x: v.x, y: v.y };
   if (v.kind === 'pinned' && typeof v.elementId === 'string' && typeof v.anchor === 'string')
@@ -45,6 +46,9 @@ function endpoint(v: unknown): Endpoint | null {
       kind: 'pinned',
       elementId: v.elementId,
       anchor: v.anchor as Extract<Endpoint, { kind: 'pinned' }>['anchor'],
+      ...(entityFields && Number.isInteger(v.field) && (v.field as number) >= 0
+        ? { field: v.field as number }
+        : {}),
     };
   if (v.kind === 'on-arrow' && typeof v.arrowId === 'string' && num(v.t))
     return { kind: 'on-arrow', arrowId: v.arrowId, t: v.t };
@@ -53,7 +57,10 @@ function endpoint(v: unknown): Endpoint | null {
 
 // The patches a received op carries, or null when it is malformed or too large (the whole op is then
 // dropped). Fields that are not geometry are left out.
-export function parseDragPreviewPatches(raw: unknown): DragPreviewPatch[] | null {
+export function parseDragPreviewPatches(
+  raw: unknown,
+  opts: { entityFields?: boolean } = {},
+): DragPreviewPatch[] | null {
   if (!Array.isArray(raw) || raw.length > DRAG_PREVIEW_MAX_ELEMENTS) return null;
   const out: DragPreviewPatch[] = [];
   for (const item of raw) {
@@ -66,7 +73,7 @@ export function parseDragPreviewPatches(raw: unknown): DragPreviewPatch[] | null
     }
     for (const k of ['from', 'to'] as const) {
       if (item[k] === undefined) continue;
-      const end = endpoint(item[k]);
+      const end = endpoint(item[k], opts.entityFields === true);
       if (!end) return null;
       patch[k] = end;
     }

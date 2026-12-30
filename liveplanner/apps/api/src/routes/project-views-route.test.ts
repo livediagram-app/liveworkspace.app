@@ -8,7 +8,7 @@ import type { Env } from '../types';
 import { getProject } from '../db/projects';
 import { answerOverview, parseViewQuery, type ParsedView } from './project-views-route';
 import { handleProjects } from './projects';
-import { personTagFor } from '../person-tag';
+import { personTagFor } from '@liveworkspace/api-kit/person-tag';
 import { makeTestRouteContext } from './test-route-context';
 
 // Project views over REST on real SQLite (docs/specs/024-agents/project-views.md; blueprint "REST",

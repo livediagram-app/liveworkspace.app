@@ -10,7 +10,7 @@ import { designRoom } from '../design-client';
 import type { DesignCopy } from '../design-room/design-content';
 import { readDesignFile, type FilePhotoSource } from '../design-room/design-file';
 import { INDEX_APP, indexFor, indexService } from '../index-service';
-import { capStoredName } from '../names';
+import { capStoredName } from '@liveworkspace/api-kit/stored-name';
 import type { Env } from '../types';
 
 // `source`: a Drive file's `import`, or a project kit's `template` (internal-template.ts).

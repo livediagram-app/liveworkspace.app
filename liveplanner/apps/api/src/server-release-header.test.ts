@@ -1,45 +1,13 @@
-import { describe, expect, it } from 'vitest';
+import { expect, it } from 'vitest';
 import { BUILD_ID_HEADER, PROJECT_FORMAT, PROJECT_FORMAT_HEADER } from '@liveplanner/api-schema';
-import { withServerRelease } from './server-release-header';
 import { CORS_HEADERS } from './responses';
+import { withServerRelease } from './server-release-header';
 
-// The server release signal (docs/specs/016-platform/new-version-prompt.md, docs/specs/016-platform/stale-builds.md):
-// the project format number and the live build id on every response.
-describe('withServerRelease', () => {
-  it('stamps the format number and the build id on a response, keeping it otherwise', async () => {
-    const res = withServerRelease(
-      new Response('{"ok":true}', { status: 201, headers: { 'X-A': 'b' } }),
-      'abc123',
-    );
-    expect(res.headers.get(PROJECT_FORMAT_HEADER)).toBe(String(PROJECT_FORMAT));
-    expect(res.headers.get(BUILD_ID_HEADER)).toBe('abc123');
-    expect(res.status).toBe(201);
-    expect(res.headers.get('X-A')).toBe('b');
-    expect(await res.text()).toBe('{"ok":true}');
-  });
-
-  it('leaves the build id off when the deploy set none, or set something unusable', () => {
-    expect(withServerRelease(new Response(null), null).headers.has(BUILD_ID_HEADER)).toBe(false);
-    expect(withServerRelease(new Response(null), 'bad id').headers.has(BUILD_ID_HEADER)).toBe(
-      false,
-    );
-  });
-
-  it('rebuilds a response whose headers cannot change', () => {
-    const res = withServerRelease(Response.redirect('https://example.com/', 302), 'abc');
-    expect(res.status).toBe(302);
-    expect(res.headers.get('Location')).toBe('https://example.com/');
-    expect(res.headers.get(PROJECT_FORMAT_HEADER)).toBe(String(PROJECT_FORMAT));
-    expect(res.headers.get(BUILD_ID_HEADER)).toBe('abc');
-  });
-
-  it('leaves a WebSocket upgrade alone', () => {
-    const upgrade = { status: 101, headers: new Headers() } as unknown as Response;
-    expect(withServerRelease(upgrade, 'abc')).toBe(upgrade);
-  });
-
-  it('exposes both headers to cross-origin callers', () => {
-    expect(CORS_HEADERS['Access-Control-Expose-Headers']).toContain(PROJECT_FORMAT_HEADER);
-    expect(CORS_HEADERS['Access-Control-Expose-Headers']).toContain(BUILD_ID_HEADER);
-  });
+// @liveworkspace/api-kit tests the stamp itself; this api's own headers carry it, and a page elsewhere may read them.
+it("stamps this api's format and build headers, exposed to cross-origin callers", () => {
+  const { headers } = withServerRelease(new Response(null), 'abc123');
+  expect(headers.get(PROJECT_FORMAT_HEADER)).toBe(String(PROJECT_FORMAT));
+  expect(headers.get(BUILD_ID_HEADER)).toBe('abc123');
+  expect(CORS_HEADERS['Access-Control-Expose-Headers']).toContain(PROJECT_FORMAT_HEADER);
+  expect(CORS_HEADERS['Access-Control-Expose-Headers']).toContain(BUILD_ID_HEADER);
 });

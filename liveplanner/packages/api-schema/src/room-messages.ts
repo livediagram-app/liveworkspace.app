@@ -5,7 +5,7 @@ import type { OpRefusedMessage } from '@liveworkspace/api-schema/room-refusal';
 import type { CollabKeyMessage } from '@liveworkspace/api-schema/collab-key';
 import type { DashboardPatch, ElementDelta, RoomElementOp, Tab } from '@liveplanner/project';
 import type { ParticipantPresence } from './index';
-import type { DragPreviewPatch } from './drag-preview';
+import type { DragPreviewPatch } from '@liveworkspace/element-model/drag-preview';
 import type { ChangesetRoomOp } from './changesets';
 import type { ItemsRoomOp, ItemTypesRoomOp } from './items';
 import type { CardThreadsRoomOp } from './card-threads';

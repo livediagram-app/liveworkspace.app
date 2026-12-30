@@ -21,7 +21,7 @@ import {
 import { APP_FILE_FORMATS } from '@liveworkspace/drive/formats';
 import type { ExportResult } from '@liveworkspace/index-app';
 import { MAX_DECK_LEN } from '../limits';
-import { capStoredName } from '../names';
+import { capStoredName } from '@liveworkspace/api-kit/stored-name';
 import type { DocumentEnv } from '../types';
 import { hostRulesForFile, type CopiedRules } from '@liveworkspace/automations/room';
 import {

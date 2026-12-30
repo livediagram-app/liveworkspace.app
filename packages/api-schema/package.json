@@ -58,7 +58,8 @@
     "./article-caret": "./src/article-caret.ts",
     "./cta-sources": "./src/cta-sources.ts",
     "./use-window": "./src/use-window.ts",
-    "./pages-lint": "./src/pages-lint.ts"
+    "./pages-lint": "./src/pages-lint.ts",
+    "./workbench-messages": "./src/workbench-messages.ts"
   },
   "scripts": {
     "lint": "oxlint",

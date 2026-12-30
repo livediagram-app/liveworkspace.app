@@ -23,6 +23,7 @@
     "@liveworkspace/automations": "workspace:^",
     "@liveworkspace/community": "workspace:^",
     "@liveworkspace/edit-operations": "workspace:*",
+    "@liveworkspace/element-model": "workspace:*",
     "@liveworkspace/model-core": "workspace:*",
     "@liveworkspace/telemetry": "workspace:*"
   },

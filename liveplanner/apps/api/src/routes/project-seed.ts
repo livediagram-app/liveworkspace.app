@@ -13,7 +13,7 @@ import {
   templateFamilyOf,
   templateTabName,
 } from '@liveplanner/templates';
-import { engineLog } from '../changesets/log';
+import { engineLog } from '@liveworkspace/api-kit/changeset-log';
 import { engineRefusal } from '../changesets/request';
 import { isRecord } from '@liveplanner/project';
 import { TEMPLATE_CARD_TYPES } from '@liveplanner/items/template-card-types';

@@ -10,7 +10,7 @@ import * as componentStore from '../db/components';
 import { putComponent } from '../db/components';
 import { answerOverview, parseViewQuery, type ParsedView } from './design-views-route';
 import { handleDesigns } from './designs';
-import { personTagFor } from '../person-tag';
+import { personTagFor } from '@liveworkspace/api-kit/person-tag';
 import { makeTestRouteContext } from './test-route-context';
 
 // Design views over REST on real SQLite (docs/specs/024-agents/design-views.md; blueprint "REST",

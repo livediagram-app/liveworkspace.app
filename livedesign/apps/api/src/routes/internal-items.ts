@@ -43,7 +43,7 @@ import { reportServerEvent } from '../server-telemetry';
 import { importDesignFileFor } from './internal-file';
 import { designFromTemplate } from './internal-template';
 import { indexAppClient } from '../index-service';
-import { capStoredName } from '../names';
+import { capStoredName } from '@liveworkspace/api-kit/stored-name';
 import type { Env } from '../types';
 import { relayDesignRename } from '../room-client';
 

@@ -27,7 +27,7 @@ import { TabTooLargeError } from '../limits';
 import { relayChangeset, relayTabStyle } from '../room-client';
 import { lockTabWrite } from '../whole-tab-lock';
 import type { DocumentEnv } from '../types';
-import { mintChangesetId } from './changeset-id';
+import { mintChangesetId } from '@liveworkspace/api-kit/changeset-id';
 import { agentKeyFor, changesetRoomOp } from './room-op';
 import type { StoredTab } from './stored-tab';
 

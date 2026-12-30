@@ -293,7 +293,7 @@ export {
 export * from './placement-defaults';
 // Explorer Home: opens, Jump back in and What happened (docs/specs/013-workspace/explorer-home.md).
 export * from './home';
-export * from './drag-preview';
+export * from '@liveworkspace/element-model/drag-preview';
 // Within reach: N most used plus N recent (docs/specs/004-interface-design/within-reach.md).
 export * from '@liveworkspace/api-schema/within-reach';
 // Making a design is a use, a bulk import is not (docs/specs/013-workspace/explorer-home.md).
