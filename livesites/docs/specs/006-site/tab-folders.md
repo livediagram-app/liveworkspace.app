@@ -45,7 +45,7 @@ To keep that invariant true after any reorder or membership change, the client *
 
 > Stable-sort the tabs by the key `(folderAnchorIndex, originalIndex)`, where `folderAnchorIndex` is the minimum original index among all tabs sharing that (non-empty) folder name. Loose tabs anchor on their own index.
 
-This groups every folder's tabs at the position of the folder's first member, preserves each tab's order within its folder, and interleaves loose tabs by position. Normalization is idempotent and preserves tab object identity for tabs whose content did not change (so the autosave content diff doesn't spuriously re-save bodies). The single implementation lives in `packages/design/src/tab-folders.ts` (`normalizeFolderOrder`, `groupTabsIntoRuns`, `folderNamesInSite`) and is consumed by the tab-bar renderer, the client save path, and the server route (defensive).
+This groups every folder's tabs at the position of the folder's first member, preserves each tab's order within its folder, and interleaves loose tabs by position. Normalization is idempotent and preserves tab object identity for tabs whose content did not change (so the autosave content diff doesn't spuriously re-save bodies). The single implementation is `@liveworkspace/element-model/tab-folders` (`normalizeFolderOrder`); a site has one tab, so livesites only keeps what a fork-era site stored.
 
 ## Persistence & realtime
 

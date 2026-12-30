@@ -1,7 +1,7 @@
-// The pull file (docs/specs/015-api/blueprints/cli.md "The pull file", CLI27, CLI28): the editor's
+// The pull file (docs/specs/015-api/blueprints/cli.md "The pull file", CLI27): the editor's
 // `livesites.site` envelope, so "Import a copy" reads it, plus `livesitesSync`, which the envelope parser
-// ignores: the host it came from and each tab's revision and hashes. `hash` covers a tab's elements, which push sends;
-// `settingsHash` covers everything else, which push names as not pushed.
+// ignores: the host it came from and each tab's revision and hashes. `hash` covers a tab's elements and
+// `settingsHash` everything else on it, its site included.
 
 import {
   canonicalJson,

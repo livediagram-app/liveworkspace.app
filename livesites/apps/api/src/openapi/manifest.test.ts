@@ -315,9 +315,7 @@ describe('buildOpenApiSite', () => {
       );
     }
     const tabQuery = doc.paths['/sites/{id}/tabs/{tabId}']!.get!.parameters.map((p) => p.name);
-    expect(tabQuery).toEqual(
-      expect.arrayContaining(['only', 'coarse', 'style', 'ref', 'q', 'all']),
-    );
+    expect(tabQuery).toContain('all');
   });
 });
 

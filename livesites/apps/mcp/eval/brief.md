@@ -20,13 +20,12 @@ Rules:
 
 - Work as a careful assistant would: you may look at your result (read_site with image:true saves a PNG whose
   path is printed; open it with the Read tool) and improve it, as a user's assistant could.
-- When a scenario is done, ALWAYS render the final result once more with read_site image:true (each tab you
-  made) so the final picture is on disk.
+- When a scenario is done, ALWAYS render the final result once more with read_site image:true so the final picture is on disk.
 
 Report, per scenario:
 
-- id, design id, tab ids, final image path(s)
+- id, site id, final image path(s)
 - calls made, tool errors (verbatim first line), anything that silently did not do what you asked
 - what you would have needed to know or have that the tools did not tell you or offer
-- every visual defect against a polished, template-quality artefact, with the element ids and what you saw in the
+- every visual defect against a polished, template-quality artefact, with the page and section ids and what you saw in the
   preview (no score: a score is an opinion, a defect is something to fix)

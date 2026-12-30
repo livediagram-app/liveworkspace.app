@@ -12,7 +12,6 @@ Scope, by file:
 | -------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `../packages/element-model/src/image-frame.ts`           | `ImageCrop`, `ImageMask`, `IMAGE_MASKS`, `MASK_LABEL`, `isImageCrop`, `isImageMask`, `cleanImageCrop`, `imageLayout`, `imageMaskPath`, `imageDrawsCover`, `imageIsShaped`, `withImageMask`, `withImageGreyscale`; re-exported by `packages/design/src/index.ts` |
 | `packages/design/src/element-types.ts`                   | `crop`, `mask`, `greyscale` on `ImageElement`                                                                                                                                                                                                                   |
-| `packages/design/src/element-fields.ts`                  | The three fields on the image's field list                                                                                                                                                                                                                      |
 | `packages/design/src/validate.ts`                        | `IMAGE_FIELD_CHECKS` rows for the three fields                                                                                                                                                                                                                  |
 | `../packages/element-model/src/svg-render-image-icon.ts` | `svgImageShape`: layout, mask clip, greyscale filter; re-exported by `../packages/element-model/src/svg-render-image-icon.ts`                                                                                                                                   |
 | `packages/design/src/svg-render-describe.ts`             | The image `ExportShape` covers when masked (`imageDrawsCover`)                                                                                                                                                                                                  |
@@ -48,7 +47,6 @@ Banned synonyms: "clip" for the mask (a clip is the renderer's), "trim", "black 
 - `elementValidationIssue` answers `{ field: 'crop', rule: 'fractions { x, y, width, height } of the picture, each
 side at least 0.02, inside 0..1' }`, `{ field: 'mask', rule: 'one of circle, rounded, ...' }`,
   `{ field: 'greyscale', rule: 'true' }`.
-- The MCP image element text names the three fields (`packages/agent-verbs/src/mcp/element-docs.ts`).
 - `imageContext.onCommitImageCrop?: (id, { x, y, width, height, crop? }) => void`: present only for an Editor
   (`!isReadOnly`), outside a locked tab.
 

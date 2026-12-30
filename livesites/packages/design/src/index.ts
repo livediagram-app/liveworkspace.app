@@ -5,7 +5,6 @@
 
 export type { Anchor, ArrowEnds, ArrowElement, Endpoint } from './arrow-types';
 export type { ShapeKind } from './shape-kind';
-export { SHAPE_GEOMETRY_KINDS } from './shape-kind';
 export { ALL_ANCHORS } from './arrow-types';
 
 export {
@@ -55,7 +54,6 @@ export type {
 // This product's patterns: the shared ones but those it retired (./retired-patterns), which a stored tab moves off.
 export {
   RETIRED_PATTERNS,
-  isBackgroundPattern,
   migrateRetiredPattern,
   type BackgroundPattern,
 } from './retired-patterns';
@@ -94,7 +92,6 @@ import type { Element } from './element-union';
 
 // --- Type guards -----------------------------------------------------------
 
-export { takesTypedLabel } from './element-types';
 export { DEFAULT_TAB_KIND, stampTabKind, tabKindOf, type TabKind } from './tab-kind';
 // Picture crop, mask and greyscale (docs/specs/009-elements/picture-crop-and-mask.md), shared with livedocuments.
 export * from '@liveworkspace/element-model/image-frame';
@@ -116,9 +113,6 @@ export * from './editor-mode';
 export * from './tab-stats';
 export * from './page';
 export * from './bulk-fields';
-export * from './bulk-data';
-export * from './bulk-create';
-export * from './bulk-overflow';
 export * from './wireframe-device';
 export * from './wireframe-page';
 // Screen links and back links (docs/specs/007-editor/wireframe-pages.md "Clickable prototypes").
@@ -131,7 +125,6 @@ export {
 } from './wireframe-device-svg';
 export * from '@liveworkspace/model-core/page-fit';
 export * from './page-image';
-export * from './page-lock';
 export * from '@liveworkspace/element-model/page-of';
 export * from '@liveworkspace/element-model/wordmark';
 export * from './page-content';
@@ -141,23 +134,16 @@ export * from '@liveworkspace/element-model/page-ink-contrast';
 export * from './page-ink-ground';
 export * from '@liveworkspace/element-model/page-ink-rules';
 export * from './text-contrast';
-export * from './paginate';
-export * from './page-units';
 export * from './page-paint';
 export * from './page-default-background';
 export * from './page-theme-fills';
 export * from './page-theme-follow';
-export * from './pages-edits';
-export * from './pages-background-copy';
+export * from './page-named';
 export * from './tab-new-page-background';
 export * from '@liveworkspace/element-model/tab-window';
 export * from './svg-id-prefix';
 export * from './components';
 export * from './component-resolve';
-export * from './component-make';
-export * from './component-links';
-export * from './component-session';
-export * from './component-patch';
 export * from './component-fields';
 export * from './component-validate';
 export { migrateWhiteboardKind } from '@liveworkspace/element-model/legacy-whiteboard-tab';
@@ -165,7 +151,6 @@ export { downgradeLinks, upgradeLegacyLinks } from './legacy-links';
 
 // --- Re-exported resource modules -----------------------------------------
 export * from '@liveworkspace/model-core/animation';
-export * from './animation-membership';
 export * from '@liveworkspace/model-core/arrow-avoidance';
 export * from '@liveworkspace/element-model/nearest-towards';
 export * from './youtube';
@@ -260,9 +245,6 @@ export * from './factories';
 // A template's text sized to its words, one copy for every product.
 export * from '@liveworkspace/element-model/text-fit';
 export { fitWords } from '@liveworkspace/element-model/fit-words';
-export * from './text-presets';
-export * from './whiteboard';
-export * from './segment-geometry';
 export * from './duplicate';
 export * from '@liveworkspace/model-core/polyline';
 export * from '@liveworkspace/element-model/pen-stroke';
@@ -278,43 +260,24 @@ export * from '@liveworkspace/element-model/custom-colours';
 export * from '@liveworkspace/element-model/stock-colours';
 export * from '@liveworkspace/element-model/path-geometry';
 export * from '@liveworkspace/element-model/path-element';
-export * from './component-factories';
 export * from '@liveworkspace/element-model/table';
 
 // Runtime structural validation for Element + Tab (the trust-boundary guard
 // the API uses to vet incoming tabs / sites). See validate.ts.
 export * from './validate';
-export * from './savable';
 
-// Every stored field per element type (docs/specs/024-agents/blueprints/edit-operations.md).
-export * from './element-fields';
-
-// Deterministic auto-layout for agent-built diagrams and the editor's Auto Layout.
-export * from '@liveworkspace/element-model/auto-layout';
-// The editor's Tidy Up profile (docs/specs/008-canvas/layout-cleanup.md): whether a style suits a tab.
-export { tidyLayoutElements, tidyMindmapFits } from '@liveworkspace/element-model/auto-layout-tidy';
-
-// The layout engine's gaps, which edit operations place and make room by.
-export { LAYER_GAP, SIBLING_GAP } from '@liveworkspace/element-model/auto-layout-shared';
-// The nodes a layout leaves loose swept into rows, and the room a container keeps round its members.
-export { FRAME_PAD, FRAME_TOP, sweepEdgelessNodes } from './auto-layout-sweep';
-
-// Authoring input shared by the MCP, the api and the CLI (docs/specs/015-api/mcp-server.md §4.7a):
-// raw elements made safe, labels capped and boxes sized to them, and finished tabs built.
-export * from './element-normalise';
-export * from './label-box';
+// A finished tab built (the blank tab a new site is made with).
 export * from './tab-builders';
 
 // Headless SVG renderer (docs/specs/015-api/mcp-server.md §5): per-element drawers + renderElementsToSvg,
 // shared by the in-app export and the MCP's inline image render.
 export * from './svg-render';
-export { ELEMENT_FIELD_VALUES, fieldTakes, fieldValueIssue } from './element-field-values';
 export {
   inlineIconGap,
   inlineIconMetrics,
   inlineMarkerMetrics,
 } from '@liveworkspace/element-model/svg-render-inline-icon';
-export { labelTextScale, withPickedTextSize } from './label-text-scale';
+export { labelTextScale } from './label-text-scale';
 export { borderOf } from '@liveworkspace/element-model/svg-render-border';
 export {
   SKETCH_ART_FILTER_ID,
@@ -330,15 +293,12 @@ export { mixHex } from '@liveworkspace/model-core/color-wash';
 export * from '@liveworkspace/element-model/theme-graph';
 export * from './themes';
 export * from '@liveworkspace/element-model/theme-halves';
-export * from './label-backdrop';
-export { paperMarkBackdrops, withPaperLabelInks, withPaperMarkInks } from './paper-label-ink';
 export * from '@liveworkspace/element-model/theme-presets';
 // One theme pick's transform, the editor's and the agents' (docs/specs/011-theme/canvas-and-theme-dialog.md "Agents").
 export * from './tab-theme-apply';
 
 // Human-readable name for an element's kind ('Square', 'Table', 'Icon', ...),
 // used by selection captions and any surface that names what's selected.
-export * from './element-kind-label';
 
 // The name a boxed element goes by in a list of elements (the Collaborate
 // Panel's rows, the Inbox's rows): its label, a table's first cell,
@@ -350,15 +310,12 @@ export * from '@liveworkspace/element-model/anchors';
 export * from '@liveworkspace/element-model/anchor-layouts';
 export * from '@liveworkspace/element-model/shape-outline';
 export * from '@liveworkspace/model-core/svg-path-outline';
-export * from './shape-hit';
 // The band a shape's label sits in (docs/specs/008-canvas/canvas-and-palette.md "Shape primitives").
 export * from '@liveworkspace/element-model/label-body';
-export * from './shape-area';
 export * from '@liveworkspace/element-model/anchor-choice';
 export * from '@liveworkspace/element-model/arrow-body-drop';
 export * from '@liveworkspace/element-model/geometry';
 export * from '@liveworkspace/element-model/arrow-path-hits';
-export * from './arrow-rebind';
 export * from '@liveworkspace/element-model/arrow-endpoint-spread';
 export * from '@liveworkspace/element-model/arrow-orthogonal';
 export * from '@liveworkspace/element-model/arrow-reciprocal';
@@ -396,7 +353,6 @@ export {
 // Photoshop-style layers (docs/specs/006-site/layers.md): the Layer type used by the Tab field
 // above, band-aware render ordering, and the pure layer operations.
 export * from './layers';
-export * from './layer-operations';
 
 // Element-level realtime ops (docs/specs/012-collaboration/realtime-conflict-resolution.md): the ElementOp type + the pure
 // diff/apply functions the realtime room uses to merge concurrent edits.
@@ -417,7 +373,6 @@ export * from './collab-ledger';
 // shared by the tab-bar renderer, the client save path, and the
 // server route so the contiguous-run invariant has a single
 // implementation.
-export * from './tab-folders';
 
 // Pencil-tool shape recognition (docs/specs/008-canvas/canvas-and-palette.md Pencil (freehand)
 // subsection's recognise mode). Re-exported so callers import
@@ -437,7 +392,7 @@ export {
 export * from './fonts';
 
 // Refs, slug ids, kind words, derived containment and the style keys (docs/specs/024-agents/site-views.md):
-// how views, edit operations and the lint name and place elements alike.
+// how the comments view, comment verbs and presence name an element.
 export * from './element-refs';
 export * from './text-cut';
 export * from '@liveworkspace/element-model/containment';

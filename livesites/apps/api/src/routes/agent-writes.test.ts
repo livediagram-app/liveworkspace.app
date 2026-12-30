@@ -3,6 +3,7 @@ import { sentJson } from '@liveworkspace/vitest-config/sent-request';
 import type { Element } from '@livesites/design';
 import { sqliteD1, type SqliteD1 } from '../test-sqlite-d1';
 import type { Env } from '../types';
+import { recordChangeset } from '../changesets/test-changeset';
 import { makeTestRouteContext } from './test-route-context';
 import { handleSites } from './sites';
 
@@ -84,7 +85,10 @@ describe('agent writes (#343)', () => {
       elements: [box('a'), box('b', 200)],
     });
     expect(res.status).toBe(405);
-    expect(await res.json()).toMatchObject({ error: 'use_changesets' });
+    expect(await res.json()).toMatchObject({
+      error: 'use_changesets',
+      message: expect.stringContaining('change_site'),
+    });
     expect(storedIds(db, 't1')).toEqual(['a']);
   });
 
@@ -92,10 +96,7 @@ describe('agent writes (#343)', () => {
     vi.spyOn(console, 'info').mockImplementation(() => {});
     const room = roomRecorder();
     const db = await personalSite(room);
-    const res = await call(db, 'agent', 'POST', '/api/sites/D/tabs/t1/changesets', {
-      operations: [{ op: 'add', element: box('b', 200) }],
-    });
-    expect(res.status).toBe(200);
+    await recordChangeset(db.env, (els) => [...els, box('b', 200)]);
     const relayed = room.calls.find((c) => c.url.endsWith('/mutation'));
     expect(relayed?.body).toMatchObject({ op: { kind: 'changeset', tabId: 't1' } });
   });
@@ -105,9 +106,7 @@ describe('agent writes (#343)', () => {
     const db = await personalSite(roomRecorder());
     const seen = await call(db, 'person', 'GET', '/api/sites/D/tabs/t1');
     const { tab } = await seen.json<{ tab: { rev: number } }>();
-    await call(db, 'agent', 'POST', '/api/sites/D/tabs/t1/changesets', {
-      operations: [{ op: 'add', element: box('b', 200) }],
-    });
+    await recordChangeset(db.env, (els) => [...els, box('b', 200)]);
     // The person's autosave, built before the agent's change reached them.
     const saved = await call(
       db,
@@ -119,24 +118,5 @@ describe('agent writes (#343)', () => {
     );
     expect(saved.status).toBe(200);
     expect(storedIds(db, 't1')).toEqual(['a', 'b']);
-  });
-
-  it("keeps a person's save made between an agent's read and its write", async () => {
-    vi.spyOn(console, 'info').mockImplementation(() => {});
-    const db = await personalSite(roomRecorder());
-    const read = await call(db, 'agent', 'GET', '/api/sites/D/tabs/t1');
-    const { tab } = await read.json<{ tab: { rev: number } }>();
-    // The person adds c while the model thinks.
-    await call(db, 'person', 'PUT', '/api/sites/D/tabs/t1', {
-      id: 't1',
-      name: 'Board',
-      elements: [box('a'), box('c', 400)],
-    });
-    const res = await call(db, 'agent', 'POST', '/api/sites/D/tabs/t1/changesets', {
-      operations: [{ op: 'add', element: box('b', 200) }],
-      base: { rev: tab.rev },
-    });
-    expect(res.status).toBe(200);
-    expect(storedIds(db, 't1').sort()).toEqual(['a', 'b', 'c']);
   });
 });

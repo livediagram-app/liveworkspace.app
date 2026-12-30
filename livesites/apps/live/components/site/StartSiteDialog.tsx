@@ -137,7 +137,7 @@ export function StartSiteDialog() {
   // tab too, so it never asks What Is This Page For? behind the site. Undo takes the Blank Site back to Start a Site.
   const close = () => {
     abort.current?.abort();
-    closeStartForBlank(tabId, 'blank');
+    closeStartForBlank(tabId);
     replace(makeStartSite('blank', null, siteName));
   };
   // A run against the api (Describe It's words, a wireframe's read), cancelled by the next or by leaving.
@@ -211,7 +211,7 @@ export function StartSiteDialog() {
       return;
     }
     if (id === BLANK_CARD) {
-      closeStartForBlank(tabId, 'blank');
+      closeStartForBlank(tabId);
       replace(makeStartSite('blank', null, siteName));
       track('Template', 'Used', START_TELEMETRY.blank);
       return;

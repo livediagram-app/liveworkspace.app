@@ -27,7 +27,6 @@ spec.
 | `../packages/element-model/src/stroke-fit.ts`              | `fitStrokeToLimit`: a drawn stroke past `MAX_FREEHAND_POINTS` simplified to fit                                                                               |
 | `../packages/model-core/src/stroke-points-cache.ts`        | `createStrokePointsDecoder`, `decodeStrokePoints`: the memoised, bounded decode the renderers call                                                            |
 | `../packages/model-core/src/stroke-points-debug.ts`        | `describeStrokePoints`, `expandPackedPoints`: the debug decoder                                                                                               |
-| `../packages/element-model/src/freehand-points.ts`         | `freehandGeometry`, `packFreehandPoints` and the readers `freehandStrokePoints`, `freehandCanvasPoints`, `freehandNormalisedPoints`, `freehandPressures`      |
 | `packages/design/src/legacy-stroke-points.ts`              | `migrateLegacyStrokePoints`: the former shape to `packedPoints`                                                                                               |
 | `packages/design/scripts/expand-stroke-points.ts`          | The debug script: a tab or design JSON file with every block expanded                                                                                         |
 | `../scripts/ts-source-hooks.mjs`                           | Node resolve hook (the monorepo root's): lets repo scripts run workspace TypeScript sources                                                                   |
@@ -97,20 +96,6 @@ export type DescribedStrokePoints =
   | { ok: false; rejection: StrokePointsRejection };
 export function describeStrokePoints(packed: string): DescribedStrokePoints;
 export function expandPackedPoints<T>(value: T): T; // deep copy, every packedPoints expanded
-
-// freehand-points.ts
-type Box = Pick<FreehandElement, 'x' | 'y' | 'width' | 'height'>;
-export function freehandStrokePoints(el: Pick<FreehandElement, 'packedPoints'>): StrokePoints;
-export function freehandCanvasPoints(
-  el: Box & Pick<FreehandElement, 'packedPoints'>,
-  minSide?: number, // a box side below this counts as this (the pen draws with max(side, 1))
-): Point[];
-export function freehandNormalisedPoints(
-  el: Pick<FreehandElement, 'packedPoints'>,
-): NormalisedPoint[];
-export function freehandPressures(el: Pick<FreehandElement, 'packedPoints'>): number[] | undefined;
-export type FreehandGeometry = Box & { points: NormalisedPoint[] }; // unpacked, the live ink's
-export function freehandGeometry(rawPoints: readonly Point[]): FreehandGeometry;
 export function packFreehandPoints(
   rawPoints: readonly Point[],
   pressures?: readonly number[],
@@ -181,23 +166,22 @@ t)[i]`), tries `STROKE_FIT_START_TOLERANCE_PX` doubling up to `STROKE_FIT_MAX_PA
 Every site that read or wrote `FreehandElement.points` / `pressures`, found by removing both
 fields from the type and compiling every workspace, plus the untyped entry points.
 
-| Area             | Site                                                                 | Change                                                                              |
-| ---------------- | -------------------------------------------------------------------- | ----------------------------------------------------------------------------------- |
-| Element model    | `packages/design/src/element-types.ts`                               | `packedPoints: string` replaces both fields                                         |
-| Validation       | `packages/design/src/validate.ts`                                    | `parseStrokePoints`; `MAX_FREEHAND_POINTS` moves to the codec                       |
-| OpenAPI          | `apps/api/src/openapi/schemas.generated.ts`                          | regenerated from the type                                                           |
-| Factories        | `packages/design/src/factories.ts`                                   | `createFreehand` packs; geometry stays unpacked                                     |
-| Pen outline      | `../packages/element-model/src/pen-stroke.ts`                        | `freehandPenStroke` / `penStrokeSvg` decode                                         |
-| SVG export       | `packages/design/src/svg-render-shapes.ts`                           | decode                                                                              |
-| Stored migration | `packages/design/src/stored-elements.ts`                             | adds `migrateLegacyStrokePoints`                                                    |
-| Commit types     | `apps/live/components/canvas/Canvas.types.ts`                        | `PenInk` owns `pressures`                                                           |
-| Realtime         | `apps/live/app/site/[id]/useRoomConnection.ts`, `room-op-migrate.ts` | `migrateRoomOp` on receipt                                                          |
-| Api writes       | `apps/api/src/routes/sites.ts`, `site-subresource-routes.ts`         | `migrateStoredTab` before `isValidTab`                                              |
-| Api reads        | `apps/api/src/tab-row.ts`, `thumbnail.ts`                            | unchanged (already migrate)                                                         |
-| Offline store    | `apps/live/lib/offline/offline-store.ts`                             | unchanged (already migrates)                                                        |
-| MCP server       | `packages/design/src/element-normalise.ts`, `tools.ts`               | `normaliseElement` migrates; `mergeElementUpdate` lets new points replace the block |
-| Path tool        | `PathElement.nodes`                                                  | not a freehand: out of scope                                                        |
-| Undo             | `useEditorHistory.ts`                                                | unchanged: element snapshots by reference                                           |
+| Area             | Site                                                                 | Change                                                        |
+| ---------------- | -------------------------------------------------------------------- | ------------------------------------------------------------- |
+| Element model    | `packages/design/src/element-types.ts`                               | `packedPoints: string` replaces both fields                   |
+| Validation       | `packages/design/src/validate.ts`                                    | `parseStrokePoints`; `MAX_FREEHAND_POINTS` moves to the codec |
+| OpenAPI          | `apps/api/src/openapi/schemas.generated.ts`                          | regenerated from the type                                     |
+| Factories        | `packages/design/src/factories.ts`                                   | `createFreehand` packs; geometry stays unpacked               |
+| Pen outline      | `../packages/element-model/src/pen-stroke.ts`                        | `freehandPenStroke` / `penStrokeSvg` decode                   |
+| SVG export       | `packages/design/src/svg-render-shapes.ts`                           | decode                                                        |
+| Stored migration | `packages/design/src/stored-elements.ts`                             | adds `migrateLegacyStrokePoints`                              |
+| Commit types     | `apps/live/components/canvas/Canvas.types.ts`                        | `PenInk` owns `pressures`                                     |
+| Realtime         | `apps/live/app/site/[id]/useRoomConnection.ts`, `room-op-migrate.ts` | `migrateRoomOp` on receipt                                    |
+| Api writes       | `apps/api/src/routes/sites.ts`, `site-subresource-routes.ts`         | `migrateStoredTab` before `isValidTab`                        |
+| Api reads        | `apps/api/src/tab-row.ts`, `thumbnail.ts`                            | unchanged (already migrate)                                   |
+| Offline store    | `apps/live/lib/offline/offline-store.ts`                             | unchanged (already migrates)                                  |
+| Path tool        | `PathElement.nodes`                                                  | not a freehand: out of scope                                  |
+| Undo             | `useEditorHistory.ts`                                                | unchanged: element snapshots by reference                     |
 
 ## Data and persistence
 
@@ -292,8 +276,6 @@ The api's existing `invalid tab` 400 covers a block that fails validation.
 | Api migrates former shape on create and save                                        | `apps/api/src/routes/stroke-points-writes.test.ts`                                |
 | Room ops migrated on receipt                                                        | `apps/live/app/site/[id]/room-op-migrate.test.ts`                                 |
 | Untrusted tabs and elements: migrated or passed through                             | `packages/design/src/legacy-stroke-points.test.ts`                                |
-| MCP packs a model's former-shape stroke; an update's points replace the block       | `packages/design/src/element-normalise.test.ts`                                   |
-| Every template builds a valid tab with packed strokes (MCP and editor)              | `packages/templates/src/template-tab.test.ts`                                     |
 
 ## Constants and configuration
 

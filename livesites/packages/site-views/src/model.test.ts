@@ -1,7 +1,11 @@
 import { describe, expect, it } from 'vitest';
 import type { Element, Tab } from '@livesites/design';
+import { newSectionThreadHost } from '@livesites/design/site';
+import { SITE_TEMPLATES, buildSiteFromTemplate } from '@livesites/templates/site';
 import { arrowBetween, shapeAt } from './__fixtures__/build';
 import { buildViewModel } from './model';
+
+const blankSite = () => buildSiteFromTemplate(SITE_TEMPLATES[0]!);
 
 describe('buildViewModel', () => {
   const tab: Tab = {
@@ -20,23 +24,26 @@ describe('buildViewModel', () => {
     ],
   };
 
-  it('carries the finish when one is set, and never a mode', () => {
-    expect(buildViewModel(tab).facts).not.toHaveProperty('finish');
-    const drawn = buildViewModel({ ...tab, finish: 'sketch' }).facts;
-    expect(drawn).not.toHaveProperty('mode');
-    expect(drawn.finish).toBe('sketch');
-  });
-
-  it('counts printed, hidden and unknown elements and carries the revision', () => {
-    const model = buildViewModel(tab, { rev: 7 });
-    expect(model.facts).toMatchObject({
-      tab: { ref: '0b34', name: 'Checkout', kind: 'diagram' },
-      elements: 3,
-      hidden: 2,
-      unknown: 1,
+  it('counts the elements a tab still stores, and its site by pages and sections', () => {
+    expect(buildViewModel(tab, { rev: 7 }).facts).toEqual({
+      tab: { id: tab.id, ref: '0b34', name: 'Checkout', kind: 'diagram' },
+      elements: 5,
+      threads: { open: 0, total: 0 },
       rev: 7,
     });
-    expect(model.kindOf(model.printed[1]!)).toBe('? hologram');
+    const site = blankSite();
+    const host = newSectionThreadHost(site, site.sections[0]!.id, () => 'Hero')!;
+    const model = buildViewModel({ ...tab, elements: [host], site });
+    expect(model.facts).toMatchObject({
+      elements: 0,
+      site: { pages: site.pages.length, sections: site.sections.length },
+    });
+    expect(model.kindOf(host)).toBe('section');
+  });
+
+  it('lists no element of a hidden layer, and names an unknown kind', () => {
+    const model = buildViewModel(tab);
+    expect(model.printed.map((el) => el.id)).not.toContain('h');
     expect(model.kindOf(model.printed[1]!)).toBe('? hologram');
   });
 

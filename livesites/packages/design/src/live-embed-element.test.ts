@@ -4,7 +4,7 @@ import { describe, expect, it } from 'vitest';
 import { createVideo } from './factories';
 import { describeBoxedExport } from './svg-render-describe';
 import { elementValidationIssue } from './validate';
-import { isElementFieldName } from './element-fields';
+import { isElementFieldName } from './testing/element-fields';
 
 const POSTER = 'data:image/webp;base64,UklGRg==';
 const live = (over: Record<string, unknown> = {}) => ({

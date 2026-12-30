@@ -332,9 +332,9 @@ export const articles: Article[] = [
     slug: 'livesites-commands',
     title: 'livesites CLI Commands',
     description:
-      "What only livesites's CLI does: a site's pages, components and their instances, the image gallery and the page lint.",
+      "What only livesites's CLI does: a site's pages, sections, theme, connected content and publishing.",
     keywords:
-      'cli page pages route wireframe desktop tablet phone browser layout component main instance detach background locked changes render one page image gallery upload lint',
+      'cli site outline change start publish unpublish pages sections theme preset route address header footer template describe changes json connect render image gallery upload',
     category: 'Developers',
     categorySlug: 'developers/cli',
     parentSlug: 'cli',

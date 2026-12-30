@@ -1,5 +1,5 @@
 // The comments view (docs/specs/024-agents/blueprints/site-views.md "comments", VW33): open threads
-// in the outline's order, every comment in full; resolved threads counted, or shown with `all`.
+// in the tab's order, every comment in full; resolved threads counted, or shown with `all`.
 import type { CommentsView, ViewDoor } from '@livesites/api-schema';
 import type { Element } from '@livesites/design';
 import { fitLines, fitOf, type ViewLine, type ViewResult } from './budget';
@@ -13,7 +13,6 @@ import {
 import { headerLine, viewHeader } from './header';
 import type { ViewModel } from './model';
 import { attrValue, jsonString } from '@liveworkspace/document-views/text';
-import { depthFirst } from './tree';
 
 type CommentsOptions = { budget?: number; door?: ViewDoor; all?: boolean };
 
@@ -30,7 +29,7 @@ function utcDay(at: number): string {
 
 type ThreadComment = Thread['comments'][number];
 
-export function readComment(c: object): ThreadComment {
+function readComment(c: object): ThreadComment {
   return {
     authorName: stringField(c, 'authorName') ?? '',
     createdAt: numberField(c, 'createdAt') ?? 0,
@@ -48,10 +47,10 @@ type ListedMarks = { id?: string; ai?: boolean; edited?: boolean; editedAt?: num
 // The characters of a comment id a listing prints: as every file ref, eight, enough to name one in its thread.
 const COMMENT_ID_CHARS = 8;
 
-// `Sam 2026-09-27: "text"`: a comment as the comments and show views print it, then its reactions when a listing
+// `Sam 2026-09-27: "text"`: a comment as the comments view prints it, then its reactions when a listing
 // carries them (`👍 2 👀 1`). A listing's comment leads with its id and marks an agent's and an edited one:
 // `3f9c1a2b Claude [AI] (edited) 2026-09-27: "text"`.
-export function commentText(c: ThreadComment & ListedReactions & ListedMarks): string {
+function commentText(c: ThreadComment & ListedReactions & ListedMarks): string {
   const id = c.id ? `${c.id.slice(0, COMMENT_ID_CHARS)} ` : '';
   const marks = `${c.ai ? ' [AI]' : ''}${c.edited || c.editedAt ? ' (edited)' : ''}`;
   const line = `${id}${attrValue(c.authorName)}${marks} ${utcDay(c.createdAt)}: ${jsonString(c.text)}`;
@@ -106,13 +105,12 @@ export function threadListingLines(thread: {
   ];
 }
 
-// The elements holding a comment thread, in the outline's order, with their ref and label: what the comments view
+// The elements holding a comment thread, in the tab's order, with their ref and label: what the comments view
 // lists, for a reader that needs the element ids too (the api's thread listing, agent-presence blueprint).
 export function commentHosts(
   model: ViewModel,
 ): { el: Element; ref: string; label: string | null }[] {
-  return depthFirst(model.tree.roots)
-    .map((n) => n.el)
+  return model.printed
     .filter((el) => threadOf(el) !== null)
     .map((el) => ({ el, ref: model.refs.refOf(el.id), label: textField(el, 'label') }));
 }
@@ -121,8 +119,7 @@ export function commentsView(
   model: ViewModel,
   options: CommentsOptions = {},
 ): ViewResult<CommentsView> {
-  const elements = depthFirst(model.tree.roots).map((n) => n.el);
-  const threads = elements.flatMap((el) => threadsOfElement(model, el));
+  const threads = model.printed.flatMap((el) => threadsOfElement(model, el));
   const shown = threads.filter((t) => options.all || !t.resolved);
   const resolved = threads.length - shown.length;
   const owned = shown.flatMap((thread) => threadLines(thread).map((line) => ({ line, thread })));

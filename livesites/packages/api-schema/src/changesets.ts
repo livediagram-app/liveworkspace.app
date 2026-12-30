@@ -1,11 +1,8 @@
 // Agent changesets (docs/specs/024-agents/agent-changesets.md): the constants, headers, id
 // pattern, error codes and wire types the api, the MCP, the CLI and the editor share
-// (docs/specs/024-agents/blueprints/agent-changesets.md, CS35). The result lines, warnings and
-// rejections of the edit-operations engine travel inside a changeset's answer, so their wire
-// shapes live here too and the engine re-exports them.
+// (docs/specs/024-agents/blueprints/agent-changesets.md, CS35).
 
-import type { Element, ElementOp, Finish, Tab } from '@livesites/design';
-import type { LintReport } from './lint';
+import type { ElementOp, Tab } from '@livesites/design';
 import { MAX_TAB_BYTES } from '@liveworkspace/api-schema/tab-size';
 import { TRASH_DAYS_MAX } from './trash';
 
@@ -13,8 +10,6 @@ import { TRASH_DAYS_MAX } from './trash';
 // Limits
 // ---------------------------------------------------------------------
 
-// A full tab rebuild of a large wireframe fits; a runaway loop does not.
-export const CHANGESET_MAX_OPERATIONS = 500;
 // Under the room's 256 KiB frame cap with room for the op's metadata.
 export const CHANGESET_RELAY_MAX_BYTES = 192 * 1024;
 // How far back a save without `X-Changeset-Seen` (a bundle older than changesets) is merged.
@@ -26,7 +21,6 @@ export const CHANGESET_RETENTION_MS = CHANGESET_RETENTION_DAYS * 24 * 60 * 60 * 
 export const CHANGESET_REVEAL_MS = 1500;
 // Changesets from one token within this share one toast.
 export const CHANGESET_TOAST_COALESCE_MS = 10_000;
-export const CHANGESET_SUMMARY_MAX = 80;
 // One D1 row per part: `MAX_TAB_BYTES`, so every part row fits D1's 2,000,000 bytes (CS43).
 export const CHANGESET_PART_MAX_BYTES = MAX_TAB_BYTES;
 // Records a save's merge reads at once (CS18).
@@ -79,60 +73,19 @@ export function revOfEtag(etag: string | null): number | null {
 }
 
 // ---------------------------------------------------------------------
-// Edit-operation results, warnings and rejections (the engine's answer)
+// Result lines
 // ---------------------------------------------------------------------
 
-export const EDIT_REJECTION_CODES = [
-  'parse_error',
-  'unknown_operation',
-  'target_not_found',
-  'target_ambiguous',
-  'unknown_field',
-  'invalid_value',
-  'id_taken',
-  'arrow_exists',
-  'not_connected',
-  'frame_captures',
-  'element_locked',
-  'test_failed',
-  'changeset_conflict',
-  'elements_held',
-  'invalid_result',
-  'too_large',
-] as const;
-export type EditRejectionCode = (typeof EDIT_REJECTION_CODES)[number];
-
-const EDIT_WARNING_CODES = [
-  'no_base',
-  'shape_coerced',
-  'value_coerced',
-  'label_capped',
-  'colour_overrides_theme',
-  'arrows_freed',
-] as const;
-export type EditWarningCode = (typeof EDIT_WARNING_CODES)[number];
-
-// A named refusal. `operation` is 1-based among the operations (comments and blank lines not
-// counted); `op` the refused operation in its canonical line form; `line` / `column` for a parse
-// error. `details` and `hint` are the indented lines the formatter prints under the header.
-export type EditRejection = {
-  code: EditRejectionCode;
-  operation?: number;
-  op?: string;
-  line?: number;
-  column?: number;
-  details: string[];
-  hint?: string;
-};
-
-export type EditWarning = { code: EditWarningCode; ref?: string; message: string };
+// What a changeset recorded it did, element by element. Agents drew elements until livesites dropped its canvas, so
+// only a changeset recorded before then holds any; one written now (a restyle, a revert) records none.
+type EditWarning = { code: string; ref?: string; message: string };
 
 export type JsonValue =
   string | number | boolean | null | JsonValue[] | { [key: string]: JsonValue };
 
 // One change on a `~` line. Positions use the key `at` with `[x, y]`, arrow ends `from` / `to`
 // with a ref or `[x, y]` for a free end, fit to label `widened` / `taller` with the sizes.
-export type FieldChange = { key: string; from?: JsonValue; to?: JsonValue };
+type FieldChange = { key: string; from?: JsonValue; to?: JsonValue };
 
 export type ResultLine =
   | {
@@ -169,35 +122,6 @@ export type ResultLine =
   | { mark: '!'; warning: EditWarning };
 
 // ---------------------------------------------------------------------
-// Requests
-// ---------------------------------------------------------------------
-
-// The revision the agent read and the fingerprint of each element it targets, as read.
-export type ChangesetBase = { rev: number; elements?: Record<string, string> };
-
-// The whole-tab body: exactly one source; `layout` for elements, `theme` and `name` for a tab it
-// creates (a `name` on an existing tab is ignored).
-export type ChangesetReplaceBody = {
-  template?: string;
-  elements?: unknown[];
-  layout?: 'auto' | 'preserve';
-  theme?: string;
-  // The new tab's finish (docs/specs/008-canvas/finish.md).
-  finish?: Finish;
-  name?: string;
-};
-
-// `operations` is the JSON form (an array) or the line form (a string), CS8; exactly one of it
-// and `replace`.
-export type ChangesetRequest = {
-  operations?: unknown[] | string;
-  replace?: ChangesetReplaceBody;
-  base?: ChangesetBase;
-  strict?: boolean;
-  summary?: string;
-};
-
-// ---------------------------------------------------------------------
 // Answers
 // ---------------------------------------------------------------------
 
@@ -210,27 +134,6 @@ export type ChangesetWritten = {
   previousRev: number;
   rebasedOver: number;
 };
-
-export type ChangesetResponse = {
-  dryRun: boolean;
-  changeset: ChangesetWritten | null;
-  results: ResultLine[];
-  // The result lines and the footer as text: the same for a dry run and a write.
-  text: string;
-  warnings: string[];
-  // The page lint's report of the result tab (docs/specs/024-agents/page-lint.md); null when nothing was
-  // written or the lint failed.
-  lint: LintReport | null;
-};
-
-export type ChangesetConflict = {
-  id: string;
-  reason: 'changed' | 'vanished' | 'resolves_differently';
-  readFingerprint: string | null;
-  now: Element | null;
-};
-
-export type HeldElement = { id: string; by: { name: string; color: string } };
 
 export type ChangesetAuthor = { name: string; color: string };
 
@@ -256,7 +159,8 @@ export type RevertResponse = {
   changeset: ChangesetWritten | null;
   reverted: number;
   kept: RevertKept[];
-  lint: LintReport | null;
+  // The page lint went with the elements it read; kept as null for the CLIs that read it.
+  lint: null;
 };
 
 // ---------------------------------------------------------------------

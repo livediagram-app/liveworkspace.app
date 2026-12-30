@@ -21,8 +21,8 @@ describe('the task bank', () => {
 
   it('selects all, an area or ids', () => {
     expect(selectTasks('all')).toHaveLength(TASKS.length);
-    expect(selectTasks('pages').map((t) => t.id)).toEqual(['I1', 'I3', 'I6']);
-    expect(selectTasks('I3,pages').map((t) => t.id)).toEqual(['I3', 'I1', 'I6']);
+    expect(selectTasks('sites').map((t) => t.id)).toEqual(['S1', 'S2', 'S3']);
+    expect(selectTasks('S2,sites').map((t) => t.id)).toEqual(['S2', 'S1', 'S3']);
     expect(() => selectTasks('Z9')).toThrow('No task Z9');
   });
 });

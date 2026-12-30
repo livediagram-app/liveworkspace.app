@@ -148,7 +148,7 @@ export const COMPUTED_EMITTERS: Record<string, ComputedValues> = {
   // Agent changesets (docs/specs/024-agents/agent-changesets.md), typed by the front door
   // (apps/api/src/changesets/front-door.ts).
   ...Object.fromEntries(
-    ['Applied', 'Conflicted', 'Held', 'Reverted'].map((action) => [
+    ['Applied', 'Reverted'].map((action) => [
       `apps/api/src/changesets/after.ts Agent·${action}`,
       { values: AGENT_FRONT_DOORS },
     ]),

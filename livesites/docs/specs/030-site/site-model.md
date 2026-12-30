@@ -33,7 +33,7 @@ all read the one model. The types are the contract: `packages/design/src/site/ty
     by the Articles section whose `source.postPageId` names it; until then it is drawn with sample content.
   - Unique across the site, ignoring a collection route's parameter name.
   - Not reserved: `/_`-prefixed paths, `/api`, `/sitemap.xml`, `/robots.txt`, `/favicon.ico`, `/404`.
-  - The editor and the edit operations refuse a route that breaks a rule, but a site's JSON can be written by anyone
+  - The editor and site changes refuse a route that breaks a rule, but a site's JSON can be written by anyone
     with Edit, so the renderer links a page only by a route of this shape (`isRouteShape`), else `#`, and a build
     never writes one (`javascript:x`, `//host`, `/../x` are left out, never a link or a file path).
 - **Making a home page** gives it `/` and gives the page that had it a route from its title (`suggestRoute`).

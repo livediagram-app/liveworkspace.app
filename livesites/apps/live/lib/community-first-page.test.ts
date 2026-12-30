@@ -1,10 +1,17 @@
 import { describe, expect, it } from 'vitest';
-import { createShape, laidOutPagesOf, newWireframePage, type Tab } from '@livesites/design';
+import { createShape, laidOutPagesOf, type Tab } from '@livesites/design';
 import { firstPageLooksEmpty } from './community-first-page';
 
 // docs/specs/025-community/community.md "Something to show": the first page is the Community card's picture.
 
-const page = (id: string) => newWireframePage(id);
+// A wireframe page as an older site stores one.
+const page = (id: string) => ({
+  id,
+  orientation: 'portrait',
+  size: 'device',
+  kind: 'wireframe',
+  device: 'iphone',
+});
 
 function tab(pages: object[] | undefined, elements: Tab['elements'] = []): Tab {
   return pages

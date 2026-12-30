@@ -7,7 +7,13 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { issueTokens } from '@liveworkspace/mcp-kit/oauth-tokens';
-import { NO_TAB_FOLDERS_WORDS, ONE_TAB_WORDS } from '@livesites/api-schema';
+import {
+  NO_ELEMENTS_WORDS,
+  NO_ELEMENT_COMPONENTS_WORDS,
+  NO_TAB_FOLDERS_WORDS,
+  NO_WIREFRAME_PAGES_WORDS,
+  ONE_TAB_WORDS,
+} from '@livesites/api-schema';
 import { APPS, type AppId, type Binding } from './apps';
 import { forgetCatalogues } from './app-client';
 import { LEGACY_TOKENS_UNTIL, forgetBearers } from './bearer';
@@ -443,13 +449,13 @@ describe('routing', () => {
     expect(view.content[0]!.text).toBe('Box "read_document"\n{"id":"D1"}');
   });
 
-  it('refuses a site’s removed tab tools in the one-tab words, by either door, not as an unknown name', async () => {
-    // The words name the app's own change_pages, said as this server names it.
-    const oneTab = ONE_TAB_WORDS.replace('change_pages', 'change_site_pages');
-    const noFolders = NO_TAB_FOLDERS_WORDS.replace('change_pages', 'change_site_pages');
+  it('refuses a site’s removed tools in livesites’s words, by either door, not as an unknown name', async () => {
     for (const [name, words] of [
-      ['add_site_tab', oneTab],
-      ['change_site_tabs', noFolders],
+      ['add_site_tab', ONE_TAB_WORDS],
+      ['change_site_tabs', NO_TAB_FOLDERS_WORDS],
+      ['update_site', NO_ELEMENTS_WORDS],
+      ['change_site_pages', NO_WIREFRAME_PAGES_WORDS],
+      ['change_site_components', NO_ELEMENT_COMPONENTS_WORDS],
     ] as const) {
       const viaVerb = await tool('change_with_app_tool', { tool: name, arguments: {} });
       expect(viaVerb.isError).toBe(true);

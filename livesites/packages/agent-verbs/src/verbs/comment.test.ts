@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { SiteCommentThread } from '@livesites/api-schema';
+import { sectionThreadId } from '@livesites/design/site';
+import { SITE_TEMPLATES, buildSiteFromTemplate } from '@livesites/templates/site';
 import { VerbRefusal } from '../define';
 import { contextOf, DOC_A, fakeApi, tabsOfA } from '../testing/fake-api';
 import {
@@ -219,7 +221,24 @@ describe('comment add, reply, resolve, reopen', () => {
     ]);
   });
 
-  it('refuses a ref that matches nothing or several, and an element with no thread', async () => {
+  // docs/specs/030-site/section-comments.md: a section's thread has a host only once somebody has commented on it.
+  it('comments on a section by its id, before its thread exists, and refuses a reply there', async () => {
+    const { seen, route } = recorder(() => Response.json({ comment: { id: 'c9' } }));
+    const site = buildSiteFromTemplate(SITE_TEMPLATES[0]!);
+    const ref = site.sections[0]!.id;
+    const api = fakeApi({
+      ...tabsOfA,
+      [TAB]: { tab: { ...plainTab.tab, elements: [], site } },
+      [`${TAB}/comments`]: route,
+    });
+    await commentAdd.run!(contextOf(api), { site: DOC_A, ref, text: 'Longer?' });
+    expect(seen[0]!.body).toEqual({ elementId: sectionThreadId(ref), text: 'Longer?' });
+    await expect(
+      commentReply.run!(contextOf(api), { site: DOC_A, ref, text: 'x' }),
+    ).rejects.toMatchObject({ code: 'no_thread' });
+  });
+
+  it('refuses a ref that matches nothing or several, and a section with no thread', async () => {
     const { ctx } = setUp();
     const refusal = (p: Promise<unknown>) =>
       p.then(
@@ -229,7 +248,7 @@ describe('comment add, reply, resolve, reopen', () => {
     expect(await refusal(commentAdd.run!(ctx, { site: DOC_A, ref: 'nope', text: 'x' }))).toEqual([
       404,
       'ref_not_found',
-      'no element nope on tab "Overview"',
+      'no section or thread nope on tab "Overview"',
     ]);
     await expect(
       commentAdd.run!(ctx, { site: DOC_A, ref: 'webb', text: 'x' }),
@@ -239,7 +258,7 @@ describe('comment add, reply, resolve, reopen', () => {
     expect(await refusal(commentAdd.run!(ctx, { site: DOC_A, ref: 'api', text: 'x' }))).toEqual([
       404,
       'ref_ambiguous',
-      'api names 2 elements on tab "Overview"',
+      'api names 2 threads on tab "Overview"',
     ]);
     expect(await refusal(commentReply.run!(ctx, { site: DOC_A, ref: 'web', text: 'x' }))).toEqual([
       404,

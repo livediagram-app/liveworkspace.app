@@ -59,10 +59,7 @@ describe('selectionReference', () => {
     expect(selected).toBe(
       `selected: ${itemOf('el-play')} "Play", ${itemOf('el-grid')} "Game grid"`,
     );
-    const firstRef = itemOf('el-play').split(' ')[1];
-    expect(read).toBe(
-      `read: livesites tab view doc-3h9x2a --tab ${tabRef()} --view show --ref ${firstRef}`,
-    );
+    expect(read).toBe('read: livesites site outline doc-3h9x2a');
     expect(ref.count).toBe(2);
     expect(ref.text.endsWith('\n')).toBe(false);
   });
@@ -125,11 +122,7 @@ describe('selectionReference', () => {
 
     expect(lines).toHaveLength(3);
     expect(lines[1]!.split(', ')).toHaveLength(20);
-    expect(lines[1]).toMatch(
-      new RegExp(
-        ` … and 3 more: livesites tab view doc-3h9x2a --tab ${tabRef()} --view show --ref selected$`,
-      ),
-    );
+    expect(lines[1]).toMatch(/ … and 3 more$/);
     expect(ref.count).toBe(23);
   });
 

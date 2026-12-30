@@ -8,8 +8,6 @@ import { MCP_TOOL_VERBS, mcpShareSite } from './mcp-tools';
 describe('the MCP tool verbs', () => {
   it('name each tool once, under an id of its own, with words and a behaviour', () => {
     expect(MCP_TOOL_VERBS.map((v) => v.mcp.tool)).toEqual([
-      'change_pages',
-      'change_components',
       'change_site',
       'publish_site',
       'list_images',
@@ -20,7 +18,6 @@ describe('the MCP tool verbs', () => {
       'list_templates',
       'search_icons',
       'create_site',
-      'update_site',
       'style_site',
       'share_site',
       'rename_site',

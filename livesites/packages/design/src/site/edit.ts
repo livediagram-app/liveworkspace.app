@@ -4,7 +4,7 @@
 import { resetOverride, setPropsAt } from './breakpoints';
 import type { SiteConcept } from './concept-graphic';
 import { siteNodeId } from './parse';
-import { countNodes, mapNode, walkNodes } from './tree';
+import { mapNode, walkNodes } from './tree';
 import { checkRoute, HOME_ROUTE, homePageOf, makeHomePage, suggestRoute } from './routes';
 import {
   SITE_LIMITS,
@@ -183,27 +183,6 @@ export function resetNodeProp(
   key: keyof NodeProps,
 ): Site {
   return updateNode(site, sectionId, nodeId, (n) => resetOverride(n, bp, key));
-}
-
-/** A node added as the last child of `parentId` (or after `afterId` in it). */
-export function insertNode(
-  site: Site,
-  sectionId: string,
-  parentId: string,
-  node: SiteNode,
-  afterId?: string,
-): Site {
-  return updateSectionTree(site, sectionId, (root) => {
-    if (countNodes(root) + countNodes(node) > SITE_LIMITS.nodes) return root;
-    return (
-      mapNode(root, parentId, (p) => {
-        const children = [...(p.children ?? [])];
-        const i = afterId ? children.findIndex((c) => c.id === afterId) : -1;
-        children.splice(i < 0 ? children.length : i + 1, 0, node);
-        return { ...p, children };
-      }) ?? root
-    );
-  });
 }
 
 // --- Components ----------------------------------------------------------------------------------------------------

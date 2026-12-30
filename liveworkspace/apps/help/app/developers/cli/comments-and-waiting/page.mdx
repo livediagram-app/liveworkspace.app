@@ -20,7 +20,13 @@ These commands let an agent work beside the people who have a <Noun /> open: tal
 
 ## Comments
 
-<NotFor app="liveplanner">
+<ForApps app="livesites">
+
+Threads are on a site's sections, so you name the section by its id, as `site outline` prints it:
+
+</ForApps>
+
+<NotFor app="liveplanner,livesites">
 
 Threads are attached to elements, so you name the element by its ref (from any view) or its label:
 
@@ -63,9 +69,9 @@ livedesign comment resolve "Brand kit" n3           # and comment reopen
 
 ```bash
 livesites comment ls "Harbour Studio"          # open threads; --status resolved or all
-livesites comment add "Harbour Studio" n3 "Is this the final colour?"
-livesites comment reply "Harbour Studio" n3 "Yes, the darker one"
-livesites comment resolve "Harbour Studio" n3  # and comment reopen
+livesites comment add "Harbour Studio" s-hero "Is this the final colour?"
+livesites comment reply "Harbour Studio" s-hero "Yes, the darker one"
+livesites comment resolve "Harbour Studio" s-hero  # and comment reopen
 ```
 
 </AppNote>
@@ -126,7 +132,7 @@ livedesign comment add "Brand kit" n3 "Darker or lighter?" --needs-response
 <AppNote app="livesites">
 
 ```bash
-livesites comment add "Harbour Studio" n3 "Darker or lighter?" --needs-response
+livesites comment add "Harbour Studio" s-hero "Darker or lighter?" --needs-response
 ```
 
 </AppNote>
@@ -176,7 +182,7 @@ livedesign presence clear "Brand kit"
 <AppNote app="livesites">
 
 ```bash
-livesites presence set "Harbour Studio" --status "Trying a darker palette" --focus n3
+livesites presence set "Harbour Studio" --status "Trying a darker palette" --focus s-hero
 livesites presence clear "Harbour Studio"
 ```
 

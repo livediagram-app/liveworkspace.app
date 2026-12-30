@@ -44,25 +44,17 @@ async function commentLines(
       ];
 }
 
-// `tab "<name>" changed · rev <a>→<b> · diff: …`, `<a>` the latest read copy's revision; without one, the hint
-// is left out (CLI33).
+// `tab "<name>" changed · rev <n>`; the revision is left out when the api names none (CLI33).
 async function changeLines(
   ctx: VerbContext,
-  input: WaitInput,
   siteItem: { id: string; tabs: { id: string; name: string }[] },
   event: RoomEvent,
 ): Promise<string[]> {
   if (event.kind === 'site') return [`site ${quoted(event.name)} changed`];
   const name = siteItem.tabs.find((t) => t.id === event.tabId)?.name ?? event.tabId;
   const { etag } = await ctx.api.text(tabPath(siteItem.id, event.tabId));
-  const now = revOfEtag(etag);
-  const read = (await ctx.copies?.latest(siteItem.id, event.tabId))?.rev;
-  if (now === null) return [`tab ${quoted(name)} changed`];
-  const head = `tab ${quoted(name)} changed · rev `;
-  if (read === undefined || read === now) return [`${head}${now}`];
-  return [
-    `${head}${read}→${now} · diff: livesites tab diff ${quoted(input.site)} --tab ${quoted(name)} --since ${read}`,
-  ];
+  const rev = revOfEtag(etag);
+  return [`tab ${quoted(name)} changed${rev === null ? '' : ` · rev ${rev}`}`];
 }
 
 export async function waitFor(
@@ -89,9 +81,7 @@ export async function waitFor(
     };
     // The change it heard, printed.
     const heard = (event: RoomEvent) =>
-      finish(
-        changeLines(ctx, input, siteItem, event).then((lines) => ({ lines, exit: EXIT.done })),
-      );
+      finish(changeLines(ctx, siteItem, event).then((lines) => ({ lines, exit: EXIT.done })));
     const stream = openRoomStream({
       io,
       api: ctx.api,
@@ -116,7 +106,7 @@ export async function waitFor(
         }
       },
       onReconnected: () =>
-        ctx.notice(`reconnected; what changed meanwhile: livesites tab diff ${quoted(input.site)}`),
+        ctx.notice(`reconnected; how it stands now: livesites site outline ${quoted(input.site)}`),
     });
     // The stream ending on its own: a settling change is cancelled too, or its timer read the tab and printed after the
     // command had already failed.

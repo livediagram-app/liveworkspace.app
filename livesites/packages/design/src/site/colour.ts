@@ -6,10 +6,6 @@ export type Oklch = { l: number; c: number; h: number };
 
 const HEX = /^#[0-9a-f]{6}$/;
 
-export function isHex(v: unknown): v is string {
-  return typeof v === 'string' && HEX.test(v.toLowerCase());
-}
-
 /** `#rgb` or `#rrggbb` (any case) as lower-case `#rrggbb`, or null. */
 export function normaliseHex(v: unknown): string | null {
   if (typeof v !== 'string') return null;

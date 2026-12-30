@@ -3,7 +3,6 @@
 // site no longer has (RETIRED_VERBS) refused in its own words.
 
 import {
-  COMMAND_ALIASES,
   RESOURCE_ALIASES,
   RESOURCES,
   RETIRED_VERBS,
@@ -23,21 +22,29 @@ type Routed =
 
 const RESOURCE_NAMES = RESOURCES.map((r) => r.name);
 
+// A command a site no longer has (`element`: a site is made of sections; `tab add`: it has one tab) says why and what
+// to run instead.
+function refuseRetired(command: string): void {
+  const retired = Object.hasOwn(RETIRED_VERBS, command) ? RETIRED_VERBS[command] : undefined;
+  if (retired)
+    throw new CliError({
+      exit: EXIT.usage,
+      code: 'usage',
+      message: retired.message,
+      hint: retired.hint,
+    });
+}
+
 export function route(words: readonly string[]): Routed {
   const [first, second, ...rest] = words;
   if (first === undefined) return { kind: 'top' };
   const top = TOP_LEVEL.find((t) => t === first);
   if (top) return { kind: 'verb', verb: verbById(top)!, rest: words.slice(1) };
+  refuseRetired(first);
   // Own keys only: `constructor` is no alias, resource or command.
-  const aliased = Object.hasOwn(COMMAND_ALIASES, first) ? COMMAND_ALIASES[first] : undefined;
-  if (aliased) return { kind: 'verb', verb: verbById(aliased)!, rest: words.slice(1) };
   const resource = Object.hasOwn(RESOURCE_ALIASES, first) ? RESOURCE_ALIASES[first]! : first;
   if (!RESOURCE_NAMES.includes(resource)) {
-    const near = didYouMean(first, [
-      ...RESOURCE_NAMES,
-      ...TOP_LEVEL,
-      ...Object.keys(COMMAND_ALIASES),
-    ]);
+    const near = didYouMean(first, [...RESOURCE_NAMES, ...TOP_LEVEL]);
     throw new CliError({
       exit: EXIT.usage,
       code: 'usage',
@@ -49,17 +56,7 @@ export function route(words: readonly string[]): Routed {
   if (second === undefined) return { kind: 'resource', resource };
   const verb = verbById(`${resource}.${second}`);
   if (verb) return { kind: 'verb', verb, rest };
-  // A verb a site no longer has (`tab add`: a site has one tab) says why and what to run instead.
-  const retired = Object.hasOwn(RETIRED_VERBS, `${resource}.${second}`)
-    ? RETIRED_VERBS[`${resource}.${second}`]
-    : undefined;
-  if (retired)
-    throw new CliError({
-      exit: EXIT.usage,
-      code: 'usage',
-      message: retired.message,
-      hint: retired.hint,
-    });
+  refuseRetired(`${resource}.${second}`);
   const near = didYouMean(
     second,
     verbsOf(resource).map((v) => v.id.slice(resource.length + 1)),

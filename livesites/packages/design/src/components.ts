@@ -6,7 +6,6 @@
 // Why this is not a group again (the spec's "Why this is not a group again"): nothing on a tab lists the elements of
 // a component, so no select, drag, delete, lock, layer or clipboard path branches on one.
 import type { Element, ShapeElement } from './index';
-import { cutText } from './text-cut';
 
 /** The instance's shape kind. */
 export const INSTANCE_SHAPE = 'instance' as const;
@@ -22,8 +21,6 @@ export const MAX_COMPONENT_OVERRIDES = 200;
 export const COMPONENT_NAME_MAX = 60;
 /** A main's id, at most. */
 export const COMPONENT_ID_MAX = 64;
-/** How long the editor waits after a main's last change before saving it. */
-export const COMPONENT_SAVE_DEBOUNCE_MS = 400;
 /** The separator between an instance's id and its main's element id in a resolved element's id. Never minted. */
 export const INSTANCE_ID_SEPARATOR = '/';
 
@@ -75,24 +72,6 @@ export function isInstance(el: Element | undefined | null): el is InstanceElemen
   );
 }
 
-/** What a copy of `ids` takes when some are an open edit session's (docs/specs/009-elements/components.md "Editing the
- *  main"): an instance copied with its members leaves them behind, since its copy draws the main they stand for.
- *  Copied too, they joined the session as new elements of the main, and every instance drew the component twice.
- *  Members copied without their instance are taken. The same set when nothing is left behind. */
-export function withoutHeldMembers(
-  elements: readonly Element[],
-  ids: ReadonlySet<string>,
-): ReadonlySet<string> {
-  let sessions: Set<string> | null = null;
-  for (const el of elements)
-    if (isInstance(el) && el.componentEditBy && ids.has(el.id)) (sessions ??= new Set()).add(el.id);
-  if (!sessions) return ids;
-  const out = new Set(ids);
-  for (const el of elements)
-    if (el.componentMember && sessions.has(el.componentMember.instanceId)) out.delete(el.id);
-  return out;
-}
-
 /** Whether an element may go into a main: everything but images, videos and embeds, link cards, tab windows and
  *  instances (an instance in a selection is detached first). Their content lives outside the tab. */
 export function mayGoInComponent(el: Element): boolean {
@@ -100,24 +79,6 @@ export function mayGoInComponent(el: Element): boolean {
   if (el.type === 'shape' && (el.shape === 'tab-window' || el.shape === INSTANCE_SHAPE))
     return false;
   return true;
-}
-
-/** A name as stored: whitespace collapsed, trimmed, at most COMPONENT_NAME_MAX characters. */
-export function clampComponentName(name: string): string {
-  return cutText(name.replace(/\s+/g, ' ').trim(), COMPONENT_NAME_MAX).trim();
-}
-
-/** The name Make Component gives: `Component <n>`, n one more than the library's size, unique in it. */
-export function nextComponentName(library: Iterable<CanvasComponent>): string {
-  const names = new Set<string>();
-  let count = 0;
-  for (const c of library) {
-    names.add(c.name);
-    count += 1;
-  }
-  let n = count + 1;
-  while (names.has(`Component ${n}`)) n += 1;
-  return `Component ${n}`;
 }
 
 /** The mains a tab's instances use, each once, in first-use order. */
@@ -147,9 +108,4 @@ export function libraryLookup(library: ComponentLibrary | undefined | null): Com
 /** The library as a map, from a list (later entries win). */
 export function libraryOf(components: readonly CanvasComponent[]): Map<string, CanvasComponent> {
   return new Map(components.map((c) => [c.id, c] as const));
-}
-
-/** The mains the palette's band offers: not archived, newest first. */
-export function placeableComponents(library: Iterable<CanvasComponent>): CanvasComponent[] {
-  return [...library].filter((c) => !c.archived).sort((a, b) => b.updatedAt - a.updatedAt);
 }

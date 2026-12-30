@@ -7,17 +7,16 @@ silent are ledgered in [DEFAULTS.md](DEFAULTS.md) and cited as `Dn`.
 
 Scope, by file:
 
-| File                                                  | Role                                                                |
-| ----------------------------------------------------- | ------------------------------------------------------------------- |
-| `packages/design/src/element-types.ts`                | `AnnotationElement`                                                 |
-| `packages/design/src/element-union.ts`                | `isBoxed` and the `BoxedElement` union include `'annotation'`       |
-| `packages/design/src/factories.ts`                    | `createAnnotation`, `ANNOTATION_SIZE`                               |
-| `packages/design/src/colors.ts`                       | Per-type colour and padding defaults; `DARK_INK`; `supportsColours` |
-| `packages/design/src/themes.ts`                       | `THEME_COLOUR_FIELDS.annotation`: fill + stroke                     |
-| `packages/design/src/svg-render-describe.ts`          | Export shape: an ellipse                                            |
-| `apps/live/lib/canvas.ts`                             | `inheritedSizeFor` keeps the marker size                            |
-| `apps/live/lib/themes.ts`                             | `deriveNewBoxedColours` treats an annotation like a shape           |
-| `packages/edit-operations/src/operations/add-kind.ts` | An agent's add: `createAnnotation(0, 0)`                            |
+| File                                         | Role                                                                |
+| -------------------------------------------- | ------------------------------------------------------------------- |
+| `packages/design/src/element-types.ts`       | `AnnotationElement`                                                 |
+| `packages/design/src/element-union.ts`       | `isBoxed` and the `BoxedElement` union include `'annotation'`       |
+| `packages/design/src/factories.ts`           | `createAnnotation`, `ANNOTATION_SIZE`                               |
+| `packages/design/src/colors.ts`              | Per-type colour and padding defaults; `DARK_INK`; `supportsColours` |
+| `packages/design/src/themes.ts`              | `THEME_COLOUR_FIELDS.annotation`: fill + stroke                     |
+| `packages/design/src/svg-render-describe.ts` | Export shape: an ellipse                                            |
+| `apps/live/lib/canvas.ts`                    | `inheritedSizeFor` keeps the marker size                            |
+| `apps/live/lib/themes.ts`                    | `deriveNewBoxedColours` treats an annotation like a shape           |
 
 ## Domain and naming
 
@@ -34,7 +33,6 @@ component), "tooltip" for the hover preview.
 
 ### Add
 
-2. An agent's edit operation adds one (`add-kind.ts`: `createAnnotation(0, 0)`, then placed).
 3. A new annotation is `44 × 44` and `aspectLocked: true` (see Constants); `inheritedSizeFor`
    returns its own size whatever is selected.
 
@@ -109,7 +107,6 @@ The code emits no log here (GD1).
 | Rule                                         | Test                                         | File                                                                   |
 | -------------------------------------------- | -------------------------------------------- | ---------------------------------------------------------------------- |
 | New marker is 44 × 44, no note               | `createAnnotation is a 44x44 boxed marker`   | `packages/design/src/factories.test.ts`                                |
-| No inline text (I1)                          | `elementHasText` false for annotation        | `packages/design/src/element-has-text.test.ts`                         |
 | No shadow; arrows do not hide behind it      | shadow / arrow-behind exclusions             | `../packages/element-model/src/shadow.test.ts`, `arrow-behind.test.ts` |
 | Dark fill a shade above the shape fill (D89) | lifts an annotation marker a shade above ... | `packages/design/src/canvas-ink.test.ts`                               |
 | Themes fill + stroke, not text               | none                                         | (GD7)                                                                  |

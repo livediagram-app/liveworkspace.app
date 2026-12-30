@@ -27,7 +27,8 @@ describe('commentsView (R17, R21, VW33)', () => {
   });
 
   it('keeps JSON in step with the lines a budget keeps', () => {
-    const { text, json } = commentsView(checkout(), { all: true, budget: 60 });
+    const { text, json } = commentsView(checkout(), { all: true, budget: 95 });
+    expect(json.threads.length).toBeGreaterThan(0);
     expect(text.split('\n').slice(1, -1)).toHaveLength(
       json.threads.reduce((n, t) => n + 1 + t.comments.length, 0),
     );

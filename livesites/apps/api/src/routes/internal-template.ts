@@ -7,7 +7,7 @@
 // (docs/specs/030-site/section-library.md "The fork's template kinds"): a kit or Connect File never lands on a
 // wireframe tab.
 import { siteToEnvelopeText } from '@livesites/design';
-import { buildTemplateTabs } from '@livesites/templates';
+import { buildBlankTab } from '@livesites/templates';
 import {
   connectKitSources,
   siteOfStart,
@@ -24,14 +24,11 @@ export const templateSiteFile: TemplateFile = (template, name, options) => {
   const start = siteStartOf(template);
   if (!start) return null;
   const tabName = siteStartName(start, name);
-  const [tab] = buildTemplateTabs({ id: 'template', name: tabName }, 'blank', () =>
-    crypto.randomUUID(),
-  );
   const built = siteOfStart(start, name);
   const site = options?.connect?.length ? connectKitSources(built, options.connect) : built;
   return siteToEnvelopeText(
     { id: 'template', name },
-    [{ ...tab!, name: tabName, templateChosen: true, site }],
+    [{ ...buildBlankTab(crypto.randomUUID(), tabName), site }],
     Date.now(),
   );
 };

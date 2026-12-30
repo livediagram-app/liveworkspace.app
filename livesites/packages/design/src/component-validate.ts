@@ -1,7 +1,7 @@
-// Runtime validation of a main and of a patch to one (docs/specs/009-elements/blueprints/components.md "Interfaces and
-// contracts"): what the api accepts on a component write, and what a paste or a share brings in.
+// Runtime validation of a main (docs/specs/009-elements/blueprints/components.md "Interfaces and
+// contracts"): what the api accepts when the editor saves a component.
 import { isRecord } from '@liveworkspace/model-core/is-record';
-import { isNonEmptyStr, isNum } from '@liveworkspace/model-core/validate-primitives';
+import { isNum } from '@liveworkspace/model-core/validate-primitives';
 import {
   COMPONENT_NAME_MAX,
   MAX_COMPONENT_BYTES,
@@ -10,7 +10,6 @@ import {
   type CanvasComponent,
 } from './components';
 import { isComponentId } from './component-fields';
-import type { ComponentPatch } from './component-patch';
 import type { Element } from './index';
 import { isValidElement } from './validate';
 
@@ -42,20 +41,4 @@ export function isValidCanvasComponent(v: unknown): v is CanvasComponent {
 /** Whether a main's JSON fits the byte cap. */
 export function componentWithinBytes(main: CanvasComponent): boolean {
   return new TextEncoder().encode(JSON.stringify(main)).length <= MAX_COMPONENT_BYTES;
-}
-
-const isIdList = (v: unknown) =>
-  Array.isArray(v) && v.length <= MAX_COMPONENT_ELEMENTS && v.every(isNonEmptyStr);
-
-/** Whether a value is a well-formed patch (its result is checked again with isValidCanvasComponent). */
-export function isValidComponentPatch(v: unknown): v is ComponentPatch {
-  if (!isRecord(v)) return false;
-  for (const k of Object.keys(v))
-    if (!['name', 'archived', 'upsert', 'remove', 'order'].includes(k)) return false;
-  if (v.name !== undefined && !isName(v.name)) return false;
-  if (v.archived !== undefined && typeof v.archived !== 'boolean') return false;
-  if (v.upsert !== undefined && !validMainElements(v.upsert)) return false;
-  if (v.remove !== undefined && !isIdList(v.remove)) return false;
-  if (v.order !== undefined && !isIdList(v.order)) return false;
-  return true;
 }

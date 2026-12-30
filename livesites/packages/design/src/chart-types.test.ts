@@ -10,7 +10,6 @@ import {
   variantFitsKind,
 } from '@liveworkspace/element-model/chart-types';
 import { createShape } from './shape-factory';
-import { normaliseElement } from './element-normalise';
 import { shapeValidationIssue, CHART_PALETTE_IDS_RULE } from './validate-shape';
 import { CHART_PALETTES } from '@liveworkspace/element-model/chart-palettes';
 
@@ -131,13 +130,10 @@ describe('chart types (docs/specs/009-elements/pie-chart.md "Chart types")', () 
     });
   });
 
-  it('validates and normalises the stored variant', () => {
+  it('validates the stored variant', () => {
     const pie = { ...createShape('pie-chart', 0, 0), chartVariant: 'doughnut' as const };
     expect(shapeValidationIssue(pie)).toBeNull();
     expect(shapeValidationIssue({ ...pie, chartVariant: 'radar' })).not.toBeNull();
-    expect((normaliseElement(pie) as typeof pie).chartVariant).toBe('doughnut');
-    const dropped = normaliseElement({ ...pie, chartVariant: 'area' }) as Record<string, unknown>;
-    expect(dropped.chartVariant).toBeUndefined();
   });
 });
 

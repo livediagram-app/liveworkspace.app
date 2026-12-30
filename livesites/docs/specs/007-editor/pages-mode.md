@@ -1,4 +1,4 @@
-> **Not in livesites's editor.** A site's pages are the site's own ([Site model](../030-site/site-model.md)), not sheets on the canvas, so the editor has no page panel, layouts or backgrounds. The page model stays for the api, the agents' tools and the exports. See [Not in livesites](../002-project-scope/not-in-livesites.md).
+> **Not in livesites's editor.** A site's pages are the site's own ([Site model](../030-site/site-model.md)), not sheets on the canvas, so the editor has no page panel, layouts or backgrounds. The page model stays for stored tabs, the api and the exports. See [Not in livesites](../002-project-scope/not-in-livesites.md).
 
 # Pages
 
@@ -33,7 +33,7 @@ page is and offers; this section is the basics.
     order), so everyone lays out on the same ones. A tab with no `pages` has one
     page, in its legacy `pageOrientation` (portrait when absent); the legacy
     field is dropped the first time the pages change. At most **600** pages
-    (`MAX_PAGES`; 100 until [Bulk Create](bulk-create.md) made a run of 500 pages after a template possible).
+    (`MAX_PAGES`; the fork's ceiling, kept so a stored tab still reads).
 - **The surround** is the tab's own canvas: its colour, its pattern (the theme's own included) and every canvas
   setting apply behind the pages (`lib/view-backdrop.ts`). It used to paint plain while the tab kept its theme's
   pattern, which hid every look whose pattern was its theme's while its card drew one; as in liveplanner, a look or a
@@ -147,8 +147,7 @@ from then on.
 (`Tab.newPageBackground`, set in [Tab Style](../011-theme/canvas-and-theme-dialog.md) "New Page Background"): a
 fill and a pattern, never a picture, or `{}` for the plain paper. With one, a new page (added, added like another, or
 the first page as its kind is chosen, unless it already wears one) starts on it rather than on the page before's. Absent, the carry-over above. Read via `newPageBackgroundOf`
-(`packages/design/src/tab-new-page-background.ts`); Apply to All is `pagesGivenNewPageBackground`
-(`pages-background-copy.ts`). It rides the tab like any tab setting, so no storage changes.
+(`packages/design/src/tab-new-page-background.ts`). It rides the tab like any tab setting, so no storage changes.
 
 **A new page's background.** A new page with nothing to carry over starts on the plain paper, and a
 template that comes with content keeps the paper it was designed on. Every path that makes a page
@@ -175,8 +174,8 @@ field after `orientation` is optional and absent on a page that never set it:
 - `locked` is present (`true`) exactly on a locked page ("Locking a page"); `startedBlank` is
   present (`true`) once its in-page layout card was hidden for good.
 - `kind` absent is a **blank page**, its kind not chosen yet.
-- `bulkFields` (`{ [elementId]: column }`) is present exactly on a page that is a [Bulk Create](bulk-create.md)
-  template with fields: which of its elements take which column. At most 50, an id at most 64 characters and a column
+- `bulkFields` (`{ [elementId]: column }`) is present exactly on a page that is a Bulk Create
+  template with fields (made in the fork; livesites keeps the field and makes none): which of its elements take which column. At most 50, an id at most 64 characters and a column
   at most 200; an entry malformed in either is dropped, and the field goes when none is left. A duplicate of the page
   and every page a run makes leave it behind.
 
@@ -530,103 +529,6 @@ A wireframe page can be painted with a picture:
   replaces or drops it. Exports do not print it, as for image elements.
 - **Share roles**: an Editor sets, changes and removes it, as every background; a Participant or a
   Viewer sees the picture and no controls.
-- **Agents** read it on `change_pages` as `image` with its overlay ("image, light 60%") and can
-  replace it with a colour, a gradient or the paper; they cannot set one (they have no way to put a
-  picture in the gallery).
-
-### Copying a background
-
-A page's **format** is its background: its fill (a colour, a gradient, an animated background with
-its speed, or a picture with its overlay and position) and its pattern. Its size, orientation,
-content, name and lock stay its own. A set of pages often wears one background, so it is
-given in one go rather than page by page.
-
-- **Apply to All**: at the foot of a page's **Background** (the button beside its cog, and the page
-  panel's Background tab), **Apply to All Wireframe Pages** (**Blank Pages** on a blank page,
-  `kindPages`) gives
-  every other page of the same kind this page's background, under a line saying how many it reaches
-  and that a locked one keeps its own. Shown only while there is another page of the kind. One edit, one undo, each page re-inked for
-  its new fill ("Re-inking"). A notice says what it did: "Background applied to 35 wireframe pages.", adding
-  "2 locked wireframe pages kept their own." when it skipped any. A locked page is skipped, never refused
-  whole.
-- **Agents** give every page of a kind one background with `change_pages`'s
-  `apply_background_to_all` ([Pages for agents](../024-agents/pages-for-agents.md)).
-- The pure edits are `pageBackgroundSpread` and `pageBackgroundCopied`
-  (`packages/design/src/pages-background-copy.ts`), shared by the panel, the Format tool and
-  the agents.
-
-## Layouts
-
-A **layout** is placed onto one page from its title bar's **Layout** popover, by category.
-
-The title bar's Layout popover keeps to its layouts: an X closes it (on a phone the sheet closes
-by a swipe, with no X), and there is no Change Theme in it. The popover never restyles the tab; the dock's Theme button (Tab Style) does that, as it does
-in livedocuments.
-
-- **Which layouts a page offers** depends on its kind (`layoutCatalogueFor`,
-  `packages/templates/src/layout-catalogue.ts`): a wireframe page its device class's
-  ([Wireframe pages](wireframe-pages.md) "Wireframe layouts"), by its own categories. A blank page has none, so they show no Layout button and no layout card.
-- Each layout is a complete, editable starting point in the tab's theme: a layout is built without
-  colours where it means the theme's, and placing it (in the editor or by an agent) fills each of those from the
-  tab's built-in theme (`themedForTab`), keeping the colours it sets itself; on a dark page (a dark fill), from the
-  theme's dark half, so its words are light there. Every picker browses them in the **layout gallery**
-  (below).
-- **Body type** is the page-sized medium and large text sizes, never the small one. Headlines
-  are large text scaled to their box (`textScale`), so they read the same on the canvas and in
-  every export.
-- **Fitted to the page**: a layout is laid out in proportions of the page's content box (the page
-  less margins of 7% of its short side), so it fits any size and orientation.
-- **A press places the layout straight away**, never asking first, empty page or not: onto a page
-  with content it removes every element whose centre is on the page (and arrows pinned to one,
-  and in turn arrows riding a removed arrow), then places the layout with **what was written
-  there carried into it** (below). It is one change, one undo step, so Undo brings the page's
-  content back.
-- **Content carries over** (`carryPageContent`): the words, pictures and figures a person put on
-  the page move into the new layout's matching places, each taking its new place's position, size
-  and look, so changing a page's layout never means retyping it.
-  - **Only what was written carries.** Placeholder words from any layout ("Your big headline"), an
-    empty image placeholder, or a chart, stat row or icon left as a layout made it, stay behind:
-    switching between untouched layouts shows each one's own placeholders.
-  - **Words go by role.** The page's text sorts into its **title** (its most prominent words), its
-    **large** lines (a subtitle, a lead, a statement: type at least as large as the large text
-    size) and its **body** (the rest), each in reading order (top to bottom, then left to right).
-    The title lands in the new title, the first large line in the first large line, and so on.
-    **Figures** ("73%", "12k", "$4.2M", "2026") are a role of their own and land only in figures.
-    Words left over once their role is full take the nearest role that still has room (a title
-    then large then body; large then body then title; body then large then title).
-    A text that is only a mark, with no letter or digit (a huge quote mark, a star), is the layout's
-    ornament, not a place for words: it keeps its mark and takes no role.
-  - **Pictures go to pictures**, the largest first into the largest place, filling it (cropped).
-  - **The same element carries its data**: a stat row's stats, a chart's figures, a callout's
-    title and words, a progress bar's value, a checklist's items, an icon's icon, each into the
-    next element of the same kind in reading order. A shape's words go only into a shape that holds words (a
-    button), never onto a plain one of the same kind such as a word-less card: a shape with only words waits for the
-    next one that holds words, and one with data too leaves its words behind.
-  - **What was fastened to it goes too**: the link, note, comments and assigned action of a text, picture or shape
-    that carries over go to the element that takes its content, and a cut-out picture keeps its original to restore.
-    One fastened to a placeholder left as its layout made it, whose words stay behind, goes to the new layout's
-    element of the same kind that reads the same (a linked "Continue" button to the next "Continue"), or from an
-    empty picture place to a free one; with no such element it goes with the rest of the page.
-  - **Words fit their new place**: carried words keep the place's type, shrinking (never growing)
-    only when they would overflow it or a word would break in two, and never below 40% of the place's own size.
-  - Whatever finds no place goes with the rest of the page's content (Undo brings it back).
-  - An agent's `layout` change (the MCP tools) stays a plain replace: an agent writes its own
-    words afterwards, by element id.
-- Placed elements are ordinary elements. The selection is cleared (nothing replaced stays
-  selected) and the panel closes, so the finished page reads clean.
-  - A picture a layout leaves for the author shows in its tile as a **sample picture** (a soft
-    drawn landscape, the palettes taken in turn), so a picture-led layout reads as one; what lands
-    is the ordinary picture placeholder.
-- **An empty page invites no layout**: a wireframe page's screen stays clear while it is empty; its layouts are the
-  title bar's Layout button's. (The in-page **Start From a Layout** card and the **Choose a Layout** invite were a
-  logo page's, cut with it: [Not in livesites](../002-project-scope/not-in-livesites.md).)
-
-**Full bleed.** A layout is built in the page's content box, and is told how far the page runs
-past it (the margin, its **bleed**). A picture or panel set to the page's edges reaches exactly that
-far, square-cornered, so it meets the page's own edge; it never stops in the margin short of it, and
-nothing else passes the margins. The words always stay inside them. Words a layout sets over a
-picture carry their own colours on a scrim of their own, so they read on any picture
-in any theme.
 
 ## Page actions
 
@@ -729,30 +631,6 @@ onto a page made to fit it instead.
   the content runs off its edge, still unscaled.
 - A toast tells the editor: "Put “<tab>” onto a page that fits it. Undo takes the page away." Telemetry:
   `Tab · Changed · PageFitToContent`.
-
-### Split Into Pages
-
-A page action on a **Fit to Content** page ("Page actions"), for content that reads better as
-separate pages. It is explicit: never run on opening a tab.
-
-- The page's content (every element whose centre is on it) splits into **clusters**: elements
-  joined by a pinned arrow, and elements within 120 px of each other (edge to edge)
-  (`PAGINATE_CLUSTER_GAP`), belong together.
-- Clusters go in **reading order**: rows top to bottom (a cluster joins a row while its top is above
-  the row's first cluster's bottom), each row left to right.
-- The page is replaced, in its place in the row, by **one page per cluster**, each made around its
-  cluster as above (A4 or Fit to Content, landscape or portrait) with the cluster **moved** onto it,
-  centred, **never scaled**. Each new page keeps the split page's background and its name (the
-  first as it was, the rest numbered: "Overview", "Overview 2", ...). The pages after it move along
-  with their content.
-- At most 20 pages (`PAGINATE_MAX_PAGES`), and never past `MAX_PAGES`: clusters past the
-  last share it (its page made around them together). At the page limit there is no room for a
-  second page: nothing changes and a toast says "A tab holds at most 600 pages: delete one to split
-  this page."
-- With one cluster there is nothing to split: the page is left as it is and a toast says "<Page>
-  is one group: nothing to split."
-- It is **one edit**. A toast: "Split <page> into n pages. Undo puts it back." Telemetry:
-  `Tab · Changed · PagesLaidOut`.
 
 ## Non-goals
 

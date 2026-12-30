@@ -4,25 +4,14 @@
 
 import { z } from 'zod';
 import { ApiError } from '@liveworkspace/api-client';
-import type {
-  ChangesetReplaceBody,
-  SiteResponse,
-  ShareLink,
-  TrashedSite,
-} from '@livesites/api-schema';
+import type { SiteResponse, ShareLink, TrashedSite } from '@livesites/api-schema';
 import { restorableDaysOf, TRASH_DAYS_PHRASE, trashDaysWords } from '@livesites/api-schema';
 import { defineVerb, VerbRefusal, type VerbContext } from '../define';
 import { shortestUniquePrefixes } from '@liveworkspace/agent-verbs/refs';
-import { classifySource } from '../source-kind';
 import { siteItemOf } from './shared';
-import type { Finish } from '@livesites/design';
 import { createSiteShape } from '../mcp/schema';
 
 const docArg = z.string().describe('A name, id prefix or livesites URL');
-const sourceFlags = {
-  file: z.string().optional().describe('An elements file to fill it from, or - for stdin'),
-  template: z.string().optional().describe('A template kind to build it from'),
-};
 // How the new tab is drawn, checked by the MCP's own schema (create_site's).
 const styleFlags = {
   theme: createSiteShape.theme.describe('A theme id, such as ocean'),
@@ -42,83 +31,36 @@ async function send(ctx: VerbContext, path: string, init: RequestInit): Promise<
 
 const docPath = (id: string) => `/sites/${encodeURIComponent(id)}`;
 
-// What an elements file holds, as a replace body: its elements, and any layout, theme or finish it names.
-async function fileSourceOf(
-  ctx: VerbContext,
-  file: string,
-  editHint: string,
-): Promise<ChangesetReplaceBody> {
-  const named = file === '-' ? 'stdin' : file;
-  const source = classifySource(await ctx.readInput(file));
-  ctx.log(`source ${source.kind}`);
-  if (source.kind === 'operations')
-    throw new VerbRefusal({
-      status: 400,
-      code: 'usage',
-      message: `${named} holds edit operations, which change a tab that exists`,
-      hint: editHint,
-    });
-  if (source.kind === 'unknown')
-    throw new VerbRefusal({
-      status: 400,
-      code: 'unknown_source',
-      message: `can't tell what ${named} holds`,
-      hint: 'expected elements: livesites guide build',
-    });
-  return source.body.replace!;
-}
-
 const lineOutput = z.object({ text: z.string(), id: z.string() });
 const lineText = ({ text }: { text: string }) => [text];
 const quietId = ({ id }: { id: string }) => [id];
 
-// The tab -f, --template and the flags make, compiled by the api in its theme, layout and finish; the file's elements
-// go onto the template when both are given, as create_site adds them.
-async function oneTabOf(
-  ctx: VerbContext,
-  input: { name: string; file?: string; template?: string } & StyleFlags,
-  hint: string,
-) {
-  const { name: _n, ...given } =
-    input.file === undefined ? {} : await fileSourceOf(ctx, input.file, hint);
-  const template = input.template ?? given.template;
-  return {
-    id: ctx.newId(),
-    name: input.name,
-    ...given,
-    ...(template !== undefined ? { template } : {}),
-    ...(template === undefined && given.elements === undefined ? { elements: [] } : {}),
-    ...styleOf(input, given),
-    compile: true,
-  };
-}
-
-type StyleFlags = { theme?: string; finish?: Finish };
-// The flags win over what the file names.
-const styleOf = (flags: StyleFlags, given: StyleFlags) => {
-  const theme = flags.theme ?? given.theme;
-  const finish = flags.finish ?? given.finish;
-  return { ...(theme ? { theme } : {}), ...(finish ? { finish } : {}) };
-};
-
 export const siteCreate = defineVerb({
   id: 'site.create',
-  summary: 'Create a site, empty or from elements or a template',
-  description: `Creates a site, compiled by the api: its one tab, named for the site, from -f (elements) or --template (a site: a site template's id, or a template kind's closest site), empty without either. Prints its ref, name and link.`,
+  summary: 'Create a site, from a template or empty',
+  description:
+    'Creates a site: its one tab, named for the site, from --template (an id from template ls), or empty, for site start to begin. Prints its ref, name and link.',
   behaviour: 'write',
   input: z.object({
     name: z.string().min(1).describe('The new site\u2019s name'),
-    ...sourceFlags,
+    template: z.string().optional().describe('A site template id, from template ls'),
     ...styleFlags,
   }),
   output: lineOutput,
   run: async (ctx, input) => {
-    const hint = `livesites site create ${JSON.stringify(input.name)}, then livesites edit`;
+    const { name, template, theme, finish } = input;
     const id = ctx.newId();
-    const tabs = [await oneTabOf(ctx, input, hint)];
+    const tab = {
+      id: ctx.newId(),
+      name,
+      ...(template === undefined ? {} : { template }),
+      ...(theme === undefined ? {} : { theme }),
+      ...(finish === undefined ? {} : { finish }),
+      compile: true,
+    };
     const { site: siteItem } = await ctx.api.json<SiteResponse>('/sites', {
       method: 'POST',
-      body: JSON.stringify({ id, name: input.name, source: 'cli', tabs }),
+      body: JSON.stringify({ id, name, source: 'cli', tabs: [tab] }),
     });
     const count = siteItem.tabs.length;
     return {
@@ -130,11 +72,7 @@ export const siteCreate = defineVerb({
   quiet: quietId,
   cli: {
     positionals: ['name'],
-    flags: { file: { short: 'f' } },
-    examples: [
-      'livesites site create "Shop" -f screens.json --theme ocean --finish sketch',
-      'livesites site create "Bakery" --template bakery',
-    ],
+    examples: ['livesites site create "Bakery" --template bakery', 'livesites site create "Shop"'],
     prints: '+ site <ref> "<name>" · 1 tab · <link>',
   },
 });
@@ -173,7 +111,7 @@ export const siteShare = defineVerb({
   id: 'site.share',
   summary: 'Make a share link',
   description:
-    'Creates a share link to a site: participate (default) lets people comment, react and add stickies and text without reshaping it, view lets them only open and read it, edit lets them change anything; none needs sign-in unless --require-sign-in or --domains asks (one rule for every link). Expires never (default), in a week, a month or six months.',
+    'Creates a share link to a site: participate (default) lets people comment and react without changing it, view lets them only open and read it, edit lets them change anything; none needs sign-in unless --require-sign-in or --domains asks (one rule for every link). Expires never (default), in a week, a month or six months.',
   behaviour: 'write',
   input: z.object({
     site: docArg,

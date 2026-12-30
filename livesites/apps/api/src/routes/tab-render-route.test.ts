@@ -2,7 +2,6 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { sqliteD1, type SqliteD1 } from '../test-sqlite-d1';
 import { makeTestRouteContext } from './test-route-context';
 import { handleSites } from './sites';
-import { buildTemplateTab } from '@livesites/templates';
 
 // GET /api/sites/:id/tabs/:tabId/render.svg (docs/specs/015-api/api.md): one tab drawn by the shared renderer.
 
@@ -58,9 +57,39 @@ describe('the tab render route', () => {
   });
 
   it('draws one page of a Pages tab with ?page= (place, id or name), and 404s a page it does not hold', async () => {
-    // A tab of wireframe pages as the fork made them (a template now makes a site): built straight from the scaffold.
-    const tab = buildTemplateTab('t5', 'Pages', 'blank-wireframe-browser') as {
-      pages: { id: string }[];
+    // A tab of wireframe pages as the fork stored them: a site is made of its own pages now, and these still draw.
+    const tab = {
+      id: 't5',
+      name: 'Pages',
+      opensIn: 'pages',
+      pages: [
+        {
+          id: 'p1',
+          orientation: 'landscape',
+          size: 'device',
+          kind: 'wireframe',
+          device: 'browser',
+        },
+        {
+          id: 'p2',
+          orientation: 'landscape',
+          size: 'device',
+          kind: 'wireframe',
+          device: 'browser',
+        },
+      ],
+      elements: [
+        {
+          id: 'a',
+          type: 'shape',
+          shape: 'square',
+          x: 40,
+          y: 60,
+          width: 100,
+          height: 60,
+          label: 'Hero',
+        },
+      ],
     };
     sql.sql.exec(
       `INSERT INTO tabs (id, name, data, updated_at) VALUES ('t5', 'Pages', '${JSON.stringify(tab).replace(/'/g, "''")}', 1)`,

@@ -1,4 +1,4 @@
-// list_images and the imageId check (docs/specs/015-api/mcp-server.md §4.5b, docs/specs/009-elements/images.md
+// list_images (docs/specs/015-api/mcp-server.md §4.5b, docs/specs/009-elements/images.md
 // "Agents").
 import { describe, expect, it, vi } from 'vitest';
 import type { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
@@ -49,17 +49,6 @@ const GALLERY = {
   ],
 };
 
-// A picture someone else uploaded, already on the tab.
-const TEAMMATES = {
-  id: 'photo',
-  type: 'image',
-  x: 0,
-  y: 0,
-  width: 640,
-  height: 400,
-  imageId: 'teammates',
-};
-
 function harness(images: 'ok' | 'none' = 'ok') {
   const calls: string[] = [];
   const handlers = new Map<string, Handler>();
@@ -78,14 +67,6 @@ function harness(images: 'ok' | 'none' = 'ok') {
             : Response.json({ error: 'images_unavailable' }, { status: 503 });
         if (url.pathname.startsWith('/api/images/'))
           return new Response(PNG, { headers: { 'Content-Type': 'image/png' } });
-        // The item and its one tab, which holds a teammate's picture.
-        if (request.method === 'GET' && url.pathname === '/api/sites/d1')
-          return Response.json({
-            site: { id: 'd1', name: 'Doc', tabs: [{ id: 't1', name: 'Page' }] },
-          });
-        if (request.method === 'GET' && url.pathname === '/api/sites/d1/tabs/t1')
-          return Response.json({ tab: { id: 't1', name: 'Page', rev: 4, elements: [TEAMMATES] } });
-        // Anything else stops the handler at its first write: the check under test has already run by then.
         return Response.json({ error: 'not in this test' }, { status: 500 });
       },
     },
@@ -131,81 +112,10 @@ describe('list_images', () => {
     expect(svg).toContain('2. Logo.png');
   });
 
-  it('takes back a picture the tab already holds, whoever uploaded it', async () => {
-    const { calls, call } = harness();
-    // The write itself fails in this harness: what matters is that it was reached, with no gallery read for it.
-    await call('update_site', {
-      siteId: 'd1',
-      mode: 'replace',
-      elements: [{ ...TEAMMATES, width: 320 }],
-    }).catch(() => undefined);
-    expect(calls.some((c) => c.startsWith('POST '))).toBe(true);
-    expect(calls).not.toContain('GET /api/images');
-    const other = await call('update_site', {
-      siteId: 'd1',
-      mode: 'replace',
-      elements: [TEAMMATES, { ...TEAMMATES, id: 'hero', imageId: 'nope' }],
-    });
-    expect(other.content[0]!.text).toContain('imageId "nope" on element "hero"');
-  });
-
   it('says so when the server keeps no images', async () => {
     const { call } = harness('none');
     const result = await call('list_images', {});
     expect(result.isError).toBe(true);
-    expect(result.content[0]!.text).toContain(IMAGES_UNAVAILABLE);
-  });
-});
-
-describe('the imageId check on writes', () => {
-  const page = (imageId: string | null) => ({
-    name: 'Doc',
-    tabs: [
-      {
-        name: 'Page',
-        elements: [{ id: 'hero', type: 'image', x: 0, y: 0, width: 640, height: 400, imageId }],
-      },
-    ],
-  });
-
-  it('refuses a picture the gallery does not hold, before writing anything', async () => {
-    const { calls, call } = harness();
-    const result = await call('create_site', page('someone-elses'));
-    expect(result.isError).toBe(true);
-    expect(result.content[0]!.text).toContain(
-      'imageId "someone-elses" on element "hero" is not in your image gallery',
-    );
-    expect(calls).toEqual(['GET /api/images']);
-  });
-
-  it('lets a gallery picture through to the write', async () => {
-    const { calls, call } = harness();
-    // The write itself fails in this harness: what matters is that it was reached.
-    await call('create_site', page('shot-1')).catch(() => undefined);
-    expect(calls[0]).toBe('GET /api/images');
-    expect(calls.length).toBeGreaterThan(1);
-  });
-
-  it('reads no gallery when nothing places a picture', async () => {
-    const { calls, call } = harness();
-    await call('create_site', page(null)).catch(() => undefined);
-    expect(calls).not.toContain('GET /api/images');
-  });
-
-  it('checks update_site’s ops too', async () => {
-    const { call } = harness();
-    const updated = await call('update_site', {
-      siteId: 'd1',
-      mode: 'ops',
-      ops: [{ op: 'update', elementId: 'hero', element: { imageId: 'nope' } }],
-    });
-    expect(updated.isError).toBe(true);
-    expect(updated.content[0]!.text).toContain('imageId "nope" on element "hero"');
-  });
-
-  it('says so when the server keeps no images', async () => {
-    const { call } = harness('none');
-    const result = await call('create_site', page('shot-1'));
     expect(result.content[0]!.text).toContain(IMAGES_UNAVAILABLE);
   });
 });

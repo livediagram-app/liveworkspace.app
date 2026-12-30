@@ -2,33 +2,45 @@ import { describe, expect, it } from 'vitest';
 import {
   SITE_VIEW_NAMES,
   isSiteItemViewName,
+  isElementViewName,
   isTabViewName,
   isViewDoor,
-  LINT_VIEW_NAME,
   TAB_VIEW_NAMES,
   VIEW_NAMES,
   VIEW_PARAMETERS,
   VIEW_QUERY,
-  VIEW_REQUIRED,
 } from './site-views';
 
 describe('design view names', () => {
-  it('serves every view but diff through one api door each, the lint on the tab door', () => {
-    const served = [...SITE_VIEW_NAMES, ...TAB_VIEW_NAMES, LINT_VIEW_NAME];
+  it('serves every view through one api door each', () => {
+    const served = [...SITE_VIEW_NAMES, ...TAB_VIEW_NAMES];
     expect(new Set(served).size).toBe(served.length);
-    expect(VIEW_NAMES.filter((v) => !served.includes(v as never))).toEqual(['diff']);
+    expect(served.toSorted()).toEqual(VIEW_NAMES.toSorted());
   });
 
   it('tells tab views and doors apart from anything else', () => {
-    expect(isTabViewName('outline')).toBe(true);
+    expect(isTabViewName('comments')).toBe(true);
     expect(isTabViewName('overview')).toBe(false);
-    expect(isTabViewName('diff')).toBe(false);
-    expect(isTabViewName('components')).toBe(false);
-    expect(isSiteItemViewName('components')).toBe(true);
     expect(isSiteItemViewName('overview')).toBe(true);
-    expect(isSiteItemViewName('outline')).toBe(false);
+    expect(isSiteItemViewName('comments')).toBe(false);
     expect(isViewDoor('mcp')).toBe(true);
     expect(isViewDoor('web')).toBe(false);
+  });
+
+  it('knows the element views it no longer serves', () => {
+    for (const gone of [
+      'outline',
+      'graph',
+      'layout',
+      'show',
+      'find',
+      'pages',
+      'components',
+      'lint',
+    ])
+      expect(isElementViewName(gone), gone).toBe(true);
+    for (const other of ['site', 'comments', 'overview', undefined, 3])
+      expect(isElementViewName(other)).toBe(false);
   });
 });
 
@@ -39,13 +51,10 @@ describe('view parameters', () => {
     }
   });
 
-  it('names only real query parameters, required ones included', () => {
+  it('names only real query parameters', () => {
     const names = Object.keys(VIEW_QUERY);
-    for (const [view, parameters] of Object.entries(VIEW_PARAMETERS)) {
+    for (const parameters of Object.values(VIEW_PARAMETERS))
       for (const p of parameters) expect(names).toContain(p);
-      const required = VIEW_REQUIRED[view as keyof typeof VIEW_REQUIRED];
-      if (required) expect(parameters).toContain(required);
-    }
   });
 
   it('keeps each query parameter named as itself', () => {

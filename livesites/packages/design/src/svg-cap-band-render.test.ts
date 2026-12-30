@@ -1,7 +1,6 @@
 import { capBandBaselineY } from '@liveworkspace/icons';
 import { describe, expect, it } from 'vitest';
 import {
-  createComponent,
   createShape,
   PROGRESS_LABEL_PX,
   progressRingLabelPx,
@@ -13,7 +12,6 @@ import {
 // glyph drawn over a disc keeps the alphabetic baseline, half a cap height below the disc's centre.
 // `dominant-baseline: central` would centre the em box instead, leaving a digit high.
 
-const colors = { accent: '#be123c', surface: '#ffe4e6', ink: '#881337' };
 const svgOf = (elements: unknown[]) =>
   renderElementsToSvg({ id: 't', name: 'T', elements } as unknown as Tab, { padding: 0 });
 
@@ -31,10 +29,17 @@ function discGlyphs(svg: string) {
 }
 
 describe('SVG disc glyphs', () => {
-  it.each(['process', 'callout', 'header'] as const)(
+  it.each(['process', 'card', 'site-header'] as const)(
     '%s centres its disc glyph on its cap band',
     (kind) => {
-      const glyphs = discGlyphs(svgOf([createComponent(kind, 0, 0, colors)]));
+      const glyphs = discGlyphs(
+        svgOf([
+          {
+            ...createShape(kind, 0, 0),
+            ...(kind === 'card' ? { cardMedia: 'badge' as const } : {}),
+          },
+        ]),
+      );
       expect(glyphs.length).toBeGreaterThan(0);
       for (const g of glyphs) {
         expect(g.central, `${kind} "${g.glyph}"`).toBe(false);

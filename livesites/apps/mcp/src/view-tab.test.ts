@@ -4,8 +4,13 @@ import type { Env } from '@liveworkspace/mcp-kit/env';
 import { VIEW_MIME_TYPE } from '@liveworkspace/mcp-kit/app-view';
 import { VIEW_IMAGE_MAX_BYTES } from '@liveworkspace/mcp-kit/preview-budget';
 import { cpuBudgetMs, cpuMsOfAsync } from '@liveworkspace/vitest-config/cpu-time';
-import { laidOutPagesOf, renderPagesToSvg, type Element, type Tab } from '@livesites/design';
-import { buildTemplateTabs } from '@livesites/templates';
+import {
+  createShape,
+  laidOutPagesOf,
+  renderPagesToSvg,
+  type Element,
+  type Tab,
+} from '@livesites/design';
 
 // The rasteriser is WASM and never runs for the view: a call to it here is the view drawing a PNG.
 const rastered: string[] = [];
@@ -48,52 +53,37 @@ function registrations(): Registered[] {
   return seen;
 }
 
-// A wireframe flow of `copies` times the template's screens, every page holding its content and a picture.
+// Stored wireframe pages (none are drawn any more, but those a site holds still render): `copies` times five
+// screens, every page holding its own content and a picture.
 function deck(copies: number): Tab {
-  let n = 0;
-  const base = buildTemplateTabs(
-    { id: 't1', name: 'Flow' },
-    'wireframe-online-store',
-    () => `x${n++}`,
-  )[0]!;
-  const basePages = laidOutPagesOf(base);
-  const pages = Array.from({ length: copies }, (_, k) =>
-    basePages.map(({ index: _i, rect: _r, ...p }) => ({ ...p, id: `${p.id}~${k}` })),
-  ).flat();
-  const laid = laidOutPagesOf({ ...base, pages });
-  const elements: Element[] = [];
-  basePages.forEach((orig, j) => {
-    const own = base.elements.filter((el) => {
-      const { x, y } = el as { x?: number; y?: number };
-      return (
-        typeof x === 'number' &&
-        typeof y === 'number' &&
-        x >= orig.rect.x &&
-        y >= orig.rect.y &&
-        x < orig.rect.x + orig.rect.width &&
-        y < orig.rect.y + orig.rect.height
-      );
-    });
-    for (let k = 0; k < copies; k++) {
-      const at = laid[k * basePages.length + j]!.rect;
-      const dx = at.x - orig.rect.x;
-      const dy = at.y - orig.rect.y;
-      for (const el of own) {
-        const { x, y } = el as unknown as { x: number; y: number };
-        elements.push({ ...el, id: `${el.id}~${k}`, x: x + dx, y: y + dy } as Element);
-      }
-      elements.push({
-        id: `pic-${j}-${k}`,
-        type: 'image',
-        imageId: `img-${j}-${k}`,
-        x: at.x + 10,
-        y: at.y + 10,
-        width: 40,
-        height: 40,
-      } as unknown as Element);
-    }
-  });
-  return { ...base, pages, elements };
+  const pages = Array.from({ length: copies * 5 }, (_, i) => ({
+    id: `screen-${i}`,
+    name: `Screen ${i + 1}`,
+    kind: 'wireframe' as const,
+    device: 'browser' as const,
+    orientation: 'landscape' as const,
+    size: 'device' as const,
+  }));
+  const base = { id: 't1', name: 'Flow', opensIn: 'pages', pages, elements: [] } as unknown as Tab;
+  const elements = laidOutPagesOf(base).flatMap(({ rect: at }, i): Element[] => [
+    ...Array.from({ length: 24 }, (_, k) => ({
+      ...createShape('square', at.x + 40, at.y + 60 + k * 30),
+      id: `row-${i}-${k}`,
+      width: 400,
+      height: 24,
+      label: `Row ${k + 1}`,
+    })),
+    {
+      id: `pic-${i}`,
+      type: 'image',
+      imageId: `img-${i}`,
+      x: at.x + 10,
+      y: at.y + 10,
+      width: 40,
+      height: 40,
+    } as unknown as Element,
+  ]);
+  return { ...base, elements };
 }
 
 describe('the interactive view', () => {
@@ -102,7 +92,7 @@ describe('the interactive view', () => {
       .filter((r) => (r.config._meta?.ui as { resourceUri?: string })?.resourceUri === VIEW_URI)
       .map((r) => r.name)
       .sort();
-    expect(linked).toEqual(['change_pages', 'create_site', 'read_site', 'update_site']);
+    expect(linked).toEqual(['create_site', 'read_site']);
   });
 
   it('keeps view_tab and view_live from the model in a host with MCP Apps', () => {

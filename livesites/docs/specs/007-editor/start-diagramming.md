@@ -145,7 +145,6 @@ the hero's own theme (`@liveworkspace/explorer/hero-theme`), so the start and th
   screen readers; the gap piece only from `xl`; the band under the grab handle on a phone.
 - `../packages/explorer/src/hero/hero-theme.test.ts`: every app its own backdrop, none the All Apps dots; only the
   Typesetter in serif.
-- `../packages/templates/src/template-page-kinds.test.ts`: every listed template's page type is the kind of the pages it makes.
 - `../packages/workbench/src/components/start/StartKindFilter.test.tsx`: the chip, the menu's rows and check,
   choosing, the keyboard and an outside press.
 - `components/start/StartPanel.test.tsx`: Down from the search, Best Match leading, the arrow keys among the cards.

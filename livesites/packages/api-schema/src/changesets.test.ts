@@ -4,7 +4,6 @@ import {
   CHANGESET_PART_MAX_BYTES,
   CHANGESET_RELAY_MAX_BYTES,
   CHANGESET_RETENTION_DAYS,
-  CHANGESET_SUMMARY_MAX,
   parseChangesetSeen,
   revOfEtag,
   tabEtag,
@@ -60,8 +59,7 @@ describe('limits', () => {
     expect(CHANGESET_RELAY_MAX_BYTES).toBeLessThan(256 * 1024);
   });
 
-  it('retains changesets as long as the Trash keeps a site, and caps the summary at 80', () => {
+  it('retains changesets as long as the Trash keeps a site', () => {
     expect(CHANGESET_RETENTION_DAYS).toBe(TRASH_DAYS_MAX);
-    expect(CHANGESET_SUMMARY_MAX).toBe(80);
   });
 });

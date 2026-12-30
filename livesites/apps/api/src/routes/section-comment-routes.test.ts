@@ -20,7 +20,7 @@ vi.mock('../room-client', async (importOriginal) => {
   const real = await importOriginal<typeof import('../room-client')>();
   return {
     ...real,
-    relayPages: async (_env: unknown, _id: string, ops: readonly unknown[]) => {
+    relayRoomOps: async (_env: unknown, _id: string, ops: readonly unknown[]) => {
       relayed.ops.push(...ops);
       return ops.length;
     },

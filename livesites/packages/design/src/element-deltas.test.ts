@@ -1,11 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { Comment, ElementDelta, ShapeElement } from './index';
-import {
-  applyElementDelta,
-  checklistDeltaFor,
-  elementChangeIsDeltaOnly,
-  mergeIncomingElement,
-} from './index';
+import { applyElementDelta, elementChangeIsDeltaOnly, mergeIncomingElement } from './index';
 
 const card = (over: Partial<ShapeElement> = {}): ShapeElement => ({
   id: 'card',
@@ -38,7 +33,11 @@ describe('applyElementDelta (docs/specs/012-collaboration/collab-race-hardening.
         { text: 'two', done: false },
       ],
     });
-    const el = apply(list, checklistDeltaFor(list, 0)!, checklistDeltaFor(list, 1)!);
+    const el = apply(
+      list,
+      { kind: 'check', index: 0, text: 'one', done: true },
+      { kind: 'check', index: 1, text: 'two', done: true },
+    );
     expect(el.checklistItems?.map((i) => i.done)).toEqual([true, true]);
   });
 
@@ -151,9 +150,12 @@ describe('mergeIncomingElement (docs/specs/012-collaboration/collab-race-hardeni
 describe('elementChangeIsDeltaOnly (docs/specs/012-collaboration/collab-race-hardening.md)', () => {
   it('is true for a tick or a comment alone', () => {
     const before = card({ checklistItems: [{ text: 'one', done: false }] });
-    expect(elementChangeIsDeltaOnly(before, apply(before, checklistDeltaFor(before, 0)!))).toBe(
-      true,
-    );
+    expect(
+      elementChangeIsDeltaOnly(
+        before,
+        apply(before, { kind: 'check', index: 0, text: 'one', done: true }),
+      ),
+    ).toBe(true);
     expect(
       elementChangeIsDeltaOnly(
         before,

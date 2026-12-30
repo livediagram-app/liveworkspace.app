@@ -16,7 +16,7 @@ import { registerTools } from './tools';
 
 type Created = { folderId: string | null; teamId: string | null } | undefined;
 
-function harness(created: Created, lookups: Record<string, unknown> = {}, lint?: unknown) {
+function harness(created: Created, lookups: Record<string, unknown> = {}) {
   const posted: Record<string, unknown>[] = [];
   const requested: string[] = [];
   let handler: ((args: unknown, extra: unknown) => Promise<unknown>) | undefined;
@@ -35,9 +35,6 @@ function harness(created: Created, lookups: Record<string, unknown> = {}, lint?:
           posted.push(await request.json<Record<string, unknown>>());
           return Response.json(created ? { site: { id: 'd', ...created } } : {});
         }
-        // The lint summary of each created tab (docs/specs/024-agents/page-lint.md LN24).
-        if (new URL(request.url).searchParams.get('view') === 'lint')
-          return lint ? Response.json(lint) : new Response('down', { status: 503 });
         const answer = lookups[path];
         if (answer === undefined) return new Response('nope', { status: 503 });
         return Response.json(answer);
@@ -47,33 +44,33 @@ function harness(created: Created, lookups: Record<string, unknown> = {}, lint?:
   registerTools(server, env);
   const run = async (tabs: unknown[], extra: Record<string, unknown> = {}) =>
     (await handler!({ name: 'Doc', tabs, ...extra }, { authInfo: { token: 'tok' } })) as {
-      structuredContent: { folder: string; lint: string[] };
+      structuredContent: { folder: string };
     };
   return { run, posted, requested };
 }
 
-const elements = { name: 'Tab', elements: [] };
+const blank = { name: 'Tab' };
 
 // Making a site is a use, unless the model says not (docs/specs/015-api/mcp-server.md §4.3,
 // docs/specs/013-workspace/explorer-home.md "Making a site").
 describe('create_site markUsed', () => {
   it('sends nothing when the model gives none: the making counts', async () => {
     const { run, posted } = harness(undefined);
-    await run([elements]);
+    await run([blank]);
     expect(posted[0]).not.toHaveProperty('markUsed');
   });
 
   it.each([true, false])('passes markUsed: %s through to the create', async (markUsed) => {
     const { run, posted } = harness(undefined);
-    await run([elements], { markUsed });
+    await run([blank], { markUsed });
     expect(posted[0]!.markUsed).toBe(markUsed);
   });
 });
 
 describe('create_site intent', () => {
-  it('sends pages for elements', async () => {
+  it('sends pages for a blank tab', async () => {
     const { run, posted } = harness(undefined);
-    await run([elements]);
+    await run([blank]);
     expect(posted[0]!.intent).toEqual({ mode: 'pages', tabKind: 'diagram' });
   });
 
@@ -90,7 +87,7 @@ describe('create_site intent', () => {
 describe('create_site folder', () => {
   it('reports My Work when the site landed at the root', async () => {
     const { run, requested } = harness({ folderId: null, teamId: null });
-    expect((await run([elements])).structuredContent.folder).toBe('My Work');
+    expect((await run([blank])).structuredContent.folder).toBe('My Work');
     expect(requested.filter((r) => r.startsWith('GET') && !r.includes('/tabs/'))).toEqual([]);
   });
 
@@ -99,7 +96,7 @@ describe('create_site folder', () => {
       { folderId: 'f1', teamId: null },
       { '/folders': { folders: [{ id: 'f1', name: 'Diagrams' }] } },
     );
-    expect((await run([elements])).structuredContent.folder).toBe('Diagrams');
+    expect((await run([blank])).structuredContent.folder).toBe('Diagrams');
   });
 
   it('names the team default folder it landed in', async () => {
@@ -107,56 +104,26 @@ describe('create_site folder', () => {
       { folderId: 'tf', teamId: 't1' },
       { '/teams/t1/library': { folders: [{ id: 'tf', name: 'Retros' }], sites: [] } },
     );
-    expect((await run([elements])).structuredContent.folder).toBe('Retros');
+    expect((await run([blank])).structuredContent.folder).toBe('Retros');
   });
 
   it('says "your default folder" when the name cannot be read', async () => {
     const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
     const { run } = harness({ folderId: 'f1', teamId: null });
-    expect((await run([elements])).structuredContent.folder).toBe('your default folder');
+    expect((await run([blank])).structuredContent.folder).toBe('your default folder');
     expect(warn).toHaveBeenCalledWith('[mcp] create_site folder lookup failed status=503');
     warn.mockRestore();
   });
 });
 
-describe('create_site lint', () => {
-  const report = {
-    measures: { extent: { width: 120, height: 60 }, boxes: 1, texts: 0 },
-    findings: [],
-    counts: { error: 0, warning: 0, info: 0 },
-  };
-
-  it('carries one summary line per created tab', async () => {
-    const { run } = harness(undefined, {}, report);
-    const result = await run([elements, elements]);
-    expect(result.structuredContent.lint).toEqual([
-      '120×60 · 1 box · 0 texts → clean',
-      '120×60 · 1 box · 0 texts → clean',
-    ]);
-  });
-
-  it('says lint unavailable when the view fails, and logs it', async () => {
-    const errors: unknown[][] = [];
-    vi.spyOn(console, 'error').mockImplementation((...args: unknown[]) => void errors.push(args));
-    const { run } = harness(undefined);
-    expect((await run([elements])).structuredContent.lint).toEqual(['lint unavailable']);
-    expect(errors[0]?.[0]).toBe('[lint] failed');
-    vi.restoreAllMocks();
-  });
-});
-
 // A tab's own theme wins over the site's (docs/specs/015-api/mcp-server.md §4.3): a theme put on a tab was dropped.
 describe('create_site themes', () => {
-  it('gives each tab its own theme, else the site’s', async () => {
+  it('gives the tab its own theme, else the site’s', async () => {
     const { run, posted } = harness({ folderId: null, teamId: null });
-    await run(
-      [
-        { name: 'Own', elements: [], theme: 'mocha' },
-        { name: 'Doc', elements: [] },
-      ],
-      { theme: 'ocean' },
-    );
-    const tabs = (posted[0]!.tabs as { theme?: string }[]).map((t) => t.theme);
-    expect(tabs).toEqual(['mocha', 'ocean']);
+    await run([{ name: 'Own', theme: 'mocha' }], { theme: 'ocean' });
+    await run([{ name: 'Doc' }], { theme: 'ocean', finish: 'sketch' });
+    const tabs = posted.map((p) => (p.tabs as { theme?: string; finish?: string }[])[0]);
+    expect(tabs.map((t) => t?.theme)).toEqual(['mocha', 'ocean']);
+    expect(tabs[1]?.finish).toBe('sketch');
   });
 });
