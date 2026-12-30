@@ -17,10 +17,17 @@ import { TRASH_DAYS_MAX } from '@liveworkspace/api-schema/trash';
 import { DAY_MS } from '@liveworkspace/api-schema/within-reach';
 import { trashKeyOf } from '@liveworkspace/subscription';
 
-/** The statement that takes the made-by-Call mark off every call row of `spaceId`: its owner made it their own
- *  (renamed, moved, archived, restored, chosen as their Calls Space). Any item: a non-Space matches nothing. */
+/** The statement that takes the made-by-Call mark off every call row of these Spaces: their owner made them their own
+ *  (renamed, moved, archived, restored, chosen as their Calls Space). Any items: a non-Space matches nothing. */
+export const keepMadeSpaces = (db: D1Database, ids: readonly string[]): D1PreparedStatement =>
+  db
+    .prepare(
+      'UPDATE item_calls SET made = 0 WHERE space_id IN (SELECT value FROM json_each(?)) AND made = 1',
+    )
+    .bind(JSON.stringify(ids));
+
 export const keepMadeSpace = (db: D1Database, spaceId: string): D1PreparedStatement =>
-  db.prepare('UPDATE item_calls SET made = 0 WHERE space_id = ? AND made = 1').bind(spaceId);
+  keepMadeSpaces(db, [spaceId]);
 
 type Ended = {
   call_id: string;
