@@ -34,7 +34,8 @@ const SKIP_DIRS = new Set([
   'dist',
 ]);
 const PAD = /(^|\s)touch-target(-y|-packed|-foot)?(\s|$)/;
-const POSITIONED = /(^|\s)(relative|absolute|fixed|sticky)(\s|$)/;
+// `pointer-coarse:relative` counts: the pad exists only under that same query, so a mouse's host may stay static.
+const POSITIONED = /(^|\s)(pointer-coarse:)?(relative|absolute|fixed|sticky)(\s|$)/;
 
 function sources(dir: string): string[] {
   return readdirSync(dir).flatMap((name) => {
