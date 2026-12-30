@@ -24,6 +24,7 @@ apps/extension         liveworkspace for Chrome and Brave: the browser extension
 apps/mcp               mcp.liveworkspace.app: the one MCP server: runs every app's MCP package in process (unlisted while it is tried)
 apps/redirect          the bare liveworkspace.app: a page load's one 301 to www. (docs/specs/010-site/site.md)
 apps/migrate           the one-off move from the historical livediagram.app, run from a laptop, never deployed
+claude-plugin          the Claude plugin bundle: the one MCP's address and a skill per app, for Claude's directory
 packages/status        @liveworkspace/status: the one list of services and how an answer is judged
 docs/specs             the specs and blueprints
 plans                  plans for work in progress
