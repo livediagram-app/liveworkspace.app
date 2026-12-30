@@ -7299,9 +7299,6 @@ importers:
       '@liveworkspace/cli-kit':
         specifier: workspace:*
         version: link:../../../packages/cli-kit
-      '@liveworkspace/render-png':
-        specifier: workspace:*
-        version: link:../../../packages/render-png
       zod:
         specifier: ^4.6.7
         version: 4.6.7
@@ -7702,9 +7699,6 @@ importers:
       '@liveworkspace/render-png':
         specifier: workspace:*
         version: link:../../../packages/render-png
-      '@liveworkspace/telemetry':
-        specifier: workspace:*
-        version: link:../../../packages/telemetry
       '@modelcontextprotocol/sdk':
         specifier: ^1.32.3
         version: 1.32.3(zod@4.6.7)
@@ -7849,6 +7843,9 @@ importers:
       '@liveworkspace/community':
         specifier: workspace:^
         version: link:../../../packages/community
+      '@liveworkspace/element-model':
+        specifier: workspace:*
+        version: link:../../../packages/element-model
       '@liveworkspace/model-core':
         specifier: workspace:*
         version: link:../../../packages/model-core

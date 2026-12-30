@@ -99,7 +99,7 @@ SOFTWARE.
 ## Twemoji
 
 - Source: <https://github.com/jdecked/twemoji>, release 15.1.0, served by jsDelivr.
-- Used for: the emoji in the MCP server's PNG previews (`apps/mcp/src/preview-emoji.ts`). A Worker has no colour-emoji
+- Used for: the emoji in the MCP server's PNG previews (`../packages/mcp-kit/src/preview-emoji.ts`). A Worker has no colour-emoji
   font, so each emoji sticker, emoji icon and reaction pad a previewed tab draws is fetched as its Twemoji SVG when the
   preview is made. Nothing is vendored into the repo; the editor itself draws emoji with the viewer's own font.
 - Licence: the graphics are CC-BY 4.0, full text at <https://creativecommons.org/licenses/by/4.0/>.

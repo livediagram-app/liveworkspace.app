@@ -760,6 +760,8 @@ Each step is its own PR, and both products build and pass their tests after ever
      `mcp-kit`: the tools' api client and telemetry (`createProductApi`), the preview's emoji and the freehand packer.
      To `api-schema`: the workbench messages (`createWorkbenchMessageParser`, each product its name, its item's word and
      the messages only it has). To `element-model`: a drag's preview on the wire (`drag-preview`, `drag-preview-ride`).
+     livesites binds both slices too: its CLI keeps no read copies (`readCopies` answers none) and refuses the commands
+     a site no longer has in their own words (`RETIRED_VERBS`, an option of `createRoute`).
 
 6. **Avatar mode out of livediagram's editor**, so a second product (livehuddle) can walk the same characters.
    `@liveworkspace/avatar` (`packages/avatar` then) held the parts of Avatar mode that read no element union: the sprite

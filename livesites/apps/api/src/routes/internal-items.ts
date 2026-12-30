@@ -41,7 +41,7 @@ import { reportServerEvent } from '../server-telemetry';
 import { importSiteFileFor } from './internal-file';
 import { siteFromTemplate } from './internal-template';
 import { indexAppClient } from '../index-service';
-import { capStoredName } from '../names';
+import { capStoredName } from '@liveworkspace/api-kit/stored-name';
 import type { Env } from '../types';
 import { relaySiteRename } from '../room-client';
 import { forgetPublishedSite } from '../publish/forget-site';

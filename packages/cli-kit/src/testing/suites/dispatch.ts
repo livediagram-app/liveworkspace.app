@@ -16,13 +16,17 @@ export function describeDispatch(f: {
   arg: string;
   /** A resource's short name. */
   alias: { word: string; resource: string };
-  /** `tab view`'s own: one of its views beside `outline`, and a switch with what help says of it. */
-  view: { other: string; switch: string; says: string };
+  /** `tab view`'s own: its default view where that is not `outline`, another of its views, and a switch with what help
+   *  says of it. */
+  view: { default?: string; other: string; switch: string; says: string };
+  /** False for a product whose verbs change no element (no `element set`, `changeset apply` or `edit`). */
+  elements?: boolean;
   route: (words: readonly string[]) => Routed<AnyVerb>;
   verbById: (id: string) => AnyVerb | undefined;
 }): void {
   const { item, arg, view, route } = f;
   const product = f.product.name;
+  const defaultView = view.default ?? 'outline';
   function failureOf(fn: () => unknown): CliFailure {
     try {
       fn();
@@ -85,7 +89,7 @@ export function describeDispatch(f: {
       expect(fields.find((field) => field.key === 'view')).toMatchObject({
         kind: 'enum',
         required: false,
-        values: expect.arrayContaining(['outline', view.other]) as unknown,
+        values: expect.arrayContaining([defaultView, view.other]) as unknown,
       });
       expect(fields.find((field) => field.key === 'budget')).toMatchObject({
         kind: 'number',
@@ -118,7 +122,7 @@ export function describeDispatch(f: {
       ).toEqual({
         [arg]: 'Auth flow',
         tab: 'Overview',
-        view: 'outline',
+        view: defaultView,
         budget: 300,
         [view.switch]: true,
       });
@@ -185,7 +189,7 @@ export function describeDispatch(f: {
     });
   });
 
-  describe('rest positionals and short flags', () => {
+  describe.runIf(f.elements !== false)('rest positionals and short flags', () => {
     it('collect the remaining words, read -f, and route the edit alias', () => {
       expect(
         parseVerbArgs(verb('element.set'), [

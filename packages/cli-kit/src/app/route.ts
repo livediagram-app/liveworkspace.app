@@ -12,6 +12,8 @@ export type Catalogue<Verb extends { id: string }> = {
   RESOURCE_ALIASES: Readonly<Record<string, string>>;
   RESOURCES: readonly { name: string }[];
   TOP_LEVEL: readonly string[];
+  /** Commands the product no longer has (`tab.add`, or a resource), each refused with why and what to run instead. */
+  RETIRED_VERBS?: Readonly<Record<string, { message: string; hint: string }>>;
   verbById: (id: string) => Verb | undefined;
   verbsOf: (resource: string) => readonly Verb[];
 };
@@ -28,11 +30,20 @@ export function createRoute<Verb extends { id: string }>(
   const { COMMAND_ALIASES, RESOURCE_ALIASES, RESOURCES, TOP_LEVEL, verbById, verbsOf } = catalogue;
   const RESOURCE_NAMES = RESOURCES.map((r) => r.name);
 
+  function refuseRetired(command: string): void {
+    const retired =
+      catalogue.RETIRED_VERBS && Object.hasOwn(catalogue.RETIRED_VERBS, command)
+        ? catalogue.RETIRED_VERBS[command]
+        : undefined;
+    if (retired) throw new CliError({ exit: EXIT.usage, code: 'usage', ...retired });
+  }
+
   return function route(words: readonly string[]): Routed<Verb> {
     const [first, second, ...rest] = words;
     if (first === undefined) return { kind: 'top' };
     const top = TOP_LEVEL.find((t) => t === first);
     if (top) return { kind: 'verb', verb: verbById(top)!, rest: words.slice(1) };
+    refuseRetired(first);
     // Own keys only: `constructor` is no alias, resource or command.
     const aliased = Object.hasOwn(COMMAND_ALIASES, first) ? COMMAND_ALIASES[first] : undefined;
     if (aliased) return { kind: 'verb', verb: verbById(aliased)!, rest: words.slice(1) };
@@ -54,6 +65,7 @@ export function createRoute<Verb extends { id: string }>(
     if (second === undefined) return { kind: 'resource', resource };
     const verb = verbById(`${resource}.${second}`);
     if (verb) return { kind: 'verb', verb, rest };
+    refuseRetired(`${resource}.${second}`);
     const near = didYouMean(
       second,
       verbsOf(resource).map((v) => v.id.slice(resource.length + 1)),
