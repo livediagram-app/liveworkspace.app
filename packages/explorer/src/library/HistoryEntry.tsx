@@ -6,6 +6,8 @@
 import { memo, useId, useState } from 'react';
 import { Chip } from '@liveworkspace/ui';
 import { AiWriterMark } from '@liveworkspace/ui/ai-writer-mark';
+import { LinkedText } from '@liveworkspace/ui/linked-text';
+import { asKept } from '../kept-text';
 import { ChevronDownIcon } from '../ui/icons';
 import { FOCUS_RING } from '../ui/classes';
 import { eventIcon } from './event-icons';
@@ -110,7 +112,7 @@ export const HistoryEntry = memo(function HistoryEntry({
         </p>
         {words.quote && many === 1 ? (
           <blockquote className="mt-1.5 line-clamp-3 rounded-lg border-l-2 border-slate-200 bg-slate-50 px-2.5 py-1.5 text-xs text-slate-700 dark:border-slate-700 dark:bg-slate-800/60 dark:text-slate-200">
-            {words.quote}
+            <LinkedText text={asKept(words.quote)} />
           </blockquote>
         ) : null}
         {many > 1 ? (

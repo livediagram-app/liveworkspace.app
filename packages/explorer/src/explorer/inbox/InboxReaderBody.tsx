@@ -14,6 +14,8 @@ import { CardStatusChip } from '../badges';
 import { CallInviteBody } from './CallInvitePane';
 import { AiChip, CardGlyph, Lead, reasonIcon, reasonTone, type EntryFacts } from './InboxRows';
 import { AsksForResponse } from '@liveworkspace/ui/ai-comment-marks';
+import { LinkedText } from '@liveworkspace/ui/linked-text';
+import { asKept } from '../../kept-text';
 import { firstName, movedNames, type InboxEntry } from './sections';
 
 // A suggested edit's body loads only when one is opened, off the Explorer's first load.
@@ -171,7 +173,7 @@ export function Body({
           authorColor: r.latestAuthorColor || undefined,
           authorId: latest?.mine ? null : (latest?.person.id ?? null),
           mine: latest?.mine ?? false,
-          text: r.latestText,
+          text: asKept(r.latestText),
           at: r.latestAt,
         },
       ];
@@ -396,7 +398,7 @@ function Comment({ c }: { c: InboxComment }) {
           ) : null}
         </p>
         <p className="whitespace-pre-line break-words text-sm leading-6 text-slate-700 dark:text-slate-200">
-          {c.text}
+          <LinkedText text={c.text} />
         </p>
       </div>
     </li>

@@ -163,6 +163,33 @@ describe('CommentThreadPopover', () => {
 
 // docs/specs/013-workspace/share-roles.md: a Viewer only looks.
 describe('CommentThreadPopover for a Viewer', () => {
+  // liveworkspace/docs/specs/022-interface-design/linked-text.md
+  it('links the web addresses in a comment', () => {
+    addAnchor('a');
+    const comment = {
+      id: 'c1',
+      text: 'See https://example.com/a, not javascript:alert(1)',
+      createdAt: 0,
+      authorName: 'Me',
+      authorColor: '#000',
+    };
+    render(
+      <CommentThreadPopover
+        elementId="a"
+        thread={{ resolved: false, comments: [comment] }}
+        onAddComment={noop}
+        onDeleteComment={noop}
+        onResolve={noop}
+        onUnresolve={noop}
+        onClose={noop}
+        selfId="me"
+      />,
+    );
+    const link = screen.getByRole('link');
+    expect(link.getAttribute('href')).toBe('https://example.com/a');
+    expect(link.getAttribute('target')).toBe('_blank');
+  });
+
   it('reads the thread with no composer, no resolve and no delete', () => {
     addAnchor('a');
     const thread = {

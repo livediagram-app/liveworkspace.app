@@ -17,6 +17,7 @@ import { lucideGlyph } from '@liveplanner/ui';
 import { useMemo } from 'react';
 import { cardPreviewText } from '@liveplanner/project';
 import { lucideAlignLeft, lucideMessageSquare, lucideUsers } from '@liveworkspace/icons/lucide';
+import { LinkedText } from '@liveworkspace/ui/linked-text';
 import { IMAGE_COVER_EDGE, IMAGE_THUMB_EDGE } from '@/lib/api/images';
 import { PersonDisc } from '../PersonDisc';
 import { usePlan } from '../PlanContext';
@@ -434,7 +435,8 @@ function ConversationTile({ parts }: { parts: CardParts }) {
             }}
           />
           <p className="line-clamp-3 min-w-0 text-[13px] text-slate-700 [overflow-wrap:anywhere] dark:text-slate-200">
-            <span className="font-semibold">{newest.authorName}</span> {newest.text}
+            <span className="font-semibold">{newest.authorName}</span>{' '}
+            <LinkedText text={newest.text} />
           </p>
         </div>
       ) : (
