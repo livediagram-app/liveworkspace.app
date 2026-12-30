@@ -155,6 +155,9 @@ describe('apiFetch', () => {
     await core.apiFetch('/api/x', undefined, { grant: false });
     expect(fetchMock).toHaveBeenLastCalledWith('/api/x', { headers: { 'X-Gen': '2' } });
     expect(note).toHaveBeenCalledWith(res);
+    await core.apiFetch('/api/x', undefined, { grant: false, fenced: false });
+    expect(fetchMock).toHaveBeenLastCalledWith('/api/x', undefined);
+    expect(note).toHaveBeenCalledTimes(3);
   });
 
   it('sends as it is with grant: false', async () => {
