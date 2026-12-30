@@ -268,10 +268,15 @@ export function createIndexApi(env: Env): IndexApi {
       const res = await read(`${flagUrl(spaceId)}${query}`, { headers: bearer });
       if (res.ok) {
         const body = (await res.json()) as Record<string, unknown>;
+        const member = yesNo(body.member);
+        // An index from before syncs belonged to spaces (CI deploys this Worker first) names no `member` and knows no
+        // My Work, so what it says of one, its plan included, and its no to anyone, say nothing: unknown, asked again
+        // (drive.md "While a deploy is under way").
+        const unsure = member === null && (body.admin !== true || myWorkOwner(spaceId) !== null);
         return {
-          admin: yesNo(body.admin),
-          member: yesNo(body.member),
-          included: yesNo(body.included),
+          admin: unsure ? null : yesNo(body.admin),
+          member,
+          included: unsure ? null : yesNo(body.included),
           mirrored: yesNo(body.mirrored),
           name: typeof body.name === 'string' ? body.name : null,
         };
