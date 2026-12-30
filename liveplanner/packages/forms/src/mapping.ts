@@ -150,7 +150,9 @@ export function newFieldFor(q: FormQuestion, id: string, label: string): CustomF
   if (q.other && (q.type === 'single' || q.type === 'multi'))
     return { id, label, kind: MAPPABLE_KINDS[q.type][1]! };
   const kind = NEW_FIELD_KIND[q.type];
-  const field: CustomFieldDef = { id, label, kind };
+  // An NPS's number and an Agree or Disagree's five are drawn on the card face (forms.md, Mapping).
+  const face = q.type === 'nps' || q.type === 'agree';
+  const field: CustomFieldDef = { id, label, kind, ...(face ? { onCard: true } : {}) };
   if (kind === 'choice' || kind === 'multichoice')
     return { ...field, options: [...(q.options ?? [])] };
   if (kind === 'rating' && (q.scale ?? RATING_SCALE_DEFAULT) !== RATING_SCALE_DEFAULT)

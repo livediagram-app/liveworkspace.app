@@ -154,6 +154,15 @@ describe('newFieldFor', () => {
     expect(newFieldFor(Q('rating'), 'f-a', 'A')).not.toHaveProperty('scale');
   });
 
+  it('draws an NPS’s number and an Agree or Disagree’s choice on the card face', () => {
+    expect(newFieldFor(Q('nps'), 'f-a', 'A')).toMatchObject({ kind: 'number', onCard: true });
+    expect(newFieldFor(Q('agree', { options: ['X'] }), 'f-a', 'A')).toMatchObject({
+      kind: 'choice',
+      options: ['X'],
+      onCard: true,
+    });
+  });
+
   it('gives a choice with Other a text field, as no choice field takes an Other answer', () => {
     const opts: Partial<FormQuestion> = { options: ['X', 'Y'], other: true };
     expect(newFieldFor(Q('single', opts), 'f-a', 'A')).toEqual({

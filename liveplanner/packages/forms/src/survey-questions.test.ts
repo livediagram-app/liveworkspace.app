@@ -217,9 +217,20 @@ describe('on a card', () => {
     expect(fieldTakes(NPS, field('rating', { scale: 10 }))).toBe(false);
     expect(fieldTakes(AGREE, field('choice', { options: ['Agree'] }))).toBe(false);
     expect(canGoToTitle(NPS) || canGoToTitle(AGREE)).toBe(false);
-    expect(newFieldFor(NPS, 'f', 'Score')).toEqual({ id: 'f', label: 'Score', kind: 'number' });
+    expect(newFieldFor(NPS, 'f', 'Score')).toEqual({
+      id: 'f',
+      label: 'Score',
+      kind: 'number',
+      onCard: true,
+    });
     const made = newFieldFor(AGREE, 'f', 'Easy');
-    expect(made).toEqual({ id: 'f', label: 'Easy', kind: 'choice', options: [...AGREE_OPTIONS] });
+    expect(made).toEqual({
+      id: 'f',
+      label: 'Easy',
+      kind: 'choice',
+      options: [...AGREE_OPTIONS],
+      onCard: true,
+    });
     expect(fieldTakes(AGREE, made)).toBe(true);
   });
 });
