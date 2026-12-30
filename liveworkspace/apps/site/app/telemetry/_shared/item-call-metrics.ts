@@ -47,11 +47,30 @@ const MEETING_SUMMARY_OPENED: Metric = {
   blurb: "A call's summary page opened from Meetings.",
 };
 
+const MEETING_DELETED: Metric = {
+  category: 'UI',
+  action: 'Deleted',
+  type: 'Meeting',
+  title: 'Meetings Deleted',
+  blurb: 'A past meeting deleted from its details in Meetings by an Editor, for everyone.',
+  rising: 'neutral',
+};
+
+const MEETING_DELETE_REFUSED: Metric = {
+  category: 'UI',
+  action: 'Refused',
+  type: 'MeetingDelete',
+  title: 'Meeting Deletes Failed',
+  blurb:
+    'A meeting that could not be deleted: the call was live again, or the index turned it away or could not be reached.',
+  rising: 'bad',
+};
+
 export const ITEM_CALLS: MetricStack = {
   stack: true,
   title: 'Start a Call Here',
   blurb:
-    'Video calls about an item, in livehuddle: how often a call starts or is joined from the item, how often one is refused, and how often its Meetings and summaries are read afterwards.',
+    'Video calls about an item, in livehuddle: how often a call starts or is joined from the item, how often one is refused, how often its Meetings and summaries are read afterwards, and how often a meeting is deleted.',
   headline: ITEM_CALL_STARTED,
   members: [
     ITEM_CALL_STARTED,
@@ -59,6 +78,8 @@ export const ITEM_CALLS: MetricStack = {
     ITEM_CALL_REFUSED,
     MEETINGS_OPENED,
     MEETING_SUMMARY_OPENED,
+    MEETING_DELETED,
+    MEETING_DELETE_REFUSED,
   ],
 };
 
@@ -122,6 +143,9 @@ export const ITEM_CALL_EXACT: Readonly<Record<string, string>> = {
     'A call about the item could not start: a blocked tab, a limit or a refusal.',
   'UI|Opened|Meetings': "Someone opened Meetings to see the item's calls.",
   'UI|Opened|MeetingSummary': "Someone opened a call's summary page from Meetings.",
+  'UI|Deleted|Meeting': 'An Editor deleted a past meeting from its details in Meetings.',
+  'UI|Refused|MeetingDelete':
+    'A meeting could not be deleted: its call was live again, or the delete failed or was refused.',
 };
 
 export const CALL_FROM_ITEM_EXACT: Readonly<Record<string, string>> = {
