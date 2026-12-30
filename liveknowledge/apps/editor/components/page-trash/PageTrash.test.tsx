@@ -35,6 +35,7 @@ const track = vi.hoisted(() => vi.fn());
 vi.mock('@/lib/telemetry', () => ({ track }));
 
 import {
+  TRASH_LANDED_MS,
   TRASH_REFRESH_MS,
   createPageTrashStore,
   pageTrashStore,
@@ -115,6 +116,37 @@ describe('the store', () => {
     await flush();
     store.scheduleRefresh();
     store.scheduleRefresh();
+    await act(async () => vi.advanceTimersByTime(TRASH_REFRESH_MS));
+    expect(api.list).toHaveBeenCalledTimes(2);
+  });
+
+  it('reads again when a delete lands after the timed read, once for a page and its subpages', async () => {
+    const store = createPageTrashStore();
+    api.list.mockResolvedValue([]);
+    store.attach(SESSION);
+    await flush();
+    store.scheduleRefresh();
+    await act(async () => vi.advanceTimersByTime(TRASH_REFRESH_MS));
+    // The timed read was sent before the deletes landed, so it found nothing.
+    expect(trashedCount(store.get().pages)).toBe(0);
+    api.list.mockResolvedValue([RELEASE, NOTES]);
+    store.changeLanded('kb');
+    store.changeLanded('kb');
+    await act(async () => vi.advanceTimersByTime(TRASH_LANDED_MS));
+    expect(trashedCount(store.get().pages)).toBe(4);
+    expect(api.list).toHaveBeenCalledTimes(3);
+  });
+
+  it('leaves a delete that lands before the timed read to that read, and another knowledgebase alone', async () => {
+    const store = createPageTrashStore();
+    store.changeLanded('kb');
+    store.attach(SESSION);
+    await flush();
+    store.changeLanded('other');
+    store.scheduleRefresh();
+    store.changeLanded('kb');
+    await act(async () => vi.advanceTimersByTime(TRASH_LANDED_MS));
+    expect(api.list).toHaveBeenCalledTimes(1);
     await act(async () => vi.advanceTimersByTime(TRASH_REFRESH_MS));
     expect(api.list).toHaveBeenCalledTimes(2);
   });
