@@ -13,6 +13,7 @@ import {
   handleTeamDriveFlag,
   sendDriveSignals,
 } from './drive';
+import { accountsAccount } from './accounts-access';
 import { sweep } from './purge';
 import { body, call, h, makeItem, person, settle, useHarness } from './test-support';
 
@@ -560,6 +561,25 @@ describe('a team’s Drive flag', () => {
       included,
     );
 
+  type Account = NonNullable<Parameters<typeof handleTeamDriveFlag>[6]>;
+  // Ada of her own My Work.
+  const owner = (
+    account: Account,
+    stands: (person: string, space: string) => Promise<Stands>,
+    names?: () => Promise<ReadonlyMap<string, string> | null>,
+  ) =>
+    handleTeamDriveFlag(
+      new Request(`https://index/app/teams/${MINE}/drive?person=user_a${names ? '&name=1' : ''}`, {
+        headers: { authorization: 'Bearer drive-key' },
+      }),
+      h.db.env,
+      MINE,
+      stands,
+      names,
+      undefined,
+      account,
+    );
+
   it('answers whether it has a sync, and whether a person runs it or is only in it now', async () => {
     const stands = async (person: string): Promise<Stands> =>
       person === 'user_a' ? 'admin' : person === 'user_m' ? 'member' : 'none';
@@ -585,19 +605,82 @@ describe('a team’s Drive flag', () => {
     expect(await named(async () => null)).toMatchObject({ name: null });
   });
 
-  it('takes a My Work’s owner as running it, shared or not, asking accounts of anyone else', async () => {
+  it('takes a My Work’s owner as running it, shared or not, asking accounts how anyone else stands in it', async () => {
     const asked: string[] = [];
     const stands = async (person: string, space: string): Promise<Stands> => (
       asked.push(`${person} ${space}`),
       'none'
     );
-    expect(await body(await standing(MINE, 'user_a', stands))).toMatchObject({
-      admin: true,
-      member: true,
-    });
+    const open: Account = async () => ({ name: 'Ada' });
+    expect(await body(await owner(open, stands))).toMatchObject({ admin: true, member: true });
     expect(asked).toEqual([]);
     expect(await body(await standing(MINE, 'user_b', stands))).toMatchObject({ admin: false });
     expect(asked).toEqual([`user_b ${MINE}`]);
+  });
+
+  // A stop that was missed (accounts' old code during a deploy, a connect landing as the account closed) ends here.
+  it('answers that a My Work’s owner is out of it once their account is closed, and unknown while accounts can’t say', async () => {
+    let calls = 0;
+    const account =
+      (now: Awaited<ReturnType<Account>>): Account =>
+      async () => {
+        calls += 1;
+        return now;
+      };
+    const none = async (): Promise<Stands> => 'none';
+    expect(await body(await owner(account('none'), none))).toMatchObject({
+      admin: false,
+      member: false,
+    });
+    expect(await body(await owner(account(null), none))).toMatchObject({
+      admin: null,
+      member: null,
+    });
+    // An account with no name of its own is still an account.
+    expect(await body(await owner(account({ name: null }), none))).toMatchObject({ admin: true });
+    expect(calls).toBe(3);
+    // One read of accounts for both, when the name is asked for too.
+    const named = await owner(account({ name: 'Ada' }), none, async () => {
+      throw new Error('asked twice');
+    });
+    expect(await body(named)).toMatchObject({ admin: true, name: 'Ada' });
+    expect(calls).toBe(4);
+  });
+
+  it('reads the account as accounts answers it: there, named or not; gone only when it says so', async () => {
+    let answer: () => Response = () => Response.json({});
+    const asked: unknown[] = [];
+    const env = {
+      ...h.db.env,
+      MERGE_KEY: 'merge',
+      ACCOUNTS_URL: 'https://accounts.test',
+      ACCOUNTS: {
+        fetch: async (input: RequestInfo | URL, init?: RequestInit) => {
+          const request = new Request(input as RequestInfo, init);
+          asked.push([new URL(request.url).pathname, await request.json()]);
+          return answer();
+        },
+      } as unknown as Fetcher,
+    };
+    const account = accountsAccount(env);
+    const people = (list: unknown) => () => Response.json({ people: list });
+    answer = people([{ id: 'user_a', name: 'Ada' }]);
+    expect(await account('user_a')).toEqual({ name: 'Ada' });
+    answer = people([{ id: 'user_a', name: null }]);
+    expect(await account('user_a')).toEqual({ name: null });
+    answer = people([]);
+    expect(await account('user_a')).toBe('none');
+    expect(asked[0]).toEqual(['/api/account/index/people', { ids: ['user_a'] }]);
+    const unsure: (() => Response)[] = [
+      () => new Response(null, { status: 503 }),
+      () => Response.json({}),
+      () => new Response('not json'),
+      () => {
+        throw new Error('down');
+      },
+    ];
+    for (answer of unsure) expect(await account('user_a')).toBeNull();
+    expect(await accountsAccount({ ...env, MERGE_KEY: ' ' })('user_a')).toBeNull();
   });
 
   // Work Tracker 1973: the sync is Pro's, read from the space's tier now.

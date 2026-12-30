@@ -86,8 +86,15 @@ export type PeopleNames = (ids: readonly string[]) => Promise<ReadonlyMap<string
 export const NAMES_PER_CALL = 100;
 const NAMES_CALLS_AT_ONCE = 4;
 
-// One call's names: `POST /api/account/index/people`, the shared key.
-async function namesNow(env: Env, key: string, ids: string[]): Promise<[string, string][] | null> {
+type AccountRow = { id: string; name: string | null };
+
+// One call's accounts, a nameless one included: `POST /api/account/index/people`, the shared key. Null when it can't
+// say, undefined for an answer that lists nobody at all, which tells nothing of whether an account is there.
+async function peopleNow(
+  env: Env,
+  key: string,
+  ids: string[],
+): Promise<AccountRow[] | null | undefined> {
   try {
     const res = await accountsFetch(env.ACCOUNTS)(`${accountsUrl(env)}/api/account/index/people`, {
       method: 'POST',
@@ -97,9 +104,10 @@ async function namesNow(env: Env, key: string, ids: string[]): Promise<[string, 
     });
     if (!res.ok) return null;
     const { people } = (await res.json()) as { people?: { id?: unknown; name?: unknown }[] };
-    return (people ?? []).flatMap((p) =>
-      typeof p.id === 'string' && typeof p.name === 'string'
-        ? [[p.id, p.name] as [string, string]]
+    if (!Array.isArray(people)) return undefined;
+    return people.flatMap((p) =>
+      typeof p.id === 'string'
+        ? [{ id: p.id, name: typeof p.name === 'string' ? p.name : null }]
         : [],
     );
   } catch {
@@ -119,14 +127,28 @@ export function accountsPeopleNames(env: Env): PeopleNames {
     const names = new Map<string, string>();
     for (let i = 0; i < chunks.length; i += NAMES_CALLS_AT_ONCE) {
       const answers = await Promise.all(
-        chunks.slice(i, i + NAMES_CALLS_AT_ONCE).map((chunk) => namesNow(env, key, chunk)),
+        chunks.slice(i, i + NAMES_CALLS_AT_ONCE).map((chunk) => peopleNow(env, key, chunk)),
       );
       for (const answer of answers) {
-        if (!answer) return null;
-        for (const [id, name] of answer) names.set(id, name);
+        if (answer === null) return null;
+        for (const { id, name } of answer ?? []) if (name !== null) names.set(id, name);
       }
     }
     return names;
+  };
+}
+
+/** An account as accounts knows it now, with its display name (null when it has none); `none` once it is closed (or never
+ *  was); null when accounts can't say. */
+export type AccountNow = (personId: string) => Promise<{ name: string | null } | 'none' | null>;
+
+export function accountsAccount(env: Env): AccountNow {
+  return async (personId) => {
+    const key = env.MERGE_KEY?.trim();
+    const people = key ? await peopleNow(env, key, [personId]) : null;
+    if (!people) return null;
+    const found = people.find((p) => p.id === personId);
+    return found ? { name: found.name } : 'none';
   };
 }
 

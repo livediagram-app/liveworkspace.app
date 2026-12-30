@@ -14,8 +14,10 @@ import {
   type OwnerScope,
 } from '@liveworkspace/subscription';
 import {
+  accountsAccount,
   accountsPeopleNames,
   accountsTeamStanding,
+  type AccountNow,
   type PeopleNames,
   type TeamStanding,
 } from './accounts-access';
@@ -161,8 +163,8 @@ const readFolderName = (value: unknown): string | null => {
 };
 
 /** /app/teams/:id/drive with the service's key, for any space, a My Work included. `GET ?person=` answers whether it has
- *  a sync, whether that person runs it and is in it now (accounts' answer, null when it can't say; a My Work's owner always
- *  does, whether or not it is shared) and whether its tier has the sync (`included`), with `&name=1` their name now too
+ *  a sync, whether that person runs it and is in it now (accounts' answer, null when it can't say; a My Work's owner
+ *  does, shared or not, while their account is there) and whether its tier has the sync (`included`), with `&name=1` their name now too
  *  (null when accounts doesn't know it). `PUT` sets the flag, `DELETE` clears it and `PATCH` notes a renamed folder, a pause
  *  or a resume, each with its audit row in one batch; a `quiet` PUT logs nothing. */
 export async function handleTeamDriveFlag(
@@ -172,6 +174,7 @@ export async function handleTeamDriveFlag(
   teamStanding: TeamStanding = accountsTeamStanding(env),
   peopleNames: PeopleNames = accountsPeopleNames(env),
   included: DriveIncluded = driveIncluded(env),
+  accountNow: AccountNow = accountsAccount(env),
 ): Promise<Response> {
   if (!(await isDriveCaller(request, env))) return unauthorized();
   if (!isId(teamId) || teamId.includes(':')) return badRequest();
@@ -181,10 +184,23 @@ export async function handleTeamDriveFlag(
     const person = query.get('person') ?? '';
     if (!isId(person) || person.includes(':') || person.startsWith('guest_')) return badRequest();
     const named = query.get('name') === '1';
-    const [flagged, standing, names, has] = await Promise.all([
+    // A My Work's owner is in no team for it: they run it while they have an account, asked with their name in one call.
+    // Closed, they are out of it, so a sync no stop reached ends at its next pass, before it reads an emptied space.
+    const standingOf = async () => {
+      if (myWorkOwner(teamId) === person) {
+        const account = await accountNow(person);
+        if (account === null || account === 'none') return { standing: account, name: null };
+        return { standing: 'admin' as const, name: account.name };
+      }
+      const [standing, names] = await Promise.all([
+        teamStanding(person, teamId),
+        named ? peopleNames([person]) : null,
+      ]);
+      return { standing, name: names?.get(person) ?? null };
+    };
+    const [flagged, { standing, name }, has] = await Promise.all([
       flaggedAmong(env, [teamId]),
-      myWorkOwner(teamId) === person ? 'admin' : teamStanding(person, teamId),
-      named ? peopleNames([person]) : null,
+      standingOf(),
       included(teamId),
     ]);
     return json({
@@ -192,7 +208,7 @@ export async function handleTeamDriveFlag(
       admin: standing && standing === 'admin',
       member: standing && standing !== 'none',
       included: has,
-      ...(named ? { name: names?.get(person) ?? null } : {}),
+      ...(named ? { name } : {}),
     });
   }
   if (request.method !== 'PUT' && request.method !== 'PATCH' && request.method !== 'DELETE')
