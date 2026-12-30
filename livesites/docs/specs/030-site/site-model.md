@@ -271,6 +271,9 @@ editor shows is what publishes (`site/render-page.ts`):
   uses to redraw only the sections that changed.
 - Links to pages render as their route (`href="/menu"`); `options.linkFor` may change that (the editor keeps them
   inert). Every node carries `data-node` (its id) and every section `data-section`, which the editor reads to select.
+- **A project's link** (`props.link` on an `Item` of a Work section) is one `<a>` in its title covering the project, or
+  beside its parts where the title can't hold it ([Section Library](section-library.md#a-projects-link)). Drawn for the
+  editor it is a `<span>` with no address and no cover, so a press still selects what is under it.
 - **A Design background is a picture in the stylesheet** (`designCss`, `site-designs.ts`): the published page's
   policy allows a `data:` picture and nothing inline, so each design the page shows is an SVG document
   (`pageDesignImage`) in a custom property, `--ls-dz-<hash>` of its design and settings, which every box wearing it

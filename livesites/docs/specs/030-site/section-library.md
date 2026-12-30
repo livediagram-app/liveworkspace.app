@@ -66,7 +66,7 @@ the floor described):
   built-in art never stands in), Feature, Swipe Row (up to four across, more wrapping to a new row; two at Tablet; a row
   to swipe on a phone), **Case Studies** (each project one tinted panel, its picture flush
   to one edge and its meta, title and story padded beside it, sides turning) and **Showcase** (projects one under another, each picture the full width, its
-  title beside its line).
+  title beside its line). A project may link to a page or an address: "A project's link" below.
 - **Team**: Portraits, List, Cards, **Circles** (round portraits, the names centred under them), **Side Intro** (the
   intro at the left, portraits two across beside it) and **Lead and List** (one person large, the rest as ruled rows
   with small round portraits, level with the lead's name).
@@ -330,6 +330,44 @@ press), and a picture can be chosen for any of them.
   once. The editor draws it moving too, as the published page does (Thomas, 2026-12-29); it pauses while hovered, as it
   does for a visitor, and while it or one of its logos is selected, so a logo can be picked and its toolbar stays on
   it. A press on the repeat picks the Marquee itself.
+
+### A project's link
+
+A project in a Work section can go somewhere: a page of the site, a web address, or an email (Work Tracker 2101). It is
+one link for the whole project, kept on its `Item` node (`NodeProps.link`, `ItemContent.link`), so a swap, a shuffle, a
+move and a duplicate all carry it. Every Work layout sets it the same way (`project` in `variants/work.ts`) and the
+renderer draws it in one place (`item-link.ts`), so no layout draws a link of its own.
+
+- **Where it is.** The title holds the link, and the link's area is the whole project, so the picture, the title and the
+  words beside them are one target with one tab stop:
+
+  | Layout       | What a press anywhere on opens it                                                        |
+  | ------------ | ---------------------------------------------------------------------------------------- |
+  | Grid         | The picture and the meta, title and line under it                                        |
+  | Index Rows   | The whole row between its rules, with its picture where it has one                       |
+  | Feature      | The large project; each side project; each row under them                                |
+  | Swipe Row    | The picture and its words; a swipe still scrolls the row                                 |
+  | Case Studies | The whole panel, picture and story                                                       |
+  | Showcase     | The full width picture and the words under it                                            |
+
+- **Its name** is the project's title, read once. A project with no title, or whose title is hidden at some width or
+  moves by itself (an animation or a hover), has the same area as a link of its own named by the title, else the
+  picture's description, its meta, its line, or "View Project".
+- **At rest** on a device with a pointer that hovers, a linked project looks exactly like one with no link.
+- **On hover**, and on **keyboard focus**, the title is underlined, and an arrow in a round badge appears at the picture's top
+  corner. The picture grows very slightly inside its frame, only where the theme and the visitor allow motion.
+  Keyboard focus also draws one ring round the whole project.
+- **On touch**, where nothing hovers, an arrow follows the title's last word at all times (never alone on a line), so it
+  reads as something to press.
+- **Never a link inside a link.** A button or a link a person adds inside a project stays its own link, above the
+  project's area.
+- **Unsafe or gone.** The address passes the check every link does (`safeHref`; `hrefOf`), so a script address, another
+  host's `//` path or a deleted page leaves the project drawn with no link at all.
+- A page with no linked project carries none of the rules, and its HTML and CSS are what they were.
+- Only Work draws an item's link. Another kind keeps one it is given on the item, undrawn; `change_site` says so
+  ([Sites for agents](../024-agents/site-for-agents.md)).
+- Site templates' project links go to another page of that site that exists, never the page they are on
+  (`project-links.test.ts`).
 
 ## Content
 
