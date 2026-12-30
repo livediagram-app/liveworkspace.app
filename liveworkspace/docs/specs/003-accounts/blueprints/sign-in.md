@@ -11,7 +11,8 @@ Scope, by file:
 
 | File                                                 | Role                                                                                                                             |
 | ---------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------- |
-| `liveworkspace/apps/accounts/src/auth-options.ts`    | Every Better Auth option: paths, plugins, hooks, Google, the ID token claims                                                     |
+| `liveworkspace/apps/accounts/src/auth-options.ts`    | Every Better Auth option: paths, plugins, hooks, Google, GitHub, the ID token claims                                             |
+| `liveworkspace/apps/accounts/src/github-sign-in.ts`  | GitHub's `getUserInfo`: `/user` and `/user/emails`, the verified primary address alone, the names, no picture                    |
 | `liveworkspace/apps/accounts/src/auth.ts`            | `getAuth`, `getGoogleAuthFor`, `allAppOrigins`: the instances and what they are wired to                                         |
 | `liveworkspace/apps/accounts/src/rate-limit.ts`      | `overCodeLimit`, `networkOf`, `rangeOf`                                                                                          |
 | `liveworkspace/apps/accounts/src/code-day.ts`        | An address's day of codes: `withCodeDay`, `overSends`, `countSend`, `sweepCodeDays`                                              |
@@ -76,9 +77,23 @@ joins an account made with a code when Google says the address is verified (Goog
 `redirectURI` is `<app origin>/api/workspace/auth/callback/google`; otherwise the button on an app's address goes to
 this site's page.
 
+### GitHub
+
+On when `GITHUB_CLIENT_ID` and `GITHUB_CLIENT_SECRET` are both set. `disableDefaultScope` with `scope: ['user:email']`;
+`getUserInfo` is `githubUserInfo` (`github-sign-in.ts`): `GET https://api.github.com/user` and `/user/emails` with the
+access token as a bearer, `accept: application/vnd.github+json`, a `user-agent`, `redirect: 'error'`. A `/user` that
+fails, or has no id, is `null` (Better Auth's `unable_to_get_user_info`). The address is `verifiedPrimaryEmail`: the
+entry with `primary === true` only when `verified === true` and its `email` is text with an `@`, trimmed and
+lower-cased; anything else (an emails read that failed included) is `''` with `emailVerified: false`, which Better
+Auth refuses as `email_not_found` (sign-in) or `unable_to_link_account` (link). `githubNames(name, login)`: the
+display name's whitespace collapsed, the last word `familyName` and the rest `givenName`, one word `givenName` alone,
+no name the login. `image` is `undefined`: the account hook stores Google's picture only. The link is keyed on
+GitHub's numeric id (`accountSubject`, `account_provider_account_idx`). The callback is always
+`${BASE_URL}/api/auth/callback/github` (`getAuth`), never an app-address instance.
+
 ### `GET /api/auth/sign-in-options`
 
-`{ turnstileSiteKey, google, nameMaxLength: 80, accountsUrl: BASE_URL, googleOnApps }`, `cache-control: public,
+`{ turnstileSiteKey, google, github, nameMaxLength: 80, accountsUrl: BASE_URL, googleOnApps }`, `cache-control: public,
 max-age=300`, `x-content-type-options: nosniff`.
 
 ### Signing in on the app's own address (`SIGN_IN_ON_APP_ORIGINS === 'true'`)
@@ -123,9 +138,9 @@ RETURNING`; then expiry, the nonce cookie's hash against `bindHash` (`sameSecret
 4. `GET /api/auth/error` on a page load (Better Auth's `${baseURL}/error`, where `authorizeRedirectOnError` sends a
    failure with no trusted `redirect_uri`, and its OAuth callbacks theirs) is answered before Better Auth:
    `betterAuthErrorPage`, `server` (500) when the code matches `/internal|server/i`, else `refused` (400), no retry.
-   A code `isKnownGoogleRefusal` knows (`@liveworkspace/sites/google-refusals`: `email_does_not_match`,
-   `account_already_linked_to_different_user`, the state and verification codes, ...) draws `googleRefusal(code,
-'sign-in')`'s title and line instead of the kind's (`AuthErrorPage.copy`), never the expired-link words.
+   A code `isKnownRefusal` knows (`@liveworkspace/sites/sign-in-refusals`: `email_does_not_match`,
+   `account_already_linked_to_different_user`, the state and verification codes, ...) draws `signInRefusal(code,
+'sign-in')`'s title and line (Google's words: the page can't tell the provider) instead of the kind's (`AuthErrorPage.copy`), never the expired-link words.
    `error_description` is never read. A fetch of it still reaches Better Auth.
 5. `wayBack(request, env, kind)`: `redirect_uri` from the query through `appAddress` (parses, no credentials, origin
    `appOfOrigin` in `env.ENVIRONMENT`, an `APP_SITES` name). Its path `/api/auth/callback` with a `state` of at most
@@ -186,7 +201,8 @@ its sessions and accounts.
 | `liveworkspace/apps/accounts/src/otp-routes.test.ts` (2)       | the emailed sign-in code: only sign-in sends, unused routes are off                                                                                                                                                                                                                     |
 | `liveworkspace/apps/accounts/src/rate-limit.test.ts` (7)       | `overCodeLimit`; the network a code request comes from                                                                                                                                                                                                                                  |
 | `liveworkspace/apps/accounts/src/code-day.test.ts` (15)        | an address's day of codes, through Better Auth too, at 23:59:59 and 00:00:01 on a pinned clock                                                                                                                                                                                          |
-| `liveworkspace/apps/accounts/src/sign-in-options.test.ts` (3)  | sign-in options                                                                                                                                                                                                                                                                         |
+| `liveworkspace/apps/accounts/src/sign-in-options.test.ts` (4)  | sign-in options, Google and GitHub each on only with both its id and secret                                                                                                                                                                                                             |
+| `liveworkspace/apps/accounts/src/github-sign-in.test.ts` (19)  | Continue with GitHub over a real Better Auth, GitHub stubbed: sign-up, same-address sign-in with no duplicate, every unverified address refused, cancel, connecting in Settings and over the bearer, Google's picture kept                                                              |
 | `liveworkspace/apps/accounts/src/handoff.test.ts` (14)         | the sign-in pages on the app's address; the hand-off; where a sign-in may go back to; the app origin a request came through                                                                                                                                                             |
 | `liveworkspace/apps/accounts/src/auth-options.test.ts` (11)    | `withNames`; `idTokenClaims`; Google sign-in pictures                                                                                                                                                                                                                                   |
 | `liveworkspace/apps/accounts/src/signup-app.test.ts` (4)       | the app a sign-up came through                                                                                                                                                                                                                                                          |
@@ -201,11 +217,12 @@ its sessions and accounts.
 `HANDOFF_BIND_PARAM` `handoff`, `HANDOFF_TTL_SECONDS` 60, `HANDOFF_NONCE_MAX_AGE_SECONDS` 900 (`handoff.ts`);
 `handoffNonceCookie` is `lw_handoff` in production and `lw_handoff_<environment>` elsewhere. `CODE_DAY_MS` 24 h,
 `CODE_SENDS_PER_DAY` 20, `CODE_DAY_SWEEP_LIMIT` 5,000 (`code-day.ts`). The sign-in page's
-words for the refusal are pinned by `liveworkspace/apps/site/components/account/code-day-message.test.ts` (2).
+words for the refusal are pinned by `liveworkspace/apps/site/components/account/code-day-message.test.ts` (2), naming
+Google, GitHub or both as the page offers them.
 Rate limiters: `CODE_IP_LIMITER` namespace `1001` (staging `2001`), 10 per 60 s; `CODE_EMAIL_LIMITER` `1002`
 (`2002`), 3 per 60 s. Vars: `SIGN_IN_ON_APP_ORIGINS` `"true"`, `GOOGLE_ON_APP_ORIGINS` `"false"` in both environments;
 `TURNSTILE_SITE_KEY`. Secrets: `BETTER_AUTH_SECRET` (at least 32 characters), `TURNSTILE_SECRET_KEY`,
-`GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`.
+`GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `GITHUB_CLIENT_ID`, `GITHUB_CLIENT_SECRET` (each pair optional).
 
 ## Defaults ledger
 

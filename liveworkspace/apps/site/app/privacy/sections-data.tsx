@@ -18,7 +18,11 @@ export const DATA_SECTIONS: LegalSection[] = [
             the address with a 6-digit code we email you from sign-in@liveworkspace.app, or by
             continuing with Google, in which case we take your name and email from Google
             (Google&rsquo;s basic profile and email permissions only) and keep the record Google
-            returns for that sign-in. We never ask for a password.
+            returns for that sign-in, or with GitHub, in which case we take your public GitHub name
+            and the primary email address GitHub has verified (GitHub&rsquo;s email permission
+            only), and keep your GitHub account&rsquo;s id and the access GitHub returns for that
+            sign-in. We never take your GitHub picture or repositories, and we never ask for a
+            password.
           </li>
           <li>
             <strong>Your sessions.</strong> Signing in starts a session that lasts 7 days and is

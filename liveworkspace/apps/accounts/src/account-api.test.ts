@@ -981,7 +981,10 @@ describe("the account API, for the Explorer on an app's address (by the app's be
     expect((await call('/join/abc', bearer('tok-ada', { method: 'POST' }))).status).toBe(404);
     expect((await call('/sessions/a/b', bearer('tok-ada'))).status).toBe(404);
     expect(
-      (await call('/sign-in-methods/github', bearer('tok-ada', { method: 'POST' }))).status,
+      (await call('/sign-in-methods/gitlab', bearer('tok-ada', { method: 'POST' }))).status,
+    ).toBe(404);
+    expect(
+      (await call('/sign-in-methods/github/x', bearer('tok-ada', { method: 'POST' }))).status,
     ).toBe(404);
   });
 
@@ -1252,21 +1255,57 @@ describe("the account API, for the Explorer on an app's address (by the app's be
     ]);
   });
 
-  it('answers whether Google is connected, available or off', async () => {
+  it('answers whether Google and GitHub are each connected, available or off', async () => {
     const methods = async () =>
-      (await (await call('/sign-in-methods', bearer('tok-ada'))).json()) as { google: string };
-    expect(await methods()).toEqual({ google: 'off' });
+      (await (await call('/sign-in-methods', bearer('tok-ada'))).json()) as Record<string, string>;
+    expect(await methods()).toEqual({ google: 'off', github: 'off' });
     env.GOOGLE_CLIENT_ID = 'google-id';
     env.GOOGLE_CLIENT_SECRET = 'google-secret';
-    expect(await methods()).toEqual({ google: 'available' });
+    expect(await methods()).toEqual({ google: 'available', github: 'off' });
+    // Half a GitHub app is no GitHub.
+    env.GITHUB_CLIENT_ID = 'github-id';
+    expect(await methods()).toEqual({ google: 'available', github: 'off' });
+    env.GITHUB_CLIENT_SECRET = 'github-secret';
+    expect(await methods()).toEqual({ google: 'available', github: 'available' });
+    const link = sql.prepare(
+      `INSERT INTO account (id, accountId, providerId, userId, createdAt, updatedAt)
+       VALUES (?, ?, ?, ?, '2026', '2026')`,
+    );
+    link.run('a1', 'g-1', 'google', 'user_ada');
+    expect(await methods()).toEqual({ google: 'connected', github: 'available' });
+    // Another account's GitHub is not Ada's.
+    link.run('a2', '1002', 'github', 'user_bea');
+    expect(await methods()).toEqual({ google: 'connected', github: 'available' });
+    link.run('a3', '1001', 'github', 'user_ada');
+    expect(await methods()).toEqual({ google: 'connected', github: 'connected' });
+    // Connected stays connected when the deployment turns it off.
+    env.GITHUB_CLIENT_SECRET = '';
+    expect(await methods()).toEqual({ google: 'connected', github: 'connected' });
+    expect((await call('/sign-in-methods', bearer('tok-guest'))).status).toBe(401);
+  });
+
+  it('starts connecting GitHub with a hop of its own, refused while GitHub is off', async () => {
+    env.BETTER_AUTH_SECRET = 'test-secret-that-is-at-least-32-characters';
+    const start = (callbackURL: unknown) =>
+      call(
+        '/sign-in-methods/github',
+        bearer(ADA_ON_SESSION, { method: 'POST', body: { callbackURL } }),
+      );
+    const back = 'https://livediagram.app/d/1?settings=account%3Aaccount&method=github';
+    expect(await (await start(back)).json()).toEqual({ error: 'github_off' });
+    env.GITHUB_CLIENT_ID = 'github-id';
+    env.GITHUB_CLIENT_SECRET = 'github-secret';
+    addSession('s-here', 'user_ada');
+    expect((await start('https://evil.example/')).status).toBe(400);
+    const { url } = (await (await start(back)).json()) as { url: string };
+    expect(url).toMatch(/^https:\/\/liveworkspace\.app\/api\/auth\/link-github\?ticket=/);
     sql
       .prepare(
         `INSERT INTO account (id, accountId, providerId, userId, createdAt, updatedAt)
-         VALUES ('a1', 'g-1', 'google', 'user_ada', '2026', '2026')`,
+         VALUES ('a3', '1001', 'github', 'user_ada', '2026', '2026')`,
       )
       .run();
-    expect(await methods()).toEqual({ google: 'connected' });
-    expect((await call('/sign-in-methods', bearer('tok-guest'))).status).toBe(401);
+    expect(await (await start(back)).json()).toEqual({ error: 'already_connected' });
   });
 
   it('starts connecting Google with a hop on this Worker, back only to an app’s own address', async () => {
@@ -1349,6 +1388,7 @@ describe('the account API, refusing an API token as a bearer', () => {
       ['/sessions/revoke-others', 'POST'],
       ['/sign-in-methods', 'GET'],
       ['/sign-in-methods/google', 'POST', { callbackURL: 'https://liveplanner.app/' }],
+      ['/sign-in-methods/github', 'POST', { callbackURL: 'https://liveplanner.app/' }],
     ] as const) {
       const res = await send(path, minted.secret, method, body);
       expect([path, method, res.status]).toEqual([path, method, 401]);

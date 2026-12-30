@@ -8,6 +8,7 @@ import { captcha, emailOTP, jwt } from 'better-auth/plugins';
 import { profilePictureOf } from '@liveworkspace/sites/picture';
 import { type MergeConfig, mergeGuestOnSignIn } from './guests.ts';
 import { handoffPlugin, type HandoffPluginConfig } from './handoff.ts';
+import { GITHUB_SCOPES, githubUserInfo } from './github-sign-in.ts';
 import { newUserId } from './ids.ts';
 import { ADMIN_HEADER, sameSecret } from './secrets.ts';
 import { cleanText } from '@liveworkspace/api-kit/typed-text';
@@ -51,6 +52,9 @@ interface AuthConfig {
   // "Continue with Google", when the Worker has a Google OAuth client. `redirectURI` is where Google sends the browser
   // back: this Worker's own callback unless it names one on an app's address (index.ts googleAuthFor).
   google: { clientId: string; clientSecret: string; redirectURI?: string } | null;
+  // "Continue with GitHub", when the Worker has a GitHub OAuth app (github-sign-in.ts). GitHub always comes back to this
+  // Worker's own callback: an OAuth app has one callback address, so never an app's. Left out (or null) for none.
+  github?: { clientId: string; clientSecret: string } | null;
   // The apps' own origins, whose sign-in pages call this Worker through their routers (handoff.ts). Left out where
   // there are none, as when generating the schema.
   appOrigins?: string[];
@@ -114,29 +118,43 @@ export function authOptions(config: AuthConfig, database: BetterAuthOptions['dat
         familyName: { type: 'string', required: false, input: true },
       },
     },
-    ...(config.google && {
+    ...((config.google || config.github) && {
       socialProviders: {
-        google: {
-          clientId: config.google.clientId,
-          clientSecret: config.google.clientSecret,
-          ...(config.google.redirectURI && { redirectURI: config.google.redirectURI }),
-          // Someone signed in to several Google accounts picks one rather than getting whichever
-          // the browser last used.
-          prompt: 'select_account' as const,
-          // Google's first and last name fill the account's, and its picture is the account's
-          // profile picture (liveworkspace/docs/specs/003-accounts/accounts.md "Profile pictures") when it is one the
-          // apps draw. A later sign-in refreshes the picture (the account hook below), not the names.
-          mapProfileToUser: (profile) => ({
-            givenName: profile.given_name,
-            familyName: profile.family_name,
-            image: profilePictureOf(profile.picture) ?? undefined,
-          }),
-        },
+        ...(config.github && {
+          github: {
+            clientId: config.github.clientId,
+            clientSecret: config.github.clientSecret,
+            // Only the addresses (github-sign-in.ts): no read:user, whose public profile needs no scope.
+            disableDefaultScope: true,
+            scope: GITHUB_SCOPES,
+            // Only GitHub's verified primary address, the names from its one display name, and no picture.
+            getUserInfo: githubUserInfo,
+          },
+        }),
+        ...(config.google && {
+          google: {
+            clientId: config.google.clientId,
+            clientSecret: config.google.clientSecret,
+            ...(config.google.redirectURI && { redirectURI: config.google.redirectURI }),
+            // Someone signed in to several Google accounts picks one rather than getting whichever
+            // the browser last used.
+            prompt: 'select_account' as const,
+            // Google's first and last name fill the account's, and its picture is the account's
+            // profile picture (liveworkspace/docs/specs/003-accounts/accounts.md "Profile pictures") when it is one the
+            // apps draw. A later sign-in refreshes the picture (the account hook below), not the names.
+            mapProfileToUser: (profile) => ({
+              givenName: profile.given_name,
+              familyName: profile.family_name,
+              image: profilePictureOf(profile.picture) ?? undefined,
+            }),
+          },
+        }),
       },
     }),
-    // Signing in with Google on an address that already has an account (made with an email code) joins that account
-    // rather than failing, when Google says it verified the address (`email_verified`). Google is not a trusted
-    // provider: trusted, better-auth would join on an address Google had not verified too.
+    // Signing in with Google or GitHub on an address that already has an account (made with an email code, or with the
+    // other) joins that account rather than failing, when the provider says it verified the address (Google's
+    // `email_verified`, GitHub's verified primary address). Neither is a trusted provider: trusted, better-auth would
+    // join on an address the provider had not verified too.
     account: { accountLinking: { enabled: true } },
     databaseHooks: {
       user: {

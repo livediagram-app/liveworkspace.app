@@ -1,11 +1,16 @@
 'use client';
 
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
-import { Button, Chip, usePageRestore } from '@liveworkspace/ui';
+import { Button, Chip, GithubMarkIcon, usePageRestore } from '@liveworkspace/ui';
 import { DAY_LONG_MONTH, DAY_MONTH } from '@liveworkspace/ui/date-format';
 import { SETTINGS_ROW_BUTTON, SettingsRowShell } from '../SettingsRowShell';
 import { Callout } from '@liveworkspace/ui/callout';
-import { googleRefusal } from '@liveworkspace/sites/google-refusals';
+import {
+  GITHUB_SAME_EMAIL,
+  isSignInProvider,
+  signInRefusal,
+  type SignInProvider,
+} from '@liveworkspace/sites/sign-in-refusals';
 
 // The Profile's Sign-in and Security (liveworkspace/docs/specs/010-site/site.md "Settings", "Profile"): how the person signs in and
 // where they are signed in, from the accounts Worker: Better Auth's own session endpoints on liveworkspace.app, the
@@ -24,8 +29,11 @@ export type AccountSession = {
   updatedAt: string;
 };
 
-/** The ways in: an emailed code always; Google connected, connectable, or not offered here. */
-export type AccountSignInMethods = { google: 'connected' | 'available' | 'off' };
+/** A provider's way in: connected, connectable, or not offered here. */
+export type SignInMethodState = 'connected' | 'available' | 'off';
+
+/** The ways in: an emailed code always; Google and GitHub each connected, connectable, or not offered here. */
+export type AccountSignInMethods = { google: SignInMethodState; github: SignInMethodState };
 
 /** What the host's door can do for Sign-in and Security. Each answers null (or false) when refused. */
 export type AccountSecurity = {
@@ -34,8 +42,10 @@ export type AccountSecurity = {
   // Signing out of every other session at once, where the host can (else no Sign Out Others).
   revokeOtherSessions?: () => Promise<boolean>;
   signInMethods: () => Promise<AccountSignInMethods | null>;
-  // Starts linking Google (the browser leaves for Google and comes back).
+  // Starts linking Google, or GitHub (the browser leaves for the provider and comes back, refused or not, with
+  // `?method=github` beside Settings' own parameter for GitHub, so the refusal is said under its row).
   connectGoogle: () => Promise<boolean>;
+  connectGitHub: () => Promise<boolean>;
 };
 
 type Load<T> = { state: 'loading' } | { state: 'error' } | { state: 'ready'; data: T };
@@ -125,17 +135,25 @@ const GoogleGlyph = () => (
   </svg>
 );
 
-/** The refusal Google's way back named (`?error=<code>`, Settings open, `?settings=`), in the words every screen
- *  gives it (`email_does_not_match`: another email address), read once and taken off the address, so a reload doesn't
- *  say it again. */
-function linkRefusalOnReturn(): string | null {
+/** The query parameter a provider's way back to Settings names it by (`?method=github`); none is Google. */
+export const SIGN_IN_METHOD_PARAM = 'method';
+
+type ReturnTrip = { provider: SignInProvider; refused: string | null };
+
+/** The way back from a provider with Settings open (`?settings=`): which provider it was (`?method=`) and its refusal,
+ *  if any (`?error=<code>`), in the words every screen gives it (`email_does_not_match`: another email address). Read
+ *  once and taken off the address, so a reload doesn't say it again. */
+function returnTrip(): ReturnTrip | null {
   if (typeof window === 'undefined') return null;
   const url = new URL(window.location.href);
   const code = url.searchParams.get('error');
-  if (!code || !url.searchParams.has('settings')) return null;
+  const named = url.searchParams.get(SIGN_IN_METHOD_PARAM);
+  if ((!code && named === null) || !url.searchParams.has('settings')) return null;
   url.searchParams.delete('error');
+  url.searchParams.delete(SIGN_IN_METHOD_PARAM);
   window.history.replaceState(null, '', `${url.pathname}${url.search}${url.hash}`);
-  return googleRefusal(code, 'link').body;
+  const provider = isSignInProvider(named) ? named : 'google';
+  return { provider, refused: code ? signInRefusal(code, 'link', provider).body : null };
 }
 
 /** Google's line while it isn't connected: which Google account signs in, and that Drive can use any. */
@@ -145,7 +163,123 @@ export function googleMethodLine(email?: string | null): string {
     : 'Sign in with one click, using the Google account with the same email address as this account. Google Drive can use any Google account.';
 }
 
-/** Sign-in Methods: an emailed code to the account's address, and Google. */
+/** GitHub's line while it isn't connected: which GitHub account signs in. */
+export function githubMethodLine(email?: string | null): string {
+  return email
+    ? `Sign in with one click, using the GitHub account whose verified primary email is ${email}.`
+    : GITHUB_SAME_EMAIL;
+}
+
+const PROVIDER_ROWS: Record<
+  SignInProvider,
+  { key: string; label: string; glyph: () => ReactNode; line: (email?: string | null) => string }
+> = {
+  google: { key: 'signInGoogle', label: 'Google', glyph: GoogleGlyph, line: googleMethodLine },
+  github: {
+    key: 'signInGitHub',
+    label: 'GitHub',
+    glyph: () => <GithubMarkIcon size={20} />,
+    line: githubMethodLine,
+  },
+};
+
+/** One provider's row: Connected, or Connect, with what went wrong said under it in place. */
+function ProviderRow({
+  provider,
+  state,
+  loading,
+  failedToLoad,
+  sayLoadError,
+  connect,
+  refused,
+  email,
+  retry,
+}: {
+  provider: SignInProvider;
+  state: SignInMethodState | null;
+  loading: boolean;
+  failedToLoad: boolean;
+  // The section's one read failed: said once, under the first row.
+  sayLoadError: boolean;
+  connect: () => Promise<boolean>;
+  refused: string | null;
+  email?: string | null;
+  retry: () => void;
+}) {
+  const row = PROVIDER_ROWS[provider];
+  const [connecting, setConnecting] = useState(false);
+  const [failed, setFailed] = useState(false);
+  // Connect stays busy until the browser has gone to the provider (busy-buttons.md); Back into the kept page lets go.
+  usePageRestore(() => setConnecting(false));
+  const start = async () => {
+    setConnecting(true);
+    setFailed(false);
+    const ok = await connect().catch(() => false);
+    if (!ok) {
+      setConnecting(false);
+      setFailed(true);
+    }
+  };
+  return (
+    <SettingsRowShell
+      row={{
+        key: row.key,
+        label: row.label,
+        description:
+          state === 'connected'
+            ? `Connected. Continue with ${row.label} signs you in to this account.`
+            : row.line(email),
+      }}
+      leading={
+        <MethodTile>
+          <row.glyph />
+        </MethodTile>
+      }
+      control={
+        loading ? (
+          <span
+            aria-busy
+            className="h-6 w-20 animate-pulse rounded-full bg-slate-100 motion-reduce:animate-none dark:bg-slate-700"
+          />
+        ) : state === 'connected' ? (
+          <StatusPill on>Connected</StatusPill>
+        ) : (
+          <Button
+            variant="none"
+            className={SETTINGS_ROW_BUTTON}
+            disabled={failedToLoad}
+            busy={connecting}
+            aria-label={`Connect ${row.label}`}
+            onClick={() => void start()}
+          >
+            {connecting ? 'Connecting…' : 'Connect'}
+          </Button>
+        )
+      }
+    >
+      {failedToLoad && sayLoadError ? (
+        <Callout
+          tone="error"
+          role="alert"
+          action={{ label: 'Try Again', onSelect: retry }}
+          className="mt-2"
+        >
+          Couldn’t reach your account just now.
+        </Callout>
+      ) : failed ? (
+        <Callout tone="error" role="alert" className="mt-2">
+          Couldn’t reach your account just now. Try again in a moment.
+        </Callout>
+      ) : refused ? (
+        <Callout tone="error" role="alert" className="mt-2">
+          {refused}
+        </Callout>
+      ) : null}
+    </SettingsRowShell>
+  );
+}
+
+/** Sign-in Methods: an emailed code to the account's address, Google and GitHub. */
 export function SignInMethodsRows({
   security,
   email,
@@ -154,24 +288,19 @@ export function SignInMethodsRows({
   email?: string | null;
 }) {
   const [load, , retry] = useLoad(security.signInMethods);
-  const [connecting, setConnecting] = useState(false);
-  const [failed, setFailed] = useState(false);
-  // Connect stays busy until the browser has gone to Google (busy-buttons.md); Back into the kept page lets go.
-  usePageRestore(() => setConnecting(false));
-  const [refused] = useState(linkRefusalOnReturn);
-  const google = load.state === 'ready' ? load.data.google : null;
-  const connectGoogle = async () => {
-    setConnecting(true);
-    setFailed(false);
-    const ok = await security.connectGoogle();
-    if (!ok) {
-      setConnecting(false);
-      setFailed(true);
-    }
+  const [trip] = useState(returnTrip);
+  const methods = load.state === 'ready' ? load.data : null;
+  // With both off, the emailed code is the only way in: nothing to choose, so the section hides itself, heading too
+  // (owner, 2026-12-12; SettingsCategoryPane's `data-settings-hide-section`). It shows once either is offered. A
+  // provider the deployment doesn't offer, and the account hasn't connected, has no row.
+  if (methods && methods.google === 'off' && methods.github === 'off') {
+    return <span hidden data-settings-hide-section />;
+  }
+  const shown = (provider: SignInProvider) => !methods || methods[provider] !== 'off';
+  const connect: Record<SignInProvider, () => Promise<boolean>> = {
+    google: security.connectGoogle,
+    github: security.connectGitHub,
   };
-  // With Google off, the emailed code is the only way in: nothing to choose, so the section hides itself, heading
-  // too (owner, 2026-12-12; SettingsCategoryPane's `data-settings-hide-section`). It shows once Google is offered.
-  if (google === 'off') return <span hidden data-settings-hide-section />;
   return (
     <>
       <SettingsRowShell
@@ -189,62 +318,20 @@ export function SignInMethodsRows({
         }
         control={<StatusPill on>On</StatusPill>}
       />
-      {
-        <SettingsRowShell
-          row={{
-            key: 'signInGoogle',
-            label: 'Google',
-            description:
-              google === 'connected'
-                ? 'Connected. Continue with Google signs you in to this account.'
-                : googleMethodLine(email),
-          }}
-          leading={
-            <MethodTile>
-              <GoogleGlyph />
-            </MethodTile>
-          }
-          control={
-            load.state === 'loading' ? (
-              <span
-                aria-busy
-                className="h-6 w-20 animate-pulse rounded-full bg-slate-100 motion-reduce:animate-none dark:bg-slate-700"
-              />
-            ) : google === 'connected' ? (
-              <StatusPill on>Connected</StatusPill>
-            ) : (
-              <Button
-                variant="none"
-                className={SETTINGS_ROW_BUTTON}
-                disabled={load.state === 'error'}
-                busy={connecting}
-                onClick={() => void connectGoogle()}
-              >
-                {connecting ? 'Connecting…' : 'Connect'}
-              </Button>
-            )
-          }
-        >
-          {load.state === 'error' ? (
-            <Callout
-              tone="error"
-              role="alert"
-              action={{ label: 'Try Again', onSelect: retry }}
-              className="mt-2"
-            >
-              Couldn’t reach your account just now.
-            </Callout>
-          ) : failed ? (
-            <Callout tone="error" role="alert" className="mt-2">
-              Couldn’t reach your account just now. Try again in a moment.
-            </Callout>
-          ) : refused ? (
-            <Callout tone="error" role="alert" className="mt-2">
-              {refused}
-            </Callout>
-          ) : null}
-        </SettingsRowShell>
-      }
+      {(['google', 'github'] as const).filter(shown).map((provider, index) => (
+        <ProviderRow
+          key={provider}
+          provider={provider}
+          state={methods?.[provider] ?? null}
+          loading={load.state === 'loading'}
+          failedToLoad={load.state === 'error'}
+          sayLoadError={index === 0}
+          connect={connect[provider]}
+          refused={trip?.provider === provider ? trip.refused : null}
+          email={email}
+          retry={retry}
+        />
+      ))}
     </>
   );
 }

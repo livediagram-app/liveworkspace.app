@@ -294,6 +294,19 @@ describe('deleteAccount', () => {
     expect(pending()).toEqual([]);
   });
 
+  it('takes the account’s Google and GitHub links with it, and leaves another account’s', async () => {
+    const link = sql.prepare(
+      `INSERT INTO account (id, accountId, providerId, userId, createdAt, updatedAt) VALUES (?, ?, ?, ?, '2026', '2026')`,
+    );
+    link.run('a-google', 'g-ada', 'google', 'user_ada');
+    link.run('a-github', '1001', 'github', 'user_ada');
+    link.run('b-github', '1002', 'github', 'user_bea');
+    expect((await close()).status).toBe(200);
+    expect(sql.prepare('SELECT id, providerId, userId FROM account ORDER BY id').all()).toEqual([
+      { id: 'b-github', providerId: 'github', userId: 'user_bea' },
+    ]);
+  });
+
   it('leaves no accounts row holding the closed account’s id', async () => {
     const ada = { id: 'user_ada', email: 'ada@example.com' };
     const bea = { id: 'user_bea', email: 'bea@example.com' };

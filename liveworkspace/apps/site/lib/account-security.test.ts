@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
-// Linking Google on liveworkspace.app (accounts.md "Sign-in Methods", onboarding.md "Connect"; Work Tracker 1776):
-// every link names where a refusal comes back, so Google's `email_does_not_match` (or any other) lands back on the
-// page it started from, never on Better Auth's error page.
+// Linking Google or GitHub on liveworkspace.app (accounts.md "Sign-in Methods", onboarding.md "Connect"; Work Tracker
+// 1776, 2046): every link names where a refusal comes back, so `email_does_not_match` (or any other) lands back on
+// the page it started from, never on Better Auth's error page.
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 const calls = vi.hoisted(() => [] as { path: string; body: unknown }[]);
@@ -13,8 +13,13 @@ vi.mock('./accounts', () => ({
   }),
 }));
 
-const { accountSecurity, connectGoogleToWelcome, linkGoogle, settingsLinkReturn, withoutRefusal } =
-  await import('./account-security');
+const {
+  accountSecurity,
+  connectGoogleToWelcome,
+  linkSignInMethod,
+  settingsLinkReturn,
+  withoutRefusal,
+} = await import('./account-security');
 
 function stubLocation(href: string) {
   const assign = vi.fn();
@@ -50,12 +55,21 @@ describe('where a link comes back to', () => {
     ).toBe('/explorer/recent?x=1&settings=profile');
     expect(settingsLinkReturn('https://lw.test/pricing')).toBe('/explorer?settings=profile');
   });
+
+  it('names GitHub on its way back, and never carries a method over from an earlier trip', () => {
+    expect(settingsLinkReturn('https://lw.test/explorer?method=github&error=x', 'github')).toBe(
+      '/explorer?settings=profile&method=github',
+    );
+    expect(settingsLinkReturn('https://lw.test/explorer?method=github')).toBe(
+      '/explorer?settings=profile',
+    );
+  });
 });
 
-describe('linkGoogle', () => {
+describe('linkSignInMethod', () => {
   it('names the same page for a link and a refusal, and leaves for Google', async () => {
     const assign = stubLocation('https://lw.test/welcome?step=connect');
-    expect(await linkGoogle('/welcome?step=connect')).toBe(true);
+    expect(await linkSignInMethod('/welcome?step=connect')).toBe(true);
     expect(calls).toEqual([
       {
         path: '/link-social',
@@ -72,10 +86,10 @@ describe('linkGoogle', () => {
   it('answers false, going nowhere, when the link can’t start', async () => {
     const assign = stubLocation('https://lw.test/welcome');
     answer.ok = false;
-    expect(await linkGoogle('/welcome')).toBe(false);
+    expect(await linkSignInMethod('/welcome')).toBe(false);
     answer.ok = true;
     answer.data = {} as never;
-    expect(await linkGoogle('/welcome')).toBe(false);
+    expect(await linkSignInMethod('/welcome')).toBe(false);
     expect(assign).not.toHaveBeenCalled();
   });
 
@@ -88,5 +102,45 @@ describe('linkGoogle', () => {
       '/welcome?step=connect',
       '/explorer?settings=profile',
     ]);
+  });
+});
+
+describe('GitHub in Settings on liveworkspace.app', () => {
+  it('links GitHub through /link-social, back to Settings naming GitHub', async () => {
+    const assign = stubLocation('https://lw.test/explorer/recent?settings=profile');
+    answer.data = { url: 'https://github.com/login/oauth/authorize?x=1' };
+    expect(await accountSecurity.connectGitHub()).toBe(true);
+    expect(calls).toEqual([
+      {
+        path: '/link-social',
+        body: {
+          provider: 'github',
+          callbackURL: '/explorer/recent?settings=profile&method=github',
+          errorCallbackURL: '/explorer/recent?settings=profile&method=github',
+        },
+      },
+    ]);
+    expect(assign).toHaveBeenCalledWith('https://github.com/login/oauth/authorize?x=1');
+  });
+
+  it('reads each provider as connected, available or off', async () => {
+    const { call } = await import('./accounts');
+    const answers = (accounts: unknown, options: unknown) =>
+      vi
+        .mocked(call)
+        .mockImplementation(async (path: string) =>
+          path === '/list-accounts'
+            ? { ok: true, status: 200, data: accounts as never }
+            : { ok: true, status: 200, data: options as never },
+        );
+    answers([{ providerId: 'github' }], { google: true, github: false });
+    expect(await accountSecurity.signInMethods()).toEqual({
+      google: 'available',
+      github: 'connected',
+    });
+    answers([], { google: false, github: true });
+    expect(await accountSecurity.signInMethods()).toEqual({ google: 'off', github: 'available' });
+    answers([{ provider: 'google' }], {});
+    expect(await accountSecurity.signInMethods()).toEqual({ google: 'connected', github: 'off' });
   });
 });

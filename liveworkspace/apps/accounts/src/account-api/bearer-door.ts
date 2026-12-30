@@ -9,7 +9,7 @@ import {
   endOwnSession,
   isLiveSession,
 } from '../own-sessions.ts';
-import { signInMethods, startGoogleLink } from '../link-google.ts';
+import { isLinkProvider, signInMethods, startLink } from '../link-social.ts';
 import type { Auth } from '../auth.ts';
 import { brandKitRoutes } from '../brand-kit.ts';
 import type { Env } from '../env.ts';
@@ -151,11 +151,11 @@ export async function handleBearer(
       return (await endOwnSession(db, actor.id, id)) ? json({ id }) : error(404, 'not_found');
     }
   }
-  // Sign-in Methods (link-google.ts).
+  // Sign-in Methods, Google and GitHub (link-social.ts).
   if (section === 'sign-in-methods') {
     if (!id && method === 'GET') return signInMethods(env, actor.id);
-    if (id === 'google' && !sub && method === 'POST') {
-      return startGoogleLink(request, env, actor.id, bearerSessionId(token));
+    if (isLinkProvider(id) && !sub && method === 'POST') {
+      return startLink(id, request, env, actor.id, bearerSessionId(token));
     }
   }
   return error(404, 'not_found');

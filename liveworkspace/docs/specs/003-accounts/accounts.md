@@ -1115,7 +1115,7 @@ sign-in methods routes are the bearer's (liveworkspace.app's Settings uses Bette
 **The trade-off, accepted.** These routes make an app's access token as strong as the liveworkspace session for them.
 Whoever holds a copied access token can, until it lapses (15 minutes from its last refresh), list, make and revoke API
 tokens (and an API token lasts six months, so a stolen access token can become a six-month credential), start a data
-export, list and end the account's sessions, and start connecting Google. This was decided knowingly, so that no
+export, list and end the account's sessions, and start connecting Google or GitHub. This was decided knowingly, so that no
 setting needs a trip to liveworkspace.app. What still holds:
 
 - Every token made is emailed to the account's owner ([A new token tells its owner](#a-new-token-tells-its-owner)).
@@ -1126,7 +1126,8 @@ setting needs a trip to liveworkspace.app. What still holds:
 - A session's token is never answered, over either door: it is the credential itself. Sessions are named by their id.
 - Connecting Google links only a Google account whose address Google has verified and which is the account's own, so
   it grants nothing that signing in with that Google account wouldn't already (signing in with Google joins an
-  account of the same verified address anyway).
+  account of the same verified address anyway). Connecting GitHub is held the same way, to the GitHub account whose
+  verified primary address is the account's own.
 
 **Where You're Signed In.** `GET /api/account/sessions` answers the account's unexpired liveworkspace sessions, the
 most recently active first, each `{ id, current, userAgent, createdAt, updatedAt }`. `current` marks the session the
@@ -1138,32 +1139,41 @@ the session. A token whose session has already gone has no current session, so r
 (`409 no_current_session`). Ending the current session signs this app out at its next refresh (its access token
 lasts until then).
 
-**Sign-in Methods.** `GET /api/account/sign-in-methods` answers `{ google }`: `connected` when a Google account is
-linked, `available` when it isn't and this Worker has a Google client, `off` otherwise. Connecting Google is a trip to
-Google that has to start and end on the accounts Worker's own address, where Google comes back and the flow's state
-cookie must be (the app's router passes no cookies on `/api/workspace/account`):
+**Sign-in Methods.** `GET /api/account/sign-in-methods` answers `{ google, github }`, each `connected` when that
+provider's account is linked, `available` when it isn't and this Worker has that provider's client id and secret, `off`
+otherwise (a connected one stays `connected` if the deployment later turns it off). Connecting Google or GitHub is a
+trip to the provider that has to start and end on the accounts Worker's own address, where the provider comes back and
+the flow's state cookie must be (the app's router passes no cookies on `/api/workspace/account`). Each provider has its
+own hop, the same steps (`link-social.ts`):
 
-1. `POST /api/account/sign-in-methods/google` `{ callbackURL }` checks the bearer, that Google is on
-   (`409 google_off`) and not yet connected (`409 already_connected`), the return address (below; `400
-invalid_callback`), and that the access token's session is still live (`409 session_ended`). It answers
-   `{ url }`: `GET /api/auth/link-google?ticket=…` on the accounts Worker, the ticket naming the account, that session
-   and the return address, signed with the Worker's secret and good for five minutes.
+1. `POST /api/account/sign-in-methods/<google|github>` `{ callbackURL }` checks the bearer, that the provider is on
+   (`409 google_off`, `409 github_off`) and not yet connected (`409 already_connected`), the return address (below;
+   `400 invalid_callback`), and that the access token's session is still live (`409 session_ended`). It answers
+   `{ url }`: `GET /api/auth/link-google?ticket=…` (or `/link-github`) on the accounts Worker, the ticket naming the
+   account, that session and the return address, signed with the Worker's secret for that provider alone (a Google
+   ticket is no ticket at GitHub's hop) and good for five minutes.
 2. The page sends the browser there, top level. The Worker checks the ticket, and that the session is still live and
    the account's, then starts Better Auth's own link-social for that session. Of what that sets, only the flow's state
    cookie reaches the browser (never a session cookie), and the browser goes on to Google.
-3. Google comes back to the Worker's own callback, which Better Auth runs as for any link: the state names the
-   account, the session that started it must still be live, and Google's address must be verified and the account's
-   own. Then the browser goes to `callbackURL`; a refusal goes there with `?error=<code>`
-   (`email_does_not_match` for a Google account of another address), which Settings says in place.
+3. The provider comes back to the Worker's own callback (`/api/auth/callback/google`, `/api/auth/callback/github`),
+   which Better Auth runs as for any link: the state names the account, the session that started it must still be
+   live, and the provider's address must be verified and the account's own (GitHub's verified primary address,
+   [sign-in.md](sign-in.md)). Then the browser goes to `callbackURL`; a refusal goes there with `?error=<code>`
+   (`email_does_not_match` for an account of another address; `unable_to_link_account` for a GitHub account with no
+   verified primary address; `account_already_linked_to_different_user` for one that signs in to another account),
+   which Settings says in place, under that provider's row. GitHub's `callbackURL` carries `?method=github` beside
+   `?settings=`, so the row it comes back to knows the refusal is GitHub's; Settings takes both off the address once
+   read.
 
-Linking Google is a **sign-in method**, so it needs the Google account with the same email address as the
-liveworkspace account (`account.accountLinking` stays on, with no `allowDifferentEmails`; owner, 2026-12-13, Work
+Linking Google, or GitHub, is a **sign-in method**, so it needs the provider's account with the same email address as
+the liveworkspace account (`account.accountLinking` stays on, with no `allowDifferentEmails`; owner, 2026-12-13, Work
 Tracker 1776). Every row that offers it says so. Google Drive's connection is not a sign-in method: it is the Drive
 service's own consent, whose sealed token lives in the person's Drive object and never in the `account` table, so it
 connects any Google account and that account can't sign in ([005-drive "Connecting"](../005-drive/drive.md#connecting)).
-On liveworkspace.app itself Settings links Google through Better Auth's own `/link-social`, with `callbackURL` and
-`errorCallbackURL` both the Explorer with Settings open on the Profile (`?settings=profile`), so a refusal comes back
-to Sign-in Methods, inline; the welcome's Connect step passes its own address
+On liveworkspace.app itself Settings links Google and GitHub through Better Auth's own `/link-social`, with
+`callbackURL` and `errorCallbackURL` both the Explorer with Settings open on the Profile (`?settings=profile`, and
+`&method=github` for GitHub), so a refusal comes back to Sign-in Methods, inline; whether each is connected comes from
+Better Auth's `/list-accounts`, and whether it is offered from `sign-in-options`; the welcome's Connect step passes its own address
 ([onboarding.md](onboarding.md)).
 
 The return address must be an absolute `http` or `https` address, with no user name or password, at most 2,000
@@ -1172,8 +1182,8 @@ move to www. lasts), the same origins Better Auth trusts. It never goes anywhere
 
 **What it costs.** API tokens and Download Your Data cost what they do on the session's door, plus the bearer's
 signature check. Reading sessions is one query on the session table's `userId` index; ending one is a read and one
-batch; reading sign-in methods is one query on the account table's `userId` index. Starting Google costs a session
-read and the hop costs one more, Better Auth's own session check and its state row.
+batch; reading sign-in methods is one query on the account table's `userId` index, for both providers. Starting
+either costs a session read and the hop costs one more, Better Auth's own session check and its state row.
 
 ## Signing in on the app's own address
 
@@ -1231,6 +1241,8 @@ With `GOOGLE_ON_APP_ORIGINS="true"` the Worker uses that address for a request t
 app's router (a Better Auth instance per app origin, built on first use). Until then "Continue
 with Google" on an app's address goes to liveworkspace.app's own sign-in page with the same signed
 request and starts Google there; the person comes back to the app signed in, as everywhere else.
+"Continue with GitHub" always does: a GitHub OAuth app has one callback address, liveworkspace.app's
+([sign-in.md](sign-in.md)).
 
 **Tests.** `src/handoff.test.ts` runs the real Better Auth over D1: the rewrite and when it doesn't
 happen, a successful hop (same session, nonce cleared, only the hash stored, a guest merged), a
@@ -1597,7 +1609,8 @@ accounts (`b964b391d`, `46ae449b1`, `ff9a2d834`, `ff2ef0123`), since the account
   `lh3.googleusercontent.com`, at most 512 characters, is kept; anything else is no picture
   (`isProfilePictureUrl`, `@liveworkspace/sites/picture`, which every app and the shared avatar check again). An
   account that only ever signed in with an emailed code has none. Nothing fetches, stores or proxies the image: only
-  the URL travels, and each browser loads it from Google.
+  the URL travels, and each browser loads it from Google. Signing in with GitHub, or connecting it, never sets or
+  changes the picture, nor the switch below: GitHub's avatar is left behind ([sign-in.md](sign-in.md)).
 - **The switch.** **Show My Google Picture** in Settings › Profile, for an account with a picture, on unless turned
   off (`profile.show_picture`, `migrations/0012_profile_picture.sql`; null is on), saved at once; a refused write
   puts back what the server last took, newest wins. Off, everyone else sees the

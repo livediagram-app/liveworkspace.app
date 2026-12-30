@@ -10,11 +10,11 @@ import type { Env } from './env.ts';
 import {
   LINK_TICKET_TTL_SECONDS,
   linkCallback,
-  linkGoogleHop,
+  linkHop,
   readLinkTicket,
   signLinkTicket,
-  startGoogleLink,
-} from './link-google.ts';
+  startLink,
+} from './link-social.ts';
 import { RESOURCES } from './resources.ts';
 import { testD1 } from './test-d1.ts';
 
@@ -140,7 +140,8 @@ async function googleAnswers(started: URL, cookie: string): Promise<Response> {
 }
 
 const start = (userId: string, sessionId: string | null, callbackURL: unknown = BACK) =>
-  startGoogleLink(
+  startLink(
+    'google',
     new Request(`${BASE}/api/account/sign-in-methods/google`, {
       method: 'POST',
       body: JSON.stringify({ callbackURL }),
@@ -159,7 +160,7 @@ async function hopUrl(userId: string, sessionId: string): Promise<string> {
 describe('connecting Google from an app’s Settings', () => {
   it('goes on to Google with the state cookie alone, then links Google and comes back', async () => {
     const { userId, sessionId } = await signIn();
-    const hop = await linkGoogleHop(new Request(await hopUrl(userId, sessionId)), env, auth);
+    const hop = await linkHop('google', new Request(await hopUrl(userId, sessionId)), env, auth);
     expect(hop.status).toBe(302);
     const to = new URL(hop.headers.get('location')!);
     expect(to.origin).toBe('https://accounts.google.com');
@@ -188,7 +189,7 @@ describe('connecting Google from an app’s Settings', () => {
 
   it('links no Google account of another address, sending the browser back with the reason', async () => {
     const { userId, sessionId } = await signIn();
-    const hop = await linkGoogleHop(new Request(await hopUrl(userId, sessionId)), env, auth);
+    const hop = await linkHop('google', new Request(await hopUrl(userId, sessionId)), env, auth);
     const to = new URL(hop.headers.get('location')!);
     google = {
       email: 'mallory@example.com',
@@ -212,7 +213,7 @@ describe('connecting Google from an app’s Settings', () => {
     const { userId, sessionId } = await signIn();
     const url = await hopUrl(userId, sessionId);
     sql.prepare('DELETE FROM session WHERE id = ?').run(sessionId);
-    const hop = await linkGoogleHop(new Request(url), env, auth);
+    const hop = await linkHop('google', new Request(url), env, auth);
     expect(hop.status).toBe(302);
     expect(hop.headers.get('location')).toBe(`${BACK}&error=session_ended`);
     expect(hop.headers.getSetCookie()).toEqual([]);
@@ -235,7 +236,7 @@ describe('connecting Google from an app’s Settings', () => {
     for (const bad of [null, '', 'x', forged, expired, elsewhere, `${ticket.slice(0, -2)}AA`]) {
       const hop = new URL(`${BASE}/api/auth/link-google`);
       if (bad !== null) hop.searchParams.set('ticket', bad);
-      const res = await linkGoogleHop(new Request(hop), env, auth);
+      const res = await linkHop('google', new Request(hop), env, auth);
       expect(res.status).toBe(400);
       expect(res.headers.get('location')).toBeNull();
     }
@@ -248,7 +249,8 @@ describe('connecting Google from an app’s Settings', () => {
       { u: ada.userId, s: bea.sessionId, c: BACK, e: Math.floor(Date.now() / 1000) + 60 },
       SECRET,
     );
-    const hop = await linkGoogleHop(
+    const hop = await linkHop(
+      'google',
       new Request(`${BASE}/api/auth/link-google?ticket=${encodeURIComponent(ticket)}`),
       env,
       auth,
@@ -271,7 +273,7 @@ describe('connecting Google from an app’s Settings', () => {
         },
       },
     } as unknown as Auth;
-    const failed = await linkGoogleHop(new Request(url), env, broken);
+    const failed = await linkHop('google', new Request(url), env, broken);
     expect(failed.headers.get('location')).toBe(`${BACK}&error=link_failed`);
     const empty = {
       $context: auth.$context,
@@ -279,7 +281,7 @@ describe('connecting Google from an app’s Settings', () => {
         linkSocialAccount: async () => ({ headers: new Headers(), response: { redirect: false } }),
       },
     } as unknown as Auth;
-    expect((await linkGoogleHop(new Request(url), env, empty)).headers.get('location')).toBe(
+    expect((await linkHop('google', new Request(url), env, empty)).headers.get('location')).toBe(
       `${BACK}&error=link_failed`,
     );
   });
@@ -431,7 +433,8 @@ describe('the ticket and the return address', () => {
 
   it('refuses a body that names no return address', async () => {
     const { userId, sessionId } = await signIn();
-    const res = await startGoogleLink(
+    const res = await startLink(
+      'google',
       new Request(`${BASE}/x`, { method: 'POST', body: 'not json' }),
       env,
       userId,

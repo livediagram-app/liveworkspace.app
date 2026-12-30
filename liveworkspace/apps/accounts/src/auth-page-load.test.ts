@@ -7,7 +7,7 @@ import { unavailableD1 } from '@liveworkspace/platform-kit/testing/unavailable-d
 import { makeSignature } from 'better-auth/crypto';
 import type { DatabaseSync } from 'node:sqlite';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { googleRefusal } from '@liveworkspace/sites/google-refusals';
+import { signInRefusal } from '@liveworkspace/sites/sign-in-refusals';
 import { AUTH_ERROR_COPY } from './auth-error-page.ts';
 import type { Env } from './env.ts';
 import { GUEST_COOKIE, signGuestCookie } from './guests.ts';
@@ -350,7 +350,7 @@ describe('a sign-in route that fails on a page load', () => {
     expect(response.status).toBe(400);
     const html = await response.text();
     // A code Better Auth is known to send is worded for what it is (Work Tracker 1776), never as an expired link.
-    expect(html).toContain(googleRefusal('invalid_code', 'sign-in').title);
+    expect(html).toContain(signInRefusal('invalid_code', 'sign-in').title);
     expect(html).not.toContain(AUTH_ERROR_COPY.refused.title);
     expect(html).not.toContain('secret detail');
     expect(html).toContain(`href="${WWW}/">${AUTH_ERROR_COPY.home}</a>`);

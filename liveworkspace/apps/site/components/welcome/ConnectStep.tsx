@@ -15,7 +15,7 @@ import {
   DRIVE_OUTCOME_PARAM,
   type DriveReturnOutcome,
 } from '@liveworkspace/drive/client';
-import { googleRefusal } from '@liveworkspace/sites/google-refusals';
+import { signInRefusal } from '@liveworkspace/sites/sign-in-refusals';
 import { usePageRestore } from '@liveworkspace/ui';
 import type { CloudSyncHost } from '@liveworkspace/settings-ui';
 import type { AccountSignInMethods } from '@liveworkspace/settings-ui';
@@ -67,7 +67,7 @@ function refusalOnReturn(): string | null {
   if (!code) return null;
   url.searchParams.delete('error');
   window.history.replaceState(null, '', url.toString());
-  return googleRefusal(code, 'link').body;
+  return signInRefusal(code, 'link', 'google').body;
 }
 
 /** Drive's way back (`?drive=connected|cancelled|failed`), read once as the step opens and taken off the address. Read

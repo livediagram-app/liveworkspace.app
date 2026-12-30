@@ -134,7 +134,7 @@ describe('Google sign-in pictures', () => {
   });
 
   it('makes a new Google account with its picture', () => {
-    const google = options([]).socialProviders!.google;
+    const google = options([]).socialProviders!.google!;
     const mapped = google.mapProfileToUser!({
       given_name: 'Ada',
       family_name: 'Lovelace',

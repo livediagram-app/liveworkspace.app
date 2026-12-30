@@ -9,23 +9,23 @@ are relative to the repository root.
 
 Scope, by file:
 
-| File                                                                                                                     | Role                                                                                      |
-| ------------------------------------------------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------- |
-| `liveworkspace/apps/accounts/src/guests.ts`                                                                              | The `lw_guest` cookie, `GET /api/auth/guest`, the guest merge on sign-in and on authorize |
-| `liveworkspace/apps/accounts/src/guest-proof.ts`                                                                         | `readGuestProof` and the `lw_guest_proof` cookie: a renewal's guest token as proof        |
-| `packages/auth-client/src/guest-renewal.ts`                                                                              | The app's side of a renewal: the `lw_guest_renewal` cookie and the page posting the token |
-| `liveworkspace/apps/accounts/src/workspace-token.ts`                                                                     | `GET /api/auth/workspace-token`: liveworkspace.app's own token                            |
-| `liveworkspace/apps/accounts/src/end-session.ts`                                                                         | `POST` and `GET /api/auth/end-session`; every app's tokens on a session, at any sign-out  |
-| `liveworkspace/apps/accounts/src/bearer.ts`                                                                              | `bearerPerson`: an app API's access or guest token, checked against this Worker's keys    |
-| `liveworkspace/apps/accounts/src/own-sessions.ts`                                                                        | The bearer's Where You're Signed In: list, end one, end the others                        |
-| `liveworkspace/apps/accounts/src/link-google.ts`                                                                         | The bearer's Sign-in Methods, and `GET /api/auth/link-google`, the hop to Google          |
-| `liveworkspace/apps/accounts/src/legacy-guests.ts`                                                                       | `POST /api/account/internal/legacy-guests/claim`                                          |
-| `liveworkspace/apps/accounts/src/legacy-guest-rekey.ts`                                                                  | `POST /api/auth/internal/legacy-guests/rekey`                                             |
-| `liveworkspace/apps/accounts/src/guest-sweep.ts`                                                                         | `noteGuestSeen`, `sweepIdleGuests`                                                        |
-| `liveworkspace/apps/accounts/src/expired-sweep.ts`                                                                       | `sweepExpired`, `EXPIRED_KEEP_MS`                                                         |
-| `liveworkspace/apps/accounts/src/account-api/signed-in.ts`, `liveworkspace/apps/accounts/src/account-api/bearer-door.ts` | `GET /api/account/people` on each door                                                    |
-| `liveworkspace/apps/accounts/src/profiles.ts`                                                                            | `withSessionColour` on `GET /api/auth/get-session`                                        |
-| `packages/auth-client/src/silent.ts`, `oauth.ts`                                                                         | Each app's side: the guest hand-off and `prompt=none`                                     |
+| File                                                                                                                     | Role                                                                                          |
+| ------------------------------------------------------------------------------------------------------------------------ | --------------------------------------------------------------------------------------------- |
+| `liveworkspace/apps/accounts/src/guests.ts`                                                                              | The `lw_guest` cookie, `GET /api/auth/guest`, the guest merge on sign-in and on authorize     |
+| `liveworkspace/apps/accounts/src/guest-proof.ts`                                                                         | `readGuestProof` and the `lw_guest_proof` cookie: a renewal's guest token as proof            |
+| `packages/auth-client/src/guest-renewal.ts`                                                                              | The app's side of a renewal: the `lw_guest_renewal` cookie and the page posting the token     |
+| `liveworkspace/apps/accounts/src/workspace-token.ts`                                                                     | `GET /api/auth/workspace-token`: liveworkspace.app's own token                                |
+| `liveworkspace/apps/accounts/src/end-session.ts`                                                                         | `POST` and `GET /api/auth/end-session`; every app's tokens on a session, at any sign-out      |
+| `liveworkspace/apps/accounts/src/bearer.ts`                                                                              | `bearerPerson`: an app API's access or guest token, checked against this Worker's keys        |
+| `liveworkspace/apps/accounts/src/own-sessions.ts`                                                                        | The bearer's Where You're Signed In: list, end one, end the others                            |
+| `liveworkspace/apps/accounts/src/link-social.ts`                                                                         | The bearer's Sign-in Methods, and the hops to Google and GitHub (`/api/auth/link-<provider>`) |
+| `liveworkspace/apps/accounts/src/legacy-guests.ts`                                                                       | `POST /api/account/internal/legacy-guests/claim`                                              |
+| `liveworkspace/apps/accounts/src/legacy-guest-rekey.ts`                                                                  | `POST /api/auth/internal/legacy-guests/rekey`                                                 |
+| `liveworkspace/apps/accounts/src/guest-sweep.ts`                                                                         | `noteGuestSeen`, `sweepIdleGuests`                                                            |
+| `liveworkspace/apps/accounts/src/expired-sweep.ts`                                                                       | `sweepExpired`, `EXPIRED_KEEP_MS`                                                             |
+| `liveworkspace/apps/accounts/src/account-api/signed-in.ts`, `liveworkspace/apps/accounts/src/account-api/bearer-door.ts` | `GET /api/account/people` on each door                                                        |
+| `liveworkspace/apps/accounts/src/profiles.ts`                                                                            | `withSessionColour` on `GET /api/auth/get-session`                                            |
+| `packages/auth-client/src/silent.ts`, `oauth.ts`                                                                         | Each app's side: the guest hand-off and `prompt=none`                                         |
 
 ## Domain and naming
 
@@ -183,26 +183,28 @@ sign-in methods. Anything else `401 signed_out` or `404 not_found`. `bearerSessi
 - `POST /api/account/sessions/revoke-others`: no `sid` is `409 no_current_session`; otherwise every session id of the
   account but `sid`, through `endSessionTokens` (40 a statement, one batch); `{ ended: <count> }`.
 
-### Sign-in methods over the bearer (`link-google.ts`)
+### Sign-in methods over the bearer (`link-social.ts`)
 
-- `GET /api/account/sign-in-methods`: one `SELECT 1 FROM account WHERE userId = ? AND providerId = 'google'`
-  (`account_userId_idx`); `{ google: 'connected' | 'available' | 'off' }`, `available` when `GOOGLE_CLIENT_ID` and
-  `GOOGLE_CLIENT_SECRET` are set.
-- `POST /api/account/sign-in-methods/google { callbackURL }`, in order: `409 google_off`, `409 already_connected`,
+- `GET /api/account/sign-in-methods`: one `SELECT DISTINCT providerId FROM account WHERE userId = ? AND providerId IN
+('google', 'github')` (`account_userId_idx`); `{ google, github }`, each `'connected' | 'available' | 'off'`,
+  `available` when that provider's client id and secret are both set (`providerOn`).
+- `POST /api/account/sign-in-methods/<google|github> { callbackURL }` (`LINK_PROVIDERS`; any other provider is
+  `404`), in order: `409 google_off` or `409 github_off`, `409 already_connected`,
   `400 invalid_callback` (`linkCallback`: absolute `http(s)`, no credentials, at most `REDIRECT_MAX_LENGTH`, origin in
   `allAppOrigins(ENVIRONMENT)` or `BASE_URL`'s origin and its www twin), `409 session_ended` (no `sid`, or its row
-  gone, expired or another account's). Answers `{ url: "${BASE_URL}/api/auth/link-google?ticket=<ticket>" }`.
+  gone, expired or another account's). Answers `{ url: "${BASE_URL}/api/auth/link-<provider>?ticket=<ticket>" }`.
 - The ticket is `<payload>.<sig>`: payload base64url JSON `{ u: userId, s: sessionId, c: callbackURL, e: exp seconds }`,
-  `sig` Better Auth's `makeSignature` (HMAC-SHA-256, base64) of `link-google:<payload>` under `BETTER_AUTH_SECRET`,
+  `sig` Better Auth's `makeSignature` (HMAC-SHA-256, base64) of `link-<provider>:<payload>` under `BETTER_AUTH_SECRET`,
   compared in constant time; `e` is `LINK_TICKET_TTL_SECONDS` (300) from minting.
-- `GET /api/auth/link-google?ticket=`: a bad or expired ticket, or a return address no longer allowed, is
+- `GET /api/auth/link-google?ticket=` and `/link-github?ticket=` (`linkHop`): a bad or expired ticket, or one signed for
+  the other provider, or a return address no longer allowed, is
   `400 { error: 'invalid_ticket' }` and goes nowhere. A session that is gone, expired or another account's is `302`
   to the return address with `?error=session_ended`. Otherwise the session's token is read by id and user and signed
-  as Better Auth's session cookie in the request headers alone, and `auth.api.linkSocialAccount({ provider: 'google',
+  as Better Auth's session cookie in the request headers alone, and `auth.api.linkSocialAccount({ provider,
 callbackURL, errorCallbackURL: callbackURL, disableRedirect: true })` runs with `returnHeaders`; a throw is `302` to
-  the return address with `?error=link_failed`. The answer is `302` to Google's URL, `no-store`, `no-referrer`,
+  the return address with `?error=link_failed`. The answer is `302` to the provider's URL, `no-store`, `no-referrer`,
   carrying only the `state` and `oauth_state` Set-Cookies Better Auth made (any other, a refreshed session cookie
-  above all, is dropped). Google comes back to `${BASE_URL}/api/auth/callback/google`, Better Auth's own callback
+  above all, is dropped). The provider comes back to `${BASE_URL}/api/auth/callback/<provider>`, Better Auth's own callback
   (`getAuth`, never the app-address instance, since the request isn't proxied).
 
 ### People's names (`GET /api/account/people?ids=a,b`)
@@ -330,7 +332,7 @@ well above the sweep's 500.
 | `liveworkspace/apps/accounts/src/guest-sweep.test.ts` (6)                                            | noting a guest seen; sweeping guests who can never come back, and queueing their items' purge                                                 |
 | `liveworkspace/apps/accounts/src/expired-sweep.test.ts` (6)                                          | each kind deleted past its keep, and never a live, recent or unreadable one, or a session a live app token names; a backlog a chunk at a time |
 | `liveworkspace/apps/accounts/src/account-api.test.ts` (43)                                           | the people door and bearers among the rest, sessions, tokens                                                                                  |
-| `liveworkspace/apps/accounts/src/link-google.test.ts` (10)                                           | connecting Google from an app: the hop, the state cookie alone, Better Auth's callback, tickets, return addresses                             |
+| `liveworkspace/apps/accounts/src/link-social.test.ts` (10)                                           | connecting Google from an app: the hop, the state cookie alone, Better Auth's callback, tickets, return addresses                             |
 
 ## Constants and configuration
 
@@ -342,7 +344,7 @@ well above the sweep's 500.
 `guest-renewal.ts`);
 `WORKSPACE_TOKEN_TTL_SECONDS` 900 (`workspace-token.ts`); `END_SESSION_PATH` `/end-session`, `TICKET_TTL_SECONDS` 300,
 `REDIRECT_MAX_LENGTH` 2,000, `SESSIONS_PER_STATEMENT` 40 (`end-session.ts`); `KEYS_TTL_MS` 5 min (`bearer.ts`);
-`LINK_GOOGLE_PATH` `/link-google`, `LINK_TICKET_TTL_SECONDS` 300 (`link-google.ts`); `LEGACY_CLAIM_HOLD_MS`
+`LINK_PATHS` `/link-google` and `/link-github`, `LINK_TICKET_TTL_SECONDS` 300 (`link-social.ts`); `LEGACY_CLAIM_HOLD_MS`
 60 s (`legacy-guests.ts`); `REKEY_BATCH_MAX` 50, `REKEY_BATCH_DEFAULT` 25 (`legacy-guest-rekey.ts`); `GUEST_IDLE_MS` 400 d, `GUEST_SWEEP_LIMIT` 500 (`guest-sweep.ts`); `MAX_PROFILE_IDS` 100.
 Rate limiters: `GUEST_LIMITER` `1003` (`2003`), 60 per 60 s; `TEAM_LINK_LIMITER` `1004` (`2004`), 20 per 60 s;
 `LEGACY_GUEST_LIMITER` `1105` (`2105`), 10 per 60 s.
