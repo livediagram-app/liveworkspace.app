@@ -48,6 +48,7 @@ const TABS: Record<DetailKey, { label: string; icon: ReactNode }> = {
 /** Whether the app has anything for a tab: a tab it has nothing for is left out, never shown empty. */
 export function hasDetailTab(app: TelemetryAppConfig, key: DetailKey): boolean {
   if (key === 'facilitation' || key === 'teamwork') return app.teamwork.key === key;
+  if (key === 'palette') return Object.keys(app.palette.tabs).length > 0;
   if (key === 'modes') return app.modes !== undefined;
   if (key === 'explorer') return app.explorer !== undefined;
   return true;

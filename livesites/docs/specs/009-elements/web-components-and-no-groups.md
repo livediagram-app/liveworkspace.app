@@ -46,36 +46,6 @@ shadow, comments, links, copy / paste, undo.
 label editor (rich text, alignment, size, bold) exactly like any shape. The masthead lines
 (`pageTitle` / `pageSubtitle`) are single-line plain strings with one bound and one setter, shared by every element that carries them.
 
-**Every other piece of text edits in place** once the element is selected: click a stat's value,
-a step's caption or a nav link and type. Enter commits, Escape restores. Before the element is
-selected the text is inert, so a press anywhere on it still selects and drags it (the first click
-selects, the second edits, the same rule the timeline rail uses). Once it is selected, a press that **moves** is still the element's: holding a line and dragging moves the
-element as a press anywhere else on it would, and only a press that lets go where it started (a click) puts the
-caret in the line, where it was pressed. **The face never changes colour for it**: pressing, holding, dragging and
-editing all leave the element's fills and ink as they are at rest, in every finish; the line being edited shows a
-thin outline round it (scaled with the canvas, like the selection) and nothing else.
-
-**Rows are added and removed from the context menu** (a Stats / Steps / Links section in the
-Tools flyout, beside the checklist editor), and from a **+** on the canvas at the end
-of the row while a stat row or process is selected.
-
-## Resizing
-
-The point of making them single elements is that they can lay themselves out. Each layout is a
-pure function in `@livesites/design` (`web-components.ts`) that both the canvas view and the
-headless SVG renderer call, so an export matches the editor.
-
-- **Banner / callout**: the text region is the box minus its padding. Title and body re-wrap to
-  the width; nothing scales with the box except the room the text has.
-- **Stat row**: the cards share the width equally with a fixed gap. The value's font size follows
-  the card height (clamped), so a taller row gets bigger numbers rather than more empty card.
-- **Process**: the steps spread evenly across the width, connectors run between neighbouring
-  circles, and the circle diameter follows the smaller of the height and the step spacing, so
-  adding a step on a narrow element shrinks the circles instead of overlapping them.
-- **Header**: the logo and brand sit left, the links right-aligned; widening the bar opens the
-  gap between them, and links that no longer fit are dropped from the right rather than
-  overlapping the brand.
-
 ## Colours
 
 - **Banner and Header** paint their bar in `fillColor`, falling back to the stroke (the theme

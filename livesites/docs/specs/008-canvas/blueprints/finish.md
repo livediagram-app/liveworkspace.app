@@ -201,98 +201,6 @@ heads, sketchedHeads, headFill, inkOpacity }`; Sketch: `lineOver` empty, `headFi
   until past its right edge; a later element's centre inside its box makes it a backdrop. O(n log n + hits). A
   backdrop draws `solid`, never `hatch`.
 
-### Canvas (`apps/live`)
-
-- `packages/workbench/src/components/canvas/CanvasFinishContext.tsx`: `CanvasFinishProvider` (the active tab's finish, re-provided by each
-  `Canvas` for its own tab), `useTabFinish()` and `useElementFinish(own): Finish`, a context like
-  `CanvasSurfaceContext` so memoised element views re-render on a tab finish change.
-- `describeVariant(..., surface, finish)`: Professional drops `shadow-sm` and the sticky peel and uses the
-  Professional corner / stroke fallbacks; Sketch makes the wrapper's background transparent and its border none for
-  CSS shapes and stickies and drops the peel. Marker does the same through `finishDrawsBodyByHand`, except a sticky,
-  which keeps its paper and peel.
-- `packages/workbench/src/lib/sketch-backdrop-store.ts`: `usePublishSketchBackdrops(tabId, drawnElements, tabFinish)` (called by
-  `CanvasElementsLayer`) publishes `sketchBackdropIds` per tab; `useIsSketchBackdrop(id)` is a per-id
-  `useSyncExternalStore` read, so only views whose flag flips re-render.
-- `../packages/workbench/src/components/canvas/SketchOverlay.tsx`: `useSketchPaint(element, finish, fill, backdrop)` memoised on the fields it
-  reads (never position) and `SketchOverlay`, an absolutely positioned `<svg viewBox="0 0 w h">` drawing solid, hatch,
-  strokes then details. `BoxedElementView` mounts it for every sketched boxed element (shapes, stickies, tables);
-  `ShapeContentRouter` skips its silhouette overlay when `isHandDrawn(finish)`. `useSketchPaint` reads
-  `handDrawnElementPaint`; for a `pen: 'marker'` drawing `SketchOverlay` draws (`data-finish="marker"`) the solid fill,
-  each streak layer (stroke colour, `MARKER_STREAK_OPACITY`, `nibPx` wide), each ink layer (stroke colour,
-  `MARKER_INK_OPACITY`, `strokePx`, the dash) and the details (`MARKER_DETAIL_PX`, the ink opacity), each its own
-  `<path>` so crossings pool.
-- `../packages/workbench/src/components/canvas/arrow-finish.ts`: `useArrowFinish(arrow, pathD)` returns the base width
-  (`finishArrowWidthPx`) and the memoised `handDrawnArrow` (`flowing` while a flow runs). Under Marker `ArrowView`
-  sets `strokeOpacity` to the ink opacity on the line, draws `lineOver` as a second path (same stroke, dash and
-  mask), and fills a `headFill` head in the head colour at the ink opacity. `ArrowView` draws the
-  sketched line in place of `pathD`, sketched heads in place of markers (in `arrowheadColor` when set); the
-  selection halo and the hit band keep `pathD`.
-- Lettering: `CanvasElementsLayer`, `text-hug-measure` and `useTextStyleSetters` resolve fonts with `elementFontId`.
-- New arrows: `applyCollisionAvoidance(els, arrowId, tabFinish)` gives an untouched arrow
-  `arrowStyle: finishNewArrowStyle(finish)` under Professional and skips the curve when `finishCurvesNewArrows` is
-  false.
-- Palette: `packages/workbench/src/components/palette/palette-tile-finish.ts` `paletteFinishClass(finish, action?)` (Sketch for every tile;
-  Professional and Marker for every tile but `tech-icon` and `sticker`); `IconButton` adds the class to the glyph wrapper from
-  `useTabFinish()` when given the tile's `finishAction`, and `StickerPickerTab` wraps each sticker's art in it. `app/globals.css`: `.palette-finish-professional` (mitre joins, 1 px
-  strokes, `rx: 0`) and `.palette-finish-sketch` (`filter: url(#lvd-sketch-tile)`) and `.palette-finish-marker` (round caps and joins, 2.75 px strokes at 0.88 (the default glyph line is close to 2.25, so 2.25 barely showed)
-  opacity).
-  `../packages/workbench/src/components/canvas/SketchFilterDefs.tsx` renders that filter once in `EditorView`: two `feTurbulence` +
-  `feDisplacementMap` passes (seeds 7 and 23, base frequency 0.12 and 0.1, scale 3), merged.
-
-- Faces (spec "Every other face is drawn by hand too"): `finishSplitsFace(el)` (`finish.ts`) names the elements
-  whose face is split: every shape kind outside `SKETCHED_BY_BODY` (the plain boxes whose sketched body is their
-  whole drawing, icons and stickers), a plain box with an inline icon, tables, link cards,
-  video and annotations. `BoxedElementView` wraps everything it draws over the body (accent edge to
-  `ElementFaceRouter`) in `../packages/workbench/src/components/canvas/SketchFace.tsx` when the resolved finish is Sketch (never Marker) and the predicate
-  holds. `SketchFace` renders an empty `[data-sketch-ink]` div (`aria-hidden`, `inert`) then a
-  `[data-sketch-words]` div holding the face, both `absolute inset-0`, no z-index. From a layout effect it fills the
-  ink div with `sketchInkCopy(live)` (a `cloneNode` with `img, video, iframe, canvas, [data-sketch-skip]` removed and
-  every `id` stripped), and re-takes it from a `MutationObserver` on the live div, `SKETCH_INK_SETTLE_MS` after the
-  last change, never later than `SKETCH_INK_MAX_WAIT_MS` after the first. Each copy goes through
-  `face-take-batch.ts` in the `copy` stage (after the faces' own pass), and `watch.taken()` drops the changes it already
-  holds. `packages/workbench/src/styles/sketch-face.css` hides the live
-  layer's backgrounds, borders, shadows (not on `:focus-visible`) and SVG shapes (`opacity: 0`), and gives the ink
-  layer `filter: url(#lvd-sketch-face)`, `pointer-events: none`, transparent text fill and hidden SVG text.
-- `SketchFilterDefs` also renders `SKETCH_FACE_FILTER` (`svg-render-sketch.ts`): one `feTurbulence` (octaves 1,
-  seed 7, base frequency 0.12) and one `feDisplacementMap` (scale 3) over a 5% margin.
-- WebKit (spec "In WebKit"): `../packages/workbench/src/lib/live-filter-cost.ts` `liveFiltersRedrawOnRepaint()` is true when `window` has
-  `GestureEvent` (WebKit's own; `navigator.vendor` is not used, since jsdom answers Apple too). When it holds,
-  `BoxedElementView` passes `active={false}` to `SketchFace` (the face draws whole), and `ShapeContentRouter` wraps
-  icon and sticker art in `../packages/workbench/src/components/canvas/SketchArtPicture.tsx` instead of the `filter: url(#lvd-sketch-tile)`
-  div. `SketchArtPicture` renders an empty `[data-sketch-art-picture]` div (`aria-hidden`, `inert`, no pointer
-  events) then a hider div holding the live art, all `absolute inset-0` in a `relative h-full w-full` box (the box
-  the filtered div was). In a layout effect `sketchArtPictureCopy(live)` clones the art and swaps each top-level
-  `<svg>` for a `<span>` carrying the drawing's class and style (`display: block`, `position: relative`) that holds an
-  `<img>` (`alt=""`, a `data:image/svg+xml` URL of `sketchArtPictureMarkup(svg)`). The markup is the drawing at
-  its `clientWidth` x `clientHeight` (fill and stroke resolved from computed style wherever a class, `var(...)` or
-  `currentColor` set them; `color` from the drawing; ids and classes stripped) inside
-  `<g filter="url(#lvd-sketch-art)">` and `svgSketchArtFilter()` (`svg-render-sketch.ts`, the export's filter, so
-  the picture wobbles as the export does; its units are the picture's, so the scale changes only sharpness), in a
-  viewBox past the drawing by `SKETCH_ART_PICTURE_MARGIN` on each side. The image is laid out `scale` times the
-  margin-padded box (`left`/`top` at minus the margin, `width`/`height` at `(1 + 2 x margin) x scale x 100%`) and
-  shrunk by `transform: scale(1 / scale)` from its top left, because a filter in a picture runs at one pixel per
-  laid-out pixel. `scale = sketchArtRasterScale(longest side, devicePixelRatio x canvas zoom)`: the ceiling of the
-  screen pixels per CSS pixel, at most `SKETCH_ART_PICTURE_MAX_SCALE` and what keeps the padded side within
-  `SKETCH_ART_PICTURE_MAX_PX`, at least 1. The copy is re-taken through `watchUntilSettled(live, take, { resize: true })`
-  and replaces the pictures only when its markup changed; the hider is `visibility: hidden` while pictures show.
-  Art with a running animation (`getAnimations({ subtree: true })`) or a drawing with no size yet gets no copy: the
-  live art shows, unwobbled.
-- `../packages/workbench/src/components/canvas/settle-watch.ts`: `watchUntilSettled(live, take, { resize })`, the settle wait `SketchFace` and
-  `SketchArtPicture` share (a `MutationObserver` on the subtree, and a `ResizeObserver` after its first report when
-  `resize` is set), with `SKETCH_INK_SETTLE_MS` and `SKETCH_INK_MAX_WAIT_MS`. It returns the cleanup with
-  `taken()`, which drops the changes waiting to be reported (`takeRecords`) and the pending wait, for a take that has
-  just read the face.
-- `../packages/workbench/src/components/canvas/face-take-batch.ts`: `scheduleFaceTake(root, { prepare, read }, when,
-stage)` queues one take per root and stage (`face`, then `copy`); `flushFaceTakes` runs every queued take's
-  `prepare`, then every `read` (which only reads, returning its writes), then every write, then what each write
-  returns, so a batch forces one layout however many faces it holds. `when` is `now` (a microtask: a mounting face,
-  before its first paint) or `frame` (the next animation frame: a settled face, late lettering). A take that throws
-  stops no other; the first error is rethrown after the batch.
-- `../packages/workbench/src/components/canvas/InlineTextLine.tsx` sets `outlineWidth: 1 / zoom` only while editing,
-  so a zoom writes nothing into a face.
-- Lettering of faces: the `BoxedElementView` wrapper sets `fontFamily` to the element's resolved stack when there is
-  one, so words a face writes itself inherit it.
-
 ### Exports (`packages/design/src/svg-render*.ts`)
 
 `svgArrow` resolves its ends and drawn arrow through `finishArrowEnds(arrow, elements, finish)`, so a Professional
@@ -303,7 +211,7 @@ the same strokes, hatching and heads from `sketch.ts`, and the Professional fall
 `data-finish="marker"` group). `svgArrow` takes its width from `finishArrowWidthPx` and its line from
 `handDrawnArrow` (a still: `flowing` false); a marker line writes `stroke-opacity`, its `lineOver` as a second path,
 and a `headFill` head with `fill` and `fill-opacity`. Every caller that loops `svgBoxed` (`renderElementsToSvg`,
-`export-tab.ts` PNG and SVG, `Minimap`) computes `sketchBackdropIds`
+`export-tab.ts` PNG and SVG) computes `sketchBackdropIds`
 once and passes `sketchBackdrop` per element; `boxedNeedsSvgRaster` sends every non-Flexible element down the SVG
 raster path so PNG matches SVG.
 
@@ -323,7 +231,7 @@ is. `svgChecklistShape`, `svgLegendShape` and the empty tab window letter in the
   is only its label, or Professional on an element whose own corner wins), `finishFaceShadows(finish)` (Flexible and
   Sketch), `finishFaceCornerPx(px, finish)`, `FACTORY_CORNERS` (each kind's created corner) and
   `finishOwnCorner(el, finish)` (a factory corner reads as unset under Professional), read by every body-corner site
-  (`BoxedElementView`, `element-variant`, `svg-render-border`, `sketch-element`).
+  (`svg-render-border`, `sketch-element`).
 - `face-finish.ts`: `isPillRect` (`FACE_PILL_SLACK_PX`), `faceAttrs`.
 - `marker-face.ts`: `markerFacePart(shape, paint, face, seed, index)` describes a part (`rect`, `ellipse`, `path`,
   `polygon`, `polyline`) and returns its marker `<g data-marker-part>` or null; `facePartRole` names it `frame`,
@@ -340,58 +248,24 @@ is. `svgChecklistShape`, `svgLegendShape` and the empty tab window letter in the
   foreignObjects and the hand-drawn body (`data-finish="marker"` or `data-finish="sketch"`, `holdFaceBlocks` in
   `@liveworkspace/model-core/svg-markup-blocks`) held, so the pencil pass never shades a sketched body again; each part kept with its line removed, its marker after it, in its own
   transform), called by `svgBoxed` by `faceFinishOf`.
-- Canvas: the wrapper carries `data-face-finish` and `FaceFinishProvider` (`useFaceFinish`, `useFaceShadow` for
-  inline shadows); `app/face-finish.css` squares (`border-radius`, SVG `rect` `rx`/`ry` but `[data-finish-pill]`),
-  flattens (`--tw-shadow`, hover `--tw-translate-y`) and thins (`border-2`, `stroke-width="2"`) under Professional and
-  hides each redrawn part's own line under Marker (`[data-marker-drawn]`, `[data-marker-rules]`).
-  `useFaceFinishPass(rootRef, finish, id)` takes through `face-take-batch.ts` (`markerFaceTake`: `prepare` sets
-  `data-marker-taking` on the face (face-finish.css: `transition: none !important` on it and everything under it)
-  and clears the last take, `read` reads every part, its write draws them and returns what it marked, and what the
-  write returns reads each mark's computed style once (one style pass, so the marks land with transitions still held)
-  and removes `data-marker-taking`, also on a throw; `drawMarkerFace` runs one alone), `now` on mount and
-  `frame` after, watching from its first take, and re-takes on settle (`watchUntilSettled` with `ignore` for its own
-  changes and for anything in or of `[data-face-hover]`, the hover chrome `SKIP` never reads into, `resize`, and once fonts load): Professional marks SVG pills `data-finish-pill`; Marker draws each
-  positioned bordered HTML box (and the face's own box) as an `<svg data-marker-ink>` inside it, each SVG part as a
-  `<g data-marker-ink>` after it, and a `[data-marker-grid]` (a table)'s cell borders joined into whole rules.
 - `drawn-outline-finish.ts`: `isPolygonOutline`, `polygonStrokePx`, `handDrawnPolygonPaint`, `handDrawnPathPaint`
   (line and shading only; a combined path is never shaded), `imageCornerPx`, `handDrawnImagePaint` (an edge round
   the picture), reached through `handDrawnElementPaint`. Marker's sticky is a colouring drawing over its paper.
 
 - Sketch's face shading: `sketchFacePart` (marker-face.ts) hatches a face's shapes (`SKETCH_FACE_HATCH_OPACITY` 0.4,
-  `SKETCH_FACE_HATCH_PX` 1.5 at most, scaled by the fill's chroma) through the same pass (`pen` `'pencil'`), and
-  `svgMarkerFace(..., 'pencil')` before `svgSketchFace` in the export. Sketch hides a live face's fills, so the pass
-  sets `data-sketch-measure` (sketch-face.css stands down) while it reads them.
+  `SKETCH_FACE_HATCH_PX` 1.5 at most, scaled by the fill's chroma), and `svgMarkerFace(..., 'pencil')` runs before
+  `svgSketchFace` in the export.
 - Marks a face may set: `data-marker-shape` (a part drawn as a shape whatever its size or roundness: a progress bar's
   track and fill, a mood bar), `data-marker-fill` (its colour when painted with a gradient), `data-marker-grid` (a
   table: cell borders joined into whole rules, `data-marker-rules` hiding the pieces). An inset hairline ring
   (`box-shadow: c 0 0 0 Npx inset`) counts as a frame's line (`data-marker-drawn="ring"` drops it).
-- The face's own box (`MARKER_FACE_BODY_SLACK_PX`) is coloured in once, its ink at `z-index: -1` in a box the pass
-  isolates (`data-marker-isolated`), or outlined once as a frame, and neither when the element's body is already drawn by hand (`FaceBox.bodyDrawn`,
-  a `svg[data-finish]` body) or the surface is a page (`useFaceFinishPass(..., { page: true })`). The canvas pass reads `bodyDrawn` as the export does (`readParts` in `useFaceFinishPass.ts`), so a Marker table's outer frame is its body's alone (`markerElementPaint`, `MARKER_TABLE_FRAME_PX`, inked `handDrawnInk`), never a second `markerFrameInk` frame over it; the grid's own outer border is hidden under the body (face-finish.css, `[data-face-finish='marker'] > svg[data-finish='marker'] ~ [data-marker-grid]`) and the export drops `svgTableShape`'s outer rect (`data-marker-body-frame`) under it.
+- The face's own box (`MARKER_FACE_BODY_SLACK_PX`) is coloured in once, or outlined once as a frame, and neither when
+  the element's body is already drawn by hand, so a Marker table's outer frame is its body's alone (`markerElementPaint`,
+  `MARKER_TABLE_FRAME_PX`, inked `handDrawnInk`): the export drops `svgTableShape`'s outer rect
+  (`data-marker-body-frame`) under it.
 - Stickers: `sticker-markup.ts` marks the shadow `data-sticker-shadow` and the emoji art `data-finish-keep`;
-  `faceFinishOf` returns Professional and Marker for a sticker (Sketch wobbles it whole); face-finish.css and
+  `faceFinishOf` returns Professional and Marker for a sticker (Sketch wobbles it whole);
   `svgProfessionalFace` / `svgMarkerFace` drop the shadow.
-
-### Menus and dialog
-
-- `../packages/workbench/src/components/palette/FinishSection.tsx`: a `MenuAccordionSection` titled **Finish** holding `OptionRows`
-  (`kind="single"`, label "Drawn As") with rows `follow-tab`, `flexible`, `professional`, `sketch`, `marker`: a glyph, the
-  `FINISH_LABELS` name and the `FINISH_DETAILS` line. Hover previews through `OptionRows`' `onPreview` /
-  `onPreviewEnd` (mouse only); click commits. Mounted by `ElementColourBorderSections` (the Appearance flyout, arrows
-  included) when `supportsFinish(target)`, and by `MultiStyleSections` for the first finish-taking member;
-  `resolveOwnFinish(el)` picks the checked row.
-- `../packages/workbench/src/components/primitives/OptionRows.tsx`: optional `onPreview(id)` / `onPreviewEnd()`.
-- `lib/style-presets.ts`: `applyFinishToEl(el, finish | null)` (null deletes the key; other types unchanged).
-- `useStylePreview`: `previewFinish`, `commitFinish` (`'Finish'` telemetry type), plumbed through `useEditorState`,
-  `EditorContextMenuHost` and `EditorContextMenu.types.ts` as `onPreviewFinish` / `onCommitFinish`.
-- `CanvasThemeDialog`: `CanvasThemeTab` gains `'finish'`; the shared `FinishPanel` (`packages/workbench/src/components/dialogs/tab-style/FinishPanel.tsx`: four tiles, two columns, four from `sm`) with help link `choosingAFinish` (`canvas/finish`); `useTabCanvas.setTabFinish` commits
-  `withTabFinish` (`lib/tab-style-transforms.ts`): the tab's finish, every element's own cleared, one `commit`.
-- Preview: `lib/finish-preview.ts` `finishPreviewSvg(finish, { background, theme, font })` renders
-  `FINISH_PREVIEW_ELEMENTS` (fixed ids `finish-preview-*`: a 180 x 70 square "Plan the work", a 130 x 100 diamond
-  "Ready?", a pinned arrow e → w, a 110 x 100 sticky "Ship it") through `renderElementsToSvg` (padding 16).
-  `FinishPanel`'s `FinishPreview` memoises it on finish, background, theme and font and inlines it
-  (`role="img"`, `aria-label` naming the finish). The background is the tab's own, else the surface default
-  (`DARK_CANVAS_BACKGROUND_COLOR` / `DEFAULT_BACKGROUND_COLOR`), passed as `canvasBackground` from `EditorModals`.
 
 ### Agents
 
@@ -403,18 +277,17 @@ sticky and table.
 
 - State lives only in `Tab.finish` and element `finish`; no session state. Unset keys are deleted, never stored as
   `'flexible'` by Follow Tab, but Flexible is stored when picked (it then overrides a Sketch tab).
-- Preview: hover sets a preview finish on the selection through the existing preview path; leave restores.
 
 ## Data and persistence
 
 - Both fields are optional, cosmetic and unvalidated beyond `isFinish` at read time (`resolveFinish` treats an
   unknown value as absent), like `theme` and `font`. No migration: absence is Flexible.
 - `tab-meta` already carries any tab key; element ops carry any listed element field (`ELEMENT_FIELD_NAMES`).
-- Duplicate, copy / paste, import and the format painter carry `finish` (format painter: the Effects group).
+- Duplicating an element carries `finish`.
 
 ## Errors and edge cases
 
-- Zero or negative size: no outline is drawn (overlay returns null), same as `BoxBorderOverlay`.
+- Zero or negative size: no outline is drawn .
 - Stroke width none (`'none'`): Sketch draws the fill and its shading only; Marker its fill and colouring only.
 - A shape thinner than the colouring nib (after the slant): no row fits inside, so it draws its solid fill uncoloured
   rather than spill a row past its outline.
@@ -426,15 +299,7 @@ sticky and table.
 - Degenerate arrow (length < 0.5): drawn unsketched.
 - Unknown path commands in `outlineOfPath`: the rest of the path is ignored and the outline so far is used.
 - A face with no ink (words only): the export draws no filtered group; a face with no words or photos draws no words
-  copy. A face whose ink copy is taken before it mounts its content gets it on the next settle.
-- Duplicate definitions: the ink copy carries no ids, so the live face's `url(#...)` references resolve to its own;
-  the export's two copies repeat identical gradient definitions, which resolve to the first.
-- A face that animates in CSS: the copy carries the same classes, so its ink animates too (restarted at each copy).
-- Hover and press tints on a face's controls are not drawn (the ink is a still copy); focus rings are.
-- WebKit: a face is drawn whole, unwobbled. Icon or sticker art that animates, or whose drawing has no size yet, shows
-  live and unwobbled until a settle finds it still and sized. A zoom changes no attribute in the art, so a picture
-  keeps the raster scale it was taken at until its art next changes or resizes; zoomed past that, it softens.
-- A browser without `ResizeObserver`: a resized icon's picture follows its next change instead.
+  copy.
 
 ## Security and trust
 
@@ -455,48 +320,6 @@ Cosmetic fields only; no user content reaches the geometry beyond numbers. Parti
   there is no filter or group-opacity cost.
 - Backdrops: `sketchBackdropIds` on 2,000 overlapping sketched shapes measured 0.70 ms (budget 25 ms in
   `sketch-backdrop.test.ts`); it returns at once when nothing on the tab is sketched.
-- Views memoise geometry on size / kind / stroke, never position, so a drag recomputes nothing for moved shapes; the
-  backdrop store re-renders only the views whose flag flips.
-- Palette tiles: one shared filter definition, applied by class; no per-tile geometry.
-- Faces (measured on a static build, headless Chromium, 1600 x 1000, a Sketch tab of 200 charts, Sankeys, pyramids
-  and hubs plus one 2400 x 1600 Sankey, zooming and panning): copying all 201 faces' ink 6-14 ms once; the two-pass
-  art filter on faces gave zoom tasks of 51-89 ms (budget: none over 50 ms, canvas-performance.md), the one-pass face
-  filter none (Flexible: none); frames p95 33 ms against 16.7 ms on Flexible, raster work off the main thread. A
-  pan costs nothing. A zoom restyles 80 of those faces every frame (14,800 mutations); the settle wait copies each
-  once after the gesture rather than once a frame. Re-measure on a GPU-backed browser before raising the filter's
-  cost.
-- WebKit (measured on a static build, Playwright WebKit at 390 x 844 and device scale 3, the Cloud Architecture
-  template, three Hand-tool pans): before, a Sketch pan's frames were p50 220-260 ms, p90 310-404 ms (Flexible: 14 /
-  15-20 ms), the GPU process 4.3-6.1 s of CPU against 0.2 s. Turning the filters off took it to Flexible's; flat
-  noise (no `feTurbulence`) still left 113-160 ms p90, and promoting the filtered parts or the world to their own
-  layers made it worse (hitches to 940 ms). With pictures and whole faces: p50 14 ms, p90 19-20 ms, GPU 0.3-0.4 s,
-  matching Flexible in the same runs. Chromium at the same size showed no difference between the finishes, before or
-  after. Each picture is one decode per settle; at most `SKETCH_ART_PICTURE_MAX_PX` squared pixels.
-
-## Presentation and UX
-
-- Menu rows: a glyph (a link for Follow Tab, a rounded square for Flexible, a crisp square for Professional, a wobbly
-  square for Sketch, a bold square with crossing corners and a stroke of colouring for Marker), the name, and the line
-  "As the tab is", "Soft and rounded", "Square and fine", "Drawn by hand", "Bold felt-tip".
-- Looks: **Workshop** (Sand, soft grid) is drawn in Marker, its lettering Marker's own Shantell Sans.
-  The checked row is the element's own finish (Follow Tab when it has none).
-- Finish panel: tiles of glyph over name, then a "Preview" heading over the sample diagram; heading "Finish", line "How lines, corners and lettering are drawn on this
-  tab." (no apply button: a pick applies to the whole tab).
-
-## Accessibility
-
-The menu rows are `OptionRows`: menu item radios inside the menu (its own keys move between them), each with
-`aria-checked`. The dialog tiles are `SizeButton`s with `aria-pressed`; the panel is reached from the dialog's
-**Fine-tune** row named Finish, with a **Back** control to the home. Hover preview never fires for touch. No motion.
-
-A sketched face's ink copy is `aria-hidden` and `inert`, so assistive tech and the keyboard reach the live face only,
-once. The live face keeps its words at full contrast (the ink is behind them in the same colours it had) and keeps
-its focus rings (`:focus-visible` is exempt from the shadow reset).
-
-## Web Experience
-
-No new network requests except the Kalam or Shantell Sans stylesheet, loaded on demand by the existing font loader when a sketched
-element first needs it; no layout shift (overlays are absolutely positioned inside fixed-size boxes).
 
 ## Observability
 
@@ -505,33 +328,20 @@ per command letter.
 
 ## Testing
 
-| Rule                                                         | Test                                                                                                     |
-| ------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------- |
-| resolve order, unknown values, Professional fallbacks, font  | `packages/design/src/finish.test.ts`                                                                     |
-| determinism, seeds differ, outlines, hatching bounds/caps    | `../packages/element-model/src/sketch.test.ts`                                                           |
-| budgets                                                      | `packages/design/src/sketch.perf.test.ts`                                                                |
-| export draws sketch strokes / hatching / Professional radius | `packages/design/src/svg-render-finish.test.ts`                                                          |
-| variant drops shadow / peel / border per finish              | `apps/live/components/canvas/element-variant.test.ts`                                                    |
-| menu rows commit, preview, Follow Tab clears                 | `../packages/workbench/src/components/palette/FinishSection.test.tsx`                                    |
-| backdrops: what sits on a shape, order, finish, speed        | `../packages/element-model/src/sketch-backdrop.test.ts`                                                  |
-| Professional new arrows angled; avoidance per finish         | `../packages/workbench/src/hooks/canvas/arrow-avoidance-apply.test.ts`                                   |
-| which palette tiles take the finish                          | `packages/workbench/src/components/palette/palette-tile-finish.test.ts`                                  |
-| applyFinishToEl                                              | `apps/live/lib/style-presets.test.ts`                                                                    |
-| preview draws each finish, stable, in the tab's font         | `apps/live/lib/finish-preview.test.ts`                                                                   |
-| dialog tab sets, previews, Apply to All clears               | `apps/live/components/dialogs/CanvasThemeDialog.test.tsx`, `apps/live/hooks/canvas/useTabCanvas.test.ts` |
-| Participant cannot write `finish`                            | `packages/design/src/participant-content.leak.test.ts`                                                   |
-| which elements split their face                              | `packages/design/src/finish.test.ts`                                                                     |
-| Marker: finish rules, font, widths, icon weight, sticky      | `packages/design/src/finish.test.ts`                                                                     |
-| Marker: strokes, layers, gestures, pins, trim, heads, rows   | `../packages/element-model/src/marker.test.ts`                                                           |
-| Marker: budgets                                              | `packages/design/src/marker.perf.test.ts`                                                                |
-| one door to both pens; Marker in the export; backdrops       | `packages/design/src/hand-drawn.test.ts`                                                                 |
-| export split, body placement, tab window frame, defs, fonts  | `packages/design/src/svg-render-sketch.test.ts`                                                          |
-| ink copy, settle and longest wait, single render             | `../packages/workbench/src/components/canvas/SketchFace.test.tsx`                                        |
-| a board's takes: one read pass per batch, stages, cancel     | `../packages/workbench/src/components/canvas/face-take-batch.test.ts`                                    |
-| face split per finish, element font on the wrapper           | `apps/live/components/canvas/BoxedElementView.sketch-face.test.tsx`                                      |
-| WebKit: faces whole, icons as pictures, elsewhere unchanged  | `apps/live/components/canvas/BoxedElementView.sketch-face.test.tsx`                                      |
-| WebKit is told by `GestureEvent`                             | `../packages/workbench/src/lib/live-filter-cost.test.ts`                                                 |
-| pictures: markup, colours, ids, scale, margin, settle, reuse | `../packages/workbench/src/components/canvas/SketchArtPicture.test.tsx`                                  |
+| Rule                                                         | Test                                                    |
+| ------------------------------------------------------------ | ------------------------------------------------------- |
+| resolve order, unknown values, Professional fallbacks, font  | `packages/design/src/finish.test.ts`                    |
+| determinism, seeds differ, outlines, hatching bounds/caps    | `../packages/element-model/src/sketch.test.ts`          |
+| budgets                                                      | `packages/design/src/sketch.perf.test.ts`               |
+| export draws sketch strokes / hatching / Professional radius | `packages/design/src/svg-render-finish.test.ts`         |
+| backdrops: what sits on a shape, order, finish, speed        | `../packages/element-model/src/sketch-backdrop.test.ts` |
+| Participant cannot write `finish`                            | `packages/design/src/participant-content.leak.test.ts`  |
+| which elements split their face                              | `packages/design/src/finish.test.ts`                    |
+| Marker: finish rules, font, widths, icon weight, sticky      | `packages/design/src/finish.test.ts`                    |
+| Marker: strokes, layers, gestures, pins, trim, heads, rows   | `../packages/element-model/src/marker.test.ts`          |
+| Marker: budgets                                              | `packages/design/src/marker.perf.test.ts`               |
+| one door to both pens; Marker in the export; backdrops       | `packages/design/src/hand-drawn.test.ts`                |
+| export split, body placement, tab window frame, defs, fonts  | `packages/design/src/svg-render-sketch.test.ts`         |
 
 ## Constants and configuration
 
@@ -539,13 +349,11 @@ per command letter.
 | ------------------------------- | ---------------- | ---------------------------------------------------------------------- | ----------------------- |
 | `PROFESSIONAL_CORNER_PX`        | 0                | square, the clearest break from Flexible (user feedback)               | 0 to 4                  |
 | `PROFESSIONAL_FONT_ID`          | inter            | the catalogue's neutral sans                                           | any sans font id        |
-| `SKETCH_JITTER_PX`              | 1.5              | rough.js roughness 1 reads at ~1-2 px                                  | 0.5 to 3                |
 | `SKETCH_OVERSHOOT_PX`           | 2                | visible corner crossings without stray tails                           | 0 to 4                  |
 | `SKETCH_BOW_SHARE`              | 0.02             | a visible bow on long edges (tuned by eye)                             | 0 to 0.03               |
 | `SKETCH_BOW_MAX_PX`             | 5                | stops long edges from looking bent                                     | 1 to 8                  |
 | `SKETCH_CURVE_STEP_PX`          | 20               | smooth under the spline, half the string work of 14                    | 12 to 28                |
 | `SKETCH_CURVE_JITTER_PX`        | 2                | eased wander reads like a hand at 2 px (tuned by eye)                  | 1 to 3                  |
-| `SKETCH_HATCH_ANGLE_DEG`        | -41              | rough.js default hachure angle                                         | -60 to -30              |
 | `SKETCH_HATCH_MAX_LINES`        | 300              | caps cost on huge shapes                                               | 100 to 600              |
 | `SKETCH_HATCH_OPACITY`          | 0.15             | shading that reads without distracting (softened from 0.3 on feedback) | 0.1 to 0.45             |
 | `SKETCH_FONT_ID`                | caveat           | the catalogue's handwriting font                                       | any handwriting font id |
@@ -570,11 +378,6 @@ per command letter.
 | `MARKER_HEAD_SCALE_MAX_PX`      | 2.5              | a 3 px line's head would swamp it (15 px long, not 18, at medium)      | 2 to 3                  |
 | `SKETCH_FACE_FILTER.scale`      | 3                | matches the icons' wobble; past 4 small rules break up                 | 2 to 4                  |
 | `SKETCH_FACE_FILTER.numOctaves` | 1                | two passes broke the zoom budget on a 200-chart board (measured)       | 1                       |
-| `SKETCH_INK_SETTLE_MS`          | 120              | past a zoom frame or a keystroke, quicker than the eye follows         | 80 to 200               |
-| `SKETCH_INK_MAX_WAIT_MS`        | 1000             | a face that never settles still follows within a second                | 500 to 2000             |
-| `SKETCH_ART_PICTURE_MARGIN`     | 0.15             | the art filter's own region, so a wobbled edge is never clipped        | 0.1 to 0.2              |
-| `SKETCH_ART_PICTURE_MAX_SCALE`  | 4                | covers a 3x phone screen at 100% zoom with room to zoom in             | 2 to 4                  |
-| `SKETCH_ART_PICTURE_MAX_PX`     | 1024             | a big sticker's picture stays about 4 MB of pixels                     | 512 to 2048             |
 
 ## Assets and external resources
 

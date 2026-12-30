@@ -1,6 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { resetWorkbenchForTests, workbench } from '@liveworkspace/workbench/bindings';
-import { PANEL_LAYOUT_CHANGED_EVENT } from './panel-layout';
 import { bindWorkbench } from './workbench-bindings';
 import {
   APP_RECOVERY_FLAG,
@@ -10,6 +9,7 @@ import {
   EMPTY_CARD_DISMISSED_KEY,
   FORMAT_CONFIG_KEY,
   OPEN_SETTINGS_EVENT,
+  PANEL_LAYOUT_CHANGED_EVENT,
   PANEL_PRESENCE_EVENT,
   RELOAD_GUARD_KEY,
   SPOTLIGHT_CONFIG_KEY,

@@ -2,15 +2,12 @@
 
 Derived from [Tag colours](../tag-colours.md). Defaults in [DEFAULTS.md](DEFAULTS.md) as `Dn`.
 
-| File                                                                | Role                                                                   |
-| ------------------------------------------------------------------- | ---------------------------------------------------------------------- |
-| `../packages/element-model/src/tag-colours.ts`                      | Type, bounds, lookup, write, the card's tag colour, the render overlay |
-| `packages/design/src/validate.ts` (tab checks)                      | `tagColours` validation                                                |
-| `../packages/element-model/src/accent-edge.ts`                      | `resolvedAccentEdge` takes the tab's map                               |
-| `../packages/element-model/src/svg-render-card.ts`                  | Tinted tag chips in export                                             |
-| `../packages/workbench/src/components/canvas/TagColoursContext.tsx` | The active tab's map, for the canvas                                   |
-| `apps/live/hooks/editor/useTagColourSetter.ts`                      | `setTagColour(tag, colour \| null)`: one history step on the tab       |
-| `apps/live/components/palette/TagColoursBlock.tsx`                  | The Card section's Tag Colours rows                                    |
+| File                                               | Role                                                                   |
+| -------------------------------------------------- | ---------------------------------------------------------------------- |
+| `../packages/element-model/src/tag-colours.ts`     | Type, bounds, lookup, write, the card's tag colour, the render overlay |
+| `packages/design/src/validate.ts` (tab checks)     | `tagColours` validation                                                |
+| `../packages/element-model/src/accent-edge.ts`     | `resolvedAccentEdge` takes the tab's map                               |
+| `../packages/element-model/src/svg-render-card.ts` | Tinted tag chips in export                                             |
 
 ## Domain and naming
 
@@ -31,7 +28,6 @@ Derived from [Tag colours](../tag-colours.md). Defaults in [DEFAULTS.md](DEFAULT
 - `withTagAccent(el, map)`: for a card with a tag colour, the card as it renders: `accentEdge` its own or `'left'`,
   `accentEdgeColor` its own or the tag colour. Any other element, or a card with none, comes back unchanged (same
   object).
-- Canvas: `BoxedElementView` renders `withTagAccent(element, map)` for the accent edge overlay; `CardFace` tints tags.
 - Export: `renderElementsToSvg` reads `tab.tagColours` and renders cards through `withTagAccent`, tags tinted.
 
 ### Invariants
@@ -84,28 +80,12 @@ Tags render as React text and are escaped in export; colours are validated hex.
 
 A lookup is O(map) ≤ 12 per tag ≤ 6 per card; cards only.
 
-## Presentation and UX
-
-- Tag Colours block (in the Card section, after Tags): heading "Tag Colours", one `ColourRow` per tag labelled with
-  the tag, Clear as a `MenuActionButton` under a set row. Tinted chip: wash at 16% of the colour, border the colour,
-  text the colour.
-
-## Accessibility
-
-Each colour row is named "<tag> colour"; Clear is "Clear <tag> colour".
-
-## Observability
-
-`Tab·Changed·TagColour` (set), `TagColourCleared`.
-
 ## Testing
 
-| Rule                         | Test file                                               |
-| ---------------------------- | ------------------------------------------------------- |
-| Map writes, lookup, I1 to I2 | `packages/design/src/tag-colours.test.ts`               |
-| Export (I3)                  | same                                                    |
-| Canvas edge and chips        | `apps/live/components/canvas/web/CardFace.test.tsx`     |
-| Menu block                   | `apps/live/components/palette/TagColoursBlock.test.tsx` |
+| Rule                         | Test file                                 |
+| ---------------------------- | ----------------------------------------- |
+| Map writes, lookup, I1 to I2 | `packages/design/src/tag-colours.test.ts` |
+| Export (I3)                  | same                                      |
 
 ## Constants and configuration
 

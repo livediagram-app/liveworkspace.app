@@ -18,21 +18,15 @@ import { contrastRatio, isDark } from './colour';
 import { designCss, designFillsIn, type SiteDesignFill } from './site-designs';
 import { animationCss, treeAnimates } from './animation';
 import { treeHasLogos } from './render-logo';
-import {
-  baseCss,
-  BASE_LAYER,
-  CONTAINER_NAME,
-  ROOT_CLASS,
-  sectionCss,
-  textStylesCss,
-} from './render-css';
-import { escapeHtml, renderSectionHtml, sectionRoot, type RenderOptions } from './render-html';
+import { atMost, baseCss, BASE_LAYER, ROOT_CLASS, sectionCss, textStylesCss } from './render-css';
+import { escapeHtml, renderSectionHtml, type RenderOptions } from './render-html';
 import { HOME_ROUTE } from './routes';
 import { darkPalette, paletteVariables, themeFonts, themeVariables } from './theme';
+import { sectionRoot } from './tree';
 import {
-  BREAKPOINT_MAX_WIDTH,
   SITE_FOOTER,
   SITE_HEADER,
+  isChromeSlot,
   type Site,
   type SiteSection,
   type SiteTheme,
@@ -118,11 +112,7 @@ export function bandDarkCss(theme: SiteTheme, options: { editor?: boolean } = {}
 /** A Concept Graphic section's rules (section-library.md "Concept graphics"): its picture's width, and its dark
  *  picture under the theme's dark scope. */
 export function conceptSectionCss(theme: SiteTheme, options: { editor?: boolean } = {}): string {
-  return conceptCss(
-    `.${ROOT_CLASS}`,
-    darkScope(theme, options),
-    `@container ${CONTAINER_NAME} (max-width: ${BREAKPOINT_MAX_WIDTH.phone}px)`,
-  );
+  return conceptCss(`.${ROOT_CLASS}`, darkScope(theme, options), atMost('phone'));
 }
 
 /** The rules every page of `site` shares (base, text styles and the dark palette). */
@@ -228,20 +218,18 @@ export function renderSitePage(
       )
     : undefined;
   const sections = pageSections(site, pageId).filter(
-    (s) => !docsItem || s === docsItem || s.pageId === SITE_HEADER || s.pageId === SITE_FOOTER,
+    (s) => !docsItem || s === docsItem || isChromeSlot(s.pageId),
   );
   const opts = { ...options, pageId };
   const post = postOf(site, pageId, options);
   // One `<h1>` a page: the post's title on a post, else in its first section after the header (the hero).
-  const first = post
-    ? undefined
-    : sections.find((s) => s.pageId !== SITE_HEADER && s.pageId !== SITE_FOOTER);
+  const first = post ? undefined : sections.find((s) => !isChromeSlot(s.pageId));
   // One outline for the whole page, so its sections' headings never skip a level and it keeps one `<h1>` (a post's is
   // its title, drawn in postHtml).
   const outline = post ? { last: 1, h1: true } : { last: 0, h1: false };
   // The header and footer keep their own, under the page's `<h1>`: their words never take it.
   const drawn = sections.map((s) =>
-    s.pageId === SITE_HEADER || s.pageId === SITE_FOOTER
+    isChromeSlot(s.pageId)
       ? renderSectionHtml(site, s, { ...opts, h1: false })
       : renderSectionHtml(site, s, { ...opts, h1: s === first, outline }),
   );

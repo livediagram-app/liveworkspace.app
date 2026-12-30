@@ -25,9 +25,9 @@ export function useEditorWorkbench({
 }) {
   const { workbench, tabs, siteNotFound, loadError } = siteSlice;
   const { activeId, selectionStore } = selectionSlice;
-  const { selfParticipant, sessionRole, siteName, siteId, hydrated, siteTrashed } = sessionSlice;
+  const { sessionRole, siteName, siteId, hydrated, siteTrashed } = sessionSlice;
   const { tabRevisions } = persistenceSlice;
-  const { revealChangesetRef, changesetFeed } = collaborationSlice;
+  const { revealChangesetRef } = collaborationSlice;
   // The workbench's side of the conversation, and the ends the editor learns of.
   useWorkbenchMessages({
     workbench,
@@ -41,8 +41,6 @@ export function useEditorWorkbench({
     selection: selectionStore,
     revOf: tabRevisions.revOf,
     revealInView: (tabId, ids) => revealChangesetRef.current?.(tabId, ids),
-    reveals: changesetFeed.reveals,
-    selfColor: selfParticipant.color,
   });
   useWorkbenchEnd(workbench, siteTrashed.trashed);
 }

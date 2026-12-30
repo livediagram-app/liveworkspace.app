@@ -23,7 +23,6 @@ const OUTSIDE_RENDER: Record<string, string> = {
   '../packages/workbench/src/hooks/canvas/useItemActions.ts': 'inside a handler',
   'apps/live/hooks/canvas/useSiteActions.ts': 'inside a handler',
   '../packages/workbench/src/hooks/canvas/useAutoCopyParam.ts': 'inside an effect',
-  'apps/live/hooks/canvas/useClipboard.ts': 'inside a handler',
   '../packages/workbench/src/components/primitives/useMovablePanelMeasure.ts': 'inside an effect',
 };
 

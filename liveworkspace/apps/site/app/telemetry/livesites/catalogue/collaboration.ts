@@ -47,31 +47,12 @@ export const COMMENTS_REOPENED = chart(
   { rising: 'neutral' },
 );
 
-// Freeing an element a peer is holding (docs/specs/007-editor/live-app.md concurrent-selection lock).
-export const LOCKS_RELEASED = chart(
-  'Facilitator',
-  'Changed',
-  'Locks Released',
-  'An element a peer was holding by selecting it freed, so someone else could work on it. Counted on the ask.',
-  { types: ['Unlocked'] },
-);
-
 export const EMBEDS_VIEWED = chart(
   'Session',
   'Opened',
   'Embeds Viewed',
   'A site opened inside another site through its embed.',
   { types: ['Embed'] },
-);
-
-// A live embed's frame going live (liveworkspace/docs/specs/004-index/live-embeds.md "Telemetry"): a file from
-// another app shown live inside this one, with the reader's own access. Never which file.
-export const LIVE_EMBEDS_SHOWN = chart(
-  'Canvas',
-  'Used',
-  'Live Embeds Shown',
-  'A file from another of our apps shown live and read-only inside a Live Embed, with the reader’s own access.',
-  { types: ['LiveEmbed'] },
 );
 
 export const WORKBENCH_SESSIONS = chart(
@@ -278,7 +259,7 @@ export const LIVE_TOGETHER: MetricStack = {
   stack: true,
   title: 'Live Together',
   blurb: 'Two or more people on one canvas at the same moment, and sessions being followed.',
-  members: [MULTIPLAYER_SESSIONS, VIEWPORTS_FOLLOWED, LOCKS_RELEASED],
+  members: [MULTIPLAYER_SESSIONS, VIEWPORTS_FOLLOWED],
   headline: MULTIPLAYER_SESSIONS,
 };
 
@@ -327,7 +308,6 @@ export const SHARING_AND_JOINING: MetricStack = {
     SHARE_LINKS_COPIED,
     SHARE_LINKS_REMOVED,
     EMBEDS_VIEWED,
-    LIVE_EMBEDS_SHOWN,
     WORKBENCH_SESSIONS,
     WORKBENCH_WORKSPACES,
     LIVE_IMAGE_TABS,

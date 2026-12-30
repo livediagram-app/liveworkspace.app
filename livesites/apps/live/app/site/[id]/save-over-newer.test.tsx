@@ -119,7 +119,6 @@ function editor() {
       sessionShareCode: null,
       opsApplied: refs.remoteOpJournalRef.current.next,
       ...refs,
-      previewingRef: { current: false },
       roomRef: { current: null },
       ...setters,
       onSiteTrashed: noop,

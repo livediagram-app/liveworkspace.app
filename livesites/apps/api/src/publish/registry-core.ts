@@ -7,7 +7,7 @@
 // (`syncSite`), so the KV always ends on the latest state. The Durable Object (site-registry.ts) wraps this; tests run
 // it over node's SQLite.
 
-import { lookalikeBrand, validateName, type NameRefusal } from '@livesites/site-build';
+import { validateName, type NameRefusal } from '@livesites/site-build';
 import {
   freeAddressKey,
   hostKey,
@@ -44,7 +44,7 @@ export type RegistrySql = {
   script(ddl: string): void;
 };
 
-export type RegistryKv = Pick<KVNamespace, 'put' | 'delete'>;
+type RegistryKv = Pick<KVNamespace, 'put' | 'delete'>;
 
 const SCHEMA = `
 CREATE TABLE IF NOT EXISTS names (
@@ -175,6 +175,20 @@ export type GoLiveResult =
       reason?: string;
     };
 
+/** A custom domain's state, as Cloudflare last gave it. */
+export type DomainUpdate = { state: DomainState; detail: string | null; records: string | null };
+
+/** A custom domain to record for a site, added in Cloudflare. */
+export type DomainClaim = DomainUpdate & { hostname: string; cfId: string | null };
+
+export type ReportInput = {
+  host: string;
+  reason: ReportReason;
+  note: string | null;
+  email: string | null;
+  network: string;
+};
+
 export type ModerationAction = 'hold' | 'restore' | 'take-down';
 
 export type StoredReport = {
@@ -243,6 +257,31 @@ export class RegistryCore {
     return this.sql.rows<DomainRow>('SELECT * FROM domains WHERE site_id = ?', siteId)[0] ?? null;
   }
 
+  private nameHolder(name: string): string | null {
+    return (
+      this.sql.rows<{ site_id: string }>('SELECT site_id FROM names WHERE name = ?', name)[0]
+        ?.site_id ?? null
+    );
+  }
+
+  private domainHolder(hostname: string): string | null {
+    return (
+      this.sql.rows<{ site_id: string }>(
+        'SELECT site_id FROM domains WHERE hostname = ?',
+        hostname,
+      )[0]?.site_id ?? null
+    );
+  }
+
+  /** Makes a checked name this site's active one. */
+  private claimName(name: string, siteId: string) {
+    this.sql.run(
+      "INSERT INTO names (name, site_id, state) VALUES (?, ?, 'active') ON CONFLICT (name) DO UPDATE SET state = 'active', held_until = NULL, redirect_to = NULL",
+      name,
+      siteId,
+    );
+  }
+
   private toSite(row: SiteRow): RegistrySite {
     const d = this.domainRow(row.site_id);
     return {
@@ -280,18 +319,10 @@ export class RegistryCore {
   siteOfHost(host: string): string | null {
     this.ensure();
     const h = host.toLowerCase();
-    const domain = this.sql.rows<{ site_id: string }>(
-      'SELECT site_id FROM domains WHERE hostname = ?',
-      h,
-    )[0];
-    if (domain) return domain.site_id;
+    const domain = this.domainHolder(h);
+    if (domain) return domain;
     const suffix = `.${this.sitesDomain}`;
-    if (!h.endsWith(suffix)) return null;
-    const name = h.slice(0, -suffix.length);
-    return (
-      this.sql.rows<{ site_id: string }>('SELECT site_id FROM names WHERE name = ?', name)[0]
-        ?.site_id ?? null
-    );
+    return h.endsWith(suffix) ? this.nameHolder(h.slice(0, -suffix.length)) : null;
   }
 
   /** Frees what has lapsed: held names past their date, and the names of sites unpublished for 30 days. Answers the
@@ -322,14 +353,11 @@ export class RegistryCore {
   /** Whether `name` could be this site's. */
   checkName(name: string, siteId: string): NameCheck {
     this.ensure();
-    const refusal = validateName(name) ?? (lookalikeBrand(name) ? 'brand' : null);
+    const refusal = validateName(name);
     if (refusal) return { ok: false, reason: refusal };
     this.release();
-    const holder = this.sql.rows<{ site_id: string }>(
-      'SELECT site_id FROM names WHERE name = ?',
-      name,
-    )[0];
-    if (holder && holder.site_id !== siteId) return { ok: false, reason: 'taken' };
+    const holder = this.nameHolder(name);
+    if (holder && holder !== siteId) return { ok: false, reason: 'taken' };
     return { ok: true };
   }
 
@@ -349,11 +377,7 @@ export class RegistryCore {
         return check.reason === 'taken'
           ? { ok: false, error: 'name_taken' }
           : { ok: false, error: 'name_invalid', reason: check.reason };
-      this.sql.run(
-        "INSERT INTO names (name, site_id, state) VALUES (?, ?, 'active') ON CONFLICT (name) DO UPDATE SET state = 'active', held_until = NULL, redirect_to = NULL",
-        name,
-        input.siteId,
-      );
+      this.claimName(name, input.siteId);
       if (!row) {
         this.sql.run(
           `INSERT INTO sites (site_id, owner, state, build_id, name, primary_host, updated_at)
@@ -468,11 +492,7 @@ export class RegistryCore {
     if (!check.ok) return check;
     const old = row.name;
     const now = this.now();
-    this.sql.run(
-      "INSERT INTO names (name, site_id, state) VALUES (?, ?, 'active') ON CONFLICT (name) DO UPDATE SET state = 'active', held_until = NULL, redirect_to = NULL",
-      next,
-      siteId,
-    );
+    this.claimName(next, siteId);
     this.sql.run(
       "UPDATE names SET state = 'held', held_until = ?, redirect_to = ? WHERE name = ?",
       now + NAME_HOLD_MS,
@@ -500,22 +520,13 @@ export class RegistryCore {
   /** Records a custom domain for a site (added in Cloudflare by the caller), replacing any it had. */
   async setDomain(
     siteId: string,
-    domain: {
-      hostname: string;
-      cfId: string | null;
-      state: DomainState;
-      detail: string | null;
-      records: string | null;
-    },
+    domain: DomainClaim,
   ): Promise<{ ok: true; site: RegistrySite } | { ok: false; reason: 'taken' | 'not_published' }> {
     this.ensure();
     const row = this.siteRow(siteId);
     if (!row) return { ok: false, reason: 'not_published' };
-    const holder = this.sql.rows<{ site_id: string }>(
-      'SELECT site_id FROM domains WHERE hostname = ?',
-      domain.hostname,
-    )[0];
-    if (holder && holder.site_id !== siteId) return { ok: false, reason: 'taken' };
+    const holder = this.domainHolder(domain.hostname);
+    if (holder && holder !== siteId) return { ok: false, reason: 'taken' };
     const previous = this.domainRow(siteId);
     if (previous && previous.hostname !== domain.hostname) {
       this.sql.run('DELETE FROM domains WHERE site_id = ?', siteId);
@@ -545,10 +556,7 @@ export class RegistryCore {
   }
 
   /** A domain's new state from Cloudflare. */
-  async updateDomain(
-    siteId: string,
-    update: { state: DomainState; detail: string | null; records: string | null },
-  ): Promise<RegistrySite | null> {
+  async updateDomain(siteId: string, update: DomainUpdate): Promise<RegistrySite | null> {
     this.ensure();
     if (!this.domainRow(siteId)) return this.site(siteId);
     this.sql.run(
@@ -630,13 +638,9 @@ export class RegistryCore {
 
   /** Keeps a report (one per network per site), answering the site it was about and whether it put the site on
    *  hold. A network over its hourly reports, or a host that is no site, is answered as kept and nothing is. */
-  async report(input: {
-    host: string;
-    reason: ReportReason;
-    note: string | null;
-    email: string | null;
-    network: string;
-  }): Promise<{ siteId: string | null; kept: boolean; held: boolean }> {
+  async report(
+    input: ReportInput,
+  ): Promise<{ siteId: string | null; kept: boolean; held: boolean }> {
     this.ensure();
     const now = this.now();
     this.sql.run('DELETE FROM reports WHERE at < ?', now - REPORT_KEEP_MS);

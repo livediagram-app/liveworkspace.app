@@ -83,6 +83,8 @@ describe.each(TEST_APPS)('$name', ({ config, catalogue }) => {
     });
 
     it('leave out a tab the app has nothing for', () => {
+      const kinds = Object.values(config.palette.tabs).flat();
+      expect(TABS.some((t) => t.key === 'palette')).toBe(kinds.length > 0);
       expect(TABS.some((t) => t.key === 'modes')).toBe(config.modes !== undefined);
       expect(TABS.some((t) => t.key === 'explorer')).toBe(config.explorer !== undefined);
     });

@@ -4,14 +4,8 @@
 // account email or makes one card in a liveplanner plan. Which of the two is the section's `sendTo`, read here; the
 // build's `_host/contact.json` (never served) names each form's fields and destination, so a post can choose
 // nothing itself.
+import { sectionRoot } from './tree';
 import type { ContactSendTo, Site, SiteNode, SiteSection } from './types';
-
-// The tree a section draws: its component's when it shows one (render-html's sectionRoot, kept here so the parser can
-// read this module without the renderer).
-function sectionRoot(site: Pick<Site, 'components'>, section: SiteSection): SiteNode {
-  const c = section.componentId ? site.components?.find((x) => x.id === section.componentId) : null;
-  return c ? c.root : section.root;
-}
 
 const ID = /^[A-Za-z0-9_-]{1,100}$/;
 /** An account id, as the api stamps it. */

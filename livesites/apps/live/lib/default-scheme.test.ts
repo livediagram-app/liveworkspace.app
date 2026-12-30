@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it } from 'vitest';
-import { DEFAULT_BACKGROUND_COLOR, canvasSurface, createShape, type Tab } from '@livesites/design';
+import { DEFAULT_BACKGROUND_COLOR, canvasSurface, type Tab } from '@livesites/design';
 import { resetAppearanceForTests, setAppearance } from '@livesites/ui';
-import { deriveNewBoxedColours, getTheme, resolveTabBackdrop, switchThemeBackdrop } from './themes';
+import { getTheme, resolveTabBackdrop, switchThemeBackdrop } from './themes';
 
 // The Default theme follows the VIEWER (docs/specs/007-editor/live-app.md): the site stores
 // one scheme, and light and dark chrome each render it their own way. Two
@@ -122,35 +122,6 @@ describe('resolveTabBackdrop', () => {
     expect(canvasSurface(resolveTabBackdrop(t).backgroundColor)).toBe('dark');
     const picked = tab({ theme: 'slate', backgroundColor: '#123456', patternColor: '#fbcfe8' });
     expect(resolveTabBackdrop(picked).backgroundColor).toBe('#123456');
-  });
-});
-
-describe('Default never bakes a colour onto an element', () => {
-  it('adds an element with no colours of its own, in either appearance', () => {
-    for (const appearance of ['light', 'dark'] as const) {
-      setAppearance(appearance);
-      const t = resolveTabBackdrop(tab({ theme: 'brand' }));
-      const colours = deriveNewBoxedColours(createShape('square', 0, 0), {
-        backgroundColor: t.backgroundColor,
-        patternColor: t.patternColor,
-        theme: 'brand',
-      });
-      // Unset, not "set to the light default": a stored colour is what one
-      // viewer's chrome would impose on every other viewer.
-      expect(colours).toEqual({});
-    }
-  });
-
-  it('still derives colours from a canvas the user coloured themselves', () => {
-    // The opt-out is Default's, not dark's: a hand-picked backdrop still
-    // drives new elements the way it always has.
-    setAppearance('dark');
-    const colours = deriveNewBoxedColours(createShape('square', 0, 0), {
-      backgroundColor: '#fde68a',
-      patternColor: '#f59e0b',
-      theme: 'brand',
-    });
-    expect(colours.strokeColor).toBe('#f59e0b');
   });
 });
 

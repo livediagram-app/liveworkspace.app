@@ -95,8 +95,9 @@ describe('eventExplanation', () => {
   });
 
   it('prefers an exact sentence, then a pattern, then one for the action', () => {
-    expect(eventExplanation('Element', 'Changed', 'ArrowStyle')).toBe(
-      EXACT['Element|Changed|ArrowStyle'],
+    expect(EXACT['Element|Moved|SitePageOut']).toBeDefined();
+    expect(eventExplanation('Element', 'Moved', 'SitePageOut')).toBe(
+      EXACT['Element|Moved|SitePageOut'],
     );
     expect(eventExplanation('Element', 'Added', 'Annotation')).toBe(
       'Someone added an annotation to the canvas.',

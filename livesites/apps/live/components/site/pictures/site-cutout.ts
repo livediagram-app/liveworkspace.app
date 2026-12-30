@@ -12,12 +12,12 @@ import {
 import {
   findNode,
   resolveProps,
+  sectionRoot,
   setPropsAt,
   updateNode,
   type Breakpoint,
   type NodeProps,
   type Site,
-  type SiteSection,
 } from '@livesites/design/site';
 import { apiFetchImageBlob, apiFetchPictureLink } from '@/lib/api/images';
 import { addImageFileForSite, ImageUploadError } from '@/lib/upload-image';
@@ -50,18 +50,10 @@ export function cutsOut(src: string | undefined): src is string {
   return !!parseSitePicture(src) || /^data:image\//i.test(src) || /^https:\/\//i.test(src);
 }
 
-function editRootOf(site: Site, section: SiteSection) {
-  if (section.componentId) {
-    const c = site.components?.find((x) => x.id === section.componentId);
-    if (c) return c.root;
-  }
-  return section.root;
-}
-
 /** The node's props at `at.bp` in `site`, or null when it is gone. */
 function propsAt(site: Site, at: PictureAt): NodeProps | null {
   const section = site.sections.find((s) => s.id === at.sectionId);
-  const node = section ? findNode(editRootOf(site, section), at.nodeId) : undefined;
+  const node = section ? findNode(sectionRoot(site, section), at.nodeId) : undefined;
   return node ? resolveProps(node, at.bp) : null;
 }
 

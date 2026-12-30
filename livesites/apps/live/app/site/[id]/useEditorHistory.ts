@@ -1,69 +1,38 @@
-import type { Element, Tab } from '@livesites/design';
 import { announce } from '@liveworkspace/workbench/lib/announcer';
 import { track } from '@/lib/telemetry';
 
-type SetState<T> = (value: T) => void;
-
-// Undo / redo handlers plus the active-tab `tick`, lifted out of
-// editor-page.tsx. Undo and redo are pure snapshot moves on the
-// design history (useSiteHistory); each also clears the editing,
-// selection and format-painter state so nothing points at an element
-// the step just took away.
+// Undo and redo: pure snapshot moves on the site's history (useSiteHistory); each also lets go of the selection, so
+// nothing points at what the step just took away.
 export function useEditorHistory(opts: {
-  activeId: string;
-  editsBlocked: boolean;
   canUndo: boolean;
   canRedo: boolean;
   // A locked active tab pauses undo and redo on every route (toolbar, keyboard, command palette), so an
   // undo can't unlock the tab or roll it back past the lock (docs/specs/008-canvas/canvas-and-palette.md
   // "A locked tab pauses undo and redo").
   tabLocked: boolean;
-  tickTabs: (updater: (tabs: Tab[]) => Tab[]) => void;
   undoHistory: () => void;
   redoHistory: () => void;
-  // Told just before the person's own undo or redo steps, so an import's undo can bring its view back
-  // (@liveworkspace/workbench/hooks/canvas/useImportUndoView).
-  beforeStep?: () => void;
-  set: {
-    setSelectedId: SetState<string | null>;
-    setEditingId: SetState<string | null>;
-  };
+  clearSelection: () => void;
 }) {
-  const { activeId, editsBlocked, tabLocked, tickTabs, undoHistory, redoHistory, set } = opts;
+  const { tabLocked, undoHistory, redoHistory, clearSelection } = opts;
   const canUndo = opts.canUndo && !tabLocked;
   const canRedo = opts.canRedo && !tabLocked;
-  const { setSelectedId, setEditingId } = set;
-
-  const tick = (mapElements: (els: Element[]) => Element[]) => {
-    if (editsBlocked) return;
-    tickTabs((ts) =>
-      ts.map((t) => (t.id === activeId ? { ...t, elements: mapElements(t.elements) } : t)),
-    );
-  };
-
-  // The Format tool's brush stays loaded: an undo mid-painting takes back one paint, and the next press paints again.
-  const clearFocus = () => {
-    setEditingId(null);
-    setSelectedId(null);
-  };
 
   const undo = () => {
     if (!canUndo) return;
     track('Document', 'Undone');
     announce('Undid the last change');
-    opts.beforeStep?.();
     undoHistory();
-    clearFocus();
+    clearSelection();
   };
 
   const redo = () => {
     if (!canRedo) return;
     track('Document', 'Redone');
     announce('Redid the last change');
-    opts.beforeStep?.();
     redoHistory();
-    clearFocus();
+    clearSelection();
   };
 
-  return { tick, undo, redo, canUndo, canRedo };
+  return { undo, redo, canUndo, canRedo };
 }

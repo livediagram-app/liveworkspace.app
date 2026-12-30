@@ -60,7 +60,7 @@ display library"): Google Fonts families, every one under the SIL Open Font Lice
 
 - **A path of several contours** (an imported SVG's letter O, ring or cut-out) draws every contour, filled even-odd,
   and is edited one contour at a time, with **Simplify** for a contour of many plain corners
-  ([Path tool](../023-draw-mode/path-tool.md) "Combined paths"; [SVG import](../020-import-export/svg-import.md)).
+  ([Path tool](../023-draw-mode/path-tool.md) "Combined paths").
 - **Not in livesites**: Combine (Unite, Subtract, Intersect, Exclude), Tidy and the Edit Points it gave a hand-drawn
   stroke, Mirror While Drawing and Mirror Copy, and the construction guides with their snapping. They were a logo
   page's, and nothing on a wireframe page offers them.

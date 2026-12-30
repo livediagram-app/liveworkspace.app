@@ -141,7 +141,7 @@ body[0] "Presenter name · October 2026"`), so a page is not shared still readin
 ## `tab_style`
 
 `{ op: 'tab_style', theme?, finish?, font? }`: the tab's style, as the Tab Style dialog sets it
-([Tab Style dialog](../011-theme/canvas-and-theme-dialog.md#agents)). The route takes it in any batch; the MCP sends it
+([Tab style](../011-theme/canvas-and-theme-dialog.md#agents)). The route takes it in any batch; the MCP sends it
 alone, from `style_site` ([MCP server](../015-api/mcp-server.md#49g-restyling-a-tab-style_site)), and
 `change_pages` does not offer it.
 

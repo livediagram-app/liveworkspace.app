@@ -284,9 +284,7 @@ never replays a cached pass of those guards.
     rendered in jsdom where they hold state.
   - `../packages/icons`: the icon resolver, catalogues, markup builders, stroke
     weight, cap-band and ink centring, and the vendored Lucide set.
-  - `packages/template-previews`: preview SVGs, their bounds and motion. The
-    template builders themselves (`packages/templates`, which has no suite of
-    its own) are covered from their callers: `apps/live`'s template and
+  - The template builders (`packages/templates`) are covered from their callers: `apps/live`'s template and
     builder tests, `apps/marketing`'s gallery, and `liveworkspace/apps/help`'s article guard.
   - `../packages/tailwind-config`: the theme's budgets, motion and optical
     utilities, scrollbars.

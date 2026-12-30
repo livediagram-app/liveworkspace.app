@@ -8,6 +8,7 @@
 import { PAGE_GRADIENT_ANGLE } from '@liveworkspace/page-background/page-paint';
 import { PAGE_DESIGN_BY_ID, DESIGN_RANGES } from '@liveworkspace/page-designs';
 import { designVar, siteDesignAnimates } from './design-var';
+import { isRecord } from './is-record';
 import { colourCss } from './theme';
 import {
   PALETTE_ROLES,
@@ -146,9 +147,6 @@ function parseDesign(x: Record<string, unknown>): SiteFill | undefined {
     ...(x.moving === true && siteDesignAnimates(design) ? { moving: true } : {}),
   };
 }
-
-const isRecord = (x: unknown): x is Record<string, unknown> =>
-  typeof x === 'object' && x !== null && !Array.isArray(x);
 
 function colourOf(x: unknown): ColourRef | undefined {
   if (!isRecord(x)) return undefined;

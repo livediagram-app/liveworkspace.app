@@ -1,3 +1,5 @@
+> **Not in livesites's editor.** A site holds no canvas elements, so the editor neither draws nor edits this. It stays as the rule the stored element, the api, the agents' element tools and the exports keep. See [Not in livesites](../002-project-scope/not-in-livesites.md).
+
 # Arrow labels
 
 Status: shipped
@@ -18,8 +20,6 @@ Breaking the line around the label avoids the overlap and keeps the ownership.
 - **Route**: the drawn path of the arrow, measured by length along the line.
 - **Open run**: the part of the route a label may occupy: the route minus the arrowheads and a clear
   stub at each end, so the line still visibly leaves one element and reaches the other.
-- **Selection extent**: the line's box together with its label's plate; what the selection toolbars
-  float clear of.
 - **Label anchor**: the point on the route the label is centred on.
 - **Local direction**: the direction of the route around the label anchor, averaged over the
   label's own extent, so a curve is judged where the label sits rather than by its chord.
@@ -78,21 +78,6 @@ to where the label may sit, not to its width.
 - A label cuts its own line, and any other arrow's run along it on the same track (a bus several arrows share
   reads as one line, and drawn over the plate it struck the label through). Other arrows that only cross beneath it
   are drawn as they are.
-
-## Editing
-
-- Double-clicking the line or the label opens the editor at the label's position, sized and wrapped
-  exactly as the label will render, so committing never makes the text jump.
-- **Enter** commits, **Shift+Enter** inserts a line break, **Escape** and blur commit (Escape keeps what you typed, [Labels](canvas-and-palette.md#labels)).
-- The editor grows as the text wraps and re-lays out live while typing.
-- An empty commit removes the label, as before.
-
-## Selection
-
-A label is part of its arrow when the arrow is selected. The floating selection toolbar clears the
-label as it clears the line: it anchors on the arrow **selection extent**, the line's box together with the
-label's plate, so it never sits on the label at any zoom. The same holds for the multi-selection
-toolbar over a marquee that holds arrows.
 
 ## Existing diagrams
 

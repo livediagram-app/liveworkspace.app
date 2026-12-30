@@ -58,7 +58,7 @@ const arrow = (over: Partial<ArrowElement> = {}): ArrowElement => ({
   ...over,
 });
 
-// docs/specs/008-canvas/format-panel.md: the swatch is drawn from what the brush holds.
+// The swatch is drawn from what the brush holds.
 describe('brushColours', () => {
   it('gives a stock colour held by name as a colour, for the white swatch', () => {
     expect(brushColours(shape({ penColour: 'red', penTextColour: 'blue' }))).toEqual({

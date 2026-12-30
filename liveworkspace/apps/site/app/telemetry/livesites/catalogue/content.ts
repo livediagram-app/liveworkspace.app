@@ -1,16 +1,8 @@
-// What gets made: sites, tabs, elements added and edited, undo, export and import (docs/specs/017-telemetry/telemetry.md).
+// What gets made: sites, tabs, what is added to a site and edited, undo, export and import (docs/specs/017-telemetry/telemetry.md).
 // Part of the metric catalogue: import from ../metric-catalogue.
 
-import { PALETTE_TELEMETRY_TYPES } from '@livesites/api-schema';
-import { canonicalElementType, PALETTE_KINDS, type PaletteTab } from '../palette-types';
 import type { Metric, MetricStack } from '../../_shared/metric-series';
 import { chart } from '../../_shared/catalogue-helpers';
-
-// The Element types that are a table's rows and columns, not elements, and
-// the table's own switches (docs/specs/017-telemetry/telemetry.md).
-const TABLE_PARTS: readonly string[] = ['TableRow', 'TableColumn'];
-const TABLE_TOGGLES: readonly string[] = ['TableHeaderRow', 'TableHeaderColumn', 'TableZebra'];
-const isTablePart = (type: string | null): boolean => TABLE_PARTS.includes(type ?? '');
 
 // Filling out existing stacks.
 export const TEMPLATE_LINKS = chart(
@@ -21,50 +13,11 @@ export const TEMPLATE_LINKS = chart(
   { types: ['TemplateLink'] },
 );
 
-export const TAB_TEXT_DEFAULTS = chart(
-  'Tab',
-  'Changed',
-  'Tab Text Defaults',
-  'A tab’s font or default text size changed.',
-  { types: ['Font', 'DefaultTextSize'] },
-);
-
-export const TAB_FINISH = chart(
-  'Tab',
-  'Changed',
-  'Tab Finish',
-  'A tab’s finish changed (Flexible, Professional, Sketch or Marker).',
-  { types: ['Finish'] },
-);
-
-export const TAB_LOOKS_PICKED = chart(
-  'Tab',
-  'Changed',
-  'Tab Looks',
-  'A look picked in Tab Style: theme, finish, font and canvas pattern set at once, a random Mashup rolled, a seasonal look picked, or one tab’s style applied to all tabs.',
-  { types: ['Look', 'Mashup', 'SeasonalLook', 'AllTabs'] },
-);
-
-export const TABS_ARRANGED = chart(
-  'Tab',
-  'Aligned',
-  'Tabs Auto-Arranged',
-  'A tab laid out automatically (tree, flowchart or mindmap), or an infographic page tidied.',
-);
-
-export const LINKS_ADDED = chart(
-  'Element',
-  'Linked',
-  'Links Added',
-  'A link put on an element or a table cell: a web address, another site, another tab, a file in another app, or on a wireframe another screen or Back.',
-  { types: ['Url', 'Site', 'Tab', 'App', 'Screen', 'ScreenBack'] },
-);
-
 export const LINKS_REMOVED = chart(
   'Element',
   'Unlinked',
-  'Links Removed',
-  'A link taken off an element or a table cell.',
+  'Sections Disconnected',
+  "A connected section disconnected from the other app's item it showed.",
   { rising: 'neutral' },
 );
 
@@ -165,13 +118,6 @@ export const TABS_CREATED: Metric = {
   title: 'Tabs Created',
 };
 
-export const TABS_RENAMED: Metric = {
-  category: 'Tab',
-  action: 'Renamed',
-  type: null,
-  title: 'Tabs Renamed',
-};
-
 export const TABS_DELETED: Metric = {
   rising: 'neutral',
   category: 'Tab',
@@ -259,32 +205,14 @@ export const TRASH: MetricStack = {
   members: [SITES_RESTORED, SITES_DELETED_FOR_GOOD, TRASH_EMPTIED],
 };
 
-const TAB_CHANGES = [
-  TABS_CREATED,
-  TABS_RENAMED,
-  TABS_DELETED,
-  TAB_TEXT_DEFAULTS,
-  TAB_FINISH,
-  TAB_LOOKS_PICKED,
-  TABS_ARRANGED,
-];
+const TAB_CHANGES = [TABS_CREATED, TABS_DELETED];
 
 export const TAB_ACTIONS: MetricStack = {
   stack: true,
   title: 'Tab Actions',
-  blurb:
-    'Tabs opened, then everything done to one: made, renamed, deleted, restyled and auto-arranged.',
+  blurb: 'Tabs opened, then everything done to one: made and deleted.',
   headline: TAB_CHANGES,
-  members: [
-    TABS_LOADED,
-    TABS_CREATED,
-    TABS_RENAMED,
-    TABS_DELETED,
-    TAB_TEXT_DEFAULTS,
-    TAB_FINISH,
-    TAB_LOOKS_PICKED,
-    TABS_ARRANGED,
-  ],
+  members: [TABS_LOADED, TABS_CREATED, TABS_DELETED],
 };
 
 // Side by side tabs (docs/specs/007-editor/split-view.md): a tab opened beside the one being
@@ -351,40 +279,12 @@ export const FILES_CONNECTED_AGAIN: Metric = {
     'A connected tab mended with Connect Again, after its link was removed or it came with a copy.',
 };
 
-// Embed File (liveworkspace/docs/specs/004-index/live-embeds.md "Telemetry"): a file connected as the embed's tab as it
-// was embedded, with the role Embed File asked. Counted in Files Connected too.
-export const FILES_EMBED_CONNECTED: Metric = {
-  category: 'Tab',
-  action: 'Added',
-  type: 'EmbedConnected',
-  title: 'Connected by Embed File',
-  blurb: 'A file connected as a tab by Embed File as it was embedded, with the role it asked.',
-};
-
 export const CONNECTED_TABS_OPENED: Metric = {
   category: 'Tab',
   action: 'Opened',
   type: 'Connected',
   title: 'Connected Tabs Opened',
   blurb: 'Someone opened the file a connected tab stands for. Read against files connected.',
-};
-
-// This app's own (connected-tabs.md "A tab's own name"): a connected tab given a name of its own or renamed back to
-// following its file.
-export const CONNECTED_TABS_RENAMED: Metric = {
-  category: 'Tab',
-  action: 'Changed',
-  type: 'ConnectedName',
-  title: 'Connected Tabs Renamed',
-  blurb: 'A connected tab given a name of its own; the file keeps its name.',
-};
-
-export const CONNECTED_TABS_RENAMED_BACK: Metric = {
-  category: 'Tab',
-  action: 'Changed',
-  type: 'ConnectedNameReset',
-  title: 'Connected Tabs Renamed Back',
-  blurb: "A renamed connected tab renamed to nothing, so it follows its file's name again.",
 };
 
 export const CONNECTED_TABS: MetricStack = {
@@ -396,197 +296,58 @@ export const CONNECTED_TABS: MetricStack = {
     FILES_CONNECTED,
     FILES_CONNECTED_BOTH_WAYS,
     FILES_CONNECTED_AGAIN,
-    FILES_EMBED_CONNECTED,
     CONNECTED_TABS_OPENED,
-    CONNECTED_TABS_RENAMED,
-    CONNECTED_TABS_RENAMED_BACK,
   ],
 };
 
-// Elements added, one chart per palette tab (Palette tab ranks inside each),
-// plus every kind the catalogue doesn't list, so together they cover every
-// Element·Added exactly once and the stack's total is every element added.
-// Copies count: a duplicate or paste adds one per element it creates.
-const addedFrom = (tab: PaletteTab, title: string, blurb: string): Metric => ({
-  category: 'Element',
-  action: 'Added',
-  typeIn: (type) =>
-    (PALETTE_TELEMETRY_TYPES[tab] as readonly string[]).includes(canonicalElementType(type)),
-  title,
-  blurb,
-});
-
-export const SHAPES_ADDED = addedFrom(
-  'shapes',
-  'Shapes Added',
-  'Boxes, circles, stars, speech bubbles and other primitives.',
+// What the editor puts into a site. Copies are counted apart, as Elements Duplicated.
+export const ELEMENTS_ADDED = chart(
+  'Element',
+  'Added',
+  'Site Parts Added',
+  'A page, section, connected section, item or eyebrow line added to a site.',
 );
-
-export const TOOLS_ADDED = addedFrom(
-  'tools',
-  'Tools Added',
-  'Text, arrows, stickies, tables, charts and other building blocks.',
-);
-
-export const COMPONENTS_ADDED = addedFrom(
-  'components',
-  'Components Added',
-  'Blocks that lay themselves out: cards, badges, step numbers, banners, callouts, stat rows, heroes.',
-);
-
-export const CONCEPTS_ADDED = addedFrom(
-  'concepts',
-  'Concepts Added',
-  'Concept graphics that lay out their own rows: layer stacks, pyramids, funnels and cycles.',
-);
-
-export const DEVICES_ADDED = addedFrom('devices', 'Devices Added', 'Device frames and mockups.');
-
-export const ICONS_ADDED = addedFrom('icons', 'Icons Added', 'Line-art and technology icons.');
-
-export const OTHER_ELEMENTS_ADDED: Metric = {
-  category: 'Element',
-  action: 'Added',
-  typeIn: (type) => !PALETTE_KINDS.has(canonicalElementType(type)) && !isTablePart(type),
-  title: 'Other Elements Added',
-  blurb:
-    'Kinds the palette catalogue does not list, such as pasted images. Table rows and columns are in Tables.',
-};
-
-export const ELEMENTS_ADDED: MetricStack = {
-  stack: true,
-  title: 'Elements Added',
-  blurb:
-    'Everything put on a canvas, by the palette tab it comes from. Copies count too: a duplicate or paste adds one per element.',
-  members: [
-    SHAPES_ADDED,
-    TOOLS_ADDED,
-    COMPONENTS_ADDED,
-    CONCEPTS_ADDED,
-    DEVICES_ADDED,
-    ICONS_ADDED,
-    OTHER_ELEMENTS_ADDED,
-  ],
-  seeAlso: { tab: 'palette', label: 'See Each Element on the Palette Tab' },
-};
 
 // ---- Every other event, so nothing lands only in Search (docs/specs/017-telemetry/telemetry.md) ----------
 // `metric-emitters.test` fails if an event the repo can send has no chart.
-
-// Element editing: everything done to an element after it is placed.
-// Live data from a plan (liveworkspace/docs/specs/004-index/live-data.md "Telemetry"): links made, by source and for
-// tables, unlinks, Freeze and Unfreeze. Its own card, so Elements Changed leaves them out.
-const LIVE_DATA_TYPES: readonly string[] = [
-  'ChartSheetLink',
-  'ChartBoardLink',
-  'ChartMetricLink',
-  'TableLiveLink',
-  'ChartSheetUnlink',
-  'LiveDataFreeze',
-  'LiveDataUnfreeze',
-];
-export const LIVE_DATA = chart(
-  'Element',
-  'Changed',
-  'Live Data',
-  'A chart or table linked to a plan (a Sheet range, board counts or a Dashboard metric), unlinked, frozen or unfrozen.',
-  { types: [...LIVE_DATA_TYPES] },
-);
 
 export const ELEMENTS_CHANGED = chart(
   'Element',
   'Changed',
   'Elements Changed',
-  'Restyled or edited: colour, text, arrow ends, size, presets, the format painter and more.',
-  { typeIn: (t) => !LIVE_DATA_TYPES.includes(t ?? '') },
+  'A page made the home page, hidden or shown in the menu, or a section given another layout.',
 );
 
 export const ELEMENTS_DELETED = chart(
   'Element',
   'Deleted',
   'Elements Deleted',
-  'Elements removed, by a delete or the eraser. One per gesture, however many it took. Table rows and columns are in Tables.',
-  { typeIn: (t) => !isTablePart(t), rising: 'neutral' },
+  'A page, a section or an item in one removed.',
+  { rising: 'neutral' },
 );
 
 export const ELEMENTS_DUPLICATED = chart(
   'Element',
   'Duplicated',
   'Elements Duplicated',
-  'A duplicate made in place.',
-);
-
-export const ELEMENTS_COPIED = chart(
-  'Element',
-  'Copied',
-  'Elements Copied',
-  'Copied to the clipboard.',
-);
-
-export const ARROW_ENDS_ATTACHED = chart(
-  'Element',
-  'Linked',
-  'Arrow Ends Attached',
-  'An arrow end dropped onto a shape so it follows it.',
-  { types: ['ArrowPoint'] },
+  'A page, a section or an item in one duplicated.',
 );
 
 export const ELEMENTS_REORDERED = chart(
   'Element',
   'Reordered',
   'Elements Reordered',
-  'Sent to the back or brought to the front. A table row or column moved is in Tables.',
-  { typeIn: (t) => !isTablePart(t) },
-);
-
-export const ELEMENT_OPTIONS_TOGGLED = chart(
-  'Element',
-  'Toggled',
-  'Element Options Toggled',
-  'Per-element switches: bold, italic and other text styles, and aspect lock. Table header and zebra switches are in Tables.',
-  { typeIn: (t) => !TABLE_TOGGLES.includes(t ?? '') },
-);
-
-export const ELEMENTS_LOCKED = chart(
-  'Element',
-  'Locked',
-  'Locked & Unlocked',
-  'Elements locked in place or unlocked.',
-  { actionIn: ['Unlocked'] },
-);
-
-export const ELEMENT_ACTIONS_USED = chart(
-  'Element',
-  'Used',
-  'Element Actions Used',
-  'Using an element in place: playing a video, or filling an image placeholder.',
-  // Image search picks have their own chart below.
-  { typeIn: (type) => type !== 'ImageSearch' },
+  'A page, a section or an item in one moved to a new place in the order.',
 );
 
 // Image search (docs/specs/009-elements/image-search.md): searches run in the
-// image picker, and the results attached to an image.
+// image picker.
 export const IMAGE_SEARCHES = chart(
   'Element',
   'Searched',
   'Image Searches',
   "Searches run in the image picker's Search tab, for openly licensed pictures.",
   { types: ['Image'] },
-);
-
-export const IMAGE_SEARCH_PICKS = chart(
-  'Element',
-  'Used',
-  'Image Search Picks',
-  'A searched picture attached to an image element.',
-  { types: ['ImageSearch'] },
-);
-
-export const KEYBOARD_SELECTIONS = chart(
-  'Element',
-  'Selected',
-  'Keyboard & Filter Selections',
-  'Elements selected from the keyboard, or by selecting everything matching a filter.',
 );
 
 // A site's pages moved into another page or out of one, from the Pages sidebar's site map (livesites
@@ -603,71 +364,17 @@ export const ELEMENT_EDITING: MetricStack = {
   stack: true,
   title: 'Element Editing',
   blurb:
-    'Everything done to an element after it is placed: changed, deleted, copied, attached, reordered.',
+    'Everything done to a page, section or item after it is added: changed, deleted, duplicated, reordered, disconnected.',
   members: [
     ELEMENTS_CHANGED,
-    LIVE_DATA,
     ELEMENTS_DELETED,
     ELEMENTS_DUPLICATED,
-    ELEMENTS_COPIED,
-    ARROW_ENDS_ATTACHED,
     ELEMENTS_REORDERED,
-    ELEMENT_OPTIONS_TOGGLED,
-    ELEMENTS_LOCKED,
-    ELEMENT_ACTIONS_USED,
     IMAGE_SEARCHES,
-    IMAGE_SEARCH_PICKS,
-    KEYBOARD_SELECTIONS,
-    LINKS_ADDED,
     LINKS_REMOVED,
     SITE_PAGES_NESTED,
   ],
   seeAlso: { tab: 'editing', label: 'See Each Formatting Control on the Editing Tab' },
-};
-
-// Tables: the row and column edits inside a table element. They are sent as
-// Element events typed TableRow / TableColumn, and the element charts above
-// leave them out, so a table row never counts as an element. The table
-// itself (Element·Added·Table) stays in Tools Added, and cell and preset
-// edits in Elements Changed with the other formatting controls.
-export const TABLE_ROWS_ADDED = chart(
-  'Element',
-  'Added',
-  'Rows & Columns Added',
-  'A row or column inserted into a table.',
-  { types: TABLE_PARTS },
-);
-
-export const TABLE_ROWS_REMOVED = chart(
-  'Element',
-  'Deleted',
-  'Rows & Columns Removed',
-  'A row or column taken out of a table.',
-  { types: TABLE_PARTS, rising: 'neutral' },
-);
-
-export const TABLE_ROWS_MOVED = chart(
-  'Element',
-  'Reordered',
-  'Rows & Columns Moved',
-  'A table row or column dragged to a new position.',
-  { types: TABLE_PARTS },
-);
-
-export const TABLE_STYLE_TOGGLES = chart(
-  'Element',
-  'Toggled',
-  'Header & Zebra Toggles',
-  'A table header row, header column or zebra striping switched on or off.',
-  { types: TABLE_TOGGLES },
-);
-
-export const TABLES: MetricStack = {
-  stack: true,
-  title: 'Tables',
-  blurb:
-    'Editing inside a table: rows and columns added, removed and moved, and its header and zebra switches.',
-  members: [TABLE_ROWS_ADDED, TABLE_ROWS_REMOVED, TABLE_ROWS_MOVED, TABLE_STYLE_TOGGLES],
 };
 
 // Undo and redo. (Document·Reverted, the removed Activity panel's per-entry revert, is a
@@ -695,17 +402,10 @@ export const EXPORT_OPTIONS = chart(
   { types: ['PatternExport'] },
 );
 
-export const TAB_IMPORTS = chart(
-  'Tab',
-  'Imported',
-  'Tabs Imported',
-  'A tab imported from a livesites JSON export.',
-);
-
 export const EXPORT_AND_IMPORT: MetricStack = {
   stack: true,
   title: 'Export & Import',
-  blurb: 'Diagrams leaving livesites as files and text, and tabs coming in from JSON exports.',
-  members: [EXPORTS, EXPORT_OPTIONS, TAB_IMPORTS],
+  blurb: 'Sites leaving livesites as files and text.',
+  members: [EXPORTS, EXPORT_OPTIONS],
   seeAlso: { tab: 'editing', label: 'See Each Export Format on the Editing Tab' },
 };

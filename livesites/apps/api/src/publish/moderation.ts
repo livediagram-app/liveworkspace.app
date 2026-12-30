@@ -5,6 +5,7 @@
 //   GET  /api/moderation/sites?host=<hostname, or a free address's URL>
 //   GET  /api/moderation/reports?since=<ms>
 
+import { timingSafeEqual } from '@liveworkspace/api-kit/service-keys';
 import { json } from '../responses';
 import type { Env } from '../types';
 import { addressKeyOf } from './publish-env';
@@ -13,26 +14,13 @@ import type { ModerationAction } from './registry-core';
 
 const ACTIONS: readonly ModerationAction[] = ['hold', 'restore', 'take-down'];
 
-async function tokenMatches(given: string, expected: string): Promise<boolean> {
-  const enc = new TextEncoder();
-  const [a, b] = await Promise.all([
-    crypto.subtle.digest('SHA-256', enc.encode(given)),
-    crypto.subtle.digest('SHA-256', enc.encode(expected)),
-  ]);
-  const x = new Uint8Array(a);
-  const y = new Uint8Array(b);
-  let diff = 0;
-  for (let i = 0; i < x.length; i++) diff |= x[i]! ^ y[i]!;
-  return diff === 0;
-}
-
 export async function handleModeration(request: Request, env: Env): Promise<Response> {
   const notFound = () => json({ error: 'not_found' }, { status: 404 });
   const registry = siteRegistry(env);
   if (!env.MODERATION_TOKEN || !registry) return notFound();
   const bearer =
     /^Bearer\s+(.+)$/i.exec(request.headers.get('authorization') ?? '')?.[1]?.trim() ?? '';
-  if (!bearer || !(await tokenMatches(bearer, env.MODERATION_TOKEN))) return notFound();
+  if (!bearer || !(await timingSafeEqual(bearer, env.MODERATION_TOKEN))) return notFound();
   const url = new URL(request.url);
   const segments = url.pathname.replace(/^\//, '').split('/');
 

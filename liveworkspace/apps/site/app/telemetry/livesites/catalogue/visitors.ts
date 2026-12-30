@@ -3,14 +3,8 @@
 
 import { pageViewApp, type PageViewApp } from '@livesites/api-schema';
 import type { Metric, MetricStack } from '../../_shared/metric-series';
-import {
-  ACTION_SIGN_IN_NUDGE,
-  PAGES_TOUR_OFFERED,
-  ELEMENT_TOURS_OFFERED,
-  NEW_VERSION_OFFERED,
-} from './features';
+import { ACTION_SIGN_IN_NUDGE, NEW_VERSION_OFFERED } from './features';
 import { chart } from '../../_shared/catalogue-helpers';
-import { ELEMENT_TOUR_KINDS, elementTourTokens } from '../element-tour-kinds';
 
 export const NEW_VISITORS: Metric = {
   category: 'Participant',
@@ -124,149 +118,14 @@ export const WELCOME_DIALOG_CLOSED = chart(
   { types: ['Welcome'] },
 );
 
-// The Pages tour (docs/specs/007-editor/pages-tour.md): its own funnel.
-export const PAGES_TOUR_DECLINED = chart(
-  'UI',
-  'Closed',
-  'Pages Tours Declined',
-  'The Pages tour turned down on its welcome card, before it started (until 25 October 2026, when tours stopped offering themselves).',
-  { types: ['PagesTourOffer'], rising: 'neutral' },
-);
-
-export const PAGES_TOURS_STARTED = chart(
-  'UI',
-  'Started',
-  'Pages Tours Started',
-  'The Pages tour started.',
-  { types: ['PagesTour'] },
-);
-
-export const PAGES_TOUR_STEPS_VIEWED = chart(
-  'UI',
-  'View',
-  'Pages Tour Steps Viewed',
-  'A step of the Pages tour shown.',
-  { typeIn: (t) => (t ?? '').startsWith('PagesTourStep') },
-);
-
-export const PAGES_TOURS_COMPLETED = chart(
-  'UI',
-  'Ended',
-  'Pages Tours Completed',
-  'The Pages tour run to its last step.',
-  { types: ['PagesTourCompleted'] },
-);
-
-export const PAGES_TOURS_SKIPPED = chart(
-  'UI',
-  'Ended',
-  'Pages Tours Skipped',
-  'The Pages tour closed before its end.',
-  { types: ['PagesTourSkipped'], rising: 'neutral' },
-);
-
-export const PAGES_TOUR: MetricStack = {
-  stack: true,
-  title: 'Pages Tour',
-  blurb:
-    'The first time in Pages mode: the Pages tour offered, stepped through, finished or skipped.',
-  members: [
-    PAGES_TOUR_OFFERED,
-    PAGES_TOUR_DECLINED,
-    PAGES_TOURS_STARTED,
-    PAGES_TOUR_STEPS_VIEWED,
-    PAGES_TOURS_COMPLETED,
-    PAGES_TOURS_SKIPPED,
-  ],
-  headline: PAGES_TOURS_STARTED,
-};
-
-// Element tours (docs/specs/007-editor/element-tours.md): a tour of one element type, offered beside a selected one.
-// One stack for them all, as Show Me's: offered, declined, started (and started per element), steps, how they end.
-export const ELEMENT_TOURS_DECLINED = chart(
-  'UI',
-  'Closed',
-  'Element Tours Declined',
-  'An element tour turned down with the cross on its Tour toolbar.',
-  { types: elementTourTokens('Offer'), rising: 'neutral' },
-);
-
-export const ELEMENT_TOURS_STARTED = chart(
-  'UI',
-  'Started',
-  'Element Tours Started',
-  'Play pressed on the Tour toolbar beside a selected element.',
-  { types: elementTourTokens() },
-);
-
-export const ELEMENT_TOURS_BY_KIND: Metric[] = ELEMENT_TOUR_KINDS.map((k) =>
-  chart('UI', 'Started', `${k.title} Tours Started`, `Play pressed beside a selected ${k.title}.`, {
-    types: [k.token],
-  }),
-);
-
-export const ELEMENT_TOUR_STEPS_VIEWED = chart(
-  'UI',
-  'View',
-  'Element Tour Steps Viewed',
-  'A step of an element tour shown.',
-  { typeIn: (t) => ELEMENT_TOUR_KINDS.some((k) => (t ?? '').startsWith(`${k.token}Step`)) },
-);
-
-export const ELEMENT_TOURS_COMPLETED = chart(
-  'UI',
-  'Ended',
-  'Element Tours Completed',
-  'An element tour run to its last card.',
-  { types: elementTourTokens('Completed') },
-);
-
-export const ELEMENT_TOURS_SKIPPED = chart(
-  'UI',
-  'Ended',
-  'Element Tours Skipped',
-  'An element tour closed before its end.',
-  { types: elementTourTokens('Skipped'), rising: 'neutral' },
-);
-
-export const ELEMENT_TOURS: MetricStack = {
-  stack: true,
-  title: 'Element Tours',
-  blurb:
-    'Tours of one element type, offered beside a selected one: offered, declined, started, stepped through, finished or skipped.',
-  members: [
-    ELEMENT_TOURS_OFFERED,
-    ELEMENT_TOURS_DECLINED,
-    ELEMENT_TOURS_STARTED,
-    ...ELEMENT_TOURS_BY_KIND,
-    ELEMENT_TOUR_STEPS_VIEWED,
-    ELEMENT_TOURS_COMPLETED,
-    ELEMENT_TOURS_SKIPPED,
-  ],
-  headline: ELEMENT_TOURS_STARTED,
-};
-
-// Show Me (docs/specs/007-editor/show-me.md): the on-demand tours of one surface each. Never offered, so each starts
-// only when its button is pressed. One stack for all of them: every start, the starts per surface, then how they end.
-const SHOW_ME_SURFACES = [
-  { token: 'ShareTour', title: 'Share', where: 'the Share dialog' },
-  { token: 'WireframeTour', title: 'Wireframe', where: 'a wireframe page’s panel' },
-  { token: 'SankeyFlowsTour', title: 'Sankey Flows', where: 'a Sankey’s Flows dialog' },
-  { token: 'TabStyleTour', title: 'Tab Style', where: 'the Tab Style dialog' },
-] as const;
-
+// Show Me (docs/specs/007-editor/show-me.md): the on-demand tour of one surface. Never offered, so it starts only when
+// its button is pressed. The Share dialog's is the one livesites has.
 export const SHOW_ME_TOURS_STARTED = chart(
   'UI',
   'Started',
   'Show Me Tours Started',
-  'Show Me pressed, on any surface.',
-  { types: SHOW_ME_SURFACES.map((s) => s.token) },
-);
-
-export const SHOW_ME_TOURS_BY_SURFACE: Metric[] = SHOW_ME_SURFACES.map((s) =>
-  chart('UI', 'Started', `${s.title} Tours Started`, `Show Me pressed in ${s.where}.`, {
-    types: [s.token],
-  }),
+  'Show Me pressed in the Share dialog.',
+  { types: ['ShareTour'] },
 );
 
 export const SHOW_ME_TOURS_COMPLETED = chart(
@@ -274,7 +133,7 @@ export const SHOW_ME_TOURS_COMPLETED = chart(
   'Ended',
   'Show Me Tours Completed',
   'A Show Me tour run to its end.',
-  { types: SHOW_ME_SURFACES.map((s) => `${s.token}Completed`) },
+  { types: ['ShareTourCompleted'] },
 );
 
 export const SHOW_ME_TOURS_SKIPPED = chart(
@@ -282,31 +141,25 @@ export const SHOW_ME_TOURS_SKIPPED = chart(
   'Ended',
   'Show Me Tours Skipped',
   'A Show Me tour closed before its end.',
-  { types: SHOW_ME_SURFACES.map((s) => `${s.token}Skipped`), rising: 'neutral' },
+  { types: ['ShareTourSkipped'], rising: 'neutral' },
 );
 
 export const SHOW_ME_TOURS: MetricStack = {
   stack: true,
   title: 'Show Me Tours',
-  blurb: 'Show Me, on every surface that has one: started, finished or skipped.',
-  members: [
-    SHOW_ME_TOURS_STARTED,
-    ...SHOW_ME_TOURS_BY_SURFACE,
-    SHOW_ME_TOURS_COMPLETED,
-    SHOW_ME_TOURS_SKIPPED,
-  ],
+  blurb: 'Show Me in the Share dialog: started, finished or skipped.',
+  members: [SHOW_ME_TOURS_STARTED, SHOW_ME_TOURS_COMPLETED, SHOW_ME_TOURS_SKIPPED],
   headline: SHOW_ME_TOURS_STARTED,
 };
 
-// Every guided tour in one Dashboard stack, one line per tour started (docs/specs/017-telemetry/telemetry.md).
-// Ten tour stacks took most of the Visitors group; each tour's own funnel is in Pages & Help's
-// Tours & Prompts section, which this links to.
+// Every guided tour in one Dashboard stack, one line per tour started (docs/specs/017-telemetry/telemetry.md); each
+// tour's own funnel is on the Tours & Prompts tab, which this links to.
 export const ONBOARDING_TOURS: MetricStack = {
   stack: true,
   title: 'Onboarding Tours',
   blurb:
-    'Every guided tour started, one line per tour. How far people get through each one is in Pages & Help.',
-  members: [PAGES_TOURS_STARTED, ELEMENT_TOURS_STARTED, SHOW_ME_TOURS_STARTED],
+    'Every guided tour started, one line per tour. How far people get through each one is on the Tours & Prompts tab.',
+  members: [SHOW_ME_TOURS_STARTED],
   seeAlso: { tab: 'tours', label: 'See Each Tour on the Tours & Prompts Tab' },
 };
 

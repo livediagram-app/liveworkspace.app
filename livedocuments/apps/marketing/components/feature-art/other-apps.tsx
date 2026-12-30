@@ -1,7 +1,7 @@
 // Feature illustrations for the work a document hands to the other liveworkspace apps, the Collaborate category's
 // "Your other apps" cards: Ask AI in Tools answering from the document, Send to Plan turning picked words into a
 // liveplanner card, Start a Call Here opening a livehuddle call, and Connect a File adding another app's file as a tab.
-// Same stage, parts and 6s timeline as ./review (app/feature-art/canvas.css); every piece settles to its finished
+// Same stage, parts and 6s timeline as ./review (@liveworkspace/marketing-site css/feature-art/canvas.css); every piece settles to its finished
 // frame under reduced motion.
 
 import {

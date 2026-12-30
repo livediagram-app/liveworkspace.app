@@ -1,7 +1,6 @@
 // What the site page loads on demand (docs/specs/016-platform/web-performance.md; lib/editor-deferred-code.ts).
-// Each of these was a static import that put a surface most visits never open, or content most boards never
-// draw, in every site's first load: together about 224 KiB gzipped. A static import of any of them again
-// passes every other test; this one fails.
+// Each of these was a static import that put a surface most visits never open in every site's first load. A static
+// import of any of them again passes every other test; this one fails.
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
@@ -15,29 +14,12 @@ const importsOf = (path: string) => staticImports(read(path));
 describe('the site page’s first load', () => {
   it.each([
     ['app/site/[id]/EditorView.tsx', '@/components/panels/EditorSearchPanel'],
-    ['components/tour/EditorTours.tsx', '@/components/tour/ElementTourHost'],
     ['app/site/[id]/editor-page.tsx', '@/components/panels/Explorer'],
     ['components/canvas/useCanvasChromePanels.tsx', '@/components/panels/Explorer'],
-    ['components/canvas/Canvas.tsx', '@/components/canvas/CanvasPages'],
-    ['components/canvas/CanvasWorldLayer.tsx', '@/components/canvas/CanvasPages'],
-    ['components/canvas/ElementFaceRouter.tsx', '@/components/canvas/TableView'],
-    ['components/canvas/QuickStyleHost.tsx', '@/components/canvas/QuickStyleBar'],
-    // Inspect's Export: its tab exporters and page motion load at the press.
-    ['lib/inspect-export.ts', './export-tab'],
     // Start a Site and every site template's words, only on a tab with no site yet.
     ['components/site/SitePanels.tsx', './StartSiteDialog'],
   ])('%s loads %s on demand', (file, module) => {
     expect(importsOf(file)).not.toContain(module);
-  });
-
-  it('loads the tool panels on demand', () => {
-    const imports = importsOf('components/canvas/useCanvasToolPanels.tsx');
-    expect(imports.filter((m) => m.startsWith('@/components/panels/'))).toEqual([]);
-  });
-
-  it('takes the template overrides from the builders loaded at the press', () => {
-    const src = read('app/site/[id]/useTemplateFlow.ts');
-    expect(src).not.toMatch(/^import\s+\{[^}]*\btemplateCanvasOverrides\b/m);
   });
 
   // The Explorer opens only from the canvas's menu button (docs/specs/007-editor/toolbar-layout.md): the status

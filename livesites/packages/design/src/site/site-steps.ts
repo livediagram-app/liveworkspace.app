@@ -26,9 +26,6 @@ export function siteStepsOf(before: Site | undefined, after: Site | undefined): 
   };
 }
 
-export const siteStepsEmpty = (s: SiteSteps | null) =>
-  !s || (s.pages.length === 0 && s.sections.length === 0);
-
 export function parseSiteSteps(v: unknown): SiteSteps | null {
   if (!v || typeof v !== 'object') return null;
   const o = v as Record<string, unknown>;

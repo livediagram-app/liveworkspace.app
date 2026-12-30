@@ -1,6 +1,4 @@
-// Tokens every scene's SVG art shares (@liveworkspace/marketing-site lib/art-tokens.ts), and this product's own:
-// you on the canvas, in its hue.
+// Tokens every scene's SVG art shares (@liveworkspace/marketing-site lib/art-tokens.ts), and you on the canvas in this
+// product's hue, the rose the cards shared with livesites draw you in too.
 
-export { FONT, TEAMMATE, at } from '@liveworkspace/marketing-site/lib/art-tokens';
-
-export const YOU = '#e11d48';
+export { FONT, TEAMMATE, YOU_ROSE as YOU, at } from '@liveworkspace/marketing-site/lib/art-tokens';

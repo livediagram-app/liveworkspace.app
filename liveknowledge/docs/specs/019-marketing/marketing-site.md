@@ -72,7 +72,7 @@ A band in the brand mark's lime (`@liveknowledge/ui` `hero-band.css`) over the d
 - The art is drawn in the app as SVG and React on one kit (`components/feature-art/kit.tsx`: the frame, the card with its lime offset shadow, ticks, pills, lines of writing), in the brand ramp and slate, following light and dark. One file per section, none past the shared 650-line limit.
 - `WorkspaceArt` names each app with the shared brand component (`Brand` from `@liveknowledge/ui`: logo mark and wordmark), never a hand-drawn logo.
 - Review Due is drawn in orange, the nearest hue to the editor's pill that keeps the fork's brand hue off the art.
-- Motion is the kit's `fa-*` loops (`app/feature-art/core.css`) and the knowledgebase timeline (`kb-*`, `app/feature-art/knowledge.css`, owner 2026-11-21: "landing illustrations should be animated"): on one 8s loop, each drawing assembles in order (rows and cards rise in, lines of writing type in, ticks and pills pop) and holds, then starts again. Transform, opacity and a stroke's dash only; still, and finished, under reduced motion; each frame is `content-visibility: auto`, so a drawing off screen rests.
+- Motion is the kit's `fa-*` loops (`../packages/marketing-site/src/css/feature-art/core.css`) and the knowledgebase timeline (`kb-*`, `app/feature-art/knowledge.css`, owner 2026-11-21: "landing illustrations should be animated"): on one 8s loop, each drawing assembles in order (rows and cards rise in, lines of writing type in, ticks and pills pop) and holds, then starts again. Transform, opacity and a stroke's dash only; still, and finished, under reduced motion; each frame is `content-visibility: auto`, so a drawing off screen rests.
 
 ### Feature pages
 

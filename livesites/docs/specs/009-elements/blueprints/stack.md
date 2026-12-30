@@ -2,14 +2,11 @@
 
 Derived from [The stack](../stack.md). Defaults in [DEFAULTS.md](DEFAULTS.md) as `Dn`.
 
-| File                                                | Role                                                      |
-| --------------------------------------------------- | --------------------------------------------------------- |
-| `../packages/element-model/src/stack.ts`            | Fields, bounds, children, the layout, `settleStacks`      |
-| `../packages/element-model/src/containment.ts`      | `stack` joins `CONTAINER_KINDS`                           |
-| `apps/live/lib/settle-tabs.ts`                      | Settles stacks per changed tab (after keys, before chips) |
-| `packages/design/src/stored-tab.ts`                 | Settles stacks on read                                    |
-| `apps/live/components/palette/StackMenuSection.tsx` | Arrangement, columns, gap, padding, align                 |
-| `apps/live/app/canvas-motion.css`                   | The reflow glide                                          |
+| File                                           | Role                                                 |
+| ---------------------------------------------- | ---------------------------------------------------- |
+| `../packages/element-model/src/stack.ts`       | Fields, bounds, children, the layout, `settleStacks` |
+| `../packages/element-model/src/containment.ts` | `stack` joins `CONTAINER_KINDS`                      |
+| `packages/design/src/stored-tab.ts`            | Settles stacks on read                               |
 
 ## Domain and naming
 
@@ -95,25 +92,14 @@ against the same budget.
 
 - Starting content (D192): 360 × 160 row, gap 16, padding 16, centre aligned, empty label; drawn with a 1 px dashed
   outline at 50% of the border colour and no fill.
-- Reflow glide: elements carry `data-stacked` while a stack holds them; CSS transitions `left` and `top` over 160 ms
-  ease-out, none under reduced motion or while dragging.
-
-## Accessibility
-
-Menu tiles named "Row Stack", "Column Stack", "Grid Stack", "Align Start / Centre / End"; sliders labelled.
-
-## Observability
-
-`Element·Added·Stack`; `Element·Changed·StackDirection`, `StackColumns`, `StackGap`, `StackPadding`, `StackAlign`.
 
 ## Testing
 
-| Rule                              | Test file                                                |
-| --------------------------------- | -------------------------------------------------------- |
-| Children, layout per arrangement  | `packages/design/src/stack.test.ts`                      |
-| Settle (I1 to I3), nesting, carry | same                                                     |
-| Budget                            | `packages/design/src/stack.perf.test.ts`                 |
-| Menu section                      | `apps/live/components/palette/StackMenuSection.test.tsx` |
+| Rule                              | Test file                                |
+| --------------------------------- | ---------------------------------------- |
+| Children, layout per arrangement  | `packages/design/src/stack.test.ts`      |
+| Settle (I1 to I3), nesting, carry | same                                     |
+| Budget                            | `packages/design/src/stack.perf.test.ts` |
 
 ## Constants and configuration
 

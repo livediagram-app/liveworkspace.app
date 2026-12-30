@@ -10,7 +10,7 @@ import {
   templatePath,
 } from '@liveworkspace/marketing-site/lib/template-pages';
 
-import { Breadcrumb } from '@/components/Breadcrumb';
+import { Breadcrumb } from '@liveworkspace/marketing-site/components/Breadcrumb';
 import { TemplateHeroPicture } from '@/components/TemplateHeroPicture';
 import { TemplateInside } from '@/components/TemplateInside';
 import { CLOSING } from '@/components/StartDrawingCta';

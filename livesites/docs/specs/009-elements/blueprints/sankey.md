@@ -5,36 +5,20 @@ Defaults applied where the spec is silent are ledgered in [DEFAULTS.md](DEFAULTS
 
 Scope, by file:
 
-| File                                                                                  | Role                                                                                                                  |
-| ------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------- |
-| `../packages/element-model/src/sankey-model.ts`                                       | Types, option lists, bounds, `SANKEY_DEFAULT_FLOWS`, `sankeyGraph`, name/number formatting, node-style edits          |
-| `../packages/element-model/src/sankey-layout.ts`                                      | `sankeyLayout`: columns, scale, relaxation, band stacking, `sankeyBandPath`, `sankeyCentrePath`                       |
-| `../packages/element-model/src/sankey-frame.ts`                                       | `sankeyFrame`: colours, band paint, labels and their collisions, summary, readouts                                    |
-| `../packages/element-model/src/sankey-text.ts`                                        | `parseSankeyText`, `sankeyFlowsToText`, `readSankeyNumber`                                                            |
-| `../packages/element-model/src/svg-render-sankey.ts`                                  | `svgSankey`: the export                                                                                               |
-| `packages/design/src/shape-kind.ts`, `validate.ts`                                    | `'sankey'` in `ShapeKind` and `SHAPE_KINDS`                                                                           |
-| `packages/design/src/validate-shape.ts`                                               | Field checks                                                                                                          |
-| `packages/design/src/element-normalise.ts`                                            | `normaliseSankey`: agent input                                                                                        |
-| `packages/design/src/shape-factory.ts`                                                | Default size and starter flows                                                                                        |
-| `../packages/element-model/src/data-shapes.ts`                                        | `isSelfDrawingShape` membership, `takesChartPalette`                                                                  |
-| `packages/design/src/animation-membership.ts`                                         | Sankey owns its animation set                                                                                         |
-| `packages/design/src/colors.ts`                                                       | `SELF_PAINTING_SHAPES` member                                                                                         |
-| `apps/live/components/canvas/SankeyView.tsx`                                          | Canvas view (lazy chunk), hover, animations                                                                           |
-| `apps/live/components/palette/SankeyMenuSection.tsx`                                  | The Sankey flyout: Flows, Bands, Layout, Labels, Leftovers, Text sections                                             |
-| `apps/live/components/dialogs/SankeyFlowsDialog.tsx`                                  | Flows dialog shell, tabs, preview, import                                                                             |
-| `../packages/workbench/src/components/dialogs/SankeyFlowsTable.tsx`                   | Table tab: steps, node groups, Add a Flow area, leftover switches                                                     |
-| `../packages/workbench/src/components/dialogs/SankeyFlowRow.tsx`                      | One row: → To, Amount, Send On, remove (a loose row adds its From)                                                    |
-| `../packages/workbench/src/lib/sankey-flow-levels.ts`                                 | `flowLevels` (rows into steps and node groups), `flowTotals`, `flowNodeColors`                                        |
-| `../packages/workbench/src/components/palette/sankey-menu-glyphs.tsx`                 | The Display option glyphs (on the raw-SVG art allowlist)                                                              |
-| `../packages/workbench/src/components/dialogs/SankeyNodeStrip.tsx`                    | Node chips and rename                                                                                                 |
-| `apps/live/components/tour/SankeyFlowsTour.tsx`, `sankey-flows-tour-steps.ts`         | Show Me on the Flows dialog, binding the workbench's `createSankeyFlowsTour`: button, stage, steps fixed at the press |
-| `apps/live/components/tour/sankey-element-tour-steps.ts`, `ElementTourHost.tsx`       | The Sankey element tour ([Element tours](../../007-editor/element-tours.md)): steps, the parts lifted, the host       |
-| `../packages/workbench/src/lib/sankey-tour-focus.ts`, `sankey-flows-dialog-handle.ts` | The band or node a tour step lifts (`data-sankey-band` / `data-sankey-node`); the open dialog's tab switches          |
-| `../packages/workbench/src/lib/sankey-flow-rows.ts`                                   | Draft rows, reasons copy, balance notes, paste, `rowFrom`, `withTrailingBlank`                                        |
-| `apps/live/lib/sankey-edit.ts`                                                        | `canEditSankey`                                                                                                       |
-| `apps/live/hooks/canvas/useSankeySetters.ts`                                          | `setSankeyFlows`, `setSankeyNodeColorSelected`, `setSankeyOptionSelected`                                             |
-| `apps/live/app/canvas-motion.css`                                                     | `lvd-sankey-grow`, `-flow`, `-cascade`, `-pulse`, `-rise`                                                             |
-| `apps/live/components/palette/tile-defs/concept-tiles.tsx`                            | Tile `tools:sankey`, section `build`                                                                                  |
+| File                                                 | Role                                                                                                         |
+| ---------------------------------------------------- | ------------------------------------------------------------------------------------------------------------ |
+| `../packages/element-model/src/sankey-model.ts`      | Types, option lists, bounds, `SANKEY_DEFAULT_FLOWS`, `sankeyGraph`, name/number formatting, node-style edits |
+| `../packages/element-model/src/sankey-layout.ts`     | `sankeyLayout`: columns, scale, relaxation, band stacking, `sankeyBandPath`, `sankeyCentrePath`              |
+| `../packages/element-model/src/sankey-frame.ts`      | `sankeyFrame`: colours, band paint, labels and their collisions, summary, readouts                           |
+| `../packages/element-model/src/sankey-text.ts`       | `parseSankeyText`, `sankeyFlowsToText`, `readSankeyNumber`                                                   |
+| `../packages/element-model/src/svg-render-sankey.ts` | `svgSankey`: the export                                                                                      |
+| `packages/design/src/shape-kind.ts`, `validate.ts`   | `'sankey'` in `ShapeKind` and `SHAPE_KINDS`                                                                  |
+| `packages/design/src/validate-shape.ts`              | Field checks                                                                                                 |
+| `packages/design/src/element-normalise.ts`           | `normaliseSankey`: agent input                                                                               |
+| `packages/design/src/shape-factory.ts`               | Default size and starter flows                                                                               |
+| `../packages/element-model/src/data-shapes.ts`       | `isSelfDrawingShape` membership, `takesChartPalette`                                                         |
+| `packages/design/src/animation-membership.ts`        | Sankey owns its animation set                                                                                |
+| `packages/design/src/colors.ts`                      | `SELF_PAINTING_SHAPES` member                                                                                |
 
 ## Domain and naming
 
@@ -48,8 +32,6 @@ Scope, by file:
 | Set aside   | `SankeySkipReason`                              | A flow not drawn: `empty-name`, `self`, `value`, `loop`, `too-many`  |
 | Node style  | `SankeyNodeStyle = { name, color?, leftover? }` | A recoloured node, or one whose leftover is switched off             |
 | Leftover    | `sankeyDrawnFlows`, `frame.leftover(band)`      | A drawn, never stored, flow of what a middle node keeps              |
-| Step        | `FlowLevel`, `sankeyColumns(graph, 'left')`     | A column of the Flows table, as By Step lays it out                  |
-| Add a Flow  | `FlowLevels.loose`, `withTrailingBlank`         | The table's area of rows with no group yet, and its blank line       |
 | Band colour | `SankeyLinkColor`                               | `gradient` (Blend), `source` (From), `target` (To), `neutral` (Grey) |
 | Layout      | `SankeyAlign`                                   | `justify` (Ends Right), `left` (By Step)                             |
 | Labels      | `SankeyValueLabel`                              | `value` (Amount), `percent`, `none` (Names Only)                     |
@@ -80,15 +62,6 @@ outgoing) - offset(band in node's incoming)` and `w = value * column span`; righ
    (`sankeyNodeLeftover`), append `{ from: node, to: leftoverName || 'Leftover', value: diff }` after the stored
    flows. `frame.leftover(b)` is `b.flow >= stored`; such bands, and a leftover node no stored flow names, paint
    `SANKEY_NEUTRAL_BAND`; `layout.skipped` keeps only stored rows.
-9. **Table grouping** (`flowLevels(grouped, writing)`): rows with an empty cleaned From, or keyed in `writing`,
-   are loose; the rest group by cleaned From in first-written order; a group's step is its node's
-   `sankeyColumns(graph, 'left')` column (0 when not drawn). Only steps holding a group exist. `grouped` is
-   replaced by the live rows when their key set changes (keeping the old loose keys in `writing`) and when focus
-   leaves the table (clearing `writing`). The draft always ends in one blank row (`withTrailingBlank`, not past
-   200 filled rows).
-10. **Edits.** Dialog draft → `flowsToStore` (wholly blank rows dropped) → `setSankeyFlows(id, flows, nodes)`
-    → `cleanSankeyFlows`, `pruneSankeyNodes` → one commit, `Element·Changed·SankeyFlows`. A store whose
-    `[flows, nodes]` JSON equals the last is skipped.
 
 Invariants: **I1** the same flows in the same box lay out identically; **I2** no node leaves the area;
 **I3** nodes in a column never overlap; **I4** every band's width / value is the same `ky`.
@@ -121,29 +94,25 @@ dropped).
 | `sankeyNodes[].leftover`                                           | persisted | Only `false` is stored; kept by colour edits and renames, pruned with the node |
 | Leftover flows                                                     | derived   | Never stored; recomputed per frame                                             |
 | `sankeyAnim`, `sankeyAnimSpeed`, `sankeyAnimRepeat`                | persisted | Absent = still                                                                 |
-| Dialog draft, hover                                                | ephemeral |                                                                                |
 
 No migration: a new kind.
 
 ## Errors and edge cases
 
-| #   | Case                                                            | Handling                                                                                                                                          |
-| --- | --------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------- |
-| E1  | No flows / all set aside                                        | Dashed outline, "No flows yet" (+ "Double-click to add flows" for an Editor) (`D168`)                                                             |
-| E2  | Loop                                                            | The closing flow set aside, `loop` reason                                                                                                         |
-| E3  | Value text not a number                                         | Stored as 0, `value` reason                                                                                                                       |
-| E4  | Huge vs tiny flow                                               | Tiny band drawn 1px                                                                                                                               |
-| E5  | Crowded labels                                                  | Collision pass hides; readout still names                                                                                                         |
-| E6  | Paste past 200 rows                                             | Sliced to 200                                                                                                                                     |
-| E7  | Text line unreadable                                            | Named in `unread`, nothing else lost                                                                                                              |
-| E7b | Text past 200 flows, or a name the bracket form misreads        | The lines past the cap are named in `unread`; `sankeyFlowsToText` writes a flow with such a name as a quoted CSV row, read before the brackets    |
-| E8  | Element deleted, locked or no longer editable while dialog open | The dialog closes (`useCloseVanishedDialogs`, with its own `canEditSankey` check), so an undo or an unlock that brings it back does not reopen it |
-| E9  | Locked diagram                                                  | No menu sections, no dialog (`canEditSankey`)                                                                                                     |
-| E10 | Leftover name equals a written node                             | Leftovers join that node, in its colour                                                                                                           |
-| E11 | Leftover name equals the node keeping it                        | No leftover for that node (it would flow into itself)                                                                                             |
-| E12 | 200 stored flows                                                | Leftovers fall past the cap and are set aside                                                                                                     |
-| E13 | Overspending node (out > in)                                    | No leftover; listed in the balance notes                                                                                                          |
-| E14 | A row's From typed in Add a Flow                                | Stays in Add a Flow until focus leaves the table                                                                                                  |
+| #   | Case                                                     | Handling                                                                                                                                       |
+| --- | -------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------- |
+| E1  | No flows / all set aside                                 | Dashed outline, "No flows yet" (`D168`)                                                                                                        |
+| E2  | Loop                                                     | The closing flow set aside, `loop` reason                                                                                                      |
+| E3  | Value text not a number                                  | Stored as 0, `value` reason                                                                                                                    |
+| E4  | Huge vs tiny flow                                        | Tiny band drawn 1px                                                                                                                            |
+| E5  | Crowded labels                                           | Collision pass hides; readout still names                                                                                                      |
+| E6  | Paste past 200 rows                                      | Sliced to 200                                                                                                                                  |
+| E7  | Text line unreadable                                     | Named in `unread`, nothing else lost                                                                                                           |
+| E7b | Text past 200 flows, or a name the bracket form misreads | The lines past the cap are named in `unread`; `sankeyFlowsToText` writes a flow with such a name as a quoted CSV row, read before the brackets |
+| E10 | Leftover name equals a written node                      | Leftovers join that node, in its colour                                                                                                        |
+| E11 | Leftover name equals the node keeping it                 | No leftover for that node (it would flow into itself)                                                                                          |
+| E12 | 200 stored flows                                         | Leftovers fall past the cap and are set aside                                                                                                  |
+| E13 | Overspending node (out > in)                             | No leftover; listed in the balance notes                                                                                                       |
 
 ## Security and trust
 
@@ -155,89 +124,40 @@ The text reader (`parseSankeyText`, `readSankeyNumber`) reads whatever is pasted
 backtracking pattern (CodeQL `js/polynomial-redos`), and a line past `SANKEY_LINE_MAX` (1,000 characters) is named
 as unread without being scanned. A test bounds hostile 5,000-character lines at 50 ms in total.
 
-## Performance and limits
-
-Measured (Apple M-series, Node 22, vitest): `sankeyFrame` 0.07 ms for the starter budget, 0.58 ms for 200 flows
-over 120 nodes; `svgSankey` 0.05 ms / 0.81 ms, 6.8 KB / 94 KB of markup; stored flows 314 B / 7.9 KB. The view
-memoises the frame on its inputs, so a drag never re-lays it out. Worst-case Flow animation: 200 dashed strokes
-animated on the compositor-unfriendly `stroke-dashoffset` (paint per frame), opt-in and off under reduced motion.
-A regression test bounds the worst case at 16 ms per layout. Leftovers: `sankeyDrawnFlows` 0.04 ms at 200 flows;
-`sankeyFrame` with them shown 1.34 ms vs 0.88 ms hidden (the 26 leftovers of that worst case sit past the cap).
-The Flows table per keystroke at 200 rows: `flowLevels` 0.14 ms, `rowReasons` 0.06 ms, `balanceNotes` 0.08 ms;
-`flowLevels` has a budget test. Cascade, Pulse and Rise animate opacity and transform only, staggered by a static
-`--lvd-sk-col` (never an animated custom property).
-
 ## Presentation and UX
 
-- Palette: tile `tools:sankey`, last in Concepts, blurb "Flows drawn as wide as the amount they carry".
 - Band opacity 0.42 rest, 0.78 focus, 0.10 dim; unlit nodes 0.35; 150 ms ease-out (`D156`).
 - Labels 10 / 12 / 15 px (`D158`), name semibold, detail at 0.92 size and 0.72 opacity; halo 3 px at 0.75.
-- Dialog: size `3xl`; preview 300 px wide, 150–260 px tall (`D164`); final copy as in the spec.
-
-## Accessibility
-
-- The diagram's SVG is `role="img"` with `aria-label` = `sankeyFrame.summary`.
-- Flows table cells carry `aria-label` "Flow n from / to / amount", `aria-invalid` and `aria-describedby` the
-  reason; the tabs are a `tablist` with arrow keys; the Import control is a labelled file input.
-- Node chips and rename input are labelled; Escape cancels a rename without closing the dialog.
-- Every animation is `animation: none` under `prefers-reduced-motion`.
-- The Table's steps are `section`s labelled by their `Step n` heading; each node group is a `group` named
-  "Flows from <node>"; the leftover switch is a `role="switch"` named "Draw <amount> not sent on from <node> as
-  <name>"; Send On is labelled "Send on from <node>" with a matching Tooltip; the Display pickers are radio groups
-  (`OptionRows`, arrow keys move).
-
-## Web Experience
-
-`SankeyView` and the dialog are `next/dynamic` chunks loaded only when a Sankey is drawn or edited; nothing is
-added to page load (LCP). Hover changes local state in one view (INP). The dialog is a modal and moves nothing
-on the page (CLS).
-
-## Observability
-
-`track('Element', 'Added', 'Sankey')` on create; `Changed` with `SankeyFlows`, `SankeyStyle`, `SankeyAnim` on
-edits; Show Me sends `UI` `Started` `SankeyFlowsTour` and `UI` `Ended` `SankeyFlowsTourCompleted` /
-`SankeyFlowsTourSkipped` (all explained in `../liveworkspace/apps/site/app/telemetry/livesites/event-explanations.ts`). A refused write surfaces through the api's
-generic `invalid tab` path.
 
 ## Testing
 
-| Rule                                                              | Test                                                                                                             |
-| ----------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------- |
-| Graph, set-aside reasons, caps, loops                             | `packages/design/src/sankey.test.ts`                                                                             |
-| Columns, scale, stacking, no crossing, worst-case budget          | `sankey.test.ts`                                                                                                 |
-| Text formats, round trip                                          | `sankey.test.ts`                                                                                                 |
-| Labels, collisions, colours, readouts, summary                    | `packages/design/src/sankey-render.test.ts`                                                                      |
-| Export, validation, agent input, node edits                       | `sankey-render.test.ts`                                                                                          |
-| Every kind renders / validates / sizes                            | `svg-render-coverage`, `shape-factory`, `export-consistency` tests                                               |
-| Draft rows, reasons, balance, paste                               | `../packages/workbench/src/lib/sankey-flow-rows.test.ts`                                                         |
-| Steps, groups, `rowFrom`, colours, budget                         | `../packages/workbench/src/lib/sankey-flow-levels.test.ts`                                                       |
-| Table: steps, Send On, Add a Flow, Enter, paste, leftover switch  | `../packages/workbench/src/components/dialogs/SankeyFlowsTable.test.tsx`                                         |
-| Leftovers: drawn flows, paint, readout, merge, export, validation | `packages/design/src/sankey-render.test.ts`                                                                      |
-| Staggered animations by column                                    | `apps/live/components/canvas/SankeyView.test.tsx`                                                                |
-| Editor gate                                                       | `apps/live/lib/sankey-edit.test.ts`                                                                              |
-| Show Me steps, frozen count, Escape, telemetry                    | `apps/live/components/tour/SankeyFlowsTour.test.tsx`                                                             |
-| Element tour: on the button, steps, lift, dialog hand-off         | `apps/live/components/tour/ElementTourHost.test.tsx`, `sankey-element-tour-steps.test.ts`, `SankeyView.test.tsx` |
+| Rule                                                              | Test                                                               |
+| ----------------------------------------------------------------- | ------------------------------------------------------------------ |
+| Graph, set-aside reasons, caps, loops                             | `packages/design/src/sankey.test.ts`                               |
+| Columns, scale, stacking, no crossing, worst-case budget          | `sankey.test.ts`                                                   |
+| Text formats, round trip                                          | `sankey.test.ts`                                                   |
+| Labels, collisions, colours, readouts, summary                    | `packages/design/src/sankey-render.test.ts`                        |
+| Export, validation, agent input, node edits                       | `sankey-render.test.ts`                                            |
+| Every kind renders / validates / sizes                            | `svg-render-coverage`, `shape-factory`, `export-consistency` tests |
+| Leftovers: drawn flows, paint, readout, merge, export, validation | `packages/design/src/sankey-render.test.ts`                        |
 
 ## Constants and configuration
 
-| Constant                                        | Value                | Provenance / safe range                           |
-| ----------------------------------------------- | -------------------- | ------------------------------------------------- |
-| `SANKEY_MAX_FLOWS`                              | 200                  | Readability; 50–500 keeps layout < 5 ms           |
-| `SANKEY_MAX_NODES`                              | 120                  | Column legibility; ≤ 200                          |
-| `SANKEY_NAME_MAX`                               | 60                   | Label length; 30–120                              |
-| `SANKEY_UNIT_MAX`                               | 8                    | "kWh/yr" fits; 4–12                               |
-| `SANKEY_VALUE_MAX`                              | 1e12                 | Double precision over 200 sums                    |
-| `SANKEY_NODE_WIDTH_PX`                          | 12 (min 6)           | `D159`                                            |
-| `SANKEY_NODE_PAD_*_PX`                          | 4–18                 | `D159`                                            |
-| `SANKEY_RELAX_SWEEPS`                           | 6                    | d3-sankey default; 4–10                           |
-| `SANKEY_MIN_BAND_PX`                            | 1                    | Visibility floor                                  |
-| `SANKEY_LABEL_PX`                               | 10/12/15             | `D158`                                            |
-| `SANKEY_NAME_CHAR_EM` / `SANKEY_DETAIL_CHAR_EM` | 0.6 / 0.56           | `D162`                                            |
-| Band opacities                                  | 0.42/0.78/0.10       | `D156`                                            |
-| `SANKEY_BALANCE_EPSILON`                        | 1e-9                 | Amounts are typed to a few decimals               |
-| `SANKEY_LINE_MAX`                               | 1000                 | Two names and an amount many times over; ≥ 200    |
-| `SANKEY_LEFTOVER_NAME`                          | `Leftover`           | Spec                                              |
-| Stagger per column                              | 0.28 / 0.35 / 0.30 s | Cascade / Pulse / Rise, times the speed; 0.15–0.5 |
+| Constant                                        | Value      | Provenance / safe range                        |
+| ----------------------------------------------- | ---------- | ---------------------------------------------- |
+| `SANKEY_MAX_FLOWS`                              | 200        | Readability; 50–500 keeps layout < 5 ms        |
+| `SANKEY_MAX_NODES`                              | 120        | Column legibility; ≤ 200                       |
+| `SANKEY_NAME_MAX`                               | 60         | Label length; 30–120                           |
+| `SANKEY_UNIT_MAX`                               | 8          | "kWh/yr" fits; 4–12                            |
+| `SANKEY_VALUE_MAX`                              | 1e12       | Double precision over 200 sums                 |
+| `SANKEY_NODE_WIDTH_PX`                          | 12 (min 6) | `D159`                                         |
+| `SANKEY_RELAX_SWEEPS`                           | 6          | d3-sankey default; 4–10                        |
+| `SANKEY_MIN_BAND_PX`                            | 1          | Visibility floor                               |
+| `SANKEY_LABEL_PX`                               | 10/12/15   | `D158`                                         |
+| `SANKEY_NAME_CHAR_EM` / `SANKEY_DETAIL_CHAR_EM` | 0.6 / 0.56 | `D162`                                         |
+| `SANKEY_BALANCE_EPSILON`                        | 1e-9       | Amounts are typed to a few decimals            |
+| `SANKEY_LINE_MAX`                               | 1000       | Two names and an amount many times over; ≥ 200 |
+| `SANKEY_LEFTOVER_NAME`                          | `Leftover` | Spec                                           |
 
 ## Defaults ledger
 

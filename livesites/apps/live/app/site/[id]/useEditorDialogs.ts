@@ -1,11 +1,10 @@
 import { use, useCallback, useEffect, useState } from 'react';
 import { browser } from 'react-dom';
 import { dropSettingsLink, readSettingsLink } from '@liveworkspace/workbench/lib/settings-link';
-import type { CanvasThemeTab } from '@/components/dialogs/CanvasThemeDialog';
 import { track } from '@/lib/telemetry';
 import { useOpenSettingsRequests } from '@liveworkspace/workbench/hooks/ui/useOpenSettingsRequests';
 
-// Top-level modal/dialog visibility for the editor: Search, Settings, the Share dialog, the per-tab Export / Import dialogs, and the
+// Top-level modal/dialog visibility for the editor: Search, Settings, the Share dialog, the Export dialog, and the
 // Collaborators modal.
 // Pure open/closed UI flags with no design-data coupling: a self-
 // contained slice composed into useEditorState and spread into its
@@ -75,17 +74,7 @@ export function useEditorDialogs() {
     setShareStartView(view);
     setShareDialogOpen(true);
   }, []);
-  // The right-click Canvas/Theme dialog (docs/specs/011-theme/canvas-and-theme-dialog.md). null = closed; the
-  // value is which tab it opened on. A single flag drives both the open
-  // state and the active tab.
-  const [canvasThemeTab, setCanvasThemeTab] = useState<CanvasThemeTab | null>(null);
   const [exportOpen, setExportOpen] = useState(false);
-  // Whether the open Export dialog targets the whole active tab or just
-  // the current multi-selection. A plain enum flag (no element data) so
-  // this slice stays design-data-free; EditorView derives the scoped
-  // tab live from `multiSelectedIds` when scope is 'selection'.
-  const [exportScope, setExportScope] = useState<'tab' | 'selection'>('tab');
-  const [importOpen, setImportOpen] = useState(false);
   // The Collaborators modal (docs/specs/012-collaboration/collaborator-enhancements.md), opened from a tab's presence stack.
   // null = closed; otherwise `focusId` is whose avatar was clicked (null from
   // the "+N" badge), which the modal highlights.
@@ -96,15 +85,12 @@ export function useEditorDialogs() {
   }, []);
   const closeCollaborators = useCallback(() => setCollaborators(null), []);
 
-  // Rename-request nonces. The command palette (useEditorCommands) can't reach
-  // into the Explorer panel's Current card or TabBar's local inline-rename state, so it bumps a
-  // monotonic counter: the canvas chrome opens the Explorer on the item's name for the first
-  // (useRenameCurrentRequest), and TabBar enters edit mode for the second. A number (not a
+  // Rename-request nonce. The command palette (useEditorCommands) can't reach
+  // into the Explorer panel's Current card, so it bumps a monotonic counter: the canvas
+  // chrome opens the Explorer on the item's name (useRenameCurrentRequest). A number (not a
   // boolean) so a repeated request always re-triggers.
   const [renameSiteNonce, setRenameSiteNonce] = useState(0);
   const requestRenameSite = useCallback(() => setRenameSiteNonce((n) => n + 1), []);
-  const [renameTabNonce, setRenameTabNonce] = useState(0);
-  const requestRenameTab = useCallback(() => setRenameTabNonce((n) => n + 1), []);
 
   return {
     searchOpen,
@@ -121,20 +107,12 @@ export function useEditorDialogs() {
     setShareDialogOpen,
     shareStartView,
     openShareOn,
-    canvasThemeTab,
-    setCanvasThemeTab,
     exportOpen,
     setExportOpen,
-    exportScope,
-    setExportScope,
-    importOpen,
-    setImportOpen,
     collaborators,
     openCollaborators,
     closeCollaborators,
     renameSiteNonce,
     requestRenameSite,
-    renameTabNonce,
-    requestRenameTab,
   };
 }

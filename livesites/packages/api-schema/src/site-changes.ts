@@ -29,7 +29,6 @@ export const SITE_CHANGE_OPS = [
   'connect',
   'disconnect',
 ] as const;
-export type SiteChangeOp = (typeof SITE_CHANGE_OPS)[number];
 
 /** A page: its id, route (`/menu`), place (1 first) or title; `@new` the page this call added last. */
 export type SitePageRef = string | number;
@@ -40,10 +39,6 @@ export type SiteSectionRef = string;
 export type SiteItemRef = string | number;
 /** Which of a section's lists: its items (the default), a contact form's fields, or its own paragraphs or buttons. */
 export type SiteItemGroupInput = 'items' | 'fields' | 'paragraphs' | 'buttons';
-/** Where a button or a link goes, as an agent names it. */
-export type SiteLinkInput =
-  { page: SitePageRef } | { url: string } | { email: string } | { section: SiteSectionRef };
-
 export type SitePictureInput = { src?: string; alt?: string };
 export type SiteButtonInput = { text: string } & Partial<{
   page: SitePageRef;

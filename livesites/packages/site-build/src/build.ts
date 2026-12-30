@@ -5,7 +5,7 @@
 
 import { checkConnectedFields, checkFields, MAX_PAGE_HTML_BYTES } from './checks/pages';
 import { pageSheetFiles, siteLooks, socialCard, stylesheets, type Stylesheets } from './assets';
-import { hostContacts } from '@livesites/design/site';
+import { hostContacts, SITE_LIMITS } from '@livesites/design/site';
 import { connectedFiles } from './connected/files';
 import { connectedPlan, type DrawTarget } from './connected/plan';
 import { drawnProblems, drawPage, rolesOf, type DrawnPage } from './draw';
@@ -20,12 +20,9 @@ import { NOT_FOUND_CSS, NOT_FOUND_HTML } from './not-found';
 import { pageHtml, withLandmarks } from './page-shell';
 import { sizesFor } from './pictures';
 import { initialFaviconSvg, robotsTxt, sitemapXml, structuredData } from './seo';
-import { filePathOf, publishablePages } from './site-of';
+import { filePathOf, publishablePages, siteNameOf } from './site-of';
 import { estimateVitals, fixesFor } from './speed';
 import type { BuildFile, BuildInput, BuildProblem, BuildResult, PageWeight } from './types';
-
-/** The site model's page limit (`SITE_LIMITS.pages`). */
-export const MAX_PAGES = 60;
 
 /** The canonical address of a route on its origin: a free address's (`https://www.livesites.app/live/x` gives
  *  `…/live/x/` and `…/live/x/menu`, the paths the host serves) or a custom domain's (`https://www.x.com/`). */
@@ -77,11 +74,11 @@ export async function buildSite(input: BuildInput): Promise<BuildResult> {
       message: 'Add a page before you publish.',
       blocking: true,
     });
-  if (pages.length > MAX_PAGES)
+  if (pages.length > SITE_LIMITS.pages)
     problems.push({
       code: 'too_many_pages',
       route: null,
-      message: `A site publishes at most ${MAX_PAGES} pages. This one has ${pages.length}.`,
+      message: `A site publishes at most ${SITE_LIMITS.pages} pages. This one has ${pages.length}.`,
       blocking: true,
     });
   const routeOfPage = new Map(pages.map((p) => [p.id, p.route] as const));
@@ -94,7 +91,7 @@ export async function buildSite(input: BuildInput): Promise<BuildResult> {
     {
       origin: input.origin,
       builtAt: input.builtAt,
-      siteName: site.settings.name || 'Untitled Site',
+      siteName: siteNameOf(site),
     },
     shortHash,
   );
@@ -128,12 +125,7 @@ export async function buildSite(input: BuildInput): Promise<BuildResult> {
   const weights: PageWeight[] = [];
   const lang = site.settings.language || 'en-GB';
   for (const d of drawn) {
-    const { html: body } = withLandmarks(
-      d.body,
-      rolesOf(site, d.pageId),
-      d.page.title,
-      input.badge,
-    );
+    const body = withLandmarks(d.body, rolesOf(site, d.pageId), d.page.title, input.badge);
     // The landmarks read the sections' ids; the editor's handles go after (editor-ids.ts).
     const doc = pageHtml(
       lang,
@@ -162,7 +154,7 @@ export async function buildSite(input: BuildInput): Promise<BuildResult> {
   if (homePage) {
     const homeDrawn = drawn.find((d) => d.page.id === homePage.id)!;
     // The home page's header and footer, with no link marked as the page being read.
-    const { html: body } = withLandmarks(
+    const body = withLandmarks(
       homeDrawn.body.replace(/ aria-current="(?:page|true)"/g, ''),
       rolesOf(site, homePage.id),
       'Page Not Found',
@@ -199,7 +191,7 @@ export async function buildSite(input: BuildInput): Promise<BuildResult> {
       await file(
         '_host/contact.json',
         'application/json; charset=utf-8',
-        JSON.stringify({ siteName: site.settings.name || 'Untitled Site', contacts }),
+        JSON.stringify({ siteName: siteNameOf(site), contacts }),
         'revalidate',
       ),
     );
@@ -219,7 +211,7 @@ export async function buildSite(input: BuildInput): Promise<BuildResult> {
         'favicon.svg',
         TYPES.svg,
         initialFaviconSvg(
-          site.settings.name || 'Untitled Site',
+          siteNameOf(site),
           site.theme.palette.accent,
           site.theme.palette['accent-ink'],
         ),
@@ -248,7 +240,7 @@ function pageHead(
   feeds: ReadonlyMap<string, { href: string; title: string }>,
 ) {
   const { site } = input;
-  const siteName = site.settings.name || 'Untitled Site';
+  const siteName = siteNameOf(site);
   return (d: DrawnPage, preloads: (string | null)[], notFound = false) => {
     const page = d.page;
     const home = page.route === '/';

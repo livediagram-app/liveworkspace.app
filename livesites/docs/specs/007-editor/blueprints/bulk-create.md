@@ -9,37 +9,24 @@ Derived from [bulk-create.md](../bulk-create.md). Paths are relative to `livesit
 | data      | `BulkData = { name, source: 'sheet' \| 'csv', columns: string[], rows: string[][] }`              |
 | field     | an entry of `Page.bulkFields: Record<ElementId, string>`; `BulkTarget` an element that may be one |
 | template  | the page whose id is `templateId`                                                                 |
-| run       | `useBulkRun`'s `create()`; its pure half `buildBulkPages`                                         |
-| made page | `BulkPlan.made[i] = { id, dx, dy }`; `BulkResult.made[i] = { id, row, name }`                     |
-| overflow  | `BulkFinding = { row, pageId, column }` in `BulkResult.overflow` (and picture misses in `misses`) |
 
 ## Where it lives
 
-| Piece                                                   | Path                                                                                                                                                                                                            |
-| ------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| CSV reader (moved, shared)                              | `../packages/model-core/src/csv.ts` (`parseCsv`, `CsvRecord`); explorer's people import reads it                                                                                                                |
-| Data: columns, rows, limits                             | `packages/design/src/bulk-data.ts`                                                                                                                                                                              |
-| Fields and targets, a row into elements, the pages edit | `packages/design/src/bulk-create.ts`; a fixed box's overflow `packages/design/src/bulk-overflow.ts`                                                                                                             |
-| `Page.bulkFields` read                                  | `packages/design/src/bulk-fields.ts` (`parseBulkFields`), read in `page.ts`; dropped on a copy in `page-content.ts`                                                                                             |
-| `MAX_PAGES` 600                                         | `packages/design/src/page-sizes.ts`                                                                                                                                                                             |
-| Page edits: set a field, add the pages                  | `apps/live/hooks/editor/bulk-create-edits.ts`, composed by `page-edits.ts` as `edit.bulk`                                                                                                                       |
-| The Tools row                                           | `apps/live/components/bulk-create/bulk-create-tools-item.tsx`, mounted by `CanvasChrome`                                                                                                                        |
-| The view                                                | `apps/live/components/bulk-create/BulkCreateToolView.tsx`, `BulkDataSection.tsx`, `BulkFieldsSection.tsx`, `BulkResultView.tsx`, `BulkPreviewStepper.tsx`, `BulkPeekBar.tsx`, `bulk-styles.ts`, `bulk-icons.ts` |
-| Sheet reading                                           | `BulkSheetPicker.tsx` (`indexClient.listItems`, `listSheets`, `readPlanRecords`)                                                                                                                                |
-| The run                                                 | `useBulkRun.ts`; pictures `bulk-pictures.ts`; fit and overflow `bulk-fit.ts`                                                                                                                                    |
-| Preview                                                 | `useBulkPreview.ts` over `apps/live/lib/drag-preview.ts` (`setLocalPreview` with `quiet`, `clearLocalPreview`)                                                                                                  |
-| Chips                                                   | `BulkFieldChips.tsx` in `CanvasElementsLayer`, reading `bulk-create-open.ts`                                                                                                                                    |
-| Export                                                  | `bulk-export.ts` over `apps/live/lib/export-pages.ts` `exportPages`                                                                                                                                             |
-| Icon and art                                            | `../packages/ui/src/icons/actions.tsx` `BulkCreateIcon` (lucide `stamp`); `../packages/ui/src/tool-explainer-art.tsx` `bulkCreateArt`                                                                           |
-| Relay too large                                         | `apps/live/app/site/[id]/tab-save-flow.ts`, `room-op-receive.ts`; `../packages/api-schema/src/tab-delta.ts`; `../packages/workbench/src/lib/api/tab-saved.ts`                                                   |
+| Piece                                                   | Path                                                                                                                                                          |
+| ------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| CSV reader (moved, shared)                              | `../packages/model-core/src/csv.ts` (`parseCsv`, `CsvRecord`); explorer's people import reads it                                                              |
+| Data: columns, rows, limits                             | `packages/design/src/bulk-data.ts`                                                                                                                            |
+| Fields and targets, a row into elements, the pages edit | `packages/design/src/bulk-create.ts`; a fixed box's overflow `packages/design/src/bulk-overflow.ts`                                                           |
+| `Page.bulkFields` read                                  | `packages/design/src/bulk-fields.ts` (`parseBulkFields`), read in `page.ts`; dropped on a copy in `page-content.ts`                                           |
+| `MAX_PAGES` 600                                         | `packages/design/src/page-sizes.ts`                                                                                                                           |
+| Icon and art                                            | `../packages/ui/src/icons/actions.tsx` `BulkCreateIcon` (lucide `stamp`); `../packages/ui/src/tool-explainer-art.tsx` `bulkCreateArt`                         |
+| Relay too large                                         | `apps/live/app/site/[id]/tab-save-flow.ts`, `room-op-receive.ts`; `../packages/api-schema/src/tab-delta.ts`; `../packages/workbench/src/lib/api/tab-saved.ts` |
 
 ## Behaviour and state
 
 - **The row** (`useBulkCreateToolsItem`): present when `can.level === 'edit'`, not `isReadOnly`, not
   `isStructureReadOnly`, the tab neither locked nor connected, `pagesMode.edit` present, and the tab's kind is not
   `photo` or `model`. `group: 'automate'`, `id: 'bulk-create'`, `keepOpen: true`, no `pinnedByDefault`.
-- **Open state** (`bulk-create-open.ts`): a module store `{ tabId, templateId, columns, focusId } | null`, set by the
-  view while mounted, read by the chips; cleared on unmount.
 - **Data** (`BulkData`): `bulkDataFromTable(name, source, header, body)` trims header cells, names a blank one
   `Column <letter>`, numbers repeats (`Name 2`), cuts to `BULK_COLUMNS_MAX` columns and each value to `BULK_VALUE_MAX`,
   pads short rows with `''` and drops rows with no non-blank cell. `bulkDataFromCsv(name, text)` reads `parseCsv`:
@@ -67,12 +54,6 @@ Derived from [bulk-create.md](../bulk-create.md). Paths are relative to `livesit
   (`withBulkValue`): a text target `label` = value, `richText` dropped; a picture target the stored picture
   `{ imageId, naturalWidth, naturalHeight }`, `crop`, `originalImageId`, `credit` and `alt` dropped; a picture miss unchanged.
   `fit` adjusts each text field and says whether it overflows; answers `{ elements, overflowed }`.
-- **Fit** (`bulk-fit.ts`, the app's: it measures with the DOM, `measureDrawnText(tab.font, tab.finish)`):
-  `fitBulkText(el, template, page, measure)`: a hugging text (`hugsText`) is `hugBulkText`, `hugTextSize` keeping its
-  alignment edge (left keeps `x`, right keeps `x + width`, centre keeps the centre), overflowing when taller than the
-  template's box by more than 1 px or past the page rect; any other box `fixedBoxOverflows` (the page lint's
-  `text-overflow` line rule: a word wider than the room, or more lines than the room holds; `textSize === 'scale'`
-  never).
 - **The edit** (`withBulkPages(tab, plan, made)`): `withPages(tab, plan.pages)` moves the later pages and their
   content, then the made elements are appended in row order. `edit.bulk.addBulkPages(plan, made)` refuses (false) when
   the tab's page ids are no longer the plan's base; else one `commitTab` (which re-checks) and `onGoTo(first)`.
@@ -83,16 +64,6 @@ Derived from [bulk-create.md](../bulk-create.md). Paths are relative to `livesit
   `BULK_BUILD_CHUNK` rows a frame (`requestAnimationFrame`; a 16 ms timeout where there is none), from the tab as it
   is then. Then the size checks (`MAX_ELEMENTS_PER_TAB`, `tabDataBytes` against `MAX_TAB_BYTES`), then
   `edit.bulk.addBulkPages`. Cancel sets a flag read between pictures; a cancelled run goes back to `idle`.
-- **Preview** (`useBulkPreview`): on, `setLocalPreview(tabId, previewElements, tab.elements, { quiet: true })` (an
-  overlay `useDragPreviewBroadcast` never sends) where the template's
-  field elements carry row `n`'s values (ids unchanged, so nothing is added); pictures previewed from a data URL when
-  `downloadImage` gives one (cached per URL for the session). Off, on unmount and on any input change:
-  `clearLocalPreview()` when the overlay is still ours (`quiet`).
-- **Peek** (`bulk-create-open.ts` `setBulkCreatePeek`, `useBulkCreatePeek`): a module flag. The Tools row's
-  `stepAside` is it; the view, given `sheet` by the Tools view context, offers Show on Template in a drawer (pressing it also calls `pagesMode.focusPage(templateId)`) and draws
-  `BulkPeekBar` (a portalled bar, `role="region"` named "Bulk Create") while it is set, with `BulkPreviewStepper` (shared
-  with the view) while previewing. It clears on unmount and when `sheet` turns false. Findings carry `elementId` and
-  `label`, drawn "Row N · Column (label)".
 - **Export** (`exportBulkPages({ format, tab, tabs, madeIds, imageContext, siteName })`): `exportPages({ tab, pages:
 the made pages still on the tab, page: first, scope: 'all', format, opts: { pattern, images, resolveTabWindow } })`,
   `downloadBlob` as `<design> - <tab> - Bulk Create.<ext>`, tracked as the Export dialog's `PagesPDFPages` /
@@ -107,16 +78,14 @@ the made pages still on the tab, page: first, scope: 'all', format, opts: { patt
 
 ## Errors and edge cases
 
-| Case                                | Handling                                                                                             |
-| ----------------------------------- | ---------------------------------------------------------------------------------------------------- |
-| A field's element deleted           | `bulkFieldsOf` leaves it out; it is dropped on the next set                                          |
-| A field's column not in the data    | amber row and chip; `bulkRowValues` leaves the element as it is                                      |
-| The template deleted while open     | the view falls back to the page someone is on                                                        |
-| The pages change while a run builds | `addBulkPages` refuses; the view says "The pages changed while these were made. Press Create again." |
-| The tab locks mid run               | `commitTab` takes nothing on a locked tab; the run's plan refuses a photo or model template          |
-| Size past the tab's caps            | refused before committing, with the spec's sentence                                                  |
-| A picture URL repeated across rows  | downloaded and stored once                                                                           |
-| Offline site                        | the pipeline embeds; its 8 MB budget makes later pictures misses                                     |
+| Case                               | Handling                                                         |
+| ---------------------------------- | ---------------------------------------------------------------- |
+| A field's element deleted          | `bulkFieldsOf` leaves it out; it is dropped on the next set      |
+| A field's column not in the data   | amber row and chip; `bulkRowValues` leaves the element as it is  |
+| The template deleted while open    | the view falls back to the page someone is on                    |
+| Size past the tab's caps           | refused before committing, with the spec's sentence              |
+| A picture URL repeated across rows | downloaded and stored once                                       |
+| Offline site                       | the pipeline embeds; its 8 MB budget makes later pictures misses |
 
 ## Security and trust
 
@@ -134,43 +103,16 @@ the made pages still on the tab, page: first, scope: 'all', format, opts: { patt
 - The tab's broadcast past the room's frame cap goes as `tab-saved { refetch }` (spec "Collaboration").
 - `bulk-create.perf.test.ts`: planning, building and adding 500 pages of 20 elements within `cpuBudgetMs(400)`.
 
-## Presentation and UX
-
-Copy as the spec gives it. Before any data or field, the tool's explainer (`ToolExplainer`, `bulkCreateArt`, three
-steps). The view is a column of three sections (`<section aria-labelledby>`), headings 11 px
-uppercase slate as Link to Data's, rows `ROW`/`ROW_ON` as Link to Data's, the foot a `ToolFooter` with the primary
-`ToolFooterButton` (Create, busy while running) and the reason line above it in 12 px slate (amber for a refusal).
-Chips: 11 px semibold white on `brand-700` (`brand-600` in dark), 2 px by 6 px, rounded, held by `scale(1/zoom)` at
-the element's top-left, amber-600 for a missing column.
-
-## Accessibility
-
-Native controls only (buttons, `select`s, a checkbox, a textarea); an `aria-live="polite"` region for the spec's
-sentences, a refusal its own `role="alert"`; the stepper's buttons named "Previous row" and "Next row" and disabled at
-the ends; the source toggle pressed-state buttons (`SegmentedToggle`); each field's menu named "Column for <words>";
-chips on the canvas `aria-hidden`. Touch: rows, menus and the stepper reach 44 px under a coarse pointer.
-
-## Observability
-
-`[bulk] refused` (why), `[bulk] field set`, `[bulk] field refused`, `[bulk] refused: pages changed`, `[bulk] picture`
-(the outcome, never the address), `[bulk] run` (rows, overflow, misses, ms), `[bulk] run failed` (a warning),
-`[autosave] relay too large` (op kind, chars).
-
 ## Testing
 
-| Rule                                                        | Test                                                               |
-| ----------------------------------------------------------- | ------------------------------------------------------------------ |
-| CSV reading                                                 | `../packages/model-core/src/csv.test.ts`                           |
-| Columns, rows, refusals, extent                             | `packages/design/src/bulk-data.test.ts`                            |
-| Targets, fields, a row into elements, the pages edit        | `packages/design/src/bulk-create.test.ts`                          |
-| 500 pages fast                                              | `packages/design/src/bulk-create.perf.test.ts`                     |
-| `bulkFields` read and dropped on copy; the fixed box rule   | `packages/design/src/bulk-create.test.ts`                          |
-| Fit and overflow                                            | `apps/live/components/bulk-create/bulk-fit.test.ts`                |
-| Pictures                                                    | `apps/live/components/bulk-create/bulk-pictures.test.ts`           |
-| The row's roles                                             | `apps/live/components/bulk-create/bulk-create-tools-item.test.tsx` |
-| The view: CSV, sheet, fields, preview, create, result, keys | `apps/live/components/bulk-create/BulkCreateToolView.test.tsx`     |
-| The run                                                     | `apps/live/components/bulk-create/useBulkRun.test.tsx`             |
-| Relay too large                                             | `apps/live/app/site/[id]/room-op-tab-saved.test.ts`                |
+| Rule                                                      | Test                                                |
+| --------------------------------------------------------- | --------------------------------------------------- |
+| CSV reading                                               | `../packages/model-core/src/csv.test.ts`            |
+| Columns, rows, refusals, extent                           | `packages/design/src/bulk-data.test.ts`             |
+| Targets, fields, a row into elements, the pages edit      | `packages/design/src/bulk-create.test.ts`           |
+| 500 pages fast                                            | `packages/design/src/bulk-create.perf.test.ts`      |
+| `bulkFields` read and dropped on copy; the fixed box rule | `packages/design/src/bulk-create.test.ts`           |
+| Relay too large                                           | `apps/live/app/site/[id]/room-op-tab-saved.test.ts` |
 
 ## Constants and configuration
 
@@ -183,7 +125,6 @@ chips on the canvas `aria-hidden`. Touch: rows, menus and the stepper reach 44 p
 | `BULK_PREVIEW_ROWS`    | 3     | the card                                     | 1 to 10     |
 | `BULK_FIELDS_MAX`      | 50    | spec                                         | 1 to 200    |
 | `BULK_BUILD_CHUNK`     | 25    | one frame's work                             | 5 to 100    |
-| `BULK_URL_MAX`         | 2048  | common URL bound                             | -           |
 | `MAX_PAGES`            | 600   | pages-mode.md                                | 101 to 1000 |
 | `ROOM_RELAY_MAX_CHARS` | 255 K | the room's 256 K frame cap less the envelope | -           |
 

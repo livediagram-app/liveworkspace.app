@@ -20,7 +20,6 @@ function stubUser(id: string): StubUser {
 async function signedIn(page: Page, userId: string): Promise<Record<string, string>> {
   await page.addInitScript(() => {
     localStorage.setItem('livesites:v2:name-confirmed', '1');
-    localStorage.setItem('livesites:user-preferences:v1', JSON.stringify({ pagesTourSeen: true }));
   });
   await installSession(page, stubUser(userId));
   const token = await (await page.request.get(`/e2e/token?sub=${userId}`)).text();

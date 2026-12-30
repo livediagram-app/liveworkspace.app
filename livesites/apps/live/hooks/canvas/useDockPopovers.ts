@@ -3,10 +3,9 @@ import { computeDockAnchor, type DockAnchor } from '@/lib/canvas-chrome';
 import { track } from '@/lib/telemetry';
 import { useUiScale } from '@liveworkspace/workbench/components/providers/ui-scale';
 
-// The panels that open as popovers off a button: the Toolbar layout's
-// Explorer, from its menu button (docs/specs/007-editor/toolbar-layout.md), and Contents /
-// Collaborate, from their bottom-right cluster buttons (docs/specs/007-editor/live-app.md). One is open
-// at a time. This hook owns which (if any), the resolved popover anchor, and
+// The panels that open as popovers off a button: the Explorer, from its menu button
+// (docs/specs/007-editor/toolbar-layout.md), and Collaborate, from its bottom-right cluster button
+// (docs/specs/007-editor/live-app.md). One is open at a time. This hook owns which (if any), the resolved popover anchor, and
 // the toggle handler. The anchor math is the pure computeDockAnchor (tested
 // in lib/canvas-chrome.test.ts); the DOM-rect reads stay here.
 
@@ -16,17 +15,11 @@ import { useUiScale } from '@liveworkspace/workbench/components/providers/ui-sca
 const POPOVER_WIDTH = 256;
 // A popover wider than the rest, so its placement keeps all of it on the canvas.
 export const POPOVER_WIDTHS: Partial<Record<string, number>> = {
-  // The Contents popover's `w-[380px]` (docs/specs/007-editor/pages-mode.md "Contents").
-  contents: 380,
   // The Explorer's `w-[60rem]`: its rail beside a pane (docs/specs/013-workspace/explorer-structure.md).
   explorer: 960,
 };
 
-export type DockPanel =
-  | 'explorer'
-  | 'collaborate'
-  // Pages mode's Contents (docs/specs/007-editor/pages-mode.md "Contents").
-  | 'contents';
+export type DockPanel = 'explorer' | 'collaborate';
 
 export type { DockAnchor };
 
@@ -35,7 +28,6 @@ export type { DockAnchor };
 // new open.
 function trackDockPanelOpened(id: DockPanel): void {
   if (id === 'collaborate') track('UI', 'Opened', 'Collaborate');
-  else if (id === 'contents') track('UI', 'Opened', 'PageContents');
 }
 
 export function useDockPopovers(mainRef: Ref<HTMLElement>) {

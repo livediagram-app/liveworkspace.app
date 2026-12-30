@@ -35,22 +35,11 @@ the board, so every way something is added, moved, resized or deleted (a drag, a
 the stack out again, and every reader (an export, a thumbnail) sees the laid-out positions stored. Pinned arrows
 follow their elements as they always do.
 
-## Menu
-
-A **Stack** section (Tools flyout), closed until opened: the three arrangements as tiles, **Columns** (Grid only, a
-stepper), **Gap** and **Padding** as sliders, and **Align** as three tiles.
-
 ## Animation
 
 When a stack reflows, each child glides from where it was to its new slot over 160 ms (CSS, on the canvas only; reduced
 motion jumps straight there). A child being dragged does not glide. The stack itself takes the **Shape** set limited to
 the motions that do not move it, like a frame's.
-
-## Palette
-
-**Components**: Stack, in the Layout group with the Hero, Header and Banner.
-
-A new stack is a row, 360 × 160, empty, drawn as a faint dashed outline so it reads as a target.
 
 ## Share roles
 
@@ -65,8 +54,3 @@ A new stack is a row, 360 × 160, empty, drawn as a faint dashed outline so it r
 The MCP server and the REST API take `stack` with `stackDirection`, `stackColumns`, `stackGap`, `stackPadding` and
 `stackAlign`. An agent places children anywhere inside it; the editor lays them out when the board next loads or
 changes.
-
-## Element tour
-
-The **Stack tour** is on the footer's Learn button (**Start Stack Tour**) while an Editor has a stack selected, on an unlocked element, and walks through it on the element
-itself ([Element tours](../007-editor/element-tours.md) "The Stack tour").

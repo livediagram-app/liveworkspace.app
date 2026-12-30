@@ -5,13 +5,10 @@
 // honeypot is thanked and dropped; a post made under 3 seconds after its page loaded (the form script's `_ts`) is
 // refused; then the person check on the app's host (check.ts). The site keeps nothing.
 import type { Env } from './env';
-import { CHALLENGE_WORDS, checkFormToken, siteKeyOf, TOKEN_FIELD } from './challenge';
-import { keepCheck } from './check';
+import { CHALLENGE_WORDS, checkFormToken, TOKEN_FIELD } from './challenge';
+import { botOutcome, formPost, readForm, toCheck, type Outcome, type Place } from './form-post';
+import { readHostFile } from './host-files';
 
-/** The largest form body the host reads. */
-export const MAX_FORM_BYTES = 64 * 1024;
-/** A post made sooner than this after its page loaded is a script's, not a person's. */
-export const MIN_FILL_MS = 3000;
 const CODE = /^[A-Za-z0-9]{22}$/;
 const SECTION = /^[A-Za-z0-9_-]{1,100}$/;
 const QUESTION = /^[A-Za-z0-9_.:-]{1,100}$/;
@@ -49,38 +46,15 @@ export const FORM_WORDS = {
   gone: "This form isn't on the site any more.",
 } as const;
 
-/** Where a plain post goes back to: the page the form is on (the form script's `_back`, a root path, which a sandboxed
- *  page's post needs since it sends no `Referer`; else the `Referer`'s path on this host), else the home page. Never a
- *  path that starts `//`, which a browser would read as another host. */
-export function backPath(request: Request, url: URL, form?: URLSearchParams | null): string {
-  const sent = form?.get('_back') ?? '';
-  if (/^\/(?![/\\])[^\s]*$/.test(sent) && sent.length <= 2000) return sent;
-  const referer = request.headers.get('referer');
-  if (!referer) return '/';
-  try {
-    const r = new URL(referer);
-    if (r.host === url.host && !r.pathname.startsWith('//')) return r.pathname + r.search;
-  } catch {
-    // A Referer that isn't an address: the home page.
-  }
-  return '/';
-}
-
-async function formsOf(
+/** A form the live build names, or undefined. */
+async function formOf(
   bucket: R2Bucket,
-  siteId: string,
-  buildId: string,
-): Promise<Record<string, HostForm>> {
-  const object = await bucket.get(`sites/${siteId}/${buildId}/_host/forms.json`);
-  if (!object) return {};
-  try {
-    const body = JSON.parse(await new Response(object.body).text()) as {
-      forms?: Record<string, HostForm>;
-    };
-    return body.forms && typeof body.forms === 'object' ? body.forms : {};
-  } catch {
-    return {};
-  }
+  site: { siteId: string; buildId: string },
+  code: string,
+): Promise<HostForm | undefined> {
+  return (await readHostFile<{ forms: Record<string, HostForm> }>(bucket, site, 'forms'))?.forms?.[
+    code
+  ];
 }
 
 /** The answers in liveplanner's shape: several for a multi question, a number for a number or a rating, `true` for
@@ -106,13 +80,6 @@ export function answersOf(form: URLSearchParams, shape: HostForm): Record<string
   }
   return answers;
 }
-
-type Outcome =
-  { ok: true } | { ok: false; status: number; message: string; errors?: Record<string, string> };
-
-/** Where a site is, as the visitor sees it: its address's origin and path (`https://www.bakery.com`, or
- *  `https://www.livesites.app/live/bakery`), and the address in words for the check page. */
-export type Place = { base: string; label: string };
 
 async function passOn(
   env: Pick<Env, 'PLANNER_API' | 'FORMS_API_ORIGIN'>,
@@ -166,7 +133,7 @@ export async function deliverForm(
   token: string,
   ip: string | null,
 ): Promise<Outcome> {
-  const shape = (await formsOf(env.SITES_BUCKET, site.siteId, site.buildId))[code];
+  const shape = await formOf(env.SITES_BUCKET, site, code);
   if (!shape) return { ok: false, status: 404, message: FORM_WORDS.gone };
   const checked = await checkFormToken(env, { siteId: site.siteId, token }, ip);
   if (checked !== 'ok')
@@ -185,101 +152,24 @@ export async function deliverForm(
  *  shows with no script. */
 export async function submitForm(
   request: Request,
-  env: Pick<
-    Env,
-    | 'SITES_BUCKET'
-    | 'PLANNER_API'
-    | 'FORMS_API_ORIGIN'
-    | 'API'
-    | 'API_ORIGIN'
-    | 'SITES_KV'
-    | 'SITES_DOMAIN'
-    | 'APP_HOST'
-    | 'APP_ORIGIN'
-    | 'LOCAL_HOSTS'
-    | 'CHECK_RATE_LIMITER'
-  >,
+  env: Env,
   site: { siteId: string; buildId: string },
   code: string,
   security: Headers,
   place: Place,
   now: number = Date.now(),
 ): Promise<Response> {
-  const url = new URL(request.url);
-  const wantsJson = (request.headers.get('accept') ?? '').includes('application/json');
-  const len = Number(request.headers.get('content-length'));
-  let form: URLSearchParams | null = null;
-  if (!(Number.isFinite(len) && len > MAX_FORM_BYTES)) {
-    try {
-      const text = await request.text();
-      if (text.length <= MAX_FORM_BYTES) form = new URLSearchParams(text);
-    } catch {
-      form = null;
-    }
-  }
+  const form = await readForm(request);
   const section = form?.get('_section') ?? '';
-  const sid = SECTION.test(section) ? section : null;
-  const reply = (outcome: Outcome): Response => {
-    const headers = new Headers(security);
-    headers.set('Cache-Control', 'no-store');
-    if (wantsJson) {
-      headers.set('Content-Type', 'application/json; charset=utf-8');
-      return new Response(JSON.stringify(outcome), {
-        status: outcome.ok ? 200 : outcome.status,
-        headers,
-      });
-    }
-    const back = backPath(request, url, form);
-    const anchor = sid ? `#form-${outcome.ok ? 'sent' : 'error'}-${sid}` : '';
-    headers.set('Location', `${back}${anchor}`);
-    return new Response(null, { status: 303, headers });
-  };
-  if (!CODE.test(code)) return reply({ ok: false, status: 404, message: FORM_WORDS.gone });
-  if (!form) return reply({ ok: false, status: 413, message: FORM_WORDS.large });
-  const shape = (await formsOf(env.SITES_BUCKET, site.siteId, site.buildId))[code];
-  if (!shape) return reply({ ok: false, status: 404, message: FORM_WORDS.gone });
-  // A filled honeypot is a bot's: thanked, and nothing passed on.
-  if ((form.get('website') ?? '').trim()) return reply({ ok: true });
-  const stamp = Number(form.get('_ts'));
-  if (form.get('_ts') && Number.isFinite(stamp) && now - stamp < MIN_FILL_MS)
-    return reply({ ok: false, status: 429, message: FORM_WORDS.quick });
-  // The person check (hosting.md "The person check"): a post with no token is kept for the check page on the app's
-  // host, a script's refused.
-  const ip = request.headers.get('cf-connecting-ip');
+  const post = formPost(request, form, SECTION.test(section) ? section : null, security);
+  if (!CODE.test(code)) return post.reply({ ok: false, status: 404, message: FORM_WORDS.gone });
+  if (!form) return post.reply({ ok: false, status: 413, message: FORM_WORDS.large });
+  if (!(await formOf(env.SITES_BUCKET, site, code)))
+    return post.reply({ ok: false, status: 404, message: FORM_WORDS.gone });
+  const bot = botOutcome(form, now, FORM_WORDS.quick);
+  if (bot) return post.reply(bot);
   const token = form.get(TOKEN_FIELD) ?? '';
-  if (!token) {
-    const siteKey = wantsJson ? null : await siteKeyOf(env.SITES_BUCKET, site);
-    if (!siteKey) return reply({ ok: false, status: 403, message: CHALLENGE_WORDS.refused });
-    return toCheck(
-      await keepCheck(env, ip, {
-        kind: 'form',
-        siteId: site.siteId,
-        buildId: site.buildId,
-        target: code,
-        section: sid,
-        body: form.toString(),
-        back: `${place.base}${backPath(request, url, form)}`,
-        label: place.label,
-      }),
-      security,
-      () => reply({ ok: false, status: 429, message: FORM_WORDS.limited }),
-      () => reply({ ok: false, status: 502, message: FORM_WORDS.failed }),
-    );
-  }
-  return reply(await deliverForm(env, site, code, form, token, ip));
-}
-
-/** The answer to a kept check: a redirect to its page, else the post's own refusal. */
-export function toCheck(
-  kept: { url: string } | 'limited' | 'failed',
-  security: Headers,
-  limited: () => Response,
-  failed: () => Response,
-): Response {
-  if (kept === 'limited') return limited();
-  if (kept === 'failed') return failed();
-  const headers = new Headers(security);
-  headers.set('Cache-Control', 'no-store');
-  headers.set('Location', kept.url);
-  return new Response(null, { status: 303, headers });
+  if (!token)
+    return toCheck(env, post, form, { kind: 'form', ...site, target: code }, place, FORM_WORDS);
+  return post.reply(await deliverForm(env, site, code, form, token, post.ip));
 }

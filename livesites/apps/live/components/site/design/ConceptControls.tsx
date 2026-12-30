@@ -18,7 +18,7 @@ import {
   type SiteSection,
 } from '@livesites/design/site';
 import { useFollowingDraft } from '@liveworkspace/workbench/hooks/ui/useFollowingDraft';
-import { ConceptRowsEditor } from '@/components/palette/context-menu-web-editors';
+import { ConceptRowsEditor } from '@/components/palette/ConceptRowsEditor';
 import { PanelSection } from '../site-ui';
 import { INSIDE_BOX, INSIDE_INPUT, InsideLabel } from './fields';
 

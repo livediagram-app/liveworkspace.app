@@ -5,7 +5,7 @@ import type { LintReport, LintSeverity } from '@livesites/api-schema';
 import type { Tab } from '@livesites/design';
 import { LINT_CHECKS } from './checks';
 import { prepareLintContext } from './context';
-import { consoleLintLogger, type LintLogger } from './log';
+import { consoleLintLogger, type LintLogger } from '@liveworkspace/diagram-lint/log';
 import { lintExtent } from './measures';
 import { sortFindings } from './order';
 import { lintTexts } from './checks/text-overflow';

@@ -22,10 +22,8 @@ import { EMITTED_EVENT_PAIRS } from './telemetry-manifest';
 // points at docs/specs/017-telemetry/telemetry.md, so the taxonomy gets updated in the same change.
 //
 // Scope is deliberately the PAIR, not the `type`. Types are open-ended by
-// design (a shape kind, a template id, an article slug) and pinning them
-// would fail on every new shape. The palette types (the ones the dashboard
-// buckets by, where drift is invisible and costly) get their own stricter
-// check in palette-telemetry-coverage.test.ts.
+// design (a section kind, a template id, an article slug) and pinning them
+// would fail on every new one.
 
 const APP_ROOT = join(__dirname, '..');
 const SKIP_DIRS = new Set(['node_modules', '.next', '.next-dev', 'out', '.turbo']);

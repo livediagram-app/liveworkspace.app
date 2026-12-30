@@ -210,11 +210,6 @@ export function colourCss(ref: ColourRef | undefined): string | undefined {
   return 'token' in ref ? roleVar(ref.token) : ref.hex;
 }
 
-/** The colour a reference resolves to under `theme` (for checks and previews; the page itself uses variables). */
-export function resolveColour(theme: SiteTheme, ref: ColourRef): string {
-  return 'token' in ref ? theme.palette[ref.token] : ref.hex;
-}
-
 /** A palette as the CSS custom properties a page reads its colours through, the rule colour included. */
 export function paletteVariables(p: ThemePalette): Record<string, string> {
   return {

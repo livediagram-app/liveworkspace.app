@@ -10,6 +10,10 @@ packages/marketing-site/src
 │  ├─ PageHero.tsx, Section.tsx, CtaLink.tsx, LegalRedirect.tsx
 │  │                            the page hero, a feature section and its grid, the CTA link, the
 │  │                            noindex redirect behind /terms, /privacy and /security
+│  ├─ FeatureCategoryHero.tsx, StoryBeat.tsx, OtherCategories.tsx, Breadcrumb.tsx, BreadcrumbJsonLd.tsx
+│  │                            the /features/<id> page's hero, links to the other categories and
+│  │                            breadcrumb, and the landing page's story beat
+│  ├─ PromisePrism.tsx          the promises band told through the brand mark (its cards: lib/promises.ts)
 │  ├─ StartDrawingArt.tsx       the Try It card's line illustration
 │  ├─ TemplateGallery.tsx, CategoryTiles.tsx, TemplateIndex.tsx
 │  │                            the landing page's "Browse every template" band: the open shelf's
@@ -22,7 +26,9 @@ packages/marketing-site/src
 │  ├─ privacy/                  the landing page's Privacy band (PrivacySection, handed the product's
 │  │                            promises) and its art (PrivacyArt; DataIsYoursArt takes the work's noun)
 │  ├─ feature-art/              what every product's card art draws from: shared (Frame, colours, the
-│  │                            teammate Cursor), canvas-marks, page-kit, versatility-parts
+│  │                            teammate Cursor), canvas-marks, page-kit, versatility-parts; and the cards livedesign
+│  │                            and livesites share, their words props (canvas-parts, page-tiles, together,
+│  │                            sharing, history, library, other-apps, wireframes, prototype, developers)
 │  ├─ ai/                       the Build with AI page (BuildWithAi) and its client picker, code
 │  │                            blocks, copy buttons, address card, prompts, capability grid
 │  │                            (AiCapabilityGrid), control and help; liveworkspace.app's /ai too
@@ -47,7 +53,8 @@ packages/marketing-site/src
 │  ├─ silent-sign-in.ts         the inline script that signs a liveworkspace session in once the page is idle
 │  └─ eyebrow, band-classes, feature-anchor, shelf-scroll
 ├─ css/                         hero-fan, hero-tall (the landing hero's screen-filling height),
-│                               promises, page-motion and licences stylesheets
+│                               promises, page-motion and licences stylesheets, and feature-art/ (the card art's loops, for the
+│                               products whose art uses them)
 └─ guards/                      the source guards, run over every product's marketing app and this
                                 package (optical, touch targets, dark borders, rail, motion, size)
 
@@ -71,7 +78,7 @@ A product's words stay in the product: its starter prompts, its FAQ, the sentenc
 makes, its licences heading. Client components take only what a server page can pass; where the data
 holds icons or JSX (the FAQ), the app hands it over from a thin client module of its own.
 
-The guards in `src/guards` read the four apps' sources, so turbo lists those as this package's test
+The guards in `src/guards` read every product's sources, so turbo lists those as this package's test
 inputs (`turbo.json`, `@liveworkspace/marketing-site#test`). Each app keeps the tests that check its own
 content (its claims, its counts, its help links, its motion budget).
 
@@ -81,3 +88,6 @@ content (its claims, its counts, its help links, its motion budget).
 | liveplanner   | [marketing-site.md](../../liveplanner/docs/specs/019-marketing/marketing-site.md)   |
 | livedocuments | [marketing-site.md](../../livedocuments/docs/specs/019-marketing/marketing-site.md) |
 | livedesign    | [marketing-site.md](../../livedesign/docs/specs/019-marketing/marketing-site.md)    |
+| livehuddle    | [marketing-site.md](../../livehuddle/docs/specs/019-marketing/marketing-site.md)    |
+| liveknowledge | [marketing-site.md](../../liveknowledge/docs/specs/019-marketing/marketing-site.md) |
+| livesites     | [marketing-site.md](../../livesites/docs/specs/019-marketing/marketing-site.md)     |

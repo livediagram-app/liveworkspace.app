@@ -13,8 +13,11 @@ import {
   cloneTree,
   countNodes,
   isConnectedKind,
+  mapNode,
+  nodePath,
   sectionRoot,
   siteNodeId,
+  updateNode,
   updateSectionTree,
   type SectionKind,
   type Site,
@@ -25,7 +28,7 @@ import { SLOTS } from './section-kit';
 import { extractContent, type ItemContent, type SectionContent } from './section-content';
 import { KEPT_GROUP, keepLeftovers } from './section-keep';
 import { fillFromSample, sampleContent, sectionVariant } from './section-library';
-import { MOST_BUTTONS, mostParagraphs, ownSlotNodes } from './section-more';
+import { MOST_BUTTONS, editSiblings, mostParagraphs, ownSlotNodes } from './section-more';
 import { newLogoImage } from './logo-items';
 import { POINT_LIMITS, newPointWords, pointNoun, pointRows, setPointWords } from './section-points';
 import { fillItem, freshField, freshOwn, placeholderItem } from './section-item-fill';
@@ -171,15 +174,8 @@ export function itemOfNode(
   nodeId: string,
   opts: { nested?: boolean } = {},
 ): ItemHit | null {
-  const path: SiteNode[] = [];
-  const find = (n: SiteNode): boolean => {
-    path.push(n);
-    if (n.id === nodeId) return true;
-    for (const c of n.children ?? []) if (find(c)) return true;
-    path.pop();
-    return false;
-  };
-  if (!find(root)) return null;
+  const path = nodePath(root, nodeId);
+  if (!path.length) return null;
   if (path.some((n) => n.name === KEPT_GROUP)) return null;
   if (opts.nested) {
     const at = path.findLastIndex((n) => n.name === SLOTS.item);
@@ -286,17 +282,13 @@ type Shape = {
   columnsFollow: boolean;
 };
 
+/** Items side by side in one group, with nothing between them. */
+const PLAIN: Shape = { spread: false, ruled: false, columnsFollow: false };
+
 const SHAPES = new Map<string, Shape>();
 const MOST_COLUMNS = 4;
 
-const parentOf = (root: SiteNode, id: string): SiteNode | null => {
-  for (const c of root.children ?? []) {
-    if (c.id === id) return root;
-    const hit = parentOf(c, id);
-    if (hit) return hit;
-  }
-  return null;
-};
+const parentOf = (root: SiteNode, id: string): SiteNode | null => nodePath(root, id).at(-2) ?? null;
 
 /** Whether `items` (siblings under `parent`) have a rule between each pair. */
 function ruledIn(parent: SiteNode, items: SiteNode[]): boolean {
@@ -407,38 +399,13 @@ function planOf(site: Site, sectionId: string, group: ItemGroup, anchor?: string
     const owner = anchor ? ownerItem(root, anchor) : null;
     const items = owner ? groupItems(owner, 'points') : [];
     if (!owner || !items.length) return null;
-    const shape = { spread: false, ruled: false, columnsFollow: false };
-    return { section, root, items, shape, limits: POINT_LIMITS };
+    return { section, root, items, shape: PLAIN, limits: POINT_LIMITS };
   }
   const items = groupItems(root, group);
   if (!items.length) return null;
   // A form's fields, and a section's paragraphs and buttons, always sit in one group, side by side.
-  const shape =
-    group !== 'items'
-      ? { spread: false, ruled: false, columnsFollow: false }
-      : shapeOf(section, root, items);
+  const shape = group === 'items' ? shapeOf(section, root, items) : PLAIN;
   return { section, root, items, shape, limits: itemLimits(section, group) };
-}
-
-/** `fn` on the children of the node holding `anchor`, written back into the section's tree. */
-function inParentOf(
-  site: Site,
-  sectionId: string,
-  anchorId: string,
-  fn: (children: SiteNode[], parent: SiteNode) => SiteNode[],
-): Site {
-  return updateSectionTree(site, sectionId, (root) => {
-    const swap = (n: SiteNode): SiteNode => {
-      if (n.children?.some((c) => c.id === anchorId)) {
-        const children = fn([...n.children], n);
-        return { ...n, children };
-      }
-      if (!n.children) return n;
-      const children = n.children.map(swap);
-      return children.some((c, i) => c !== n.children![i]) ? { ...n, children } : n;
-    };
-    return swap(root);
-  });
 }
 
 /** A grid whose columns are its count follows a new count (up to four). */
@@ -448,15 +415,10 @@ function followColumns(site: Site, plan: Plan, anchorId: string, count: number):
   if (!parent || parent.props.direction !== 'grid') return site;
   if (parent.props.columns !== Math.min(MOST_COLUMNS, plan.items.length)) return site;
   const columns = Math.max(1, Math.min(MOST_COLUMNS, count));
-  return updateSectionTree(site, plan.section.id, (root) => {
-    const swap = (n: SiteNode): SiteNode =>
-      n.id === parent.id
-        ? { ...n, props: { ...n.props, columns } }
-        : n.children
-          ? { ...n, children: n.children.map(swap) }
-          : n;
-    return swap(root);
-  });
+  return updateNode(site, plan.section.id, parent.id, (n) => ({
+    ...n,
+    props: { ...n.props, columns },
+  }));
 }
 
 // The section's own look a rebuild keeps (as fill_section's: its background, colours, border, reveal and room).
@@ -493,20 +455,9 @@ function rebuildSection(
     const look = Object.fromEntries(
       LOOK.filter((k) => root.props[k] !== undefined).map((k) => [k, root.props[k]]),
     );
-    let out: SiteNode = { ...next, id: root.id, props: { ...next.props, ...look } };
-    if (mark !== null && id) {
-      const target = groupItems(out)[mark];
-      if (target) {
-        const rename = (n: SiteNode): SiteNode =>
-          n.id === target.id
-            ? { ...n, id }
-            : n.children
-              ? { ...n, children: n.children.map(rename) }
-              : n;
-        out = rename(out);
-      }
-    }
-    return out;
+    const out: SiteNode = { ...next, id: root.id, props: { ...next.props, ...look } };
+    const target = mark !== null && id ? groupItems(out)[mark] : undefined;
+    return target ? (mapNode(out, target.id, (n) => ({ ...n, id: id! })) ?? out) : out;
   });
 }
 
@@ -517,18 +468,17 @@ function insertAt(site: Site, plan: Plan, at: number, made: SiteNode): Site {
   const { items, shape } = plan;
   const before = at < items.length ? items[at]! : null;
   const anchor = before ?? items[items.length - 1]!;
-  const ruled = shape.ruled && !!parentOf(plan.root, anchor.id);
-  const rule = (): SiteNode => {
-    const parent = parentOf(plan.root, anchor.id);
-    const existing = parent?.children?.find((c) => c.type === 'divider');
-    return existing ? cloneTree(existing) : { id: siteNodeId(), type: 'divider', props: {} };
-  };
-  return inParentOf(site, plan.section.id, anchor.id, (kids) => {
-    const i = kids.findIndex((c) => c.id === anchor.id);
-    if (before) kids.splice(i, 0, ...(ruled ? [made, rule()] : [made]));
-    else kids.splice(i + 1, 0, ...(ruled ? [rule(), made] : [made]));
-    return kids;
-  });
+  const parent = parentOf(plan.root, anchor.id);
+  const divider = parent?.children?.find((c) => c.type === 'divider');
+  const rule = (): SiteNode =>
+    divider ? cloneTree(divider) : { id: siteNodeId(), type: 'divider', props: {} };
+  const rules = shape.ruled && parent ? [rule()] : [];
+  return updateSectionTree(site, plan.section.id, (root) =>
+    editSiblings(root, anchor.id, (kids, i) => {
+      if (before) kids.splice(i, 0, made, ...rules);
+      else kids.splice(i + 1, 0, ...rules, made);
+    }),
+  );
 }
 
 /** A new item at place `at` (0 first; absent, the end), built like its sibling with the kind's placeholder words and
@@ -634,18 +584,14 @@ export function removeSectionItem(site: Site, sectionId: string, itemId: string)
     return rebuildSection(site, plan, list, null, null);
   }
   const n = plan.items.length;
-  const removed = inParentOf(site, sectionId, itemId, (kids) => {
-    const i = kids.findIndex((c) => c.id === itemId);
-    if (plan.shape.ruled) {
+  const removed = updateSectionTree(site, sectionId, (root) =>
+    editSiblings(root, itemId, (kids, i) => {
       // The rule between it and the next goes with it; the last item takes the rule before it.
-      const after = kids[i + 1];
-      const before = kids[i - 1];
-      if (k < n - 1 && after?.type === 'divider') kids.splice(i, 2);
-      else if (before?.type === 'divider' && k > 0) kids.splice(i - 1, 2);
+      if (plan.shape.ruled && k < n - 1 && kids[i + 1]?.type === 'divider') kids.splice(i, 2);
+      else if (plan.shape.ruled && k > 0 && kids[i - 1]?.type === 'divider') kids.splice(i - 1, 2);
       else kids.splice(i, 1);
-    } else kids.splice(i, 1);
-    return kids;
-  });
+    }),
+  );
   const anchor = plan.items.find((it) => it.id !== itemId)!;
   return followColumns(removed, plan, anchor.id, n - 1);
 }

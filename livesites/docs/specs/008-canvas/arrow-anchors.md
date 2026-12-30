@@ -1,3 +1,5 @@
+> **Not in livesites's editor.** A site holds no canvas elements, so the editor neither draws nor edits this. It stays as the rule the stored element, the api, the agents' element tools and the exports keep. See [Not in livesites](../002-project-scope/not-in-livesites.md).
+
 # Arrow anchors and auto-rebind
 
 Where a pinned arrow end may sit on a boxed element, and how that place changes when elements move.
@@ -70,16 +72,6 @@ Each kind offers its own **anchors**: which of the sixteen it has, and where the
 - Rendering, snapping, the snap-target markers and the auto-rebind all resolve anchors the same
   way (`anchorPosition`), so they always agree.
 
-## Where anchors are offered
-
-- **Snapping.** Dragging an arrow endpoint near any element snaps it to the nearest anchor in that
-  element's anchors (within the snap distance in [Canvas and palette](canvas-and-palette.md)
-  "Manipulating arrows").
-- **Snap-target markers.** While an endpoint is dragged, the anchors of every nearby element
-  show as small dots on its outline; the one snapped to is drawn larger.
-- **Quick-connect pluses** on a selected element start a connector from the middle of their side;
-  a side without anchors (a triangle's top) starts it from the offered anchor nearest that middle.
-
 ## The anchor at creation
 
 When a connector is created between two elements without the user choosing the anchors
@@ -106,12 +98,6 @@ ends out along that anchor's edge:
 
 The fan is purely visual: stored anchors, snapping and the auto-rebind use the true anchor point.
 
-**Start at Exact Anchor** (per arrow, off by default): the Line menu of an arrow whose start is
-pinned, under **Pass Behind Boxes**, has a switch that keeps the arrow's **start** exactly on the anchor it is pinned to. Its
-start sits out of that anchor's fan (`exactStart: true` on the arrow); the other arrows there fan
-among themselves as if it were not there. Its far end still fans. Telemetry:
-`Element·Changed·ArrowExactStart`.
-
 **End at exact anchor** (`exactEnd: true`) is the same for the arrow's **end**. It has no switch:
 it is set, with `exactStart`, where ends meet at one point and run along one trunk. A user who re-pins
 that end clears it, so a hand-drawn connection fans as usual.
@@ -126,23 +112,6 @@ drew a blur of dashes out of phase.
 As elements move, a pinned end can end up on a side that makes its arrow run through a shape. The
 auto-rebind moves such an end to the side facing the other end, and keeps everything else about
 where it was.
-
-### The setting
-
-- The **Auto-Attach Arrows** setting (`autoRebindArrows`, Settings → Editor in the livedesign fork) turns the
-  auto-rebind on or off. livesites's Settings do not offer it: a site tab has no arrows
-  ([User preferences](../007-editor/user-preferences.md)).
-- It is **on by default**. When it is off, a move never changes an anchor.
-
-### When it runs
-
-- After every move of boxed elements: live on every frame of a drag, and on every keyboard nudge.
-- Resizing, rotating and editing do not run it.
-- Every run starts from the anchors as they are now. There is no memory of earlier anchors: once
-  an end has moved, its new anchor is the truth, and the rule never returns it to where it was.
-- Because a drag runs it on every frame, an end is decided at the first frame where its path runs
-  through a shape, with the geometry of that frame; the rest of the drag keeps that anchor while
-  the path stays clear.
 
 ### Which arrows it considers
 

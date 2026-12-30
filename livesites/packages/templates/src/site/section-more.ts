@@ -3,7 +3,13 @@
 // its build, this sets the section's other paragraphs straight after its Body (each a copy of it) and its buttons
 // past the ones it drew after its last (each a copy of that), so Swap Layout and Shuffle keep them all in place.
 // What a layout has no room for stays in the content, and section-keep.ts keeps it hidden.
-import { cloneTree, type SectionKind, type SiteNode } from '@livesites/design/site';
+import {
+  cloneTree,
+  mapNode,
+  nodePath,
+  type SectionKind,
+  type SiteNode,
+} from '@livesites/design/site';
 import { SLOTS } from './section-kit';
 import type { SectionContent } from './section-content';
 import { KEPT_GROUP } from './section-keep';
@@ -33,20 +39,21 @@ export function ownSlotNodes(root: SiteNode, slot: string): SiteNode[] {
   return out;
 }
 
-/** `root` with `made` put straight after the node `afterId`. */
-function insertAfter(root: SiteNode, afterId: string, made: SiteNode[]): SiteNode {
-  const swap = (n: SiteNode): SiteNode => {
-    if (!n.children) return n;
-    const i = n.children.findIndex((c) => c.id === afterId);
-    if (i >= 0)
-      return {
-        ...n,
-        children: [...n.children.slice(0, i + 1), ...made, ...n.children.slice(i + 1)],
-      };
-    const children = n.children.map(swap);
-    return children.some((c, k) => c !== n.children![k]) ? { ...n, children } : n;
-  };
-  return swap(root);
+/** `root` with `fn` run on the siblings of the node `id` (a copy of its parent's children, and its place among them).
+ *  The same tree when no node inside it has that id. */
+export function editSiblings(
+  root: SiteNode,
+  id: string,
+  fn: (siblings: SiteNode[], at: number) => void,
+): SiteNode {
+  const parent = nodePath(root, id).at(-2);
+  if (!parent) return root;
+  const children = [...parent.children!];
+  fn(
+    children,
+    children.findIndex((c) => c.id === id),
+  );
+  return mapNode(root, parent.id, (p) => ({ ...p, children })) ?? root;
 }
 
 /** A built section with the content's other paragraphs and buttons laid out after the first and the last drawn. */
@@ -56,7 +63,7 @@ export function layOutMore(kind: SectionKind, root: SiteNode, content: SectionCo
   const body = more.length ? ownSlotNodes(out, SLOTS.body)[0] : undefined;
   if (body) {
     const made = more.map((text) => ({ ...cloneTree(body), props: { ...body.props, text } }));
-    out = insertAfter(out, body.id, made);
+    out = editSiblings(out, body.id, (all, at) => all.splice(at + 1, 0, ...made));
   }
   const wanted = (content.buttons ?? []).filter((b) => b.text).slice(0, MOST_BUTTONS);
   const drawn = ownSlotNodes(out, SLOTS.button);
@@ -70,7 +77,7 @@ export function layOutMore(kind: SectionKind, root: SiteNode, content: SectionCo
         props: { ...props, text: b.text, ...(b.link ? { link: b.link } : {}) },
       };
     });
-    out = insertAfter(out, last.id, made);
+    out = editSiblings(out, last.id, (all, at) => all.splice(at + 1, 0, ...made));
   }
   return out;
 }

@@ -3,8 +3,7 @@
 // the old name, and the footer's "© <old name>", to the new one. Words the person wrote otherwise are theirs and
 // stay. Pure, and a no-op when nothing reads the old name, so applying it twice changes nothing more.
 import {
-  SITE_FOOTER,
-  SITE_HEADER,
+  isChromeSlot,
   sectionRoot,
   updateSectionTree,
   type Site,
@@ -46,7 +45,7 @@ export function followSiteName(site: Site, fromName: string, toName: string): Si
   if (same(from, to)) return null;
   let next = site;
   for (const section of site.sections) {
-    if (section.pageId !== SITE_HEADER && section.pageId !== SITE_FOOTER) continue;
+    if (!isChromeSlot(section.pageId)) continue;
     const root = sectionRoot(next, section);
     if (walk(root, from, to) === root) continue;
     next = updateSectionTree(next, section.id, (r) => walk(r, from, to));

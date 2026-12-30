@@ -5,71 +5,17 @@ import { isRetiredEvent } from './retired-events';
 
 const dropRetiredEvents = (summary: TelemetrySummary) => dropRetired(summary, isRetiredEvent);
 
-// docs/specs/017-telemetry/telemetry.md "Retired features": the removed Activity panel's events never
-// reach a chart.
+// docs/specs/017-telemetry/telemetry.md "Retired features": these events never reach a chart.
 
 describe('isRetiredEvent', () => {
-  it("retires the fork's Settings rows a site tab has nothing for, not the ones it keeps", () => {
-    for (const type of [
-      'AlignmentGuidesOn',
-      'AutoRebindOff',
-      'QuickAddHoverOn',
-      'MinimapOff',
-      'MapDimOn',
-    ])
-      expect(isRetiredEvent('UI', 'Toggled', type), type).toBe(true);
-    for (const type of ['HighlightPeerChangesOn', 'QuickStylePanelOff', 'PagesTourSeenOff'])
-      expect(isRetiredEvent('UI', 'Toggled', type), type).toBe(true);
-    expect(isRetiredEvent('UI', 'Changed', 'ElementIndicatorsFooter')).toBe(true);
-    expect(isRetiredEvent('UI', 'Changed', 'MapSizeTall')).toBe(true);
-    for (const type of [
-      'MiddleMousePanOn',
-      'CollaboratePanelOff',
-      'HideCursorsOn',
-      'SuggestionsOn',
-    ])
-      expect(isRetiredEvent('UI', 'Toggled', type), type).toBe(false);
-    expect(isRetiredEvent('UI', 'Changed', 'ContentsPlacementSidebar')).toBe(false);
-  });
-
   it("retires Home's Landing and Nav arrivals, whose charts went, not the first-run Home", () => {
     expect(isRetiredEvent('Home', 'Opened', 'Landing')).toBe(true);
     expect(isRetiredEvent('Home', 'Opened', 'Nav')).toBe(true);
     expect(isRetiredEvent('Home', 'Opened', 'Welcome')).toBe(false);
   });
 
-  it("retires the tab bar's own features, whose events a site has nothing to send", () => {
-    for (const [c, a, t] of [
-      ['Tab', 'Duplicated', null],
-      ['Tab', 'Reordered', null],
-      ['Tab', 'Linked', null],
-      ['Tab', 'Locked', null],
-      ['Tab', 'Unlocked', null],
-      ['Tab', 'Cleared', null],
-      ['Tab', 'Moved', 'Folder'],
-      ['Tab', 'Removed', 'Folder'],
-      ['Folder', 'Created', 'Tab'],
-      ['Tab', 'Opened', 'ConnectButton'],
-    ] as const)
-      expect(isRetiredEvent(c, a, t), `${c}·${a}·${t}`).toBe(true);
-    expect(isRetiredEvent('Tab', 'Opened', 'Connected')).toBe(false);
-    expect(isRetiredEvent('Folder', 'Created', 'Explorer')).toBe(false);
-  });
-
-  it('retires the Activity panel events', () => {
-    expect(isRetiredEvent('Document', 'Reverted', null)).toBe(true);
-    expect(isRetiredEvent('UI', 'Opened', 'Activity')).toBe(true);
-    expect(isRetiredEvent('UI', 'Opened', 'SettingsActivity')).toBe(true);
-    expect(isRetiredEvent('UI', 'Toggled', 'ActivityPanelOff')).toBe(true);
-    expect(isRetiredEvent('UI', 'Toggled', 'ActivityRevertPreviewOn')).toBe(true);
-    expect(isRetiredEvent('UI', 'Opened', 'reverting-changes')).toBe(true);
-    expect(isRetiredEvent('Help', 'View', 'what-it-is')).toBe(true);
-    expect(isRetiredEvent('Help', 'Helpful', 'activity-panel')).toBe(true);
-  });
-
-  it('retires the isometric view, its export toggle and its help article, not the other modes', () => {
+  it('retires the isometric view and its help article, not the other modes', () => {
     expect(isRetiredEvent('Canvas', 'Used', 'Isometric')).toBe(true);
-    expect(isRetiredEvent('UI', 'Toggled', 'IsometricExport')).toBe(true);
     expect(isRetiredEvent('Help', 'View', 'isometric-mode')).toBe(true);
     expect(isRetiredEvent('UI', 'Opened', 'isometric-mode')).toBe(true);
     expect(isRetiredEvent('Canvas', 'Used', 'Laser')).toBe(false);
@@ -77,120 +23,6 @@ describe('isRetiredEvent', () => {
     // The Isometric background pattern followed the view on 2026-10-25; the other patterns carry on.
     expect(isRetiredEvent('Canvas', 'Changed', 'Isometric')).toBe(true);
     expect(isRetiredEvent('Canvas', 'Changed', 'Crosshatch')).toBe(false);
-  });
-
-  it('retires the palette Favourites events', () => {
-    expect(isRetiredEvent('UI', 'Added', 'PaletteFavourite')).toBe(true);
-    expect(isRetiredEvent('UI', 'Removed', 'PaletteFavourite')).toBe(true);
-    expect(isRetiredEvent('UI', 'Changed', 'PaletteFavourite')).toBe(true);
-    expect(isRetiredEvent('UI', 'Toggled', 'PaletteFavouritesEdit')).toBe(true);
-    expect(isRetiredEvent('UI', 'Searched', 'PaletteSearch')).toBe(true);
-    expect(isRetiredEvent('Help', 'View', 'favourites')).toBe(true);
-    expect(isRetiredEvent('UI', 'Opened', 'favourites')).toBe(true);
-    // The palette's other searches carry on.
-    expect(isRetiredEvent('UI', 'Searched', 'IconSearch')).toBe(false);
-    expect(isRetiredEvent('Help', 'View', 'popular')).toBe(false);
-  });
-
-  it("retires the wizard's Location step and the Quick Start, not their successors", () => {
-    for (const type of [
-      'SkipLocationStepOn',
-      'SkipLocationStepOff',
-      'TemplateShelfExpanded',
-      'TemplateShelfCollapsed',
-      'TemplateModeAll',
-      'TemplateModeDiagram',
-      'TemplateModeDraw',
-      'TemplateModeWorkshop',
-      'TemplateModePages',
-      'TemplateModePlan',
-    ])
-      expect(isRetiredEvent('UI', 'Toggled', type)).toBe(true);
-    expect(isRetiredEvent('UI', 'Used', 'StartOtherMode')).toBe(false);
-    expect(isRetiredEvent('UI', 'Closed', 'NewSite')).toBe(false);
-    expect(isRetiredEvent('Template', 'Used', 'Kanban')).toBe(false);
-  });
-
-  it('retires the AI assistant, not the AI tools that connect over MCP', () => {
-    for (const type of ['AiOn', 'AiOff', 'AiSuggestedPromptsOn', 'AiSuggestedPromptsOff'])
-      expect(isRetiredEvent('AI', 'Toggled', type)).toBe(true);
-    expect(isRetiredEvent('AI', 'Used', 'Ask')).toBe(true);
-    expect(isRetiredEvent('AI', 'Used', 'Clean')).toBe(true);
-    expect(isRetiredEvent('UI', 'Opened', 'SettingsAi')).toBe(true);
-    expect(isRetiredEvent('Help', 'View', 'ai-tools')).toBe(true);
-    expect(isRetiredEvent('UI', 'Opened', 'ai')).toBe(true);
-    expect(isRetiredEvent('Error', 'Api', 'Network.Post.Ai')).toBe(true);
-    expect(isRetiredEvent('Mcp', 'Used', 'CreateSite')).toBe(false);
-    expect(isRetiredEvent('Help', 'View', 'ai-clients')).toBe(false);
-    expect(isRetiredEvent('Error', 'Api', 'Network.Post.Sites')).toBe(false);
-  });
-
-  it('retires Settings › Experimental and its mode switches, not the modes', () => {
-    expect(isRetiredEvent('UI', 'Opened', 'SettingsExperimental')).toBe(true);
-    expect(isRetiredEvent('UI', 'Toggled', 'PagesModeOn')).toBe(true);
-    expect(isRetiredEvent('UI', 'Toggled', 'PagesModeOff')).toBe(true);
-    expect(isRetiredEvent('UI', 'Toggled', 'PlanModeOn')).toBe(true);
-    expect(isRetiredEvent('UI', 'Toggled', 'PlanModeOff')).toBe(true);
-    expect(isRetiredEvent('UI', 'Opened', 'SettingsAccessibility')).toBe(false);
-  });
-
-  it('retires the custom themes, not the built-in theme picks', () => {
-    expect(isRetiredEvent('Theme', 'Created', 'Custom')).toBe(true);
-    expect(isRetiredEvent('Theme', 'Changed', 'Custom')).toBe(true);
-    expect(isRetiredEvent('Theme', 'Changed', 'CustomEdited')).toBe(true);
-    expect(isRetiredEvent('Theme', 'Deleted', 'Custom')).toBe(true);
-    expect(isRetiredEvent('UI', 'Selected', 'Sidebar.Themes')).toBe(true);
-    expect(isRetiredEvent('UI', 'Selected', 'ExplorerPanel.Themes')).toBe(true);
-    expect(isRetiredEvent('Help', 'View', 'custom-themes')).toBe(true);
-    expect(isRetiredEvent('UI', 'Opened', 'themes-library')).toBe(true);
-    expect(isRetiredEvent('Error', 'Api', 'Http401.ListCustomThemes')).toBe(true);
-    expect(isRetiredEvent('Error', 'Api', 'Http413.CreateCustomTheme')).toBe(true);
-    expect(isRetiredEvent('Theme', 'Changed', 'Default')).toBe(false);
-    expect(isRetiredEvent('Theme', 'Changed', 'Unknown')).toBe(false);
-    expect(isRetiredEvent('Help', 'View', 'changing-theme')).toBe(false);
-    expect(isRetiredEvent('UI', 'Selected', 'Sidebar.ImageGallery')).toBe(false);
-    expect(isRetiredEvent('Error', 'Api', 'Http401.ListFolders')).toBe(false);
-  });
-
-  it('retires slide decks and presenting, not the Laser, Spotlight or Follow', () => {
-    for (const [action, type] of [
-      ['Opened', 'SlideDeck'],
-      ['Added', 'Slide'],
-      ['Added', 'PageSlide'],
-      ['Removed', 'Slide'],
-      ['Moved', 'Slide'],
-      ['Toggled', 'SlideHidden'],
-      ['Changed', 'SlideNotes'],
-      ['Opened', 'HeaderPresent'],
-      ['Started', 'Presentation'],
-      ['Closed', 'Presentation'],
-      ['Opened', 'PresenterNotes'],
-      ['Opened', 'SettingsPresenting'],
-      ['Changed', 'Presentation-transition'],
-      ['Changed', 'Presentation-speedQuick'],
-      ['Toggled', 'Presentation-loopOn'],
-      ['View', 'PagesTourStepWireframePresent'],
-      ['Opened', 'presenter-controls'],
-    ] as const) {
-      expect(isRetiredEvent('UI', action, type), `${action} ${type}`).toBe(true);
-    }
-    expect(isRetiredEvent('Help', 'View', 'building-a-deck')).toBe(true);
-    expect(isRetiredEvent('Error', 'Client', 'Render.Presentation.TypeError')).toBe(true);
-    expect(isRetiredEvent('Canvas', 'Used', 'Laser')).toBe(false);
-    expect(isRetiredEvent('Canvas', 'Used', 'Spotlight')).toBe(false);
-    expect(isRetiredEvent('UI', 'View', 'PagesTourStepWireframeAddPage')).toBe(false);
-    expect(isRetiredEvent('UI', 'Opened', 'PageContents')).toBe(false);
-    expect(isRetiredEvent('Error', 'Client', 'Render.Canvas.TypeError')).toBe(false);
-  });
-
-  it('retires the tab verbs of the MCP and the CLI, not the reading ones', () => {
-    expect(isRetiredEvent('Mcp', 'Used', 'AddTab')).toBe(true);
-    expect(isRetiredEvent('Mcp', 'Used', 'ChangeTabs')).toBe(true);
-    for (const verb of ['TabAdd', 'TabRename', 'TabFolder', 'TabRm']) {
-      expect(isRetiredEvent('Cli', 'Used', verb)).toBe(true);
-    }
-    expect(isRetiredEvent('Cli', 'Used', 'TabView')).toBe(false);
-    expect(isRetiredEvent('Mcp', 'Used', 'CreateSite')).toBe(false);
   });
 
   it('retires the Tab Window, its tour and its help article, not the other tours', () => {
@@ -213,33 +45,6 @@ describe('isRetiredEvent', () => {
     expect(isRetiredEvent('Activity', 'Opened', null)).toBe(false);
     expect(isRetiredEvent('UI', 'Opened', 'Settings')).toBe(false);
   });
-  it('retires the Layers panel, Move to Layer, its Settings and the Hidden layers export, not smart naming', () => {
-    for (const [action, type] of [
-      ['Added', null],
-      ['Selected', null],
-      ['Renamed', 'Manual'],
-      ['Deleted', null],
-      ['Toggled', 'Hidden'],
-      ['Toggled', 'OthersHidden'],
-      ['Removed', 'MergedUp'],
-      ['Changed', 'Opacity'],
-      ['Cleared', null],
-      ['Reordered', null],
-      ['Moved', null],
-      ['Opened', 'Panel'],
-    ] as const) {
-      expect(isRetiredEvent('Layer', action, type)).toBe(true);
-    }
-    expect(isRetiredEvent('UI', 'Toggled', 'LayersPanelOff')).toBe(true);
-    expect(isRetiredEvent('UI', 'Toggled', 'LayerPreviewOn')).toBe(true);
-    expect(isRetiredEvent('UI', 'Toggled', 'LayerCountOff')).toBe(true);
-    expect(isRetiredEvent('UI', 'Toggled', 'LayerHoverPreviewOn')).toBe(true);
-    expect(isRetiredEvent('UI', 'Toggled', 'HiddenLayersExport')).toBe(true);
-    expect(isRetiredEvent('Layer', 'Renamed', 'Adopted')).toBe(false);
-    expect(isRetiredEvent('UI', 'Toggled', 'PatternExport')).toBe(false);
-    expect(isRetiredEvent('UI', 'Toggled', 'HideCursorsOn')).toBe(false);
-    expect(isRetiredEvent('UI', 'Toggled', 'CollaboratePanelOff')).toBe(false);
-  });
 
   it("retires an AI tool's and a CLI's tokens, which liveworkspace.app counts in its own name", () => {
     expect(isRetiredEvent('Token', 'Created', 'MCP')).toBe(true);
@@ -250,7 +55,7 @@ describe('isRetiredEvent', () => {
 });
 
 describe('dropRetiredEvents', () => {
-  const reverted = metricKey('Document', 'Reverted', null);
+  const tabWindow = metricKey('Element', 'Added', 'TabWindow');
   const undone = metricKey('Document', 'Undone', null);
   const summary = {
     enabled: true,
@@ -259,7 +64,7 @@ describe('dropRetiredEvents', () => {
       today: {
         total: 5,
         rows: [
-          { category: 'Document', action: 'Reverted', type: null, count: 2 },
+          { category: 'Element', action: 'Added', type: 'TabWindow', count: 2 },
           { category: 'Document', action: 'Undone', type: null, count: 3 },
         ],
       },
@@ -272,8 +77,8 @@ describe('dropRetiredEvents', () => {
     daily: {
       days: [1, 2],
       totals: [4, 6],
-      byCategory: { Document: [4, 6] },
-      byMetric: { [reverted]: [1, 2], [undone]: [3, 4] },
+      byCategory: { Element: [1, 2], Document: [3, 4] },
+      byMetric: { [tabWindow]: [1, 2], [undone]: [3, 4] },
     },
   } as unknown as TelemetrySummary;
 

@@ -58,10 +58,6 @@ export type ClientKind = (typeof CLIENT_KINDS)[number];
 // `cs_` and 10 lowercase Crockford base32 characters (CS7).
 export const CHANGESET_ID_PATTERN = /^cs_[0-9abcdefghjkmnpqrstvwxyz]{10}$/;
 
-export function isChangesetId(value: unknown): value is string {
-  return typeof value === 'string' && CHANGESET_ID_PATTERN.test(value);
-}
-
 // `X-Changeset-Seen`: a decimal integer from 0 to MAX_SAFE_INTEGER, else null (CS19).
 export function parseChangesetSeen(header: string | null): number | null {
   if (header === null || !/^\d{1,16}$/.test(header)) return null;

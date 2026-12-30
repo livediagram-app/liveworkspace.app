@@ -45,7 +45,7 @@ import { pageScreenRect, tabWireframeFrameTheme, tagColoursOf } from '@livesites
 import { exportChartInk } from './export-chart-ink';
 import { paintMotionFrame } from './page-motion-canvas';
 import { embeddedFontFaceCss } from './export-fonts';
-import { expandForExport } from './component-registry';
+import { expandForExport } from './export-tab-parts';
 import { backgroundPatternDefs, type ImageExportOpts } from './export-tab-parts';
 import {
   boundsWithInk,

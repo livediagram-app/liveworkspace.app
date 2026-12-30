@@ -26,8 +26,6 @@ import { useSite } from '../useSite';
 /** A noun in Title Case ("plan" to "Plan"). */
 export const titleNoun = (noun: string) => noun.charAt(0).toUpperCase() + noun.slice(1);
 
-export type ItemActions = ReturnType<typeof useItemActions>;
-
 export function useItemActions() {
   const { commit, site } = useSite();
   const toast = useToast();

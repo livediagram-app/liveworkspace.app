@@ -18,9 +18,6 @@ renumber by hand.
 - **A new step takes the next number**: one more than the highest whole number among the tab's steps, or 1 when there
   are none. It does not renumber itself afterwards: moving a step keeps its number, and deleting one leaves the
   others as they are, because a number that changes under you mid-edit is worse than a gap.
-- **Renumber Steps** (in the step's menu, and in the command palette while the tab holds a step) renumbers every step on the tab 1, 2, 3… in
-  **reading order**: top to bottom in rows, then left to right, where a row is any steps whose centres sit within
-  half a step's height of each other. One history step.
 - **Size**: a circle, 28px by default, aspect-locked; resizing grows the disc and its number together.
 - **Look**: the badge's five looks ([The badge](badge.md)) on `chipLook`, **Ink** by default (the dark disc with a
   light number, ringed in the ink on a dark page so the disc shows), so a step reads apart from an accent badge on the same node.
@@ -42,10 +39,6 @@ A step takes the **Shape** set for its body, along its disc. It adds one option 
   applies to every step on the tab (one history step), since order is a property of the set. It is CSS only: an
   `animation-delay` from the stored number, no script. A step whose label is not a whole number plays
   without a delay. Reduced motion and every export show the rest frame.
-
-## Palette
-
-**Components**: Step Number.
 
 ## Share roles
 

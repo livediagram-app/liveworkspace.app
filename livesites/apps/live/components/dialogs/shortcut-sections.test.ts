@@ -1,6 +1,5 @@
 import { describe, expect, it } from 'vitest';
 import { IN_EVERY_APP_SECTION } from '@liveworkspace/workbench/lib/shortcut-sections';
-import { EDIT_KEYS, VIEW_TOOL_KEYS } from '@/hooks/canvas/editor-shortcut-keys';
 import { SHORTCUT_SECTIONS } from './shortcut-sections';
 import { SITE_COMMENT_KEY } from '@/components/site/site-keys';
 
@@ -13,13 +12,9 @@ import { SITE_COMMENT_KEY } from '@/components/site/site-keys';
 // Both hold today. This is here so they keep holding: renaming a handler is a
 // one-line edit in a file that has no reason to mention the dialog.
 
-// A site tab answers one plain key of the fork's maps, Z for zen (useEditorKeyboardShortcuts' site-tab gate); the
+// A site tab answers one plain key of the editor's, Z for zen (useEditorKeyboardShortcuts); the
 // site's own keys (useSiteKeys) are chords and named keys, save C, its comment key (useSiteCommentKeys).
-const SITE_TAB_KEYS = ['z'];
-const handledKeys = new Set([
-  ...SITE_TAB_KEYS.filter((k) => k in VIEW_TOOL_KEYS || k in EDIT_KEYS),
-  SITE_COMMENT_KEY,
-]);
+const handledKeys = new Set(['z', SITE_COMMENT_KEY]);
 
 // Rows whose `keys` are a single printable character: the ones that name one
 // binding. Chords (⌘ Z) and the "1 – 0" number-row summary are not claims
@@ -38,7 +33,6 @@ describe('the Keyboard settings list matches the keys the editor binds', () => {
   it('reads real rows (guard against this test going blind)', () => {
     expect(SHORTCUT_SECTIONS.length).toBeGreaterThan(2);
     expect(singleKeyRows.length).toBeGreaterThan(0);
-    expect(handledKeys.size).toBe(SITE_TAB_KEYS.length + 1);
   });
 
   it('lists no key the editor does not bind', () => {

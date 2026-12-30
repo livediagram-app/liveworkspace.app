@@ -1,22 +1,13 @@
 import { useWorkbenchSiteSession } from '@/components/providers/workbench-session-context';
 import { surfaceFlags, type EditorSurface } from '@liveworkspace/workbench/lib/editor-surface';
-import { useCallback, useMemo, useRef, useState } from 'react';
-import {
-  endBrokenSessions,
-  stampSessionMembers,
-  stampTabKind,
-  stampNewElementLayers,
-  type Tab,
-} from '@livesites/design';
-import { settleChipsInTabs } from '@/lib/settle-tabs';
+import { useState } from 'react';
+import { stampTabKind, type Tab } from '@livesites/design';
 import { useAccountBootstrap } from '@/hooks/persistence/useAccountBootstrap';
 import { useSiteHistory } from '@/hooks/canvas/useSiteHistory';
 import { createTab } from '../editor-page-helpers';
-import { guardLockedPagesIn, type PageLockGuard } from '@/lib/page-lock-guard';
 
 // The site itself: where the editor runs (surface), the signed-in account, the tabs and their undo history with
-// the commit choke point every local edit passes (page locks, badges, layer stamps), the component sessions this
-// editor owns, the tab summaries, and the site's load flags (found, failed, loading, joined).
+// the commit every local edit passes, and the site's load flags (found, failed, loading, joined).
 //
 // One slice of useEditorState (../useEditorState.ts), which calls the slices in order and passes each the ones
 // before it.
@@ -50,7 +41,6 @@ export function useEditorSite(opts: { surface?: EditorSurface } = {}) {
     tick: rawTickTabs,
     markCheckpoint: rawMarkCheckpoint,
     cancelToCheckpoint: rawCancelToCheckpoint,
-    takeBackElement,
     reset: rawResetTabs,
     applyRemoteOp,
     undo: tabUndo,
@@ -61,77 +51,16 @@ export function useEditorSite(opts: { surface?: EditorSurface } = {}) {
   const undoHistory = tabUndo;
   const redoHistory = tabRedo;
 
-  // Set once Pages mode's pages are known (below): the tab the lock guard applies to, and how
-  // it says something was held back.
-  const pageLockGuardRef = useRef<PageLockGuard | null>(null);
-  // The active layer's stamp for commitTabs (docs/specs/006-site/layers.md), refreshed once the layers slice has
-  // computed (useEditorLayers): declared here, before the commit choke point that reads it.
-  const activeLayerStampRef = useRef<{ tabId: string; layerId: string } | null>(null);
-  // The component edit sessions this screen opened, the only ones it derives live (useComponentSession).
-  const ownedComponentSessions = useRef(new Set<string>());
-  // This screen's participant id, filled by useEditorComponents: what it adds joins only its own edit session.
-  const componentSelfIdRef = useRef<string | null>(null);
-  // A tick (a drag landing, a nudge, a resize, a slider) passes the same lock guard as a commit.
   // Stable, as the history's own tick is: effects and loaders depend on its identity.
-  const tickTabs = useCallback(
-    (mapTabs: (ts: Tab[]) => Tab[]) =>
-      rawTickTabs((ts) =>
-        guardLockedPagesIn(ts, settleChipsInTabs(ts, mapTabs(ts)), pageLockGuardRef.current),
-      ),
-    [rawTickTabs],
-  );
+  const tickTabs = rawTickTabs;
   const commitTabs = (mapTabs: (ts: Tab[]) => Tab[]) => {
-    // Layer stamping (docs/specs/006-site/layers.md): elements APPEARING in this commit without
-    // a valid layerId land on the active layer. One choke point, so no
-    // individual creation path (draw, paste, template) carries layer logic. stampNewElementLayers no-ops on tabs
-    // that never materialised `layers`, and on undo/remote applies (which
-    // bypass commitTabs entirely).
     rawCommitTabs((ts) => {
-      // Tab kind: a committed tab says what KIND of board it
-      // is, rather than leaving a reader to know that absence means
-      // 'diagram'. Same choke point as the layer stamp below, and
-      // `stampTabKind` returns the tab unchanged when it already has one,
-      // so an untouched tab keeps its identity for the memoised views. Only the tabs this commit changed or added
+      // Tab kind: a committed tab says what KIND it is, rather than leaving a reader to know what absence means.
+      // `stampTabKind` returns the tab unchanged when it already has one. Only the tabs this commit changed or added
       // are stamped: an untouched tab may be a placeholder whose content has not loaded, and stamping it would make
       // it look edited to the autosave (docs/specs/006-site/per-tab-storage.md).
       const before = new Set<Tab>(ts);
-      const mapped = mapTabs(ts).map((t) => (before.has(t) ? t : stampTabKind(t)));
-      // Locked pages (docs/specs/007-editor/pages-mode.md "Locking a page"): in Pages
-      // mode nothing is added to, moved onto, changed on or taken off a locked page.
-      // Badges and step numbers (docs/specs/009-elements/badge.md "Attachment"), after the commit moved their hosts.
-      const guarded = guardLockedPagesIn(
-        ts,
-        settleChipsInTabs(ts, mapped),
-        pageLockGuardRef.current,
-      );
-      // An open component edit session (docs/specs/009-elements/components.md "Editing the main"): what this commit
-      // adds to a changed tab joins the session. stampSessionMembers returns the elements as they are with no session.
-      const next = guarded.map((t) => {
-        if (before.has(t)) return t;
-        const prev = ts.find((p) => p.id === t.id);
-        if (!prev) return t;
-        // Deleting a session's last member ends it at once, taking the instance with it ("Deleting every member"), and
-        // deleting its instance (with its page, say) takes its members.
-        const self = componentSelfIdRef.current;
-        const els = endBrokenSessions(
-          prev.elements,
-          self ? stampSessionMembers(prev.elements, t.elements, self) : t.elements,
-        );
-        return els === t.elements ? t : { ...t, elements: els };
-      });
-      const stamp = activeLayerStampRef.current;
-      if (!stamp) return next;
-      return next.map((t) => {
-        if (t.id !== stamp.tabId) return t;
-        const prev = ts.find((p) => p.id === t.id);
-        const els = stampNewElementLayers(
-          prev?.elements ?? [],
-          t.elements,
-          t.layers,
-          stamp.layerId,
-        );
-        return els === t.elements ? t : { ...t, elements: els };
-      });
+      return mapTabs(ts).map((t) => (before.has(t) ? t : stampTabKind(t)));
     });
   };
   const markCheckpoint = rawMarkCheckpoint;
@@ -139,36 +68,10 @@ export function useEditorSite(opts: { surface?: EditorSurface } = {}) {
   // every render once turned a failed tab load into a refetch on every
   // re-render (the 30s presence tick included), each one an Error report.
   const resetTabs = rawResetTabs;
-  // Escape-cancel for an in-flight drag: restore the gesture's
-  // checkpoint and DISCARD the step (no redo entry, a cancelled drag
-  // never happened).
+  // Escape-cancel for a live change (useLiveSiteEdit): restore its checkpoint and DISCARD the step (no redo entry, a
+  // cancelled change never happened).
   const cancelToCheckpoint = rawCancelToCheckpoint;
 
-  // Stable id + name projection of the tabs for link-badge hover cards
-  // (docs/specs/008-canvas/canvas-and-palette.md): keyed on a signature so it only changes when a tab is
-  // added / removed / renamed, NOT on every element edit, keeping the
-  // memoised element views from re-rendering as the user types.
-  //
-  // NUL and SOH separate the fields because neither can occur in an id or a
-  // name, so no rename can forge a signature by containing the delimiter.
-  // Written as ESCAPES, not literal bytes: as raw bytes they made this the
-  // only non-text file in the repo, `file` reported it as `data`, and
-  // ripgrep answered every search of it with "binary file matches" and moved
-  // on. On the 2,800-line module that composes every editor hook and builds
-  // EditorContext, that silently broke "find all usages": a dead-code sweep
-  // saw a hook's definition and no callers, because every call site is in
-  // here. Same runtime string, searchable source.
-  const tabSig = tabs.map((t) => `${t.id}\u0000${t.name}`).join('\u0001');
-  const tabSummaries = useMemo(
-    () =>
-      tabSig === ''
-        ? []
-        : tabSig.split('\u0001').map((entry) => {
-            const [id = '', name = ''] = entry.split('\u0000');
-            return { id, name };
-          }),
-    [tabSig],
-  );
   // Whether the participant has explicitly confirmed their identity in a
   // modal at least once (either Create Site on the welcome flow, Skip,
   // or Join Design on the join flow). Persisted via localStorage so a
@@ -210,17 +113,11 @@ export function useEditorSite(opts: { surface?: EditorSurface } = {}) {
     canHistoryRedo,
     undoHistory,
     redoHistory,
-    pageLockGuardRef,
-    activeLayerStampRef,
-    ownedComponentSessions,
-    componentSelfIdRef,
     tickTabs,
     commitTabs,
     markCheckpoint,
     resetTabs,
     cancelToCheckpoint,
-    takeBackElement,
-    tabSummaries,
     nameConfirmed,
     setNameConfirmed,
     loadedExistingSite,

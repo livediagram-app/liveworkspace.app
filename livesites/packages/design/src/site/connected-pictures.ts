@@ -171,15 +171,9 @@ export function deckHtml(source: Src<'deck'>, content: ConnectedDeck, ctx: Conne
     case 'filmstrip':
       return `<div class="ls-cx-px ls-cx-px-strip" role="group" aria-label="${escapeHtml(source.name || 'Slides')}"${ctx.editor ? '' : ' tabindex="0"'}>${slides.map((s, i) => framedHtml(s, slideAlt(s, i, n), named(s, i), ctx, i, num(i))).join('')}</div>`;
     case 'grid':
-      return wrap(
-        'ls-cx-px-grid',
-        slides
-          .map((s, i) => framedHtml(s, slideAlt(s, i, n), named(s, i), ctx, i, num(i)))
-          .join(''),
-      );
     case 'stack':
       return wrap(
-        'ls-cx-px-stack',
+        `ls-cx-px-${source.show}`,
         slides
           .map((s, i) => framedHtml(s, slideAlt(s, i, n), named(s, i), ctx, i, num(i)))
           .join(''),

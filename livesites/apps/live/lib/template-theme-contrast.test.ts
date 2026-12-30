@@ -7,8 +7,8 @@ import {
   viewElementInTheme,
   type Appearance,
   type Element,
+  tabWithTheme,
 } from '@livesites/design';
-import { withThemeApplied } from './tab-theme-apply';
 import { themeViewMap } from './themes';
 
 // docs/specs/011-theme/light-and-dark.md "What a viewer sees": a box's text and fill are drawn as a pair, so drawing
@@ -32,7 +32,7 @@ describe('templates keep their text readable in both halves of every theme', () 
       const problems: string[] = [];
       for (const theme of THEMES)
         for (const picker of APPEARANCES) {
-          const tab = withThemeApplied({ id: 't', name: 't', elements }, theme.id, picker);
+          const tab = tabWithTheme({ id: 't', name: 't', elements }, theme.id, picker);
           for (const viewer of APPEARANCES) {
             const map = themeViewMap(tab.theme, viewer);
             for (const el of tab.elements as Painted[]) {

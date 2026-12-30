@@ -105,27 +105,6 @@ The editor reads no gallery as it opens: `GET /api/images` goes out only when a 
 (the image picker's gallery tab, the Explorer's Image Gallery). Opening a site makes no image request of its own, so
 a deployment without a media service (which answers 503) logs nothing on an ordinary load.
 
-### Palette
-
-The **Image** entry (`tools:image`) in the Palette's **Media** section (see [Canvas and palette](../008-canvas/canvas-and-palette.md)). Like the other draw-capable tools, picking it arms the draw-to-size gesture: a tap drops a default-size `ImageElement` (`imageId: null`) and a drag sizes it. The new image lands selected as its empty placeholder; no picker opens on its own. Its **Select Image** button, or a double-click, opens the picker when the person is ready (below).
-
-### Placeholder rendering
-
-When `imageId === null`, `<ImageElementView>` (`apps/live/components/canvas/ImageElementView.tsx`) renders the app's [empty state](../004-interface-design/empty-states.md) on the canvas (`ImageEmptyFace`): a dashed-border box holding the image glyph in a badge with two soft rings, the heading **No image yet**, the line **Upload one, or pick from your gallery.** and a **Select Image** button. The button opens the image picker modal (below), as a double-click anywhere on the box does; a single click on the box selects it, so it can still be moved and resized, while a press on the button never starts a drag or a selection. A hover lifts the badge and tints the outline (held still under reduced motion).
-
-- **Share roles.** An Editor (the site owner, an edit-role visitor) gets the button, the double-click and the hover tint. A Participant or a Viewer, who cannot change the element, sees the badge and **No image yet** only, with no button, no line and no hover tint.
-- **Trimmed to the box.** The face is drawn at its regular empty-state size (a 40 px badge, a 13 px heading, a 12 px line, a 28 px button) and grows with the box up to three times that, filling no more than about three fifths of it so the box still reads as a frame. A box too small for the whole face drops the line, then the heading; one too small for the button shows the badge alone, and for an Editor the badge is then the button (named **Select Image**). A round box (`borderRadius: 'full'`, an avatar) fits its face inside the circle's inscribed square (`imageEmptyLayout`).
-- **Clear of what lies on top.** A layout that lays something over part of an empty frame (words or a panel a template lays over the picture) names the part it leaves clear, as fractions of the box (`emptyFaceArea`: `{ x, y, width, height }`, each side at least a tenth, inside the box; `isImageFaceArea`, `imageFaceRect` in `packages/element-model/src/image-frame.ts`, shared by every product). The face is sized, trimmed and centred in that part, its glow behind it, while the body and the dashed outline still fill the whole box, so nothing drawn above the frame hides the heading or the Select Image button. Absent (any frame a person drew), the face fills the box. It plays no part once the frame holds a picture.
-
-- **Inked for its paper, never the chrome.** The placeholder, the broken-image state (**Image unavailable**, rose) and the loading skeleton take the surface of the paper the element sits on: its page's where the page has a fill of its own ([Pages](../007-editor/pages-mode.md) "A dark page has light ink"), else the canvas's (`useElementSurface`). The app's light or dark appearance plays no part, so a cream or pastel-gradient page in dark chrome keeps a light box with dark ink, and a Midnight page in light chrome a dark box with light ink.
-- **Dressed in the tab's theme.** On a tab whose theme has colours of its own (an element stroke, or a palette for a multi-colour theme), the empty placeholder looks like part of it: the body is the theme's element fill where that fill's lightness matches the paper, else the theme's accent (its element stroke, else its first palette colour) washed toward the paper (a pale tint on light paper, a deep shade on dark); the dashed outline, the badge and the button are the accent; the heading is the theme's element text (else the accent) and the line a softer shade of it; a hover deepens the outline toward the accent. The Default theme, and any theme without colours, leaves elements uncoloured and so keeps the neutral slate placeholder, its badge, button and hover outline in the app's own brand colour (`BRAND_RAMP`). The broken state stays rose: it is a warning, not content.
-- **Opaque body, AA ink, whatever the theme.** Each state's body is opaque, so the ink's contrast is against the body alone and holds over any page fill, gradient or pattern. Where a theme colour falls short, it is pushed toward contrast keeping its hue, as the page re-inking does (`legibleOn`): lightened on a dark body, darkened on a light one, until the heading, the line and the hover outline reach 4.5:1 and the dashed outline and the accent 3:1; the button's label and the badge's glyph are white, the app's near-black or black, whichever reads best on the accent (always at least 4.5:1). The neutral tones are fixed values per surface (`IMAGE_PLACEHOLDER_TONE`, `IMAGE_BROKEN_TONE`, `IMAGE_SKELETON_BODY`), the themed ones derived by `imagePlaceholderTone` (both in `apps/live/components/canvas/image-placeholder-look.ts`), never Tailwind theme tokens, which the chrome's `.dark` class redefines.
-- **Only where the picker opens.** The Select Image button (and the badge as a button) shows only for someone who can pick a picture right now: an Editor, or a Participant who may add content, outside an embed. Everyone else, a Viewer, sees the same face with no button, never one that does nothing.
-- **Locked images.** A lock holds an image's place, not its picture: an image locked on its own or on a locked tab keeps its Select Image button, its double-click and its menu's Change Image and Remove Image, and the pick lands, while the lock still stops it moving, resizing or being deleted (a locked tab keeps every other edit shut). A picture swap is the one edit a locked tab takes (`pictureBlocked`, the session's guard without the tab's lock, and `commit(…, { picture: true })`). An image on a locked layer stays inert like the rest of that layer ([Layers](../006-site/layers.md)).
-- **In the tab's font.** The face's words are set in the element's font, else the tab's theme font, as its page's text is (the app's sans where neither is set).
-- **The broken state is sized to the box.** It shows whenever the picture cannot be drawn: its bytes could not be fetched, or they arrived and will not decode (a truncated `data:` URL, a corrupt upload), never the browser's own broken-image glyph. Its label is a tenth of the box's shorter side, between 10 and 40 canvas px, and the icon twice the label (at least 16 px, at most 40% of the shorter side) (`imagePlaceholderMetrics`). A box too small to hold the label under the icon shows the icon alone and carries the label as its accessible name.
-- **Telemetry.** Pressing Select Image tracks `Element / Used / ImagePlaceholder`.
-
 ### The white under a picture
 
 A picture is drawn on white in every theme, so a transparent PNG and the bands a `contain` picture leaves keep the
@@ -188,12 +167,6 @@ resized in the browser and stored through the same `POST /api/images`, under the
 [Import image pipeline](../020-import-export/import-image-pipeline.md). Hitting the per-owner cap
 there leaves placeholders and a count, never a failed import.
 
-### Resize behaviour
-
-`naturalWidth` / `naturalHeight` are captured on load so a future "Reset to natural size" affordance can snap back to them, but that menu entry is **not yet wired** (the right-click context menu currently exposes Link / Remove Icon / layer order / Note / Comment only). Aspect lock defaults to true on first paint (the user can explicitly unlock via the Shape accordion's existing aspect-lock toggle, which works on ImageElement the same way it works on shapes).
-
-**A `data:` id is its own bytes.** Every read of one picture's bytes (`apps/live/lib/api/images.ts` `fetchImage`, behind `apiFetchImageBlob`, `apiFetchImageDataUrl` and `apiFetchImageBlobUrl`) decodes a `data:` id in place and never sends it to `GET /api/images/<id>`, so Open a Picture, Place a Picture and Edit as Photo work on an offline site.
-
 ### Visual export (PNG / SVG / PDF)
 
 The visual tab exporters embed the bitmap so an image / avatar element looks the same in a downloaded file as on the canvas, rather than a dashed placeholder. Because the bytes live behind the authenticated `GET /api/images/<id>` endpoint (a native `<img src>` can't send the owner / share headers), the export **prefetches** each referenced image as a base64 `data:` URL via `apiFetchImageDataUrl` (`apps/live/lib/export-tab-images.ts` → `loadTabImages`), then threads a `imageId → bytes` map into the renderers:
@@ -210,14 +183,6 @@ An image's alt text goes with it into the PDF: the picture is a tagged Figure wh
 The same `renderElementsToSvg` powers the headless drawing behind liveworkspace's previews of a site, the Explorer **preview** thumbnail and the public **live image** (`GET /api/share/:code/image.svg`): both drawn by `drawSite` at the export door ([Design SVG snapshots](../006-site/site-snapshots.md), [Live image share link](../013-workspace/live-image-share.md)). That path embeds images too: it runs in the api Worker (no DOM, no fetch-with-auth), so instead of the browser's `apiFetchImageDataUrl` it reads each referenced id that the site [may serve](#placement-grants) from the media service (`apps/api/src/media.ts`, the same store the byte read uses); an id it may not serve keeps the placeholder, base64-encodes the bytes with the object's stored content type, and passes the `resolveImageHref` resolver to the renderer. A per-snapshot **embed budget** (`IMAGE_EMBED_BUDGET_BYTES`, 3 MB raw) bounds how much bitmap is inlined so a photo-heavy design can't produce a multi-megabyte preview; images past the budget (or missing from the service, or every one when the api has no `MEDIA_KEY`) keep the placeholder. The media service keeps the preview and asks for it again once `saved_at` has moved, so swapping an element's image (an edit, which bumps `saved_at`) redraws with the new bytes.
 
 ### Remove Background
-
-The Image section of a picture's menu holds **Remove Background** after **Crop Image** and before **Remove Image**, or **Restore Original** on a
-picture already cut out ([Remove Background](../../../../liveworkspace/docs/specs/011-workbench/remove-background.md), shared by every editor with pictures). It makes a transparent
-cut-out of the picture in the browser, puts it in the gallery as a new picture beside the original, and swaps it in as
-one undoable picture change that remembers the original in `originalImageId`; Restore Original swaps the original
-back. It is offered wherever Change Image is (an Editor, a locked image too), never to a Participant or a Viewer, nor
-in an embed. A cut-out is drawn with no white under it, on the canvas and in every export (`imageHasBacking`), so the
-{'livediagram': 'diagram', 'livesites': 'design', 'livehuddle': 'space', 'liveknowledge': 'page'} shows through it. Change Image and Remove Image forget the original.
 
 #### A site's pictures
 
@@ -236,7 +201,7 @@ cut out and never offer it.
   the browser can't read another site's bytes.
 - **Kept.** The cut-out is a new picture in the person's gallery (`/api/images/<id>?d=<site>`, named as the shared
   spec says), never over the original; in an Offline site it is the picture itself, made small enough as WebP so its
-  transparency stays ([fit-site-picture](../../apps/live/components/site/pictures/fit-site-picture.ts)).
+  transparency stays ([fit-site-picture](../../../apps/live/components/site/pictures/fit-site-picture.ts)).
 - **The original** goes in `originalSrc` (`bgOriginalSrc` for a background picture) at the same breakpoint, so
   **Restore Background**, or Undo, brings it back. An original from the gallery stays referenced while it is
   remembered ([Reference index](#reference-index): every picture address the site names counts). Replace, Remove,
@@ -379,10 +344,6 @@ decision are `@liveworkspace/workbench`'s `useUnusedImagePrompt`, the same in ev
 - **Cost.** Nothing is read on render or while editing: the check runs only when a delete removes an image element
   whose picture no other element here places, one request for the whole delete, and the tab loads only when the api
   has answered that a picture is unused elsewhere and some tab isn't loaded yet.
-
-## Undo
-
-Setting or clearing an image is one undoable step, and so are Remove Background and Restore Original. Undo restores the prior `imageId` (which may resolve to a still-live image, a deleted one rendering broken, or `null`). Clearing the image doesn't delete the gallery row; gallery management is a separate gesture in the picker modal, and the offer after a delete ([Deleting an unused picture](#deleting-an-unused-picture)).
 
 ## Agents
 

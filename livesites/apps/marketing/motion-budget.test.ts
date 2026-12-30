@@ -14,10 +14,6 @@ const CONTENT_STYLESHEETS = [
   ...readdirSync(fileURLToPath(new URL('app/hero-scenes/', import.meta.url)))
     .filter((f) => f.endsWith('.css'))
     .map((f) => `app/hero-scenes/${f}`),
-  // The card illustrations' loops, one stylesheet per art group.
-  ...readdirSync(fileURLToPath(new URL('app/feature-art/', import.meta.url)))
-    .filter((f) => f.endsWith('.css'))
-    .map((f) => `app/feature-art/${f}`),
 ];
 
 describe('marketing motion budget', () => {

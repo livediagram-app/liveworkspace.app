@@ -1,10 +1,10 @@
 import { describe, expect, it } from 'vitest';
 import {
+  CHANGESET_ID_PATTERN,
   CHANGESET_PART_MAX_BYTES,
   CHANGESET_RELAY_MAX_BYTES,
   CHANGESET_RETENTION_DAYS,
   CHANGESET_SUMMARY_MAX,
-  isChangesetId,
   parseChangesetSeen,
   revOfEtag,
   tabEtag,
@@ -14,7 +14,7 @@ import { TRASH_DAYS_MAX } from './trash';
 
 describe('changeset ids', () => {
   it('accepts cs_ and 10 lowercase Crockford base32 characters', () => {
-    expect(isChangesetId('cs_8k2m4q7d1x')).toBe(true);
+    expect('cs_8k2m4q7d1x').toMatch(CHANGESET_ID_PATTERN);
   });
 
   it('refuses other shapes', () => {
@@ -25,9 +25,8 @@ describe('changeset ids', () => {
       'cs_8K2M4Q7D1X',
       'cs_8k2m4q7d1i',
       'cs_8k2m4q7d1u',
-      8,
     ]) {
-      expect(isChangesetId(bad)).toBe(false);
+      expect(bad).not.toMatch(CHANGESET_ID_PATTERN);
     }
   });
 });

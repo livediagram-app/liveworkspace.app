@@ -268,7 +268,7 @@ export * from './changesets';
 export * from './contact-plan';
 export * from './telemetry-schema';
 export * from './timing-telemetry';
-export * from './server-emitted-events';
+export * from '@liveworkspace/api-schema/server-emitted-events';
 export * from './error-telemetry';
 export * from './timeline';
 export * from './activity';

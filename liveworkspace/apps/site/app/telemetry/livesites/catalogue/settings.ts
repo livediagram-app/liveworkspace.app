@@ -44,25 +44,6 @@ const settingsStack = (title: string, blurb: string, members: Metric[]): MetricS
   rising: 'neutral',
 });
 
-// A site tab's Settings has no Editor rows (livesites's settings-catalogue.ts); the fork's Pages-mode Contents still
-// sends its placement from its own dock button, so those two charts stay.
-export const EDITOR_SETTINGS = settingsStack(
-  'Editor Settings',
-  "Pages mode's Contents, docked or minimised, from its own button.",
-  [
-    changed(
-      'ContentsPlacement',
-      'Contents Placement',
-      "Pages mode's Contents docked as a sidebar or minimised to its button.",
-    ),
-    changed(
-      'ContentsSide',
-      'Contents Side',
-      "Pages mode's Contents sidebar dragged to the canvas's left or right edge.",
-    ),
-  ],
-);
-
 export const APPEARANCE_SETTINGS = settingsStack('Appearance Settings', 'How the editor looks.', [
   {
     category: 'UI',
@@ -72,7 +53,6 @@ export const APPEARANCE_SETTINGS = settingsStack('Appearance Settings', 'How the
     blurb: 'Light, Dark or System picked, from the header toggle or Settings.',
     rising: 'neutral',
   },
-  changed('PanelLayout', 'Panel Layout', 'Floating or Toolbar chrome. No longer recorded.'),
   toggle(
     'UI',
     'AutoOpenExplorerOn',
@@ -254,7 +234,6 @@ export const PRIVACY_SETTINGS = settingsStack(
 );
 
 export const SETTINGS_STACKS: readonly MetricStack[] = [
-  EDITOR_SETTINGS,
   APPEARANCE_SETTINGS,
   CONTROLS_SETTINGS,
   KEYBOARD_SETTINGS,

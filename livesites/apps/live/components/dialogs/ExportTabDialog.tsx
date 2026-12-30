@@ -25,7 +25,6 @@ import {
 import { ExportPagePicker } from './ExportPagePicker';
 import { ensureIconCatalogs } from '@liveworkspace/workbench/lib/icon-registry';
 import { track } from '@/lib/telemetry';
-import { currentPageIdNow } from '@/lib/current-page-kind';
 import { HelpArticleLink } from '@/components/primitives/HelpArticleLink';
 
 // Telemetry (docs/specs/017-telemetry/telemetry.md): map the internal format key to the public label
@@ -69,12 +68,6 @@ type ExportTabDialogProps = {
   tab: Tab;
   siteName: string;
   onClose: () => void;
-  // 'tab' (default) exports the whole active tab; 'selection' exports a
-  // derived tab whose `elements` are just the multi-selection. The caller
-  // does the element filtering and hands us the already-scoped `tab`; this
-  // flag only drives the copy, filename suffix, and telemetry so the dialog
-  // stays a dumb renderer over whatever Tab it's given.
-  scope?: 'tab' | 'selection';
   // Owner / design / share context for fetching image bytes so PNG / SVG /
   // PDF embed image + avatar elements (the bitmaps live behind an
   // authenticated endpoint). Absent (e.g. no site id) → images export as
@@ -159,7 +152,6 @@ export function ExportTabDialog({
   tab,
   siteName,
   onClose,
-  scope = 'tab',
   imageContext,
   pages,
   siteTabs,
@@ -170,10 +162,7 @@ export function ExportTabDialog({
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   // The page One page exports (and every preview shows), by its place in the row.
-  // It starts on the page in view (docs/specs/007-editor/pages-mode.md "Export"), the first when none is.
-  const [pageIndex, setPageIndex] = useState(() =>
-    Math.max(0, pages?.findIndex((p) => p.id === currentPageIdNow()) ?? 0),
-  );
+  const [pageIndex, setPageIndex] = useState(0);
   const page = pages?.[Math.min(pageIndex, pages.length - 1)];
   // All pages or One page, per format: each starts where DEFAULT_PAGE_SCOPE puts it.
   const [scopes, setScopes] = useState<Partial<Record<ImageFormat, PageScope>>>({});
@@ -185,8 +174,7 @@ export function ExportTabDialog({
       })
     : CARDS;
 
-  const isSelection = scope === 'selection';
-  const baseName = tabExportBaseName(siteName, tab.name, isSelection);
+  const baseName = tabExportBaseName(siteName, tab.name, false);
 
   // Image / avatar bitmaps + icon catalogues for the image-format preview, loaded once an image format is picked
   // and reused by the export (export-tab-dialog.tsx).
@@ -283,14 +271,12 @@ export function ExportTabDialog({
     ? isTextFormat(active!)
       ? `Copy this tab as ${activeCard.title}, or download a file.`
       : `Set the image options for ${activeCard.title}, then download.`
-    : isSelection
-      ? 'Pick a format to export the selected elements.'
-      : pages
-        ? 'Pick a format to export the pages.'
-        : 'Pick a format to export the current tab.';
+    : pages
+      ? 'Pick a format to export the pages.'
+      : 'Pick a format to export the current tab.';
 
   return exportTabDialogFrame({
-    isSelection,
+    isSelection: false,
     titleId,
     subtitle,
     help: <HelpArticleLink article="exportingDiagrams" variant="header" />,

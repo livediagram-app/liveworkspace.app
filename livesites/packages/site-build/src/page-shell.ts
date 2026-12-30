@@ -19,12 +19,6 @@ function applyEdits(html: string, edits: Edit[]): string {
   return out;
 }
 
-export type Landmarks = {
-  html: string;
-  /** Whether the page has an `<h1>` (its own, or the hidden one the build added). */
-  hasH1: boolean;
-};
-
 /**
  * Wraps the sections in their landmarks. `roles` names each section id's role; a section the renderer drew as a
  * `<header>` or `<footer>` element already is left unwrapped. `main` is always present (empty for a page with no
@@ -36,7 +30,7 @@ export function withLandmarks(
   title: string,
   badge: boolean,
   mainContent?: string,
-): Landmarks {
+): string {
   const line = badge ? badgeHtml() : '';
   const ranges = elementRanges(html);
   const sections = sectionRanges(ranges);
@@ -84,7 +78,7 @@ export function withLandmarks(
   if (footers[0]) wrap(footers[0], 'footer', line);
   const body = applyEdits(html, edits);
   const tail = !footers[0] && line ? `<footer class="ls-landmark">${line}</footer>` : '';
-  return { html: body + tail, hasH1: hasH1 || mainContent !== undefined || opening !== '' };
+  return body + tail;
 }
 
 /** Where the root element's content starts (after the renderer's `.ls-site` opening tag), else 0. */

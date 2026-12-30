@@ -9,7 +9,7 @@
 // first (site-keys.ts).
 import { useEffect } from 'react';
 import { siteEditorState, setSiteEditor } from './site-editor-store';
-import { escapeStep, frameForKey, panelOwnsKey } from './site-keys';
+import { escapeStep, frameForKey, panelOwnsKey, typing } from './site-keys';
 import { switchFrame } from './site-frame';
 import { useSectionActions } from './useSectionActions';
 import { useShuffle } from './useShuffle';
@@ -23,11 +23,6 @@ function itemKey(e: KeyboardEvent, mod: boolean): boolean {
   if (e.key === 'Delete' || e.key === 'Backspace') return true;
   if (mod && !e.altKey && e.key.toLowerCase() === 'd') return true;
   return e.altKey && !mod && /^Arrow(Up|Down|Left|Right)$/.test(e.key);
-}
-
-function typing(target: EventTarget | null): boolean {
-  if (!(target instanceof HTMLElement)) return false;
-  return target.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(target.tagName);
 }
 
 export function useSiteKeys(on: boolean): void {

@@ -16,19 +16,8 @@ import {
   type ConnectedContent,
   type ConnectedReader,
 } from '@liveworkspace/connected-content';
+import { CONNECTED_KIND_WORDS } from '@livesites/site-build';
 import type { PublishProblem } from '@livesites/api-schema/publish';
-
-const KIND_LABEL: Readonly<Record<ConnectedSection['kind'], string>> = {
-  articles: 'Articles',
-  docs: 'Docs',
-  form: 'Form',
-  design: 'Designs',
-  diagram: 'Diagrams',
-  cards: 'Cards',
-  deck: 'Slides',
-  infographic: 'Infographics',
-  // The rest of the section kinds never carry a source.
-} as Readonly<Record<string, string>>;
 
 /** The connected sections a publish reads: those on a page it writes (never a collection page's own). */
 export function publishedConnected(site: Site): ConnectedSection[] {
@@ -63,7 +52,7 @@ export async function readConnected(
       problems.push({
         code: 'connected_unreadable',
         route,
-        message: `The ${KIND_LABEL[section.kind]} section on ${where} couldn't read ${name}. ${reason}`,
+        message: `The ${CONNECTED_KIND_WORDS[section.kind]} section on ${where} couldn't read ${name}. ${reason}`,
         blocking: true,
       });
     if (!reader) {

@@ -11,7 +11,6 @@ import { describe, expect, it } from 'vitest';
 import { createPinnedArrow, createShape, DEFAULT_BACKGROUND_COLOR } from '@livesites/design';
 import {
   THEMES,
-  deriveNewBoxedColours,
   getTheme,
   recolourElementForTheme,
   recolourElementsForTheme,
@@ -616,7 +615,7 @@ describe('switchThemeElement', () => {
   });
 
   // Tables track the canvas BACKDROP: cells = the canvas colour, text
-  // contrasts with it (deriveNewBoxedColours). Switching to a dark theme
+  // contrasts with it. Switching to a dark theme
   // must re-derive both; the generic rule would compare the backdrop-
   // derived text against the light theme's `elementText` (null), mistake
   // it for a user override, and strand dark text on the dark theme.
@@ -637,7 +636,7 @@ describe('switchThemeElement', () => {
   it('re-derives a backdrop-driven table to a dark theme (dark cells, light text)', () => {
     const brand = getTheme('brand'); // white bg, elementText null
     const midnight = getTheme('midnight'); // dark bg, light elementText
-    // As deriveNewBoxedColours leaves it on brand: fill = bg, text = contrast.
+    // As a new table is on brand: fill = bg, text = contrast.
     const el = table({ fillColor: brand.backgroundColor, textColor: '#1e293b' });
     const out = switchThemeElement(el, brand, midnight);
     expect(out.fillColor).toBe(midnight.backgroundColor); // cells follow the dark canvas
@@ -831,112 +830,6 @@ describe('resetArrowsToTheme (docs/specs/011-theme/canvas-and-theme-dialog.md: a
   });
 });
 
-describe('deriveNewBoxedColours', () => {
-  const shape: ShapeElement = {
-    id: 's',
-    type: 'shape',
-    shape: 'square',
-    x: 0,
-    y: 0,
-    width: 100,
-    height: 50,
-  };
-  const text: TextElement = {
-    id: 't',
-    type: 'text',
-    x: 0,
-    y: 0,
-    width: 100,
-    height: 30,
-    label: 'hi',
-  };
-  const sticky: StickyElement = { id: 'n', type: 'sticky', x: 0, y: 0, width: 200, height: 200 };
-
-  it('returns no colours when the backdrop is at design defaults and the theme is brand', () => {
-    // Brand theme has all three element fields null; the design-
-    // default backdrop returns null from deriveShapeColours. Net:
-    // empty projection means the shape paints with its built-in
-    // defaults (brand-50 fill etc).
-    const out = deriveNewBoxedColours(shape, { theme: 'brand' });
-    expect(out).toEqual({});
-  });
-
-  it('writes background-derived fill / stroke / text on shapes for a customised backdrop', () => {
-    const out = deriveNewBoxedColours(shape, {
-      patternColor: '#0ea5e9',
-      backgroundColor: '#f0f9ff',
-      theme: 'brand',
-    });
-    expect(typeof out.fillColor).toBe('string');
-    expect(typeof out.strokeColor).toBe('string');
-    expect(typeof out.textColor).toBe('string');
-  });
-
-  it('theme overrides win over the background-derived guess (a Slate theme stays Slate even on cyan)', () => {
-    const out = deriveNewBoxedColours(shape, {
-      patternColor: '#0ea5e9',
-      backgroundColor: '#f0f9ff',
-      theme: 'slate',
-    });
-    const slate = THEMES.find((t) => t.id === 'slate')!;
-    expect(out.fillColor).toBe(slate.elementFill);
-    expect(out.strokeColor).toBe(slate.elementStroke);
-    expect(out.textColor).toBe(slate.elementText);
-  });
-
-  it('text elements get a backdrop-tuned text colour for a dark canvas', () => {
-    const out = deriveNewBoxedColours(text, {
-      backgroundColor: '#0f172a',
-      theme: 'brand',
-    });
-    // Dark canvas + brand theme: no theme override on text, so the
-    // backdrop-derived light-on-dark text colour lands.
-    expect(typeof out.textColor).toBe('string');
-    // No fill / stroke on text elements.
-    expect((out as { fillColor?: unknown }).fillColor).toBeUndefined();
-    expect((out as { strokeColor?: unknown }).strokeColor).toBeUndefined();
-  });
-
-  it('text elements get NO override when the backdrop is the site default', () => {
-    const out = deriveNewBoxedColours(text, { theme: 'brand' });
-    expect(out).toEqual({});
-  });
-
-  it('text elements still pick up a theme text colour over the default backdrop', () => {
-    const out = deriveNewBoxedColours(text, { theme: 'slate' });
-    const slate = THEMES.find((t) => t.id === 'slate')!;
-    expect(out.textColor).toBe(slate.elementText);
-  });
-
-  it('returns NO colours for sticky notes so the iconic amber palette survives', () => {
-    expect(deriveNewBoxedColours(sticky, { theme: 'brand' })).toEqual({});
-    expect(deriveNewBoxedColours(sticky, { theme: 'slate' })).toEqual({});
-    expect(
-      deriveNewBoxedColours(sticky, {
-        patternColor: '#0ea5e9',
-        backgroundColor: '#0f172a',
-        theme: 'midnight',
-      }),
-    ).toEqual({});
-  });
-
-  it('treats undefined tab fields as design defaults (no NPE on a fresh tab)', () => {
-    expect(deriveNewBoxedColours(shape, {})).toEqual({});
-    expect(deriveNewBoxedColours(text, {})).toEqual({});
-  });
-
-  it('gives a new element the trunk (rootColor) under a multi-colour theme', () => {
-    // A brand-new element isn't in the arrow graph yet, so it should
-    // pick up the palette theme's neutral trunk (mirrored into the
-    // single-colour element fields). See docs/specs/011-theme/multicolour-themes.md.
-    const rainbow = THEMES.find((t) => t.id === 'rainbow')!;
-    const out = deriveNewBoxedColours(shape, { theme: 'rainbow' });
-    expect(out.fillColor).toBe(rainbow.rootColor!.fill);
-    expect(out.strokeColor).toBe(rainbow.rootColor!.stroke);
-    expect(out.textColor).toBe(rainbow.rootColor!.text);
-  });
-});
-
 describe('multi-colour (rainbow) themes', () => {
   it('ships three year-round palette themes (all extra)', () => {
     const palettes = THEMES.filter((t) => !!t.palette && !t.seasonal);
@@ -949,8 +842,8 @@ describe('multi-colour (rainbow) themes', () => {
   });
 
   it('mirrors rootColor into the single-colour element fields (non-hierarchy fallback)', () => {
-    // Code paths that read elementFill/Stroke/Text directly (e.g.
-    // deriveNewBoxedColours) must still get a sensible neutral.
+    // Code paths that read elementFill/Stroke/Text directly
+    // must still get a sensible neutral.
     const rainbow = THEMES.find((t) => t.id === 'rainbow')!;
     expect(rainbow.elementFill).toBe(rainbow.rootColor!.fill);
     expect(rainbow.elementStroke).toBe(rainbow.rootColor!.stroke);

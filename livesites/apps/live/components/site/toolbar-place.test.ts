@@ -1,6 +1,7 @@
 // Where the section toolbar sits (docs/specs/004-interface-design/site-editor.md "Sections").
 import { describe, expect, it } from 'vitest';
-import { placeSectionToolbar, type Box, type ToolbarPlaceInput } from './toolbar-place';
+import { placeSectionToolbar, type ToolbarPlaceInput } from './toolbar-place';
+import type { Box } from './frame-geometry';
 
 const box = (top: number, left: number, width: number, height: number): Box => ({
   top,

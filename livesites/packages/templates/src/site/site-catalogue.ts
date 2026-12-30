@@ -29,14 +29,12 @@ const CATEGORY_DESCRIPTIONS: Readonly<Record<SiteTemplateCategory, string>> = {
   Personal: 'Sites about one person: a CV, a homepage, a blog, a link-in-bio, a memorial.',
 };
 
-const categoryId = (category: SiteTemplateCategory) => siteTemplateCategoryId(category);
-
 const ENTRIES = [
   ...SITE_TEMPLATES.map((t) => ({
     kind: t.id,
     title: t.name,
     description: `${t.label}. ${t.blurb}`,
-    category: categoryId(t.category),
+    category: siteTemplateCategoryId(t.category),
   })),
   {
     kind: BLANK_SITE_ID,
@@ -49,7 +47,7 @@ const ENTRIES = [
 export const siteTemplateCatalogue = createTemplateCatalogue({
   templates: ENTRIES,
   categories: SITE_TEMPLATE_CATEGORIES.map((c) => ({
-    id: categoryId(c),
+    id: siteTemplateCategoryId(c),
     label: c,
     description: CATEGORY_DESCRIPTIONS[c],
   })),
@@ -63,7 +61,7 @@ export const validSiteTemplateIds = (): string =>
   [
     ...SITE_TEMPLATE_CATEGORIES.map(
       (c) =>
-        `${categoryId(c)}: ${SITE_TEMPLATES.filter((t) => t.category === c)
+        `${siteTemplateCategoryId(c)}: ${SITE_TEMPLATES.filter((t) => t.category === c)
           .map((t) => t.id)
           .join(', ')}`,
     ),

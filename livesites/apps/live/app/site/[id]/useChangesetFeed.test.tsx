@@ -56,7 +56,6 @@ function setup(seen = new Map([['t1', 1]]), canUndo = true, activeTabId: string 
     noteSeen: vi.fn((tabId: string, rev: number) => seen.set(tabId, rev)),
     refetchTabs: vi.fn(async () => {}),
     revealInView: vi.fn(),
-    readBox: vi.fn(() => null),
     countAppliedOp: vi.fn(),
     markTabLoaded: vi.fn(),
   };
@@ -99,23 +98,12 @@ beforeEach(() => {
 });
 
 describe('useChangesetFeed', () => {
-  it("applies the next changeset, raises the seen revision, reveals it as a person's edit and toasts the burst", async () => {
+  it('applies the next changeset, raises the seen revision and toasts the burst', () => {
     const { result, deps, lastToast, tabs } = setup();
     act(() => result.current.receiveChangeset(op()));
     expect(tabs()[0]!.elements.map((e) => e.id)).toEqual(['n']);
     expect(deps.noteSeen).toHaveBeenCalledWith('t1', 2);
     expect(deps.countAppliedOp).toHaveBeenCalledTimes(1);
-    // Revealed as a person's add is, in the author's name and colour (peer-activity.md "Whose changes").
-    await vi.waitFor(() =>
-      expect(result.current.reveals.getSnapshot()).toMatchObject([
-        {
-          source: 'peer',
-          name: "Webber's Agent",
-          color: '#0ea5e9',
-          items: [{ id: 'n', kind: 'added' }],
-        },
-      ]),
-    );
     expect(lastToast()).toMatchObject({
       key: 'abcabcabcabc',
       message: "Webber's Agent changed 1 element: add payment service",
@@ -126,14 +114,10 @@ describe('useChangesetFeed', () => {
     });
   });
 
-  it('gives a changeset seen landing on the tab in view the highlight alone, no toast', async () => {
-    const { result, toast } = setup(new Map([['t1', 1]]), true, 't1');
+  it('raises no toast for a changeset seen landing on the tab in view', () => {
+    const { result, toast, tabs } = setup(new Map([['t1', 1]]), true, 't1');
     act(() => result.current.receiveChangeset(op()));
-    await vi.waitFor(() =>
-      expect(result.current.reveals.getSnapshot()).toMatchObject([
-        { items: [{ id: 'n', kind: 'added' }] },
-      ]),
-    );
+    expect(tabs()[0]!.elements.map((e) => e.id)).toEqual(['n']);
     expect(toast.action).not.toHaveBeenCalled();
   });
 

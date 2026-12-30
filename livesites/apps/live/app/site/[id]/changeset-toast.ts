@@ -20,7 +20,7 @@ export type ChangesetToast = {
 
 // Who a changeset is from: an agent's (written through a token) by the agent's own name, "Webber's Agent", as its
 // presence row is (docs/specs/024-agents/agent-presence.md "Attribution"); an Undo made in an editor by the person.
-export const authorNameOf = (op: Pick<ChangesetRoomOp, 'author' | 'agentKey'>): string =>
+const authorNameOf = (op: Pick<ChangesetRoomOp, 'author' | 'agentKey'>): string =>
   changesetAuthorName(op, agentRowName);
 
 export function coalesceChangesetToast(

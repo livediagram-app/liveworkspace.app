@@ -9,8 +9,7 @@ import type { EditorSiteSlice } from './useEditorSite';
 // before it.
 export function useEditorSelection({ siteSlice }: { siteSlice: EditorSiteSlice }) {
   const { initialTabs } = siteSlice;
-  // Ephemeral selection / edit UI (active tab, single + multi selection,
-  // edit + format-painter source, the two transient picker flags). See
+  // Ephemeral selection / edit UI (the active tab, the selection). See
   // editor-ui-state. Destructured here because the body references these
   // names directly throughout; the whole slice is spread into the
   // returned view-model below (the `...panelLayout` / `...dialogs`
@@ -26,11 +25,6 @@ export function useEditorSelection({ siteSlice }: { siteSlice: EditorSiteSlice }
     readSelection,
     selectionStore,
     setSelectedId,
-    editingId,
-    setEditingId,
-    setEditCursorAtEnd,
-    formatSourceId,
-    setFormatSourceId,
     setMultiSelectedIds,
     identityPromptOpen,
     setIdentityPromptOpen,
@@ -46,11 +40,6 @@ export function useEditorSelection({ siteSlice }: { siteSlice: EditorSiteSlice }
     readSelection,
     selectionStore,
     setSelectedId,
-    editingId,
-    setEditingId,
-    setEditCursorAtEnd,
-    formatSourceId,
-    setFormatSourceId,
     setMultiSelectedIds,
     identityPromptOpen,
     setIdentityPromptOpen,

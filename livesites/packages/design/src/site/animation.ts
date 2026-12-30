@@ -2,6 +2,7 @@
 // data attributes on its element, custom properties in its own rule, and the shared rules a page that animates
 // carries. The same for the editor's frames and the published page; nothing here hides a node by CSS alone (only
 // under `.ls-anim-ready`, which the published page's script, Preview or the editor's canvas puts on the root). Pure.
+import { isRecord } from './is-record';
 import { MOTION_SPECS } from './theme';
 import {
   ANIM_EASINGS,
@@ -80,8 +81,6 @@ export const ANIM_SEEN_CLASS = 'ls-a-seen';
  *  motion stands still (animation.md "The editor and Preview"). */
 export const STILL_CLASS = 'ls-still';
 
-const isRecord = (v: unknown): v is Record<string, unknown> =>
-  typeof v === 'object' && v !== null && !Array.isArray(v);
 const ms = (v: unknown, [lo, hi]: readonly [number, number]) =>
   typeof v === 'number' && Number.isFinite(v)
     ? Math.round(Math.max(lo, Math.min(hi, v)))

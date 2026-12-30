@@ -13,6 +13,7 @@ export * from './presets';
 export * from './shuffle';
 export * from './photo-palette';
 export * from './parse';
+export * from './tree';
 export * from './edit';
 export * from './theme-edit';
 export * from './page-transition';

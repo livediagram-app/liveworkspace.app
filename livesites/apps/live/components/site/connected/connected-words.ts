@@ -13,7 +13,6 @@ export const KIND_APP = {
   deck: 'livedocuments',
   infographic: 'livedocuments',
 } as const satisfies Record<ConnectedSectionKind, string>;
-export type ConnectedAppName = (typeof KIND_APP)[ConnectedSectionKind];
 
 export const SHEET_LINE =
   'Fill this section from your other apps. It updates when the source changes.';

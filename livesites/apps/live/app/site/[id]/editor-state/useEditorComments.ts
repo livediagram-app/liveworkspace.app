@@ -11,11 +11,10 @@ import { sectionThreadLabels } from '@/components/site/comments/section-thread-r
 import { usePresenceRows } from '../usePresenceRows';
 import type { EditorSiteSlice } from './useEditorSite';
 import type { EditorSelection } from './useEditorSelection';
-import type { EditorTools } from './useEditorTools';
 import type { EditorSession } from './useEditorSession';
 import type { EditorCollaboration } from './useEditorCollaboration';
 
-// What the collaborate surfaces read: the presence rows (avatars, cursors, laser trails, selections, locks), the
+// What the collaborate surfaces read: the presence rows (avatars, cursors), the
 // comment rows, the assigned actions and their rows, and the visitor's join screen gate.
 //
 // One slice of useEditorState (../useEditorState.ts), which calls the slices in order and passes each the ones
@@ -23,13 +22,11 @@ import type { EditorCollaboration } from './useEditorCollaboration';
 export function useEditorComments({
   siteSlice,
   selectionSlice,
-  toolsSlice,
   sessionSlice,
   collaborationSlice,
 }: {
   siteSlice: EditorSiteSlice;
   selectionSlice: EditorSelection;
-  toolsSlice: EditorTools;
   sessionSlice: EditorSession;
   collaborationSlice: EditorCollaboration;
 }) {
@@ -44,7 +41,6 @@ export function useEditorComments({
     loadedExistingSite,
   } = siteSlice;
   const { activeId, identityPromptOpen } = selectionSlice;
-  const { laserPen } = toolsSlice;
   const {
     selfParticipant,
     siteShareable,
@@ -53,25 +49,14 @@ export function useEditorComments({
     liveAgents,
     presenceClock,
     remoteTabFocus,
-    remoteSelections,
     remoteCursors,
-    remoteLaserTrails,
     siteId,
     hydrated,
   } = sessionSlice;
-  const { activeTab, localLaserTrail } = collaborationSlice;
-  // Derived realtime presence rows (avatars per tab, remote cursors,
-  // laser trails, per-element selections) and the concurrent-selection
-  // lock (docs/specs/007-editor/live-app.md). Pure derivation over the usePresenceState values +
-  // the local laser trail. See usePresenceRows.
-  const {
-    participantsByTab,
-    remoteCursorRows,
-    laserTrailRows,
-    remoteSelectionsByElement,
-    agentFocusByElement,
-    lockedByOther,
-  } = usePresenceRows({
+  const { activeTab } = collaborationSlice;
+  // Derived realtime presence rows (avatars per tab, remote cursors). Pure derivation over the usePresenceState
+  // values. See usePresenceRows.
+  const { participantsByTab, remoteCursorRows } = usePresenceRows({
     siteShareable,
     siteTeamId,
     activeId,
@@ -82,10 +67,6 @@ export function useEditorComments({
     presenceClock,
     remoteTabFocus,
     remoteCursors,
-    remoteSelections,
-    remoteLaserTrails,
-    localLaserTrail,
-    selfLaserConfig: laserPen.config,
   });
   // Comment-bearing element rows for the floating Comments panel.
   // Only the boxed elements carry threads (arrows can't), so the
@@ -121,7 +102,6 @@ export function useEditorComments({
     assignActionId,
     openAssignActionDialog,
     closeAssignActionDialog,
-    openAssignAction,
     saveAction,
     completeAction,
     reopenAction,
@@ -200,17 +180,9 @@ export function useEditorComments({
   const nameViews = nameChoiceViews(joinScreenOpen, useNameCardAsked());
   const identityOnlyScreenOpen = nameViews.card;
   const identityTrayOpen = nameViews.tray;
-  // The name card holds the tours while it is open (they wait on this), and nothing else: it is a modal over the
-  // canvas, so the chrome and both sidebars stay as they are (Work Tracker 1522).
-  const anyWelcomeOpen = identityOnlyScreenOpen;
-
   return {
     participantsByTab,
     remoteCursorRows,
-    laserTrailRows,
-    remoteSelectionsByElement,
-    agentFocusByElement,
-    lockedByOther,
     commentRows,
     actionPopoverOpenId,
     openActionPopover,
@@ -219,7 +191,6 @@ export function useEditorComments({
     assignActionId,
     openAssignActionDialog,
     closeAssignActionDialog,
-    openAssignAction,
     saveAction,
     completeAction,
     reopenAction,
@@ -228,7 +199,6 @@ export function useEditorComments({
     actionRows,
     identityOnlyScreenOpen,
     identityTrayOpen,
-    anyWelcomeOpen,
   };
 }
 

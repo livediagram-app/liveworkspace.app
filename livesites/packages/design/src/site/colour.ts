@@ -84,12 +84,6 @@ export const hexToOklch = (hex: string) => rgbToOklch(hexToRgb(hex));
 export const oklchToHex = (o: Oklch) =>
   rgbToHex(oklchToRgb({ l: Math.max(0, Math.min(1, o.l)), c: Math.max(0, o.c), h: o.h }));
 
-/** `hex` with its OKLCH lightness set to `l` (0 to 1), its hue and chroma kept as far as the gamut allows. */
-export function withLightness(hex: string, l: number): string {
-  const o = hexToOklch(hex);
-  return oklchToHex({ ...o, l });
-}
-
 /** A mix of two colours, `t` of the way from `a` to `b`, in sRGB. */
 export function mix(a: string, b: string, t: number): string {
   const x = hexToRgb(a);

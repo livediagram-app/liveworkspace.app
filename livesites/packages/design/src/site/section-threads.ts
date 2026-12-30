@@ -4,7 +4,7 @@
 // never undone, never published. Pure; type imports only, so the comments model can use it without a module cycle.
 import type { Element } from '../element-union';
 import type { CommentThread } from '../comments';
-import { SITE_FOOTER, SITE_HEADER, type Site, type SiteSection } from './types';
+import { isChromeSlot, type Site, type SiteSection } from './types';
 
 /** What a thread host points at: the section, and the page it was on when the thread was started. */
 export type SectionAnchor = { pageId: string; sectionId: string };
@@ -52,18 +52,13 @@ export function sectionAnchorOf(el: SectionThreadHost): SectionAnchor {
   return anchorOf(el)!;
 }
 
-/** Whether a section is the site's header or footer, drawn on every page. */
-export function isChromeSection(section: Pick<SiteSection, 'pageId'>): boolean {
-  return section.pageId === SITE_HEADER || section.pageId === SITE_FOOTER;
-}
-
 /** How a list with no canvas names a section's thread: "Hero on Home"; the header and footer by themselves. */
 export function sectionThreadLabel(
   site: Site,
   section: Pick<SiteSection, 'pageId'>,
   kindLabel: string,
 ): string {
-  if (isChromeSection(section)) return kindLabel;
+  if (isChromeSlot(section.pageId)) return kindLabel;
   const page = site.pages.find((p) => p.id === section.pageId);
   return page ? `${kindLabel} on ${page.title || 'Untitled Page'}` : kindLabel;
 }
@@ -80,7 +75,7 @@ export function newSectionThreadHost(
 ): SectionThreadHost | null {
   const section = site.sections.find((s) => s.id === sectionId);
   if (!section) return null;
-  const onPage = isChromeSection(section)
+  const onPage = isChromeSlot(section.pageId)
     ? (pageId ?? site.pages[0]?.id ?? section.pageId)
     : section.pageId;
   return {

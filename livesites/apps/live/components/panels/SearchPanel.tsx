@@ -24,8 +24,6 @@ import {
   type CommandSearchItem,
   type HelpSearchItem,
   type SettingSearchItem,
-  type PaletteAdd,
-  type PaletteSearchItem,
   type SearchGroup,
   type SearchResultItem,
 } from '@/lib/search';
@@ -89,11 +87,6 @@ type SearchPanelProps = {
   // element match. The host route is responsible for switching
   // tabs + selecting the element.
   onSelectElement?: (tabId: string, elementId: string) => void;
-  // Editor-only: the palette catalogue to surface as "Add to canvas"
-  // results, plus the handler that adds the picked one (it arms the same
-  // placement gesture the palette uses, then the panel closes).
-  paletteItems?: PaletteSearchItem[];
-  onAddPaletteItem?: (add: PaletteAdd) => void;
   // The help-centre catalogue surfaced as "Help" results. Passed by both the
   // editor and the Explorer (help is global); picking one opens the article
   // in a new tab.
@@ -148,8 +141,6 @@ export function SearchPanel({
   onSelectTeamFolder,
   onSelectTab,
   onSelectElement,
-  paletteItems,
-  onAddPaletteItem,
   helpItems,
   settingItems,
   onSelectSetting,
@@ -195,7 +186,7 @@ export function SearchPanel({
   }, []);
 
   // A full-screen modal that does not use the Dialog shell, so it registers with the modal guard itself: the
-  // canvas shortcuts behind it go quiet and the tours wait for it (docs/specs/007-editor/pages-tour.md "Dialogs come first").
+  // canvas shortcuts behind it go quiet and any tour waits for it.
   useModalGuard(true);
 
   // Esc closes. Capture phase + stopPropagation so the modal owns
@@ -226,7 +217,6 @@ export function SearchPanel({
         teamSites,
         tabs,
         currentTabId,
-        paletteItems,
         commandItems,
         helpItems,
         settingItems,
@@ -242,7 +232,6 @@ export function SearchPanel({
       teamSites,
       tabs,
       currentTabId,
-      paletteItems,
       commandItems,
       helpItems,
       settingItems,
@@ -261,7 +250,7 @@ export function SearchPanel({
   }
 
   // Ask from Search (liveworkspace/docs/specs/020-ask/ask.md "Ask from Search"): what the AI may look through is what
-  // this panel's search could show for each of the question's words, its palette adds left out.
+  // this panel's search could show for each of the question's words.
   const askDoor = useFindDoor(
     askAi && 'accountId' in askAi
       ? {
@@ -333,7 +322,6 @@ export function SearchPanel({
     else if (item.kind === 'tab' && onSelectTab) onSelectTab(item.id);
     else if (item.kind === 'element' && onSelectElement)
       onSelectElement(item.tabId, item.elementId);
-    else if (item.kind === 'palette' && onAddPaletteItem) onAddPaletteItem(item.add);
     else if (item.kind === 'command' && onRunCommand) onRunCommand(item.id);
     else if (item.kind === 'workspace' && onSelectWorkspaceItem) onSelectWorkspaceItem(item);
     track('Search', 'Selected', titleCaseType(item.kind));

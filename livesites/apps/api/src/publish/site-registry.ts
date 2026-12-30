@@ -3,13 +3,15 @@
 // SQLite, and the only writer of the host's KV. Its methods are RPC; the logic is registry-core.ts.
 
 import { DurableObject } from 'cloudflare:workers';
-import type { DomainState, ReportReason } from '@livesites/api-schema/publish';
 import type { Env } from '../types';
 import { sitesDomainOf } from './publish-env';
 import {
   RegistryCore,
+  type DomainClaim,
+  type DomainUpdate,
   type GoLive,
   type ModerationAction,
+  type ReportInput,
   type RegistrySql,
 } from './registry-core';
 
@@ -64,22 +66,10 @@ export class SiteRegistry extends DurableObject<Env> {
   changeName(siteId: string, name: string) {
     return this.core.changeName(siteId, name);
   }
-  setDomain(
-    siteId: string,
-    domain: {
-      hostname: string;
-      cfId: string | null;
-      state: DomainState;
-      detail: string | null;
-      records: string | null;
-    },
-  ) {
+  setDomain(siteId: string, domain: DomainClaim) {
     return this.core.setDomain(siteId, domain);
   }
-  updateDomain(
-    siteId: string,
-    update: { state: DomainState; detail: string | null; records: string | null },
-  ) {
+  updateDomain(siteId: string, update: DomainUpdate) {
     return this.core.updateDomain(siteId, update);
   }
   removeDomain(siteId: string) {
@@ -88,13 +78,7 @@ export class SiteRegistry extends DurableObject<Env> {
   setBadge(siteId: string, show: boolean) {
     return this.core.setBadge(siteId, show);
   }
-  report(input: {
-    host: string;
-    reason: ReportReason;
-    note: string | null;
-    email: string | null;
-    network: string;
-  }) {
+  report(input: ReportInput) {
     return this.core.report(input);
   }
   moderate(siteId: string, action: ModerationAction, reason: string | null, by: string) {

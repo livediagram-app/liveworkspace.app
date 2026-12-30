@@ -12,10 +12,6 @@ export type Resolved =
   | { kind: 'redirect'; to: string }
   | { kind: 'bad' };
 
-const SHA = /^[0-9a-f]{64}$/;
-
-/** A path as a redirect's target: one leading slash, so `//evil.example` (`/live/<name>//evil.example/`) can never
- *  leave as a protocol-relative address to another host. */
 /** `s` without the `ch` characters it ends in, by a scan rather than a pattern: a pattern like `/\/+$/` backtracks
  *  polynomially on a long run of them, and paths come from anyone. */
 export function trimEndOf(s: string, ch: string): string {
@@ -25,7 +21,9 @@ export function trimEndOf(s: string, ch: string): string {
   return s.slice(0, end);
 }
 
-export function oneRootPath(path: string): string {
+/** A path as a redirect's target: one leading slash, so `//evil.example` (`/live/<name>//evil.example/`) can never
+ *  leave as a protocol-relative address to another host. */
+function oneRootPath(path: string): string {
   return `/${path.replace(/^\/+/, '')}`;
 }
 
@@ -51,7 +49,7 @@ export function resolvePath(pathname: string): Resolved {
   const media = /^\/_media\/([0-9a-f]{64})(?:\/(\d{1,4}))?$/.exec(path);
   if (media) return { kind: 'media', sha: media[1]!, width: media[2] ? Number(media[2]) : null };
   const font = /^\/_fonts\/([0-9a-f]{64})\.woff2$/.exec(path);
-  if (font && SHA.test(font[1]!)) return { kind: 'font', sha: font[1]! };
+  if (font) return { kind: 'font', sha: font[1]! };
   if (path === '/index.html') return { kind: 'redirect', to: '/' };
   if (path.endsWith('/index.html'))
     return { kind: 'redirect', to: oneRootPath(path.slice(0, -'/index.html'.length)) };

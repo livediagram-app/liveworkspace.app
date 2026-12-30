@@ -1,6 +1,6 @@
 'use client';
 
-// livesites's movable panel (docs/specs/007-editor/panel-docking.md): the shared one
+// livesites's movable panel: the shared one
 // (@liveworkspace/workbench/components/primitives/MovablePanel), made once here with this editor's help-article
 // link and the toolbars its popovers opening up stop short of (./usePopoverTopClearance).
 import { createMovablePanel } from '@liveworkspace/workbench/components/primitives/MovablePanel';

@@ -3,7 +3,6 @@ import { parseViewport } from '@liveworkspace/api-schema/viewport';
 import { explorerHref } from '@liveworkspace/workbench/lib/explorer-href';
 import { setRemoteBesideTab } from '@liveworkspace/workbench/lib/split-presence';
 import type { RoomHandlers } from '@/lib/api-client';
-import { parseLaserConfig } from '@/lib/laser-config';
 import type { PresenceCoalescer } from '@liveworkspace/workbench/lib/presence-coalescer';
 import { applyRoomOpToTabs, remoteRoomOp } from './room-op-apply';
 import { keepUnsavedTabChanges } from './meta-keep-local';
@@ -13,9 +12,7 @@ import { closeStartsOnReplacedTabs } from '@liveworkspace/workbench/components/s
 import { startClosedKeys } from '@/components/start/start-closed-key';
 import { debugLog } from '@liveworkspace/workbench/lib/debug-log';
 import { shareLinkOpEffect } from '@liveworkspace/workbench/lib/share-link-ops';
-import { endPeerDragPreview, receivePeerDragPreview } from '@/hooks/collab/peer-drag-previews';
 import type { RoomConnectionOptions } from './useRoomConnection.types';
-import { remoteSelectionOf } from '@/lib/presence-rows';
 
 type RoomOpFrom = Parameters<NonNullable<RoomHandlers['onOp']>>[0];
 type RoomOp = Parameters<NonNullable<RoomHandlers['onOp']>>[1];
@@ -28,8 +25,6 @@ export function receiveRoomOp(
   op: RoomOp,
   presence: PresenceCoalescer,
   opts: RoomConnectionOptions,
-  // Each peer's server-verified role by presence id (the hook's presence list keeps it), read when a preview asks.
-  roleByPresenceRef: { readonly current: ReadonlyMap<string, string | undefined> },
 ): void {
   const {
     markSeen,
@@ -40,14 +35,12 @@ export function receiveRoomOp(
     applyRemoteOp,
     loadedTabIdsRef,
     markTabLoaded,
-    setRemoteSelections,
     setRemoteTabFocus,
     setRemoteViewports,
     setSiteName,
     receiveSiteTrashed,
     receiveChangeset,
     receiveTabSaved,
-    receiveComponent,
   } = opts;
   // Any op from a peer counts as "they're still here". Bumps
   // the idle timer used by the away/offline status
@@ -74,11 +67,6 @@ export function receiveRoomOp(
     // tab. Its fetch brings the element. A whole tab from a peer is its content: loaded.
     if (op.kind === 'el' && !loadedTabIdsRef.current.has(op.tabId)) return;
     if (op.kind === 'tab') markTabLoaded(op.tabId);
-    // A dragger's real change has arrived: their live preview has done its job.
-    // A person's edit is revealed where it lands (liveworkspace/docs/specs/011-workbench/peer-activity.md), read
-    // before it is applied (a removed element's box) and before their drag preview ends (it showed the drag).
-    opts.receivePeerEdit?.(from, op);
-    endPeerDragPreview(from);
     // Ordered before our own pending write of the same element, which replaces it on every screen: showing it
     // here alone would leave this screen on the peer's copy (realtime-conflict-resolution.md "Same-element
     // edits converge").
@@ -104,15 +92,6 @@ export function receiveRoomOp(
     foldRemoteOpIntoBaseline(saveBaseline, op);
     // In the same batch as the tabs update, so the render that shows the op also counts it.
     countAppliedOp();
-  } else if (op.kind === 'select') {
-    setRemoteSelections((prev) => {
-      const next = new Map(prev);
-      // tabId scopes the badge + docs/specs/007-editor/live-app.md lock to the sender's tab;
-      // absent (older peer) = tab-unknown, shown everywhere.
-      // elementIds = the whole selection, and what they let go of until it lands, so all of it holds.
-      next.set(from, remoteSelectionOf(op));
-      return next;
-    });
   } else if (op.kind === 'cursor') {
     // Coalesced: buffered and committed once per animation frame
     // (see createPresenceCoalescer). Cursor
@@ -122,19 +101,6 @@ export function receiveRoomOp(
       from,
       op.x !== null && op.y !== null ? { tabId: op.tabId, x: op.x, y: op.y } : null,
     );
-  } else if (op.kind === 'laser') {
-    // Same coalescing as cursors; points accumulate in the buffer
-    // and land in one Map commit per frame.
-    presence.laser(from, {
-      tabId: op.tabId,
-      point: { x: op.x, y: op.y, t: performance.now() },
-      // The sender's pen (docs/specs/008-canvas/laser-panel.md), parsed field by field so a token
-      // from a newer client costs that field and not the trail.
-      config: op.look ? parseLaserConfig(op.look) : undefined,
-    });
-  } else if (op.kind === 'drag-preview') {
-    // A collaborator mid-drag (docs/specs/008-canvas/drag-preview.md): drawn, never written.
-    receivePeerDragPreview(from, op, (id) => roleByPresenceRef.current.get(id));
   } else if (op.kind === 'viewport') {
     // Latest-wins per peer: a camera has one position.
     // Applied straight through rather than batched with the presence
@@ -186,9 +152,13 @@ export function receiveRoomOp(
     // An agent's changeset, applied, outlined and toasted by useChangesetFeed. System-only, like
     // the share ops: the room refuses one from a client socket.
     if (from === 'system') receiveChangeset(op);
-  } else if (op.kind === 'component') {
-    // System-only, like the changeset: the worker announces a main once it is stored.
-    if (from === 'system') receiveComponent?.(op);
+  } else if (
+    op.kind === 'select' ||
+    op.kind === 'laser' ||
+    op.kind === 'drag-preview' ||
+    op.kind === 'component'
+  ) {
+    // The room still relays these, but a site draws no elements: none to badge or drag, no laser pen, no components.
   } else if (op.kind === 'site-trashed') {
     // The site went to the Trash. System-only, like the share ops:
     // the room refuses it from a client socket.

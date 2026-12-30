@@ -26,35 +26,6 @@ and `note` is the plain-text mirror.
 - **Glyph is fixed.** Every annotation shows the same note marker glyph; it
   is not per-annotation pickable (keeps them visually uniform).
 
-## Adding one
-
-- No page kind's palette offers an Annotation (an annotation is a diagram's
-  marker), and Search offers only what the page's palette does
-  ([Canvas and palette](../008-canvas/canvas-and-palette.md) "Search panel"),
-  so the editor has no tile for one. An agent adds one through its edit
-  operations (`add-kind.ts`, `createAnnotation`), and a site's annotations
-  load, render and edit as below.
-- A new annotation is a fixed 44×44 marker (`ANNOTATION_SIZE`).
-
-## Interaction
-
-- **Hover → read.** Pointer-entering an annotation that has note text floats a
-  read-only preview of the note in a portal **above every canvas element**
-  (rendered by `NoteRichText`, so headings / lists / links read the same as
-  they do in the popover; [Rich-text notes](rich-text-notes.md)), so the note is legible even when other
-  elements are painted on top of the annotation. The preview disappears on
-  pointer-leave. An annotation with no note yet shows nothing on hover. The
-  hover preview is suppressed while the annotation is selected (the click /
-  edit popover owns that surface).
-- **Double-click → edit.** A double-click on an annotation opens the editable
-  `NotePopover` (same component the note badge opens elsewhere), as a
-  double-click opens any element's editor; a single click selects it, and a
-  drag moves it. Typing + commit goes through history like any other element
-  edit. Double-clicking the same annotation again toggles the popover closed.
-- **Read-only viewers** (view-role share visitors) can hover to read and open
-  the note read-only, but can't edit, move, or delete it, the same gating as
-  every other element.
-
 ## Model
 
 `AnnotationElement` is a boxed element (`type: 'annotation'`), so it flows
@@ -64,9 +35,6 @@ fields plus `note?: string` (and `noteRich?: TextRun[]`, [Rich-text notes](rich-
 `packages/design/src/factories.ts`) returns one at the default 44×44 marker
 size. `isBoxed` and the `BoxedElement` union include it.
 
-- **Sizing:** `inheritedSizeFor` keeps an annotation at its intrinsic marker
-  size regardless of the current selection (it does not inherit a selected
-  element's dimensions the way a shape would).
 - **Colours / theme:** annotation themes its `fillColor` (circle) and
   `strokeColor` (ring + glyph) via `THEME_COLOUR_FIELDS`, exactly like a
   shape's fill + stroke; it has no themed text (the note is not drawn on the
@@ -85,9 +53,3 @@ size. `isBoxed` and the `BoxedElement` union include it.
   string, so no schema change is required.
 - **Visual exports** (PNG / SVG) render an annotation as its themed circle
   (the note text is not drawn; it's a hover affordance, not page content).
-
-## Telemetry
-
-Adding an annotation emits `track('Element', 'Added', 'Annotation')`; opening
-its note reuses the existing `track('Note', 'Opened')` from `useEditorNotes`
-(see [Telemetry + public transparency dashboard](../017-telemetry/telemetry.md)).

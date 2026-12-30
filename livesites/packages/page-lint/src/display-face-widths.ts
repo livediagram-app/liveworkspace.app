@@ -1,4 +1,4 @@
-// How wide each display face draws (docs/specs/007-editor/logo-pages.md "Display faces"; the templates' fit test): the
+// How wide each display face draws (docs/specs/004-interface-design/fonts.md; the templates' fit test): the
 // estimate every headless render wraps with takes one share of the size for each character, but a display face
 // differs, and its letters differ from each other (Syne Bold's "Tandem" wrapped to "Tande / m" in a box the estimate
 // called wide enough). Measured in Chromium with the faces from Google Fonts at 100 px, at weight 400 and at 700 (a

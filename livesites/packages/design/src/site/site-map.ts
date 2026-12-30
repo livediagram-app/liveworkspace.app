@@ -45,12 +45,13 @@ export function pageParents(pages: readonly SitePage[]): Map<string, string | nu
   return out;
 }
 
+/** The pages the navigation lists, in order: not those hidden from it, nor a collection's. */
+export const navPages = (pages: readonly SitePage[]): SitePage[] =>
+  pages.filter((p) => p.nav !== false && !isCollectionRoute(p.route));
+
 /** Each page in the navigation's place, from 1 (the header lists the site's pages in order, render-html.ts navHtml). */
 export function navPlaces(pages: readonly SitePage[]): Map<string, number> {
-  const out = new Map<string, number>();
-  let n = 0;
-  for (const p of pages) if (p.nav !== false && !isCollectionRoute(p.route)) out.set(p.id, ++n);
-  return out;
+  return new Map(navPages(pages).map((p, i) => [p.id, i + 1]));
 }
 
 /** The site map, flattened in the order it is drawn: Home first, then each top-level page followed by its own. */
@@ -189,16 +190,19 @@ function lastDescendant(
   return last;
 }
 
-/** The page just above `pageId` among its siblings in the site map (what Move Into Page Above nests it in), or null. */
-export function siblingAbove(pages: readonly SitePage[], pageId: string): SitePage | null {
-  const rows = siteMap(pages);
+/** The page `delta` places from `pageId` among its siblings in the site map, or null. Home is no page's sibling: it
+ *  heads the map and nothing moves past it. */
+function siblingOf(pages: readonly SitePage[], pageId: string, delta: -1 | 1): SitePage | null {
+  const rows = siteMap(pages).filter((r) => r.page.route !== HOME_ROUTE);
   const row = rows.find((r) => r.page.id === pageId);
   if (!row) return null;
   const siblings = rows.filter((r) => r.parentId === row.parentId);
-  const i = siblings.findIndex((r) => r.page.id === pageId);
-  const above = i > 0 ? siblings[i - 1]!.page : null;
-  return above && above.route !== HOME_ROUTE ? above : null;
+  return siblings[siblings.indexOf(row) + delta]?.page ?? null;
 }
+
+/** The page just above `pageId` among its siblings in the site map (what Move Into Page Above nests it in), or null. */
+export const siblingAbove = (pages: readonly SitePage[], pageId: string): SitePage | null =>
+  siblingOf(pages, pageId, -1);
 
 /** A route for a new page titled `title` inside `parentId`'s page (Add Page Inside). */
 export function childRouteBase(pages: readonly SitePage[], parentId: string): string {
@@ -231,16 +235,11 @@ export function pageAfterBlock(pages: readonly SitePage[], pageId: string): stri
 
 /** Move Up (-1) or Move Down (+1) among the page's siblings in the site map, its children with it. */
 export function movePageAmongSiblings(site: Site, pageId: string, delta: -1 | 1): Site {
-  const rows = siteMap(site.pages);
-  const row = rows.find((r) => r.page.id === pageId);
-  if (!row || row.page.route === HOME_ROUTE) return site;
-  const siblings = rows.filter((r) => r.parentId === row.parentId && r.page.route !== HOME_ROUTE);
-  const i = siblings.findIndex((r) => r.page.id === pageId);
-  const other = siblings[i + delta];
+  const other = siblingOf(site.pages, pageId, delta);
   if (!other) return site;
   return delta < 0
-    ? movePageBlock(site, pageId, other.page.id)
-    : movePageBlock(site, pageId, pageAfterBlock(site.pages, other.page.id));
+    ? movePageBlock(site, pageId, other.id)
+    : movePageBlock(site, pageId, pageAfterBlock(site.pages, other.id));
 }
 
 /** Whether Move Up (-1) or Move Down (+1) can move the page among its siblings. */
@@ -249,10 +248,5 @@ export function canMoveAmongSiblings(
   pageId: string,
   delta: -1 | 1,
 ): boolean {
-  const rows = siteMap(pages);
-  const row = rows.find((r) => r.page.id === pageId);
-  if (!row || row.page.route === HOME_ROUTE) return false;
-  const siblings = rows.filter((r) => r.parentId === row.parentId && r.page.route !== HOME_ROUTE);
-  const i = siblings.findIndex((r) => r.page.id === pageId);
-  return !!siblings[i + delta];
+  return siblingOf(pages, pageId, delta) !== null;
 }

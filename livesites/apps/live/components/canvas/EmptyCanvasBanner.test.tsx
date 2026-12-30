@@ -12,21 +12,12 @@ afterEach(() => {
 });
 
 describe('EmptyCanvasBanner', () => {
-  it("names the empty tab and gives a Viewer the passive line, with the product's picture", () => {
-    render(<EmptyCanvasBanner tabId="t" tabName="Tab 1" participant={false} />);
+  it("names the empty tab and gives the passive line, with the product's picture", () => {
+    render(<EmptyCanvasBanner tabId="t" tabName="Tab 1" />);
     const card = screen.getByRole('region', { name: 'Tab 1 is empty' });
     expect(card.querySelector('svg')).not.toBeNull();
     expect(
       screen.getByText(/The owner can build it out, and your view updates live\./),
-    ).toBeTruthy();
-  });
-
-  it('points a Participant at what they may add', () => {
-    render(<EmptyCanvasBanner tabId="t" tabName="Tab 1" participant />);
-    expect(
-      screen.getByText(
-        'Nothing here yet. Add a sticky, text or an image from the Palette to get it going.',
-      ),
     ).toBeTruthy();
   });
 });

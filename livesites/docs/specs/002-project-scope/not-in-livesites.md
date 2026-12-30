@@ -1,8 +1,8 @@
 # Not in livesites
 
 livesites began as a fork of livedesign (`livesites/.forked-from` names the commit). livedesign makes four kinds of
-page: logos, wireframes, photos and 3D models. A website builder needs one of them, the wireframe page, which already
-draws a page in the browser, laptop, tablet or phone it is for. This page records what the fork left behind, and what
+page: logos, wireframes, photos and 3D models. A website builder needed none of them in the end: a site is drawn as
+real HTML in its own frame ([Site editor](../004-interface-design/site-editor.md)). This page records what the fork left behind, and what
 it kept and why, so nobody puts a cut feature back by accident and nobody cuts a kept one by mistake.
 
 ## Cut from the fork
@@ -37,20 +37,23 @@ it kept and why, so nobody puts a cut feature back by accident and nobody cuts a
   start cards, palette categories, settings, e2e specs, agent verbs, MCP and CLI descriptions, page kinds in the edit
   operations (`PageKind` is `'wireframe'` alone) and the marketing site's logo, photo and model scenes, art, FAQ
   answers and template copy.
+- **The canvas editor.** Drawing on the canvas: elements and their menus, the palette, the pens, arrows, the eraser,
+  laser, spotlight and format painter, layers, the Quick Style bar, the Map, Tab Style, the page panel, element and
+  page tours, templates for canvas pages, and SVG, JSON and pasted elements. A site is built from sections, and its tab
+  holds no elements ([Site model](../030-site/site-model.md)), so nobody could reach any of it on a site.
+- **Components.** A site's header and footer are its own, shared by every page, so nothing on a site is an instance.
+- **Prototypes and Inspect.** They read wireframe pages. Preview clicks through a site as it will be published
+  ([Site editor](../004-interface-design/site-editor.md)).
 
 ## Kept from the fork, and why
 
-- **The canvas and its pages.** Each page of a site is a frame on the canvas at its breakpoint, the editor the chosen
-  design is built on (004-interface-design/site-editor.md).
-- **Components and auto layout.** A nav bar or a footer is made once and placed on every page; auto layout is how a
-  section reflows between breakpoints.
-- **Text, images and shapes.** What a section is made of. Display faces stay, offered on every page, for headings and
-  wordmarks.
+- **The canvas surface.** A site's frames stand on it: pan, zoom, the marquee and undo.
+- **The stored element model.** A tab can still hold elements: the api, the agents' element tools, the exports and the
+  comment threads on sections (each an unseen host element, [Section comments](../030-site/section-comments.md)) use
+  it. The editor opens such a tab and draws none of it.
 - **Collaboration, comments, share and approvals.** A site is made by a team and reviewed before it goes live.
-- **The templates machinery.** Start With, categories and previews, now holding whole sites in the five Community
+- **The templates machinery.** Start a Site, categories and previews, now holding whole sites in the five Community
   categories (Landing Pages, Business, Portfolios, Events, Blogs).
-- **Prototypes and Inspect.** Linked pages click through as the published site will, and Inspect hands sizes,
-  spacing and colours to whoever extends the site in code.
 - **Ask AI, the MCP server and the CLI.** The platform's features every app ships; they make and edit sites.
 - **Export as PNG, SVG and PDF.** For sharing a page before it is published and for print.
 - **Community and Offline Mode.** The platform's sharing of finished work, and a guest's site kept in their browser

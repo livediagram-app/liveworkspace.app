@@ -6,32 +6,22 @@ silent are ledgered in [DEFAULTS.md](DEFAULTS.md) and cited as `Dn`.
 
 Scope, by file:
 
-| File                                                             | Role                                                                             |
-| ---------------------------------------------------------------- | -------------------------------------------------------------------------------- |
-| `../packages/element-model/src/web-components.ts`                | Vocabulary, bounds, defaults, the pure layouts, `withWebRows`                    |
-| `packages/design/src/component-factories.ts`                     | `createComponent`, `createHero`, `COMPONENT_SIZE`, `ComponentColors`             |
-| `packages/design/src/shape-factory.ts`                           | Default sizes and starting content per kind                                      |
-| `../packages/element-model/src/svg-render-web.ts`                | `svgWebComponent`, `svgHeroCaption`: the headless render                         |
-| `packages/design/src/themes.ts`                                  | `themeColourFields`: accent bars retheme only their stroke                       |
-| `packages/design/src/colors.ts`                                  | `defaultTextColor`, `SELF_PAINTING_SHAPES`, `acceptsInlineIcon`, `RADIUS_SHAPES` |
-| `../packages/element-model/src/data-shapes.ts`                   | `isSelfDrawingShape`: stat row and process carry no label                        |
-| `packages/design/src/validate.ts`                                | Row, masthead and caption bounds; the legacy `pinned-group` end                  |
-| `../packages/element-model/src/legacy-groups.ts`                 | `hasLegacyGroups`, `migrateLegacyGroups`                                         |
-| `packages/design/src/stored-elements.ts`                         | `migrateStoredElements`: legacy groups, then legacy docks                        |
-| `packages/design/src/stored-tab.ts`                              | `migrateStoredTab`: every stored-tab entry point runs it                         |
-| `apps/api/src/tab-row.ts`                                        | `rowToTab` runs the migration                                                    |
-| `apps/api/src/thumbnail.ts`                                      | The thumbnail render runs the migration on the tab it parses                     |
-| `apps/live/lib/offline/offline-store.ts`                         | `offlineLoadTab` runs the migration                                              |
-| `apps/live/lib/import-merge.ts`                                  | `mergeImportedTab` runs the migration on a JSON tab import [QA2]                 |
-| `apps/live/components/canvas/web/*.tsx`                          | One face per kind, `HeroCaptionCard`, `LabelRegion`, `WebFaceProps`              |
-| `../packages/workbench/src/components/canvas/InlineTextLine.tsx` | The in-place single-line editor                                                  |
-| `apps/live/components/canvas/ElementFaceRouter.tsx`              | Routes faces; computes `editable`                                                |
-| `apps/live/hooks/canvas/useWebComponentSetters.ts`               | Row writes, ring append, hero caption writes                                     |
-| `apps/live/hooks/canvas/useDataShapeSetters.ts`                  | `setPageHeading` (`MASTHEAD_SHAPES`)                                             |
-| `apps/live/components/palette/context-menu-web-editors.tsx`      | `WebRowsMenuSection`, `StatsEditor`, `TextRowsEditor`                            |
-| `apps/live/components/palette/ElementContentSections.tsx`        | The image menu's "Caption Card" toggle                                           |
-| `apps/live/components/canvas/CanvasElementsLayer.tsx`            | `WEB_ROW_ACTION`: the ring's add-row action                                      |
-| `apps/live/lib/element-telemetry.ts`                             | `COMPONENT_TELEMETRY`, `SHAPE_TOKENS` entries                                    |
+| File                                              | Role                                                                             |
+| ------------------------------------------------- | -------------------------------------------------------------------------------- |
+| `../packages/element-model/src/web-components.ts` | Vocabulary, bounds, defaults, the pure layouts, `withWebRows`                    |
+| `packages/design/src/component-factories.ts`      | `createComponent`, `createHero`, `COMPONENT_SIZE`, `ComponentColors`             |
+| `packages/design/src/shape-factory.ts`            | Default sizes and starting content per kind                                      |
+| `../packages/element-model/src/svg-render-web.ts` | `svgWebComponent`, `svgHeroCaption`: the headless render                         |
+| `packages/design/src/themes.ts`                   | `themeColourFields`: accent bars retheme only their stroke                       |
+| `packages/design/src/colors.ts`                   | `defaultTextColor`, `SELF_PAINTING_SHAPES`, `acceptsInlineIcon`, `RADIUS_SHAPES` |
+| `../packages/element-model/src/data-shapes.ts`    | `isSelfDrawingShape`: stat row and process carry no label                        |
+| `packages/design/src/validate.ts`                 | Row, masthead and caption bounds; the legacy `pinned-group` end                  |
+| `../packages/element-model/src/legacy-groups.ts`  | `hasLegacyGroups`, `migrateLegacyGroups`                                         |
+| `packages/design/src/stored-elements.ts`          | `migrateStoredElements`: legacy groups, then legacy docks                        |
+| `packages/design/src/stored-tab.ts`               | `migrateStoredTab`: every stored-tab entry point runs it                         |
+| `apps/api/src/tab-row.ts`                         | `rowToTab` runs the migration                                                    |
+| `apps/api/src/thumbnail.ts`                       | The thumbnail render runs the migration on the tab it parses                     |
+| `apps/live/lib/offline/offline-store.ts`          | `offlineLoadTab` runs the migration                                              |
 
 ## Domain and naming
 
@@ -66,29 +56,6 @@ shape kind.
 - Starting content (`createShape`): banner "Banner title" / "Subtitle or description", callout
   "Heads up" / "A short note with some supporting detail.", `STAT_DEFAULTS`,
   `PROCESS_DEFAULT_STEPS`, header "Brand" + `NAV_DEFAULT_LINKS` (`D12`).
-
-### Editing
-
-1. **Label.** Banner title, callout body, header brand: the shared label editor, placed in the
-   kind's label region (`LabelRegion`). Stat row and process have no label (`isSelfDrawingShape`).
-2. **In-place lines** (`InlineTextLine`). States: **inert** (not `editable`: `pointer-events-none`,
-   `tabIndex -1`), **idle** (editable), **editing** (focused; the DOM is the truth). Focus →
-   editing. Blur → commit `next = collapse(text).trim().slice(maxLength)` when it differs, then
-   write `next` back. Enter → blur. Escape → restore `value`, then blur. Every key is stopped from
-   reaching the canvas. `editable = isSelected && !readOnly && !isLocked` (and a setter wired).
-3. **Row writes.** Canvas edits one element by id (`setWebRows`); the menu edits the selection
-   (`setWebRowsSelected`). Both go through `withWebRows`: each string `clampWebText` (`D4`),
-   the array sliced to the kind's max, and dropped entirely when below the kind's min; a field
-   lands only on its own kind.
-4. **Append.** The ring's add action on a selected stat row, process or header ("Add Stat", "Add
-   Step", "Add Link") calls `appendWebRowTo(id)`, offered only while `canAppendWebRow` [QA1] (`D5`).
-5. **Menu.** "Stats" / "Steps" / "Links" section in the Tools flyout: per-row inputs committing on
-   blur, ↑ / ↓ reorder, × remove (disabled at the min), Add (disabled at the max) [QA4].
-6. **Masthead.** `setPageHeading(id, field, value)` on `page`, `banner`, `callout`; an empty line
-   stores `undefined` (`D11`).
-7. **Hero caption.** Lines via `setHeroCaptionLine` (trimmed, collapsed, sliced to
-   `PAGE_HEADING_MAX`); only on an image that has a caption. The "Caption Card" toggle adds
-   `HERO_DEFAULT_CAPTION` or deletes `heroCaption` (`D6`).
 
 ### Layout (pure, element-relative; canvas and export call the same functions)
 
@@ -168,13 +135,6 @@ export function migrateStoredElements(elements: Element[]): Element[];
 export function migrateStoredTab<
   T extends Pick<Tab, 'theme' | 'backgroundColor' | 'patternColor' | 'elements'>,
 >(tab: T): T;
-
-// apps/live/hooks/canvas/useWebComponentSetters.ts
-setWebRows: (elementId: string, rows: WebRows) => void;
-appendWebRowTo: (elementId: string) => void;
-setWebRowsSelected: (rows: WebRows) => void;
-setHeroCaptionLine: (elementId: string, field: keyof HeroCaption, value: string) => void;
-setHeroCaptionSelected: (on: boolean) => void;
 ```
 
 Validation (`isValidElement`; a failure rejects the tab with `invalid tab`, 400):
@@ -212,13 +172,11 @@ same object. Nothing is written back until the next save.
 | E3  | Header too narrow for its links           | Links dropped from the end, brand keeps `HEADER_BRAND_MIN` |
 | E4  | Process too narrow                        | Circles shrink; connectors under 4px are not drawn         |
 | E5  | Export text wider than its rect           | Character-estimate clip with an ellipsis (`D10`)           |
-| E6  | Pasted rich text into a line              | `contentEditable="plaintext-only"`                         |
 | E7  | Escape in a line                          | Restores the stored value, no commit                       |
 | E8  | Legacy group with no members              | Free end at `(0, 0)` (`D9`)                                |
 | E9  | Old client saves a `pinned-group` end     | Accepted; migrated on the next read                        |
 | E10 | Icon dropped on banner, stat row, process | Stands alone (`acceptsInlineIcon` false)                   |
 | E11 | Icon on callout or header                 | Badge glyph / logo; drawn in export too [GA2]              |
-| E12 | Peer selects an accent bar                | Only the ring shows the peer's colour [QA5]                |
 
 ## Security and trust
 
@@ -233,66 +191,34 @@ the input unchanged in the common case.
 
 ## Presentation and UX
 
-- Palette: the Components tab (Banner, Callout, Stat row, Process, Hero, Header), drag-to-draw or
-  tap-to-drop at `COMPONENT_SIZE`.
 - Radius: banner, callout, header and stat cards expose corner radius (`RADIUS_SHAPES`); banner,
   header, stat row and process expose no Border controls (`SELF_PAINTING_SHAPES`) [QA4].
 - Header logo: the inline icon when set, else the brand's first letter; callout badge: the inline
   icon, else "i" [QA4].
 - Disc glyphs (the callout badge, the header monogram, the process step numbers) sit on their cap
-  band: `GlyphDisc` on the canvas, `capBandBaselineY` in the export.
-- Quick Style bar: the same predicates as the menu (`supportsBorderControls`,
-  `acceptsInlineIcon`), and text alignment on every web component.
-- Placeholders while empty: "Subtitle", "Heading", "0", "Caption", "Step", "Link", "Title",
-  "Supporting line".
-
-## Accessibility
-
-- Every in-place line is `role="textbox"` with an `aria-label` ("Stat 1 value", "Step 2",
-  "Link 3", "Banner subtitle", "Callout heading", "Hero title", "Hero supporting line").
-- Menu row controls: "Move stat up", "Move stat down", "Remove stat" (and per noun).
-- Inert lines are out of the tab order (`tabIndex -1`).
-- White on the accent bar depends on the theme accent; built-in accents are not contrast-checked
-  here. Not covered.
-
-## Web experience
-
-Faces are canvas-space; in-place edits touch the DOM only until blur, then one commit (INP).
-
-## Observability
-
-None for groups: the migration's no-op and rewrite paths emit nothing, while the scheme step of
-the same pipeline logs `[tab-migrate] retired-scheme` [GA1].
+  band: `capBandBaselineY` in the export.
 
 ## Testing
 
-| Rule                                         | Test                                                                                  | File                                                             |
-| -------------------------------------------- | ------------------------------------------------------------------------------------- | ---------------------------------------------------------------- |
-| One element per component, no `groupId` (I1) | every component builds exactly one element                                            | `packages/design/src/web-components.test.ts`                     |
-| Colours per family                           | dresses the accent-bar kinds in the accent with white text                            | `packages/design/src/web-components.test.ts`                     |
-| Hero is an image with a caption              | the hero is an image with a caption card in the accent                                | `packages/design/src/web-components.test.ts`                     |
-| Bounds (I3)                                  | validation bounds the rows (three cases)                                              | `packages/design/src/web-components.test.ts`                     |
-| Layouts re-flow (I4)                         | layouts re-flow with the box (four cases)                                             | `packages/design/src/web-components.test.ts`                     |
-| Accent bar retheme touches only stroke       | an accent bar retheme touches only its stroke                                         | `packages/design/src/web-components.test.ts`                     |
-| Export draws rows, title once, hero caption  | headless render (three cases)                                                         | `packages/design/src/web-components.test.ts`                     |
-| `withWebRows` / `appendWebRow`               | row writes (two cases)                                                                | `packages/design/src/web-components.test.ts`                     |
-| Faces commit, inert until selected           | web component faces (six cases)                                                       | `apps/live/components/canvas/web/WebComponentFace.test.tsx`      |
-| Menu add, remove, reorder, bounds            | WebRowsMenuSection (five cases)                                                       | `apps/live/components/palette/context-menu-web-editors.test.tsx` |
-| Setters, caption toggle                      | useWebComponentSetters (five cases)                                                   | `apps/live/hooks/canvas/useWebComponentSetters.test.ts`          |
-| Migration freezes and strips (I2)            | migrateLegacyGroups (five cases)                                                      | `packages/design/src/legacy-groups.test.ts`                      |
-| Migration pipeline                           | migrateStoredElements (two cases)                                                     | `packages/design/src/stored-elements.test.ts`                    |
-| Tab migration includes the element step      | migrates a retired scheme and retired element fields in one pass                      | `packages/design/src/stored-tab.test.ts`                         |
-| api read migrates                            | freezes a legacy group out of the stored elements                                     | `apps/api/src/tab-row.test.ts`                                   |
-| Offline load runs the tab migration          | migrates a tab saved against a retired scheme on load                                 | `apps/live/lib/offline/offline-store.test.ts`                    |
-| JSON import runs the tab migration           | migrates an imported tab saved against a retired scheme                               | `apps/live/lib/import-merge.test.ts`                             |
-| Thumbnail runs the tab migration             | renders the migrated tab, not the colours Charcoal baked                              | `apps/api/src/thumbnail.test.ts`                                 |
-| ⌘G left to the browser                       | leaves Cmd+G to the browser now that there are no groups                              | `apps/live/hooks/canvas/useEditorKeyboardShortcuts.test.ts`      |
-| Single selection bounds itself               | a single selection is bounded by the element itself                                   | `apps/live/lib/canvas-selection.test.ts`                         |
-| Drag-to-draw sizes per axis                  | sizes to the dragged box, per axis                                                    | `apps/live/lib/draw-commit.test.ts`                              |
-| Disc glyphs on the cap band in export        | %s centres its disc glyph on its cap band                                             | `packages/design/src/svg-cap-band-render.test.ts`                |
-| Text alignment in the Quick Style bar        | offers no text alignment on a kind with its own face, but keeps it on a web component | `apps/live/lib/quick-style.test.ts`                              |
-| Ring add hidden when full                    | none [GA14]                                                                           |                                                                  |
-| Export draws the inline icon                 | none [GA2]                                                                            |                                                                  |
+| Rule                                         | Test                                                             | File                                              |
+| -------------------------------------------- | ---------------------------------------------------------------- | ------------------------------------------------- |
+| One element per component, no `groupId` (I1) | every component builds exactly one element                       | `packages/design/src/web-components.test.ts`      |
+| Colours per family                           | dresses the accent-bar kinds in the accent with white text       | `packages/design/src/web-components.test.ts`      |
+| Hero is an image with a caption              | the hero is an image with a caption card in the accent           | `packages/design/src/web-components.test.ts`      |
+| Bounds (I3)                                  | validation bounds the rows (three cases)                         | `packages/design/src/web-components.test.ts`      |
+| Layouts re-flow (I4)                         | layouts re-flow with the box (four cases)                        | `packages/design/src/web-components.test.ts`      |
+| Accent bar retheme touches only stroke       | an accent bar retheme touches only its stroke                    | `packages/design/src/web-components.test.ts`      |
+| Export draws rows, title once, hero caption  | headless render (three cases)                                    | `packages/design/src/web-components.test.ts`      |
+| `withWebRows` / `appendWebRow`               | row writes (two cases)                                           | `packages/design/src/web-components.test.ts`      |
+| Migration freezes and strips (I2)            | migrateLegacyGroups (five cases)                                 | `packages/design/src/legacy-groups.test.ts`       |
+| Migration pipeline                           | migrateStoredElements (two cases)                                | `packages/design/src/stored-elements.test.ts`     |
+| Tab migration includes the element step      | migrates a retired scheme and retired element fields in one pass | `packages/design/src/stored-tab.test.ts`          |
+| api read migrates                            | freezes a legacy group out of the stored elements                | `apps/api/src/tab-row.test.ts`                    |
+| Offline load runs the tab migration          | migrates a tab saved against a retired scheme on load            | `apps/live/lib/offline/offline-store.test.ts`     |
+| Thumbnail runs the tab migration             | renders the migrated tab, not the colours Charcoal baked         | `apps/api/src/thumbnail.test.ts`                  |
+| Disc glyphs on the cap band in export        | %s centres its disc glyph on its cap band                        | `packages/design/src/svg-cap-band-render.test.ts` |
+| Ring add hidden when full                    | none [GA14]                                                      |                                                   |
+| Export draws the inline icon                 | none [GA2]                                                       |                                                   |
 
 ## Constants and configuration
 

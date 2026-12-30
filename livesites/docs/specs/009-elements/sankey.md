@@ -10,29 +10,6 @@ journeys and conversion funnels, and migration between places.
 It is one element in the palette's **Concepts** category: a diagram that lays itself out from a list of
 flows, so nobody has to position a band by hand.
 
-## What someone does with it
-
-1. **Drop it.** Concepts → **Sankey**: tap to drop or drag to size. It arrives as a real diagram, a household
-   budget (two incomes into a budget, split into needs, wants and savings, needs split into rent and
-   groceries), so the idea explains itself and every part is there to overwrite.
-2. **Read it.** Hover a band: it lifts, the rest fade back, and a readout says `Salary → Budget`,
-   `3,200 · 80% of Salary`. Hover a node: every band touching it lifts, and the readout says what arrives
-   and what leaves (`In 4,000 · Out 4,000`), and, quietly, any difference between them
-   (`200 not sent on`), since a middle node that loses some of its input is usually a typo.
-3. **Edit the flows.** Double-click the diagram, or **Edit Flows** in its menu (Sankey → Flows), to open the **Flows**
-   dialog. Its flows read as the diagram does, step by step: under each node, where it sends and how
-   much. Names autocomplete from the nodes the diagram already has. The diagram behind and the preview in
-   the dialog redraw as you type.
-4. **Or type them.** The dialog's **Text** tab holds the same flows as lines, `Salary [3200] Budget`
-   (the SankeyMATIC form, so a diagram from there pastes straight in; the amount is the first bracket
-   holding a number, so a name may hold brackets of its own, `Tax [UK] [3200] Budget`; a flow naming a node that form
-   would misread, `Phase [1]` or `'90s hits`, is written as a quoted CSV row, `"Phase [1]","Phase [2]",40`), and also reads
-   `Salary -> Budget: 3200` and spreadsheet rows (`Salary, Budget, 3200` or tab-separated, a header row
-   skipped). Pasting a column of rows from a spreadsheet just works. **Import CSV** reads a file the
-   same way. `3,200` is 3200 and `12,5` is 12.5.
-5. **Style it.** From the menu: the nodes' colours, how bands are coloured, how the columns align, what
-   the labels say, the unit, the text size, a palette, and an animation (below).
-
 ## How it draws
 
 - **Columns.** A node's column is its step from a start node (the longest path to it). By default end
@@ -84,9 +61,6 @@ worked out as the diagram is drawn, so they follow the amounts as they change.
   leftovers join it, in its own colour.
 - **For the whole diagram.** Sankey → **Leftovers**: **Show** (the default) or **Hide**. While shown,
   **Leftover Name** renames the node they run to (up to 60 characters; blank is `Leftover`).
-- **For one node.** In the Flows dialog, each node that keeps some back shows its leftover as the last
-  line of its group, with a switch: off, that node draws no leftover (its node is still as tall as what
-  it receives). Stored as `leftover: false` on the node's row in `sankeyNodes`, so a rename carries it.
 - **Not for overspending.** A node that sends on more than it receives has no leftover; that is the
   mistake the balance notes point out.
 - Leftovers are drawn after the stored flows, so past the 200-flow limit they are the ones set aside.
@@ -107,106 +81,6 @@ the row and says why.
 Of a loop, it is the flow that **closes** it that is set aside (found by walking the flows in order), so
 every flow written before it keeps drawing. Names are matched after trimming and collapsing spaces, so
 `Budget ` and `Budget` are one node; case is kept, so `budget` is another.
-
-## The menu
-
-**One Configure row, and a Configure dialog** (owner, 2026-11-23). The element menu has a single **Configure** row
-with the window mark in place of the six categories below. It opens the **Configure Sankey** dialog, wide enough for
-two columns: at the left **Flows** (the count, Edit Flows, and each node's colour), at the right **Bands**, **Layout**,
-**Labels** and **Leftovers**, each a row of tiles (its picture over its name, the chosen one in the accent, every
-option on show) under a one-line hint, then **Text** (the unit and the text size). Nothing folds and nothing scrolls
-at a desktop height; on a phone it is a bottom sheet in one column. Every change applies as it is made.
-
-The element's menu holds one **Sankey** category beside the usual others: a row that opens its sections in a
-side flyout (`MenuFlyoutSection`), so the menu stays short however much a Sankey offers. Its sections, each
-closed until opened as everywhere ([menus](../004-interface-design/menus.md)), are **Flows**, **Bands**,
-**Layout**, **Labels**, **Leftovers** and **Text**, each with its own icon.
-
-- **Flows**: a summary line (`7 flows · 8 nodes`, plus `· 1 hidden` when any are set aside)
-  over an **Edit Flows** button, then the **Nodes**, each a colour swatch (the
-  [colour picker](../004-interface-design/colour-picker.md) in a popover, led by **Palette** once the
-  node has a colour of its own, which hands it back) and its name.
-- **Bands** (Blend / From / To / Grey), **Layout** (Ends Right / By Step), **Labels** (Amount / Percent /
-  Names Only) and **Leftovers** (Show / Hide): each an option list (`OptionRows`): a
-  bordered box, one choice to a row, a glyph drawing it at the left, the chosen row tinted with a tick.
-  **Leftovers** also holds **Leftover Name** while they show.
-- **Text**: **Unit**, and **Text Size** (the [Text Size](../004-interface-design/fonts.md#text-size) slider without Scale: a px is the labels' own; the presets earlier Sankeys carry read 10 / 12 / 15px). Unit and Leftover
-  Name are short text fields committed on Enter or blur.
-- **Presets** holds the chart palettes ([Data charts](pie-chart.md#chart-palettes)), as a chart's does.
-- **Animation**: **None**, **Grow** (bands sweep in from the left, once), **Flow** (a soft current
-  runs along every band, looping), **Cascade** (the columns come in one after another, sliding a little
-  from the left, once), **Pulse** (a slow wave dims and restores the bands, left to right, looping) and
-  **Rise** (each column's nodes grow from their middles, then their bands and labels fade in, once), with
-  **Speed** and **Repeat** as on the other data elements. Cascade, Pulse and Rise run column by column,
-  each part delayed by its column. All stop under reduced motion.
-- The **Colours** and **Border** categories are hidden: a Sankey colours per node, not as one filled box.
-  Like a chart, it is borderless and fills nothing.
-
-## The Flows dialog
-
-- Opened by double-clicking the diagram or **Edit Flows**. Two tabs, **Table** and **Text**, the table
-  first, with **Import CSV** beside them.
-- **Nodes** run along the top as chips in their colours. Click one to rename it everywhere at once, every
-  flow and its colour in one step; typing an existing name merges the two nodes. Escape cancels the
-  rename, not the dialog.
-- **Table**: the flows grouped as the diagram reads, left to right, so the table never becomes one flat
-  list. A **step** per column of the diagram (a node's longest path from a start, as By Step draws it)
-  that some node sends from, headed `Step 1`, `Step 2`, and so on; a node that only ends makes no step of
-  its own. In a step, a **group** per node that sends something: its colour and name, `In … · Out …` (amber
-  when they differ and no leftover accounts for it), then a row per flow out of it, **→ To** and
-  **Amount**, with a remove button. A row whose To sends nothing on yet has a **+** (Send On From …) that
-  adds a flow from it, one step to the right. Under the rows, **Add a Flow From <node>**, a full-width
-  dashed row lined up under the To and Amount boxes, adds another flow from that node with the cursor in
-  its To. Then the node's leftover line, while it has one ([Leftovers](#leftovers)).
-- **Add a Flow**: a dashed area after the last step that always holds one blank line, **From**, **To**,
-  **Amount**, the way a spreadsheet keeps an empty row at the bottom: filling it in opens another under
-  it. It counts the flows (`7 of 200`). The words under its title say what goes there.
-- **Nothing jumps mid-edit.** The groups hold still while the cursor is in the table: a row being written
-  in Add a Flow stays there, and a row edited inside a group stays in its group, until the cursor leaves
-  the table, or a row is added, removed or pasted. Then everything moves to its step.
-- A row that is set aside is outlined in amber with its reason beneath it, and its cells say so to a
-  screen reader. From and To suggest the node names already typed. Enter moves through a row's cells,
-  then to the next row shown, ending in the Add a Flow line.
-- **Pasting** several lines (or a tab-separated row) into any cell turns each line into a row, read as
-  the Text tab reads them: a blank row is replaced, otherwise the rows go in after it.
-- Under the rows, **balance notes** list each middle node whose in and out differ
-  (`Needs receives 2,000 and sends 2,100`), since that is the commonest mistake in a hand-made Sankey.
-  While leftovers show, a node keeping some back is drawn, not a mistake, so only one sending on more than
-  it receives is listed.
-- **Text**: the flows as lines, edited in place; lines it cannot read are named (`Line 4 was not read.`), as is any line past 1,000 characters
-  and any flow past the 200-flow limit,
-  and nothing else is lost. Switching tabs carries the flows across.
-- **Import CSV** (both tabs) reads a `.csv`, `.tsv` or `.txt` file into the flows, replacing them, and
-  says how many it read and how many lines it could not.
-- A **preview** of the diagram sits beside the rows on a wide screen (above them on a narrow one), drawn
-  on white whatever the appearance, and redrawn from the draft as you type, so the effect of an edit is
-  seen before it is stored. It answers hover like the canvas.
-- **Show Me** and **Help** (the labelled link, to the Sankey Diagram article) head the dialog, left of its
-  close cross ([Show Me](#show-me)).
-- Every change is stored as one undo step (a cell on blur, a structural change at once), as the chart data
-  dialog does; a store that would change nothing (tabbing through cells) is skipped. A row left wholly
-  blank is not stored. **Done** closes it.
-
-## Show Me
-
-The Flows dialog is a [Show Me](../007-editor/show-me.md) surface: its **Show Me** button runs a guided tour of
-writing flows over the dialog, never offered on its own. Each step rings a real control, which stays usable:
-**Your Nodes** (the node strip) and **Flows, Step by Step** (the steps, the Table brought forward), both left out
-while there are no flows, **Add a Flow** (the Add a Flow area), **In and Out Differ** (the balance notes, only
-while they show), **Or Type Them** (the Text tab, brought forward and put back to the Table on leaving the step),
-**Import a File** (Import CSV) and **Live Preview** (the preview), then a closing card, **That Is the Flows
-Dialog**, linking the Sankey Diagram article. Each step is a line or two: what the control does, nothing more. The steps are fixed when it is pressed.
-While it runs, Escape is the tour's and never closes the dialog. Only an Editor opens the dialog, so only an Editor
-sees Show Me. Telemetry: `UI` · `Started` · `SankeyFlowsTour`, and `UI` · `Ended` · `SankeyFlowsTourCompleted` or
-`SankeyFlowsTourSkipped`.
-
-## Element tour
-
-While an Editor has a Sankey selected, the footer's **Start Sankey Tour** button offers the
-[Sankey tour](../007-editor/element-tours.md#the-sankey-tour): it lifts the diagram's widest band and a leftover with
-their readouts, points at the menu's styling and at double-clicking, then opens the Flows dialog, runs its
-[Show Me](#show-me) steps there and closes it on Done. It stays on the button after it has been
-taken, so a press reruns it.
 
 ## Who may do what
 

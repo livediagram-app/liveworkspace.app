@@ -1,17 +1,8 @@
 import { useModeDefaultTool } from '@liveworkspace/workbench/hooks/editor/useModeDefaultTool';
-import { usePeerEditReveals } from '@liveworkspace/workbench/hooks/collab/usePeerEditReveals';
-import { elementBounds } from '@livesites/design';
-import { isPeerDragging } from '@/hooks/collab/peer-drag-previews';
 import { leaveArchivedElsewhere } from '@liveworkspace/workbench/lib/archived';
 import { useCallback, useEffect, useMemo, useRef } from 'react';
-import type { Element } from '@livesites/design';
 import { useCommentMentions } from '@/hooks/collab/useCommentMentions';
-import { useEditorMode } from '@/hooks/editor/useEditorMode';
 import { useAddCustomColour } from '@/hooks/editor/useAddCustomColour';
-import { useLivePosterWrite } from '@liveworkspace/workbench/components/live-embed/useLivePosterWrite';
-import { useTagColourSetter } from '@/hooks/editor/useTagColourSetter';
-import { useReleaseSelectionLock } from '@/hooks/collab/useReleaseSelectionLock';
-import { useComponentLibrary } from '../useComponentLibrary';
 import { useEditorBroadcast } from '@/hooks/collab/useEditorBroadcast';
 import { useCommentReactionScope } from '@/hooks/collab/useCommentReactionScope';
 import { participantKey } from '@/lib/identity';
@@ -23,7 +14,6 @@ import { useRoomResync } from '../useRoomResync';
 import { usePresenceBroadcast } from '../usePresenceBroadcast';
 import { useAssignRef } from '@liveworkspace/workbench/hooks/ui/useLatest';
 import { useChangesetFeed } from '../useChangesetFeed';
-import { useDragPreviewBroadcast } from '@/hooks/collab/useDragPreviewBroadcast';
 import type { EditorSiteSlice } from './useEditorSite';
 import type { EditorSelection } from './useEditorSelection';
 import type { EditorTools } from './useEditorTools';
@@ -48,17 +38,8 @@ const TAB_DRAFT_DOORS: TabDraftDoors<Tab> = {
   onDraft: (listener) => onTabDraft(listener),
 };
 
-// No elements, one stable list (an empty site before its first tab).
-const NO_ELEMENTS: Element[] = [];
-
-// Said when a main could not be stored (docs/specs/009-elements/components.md "Sharing, collaboration and storage").
-const COMPONENT_SAVE_WAITING =
-  'Your component change is not saved yet. Check your connection: it is tried again every few seconds.';
-const COMPONENT_SAVE_REFUSED = 'Your component change could not be saved.';
-
-// The room: in-place resync, the agent changeset feed, the selection-lock release and the component
-// library, the WebSocket room and presence broadcast, the lazy per-tab load, teams and comment mentions, the active
-// tab, comment reactions, the editor mode, the outbound cursor / laser / drag broadcasts, and the
+// The room: in-place resync, the agent changeset feed, the WebSocket room and presence broadcast, the lazy per-tab load, teams and comment mentions, the active
+// tab, comment reactions, the outbound cursor and view broadcasts, and the
 // stranded-active-tab repair.
 //
 // One slice of useEditorState (../useEditorState.ts), which calls the slices in order and passes each the ones
@@ -76,23 +57,14 @@ export function useEditorCollaboration({
   sessionSlice: EditorSession;
   persistenceSlice: EditorPersistence;
 }) {
-  const {
-    embedMode,
-    workbenchMode,
-    workbench,
-    accountUserId,
-    tabs,
-    applyRemoteOp,
-    tickTabs,
-    commitTabs,
-  } = siteSlice;
+  const { embedMode, workbenchMode, workbench, accountUserId, tabs, applyRemoteOp, tickTabs } =
+    siteSlice;
   const {
     sessionTabScope,
     activeId,
     setActiveId,
     selectionStore,
     setSelectedId,
-    setEditingId,
     setMultiSelectedIds,
   } = selectionSlice;
   const { canvasTool, setCanvasTool } = toolsSlice;
@@ -114,9 +86,7 @@ export function useEditorCollaboration({
     lastSeenRef,
     markSeen,
     setRemoteTabFocus,
-    setRemoteSelections,
     setRemoteCursors,
-    setRemoteLaserTrails,
     setRemoteViewports,
     setFollowerIds,
     followingRef,
@@ -162,15 +132,8 @@ export function useEditorCollaboration({
   });
   // The toast's Show, set with the viewport (useEditorViewport): declared here, before the feed that calls it.
   const revealChangesetRef = useRef<((tabId: string, ids: readonly string[]) => void) | null>(null);
-  // A live element's bounds on a tab, as it is now: the ghost of an element a peer's edit or an agent's changeset
-  // removes (liveworkspace/docs/specs/011-workbench/peer-activity.md).
-  const readRevealBox = (tabId: string, id: string) => {
-    const tab = tabsRef.current.find((t) => t.id === tabId);
-    const el = tab?.elements.find((e) => e.id === id);
-    return tab && el ? elementBounds(el, tab.elements) : null;
-  };
   // Agent changesets relayed through the room (docs/specs/024-agents/agent-changesets.md "In the
-  // editor"): applied, revealed as a person's edit is, toasted. See useChangesetFeed.
+  // editor"): applied and toasted. See useChangesetFeed.
   const changesetFeed = useChangesetFeed({
     siteId,
     selfId: selfParticipant.id,
@@ -185,31 +148,22 @@ export function useEditorCollaboration({
     refetchTabs: resyncFromServer,
     // Declared with the viewport, further down.
     revealInView: (tabId, ids) => revealChangesetRef.current?.(tabId, ids),
-    readBox: readRevealBox,
     activeTabId: activeId,
     toast,
     canUndo: canEdit,
   });
   // Realtime room: WebSocket per shared site (presence + ops). See
   // useRoomConnection.
-  // Free an element somebody else is holding (docs/specs/007-editor/live-app.md lock).
-  const releaseSelectionLock = useReleaseSelectionLock({
-    send: (msg) => roomRef.current?.send(msg),
-  });
-
   // Somebody has freed an element we were holding (docs/specs/007-editor/live-app.md lock). Only our
   // socket is sent this, so there is no target id to check.
   //
   // Clearing `selectedId` is the whole of it: usePresenceBroadcast already
   // fires a `select` op on every change, so peers' locks fall away through the
   // path that was there before this feature, and the room announces nothing to
-  // anyone else. Editing is dropped too: the lock exists precisely so two
-  // people don't type into one element, and leaving an open editor behind
-  // would hand back the thing the release was meant to take away.
+  // anyone else.
   const receiveSelectionReleased = useCallback(
     ({ elementId }: { elementId: string; by: string }) => {
       setSelectedId((current) => (current === elementId ? null : current));
-      setEditingId((current) => (current === elementId ? null : current));
       setMultiSelectedIds((prev) => {
         if (!prev.has(elementId)) return prev;
         const next = new Set(prev);
@@ -220,27 +174,9 @@ export function useEditorCollaboration({
       // explanation reads as a bug.
       toast.info('Somebody freed an element you were holding');
     },
-    [setSelectedId, setEditingId, setMultiSelectedIds, toast],
+    [setSelectedId, setMultiSelectedIds, toast],
   );
 
-  // The site's component library (docs/specs/009-elements/components.md "The library"), kept live by the room.
-  const componentLibrary = useComponentLibrary({
-    hydrated,
-    siteId,
-    ownerId: selfParticipant.id,
-    shareCode: sessionShareCode,
-    elements: (tabs.find((t) => t.id === activeId) ?? tabs[0])?.elements ?? NO_ELEMENTS,
-    onSaveError: (willRetry) =>
-      toast.error(willRetry ? COMPONENT_SAVE_WAITING : COMPONENT_SAVE_REFUSED),
-  });
-
-  // A person's edit, revealed where it lands (liveworkspace/docs/specs/011-workbench/peer-activity.md), in the store
-  // the changeset outlines use.
-  const peerEdits = usePeerEditReveals({
-    store: changesetFeed.reveals,
-    readBox: readRevealBox,
-    isDragging: isPeerDragging,
-  });
   useRoomConnection({
     preRoomOutbox: realtime.preRoomOutbox,
     onAdderKey: participant.setAdderKey,
@@ -278,10 +214,8 @@ export function useEditorCollaboration({
     markTabLoaded,
     setLivePresence,
     setLiveAgents,
-    setRemoteSelections,
     setRemoteCursors,
     setRemoteTabFocus,
-    setRemoteLaserTrails,
     setRemoteViewports,
     setSiteName,
     setSelfParticipant,
@@ -291,15 +225,12 @@ export function useEditorCollaboration({
     receiveSiteTrashed: () => siteTrashed.setSiteTrashed(true),
     resyncFromServer,
     receiveChangeset: changesetFeed.receiveChangeset,
-    receivePeerEdit: peerEdits.receivePeerEdit,
-    receivePeers: peerEdits.setPeers,
     // A peer's landed save moves this Editor's delta base copy, when its baseline proves to hold what was stored
     // (docs/specs/006-site/delta-saves.md "A peer's save moves the base copy"). Nobody else saves deltas.
     receiveTabSaved: (tab, rev, digest) => {
       if (!siteId || !canEdit || participant.participating) return;
       void apiAdoptPeerSave(siteId, tab, rev, digest);
     },
-    receiveComponent: componentLibrary.receiveComponent,
     onRoomJoined: () => {
       void changesetFeed.checkSinceLoad();
     },
@@ -386,49 +317,20 @@ export function useEditorCollaboration({
     selfName: selfParticipant.name,
     canReact: participant.can.takePart,
   });
-  // The tab's editor mode (docs/specs/007-editor/pages-mode.md "One mode"): Pages, the one mode.
-  const editorMode = useEditorMode(canEdit);
   // A colour picked with + joins the tab's custom colours, which every picker offers.
   const addCustomColour = useAddCustomColour({ activeId: activeTab.id, canEdit, tickTabs });
-  // A live embed's redrawn snapshot, outside undo history (live-embeds.md "Kept fresh").
-  const refreshLivePoster = useLivePosterWrite(canEdit && !participant.participating, tickTabs);
-  // A card tag's colour for the tab (docs/specs/009-elements/tag-colours.md).
-  const setTagColour = useTagColourSetter({ activeTab, canEdit, commitTabs });
   // The tool the editor starts with: Select, or Hand on a phone.
   useModeDefaultTool(canvasTool, setCanvasTool, embedMode);
 
-  // Outbound realtime broadcasters (cursor + laser) and the local
-  // laser-trail buffer live in useEditorBroadcast. Same throttle,
-  // same gates, same trail-clears-on-tool-change behaviour as
-  // before, just out of the page file.
-  const { broadcastCursor, broadcastLaser, broadcastViewport, localLaserTrail } =
-    useEditorBroadcast({
-      roomRef,
-      hydrated,
-      siteId,
-      siteShareable,
-      siteTeamId,
-      activeId,
-      canvasTool,
-    });
-  // Our drags, live for collaborators (docs/specs/008-canvas/drag-preview.md), whenever the room is open.
-  useDragPreviewBroadcast({
+  // Our cursor and our view, sent to the room (useEditorBroadcast).
+  const { broadcastCursor, broadcastViewport } = useEditorBroadcast({
     roomRef,
-    live: hydrated && !!siteId && (siteShareable || !!siteTeamId),
+    hydrated,
+    siteId,
+    siteShareable,
+    siteTeamId,
     activeId,
   });
-  // Viewport state (pan offset, zoom, the canvas wrapper ref the
-  // measurements read through, and a parallel zoomRef the drag hook
-  // reads each pointer-move) lives in useEditorViewport. The hook
-  // is invoked further down, once `activeTab` is in scope; it
-  // also owns `getViewportCenter` and `fitToScreen`.
-
-  // Same trick for selfParticipant: the WS effect intentionally
-  // omits selfParticipant from its dep list (re-opening the socket
-  // on every name/colour change would be wasteful), so the
-  // presence callback would otherwise close over a stale value
-  // when reconciling unique colours.
-
   // Reconcile a stranded activeId: undoing a tab add/duplicate (or a
   // remote peer deleting the tab under us) removes the tab the id
   // points at. The render fallback above masks it visually, but every
@@ -444,21 +346,14 @@ export function useEditorCollaboration({
   return {
     revealChangesetRef,
     changesetFeed,
-    releaseSelectionLock,
-    componentLibrary,
     loadAllTabs,
     teams,
     commentMentions,
     activeTab,
     commentReactions,
-    editorMode,
     addCustomColour,
-    refreshLivePoster,
-    setTagColour,
     broadcastCursor,
-    broadcastLaser,
     broadcastViewport,
-    localLaserTrail,
   };
 }
 

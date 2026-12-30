@@ -275,7 +275,9 @@ Help alone held three.) An app's Detail tabs, in order: **Editing**, **Palette**
 **Settings**, its people tab (**Facilitation**, or **Discussion & Teams**: the config's `teamwork`), **Explorer**,
 **Community**, **Connections**, **Pages**, **Help**, **Tours & Prompts**, **Exceptions**, **Timings** (the editor's)
 and **Web Vitals** (each site's page loads). A tab an app has nothing for is left out rather than shown empty: Modes
-for liveplanner, which has no canvas modes, and Explorer for every app but liveplanner, whose Explorer charts sit on
+for liveplanner, which has no canvas modes, Palette and Modes for livesites, whose sites have no element palette (its
+config's `palette.tabs` is empty, and `canvasStyles: false` leaves the Canvas Styles ranking out of Look & Feel),
+and Explorer for every app but liveplanner, whose Explorer charts sit on
 its Dashboard. Every app has Community, the same view over its own categories. The keys, their order and which an
 app shows are `DETAIL_KEYS` and `detailTabs` (`_shared/view-keys.ts`, `_shared/detail-tabs.tsx`). From a tablet up the
 Detail bar **wraps** onto further rows, so no tab hides behind a chevron; on a phone it is one row that scrolls

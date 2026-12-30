@@ -1,3 +1,5 @@
+> **Not in livesites's editor.** A site holds no canvas elements, so the editor neither draws nor edits this. It stays as the rule the stored element, the api, the agents' element tools and the exports keep. See [Not in livesites](../002-project-scope/not-in-livesites.md).
+
 # Element shadows
 
 A **Shadow** category in the element style menu: a soft drop shadow behind a
@@ -32,23 +34,6 @@ possible follow-up. Absent field = no shadow (the default; the subtle
 cosmetic chrome, not part of the model, and an explicit `shadow` replaces
 them visually).
 
-## Presets + sliders
-
-The **Shadow** accordion sits after **Border** in the element context menu's
-style group (and in the multi-select Appearance flyout, applying selection-wide
-like Border does). Contents:
-
-- **Preset tiles**: `None`, `Soft`, `Drop`, `Lifted`, `Hard`
-  (`SHADOW_PRESETS` in `@livesites/design`): hover-to-preview /
-  click-to-commit like the border grids. `None` clears the field. `Hard` is
-  the zero-blur offset "poster" shadow; the other three are elevation steps.
-- **Sliders**: Offset X (±24), Offset Y (±24), Blur (0..48), Opacity
-  (0..100%). They follow the opacity-slider policy (debounced non-history
-  ticks, one undo step per gesture). Dragging any slider when
-  no shadow is set seeds the rest from `DEFAULT_SHADOW` (the Drop preset's
-  values, which the sliders also display at rest) so the first drag produces
-  a visible shadow, not a degenerate all-zero one.
-
 ## Rendering
 
 Canvas (`describeVariant`): CSS-native shapes with an opaque fill, stickies,
@@ -66,13 +51,3 @@ share a def), referenced from the element's `<g filter="url(#…)">`.
 `feDropShadow.stdDeviation` is `blur / 2` (the CSS blur radius ≈ 2σ
 equivalence), so exports match the canvas. Snapshots ([Design SVG snapshots](../006-site/site-snapshots.md)), embeds
 ([Read-only embeds (`/embed`)](../013-workspace/embeds.md)), and MCP renders inherit parity for free.
-
-## Interactions with existing style machinery
-
-- **Format painter** copies `shadow` with the other boxed style fields.
-- **Reset style** ([Style presets](../010-palette/style-presets.md)'s shape reset) clears it; **Reset to Theme**
-  (colours only) leaves it alone: a shadow is geometry, not a colour.
-- Themes never write shadows; presets are theme-independent.
-- Telemetry ([Telemetry + public transparency dashboard](../017-telemetry/telemetry.md)): preset commits fire `track('Element', 'Changed',
-'Shadow')` via the shared preview/commit path; slider drags stay untracked
-  like the opacity slider.

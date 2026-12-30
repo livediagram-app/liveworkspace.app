@@ -95,7 +95,6 @@ describe('reading', () => {
     expect(store.peekConnected(DOCS)).toBe('loading');
     await waitFor(() => expect(store.peekConnected(DOCS)).toMatchObject({ version: 'v1' }));
     expect(read).toHaveBeenCalledTimes(1);
-    expect([...store.readVersions()]).toEqual([['docs:kb1', 'v1']]);
   });
 
   it('says a refusal in the api’s own words, and any other failure in ours', async () => {
@@ -110,7 +109,6 @@ describe('reading', () => {
     await waitFor(() =>
       expect(store.peekConnected(DOCS)).toEqual({ error: "Couldn't read it. Try again." }),
     );
-    expect(store.readVersions().size).toBe(0);
   });
 
   it('keeps what it drew while a refresh reads again, and drops a read a newer one outran', async () => {

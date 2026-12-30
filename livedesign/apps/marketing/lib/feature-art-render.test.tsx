@@ -7,10 +7,13 @@ import { LANDING_SECTIONS } from './landing-content';
 // The feature-art classes whose CSS sets a transform: in a rule (a reduced-motion reset, say) or
 // through the keyframes they run. That CSS transform overrides an SVG transform attribute on the
 // same element, so a mirrored or placed mark carrying one would jump (or, settled, lose it).
-const CSS_DIR = fileURLToPath(new URL('../app/feature-art/', import.meta.url));
-const CSS = readdirSync(CSS_DIR)
-  .map((f) => readFileSync(`${CSS_DIR}${f}`, 'utf8'))
-  .join('\n');
+const CSS_DIRS = [
+  '../app/feature-art/',
+  '../../../../packages/marketing-site/src/css/feature-art/',
+].map((dir) => fileURLToPath(new URL(dir, import.meta.url)));
+const CSS = CSS_DIRS.flatMap((dir) =>
+  readdirSync(dir).map((f) => readFileSync(`${dir}${f}`, 'utf8')),
+).join('\n');
 const MOVING_KEYFRAMES = new Set(
   [...CSS.matchAll(/@keyframes ([\w-]+)\s*\{((?:[^{}]*\{[^{}]*\})*)[^{}]*\}/g)]
     .filter(([, , body]) => /transform\s*:/.test(body!))

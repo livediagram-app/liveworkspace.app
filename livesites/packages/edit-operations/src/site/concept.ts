@@ -2,7 +2,7 @@
 // rows"): `content.concept`, `{ rows?: [{ label, note? }], label? }`, read strictly, then bounded by the graphic the
 // section draws. `rows` replaces the rows and `label` the centre (`""` clears it). On a component's use the rows are
 // the component's, as the editor writes them (setSectionConcept).
-import { CONCEPT_LABEL_MAX, CONCEPT_NOTE_MAX } from '@livesites/design';
+import { CONCEPT_LABEL_MAX, CONCEPT_NOTE_MAX, isRecord } from '@livesites/design';
 import {
   conceptGraphicOf,
   conceptOf,
@@ -16,9 +16,6 @@ import { SiteRefused } from './refused';
 
 /** The rows and centre an agent gave, each checked; absent keeps what the section has. */
 export type ConceptPatch = { rows?: SiteConcept['rows']; label?: string };
-
-const isRecord = (v: unknown): v is Record<string, unknown> =>
-  typeof v === 'object' && v !== null && !Array.isArray(v);
 
 const TAKES = 'content.concept is { rows: [{ label, note? }], label? }';
 

@@ -54,43 +54,6 @@ async function enableDebugLogs(context: BrowserContext): Promise<void> {
   );
 }
 
-// The Pages and element tours (docs/specs/007-editor/pages-tour.md) offer themselves 800 ms into a tab and their
-// overlays would take the presses of every spec there; they have their own unit tests. Marked seen for every page of
-// the context.
-async function markModeToursSeen(context: BrowserContext): Promise<void> {
-  await context.addInitScript(() => {
-    const key = 'livesites:user-preferences:v1';
-    try {
-      const prefs = JSON.parse(localStorage.getItem(key) ?? '{}') as Record<string, unknown>;
-      // The Pages tour offers each page kind once (lib/tour-tracks.ts): every kind answered.
-      if (!Array.isArray(prefs.pagesTourKinds) || !Array.isArray(prefs.elementTourKinds))
-        localStorage.setItem(
-          key,
-          JSON.stringify({
-            ...prefs,
-            pagesTourSeen: true,
-            pagesTourKinds: ['wireframe'],
-            // Element tours (docs/specs/007-editor/element-tours.md): the offer beside a Sankey's toolbar.
-            elementTourKinds: [
-              'sankey',
-              'layer-stack',
-              'pyramid',
-              'funnel',
-              'cycle',
-              'hub',
-              'onion',
-              'chevrons',
-              'chart',
-              'stack',
-            ],
-          }),
-        );
-    } catch {
-      // No storage: nothing to mark.
-    }
-  });
-}
-
 // Signed-in and workbench runs sign their pages in (signed-in/session.ts, the workbench pairing): no guest for them.
 const PAGES_SIGN_IN = process.env.E2E_SIGNED_IN === '1' || process.env.E2E_WORKBENCH === '1';
 
@@ -100,7 +63,6 @@ export const test = base.extend<{ pageErrors: string[]; freshVisitor: boolean }>
   freshVisitor: [false, { option: true }],
   context: async ({ context, freshVisitor }, use) => {
     await enableDebugLogs(context);
-    await markModeToursSeen(context);
     if (!freshVisitor && !PAGES_SIGN_IN) await holdMintedGuest(context);
     await use(context);
   },
@@ -139,10 +101,6 @@ export async function untilHydrated(locator: Locator): Promise<void> {
     )
     .toBe(true);
 }
-
-// Tours never start or offer themselves (docs/specs/007-editor/pages-tour.md "Where it appears": the footer's
-// Start Tour button is the one way in), so there is nothing to dismiss: kept so the specs that call it need not change.
-export async function dismissQuickTour(_page: Page): Promise<void> {}
 
 // Start a Site (docs/specs/004-interface-design/site-editor.md): what an Editor sees on a tab with no site yet, the
 // shared start panel (a region named by its title). Every new site but a Start Blank opens on it, and so does a seeded

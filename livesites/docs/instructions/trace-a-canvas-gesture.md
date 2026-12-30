@@ -53,5 +53,5 @@ browser. The budget it is held to is in [Canvas performance](../specs/008-canvas
 
 17. Measure the same gesture, with the same script, on the deployed build and on the local build,
     and give the numbers side by side.
-18. Record what was learned in [Canvas performance on large boards](../research/canvas-performance.md).
+18. Record what was learned in [Canvas performance](../specs/008-canvas/canvas-performance.md).
 19. Stop and delete your PM2 processes.

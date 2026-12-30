@@ -245,15 +245,6 @@ export function primeConnected(source: SectionSource, content: ConnectedContent)
   emit();
 }
 
-/** The versions the editor last read, by source key: what Changes to Publish compares with the live build. */
-export function readVersions(): Map<string, string> {
-  const out = new Map<string, string>();
-  for (const [key, e] of entries) {
-    if (typeof e.state === 'object' && 'version' in e.state) out.set(key, e.state.version);
-  }
-  return out;
-}
-
 function subscribe(l: () => void): () => void {
   listeners.add(l);
   return () => listeners.delete(l);

@@ -2,36 +2,28 @@
 
 Derived from [Components](../components.md). Defaults in [DEFAULTS.md](DEFAULTS.md) as `Dn`.
 
-| File                                                            | Role                                                                                    |
-| --------------------------------------------------------------- | --------------------------------------------------------------------------------------- |
-| `packages/design/src/components.ts`                             | Types, constants, `isInstance`, `mayGoInComponent`, names, refs                         |
-| `packages/design/src/component-resolve.ts`                      | `resolveInstance`, `expandInstances`, override targets                                  |
-| `packages/design/src/component-make.ts`                         | `makeComponent`, `detachInstance`                                                       |
-| `packages/design/src/component-session.ts`                      | The edit session: start, stamp, derive, finish                                          |
-| `packages/design/src/component-patch.ts`                        | `ComponentPatch`, `applyComponentPatch`, `diffComponent`                                |
-| `packages/design/src/component-validate.ts`                     | `isValidCanvasComponent`, `isValidComponentPatch`, instance and member field checks     |
-| `packages/api-schema/src/room-messages.ts`                      | `component` joins `SYSTEM_OP_KINDS`; `ComponentRoomOp`                                  |
-| `apps/api/src/site-room/site-schema.ts`                         | Step adding `components` and `component_refs`                                           |
-| `apps/api/src/db/components.ts`                                 | Reads, writes, refs statements                                                          |
-| `apps/api/src/routes/component-routes.ts`                       | `GET` / `PUT` / `PATCH /api/sites/:id/components[/:componentId]`                        |
-| `apps/api/src/room-scope.ts`                                    | A `component` op reaches a scoped session only when `tabIds` holds its tab              |
-| `apps/api/src/site-room/tab-shares.ts`                          | The `components` extra on a shared tab's body                                           |
-| `apps/api/src/site-room/component-share.ts`                     | What a shared body carries (8 MB budget) and what a site taking it in keeps             |
-| `apps/api/src/component-redact.ts`                              | A main as a reader may see it (Community, comment author ids)                           |
-| `apps/api/src/site-room/site-content.ts`                        | A copy carries the library (`SiteCopy.components`)                                      |
-| `packages/design/src/site-envelope.ts`                          | The Drive file carries the library (`design.components`)                                |
-| `packages/design/src/participant-content.ts`                    | A Participant never adds, changes or takes on an instance or component field            |
-| `apps/api/src/thumbnail.ts`                                     | Expands instances with the stored library before drawing                                |
-| `apps/live/lib/component-registry.ts`                           | The editor's library for the export renderers (`currentComponent`)                      |
-| `apps/live/app/site/[id]/useComponentLibrary.ts`                | Load, apply ops, save (PUT / PATCH), offline, refetch on an unknown id                  |
-| `apps/live/app/site/[id]/useComponentActions.ts`                | Make, place, detach, override, rename, remove, edit session                             |
-| `apps/live/components/canvas/component/InstanceFace.tsx`        | Draws an instance on the canvas (the export renderer, inline SVG)                       |
-| `apps/live/app/site/[id]/useComponentSession.ts`                | Derives the main live, on the screen that opened the session only (`owned`)             |
-| `apps/live/components/canvas/component/ComponentSessionBar.tsx` | "Editing <name>" with Done                                                              |
-| `apps/live/components/palette/ComponentMenuSection.tsx`         | The instance menu's Component section and Overrides                                     |
-| `apps/live/components/palette/component-tiles.tsx`              | In This Site: a band (Components tab) or the flyout's first group (FLYOUT_KIT's `lead`) |
-| `apps/live/lib/export-tab.ts`, `export-tab-canvas.ts`           | `renderTabToSvg` / `renderTabToCanvas` expand instances first                           |
-| `packages/site-views`, `packages/agent-verbs`, `apps/mcp`       | The agents' read and write paths                                                        |
+| File                                                      | Role                                                                                |
+| --------------------------------------------------------- | ----------------------------------------------------------------------------------- |
+| `packages/design/src/components.ts`                       | Types, constants, `isInstance`, `mayGoInComponent`, names, refs                     |
+| `packages/design/src/component-resolve.ts`                | `resolveInstance`, `expandInstances`, override targets                              |
+| `packages/design/src/component-make.ts`                   | `makeComponent`, `detachInstance`                                                   |
+| `packages/design/src/component-session.ts`                | The edit session: start, stamp, derive, finish                                      |
+| `packages/design/src/component-patch.ts`                  | `ComponentPatch`, `applyComponentPatch`, `diffComponent`                            |
+| `packages/design/src/component-validate.ts`               | `isValidCanvasComponent`, `isValidComponentPatch`, instance and member field checks |
+| `packages/api-schema/src/room-messages.ts`                | `component` joins `SYSTEM_OP_KINDS`; `ComponentRoomOp`                              |
+| `apps/api/src/site-room/site-schema.ts`                   | Step adding `components` and `component_refs`                                       |
+| `apps/api/src/db/components.ts`                           | Reads, writes, refs statements                                                      |
+| `apps/api/src/routes/component-routes.ts`                 | `GET` / `PUT` / `PATCH /api/sites/:id/components[/:componentId]`                    |
+| `apps/api/src/room-scope.ts`                              | A `component` op reaches a scoped session only when `tabIds` holds its tab          |
+| `apps/api/src/site-room/tab-shares.ts`                    | The `components` extra on a shared tab's body                                       |
+| `apps/api/src/site-room/component-share.ts`               | What a shared body carries (8 MB budget) and what a site taking it in keeps         |
+| `apps/api/src/component-redact.ts`                        | A main as a reader may see it (Community, comment author ids)                       |
+| `apps/api/src/site-room/site-content.ts`                  | A copy carries the library (`SiteCopy.components`)                                  |
+| `packages/design/src/site-envelope.ts`                    | The Drive file carries the library (`design.components`)                            |
+| `packages/design/src/participant-content.ts`              | A Participant never adds, changes or takes on an instance or component field        |
+| `apps/api/src/thumbnail.ts`                               | Expands instances with the stored library before drawing                            |
+| `apps/live/lib/export-tab.ts`, `export-tab-canvas.ts`     | `renderTabToSvg` / `renderTabToCanvas` expand instances first                       |
+| `packages/site-views`, `packages/agent-verbs`, `apps/mcp` | The agents' read and write paths                                                    |
 
 ## Domain and naming
 
@@ -76,17 +68,6 @@ members draw); an instance whose main resolves stays (as the anchor arrows pin t
 and is followed by `resolveInstance(instance, main, { rotate: true })`; an instance without a main becomes the
 missing frame, a `rectangle` with a dashed stroke and the label "Missing component" (D194). Returns `tab` itself
 when it holds no instance. Linear: one pass, one map lookup per instance.
-
-### Screen links
-
-`component-links.ts`: `withInstanceScreenLinks(elements, lookup)` walks the tab once; after each instance (not in an
-edit session, its main resolved, the main holding an element with a screen link) it inserts that main's linked
-elements as `resolveInstance(instance, main, { rotate: true })` places them (ids `<instance>/<element>`, the instance's
-layer). It returns `elements` itself when no instance plays a link. A main's linked elements are memoised per main
-object (a `WeakMap`). `instanceScreenLinks(el, lookup)` lists the links an instance plays, in the main's order.
-Readers: `prototypeHotspots(tab, page, pages, lookup)` (the player passes the canvas's `ComponentFaceContext` lookup),
-`FlowViewLayer` (before `flowLinks`), and `useScreenLinkMarker` (an instance with no screen link of its own shows
-`playedLinksLine`: the first link's line and how many more distinct lines there are).
 
 ### Make
 
@@ -275,14 +256,6 @@ CREATE INDEX IF NOT EXISTS component_refs_component ON component_refs (component
 - A missing main: the canvas shows "Missing component" (or "Loading component…" while the library loads); exports
   draw the missing frame; Detach and Edit Component are disabled.
 - An archived main: draws; absent from the band; Make Component's name count skips nothing (D195).
-- A session seen on a screen that did not open it (a peer, the person's other device, a reload): the start and Done
-  arrive one element op at a time, so that screen never derives live (`owned` holds only the sessions this screen's
-  `startEdit` opened); `finishEdit` derives once from the members as they stand when this person presses Done there.
-- A library op older than one already seen for that main (ops can pass each other): dropped (`noteStored`).
-- Two sessions on one tab: each instance's own; `stampSessionMembers` stamps only while the committer has exactly one
-  open on the tab (D196). One person never holds two: `startEdit` first finishes this person's open session on the tab (its main
-  derived, its members folded away) in the same commit as the new start, and a new session of the same main starts
-  from that derived main.
 - Deleting a session's instance with its page: its members go too (`endBrokenSessions`). Undone away (another person's
   undo of its adding): its members stay as plain elements.
 - A patch to a main that is gone: 404; the editor drops its pending patch and refetches.
@@ -300,64 +273,29 @@ CREATE INDEX IF NOT EXISTS component_refs_component ON component_refs (component
 
 - Resolve and expand are linear (I2). Measured: a 30-screen design, one instance of a 12-element main per screen
   (`components.perf.test.ts`): see the PR's Performance section; the budget is 5 ms for expanding all 30.
-- The canvas face memoises its markup on `(instance, main)` identity, so a main change redraws only its instances and
-  a drag of one instance re-lays only its box.
 - A main change is one `PATCH` (debounced 400 ms per main, D197) and one system op, never a write per instance.
-
-## Presentation and UX
-
-- Session bar: centred at `top-32` (128px, under the 56px header and the category bar's foot at 114 to 120px),
-  sized to its content (`w-max`, at most the viewport less 32px); copy "Editing <name>", then " · changes reach every
-  instance" from `sm`, and **Done**.
-- Component section (instance menu, Tools): name field (Rename Component), **Edit Component**, **Detach Instance**,
-  **Reset Overrides**, **Remove from Library**; an **Overrides** accordion, closed until opened.
-- In This Site: tiles showing the main's picture (48px tall) with its name under it, tooltip "Place <name>"; two
-  columns as a band, three as the flyout's first group under an `h4` like the flyout's own group headings.
-- Disabled Make Component tooltip: "Images, videos, embeds, link cards and tab windows can't go in a component yet."
-
-## Accessibility
-
-- The session bar is a `role="status"` region; Done is a button reachable by Tab; Escape with nothing selected is
-  Done.
-- Override fields are labelled by the main element's name ("Text: Home", "Fill: Nav background").
-- Every control has a tooltip and a pointer cursor; tiles are buttons named by the main, tooltip "Place <name>";
-  the band is a `section` labelled "In This Site".
-
-## Web Experience
-
-- The instance face and the menu section load with the editor chunk already holding the export renderer; no new
-  request before first paint. The library read runs beside the site read, never after it.
-
-## Observability
-
-- `console.warn('[components] patch failed', status)` and `[components] library load failed` on failures; a refused
-  write reports `Http<status>.SaveComponent` through the api client's error reporter.
-- Telemetry as the spec lists.
 
 ## Testing
 
-| Rule                                                    | Test                                                          |
-| ------------------------------------------------------- | ------------------------------------------------------------- |
-| Resolve scales, re-ids, applies overrides               | `packages/design/src/component-resolve.test.ts`               |
-| Expand keeps anchors, drops sessions, draws missing     | `component-resolve.test.ts`                                   |
-| Make: frame, arrows, refusals, instance placement       | `component-make.test.ts`                                      |
-| Detach: fresh ids, overrides baked, arrows freed        | `component-make.test.ts`                                      |
-| Session start / stamp / derive / finish                 | `component-session.test.ts`                                   |
-| Only the opening screen derives live; Done derives once | `useComponentActions.test.tsx`, `InstanceFace.test.tsx`       |
-| Patch apply and diff                                    | `component-patch.test.ts`                                     |
-| Validation of mains, patches and instance fields        | `component-validate.test.ts`                                  |
-| Linear expand on 30 screens                             | `components.perf.test.ts`                                     |
-| Routes: roles, scope, caps, merge per element, op sent  | `apps/api/src/routes/component-routes.test.ts`                |
-| Refs kept on tab writes; copy carries the library       | `apps/api/src/db/components.test.ts`                          |
-| Shared tab carries mains, later wins                    | `site-room/component-share.test.ts`, `site-room-store`        |
-| Room sequences the op; scope filters it                 | `apps/api/src/site-room.test.ts`, `room-scope.test.ts`        |
-| Participant never touches a component                   | `packages/design/src/participant-content.leak.test.ts`        |
-| Thumbnail and tab render draw instances                 | `apps/api/src/thumbnail.test.ts`, `tab-render-route.test.ts`  |
-| Drive file carries the library                          | `site-envelope.test.ts`, `routes/internal-file.test.ts`       |
-| Exports expand instances                                | `apps/live/lib/export-tab.test.ts`                            |
-| Canvas face draws the main, missing and loading states  | `apps/live/components/canvas/component/InstanceFace.test.tsx` |
-| Menu section: overrides, detach, roles                  | `apps/live/components/palette/ComponentMenuSection.test.tsx`  |
-| Agents read and write instances                         | `packages/site-views`, `packages/agent-verbs` tests           |
+| Rule                                                   | Test                                                         |
+| ------------------------------------------------------ | ------------------------------------------------------------ |
+| Resolve scales, re-ids, applies overrides              | `packages/design/src/component-resolve.test.ts`              |
+| Expand keeps anchors, drops sessions, draws missing    | `component-resolve.test.ts`                                  |
+| Make: frame, arrows, refusals, instance placement      | `component-make.test.ts`                                     |
+| Detach: fresh ids, overrides baked, arrows freed       | `component-make.test.ts`                                     |
+| Session start / stamp / derive / finish                | `component-session.test.ts`                                  |
+| Patch apply and diff                                   | `component-patch.test.ts`                                    |
+| Validation of mains, patches and instance fields       | `component-validate.test.ts`                                 |
+| Linear expand on 30 screens                            | `components.perf.test.ts`                                    |
+| Routes: roles, scope, caps, merge per element, op sent | `apps/api/src/routes/component-routes.test.ts`               |
+| Refs kept on tab writes; copy carries the library      | `apps/api/src/db/components.test.ts`                         |
+| Shared tab carries mains, later wins                   | `site-room/component-share.test.ts`, `site-room-store`       |
+| Room sequences the op; scope filters it                | `apps/api/src/site-room.test.ts`, `room-scope.test.ts`       |
+| Participant never touches a component                  | `packages/design/src/participant-content.leak.test.ts`       |
+| Thumbnail and tab render draw instances                | `apps/api/src/thumbnail.test.ts`, `tab-render-route.test.ts` |
+| Drive file carries the library                         | `site-envelope.test.ts`, `routes/internal-file.test.ts`      |
+| Exports expand instances                               | `apps/live/lib/export-tab.test.ts`                           |
+| Agents read and write instances                        | `packages/site-views`, `packages/agent-verbs` tests          |
 
 ## Constants and configuration
 

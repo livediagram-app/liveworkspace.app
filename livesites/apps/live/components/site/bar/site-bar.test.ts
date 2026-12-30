@@ -10,9 +10,6 @@ import {
 } from '@livesites/templates/site';
 import {
   GLYPH_BUTTON_PX,
-  SITE_BAR_ORDER,
-  barKinds,
-  currentPageTitle,
   placementWords,
   siteBarFold,
   type SiteBarMeasure,
@@ -30,34 +27,13 @@ import { CONNECTED_GALLERY, SITE_GALLERIES, byApp, galleryOfKind } from './site-
 
 // Fifteen kinds, each named button 90 px with an 8 px gap from x = 10.
 const measure = (over: Partial<SiteBarMeasure> = {}): SiteBarMeasure => ({
-  ends: SITE_BAR_ORDER.map((_, i) => 10 + 90 * (i + 1) + 8 * i),
+  ends: Array.from({ length: 15 }, (_, i) => 10 + 90 * (i + 1) + 8 * i),
   start: 10,
   gap: 8,
   more: 140,
   trailing: 220,
   trailingGlyphSaving: 100,
   ...over,
-});
-
-describe('SITE_BAR_ORDER', () => {
-  it('holds every page kind once, most used first', () => {
-    expect(new Set(SITE_BAR_ORDER).size).toBe(SITE_BAR_ORDER.length);
-    expect([...SITE_BAR_ORDER].sort()).toEqual(LIBRARY_KINDS.map((k) => k.kind).sort());
-    expect(SITE_BAR_ORDER.slice(0, 7)).toEqual([
-      'hero',
-      'features',
-      'pricing',
-      'testimonials',
-      'cta',
-      'contact',
-      'faq',
-    ]);
-    expect(
-      barKinds()
-        .map((k) => k.short)
-        .slice(0, 5),
-    ).toEqual(['Hero', 'Features', 'Pricing', 'Quotes', 'Action']);
-  });
 });
 
 describe('siteBarFold', () => {
@@ -147,15 +123,6 @@ describe('placementWords', () => {
       'before Hero',
     );
     expect(placementWords(site, 'pricing', { ...none, pageId: about })).toBe('at the end of About');
-  });
-});
-
-describe('currentPageTitle', () => {
-  it("names the store's page, else the first", () => {
-    const { site, about } = siteWith();
-    expect(currentPageTitle(site, about)).toBe('About');
-    expect(currentPageTitle(site, 'gone')).toBe(site.pages[0]!.title);
-    expect(currentPageTitle({ pages: [] }, null)).toBe('Untitled Page');
   });
 });
 

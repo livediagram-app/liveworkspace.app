@@ -47,7 +47,6 @@ liveworkspace/apps/site/app/telemetry/livehuddle/event-explanations.ts
 liveworkspace/apps/site/app/telemetry/liveknowledge/event-explanations.ts
 liveworkspace/apps/site/app/telemetry/liveplanner/catalogue/content.ts
 liveworkspace/apps/site/app/telemetry/liveplanner/event-explanations.ts
-liveworkspace/apps/site/app/telemetry/livesites/catalogue/features.ts
 liveworkspace/apps/site/app/telemetry/livesites/event-explanations.ts
 packages/icons/src/sticker-catalog.ts
 packages/settings/src/catalogues/livediagram.ts

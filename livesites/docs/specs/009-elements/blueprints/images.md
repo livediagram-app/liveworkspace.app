@@ -6,41 +6,32 @@ engineering precision. Defaults applied where the spec is silent are ledgered in
 
 Scope, by file:
 
-| File                                                       | Role                                                                         |
-| ---------------------------------------------------------- | ---------------------------------------------------------------------------- |
-| `packages/design/src/element-types.ts`                     | `ImageElement`                                                               |
-| `packages/design/src/factories.ts`                         | `createImage`: the 200×150 placeholder, `aspectLocked: true`                 |
-| `packages/design/src/validate.ts`                          | Structural check of an image element in a tab body                           |
-| `packages/design/src/svg-render-describe.ts`               | `describeBoxedExport`: image `ExportShape` with `href` / fit / radius        |
-| `packages/design/src/svg-render-boxed.ts`                  | Image branch: `svgImageShape`, else the dashed placeholder rect              |
-| `../packages/element-model/src/svg-render-image-icon.ts`   | `svgImageShape`: clipped `<image>` over a white backing rect                 |
-| `../packages/api-schema/src/image-limits.ts`               | `MAX_IMAGE_BYTES`, `ACCEPTED_IMAGE_TYPES` and their derived copy             |
-| `../packages/api-schema/src/image-sniff.ts`                | `sniffImageType`: magic-number table                                         |
-| `packages/api-schema/src/embed-images.ts`                  | `embedTabImages`, `tabImageIds`: the tab's ids for the shared embedder       |
-| `../packages/api-schema/src/sha256.ts`                     | `sha256Hex`, shared by editor and worker                                     |
-| `packages/api-schema/src/index.ts`                         | `ImageSummary`                                                               |
-| `apps/api/src/site-room/site-schema.ts`                    | `image_owners`; the `outbox` keys that carry references to the media service |
-| `apps/api/src/routes/images.ts`                            | `handleImages`: the five `/api/images*` routes; `originalNameOf`             |
-| `apps/api/src/media.ts`                                    | The media service client, image owners, the reference push                   |
-| `apps/api/src/routes/images.ts` `imageUsage`               | The usage map, from the media service                                        |
-| `apps/api/src/db/image-grants.ts`                          | `siteServesImage`, `servableImageIds`: the share read's gate                 |
-| `apps/api/src/index.ts`                                    | Size gate, write limiter, `scheduled()`: `announceMediaRefs`                 |
-| `apps/api/src/thumbnail.ts`                                | `loadEmbeddedImages` for the preview and live image                          |
-| `apps/api/wrangler.toml`                                   | The daily `0 3 * * *` cron, `MEDIA_KEY` comment                              |
-| `apps/api/hosted-vars.json`                                | Hosted livesites.app's `MEDIA_URL`, per environment                          |
-| `apps/live/lib/api/images.ts`                              | `apiListImages`, `apiUploadImage`, `apiDeleteImage`, `apiImageUsage`, …      |
-| `apps/live/lib/upload-image.ts`                            | `uploadImageFile`, `addImageFileForSite`, `ImageUploadError`                 |
-| `apps/live/hooks/canvas/useEditorImages.ts`                | Picker state, attach, detach, place-from-gallery                             |
-| `apps/live/hooks/canvas/useClipboard.ts`                   | `pasteImageFile`: Cmd/Ctrl+V image paste                                     |
-| `apps/live/hooks/persistence/useImageBlobUrl.ts`           | Authenticated fetch to a revocable blob URL                                  |
-| `apps/live/components/canvas/ImageElementView.tsx`         | Canvas face: placeholder, loading, broken, bitmap                            |
-| `apps/live/components/canvas/ImageEmptyFace.tsx`           | Empty placeholder: empty state + Select Image button                         |
-| `apps/live/components/panels/ImagePicker.tsx`              | Upload / Gallery modal, lazy via `EditorElementDialogs.tsx`                  |
-| `apps/live/components/canvas/ImageDropZone.tsx`            | Drop, paste, file-input zone shared with the Explorer gallery                |
-| `apps/live/lib/export-tab-images.ts`                       | `loadTabImages`: client export prefetch                                      |
-| `apps/live/components/palette/tile-defs/element-tiles.tsx` | `tools:image` tile (`needsImage: true`, shortcut `9`)                        |
-| `apps/live/app/site/[id]/useElementCreation.ts`            | `addImage`: arms the draw gesture                                            |
-| `apps/live/hooks/canvas/useShapeDrawing.ts`                | Commit of the draw: telemetry, selects the placeholder (no picker)           |
+| File                                                     | Role                                                                         |
+| -------------------------------------------------------- | ---------------------------------------------------------------------------- |
+| `packages/design/src/element-types.ts`                   | `ImageElement`                                                               |
+| `packages/design/src/factories.ts`                       | `createImage`: the 200×150 placeholder, `aspectLocked: true`                 |
+| `packages/design/src/validate.ts`                        | Structural check of an image element in a tab body                           |
+| `packages/design/src/svg-render-describe.ts`             | `describeBoxedExport`: image `ExportShape` with `href` / fit / radius        |
+| `packages/design/src/svg-render-boxed.ts`                | Image branch: `svgImageShape`, else the dashed placeholder rect              |
+| `../packages/element-model/src/svg-render-image-icon.ts` | `svgImageShape`: clipped `<image>` over a white backing rect                 |
+| `../packages/api-schema/src/image-limits.ts`             | `MAX_IMAGE_BYTES`, `ACCEPTED_IMAGE_TYPES` and their derived copy             |
+| `../packages/api-schema/src/image-sniff.ts`              | `sniffImageType`: magic-number table                                         |
+| `packages/api-schema/src/embed-images.ts`                | `embedTabImages`, `tabImageIds`: the tab's ids for the shared embedder       |
+| `../packages/api-schema/src/sha256.ts`                   | `sha256Hex`, shared by editor and worker                                     |
+| `packages/api-schema/src/index.ts`                       | `ImageSummary`                                                               |
+| `apps/api/src/site-room/site-schema.ts`                  | `image_owners`; the `outbox` keys that carry references to the media service |
+| `apps/api/src/routes/images.ts`                          | `handleImages`: the five `/api/images*` routes; `originalNameOf`             |
+| `apps/api/src/media.ts`                                  | The media service client, image owners, the reference push                   |
+| `apps/api/src/db/image-grants.ts`                        | `siteServesImage`, `servableImageIds`: the share read's gate                 |
+| `apps/api/src/index.ts`                                  | Size gate, write limiter, `scheduled()`: `announceMediaRefs`                 |
+| `apps/api/src/thumbnail.ts`                              | `loadEmbeddedImages` for the preview and live image                          |
+| `apps/api/wrangler.toml`                                 | The daily `0 3 * * *` cron, `MEDIA_KEY` comment                              |
+| `apps/api/hosted-vars.json`                              | Hosted livesites.app's `MEDIA_URL`, per environment                          |
+| `apps/live/lib/api/images.ts`                            | `apiListImages`, `apiUploadImage`, `apiDeleteImage`, `apiImageUsage`, …      |
+| `apps/live/lib/upload-image.ts`                          | `uploadImageFile`, `addImageFileForSite`, `ImageUploadError`                 |
+| `apps/live/hooks/persistence/useImageBlobUrl.ts`         | Authenticated fetch to a revocable blob URL                                  |
+| `apps/live/components/canvas/ImageDropZone.tsx`          | Drop, paste, file-input zone shared with the Explorer gallery                |
+| `apps/live/lib/export-tab-images.ts`                     | `loadTabImages`: client export prefetch                                      |
 
 Out of this blueprint, cited where they touch images: the reference index
 ([Image reference index](image-reference-index.md)), Offline Mode data-URI embedding
@@ -85,23 +76,11 @@ States of one element: **placeholder** (`imageId === null`) → **attached** (`i
 `idle` (no id), `loading`, `ready`, `broken`. The blob URL is revoked on unmount and on an `imageId`
 change (D46).
 
-1. **Create.** `addImage` arms `beginDraw({ type: 'image' })` unless `editsBlocked` or
-   `imagesBlocked` (embed mode, D42). A tap drops `createImage` (200×150, D49); a drag sizes
-   it. `commitDraw` tracks `track('Element', 'Added', 'Image')` and calls
-   `openImagePickerFor(id)`. Shortcut `9` does the same while `onAddImage` is supplied.
 2. **Attach.** `applyImageToElement(id, image)` commits `imageId`, `naturalWidth`,
    `naturalHeight` and `alt: el.alt ?? image.originalName` (D41), then closes the picker.
 3. **Detach.** "Remove Image" calls `removeImageFromElement(id)`: `imageId: null`,
    `naturalWidth` / `naturalHeight` dropped, width and height kept. The gallery row is untouched.
-4. **Place from gallery or paste.** `addImageFromGallery` drops a new element at the viewport
-   centre, 240 px on its longer side (D40), pre-attached, selected, tracked `Added / Image`.
-   `pasteImageFile` uploads first (renaming a nameless or `image.png` paste to
-   `pasted-<ms>.<ext>`, D43), then places.
-5. **Resize.** Constrained when `aspectLocked === true` or Shift is held; the ratio held is the
-   box's ratio at drag start (`resolveBoxedResize` in `boxed-drag-resolve.ts`). `[QB2]`
-6. **Reset to natural size.** A context-menu action sets width and height to `naturalWidth` /
-   `naturalHeight` about the element's centre, disabled when either is absent. `[QB3]`
-7. **Activity.** Retired: the Set / Cleared image entries went with the Activity panel
+4. **Activity.** Retired: the Set / Cleared image entries went with the Activity panel
    (removed 2026-10-03). `[QB4]`
 
 ### Upload (`POST /api/images`)
@@ -131,10 +110,6 @@ originalName: originalNameOf(X-Image-Original-Name), sha256 })`. The service ans
    `upload_conflict`, 415 `unsupported_type` / `malformed_jpeg`, 400), except a 401 (this api's key
    refused) or a 5xx, which log `[images] media service answered` and answer 503
    `images_unavailable`.
-9. `rememberMediaImages(env, owner, [image.id])`: the image is recorded as the uploader's, under
-   the owner id this api uses (a guest's own id, never its hash).
-10. Unless deduped, `waitUntil(recordImageUploaded(env, owner))`
-    ([History](../../013-workspace/history.md)); 200 `{ image, deduped }`.
 
 Invariants:
 
@@ -205,12 +180,6 @@ Participant sends no beacon, so nothing else shares it.
   (liveworkspace/docs/specs/006-media/media.md "Usage"). No tab body read,
   each item once per image, as `{ id, name, app, trashed? }` ordered by name. With no references it answers
   `{ usage: {}, unchecked: [] }` without asking the index.
-- `GET /api/images/unused?d=<design>&ids=a,b`: signed-in owner only (`ctx.accountUserId`; a guest, an API token and a
-  design-scope workbench session get 400 or 403); the ids parsed by `@liveworkspace/media`'s `parseUnusedImageIds`
-  (1 to 50 gallery ids, else 400 `invalid_ids`), `d` an id (else 400 `invalid_site`); then one
-  `media.unused(mediaOwner(owner), d, ids)`, its `{ unused }` passed on, a service failure answered as its status.
-  The editor's `apiUnusedImages` answers `[]` for anything but 200, and `useUnusedImagePrompt`
-  (`@liveworkspace/workbench`) decides and offers ([Deleting an unused picture](../images.md#deleting-an-unused-picture)).
 
 ### Retention
 
@@ -244,10 +213,6 @@ own and sweeps nothing. A null or `data:` id references nothing.
 - `MEDIA_KEY` unset: every `/api/images*` route answers 503 `images_unavailable` (as when the
   service refuses the key or is down), the snapshot embed reads nothing, and no references are
   sent.
-- The editor withholds `onAddImage` when the deployment has no images, which hides every
-  `needsImage` tile (`tools:image`, avatar, hero) and the `9` shortcut. It learns this from
-  `GET /api/capabilities` through the proposed field `imagesEnabled` `[QB1]`; the endpoint
-  reports only `emailEnabled` and the CLI fields.
 
 ## Interfaces and contracts
 
@@ -389,26 +354,24 @@ account)` (`mergeMediaOwner`; idempotent, and a failure keeps the notice to ask 
 
 ## Errors and edge cases
 
-| #    | Case                                            | Handling                                                                                                      |
-| ---- | ----------------------------------------------- | ------------------------------------------------------------------------------------------------------------- |
-| E1   | SVG, HTML or other bytes declared as PNG        | Sniff mismatch, 415 `unsupported_type`                                                                        |
-| E2   | Truncated or malformed JPEG                     | The service answers 415 `malformed_jpeg`; nothing stored                                                      |
-| E3   | Lying `Content-Length`                          | Body re-checked after read, 413                                                                               |
-| E4   | Forged `X-Image-Sha256`                         | The service's early dedupe is per person; a stored body's hash is its own                                     |
-| E4a  | Workbench or token probing the gallery by hash  | Header ignored for them; the body is read and hashed, so a hash alone never names a gallery row               |
-| E5   | Same bytes uploaded concurrently                | The service answers the existing image, `deduped: true`                                                       |
-| E5a  | Racing uploads that together pass a cap         | The service refuses the later insert: 403 `gallery_full`, or 409 when room returned                           |
-| E6   | Service refuses the key or is down              | 401 or 5xx logged `[images] media service answered`; 503 `images_unavailable`                                 |
-| E7   | Image uploaded in another app, placed here      | First read asks the service whose it is and remembers it; served by the owner's sites and grants              |
-| E8   | Delete of a referenced image                    | 200; references render **broken**                                                                             |
-| E9   | Referenced id the service does not have         | Read 404 (remembered as `''`); canvas **broken**; export and snapshot keep the placeholder                    |
-| E10  | Snapshot images over the budget                 | Placeholder for each that does not fit                                                                        |
-| E11  | Offline `data:` id sent to the api              | Not servable, placeholder in snapshots; canvas and client export use it directly                              |
-| E12  | Reference edge cases                            | [Image reference index](image-reference-index.md#errors-and-edge-cases)                                       |
-| E13  | Share read of a site in the Trash               | `getSite` misses it; 404                                                                                      |
-| E15  | Picker opened by a view role                    | `openImagePickerFor` no-ops; placeholder shows "No image"                                                     |
-| E15a | Picker opened on a locked image or a locked tab | Opens; the pick commits through `commit(…, { picture: true })`, which holds to `pictureBlocked` (no tab lock) |
-| E16  | Image with zero natural height                  | `readImageDimensions` fails, "Could not read image dimensions."                                               |
+| #   | Case                                           | Handling                                                                                         |
+| --- | ---------------------------------------------- | ------------------------------------------------------------------------------------------------ |
+| E1  | SVG, HTML or other bytes declared as PNG       | Sniff mismatch, 415 `unsupported_type`                                                           |
+| E2  | Truncated or malformed JPEG                    | The service answers 415 `malformed_jpeg`; nothing stored                                         |
+| E3  | Lying `Content-Length`                         | Body re-checked after read, 413                                                                  |
+| E4  | Forged `X-Image-Sha256`                        | The service's early dedupe is per person; a stored body's hash is its own                        |
+| E4a | Workbench or token probing the gallery by hash | Header ignored for them; the body is read and hashed, so a hash alone never names a gallery row  |
+| E5  | Same bytes uploaded concurrently               | The service answers the existing image, `deduped: true`                                          |
+| E5a | Racing uploads that together pass a cap        | The service refuses the later insert: 403 `gallery_full`, or 409 when room returned              |
+| E6  | Service refuses the key or is down             | 401 or 5xx logged `[images] media service answered`; 503 `images_unavailable`                    |
+| E7  | Image uploaded in another app, placed here     | First read asks the service whose it is and remembers it; served by the owner's sites and grants |
+| E8  | Delete of a referenced image                   | 200; references render **broken**                                                                |
+| E9  | Referenced id the service does not have        | Read 404 (remembered as `''`); canvas **broken**; export and snapshot keep the placeholder       |
+| E10 | Snapshot images over the budget                | Placeholder for each that does not fit                                                           |
+| E11 | Offline `data:` id sent to the api             | Not servable, placeholder in snapshots; canvas and client export use it directly                 |
+| E12 | Reference edge cases                           | [Image reference index](image-reference-index.md#errors-and-edge-cases)                          |
+| E13 | Share read of a site in the Trash              | `getSite` misses it; 404                                                                         |
+| E16 | Image with zero natural height                 | `readImageDimensions` fails, "Could not read image dimensions."                                  |
 
 ## Security and trust
 
@@ -449,12 +412,6 @@ account)` (`mergeMediaOwner`; idempotent, and a failure keeps the notice to ask 
 
 ## Presentation and UX
 
-- **Placeholder** (`ImageEmptyFace`): the empty state on the canvas: dashed outline, badge with
-  the image glyph and two rings, "No image yet", "Upload one, or pick from your gallery.", a
-  "Select Image" button (opens the picker; stops pointer-down and double-click propagation),
-  scaled and trimmed by `imageEmptyLayout` to the part of the box `emptyFaceArea` leaves clear
-  (`imageFaceRect`, `@liveworkspace/element-model/image-frame`; the whole box without one); a lone badge is the button. View role: badge and
-  "No image yet", no button, no hover tint. `[QB10]`
 - **Loading**: pulsing slate box with the element's radius. **Broken**: rose box, broken glyph,
   "Image unavailable". **Ready**: bitmap on white in every theme (D47), the white inset
   `IMAGE_BACKING_INSET_PX` (2 px, or the power of two that is a whole device pixel at the zoom: `imageBackingInsetPx`,
@@ -532,7 +489,6 @@ O1 exists. O2 to O5 do not; Observability stays unchecked until GB5 lands.
 | Placeholder factory, aspect lock on                  | `createImage drops a 200x150 placeholder…`               | `packages/design/src/factories.test.ts`          |
 | No colour controls                                   | `supportsColours covers … freehand; not image`           | `../packages/element-model/src/geometry.test.ts` |
 | Offline data-URI rewrite                             | `offline-images` suites                                  | `apps/live/lib/offline/offline-images.test.ts`   |
-| Palette hides without the media service `[QB1]`      | none                                                     |                                                  |
 | Set / Cleared image log `[QB4]` (retired)            | n/a                                                      |                                                  |
 | Picker, placeholder states, paste, export in browser | none (GB8)                                               |                                                  |
 | Escaped `href`, validated `imageId` (GB1)            | none                                                     |                                                  |
@@ -552,6 +508,5 @@ O1 exists. O2 to O5 do not; Observability stays unchecked until GB5 lands.
 | `IMAGE_EMBED_BUDGET_BYTES` | `3 * 1024 * 1024`                                 | Spec; 1 to 8 MiB keeps snapshots streamable                                   |
 | Read `Cache-Control`       | `private, max-age=31536000, immutable`            | Spec; `private` is load-bearing                                               |
 | Sniff window               | first 16 bytes, minimum 12                        | Longest signature (WebP) needs 12                                             |
-| Gallery placement size     | `240` px on the longer side                       | D40; literal `max` in `addImageFromGallery`                                   |
 | `createImage` size         | 200 × 150                                         | D49                                                                           |
 | `WRITE_RATE_LIMITER`       | 300 per 60 s                                      | `wrangler.toml`, namespace `1001`                                             |

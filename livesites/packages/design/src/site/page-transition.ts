@@ -179,10 +179,6 @@ export function pageTransitionPlan(
   return { ...plan, out: scale(plan.out), in: scale(plan.in) };
 }
 
-/** A plan's whole length, ms: until the later of its two halves ends. */
-export const planLength = (plan: TransitionPlan): number =>
-  Math.max(plan.out.duration + plan.out.delay, plan.in.duration + plan.in.delay);
-
 const frameCss = (f: TransitionFrame): string =>
   [
     f.opacity !== undefined ? `opacity:${f.opacity}` : '',

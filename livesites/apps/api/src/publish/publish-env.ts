@@ -10,18 +10,6 @@ import {
 import { appBaseUrl } from '../email/client';
 import type { Env } from '../types';
 
-export type PublishEnv = Pick<
-  Env,
-  | 'SITES_BUCKET'
-  | 'SITES_KV'
-  | 'SITE_REGISTRY'
-  | 'SITES_DOMAIN'
-  | 'SITES_CNAME_TARGET'
-  | 'CUSTOM_DOMAINS'
-  | 'SAAS_ZONE_ID'
-  | 'CLOUDFLARE_SAAS_TOKEN'
->;
-
 const ON = /^(1|true|on|yes)$/i;
 
 /** The domain free addresses are under. */

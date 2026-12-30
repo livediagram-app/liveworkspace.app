@@ -2,7 +2,7 @@
 // site-wide header and footer, the Theme and the settings, recorded with each build and compared with the saved site.
 // Each differing part is one change, however many edits made it. Pure.
 
-import type { Site } from '@livesites/design/site';
+import { SITE_FOOTER, SITE_HEADER, type Site } from '@livesites/design/site';
 import { fnv1a } from './hash';
 import { rootOf } from './pictures';
 import type { Fingerprints } from './types';
@@ -16,9 +16,6 @@ export function stableJson(value: unknown): string {
     .sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0));
   return `{${entries.map(([k, v]) => `${JSON.stringify(k)}:${stableJson(v)}`).join(',')}}`;
 }
-
-const SITE_HEADER = '@header';
-const SITE_FOOTER = '@footer';
 
 function sectionsOf(site: Site, pageId: string): unknown[] {
   return site.sections

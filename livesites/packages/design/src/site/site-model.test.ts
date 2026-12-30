@@ -22,7 +22,6 @@ import {
   textStyleSpec,
   themeVariables,
   colourCss,
-  resolveColour,
   THEME_PRESETS,
   tidyRoute,
   defaultSiteTheme,
@@ -136,9 +135,8 @@ describe('routes', () => {
 
 describe('theme tokens', () => {
   const theme = defaultSiteTheme();
-  it('resolves a token to the palette and a raw colour to itself', () => {
-    expect(resolveColour(theme, { token: 'accent' })).toBe(theme.palette.accent);
-    expect(resolveColour(theme, { hex: '#123456' })).toBe('#123456');
+  it('writes a token as its variable and a raw colour as itself', () => {
+    expect(colourCss({ hex: '#123456' })).toBe('#123456');
     expect(colourCss({ token: 'accent-ink' })).toBe('var(--ls-accent-ink)');
   });
   it('sets every role and the shape and motion as variables', () => {

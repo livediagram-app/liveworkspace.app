@@ -3,7 +3,6 @@
 // Pages mode's Export dialog (docs/specs/007-editor/pages-mode.md "Export"): a page's PDF, PNG and SVG and the
 // tab's JSON, and there is no "Hidden layers" option, as the mode has no Layers (docs/specs/006-site/layers.md "Retired: the Layers panel").
 
-import { setCurrentPageKind } from '@/lib/current-page-kind';
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { createShape, layOutPages, newWireframePage, pagesOf, type Tab } from '@livesites/design';
@@ -77,20 +76,5 @@ describe('ExportTabDialog, Pages', () => {
     fireEvent.click(screen.getByRole('button', { name: /^SVG/ }));
     await preview();
     expect(screen.queryByText('Hidden layers')).toBeNull();
-  });
-});
-
-describe('ExportTabDialog, One page', () => {
-  // One page starts on the page in view, not the first (pages-mode.md "Export").
-  it('starts One page on the page in view', () => {
-    setCurrentPageKind('wireframe', 'about');
-    open();
-    fireEvent.click(screen.getByRole('button', { name: /^PNG/ }));
-    expect(screen.getByLabelText<HTMLSelectElement>('Page to export').value).toBe('1');
-    setCurrentPageKind(null);
-    cleanup();
-    open();
-    fireEvent.click(screen.getByRole('button', { name: /^PNG/ }));
-    expect(screen.getByLabelText<HTMLSelectElement>('Page to export').value).toBe('0');
   });
 });

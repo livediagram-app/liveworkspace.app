@@ -11,7 +11,7 @@ import {
 import { resolveRef, type Element, type Tab } from '@livesites/design';
 import type { ViewFit, ViewResult } from './budget';
 import { commentsView } from './comments';
-import { textField } from './fields';
+import { textField } from '@liveworkspace/document-views/fields';
 import { findView } from './find';
 import { graphView } from './graph';
 import { layoutView } from './layout';

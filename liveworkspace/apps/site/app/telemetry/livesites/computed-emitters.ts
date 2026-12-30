@@ -28,7 +28,6 @@ import {
 } from '@livesites/api-schema';
 import { countedVerbs } from '@livesites/agent-verbs';
 import { MCP_TOOL_VERBS } from '@livesites/agent-verbs/mcp';
-import { CANVAS_CONTROLS } from '../_shared/event-vocab';
 
 type ComputedValues = {
   values: readonly (string | null)[];
@@ -64,15 +63,6 @@ const CLI_VERBS = countedVerbs().map((v) => pascalToken(v.id));
 // Each tool the MCP server registers, from its verb (packages/agent-verbs mcp-tools.ts), as pascalToken(name).
 const MCP_TOOLS = MCP_TOOL_VERBS.map((v) => pascalToken(v.mcp.tool));
 
-// The Quick Style bar's buttons (apps/live/components/canvas/quick-style-sections.tsx QUICK_BAR_SECTIONS), the
-// `UI·Opened·QuickStyle<name>` type as a button's popover, or its row in a phone's Appearance sheet, opens.
-const QUICK_BAR_BUTTONS = (() => {
-  const source = read('live/components/canvas/quick-style-sections.tsx');
-  const start = source.indexOf('export const QUICK_BAR_SECTIONS');
-  const block = source.slice(start, source.indexOf('];', start));
-  return [...block.matchAll(/\bname: '([A-Za-z]+)'/g)].map((m) => `QuickStyle${m[1]!}`);
-})();
-
 // The Appearance settings' labels (@liveworkspace/ui appearance-cycle.ts), the
 // editor's `UI·Toggled` type on an explicit pick.
 const APPEARANCE_LABELS = tokensAfter(
@@ -96,82 +86,12 @@ const IMAGE_SEARCH_WARNINGS = [
   ),
 ];
 
-// The Sankey tour (docs/specs/007-editor/element-tours.md): its canvas steps, then the Flows dialog's Show Me steps
-// it runs inside the dialog (each `flows-` prefixed), then its closing card.
-const pascal = (id: string) =>
-  id
-    .split('-')
-    .map((part) => part.charAt(0).toUpperCase() + part.slice(1))
-    .join('');
-const SANKEY_TOUR_STEP_SOURCE: string[] = [
-  ...[
-    ...read('live/components/tour/sankey-element-tour-steps.ts').matchAll(
-      /canvasStep\(\s*'([a-z-]+)'/g,
-    ),
-  ].map((m) => m[1]!),
-  // The flows steps are shared by every editor (@liveworkspace/workbench).
-  ...[
-    ...read('../../packages/workbench/src/components/tour/sankey-flows-tour-steps.ts').matchAll(
-      /step\(\s*'([a-z-]+)'/g,
-    ),
-  ].map((m) => `flows-${m[1]!}`),
-  'outro',
-].map((id) => `SankeyTourStep${pascal(id)}`);
-
-// A concept graphic's tour (docs/specs/007-editor/element-tours.md): its steps file's builders and any step of its own
-// (`id: '…'`), then its closing card.
-const conceptTourSteps = (token: string, file: string): string[] =>
-  [
-    ...[
-      ...read(`live/components/tour/${file}`).matchAll(
-        /(?:(?:onGraphic|addRowStep|inTheMenu|onCanvas|inDialog)\(\s*|menuStep\(\s*\w+,\s*|\bid: )'([a-z-]+)'/g,
-      ),
-    ].map((m) => m[1]!),
-    'outro',
-  ].map((id) => `${token}Step${pascal(id)}`);
-
-// Every element tour (ElementTourHost runs them all): its token, from the registry, and its steps.
-export const ELEMENT_TOUR_TOKENS: string[] = [
-  ...read('live/components/tour/element-tour-defs.ts').matchAll(/token: '(\w+)'/g),
-].map((m) => m[1]!);
-
-export const ELEMENT_TOUR_STEP_SOURCE: string[] = [
-  ...SANKEY_TOUR_STEP_SOURCE,
-  ...conceptTourSteps('LayerStackTour', 'layer-stack-tour-steps.ts'),
-  ...conceptTourSteps('PyramidTour', 'pyramid-tour-steps.ts'),
-  ...conceptTourSteps('FunnelTour', 'funnel-tour-steps.ts'),
-  ...conceptTourSteps('CycleTour', 'cycle-tour-steps.ts'),
-  ...conceptTourSteps('HubTour', 'hub-tour-steps.ts'),
-  ...conceptTourSteps('OnionTour', 'onion-tour-steps.ts'),
-  ...conceptTourSteps('TimelineTour', 'timeline-tour-steps.ts'),
-  ...conceptTourSteps('ChevronsTour', 'chevrons-tour-steps.ts'),
-  ...conceptTourSteps('ChartTour', 'chart-tour-steps.ts'),
-  ...conceptTourSteps('StackTour', 'stack-tour-steps.ts'),
-];
-
-// The Pages tour's steps, as pagesTourStepTelemetryType makes them (apps/live PagesTourHost.tsx,
-// docs/specs/007-editor/pages-tour.md): each page kind's track names its kind before the step. The welcome card
-// sends no step view.
-const camel = (id: string) =>
-  id
-    .split('-')
-    .map((part) => part.charAt(0).toUpperCase() + part.slice(1))
-    .join('');
-const PAGES_TOUR_STEP_SOURCE: string[] = (['wireframe'] as const).flatMap((kind) =>
-  [...read(`live/components/tour/${kind}-tour-steps.ts`).matchAll(/^ +id: '([a-z-]+)',/gm)]
-    .map((m) => m[1]!)
-    .filter((id, i, ids) => id !== 'welcome' && ids.indexOf(id) === i)
-    .map((id) => `PagesTourStep${camel(`${kind}-${id}`)}`),
-);
-
 const SLUGS = ['your-first-diagram', 'tips-format-painter', 'connect-ai-mcp'];
 const SLUG_WHY = "a help article's telemetry id, one per registered article";
 const THEMES = ['Default', 'Plum', 'Unknown'];
 const THEME_WHY = "themeTelemetryLabel(themeId): a built-in theme's label, or Unknown";
 const TEMPLATES = ['WireframePhone', 'WireframeBrowser'];
 const TEMPLATE_WHY = "titleCaseType(kind): a template's kind";
-const ELEMENT_KINDS = ['Square', 'Circle', 'Sticky', 'Icon', 'TechIcon', 'Banner', 'Video'];
-const ELEMENT_WHY = 'an element kind, as the palette catalogue spells it';
 const API_ERRORS = [
   'Http403.LoadTab.Forbidden',
   'Http500.SaveTab',
@@ -197,15 +117,6 @@ const UI_SCALE_PARTS = [
 ].map((m) => m[1]!);
 
 export const COMPUTED_EMITTERS: Record<string, ComputedValues> = {
-  // Remove Background and Restore Original on a picture (packages/workbench useRemoveBackground).
-  'apps/live/app/site/[id]/editor-state/useEditorElements.ts Element·Changed': {
-    values: ['ImageBackgroundRemoved', 'ImageOriginalRestored'],
-  },
-  // The shared Resources dialog (packages/workbench ElementResourcesDialog) types a link by its place: a web
-  // address, a tab, another file of this app, or another app's file.
-  'packages/workbench/src/components/dialogs/ElementResourcesDialog.tsx Element·Linked': {
-    values: ['Url', 'Tab', 'Site', 'App'],
-  },
   // The UI Scale slider's per-part rows (UI_SCALE_PARTS above).
   'apps/live/components/dialogs/settings/settings-catalogue.ts UI·Changed': {
     values: UI_SCALE_PARTS,
@@ -317,14 +228,6 @@ export const COMPUTED_EMITTERS: Record<string, ComputedValues> = {
   },
 
   // The editor.
-  'apps/live/app/site/[id]/useElementCreation.ts Element·Added': {
-    values: ELEMENT_KINDS,
-    open: ELEMENT_WHY,
-  },
-  'apps/live/app/site/[id]/useTemplateFlow.ts Template·Used': {
-    values: TEMPLATES,
-    open: TEMPLATE_WHY,
-  },
   // Start a Site (livesites/docs/specs/004-interface-design/site-editor.md): the way in, START_TELEMETRY's values.
   'apps/live/components/site/StartSiteDialog.tsx Template·Used': {
     values: ['SiteTemplate', 'SiteDescribed', 'SiteBlank'],
@@ -355,7 +258,6 @@ export const COMPUTED_EMITTERS: Record<string, ComputedValues> = {
   // The landing funnel (docs/specs/019-marketing/landing-funnel.md): the CTA a /new visit came from.
   'apps/live/app/new/useCtaAttribution.ts Cta·Opened': { values: ALL_CTA_SOURCES },
   'apps/live/app/new/useCtaAttribution.ts Cta·Created': { values: ALL_CTA_SOURCES },
-  'apps/live/components/canvas/QuickStyleBar.tsx UI·Opened': { values: QUICK_BAR_BUTTONS },
   // A site tab's export (livesites docs/specs/020-import-export/site-export.md "Telemetry"): one page or every page.
   'apps/live/components/dialogs/SiteExportDialog.tsx Document·Exported': {
     values: ['SitePNG', 'SitePNGPages', 'SitePDF', 'SitePDFPages'],
@@ -364,33 +266,16 @@ export const COMPUTED_EMITTERS: Record<string, ComputedValues> = {
     values: ['SettingsAppearance', 'SettingsEditor', 'SettingsAccount', 'SettingsPrivacy'],
     open: 'Settings<Category>, one per Settings category',
   },
-  'apps/live/components/notes/useNoteRichTextSession.ts Note·Used': {
-    values: ['Bold', 'Italic', 'List', 'Heading'],
-    open: 'the rich-text command a note applied',
-  },
+  // The section galleries (components/site/bar/SectionGallery.tsx), the one catalogue the browser shows here.
   'apps/live/components/palette/PaletteCategoryBrowser.tsx UI·Searched': {
-    values: ['IconSearch', 'TechSearch', 'StickerSearch', 'ShapeSearch', 'DiagramSearch'],
+    values: ['SiteGallerySearch'],
   },
   'apps/live/components/palette/PaletteCategoryBrowser.tsx UI·Opened': {
-    values: ['IconGroup', 'TechGroup', 'StickerGroup', 'ShapeGroup', 'DiagramGroup'],
+    values: ['SiteGalleryKind'],
   },
   'apps/live/components/panels/SearchPanel.tsx UI·Opened': { values: SLUGS, open: SLUG_WHY },
   'apps/live/components/panels/SearchPanel.tsx Search·Selected': {
-    values: [
-      'Design',
-      'Shared',
-      'Folder',
-      'Team',
-      'Tab',
-      'Element',
-      'Palette',
-      'Command',
-      'Workspace',
-    ],
-  },
-  // Pages mode's Contents (the workbench's shared usePageContents hands its door the use to send).
-  'apps/live/hooks/ui/usePageContents.ts UI·Used': {
-    values: ['PageContentsJump', 'PageContentsReorder'],
+    values: ['Site', 'Shared', 'Folder', 'Team', 'Tab', 'Element', 'Command', 'Workspace'],
   },
   // Image Search's warnings (the workbench's shared createImageSearch).
   'packages/workbench/src/hooks/ui/useImageSearch.ts Error·Warning': {
@@ -428,88 +313,9 @@ export const COMPUTED_EMITTERS: Record<string, ComputedValues> = {
     values: API_ERRORS,
     open: API_ERROR_WHY,
   },
-  'apps/live/components/tour/ElementTourHost.tsx UI·View': { values: ELEMENT_TOUR_STEP_SOURCE },
-  'apps/live/components/tour/ElementTourHost.tsx UI·Started': { values: ELEMENT_TOUR_TOKENS },
-  'apps/live/components/tour/ElementTourHost.tsx UI·Ended': {
-    values: ELEMENT_TOUR_TOKENS.flatMap((t) => [`${t}Completed`, `${t}Skipped`]),
-  },
-  'apps/live/components/tour/ElementTourHost.tsx UI·Opened': {
-    values: ELEMENT_TOUR_TOKENS.map((t) => `${t}Offer`),
-  },
-  'apps/live/components/tour/PagesTourHost.tsx UI·View': {
-    values: PAGES_TOUR_STEP_SOURCE,
-  },
-  'apps/live/hooks/canvas/commit-freehand.ts Element·Added': {
-    values: ['Square', 'Circle', 'Diamond', 'Triangle'],
-    open: 'the shape the Shape Pen recognised',
-  },
-  // The shared hook's flush on page hide sends what was scheduled: every canvas-panel slider.
-  // The laser and eraser settings each editor's tool configs name (hooks/canvas/use*Config.ts).
-  'packages/workbench/src/hooks/canvas/createToolConfig.ts UI·Changed': {
-    values: [
-      ...['LaserWidth', 'LaserColour', 'LaserTrail', 'LaserEffect'],
-      ...['EraserMode', 'EraserSize', 'EraserTarget'],
-    ],
-  },
   // The limit a walkthrough met, one of the four the shared recorder names.
   'packages/walkthrough/src/telemetry.ts Walkthrough·Refused': {
     values: [...WALKTHROUGH_LIMITS],
-  },
-  'packages/workbench/src/hooks/canvas/useDebouncedCanvasTelemetry.ts Canvas·Changed': {
-    values: Object.keys(CANVAS_CONTROLS),
-  },
-  'apps/live/hooks/canvas/useShapeDrawing.ts Element·Added': {
-    values: ['Banner', 'Callout', 'Image', 'Video', 'LinkCard'],
-    open: 'a drawn component or media kind',
-  },
-  // Align and Distribute (livesites docs/specs/008-canvas/align-and-distribute.md "Telemetry"): ALIGN_TELEMETRY.
-  'apps/live/hooks/canvas/useAlignSelection.ts Element·Changed': {
-    values: [
-      ...['AlignLeft', 'AlignCentre', 'AlignRight', 'AlignTop', 'AlignMiddle', 'AlignBottom'],
-      ...['DistributeHorizontally', 'DistributeVertically'],
-    ],
-  },
-  'apps/live/hooks/canvas/useTabCanvas.ts Tab·Aligned': {
-    values: ['Smart', 'FlowchartDown', 'FlowchartRight', 'Tree', 'Mindmap'],
-  },
-  'apps/live/hooks/canvas/useTabCanvas.ts Canvas·Changed': {
-    values: ['Blank', 'Grid', 'Dots', 'Graph'],
-    open: 'titleCaseType(pattern): a background pattern',
-  },
-  'apps/live/hooks/canvas/useTabTheme.ts Theme·Changed': { values: THEMES, open: THEME_WHY },
-  'apps/live/hooks/canvas/useStylePreview.ts Element·Changed': {
-    // The wordmark fields, and the types the element menu's generic style ops pass through it
-    // (apps/live/lib/element-style-ops.ts): the accent edge, card slots and chip looks.
-    values: [
-      'TextTracking',
-      'TextWeight',
-      'TextCase',
-      'TextArc',
-      'AccentEdge',
-      'CardSlots',
-      'ChipLook',
-      'ChipDetach',
-      'PyramidVariant',
-      'HubSpokes',
-      'PointerDetach',
-      'StackDirection',
-      'StackColumns',
-      'StackGap',
-      'StackPadding',
-      'StackAlign',
-      'ConceptAnim',
-    ],
-  },
-  // The element menu's whole-tab writes (apps/live/lib/element-style-ops.ts `commitTab`).
-  'apps/live/components/palette/EditorContextMenuHost.tsx Element·Changed': {
-    values: ['RenumberSteps', 'StepSequence'],
-  },
-  'apps/live/hooks/canvas/useTextStyleSetters.ts Element·Toggled': {
-    values: ['Bold', 'Italic', 'Underline', 'Strikethrough'],
-  },
-  'apps/live/hooks/canvas/useWebComponentSetters.ts Element·Changed': {
-    values: ['Banner', 'Callout', 'StatRow'],
-    open: 'elementTelemetryType of the web component a row was added to',
   },
   'apps/live/hooks/ui/useAppearance.ts UI·Toggled': { values: APPEARANCE_LABELS },
   // The Share dialog's reports, through its onTelemetry prop (@liveworkspace/explorer ShareDialog.tsx): each a fixed
@@ -565,8 +371,6 @@ export const COMPUTED_EMITTERS: Record<string, ComputedValues> = {
   'apps/live/lib/explorer-inbox-host.ts Activity·Resolved': {
     values: ['Thread', 'Action', 'Card'],
   },
-  'apps/live/lib/element-telemetry.ts Element·Duplicated': { values: [null, 'ShiftDrag'] },
-  'apps/live/lib/element-telemetry.ts Element·Added': { values: ELEMENT_KINDS, open: ELEMENT_WHY },
   // Timings (docs/specs/017-telemetry/timing-telemetry.md): every editor timing and every app's Web
   // Vitals go through the one reportTiming, so this one site sends every metric in every bucket.
   'packages/telemetry-client/src/timing.ts Timing·Measured': { values: ALL_TIMING_TYPES },

@@ -4,10 +4,11 @@
 // what a Form section's post takes: a capped body, the honeypot, the stamp (a post made under 3 seconds after its
 // page loaded is refused), and the person check on the app's host (check.ts), whose token the api checks. The site
 // keeps nothing. JSON to a script, else a redirect back to the page at the form's sent or failed message.
-import { backPath, MAX_FORM_BYTES, MIN_FILL_MS, toCheck, type Place } from './forms';
+import { postToApi } from './api';
 import type { Env } from './env';
-import { CHALLENGE_WORDS, siteKeyOf, TOKEN_FIELD } from './challenge';
-import { keepCheck } from './check';
+import { CHALLENGE_WORDS, TOKEN_FIELD } from './challenge';
+import { botOutcome, formPost, readForm, toCheck, type Outcome, type Place } from './form-post';
+import { readHostFile } from './host-files';
 
 const SECTION = /^[A-Za-z0-9_-]{1,100}$/;
 /** A field's name is its node's id. */
@@ -29,19 +30,9 @@ async function namedInBuild(
   site: { siteId: string; buildId: string },
   sectionId: string,
 ): Promise<boolean> {
-  const object = await bucket.get(`sites/${site.siteId}/${site.buildId}/_host/contact.json`);
-  if (!object) return false;
-  try {
-    const body = JSON.parse(await new Response(object.body).text()) as {
-      contacts?: Record<string, unknown>;
-    };
-    return !!body.contacts && Object.hasOwn(body.contacts, sectionId);
-  } catch {
-    return false;
-  }
+  const file = await readHostFile<{ contacts: Record<string, unknown> }>(bucket, site, 'contact');
+  return !!file?.contacts && Object.hasOwn(file.contacts, sectionId);
 }
-
-type Outcome = { ok: true } | { ok: false; status: number; message: string };
 
 /** The answers by field id: each field's first value, trimmed and capped; the form's own hidden parts left out. */
 export function contactAnswers(form: URLSearchParams): Record<string, string> {
@@ -61,22 +52,16 @@ async function passOn(
   body: { siteId: string; sectionId: string; answers: Record<string, string>; challenge: string },
   ip: string | null,
 ): Promise<Outcome> {
-  const headers = new Headers({ 'Content-Type': 'application/json', Accept: 'application/json' });
-  if (ip) headers.set('CF-Connecting-IP', ip);
-  const init: RequestInit = { method: 'POST', headers, body: JSON.stringify(body) };
-  let res: Response;
+  let res: Response | null;
   try {
-    if (env.API)
-      res = await env.API.fetch(new Request('https://api.internal/api/site-contact', init));
-    else if (env.API_ORIGIN)
-      res = await fetch(`${env.API_ORIGIN.replace(/\/$/, '')}/api/site-contact`, init);
-    else {
-      console.warn('[host] contact not passed on', { reason: 'no_api' });
-      return { ok: false, status: 503, message: CONTACT_WORDS.failed };
-    }
+    res = await postToApi(env, '/api/site-contact', body, ip);
   } catch (err) {
     console.warn('[host] contact not passed on', { reason: String(err) });
     return { ok: false, status: 502, message: CONTACT_WORDS.failed };
+  }
+  if (!res) {
+    console.warn('[host] contact not passed on', { reason: 'no_api' });
+    return { ok: false, status: 503, message: CONTACT_WORDS.failed };
   }
   if (res.ok) return { ok: true };
   if (res.status === 404) return { ok: false, status: 404, message: CONTACT_WORDS.gone };
@@ -109,87 +94,34 @@ export async function deliverContact(
  *  check page. */
 export async function submitContact(
   request: Request,
-  env: Pick<
-    Env,
-    | 'API'
-    | 'API_ORIGIN'
-    | 'SITES_BUCKET'
-    | 'SITES_KV'
-    | 'SITES_DOMAIN'
-    | 'APP_HOST'
-    | 'APP_ORIGIN'
-    | 'LOCAL_HOSTS'
-    | 'CHECK_RATE_LIMITER'
-  >,
+  env: Env,
   site: { siteId: string; buildId: string },
   sectionId: string,
   security: Headers,
   place: Place,
   now: number = Date.now(),
 ): Promise<Response> {
-  const url = new URL(request.url);
-  const wantsJson = (request.headers.get('accept') ?? '').includes('application/json');
-  const len = Number(request.headers.get('content-length'));
-  let form: URLSearchParams | null = null;
-  if (!(Number.isFinite(len) && len > MAX_FORM_BYTES)) {
-    try {
-      const text = await request.text();
-      if (text.length <= MAX_FORM_BYTES) form = new URLSearchParams(text);
-    } catch {
-      form = null;
-    }
-  }
+  const form = await readForm(request);
   const sid = SECTION.test(sectionId) ? sectionId : null;
-  const reply = (outcome: Outcome): Response => {
-    const headers = new Headers(security);
-    headers.set('Cache-Control', 'no-store');
-    if (wantsJson) {
-      headers.set('Content-Type', 'application/json; charset=utf-8');
-      return new Response(JSON.stringify(outcome), {
-        status: outcome.ok ? 200 : outcome.status,
-        headers,
-      });
-    }
-    const back = backPath(request, url, form);
-    const anchor = sid ? `#form-${outcome.ok ? 'sent' : 'error'}-${sid}` : '';
-    headers.set('Location', `${back}${anchor}`);
-    return new Response(null, { status: 303, headers });
-  };
-  if (!sid) return reply({ ok: false, status: 404, message: CONTACT_WORDS.gone });
-  if (!form) return reply({ ok: false, status: 413, message: CONTACT_WORDS.large });
-  // A filled honeypot is a bot's: thanked, and nothing passed on.
-  if ((form.get('website') ?? '').trim()) return reply({ ok: true });
-  const stamp = Number(form.get('_ts'));
-  if (form.get('_ts') && Number.isFinite(stamp) && now - stamp < MIN_FILL_MS)
-    return reply({ ok: false, status: 429, message: CONTACT_WORDS.quick });
+  const post = formPost(request, form, sid, security);
+  if (!sid) return post.reply({ ok: false, status: 404, message: CONTACT_WORDS.gone });
+  if (!form) return post.reply({ ok: false, status: 413, message: CONTACT_WORDS.large });
+  const bot = botOutcome(form, now, CONTACT_WORDS.quick);
+  if (bot) return post.reply(bot);
   // Only a form the live build names (`_host/contact.json`, never served) is passed on.
   if (!(await namedInBuild(env.SITES_BUCKET, site, sid)))
-    return reply({ ok: false, status: 404, message: CONTACT_WORDS.gone });
-  const answers = contactAnswers(form);
-  if (!Object.keys(answers).length)
-    return reply({ ok: false, status: 400, message: CONTACT_WORDS.empty });
-  // The person check (hosting.md "The person check"): with no token, the answers kept for the check page on the app's
-  // host (a script's post, a refusal); with one, the api checks it beside the answers.
-  const ip = request.headers.get('cf-connecting-ip');
+    return post.reply({ ok: false, status: 404, message: CONTACT_WORDS.gone });
+  if (!Object.keys(contactAnswers(form)).length)
+    return post.reply({ ok: false, status: 400, message: CONTACT_WORDS.empty });
   const token = form.get(TOKEN_FIELD) ?? '';
-  if (!token) {
-    const siteKey = wantsJson ? null : await siteKeyOf(env.SITES_BUCKET, site);
-    if (!siteKey) return reply({ ok: false, status: 403, message: CHALLENGE_WORDS.refused });
+  if (!token)
     return toCheck(
-      await keepCheck(env, ip, {
-        kind: 'contact',
-        siteId: site.siteId,
-        buildId: site.buildId,
-        target: sid,
-        section: sid,
-        body: form.toString(),
-        back: `${place.base}${backPath(request, url, form)}`,
-        label: place.label,
-      }),
-      security,
-      () => reply({ ok: false, status: 429, message: CONTACT_WORDS.limited }),
-      () => reply({ ok: false, status: 502, message: CONTACT_WORDS.failed }),
+      env,
+      post,
+      form,
+      { kind: 'contact', ...site, target: sid },
+      place,
+      CONTACT_WORDS,
     );
-  }
-  return reply(await deliverContact(env, site, sid, form, token, ip));
+  return post.reply(await deliverContact(env, site, sid, form, token, post.ip));
 }

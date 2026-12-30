@@ -217,7 +217,6 @@ dashboard's `APPEARANCE_SETTINGS` stack.
 | A panel reads only the panels part   | `MovablePanel` test, provider with differing parts                 |
 | Nothing outside the provider scales  | `useUiScale(part)` is 1 with no provider                           |
 | Toolbar More popover stays unscaled  | `../packages/workbench/src/lib/ui-scale.test.ts` `uiUnscaleStyle`  |
-| Bottom-right clearance scales        | `apps/live/lib/panel-layout.test.ts`                               |
 
 Verified in a real browser across the range: drag, corner snap, Toolbar More
 popover, cluster popovers, live preview, and one part scaled alone.

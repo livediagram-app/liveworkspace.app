@@ -3,14 +3,11 @@
 Derived from [The pointer note](../pointer-note.md). Attachment is the badge's ([Badge blueprint](badge.md)); this adds
 the note's own tip. Defaults in [DEFAULTS.md](DEFAULTS.md) as `Dn`.
 
-| File                                                                 | Role                                                                |
-| -------------------------------------------------------------------- | ------------------------------------------------------------------- |
-| `../packages/element-model/src/pointer-note.ts`                      | Kind guard, tip read / write, leader geometry, tip snapping         |
-| `../packages/element-model/src/attachment.ts`                        | `settleChips` settles a pointer note; `withAttached` carries it     |
-| `../packages/element-model/src/svg-render-pointer-note.ts`           | Headless body: panel, leader, tip                                   |
-| `../packages/workbench/src/components/canvas/PointerNoteOverlay.tsx` | Canvas face: leader, tip, the tip handle while selected             |
-| `apps/live/components/palette/PointerNoteMenuSection.tsx`            | Detach                                                              |
-| `apps/live/hooks/canvas/usePointerNoteSetters.ts`                    | `setPointerTip(id, tipAbs)`: snap, attach or free, one history step |
+| File                                                       | Role                                                            |
+| ---------------------------------------------------------- | --------------------------------------------------------------- |
+| `../packages/element-model/src/pointer-note.ts`            | Kind guard, tip read / write, leader geometry, tip snapping     |
+| `../packages/element-model/src/attachment.ts`              | `settleChips` settles a pointer note; `withAttached` carries it |
+| `../packages/element-model/src/svg-render-pointer-note.ts` | Headless body: panel, leader, tip                               |
 
 ## Domain and naming
 
@@ -43,21 +40,10 @@ note carried by its host takes the badge on it along in the same write.
 `withAttached` adds attached pointer notes to a carried set, as it does chips; duplicate and paste remap `attachedTo`
 through the same path.
 
-### Tip handle (`snapPointerTip(elements, note, tipAbs)`)
-
-Returns `{ pointerTip, attachedTo?, attachAt? }`: the nearest host point within `ATTACH_SNAP_PX` of `tipAbs`
-(excluding the note itself and other pointer notes, chips and containers, `canHost`) attaches the tip there, the tip set
-to that point; otherwise the tip is `tipAbs - (x, y)` and the note is detached.
-
 ### Leader (`pointerLeader(note)`)
 
 The tip in note-local coordinates `t`; the start is the point of the note's box nearest `t` (clamped to the box);
 when `t` lies inside the box there is no leader (`null`). The face and the export draw the same line.
-
-### Writes
-
-`withPointerTip(el, tip)`; `detachChip` detaches a pointer note too. Telemetry `PointerTip` (moved or attached),
-`PointerDetach`.
 
 ### Invariants
 
@@ -92,14 +78,13 @@ Validation: `pointerTip` an object of two finite numbers, each within ±4000 (`P
 
 ## Errors and edge cases
 
-| #   | Case                                             | Handling                                                                                                                                                                                        |
-| --- | ------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| E1  | Tip inside the note's box                        | No leader; the tip dot still shows                                                                                                                                                              |
-| E2  | Host rotated                                     | `attachPointXY` turns the point with it                                                                                                                                                         |
-| E3  | Host and note moved in the same commit           | Treated as the host moving (both carried); the tip holds                                                                                                                                        |
-| E4  | `pointerTip` missing or invalid                  | The default tip (D190); validation refuses an invalid write                                                                                                                                     |
-| E5  | A stored `rotation`                              | Dropped where elements enter (`dropUnturnableRotation` in `migrateStoredElements`: storage, peers, paste, agents), so no reader sees it; `supportsRotation` is false and `rotationOf` 0 besides |
-| E6  | Tip drag cancelled (pointercancel, lost capture) | The tip returns to where it was; nothing is stored                                                                                                                                              |
+| #   | Case                                   | Handling                                                                                                                                                                                        |
+| --- | -------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| E1  | Tip inside the note's box              | No leader; the tip dot still shows                                                                                                                                                              |
+| E2  | Host rotated                           | `attachPointXY` turns the point with it                                                                                                                                                         |
+| E3  | Host and note moved in the same commit | Treated as the host moving (both carried); the tip holds                                                                                                                                        |
+| E4  | `pointerTip` missing or invalid        | The default tip (D190); validation refuses an invalid write                                                                                                                                     |
+| E5  | A stored `rotation`                    | Dropped where elements enter (`dropUnturnableRotation` in `migrateStoredElements`: storage, peers, paste, agents), so no reader sees it; `supportsRotation` is false and `rotationOf` 0 besides |
 
 ## Security and trust
 
@@ -116,27 +101,13 @@ bounding-circle reject, on pointer-up only.
   bottom-left corner, 24 px left of it); amber border `#d97706`, wash `#fffbeb`, ink `#78350f`; text sm, top-left;
   radius md.
 - Tip: a 7 px dot in the border colour; leader 1.5 px in the border colour.
-- Handle: while selected and editable, a 12 px ring on the tip, `cursor: grab`; dragging shows the tip following the
-  pointer and a 16 px halo on the point it would attach to.
-
-## Accessibility
-
-The handle is a `role="button"` named "Move pointer tip"; arrow keys move the tip 1 px (10 px with Shift) and commit
-on key-up.
-
-## Observability
-
-`Element·Added·PointerNote`; `Element·Changed·PointerTip`, `PointerDetach`.
 
 ## Testing
 
-| Rule                                | Test file                                                                                                                  |
-| ----------------------------------- | -------------------------------------------------------------------------------------------------------------------------- |
-| Settling (I1, I2, deletes, carries) | `packages/design/src/pointer-note.test.ts`                                                                                 |
-| Leader, snapping, export (I3)       | same                                                                                                                       |
-| Face, tip handle drag and keys      | `../packages/workbench/src/components/canvas/PointerNoteOverlay.test.tsx`                                                  |
-| Menu section                        | `apps/live/components/palette/PointerNoteMenuSection.test.tsx`                                                             |
-| E5, no turn kept or offered         | `packages/design/src/unturnable-rotation.test.ts`; `apps/live/components/palette/MultiPlacementSections.rotation.test.tsx` |
+| Rule                                | Test file                                  |
+| ----------------------------------- | ------------------------------------------ |
+| Settling (I1, I2, deletes, carries) | `packages/design/src/pointer-note.test.ts` |
+| Leader, snapping, export (I3)       | same                                       |
 
 ## Constants and configuration
 

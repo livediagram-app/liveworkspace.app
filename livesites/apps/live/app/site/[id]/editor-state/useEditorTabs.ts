@@ -1,29 +1,19 @@
-import { useRef } from 'react';
-import type { Tab } from '@livesites/design';
 import { useSiteActions } from '@/hooks/canvas/useSiteActions';
-import { useBurstCheckpoint } from '@liveworkspace/workbench/hooks/canvas/useBurstCheckpoint';
 import { track } from '@/lib/telemetry';
-import { useApplyStyleToAllTabs } from '@liveworkspace/workbench/hooks/editor/useApplyStyleToAllTabs';
-import { withStyleOfTab } from '@/lib/tab-theme-apply';
 import { useTabActions } from '@/hooks/persistence/useTabActions';
-import { useTabCanvas } from '@/hooks/canvas/useTabCanvas';
 import { markNameConfirmed } from '@/lib/local-identity';
 import { apiSaveTab } from '@/lib/api-client';
 import { siteGrant } from '@/lib/api/site-grants';
 import { getSessionSharePassword } from '@/lib/api/core';
 import { useConnectedTabActions } from '@liveworkspace/workbench/components/connect/useConnectedTabActions';
 import { createTab } from '../editor-page-helpers';
-import { useTemplateFlow } from '../useTemplateFlow';
 import type { EditorSiteSlice } from './useEditorSite';
 import type { EditorSelection } from './useEditorSelection';
 import type { EditorSession } from './useEditorSession';
 import type { EditorCollaboration } from './useEditorCollaboration';
-import type { EditorViewport } from './useEditorViewport';
-import type { EditorPages } from './useEditorPages';
-import type { EditorHistory } from './useEditorUndoState';
 
-// Tabs and the document around them: the tab actions, connected tabs, the active tab's name in the menu box, tab
-// folders, document actions, naming and the template / identity flow, and the tab canvas actions.
+// Tabs and the site around them: the tab actions, connected tabs, the site's own actions, naming it, and answering
+// the visitor's name prompt.
 //
 // One slice of useEditorState (../useEditorState.ts), which calls the slices in order and passes each the ones
 // before it.
@@ -32,27 +22,14 @@ export function useEditorTabs({
   selectionSlice,
   sessionSlice,
   collaborationSlice,
-  viewportSlice,
-  pagesSlice,
-  historySlice,
 }: {
   siteSlice: EditorSiteSlice;
   selectionSlice: EditorSelection;
   sessionSlice: EditorSession;
   collaborationSlice: EditorCollaboration;
-  viewportSlice: EditorViewport;
-  pagesSlice: EditorPages;
-  historySlice: EditorHistory;
 }) {
-  const { tabs, tickTabs, commitTabs, markCheckpoint, nameConfirmed, setNameConfirmed } = siteSlice;
-  const {
-    activeId,
-    setActiveId,
-    setSelectedId,
-    setEditingId,
-    setFormatSourceId,
-    setIdentityPromptOpen,
-  } = selectionSlice;
+  const { tabs, commitTabs, nameConfirmed, setNameConfirmed } = siteSlice;
+  const { activeId, setActiveId, setSelectedId, setIdentityPromptOpen } = selectionSlice;
   const {
     selfParticipant,
     setSelfParticipant,
@@ -63,30 +40,15 @@ export function useEditorTabs({
     toast,
     siteName,
     setSiteName,
-    setImportError,
     loadedTabIdsRef,
     markTabLoaded,
     siteId,
     isStructureReadOnly,
   } = sessionSlice;
-  const { loadAllTabs, activeTab } = collaborationSlice;
-  const { getViewportCenter, requestFit } = viewportSlice;
-  const { structureBlocked, commit } = pagesSlice;
+  const { loadAllTabs } = collaborationSlice;
   // --- Tab actions ---------------------------------------------------------
 
-  // Tab-lifecycle actions (add / import / rename / delete, and following a connected tab's file). They
-  // touch history, selection, telemetry, confirm / toast and the
-  // design list; see
-  // useTabActions. Design-level lifecycle + the template flow stay in
-  // the page below.
-  const {
-    addTab,
-    importIntoActiveTab,
-    importTextIntoActiveTab,
-    renameTab,
-    followConnectedTab,
-    deleteTab,
-  } = useTabActions({
+  const { addTab, followConnectedTab, deleteTab } = useTabActions({
     tabs,
     activeId,
     canEditStructure: !isStructureReadOnly,
@@ -97,11 +59,6 @@ export function useEditorTabs({
     loadTabs: loadAllTabs,
     setActiveId,
     setSelectedId,
-    setEditingId,
-    setFormatSourceId,
-    setImportError,
-    requestFit,
-    noteImport: historySlice.importUndoView.noteImport,
     toast,
   });
   // Connected tabs (liveworkspace/docs/specs/004-index/connected-tabs.md): the Connect list's add and the move to the new
@@ -125,7 +82,6 @@ export function useEditorTabs({
     openTab: (id) => {
       setActiveId(id);
       setSelectedId(null);
-      setEditingId(null);
     },
     toast,
   });
@@ -159,95 +115,25 @@ export function useEditorTabs({
   };
 
   // Name the open site: its own name, and its row in the Explorer panel's in-memory list, which would otherwise
-  // show the old name until a reload (autosave persists the name). Shared by the header's rename and a template naming
-  // a still-untitled site after itself.
+  // show the old name until a reload (autosave persists the name).
   const nameSite = (name: string) => {
     setSiteName(name);
   };
 
-  // Template and identity actions. See useTemplateFlow. confirmName
-  // stays in the page (also wired into useShareLinks) and is passed in.
-  // The draw slice comes later in this hook, so the template flow reaches its cancel through a ref.
-  const putToolDownRef = useRef<() => void>(() => {});
-  const {
-    chooseTemplate,
-    confirmIdentity,
-    cancelIdentity,
-    clearExampleContent,
-    keepExampleContent,
-  } = useTemplateFlow({
-    activeId,
-    tabs,
-    selfParticipant,
-    siteName,
-    nameSite,
-    getViewportCenter,
-    commitTabs,
-    confirmName,
-    setSelectedId,
-    setEditingId,
-    setSelfParticipant,
-    setIdentityPromptOpen,
-    requestFit,
-    putToolDown: () => putToolDownRef.current(),
-    markTabLoaded,
-  });
-
-  // One undo step per burst of a continuous control: the background
-  // sliders (useTabCanvas) and the element colour / opacity pickers
-  // (useElementStyle). See useBurstCheckpoint.
-  const checkpointBurst = useBurstCheckpoint(markCheckpoint);
-
-  // Tab-level appearance + layout actions (theme switch, background
-  // pattern / colour / opacity / pattern-colour, reset-to-theme,
-  // auto-align). All mutate the active tab; see useTabCanvas.
-  const {
-    autoAlignTab,
-    autoLayoutTab,
-    setTabFinish,
-    applyTabLook,
-    setTabFont,
-    setTabDefaultTextSize,
-    setBackgroundPattern,
-    setTheme,
-    setBackgroundColor,
-    setBackgroundOpacity,
-    setPatternColor,
-    setBackgroundPatternScale,
-    setBackgroundAnimationSpeed,
-    setNewPageBackground,
-    applyNewPageBackgroundToEveryPage,
-    setKeepElementColours,
-  } = useTabCanvas({
-    notify: (message) => toast.info(message),
-    editsBlocked: structureBlocked,
-    activeId,
-    activeTab,
-    commit,
-    commitTabs,
-    tickTabs,
-    checkpointBurst,
-  });
-
-  // Apply to All Tabs (docs/specs/011-theme/canvas-and-theme-dialog.md): the open tab's style on every tab, as one
-  // undo step, an Editor's of the whole site only.
-  const { applyToAllTabs: applyStyleToAllTabs, applying: applyingStyleToAllTabs } =
-    useApplyStyleToAllTabs<Tab>({
-      canApply: !structureBlocked && !isStructureReadOnly,
-      activeId,
-      loadAllTabs,
-      isTabLoaded: (id) => loadedTabIdsRef.current.has(id),
-      commitTabs,
-      restyle: withStyleOfTab,
-      notify: (message) => toast.info(message),
-      onApplied: () => track('Tab', 'Changed', 'AllTabs'),
-    });
+  // The visitor name prompt (docs/specs/007-editor/new-site-route.md): Join keeps the name typed (or the one they
+  // had), Cancel the one they had.
+  const confirmIdentity = (name: string) => {
+    if (name && name !== selfParticipant.name) setSelfParticipant((p) => ({ ...p, name }));
+    confirmName();
+    setIdentityPromptOpen(false);
+  };
+  const cancelIdentity = () => {
+    confirmName();
+    setIdentityPromptOpen(false);
+  };
 
   return {
     addTab,
-    importIntoActiveTab,
-    importTextIntoActiveTab,
-    renameTab,
     followConnectedTab,
     deleteTab,
     connectedTabs,
@@ -256,31 +142,8 @@ export function useEditorTabs({
     openSite,
     makeCopy,
     nameSite,
-    putToolDownRef,
-    chooseTemplate,
-    clearExampleContent,
-    keepExampleContent,
     confirmIdentity,
     cancelIdentity,
-    checkpointBurst,
-    autoAlignTab,
-    autoLayoutTab,
-    setTabFinish,
-    applyTabLook,
-    setTabFont,
-    setTabDefaultTextSize,
-    setBackgroundPattern,
-    setTheme,
-    setBackgroundColor,
-    setBackgroundOpacity,
-    setPatternColor,
-    setBackgroundPatternScale,
-    setBackgroundAnimationSpeed,
-    setNewPageBackground,
-    applyNewPageBackgroundToEveryPage,
-    setKeepElementColours,
-    applyStyleToAllTabs,
-    applyingStyleToAllTabs,
   };
 }
 

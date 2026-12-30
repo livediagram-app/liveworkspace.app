@@ -1,12 +1,12 @@
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 
-import { Breadcrumb } from '@/components/Breadcrumb';
+import { Breadcrumb } from '@liveworkspace/marketing-site/components/Breadcrumb';
 import { BreadcrumbJsonLd } from '@/components/BreadcrumbJsonLd';
 import { FeatureCategoryHero } from '@/components/FeatureCategoryHero';
 import { Footer } from '@/components/Footer';
 import { Header } from '@/components/Header';
-import { OtherCategories } from '@/components/OtherCategories';
+import { OtherCategories } from '@liveworkspace/marketing-site/components/OtherCategories';
 import { FeatureGrid, Section } from '@liveworkspace/marketing-site/components/Section';
 import { SectionTemplates } from '@/components/SectionTemplates';
 import { StartPlanningCta } from '@/components/StartPlanningCta';
@@ -14,6 +14,7 @@ import {
   getLandingSection,
   groupSectionFeatures,
   LANDING_SECTION_IDS,
+  LANDING_SECTIONS,
 } from '@/lib/landing-content';
 import { pageMetadata } from '@liveplanner/ui';
 
@@ -82,7 +83,7 @@ export default async function FeatureCategoryPage({
           )}
         </Section>
         <SectionTemplates sectionId={section.id} label={section.label} />
-        <OtherCategories currentId={section.id} />
+        <OtherCategories product="liveplanner" sections={LANDING_SECTIONS} currentId={section.id} />
         <StartPlanningCta surface="Feature" />
       </main>
       <Footer />

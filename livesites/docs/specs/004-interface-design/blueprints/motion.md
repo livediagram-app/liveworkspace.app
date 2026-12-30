@@ -12,7 +12,7 @@ Scope, by file:
 | `../packages/style-guards/src/motion-budget.ts`                         | The static guard: the duration bound calculator and the file scanners              |
 | `apps/*/motion-budget.test.ts`, `packages/ui/src/motion-budget.test.ts` | One guard run per workspace, over that workspace's own source                      |
 | `apps/live/app/globals.css`                                             | Editor chrome motion only                                                          |
-| `apps/live/app/canvas-motion.css`                                       | Editor canvas motion, moved out of `globals.css` unchanged                         |
+| `apps/live/app/canvas-motion.css`                                       | The held touch's ring                                                              |
 | `apps/live/e2e/motion-budget.spec.ts`                                   | The runtime guard                                                                  |
 
 ## Domain and naming
@@ -124,13 +124,6 @@ Timers of every other kind are not touched. That covers `GRACE_MS`, `CLOSE_DELAY
 `longpress-hold` (320ms) is an ambient indicator: it fills over the long-press timer's window. It
 moves to `canvas-motion.css` with the canvas gesture it belongs to.
 
-`element-pop-in` is new, in `canvas-motion.css`. It's `pop-in 360ms cubic-bezier(0.34, 1.56, 0.64, 1)`,
-and `useBoxedElementAnimation` uses it in place of `animate-pop-in`, on elements added after the
-board arrived only ([Canvas performance blueprint](../../008-canvas/blueprints/canvas-performance.md)
-"Opening animates nothing across the board"). The editor fade-in rule in `globals.css` covers the
-chrome markers and never the canvas world: the board appears at once (spec, "Editor
-arrival").
-
 ### Shared theme (`../packages/tailwind-config/theme.css`)
 
 | Rule                    | Before                    | After                        |
@@ -177,17 +170,8 @@ Canvas and content durations above the ceiling move into their stylesheets, unch
 
 ### `canvas-motion.css`
 
-This is a pure move out of `globals.css` into a new file, imported right after `collab-cards.css`. It
-takes these blocks:
-
-- The animated elements: `lvd-anim-*`, `lvd-text-*`, `lvd-svg-*`, `lvd-trace-run`, `lvd-grad-*`,
-  `lvd-arrow-*`, `lvd-icon-*`, `lvd-prog-*`, `lvd-rating-*` and `lvd-pie-*`, with
-  their reduced-motion block.
-- `[data-insert-shift]`.
-- `longpress-hold` and the new `element-pop-in`.
-
-The only change on the way is `element-pop-in`. Non-motion canvas rules stay in `globals.css`:
-the sticky peel, cursors and note ink.
+Imported right after `collab-cards.css`. It holds `longpress-hold`, the ring a held touch draws. The animated elements'
+classes it was made for went with the canvas editor ([Not in livesites](../../002-project-scope/not-in-livesites.md)).
 
 ### View Transitions
 
@@ -330,21 +314,20 @@ logging, because motion isn't a decision point.
 
 ## Testing
 
-| Rule                                         | Test                                                                                        |
-| -------------------------------------------- | ------------------------------------------------------------------------------------------- |
-| Tokens match their constants                 | `../packages/tailwind-config/src/motion.test.ts`                                            |
-| `cascadeDelayMs` caps and clamps             | `../packages/tailwind-config/src/motion.test.ts`                                            |
-| Bounds for literals, `var`, `min`, `calc`    | `../packages/style-guards/src/motion-budget.test.ts`                                        |
-| Stylesheet: ceiling, hover, ambient, delay   | `../packages/style-guards/src/motion-budget.test.ts`                                        |
-| Source: classes, hover, inline, templates    | `../packages/style-guards/src/motion-budget.test.ts`                                        |
-| The shared theme is within budget            | `../packages/tailwind-config/src/theme-budget.test.ts`                                      |
-| Each workspace is within budget              | `motion-budget.test.ts` in live, help, marketing, ui and template-previews                  |
-| Exit holds equal their tokens                | `ToolbarStripRail.test.tsx`, `TabPresenceStack.test.tsx`                                    |
-| Reduced motion creates no transitions        | `apps/live/app/reduced-motion.test.ts`                                                      |
-| Canvas entry keeps 360ms                     | `apps/live/app/canvas-motion.test.ts`, `apps/live/components/canvas/canvas-motion.test.tsx` |
-| Chrome animations settle in 250ms at runtime | `apps/live/e2e/motion-budget.spec.ts`                                                       |
-| The root takes no View Transition part       | `apps/live/app/view-transitions.test.ts`                                                    |
-| View Transition classes stay in their files  | `apps/live/app/view-transitions.test.ts`                                                    |
+| Rule                                         | Test                                                                       |
+| -------------------------------------------- | -------------------------------------------------------------------------- |
+| Tokens match their constants                 | `../packages/tailwind-config/src/motion.test.ts`                           |
+| `cascadeDelayMs` caps and clamps             | `../packages/tailwind-config/src/motion.test.ts`                           |
+| Bounds for literals, `var`, `min`, `calc`    | `../packages/style-guards/src/motion-budget.test.ts`                       |
+| Stylesheet: ceiling, hover, ambient, delay   | `../packages/style-guards/src/motion-budget.test.ts`                       |
+| Source: classes, hover, inline, templates    | `../packages/style-guards/src/motion-budget.test.ts`                       |
+| The shared theme is within budget            | `../packages/tailwind-config/src/theme-budget.test.ts`                     |
+| Each workspace is within budget              | `motion-budget.test.ts` in live, help, marketing, ui and template-previews |
+| Exit holds equal their tokens                | `ToolbarStripRail.test.tsx`, `TabPresenceStack.test.tsx`                   |
+| Reduced motion creates no transitions        | `apps/live/app/reduced-motion.test.ts`                                     |
+| Chrome animations settle in 250ms at runtime | `apps/live/e2e/motion-budget.spec.ts`                                      |
+| The root takes no View Transition part       | `apps/live/app/view-transitions.test.ts`                                   |
+| View Transition classes stay in their files  | `apps/live/app/view-transitions.test.ts`                                   |
 
 ### The runtime guard
 

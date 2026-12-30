@@ -12,7 +12,7 @@ import {
 } from '@liveworkspace/comparisons';
 import { BrandMark, JsonLd, pageMetadata } from '@livedesign/ui';
 
-import { Breadcrumb } from '@/components/Breadcrumb';
+import { Breadcrumb } from '@liveworkspace/marketing-site/components/Breadcrumb';
 import { BreadcrumbJsonLd } from '@/components/BreadcrumbJsonLd';
 import { Footer } from '@/components/Footer';
 import { Header } from '@/components/Header';

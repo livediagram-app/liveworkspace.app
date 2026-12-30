@@ -25,31 +25,21 @@ export async function connectedFiles(
   checked = false,
 ): Promise<ConnectedFiles> {
   const files: BuildFile[] = [];
-  const searchFile = drawn.some((d) => d.kinds.has('docs'))
-    ? await file(
-        `_assets/docs-search.${await shortHash(DOCS_SEARCH_JS)}.js`,
-        TYPES.js,
-        DOCS_SEARCH_JS,
-        'immutable',
-      )
-    : null;
-  const sends = (d: DrawnPage) => d.kinds.has('form') || d.kinds.has('contact');
-  const formJs = formScript(checked);
-  const formFile = drawn.some(sends)
-    ? await file(`_assets/form.${await shortHash(formJs)}.js`, TYPES.js, formJs, 'immutable')
-    : null;
-  const own = async (name: string, kind: string, body: string) =>
-    drawn.some((d) => d.kinds.has(kind))
+  // A script's file, named by its bytes, when a page of the build uses it.
+  const script = async (name: string, body: string, uses: (d: DrawnPage) => boolean) =>
+    drawn.some(uses)
       ? await file(`_assets/${name}.${await shortHash(body)}.js`, TYPES.js, body, 'immutable')
       : null;
-  // A Zoomable diagram's and a Slideshow's scripts (connected-content.md "Diagrams", "Slides").
-  const zoomFile = await own('diagram-zoom', ZOOM_KIND, DIAGRAM_ZOOM_JS);
-  const deckFile = await own('deck', DECK_KIND, DECK_JS);
+  const draws = (kind: string) => (d: DrawnPage) => d.kinds.has(kind);
+  const sends = (d: DrawnPage) => d.kinds.has('form') || d.kinds.has('contact');
   // A page with an animated node starts its entrances (docs/specs/030-site/animation.md "The script").
   const animates = (d: DrawnPage) => d.body.includes(' data-anim="');
-  const motionFile = drawn.some(animates)
-    ? await file(`_assets/motion.${await shortHash(ANIM_JS)}.js`, TYPES.js, ANIM_JS, 'immutable')
-    : null;
+  const searchFile = await script('docs-search', DOCS_SEARCH_JS, draws('docs'));
+  const formFile = await script('form', formScript(checked), sends);
+  // A Zoomable diagram's and a Slideshow's scripts (connected-content.md "Diagrams", "Slides").
+  const zoomFile = await script('diagram-zoom', DIAGRAM_ZOOM_JS, draws(ZOOM_KIND));
+  const deckFile = await script('deck', DECK_JS, draws(DECK_KIND));
+  const motionFile = await script('motion', ANIM_JS, animates);
   for (const f of [searchFile, formFile, zoomFile, deckFile, motionFile]) if (f) files.push(f);
   for (const f of plan.files)
     files.push(

@@ -99,7 +99,7 @@ All under `/api/sites/<id>/publish`, answered inside the site's Durable Object a
 - `PublishEvent`: `{ type: 'step', step: 'snapshot'|'pictures'|'build'|'check'|'upload'|'live', detail }`, then
   one `{ type: 'done', status, warnings }` or `{ type: 'failed', error, message, problems?, retryAfter? }`.
 - The modules: `publish-routes.ts` (the doors and who may use them), `publish-service.ts` (the publish, Roll Back
-  and the status, with everything it reaches passed in), `pictures.ts`, `fonts.ts`, `cloudflare-saas.ts`,
+  and the status, with everything it reaches passed in), `pictures.ts`, `videos.ts`, `site-files.ts` (what those two share), `fonts.ts`, `cloudflare-saas.ts`,
   `site-reports.ts`, `moderation.ts`, `publish-schema.ts`, `publish-env.ts`, `constants.ts`.
 
 ### Errors

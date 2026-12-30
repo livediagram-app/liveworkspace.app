@@ -1,12 +1,8 @@
 // The component library's calls (docs/specs/009-elements/components.md "Sharing, collaboration and storage"): read
-// the mains a session may see, make one, and patch one element by element. An offline site keeps its library
+// the mains a session may see, and make one. An offline site keeps its library
 // in its offline record instead.
 import type { ComponentResponse, ComponentsResponse } from '@livesites/api-schema';
-import {
-  isValidCanvasComponent,
-  type ComponentPatch,
-  type CanvasComponent,
-} from '@livesites/design';
+import { isValidCanvasComponent, type CanvasComponent } from '@livesites/design';
 import { isOfflineId, offlineLoadComponents, offlineSaveComponent } from '../offline/offline-store';
 import { outliving } from '@liveworkspace/workbench/lib/page-leave';
 import { API_BASE, apiFetch, apiHeaders, expectOk, expectOkOrNull } from './core';
@@ -53,30 +49,6 @@ export async function cloudPutComponent(
   const body = JSON.stringify(component);
   const res = await apiFetch(`${base(siteId)}/${encodeURIComponent(component.id)}`, {
     method: 'PUT',
-    headers: await apiHeaders(ownerId, { share: shareCode, body: true }),
-    body,
-    ...outliving(body),
-  });
-  return (await expectOk<ComponentResponse>(res, 'save component')).component;
-}
-
-/** Changes one main by a patch, applied to the stored main element by element; answers it as stored. `local` is
- *  this editor's copy, which an offline site stores as it is. */
-export async function apiPatchComponent(
-  ownerId: string,
-  siteId: string,
-  componentId: string,
-  patch: ComponentPatch,
-  shareCode: string | null,
-  local: CanvasComponent,
-): Promise<CanvasComponent> {
-  if (await isOfflineId(siteId)) {
-    await offlineSaveComponent(siteId, local);
-    return local;
-  }
-  const body = JSON.stringify(patch);
-  const res = await apiFetch(`${base(siteId)}/${encodeURIComponent(componentId)}`, {
-    method: 'PATCH',
     headers: await apiHeaders(ownerId, { share: shareCode, body: true }),
     body,
     ...outliving(body),

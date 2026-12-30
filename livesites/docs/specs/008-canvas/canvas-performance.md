@@ -3,8 +3,7 @@
 A board of a thousand elements feels like a board of ten: panning, zooming, selecting, dragging and
 drawing stay fluid, and a canvas at rest costs nothing. This spec states the budget, the reference
 board it is measured on, and the rules every canvas feature keeps so the cost of a gesture follows
-what the gesture touches, not the size of the board. The measurements behind it are in
-[Canvas performance on large boards](../../research/canvas-performance.md).
+what the gesture touches, not the size of the board.
 
 ## The reference board
 
@@ -27,14 +26,12 @@ takes as long as on the reference at 4×. A machine slower than the reference sp
 unthrottled, and its report says its numbers read harsher than the budget. Every report states the
 throttle it ran at.
 
-| Moment                     | Budget                                                                                   |
-| -------------------------- | ---------------------------------------------------------------------------------------- |
-| At rest                    | No main-thread work in any frame: no animation-frame loop, no observer that feeds itself |
-| Pan and zoom               | No task over 50 ms; no element view re-renders on a pan                                  |
-| Dragging a selection       | No task over 50 ms; the median frame within 33 ms                                        |
-| Marquee, pen stroke, hover | No task over 50 ms                                                                       |
-| Selecting or deselecting   | One task, within 100 ms                                                                  |
-| Opening the board          | Interactive within 3 s of the tab's data arriving                                        |
+| Moment                   | Budget                                                                                   |
+| ------------------------ | ---------------------------------------------------------------------------------------- |
+| At rest                  | No main-thread work in any frame: no animation-frame loop, no observer that feeds itself |
+| Pan and zoom             | No task over 50 ms; no element view re-renders on a pan                                  |
+| Selecting or deselecting | One task, within 100 ms                                                                  |
+| Opening the board        | Interactive within 3 s of the tab's data arriving                                        |
 
 A gesture's cost scales with what it changes and what is on screen, never with the whole board.
 
@@ -116,37 +113,6 @@ A gesture's cost scales with what it changes and what is on screen, never with t
   never the rest of the page, and the toolbars do not measure themselves again while the canvas redraws. Only the
   elements whose colours the pick changes draw again: one the pick leaves as it was (a hand-picked colour, a sticky)
   keeps its view as it is.
-- **The Map redraws its content when a gesture ends**, not on every frame of it. During a drag,
-  pan or stroke it keeps its last drawing and moves only its viewport rectangle; a remote edit
-  redraws it at most once every 250 ms. Opening a board draws the board first; the Map's picture
-  follows in a later render.
-- **The Map is one image.** It draws the board as a picture, not as a second copy of the board's
-  elements in the page, which every style pass, layout, hit test and collection would otherwise
-  walk. The lit window and the dimmed surround sit on a layer of their own above the picture, so a
-  pan moves the window without repainting the picture: Safari draws an SVG picture again in full
-  each time anything over it repaints. The Map's body is the one every editor shares
-  (`MinimapMap`, `@liveworkspace/workbench`).
-- **The Map draws what changed.** The picture is rebuilt when the board settles, from parts carried
-  over from the last build: each box's markup by its element (drawn again when its page's ink or
-  what its chart sits on changes), and each arrow's by the same rule as the layer's arrow geometry
-  (drawn again when its page's ink changes). The pages themselves are drawn every build. A drop
-  draws the boxes it changed and the arrows it reached, not the whole board again. A seeded test
-  checks that the carried-over picture equals one built afresh.
-- **Questions about neighbours ask a spatial index.** Anything that asks, for each element, which
-  other elements are near it (arrows passing behind boxes) queries one shared index of element
-  bounds, updated for the elements that changed, so its per-frame cost follows the neighbourhood,
-  not the board. A per-frame pass is never quadratic in the board. A question about a rect wider
-  than the board's occupied cells (a long arrow's) asks those cells instead, so its cost never grows
-  with how far apart two points are.
-- **Whole-board passes stay linear and run once.** What deliberately looks across the whole board
-  (alignment and distribution snapping, the endpoint spread, the arrow label pass) makes one
-  linear pass per frame at most, shared by everything that reads it.
-- **A move re-renders what moved.** A move, resize or reshape draws from a preview and writes the
-  design once, on release ([Drag preview](drag-preview.md)): the moved elements and the arrows
-  that depend on them re-render each frame, and nothing derived from the rest of the board is
-  recomputed. A preview frame renders neither the canvas nor the element layer: each element view
-  reads its own part of the preview, so a frame's work follows what moved, not the board, and only
-  what follows the moved selection (its chrome) reads the whole preview.
 - **A drop redraws what it reached.** A commit (a drop, a stroke, an edit) changes one element or a
   few, and redraws those and what they reach, not the board. Each arrow's geometry is carried over
   from the last board unless the change reaches it: a box it is pinned to, a box sharing a pin with
@@ -157,38 +123,6 @@ A gesture's cost scales with what it changes and what is on screen, never with t
   row in the layer is memoised on what it draws (its element, its arrow's geometry and label, its
   opacity, and the props every row shares), so a row nothing reached is not drawn again. Seeded
   tests check that the carried-over geometry equals the geometry derived afresh after random edits.
-- **A move that only translates renders nothing.** When a gesture shifts elements without
-  reshaping them (a move, of any number of elements), each of them is drawn where the site has
-  it, shifted by one offset written to the page outside React, so a move frame renders no element
-  view at all, however large the selection. Arrows with both ends on moved elements ride along the
-  same way; only an arrow with one end in the selection and the other outside it re-routes, frame by
-  frame ([Drag preview](drag-preview.md) "Moves ride an offset").
-- **A frame's arrow work is linear in what moved.** Which arrows a moved box crosses, and which
-  moved boxes cut an arrow, are asked of spatial grids (the arrows' bounds, bucketed once per
-  design change; the moved boxes, once per frame), never by scanning every moved element for
-  every arrow. What the moved boxes crossed where they started is the same on every frame of a
-  gesture, so it is asked once a gesture; the board the gesture is laid over is indexed once, not
-  once a frame. The endpoint spread over a preview's board places again only the fans that read
-  something the gesture moved, and gives exactly what placing every fan would. A move that rides
-  whole re-routes no arrow, so it builds no preview board at all. A union resize of 2,000 boxes and
-  1,999 arrows re-routed every arrow against every moved box, about half a second of script a
-  pointer move, and froze Safari for tens of seconds.
-- **Arrow labels ask their neighbourhood.** Laying a label out tests its candidate places against
-  the boxes and the labels already placed; both are asked of a grid of their bounds (the boxes built
-  once per board, the labels as they are placed), never by scanning every box and label for every
-  label. A label being typed or dragged asks the same of the other labels' places, built once per
-  label pass. Which other lines a label cuts (a bus several arrows share) asks a grid of the label
-  centres. The places are exactly those the scan gave, by a seeded equivalence test.
-- **Selection chrome derives a frame once.** Every piece of chrome that follows the selection (the
-  layer's resize box and pluses, the toolbars and popover) reads the same preview frame: the board
-  with the preview laid over it, and the selection derived from it, are built once a frame and
-  shared, never once per reader.
-- **Grips go on the one selection.** An element wears its edit grips (a box's resize handles and
-  edge anchors, an arrow's end, curve and elbow handles) only when it is the one selected element,
-  as a box always did. An arrow in a multi-selection shows its selection halo and no grips: a
-  select-all of a large board mounted a full set of grips for every arrow in it, each listening to
-  the pointer type, and threw them away on the next click. Every caller of one media query shares
-  one query list and one listener.
 - **A sweep moves one layer.** The marquee's rectangle changes on every frame of a sweep; it is held
   outside the editor's render state and only the rectangle reads it, so a frame of the sweep renders
   that one node and never the canvas, the element layer or the chrome. The rectangle sits on a
@@ -232,11 +166,6 @@ A gesture's cost scales with what it changes and what is on screen, never with t
   layer and the Map do not re-render for it. Handlers read the selection from the store when they
   run; effects that follow it (presence, scrolling a selection into view, the screen-reader
   announcement, dropping hidden elements from it) subscribe to the store.
-- **A press re-renders what shows the gesture.** Which drag is under way (a move, a resize, an arrow
-  handle's reshape) is held in one store per editor, not in the editor's state. The press that starts
-  one and a release that changes nothing re-render only what shows it (a reshaped arrow's frame, the
-  Shift hint), never the editor root; the drag's own listeners follow the store. A release that changes
-  the board re-renders what that change reaches, as any commit does.
 - **Derived layouts are computed once per change.** Arrow labels, ink projection and theme
   colours are laid out per element change and cached per element identity, as arrow labels are
   today.
@@ -258,17 +187,6 @@ A gesture's cost scales with what it changes and what is on screen, never with t
   under it, the paper) is worked out once per board and paper, and kept while that board is. A redraw
   that lifts sunk labels (the 3:1 walk, then the plain-paper walk) asks it of the stored board and the
   drawn one at most once each, not once per walk.
-
-- **Typing in a long label stays light.** A keystroke in a label's editor does work for the change, not
-  for the length of the text: in a 100,000-character text box it stays under 100 ms in a production build. The
-  browser lays a label out line by line in its own direction (`unicode-bidi: plaintext`, canvas-and-palette.md
-  "Labels"), which costs the square of a line's length: a 100,000-character line took 45 ms to lay out again on
-  every keystroke. So the editor never lays its text out that way: when the direction could differ from line to
-  line (right-to-left letters and more than one line) each line is its own isolated run in the direction of its
-  own first letter, and otherwise the whole text is one isolated run in the direction of its first letter. Both
-  draw the same as line by line, and neither costs more for a longer line. A text box that hugs its text measures a copy of the editor on every
-  keystroke; the copy is edited where the text changed rather than made afresh, so the browser lays out the
-  change, not the whole text again.
 
 ## Later
 
@@ -299,7 +217,7 @@ Taken up only when the rules above leave the budget unmet; each is a change to t
   with a selection showing asks for no animation frames.
 - **livesites has no performance probe.** The fork's canvas probe (`pnpm perf:canvas`, which built the reference board,
   ran each gesture at the reference speed and printed the budget table) ran by hand and in no workflow, and was removed
-  with its `e2e/perf` folder. The reference board stays as a unit-test fixture (`components/canvas/reference-board.ts`).
+  with its `e2e/perf` folder.
   A change that touches the canvas is held to the budget by the counts above and by tracing a gesture by hand
   (docs/instructions/trace-a-canvas-gesture.md).
 

@@ -287,6 +287,9 @@ Each step is its own PR, and both products build and pass their tests after ever
      stub (its wording differs), livediagram's and liveplanner's title bar (an older header layout), livedocuments'
      palette rows and each `privacy-art.css` palette. Each help app's CSS grows by at most 90 B gzipped; liveplanner's
      marketing stylesheet leaves out the card art it never draws (`@source not`).
+     `marketing-site` later gained the breadcrumb, `OtherCategories`, `FeatureCategoryHero`, `StoryBeat` and
+     `PromisePrism` (each app keeps its words, its scenes and its mark), and the cards and card-art stylesheets
+     livedesign and livesites drew alike, their words passed in (`components/feature-art`, `css/feature-art`).
 3. **The big ones** (`document`, `templates`, `ui`, `api-schema`, `edit-operations`,
    `agent-verbs`), in the same way, one per PR.
    - `ui`, first slice: `@liveworkspace/ui` (`packages/ui`) holds everything the four products' `ui`

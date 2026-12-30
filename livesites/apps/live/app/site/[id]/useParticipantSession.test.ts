@@ -14,7 +14,7 @@ describe('useParticipantSession', () => {
     const { result } = renderHook(() => useParticipantSession('edit'));
     const after = tab([]);
     expect(result.current.guardCommit(tab([theirs]), after)).toBe(after);
-    expect(result.current.can.remove(theirs as never)).toBe(true);
+    expect(result.current.can.level).toBe('edit');
   });
 
   it("stamps a Participant's add once its key is held, and holds back the rest with one notice", () => {

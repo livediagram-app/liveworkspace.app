@@ -123,9 +123,6 @@ export * from './wireframe-device';
 export * from './wireframe-page';
 // Screen links and back links (docs/specs/007-editor/wireframe-pages.md "Clickable prototypes").
 export * from './page-link';
-// Inspect (docs/specs/007-editor/wireframe-pages.md "Inspect"): a wireframe element's measurements and spacing.
-export * from './inspect-element';
-export * from './inspect-spacing';
 export {
   wireframeFrameOverSvg,
   wireframeFrameTheme,
@@ -357,7 +354,6 @@ export * from './shape-hit';
 // The band a shape's label sits in (docs/specs/008-canvas/canvas-and-palette.md "Shape primitives").
 export * from '@liveworkspace/element-model/label-body';
 export * from './shape-area';
-export * from './indicator-placement';
 export * from '@liveworkspace/element-model/anchor-choice';
 export * from '@liveworkspace/element-model/arrow-body-drop';
 export * from '@liveworkspace/element-model/geometry';

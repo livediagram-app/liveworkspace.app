@@ -6,8 +6,8 @@ node_modules/
 # Build output
 dist/
 # Anchored to the repo root on purpose. An unanchored `build/` matches a
-# directory of that name at ANY depth, and it silently untracked the palette's
-# Build help article (docs/specs/010-palette/build-category.md) at apps/help/app/palette/build/page.mdx: the
+# directory of that name at ANY depth, and it once silently untracked a help article
+# at .../palette/build/page.mdx: the
 # site still built locally because the file was on disk, and the
 # registry-to-disk test passed for the same reason, so only a fresh clone would
 # have shown the article missing. Nothing needs the unanchored form — every

@@ -92,7 +92,6 @@ export async function storedIds(page: Page, s: Setup): Promise<string[]> {
 export async function open(page: Page, s: Setup, { site = false }: { site?: boolean } = {}) {
   await page.addInitScript(() => {
     localStorage.setItem('livesites:v2:name-confirmed', '1');
-    localStorage.setItem('livesites:user-preferences:v1', JSON.stringify({ pagesTourSeen: true }));
   });
   // Listen on the socket from the moment it opens: the room's first presence frame can arrive before a listener
   // added after the socket event would be attached.

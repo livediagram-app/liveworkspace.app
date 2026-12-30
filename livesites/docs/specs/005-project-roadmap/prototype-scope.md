@@ -4,34 +4,28 @@ This spec says **where we are now** and **what's still ahead**, so contributors 
 
 ## Where we are now
 
-Seven apps: six deployable to Cloudflare Workers (with Static Assets for the three Next.js apps), and the CLI:
+Seven apps: five deployed as Cloudflare Workers (with Static Assets for the two Next.js apps), the MCP package and the CLI:
 
 - **marketing**: static landing site at `/`.
 - **live**: the page editor (clean routes, no `/live` prefix). Statically exported Next.js.
-- **help**: the help centre at `/help`. Statically exported Next.js with MDX articles.
 - **api**: Cloudflare Worker holding the REST endpoints + Durable Object per site, holding its content and running its realtime room.
+- **host**: Worker that serves published sites at `livesites.app/live/<name>` and on custom domains ([Publishing](../040-publishing/README.md)).
 - **mcp**: a package (no Worker of its own) that liveworkspace's one MCP, `mcp.liveworkspace.app`, runs to connect the editor to AI tools ([MCP server](../015-api/mcp-server.md)).
-- **router**: Worker that stitches marketing, live, help and api under one hostname, and redirects `/telemetry` to liveworkspace's dashboard ([Telemetry + public transparency dashboard](../017-telemetry/telemetry.md)).
+- **router**: Worker that stitches marketing, live, api and liveworkspace's one help centre (`/help`) under one hostname, and redirects `/telemetry` to liveworkspace's dashboard ([Telemetry + public transparency dashboard](../017-telemetry/telemetry.md)).
 - **cli**: the `livesites` command line ([CLI](../015-api/cli.md)), published to npm.
 
 The editor is real. Every tab is Pages ([Pages mode](../007-editor/pages-mode.md)):
 
-- **Pages**: a tab is a run of pages on a surround, each a wireframe page, one per route. Page sizes, backgrounds and patterns, the page panel, page layouts with a hover preview, page snapping, and page actions and reordering.
+- **Pages**: a tab is a run of pages on a surround, each a wireframe page, one per route.
 - **Wireframes** ([Wireframe pages](../007-editor/wireframe-pages.md)): device frames for a page at each breakpoint. Logo, photo and 3D model pages were cut in the fork ([Not in livesites](../002-project-scope/not-in-livesites.md)).
-- **Clickable prototypes** ([Wireframe pages](../007-editor/wireframe-pages.md) "Clickable prototypes", Work
-  Tracker 136): screen links and back links, set from Link Element's Screen mode or the link handle and shown by the
-  link marker; Prototype mode and its share link play them; the Flow view draws them on the canvas; agents read and
-  write them.
-- **On a page**: text, shapes, sticky notes, images, arrows, tables, progress bars and rings, star ratings, timelines, pie / bar / line charts, concept graphics and the Sankey, syntax-highlighted code blocks, tickable checklists, embeds, a curated single-colour icon catalogue and a ~190-strong colour-emoji sticker set ([Stickers](../010-palette/stickers.md)), a click-to-place polygon tool, comment threads, per-element links (including link-to-tab) and locks, and drop shadows ([Element shadows](../008-canvas/element-shadows.md)).
+- **Stored elements**, which the api, the agents and the exports read and write and the editor does not draw ([Not in livesites](../002-project-scope/not-in-livesites.md)): text, shapes, sticky notes, images, arrows, tables, progress bars and rings, star ratings, timelines, pie / bar / line charts, concept graphics and the Sankey, syntax-highlighted code blocks, tickable checklists, embeds, a curated single-colour icon catalogue and a ~190-strong colour-emoji sticker set ([Stickers](../010-palette/stickers.md)), polygons, comment threads, per-element links (including link-to-tab) and locks, and drop shadows ([Element shadows](../008-canvas/element-shadows.md)).
 - **Web components**: elements that lay themselves out (banner, callout, stat row, process, header, hero, card, badge, stack). See [Web components are elements; groups are gone](../009-elements/web-components-and-no-groups.md).
-- **Multi-select**: marquee drag, plain-click, shift-click, format painter.
-- **Layers**: per-tab Photoshop-style layers (their Layers panel retired on 8 November 2026); Bring to Front / Send to Back move elements between layers, and hidden layers stay out of exports. See [Layers](../006-site/layers.md).
-- **Rotation**: any boxed element tilts about its centre to a preset 45° angle from the right-click Rotation menu or the search palette's Rotate actions; the angle round-trips through copy / paste / duplicate / save ([Canvas and palette](../008-canvas/canvas-and-palette.md)).
-- **Templates**: the site templates, the wireframe layouts, and the blank pages. An empty tab opens on Start Building ([Template starts](../007-editor/start-diagramming.md)), and the Pages tour ([Pages tour](../007-editor/pages-tour.md)) is offered the first time.
+- **Layers**: per-tab Photoshop-style layers (their Layers panel retired on 8 November 2026): hidden layers stay out of exports. See [Layers](../006-site/layers.md).
+- **Rotation**: any boxed element tilts about its centre to a preset 45° angle, saved with it ([Canvas and palette](../008-canvas/canvas-and-palette.md)).
+- **Templates**: the site templates, the wireframe layouts, and the blank pages. A new site opens on Start a Site ([Site editor](../004-interface-design/site-editor.md)).
 - **Corners that scale down**: a corner preset is drawn at most a quarter of a shape's shorter side, so a small rounded square stays a rounded square ([Corner radius](../008-canvas/corner-radius.md)).
-- **Quick Style bar on mixed selections**: one bar styles any mix of selected elements at once, each row applying to the elements it fits and passing over the rest ([Quick Style bar](../008-canvas/quick-style-panel.md)).
 - **Themes**: presets (including the multi-colour palettes from [Multi-colour (rainbow) themes](../011-theme/multicolour-themes.md)) that recolour every page and element in one click. Only built-in themes exist. Every theme has a light and a dark half and follows each reader's own appearance setting ([Light and dark halves](../011-theme/light-and-dark.md)).
-- **Multiplayer**: live presence, cursors, selection rings, comments, laser-pointer broadcast via per-design Durable Object rooms ([API app](../015-api/api.md)). Concurrent edits to _different_ elements merge, the room orders mutations so everyone converges, and a dropped connection catches up on reconnect ([Realtime conflict resolution](../012-collaboration/realtime-conflict-resolution.md)).
+- **Multiplayer**: live presence, cursors, selection rings and comments via per-design Durable Object rooms ([API app](../015-api/api.md)). Concurrent edits to _different_ elements merge, the room orders mutations so everyone converges, and a dropped connection catches up on reconnect ([Realtime conflict resolution](../012-collaboration/realtime-conflict-resolution.md)).
 - **Undo and redo**: snapshot-based, personal to each editor, in the bottom-right cluster and on Cmd/Ctrl+Z.
 - **One tab per site**: an item holds tabs in storage, but a site is one tab and nothing in the editor adds, moves, links, files or splits tabs ([One site, one tab](../004-interface-design/site-editor.md)). The fork's [Tab folders](../006-site/tab-folders.md) stay in the storage model only.
 - **Trash**: a deleted site waits 30 days in the Explorer's Trash before it is purged; team sites go to their team Trash and Offline Mode sites to a local one. See [Trash](../013-workspace/trash.md).
@@ -43,7 +37,7 @@ The editor is real. Every tab is Pages ([Pages mode](../007-editor/pages-mode.md
 - **Shared With Me**: the Explorer lists the sites another owner has shared with the visitor, each opening through the link it was shared by while that link is live. The visitor can copy a shared site into their own files with the header's "Make a copy" button.
 - **Hybrid auth.** Guests get everything without signing in (full persistence keyed to a liveworkspace guest token kept in the browser; the [Auth + guest access](../014-identity/auth-and-guest-access.md) hard rule); a signed-in user's sites travel under their account id via Bearer-verified requests, which adds cross-device sync. Sign-in goes through the liveworkspace accounts Worker: `/sign-in/` and `/get-started/` hand off to the accounts site (email code), and account self-delete is in Settings. On sign-up, accounts merges the guest into the account and the guest's sites move with the index. The api worker verifies no Bearer when `ACCOUNTS_URL` or `API_RESOURCE` is unset, so there every visitor settles as a guest ([Open source + distribution](../002-project-scope/open-source-and-business-model.md)).
 - **Offline Mode** (optional, per site): a site saved only in this browser (IndexedDB), never on the server. The default for a guest at `/new`; converts either way later (Sync Site uploads it to your account, Take Offline pulls a cloud site down and deletes the server copy). See [Offline Mode](../006-site/offline-mode.md).
-- **Export / import**: export the active tab's pages as PDF, PNG or SVG, a logo page as its Logo Kit, a photo page as PNG, JPEG, WebP or PSD (or one file per layer), or the tab as a portable JSON file; import a JSON export into the active tab. The JSON envelope's `schemaVersion` lets the editor refuse files newer than it understands instead of silently corrupting state.
+- **Export / import**: export the active tab's pages as PDF, PNG or SVG, or the tab as a portable JSON file; import a JSON export into the active tab. The JSON envelope's `schemaVersion` lets the editor refuse files newer than it understands instead of silently corrupting state.
 - **Teams**: liveworkspace teams (Admin / Member roles, email invites, run on liveworkspace.app) shown in the Explorer, plus a per-team shared library of sites. See [Teams](../013-workspace/teams.md) and [Team shared sites](../013-workspace/team-shared-sites.md).
 - **Assigned actions**: a named, described piece of work attached to any element and assigned to a teammate, optionally by email. Actions live beside comments, so a site carries the follow-ups it generated instead of them leaking into a separate tracker. See [Assigned actions](../012-collaboration/assigned-actions.md).
 - **API tokens + public API**: signed-in users make `lwt_` tokens in Settings › API Tokens (here or on liveworkspace.app) and drive the REST API from outside the editor: scripts, CI, anything that can send a header. See [Public API and API tokens](../015-api/public-api-and-tokens.md).
@@ -71,7 +65,7 @@ The editor is real. Every tab is Pages ([Pages mode](../007-editor/pages-mode.md
 **No site content lives in `localStorage`.** A site is stored on the server, or in IndexedDB for an Offline Mode design, and `apps/live/lib/api-client.ts` is the single persistence boundary over both. `localStorage` holds only small per-browser state, under `livesites:*` keys:
 
 - **Identity bootstrap**: the guest participant id, the name-confirmed flag and the collaboration key (`lib/local-identity.ts`); signed-in users key their data off their account id instead.
-- **Device-local preferences and UI state**: the preferences cache ([User preferences](../007-editor/user-preferences.md)), the UI mode, the panel layout, per-tool configs (format painter, laser, spotlight), recent toolbar tiles, style memory, the Explorer and Settings views, and the keyboard-shortcuts switch.
+- **Device-local preferences and UI state**: the preferences cache ([User preferences](../007-editor/user-preferences.md)), the UI mode, the panel layout, the Explorer and Settings views, and the keyboard-shortcuts switch.
 - **One-off prompts and counters**: the sign-in prompt and banner dismissals, the last active day.
 
 ## Later

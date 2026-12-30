@@ -8,17 +8,14 @@ import {
 } from '@liveworkspace/workbench/lib/canvas-gesture';
 import { useCanvasPanAndMarquee } from './useCanvasPanAndMarquee';
 
-// Held Space turns a canvas drag into a pan (docs/specs/008-canvas/canvas-and-palette.md). The pointerdown reads the
-// ref; the cursor is rendered from the state, so both must follow the key.
+// Held Space turns a canvas drag into a pan (docs/specs/008-canvas/canvas-and-palette.md). The pointerdown reads
+// the ref.
 function setup() {
   return renderHook(() =>
     useCanvasPanAndMarquee({
       viewportZoom: 1,
       setViewportOffset: vi.fn(),
-      elements: [],
-      wrapperRef: { current: null },
       onDeselect: vi.fn(),
-      onSelectMarquee: vi.fn(),
     }),
   );
 }
@@ -29,16 +26,13 @@ const key = (type: 'keydown' | 'keyup', target: EventTarget = document.body) =>
   });
 
 describe('useCanvasPanAndMarquee space-held modifier', () => {
-  it('renders held while Space is down, and released on keyup', () => {
+  it('is held while Space is down, and released on keyup', () => {
     const { result } = setup();
-    expect(result.current.spaceHeld).toBe(false);
 
     key('keydown');
-    expect(result.current.spaceHeld).toBe(true);
     expect(result.current.spaceHeldRef.current).toBe(true);
 
     key('keyup');
-    expect(result.current.spaceHeld).toBe(false);
     expect(result.current.spaceHeldRef.current).toBe(false);
   });
 
@@ -47,59 +41,8 @@ describe('useCanvasPanAndMarquee space-held modifier', () => {
     const input = document.createElement('input');
     document.body.append(input);
     key('keydown', input);
-    expect(result.current.spaceHeld).toBe(false);
     expect(result.current.spaceHeldRef.current).toBe(false);
     input.remove();
-  });
-});
-
-// A rotated element is selected by the box it is drawn in (docs/specs/008-canvas/canvas-and-palette.md
-// "Rotation"): its turned corners, not its unrotated box.
-describe('useCanvasPanAndMarquee rotated elements', () => {
-  // A 60 x 10 bar centred on (50, 50), stood upright: drawn across x 45..55, y 20..80.
-  const bar = {
-    id: 'r',
-    type: 'shape',
-    shape: 'square',
-    x: 20,
-    y: 45,
-    width: 60,
-    height: 10,
-    rotation: 90,
-  };
-  function sweep(from: [number, number], to: [number, number]) {
-    const deps = {
-      viewportZoom: 1,
-      setViewportOffset: vi.fn(),
-      elements: [bar] as never,
-      wrapperRef: {
-        current: { getBoundingClientRect: () => ({ left: 0, top: 0, width: 500, height: 500 }) },
-      } as never,
-      onDeselect: vi.fn(),
-      onSelectMarquee: vi.fn(),
-    };
-    const hook = renderHook(() => useCanvasPanAndMarquee(deps));
-    act(() =>
-      hook.result.current.setMarquee({
-        startX: from[0],
-        startY: from[1],
-        currentX: from[0],
-        currentY: from[1],
-      }),
-    );
-    act(() => {
-      window.dispatchEvent(new PointerEvent('pointermove', { clientX: to[0], clientY: to[1] }));
-      window.dispatchEvent(new PointerEvent('pointerup', { clientX: to[0], clientY: to[1] }));
-    });
-    return deps.onSelectMarquee.mock.calls[0]![0] as Set<string>;
-  }
-
-  it('selects it when the box holds its drawn corners', () => {
-    expect(sweep([40, 15], [60, 85])).toEqual(new Set(['r']));
-  });
-
-  it('leaves it when the box holds only its unrotated footprint', () => {
-    expect(sweep([15, 40], [85, 60])).toEqual(new Set());
   });
 });
 
@@ -150,10 +93,7 @@ describe('useCanvasPanAndMarquee tap', () => {
       useCanvasPanAndMarquee({
         viewportZoom: 1,
         setViewportOffset: vi.fn(),
-        elements: [],
-        wrapperRef: { current: null },
         onDeselect,
-        onSelectMarquee: vi.fn(),
         isPinchingRef: { current: pinching },
       }),
     );
@@ -212,16 +152,10 @@ describe('useCanvasPanAndMarquee tap', () => {
 // (pointercancel, no pointerup) ends there, rather than following a pointer with no button held and landing on the
 // next release.
 describe('useCanvasPanAndMarquee pointercancel', () => {
-  const square = { id: 'a', type: 'shape', shape: 'square', x: 10, y: 10, width: 20, height: 20 };
   const deps = () => ({
     viewportZoom: 1,
     setViewportOffset: vi.fn(),
-    elements: [square] as never,
-    wrapperRef: {
-      current: { getBoundingClientRect: () => ({ left: 0, top: 0, width: 500, height: 500 }) },
-    } as never,
     onDeselect: vi.fn(),
-    onSelectMarquee: vi.fn(),
   });
   const pointer = (type: string, x: number, y = x) =>
     act(() => {
@@ -236,7 +170,6 @@ describe('useCanvasPanAndMarquee pointercancel', () => {
     pointer('pointercancel', 100);
     expect(hook.result.current.marquee).toBe(false);
     pointer('pointerup', 200);
-    expect(d.onSelectMarquee).not.toHaveBeenCalled();
     expect(d.onDeselect).not.toHaveBeenCalled();
   });
 
@@ -274,12 +207,7 @@ describe('useCanvasPanAndMarquee under a pinch', () => {
     const deps = {
       viewportZoom: 1,
       setViewportOffset: vi.fn(),
-      elements: [],
-      wrapperRef: {
-        current: { getBoundingClientRect: () => ({ left: 0, top: 0, width: 500, height: 500 }) },
-      } as never,
       onDeselect: vi.fn(),
-      onSelectMarquee: vi.fn(),
       isPinchingRef,
     };
     const { result } = renderHook(() => useCanvasPanAndMarquee(deps));
@@ -320,7 +248,6 @@ describe('useCanvasPanAndMarquee under a pinch', () => {
     isPinchingRef.current = true;
     pointer('pointermove', 60);
     pointer('pointerup', 60);
-    expect(deps.onSelectMarquee).not.toHaveBeenCalled();
     expect(deps.onDeselect).not.toHaveBeenCalled();
     expect(result.current.marquee).toBe(false);
   });
@@ -330,16 +257,10 @@ describe('useCanvasPanAndMarquee under a pinch', () => {
 describe('useCanvasPanAndMarquee and another pointer', () => {
   function twoPointers() {
     const setViewportOffset = vi.fn();
-    const onSelectMarquee = vi.fn();
     const deps = {
       viewportZoom: 1,
       setViewportOffset,
-      elements: [],
-      wrapperRef: {
-        current: { getBoundingClientRect: () => ({ left: 0, top: 0, width: 500, height: 500 }) },
-      } as never,
       onDeselect: vi.fn(),
-      onSelectMarquee,
     };
     const { result } = renderHook(() => useCanvasPanAndMarquee(deps as never));
     // A move lands on the next animation frame, so each event waits for one.
@@ -350,7 +271,7 @@ describe('useCanvasPanAndMarquee and another pointer', () => {
         );
         await new Promise((done) => requestAnimationFrame(done));
       });
-    return { result, pointer, setViewportOffset, onSelectMarquee };
+    return { result, pointer, setViewportOffset };
   }
   const OTHERS = ['pointermove', 'pointerup', 'pointercancel'];
 
@@ -390,5 +311,21 @@ describe('useCanvasPanAndMarquee and another pointer', () => {
     expect(result.current.marqueeStore.get()).toMatchObject({ currentX: 30, currentY: 30 });
     await pointer('pointercancel', 1, 30);
     expect(result.current.marqueeStore.get()).toBeNull();
+  });
+});
+
+// A site has nothing to sweep up, so a sweep lets go of the selection as a plain press does.
+describe('useCanvasPanAndMarquee marquee release', () => {
+  it('deselects however far it swept', () => {
+    const onDeselect = vi.fn();
+    const { result } = renderHook(() =>
+      useCanvasPanAndMarquee({ viewportZoom: 1, setViewportOffset: vi.fn(), onDeselect }),
+    );
+    act(() => result.current.setMarquee({ startX: 0, startY: 0, currentX: 0, currentY: 0 }));
+    act(() => {
+      window.dispatchEvent(Object.assign(new Event('pointerup'), { clientX: 200, clientY: 200 }));
+    });
+    expect(onDeselect).toHaveBeenCalledTimes(1);
+    expect(result.current.marquee).toBe(false);
   });
 });

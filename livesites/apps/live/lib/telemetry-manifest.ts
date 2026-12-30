@@ -33,9 +33,8 @@ export const EMITTED_EVENT_PAIRS: readonly string[] = [
   'Comment·Resolved',
   'Comment·Unresolved',
   // Community (docs/specs/025-community/community.md "Telemetry"): publish, Edit Listing and Remove
-  // From Community in the Share dialog; Copied a Community tile chosen in the template start (StartWith).
+  // From Community in the Share dialog.
   'Community·Changed',
-  'Community·Copied',
   'Community·Removed',
   'Community·Shared',
   // Landing funnel (docs/specs/019-marketing/landing-funnel.md): a public-page CTA brought somebody to /new
@@ -69,37 +68,22 @@ export const EMITTED_EVENT_PAIRS: readonly string[] = [
   'Document·Shared',
   'Document·Tested',
   'Document·Toggled',
-  // The markers (docs/specs/023-draw-mode/drawing-tools.md): a marker's colour or width changed,
-  // a stroke flipped between ink and a shape.
-  'Draw·Changed',
-  'Draw·Toggled',
   'Document·Undone',
   'Element·Added',
   'Element·Changed',
-  'Element·Copied',
   'Element·Deleted',
   'Element·Duplicated',
   'Element·Linked',
-  'Element·Locked',
   // A site's page moved inside another or out of one (docs/specs/004-interface-design/site-editor.md "Pages sidebar").
   'Element·Moved',
   'Element·Reordered',
   // A search submitted in the image picker (docs/specs/009-elements/image-search.md).
   'Element·Searched',
-  'Element·Selected',
-  'Element·Toggled',
   'Element·Unlinked',
-  'Element·Unlocked',
-  // Playback started on a video element (docs/specs/009-elements/youtube-video.md),
-  // or a search result attached to an image (docs/specs/009-elements/image-search.md).
-  'Element·Used',
   'Error·Api',
   'Error·Client',
   // A degradation the load was carried through rather than stopped by (lib/api/error-report.ts).
   'Error·Warning',
-  // An editor freed an element somebody else was holding (docs/specs/007-editor/live-app.md lock), type
-  // 'Unlocked'. The category keeps the name the dashboard already counts it under.
-  'Facilitator·Changed',
   // The Explorer's filter lens (docs/specs/013-workspace/explorer-filters.md "Telemetry"): a facet that gained a value.
   'Explorer·Selected',
   'Folder·Changed',
@@ -111,15 +95,9 @@ export const EMITTED_EVENT_PAIRS: readonly string[] = [
   // Explorer Home (docs/specs/013-workspace/explorer-home.md): Opened and Selected for the first run's welcome.
   'Home·Opened',
   'Home·Selected',
-  'Layer·Renamed',
   // The Library (liveworkspace/docs/specs/006-media/libraries.md "Telemetry"): typed Personal or Team.
   'Library·Added',
   'Library·Created',
-  'Note·Added',
-  'Note·Changed',
-  'Note·Deleted',
-  'Note·Opened',
-  'Note·Used',
   'Participant·Created',
   'Participant·Returned',
   'Search·Opened',
@@ -132,22 +110,18 @@ export const EMITTED_EVENT_PAIRS: readonly string[] = [
   'Snapshot·Deleted',
   'Snapshot·Reverted',
   'Tab·Added',
-  'Tab·Aligned',
   'Tab·Changed',
   'Tab·Closed',
   'Tab·Created',
   'Tab·Deleted',
-  'Tab·Imported',
   'Tab·Loaded',
   'Tab·Moved',
   'Tab·Opened',
   'Tab·Removed',
-  'Tab·Renamed',
   'Tab·Selected',
   'Team·Added',
   'Team·Moved',
   'Team·Removed',
-  'Template·Changed',
   'Template·Used',
   'Theme·Changed',
   'Trash·Cleared',
@@ -178,5 +152,4 @@ export const EMITTED_EVENT_PAIRS: readonly string[] = [
   'Walkthrough·Played',
   'Walkthrough·Refused',
   'Walkthrough·Started',
-  'UI·View',
 ];

@@ -14,8 +14,8 @@ Specs live in numbered category folders: the reserved `001`–`005` first (visio
 - ./004-interface-design/README.md - when working on the visual language: colour, fonts, motion, accessibility, shared UI mechanics
 - ./005-project-roadmap/README.md - when asking where the product is now and what is still ahead
 - ./006-site/README.md - when working on the site model and its domain language: tabs, pages, layers, storage, snapshots, offline sites, stroke points
-- ./007-editor/README.md - when working on the live editor shell: routes, Pages (a site's pages at each breakpoint), preferences, panels, tours (incl. Show Me), AI, command palette
-- ./008-canvas/README.md - when working on canvas tools and gestures: arrows, snapping, sizing, corner radius, finishes (Flexible / Professional / Sketch / Marker), tool panels and the Quick Style bar
+- ./007-editor/README.md - when working on the live editor shell: routes, Pages (a site's pages at each breakpoint), preferences, panels, AI, command palette
+- ./008-canvas/README.md - when working on how stored elements draw: arrows, corner radius, finishes (Flexible / Professional / Sketch / Marker), and the canvas's own pan and zoom
 - ./009-elements/README.md - when adding or changing an element kind or its content
 - ./010-palette/README.md - when working on the palette: categories, per-kind layouts and Popular, icon and sticker catalogues, presets
 - ./011-theme/README.md - when working on tab themes: built-in and multi-colour themes

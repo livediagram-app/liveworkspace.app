@@ -23,21 +23,13 @@ import {
 import { rowDropIndex } from '@liveworkspace/workbench/hooks/ui/useRowReorderDrag';
 import { isDragTravel } from '@liveworkspace/workbench/lib/press-gestures';
 import type { Breakpoint } from '@livesites/design/site';
-import { kindLabel, sectionVariant } from '@livesites/templates/site';
 import { ToolButton } from '../site-ui';
 import { useSite } from '../useSite';
 import { useSiteEditor } from '../site-editor-store';
-import { onlyOne, selectedItem } from './selected-item';
+import { limitWords, onlyOne, selectedItem } from './selected-item';
 import { titleNoun, useItemActions } from './useItemActions';
-import {
-  caretBox,
-  dropSlot,
-  flowOf,
-  handlePoints,
-  toolbarPoint,
-  type Box,
-  type Flow,
-} from './item-geometry';
+import { caretBox, dropSlot, flowOf, handlePoints, toolbarPoint, type Flow } from './item-geometry';
+import { frameHost, frameOf, type Box } from '../frame-geometry';
 import { PAGE_LEAVES } from '../toolbar-place';
 import { FRAME_MOVED } from '../canvas-motion';
 
@@ -57,24 +49,6 @@ const HANDLE_R = 11;
 /** `content` is the page's leaves outside the item, which its toolbar keeps off. */
 type Geom = { item: Box; boxes: Box[]; flow: Flow; frameWidth: number; content: Box[] };
 type Drag = { from: number; slot: { index: number; side: 'before' | 'after' } | null };
-
-/** The frame's host and the scale it is drawn at. */
-function frameOf(pageId: string, frame: Breakpoint) {
-  const host = document.querySelector<HTMLElement>(
-    `[data-site-page="${CSS.escape(pageId)}"] [data-site-frame="${frame}"]`,
-  );
-  const root = host?.shadowRoot;
-  if (!host || !root) return null;
-  const h = host.getBoundingClientRect();
-  const scale = h.width / host.offsetWidth || 1;
-  const toFrame = (r: DOMRect): Box => ({
-    top: (r.top - h.top) / scale,
-    left: (r.left - h.left) / scale,
-    width: r.width / scale,
-    height: r.height / scale,
-  });
-  return { host, root, toFrame, scale };
-}
 
 function measure(pageId: string, frame: Breakpoint, itemId: string, ids: string[]): Geom | null {
   const f = frameOf(pageId, frame);
@@ -138,9 +112,7 @@ export function ItemControls({
     window.addEventListener('resize', bump);
     // An entrance or a hover finished moving what it measured (canvas-motion.ts).
     window.addEventListener(FRAME_MOVED, bump);
-    const host = document.querySelector(
-      `[data-site-page="${CSS.escape(pageId)}"] [data-site-frame="${frame}"]`,
-    );
+    const host = frameHost(pageId, frame);
     const ro = host && typeof ResizeObserver !== 'undefined' ? new ResizeObserver(bump) : null;
     if (host) ro?.observe(host);
     return () => {
@@ -182,8 +154,7 @@ export function ItemControls({
   const row = geom.flow === 'row';
   const handles = handlePoints(geom.item, geom.flow, 28 / zoom);
   const screen = 1 / zoom;
-  const layout = sectionVariant(section.variant)?.label ?? kindLabel(section.kind);
-  const fullWhy = `${layout} shows ${limits.max} ${limits.max === 1 ? noun[0] : noun[1]} at most.`;
+  const words = limitWords(section, limits, noun);
 
   const beginDrag = (e: React.PointerEvent<HTMLButtonElement>) => {
     if (e.button !== 0) return;
@@ -359,7 +330,7 @@ export function ItemControls({
           />
           <ToolButton
             label="Duplicate"
-            description={full ? fullWhy : `Add a copy of the ${noun[0]} after it.`}
+            description={full ? words.most : `Add a copy of the ${noun[0]} after it.`}
             icon={<Dup />}
             disabled={full}
             onClick={() => actions.duplicate(section.id, item.id, group)}
@@ -368,9 +339,7 @@ export function ItemControls({
           <ToolButton
             label="Remove"
             description={
-              fewest
-                ? `${layout} keeps ${limits.min} ${limits.min === 1 ? noun[0] : noun[1]} at least.`
-                : `Take the ${noun[0]} off the section. Undo brings it back.`
+              fewest ? words.fewest : `Take the ${noun[0]} off the section. Undo brings it back.`
             }
             icon={<Bin />}
             disabled={fewest}

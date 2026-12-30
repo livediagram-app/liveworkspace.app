@@ -8,16 +8,11 @@
 // owns `ready` and the scheme: the editor reports its site as the frame's place instead of `ready`, on
 // every tab change and rename (blueprint "Workspace messages").
 import { useEffect, useEffectEvent, useRef } from 'react';
-import {
-  CHANGESET_REVEAL_MS,
-  WORKBENCH_SELECTION_SETTLE_MS,
-  type ShareRole,
-} from '@livesites/api-schema';
+import { WORKBENCH_SELECTION_SETTLE_MS, type ShareRole } from '@livesites/api-schema';
 import { computeRefs, resolveRef, type Tab } from '@livesites/design';
 import { selectionReference } from '@livesites/site-views';
 import { setAppearanceOverride } from '@livesites/ui';
 import type { WorkbenchSiteSession } from '@/components/providers/workbench-session-context';
-import type { RevealStore } from '@liveworkspace/workbench/lib/changeset-reveals';
 import { selectionIds, type SelectionStore } from '@liveworkspace/workbench/lib/selection-store';
 
 export function useWorkbenchMessages(opts: {
@@ -35,9 +30,6 @@ export function useWorkbenchMessages(opts: {
   revOf: (tabId: string) => number;
   // The changeset toast's Show: the tab, then the elements framed.
   revealInView: (tabId: string, ids: readonly string[]) => void;
-  reveals: RevealStore;
-  // The person's colour, for the reveal outline (WB18).
-  selfColor: string;
 }): void {
   const { workbench, hydrated, siteId, activeId, selection } = opts;
   const port = workbench?.port ?? null;
@@ -154,7 +146,6 @@ export function useWorkbenchMessages(opts: {
   const activeTabName = activeTabOf()?.name ?? null;
   useEffect(() => reportPlace(), [opts.siteName, activeTabName, opts.sessionRole]);
 
-  const revealCount = useRef(0);
   const reveal = useEffectEvent((refs: readonly string[]) => {
     const tab = activeTabOf();
     if (!tab) return;
@@ -169,14 +160,6 @@ export function useWorkbenchMessages(opts: {
     if (missed > 0) console.warn('[workbench] reveal-missed', { count: missed });
     if (ids.size === 0) return;
     opts.revealInView(tab.id, [...ids]);
-    revealCount.current += 1;
-    opts.reveals.add({
-      changesetId: `workbench-reveal-${revealCount.current}`,
-      tabId: tab.id,
-      color: opts.selfColor,
-      ids: [...ids],
-      until: Date.now() + CHANGESET_REVEAL_MS,
-    });
   });
 
   useEffect(() => {

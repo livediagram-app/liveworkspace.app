@@ -1,38 +1,29 @@
 # The card: blueprint
 
-Derived from [The card](../card.md). Defaults in [DEFAULTS.md](DEFAULTS.md) as `Dn`. The card joins the web
-components family ([web-components.md](web-components.md)): it reuses their face routing, `InlineTextLine`, `WebRows`
-and the rows menu, and only what differs is written here.
-
-| File                                                                       | Role                                                                                                          |
-| -------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------- |
-| `../packages/element-model/src/card.ts`                                    | `CardMedia`, bounds, `cardLayout`, `cardTagWidth`, `withCardMedia`, `withCardHeader`, `migrateLegacyCallouts` |
-| `packages/design/src/shape-kind.ts`                                        | `'card'` in `ShapeKind` / `SHAPE_KINDS`                                                                       |
-| `../packages/element-model/src/web-components.ts`                          | `'card'` in `WebComponentShape`; `tags` in `WebRows`                                                          |
-| `packages/design/src/element-types.ts`, `element-fields.ts`                | `cardMedia`, `cardHeader`, `tags`                                                                             |
-| `packages/design/src/validate-shape.ts`                                    | Bounds for the three fields                                                                                   |
-| `packages/design/src/shape-factory.ts`, `component-factories.ts`           | Default size, starting content, the Callout preset                                                            |
-| `packages/design/src/colors.ts`                                            | `card` in `RADIUS_SHAPES`; `acceptsInlineIcon` true                                                           |
-| `../packages/element-model/src/svg-render-card.ts`                         | `svgCard`: the headless body                                                                                  |
-| `packages/design/src/stored-elements.ts`                                   | `migrateLegacyCallouts` joins `migrateStoredElements`                                                         |
-| `packages/design/src/element-normalise.ts`                                 | An agent's `callout` becomes a card on write                                                                  |
-| `../packages/workbench/src/components/canvas/web/CardFace.tsx`             | The canvas face (`card`, and `callout` before migration)                                                      |
-| `apps/live/components/palette/CardMenuSection.tsx`                         | Header Band, Media tiles, Tags rows                                                                           |
-| `apps/live/components/palette/palette-tile-defs.tsx`, `palette-layouts.ts` | Card tile, Callout tile → card preset                                                                         |
-| `apps/live/lib/element-telemetry.ts`                                       | `Card` tokens                                                                                                 |
+| File                                                             | Role                                                                                                          |
+| ---------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------- |
+| `../packages/element-model/src/card.ts`                          | `CardMedia`, bounds, `cardLayout`, `cardTagWidth`, `withCardMedia`, `withCardHeader`, `migrateLegacyCallouts` |
+| `packages/design/src/shape-kind.ts`                              | `'card'` in `ShapeKind` / `SHAPE_KINDS`                                                                       |
+| `../packages/element-model/src/web-components.ts`                | `'card'` in `WebComponentShape`; `tags` in `WebRows`                                                          |
+| `packages/design/src/element-types.ts`, `element-fields.ts`      | `cardMedia`, `cardHeader`, `tags`                                                                             |
+| `packages/design/src/validate-shape.ts`                          | Bounds for the three fields                                                                                   |
+| `packages/design/src/shape-factory.ts`, `component-factories.ts` | Default size, starting content, the Callout preset                                                            |
+| `packages/design/src/colors.ts`                                  | `card` in `RADIUS_SHAPES`; `acceptsInlineIcon` true                                                           |
+| `../packages/element-model/src/svg-render-card.ts`               | `svgCard`: the headless body                                                                                  |
+| `packages/design/src/stored-elements.ts`                         | `migrateLegacyCallouts` joins `migrateStoredElements`                                                         |
+| `packages/design/src/element-normalise.ts`                       | An agent's `callout` becomes a card on write                                                                  |
 
 ## Domain and naming
 
-| Term           | Identifier                                   | Meaning                                          |
-| -------------- | -------------------------------------------- | ------------------------------------------------ |
-| Card           | `shape: 'card'`                              | The element                                      |
-| Slot           | (prose only)                                 | Header band, media, title, meta line, body, tags |
-| Media          | `CardMedia = 'badge' \| 'tile' \| 'initial'` | Absent = none                                    |
-| Header band    | `cardHeader: true`                           | Absent = off                                     |
-| Title          | `pageTitle`                                  | Shared masthead field                            |
-| Meta line      | `pageSubtitle`                               | Shared masthead field                            |
-| Tag            | `tags[i]`                                    | One chip                                         |
-| Callout preset | `CALLOUT_PRESET`                             | `cardMedia: 'badge'`, title, body                |
+| Term        | Identifier                                   | Meaning                                          |
+| ----------- | -------------------------------------------- | ------------------------------------------------ |
+| Card        | `shape: 'card'`                              | The element                                      |
+| Slot        | (prose only)                                 | Header band, media, title, meta line, body, tags |
+| Media       | `CardMedia = 'badge' \| 'tile' \| 'initial'` | Absent = none                                    |
+| Header band | `cardHeader: true`                           | Absent = off                                     |
+| Title       | `pageTitle`                                  | Shared masthead field                            |
+| Meta line   | `pageSubtitle`                               | Shared masthead field                            |
+| Tag         | `tags[i]`                                    | One chip                                         |
 
 ## Behaviour and state
 
@@ -67,12 +58,8 @@ and the rows menu, and only what differs is written here.
 
 ### Writes
 
-- Title / meta: `setPageHeading` (`MASTHEAD_SHAPES` gains `card`), unchanged semantics (empty → `undefined`).
 - Tags: `withWebRows(el, { tags })`, each `clampCardTag` (collapse, trim, `cutText` to 32: never half an emoji), count sliced to 6, an empty
   array stores `undefined`; append adds `'Tag'` (D178).
-- `withCardMedia(el, media | null)`, `withCardHeader(el, on)`: menu writes via the generic style ops, telemetry
-  `CardSlots`.
-- Icon drop on a card with no media sets `cardMedia: 'tile'` alongside `iconId` (`applyInlineIconToEl`).
 
 ### Callout migration
 
@@ -161,38 +148,16 @@ card; the in-place lines are inert unless the card is selected.
 - Starting content (D179): 300 × 150, tile media with `iconId: 'credit-card'`, title "Payments", meta
   "Stripe, EU region", body "Takes card payments and issues refunds.", tags `['PCI', 'v2']`.
 - Callout preset (D180): 380 × 116, badge, title "Heads up", body "A short note with some supporting detail."
-- Placeholders while empty and editable: "Title", "Meta line", "Tag".
-- Menu section **Card** (Tools flyout): **Header Band**, **Title** and **Meta Line** toggle rows (`withCardLine`,
-  starting words "Title" / "Meta line"), **Media** tiles (None, Badge, Tile, Initial); a **Tags** section (the web
-  rows editor, Add Tag, 32-character rows).
-- Ring add: **Add Tag** while under 6.
-
-## Accessibility
-
-In-place lines: `role="textbox"`, labels "Card title", "Card meta line", "Tag 1" …; menu tiles have names ("No Media",
-"Badge Media", "Tile Media", "Initial Media"); media is `aria-hidden`.
-
-## Web experience
-
-In-place edits touch the DOM until blur, then one commit (INP); no layout reads.
-
-## Observability
-
-Telemetry only: `Element·Added·Card` on create, `Element·Changed·CardSlots` (band, media), `Element·Changed·Card`
-(tags from the menu or ring). The migration emits nothing (as the group migration).
 
 ## Testing
 
-| Rule                                                    | Test file                                                 |
-| ------------------------------------------------------- | --------------------------------------------------------- |
-| Layout per slot combination, dropping, tags overflow    | `packages/design/src/card.test.ts`                        |
-| Writes: media, header, tags bounds (I1)                 | same                                                      |
-| Callout migration (I2), idempotent, untouched array     | same + `stored-elements.test.ts`                          |
-| Validation bounds                                       | same                                                      |
-| Export draws each slot (I3)                             | same (`svgCard`)                                          |
-| Face: slots render, lines inert until selected, commits | `apps/live/components/canvas/web/CardFace.test.tsx`       |
-| Menu section writes                                     | `apps/live/components/palette/CardMenuSection.test.tsx`   |
-| Callout tile places a card                              | `apps/live/components/palette/palette-tile-defs.test.tsx` |
+| Rule                                                 | Test file                          |
+| ---------------------------------------------------- | ---------------------------------- |
+| Layout per slot combination, dropping, tags overflow | `packages/design/src/card.test.ts` |
+| Writes: media, header, tags bounds (I1)              | same                               |
+| Callout migration (I2), idempotent, untouched array  | same + `stored-elements.test.ts`   |
+| Validation bounds                                    | same                               |
+| Export draws each slot (I3)                          | same (`svgCard`)                   |
 
 ## Constants and configuration
 

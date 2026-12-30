@@ -43,7 +43,7 @@ export function elementKindLabel(el: Element): string {
     case 'freehand':
       // The marker pen (docs/specs/008-canvas/highlighter.md) and polygon tool (docs/specs/008-canvas/polygon-tool.md) both commit
       // freehands; name them by what the user drew (matching the live
-      // app's kindLabel in element-names.ts).
+      // editor's label).
       if (el.pen === 'highlighter') return 'Highlight';
       if (el.straightEdges) return el.closed ? 'Polygon' : 'Polyline';
       return 'Sketch';

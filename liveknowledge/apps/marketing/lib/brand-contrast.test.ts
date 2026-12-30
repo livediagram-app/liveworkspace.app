@@ -94,7 +94,9 @@ describe('brand text contrast', () => {
     expect(read('../../../../packages/marketing-site/src/components/ClosingCta.tsx')).toContain(
       `bg-[${INDIGO}]`,
     );
-    expect(read('../components/PromisePrism.tsx')).toContain(`bg-[${INDIGO}]`);
+    expect(read('../../../../packages/marketing-site/src/components/PromisePrism.tsx')).toContain(
+      `bg-[${INDIGO}]`,
+    );
     expect(read('../components/TryItCard.tsx')).toMatch(/bg-brand-700 .*dark:bg-brand-700/);
     expect(read('../../../../packages/marketing-site/src/lib/eyebrow.ts')).toContain(
       'text-brand-700',

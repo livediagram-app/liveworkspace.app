@@ -335,65 +335,6 @@ describe('buildSearchResults: team library (docs/specs/013-workspace/team-shared
       { kind: 'site', id: 'td', name: 'Roadmap', team: { id: 'team1', name: 'Platform' } },
     ]);
   });
-
-  it('surfaces palette items as an "Add to canvas" group, matched on name + keywords', () => {
-    const paletteItems = [
-      {
-        id: 'shape:cylinder',
-        name: 'Cylinder',
-        keywords: 'shape database storage',
-        add: { type: 'shape' as const, shapeKind: 'cylinder' as const },
-      },
-      {
-        id: 'icon:bucket',
-        name: 'Bucket',
-        keywords: 'icon storage pail',
-        add: { type: 'icon' as const, iconId: 'bucket' },
-      },
-    ];
-    const out = buildSearchResults({ query: 'storage', sites: [], folders: [], paletteItems });
-    const palette = out.find((g) => g.key === 'palette')!;
-    expect(palette.items.map((i) => (i.kind === 'palette' ? i.id : null))).toEqual([
-      'shape:cylinder',
-      'icon:bucket',
-    ]);
-  });
-
-  it('ranks the element whose name matches above keyword-only matches', () => {
-    const item = (id: string, name: string, keywords: string) => ({
-      id,
-      name,
-      keywords,
-      add: { type: 'tile' as const, tileId: id },
-    });
-    const paletteItems = [
-      item('entity', 'Entity', 'record table uml'),
-      item('tablet', 'Tablet', 'ipad slate'),
-      item('table', 'Table', 'grid rows'),
-      item('coffee', 'Coffee table', 'furniture'),
-    ];
-    const out = buildSearchResults({ query: 'table', sites: [], folders: [], paletteItems });
-    const palette = out.find((g) => g.key === 'palette')!;
-    expect(palette.items.map((i) => (i.kind === 'palette' ? i.id : null))).toEqual([
-      'table',
-      'tablet',
-      'coffee',
-      'entity',
-    ]);
-  });
-
-  it('does not surface palette items on an empty query (no catalogue dump)', () => {
-    const paletteItems = [
-      {
-        id: 'shape:square',
-        name: 'Rectangle',
-        keywords: 'shape box',
-        add: { type: 'shape' as const, shapeKind: 'square' as const },
-      },
-    ];
-    const out = buildSearchResults({ query: '', sites: [], folders: [], paletteItems });
-    expect(out.find((g) => g.key === 'palette')).toBeUndefined();
-  });
 });
 
 describe('buildSearchResults: commands (action palette)', () => {
