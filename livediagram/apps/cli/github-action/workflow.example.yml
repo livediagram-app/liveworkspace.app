@@ -3,7 +3,7 @@
 name: Diagram changes
 on:
   pull_request:
-    types: [opened, synchronize, reopened, closed] # closed removes the pull request's pictures
+    types: [opened, synchronize, reopened, closed] # closed removes a closed pull request's pictures
 permissions:
   contents: write # the pictures go on a livediagram-previews branch
   pull-requests: write # the comment
