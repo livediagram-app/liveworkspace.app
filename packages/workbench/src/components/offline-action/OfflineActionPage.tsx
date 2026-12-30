@@ -4,11 +4,12 @@
 // liveworkspace.app"): the Explorer on liveworkspace.app sends Sync, Delete, Move to Folder and Move to Archived here,
 // by a top-level visit (`/offline-action?do=…&id=…&return=…`, @liveworkspace/explorer/offline-action), since only a
 // page on the app's own origin can write what it keeps in this browser. It does the one thing, sends the app's
-// pointers again, and goes straight back. It is no Explorer page: a line saying what it is doing, and only for Move
-// (or a visit that didn't come from liveworkspace.app) a question first. Each app's `app/offline-action/page.tsx`
-// mounts it with its own Delete and Sync.
+// pointers again, and goes straight back. It is no Explorer page: one card ("How the action page looks") drawing what
+// it is doing to the item, and only for Move (or a visit that didn't come from liveworkspace.app) a question first.
+// Each app's `app/offline-action/page.tsx` mounts it with its own Delete and Sync.
 
 import { useEffect, useRef, useState } from 'react';
+import { flushSync } from 'react-dom';
 import type { App } from '@liveworkspace/index-client';
 import {
   fromWorkspace,
@@ -27,6 +28,8 @@ import {
 } from '@liveworkspace/explorer/this-browser';
 import { Button, buttonClassName } from '@liveworkspace/ui';
 import { sendOfflinePointers } from '../../lib/offline-pointers';
+import { OfflineActionArt } from './OfflineActionArt';
+import { ItemChip, OfflineActionCard, WorkingBar } from './OfflineActionCard';
 
 export type OfflineActionPageProps = {
   app: App;
@@ -45,18 +48,30 @@ export type OfflineActionPageProps = {
   resend?: (app: App) => Promise<unknown>;
 };
 
-type Step =
+export type OfflineActionStep =
   | { kind: 'start' }
   | { kind: 'ask'; action: 'delete' | 'sync'; item: ThisBrowserItem }
   | { kind: 'pick'; item: ThisBrowserItem; folders: ThisBrowserFolder[] }
-  | { kind: 'working'; action: OfflineAction }
-  | { kind: 'stopped'; message: string };
+  | { kind: 'working'; action: OfflineAction; item: ThisBrowserItem; to?: string }
+  // Shown only for the moment the page takes to go back: nothing waits on it.
+  | { kind: 'done'; action: OfflineAction; item: ThisBrowserItem }
+  // The item, where there is one, left as it was.
+  | { kind: 'stopped'; message: string; on?: { action: OfflineAction; item: ThisBrowserItem } };
 
-const WORKING: Record<OfflineAction, string> = {
-  delete: 'Deleting…',
-  sync: 'Syncing…',
-  move: 'Moving…',
-  archive: 'Moving to Archived…',
+// What each verb's working and done lines say, and the quieter line under each.
+const WORDS: Record<OfflineAction, { working: string; doing: string; done: string }> = {
+  delete: { working: 'Deleting…', doing: 'Removing this browser’s copy.', done: 'Deleted' },
+  sync: {
+    working: 'Syncing…',
+    doing: 'Moving it into your account.',
+    done: 'Synced to Your Account',
+  },
+  move: { working: 'Moving…', doing: 'Into its new folder.', done: 'Moved' },
+  archive: {
+    working: 'Moving to Archived…',
+    doing: 'Out of every other list, still in this browser.',
+    done: 'Moved to Archived',
+  },
 };
 
 const capitalised = (word: string) => word.charAt(0).toUpperCase() + word.slice(1);
@@ -84,7 +99,7 @@ export function OfflineActionPage({
   referrer,
   resend = (a) => sendOfflinePointers(a, { force: true }),
 }: OfflineActionPageProps) {
-  const [step, setStep] = useState<Step>({ kind: 'start' });
+  const [step, setStep] = useState<OfflineActionStep>({ kind: 'start' });
   // The address and where it came from, read in the effect as the page opens (the page is prerendered: no browser
   // global at render), with the way back worked out from them.
   const read = useRef<{
@@ -97,8 +112,13 @@ export function OfflineActionPage({
 
   const finish = () => read.current?.at?.replace(read.current.back);
 
-  const run = async (action: OfflineAction, item: ThisBrowserItem, folderId?: string | null) => {
-    setStep({ kind: 'working', action });
+  const run = async (
+    action: OfflineAction,
+    item: ThisBrowserItem,
+    folderId?: string | null,
+    to?: string,
+  ) => {
+    setStep({ kind: 'working', action, item, ...(to ? { to } : {}) });
     try {
       if (action === 'delete') await remove(item.id);
       else if (action === 'sync') await sync(item.id, identity!.ownerId);
@@ -112,11 +132,17 @@ export function OfflineActionPage({
           throw new Error('refused');
       }
     } catch {
-      setStep({ kind: 'stopped', message: `Couldn’t finish that. The ${noun} is as it was.` });
+      setStep({
+        kind: 'stopped',
+        message: `Couldn’t finish that. The ${noun} is as it was.`,
+        on: { action, item },
+      });
       return;
     }
     // The Explorer reads the pointers as it loads: sent before going back, a failure left to the next visit.
     await resend(app).catch(() => {});
+    // Committed before going back, so the done frame is what shows while the browser leaves: one render, no wait.
+    flushSync(() => setStep({ kind: 'done', action, item }));
     finish();
   };
 
@@ -149,7 +175,11 @@ export function OfflineActionPage({
       // Sync needs the account: wait until the person is known.
       if (signedIn === null) return;
       if (!signedIn) {
-        setStep({ kind: 'stopped', message: `Sign in to sync this ${noun} to your account.` });
+        setStep({
+          kind: 'stopped',
+          message: `Sign in to sync this ${noun} to your account.`,
+          on: { action: 'sync', item },
+        });
         return;
       }
     }
@@ -162,51 +192,94 @@ export function OfflineActionPage({
   }, [step.kind, signedIn]);
 
   return (
-    <main className="flex min-h-dvh items-center justify-center bg-slate-50 p-6 dark:bg-slate-950">
-      <div className="flex w-full max-w-md flex-col items-center rounded-xl border border-slate-200 bg-white px-8 py-10 text-center shadow-lg shadow-slate-900/10 dark:border-slate-800 dark:bg-slate-900">
-        <Body
-          step={step}
-          noun={noun}
-          run={(action, item, folderId) => void run(action, item, folderId)}
-          cancel={finish}
-          back={back}
-        />
-      </div>
-    </main>
+    <OfflineActionView
+      app={app}
+      step={step}
+      noun={noun}
+      run={(action, item, folderId, to) => void run(action, item, folderId, to)}
+      cancel={finish}
+      back={back}
+    />
   );
 }
 
-function Body({
+type Run = (
+  action: OfflineAction,
+  item: ThisBrowserItem,
+  folderId?: string | null,
+  to?: string,
+) => void;
+
+const named = (item: ThisBrowserItem) => item.title || 'Untitled';
+
+// The ask and pick buttons: stacked on a phone, the main one on top and in thumb reach; side by side from `sm`.
+const ACTIONS = 'mt-6 flex w-full flex-col-reverse gap-2 sm:w-auto sm:flex-row sm:justify-center';
+const ACTION_BUTTON = 'w-full sm:w-auto';
+
+/** What the page shows for one step: the card, its drawing and its words. */
+export function OfflineActionView({
+  app,
   step,
   noun,
   run,
   cancel,
   back,
 }: {
-  step: Step;
+  app: App;
+  step: OfflineActionStep;
   noun: string;
-  run: (action: OfflineAction, item: ThisBrowserItem, folderId?: string | null) => void;
+  run: Run;
   cancel: () => void;
   back: string;
 }) {
-  if (step.kind === 'start' || step.kind === 'working')
+  if (step.kind === 'start')
     return (
-      <p role="status" className="text-sm text-slate-600 dark:text-slate-300">
-        {step.kind === 'working' ? WORKING[step.action] : 'One moment…'}
-      </p>
+      <OfflineActionCard app={app} stage={null}>
+        <p role="status" className="text-base font-semibold text-slate-900 dark:text-slate-100">
+          One moment…
+        </p>
+        <WorkingBar />
+      </OfflineActionCard>
     );
+  if (step.kind === 'working' || step.kind === 'done') {
+    const words = WORDS[step.action];
+    const working = step.kind === 'working';
+    const doing = working && step.action === 'move' && step.to ? `Into ${step.to}.` : words.doing;
+    return (
+      <OfflineActionCard
+        app={app}
+        stage={<OfflineActionArt scene={step.action} phase={working ? 'working' : 'done'} />}
+      >
+        <ItemChip title={named(step.item)} />
+        <p role="status" className="text-base font-semibold text-slate-900 dark:text-slate-100">
+          {working ? words.working : words.done}
+        </p>
+        <p className="mt-1 text-sm text-slate-600 dark:text-slate-400">
+          {working ? doing : 'Taking you back to the Explorer.'}
+        </p>
+        {working ? <WorkingBar /> : null}
+      </OfflineActionCard>
+    );
+  }
   if (step.kind === 'stopped')
     return (
-      <>
-        <p role="alert" className="text-sm text-slate-700 dark:text-slate-200">
+      <OfflineActionCard
+        app={app}
+        stage={<OfflineActionArt scene={step.on?.action ?? 'none'} phase="stopped" />}
+      >
+        {step.on ? <ItemChip title={named(step.on.item)} /> : null}
+        <p
+          role="alert"
+          className="text-base font-semibold text-pretty text-slate-900 dark:text-slate-100"
+        >
           {step.message}
         </p>
         <a href={back} className={`mt-6 ${buttonClassName({ variant: 'secondary', size: 'md' })}`}>
           Back to the Explorer
         </a>
-      </>
+      </OfflineActionCard>
     );
-  const title = step.item.title || 'Untitled';
+  const title = named(step.item);
   if (step.kind === 'ask') {
     const copy =
       step.action === 'delete'
@@ -218,23 +291,30 @@ function Body({
             confirmLabel: `Sync ${capitalised(noun)}`,
           };
     return (
-      <>
-        <h1 className="text-lg font-semibold text-slate-900 dark:text-slate-100">{copy.title}</h1>
-        <p className="mt-2 text-sm leading-relaxed text-slate-600 dark:text-slate-400">
+      <OfflineActionCard app={app} stage={<OfflineActionArt scene={step.action} phase="rest" />}>
+        <ItemChip title={title} />
+        <h1 className="text-lg font-semibold text-balance text-slate-900 dark:text-slate-100">
+          {copy.title}
+        </h1>
+        <p className="mt-2 text-sm leading-relaxed text-pretty text-slate-600 dark:text-slate-400">
           {copy.message}
         </p>
-        <div className="mt-6 flex flex-wrap justify-center gap-2">
-          <Button size="md" variant="secondary" onClick={cancel}>
+        <div className={ACTIONS}>
+          <Button size="md" variant="secondary" className={ACTION_BUTTON} onClick={cancel}>
             Cancel
           </Button>
-          <Button size="md" onClick={() => run(step.action, step.item)}>
+          <Button size="md" className={ACTION_BUTTON} onClick={() => run(step.action, step.item)}>
             {copy.confirmLabel}
           </Button>
         </div>
-      </>
+      </OfflineActionCard>
     );
   }
-  return <FolderPicker item={step.item} folders={step.folders} run={run} cancel={cancel} />;
+  return (
+    <OfflineActionCard app={app} compact stage={<OfflineActionArt scene="move" phase="rest" />}>
+      <FolderPicker item={step.item} folders={step.folders} run={run} cancel={cancel} />
+    </OfflineActionCard>
+  );
 }
 
 /** Move to Folder: Offline's root and its folders in this browser, the item's own chosen to begin with. */
@@ -246,47 +326,109 @@ function FolderPicker({
 }: {
   item: ThisBrowserItem;
   folders: ThisBrowserFolder[];
-  run: (action: OfflineAction, item: ThisBrowserItem, folderId?: string | null) => void;
+  run: Run;
   cancel: () => void;
 }) {
   const [folder, setFolder] = useState<string | null>(item.folderId ?? null);
-  const title = item.title || 'Untitled';
-  const choice = (id: string | null, name: string, depth: number) => (
-    <label
-      key={id ?? 'root'}
-      className="flex cursor-pointer items-center gap-2 rounded-md px-2 py-1.5 text-left text-sm text-slate-700 hover:bg-slate-50 dark:text-slate-200 dark:hover:bg-slate-800"
-      style={{ paddingLeft: `${0.5 + depth}rem` }}
-    >
-      <input
-        type="radio"
-        name="offline-folder"
-        checked={folder === id}
-        onChange={() => setFolder(id)}
-      />
-      <span className="truncate">{name}</span>
-    </label>
-  );
+  const title = named(item);
+  const rows = folderRows(folders);
+  // Offline's root, or a folder gone since, by Offline's own name.
+  const nameOf = (id: string | null) =>
+    rows.find((r) => r.folder.id === id)?.folder.name ?? 'Offline';
+  const choice = (id: string | null, name: string, depth: number) => {
+    const chosen = folder === id;
+    return (
+      <label
+        key={id ?? 'root'}
+        data-chosen={chosen ? '' : undefined}
+        className={`flex min-h-11 cursor-pointer items-center gap-2.5 rounded-lg pr-3 text-left text-sm has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-brand-500 ${
+          chosen
+            ? 'bg-brand-50 font-medium text-brand-800 dark:bg-brand-950/60 dark:text-brand-200'
+            : 'text-slate-700 hover:bg-slate-50 dark:text-slate-200 dark:hover:bg-slate-800'
+        }`}
+        style={{ paddingLeft: `${0.5 + depth}rem` }}
+      >
+        <input
+          type="radio"
+          name="offline-folder"
+          className="sr-only"
+          checked={chosen}
+          onChange={() => setFolder(id)}
+        />
+        <FolderGlyph root={id === null} chosen={chosen} />
+        <span className="min-w-0 flex-1 truncate">{name}</span>
+        {chosen ? <ChosenGlyph /> : null}
+      </label>
+    );
+  };
   return (
     <>
-      <h1 className="text-lg font-semibold text-slate-900 dark:text-slate-100">
+      <ItemChip title={title} />
+      <h1 className="text-lg font-semibold text-balance text-slate-900 dark:text-slate-100">
         {`Move “${title}” to a Folder`}
       </h1>
-      <p className="mt-2 text-sm text-slate-600 dark:text-slate-400">
+      <p className="mt-1 text-sm text-slate-600 dark:text-slate-400">
         Offline’s folders in this browser.
       </p>
-      <fieldset className="mt-4 flex max-h-72 w-full flex-col overflow-y-auto">
+      <fieldset className="mt-4 flex max-h-64 w-full flex-col gap-0.5 overflow-y-auto rounded-xl border border-slate-200 p-1 dark:border-slate-700">
         <legend className="sr-only">Folder</legend>
         {choice(null, 'Offline', 0)}
-        {folderRows(folders).map(({ folder: f, depth }) => choice(f.id, f.name, depth + 1))}
+        {rows.map(({ folder: f, depth }) => choice(f.id, f.name, depth + 1))}
       </fieldset>
-      <div className="mt-6 flex flex-wrap justify-center gap-2">
-        <Button size="md" variant="secondary" onClick={cancel}>
+      <div className={ACTIONS}>
+        <Button size="md" variant="secondary" className={ACTION_BUTTON} onClick={cancel}>
           Cancel
         </Button>
-        <Button size="md" onClick={() => run('move', item, folder)}>
+        <Button
+          size="md"
+          className={ACTION_BUTTON}
+          onClick={() => run('move', item, folder, nameOf(folder))}
+        >
           Move
         </Button>
       </div>
     </>
+  );
+}
+
+function FolderGlyph({ root, chosen }: { root: boolean; chosen: boolean }) {
+  const tone = chosen ? 'text-brand-700 dark:text-brand-300' : 'text-slate-400';
+  return (
+    <svg
+      aria-hidden
+      viewBox="0 0 16 16"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.5"
+      strokeLinejoin="round"
+      className={`size-4 shrink-0 ${tone}`}
+    >
+      {root ? (
+        // Offline's root: this browser.
+        <>
+          <rect x="1.75" y="2.75" width="12.5" height="10.5" rx="2" />
+          <path d="M1.75 6h12.5" />
+        </>
+      ) : (
+        <path d="M1.75 4.25c0-.83.67-1.5 1.5-1.5h3l1.5 1.75h5c.83 0 1.5.67 1.5 1.5v5.75c0 .83-.67 1.5-1.5 1.5h-9.5c-.83 0-1.5-.67-1.5-1.5Z" />
+      )}
+    </svg>
+  );
+}
+
+function ChosenGlyph() {
+  return (
+    <svg
+      aria-hidden
+      viewBox="0 0 16 16"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      className="size-4 shrink-0 text-brand-700 dark:text-brand-300"
+    >
+      <path d="m3.5 8.5 3 3 6-7" />
+    </svg>
   );
 }
