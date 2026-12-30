@@ -487,6 +487,105 @@ describe('its published forms', () => {
   });
 });
 
+// Work Tracker 2093: each app sends its tabs' rows again once the item is back.
+describe('its comments, actions and suggested edits, sent again once it is back', () => {
+  const at = Date.now() - 60_000;
+  const TAB = {
+    tabName: 'Tab',
+    threads: [
+      {
+        elementId: 'e1',
+        elementLabel: 'Box',
+        resolved: false,
+        commentCount: 1,
+        participantIds: ['user_a', 'user_t'],
+        mentionedIds: ['user_e', 'user_s'],
+        latestText: 'Hi',
+        latestAuthorName: 'Tess',
+        latestAuthorId: 'user_t',
+        firstAt: at,
+        latestAt: at,
+      },
+    ],
+    actions: ['user_a', 'user_t', 'user_e', 'user_s'].map((assigneeId) => ({
+      elementId: 'e1',
+      actionId: `for-${assigneeId}`,
+      elementLabel: 'Box',
+      name: 'Do it',
+      status: 'open',
+      assigneeId,
+      assignerId: 'user_t',
+      teamId: null,
+      createdAt: at,
+      updatedAt: at,
+    })),
+    suggestions: [null, 'user_t', 'user_e'].map((ownerId) => ({
+      id: `sg-${ownerId}`,
+      ownerId,
+      agent: 'Claude',
+      reason: 'It moved.',
+      kind: 'replace',
+      before: 'Mondays',
+      after: 'Tuesdays',
+      createdAt: at,
+    })),
+  };
+
+  it('are their owner’s alone: not a teammate’s, an Editor link’s or a stranger’s, and nothing is news twice', async () => {
+    const teams = [{ id: 'team1' }];
+    const ada = await person('user_a', { teams });
+    const people = {
+      owner: ada.auth,
+      teammate: (await person('user_t', { teams })).auth,
+      editor: (await person('user_e')).auth,
+      stranger: (await person('user_s')).auth,
+    };
+    const item = await makeItem(ada.auth, { teamId: 'team1' });
+    const link = await share(ada.auth, item.id);
+    await visited(item.id, link.code, people.editor);
+    const push = () => asApp(`/app/items/${item.id}/collab/t1`, TAB);
+    expect((await push()).status).toBe(204);
+    const inboxes = async () => {
+      const out: Record<string, number[]> = {};
+      for (const [who, auth] of Object.entries(people)) {
+        const read = await body<Record<'threads' | 'actions' | 'suggestions', unknown[]>>(
+          await call('/inbox', { auth }),
+        );
+        out[who] = [read.threads.length, read.actions.length, read.suggestions.length];
+      }
+      return out;
+    };
+    const news = () =>
+      h.db.sql
+        .prepare(
+          "SELECT id, occurred_at, detail FROM events WHERE item_id = ? AND type <> 'moved' ORDER BY id",
+        )
+        .all(item.id);
+    const before = await inboxes();
+    expect(before.owner).toEqual([1, 1, 1]);
+    expect(before.stranger).toEqual([0, 0, 0]);
+    expect(before.teammate![0]).toBe(1);
+    expect(before.editor![0]).toBe(1);
+    const told = news();
+    expect(told.length).toBeGreaterThan(0);
+
+    await archive(ada.auth, item.id);
+    const none = [0, 0, 0];
+    // A push that crosses the archive is dropped.
+    await push();
+    expect(await inboxes()).toEqual({ owner: none, teammate: none, editor: none, stranger: none });
+    await call(`/items/${item.id}`, { method: 'PATCH', auth: ada.auth, body: { teamId: null } });
+    await push();
+    expect(await inboxes()).toEqual({
+      owner: before.owner,
+      teammate: none,
+      editor: none,
+      stranger: none,
+    });
+    expect(news()).toEqual(told);
+  });
+});
+
 describe('the lists', () => {
   it('leave it out everywhere but Archived and Search', async () => {
     const ada = await person('user_a');
