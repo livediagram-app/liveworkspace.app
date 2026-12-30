@@ -56,7 +56,7 @@ export function FileCard({ view }: { view: GithubKeepView }) {
   if (!file)
     return (
       <p className={PANEL_TEXT}>
-        Its repository is private, so only this diagram&apos;s editors see which one it is.
+        Its repository is private, so only its signed-in editors see which one.
       </p>
     );
   const cut = file.path.lastIndexOf('/');

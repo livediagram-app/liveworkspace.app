@@ -25,7 +25,8 @@
 // byte-for-byte the change the matching click commits (and the same transform
 // the direct setters in useElementStyle use).
 
-import { useRef, type MutableRefObject } from 'react';
+import { useEffect, useEffectEvent, useRef, type MutableRefObject } from 'react';
+import { registerSettle } from '@liveworkspace/workbench/lib/settle';
 import {
   ANIMATION_SET_TELEMETRY_TYPE,
   isIconGlyph,
@@ -153,6 +154,10 @@ export function useStylePreview(deps: {
     idsRef.current = null;
     preview.end();
   };
+
+  // A look under the pointer is no edit: off before what is unsaved is read.
+  const settle = useEffectEvent(clearPreview);
+  useEffect(() => registerSettle(() => settle()), []);
 
   // Commit `mapEl` as one history step, from the elements without the preview (see the file header).
   const commitStyle = (

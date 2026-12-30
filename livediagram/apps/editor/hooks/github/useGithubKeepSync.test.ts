@@ -9,6 +9,7 @@ vi.mock('@/lib/api-client', () => ({ apiGithubKeep: read }));
 import {
   githubKeepOf,
   githubShut,
+  noteGithubRefusal,
   noteGithubSummary,
   resetGithubKeep,
   setGithubSending,
@@ -32,6 +33,17 @@ afterEach(() => {
   vi.useRealTimers();
   vi.restoreAllMocks();
   read.mockReset();
+});
+
+describe('a write refused as kept', () => {
+  it('reads where the diagram stands, for the diagram it was about alone', async () => {
+    read.mockResolvedValue(view());
+    renderHook(() => useGithubKeepSync('ana', 'd1'));
+    await act(async () => noteGithubRefusal('d2'));
+    expect(read).not.toHaveBeenCalled();
+    await act(async () => noteGithubRefusal('d1'));
+    expect(githubShut(githubKeepOf('d1'))).toBe(true);
+  });
 });
 
 describe('reading', () => {

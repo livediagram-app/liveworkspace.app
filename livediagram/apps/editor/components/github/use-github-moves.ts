@@ -7,6 +7,7 @@ import { useCallback, useState } from 'react';
 import type { GithubKeepRefusal } from '@livediagram/api-schema';
 import { useToast } from '@liveworkspace/ui/toast';
 import { apiGithubMove, apiGithubStart, type GithubMove } from '@/lib/api-client';
+import { settleWork } from '@/lib/settle-work';
 import { setGithubSending, setGithubView } from '@/lib/github-keep-store';
 
 /** How long a lock waits for the last edit to be saved, and how often it looks. */
@@ -50,6 +51,8 @@ export function useGithubMoves(input: {
       setBusy(kind);
       setTrouble(null);
       try {
+        // Settled while it can still be edited: a label left open is part of what is sent.
+        if (kind !== 'unlock') settleWork();
         // What was typed last is part of the pull request, and of the version Give Up leaves in History.
         if (kind !== 'unlock' && !(await savedInTime(hasUnsavedChanges)))
           return stop({

@@ -30,7 +30,7 @@ const TONE: Record<GithubTone, string> = {
 const CORNER =
   'relative flex h-9 min-w-9 cursor-pointer items-center justify-center gap-1.5 rounded-lg px-2.5 text-xs font-medium whitespace-nowrap [[data-compact]_&]:px-0';
 // On a phone, one of the cluster's own buttons in size, on an opaque ground (its tint is see-through in dark).
-const PHONE = 'flex size-11 cursor-pointer items-center justify-center rounded-xl';
+const PHONE = 'flex h-11 w-11 cursor-pointer items-center justify-center rounded-xl';
 const PHONE_GROUND =
   'pointer-events-auto mr-auto flex shrink-0 rounded-xl bg-white shadow-md shadow-slate-900/5 dark:bg-slate-900 dark:shadow-slate-950/40';
 const SHARED =

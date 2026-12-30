@@ -5,7 +5,7 @@
 // here: the diagram stays shut, which is the safe side, and the next one tries again.
 import { useCallback, useEffect, useRef } from 'react';
 import { apiGithubKeep } from '@/lib/api-client';
-import { setGithubView, useGithubKeep } from '@/lib/github-keep-store';
+import { onGithubRefusal, setGithubView, useGithubKeep } from '@/lib/github-keep-store';
 
 export const GITHUB_READ_RETRY_MS = 5_000;
 
@@ -34,6 +34,14 @@ export function useGithubKeepSync(ownerId: string, documentId: string | null): (
   useEffect(() => {
     if (unread) void refresh();
   }, [unread, refresh]);
+  // A write refused as kept: it locked and this page missed it.
+  useEffect(
+    () =>
+      onGithubRefusal((id) => {
+        if (id === documentId) void refresh();
+      }),
+    [documentId, refresh],
+  );
   useEffect(
     () => () => {
       asked.current++;

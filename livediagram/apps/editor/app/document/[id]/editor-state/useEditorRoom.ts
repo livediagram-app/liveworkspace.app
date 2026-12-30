@@ -1,6 +1,8 @@
 'use client';
 
-import { githubKeepOf } from '@/lib/github-keep-store';
+import { levelAtLeast } from '@livediagram/api-schema';
+import { githubKeepOf, useGithubShut } from '@/lib/github-keep-store';
+import { useLateEdits, type UnsavedDeck } from '@/hooks/github/useLateEdits';
 import { useGithubKeepSync } from '@/hooks/github/useGithubKeepSync';
 import { leaveArchivedElsewhere } from '@liveworkspace/workbench/lib/archived';
 import { usePeerEditReveals } from '@liveworkspace/workbench/hooks/collab/usePeerEditReveals';
@@ -132,6 +134,8 @@ export function useEditorRoom({
   const receiveDeckSlidesRef = useRef<((slides: readonly Slide[]) => void) | null>(null);
   // The same deck, given the stored one a resync read back (useRoomResync).
   const receiveStoredDeckRef = useRef<((presentation: string | null) => void) | null>(null);
+  // What of it was not saved, for a diagram that locks (useLateEdits).
+  const unsavedDeckRef = useRef<UnsavedDeck | null>(null);
   // Live poll (docs/specs/012-collaboration/live-poll.md): the ephemeral pulse-check. Declared before the
   // room connection because that's what feeds it inbound ops. Nothing it
   // holds is persisted — no tab field, no autosave, no change log.
@@ -172,6 +176,31 @@ export function useEditorRoom({
     setDocumentName,
     lastSavedNameRef,
     receiveStoredDeck: (presentation) => receiveStoredDeckRef.current?.(presentation),
+  });
+  // Unsaved when it locks (docs/specs/027-repositories/github-diagrams.md): kept in History, or offered to copy.
+  const keptShut = useGithubShut(documentId);
+  const { sessionLevel } = fromCollaboration.view;
+  const { sendDraft } = useLateEdits({
+    documentId,
+    hydrated,
+    selfId: selfParticipant.id,
+    shareCode: sessionShareCode,
+    edits: levelAtLeast(sessionLevel, 'participate'),
+    editsWhole: sessionLevel === 'edit' && sessionTabScope === null,
+    documentName: fromPersistence.view.documentName,
+    tabsRef,
+    lastSavedTabsRef,
+    lastSavedNameRef,
+    loadedTabIdsRef,
+    deckRef: unsavedDeckRef,
+    resetTabs: fromHistory.resetTabs,
+    resync: () => resyncFromServer(),
+    letGo: () => {
+      setEditingId(null);
+      setSelectedId(null);
+      setMultiSelectedIds(new Set());
+    },
+    setSaved: () => fromPersistence.view.setSaveStatus('saved'),
   });
   // A live element's bounds on a tab, as it is now: the ghost of an element a peer's edit or an agent's changeset
   // removes (liveworkspace/docs/specs/011-workbench/peer-activity.md).
@@ -367,6 +396,7 @@ export function useEditorRoom({
     loadedTabIds,
     applyLoaded: applyRemoteOp,
     toast,
+    whileShut: keptShut && sessionLevel === 'edit' ? sendDraft : null,
   });
 
   // Broadcast local selection + active-tab focus to peers (presence
@@ -429,6 +459,7 @@ export function useEditorRoom({
     receiveFocusRef,
     receiveDeckSlidesRef,
     receiveStoredDeckRef,
+    unsavedDeckRef,
     revealChangesetRef,
     view: {
       // Reads where a diagram kept in GitHub stands again, for its panel.
