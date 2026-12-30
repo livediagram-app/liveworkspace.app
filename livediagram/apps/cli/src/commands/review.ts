@@ -1,6 +1,6 @@
 // `link review` (docs/specs/027-repositories/repository-link.md "Pull request review"; blueprint link-review.md):
 // the mirror files a change touched, read from git at the merge base and at head, each changed tab drawn before and
-// after with its changed elements outlined, and the pull request comment written beside the pictures. It reads no
+// after with its images, its changed elements outlined and a key, and the pull request comment written beside the pictures. It reads no
 // profile and sends nothing.
 
 import { posix } from 'node:path';
@@ -16,14 +16,18 @@ import { hasConflictMarkers } from '../link/mirror-file';
 import { reviewCommentText, type TabPictures } from '../link/review-comment';
 import {
   reviewDocuments,
+  type DocumentReview,
   type ReviewFile,
   type SkippedFile,
   type TabReview,
 } from '../link/review-diff';
 import { changedMirrorPaths, fileAt, reviewRange } from '../link/review-git';
+import { reviewImages, type CommittedFile, type Placeholders } from '../link/review-images';
 import { reviewSvg, type ReviewMark } from '../link/review-picture';
 import { pictureLine, writePicture } from '../render/png';
 import { parsePullFile, sha256 } from '../sync/pull-file';
+
+type PlaceholderOf = Placeholders extends ReadonlyMap<string, infer P> ? P : never;
 
 export type ReviewInput = { base: string; head: string; out: string; imageUrl?: string };
 
@@ -82,7 +86,7 @@ export async function linkReview(io: CliIo, input: ReviewInput): Promise<ReviewO
       log(
         `tab ${doc.id} ${tab.tabId} ${tab.status} +${tab.added.length} ~${tab.changed.length} -${tab.removed.length}`,
       );
-      return tab;
+      return { doc, tab };
     });
   });
   if (tabs.length > REVIEW_MAX_TABS) log(`capped ${tabs.length - REVIEW_MAX_TABS}`);
@@ -91,10 +95,25 @@ export async function linkReview(io: CliIo, input: ReviewInput): Promise<ReviewO
   await io.files.mkdir(outDir);
   const pictures = new Map<TabReview, TabPictures>();
   const written = new Map<string, { file: string; width: number; height: number; line: string }>();
-  const draw = async (tab: TabReview, side: 'before' | 'after'): Promise<string | null> => {
+  const draw = async (
+    doc: DocumentReview,
+    tab: TabReview,
+    side: 'before' | 'after',
+    placeholders: Map<string, PlaceholderOf>,
+  ): Promise<string | null> => {
     const shown = tab[side];
     if (shown === null) return null;
-    const svg = reviewSvg(shown, marksOf(tab, side));
+    const base: CommittedFile = { commit: range.base, at: doc.before };
+    const head: CommittedFile = { commit: range.head, at: doc.after };
+    const images =
+      side === 'before'
+        ? await reviewImages(io, shown, base, head)
+        : await reviewImages(io, shown, head, base);
+    if (images.placeholders.size > 0)
+      log(`placeholders ${doc.id} ${tab.tabId} ${side} ${images.placeholders.size}`);
+    // By image id: one missing on both sides is named once.
+    for (const [id, placeholder] of images.placeholders) placeholders.set(id, placeholder);
+    const svg = reviewSvg(shown, marksOf(tab, side), images.hrefs);
     const file = `${(await sha256(svg)).slice(0, REVIEW_FILE_HEX)}.png`;
     if (!written.has(file)) {
       const picture = await writePicture(io, posix.join(outDir, file), svg, 'png', {
@@ -106,8 +125,14 @@ export async function linkReview(io: CliIo, input: ReviewInput): Promise<ReviewO
     }
     return file;
   };
-  for (const tab of tabs.slice(0, REVIEW_MAX_TABS))
-    pictures.set(tab, { before: await draw(tab, 'before'), after: await draw(tab, 'after') });
+  for (const { doc, tab } of tabs.slice(0, REVIEW_MAX_TABS)) {
+    const placeholders = new Map<string, PlaceholderOf>();
+    pictures.set(tab, {
+      before: await draw(doc, tab, 'before', placeholders),
+      after: await draw(doc, tab, 'after', placeholders),
+      placeholders,
+    });
+  }
   const comment = reviewCommentText({
     documents: reviewed.documents,
     pictures,
