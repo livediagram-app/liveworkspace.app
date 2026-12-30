@@ -1,5 +1,5 @@
 import { BrandGlyph, WorkspaceWordmark } from '@liveworkspace/brand';
-import { APP_ORDER, helpUrl } from '@liveworkspace/help-registry';
+import { LISTED_APP_ORDER, helpUrl } from '@liveworkspace/help-registry';
 import { TERMS_LABEL } from '@liveworkspace/sites';
 import { PlatformLink, SITE_FOOTER_LINK, STATUS_PATH } from '@liveworkspace/ui';
 
@@ -43,7 +43,7 @@ export function Footer() {
             Help for Each App
           </h2>
           <ul className="mt-3 flex flex-col items-start gap-2 text-sm pointer-coarse:mt-0.5 pointer-coarse:gap-0">
-            {APP_ORDER.map((app) => (
+            {LISTED_APP_ORDER.map((app) => (
               <li key={app}>
                 <a
                   href={`${helpUrl(app)}/`}

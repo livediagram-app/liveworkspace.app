@@ -1,0 +1,188 @@
+// A Participant's writes in the room (docs/specs/013-workspace/share-roles.md "Integrity"; blueprint "Behaviour
+// and state"). Split out of site-room.ts, which owns the sockets and hands this module what it needs.
+//
+// Content: a Participant's `el` op is never relayed as sent. It joins the room's tab write queue, is applied to
+// the stored tab by the participant content rule, and only what the rule produced reaches anyone. The ops waiting
+// on one tab drain together (one read, each op in order, one write), and each is answered as it would be alone:
+//   - applied: an add or a remove as sent, an update as a patch of the fields it changed (never the stored copy
+//     whole, which may be behind an Editor's live change), sequenced from the sender to everyone else, and a cursor
+//     frame to the sender, as an Editor's op is; an add the rule stamped goes to everyone, the sender included (SR3);
+//   - applied with nothing to change: nothing;
+//   - refused: the correction to the sender alone; an element not saved yet, or no write at all (a failure, a
+//     flood past PARTICIPANT_PENDING_MAX), and the sender re-hydrates (`catchup { resync: true }`).
+
+import { isRoomOpRef, type ServerMessage } from '@livesites/api-schema';
+import type { ElementDelta, ElementOp, ParticipantOpResult } from '@livesites/design';
+import { PendingWrites } from '@liveworkspace/api-kit/participant-pending';
+import { TabChangeQueue, type TabSwapResult } from '@liveworkspace/api-kit/tab-swap';
+import {
+  participantOpChange,
+  participantTabStore,
+  writeParticipantReaction,
+} from './participant-write';
+import type { SiteEnv } from './types';
+
+type ParticipantRoomHooks = {
+  env: SiteEnv | undefined;
+  // Run one step on the room's tab write queue, after every step before it.
+  enqueue: <T>(step: () => Promise<T>) => Promise<T>;
+  // Sequence one mutation into the ordered stream; answers its seq.
+  sequence: (from: string, op: unknown, except?: WebSocket) => number;
+  sendTo: (ws: WebSocket, payload: ServerMessage) => void;
+  // Where the ordered stream stands.
+  position: () => { epoch: string; seq: number };
+};
+
+type ParticipantSender = {
+  ws: WebSocket;
+  // The length of the frame it sent.
+  chars: number;
+  presenceId: string;
+  siteId: string | null;
+  adderKey: string | null;
+};
+
+type ElFrame = { kind: 'el'; tabId: string; op: ElementOp };
+
+function isElFrame(op: unknown): op is ElFrame {
+  if (typeof op !== 'object' || op === null) return false;
+  const frame = op as { kind?: unknown; tabId?: unknown; op?: unknown };
+  if (frame.kind !== 'el' || typeof frame.tabId !== 'string') return false;
+  const inner = frame.op as { kind?: unknown } | null;
+  return typeof inner === 'object' && inner !== null && typeof inner.kind === 'string';
+}
+
+function sameOp(a: unknown, b: unknown): boolean {
+  return JSON.stringify(a) === JSON.stringify(b);
+}
+
+export class RoomParticipantWrites {
+  private readonly hooks: ParticipantRoomHooks;
+
+  constructor(hooks: ParticipantRoomHooks) {
+    this.hooks = hooks;
+    this.contentOps = new TabChangeQueue(hooks.enqueue);
+  }
+
+  // Writes waiting on the queue, per socket (blueprint SR12): a flood is refused, not queued without end.
+  private readonly pending = new PendingWrites();
+
+  // Content ops drained per tab on the tab write queue: one read and one write for every op waiting on a tab.
+  private readonly contentOps: TabChangeQueue;
+
+  // One `el` frame from a Participant's socket.
+  async applyContentOp(sender: ParticipantSender, frame: unknown, ref?: unknown): Promise<void> {
+    const env = this.hooks.env;
+    if (!isElFrame(frame)) return;
+    const { tabId, op } = frame;
+    const siteId = sender.siteId;
+    // Nothing to write against (an attachment from before the room knew its site): the sender re-hydrates.
+    if (!env || !siteId) return this.resync(sender);
+    const release = this.pending.take(sender.ws, sender.chars);
+    if (!release) {
+      console.warn('[participant-write] flood', { siteId, tabId });
+      return this.resync(sender);
+    }
+    let result: TabSwapResult<ParticipantOpResult>;
+    try {
+      result = await this.contentOps.submit(
+        `${siteId}\u0000${tabId}`,
+        () => participantTabStore(env, siteId, tabId),
+        participantOpChange(op, sender.adderKey),
+      );
+    } catch (error) {
+      console.error('[participant-write] failed', { siteId, tabId, error: String(error) });
+      return this.resync(sender);
+    } finally {
+      release();
+    }
+    if (!result.ok) {
+      console.error('[participant-write] failed', { siteId, tabId, status: result.status });
+      return this.resync(sender);
+    }
+    const outcome = result.answer;
+    if (outcome.result === 'refused') {
+      console.info('[participant-write] refused', { siteId, tabId, reason: outcome.reason });
+      // An element not saved yet (an Editor's, inside its autosave): nothing here to put back, so the sender
+      // re-hydrates rather than keep a change nobody else has.
+      if (outcome.reason === 'missing') return this.resync(sender);
+      if (outcome.correction) {
+        this.hooks.sendTo(sender.ws, {
+          kind: 'op',
+          from: 'system',
+          op: { kind: 'el', tabId, op: outcome.correction },
+        });
+      }
+      return this.answer(sender, ref);
+    }
+    if (!outcome.changed) return this.answer(sender, ref);
+    const wire = { kind: 'el', tabId, op: outcome.op };
+    if (outcome.op.kind === 'add' && !sameOp(outcome.op, op)) {
+      // An add whose adder the rule stamped (an editor bundle that did not): everyone, the sender included,
+      // takes the stamped element.
+      this.hooks.sequence('system', wire);
+      return this.answer(sender, ref);
+    }
+    // As sent (an add, a remove), or the fields it changed (a patch, which the sender already shows): from the
+    // sender to everyone else, and its cursor back to it.
+    const seq = this.hooks.sequence(sender.presenceId, wire, sender.ws);
+    this.hooks.sendTo(sender.ws, {
+      kind: 'cursor',
+      epoch: this.hooks.position().epoch,
+      seq,
+      ...(isRoomOpRef(ref) ? { ref } : {}),
+    });
+  }
+
+  // A Participant's comment reaction (docs/specs/012-collaboration/comment-reactions.md), already stamped and
+  // relayed: written to the stored tab on the room's tab write queue, since a Participant never saves a whole tab.
+  async writeReaction(siteId: string | null, op: unknown): Promise<void> {
+    const env = this.hooks.env;
+    const frame = op as { tabId?: unknown; elementId?: unknown; delta?: unknown } | null;
+    if (!env || !siteId || typeof frame?.tabId !== 'string') return;
+    if (typeof frame.elementId !== 'string') return;
+    const { tabId, elementId } = frame;
+    const delta = frame.delta as ElementDelta;
+    try {
+      const result = await this.hooks.enqueue(() =>
+        writeParticipantReaction(env, { siteId, tabId, elementId, delta }),
+      );
+      if (!result.ok)
+        console.error('[participant-write] reaction failed', {
+          siteId,
+          tabId,
+          status: result.status,
+        });
+    } catch (error) {
+      console.error('[participant-write] reaction failed', {
+        siteId,
+        tabId,
+        error: String(error),
+      });
+    }
+  }
+
+  // The op was dealt with though it relayed nothing of its own: its sender's save, which waits for an answer to each op
+  // it sent, is done with it. One that was not stored for want of a write gets no answer, so that save fails and is
+  // tried again.
+  private answer(sender: ParticipantSender, ref: unknown): void {
+    if (!isRoomOpRef(ref)) return;
+    this.hooks.sendTo(sender.ws, { kind: 'cursor', ...this.hooks.position(), ref });
+  }
+
+  /** An op the room kept out before the content rule saw it (it names something beyond the sender's tab): sending it
+   *  again would end the same way, so its save is done with it, and the sender re-hydrates to what is stored. */
+  refuse(sender: ParticipantSender, ref: unknown): void {
+    this.answer(sender, ref);
+    this.resync(sender);
+  }
+
+  private resync(sender: ParticipantSender): void {
+    this.hooks.sendTo(sender.ws, {
+      kind: 'catchup',
+      ...this.hooks.position(),
+      ops: [],
+      resync: true,
+    });
+  }
+}

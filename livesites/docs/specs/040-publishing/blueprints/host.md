@@ -1,0 +1,87 @@
+# Blueprint: the host Worker (`apps/host`)
+
+Derived from [Hosting](../hosting.md) and [Abuse](../abuse.md) "Reporting a site". `livesites/apps/host`,
+`@livesites/host`, Worker `livesites-host` (staging `livesites-host-staging`).
+
+## Modules
+
+| File                   | Does                                                                                                                                                                      |
+| ---------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `src/index.ts`         | The fetch handler: free address or custom domain, method gate, lookup, dispatch                                                                                           |
+| `src/hostname.ts`      | `addressOf(request, env)`: a free address (`APP_HOST` and `/live/<name>`, its internal key and the request with the prefix off) or a custom domain's lower-cased hostname |
+| `src/rewrite.ts`       | `underPrefix(response, prefix)`: root paths in HTML, CSS and `Location` given the free address's `/live/<name>`                                                           |
+| `src/lookup.ts`        | `lookupHost`, `lookupSite`: KV reads behind a 30 s in-memory cache                                                                                                        |
+| `src/paths.ts`         | `resolvePath(pathname)`: a build file, a picture, a font, the report path, a redirect or `bad`                                                                            |
+| `src/serve.ts`         | R2 to response: content type, ETag, 304, HEAD, cache headers, edge cache                                                                                                  |
+| `src/media.ts`         | `/_media/<sha>[/<width>]` (the Images binding when bound) and `/_fonts/<sha>.woff2`                                                                                       |
+| `src/headers.ts`       | `securityHeaders(site, free)`: CSP, HSTS on custom domains only, and the rest                                                                                             |
+| `src/pages.ts`         | No Site Here, Not Published, Not Available, Report This Site, Thanks, and their `/_host/host.css`                                                                         |
+| `src/report.ts`        | Reads the report form's `POST` and forwards it to the api                                                                                                                 |
+| `src/forms.ts`         | `POST /_form/<code>`: the build's forms, honeypot, time trap, then a kept check; `deliverForm` checks the token and passes the answers to liveplanner                     |
+| `src/contact.ts`       | `POST /_contact/<section id>`: the same for a Contact form; `deliverContact` passes the answers and token to the api                                                      |
+| `src/challenge.ts`     | The check page and its expired page, their policy and script, `siteKeyOf`, `checkFormToken`                                                                               |
+| `src/check.ts`         | `keepCheck` (KV `check:<id>`, 10 minutes, per-network limit), `answerCheck` (the page, its files, its post: take once, the way back, deliver)                             |
+| `src/content-types.ts` | Extension to content type                                                                                                                                                 |
+
+## Bindings
+
+`SITES_BUCKET` (R2, read), `SITES_KV` (KV, read; the host writes only `check:<id>`, the person check's kept answers,
+with a 600 s TTL), `CHECK_RATE_LIMITER` (ratelimit, namespace `1010`, 5 / 60 s per network, optional), `IMAGES` (Images, optional), `API` (service binding to
+`livesites-api`, optional; `API_ORIGIN` the fallback URL), vars `SITES_DOMAIN` (free addresses' internal keys),
+`APP_HOST` (`www.livesites.app`, staging `staging.livesites.app`: the host free addresses are paths on), `APP_ORIGIN`
+(dev only, `http://localhost:3700`: where the check page is; unset, `https://<APP_HOST>`), `LOCAL_HOSTS` (dev only:
+any host is the app's).
+Routes: production `*/*` only (custom hostnames through Cloudflare for SaaS), on the `livesites.app` zone; staging
+none. Free addresses arrive from the router's `HOST` binding. `workers_dev = false`.
+
+## Rules
+
+- Only `GET` and `HEAD`, and `POST` on `/.well-known/report`, `/_form/<code>`, `/_contact/<section id>` and
+  `/live/_check/<id>`; otherwise `405`.
+- `/live/_check/<id>` (id `[A-Za-z0-9_-]{22}`), `/live/_check/host.css` and `/live/_check/check.js` are answered only
+  on `APP_HOST` (any host with `LOCAL_HOSTS` on), before any site lookup; on a custom domain they are the site's own
+  paths. A form post with no token is kept and answered `303` to `<APP_ORIGIN>/live/_check/<id>`; the check page's
+  post takes the entry (read, then deleted), checks the site is live and the kept return address's host maps to the
+  same site in KV, delivers, and answers `303` to it at `#form-sent-<id>` or `#form-error-<id>`.
+- On a custom domain the CSP's `form-action` is `'self' <APP_ORIGIN>`.
+- A free address: Host equal to `APP_HOST` (any host with `LOCAL_HOSTS` on) and a path `parseFreeAddressPath` reads
+  (`/live/<name>[/...]`, the name by `FREE_NAME`). `/live/<name>` alone is a `301` to `/live/<name>/`, query kept.
+  The request is handled with `/live/<name>` off its path and off a same-host `Referer` (a `Referer` on another path
+  is dropped), and its answer goes through `underPrefix`. Every other request is a custom domain at its root.
+- `underPrefix` prefixes a value that starts with `/` and not `//`: in `text/html` through `HTMLRewriter` (`href`,
+  `src`, `action`, `formaction`, `poster`, `data`, `xlink:href`, `data-docs-search`, `data-docs-root`; `srcset` and
+  `imagesrcset` per candidate; `url()` in `style` attributes and `<style>` text), in `text/css` every `url()`, and a
+  root-path `Location`. A body it changes drops `Content-Length`; a `304`, a `HEAD` and any other type pass as they
+  are.
+- The name-moved redirect on a free address is `301` to `/live/<new><rest>`, query kept, built whole (never through
+  `underPrefix`).
+- Edge cache key: `https://cache.livesites.invalid/<siteId>/<buildId>/<path>` for build files (a build's files never
+  change), `https://cache.livesites.invalid/<siteId>/media/<sha>/<width>.<format>` for pictures; `caches.default`, written with
+  `waitUntil`. The visitor's response keeps the HTML's `max-age=0, must-revalidate`; the cached copy is stored with
+  `s-maxage=31536000`.
+- `ETag` is the file's build hash for HTML (from R2 `customMetadata.hash`), the R2 `etag` otherwise; a picture's is its sha and variant.
+- A KV miss for `host:` is cached as a miss for 30 s too, so a scan of random names costs one read per name per isolate
+  per 30 s.
+- A picture is served only at the widths a build names (480, 768, 1080, 1440, 1920) or its own; any other is a 404,
+  so nobody can make the host resize to arbitrary sizes. AVIF, else WebP, by `Accept` (`Vary: Accept`); SVG and GIF
+  as they are; a picture Images can't read is served as uploaded.
+- The report path answers on every address whatever the site's state, so a taken-down site can still be reported.
+- The report form posts `reason`, `note`, `email` and a hidden `host`; the host adds nothing else and forwards it as
+  JSON to `POST /api/site-reports` with the visitor's `CF-Connecting-IP`, then answers the Thanks page (`303` to
+  `/.well-known/report?sent=1`).
+
+## Local development
+
+Port **3820**, inspector 9839; the host's `wrangler dev --persist-to ../api/.wrangler/state` reads the api's own local
+state (the api's `wrangler dev` keeps its default `.wrangler/state`), so they share the local bucket and namespace. `.dev.vars.example` sets `LOCAL_HOSTS=true`, `API_ORIGIN=http://localhost:9387` and `APP_ORIGIN=http://localhost:3700`.
+Sites are browsed through the router, `http://localhost:3700/live/<name>`, which forwards to `HOST_ORIGIN`.
+
+## Tests
+
+`index.test.ts` drives the handler end to end with in-memory R2 and KV fakes (`src/testing.ts`): paths, types, 304,
+HEAD, cache headers, the 404 page, every state, redirects, pictures and the Images binding, fonts, the report form and
+its forwarding, free addresses under `/live/<name>` (the slash redirect, the name-moved redirect, the primary
+redirect, the stripped Referer, the rewritten pages, CSS and redirects, no HSTS), and custom domains at the root.
+`challenge.test.ts` drives the person check: keeping a check (id, TTL, rate limit), the check page (copy, policy,
+escaping), single use, expiry, the return address (custom domain, free address, another site's or an unknown host
+refused) and delivery for both kinds. `rewrite.test.ts` drives `underPrefix` with a stand-in `HTMLRewriter` (`src/testing.ts`).

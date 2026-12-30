@@ -1,13 +1,13 @@
 'use client';
 
 import { useRef, type KeyboardEvent } from 'react';
-import { COMMUNITY_APPS, forumAppLabel, type ForumApp } from '@liveworkspace/community';
+import { LISTED_COMMUNITY_APPS, forumAppLabel, type ForumApp } from '@liveworkspace/community';
 import { ForumAppLogo } from './ForumAppLogo';
 
 // Which app a new post is about (liveworkspace/docs/specs/007-community/community.md "Categories and apps"): every app
 // as a tile with its logo, then Any App. One radio group: arrows move and choose, as a radio group's do.
 
-const CHOICES: readonly ForumApp[] = [...COMMUNITY_APPS, null];
+const CHOICES: readonly ForumApp[] = [...LISTED_COMMUNITY_APPS, null];
 
 export function ForumAppPicker({
   value,

@@ -49,7 +49,7 @@ export const VIEW_IMAGE_TOOL: ListedTool = {
   title: 'View a picture',
   description:
     'See one picture an item holds, as an image: a card’s screenshot, Designs or attachments (list_cards lists ' +
-    'them), an image on a diagram, doc or design (its imageId), a picture on a knowledgebase page, or one of the ' +
+    'them), an image on a diagram, doc, design or site (its imageId), a picture on a knowledgebase page, or one of the ' +
     'person’s own (list_images). Give picture (the id, or the link a read tool lists) and ref (the item that holds ' +
     'it); a link that names its item needs no ref, and kind alone reads one of the person’s own pictures. Only ' +
     'pictures the person can see in the app. Sent at most 1600 px on its long edge unless original is true.',

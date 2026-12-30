@@ -1,6 +1,7 @@
 // Where the pages sit (docs/specs/007-editor/pages-mode.md "The pages"): the row anchor, each page's margin and
 // content box, the row they are laid out in, and which page a point is on. Re-exported from ./page.
 import type { RowAt } from '@liveworkspace/model-core/page-fit';
+import { PAGE_MARGIN_FRACTION } from '@liveworkspace/page-designs/draw-kit';
 import { A4_LONG_SIDE, PAGE_GAP, pageDimensions } from './page-sizes';
 import type { LaidOutPage, Page, PageRect } from './page';
 
@@ -16,8 +17,9 @@ export function pageMargin(page: Pick<Page, 'orientation' | 'size' | 'fit'>): nu
   return Math.round(Math.min(width, height) * PAGE_MARGIN_FRACTION);
 }
 
-// A page's margin as a share of its short side (docs/specs/007-editor/pages-mode.md).
-export const PAGE_MARGIN_FRACTION = 0.07;
+// A page's margin as a share of its short side (docs/specs/007-editor/pages-mode.md), kept with the page designs that
+// draw inside it (@liveworkspace/page-designs).
+export { PAGE_MARGIN_FRACTION };
 
 /** The box a layout fills and snapping offers as the margin, in canvas px: the page's sheet less
  *  its margin. */

@@ -272,6 +272,26 @@ person sees lists it.
   A list that draws something per app (the front door's window onto its work, the Explorer hero's pictures) carries
   the app's own drawing; until it has one, the Explorer hero leaves it out.
 
+### Unlisted until launch
+
+An app can also be **unlisted until launch** (owner, 2026-12-28: "in production where I also need to be able to
+deploy, I just don't want any links to it from liveworkspace or the app switcher"; and 2026-12-29, on staging too:
+"don't link to it from the app switcher or liveworkspace homepage or footer, this way we can test it thoroughly
+without lots of traffic reaching it before us"): it deploys to staging and production and runs in full on its own
+address in each, reached by typing that address, but neither lists it. Only a local stack does. Staging's and
+production's builds hold it out of every list above, exactly as a held app is held.
+
+- **In code:** its site id is in `UNLISTED_APPS` (`@liveworkspace/sites`). Every build reads the environment it
+  is for from `NEXT_PUBLIC_DEPLOY_ENV`, set by `deploy-group.mjs` (`staging` or `production`; unset in a local stack
+  and a fork's deploy, which list it). Its row stays in `APP_SITES`, so everything that makes it work (token
+  audiences, routing, the Drive's Open, its own brand on its own pages) is unchanged; every list a person sees reads
+  `LISTED_APP_SITES` (and `LISTED_APP_NAMES`) instead, which leave it out on staging and in production. The lists that keep their
+  own rows (the welcome's apps, the MCP consent's, the Start a Project kits, the Community's menus, the help centre's
+  Pick an App, other products' Together cards and the create-beside menu) filter through `isListedApp`.
+- **Launch** is one line: its id leaves `UNLISTED_APPS`, and staging and production list it. As every site and Worker that lists apps
+  depends on `@liveworkspace/sites`, that change rebuilds and redeploys each of them.
+- **Today:** livesites, until its production launch.
+
 **liveknowledge** (`liveknowledge.app`, port block 3600, its item a **Knowledgebase**, its index kind
 `knowledgebase`) was registered listed, never held, by
 [liveknowledge's platform registration](../../../../liveknowledge/docs/specs/016-platform/platform-registration.md):
@@ -280,7 +300,18 @@ front-door window and its Explorer hero pictures in the same change. What waits 
 keys and KV namespaces), so its CI group is `held: true` until they exist and none of its Workers deploy. It is not a
 help scope yet ([help-centre.md](../017-help/help-centre.md#liveknowledge)).
 
-No app is held today. **livehuddle** (`livehuddle.app`, port block 3500, its item a **Space**, its index kind
+**livesites** (`livesites.app`, port block 3700, its item a **Site**, its index kind `site`) was registered the same way,
+listed but held, by [livesites's platform registration](../../../../livesites/docs/specs/016-platform/platform-registration.md):
+its row went straight into `APP_SITES`, `TELEMETRY_APPS` and every other list, with its telemetry dashboard and its
+Explorer hero pictures in the same change. It was forked from livedesign, and names its item a site throughout: its
+apiNoun is `site` and its editor route `/site/<id>`. Its API resource (`https://livesites.app/api`) is in every
+`INDEX_AUDIENCES`, and the index, media, Drive, Community and export services name its keys (`INDEX_KEY_LIVESITES`,
+`MEDIA_KEY_LIVESITES`, `DRIVE_KEY_LIVESITES`, `COMMUNITY_KEY_LIVESITES`, `DATA_EXPORT_KEY_LIVESITES`, with
+`TELEMETRY_KEY_LIVESITES` on telemetry and media) and its `APP_ORIGIN_LIVESITES`. What waited was the owner's (its domain, accounts client, KV namespaces and R2), so its CI group was `held: true`
+until its launch change lifted the hold and folded it into the one MCP and the one CLI. It is a help scope of its own
+([help-centre.md](../017-help/help-centre.md#livesites)).
+
+No app is held in both environments today; livesites is unlisted until launch ([above](#unlisted-until-launch)). **livehuddle** (`livehuddle.app`, port block 3500, its item a **Space**, its index kind
 `space`) was registered this way, by
 [livehuddle's platform registration](../../../../livehuddle/docs/specs/016-platform/platform-registration.md), and
 launched with Work Tracker #189: its row is in `APP_SITES`. Its telemetry was held until its dashboard was built

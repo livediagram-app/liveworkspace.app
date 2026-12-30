@@ -257,7 +257,8 @@ export const COMPONENT_SCHEMAS: ComponentSchemas = {
       "livedocuments",
       "livedesign",
       "livehuddle",
-      "liveknowledge"
+      "liveknowledge",
+      "livesites"
     ],
     "type": "string"
   },
@@ -5354,7 +5355,8 @@ export const COMPONENT_SCHEMAS: ComponentSchemas = {
       "livedocuments.app",
       "livedesign.app",
       "livehuddle.app",
-      "liveknowledge.app"
+      "liveknowledge.app",
+      "livesites.app"
     ],
     "type": "string"
   },
@@ -5383,7 +5385,9 @@ export const COMPONENT_SCHEMAS: ComponentSchemas = {
   },
   "CommunityCategory": {
     "enum": [
+      "blog",
       "branding",
+      "business",
       "campus",
       "careers",
       "decisions",
@@ -5399,6 +5403,7 @@ export const COMPONENT_SCHEMAS: ComponentSchemas = {
       "home",
       "homes",
       "ideas",
+      "landing",
       "learning",
       "marketing",
       "media",
@@ -5413,6 +5418,7 @@ export const COMPONENT_SCHEMAS: ComponentSchemas = {
       "pitches",
       "planning",
       "plans",
+      "portfolio",
       "printing",
       "processes",
       "product",
@@ -15341,7 +15347,8 @@ export const COMPONENT_SCHEMAS: ComponentSchemas = {
       "livedocuments",
       "livedesign",
       "livehuddle",
-      "liveknowledge"
+      "liveknowledge",
+      "livesites"
     ],
     "type": "string"
   },

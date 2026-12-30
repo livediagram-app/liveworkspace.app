@@ -13,8 +13,13 @@ export type AgentProduct<N extends string = string, C extends string = string> =
   // How a message names one, and several, when not as the noun and collection do.
   word?: string;
   words?: string;
+  // The CLI's resource word for one, when not the noun: `<cli> <resource> ls`, the `<resource>.archive` verb.
+  resource?: string;
 };
 
 // The word for one, and for several, in a message.
 export const wordOf = (product: AgentProduct) => product.word ?? product.noun;
 export const wordsOf = (product: AgentProduct) => product.words ?? product.collection;
+
+// The CLI's resource word for one.
+export const resourceOf = (product: AgentProduct) => product.resource ?? product.noun;

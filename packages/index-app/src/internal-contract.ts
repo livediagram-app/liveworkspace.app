@@ -9,7 +9,7 @@ import type {
 import type { PlanSendHandler } from './plan-send-door';
 import type { KnowledgeSendHandler } from './knowledge-send-door';
 import type { PlanDiagramDrawHandler, PlanDiagramHandler } from './plan-diagram-door';
-import type { DiagramFromGraphInput } from '@liveworkspace/index-client';
+import type { DiagramFromGraphInput, KitLinkKind } from '@liveworkspace/index-client';
 import type {
   AccessGrantedNotice,
   AccessRequestedNotice,
@@ -249,12 +249,18 @@ export type TemplateInput = {
   // Every tab of the new Space opens as a Meeting (kits.md "The apps' door", Work Tracker 1937): a new-Meeting call.
   // livehuddle's alone; other apps ignore it.
   opensAs?: 'meeting';
+  // The kit's parts a new Site shows (kits.md "The apps' door" `connect`, "Links between parts"): each connects one of
+  // the Site's sections to the item. livesites's alone; other apps ignore it.
+  connect?: TemplateConnect[];
   // As ImportInput's.
   newId?: string;
 };
 
 /** The file a template door puts on every Screen: its app (one a live embed shows), its index id and its name. */
 export type TemplateScreen = { app: string; itemId: string; name: string };
+
+/** One section of a new Site to connect: the connected kind (`KIT_LINK_KINDS`), its source app, the item, its name. */
+export type TemplateConnect = { kind: KitLinkKind; app: string; itemId: string; name: string };
 
 export type GraphItemResult =
   | { status: 'moved_on' }

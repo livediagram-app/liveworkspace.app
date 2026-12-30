@@ -8,6 +8,9 @@ import type { KitTelemetryAction } from '@liveworkspace/telemetry';
 import { trackKit } from '@/lib/explorer/telemetry';
 import { KIT_TELEMETRY, refusalWords } from './kit-words';
 
+// What a run asks for: the kit, the role, the project's name and the pieces left on.
+export type KitAsk = { kit: KitId; level: Level; name: string; pieces?: string[] };
+
 export type KitPhase =
   | { kind: 'setup' }
   | { kind: 'running'; run: KitRun | null }
@@ -19,7 +22,7 @@ type KitRunState = {
   phase: KitPhase;
   // Why the last request was refused, in words, shown where it was asked from.
   error: string | null;
-  start: (input: { kit: KitId; level: Level; name: string }) => void;
+  start: (input: KitAsk) => void;
   retry: () => void;
   askRemove: () => void;
   cancelRemove: () => void;
@@ -43,7 +46,7 @@ export function useKitRun(
   const [phase, setPhase] = useState<KitPhase>({ kind: 'setup' });
   const [error, setError] = useState<string | null>(null);
   // The run's kit, role and name, for Retry.
-  const asked = useRef<{ kit: KitId; level: Level; name: string } | null>(null);
+  const asked = useRef<KitAsk | null>(null);
 
   const send = useCallback(
     async (previous: KitRun | null) => {
@@ -70,7 +73,7 @@ export function useKitRun(
   );
 
   const start = useCallback(
-    (input: { kit: KitId; level: Level; name: string }) => {
+    (input: KitAsk) => {
       asked.current = input;
       void send(null);
     },

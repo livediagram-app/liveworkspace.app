@@ -3,7 +3,7 @@
 // place), and its name field, all read from the list and the usage the Gallery already loads. An image whose usage
 // could not be checked is never unused (liveworkspace/docs/specs/006-media/media.md "Usage"), and nor is one a
 // Library item holds (liveworkspace/docs/specs/006-media/libraries.md "Pictures").
-import { APP_NAMES, isAppName, type AppName } from '@liveworkspace/sites';
+import { LISTED_APP_NAMES, isAppName, type AppName } from '@liveworkspace/sites';
 import type { GalleryImage, GalleryUsage, GalleryUse } from './types';
 
 /** All, Unused, or the images one app's items place (Work Tracker 1491). */
@@ -91,7 +91,7 @@ export function galleryCounts(
   }
   return {
     unused,
-    apps: APP_NAMES.filter((app) => byApp.has(app)).map((app) => ({
+    apps: LISTED_APP_NAMES.filter((app) => byApp.has(app)).map((app) => ({
       app,
       count: byApp.get(app)!,
     })),

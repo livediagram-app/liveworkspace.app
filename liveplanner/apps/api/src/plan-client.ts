@@ -11,6 +11,7 @@ import type {
   AutomationTargetDescription,
 } from '@liveworkspace/index-client';
 import type { IntakeDelivery, IntakeOutcome } from './email-intake/intake-delivery';
+import type { SiteContactDelivery, SiteContactOutcome } from './site-contact/contact-delivery';
 import type { Item } from '@liveplanner/items';
 import type { CardThread } from '@liveplanner/project';
 import type { ThreadOp, ThreadsRelay, ThreadWriteResult } from './plan-room/card-thread-store';
@@ -191,6 +192,8 @@ type PlanRoomClient = {
   // One message to one of the plan's board addresses (docs/specs/026-plan/email-to-board.md), or the news that one
   // was dropped. An id nothing has written answers `gone` and stays empty.
   emailIntake(delivery: IntakeDelivery): Promise<IntakeOutcome>;
+  // A livesites Contact form's card (docs/specs/015-api/api.md "Internal"). An id nothing has written answers `gone`.
+  siteContact(delivery: SiteContactDelivery): Promise<SiteContactOutcome>;
 };
 
 export function planRoom(env: Pick<Env, 'PLAN_ROOM'>, planId: string): PlanRoomClient {
@@ -262,6 +265,7 @@ export function planRoom(env: Pick<Env, 'PLAN_ROOM'>, planId: string): PlanRoomC
       room.calendarFeed(planId, { kind: 'events', feed, now }) as Promise<FeedRead | null>,
     roadmap: (request) => room.roadmap(planId, request),
     emailIntake: (delivery) => room.emailIntake(planId, delivery),
+    siteContact: (delivery) => room.siteContact(planId, delivery),
   };
 }
 
@@ -356,5 +360,6 @@ type PlanRoomRpc = {
   calendarFeed(planId: string, call: FeedRoomCall): Promise<FeedRoomAnswer>;
   roadmap(planId: string, request: Request): Promise<Response>;
   emailIntake(planId: string, delivery: IntakeDelivery): Promise<IntakeOutcome>;
+  siteContact(planId: string, delivery: SiteContactDelivery): Promise<SiteContactOutcome>;
   fetch(request: Request): Promise<Response>;
 };

@@ -54,7 +54,7 @@ export function scopedPageFiles(scope: HelpScope = SCOPE): string[] {
 }
 
 const NOTE = /<AppNote\b([^>]*)>([\s\S]*?)<\/AppNote>/g;
-const APP_IDS = /live(?:diagram|planner|documents|design|huddle|knowledge)/g;
+const APP_IDS = /live(?:diagram|planner|documents|design|huddle|knowledge|site)/g;
 
 const FIGURE = /<Figure\b[^>]*?\bapp="([^"]*)"[^>]*>[\s\S]*?<\/Figure>/g;
 
@@ -76,11 +76,29 @@ export function forScope(source: string, scope: HelpScope = SCOPE): string {
 
 /** A JSX value as the text it renders: code as `code`, a link as [text](href), any other tag dropped. */
 function jsxText(value: string): string {
-  return value
-    .replace(/^<>|<\/>$/g, '')
-    .replace(/<code>([\s\S]*?)<\/code>/g, '`$1`')
-    .replace(/<a\b[^>]*\bhref="([^"]*)"[^>]*>([\s\S]*?)<\/a>/g, '[$2]($1)')
-    .replace(/<[^>]+>/g, '');
+  return withoutTags(
+    value
+      .replace(/^<>|<\/>$/g, '')
+      .replace(/<code>([\s\S]*?)<\/code>/g, '`$1`')
+      .replace(/<a\b[^>]*\bhref="([^"]*)"[^>]*>([\s\S]*?)<\/a>/g, '[$2]($1)'),
+  );
+}
+
+/** `text` with every tag dropped: each `<` up to the next `>` (an empty `<>` stays), and a `<` with no `>` after it
+ *  to the end, so no piece of a tag is left. A scan to each next `>`, not `/<[^>]+>/g`, which left an unclosed
+ *  `<script` whole and ran from each `<` to the end of a text with no `>`. */
+function withoutTags(text: string): string {
+  let out = '';
+  let from = 0;
+  for (let lt = text.indexOf('<'); lt !== -1; lt = text.indexOf('<', lt + 1)) {
+    const gt = text.indexOf('>', lt + 1);
+    if (gt === lt + 1) continue;
+    out += text.slice(from, lt);
+    if (gt === -1) return out;
+    from = gt + 1;
+    lt = gt;
+  }
+  return out + text.slice(from);
 }
 
 /** Each `<Per … />` in `source`, with its attributes, read with its JSX values whole (a value may hold tags). */

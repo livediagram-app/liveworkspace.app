@@ -52,6 +52,8 @@ async function render(fetchImpl: typeof fetch) {
 const row = (id: string) => host!.querySelector(`[data-service="${id}"]`);
 
 describe('StatusBoard', () => {
+  // Production's page (the board here) leaves out livesites, unlisted there (integrating-an-app.md
+  // "Unlisted until launch"): seven groups.
   it('lists every service group, each under its own name', async () => {
     await render(fetchWhere(/$^/));
     const ids = [...host!.querySelectorAll('section[id]')].map((s) => s.id);

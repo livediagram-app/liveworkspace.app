@@ -41,6 +41,11 @@ export type BarCategoryBase = {
   label: string;
   icon: ReactNode;
   group?: number | undefined;
+  // Its accessible name where the button shows a short one (livesites's "Quotes" is Testimonials); absent, `label`.
+  ariaLabel?: string | undefined;
+  // More's group this category heads, and a count on its row there (CategoryBarMore).
+  section?: string | undefined;
+  count?: number | undefined;
 };
 
 // The flyout's design width: five picture tiles, two cards with their blurbs, or one column of cards for a short
@@ -254,6 +259,7 @@ export function CategoryBarButtons<C extends BarCategoryBase>({
   trailing = null,
   ariaLabel = 'Palette categories',
   tourAnchors = true,
+  moreLabel = false,
 }: {
   bar: CategoryBarState<C>;
   categories: readonly C[];
@@ -275,11 +281,15 @@ export function CategoryBarButtons<C extends BarCategoryBase>({
   ariaLabel?: string;
   // Tour anchors on the buttons: the first category as `palette-category`, the rest as `bar-<id>`.
   tourAnchors?: boolean;
+  // More named ("More") beside its glyph, for a bar that names its categories and folds anyway.
+  moreLabel?: boolean;
 }) {
   // What pressed a bar button last (mouse, touch, pen), read by its click: the click alone doesn't say.
   const pressedBy = useRef<string | null>(null);
   const visible = shown === null ? categories : categories.slice(0, shown);
   const folded = shown === null ? [] : categories.slice(shown);
+  const lone = folded.length === 1;
+  const drawn = lone ? [...visible, folded[0]!] : visible;
   // The arrow keys walk the shown categories, then More.
   const stops = folded.length > 0 ? visible.length + 1 : visible.length;
   const onKeyDown = (e: KeyboardEvent<HTMLButtonElement>, i: number) => {
@@ -287,15 +297,15 @@ export function CategoryBarButtons<C extends BarCategoryBase>({
     if (step) {
       e.preventDefault();
       const at = (i + step + stops) % stops;
-      const next = visible[at];
+      const next = drawn[at];
       bar.buttons.current.get(next?.id ?? MORE_KEY)?.focus();
       // A flyout already open follows the focus, as a menu bar's does (More opens its list on Down instead).
       if (bar.openId && next) bar.open(next, true);
       return;
     }
-    if (e.key === 'ArrowDown' && visible[i]) {
+    if (e.key === 'ArrowDown' && drawn[i]) {
       e.preventDefault();
-      bar.open(visible[i], true);
+      bar.open(drawn[i], true);
     }
   };
   return (
@@ -306,24 +316,31 @@ export function CategoryBarButtons<C extends BarCategoryBase>({
       className={`flex items-center ${scrollable ? STRIP_RAIL_SCROLL : ''}`}
     >
       {leading}
-      {visible.map((c, i) => {
+      {drawn.map((c, i) => {
         const open = bar.isOpen(c.id);
-        const bandChange = i > 0 && visible[i - 1]!.group !== c.group;
+        // More holding one category alone is no menu: that category's own button stands in its place (Thomas,
+        // 2026-12-29: "I see more when I have only 1 more option in it, silly?"), marked as More so the bar's
+        // measure and a folded category's flyout still find it there.
+        const asMore = lone && i === visible.length;
+        const bandChange = i > 0 && !asMore && drawn[i - 1]!.group !== c.group;
         // No hover card: resting on a button opens its flyout, which names it.
         return (
           <Fragment key={c.id}>
             {bandChange ? divider : null}
             <button
               ref={(el) => {
-                if (el) bar.buttons.current.set(c.id, el);
-                else bar.buttons.current.delete(c.id);
+                for (const key of asMore ? [c.id, MORE_KEY] : [c.id]) {
+                  if (el) bar.buttons.current.set(key, el);
+                  else bar.buttons.current.delete(key);
+                }
               }}
               type="button"
               data-category-bar-button=""
+              {...(asMore ? { 'data-category-bar-more': '' } : {})}
               {...(tourAnchors
                 ? { 'data-tour-id': i === 0 ? 'palette-category' : `bar-${c.id}` }
                 : {})}
-              aria-label={c.label}
+              aria-label={c.ariaLabel ?? c.label}
               aria-haspopup="dialog"
               aria-expanded={open}
               onPointerDown={(e) => {
@@ -374,9 +391,10 @@ export function CategoryBarButtons<C extends BarCategoryBase>({
           </Fragment>
         );
       })}
-      {folded.length > 0 ? (
+      {folded.length > 1 ? (
         <CategoryBarMore
           folded={folded}
+          labelled={moreLabel}
           active={folded.some((c) => bar.isOpen(c.id))}
           register={(el) => {
             if (el) bar.buttons.current.set(MORE_KEY, el);

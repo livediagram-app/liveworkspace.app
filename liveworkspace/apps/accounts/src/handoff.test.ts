@@ -9,6 +9,7 @@ import { authOptions } from './auth-options.ts';
 import { allAppOrigins } from './auth.ts';
 import {
   appOfReturn,
+  appSignInAfterWelcome,
   appOriginOfProxy,
   digest,
   HANDOFF_BIND_PARAM,
@@ -292,8 +293,12 @@ describe('the hand-off', () => {
     expect(response.status).toBe(302);
     const to = new URL(response.headers.get('location')!);
     expect(to.pathname).toBe('/welcome');
-    // On to the app's own address after it, never its callback: the code would expire during the welcome.
-    expect(to.searchParams.get('next')).toBe(`${new URL(flow.back).origin}/`);
+    // On to the app's no-click sign-in after it, never its callback: the code would expire during the welcome, and
+    // the app's bare address would leave a tab that already bounced signed out.
+    const back = new URL(flow.back);
+    expect(to.searchParams.get('next')).toBe(
+      `${back.origin}${back.pathname.replace(/\/callback$/, '/silent')}?return=%2F`,
+    );
     // The session is set here first, so the welcome can open.
     expect((await sessionOf(response))?.user.email).toBe('ada@example.com');
   });
@@ -436,5 +441,19 @@ describe('the nonce cookie’s name', () => {
     expect(handoffNonceCookie('production')).toBe(HANDOFF_NONCE_COOKIE);
     expect(handoffNonceCookie('staging')).toBe('lw_handoff_staging');
     expect(handoffNonceCookie('development')).toBe('lw_handoff_development');
+  });
+});
+
+describe('appSignInAfterWelcome', () => {
+  it('goes to the silent sign-in beside the callback', () => {
+    expect(appSignInAfterWelcome('https://www.livesites.app/api/auth/callback?x=1')).toBe(
+      'https://www.livesites.app/api/auth/silent?return=%2F',
+    );
+  });
+
+  it('goes to the app’s own address for any other callback', () => {
+    expect(appSignInAfterWelcome('https://www.livesites.app/oauth/return')).toBe(
+      'https://www.livesites.app/',
+    );
   });
 });

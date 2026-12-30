@@ -47,7 +47,7 @@ var LDV = (function () {
   function subjectOf(result) {
     var s = result && typeof result === 'object' ? result.structuredContent : null;
     if (!s || typeof s !== 'object') return null;
-    var doc = str(s.documentId) || str(s.designId) || str(s.projectId) || str(s.id);
+    var doc = str(s.documentId) || str(s.designId) || str(s.siteId) || str(s.projectId) || str(s.id);
     if (!doc) return null;
     var tab = str(s.tabId) || (s.tab && str(s.tab.id)) || (Array.isArray(s.tabIds) ? str(s.tabIds[0]) : null);
     var rev = num(s.rev) ? s.rev : s.tab && num(s.tab.rev) ? s.tab.rev : null;

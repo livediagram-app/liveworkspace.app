@@ -44,6 +44,8 @@ type ContextMenuProps = {
   // The canvas elements the menu is about (an element or selection menu): its flyouts open clear of them, so a
   // hover preview plays where it can be seen (docs/specs/008-canvas/canvas-and-palette.md).
   avoidIds?: readonly string[];
+  // Its width in px, for a menu of tiles rather than rows (livesites's Add Section grid); rows keep the 224px default.
+  width?: number;
   // The menu's stacking class, for one opened from inside a popover (the widget menu on a widget in More Widgets),
   // which would otherwise sit behind it.
   zClassName?: string;
@@ -57,6 +59,7 @@ export function ContextMenu({
   flush = false,
   anchorBottom = false,
   avoidIds,
+  width,
   zClassName = 'z-[var(--z-overlay)]',
 }: ContextMenuProps) {
   const avoidKey = avoidIds?.join('\n') ?? '';
@@ -211,6 +214,7 @@ export function ContextMenu({
             left: position.x + adjust.x,
             top: position.y + adjust.y,
             transform: anchorBottom ? 'translateY(-100%)' : undefined,
+            width,
           }}
         >
           <MenuAvoidContext.Provider value={avoid}>{children}</MenuAvoidContext.Provider>

@@ -15,9 +15,9 @@ import { APP_BARE_HOSTS, workspaceRoutes, WORKBENCH_ROUTE } from './workspace-pr
 // liveknowledge (liveknowledge/docs/specs/016-platform/platform-registration.md): a listed app from its registration,
 // never held, so every list a person sees names it.
 describe('liveknowledge', () => {
-  it('has its port block and its lime row, last among the listed sites', () => {
+  it('has its port block and its lime row, after livehuddle’s', () => {
     expect(LOCAL_PORTS['liveknowledge.app']).toBe(3600);
-    expect(APP_SITES.at(-1)).toEqual({
+    expect(APP_SITES.find((site) => site.id === 'liveknowledge.app')).toEqual({
       id: 'liveknowledge.app',
       name: 'liveknowledge',
       url: siteUrl('liveknowledge.app', 'https://www.liveknowledge.app'),
@@ -42,7 +42,7 @@ describe('liveknowledge', () => {
       shapeLibrariesPath: null,
     });
     expect(APP_ITEMS.liveknowledge.share.communityPath).toBe('/api/documents/:id/community');
-    expect(APP_NAMES.at(-1)).toBe('liveknowledge');
+    expect(APP_NAMES).toContain('liveknowledge');
     expect(isAppName('liveknowledge')).toBe(true);
     expect(siteOfApp('liveknowledge').name).toBe('liveknowledge');
     expect(appOfSite('liveknowledge.app')).toBe('liveknowledge');

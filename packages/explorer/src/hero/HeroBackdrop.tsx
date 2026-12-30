@@ -35,6 +35,7 @@ export function HeroBackdrop({ kind }: { kind: HeroBackdropKind }) {
   if (kind === 'lanes') return <Lanes />;
   if (kind === 'huddle') return <Huddle />;
   if (kind === 'tree') return <Tree />;
+  if (kind === 'columns') return <Columns />;
   return <Dots />;
 }
 
@@ -349,6 +350,70 @@ function Tree() {
                 strokeLinecap="round"
                 className="stroke-brand-200 dark:stroke-brand-800"
               />
+            </g>
+          ))}
+        </svg>
+      </div>
+    </div>
+  );
+}
+
+// Columns: a site's layout grid, its columns a faint wash with the gutters left as paper, and in the gap the same page
+// at its three breakpoints, Desktop over Tablet over Phone, joined down the left the way a larger breakpoint's style
+// cascades to the smaller ones. COLUMN_PX and GUTTER_PX in hero-theme.ts; the start header's band draws the same.
+const COLUMNS =
+  'bg-[repeating-linear-gradient(90deg,color-mix(in_oklab,var(--color-brand-100)_55%,transparent)_0_72px,transparent_72px_96px)] dark:bg-[repeating-linear-gradient(90deg,color-mix(in_oklab,var(--color-brand-800)_22%,transparent)_0_72px,transparent_72px_96px)]';
+// The three frames in the gap, as [x, y, width, height]: Desktop, Tablet, Phone.
+const FRAMES: readonly [number, number, number, number][] = [
+  [818, 84, 92, 60],
+  [830, 168, 62, 80],
+  [842, 272, 34, 62],
+];
+
+function Columns() {
+  return (
+    <div
+      aria-hidden
+      data-hero-backdrop="columns"
+      className={`${LAYER} bg-[color:color-mix(in_oklab,var(--color-brand-50)_55%,white)] dark:bg-slate-900`}
+    >
+      <div className={`absolute inset-0 ${COLUMNS}`} />
+      <div className="relative h-full">
+        <svg className={XL_ART} fill="none">
+          {/* The cascade: a rule down the frames' left, a dot where it reaches each smaller breakpoint. */}
+          <path
+            d="M806 114V303M806 114h12M806 208h24M806 303h36"
+            strokeWidth="1.5"
+            strokeDasharray="3 3"
+            className="stroke-brand-300 dark:stroke-brand-700/70"
+          />
+          {FRAMES.map(([x, y, w, h], i) => (
+            <g key={y}>
+              <rect
+                x={x}
+                y={y}
+                width={w}
+                height={h}
+                rx={i === 0 ? 5 : 7}
+                strokeWidth="1.5"
+                className={
+                  i === 0
+                    ? 'fill-brand-100 stroke-brand-500 dark:fill-brand-900/50'
+                    : 'fill-white stroke-brand-300 dark:fill-slate-800 dark:stroke-brand-700/70'
+                }
+              />
+              {/* The page's header bar and its hero line, at each width. */}
+              <path
+                d={`M${x + 7} ${y + 10}h${Math.round(w * 0.22)}M${x + 7} ${y + 22}h${Math.round(w * 0.6)}M${x + 7} ${y + 31}h${Math.round(w * 0.42)}`}
+                strokeWidth="3"
+                strokeLinecap="round"
+                className={
+                  i === 0
+                    ? 'stroke-brand-300 dark:stroke-brand-700/70'
+                    : 'stroke-brand-200 dark:stroke-brand-800'
+                }
+              />
+              <circle cx={806} cy={y + h / 2} r="3" className="fill-brand-500" />
             </g>
           ))}
         </svg>

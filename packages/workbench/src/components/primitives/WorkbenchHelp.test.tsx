@@ -46,6 +46,9 @@ describe('WorkbenchHelp', () => {
     );
     expect(workbenchHelpArticle('bringFocus', 'liveknowledge')).toBeNull();
     expect(workbenchHelp('bringFocus', 'liveknowledge')).toBeNull();
+    // livesites is a help scope of its own: its articles, never livedesign's stand-in, and none where it has none.
+    expect(workbenchHelpArticle('sendToKnowledge', 'livesites')).toBeNull();
+    expect(workbenchHelpArticle('tools', 'livesites')?.path).toBe('user-interface/quick-controls');
   });
 
   it('links the article in the app’s own help, at its heading where it names one', () => {

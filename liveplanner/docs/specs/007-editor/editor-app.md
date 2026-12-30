@@ -169,7 +169,7 @@ to liveworkspace's index directly: share links, their levels and the password ar
 
 - **New link**: three level cards, **Viewer**, **Participant** and **Editor** ([Share roles](../013-workspace/share-roles.md)),
   **Opens** (All tabs, or one tab, [Tab-scoped share links](../013-workspace/tab-scoped-share-links.md)), **Lasts**
-  (Forever, 1 week, 1 month, 6 months, [Share-link expiry](../013-workspace/share-link-expiry.md)) and
+  (Forever, 1 Week, 1 Month, 6 Months, [Share-link expiry](../013-workspace/share-link-expiry.md)) and
   **Create and Copy Link**.
 - **Links**: each link with its level chip, its address, a Level and an Opens picker, its time left (or Forever,
   or Expired) with **Extend**, **Copy**, and a turn-off button.

@@ -9,7 +9,7 @@ were glyphs alone, and the palette strip scrolled after three tools. Owner, 2026
 ## The rule
 
 On a phone (`PHONE_MEDIA_QUERY`: narrower than 640 px, or a touch screen under 500 px tall; the `phone:` variant), in
-every editor (livediagram, liveplanner, livedocuments, livedesign, livehuddle, liveknowledge):
+every editor (livediagram, liveplanner, livedocuments, livedesign, livehuddle, liveknowledge, livesites):
 
 1. **The menu card holds the app's logo alone, and the logo is Apps.** The logo (the app's prism, `BrandMark`) takes
    the menu card and opens the Apps drawer; its accessible name is **Apps** (with the Inbox's count, below).

@@ -51,4 +51,27 @@ describe('CategoryBarMore', () => {
     const { button } = setup(true);
     expect(button.querySelector('.opacity-100')).toBeTruthy();
   });
+
+  it('names itself while labelled, and lists its groups under their names with a count', () => {
+    render(
+      <CategoryBarMore
+        labelled
+        folded={[
+          ...folded,
+          { id: 'docs', label: 'Docs', icon: <svg />, section: 'Connected' },
+          { id: 'saved', label: 'Saved', icon: <svg />, section: 'Yours', count: 3 },
+        ]}
+        active={false}
+        register={vi.fn()}
+        onOpenMenu={vi.fn()}
+        onChoose={vi.fn()}
+      />,
+    );
+    const button = screen.getByRole('button', { name: MORE_CATEGORIES_LABEL });
+    expect(button.textContent).toContain(MORE_CATEGORIES_LABEL);
+    fireEvent.click(button);
+    const menu = screen.getByRole('menu');
+    expect(menu.textContent).toMatch(/Connected.*Docs.*Yours.*Saved.*3/);
+    expect(screen.getByRole('menuitem', { name: /Saved/ }).textContent).toContain('3');
+  });
 });

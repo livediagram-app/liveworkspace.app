@@ -20,6 +20,7 @@ const FAN: readonly App[] = [
   'livedesign',
   'livehuddle',
   'liveknowledge',
+  'livesites',
 ];
 
 export const CONNECT_RAIL_ID = 'connect';

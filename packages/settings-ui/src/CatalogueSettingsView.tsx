@@ -48,6 +48,7 @@ const APP_NAMES: Record<SettingsAppId, string> = {
   'livedesign.app': 'livedesign',
   'livehuddle.app': 'livehuddle',
   'liveknowledge.app': 'liveknowledge',
+  'livesites.app': 'livesites',
 };
 
 // The Phone section's host: the panel's request, and the app it opened in, shown beside the device it registers

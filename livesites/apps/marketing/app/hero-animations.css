@@ -1,0 +1,229 @@
+/* Hero illustration animations (landing page), split out of globals.css to
+   keep each file under the ~1000-line budget. Imported from globals.css. */
+
+/* The editor's canvas for every diagram in the mock-ups, here and in the feature art
+   (docs/specs/004-interface-design/appearance.md, docs/specs/019-marketing/marketing-site.md): the
+   Default colour scheme (packages/design/src/themes-data.ts, canvas-colors.ts), light half under
+   :root and dark half under .dark, and the colours packages/design/src/colors.ts gives an
+   unpainted element on it: a shape's ink, a text element, an arrow and its label, a table's
+   grid, and the shade a heading band or marker takes above a shape. The --art-pick-* set is the
+   green the theme picker gives a shape (Forest in light, Pine in dark), which the Diagram window's
+   recoloured step takes. app/dark-art.test.ts holds
+   every value to its source. Markup reads them through utilities, keyframes through var(). */
+:root {
+  --art-paper: #fbfaf7;
+  --art-grid: #cbd5e1;
+  --art-ink-fill: #f0f9ff;
+  --art-ink-stroke: #0ea5e9;
+  --art-ink-text: #075985;
+  --art-ink-shade: #e0f2fe;
+  --art-text: #1c1917;
+  --art-arrow: #334155;
+  --art-arrow-label: #334155;
+  --art-table-line: #94a3b8;
+  --art-pick-paper: #f0fdf4;
+  --art-pick-grid: #bbf7d0;
+  --art-pick-fill: #dcfce7;
+  --art-pick-stroke: #15803d;
+  --art-pick-text: #14532d;
+}
+.dark {
+  --art-paper: #0d121a;
+  --art-grid: #1c2735;
+  --art-ink-fill: #141b26;
+  --art-ink-stroke: #64748b;
+  --art-ink-text: #ffffff;
+  --art-ink-shade: #1c2533;
+  --art-text: #e2e8f0;
+  --art-arrow: #64748b;
+  --art-arrow-label: #94a3b8;
+  --art-table-line: #64748b;
+  --art-pick-paper: #14532d;
+  --art-pick-grid: #166534;
+  --art-pick-fill: #166534;
+  --art-pick-stroke: #86efac;
+  --art-pick-text: #dcfce7;
+}
+
+/* ─────────────────────────────────────────────────────────────────
+ * Feature-card mini illustrations
+ *
+ * Every feature card carries a small, self-contained mock of the real
+ * editor surface it describes (canvas shapes, palette, share dialog,
+ * undo and redo, …). Like the hero, the motion is pure CSS so it works
+ * under static export with no JS. Each loops independently on a ~5–7 s
+ * cycle, reusing a small shared vocabulary of keyframes. Reduced-motion
+ * settles every one to its finished state.
+ * ───────────────────────────────────────────────────────────────── */
+
+/* appear → hold → fade, repeat (shapes, avatars, badges, rows) */
+@keyframes fa-pop {
+  0% {
+    opacity: 0;
+    transform: scale(0.5);
+  }
+  9% {
+    opacity: 1;
+    transform: scale(1.08);
+  }
+  15% {
+    transform: scale(1);
+  }
+  84% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  93%,
+  100% {
+    opacity: 0;
+    transform: scale(0.5);
+  }
+}
+
+/* The hero's connector (components/HeroConnectors.tsx, docs/specs/019-marketing/marketing-site.md):
+   once, on load, an arrow draws from the end of the question round to the template search, its head
+   lands, the search bar flashes a dashed selection ring, and a pulse of light runs the line: the
+   editor's loading-animation gesture played once. The base is the settled picture (line drawn,
+   head in place, no ring or pulse), which reduced motion keeps. */
+.hero-conn-line {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 0;
+}
+/* The headline glides to a new centre as its word changes (HeroTitleLine); the line's start glides
+   with it, in step with the glide (a CSS d transition where supported; elsewhere it moves at once). */
+.hero-conn-line,
+.hero-conn-pulse {
+  transition: d 800ms cubic-bezier(0.65, 0, 0.35, 1);
+}
+.hero-conn-head,
+.hero-conn-ring {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+.hero-conn-ring,
+.hero-conn-pulse {
+  opacity: 0;
+}
+.hero-conn-pulse {
+  stroke-dasharray: 0.16 2;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .hero-conn-line {
+    animation: hero-conn-line 1000ms cubic-bezier(0.65, 0, 0.35, 1) 450ms both;
+  }
+  .hero-conn-head {
+    animation: hero-conn-head 260ms ease-out 1410ms both;
+  }
+  .hero-conn-ring {
+    animation: hero-conn-ring 1000ms ease-out 1430ms both;
+  }
+  .hero-conn-pulse {
+    animation: hero-conn-pulse 900ms ease-in-out 2150ms both;
+  }
+}
+/* The headline's underline draws first, quickly, before the arrow sets off. */
+.hero-conn-under {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 0;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .hero-conn-under {
+    animation: hero-conn-line 520ms cubic-bezier(0.3, 0, 0.2, 1) 120ms both;
+  }
+}
+
+/* The site kit either side of the hero's copy (components/HeroKit.tsx): each piece settles in on
+   load, then bobs slowly, out of step with its neighbours. Reduced motion keeps them still. */
+.hero-kit {
+  rotate: var(--kit-tilt, 0deg);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .hero-kit {
+    animation:
+      hero-kit-in 700ms cubic-bezier(0.2, 0.7, 0.2, 1) var(--kit-delay, 0ms) both,
+      hero-kit-bob 7s ease-in-out calc(var(--kit-delay, 0ms) + 700ms) infinite;
+  }
+}
+@keyframes hero-kit-in {
+  from {
+    opacity: 0;
+    translate: 0 14px;
+  }
+  to {
+    opacity: 1;
+    translate: 0 0;
+  }
+}
+@keyframes hero-kit-bob {
+  0%,
+  100% {
+    translate: 0 0;
+  }
+  50% {
+    translate: 0 -6px;
+  }
+}
+
+@keyframes hero-conn-line {
+  from {
+    stroke-dashoffset: 1;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+@keyframes hero-conn-head {
+  from {
+    opacity: 0;
+    transform: scale(0.3);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+@keyframes hero-conn-ring {
+  0% {
+    opacity: 0;
+    transform: scale(0.99);
+  }
+  25%,
+  55% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1);
+  }
+}
+@keyframes hero-conn-pulse {
+  0% {
+    opacity: 1;
+    stroke-dashoffset: 0.16;
+  }
+  90% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    stroke-dashoffset: -1;
+  }
+}
+
+/* A returning visitor's design preview (components/RecentPreview.tsx) fades in as the cache answers. */
+.hero-recent-thumb {
+  animation: hero-recent-thumb-in 240ms ease-out both;
+}
+
+@keyframes hero-recent-thumb-in {
+  from {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero-recent-thumb {
+    animation: none;
+  }
+}

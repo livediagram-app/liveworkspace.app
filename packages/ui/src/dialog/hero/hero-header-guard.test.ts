@@ -22,6 +22,7 @@ const SCANNED = [
     'livedesign',
     'livehuddle',
     'liveknowledge',
+    'livesites',
   ].map((p) => `${p}/apps`),
 ];
 // The help centre's illustrations draw pictures of dialogs, not dialogs.

@@ -2,6 +2,7 @@ import { APP_SITES } from '@liveworkspace/sites';
 import { describe, expect, it } from 'vitest';
 import {
   allServices,
+  shownStatusGroups,
   appOrigin,
   environmentOf,
   mcpOrigin,
@@ -119,9 +120,20 @@ describe('the status page’s services', () => {
     );
   });
 
-  it('keeps one round small: 27 probes, under a Worker’s 50 subrequests with room to spare', () => {
-    expect(probedServices(groups)).toHaveLength(27);
+  it('keeps one round small: 30 probes, under a Worker’s 50 subrequests with room to spare', () => {
+    expect(probedServices(groups)).toHaveLength(30);
     expect(probedServices(groups).length).toBeLessThan(40);
-    expect(allServices(groups).filter((s) => s.check.mode !== 'skipped')).toHaveLength(39);
+    expect(allServices(groups).filter((s) => s.check.mode !== 'skipped')).toHaveLength(44);
+  });
+});
+
+describe('the page’s groups', () => {
+  it('leave out an unlisted app on staging and in production', () => {
+    const ids = (env: 'production' | 'staging') => shownStatusGroups(env).map((g) => g.id);
+    expect(ids('production')[0]).toBe('liveworkspace');
+    expect(ids('production')).not.toContain('livesites');
+    expect(ids('staging')).not.toContain('livesites');
+    // The service still checks the held app.
+    expect(statusGroups('production').map((g) => g.id)).toContain('livesites');
   });
 });

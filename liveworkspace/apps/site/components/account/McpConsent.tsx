@@ -11,6 +11,7 @@ import { signInHref } from '@/lib/accounts';
 import { listedApps } from '@/lib/apps';
 import { useLocationSearch } from '@/lib/location-search';
 import {
+  LISTED_MCP_APPS,
   MCP_APPS,
   cancelConnect,
   connect,
@@ -51,7 +52,7 @@ function ConsentCard() {
   const signedIn = useSession();
   const [request, setRequest] = useState<ConsentSession | null | undefined>(undefined);
   const [ticked, setTicked] = useState<ReadonlySet<McpApp>>(
-    () => new Set(MCP_APPS.map((a) => a.app)),
+    () => new Set(LISTED_MCP_APPS.map((a) => a.app)),
   );
   const [readOnly, setReadOnly] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -73,7 +74,10 @@ function ConsentCard() {
   );
   const apps = useMemo(() => {
     const listed = listedApps();
-    return MCP_APPS.map((a) => ({ ...a, listed: listed.find((l) => l.id === a.site) ?? null }));
+    return LISTED_MCP_APPS.map((a) => ({
+      ...a,
+      listed: listed.find((l) => l.id === a.site) ?? null,
+    }));
   }, []);
 
   useEffect(() => {

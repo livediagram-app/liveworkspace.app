@@ -3,8 +3,10 @@
 liveworkspace is the platform every app stands on: livediagram (Canvas: diagrams, drawing, workshops),
 liveplanner (Plan: boards, sheets, dashboards, forms), livedocuments (Document: articles, slides, infographics),
 livedesign (Design: logos, wireframes, photos), livehuddle (Space: meetings and workshops; launched with Work
-Tracker #189) and liveknowledge (Knowledgebase: a team knowledgebase, for people and for AI; registered 2026-11-20,
-[liveknowledge's platform registration](../../../../liveknowledge/docs/specs/016-platform/platform-registration.md)). A person has one account, one Explorer and one set of settings across all of them, at
+Tracker #189), liveknowledge (Knowledgebase: a team knowledgebase, for people and for AI; registered 2026-11-20,
+[liveknowledge's platform registration](../../../../liveknowledge/docs/specs/016-platform/platform-registration.md))
+and livesites (Site: a real-time website builder, published at `<name>.livesites.app`; registered listed, held until its launch,
+[livesites's platform registration](../../../../livesites/docs/specs/016-platform/platform-registration.md)). A person has one account, one Explorer and one set of settings across all of them, at
 liveworkspace.app and on each app's own address.
 
 ## Why one platform

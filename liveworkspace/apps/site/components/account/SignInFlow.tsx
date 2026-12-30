@@ -76,7 +76,7 @@ export function SignInFlow({ flow }: { flow: Flow }) {
   const signingUp = flow === 'sign-up';
   const [options, setOptions] = useState<SignInOptions | null>(null);
   const [step, setStepOnly] = useState<Step>('email');
-  const [title, setTitle] = useState(signingUp ? 'Create your account' : 'Sign in');
+  const [title, setTitle] = useState(signingUp ? 'Create Your Account' : 'Sign In');
   const [error, setErrorText] = useState('');
   const [notice, setNotice] = useState('');
   // "We sent you a new code" is the code step's: a step it leaves for never carries it.
@@ -495,8 +495,8 @@ export function SignInFlow({ flow }: { flow: Flow }) {
               {busy === 'Sending code…'
                 ? busy
                 : signingUp
-                  ? 'Create account'
-                  : 'Continue with email'}
+                  ? 'Create Account'
+                  : 'Continue with Email'}
             </button>
             {/* What making an account agrees to, Google's way or the code's (sign-in.md "The terms"). */}
             <TermsConsent className="text-center text-xs leading-normal text-slate-600 dark:text-slate-400" />
@@ -579,7 +579,7 @@ export function SignInFlow({ flow }: { flow: Flow }) {
               href={`${signingUp ? '/sign-in' : '/sign-up'}${search}`}
               className="relative touch-target-y font-medium text-slate-900 hover:underline dark:text-slate-200"
             >
-              {signingUp ? 'Sign in' : 'Create an account'}
+              {signingUp ? 'Sign In' : 'Create an Account'}
             </a>
           </p>
         )}

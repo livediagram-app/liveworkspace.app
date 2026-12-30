@@ -22,8 +22,14 @@ export const doorsLine = (hostTitle: string | undefined): string =>
     ? `Make something new beside ${hostTitle}, or connect a file you have.`
     : 'Make something new, or connect a file you have.';
 
-export const createDoorLine = (hostKind: string): string =>
-  `A deck, diagram, design or more, made beside this ${hostKind} and connected in one go.`;
+// The kinds the create door names, in this order, the host's own kind left out so a site never offers "a site"
+// first beside itself. Four of them, then "or more": the gallery holds the rest (BESIDE_KINDS).
+const DOOR_KINDS = ['deck', 'diagram', 'design', 'site', 'plan'] as const;
+
+export function createDoorLine(hostKind: string): string {
+  const kinds = DOOR_KINDS.filter((k) => k !== hostKind.toLowerCase()).slice(0, 4);
+  return `A ${kinds.join(', ')} or more, made beside this ${hostKind} and connected in one go.`;
+}
 export const CONNECT_DOOR_LINE =
   'Pick from your recent files across every app, or find one by name.';
 

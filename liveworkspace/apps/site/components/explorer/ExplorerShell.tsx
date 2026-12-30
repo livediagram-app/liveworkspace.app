@@ -54,7 +54,13 @@ import {
 import { createIndexClient } from '@liveworkspace/index-client';
 import { useSearchShortcut } from '@liveworkspace/explorer/search-shortcut';
 import { BrandMark } from '@livediagram/ui';
-import { APP_NAMES, isAppName, PLATFORM_SITE, siteOfApp, type AppName } from '@liveworkspace/sites';
+import {
+  LISTED_APP_NAMES,
+  isAppName,
+  PLATFORM_SITE,
+  siteOfApp,
+  type AppName,
+} from '@liveworkspace/sites';
 import { signInHref, signUpHref } from '@/lib/accounts';
 import { useSession } from '@/lib/session';
 import { workspaceHref } from '@/lib/explorer/page-app';
@@ -473,7 +479,7 @@ export function ExplorerShell() {
             // In no app the hero offers every app's kinds over the dots, and New every app's (newApps); in an app
             // that app's, though the lists hold every app's items either way.
             inApp={arrived.app !== null}
-            newApps={APP_NAMES}
+            newApps={LISTED_APP_NAMES}
             renderThumbnail={renderPreview}
             drive={drive}
             prefetchThumbnail={prefetchPreview}

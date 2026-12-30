@@ -22,11 +22,17 @@ export function communityImagePath(shareCode: string): string {
 
 // Where a post's document opens on its own app's site, read-only, through its community link (`s=`): the viewer, which
 // with `copy=1` copies the document into the visitor's own documents in one step and counts the copy (the gallery's
-// Make a Copy, and Start With's Community tiles). livedesign's documents are designs and liveplanner's are projects;
-// every other app's are documents.
+// Make a Copy, and Start With's Community tiles). livedesign's documents are designs, livesites's are sites and
+// liveplanner's are projects; every other app's are documents.
 export function communityViewerPath(app: CommunityApp, shareCode: string, copy = false): string {
   const kind =
-    app === 'livedesign.app' ? 'design' : app === 'liveplanner.app' ? 'project' : 'document';
+    app === 'livedesign.app'
+      ? 'design'
+      : app === 'livesites.app'
+        ? 'site'
+        : app === 'liveplanner.app'
+          ? 'project'
+          : 'document';
   return `/${kind}/shared?s=${encodeURIComponent(shareCode)}${copy ? '&copy=1' : ''}`;
 }
 

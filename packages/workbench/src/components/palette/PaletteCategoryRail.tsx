@@ -3,7 +3,8 @@
 import { useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import { CountBadge, NoMatches } from '@liveworkspace/ui';
 import { SearchInput } from '../primitives/SearchInput';
-import type { BrowserCategory } from './palette-tools-nav';
+import type { BrowserCategory, RailSection } from './palette-tools-nav';
+import type { NoMatchesElsewhere } from './category-browser-types';
 
 // The category browse as a two-pane picker (docs/specs/007-editor/toolbar-layout.md "The category bar"), for the
 // category bar's flyouts (Icons, Stickers, Technology, Session): the groups down a rail on the left, each its glyph,
@@ -11,6 +12,29 @@ import type { BrowserCategory } from './palette-tools-nav';
 // every group, as the drill-in browse's does. Nothing to drill into or back out of: every group is one press away,
 // and the one open is always in view. The panes keep one height, so switching group never moves the flyout; a browse
 // of one group (a Shapes side) hugs its entries instead.
+
+/** A search's no-match state, saying where the words do find something when the host knows. */
+function RailNoMatches({
+  things,
+  query,
+  onClear,
+  elsewhere,
+}: {
+  things: string;
+  query: string;
+  onClear: () => void;
+  elsewhere: NoMatchesElsewhere | undefined;
+}) {
+  const there = elsewhere?.(query.trim()) ?? null;
+  return (
+    <NoMatches
+      things={things}
+      query={query}
+      onClear={onClear}
+      {...(there ? { hint: there.hint, go: there.go } : {})}
+    />
+  );
+}
 
 export function PaletteCategoryRail<T>({
   categories,
@@ -28,6 +52,7 @@ export function PaletteCategoryRail<T>({
   itemsFooter,
   matchGroups,
   gallery = false,
+  elsewhere,
 }: {
   categories: BrowserCategory<T>[];
   // The open group, or null for the first.
@@ -62,6 +87,8 @@ export function PaletteCategoryRail<T>({
   // match leaves every group in the rail, dimmed at none. The Icons and Technology catalogues keep the standard fixed
   // height.
   gallery?: boolean;
+  // Where a search with no hits here finds some (CategoryBrowserProps `elsewhere`).
+  elsewhere?: NoMatchesElsewhere | undefined;
 }) {
   const open = categories.find((c) => c.id === openId) ?? categories[0] ?? null;
   // One group: shown without the rail (below). None (a catalogue chunk in flight) keeps the rail's frame.
@@ -189,7 +216,9 @@ export function PaletteCategoryRail<T>({
             Work Tracker 1980). */}
         {searchAccessory}
         <div data-rail-search="">
+          {/* At the shared 32px control height, level with the panels' other fields. */}
           <SearchInput
+            size="row"
             value={query}
             onChange={(next) => {
               setInView(null);
@@ -217,7 +246,8 @@ export function PaletteCategoryRail<T>({
         }
         className={`flex ${
           sole
-            ? 'max-h-[min(272px,calc(100dvh-20rem))] min-h-[120px] transition-[height] duration-short ease-out motion-reduce:transition-none'
+            ? // A gallery of one group (livesites's Footers) keeps a gallery's room; a few dozen tiles the short cap.
+              `${gallery ? 'max-h-[calc(100dvh-26rem)] min-h-[220px]' : 'max-h-[min(272px,calc(100dvh-20rem))] min-h-[120px]'} transition-[height] duration-short ease-out motion-reduce:transition-none`
             : gallery
               ? // Its height is measured (above); until then, the flyout's cap (100dvh less 14rem) less its header,
                 // search and footer.
@@ -232,30 +262,40 @@ export function PaletteCategoryRail<T>({
             data-category-rail=""
             className="flex w-[188px] shrink-0 flex-col gap-0.5 overflow-y-auto border-r border-slate-100 bg-slate-50/60 p-1.5 [scrollbar-width:thin] max-sm:w-full max-sm:flex-row max-sm:gap-1 max-sm:overflow-x-auto max-sm:overflow-y-hidden max-sm:border-b max-sm:border-r-0 max-sm:[scrollbar-width:none] max-sm:[mask-image:linear-gradient(to_right,black_calc(100%-2.5rem),transparent)] dark:border-slate-800 dark:bg-slate-950/30"
           >
-            {resultGroups
-              ? // A search's groups keep the rail's own rows: glyph, name and match count, the group in view marked as
-                // the open one is (a press jumps to it, the search stays).
-                resultGroups.map((g) => (
-                  <RailRow
-                    key={g.id}
-                    icon={categories.find((c) => c.id === g.id)?.icon}
-                    label={g.label}
-                    count={g.count}
-                    current={markedGroup === g.id}
-                    onClick={() => jump(g.id)}
-                  />
-                ))
-              : categories.map((c) => (
-                  <RailRow
-                    key={c.id}
-                    icon={c.icon}
-                    label={c.label}
-                    count={noneFound ? 0 : c.items.length}
-                    current={!matches && open?.id === c.id}
-                    dim={noneFound}
-                    onClick={() => choose(c.id)}
-                  />
-                ))}
+            {withSections(
+              resultGroups
+                ? // A search's groups keep the rail's own rows: glyph, name and match count, the group in view marked as
+                  // the open one is (a press jumps to it, the search stays).
+                  resultGroups.map((g) => ({
+                    id: g.id,
+                    section: categories.find((c) => c.id === g.id)?.section,
+                    row: (
+                      <RailRow
+                        key={g.id}
+                        icon={categories.find((c) => c.id === g.id)?.icon}
+                        label={g.label}
+                        count={g.count}
+                        current={markedGroup === g.id}
+                        onClick={() => jump(g.id)}
+                      />
+                    ),
+                  }))
+                : categories.map((c) => ({
+                    id: c.id,
+                    section: c.section,
+                    row: (
+                      <RailRow
+                        key={c.id}
+                        icon={c.icon}
+                        label={c.label}
+                        count={noneFound ? 0 : c.items.length}
+                        current={!matches && open?.id === c.id}
+                        dim={noneFound}
+                        onClick={() => choose(c.id)}
+                      />
+                    ),
+                  })),
+            )}
           </nav>
         )}
         <div
@@ -295,7 +335,12 @@ export function PaletteCategoryRail<T>({
                   matches.length > 0 ? (
                     renderItems(matches)
                   ) : (
-                    <NoMatches things={things} query={query} onClear={() => onQueryChange('')} />
+                    <RailNoMatches
+                      things={things}
+                      query={query}
+                      onClear={() => onQueryChange('')}
+                      elsewhere={elsewhere}
+                    />
                   )
                 ) : open ? (
                   renderItems(open.items)
@@ -336,6 +381,39 @@ function flyoutOf(el: HTMLElement): HTMLElement | null {
     if (getComputedStyle(up).maxHeight !== 'none') return up;
   }
   return null;
+}
+
+// The rail's rows, each section's heading above its first (livediagram/docs/specs/010-palette/palette-category-browse.md
+// "Groups under headings"). A row with no section, or the same as the row before, has none.
+function withSections(
+  rows: { id: string; section: RailSection | undefined; row: ReactNode }[],
+): ReactNode[] {
+  return rows.flatMap(({ id, section, row }, i) =>
+    section && section.id !== rows[i - 1]?.section?.id
+      ? [<RailHeading key={`section:${section.id}:${id}`} section={section} first={i === 0} />, row]
+      : [row],
+  );
+}
+
+// A section's heading on the rail: its glyph and name, small and muted, a little apart from the section above (a
+// quiet label in a phone's chip row).
+function RailHeading({ section, first }: { section: RailSection; first: boolean }) {
+  return (
+    <div
+      data-rail-section={section.id}
+      className={`flex shrink-0 items-center gap-1.5 px-2 pb-1 text-[11px] font-semibold leading-none text-slate-500 dark:text-slate-400 max-sm:pb-0 max-sm:pl-1 max-sm:pr-0 max-sm:pt-0 ${first ? 'pt-1' : 'pt-3'}`}
+    >
+      {section.icon ? (
+        <span
+          aria-hidden
+          className="flex size-3.5 shrink-0 items-center justify-center [&>svg]:max-h-3.5 [&>svg]:max-w-3.5 [&>*]:size-3.5"
+        >
+          {section.icon}
+        </span>
+      ) : null}
+      <span className="whitespace-nowrap">{section.label}</span>
+    </div>
+  );
 }
 
 // One row of the rail (a chip on a phone): its glyph, name and count, the open one raised with the brand edge.

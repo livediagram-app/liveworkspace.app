@@ -15,13 +15,18 @@ type RuleParts = Pick<ItemRuleBody, 'trigger' | 'conditions' | 'steps'>;
 
 // A part of a kind the registry lacks (an app's kind since removed) reads as its kind.
 const unknownPart = (part: ItemPart): RuleSentencePart[] => [{ chip: part.kind }];
+const unavailablePart = (kinds: ItemKinds, part: ItemPart): RuleSentencePart[] | undefined => {
+  const gone = kinds.unavailable(part.kind);
+  return gone ? [{ chip: gone.name }] : undefined;
+};
 
 export const triggerWords = (kinds: ItemKinds, part: ItemPart, names: ItemNames) =>
   kinds.trigger(part.kind)?.words(part, names) ?? unknownPart(part);
 export const conditionWords = (kinds: ItemKinds, part: ItemPart, names: ItemNames) =>
   kinds.condition(part.kind)?.words(part, names) ?? unknownPart(part);
+// A step the app no longer offers reads as its name.
 export const stepWords = (kinds: ItemKinds, part: ItemPart, names: ItemNames) =>
-  kinds.action(part.kind)?.words(part, names) ?? unknownPart(part);
+  kinds.action(part.kind)?.words(part, names) ?? unavailablePart(kinds, part) ?? unknownPart(part);
 
 /** Parts as one line of text. */
 export const sentenceText = (parts: readonly RuleSentencePart[]): string =>

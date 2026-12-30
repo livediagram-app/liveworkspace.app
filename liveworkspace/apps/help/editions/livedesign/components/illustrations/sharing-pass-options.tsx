@@ -12,6 +12,7 @@ import {
   Pass,
   passMenus,
   SectionLabel,
+  shareWords,
 } from './sharing-parts';
 
 /** The Password Protection switch with a password saved: Password Set, Replace and Remove, and
@@ -81,10 +82,10 @@ export function SharePasswordGate() {
       <circle cx={210} cy={42} r={18} className="fill-brand-100" />
       <Lock x={203} y={33} className="stroke-brand-600" />
       <Label x={210} y={78} anchor="middle" size={13} weight={700} tone="strong">
-        This design is password-protected
+        This {shareWords().noun.toLowerCase()} is password-protected
       </Label>
       <Label x={210} y={98} anchor="middle" size={10} tone="body">
-        Enter the password Aria set to open this design.
+        Enter the password Aria set to open this {shareWords().noun.toLowerCase()}.
       </Label>
       <rect
         x={94}
@@ -101,7 +102,7 @@ export function SharePasswordGate() {
       <Label x={210} y={158} anchor="middle" size={10} weight={500} className="fill-rose-500">
         That password didn&apos;t match. Try again.
       </Label>
-      <Button x={94} y={174} w={232} h={30} label="Open Design" variant="primary" />
+      <Button x={94} y={174} w={232} h={30} label={`Open ${shareWords().noun}`} variant="primary" />
     </Scene>
   );
 }
@@ -160,7 +161,7 @@ export function ShareLifetimes() {
           </Label>
         </g>
         <LinkField x={x + 92} y={220} w={0} struck />
-        <Button x={x + 28} y={246} w={92} h={22} label="Extend 1 week" />
+        <Button x={x + 28} y={246} w={92} h={22} label="Extend 1 Week" />
         <Bin x={x + w - 38} y={251} />
       </Pass>
     </Scene>

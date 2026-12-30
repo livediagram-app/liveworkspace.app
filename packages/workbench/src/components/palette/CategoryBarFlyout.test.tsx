@@ -19,6 +19,7 @@ import { DEFAULT_HINT, TILE_HINT } from './category-flyout-items';
 import { flyoutCategoryWidthPx, type FlyoutKit } from './category-flyout-kit';
 import {
   CATEGORIES,
+  NOTE,
   testKit,
   type TestActions,
   type TestPending,
@@ -49,6 +50,7 @@ function Strip({
   isMobile = false,
   sideExtra,
   pressSide,
+  preview,
   palette = true,
 }: {
   kit: FlyoutKit<TestTile, TestActions, TestPending>;
@@ -57,6 +59,7 @@ function Strip({
   isMobile?: boolean;
   sideExtra?: (def: TestTile) => { tagline: string; body: React.ReactNode } | null;
   pressSide?: (def: TestTile) => boolean;
+  preview?: (def: TestTile) => { tagline: string; body: React.ReactNode } | null;
   palette?: boolean;
 }) {
   const root = useRef<HTMLDivElement>(null);
@@ -74,6 +77,7 @@ function Strip({
         scale={1}
         sideExtra={sideExtra}
         pressSide={pressSide}
+        preview={preview}
       />
     </div>
   );
@@ -326,6 +330,78 @@ describe('a tile’s side panel', () => {
     expect(side()).toBeNull();
   });
 
+  it('shows a preview beside a tile that places, on a rest or focus, and a press still places', () => {
+    const { actions } = show({
+      preview: (def) => ({ tagline: `${def.label} drawn.`, body: <p>Preview of {def.label}</p> }),
+    });
+    open('Build');
+    fireEvent.pointerEnter(tileIn(flyout(), 'Note'));
+    wait(149);
+    expect(side()).toBeNull();
+    wait(1);
+    expect(side()!.textContent).toContain('Preview of Note');
+    // Focus moves it, as a rest does.
+    fireEvent.focus(tileIn(flyout(), 'Card'));
+    wait(150);
+    expect(side()!.textContent).not.toContain('Preview of Note');
+    fireEvent.click(tileIn(flyout(), 'Note'));
+    expect(actions.used).toContain('note');
+  });
+
+  it('keeps an open preview on a second rest on the same tile, and holds a tile with no preview empty', () => {
+    show({
+      preview: (def) =>
+        def.id === 'note' ? { tagline: 'Note drawn.', body: <p>Preview of Note</p> } : null,
+    });
+    open('Build');
+    fireEvent.pointerEnter(tileIn(flyout(), 'Note'));
+    wait(150);
+    expect(side()!.textContent).toContain('Preview of Note');
+    // A second rest on the tile whose preview is open starts nothing new.
+    fireEvent.pointerEnter(tileIn(flyout(), 'Note'));
+    wait(400);
+    expect(side()!.textContent).toContain('Preview of Note');
+    // A tile the editor has no preview for opens its panel with nothing in it.
+    fireEvent.pointerEnter(tileIn(flyout(), 'Locked'));
+    wait(150);
+    expect(side()?.textContent ?? '').not.toContain('Preview of');
+  });
+
+  it('names a card by its badge too, and shows the badge after its name', () => {
+    const was = NOTE.badge;
+    NOTE.badge = 'In Use';
+    try {
+      show();
+      open('Build');
+      expect(tileIn(flyout(), 'Note, In Use').textContent).toContain('In Use');
+    } finally {
+      NOTE.badge = was;
+    }
+  });
+
+  it('shows no preview on a touch screen', () => {
+    const mq = window.matchMedia;
+    window.matchMedia = (q: string) => ({
+      matches: q.includes('hover: none'),
+      media: q,
+      addEventListener: () => {},
+      removeEventListener: () => {},
+      addListener: () => {},
+      removeListener: () => {},
+      onchange: null,
+      dispatchEvent: () => false,
+    });
+    try {
+      show({ preview: (def) => ({ tagline: def.label, body: <p>Preview</p> }) });
+      open('Build');
+      fireEvent.pointerEnter(tileIn(flyout(), 'Note'));
+      wait(400);
+      expect(side()).toBeNull();
+    } finally {
+      window.matchMedia = mq;
+    }
+  });
+
   it('holds what the editor puts there for a tile without presets', () => {
     show({
       sideExtra: (def) =>
@@ -533,6 +609,29 @@ describe('an editor’s own arrangement', () => {
     show({ kit: testKit({ catalogue }) });
     open('Icons');
     expect(catalogue).toHaveBeenCalledWith(expect.anything(), 'icons');
+  });
+
+  it('drops the header’s rule over a rail’s search, so one rule sits under the search, and keeps it elsewhere', () => {
+    // palette-category-browse.md "One rule under the search" (Thomas, 2026-12-29: "double seperator inside").
+    const merged = '[&:has([data-rail-search])>header]:border-b-0';
+    show({
+      kit: testKit({
+        catalogue: () => (
+          <div>
+            <div data-rail-search="" />
+          </div>
+        ),
+      }),
+    });
+    open('Icons');
+    const menu = document.querySelector<HTMLElement>('[data-tour-id="palette-category-menu"]')!;
+    expect(menu.className).toContain(merged);
+    expect(menu.querySelector(':scope > header')).not.toBeNull();
+    expect(menu.querySelector('[data-rail-search]')).not.toBeNull();
+    open('Shapes');
+    const tiles = document.querySelector<HTMLElement>('[data-tour-id="palette-category-menu"]')!;
+    expect(tiles.querySelector('[data-rail-search]')).toBeNull();
+    expect(tiles.querySelector(':scope > header')!.className).toContain('border-b');
   });
 
   it('carries a piece by the pointer where the kit says so, and not a tile that does not drag', () => {

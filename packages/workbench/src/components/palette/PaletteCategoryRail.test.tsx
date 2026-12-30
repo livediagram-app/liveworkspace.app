@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { ReactNode } from 'react';
-import { cleanup, render, screen } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { PaletteCategoryRail } from './PaletteCategoryRail';
 
 // The rail's pane (docs/specs/007-editor/toolbar-layout.md "The category bar"): the standard fixed height for the
@@ -23,7 +23,13 @@ const rail = ({
   gallery,
   matches = null,
   accessory,
-}: { gallery?: boolean; matches?: string[] | null; accessory?: ReactNode } = {}) =>
+  elsewhere,
+}: {
+  gallery?: boolean;
+  matches?: string[] | null;
+  accessory?: ReactNode;
+  elsewhere?: Parameters<typeof PaletteCategoryRail>[0]['elsewhere'];
+} = {}) =>
   render(
     <PaletteCategoryRail<string>
       categories={CATEGORIES}
@@ -44,6 +50,7 @@ const rail = ({
       loadingMessage=""
       matchGroups={(found) => [{ id: 'a', label: 'A', count: found.length }]}
       searchAccessory={accessory}
+      elsewhere={elsewhere}
       {...(gallery === undefined ? {} : { gallery })}
     />,
   );
@@ -61,6 +68,13 @@ describe('the rail’s pane', () => {
     rail();
     expect(document.querySelector('[data-rail-search] input')).toBeTruthy();
     expect(document.querySelector('[data-rail-entries] [data-entries]')).toBeTruthy();
+  });
+
+  it('draws its search at the shared 32px control height, with its search mark', () => {
+    rail();
+    const input = document.querySelector('[data-rail-search] input')!;
+    expect(input.className).toContain('h-8');
+    expect(input.className).toContain('pl-8');
   });
 
   it('keeps the catalogues’ fixed height by default', () => {
@@ -230,5 +244,103 @@ describe('the rail’s top', () => {
     expect(top.className).toMatch(/(^|\s)flex-col(\s|$)/);
     expect(top.contains(search)).toBe(true);
     expect(side.compareDocumentPosition(search) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+  });
+});
+
+// palette-category-browse.md "Groups under headings": livesites's Connected kinds under their apps.
+describe('the rail’s sections', () => {
+  const sectioned = [
+    {
+      id: 'diagram',
+      label: 'Diagrams',
+      icon: null,
+      items: ['d'],
+      section: { id: 'livediagram', label: 'livediagram' },
+    },
+    {
+      id: 'form',
+      label: 'Forms',
+      icon: null,
+      items: ['f'],
+      section: { id: 'liveplanner', label: 'liveplanner' },
+    },
+    {
+      id: 'cards',
+      label: 'Cards',
+      icon: null,
+      items: ['c'],
+      section: { id: 'liveplanner', label: 'liveplanner' },
+    },
+  ];
+  const draw = (matches: string[] | null, categories = sectioned) =>
+    render(
+      <PaletteCategoryRail<string>
+        categories={categories}
+        openId={null}
+        onOpen={() => {}}
+        renderItems={(items) => <span>{items.join()}</span>}
+        query={matches ? 'q' : ''}
+        onQueryChange={() => {}}
+        matches={matches}
+        search={{
+          placeholder: 'Search',
+          ariaLabel: 'Search',
+          clearAriaLabel: 'Clear',
+          clearDescription: 'Clear',
+        }}
+        things="sections"
+        loading={false}
+        loadingMessage=""
+        matchGroups={(found) =>
+          sectioned
+            .filter((c) => c.items.some((t) => found.includes(t)))
+            .map((c) => ({ id: c.id, label: c.label, count: 1 }))
+        }
+        gallery
+      />,
+    );
+  // The rail's rows in order: a heading as `# name`, a group as its name.
+  const rows = () =>
+    [...document.querySelector('[data-category-rail]')!.children].map((el) =>
+      el.hasAttribute('data-rail-section')
+        ? `# ${el.textContent}`
+        : el.querySelector('[data-rail-label]')!.textContent,
+    );
+
+  it('heads each section’s groups once, above its first', () => {
+    draw(null);
+    expect(rows()).toEqual(['# livediagram', 'Diagrams', '# liveplanner', 'Forms', 'Cards']);
+  });
+
+  it('keeps the headings of a search’s result groups', () => {
+    draw(['c']);
+    expect(rows()).toEqual(['# liveplanner', 'Cards']);
+  });
+
+  it('draws no heading for a browse with no sections', () => {
+    draw(null, CATEGORIES.map((c) => ({ ...c, items: [...c.items], section: undefined })) as never);
+    expect(document.querySelector('[data-rail-section]')).toBeNull();
+  });
+});
+
+describe('a search with no match here', () => {
+  it('names where the words do find something, and goes there', () => {
+    const go = vi.fn();
+    const elsewhere = vi.fn((q: string) =>
+      q === 'q'
+        ? { hint: 'Pricing is in Convert.', go: { label: 'Open Convert', onClick: go } }
+        : null,
+    );
+    rail({ matches: [], elsewhere });
+    expect(elsewhere).toHaveBeenCalledWith('q');
+    expect(screen.getByText('Pricing is in Convert.')).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: 'Open Convert' }));
+    expect(go).toHaveBeenCalledOnce();
+  });
+
+  it('is the plain no-match state where nothing else has them', () => {
+    rail({ matches: [], elsewhere: () => null });
+    expect(screen.getByRole('button', { name: 'Clear Search' })).toBeTruthy();
+    expect(screen.getByText('Try another word.')).toBeTruthy();
   });
 });

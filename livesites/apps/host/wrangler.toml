@@ -1,0 +1,104 @@
+name = "livesites-host"
+# The liveworkspace Cloudflare account, which also hosts livesites.app, so a deploy can never land on another one.
+account_id = "851be7d244b76a6557bcbe6c4ded80f5"
+main = "src/index.ts"
+compatibility_date = "2026-05-29"
+# Published sites (docs/specs/040-publishing/hosting.md "Addresses"). Free addresses are paths on the app's host,
+# www.livesites.app/live/<name>, which the router forwards over its HOST binding, so they need no route. `*/*` catches
+# the custom hostnames Cloudflare for SaaS sends through the zone (docs/specs/040-publishing/custom-domains.md "Setting
+# it up"); it does nothing until Cloudflare for SaaS is on. The platform's own hostnames (www, staging, mcp) are Worker
+# custom domains, which Cloudflare answers before any route, so it never sees them.
+routes = [
+  { pattern = "*/*", zone_name = "livesites.app" },
+]
+# No public *.workers.dev address or preview URLs: a copy there would skip the zone's WAF and rate-limit rules.
+workers_dev = false
+preview_urls = false
+
+# Local dev: 3820 (the agents' block, docs/specs/040-publishing/blueprints/DEFAULTS.md P10), sharing the api's local
+# bucket and namespace through `--persist-to ../api/.wrangler/state`, the api's own local state (package.json `dev`).
+[dev]
+port = 3820
+
+[vars]
+# The domain free addresses' internal keys are under (`<name>.livesites.app`, the KV host: key; never a URL). A fork
+# sets its own.
+SITES_DOMAIN = "livesites.app"
+# The app's own host, where a free address is the path /live/<name>.
+APP_HOST = "www.livesites.app"
+
+# The built files, pictures and fonts (docs/specs/040-publishing/blueprints/publish-api.md "Where things live"),
+# written by the api, only read here. The owner creates the bucket (platform-registration.md "Publishing storage").
+[[r2_buckets]]
+binding = "SITES_BUCKET"
+bucket_name = "livesites-sites"
+
+# host:<hostname> and site:<siteId>, written only by the api's SiteRegistry; the host itself writes only check:<id>,
+# the person check's kept answers, each with a 10-minute TTL. Namespace `livesites-sites` (staging:
+# `livesites-sites-staging`), shared with apps/api/wrangler.toml.
+[[kv_namespaces]]
+binding = "SITES_KV"
+id = "14aae7e40f67449d9168c27c8beeab6a"
+
+# How many person checks a network may start a minute (hosting.md "The person check"): each keeps a form's answers in
+# SITES_KV under check:<id> for 10 minutes.
+[[ratelimits]]
+name = "CHECK_RATE_LIMITER"
+namespace_id = "1010"
+simple = { limit = 5, period = 60 }
+
+# Cloudflare Images (hosting.md "Pictures"): resizes a site's pictures to the widths its pages ask for. Without it the
+# original is served for every width.
+[images]
+binding = "IMAGES"
+
+# The api, for the Report This Site form (hosting.md "The Report path"); API_ORIGIN (a var, unset here) is the
+# fallback when the binding is absent.
+[[services]]
+binding = "API"
+service = "livesites-api"
+
+# liveplanner's api, where a Form section's answers go (hosting.md "Form answers"). FORMS_API_ORIGIN (a var, unset
+# here, set only in a local .dev.vars) wins over the binding when set.
+[[services]]
+binding = "PLANNER_API"
+service = "liveplanner-api"
+
+# ---------------------------------------------------------------------------
+# Staging (docs/specs/016-platform/staging-environment.md). Bindings are not inherited: everything is restated.
+# Its free addresses are staging.livesites.app/live/<name>, reached only over the staging router's HOST binding, so it
+# has no route at all.
+# ---------------------------------------------------------------------------
+[env.staging]
+name = "livesites-host-staging"
+workers_dev = false
+preview_urls = false
+routes = []
+
+[env.staging.vars]
+SITES_DOMAIN = "staging.livesites.app"
+APP_HOST = "staging.livesites.app"
+
+[[env.staging.r2_buckets]]
+binding = "SITES_BUCKET"
+bucket_name = "livesites-sites-staging"
+
+[[env.staging.kv_namespaces]]
+binding = "SITES_KV"
+id = "92bbf8cdaa474805b7a877dffee7ab10"
+
+[[env.staging.ratelimits]]
+name = "CHECK_RATE_LIMITER"
+namespace_id = "1010"
+simple = { limit = 5, period = 60 }
+
+[env.staging.images]
+binding = "IMAGES"
+
+[[env.staging.services]]
+binding = "API"
+service = "livesites-api-staging"
+
+[[env.staging.services]]
+binding = "PLANNER_API"
+service = "liveplanner-api-staging"

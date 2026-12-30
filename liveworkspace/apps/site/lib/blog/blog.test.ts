@@ -1,11 +1,11 @@
 import { describe, expect, it } from 'vitest';
 import {
-  BLOG_APPS,
   BLOG_ARTICLES,
   BLOG_TOPICS,
   articleBySlug,
   articlesForApp,
   articlesForTopic,
+  blogAppsIn,
   isBlogApp,
   lastChanged,
   longDate,
@@ -35,8 +35,24 @@ describe('the blog’s lookups', () => {
     expect(isBlogApp('liveworkspace')).toBe(false);
   });
 
-  it('files every guide under a topic, and every topic and app has a guide', () => {
-    for (const app of BLOG_APPS) expect(articlesForApp(app).length, app).toBeGreaterThan(0);
+  it('lists an app held until launch only in a local stack', () => {
+    const six = [
+      'livediagram',
+      'liveplanner',
+      'livedocuments',
+      'livedesign',
+      'livehuddle',
+      'liveknowledge',
+    ];
+    expect(blogAppsIn('production')).toEqual(six);
+    expect(blogAppsIn('staging')).toEqual(six);
+    expect(blogAppsIn('development')).toEqual([...six, 'livesites']);
+  });
+
+  it('files every guide under a topic, and every topic and launched app has a guide', () => {
+    // An app held until launch (livesites) has no guides yet, and no filter page where it is held.
+    for (const app of blogAppsIn('production'))
+      expect(articlesForApp(app).length, app).toBeGreaterThan(0);
     for (const topic of BLOG_TOPICS) expect(articlesForTopic(topic.id).length).toBeGreaterThan(0);
   });
 

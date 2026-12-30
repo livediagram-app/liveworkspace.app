@@ -6,7 +6,7 @@
 
 import { helpUrl } from '@liveworkspace/help-registry/hrefs';
 import type { HelpScope } from '@liveworkspace/help-registry/apps';
-import type { SiteId } from '@liveworkspace/sites';
+import { isListedApp, type SiteId } from '@liveworkspace/sites';
 
 // Where a card's link goes: a help article, as `<categorySlug>/<slug>` on its canonical scope's help centre (names
 // only, so the page never carries the catalogue; the test holds both to it), or a page of this site.
@@ -37,6 +37,7 @@ const EVERY_APP: readonly SiteId[] = [
   'livedesign.app',
   'livehuddle.app',
   'liveknowledge.app',
+  'livesites.app',
 ];
 
 export const TOGETHER: readonly TogetherCard[] = [
@@ -50,6 +51,7 @@ export const TOGETHER: readonly TogetherCard[] = [
       'livedesign.app',
       'livehuddle.app',
       'liveknowledge.app',
+      'livesites.app',
     ],
     to: ['liveplanner.app'],
     link: {
@@ -109,6 +111,7 @@ export const TOGETHER: readonly TogetherCard[] = [
       'livedocuments.app',
       'livedesign.app',
       'liveknowledge.app',
+      'livesites.app',
     ],
     link: {
       kind: 'help',
@@ -127,6 +130,7 @@ export const TOGETHER: readonly TogetherCard[] = [
       'livedocuments.app',
       'livedesign.app',
       'liveknowledge.app',
+      'livesites.app',
     ],
     to: ['livehuddle.app'],
     link: {
@@ -197,6 +201,19 @@ const SUITE_ORDER: readonly string[] = ['ask-ai', 'automations', 'start-a-projec
 // The most handoff cards a product's band shows: two rows of three, the first drawn twice as wide.
 export const PRODUCT_HANDOFF_LIMIT = 5;
 
+// A card as this build's environment shows it: an app held there (UNLISTED_APPS in @liveworkspace/sites) left out
+// of its ends, but for `own`, the product whose page it is (livesites's own landing page names livesites). A card left
+// with nothing to come from is not shown.
+function listedCard(card: TogetherCard, own?: SiteId): TogetherCard | null {
+  const shows = (id: SiteId) => id === own || isListedApp(id);
+  const from = card.from.filter(shows);
+  const to = card.to?.filter(shows);
+  if (from.length === 0 || (card.to && to?.length === 0)) return null;
+  return from.length === card.from.length && to?.length === card.to?.length
+    ? card
+    : { ...card, from, ...(to ? { to } : {}) };
+}
+
 const takesPart = (card: TogetherCard, app: SiteId) =>
   [...card.from, ...(card.to ?? [])].includes(app);
 
@@ -207,13 +224,17 @@ export function togetherFor(app?: SiteId): {
   handoffs: TogetherCard[];
   suite: TogetherCard[];
 } {
+  const cards = TOGETHER.flatMap((c) => {
+    const shown = listedCard(c, app);
+    return shown ? [shown] : [];
+  });
   const suite = SUITE_ORDER.flatMap((key) => {
-    const card = TOGETHER.find((c) => c.key === key);
+    const card = cards.find((c) => c.key === key);
     return card && (!app || takesPart(card, app)) ? [card] : [];
   });
-  if (!app) return { handoffs: TOGETHER.filter((c) => !c.suite), suite };
+  if (!app) return { handoffs: cards.filter((c) => !c.suite), suite };
   const handoffs = PRODUCT_ORDER.flatMap((key) => {
-    const card = TOGETHER.find((c) => c.key === key);
+    const card = cards.find((c) => c.key === key);
     return card && takesPart(card, app) ? [card] : [];
   }).slice(0, PRODUCT_HANDOFF_LIMIT);
   return { handoffs, suite };

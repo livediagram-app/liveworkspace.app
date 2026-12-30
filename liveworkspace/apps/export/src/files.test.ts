@@ -142,14 +142,14 @@ describe('readme', () => {
   it('describes a personal export', () => {
     const text = readme(base);
     expect(text).toContain('Everything you owned');
-    // Six apps, livehuddle's Spaces (Work Tracker #447) and liveknowledge's Knowledgebases among them.
+    // Seven apps, livehuddle's Spaces (Work Tracker #447), liveknowledge's Knowledgebases and livesites's Sites among them.
     expect(text).toContain(
-      'livediagram, liveplanner, livedocuments, livedesign, livehuddle and liveknowledge on',
+      'livediagram, liveplanner, livedocuments, livedesign, livehuddle, liveknowledge and livesites on',
     );
     expect(text).toContain(
-      'livediagram/, liveplanner/, livedocuments/, livedesign/, livehuddle/, liveknowledge/',
+      'livediagram/, liveplanner/, livedocuments/, livedesign/, livehuddle/, liveknowledge/, livesites/',
     );
-    expect(text).toContain('.livedesign, .livehuddle or .liveknowledge file');
+    expect(text).toContain('.livedesign, .livehuddle, .liveknowledge or .livesites file');
     expect(text).toContain('2026-11-01: 2 items, 1 comment and 1 image.');
     expect(text).toContain('profile.json');
     expect(text).toContain('Import as a copy');

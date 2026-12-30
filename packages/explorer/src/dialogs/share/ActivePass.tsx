@@ -156,7 +156,7 @@ export function ActivePass({
             {link.expiresAt !== null ? (
               <HoverCard
                 title="Expiring pass"
-                description={`Issued for ${LIFETIMES[link.expiry]}. When it runs out the link stops working and moves to Expired, where you can extend it.`}
+                description={`Issued for ${LIFETIMES[link.expiry].toLowerCase()}. When it runs out the link stops working and moves to Expired, where you can extend it.`}
               >
                 <Chip
                   data-share-countdown={passEndingSoon(link, now) ? 'soon' : ''}

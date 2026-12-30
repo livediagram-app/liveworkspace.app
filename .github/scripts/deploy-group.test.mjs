@@ -152,6 +152,7 @@ test("a site's steps: its build with the build id and hosted build vars, then de
     args: ['turbo', 'run', 'build', '--filter=@livediagram/editor'],
     env: {
       NEXT_PUBLIC_BUILD_ID: REF,
+      NEXT_PUBLIC_DEPLOY_ENV: 'staging',
       NEXT_PUBLIC_PRO_ENABLED: 'true',
       NEXT_PUBLIC_MCP_ORIGIN: 'https://mcp-staging.liveworkspace.app',
     },
@@ -174,6 +175,7 @@ test("a site's steps: its build with the build id and hosted build vars, then de
   const production = workerSteps(site, { environment: 'production', ref: REF, exists: noModels });
   assert.deepEqual(production[0].env, {
     NEXT_PUBLIC_BUILD_ID: REF,
+    NEXT_PUBLIC_DEPLOY_ENV: 'production',
     NEXT_PUBLIC_PRO_ENABLED: 'true',
   });
   assert.deepEqual(production[0].envFrom.args, ['scripts/hosted-vars.mjs', 'build-env']);
@@ -182,7 +184,11 @@ test("a site's steps: its build with the build id and hosted build vars, then de
   // A product without hosted vars (the platform's site) builds with its build id alone.
   const platform = EVERY.find((w) => w.name === '@liveworkspace/site');
   const [build] = workerSteps(platform, { environment: 'staging', ref: REF, exists: () => false });
-  assert.deepEqual(build.env, { NEXT_PUBLIC_BUILD_ID: REF, NEXT_PUBLIC_PRO_ENABLED: 'true' });
+  assert.deepEqual(build.env, {
+    NEXT_PUBLIC_BUILD_ID: REF,
+    NEXT_PUBLIC_DEPLOY_ENV: 'staging',
+    NEXT_PUBLIC_PRO_ENABLED: 'true',
+  });
   assert.equal(build.envFrom, undefined);
 
   // It names staging's one MCP all the same, for its Build with AI page (liveworkspace/apps/mcp is the one MCP).
@@ -193,6 +199,7 @@ test("a site's steps: its build with the build id and hosted build vars, then de
   });
   assert.deepEqual(platformBuild.env, {
     NEXT_PUBLIC_BUILD_ID: REF,
+    NEXT_PUBLIC_DEPLOY_ENV: 'staging',
     NEXT_PUBLIC_PRO_ENABLED: 'true',
     NEXT_PUBLIC_MCP_ORIGIN: 'https://mcp-staging.liveworkspace.app',
   });
@@ -211,7 +218,11 @@ test("a site's steps: its build with the build id and hosted build vars, then de
     ref: REF,
     exists: (path) => noModels(path) && !path.endsWith('/apps/mcp/package.json'),
   });
-  assert.deepEqual(huddleBuild.env, { NEXT_PUBLIC_BUILD_ID: REF, NEXT_PUBLIC_PRO_ENABLED: 'true' });
+  assert.deepEqual(huddleBuild.env, {
+    NEXT_PUBLIC_BUILD_ID: REF,
+    NEXT_PUBLIC_DEPLOY_ENV: 'staging',
+    NEXT_PUBLIC_PRO_ENABLED: 'true',
+  });
 });
 
 test("an api's steps: deploy with its hosted vars and build id, then verify them live", () => {
@@ -337,6 +348,7 @@ test('an editor a model manifest names puts the models in the media bucket befor
     'livedesign/apps/live',
     'livehuddle/apps/editor',
     'liveknowledge/apps/editor',
+    'livesites/apps/live',
   ]);
   for (const one of [
     EVERY.find((w) => w.name === '@livediagram/editor'),

@@ -168,7 +168,8 @@ category, in Diagram and Workshop (the modes with a bar), never on an event-stor
   Space opens a category with its first tile focused. In a flyout the arrows walk the tiles by position across its
   groups, Home and End jump to the ends, Escape closes it and hands the focus back to its button.
   A category with a search (Shapes, Icons) opens with the focus in it, so typing filters straight away: Down from the
-  search goes to the first entry, the arrows walk the entries, and Up from the top row goes back to the search.
+  search goes to the first entry, the arrows walk the entries, and Up from the top row goes back to the search. The
+  search is the shared 32px field with its search mark (SearchInput `row`), level with the panels' other controls.
 - **One menu at a time:** a flyout is a strip menu ("One menu at a time"); opening Search or the selection mode
   closes it. Using a tile closes it, so the canvas is clear.
 - **Above the canvas chrome:** while a flyout (or More, or Search) is open the strip rises to the popover layer
@@ -215,7 +216,10 @@ scrolling when long:
   look underneath" reads "Double-tap to look underneath"; `PointerWords`), each wording shown for its own pointer. It is **one
   fixed height** whatever it says, room for the name and two lines of description (`FLYOUT_FOOTER_HEIGHT`, 69 px),
   a longer description clamped to two lines: a footer that grew and shrank with each tile moved the flyout's edge
-  under the pointer as it travelled.
+  under the pointer as it travelled. A card gallery whose every card already shows its own line (livesites's section galleries,
+  PreviewGalleryTab's `footerLines: 1`) has a footer one line shorter, the name and one line
+  (`FLYOUT_FOOTER_ONE_LINE_HEIGHT`, 53 px), so its hint at rest has no empty band over it (Thomas, 2026-12-30,
+  livesites decision 5A); every other footer keeps the three-line height.
 - Every tile places, arms, drags onto the canvas (with the canvas ghost), shows its armed and refused states and
   draws in the tab theme's tint and finish, as the strip's own tile does (`useTileGlyph`, shared with `IconButton`).
 - **Widths:** 26rem for a picture grid, 36rem for two columns of cards, 19rem for one, 37.5rem for a catalogue's
@@ -226,7 +230,7 @@ scrolling when long:
 A tile with presets (Card, Badge: [Card presets](../009-elements/card.md)) or an opener opens a **side panel**: a
 second popover beside the flyout, lined up with the tile, so the flyout stays open behind it as a submenu's parent
 does. It opens on the side of the tile's own column (a right-column tile to the flyout's right, a left-column one
-to its left), against the tile itself over the other column where the window has no room, and rises so its foot
+to its left; a tile across a one-column flyout to whichever side has room, the right first), against the tile itself over the other column where the window has no room, and rises so its foot
 stays no lower than the flyout's (and inside the window), measured at its full height, not the smaller box of its
 opening animation. Resting on the tile for 150 ms opens it, a press opens it at once, a second press closes it (closing the flyout closes it too, so the first press after the flyout opens again opens it, QA 2026-11-29), and
 resting on another tile closes it. On a phone it lies over the flyout. Its header names the tile and says what can

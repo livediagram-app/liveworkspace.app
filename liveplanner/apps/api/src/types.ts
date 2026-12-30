@@ -106,6 +106,9 @@ export type Env = {
   // same value as the service's DRIVE_KEY_LIVEPLANNER: it opens the internal export door (its `file` format) and the
   // import door, nothing else. A secret (wrangler secret put DRIVE_KEY); unset, the mirror has no way in.
   DRIVE_KEY?: string;
+  // livesites's key at the internal site-contact door (site-contact/contact-route.ts), the same value as livesites's
+  // LIVEPLANNER_KEY: a published Contact form's card in a plan. An internal service key the deploy tops up.
+  LIVEPLANNER_KEY_LIVESITES?: string;
   // liveplanner's secret on liveworkspace's data export (liveworkspace/docs/specs/003-accounts/data-export.md), the
   // same value as the service's DATA_EXPORT_KEY_LIVEPLANNER: it opens the internal export door alone, in every format
   // (`svg`, `file`, `csv`, `comments`), nothing else. A secret (wrangler secret put DATA_EXPORT_KEY); unset, the data

@@ -9,7 +9,9 @@ Scope, by file (all under `packages/workbench/src/components/dialogs/tab-style/`
 | ---------------------- | --------------------------------------------------------------------------------------------------- |
 | `tab-style-profile.ts` | The profile's types, the shared copy and help map, `resolveTabStyleSurface`, `shownTabStyleView`    |
 | `TabStyleDialog.tsx`   | The controller: resolves the surface, holds the slide direction, eases the setters, picks the frame |
-| `TabStyleModal.tsx`    | The shared frame: Portal, click-catcher, hero header, popover or sheet, Show Me, Escape             |
+| `TabStyleModal.tsx`    | Tab Style's frame: `TabStylePopover` in its modal kind, with Show Me and its tour stage             |
+| `TabStylePopover.tsx`  | The frame on its own: Portal, click-catcher or pass-through, hero header, popover or sheet, Escape  |
+| `StyleCard.tsx`        | The Style home's parts: `StyleCard` and `StyleShuffleHeading`                                       |
 | `useTabStyleAnchor.ts` | `tabStyleAnchor` and its hook: the popover's place, read once                                       |
 | `LooksHome.tsx`        | The home: the carousel and one `FineTuneRow` per panel the surface shows                            |
 | `LooksCarousel.tsx`    | The looks in pages of six, the Mashup card, the Seasonal toggle and the Finish filter               |
@@ -148,6 +150,9 @@ Show Me's Started and Ended through the editor's bound tour. The dialog adds no 
   home; hidden controls reach the Canvas panel and drop the Text panel's size; the look filter; the preview's kind
   and labels; the modal frame's anchors (brush, cluster, opener, phone, none) and the custom frame; the Seasonal
   toggle and Finish filter tracking; the Mashup roll; Apply to All Tabs; the theme commit closing the dialog.
+- `TabStylePopover.test.tsx`: the pass-through kind (no catcher, a press outside closes, a press inside, through a
+  portal or on `keepOpenOn` does not, no modal guard) and its Escape switch; `StyleCard.test.tsx`: the card's name,
+  picture and disabled state, and the heading's controls and Shuffle.
 - Every file in the folder is held at 100% (`packages/workbench/vitest.config.ts`).
 - Each editor's `CanvasThemeDialog.test.tsx` and `LooksCarousel.test.tsx` drive the shared dialog over the real
   profile and catalogue.

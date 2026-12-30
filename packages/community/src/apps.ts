@@ -2,7 +2,7 @@
 // and each app's pages show only their own, so every read and write names its app. An app is named by
 // its public site, the way people know it.
 
-import { REGISTERED_APP_SITES } from '@liveworkspace/sites';
+import { isListedApp, REGISTERED_APP_SITES } from '@liveworkspace/sites';
 
 export const COMMUNITY_APPS = [
   'livediagram.app',
@@ -11,9 +11,16 @@ export const COMMUNITY_APPS = [
   'livedesign.app',
   'livehuddle.app',
   'liveknowledge.app',
+  'livesites.app',
 ] as const;
 
 export type CommunityApp = (typeof COMMUNITY_APPS)[number];
+
+/** The apps a Community menu, picker or filter shows: those listed in this build's environment (an app held in
+ *  production has none there). The service and its origins keep every app. */
+export const LISTED_COMMUNITY_APPS: readonly CommunityApp[] = COMMUNITY_APPS.filter((app) =>
+  isListedApp(app),
+);
 
 export function isCommunityApp(value: unknown): value is CommunityApp {
   return typeof value === 'string' && (COMMUNITY_APPS as readonly string[]).includes(value);
@@ -35,6 +42,7 @@ export const COMMUNITY_APP_ORIGINS: Record<CommunityApp, readonly string[]> = {
   'livedesign.app': originsOf('livedesign.app'),
   'livehuddle.app': originsOf('livehuddle.app'),
   'liveknowledge.app': originsOf('liveknowledge.app'),
+  'livesites.app': originsOf('livesites.app'),
 };
 
 // The app an origin belongs to, or null for one no app serves.

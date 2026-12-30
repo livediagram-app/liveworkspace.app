@@ -10,7 +10,7 @@ import { anyBackdropOn, pinnedPlates, SCRIM_OPACITY, SCRIM_PAD } from './backdro
 import { pageDesignExportSvg, pageDrawsDesignLayer, pagePinnedPlates } from './export';
 import { designGuard } from './guard';
 import { designPalette } from './palette';
-import { paintPageDesign } from './render';
+import { paintPageDesign } from '@liveworkspace/page-designs/render';
 
 // docs/specs/011-theme/page-designs.md "Backdrop per text box": Auto follows the guard, On always, Off never.
 const text = (id: string, extra: Record<string, unknown> = {}): Element =>

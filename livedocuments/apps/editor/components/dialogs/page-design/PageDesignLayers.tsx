@@ -14,8 +14,6 @@ import {
   type PageDesignId,
   type PageFill,
 } from '@livedocuments/document';
-import { lucideChevronRight } from '@liveworkspace/icons/lucide';
-import { lucideGlyph } from '@livedocuments/ui';
 import { Switch } from '@liveworkspace/ui';
 import { newPageBackgroundLabel } from '@/lib/new-page-background';
 import { fillCss, themeBackgroundPresets, type ThemeBackgroundPreset } from '@/lib/page-paint';
@@ -29,8 +27,13 @@ import type { TabLook } from '@/lib/tab-looks';
 import { tabStyleFontLabel } from '@liveworkspace/workbench/components/dialogs/tab-style/tab-style-fonts';
 import { FINISH_LABELS } from '@liveworkspace/workbench/components/palette/FinishSection';
 import { useAppearance } from '@/hooks/ui/useAppearance';
-
-const Chevron = lucideGlyph(lucideChevronRight, 14);
+import {
+  STYLE_CARD,
+  STYLE_CARD_KICK,
+  STYLE_CARD_THUMB,
+  StyleCard,
+  StyleShuffleHeading,
+} from '@liveworkspace/workbench/components/dialogs/tab-style/StyleCard';
 
 export type PageLayer = 'design' | 'background';
 
@@ -38,13 +41,8 @@ export const ROW =
   'group grid w-full cursor-pointer grid-cols-[64px_minmax(0,1fr)_auto] items-center gap-3 px-3 py-2.5 text-left transition-colors hover:bg-slate-50 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-brand-500 dark:hover:bg-slate-800/60';
 export const THUMB =
   'relative aspect-video w-16 overflow-hidden rounded-md ring-1 ring-slate-200 dark:ring-slate-700';
-// A row as a card of its own, two to a row: a smaller picture on a phone.
-export const CELL =
-  'group grid w-full min-w-0 cursor-pointer grid-cols-[44px_minmax(0,1fr)_auto] items-center gap-2.5 rounded-xl border border-slate-200 px-2.5 py-2.5 text-left transition-colors hover:border-slate-300 hover:bg-slate-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-500 sm:grid-cols-[56px_minmax(0,1fr)_auto] dark:border-slate-700 dark:hover:border-slate-600 dark:hover:bg-slate-800/60';
-export const CELL_THUMB =
-  'relative aspect-video w-11 overflow-hidden rounded-md ring-1 ring-slate-200 sm:w-14 dark:ring-slate-700';
-export const KICK =
-  'block text-[10px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400';
+// The cards are the shared Style home's (StyleCard, @liveworkspace/workbench), two to a row.
+export { STYLE_CARD as CELL, STYLE_CARD_THUMB as CELL_THUMB, STYLE_CARD_KICK as KICK };
 
 /** The two rows: Design, then Background. */
 export function LayerRows({
@@ -88,67 +86,36 @@ export function LayerRows({
         className="grid grid-cols-2 gap-2"
         data-page-design-layers=""
       >
-        <button
-          type="button"
-          className={CELL}
+        <StyleCard
           onClick={() => onOpen('design')}
           // Named as the other cards are: its kind, then what the page wears.
-          aria-label={`Design: ${designName(worn, background)}`}
+          label="Design"
+          value={designName(worn, background)}
           data-page-layer="design"
-        >
-          <span className={`${CELL_THUMB} bg-white dark:bg-slate-900`}>
-            {worn ? <LayerDesign design={worn} look={{ ...look, background: undefined }} /> : null}
-          </span>
-          <span className="min-w-0">
-            <span className={KICK}>Design</span>
-            <span className="block truncate text-[13px] font-semibold text-slate-900 dark:text-slate-100">
-              {designName(worn, background)}
-            </span>
-          </span>
-          <Chevron className="text-slate-400 transition-transform group-hover:translate-x-0.5" />
-        </button>
-        <button
-          type="button"
-          className={CELL}
+          thumbClassName="bg-white dark:bg-slate-900"
+          thumb={
+            worn ? <LayerDesign design={worn} look={{ ...look, background: undefined }} /> : null
+          }
+        />
+        <StyleCard
           onClick={() => onOpen('background')}
-          aria-label={`Background: ${backgroundName(background, presets)}`}
+          label="Background"
+          value={backgroundName(background, presets)}
           data-page-layer="background"
-        >
-          <span
-            className={`${CELL_THUMB} ${fill ? '' : 'bg-white dark:bg-slate-900'}`}
-            style={fill ? { background: fillCss(fill) } : undefined}
-          />
-          <span className="min-w-0">
-            <span className={KICK}>Background</span>
-            <span className="block truncate text-[13px] font-semibold text-slate-900 dark:text-slate-100">
-              {backgroundName(background, presets)}
-            </span>
-          </span>
-          <Chevron className="text-slate-400 transition-transform group-hover:translate-x-0.5" />
-        </button>
+          thumbClassName={fill ? '' : 'bg-white dark:bg-slate-900'}
+          thumbStyle={fill ? { background: fillCss(fill) } : undefined}
+          thumb={null}
+        />
         {extra?.map((row) => (
-          <button
+          <StyleCard
             key={row.key}
-            type="button"
-            className={`${CELL} disabled:cursor-not-allowed disabled:opacity-45 disabled:hover:border-slate-200 disabled:hover:bg-transparent dark:disabled:hover:border-slate-700`}
             onClick={row.onOpen}
             disabled={row.disabled}
-            aria-label={`${row.label}: ${row.value}`}
+            label={row.label}
+            value={row.value}
             data-page-layer={row.key}
-          >
-            <span
-              className={`${CELL_THUMB} flex items-center justify-center bg-slate-50 text-slate-500 dark:bg-slate-800/60 dark:text-slate-300`}
-            >
-              {row.icon}
-            </span>
-            <span className="min-w-0">
-              <span className={KICK}>{row.label}</span>
-              <span className="block truncate text-[13px] font-semibold text-slate-900 dark:text-slate-100">
-                {row.value}
-              </span>
-            </span>
-            <Chevron className="text-slate-400 transition-transform group-hover:translate-x-0.5" />
-          </button>
+            thumb={row.icon}
+          />
         ))}
         {after}
       </div>
@@ -535,12 +502,12 @@ export function QuickPicks({
           // not while Affect All Pages is off, which keeps the theme already, and Shuffle keeps its place then. The pair
           // rides in the heading's row (pushed right), so on a phone the heading, Keep Theme and Shuffle hold the first
           // line and the page controls the next, whether Keep Theme shows or not.
-          <div className="flex min-w-0 basis-full items-center gap-2 sm:flex-1 sm:basis-auto">
-            <h3 className="px-1 text-[10px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
-              Quick Picks
-            </h3>
-            <span className="ml-auto flex items-center gap-1.5" data-page-design-quick-controls="">
-              {pageOnly ? null : (
+          <StyleShuffleHeading
+            title="Quick Picks"
+            controlsData={{ 'data-page-design-quick-controls': '' }}
+            shuffleData={{ 'data-page-design-quick-shuffle': '' }}
+            controls={
+              pageOnly ? null : (
                 <label
                   className="flex cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-md py-1 pl-1 text-[11px] font-medium text-slate-600 dark:text-slate-300"
                   data-page-design-keep-theme=""
@@ -553,22 +520,15 @@ export function QuickPicks({
                     size="sm"
                   />
                 </label>
-              )}
-              <button
-                type="button"
-                onClick={() => {
-                  const picks = rollQuick(look.paperDark);
-                  if (openId) rolled = { openId, picks };
-                  setRoll(picks);
-                  setSeq((n) => n + 1);
-                }}
-                className="cursor-pointer whitespace-nowrap rounded-md px-2 py-1 text-[11px] font-medium text-slate-600 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-800"
-                data-page-design-quick-shuffle=""
-              >
-                Shuffle
-              </button>
-            </span>
-          </div>
+              )
+            }
+            onShuffle={() => {
+              const picks = rollQuick(look.paperDark);
+              if (openId) rolled = { openId, picks };
+              setRoll(picks);
+              setSeq((n) => n + 1);
+            }}
+          />
         }
         gridClass="grid grid-cols-3 gap-1.5"
         renderItem={(p) => {

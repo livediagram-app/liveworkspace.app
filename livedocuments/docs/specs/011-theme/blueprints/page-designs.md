@@ -1,21 +1,25 @@
 # Page Designs blueprint
 
 Derived from [Page Designs](../page-designs.md). Paths are relative to `livedocuments/`; the model's files are under
-`packages/document/src/page-designs/`.
+`packages/document/src/page-designs/`, except the catalogue, the stored design and its tuning, the draw kit, the
+drawers and the drawing (`catalogue.ts`, `tuning.ts`, `draw-kit.ts`, `draw-<family>.ts`, `drawers.ts`, `render.ts`),
+which livesites draws too and which live once in `../packages/page-designs/src/` (`@liveworkspace/page-designs`,
+[the platform's Page Designs](../../../../../liveworkspace/docs/specs/011-workbench/page-designs.md)). `packages/document/src/page-designs/index.ts`
+re-exports them, so `@livedocuments/document`'s surface is unchanged.
 
 ## Domain and naming
 
-| Term          | Identifier                                         | Where                                             |
-| ------------- | -------------------------------------------------- | ------------------------------------------------- |
-| page design   | `PageDesign`                                       | `packages/document/src/page-designs/tuning.ts`    |
-| design id     | `PageDesignId` (the catalogue's ids)               | `packages/document/src/page-designs/catalogue.ts` |
-| family        | `PageDesignFamily`, `PAGE_DESIGN_FAMILIES`         | `packages/document/src/page-designs/catalogue.ts` |
-| tab design    | `Tab.pageDesign`                                   | `packages/document/src/tab-type.ts`               |
-| page override | `Page.design` (`PageDesign` or `PAGE_DESIGN_NONE`) | `packages/document/src/page.ts`                   |
-| scrim         | `DesignScrim`                                      | `packages/document/src/page-designs/render.ts`    |
-| backdrop      | `TextElement.backdrop` (`TextBackdrop`: on, off)   | `packages/document/src/text-backdrop.ts`          |
-| plate         | `plateUnder`, `pinnedPlates`                       | `packages/document/src/page-designs/backdrop.ts`  |
-| layer         | `DesignLayer` (one SVG, perhaps moving)            | `packages/document/src/page-designs/draw-kit.ts`  |
+| Term          | Identifier                                         | Where                                            |
+| ------------- | -------------------------------------------------- | ------------------------------------------------ |
+| page design   | `PageDesign`                                       | `../packages/page-designs/src/tuning.ts`         |
+| design id     | `PageDesignId` (the catalogue's ids)               | `../packages/page-designs/src/catalogue.ts`      |
+| family        | `PageDesignFamily`, `PAGE_DESIGN_FAMILIES`         | `../packages/page-designs/src/catalogue.ts`      |
+| tab design    | `Tab.pageDesign`                                   | `packages/document/src/tab-type.ts`              |
+| page override | `Page.design` (`PageDesign` or `PAGE_DESIGN_NONE`) | `packages/document/src/page.ts`                  |
+| scrim         | `DesignScrim`                                      | `../packages/page-designs/src/render.ts`         |
+| backdrop      | `TextElement.backdrop` (`TextBackdrop`: on, off)   | `packages/document/src/text-backdrop.ts`         |
+| plate         | `plateUnder`, `pinnedPlates`                       | `packages/document/src/page-designs/backdrop.ts` |
+| layer         | `DesignLayer` (one SVG, perhaps moving)            | `../packages/page-designs/src/draw-kit.ts`       |
 
 ## Data and persistence
 
@@ -210,9 +214,9 @@ counts `Tab·Changed·PageDesignSaved` (through the provider's `onSaved`, alongs
   families, after the design each varies), each drawn in every style at three sizes in light and dark, distinct from
   the design it varies, a still frame with no filter outside a still texture layer, and each within a per-design CPU
   budget at 1920 x 1080.
-- `packages/document/src/page-designs/catalogue.test.ts`: 55 designs, eight families, unique ids, every design
+- `../packages/page-designs/src/catalogue.test.ts`: 55 designs, eight families, unique ids, every design
   drawable in light and dark, controls and variants consistent, the CPU and node budgets.
-- `packages/document/src/page-designs/tuning.test.ts`: parse keeps valid fields and drops the rest; compaction.
+- `../packages/page-designs/src/tuning.test.ts`: parse keeps valid fields and drops the rest; compaction.
 - `packages/document/src/page-designs/behaviour.test.ts`: resolution, roles and rhythm, strips, the guard, the cache,
   sets, pick and the edits. `export.test.ts`: the still frame in exports.
 - Agents: `packages/edit-operations/src/pages/page-designs.test.ts`; the CLI flags in

@@ -1,7 +1,7 @@
 'use client';
 
 import {
-  COMMUNITY_APPS,
+  LISTED_COMMUNITY_APPS,
   communityCategories,
   communityCategoryLabel,
   type CommunityApp,
@@ -80,7 +80,7 @@ export function CategoryMenu({
   const groups = all
     ? [
         { rows: [allRow] },
-        ...COMMUNITY_APPS.map((app) => ({
+        ...LISTED_COMMUNITY_APPS.map((app) => ({
           heading: appName(app),
           rows: rowsOf(app, true, value, facets?.apps?.[app], facets !== null),
         })),

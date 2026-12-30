@@ -131,6 +131,15 @@ export interface ValueKind {
   fill(ctx: ItemValueContext): string;
 }
 
+/** A step the app no longer offers, which a rule saved before may still hold (liveworkspace/docs/specs/018-automations/
+ *  automations.md "A step an app no longer offers"): its kind, its Title Case name, and why, in a sentence a person
+ *  reads on the step's card, the run's line and a refused save. */
+export interface UnavailableStep {
+  kind: string;
+  name: string;
+  reason: string;
+}
+
 export interface ItemKindsInput {
   itemWord: ItemWord;
   // The app has comment threads and actions.
@@ -143,6 +152,8 @@ export interface ItemKindsInput {
   values?: readonly ValueKind[];
   // The references of its own its kinds hold (refs.ts ItemOwnRef): a tab's named version.
   ownRefs?: readonly ItemOwnRef[];
+  // The steps it no longer offers: loaded and shown, never run, refused when saved.
+  unavailableSteps?: readonly UnavailableStep[];
 }
 
 export interface ItemKinds {
@@ -150,6 +161,7 @@ export interface ItemKinds {
   collab: boolean;
   tabTemplates: boolean;
   ownRefs?: readonly ItemOwnRef[];
+  unavailableSteps?: readonly UnavailableStep[];
   triggers: readonly TriggerKind[];
   conditions: readonly ConditionKind[];
   actions: readonly ActionKind[];
@@ -158,6 +170,8 @@ export interface ItemKinds {
   condition(kind: string): ConditionKind | undefined;
   action(kind: string): ActionKind | undefined;
   value(name: string): ValueKind | undefined;
+  /** A step this app no longer offers, by its kind; undefined for any kind it offers or never knew. */
+  unavailable(kind: string): UnavailableStep | undefined;
 }
 
 // A definition written over its own part's type, as the registry holds it (over any part). The engine only ever
@@ -182,22 +196,31 @@ function byKey<Kind>(list: readonly Kind[], key: (k: Kind) => string): Map<strin
 
 /** The registry over the lists given: the lookups every reader of a rule uses. */
 export function kindsOf(
-  input: Pick<ItemKindsInput, 'itemWord' | 'collab' | 'tabTemplates' | 'ownRefs'>,
+  input: Pick<
+    ItemKindsInput,
+    'itemWord' | 'collab' | 'tabTemplates' | 'ownRefs' | 'unavailableSteps'
+  >,
   lists: Pick<ItemKinds, 'triggers' | 'conditions' | 'actions' | 'values'>,
 ): ItemKinds {
   const triggers = byKey(lists.triggers, (k) => k.kind);
   const conditions = byKey(lists.conditions, (k) => k.kind);
   const actions = byKey(lists.actions, (k) => k.kind);
   const values = byKey(lists.values, (k) => k.name);
+  const gone = byKey(input.unavailableSteps ?? [], (k) => k.kind);
+  // A step is offered or it is not: one both registered and listed as unavailable is a mistake in the app's kinds.
+  for (const kind of gone.keys())
+    if (actions.has(kind)) throw new Error(`automation kind both offered and unavailable: ${kind}`);
   return {
     itemWord: input.itemWord,
     collab: input.collab,
     tabTemplates: input.tabTemplates,
     ...(input.ownRefs && input.ownRefs.length > 0 ? { ownRefs: input.ownRefs } : {}),
+    ...(gone.size > 0 ? { unavailableSteps: [...gone.values()] } : {}),
     ...lists,
     trigger: (kind) => triggers.get(kind),
     condition: (kind) => conditions.get(kind),
     action: (kind) => actions.get(kind),
     value: (name) => values.get(name),
+    unavailable: (kind) => gone.get(kind),
   };
 }

@@ -1,5 +1,6 @@
 import type { BrandApp } from '@liveworkspace/brand';
 import { BRAND_APPS } from '@liveworkspace/brand';
+import { isListedApp, type SiteId } from '@liveworkspace/sites';
 import { thirtySixtyNinetyDayPlan } from './articles/30-60-90-day-plan';
 import { aiKnowledgeBase } from './articles/ai-knowledge-base';
 import { businessProposal } from './articles/business-proposal';
@@ -124,8 +125,16 @@ export const BLOG_ARTICLES: readonly BlogArticle[] = [
   moveWiki,
 ];
 
-/** The apps, in the order every app list is drawn (the brand's). */
-export const BLOG_APPS = Object.keys(BRAND_APPS) as BrandApp[];
+/** The apps the blog lists in `environment` (this build's when left out), in the order every app list is drawn (the brand's): an app held until
+ *  launch (`@liveworkspace/sites` UNLISTED_APPS) has no chip, filter page, share card or sitemap row in staging and
+ *  production, like every other list a person sees. */
+export const blogAppsIn = (environment?: string): BrandApp[] =>
+  (Object.keys(BRAND_APPS) as BrandApp[]).filter((app) =>
+    isListedApp(`${app}.app` as SiteId, environment),
+  );
+
+/** The apps this build's blog lists (its NEXT_PUBLIC_DEPLOY_ENV). */
+export const BLOG_APPS: readonly BrandApp[] = blogAppsIn();
 
 export const articlePath = (slug: string) => `${BLOG_PATH}/${slug}`;
 export const appPath = (app: BrandApp) => `${BLOG_PATH}/app/${app}`;
@@ -143,7 +152,8 @@ export function topicById(id: string): BlogTopic | undefined {
   return BLOG_TOPICS.find((t) => t.id === id);
 }
 
-export const isBlogApp = (id: string): id is BrandApp => id in BRAND_APPS;
+export const isBlogApp = (id: string): id is BrandApp =>
+  (BLOG_APPS as readonly string[]).includes(id);
 
 export const articlesForApp = (app: BrandApp) => BLOG_ARTICLES.filter((a) => a.apps.includes(app));
 export const articlesForTopic = (id: BlogTopicId) => BLOG_ARTICLES.filter((a) => a.topic === id);

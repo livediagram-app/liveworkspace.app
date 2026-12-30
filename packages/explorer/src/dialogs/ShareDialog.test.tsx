@@ -136,7 +136,9 @@ describe('ShareDialog', () => {
   it('starts a new pass as an Editor’s, and issues and copies it with a note and a highlight', async () => {
     const { calls, notify, onTelemetry } = renderDialog();
     expect(screen.getByRole('button', { name: /^Pass level: Editor\./ })).toBeTruthy();
-    expect(await screen.findByText(/No passes yet\. Only you can open this plan/)).toBeTruthy();
+    expect(await screen.findByText('Only you can open this plan.')).toBeTruthy();
+    // The shared empty state, its title in Title Case.
+    expect(screen.getByText('No Passes Yet').closest('[data-empty-state]')).toBeTruthy();
     expect(screen.getByRole('status').textContent).toContain(
       'Private: only you can open this plan.',
     );
@@ -261,7 +263,7 @@ describe('ShareDialog', () => {
     );
     const expired = await screen.findByRole('heading', { name: /Expired/ });
     expect(expired.textContent).toContain('1');
-    expect(screen.getByRole('button', { name: 'Extend 1 week' })).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Extend 1 Week' })).toBeTruthy();
     const countdown = document.querySelector('[data-share-countdown]')!;
     expect(countdown.textContent).toBe('2h left');
     await act(async () => {
@@ -426,6 +428,38 @@ describe('ShareDialog', () => {
         args: [{ level: 'edit', tabId: 't2', expiry: 'never' }],
       }),
     );
+  });
+
+  describe('what a pass opens', () => {
+    const scoped = link('s1', { level: 'edit', tabId: null });
+
+    it('offers no tab choice on an item with one tab', async () => {
+      const { calls } = renderDialog({ tabs: [{ id: 't1', name: 'Home' }] }, { links: [scoped] });
+      await screen.findByRole('region', { name: /^Passes/ });
+      expect(screen.queryByRole('combobox', { name: 'Tabs this link opens' })).toBeNull();
+      expect(screen.queryByRole('combobox', { name: 'Tabs this pass opens' })).toBeNull();
+      fireEvent.click(screen.getByRole('button', { name: 'Create Pass' }));
+      await waitFor(() => expect(calls[0]?.args[0]).toMatchObject({ tabId: null }));
+    });
+
+    it('offers it on an item with two tabs', async () => {
+      renderDialog(
+        {
+          tabs: [
+            { id: 't1', name: 'Home' },
+            { id: 't2', name: 'Pricing' },
+          ],
+        },
+        { links: [scoped] },
+      );
+      const scope = await screen.findByRole('combobox', { name: 'Tabs this link opens' });
+      expect(
+        within(scope)
+          .getAllByRole('option')
+          .map((o) => o.textContent),
+      ).toEqual(['All tabs', 'Home', 'Pricing']);
+      expect(await screen.findByRole('combobox', { name: 'Tabs this pass opens' })).toBeTruthy();
+    });
   });
 
   it('says a team’s item is open to the team', async () => {

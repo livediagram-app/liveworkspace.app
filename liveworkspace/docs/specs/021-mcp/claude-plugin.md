@@ -37,6 +37,7 @@ One skill per app, and one for the connection as a whole, so every tool the MCP 
 | `livedocuments` | Docs: slide decks, articles and reports, infographics and posters; pages and layouts, articles from Markdown, pictures       |
 | `liveplanner`   | Plans: boards of cards, card types, sheets, dashboards, forms, imports from other trackers                                   |
 | `livedesign`    | Designs: logos, wireframes of apps and websites, components                                                                  |
+| `livesites`     | Sites: websites made from templates and sections, their words, pictures and themes, connected content, publishing            |
 | `liveknowledge` | Knowledgebases: answering from a team's pages with their trust and health, gaps, writing and suggesting, labels, courses     |
 
 **Guidance is the MCP's; the skills add judgement.** The MCP already says what each tool does and how: its
@@ -74,7 +75,7 @@ release, as the directory's own Validate runs on submission.
 
 ## Testing the skills
 
-`claude plugin eval liveworkspace/claude-plugin --no-publish` runs the cases in `evals/`: seven real requests (one per
+`claude plugin eval liveworkspace/claude-plugin --no-publish` runs the cases in `evals/`: eight real requests (one per
 app, a share and a plan into an article), each run with the plugin and without it. The MCP is never called: the
 core verbs are mocked (`evals/mocks/liveworkspace/`), `list_app_tools` answering each kind's tools and guide exactly as
 the server builds them (`fixtures/tools-<kind>.json`, which the guard compares with the catalogue; after a tool

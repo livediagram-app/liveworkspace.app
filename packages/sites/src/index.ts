@@ -8,7 +8,8 @@ export type SiteId =
   | 'livedocuments.app'
   | 'livedesign.app'
   | 'livehuddle.app'
-  | 'liveknowledge.app';
+  | 'liveknowledge.app'
+  | 'livesites.app';
 
 export type Site = {
   id: SiteId;
@@ -37,6 +38,7 @@ export const LOCAL_PORTS: Record<SiteId, number> = {
   'livedesign.app': 3400,
   'livehuddle.app': 3500,
   'liveknowledge.app': 3600,
+  'livesites.app': 3700,
 };
 
 // Declared here rather than through @types/node: the apps that compile this source don't all load
@@ -169,7 +171,45 @@ export const APP_SITES: readonly Site[] = [
     deep: '#3f6212',
     light: '#a3e635',
   },
+  {
+    id: 'livesites.app',
+    name: 'livesites',
+    url: siteUrl('livesites.app', 'https://www.livesites.app'),
+    pitch: 'Build and publish websites from your work',
+    accent: '#06b6d4',
+    deep: '#155e75',
+    light: '#22d3ee',
+  },
 ];
+
+// Apps unlisted until launch (liveworkspace/docs/specs/002-architecture/integrating-an-app.md "Unlisted until launch"):
+// deployed to staging and production and working in full on their own addresses, listed by neither, only by a local
+// stack. Launch removes the id here. livesites until its launch.
+export const UNLISTED_APPS: ReadonlySet<SiteId> = new Set<SiteId>(['livesites.app']);
+
+/** The environment a build or Worker is for: `NEXT_PUBLIC_DEPLOY_ENV` (a site's build) or `DEPLOY_ENV` (a Worker's
+ *  bundle, where the bundler defines it), both set by deploy-group.mjs; unset in a local stack and a fork's deploy. */
+const DEPLOY_ENV =
+  typeof process !== 'undefined'
+    ? (process.env.NEXT_PUBLIC_DEPLOY_ENV ?? process.env.DEPLOY_ENV)
+    : undefined;
+
+/** Whether `site` is held out of the lists in `environment` (staging and production: those in UNLISTED_APPS). */
+export function heldIn(site: Pick<Site, 'id'>, environment: string | undefined): boolean {
+  return (environment === 'production' || environment === 'staging') && UNLISTED_APPS.has(site.id);
+}
+
+/** The apps a list people see shows: APP_SITES less those held in this build's environment. Every list a person sees
+ *  reads this; everything else (token audiences, routing, an app's own brand) keeps APP_SITES, so a held app still
+ *  works in full on its own address. */
+/** The apps a list people see shows in `environment` (a Worker's, which has no build var: accounts' `ENVIRONMENT`). */
+export function listedAppSitesIn(environment: string | undefined): readonly Site[] {
+  return APP_SITES.filter((site) => !heldIn(site, environment));
+}
+
+export const LISTED_APP_SITES: readonly Site[] = APP_SITES.filter(
+  (site) => !heldIn(site, DEPLOY_ENV),
+);
 
 // Apps registered with every platform service but not launched (liveworkspace/docs/specs/002-architecture/
 // integrating-an-app.md "Registered before launch"): accounts, the index, media and telemetry accept them, and no list a
@@ -188,7 +228,13 @@ export const SITES: readonly Site[] = [PLATFORM_SITE, ...APP_SITES];
 // offline view is. Keyed by the app's name as the index knows it (`@liveworkspace/index-client` APPS).
 
 export type AppName =
-  'livediagram' | 'liveplanner' | 'livedocuments' | 'livedesign' | 'livehuddle' | 'liveknowledge';
+  | 'livediagram'
+  | 'liveplanner'
+  | 'livedocuments'
+  | 'livedesign'
+  | 'livehuddle'
+  | 'liveknowledge'
+  | 'livesites';
 
 export type AppItems = {
   // The site, for its name, address and colours.
@@ -198,7 +244,7 @@ export type AppItems = {
   nouns: string;
   // The app's API's word for one item: its path segment (`/api/<apiNoun>s/…`), and a workbench's item scope with its
   // `<apiNoun>Id` (liveworkspace/docs/specs/011-workbench/workbench.md).
-  apiNoun: 'document' | 'project' | 'design';
+  apiNoun: 'document' | 'project' | 'design' | 'site';
   // Where the app opens one item: `${url}${itemPath}<id>`.
   itemPath: string;
   // Where the app makes one: `${url}${newPath}` (`?folder=`, `?team=` and `?template=` ride on it).
@@ -433,12 +479,50 @@ export const APP_ITEMS: Record<AppName, AppItems> = {
     importPath: null,
     share: shareOf(itemTabsPath('documents'), 'liveknowledge tab', itemCommunityPath('documents')),
   },
+  // Forked from livedesign, so its addresses are livedesign's; a person reads "Site", and what is inside one is a page,
+  // one per route (livesites/docs/specs/016-platform/platform-registration.md).
+  livesites: {
+    site: 'livesites.app',
+    noun: 'Site',
+    nouns: 'Sites',
+    apiNoun: 'site',
+    itemPath: '/site/',
+    newPath: '/new',
+    offlinePath: '/explorer/offline',
+    offlineConversions: true,
+    offlineNew: true,
+    offlineStore: { db: 'livesites-offline', store: 'sites' },
+    sharePath: '/site/shared?s=',
+    imagesPath: '/api/images',
+    shapeLibrariesPath: null,
+    walkthroughsPath: '/api/walkthroughs',
+    libraryPath: '/api/library',
+    imports: [],
+    importPath: null,
+    share: shareOf(itemTabsPath('sites'), 'livesites tab', itemCommunityPath('sites')),
+  },
 };
 
 /** The listed apps, in APP_SITES' order: what every Explorer list, menu and filter shows. A held app is left out. */
 export const APP_NAMES = (Object.keys(APP_ITEMS) as AppName[]).filter((app) =>
   APP_SITES.some((site) => site.id === APP_ITEMS[app].site),
 );
+
+/** The apps a list people see names: APP_NAMES less those held in this build's environment (UNLISTED_APPS).
+ *  Every list a person sees reads this; routing and isAppName keep APP_NAMES, so a held app still works. */
+export const LISTED_APP_NAMES: readonly AppName[] = APP_NAMES.filter(
+  (app) => !heldIn({ id: APP_ITEMS[app].site }, DEPLOY_ENV),
+);
+
+/** Whether an app (by its site id or its name) shows in the lists people see in this build's environment. A list
+ *  that keeps its own rows (the welcome's apps, the MCP consent's, the Community's menus) filters through this. */
+export function isListedApp(
+  app: SiteId | AppName,
+  environment: string | undefined = DEPLOY_ENV,
+): boolean {
+  const id = (Object.hasOwn(APP_ITEMS, app) ? APP_ITEMS[app as AppName].site : app) as SiteId;
+  return !heldIn({ id }, environment);
+}
 
 /** Whether `value` names a listed app (one of APP_NAMES). A held app is not one until launch, so an address that
  *  names it (`?from=livehuddle`) shows nothing of it. */

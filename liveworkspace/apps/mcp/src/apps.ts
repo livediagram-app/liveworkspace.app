@@ -2,13 +2,13 @@
 // the tools the core verbs map to and how its tools are renamed. livehuddle has no MCP, so it is not here.
 
 export type AppId =
-  'livediagram' | 'livedocuments' | 'liveplanner' | 'livedesign' | 'liveknowledge';
+  'livediagram' | 'livedocuments' | 'liveplanner' | 'livedesign' | 'liveknowledge' | 'livesites';
 
 /** What `<kind>:<id>` refs name, one per app. */
-export type Kind = 'diagram' | 'doc' | 'plan' | 'design' | 'knowledgebase';
+export type Kind = 'diagram' | 'doc' | 'plan' | 'design' | 'knowledgebase' | 'site';
 
 export type Binding =
-  'LIVEDIAGRAM' | 'LIVEDOCUMENTS' | 'LIVEPLANNER' | 'LIVEDESIGN' | 'LIVEKNOWLEDGE';
+  'LIVEDIAGRAM' | 'LIVEDOCUMENTS' | 'LIVEPLANNER' | 'LIVEDESIGN' | 'LIVEKNOWLEDGE' | 'LIVESITES';
 
 export type AppSpec = {
   app: AppId;
@@ -17,13 +17,13 @@ export type AppSpec = {
   // How a description opens: "For a diagram (livediagram)."
   nounPhrase: string;
   // The app's own word for its item in tool names (`create_document`, `create_project`).
-  itemWord: 'document' | 'project' | 'design';
+  itemWord: 'document' | 'project' | 'design' | 'site';
   // What that word becomes (`create_diagram`, `create_plan`, `find_knowledgebases`).
   itemNoun: string;
   // Put after the verb of a name with no subject of its own (`add_tab` is `add_diagram_tab`).
   insertNoun: string;
   // The id argument every one of its item tools takes.
-  idParam: 'documentId' | 'projectId' | 'designId';
+  idParam: 'documentId' | 'projectId' | 'designId' | 'siteId';
   // The app's own tools the core verbs call.
   core: {
     find: string;
@@ -140,6 +140,29 @@ export const APPS: readonly AppSpec[] = [
       request_approval: 'request_knowledge_approval',
     },
   },
+  {
+    // livesites names its item a site in its own tools too (`create_site`, `siteId`).
+    app: 'livesites',
+    kind: 'site',
+    binding: 'LIVESITES',
+    nounPhrase: 'a site: a website of pages, one per route',
+    itemWord: 'site',
+    itemNoun: 'site',
+    insertNoun: 'site',
+    idParam: 'siteId',
+    core: {
+      find: 'find_sites',
+      read: 'read_site',
+      create: 'create_site',
+      share: 'share_site',
+      rename: 'rename_site',
+      trash: 'delete_site',
+      restore: 'restore_site',
+      listTrash: 'list_trash',
+      style: 'style_site',
+    },
+    overrides: {},
+  },
 ];
 
 export const KINDS: readonly Kind[] = APPS.map((a) => a.kind);
@@ -161,6 +184,7 @@ export const CREATE_KINDS: Readonly<Record<string, { kind: Kind; template?: stri
   plan: { kind: 'plan', template: 'kanban' },
   design: { kind: 'design' },
   knowledgebase: { kind: 'knowledgebase' },
+  site: { kind: 'site' },
 };
 
 /** `<kind>:<id>` into its app and id, or null when it is not one. */

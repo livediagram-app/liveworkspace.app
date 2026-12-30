@@ -4,14 +4,20 @@
 // `POST /kits/remove` deletes for good what a run made, and its folder when nothing else is in it.
 
 import {
+  KIT_LINK_KINDS,
   kitById,
+  kitLinksAmong,
+  kitOffered,
   kitPartTitle,
+  kitPieces,
   readKitRemoveInput,
   readKitStartInput,
   type Kit,
   type KitPart,
   type KitRun,
 } from '@liveworkspace/index-client';
+import type { TemplateConnect } from '@liveworkspace/index-app';
+import { isListedApp } from '@liveworkspace/sites';
 import { callAppForJson, eachLimited } from './app-calls';
 import { personalScope, type Person } from './auth';
 import { isId } from './codec';
@@ -136,19 +142,27 @@ async function partsUnheard(
   }
 }
 
-// One part, through its app's template door: the item the app made, as the index now holds it, or null.
+// One part, through its app's template door: the item the app made, as the index now holds it, or null. `connect`
+// names the made parts a Site shows (kits.md "Links between parts").
 async function makePart(
   env: Env,
   person: Person,
   folderId: string,
   project: string,
   part: KitPart,
+  connect: TemplateConnect[] = [],
 ): Promise<ItemRow | null> {
   const res = await callAppForJson(
     env,
     part.app,
     '/items/from-template',
-    { owner: person.id, folderId, name: kitPartTitle(project, part), template: part.template },
+    {
+      owner: person.id,
+      folderId,
+      name: kitPartTitle(project, part),
+      template: part.template,
+      ...(connect.length ? { connect } : {}),
+    },
     KIT_CREATE_TIMEOUT_MS,
   );
   const id = res.ok ? res.body.id : undefined;
@@ -179,7 +193,11 @@ async function startKit(ctx: PersonContext): Promise<Response> {
   if (limited) return limited;
   const input = readKitStartInput(await readObject(ctx.request));
   if (!input) return badRequest();
-  const kit = kitById(input.kit);
+  // The kit as this environment offers it (kits.md "Held apps"), narrowed to the pieces chosen.
+  const offered = kitOffered(kitById(input.kit), (app) => isListedApp(app, env.ENVIRONMENT));
+  if (input.pieces?.some((slot) => !offered.parts.some((p) => p.slot === slot)))
+    return badRequest('piece_unavailable');
+  const kit: Kit = { ...offered, parts: kitPieces(offered, input.pieces) };
   const folder = input.folderId
     ? await ownFolder(env, person, input.folderId)
     : await newFolder(env, person, input.name);
@@ -190,8 +208,23 @@ async function startKit(ctx: PersonContext): Promise<Response> {
     ? await madeParts(env, person, kit, folder.id, input.name, input.made ?? {})
     : new Map<string, ItemRow>();
   const missing = kit.parts.filter((part) => !made.has(part.slot));
-  await eachLimited(missing, APP_CALL_CONCURRENCY, async (part) => {
+  // The parts that show no other first, at once; then each that does (a Site), told of the parts it shows that were
+  // made, so it never links one that is not there (kits.md "Links between parts").
+  const links = (part: KitPart) => kitLinksAmong(part, kit.parts);
+  const plain = missing.filter((part) => links(part).length === 0);
+  const linking = missing.filter((part) => links(part).length > 0);
+  await eachLimited(plain, APP_CALL_CONCURRENCY, async (part) => {
     const row = await makePart(env, person, folder.id, input.name, part);
+    if (row) made.set(part.slot, row);
+  });
+  await eachLimited(linking, APP_CALL_CONCURRENCY, async (part) => {
+    const connect = links(part).flatMap((link): TemplateConnect[] => {
+      const row = made.get(link.slot);
+      return row
+        ? [{ kind: link.kind, app: KIT_LINK_KINDS[link.kind], itemId: row.id, name: row.title }]
+        : [];
+    });
+    const row = await makePart(env, person, folder.id, input.name, part, connect);
     if (row) made.set(part.slot, row);
   });
   const rows = kit.parts.flatMap((part) => made.get(part.slot) ?? []);

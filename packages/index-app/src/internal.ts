@@ -142,6 +142,7 @@ export type {
   ImportResult,
   InternalItemHandlers,
   InternalItemsOptions,
+  TemplateConnect,
   TemplateInput,
   TemplateResult,
   TemplateScreen,

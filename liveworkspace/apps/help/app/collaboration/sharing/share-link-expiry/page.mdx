@@ -22,9 +22,9 @@ A share link is a standing invitation: anyone holding the URL keeps the link's r
 When you create a link in the **Share** dialog, the **Valid** control sets its lifetime, right beside **Create Pass**. You can pick:
 
 - **Forever**, the default: the link lasts until you revoke it.
-- **1 week**
-- **1 month**
-- **6 months**
+- **1 Week**
+- **1 Month**
+- **6 Months**
 
 The countdown starts when you press **Create Pass**. Pick the shortest span that fits, like a week for a workshop group or a month for a review. Each pass in the dialog's **Passes** list shows how long it has left, like "6d left", or **Forever**.
 
@@ -38,7 +38,7 @@ When a link's lifetime runs out, it stops opening the <Noun /> everywhere at onc
 
 ## Expired Links: Extend or Delete
 
-A link that has run out moves to the dialog's **Expired** list. Press **Extend** on it, named for the lifetime the link was created with (**Extend 1 week**, say), to open it again for another round of that lifetime, counted from now. The link keeps its URL and moves back up to your live passes, so anyone who already has it can use it again.
+A link that has run out moves to the dialog's **Expired** list. Press **Extend** on it, named for the lifetime the link was created with (**Extend 1 Week**, say), to open it again for another round of that lifetime, counted from now. The link keeps its URL and moves back up to your live passes, so anyone who already has it can use it again.
 
 To get rid of an expired link for good, press its bin. A live pass is stopped with its bin (**Revoke link**).
 
@@ -54,7 +54,10 @@ No warning or email is sent before a link expires: the countdown chip in the Sha
   <DiagramShareLifetimes />
 </Figure>
 
-<Figure app="livedesign" caption="Valid sets a new pass's lifetime. An expiring pass counts down, and an expired one waits under Expired with Extend.">
+<Figure
+  app="livedesign,livesites"
+  caption="Valid sets a new pass's lifetime. An expiring pass counts down, and an expired one waits under Expired with Extend."
+>
   <DesignShareLifetimes />
 </Figure>
 

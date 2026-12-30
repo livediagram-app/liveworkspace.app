@@ -5,6 +5,7 @@ import { BESIDE_KINDS, BESIDE_OFFERS, IndexError } from '@liveworkspace/index-cl
 import {
   EXPLAINER_HEADING,
   connectingPoints,
+  createDoorLine,
   createErrorWords,
   doorsLine,
   galleryLine,
@@ -42,6 +43,18 @@ describe('the wizard words', () => {
       },
     ]);
     expect(connectingPoints('diagram')[1]!.line).toContain('this diagram');
+  });
+
+  it('names four kinds on the create door, sites among them, never the host’s own kind', () => {
+    expect(createDoorLine('plan')).toBe(
+      'A deck, diagram, design, site or more, made beside this plan and connected in one go.',
+    );
+    expect(createDoorLine('site')).toBe(
+      'A deck, diagram, design, plan or more, made beside this site and connected in one go.',
+    );
+    expect(createDoorLine('design')).toBe(
+      'A deck, diagram, site, plan or more, made beside this design and connected in one go.',
+    );
   });
 
   it('names the host on the first step when it has a name', () => {

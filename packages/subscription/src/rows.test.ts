@@ -88,6 +88,9 @@ describe('the comparison', () => {
     expect(cell('calendarFeeds', 'free')).toBe('Not included');
     expect(cell('calendarFeeds', 'pro')).toBe('Included');
     expect(cell('calendarFeeds', 'team')).toBe('Included');
+    expect(cell('customDomains', 'free')).toBe('Not included');
+    expect(cell('customDomains', 'pro')).toBe('Included');
+    expect(cell('customDomains', 'team')).toBe('Included');
     // A person's Pro never reaches a team's work: only Pro for Teams has its mirror (Work Tracker 1973).
     expect(cell('teamDriveSync', 'free')).toBe('Not included');
     expect(cell('teamDriveSync', 'pro')).toBe('Not included');

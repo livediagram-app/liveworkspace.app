@@ -7,6 +7,7 @@
 // kit names for it (kit.kinds), under the Trigger, Condition or Action row that changes the kind.
 
 import { AUTOMATION_NOTIFY_NAMES, type AutomationKind } from '@liveworkspace/automations';
+import { Callout } from '@liveworkspace/ui/callout';
 import { actionGlyph, stepGlyph, StepTile, WaitGlyph, NOTIFY_GLYPHS } from './glyphs';
 import { useItemConnections } from './item-connections';
 import { useAutomationsKit } from './kit-context';
@@ -237,12 +238,14 @@ export function StepPanel<B extends RuleBody = RuleBody>({
   // A step of the top level alone never sits inside a holder.
   if (kind?.top && !top) return null;
   const Panel = kind?.Panel;
+  // A step the app no longer offers (a saved rule's): named, and why, over Change Action to swap it for another.
+  const gone = kind ? undefined : kinds.unavailable?.[step.kind];
   const inBranch = !!branch && holderOf(body, part)?.kind === branch.kind;
   const text = kit.previewText?.(step) ?? null;
   const set = (next: typeof step) =>
     onChange(top ? setStep(body, part.index, next) : setBranchAction(body, part, next));
   return shell(
-    kind?.name ?? '',
+    kind?.name ?? gone?.name ?? '',
     <StepTile tone="action" glyph={stepGlyph(kit, step)} size={24} />,
     <>
       <div className="flex flex-col gap-4">
@@ -269,6 +272,10 @@ export function StepPanel<B extends RuleBody = RuleBody>({
           />
         ) : kind?.note ? (
           <PanelNote>{kind.note}</PanelNote>
+        ) : gone ? (
+          <Callout tone="warning" size="md" title="Not Available">
+            {gone.reason}
+          </Callout>
         ) : null}
       </div>
       {Preview && text !== null ? (

@@ -16,6 +16,7 @@ export const APPS = [
   'livedesign',
   'livehuddle',
   'liveknowledge',
+  'livesites',
 ];
 
 /** The apps the one MCP runs a package for (liveworkspace/apps/mcp/src/apps.ts): every app but livehuddle. */
@@ -53,6 +54,24 @@ export const NEXT_SUFFIX = '_NEXT';
  * local run sets (wrangler [vars] and hosted-vars.json keys are read from the files themselves).
  */
 export const PLAIN = new Set([
+  // livesites's publishing (livesites/docs/specs/040-publishing): where reports are mailed, the host's local api and
+  // its local hostnames and router (where the person check's page is), and the Cloudflare for SaaS zone's id. Vars,
+  // never secrets.
+  'ABUSE_EMAIL',
+  'API_ORIGIN',
+  'APP_ORIGIN',
+  'LOCAL_HOSTS',
+  'SAAS_ZONE_ID',
+  'SITES_DEV_ORIGIN',
+  // livesites's connected content (livesites/docs/specs/050-connected-content): the source apps' api origins when no
+  // service binding is set, the local-only fixed sources, and the host's local liveplanner origin. Vars, never secrets.
+  'CONNECTED_FIXTURES',
+  'FORMS_API_ORIGIN',
+  'LIVEDIAGRAM_API_ORIGIN',
+  'LIVEDESIGN_API_ORIGIN',
+  'LIVEDOCUMENTS_API_ORIGIN',
+  'LIVEKNOWLEDGE_API_ORIGIN',
+  'LIVEPLANNER_API_ORIGIN',
   'AI_BASE_URL',
   'AI_DAILY_CAP',
   'AI_DRAW_REPLAY',
@@ -148,7 +167,7 @@ const perApp = APPS.flatMap((app) => {
     ),
     pasted(api, 'ACCOUNTS_CLIENT_ID', `the accounts OAuth client ${app} was registered as`),
     pasted(api, 'ACCOUNTS_CLIENT_SECRET', `that client's secret`),
-    ...(app === 'liveknowledge'
+    ...(app === 'liveknowledge' || app === 'livesites'
       ? []
       : [manual(api, 'MIGRATION_KEY', 'the old livediagram.app move, set only while it runs')]),
   ];
@@ -192,6 +211,12 @@ const platform = [
   pair('media-to-accounts', [
     h('media', 'ACCOUNTS_KEY_MEDIA', true, false),
     h('accounts', 'ACCOUNTS_KEY_MEDIA', false, true),
+  ]),
+  // A published livesites Contact form's card in a liveplanner plan (livesites/docs/specs/040-publishing/hosting.md
+  // "Contact answers"): livesites's api calls liveplanner's internal site-contact door with it.
+  pair('livesites-to-liveplanner', [
+    h('livesites-api', 'LIVEPLANNER_KEY', true, false),
+    h('liveplanner-api', 'LIVEPLANNER_KEY_LIVESITES', false, true),
   ]),
   pair('media-to-index', [
     h('media', 'INDEX_KEY_MEDIA', true, false),
@@ -303,7 +328,29 @@ const platform = [
   ].map((name) => pasted('liveplanner-api', name, "liveplanner's GitHub App")),
 ];
 
-export const SECRETS = Object.freeze([...perApp, ...platform]);
+// livesites's publishing (livesites/docs/specs/040-publishing/blueprints/publish-api.md "Bindings and secrets"): both
+// the owner's, set by hand once Cloudflare for SaaS and moderation are set up.
+const publishing = [
+  manual(
+    'livesites-api',
+    'CLOUDFLARE_SAAS_TOKEN',
+    'a Cloudflare API token with SSL and Certificates: Edit on the livesites.app zone, for custom domains',
+  ),
+  manual(
+    'livesites-api',
+    'MODERATION_TOKEN',
+    "the moderation door's bearer token, for site takedowns",
+  ),
+  // The person check on published forms (livesites/docs/specs/040-publishing/hosting.md "The person check"): the
+  // Turnstile widget's secret, set by hand once the widget is made (its site key is a var). Unset, every post is refused.
+  manual(
+    'livesites-api',
+    'TURNSTILE_SECRET_KEY',
+    "the livesites forms Turnstile widget's secret, for the person check on every published form post",
+  ),
+];
+
+export const SECRETS = Object.freeze([...perApp, ...platform, ...publishing]);
 
 /** Whether an internal secret rotates. */
 export const rotates = (secret) => secret.kind === 'internal' && !secret.keep;

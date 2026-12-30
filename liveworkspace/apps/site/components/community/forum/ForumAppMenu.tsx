@@ -1,7 +1,7 @@
 'use client';
 
 import { useRef } from 'react';
-import { COMMUNITY_APPS, forumAppLabel, type CommunityApp } from '@liveworkspace/community';
+import { LISTED_COMMUNITY_APPS, forumAppLabel, type CommunityApp } from '@liveworkspace/community';
 import {
   CheckIcon,
   ChevronDownIcon,
@@ -17,7 +17,7 @@ import { ForumAppLogo } from './ForumAppLogo';
 // then each app by its logo, over the shared menu keyboard (arrows move, Enter chooses, Escape closes back to the
 // trigger). The trigger shows the chosen app's logo.
 
-const ROWS: readonly (CommunityApp | null)[] = [null, ...COMMUNITY_APPS];
+const ROWS: readonly (CommunityApp | null)[] = [null, ...LISTED_COMMUNITY_APPS];
 
 export function ForumAppMenu({
   value,

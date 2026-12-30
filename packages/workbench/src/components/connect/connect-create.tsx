@@ -9,6 +9,7 @@
 import { intoView } from '../../lib/into-view';
 import { useId, type CSSProperties, type KeyboardEvent, type ReactNode } from 'react';
 import { BRAND_APPS, BrandMark, type BrandStep } from '@liveworkspace/brand';
+import { isListedApp } from '@liveworkspace/sites';
 import {
   BESIDE_KIND_IDS,
   BESIDE_KINDS,
@@ -37,6 +38,7 @@ import {
   MiniInfographic,
   MiniLogo,
   MiniSlide,
+  MiniWebsite,
   fitBox,
   type WorkBox,
 } from '@liveworkspace/ui/work-art';
@@ -79,6 +81,7 @@ const DRAW: Readonly<Record<BesideKindId, (box: WorkBox) => ReactNode>> = {
   plan: (b) => <MiniBoard {...b} header={false} />,
   design: (b) => <MiniLogo {...b} />,
   knowledgebase: (b) => <MiniArticle {...fitBox(b, 0.78)} />,
+  site: (b) => <MiniWebsite {...b} />,
 };
 
 // The app's ramp as the picture's own variables, which `.lw-work-art` maps onto `--color-brand-*` (and turns for dark).
@@ -180,7 +183,8 @@ export function DoorsStep({
   const connectLineId = useId();
   // The two others behind the suggestion: the first kinds of the gallery that are of other apps.
   const behind = BESIDE_KIND_IDS.map((id) => BESIDE_KINDS[id])
-    .filter((k) => k.app !== suggested.app)
+    // An app held in this build's environment (UNLISTED_APPS) is not offered.
+    .filter((k) => k.app !== suggested.app && isListedApp(k.app))
     .slice(0, 2);
   return (
     <>
@@ -369,7 +373,9 @@ export function GalleryStep({
   const suggestedId = useId();
   const everyId = useId();
   const suggestionLineId = useId();
-  const others = BESIDE_KIND_IDS.filter((id) => id !== suggested.id).map((id) => BESIDE_KINDS[id]);
+  const others = BESIDE_KIND_IDS.filter((id) => id !== suggested.id)
+    .map((id) => BESIDE_KINDS[id])
+    .filter((k) => isListedApp(k.app));
   return (
     <div onKeyDown={moveChoiceFocus} className="flex flex-col gap-4">
       <section aria-labelledby={suggestedId} className="flex flex-col gap-1.5">

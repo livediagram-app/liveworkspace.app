@@ -19,6 +19,10 @@ export type Probe = {
   // A glyph-only shape holding one SVG: that SVG's left in the untransformed layout, where the browser snaps it to a
   // whole pixel (optical-snap.ts svgSnap), and how much transforms scale its width after the snap.
   glyph: { left: number; scale: number } | null;
+  // SVG text over a circle: the outermost SVG's left and top in the untransformed layout. The browser paints an
+  // inline SVG at its layout position rounded to a whole pixel (optical-snap.ts svgSnap) and the disc and its text
+  // move together, so that snap is the SVG's, not the disc's, and the ink audit subtracts it, both ways.
+  rootSvg: { left: number; top: number; scale: number } | null;
   iconsOnly: boolean;
   // Vertical centring is only asked of a shape that centres, or whose content fills its height.
   vertical: boolean;
@@ -219,6 +223,17 @@ export function discover(args: { attr: string; shape: typeof SHAPE; tol: number 
     });
   };
 
+  const rootSvgFrame = (el: Element): Probe['rootSvg'] => {
+    let svg = el.closest('svg')!;
+    for (let up = svg.parentElement?.closest('svg'); up; up = svg.parentElement?.closest('svg'))
+      svg = up;
+    const client = svg.getBoundingClientRect().width;
+    return untransformed(svg, () => {
+      const r = svg.getBoundingClientRect();
+      return r.width > 0 ? { left: r.left, top: r.top, scale: client / r.width } : null;
+    });
+  };
+
   const probes: Probe[] = [];
   const tag = (el: Element) => {
     const id = String(probes.length);
@@ -392,6 +407,7 @@ export function discover(args: { attr: string; shape: typeof SHAPE; tol: number 
       capBands,
       snap: capBands.length > 0 ? snapFrame(el, ownText(el)) : null,
       glyph: icons === 1 && !text ? glyphFrame(el.querySelector('svg')!) : null,
+      rootSvg: null,
       iconsOnly: icons > 0 && capBands.length === 0,
       vertical: verticalIntent,
       occluded,
@@ -443,6 +459,7 @@ export function discover(args: { attr: string; shape: typeof SHAPE; tol: number 
         capBands: [],
         snap: null,
         glyph: null,
+        rootSvg: rootSvgFrame(circle),
         iconsOnly: true,
         vertical: true,
         occluded: cutByViewport(c),

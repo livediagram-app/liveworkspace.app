@@ -24,7 +24,7 @@ The engineering detail is in [blueprints/onboarding.md](blueprints/onboarding.md
   the page goes on to the destination. It never shows a spinner that does not end.
 - **A missing key means not due.** Reset All Settings removes it, so a reset never brings the flow back.
 
-A sign-up through an app always gets the welcome too (owner, 2026-12-12: "I want it to always use the welcome screen"): when the sign-in's one-time hop sets the session on liveworkspace.app, a new account whose welcome is due goes to `/welcome?next=<the app's own address>` before the app (its address, not its callback: the callback's one-time code would expire while the welcome is open, and the app signs in again at once from the session), and a sign-in on liveworkspace.app's own page for an app does the same. Finishing, or Finish Later, carries on to the app.
+A sign-up through an app always gets the welcome too (owner, 2026-12-12: "I want it to always use the welcome screen"): when the sign-in's one-time hop sets the session on liveworkspace.app, a new account whose welcome is due goes to `/welcome?next=<the app's no-click sign-in>` before the app: the app's `/api/auth/silent?return=/`, beside its callback, not the callback itself, whose one-time code would expire while the welcome is open. Going there signs the app in from the session at once. The app's own address alone is not enough: its page bounces only once per tab, and the tab that opened the sign-up has usually bounced already, as a guest, and the welcome sends no referrer that would clear that mark, so the new account would land in the app signed out. A callback address that isn't the usual `…/callback` goes on to the app's own address instead. A sign-in on liveworkspace.app's own page for an app does the same. Finishing, or Finish Later, carries on to the app.
 
 ## The flow
 
@@ -136,7 +136,7 @@ owner, 2026-12-11).
    **Open <template>**. Each tile is a start from that app's welcome manifest (`@<app>/templates/welcome.json`), opened
    by its own `/new` link as a new item already made from it.
    - **No app chosen:** two rows, a column per app: each app's own Blank (Blank Diagram, Blank Plan, Blank Slide Deck,
-     Blank Logo, Blank Space, Blank Knowledgebase), then its most popular template, each naming its app.
+     Blank Logo, Blank Space, Blank Knowledgebase, Blank Desktop Page), then its most popular template, each naming its app.
    - **One app chosen:** its own Blank first, then its Popular templates, up to ten, five larger tiles a row with the
      description over two lines; an **All Apps** link above goes back, and its last tile, **All Templates** (its previews fanned behind an arrow), opens the app's New
      on its start-with screen (its `allTemplatesHref`), marking Start done.

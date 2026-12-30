@@ -5,7 +5,7 @@ import type { ThemeDefinition } from '../index';
 import type { Page } from '../page';
 import { pageFillTone, pageIsDark } from '../page-content';
 import { themeAccent, themeSecondaries } from '../page-default-background';
-import type { DesignPalette } from './draw-kit';
+import type { DesignPalette } from '@liveworkspace/page-designs/draw-kit';
 
 // On a dark page each colour is lifted this far toward white, so it glows rather than sinks.
 const DARK_LIFT = 0.15;

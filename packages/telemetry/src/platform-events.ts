@@ -15,6 +15,14 @@ export const KIT_TELEMETRY_TYPES = [
   'ProductLaunch',
   'TeamWorkshop',
   'WebsiteBuild',
+  'BusinessLaunch',
+  'Event',
+  'FreelancePortfolio',
+  'JobSearch',
+  'Course',
+  'ClubOrCommunity',
+  'StudyProject',
+  'Hiring',
 ] as const;
 export type KitTelemetryType = (typeof KIT_TELEMETRY_TYPES)[number];
 

@@ -120,6 +120,52 @@ export const HELP_REDIRECTS: readonly HelpRedirect[] = [
   // livehuddle's Map is gone, and its corner docking with it (livehuddle docs/specs/002-project-scope/not-in-livehuddle.md
   // "The Map"): the article's old address lands on Panel Layout.
   { from: 'user-interface/minimap', to: 'user-interface/panel-layout', apps: ['livehuddle'] },
+  // livesites's help showed livedesign's articles under its name until it became a scope of its own
+  // (liveworkspace/docs/specs/017-help/help-centre.md "livesites"): the pages it has its own of now land there.
+  {
+    from: 'getting-started/your-first-design',
+    to: 'getting-started/start-a-site',
+    apps: ['livesites'],
+  },
+  { from: 'about/what-is-livedesign', to: 'about/what-is-livesites', apps: ['livesites'] },
+  { from: 'about/why-livedesign', to: 'about/why-livesites', apps: ['livesites'] },
+  // A livesites site has one tab, no tab bar and nothing beside it (livesites docs/specs/004-interface-design/site-editor.md
+  // "One site, one tab"): the tab guides' livesites addresses land on what a site has instead.
+  { from: 'tabs/locking-tabs', to: 'site/pages-and-routes', apps: ['livesites'] },
+  { from: 'tabs/using-tabs', to: 'site/pages-and-routes', apps: ['livesites'] },
+  { from: 'tabs/tab-folders', to: 'site/pages-and-routes', apps: ['livesites'] },
+  { from: 'tabs/side-by-side', to: 'user-interface/panel-layout', apps: ['livesites'] },
+  { from: 'user-interface/tab-bar', to: 'user-interface/panel-layout', apps: ['livesites'] },
+  { from: 'tabs/connected-files', to: 'site/connected-content', apps: ['livesites'] },
+  { from: 'tabs/add-to-design', to: 'account-and-data/exporting-designs', apps: ['livesites'] },
+  { from: 'tabs/export-tabs', to: 'account-and-data/exporting-designs', apps: ['livesites'] },
+  { from: 'collaboration/sharing/one-tab', to: 'collaboration/sharing', apps: ['livesites'] },
+  {
+    from: 'search-panel/the-search-panel/search-create-tab',
+    to: 'search-panel/the-search-panel',
+    apps: ['livesites'],
+  },
+  // A site tab holds no loose elements, templates are whole sites, and Pages are a site's routes (livesites
+  // docs/specs/002-project-scope/not-in-livesites.md): the livedesign guides about layers, shapes and arrows, the
+  // Quick Style panel, multi-select, design templates and the Pages category left livesites's help, and their old
+  // livesites addresses land on the site guide that is true of a site instead of on livedesign's help.
+  { from: 'canvas/layers', to: 'site/section-library', apps: ['livesites'] },
+  { from: 'canvas/layer-order', to: 'site/section-library', apps: ['livesites'] },
+  { from: 'canvas/layers-organising', to: 'site/section-library', apps: ['livesites'] },
+  { from: 'canvas/layers-visibility-and-locking', to: 'site/section-library', apps: ['livesites'] },
+  { from: 'canvas/multi-select', to: 'site/section-library', apps: ['livesites'] },
+  {
+    from: 'getting-started/adding-shapes-and-arrows',
+    to: 'site/section-library',
+    apps: ['livesites'],
+  },
+  { from: 'canvas/quick-style-panel', to: 'site/style', apps: ['livesites'] },
+  // Style was Theme Studio in livesites's help until the editor's panel was named Style (site-editor.md "Style").
+  { from: 'site/theme-studio', to: 'site/style', apps: ['livesites'] },
+  { from: 'canvas/templates', to: 'getting-started/start-a-site', apps: ['livesites'] },
+  { from: 'pages/exporting-pages', to: 'publishing/publish-your-site', apps: ['livesites'] },
+  { from: 'pages/*', to: 'site/pages-and-routes', apps: ['livesites'] },
+  { from: 'pages', to: 'site/pages-and-routes', apps: ['livesites'] },
 ];
 
 /** The redirect `path` (no slashes at either end) takes on `scope`'s address, or undefined. Exact paths win over

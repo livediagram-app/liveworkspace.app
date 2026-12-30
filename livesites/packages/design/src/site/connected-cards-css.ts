@@ -1,0 +1,91 @@
+// The rules a Cards section draws with (connected-cards.ts): Grid, List, Menu, Table, Board, Reminders and Agenda,
+// the theme's variables only, light and dark, Tablet and Phone as container queries on the page root.
+import { CONTAINER_NAME, ROOT_CLASS } from './render-css';
+import { BREAKPOINT_MAX_WIDTH } from './types';
+
+const R = `.${ROOT_CLASS}`;
+const TABLET = `@container ${CONTAINER_NAME} (max-width: ${BREAKPOINT_MAX_WIDTH.tablet}px)`;
+const PHONE = `@container ${CONTAINER_NAME} (max-width: ${BREAKPOINT_MAX_WIDTH.phone}px)`;
+
+export const CARDS_CSS: readonly string[] = [
+  `${R} .ls-cx-cards{width:100%;min-width:0}`,
+  `${R} .ls-cx-cards :is(ul){list-style:none;margin:0;padding:0}`,
+  `${R} .ls-cx-badge{display:inline-flex;align-items:center;max-width:100%;padding:3px 10px;border-radius:999px;background:color-mix(in srgb,var(--ls-accent) 12%,transparent);color:var(--ls-text);font-size:12px;font-weight:600;line-height:1.4;letter-spacing:.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}`,
+  `${R} .ls-cx-price{font-weight:600;color:var(--ls-text);font-variant-numeric:tabular-nums;white-space:nowrap}`,
+  `${R} .ls-cx-count{display:inline-grid;place-items:center;min-width:22px;height:22px;padding:0 7px;border-radius:999px;background:color-mix(in srgb,var(--ls-text) 8%,transparent);color:var(--ls-muted);font-size:12px;font-weight:600;font-variant-numeric:tabular-nums}`,
+  // Grid: cards three across, the picture on top.
+  `${R} .ls-cx-kgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:28px}`,
+  `${R} .ls-cx-kc{display:flex;flex-direction:column;min-width:0;overflow:hidden;background:var(--ls-background);border:1px solid var(--ls-border);border-radius:var(--ls-r)}`,
+  `${R} .ls-cx-kc-pic{margin:0;aspect-ratio:4/3;overflow:hidden;background:var(--ls-surface);border-bottom:1px solid var(--ls-border)}${R} .ls-cx-kc-pic img{display:block;width:100%;height:100%;object-fit:cover}`,
+  `${R} .ls-cx-kc-body{display:flex;flex-direction:column;gap:10px;padding:22px 22px 24px}`,
+  `${R} .ls-cx-kc-meta{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px}`,
+  `${R} .ls-cx-kc-date{font-size:13px;color:var(--ls-muted);font-variant-numeric:tabular-nums}`,
+  `${R} .ls-cx-kc h3{margin:0;font-size:min(var(--ls-t-h3-fs),1.35em)}`,
+  `${R} .ls-cx-kc-line{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin:0}`,
+  `${R} .ls-cx-kc-sub{color:var(--ls-muted);font-size:15px}${R} .ls-cx-kc-line .ls-cx-price{margin-inline-start:auto;font-size:1.1em}`,
+  `${R} .ls-cx-kc-text{margin:0;color:var(--ls-muted);display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}`,
+  `${R} .ls-cx-kgrid>.ls-cx-kc:only-child{grid-column:1/-1;max-width:420px}`,
+  // List: one card to a row.
+  `${R} .ls-cx-klist{display:flex;flex-direction:column;border-top:1px solid var(--ls-border)}`,
+  `${R} .ls-cx-kl{display:flex;align-items:center;gap:20px;padding:18px 0;border-bottom:1px solid var(--ls-border)}`,
+  `${R} .ls-cx-kl-pic{flex:0 0 72px;width:72px;height:72px;margin:0;overflow:hidden;border-radius:var(--ls-r-sm);background:var(--ls-surface)}${R} .ls-cx-kl-pic img{display:block;width:100%;height:100%;object-fit:cover}`,
+  `${R} .ls-cx-kl-main{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:4px}`,
+  `${R} .ls-cx-kl-t{margin:0;font-size:1.1em;font-weight:600;font-family:var(--ls-heading-font)}`,
+  `${R} .ls-cx-kl-sub{margin:0;font-size:14px;color:var(--ls-muted)}`,
+  `${R} .ls-cx-kl-text{margin:0;color:var(--ls-muted);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}`,
+  `${R} .ls-cx-kl-end{flex:0 0 auto;text-align:end}${R} .ls-cx-kl-date{font-size:14px;color:var(--ls-muted);font-variant-numeric:tabular-nums;white-space:nowrap}${R} .ls-cx-kl-end .ls-cx-price{font-size:1.1em}`,
+  // Menu: grouped by column, each dish's name, a dotted leader to its price, its words under it.
+  `${R} .ls-cx-menu{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:48px 64px;align-items:start}`,
+  `${R} .ls-cx-menu-one{grid-template-columns:minmax(0,760px);justify-content:center}`,
+  `${R} .ls-cx-mg{display:flex;flex-direction:column;gap:20px;min-width:0}`,
+  `${R} .ls-cx-mg-h{margin:0;padding-bottom:12px;border-bottom:1px solid var(--ls-text);font-family:var(--ls-heading-font);font-size:13px;font-weight:700;letter-spacing:.14em;text-transform:uppercase}`,
+  `${R} .ls-cx-mg-list{display:flex;flex-direction:column;gap:22px}`,
+  `${R} .ls-cx-mi{display:flex;flex-direction:column;gap:6px}`,
+  `${R} .ls-cx-mi-line{display:flex;align-items:baseline;gap:10px}`,
+  `${R} .ls-cx-mi-name{font-family:var(--ls-heading-font);font-size:1.15em;font-weight:600;min-width:0}`,
+  `${R} .ls-cx-mi-line .ls-cx-badge{align-self:center;flex:0 1 auto}`,
+  `${R} .ls-cx-mi-dots{flex:1 1 24px;min-width:24px;border-bottom:2px dotted color-mix(in srgb,var(--ls-text) 30%,transparent);transform:translateY(-5px)}`,
+  `${R} .ls-cx-mi-price{flex:0 0 auto;font-family:var(--ls-heading-font);font-size:1.15em;font-weight:600;font-variant-numeric:tabular-nums;text-align:end}`,
+  `${R} .ls-cx-mi-words{margin:0;max-width:52ch;color:var(--ls-muted);font-size:15px;line-height:1.55}`,
+  // Table: ruled rows, the numbers right-aligned; it scrolls sideways when narrow.
+  `${R} .ls-cx-twrap{overflow-x:auto;scrollbar-width:thin;scrollbar-color:var(--ls-border) transparent}`,
+  `${R} .ls-cx-table{width:100%;border-collapse:collapse;font-size:15px}`,
+  `${R} .ls-cx-table :is(th,td){padding:14px 16px;text-align:start;vertical-align:middle;border-bottom:1px solid var(--ls-border)}`,
+  `${R} .ls-cx-table :is(th,td):first-child{padding-inline-start:0}${R} .ls-cx-table :is(th,td):last-child{padding-inline-end:0}`,
+  `${R} .ls-cx-table thead th{font-size:12px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--ls-muted);border-bottom-color:var(--ls-text);white-space:nowrap}`,
+  `${R} .ls-cx-table tbody th{font-weight:600;color:var(--ls-text)}`,
+  `${R} .ls-cx-table .ls-num{text-align:end;font-variant-numeric:tabular-nums;white-space:nowrap}`,
+  `${R} .ls-cx-tdate{color:var(--ls-muted);white-space:nowrap;font-variant-numeric:tabular-nums}`,
+  // Board: the columns side by side, each card small on the surface.
+  `${R} .ls-cx-board{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(240px,1fr);gap:20px;overflow-x:auto;padding-bottom:8px;scrollbar-width:thin;scrollbar-color:var(--ls-border) transparent}`,
+  `${R} .ls-cx-bcol{display:flex;flex-direction:column;gap:12px;padding:14px;border-radius:var(--ls-r);background:var(--ls-surface);min-width:0}`,
+  `${R} .ls-cx-bcol-h{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:2px 4px}${R} .ls-cx-bcol-h h3{margin:0;font-size:14px;font-weight:700;letter-spacing:.02em}`,
+  `${R} .ls-cx-bcol-list{display:flex;flex-direction:column;gap:10px}`,
+  `${R} .ls-cx-bc{display:flex;flex-direction:column;gap:8px;padding:12px 14px;background:var(--ls-background);border:1px solid var(--ls-border);border-radius:var(--ls-r-sm);box-shadow:0 1px 2px rgb(0 0 0/.04)}`,
+  `${R} .ls-cx-bc-pic{margin:-12px -14px 2px;aspect-ratio:16/9;overflow:hidden;border-radius:var(--ls-r-sm) var(--ls-r-sm) 0 0}${R} .ls-cx-bc-pic img{display:block;width:100%;height:100%;object-fit:cover}`,
+  `${R} .ls-cx-bc-t{font-weight:600;line-height:1.35}`,
+  `${R} .ls-cx-bc-meta{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px}${R} .ls-cx-bc-date{font-size:12px;color:var(--ls-muted)}`,
+  // Reminders: liveplanner's rows; a folding section per column, a round tick each.
+  `${R} .ls-cx-rem{display:flex;flex-direction:column;gap:28px;max-width:760px}`,
+  `${R} .ls-cx-rg>summary{display:flex;align-items:center;gap:10px;padding:0 0 10px;cursor:pointer;list-style:none;border-bottom:1px solid var(--ls-border)}${R} .ls-cx-rg>summary::-webkit-details-marker{display:none}`,
+  `${R} .ls-cx-rg>summary::before{content:"";width:7px;height:7px;border:solid var(--ls-muted);border-width:0 2px 2px 0;transform:rotate(-45deg);transition:transform .15s}${R} .ls-cx-rg[open]>summary::before{transform:rotate(45deg) translate(-2px,-1px)}`,
+  `${R} .ls-cx-rg-h{font-weight:700;font-size:15px}`,
+  `${R} .ls-cx-rr{display:flex;align-items:center;gap:14px;min-height:48px;padding:10px 0;border-bottom:1px solid color-mix(in srgb,var(--ls-border) 70%,transparent)}`,
+  `${R} .ls-cx-tick{flex:0 0 20px;width:20px;height:20px;box-sizing:border-box;border:1.5px solid color-mix(in srgb,var(--ls-text) 35%,transparent);border-radius:999px;display:grid;place-items:center}`,
+  `${R} .ls-cx-tick.is-done{border-color:var(--ls-accent);background:var(--ls-accent)}`,
+  `${R} .ls-cx-tick.is-done::after{content:"";width:5px;height:9px;margin-top:-2px;border:solid var(--ls-accent-ink,#fff);border-width:0 2px 2px 0;transform:rotate(45deg)}`,
+  `${R} .ls-cx-rr-t{flex:1 1 auto;min-width:0;line-height:1.4}${R} .ls-cx-rr.is-done .ls-cx-rr-t{color:var(--ls-muted)}${R} .ls-cx-rr-t s{text-decoration-thickness:1px}`,
+  `${R} .ls-cx-rr-date{flex:0 0 auto;font-size:14px;color:var(--ls-muted);font-variant-numeric:tabular-nums;white-space:nowrap}`,
+  // Agenda: each day's date in its own column, its cards beside it.
+  `${R} .ls-cx-agenda{display:flex;flex-direction:column;border-top:1px solid var(--ls-border)}`,
+  `${R} .ls-cx-day{display:grid;grid-template-columns:160px minmax(0,1fr);gap:32px;padding:24px 0;border-bottom:1px solid var(--ls-border)}`,
+  `${R} .ls-cx-day-h{margin:0}${R} .ls-cx-day-h time{display:flex;flex-direction:column;gap:2px}`,
+  `${R} .ls-cx-day-n{font-family:var(--ls-heading-font);font-size:2.4em;font-weight:700;line-height:1;color:var(--ls-accent);font-variant-numeric:tabular-nums}`,
+  `${R} .ls-cx-day-m{font-size:14px;font-weight:600;color:var(--ls-muted)}`,
+  `${R} .ls-cx-day-list{display:flex;flex-direction:column;gap:18px}`,
+  `${R} .ls-cx-ai{display:flex;flex-direction:column;gap:6px}`,
+  `${R} .ls-cx-ai-head{display:flex;flex-wrap:wrap;align-items:center;gap:10px}${R} .ls-cx-ai-t{margin:0;font-size:1.15em;font-weight:600;font-family:var(--ls-heading-font)}`,
+  `${R} .ls-cx-ai-sub{margin:0;font-size:14px;color:var(--ls-muted)}${R} .ls-cx-ai-text{margin:0;color:var(--ls-muted);max-width:64ch}`,
+  `${TABLET}{${R} .ls-cx-kgrid{grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}${R} .ls-cx-menu{gap:40px 40px}${R} .ls-cx-day{grid-template-columns:120px minmax(0,1fr);gap:24px}}`,
+  `${PHONE}{${R} .ls-cx-kgrid{grid-template-columns:1fr}${R} .ls-cx-kgrid>.ls-cx-kc:only-child{max-width:none}${R} .ls-cx-menu{grid-template-columns:1fr;gap:36px}${R} .ls-cx-kl{gap:14px;align-items:flex-start}${R} .ls-cx-kl-pic{flex-basis:56px;width:56px;height:56px}${R} .ls-cx-board{grid-auto-columns:82%}${R} .ls-cx-day{grid-template-columns:1fr;gap:12px;padding:20px 0}${R} .ls-cx-day-h time{flex-direction:row;align-items:baseline;gap:8px}${R} .ls-cx-day-n{font-size:1.6em}${R} .ls-cx-table{font-size:14px}}`,
+];

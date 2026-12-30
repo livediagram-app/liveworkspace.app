@@ -120,7 +120,10 @@ back, so a new account lands in the same welcome ([onboarding.md](onboarding.md)
   the accounts Worker and never signs anyone in. This is the accounts Worker's own GitHub OAuth app, a sign-in method
   only.
 
-An app's "Create account" opens `/sign-up` by sending `prompt=create` to the authorize endpoint.
+An app's "Create Account" opens `/sign-up` by sending `prompt=create` to the authorize endpoint. Every heading,
+button and link on both pages is in Title Case, as every app's labels are: **Sign In** and **Create Your Account**
+over **Continue with Google**, **Continue with GitHub**, **Continue with Email** or **Create Account**, and **Sign In** or **Create an Account**
+under them.
 Once the account is made, the page tells the provider with `POST /oauth2/continue`
 (`created: true`), which then returns to the app.
 
@@ -243,7 +246,7 @@ What a deploy never writes, set once per environment and kept across deploys:
    registered without one is given it with `scripts/map-clients.ts`.
 
    A database that doesn't take the app yet (a local one built before the migration that added the app, such as
-   `0018_livehuddle.sql` or `0024_liveknowledge.sql`) refuses to record which app the client is. Registration then removes the client it just
+   `0018_livehuddle.sql`, `0024_liveknowledge.sql` or `0034_livesites.sql`) refuses to record which app the client is. Registration then removes the client it just
    made, so nothing is left half-registered, and answers `500 client_app_refused`, naming the app and saying to
    apply the migrations. Locally, each service's `dev` script applies its local migrations before it starts, so a
    database catches up on its own; registering again then works.
@@ -263,6 +266,7 @@ app has a fixed local OAuth client, kept in one fixture (`apps/accounts/scripts/
 | livedesign    | `local-livedesign`    | the same on 3400                                                              |
 | livehuddle    | `local-livehuddle`    | the same on 3500                                                              |
 | liveknowledge | `local-liveknowledge` | the same on 3600                                                              |
+| livesites     | `local-livesites`     | the same on 3700                                                              |
 
 Each secret is `local-<app>-client-secret`, the resource `http://localhost/api` (development's only one), and each
 client is recorded as its app ([accounts.md](accounts.md#which-app-a-client-is)). They are local values, as

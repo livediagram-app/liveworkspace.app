@@ -4,7 +4,14 @@
 // check is a route the service serves anyway, picked to be cheap (no database read where one can be avoided, or one
 // the edge caches).
 
-import { APP_SITES, LOCAL_PORTS, PLATFORM_SITE, possessive, type Site } from '@liveworkspace/sites';
+import {
+  APP_SITES,
+  listedAppSitesIn,
+  LOCAL_PORTS,
+  PLATFORM_SITE,
+  possessive,
+  type Site,
+} from '@liveworkspace/sites';
 
 // How a check is made and what counts as up.
 //  - `read`: the page can read the answer (this origin, or a CORS `*` route), so its status code must be one of
@@ -278,9 +285,17 @@ export function appGroup(site: Site, env: StatusEnvironment): ServiceGroup {
   return { id: g, site, title: site.name, blurb: `${site.pitch}.`, services };
 }
 
-/** Every group the page shows: liveworkspace first, then each app in the shared order. */
+/** Every group the service checks: liveworkspace first, then every app in the shared order, held ones included, so
+ *  an app unlisted until launch is watched there before it is listed. */
 export function statusGroups(env: StatusEnvironment): ServiceGroup[] {
   return [platformGroup(env), ...APP_SITES.map((site) => appGroup(site, env))];
+}
+
+/** The groups the page shows: statusGroups less an app held in `env` (liveworkspace/docs/specs/002-architecture/
+ *  integrating-an-app.md "Unlisted until launch"), which the page never names. */
+export function shownStatusGroups(env: StatusEnvironment): ServiceGroup[] {
+  const listed = new Set(listedAppSitesIn(env).map((site) => site.id));
+  return statusGroups(env).filter((g) => g.site.id === PLATFORM_SITE.id || listed.has(g.site.id));
 }
 
 /** Every service on the page, flattened, in page order. */

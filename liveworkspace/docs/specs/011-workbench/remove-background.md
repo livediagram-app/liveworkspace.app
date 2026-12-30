@@ -17,6 +17,7 @@ apps"), built once in `@liveworkspace/workbench`:
 | livedesign    | A design's image elements (logos, wireframes, posts)          | [images.md](../../../../livedesign/docs/specs/009-elements/images.md)    |
 | livehuddle    | A space's image elements                                      | [images.md](../../../../livehuddle/docs/specs/009-elements/images.md)    |
 | liveknowledge | A knowledgebase page's image elements                         | [images.md](../../../../liveknowledge/docs/specs/009-elements/images.md) |
+| livesites     | A site's image elements, and its site pictures (below)        | [images.md](../../../../livesites/docs/specs/009-elements/images.md)     |
 
 liveplanner is not in the list: its image elements carry only a caption card and no picture you pick, so there is
 nothing to cut out. Pictures in an article's writing (livedocuments' and liveknowledge's text blocks) and a page's
@@ -57,6 +58,18 @@ a picture, but never remove what is behind the subject).
 The cut-out is drawn with no white under it, on the canvas and in every export (each app's images spec, "The white
 under a picture"; `imageHasBacking` in `@liveworkspace/element-model`), so a logo or a person sits straight on a
 coloured slide, page or board.
+
+## Pictures that are not image elements
+
+livesites' site pictures are picture addresses in a site's nodes, not image elements: an image's, a logo's, a
+header's logo and a background picture or poster (Thomas, 2026-12-29: "I need the ability to remove background on
+any images in livesites if I choose, like logos, images I bring in etc"). They take the same run, through
+`cutOutPicture` in `useRemoveBackground`, which `removeBackgroundOf` itself runs for an image element: the editor
+hands it a key for the store, the picture's read, the cut-out's name and upload, a check that the picture shown is
+still the one cut out, and the swap. Such a run may be **inline**: its progress and its ending show where it was
+pressed (livesites' picture card), and the bar leaves it out. Everything else (the stages, Cancel, one at a time, the
+failures, the gallery, the model) is as above; the button there reads **Restore Background**, since a site's
+picture names its original by address, and livesites' images spec says where it keeps it ("A site's pictures").
 
 ## Restore Original
 

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { blogCardFor, blogCardParams, blogCards } from './card';
-import { BLOG_ARTICLES, articleBySlug } from './index';
+import { BLOG_APPS, BLOG_ARTICLES, articleBySlug } from './index';
 import { blogJsonLd, blogMetadata, blogPostingJsonLd } from './seo';
 
 // The blog's head and structured data (site.md "The Blog", Search): Google's BlogPosting fields (headline, image,
@@ -79,7 +79,7 @@ describe('the structured data', () => {
 
 describe('the share cards', () => {
   it('has one for the front page, each app, each topic and each guide', () => {
-    expect(blogCards()).toHaveLength(1 + 6 + 5 + BLOG_ARTICLES.length);
+    expect(blogCards()).toHaveLength(1 + BLOG_APPS.length + 5 + BLOG_ARTICLES.length);
     expect(blogCardParams()[0]).toEqual({ card: 'blog.png' });
   });
 

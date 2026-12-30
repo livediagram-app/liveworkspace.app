@@ -17,7 +17,9 @@ import { stageProgress, stageWords } from '../../lib/remove-background/progress'
 const FINDING_TICK_MS = 250;
 
 export function RemoveBackgroundBar() {
-  const run = useRemoveBackgroundRun();
+  const stored = useRemoveBackgroundRun();
+  // A run shown where it was pressed (livesites' picture card) is that place's, never the bar's.
+  const run = stored?.inline ? null : stored;
   const finding = run?.kind === 'running' && run.stage === 'finding' ? run.findingSince : undefined;
   const [now, setNow] = useState(() => Date.now());
   useEffect(() => {

@@ -18,7 +18,7 @@ import type {
 import type { Item } from '@liveworkspace/index-client';
 import {
   APP_ITEMS,
-  APP_NAMES,
+  LISTED_APP_NAMES,
   isAppName,
   siteOfApp,
   siteUrlHere,
@@ -91,7 +91,7 @@ export function shareHelpHrefFor(app: AppName): ShareHelpHref {
 
 /** The apps whose items have a Community tab here: each with a Community and an owner route to reach it through
  *  (`APP_ITEMS[app].share.communityPath`). The others' come with their Communities. */
-export const COMMUNITY_SHARE_APPS: readonly AppName[] = APP_NAMES.filter(
+export const COMMUNITY_SHARE_APPS: readonly AppName[] = LISTED_APP_NAMES.filter(
   (app) => APP_ITEMS[app].share.communityPath !== null && isCommunityApp(APP_ITEMS[app].site),
 );
 

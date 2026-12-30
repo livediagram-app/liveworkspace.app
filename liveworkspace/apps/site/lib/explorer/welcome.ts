@@ -4,7 +4,7 @@
 // item there.
 
 import type { WelcomeManifest, WelcomeStart } from '@liveworkspace/explorer';
-import { APP_NAMES, PLATFORM_SITE, siteOfApp, type AppName } from '@liveworkspace/sites';
+import { LISTED_APP_NAMES, PLATFORM_SITE, siteOfApp, type AppName } from '@liveworkspace/sites';
 import { appOrigin } from './page-app';
 
 /** A manifest as the templates package writes it: addresses relative to the app. */
@@ -27,6 +27,7 @@ const FILES: Partial<Record<AppName, () => Promise<{ default: unknown }>>> = {
   livedesign: () => import('@livedesign/templates/welcome.json'),
   livehuddle: () => import('@livehuddle/templates/welcome.json'),
   liveknowledge: () => import('@liveknowledge/templates/welcome.json'),
+  livesites: () => import('@livesites/templates/welcome.json'),
 };
 
 /** A file's addresses, made the app's own. */
@@ -112,7 +113,7 @@ let platform: Promise<WelcomeManifest | null> | null = null;
 /** liveworkspace.app's welcome in no app, every app's manifest loaded once per page (each its own chunk). */
 export function loadPlatformWelcome(home: AppName): Promise<WelcomeManifest | null> {
   platform ??= Promise.all(
-    APP_NAMES.map((app) =>
+    LISTED_APP_NAMES.map((app) =>
       loadWelcome(app).then((manifest) => (manifest ? { app, manifest } : null)),
     ),
   ).then((all) => {

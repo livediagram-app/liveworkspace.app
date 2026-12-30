@@ -9,8 +9,7 @@
 // PageContentsList); the editor hands in its footer and its rows' own marks.
 import { useEffect, useEffectEvent, useRef, type ReactNode } from 'react';
 import { useUiScale } from '../providers/ui-scale';
-import { toSurfacePx, uiScaleStyle } from '../../lib/ui-scale';
-import { MenuJoinBand } from './menu-join';
+import { DockedSidebar } from './DockedSidebar';
 import { ContentsOptions, type ContentsStackOption } from './ContentsOptions';
 import { useViewportStoreIfAny } from '../../hooks/canvas/useViewportStore';
 import { pageInView, type ContentsPageRect, type ContentsRowBase } from '../../lib/page-contents';
@@ -63,7 +62,6 @@ export function ContentsSidebar<R extends ContentsRowBase>({
   summary?: string | null | undefined;
 }) {
   const scale = useUiScale('panels');
-  const px = (v: number) => toSurfacePx(v, scale);
   // Its width steps up on wide windows and follows the person's drag (liveworkspace/docs/specs/011-workbench/sidebar-width.md).
   const sized = useContentsSidebarWidth();
   const self = useRef<HTMLElement>(null);
@@ -146,31 +144,32 @@ export function ContentsSidebar<R extends ContentsRowBase>({
   );
 
   return (
-    <aside
-      ref={self}
-      aria-label="Contents"
-      data-contents-sidebar=""
-      data-page-contents=""
-      data-tour-id="contents"
-      onPointerDown={(e) => e.stopPropagation()}
-      onContextMenu={(e) => {
-        e.preventDefault();
-        e.stopPropagation();
-      }}
+    <DockedSidebar
+      side="left"
+      label="Contents"
+      sidebarRef={self}
+      data={{ 'data-contents-sidebar': '', 'data-page-contents': '', 'data-tour-id': 'contents' }}
+      top={top}
+      width={sized.width}
+      scale={scale}
+      joined={joined}
       style={{
-        ...uiScaleStyle(scale),
-        left: 0,
-        top: joined ? 0 : px(top),
-        width: sized.width,
         // The film's pictures and names fill the width; a drag changes this and no row renders.
         // Its pictures and names fill the width once it settles: a drag moves the edge, not every picture, each frame.
         ['--contents-film-w' as string]: `${sized.settledWidth - CONTENTS_FILM_INSET}px`,
       }}
-      // Opaque, flush against its side and down to the canvas's foot, so no page shows round or
-      // through it.
-      className="pointer-events-auto absolute bottom-0 z-[var(--z-panel)] flex cursor-default flex-col overflow-hidden rounded-tr-2xl border-r border-t border-slate-200 bg-white shadow-[4px_0_16px_-8px_rgb(15_23_42/0.12)] motion-safe:transition-[opacity,translate] motion-safe:duration-200 motion-safe:ease-out motion-safe:starting:-translate-x-3 motion-safe:starting:opacity-0 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-100"
+      handle={
+        <SidebarResizeHandle
+          label="Resize Contents"
+          width={sized.width}
+          scale={scale}
+          onResize={sized.set}
+          onCommit={sized.commit}
+          onReset={sized.reset}
+          onCancel={sized.cancel}
+        />
+      }
     >
-      {joined ? <MenuJoinBand height={px(top)} /> : null}
       {summary ? (
         <p className="flex min-w-0 px-3 pt-2.5">
           <ContentsSummary summary={summary} />
@@ -183,15 +182,6 @@ export function ContentsSidebar<R extends ContentsRowBase>({
         className="flex-1 gap-0.5 px-1.5 pb-2 pt-2"
       />
       {footer(minimise)}
-      <SidebarResizeHandle
-        label="Resize Contents"
-        width={sized.width}
-        scale={scale}
-        onResize={sized.set}
-        onCommit={sized.commit}
-        onReset={sized.reset}
-        onCancel={sized.cancel}
-      />
-    </aside>
+    </DockedSidebar>
   );
 }

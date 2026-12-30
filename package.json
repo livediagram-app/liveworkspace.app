@@ -32,7 +32,8 @@
     "dev:design": "turbo run dev --filter=@livedesign/*",
     "dev:documents": "turbo run dev --filter=@livedocuments/*",
     "dev:huddle": "turbo run dev --filter=@livehuddle/*",
-    "dev:knowledge": "turbo run dev --filter=@liveknowledge/*"
+    "dev:knowledge": "turbo run dev --filter=@liveknowledge/*",
+    "dev:livesites": "turbo run dev --filter=@livesites/*"
   },
   "devDependencies": {
     "@liveworkspace/prettier-config": "workspace:*",

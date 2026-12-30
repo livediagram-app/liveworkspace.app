@@ -1,0 +1,18 @@
+// Where a new site is stored (docs/specs/006-site/save-locations.md): on the server or in this browser only.
+// Nobody is asked: `defaultSaveLocationFor` decides, and `/new` branches its create on the id. A third store (GitHub,
+// say) is one id in the union, a rule here for who gets it, and one create branch in /new.
+
+export type SaveLocationId = 'livesites' | 'browser';
+
+// Where a new site goes when nobody picked (docs/specs/006-site/save-locations.md "The default
+// depends on who is creating"): a guest starts Offline, so a visitor trying things out never
+// leaves an orphan on the server; a signed-in person starts on livesites.
+export function defaultSaveLocationFor(who: { signedIn: boolean }): SaveLocationId {
+  return who.signedIn ? 'livesites' : 'browser';
+}
+
+// Whether an id resolves to the browser-only IndexedDB store (Offline Mode,
+// docs/specs/006-site/offline-mode.md). The only place /new touches that notion.
+export function isOfflineLocation(id: SaveLocationId): boolean {
+  return id === 'browser';
+}

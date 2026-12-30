@@ -1,6 +1,6 @@
 import { lucideArrowRight, lucideLink, lucideUser } from '@liveworkspace/icons/lucide';
 import { lucideGlyph } from '@liveworkspace/ui';
-import { templatePreviewPath } from '../lib/template-pages';
+import { templatePreviewPath, type TemplatePicture } from '../lib/template-pages';
 
 // The small pictures of a template page's About section (TemplateAbout): the template peeking into What it is for,
 // the people of Who uses it, and one scene per How it works step (press Use this template, change anything, share the
@@ -13,14 +13,19 @@ const PersonIcon = lucideGlyph(lucideUser, 14);
 const LinkIcon = lucideGlyph(lucideLink, 12);
 
 /** The template's picture on its plate: the static preview.svg the hub's tiles load (no second inline copy of the
- *  drawing in the page), lazily, in a fixed 8:5 frame so it never shifts the layout. Re-lit in dark by the plate. */
+ *  drawing in the page), lazily, in a fixed 8:5 frame so it never shifts the layout. Re-lit in dark by the plate. A
+ *  `picture` (a photograph of the template) fills the frame from its top instead, as it is in either appearance. */
 export function TemplatePreviewPlate({
   kind,
+  picture,
   className = '',
 }: {
   kind: string;
+  picture?: TemplatePicture;
   className?: string;
 }) {
+  // A photograph fills its frame: the drawn art's padding is no part of it.
+  if (picture) return <TemplatePhoto picture={picture} />;
   return (
     <span
       className={`preview-art-tile flex aspect-[8/5] items-center justify-center overflow-hidden rounded-xl bg-slate-50 p-3 sm:p-4 ${className}`}
@@ -33,6 +38,36 @@ export function TemplatePreviewPlate({
         loading="lazy"
         decoding="async"
         className="h-full w-full object-contain"
+      />
+    </span>
+  );
+}
+
+/** A photograph of a template in a fixed 8:5 frame, from its top, loaded lazily. Decorative: the name beside it says
+ *  what it is. */
+export function TemplatePhoto({
+  picture,
+  sizes = '(min-width: 1024px) 24rem, 50vw',
+  className = '',
+}: {
+  picture: TemplatePicture;
+  sizes?: string;
+  className?: string;
+}) {
+  return (
+    <span
+      className={`block aspect-[8/5] overflow-hidden rounded-xl bg-white ring-1 ring-slate-900/10 dark:ring-white/10 ${className}`}
+    >
+      <img
+        src={picture.src}
+        srcSet={picture.srcSet}
+        sizes={picture.srcSet ? sizes : undefined}
+        alt=""
+        width={picture.width}
+        height={picture.height}
+        loading="lazy"
+        decoding="async"
+        className="h-full w-full object-cover object-top"
       />
     </span>
   );

@@ -1,8 +1,8 @@
 {
   "name": "liveworkspace",
   "displayName": "liveworkspace",
-  "description": "Make and change your liveworkspace diagrams, slide decks, articles, plans, designs and knowledgebases from Claude, through one connection, with skills that teach Claude each app's way of working.",
-  "version": "0.1.0",
+  "description": "Make and change your liveworkspace diagrams, slide decks, articles, plans, designs, websites and knowledgebases from Claude, through one connection, with skills that teach Claude each app's way of working.",
+  "version": "0.2.0",
   "author": {
     "name": "liveworkspace",
     "url": "https://www.liveworkspace.app"
@@ -19,6 +19,7 @@
     "forms",
     "design",
     "wireframes",
+    "websites",
     "knowledgebase",
     "wiki"
   ],

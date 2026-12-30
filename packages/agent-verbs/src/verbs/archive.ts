@@ -10,7 +10,7 @@ import type { ApiClient } from '@liveworkspace/api-client';
 import { defineVerb, VerbRefusal } from '../define';
 import type { FoundFile, SearchOptions } from '../find';
 import { createFolderRefs, folderChoices, type FolderLibraries } from '../folders';
-import { wordOf, wordsOf, type AgentProduct } from '../product';
+import { resourceOf, wordOf, wordsOf, type AgentProduct } from '../product';
 import { REF_MIN_PREFIX, shortestUniquePrefixes } from '../refs';
 
 // The most the Archived list is read for a name: one page at the index (LIST_LIMIT_MAX).
@@ -52,7 +52,8 @@ export function createArchiveVerbs({
   searchFiles,
   readLibraries,
 }: ArchiveVerbsBinding) {
-  const { cli, noun, collection } = product;
+  const { cli, collection } = product;
+  const noun = resourceOf(product);
   const word = wordOf(product);
   const resolveFolderRef = createFolderRefs(product);
   const refOf = (id: string) => id.slice(0, REF_LENGTH);

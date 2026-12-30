@@ -9,6 +9,8 @@ import {
   eventTabName,
   eventWho,
   itemNames,
+  itemRuleSentence,
+  itemRuleSummary,
   itemValueKnown,
   itemValueOptions,
   itemValueResolver,
@@ -19,6 +21,7 @@ import {
   refName,
   refsOf,
   scheduledWords,
+  sentenceText,
   weekdayName,
   type ItemEvent,
   type ItemPart,
@@ -139,6 +142,70 @@ describe('the registry', () => {
     }
     for (const def of TEST_KINDS.actions)
       expect(def.would(def.defaults(), { fill: (text) => text, names })).toMatch(/^Would /);
+  });
+});
+
+// liveworkspace/docs/specs/018-automations/automations.md "A step an app no longer offers".
+describe('a step the app no longer offers', () => {
+  const GONE = {
+    kind: 'add_tab',
+    name: 'Add a Tab from a Template',
+    reason: 'This item has one tab.',
+  };
+  const kinds = defineItemKinds({
+    itemWord: 'design',
+    collab: false,
+    tabTemplates: false,
+    unavailableSteps: [GONE],
+  });
+  const body = {
+    name: 'Old',
+    trigger: { kind: 'manual' },
+    conditions: [],
+    steps: [
+      { kind: 'take_snapshot', name: 'Kept' },
+      { kind: 'add_tab', template: 'x', name: 'Y' },
+    ],
+    chain: false,
+    timeZone: 'UTC',
+  };
+  const stamp = { by: { id: 'u', name: 'U', color: '#111' }, at: 1 };
+  const rule = { ...body, id: 'r1', enabled: true, made: stamp, edited: stamp };
+  const names = itemNames('design', { tabs: [], people: [] });
+
+  it('is looked up by its kind, never offered, and none is listed by default', () => {
+    expect(kinds.unavailable('add_tab')).toEqual(GONE);
+    expect(kinds.unavailableSteps).toEqual([GONE]);
+    expect(kinds.action('add_tab')).toBeUndefined();
+    expect(kinds.unavailable('take_snapshot')).toBeUndefined();
+    expect(TEST_KINDS.unavailable('add_tab')).toBeUndefined();
+    expect(TEST_KINDS.unavailableSteps).toBeUndefined();
+  });
+
+  it('throws when a kind is both offered and unavailable', () => {
+    expect(() =>
+      defineItemKinds({
+        itemWord: 'design',
+        collab: false,
+        tabTemplates: true,
+        unavailableSteps: [GONE],
+      }),
+    ).toThrow('automation kind both offered and unavailable: add_tab');
+  });
+
+  it('reads by its name in the sentence and the summary', () => {
+    expect(sentenceText(itemRuleSentence(rule, kinds, names))).toContain(
+      'Add a Tab from a Template',
+    );
+    expect(itemRuleSummary(rule, kinds, names).steps[1]!.words).toBe('Add a Tab from a Template');
+  });
+
+  it('is refused when saved, on the step, with its reason', () => {
+    expect(readItemRule(body, kinds)).toMatchObject({
+      error: 'automation_step_unsupported',
+      path: 'steps.1.kind',
+      message: GONE.reason,
+    });
   });
 });
 

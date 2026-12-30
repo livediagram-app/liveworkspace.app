@@ -2,7 +2,7 @@
 
 Make and change your liveworkspace work from Claude: diagrams in livediagram, slide decks, articles and
 infographics in livedocuments, boards, sheets, dashboards and forms in liveplanner, logos and wireframes in
-livedesign, and your team's knowledgebases in liveknowledge. Ask in your own words ("draw our checkout flow", "turn
+livedesign, websites in livesites, and your team's knowledgebases in liveknowledge. Ask in your own words ("draw our checkout flow", "turn
 this retro board into a write-up", "what does our handbook say about leave?") and Claude finds, reads, creates and
 edits the items in your account.
 
@@ -11,9 +11,9 @@ edits the items in your account.
 - **The liveworkspace connector.** The plugin connects Claude to one MCP server, `https://mcp.liveworkspace.app/mcp`,
   the same server as the liveworkspace connector in Claude's directory. It holds every app's tools behind one
   sign-in.
-- **Skills.** Six skills teach Claude how to use those tools well: one for the connection as a whole (refs, finding
+- **Skills.** Seven skills teach Claude how to use those tools well: one for the connection as a whole (refs, finding
   tools, picking the right app, work across apps, care with sharing and deleting) and one each for diagrams, docs,
-  plans, designs and knowledgebases. They add workflows and judgement, and send Claude to the server's own guidance
+  plans, designs, websites and knowledgebases. They add workflows and judgement, and send Claude to the server's own guidance
   for the details, so they stay right as the tools change.
 
 ## Signing in and what is sent

@@ -29,6 +29,20 @@ describe('CategoryChips', () => {
     );
   });
 
+  it('gives the count its own words in a chip\'s name when asked, never "All90"', () => {
+    render(
+      <CategoryChips
+        chips={chips}
+        value="all"
+        onChoose={() => {}}
+        ariaLabel="Categories"
+        countLabel={(n) => `${n} fonts`}
+      />,
+    );
+    expect(screen.getByRole('button', { name: 'All, 90 fonts' })).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Script, 21 fonts' })).toBeTruthy();
+  });
+
   it('scrolls sideways by default and wraps when asked', () => {
     const { rerender } = render(
       <CategoryChips chips={chips} value="all" onChoose={() => {}} ariaLabel="Categories" />,

@@ -132,9 +132,46 @@ and the top-right corner card: `[data-region=palette]`, `[data-toolbar-menu]`, `
 Sign In or the palette's end. On a window too short to leave the popover 440 px that way, it keeps the old 16 px from
 the window's top instead, so it never shrinks below its own header and a usable view.
 
+## The frame on its own
+
+The frame is a component of its own (`TabStylePopover`), so an editor whose style is not a tab's (livesites' Style,
+`livesites/docs/specs/004-interface-design/site-editor.md` "Style") wears the same popover without the dialog's
+profile. It takes the title, the line, the accessible name, the header's actions, the help link, the close, the back
+button of a screen inside it, and what it hangs from, and places itself as "Placement" says. Two kinds:
+
+- **Modal** (Tab Style's, the default): the transparent click-catcher, the modal guard that quiets the editor's keys
+  behind it, and Escape closing it (not while Show Me runs).
+- **Pass-through**: nothing catches, so a press on the work behind still reaches it, and the editor's keys stay live.
+  A press outside the popover closes it, inside counted by the component tree (a picker it opens elsewhere, such as
+  the colour picker, is inside), except on what the product names to keep it open (the bottom-right cluster, the
+  toasts). The product may own Escape itself (livesites' site keys step a part back to the home, then close).
+  **It goes see-through while the mouse is away** (Thomas, 2026-12-29: "if I hover outside it fade the opacity down so
+  I can mostly see through it to review the style change applied, restore when I hover back to it with animation not
+  jarring"): as a popover (not the phone sheet), a mouse leaving it with no button held fades it to 18% opacity after
+  a 150 ms hover grace (a timer, so a mouse brushing past its edge leaves it be), over 250 ms, the motion ceiling;
+  coming back over it, or focus moving into it, brings it back over 200 ms. It stays live and clickable throughout.
+  Under reduced motion the fade is near instant (75 ms).
+
+Either way the focus moves into it as it opens, Tab stays inside it, and closing hands focus back to what had it,
+unless the person has since pressed somewhere else.
+
+## The Style home's parts
+
+The pieces a Style home is built from, shared so the two homes look the same (`StyleCard.tsx`):
+
+- **The card** (`StyleCard`): one part of the look, two to a row in a grid with an 8 px gap: a 16:9 picture of the
+  part as it is now (44 px wide on a phone, 56 px from 640 px), its name in small capitals over its value, and a
+  chevron that nudges right on hover; a press opens the part. A card whose part cannot change now is shown, but
+  disabled. Its accessible name is "Name: value". livedocuments' Design, Background, Colours, Text and Finish are
+  cards; so are livesites' Type, Colours, Dark Mode for Visitors and Shape and Motion.
+- **The Quick Picks heading** (`StyleShuffleHeading`): the carousel's name at the left in small capitals, then,
+  pushed right, the product's own controls (livedocuments' Keep Theme) and **Shuffle**; the shared paged carousel's
+  arrows and dots follow it on the same row, or wrap to the next on a phone.
+
 ## Reuse
 
-- The dialog lives in `packages/workbench/src/components/dialogs/tab-style/`; the detail is its blueprint,
+- The dialog lives in `packages/workbench/src/components/dialogs/tab-style/`, its frame in `TabStylePopover.tsx` and
+  the home's parts in `StyleCard.tsx`; the detail is its blueprint,
   [Tab Style blueprint](blueprints/tab-style.md).
 - Each editor's `components/dialogs/CanvasThemeDialog.tsx` is the door: it hands the shared dialog that editor's
   profile (`components/dialogs/tab-style-profile.tsx`), so the code still loads only when the dialog opens.

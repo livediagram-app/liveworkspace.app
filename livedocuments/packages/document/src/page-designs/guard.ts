@@ -14,11 +14,11 @@ import {
 import { mixHex } from '@liveworkspace/model-core/color-wash';
 import type { Element } from '../index';
 import type { PageRect } from '../page';
-import { PAGE_DESIGN_BY_ID } from './catalogue';
+import { PAGE_DESIGN_BY_ID } from '@liveworkspace/page-designs/catalogue';
 import { backdropOf } from '../text-backdrop';
 import { plateUnder, textOnPage } from './backdrop';
-import type { DesignScrim, PaintedDesign } from './render';
-import { calmStops } from './render';
+import type { DesignScrim, PaintedDesign } from '@liveworkspace/page-designs/render';
+import { calmStops } from '@liveworkspace/page-designs/render';
 
 export { SCRIM_OPACITY, SCRIM_PAD } from './backdrop';
 

@@ -1,0 +1,67 @@
+// The room a page's title bar takes on screen (docs/specs/007-editor/pages-mode.md "Beside the
+// cog", "The label fits its page"): its fixed buttons, named or as icons, and whether they can be
+// named at all, so the page's label has what is left.
+import { pageBackgroundRoom } from './PageBackgroundButton';
+import { pageLayoutsRoom } from './PageLayoutsButton';
+import { pageLockRoom } from '@/components/canvas/PageLockButton';
+import { pageDeviceRoom } from './wireframe/PageDeviceButton';
+import { appearanceRows, pageAppearanceRoom } from './PageAppearanceButton';
+import {
+  TITLE_BAR_BUTTON,
+  titleBarChromeRoom,
+} from '@liveworkspace/workbench/components/canvas/PageTitleBar';
+
+// Screen px: the cog's width, a gap between the bar and the label, and the narrowest a label is
+// still worth showing.
+const COG_ROOM = TITLE_BAR_BUTTON;
+const LABEL_GAP = 8;
+export const LABEL_MIN = 40;
+
+type TitleBarButtons = {
+  // Someone may edit: the cog and the lock show.
+  edit: boolean;
+  locked: boolean;
+  // A wireframe page's Layout and Background.
+  page: boolean;
+  // A wireframe page's Device.
+  device?: boolean;
+  // Something on the page the Quick Style bar styles, where its rows are in Appearance (a phone, an upright tablet):
+  // Appearance shows for them, on any page.
+  selected?: boolean;
+};
+
+/** The fixed buttons' room, each named beside its icon or not, with the bar's card round them
+ *  (PageTitleBar: its edges, gaps and the divider between its two groups). */
+export function titleBarFixedRoom(b: TitleBarButtons, named: boolean, phone = false): number {
+  if (!b.edit) return 0;
+  // A phone's bar ("Beside the cog", "On a phone"): a wireframe page's looks under Appearance (named when `named`)
+  // and the cog; no lock.
+  if (phone) {
+    const appearance = appearanceRows(b).length > 0 || b.selected ? 1 : 0;
+    const buttons = COG_ROOM + appearance * pageAppearanceRoom(named);
+    return buttons + titleBarChromeRoom(appearance + 1, appearance ? 2 : 1) + LABEL_GAP;
+  }
+  // An upright tablet's Appearance, holding the selection's Quick Style rows alone.
+  const selected = b.selected ? 1 : 0;
+  const tools = (b.page ? 2 : 0) + (b.device ? 1 : 0) + selected;
+  const buttons =
+    COG_ROOM +
+    selected * pageAppearanceRoom(named) +
+    pageLockRoom(b.locked, named) +
+    (b.page ? pageLayoutsRoom(named) + pageBackgroundRoom(named) : 0) +
+    (b.device ? pageDeviceRoom(named) : 0);
+  return buttons + titleBarChromeRoom(tools + 2, tools ? 2 : 1) + LABEL_GAP;
+}
+
+/** Whether the buttons name themselves: on a desktop, while the page on screen (`room`, its width at
+ *  this zoom) holds them named and still leaves the label its least room. Zoomed out further, or on
+ *  a phone, they are icons. */
+export function titleBarNamed(room: number, b: TitleBarButtons, mobile: boolean): boolean {
+  return !mobile && room - titleBarFixedRoom(b, true) >= LABEL_MIN;
+}
+
+/** Whether a phone's Appearance names itself: while the page on screen (`room`) holds the bar with it named. A phone
+ *  shows no page label, so the bar may take the page's whole width. */
+export function appearanceNamed(room: number, b: TitleBarButtons): boolean {
+  return room >= titleBarFixedRoom(b, true, true) - LABEL_GAP;
+}

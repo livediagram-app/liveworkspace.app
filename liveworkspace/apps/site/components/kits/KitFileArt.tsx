@@ -1,201 +1,129 @@
-// A kit's picture (liveworkspace/docs/specs/010-site/site.md "Start a Project"): a small first look at each part, in
-// its app's colours, fanned out over a wash of those colours. Each look is what the app's file opens to: a board,
-// boxes and arrows, a page, a wireframe, a room. Decorative: the card reads its parts out in words.
-import type { CSSProperties, ReactNode } from 'react';
-import type { App, Kit } from '@liveworkspace/index-client';
-import { BRAND_APPS } from '@liveworkspace/brand';
+// A kit's picture (liveworkspace/docs/specs/010-site/site.md "Start a Project", "The kits' pictures"): a small scene
+// of what the project makes. Each part is drawn as what its template opens to (kit-art-pieces.tsx), on a card in its
+// own app's colours, laid out the kit's way (kit-art.ts), over a wash of the kit's own hue, with the kit's motif on a
+// medallion (kit-art-motifs.tsx): a rocket for a launch, a mortarboard for a course. One static SVG, no fetched
+// assets; decorative, as the card names the kit and reads its parts out in words.
+import '@liveworkspace/explorer/work-art.css';
+import './kit-art.css';
+import { useId, type CSSProperties } from 'react';
+import type { App, Kit, KitPart } from '@liveworkspace/index-client';
+import { BRAND_APPS, type BrandStep } from '@liveworkspace/brand';
+import { MotifGlyph } from './kit-art-motifs';
+import { lookOf } from './kit-art-pieces';
+import { CANVAS, KIT_ART, LAYOUTS, hueVars, type Slot } from './kit-art';
 
-// The app's colour (its 600 on light, its lockup accent on dark) and its wash (its 100 on light, the accent faint
-// over slate-900 on dark), as custom properties the drawing reads, so one SVG serves both schemes.
-function inks(app: App): CSSProperties {
-  const { ramp, lockup } = BRAND_APPS[app];
-  return {
-    '--kit-a': ramp[600],
-    '--kit-a-dark': lockup.dark.accent,
-    '--kit-t': ramp[100],
-    '--kit-t-dark': `color-mix(in srgb, ${lockup.dark.accent} 16%, #0f172a)`,
-  } as CSSProperties;
+// An app's ramp as the `--wk-*` steps work-art.css maps onto `brand`, so a piece draws in its own app's colours.
+const STEPS: readonly BrandStep[] = [50, 100, 200, 300, 400, 500, 600, 700];
+const ramps = new Map<App, CSSProperties>();
+function rampOf(app: App): CSSProperties {
+  let vars = ramps.get(app);
+  if (!vars) {
+    const { ramp } = BRAND_APPS[app];
+    vars = Object.fromEntries(STEPS.map((s) => [`--wk-${s}`, ramp[s]])) as CSSProperties;
+    ramps.set(app, vars);
+  }
+  return vars;
 }
 
-const INK =
-  '[--a:var(--kit-a)] [--t:var(--kit-t)] dark:[--a:var(--kit-a-dark)] dark:[--t:var(--kit-t-dark)]';
-const PAPER = 'fill-white dark:fill-slate-900';
-const RULE = 'fill-slate-300 dark:fill-slate-700';
-
-function Board() {
-  return [12, 60, 108].map((x, column) => (
-    <g key={x}>
-      <rect x={x} y={12} width={40} height={5} rx={2.5} fill="var(--a)" opacity={0.7} />
-      {[0, 1, 2].slice(0, 3 - (column % 2)).map((row) => (
-        <g key={row}>
-          <rect x={x} y={23 + row * 22} width={40} height={18} rx={4} className={PAPER} />
-          <rect
-            x={x + 5}
-            y={29 + row * 22}
-            width={18 + ((column + row) % 3) * 6}
-            height={3}
-            rx={1.5}
-            className={RULE}
-          />
-          <rect x={x + 5} y={35 + row * 22} width={10} height={2.5} rx={1.25} fill="var(--a)" />
-        </g>
-      ))}
-    </g>
-  ));
+/** The parts in drawing order, back to front: the kit's order, its lead piece moved to the front. */
+function inOrder(kit: Kit): readonly KitPart[] {
+  const lead = KIT_ART[kit.id].lead;
+  return [...kit.parts.filter((p) => p.slot !== lead), ...kit.parts.filter((p) => p.slot === lead)];
 }
 
-function Drawing() {
+/** One piece: its app's card, the template's picture on it, turned and set where its slot says. */
+function Piece({ part, at, shadow }: { part: KitPart; at: Slot; shadow: string }) {
+  const look = lookOf(part);
+  const w = at.s * Math.sqrt(look.ratio);
+  const h = at.s / Math.sqrt(look.ratio);
+  const edge = Math.max(3, at.s * 0.05);
+  const box = { x: -w / 2, y: -h / 2, w, h };
   return (
-    <>
-      <path
-        d="M60 30H100M80 42V60M38 42L66 64M122 42L94 64"
-        stroke="var(--a)"
-        strokeWidth={2}
-        fill="none"
+    <g
+      data-piece={look.id}
+      className="lw-work-art"
+      style={rampOf(part.app)}
+      transform={`translate(${at.x} ${at.y}) rotate(${at.r})`}
+      filter={`url(#${shadow})`}
+    >
+      <rect
+        x={box.x - edge}
+        y={box.y - edge}
+        width={w + edge * 2}
+        height={h + edge * 2}
+        rx={edge * 1.6}
+        className="fill-brand-100"
       />
-      {[16, 100].map((x) => (
-        <g key={x}>
-          <rect
-            x={x}
-            y={18}
-            width={44}
-            height={24}
-            rx={5}
-            className={PAPER}
-            stroke="var(--a)"
-            strokeWidth={1.5}
-          />
-          <rect x={x + 10} y={28} width={24} height={3} rx={1.5} className={RULE} />
-        </g>
-      ))}
-      <rect x={58} y={60} width={44} height={26} rx={13} fill="var(--a)" />
-    </>
-  );
-}
-
-function Page() {
-  return (
-    <>
-      <rect x={34} y={10} width={92} height={90} rx={5} className={PAPER} />
-      <rect x={44} y={22} width={54} height={7} rx={3.5} fill="var(--a)" />
-      {[38, 46, 54, 62, 70, 78].map((y, line) => (
+      {look.paper && (
         <rect
-          key={y}
-          x={44}
-          y={y}
-          width={line === 3 ? 40 : 72}
-          height={3}
-          rx={1.5}
-          className={RULE}
+          x={box.x}
+          y={box.y}
+          width={w}
+          height={h}
+          rx={Math.min(3, w * 0.04)}
+          className="fill-white"
         />
-      ))}
-    </>
-  );
-}
-
-function Wireframe() {
-  return (
-    <>
-      <rect x={14} y={12} width={132} height={80} rx={6} className={PAPER} />
-      <circle cx={22} cy={19} r={2} className={RULE} />
-      <circle cx={29} cy={19} r={2} className={RULE} />
-      <rect x={22} y={28} width={116} height={26} rx={4} fill="var(--a)" opacity={0.85} />
-      {[22, 62, 102].map((x) => (
-        <rect
-          key={x}
-          x={x}
-          y={60}
-          width={36}
-          height={24}
-          rx={3}
-          fill="none"
-          className="stroke-slate-300 dark:stroke-slate-700"
-          strokeDasharray="3 3"
-        />
-      ))}
-    </>
-  );
-}
-
-const SEATS: readonly (readonly [number, number])[] = [
-  [44, 30],
-  [80, 28],
-  [116, 30],
-  [44, 72],
-  [116, 72],
-  [80, 76],
-];
-
-function Room() {
-  return (
-    <>
-      <rect x={14} y={12} width={132} height={78} rx={8} className={PAPER} />
-      <rect x={52} y={38} width={56} height={26} rx={6} fill="var(--a)" opacity={0.22} />
-      {SEATS.map(([cx, cy], seat) =>
-        seat < 3 ? (
-          <circle key={seat} cx={cx} cy={cy} r={7} fill="var(--a)" />
-        ) : (
-          <circle key={seat} cx={cx} cy={cy} r={7} className={RULE} />
-        ),
       )}
-    </>
+      {look.draw(box)}
+    </g>
   );
 }
 
-const LOOKS: Record<App, () => ReactNode> = {
-  liveplanner: Board,
-  livediagram: Drawing,
-  livedocuments: Page,
-  livedesign: Wireframe,
-  livehuddle: Room,
-  liveknowledge: Page,
-};
-
-/** One part's first look, on its app's wash. */
-export function KitFileLook({ app, className = '' }: { app: App; className?: string }) {
-  const Look = LOOKS[app];
-  return (
-    <svg
-      aria-hidden
-      viewBox="0 0 160 100"
-      style={inks(app)}
-      className={`${INK} block h-auto w-full rounded-[10px] ring-1 ring-slate-900/5 dark:ring-white/10 ${className}`}
-    >
-      <rect width={160} height={100} rx={10} fill="var(--t)" />
-      <Look />
-    </svg>
-  );
-}
-
-/** The kit's picture: its parts' looks fanned out over a wash of their apps' colours. */
+/** The kit's picture: its pieces laid out its way over its hue, under its motif. */
 export function KitFileArt({ kit }: { kit: Kit }) {
-  const n = kit.parts.length;
-  const wash = (dark: boolean) =>
-    `linear-gradient(120deg, ${kit.parts
-      .map(({ app }) => {
-        const { ramp, lockup } = BRAND_APPS[app];
-        return dark ? `color-mix(in srgb, ${lockup.dark.accent} 16%, #0f172a)` : ramp[100];
-      })
-      .join(', ')})`;
+  const id = useId().replace(/:/g, '');
+  const art = KIT_ART[kit.id];
+  const layout = LAYOUTS[art.layout];
+  const parts = inOrder(kit);
+  const slots: readonly Slot[] =
+    parts.length >= 5 ? layout.five : [...layout.four.slice(0, parts.length - 1), layout.four[3]];
+  const { medal } = layout;
+  const wash = `${id}-wash`;
+  const glow = `${id}-glow`;
+  const shadow = `${id}-shadow`;
   return (
-    <span
-      aria-hidden
-      style={{ '--kit-wash': wash(false), '--kit-wash-dark': wash(true) } as CSSProperties}
-      className="relative block h-36 overflow-hidden bg-[image:var(--kit-wash)] dark:bg-[image:var(--kit-wash-dark)]"
-    >
-      {kit.parts.map((part, i) => (
-        <span
-          key={part.slot}
-          className="absolute w-[44%] origin-bottom drop-shadow-[0_10px_12px_rgba(2,6,23,0.25)] transition-transform duration-micro group-hover:-translate-y-0.5"
-          style={{
-            left: `${n > 1 ? 6 + i * (46 / (n - 1)) : 28}%`,
-            top: i % 2 ? 34 : 22,
-            transform: `rotate(${(i - (n - 1) / 2) * 7}deg)`,
-          }}
-        >
-          <KitFileLook app={part.app} />
-        </span>
-      ))}
+    <span aria-hidden className="relative block h-36 overflow-hidden">
+      <svg
+        viewBox={`0 0 ${CANVAS.w} ${CANVAS.h}`}
+        preserveAspectRatio="xMidYMid slice"
+        focusable="false"
+        data-kit-art={kit.id}
+        data-motif={art.motif}
+        style={hueVars(art.hue)}
+        className="kit-art lw-work-art absolute inset-0 block h-full w-full"
+      >
+        <defs>
+          <linearGradient id={wash} x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0" style={{ stopColor: 'var(--kw1)' }} />
+            <stop offset="1" style={{ stopColor: 'var(--kw2)' }} />
+          </linearGradient>
+          <radialGradient id={glow}>
+            <stop offset="0.35" style={{ stopColor: 'var(--kglow)' }} />
+            <stop offset="1" style={{ stopColor: 'var(--kglow)', stopOpacity: 0 }} />
+          </radialGradient>
+          <filter id={shadow} x="-30%" y="-30%" width="160%" height="170%">
+            <feDropShadow dx="0" dy="4" stdDeviation="4" style={{ floodColor: 'var(--kshadow)' }} />
+          </filter>
+        </defs>
+        <rect width={CANVAS.w} height={CANVAS.h} fill={`url(#${wash})`} />
+        <circle cx={medal.x} cy={medal.y} r={medal.r * 2.4} fill={`url(#${glow})`} />
+        <g className="transition-transform duration-micro motion-safe:group-hover:-translate-y-0.5">
+          {parts.map((part, i) => (
+            <Piece key={part.slot} part={part} at={slots[i]!} shadow={shadow} />
+          ))}
+        </g>
+        <g filter={`url(#${shadow})`}>
+          <circle
+            cx={medal.x}
+            cy={medal.y}
+            r={medal.r}
+            className="fill-white"
+            stroke="var(--kring)"
+            strokeWidth={Math.max(2, medal.r * 0.1)}
+          />
+          <MotifGlyph motif={art.motif} cx={medal.x} cy={medal.y} size={medal.r * 1.3} />
+        </g>
+      </svg>
     </span>
   );
 }

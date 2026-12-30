@@ -136,7 +136,7 @@ function jwtClaims(token: string | null): Record<string, unknown> {
   return JSON.parse(Buffer.from(payload, 'base64url').toString('utf8')) as Record<string, unknown>;
 }
 
-// 1. Not signed in: "Create account" in the app sends the browser to the registration page.
+// 1. Not signed in: "Create Account" in the app sends the browser to the registration page.
 const first = await startSignIn('create');
 const signInUrl = (await redirectOf(first.response))!;
 assert(signInUrl?.pathname === '/sign-up', 'authorize with prompt=create redirects to /sign-up');
@@ -145,7 +145,7 @@ assert(signInUrl.searchParams.has('sig'), 'the sign-up URL carries a signed OAut
 const page = await browser(signInUrl.toString());
 const pageHtml = await page.text();
 assert(
-  page.status === 200 && pageHtml.includes('Create account') && pageHtml.includes('given-name'),
+  page.status === 200 && pageHtml.includes('Create Account') && pageHtml.includes('given-name'),
   'registration page renders, asking for a first and a last name',
 );
 

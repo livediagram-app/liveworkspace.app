@@ -20,7 +20,10 @@ import {
   type PagePattern,
 } from '@liveworkspace/page-background';
 import { parsePageImageFill, type PageImageFill } from '@liveworkspace/page-background/page-image';
-import { parsePageDesignOverride, type PageDesignOverride } from './page-designs/tuning';
+import {
+  parsePageDesignOverride,
+  type PageDesignOverride,
+} from '@liveworkspace/page-designs/tuning';
 import {
   FLASHCARD_PAGE_SIZE_IDS,
   MAX_PAGES,

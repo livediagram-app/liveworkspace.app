@@ -58,7 +58,7 @@ under the pointer as a category is switched.
   buttons over its edges (owner, 2026-11-16: "go back to how it used to let the user scroll as normal").
 - **The strip's room.** Still too wide with the glyphs alone for the room beside the menu box (a 640 to 760px window
   with Pages mode's Contents docked left, whose joined menu box takes the strip's left), the bar shows its first
-  categories and folds the rest behind **More Categories** (a ⋯ button at the bar's end, drawn as a category's),
+  categories and folds the rest behind **More** (a ⋯ button at the bar's end, drawn as a category's),
   rather than running under the menu box (`useBarFold`). Measured as the names are: the whole bar is drawn bare
   once and where each button ends is kept, so how many show follows from the room alone. More lists the folded
   categories by name (Down Arrow opens it, as a category's flyout); choosing one opens that category's flyout under

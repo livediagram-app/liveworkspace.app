@@ -10,10 +10,19 @@ export const APPS = [
   'livedesign',
   'livehuddle',
   'liveknowledge',
+  'livesites',
 ] as const;
 export type App = (typeof APPS)[number];
 
-export const KINDS = ['canvas', 'plan', 'document', 'design', 'space', 'knowledgebase'] as const;
+export const KINDS = [
+  'canvas',
+  'plan',
+  'document',
+  'design',
+  'space',
+  'knowledgebase',
+  'site',
+] as const;
 export type Kind = (typeof KINDS)[number];
 
 export const APP_KINDS: Record<App, Kind> = {
@@ -23,6 +32,7 @@ export const APP_KINDS: Record<App, Kind> = {
   livedesign: 'design',
   livehuddle: 'space',
   liveknowledge: 'knowledgebase',
+  livesites: 'site',
 };
 
 export const isApp = (value: unknown): value is App =>
@@ -379,6 +389,7 @@ export const APP_LINK_LEVELS: Record<App, readonly Level[]> = {
   livedesign: EVERY_LINK_LEVEL,
   livehuddle: ['edit', 'participate'],
   liveknowledge: EVERY_LINK_LEVEL,
+  livesites: EVERY_LINK_LEVEL,
 };
 export const APP_DEFAULT_LINK_LEVEL: Record<App, Level> = {
   livediagram: DEFAULT_LINK_LEVEL,
@@ -387,6 +398,7 @@ export const APP_DEFAULT_LINK_LEVEL: Record<App, Level> = {
   livedesign: DEFAULT_LINK_LEVEL,
   livehuddle: 'participate',
   liveknowledge: DEFAULT_LINK_LEVEL,
+  livesites: DEFAULT_LINK_LEVEL,
 };
 // Whether a new link to one of `app`'s items may grant `level`.
 export const linkLevelOffered = (app: App, level: Level): boolean =>
@@ -424,6 +436,8 @@ export const INDEX_ERRORS = [
   'invalid_level',
   // A new link's level, or a link changed to one, that the item's app does not offer (APP_LINK_LEVELS).
   'level_not_offered',
+  // A kit's piece in an app held in this environment (kits.md "Limits").
+  'piece_unavailable',
   'invalid_tab',
   'invalid_expiry',
   'invalid_key',

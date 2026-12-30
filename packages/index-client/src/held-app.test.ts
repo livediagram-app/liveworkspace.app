@@ -37,11 +37,23 @@ describe('livehuddle in the index', () => {
 // liveknowledge (liveknowledge/docs/specs/016-platform/platform-registration.md).
 describe('liveknowledge in the index', () => {
   it('is the sixth app, making Knowledgebases, with every link level', () => {
-    expect(APPS.at(-1)).toBe('liveknowledge');
+    expect(APPS.at(-2)).toBe('liveknowledge');
     expect(isApp('liveknowledge')).toBe(true);
     expect(APP_KINDS.liveknowledge).toBe('knowledgebase');
-    expect(KINDS.at(-1)).toBe('knowledgebase');
+    expect(KINDS.at(-2)).toBe('knowledgebase');
     expect(APP_LINK_LEVELS.liveknowledge).toEqual(['edit', 'participate', 'view']);
     expect(APP_DEFAULT_LINK_LEVEL.liveknowledge).toBe('edit');
+  });
+});
+
+// livesites (livesites/docs/specs/016-platform/platform-registration.md).
+describe('livesites in the index', () => {
+  it('is the seventh app, making Sites, with every link level', () => {
+    expect(APPS.at(-1)).toBe('livesites');
+    expect(isApp('livesites')).toBe(true);
+    expect(APP_KINDS.livesites).toBe('site');
+    expect(KINDS.at(-1)).toBe('site');
+    expect(APP_LINK_LEVELS.livesites).toEqual(['edit', 'participate', 'view']);
+    expect(APP_DEFAULT_LINK_LEVEL.livesites).toBe('edit');
   });
 });

@@ -2,11 +2,13 @@
 // components so each line is pinned by a test.
 import {
   IndexError,
+  kitLinksAmong,
   kitPassLevel,
   linkLevelOffered,
   type App,
   type Kit,
   type KitId,
+  type KitPart,
   type KitRun,
   type Level,
 } from '@liveworkspace/index-client';
@@ -49,6 +51,18 @@ export function fallbackLines(kit: Kit, level: Level): string[] {
         }s.`,
     );
 }
+
+/** A piece's line for the parts it shows that are on ("Shows Launch Keynote as a slideshow"), or null. */
+export function showsLine(part: KitPart, kit: Kit, on: readonly KitPart[]): string | null {
+  const shown = kitLinksAmong(part, on).map((link) => {
+    const target = kit.parts.find((p) => p.slot === link.slot)!;
+    return `${target.name} ${link.as}`;
+  });
+  return shown.length ? `Shows ${namesList(shown)}` : null;
+}
+
+/** Why Create waits with every piece off. */
+export const NO_PIECES = 'Turn on at least one piece.';
 
 /** Create's words: the full one, and the phone's, which names how many files. */
 export const createLabels = (kit: Kit) => ({
@@ -158,4 +172,12 @@ export const KIT_TELEMETRY: Record<KitId, KitTelemetryType> = {
   'product-launch': 'ProductLaunch',
   'team-workshop': 'TeamWorkshop',
   'website-build': 'WebsiteBuild',
+  'business-launch': 'BusinessLaunch',
+  event: 'Event',
+  'freelance-portfolio': 'FreelancePortfolio',
+  'job-search': 'JobSearch',
+  course: 'Course',
+  'club-community': 'ClubOrCommunity',
+  'study-project': 'StudyProject',
+  hiring: 'Hiring',
 };

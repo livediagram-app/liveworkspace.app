@@ -6,7 +6,7 @@
 import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { useMemo, useState } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { readItemRule, type ItemRuleBody } from '@liveworkspace/automations/item';
+import { defineItemKinds, readItemRule, type ItemRuleBody } from '@liveworkspace/automations/item';
 import { AutomationsContext, type AutomationsTarget } from '../AutomationsContext';
 import { AutomationsDialog } from '../AutomationsDialog';
 import { AutomationRefusal } from '../automations-client';
@@ -189,6 +189,49 @@ describe('an item’s screen', () => {
     // Nothing names a snapshot or a connection: neither list is read.
     expect(fakes.snapshots).not.toHaveBeenCalled();
     expect(fakes.listWebhooks).not.toHaveBeenCalled();
+  });
+
+  // liveworkspace/docs/specs/018-automations/automations.md "A step an app no longer offers".
+  it('shows a saved step the app no longer offers as Not Available, with why, in the list, the card and the panel', async () => {
+    const reason = 'This item has one tab, so a rule can’t add one. Remove this step.';
+    const kinds = defineItemKinds({
+      itemWord: 'document',
+      collab: true,
+      tabTemplates: false,
+      unavailableSteps: [{ kind: 'add_tab', name: 'Add a Tab from a Template', reason }],
+    });
+    const old = itemRule({
+      steps: [
+        { kind: 'add_tab', template: 'retro', name: 'Retro' },
+        { kind: 'take_snapshot', name: 'Nightly' },
+      ],
+    });
+    render(
+      <Screen
+        client={itemClient([old])}
+        over={{ kinds, own: {}, tabTemplates: undefined, templates: { list: [], categories: [] } }}
+      />,
+    );
+    await screen.findByText('Nightly Snapshot');
+    expect(sentenceOf('r1')).toContain('thenAdd a Tab from a TemplateandTake Snapshot “Nightly”');
+    fireEvent.click(within(row('r1')).getByRole('button', { name: 'Nightly Snapshot' }));
+    await screen.findByRole('textbox', { name: 'Rule name' });
+    const step = cards()[1]!;
+    expect(step.querySelector('[data-unavailable]')!.textContent).toBe('Not Available');
+    expect(step.textContent).toContain('Add a Tab from a Template');
+    expect(step.textContent).toContain(reason);
+    // The step after it reads as ever.
+    expect(cards()[2]!.querySelector('[data-unavailable]')).toBeNull();
+    // Never a tile to add.
+    fireEvent.click(screen.getByRole('button', { name: /Add Action/ }));
+    expect(document.querySelector('[data-picker-tile="add_tab"]')).toBeNull();
+    fireEvent.keyDown(document.activeElement ?? document.body, { key: 'Escape' });
+    // Its panel names it and says why.
+    fireEvent.click(within(step).getByRole('button', { name: 'Then' }));
+    const panel = await waitFor(() => document.querySelector<HTMLElement>('[data-step-panel]')!);
+    expect(panel.textContent).toContain('Add a Tab from a Template');
+    expect(within(panel).getByText('Not Available')).toBeTruthy();
+    expect(panel.textContent).toContain(reason);
   });
 
   it('reads a value in a rule’s summary as its label in a token, in the list and the builder', async () => {

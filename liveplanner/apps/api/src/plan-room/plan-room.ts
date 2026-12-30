@@ -65,6 +65,7 @@ import {
   type IntakeDelivery,
   type IntakeOutcome,
 } from '../email-intake/intake-room';
+import { answerRoomSiteContact, type SiteContactDelivery } from '../site-contact/contact-room';
 import {
   readDirectoryEntry,
   writeDirectoryEntry,
@@ -679,6 +680,11 @@ export class PlanRoom extends DurableObject<Env> {
   // code's `~mail:` instance (never a plan's, no schema made or read), the code's directory entry.
   emailIntake(planId: string, delivery: IntakeDelivery): Promise<IntakeOutcome> {
     return answerRoomIntake(this, planId, delivery);
+  }
+
+  /** A livesites Contact form's card (../site-contact/contact-room.ts). */
+  siteContact(planId: string, delivery: SiteContactDelivery) {
+    return answerRoomSiteContact(this, planId, delivery);
   }
   intakeEntry(): Promise<IntakeEntry | null> {
     return readDirectoryEntry(this.state.storage);

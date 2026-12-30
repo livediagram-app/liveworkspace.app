@@ -2,7 +2,11 @@ import { describe, expect, it } from 'vitest';
 import { APP_LINK_LEVELS } from './constants';
 import {
   isKitId,
+  KIT_LINK_KINDS,
   kitById,
+  kitLinksAmong,
+  kitOffered,
+  kitPieces,
   kitPartsOf,
   kitPartTitle,
   kitPassLevel,
@@ -31,15 +35,59 @@ describe('the kit catalogue', () => {
       for (const part of kit.parts) {
         expect(part.template.length).toBeLessThanOrEqual(KIT_TEMPLATE_MAX);
         expect(part.name.length).toBeGreaterThan(0);
+        expect(part.summary.length, part.name).toBeGreaterThan(0);
+        expect(part.summary, part.name).not.toMatch(/—/);
       }
     }
+  });
+
+  // kits.md "Links between parts": only a Site links, to another part of its own kit, by a kind its app reads, and
+  // a kit's other parts never need the held app, so every kit stands without it.
+  it('links a Site only to parts of its own kit, and leaves every kit whole without livesites', () => {
+    for (const kit of KITS) {
+      for (const part of kit.parts) {
+        for (const link of part.links ?? []) {
+          expect(part.app).toBe('livesites');
+          const target = kit.parts.find((p) => p.slot === link.slot);
+          expect(target?.app, `${kit.id} ${link.slot}`).toBe(KIT_LINK_KINDS[link.kind]);
+        }
+      }
+      expect(kitOffered(kit, (app) => app !== 'livesites').parts.length).toBeGreaterThanOrEqual(3);
+    }
+    expect(KITS.filter((k) => k.parts.some((p) => p.app === 'livesites')).length).toBe(8);
+  });
+
+  it('narrows a kit to its pieces and drops a link to a piece left out', () => {
+    const launch = kitById('product-launch');
+    expect(kitPieces(launch).map((p) => p.slot)).toEqual(launch.parts.map((p) => p.slot));
+    const pieces = kitPieces(launch, ['site', 'plan']);
+    expect(pieces.map((p) => p.slot)).toEqual(['plan', 'site']);
+    const site = launch.parts.find((p) => p.slot === 'site')!;
+    expect(kitLinksAmong(site, pieces)).toEqual([]);
+    expect(kitLinksAmong(site, launch.parts)).toEqual([
+      { slot: 'keynote', kind: 'deck', as: 'as a slideshow' },
+    ]);
   });
 
   it('finds a kit and an app’s parts', () => {
     expect(isKitId('website-build')).toBe(true);
     expect(isKitId('nope')).toBe(false);
-    expect(kitById('website-build').parts).toHaveLength(3);
-    expect(kitPartsOf('livedesign').map((p) => p.template)).toEqual(['wireframe-website']);
+    expect(kitById('website-build').parts).toHaveLength(4);
+    expect(kitPartsOf('livedesign').map((p) => p.template)).toEqual([
+      'wireframe-website',
+      'logo-brand-board',
+      'logo-brand-board',
+    ]);
+    expect(kitPartsOf('livesites').map((p) => p.template)).toEqual([
+      'product-launch',
+      'saas',
+      'consultancy',
+      'event',
+      'designer',
+      'cv',
+      'tutor',
+      'club',
+    ]);
     expect(kitPartsOf('liveplanner').length).toBe(KITS.length);
   });
 
@@ -72,6 +120,18 @@ describe('readKitStartInput', () => {
     });
   });
 
+  it('reads the pieces chosen, in the kit’s order', () => {
+    expect(readKitStartInput({ ...good, pieces: ['site', 'board'] })).toEqual({
+      kit: 'website-build',
+      level: 'edit',
+      name: 'Apollo',
+      pieces: ['board', 'site'],
+    });
+    expect(
+      readKitStartInput({ ...good, pieces: ['board'], folderId: 'f1', made: { board: 'i1' } }),
+    ).toMatchObject({ pieces: ['board'], made: { board: 'i1' } });
+  });
+
   it('reads a retry with its folder and what was made', () => {
     expect(readKitStartInput({ ...good, folderId: 'f1', made: { board: 'i1' } })).toEqual({
       kit: 'website-build',
@@ -99,6 +159,12 @@ describe('readKitStartInput', () => {
       { ...good, folderId: 'f1', made: { nope: 'i1' } },
       { ...good, folderId: 'f1', made: { board: 7 } },
       { ...good, folderId: 'f1', made: [] },
+      { ...good, pieces: [] },
+      { ...good, pieces: 'board' },
+      { ...good, pieces: ['board', 'board'] },
+      { ...good, pieces: ['nope'] },
+      { ...good, pieces: [3] },
+      { ...good, pieces: ['board'], folderId: 'f1', made: { site: 'i1' } },
     ])
       expect(readKitStartInput(bad)).toBeNull();
   });
@@ -114,7 +180,7 @@ describe('readKitRemoveInput', () => {
 
   it('refuses anything malformed, or more items than a kit has', () => {
     const many = Object.fromEntries(
-      ['plan', 'space', 'board', 'brief', 'deck'].map((slot, i) => [slot, `i${i}`]),
+      ['plan', 'space', 'board', 'brief', 'deck', 'site'].map((slot, i) => [slot, `i${i}`]),
     );
     for (const bad of [
       null,

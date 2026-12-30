@@ -9,6 +9,7 @@ export const TELEMETRY_APPS = [
   'livedesign.app',
   'livehuddle.app',
   'liveknowledge.app',
+  'livesites.app',
 ] as const;
 
 // Apps registered before their launch (liveworkspace/docs/specs/002-architecture/integrating-an-app.md "Registered
@@ -72,6 +73,11 @@ export const TELEMETRY_APP_ORIGINS: Record<TelemetryApp, readonly string[]> = {
     'https://liveknowledge.app',
     'https://www.liveknowledge.app',
     'https://staging.liveknowledge.app',
+  ],
+  'livesites.app': [
+    'https://livesites.app',
+    'https://www.livesites.app',
+    'https://staging.livesites.app',
   ],
 };
 

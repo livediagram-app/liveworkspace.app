@@ -140,6 +140,7 @@ export function NoMatches({
   size = 'small',
   className,
   ink,
+  go,
 }: {
   things: string;
   query?: string;
@@ -154,6 +155,9 @@ export function NoMatches({
   size?: EmptyStateSize;
   className?: string;
   ink?: EmptyStateInk;
+  // Where the words do find something (livesites's other galleries: "Pricing is in Convert"), as the one way forward
+  // in place of the clear: the search box keeps its own clear.
+  go?: { label: string; onClick: () => void } | null;
 }) {
   const hasWords = !!query.trim();
   return (
@@ -166,7 +170,11 @@ export function NoMatches({
       title={noMatchTitle(things, query, filters)}
       description={hint === null ? undefined : (hint ?? noMatchHint(query, filters))}
       action={
-        onClear ? (
+        go ? (
+          <Button type="button" variant="primary" size="xs" onClick={go.onClick}>
+            {go.label}
+          </Button>
+        ) : onClear ? (
           <Button type="button" variant="secondary" size="xs" onClick={onClear}>
             {clearLabel(hasWords, filters, clearsBoth)}
           </Button>

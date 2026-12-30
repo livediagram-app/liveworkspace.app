@@ -3,7 +3,14 @@
 // and the dialog card. Mirrors the live Share dialog's parts.
 
 import type { ReactNode } from 'react';
-import { Label } from '@liveworkspace/help-site/art/primitives';
+import { artApp, Label } from '@liveworkspace/help-site/art/primitives';
+
+/** The item's word and the address a pass opens on, in the help being built: livesites's items are sites. */
+export function shareWords(): { noun: string; host: string } {
+  return artApp() === 'livesites'
+    ? { noun: 'Site', host: 'livesites.app' }
+    : { noun: 'Design', host: 'livedesign.app' };
+}
 
 type Role = 'edit' | 'participate' | 'view';
 
@@ -202,7 +209,7 @@ export function LinkField({
         />
       )}
       <Label x={x + 8} y={y + 12} size={10} tone="muted">
-        livedesign.app/design/shared?s=…
+        {shareWords().host}/design/shared?s=…
       </Label>
       {struck ? (
         <line
@@ -302,7 +309,7 @@ export function Lock({
   );
 }
 
-/** The Valid segmented control: Forever / 1 week / 1 month / 6 months, with the pick filled in
+/** The Valid segmented control: Forever / 1 Week / 1 Month / 6 Months, with the pick filled in
  *  the chosen role's colour. */
 export function LifetimeControl({
   x,
@@ -317,7 +324,7 @@ export function LifetimeControl({
   active: number;
   role?: Role;
 }) {
-  const opts = ['Forever', '1 week', '1 month', '6 months'];
+  const opts = ['Forever', '1 Week', '1 Month', '6 Months'];
   const segW = (w - 4) / opts.length;
   return (
     <g>
@@ -396,7 +403,7 @@ export function ShareCard({
         strokeWidth={0.75}
       />
       <Label x={x + 16} y={y + 20} size={13} weight={700} tone="strong">
-        Share This Design
+        Share This {shareWords().noun}
       </Label>
       {status ? (
         <g>

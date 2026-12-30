@@ -297,6 +297,13 @@ export function buildItemKinds(
       actionGroups,
       actionHint: 'Try another word, such as “snapshot”, “email” or “Slack”.',
       actions,
+      ...(registry.unavailableSteps
+        ? {
+            unavailable: Object.fromEntries(
+              registry.unavailableSteps.map((s) => [s.kind, { name: s.name, reason: s.reason }]),
+            ),
+          }
+        : {}),
     },
     triggerVignette: (kind) => {
       const scene = triggerScenes.get(kind);

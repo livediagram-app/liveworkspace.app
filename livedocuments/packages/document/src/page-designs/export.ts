@@ -6,12 +6,17 @@ import { resolveFontStack } from '@liveworkspace/model-core/fonts';
 import type { Tab } from '../index';
 import { layOutPages, pagesOf, type LaidOutPage } from '../page';
 import { anyBackdropOn, pinnedPlates } from './backdrop';
-import { n } from './draw-kit';
+import { n } from '@liveworkspace/page-designs/draw-kit';
 import { designGuard } from './guard';
 import { designPalette, type DesignTheme } from './palette';
-import { paintPageDesign, pageDesignSvg, scrimsSvg, type DesignScrim } from './render';
+import {
+  paintPageDesign,
+  pageDesignSvg,
+  scrimsSvg,
+  type DesignScrim,
+} from '@liveworkspace/page-designs/render';
 import { resolvePageDesigns } from './resolve';
-import { tabPageDesignOf } from './tuning';
+import { tabPageDesignOf } from '@liveworkspace/page-designs/tuning';
 
 type DesignTab = Pick<Tab, 'elements'> &
   Partial<Pick<Tab, 'theme' | 'font'>> & {

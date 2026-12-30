@@ -170,10 +170,19 @@ export async function auditOptical(page: Page): Promise<OpticalReport> {
           : inkRight;
       // A lone glyph read by its ink is judged where its layout puts it: the whole-pixel snap the browser gives
       // the SVG at this position is not the shape's (optical-snap.ts svgSnap).
-      const snapped = !h.controls && p.glyph ? svgSnap(p.glyph.left) * p.glyph.scale : 0;
+      const snapped =
+        !h.controls && p.glyph
+          ? svgSnap(p.glyph.left) * p.glyph.scale
+          : p.rootSvg
+            ? svgSnap(p.rootSvg.left) * p.rootSvg.scale
+            : 0;
       fail(p, `content, horizontal [${h.intent}]`, (left + right) / 2 - cx - snapped);
     }
-    if (p.iconsOnly && p.vertical) fail(p, 'ink, vertical', midX(ink.top, ink.bottom) - cy);
+    // An SVG disc is judged as if its SVG sat on a whole pixel too: the snap the browser gives the SVG moves the disc and
+    // its text together (optical-snap.ts svgSnap), so it is not the text's offset in the disc.
+    const rootSnap = p.rootSvg ? svgSnap(p.rootSvg.top) * p.rootSvg.scale : 0;
+    if (p.iconsOnly && p.vertical)
+      fail(p, 'ink, vertical', midX(ink.top, ink.bottom) - cy - rootSnap);
     if (p.capsOnly && p.vertical) {
       // A tailed capital (Q, J) is read as its tail-less twin (O, I): same cap shape and overshoot, no
       // tail below the baseline. The text is restored straight after the two shots.

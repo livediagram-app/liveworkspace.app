@@ -3,7 +3,7 @@
 liveworkspace.app is one static website. Every page is in it: the front door that says what
 liveworkspace is and sends people on to the app that fits their work, the public telemetry
 dashboard, and the sign-in, registration and consent pages every app sends people to. The apps
-(livediagram.app, liveplanner.app, livedocuments.app, livedesign.app, livehuddle.app, liveknowledge.app) each keep their own marketing site for the
+(livediagram.app, liveplanner.app, livedocuments.app, livedesign.app, livehuddle.app, liveknowledge.app, livesites.app) each keep their own marketing site for the
 detail.
 
 ```
@@ -197,8 +197,8 @@ moves between them, and the one account that joins them.
    code (`BrandMark`'s `loop` in `@liveworkspace/brand`). It turns only while the orbit is on the screen and the tab
    is shown, settling home when either ends; reduced motion holds it at rest. Its frames rewrite only the prism's own
    paths, inside a disc that is its own layer with layout and paint contained, so nothing else on the page lays out or
-   repaints for it. Every app's prisms
-   on one ring round it at the points of a hexagon, clockwise from the top in the order work moves through them,
+   repaints for it. Every listed app's prism
+   is evenly spaced on one ring round it, clockwise from the top in the order work moves through them,
    each joined to the centre by a dashed line in its accent with a slow current along it. Each app is a tile with
    its prism, its name under it ("live" in its colour), and what it makes ("Boards · sheets · forms") shown on hover
    or focus; each is a link to its site that lifts and rings in its accent on hover. Two people are at work on the
@@ -226,7 +226,7 @@ moves between them, and the one account that joins them.
 2. **The apps** (`#apps`): one section per app in `@liveworkspace/sites`, in that order, each with
    its own logo, a tagline, its summary, three things it does, **the app's tour**, and a button in its deep accent
    naming the work: **Start Diagramming**, **Start Planning**, **Start Writing**, **Start Designing**, **Start
-   Huddling**, **Start a Knowledgebase**. The tour shows every app
+   Huddling**, **Start a Knowledgebase**, **Start a Site**. The tour shows every app
    really working (Thomas: "I want the illustrations in the Our Apps bit on liveworkspace to show the videos
    instead of the illustrations"). It is the app's own tour ([tours](../006-media/tours.md) "On liveworkspace.app's
    apps", `components/landing/AppTour.tsx`): a muted preview of the cut that plays inline while its section is on
@@ -238,6 +238,12 @@ moves between them, and the one account that joins them.
    To assistive tech and AI tools the preview is a figure whose caption is a line on what the tour shows (the
    `label` in `Apps.tsx`). From `lg` the tour takes the wider column, alternating sides from app to app; below `lg`
    it sits between the summary and the three things it does, its box reserved so nothing shifts.
+   An app with no tour yet (livesites, until its own is cut) shows its scene in the same place, a figure drawn as the
+   front door's browser windows are (`components/landing/SiteScene.tsx`, through `SCENES` in `Apps.tsx`): its editor
+   with one site's home page at Desktop 1280 and Phone 390 (Harbour & Hearth, the bakery the livesites marketing site
+   builds too, down to its order band), a heading selected and a collaborator's cursor, every word
+   drawn rather than written and the window named once for assistive tech. It has no video, transcript or
+   `VideoObject`, and `apps-tours.test.tsx` holds livesites to being the one app waiting for its tour.
    Every logo is the app's own UI package `Brand`, with its hover
    shimmer, "live" in the app's deep shade on light and its own 400 on dark, which reads at AA on a dark card where its 500
    accent does not (`components/landing/AppLogo.tsx`). The three things are each app's headline features as it stands (livediagram's workshops, liveplanner's
@@ -400,7 +406,11 @@ merchant of record), Where Your Data Is Kept (no region is pinned, so transfers 
 Your Data (the lawful bases) and Your Rights (how each is exercised, and the ICO). The terms gained Paid Plans, saying
 only what the code and [subscription.md](../019-subscription/subscription.md) do (monthly, tax included, Stripe the
 seller, cancel at the period's end, 7 days of grace, per member with 3 at least, no trial, nothing deleted on a
-downgrade but history older than the tier keeps). Where the code breaks a promise the page makes, the page keeps the
+downgrade but history older than the tier keeps). livesites's published sites (2026-12-20, from livesites/docs/specs/040-publishing: abuse.md and hosting.md) are in both:
+the terms say a published site is its owner's public content, that publishing at a lasting address needs an account,
+what a free address may not ask for, the Report page, holds and takedown; the privacy policy says a published site sets
+no cookies, runs no analytics and loads no third-party fonts, that its forms are liveplanner forms, and what a report
+keeps (90 days, a network hash, never the address). That wording is the owner's to review before launch. Where the code breaks a promise the page makes, the page keeps the
 promise and the break is a bug card, never a softer sentence. The operator's legal name, address and ICO
 registration, the refund and cancellation terms, and the vendor settings the policy relies on (AI Gateway logging,
 the Gemini key's paid tier, the providers' transfer terms) are the owner's to confirm, never guessed here. Pro stays
@@ -419,9 +429,12 @@ sentence is that calls are never recorded, and livehuddle's "Relayed, never reco
 The terms have a Calls section saying the same in a sentence, and that calls may be limited to audio or paused (the
 [calls kill switch](../../../../livehuddle/docs/specs/016-platform/calls-kill-switch.md)). Every app is MIT-licensed, and the terms say so app by app. Wherever
 either page names all the apps (each page's description, the terms' opening and The software), it names every listed
-app, six today (livediagram, liveplanner, livedocuments, livedesign, livehuddle and liveknowledge), and so do the site's own
+app (livediagram, liveplanner, livedocuments, livedesign, livehuddle, liveknowledge and livesites), and so do the site's own
 description (`app/layout.tsx`, which the Open Graph and X cards reuse; it says the apps are shared with your team and your AI agents, in its first sentence so a search result's cut never drops that) and its install manifest; `app/app-lists.test.ts` fails when a listed app is missing from
-any of them. Each listed app has its own part under App by app, if only to say it does nothing beyond the rest. A
+any of them. Each listed app has its own part under App by app, if only to say it does nothing beyond the rest. livesites's
+part, in both pages, says that a site its owner publishes (at `<name>.livesites.app`) is public web content its owner
+is responsible for, that anyone can report one, and that one may be taken down
+([livesites's platform registration](../../../../livesites/docs/specs/016-platform/platform-registration.md)). A
 sentence about a feature only some apps have (Image search: every app, but in liveplanner only its Forms builder) names just those. Both share
 `components/LegalPage.tsx`, and their date and contact form are in `lib/legal.ts`. Change them when what an app stores or who it uses changes.
 The privacy policy's Security section and the terms' Acceptable use send a vulnerability to the private advisory
@@ -959,29 +972,86 @@ its apps, in a new folder, every one connected to every other both ways. The pag
 Explorer does.
 
 - **The header and frame** are the site's (the header, the footer), the page's words under the header: "Start a
-  Project", then "Pick a kit. Every file it needs is made in its own app, in a new folder, each one connected to the
-  others."
-- **The kits** are poster cards, one per kit of the catalogue, in its order. Each card opens with a picture of its
-  files (`KitFileArt`): a small first look at each part (a board for liveplanner, boxes and arrows for livediagram, a
-  page for livedocuments, a wireframe for livedesign, a room for livehuddle) in its app's colours, fanned out over a
-  wash of those colours. Under it: the kit's title with a tick, its line, and a foot of the parts' app logos (their
-  Living Prisms) and how many files ("4 files"); the parts' names are read out with the card. The cards are one
-  radio group ("Kit"): pressing a card chooses it, its border and a tick in the deep shade of liveworkspace's accent;
-  arrow keys move between them. The first kit is chosen as the page opens. Four across from `lg`, two by two from
-  `sm`, and on a phone a row that swipes, each card snapping to the centre, with dots under it marking the chosen
-  kit.
-- **The setup** is one bar docked under the cards, in place (no dialog). From `lg` it is one row: what the chosen kit
-  makes (its parts' logos, its title, "4 files, 12 connections"), then the name, the role and Create, the fields'
-  labels read out rather than shown; narrower, the fields stack with their labels. **Project Name** (the chosen kit's title as its placeholder,
-  used when left empty, at most `KIT_NAME_MAX`), **Role** as the three-way switch Connect File draws (Editor,
-  Participant, Viewer; Editor chosen), with its words under it, the only line under a control on this page because
-  it is the one choice that shares: "Anyone who can open one of these files can edit the others." (take part in,
-  view). When the chosen role is one a part's app does not offer, a second line says what that part gets instead
-  ("livehuddle has no Viewer role, so Team Space opens to Participants."). Then **Create Project**, naming how many
-  files ("Create 4 Files" on a phone).
-- **Signed out (or a guest).** The kits and the setup show as they are, and Create Project is **Sign In to Create**,
+  Project", then "Create a whole project in one go, choose a kit and liveworkspace will create a file in each relevant
+  app, all connected together." (Thomas's words, 2026-12-29).
+- **A wizard of two steps** (Thomas, 2026-12-29: "when I click one it doesnt smooth scroll to the next step so I just
+  get stuck, make this a wizard where I choose a kit then I can configure it"): **Choose a Kit**, the gallery alone,
+  then **Set It Up**, which takes the gallery's place rather than sitting under it. A bar over both steps holds
+  **Back to Kits** (on Set It Up) and a two-step indicator ("1 Choose a Kit", "2 Set It Up", the current one filled,
+  `aria-current="step"`). The step is in the address: `/kits` is Choose a Kit and `/kits?kit=<id>` Set It Up for that
+  kit (pushed, so the browser's Back returns to the gallery, and a link to it opens straight on Set It Up; an id that
+  is no kit offered here opens the gallery). Moving between them slides the new step in from its side and fades the
+  old one (`motion-safe`; reduced motion swaps at once), and focus moves to the new step's heading (`tabindex="-1"`),
+  so the page never just changes under someone. On a phone each step fills the screen, its own top at the top.
+- **Choose a Kit.** Over the cards, a search field across the gallery's width (`@liveworkspace/ui` `SearchInput`,
+  `lg`, its glyph and its clear button), "Search Kits", and under it the categories as a row of chips (All, Teams,
+  Business, Events & Groups, Learning & Careers, each with its count, the chosen one washed in the brand colour; a
+  row that scrolls sideways on a phone). Thomas, 2026-12-29: "Also add a search for the project kits above them, make
+  it look great".
+  - **What it matches**: every word typed, in any order, against a kit's title, its line, its category, its parts'
+    names and their apps ("site" or "livesites" finds the kits with a Site; an app held here is never matched, as it
+    is never shown). The category chips narrow the search; the counts follow it.
+  - **As it types** the cards filter at once, those that stay sliding to their new places and those that go fading
+    (`motion-safe`), and the words that matched are marked in each card's title and line (`<mark>`, the brand wash).
+  - **None match**: "No kits match “<words>”." with **Clear Search** and **Start Blank** (the Explorer's Home, to
+    make one file).
+  - **Keys**: `/` or Cmd+K (Ctrl+K) anywhere on the page puts focus in the field; Down from it moves to the first
+    card; Enter in it opens the first card's Set It Up; Escape in it clears it.
+  - The words are in the address (`?q=`, replaced as they change, not pushed), so a search survives a reload and a
+    shared link.
+- **The kits** are poster cards, one per kit of the catalogue that the search and category leave, in its order. Each
+  card opens with a picture of its files (`KitFileArt`, drawn from the parts the environment offers), then the kit's
+  title, its line, and a foot of the parts' app logos (their Living Prisms) and how many files ("4 files"); the parts'
+  names are read out with the card. Each card is a button that opens its Set It Up. Three across from `lg`, two from
+  `sm`, one on a phone.
+- **The kits' pictures** (Thomas, 2026-12-29: "improve the project kit illustrations, they aren't distinct enough
+  from each other or related to the project they create"). Each is a small scene of what that kit makes, one static
+  SVG drawn in the page (`KitFileArt.tsx`, its data in `kit-art.ts`), decorative (`aria-hidden`, the card names the
+  kit), fetching nothing:
+  - **The pieces**: every part drawn as what its template opens to, from the shared work-art miniatures
+    (`@liveworkspace/ui/work-art`) and a few of the site's own in their style (a résumé, a SWOT, a roadmap, a business
+    model canvas, a knowledgebase page; `kit-art-pieces.tsx`): Job Search shows its applications board, its résumé,
+    its SWOT and its CV site. Each sits on a card in its own app's colours.
+  - **The motif**: one thing that says what the project is, on a medallion over the pieces (`kit-art-motifs.tsx`):
+    code brackets (Software Project), a rocket (Product Launch), a lit bulb (Team Workshop), a globe and cursor
+    (Website Build), a shopfront (Business Launch), a calendar's day (Event), a pen drawing its curve (Freelance
+    Portfolio), a briefcase (Job Search), a mortarboard (Course), a trophy (Club or Community), an open book (Study
+    Project) and a person joining (Hiring).
+  - **The hue and the layout**: each kit washes its picture in a hue of its own, which also draws its motif, and lays
+    its pieces out one of six ways (fanned, cascading, pinned up, one in the spotlight, gathered beside a large
+    medallion, in a row), its lead piece in front. No two kits share a hue or a motif, and no two kits beside or above
+    each other in the gallery share a layout, so no two cards look alike at a phone's size.
+  - **Every frame**: the picture is 144 pixels tall, cut evenly at its sides where the frame is narrower (two across,
+    Set It Up's), so the medallion always sits whole in the middle. In dark the wash is the hue faint over slate, the
+    paper dark and the inks a step lighter (`kit-art.css`, and the miniatures' own dark turn).
+  - **Held to it by tests** (`kit-art.test.tsx`): a kit with no picture, a part whose template has no piece, two kits
+    with the same hue, motif or picture, neighbours with the same layout, or a medallion outside the middle, fails.
+- **Set It Up.** The picked kit leads, with its picture, title and line. Then **Project Name** (the kit's title as its
+  placeholder, used when left empty, at most `KIT_NAME_MAX`) and **Role** as the three-way switch Connect File draws
+  (Editor, Participant, Viewer; Editor chosen), as tall as Project Name beside it, with its words under it (under the
+  switch, not the name, where the two stand side by side), the only line under a control on this page
+  because it is the one choice that shares: "Anyone who can open one of these files can edit the others." (take part
+  in, view). When the chosen role is one a chosen piece's app does not offer, a second line says what that piece gets
+  instead ("livehuddle has no Viewer role, so Team Space opens to Participants."). Then the pieces, then **Create
+  Project**, the step's primary action, with what it makes beside it ("4 files, 12 connections"; "Create 4 Files" on a
+  phone).
+- **The pieces** (Thomas, 2026-12-29: "I also want to be able to choose which pieces of the kit I want, like each one
+  should be listed with an IOS style checkbox so I can choose not to use a specific app"). The kit's parts grouped by
+  app, in the kit's order: each app a row with its logo, its name and its pieces' names, and the house switch
+  (`@liveworkspace/ui` `SwitchRow`, the whole row one switch named by its words) for all of its pieces; an app with
+  more than one piece lists each under it with a switch of its own. Each piece shows its name, its kind and a line
+  saying what it is for. All on to start. Two across from `sm`, an odd last group spanning both, in one group read as
+  "Pieces". A piece turned off fades back (its words and logo muted; reduced motion, at once) and is left out of
+  Create, the files line and the connections. A part that shows another (a Site) names the pieces it shows that are
+  on ("Shows Launch Keynote as a slideshow"), and turning one of those off drops that line, the Site keeping its
+  template's own section, so nothing is ever made pointing at a file that is not there. With every piece off, Create
+  is disabled with the reason beside it, "Turn on at least one piece.". The choice is kept only while the page is
+  open, for this run (Retry makes the same pieces); another kit, or Start Another, starts all on. A part in an app
+  held in this environment is not a piece at all ([kits.md](../004-index/kits.md) "Held apps"). The rows rise in, one
+  after another, as the step opens (`motion-safe`), and every colour has its dark twin.
+- **Signed out (or a guest).** Both steps show as they are, and Create Project is **Sign In to Create**,
   which signs in and comes back here (`signInHref`). Until the session is known, the button waits, disabled.
-- **The run.** Create turns the docked bar into the run's card, in place: one tile per part (a column on a phone, two
+- **The run.** Create turns Set It Up into the run's card, in place: one tile per part (a column on a phone, two
   across from `sm` at every width, never four in a row; an odd last tile spans the row, so a kit of 1, 3 or 5 parts
   leaves no lone half tile beside a gap), its logo, its name and its kind and app ("Plan in liveplanner"), and its
   state (a spinner while making; a tick once made, fading in with **Open**; a cross when it could not be made, saying
@@ -992,7 +1062,7 @@ Explorer does.
   being made, so nothing moves as parts arrive. Then a row for the connections ("Connecting 4 files…", then "12 connections, Editor"). The page cannot see each step
   of the index's one request, so every row spins until the answer comes. `aria-live="polite"` reads the outcome.
 - **Done.** "Your project is ready." with **Open Folder** (the Explorer at the folder, `/explorer/folder?id=<id>`) and
-  each part's Open (its app's item address), and **Start Another**, which brings the setup back.
+  each part's Open (its app's item address), and **Start Another**, which brings back Choose a Kit (`/kits`).
 - **Partly done.** A rose status disc leads "Some of your project couldn't be made." on the card, which stays white
   (no red wash), and a line under it counts what was made and what Retry does: "3 of 4 files made in "Checkout
   Revamp". Retry makes only what's missing." (a long name wraps at whole words in the line; the title never
@@ -1095,11 +1165,13 @@ and date, with **RSS Feed** at the heading's end. Last, the front door's closing
 "Every app, on one free account." and **Create Your Free Account** (back to the page after), **Open Explorer** for
 someone signed in, in the same box.
 
-**Filters.** An app's page is the front page with its chip on and only its guides. One with no guides yet keeps its
-hero and chips and says so in a card: the app's mark, "No <app> Guides Yet", "The first ones are on their way. Until
-then, start from a template or see what others have made.", **Browse Templates** (the app's `/templates`) and **See the
-Community**; it is `noindex` and left out of the sitemap until it has a guide. A topic's page names the topic in the
-hero (the eyebrow **Blog**, a link back), its line under it, and no chip on.
+**Filters.** An app's page is the front page with its chip on and only its guides. The apps are the listed ones: an app
+unlisted until launch ([Unlisted until launch](../002-architecture/integrating-an-app.md#unlisted-until-launch)) has no
+chip, filter page, share card or sitemap row in staging and production (`blogAppsIn`), only in a local stack. One with
+no guides yet keeps its hero and chips and says so in a card: the app's mark, "No <app> Guides Yet", "The first ones are
+on their way. Until then, start from a template or see what others have made.", **Browse Templates** (the app's
+`/templates`) and **See the Community**; it is `noindex` and left out of the sitemap until it has a guide. A topic's
+page names the topic in the hero (the eyebrow **Blog**, a link back), its line under it, and no chip on.
 
 **The breadcrumb** (Work Tracker 2044, Thomas: "needs to work like it does in help center and look the same"): every
 blog page opens, under the header, on the help centre's own breadcrumb bar (`BreadcrumbBar`, `@liveworkspace/ui`, the
@@ -1638,7 +1710,7 @@ and liveworkspace.app's own Settings, once the account is closed and the session
 `/goodbye` (`GOODBYE_PATH` and `goodbyeUrlFor(host)` in `@liveworkspace/sites`: staging's site from a staging app, the
 local site on a dev server). It says goodbye warmly and briefly, and never guilt-trips:
 
-- **"Sorry to see you go"**, over the six app marks: the account is deleted, with everything the person owned in every
+- **"Sorry to see you go"**, over every listed app's mark: the account is deleted, with everything the person owned in every
   app, and thanks for the time they spent with us.
 - **Come back anytime**: a new account takes a minute, and every app works without one. **Sign Up** goes to
   `/sign-up`.

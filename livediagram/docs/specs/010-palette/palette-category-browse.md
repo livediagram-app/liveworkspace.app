@@ -71,6 +71,18 @@ the search, scrolled sideways with the open one scrolled into view, and the entr
 chip keeps its glyph, name and count; the open one is raised as on the rail, without the rail's edge. A list row's
 shortcut key is hidden on a touch screen (a coarse primary pointer), as a tile's already is: there is no key to press.
 
+**Groups under headings.** A host may file its groups under sections (a group's `section`: an id, a name and a
+glyph), as livesites's Connected gallery files its kinds under the app each reads (Thomas, 2026-12-29: "sub
+categorise by app in the popover"). The rail draws a section's quiet heading, its glyph and name in small muted
+type, above its first group; a section's groups sit together, in the host's order. A search's result groups keep the
+heading of the section each is in, so the rail reads the same while searching. On a phone the heading is a quiet
+label in the chip row, before its first chip. A browse with no sections draws no headings.
+
+**One rule under the search.** In a category bar flyout the header (glyph, name, line) and the rail's search read as
+one block: the header draws no hairline of its own above the search, and the one rule is the search row's, between it
+and the panes (Thomas, 2026-12-29: "double seperator inside"). The search sits evenly between the header's line and
+the rule, the same space above it as below. A flyout with no rail under its header keeps the header's rule.
+
 `PaletteCategoryBrowser` draws either: the flyout sets `BrowseLayoutContext` to `rail` (`PaletteCategoryRail`), and
 every other host keeps the drill-in grid.
 

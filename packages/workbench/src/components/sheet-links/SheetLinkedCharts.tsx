@@ -52,7 +52,7 @@ const LinkSheetDialog = lazy(() =>
 );
 
 // What the item is called in its product's words ("saved in the document", "saved in the canvas", "saved in the design").
-export type SheetLinkNoun = 'document' | 'canvas' | 'design';
+export type SheetLinkNoun = 'document' | 'canvas' | 'design' | 'site';
 
 export type SheetLinks = {
   statusOf: (source: ChartSheetSource) => SheetLinkStatus;

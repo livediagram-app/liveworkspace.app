@@ -110,7 +110,12 @@ export function LocalCurrentItem({
       menu={menu}
     >
       {menu.open ? (
-        <ThisBrowserItemMenu item={item} anchor={menu.triggerRef.current} onClose={menu.close} />
+        <ThisBrowserItemMenu
+          item={item}
+          anchor={menu.triggerRef.current}
+          onClose={menu.close}
+          onRename={onRename ? () => setEditing(true) : undefined}
+        />
       ) : null}
     </CurrentCard>
   );

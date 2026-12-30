@@ -19,6 +19,10 @@ import {
 import { writeSettings } from './settings.ts';
 import { addUser, testD1 } from './test-d1.ts';
 import { cpuBudgetMs, cpuNowMs } from '@liveworkspace/vitest-config/cpu-time';
+import { listedAppSitesIn } from '@liveworkspace/sites';
+
+// The apps production's emails name (an app held there is left out).
+const LISTED = listedAppSitesIn('production').length;
 
 const DAY = 24 * 60 * 60 * 1000;
 const T0 = 1_000 * DAY;
@@ -100,8 +104,10 @@ describe('the welcome', () => {
     });
     expect(sent[0]!.html).toContain('https://www.liveplanner.app/new');
     // The count follows the apps one account signs in to, never a number typed in the copy.
-    expect(sent[0]!.text).toContain(`signs you in to ${appCountWord()} apps`);
-    expect(appCountWord()).toBe('six');
+    expect(sent[0]!.text).toContain(`signs you in to ${appCountWord(LISTED)} apps`);
+    expect(appCountWord()).toBe('seven');
+    // livesites is unlisted until launch (UNLISTED_APPS): production's welcome counts six.
+    expect(appCountWord(LISTED)).toBe('six');
     expect(appCountWord(12)).toBe('12');
     // The welcome carries no opt-out: nothing could have been turned off yet.
     expect(sent[0]!.unsubscribeUrl).toBeUndefined();
@@ -117,7 +123,7 @@ describe('the welcome', () => {
       { home: null },
     );
     for (const part of [email.text, email.html])
-      expect(part).toContain(`in any of the ${appCountWord()} apps`);
+      expect(part).toContain(`in any of the ${appCountWord(LISTED)} apps`);
   });
 
   it('speaks for the app the sign-up came through, before any app has seen them', async () => {

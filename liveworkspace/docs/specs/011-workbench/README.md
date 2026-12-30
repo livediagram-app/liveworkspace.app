@@ -32,6 +32,8 @@ Follow the references below only as needed; never upfront.
   lesson cards and states, up next, the phone sheet, keys, and the data each app supplies
 - ./sync-and-sign-in-screens.md - when working on what shows when something needs the item synced or the person
   signed in, in any app: the one Sync screen and the one Sign In screen, their words, benefits, sizes and behaviour
+- ./page-designs.md - when working on the page designs livedocuments' pages and livesites' section backgrounds share:
+  the catalogue and drawing in `@liveworkspace/page-designs`, what each product keeps, a design as a picture
 - ./widget-menu.md - when working on a widget's right-click or long-press menu in any app (liveplanner's board
   widgets and Dashboard slots, the editors' Explorer panel): the one menu and opener, what opens it, what it holds
 - ./blueprints/README.md - when implementing a workbench spec: the blueprints hold the engineering detail derived from it

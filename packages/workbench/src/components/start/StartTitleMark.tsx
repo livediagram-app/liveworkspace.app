@@ -61,6 +61,16 @@ function glyph(kind: HeroBackdropKind, ink: string): ReactNode {
         <circle cx="3" cy="10" r="2.3" opacity="0.6" />
       </g>
     );
+  if (kind === 'columns')
+    // A page at its three breakpoints: Desktop, Tablet and Phone, smallest last.
+    return (
+      <g fill={ink}>
+        <rect x="1.5" y="5" width="8.5" height="7" rx="1.2" />
+        <rect x="11" y="4" width="4.5" height="9" rx="1.2" opacity="0.6" />
+        <rect x="16.5" y="6" width="2.5" height="5.5" rx="0.8" opacity="0.6" />
+        <rect x="1.5" y="14.5" width="17.5" height="1.6" rx="0.8" opacity="0.6" />
+      </g>
+    );
   if (kind === 'tree')
     // A page and the two under it, joined as a page tree joins them.
     return (

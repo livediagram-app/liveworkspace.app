@@ -33,6 +33,7 @@ const APPS = [
   'livedesign',
   'livehuddle',
   'liveknowledge',
+  'livesites',
 ];
 const SCOPES = ['all', ...APPS];
 const DEFAULT_SCOPE = 'livediagram';
@@ -45,6 +46,7 @@ const THEMES = {
   livedesign: { theme: '@livedesign/tailwind-config', print: ['#be123c', '#be123c'] },
   livehuddle: { theme: '@livehuddle/tailwind-config', print: ['#047857', '#10b981'] },
   liveknowledge: { theme: '@liveknowledge/tailwind-config', print: ['#3f6212', '#4d7c0f'] },
+  livesites: { theme: '@livesites/tailwind-config', print: ['#155e75', '#0e7490'] },
   all: { theme: '@liveworkspace/tailwind-config', print: ['#334155', '#64748b'] },
 };
 

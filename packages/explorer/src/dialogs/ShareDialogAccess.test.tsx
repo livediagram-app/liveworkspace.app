@@ -107,9 +107,7 @@ describe('the Team tab', () => {
     expect(screen.getByText('Issue a pass for non-team members to access this plan.')).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: 'Issue a Pass' }));
     expect(screen.getByRole('tab', { name: 'Passes' }).getAttribute('aria-selected')).toBe('true');
-    expect(
-      await screen.findByText(/No passes yet\. Only the team can open this plan/),
-    ).toBeTruthy();
+    expect(await screen.findByText('Only the team can open this plan.')).toBeTruthy();
     // And back.
     fireEvent.click(screen.getByRole('tab', { name: 'Team' }));
     expect(screen.getByText('Everyone in the team can already open this plan')).toBeTruthy();
@@ -214,7 +212,7 @@ describe('the Team tab', () => {
   it('keeps the host’s own team name over the index’s', async () => {
     renderDialog({ item: TEAM_ITEM, teamName: 'Acme' }, { teamName: 'Old Name' });
     await waitFor(() =>
-      expect(screen.queryByText(/No passes yet|Everyone in Old Name/)).toBeNull(),
+      expect(screen.queryByText(/No Passes Yet|Everyone in Old Name/)).toBeNull(),
     );
     expect(screen.getByText('Everyone in Acme can already open this plan')).toBeTruthy();
   });

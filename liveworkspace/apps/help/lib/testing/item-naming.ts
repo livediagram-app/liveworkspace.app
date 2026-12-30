@@ -15,7 +15,7 @@ import { scopedArticleSources } from './scoped-articles';
 // app's items together (closing an account deletes "canvases, plans, documents, designs and Spaces") is allowed.
 const WORD = /\bdocuments?\b/i;
 const EVERY_APP =
-  /(canvas(es)?|plans?|projects?),? [^.]*\bdocuments?\b[^.]*\b(designs?|spaces?)\b/i;
+  /(canvas(es)?|plans?|projects?),? [^.]*\bdocuments?\b[^.]*\b(designs?|spaces?|sites?)\b/i;
 
 /** `text` with its JSX tags stripped until none is left, so a tag split around another (`<<b>x>`) goes too. */
 function withoutTags(text: string): string {

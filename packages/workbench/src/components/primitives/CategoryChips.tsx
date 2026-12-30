@@ -20,12 +20,16 @@ export function CategoryChips({
   onChoose,
   ariaLabel,
   wrap = false,
+  countLabel,
 }: {
   chips: readonly CategoryChip[];
   value: string;
   onChoose: (id: string) => void;
   ariaLabel: string;
   wrap?: boolean;
+  /** The count in words for a chip's accessible name ("All, 55 templates"), so it is never read run together with the
+   *  label ("All55"). Without it the name is the label and the count as they show. */
+  countLabel?: (count: number) => string;
 }) {
   const row = useRef<HTMLDivElement>(null);
   useEffect(() => {
@@ -74,6 +78,7 @@ export function CategoryChips({
             key={c.id}
             type="button"
             aria-pressed={on}
+            aria-label={countLabel ? `${c.label}, ${countLabel(c.count)}` : undefined}
             onClick={() => onChoose(c.id)}
             className={`flex shrink-0 cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-full px-3 py-1 text-xs font-medium transition focus-visible:outline-2 focus-visible:outline-brand-600 ${
               on
@@ -82,8 +87,10 @@ export function CategoryChips({
             }`}
           >
             <span className="text-optical-line">{c.label}</span>
+            {/* The chosen chip's count: white/80 on brand-700 holds AA, but brand-600 in dark mode needs white/90
+                (4.48:1 at /80, 5.2:1 at /90). */}
             <span
-              className={`text-optical-line tabular-nums text-[10px] ${on ? 'text-white/80' : 'text-slate-500 dark:text-slate-400'}`}
+              className={`text-optical-line tabular-nums text-[10px] ${on ? 'text-white/80 dark:text-white/90' : 'text-slate-500 dark:text-slate-400'}`}
             >
               {c.count}
             </span>

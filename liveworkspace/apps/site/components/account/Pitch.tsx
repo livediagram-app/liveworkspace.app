@@ -1,4 +1,4 @@
-import { APP_SITES } from '@liveworkspace/sites';
+import { LISTED_APP_SITES } from '@liveworkspace/sites';
 import type { IconPrim } from '@liveworkspace/icons';
 import {
   lucideCircleCheck,
@@ -10,7 +10,7 @@ import {
 import { lucideGlyph } from '@livediagram/ui';
 import type { ReactNode } from 'react';
 
-const APP_NAMES = APP_SITES.map((site) => site.name).join(', ');
+const APP_NAMES = LISTED_APP_SITES.map((site) => site.name).join(', ');
 
 const TONES = {
   emerald: {

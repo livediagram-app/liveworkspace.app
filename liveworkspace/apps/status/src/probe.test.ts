@@ -110,7 +110,7 @@ describe('probeTargets', () => {
       testEnv(),
       async (r) => (viaFetch.push(r.url), new Response('{}')),
     );
-    expect(targets).toHaveLength(27);
+    expect(targets).toHaveLength(30);
     await probeAll(targets);
     expect(viaFetch).toContain('https://lw.example/robots.txt');
     expect(viaFetch).toContain('https://www.liveplanner.app/api/capabilities');
@@ -125,7 +125,7 @@ describe('probeTargets', () => {
     const staging = probeTargets(testEnv({ ENVIRONMENT: 'staging' }), fetch);
     expect(staging.map((t) => t.url)).toContain('https://staging.liveplanner.app/api/capabilities');
     // Staging has no public MCP host, so 1 fewer check.
-    expect(staging).toHaveLength(26);
+    expect(staging).toHaveLength(29);
     const seen: string[] = [];
     const dev = probeTargets(
       testEnv({

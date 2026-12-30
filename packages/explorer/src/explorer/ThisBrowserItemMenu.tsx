@@ -21,6 +21,7 @@ import {
   FolderOpenIcon,
   FolderOutlineIcon,
   OpenIcon,
+  PencilIcon,
   SyncIcon,
   TrashIcon,
 } from '../ui/icons';
@@ -160,10 +161,13 @@ export function ThisBrowserItemMenu({
   item,
   anchor,
   onClose,
+  onRename,
 }: {
   item: ThisBrowserItem;
   anchor: HTMLElement | null;
   onClose: () => void;
+  /** The open item's card: Rename opens its name field (one-explorer.md "This item"). */
+  onRename?: () => void;
 }) {
   const { thisBrowser: host } = useHostExtras();
   const { openDialog } = useExplorer();
@@ -197,6 +201,9 @@ export function ThisBrowserItemMenu({
           icon={<FolderOpenIcon />}
           onClick={run(openFolder)}
         />
+      ) : null}
+      {onRename && !away ? (
+        <MenuActionRow label="Rename" icon={<PencilIcon />} onClick={run(onRename)} />
       ) : null}
       {sync ? (
         <MenuActionRow label={`Sync ${kind.one}`} icon={<SyncIcon />} onClick={run(sync)} />

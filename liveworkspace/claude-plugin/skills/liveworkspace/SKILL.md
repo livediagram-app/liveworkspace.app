@@ -1,11 +1,11 @@
 ---
 name: liveworkspace
-description: Work in the person's liveworkspace through its connector. Use whenever they mention liveworkspace or one of its apps (livediagram, livedocuments, liveplanner, livedesign, liveknowledge), ask to find, open, share, rename, restyle, trash or restore something they keep there, or ask for work that crosses apps, such as turning a retro board into a write-up or a knowledgebase into a deck.
+description: Work in the person's liveworkspace through its connector. Use whenever they mention liveworkspace or one of its apps (livediagram, livedocuments, liveplanner, livedesign, livesites, liveknowledge), ask to find, open, share, rename, restyle, trash or restore something they keep there, or ask for work that crosses apps, such as turning a retro board into a write-up or a knowledgebase into a deck.
 ---
 
 # Working in liveworkspace
 
-The liveworkspace connector is one MCP server for five apps. This skill is the way of working that every app
+The liveworkspace connector is one MCP server for six apps. This skill is the way of working that every app
 shares; each app has its own skill for the craft of its items. The server's own instructions, tool descriptions,
 input schemas and guides are the source of truth for what each tool takes: where this skill and they differ, they
 win.
@@ -18,6 +18,7 @@ win.
 | To present or publish: a slide deck, an article or report, an infographic | `doc`           | livedocuments | `livedocuments` |
 | To track work or data: a board of cards, a sheet, a dashboard, a form     | `plan`          | liveplanner   | `liveplanner`   |
 | A logo, or a wireframe of an app or a website                             | `design`        | livedesign    | `livedesign`    |
+| A website people can visit                                                | `site`          | livesites     | `livesites`     |
 | A team's pages of knowledge, or an answer from them                       | `knowledgebase` | liveknowledge | `liveknowledge` |
 
 Some words fit two apps. A roadmap people will move cards on is a plan; one to show in a meeting is a diagram or a

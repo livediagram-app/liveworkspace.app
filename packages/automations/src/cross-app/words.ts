@@ -18,6 +18,7 @@ const APP_WORDS: Readonly<Record<App, string>> = {
   livedesign: 'livedesign',
   livehuddle: 'livehuddle',
   liveknowledge: 'liveknowledge',
+  livesites: 'livesites',
 };
 
 /** An app's name as the builder's eyebrow says it ("Then · liveknowledge"). */

@@ -55,6 +55,7 @@ function FakeBrowser<T>(props: CategoryBrowserProps<T>) {
         onChange={(e) => props.onQueryChange(e.target.value)}
       />
       <div data-matches={q ? JSON.stringify(props.matchGroups?.(items)) : ''} />
+      <div data-elsewhere={q ? (props.elsewhere?.(q)?.hint ?? '') : ''} />
       <div data-items="">{props.renderItems(items)}</div>
       {/* The rail's unseen sizers, each group drawn for size. */}
       {props.categories.map((c) => (
@@ -68,7 +69,12 @@ function FakeBrowser<T>(props: CategoryBrowserProps<T>) {
 
 const { PreviewGalleryTab } = createPreviewGalleryTab({ PaletteCategoryBrowser: FakeBrowser });
 
-function show(group = 'structures', onGroup = vi.fn(), groups = GROUPS) {
+function show(
+  group = 'structures',
+  onGroup = vi.fn(),
+  groups = GROUPS,
+  extra: Partial<Parameters<typeof PreviewGalleryTab>[0]> = {},
+) {
   const search = (q: string, items: readonly PreviewGalleryItem[]) =>
     items.filter((t) => `${t.label} ${t.description}`.toLowerCase().includes(q.toLowerCase()));
   render(
@@ -106,6 +112,7 @@ function show(group = 'structures', onGroup = vi.fn(), groups = GROUPS) {
         clearDescription: 'Clear',
       }}
       telemetry={{ openedType: 'DiagramGroup', searchedType: 'DiagramSearch' }}
+      {...extra}
     />,
   );
   return onGroup;
@@ -213,5 +220,22 @@ describe('the preview gallery', () => {
     expect(sizer.querySelector('[data-result-group]')).toBeNull();
     expect(sizer.querySelector('li[data-wide]')).toBeNull();
     expect(sizer.querySelectorAll('[data-preview-card]')).toHaveLength(2);
+  });
+});
+
+describe('a search kept from elsewhere', () => {
+  it('opens with the words it was given', () => {
+    show('structures', vi.fn(), GROUPS, { initialQuery: 'sankey' });
+    expect(screen.getByLabelText<HTMLInputElement>('Search diagrams').value).toBe('sankey');
+  });
+
+  it('hands the browse the host’s word on where else the words find something', () => {
+    show('structures', vi.fn(), GROUPS, {
+      elsewhere: (q) => ({ hint: `${q} is elsewhere`, go: { label: 'Go', onClick: () => {} } }),
+    });
+    fireEvent.change(screen.getByLabelText('Search diagrams'), { target: { value: 'zzz' } });
+    expect(document.querySelector('[data-elsewhere]')?.getAttribute('data-elsewhere')).toBe(
+      'zzz is elsewhere',
+    );
   });
 });

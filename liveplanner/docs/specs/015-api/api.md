@@ -425,6 +425,39 @@ which also opens the import door; the Drive key opens those two and nothing else
 opens the export door alone, in every format; its `csv` and `comments` formats take the index's key or that one, never
 the media or the Drive key. Each is one RPC to the plan's object.
 
+A published livesites Contact form's card (livesites's hosting spec,
+"Contact answers") comes through `POST /api/internal/site-contact`, answered before the caller is resolved and opened by
+livesites's key alone (`LIVEPLANNER_KEY_LIVESITES`; a wrong key is 401). Body `{ owner, planId, typeId, status, title,
+description, replyTo?, siteId, siteName }`. `owner` is the person who chose the plan for the form (livesites's
+`sendTo.chosenBy`, else the site's owner; livesites's section library, "Who chose the plan"), who must still edit the
+whole plan (the index's delegate grant for them: edit, no tab, not in the Trash), else 403 `not_editor`, and livesites
+emails the message to the site's owner instead. With `check: true` the door stops there: 200 `{ reachable: true }` and
+no card, the editor's reach check; the type and status must still be on a board of the
+plan, as an Email to Board address's are, else 409 `gone`. Then the plan's object makes one card at the foot of that
+column (title on one line, the answers as its description, `replyTo` as its From email, and each of `answers?`
+(`[{ label, value }]`, at most 50) in the custom field of the card's type whose label is the same, ignoring case and
+spaces at the ends: a text, long text or email field, an email only when it reads as an address), made by "<site name>
+contact form", relayed to everyone with the plan open, its history begun as a form's. 201 `{ made: true }`; 400 `invalid`; 413
+`full` at the plan's item limit; 429 `busy`; 503 `unavailable`. The editor finds a plan's targets through
+`GET /api/projects/:id/card-targets` (an Editor of the whole plan): `{ types: [{ id, label, columns: [{ status, name }] }] }`,
+the card types the plan's boards show with their columns.
+
+A plan made for a Contact form's answers (livesites's section library, "A plan made for the answers"; Thomas,
+2026-12-29: "should offer to create one configured correctly for them") comes through
+`POST /api/internal/site-contact-plan`, opened by the same key. Body `{ owner, siteName, fields: [{ label, kind }] }`:
+`owner` the site owner's verified account id (livesites checked their own token), `kind` one of `text`, `email`,
+`textarea`, `select`, at most 50 fields. The worker mints the plan's id, asks the index to make the item as that
+person (the delegate create an API client's `POST /api/projects` makes, filed by the intent Plan, Board), and the
+plan's object then answers the ordinary create with that grant, so the plan is the owner's as any plan they make is.
+What it makes (`site-contact/contact-plan.ts`, pure): named "<site name> Enquiries"; one Board tab "Enquiries" whose
+board fills it, columns New (`sc-new`), Replied (`sc-replied`) and Done (`sc-done`, done), taking only the card type
+Enquiry (`sc-enquiry`, the mail glyph, cyan), which uses those three statuses and offers Title, Description, Status,
+Assignee, then one custom field per form field in its order (email as an email field, textarea as long text, the rest
+as text; ids `f-<label as a slug>`, numbered when two match), then Labels and Comments. The first field whose label
+says Name is left out (the card's title holds it), and at most twelve become fields. 201 `{ planId, name, typeId,
+status }` (`status` is `sc-new`); 400 `invalid`; 401 bad key; the index's refusal as its status and code (the item
+purged when the plan's object refuses the create); 503 `unavailable`.
+
 The migration door (`PUT /api/internal/items/:id/migration`) also takes `MIGRATION_KEY`, the one-time move's own key (set only while the move runs), and that key opens no other door.
 
 | Method | Path                                    | Body                                          | Answer                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        |

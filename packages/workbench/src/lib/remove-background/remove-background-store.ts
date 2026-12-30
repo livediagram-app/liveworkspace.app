@@ -7,7 +7,10 @@ import type { CutoutFailure, CutoutStage } from './protocol';
 export type RemoveBackgroundRun =
   | {
       kind: 'running';
+      /** The picture's key: an image element's id, or an editor's own key for a picture of another kind. */
       elementId: string;
+      /** Shown where it was pressed (livesites' picture card), so the bar leaves it out. */
+      inline?: boolean;
       stage: CutoutStage;
       received?: number;
       total?: number;
@@ -18,7 +21,7 @@ export type RemoveBackgroundRun =
       busyNotice?: boolean;
       cancel: () => void;
     }
-  | { kind: 'ended'; elementId: string; message: string };
+  | { kind: 'ended'; elementId: string; inline?: boolean; message: string };
 
 let run: RemoveBackgroundRun | null = null;
 const listeners = new Set<() => void>();

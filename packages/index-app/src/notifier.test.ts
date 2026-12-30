@@ -247,6 +247,16 @@ describe('notifyMentions', () => {
     expect(sent[0]!.html).toBe('comment c1 card-1');
   });
 
+  it("passes each comment its own part when one save holds several (a site's section threads)", async () => {
+    const { notifier, sent } = setup({ reachable: { user_priya: 'priya@x.com' } });
+    await notifier.notifyMentions(on, {
+      ...input,
+      partId: 'whole',
+      partOf: (c) => (c.id === 'c1' ? 'tab-1/section-thread-a' : null),
+    });
+    expect(sent[0]!.html).toBe('comment c1 tab-1/section-thread-a');
+  });
+
   it('reaches no one from an author outside the team, or on an item with no team', async () => {
     const { notifier, sent } = setup({ reachable: { user_priya: 'priya@x.com' } });
     await notifier.notifyMentions(on, { ...input, authorId: 'user_stranger' });

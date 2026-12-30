@@ -1,0 +1,209 @@
+import { describe, expect, it } from 'vitest';
+import type { Site } from '@livesites/design/site';
+import { isRemotePicture, pagesLine, publishContents } from './publish-checks';
+
+type N = { id: string; type: string; props: Record<string, unknown>; children?: N[] };
+const node = (
+  id: string,
+  type = 'stack',
+  props: Record<string, unknown> = {},
+  children: N[] = [],
+): N => ({
+  id,
+  type,
+  props,
+  children,
+});
+
+const siteOf = (sections: unknown[], pages = [{ id: 'home', route: '/', title: 'Home' }]) =>
+  ({ v: 1, settings: { name: 'Bakery' }, theme: {}, pages, sections }) as unknown as Site;
+
+describe('pagesLine', () => {
+  it('names up to three pages, then counts the rest', () => {
+    expect(pagesLine(['Home'])).toBe('Home');
+    expect(pagesLine(['Home', 'Menu'])).toBe('Home and Menu');
+    expect(pagesLine(['Home', 'Menu', 'About'])).toBe('Home, Menu and About');
+    expect(pagesLine(['Home', 'Menu', 'About', 'Visit', 'Jobs'])).toBe(
+      'Home, Menu, About and 2 more',
+    );
+  });
+});
+
+describe('isRemotePicture', () => {
+  it('is a web link that is not an uploaded picture', () => {
+    expect(isRemotePicture('https://images.example.com/a.jpg')).toBe(true);
+    expect(isRemotePicture('https://www.livesites.app/api/images/abc')).toBe(false);
+    expect(isRemotePicture('data:image/png;base64,xx')).toBe(false);
+    expect(isRemotePicture(undefined)).toBe(false);
+  });
+});
+
+describe('publishContents', () => {
+  it('stops a site with no pages', () => {
+    const c = publishContents(siteOf([], []));
+    expect(c.pages).toBe(0);
+    expect(c.notes).toHaveLength(1);
+    expect(c.notes[0]).toMatchObject({ code: 'no_pages', blocking: true });
+  });
+
+  it('says nothing for a tidy site', () => {
+    const c = publishContents(
+      siteOf([
+        {
+          id: 's1',
+          pageId: 'home',
+          kind: 'hero',
+          root: node('r', 'section', {}, [
+            node('p', 'image', { src: 'https://x.test/api/images/1', alt: 'Bread' }),
+          ]),
+        },
+      ]),
+    );
+    expect(c).toEqual({ pages: 1, pagesLine: 'Home', notes: [] });
+  });
+
+  it('notes pictures linked from other websites and pictures with no description, with Show Me for one', () => {
+    const c = publishContents(
+      siteOf(
+        [
+          {
+            id: 's1',
+            pageId: 'menu',
+            kind: 'hero',
+            root: node('r', 'section', { bgSrc: 'https://cdn.test/bg.jpg' }, [
+              node('p', 'image', { src: 'https://cdn.test/a.jpg', alt: 'Bread' }),
+              node('q', 'image', { src: 'https://x.test/api/images/2' }),
+            ]),
+          },
+        ],
+        [
+          { id: 'home', route: '/', title: 'Home' },
+          { id: 'menu', route: '/menu', title: 'Menu' },
+        ],
+      ),
+    );
+    const remote = c.notes.find((n) => n.code === 'picture_remote')!;
+    expect(remote.message).toMatch(/^2 pictures are linked from another website/);
+    expect(remote.nodeId).toBeUndefined();
+    const alt = c.notes.find((n) => n.code === 'alt_missing')!;
+    expect(alt).toMatchObject({ route: '/menu', nodeId: 'q', blocking: false });
+    expect(alt.message).toBe('A picture on /menu has no description for screen readers.');
+  });
+
+  it('notes links still on a social site’s placeholder home page, with Show Me for one', () => {
+    const footer = (links: N[]) => ({
+      id: 'f',
+      pageId: '@footer',
+      kind: 'footer',
+      root: node('r', 'section', {}, links),
+    });
+    const one = publishContents(
+      siteOf([
+        footer([
+          node('a', 'link', {
+            text: 'Instagram',
+            link: { kind: 'url', url: 'https://instagram.com/' },
+          }),
+          node('b', 'link', { text: 'Mine', link: { kind: 'url', url: 'https://x.com/bakery' } }),
+        ]),
+      ]),
+    );
+    expect(one.notes).toEqual([
+      {
+        code: 'link_placeholder',
+        route: '/',
+        nodeId: 'a',
+        message:
+          'A link on the home page still goes to a placeholder, a social site’s home page. Point it at your own page.',
+        blocking: false,
+      },
+    ]);
+    const two = publishContents(
+      siteOf([
+        footer([
+          node('a', 'link', { link: { kind: 'url', url: 'https://instagram.com/' } }),
+          node('b', 'button', { link: { kind: 'url', url: 'https://www.tiktok.com' } }),
+        ]),
+      ]),
+    );
+    expect(two.notes[0]).toMatchObject({ code: 'link_placeholder', route: null });
+    expect(two.notes[0]!.nodeId).toBeUndefined();
+    expect(two.notes[0]!.message).toMatch(/^2 links still go to a placeholder/);
+  });
+
+  it('notes a Contact form whose plan is not fully chosen', () => {
+    const c = publishContents(
+      siteOf([
+        {
+          id: 'c1',
+          pageId: 'home',
+          kind: 'contact',
+          sendTo: { kind: 'plan', planId: 'p1' },
+          root: node('cr', 'section', {}, [node('f', 'field', { text: 'Name' })]),
+        },
+      ]),
+    );
+    expect(c.notes).toEqual([
+      expect.objectContaining({
+        code: 'contact_plan_unchosen',
+        route: '/',
+        nodeId: 'cr',
+        message: expect.stringMatching(/^The form on the home page sends answers to your email/),
+      }),
+    ]);
+  });
+
+  it("notes a Contact form whose plan its chooser can no longer edit, from the api's reach check", () => {
+    const site = siteOf([
+      {
+        id: 'c1',
+        pageId: 'home',
+        kind: 'contact',
+        sendTo: { kind: 'plan', planId: 'p1', cardTypeId: 'lead', status: 'new' },
+        root: node('cr', 'section', {}, [node('f', 'field', { text: 'Name' })]),
+      },
+    ]);
+    expect(publishContents(site).notes).toEqual([]);
+    expect(publishContents(site, new Set(['c1'])).notes).toEqual([
+      expect.objectContaining({
+        code: 'contact_plan_unreached',
+        route: '/',
+        nodeId: 'cr',
+        message: expect.stringMatching(
+          /^The plan the form on the home page sends to can.t be reached/,
+        ),
+      }),
+    ]);
+  });
+
+  it('notes a connected section with nothing connected yet, and not one that is', () => {
+    const c = publishContents(
+      siteOf(
+        [
+          { id: 'd1', pageId: 'book', kind: 'diagram', root: node('dr', 'section') },
+          {
+            id: 'd2',
+            pageId: 'book',
+            kind: 'diagram',
+            source: { kind: 'diagram', itemId: 'dg1', tabId: 't1' },
+            root: node('dr2', 'section'),
+          },
+        ],
+        [
+          { id: 'home', route: '/', title: 'Home' },
+          { id: 'book', route: '/book', title: 'Book' },
+        ],
+      ),
+    );
+    expect(c.notes).toEqual([
+      expect.objectContaining({
+        code: 'connected_unlinked',
+        route: '/book',
+        nodeId: 'dr',
+        message:
+          'The Diagrams section on /book isn’t connected yet, so visitors see “Nothing to show yet”. Connect it or remove it.',
+        blocking: false,
+      }),
+    ]);
+  });
+});

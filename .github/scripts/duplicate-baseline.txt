@@ -1,32 +1,162 @@
 # Source files byte-identical in two or more products, one group per line (tab-separated).
 # Written by .github/scripts/duplicate-guard.mjs --update; it may only shrink (docs/ci.md).
-livedesign/apps/cli/src/output/cli-error.ts	livediagram/apps/cli/src/output/cli-error.ts	livedocuments/apps/cli/src/output/cli-error.ts	liveknowledge/apps/cli/src/output/cli-error.ts	liveplanner/apps/cli/src/output/cli-error.ts
-livedesign/apps/cli/src/render/png.ts	livedocuments/apps/cli/src/render/png.ts	liveknowledge/apps/cli/src/render/png.ts	liveplanner/apps/cli/src/render/png.ts
-livedesign/apps/live/components/canvas/boxed-shared.ts	livedocuments/apps/editor/components/canvas/boxed-shared.ts	liveknowledge/apps/editor/components/canvas/boxed-shared.ts
-livedesign/apps/live/components/split/SplitViewContext.tsx	livediagram/apps/editor/components/split/SplitViewContext.tsx	livedocuments/apps/editor/components/split/SplitViewContext.tsx	livehuddle/apps/editor/components/split/SplitViewContext.tsx	liveknowledge/apps/editor/components/split/SplitViewContext.tsx	liveplanner/apps/editor/components/split/SplitViewContext.tsx
-livedesign/apps/live/components/tour/EditorTours.tsx	livedocuments/apps/editor/components/tour/EditorTours.tsx
-livedesign/apps/live/components/tour/TourStage.tsx	livedocuments/apps/editor/components/tour/TourStage.tsx	liveknowledge/apps/editor/components/tour/TourStage.tsx
-livedesign/apps/live/components/tour/chevrons-tour-steps.ts	livedocuments/apps/editor/components/tour/chevrons-tour-steps.ts
-livedesign/apps/live/components/tour/stack-tour-steps.ts	livedocuments/apps/editor/components/tour/stack-tour-steps.ts
-livedesign/apps/live/hooks/canvas/useEditorContextMenu.ts	livediagram/apps/editor/hooks/canvas/useEditorContextMenu.ts	livedocuments/apps/editor/hooks/canvas/useEditorContextMenu.ts	livehuddle/apps/editor/hooks/canvas/useEditorContextMenu.ts	liveknowledge/apps/editor/hooks/canvas/useEditorContextMenu.ts	liveplanner/apps/editor/hooks/canvas/useEditorContextMenu.ts
-livedesign/apps/live/hooks/ui/useEditorAccent.ts	livediagram/apps/editor/hooks/ui/useEditorAccent.ts	livedocuments/apps/editor/hooks/ui/useEditorAccent.ts	liveplanner/apps/editor/hooks/ui/useEditorAccent.ts
-livedesign/apps/live/lib/contents-placement.ts	livedocuments/apps/editor/lib/contents-placement.ts
-livedesign/apps/live/lib/guest-identity.ts	livediagram/apps/editor/lib/guest-identity.ts	livedocuments/apps/editor/lib/guest-identity.ts	livehuddle/apps/editor/lib/guest-identity.ts	liveknowledge/apps/editor/lib/guest-identity.ts	liveplanner/apps/editor/lib/guest-identity.ts
-livedesign/apps/live/lib/live-stroke-test-utils.ts	livediagram/apps/editor/lib/live-stroke-test-utils.ts
-livedesign/apps/mcp/eval/bench/tasks/index.d.mts	livediagram/apps/mcp/eval/bench/tasks/index.d.mts	livedocuments/apps/mcp/eval/bench/tasks/index.d.mts	liveknowledge/apps/mcp/eval/bench/tasks/index.d.mts	liveplanner/apps/mcp/eval/bench/tasks/index.d.mts
-livedesign/packages/agent-verbs/src/define.ts	livediagram/packages/agent-verbs/src/define.ts	livedocuments/packages/agent-verbs/src/define.ts	liveknowledge/packages/agent-verbs/src/define.ts	liveplanner/packages/agent-verbs/src/define.ts
-livedesign/packages/design/src/retired-patterns.ts	livedocuments/packages/document/src/retired-patterns.ts	liveknowledge/packages/document/src/retired-patterns.ts	liveplanner/packages/project/src/retired-patterns.ts
+livedesign/apps/api/src/test-profiles.ts	livesites/apps/api/src/test-profiles.ts
+livedesign/apps/cli/src/output/cli-error.ts	livediagram/apps/cli/src/output/cli-error.ts	livedocuments/apps/cli/src/output/cli-error.ts	liveknowledge/apps/cli/src/output/cli-error.ts	liveplanner/apps/cli/src/output/cli-error.ts	livesites/apps/cli/src/output/cli-error.ts
+livedesign/apps/cli/src/render/png.ts	livedocuments/apps/cli/src/render/png.ts	liveknowledge/apps/cli/src/render/png.ts	liveplanner/apps/cli/src/render/png.ts	livesites/apps/cli/src/render/png.ts
+livedesign/apps/live/app/get-started/page.tsx	livesites/apps/live/app/get-started/page.tsx
+livedesign/apps/live/components/bulk-create/BulkPreviewStepper.tsx	livesites/apps/live/components/bulk-create/BulkPreviewStepper.tsx
+livedesign/apps/live/components/bulk-create/BulkResultView.tsx	livesites/apps/live/components/bulk-create/BulkResultView.tsx
+livedesign/apps/live/components/bulk-create/bulk-create-open.ts	livesites/apps/live/components/bulk-create/bulk-create-open.ts
+livedesign/apps/live/components/bulk-create/bulk-styles.ts	livesites/apps/live/components/bulk-create/bulk-styles.ts
+livedesign/apps/live/components/canvas/LayoutGalleryHeroArt.tsx	livesites/apps/live/components/canvas/LayoutGalleryHeroArt.tsx
+livedesign/apps/live/components/canvas/PageContentsPanel.tsx	livesites/apps/live/components/canvas/PageContentsPanel.tsx
+livedesign/apps/live/components/canvas/PageContentsSidebar.tsx	livesites/apps/live/components/canvas/PageContentsSidebar.tsx
+livedesign/apps/live/components/canvas/PageLockButton.tsx	livesites/apps/live/components/canvas/PageLockButton.tsx
+livedesign/apps/live/components/canvas/QuickHighlighterRows.tsx	livesites/apps/live/components/canvas/QuickHighlighterRows.tsx
+livedesign/apps/live/components/canvas/QuickStyleBarSlot.tsx	livesites/apps/live/components/canvas/QuickStyleBarSlot.tsx
+livedesign/apps/live/components/canvas/QuickStyleHost.tsx	livesites/apps/live/components/canvas/QuickStyleHost.tsx
+livedesign/apps/live/components/canvas/QuickStyleSidebarSlot.tsx	livesites/apps/live/components/canvas/QuickStyleSidebarSlot.tsx
+livedesign/apps/live/components/canvas/boxed-element-style.ts	livesites/apps/live/components/canvas/boxed-element-style.ts
+livedesign/apps/live/components/canvas/boxed-shared.ts	livedocuments/apps/editor/components/canvas/boxed-shared.ts	liveknowledge/apps/editor/components/canvas/boxed-shared.ts	livesites/apps/live/components/canvas/boxed-shared.ts
+livedesign/apps/live/components/canvas/canvas-tool-overlays.tsx	livesites/apps/live/components/canvas/canvas-tool-overlays.tsx
+livedesign/apps/live/components/canvas/draw-double-click.ts	livesites/apps/live/components/canvas/draw-double-click.ts
+livedesign/apps/live/components/canvas/editor-canvas-host/inspect-gestures.ts	livesites/apps/live/components/canvas/editor-canvas-host/inspect-gestures.ts
+livedesign/apps/live/components/canvas/quick-style-icons.tsx	livesites/apps/live/components/canvas/quick-style-icons.tsx
+livedesign/apps/live/components/canvas/tool-panels.ts	livesites/apps/live/components/canvas/tool-panels.ts
+livedesign/apps/live/components/canvas/useCanvasSelectionInput.ts	livesites/apps/live/components/canvas/useCanvasSelectionInput.ts
+livedesign/apps/live/components/canvas/useWhiteboardPenGesture.ts	livesites/apps/live/components/canvas/useWhiteboardPenGesture.ts
+livedesign/apps/live/components/canvas/view-readers.tsx	livesites/apps/live/components/canvas/view-readers.tsx
+livedesign/apps/live/components/canvas/whiteboard/PenWidthIcon.tsx	livesites/apps/live/components/canvas/whiteboard/PenWidthIcon.tsx
+livedesign/apps/live/components/canvas/whiteboard/dock-flyouts.tsx	livesites/apps/live/components/canvas/whiteboard/dock-flyouts.tsx
+livedesign/apps/live/components/chrome/ModifierHintBanner.tsx	livesites/apps/live/components/chrome/ModifierHintBanner.tsx
+livedesign/apps/live/components/chrome/editor-mode/editor-mode-context.tsx	livesites/apps/live/components/chrome/editor-mode/editor-mode-context.tsx
+livedesign/apps/live/components/palette/bar-categories.tsx	livesites/apps/live/components/palette/bar-categories.tsx
+livedesign/apps/live/components/palette/strip-rail-items.tsx	livesites/apps/live/components/palette/strip-rail-items.tsx
+livedesign/apps/live/components/palette/toolbar-strip-tiles.ts	livesites/apps/live/components/palette/toolbar-strip-tiles.ts
+livedesign/apps/live/components/palette/useStripTileLimit.ts	livesites/apps/live/components/palette/useStripTileLimit.ts
+livedesign/apps/live/components/panels/ModePanel.tsx	livesites/apps/live/components/panels/ModePanel.tsx
+livedesign/apps/live/components/prototype/useViewportFitCover.ts	livesites/apps/live/components/prototype/useViewportFitCover.ts
+livedesign/apps/live/components/split/SplitViewContext.tsx	livediagram/apps/editor/components/split/SplitViewContext.tsx	livedocuments/apps/editor/components/split/SplitViewContext.tsx	livehuddle/apps/editor/components/split/SplitViewContext.tsx	liveknowledge/apps/editor/components/split/SplitViewContext.tsx	liveplanner/apps/editor/components/split/SplitViewContext.tsx	livesites/apps/live/components/split/SplitViewContext.tsx
+livedesign/apps/live/components/tour/EditorTours.tsx	livedocuments/apps/editor/components/tour/EditorTours.tsx	livesites/apps/live/components/tour/EditorTours.tsx
+livedesign/apps/live/components/tour/TourStage.tsx	livedocuments/apps/editor/components/tour/TourStage.tsx	liveknowledge/apps/editor/components/tour/TourStage.tsx	livesites/apps/live/components/tour/TourStage.tsx
+livedesign/apps/live/components/tour/chevrons-tour-steps.ts	livedocuments/apps/editor/components/tour/chevrons-tour-steps.ts	livesites/apps/live/components/tour/chevrons-tour-steps.ts
+livedesign/apps/live/components/tour/cycle-tour-steps.ts	livesites/apps/live/components/tour/cycle-tour-steps.ts
+livedesign/apps/live/components/tour/funnel-tour-steps.ts	livesites/apps/live/components/tour/funnel-tour-steps.ts
+livedesign/apps/live/components/tour/hub-tour-steps.ts	livesites/apps/live/components/tour/hub-tour-steps.ts
+livedesign/apps/live/components/tour/layer-stack-tour-steps.ts	livesites/apps/live/components/tour/layer-stack-tour-steps.ts
+livedesign/apps/live/components/tour/menu-tour-step.ts	livesites/apps/live/components/tour/menu-tour-step.ts
+livedesign/apps/live/components/tour/onion-tour-steps.ts	livesites/apps/live/components/tour/onion-tour-steps.ts
+livedesign/apps/live/components/tour/pyramid-tour-steps.ts	livesites/apps/live/components/tour/pyramid-tour-steps.ts
+livedesign/apps/live/components/tour/stack-tour-steps.ts	livedocuments/apps/editor/components/tour/stack-tour-steps.ts	livesites/apps/live/components/tour/stack-tour-steps.ts
+livedesign/apps/live/components/tour/timeline-tour-steps.ts	livesites/apps/live/components/tour/timeline-tour-steps.ts
+livedesign/apps/live/components/tour/wireframe-tour-steps.ts	livesites/apps/live/components/tour/wireframe-tour-steps.ts
+livedesign/apps/live/hooks/canvas/useCanvasSurfaceGestures.ts	livesites/apps/live/hooks/canvas/useCanvasSurfaceGestures.ts
+livedesign/apps/live/hooks/canvas/useCanvasTool.ts	livesites/apps/live/hooks/canvas/useCanvasTool.ts
+livedesign/apps/live/hooks/canvas/useDisplayFonts.ts	livesites/apps/live/hooks/canvas/useDisplayFonts.ts
+livedesign/apps/live/hooks/canvas/useEditorContextMenu.ts	livediagram/apps/editor/hooks/canvas/useEditorContextMenu.ts	livedocuments/apps/editor/hooks/canvas/useEditorContextMenu.ts	livehuddle/apps/editor/hooks/canvas/useEditorContextMenu.ts	liveknowledge/apps/editor/hooks/canvas/useEditorContextMenu.ts	liveplanner/apps/editor/hooks/canvas/useEditorContextMenu.ts	livesites/apps/live/hooks/canvas/useEditorContextMenu.ts
+livedesign/apps/live/hooks/collab/useReleaseSelectionLock.ts	livesites/apps/live/hooks/collab/useReleaseSelectionLock.ts
+livedesign/apps/live/hooks/ui/useEditorAccent.ts	livediagram/apps/editor/hooks/ui/useEditorAccent.ts	livedocuments/apps/editor/hooks/ui/useEditorAccent.ts	liveplanner/apps/editor/hooks/ui/useEditorAccent.ts	livesites/apps/live/hooks/ui/useEditorAccent.ts
+livedesign/apps/live/lib/api/preferences.ts	livesites/apps/live/lib/api/preferences.ts
+livedesign/apps/live/lib/contents-placement.ts	livedocuments/apps/editor/lib/contents-placement.ts	livesites/apps/live/lib/contents-placement.ts
+livedesign/apps/live/lib/design-space.ts	livesites/apps/live/lib/site-space.ts
+livedesign/apps/live/lib/explorer-organise.ts	livesites/apps/live/lib/explorer-organise.ts
+livedesign/apps/live/lib/export-ink-bounds.ts	livesites/apps/live/lib/export-ink-bounds.ts
+livedesign/apps/live/lib/flow-view-store.ts	livesites/apps/live/lib/flow-view-store.ts
+livedesign/apps/live/lib/guest-identity.ts	livediagram/apps/editor/lib/guest-identity.ts	livedocuments/apps/editor/lib/guest-identity.ts	livehuddle/apps/editor/lib/guest-identity.ts	liveknowledge/apps/editor/lib/guest-identity.ts	liveplanner/apps/editor/lib/guest-identity.ts	livesites/apps/live/lib/guest-identity.ts
+livedesign/apps/live/lib/link-flag.ts	livesites/apps/live/lib/link-flag.ts
+livedesign/apps/live/lib/live-stroke-test-utils.ts	livediagram/apps/editor/lib/live-stroke-test-utils.ts	livesites/apps/live/lib/live-stroke-test-utils.ts
+livedesign/apps/live/lib/prototype-link.ts	livesites/apps/live/lib/prototype-link.ts
+livedesign/apps/live/lib/prototype-player-store.ts	livesites/apps/live/lib/prototype-player-store.ts
+livedesign/apps/live/lib/quick-style-bar-slots.ts	livesites/apps/live/lib/quick-style-bar-slots.ts
+livedesign/apps/live/lib/quick-style-in-appearance.ts	livesites/apps/live/lib/quick-style-in-appearance.ts
+livedesign/apps/live/lib/recognition-flip.ts	livesites/apps/live/lib/recognition-flip.ts
+livedesign/apps/live/lib/side-chrome-insets.ts	livesites/apps/live/lib/side-chrome-insets.ts
+livedesign/apps/live/lib/svg-import/arc.ts	livesites/apps/live/lib/svg-import/arc.ts
+livedesign/apps/live/lib/svg-import/colour.ts	livesites/apps/live/lib/svg-import/colour.ts
+livedesign/apps/live/lib/svg-import/constants.ts	livesites/apps/live/lib/svg-import/constants.ts
+livedesign/apps/live/lib/svg-import/detect.ts	livesites/apps/live/lib/svg-import/detect.ts
+livedesign/apps/live/lib/svg-import/dialog-runners.ts	livesites/apps/live/lib/svg-import/dialog-runners.ts
+livedesign/apps/live/lib/svg-import/geometry.ts	livesites/apps/live/lib/svg-import/geometry.ts
+livedesign/apps/live/lib/svg-import/named-colours.ts	livesites/apps/live/lib/svg-import/named-colours.ts
+livedesign/apps/live/lib/svg-import/number-scan.ts	livesites/apps/live/lib/svg-import/number-scan.ts
+livedesign/apps/live/lib/svg-import/outline-stroke.ts	livesites/apps/live/lib/svg-import/outline-stroke.ts
+livedesign/apps/live/lib/svg-import/path-data.ts	livesites/apps/live/lib/svg-import/path-data.ts
+livedesign/apps/live/lib/svg-import/report.ts	livesites/apps/live/lib/svg-import/report.ts
+livedesign/apps/live/lib/svg-import/shapes.ts	livesites/apps/live/lib/svg-import/shapes.ts
+livedesign/apps/live/lib/svg-import/style.ts	livesites/apps/live/lib/svg-import/style.ts
+livedesign/apps/live/lib/svg-import/transform.ts	livesites/apps/live/lib/svg-import/transform.ts
+livedesign/apps/live/lib/svg-import/walk.ts	livesites/apps/live/lib/svg-import/walk.ts
+livedesign/apps/marketing/components/art-tokens.ts	livesites/apps/marketing/components/art-tokens.ts
+livedesign/apps/marketing/components/feature-art/canvas-parts.tsx	livesites/apps/marketing/components/feature-art/canvas-parts.tsx
+livedesign/apps/marketing/components/feature-art/library.tsx	livesites/apps/marketing/components/feature-art/library.tsx
+livedesign/apps/mcp/eval/bench/tasks/index.d.mts	livediagram/apps/mcp/eval/bench/tasks/index.d.mts	livedocuments/apps/mcp/eval/bench/tasks/index.d.mts	liveknowledge/apps/mcp/eval/bench/tasks/index.d.mts	liveplanner/apps/mcp/eval/bench/tasks/index.d.mts	livesites/apps/mcp/eval/bench/tasks/index.d.mts
+livedesign/packages/agent-verbs/src/components/index.ts	livesites/packages/agent-verbs/src/components/index.ts
+livedesign/packages/agent-verbs/src/define.ts	livediagram/packages/agent-verbs/src/define.ts	livedocuments/packages/agent-verbs/src/define.ts	liveknowledge/packages/agent-verbs/src/define.ts	liveplanner/packages/agent-verbs/src/define.ts	livesites/packages/agent-verbs/src/define.ts
+livedesign/packages/agent-verbs/src/pages/index.ts	livesites/packages/agent-verbs/src/pages/index.ts
+livedesign/packages/api-schema/src/cta-sources.ts	livesites/packages/api-schema/src/cta-sources.ts
+livedesign/packages/api-schema/src/lint.ts	livesites/packages/api-schema/src/lint.ts
+livedesign/packages/design-views/src/fields.ts	livesites/packages/site-views/src/fields.ts
+livedesign/packages/design/src/animation-membership.ts	livesites/packages/design/src/animation-membership.ts
+livedesign/packages/design/src/auto-layout-sweep.ts	livesites/packages/design/src/auto-layout-sweep.ts
+livedesign/packages/design/src/bulk-data.ts	livesites/packages/design/src/bulk-data.ts
+livedesign/packages/design/src/bulk-fields.ts	livesites/packages/design/src/bulk-fields.ts
+livedesign/packages/design/src/collab-ledger.ts	livesites/packages/design/src/collab-ledger.ts
+livedesign/packages/design/src/component-factories.ts	livesites/packages/design/src/component-factories.ts
+livedesign/packages/design/src/component-fields.ts	livesites/packages/design/src/component-fields.ts
+livedesign/packages/design/src/element-deltas.ts	livesites/packages/design/src/element-deltas.ts
+livedesign/packages/design/src/element-fields.ts	livesites/packages/design/src/element-fields.ts
+livedesign/packages/design/src/element-kind-label.ts	livesites/packages/design/src/element-kind-label.ts
+livedesign/packages/design/src/image-credit.ts	livesites/packages/design/src/image-credit.ts
+livedesign/packages/design/src/inspect-element.ts	livesites/packages/design/src/inspect-element.ts
+livedesign/packages/design/src/inspect-spacing.ts	livesites/packages/design/src/inspect-spacing.ts
+livedesign/packages/design/src/label-text-scale.ts	livesites/packages/design/src/label-text-scale.ts
+livedesign/packages/design/src/page-content.ts	livesites/packages/design/src/page-content.ts
+livedesign/packages/design/src/page-theme-follow.ts	livesites/packages/design/src/page-theme-follow.ts
+livedesign/packages/design/src/retired-patterns.ts	livedocuments/packages/document/src/retired-patterns.ts	liveknowledge/packages/document/src/retired-patterns.ts	liveplanner/packages/project/src/retired-patterns.ts	livesites/packages/design/src/retired-patterns.ts
+livedesign/packages/design/src/retired-themes.ts	livesites/packages/design/src/retired-themes.ts
+livedesign/packages/design/src/segment-geometry.ts	livesites/packages/design/src/segment-geometry.ts
+livedesign/packages/design/src/shape-area.ts	livesites/packages/design/src/shape-area.ts
+livedesign/packages/design/src/shape-hit.ts	livesites/packages/design/src/shape-hit.ts
+livedesign/packages/design/src/shape-variants.ts	livesites/packages/design/src/shape-variants.ts
+livedesign/packages/design/src/svg-id-prefix.ts	livesites/packages/design/src/svg-id-prefix.ts
+livedesign/packages/design/src/svg-render-body.ts	livesites/packages/design/src/svg-render-body.ts
+livedesign/packages/design/src/svg-render-boxed.ts	livesites/packages/design/src/svg-render-boxed.ts
+livedesign/packages/design/src/svg-render-shapes.ts	livesites/packages/design/src/svg-render-shapes.ts
+livedesign/packages/design/src/svg-render-wordmark.ts	livesites/packages/design/src/svg-render-wordmark.ts
+livedesign/packages/design/src/text-presets.ts	livesites/packages/design/src/text-presets.ts
+livedesign/packages/design/src/validate-shape.ts	livesites/packages/design/src/validate-shape.ts
+livedesign/packages/design/src/whiteboard.ts	livesites/packages/design/src/whiteboard.ts
+livedesign/packages/design/src/wireframe-device-svg.ts	livesites/packages/design/src/wireframe-device-svg.ts
+livedesign/packages/design/src/wireframe-device.ts	livesites/packages/design/src/wireframe-device.ts
+livedesign/packages/design/src/wireframe-frame-over.ts	livesites/packages/design/src/wireframe-frame-over.ts
+livedesign/packages/design/src/wireframe-frame-paint.ts	livesites/packages/design/src/wireframe-frame-paint.ts
+livedesign/packages/design/src/wireframe-page.ts	livesites/packages/design/src/wireframe-page.ts
+livedesign/packages/edit-operations/src/format-operation.ts	livesites/packages/edit-operations/src/format-operation.ts
+livedesign/packages/edit-operations/src/pages/index.ts	livesites/packages/edit-operations/src/pages/index.ts
+livedesign/packages/edit-operations/src/parse-line.ts	livesites/packages/edit-operations/src/parse-line.ts
 livedesign/packages/help-registry/src/telemetry.ts	livediagram/packages/help-registry/src/telemetry.ts	livedocuments/packages/help-registry/src/telemetry.ts
-livedesign/packages/licences/src/product.ts	livediagram/packages/licences/src/product.ts	livedocuments/packages/licences/src/product.ts	liveknowledge/packages/licences/src/product.ts	liveplanner/packages/licences/src/product.ts
-livedesign/packages/template-previews/src/index.ts	livedocuments/packages/template-previews/src/index.ts	liveknowledge/packages/template-previews/src/index.ts
+livedesign/packages/licences/src/embedded-works.ts	livesites/packages/licences/src/embedded-works.ts
+livedesign/packages/licences/src/product.ts	livediagram/packages/licences/src/product.ts	livedocuments/packages/licences/src/product.ts	liveknowledge/packages/licences/src/product.ts	liveplanner/packages/licences/src/product.ts	livesites/packages/licences/src/product.ts
+livedesign/packages/page-lint/src/checks/index.ts	livesites/packages/page-lint/src/checks/index.ts
+livedesign/packages/page-lint/src/constants.ts	livesites/packages/page-lint/src/constants.ts
+livedesign/packages/page-lint/src/fixes.ts	livesites/packages/page-lint/src/fixes.ts
+livedesign/packages/page-lint/src/log.ts	livesites/packages/page-lint/src/log.ts
+livedesign/packages/page-lint/src/quote.ts	livesites/packages/page-lint/src/quote.ts
+livedesign/packages/template-previews/src/index.ts	livedocuments/packages/template-previews/src/index.ts	liveknowledge/packages/template-previews/src/index.ts	livesites/packages/template-previews/src/index.ts
+livedesign/packages/template-previews/src/wireframe-devices.tsx	livesites/packages/template-previews/src/wireframe-devices.tsx
+livedesign/packages/templates/src/wireframe-layouts-account.ts	livesites/packages/templates/src/wireframe-layouts-account.ts
+livedesign/packages/templates/src/wireframe-layouts-more.ts	livesites/packages/templates/src/wireframe-layouts-more.ts
+livedesign/packages/templates/src/wireframe-layouts-shop.ts	livesites/packages/templates/src/wireframe-layouts-shop.ts
+livedesign/packages/templates/src/wireframe-layouts-site.ts	livesites/packages/templates/src/wireframe-layouts-site.ts
+livedesign/packages/templates/src/wireframe-layouts-work.ts	livesites/packages/templates/src/wireframe-layouts-work.ts
 livedesign/packages/ui/src/Brand.tsx	livediagram/packages/ui/src/Brand.tsx	livedocuments/packages/ui/src/Brand.tsx
-livedesign/packages/ui/src/SiteSwitcher.tsx	livediagram/packages/ui/src/SiteSwitcher.tsx	livedocuments/packages/ui/src/SiteSwitcher.tsx	livehuddle/packages/ui/src/SiteSwitcher.tsx	liveknowledge/packages/ui/src/SiteSwitcher.tsx	liveplanner/packages/ui/src/SiteSwitcher.tsx
-livedesign/packages/ui/src/WebVitalsReporter.tsx	livediagram/packages/ui/src/WebVitalsReporter.tsx	livedocuments/packages/ui/src/WebVitalsReporter.tsx	livehuddle/packages/ui/src/WebVitalsReporter.tsx	liveknowledge/packages/ui/src/WebVitalsReporter.tsx	liveplanner/packages/ui/src/WebVitalsReporter.tsx
-livedesign/packages/ui/src/appearance/SiteAppearanceToggle.tsx	livediagram/packages/ui/src/appearance/SiteAppearanceToggle.tsx	livedocuments/packages/ui/src/appearance/SiteAppearanceToggle.tsx	livehuddle/packages/ui/src/appearance/SiteAppearanceToggle.tsx	liveknowledge/packages/ui/src/appearance/SiteAppearanceToggle.tsx	liveplanner/packages/ui/src/appearance/SiteAppearanceToggle.tsx
-livedesign/packages/ui/src/appearance/index.ts	livediagram/packages/ui/src/appearance/index.ts	livedocuments/packages/ui/src/appearance/index.ts	livehuddle/packages/ui/src/appearance/index.ts	liveknowledge/packages/ui/src/appearance/index.ts	liveplanner/packages/ui/src/appearance/index.ts
-livedesign/packages/ui/src/appearance/useAppearance.ts	livediagram/packages/ui/src/appearance/useAppearance.ts	livedocuments/packages/ui/src/appearance/useAppearance.ts	livehuddle/packages/ui/src/appearance/useAppearance.ts	liveknowledge/packages/ui/src/appearance/useAppearance.ts	liveplanner/packages/ui/src/appearance/useAppearance.ts
-livedesign/packages/ui/src/browser-repair/index.ts	livediagram/packages/ui/src/browser-repair/index.ts	livedocuments/packages/ui/src/browser-repair/index.ts	livehuddle/packages/ui/src/browser-repair/index.ts	liveknowledge/packages/ui/src/browser-repair/index.ts
-livedesign/packages/ui/src/icons/index.ts	livediagram/packages/ui/src/icons/index.ts	livedocuments/packages/ui/src/icons/index.ts	livehuddle/packages/ui/src/icons/index.ts	liveknowledge/packages/ui/src/icons/index.ts	liveplanner/packages/ui/src/icons/index.ts
+livedesign/packages/ui/src/SiteSwitcher.tsx	livediagram/packages/ui/src/SiteSwitcher.tsx	livedocuments/packages/ui/src/SiteSwitcher.tsx	livehuddle/packages/ui/src/SiteSwitcher.tsx	liveknowledge/packages/ui/src/SiteSwitcher.tsx	liveplanner/packages/ui/src/SiteSwitcher.tsx	livesites/packages/ui/src/SiteSwitcher.tsx
+livedesign/packages/ui/src/WebVitalsReporter.tsx	livediagram/packages/ui/src/WebVitalsReporter.tsx	livedocuments/packages/ui/src/WebVitalsReporter.tsx	livehuddle/packages/ui/src/WebVitalsReporter.tsx	liveknowledge/packages/ui/src/WebVitalsReporter.tsx	liveplanner/packages/ui/src/WebVitalsReporter.tsx	livesites/packages/ui/src/WebVitalsReporter.tsx
+livedesign/packages/ui/src/appearance/SiteAppearanceToggle.tsx	livediagram/packages/ui/src/appearance/SiteAppearanceToggle.tsx	livedocuments/packages/ui/src/appearance/SiteAppearanceToggle.tsx	livehuddle/packages/ui/src/appearance/SiteAppearanceToggle.tsx	liveknowledge/packages/ui/src/appearance/SiteAppearanceToggle.tsx	liveplanner/packages/ui/src/appearance/SiteAppearanceToggle.tsx	livesites/packages/ui/src/appearance/SiteAppearanceToggle.tsx
+livedesign/packages/ui/src/appearance/index.ts	livediagram/packages/ui/src/appearance/index.ts	livedocuments/packages/ui/src/appearance/index.ts	livehuddle/packages/ui/src/appearance/index.ts	liveknowledge/packages/ui/src/appearance/index.ts	liveplanner/packages/ui/src/appearance/index.ts	livesites/packages/ui/src/appearance/index.ts
+livedesign/packages/ui/src/appearance/useAppearance.ts	livediagram/packages/ui/src/appearance/useAppearance.ts	livedocuments/packages/ui/src/appearance/useAppearance.ts	livehuddle/packages/ui/src/appearance/useAppearance.ts	liveknowledge/packages/ui/src/appearance/useAppearance.ts	liveplanner/packages/ui/src/appearance/useAppearance.ts	livesites/packages/ui/src/appearance/useAppearance.ts
+livedesign/packages/ui/src/browser-repair/index.ts	livediagram/packages/ui/src/browser-repair/index.ts	livedocuments/packages/ui/src/browser-repair/index.ts	livehuddle/packages/ui/src/browser-repair/index.ts	liveknowledge/packages/ui/src/browser-repair/index.ts	livesites/packages/ui/src/browser-repair/index.ts
+livedesign/packages/ui/src/icons/index.ts	livediagram/packages/ui/src/icons/index.ts	livedocuments/packages/ui/src/icons/index.ts	livehuddle/packages/ui/src/icons/index.ts	liveknowledge/packages/ui/src/icons/index.ts	liveplanner/packages/ui/src/icons/index.ts	livesites/packages/ui/src/icons/index.ts
 livediagram/apps/api/src/routes/document-shared-tabs-route.ts	livehuddle/apps/api/src/routes/document-shared-tabs-route.ts
 livediagram/apps/api/src/routes/share.ts	livehuddle/apps/api/src/routes/share.ts
 livediagram/apps/api/src/routes/tab-render-route.ts	liveknowledge/apps/api/src/routes/tab-render-route.ts

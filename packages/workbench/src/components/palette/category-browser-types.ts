@@ -41,7 +41,15 @@ export type CategoryBrowserProps<T> = {
   // A preview gallery's pane (PaletteCategoryRail `gallery`), for entries bigger than a glyph: the Diagrams gallery's
   // cards. It hugs its tallest group, up to the room its flyout has.
   gallery?: boolean;
+  // A search with no hits here that has some somewhere the host knows (livesites's other galleries): its line and its
+  // way there, in place of the bare no-match state. Absent, or null for these words, the no-match state is as ever.
+  elsewhere?: NoMatchesElsewhere | undefined;
 };
+
+/** Where a search with no hits here does find some: the no-match state's line and its one way forward. */
+export type NoMatchesElsewhere = (
+  query: string,
+) => { hint: string; go: { label: string; onClick: () => void } } | null;
 
 /** The editor's browse component, generic over what its groups hold. */
 export type CategoryBrowser = <T>(props: CategoryBrowserProps<T>) => ReactNode;

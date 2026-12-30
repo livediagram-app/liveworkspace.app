@@ -25,7 +25,8 @@ export function RoleSwitch<T extends string>({
   // The group's accessible name ("Role for the file you connect").
   label: string;
   describedBy?: string;
-  // `small` in a panel's list; `large` on a page, where it is a 44px target.
+  // `small` in a panel's list; `large` on a page, 56px tall to stand level with a page's 56px field (Set It Up's
+  // Project Name).
   size?: 'small' | 'large';
 }) {
   const count = options.length;
@@ -75,7 +76,7 @@ export function RoleSwitch<T extends string>({
             data-value={option.value}
             onClick={() => onChange(option.value)}
             className={`relative z-10 cursor-pointer rounded-lg px-2 font-semibold outline-none transition-colors duration-micro focus-visible:ring-2 focus-visible:ring-[var(--cp-accent)] motion-reduce:transition-none ${
-              size === 'large' ? 'min-h-11 text-sm' : 'py-1.5 text-[12px]'
+              size === 'large' ? 'min-h-13 text-sm' : 'py-1.5 text-[12px]'
             } ${on ? 'text-[var(--cp-text)]' : 'text-[var(--cp-muted)] hover:text-[var(--cp-text)]'}`}
           >
             {option.label}

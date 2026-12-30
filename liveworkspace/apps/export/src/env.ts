@@ -16,12 +16,14 @@ export interface Env {
   APP_ORIGIN_LIVEDESIGN?: string;
   APP_ORIGIN_LIVEHUDDLE?: string;
   APP_ORIGIN_LIVEKNOWLEDGE?: string;
+  APP_ORIGIN_LIVESITES?: string;
   DATA_EXPORT_KEY_LIVEDIAGRAM?: string;
   DATA_EXPORT_KEY_LIVEPLANNER?: string;
   DATA_EXPORT_KEY_LIVEDOCUMENTS?: string;
   DATA_EXPORT_KEY_LIVEDESIGN?: string;
   DATA_EXPORT_KEY_LIVEHUDDLE?: string;
   DATA_EXPORT_KEY_LIVEKNOWLEDGE?: string;
+  DATA_EXPORT_KEY_LIVESITES?: string;
   INDEX?: Fetcher;
   MEDIA?: Fetcher;
   ACCOUNTS?: Fetcher;
@@ -44,6 +46,7 @@ const ORIGIN_OF: Record<App, keyof Env> = {
   livedesign: 'APP_ORIGIN_LIVEDESIGN',
   livehuddle: 'APP_ORIGIN_LIVEHUDDLE',
   liveknowledge: 'APP_ORIGIN_LIVEKNOWLEDGE',
+  livesites: 'APP_ORIGIN_LIVESITES',
 };
 
 const KEY_OF: Record<App, keyof Env> = {
@@ -53,6 +56,7 @@ const KEY_OF: Record<App, keyof Env> = {
   livedesign: 'DATA_EXPORT_KEY_LIVEDESIGN',
   livehuddle: 'DATA_EXPORT_KEY_LIVEHUDDLE',
   liveknowledge: 'DATA_EXPORT_KEY_LIVEKNOWLEDGE',
+  livesites: 'DATA_EXPORT_KEY_LIVESITES',
 };
 
 export function appOrigin(env: Env, app: App): string | undefined {

@@ -5,14 +5,14 @@
 // never from the address bar. Anything else goes to Home.
 import { hasControlOrSpace, sameOriginPath } from '@liveworkspace/auth-client/return-path';
 import { appOrigin, workspaceOrigin } from '@/lib/explorer/page-app';
-import { WELCOME_APPS } from './stage-parts';
+import { ALL_WELCOME_APPS } from './stage-parts';
 
 /** Where a refused destination goes instead. */
 export const DESTINATION_FALLBACK = '/explorer';
 
 /** The origins the welcome may leave for: this page's, liveworkspace.app's and each app's. */
 export function productOrigins(): ReadonlySet<string> {
-  return new Set([window.location.origin, workspaceOrigin(), ...WELCOME_APPS.map(appOrigin)]);
+  return new Set([window.location.origin, workspaceOrigin(), ...ALL_WELCOME_APPS.map(appOrigin)]);
 }
 
 /** The destination when it is safe to navigate to, else Home. */

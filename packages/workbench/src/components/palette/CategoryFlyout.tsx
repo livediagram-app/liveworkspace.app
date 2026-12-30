@@ -59,7 +59,13 @@ export function CategoryFlyout<T extends FlyoutTile<T>, A, P>({
   const itemProps = { kit, actions, pendingDraw, onPress: pressTile, onHover: hover, sideOpenId };
 
   return (
-    <div data-tour-id="palette-category-menu" className="flex flex-col">
+    // A catalogue's rail search sits right under the header, so the header and the search read as one block with the
+    // one rule under the search (livediagram/docs/specs/010-palette/palette-category-browse.md "One rule under the
+    // search"): the header drops its own hairline and its foot padding, so the search sits evenly between the header's line and the rule.
+    <div
+      data-tour-id="palette-category-menu"
+      className="flex flex-col [&:has([data-rail-search])>header]:border-b-0 [&:has([data-rail-search])>header]:pb-0"
+    >
       <FlyoutHeader
         icon={category.icon}
         title={category.label}

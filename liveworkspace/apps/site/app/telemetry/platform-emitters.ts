@@ -30,6 +30,7 @@
 // An app sees only the events its own vocabulary takes (the service stores nothing else for it), so a
 // revoked pass counts as liveplanner's Project·Removed and as the others' Document·Removed.
 
+import { existsSync } from 'node:fs';
 import { resolve } from 'node:path';
 import {
   EXPLORER_TELEMETRY_EVENTS,
@@ -173,13 +174,15 @@ export function platformEmailKinds(): string[] {
 const SHARED_SITE_ROOTS = ['liveworkspace/packages/help-site/src'];
 
 // What an app's edition of the one help centre sends in its name (liveworkspace/apps/help/editions/<app>: the
-// Repair this Browser tool's copied diagnostics and repairs), with paths from the monorepo root.
+// Repair this Browser tool's copied diagnostics and repairs), with paths from the monorepo root. An app whose edition
+// is not made yet sends nothing through one.
 const helpEditionCache = new Map<string, Emit[]>();
 
 export function helpEditionEmitters(app: string): Emit[] {
   let emits = helpEditionCache.get(app);
   if (!emits) {
-    emits = scanEmitters(MONOREPO, [`liveworkspace/apps/help/editions/${app}`], '');
+    const edition = `liveworkspace/apps/help/editions/${app}`;
+    emits = existsSync(resolve(MONOREPO, edition)) ? scanEmitters(MONOREPO, [edition], '') : [];
     helpEditionCache.set(app, emits);
   }
   return emits;

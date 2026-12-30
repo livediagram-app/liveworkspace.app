@@ -121,7 +121,13 @@ export function workerSteps(
   }
   if (worker.build) {
     const hosted = `${worker.product}/apps/api/scripts/hosted-vars.mjs`;
-    const extraEnv = { NEXT_PUBLIC_BUILD_ID: ref, ...(pro && { NEXT_PUBLIC_PRO_ENABLED: 'true' }) };
+    // The environment it is built for: production's builds leave out the apps held there (UNLISTED_APPS in
+    // @liveworkspace/sites; liveworkspace/docs/specs/002-architecture/integrating-an-app.md "Unlisted until launch").
+    const extraEnv = {
+      NEXT_PUBLIC_BUILD_ID: ref,
+      NEXT_PUBLIC_DEPLOY_ENV: environment,
+      ...(pro && { NEXT_PUBLIC_PRO_ENABLED: 'true' }),
+    };
     const hasHosted = exists(hosted);
     // Staging's sites name staging's one MCP (liveworkspace/docs/specs/021-mcp/mcp.md), which runs every app's MCP
     // package: each product's, and liveworkspace.app's (its Build with AI page, which has no hosted vars). A product

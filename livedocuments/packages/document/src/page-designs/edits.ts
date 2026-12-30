@@ -11,7 +11,7 @@ import {
   samePageDesign,
   type PageDesign,
   type PageDesignOverride,
-} from './tuning';
+} from '@liveworkspace/page-designs/tuning';
 
 type DesignTab = Pick<Tab, 'elements'> & {
   pages?: unknown;

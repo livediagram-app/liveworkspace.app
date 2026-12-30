@@ -1,7 +1,12 @@
 'use client';
 
 import { useState, type ButtonHTMLAttributes, type CSSProperties, type ReactNode } from 'react';
-import type { BrowserCategory, CategoryBrowser } from './category-browser-types';
+import type {
+  BrowserCategory,
+  CategoryBrowser,
+  NoMatchesElsewhere,
+} from './category-browser-types';
+import type { RailSection } from './palette-tools-nav';
 import { DEFAULT_HINT, FlyoutFooter, Kbd, TOUCH_HINT } from './category-flyout-items';
 import { ResultGroup } from './PaletteResultGroup';
 
@@ -27,6 +32,8 @@ export type PreviewGalleryGroup<T> = {
   label: string;
   icon: ReactNode;
   items: T[];
+  // The heading the rail files it under, with its neighbours that share it (livesites's Connected kinds by app).
+  section?: RailSection | undefined;
 };
 
 /** The gallery, made once per editor at module scope with its browse. */
@@ -47,6 +54,9 @@ export function createPreviewGalleryTab({
     searchInput,
     telemetry,
     hint = { click: DEFAULT_HINT, touch: TOUCH_HINT },
+    initialQuery = '',
+    elsewhere,
+    footerLines = 2,
   }: {
     // The category's name, for the browse's breadcrumb where it drills in.
     root: string;
@@ -72,14 +82,22 @@ export function createPreviewGalleryTab({
     telemetry: { openedType: string; searchedType: string };
     // The footer's line while nothing is pointed at, for a pointer and for touch.
     hint?: { click: string; touch: string };
+    // The footer's lines of description under the name: 1 where every card already shows its own line (livesites's
+    // section galleries), so the footer stands no taller than it needs.
+    footerLines?: 1 | 2;
+    // The words the search opens with (livesites's gallery opened from another's no-match state, its search kept).
+    initialQuery?: string;
+    // Where a search with no hits here finds some (CategoryBrowserProps `elsewhere`).
+    elsewhere?: NoMatchesElsewhere | undefined;
   }) {
-    const [query, setQuery] = useState('');
+    const [query, setQuery] = useState(initialQuery);
     const [hovered, setHovered] = useState<T | null>(null);
     const categories: BrowserCategory<T>[] = groups.map((g) => ({
       id: g.id,
       label: g.label,
       icon: g.icon,
       items: g.items,
+      section: g.section,
     }));
     const open = groups.some((g) => g.id === group) ? group : (groups[0]?.id ?? null);
     // By id: a host may hand the same items as new objects each render (Shapes' sides are built afresh). An item in
@@ -136,6 +154,7 @@ export function createPreviewGalleryTab({
           searchInput={searchInput}
           telemetry={telemetry}
           things={things}
+          elsewhere={elsewhere}
           matchGroups={(matches) =>
             hitsByGroup(matches).map(({ group: g, items }) => ({
               id: g.id,
@@ -144,7 +163,7 @@ export function createPreviewGalleryTab({
             }))
           }
         />
-        <FlyoutFooter item={shown} hint={hint.click} touchHint={hint.touch} />
+        <FlyoutFooter item={shown} hint={hint.click} touchHint={hint.touch} lines={footerLines} />
       </div>
     );
   }
@@ -154,12 +173,22 @@ export function createPreviewGalleryTab({
 
 /** The cards of a preview gallery: two across, at every width the flyout takes. A wide card (a strip of a diagram)
  *  takes a row of its own, and the next two narrow cards pair up beside each other rather than leave a gap. */
-export function PreviewCardGrid({ children }: { children: ReactNode }) {
+export function PreviewCardGrid({
+  children,
+  hug = false,
+}: {
+  children: ReactNode;
+  // Each row as tall as its own card (livesites's sections, whose pictures each set their own height), never stretched
+  // to the pane or to the tallest card.
+  hug?: boolean;
+}) {
   // pt-1: room under the pane's sticky heading for a card lifting on hover, so its top edge is never cut.
   // Its rows share what height the pane has (auto-rows-fr, flex-1 in a gallery's pane), so a group shorter than the
   // pane stretches its cards to its foot rather than leave a blank under them.
   return (
-    <ul className="grid flex-1 grid-flow-row-dense auto-rows-fr grid-cols-2 gap-2 pt-1">
+    <ul
+      className={`grid grid-flow-row-dense grid-cols-2 gap-2 pt-1 ${hug ? 'content-start items-start' : 'flex-1 auto-rows-fr'}`}
+    >
       {children}
     </ul>
   );
@@ -169,6 +198,9 @@ export function PreviewCardGrid({ children }: { children: ReactNode }) {
  *  fills a plate stretched taller than its least). */
 export const PREVIEW_PLATE_CLASS =
   'relative flex min-h-[136px] flex-1 w-full items-center justify-center overflow-hidden rounded-lg ring-1 ring-inset ring-slate-900/5 max-sm:min-h-[112px] dark:ring-white/10';
+// A plate whose height the host sets.
+const PREVIEW_PLATE_SIZED_CLASS =
+  'relative flex shrink-0 w-full items-center justify-center overflow-hidden rounded-lg ring-1 ring-inset ring-slate-900/5 dark:ring-white/10';
 
 /** One card of a preview gallery: the picture of what it places on a scrap of the canvas, its name with its key and
  *  one line under it, pressed while `active` (armed). The button's own props (its press, drag, names and the
@@ -183,6 +215,7 @@ export function PreviewCard({
   disabled = false,
   index = 0,
   wide = false,
+  plateHeight,
   ...button
 }: Omit<ButtonHTMLAttributes<HTMLButtonElement>, 'name'> & {
   // The picture: the editor's drawing of exactly what the card places.
@@ -199,6 +232,10 @@ export function PreviewCard({
   // A picture much wider than tall (a row of chevrons, a timeline): the card takes the row, so it reads at twice the
   // size.
   wide?: boolean;
+  // The plate's height in px where the host knows the picture's shape (livesites's short header and footer sections), in
+  // place of the default, so a short picture is not lost in a tall plate.
+  // 'auto': the picture sets the plate's height.
+  plateHeight?: number | 'auto';
 }) {
   return (
     <li
@@ -218,7 +255,14 @@ export function PreviewCard({
               : 'ring-slate-200 hover:-translate-y-px hover:shadow-md hover:ring-slate-300 motion-reduce:hover:translate-y-0 dark:ring-slate-700/80 dark:hover:ring-slate-600'
         }`}
       >
-        <span aria-hidden className={PREVIEW_PLATE_CLASS} style={{ backgroundColor: paper }}>
+        <span
+          aria-hidden
+          className={plateHeight ? PREVIEW_PLATE_SIZED_CLASS : PREVIEW_PLATE_CLASS}
+          style={{
+            backgroundColor: paper,
+            ...(typeof plateHeight === 'number' ? { height: plateHeight } : {}),
+          }}
+        >
           {preview}
         </span>
         <span className="flex min-w-0 flex-col gap-0.5 px-1">
@@ -231,7 +275,11 @@ export function PreviewCard({
               </span>
             ) : null}
           </span>
-          <span className="line-clamp-2 text-[11.5px] leading-snug text-slate-500 dark:text-slate-400">
+          {/* Two lines kept for every blurb, one line or two, so two cards in a row draw their pictures alike; a card alone
+              on its row keeps only what its blurb needs. */}
+          <span
+            className={`line-clamp-2 text-[11.5px] leading-snug text-slate-500 dark:text-slate-400 ${wide ? '' : 'min-h-[2lh]'}`}
+          >
             {blurb}
           </span>
         </span>

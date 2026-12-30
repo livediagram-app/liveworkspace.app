@@ -48,7 +48,7 @@ export function createTabFolderVerb<Ctx extends VerbContext>({
       status: 400,
       code: 'usage',
       message,
-      hint: `${cli} tab folder <doc> --tab <tab> --folder <name>, --tab <tab> --loose, --rename <folder> --to <name>, or --ungroup <folder>`,
+      hint: `${cli} tab folder <${fileKey}> --tab <tab> --folder <name>, --tab <tab> --loose, --rename <folder> --to <name>, or --ungroup <folder>`,
     });
 
   // The one change the flags name.

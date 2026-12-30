@@ -52,6 +52,9 @@ const ALLOWED: Readonly<Record<string, string>> = {
   'livedesign/apps/live/components/chrome/SignInPrompt.tsx': 'sign-in, its own family',
   'livehuddle/apps/editor/components/chrome/SignInPrompt.tsx': 'sign-in, its own family',
   'liveknowledge/apps/editor/components/chrome/SignInPrompt.tsx': 'sign-in, its own family',
+  'livesites/apps/live/components/chrome/SignInPrompt.tsx': 'sign-in, its own family',
+  'livesites/apps/live/components/publish/PublishProgress.tsx':
+    "a publish's result card, Live or failed, with its links and problems",
   'liveknowledge/apps/editor/components/courses/CourseLearn.tsx':
     'the bar over a course being previewed, with its way back',
   'liveknowledge/apps/editor/components/courses/CourseResults.tsx': 'the answers to mark, a card',
@@ -102,6 +105,7 @@ function PRODUCT_APPS(): string[] {
     'livedesign',
     'livehuddle',
     'liveknowledge',
+    'livesites',
   ].map((p) => `${p}/apps`);
 }
 

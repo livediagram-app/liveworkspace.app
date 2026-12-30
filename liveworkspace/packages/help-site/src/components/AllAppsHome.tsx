@@ -1,4 +1,4 @@
-import { APP_ORDER, helpUrl, type AppId } from '@liveworkspace/help-registry';
+import { LISTED_APP_ORDER, helpUrl, type AppId } from '@liveworkspace/help-registry';
 import { APP_SITES } from '@liveworkspace/sites';
 import { appBandStyle, BAND_CLASS, BAND_INK_CLASS } from '../lib/app-palette';
 import type { HelpHomeLayout } from '../lib/home';
@@ -10,13 +10,23 @@ import { HelpHome } from './HelpHome';
 import { SiteLink } from './SiteLink';
 
 // The All Apps home at www.liveworkspace.app/help (liveworkspace/docs/specs/017-help/help-centre.md "The home
-// pages"): "Help for every app" with the guide count across apps, search and Popular chips; Pick an App, five tiles
+// pages"): "Help for every app" with the guide count across apps, search and Popular chips; Pick an App, a tile per app,
 // each with its mark on a band in its palette, its line and its guide count, linking to its help; then the edition's
 // layout (New to liveworkspace?, Written once for every app, the shared categories) and Still Stuck, drawn by the
 // same HelpHome every app's help uses.
 
 function pitchOf(app: AppId): string {
   return APP_SITES.find((s) => s.name === app)?.pitch ?? '';
+}
+
+/** The classes that centre the last tile when it sits alone on its row: on two columns (sm) and on three (lg). */
+export function lastAlone(index: number, count: number): string | undefined {
+  if (index !== count - 1) return undefined;
+  const classes: string[] = [];
+  if (count % 2 === 1) classes.push('sm:col-span-2 sm:mx-auto sm:w-[calc(50%-0.5rem)]');
+  if (count % 3 === 1) classes.push('lg:col-span-1 lg:col-start-2 lg:mx-0 lg:w-auto');
+  else if (count % 2 === 1) classes.push('lg:col-span-1 lg:mx-0 lg:w-auto');
+  return classes.join(' ') || undefined;
 }
 
 /** Pick an App: every app's help, each on its address in the page's deployment (SiteLink). */
@@ -34,10 +44,11 @@ export function PickAnApp({ counts }: { counts: Partial<Record<AppId, number>> }
           Help for the app you are using
         </h2>
       </div>
-      {/* The apps: three across (two by two from sm) makes full rows, where five across left liveknowledge alone. */}
+      {/* Three across (two from sm); an app left alone on the last row is centred under the others, as the Explorer's
+          All Apps tiles are, rather than left at the row's start. */}
       <ul className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
-        {APP_ORDER.map((app) => (
-          <li key={app}>
+        {LISTED_APP_ORDER.map((app, i) => (
+          <li key={app} className={lastAlone(i, LISTED_APP_ORDER.length)}>
             <SiteLink
               href={`${helpUrl(app)}/`}
               data-pick-app={app}

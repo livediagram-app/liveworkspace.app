@@ -1,6 +1,6 @@
 import { BrandMark, type BrandApp } from '@liveworkspace/brand';
 import { lucideCheck } from '@liveworkspace/icons/lucide';
-import { APP_SITES } from '@liveworkspace/sites';
+import { LISTED_APP_SITES } from '@liveworkspace/sites';
 import { lucideGlyph } from '@liveworkspace/ui';
 import type { ReactNode } from 'react';
 import {
@@ -128,7 +128,7 @@ export function PricingFreeFeatures() {
               </ul>
             </div>
             <ul className="grid flex-1 grid-cols-2 gap-2 sm:grid-cols-3" aria-label="The apps">
-              {APP_SITES.map((site) => (
+              {LISTED_APP_SITES.map((site) => (
                 <li
                   key={site.name}
                   className="flex flex-col items-start gap-2 rounded-xl border border-slate-100 bg-slate-50 p-3 dark:border-slate-800 dark:bg-slate-800/50"

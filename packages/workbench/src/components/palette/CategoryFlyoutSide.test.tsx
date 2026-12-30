@@ -76,6 +76,17 @@ describe('a side panel’s place', () => {
     expect(leftOf(right.right)).toBe(1090 - 8 - SIDE_PX);
   });
 
+  it('opens a tile across a one-column flyout beside it, the right first, else the left', () => {
+    const right = sidePlacement(layout({ flyout: [275, 579], tile: [283, 571] }), def)!;
+    expect(leftOf(right.right)).toBe(579 + 8);
+    document.body.innerHTML = '';
+    const left = sidePlacement(
+      layout({ flyout: [1100, 1404], tile: [1108, 1396], windowWidth: 1440 }),
+      def,
+    )!;
+    expect(leftOf(left.right)).toBe(1100 - 8 - SIDE_PX);
+  });
+
   it('has no place outside a flyout', () => {
     expect(sidePlacement(document.createElement('button'), def)).toBeNull();
   });

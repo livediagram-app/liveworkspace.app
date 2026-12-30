@@ -1034,6 +1034,16 @@ export const ROUTE_MANIFEST: RouteSpec[] = [
   },
   {
     method: 'GET',
+    path: '/projects/{id}/card-targets',
+    segment: 'projects',
+    tag: 'Plans',
+    summary:
+      "The card types the plan's boards show, each with the columns its cards can be seen in: { types: [{ id, label, columns: [{ status, name }] }] }. Where another app may make cards (a livesites Contact form's Send Answers To Plan). An Editor of the whole plan.",
+    auth: 'guest-or-clerk',
+    statuses: [200, 403, 404, 405],
+  },
+  {
+    method: 'GET',
     path: '/projects/{id}/email-intake',
     segment: 'projects',
     tag: 'Email to Board',

@@ -64,7 +64,7 @@ describe('BARE_WWW_TRANSITION', () => {
     const outside = APP_SITES.map((site) => site.id).filter(
       (id) => !BARE_WWW_TRANSITION.domains.includes(id),
     );
-    expect(outside).toEqual(['livehuddle.app', 'liveknowledge.app']);
+    expect(outside).toEqual(['livehuddle.app', 'liveknowledge.app', 'livesites.app']);
   });
 
   it('outlives a year-long guest token minted on the day of the move', () => {
