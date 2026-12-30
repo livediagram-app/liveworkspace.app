@@ -1,7 +1,9 @@
 // Catch Up (docs/specs/026-plan/catch-up.md; blueprint catch-up.md C1): what other people changed on a plan in a
 // range, from the cards' own history entries, the threads' comments and the cards as they stand, each card listed once
-// under the first group it belongs to. Pure: the editor hands in what it read and holds.
+// under the first group it belongs to. A card's group follows where it stands now, so a look it no longer needs is not
+// asked for. Pure: the editor hands in what it read and holds.
 
+import { isFlagged } from './board';
 import { isArchived, isTrashed, type PlanBoardSetup } from './board-model';
 import { doneColumnsOf } from './done-columns';
 import { itemStatus, type Item } from './item';
@@ -24,7 +26,8 @@ export const CATCH_UP_ENTRIES_MAX = 5_000;
 /** How many cards the AI summary is told about (D191). */
 export const CATCH_UP_SUMMARY_CARDS_MAX = 12;
 
-/** A card's one kind is the first of these it qualifies for: what needs a look, then what is moving along. */
+/** A card's one kind is the first of these it qualifies for, as it stands now: what needs a look, then what is moving
+ *  along. A card finished in the range and still done needs no look, so it is Finished. */
 export const CATCH_UP_GROUPS = [
   'overdue',
   'back',
@@ -218,6 +221,48 @@ function classify(
   }
 }
 
+// The cards moved into Done in the range and still done: whatever needed a look on them before has been dealt with.
+function finishedSince(
+  sorted: readonly CatchUpEntry[],
+  items: ReadonlyMap<string, Item>,
+  order: CatchUpColumnOrder,
+  since: number,
+): ReadonlySet<string> {
+  const out = new Set<string>();
+  for (const { itemId, at, changes } of sorted) {
+    const item = items.get(itemId);
+    if (at < since || !item || !isDone(order, itemStatus(item))) continue;
+    if (changes.some((c) => c.kind === 'moved' && classify(c, order).group === 'finished'))
+      out.add(itemId);
+  }
+  return out;
+}
+
+// A change's group as its card stands now: a finish counts only while the card is still done, a move back only while
+// the card is still behind where it was, a flag only while it is still flagged. Otherwise it is an Other Change.
+function standing(
+  change: ItemHistoryChange,
+  item: Item,
+  order: CatchUpColumnOrder,
+  finished: boolean,
+): { group: CatchUpGroupId; note: CatchUpNote } {
+  const said = classify(change, order);
+  // A card in the Trash is listed under Other Changes, whatever else happened to it in the range.
+  if (isTrashed(item)) return { ...said, group: 'other' };
+  const status = itemStatus(item);
+  if (said.group === 'finished' && !isDone(order, status)) return { ...said, group: 'other' };
+  if (said.group !== 'back') return said;
+  const flag = change.kind === 'flagged';
+  const holds =
+    !finished &&
+    (change.kind === 'moved' ? movedBack(order, change.from, status ?? null) : isFlagged(item));
+  if (holds) return said;
+  // A flag since cleared (by the reader, whose own entries are left out) is never said as a flag still up.
+  return flag && !isFlagged(item)
+    ? { group: 'other', note: { kind: 'changed', change: { kind: 'unflagged' } } }
+    : { ...said, group: 'other' };
+}
+
 // Who an overdue card is assigned to, none when unassigned.
 function assigneeOf(item: Item): CatchUpPerson[] {
   const a = item.fields['assignee'];
@@ -236,8 +281,8 @@ function assigneeOf(item: Item): CatchUpPerson[] {
 /**
  * The range's catch up: `entries` (anyone's but the reader's, any order), `comments` (the same), the cards as they
  * stand, the boards' order, and the range `[since, now]`. Each card is listed once, under the first group of
- * CATCH_UP_GROUPS it qualifies for (needing a look wins over moving along); a card not among `items` (deleted for good) is left out. Finished needs the card
- * still done, and a card in the Trash is listed under Other Changes.
+ * CATCH_UP_GROUPS it qualifies for as it stands now; a card not among `items` (deleted for good) is left out. A card
+ * in the Trash is listed under Other Changes.
  */
 export function catchUpOf(input: {
   entries: readonly CatchUpEntry[];
@@ -270,19 +315,15 @@ export function catchUpOf(input: {
   };
   // Oldest first, so a later change of the same group is the row's note.
   const sorted = [...entries].sort((a, b) => a.at - b.at);
+  const finished = finishedSince(sorted, items, order, since);
   for (const entry of sorted) {
     if (entry.at < since) continue;
     const item = items.get(entry.itemId);
     if (!item) continue;
-    // A card in the Trash is listed under Other Changes, whatever else happened to it in the range.
-    const trashed = isTrashed(item);
     const by = entryBy(entry);
     for (const change of entry.changes) {
-      const { group, note: n } = classify(change, order);
-      // A finish counts only while the card is still done.
-      const g =
-        trashed || (group === 'finished' && !isDone(order, itemStatus(item))) ? 'other' : group;
-      note(entry.itemId, g, entry.at, by, n);
+      const { group, note: n } = standing(change, item, order, finished.has(entry.itemId));
+      note(entry.itemId, group, entry.at, by, n);
     }
   }
   // Now Overdue: a due day in [the range's first day, today) on a live card not done.

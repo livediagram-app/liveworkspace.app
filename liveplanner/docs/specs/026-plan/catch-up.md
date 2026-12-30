@@ -62,19 +62,22 @@ looked?" at a glance, with the cards of one day under it for whoever wants them.
 
 ## The kinds
 
-Every card changed in the range is one block, under the first kind it belongs to in this order. **Needing a look wins
-over moving along**, so a card moved back or now overdue is never hidden behind something else that happened to it:
+Every card changed in the range is one block, under the first kind it belongs to in this order. **A card's kind follows
+where it stands now**, so Catch Up says what needs the reader now: a card finished since it moved back is finished, and
+a flag since cleared asks for nothing.
 
-1. **Now Overdue** (needs a look): its due date fell in the range (after the range's start, before today) and it is not
-   in a Done status, not archived and not in the Trash. Not a change anybody made, so the reader's own cards count too.
-   It is on the day after its due date, the day it became overdue.
-2. **Moved Back or Flagged** (needs a look): moved to an earlier column (below), or flagged ([Flags](items.md#flags)),
-   whatever else happened to it since.
+1. **Now Overdue** (needs a look): its due date fell in the range (after the range's start, before today) and it is
+   still overdue: not in a Done status, not archived and not in the Trash. Not a change anybody made, so the reader's
+   own cards count too. It is on the day after its due date, the day it became overdue.
+2. **Moved Back or Flagged** (needs a look): moved to an earlier column (below) and **still behind** where it was before
+   that move, or flagged ([Flags](items.md#flags)) and **still flagged**, whatever else happened to it since. A card
+   finished in the range and still Done is Finished instead, flagged or not.
 3. **Finished** (moving along): moved into a Done status (a [done column](plan-board.md#done-columns)) from one that is
    not, and still in a Done status.
 4. **New** (moving along): created in the range.
 5. **Discussed**: a comment counted in the range and nothing else. It has no block: comments are counted, not drawn.
-6. **Other Changes** (moving along): anything else (a forward move, a field set, archived, trashed, a type changed).
+6. **Other Changes** (moving along): anything else (a forward move, a field set, archived, trashed, a type changed), a
+   move back since made up and a flag since cleared (its row says the flag was removed) among them.
 
 - **Earlier column**: a move whose new status is in an earlier phase than the old (Not Started before In Progress
   before Done, the phases the plan views read: [plan-views.md](plan-views.md#what-a-plan-view-reads)), or in the same

@@ -132,8 +132,9 @@ describe('catchUpColumns', () => {
         entry(c, at(17), { kind: 'set', field: 'title', value: 'x' }),
       ],
     );
-    expect(columns.map((x) => x.below.length)).toEqual([0, 1, 0, 0]);
-    expect(columns.every((x) => x.above.length === 0)).toBe(true);
+    // Finished since it moved back, so it is above the line on the day it was finished, and nowhere else.
+    expect(columns.map((x) => x.above.length)).toEqual([0, 0, 1, 0]);
+    expect(columns.every((x) => x.below.length === 0)).toBe(true);
   });
 
   it('counts comments on their own day and lists their cards there, once each', () => {

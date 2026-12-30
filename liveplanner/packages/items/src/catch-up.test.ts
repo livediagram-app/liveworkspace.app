@@ -21,7 +21,7 @@ import type { PlanBoardSetup } from './board-model';
 import { item } from './test-items';
 
 // Catch Up's grouping (docs/specs/026-plan/catch-up.md "The kinds"): one row per card, under the first group it
-// belongs to, needing a look before moving along: Now Overdue, Moved Back or Flagged, Finished, New, Discussed, Other.
+// belongs to as it stands now: Now Overdue, Moved Back or Flagged, Finished, New, Discussed, Other.
 
 const HOUR = 3_600_000;
 const DAY = 24 * HOUR;
@@ -184,23 +184,83 @@ describe('catchUpOf groups', () => {
     expect(r.groups[0]!.rows[0]).toMatchObject({ who: [by('Sam')], note: { kind: 'created' } });
   });
 
-  it('lets a card that needs a look win over moving along, whatever came later', () => {
-    const back = card({ status: 'done' });
-    const flagged = card({ status: 'todo' });
+  it('lets a card that needs a look now win over moving along, whatever came later', () => {
+    const flagged = card({ status: 'todo', flagged: true });
     const late = card({ status: 'doing', due: '2026-12-16' });
-    const r = run(map(back, flagged, late), [
-      entry(back, NOW - 5 * HOUR, [{ kind: 'moved', from: 'review', to: 'doing' }]),
-      entry(back, NOW - HOUR, [{ kind: 'moved', from: 'doing', to: 'done' }]),
+    const r = run(map(flagged, late), [
       entry(flagged, NOW - 4 * HOUR, [{ kind: 'flagged' }]),
-      entry(flagged, NOW - 6 * HOUR, [{ kind: 'created', status: 'todo' }]),
+      entry(flagged, NOW - HOUR, [{ kind: 'created', status: 'todo' }]),
       entry(late, NOW - HOUR, [{ kind: 'moved', from: 'review', to: 'doing' }]),
     ]);
-    expect(groupOf(r, back.id)).toBe('back');
-    // On the day it moved back, not the day it was finished.
-    expect(r.groups[1]!.rows.find((x) => x.itemId === back.id)!.at).toBe(NOW - 5 * HOUR);
     expect(groupOf(r, flagged.id)).toBe('back');
     expect(groupOf(r, late.id)).toBe('overdue');
-    expect(r.cards).toBe(3);
+    expect(r.cards).toBe(2);
+  });
+
+  it('reads a card moved back and finished since as Finished, on the day it was finished', () => {
+    const a = card({ status: 'done' });
+    const r = run(map(a), [
+      entry(a, NOW - 30 * HOUR, [{ kind: 'moved', from: 'review', to: 'doing' }], 'Ali'),
+      entry(a, NOW - HOUR, [{ kind: 'moved', from: 'doing', to: 'done' }]),
+    ]);
+    expect(groupOf(r, a.id)).toBe('finished');
+    expect(r.groups[0]!.rows[0]).toMatchObject({ at: NOW - HOUR, who: [by('Sam')] });
+    expect(r.counts.back).toBe(0);
+  });
+
+  it('reads a finished card as Finished even while it is still flagged', () => {
+    const a = card({ status: 'done', flagged: true });
+    const r = run(map(a), [
+      entry(a, NOW - 2 * HOUR, [{ kind: 'flagged' }]),
+      entry(a, NOW - HOUR, [{ kind: 'moved', from: 'doing', to: 'done' }]),
+    ]);
+    expect(groupOf(r, a.id)).toBe('finished');
+  });
+
+  it('counts a move back only while the card is still behind where it was', () => {
+    const forward = card({ status: 'review' });
+    const partly = card({ status: 'doing' });
+    const r = run(map(forward, partly), [
+      // Moved back, then forward again to where it was.
+      entry(forward, NOW - 3 * HOUR, [{ kind: 'moved', from: 'review', to: 'doing' }]),
+      entry(forward, NOW - HOUR, [{ kind: 'moved', from: 'doing', to: 'review' }]),
+      // Two steps back, one forward: still behind Done.
+      entry(partly, NOW - 4 * HOUR, [{ kind: 'moved', from: 'done', to: 'todo' }]),
+      entry(partly, NOW - HOUR, [{ kind: 'moved', from: 'todo', to: 'doing' }]),
+    ]);
+    expect(groupOf(r, forward.id)).toBe('other');
+    expect(groupOf(r, partly.id)).toBe('back');
+    expect(r.groups[0]!.rows[0]!.at).toBe(NOW - 4 * HOUR);
+    expect(r.counts.back).toBe(1);
+  });
+
+  it('counts a flag only while the card is still flagged, and never says a cleared one is up', () => {
+    const cleared = card({ status: 'todo' });
+    const made = card({ status: 'todo' });
+    const r = run(map(cleared, made), [
+      entry(cleared, NOW - 2 * HOUR, [{ kind: 'flagged' }]),
+      entry(made, NOW - 3 * HOUR, [{ kind: 'created', status: 'todo' }]),
+      entry(made, NOW - HOUR, [{ kind: 'flagged' }]),
+    ]);
+    expect(groupOf(r, cleared.id)).toBe('other');
+    expect(r.groups.find((g) => g.id === 'other')!.rows[0]!.note).toEqual({
+      kind: 'changed',
+      change: { kind: 'unflagged' },
+    });
+    expect(groupOf(r, made.id)).toBe('new');
+    expect(r.counts.back).toBe(0);
+  });
+
+  it('counts overdue only while the card is still overdue and not done', () => {
+    const finished = card({ status: 'done', due: '2026-12-16' });
+    const redated = card({ status: 'doing', due: '2026-12-20' });
+    const r = run(map(finished, redated), [
+      entry(finished, NOW - HOUR, [{ kind: 'moved', from: 'doing', to: 'done' }]),
+      entry(redated, NOW - HOUR, [{ kind: 'set', field: 'due', value: '2026-12-20' }]),
+    ]);
+    expect(groupOf(r, finished.id)).toBe('finished');
+    expect(groupOf(r, redated.id)).toBe('other');
+    expect(r.counts.overdue).toBe(0);
   });
 
   it('carries the marks of Automation and GitHub, and an overdue card with no usable assignee names nobody', () => {

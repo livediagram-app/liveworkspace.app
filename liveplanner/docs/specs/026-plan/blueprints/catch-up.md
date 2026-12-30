@@ -15,7 +15,9 @@ Derived from [catch-up.md](../catch-up.md).
 - `catchUpOf({ entries, comments, items, phases, order, since, now })` answers `{ groups: CatchUpGroup[], counts:
 { finished, new, back, overdue, comments }, cards, comments }` (`comments`: every one counted, for the chart):
   - Per card, walking its entries oldest first: `finished` when a `moved` into a done phase from outside it and the
-    card's current status is done; `new` on `created`; `back` on `movedBack` or `flagged`; `other` on anything else.
+    card's current status is done; `new` on `created`; `back` on a `movedBack` move while
+    `movedBack(order, change.from, current status)` still holds, or on `flagged` while `isFlagged(item)`, and never for a
+    card finished in the range and still done; `other` on anything else (a flag since cleared noting `unflagged`).
   - `overdue`: every live card (not archived, not trashed) whose `due` day is in `[dayOf(since), today)` and whose
     status is not done.
   - `discussed`: the comments with `createdAt >= since`, not the reader's (filtered by the caller), counted per card.
@@ -107,8 +109,8 @@ plan_id = ? AND at >= ? ORDER BY id DESC LIMIT ?` with `limit = CATCH_UP_ENTRIES
 ## C5. Tests
 
 - `catch-up.test.ts`: every group rule and its order, moved back by phase and by column, flagged, finished only while
-  done, overdue bounds, own comments left out by the caller, cards gone dropped, counts, a look winning over moving
-  along, the ranges and their clamp, a CPU budget for 2,000 cards and 5,000 entries.
+  done, overdue bounds, own comments left out by the caller, cards gone dropped, counts, a look needed now winning over
+  moving along, a finish, a move back made up and a flag cleared, the ranges and their clamp, a CPU budget for 2,000 cards and 5,000 entries.
 - `catch-up-route.test.ts`: the range check, the reader's own entries dropped, the tab scope, the cap and `truncated`.
 - `catch-up-summary-route.test.ts`: needs an account, invalid bodies, scope filtering, the AI asked once and its reply
   cut.

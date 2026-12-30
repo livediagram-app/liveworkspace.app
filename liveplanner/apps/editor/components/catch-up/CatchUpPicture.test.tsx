@@ -207,7 +207,8 @@ describe('the chart', () => {
     show([c], [entry(c, at(17), FINISH)]);
     const parts = columns()[3]!.children.length;
     cleanup();
-    show([c], [entry(c, at(17), BACK)]);
+    const back = card('doing');
+    show([back], [entry(back, at(17), BACK)]);
     expect(columns()[3]!.children.length).toBe(parts + 1);
   });
 
@@ -314,7 +315,7 @@ describe('the cards', () => {
   it('says what happened, when and who: up to three faces, how late, and marks for a flag and for Automation', () => {
     const busy = card('todo', { title: '' });
     const late = card('todo', { due: '2026-12-16', assignee: SAM });
-    const flagged = card('todo');
+    const flagged = card('todo', { flagged: true });
     show(
       [busy, late, flagged],
       [
@@ -346,7 +347,8 @@ describe('the cards', () => {
     fireEvent.click(lone);
     expect(onOpen).toHaveBeenCalledWith(c.id);
     cleanup();
-    show([c], [entry(c, at(17), { kind: 'flagged' })]);
+    const flagged = card('todo', { flagged: true });
+    show([flagged], [entry(flagged, at(17), { kind: 'flagged' })]);
     expect(document.querySelector('[data-catch-up-single]')!.textContent).toMatch(/^Flagged/);
   });
 
