@@ -5,7 +5,7 @@ name: Diagram Changes
 # this checkout so a change to the Action is tried here first.
 on:
   pull_request:
-    types: [opened, synchronize, reopened, closed] # closed removes the pull request's pictures
+    types: [opened, synchronize, reopened, closed] # closed removes a closed pull request's pictures
     paths:
       - docs/diagrams/**
 

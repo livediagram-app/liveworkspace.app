@@ -3,6 +3,7 @@
 
 import type { MirrorLevel } from './link-file';
 import type { SyncAction, TabMove } from './sync-plan';
+import { imagesText } from './sync-images';
 import { plural } from '@livediagram/document';
 import { oneLine } from '@liveworkspace/cli-kit/one-line';
 
@@ -25,6 +26,11 @@ export type Totals = {
 const quoted = (name: string) => JSON.stringify(name);
 
 function writeLine(action: Extract<SyncAction, { kind: 'write' }>, lc: LineContext): string {
+  const images = action.images ? imagesText(action.images) : '';
+  return `${tabsLine(action, lc)}${images && ` · ${images}`}`;
+}
+
+function tabsLine(action: Extract<SyncAction, { kind: 'write' }>, lc: LineContext): string {
   const head = `${action.path === null ? '' : `${lc.pathOf(action.path)}  `}${quoted(action.name)}`;
   if (action.reason === 'new') {
     const revs = action.tabs.map((t) => t.to).join(',');

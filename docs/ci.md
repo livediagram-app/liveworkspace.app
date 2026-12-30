@@ -251,7 +251,8 @@ each workflow to it.
   Workers Architecture and Database Schema diagrams that the root `livediagram.toml` links. It runs livediagram's own
   GitHub Action (livediagram/docs/specs/027-repositories/repository-link.md "Pull request review") from the checkout,
   and keeps one comment on the pull request with each changed tab before and after. The pictures go on the
-  `livediagram-previews` branch and are removed when the pull request closes. A change to one of those diagrams needs
+  `livediagram-previews` branch and are removed when the pull request closes, or, when it closed with merge conflicts
+  (GitHub then runs no workflow), by the next pull request's closing run. A change to one of those diagrams needs
   `livediagram sync` run at the root and its files committed, or no comment comes. It holds no secret.
 
 - **MCP Registry** (`mcp-registry.yml`): only by hand (`workflow_dispatch`), never on a push. It publishes

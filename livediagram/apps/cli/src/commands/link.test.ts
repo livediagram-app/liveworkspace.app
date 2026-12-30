@@ -61,6 +61,30 @@ describe('link init', () => {
     });
   });
 
+  it('writes images = true with --images, saying what a public repository makes of it, at --level files only', async () => {
+    const { io } = setup();
+    const { code, err } = await cli(
+      io,
+      'link',
+      'init',
+      '--doc',
+      DOC,
+      '--level',
+      'files',
+      '--images',
+    );
+    expect(code).toBe(0);
+    expect(err).toContain('In a public repository anyone can see them');
+    expect(io.fileMap.get(LINK)!.data).toContain(
+      'level = "files"\nimages = true # saves the diagrams\' images here too: in a public repository, anyone can see them\n',
+    );
+    const refused = await cli(setup().io, 'link', 'init', '--doc', DOC, '--images');
+    expect(refused).toMatchObject({
+      code: 2,
+      err: 'error: --images saves images beside mirror files, which only --level files writes\nhint: livediagram link init --level files --images\n',
+    });
+  });
+
   it('resolves a folder by id prefix, and names the candidates or the nearest', async () => {
     const { io } = setup();
     expect((await cli(io, 'link', 'init', '--folder', 'games-0001')).code).toBe(0);

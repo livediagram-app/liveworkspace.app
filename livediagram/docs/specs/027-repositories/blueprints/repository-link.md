@@ -50,6 +50,7 @@ every other file and symbol exists today.
 | `apps/cli/src/link/sync-survey.ts`                                                                                                              | `surveyLink`: steps 2 to 6, shared by `sync` and `link status`                                                                                                                                        |
 | `apps/cli/src/link/mirror-tree.ts`                                                                                                              | `mirrorTree`: writes when bytes differ, generated Markdown only over its own (E30), removals (RL42), moves (RL9), empty directories pruned, paths touched (RL23)                                      |
 | `apps/cli/src/link/index-entries.ts`                                                                                                            | `indexEntriesOf`: each document's `INDEX.md` entry as the pass left it (RL16)                                                                                                                         |
+| `apps/cli/src/link/sync-images.ts`                                                                                                              | `saveImages`, `imagesDue`, `imagesText`: a document's images saved beside its mirror file ("Images")                                                                                                  |
 | `apps/cli/src/link/sync-lines.ts`                                                                                                               | `actionLine`, `totalsLine`: the output lines, final copy                                                                                                                                              |
 | `apps/cli/src/testing/link-host.ts`                                                                                                             | The suites' fake host: libraries, folders, teams, documents that move on, trash, purge or fail                                                                                                        |
 | `apps/cli/src/testing/sync-fixtures.ts`                                                                                                         | The planner suites' overviews, tracked files and coverage                                                                                                                                             |
@@ -349,11 +350,13 @@ rewritten.
    file holds ids, and a share code is not one) (RL27).
 4. Neither `--folder` nor `--doc`: the folder picker on a terminal, else the refusal listing the folders (below).
    `--doc` alone links those documents and shows no picker.
-5. `--level` is one of `none`, `index`, `files`; absent writes no `[mirror]` table (the defaults apply).
+5. `--level` is one of `none`, `index`, `files`; absent writes no `[mirror]` table (the defaults apply). `--images`
+   writes `images = true`; without `--level files` it exits 2.
 6. `linkFileText(...)` is written atomically (CLI blueprint, temporary file then rename); stdout prints the path.
 7. The remote line: when `git -C <cwd> remote` exits 0 with any output, stderr gets `this repository has a git
 remote: its mirror files and INDEX.md are as public as the repository; the ids in livediagram.toml grant
-nothing`. No forge is asked (RL40).
+nothing`. No forge is asked (RL40). `--images` always prints that a public repository shows the images to anyone,
+   and that git history keeps them.
 
 ### The folder picker (`pickFolder`)
 
@@ -424,7 +427,7 @@ type LinkFile = {
   root: string; // its directory
   host: string | null; // an origin; null: the active profile's
   covers: { folder: string | null; documents: string[] };
-  mirror: { level: MirrorLevel; dir: string }; // dir: normalised, POSIX separators, relative to root
+  mirror: { level: MirrorLevel; dir: string; images: boolean }; // dir: normalised, POSIX separators, relative to root
   hooks: { block: boolean }; // validated; read by the git slice
   sources: Record<string, unknown>[]; // [[sources]], owned by diagram-sources: infrastructure entries read by link from-code
 };
@@ -439,6 +442,7 @@ type LinkFile = {
 | `[mirror]`         | table            | defaults   |                                                                                                                                |
 | `mirror.level`     | string           | `index`    | `none`, `index` or `files` (spec)                                                                                              |
 | `mirror.dir`       | string           | `diagrams` | Relative; normalised; not empty after normalisation; no `..` segment; its real path inside the link root's (spec default; RL3) |
+| `mirror.images`    | boolean          | `false`    | Saves the documents' images beside their mirror files; only at level `files`                                                   |
 | `[hooks]`          | table            | defaults   |                                                                                                                                |
 | `hooks.block`      | boolean          | `false`    | Validated; unused in this slice (RL2)                                                                                          |
 | `[[sources]]`      | array of tables  | `[]`       | Only its shape is checked here; diagram-sources checks the keys of an infrastructure entry when `link from-code` reads it      |
@@ -456,6 +460,7 @@ Rejections (`error:` lines are final copy; each ends with its `hint:`):
 | `empty_id`           | 1    | `<path>: <key> holds an empty or spaced id`                                                             | `livediagram link ls`                                     |
 | `duplicate_document` | 1    | `<path>: covers.documents lists <id> twice`                                                             | none                                                      |
 | `invalid_level`      | 1    | `<path>: mirror.level must be none, index or files, not "<value>"`                                      | none                                                      |
+| `images_need_files`  | 1    | `<path>: mirror.images saves images beside mirror files, which level "<level>" does not write`          | `set level = "files", or remove images`                   |
 | `invalid_dir`        | 1    | `<path>: mirror.dir must stay inside <root>, not "<value>"`                                             | none                                                      |
 | `host_mismatch`      | 2    | `<path> links <link host>; this profile is <profile host>`                                              | `livediagram --profile <name> …`, or `--host <link host>` |
 | `link_exists`        | 1    | `<path> already exists`                                                                                 | `edit it, or run link init in another directory`          |
@@ -464,7 +469,7 @@ Rejections (`error:` lines are final copy; each ends with its `hint:`):
 Unknown keys are refused at every level the spec names (top level, `[covers]`, `[mirror]`, `[hooks]`); a key
 inside a `[[sources]]` table is diagram-sources' to judge (RL2).
 
-`linkFileText({ host, folder, documents, level })`, final copy, keys in this order, LF endings:
+`linkFileText({ host, folder, documents, level, images })`, final copy, keys in this order, LF endings:
 
 ```toml
 # This repository's diagrams live in livediagram; see <host>/help/developers/repositories/
@@ -476,21 +481,22 @@ documents = ["<id>", "<id>"]
 
 [mirror]
 level = "<level>"
+images = true # saves the diagrams' images here too: in a public repository, anyone can see them
 ```
 
-`host` is always written (RL28); `folder`, `documents` and `[mirror]` only when given.
+`host` is always written (RL28); `folder`, `documents`, `[mirror]` and `images` only when given.
 
 ### The verbs (`packages/agent-verbs/src/verbs/link.ts`)
 
 All `local: true` (CLI55); `sync` and `link.status` are `files: true` (they read mirror files, so a host storing a
 newer document format refuses them, CLI blueprint step 6).
 
-| Verb          | Behaviour | Input                                                      | Output                                             | `cli.prints`                                          |
-| ------------- | --------- | ---------------------------------------------------------- | -------------------------------------------------- | ----------------------------------------------------- |
-| `link.init`   | write     | `folder?: string`, `doc?: string[]`, `level?: MirrorLevel` | `{ path }`                                         | `the path written`                                    |
-| `link.status` | read      | `all?: boolean`                                            | `{ links: { path, rows: StatusRow[], totals }[] }` | `one line per document: state, ref, name, file`       |
-| `link.ls`     | read      | `all?: boolean`, `limit` as `document.ls`                  | `{ documents, more }` (the `document.ls` shape)    | `one document a line: ref, name, library, last saved` |
-| `sync`        | write     | `watch?`, `relocate?`, `dryRun?`, `all?`: booleans         | `{ lines: string[], exit }`                        | `one line per document acted on, then the totals`     |
+| Verb          | Behaviour | Input                                                                          | Output                                             | `cli.prints`                                          |
+| ------------- | --------- | ------------------------------------------------------------------------------ | -------------------------------------------------- | ----------------------------------------------------- |
+| `link.init`   | write     | `folder?: string`, `doc?: string[]`, `level?: MirrorLevel`, `images?: boolean` | `{ path }`                                         | `the path written`                                    |
+| `link.status` | read      | `all?: boolean`                                                                | `{ links: { path, rows: StatusRow[], totals }[] }` | `one line per document: state, ref, name, file`       |
+| `link.ls`     | read      | `all?: boolean`, `limit` as `document.ls`                                      | `{ documents, more }` (the `document.ls` shape)    | `one document a line: ref, name, library, last saved` |
+| `sync`        | write     | `watch?`, `relocate?`, `dryRun?`, `all?`: booleans                             | `{ lines: string[], exit }`                        | `one line per document acted on, then the totals`     |
 
 - `sync` with `--watch` and `--dry-run` together exits 2 (`--dry-run writes nothing, so there is nothing to
 watch`) (RL29).
@@ -596,6 +602,31 @@ two, a comma after every element but the last; an empty array prints `[]`. LF li
   an absent key stays absent.
 - Every command that takes a pull file's path (CLI70) takes a mirror file's path alike.
 
+### Images
+
+`livediagramSync.images`, present only when the link has `images = true`:
+
+```ts
+type ImageSkip = 'too-large' | 'past-limit' | 'missing' | 'unsupported';
+type SavedImages = Record<string, { file: string } | { skipped: ImageSkip }>; // by image id
+```
+
+- **Files.** `<slug>.images/<16 hex of SHA-256>.<png|jpg|webp|gif>` beside `<slug>.livediagram.json` (RL50), the type
+  read from the bytes. `parsePullFile` keeps only entries of this shape, a name matching `IMAGE_FILE_NAME`, so a
+  record never names a path; a damaged entry reads as an image never saved, and never makes the file `invalid`.
+- **`saveImages`**, on each write: the document's image ids in order, each once. One recorded with its file on disk is
+  taken from disk; one recorded `too-large` is left; each other is read with `GET /images/<id>?d=<document id>` as the
+  person, one at a time. `404` is `missing`; a `Content-Length` or a body over `SYNC_IMAGE_MAX_BYTES` is `too-large`;
+  bytes of no accepted type are `unsupported`. The first image past `SYNC_IMAGES_MAX` files or
+  `SYNC_IMAGES_TOTAL_BYTES` and all after it are `past-limit`, unread. A `401` ends the pass; any other failure records
+  nothing for that image, exits as a transient read does, and is tried at the next pass.
+- **`imagesDue`**, for a document in step: with images on, an image with no record or whose file is gone makes the
+  document a write of its images only (its tabs unread); with images off, a record left from before makes it one that
+  removes them.
+- The scan's bytes are compared again after the images are read, so an edit saved meanwhile is kept (`diverged`).
+- After each write the folder's files that match `IMAGE_FILE_NAME` and the record does not name are removed; any other
+  file stays. They move with the mirror file on `--relocate`, and go with it on `remove` and `lower`.
+
 ### The outline file
 
 `outlineFileText(document, tabs, host)`, byte exact, LF endings:
@@ -657,19 +688,20 @@ backtick (RL32).
 
 `sync`, in plan order, final copy (`<path>` relative to the working directory, POSIX separators):
 
-| Action        | Line                                                                                                                               |
-| ------------- | ---------------------------------------------------------------------------------------------------------------------------------- |
-| write, new    | `+ <path>  "<name>" · <n> tabs · rev <r>[,<r>…]`                                                                                   |
-| write, behind | `~ <path>  "<name>" · <tab names changed, comma-separated> · rev <a>→<b>[, …]`                                                     |
-| remove        | `- <path>  "<name>" · in the Trash` or `· outside the link`                                                                        |
-| relocate      | `» <path> → <expected path>` (with `--relocate`); else `» <path> would move to <expected>: livediagram sync --relocate`            |
-| unreadable    | `? <path>: no document this account can open; left as it is`                                                                       |
-| lower         | `- <path>  "<name>" · level <level> keeps no mirror files`                                                                         |
-| local-new     | as in the actions table                                                                                                            |
-| refuse        | as in the actions table                                                                                                            |
-| transient     | `! "<name>": <could not reach <host> (<code>)\|<host> failed (HTTP <status>)\|<host> is rate limiting this token>; files kept`     |
-| index         | `~ <dir>/INDEX.md` when rewritten                                                                                                  |
-| totals        | `<n> in step · <n> written · <n> removed · <n> refused · <n> unreadable` (zero counts left out; `nothing to do` when all are zero) |
+| Action        | Line                                                                                                                                                                                                    |
+| ------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| write, new    | `+ <path>  "<name>" · <n> tabs · rev <r>[,<r>…]`                                                                                                                                                        |
+| write, behind | `~ <path>  "<name>" · <tab names changed, comma-separated> · rev <a>→<b>[, …]`                                                                                                                          |
+| remove        | `- <path>  "<name>" · in the Trash` or `· outside the link`                                                                                                                                             |
+| relocate      | `» <path> → <expected path>` (with `--relocate`); else `» <path> would move to <expected>: livediagram sync --relocate`                                                                                 |
+| unreadable    | `? <path>: no document this account can open; left as it is`                                                                                                                                            |
+| lower         | `- <path>  "<name>" · level <level> keeps no mirror files`                                                                                                                                              |
+| local-new     | as in the actions table                                                                                                                                                                                 |
+| refuse        | as in the actions table                                                                                                                                                                                 |
+| transient     | `! "<name>": <could not reach <host> (<code>)\|<host> failed (HTTP <status>)\|<host> is rate limiting this token>; files kept`                                                                          |
+| index         | `~ <dir>/INDEX.md` when rewritten                                                                                                                                                                       |
+| images        | after a written line: ` · images removed`, ` · <n> images saved` (`to save` in a dry run), ` · <n> images not saved: <why>` when newly so, ` · <n> images could not be read; the next sync tries again` |
+| totals        | `<n> in step · <n> written · <n> removed · <n> refused · <n> unreadable` (zero counts left out; `nothing to do` when all are zero)                                                                      |
 
 `--dry-run` prints the same lines and then `dry run: nothing written`; its `INDEX.md` line is decided on the sections a
 real pass would write, each written or in-step document's tabs taken from the overview's facts at the path it would
@@ -690,6 +722,7 @@ No api change, no D1 table, no migration. Local files:
 | `<root>/<dir>/INDEX.md`                              | derived | Committed; rewritten when its bytes differ                                                                                         |
 | `<root>/<dir>/<folder path>/<slug>.livediagram.json` | content | Committed; the snapshot; the person's local changes are proposals                                                                  |
 | `<root>/<dir>/<folder path>/<slug>.md`               | derived | Committed; rendered from the mirror file                                                                                           |
+| `<root>/<dir>/<folder path>/<slug>.images/`          | content | Committed; the document's images, only with `images = true`                                                                        |
 | `<state dir>/state.json`                             | state   | `{ version: 1, linkPath, documents: { <documentId>: { name, tabs: { <tabId>: { rev, syncedAt } } } } }` (`RecordedDocument`, RL44) |
 | `<state dir>/lock`                                   | state   | `{ pid, hostname, startedAt, command }`; present only while a pass runs                                                            |
 | `<state dir>/reports/<startedAt>-<pid>.json`         | content | `{ version: 1, startedAt, finishedAt, command, lines, exit }`; the newest `SYNC_REPORTS_KEPT` kept                                 |
@@ -777,8 +810,14 @@ for tab "<name>"`, exit 7 (as `pull`).
 - **E32** The picker cancelled, or its terminal closed mid-prompt (end of input): exit 1, nothing written.
 - **E33** `git remote` unavailable (no `git`, not a work tree): no remote line, logged under debug.
 
+- **E34** An image deleted from livediagram, too large, or of no accepted type: recorded with why; the document and its
+  other images are written, exit 0.
+- **E35** A CLI from before `images` reads the link file: `unknown_key`, exit 2, nothing written.
+
 ## Security and trust
 
+- **Images are public with the repository.** They are saved only on `images = true`; `link init --images`, the line it
+  writes and every pass that saves one say so. Each is read as the signed-in person through the document that uses it.
 - The link file holds ids and settings only; no command writes a credential into it or into a mirror, outline or
   index file. A share code is never written (`--doc` with a share link exits 2, RL27).
 - **Writes stay inside the link.** Every path a sync writes, moves or removes is under the real path of
@@ -807,6 +846,8 @@ for tab "<name>"`, exit 7 (as `pull`).
   step costs about 55 requests at `index` and 105 at `files`, within the token read limit of 120 a minute;
   `SYNC_CONCURRENCY` keeps a pass from bursting it. A larger folder at `files` meets the limit as `429`: those
   documents are transient and caught up by the next pass.
+- **Images.** One read per image not yet saved, one at a time; none for a document in step. At most 50 files and 10 MB
+  a document.
 - **Picker.** One sweep (`readLibraries`) before the first prompt; filtering is local.
 - **Local work.** One parse and two SHA-256 hashes per mirror tab per pass; a 1.9 MB tab hashes in well under
   50 ms.
@@ -850,6 +891,7 @@ Printed to stderr only under `LIVEDIAGRAM_DEBUG=1`, as `[sync] …` and `[link] 
 | `[sync] coverage <n> covered folder <found\|unreadable>`                                                                                        | `readCoverage`            |
 | `[sync] state <documentId> <state>`                                                                                                             | `planSync`, each document |
 | `[sync] wrote <documentId> <tabId> rev <n>`                                                                                                     | each tab written          |
+| `[sync] images <documentId> saved <n> kept <n> failed <n> bytes <n>`                                                                            | `saveImages`              |
 | `[sync] gone <documentId> <trashed\|outside>`                                                                                                   | each removal              |
 | `[sync] unreadable <documentId>`                                                                                                                | each `404`                |
 | `[sync] refused <documentId\|-> <ahead\|diverged\|gone-changed\|lowered-changed\|conflicted\|invalid\|foreign-host\|duplicate\|held\|occupied>` | each refusal              |
@@ -930,6 +972,7 @@ regression test that runs its helper with `GIT_DIR` and `GIT_INDEX_FILE` pointed
 | `link status` prints every covered document with its state and exits 0                                                     | `link.test.ts` (every state, a refusal and a transient failure: exit 0)                |
 | `link ls` prints as `document ls`                                                                                          | `link.test.ts`; `packages/agent-verbs/src/verbs/verbs.test.ts` (shared rows)           |
 | Help within budgets, the new resource and verbs listed                                                                     | `apps/cli/src/help/help.test.ts`, `apps/cli/src/dispatch/commands-table.test.ts`       |
+| Images: shared, missing, oversized, swapped, past the limits, on, off, dry run, relocated, an edit meanwhile               | `apps/cli/src/commands/sync-images.test.ts`                                            |
 | Exit codes per action; highest wins                                                                                        | `sync.test.ts`                                                                         |
 | Telemetry `Cli·Used·LinkInit`, `LinkStatus`, `LinkLs`, `Sync`, `SyncWatch`                                                 | `apps/cli/src/telemetry.test.ts`; `apps/telemetry` `metric-series.test.ts`             |
 | Debug fingerprints carry ids only                                                                                          | `sync.test.ts` (debug output scanned for names and paths)                              |
@@ -953,6 +996,10 @@ regression test that runs its helper with `GIT_DIR` and `GIT_INDEX_FILE` pointed
 | `SYNC_CONCURRENCY`        | 2                  | As `EXPORT_CONCURRENCY` (CLI29)              | 1 to 4          |
 | `PICKER_PAGE`             | 20                 | `LIST_DEFAULT_LIMIT` (CLI19), RL38           | 10 to 50        |
 | `SYNC_REPORTS_KEPT`       | 20                 | Spec                                         | 5 to 100        |
+| `SYNC_IMAGE_MAX_BYTES`    | 1048576            | Spec                                         | 256 KB to 5 MB  |
+| `SYNC_IMAGES_MAX`         | 50                 | Spec                                         | 10 to 200       |
+| `SYNC_IMAGES_TOTAL_BYTES` | 10485760           | Spec                                         | 1 to 50 MB      |
+| `IMAGE_FILE_HEX`          | 16                 | RL50                                         | 16 to 64        |
 | `SYNC_BASES_KEPT`         | 5                  | Spec; used by the second slice               | 3 to 20         |
 | `SYNC_MERGE_ATTEMPTS`     | 3                  | Spec; second slice                           | 1 to 5          |
 | `SYNC_HOOK_BUDGET_MS`     | 5000               | Spec; second slice                           | 2000 to 15000   |
@@ -988,4 +1035,4 @@ Each is the second build (`plans/0047-repository-sync.md`) and is blueprinted wh
 
 ## Defaults ledger
 
-RL1 to RL44 in [DEFAULTS.md](DEFAULTS.md).
+RL1 to RL44 and RL50 in [DEFAULTS.md](DEFAULTS.md).

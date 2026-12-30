@@ -35,7 +35,7 @@ import { readRemoteFacts } from '../link/remote';
 import { actionLine } from '../link/sync-lines';
 import { surveyLink } from '../link/sync-survey';
 
-type LinkInitInput = { folder?: string; doc?: string[]; level?: MirrorLevel };
+type LinkInitInput = { folder?: string; doc?: string[]; level?: MirrorLevel; images?: boolean };
 
 // The profile in config.toml whose host is the link's, for the refusal's hint.
 function profileFor(config: ConfigFile, host: string): string | null {
@@ -118,6 +118,13 @@ export async function linkInit(
       message: `${path} already exists`,
       hint: 'edit it, or run link init in another directory',
     });
+  if (input.images && input.level !== 'files')
+    throw new CliError({
+      exit: EXIT.usage,
+      code: 'usage',
+      message: '--images saves images beside mirror files, which only --level files writes',
+      hint: 'livediagram link init --level files --images',
+    });
   const documents: string[] = [];
   for (const doc of input.doc ?? []) {
     const url = parseDocumentUrl(doc, ctx.host);
@@ -147,6 +154,7 @@ export async function linkInit(
       folder,
       documents,
       ...(input.level ? { level: input.level } : {}),
+      ...(input.images ? { images: true } : {}),
     }),
   );
   const remote = await gitRemote(io, io.cwd);
@@ -154,6 +162,10 @@ export async function linkInit(
   if (remote === 'yes')
     ctx.notice(
       'this repository has a git remote: its mirror files and INDEX.md are as public as the repository; the ids in livediagram.toml grant nothing',
+    );
+  if (input.images)
+    ctx.notice(
+      'images = true: a sync also saves the images on these diagrams here. In a public repository anyone can see them, and git history keeps them after they are removed',
     );
   return { path };
 }

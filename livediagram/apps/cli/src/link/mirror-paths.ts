@@ -45,6 +45,11 @@ export function mirrorPathFor(
   return paths.find((path) => !taken.has(path)) ?? paths.at(-1)!;
 }
 
+// Where a mirror file's saved images are; a slug holds no dot, so no folder of documents is ever named so.
+export function imagesDirOf(mirrorPath: string): string {
+  return `${mirrorPath.slice(0, -PULL_FILE_SUFFIX.length)}.images`;
+}
+
 export function outlinePathOf(mirrorPath: string): string {
   return `${mirrorPath.slice(0, -PULL_FILE_SUFFIX.length)}.md`;
 }

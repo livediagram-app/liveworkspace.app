@@ -73,7 +73,7 @@ The [Edit Operations Reference](/help/developers/working-with-documents/edit-ope
 ## Your Infrastructure and Your Repository
 
 - `link from-code` draws Cloudflare `wrangler.toml`, Docker Compose, Terraform and Kubernetes files as one laid-out tab, and redraws it when they change: see [Drawing Your Infrastructure](/help/developers/repositories/#drawing-your-infrastructure).
-- `link init` writes `livediagram.toml`, which links a repository to a folder or document; `link status` shows each linked document and whether it is in step, and `link ls` lists them (`--all` on either acts on every link below the current directory).
+- `link init` writes `livediagram.toml`, which links a repository to a folder or document (`--level files --images` also saves the images on its diagrams); `link status` shows each linked document and whether it is in step, and `link ls` lists them (`--all` on either acts on every link below the current directory).
 - `sync` mirrors the linked documents into the repository (`--dry-run` shows what it would do, `--watch` keeps doing it), and `link review` puts pictures of changed diagrams in a pull request: see [Diagrams in Your Repository](/help/developers/repositories/).
 
 </ArticleLayout>

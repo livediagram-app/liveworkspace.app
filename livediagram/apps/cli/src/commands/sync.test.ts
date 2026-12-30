@@ -48,6 +48,14 @@ const INDEX = '/work/diagrams/INDEX.md';
 const stateDir = async () =>
   `/home/agent/.cache/liveworkspace/livediagram/links/${await linkIdOf('/work/livediagram.toml')}`;
 
+describe('sync --dry-run at index', () => {
+  it('leaves a document in step as it is', async () => {
+    const { io } = setup('index', [home()]);
+    await sync(io);
+    expect((await sync(io, '--dry-run')).out).toBe('1 in step\ndry run: nothing written\n');
+  });
+});
+
 describe('sync at files', () => {
   it('writes INDEX.md, a mirror file and an outline file per document, then is in step', async () => {
     const { io } = setup('files', [home(), menu()]);

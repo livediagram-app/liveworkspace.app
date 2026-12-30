@@ -6,7 +6,7 @@ import { readdirSync, watch, type Dirent, type FSWatcher } from 'node:fs';
 import { lstat, mkdir, readdir, realpath, rename, writeFile } from 'node:fs/promises';
 import { hostname } from 'node:os';
 import { dirname, join } from 'node:path';
-import { nodeIo as kitNodeIo, toPosixPath } from '@liveworkspace/cli-kit/node-io';
+import { nodeIo as kitNodeIo, runToolBytes, toPosixPath } from '@liveworkspace/cli-kit/node-io';
 import type { CliIo } from './io';
 
 // Change events under `dir`: one non-recursive watch per directory, added as directories appear. Node's recursive
@@ -71,6 +71,7 @@ export function nodeIo(): CliIo {
   return {
     ...io,
     watchTree,
+    runToolBytes: (command, args) => runToolBytes(command, args, ''),
     pid: process.pid,
     hostname: hostname(),
     processAlive,

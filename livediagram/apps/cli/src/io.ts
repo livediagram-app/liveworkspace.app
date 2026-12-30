@@ -21,6 +21,11 @@ export type CliIo = Omit<KitIo, 'files'> & {
   files: CliFiles;
   // Recursive change events under `dir`; the returned function stops it.
   watchTree: (dir: string, onChange: (path: string) => void) => () => void;
+  // As `runTool`, its stdout as bytes (an image `git show` prints).
+  runToolBytes: (
+    command: string,
+    args: readonly string[],
+  ) => Promise<{ code: number; stdout: Uint8Array } | null>;
   pid: number;
   hostname: string;
   // Whether a process of this machine is alive (signal 0 answered without ESRCH).

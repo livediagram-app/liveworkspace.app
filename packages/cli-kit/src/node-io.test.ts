@@ -4,7 +4,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { Readable } from 'node:stream';
 import { describe, expect, it } from 'vitest';
-import { backgroundArgs, nodeIo, openerFor } from './node-io';
+import { backgroundArgs, nodeIo, openerFor, runToolBytes } from './node-io';
 
 // The real loopback server (sign-in's callback). A browser keeps a preconnected or keep-alive socket open to
 // it after the callback; closing must end those too, or the command never exits until the tab is closed.
@@ -91,6 +91,21 @@ describe('runTool and a git hook environment', () => {
     } finally {
       delete process.env.GIT_DIR;
     }
+  });
+});
+
+describe('runToolBytes', () => {
+  const write = ['-e', 'process.stdout.write(Buffer.from([0x89, 0x50, 0, 0xff]))'];
+
+  it('gives the bytes a tool wrote, which text would change', async () => {
+    const run = await runToolBytes(process.execPath, write, '');
+    expect(run?.code).toBe(0);
+    expect([...run!.stdout]).toEqual([0x89, 0x50, 0, 0xff]);
+  });
+
+  it('answers null for a tool that is not there, as runTool does', async () => {
+    expect(await runToolBytes('no-such-tool-here', [], '')).toBeNull();
+    expect(await nodeIo().runTool('no-such-tool-here', [], '')).toBeNull();
   });
 });
 

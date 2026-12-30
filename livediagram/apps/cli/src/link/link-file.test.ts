@@ -27,6 +27,7 @@ describe('parseLinkFile', () => {
       '[mirror]',
       'level = "files"',
       'dir = "./docs\\\\diagrams/"',
+      'images = true',
       '[hooks]',
       'block = true',
       '[[sources]]',
@@ -38,7 +39,7 @@ describe('parseLinkFile', () => {
       root: '/repo',
       host: 'https://www.example.org',
       covers: { folder: 'fld_8k2m4q', documents: ['doc_3h9x2a', 'doc_7'] },
-      mirror: { level: 'files', dir: 'docs/diagrams' },
+      mirror: { level: 'files', dir: 'docs/diagrams', images: true },
       hooks: { block: true },
       sources: [{ path: 'docs/arch.excalidraw', anything: 1 }],
     });
@@ -50,13 +51,14 @@ describe('parseLinkFile', () => {
       root: '/repo',
       host: null,
       covers: { folder: null, documents: ['d1'] },
-      mirror: { level: 'index', dir: 'diagrams' },
+      mirror: { level: 'index', dir: 'diagrams', images: false },
       hooks: { block: false },
       sources: [],
     });
     expect(parseLinkFile('[covers]\nfolder = "f"\n[mirror]\ndir = "."\n', PATH).mirror).toEqual({
       level: 'index',
       dir: '.',
+      images: false,
     });
   });
 
@@ -67,6 +69,19 @@ describe('parseLinkFile', () => {
       message: `${PATH} line 2, column 10: invalid value`,
       hint: 'fix the line; livediagram.toml is TOML',
     });
+  });
+
+  it('refuses images at a level that writes no mirror files, naming the fix', () => {
+    for (const [level, line] of [
+      ['index', ''],
+      ['none', 'level = "none"\n'],
+    ])
+      expect(failureOf(`[covers]\nfolder = "f"\n[mirror]\n${line}images = true\n`)).toEqual({
+        exit: 1,
+        code: 'images_need_files',
+        message: `${PATH}: mirror.images saves images beside mirror files, which level "${level}" does not write`,
+        hint: 'set level = "files", or remove images',
+      });
   });
 
   it('refuses an unknown key by name at every level, with the nearest when there is one', () => {
@@ -86,7 +101,7 @@ describe('parseLinkFile', () => {
       exit: 2,
       code: 'unknown_key',
       message: `${PATH}: unknown key "mirror.where"`,
-      hint: 'the keys of [mirror]: level, dir',
+      hint: 'the keys of [mirror]: level, dir, images',
     });
     expect(failureOf('[covers]\nfolder = "f"\n[hooks]\nblok = true\n')).toMatchObject({
       message: `${PATH}: unknown key "hooks.blok"`,
@@ -109,6 +124,7 @@ describe('parseLinkFile', () => {
     wrong('[covers]\ndocuments = [1]\n', 'covers.documents must be an array of strings');
     wrong('mirror = 1\n[covers]\nfolder = "f"\n', 'mirror must be a table');
     wrong('[covers]\nfolder = "f"\n[mirror]\nlevel = 1\n', 'mirror.level must be a string');
+    wrong('[covers]\nfolder = "f"\n[mirror]\nimages = "yes"\n', 'mirror.images must be a boolean');
     wrong('[covers]\nfolder = "f"\n[mirror]\ndir = true\n', 'mirror.dir must be a string');
     wrong('hooks = 1\n[covers]\nfolder = "f"\n', 'hooks must be a table');
     wrong('[covers]\nfolder = "f"\n[hooks]\nblock = "no"\n', 'hooks.block must be a boolean');
