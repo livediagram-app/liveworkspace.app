@@ -1,9 +1,8 @@
 // What a plan needs of a verified delivery (docs/specs/026-plan/github-pull-requests.md "Deliveries"; blueprint
 // "Part 2"): its id, event and action, the installation, and the repositories it is about. Pure: the payload is
 // GitHub's, already verified, but read as untrusted shapes all the same.
-import { INSTALLATION_REPOSITORIES_LISTED } from './github-config';
+import { field, githubId, INSTALLATION_REPOSITORIES_LISTED } from '@liveworkspace/github-app';
 import {
-  githubId,
   readCheckRun,
   readCheckSuite,
   readPullRequest,
@@ -13,8 +12,6 @@ import {
   type DeliveredPullRequest,
   type DeliveredReview,
 } from './github-payloads';
-
-export { githubId };
 
 /** The events a plan hears; any other is accepted and ignored. */
 export type GithubEvent =
@@ -49,22 +46,7 @@ export type GithubDelivery = {
   checkRun?: DeliveredCheckRun;
 };
 
-const DELIVERY_ID_MAX = 100;
 const ACTION_MAX = 64;
-
-/** Whether `id` reads as an `X-GitHub-Delivery` (a GUID): 1 to 100 letters, digits and hyphens. */
-export function isDeliveryId(id: string | null): id is string {
-  if (!id || id.length > DELIVERY_ID_MAX) return false;
-  for (let i = 0; i < id.length; i += 1) {
-    const c = id.charCodeAt(i);
-    const ok = (c >= 48 && c <= 57) || (c >= 65 && c <= 90) || (c >= 97 && c <= 122) || c === 45;
-    if (!ok) return false;
-  }
-  return true;
-}
-
-const field = (value: unknown, key: string): unknown =>
-  typeof value === 'object' && value !== null ? Reflect.get(value, key) : undefined;
 
 const actionOf = (payload: unknown): string => {
   const action = field(payload, 'action');

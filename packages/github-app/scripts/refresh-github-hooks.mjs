@@ -1,8 +1,7 @@
-// Reads GitHub's webhook ranges again (docs/specs/026-plan/github-pull-requests.md "Deliveries"; blueprint "Part 6"):
-// fetches https://api.github.com/meta and rewrites `src/github/github-meta-hooks.json` with its `hooks` list and
-// today's date. Run it by hand, `pnpm --filter @liveplanner/api github:hooks`; it is never part of a PR's checks, as
+// Reads GitHub's webhook ranges again: fetches https://api.github.com/meta and rewrites `src/github-meta-hooks.json` with its `hooks` list and
+// today's date. Run it by hand, `pnpm --filter @liveworkspace/github-app github:hooks`; it is never part of a PR's checks, as
 // a call to GitHub can fail for reasons of its own. When the list changed, `github-hook-ranges.test.ts` fails until
-// `GITHUB_HOOK_RANGES` in `src/github/refused-signatures.ts` takes the same ranges.
+// `GITHUB_HOOK_RANGES` in `src/refused-signatures.ts` takes the same ranges.
 
 import { readFileSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
@@ -10,10 +9,10 @@ import { dirname, resolve } from 'node:path';
 
 const META_URL = 'https://api.github.com/meta';
 const here = dirname(fileURLToPath(import.meta.url));
-const target = resolve(here, '../src/github/github-meta-hooks.json');
+const target = resolve(here, '../src/github-meta-hooks.json');
 
 const response = await fetch(META_URL, {
-  headers: { accept: 'application/vnd.github+json', 'user-agent': 'liveplanner-hook-ranges' },
+  headers: { accept: 'application/vnd.github+json', 'user-agent': 'liveworkspace-hook-ranges' },
 });
 if (!response.ok) {
   console.error(
@@ -40,7 +39,5 @@ if (added.length === 0 && gone.length === 0) {
   console.log(
     `[github-hooks] added: ${added.join(', ') || 'none'}; gone: ${gone.join(', ') || 'none'}.`,
   );
-  console.log(
-    '[github-hooks] update GITHUB_HOOK_RANGES in src/github/refused-signatures.ts to match.',
-  );
+  console.log('[github-hooks] update GITHUB_HOOK_RANGES in src/refused-signatures.ts to match.');
 }

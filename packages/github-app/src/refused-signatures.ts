@@ -1,12 +1,15 @@
-// Refused webhook signatures, limited per network (docs/specs/026-plan/github-pull-requests.md "Deliveries"; blueprint
-// "Part 2" "The worker's doors"). Only a refusal counts against the network's share of the write limit, never a
+// Refused webhook signatures, limited per network. Only a refusal counts against the network's share of the write limit, never a
 // delivery that signs right; a network over it is turned away for a minute before its body is read or hashed. GitHub's
 // own webhook addresses are never limited, so someone else's hook with a wrong secret, sent from GitHub, cannot get
 // the App's deliveries turned away with it.
 import { clientIp, clientNetwork } from '@liveworkspace/api-kit/client-ip';
 import { expandIpv6, unmappedAddress } from '@liveworkspace/sites/network';
-import type { Env } from '../types';
-import { REFUSED_NETWORK_TURNED_AWAY_MS, REFUSED_NETWORKS_KEPT } from './github-config';
+import { REFUSED_NETWORK_TURNED_AWAY_MS, REFUSED_NETWORKS_KEPT } from './settings';
+
+/** The product's write limit, which refusals count against. */
+export type RefusalEnv = {
+  WRITE_RATE_LIMITER?: { limit: (input: { key: string }) => Promise<{ success: boolean }> };
+};
 
 type Range = { v6: boolean; base: number; bits: number };
 
@@ -75,7 +78,11 @@ export function isTurnedAway(network: string, now: number): boolean {
 }
 
 /** One refusal counted against the network; true when it is over the limit, and turned away from now. */
-export async function countRefusal(env: Env, network: string, now: number): Promise<boolean> {
+export async function countRefusal(
+  env: RefusalEnv,
+  network: string,
+  now: number,
+): Promise<boolean> {
   if (!env.WRITE_RATE_LIMITER) return false;
   const { success } = await env.WRITE_RATE_LIMITER.limit({ key: `github-refused:${network}` });
   if (success) return false;

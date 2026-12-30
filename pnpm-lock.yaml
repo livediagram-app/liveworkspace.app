@@ -1331,6 +1331,9 @@ importers:
       '@liveworkspace/email':
         specifier: workspace:*
         version: link:../../../packages/email
+      '@liveworkspace/github-app':
+        specifier: workspace:*
+        version: link:../../../packages/github-app
       '@liveworkspace/icons':
         specifier: workspace:*
         version: link:../../../packages/icons
@@ -5924,6 +5927,9 @@ importers:
       '@liveworkspace/email':
         specifier: workspace:*
         version: link:../../../packages/email
+      '@liveworkspace/github-app':
+        specifier: workspace:*
+        version: link:../../../packages/github-app
       '@liveworkspace/icons':
         specifier: workspace:*
         version: link:../../../packages/icons
@@ -10960,6 +10966,37 @@ importers:
       react-dom:
         specifier: ^19.3.1
         version: 19.3.1(react@19.3.1)
+      typescript:
+        specifier: ^7.1.2
+        version: 7.1.2
+      vitest:
+        specifier: ^5.0.1
+        version: 5.1.2(patch_hash=qv7l5sjtokgnzo5gyvjojbq52q)(@opentelemetry/api@1.10.0)(@types/node@26.6.12)(@vitest/coverage-v8@5.1.2)(jsdom@31.3.0(@noble/hashes@2.4.0))(vite@8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.16))
+
+  packages/github-app:
+    dependencies:
+      '@liveworkspace/api-kit':
+        specifier: workspace:*
+        version: link:../api-kit
+      '@liveworkspace/index-app':
+        specifier: workspace:*
+        version: link:../index-app
+      '@liveworkspace/sites':
+        specifier: workspace:*
+        version: link:../sites
+    devDependencies:
+      '@liveworkspace/oxlint-config':
+        specifier: workspace:*
+        version: link:../oxlint-config
+      '@liveworkspace/vitest-config':
+        specifier: workspace:*
+        version: link:../vitest-config
+      '@types/node':
+        specifier: ^26.6.11
+        version: 26.6.12
+      oxlint:
+        specifier: ^1.98.0
+        version: 1.98.0(oxlint-tsgolint@7.1.2000)
       typescript:
         specifier: ^7.1.2
         version: 7.1.2

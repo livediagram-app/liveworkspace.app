@@ -6,7 +6,8 @@ import {
   exchangeCode,
   installationRepositories,
   revokeUserToken,
-} from './github-api';
+} from './installations';
+import { GITHUB_API, GITHUB_WEB } from './settings';
 
 // The App's own credentials (blueprint "Part 2" "Talking to GitHub"): its RS256 JWT from the key as GitHub gives it
 // (PKCS#1) or as PKCS#8, and installation tokens minted per call, asking for metadata alone, never kept.
@@ -15,6 +16,8 @@ const { privateKey, publicKey } = generateKeyPairSync('rsa', { modulusLength: 20
 const pem = (type: 'pkcs1' | 'pkcs8') => String(privateKey.export({ type, format: 'pem' }));
 const PKCS1 = pem('pkcs1');
 const PKCS8 = pem('pkcs8');
+
+const AT = { agent: 'liveplanner', api: GITHUB_API, web: GITHUB_WEB };
 
 const bytesOf = (b64: string) => Uint8Array.from(atob(b64), (c) => c.charCodeAt(0));
 const fromB64url = (s: string) =>
@@ -84,7 +87,7 @@ describe('appJwt', () => {
 });
 
 describe('installationToken', () => {
-  const config = { appId: '123', privateKey: PKCS1 };
+  const config = { ...AT, appId: '123', privateKey: PKCS1 };
 
   it('asks for metadata alone, with the App’s JWT, and hands the token back', async () => {
     const seen: { url: string; init: RequestInit }[] = [];
@@ -112,12 +115,14 @@ describe('installationToken', () => {
       vi.stubGlobal('fetch', async () => answer());
       expect(await installationToken(config, 7, Date.now())).toBeNull();
     }
-    expect(await installationToken({ appId: '1', privateKey: 'bad' }, 7, Date.now())).toBeNull();
+    expect(
+      await installationToken({ ...AT, appId: '1', privateKey: 'bad' }, 7, Date.now()),
+    ).toBeNull();
   });
 });
 
 describe('the GitHub calls', () => {
-  const config = { appId: '123', privateKey: PKCS1, clientId: 'Iv1.c', clientSecret: 's' };
+  const config = { ...AT, appId: '123', privateKey: PKCS1, clientId: 'Iv1.c', clientSecret: 's' };
 
   it('answer null on a refusal or a body that is not JSON', async () => {
     vi.spyOn(console, 'warn').mockImplementation(() => undefined);

@@ -12,11 +12,8 @@ import {
   type PullRequestRef,
   type PullRequestState,
 } from '@liveplanner/items';
+import { githubId } from '@liveworkspace/github-app';
 import { cutText } from '@liveworkspace/model-core/text-cut';
-
-/** A GitHub id: a positive safe integer, or undefined. */
-export const githubId = (value: unknown): number | undefined =>
-  typeof value === 'number' && Number.isSafeInteger(value) && value > 0 ? value : undefined;
 
 export type DeliveredPullRequest = {
   repoId: number;

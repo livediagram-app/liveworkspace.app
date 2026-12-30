@@ -1,8 +1,7 @@
-// The App's own credentials (docs/specs/026-plan/github-pull-requests.md "Connecting a repository"; blueprint "Part 2"
-// "Talking to GitHub"): an RS256 JWT signed with GITHUB_APP_PRIVATE_KEY by WebCrypto, and installation tokens minted
+// An App's own credentials: an RS256 JWT signed with GITHUB_APP_PRIVATE_KEY by WebCrypto, and installation tokens minted
 // from it per call. Neither is ever stored: a token is handed to its one caller and dropped.
-import type { GithubConfig } from './github-config';
-import { GITHUB_API, GITHUB_FETCH_TIMEOUT_MS } from './github-config';
+import { field } from './ids';
+import { GITHUB_FETCH_TIMEOUT_MS, type GithubApp } from './settings';
 
 // The JWT is backdated a minute for clock drift and lives 9 minutes (GitHub's cap is 10).
 const JWT_BACKDATE_S = 60;
@@ -69,12 +68,12 @@ export function base64url(bytes: Uint8Array): string {
 const part = (value: unknown) => base64url(enc.encode(JSON.stringify(value)));
 
 /** The App's JWT, good for 9 minutes from `now` (ms). Throws when the key can't be read: a misset secret. */
-export async function appJwt(config: Pick<GithubConfig, 'appId' | 'privateKey'>, now: number) {
+export async function appJwt(config: Pick<GithubApp, 'appId' | 'privateKey'>, now: number) {
   const pkcs8 = pkcs8Of(config.privateKey);
   if (!pkcs8) throw new Error('GITHUB_APP_PRIVATE_KEY is not a PEM private key');
   const key = await crypto.subtle.importKey(
     'pkcs8',
-    pkcs8,
+    new Uint8Array(pkcs8),
     { name: 'RSASSA-PKCS1-v1_5', hash: 'SHA-256' },
     false,
     ['sign'],
@@ -90,32 +89,43 @@ export async function appJwt(config: Pick<GithubConfig, 'appId' | 'privateKey'>,
 }
 
 /** The headers every call to GitHub's API carries. */
-export const githubHeaders = (authorization: string): Record<string, string> => ({
+export const githubHeaders = (
+  app: Pick<GithubApp, 'agent'>,
+  authorization: string,
+): Record<string, string> => ({
   Accept: 'application/vnd.github+json',
   'X-GitHub-Api-Version': '2022-11-28',
-  'User-Agent': 'liveplanner',
+  'User-Agent': app.agent,
   Authorization: authorization,
 });
 
-/** An installation token for one call, asking for metadata (read) alone, or null when GitHub won't give one. Never
- *  stored. */
+/** What an installation token is asked for: read alone, whatever the App may do, and one repository when named. */
+export type TokenAsk = {
+  permissions: Partial<Record<'metadata' | 'contents' | 'pull_requests', 'read'>>;
+  repositoryIds?: readonly number[];
+};
+
+/** An installation token for one call, asking for metadata (read) alone unless told more, or null when GitHub won't
+ *  give one. Never stored. */
 export async function installationToken(
-  config: Pick<GithubConfig, 'appId' | 'privateKey'>,
+  config: Pick<GithubApp, 'appId' | 'privateKey' | 'agent' | 'api'>,
   installationId: number,
   now: number,
+  ask: TokenAsk = { permissions: { metadata: 'read' } },
 ): Promise<string | null> {
   try {
     const jwt = await appJwt(config, now);
-    const res = await fetch(`${GITHUB_API}/app/installations/${installationId}/access_tokens`, {
+    const res = await fetch(`${config.api}/app/installations/${installationId}/access_tokens`, {
       method: 'POST',
-      headers: { ...githubHeaders(`Bearer ${jwt}`), 'Content-Type': 'application/json' },
-      body: JSON.stringify({ permissions: { metadata: 'read' } }),
+      headers: { ...githubHeaders(config, `Bearer ${jwt}`), 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        permissions: ask.permissions,
+        ...(ask.repositoryIds ? { repository_ids: ask.repositoryIds } : {}),
+      }),
       signal: AbortSignal.timeout(GITHUB_FETCH_TIMEOUT_MS),
     });
     if (!res.ok) return null;
-    const body: unknown = await res.json();
-    const token: unknown =
-      typeof body === 'object' && body !== null ? Reflect.get(body, 'token') : null;
+    const token = field(await res.json(), 'token');
     return typeof token === 'string' && token !== '' ? token : null;
   } catch (err) {
     console.warn('[github] installation token failed', { error: String(err) });

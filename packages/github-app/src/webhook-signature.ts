@@ -1,5 +1,4 @@
-// A delivery's signature (docs/specs/026-plan/github-pull-requests.md "Deliveries"; blueprint "Part 2"):
-// `X-Hub-Signature-256: sha256=<hex>`, the HMAC-SHA256 of the raw body under the webhook secret. Checked on the bytes
+// A delivery's signature: `X-Hub-Signature-256: sha256=<hex>`, the HMAC-SHA256 of the raw body under the webhook secret. Checked on the bytes
 // as they came, before anything parses them, and compared in constant time.
 import { timingSafeEqual } from '@liveworkspace/index-app/timing-safe';
 
@@ -26,7 +25,7 @@ export async function hmacHex(secret: string, body: Uint8Array): Promise<string>
     false,
     ['sign'],
   );
-  const mac = new Uint8Array(await crypto.subtle.sign('HMAC', key, body));
+  const mac = new Uint8Array(await crypto.subtle.sign('HMAC', key, body as Uint8Array<ArrayBuffer>));
   return Array.from(mac, (b) => b.toString(16).padStart(2, '0')).join('');
 }
 

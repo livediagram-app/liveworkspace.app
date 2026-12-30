@@ -1,16 +1,16 @@
-// The calls the connection makes to GitHub (docs/specs/026-plan/github-pull-requests.md "Connecting a repository";
-// blueprint "Part 2" "Talking to GitHub"). Each gives up after GITHUB_FETCH_TIMEOUT_MS, and a network failure, a
+// The calls a connection makes to GitHub. Each gives up after GITHUB_FETCH_TIMEOUT_MS, and a network failure, a
 // refusal or a shape it does not expect answers null, never a throw. Nothing here logs a token or a code.
 import { appJwt, githubHeaders, installationToken } from './app-auth';
-import { githubId } from './github-delivery';
+import { field, githubId } from './ids';
 import {
-  GITHUB_API,
   GITHUB_FETCH_TIMEOUT_MS,
-  GITHUB_WEB,
   INSTALLATION_REPOSITORIES_LISTED,
   REPOSITORY_PAGES_MAX,
-  type GithubConfig,
-} from './github-config';
+  type GithubApp,
+} from './settings';
+
+/** The App's fields a call as a person or an installation needs. */
+type Caller = Pick<GithubApp, 'agent' | 'api'>;
 
 /** A repository as the connection keeps it. */
 export type GithubRepository = { id: number; fullName: string; private: boolean };
@@ -28,10 +28,7 @@ async function jsonOf(res: Response): Promise<unknown> {
   }
 }
 
-const field = (value: unknown, key: string): unknown =>
-  typeof value === 'object' && value !== null ? Reflect.get(value, key) : undefined;
-
-function isFullName(name: unknown): name is string {
+export function isFullName(name: unknown): name is string {
   if (typeof name !== 'string' || name.length < FULL_NAME_MIN || name.length > FULL_NAME_MAX)
     return false;
   const slash = name.indexOf('/');
@@ -73,6 +70,7 @@ const hasNextPage = (link: string | null): boolean => link?.includes('rel="next"
  *  deduplicated by id; null when any page fails, since a half list would drop repositories a choice is checked
  *  against. */
 async function listRepositories(
+  app: Caller,
   what: string,
   path: string,
   authorization: string,
@@ -81,8 +79,8 @@ async function listRepositories(
   for (let page = 1; page <= REPOSITORY_PAGES_MAX; page += 1) {
     const res = await call(
       what,
-      `${GITHUB_API}${path}?per_page=${INSTALLATION_REPOSITORIES_LISTED}&page=${page}`,
-      { headers: githubHeaders(authorization) },
+      `${app.api}${path}?per_page=${INSTALLATION_REPOSITORIES_LISTED}&page=${page}`,
+      { headers: githubHeaders(app, authorization) },
     );
     if (!res?.ok) return null;
     const repos = repositoriesOf(await jsonOf(res));
@@ -96,15 +94,15 @@ async function listRepositories(
 
 /** The person's token for the code GitHub sent back, or null. */
 export async function exchangeCode(
-  config: Pick<GithubConfig, 'clientId' | 'clientSecret'>,
+  config: Pick<GithubApp, 'clientId' | 'clientSecret' | 'agent' | 'web'>,
   code: string,
 ): Promise<string | null> {
-  const res = await call('exchange', `${GITHUB_WEB}/login/oauth/access_token`, {
+  const res = await call('exchange', `${config.web}/login/oauth/access_token`, {
     method: 'POST',
     headers: {
       Accept: 'application/json',
       'Content-Type': 'application/json',
-      'User-Agent': 'liveplanner',
+      'User-Agent': config.agent,
     },
     body: JSON.stringify({
       client_id: config.clientId,
@@ -120,10 +118,12 @@ export async function exchangeCode(
 /** The installation's repositories the person can reach, every page, or null when they can reach none of it
  *  (GitHub's 404). */
 export async function userInstallationRepositories(
+  app: Caller,
   token: string,
   installationId: number,
 ): Promise<GithubRepository[] | null> {
   return listRepositories(
+    app,
     'user_repositories',
     `/user/installations/${installationId}/repositories`,
     `Bearer ${token}`,
@@ -132,13 +132,13 @@ export async function userInstallationRepositories(
 
 /** The person's token revoked at GitHub: it was for one check. Best effort; a failure is logged. */
 export async function revokeUserToken(
-  config: Pick<GithubConfig, 'clientId' | 'clientSecret'>,
+  config: Pick<GithubApp, 'clientId' | 'clientSecret' | 'agent' | 'api'>,
   token: string,
 ): Promise<void> {
   const basic = btoa(`${config.clientId}:${config.clientSecret}`);
-  const res = await call('revoke', `${GITHUB_API}/applications/${config.clientId}/token`, {
+  const res = await call('revoke', `${config.api}/applications/${config.clientId}/token`, {
     method: 'DELETE',
-    headers: { ...githubHeaders(`Basic ${basic}`), 'Content-Type': 'application/json' },
+    headers: { ...githubHeaders(config, `Basic ${basic}`), 'Content-Type': 'application/json' },
     body: JSON.stringify({ access_token: token }),
   });
   if (!res || (!res.ok && res.status !== 404))
@@ -147,7 +147,7 @@ export async function revokeUserToken(
 
 /** The installation as the App sees it: its account's login and whether it is suspended, or null. */
 export async function appInstallation(
-  config: Pick<GithubConfig, 'appId' | 'privateKey'>,
+  config: Pick<GithubApp, 'appId' | 'privateKey' | 'agent' | 'api'>,
   installationId: number,
   now: number,
 ): Promise<{ account: string; suspended: boolean } | null> {
@@ -158,8 +158,8 @@ export async function appInstallation(
     console.warn('[github] app key unreadable', { error: String(err) });
     return null;
   }
-  const res = await call('installation', `${GITHUB_API}/app/installations/${installationId}`, {
-    headers: githubHeaders(`Bearer ${jwt}`),
+  const res = await call('installation', `${config.api}/app/installations/${installationId}`, {
+    headers: githubHeaders(config, `Bearer ${jwt}`),
   });
   if (!res?.ok) return null;
   const body = await jsonOf(res);
@@ -172,13 +172,14 @@ export async function appInstallation(
 /** The repositories the installation sees now, every page, as the App (an installation token for this one call),
  *  or null. */
 export async function installationRepositories(
-  config: Pick<GithubConfig, 'appId' | 'privateKey'>,
+  config: Pick<GithubApp, 'appId' | 'privateKey' | 'agent' | 'api'>,
   installationId: number,
   now: number,
 ): Promise<GithubRepository[] | null> {
   const token = await installationToken(config, installationId, now);
   if (!token) return null;
   return listRepositories(
+    config,
     'installation_repositories',
     '/installation/repositories',
     `Bearer ${token}`,

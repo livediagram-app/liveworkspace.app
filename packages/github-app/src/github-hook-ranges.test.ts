@@ -1,6 +1,6 @@
-// GitHub's webhook ranges kept current (docs/specs/026-plan/github-pull-requests.md "Deliveries"; blueprint "Part 6"):
+// GitHub's webhook ranges kept current:
 // `GITHUB_HOOK_RANGES` is exactly the `hooks` list of the saved copy of api.github.com/meta, so a range GitHub adds
-// (copied in by `scripts/refresh-github-hooks.mjs`) fails here until the api's list takes it too. Nothing here calls
+// (copied in by `scripts/refresh-github-hooks.mjs`) fails here until the package's list takes it too. Nothing here calls
 // GitHub.
 import { describe, expect, it } from 'vitest';
 import { expandIpv6 } from '@liveworkspace/sites/network';
