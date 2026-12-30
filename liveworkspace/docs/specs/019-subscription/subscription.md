@@ -163,7 +163,8 @@ A limit of "none" means unlimited. Days are UTC days and months are UTC calendar
   count of images. A space that holds more than its pool (fewer seats, or a larger figure it had before) keeps every
   image; only new uploads wait until it is under.
 - **Bring Your Own AI** is free on every tier (owner, 2026-11-22): your own Claude or OpenAI key, set in My Work
-  or another space, runs the AI that takes one, in every app, and spends no AI credits.
+  or another space, runs the AI that takes one, in every app, and spends no AI credits. An automation rule's AI steps
+  always use the built-in AI and spend credits (018-automations "Which AI"), and the row's note says so.
 - **An AI operation costs what its work does** ("What an AI operation costs" below): most cost one credit, the
   heavier ones more, and every screen says the cost before anyone starts the operation.
 - **liveknowledge's built-in AI** (owner, 2026-11-22) stays on every tier: with Pro on, each built-in question,

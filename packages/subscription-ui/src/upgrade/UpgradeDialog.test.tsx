@@ -154,9 +154,7 @@ describe('UpgradeDialog', () => {
     });
     const price = () => dialog.querySelector('[data-upgrade-price]') as HTMLElement;
     await waitFor(() =>
-      expect(price().textContent).toBe(
-        `${formatPrice(PRICES.GBP, 'GBP')}a member a month, cancel any time`,
-      ),
+      expect(price().textContent).toBe(`${formatPrice(PRICES.GBP, 'GBP')}a member a month`),
     );
     // My Work, alone in it: one member, one month, no minimum.
     expect(dialog.textContent).toContain(`Just you, ${formatPrice(PRICES.GBP, 'GBP')} a month.`);
@@ -176,7 +174,7 @@ describe('UpgradeDialog', () => {
       ),
     );
     // Its note moves into the footer's sentence, so the price stays on one line beside the buttons.
-    expect(dialog.querySelector('[data-upgrade-cancel-phone]')!.textContent).toContain(
+    expect(dialog.querySelector('[data-upgrade-cancel]')!.textContent).toContain(
       'Cancel any time.',
     );
     // The hero's title, then its sentence, the dialog's name; its price among the actions only from `sm`.

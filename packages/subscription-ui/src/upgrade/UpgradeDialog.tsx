@@ -116,7 +116,7 @@ export function UpgradeDialog({ target, onClose }: { target: UpgradeTarget; onCl
         actions={
           <TierPrice
             prices={prices}
-            note={`${PRICE_PERIOD}, cancel any time`}
+            note={PRICE_PERIOD}
             data-upgrade-price="pro"
             className="mr-1 items-end text-right max-sm:hidden"
             tone="hero"
@@ -198,12 +198,9 @@ export function UpgradeDialog({ target, onClose }: { target: UpgradeTarget; onCl
                 : action.kind === 'none'
                   ? `${action.reason}.`
                   : 'Everything on Free stays free. Nothing is deleted when you reach a limit, on any tier.'}
-              {/* The phone's footer price has room for its period only: the header says this on wider screens. */}
+              {/* Said here at every width: beside the price it would run under the header's art. */}
               {!signedOut && action.kind !== 'none' ? (
-                <span data-upgrade-cancel-phone className="sm:hidden">
-                  {' '}
-                  Cancel any time.
-                </span>
+                <span data-upgrade-cancel> Cancel any time.</span>
               ) : null}
             </p>
             {/* What pressing the button agrees to, before the checkout (subscription.md "The terms before payment"). */}

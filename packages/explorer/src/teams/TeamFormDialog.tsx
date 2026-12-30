@@ -214,8 +214,8 @@ export function TeamFormDialog({
                       : match.state === 'taken' || match.state === 'runs'
                         ? // The name is one that exists: no new organisation is made, so the line no longer says
                           // one is (the hint under the field says which way it goes).
-                          ORGANISATION_EXISTING_LINE
-                        : ORGANISATION_NEW_LINE}
+                          inWord(ORGANISATION_EXISTING_LINE, word)
+                        : inWord(ORGANISATION_NEW_LINE, word)}
                   </span>
                 </span>
                 <Switch
@@ -253,11 +253,11 @@ export function TeamFormDialog({
                       aria-invalid={match.state === 'taken' || undefined}
                       className={`${TEAM_FIELD} mt-1.5`}
                     />
-                    <OrganisationNameHint id={`${orgId}-hint`} match={match} />
+                    <OrganisationNameHint id={`${orgId}-hint`} match={match} word={word} />
                   </div>
                 </div>
               </div>
-              <OrganisationExplainer open={addToOrganisation} />
+              <OrganisationExplainer open={addToOrganisation} word={word} />
             </div>
           ) : null}
           {mode === 'edit' && organisationRow ? (
@@ -324,6 +324,10 @@ export function TeamFormDialog({
   );
 }
 
+/** This dialog's lines in the word it was opened with: they are written for a team. */
+const inWord = (line: string, word: 'team' | 'space'): string =>
+  word === 'space' ? line.replaceAll('team', 'space') : line;
+
 const ORGANISATION_POINTS = [
   {
     icon: TeamIcon,
@@ -343,7 +347,7 @@ const ORGANISATION_POINTS = [
 ] as const;
 
 /** What an organisation is, under Add to Organisation: three points, drawn in brand when it is on. */
-function OrganisationExplainer({ open }: { open: boolean }) {
+function OrganisationExplainer({ open, word }: { open: boolean; word: 'team' | 'space' }) {
   return (
     <div
       className={`border-t px-3 pb-3 pt-2.5 transition-colors duration-200 ${
@@ -373,8 +377,10 @@ function OrganisationExplainer({ open }: { open: boolean }) {
               <Icon size={13} />
             </span>
             <span className="min-w-0 text-xs leading-[17px] text-slate-600 dark:text-slate-300">
-              <span className="font-semibold text-slate-900 dark:text-slate-100">{title}.</span>{' '}
-              {body}
+              <span className="font-semibold text-slate-900 dark:text-slate-100">
+                {inWord(title, word)}.
+              </span>{' '}
+              {inWord(body, word)}
             </span>
           </li>
         ))}
@@ -389,13 +395,25 @@ export const ORGANISATION_EXISTING_LINE = 'This team, in the organisation named 
 
 /** Under an organisation name: what a new one does, or, for a name already an organisation's, that it exists and the
  *  team asks to join it; for one the person runs, that the team is made in it. Announced politely as it changes. */
-export function OrganisationNameHint({ id, match }: { id: string; match: OrganisationMatch }) {
+export function OrganisationNameHint({
+  id,
+  match,
+  word = 'team',
+}: {
+  id: string;
+  match: OrganisationMatch;
+  word?: 'team' | 'space';
+}) {
   const words =
     match.state === 'taken'
-      ? ORGANISATION_TAKEN_HINT
+      ? inWord(ORGANISATION_TAKEN_HINT, word)
       : match.state === 'runs'
-        ? organisationRunsHint(match.organisation.name)
-        : ORGANISATION_HINT;
+        ? // The organisation's own name is left as it is.
+          inWord(organisationRunsHint('{name}'), word).replace(
+            '{name}',
+            () => match.organisation.name,
+          )
+        : inWord(ORGANISATION_HINT, word);
   return (
     <p
       id={id}
@@ -408,7 +426,7 @@ export function OrganisationNameHint({ id, match }: { id: string; match: Organis
       }`}
     >
       {words}
-      {match.state === 'taken' ? ' Until one approves, the team works on its own.' : null}
+      {match.state === 'taken' ? ` Until one approves, the ${word} works on its own.` : null}
     </p>
   );
 }

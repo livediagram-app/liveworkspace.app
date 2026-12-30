@@ -104,7 +104,8 @@ function MemberRow({ m, actions }: { m: TeamMember; actions: TeamActions }) {
             <bdi className="truncate text-sm font-semibold text-slate-900 dark:text-slate-100">
               {name}
             </bdi>
-            {self ? <span className={`${PILL} ${PILL_QUIET}`}>you</span> : null}
+            {/* Their name unknown, the row already reads You. */}
+            {self && name !== 'You' ? <span className={`${PILL} ${PILL_QUIET}`}>you</span> : null}
           </span>
           {m.email ? (
             <bdi className="truncate text-[13px] text-slate-500 dark:text-slate-400">{m.email}</bdi>

@@ -282,7 +282,7 @@ describe('the pricing page, signed in', () => {
     window.history.replaceState(null, '', '/pricing?get-pro=1');
     pricing({}, 'in');
     await chooser();
-    expect(window.location.search).toBe('');
+    await waitFor(() => expect(window.location.search).toBe(''));
     window.history.replaceState(null, '', '/');
   });
 

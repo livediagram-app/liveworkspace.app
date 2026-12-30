@@ -200,11 +200,11 @@ export const LIMIT_ROWS: readonly LimitRow[] = [
     key: 'ownAiKey',
     label: 'Bring Your Own AI',
     group: 'AI',
-    apps: ['liveknowledge'],
+    apps: EVERY_APP,
     info: [
       'Use your own Claude or OpenAI key for AI.',
       'Set it for My Work or any space you run.',
-      'Free on every plan, and it spends no AI credits.',
+      'Free on every plan. Only a rule’s AI steps still spend AI credits.',
     ],
     unit: 'free',
   },
