@@ -523,7 +523,7 @@ home page's look in both modes:
    - **People** (violet): everyone with their teams; Make Admin and Remove Admin, always at least one admin; find
      anyone by name; Import From CSV, checked and reported before anything is saved.
    - **Billing** (emerald, only with Pro on): All teams or Chosen teams; a seat once a person; a team already paying
-     is never charged twice; priced per seat a month as Pro for Teams, linking to Pricing.
+     is never charged twice; priced per member a month as Pro, linking to Pricing.
    - **AI** (amber): AI in Teams turns AI off in every one of its teams' work at once; a team can turn it off, never
      back on where the organisation turned it off; every change in the Audit Log; a team's own Anthropic or OpenAI
      key.

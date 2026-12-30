@@ -261,10 +261,10 @@ service checks the file's first bytes (WebM's EBML header, MP4's `ftyp` box) aga
 With `PRO_ENABLED` off the table above stands. With it on ([subscription.md](../019-subscription/subscription.md)
 "Tiers and limits") two limits come from a tier:
 
-| Limit               | Free      | Pro        | Pro for Teams | In place of                                         |
-| ------------------- | --------- | ---------- | ------------- | --------------------------------------------------- |
-| Walkthrough Length  | 5 minutes | 30 minutes | 30 minutes    | `WALKTHROUGH_MAX_MS`                                |
-| Walkthroughs Stored | 5         | 250        | 250 a person  | `WALKTHROUGH_MAX_PER_OWNER` (per person, every app) |
+| Limit               | Free      | Pro        | In place of                                         |
+| ------------------- | --------- | ---------- | --------------------------------------------------- |
+| Walkthrough Length  | 5 minutes | 30 minutes | `WALKTHROUGH_MAX_MS`                                |
+| Walkthroughs Stored | 5         | 250        | `WALKTHROUGH_MAX_PER_OWNER` (per person, every app) |
 
 The 50 per item stays as a safety cap. `WALKTHROUGH_MAX_BYTES_PER_OWNER` applies only with Pro off: with it on
 the count is the one limit, never a size (owner, 2026-12-06), so a person never meets a hidden 1 GiB. As for pictures

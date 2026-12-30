@@ -1157,15 +1157,21 @@ space's pictures, shapes, recordings and Trash moved out of the sidebar's Librar
 Work got tabs as a team has). The tabs are one `tablist` (`explorer/space-tabs/SpaceTabs.tsx`), the arrow keys moving
 between them, the same on every space and in every app's Explorer:
 
-| Tab                                  | My Work                                    | A team                                                                                                              | Offline                                                  |
-| ------------------------------------ | ------------------------------------------ | ------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------- |
-| **Dashboard**                        | `/explorer/dashboard`                      | `/explorer/team?id=<id>`                                                                                            | none (the index holds none of it)                        |
-| **Files**                            | its root list (`/explorer/all`)            | `/explorer/team?id=<id>&tab=files`                                                                                  | its root list (`/explorer/offline`)                      |
-| **Assets**                           | where the host has any                     | where the host has any, Brand among them                                                                            | none (it keeps no pictures)                              |
-| **Trash**                            | `/explorer/trash`, while it holds anything | `/explorer/trash?team=<id>`, while it holds anything                                                                | `/explorer/trash?space=offline`, while it holds anything |
-| **Courses**                          | none                                       | `/explorer/team?id=<id>&tab=courses`, while it has any open course ([A space's Courses tab](#a-spaces-courses-tab)) | none                                                     |
-| **People**, **Usage**, **Audit Log** | Usage alone: `/explorer/usage`             | as before ([A team's page](#a-teams-page))                                                                          | none                                                     |
+| Tab                                  | My Work                                            | A team                                                                                                              | Offline                                                  |
+| ------------------------------------ | -------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------- |
+| **Dashboard**                        | `/explorer/dashboard`                              | `/explorer/team?id=<id>`                                                                                            | none (the index holds none of it)                        |
+| **Files**                            | its root list (`/explorer/all`)                    | `/explorer/team?id=<id>&tab=files`                                                                                  | its root list (`/explorer/offline`)                      |
+| **Assets**                           | where the host has any                             | where the host has any, Brand among them                                                                            | none (it keeps no pictures)                              |
+| **Trash**                            | `/explorer/trash`, while it holds anything         | `/explorer/trash?team=<id>`, while it holds anything                                                                | `/explorer/trash?space=offline`, while it holds anything |
+| **Courses**                          | none                                               | `/explorer/team?id=<id>&tab=courses`, while it has any open course ([A space's Courses tab](#a-spaces-courses-tab)) | none                                                     |
+| **People**, **Usage**, **Audit Log** | People `/explorer/people`, Usage `/explorer/usage` | as before ([A team's page](#a-teams-page))                                                                          | none                                                     |
 
+- **My Work's People** (Thomas, Work Tracker 2069), at `/explorer/people`: the owner first ("You, owner", with no
+  controls), then everyone they have added, with the same list, roles, Invite People, join link and invitations as a
+  team's People. The first press of Invite People or Turn On Link opens **Share My Work?**, which says what anyone added
+  will see and edit, everything already in it included, and how many items that is; **Share My Work** goes on to the
+  invitation, Cancel adds nobody. On Free it says how many of 5 places are used. Someone else's My Work is a space in the
+  sidebar named after its owner, with a team's tabs but no Brand, no logo and no ⋯ actions but Leave.
 - **Order**: Files, then Dashboard (My Work's and a team's, [below](#a-spaces-dashboard)), a team's Courses (while it
   has one), Assets (a team's **Brand** one of its kinds), then Trash, then a team's People, then Usage (My Work's and a team's, with Pro on) and a team's Audit Log (admins).
   **A space opens on its Files** (owner, 2026-12-16, Work Tracker 1895: "most of the time I actually want to go and
@@ -1525,9 +1531,9 @@ the tab that holds its detail (`explorer/space-dash/`, from its own chunk, `lazy
   (team or my work) is on the free plan"): a card like the other widgets, at the top of the last column (owner,
   2026-12-12: never the full width), on a space whose plan is Free, so Pro is met before a limit is
   (`explorer/space-dash/ProCard.tsx`, its rules in `pro-offer.ts`). It reads the space's true plan, the tier the
-  limits use (`/me`: the person's own for My Work, the team's row for a team, which is Pro for Teams while it pays
+  limits use (`/me`: the person's own for My Work, the team's row for a team, which is Pro while it pays
   itself or its organisation covers it), never an organisation's choice of teams. The one card in the brand colour:
-  a deep brand gradient with soft glows, a "Pro" (or "Pro for Teams") chip and "You're on the Free Plan", a heading
+  a deep brand gradient with soft glows, a "Pro" chip and "You're on the Free Plan", a heading
   ("Do more with Pro", or "Take this team further" for a team), one line on what Pro adds, then the four biggest steps
   up, each with an icon (owner, 2026-12-12), its figures from the tiers' own table: **Unlimited Version History**
   (from 7 days), **10× the AI** (500 credits a month, a member for a team, up from 50), **25 GB of Storage** ("Each"
@@ -1536,10 +1542,10 @@ the tab that holds its detail (`explorer/space-dash/`, from its own chunk, `lazy
   Its action, a white button on the brand:
   - **My Work on Free:** "Pro raises your limits in every app." and **Upgrade to Pro**, the upgrade dialog on Just Me,
     whose button is the checkout (as the account menu's Upgrade to Pro).
-  - **A Free team, for its admins:** "Pro for Teams raises the team's limits in every app." and **Upgrade Team**, the upgrade
+  - **A Free team, for its admins:** "Pro makes room for more people and raises this space's limits in every app." and **Upgrade to Pro**, the upgrade
     dialog on A Team with this team chosen, its button the team's checkout. When the reader also runs the team's
-    organisation and the organisation already pays for Pro for Teams (its Billing read says so; this team is not
-    among those it covers), the line is "<Organisation> pays for Pro for Teams. Include this team from its Teams tab."
+    organisation and the organisation already pays for Pro (its Billing read says so; this team is not
+    among those it covers), the line is "<Organisation> pays for Pro. Include this team from its Teams tab."
     and **Open Teams** goes to the organisation's Teams tab, where its Pro switch is once it subscribes. Nothing shows while that read is
     out; if it fails, Upgrade Team.
   - **A Free team, for its members:** no card (owner, 2026-12-12): only its admins see it, and a member can't add it
@@ -1547,7 +1553,7 @@ the tab that holds its detail (`explorer/space-dash/`, from its own chunk, `lazy
     Who is an admin is the team page's own live read when it says so: `/me` takes the role from the sign-in's token,
     which can be older than the role (a team made, or an admin made, since), and never shows an admin Ask an Admin.
   - **No Not Now** (owner, 2026-12-12): it stays while the space is on Free.
-  - **Never shown** while the space is on Pro, Pro for Teams or covered by its organisation, while the plan is loading
+  - **Never shown** while the space is on Pro or covered by its organisation, while the plan is loading
     or couldn't be read, for a team `/me` doesn't list, with Pro off in the build (a self-hosted deployment), or
     without a subscription provider. It goes at once when an upgrade lands (the page's subscription is read again).
   - On a phone it is the first widget in the stack. Never a banner or a warning colour.
@@ -1688,7 +1694,7 @@ and the editor's "This Browser" to "Offline" on 2026-11-19. "Browser Storage" re
 #### The Trash
 
 Deleted items wait in the **Trash** for as long as the space's owner's tier keeps them: 7 days on Free, 30 on Pro
-and Pro for Teams, and 30 for everyone with Pro off ([one-explorer-contracts.md](one-explorer-contracts.md) "How
+and 30 for everyone with Pro off ([one-explorer-contracts.md](one-explorer-contracts.md) "How
 long the Trash keeps an item", Work Tracker 1582). The index's daily sweep removes each one on its own date. It is
 the same in every app's Explorer and on liveworkspace.app (owner, Work Tracker 1492: it looked basic, so it was
 redrawn):
@@ -2569,7 +2575,7 @@ are as on every view.
   then the members as a table (Name with "you" and the address, Role, **Added**, the ⋯ menu) and Waiting to Join.
   Added is the day the person's row was made (the invitation, or the team for its maker), as accounts keeps no
   separate joined date. Beside it on a wide screen (under it on a phone): Invite Link (admins), Plan (with Pro on:
-  the tier, "Pro for Teams raises the team's limits." and Upgrade Team, Ask an Admin or Manage Billing, as
+  the tier, "Pro makes room for more people and raises the space's limits." and Upgrade to Pro, Ask an Admin or Manage Billing, as
   [subscription.md](../019-subscription/subscription.md) says), **What Each Role Can Do** (Admin "Invites people
   and runs the team.", Member "Works in the team's library.", each line under its badge; left out on a phone) and
   Leave Team. On a wide screen the page has no cap: the members and Waiting to Join stand in two or three columns
@@ -2603,7 +2609,7 @@ are as on every view.
   while it reads again, so going back to it never collapses and reopens the row.
 - **Usage** (owner, 2026-11-25; with Pro on, for everyone in the team): the team's usage against its limits, the
   same list as Settings' Your Usage (`UsageList`): a line saying everything in the team's library counts toward
-  them, then each limit by group with its meter or its words, and on Free what Pro for Teams allows. It reads the
+  them, then each limit by group with its meter or its words, and on Free what Pro allows. It reads the
   subscription the page already holds: no request of its own. See
   [subscription.md](../019-subscription/subscription.md#what-people-see).
 - **Audit Log**: see [team-audit-log.md](./team-audit-log.md#the-audit-log-on-a-teams-page).

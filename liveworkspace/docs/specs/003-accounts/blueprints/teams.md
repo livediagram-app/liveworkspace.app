@@ -205,3 +205,17 @@ space-separated (default `''`); `reminder1SentAt`..`reminder3SentAt`, `reminderA
 - `ACC9`: a reminder that fails three sends in a row leaves the queue; the invitation still expires at 28 days.
 - `ACC10`: a team event the index refuses 96 times is dropped, and the outbox keeps at most 5,000 events.
 - `ACC19`: an invited address is timed by the zone of the account with that address, else the default.
+
+## A space's member limit
+
+`teams/space-limit.ts`: `spaceLimit(env, teamId, open)` answers `{ limit: number | null }` or `'unknown'`. With Pro off, 200. With fewer open rows than Free's 5 it answers 5's worth of room without asking. Otherwise it asks the subscription
+service for `t:<teamId>`, or `p:<accountId>` for a `my_<accountId>`, and answers its `spaceMembers`. Every write that adds
+a row carries the limit into its own `WHERE`, so two at once can't both take the last place.
+
+## My Work's membership record
+
+`teams/my-work.ts`: `myWorkId(accountId)`, `myWorkOwner(teamId)`, `shareMyWork` (inserts the `team` row `my_<accountId>` and
+its owner's `admin`, `joined` row in one batch, once; `accepted: true` or `400 warning_not_accepted`) and `myWorkOf`.
+`updateTeam`, `deleteTeam`, a move to an organisation and a logo refuse one with `my_work_fixed`; `setMemberRole` and
+`removeMember` refuse its owner's row with `owner_of_my_work`. `leaveAllTeams` closes the caller's own rather than handing
+it on. `teamsClaim` leaves the caller's own out.
