@@ -30,7 +30,7 @@ export async function surveyLink(input: {
   scope?: PlanInput['scope'];
 }): Promise<Survey> {
   const { io, ctx, link, host } = input;
-  const { level } = link.mirror;
+  const { level, inCharge } = link.mirror;
   ctx.log(
     `link ${await linkIdOf(link.path)} level ${level} folder ${link.covers.folder ?? '-'} documents ${link.covers.documents.length}`,
   );
@@ -49,9 +49,18 @@ export async function surveyLink(input: {
     ctx,
     host,
     wanted,
-    new Set(level === 'files' ? trackedIds : []),
+    // With `in_charge`, whether a document is kept in GitHub decides even one with no file here.
+    new Set(level !== 'files' ? [] : inCharge ? wanted : trackedIds),
   );
-  const plan = planSync({ level, scan, coverage, remote, recorded: state.documents, scope });
+  const plan = planSync({
+    level,
+    inCharge,
+    scan,
+    coverage,
+    remote,
+    recorded: state.documents,
+    scope,
+  });
   for (const [id, s] of plan.states) ctx.log(`state ${id} ${s}`);
   return { state, coverage, scan, remote, plan };
 }

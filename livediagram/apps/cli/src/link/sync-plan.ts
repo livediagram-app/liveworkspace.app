@@ -45,6 +45,8 @@ export type SyncAction =
       // What the pass did with the document's images, when it did anything.
       images?: ImagesDone;
     })
+  // The repository is in charge of it: its file stays as it is, whatever changed on either side.
+  | (Doc & { kind: 'kept'; path: string | null; trashed: boolean })
   | (Doc & { kind: 'remove'; path: string | null; reason: 'trashed' | 'outside' })
   | (Doc & { kind: 'lower'; path: string })
   | (Doc & { kind: 'transient'; failure: string; exit: 6 | 7; reason: string })
@@ -75,6 +77,8 @@ export type SyncAction =
 
 export type PlanInput = {
   level: MirrorLevel;
+  // The link's `in_charge`: a document livediagram says is kept in GitHub is this repository's.
+  inCharge?: boolean;
   scan: readonly ScannedFile[];
   coverage: Coverage;
   remote: ReadonlyMap<string, RemoteFact>;
@@ -119,7 +123,7 @@ function indexOrder(keyOf: (id: string) => { path: readonly string[]; name: stri
 }
 
 export function planSync(input: PlanInput): Plan {
-  const { level, scan, coverage, remote, recorded, scope } = input;
+  const { level, inCharge = false, scan, coverage, remote, recorded, scope } = input;
   const states = new Map<string, SyncState | 'transient'>();
   const names = new Map<string, string>();
   const inScope = (documentId: string | null, path: string | null) =>
@@ -170,6 +174,14 @@ export function planSync(input: PlanInput): Plan {
     const file = fileOf.get(documentId);
     const name = nameOf(documentId);
     const doc = { documentId, name };
+    // One in the Trash can't say whether it is kept, so its file stays too: deleting it would be this repository's change.
+    const trashed = inCharge && fact.kind === 'trashed' && file !== undefined;
+    if (trashed || (inCharge && fact.kind === 'readable' && fact.envelope?.kept)) {
+      states.set(documentId, 'kept');
+      names.set(documentId, name);
+      documentActions.push({ kind: 'kept', ...doc, path: file?.path ?? null, trashed });
+      continue;
+    }
     const state = file
       ? syncStateOf({ file: file.file, hashes: file.hashes, remote: fact, covered }).state
       : level === 'files'

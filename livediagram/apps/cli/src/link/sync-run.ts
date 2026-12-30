@@ -38,6 +38,7 @@ import { GENERATED_LINE_START, mirrorTree, type MirrorTree } from './mirror-tree
 import { remoteTabsOf, type RemoteFact } from './remote';
 import { actionLine, totalsLine, type Totals } from './sync-lines';
 import type { PlanInput, SyncAction } from './sync-plan';
+import { isLocallyChanged } from './sync-state';
 import { surveyLink } from './sync-survey';
 import { didAnything, imageFilesOf, imagesDue, saveImages, type ImagesDone } from './sync-images';
 
@@ -81,7 +82,7 @@ const revsOf = (pulled: MirrorFile['livediagramSync']['tabs']) =>
 const outlineOf = (file: MirrorFile) =>
   outlineFileText(
     file.document,
-    file.document.tabs.map((tab) => ({ tab, rev: file.livediagramSync.tabs[tab.id]!.rev })),
+    file.document.tabs.map((tab) => ({ tab, rev: file.livediagramSync.tabs[tab.id]?.rev ?? 0 })),
     file.livediagramSync.host,
   );
 
@@ -323,6 +324,31 @@ async function inStepAct(
   return action;
 }
 
+// A document this repository is in charge of (github-diagrams.md "The CLI"): its file is only read. Its outline follows it
+// when a person changed it by hand, or is missing; a lock's own change arrives with its outline. INDEX.md reads the file.
+async function keptAct(
+  acting: Acting,
+  action: Extract<SyncAction, { kind: 'kept' }>,
+): Promise<SyncAction> {
+  const tracked = trackedOf(acting.scan, action.documentId);
+  if (!tracked) return action;
+  const { file, path } = tracked;
+  const recorded = revsOf(file.livediagramSync.tabs);
+  const revs = Object.fromEntries(file.document.tabs.map((t) => [t.id, recorded[t.id] ?? 0]));
+  acting.mirrors.set(action.documentId, {
+    name: file.document.name,
+    path,
+    tabs: file.document.tabs,
+    revs,
+  });
+  if (acting.options.dryRun) return action;
+  const outline = outlinePathOf(path);
+  if (isLocallyChanged(file, tracked.hashes) || (await acting.tree.read(outline)) === null)
+    await acting.tree.writeGenerated(outline, outlineOf(file));
+  record(acting, action.documentId, file.document.name, revs);
+  return action;
+}
+
 async function removeAct(
   acting: Acting,
   action: Extract<SyncAction, { kind: 'remove' | 'lower' }>,
@@ -363,6 +389,7 @@ async function act(acting: Acting, actions: readonly SyncAction[]): Promise<Sync
   for (const [i, a] of actions.entries()) {
     if (a.kind === 'write' && !stuck.has(a.documentId)) outcome[i] = await writeAct(acting, a);
     if (a.kind === 'none') outcome[i] = await inStepAct(acting, a);
+    if (a.kind === 'kept') outcome[i] = await keptAct(acting, a);
   }
   for (const [i, a] of actions.entries())
     if (a.kind === 'remove' || a.kind === 'lower') outcome[i] = await removeAct(acting, a);
@@ -380,12 +407,13 @@ function linesOf(
     relocate: options.relocate,
     linkHost: options.host,
   };
-  const totals: Totals = { inStep: 0, written: 0, removed: 0, refused: 0, unreadable: 0 };
+  const totals: Totals = { inStep: 0, kept: 0, written: 0, removed: 0, refused: 0, unreadable: 0 };
   const lines: string[] = [];
   for (const action of actions) {
     const line = actionLine(action, lc);
     if (line !== null) lines.push(line);
     if (action.kind === 'none') totals.inStep += 1;
+    if (action.kind === 'kept') totals.kept += 1;
     if (action.kind === 'write') totals.written += 1;
     if (action.kind === 'remove' || action.kind === 'lower') totals.removed += 1;
     if (action.kind === 'refuse' || action.kind === 'held') totals.refused += 1;
@@ -473,6 +501,7 @@ async function pass(options: PassOptions, stateDir: string): Promise<PassResult>
         options.relocate,
       )
     : await act(acting, plan.actions);
+  if (dryRun) for (const a of outcome) if (a.kind === 'kept') await keptAct(acting, a);
   const { lines, totals } = linesOf(outcome, options, pathOf);
   const exit = Math.max(EXIT.done, ...outcome.map(exitOf)) as ExitCode;
 

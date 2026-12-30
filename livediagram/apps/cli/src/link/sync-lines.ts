@@ -17,6 +17,7 @@ export type LineContext = {
 
 export type Totals = {
   inStep: number;
+  kept: number;
   written: number;
   removed: number;
   refused: number;
@@ -71,6 +72,10 @@ export function actionLine(action: SyncAction, lc: LineContext): string | null {
   switch (action.kind) {
     case 'none':
       return null;
+    case 'kept':
+      return action.trashed
+        ? `? ${lc.pathOf(action.path!)}: in the Trash in livediagram; kept, since this repository is in charge of it. Restore it there, or take it out of livediagram.toml`
+        : null;
     case 'write':
       return writeLine(action, lc);
     case 'remove':
@@ -103,6 +108,7 @@ export function actionLine(action: SyncAction, lc: LineContext): string | null {
 export function totalsLine(totals: Totals): string {
   const shown = [
     [totals.inStep, 'in step'],
+    [totals.kept, 'kept in GitHub'],
     [totals.written, 'written'],
     [totals.removed, 'removed'],
     [totals.refused, 'refused'],
