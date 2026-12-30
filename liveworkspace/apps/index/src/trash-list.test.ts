@@ -129,6 +129,27 @@ describe('GET /trash: what goes soonest first', () => {
     expect(ids(await all(ada.auth, 3, '', first.nextCursor))).toEqual(['i-3', 'i-4', 'i-5']);
   });
 
+  it('narrows to a folder, and to its subfolders with deep, in the same order', async () => {
+    const ada = await person('user_tl');
+    const now = Date.now();
+    const folder = async (name: string, parentId: string | null) =>
+      (
+        await body<{ folder: { id: string } }>(
+          await call('/folders', { method: 'POST', auth: ada.auth, body: { name, parentId } }),
+        )
+      ).folder.id;
+    const top = await folder('Top', null);
+    const under = await folder('Under', top);
+    trashed('late', 'p:user_tl', now, 30);
+    trashed('soon', 'p:user_tl', now, 7);
+    trashed('outside', 'p:user_tl', now, 7);
+    const file = h.db.sql.prepare('UPDATE items SET folder_id = ? WHERE id = ?');
+    file.run(top, 'late');
+    file.run(under, 'soon');
+    expect(ids(await all(ada.auth, 1, `&folder=${top}`))).toEqual(['late']);
+    expect(ids(await all(ada.auth, 1, `&folder=${top}&deep=1`))).toEqual(['soon', 'late']);
+  });
+
   it('narrows to one app and to a search in the same order', async () => {
     const ada = await person('user_tl');
     const now = Date.now();
