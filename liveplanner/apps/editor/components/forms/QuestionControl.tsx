@@ -17,6 +17,7 @@ import { DateInput } from '@liveplanner/ui';
 import { DateTimeInput } from '../plan/DateTimeInput';
 import { CharacterCount } from './CharacterCount';
 import { RatingInput } from './RatingInput';
+import { AgreeInput, NpsInput } from './ScaleAnswers';
 import { FIELD, FIELD_BAD, FIELD_OK } from './answer-field';
 import { Choices, ColourAnswer, Dropdown, RangeAnswer } from './question-answers';
 
@@ -272,6 +273,16 @@ export function QuestionControl({
             onChange(n);
             onBlur?.();
           }}
+        />
+      );
+    case 'nps':
+      return (
+        <NpsInput {...{ q, value, onChange, onBlur, disabled, invalid, labelledBy, describedBy }} />
+      );
+    case 'agree':
+      return (
+        <AgreeInput
+          {...{ q, value, onChange, onBlur, disabled, invalid, labelledBy, describedBy }}
         />
       );
     case 'checkbox':

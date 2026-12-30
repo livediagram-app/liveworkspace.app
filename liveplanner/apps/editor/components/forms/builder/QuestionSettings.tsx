@@ -2,7 +2,7 @@
 
 // A question's own settings, inside its selected card (docs/specs/030-forms/forms.md "Question types"): a Number's
 // bounds and Whole Numbers Only, a Multiple Choice's fewest and most picks, a Single Choice's
-// Show as Dropdown, a Rating's scale, style and end labels, and a Checkbox's words beside its box (a Default Answer is
+// Show as Dropdown, a Rating's scale, style and end labels, an NPS's end labels, and a Checkbox's words beside its box (a Default Answer is
 // set on the answer area itself: DefaultAnswer.tsx). Each change one undo step.
 import { withMax, withMin } from './question-range';
 import {
@@ -177,33 +177,33 @@ export function QuestionSettings({ question: q }: { question: FormQuestion }) {
               </Select>
             </SettingsField>
           </div>
-          {q.style === 'numbers' ? (
-            <div className="grid grid-cols-2 gap-2">
-              <SettingsField label="Low Label">
-                <div className={FIELD_BOX}>
-                  <DraftText
-                    value={q.lowLabel ?? ''}
-                    maxLength={SCALE_LABEL_MAX}
-                    label="Low label"
-                    placeholder="Not at all"
-                    onSave={(text) => set({ lowLabel: text.trim() || undefined })}
-                  />
-                </div>
-              </SettingsField>
-              <SettingsField label="High Label">
-                <div className={FIELD_BOX}>
-                  <DraftText
-                    value={q.highLabel ?? ''}
-                    maxLength={SCALE_LABEL_MAX}
-                    label="High label"
-                    placeholder="Very much"
-                    onSave={(text) => set({ highLabel: text.trim() || undefined })}
-                  />
-                </div>
-              </SettingsField>
-            </div>
-          ) : null}
         </>
+      ) : null}
+      {(q.type === 'rating' && q.style === 'numbers') || q.type === 'nps' ? (
+        <div className="grid grid-cols-2 gap-2">
+          <SettingsField label="Low Label">
+            <div className={FIELD_BOX}>
+              <DraftText
+                value={q.lowLabel ?? ''}
+                maxLength={SCALE_LABEL_MAX}
+                label="Low label"
+                placeholder={q.type === 'nps' ? 'No label' : 'Not at all'}
+                onSave={(text) => set({ lowLabel: text.trim() || undefined })}
+              />
+            </div>
+          </SettingsField>
+          <SettingsField label="High Label">
+            <div className={FIELD_BOX}>
+              <DraftText
+                value={q.highLabel ?? ''}
+                maxLength={SCALE_LABEL_MAX}
+                label="High label"
+                placeholder={q.type === 'nps' ? 'No label' : 'Very much'}
+                onSave={(text) => set({ highLabel: text.trim() || undefined })}
+              />
+            </div>
+          </SettingsField>
+        </div>
       ) : null}
     </div>
   );
@@ -211,4 +211,4 @@ export function QuestionSettings({ question: q }: { question: FormQuestion }) {
 
 // Whether a question has settings beyond its card's own controls (Required sits in the card's footer).
 export const hasQuestionSettings = (q: FormQuestion): boolean =>
-  ['number', 'multi', 'single', 'rating', 'daterange', 'checkbox'].includes(q.type);
+  ['number', 'multi', 'single', 'rating', 'nps', 'daterange', 'checkbox'].includes(q.type);
