@@ -1,24 +1,12 @@
-// An organisation's admins (liveworkspace/docs/specs/003-accounts/organisations.md): who may change it, and making someone
-// its admin or taking the role away, never the last one's. Read through ./writes.ts.
+// An organisation's admins (liveworkspace/docs/specs/003-accounts/organisations.md): making someone in it one, and taking
+// the role away, never the last one's. Every check is the database's word now.
 
 import { NOTHING_TO_STOP, type StopBefore } from '../teams/leaving.ts';
 import { type Actor, fail, ok, type Result } from '../teams/shared.ts';
-import { organisationEvent, organisationStanding } from './shared.ts';
+import { asAdmin, organisationEvent, organisationStanding } from './shared.ts';
 
-export type Done = Result<{ ok: true }>;
-export const DONE: Done = ok({ ok: true });
-
-/** The organisation, when the actor is its admin; else why not (404 for someone outside it, 403 for a member). */
-export async function asAdmin(
-  db: D1Database,
-  organisationId: string,
-  actor: Actor,
-): Promise<Result<{ id: string; name: string }>> {
-  const standing = await organisationStanding(db, organisationId, actor.id);
-  if (!standing?.role) return fail(404, 'not_found');
-  if (standing.role !== 'admin') return fail(403, 'admin_only');
-  return ok({ id: standing.id, name: standing.name });
-}
+type Done = Result<{ ok: true }>;
+const DONE: Done = ok({ ok: true });
 
 /** Makes someone in the organisation (in one of its teams) its admin. */
 export async function addOrganisationAdmin(

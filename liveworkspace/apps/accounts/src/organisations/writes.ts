@@ -1,6 +1,6 @@
-// Changing organisations (liveworkspace/docs/specs/003-accounts/organisations.md): renaming one, its admins (never the
-// last), a team added directly or asked for, a member asking to join a team and the answers, an admin joining a team
-// they entered, merging two, and an account's admin rows when it closes. Every check is the database's word now.
+// Changing organisations (liveworkspace/docs/specs/003-accounts/organisations.md): renaming one, a team added directly or
+// asked for, a member asking to join a team and the answers, an admin joining a team they entered and merging two; and,
+// from their own files, its admins and an account's admin rows when it closes. Every check is the database's word now.
 
 import { myWorkOwner } from '@liveworkspace/api-schema/my-work';
 import { deleteOrganisationLogoStatement } from '../space-logos.ts';
@@ -27,6 +27,7 @@ import {
   OPEN_MEMBERS,
 } from '../teams/reads.ts';
 import {
+  asAdmin,
   cleanOrganisationName,
   MAX_TEAMS_PER_ORGANISATION,
   closeIfEmptyStatements,
@@ -42,12 +43,14 @@ import {
 } from './names.ts';
 import { joinLimit } from '../teams/members.ts';
 import { memberLimitRefusal, type SpaceLimit, withoutPro } from '../teams/space-limit.ts';
-import { asAdmin, DONE, type Done } from './admins.ts';
 import { noticeTo, noticeToAdmins } from './notices.ts';
 import { domainRefusal } from './domains.ts';
 
 export { addOrganisationAdmin, removeOrganisationAdmin } from './admins.ts';
 export { closeAccountOrganisationStatements } from './close-account.ts';
+
+type Done = Result<{ ok: true }>;
+const DONE: Done = ok({ ok: true });
 
 export async function renameOrganisation(
   db: D1Database,
