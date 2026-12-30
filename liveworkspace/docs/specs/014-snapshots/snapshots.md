@@ -46,6 +46,8 @@ tab ("Save points of one part of an item" below).
   name by its time.
 - **When** it was taken and **who** took it (their name and colour as the item shows them; their id is kept only to
   say "You"). One a rule took is by the rule: its name, under the id `automation`, in violet (`#7c3aed`).
+- livediagram also takes the automatic kind when a repository's version replaces a diagram kept in GitHub
+  ([Diagrams kept in GitHub](../../../../livediagram/docs/specs/027-repositories/github-diagrams.md)): those never push out another snapshot.
 - Its **kind**: `manual` (Take Snapshot, a person's or a rule's step) or `before-revert` (the automatic one a revert
   takes first).
 - Its **size** in bytes.

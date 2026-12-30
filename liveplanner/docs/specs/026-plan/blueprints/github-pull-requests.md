@@ -587,7 +587,7 @@ action from the existing vocabulary, every type a fixed token.
 
 - `packages/github-app/src/refused-signatures.ts` `GITHUB_HOOK_RANGES`: GitHub's nine `hooks` ranges (above).
 - `packages/github-app/src/github-meta-hooks.json`: the saved copy of `api.github.com/meta`'s `hooks` and the day it was read.
-  `scripts/refresh-github-hooks.mjs` (`pnpm --filter @liveworkspace/github-app github:hooks`, run by a person) reads `/meta`
+  `packages/github-app/scripts/refresh-github-hooks.mjs` (`pnpm --filter @liveworkspace/github-app github:hooks`, run by a person) reads `/meta`
   again and rewrites the copy; it is never part of a PR's checks.
 
 ### Performance and limits (part 6)
@@ -606,7 +606,7 @@ action from the existing vocabulary, every type a fixed token.
 | 1,000 repositories open, scroll, filter and flip within a CPU budget                       | `apps/editor/components/automations/github/GithubRepositories.perf.test.tsx` |
 | `list_items` lists a card's linked states as the board picks them, none without states     | `packages/agent-verbs/src/plan/card-pull-requests.test.ts`                   |
 | `item ls` carries them and prints them                                                     | `packages/agent-verbs/src/verbs/item.test.ts`                                |
-| `GITHUB_HOOK_RANGES` is the saved copy of GitHub's `/meta` `hooks`                         | `apps/api/src/github/github-hook-ranges.test.ts`                             |
+| `GITHUB_HOOK_RANGES` is the saved copy of GitHub's `/meta` `hooks`                         | `packages/github-app/src/github-hook-ranges.test.ts`                         |
 
 ## Part 7: reviews given and each check run (Work Tracker 1844)
 

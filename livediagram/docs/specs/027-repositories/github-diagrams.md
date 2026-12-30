@@ -85,6 +85,10 @@ Merged and closed are moments, not states: each ends a review and leaves the dia
   new pull request instead of writing over their commit.
 - Comments are livediagram's: they are never written to the file, never taken from it, and stay on their elements through
   every replacement.
+- **History keeps** one "Before main changed" (the newest) and the last five versions holding edits that never merged, beside the
+  versions people take themselves and never in place of one. The next Take Snapshot keeps the newest five of all of them, as ever.
+- A diagram too large for History keeps its content: Give Up is refused with the reason, and an idle unlock stays held until someone else
+  unlocks or the diagram gets smaller.
 - A missed webhook is caught by an hourly check of each connected repository that keeps a diagram, and by every unlock.
 
 ## Unlocking and locking
@@ -99,7 +103,22 @@ Merged and closed are moments, not states: each ends a review and leaves the dia
   `INDEX.md`, and nothing else.
 - The before and after pictures come from the repository's own [GitHub Action](repository-link.md#the-github-action), which an
   App-opened pull request runs like any other.
-- While the pull request is being made, nobody edits, for at most two minutes.
+- While the pull request is being made, nobody edits, for at most two minutes. The editor waits for its last save first.
+- **A pull request stays whoever opened it's.** Someone else who unlocks, edits and locks updates it, and their commit is in their name.
+- A name changed in the Explorer is not a change by itself: locking with only that opens no pull request.
+
+## In the editor
+
+- **The badge**, left of Call and Share in the corner card, says where the diagram stands: Locked, Unlocked, _First name_ Is Editing, In Review, Clash
+  or File Problem. Press it for the panel. A phone has no corner card, so there the badge is a glyph at the bottom left above the tabs, and the
+  panel is a sheet. A diagram no repository keeps shows nothing.
+- **The panel** has one screen per state: the file or pull request with its link, where the change stands (Locked, Editing, In Review, Merged), what
+  changed, and the one thing to do next. **Lock and Open Pull Request** asks for a title, filled in from the change.
+- Read only as for a Viewer, for everyone but the holder: no palette, undo or style. Comments, History, approvals, automations' page, sharing and
+  Tools stay as the person's role has them.
+- **A toast**, once per person's browser, says a pull request merged or closed, an idle hour locked it, or main changed; with **Open
+  History** when edits went there.
+- When the server replaces the content, an open editor loads it again.
 
 ## Read only, on the server
 
@@ -143,7 +162,8 @@ A Community visitor and a workbench session see an ordinary read-only diagram.
 
 ## Connecting
 
-Tools, **GitHub**, for a signed-in person. **Connect GitHub** goes to GitHub, where they pick the repositories, and comes back. Only
+Tools, Automate, **GitHub**, for a signed-in person. **Connect GitHub** signs them in on GitHub. Where the App is already installed, the
+repositories it holds that they can push to connect at once; else GitHub asks which repositories to install it on. Only
 repositories they can push to are connected. The page then lists each repository, its diagrams and their states. **Disconnect**
 asks first and unlocks that person's diagrams; open pull requests stay open.
 
@@ -188,11 +208,18 @@ A repository's files, paths, branch names, commit messages and pull request text
 
 ## The CLI
 
-`livediagram sync` leaves a kept diagram's mirror file as it is, whatever changed on either side: the repository is in charge of it.
-It rewrites that file's outline and `INDEX.md` section when the file changed. `livediagram push` and every editing command are refused with
-the reason. A CLI older than `in_charge` refuses `livediagram.toml` by naming the key.
+With `in_charge` in the link file:
+
+- `livediagram sync` leaves a kept diagram's mirror file as it is, whatever changed on either side, and never moves or removes it. It counts as
+  `kept in GitHub`, and `link status` says `kept`. When a person changed the file by hand, its outline and `INDEX.md` follow it.
+- A diagram in the Trash keeps its file, and the sync says so.
+- With `images = true`, a sync saves no new images for a kept diagram, so the pull request's pictures draw them as placeholders.
+- `livediagram push` and every editing command are refused with the reason, except as the person who has it unlocked.
+
+A diagram another repository keeps is mirrored as usual by a link without `in_charge`. A CLI older than `in_charge` refuses `livediagram.toml` by naming the key.
 
 ## Observability and telemetry
 
 - `[github-diagrams] sync | moved | refused | unlock | lock | webhook`, with ids, states and counts; never a token, a title, a path or content.
-- Telemetry: category `Github`, actions `Connected`, `Disconnected`, `Unlocked`, `Locked`, `GaveUp`, with no names.
+- Telemetry: category `Github`, actions `Connected`, `Disconnected`, `Unlocked`, `Locked` (`Opened`, `Updated` or `NoChange`), `GaveUp`, sent by
+  the api, with no names.
