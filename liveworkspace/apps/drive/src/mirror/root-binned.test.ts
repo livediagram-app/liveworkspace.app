@@ -61,7 +61,7 @@ describe('the root folder in the bin', () => {
     h.alarm.at = null;
     await h.mirror.alarm();
     expect(h.index.writes).toEqual([]);
-    expect(h.mirror.connectionSummary(PERSON)).toMatchObject({ status: 'error' });
+    expect(h.mirror.connectionSummary(PERSON, true)).toMatchObject({ status: 'error' });
     expect(h.alarm.at).not.toBeNull();
     h.google.clearFailures();
     await h.pass();

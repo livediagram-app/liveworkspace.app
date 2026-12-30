@@ -13,6 +13,7 @@ import {
 import { trashPurgeDueAt } from '@liveworkspace/api-schema/trash';
 import type { Person } from './auth';
 import type { Env } from './env';
+import { spaceIdOf } from './my-work';
 
 export type ItemRow = {
   id: string;
@@ -57,9 +58,20 @@ export async function getItemRow(env: Env, id: string): Promise<ItemRow | null> 
     .first<ItemRow>();
 }
 
+/** The access of someone known to be in the item's space: what answers a create, a move or a copy. */
+export const memberAccess = (
+  row: Pick<ItemRow, 'owner_id' | 'team_id'>,
+  person: Pick<Person, 'id'> | null,
+): Access => ({
+  level: 'edit',
+  tabId: null,
+  via: row.team_id === null && row.owner_id !== person?.id ? 'team' : 'owner',
+  code: null,
+});
+
 // Owner or joined team member: edit everything, no link needed.
 export function directAccess(
-  row: Pick<ItemRow, 'owner_id' | 'team_id'>,
+  row: Pick<ItemRow, 'owner_id' | 'team_id' | 'archived_at'>,
   person: Person | null,
 ): Access | null {
   if (!person) return null;
@@ -68,7 +80,9 @@ export function directAccess(
   if (row.owner_id === person.id && row.team_id === null) {
     return { level: 'edit', tabId: null, via: 'owner', code: null };
   }
-  if (row.team_id && person.teams.includes(row.team_id)) {
+  // A team's, or someone else's My Work they were added to; never what is in its owner's Archived.
+  const space = spaceIdOf(row);
+  if (space && person.teams.includes(space)) {
     return { level: 'edit', tabId: null, via: 'team', code: null };
   }
   return null;
@@ -99,7 +113,8 @@ export function toItem(row: ItemRow, access: Access, extras: Extras): Item {
     kind: row.kind,
     title: row.title,
     ownerId: row.owner_id,
-    teamId: row.team_id,
+    // Someone else's My Work reads as a team to the people in it (my-work.ts); a link's visitor is told of no space.
+    teamId: row.team_id ?? (access.via === 'team' ? spaceIdOf(row) : null),
     folderId: row.folder_id,
     source: row.source,
     intent: row.intent,

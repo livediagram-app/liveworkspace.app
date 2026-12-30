@@ -245,50 +245,61 @@ export function offlineArt() {
   );
 }
 
-export function driveArt() {
+export function automationsArt() {
   return (
     <Art>
-      {/* A folder in the cloud, files going both ways. */}
+      {/* One thing happens, and two things follow. */}
       <path
-        d="M168 86h66a22 22 0 0 0 2-44 30 30 0 0 0-56-8 24 24 0 0 0-12 52z"
-        strokeWidth="1.5"
-        className={CARD}
-      />
-      <path d="M190 54h12l4 5h18v20h-34z" className="fill-sky-500/25" />
-      <path d="M190 59h34v20h-34z" className="fill-sky-500" />
-      <Window x={30} y={24} w={88} h={72} />
-      <rect
-        x="42"
-        y="44"
-        width="48"
-        height="5"
-        rx="2.5"
-        className="fill-slate-300 dark:fill-slate-600"
-      />
-      <rect x="42" y="56" width="64" height="3.5" rx="1.75" className={LINE} />
-      <rect x="42" y="64" width="56" height="3.5" rx="1.75" className={LINE} />
-      <rect x="42" y="72" width="60" height="3.5" rx="1.75" className={LINE} />
-      <path
-        d="M124 50h34m-6-5 6 5-6 5"
+        d="M112 60h20c14 0 12-24 26-24h12M132 60c14 0 12 24 26 24h12"
         strokeWidth="1.6"
+        strokeDasharray="3 4"
         strokeLinecap="round"
-        strokeLinejoin="round"
         className={STROKE}
       />
-      <path
-        d="M158 72h-34m6-5-6 5 6 5"
-        strokeWidth="1.6"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-        className={STROKE}
-      />
-      <text x="141" y="40" textAnchor="middle" className={`${TAG} ${MUTED}`}>
-        Save
-      </text>
-      <text x="141" y="92" textAnchor="middle" className={`${TAG} ${MUTED}`}>
-        Open
-      </text>
+      <Step x={38} y={42} fill="fill-violet-500">
+        <path d="m55 54-5 7h4l-1 5 5-7h-4z" className="fill-white" />
+      </Step>
+      <Step x={172} y={18} fill="fill-sky-500">
+        <path
+          d="m184 36 2.5 2.5 5-5"
+          strokeWidth="1.8"
+          strokeLinecap="round"
+          className="stroke-white"
+        />
+      </Step>
+      <Step x={172} y={66} fill="fill-emerald-500">
+        <path
+          d="m184 84 2.5 2.5 5-5"
+          strokeWidth="1.8"
+          strokeLinecap="round"
+          className="stroke-white"
+        />
+      </Step>
     </Art>
+  );
+}
+
+// A step of a rule: a small card, its tile and two lines of words.
+function Step({
+  x,
+  y,
+  fill,
+  children,
+}: {
+  x: number;
+  y: number;
+  fill: string;
+  children: ReactNode;
+}) {
+  return (
+    <g>
+      <rect x={x + 2} y={y + 3} width="72" height="36" rx="8" className={SOFT} />
+      <rect x={x} y={y} width="72" height="36" rx="8" strokeWidth="1.5" className={CARD} />
+      <rect x={x + 7} y={y + 9} width="18" height="18" rx="5" className={fill} />
+      <rect x={x + 32} y={y + 12} width="30" height="4" rx="2" className={LINE} />
+      <rect x={x + 32} y={y + 20} width="22" height="4" rx="2" className={LINE} />
+      {children}
+    </g>
   );
 }
 

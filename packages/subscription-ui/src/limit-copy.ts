@@ -4,24 +4,15 @@
 import {
   formatAmount,
   formatTierLimit,
-  paidTierOf,
   TIER_LIMITS,
   TIER_NAMES,
   type LimitRow,
   type OwnerView,
-  type PaidTier,
 } from '@liveworkspace/subscription';
 import { periodWord } from './usage';
 
-/** The tier an owner would move to: Pro for a person, Pro for Teams for a team. */
-export function upgradeTier(view: Pick<OwnerView, 'owner'>): PaidTier {
-  return paidTierOf(view.owner);
-}
-
-/** The upgrade button's words: "Upgrade to Pro" for a person, "Upgrade Team" for a team's admin. */
-export function upgradeLabel(view: Pick<OwnerView, 'owner'>): string {
-  return upgradeTier(view) === 'team' ? 'Upgrade Team' : 'Upgrade to Pro';
-}
+/** The upgrade button's words, for whichever space it is. */
+export { UPGRADE_LABEL } from './upgrade/upgrade-model';
 
 /** "Automation Runs: today's limit of 250 is reached. The count starts again tomorrow." */
 export function limitReachedSentence(row: LimitRow, limit: number): string {
@@ -41,17 +32,15 @@ export function nearLimitSentence(row: LimitRow, used: number, limit: number): s
   return `${row.label}: ${left} left${period ? ` ${period}` : ''}.`;
 }
 
-/** What the tier above gives for this row, for someone who may upgrade: "Pro gives you 5,000 a month." Null where the
- *  owner already has that tier, or it gives no more. */
+/** What Pro gives for this row, for someone who may upgrade: "Pro gives 2,000 a member a month." Null where the owner has
+ *  it already, or it gives no more. */
 export function offerSentence(row: LimitRow, view: OwnerView): string | null {
-  const tier = upgradeTier(view);
-  if (view.tier === null || view.tier === tier) return null;
-  const higher = formatTierLimit(row, tier);
-  if (higher === formatTierLimit(row, view.tier)) return null;
-  const name = TIER_NAMES[tier];
-  if (TIER_LIMITS[tier][row.key] === null) return `${name} has no limit.`;
-  return tier === 'team' ? `${name} gives the team ${higher}.` : `${name} gives you ${higher}.`;
+  if (view.tier !== 'free') return null;
+  const higher = formatTierLimit(row, 'pro');
+  if (higher === formatTierLimit(row, 'free')) return null;
+  const name = TIER_NAMES.pro;
+  return TIER_LIMITS.pro[row.key] === null ? `${name} has no limit.` : `${name} gives ${higher}.`;
 }
 
-/** What a team's member is told in place of an offer. */
-export const ASK_ADMIN_SENTENCE = 'A team admin can move this team to Pro for Teams.';
+/** What a space's member is told in place of an offer. */
+export const ASK_ADMIN_SENTENCE = 'An admin can move this space to Pro.';

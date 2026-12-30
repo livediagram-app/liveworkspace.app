@@ -102,8 +102,8 @@ const LIST: Alternative[] = [
       {
         heading: 'Free, open, and yours to keep',
         paragraphs: [
-          'A retirement like this is a reminder of what it means to rely on someone else’s product. livediagram is MIT-licensed and its whole codebase is public. Every feature works on its free plan, and your canvases export to portable formats, so you are never locked in.',
-          'You can also keep a canvas entirely in your browser with Offline Mode, or, once signed in, mirror your canvases to your own Google Drive.',
+          'A retirement like this is a reminder of what it means to rely on someone else’s product. livediagram is MIT-licensed and its whole codebase is public. Almost every feature works on its free plan, and your canvases export to portable formats, so you are never locked in.',
+          'You can also keep a canvas entirely in your browser with Offline Mode, or, with Pro, mirror your canvases to your own Google Drive.',
         ],
       },
     ],
@@ -204,9 +204,9 @@ const LIST: Alternative[] = [
         ],
       },
       {
-        heading: 'Every feature on the free plan',
+        heading: 'Almost every feature on the free plan',
         paragraphs: [
-          "Miro's free tier is real, but it's the top of a pricing funnel: board limits and gated features exist to move teams onto paid seats. livediagram gates no feature and caps no boards. The hosted version at livediagram.app is free to start, every feature works on the free plan, and paid plans only raise a few limits.",
+          "Miro's free tier is real, but it's the top of a pricing funnel: board limits and gated features exist to move teams onto paid seats. livediagram caps no boards. The hosted version at livediagram.app is free to start, almost every feature works on the free plan, and Pro adds Google Drive sync and raises a few limits.",
           'That includes the meeting basics: Miro keeps its timer and voting for paid plans and caps Talktrack recordings on its free plan, while in livediagram the timer, dot votes and polls come with Workshop mode, and walkthroughs come with every canvas.',
           'The whole codebase is MIT-licensed and public, so anyone can read exactly how it works.',
         ],
@@ -229,7 +229,7 @@ const LIST: Alternative[] = [
     faqs: [
       {
         q: 'Is livediagram really free?',
-        a: 'Yes. Every feature works on the free plan at livediagram.app, with no trial and no card, and paid plans raise a few limits. The code is MIT-licensed and public.',
+        a: 'Yes. Almost every feature works on the free plan at livediagram.app, with no trial and no card, and Pro adds Google Drive sync and raises a few limits. The code is MIT-licensed and public.',
       },
       {
         q: 'Do my teammates need an account to edit with me?',
@@ -307,7 +307,7 @@ const LIST: Alternative[] = [
       'Sketch with the Freehand pen, or the Shape Pen to have a rough shape tidied into a clean one.',
       `${TEMPLATE_COUNT} templates (three mind-map styles among them), ${THEME_COUNT} one-click themes and ready-made looks make a map look polished instantly, clean or hand-drawn in the Sketch and Marker finishes.`,
       'Present the map as a slide deck, or record a narrated walkthrough that a teammate replays over the live map.',
-      'Free and open source, with every feature on the free plan.',
+      'Free and open source, with almost every feature on the free plan.',
       DRAW_WITH_AI,
       COMPARE_VERSIONS,
     ],
@@ -336,7 +336,7 @@ const LIST: Alternative[] = [
       {
         heading: 'Free and open, with no feature gating',
         paragraphs: [
-          'XMind is a subscription product: the free version is capable but the full feature set is paid. livediagram is MIT-licensed open source with a free hosted version and no feature behind a paywall. Every feature, including export, collaboration, and the API, works on the free plan.',
+          'XMind is a subscription product: the free version is capable but the full feature set is paid. livediagram is MIT-licensed open source with a free hosted version. Almost every feature works on the free plan, export, collaboration and the API included.',
         ],
       },
     ],
@@ -355,7 +355,7 @@ const LIST: Alternative[] = [
       },
       {
         q: 'Is livediagram really free?',
-        a: 'Yes. There is no trial and no feature gating: every feature works on the free hosted version, and the code is MIT-licensed.',
+        a: 'Yes. There is no trial, and almost every feature works on the free hosted version; the code is MIT-licensed.',
       },
     ],
   },
@@ -466,7 +466,7 @@ const LIST: Alternative[] = [
     faqs: [
       {
         q: 'Is livediagram open source like Excalidraw?',
-        a: "Yes. Both projects are MIT-licensed. livediagram's whole monorepo is public, and every feature works on the free hosted version.",
+        a: "Yes. Both projects are MIT-licensed. livediagram's whole monorepo is public, and almost every feature works on the free hosted version.",
       },
       {
         q: 'Can I get the hand-drawn look in livediagram?',

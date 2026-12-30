@@ -75,7 +75,7 @@ The unit of value is the group in the room.
   work, as Viewer (Legacy).
 - Export a tab as PNG, SVG, PDF or a livehuddle JSON file, which imports back.
 - Offline Mode: a Space kept only in your browser, never on our
-  servers. Google Drive sync for signed-in users.
+  servers. Google Drive sync with Pro.
 - The Community: a public gallery of Spaces people share.
 - A REST API with personal API tokens, free.
 - Email notifications (comments, mentions, assigned actions, team invites),
@@ -86,8 +86,8 @@ The unit of value is the group in the room.
 ## Open source and price
 
 - MIT-licensed and publicly viewable.
-- Hosted free at livehuddle.app, every feature on the free plan, no trial or card.
-  Pro raises a few limits, such as call minutes; don't lead with it.
+- Hosted free at livehuddle.app, almost every feature on the free plan, no trial or card.
+  Pro adds Google Drive sync and raises a few limits, such as call minutes; don't lead with it.
 - Sign-in through liveworkspace accounts is optional; without it a guest gets
   the full editor, and a new Space stays in their browser until they press
   Share.
@@ -106,8 +106,7 @@ the Next.js frontends.
   meet-first refocus (Work Tracker #423); livediagram has them.
 - Conflict-free (CRDT) editing. Edits to different elements merge; two people
   changing the same element at the same moment is last-writer-wins, by design.
-- That there is no paid tier, or any feature reserved for one (Pro only raises
-  limits). Don't lead with Pro either.
+- That there is no paid tier (Pro adds Google Drive sync and raises limits). Don't lead with Pro either.
 
 ## Links
 

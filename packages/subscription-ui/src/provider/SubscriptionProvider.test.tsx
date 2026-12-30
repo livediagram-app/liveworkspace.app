@@ -16,7 +16,7 @@ import {
   meResponse,
   ownerView,
   serviceFetch,
-  summary,
+  personal,
   team,
   tokenOf,
   withProvider,
@@ -108,7 +108,7 @@ describe('SubscriptionProvider', () => {
       ),
     );
     await waitFor(() => expect(screen.getByTestId('a').textContent).toBe('free'));
-    service.me = meResponse({ personal: summary(ME, 'pro') });
+    service.me = meResponse({ personal: personal('pro') });
     fireEvent.click(screen.getByRole('button', { name: 'Again' }));
     await waitFor(() => expect(screen.getByTestId('a').textContent).toBe('pro'));
     expect(calls.filter((call) => call.path === '/me')).toHaveLength(2);
@@ -180,7 +180,7 @@ describe('SubscriptionProvider', () => {
       return <p data-testid="price">{prices ? `${prices.currency} ${prices.pro}` : 'none'}</p>;
     }
     const first = render(withProvider(<Price />, signedIn.fetcher));
-    await waitFor(() => expect(screen.getByTestId('price').textContent).toBe('GBP 8'));
+    await waitFor(() => expect(screen.getByTestId('price').textContent).toBe('GBP 6'));
     expect(signedIn.calls.map((call) => call.path)).toEqual(['/me']);
     first.unmount();
 
@@ -190,7 +190,7 @@ describe('SubscriptionProvider', () => {
         <Price />
       </SubscriptionProvider>,
     );
-    await waitFor(() => expect(screen.getByTestId('price').textContent).toBe('GBP 8'));
+    await waitFor(() => expect(screen.getByTestId('price').textContent).toBe('GBP 6'));
     expect(visitor.calls).toEqual([{ path: '/prices', method: 'GET', auth: null, body: null }]);
   });
 
@@ -246,7 +246,7 @@ describe('SubscriptionProvider', () => {
   it('back from a checkout: the marker leaves the address and the new tier is announced', async () => {
     window.history.replaceState(null, '', `/plan/abc?tab=2&${SUBSCRIBED_PARAM}=1`);
     markLeaving({ owner: ME, kind: 'checkout' });
-    const { fetcher } = serviceFetch({ me: meResponse({ personal: summary(ME, 'pro') }) });
+    const { fetcher } = serviceFetch({ me: meResponse({ personal: personal('pro') }) });
     render(withProvider(<Tier id="a" />, fetcher));
     const notice = await screen.findByText('You’re on Pro');
     expect(notice.closest('[role="status"]')).not.toBeNull();
@@ -259,10 +259,10 @@ describe('SubscriptionProvider', () => {
     window.history.replaceState(null, '', `/?${SUBSCRIBED_PARAM}=1`);
     markLeaving({ owner: GARDEN, kind: 'checkout' });
     const paid = serviceFetch({
-      me: meResponse({ teams: [team(GARDEN, 'Garden Club', 'admin', 'team')] }),
+      me: meResponse({ teams: [team(GARDEN, 'Garden Club', 'admin', 'pro')] }),
     });
     const first = render(withProvider(<Tier id="a" />, paid.fetcher));
-    expect(await screen.findByText('Garden Club Is on Pro for Teams')).toBeTruthy();
+    expect(await screen.findByText('Garden Club Is on Pro')).toBeTruthy();
     first.unmount();
 
     window.history.replaceState(null, '', `/?${SUBSCRIBED_PARAM}=1`);
@@ -275,7 +275,7 @@ describe('SubscriptionProvider', () => {
 
   it('announces nothing it cannot know was gained: no word of leaving, or the portal, with Pro already on', async () => {
     const paid = meResponse({
-      personal: summary(ME, 'pro'),
+      personal: personal('pro'),
       teams: [team(GARDEN, 'Garden Club', 'admin', 'free')],
     });
     // Storage was refused, so the browser kept no word of leaving for the TEAM's checkout, which was then
@@ -306,7 +306,7 @@ describe('SubscriptionProvider', () => {
   it('the announcement leaves on its own however often the page renders meanwhile', async () => {
     window.history.replaceState(null, '', `/?${SUBSCRIBED_PARAM}=1`);
     markLeaving({ owner: ME, kind: 'checkout' });
-    const { fetcher } = serviceFetch({ me: meResponse({ personal: summary(ME, 'pro') }) });
+    const { fetcher } = serviceFetch({ me: meResponse({ personal: personal('pro') }) });
     // A host that hands new props on every render, as an editor's does.
     const page = (tick: number) => (
       <SubscriptionProvider getToken={tokenOf('tok')} fetch={fetcher} navigate={() => {}}>
@@ -377,12 +377,12 @@ describe('a team its organisation’s admin entered (Work Tracker 1540)', () => 
   }
 
   it('reads its plan once and lists it among the person’s teams', async () => {
-    const support = team('t:team_support', 'Support', 'admin', 'team');
+    const support = team('t:team_support', 'Support', 'admin', 'pro');
     const { fetcher, calls } = serviceFetch({ entered: { team_support: support } });
     render(withProvider(<Teams enter="team_support" />, fetcher));
     await waitFor(() => expect(screen.getByTestId('teams').textContent).toBe(''));
     fireEvent.click(screen.getByRole('button', { name: 'Enter' }));
-    expect(await screen.findByText('Support:team')).toBeTruthy();
+    expect(await screen.findByText('Support:pro')).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: 'Enter' }));
     await waitFor(() =>
       expect(calls.filter((c) => c.path === '/team?id=team_support')).toHaveLength(1),
@@ -393,7 +393,6 @@ describe('a team its organisation’s admin entered (Work Tracker 1540)', () => 
     const ended = {
       ...team('t:team_support', 'Support', 'admin', 'free'),
       endedAt: 1,
-      endedTier: 'team' as const,
     };
     const entered = { team_support: ended };
     const { fetcher, calls } = serviceFetch({ entered });
@@ -428,9 +427,9 @@ describe('a team its organisation’s admin entered (Work Tracker 1540)', () => 
     await waitFor(() => expect(screen.getByTestId('ended').textContent).toBe('free:1'));
     fireEvent.click(screen.getByRole('button', { name: 'Dismiss' }));
     expect(screen.getByTestId('ended').textContent).toBe('free:none');
-    entered.team_support = team('t:team_support', 'Support', 'admin', 'team') as typeof ended;
+    entered.team_support = team('t:team_support', 'Support', 'admin', 'pro') as typeof ended;
     fireEvent.click(screen.getByRole('button', { name: 'Refresh' }));
-    await waitFor(() => expect(screen.getByTestId('ended').textContent).toBe('team:none'));
+    await waitFor(() => expect(screen.getByTestId('ended').textContent).toBe('pro:none'));
     expect(calls.filter((c) => c.path === '/team?id=team_support')).toHaveLength(2);
   });
 
@@ -470,9 +469,9 @@ describe('the person changing under an open page', () => {
     );
   }
   const first = () => ({
-    me: meResponse({ personal: summary(ME, 'pro') }),
+    me: meResponse({ personal: personal('pro') }),
     owners: { [GARDEN]: ownerView(GARDEN, 'ask_admin') },
-    entered: { team_support: team('t:team_support', 'Support', 'admin', 'team') } as Record<
+    entered: { team_support: team('t:team_support', 'Support', 'admin', 'pro') } as Record<
       string,
       ReturnType<typeof team>
     >,
@@ -487,7 +486,7 @@ describe('the person changing under an open page', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Enter' }));
     await waitFor(() => expect(text('teams')).toBe('pro:Support'));
     await waitFor(() => expect(text('owner')).toBe('ask_admin'));
-    service.me = meResponse({ personal: summary(BEN, 'free') });
+    service.me = meResponse({ personal: personal('free', { owner: BEN }) });
     service.owners = { [GARDEN]: ownerView(GARDEN, 'upgrade') };
     service.entered = {};
     fireEvent.click(screen.getByRole('button', { name: 'Refresh' }));

@@ -1306,7 +1306,7 @@ session can add content elsewhere, never to a form.
 ### Tiers
 
 With Pro off nothing here applies. With [Pro on](../../../../liveworkspace/docs/specs/019-subscription/subscription.md) each response spends one of the plan's **owner's** Form Responses
-for the UTC calendar month (Free 100 from 2026-12-06, Pro 10,000, Pro for Teams 5,000 a member, pooled), counted over every form the
+for the UTC calendar month (Free 100 from 2026-12-06, Pro 500 a member, pooled), counted over every form the
 owner has in every plan (owner, 2026-11-22): a team's for a plan in a team's library, otherwise the owning person's,
 never the respondent's or a collaborator's.
 

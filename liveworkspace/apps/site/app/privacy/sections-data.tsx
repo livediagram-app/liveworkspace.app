@@ -58,6 +58,17 @@ export const DATA_SECTIONS: LegalSection[] = [
             organisation&rsquo;s admins, its email domains and requests to join it are kept too.
           </li>
           <li>
+            <strong>People you add to My Work.</strong> My Work is yours alone until you add
+            someone. The first time you invite a person or turn on its join link, we ask you first,
+            and nobody is added until you agree. From then on, everyone in it can see and edit
+            everything in My Work, including what you made while it was only yours, and can see your
+            name, your email address and who else is in it. They never see your Inbox, your
+            settings, your AI key, your image gallery, or anything you have in Archived or in
+            another space. What they make there belongs to your My Work. You can remove someone at
+            any time, and they lose access within 15 minutes. We keep the same details about them as
+            about a team&rsquo;s members.
+          </li>
+          <li>
             <strong>API tokens, if you create them.</strong> We store a one-way hash of each token
             (never the token itself), its name, whether it is read-only, and when it was last used.
             A token works in every app, expires after six months and is deleted with your account.

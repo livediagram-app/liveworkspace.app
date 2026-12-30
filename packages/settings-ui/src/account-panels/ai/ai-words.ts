@@ -74,7 +74,7 @@ export function builtInWords(pro: boolean): { choice: string; inUse: string } {
   const paid = TIER_LIMITS.pro.aiCreditsPerMonth;
   return pro
     ? {
-        choice: `Included with your account. Each AI answer spends AI credits: ${free} a month on Free, ${paid} on Pro.`,
+        choice: `Included with your account. Each AI answer spends AI credits: ${free} a month on Free, ${paid} a member on Pro.`,
         inUse: 'Included with your account, spending your monthly AI credits',
       }
     : {

@@ -10,7 +10,6 @@ import {
   INVITE_LINK_TTL_MS,
   isLapsed,
   isUniqueClash,
-  MAX_MEMBERS_PER_TEAM,
   MAX_TEAMS_PER_ACCOUNT,
   memberGuard,
   ok,
@@ -23,8 +22,11 @@ import {
   getTeamAuthority,
   JOINED_TEAMS,
   joinedTeamCount,
+  JOINED_MEMBERS,
   OPEN_MEMBERS,
 } from './reads.ts';
+import { joinLimit } from './members.ts';
+import { memberLimitRefusal, type SpaceLimit, withoutPro } from './space-limit.ts';
 import { domainRefusal } from '../organisations/domains.ts';
 
 // --- The join link ---
@@ -168,6 +170,7 @@ export async function joinByInviteLink(
   actor: Actor,
   token: unknown,
   now = Date.now(),
+  limitOf: SpaceLimit = withoutPro,
   again = false,
 ): Promise<
   Result<{ teamId: string; teamName: string; alreadyMember: boolean; acceptedInvite: boolean }>
@@ -213,14 +216,16 @@ export async function joinByInviteLink(
     pending = null;
   }
   if (pending) {
+    const limit = await joinLimit(db, team.id, limitOf);
+    if (typeof limit !== 'number') return limit;
     const [, accepted] = await db.batch([
       db.prepare(BUMP),
       db
         .prepare(
           `UPDATE team_member SET status = 'joined', userId = ?, updatedAt = ?, rev = ${REV}
-           WHERE id = ? AND status = 'invited' AND ${JOINED_TEAMS} < ?`,
+           WHERE id = ? AND status = 'invited' AND ${JOINED_TEAMS} < ? AND ${JOINED_MEMBERS} < ?`,
         )
-        .bind(actor.id, now, pending.id, actor.id, MAX_TEAMS_PER_ACCOUNT),
+        .bind(actor.id, now, pending.id, actor.id, MAX_TEAMS_PER_ACCOUNT, team.id, limit),
       joinedEvent(pending.id, memberGuard(pending.id, 'joined', now)),
     ]);
     if (accepted?.meta.changes)
@@ -236,7 +241,8 @@ export async function joinByInviteLink(
     )
     .bind(team.id)
     .first<{ n: number }>();
-  if ((open?.n ?? 0) >= MAX_MEMBERS_PER_TEAM) return fail(409, 'member_limit_reached');
+  const limit = await limitOf(team.id, open?.n ?? 0);
+  if (limit === 'unknown' || (open?.n ?? 0) >= limit) return memberLimitRefusal(limit);
   const memberId = crypto.randomUUID();
   let joined: D1Result[] = [];
   try {
@@ -258,7 +264,7 @@ export async function joinByInviteLink(
           actor.id,
           MAX_TEAMS_PER_ACCOUNT,
           team.id,
-          MAX_MEMBERS_PER_TEAM,
+          limit,
         ),
       joinedEvent(memberId, {
         sql: 'EXISTS (SELECT 1 FROM team_member WHERE id = ?)',
@@ -272,11 +278,16 @@ export async function joinByInviteLink(
       return ok({ ...result, alreadyMember: true, acceptedInvite: false });
     }
     // An invitation to their address sent as they joined: once more, which accepts it.
-    if (isUniqueClash(err) && !again) return joinByInviteLink(db, actor, token, now, true);
+    if (isUniqueClash(err) && !again) return joinByInviteLink(db, actor, token, now, limitOf, true);
     throw err;
   }
   if (!joined[1]?.meta.changes) {
-    return (await refusedJoin(db, team.id, actor.id, result)) ?? fail(409, 'member_limit_reached');
+    const refused = await refusedJoin(db, team.id, actor.id, result);
+    if (refused) return refused;
+    // Others joined since the count: asked about once more with them in it.
+    return again
+      ? memberLimitRefusal(limit)
+      : joinByInviteLink(db, actor, token, now, limitOf, true);
   }
   return ok({ ...result, alreadyMember: false, acceptedInvite: false });
 }

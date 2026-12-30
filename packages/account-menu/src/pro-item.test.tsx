@@ -7,7 +7,7 @@ import {
   meResponse,
   serviceFetch,
   setProForTests,
-  summary,
+  personal,
   tokenOf,
   type Service,
 } from '@liveworkspace/subscription-ui/testing';
@@ -42,7 +42,7 @@ const open = () => {
 
 describe('the account menu, with Pro', () => {
   it('someone with Pro: the solid badge beside their name, and no upgrade item', async () => {
-    const calls = under({ me: meResponse({ personal: summary('p:user_ada', 'pro') }) }, signedIn);
+    const calls = under({ me: meResponse({ personal: personal('pro') }) }, signedIn);
     await waitFor(() => expect(calls).toHaveLength(1));
     const menu = open();
     const badge = await within(menu).findByRole('img', { name: 'You Have Pro' });
@@ -81,7 +81,7 @@ describe('the account menu, with Pro', () => {
 
   it('with Pro off: no badge and no item, even for a subscriber', async () => {
     setProForTests(false);
-    const calls = under({ me: meResponse({ personal: summary('p:user_ada', 'pro') }) }, signedIn);
+    const calls = under({ me: meResponse({ personal: personal('pro') }) }, signedIn);
     const menu = open();
     await Promise.resolve();
     expect(within(menu).queryByRole('img')).toBeNull();

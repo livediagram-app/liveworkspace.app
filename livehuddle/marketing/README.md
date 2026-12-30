@@ -33,7 +33,7 @@ marketing/
 - **Don't overclaim.** The fact sheet's "Do not claim" list (the workshop and
   diagram tools that left, conflict-free editing, and that there is no paid
   tier) is off limits in every format. Don't lead with Pro.
-- **Free means free.** MIT-licensed, every feature on Free, no trial,
+- **Free means free.** MIT-licensed, almost every feature on Free, no trial,
   no card. Say so where the format allows.
 - **Brand color** is sky blue, `#0EA5E9` ("livehuddle blue"). See
   [Theme](../docs/specs/004-interface-design/color-scheme.md).

@@ -19,7 +19,8 @@ import { cancelUrl } from './cancel-url';
 import { badRequest, json, methodNotAllowed, notFound, readObject, refusal } from '../http';
 import { readOwners } from '../meters/usage';
 import { networkKey, withinBudget } from '../rate';
-import { teamMembers } from '../seats';
+import { spaceMembers } from '../seats';
+import { spaceOfOwner } from '../spaces';
 import { afterPayerChanged } from '../organisations';
 import { teamBillingRefusal } from '../team-billing';
 import { clearTeamRequests } from '../team-requests';
@@ -47,7 +48,7 @@ function checkoutView(row: MockCheckoutRow): MockCheckout {
     id: row.id,
     owner: row.owner,
     ownerName: row.owner_name,
-    tier: row.tier,
+    tier: 'pro',
     seats: row.seats,
     currency: row.currency,
     unitAmount: row.unit_amount,
@@ -80,7 +81,7 @@ async function actOnCheckout(
     ...subscribed(
       {
         owner: session.owner,
-        tier: session.tier,
+        tier: 'pro',
         seats: session.seats,
         currency: session.currency,
         unitAmount: session.unit_amount,
@@ -115,19 +116,15 @@ async function portalView(
   const read = await readOwners(db, [session.owner as OwnerScope], now);
   const row = known ?? read.subscriptions.get(session.owner as OwnerScope) ?? null;
   const owner = parseOwnerScope(session.owner);
-  const counted = owner?.kind === 'team' ? await teamMembers(env, owner.id, now) : null;
+  const counted = owner
+    ? await spaceMembers(env, spaceOfOwner(session.owner as OwnerScope), now)
+    : null;
   // An organisation's seats are its people across its covered teams, kept in step by its sync (organisations.ts).
   const organisation = organisationIdOf(session.owner) !== null;
-  const members =
-    owner?.kind === 'team'
-      ? (counted ?? row?.seats ?? null)
-      : organisation
-        ? (row?.seats ?? null)
-        : null;
+  const members = organisation ? (row?.seats ?? null) : (counted ?? row?.seats ?? null);
   return {
     id: session.id,
     ownerName: session.owner_name,
-    // An organisation's subscription reads as a team's: Pro for Teams, its seats (paidTierOf).
     subscription: summaryAt(
       session.owner as OwnerScope,
       row,

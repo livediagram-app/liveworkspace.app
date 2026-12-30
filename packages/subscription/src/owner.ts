@@ -1,10 +1,8 @@
 // Who pays for an item (subscription.md "Who pays for an item"): its owner, written as the index writes a scope.
 
-import type { PaidTier } from './prices';
-
 export type OwnerKind = 'person' | 'team';
 
-/** `p:<accountId>` for a person, `t:<teamId>` for a team. */
+/** `p:<accountId>` for a person's My Work, `t:<teamId>` for any other space. */
 export type OwnerScope = `p:${string}` | `t:${string}`;
 
 export type Owner = { kind: OwnerKind; id: string };
@@ -61,12 +59,4 @@ export function parsePayerScope(value: unknown): Payer | null {
 
 export function isPayerScope(value: unknown): value is PayerScope {
   return parsePayerScope(value) !== null;
-}
-
-/** The tier an owner pays for when it pays: Pro for Teams for a team, Pro for a person (and for anything that is
- *  not an owner). Takes a scope as written, or one already parsed. */
-export function paidTierOf(owner: string | Owner | Payer | null | undefined): PaidTier {
-  const parsed = typeof owner === 'string' ? parsePayerScope(owner) : owner;
-  // An organisation pays Pro for Teams for its teams.
-  return parsed?.kind === 'team' || parsed?.kind === 'organisation' ? 'team' : 'pro';
 }

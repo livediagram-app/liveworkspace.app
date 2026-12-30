@@ -3,29 +3,24 @@
 // reader's locale.
 import {
   formatAmount,
-  isPerMemberLimit,
+  formatTierLimit,
   limitRow,
-  TIER_LIMITS,
   TIER_NAMES,
   type LimitKey,
-  type PaidTier,
+  type PriceList,
   type SubscriptionSummary,
-  type TeamSubscription,
+  type TeamRequests,
 } from '@liveworkspace/subscription';
 import {
   formatDay,
   formatShortDay,
+  membersTotal,
+  membersWords,
   monthlyCost,
   seatsCatchingUp,
   standing,
+  type Space,
 } from '@liveworkspace/subscription-ui';
-
-/** The tier card's line under a paid tier's name: "£8 a month. Renews 20 December 2026." */
-export function paidLine(summary: SubscriptionSummary): string {
-  return [monthlyCost(summary), standing(summary)].filter(Boolean).join('. ') + '.';
-}
-
-export const FREE_LINE = 'Every app, with everyday limits. Pro raises them all.';
 
 /** Past due: Pro stays on until the day the service names, which is never before the month paid for ends. */
 export function pastDueBody(summary: SubscriptionSummary): string {
@@ -46,36 +41,36 @@ export function cancellingBody(summary: SubscriptionSummary): string {
   return `You keep every ${TIER_NAMES[summary.tier]} limit until then, and you won’t be charged again.`;
 }
 
-/** A team's line: "You’re an admin · 12 seats · £72 a month · Renews 20 December 2026". A team on Free counts its
- *  members; a subscribed team counts the seats it pays for, which is what the service knows of it and never fewer
- *  than the smallest team; when its members have changed since, it says the seats update within the hour. */
-export function teamLine(team: TeamSubscription): string {
-  const role = team.role === 'admin' ? 'You’re an admin' : 'You’re a member';
-  if (team.tier === 'free') {
-    const members = `${team.members} ${team.members === 1 ? 'member' : 'members'}`;
-    return [role, members, TIER_NAMES.free].join(' · ');
+/** What a space's row says under its name. On Free, its members and what Pro would cost whoever could subscribe it:
+ *  "You’re an admin · 6 members · Free · Pro is £36 a month". On Pro, the seats it pays for and, for its admins alone,
+ *  what it pays and when that renews; when its members have changed since, that the seats update within the hour. */
+export function spaceStanding(space: Space, prices: PriceList): string {
+  const { summary, admin } = space;
+  // The person's own My Work needs no word of who runs it.
+  const role = space.mine ? null : admin ? 'You’re an admin' : 'You’re a member';
+  const line = (...parts: (string | null)[]) => parts.filter(Boolean).join(' · ');
+  if (summary.tier === 'free') {
+    const cost = admin ? `Pro is ${membersTotal(prices, space.members)} a month` : null;
+    return line(role, membersWords(space), TIER_NAMES.free, cost);
   }
-  const seats = `${team.seats} ${team.seats === 1 ? 'seat' : 'seats'}`;
-  // What a team pays is its admins' business; a member sees the tier.
-  const paid =
-    team.role === 'admin' ? [monthlyCost(team), standing(team)] : [TIER_NAMES[team.tier]];
-  return [role, seats, ...paid, seatsCatchingUp(team)].filter(Boolean).join(' · ');
+  const seats = `${summary.seats} ${summary.seats === 1 ? 'seat' : 'seats'}`;
+  if (space.paidBy) return line(role, seats, TIER_NAMES.pro, 'Paid for by its organisation');
+  const paid = admin ? [monthlyCost(summary), standing(summary)] : [TIER_NAMES[summary.tier]];
+  return line(role, seats, ...paid, seatsCatchingUp(summary));
 }
 
-/** A Free team's word to its admins that members asked for Pro for Teams: "Bea Lee asked for Pro for Teams" or
- *  "3 members have asked for Pro for Teams". Null when nobody has, and always for a member. */
-export function requestsLine(team: TeamSubscription): string | null {
-  const requests = team.role === 'admin' && team.tier === 'free' ? team.requests : undefined;
+/** A Free space's word to its admins that members asked for Pro: "Bea Lee asked for Pro" or "3 members have asked for
+ *  Pro". Null when nobody has, and always for a member. */
+export function requestsLine({ admin, summary }: Space): string | null {
+  const requests = admin && summary.tier === 'free' ? summary.requests : undefined;
   if (!requests || requests.count === 0) return null;
   const only = requests.count === 1 ? requests.latest[0] : undefined;
-  if (only) return `${only.name ?? 'A member'} asked for ${TIER_NAMES.team}`;
-  return `${requests.count} members have asked for ${TIER_NAMES.team}`;
+  if (only) return `${only.name ?? 'A member'} asked for ${TIER_NAMES.pro}`;
+  return `${requests.count} members have asked for ${TIER_NAMES.pro}`;
 }
 
-/** One request, as an admin reads it under the team: who, why and when. "Bea Lee · Automation Rules · 21 November". */
-export function requestLine(
-  request: NonNullable<TeamSubscription['requests']>['latest'][number],
-): string {
+/** One request, as an admin reads it under the team: who, why and when. "Bea Lee · Automation Runs · 21 November". */
+export function requestLine(request: TeamRequests['latest'][number]): string {
   return [
     request.name ?? 'A member',
     request.limit ? limitRow(request.limit).label : null,
@@ -86,9 +81,9 @@ export function requestLine(
 }
 
 /** A member's own word that they asked today: "You asked on 21 November". */
-export function askedLine(team: TeamSubscription): string | null {
-  return team.role === 'member' && team.tier === 'free' && team.askedAt !== undefined
-    ? `You asked on ${formatShortDay(team.askedAt)}`
+export function askedLine({ admin, summary }: Space): string | null {
+  return !admin && summary.tier === 'free' && summary.askedAt !== undefined
+    ? `You asked on ${formatShortDay(summary.askedAt)}`
     : null;
 }
 
@@ -103,29 +98,22 @@ type LapsedChange = {
 };
 
 /**
- * What changed when `had` ended (subscription.md "You're Back on Free"): the limits people meet first, each from
- * the figure the service enforces now and the contract's figure for the tier that ended. Nothing in it is deleted,
- * and the list says so by what it calls each state.
+ * What changed when a space's Pro ended (subscription.md "You're Back on Free"): the limits people meet first, each
+ * from the figure the service enforces now and the contract's figure for Pro. Nothing in it is deleted, and the list
+ * says so by what it calls each state.
  */
-export function lapsedChanges(summary: SubscriptionSummary, had: PaidTier): LapsedChange[] {
+export function lapsedChanges(space: Pick<Space, 'summary' | 'members' | 'mine'>): LapsedChange[] {
+  const { summary, members } = space;
   const now = (key: LimitKey): string => {
     const value = summary.limits[key];
     return typeof value === 'number' ? formatAmount(limitRow(key), value) : '';
   };
-  const before = (key: LimitKey): string => {
-    const value = TIER_LIMITS[had][key];
-    // Automation Rules has none on a paid tier (subscription.md "Tiers and limits").
-    if (value === null) return 'unlimited';
-    if (typeof value !== 'number') return '';
-    // A team's pooled figure is for one member: its seats multiplied it.
-    const amount = formatAmount(limitRow(key), value);
-    return had === 'team' && isPerMemberLimit(key) ? `${amount} a member` : amount;
-  };
-  // A team's card speaks of the team, and of Pro for Teams as the way back.
-  const team = had === 'team';
-  const whose = team ? 'the team’s' : 'your';
-  const under = team ? 'the team is under' : 'you are under';
-  const back = `${TIER_NAMES[had]} is back`;
+  // A pooled figure is for one member: the space's seats multiplied it.
+  const before = (key: LimitKey): string => formatTierLimit(limitRow(key), 'pro');
+  const whose = space.mine ? 'My Work’s' : 'the space’s';
+  const where = space.mine ? 'My Work' : 'the space';
+  const back = `${TIER_NAMES.pro} is back`;
+  const free = summary.limits.spaceMembers;
   const stored = summary.usage.imageStorageBytes?.used ?? 0;
   const room = summary.limits.imageStorageBytes;
   const over = room !== null && stored >= room && stored > 0;
@@ -137,18 +125,26 @@ export function lapsedChanges(summary: SubscriptionSummary, had: PaidTier): Laps
       state: 'Lower Limit',
       waiting: false,
     },
-    {
-      key: 'rules',
-      name: 'Automation Rules',
-      what: `${now('automationRules')} across all ${whose} items, down from ${before('automationRules')}. Every rule stays; new ones wait until ${under}.`,
-      state: 'Lower Limit',
-      waiting: false,
-    },
+    // Left out when the service sends no members limit (one deployed before it had one).
+    ...(typeof free === 'number'
+      ? [
+          {
+            key: 'members',
+            name: 'Members in a Space',
+            what:
+              members > free
+                ? `${members} members, and Free holds ${free}. Everyone stays, with all their work; you can’t add anyone until there is room or ${back}.`
+                : `Up to ${free} again. Everyone stays, with all their work.`,
+            state: 'Lower Limit' as const,
+            waiting: members > free,
+          },
+        ]
+      : []),
     over
       ? {
           key: 'images',
           name: 'Image Storage',
-          what: `${formatAmount(limitRow('imageStorageBytes'), stored)} of ${now('imageStorageBytes')}. Every image stays; uploads pause until ${under}.`,
+          what: `${formatAmount(limitRow('imageStorageBytes'), stored)} of ${now('imageStorageBytes')}. Every image stays; uploads pause until ${where} is under.`,
           state: 'Uploads Paused',
           waiting: true,
         }
@@ -204,13 +200,13 @@ export function lapsedChanges(summary: SubscriptionSummary, had: PaidTier): Laps
           },
         ]
       : []),
-    // Work Tracker 1973: a team that had Pro for Teams keeps its Drive connection and folder; copying waits.
-    ...(had === 'team' && summary.limits.teamDriveSync === false
+    // Work Tracker 1973, 2069: a space keeps its Drive connection and folder; copying waits.
+    ...(summary.limits.driveSync === false
       ? [
           {
             key: 'drive',
-            name: 'Team Google Drive Sync',
-            what: 'Nothing more is copied to the team’s Google Drive folder until Pro for Teams is back. The connection, the folder and every file in it stay.',
+            name: 'Google Drive Sync',
+            what: `Nothing more is copied to ${whose} Google Drive folder until ${back}. The connection, the folder and every file in it stay.`,
             state: 'Paused' as const,
             waiting: false,
           },
@@ -223,7 +219,7 @@ export function lapsedChanges(summary: SubscriptionSummary, had: PaidTier): Laps
           {
             key: 'reader-insights',
             name: 'Reader Insights',
-            what: `Shared documents show readers from the last 7 days. Readers recorded on ${TIER_NAMES[had]} are kept for 180 days and show again when ${back}.`,
+            what: `Shared documents show readers from the last 7 days. Readers recorded on ${TIER_NAMES.pro} are kept for 180 days and show again when ${back}.`,
             state: 'Lower Limit' as const,
             waiting: false,
           },

@@ -1,7 +1,7 @@
 // A team's mirror (liveworkspace/docs/specs/005-drive/drive.md "A team's mirror"): the personal mirror's engine pointed
 // at one team's items and folders, in one `DriveMirror` object per team (`team:<teamId>`). What differs lives here:
 // the one-connection claim, the gate that pauses it when the admin who connected it no longer runs the team or the
-// team is no longer on Pro for Teams, its folder (made, found again, read each pass, renamed), what its admins read,
+// team is no longer on Pro, its folder (made, found again, read each pass, renamed), what its admins read,
 // and its disconnect, which revokes nothing at Google.
 
 import {
@@ -37,9 +37,9 @@ export const driveFolderUrl = (folderId: string) =>
  * Before a team's pass does anything, one call to the index:
  * - The admin who connected it must still run the team. Not any more, the mirror pauses (`admin_left`,
  *   needs_reconnect) and the pass stops; when the index can't say, it throws and the pass fails (tried again).
- * - The team must be on Pro for Teams (drive.md "Pro for Teams"). On Free it pauses for its `plan`, its status left
+ * - The team must be on Pro (drive.md "Pro"). On Free it pauses for its `plan`, its status left
  *   as it was, and the pass stops before a token, the picture or Drive is touched: nothing is written, binned or
- *   deleted, and the object checks again at the fallback interval. Back on Pro for Teams the mark goes and the
+ *   deleted, and the object checks again at the fallback interval. Back on Pro the mark goes and the
  *   picture is read whole, so every change made meanwhile reaches Drive. While the tier can't be learnt, a paused
  *   mirror stays paused and a running one runs.
  */
@@ -69,7 +69,7 @@ export async function teamGate(rt: Runtime): Promise<'paused' | 'plan' | null> {
     return 'plan';
   }
   if (planPaused) {
-    // Back on Pro for Teams: read the whole picture, so what changed while paused is written.
+    // Back on Pro: read the whole picture, so what changed while paused is written.
     store.updateTeam({ pausedReason: null });
     store.stalePicture();
     driveLog('team-plan-resumed', { person: rt.personId });
@@ -178,7 +178,7 @@ export async function readBackTeam(state: PassState): Promise<number> {
 }
 
 /** What the team's admins read: the connection, who connected it, its folder and why it paused. `included` is the
- *  team's tier now (Pro for Teams), null when it can't be learnt: a mirror still marked paused for its plan then
+ *  team's tier now, null when it can't be learnt: a mirror still marked paused for its plan then
  *  reads as paused. A plan pause is read from the tier, so a downgrade shows before the next pass. */
 export function teamAnswer(
   store: MirrorStore,

@@ -59,7 +59,7 @@ For Product Hunt, app store short descriptions, README intros.
 > Every Space is also a board: sticky notes and stickers on the walls, and a
 > Timer or a Stopwatch in the room. Share a link as an Editor or a
 > Participant. Walk up to a teammate to talk, and turn on a camera or share
-> a screen. MIT-licensed, and every feature works on the free plan. [112 words]
+> a screen. MIT-licensed, and almost every feature works on the free plan. [113 words]
 
 ---
 
@@ -90,8 +90,8 @@ For longer listing bodies and "about this project" sections.
 > expiry. Walk up to a teammate and talk: you hear the people near you, and a
 > camera or a shared screen shows as a bubble above your character.
 >
-> It is MIT-licensed and free to use: every feature works on the free plan, with no
-> trial. [242 words]
+> It is MIT-licensed and free to use: almost every feature works on the free plan, with no
+> trial. [243 words]
 
 ---
 
@@ -140,7 +140,7 @@ detailed GitHub / Product Hunt write-up.
 > in their browser until they press Share, which syncs it in one step. Share
 > links come as Editor or Participant (walk, talk, comment and react), with
 > an optional password or expiry, and can be revoked at any time. Teams share a
-> library of Spaces. Spaces can sync to your own Google Drive, or stay Offline
+> library of Spaces. With Pro, Spaces can sync to your own Google Drive, or they stay Offline
 > and never reach our servers.
 >
 > #### Talking
@@ -153,9 +153,9 @@ detailed GitHub / Product Hunt write-up.
 > #### Free, open, and scriptable
 >
 > livehuddle is MIT-licensed and publicly viewable. The hosted version at
-> livehuddle.app is free for everyone, with no trial and no card; paid plans
-> only raise a few limits. A REST API lets your own scripts set up and share Spaces for
+> livehuddle.app is free for everyone, with no trial and no card; Pro
+> adds Google Drive sync and raises a few limits. A REST API lets your own scripts set up and share Spaces for
 > you. Export any tab as PNG,
 > SVG, PDF or JSON.
 >
-> Open a link, walk in, meet your team. That is the whole pitch. [508 words]
+> Open a link, walk in, meet your team. That is the whole pitch. [514 words]

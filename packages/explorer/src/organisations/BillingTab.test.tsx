@@ -78,7 +78,7 @@ describe('BillingTab', () => {
   it('once subscribed: "Pro for", the teams it pays for in the table, and every team’s switch under Chosen Teams', async () => {
     const onCoverage = renderTab({
       allTeams: false,
-      tier: 'team',
+      tier: 'pro',
       state: 'active',
       seats: 3,
       amount: 1800,

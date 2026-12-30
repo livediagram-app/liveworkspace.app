@@ -1,16 +1,18 @@
 'use client';
 
-// The team's plan on its page (liveworkspace/docs/specs/019-subscription/subscription.md "A team's page in the
+// A space's plan on its page (liveworkspace/docs/specs/019-subscription/subscription.md "A team's page in the
 // Explorer"): the tier, and the one action whoever is looking may take, where the team is run. It loads with the team
 // card, and is nothing with Pro off, without a subscription provider, or until the service has answered.
 
 import { useState } from 'react';
-import { TIER_NAMES, type OwnerScope } from '@liveworkspace/subscription';
+import { TIER_NAMES } from '@liveworkspace/subscription';
 import {
   billingErrorMessage,
   ProBadge,
   proOn,
   seatsCatchingUp,
+  spacesOf,
+  UPGRADE_LABEL,
   useBilling,
   useSubscription,
   useUpgrade,
@@ -22,8 +24,17 @@ import { useSpaceFree, useTeamTier, SpacePlanBadge, SpaceProBadge } from './plan
 // The light tier marks live in plan-badge.tsx, so a page's header needs no upgrade flow to draw them.
 export { useSpaceFree, useTeamTier, SpacePlanBadge, SpaceProBadge };
 
+const PRO_LINE = 'Pro makes room for more people and raises the space’s limits.';
+
 /** `card` is the People tab's side card (a title over the tier, its line and its action); `row` the panel's band. */
-export function TeamPlan({ teamId, look = 'row' }: { teamId: string; look?: 'row' | 'card' }) {
+export function TeamPlan({
+  teamId,
+  look = 'row',
+}: {
+  /** The space, or null for the person's own My Work. */
+  teamId: string | null;
+  look?: 'row' | 'card';
+}) {
   const load = useSubscription();
   const upgrade = useUpgrade();
   const billing = useBilling();
@@ -33,14 +44,13 @@ export function TeamPlan({ teamId, look = 'row' }: { teamId: string; look?: 'row
   // Back from the portal brings the page as it was left: the button is let go (busy-buttons.md).
   usePageRestore(() => setOpening(false));
   if (!proOn() || load.status !== 'ready') return null;
-  const team = load.me.teams.find((t) => t.teamId === teamId);
-  if (!team) return null;
-  const owner = `t:${teamId}` as OwnerScope;
+  const space = spacesOf(load.me).find((s) => s.teamId === teamId);
+  if (!space) return null;
+  const { owner, admin, summary: team } = space;
   const free = team.tier === 'free';
-  const admin = team.role === 'admin';
   // Paid by its organisation (subscription.md "Organisations"): no checkout or portal of its own.
-  const paidBy = team.paidBy
-    ? (organisations.find((o) => o.id === team.paidBy)?.name ?? 'its organisation')
+  const paidBy = space.paidBy
+    ? (organisations.find((o) => o.id === space.paidBy)?.name ?? 'its organisation')
     : null;
   const paidLine = paidBy ? `Pro, paid by ${paidBy}.` : null;
   const portal = () => {
@@ -55,7 +65,7 @@ export function TeamPlan({ teamId, look = 'row' }: { teamId: string; look?: 'row
   const action = paidBy ? null : free ? (
     admin ? (
       <Button size="sm" onClick={() => upgrade.openUpgrade({ owner })}>
-        Upgrade Team
+        {UPGRADE_LABEL}
       </Button>
     ) : (
       <Button variant="secondary" size="sm" onClick={() => upgrade.openAskAdmin({ owner })}>
@@ -95,7 +105,7 @@ export function TeamPlan({ teamId, look = 'row' }: { teamId: string; look?: 'row
         ) : null}
         {free ? (
           <p className="m-0 text-[13px] leading-normal text-slate-600 dark:text-slate-300">
-            Pro for Teams raises the team’s limits.
+            {PRO_LINE}
           </p>
         ) : null}
         {paidLine ? (
@@ -129,9 +139,7 @@ export function TeamPlan({ teamId, look = 'row' }: { teamId: string; look?: 'row
           </span>
         </p>
         {free ? (
-          <p className="text-xs leading-normal text-slate-500 dark:text-slate-400">
-            Pro for Teams raises the team’s limits.
-          </p>
+          <p className="text-xs leading-normal text-slate-500 dark:text-slate-400">{PRO_LINE}</p>
         ) : null}
         {paidLine ? (
           <p className="text-xs leading-normal text-slate-500 dark:text-slate-400">

@@ -94,7 +94,7 @@ export function mockProvider(env: Env): BillingProvider {
           id,
           start.owner,
           start.ownerName,
-          start.tier,
+          'pro',
           start.seats,
           start.currency,
           start.unitAmount,

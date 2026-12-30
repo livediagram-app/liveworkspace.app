@@ -12,7 +12,7 @@ import {
 /** The day the month's count starts again, as the reader's locale writes it: "1 December". Months are UTC months. */
 export const callMinutesResetDay = monthResetDay;
 
-/** What the tier above has: "Pro has 5,000." or "Pro for Teams has 2,500 a member." Empty with nobody to offer. */
+/** What the tier above has: "Pro has 2,000 a member." Empty with nobody to offer. */
 export function callMinutesOffer(tier: PaidTier | null): string {
   if (!tier) return '';
   return `${TIER_NAMES[tier]} has ${tierAbove('callMinutesPerMonth', tier)}.`;

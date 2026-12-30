@@ -10,7 +10,7 @@ import {
   limitReachedSentence,
   nearLimitSentence,
   offerSentence,
-  upgradeLabel,
+  UPGRADE_LABEL,
 } from './limit-copy';
 import { useUpgrade } from './provider/hooks';
 import { ownerViewOf, type OwnerViewInput } from './state';
@@ -165,7 +165,7 @@ export function LimitNotice({
             className={ACTION}
             onClick={() => upgrade.openUpgrade(target)}
           >
-            {primaryAction ? 'See Pro' : upgradeLabel(view)}
+            {primaryAction ? 'See Pro' : UPGRADE_LABEL}
           </Button>
         ) : action === 'ask_admin' ? (
           <Button

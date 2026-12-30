@@ -69,15 +69,15 @@ describe('knownItemOwnerScope', () => {
 describe('betterLimits', () => {
   const free = entitlement('p:user_ada', 'free');
   const pro = entitlement('p:user_ada', 'pro');
-  const team = entitlement('t:team_garden', 'team');
+  const team = entitlement('t:team_garden', 'pro');
 
   it('lends a Free uploader the team’s upload size and length in the team’s item, and nothing they keep', () => {
-    // One grant on one Pro for Teams item used to hand its holder the team's 250 GB and unlimited walkthroughs,
+    // One grant on one Pro team's item used to hand its holder the team's whole pool and unlimited walkthroughs,
     // in their own gallery, for every app, charged to nobody.
     expect(betterLimits(free, team)).toEqual({
-      imageMaxBytes: TIER_LIMITS.team.imageMaxBytes,
+      imageMaxBytes: TIER_LIMITS.pro.imageMaxBytes,
       imageStorageBytes: TIER_LIMITS.free.imageStorageBytes,
-      walkthroughMaxMs: TIER_LIMITS.team.walkthroughMaxMs,
+      walkthroughMaxMs: TIER_LIMITS.pro.walkthroughMaxMs,
       walkthroughsStored: TIER_LIMITS.free.walkthroughsStored,
       // The bigger upload is the team's to offer; what is kept is the uploader's own.
       owner: 't:team_garden',
@@ -87,9 +87,9 @@ describe('betterLimits', () => {
 
   it('keeps what a guest holds at Free whoever owns the item, with nobody to offer storage to', () => {
     expect(betterLimits(null, team)).toEqual({
-      imageMaxBytes: TIER_LIMITS.team.imageMaxBytes,
+      imageMaxBytes: TIER_LIMITS.pro.imageMaxBytes,
       imageStorageBytes: TIER_LIMITS.free.imageStorageBytes,
-      walkthroughMaxMs: TIER_LIMITS.team.walkthroughMaxMs,
+      walkthroughMaxMs: TIER_LIMITS.pro.walkthroughMaxMs,
       walkthroughsStored: TIER_LIMITS.free.walkthroughsStored,
       owner: 't:team_garden',
       storageOwner: null,
@@ -98,7 +98,7 @@ describe('betterLimits', () => {
 
   it('never lowers what a paying uploader keeps in a Free owner’s item', () => {
     const limits = betterLimits(pro, entitlement('p:user_bo', 'free'));
-    expect(limits.imageStorageBytes).toBe(TIER_LIMITS.pro.imageStorageBytes);
+    expect(limits.imageStorageBytes).toBe(pro.limits.imageStorageBytes);
     expect(limits.walkthroughsStored).toBe(TIER_LIMITS.pro.walkthroughsStored);
     expect(limits.storageOwner).toBe('p:user_ada');
   });
@@ -130,9 +130,9 @@ describe('payerLimits', () => {
   });
 
   it('reads both owners, and only the uploader when the item names none, itself or nonsense', async () => {
-    const both = client({ 't:team_garden': 'team' });
+    const both = client({ 't:team_garden': 'pro' });
     const limits = await payerLimits(both.sub, 'user_ada', 't:team_garden');
-    expect(limits?.imageMaxBytes).toBe(TIER_LIMITS.team.imageMaxBytes);
+    expect(limits?.imageMaxBytes).toBe(TIER_LIMITS.pro.imageMaxBytes);
     expect(limits?.imageStorageBytes).toBe(TIER_LIMITS.free.imageStorageBytes);
     expect(both.asked.toSorted()).toEqual(['p:user_ada', 't:team_garden']);
     for (const item of [null, undefined, 'p:user_ada', 'pro', 'team']) {
@@ -185,7 +185,7 @@ describe('imageAllowance', () => {
     });
     expect(imageTooLargeBody(free, null)).not.toHaveProperty('current');
     const team = await imageAllowance(
-      client({ 't:team_garden': 'team' }).sub,
+      client({ 't:team_garden': 'pro' }).sub,
       'user_ada',
       async () => 't:team_garden',
     );

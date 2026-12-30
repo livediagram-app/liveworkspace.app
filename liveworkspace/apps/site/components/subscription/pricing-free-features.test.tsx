@@ -20,15 +20,18 @@ describe('PricingFreeFeatures', () => {
     expect(cards[0]!.querySelector('h3')!.textContent).toBe('Every App, Unlimited Items');
     const apps = screen.getByRole('list', { name: 'The apps' }).querySelectorAll('li');
     expect([...apps].map((li) => li.textContent)).toEqual(
-      APP_SITES.map((site) => `${site.name}${site.pitch}`),
+      APP_SITES.map(
+        (site) =>
+          `${site.name}${site.name === 'livehuddle' ? 'Meet up in shared huddle rooms' : site.pitch}`,
+      ),
     );
     expect(cards.slice(1).map((card) => card.querySelector('h3')!.textContent)).toEqual([
+      'MCP and CLI',
       'Work Together Live',
       'Every Template',
       'Import and Export',
       'Works Offline',
-      'Google Drive',
-      'AI Assistants and Scripts',
+      'Automation Rules',
     ]);
     // Every feature card wears its drawing.
     for (const card of cards.slice(1))

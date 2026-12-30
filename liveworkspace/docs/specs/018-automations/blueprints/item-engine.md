@@ -420,23 +420,22 @@ changes nothing and says "Would …".
 `handleItemAutomationRoutes({ engine, method, segments, request, url, caller })`, `segments` being the path after
 `…/automations`. `caller`: `{ editor, signedIn, token?: { readOnly }, person, reader }`.
 
-| Route                     | Does                                                                            | Refusals of its own                                                               |
-| ------------------------- | ------------------------------------------------------------------------------- | --------------------------------------------------------------------------------- |
-| `GET /`                   | rules with stats, needs, hook info; `runsToday`, `runsPerDay` (the fixed 1,000) |                                                                                   |
-| `POST /`                  | a new rule, on once it has a step                                               | 409 `automation_rules_full`, `automation_name_taken`                              |
-| `PUT /:ruleId?base=`      | the rule as written now; `replaced`, the stamp of a version newer than `base`   | 409 `automation_name_taken`                                                       |
-| `DELETE /:ruleId`         | 204                                                                             |                                                                                   |
-| `POST /:ruleId/toggle`    | on or off; Resume clears a pause                                                | 400 a rule with no step, or something left to pick                                |
-|                           |                                                                                 | 409 `automation_rules_full`: Off to On while the owner holds more than their tier |
-| `POST /:ruleId/duplicate` | a copy, off                                                                     | 409 `automation_rules_full`                                                       |
-| `POST /:ruleId/run`       | Run Rule, `{ tab? }`                                                            | 409 `automation_not_manual`, 429 `automation_budget_spent`                        |
-|                           |                                                                                 | or `automation_runs_used` (Retry-After), 500 `automation_run_failed`              |
-| `POST /:ruleId/secret`    | Make Secret, shown once; never a token                                          | 409 `automation_not_incoming`                                                     |
-| `POST /order`             | the list's order                                                                |                                                                                   |
-| `POST /test`              | Test Rule, `{ rule, tab? }`: a dry run                                          |                                                                                   |
-| `POST /draft`             | Describe a Rule, on the caller's key when one applies                           | 422, 429 `automation_ai_capped`, 503, 422 `ai_key_failed`                         |
-| `GET /runs`               | the Audit Trail, at most 200                                                    |                                                                                   |
-| `GET /summary`            | one rule for any reader (`?rule=` or `?name=`)                                  | 404 `automation_not_found`                                                        |
+| Route                     | Does                                                                            | Refusals of its own                                                  |
+| ------------------------- | ------------------------------------------------------------------------------- | -------------------------------------------------------------------- |
+| `GET /`                   | rules with stats, needs, hook info; `runsToday`, `runsPerDay` (the fixed 1,000) |                                                                      |
+| `POST /`                  | a new rule, on once it has a step                                               | 409 `automation_rules_full`, `automation_name_taken`                 |
+| `PUT /:ruleId?base=`      | the rule as written now; `replaced`, the stamp of a version newer than `base`   | 409 `automation_name_taken`                                          |
+| `DELETE /:ruleId`         | 204                                                                             |                                                                      |
+| `POST /:ruleId/toggle`    | on or off; Resume clears a pause                                                | 400 a rule with no step, or something left to pick                   |
+| `POST /:ruleId/duplicate` | a copy, off                                                                     | 409 `automation_rules_full`                                          |
+| `POST /:ruleId/run`       | Run Rule, `{ tab? }`                                                            | 409 `automation_not_manual`, 429 `automation_budget_spent`           |
+|                           |                                                                                 | or `automation_runs_used` (Retry-After), 500 `automation_run_failed` |
+| `POST /:ruleId/secret`    | Make Secret, shown once; never a token                                          | 409 `automation_not_incoming`                                        |
+| `POST /order`             | the list's order                                                                |                                                                      |
+| `POST /test`              | Test Rule, `{ rule, tab? }`: a dry run                                          |                                                                      |
+| `POST /draft`             | Describe a Rule, on the caller's key when one applies                           | 422, 429 `automation_ai_capped`, 503, 422 `ai_key_failed`            |
+| `GET /runs`               | the Audit Trail, at most 200                                                    |                                                                      |
+| `GET /summary`            | one rule for any reader (`?rule=` or `?name=`)                                  | 404 `automation_not_found`                                           |
 
 Every route but the summary is a signed-in Editor's of the whole item (403 `automations_need_editor`); a read-only
 token only reads (403 `read_only_token`). A token saving or duplicating a rule that `ruleNeedsPerson` is 403

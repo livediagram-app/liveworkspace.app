@@ -1,6 +1,6 @@
 // The subscription service as these tests stand it in: a service binding that answers each owner's entitlement from
-// a table of tiers and records the gauges reported to it. Owners not in the table are Free; a team pools for the seats
-// `seats` names, else the minimum three.
+// a table of tiers and records the gauges reported to it. Owners not in the table are Free; a space pools for the
+// members `seats` names, else three.
 import { limitsFor, type OwnerScope, type Tier } from '@liveworkspace/subscription';
 import type { Env } from './env';
 

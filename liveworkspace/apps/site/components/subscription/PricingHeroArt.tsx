@@ -1,7 +1,7 @@
-// The pricing hero's art (liveworkspace/docs/specs/019-subscription/subscription.md "The pricing page"): three tiers
-// rising, each a step up from the last. Free holds every app's tile, so every app is free; Pro's meters climb; Pro
-// for Teams holds a team, its meter pooled. A dashed line climbs over their tops. Static and decorative (PageHero hides
-// it from assistive technology), drawn in the site's own slate with each app's hue, light and dark.
+// The pricing hero's art (liveworkspace/docs/specs/019-subscription/subscription.md "The pricing page"): two spaces, a
+// step up from one to the other. Free is a small space of five people with every app's tile; Pro a larger one with more
+// people and room for another, its meters filling. A dashed line climbs from one to the other. Static and decorative
+// (PageHero hides it from assistive technology), drawn in the site's own slate with each app's hue, light and dark.
 
 const CARD = 'fill-white stroke-slate-200 dark:fill-slate-900 dark:stroke-slate-700';
 const LINE = 'fill-slate-200 dark:fill-slate-700';
@@ -16,12 +16,25 @@ const APPS = [
   'fill-rose-500',
   'fill-emerald-500',
   'fill-lime-500',
+  'fill-cyan-500',
 ] as const;
+
+// The people in the drawing's spaces, by colour.
+const PEOPLE = [
+  'fill-sky-500',
+  'fill-violet-500',
+  'fill-amber-500',
+  'fill-rose-500',
+  'fill-emerald-500',
+  'fill-lime-500',
+] as const;
+const personFill = (i: number) => PEOPLE[i % PEOPLE.length]!;
 
 // A tier's card: its name, a rule under it, and what it holds.
 function Card({
   x,
   y,
+  width,
   height,
   name,
   strong = false,
@@ -29,6 +42,7 @@ function Card({
 }: {
   x: number;
   y: number;
+  width: number;
   height: number;
   name: string;
   strong?: boolean;
@@ -37,11 +51,11 @@ function Card({
   return (
     <g>
       {/* The card's shadow, a step below it. */}
-      <rect x={x + 4} y={y + 6} width="112" height={height} rx="14" className={SOFT} />
+      <rect x={x + 4} y={y + 6} width={width} height={height} rx="14" className={SOFT} />
       <rect
         x={x}
         y={y}
-        width="112"
+        width={width}
         height={height}
         rx="14"
         strokeWidth={strong ? 2 : 1.5}
@@ -52,7 +66,7 @@ function Card({
       <text x={x + 14} y={y + 26} className={LABEL}>
         {name}
       </text>
-      <rect x={x + 14} y={y + 36} width="84" height="2" rx="1" className={LINE} />
+      <rect x={x + 14} y={y + 36} width={width - 28} height="2" rx="1" className={LINE} />
       {children}
     </g>
   );
@@ -62,8 +76,8 @@ function Card({
 function Meter({ x, y, filled, fill }: { x: number; y: number; filled: number; fill: string }) {
   return (
     <g>
-      <rect x={x} y={y} width="84" height="7" rx="3.5" className={SOFT} />
-      <rect x={x} y={y} width={84 * filled} height="7" rx="3.5" className={fill} />
+      <rect x={x} y={y} width="140" height="7" rx="3.5" className={SOFT} />
+      <rect x={x} y={y} width={140 * filled} height="7" rx="3.5" className={fill} />
     </g>
   );
 }
@@ -114,9 +128,9 @@ export function PricingHeroArt() {
       />
       <rect x="10" y="292" width="400" height="2" rx="1" className={LINE} />
 
-      {/* The climb over the tiers' tops. */}
+      {/* The climb from one to the other. */}
       <path
-        d="M70 150C120 128 150 96 200 88S300 46 350 24"
+        d="M86 104C108 62 140 40 184 36"
         fill="none"
         strokeWidth="2"
         strokeDasharray="3 6"
@@ -124,7 +138,7 @@ export function PricingHeroArt() {
         className="stroke-slate-400 dark:stroke-slate-500"
       />
       <path
-        d="M340 20l12 3-7 10"
+        d="M174 29l11 7-10 8"
         fill="none"
         strokeWidth="2"
         strokeLinecap="round"
@@ -132,13 +146,16 @@ export function PricingHeroArt() {
         className="stroke-slate-400 dark:stroke-slate-500"
       />
 
-      {/* Free: every app's tile, every app free. */}
-      <Card x={14} y={170} height={116} name="Free">
+      {/* Free: a space of five people, and every app. */}
+      <Card x={16} y={128} width={154} height={158} name="Free">
+        {[0, 1, 2, 3, 4].map((i) => (
+          <Person key={i} cx={45 + i * 24} cy={194} fill={personFill(i)} />
+        ))}
         {APPS.map((fill, i) => (
           <rect
             key={fill}
-            x={28 + (i % 3) * 28}
-            y={222 + Math.floor(i / 3) * 28}
+            x={31 + (i % 4) * 29}
+            y={220 + Math.floor(i / 4) * 28}
             width="20"
             height="20"
             rx="6"
@@ -147,44 +164,52 @@ export function PricingHeroArt() {
         ))}
       </Card>
 
-      {/* Pro: the meters climb. */}
-      <Card x={152} y={112} height={174} name="Pro" strong>
+      {/* Pro: more people, room for another, and meters that go further. */}
+      <Card x={214} y={22} width={178} height={264} name="Pro" strong>
         <rect
-          x={244}
-          y={98}
-          width="40"
-          height="22"
-          rx="11"
+          x={338}
+          y={8}
+          width="42"
+          height="24"
+          rx="12"
           className="fill-slate-900 dark:fill-slate-100"
         />
         <path
-          d="M264 102.5l1.6 3.7 3.9.4-2.9 2.6.8 3.9-3.4-2-3.4 2 .8-3.9-2.9-2.6 3.9-.4Z"
+          d="M359 13.5l1.6 3.7 3.9.4-2.9 2.6.8 3.9-3.4-2-3.4 2 .8-3.9-2.9-2.6 3.9-.4Z"
           className="fill-white dark:fill-slate-900"
         />
-        <Meter x={166} y={168} filled={0.45} fill="fill-sky-500" />
-        <Meter x={166} y={190} filled={0.68} fill="fill-violet-500" />
-        <Meter x={166} y={212} filled={0.9} fill="fill-amber-500" />
-        <rect x={166} y={238} width="58" height="5" rx="2.5" className={LINE} />
-        <rect x={166} y={252} width="40" height="5" rx="2.5" className={LINE} />
-      </Card>
-
-      {/* Pro for Teams: a team, its meter pooled. */}
-      <Card x={290} y={54} height={232} name="Teams">
-        <Person cx={318} cy={124} fill="fill-emerald-500" />
-        <Person cx={340} cy={124} fill="fill-rose-500" />
-        <Person cx={362} cy={124} fill="fill-sky-500" />
-        <Meter x={304} y={164} filled={0.55} fill="fill-emerald-500" />
-        <rect x={304} y={186} width="70" height="5" rx="2.5" className={LINE} />
-        <rect x={304} y={200} width="52" height="5" rx="2.5" className={LINE} />
-        <rect x={304} y={226} width="84" height="40" rx="9" className={SOFT} />
-        {APPS.slice(0, 4).map((fill, i) => (
+        {[0, 1, 2, 3, 4, 5].map((i) => (
+          <Person key={i} cx={246 + i * 22} cy={90} fill={personFill(i)} />
+        ))}
+        {[6, 7, 8].map((i) => (
+          <Person key={i} cx={246 + (i - 6) * 22} cy={120} fill={personFill(i + 1)} />
+        ))}
+        <circle
+          cx={314}
+          cy={120}
+          r="12"
+          strokeWidth="1.5"
+          strokeDasharray="3 3"
+          className="fill-none stroke-slate-400 dark:stroke-slate-500"
+        />
+        <path
+          d="M314 115v10m-5-5h10"
+          strokeWidth="1.6"
+          strokeLinecap="round"
+          className="stroke-slate-500 dark:stroke-slate-400"
+        />
+        <Meter x={232} y={156} filled={0.5} fill="fill-sky-500" />
+        <Meter x={232} y={178} filled={0.72} fill="fill-violet-500" />
+        <Meter x={232} y={200} filled={0.36} fill="fill-amber-500" />
+        <rect x={230} y={226} width="146" height="42" rx="10" className={SOFT} />
+        {APPS.map((fill, i) => (
           <rect
             key={fill}
-            x={314 + i * 17}
-            y={239}
-            width="13"
-            height="13"
-            rx="4"
+            x={240 + i * 18.5}
+            y={240}
+            width="14"
+            height="14"
+            rx="4.5"
             className={fill}
           />
         ))}

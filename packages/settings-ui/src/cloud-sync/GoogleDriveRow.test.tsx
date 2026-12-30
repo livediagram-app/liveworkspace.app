@@ -3,6 +3,14 @@ import { act, fireEvent, screen, waitFor } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { DriveClient, DriveResult } from '@liveworkspace/drive/client';
 import type { DriveConfigAnswer, DriveConnectionAnswer } from '@liveworkspace/drive';
+import { SubscriptionProvider } from '@liveworkspace/subscription-ui';
+import {
+  meResponse,
+  personal,
+  serviceFetch,
+  setProForTests,
+  tokenOf,
+} from '@liveworkspace/subscription-ui/testing';
 import { accountCategories } from '../account-model';
 import { renderWithKit } from '../test/kit';
 import { useCloudSync, type CloudSync, type CloudSyncHost } from './cloud-sync-host';
@@ -12,7 +20,7 @@ const ok = <T,>(data: T): DriveResult<T> => ({ ok: true, data });
 
 function fakeClient(
   config: Partial<DriveConfigAnswer>,
-  connection: DriveConnectionAnswer = { connected: false },
+  connection: DriveConnectionAnswer = { connected: false, included: true },
 ) {
   const calls: string[] = [];
   const client = {
@@ -64,11 +72,52 @@ const CONNECTED: DriveConnectionAnswer = {
   items: 4,
   notices: [],
   pendingSwitchUntil: null,
+  included: true,
+  reason: null,
 };
 
 afterEach(() => {
   vi.restoreAllMocks();
   window.history.replaceState(null, '', '/');
+});
+
+// drive.md "Cloud Sync on Free" (Work Tracker 2069): My Work's sync is part of Pro.
+describe('GoogleDriveRow on Free and Pro', () => {
+  const inPlan = (tier: 'free' | 'pro', client: DriveClient, connected = false) => {
+    setProForTests(true);
+    const { fetcher } = serviceFetch({ me: meResponse({ personal: personal(tier) }) });
+    renderWithKit(
+      <SubscriptionProvider getToken={tokenOf('tok')} fetch={fetcher}>
+        <GoogleDriveRow cloudSync={cloudSyncOf(client, { connected })} />
+      </SubscriptionProvider>,
+    );
+  };
+  afterEach(() => setProForTests(null));
+
+  it('on Free, not connected: the Pro badge and Upgrade to Pro in place of Connect', async () => {
+    inPlan('free', fakeClient({}).client);
+    fireEvent.click(await screen.findByRole('button', { name: 'Upgrade to Pro' }));
+    expect(screen.getByRole('img', { name: 'Part of Pro' })).toBeTruthy();
+    expect(screen.getByText(/Google Drive sync comes with Pro\./)).toBeTruthy();
+    expect(screen.queryByRole('button', { name: 'Connect' })).toBeNull();
+    expect(await screen.findByRole('dialog')).toBeTruthy();
+  });
+
+  it('on Free, connected: Paused, why, what stays, Upgrade to Pro and Disconnect', async () => {
+    const paused: DriveConnectionAnswer = { ...CONNECTED, included: false, reason: 'plan' };
+    inPlan('free', fakeClient({ connected: true }, paused).client, true);
+    expect(await screen.findByText('Paused')).toBeTruthy();
+    expect(screen.getByText(/The folder and files already in Google Drive stay/)).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Upgrade to Pro' })).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Disconnect' })).toBeTruthy();
+  });
+
+  it('on Pro: Connect, with no badge', async () => {
+    inPlan('pro', fakeClient({}).client);
+    await act(async () => {});
+    expect(await screen.findByRole('button', { name: 'Connect' })).toBeTruthy();
+    expect(screen.queryByRole('img', { name: 'Part of Pro' })).toBeNull();
+  });
 });
 
 describe('GoogleDriveRow', () => {

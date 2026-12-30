@@ -1,6 +1,6 @@
 // Public Knowledgebases (docs/specs/030-knowledgebase/publishing.md "Tiers"; blueprint publishing.md P28 to P32): with
 // Pro on, the knowledgebases an OWNER has published at once, counted by the subscription service's gauge over all of
-// theirs: Pro only, so Free holds none and Pro and Pro for Teams any number; with Pro off, as many as they like.
+// theirs: Pro only, so Free holds none and Pro any number; with Pro off, as many as they like.
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { PublishingState, PublishLimitBody } from '@liveknowledge/api-schema';
 import { ItemTier, type Tier, subscriptionClientOf } from '@liveworkspace/subscription';
@@ -159,8 +159,8 @@ describe('the owner’s public knowledgebases', () => {
     expect(counted()).toEqual([]);
   });
 
-  it('publishes any number on Pro and for a team on Pro for Teams', async () => {
-    await world({ [ME]: 'pro', 't:team_1': 'team' });
+  it('publishes any number on Pro, a person’s and a space’s', async () => {
+    await world({ [ME]: 'pro', 't:team_1': 'pro' });
     hold('a', 'b', 'c');
     expect(await (await publish()).json<PublishingState>()).toMatchObject({
       usage: { used: 4, limit: null },
@@ -318,10 +318,10 @@ describe('the room’s own paths', () => {
   });
 
   it('moves the place to the new owner, holding none there past their limit', async () => {
-    await world({ [ME]: 'pro', 't:team_1': 'team' });
+    await world({ [ME]: 'pro', 't:team_1': 'pro' });
     await publish();
     expect(counted()).toEqual(['kb']);
-    // To a team on Pro for Teams: off the person's count, onto the team's.
+    // To a space on Pro: off the person's count, onto the team's.
     await moveSiteGauge(roomTier({ ownerId: OWNER, teamId: 'team_1' }), sql(), 'kb', ME);
     expect(counted()).toEqual([]);
     expect(counted('t:team_1')).toEqual(['kb']);

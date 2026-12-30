@@ -2,6 +2,7 @@
 // over HTTP as an app's Worker and as a page make them. Not a `.test.ts` file, so vitest doesn't collect it.
 
 import { exportJWK, generateKeyPair, SignJWT, type JWK } from 'jose';
+import { myWorkOwner } from '@liveworkspace/api-schema/my-work';
 import type { OwnerScope, SubscriptionState } from '@liveworkspace/subscription';
 import type { Env } from './env';
 import worker from './index';
@@ -62,7 +63,8 @@ type TeamPersonStub = {
 /**
  * Accounts as the Worker reaches it: the token keys (the signer's) and `teams/members`, answered from `teams`, which
  * a test changes as it goes (a role taken away, a team gone). `down: true` makes every members call fail. It
- * also answers `teams/member-counts` (each call's teams are kept in `counted`) and `profiles/read` from `names`.
+ * also answers `teams/member-counts` (each call's teams are kept in `counted`; a My Work nobody shared has its owner
+ * alone, so 1) and `profiles/read` from `names`.
  */
 export function accountsStub(keys: Signer, teams: Record<string, TeamPersonStub[]>) {
   const state = {
@@ -84,13 +86,14 @@ export function accountsStub(keys: Signer, teams: Record<string, TeamPersonStub[
           const { teamIds } = JSON.parse(String(init?.body)) as { teamIds: string[] };
           state.counted.push(teamIds);
           if (state.down) return new Response(null, { status: 503 });
-          const joined = (id: string) =>
-            state.teams[id]!.filter((person) => (person.status ?? 'joined') === 'joined').length;
-          return Response.json({
-            counts: Object.fromEntries(
-              teamIds.filter((id) => state.teams[id]).map((id) => [id, joined(id)]),
-            ),
-          });
+          const counts: Record<string, number> = {};
+          for (const id of teamIds) {
+            const people = state.teams[id];
+            if (people)
+              counts[id] = people.filter((p) => (p.status ?? 'joined') === 'joined').length;
+            else if (myWorkOwner(id)) counts[id] = 1;
+          }
+          return Response.json({ counts });
         }
         if (url.endsWith('/profiles/read')) {
           if (state.down) return new Response(null, { status: 503 });
@@ -181,11 +184,11 @@ export function rowOf(
   const team = owner.startsWith('t:');
   return {
     owner,
-    tier: team ? 'team' : 'pro',
+    tier: 'pro',
     state: 'active',
     seats: team ? 3 : 1,
     currency: 'GBP',
-    unit_amount: team ? 6 : 8,
+    unit_amount: 6,
     period_start: now,
     period_end: now + 30 * DAY,
     anchor_day: new Date(now).getUTCDate(),

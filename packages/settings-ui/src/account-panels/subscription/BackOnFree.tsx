@@ -1,7 +1,8 @@
 'use client';
 
 import { useId } from 'react';
-import { TIER_NAMES, type PaidTier, type SubscriptionSummary } from '@liveworkspace/subscription';
+import { TIER_NAMES } from '@liveworkspace/subscription';
+import type { Space } from '@liveworkspace/subscription-ui';
 import { Button, Chip } from '@liveworkspace/ui';
 import { lapsedChanges } from './copy';
 
@@ -13,42 +14,37 @@ const CHIP = {
 /**
  * "You're Back on Free" (subscription.md "You're Back on Free"): what a person sees the first time they open
  * Subscription after their paid tier ended. It says nothing was deleted, lists what works differently now with where
- * each stands, and offers the way back. It stays until dismissed, then is not said again. For a team (`team`), its
- * admins see it on the team's row under Your Teams, and one admin's Dismiss is the team's.
+ * each stands, and offers the way back. It stays until dismissed, then is not said again. Any other
+ * space's admins see it on the space's row under Your Spaces, and one admin's Dismiss is the space's.
  */
 export function BackOnFree({
-  summary,
-  had,
+  space,
   onUpgrade,
   onDismiss,
-  team,
 }: {
-  summary: SubscriptionSummary;
-  /** The paid tier that ended. */
-  had: PaidTier;
+  /** The space whose Pro ended. */
+  space: Space;
   onUpgrade: () => void;
   onDismiss: () => void;
-  /** The team's name, when the tier that ended was a team's. */
-  team?: string;
 }) {
   const titleId = useId();
   return (
     <section
       aria-labelledby={titleId}
-      data-back-on-free={had}
+      data-back-on-free={space.teamId ?? 'mine'}
       className="flex flex-col gap-3.5 rounded-xl border border-slate-200 bg-slate-50 p-4 dark:border-slate-700 dark:bg-slate-800/50"
     >
       <div className="flex flex-col gap-1">
         <h4 id={titleId} className="text-base font-bold text-slate-900 dark:text-slate-100">
-          {team ? `${team} Is Back on Free` : 'You’re Back on Free'}
+          {space.mine ? 'You’re Back on Free' : `${space.name} Is Back on Free`}
         </h4>
         <p className="text-[13px] leading-normal text-slate-600 dark:text-slate-300">
-          {team ? `The team’s ${TIER_NAMES[had]}` : TIER_NAMES[had]} has ended. Nothing was deleted.
-          Here is what works differently now.
+          {`${space.name}’s ${TIER_NAMES.pro} has ended.`} Nothing was deleted. Here is what works
+          differently now.
         </p>
       </div>
       <ul className="flex flex-col overflow-hidden rounded-lg border border-slate-200 bg-white dark:border-slate-700 dark:bg-slate-900">
-        {lapsedChanges(summary, had).map((change) => (
+        {lapsedChanges(space).map((change) => (
           <li
             key={change.key}
             data-lapsed-change={change.key}
@@ -73,20 +69,11 @@ export function BackOnFree({
         ))}
       </ul>
       <div className="flex flex-wrap items-center gap-2">
-        {/* In a list of teams each button names its team for a screen reader. */}
-        <Button
-          size="sm"
-          aria-label={team ? `Go Pro Again: ${team}` : undefined}
-          onClick={onUpgrade}
-        >
+        {/* Each button names its space for a screen reader. */}
+        <Button size="sm" aria-label={`Go Pro Again: ${space.name}`} onClick={onUpgrade}>
           Go Pro Again
         </Button>
-        <Button
-          variant="ghost"
-          size="sm"
-          aria-label={team ? `Dismiss: ${team}` : undefined}
-          onClick={onDismiss}
-        >
+        <Button variant="ghost" size="sm" aria-label={`Dismiss: ${space.name}`} onClick={onDismiss}>
           Dismiss
         </Button>
       </div>

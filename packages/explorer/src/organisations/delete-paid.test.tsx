@@ -18,7 +18,7 @@ const billing = {
   organisationId: ORG,
   name: 'Old Co',
   allTeams: true,
-  tier: 'team',
+  tier: 'pro',
   state: 'active',
   currency: 'usd',
   unitAmount: 800,

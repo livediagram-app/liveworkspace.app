@@ -6,6 +6,7 @@
 import { profilePictureOf } from '@liveworkspace/sites/picture';
 import { GUEST_ID, USER_ID } from './ids.ts';
 import { trimInvisible, withoutBidiControls } from '@liveworkspace/api-kit/typed-text';
+import { renameMyWorkStatements } from './teams/my-work.ts';
 import { parseTimeZone } from './send-window.ts';
 
 // The most ids one read may name: a presence list's worth, in one query.
@@ -311,6 +312,8 @@ export async function writeProfile(
             .bind(owner, patch.timeZone),
     );
   }
+  // Others see a shared My Work by its owner's name, so it follows a new one.
+  if (patch.name !== undefined) statements.push(...renameMyWorkStatements(db, owner, now));
   statements.push(readStatement(db, [owner]));
   const results = await db.batch<Row>(statements);
   const row = results[results.length - 1]?.results[0];
@@ -354,12 +357,14 @@ export async function clearGuestProfileName(
   userId: string,
   now = Date.now(),
 ): Promise<void> {
-  await db
-    .prepare(
-      'UPDATE profile SET name = NULL, updated_at = ?2 WHERE owner_id = ?1 AND name IS NOT NULL',
-    )
-    .bind(userId, now)
-    .run();
+  await db.batch([
+    db
+      .prepare(
+        'UPDATE profile SET name = NULL, updated_at = ?2 WHERE owner_id = ?1 AND name IS NOT NULL',
+      )
+      .bind(userId, now),
+    ...renameMyWorkStatements(db, userId, now),
+  ]);
 }
 
 // Closing an account takes its profile with it.

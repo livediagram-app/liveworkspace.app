@@ -103,7 +103,7 @@ describe('the version list with Pro', () => {
       db,
       reader,
       { owner },
-      { 'X-Subscription-Tier': 'pro', 'X-Tier': 'team' },
+      { 'X-Subscription-Tier': 'pro', 'X-Tier': 'pro' },
     );
     expect(listed.retention).toEqual({ days: 7, owner: `p:${owner}` });
     expect(asked).toEqual([`p:${owner}`]);
@@ -112,10 +112,10 @@ describe('the version list with Pro', () => {
     });
   });
 
-  it('says a Pro for Teams team’s document has no age limit, and holds it to the safety caps', async () => {
+  it('says a Pro space’s document has no age limit, and holds it to the safety caps', async () => {
     const owner = account();
     const team = `team_rail${++serial}`;
-    const { vars } = service({ [`t:${team}`]: 'team' });
+    const { vars } = service({ [`t:${team}`]: 'pro' });
     const db = await setUp(vars, owner);
     expect((await list(db, owner, { owner, team })).retention).toEqual({
       days: null,

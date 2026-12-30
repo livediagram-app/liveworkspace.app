@@ -40,7 +40,12 @@ import {
   type GalleryCaller,
 } from '@liveworkspace/api-kit/image-gallery';
 import { accountsTeamReader, createTeamAccess } from '@liveworkspace/index-app';
-import { readsTeamPicture, uploadGalleryOf, type GalleryTeamsReader } from '@liveworkspace/media';
+import {
+  readsMyWorkPicture,
+  readsTeamPicture,
+  uploadGalleryOf,
+  type GalleryTeamsReader,
+} from '@liveworkspace/media';
 import { accountCredentials } from '../auth/accounts';
 
 // A team's gallery (liveworkspace/docs/specs/006-media/media.md "Team galleries"): every member sees, uploads to and
@@ -135,7 +140,8 @@ export async function handleImages(ctx: RouteContext): Promise<Response> {
     // them, and could probe the gallery for any file it can hash. They upload the body, and the service
     // still dedupes on its real hash.
     const headerSha = (request.headers.get('X-Image-Sha256') ?? '').toLowerCase();
-    const sha256 = !ctx.token && /^[0-9a-f]{64}$/.test(headerSha) ? headerSha : null;
+    const sha256 =
+      !ctx.token && !gallery.shared && /^[0-9a-f]{64}$/.test(headerSha) ? headerSha : null;
     // Read whole (at most the limit checked above) so the service gets an exact length. Content-Length is the
     // client's word; the body is the truth.
     const bytes = await readImageUpload(request, allowance);
@@ -210,7 +216,9 @@ export async function handleImages(ctx: RouteContext): Promise<Response> {
     let allowed = callerOwner === imageOwner;
     // A team's picture, read by one of its members, as an owner reads their own (media.md "Team galleries").
     if (!allowed && callerOwner && ctx.accountUserId) {
-      allowed = await readsTeamPicture(imageOwner, teamsOf(ctx, callerOwner));
+      allowed =
+        (await readsTeamPicture(imageOwner, teamsOf(ctx, callerOwner))) ||
+        (await readsMyWorkPicture(imageOwner, ctx.teams, itemGrantOf(ctx)));
     }
     if (!allowed) {
       const d = url.searchParams.get('d');

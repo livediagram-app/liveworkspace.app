@@ -49,6 +49,8 @@ export function syncWords(
 ): { title: string; detail: string } {
   switch (phase) {
     case 'attention':
+      if (sync.paused)
+        return { title: 'Google Drive sync is paused', detail: 'My Work needs Pro to sync' };
       if (sync.needsReconnect)
         return { title: 'Google Drive needs reconnecting', detail: 'Reconnect in Cloud Sync' };
       if (sync.status === 'error')
@@ -91,6 +93,9 @@ export function panelHeading(phase: DriveSyncPhase, title: string, pending: numb
 
 /** Why Sync Now is disabled while Drive needs reconnecting. */
 export const SYNC_NOW_OFF = 'Sync Now is off until Google Drive is reconnected.';
+/** Why it is disabled on Free. */
+export const SYNC_NOW_PAUSED =
+  'Sync Now is off until My Work is on Pro. Nothing in Drive is deleted.';
 
 // The panel lists this many, then "and n more".
 const LISTED = 50;
@@ -185,19 +190,19 @@ function SyncButton({
                 {when}
               </span>
             ) : null}
-            {marks.needsReconnect ? (
+            {marks.paused || marks.needsReconnect ? (
               <p
                 id={reasonId}
                 data-drive-sync-reason=""
                 className="m-0 pt-1 text-[12px] text-slate-600 dark:text-slate-300"
               >
-                {SYNC_NOW_OFF}{' '}
+                {marks.paused ? SYNC_NOW_PAUSED : SYNC_NOW_OFF}{' '}
                 <button
                   type="button"
                   onClick={cloudSyncOpener(openCloudSync)}
                   className="font-medium text-slate-900 underline underline-offset-2 focus-visible:outline-2 focus-visible:outline-brand-500 dark:text-slate-100"
                 >
-                  Reconnect
+                  {marks.paused ? 'Open Cloud Sync' : 'Reconnect'}
                 </button>
               </p>
             ) : null}
@@ -213,7 +218,7 @@ function SyncButton({
                 </li>
               ) : null}
             </ul>
-          ) : marks.needsReconnect ? null : (
+          ) : marks.paused || marks.needsReconnect ? null : (
             <p
               className={`m-0 px-4 pb-2.5 text-[12px] ${
                 warn ? 'text-red-700 dark:text-red-300' : 'text-slate-600 dark:text-slate-300'
@@ -227,8 +232,8 @@ function SyncButton({
               variant="secondary"
               size="xs"
               busy={checking}
-              disabled={marks.needsReconnect}
-              aria-describedby={marks.needsReconnect ? reasonId : undefined}
+              disabled={marks.paused || marks.needsReconnect}
+              aria-describedby={marks.paused || marks.needsReconnect ? reasonId : undefined}
               onClick={() => void syncNow()}
             >
               Sync Now

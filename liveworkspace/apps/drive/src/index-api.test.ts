@@ -201,7 +201,7 @@ describe('a team’s mirror', () => {
     ];
     const { env, calls } = recorder(() => answers.shift()!());
     const api = createIndexApi(env);
-    // The team's tier beside it (Pro for Teams): `included`, null where the index sent none it can use.
+    // The team's tier beside it (Pro): `included`, null where the index sent none it can use.
     expect(await api.teamStanding('team_1', 'user_ada')).toEqual({ admin: true, included: false });
     expect(await api.teamAccess('team_1', 'user_bo')).toEqual({
       admin: false,
@@ -222,6 +222,30 @@ describe('a team’s mirror', () => {
     expect(calls[1]!.url.searchParams.get('name')).toBe('1');
     expect(calls[0]!.headers.get('Authorization')).toBe('Bearer index-drive-key');
     expect(charged).toBeGreaterThan(0);
+  });
+
+  it('asks whether My Work has the sync, metered in a pass, and says null when the index can’t', async () => {
+    const answers: (() => Response)[] = [
+      () => Response.json({ mirrored: true, included: false }),
+      () => Response.json({ mirrored: true, included: true }),
+      () => Response.json({ mirrored: true, included: null }),
+      () => Response.json({ mirrored: true }),
+      () => new Response(null, { status: 503 }),
+      () => {
+        throw new Error('down');
+      },
+    ];
+    const { env, calls } = recorder(() => answers.shift()!());
+    const api = createIndexApi(env);
+    let charged = 0;
+    const meter = { charge: () => charged++ } as never;
+    expect(await api.personIncluded('user_ada', meter)).toBe(false);
+    expect(charged).toBe(1);
+    expect(await api.personIncluded('user_ada')).toBe(true);
+    for (let i = 0; i < 4; i++) expect(await api.personIncluded('user_ada')).toBeNull();
+    expect(calls[0]!.url.pathname).toBe('/api/index/app/people/user_ada/drive');
+    expect(calls[0]!.method).toBe('GET');
+    expect(calls[0]!.headers.get('Authorization')).toBe('Bearer index-drive-key');
   });
 
   it('sets, notes a rename on, and clears the team’s flag with its audit row, and throws when the index refuses', async () => {

@@ -176,9 +176,9 @@ describe('Walkthroughs Stored', () => {
 });
 
 describe('who pays', () => {
-  it('lends a Free recorder the Pro for Teams item’s length, for a recording there, and no more to keep', async () => {
+  it('lends a Free recorder a Pro team’s item’s length, for a recording there, and no more to keep', async () => {
     const owner = person('free');
-    const sub = subscriptionStub({ 't:team_garden': 'team' });
+    const sub = subscriptionStub({ 't:team_garden': 'pro' });
     const env = { ...db.env, ...sub.env };
     // Thirty minutes on the team's item; on their own, Free's five.
     expect((await start(env, owner, PRO.walkthroughMaxMs, 'doc-1', 't:team_garden')).ok).toBe(true);
@@ -245,7 +245,7 @@ describe('who pays', () => {
 describe('what the recorder is told', () => {
   it('answers the caller’s limits for the item with the list: length, stored and the stored limit', async () => {
     const owner = person('free');
-    const sub = subscriptionStub({ 't:team_garden': 'team' });
+    const sub = subscriptionStub({ 't:team_garden': 'pro' });
     const env = { ...db.env, ...sub.env };
     await start(env, owner);
     await start(env, owner, 4000, 'doc-2');

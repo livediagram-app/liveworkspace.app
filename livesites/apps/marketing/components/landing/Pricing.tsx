@@ -19,7 +19,7 @@ const FREE = [
 
 function proPoints(): string[] {
   // The platform's own steps up, less "Publish to the Web" (a knowledgebase's or a roadmap's; a site publishes free).
-  const steps = proHighlights('pro').filter((h) => h.key !== 'publish');
+  const steps = proHighlights().filter((h) => h.key !== 'publish');
   return [
     'Your own domains, with automatic HTTPS',
     ...steps.map((h) => `${h.title}: ${h.detail.toLowerCase()}`),
@@ -57,8 +57,8 @@ export function Pricing() {
             Free to build and publish
           </h2>
           <p className="mt-4 text-lg leading-relaxed text-slate-600 dark:text-slate-300">
-            Every feature works on the free plan. Pro, one subscription across every liveworkspace
-            app, adds your own domains and raises the limits.
+            Almost every feature works on the free plan. Pro, one subscription across every
+            liveworkspace app, adds your own domains and raises the limits.
           </p>
         </div>
         <div className="mt-12 grid gap-6 md:grid-cols-2">
@@ -72,7 +72,7 @@ export function Pricing() {
           <div className={`${BAND_CARD} relative p-8 ring-2 ring-brand-600 dark:ring-brand-500`}>
             <h3 className="text-xl font-semibold text-slate-900 dark:text-slate-100">Pro</h3>
             <p className="mt-1 text-slate-600 dark:text-slate-300">
-              A monthly subscription, for you or your team.
+              A monthly subscription, for just you or a whole team.
             </p>
             <Points items={proPoints()} />
             <a

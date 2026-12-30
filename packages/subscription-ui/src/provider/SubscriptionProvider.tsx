@@ -6,6 +6,7 @@ import { proOn } from '../flag';
 import { SUBSCRIPTION_LOADING, SUBSCRIPTION_SIGNED_OUT } from '../state';
 import {
   noRefresh,
+  organisationHrefOn,
   pricingHrefOn,
   SubscriptionContext,
   SUBSCRIPTION_STALE_MS,
@@ -104,6 +105,7 @@ function Shell({ children, ...props }: SubscriptionProviderProps) {
       askTeam: notYet,
       dismissEnded: nothing,
       pricingHref: pricingHrefOn(origin),
+      organisationHref: (id) => organisationHrefOn(origin, id),
       signInHref: signInHref ?? null,
     }),
     [account, origin, signInHref, openUpgrade, openAskAdmin],
