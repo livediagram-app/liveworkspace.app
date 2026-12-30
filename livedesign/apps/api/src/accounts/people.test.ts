@@ -25,8 +25,14 @@ afterEach(() => {
 
 describe('sightings', () => {
   it('is a sign-up the first time only', async () => {
-    expect(await recordAccountSighting(env, 'user_ann')).toBe(true);
-    expect(await recordAccountSighting(env, 'user_ann')).toBe(false);
+    expect(await recordAccountSighting(env, 'user_ann')).toEqual({
+      first: true,
+      method: 'Unknown',
+    });
+    expect(await recordAccountSighting(env, 'user_ann')).toEqual({
+      first: false,
+      method: 'Unknown',
+    });
   });
 
   it('asks nothing for a guest or without an accounts Worker, and answers no when it is down', async () => {

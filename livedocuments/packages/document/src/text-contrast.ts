@@ -2,9 +2,9 @@
 // ground"): one copy for every product, @liveworkspace/element-model/text-contrast, bound here to this model's pages
 // and layers: text with nothing painted under it reads on its page's background.
 import { pagedTextGroundFor } from '@liveworkspace/element-model/text-ground-pages';
-import { layerBands } from './layers';
+import { layerBands } from '@liveworkspace/document-model/layers';
 import { layOutPages, pagesOf, rowPageAt } from './page';
-import { pageGroundUnder } from './page-ink-ground';
+import { pageGroundUnder } from '@liveworkspace/document-model/page-ink-ground';
 
 export {
   cellTextGround,

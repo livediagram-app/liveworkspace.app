@@ -178,10 +178,10 @@ fields from the type and compiling every workspace, plus the untyped entry point
 | Element model    | `packages/document/src/element-types.ts`                                   | `packedPoints: string` replaces both fields                                         |
 | Validation       | `packages/document/src/validate.ts`                                        | `parseStrokePoints`; `MAX_FREEHAND_POINTS` moves to the codec                       |
 | OpenAPI          | `apps/api/src/openapi/schemas.generated.ts`                                | regenerated from the type                                                           |
-| Factories        | `packages/document/src/factories.ts`                                       | `createFreehand` packs; geometry stays unpacked                                     |
+| Factories        | `../packages/document-model/src/factories.ts`                              | `createFreehand` packs; geometry stays unpacked                                     |
 | Pen outline      | `../packages/element-model/src/pen-stroke.ts`                              | `freehandPenStroke` / `penStrokeSvg` decode                                         |
-| SVG export       | `packages/document/src/svg-render-shapes.ts`                               | decode                                                                              |
-| Stored migration | `packages/document/src/stored-elements.ts`                                 | adds `migrateLegacyStrokePoints`                                                    |
+| SVG export       | `../packages/document-model/src/svg-render-shapes.ts`                      | decode                                                                              |
+| Stored migration | `../packages/document-model/src/stored-elements.ts`                        | adds `migrateLegacyStrokePoints`                                                    |
 | Canvas view      | `apps/editor/components/canvas/boxed-element-overlays.tsx`                 | decode                                                                              |
 | Style presets    | `apps/editor/lib/style-presets.ts`                                         | re-pack without pressures                                                           |
 | Realtime         | `apps/editor/app/document/[id]/useRoomConnection.ts`, `room-op-migrate.ts` | `migrateRoomOp` on receipt                                                          |
@@ -190,7 +190,7 @@ fields from the type and compiling every workspace, plus the untyped entry point
 | Api writes       | `apps/api/src/routes/documents.ts`, `document-subresource-routes.ts`       | `migrateStoredTab` before `isValidTab`                                              |
 | Api reads        | `apps/api/src/tab-row.ts`, `thumbnail.ts`                                  | unchanged (already migrate)                                                         |
 | Offline store    | `apps/editor/lib/offline/offline-store.ts`                                 | unchanged (already migrates)                                                        |
-| MCP server       | `packages/document/src/element-normalise.ts`, `tools.ts`                   | `normaliseElement` migrates; `mergeElementUpdate` lets new points replace the block |
+| MCP server       | `../packages/document-model/src/element-normalise.ts`, `tools.ts`          | `normaliseElement` migrates; `mergeElementUpdate` lets new points replace the block |
 | Polygon tool     | `useCanvasPolygonGesture.ts`                                               | unchanged: `createFreehand`                                                         |
 | Undo             | `useEditorHistory.ts`                                                      | unchanged: element snapshots by reference                                           |
 
@@ -259,27 +259,27 @@ The api's existing `invalid tab` 400 covers a block that fails validation.
 
 ## Testing
 
-| Spec rule                                                                     | Test                                                                                |
-| ----------------------------------------------------------------------------- | ----------------------------------------------------------------------------------- |
-| Byte layout, version, flags, little-endian                                    | `../packages/model-core/src/stroke-points.test.ts`                                  |
-| Round trip and precision bound (tiny, huge, degenerate, single, empty)        | `stroke-points.test.ts`                                                             |
-| Pressure present and absent, pressure precision                               | `stroke-points.test.ts`                                                             |
-| Re-encoding a decoded block is stable                                         | `stroke-points.test.ts`                                                             |
-| Every named rejection                                                         | `stroke-points.test.ts`                                                             |
-| Encoder throws on non-finite, length mismatch, too many                       | `stroke-points.test.ts`                                                             |
-| Memoised decode: same arrays, bounded, LRU, oversize                          | `../packages/model-core/src/stroke-points-cache.test.ts`                            |
-| Corrupt block draws nothing and logs once                                     | `stroke-points-cache.test.ts`                                                       |
-| Debug decoder and expansion                                                   | `../packages/model-core/src/stroke-points-debug.test.ts`                            |
-| Migration: shape, extent widening, pressures, idempotent                      | `packages/document/src/legacy-stroke-points.test.ts`                                |
-| Validation accepts packed, rejects former shape and corrupt                   | `packages/document/src/validate.test.ts`                                            |
-| Pen outline unchanged                                                         | `packages/document/src/pen-stroke.test.ts`                                          |
-| SVG export within the bound                                                   | `packages/document/src/svg-render-shapes.test.ts`, `stroke-points-fidelity.test.ts` |
-| Api migrates former shape on create and save                                  | `apps/api/src/routes/stroke-points-writes.test.ts`                                  |
-| Clipboard and tab import migrate                                              | `apps/editor/lib/clipboard-payload.test.ts`, `import-tab.test.ts`                   |
-| Room ops migrated on receipt                                                  | `apps/editor/app/document/[id]/room-op-migrate.test.ts`                             |
-| Untrusted tabs and elements: migrated or passed through                       | `packages/document/src/legacy-stroke-points.test.ts`                                |
-| MCP packs a model's former-shape stroke; an update's points replace the block | `packages/document/src/element-normalise.test.ts`                                   |
-| Every template builds a valid tab with packed strokes (MCP and editor)        | `packages/templates/src/template-tab.test.ts`                                       |
+| Spec rule                                                                     | Test                                                                                         |
+| ----------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------- |
+| Byte layout, version, flags, little-endian                                    | `../packages/model-core/src/stroke-points.test.ts`                                           |
+| Round trip and precision bound (tiny, huge, degenerate, single, empty)        | `stroke-points.test.ts`                                                                      |
+| Pressure present and absent, pressure precision                               | `stroke-points.test.ts`                                                                      |
+| Re-encoding a decoded block is stable                                         | `stroke-points.test.ts`                                                                      |
+| Every named rejection                                                         | `stroke-points.test.ts`                                                                      |
+| Encoder throws on non-finite, length mismatch, too many                       | `stroke-points.test.ts`                                                                      |
+| Memoised decode: same arrays, bounded, LRU, oversize                          | `../packages/model-core/src/stroke-points-cache.test.ts`                                     |
+| Corrupt block draws nothing and logs once                                     | `stroke-points-cache.test.ts`                                                                |
+| Debug decoder and expansion                                                   | `../packages/model-core/src/stroke-points-debug.test.ts`                                     |
+| Migration: shape, extent widening, pressures, idempotent                      | `../packages/document-model/src/legacy-stroke-points.test.ts`                                |
+| Validation accepts packed, rejects former shape and corrupt                   | `packages/document/src/validate.test.ts`                                                     |
+| Pen outline unchanged                                                         | `../packages/document-model/src/pen-stroke.test.ts`                                          |
+| SVG export within the bound                                                   | `../packages/document-model/src/svg-render-shapes.test.ts`, `stroke-points-fidelity.test.ts` |
+| Api migrates former shape on create and save                                  | `apps/api/src/routes/stroke-points-writes.test.ts`                                           |
+| Clipboard and tab import migrate                                              | `apps/editor/lib/clipboard-payload.test.ts`, `import-tab.test.ts`                            |
+| Room ops migrated on receipt                                                  | `apps/editor/app/document/[id]/room-op-migrate.test.ts`                                      |
+| Untrusted tabs and elements: migrated or passed through                       | `../packages/document-model/src/legacy-stroke-points.test.ts`                                |
+| MCP packs a model's former-shape stroke; an update's points replace the block | `../packages/document-model/src/element-normalise.test.ts`                                   |
+| Every template builds a valid tab with packed strokes (MCP and editor)        | `packages/templates/src/template-tab.test.ts`                                                |
 
 ## Constants and configuration
 

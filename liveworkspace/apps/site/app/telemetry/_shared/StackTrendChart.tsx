@@ -17,7 +17,8 @@ import { linePath, plot, VIEW_H, VIEW_W } from './TrendChart';
 
 // `app` scopes the series to an app's accent: its group carries `data-app`, so a `color` of
 // `var(--color-brand-500)` is that app's (telemetry.css), as All Apps' comparison draws each app. `className` styles
-// the group (a neutral Total in `currentColor`), and `dashed` draws the line dashed. `key` names the line where two
+// the group (a neutral Total in `currentColor`), and `dashed` draws the line dashed (`dash` in a
+// pattern of its own, as SVG's stroke-dasharray, where several lines each need one). `key` names the line where two
 // could share a label (the label otherwise); `total` makes it the tooltip's Total row.
 export type StackSeries = {
   key?: string;
@@ -27,6 +28,7 @@ export type StackSeries = {
   app?: string;
   className?: string;
   dashed?: boolean;
+  dash?: string;
   total?: boolean;
 };
 
@@ -97,7 +99,7 @@ export function StackTrendChart({
               fill="none"
               stroke={s.color}
               strokeWidth={1.25}
-              strokeDasharray={s.dashed ? '4 3' : undefined}
+              strokeDasharray={s.dash ?? (s.dashed ? '4 3' : undefined)}
               opacity={0.4}
               vectorEffect="non-scaling-stroke"
             />
@@ -106,7 +108,7 @@ export function StackTrendChart({
               fill="none"
               stroke={s.color}
               strokeWidth={2}
-              strokeDasharray={s.dashed ? '4 3' : undefined}
+              strokeDasharray={s.dash ?? (s.dashed ? '4 3' : undefined)}
               strokeLinecap="round"
               strokeLinejoin="round"
               vectorEffect="non-scaling-stroke"

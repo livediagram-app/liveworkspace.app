@@ -5313,15 +5313,15 @@ export const COMPONENT_SCHEMAS: ComponentSchemas = {
       }
     },
     "required": [
-      "id",
-      "name",
-      "description",
       "assignee",
-      "teamId",
       "assignerId",
       "assignerName",
-      "status",
       "createdAt",
+      "description",
+      "id",
+      "name",
+      "status",
+      "teamId",
       "updatedAt"
     ],
     "type": "object"
@@ -15099,9 +15099,9 @@ export const COMPONENT_SCHEMAS: ComponentSchemas = {
       }
     },
     "required": [
+      "elements",
       "id",
-      "name",
-      "elements"
+      "name"
     ],
     "type": "object"
   },

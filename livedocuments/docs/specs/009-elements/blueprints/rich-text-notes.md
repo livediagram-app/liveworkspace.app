@@ -153,7 +153,7 @@ Derived from [The block-type picker](../block-type-picker.md) "Title and Caption
   the end); `BlockTypePicker` shows the entry below a separator only when `onApplyTitleCaption` is passed (the label
   toolbar), so the note toolbar never offers it. Telemetry rides the label editor's generic `TextFormat`.
 - Read-back: `data-rt-heading="3"` reads back as heading 3, so a character typed inside a Heading 3 keeps the level.
-- Tests: `packages/document/src/title-caption.test.ts`, `../packages/workbench/src/components/label-editor/rich-text-dom.test.ts`
+- Tests: `../packages/document-model/src/title-caption.test.ts`, `../packages/workbench/src/components/label-editor/rich-text-dom.test.ts`
   ("round-trips a muted caption run and every heading level"), `apps/editor/components/rich-text/BlockTypePicker.test.tsx`.
 
 ## Interfaces and contracts

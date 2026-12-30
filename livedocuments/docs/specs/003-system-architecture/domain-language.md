@@ -15,7 +15,7 @@ interchangeable.
 
 - livedocuments has one **editor mode**, Pages: every tab is a run of pages on a surround
   ([Pages mode](../007-editor/pages-mode.md)). The mode stays a named value (`EDITOR_MODE_CATALOGUE` in
-  `packages/document/src/editor-mode.ts`, `DEFAULT_EDITOR_MODE`) so the places that name one (a new document's
+  `../packages/document-model/src/editor-mode.ts`, `DEFAULT_EDITOR_MODE`) so the places that name one (a new document's
   `CREATION_INTENT`, a placement default) read through one type, `isEditorMode`.
 - A tab stores no mode: the editor resolves it once (`useEditorMode`).
 - A mode is never a type of document or tab.

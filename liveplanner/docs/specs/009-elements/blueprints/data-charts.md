@@ -322,7 +322,7 @@ fallbacks are silent [GE12].
 | Key Below by default, side strip, hidden         | chartFrame layout cases (seven)                                             | `apps/editor/lib/chart.test.ts`                                        |
 | Per-datum colour, else cycle the palette         | prefers an explicit slice colour, else cycles the palette                   | `apps/editor/lib/chart.test.ts`                                        |
 | Empty data falls back to samples                 | falls back to the default slices when the element has none                  | `apps/editor/lib/chart.test.ts`                                        |
-| Palettes: eight colours, unique, resolvable      | chart palettes cases                                                        | `packages/project/src/chart-palettes.test.ts`                          |
+| Palettes: eight colours, unique, resolvable      | chart palettes cases                                                        | `../packages/element-model/src/chart-palettes.test.ts`                 |
 | Preset writes only the palette                   | sets the palette on a chart without touching its data                       | `apps/editor/lib/style-presets.test.ts`                                |
 | Key sizes 11 / 14 / 18, export parity            | legendFontPx cases                                                          | `packages/project/src/label-font.test.ts`                              |
 | CSV parsing                                      | parseCsvLineData cases                                                      | `apps/editor/lib/csv.test.ts`                                          |
@@ -332,7 +332,7 @@ fallbacks are silent [GE12].
 | Every kind renders without NaN                   | never emits NaN or undefined                                                | `packages/project/src/svg-render-coverage.test.ts`                     |
 | Ladder: datum > chart palette > theme > built-in | partial (`chartFrame` only); none for `themeChartPalette` [GE11]            |                                                                        |
 | Reset clears the palette                         | none [GE1]                                                                  |                                                                        |
-| Legend matches an adjacent chart                 | exported legend takes the theme ramp                                        | `packages/project/src/chart-palettes.test.ts`                          |
+| Legend matches an adjacent chart                 | exported legend takes the theme ramp                                        | `../packages/element-model/src/chart-palettes.test.ts`                 |
 | Grow / pop once, spin / pulse loop               | none [GE11]                                                                 |                                                                        |
 | Readout on hover regardless of the key           | none [GE11]                                                                 |                                                                        |
 

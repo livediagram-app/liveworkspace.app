@@ -14,7 +14,8 @@ import { onboardingFigures } from './onboarding-figures';
 import { pickFigures } from './pick-figures';
 import { PickTable } from './PickTable';
 import { CARD } from './styles';
-import { ChartBlock, SECOND, Tile } from './VisitorsAndAccounts';
+import { ChartBlock, SECOND } from './ChartBlock';
+import { Tile } from './VisitorsAndAccounts';
 
 // The first-run setup (liveworkspace/docs/specs/003-accounts/onboarding.md "Behaviour", Telemetry): how many new
 // accounts reached the welcome and finished it, then each step reached, completed, skipped and left, so the step people

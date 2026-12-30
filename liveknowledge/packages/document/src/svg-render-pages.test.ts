@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { createShape } from './shape-factory';
+import { createShape } from '@liveworkspace/document-model/shape-factory';
 import { newSlidePage } from './page';
 import { laidOutPagesOf, pagesPerRow, renderPageToSvg, renderPagesToSvg } from './svg-render-pages';
 import type { Tab } from './index';

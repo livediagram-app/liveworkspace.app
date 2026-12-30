@@ -169,6 +169,7 @@ export const EMITTED_EVENT_PAIRS: readonly string[] = [
   'Plan·Unlinked',
   'Plan·Used',
   'Participant·Created',
+  'Participant·Judged',
   'Participant·Returned',
   'Project·Shared',
   'Search·Opened',

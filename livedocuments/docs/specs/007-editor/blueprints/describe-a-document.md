@@ -69,7 +69,7 @@ DocumentPageDraft[] }`. It refuses (null) past `MAX_PAGES`, for a tab of another
   sections under the outline's title and summary as front matter into one `writing` draft. Answers `{ tab, pageIds,
 flow, notes: PageSlideDetail[] }`.
 
-## The fit (`packages/diagram-lint/src/fit-texts.ts`)
+## The fit (`../packages/diagram-lint/src/document/fit-texts.ts`)
 
 `fitDraftedTexts(tab, elementIds)`: for each text of the new pages that `textFits` finds over its box (the
 `text-overflow` check's own measure, `labelLinesOf`), steps its drawn size down in exact pixels (`textScale`, 90% a
@@ -128,5 +128,5 @@ engine, after, brand)` runs `withDraftBranded` on the build and on its rebuild: 
 - `apps/api/src/document-drafts/*.test.ts`, `routes/document-drafts.test.ts`: each step's asks and readers, the
   route's roles, refusals, recorded mode and charge.
 - `apps/api/src/document-drafts/eval/document-eval.test.ts`: every case scored (`score.ts`).
-- `packages/edit-operations/src/pages/drafted-document.test.ts`, `packages/diagram-lint/src/fit-texts.test.ts`.
+- `packages/edit-operations/src/pages/drafted-document.test.ts`, `../packages/diagram-lint/src/document/fit-texts.test.ts`.
 - The editor's dialog steps, the build runner, the switch, the guest badge and gate, the request and the start tiles.

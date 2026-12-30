@@ -46,6 +46,8 @@ export type FakeAccounts = {
   // Accounts that exist: their account name and verified address.
   accounts: Map<string, { name: string | null; email: string | null }>;
   sightings: Set<string>;
+  // How each session signed in, by its id: what a sighting that names one answers.
+  signInMethods: Map<string, string>;
   milestones: Set<string>;
   activity: { userId: string; at?: number }[];
   // Teams made through POST internal/teams, the admin read off the stand-in's `token-for-<id>` tokens.
@@ -79,6 +81,7 @@ export function fakeAccounts(fallback?: typeof fetch): FakeAccounts {
     profiles: new Map(),
     accounts: new Map(),
     sightings: new Set(),
+    signInMethods: new Map(),
     milestones: new Set(),
     activity: [],
     teams: [],
@@ -213,7 +216,12 @@ export function fakeAccounts(fallback?: typeof fetch): FakeAccounts {
         const userId = String(body.userId);
         const first = state.accounts.has(userId) && !state.sightings.has(userId);
         state.sightings.add(userId);
-        return json({ first });
+        return json({
+          first,
+          ...(typeof body.sessionId === 'string' && {
+            method: state.signInMethods.get(body.sessionId) ?? 'Unknown',
+          }),
+        });
       }
       case 'milestones/claim': {
         const key = `${String(body.userId)} ${String(body.milestone)}`;

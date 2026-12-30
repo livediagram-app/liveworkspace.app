@@ -6,9 +6,11 @@
 
 export * from './apps';
 export * from './audience';
+export * from './audience-splits';
 export * from './event-check';
 export * from './explorer-events';
 export * from './platform-events';
 export * from './server';
 export * from './summary';
+export * from './visitor-kinds';
 export * from './wire';

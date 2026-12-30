@@ -527,7 +527,7 @@ per command letter.
 | ------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------ |
 | resolve order, unknown values, Professional fallbacks, font                          | `packages/project/src/finish.test.ts`                                                                        |
 | determinism, seeds differ, outlines, hatching bounds/caps                            | `../packages/element-model/src/sketch.test.ts`                                                               |
-| budgets                                                                              | `packages/project/src/sketch.perf.test.ts`                                                                   |
+| budgets                                                                              | `../packages/document-model/src/sketch.perf.test.ts`                                                         |
 | export draws sketch strokes / hatching / Professional radius                         | `packages/project/src/svg-render-finish.test.ts`                                                             |
 | variant drops shadow / peel / border per finish                                      | `apps/editor/components/canvas/element-variant.test.ts`                                                      |
 | menu rows commit, preview, Follow Tab clears                                         | `../packages/workbench/src/components/palette/FinishSection.test.tsx`                                        |

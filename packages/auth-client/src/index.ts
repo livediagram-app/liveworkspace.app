@@ -97,6 +97,7 @@ export {
   type SettingsApp,
   type SettingsPatch,
   type SettingsPrefs,
+  type Sighting,
   type TeamClaim,
   type TeamPerson,
   type TeamRole,

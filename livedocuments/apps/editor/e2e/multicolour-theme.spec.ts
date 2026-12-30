@@ -8,7 +8,7 @@ import { expect, test, expectNoPageErrors, seedTab, startBlankDocument } from '.
 const CANVAS = '[data-canvas-a11y-root]';
 const SWITCH_LOG = /^\[theme-graph\] switch theme=rainbow elements=\d+ branches=\d+$/;
 
-// Rainbow's palette fills (packages/document/src/themes-data.ts), as computed CSS.
+// Rainbow's palette fills (../packages/document-model/src/themes-data.ts), as computed CSS.
 const RAINBOW_FILLS = ['#fee2e2', '#ffedd5', '#fef9c3', '#dcfce7', '#dbeafe', '#f3e8ff'].map(
   (hex) => {
     const n = parseInt(hex.slice(1), 16);

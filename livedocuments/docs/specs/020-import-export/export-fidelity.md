@@ -127,7 +127,7 @@ trimmed. A page labelled "Poster (9:16)" downloads as `Poster 9-16.png`, never `
 
 ## Checking it
 
-`packages/document/src/export-consistency.test.ts` holds the wiring rather than
+`../packages/document-model/src/export-consistency.test.ts` holds the wiring rather than
 pixels: that the exporter reads the canvas font table, that every kind with a
 body draws more than a box, that a face's title is not also printed as a centred
 label, and that every kind whose body the SVG draws is one the PNG rasterises.

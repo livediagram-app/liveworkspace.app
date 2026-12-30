@@ -92,6 +92,16 @@ no name the login. `image` is `undefined`: the account hook stores Google's pict
 GitHub's numeric id (`accountSubject`, `account_provider_account_idx`). The callback is always
 `${BASE_URL}/api/auth/callback/github` (`getAuth`), never an app-address instance.
 
+### The method, for counting (`sign-in-method.ts`)
+
+- `session.create.after` calls `noteSession` before anything else: `methodOfRoute(ctx)` and `signUpClientId()`, then
+  `onSession` (`auth.ts`: `noteSignIn`, an in-memory queue of at most 1,000).
+- `index.ts` calls `keepSignInNotes(env.AUTH_DB, ctx)` after `auth.handler`: `INSERT OR IGNORE INTO verification`, value
+  `<method> <client id>`, `expiresAt` an hour on (`SIGN_IN_NOTE_TTL_MS`).
+- `takeSignInMethod(db, { sessionId, userId, clientId })`: the session must be that account's (`Unknown` otherwise); a
+  live note for that client is spent with a conditional `UPDATE`, and one changed row answers the method; any other note is
+  `AlreadySignedIn`; no note is `Unknown` under an hour and `AlreadySignedIn` after.
+
 ### `GET /api/auth/sign-in-options`
 
 `{ turnstileSiteKey, google, github, nameMaxLength: 80, accountsUrl: BASE_URL, googleOnApps }`, `cache-control: public,

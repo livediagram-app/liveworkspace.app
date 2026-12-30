@@ -4,10 +4,10 @@
 // the api's preview (knowledge-style-view.ts), read from the theme's light half so both appearances start from the
 // same colour.
 import { DEFAULT_SCHEME_ID } from '@liveworkspace/element-model/themes';
-import { hexToRgb } from './colors';
+import { hexToRgb } from '@liveworkspace/document-model/colors';
 import { isArticleHex } from '@liveworkspace/article/article-flow';
 import { themeAccent } from './page-default-background';
-import { getBuiltInTheme, type ThemeDefinition } from './themes';
+import { getBuiltInTheme, type ThemeDefinition } from '@liveworkspace/document-model/themes';
 
 // brand-600 of the lime ramp (packages/tailwind-config/theme.css): what the product's own theme paints the writing's
 // accent in.

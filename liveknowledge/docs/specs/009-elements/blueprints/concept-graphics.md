@@ -5,12 +5,12 @@ Derived from [Concept graphics](../concept-graphics.md). Defaults in [DEFAULTS.m
 | File                                                                                                   | Role                                                                         |
 | ------------------------------------------------------------------------------------------------------ | ---------------------------------------------------------------------------- |
 | `../packages/element-model/src/concept.ts`                                                             | Kinds, rows, bounds, ramp, the three layouts, variant + anim writes          |
-| `packages/document/src/web-components.ts`                                                              | `conceptRows` in `WebRows`; `withWebRows`, `appendWebRow`, `canAppendWebRow` |
+| `../packages/document-model/src/web-components.ts`                                                     | `conceptRows` in `WebRows`; `withWebRows`, `appendWebRow`, `canAppendWebRow` |
 | `../packages/element-model/src/svg-render-concept.ts`                                                  | `svgConcept`: the headless body (rest frame)                                 |
 | `../packages/element-model/src/concept-timeline.ts`, `svg-render-timeline.ts`                          | The Timeline's `timelineLayout` and its export (`svgTimeline`)               |
 | `../packages/workbench/src/components/canvas/ConceptTimelineBody.tsx`, `concept-row-layer.tsx`         | The Timeline's face body; `ConceptRowLayer`, one animated row layer          |
-| `packages/document/src/element-normalise.ts`                                                           | `railToTimeline`: a saved timeline rail's points into milestones             |
-| `packages/document/src/shape-variants.ts`                                                              | `pyramid` + `funnel` / `inverted` variants                                   |
+| `../packages/document-model/src/element-normalise.ts`                                                  | `railToTimeline`: a saved timeline rail's points into milestones             |
+| `../packages/document-model/src/shape-variants.ts`                                                     | `pyramid` + `funnel` / `inverted` variants                                   |
 | `apps/editor/components/canvas/ConceptFace.tsx`                                                        | Canvas face: rows, in-place lines, the Cycle's centre label                  |
 | `apps/editor/app/canvas-motion.css`                                                                    | `lvd-concept-*` keyframes                                                    |
 | `apps/editor/components/palette/ConceptMenuSection.tsx`                                                | Variant tiles, a hub's Spokes; none for a kind with neither                  |
@@ -222,7 +222,7 @@ In-place edits commit on blur (INP); animations are compositor-only except Flow'
 
 | Rule                                             | Test file                                                                                    |
 | ------------------------------------------------ | -------------------------------------------------------------------------------------------- |
-| Bounds (I1), ramp, layouts per kind (I2)         | `packages/document/src/concept.test.ts`                                                      |
+| Bounds (I1), ramp, layouts per kind (I2)         | `../packages/document-model/src/concept.test.ts`                                             |
 | Writes, anims offered (I3), validation           | same                                                                                         |
 | Export draws rows, notes, arcs                   | same                                                                                         |
 | Face, in-place commit                            | `apps/editor/components/canvas/ConceptFace.test.tsx`                                         |

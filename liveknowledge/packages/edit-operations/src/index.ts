@@ -2,19 +2,29 @@
 // (docs/specs/024-agents/edit-operations.md, blueprint "Interfaces and contracts"): both forms of
 // the edit operations, applied to a tab, and `replace`.
 
-export { validateEditOperation, validateEditOperations } from './parse-json';
-export { parseEditOperations } from './parse';
+import type { EditRejection, ResultLine } from '@liveknowledge/api-schema';
+import type { Tab } from '@liveknowledge/document';
+import type * as engine from '@liveworkspace/edit-operations/document';
+
 export {
   addableKinds,
+  EDIT_MAX_ERRORS,
+  EDIT_OPERATION_NAMES,
+  formatRejections,
+  formatResultLines,
+  SCHEMA_KIND_MAX_TOKENS,
+  type EditOperationName,
+} from '@liveworkspace/edit-operations/document';
+export {
+  applyEditOperations,
+  applyReplace,
   elementFormatText,
   elementKindsText,
-  SCHEMA_KIND_MAX_TOKENS,
-} from './element-format';
-export { applyEditOperations } from './apply';
-export { applyReplace } from './replace';
-export { formatResultFooter, formatResultLines } from './format-results';
-export { formatRejections } from './rejections';
-export { EDIT_MAX_ERRORS, EDIT_OPERATION_NAMES, type EditOperationName } from './vocabulary';
+  formatResultFooter,
+  parseEditOperations,
+  validateEditOperation,
+  validateEditOperations,
+} from './engine';
 export type {
   AddElementOperation,
   AddKindOperation,
@@ -30,20 +40,19 @@ export type {
   TestOperation,
   UnwrapOperation,
   ApplyOptions,
-  ApplyOutcome,
-  ApplyRejection,
-  ApplySuccess,
   EditLog,
   EditOperation,
   FieldValue,
-  ParseOutcome,
   ReplaceBody,
   ReplaceOptions,
   ResultFooter,
   RmOperation,
   Selector,
   SetOperation,
-} from './types';
+} from '@liveworkspace/edit-operations/document';
+export type ApplyOutcome = engine.ApplyOutcome<Tab, EditRejection, ResultLine>;
+export type ApplyRejection = engine.ApplyRejection<EditRejection>;
+export type ApplySuccess = engine.ApplySuccess<Tab, ResultLine>;
 export {
   EDIT_REJECTION_CODES,
   type EditRejection,
