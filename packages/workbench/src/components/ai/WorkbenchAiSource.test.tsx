@@ -165,6 +165,16 @@ describe('aiKeyApplies', () => {
     expect(await aiKeyApplies()).toBe(false);
   });
 
+  it('is false when the keys come back in a shape the line cannot read', async () => {
+    held = { available: true, key: KEY };
+    render(
+      <Editor teamId="team_1" signedIn>
+        <p />
+      </Editor>,
+    );
+    expect(await aiKeyApplies()).toBe(false);
+  });
+
   it('counts the open item’s team’s key, and built-in AI picked for that team’s work', async () => {
     const team = { id: 'team_1', name: 'Payments', canManage: false, use: 'own', key: KEY };
     held = { ...held, teams: [team] };
