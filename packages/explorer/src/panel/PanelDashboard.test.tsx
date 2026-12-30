@@ -125,8 +125,11 @@ describe('one dashboard, Home’s and the panel’s', () => {
     cleanup();
     await panel(index);
     await waitFor(() => expect(columns()).toEqual(layout));
-    expect(document.querySelector('[data-home-section="continue"]')).toBeTruthy();
-    expect(document.querySelector('[data-home-section="pinned"]')).toBeTruthy();
+    // Continue and Pinned are chunks of their own, which can land after the widgets do.
+    await waitFor(() => {
+      expect(document.querySelector('[data-home-section="continue"]')).toBeTruthy();
+      expect(document.querySelector('[data-home-section="pinned"]')).toBeTruthy();
+    }, FIRST_OPEN);
   });
 
   it('shows an edit made on Home the next time the panel opens, and on coming back to one left open', async () => {

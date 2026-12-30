@@ -35,6 +35,7 @@ const SCRIPT_GUARDS = [
   ['no new copies across products', '.github/scripts/duplicate-guard.mjs'],
   ['no new files over 800 lines', '.github/scripts/file-size-guard.mjs'],
   ['one path for markup', '.github/scripts/raw-html-guard.mjs'],
+  ['fetches Workers can send', '.github/scripts/worker-redirect-guard.mjs'],
 ];
 
 /**

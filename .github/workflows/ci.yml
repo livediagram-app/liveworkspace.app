@@ -160,6 +160,11 @@ jobs:
       - name: One path for markup
         run: node .github/scripts/raw-html-guard.mjs
 
+      # No fetch asks for `redirect: 'error'`, which Workers refuse to send (docs/ci.md "Fetches Workers can
+      # send"). Repo-wide and quick, so every group runs it.
+      - name: Fetches Workers can send
+        run: node .github/scripts/worker-redirect-guard.mjs
+
       # No page, help article or README names an app's old MCP host (liveworkspace/docs/specs/021-mcp/mcp.md "What
       # people are told"). Repo-wide and quick, so every group runs it.
       - name: One MCP address

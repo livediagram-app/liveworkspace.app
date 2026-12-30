@@ -59,6 +59,8 @@ export function FreeArrowSelection({
   return (
     <div
       data-testid="arrow-move-frame"
+      // Rides a move's offset with its arrow (docs/specs/008-canvas/drag-preview.md "The handles never leave the element").
+      data-ride-id={arrowId}
       className="pointer-events-none absolute rounded ring-2 ring-brand-200"
       style={{ left, top, width, height }}
     >

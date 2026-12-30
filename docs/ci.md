@@ -339,6 +339,11 @@ the work takes tens of milliseconds or more (one stray collection is small besid
 cost five times the suite's time), and where a second run would not be the same work: a cache the first run
 fills, state it consumes, or a cold first call that is the thing being held to the budget.
 
+Coverage slows waiting too. A coverage run gives a test 30 s in place of 5, but Testing Library's `find` and `waitFor`
+still give up after one second, which a page's first draw can pass on a busy runner. A suite that meets it raises
+`asyncUtilTimeout` under coverage in its setup file, as the browser extension's does
+(`liveworkspace/apps/extension/src/test/setup.ts`), rather than one `find` at a time.
+
 Coverage never judges a budget. Instrumentation runs the same work several times slower, and budgets read
 under it were the commonest red on CI (15 of 25 failed runs in November 2026, each a miss of 1% to 50%). In a
 coverage run `cpuBudgetMs` is unbounded: the test still runs and its lines still count. **`vitest-budgets`**
@@ -515,6 +520,16 @@ pre-push hook) reads every tracked non-test source file in the repository and fa
 `createContextualFragment`, `setHTMLUnsafe`, `parseHTMLUnsafe` or `document.write`. It names each file and line.
 There is no baseline: none is left. Tests, e2e specs and CI's own scripts are left out, since they never ship.
 It reads about 14,400 files in about 1.5 seconds of CPU time (measured 2026-11-09), and its tests run with
+`node --test .github/scripts/*.test.mjs`.
+
+## Fetches Workers can send
+
+No shipped code asks a fetch or a `Request` for `redirect: 'error'`: Cloudflare Workers throw on the value before
+anything is sent, while Node, where the unit tests run, takes it, so the code passes its tests and always fails once
+deployed. The Checks job's **Fetches Workers can send** step (`.github/scripts/worker-redirect-guard.mjs`, also in the
+pre-push hook) reads every tracked non-test source file and names each file and line. It covers every folder, not the
+Workers' alone, since the packages they share run there too, and the platform's Workers have no shared lint config to
+hold a rule. Write `redirect: 'manual'` and treat an answer that is not `ok` as a failure. Its tests run with
 `node --test .github/scripts/*.test.mjs`.
 
 ## Drift report
