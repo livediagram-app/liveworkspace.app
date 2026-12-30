@@ -18,6 +18,9 @@ export type NoteCrop = {
 
 export type ReadNotesRequest = {
   crops: NoteCrop[];
+  // The team the diagram is in, so its key reads the notes for a member (docs/specs/021-event-storming/note-reader.md
+  // "On your own key"). Absent for a personal one.
+  teamId?: string;
   // With Pro on (docs/specs/021-event-storming/note-reader.md "AI credits (Pro)"): the diagram the notes are read
   // into, whose owner pays the read's AI credits; this read's id; how many notes the photo has (1 to
   // PHOTO_MAX_NOTES), which is what the read costs, one credit for every 24; and the pass an earlier request of the
