@@ -17,6 +17,7 @@ import { conceptCss } from './concept-graphic';
 import { contrastRatio, isDark } from './colour';
 import { designCss, designFillsIn, type SiteDesignFill } from './site-designs';
 import { animationCss, treeAnimates } from './animation';
+import { LINKED_ITEM_MARK } from './item-link';
 import { treeHasLogos } from './render-logo';
 import { atMost, baseCss, BASE_LAYER, ROOT_CLASS, sectionCss, textStylesCss } from './render-css';
 import { escapeHtml, renderSectionHtml, type RenderOptions } from './render-html';
@@ -118,7 +119,13 @@ export function conceptSectionCss(theme: SiteTheme, options: { editor?: boolean 
 /** The rules every page of `site` shares (base, text styles and the dark palette). */
 export function siteSharedCss(
   site: Pick<Site, 'theme'>,
-  options: { motion: boolean; editor?: boolean; animation?: boolean; logos?: boolean },
+  options: {
+    motion: boolean;
+    editor?: boolean;
+    animation?: boolean;
+    logos?: boolean;
+    itemLinks?: boolean;
+  },
 ): string {
   const dark = [
     darkModeCss(site.theme, { editor: options.editor }),
@@ -252,6 +259,7 @@ export function renderSitePage(
     editor: options.editor,
     animation: sections.some((s) => treeAnimates(sectionRoot(site, s))),
     logos: sections.some((s) => treeHasLogos(sectionRoot(site, s))),
+    itemLinks: body.includes(LINKED_ITEM_MARK),
   });
   const own: string[] = [];
   const kinds = new Set<ConnectedSectionKind>(post ? ['articles'] : []);

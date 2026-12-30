@@ -1,5 +1,5 @@
 // Work sections (docs/specs/030-site/section-library.md "Variants"): projects, case studies and things made.
-import type { ArtKind, SiteNode } from '@livesites/design/site';
+import type { ArtKind, NodeProps, SiteNode } from '@livesites/design/site';
 import {
   SLOTS,
   button,
@@ -34,6 +34,11 @@ const meta = (item: ItemContent) =>
 const blurb = (item: ItemContent, style: 'body' | 'small' = 'body') =>
   text(SLOTS.itemText, item.text, style, { color: { token: 'muted' }, measure: 52 });
 
+// A project: every layout's item is made here, so each carries the project's link the same way (section-library.md "A
+// project's link"), which the renderer draws.
+const project = (item: ItemContent, props: NodeProps, parts: (SiteNode | null)[]) =>
+  stack({ ...props, ...(item.link ? { link: item.link } : {}) }, parts, SLOTS.item);
+
 // The heading on the left, the section's own button (if any) on the right.
 const header = (c: SectionContent) =>
   row({ gap: 'xl', align: 'end', justify: 'between' }, [
@@ -45,26 +50,22 @@ const header = (c: SectionContent) =>
 // Desktop. Index Rows draws only a project's own picture (`item.image`): with none the row is words alone (a CV's
 // jobs, a programme, a list of essays), never built-in art standing in.
 const indexRow = (item: ItemContent, picture = item.image): SiteNode =>
-  stack(
-    { gap: 'lg' },
-    [
-      divider(),
-      row(
-        { gap: 'xl', align: 'start' },
-        [
-          stack({ grow: 1, gap: 'none' }, [meta(item)]),
-          stack({ grow: 3, gap: 'none' }, [title(item, 'h2')]),
-          stack({ grow: 2, gap: 'none' }, [blurb(item)]),
-          image(picture, { grow: 1, aspect: '4/3' }, SLOTS.itemImage, {
-            tablet: { hidden: true },
-          }),
-        ],
-        undefined,
-        { tablet: { gap: 'lg' } },
-      ),
-    ],
-    SLOTS.item,
-  );
+  project(item, { gap: 'lg' }, [
+    divider(),
+    row(
+      { gap: 'xl', align: 'start' },
+      [
+        stack({ grow: 1, gap: 'none' }, [meta(item)]),
+        stack({ grow: 3, gap: 'none' }, [title(item, 'h2')]),
+        stack({ grow: 2, gap: 'none' }, [blurb(item)]),
+        image(picture, { grow: 1, aspect: '4/3' }, SLOTS.itemImage, {
+          tablet: { hidden: true },
+        }),
+      ],
+      undefined,
+      { tablet: { gap: 'lg' } },
+    ),
+  ]);
 
 export const WORK_VARIANTS: readonly SectionVariant[] = [
   {
@@ -79,14 +80,10 @@ export const WORK_VARIANTS: readonly SectionVariant[] = [
           2,
           { gap: '2xl' },
           (c.items ?? []).map((item, i) =>
-            stack(
-              { gap: 'md' },
-              [
-                image(pictureOf(item, i), { aspect: '4/3' }, SLOTS.itemImage),
-                stack({ gap: 'xs' }, [meta(item), title(item), blurb(item)]),
-              ],
-              SLOTS.item,
-            ),
+            project(item, { gap: 'md' }, [
+              image(pictureOf(item, i), { aspect: '4/3' }, SLOTS.itemImage),
+              stack({ gap: 'xs' }, [meta(item), title(item), blurb(item)]),
+            ]),
           ),
           SLOTS.items,
           { tablet: { gap: 'xl' } },
@@ -119,15 +116,11 @@ export const WORK_VARIANTS: readonly SectionVariant[] = [
       const side = others.slice(0, 2);
       const rest = others.slice(2);
       const small = (item: ItemContent, i: number) =>
-        stack(
-          { gap: 'sm' },
-          [
-            image(pictureOf(item, i), { aspect: '16/9' }, SLOTS.itemImage),
-            stack({ gap: '2xs' }, [title(item), meta(item)]),
-            blurb(item, 'small'),
-          ],
-          SLOTS.item,
-        );
+        project(item, { gap: 'sm' }, [
+          image(pictureOf(item, i), { aspect: '16/9' }, SLOTS.itemImage),
+          stack({ gap: '2xs' }, [title(item), meta(item)]),
+          blurb(item, 'small'),
+        ]);
       return section({ gap: '3xl', width: 'wide' }, [
         header(c),
         stack(
@@ -137,17 +130,13 @@ export const WORK_VARIANTS: readonly SectionVariant[] = [
               ? row(
                   { gap: 'xl', align: 'start' },
                   [
-                    stack(
-                      { gap: 'md', grow: 3 },
-                      [
-                        image(pictureOf(lead, 0), { aspect: '5/4' }, SLOTS.itemImage, {
-                          phone: { aspect: '4/3' },
-                        }),
-                        stack({ gap: 'xs' }, [title(lead, 'h2'), meta(lead)]),
-                        blurb(lead),
-                      ],
-                      SLOTS.item,
-                    ),
+                    project(lead, { gap: 'md', grow: 3 }, [
+                      image(pictureOf(lead, 0), { aspect: '5/4' }, SLOTS.itemImage, {
+                        phone: { aspect: '4/3' },
+                      }),
+                      stack({ gap: 'xs' }, [title(lead, 'h2'), meta(lead)]),
+                      blurb(lead),
+                    ]),
                     // At Tablet a side column is too narrow for a heading's words in a big type scale: the side
                     // projects go under the lead, two up, and stack again on a phone.
                     side.length
@@ -191,18 +180,14 @@ export const WORK_VARIANTS: readonly SectionVariant[] = [
           Math.max(1, Math.min(4, c.items?.length ?? 0)),
           { gap: 'lg', align: 'start', phoneLayout: 'swipe' },
           (c.items ?? []).map((item, i) =>
-            stack(
-              { gap: 'md' },
-              [
-                image(pictureOf(item, i), { aspect: '3/4' }, SLOTS.itemImage, {
-                  tablet: { aspect: '4/3' },
-                  phone: { aspect: '4/5' },
-                }),
-                stack({ gap: '2xs' }, [title(item), meta(item)]),
-                blurb(item, 'small'),
-              ],
-              SLOTS.item,
-            ),
+            project(item, { gap: 'md' }, [
+              image(pictureOf(item, i), { aspect: '3/4' }, SLOTS.itemImage, {
+                tablet: { aspect: '4/3' },
+                phone: { aspect: '4/5' },
+              }),
+              stack({ gap: '2xs' }, [title(item), meta(item)]),
+              blurb(item, 'small'),
+            ]),
           ),
           SLOTS.items,
           { tablet: { columns: 2, gap: 'xl' } },
@@ -222,8 +207,10 @@ export const WORK_VARIANTS: readonly SectionVariant[] = [
         stack(
           { gap: 'lg' },
           (c.items ?? []).map((item, i) =>
-            row(
+            project(
+              item,
               {
+                direction: 'row',
                 gap: 'none',
                 align: 'stretch',
                 background: { token: 'surface' },
@@ -250,7 +237,6 @@ export const WORK_VARIANTS: readonly SectionVariant[] = [
                   { tablet: { padding: '2xl' }, phone: { padding: 'xl', gap: 'md' } },
                 ),
               ],
-              SLOTS.item,
             ),
           ),
           SLOTS.items,
@@ -269,30 +255,26 @@ export const WORK_VARIANTS: readonly SectionVariant[] = [
         stack(
           { gap: '4xl' },
           (c.items ?? []).map((item, i) =>
-            stack(
-              { gap: 'lg' },
-              [
-                image(pictureOf(item, i), { aspect: '21/9' }, SLOTS.itemImage, {
-                  tablet: { aspect: '16/9' },
-                  phone: { aspect: '4/3' },
-                }),
-                row(
-                  { gap: 'xl', align: 'start', justify: 'between' },
-                  [
-                    stack({ gap: 'xs', grow: 1 }, [title(item, 'h2'), meta(item)]),
-                    stack({ gap: 'none', grow: 1 }, [
-                      text(SLOTS.itemText, item.text, 'lead', {
-                        color: { token: 'muted' },
-                        measure: 44,
-                      }),
-                    ]),
-                  ],
-                  undefined,
-                  { tablet: { gap: 'lg' } },
-                ),
-              ],
-              SLOTS.item,
-            ),
+            project(item, { gap: 'lg' }, [
+              image(pictureOf(item, i), { aspect: '21/9' }, SLOTS.itemImage, {
+                tablet: { aspect: '16/9' },
+                phone: { aspect: '4/3' },
+              }),
+              row(
+                { gap: 'xl', align: 'start', justify: 'between' },
+                [
+                  stack({ gap: 'xs', grow: 1 }, [title(item, 'h2'), meta(item)]),
+                  stack({ gap: 'none', grow: 1 }, [
+                    text(SLOTS.itemText, item.text, 'lead', {
+                      color: { token: 'muted' },
+                      measure: 44,
+                    }),
+                  ]),
+                ],
+                undefined,
+                { tablet: { gap: 'lg' } },
+              ),
+            ]),
           ),
           SLOTS.items,
           { phone: { gap: '2xl' } },

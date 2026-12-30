@@ -42,4 +42,5 @@ export * from './built-in-images';
 export * from './logo-marks';
 export * from './render-logo';
 export * from './auto-link';
+export { drawsItemLinks, isLinkableItem } from './item-link';
 export { ITEM_LINES } from './footer-lines';
