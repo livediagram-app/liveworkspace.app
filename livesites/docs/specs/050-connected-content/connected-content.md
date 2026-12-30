@@ -48,7 +48,7 @@ Every read is the reading person's own: the same rule as live embeds and sheet s
   formulas only liveplanner can work out, and so that only the mapped columns ever leave the plan. No key of another
   app is held.
 - A person who cannot open the item gets nothing: the index refuses the grant, and the section says "You can't open
-  this article any more" with **Open in livedocuments**.
+  this article" with **Open in livedocuments**. It never says "any more": nothing here knows whether they once could.
 - Only a signed-in person reads sources: a guest, a link visitor and an API token are refused (`401`, "Sign in to
   connect content"). Connecting is an Editor's; drawing a connected section on the canvas reads as whoever is
   looking, and someone who cannot read the source sees its last name and "Connected to Changelog" in place of its
@@ -384,17 +384,23 @@ name.
 
 Each Show draws **slots**, and each slot shows one card field or sheet column:
 
-| Slot     | Takes these fields                                                | Suggested                                                                             |
-| -------- | ----------------------------------------------------------------- | ------------------------------------------------------------------------------------- |
-| Title    | Title, Text                                                       | Title, else the first Text field                                                      |
-| Subtitle | Text, Number, Currency, Percent, Rating, Choice, Labels, Status   | The first Number, else Text, field no other slot uses ("Stock: 12")                   |
-| Price    | Currency, Number, Text                                            | The first Currency field, else a Number or Text named like a price                    |
-| Picture  | Image, Attachments                                                | The first Image field, else the card's cover attachment                               |
-| Badge    | Choice, Multiple Choice, Labels, Priority, Status, Checkbox, Text | The first Choice field, else Labels                                                   |
-| Date     | Due, Start, Date, Date and Time, Created At, Last Edited At       | Due, else the first Date field                                                        |
-| Body     | Description, Long Text, Text                                      | Description, else a Long Text, else a Text named like one (Description, Details, Bio) |
-| Link     | Link                                                              | The first Link field                                                                  |
+| Slot     | Takes these fields                                                | Suggested                                                                        |
+| -------- | ----------------------------------------------------------------- | -------------------------------------------------------------------------------- |
+| Title    | Title, Text                                                       | Title, else the first Text field                                                 |
+| Subtitle | Text, Number, Currency, Percent, Rating, Choice, Labels, Status   | A Text named like one (Subtitle, Tagline, Role, Position, Job Title)             |
+| Price    | Currency, Number, Text                                            | A Currency, Number or Text named like a price (Price, Fee, £)                    |
+| Picture  | Image, Attachments                                                | The first Image field, else the card's cover attachment                          |
+| Badge    | Choice, Multiple Choice, Labels, Priority, Status, Checkbox, Text | The first Choice field, else Labels                                              |
+| Date     | Due, Start, Date, Date and Time, Created At, Last Edited At       | Due, else the first Date field                                                   |
+| Body     | Description, Long Text, Text                                      | Description, else a Long Text or Text named like one (Description, Details, Bio) |
+| Link     | Link                                                              | The first Link field                                                             |
 
+- **What is suggested is published, so only a clear fit is suggested**: the right type, and for a Price, Subtitle or
+  Body a name that says so. A field whose name says it is the business's own (Cost, Cost Price, Wholesale, Supplier,
+  Margin, Salary, Internal, Private and the like) is never suggested for any part but the Title. Everything else starts
+  as **None**.
+- **Another Show never publishes a field that wasn't shown.** Changing the Show (in the panel, or by Swap Layout or
+  Shuffle) keeps the parts it shares and starts the parts only the new Show draws as None, until someone chooses.
 - **The choice is the person's, and it is kept.** Picking a source fills each slot with the suggestion, and Connect
   writes the **ids** of the fields and columns chosen, never their names. Renaming a field or moving a column changes
   nothing. A field added to the plan later is never shown until someone chooses it.
@@ -404,7 +410,8 @@ Each Show draws **slots**, and each slot shows one card field or sheet column:
   another." under it, and the Publish sheet warns, naming the part and the page; the warning never stops the publish. A
   sort, filter or Group By column that is gone does the same: a sort or group is left off; a filter whose column is
   gone shows **no rows**, since showing every row could publish what it kept back.
-- A link with a slot never chosen (one an agent wrote) uses the suggestion, and the select shows which.
+- A link never mapped (one an agent wrote with no Title chosen) uses the suggestions, and the selects show which. Once
+  a link holds a Title, a field or None, it is mapped: a slot it doesn't name draws nothing.
 - Which slots each Show draws: Grid all eight; List all but Badge; Menu Title, Price, Badge, Body and Link; Table Title,
   Subtitle, Price, Badge, Date and Link; Board Title, Badge, Date and Picture; Reminders Title, Badge and Date; Agenda
   Title, Subtitle, Badge, Date, Body and Link.
@@ -492,8 +499,14 @@ A published site is public, and a site's other editors may not be able to open t
 - **The publisher's own access is checked each time**, with a new grant, when connecting and again at every publish. Any
   access that opens the item is enough, a Viewer's included. Someone who has lost it, or a plan that was deleted, is in
   the Trash or is archived, stops the publish as below, whoever connected the section.
-- A source that can't be read stops the publish with the section's page and words ("The Journal section on
-  /journal couldn't read Changelog. Open it, or disconnect the section."), and nothing goes live.
+- A source that can't be read stops the publish with the section's page and words ("The Articles section on
+  /journal couldn't read Changelog. Open it, or disconnect the section."), and nothing goes live. Sections of one kind
+  that share a source and a reason are said **once**: "7 Cards sections on the home page couldn't read Kanban. This plan
+  is in the Trash. Open it, or disconnect the sections.", and on several pages, "3 Cards sections, 2 on the home page
+  and 1 on /team, couldn't read Kanban.", with a **Show Me** for each page.
+- **A visitor never learns the name of an empty source.** A published section with nothing in it says "Nothing to show
+  yet."; the editor names the source and what it lacks ("Kanban has no rows to show."). A Table's and a Carousel's names
+  for a screen reader are "Table" and "Articles", never the plan's or the folder's.
 - A change in a source reaches the site only when the site is published: the site's owner chooses when their site
   changes. The editor makes a waiting change plain, by comparing what it reads now with the version each section's
   source had in the live build (`PublishStatus.connected`, by section id); a source not read yet is not known to have

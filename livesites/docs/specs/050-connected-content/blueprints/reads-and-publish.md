@@ -29,23 +29,23 @@ init) => Promise<Response> /* an app's api */, names: (ownerIds) => Promise<Reco
 
 ### The calls
 
-| Read                        | Calls                                                                                                                                                       |
-| --------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `list(kind, { q, folder })` | `GET /api/index/items?app=<app>&view=all&limit=50[&q=][&folder=]`, kept to the kind (items whose `summary.pageKind` is `article`, and folders)              |
-| `forms(planId)`             | grant; `GET /api/projects/:id/tabs`, the Form tabs; for each, `GET .../tabs/:tabId/form-link` (an Editor sees the code)                                     |
-| `designPages(siteId)`       | grant; `GET /api/sites/:id/tabs/:tabId` (the first tab's pages: id, name, size)                                                                             |
-| `read(source)` articles     | `POST /api/index/items/lookup` (one article) or the folder's list; per article: grant, `GET /api/<items>/:id/tabs`, `GET .../tabs/:first`                   |
-| `read(source)` docs         | grant; `GET /api/<items>/:id/pages` (the tree); `GET /api/<items>/:id/tabs/:tab` per page, six at a time                                                    |
-| `read(source)` form         | `GET /api/forms/:code` (public, no grant)                                                                                                                   |
-| `read(source)` design       | grant; `GET /api/sites/:id/tabs/:tabId/render.svg?page=<id>` per chosen page                                                                                |
-| `diagramTabs(diagramId)`    | grant; `GET /api/<items>/:id/tabs` (livediagram)                                                                                                            |
-| `read(source)` diagram      | grant; `GET /api/<items>/:id/tabs`; `GET /api/<items>/:id/tabs/:tabId/render.svg` per chosen tab still there                                                |
-| `read(source)` deck         | grant; `GET /api/<items>/:id` (its deck: slides' order, notes, hidden), the first tab; `render.svg?page=<n>` per slide page                                 |
-| `read(source)` infographic  | grant; the first tab; `GET /api/<items>/:id/tabs/:tabId/render.svg?page=<n>` per infographic page                                                           |
-| `cardsOutline(planId)`      | grant; `GET /api/projects/:id/plan` and `GET /api/projects/:id/sheet-columns`: `{ boards, types, fields, sheets }`                                          |
-| `read(source)` cards        | grant; `GET /api/projects/:id/plan`, then `GET /api/projects/:id/items?fields=<mapped, status, sort>&limit=500[&after=]` until no `next`                    |
-| `read(source)` a sheet      | grant; `GET /api/projects/:id/sheet-columns?sheet=`, then `GET /api/projects/:id/sheet-rows?sheet=&cols=<mapped>&limit=[&group=&where=&is=&sort=&reverse=]` |
-| `cardPictureIds(planId)`    | grant; the plan, then its items as above with only the Image fields and attachments asked for                                                               |
+| Read                        | Calls                                                                                                                                                                                                                                                           |
+| --------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `list(kind, { q, folder })` | `GET /api/index/items?app=<app>&view=search&limit=60[&q=]` (all the person can open, items they were only sent a link to included; `view=all` with `&folder=`), less archived ones, kept to the kind (items whose `summary.pageKind` is `article`, and folders) |
+| `forms(planId)`             | grant; `GET /api/projects/:id/tabs`, the Form tabs; for each, `GET .../tabs/:tabId/form-link` (read with the grant alone; an Editor sees the code)                                                                                                              |
+| `designPages(siteId)`       | grant; `GET /api/sites/:id/tabs/:tabId` (the first tab's pages: id, name, size)                                                                                                                                                                                 |
+| `read(source)` articles     | `POST /api/index/items/lookup` (one article) or the folder's list; per article: grant, `GET /api/<items>/:id/tabs`, `GET .../tabs/:first`                                                                                                                       |
+| `read(source)` docs         | grant; `GET /api/<items>/:id/pages` (the tree); `GET /api/<items>/:id/tabs/:tab` per page, six at a time                                                                                                                                                        |
+| `read(source)` form         | `GET /api/forms/:code` (public, no grant)                                                                                                                                                                                                                       |
+| `read(source)` design       | grant; `GET /api/sites/:id/tabs/:tabId/render.svg?page=<id>` per chosen page                                                                                                                                                                                    |
+| `diagramTabs(diagramId)`    | grant; `GET /api/<items>/:id/tabs` (livediagram)                                                                                                                                                                                                                |
+| `read(source)` diagram      | grant; `GET /api/<items>/:id/tabs`; `GET /api/<items>/:id/tabs/:tabId/render.svg` per chosen tab still there                                                                                                                                                    |
+| `read(source)` deck         | grant; `GET /api/<items>/:id` (its deck: slides' order, notes, hidden), the first tab; `render.svg?page=<n>` per slide page                                                                                                                                     |
+| `read(source)` infographic  | grant; the first tab; `GET /api/<items>/:id/tabs/:tabId/render.svg?page=<n>` per infographic page                                                                                                                                                               |
+| `cardsOutline(planId)`      | grant; `GET /api/projects/:id/plan` and `GET /api/projects/:id/sheet-columns`: `{ boards, types, fields, sheets }`                                                                                                                                              |
+| `read(source)` cards        | grant; `GET /api/projects/:id/plan`, then `GET /api/projects/:id/items?fields=<mapped, status, sort>&limit=500[&after=]` until no `next`                                                                                                                        |
+| `read(source)` a sheet      | grant; `GET /api/projects/:id/sheet-columns?sheet=`, then `GET /api/projects/:id/sheet-rows?sheet=&cols=<mapped>&limit=[&group=&where=&is=&sort=&reverse=]`                                                                                                     |
+| `cardPictureIds(planId)`    | grant; the plan, then its items as above with only the Image fields and attachments asked for                                                                                                                                                                   |
 
 A grant is asked once per item a read, kept for its lifetime less a minute. A refusal maps to `ReadFailure`:
 `signed_out` (401), `no_access` (the index's 403 or 404), `gone` (the item in the Trash or deleted), `not_published`
@@ -94,7 +94,8 @@ token, a workbench session, a guest and a link visitor are `401 signed_out` ("Si
 steps): for each connected section, `read(source)` with the publisher's bearer (the publish door runs in the
 Worker's request, so the bearer is passed into the Durable Object as `X-Publish-Bearer`, never stored).
 
-- A failure stops the publish: `422 checks_failed` with one `connected_unreadable` problem per section, naming its
+- A failure stops the publish: `422 checks_failed` with one `connected_unreadable` problem per kind, source and reason
+  (`nodeId` its first section; `places`, a section on each page, when on several), naming its
   page and source; nothing is uploaded.
 - A Cards section's `missing` and `lost` become `connected_field_missing` warnings (never blocking), one a section.
 - A sheet row's picture is a web address (`webPictures`): fetched and kept as the site's own linked pictures are, and

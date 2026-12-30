@@ -26,7 +26,8 @@ Code: `apps/live/components/site/connected/`.
   (`setSiteEditor({ panel: 'connect', connectFor: sectionId })`).
 - The sheet asks `connectedApi.diagramTabs` once a diagram is picked (its tabs, the first ticked) and
   `connectedApi.planCards` once a plan is picked for Cards (its boards, types and fields), kept in the draft as a
-  form's choices are. When they land, `pinnedSlots` fills the Show's slots, so the link holds ids from the start and the
+  form's choices are. When they land, `pinnedSlots` fills the Show's slots with their
+  suggestions; a later Show change (`cardsPatch`) keeps them and adds its new slots as `''`. So the link holds ids from the start and the
   source is read once. A slot's select lists None, then the fields its slot takes; a chosen field that is gone is a
   selected **Missing** option with its line under it. A source change also reads again: `drawnState(source, state)` in the store
   keeps the item's last content on the canvas and in the preview until the new read lands.

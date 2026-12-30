@@ -67,7 +67,7 @@ type SectionSource =
       count: number /* 0 = all, else 1 to 100 */;
       slots?: Partial<
         Record<CardSlot, string>
-      > /* a field or column id, '' for None; absent = the suggestion */;
+      > /* a field or column id, '' for None; absent = the suggestion while no `title` is held, else None */;
       sheet?: string /* a sheet's id: its rows, not the plan's cards. board, column, type, hideDone and sort are then unused */;
       groupBy?: string;
       where?: string;
@@ -221,8 +221,10 @@ cuts to the count (`cardsOf`, `sheetRowsOf`), so what it answers is what is draw
 `cards.ts` (`@liveworkspace/connected-content`) holds the slot rules both the renderer and the editor read:
 `CARD_SLOTS`, `SLOT_KINDS` (which field kinds each slot takes), `SHOW_SLOTS` (which slots each Show draws),
 `autoSlots(fields)` (the suggestions, each field used once), `resolveSlots(fields, chosen, show)` (`{ slots, missing }`:
-the chosen field when it exists and fits, `''` for None or for one that doesn't, the suggestion for a slot never chosen)
-and `pinnedSlots(fields, chosen, show)`, what Connect writes: every slot of the Show by id.
+the chosen field when it exists and fits, `''` for None or for one that doesn't, for a slot never chosen, the suggestion
+while the link holds no `title`, else `''`), `pinnedSlots(fields, chosen, show)`, what Connect writes: every slot of the
+Show by id, and `slotsForShow(chosen, from, to)`, what `swapLayout` writes: the slots only the new Show draws as `''`.
+`emptyHtml(words, ctx)` draws an empty or failed source: its words in the editor, "Nothing to show yet." when published.
 
 `version` is a short hash of what the content draws (`contentVersion`), which the changes count compares. HTML in
 `html` is `articleHtml`'s: every text escaped, every attribute its own, links only to web addresses.
