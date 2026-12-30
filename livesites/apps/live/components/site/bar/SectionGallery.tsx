@@ -192,6 +192,8 @@ export function SectionGallery({
         click: 'Click one to add it, or drag it onto the page.',
         touch: 'Tap one to add it.',
       }}
+      // Every card shows its own line, so the footer holds the name and one line: no empty band over the hint.
+      footerLines={1}
     />
   );
 }

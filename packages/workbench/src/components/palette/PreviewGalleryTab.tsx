@@ -56,6 +56,7 @@ export function createPreviewGalleryTab({
     hint = { click: DEFAULT_HINT, touch: TOUCH_HINT },
     initialQuery = '',
     elsewhere,
+    footerLines = 2,
   }: {
     // The category's name, for the browse's breadcrumb where it drills in.
     root: string;
@@ -81,6 +82,9 @@ export function createPreviewGalleryTab({
     telemetry: { openedType: string; searchedType: string };
     // The footer's line while nothing is pointed at, for a pointer and for touch.
     hint?: { click: string; touch: string };
+    // The footer's lines of description under the name: 1 where every card already shows its own line (livesites's
+    // section galleries), so the footer stands no taller than it needs.
+    footerLines?: 1 | 2;
     // The words the search opens with (livesites's gallery opened from another's no-match state, its search kept).
     initialQuery?: string;
     // Where a search with no hits here finds some (CategoryBrowserProps `elsewhere`).
@@ -159,7 +163,7 @@ export function createPreviewGalleryTab({
             }))
           }
         />
-        <FlyoutFooter item={shown} hint={hint.click} touchHint={hint.touch} />
+        <FlyoutFooter item={shown} hint={hint.click} touchHint={hint.touch} lines={footerLines} />
       </div>
     );
   }

@@ -107,6 +107,9 @@ export function Kbd({ children, small }: { children: ReactNode; small?: boolean 
 // description (16 px each), 10 px above and below, and the 1 px top border. Fixed, so pointing along the tiles never
 // grows or shrinks the flyout under the pointer; a longer description clamps to its two lines.
 export const FLYOUT_FOOTER_HEIGHT = 16 * 3 + 10 * 2 + 1;
+// A card gallery's footer (PreviewGalleryTab's `footerLines: 1`), whose cards already show their own line: the name
+// and one line, so the hint at rest has no empty room over it (livesites, Thomas 2026-12-30).
+export const FLYOUT_FOOTER_ONE_LINE_HEIGHT = 16 * 2 + 10 * 2 + 1;
 
 // A flyout's footer bar: a hairline over a quieter band at the card's foot. The tile describer and livehuddle's avatar
 // palette Say popover (its Cancel and Send) both stand in it.
@@ -138,21 +141,25 @@ export function InfoFooter<T extends FlyoutTile<T>, A, P>({
 }
 
 /** A flyout's footer (the category flyout's, a photo option's popover): the pointed-at item's name, what it does and
- *  its key, or the hint while nothing is pointed at. One fixed height (FLYOUT_FOOTER_HEIGHT). */
+ *  its key, or the hint while nothing is pointed at. One fixed height (FLYOUT_FOOTER_HEIGHT), or with `lines` 1 the
+ *  name and one line of what it does (FLYOUT_FOOTER_ONE_LINE_HEIGHT). */
 export function FlyoutFooter({
   item,
   hint,
   touchHint = hint,
+  lines = 2,
 }: {
   item: { name: string; text: ReactNode; shortcut?: string | undefined } | null;
   hint: ReactNode;
   touchHint?: ReactNode;
+  /** The lines of description it has room for under the name. */
+  lines?: 1 | 2;
 }) {
   return (
     <footer
       aria-live="polite"
       data-flyout-footer
-      style={{ height: FLYOUT_FOOTER_HEIGHT }}
+      style={{ height: lines === 1 ? FLYOUT_FOOTER_ONE_LINE_HEIGHT : FLYOUT_FOOTER_HEIGHT }}
       className={`${FLYOUT_FOOTER_CLASS} overflow-hidden`}
     >
       {item ? (
@@ -161,7 +168,9 @@ export function FlyoutFooter({
             <span className="truncate text-[12px] leading-4 font-semibold text-slate-800 dark:text-slate-100">
               {item.name}
             </span>
-            <span className="line-clamp-2 text-[11.5px] leading-4 text-slate-500 dark:text-slate-400">
+            <span
+              className={`${lines === 1 ? 'line-clamp-1' : 'line-clamp-2'} text-[11.5px] leading-4 text-slate-500 dark:text-slate-400`}
+            >
               {item.text}
             </span>
           </div>

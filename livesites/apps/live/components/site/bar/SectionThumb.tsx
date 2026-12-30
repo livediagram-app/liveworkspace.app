@@ -1,8 +1,9 @@
 'use client';
 // A gallery card's picture (docs/specs/030-site/section-library.md "In the category bar"): the layout drawn by the
 // editor's own render in the site's theme at the width of the frame on the canvas (Desktop, Tablet, Phone or the device
-// chosen), with the section's own padding, filling the card's width (one card a row), as tall as it is up to a cap, past which
-// it fades out. Loaded with the first gallery opened (SectionGallery's lazy door); each render is cached per
+// chosen), with the section's own padding, filling the card's width (one card a row), as tall as it is up to a cap; a
+// taller section is drawn up to a quarter smaller to show whole, or past that cut round its words, faded where cut
+// (plateFit). Loaded with the first gallery opened (SectionGallery's lazy door); each render is cached per
 // variant and theme (previewRender), so reopening a gallery draws nothing again.
 import { useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 import type { Site } from '@livesites/design/site';
@@ -12,7 +13,7 @@ import { useSiteEditor } from '../site-editor-store';
 import { frameBreakpoint, frameSize } from '../devices';
 import { useConceptDrawer } from '@/lib/concept-drawer';
 import { readAt } from '@liveworkspace/workbench/lib/read-at';
-import { plateCap } from './plate-cap';
+import { plateCap, plateFit } from './plate-cap';
 
 const noop = () => {};
 const onResize = (change: () => void) => {
@@ -63,18 +64,51 @@ export default function SectionThumb({
   const drawn = useRef<HTMLDivElement>(null);
   const plate = useSize(box);
   const section = useSize(drawn);
-  // As wide as the card: the section at the frame's width, scaled to fill it.
-  const scale = plate.width > 0 ? plate.width / frameWidth : 0;
-  const full = section.height * scale;
-  const cap = plateHeight ?? tallest;
-  const height = plateHeight ?? (section.height > 0 ? Math.min(full, tallest) : 128);
-  const cut = full > cap + 1;
+  // Where its words run, from the first to the last button, in its own px: what a cut keeps in view.
+  const [words, setWords] = useState<{ top: number; bottom: number } | null>(null);
+  useLayoutEffect(() => {
+    const host = drawn.current?.querySelector<HTMLElement>('[data-site-frame]');
+    const root = host?.shadowRoot;
+    if (!host || !root || plateHeight !== undefined) return;
+    const box = host.getBoundingClientRect();
+    const k = box.height / (host.offsetHeight || 1) || 1;
+    let top = Infinity;
+    let bottom = -Infinity;
+    for (const el of root.querySelectorAll('.ls-text, .ls-btn')) {
+      const r = el.getBoundingClientRect();
+      if (r.height <= 0) continue;
+      top = Math.min(top, (r.top - box.top) / k);
+      bottom = Math.max(bottom, (r.bottom - box.top) / k);
+    }
+    const next = top < bottom ? { top, bottom } : null;
+    setWords((was) =>
+      was && next && Math.abs(was.top - next.top) < 1 && Math.abs(was.bottom - next.bottom) < 1
+        ? was
+        : next,
+    );
+  }, [render, section.height, section.width, plateHeight]);
+  // As wide as the card: the section at the frame's width, scaled to fill it; a fixed height keeps its top in view.
+  const fill = plate.width > 0 ? plate.width / frameWidth : 0;
+  const fit =
+    plateHeight === undefined
+      ? plateFit(plate.width, frameWidth, section.height, tallest, words)
+      : {
+          scale: fill,
+          height: plateHeight,
+          left: 0,
+          top: 0,
+          cutTop: false,
+          cutBottom: section.height * fill > plateHeight + 1,
+        };
+  const scale = fit.scale;
+  const height = plateHeight ?? (section.height > 0 ? fit.height : 128);
+  const fade = site.theme.palette.background;
   return (
     <div
       ref={box}
       data-section-preview={previewKey}
       className="pointer-events-none relative block w-full overflow-hidden"
-      style={{ height }}
+      style={{ height, background: fade }}
     >
       {render ? (
         <div
@@ -82,7 +116,7 @@ export default function SectionThumb({
           className="absolute left-0 top-0 origin-top-left"
           style={{
             width: frameWidth,
-            transform: `scale(${scale || 1})`,
+            transform: `translate(${fit.left}px, ${-fit.top * scale}px) scale(${scale || 1})`,
             visibility: scale > 0 ? undefined : 'hidden',
           }}
         >
@@ -98,13 +132,18 @@ export default function SectionThumb({
           />
         </div>
       ) : null}
-      {cut ? (
+      {fit.cutTop ? (
+        <div
+          aria-hidden
+          className="absolute inset-x-0 top-0 h-6"
+          style={{ background: `linear-gradient(to top, transparent, ${fade})` }}
+        />
+      ) : null}
+      {fit.cutBottom ? (
         <div
           aria-hidden
           className="absolute inset-x-0 bottom-0 h-10"
-          style={{
-            background: `linear-gradient(to bottom, transparent, ${site.theme.palette.background})`,
-          }}
+          style={{ background: `linear-gradient(to bottom, transparent, ${fade})` }}
         />
       ) : null}
     </div>

@@ -7,6 +7,7 @@ import {
   DEFAULT_HINT,
   FLYOUT_FOOTER_CLASS,
   FLYOUT_FOOTER_HEIGHT,
+  FLYOUT_FOOTER_ONE_LINE_HEIGHT,
   FlyoutFooter,
   InfoFooter,
   Kbd,
@@ -198,6 +199,32 @@ describe('PictureTile and CardTile', () => {
     render(<InfoFooter def={null} kit={kit} />);
     expect(document.querySelector('[data-flyout-footer]')!.className).toContain(
       FLYOUT_FOOTER_CLASS,
+    );
+  });
+});
+
+describe('FlyoutFooter lines', () => {
+  it('stands one line shorter for a card gallery, its description clamped to one line', () => {
+    const { container } = render(
+      <FlyoutFooter
+        item={{ name: 'Split', text: 'The headline beside a tall picture.' }}
+        hint="Hint"
+        lines={1}
+      />,
+    );
+    const footer = container.querySelector<HTMLElement>('[data-flyout-footer]')!;
+    expect(footer.style.height).toBe(`${FLYOUT_FOOTER_ONE_LINE_HEIGHT}px`);
+    expect(screen.getByText('The headline beside a tall picture.').className).toMatch(
+      /\bline-clamp-1\b/,
+    );
+  });
+
+  it('keeps the same height at rest as with an item pointed at', () => {
+    const { container } = render(
+      <FlyoutFooter item={null} hint="Click one to add it." lines={1} />,
+    );
+    expect(container.querySelector<HTMLElement>('[data-flyout-footer]')!.style.height).toBe(
+      `${FLYOUT_FOOTER_ONE_LINE_HEIGHT}px`,
     );
   });
 });
