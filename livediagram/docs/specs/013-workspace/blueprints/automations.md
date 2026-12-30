@@ -119,6 +119,7 @@ each; step 19 is `automationSchemaStep('wake')`, after the collab step, so no sh
   `engine.sync()`. A grant signed after the stored moment brings a put-away document back too
   (`takeGrantStanding`, called by `route`); a document that never heard a standing keeps no key and is never changed
   by a grant.
+  Back, the room owes the index every tab's Inbox rows again ([archive.md](../../../../../liveworkspace/docs/specs/004-index/blueprints/archive.md) "What comes back").
 - **Purged.** After `deleteAll`: `standing.forget()`, `forgetAutomations` (`engine.clear()`, `engine.sync()`,
   `collab.forget()`).
 
