@@ -1,4 +1,5 @@
 import { CONNECTOR_NAME } from '@liveworkspace/marketing-site/lib/ai-clients';
+import { siteOfApp } from '@liveworkspace/sites';
 import { describe, expect, it } from 'vitest';
 import { AI_CLIENTS, AI_PRODUCT, aiApps, MCP_URL, STARTER_PROMPTS } from './ai';
 import { MCP_APPS } from './mcp-connect';
@@ -41,7 +42,9 @@ describe("liveworkspace.app's Build with AI", () => {
 
   it('lists the apps the one connection reaches, never livehuddle, each with what it makes', () => {
     const listed = aiApps();
-    expect(listed.map(({ app }) => app.id).sort()).toEqual(MCP_APPS.map((m) => m.site).sort());
+    expect(listed.map(({ app }) => app.id).sort()).toEqual(
+      MCP_APPS.map((m) => siteOfApp(m.app).id).sort(),
+    );
     expect(listed.some(({ app }) => app.id === 'livehuddle.app')).toBe(false);
     for (const { makes } of listed) expect(makes.length).toBeGreaterThan(40);
   });

@@ -8,6 +8,7 @@ import {
   type AiProduct,
   type StarterPrompt,
 } from '@liveworkspace/marketing-site/lib/ai-clients';
+import { siteOfApp } from '@liveworkspace/sites';
 import { listedApps, type ListedApp } from './apps';
 import { MCP_APPS, type McpApp } from './mcp-connect';
 
@@ -77,7 +78,7 @@ type AiApp = { app: ListedApp; makes: string };
 
 /** The apps the one connection reaches (livehuddle has no MCP), in the site's order, each with what it makes. */
 export function aiApps(): AiApp[] {
-  const reached = new Map<string, McpApp>(MCP_APPS.map((m) => [m.site, m.app]));
+  const reached = new Map<string, McpApp>(MCP_APPS.map((m) => [siteOfApp(m.app).id, m.app]));
   return listedApps().flatMap((app) => {
     const mcp = reached.get(app.id);
     return mcp ? [{ app, makes: MAKES[mcp] }] : [];

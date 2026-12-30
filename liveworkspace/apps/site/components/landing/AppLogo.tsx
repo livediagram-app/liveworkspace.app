@@ -43,7 +43,13 @@ export function AppLogo({
 
 // An app's prism alone, for places too small for the wordmark: its own, or for an app the brand
 // package has no logo for yet, livediagram's prism tinted with its accent.
-export function AppMark({ app, className }: { app: ListedApp; className: string }) {
+export function AppMark({
+  app,
+  className,
+}: {
+  app: Pick<ListedApp, 'id' | 'accent'>;
+  className: string;
+}) {
   const brand = brandAppOf(app.id);
   return brand ? (
     <BrandMark app={brand} className={className} />

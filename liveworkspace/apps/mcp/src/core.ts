@@ -1,9 +1,19 @@
 // The core verbs, always listed (liveworkspace/docs/specs/021-mcp/mcp.md "Three layers"): ten tools that work on
 // any item by its ref, each mapped onto the app's own tools (view_image onto its picture route), plus the two that
 // reach an app's editing tools.
-import { APPS, CREATE_KINDS, KINDS, appOfKind, parseRef, refOf, type AppSpec } from './apps';
+import {
+  APPS,
+  CREATE_KINDS,
+  KINDS,
+  appOfKind,
+  parseRef,
+  refOf,
+  type AppId,
+  type AppSpec,
+} from './apps';
 import { nameRewriter, rewriteUnquoted, type AppCatalogue, type ListedTool } from './catalogue';
 import { TokenRefused, type ToolResult } from './app-client';
+import { refusalWords } from './grants';
 import { cutText } from '@liveworkspace/model-core/text-cut';
 import { unknownKeyRefusal } from '@liveworkspace/mcp-kit/unknown-keys';
 import { retiredToolRefusal } from './retired-tools';
@@ -14,6 +24,8 @@ import { VIEW_IMAGE_TOOL, viewImage, type PictureReader } from './view-image';
 // to an app's own tool by its own name.
 export type CoreContext = {
   allowed: readonly AppSpec[];
+  // The apps out of reach that the connection's approval never offered (grants.ts).
+  notOffered?: ReadonlySet<AppId>;
   catalogue: (spec: AppSpec) => Promise<AppCatalogue>;
   call: (spec: AppSpec, appTool: string, args: Record<string, unknown>) => Promise<ToolResult>;
   // The app's own MCP guidance, for list_app_tools; absent (the eval), none is given.
@@ -308,10 +320,8 @@ function allowedSpec(ctx: CoreContext, spec: AppSpec | null): AppSpec | null {
   return spec && ctx.allowed.some((a) => a.app === spec.app) ? spec : null;
 }
 
-function notAllowed(kind: string): ToolResult {
-  return refused(
-    `This connection may not reach ${kind} items: they were left unticked when it was approved. Connect again to tick them.`,
-  );
+function notAllowed(ctx: CoreContext, spec: AppSpec): ToolResult {
+  return refused(refusalWords(spec, ctx.notOffered));
 }
 
 function byRef(ctx: CoreContext, args: Record<string, unknown>) {
@@ -322,7 +332,7 @@ function byRef(ctx: CoreContext, args: Record<string, unknown>) {
         `ref must be "<kind>:<id>", the kind one of ${KINDS.join(', ')} (find_items answers refs).`,
       ),
     };
-  if (!allowedSpec(ctx, parsed.spec)) return { error: notAllowed(parsed.spec.kind) };
+  if (!allowedSpec(ctx, parsed.spec)) return { error: notAllowed(ctx, parsed.spec) };
   return { spec: parsed.spec, id: parsed.id };
 }
 
@@ -386,9 +396,10 @@ function inTrash(
 
 async function findItems(ctx: CoreContext, args: Record<string, unknown>): Promise<ToolResult> {
   const kind = typeof args.kind === 'string' ? args.kind : null;
-  const only = kind ? allowedSpec(ctx, appOfKind(kind)) : null;
+  const asked = kind ? appOfKind(kind) : null;
+  const only = allowedSpec(ctx, asked);
   if (kind && !only)
-    return appOfKind(kind) ? notAllowed(kind) : refused(`kind must be one of ${KINDS.join(', ')}.`);
+    return asked ? notAllowed(ctx, asked) : refused(`kind must be one of ${KINDS.join(', ')}.`);
   const specs = only ? [only] : ctx.allowed;
   const where = args.where === 'trash' || args.where === 'archived' ? args.where : 'library';
   const limit =
@@ -423,7 +434,7 @@ async function createItem(ctx: CoreContext, args: Record<string, unknown>): Prom
   const made = typeof args.kind === 'string' ? CREATE_KINDS[args.kind] : undefined;
   if (!made) return refused(`kind must be one of ${Object.keys(CREATE_KINDS).join(', ')}.`);
   const spec = allowedSpec(ctx, appOfKind(made.kind));
-  if (!spec) return notAllowed(made.kind);
+  if (!spec) return notAllowed(ctx, appOfKind(made.kind)!);
   const template =
     typeof args.template === 'string' && args.template ? args.template : made.template;
   const theme = typeof args.theme === 'string' && args.theme ? args.theme : undefined;
@@ -476,9 +487,10 @@ function withRef(spec: AppSpec, result: ToolResult): ToolResult {
 
 async function listAppTools(ctx: CoreContext, args: Record<string, unknown>): Promise<ToolResult> {
   const kind = typeof args.kind === 'string' ? args.kind : '';
-  const spec = allowedSpec(ctx, appOfKind(kind));
+  const known = appOfKind(kind);
+  const spec = allowedSpec(ctx, known);
   if (!spec)
-    return appOfKind(kind) ? notAllowed(kind) : refused(`kind must be one of ${KINDS.join(', ')}.`);
+    return known ? notAllowed(ctx, known) : refused(`kind must be one of ${KINDS.join(', ')}.`);
   const catalogue = await ctx.catalogue(spec);
   const asked = Array.isArray(args.tools) ? args.tools.filter((t) => typeof t === 'string') : [];
   if (asked.length === 0) {
@@ -622,7 +634,13 @@ async function callEditingTool(
     // A tool an app no longer has is refused in the app's words (a site has one tab), not as an unknown name.
     const retired = await retiredToolRefusal(ctx.allowed, ctx.catalogue, name);
     if (retired) return retired;
-    return refused(`No tool named "${name}" here. list_app_tools lists each kind’s tools.`);
+    // The tool may be one of an app out of reach, so each of those is named with why.
+    const outOfReach = APPS.filter((spec) => !allowedSpec(ctx, spec)).map(
+      (spec) => ` ${refusalWords(spec, ctx.notOffered)}`,
+    );
+    return refused(
+      `No tool named "${name}" here. list_app_tools lists each kind’s tools.${outOfReach.join('')}`,
+    );
   }
   // Reading and changing never share a tool (Claude's connector directory refuses one that does both).
   const readOnly = found.readOnly;
