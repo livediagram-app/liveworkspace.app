@@ -3,6 +3,7 @@
 import dynamic from 'next/dynamic';
 import { useEffect, useRef } from 'react';
 import { useOnline } from '@liveworkspace/workbench/hooks/ui/useOnline';
+import { SHARE_LIMITED_WORDS } from '@liveworkspace/workbench/lib/share-restriction';
 import { ApiErrorPage } from '@liveworkspace/workbench/components/chrome/ApiErrorPage';
 
 // The recovery tools are a lazy chunk, fetched only when this card shows online. This card itself is
@@ -25,10 +26,13 @@ const LOAD_ERROR_MESSAGE =
 const reloadPage = () => window.location.reload();
 
 export function LoadErrorCard({
+  limited = false,
   embed,
   ownerId,
   reload = reloadPage,
 }: {
+  // A share link refused for too many tries ("Try again shortly"): neither broken nor the connection's fault.
+  limited?: boolean;
   embed: boolean;
   ownerId: string | null;
   reload?: () => void;
@@ -51,7 +55,9 @@ export function LoadErrorCard({
     <ApiErrorPage
       onRetry={reload}
       {...(online
-        ? { message: LOAD_ERROR_MESSAGE }
+        ? limited
+          ? SHARE_LIMITED_WORDS
+          : { message: LOAD_ERROR_MESSAGE }
         : {
             eyebrow: 'Offline',
             title: 'You’re offline',
@@ -60,8 +66,8 @@ export function LoadErrorCard({
     >
       {/* The recovery card is for the full app only (an embed's visitor is on someone else's page,
           where repairing their browser is not the fix), and only online: offline its chunk may be
-          unreachable, and reconnecting reloads the page anyway. */}
-      {embed || !online ? null : <LoadRecoveryCard ownerId={ownerId} />}
+          unreachable, and reconnecting reloads the page anyway. Too many tries leaves nothing to repair. */}
+      {embed || !online || limited ? null : <LoadRecoveryCard ownerId={ownerId} />}
     </ApiErrorPage>
   );
 }

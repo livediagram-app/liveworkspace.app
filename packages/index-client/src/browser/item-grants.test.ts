@@ -166,16 +166,33 @@ describe('grant', () => {
     expect((await grants.grant('d1'))?.grant).toBe('g');
   });
 
-  it('takes a server error or a rate limit as no answer: nothing remembered, no refusal, asked again', async () => {
+  it('takes a server error or a rate limit as no answer: nothing remembered, asked again', async () => {
     for (const [i, err] of [
       new IndexError(503, 'unknown'),
       new IndexError(429, 'rate_limited'),
     ].entries()) {
       index.grant.mockRejectedValueOnce(err).mockResolvedValueOnce(grantOf(`g${i}`));
       expect(await grants.grant(`d${i}`)).toBeNull();
-      expect(grants.refusal(`d${i}`)).toBeNull();
+      // Only the rate limit says why, so an editor can say to try again shortly.
+      expect(grants.refusal(`d${i}`)).toBe(err.status === 429 ? 'rate_limited' : null);
       expect((await grants.grant(`d${i}`))?.grant).toBe(`g${i}`);
+      expect(grants.refusal(`d${i}`)).toBeNull();
     }
+  });
+
+  it('says too many tries, without remembering a refusal: the next request asks again', async () => {
+    index.grant.mockRejectedValueOnce(new IndexError(429, 'rate_limited'));
+    expect(await grants.grant('d1')).toBeNull();
+    expect(grants.refusal('d1')).toBe('rate_limited');
+    index.grant.mockRejectedValueOnce(new Error('down'));
+    await grants.grant('d1');
+    expect(grants.refusal('d1')).toBeNull();
+    index.grant.mockRejectedValueOnce(new IndexError(429, 'rate_limited'));
+    await grants.grant('d1');
+    index.grant.mockRejectedValueOnce(new IndexError(404, 'not_found'));
+    await grants.grant('d1');
+    expect(grants.refusal('d1')).toBe('not_found');
+    expect(index.grant).toHaveBeenCalledTimes(4);
   });
 
   it('forgets an older refusal once the index could not be reached, and keeps a grant still held', async () => {

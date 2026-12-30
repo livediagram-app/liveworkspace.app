@@ -369,3 +369,54 @@ describe('purging an item', () => {
     expect([...db.objects.keys()].filter((k) => k.startsWith('previews/'))).toHaveLength(0);
   });
 });
+
+// Wrong share codes are the index's to count (one-explorer-contracts.md "Sharing and access"): this service says whose
+// they are, and passes its refusal on.
+describe('the visitor behind a share code', () => {
+  const doors = ['/share/NOPE/image.svg', '/share/NOPE/image.png', '/share/NOPE/card', '/items/I1'];
+  const named = () =>
+    indexCalls.map((r) => [
+      r.headers.get('X-Liveworkspace-Client-IP'),
+      r.headers.get('X-Liveworkspace-Proxy-Secret'),
+    ]);
+
+  it('is named to the index beside this service’s key, on every door', async () => {
+    db.env.INDEX_KEY_MEDIA = 'media-key';
+    // A visitor's own connection, whatever address it claims.
+    for (const door of doors)
+      await get(door, {
+        'CF-Connecting-IP': '203.0.113.7',
+        'X-Liveworkspace-Client-IP': '198.51.100.9',
+      });
+    expect(named()).toEqual(doors.map(() => ['203.0.113.7', 'media-key']));
+    // An app's Worker over its binding: the visitor it names.
+    indexCalls = [];
+    await get(doors[2]!, { 'X-Liveworkspace-Client-IP': '198.51.100.9' });
+    expect(named()).toEqual([['198.51.100.9', 'media-key']]);
+  });
+
+  it('is not named without a key to prove it', async () => {
+    await get(doors[0]!, { 'CF-Connecting-IP': '203.0.113.7' });
+    expect(named()).toEqual([[null, null]]);
+  });
+
+  it('is told to wait when the index says their network has tried too many', async () => {
+    let retryAfter: Record<string, string> = { 'Retry-After': '42' };
+    db.env.INDEX = {
+      fetch: async () =>
+        Response.json({ error: 'rate_limited' }, { status: 429, headers: retryAfter }),
+    } as unknown as Fetcher;
+    for (const door of doors) {
+      const res = await get(door);
+      expect(res.status, door).toBe(429);
+      expect(res.headers.get('Retry-After')).toBe('42');
+      expect(res.headers.get('Cache-Control')).toBe('no-store');
+      expect(res.headers.get('Access-Control-Allow-Origin')).toBe(
+        door.startsWith('/share') ? '*' : null,
+      );
+      expect(await res.json()).toEqual({ error: 'rate_limited' });
+    }
+    retryAfter = {};
+    expect((await get(doors[0]!)).headers.get('Retry-After')).toBe('60');
+  });
+});

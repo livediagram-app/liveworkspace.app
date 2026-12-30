@@ -24,7 +24,7 @@ import { designGrant, designPasswordLink } from '@/lib/api/design-grants';
 import { isEditorPath } from '@/lib/legacy-editor-path';
 import { resolveDesignSession } from './editor-page-helpers';
 import type { CommunitySession } from './editor-realtime';
-import type { ShareGate } from '@liveworkspace/workbench/lib/share-restriction';
+import type { LoadError, ShareGate } from '@liveworkspace/workbench/lib/share-restriction';
 
 type SetState<T> = Dispatch<SetStateAction<T>>;
 
@@ -34,7 +34,7 @@ export type BootstrapSet = {
   setDesignId: SetState<string | null>;
   setDesignName: SetState<string>;
   setDesignNotFound: SetState<boolean>;
-  setLoadError: SetState<boolean>;
+  setLoadError: SetState<LoadError>;
   // The design is in the Trash (docs/specs/013-workspace/trash.md).
   setDesignTrashed: (trashed: boolean) => void;
   setDesignOwnerName: SetState<string | null>;

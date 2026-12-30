@@ -33,6 +33,32 @@ export function shareGateOf(
   return restricted ? { passwordRequired: true, invalid: false, restricted } : null;
 }
 
+/** Too many wrong share codes or passwords from the visitor's network (429): the link may be good, so the editor says to
+ *  try again shortly. */
+export class ShareLimitedError extends Error {
+  readonly status = 429;
+  constructor() {
+    super('share link: too many tries from this network');
+    this.name = 'ShareLimitedError';
+  }
+}
+
+/** Why an editor shows its load error: `true` for a load that failed, `limited` for a share link refused for too many
+ *  tries (load-recovery.md). */
+export type LoadError = boolean | 'limited';
+
+/** The load error a share link's failed open shows. Any error carrying the answer's status is read (the index client's,
+ *  the api client's, ShareLimitedError). */
+export const shareLoadErrorOf = (err: unknown): LoadError =>
+  err instanceof Error && (err as { status?: unknown }).status === 429 ? 'limited' : true;
+
+/** What the load error says for `limited` (ApiErrorPage's words). */
+export const SHARE_LIMITED_WORDS = {
+  eyebrow: 'Too many tries',
+  title: 'Try again shortly',
+  message: 'There were too many tries from your network just now. Wait a minute, then try again.',
+} as const;
+
 /** The share gate for a grant the index did not give (`refusal`: why, or null when it was never reached or could not
  *  answer). Throws for the latter: the link may be good, so the editor shows its load error with Try again, never Link
  *  Not Valid. */
@@ -41,6 +67,7 @@ export function shareGateOfGrant(
   domains: string[] | null,
 ): ReturnType<typeof shareGateOf> {
   if (refusal === null) throw new Error('share link: the index gave no answer');
+  if (refusal === 'rate_limited') throw new ShareLimitedError();
   return shareGateOf(refusal, domains);
 }
 

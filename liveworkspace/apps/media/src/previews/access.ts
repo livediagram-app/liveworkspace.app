@@ -10,6 +10,7 @@ import {
   type ItemRead,
   type ShareResolution,
 } from '@liveworkspace/index-client';
+import { namedVisitorHeaders, visitorIpOf } from '@liveworkspace/api-kit/client-ip';
 import type { Env } from '../env';
 import { withoutTrailingSlashes } from '@liveworkspace/api-schema/url-slashes';
 
@@ -28,8 +29,15 @@ export type PreviewItem = {
   publicCode: string | null;
 };
 
+// The visitor's network has tried too many wrong share codes or passwords: how long the index asks them to wait.
+export type Limited = { limited: true; retryAfter: string };
+
 // `denied`: no such item, or no access (it answers as missing); `unavailable`: the index could not be asked.
-export type Reach = PreviewItem | 'denied' | 'unavailable';
+type Refused = 'denied' | 'unavailable' | Limited;
+export type Reach = PreviewItem | Refused;
+
+export const isRefused = (reach: Reach): reach is Refused =>
+  typeof reach === 'string' || 'limited' in reach;
 
 // How long the index may take before the preview gives up.
 const INDEX_TIMEOUT_MS = 5_000;
@@ -44,26 +52,24 @@ async function ask<T>(
   env: Env,
   path: string,
   headers: Headers,
-): Promise<T | 'denied' | 'unavailable'> {
+): Promise<{ read: T } | { refused: Refused }> {
   let res: Response;
   try {
     res = await indexFetch(env, path, headers);
   } catch (err) {
     console.warn('[previews] index unreachable', String(err));
-    return 'unavailable';
-  }
-  if (res.status >= 500) {
-    await res.body?.cancel();
-    return 'unavailable';
+    return { refused: 'unavailable' };
   }
   if (!res.ok) {
     await res.body?.cancel();
-    return 'denied';
+    if (res.status === 429)
+      return { refused: { limited: true, retryAfter: res.headers.get('Retry-After') ?? '60' } };
+    return { refused: res.status >= 500 ? 'unavailable' : 'denied' };
   }
   try {
-    return (await res.json()) as T;
+    return { read: (await res.json()) as T };
   } catch {
-    return 'unavailable';
+    return { refused: 'unavailable' };
   }
 }
 
@@ -84,27 +90,33 @@ function previewItem(
   };
 }
 
+// Whose network a wrong share code or password counts against, named to the index beside this service's key there.
+const visitorHeaders = (env: Env, request: Request): Headers =>
+  new Headers(namedVisitorHeaders(visitorIpOf(request), env.INDEX_KEY_MEDIA));
+
 // An item as the caller reaches it: their token, and the share code and password they came in by.
 export async function reachItem(env: Env, request: Request, id: string): Promise<Reach> {
-  const headers = new Headers();
+  const headers = visitorHeaders(env, request);
   for (const name of ['Authorization', SHARE_CODE_HEADER, SHARE_PASSWORD_HEADER]) {
     const value = request.headers.get(name);
     if (value) headers.set(name, value);
   }
-  const read = await ask<ItemRead>(env, `/items/${encodeURIComponent(id)}`, headers);
-  if (read === 'denied' || read === 'unavailable') return read;
+  const answer = await ask<ItemRead>(env, `/items/${encodeURIComponent(id)}`, headers);
+  if ('refused' in answer) return answer.refused;
+  const { read } = answer;
   return previewItem(read.item, read.tabId ?? null, read.publicCode ?? null);
 }
 
 // What a share link shows someone with nothing but its code: an anonymous resolve, so nothing is recorded for
 // anyone. An unknown, revoked or expired code, an item in the Trash and an item behind a share password (an <img>
 // cannot send one) are all `denied`.
-export async function reachLink(env: Env, code: string): Promise<Reach> {
-  const resolved = await ask<ShareResolution>(
+export async function reachLink(env: Env, request: Request, code: string): Promise<Reach> {
+  const answer = await ask<ShareResolution>(
     env,
     `/share/${encodeURIComponent(code)}`,
-    new Headers(),
+    visitorHeaders(env, request),
   );
-  if (resolved === 'denied' || resolved === 'unavailable') return resolved;
+  if ('refused' in answer) return answer.refused;
+  const resolved = answer.read;
   return previewItem(resolved.item, resolved.tabId, resolved.public ? code : null);
 }

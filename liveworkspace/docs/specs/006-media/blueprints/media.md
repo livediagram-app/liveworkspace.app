@@ -153,9 +153,11 @@ document's own report`.
 ### Who may see it (`access.ts`)
 
 - **Item preview**: `GET <INDEX_URL>/items/:id` through the `INDEX` binding (or fetch), 5 s timeout, with the
-  caller's `Authorization`, `X-Share-Code` and `X-Share-Password` only. A 5xx, a throw or bad JSON is unavailable;
-  any other non-2xx is denied.
-- **Share doors**: an anonymous `GET /share/:code` (nothing recorded). Unknown, revoked, expired, trashed and
+  caller's `Authorization`, `X-Share-Code` and `X-Share-Password`, and the visitor's address beside `INDEX_KEY_MEDIA`
+  (`visitorHeaders`: `CF-Connecting-IP`, else the address the calling Worker named; no key, nothing named). A 429 is
+  limited (`429 rate_limited`, the index's `Retry-After`, `no-store`); a 5xx, a throw or bad JSON is unavailable; any
+  other non-2xx is denied.
+- **Share doors**: an anonymous `GET /share/:code` (nothing recorded), the visitor named the same way. Unknown, revoked, expired, trashed and
   password-gated links are denied. `public` in the answer makes the code the subject's `code`.
 
 ### The share doors (`shareDoor`)
@@ -280,9 +282,9 @@ Only `GET` and `HEAD` (`405`, `Allow: GET, HEAD`). A bad path is a `404 { error:
 | Route                                               | Auth                                | Answers                                                                                                     | Cache                                                                                                                                                      |
 | --------------------------------------------------- | ----------------------------------- | ----------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `GET /items/:id?v=<updatedAt>[&appearance=][&for=]` | the caller's token or share headers | SVG; `400` an appearance not `light` or `dark` (before the index is asked); `404` empty or no access; `503` | with `for` the request's own reader key: `private, max-age=86400`, a public link's `private, max-age=30`; otherwise `private, no-cache`; denied `no-store` |
-| `GET /share/:code/image.svg[?tab=]`                 | the code                            | SVG; `404`; `503`                                                                                           | `public, max-age=30, stale-while-revalidate=300`; public link `public, max-age=30`                                                                         |
-| `GET /share/:code/image.png`                        | the code                            | PNG; `302` brand card; `404`; `503`                                                                         | `public, max-age=300, stale-while-revalidate=3600`; public link `public, max-age=30`                                                                       |
-| `GET /share/:code/card`                             | the code                            | `{ name }`; `404`; `503`                                                                                    | `no-store`                                                                                                                                                 |
+| `GET /share/:code/image.svg[?tab=]`                 | the code                            | SVG; `404`; `429`; `503`                                                                                    | `public, max-age=30, stale-while-revalidate=300`; public link `public, max-age=30`                                                                         |
+| `GET /share/:code/image.png`                        | the code                            | PNG; `302` brand card; `404`; `429`; `503`                                                                  | `public, max-age=300, stale-while-revalidate=3600`; public link `public, max-age=30`                                                                       |
+| `GET /share/:code/card`                             | the code                            | `{ name }`; `404`; `429`; `503`                                                                             | `no-store`                                                                                                                                                 |
 
 SVGs carry `Content-Security-Policy: default-src 'none'; style-src 'unsafe-inline' https://fonts.googleapis.com;
 font-src https://fonts.gstatic.com; img-src data:; sandbox` and `nosniff`; the share doors add
@@ -301,6 +303,7 @@ through `fetchShareCard` (`PREVIEWS_ORIGIN`, `SHARE_CARD_TIMEOUT_MS`).
 | `400`  | no `url`, or one that is not a URL                                                                           | `no-store`            |
 | `404`  | not this app's share page on this host (or its `www.` twin), a malformed code, or the card door's `404`      | `no-store`            |
 | `405`  | not `GET` or `HEAD` (`Allow: GET, HEAD`)                                                                     | `no-store`            |
+| `429`  | the card door's `429` (its `Retry-After`)                                                                    | `no-store`            |
 | `501`  | `format` other than `json`                                                                                   | `no-store`            |
 | `503`  | the card door failing or unreachable                                                                         | `no-store`            |
 

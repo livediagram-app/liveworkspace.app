@@ -9,7 +9,7 @@ import type { Env } from './env';
 import { inTeamNow } from './fresh-teams';
 import { fail, json, notFound, unauthorized } from './http';
 import { isRememberedSharePassword, verifySharePassword } from './password-hash';
-import { guessRefusal, wrongGuessRefusal } from './share-guesses';
+import { codeRefusal, guessRefusal, wrongCodeRefusal, wrongGuessRefusal } from './share-guesses';
 import {
   ruleIsOn,
   signInRefusal,
@@ -105,11 +105,15 @@ export async function accessTo(env: Env, row: ItemRow, caller: Caller): Promise<
   // any visitor's does (one-explorer-contracts.md "Sharing and access"). Only a request that names a code asks.
   if (own && !caller.share) return own;
   if (!caller.person && !caller.share) return unauthorized();
+  // Someone with no access of their own, held for wrong codes (share-guesses.ts): refused before this one is read.
+  const held = !own && caller.share ? codeRefusal(caller.share) : null;
+  if (held) return held;
   const link = await linkFor(env, row.id, caller);
   if (own && !link?.public) return own;
-  if (row.trashed_at !== null) return notFound();
-  // An item the caller can't reach answers as missing, revealing nothing.
-  if (!link) return notFound();
+  // An item the caller can't reach answers as missing, revealing nothing. The code they sent for it is a wrong one.
+  if (row.trashed_at !== null || !link) {
+    return (caller.share && (await wrongCodeRefusal(env, caller.share))) || notFound();
+  }
   return linkAccess(
     env,
     row.id,

@@ -106,6 +106,15 @@ describe('oembed', () => {
     expect((await diagram.oembed(ask({ url: LINK }), { fetch: doFetch })).status).toBe(404);
   });
 
+  it("answers the card door's 429 with a wait: too many wrong codes from the visitor's network", async () => {
+    const { doFetch } = service(() => Response.json({}, { status: 429 }));
+    const res = await diagram.oembed(ask({ url: LINK }), { fetch: doFetch });
+    expect(res.status).toBe(429);
+    expect(res.headers.get('Retry-After')).toBe('60');
+    expect(res.headers.get('Cache-Control')).toBe('no-store');
+    expect(await res.json()).toEqual({ error: 'rate_limited' });
+  });
+
   it('answers 503 when the service fails or cannot be reached, and says so', async () => {
     const failing = service(() => new Response('boom', { status: 500 }));
     const res = await diagram.oembed(ask({ url: LINK }), { fetch: failing.doFetch });

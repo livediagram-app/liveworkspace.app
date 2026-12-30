@@ -128,3 +128,28 @@ describe('a live embed frame', () => {
       expect(await csp(`https://www.livediagram.app${path}`)).not.toContain('frame-ancestors');
   });
 });
+
+// previews.md "The share page's head": asked over the binding, so the visitor this Worker names is believed.
+describe('the share page', () => {
+  it('asks the previews service for the name over its binding, naming the visitor', async () => {
+    const { env: e } = env();
+    const asked: Request[] = [];
+    const WORKSPACE_MEDIA = {
+      fetch: async (input: RequestInfo | URL, init?: RequestInit) => {
+        asked.push(new Request(input, init));
+        // No name, so the shell goes out as built (HTMLRewriter is the Workers runtime's).
+        return new Response('{}', { status: 404 });
+      },
+    };
+    await worker.fetch(
+      new Request('https://www.livediagram.app/document/shared?s=CODE1234', {
+        headers: { 'CF-Connecting-IP': '203.0.113.7' },
+      }),
+      { ...(e as object), WORKSPACE_MEDIA } as never,
+    );
+    expect(asked.map((r) => new URL(r.url).pathname)).toEqual([
+      '/api/previews/share/CODE1234/card',
+    ]);
+    expect(asked[0]!.headers.get('X-Liveworkspace-Client-IP')).toBe('203.0.113.7');
+  });
+});

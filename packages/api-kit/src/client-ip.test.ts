@@ -1,5 +1,13 @@
 import { describe, expect, it } from 'vitest';
-import { addressRateKey, callerRateKey, clientIp, clientNetwork, clientRateKey } from './client-ip';
+import {
+  addressRateKey,
+  callerRateKey,
+  clientIp,
+  clientNetwork,
+  clientRateKey,
+  namedVisitorHeaders,
+  visitorIpOf,
+} from './client-ip';
 
 const req = (ip?: string) =>
   new Request('https://x.test/', { headers: ip ? { 'CF-Connecting-IP': ip } : {} });
@@ -74,5 +82,25 @@ describe('clientNetwork', () => {
     expect(clientNetwork('1:2:3')).toBe('1:2:3');
     expect(clientNetwork('1::2::3')).toBe('1::2::3');
     expect(clientNetwork('')).toBe('');
+  });
+});
+
+describe('naming the visitor to the index', () => {
+  it('names an address beside the key, and no one without either', () => {
+    expect(namedVisitorHeaders('203.0.113.7', 'key')).toEqual({
+      'X-Liveworkspace-Client-IP': '203.0.113.7',
+      'X-Liveworkspace-Proxy-Secret': 'key',
+    });
+    expect(namedVisitorHeaders(null, 'key')).toEqual({});
+    expect(namedVisitorHeaders('203.0.113.7', undefined)).toEqual({});
+  });
+
+  it("is the connection's address, and one a caller names only when there is none", () => {
+    const named = { 'X-Liveworkspace-Client-IP': '198.51.100.9' };
+    const of = (headers: Record<string, string>) =>
+      visitorIpOf(new Request('https://x.test/', { headers }));
+    expect(of({ ...named, 'CF-Connecting-IP': '203.0.113.7' })).toBe('203.0.113.7');
+    expect(of(named)).toBe('198.51.100.9');
+    expect(of({})).toBeNull();
   });
 });

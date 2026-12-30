@@ -7,6 +7,7 @@
 // A workspace frame opening a design shared with the person opens it by its link, as the Explorer does (WB53):
 // the link's code resolves the design and its role, the password gate asks when the link has one, and the code
 // rides every later request of the design.
+import { shareLoadErrorOf, type LoadError } from '@liveworkspace/workbench/lib/share-restriction';
 import type { Dispatch, MutableRefObject, SetStateAction } from 'react';
 import { capWorkbenchRole, type LiveDoc, type ShareRole } from '@livedesign/api-schema';
 import type { WorkbenchDesignSession } from '@/components/providers/workbench-session-context';
@@ -40,7 +41,7 @@ type WorkbenchBootstrapDeps = {
     setSelfParticipant: SetState<Participant>;
     setDesignId: SetState<string | null>;
     setDesignTrashed: (trashed: boolean) => void;
-    setLoadError: SetState<boolean>;
+    setLoadError: SetState<LoadError>;
     setDesignNotFound: SetState<boolean>;
     setDesignServerStored: (stored: boolean) => void;
     setIsOwner: SetState<boolean>;
@@ -95,7 +96,7 @@ export async function loadWorkbenchDesign({
       : await loadAsOwner(self.id, designId);
   } catch (err) {
     if (isDesignTrashedError(err)) set.setDesignTrashed(true);
-    else set.setLoadError(true);
+    else set.setLoadError(shareLoadErrorOf(err));
     settle();
     return;
   }

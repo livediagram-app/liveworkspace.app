@@ -1,4 +1,8 @@
 import { expandIpv6, unmappedAddress } from '@liveworkspace/sites/network';
+import {
+  WORKSPACE_CLIENT_IP_HEADER,
+  WORKSPACE_PROXY_SECRET_HEADER,
+} from '@liveworkspace/sites/workspace-proxy';
 
 // The caller's IP for rate-limit keying — Cloudflare's `CF-Connecting-IP`, the
 // trusted client IP at the edge. Falls back to a fixed bucket when the header is
@@ -49,3 +53,21 @@ export function clientNetwork(ip: string): string {
   // /56: the first three hextets and the high byte of the fourth.
   return `${hextets.slice(0, 3).join(':')}:${hextets[3]!.slice(0, 2)}00::/56`;
 }
+
+/**
+ * How a Worker of ours names the visitor it is answering to liveworkspace's index, beside its own index key as proof
+ * (liveworkspace/docs/specs/004-index/one-explorer-contracts.md "Reaching the index"), so what the index counts per
+ * network counts theirs. Empty with no visitor, or no key to prove one with.
+ */
+export function namedVisitorHeaders(
+  address: string | null | undefined,
+  key: string | null | undefined,
+): Record<string, string> {
+  if (!address || !key) return {};
+  return { [WORKSPACE_CLIENT_IP_HEADER]: address, [WORKSPACE_PROXY_SECRET_HEADER]: key };
+}
+
+/** The visitor a Worker of ours is answering: the connection's address, which Cloudflare puts on every request from
+ *  outside, else (a call over a service binding, from another of ours) the one that Worker names. */
+export const visitorIpOf = (request: Request): string | null =>
+  request.headers.get('CF-Connecting-IP') ?? request.headers.get(WORKSPACE_CLIENT_IP_HEADER);

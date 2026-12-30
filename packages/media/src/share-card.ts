@@ -18,8 +18,9 @@ export type ShareCardOptions = {
   fetch?: typeof fetch;
 };
 
-/** `denied`: the door's 404, or an answer with no name; `unavailable`: the service failed or could not be reached. */
-export type ShareCardAnswer = SharePreviewCard | 'denied' | 'unavailable';
+/** `denied`: the door's 404, or an answer with no name; `limited`: too many wrong codes from the visitor's network;
+ *  `unavailable`: the service failed or could not be reached. */
+export type ShareCardAnswer = SharePreviewCard | 'denied' | 'limited' | 'unavailable';
 
 /** Asks the card door for `code`, passing the visitor's address on, for `label`'s log lines. */
 export async function fetchShareCard(
@@ -39,6 +40,7 @@ export async function fetchShareCard(
       signal: AbortSignal.timeout(SHARE_CARD_TIMEOUT_MS),
     });
     if (res.status === 404) return 'denied';
+    if (res.status === 429) return 'limited';
     if (!res.ok) {
       console.warn(`[${label}] previews answered`, res.status);
       return 'unavailable';
