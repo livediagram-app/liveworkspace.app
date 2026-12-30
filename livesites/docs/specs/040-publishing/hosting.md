@@ -43,8 +43,9 @@ assets, which no name can reach: a name starts with a letter or a digit.
 - The router answers the app's host and forwards `/live/<name>` and everything under it to the host over its `HOST`
   binding, path kept ([Router app](../016-platform/router-app.md) "Published sites"). The host has no route of its
   own on the app's host, and none at all on staging, which it is reached on only through the staging router.
-- In production the host keeps the zone route `*/*`, for custom domains through Cloudflare for SaaS. The platform's own
-  hostnames (www, staging, mcp) are Worker custom domains, which Cloudflare answers before any route.
+- In production the host takes the zone route `*/*` when custom domains are switched on, and has no route until then
+  ([Custom domains](custom-domains.md) "Setting it up"). The platform's own hostnames (www, staging, mcp)
+  are Worker custom domains, which Cloudflare answers before any route.
 
 ## Finding a site
 

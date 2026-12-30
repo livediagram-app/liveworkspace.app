@@ -133,12 +133,22 @@ removed with it. A domain that never went Live is released after 7 days (above).
 1. A **Cloudflare for SaaS** subscription on the `livesites.app` zone.
 2. The **fallback origin**: a proxied DNS record `sites.livesites.app` (an `AAAA` to `100::`, Cloudflare's
    "originless" address), set as the zone's custom hostname fallback origin.
-3. The host Worker's **route** `*/*` on the zone, so custom hostnames reach it (the platform's own hostnames are
-   Worker custom domains, which take precedence over routes).
-4. An **API token** with `SSL and Certificates: Edit` on the zone only, as the api's secret `CLOUDFLARE_SAAS_TOKEN`
-   (`wrangler secret put`), never in a file. The zone's id goes in `SAAS_ZONE_ID` (a var).
-5. `CUSTOM_DOMAINS = "true"` on the api.
+3. An **API token** with `SSL and Certificates: Edit` on the zone only, as the api's secret `CLOUDFLARE_SAAS_TOKEN`
+   (`wrangler secret put`), never in a file.
+4. Then **one change to the repo**, merged and shipped by Deploy Production:
+   - `CUSTOM_DOMAINS = "true"` and `SAAS_ZONE_ID` (the zone's id) in the top-level `[vars]` of `apps/api/wrangler.toml`;
+   - the host Worker's **route** `*/*` on the zone, uncommented in `apps/host/wrangler.toml`, so custom hostnames reach
+     it (the platform's own hostnames are Worker custom domains, which take precedence over routes).
+
+The order matters: until step 1 is done Cloudflare refuses a `*/*` route ("You cannot use a wildcard host without
+Cloudflare for SaaS", code 10022), which fails the host's deploy and, with it, the whole of Deploy Production. So the
+route is not in the repo while custom domains are off, and `apps/host/src/custom-domains-route.test.ts` fails when it is
+there with `CUSTOM_DOMAINS` off or missing with it on.
+
+Turning custom domains off again is the same change undone, then deleting the route in the dashboard (the zone's Workers
+Routes): `wrangler deploy` leaves the routes a config no longer names.
 
 Staging uses its own fallback origin (`sites-staging.livesites.app`) on the same zone, its own token, and the same
-steps with `--env staging`, except step 3: the staging host has no route at all (its free addresses come through the
-staging router's binding), so a custom domain on staging is set up and checked but not served until it is given one.
+steps with `--env staging` and `[env.staging.vars]`, except the route: the staging host never has one (its free
+addresses come through the staging router's binding, and `*/*` on the zone is production's), so a custom domain on
+staging is set up and checked but not served.
