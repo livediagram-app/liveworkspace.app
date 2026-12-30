@@ -8,7 +8,7 @@ hooks and the merge driver, `link status --fail-behind`, and [Diagram sources](d
 
 A **repository link** binds a directory in a code repository to documents in livediagram, so the people and agents
 working in that repository find, read and change its diagrams without leaving it. livediagram is the **single source
-of truth**: what a repository holds of a document is a **snapshot** of it at a known revision, never its home, as
+of truth**, except for diagrams the repository is [in charge of](#when-the-repository-is-in-charge): what a repository holds of a document is a **snapshot** of it at a known revision, never its home, as
 [Google Drive sync](../../../../liveworkspace/docs/specs/005-drive/drive.md) is a copy and never a location.
 
 ## Why
@@ -21,7 +21,7 @@ of truth**: what a repository holds of a document is a **snapshot** of it at a k
 
 ## Principles
 
-1. **livediagram owns every document.** A snapshot in a repository is derived; a change made to it is a proposal that
+1. **livediagram owns every document** the repository is not [in charge of](#when-the-repository-is-in-charge). A snapshot in a repository is derived; a change made to it is a proposal that
    reaches livediagram as a [changeset](../024-agents/agent-changesets.md), or does not count.
 2. **Files are optional.** A link works with no files at all; the CLI reaches the covered documents remotely.
 3. **A snapshot says how old it is.** Every mirrored tab records its revision, so any reader knows what it holds.
@@ -47,6 +47,7 @@ documents = ["doc_3h9x2a"]         # and any single documents, from anywhere the
 level = "files"                    # none | index | files; default index
 dir = "docs/diagrams"              # relative to this file; default diagrams
 images = true                      # at files: save the diagrams' images here too; default false
+in_charge = true                   # at files: these diagrams lock in livediagram and change by pull request; default false
 
 [hooks]
 block = false                      # true: a commit fails when its sync cannot run
@@ -65,9 +66,23 @@ These are every table and key a link file holds; [Diagram sources](diagram-sourc
   refused with the profile to use; a deployment link never contacts livediagram.app.
 - **Images** are saved only when `images = true`, never by default ([Images](#images)). It needs `level = "files"`;
   at another level it is refused, naming the fix.
+- **`in_charge`** puts the repository [in charge](#when-the-repository-is-in-charge) of the covered diagrams. It needs
+  `level = "files"`; at another level it is refused, naming the fix. On its own it locks nothing: the livediagram GitHub App must be connected too.
 - **Several links.** A command acts on the nearest `livediagram.toml` at or above the working directory; `--all`
   acts on every link below it. Two links covering one document each keep their own snapshot.
 - **Unknown keys** are refused by name, so a typo never silently does nothing.
+
+## When the repository is in charge
+
+With `in_charge = true` and the livediagram GitHub App connected, the mirror file is the diagram's home and livediagram
+shows it: locked, unlocked to edit by someone who can push, and locked again as a pull request
+([Diagrams kept in GitHub](github-diagrams.md) owns all of it). For those diagrams:
+
+- `sync` never writes, moves or removes the mirror file, and never reports it as `behind`, `ahead` or `diverged`: its state is
+  **kept**. It rewrites the outline file when the mirror file changed, and `INDEX.md` from the mirror file.
+- `push` is refused: a change goes in by editing the file in a branch, or by unlocking the diagram.
+- A diagram livediagram does not hold locked (the App not connected, not the connector's to manage, not in the file yet)
+  syncs as every other diagram does.
 
 ## Mirror levels
 
