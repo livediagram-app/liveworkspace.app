@@ -2,101 +2,85 @@
 
 ## Overview
 
-The model half of the event-storming photo import ([Event storming](event-storming.md#import-a-photo-of-the-wall).
+The model half of the event-storming photo import ([Event storming](event-storming.md#import-a-photo-of-the-wall)).
 The stickies are FOUND in the browser by classical computer vision; `POST /api/ai/read-notes`
-is asked only to read the handwriting on the crops that came out of that. It is the only
-model call the api worker makes: livediagram has no in-editor AI assistant (connected AI
-tools work through the [MCP server](../015-api/mcp-server.md) and API tokens instead).
+is asked only to read the handwriting on the crops that came out of that.
 
-The server reader is optional. It needs a model key (`GOOGLE_AI_STUDIO_API_KEY`, or a generic
-`AI_API_KEY` + `AI_BASE_URL` + `AI_VISION_MODEL`) in the api worker environment. With none,
-`GET /api/capabilities` reports `aiEnabled: false`, the route answers 503, and the editor reads
-the crops in the browser instead (`apps/editor/lib/reading/select.ts`), so the photo import still
-works and nothing leaves the device. The server reader wins when it exists because it reads
-markedly better.
+It follows the platform's AI rules
+([ai-keys.md "In the apps"](../../../../liveworkspace/docs/specs/003-accounts/ai-keys.md#in-the-apps)): the notes are
+read by **built-in AI** (Cloudflare Workers AI, the api worker's `AI` binding) unless a person's or a team's **own
+key** applies, and by no AI at all for an account with **No AI** on. There is no key of the reader's own to set up.
+
+A deployment without the `AI` binding still reads photos: `GET /api/capabilities` reports `aiEnabled: false` and the
+editor reads the crops in the browser (`apps/editor/lib/reading/select.ts`), so nothing leaves the device. The server
+reader wins where it exists because it reads markedly better.
 
 ## Capability detection
 
-`GET /api/capabilities` (no auth) returns `aiEnabled: boolean`, `true` iff a model key
-resolves to a provider (below). The editor fetches it once at mount and fails closed on a
-network error. The fetch is deferred while a visitor is behind a share-link password gate
-([Share password](../013-workspace/share-password.md)).
+`GET /api/capabilities` (no auth) returns `aiEnabled: boolean`, `true` iff the api worker has its `AI` binding. The
+editor fetches it once at mount and fails closed on a network error. The fetch is deferred while a visitor is behind
+a share-link password gate ([Share password](../013-workspace/share-password.md)).
 
-## Whose model? The key says.
+## Which AI reads the notes
 
-The PROVIDER is inferred from WHICH KEY IS SET, because a key is provider-specific, so the
-variable that holds it should say whose it is, and the endpoint follows.
+| Who reads            | When                                                                                 | What it costs                                  |
+| -------------------- | ------------------------------------------------------------------------------------ | ---------------------------------------------- |
+| The team's key       | The diagram is a team's, the team has a key, and the reader is a signed-in member    | Its owner's bill with the provider; no credits |
+| The person's own key | They have one, and did not pick built-in AI for that team's work                     | Their bill with the provider; no credits       |
+| Built-in AI          | No key applies: the default, for guests too                                          | The day's cap; with Pro on, AI credits         |
+| This device          | No AI, no `AI` binding, the cap or the credits used, or chosen before a charged read | Nothing                                        |
 
-| key var                                          | provider | base URL                                                  | default model           |
-| ------------------------------------------------ | -------- | --------------------------------------------------------- | ----------------------- |
-| `GOOGLE_AI_STUDIO_API_KEY`                       | google   | `https://generativelanguage.googleapis.com/v1beta/openai` | `gemini-2.5-flash-lite` |
-| `AI_API_KEY` + `AI_BASE_URL` + `AI_VISION_MODEL` | generic  | whatever `AI_BASE_URL` says                               | none, `AI_VISION_MODEL` |
-
-The generic row is Mistral, OpenRouter, a local llama.cpp or Ollama: anything that speaks
-the OpenAI chat-completions wire.
-
-- **Google outranks the generic key.** Set beside `GOOGLE_AI_STUDIO_API_KEY`, `AI_API_KEY`
-  serves nothing, so it is logged as an error on every resolution (`[ai] AI_API_KEY is set
-but unused`) rather than left as a dead secret nobody notices.
-- **A half-configured generic key resolves to no provider.** `AI_API_KEY` without
-  `AI_BASE_URL` or `AI_VISION_MODEL` logs one loud line and the reader hides, exactly as with
-  no key.
-- **The log never carries content.** A failed read logs codes, counts and lengths (a provider's status,
-  the crops sent, the byte length of an unparseable reply or error body), never the model's reply or
-  the provider's body: both can hold the author's handwriting.
-- **Which model.** `AI_VISION_MODEL`, else the Google default `gemini-2.5-flash-lite`.
-  Reading handwriting is literal work: measured on a real wall the small model read 99% of
-  the words against 95% for a bigger flash model, at about a quarter of the cost and four
-  times the speed (docs/research/vision/handwriting-readers.md). These models spend tokens on
-  reasoning before the answer, so `max_tokens` must leave room for it.
+- **Every read goes through the shared client** (`callModel` in `@liveworkspace/ai`), with the same prompt and the
+  same checks of the answer whichever AI reads.
+- **The built-in model** is the platform's picture model (`BUILT_IN_VISION_MODEL`), Gemma 4 26B A4B, its thinking off.
+  Measured on photos of real walls (neat and scrawled marker, steep angles, dim light, faint pencil, glare) it read
+  about nine words in ten and invented none, with the fewest wrong characters of the Workers AI models tried and the
+  lowest price
+  ([Handwriting readers](../../research/vision/handwriting-readers.md#built-in-ais-models-measured)).
+- **One more ask.** Built-in AI that fails, or whose answer cannot be read, is asked once more before the request
+  fails: one bad answer would lose every note of its batch. The second ask spends nothing. A key is asked once: its
+  owner pays for each call.
+- **The log never carries content.** A failed read logs codes, counts and lengths (the provider, the crops sent, the
+  length of an answer that could not be read), never the model's reply: it holds the author's handwriting.
 
 ## On your own key
 
-The platform's rule ([ai-keys.md "In the apps"](../../../../liveworkspace/docs/specs/003-accounts/ai-keys.md#in-the-apps)):
-a signed-in person with their own key (Settings › AI) has the notes read by it, on the key's provider and model (Claude or OpenAI, both of which read pictures), in place of the deployment's model or the
-device.
-
-- **Only their own key.** A read names no canvas, so a team's key does not apply here; the person's personal key
-  does.
-- **The route asks accounts first.** For a signed-in person in person (their own bearer), before the gate, which
-  needs the answer: a key reads the crops whether or not the deployment has a model, and spends neither the
-  deployment's daily budget (`AI_DAILY_CAP`) nor anything else built-in AI counts. The gate's origin allow-list,
-  sign-in check and per-network rate limiter still run on a key. No key: the deployment's model, as below.
-- **The editor asks when a photo is read.** Where the deployment has no model (`aiEnabled` false), a signed-in
-  person's import asks once whether they have a key (`GET /api/workspace/account/ai-key`, never on load); on a key
-  the server reads, and a re-read in the same review goes the same way.
-- **A key that fails** (`ai_key_failed`: refused, out of credit, a model it can't use) is said in the review with
-  **Fix Key**, and the notes are not sent to the deployment's model or read on the device instead.
-- **The review shows the source line** (`AiSource`) under its reading progress: **Built-in AI** (the deployment's
-  model or this device, both included with livediagram) or **Your Key** with the provider and model, and **Use Your
-  Own Key** or **Change**, which opens Settings on its AI category over the review.
+- **Whose key.** The request names the diagram's team (`teamId`), and accounts decides which key applies, by
+  [Which key wins](../../../../liveworkspace/docs/specs/003-accounts/ai-keys.md#which-key-wins). A team the person is
+  not in changes nothing.
+- **Only in person.** Accounts is asked only for a signed-in person's own request, after the gate and the crops' checks.
+- **It spends nothing of built-in AI's**: neither the day's cap (`AI_DAILY_CAP`) nor AI credits. The gate's origin
+  allow-list, sign-in check and per-network rate limiter still run.
+- **The editor asks when a photo is read**, never on load (`GET /api/workspace/account/ai-key`): where the deployment
+  has no built-in AI, so a key still reads; and before a read it would otherwise charge, so someone on a key is never
+  shown a cost or asked to choose. A re-read in the same review goes the same way.
+- **A key that fails** (`ai_key_failed`) is said once in the review, by the source line with **Fix Key**, and the
+  notes are never sent to built-in AI or read on the device instead: refused, out of credit, a model it can't use, or **a model that can't
+  read pictures** (`no-pictures`: "The chosen model cannot read pictures. Choose another in Settings.").
+- **The review shows the source line** (`AiSource`) under its reading progress: **Built-in AI**, or **Your Key** (or
+  **Your Team's Key**) with the provider and model, and **Setup Key** or **Change**, which opens Settings on its AI
+  category over the review.
 
 ## No AI
 
-With the account's No AI on ([ai-keys.md "No AI"](../../../../liveworkspace/docs/specs/003-accounts/ai-keys.md#no-ai)),
-the editor reads every photo on this device: it asks no key, offers no charged read, shows no AI source line, and the
-route answers `403 ai_off` if called.
+With No AI on, the person's own or their team's
+([ai-keys.md "No AI"](../../../../liveworkspace/docs/specs/003-accounts/ai-keys.md#no-ai)), the AI reader is hidden:
+the editor reads every photo on this device, asks no key, offers no charged read and shows no AI source line, and the
+route answers `403 ai_off` if called. The import itself stays, as it needs no AI service.
 
 ## The route
 
-- **Admission** (`routes/ai-gate.ts`), in this order: a provider resolves → origin allow-list
-  → sign-in-only flag → owner → method → rate limiter. The origin check runs before auth so a
-  third-party site cannot probe the endpoint for state, and the rate limiter runs last so a
-  refused caller never spends anyone's budget.
-- **Body**: `{ crops: { id, image }[] }`, at most `READ_MAX_CROPS_PER_REQUEST` (6) crops per
+- **Admission** (`routes/ai-gate.ts`), in this order: origin allow-list → sign-in-only flag → owner → method → rate
+  limiter. The origin check runs before auth so a third-party site cannot probe the endpoint for state.
+- **Then**, in this order: the body and its crops are checked, accounts says which key applies, and, for built-in AI
+  alone, the `AI` binding, the day's cap and the read's AI credits. So a malformed or refused request never spends
+  anyone's budget.
+- **Body**: `{ crops: { id, image }[], teamId? }`, at most `READ_MAX_CROPS_PER_REQUEST` (6) crops per
   call, each a data URL of at most `CROP_MAX_BYTES` in one of `image/jpeg`, `image/png`,
   `image/webp`. The client batches a bigger run and sends two batches at a time. Six, not
-  sixteen: a 16-image request was answered 503 "high demand" every time by a hosted flash
-  model while a 5-image request succeeded every time, and smaller batches also read the
-  handwriting markedly better.
+  sixteen: smaller batches fail less often and read the handwriting markedly better.
 - **Never the whole photo.** A crop is one sticky; whoever is standing in front of the wall
-  stays in the browser.
-- **A strict schema where the provider has one.** The google preset sends
-  `response_format: { type: 'json_schema', strict: true }` with the answer shape. JSON mode
-  alone was not enough: `gemini-2.5-flash-lite` failed two batches of seven in one run with
-  broken quoting, a dropped field, or a truncated answer, and one bad answer fails every note
-  of its batch. The generic preset keeps JSON mode, because what a custom endpoint
-  supports is unknown; strict validation applies to every provider regardless.
+  stays in the browser. With a key, the crops go to that key's provider.
 - **Answer**: `{ texts: { id, text, legible }[] }`. `legible: false` with empty text is a real
   answer (the paper was there, the words were not readable) and it still becomes a note,
   empty, for the author to fill in.
@@ -105,18 +89,17 @@ route answers `403 ai_off` if called.
 
 - Auth required: an account access token or a guest token.
 - With Pro on, a read also spends AI credits of the month, one for every 24 of its notes, from the owner of the
-  diagram it is read into, after the gate and before the model is called ([AI credits (Pro)](#ai-credits-pro)). With
+  diagram it is read into, after the gate and before built-in AI is called ([AI credits (Pro)](#ai-credits-pro)). With
   Pro off nothing of that runs.
 - Per-IP rate limiter (`AI_RATE_LIMITER` binding, 20 req/60 s). Optional: absent on
   deployments falls through to "allow".
-- A daily cap on the whole deployment's reader requests, last in the gate, so a caller the
-  rest of it refused never spends one. The per-IP limiter alone still lets one address spend
-  28,800 requests a day, and guests are admitted, so nothing else bounds the provider bill.
+- A daily cap on the whole deployment's built-in reader requests, counted after the gate, the crops' checks and the
+  key, so none of those refusals spends one. The per-IP limiter alone still lets one address spend
+  28,800 requests a day, and guests are admitted, so nothing else bounds the Workers AI bill.
   The cap defaults to **1,000 requests a UTC day** (`AI_DAILY_CAP`, a Worker var, overrides
   it with a positive whole number). A request is about six stickies, so that is roughly a
-  hundred large walls a day, and at `gemini-2.5-flash-lite`'s prices well under a dollar a
-  day at the cap. Past it the gate answers `429 ai_quota`, the same answer as a provider
-  out of quota, so the editor reads the rest on the device and says "AI is resting for
+  hundred large walls a day, and at the built-in model's prices about $0.25 a
+  day at the cap. Past it the route answers `429 ai_quota`, so the editor reads the rest on the device and says "AI is resting for
   today" ([Event storming](event-storming.md)). The count lives in one instance of the
   worker's existing `PERSON_STORE` Durable Object, named `~ai-daily-budget` (no person id
   starts with `~`), under one storage key holding the day and its count; a new UTC day
@@ -146,27 +129,27 @@ Error responses follow the standard worker envelope, `{ "error": "<token>" }`:
 | `method_not_allowed` | 405    | Anything but a `POST`.                                          |
 | `crops_too_large`    | 413    | Too many crops, or a crop over `CROP_MAX_BYTES`.                |
 | `rate_limited`       | 429    | The caller's per-IP request budget is spent.                    |
-| `ai_quota`           | 429    | The model key has spent its quota, or the day's cap is spent.   |
+| `ai_quota`           | 429    | The day's cap on built-in reads is spent.                       |
 | `ai_credits_used`    | 429    | With Pro on, the payer's month of AI credits is used.           |
-| `ai_error`           | 502    | The upstream model call failed or answered unusably.            |
-| `ai_not_configured`  | 503    | No model key on this deployment (the default).                  |
+| `ai_error`           | 502    | The model call failed or answered unusably.                     |
+| `ai_off`             | 403    | No AI is on, for the account or in the team's work.             |
+| `ai_key_failed`      | 422    | The key was refused, can't be opened, or can't read pictures.   |
+| `ai_not_configured`  | 503    | No `AI` binding on this deployment, and no key applies.         |
 
 A request with no identity at all gets the worker-wide `bad_request` 400 every owner-scoped
 route sends.
 
 ## Environment
 
-| Variable                                  | Where                 | Purpose                                                                                          |
-| ----------------------------------------- | --------------------- | ------------------------------------------------------------------------------------------------ |
-| `GOOGLE_AI_STUDIO_API_KEY` / `AI_API_KEY` | Worker secret         | The model keys; either enables the reader. None = the photo reader is hidden.                    |
-| `AI_BASE_URL`                             | Worker var (generic)  | The OpenAI-compatible chat-completions base for `AI_API_KEY`.                                    |
-| `AI_VISION_MODEL`                         | Worker var (optional) | The reader's model. Defaults to `gemini-2.5-flash-lite` on Google; required for the generic key. |
-| `AI_ALLOWED_ORIGINS`                      | Worker var (optional) | Comma-separated `Origin` values that may call the reader. Unset = no check.                      |
-| `AI_REQUIRE_SIGN_IN`                      | Worker var (optional) | `"true"` requires a verified access token (rejects the guest path with 401).                     |
-| `AI_DAILY_CAP`                            | Worker var (optional) | The deployment's reader requests a UTC day. Unset or not a positive whole number = 1000.         |
+| Variable             | Where                 | Purpose                                                                                           |
+| -------------------- | --------------------- | ------------------------------------------------------------------------------------------------- |
+| `AI`                 | Worker binding        | Workers AI, shared with every built-in AI feature. Absent = photos are read in the browser.       |
+| `AI_ALLOWED_ORIGINS` | Worker var (optional) | Comma-separated `Origin` values that may call the reader. Unset = no check.                       |
+| `AI_REQUIRE_SIGN_IN` | Worker var (optional) | `"true"` requires a verified access token (rejects the guest path with 401).                      |
+| `AI_DAILY_CAP`       | Worker var (optional) | The deployment's built-in reader requests a UTC day. Unset or not a positive whole number = 1000. |
 
-Set the keys via `wrangler secret put <the key var>` for production; drop them into
-`apps/api/.dev.vars` for local dev (gitignored).
+The reader has no secret. `GOOGLE_AI_STUDIO_API_KEY`, `AI_API_KEY`, `AI_BASE_URL` and `AI_VISION_MODEL` are no longer
+read; one still set on a Worker does nothing.
 
 ## Telemetry
 
@@ -278,7 +261,7 @@ max? }` and the model is not called. `used` and `max` are the payer's own number
 
 **Before the read: the choice.** With Pro on, once the stickies are found and before anything is sent, a read the
 editor expects to be charged asks how to read. Charged means: the reader is signed in, the server reader is available
-(`aiEnabled`), and the diagram is not a guest's (its owner, as the document load named it, is an account or a team;
+(`aiEnabled`), no key applies ([On your own key](#on-your-own-key)), and the diagram is not a guest's (its owner, as the document load named it, is an account or a team;
 `itemPayer` in `@liveworkspace/subscription`). Above the review's Cancel and Add, a panel:
 
 - **Read 30 Notes with AI · Uses 2 AI credits** (the primary; the cost is `usesAiCredits`). Under it, what is left
@@ -294,7 +277,7 @@ editor expects to be charged asks how to read. Charged means: the reader is sign
   **Upgrade Team**, **Ask an Admin**, nothing for anyone else), and Read on This Device stays.
 - Nothing is read until a choice is made; a box moved or drawn meanwhile is read again on the device.
 
-An uncharged read (Pro off, a reader who is not signed in, a guest's diagram, no server reader) shows no choice and
+An uncharged read (Pro off, a key that applies, a reader who is not signed in, a guest's diagram, no server reader) shows no choice and
 starts at once, exactly as before. If the server's word differs from the editor's guess (it charges nobody), the read
 simply goes ahead and no line is drawn.
 
@@ -317,7 +300,7 @@ The date is the first of next month (UTC), as the reader's locale writes it.
 
 ### The wire
 
-- `ReadNotesRequest` gains `documentId?`, `read?` (the read's id: 8 to 64 of `A-Z a-z 0-9 _ -`), `notes?` (the
+- Beside the crops and `teamId?`, `ReadNotesRequest` gains `documentId?`, `read?` (the read's id: 8 to 64 of `A-Z a-z 0-9 _ -`), `notes?` (the
   photo's found notes, 1 to 400) and `pass?`. The editor sends them only with Pro on.
 - `ReadNotesResponse` gains `credits?: { owner, pass, used?, max? }` when the read was counted: the payer's scope
   (`p:<accountId>` or `t:<teamId>`), the read pass, and what is used and the limit for the payer themself or a
@@ -330,7 +313,7 @@ The date is the first of next month (UTC), as the reader's locale writes it.
 
 ### Cost
 
-With Pro off: nothing more. With Pro on, a read's first request makes one index grant read (when it names a
+With Pro off: nothing more. With Pro on, a built-in read's first request makes one index grant read (when it names a
 diagram and carries no grant) and one spend at the subscription service; every later request of the read verifies
 the pass (one HMAC) and makes no request.
 

@@ -60,3 +60,42 @@ describe('the reading pills while the graphics card reads', () => {
     expect(screen.getByTestId('photo-rereading').querySelector('.animate-spin')).not.toBeNull();
   });
 });
+
+// Which failure it was, in words, never a code (docs/specs/021-event-storming/note-reader.md).
+describe('a read that failed', () => {
+  it('says why in words', () => {
+    render(<PhotoStatus {...base} reading={false} readError="ai_error" />);
+    expect(
+      screen.getByText(/^The reader could not finish\. Type the words in yourself\.$/),
+    ).toBeTruthy();
+  });
+
+  it('says the key’s own reason, such as a model that cannot read pictures', () => {
+    render(
+      <PhotoStatus
+        {...base}
+        reading={false}
+        readError="ai_key_failed"
+        keyFailure={{ source: 'team', provider: 'openai', kind: 'no-pictures' }}
+      />,
+    );
+    const words = screen.getByText(/The chosen model cannot read pictures\. Choose another/);
+    expect(words.className).not.toContain('sr-only');
+  });
+
+  it('only speaks the key’s reason when the source line shows it, beside its Fix Key', () => {
+    render(
+      <PhotoStatus
+        {...base}
+        reading={false}
+        readError="ai_key_failed"
+        keyFailure={{ source: 'account', provider: 'openai', kind: 'no-pictures' }}
+        keyFailureSaid
+      />,
+    );
+    const words = screen.getByText(/The chosen model cannot read pictures/);
+    expect(words.className).toContain('sr-only');
+    expect(words.closest('[aria-live="polite"]')).toBeTruthy();
+    expect(screen.getByText(/Type the words in yourself\./).className).not.toContain('sr-only');
+  });
+});

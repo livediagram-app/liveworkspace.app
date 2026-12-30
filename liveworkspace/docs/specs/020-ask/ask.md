@@ -166,7 +166,9 @@ the image as a content part (`image_url`, a `data:` URL). The model is `BUILT_IN
 own text model, which Workers AI serves with pictures; a request of text alone is unchanged. A key's request carries
 the picture to its provider (Claude and OpenAI both read pictures). The first feature to send one is liveplanner's
 Add from Photo, a read counted as one of Ask's built-in questions
-([card-from-photo.md](../../../../liveplanner/docs/specs/026-plan/card-from-photo.md#which-ai-reads-it)); the picture is
+([card-from-photo.md](../../../../liveplanner/docs/specs/026-plan/card-from-photo.md#which-ai-reads-it)); livediagram's
+photo reader sends its sticky notes the same way, on a daily budget of its own
+([note-reader.md](../../../../livediagram/docs/specs/021-event-storming/note-reader.md#which-ai-reads-the-notes)). The picture is
 made small in the browser first and is never stored or logged on the way.
 
 ## Built-in AI's allowance

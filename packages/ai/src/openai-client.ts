@@ -6,6 +6,7 @@
 // (github.com/openai/openai-node, src/resources/responses/responses.ts).
 import { ModelCallError, type ModelFailureKind } from './model-failure';
 import { OPENAI_RESPONSES_URL, type OpenAiRequest } from './openai-request';
+import { refusesPictures } from './picture-refusal';
 import { eventData, parseEvent } from './sse';
 
 /** A failed OpenAI call. Its message is the kind's words; it holds no key, no request and no API message. */
@@ -44,7 +45,7 @@ const KIND_OF_STATUS: Readonly<Record<number, ModelFailureKind>> = {
   503: 'overloaded',
 };
 
-type ErrorFields = { code?: unknown; type?: unknown };
+type ErrorFields = { code?: unknown; type?: unknown; message?: unknown };
 
 const kindOfFields = (error: ErrorFields | null | undefined): ModelFailureKind | undefined =>
   (typeof error?.code === 'string' ? KIND_OF_CODE[error.code] : undefined) ??
@@ -54,9 +55,10 @@ const kindOfFields = (error: ErrorFields | null | undefined): ModelFailureKind |
  *  (`{ error: { message, type, param, code } }`). */
 export function openAiFailureKind(status: number | undefined, body: unknown): ModelFailureKind {
   const error = (body as { error?: ErrorFields } | null)?.error;
-  return (
-    kindOfFields(error) ?? (status === undefined ? undefined : KIND_OF_STATUS[status]) ?? 'other'
-  );
+  const known = kindOfFields(error);
+  if (known) return known;
+  if (refusesPictures(status, error?.message)) return 'no-pictures';
+  return (status === undefined ? undefined : KIND_OF_STATUS[status]) ?? 'other';
 }
 
 /** The headers of a request. The key goes here and nowhere else. */

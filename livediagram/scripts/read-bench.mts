@@ -5,7 +5,10 @@
 // of reader stays a MEASUREMENT rather than a memory — when in-browser models
 // get better (and they will), re-run this and see whether the answer moved.
 //
-//   pnpm bench:readers --photo <wall.png> --truth <labels.json> [--model <id>]
+//   pnpm bench:readers --photo <wall.png> --truth <labels.json> --base <url> --model <id> [--key-var <NAME>]
+//
+// `--base` is any OpenAI-compatible endpoint (Workers AI's is https://api.cloudflare.com/client/v4/accounts/<id>/ai/v1),
+// and `--key-var` the environment variable holding its key, when it needs one. Without `--base` the crops are only cut.
 //
 // `--photo` is a PNG of the wall (export one from the phone JPEG; PNG keeps the
 // script dependency-free). `--truth` holds one entry per crop, labelled by eye
@@ -355,10 +358,12 @@ async function readViaEndpoint(
         // The worker's own budget. A thinking model spends part of it on
         // reasoning, so a tight one truncates the answer (finish_reason=length).
         max_tokens: 2000,
-        // The worker's own choice per provider (docs/specs/021-event-storming/note-reader.md): a strict schema for
-        // Google, JSON mode for a generic endpoint.
+        // Held to the answer's shape, or JSON mode with `--schema json`.
         response_format: opts.strict
-          ? { type: 'json_schema', json_schema: READ_NOTES_SCHEMA }
+          ? {
+              type: 'json_schema',
+              json_schema: { name: 'read_notes', strict: true, schema: READ_NOTES_SCHEMA },
+            }
           : { type: 'json_object' },
         messages: [
           { role: 'system', content: prompt },
@@ -453,13 +458,17 @@ async function main() {
   // Score against the ids the labels actually landed on.
   const truthById: Record<string, string> = {};
   for (const { note, id } of pairs) truthById[String(id)] = note.text;
-  const model = arg('model') ?? 'gemini-2.5-flash-lite';
-  const base = arg('base') ?? 'https://generativelanguage.googleapis.com/v1beta/openai';
-  const keyVar = arg('key-var') ?? 'GOOGLE_AI_STUDIO_API_KEY';
-  const key = process.env[keyVar];
+  const base = arg('base');
+  const model = arg('model');
+  if (!base || !model) {
+    console.log('labels matched; pass --base and --model to score a reader');
+    return;
+  }
+  const keyVar = arg('key-var');
+  const key = keyVar ? process.env[keyVar] : undefined;
   const batch = Number(arg('batch') ?? 6);
-  // `--schema json` reproduces JSON mode; the default is the worker's strict
-  // schema for a known provider.
+  // `--schema json` reproduces JSON mode; the default is a strict
+  // schema of the answer.
   const strict = (arg('schema') ?? 'strict') !== 'json';
 
   console.log(`reading ${crops.length} crops with ${model} (batches of ${batch})…`);

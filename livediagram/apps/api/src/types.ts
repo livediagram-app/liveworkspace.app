@@ -165,22 +165,6 @@ export type Env = {
   // Public origin used to build links in emails (optional). Defaults to
   // "https://www.livediagram.app".
   APP_BASE_URL?: string;
-  // WHOSE model reads sticky notes from a photo, and where
-  // (docs/specs/021-event-storming/note-reader.md). The PROVIDER is inferred
-  // from which of these keys is set, because a key is provider-specific and its
-  // name should say so — see ai-provider.ts. None = the photo reader is hidden
-  // (capabilities reports aiEnabled:false and /api/ai/read-notes answers 503),
-  // which is the default when unset.
-  //
-  // Set via `wrangler secret put <NAME>` in production; drop into
-  // `apps/api/.dev.vars` for local dev (gitignored, never commit).
-  GOOGLE_AI_STUDIO_API_KEY?: string;
-  // Any other OpenAI-compatible endpoint (Mistral, OpenRouter, a local
-  // llama.cpp or Ollama). Needs AI_BASE_URL and AI_VISION_MODEL with it.
-  AI_API_KEY?: string;
-  AI_BASE_URL?: string;
-  // The reader's model, beating the Google default.
-  AI_VISION_MODEL?: string;
   // Per-IP rate limiter for POST /api/ai/read-notes. Caps AI requests at
   // 20/60s per IP so a single client can't exhaust the operator's model budget.
   // Optional: absent falls through to "allow".

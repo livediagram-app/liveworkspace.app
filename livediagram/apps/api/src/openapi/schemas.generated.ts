@@ -6369,6 +6369,9 @@ export const COMPONENT_SCHEMAS: ComponentSchemas = {
       },
       "read": {
         "type": "string"
+      },
+      "teamId": {
+        "type": "string"
       }
     },
     "required": [

@@ -12,7 +12,7 @@
     "typecheck": "turbo run typecheck --filter=@livediagram/*",
     "staging:check": "turbo run staging:check --filter=@livediagram/*",
     "licences": "pnpm --filter @livediagram/marketing licences",
-    "bench:readers": "tsx scripts/read-bench.mts",
+    "bench:readers": "node --import ../scripts/ts-source-hooks.mjs scripts/read-bench.mts",
     "bench:stroke-points": "node --expose-gc --import ../scripts/ts-source-hooks.mjs ../packages/element-model/scripts/stroke-points-bench.ts packages/document/src/index.ts",
     "demo:sticky-vision:build": "node docs/demo/sticky-vision/build.mjs",
     "demo:sticky-vision": "pnpm demo:sticky-vision:build && node docs/demo/sticky-vision/serve.mjs",

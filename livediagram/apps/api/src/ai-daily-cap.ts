@@ -1,14 +1,14 @@
 // The deployment's daily cap on reader requests (docs/specs/021-event-storming/note-reader.md "Security").
 //
 // The per-IP limiter bounds one address to 20 a minute, which is still 28,800 a day, and guests are admitted, so on
-// its own nothing bounds the provider bill. This counts every request the rest of the gate admitted, across the
+// its own nothing bounds the Workers AI bill. This counts every request built-in AI is asked to read, across the
 // whole deployment, per UTC day. The count lives in one instance of the worker's existing PERSON_STORE Durable
 // Object (no new binding, secret or migration), under a name no person id can take: ids are server-minted
 // (`guest_<uuid>` or an account id), and none starts with `~`.
 
 import type { Env } from './types';
 
-/** Reader requests a UTC day when `AI_DAILY_CAP` is unset or not a positive whole number. */
+/** Built-in reader requests a UTC day when `AI_DAILY_CAP` is unset or not a positive whole number. */
 export const AI_DAILY_CAP_DEFAULT = 1000;
 
 /** The PERSON_STORE instance that keeps the count. */
