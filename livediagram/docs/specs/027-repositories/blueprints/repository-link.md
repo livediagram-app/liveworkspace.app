@@ -338,6 +338,11 @@ rewritten.
 - **Output.** One stdout line per pass: `<HH:MM:SS>` (UTC) and a space, then the pass's action lines joined by a
   space, a middle dot and a space, or `in step` when it did nothing (RL25). A refusal or `unreadable` line is printed in the first pass that
   meets it and again only after it changed.
+- **Kept in GitHub.** `PassResult.kept` holds each document the pass skipped as kept, with its mirror path. The line ends with
+  `<n> kept in GitHub` (`KEPT_WORDS`, the totals' own words; `n` is every kept document in that pass) when one of them has not been
+  said, or a saved path is one's mirror file (by `kept.path`, or the document the path held at an earlier pass, so a file left with
+  conflict markers still counts). Said documents are remembered as report lines are, except that a narrowed pass forgets those in its
+  scope that it did not find kept. A pass with a kept document and nothing new to say prints no line, never `in step`.
 - At `none`, `sync --watch` exits 0 after the first pass's line: no file is kept current at that level.
 
 ### `link init`

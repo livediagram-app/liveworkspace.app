@@ -2,7 +2,7 @@
 // pass, then one room stream per covered document and a watch on the mirror directory. A document's burst of room
 // changes settles for WAIT_SETTLE_MS (RL20), a file's for SYNC_LOCAL_SETTLE_MS, then a pass narrowed to it runs;
 // passes run one at a time, merged per document. Coverage is read again every SYNC_WATCH_COVERAGE_MS (RL21). One
-// line per pass (RL25); Ctrl-C ends it, exit 0. The lock is held per pass, never between passes (RL19).
+// line per pass, none when it only skipped diagrams kept in GitHub already said (RL25); Ctrl-C ends it, exit 0. The lock is held per pass, never between passes (RL19).
 
 import {
   type LinkFile,
@@ -22,6 +22,7 @@ import { classifyRoomOp } from '../room/room-events';
 import { openRoomStream, type RoomStream } from '@liveworkspace/cli-kit/app/room-stream';
 import { SYNC_LOCAL_SETTLE_MS, SYNC_WATCH_COVERAGE_MS } from './constants';
 import { readCoverage, type Coverage } from './coverage';
+import { KEPT_WORDS } from './sync-lines';
 import { runSyncPass, type PassResult } from './sync-run';
 import { PRODUCT } from '../product';
 
@@ -52,19 +53,32 @@ export function watchLink(options: WatchOptions): Promise<ExitCode> {
   // The document each mirror file held at the last pass, so a deleted one is written again.
   const known = new Map<string, string>();
   let shown = new Set<string>();
+  // The documents already said to be kept in GitHub.
+  let shownKept = new Set<string>();
   let pending: Scope = { documents: new Set(), paths: new Set() };
   let running: Promise<void> | null = null;
   let stopped = false;
   const cleanups: (() => void)[] = [];
 
-  // One line per pass; a refusal or report line again only after it changed.
-  const print = (result: PassResult, full: boolean) => {
+  // One line per pass; a refusal or report line, and a diagram kept in GitHub, again only after it changed, though
+  // saving a kept diagram's file always says why nothing was sent.
+  const print = (result: PassResult, scope: Scope | null) => {
     const acted = result.lines.slice(0, -1);
     const repeated = (line: string) => /^[!?] /.test(line) && shown.has(line);
     const fresh = acted.filter((line) => !repeated(line));
     const reported = acted.filter((line) => /^[!?] /.test(line));
-    shown = full ? new Set(reported) : new Set([...shown, ...reported]);
-    io.stdout(`${clock(io.now())} ${fresh.length > 0 ? fresh.join(' · ') : 'in step'}\n`);
+    shown = scope === null ? new Set(reported) : new Set([...shown, ...reported]);
+    // Judged against `known` before this pass updates it: a file with conflict markers no longer names its document.
+    const saved = [...(scope?.paths ?? [])].some((rel) =>
+      result.kept.some((k) => k.path === rel || known.get(rel) === k.documentId),
+    );
+    if (saved || result.kept.some((k) => !shownKept.has(k.documentId)))
+      fresh.push(`${result.kept.length} ${KEPT_WORDS}`);
+    const outside = [...shownKept].filter((id) => scope !== null && !scope.documents.has(id));
+    shownKept = new Set([...outside, ...result.kept.map((k) => k.documentId)]);
+    // Never `in step` for a pass that skipped a kept diagram: with nothing new to say, it says nothing.
+    if (fresh.length > 0 || result.kept.length === 0)
+      io.stdout(`${clock(io.now())} ${fresh.join(' · ') || 'in step'}\n`);
     for (const [path, hash] of result.touched) touched.set(path, hash);
     for (const [path, id] of result.mirrors) known.set(path, id);
   };
@@ -74,7 +88,7 @@ export function watchLink(options: WatchOptions): Promise<ExitCode> {
     const result = await runSyncPass({ ...options, dryRun: false, coverage: used, scope });
     // A coverage read that landed while the pass ran is newer than the one the pass used: it stays.
     if (coverage === used) coverage = result.coverage;
-    print(result, scope === null);
+    print(result, scope);
   };
 
   const drain = async () => {

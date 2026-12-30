@@ -258,6 +258,9 @@ With `in_charge` in the link file:
 
 - `livediagram sync` leaves a kept diagram's mirror file as it is, whatever changed on either side, and never moves or removes it. It counts as
   `kept in GitHub`, and `link status` says `kept`. When a person changed the file by hand, its outline and `INDEX.md` follow it.
+- `livediagram sync --watch` says `1 kept in GitHub`, in the same words, when it skips one: beside whatever else that pass did, and never
+  `in step` for a pass that only skipped. It says it again only after that changed (the diagram was not kept in between), though saving a
+  kept diagram's file always says it, so the person knows why nothing was sent.
 - A diagram in the Trash keeps its file, and the sync says so.
 - With `images = true`, a sync saves no new images for a kept diagram, so the pull request's pictures draw them as placeholders.
 - `livediagram push` and every editing command are refused with the reason, except as the person who has it unlocked.

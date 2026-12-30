@@ -24,6 +24,9 @@ export type Totals = {
   unreadable: number;
 };
 
+// Plain `sync`'s words for the documents it skips, which `--watch` says too.
+export const KEPT_WORDS = 'kept in GitHub';
+
 const quoted = (name: string) => JSON.stringify(name);
 
 function writeLine(action: Extract<SyncAction, { kind: 'write' }>, lc: LineContext): string {
@@ -108,7 +111,7 @@ export function actionLine(action: SyncAction, lc: LineContext): string | null {
 export function totalsLine(totals: Totals): string {
   const shown = [
     [totals.inStep, 'in step'],
-    [totals.kept, 'kept in GitHub'],
+    [totals.kept, KEPT_WORDS],
     [totals.written, 'written'],
     [totals.removed, 'removed'],
     [totals.refused, 'refused'],

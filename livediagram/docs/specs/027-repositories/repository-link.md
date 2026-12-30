@@ -250,7 +250,8 @@ report and the changeset's summary.
 - `sync --watch` listens to each covered document's room through the CLI's [room stream](../015-api/cli.md) and
   writes a tab's snapshot after its burst of changes settles (the `wait --for change` rule), and watches the mirror
   directory for local changes, syncing them after `SYNC_LOCAL_SETTLE_MS` of quiet. It reconnects as the room stream
-  does and prints one line per sync.
+  does and prints one line per sync. A diagram kept in GitHub is named in that line as
+  [Diagrams kept in GitHub](github-diagrams.md#the-cli) says, and a sync with nothing new to say about one prints none.
 - A covered document without a live room stream (one trashed and restored, refused a ticket, or dropped) is
   listened to again at the next coverage read, so its changes keep arriving live. A rate-limited ticket (`429`) is
   retried, never treated as a refusal.

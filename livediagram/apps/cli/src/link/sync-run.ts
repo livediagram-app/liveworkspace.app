@@ -66,6 +66,8 @@ export type PassResult = {
   touched: Map<string, string | null>;
   // Each mirror file's path (relative to the mirror directory) and the document it holds.
   mirrors: Map<string, string>;
+  // Each document skipped as kept in GitHub, with its mirror file's path when it has one.
+  kept: { documentId: string; path: string | null }[];
 };
 
 const exitOf = (action: SyncAction): ExitCode =>
@@ -559,5 +561,8 @@ async function pass(options: PassOptions, stateDir: string): Promise<PassResult>
   }
   ctx.log(`pass ${plan.actions.length} actions exit ${exit} ${io.now() - started} ms`);
   const mirrors = new Map([...acting.mirrors].map(([id, held]) => [held.path, id]));
-  return { lines, exit, coverage, touched: tree.touched, mirrors };
+  const kept = outcome.flatMap((a) =>
+    a.kind === 'kept' ? [{ documentId: a.documentId, path: a.path }] : [],
+  );
+  return { lines, exit, coverage, touched: tree.touched, mirrors, kept };
 }
