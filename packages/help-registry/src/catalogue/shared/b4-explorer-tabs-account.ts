@@ -30,9 +30,9 @@ export const articles: Article[] = [
     slug: 'google-drive',
     title: 'Google Drive',
     description:
-      'Keep a copy of your work, and your work from every liveworkspace app, in your own Google Drive.',
+      'Keep a copy of everything in a space, from every liveworkspace app, in one Google Drive folder.',
     keywords:
-      'google drive mirror sync backup copy cloud storage open with livediagram file folders liveplanner liveworkspace livedocuments livedesign livehuddle liveknowledge knowledgebase',
+      'google drive mirror sync cloud sync space team pause disconnect admin backup copy cloud storage open with livediagram file folders liveplanner liveworkspace livedocuments livedesign livehuddle liveknowledge knowledgebase',
     category: 'Account and Data',
     categorySlug: 'account-and-data',
     apps: [

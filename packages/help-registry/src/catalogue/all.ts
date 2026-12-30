@@ -83,7 +83,7 @@ export const ALL_APPS_CATEGORIES: readonly AllAppsCategory[] = [
     slug: 'account-and-data',
     title: 'Account and Data',
     description:
-      'Stay in control of your work: one liveworkspace account for every app, guest access, signing in, syncing, exporting, deletion, API tokens, connecting AI tools and the Google Drive mirror.',
+      'Stay in control of your work: one liveworkspace account for every app, guest access, signing in, syncing, exporting, deletion, API tokens, connecting AI tools and Google Drive sync.',
   },
   {
     slug: 'privacy-and-security',

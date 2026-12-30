@@ -25,7 +25,7 @@ export const categories: Category[] = [
     slug: 'account-and-data',
     title: 'Account and Data',
     description:
-      'Stay in control of your work: guest access, signing in, the Trash, deleting your data, API tokens, the Google Drive mirror and email notifications.',
+      'Stay in control of your work: guest access, signing in, the Trash, deleting your data, API tokens, Google Drive sync and email notifications.',
     articleCount: 8,
   },
   {

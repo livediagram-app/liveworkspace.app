@@ -96,7 +96,7 @@ export function Promises() {
           <Tile
             art={<DriveArt />}
             title="A copy in your Google Drive"
-            body="Connect Google Drive once and your work from every app is kept as files in your own Drive, in folders that match yours, synced both ways."
+            body="Connect Google Drive for a space and everything in it, from every app, is kept as files in one Drive folder, in folders that match."
           />
           <Tile
             art={<PhoneArt />}
