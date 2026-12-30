@@ -6,43 +6,46 @@ Derived from [Connected content](../connected-content.md) "Reading a source" and
 
 `packages/connected-content`, pure TypeScript over an injected `fetch`, no product's code.
 
-| File          | Exports                                                                                         |
-| ------------- | ----------------------------------------------------------------------------------------------- |
-| `types.ts`    | `ConnectedContent` and its parts, `SourceRef`, `ListedSource`, `ReadFailure`                    |
-| `reader.ts`   | `connectedReader(deps)`: `list`, `forms`, `designPages`, `read`, `pictureIds`                   |
-| `figures.ts`  | A writing's zones of pictures as figures (`zoneFiguresOf`, `figureHtml`)                        |
-| `grant.ts`    | `grantFor(deps, itemId)`: the person's grant from the index, by item                            |
-| `articles.ts` | A document tab to `ConnectedArticle` (first article page's writing, `articleHtml`, cover, slug) |
-| `docs.ts`     | A knowledgebase's tree and tabs to `ConnectedDocsPage[]`                                        |
-| `forms.ts`    | liveplanner's `PublicForm` to fields, with the types the site can't draw in `skipped`           |
-| `site.ts`     | A site's pages to pictures (the SVG export, stored by the caller)                               |
-| `pictures.ts` | Diagram tabs, slides and infographic pages to pictures (each app's `render.svg`)                |
-| `cards.ts`    | A plan's outline and items to `ConnectedCards`; the slot rules (`autoSlots`, `resolveSlots`)    |
-| `slug.ts`     | `slugOf(title, taken)`                                                                          |
-| `version.ts`  | `contentVersion(content)`                                                                       |
-| `fixtures.ts` | `fixtureReader()`: the same answers from fixed sources, for tests and local runs only           |
+| File             | Exports                                                                                         |
+| ---------------- | ----------------------------------------------------------------------------------------------- |
+| `types.ts`       | `ConnectedContent` and its parts, `SourceRef`, `ListedSource`, `ReadFailure`                    |
+| `reader.ts`      | `connectedReader(deps)`: `list`, `forms`, `designPages`, `read`, `pictureIds`                   |
+| `figures.ts`     | A writing's zones of pictures as figures (`zoneFiguresOf`, `figureHtml`)                        |
+| `grant.ts`       | `grantFor(deps, itemId)`: the person's grant from the index, by item                            |
+| `articles.ts`    | A document tab to `ConnectedArticle` (first article page's writing, `articleHtml`, cover, slug) |
+| `docs.ts`        | A knowledgebase's tree and tabs to `ConnectedDocsPage[]`                                        |
+| `forms.ts`       | liveplanner's `PublicForm` to fields, with the types the site can't draw in `skipped`           |
+| `site.ts`        | A site's pages to pictures (the SVG export, stored by the caller)                               |
+| `pictures.ts`    | Diagram tabs, slides and infographic pages to pictures (each app's `render.svg`)                |
+| `cards.ts`       | A plan's outline and items to `ConnectedCards`                                                  |
+| `cards-slots.ts` | The slot rules (`autoSlots`, `resolveSlots`, `pinnedSlots`)                                     |
+| `sheet-rows.ts`  | liveplanner's sheet reads to `ConnectedCards`, each value checked again                         |
+| `slug.ts`        | `slugOf(title, taken)`                                                                          |
+| `version.ts`     | `contentVersion(content)`                                                                       |
+| `fixtures.ts`    | `fixtureReader()`: the same answers from fixed sources, for tests and local runs only           |
 
 `deps`: `{ index: (path, init) => Promise<Response> /* the index, with the person's token */, app: (app, path,
 init) => Promise<Response> /* an app's api */, names: (ownerIds) => Promise<Record<string, string>> }`.
 
 ### The calls
 
-| Read                        | Calls                                                                                                                                          |
-| --------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------- |
-| `list(kind, { q, folder })` | `GET /api/index/items?app=<app>&view=all&limit=50[&q=][&folder=]`, kept to the kind (items whose `summary.pageKind` is `article`, and folders) |
-| `forms(planId)`             | grant; `GET /api/projects/:id/tabs`, the Form tabs; for each, `GET .../tabs/:tabId/form-link` (an Editor sees the code)                        |
-| `designPages(siteId)`       | grant; `GET /api/sites/:id/tabs/:tabId` (the first tab's pages: id, name, size)                                                                |
-| `read(source)` articles     | `POST /api/index/items/lookup` (one article) or the folder's list; per article: grant, `GET /api/<items>/:id/tabs`, `GET .../tabs/:first`      |
-| `read(source)` docs         | grant; `GET /api/<items>/:id/pages` (the tree); `GET /api/<items>/:id/tabs/:tab` per page, six at a time                                       |
-| `read(source)` form         | `GET /api/forms/:code` (public, no grant)                                                                                                      |
-| `read(source)` design       | grant; `GET /api/sites/:id/tabs/:tabId/render.svg?page=<id>` per chosen page                                                                   |
-| `diagramTabs(diagramId)`    | grant; `GET /api/<items>/:id/tabs` (livediagram)                                                                                               |
-| `read(source)` diagram      | grant; `GET /api/<items>/:id/tabs`; `GET /api/<items>/:id/tabs/:tabId/render.svg` per chosen tab still there                                   |
-| `read(source)` deck         | grant; `GET /api/<items>/:id` (its deck: slides' order, notes, hidden), the first tab; `render.svg?page=<n>` per slide page                    |
-| `read(source)` infographic  | grant; the first tab; `GET /api/<items>/:id/tabs/:tabId/render.svg?page=<n>` per infographic page                                              |
-| `cardsOutline(planId)`      | grant; `GET /api/projects/:id/plan`: `{ boards, types, fields }`                                                                               |
-| `read(source)` cards        | grant; `GET /api/projects/:id/plan` and `GET /api/projects/:id/items`, filtered, in board order, 100 at most                                   |
-| `cardPictureIds(planId)`    | grant; `GET /api/projects/:id/items`: every Image field's id and each card's cover attachment                                                  |
+| Read                        | Calls                                                                                                                                                       |
+| --------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `list(kind, { q, folder })` | `GET /api/index/items?app=<app>&view=all&limit=50[&q=][&folder=]`, kept to the kind (items whose `summary.pageKind` is `article`, and folders)              |
+| `forms(planId)`             | grant; `GET /api/projects/:id/tabs`, the Form tabs; for each, `GET .../tabs/:tabId/form-link` (an Editor sees the code)                                     |
+| `designPages(siteId)`       | grant; `GET /api/sites/:id/tabs/:tabId` (the first tab's pages: id, name, size)                                                                             |
+| `read(source)` articles     | `POST /api/index/items/lookup` (one article) or the folder's list; per article: grant, `GET /api/<items>/:id/tabs`, `GET .../tabs/:first`                   |
+| `read(source)` docs         | grant; `GET /api/<items>/:id/pages` (the tree); `GET /api/<items>/:id/tabs/:tab` per page, six at a time                                                    |
+| `read(source)` form         | `GET /api/forms/:code` (public, no grant)                                                                                                                   |
+| `read(source)` design       | grant; `GET /api/sites/:id/tabs/:tabId/render.svg?page=<id>` per chosen page                                                                                |
+| `diagramTabs(diagramId)`    | grant; `GET /api/<items>/:id/tabs` (livediagram)                                                                                                            |
+| `read(source)` diagram      | grant; `GET /api/<items>/:id/tabs`; `GET /api/<items>/:id/tabs/:tabId/render.svg` per chosen tab still there                                                |
+| `read(source)` deck         | grant; `GET /api/<items>/:id` (its deck: slides' order, notes, hidden), the first tab; `render.svg?page=<n>` per slide page                                 |
+| `read(source)` infographic  | grant; the first tab; `GET /api/<items>/:id/tabs/:tabId/render.svg?page=<n>` per infographic page                                                           |
+| `cardsOutline(planId)`      | grant; `GET /api/projects/:id/plan` and `GET /api/projects/:id/sheet-columns`: `{ boards, types, fields, sheets }`                                          |
+| `read(source)` cards        | grant; `GET /api/projects/:id/plan`, then `GET /api/projects/:id/items?fields=<mapped, status, sort>&limit=500[&after=]` until no `next`                    |
+| `read(source)` a sheet      | grant; `GET /api/projects/:id/sheet-columns?sheet=`, then `GET /api/projects/:id/sheet-rows?sheet=&cols=<mapped>&limit=[&group=&where=&is=&sort=&reverse=]` |
+| `cardPictureIds(planId)`    | grant; the plan, then its items as above with only the Image fields and attachments asked for                                                               |
 
 A grant is asked once per item a read, kept for its lifetime less a minute. A refusal maps to `ReadFailure`:
 `signed_out` (401), `no_access` (the index's 403 or 404), `gone` (the item in the Trash or deleted), `not_published`
@@ -53,19 +56,19 @@ A grant is asked once per item a read, kept for its lifetime less a minute. A re
 Answered in the Worker before any site's Durable Object, with the person's own bearer (`ctx.bearer`); an API
 token, a workbench session, a guest and a link visitor are `401 signed_out` ("Sign in to connect content.").
 
-| Method and path                                           | Answers                                                                                                                                      |
-| --------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------- |
-| `GET  /api/connected/items?kind=&q=&folder=`              | `{ items: ListedSource[] }`                                                                                                                  |
-| `GET  /api/connected/forms?planId=`                       | `{ forms: { tabId, name, code, open }[] }`                                                                                                   |
-| `GET  /api/connected/design-pages?designId=`              | `{ tabId, pages: { id, name, kind }[] }`                                                                                                     |
-| `GET  /api/connected/diagram-tabs?diagramId=`             | `{ tabs: { id, name }[] }`                                                                                                                   |
-| `GET  /api/connected/plan-cards?planId=`                  | `{ boards: { id, name, columns, types }[], types: { id, label }[], fields: { id, label, kind }[] }`                                          |
-| `GET  /api/connected/card-targets?planId=`                | `{ types: { id, label, columns: { status, name }[] }[] }`: where a Contact form's cards may go (030-site/section-library.md "Contact")       |
-| `POST /api/connected/contact-plan` `{ siteName, fields }` | 201 `{ plan: { itemId, name }, cardTypeId, status }`: a plan made for a Contact form's answers (below)                                       |
-| `GET  /api/connected/wireframe?siteId=&pageId=`           | `{ elements }`: Start a Site's wireframe page (030-site/site-ai.md)                                                                          |
-| `GET  /api/connected/picture?item=&image=[&tab=]`         | A picture's bytes for the editor: only one the article (or the knowledgebase's page `tab`) places, its cover or its writing's (`pictureIds`) |
-| `GET  /api/connected/picture?plan=&image=`                | A card's picture for the editor: only one of the plan's cards shows (`cardPictureIds`)                                                       |
-| `POST /api/connected/read` `{ source }`                   | `{ content: ConnectedContent }`, or `{ error, message }` with its status                                                                     |
+| Method and path                                           | Answers                                                                                                                                                     |
+| --------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `GET  /api/connected/items?kind=&q=&folder=`              | `{ items: ListedSource[] }`                                                                                                                                 |
+| `GET  /api/connected/forms?planId=`                       | `{ forms: { tabId, name, code, open }[] }`                                                                                                                  |
+| `GET  /api/connected/design-pages?designId=`              | `{ tabId, pages: { id, name, kind }[] }`                                                                                                                    |
+| `GET  /api/connected/diagram-tabs?diagramId=`             | `{ tabs: { id, name }[] }`                                                                                                                                  |
+| `GET  /api/connected/plan-cards?planId=`                  | `{ boards: { id, name, columns, types }[], types: { id, label }[], fields: { id, label, kind }[], sheets: { id, name, columns: { id, label, kind }[] }[] }` |
+| `GET  /api/connected/card-targets?planId=`                | `{ types: { id, label, columns: { status, name }[] }[] }`: where a Contact form's cards may go (030-site/section-library.md "Contact")                      |
+| `POST /api/connected/contact-plan` `{ siteName, fields }` | 201 `{ plan: { itemId, name }, cardTypeId, status }`: a plan made for a Contact form's answers (below)                                                      |
+| `GET  /api/connected/wireframe?siteId=&pageId=`           | `{ elements }`: Start a Site's wireframe page (030-site/site-ai.md)                                                                                         |
+| `GET  /api/connected/picture?item=&image=[&tab=]`         | A picture's bytes for the editor: only one the article (or the knowledgebase's page `tab`) places, its cover or its writing's (`pictureIds`)                |
+| `GET  /api/connected/picture?plan=&image=`                | A card's picture for the editor: only one of the plan's cards shows (`cardPictureIds`)                                                                      |
+| `POST /api/connected/read` `{ source }`                   | `{ content: ConnectedContent }`, or `{ error, message }` with its status                                                                                    |
 
 - The index is reached through the `INDEX` binding, the apps through their bindings when present
   (`LIVEDOCUMENTS_API`, `LIVEKNOWLEDGE_API`, `LIVEPLANNER_API`, `LIVEDESIGN_API`, `LIVEDIAGRAM_API`), else their public origins
@@ -93,6 +96,9 @@ Worker's request, so the bearer is passed into the Durable Object as `X-Publish-
 
 - A failure stops the publish: `422 checks_failed` with one `connected_unreadable` problem per section, naming its
   page and source; nothing is uploaded.
+- A Cards section's `missing` and `lost` become `connected_field_missing` warnings (never blocking), one a section.
+- A sheet row's picture is a web address (`webPictures`): fetched and kept as the site's own linked pictures are, and
+  never added to `placed`, so an address in a cell opens no picture of the media service.
 - Covers, the pictures in an article's or docs page's writing (`pictures`), a card's pictures (its `image` and
   `attachments` values) and design pages become the build's pictures: a cover or a writing's picture is `/api/images/<id>` with its id added to the publish's `placed` set (the
   read proved the publisher may see it), fetched through the media service and rewritten as every site picture is; a site page's SVG is stored once by its hash
