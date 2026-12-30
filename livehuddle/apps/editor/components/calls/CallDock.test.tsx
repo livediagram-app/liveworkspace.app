@@ -259,4 +259,27 @@ describe('CallDock', () => {
     expect(await back()).toBe('room-pod');
     setSpaceZone(null);
   });
+
+  // docs/specs/012-collaboration/meetings.md "Switching": your own Meeting, not shared yet, has no room to be in.
+  it.each([
+    ['a desktop', false],
+    ['a phone', true],
+  ])('keeps the way back to your own unshared Meeting on %s', async (_where, isMobile) => {
+    mobile.value = isMobile;
+    const dock = (opensAs?: 'meeting') => (
+      <CallDock meeting={{ tabId: 't1', opensAs, canInvite: true }} />
+    );
+    const { rerender } = render(dock());
+    show({ available: false, canPreviewMic: true });
+    // A Space with nobody to meet and no Meeting of its own offers none.
+    expect(screen.queryByRole('button', { name: 'Meeting' })).toBeNull();
+    rerender(dock('meeting'));
+    fireEvent.click(screen.getByRole('button', { name: 'Meeting' }));
+    const back = await screen.findByText('Switch to Meeting');
+    // Nobody to invite without a room.
+    expect(screen.queryByText('Invite to a Meeting…')).toBeNull();
+    fireEvent.click(back);
+    expect(meetingState()?.meetingId).toBe('space');
+    act(() => leaveMeeting());
+  });
 });

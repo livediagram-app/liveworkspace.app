@@ -41,14 +41,17 @@ and is not set by joining one.
 - **The start screen** (Start a Space, [Template starts](../007-editor/start-diagramming.md)) leads its rail with two
   tiles side by side, **Create a Space** first (pressed while the start shows) and **Start a Meeting** beside it. Start a
   Meeting closes the start, lands [the room behind it](#the-room-behind-it) (its Avatar Pad gives everyone a spot), sets
-  the tab's Opens As to Meeting and opens the Meeting view at once. Shown only to an Editor, as the start is.
+  the tab's Opens As to Meeting, names a Space nobody has named **Untitled Meeting** and opens the Meeting view at once.
+  Shown only to an Editor, as the start is.
 - **Into the walk.** A Meeting is a view of the call, which only walking has, so a Meeting entered while you edit (Start a
   Meeting, `/new?as=meeting`) puts you on the walk, on the Avatar Pad, once the tab's content is here: your own tile and
   the call's microphone, camera and share are there from the start. A remount of the canvas never leaves the Meeting;
   changing tab or closing the Space does.
 - **The Explorer's New menu** (liveworkspace's [One Explorer](../../../../liveworkspace/docs/specs/004-index/one-explorer.md)
   "The New menu's rows") offers livehuddle's two creates as its rows, **Create a Space** first and **Start a Meeting**
-  under it, in livehuddle's own Explorer and in liveworkspace.app's (every app's) New menu alike.
+  under it, in livehuddle's own Explorer and in liveworkspace.app's (every app's) New menu alike, Home's hero and its first run
+  included. Each goes to `/new?as=meeting`, from the editor's panel in a full load, so a Space open there is saved and
+  kept and the Meeting is a new one beside it.
 - **A link**: `/new?as=meeting` makes a Meeting: a new Space named **Untitled Meeting**, its one tab carrying
   [the room behind it](#the-room-behind-it), `opensAs: 'meeting'`, and its start closed. It opens straight into the Meeting view: no 3D setup,
   no template picker, no environment picker.
@@ -72,8 +75,10 @@ lands somewhere to be.
   Meeting](../../../../liveworkspace/docs/specs/004-index/item-calls.md#the-room-behind-a-new-meeting) lists them). It
   is the same for a call from any app, `/new?as=meeting` and Start a Meeting. Each room is a template on one tab, so a
   Meeting is never two.
-- **The Space keeps its name** (Untitled Meeting, or the item's): the room is not what the Meeting is about, and it does
-  not count as a template someone picked.
+- **Never named after the room.** Every Meeting started in livehuddle is **Untitled Meeting** (the start screen's as the
+  link's; a name someone gave the Space stays, and so does a document's name when the Meeting is on a later tab), and one
+  from a call about an item is named for the item. The room is not what the Meeting is about, and it does not count as a
+  template someone picked.
 - **A stale or missing choice is Team Pod.** `/new?as=meeting` reads the account's settings for at most
   `MEETING_ROOM_WAIT_MS` (400 ms), then goes by this browser's copy, so a slow account never holds a Meeting up.
 - **It never holds the Meeting up.** The opening screen goes as soon as the Meeting view is drawn; the room is built
@@ -149,6 +154,9 @@ meetings, and the tab's own.
 
 - **To a Meeting**: the Call dock's **Meeting** segment (a grid glyph, named Meeting on a wide desktop) opens a menu:
   **Switch to Meeting** (the group by the table above) and **Invite to a Meeting…**. Offered to every role in a call.
+- **Before anyone can join**: a tab that opens as a Meeting has its own Meeting before the Space is shared, so there the
+  segment shows with no call to be in, on a phone too, with **Switch to Meeting** alone (nobody to invite). Go to Space
+  always has its way back.
 - **Back to the Space**: Go to Space (or Leave Meeting) in the Meeting view.
 - Switching never rejoins the call: the Realtime session, the open microphone, the camera and a share carry on; only
   who is heard changes, so a switch takes as long as one hearing step.

@@ -3,7 +3,8 @@
 // The Call dock's Meeting segment (docs/specs/012-collaboration/meetings.md "Switching"): a grid glyph, named Meeting
 // on a wide desktop, opening a menu of Switch to Meeting (the meeting group your feet decide: a Room's, or the tab's)
 // and Invite to a Meeting… (the picker). Offered to every role in a call; a Viewer's menu has no invite (the room
-// drops a Viewer's invites).
+// drops a Viewer's invites). A tab that opens as a Meeting has its Meeting before anyone is in the room with you (a Space
+// not shared yet), so there it is offered without one, with no invite: Go to Space always has its way back.
 import { useState, type ComponentProps } from 'react';
 import { lucideLayoutGrid, lucideUsers } from '@liveworkspace/icons/lucide';
 import { lucideGlyph } from '@livehuddle/ui';
@@ -41,7 +42,7 @@ export function MeetingDockSegment({
   tabId: string;
   // The tab's Opens As: a Meeting has one, whatever Room you stand in.
   opensAs?: TabOpensAs;
-  // Sends to the room; absent without one (no invites, nothing to switch to).
+  // Sends to the room; absent without one (no invites, and nothing to switch to but the tab's own Meeting).
   send?: (signal: CallSignal) => void;
   // An Editor or a Participant.
   canInvite: boolean;
@@ -49,7 +50,8 @@ export function MeetingDockSegment({
   const self = useCallSelf();
   const [anchor, setAnchor] = useState<HTMLElement | null>(null);
   const [inviting, setInviting] = useState(false);
-  if (!self.available || !send) return null;
+  const inRoom = self.available && !!send;
+  if (!inRoom && opensAs !== 'meeting') return null;
   const close = () => setAnchor(null);
   return (
     <>
@@ -66,7 +68,7 @@ export function MeetingDockSegment({
                 switchToMeeting(tabId, spaceZone(), opensAs);
               }}
             />
-            {canInvite ? (
+            {canInvite && inRoom ? (
               <MenuActionRow
                 plain
                 icon={<InviteIcon />}
@@ -80,7 +82,7 @@ export function MeetingDockSegment({
           </div>
         </PortalMenu>
       ) : null}
-      {inviting ? (
+      {inviting && inRoom ? (
         <InvitePicker
           onClose={() => setInviting(false)}
           onSend={(ids) => {
