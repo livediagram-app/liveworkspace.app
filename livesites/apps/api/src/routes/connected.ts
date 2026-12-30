@@ -10,6 +10,7 @@ import {
   type ConnectedKind,
   type SourceRef,
 } from '@liveworkspace/connected-content';
+import { parseSource } from '@livesites/design/site';
 import { handleContactPlan } from '../connected/contact-plan';
 import { connectedFixturesOn, readerFor } from '../connected/reader-env';
 import { wireframeElements } from '../connected/wireframe';
@@ -56,21 +57,9 @@ export function sourceOf(v: unknown): (SourceRef & { name?: string }) | null {
       return { kind: 'diagram', itemId, tabs, name };
     }
     case 'cards': {
-      const board = idOf(s.board);
-      const type = idOf(s.type);
-      const column =
-        typeof s.column === 'string' && s.column.length > 0 && s.column.length <= 100
-          ? s.column
-          : null;
-      return {
-        kind: 'cards',
-        itemId,
-        ...(board ? { board } : {}),
-        ...(column ? { column } : {}),
-        ...(type ? { type } : {}),
-        ...(s.hideDone === true ? { hideDone: true } : {}),
-        name,
-      };
+      // The link's own bounds. Its Show and slots are part of the read, as only the fields they draw are answered.
+      const link = parseSource('cards', { ...s, app: 'liveplanner' });
+      return link?.kind === 'cards' ? link : null;
     }
     case 'deck':
       // Notes are read only for Featured, the one Show that draws them.
@@ -152,7 +141,8 @@ export async function handleConnected(ctx: RouteContext): Promise<Response> {
         if (!diagramId) return refuse(400, 'invalid', 'Choose a diagram.');
         return answer({ tabs: await reader.diagramTabs(diagramId) });
       }
-      // A plan's boards, card types and the fields a Cards section may show (connected-content.md "Cards").
+      // A plan's boards, card types and sheets, and the fields and columns a Cards section may show
+      // (connected-content.md "Cards"): names to choose from, never a value.
       case 'plan-cards': {
         if (request.method !== 'GET') return methodNotAllowed();
         const planId = idOf(url.searchParams.get('planId'));

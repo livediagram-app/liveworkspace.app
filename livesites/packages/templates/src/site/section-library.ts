@@ -29,6 +29,7 @@ import { CONTACT_VARIANTS } from './variants/contact';
 import { CTA_VARIANTS } from './variants/cta';
 import { LOGOS_VARIANTS } from './variants/logos';
 import { STATS_VARIANTS } from './variants/stats';
+import { slotsForShow } from '@liveworkspace/connected-content';
 import { CONNECTED_VARIANTS, connectedShowOf } from './variants/connected';
 import { CONCEPT_VARIANTS } from './variants/concept';
 import { withMore } from './section-more';
@@ -177,7 +178,12 @@ export const CONNECTED_LIBRARY_KINDS: readonly {
     app: 'livediagram',
     blurb: 'Diagrams drawn from your tabs',
   },
-  { kind: 'cards', label: 'Cards', app: 'liveplanner', blurb: 'A menu, stock or list from a plan' },
+  {
+    kind: 'cards',
+    label: 'Cards',
+    app: 'liveplanner',
+    blurb: 'A menu, team or events from a board or sheet',
+  },
   { kind: 'deck', label: 'Slides', app: 'livedocuments', blurb: 'A slideshow from a deck' },
   {
     kind: 'infographic',
@@ -287,6 +293,15 @@ export function buildSection(
     : built;
 }
 
+/** A link as another Show draws it: a Cards section's new parts start empty, so a swap publishes no field that wasn't
+ *  shown (connected-content.md "Field mapping"). */
+const sourceWithShow = (source: SectionSource, show: string): SectionSource =>
+  ({
+    ...source,
+    show,
+    ...(source.kind === 'cards' ? { slots: slotsForShow(source.slots, source.show, show) } : {}),
+  }) as SectionSource;
+
 /** The section laid out as another variant of its kind (the next, or `variantId`), keeping its words and pictures.
  *  The section keeps its id and page. Null for a section with no other variant. */
 export function swapLayout(section: SiteSection, variantId?: string): SiteSection | null {
@@ -302,8 +317,7 @@ export function swapLayout(section: SiteSection, variantId?: string): SiteSectio
   const built = carryBackdrop(section.root, current, next.build(fillForSwap(next.kind, content)));
   // A connected section's Look is its link's Show (connected-content.md "Layouts"): the two move together.
   const show = connectedShowOf(next.id);
-  const source =
-    section.source && show ? ({ ...section.source, show } as SectionSource) : section.source;
+  const source = section.source && show ? sourceWithShow(section.source, show) : section.source;
   // Whatever the new layout has no place for is kept in the section, hidden, for a later swap (./section-keep.ts).
   // A Concept Graphic keeps the rows it showed, and a Cycle or Hub it becomes is never left without a centre.
   const concept =

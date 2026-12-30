@@ -119,8 +119,9 @@ describe('Diagrams', () => {
   });
 
   it('says so when no tab is left', () => {
-    const html = draw(diagram('full'), { ...diagramContent, tabs: [] });
-    expect(html).toContain('This diagram has no tabs to show.');
+    const none = { ...diagramContent, tabs: [] };
+    expect(draw(diagram('full'), none, true)).toContain('This diagram has no tabs to show.');
+    expect(draw(diagram('full'), none)).toContain('Nothing to show yet.');
   });
 
   it('lays Split out beside the section’s own words', () => {

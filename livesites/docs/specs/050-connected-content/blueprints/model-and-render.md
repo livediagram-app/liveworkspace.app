@@ -65,7 +65,15 @@ type SectionSource =
       hideDone?: true;
       sort: 'board' | 'title' | 'date' | 'newest' | 'changed';
       count: number /* 0 = all, else 1 to 100 */;
-      slots?: Partial<Record<CardSlot, string>> /* a field id, '' for None; absent = Automatic */;
+      slots?: Partial<
+        Record<CardSlot, string>
+      > /* a field or column id, '' for None; absent = the suggestion while no `title` is held, else None */;
+      sheet?: string /* a sheet's id: its rows, not the plan's cards. board, column, type, hideDone and sort are then unused */;
+      groupBy?: string;
+      where?: string;
+      is?: string;
+      sortBy?: string /* column ids, and Is's words (1 to 100 characters) */;
+      reverse?: true;
       show: 'grid' | 'list' | 'menu' | 'table' | 'board' | 'checklist' | 'agenda';
     }
   | {
@@ -176,9 +184,20 @@ type ConnectedContent =
   | {
       kind: 'cards';
       name;
-      fields: { id; label; kind: CardFieldKind }[];
-      columns: { status; name; done?: true }[];
-      cards: { id; status; done: boolean; values: Record<fieldId, string | string[]> }[];
+      slots: Partial<
+        Record<CardSlot, string>
+      > /* the field each of the Show's slots draws; '' for none */;
+      missing?: CardSlot[] /* slots whose chosen field is gone or no longer fits */;
+      lost?: ('groupBy' | 'where' | 'sortBy')[] /* a sheet's settings whose column is gone */;
+      fields: { id; label; kind: CardFieldKind }[] /* the fields `slots` names, no others */;
+      columns: { status; name; done?: true }[] /* empty unless the Show groups */;
+      cards: {
+        id;
+        status;
+        done: boolean;
+        values: Record<fieldId, string | string[]>;
+      }[] /* in order, cut to count */;
+      total: number /* how many matched; not part of the version */;
       version;
     };
 type Picture = { id; name; src; width; height };
@@ -190,19 +209,22 @@ a blank line, and the read keeps them only when the link's Show is Featured (the
 
 A card's `values` hold only the fields a site may show (`CardFieldKind`: `text`, `longtext`, `number`, `currency`,
 `percent`, `rating`, `choice`, `multichoice`, `labels`, `priority`, `status`, `checkbox`, `image`, `attachments`,
-`date`, `datetime`; never a person, email, phone, comment, vote, card link or worked-out field), already written as
-words by the reader: a Currency formatted in its currency (`£8.50`, `Intl.NumberFormat('en-GB')`), a Number,
+`link`, `date`, `datetime`; never a person, email, phone, comment, vote, card link or worked-out field), already written as
+words by the reader, and of those only the fields `slots` names: a Currency formatted in its currency (`£8.50`, `Intl.NumberFormat('en-GB')`), a Number,
 Percent or Rating its number as text, a Choice its option, a Multiple Choice or Labels a list, a Priority by name
 (`High`), a Status by its column's name, a Checkbox `'true'` only when ticked, a date `YYYY-MM-DD`, an Image or the
 cover attachment a picture address `/api/images/<id>?p=<plan>`. Built-in fields keep their ids (`title`,
 `description`, `status`, `priority`, `labels`, `due`, `start`, `estimate`, `attachments`, `createdAt`,
-`updatedAt`); custom fields theirs (`f-price`). The read filters (board, column, type, done) and orders by board;
-sort, count and slots are drawn, so changing them never reads again.
+`updatedAt`); custom fields theirs (`f-price`); a sheet's column its id. The read resolves the slots, filters, sorts and
+cuts to the count (`cardsOf`, `sheetRowsOf`), so what it answers is what is drawn; `cardsHtml` maps nothing.
 
 `cards.ts` (`@liveworkspace/connected-content`) holds the slot rules both the renderer and the editor read:
 `CARD_SLOTS`, `SLOT_KINDS` (which field kinds each slot takes), `SHOW_SLOTS` (which slots each Show draws),
-`autoSlots(fields)` (the Automatic picks, in slot order, each field used once) and `resolveSlots(fields, chosen)`
-(the field each slot shows: the chosen one when it exists and fits, `''` for None, else Automatic's).
+`autoSlots(fields)` (the suggestions, each field used once), `resolveSlots(fields, chosen, show)` (`{ slots, missing }`:
+the chosen field when it exists and fits, `''` for None or for one that doesn't, for a slot never chosen, the suggestion
+while the link holds no `title`, else `''`), `pinnedSlots(fields, chosen, show)`, what Connect writes: every slot of the
+Show by id, and `slotsForShow(chosen, from, to)`, what `swapLayout` writes: the slots only the new Show draws as `''`.
+`emptyHtml(words, ctx)` draws an empty or failed source: its words in the editor, "Nothing to show yet." when published.
 
 `version` is a short hash of what the content draws (`contentVersion`), which the changes count compares. HTML in
 `html` is `articleHtml`'s: every text escaped, every attribute its own, links only to web addresses.
@@ -237,8 +259,8 @@ width as `--fig-w`. `.ls-prose` (connected-css.ts) lays them out.
 tabindex="0">` with a scroll-snap track of slides, `data-deck-prev` and `data-deck-next` buttons, dots and a count;
   each script marks its frame `data-ready`, and the buttons stay hidden until then. Lightbox is thumbnail links to
   `#lb-<section>-<n>` and overlays shown by `:target`; Scroll Panel a focusable `max-height:80vh` panel.
-- Cards (`connected-cards.ts`, its CSS `connected-cards-css.ts`): sorted and cut to `count` at draw time, each slot
-  `resolveSlots`'s field; Menu a group per column with an `<h3>` and rows of name, a dotted leader and price; Table
+- Cards (`connected-cards.ts`, its CSS `connected-cards-css.ts`): each slot the content's own field, a title with a Link
+  an `<a>` through `safeHref`; Menu a group per column with an `<h3>` and rows of name, a dotted leader and price; Table
   a real `<table>` with `<th scope="col">` of the slots' field labels, scrolling sideways on a phone; Board columns
   side by side; Reminders `<details open>` per column, each row a round tick (`role="img"`, "Done" or "Not done"),
   the title (`<s>` when done), the Badge and the Date; Agenda a heading per date, "No Date" last.

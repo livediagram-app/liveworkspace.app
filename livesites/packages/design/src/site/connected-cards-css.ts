@@ -12,6 +12,8 @@ export const CARDS_CSS: readonly string[] = [
   `${R} .ls-cx-badge{display:inline-flex;align-items:center;max-width:100%;padding:3px 10px;border-radius:999px;background:color-mix(in srgb,var(--ls-accent) 12%,transparent);color:var(--ls-text);font-size:12px;font-weight:600;line-height:1.4;letter-spacing:.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}`,
   `${R} .ls-cx-price{font-weight:600;color:var(--ls-text);font-variant-numeric:tabular-nums;white-space:nowrap}`,
   `${R} .ls-cx-count{display:inline-grid;place-items:center;min-width:22px;height:22px;padding:0 7px;border-radius:999px;background:color-mix(in srgb,var(--ls-text) 8%,transparent);color:var(--ls-muted);font-size:12px;font-weight:600;font-variant-numeric:tabular-nums}`,
+  // A name that opens the card's link: underlined, as it is the only sign of one.
+  `${R} .ls-cx-name{color:inherit;text-decoration:underline;text-decoration-color:color-mix(in srgb,var(--ls-text) 35%,transparent);text-decoration-thickness:1px;text-underline-offset:.2em;transition:text-decoration-color .15s}${R} .ls-cx-name:is(:hover,:active){text-decoration-color:currentColor}${R} .ls-cx-name:focus-visible{outline:2px solid var(--ls-accent);outline-offset:3px;border-radius:3px}`,
   // Grid: cards three across, the picture on top.
   `${R} .ls-cx-kgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:28px}`,
   `${R} .ls-cx-kc{display:flex;flex-direction:column;min-width:0;overflow:hidden;background:var(--ls-background);border:1px solid var(--ls-border);border-radius:var(--ls-r)}`,

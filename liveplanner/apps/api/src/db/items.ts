@@ -192,6 +192,21 @@ export async function listItems(env: PlanEnv, projectId: string): Promise<Item[]
   return (res.results ?? []).map(itemFromRow);
 }
 
+// A page of the cards in id order, from the one after `after`.
+export async function listItemsAfter(
+  env: PlanEnv,
+  projectId: string,
+  after: string,
+  limit: number,
+): Promise<Item[]> {
+  const res = await env.PLAN_DB.prepare(
+    `SELECT ${COLUMNS} FROM items WHERE plan_id = ? AND id > ? ORDER BY id LIMIT ?`,
+  )
+    .bind(projectId, after, limit)
+    .all<ItemRow>();
+  return (res.results ?? []).map(itemFromRow);
+}
+
 // Every card as ranking needs it (`RankedItem`): id, key, rank and status, the status read by SQLite, so no card's
 // fields are parsed. For a write that only places cards among the others: a create, a move.
 // Nested, because only a CASE is sure to stop at its first true branch: fields that are not JSON (the table's
