@@ -79,7 +79,8 @@ describe('the sheet header', () => {
     expect(screen.queryByLabelText('Sheet title')).toBeNull();
     fireEvent.click(screen.getByText('Sheet 1'));
     expect(screen.queryByLabelText('Sheet title')).toBeNull();
-    fireEvent.doubleClick(screen.getByText('Sheet 1').parentElement!);
+    // The header itself (the title's data-menu-name wrapper draws no box of its own, so it is never the target).
+    fireEvent.doubleClick(screen.getByText('Sheet 1').closest('[data-menu-name]')!.parentElement!);
     expect(field().value).toBe('Sheet 1');
     fireEvent.focus(field());
     expect([field().selectionStart, field().selectionEnd]).toEqual([0, 7]);

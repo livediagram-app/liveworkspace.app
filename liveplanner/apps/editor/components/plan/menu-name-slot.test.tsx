@@ -32,6 +32,28 @@ describe('InMenuBox', () => {
     expect(screen.getByText('Roadmap').dataset.inBox).toBe('no');
   });
 
+  // Work Tracker 2055: the band's room counts the name before it rides in the box (canvas-layer-insets BandMemo).
+  it('marks the name in its header, and only there', () => {
+    const view = render(
+      <>
+        <MenuNameSlot />
+        <Header banded={false} />
+      </>,
+    );
+    const marked = () => document.querySelector('[data-menu-name]');
+    expect(marked()?.textContent).toBe('Roadmap');
+    expect(marked()?.className).toBe('contents');
+    view.rerender(
+      <>
+        <MenuNameSlot />
+        <Header banded />
+      </>,
+    );
+    act(() => announceHeaderBand());
+    expect(slot().textContent).toBe('Roadmap');
+    expect(marked()).toBeNull();
+  });
+
   it('rides in the menu box inside a band, and comes back when the band goes', () => {
     const view = render(
       <>
