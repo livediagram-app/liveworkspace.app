@@ -52,7 +52,7 @@ beforeEach(() => {
             : url.endsWith('/sessions')
               ? { sessions: [] }
               : url.endsWith('/sign-in-methods')
-                ? { google: 'available' }
+                ? { google: 'available', github: 'available' }
                 : {};
       return new Response(JSON.stringify(body), { status: 200 });
     }),
@@ -94,7 +94,8 @@ describe('an editor’s Account section, over the bearer door', () => {
 
   it('draws sign-in methods and devices in place, with no Manage link', async () => {
     const methods = render(<>{rowOf('account', 'signInMethods').render()}</>);
-    expect(await methods.findByRole('button', { name: 'Connect' })).toBeTruthy();
+    expect(await methods.findByRole('button', { name: 'Connect Google' })).toBeTruthy();
+    expect(await methods.findByRole('button', { name: 'Connect GitHub' })).toBeTruthy();
     expect(methods.container.querySelector('a')).toBeNull();
     methods.unmount();
     render(<>{rowOf('account', 'sessions').render()}</>);

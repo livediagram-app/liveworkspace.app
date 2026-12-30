@@ -80,10 +80,23 @@ describe('bearerAccountSecurity', () => {
   });
 
   it('reads the sign-in methods, refusing an answer it does not know', async () => {
-    const ok = door({ 'GET /sign-in-methods': { ok: true, data: { google: 'available' } } });
+    const ok = door({
+      'GET /sign-in-methods': { ok: true, data: { google: 'available', github: 'connected' } },
+    });
     expect(await bearerAccountSecurity(ok.request, { settingsParam: 'x' }).signInMethods()).toEqual(
-      { google: 'available' },
+      { google: 'available', github: 'connected' },
     );
+    // A door from before GitHub: GitHub is off.
+    const older = door({ 'GET /sign-in-methods': { ok: true, data: { google: 'available' } } });
+    expect(
+      await bearerAccountSecurity(older.request, { settingsParam: 'x' }).signInMethods(),
+    ).toEqual({ google: 'available', github: 'off' });
+    const oddGitHub = door({
+      'GET /sign-in-methods': { ok: true, data: { google: 'off', github: 'maybe' } },
+    });
+    expect(
+      await bearerAccountSecurity(oddGitHub.request, { settingsParam: 'x' }).signInMethods(),
+    ).toBeNull();
     const odd = door({ 'GET /sign-in-methods': { ok: true, data: { google: 'maybe' } } });
     expect(
       await bearerAccountSecurity(odd.request, { settingsParam: 'x' }).signInMethods(),
@@ -109,6 +122,30 @@ describe('bearerAccountSecurity', () => {
       { callbackURL: 'http://localhost:3000/document/d1?settings=account%3Aaccount&q=1' },
     ]);
     expect(assign).toHaveBeenCalledWith('https://accounts.google.com/o');
+  });
+
+  it('connects GitHub with a way back naming it, so its refusal is said under its row', async () => {
+    window.history.replaceState(null, '', '/document/d1?settings=privacy&method=google&q=1');
+    const assign = vi.fn();
+    vi.stubGlobal('location', { ...window.location, href: window.location.href, assign });
+    const { request, calls } = door({
+      'POST /sign-in-methods/github': {
+        ok: true,
+        data: { url: 'https://liveworkspace.app/api/auth/link-github?ticket=t' },
+      },
+    });
+    expect(
+      await bearerAccountSecurity(request, { settingsParam: 'account:account' }).connectGitHub(),
+    ).toBe(true);
+    expect(calls[0]).toEqual([
+      '/sign-in-methods/github',
+      'POST',
+      {
+        callbackURL:
+          'http://localhost:3000/document/d1?settings=account%3Aaccount&q=1&method=github',
+      },
+    ]);
+    expect(assign).toHaveBeenCalledWith('https://liveworkspace.app/api/auth/link-github?ticket=t');
   });
 
   it('stays put when the door refuses to start the link', async () => {
