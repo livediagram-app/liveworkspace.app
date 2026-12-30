@@ -170,7 +170,13 @@ describe('the mapping of a Cards draft', () => {
       body: '',
       link: '',
     });
-    // Another Show adds the slots it draws and keeps the choices made.
+    // Another Show keeps what is shown, chosen or suggested, and starts the parts it adds as None.
+    const menu = draft({ show: 'menu', sheet: 's1' });
+    expect(cardsPatch(menu, { cardsShow: 'grid' }).slots).toMatchObject({
+      title: 'c1',
+      subtitle: '',
+      picture: '',
+    });
     const none = draft({ show: 'menu', slots: { title: 'title', price: '' } });
     expect(cardsPatch(none, { cardsShow: 'grid' }).slots).toMatchObject({ price: '', picture: '' });
   });
@@ -251,7 +257,7 @@ describe('words and tiles', () => {
       badge: 'labels',
       date: 'due',
       body: 'description',
-      subtitle: 'f-stock',
+      subtitle: '',
     });
     const menu = sampleSource('cards', 'menu');
     expect(menu).toMatchObject({ show: 'menu', hideDone: true });

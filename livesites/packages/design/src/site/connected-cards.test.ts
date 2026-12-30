@@ -114,10 +114,11 @@ describe('Cards', () => {
     }
   });
 
-  it('picks the slots automatically: the currency as Price, the number as Subtitle, the image as Picture', () => {
+  it('picks the slots automatically: the Price, the image as Picture, and never a number as Subtitle', () => {
     const html = draw(source());
     expect(html).toContain('£6.50');
-    expect(html).toContain('Stock: 12');
+    expect(html).not.toContain('Stock: 12');
+    expect(draw(source({ slots: { subtitle: 'f-stock' } }))).toContain('Stock: 12');
     expect(html).toContain('src="/api/images/img_tart?p=plan1"');
     expect(html).toContain('Leek and potato');
     expect(html).toContain('>Vegan<');
@@ -166,7 +167,10 @@ describe('Cards', () => {
   });
 
   it('draws Table with the fields as its headers and the numbers aligned', () => {
-    const html = draw(source({ show: 'table' }));
+    const html = draw(source({ show: 'table', slots: { subtitle: 'f-stock' } }));
+    // The region is named for what it is, never for the plan behind it.
+    expect(html).toContain('role="region" aria-label="Table"');
+    expect(html).not.toContain('Spring Menu');
     expect(html).toContain('<th scope="col">Title</th>');
     expect(html).toContain('<th scope="col" class="ls-num">Price</th>');
     expect(html).toContain('<td class="ls-num">12</td>');
@@ -193,7 +197,11 @@ describe('Cards', () => {
   });
 
   it('says so with no cards', () => {
-    expect(draw(source(), { ...menu, cards: [] })).toContain('Spring Menu has no cards to show.');
+    const none = { ...menu, cards: [] };
+    expect(draw(source(), none, true)).toContain('Spring Menu has no cards to show.');
+    // A visitor never learns the plan's name.
+    expect(draw(source(), none)).toContain('Nothing to show yet.');
+    expect(draw(source(), none)).not.toContain('Spring Menu');
   });
 
   it('parses a link: filters kept, count bounded, unknown slots dropped', () => {
@@ -245,6 +253,9 @@ describe('Cards', () => {
 
   it('says a sheet has no rows to show', () => {
     const s = source({ sheet: 's1' });
-    expect(draw(s, { ...menu, cards: [] })).toContain('Spring Menu has no rows to show.');
+    const none = { ...menu, cards: [] };
+    expect(draw(s, none, true)).toContain('Spring Menu has no rows to show.');
+    expect(draw(s, none)).toContain('Nothing to show yet.');
+    expect(draw(s, none)).not.toContain('Spring Menu');
   });
 });

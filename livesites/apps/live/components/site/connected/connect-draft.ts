@@ -211,8 +211,8 @@ export function cardsFields(d: Pick<ConnectDraft, 'cardsOutline' | 'sheet'>): Sl
 const NO_SHEET = { sheet: '', groupBy: '', where: '', is: '', sortBy: '', reverse: false };
 
 /** A choice made on a Cards draft, with what follows from it (connected-content.md "Field mapping"): another source
- *  starts its mapping again, and every slot the Show draws is then written by its field's id, never left to be picked
- *  later. A chosen field that has gone is kept, so the panel can say so. */
+ *  starts its mapping again from the suggestions, and every slot the Show draws is then written by its field's id, never
+ *  left to be picked later. Another Show keeps what is shown and starts its new parts as None. A chosen field that has gone is kept, so the panel can say so. */
 export function cardsPatch(d: ConnectDraft, patch: Partial<ConnectDraft>): Partial<ConnectDraft> {
   const moved =
     (patch.sheet !== undefined && patch.sheet !== d.sheet) ||
@@ -227,7 +227,10 @@ export function cardsPatch(d: ConnectDraft, patch: Partial<ConnectDraft>): Parti
   if (now.sheet && !showsRows(now.cardsShow)) next.cardsShow = 'list';
   const fields = cardsFields(now);
   // Nothing to map to (the sheet is gone, or empty): what was chosen stays.
-  if (fields.length) next.slots = pinnedSlots(fields, now.slots, next.cardsShow ?? now.cardsShow);
+  if (fields.length) {
+    const shown = moved ? {} : pinnedSlots(fields, d.slots, d.cardsShow);
+    next.slots = pinnedSlots(fields, { ...shown, ...now.slots }, next.cardsShow ?? now.cardsShow);
+  }
   return next;
 }
 

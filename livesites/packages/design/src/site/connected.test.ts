@@ -168,9 +168,9 @@ describe('drawing', () => {
     expect(renderSitePage(s, 'journal', { connected: { sa: 'loading' } }).html).toContain(
       'aria-busy="true"',
     );
-    const failed = renderSitePage(s, 'journal', {
-      connected: { sa: { error: "You can't open <this>" } },
-    }).html;
+    const connected = { sa: { error: "You can't open <this>" } };
+    const failed = renderSitePage(s, 'journal', { connected, editor: true }).html;
+    expect(renderSitePage(s, 'journal', { connected }).html).toContain('Nothing to show yet.');
     expect(failed).toContain('You can&#39;t open &lt;this&gt;');
   });
 
@@ -242,7 +242,7 @@ describe('drawing', () => {
     expect(index).toContain('class="ls-cx-ix-date"');
     expect(index).not.toContain('ls-cx-excerpt');
     expect(await at('carousel')).toMatch(
-      /class="ls-cx-carousel" role="group" aria-label="Journal" tabindex="0"/,
+      /class="ls-cx-carousel" role="group" aria-label="Articles" tabindex="0"/,
     );
   });
 

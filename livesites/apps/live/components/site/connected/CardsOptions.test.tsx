@@ -72,7 +72,10 @@ describe('the choices of a Cards section', () => {
     pick('Only Rows Where', 'm-course');
     expect(made).not.toHaveBeenCalled();
     expect(screen.getByText('Every row shows until you fill this in.')).toBeTruthy();
-    const is = screen.getByRole('textbox', { name: /^Is/ });
+    const is = screen.getByRole('textbox', { name: 'Is' });
+    expect(document.getElementById(is.getAttribute('aria-describedby')!)!.textContent).toBe(
+      'Every row shows until you fill this in.',
+    );
     fireEvent.change(is, { target: { value: ' Mains ' } });
     expect(made).not.toHaveBeenCalled();
     fireEvent.keyDown(is, { key: 'Enter' });
@@ -99,6 +102,12 @@ describe('the choices of a Cards section', () => {
   it("says what a sheet's gone columns do", () => {
     const gone = { groupBy: 'x1', where: 'x2', is: 'a', sortBy: 'x3' };
     render(<Host first={start({ sheet: 'sheet_menu', ...gone })} />);
+    // The warning describes the select; its name stays its label.
+    const where = screen.getByRole('combobox', { name: 'Only Rows Where' });
+    expect(document.getElementById(where.getAttribute('aria-describedby')!)!.textContent).toMatch(
+      /so no rows show/,
+    );
+    expect(screen.getByRole('combobox', { name: 'Sort' })).toBeTruthy();
     expect(screen.getByText(/so the rows aren't grouped/)).toBeTruthy();
     expect(screen.getByText(/so no rows show/)).toBeTruthy();
     expect(screen.getByText(/so the rows are in the sheet's order/)).toBeTruthy();

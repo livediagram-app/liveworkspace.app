@@ -11,7 +11,7 @@ import {
   type ConnectedCards,
 } from '@liveworkspace/connected-content';
 import type { ConnectedCtx } from './connected-html';
-import { connectedSrc, noticeHtml, siteDate } from './connected-html';
+import { connectedSrc, emptyHtml, siteDate } from './connected-html';
 import { escapeHtml, safeHref } from './render-html';
 import type { SectionSource } from './types';
 
@@ -144,7 +144,7 @@ function menuHtml(content: ConnectedCards, d: Drawn, cards: readonly ConnectedCa
   return `<div class="ls-cx-cards ls-cx-menu${one ? ' ls-cx-menu-one' : ''}">${body}</div>`;
 }
 
-function tableHtml(source: CardsSource, d: Drawn, cards: readonly ConnectedCard[]): string {
+function tableHtml(d: Drawn, cards: readonly ConnectedCard[]): string {
   const cols = (SHOW_SLOTS.table ?? []).filter((s) => s !== 'link' && d.slots[s]);
   const numeric = (s: CardSlot) => {
     const k = d.fields.get(d.slots[s] ?? '')?.kind;
@@ -171,7 +171,7 @@ function tableHtml(source: CardsSource, d: Drawn, cards: readonly ConnectedCard[
     return `<td${numeric(s) ? ' class="ls-num"' : ''}>${escapeHtml(text)}</td>`;
   };
   const rows = cards.map((c) => `<tr>${cols.map((s) => cell(c, s)).join('')}</tr>`).join('');
-  return `<div class="ls-cx-cards ls-cx-twrap" role="region" aria-label="${escapeHtml(source.name || 'Cards')}"${d.ctx.editor ? '' : ' tabindex="0"'}><table class="ls-cx-table"><thead><tr>${head}</tr></thead><tbody>${rows}</tbody></table></div>`;
+  return `<div class="ls-cx-cards ls-cx-twrap" role="region" aria-label="Table"${d.ctx.editor ? '' : ' tabindex="0"'}><table class="ls-cx-table"><thead><tr>${head}</tr></thead><tbody>${rows}</tbody></table></div>`;
 }
 
 function boardHtml(content: ConnectedCards, d: Drawn, cards: readonly ConnectedCard[]): string {
@@ -235,8 +235,9 @@ export function cardsHtml(source: CardsSource, content: ConnectedCards, ctx: Con
   };
   const { cards } = content;
   if (!cards.length)
-    return noticeHtml(
+    return emptyHtml(
       `${source.name || 'This plan'} has no ${source.sheet ? 'rows' : 'cards'} to show.`,
+      ctx,
     );
   switch (source.show) {
     case 'list':
@@ -244,7 +245,7 @@ export function cardsHtml(source: CardsSource, content: ConnectedCards, ctx: Con
     case 'menu':
       return menuHtml(content, d, cards);
     case 'table':
-      return tableHtml(source, d, cards);
+      return tableHtml(d, cards);
     case 'board':
       return boardHtml(content, d, cards);
     case 'checklist':
