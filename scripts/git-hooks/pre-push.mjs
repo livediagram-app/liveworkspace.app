@@ -87,6 +87,11 @@ export function prePushSteps({ groups }, { lint = true } = {}) {
         cmd: 'node',
         args: ['.github/scripts/raw-html-guard.mjs'],
       },
+      {
+        label: 'fetches Workers can send',
+        cmd: 'node',
+        args: ['.github/scripts/worker-redirect-guard.mjs'],
+      },
     );
   for (const g of groups) {
     if (lint)

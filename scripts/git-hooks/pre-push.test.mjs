@@ -32,6 +32,7 @@ test('a group gets the fast checks only, after the repo-wide guards', () => {
     'no new copies across products',
     'no new files over 800 lines',
     'one path for markup',
+    'fetches Workers can send',
     'liveplanner: lint and typecheck',
     'liveplanner: format',
     'liveplanner: speed budgets use CPU time',
@@ -44,6 +45,7 @@ test('the quick run leaves lint and type check out', () => {
     'no new copies across products',
     'no new files over 800 lines',
     'one path for markup',
+    'fetches Workers can send',
     'liveplanner: format',
     'liveplanner: speed budgets use CPU time',
   ]);
@@ -54,7 +56,7 @@ test('no group, no checks', () => {
 });
 
 test('lint and typecheck run through turbo with the group filters', () => {
-  const lint = prePushSteps({ groups: [group] })[3];
+  const lint = prePushSteps({ groups: [group] })[4];
   assert.deepEqual(lint?.args, [
     'exec',
     'turbo',
