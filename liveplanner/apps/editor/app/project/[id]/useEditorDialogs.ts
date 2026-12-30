@@ -7,10 +7,10 @@ import { track } from '@/lib/telemetry';
 const useSharedDialogs = createEditorDialogs<CanvasThemeTab>({ track });
 
 export function useEditorDialogs() {
-  const { renameDocumentNonce, requestRenameDocument, ...dialogs } = useSharedDialogs();
+  const { renameItemNonce, requestRenameItem, ...dialogs } = useSharedDialogs();
   return {
     ...dialogs,
-    renameProjectNonce: renameDocumentNonce,
-    requestRenameProject: requestRenameDocument,
+    renameProjectNonce: renameItemNonce,
+    requestRenameProject: requestRenameItem,
   };
 }

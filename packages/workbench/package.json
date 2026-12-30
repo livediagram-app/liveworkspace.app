@@ -932,7 +932,7 @@
     "./components/dialogs/tab-style/tab-style-profile": "./src/components/dialogs/tab-style/tab-style-profile.ts",
     "./components/dialogs/tab-style/tab-style-subview": "./src/components/dialogs/tab-style/tab-style-subview.ts",
     "./components/dialogs/tab-style/useTabStyleAnchor": "./src/components/dialogs/tab-style/useTabStyleAnchor.ts",
-    "./hooks/persistence/useDocumentShareState": "./src/hooks/persistence/useDocumentShareState.ts",
+    "./hooks/persistence/useItemShareState": "./src/hooks/persistence/useItemShareState.ts",
     "./lib/document-tombstones": "./src/lib/document-tombstones.ts",
     "./lib/workbench/workbench-frame-path": "./src/lib/workbench/workbench-frame-path.ts",
     "./components/palette/SizeSection": "./src/components/palette/SizeSection.tsx",

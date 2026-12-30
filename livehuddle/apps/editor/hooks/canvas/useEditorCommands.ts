@@ -83,7 +83,7 @@ export function useEditorCommands(open: boolean): {
     addTab,
     deleteDocument,
     setShareDialogOpen,
-    requestRenameDocument,
+    requestRenameItem,
     requestRenameTab,
     undo,
     redo,
@@ -177,7 +177,7 @@ export function useEditorCommands(open: boolean): {
     clearAnimation: () => clearAnimationsSelected(),
     setMarker: setMarkerSelected,
     createTab: addTab,
-    renameDocument: requestRenameDocument,
+    renameDocument: requestRenameItem,
     // deleteDocument confirms internally and (for the current document)
     // redirects to /explorer; it needs the document's own id.
     deleteDocument: () => {

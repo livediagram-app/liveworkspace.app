@@ -35,29 +35,29 @@ type Fetched = { key: string; state: ImageBlobState };
 
 // The editor's api calls (its lib/api-client), handed in once at module scope in its
 // `hooks/persistence/useImageBlobUrl.ts`.
-export type ImageBlobUrlDeps = {
+export type ItemImageBlobUrlDeps = {
   apiFetchImageBlobUrl: (
     ownerId: string,
     imageId: string,
-    opts: { documentId: string; shareCode: string | null; maxEdge?: number },
+    opts: { itemId: string; shareCode: string | null; maxEdge?: number },
   ) => Promise<string | null>;
   releaseImageBlobUrl: (url: string) => void;
 };
 
-export function createImageBlobUrl({
+export function createItemImageBlobUrl({
   apiFetchImageBlobUrl,
   releaseImageBlobUrl,
-}: ImageBlobUrlDeps) {
+}: ItemImageBlobUrlDeps) {
   return function useImageBlobUrl(
     ownerId: string,
     imageId: string | null,
     // `maxEdge`: the longest side to show it at (image-display.ts); this device's display size when
     // absent, a gallery tile's for the picker.
-    opts: { documentId: string; shareCode?: string | null; maxEdge?: number } = { documentId: '' },
+    opts: { itemId: string; shareCode?: string | null; maxEdge?: number } = { itemId: '' },
   ): ImageBlobState {
-    const { documentId, maxEdge } = opts;
+    const { itemId, maxEdge } = opts;
     const shareCode = opts.shareCode ?? null;
-    const key = [ownerId, imageId, documentId, shareCode, maxEdge].join('\0');
+    const key = [ownerId, imageId, itemId, shareCode, maxEdge].join('\0');
     const [fetched, setFetched] = useState<Fetched | null>(null);
 
     useEffect(() => {
@@ -65,7 +65,7 @@ export function createImageBlobUrl({
       if (!imageId || imageId.startsWith('data:')) return;
       let cancelled = false;
       let activeUrl: string | null = null;
-      apiFetchImageBlobUrl(ownerId, imageId, { documentId, shareCode, maxEdge })
+      apiFetchImageBlobUrl(ownerId, imageId, { itemId, shareCode, maxEdge })
         .then((url) => {
           if (cancelled) {
             if (url) releaseImageBlobUrl(url);
@@ -85,13 +85,38 @@ export function createImageBlobUrl({
         cancelled = true;
         if (activeUrl) releaseImageBlobUrl(activeUrl);
       };
-    }, [key, ownerId, imageId, documentId, shareCode, maxEdge]);
+    }, [key, ownerId, imageId, itemId, shareCode, maxEdge]);
 
     if (!imageId) return IDLE;
     // Offline Mode (docs/specs/006-document/offline-mode.md): an embedded image IS its bytes, a base64
     // data URI in imageId. Nothing to fetch and nothing to revoke.
     if (imageId.startsWith('data:')) return { status: 'ready', src: imageId };
     return fetched?.key === key ? fetched.state : LOADING;
+  };
+}
+
+/** The same hook for an editor whose api client names its item a document. */
+export function createImageBlobUrl(deps: {
+  apiFetchImageBlobUrl: (
+    ownerId: string,
+    imageId: string,
+    opts: { documentId: string; shareCode: string | null; maxEdge?: number },
+  ) => Promise<string | null>;
+  releaseImageBlobUrl: (url: string) => void;
+}) {
+  const useItemImageBlobUrl = createItemImageBlobUrl({
+    apiFetchImageBlobUrl: (ownerId, imageId, { itemId, ...opts }) =>
+      deps.apiFetchImageBlobUrl(ownerId, imageId, { documentId: itemId, ...opts }),
+    releaseImageBlobUrl: deps.releaseImageBlobUrl,
+  });
+  return function useImageBlobUrl(
+    ownerId: string,
+    imageId: string | null,
+    { documentId, ...opts }: { documentId: string; shareCode?: string | null; maxEdge?: number } = {
+      documentId: '',
+    },
+  ): ImageBlobState {
+    return useItemImageBlobUrl(ownerId, imageId, { itemId: documentId, ...opts });
   };
 }
 

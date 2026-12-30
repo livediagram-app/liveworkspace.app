@@ -5,8 +5,8 @@ import { createTiming } from '@liveworkspace/telemetry-client';
 import { createEditorTiming } from './editor-timing';
 
 const {
-  documentLoadOrigin,
-  noteDocumentLoadEnded,
+  itemLoadOrigin,
+  noteItemLoadEnded,
   resetTimingForTests,
   sampleSaveTiming,
   setTimingTrack,
@@ -44,28 +44,28 @@ describe('startEditorTiming', () => {
   });
 });
 
-describe('documentLoadOrigin', () => {
+describe('itemLoadOrigin', () => {
   it('is the navigation start when the page opened on this document', () => {
     navigationTo(`${window.location.origin}/document/abc?s=x`);
-    expect(documentLoadOrigin()).toBe(0);
+    expect(itemLoadOrigin()).toBe(0);
   });
 
   it('is now for an in-app arrival', () => {
     navigationTo(`${window.location.origin}/explorer`);
-    expect(documentLoadOrigin()).toBeUndefined();
+    expect(itemLoadOrigin()).toBeUndefined();
   });
 
   it("is now once the page's first load has ended, even back on the same address", () => {
     navigationTo(`${window.location.origin}/document/abc`);
-    noteDocumentLoadEnded();
-    expect(documentLoadOrigin()).toBeUndefined();
+    noteItemLoadEnded();
+    expect(itemLoadOrigin()).toBeUndefined();
   });
 
   it('is now where there is no navigation timing', () => {
     vi.spyOn(performance, 'getEntriesByType').mockImplementation(() => {
       throw new Error('unsupported');
     });
-    expect(documentLoadOrigin()).toBeUndefined();
+    expect(itemLoadOrigin()).toBeUndefined();
   });
 });
 

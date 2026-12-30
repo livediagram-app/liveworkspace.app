@@ -177,7 +177,7 @@ const base = {
   sessionCommunity: null,
   copying: false,
   isStructureReadOnly: false,
-  renameDocumentNonce: 0,
+  renameItemNonce: 0,
   slideDeck: { runnable: [], startingDeck: false },
   can: { level: 'edit' },
   isOwner: true,

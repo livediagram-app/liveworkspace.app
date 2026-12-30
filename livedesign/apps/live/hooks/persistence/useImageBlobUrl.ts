@@ -3,14 +3,14 @@
 // An image's authenticated bytes as a blob URL (@liveworkspace/workbench/hooks/persistence/useImageBlobUrl), through
 // this editor's api client, which names the item a design.
 import {
-  createImageBlobUrl,
+  createItemImageBlobUrl,
   type ImageBlobState,
 } from '@liveworkspace/workbench/hooks/persistence/useImageBlobUrl';
 import { apiFetchImageBlobUrl, releaseImageBlobUrl } from '@/lib/api-client';
 
-const useSharedImageBlobUrl = createImageBlobUrl({
-  apiFetchImageBlobUrl: (ownerId, imageId, { documentId, ...opts }) =>
-    apiFetchImageBlobUrl(ownerId, imageId, { designId: documentId, ...opts }),
+const useSharedImageBlobUrl = createItemImageBlobUrl({
+  apiFetchImageBlobUrl: (ownerId, imageId, { itemId, ...opts }) =>
+    apiFetchImageBlobUrl(ownerId, imageId, { designId: itemId, ...opts }),
   releaseImageBlobUrl,
 });
 
@@ -23,5 +23,5 @@ export function useImageBlobUrl(
     designId: '',
   },
 ): ImageBlobState {
-  return useSharedImageBlobUrl(ownerId, imageId, { documentId: designId, ...opts });
+  return useSharedImageBlobUrl(ownerId, imageId, { itemId: designId, ...opts });
 }

@@ -8,7 +8,7 @@ export const {
   setTimingTrack,
   startEditorTiming,
   sampleSaveTiming,
-  documentLoadOrigin: projectLoadOrigin,
-  noteDocumentLoadEnded: noteProjectLoadEnded,
+  itemLoadOrigin: projectLoadOrigin,
+  noteItemLoadEnded: noteProjectLoadEnded,
   resetTimingForTests,
 } = createEditorTiming<EditorTimingMetric>(startTiming);

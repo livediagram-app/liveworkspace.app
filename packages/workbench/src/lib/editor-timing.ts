@@ -44,7 +44,7 @@ export function createEditorTiming<Metric extends string>(startTiming: Timing['s
    * a page that opened on this document, so the number includes downloading the app; otherwise (an
    * in-app arrival from the Explorer) undefined, meaning now.
    */
-  function documentLoadOrigin(): number | undefined {
+  function itemLoadOrigin(): number | undefined {
     if (firstLoadEnded) return undefined;
     try {
       const [navigation] = performance.getEntriesByType('navigation');
@@ -56,7 +56,7 @@ export function createEditorTiming<Metric extends string>(startTiming: Timing['s
   }
 
   /** A document load ended (opened, failed or stopped at a password): later loads are in-app. */
-  function noteDocumentLoadEnded(): void {
+  function noteItemLoadEnded(): void {
     firstLoadEnded = true;
   }
 
@@ -70,8 +70,8 @@ export function createEditorTiming<Metric extends string>(startTiming: Timing['s
     setTimingTrack,
     startEditorTiming,
     sampleSaveTiming,
-    documentLoadOrigin,
-    noteDocumentLoadEnded,
+    itemLoadOrigin,
+    noteItemLoadEnded,
     resetTimingForTests,
   };
 }
