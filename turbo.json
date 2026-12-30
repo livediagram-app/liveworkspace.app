@@ -653,6 +653,16 @@
         "$TURBO_ROOT$/liveworkspace/apps/accounts/src/teams/shared.ts"
       ]
     },
+    // The one MCP's suite checks the Claude plugin bundle (liveworkspace/docs/specs/021-mcp/claude-plugin.md) and the
+    // MCP Registry's server.json, neither of them a workspace.
+    "@liveworkspace/mcp-service#test": {
+      "dependsOn": ["^build"],
+      "inputs": [
+        "$TURBO_DEFAULT$",
+        "$TURBO_ROOT$/liveworkspace/claude-plugin/**",
+        "$TURBO_ROOT$/liveworkspace/server.json"
+      ]
+    },
     // The model list is the workbench's.
     "@liveworkspace/media-service#test": {
       "dependsOn": ["^build"],
