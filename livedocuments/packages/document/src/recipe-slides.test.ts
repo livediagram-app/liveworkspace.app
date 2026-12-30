@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
-import { contrastRatio } from './colors';
+import { contrastRatio } from '@liveworkspace/document-model/colors';
 import { defaultPageBackground } from './page-default-background';
 import { darkSlideBackground, slidesAreDark, withRecipeSlides } from './recipe-slides';
-import { getBuiltInTheme } from './themes';
+import { getBuiltInTheme } from '@liveworkspace/document-model/themes';
 import type { Page, PageFill, Tab } from './index';
 
 // docs/specs/011-theme/style-guide.md "Agents": a stage recipe's slides on the theme's night canvas.

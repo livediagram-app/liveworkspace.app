@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { contrastRatio } from './colors';
+import { contrastRatio } from '@liveworkspace/document-model/colors';
 import {
   DEFAULT_KNOWLEDGE_STYLE,
   knowledgeArticleStyle,

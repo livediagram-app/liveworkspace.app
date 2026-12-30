@@ -12,13 +12,13 @@ Scope, by file:
 | `../packages/element-model/src/sankey-frame.ts`                                       | `sankeyFrame`: colours, band paint, labels and their collisions, summary, readouts                                    |
 | `../packages/element-model/src/sankey-text.ts`                                        | `parseSankeyText`, `sankeyFlowsToText`, `readSankeyNumber`                                                            |
 | `../packages/element-model/src/svg-render-sankey.ts`                                  | `svgSankey`: the export                                                                                               |
-| `packages/document/src/shape-kind.ts`, `validate.ts`                                  | `'sankey'` in `ShapeKind` and `SHAPE_KINDS`                                                                           |
-| `packages/document/src/validate-shape.ts`                                             | Field checks                                                                                                          |
-| `packages/document/src/element-normalise.ts`                                          | `normaliseSankey`: agent input                                                                                        |
-| `packages/document/src/shape-factory.ts`                                              | Default size and starter flows                                                                                        |
+| `../packages/document-model/src/shape-kind.ts`, `validate.ts`                         | `'sankey'` in `ShapeKind` and `SHAPE_KINDS`                                                                           |
+| `../packages/document-model/src/validate-shape.ts`                                    | Field checks                                                                                                          |
+| `../packages/document-model/src/element-normalise.ts`                                 | `normaliseSankey`: agent input                                                                                        |
+| `../packages/document-model/src/shape-factory.ts`                                     | Default size and starter flows                                                                                        |
 | `../packages/element-model/src/data-shapes.ts`                                        | `isSelfDrawingShape` membership, `takesChartPalette`                                                                  |
-| `packages/document/src/animation-membership.ts`                                       | Sankey owns its animation set                                                                                         |
-| `packages/document/src/colors.ts`                                                     | `SELF_PAINTING_SHAPES` member                                                                                         |
+| `../packages/document-model/src/animation-membership.ts`                              | Sankey owns its animation set                                                                                         |
+| `../packages/document-model/src/colors.ts`                                            | `SELF_PAINTING_SHAPES` member                                                                                         |
 | `apps/editor/components/canvas/SankeyView.tsx`                                        | Canvas view (lazy chunk), hover, animations                                                                           |
 | `apps/editor/components/palette/SankeyMenuSection.tsx`                                | The Sankey flyout: Flows, Bands, Layout, Labels, Leftovers, Text sections                                             |
 | `apps/editor/components/dialogs/SankeyFlowsDialog.tsx`                                | Flows dialog shell, tabs, preview, import                                                                             |
@@ -207,13 +207,13 @@ generic `invalid tab` path.
 | Graph, set-aside reasons, caps, loops                             | `../packages/element-model/src/sankey.test.ts`                                                                     |
 | Columns, scale, stacking, no crossing, worst-case budget          | `sankey.test.ts`                                                                                                   |
 | Text formats, round trip                                          | `sankey.test.ts`                                                                                                   |
-| Labels, collisions, colours, readouts, summary                    | `packages/document/src/sankey-render.test.ts`                                                                      |
+| Labels, collisions, colours, readouts, summary                    | `../packages/document-model/src/sankey-render.test.ts`                                                             |
 | Export, validation, agent input, node edits                       | `sankey-render.test.ts`                                                                                            |
 | Every kind renders / validates / sizes                            | `svg-render-coverage`, `shape-factory`, `export-consistency` tests                                                 |
 | Draft rows, reasons, balance, paste                               | `../packages/workbench/src/lib/sankey-flow-rows.test.ts`                                                           |
 | Steps, groups, `rowFrom`, colours, budget                         | `../packages/workbench/src/lib/sankey-flow-levels.test.ts`                                                         |
 | Table: steps, Send On, Add a Flow, Enter, paste, leftover switch  | `../packages/workbench/src/components/dialogs/SankeyFlowsTable.test.tsx`                                           |
-| Leftovers: drawn flows, paint, readout, merge, export, validation | `packages/document/src/sankey-render.test.ts`                                                                      |
+| Leftovers: drawn flows, paint, readout, merge, export, validation | `../packages/document-model/src/sankey-render.test.ts`                                                             |
 | Staggered animations by column                                    | `apps/editor/components/canvas/SankeyView.test.tsx`                                                                |
 | Editor gate                                                       | `apps/editor/lib/sankey-edit.test.ts`                                                                              |
 | Show Me steps, frozen count, Escape, telemetry                    | `apps/editor/components/tour/SankeyFlowsTour.test.tsx`                                                             |

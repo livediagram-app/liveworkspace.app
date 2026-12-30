@@ -30,6 +30,7 @@ import {
   defaultIconAnimation,
   type ArrowElement,
   type ArrowEnds,
+  type BoxedElement,
   type ComponentKind,
   type Element,
   type LaidOutPage,
@@ -335,7 +336,7 @@ export function buildDrawnBoxed(
   endY: number,
   inheritFrom: Element | null,
   activeTab: Tab,
-) {
+): BoxedElement {
   // A text style is its own size and alignment, whatever is selected and whatever the tab's text size.
   if (intent.type === 'text') {
     // Kept on the page it is put on, never hanging off its edge where the page clip hides it.
@@ -434,5 +435,5 @@ export function buildDrawnBoxed(
     ...(intent.type === 'shape' && intent.kind === 'sticker' && intent.stickerId
       ? { stickerId: intent.stickerId }
       : {}),
-  } as typeof base;
+  };
 }

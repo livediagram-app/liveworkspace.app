@@ -9,15 +9,15 @@ import {
   CHART_TEXT_TARGET,
 } from './chart-ink';
 import { CHART_PALETTES } from '@liveworkspace/element-model/chart-palettes';
-import { contrastRatio, hexToRgb } from './colors';
+import { contrastRatio, hexToRgb } from '@liveworkspace/document-model/colors';
 import { createShape, createSticky, type Element, type ShapeElement } from './index';
 import { layOutPages, type PageFill } from './page';
 import { worstContrast } from '@liveworkspace/element-model/page-ink-contrast';
 import { sankeyFrame } from '@liveworkspace/element-model/sankey-frame';
-import { svgBoxed } from './svg-render';
+import { svgBoxed } from '@liveworkspace/document-model/svg-render';
 import { svgLineChart } from '@liveworkspace/element-model/svg-render-charts';
 import { themeChartPalette } from '@liveworkspace/element-model/theme-presets';
-import { THEMES } from './themes-data';
+import { THEMES } from '@liveworkspace/document-model/themes-data';
 import { cpuBudgetMs, cpuNowMs } from '@liveworkspace/vitest-config/cpu-time';
 
 // docs/specs/007-editor/pages-mode.md "Charts adapt as they are drawn": a chart's series

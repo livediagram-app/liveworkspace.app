@@ -279,7 +279,7 @@ keeps it, read as before, and a Look still sets it. The rest of this section des
 The Canvas panel's place holds **New Page Background** (`apps/editor/components/dialogs/NewPageBackgroundPanel.tsx`):
 the pages are opaque paper, export leaves the surround out and presenting blacks it out, so what the canvas behind
 them is set to barely reaches the work. The panel sets what reaches it, the background **new pages start on**, stored
-on the tab as `newPageBackground` (a fill and a pattern, never a picture; `packages/document/src/tab-new-page-background.ts`).
+on the tab as `newPageBackground` (a fill and a pattern, never a picture; `../packages/document-model/src/tab-new-page-background.ts`).
 
 - **New pages start.** A switch of two: **Like the Page Before** (the default: no `newPageBackground`, so a new page
   carries over the page before it, and a first page takes its kind's default, [Pages mode](../007-editor/pages-mode.md)

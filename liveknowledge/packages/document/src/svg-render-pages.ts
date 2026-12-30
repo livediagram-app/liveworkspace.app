@@ -3,14 +3,14 @@
 // edges), so a preview shows what the pages print rather than the content's bounds on the canvas. One page at its own
 // size, or every page in a grid of rows, so each stays legible in an image whose longer side is bounded. Pure.
 import { pagesOf, layOutPages, type LaidOutPage } from './page';
-import { pageExportFrame } from './page-frame';
+import { pageExportFrame } from '@liveworkspace/document-model/page-frame';
 import { r2, xmlEscape } from '@liveworkspace/element-model/svg-render-primitives';
-import { renderElementsToSvg } from './svg-render';
+import { renderElementsToSvg } from '@liveworkspace/document-model/svg-render';
 import type { Tab } from './index';
 import { articleOpsToSvg } from '@liveworkspace/element-model/article-draw-ops';
 import { estimateArticle } from './article-layout-estimate';
 import { themeAccent } from './page-default-background';
-import { getBuiltInTheme } from './themes';
+import { getBuiltInTheme } from '@liveworkspace/document-model/themes';
 import { continuousPageHeight, isContinuousPage } from './page-sizes';
 
 type RenderOpts = Omit<NonNullable<Parameters<typeof renderElementsToSvg>[1]>, 'frame'>;

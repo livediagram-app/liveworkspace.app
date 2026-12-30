@@ -5,7 +5,7 @@
 // Images stay references to liveknowledge's image store; no bytes are embedded.
 
 import { withPageRefsRemapped } from './article-page-links';
-import { remapTabLinks } from './duplicate';
+import { remapTabLinks } from '@liveworkspace/document-model/duplicate';
 import type { Tab } from './index';
 import { DEFAULT_REVIEW_EVERY, isReviewEvery, type KnowledgeSettings } from './knowledge-settings';
 import { carriedKnowledgeStyle, type KnowledgeStyle } from './knowledge-style';

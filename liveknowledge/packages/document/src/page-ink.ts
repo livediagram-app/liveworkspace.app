@@ -2,7 +2,7 @@
 // product, @liveworkspace/element-model/page-ink, bound to this model's pages, layers and picture tones.
 import { pageInkOf } from '@liveworkspace/element-model/page-ink';
 import type { Element, Tab } from './index';
-import { isLayerVisible, layerBands } from './layers';
+import { isLayerVisible, layerBands } from '@liveworkspace/document-model/layers';
 import { layOutPages, pagesOf, rowPageAt, type LaidOutPage, type Page } from './page';
 import { elementAnchorPoint, pageFillTone } from './page-content';
 

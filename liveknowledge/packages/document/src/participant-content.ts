@@ -5,11 +5,15 @@
 // screen can never write an old copy of the tab back: a text field lands, every other field stays as stored, and an
 // add, a remove or a reorder is refused with the op that puts the sender's screen back.
 
-import { diffToElementOps, type ElementOp, type RoomElementOp } from './element-ops';
+import {
+  diffToElementOps,
+  type ElementOp,
+  type RoomElementOp,
+} from '@liveworkspace/document-model/element-ops';
 import type { Element, Tab } from './index';
-import { isLayerLocked, resolveLayerId, tabLayers } from './layers';
+import { isLayerLocked, resolveLayerId, tabLayers } from '@liveworkspace/document-model/layers';
 import { participantArticlesChange } from './participant-article';
-import { isValidElement } from './validate';
+import { isValidElement } from '@liveworkspace/document-model/validate';
 import { withCleanImageAlt } from '@liveworkspace/element-model/image-alt';
 
 type TextFieldsByKind = {

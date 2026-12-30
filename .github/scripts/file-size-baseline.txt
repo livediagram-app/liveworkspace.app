@@ -17,12 +17,10 @@ livediagram/packages/template-previews/src/template-preview-6.tsx
 livediagram/packages/templates/src/templates.ts
 livedocuments/apps/api/src/openapi/manifest.ts
 livedocuments/apps/editor/components/dialogs/settings/settings-catalogue.ts
-livedocuments/packages/document/src/element-types.ts
 livehuddle/apps/api/src/openapi/manifest.ts
 livehuddle/packages/avatar/src/furniture-art.ts
 liveknowledge/apps/api/src/openapi/manifest.ts
 liveknowledge/apps/editor/components/dialogs/settings/settings-catalogue.ts
-liveknowledge/packages/document/src/element-types.ts
 liveplanner/apps/api/src/openapi/manifest.ts
 liveplanner/apps/editor/components/dialogs/settings/settings-catalogue.ts
 liveplanner/packages/agent-verbs/src/mcp/plan-schema.ts

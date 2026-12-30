@@ -445,7 +445,7 @@ model leaves colours to the theme (§4.6) holds for every themed element; a
 sticky is not themed at all (it keeps its amber across every theme), so its
 `fillColor` / `textColor` are content, and the notes say so.
 
-**The server makes these kinds safe to author** (`packages/document/src/element-normalise.ts`),
+**The server makes these kinds safe to author** (`../packages/document-model/src/element-normalise.ts`),
 before validation, on every element path (create, add_tab, update in either
 mode), so a near-miss draws correctly instead of failing the call or drawing
 wrongly:
@@ -1060,7 +1060,7 @@ Worker (no DOM, no React).
   `defaultTextColor` theme resolution). The PNG/PDF paths are Canvas/DOM-bound
   and are **not** reusable.
 - **Extract a shared renderer.** Move the SVG-building logic into a new pure
-  `packages/document/src/svg-render.ts` (`renderElementsToSvg(tab): string`),
+  `../packages/document-model/src/svg-render.ts` (`renderElementsToSvg(tab): string`),
   consumed by **both** the existing in-app export (dedup: the editor stops
   carrying its own copy) and the MCP worker. This is the reuse rule applied: one
   renderer, two callers.
@@ -1219,7 +1219,7 @@ failed: production counted no successful `view_tab` in the five days after the v
 
 1. **`apps/mcp` skeleton**: Hono, MCP SDK, the api binding, `/health`. First its own Worker with the
    `mcp.liveknowledge.app` host; now a package the one MCP runs.
-2. **Shared SVG renderer**: extract `packages/document/src/svg-render.ts` from
+2. **Shared SVG renderer**: extract `../packages/document-model/src/svg-render.ts` from
    `export-tab.ts`, repoint the in-app export to it (no behaviour change), add
    `@resvg/resvg-wasm` rasterisation in the worker.
 3. **Tools, read-first**: `find_documents`, `read_document` (+ schema resource).

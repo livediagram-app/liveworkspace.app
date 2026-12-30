@@ -195,7 +195,7 @@ Telemetry: `Element·Added·Badge` / `Step`; `Element·Changed·ChipLook`, `Chip
 | Paint tier                                          | `packages/design/src/layers.test.ts`                                                                                     |
 | Export draws pill / disc in its look                | `packages/design/src/chip.test.ts`                                                                                       |
 | Face, menu section                                  | `../packages/workbench/src/components/canvas/ChipFace.test.tsx`, `apps/live/components/palette/ChipMenuSection.test.tsx` |
-| Settle budget                                       | `packages/design/src/attachment.perf.test.ts`                                                                            |
+| Settle budget                                       | `../packages/element-model/src/attachment.perf.test.ts`                                                                  |
 | Templates and layouts land settled                  | `packages/templates/src/template-settled.test.ts`                                                                        |
 
 ## Constants and configuration

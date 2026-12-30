@@ -37,7 +37,7 @@ livedesign/packages/design/src/image-credit.ts	livesites/packages/design/src/ima
 livedesign/packages/design/src/label-text-scale.ts	livesites/packages/design/src/label-text-scale.ts
 livedesign/packages/design/src/page-content.ts	livesites/packages/design/src/page-content.ts
 livedesign/packages/design/src/page-theme-follow.ts	livesites/packages/design/src/page-theme-follow.ts
-livedesign/packages/design/src/retired-patterns.ts	livedocuments/packages/document/src/retired-patterns.ts	liveknowledge/packages/document/src/retired-patterns.ts	liveplanner/packages/project/src/retired-patterns.ts	livesites/packages/design/src/retired-patterns.ts
+livedesign/packages/design/src/retired-patterns.ts	liveplanner/packages/project/src/retired-patterns.ts	livesites/packages/design/src/retired-patterns.ts
 livedesign/packages/design/src/retired-themes.ts	livesites/packages/design/src/retired-themes.ts
 livedesign/packages/design/src/segment-geometry.ts	livesites/packages/design/src/segment-geometry.ts
 livedesign/packages/design/src/shape-area.ts	livesites/packages/design/src/shape-area.ts
@@ -101,7 +101,7 @@ livediagram/apps/mcp/eval/bench/score.mjs	livedocuments/apps/mcp/eval/bench/scor
 livediagram/apps/mcp/src/mcp-test-client.ts	livedocuments/apps/mcp/src/mcp-test-client.ts	liveknowledge/apps/mcp/src/mcp-test-client.ts
 livediagram/packages/agent-verbs/src/verbs/shared.ts	livedocuments/packages/agent-verbs/src/verbs/shared.ts	liveknowledge/packages/agent-verbs/src/verbs/shared.ts
 livediagram/packages/api-schema/src/responses.ts	livedocuments/packages/api-schema/src/responses.ts
-livediagram/packages/document-views/src/__fixtures__/golden-path.ts	livedocuments/packages/document-views/src/__fixtures__/golden-path.ts	livehuddle/packages/document-views/src/__fixtures__/golden-path.ts	liveknowledge/packages/document-views/src/__fixtures__/golden-path.ts
+livediagram/packages/document-views/src/__fixtures__/golden-path.ts	livehuddle/packages/document-views/src/__fixtures__/golden-path.ts
 livediagram/packages/licences/src/apps.ts	livedocuments/packages/licences/src/apps.ts	liveknowledge/packages/licences/src/apps.ts	liveplanner/packages/licences/src/apps.ts
 livediagram/packages/template-previews/src/index.ts	livehuddle/packages/template-previews/src/index.ts
 livedocuments/apps/api/src/db/account.ts	liveknowledge/apps/api/src/db/account.ts
@@ -145,51 +145,14 @@ livedocuments/apps/editor/lib/find/find-matches.ts	liveknowledge/apps/editor/lib
 livedocuments/apps/editor/lib/office-import/store-images.ts	liveknowledge/apps/editor/lib/office-import/store-images.ts
 livedocuments/apps/editor/lib/thumbnail-cache.ts	liveknowledge/apps/editor/lib/thumbnail-cache.ts
 livedocuments/packages/api-schema/src/trash.ts	liveknowledge/packages/api-schema/src/trash.ts
-livedocuments/packages/diagram-lint/src/checks/flow-backwards.ts	liveknowledge/packages/diagram-lint/src/checks/flow-backwards.ts
-livedocuments/packages/diagram-lint/src/checks/index.ts	liveknowledge/packages/diagram-lint/src/checks/index.ts
-livedocuments/packages/document/scripts/build-world-map.mjs	liveknowledge/packages/document/scripts/build-world-map.mjs
-livedocuments/packages/document/src/animation-membership.ts	liveknowledge/packages/document/src/animation-membership.ts
-livedocuments/packages/document/src/arrow-rebind.ts	liveknowledge/packages/document/src/arrow-rebind.ts
 livedocuments/packages/document/src/article-intake.ts	liveknowledge/packages/document/src/article-intake.ts
 livedocuments/packages/document/src/article-zones.ts	liveknowledge/packages/document/src/article-zones.ts
-livedocuments/packages/document/src/auto-layout-sweep.ts	liveknowledge/packages/document/src/auto-layout-sweep.ts
-livedocuments/packages/document/src/build-types.ts	liveknowledge/packages/document/src/build-types.ts
 livedocuments/packages/document/src/chart-ink.ts	liveknowledge/packages/document/src/chart-ink.ts
-livedocuments/packages/document/src/collab-ledger.ts	liveknowledge/packages/document/src/collab-ledger.ts
-livedocuments/packages/document/src/component-factories.ts	liveknowledge/packages/document/src/component-factories.ts
-livedocuments/packages/document/src/element-deltas.ts	liveknowledge/packages/document/src/element-deltas.ts
-livedocuments/packages/document/src/element-kind-label.ts	liveknowledge/packages/document/src/element-kind-label.ts
-livedocuments/packages/document/src/element-union.ts	liveknowledge/packages/document/src/element-union.ts
-livedocuments/packages/document/src/label-box.ts	liveknowledge/packages/document/src/label-box.ts
-livedocuments/packages/document/src/logo-strip-size.ts	liveknowledge/packages/document/src/logo-strip-size.ts
-livedocuments/packages/document/src/logo-strip.ts	liveknowledge/packages/document/src/logo-strip.ts
-livedocuments/packages/document/src/map-geometry-ensure.ts	liveknowledge/packages/document/src/map-geometry-ensure.ts
-livedocuments/packages/document/src/map-insets.ts	liveknowledge/packages/document/src/map-insets.ts
-livedocuments/packages/document/src/map-layout.ts	liveknowledge/packages/document/src/map-layout.ts
-livedocuments/packages/document/src/nearest-towards.ts	liveknowledge/packages/document/src/nearest-towards.ts
 livedocuments/packages/document/src/page-content.ts	liveknowledge/packages/document/src/page-content.ts
 livedocuments/packages/document/src/page-default-background.ts	liveknowledge/packages/document/src/page-default-background.ts
 livedocuments/packages/document/src/page-theme-fills.ts	liveknowledge/packages/document/src/page-theme-fills.ts
 livedocuments/packages/document/src/pages-background-copy.ts	liveknowledge/packages/document/src/pages-background-copy.ts
 livedocuments/packages/document/src/paginate.ts	liveknowledge/packages/document/src/paginate.ts
-livedocuments/packages/document/src/participant-content.ts	liveknowledge/packages/document/src/participant-content.ts
-livedocuments/packages/document/src/quote.ts	liveknowledge/packages/document/src/quote.ts
-livedocuments/packages/document/src/shadow.ts	liveknowledge/packages/document/src/shadow.ts
-livedocuments/packages/document/src/shape-factory.ts	liveknowledge/packages/document/src/shape-factory.ts
-livedocuments/packages/document/src/shape-hit.ts	liveknowledge/packages/document/src/shape-hit.ts
-livedocuments/packages/document/src/shape-variants.ts	liveknowledge/packages/document/src/shape-variants.ts
 livedocuments/packages/document/src/slide-builds.ts	liveknowledge/packages/document/src/slide-builds.ts
-livedocuments/packages/document/src/svg-render-body.ts	liveknowledge/packages/document/src/svg-render-body.ts
-livedocuments/packages/document/src/svg-render-describe.ts	liveknowledge/packages/document/src/svg-render-describe.ts
-livedocuments/packages/document/src/svg-render-map.ts	liveknowledge/packages/document/src/svg-render-map.ts
-livedocuments/packages/document/src/svg-render-quote.ts	liveknowledge/packages/document/src/svg-render-quote.ts
-livedocuments/packages/document/src/svg-render-shapes.ts	liveknowledge/packages/document/src/svg-render-shapes.ts
-livedocuments/packages/document/src/svg-render-wordmark.ts	liveknowledge/packages/document/src/svg-render-wordmark.ts
-livedocuments/packages/document/src/svg-render.ts	liveknowledge/packages/document/src/svg-render.ts
-livedocuments/packages/document/src/tab-new-page-background.ts	liveknowledge/packages/document/src/tab-new-page-background.ts
 livedocuments/packages/document/src/tab-save-changes.ts	liveknowledge/packages/document/src/tab-save-changes.ts
-livedocuments/packages/document/src/tab-window.ts	liveknowledge/packages/document/src/tab-window.ts
-livedocuments/packages/document/src/table.ts	liveknowledge/packages/document/src/table.ts
-livedocuments/packages/document/src/validate-shape.ts	liveknowledge/packages/document/src/validate-shape.ts
 livedocuments/packages/document/src/version-changes.ts	liveknowledge/packages/document/src/version-changes.ts
-livedocuments/packages/edit-operations/src/parse-line.ts	liveknowledge/packages/edit-operations/src/parse-line.ts

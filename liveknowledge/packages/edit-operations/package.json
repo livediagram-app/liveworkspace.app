@@ -21,6 +21,7 @@
     "@liveknowledge/document": "workspace:*",
     "@liveknowledge/templates": "workspace:*",
     "@liveworkspace/edit-operations": "workspace:*",
+    "@liveworkspace/element-model": "workspace:*",
     "@liveworkspace/icons": "workspace:*"
   },
   "devDependencies": {

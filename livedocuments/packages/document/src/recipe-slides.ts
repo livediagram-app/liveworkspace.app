@@ -1,14 +1,17 @@
 // A style recipe's slides (docs/specs/011-theme/style-guide.md "Agents"): a recipe made for the stage (keynote) puts its
 // slides on its theme's own night canvas, as a keynote deck reads, rather than the light Steel every new slide starts
 // on. Agents paint in the light half, where even a dark theme's canvas is light, so the recipe says so itself.
-import { tint } from './colors';
+import { tint } from '@liveworkspace/document-model/colors';
 import { pageKindOf, pagesOf, type Page, type PageBackground, type PageFill } from './page';
-import { PAGE_GRADIENT_ANGLE, sameFill } from './page-paint';
+import { PAGE_GRADIENT_ANGLE, sameFill } from '@liveworkspace/document-model/page-paint';
 import { defaultPageBackground } from './page-default-background';
 import { pagesGivenNewPageBackground } from './pages-background-copy';
 import { isThemeOwnFill } from './page-theme-fills';
-import { newPageBackgroundOf, withNewPageBackground } from './tab-new-page-background';
-import { getBuiltInTheme } from './themes';
+import {
+  newPageBackgroundOf,
+  withNewPageBackground,
+} from '@liveworkspace/document-model/tab-new-page-background';
+import { getBuiltInTheme } from '@liveworkspace/document-model/themes';
 import type { Tab } from './index';
 
 // The night canvas lifted this far toward white at the top: a gradient, as Steel is, not a flat slab.

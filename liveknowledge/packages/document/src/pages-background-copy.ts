@@ -14,9 +14,12 @@ import {
 } from './pages-edits';
 import { pagesInkFor, type InkMemory, type PageInk } from './page-ink';
 import { pageUnits } from './article-pages';
-import { newPageBackgroundOf, withNewPageBackground } from './tab-new-page-background';
+import {
+  newPageBackgroundOf,
+  withNewPageBackground,
+} from '@liveworkspace/document-model/tab-new-page-background';
 import { isThemeOwnFill } from './page-theme-fills';
-import { sameFill } from './page-paint';
+import { sameFill } from '@liveworkspace/document-model/page-paint';
 
 type PagesTab = Pick<Tab, 'elements'> & {
   pages?: unknown;

@@ -378,6 +378,25 @@ shape kinds, its fields. Code that reads elements the same way in two or more pr
   as they are (`SEASONAL_LOOKS` as each editor's `TabLook`). The shared module never imports a product.
 - `@liveworkspace/model-core` stays the vocabulary below it, with nothing of an element union.
 
+### The shared document model
+
+livedocuments and liveknowledge store the same kinds of element on the same kinds of tab, so what they share of the
+document itself is one package, `@liveworkspace/document-model`, above the shared element model:
+
+- **One union.** It holds the element types, the arrow, the boxed union, the `Tab` without its pages, and the code
+  exact to them: factories, themes, layers, validation, stored-data repairs, realtime ops and the SVG export.
+- **A product adds optional fields only.** Its `element-types`, `element-union` and `tab-type` widen the shared types
+  with its own optional fields. As every added field is optional, a product's elements and the shared ones are
+  assignable to each other, so shared functions need no type parameter. A field that is required, or a kind only one
+  product has, does not belong in the shared union.
+- **Bindings, never a question.** A rule that differs is passed in once, where the product binds the shared module
+  under its old name (`createDocumentValidation`, `createStoredTabMigration`). The shared code never asks which product
+  it is in.
+- **Published schemas stay the product's.** The API schemas are generated from each product's own types, so a field one
+  product adds never appears in the other's.
+- Each product's document package re-exports the whole model from its index, its own names taking the place of the
+  shared ones they bind.
+
 ## Adding an app
 
 An app joins by registering its OAuth client and API resource with accounts

@@ -33,11 +33,12 @@ liveworkspace/                 git root, one pnpm workspace, one lockfile, one t
 │  ├─ community-site           the routers' Community step: the app's head on liveworkspace.app's Community page, the sitemap
 │  ├─ comparisons              every app's comparison pages, built once; each app's marketing hosts its own
 │  ├─ data-export              Download Your Data's contract: limits, export keys and states, the link's message, the doors' paths
-│  ├─ diagram-lint             the numbers, line formats and ring test livediagram's and livedocuments' diagram lint judge by, and the fixes livedocuments' and liveknowledge's findings end with (`pages-fixes`)
-│  ├─ document-views           the agent views of a document that read no element union (budgets, elision, fields), for livediagram and livedocuments
+│  ├─ diagram-lint             the numbers, line formats and ring test livediagram's and livedocuments' diagram lint judge by, and the fixes livedocuments' and liveknowledge's findings end with (`pages-fixes`); and, whole, the lint of the shared document elements (`document`)
+│  ├─ document-model           the model livedocuments and liveknowledge share: the element union, its factories, themes, layers, validation, stored-data repairs, realtime ops and SVG export; each product's document package re-exports it with its pages and its own fields
+│  ├─ document-views           the agent views of a document that read no element union (budgets, elision, fields), for livediagram and livedocuments; the views' names and JSON forms (`tab-views`); and, whole, the views of the shared document elements (`document`)
 │  ├─ drive                    the Drive mirror's contract: cadence, formats, the plan, wire shapes, backoff, and the in-memory Google (Drive v3 and OAuth) its tests and the mirror's run against (`fake-google`)
 │  ├─ e2e-kit                  the editors' Playwright measuring sticks: the contrast audit, the optical audit and its snap, the canvas probe's runner (`canvas-probe`, its gestures) and calibration, interactive reading, trace tasks and budget, and the api's answers the specs read back (`stored`)
-│  ├─ edit-operations          the edit engine's parts that read no element union: element text, equality, result lines
+│  ├─ edit-operations          the edit engine's parts that read no element union: element text, equality, result lines; its wire shapes (`wire`); and, whole, the engine over the shared document elements (`document`)
 │  ├─ element-model            the element code products share over any product's union (structural types, generic where it hands elements back): grid, guides, layer order, anchors, auto-layout, finishes, strokes, web components, element defaults, themes, tables, charts, Sankey, entity and sequence rules, wordmarks, arrows and icons in the export, comment threads, fingerprints, stored-data repairs, the white under a picture, element ops and factories, mind maps, the authoring normaliser, element refs, page locks, tab builders, the collaboration index rows, a page's ground under a chart, a tab as seen in one appearance, an image's alt text
 │  ├─ email                    the one caller of Cloudflare Email Service's `send_email` binding, for accounts and every app
 │  ├─ model-core               what every product's model shares and needs nothing of its element union (the Reaction Pad's five bursts and a tab's Details stats among it); each re-exports it
@@ -273,6 +274,11 @@ Each step is its own PR, and both products build and pass their tests after ever
      the views, the lint context and checks, typed on its `Element` and `Tab`, and the wire types in its `api-schema`,
      whose lint codes and view names really differ (livediagram's group, aspect and colour checks, livedocuments'
      `pages` view).
+     Since the document model's union is shared, livedocuments' and liveknowledge's lint and views moved whole, into
+     `@liveworkspace/diagram-lint/document` and `@liveworkspace/document-views/document`. The lint needs nothing from a
+     product. The views take a few rules once, through `createDocumentViews`: how a tab's pages are read, the `pages`
+     view, the attributes only one product's elements have (livedocuments' `container` and `backdrop`) and the product's
+     name. Each product's package keeps its name, that binding, and the tests over its own pages, templates and fields.
    - `help-site` and `marketing-site`, second slice: what the help and marketing apps still had in two or more
      copies. Thirteen in-article illustration modules (troubleshooting, the settings dialog, account settings, the
      CLI, account, canvas links and notes, collaboration, explorer imports, palette rows, the drawing tools, privacy,
@@ -346,6 +352,20 @@ Each step is its own PR, and both products build and pass their tests after ever
      one out, the reference's node view) is one copy too, `@liveworkspace/article/article-footnote-editor`, imported
      by path so the document packages that re-export the index carry no ProseMirror; it reads the `footnote` and
      `table_row` nodes by name, as each product's writing schema differs in its other marks.
+   - `document`, the union slice: `@liveworkspace/document-model` (`packages/document-model`) holds what livedocuments'
+     and liveknowledge's document packages share, the element union itself included, about 75 modules and 128 tests.
+     Their unions held the same kinds, and differed only by optional fields: livedocuments' `container`,
+     `progressHidePercent`, `chartAxisFromData`, `backdrop` and `tableRules`, liveknowledge's `due` on an assigned
+     action. So the shared types hold the common fields (generic over the action), each product's `element-types` and
+     `element-union` add its own, and the two are assignable to each other both ways
+     ([architecture.md](../liveworkspace/docs/specs/002-architecture/architecture.md#the-shared-document-model)).
+     The differences became bindings: `createDocumentValidation` (a text's Backdrop, a page's parent),
+     `createStoredTabMigration` (a knowledgebase page's own steps), `tabToJsonTextAs` (the product's file kind). Where
+     liveknowledge was behind it took livedocuments' side: a copied container goes in before what it holds, and a
+     picture's kept original is mapped with it into an offline copy. Still in each product: `page.ts` and what calls
+     `pagesOf`, because the two products read a stored page differently (flashcards and page designs against the
+     continuous page), and with it the article layout, page edits, decks and page inks; the stored field lists; and
+     automations.
    - Still in each product's model package: everything typed on its element union (`Element`, `ShapeElement`,
      `ArrowElement`, `BoxedElement`, `Tab`), which differs per product. That is most of the identical code
      (about 130 more files that read the same in all four, from arrow paths to the SVG renderer), because they
@@ -390,9 +410,18 @@ Each step is its own PR, and both products build and pass their tests after ever
      (liveplanner keeps its own printer: it quotes only labels and its footer has no lint). Each module is
      a subpath, so a product's file became `export * from '@liveworkspace/edit-operations/x'` (or a binding)
      and no caller changed; the shared package is at full coverage. About 600 lines fewer in each product.
-   - Still in each product's `edit-operations`: everything on its element union and `EditState`
+   - `edit-operations`, the document engine: livedocuments and liveknowledge share it whole, as
+     `@liveworkspace/edit-operations/document`. Each binds its rules once in its `engine.ts` (`createEditOperations`):
+     its stored fields, validators and templates, where a text may widen, and the name its hints and revert command
+     say. What only livedocuments does is a rule liveknowledge leaves out: an `rm` of a container takes what it holds,
+     a text's Backdrop, and the refusal of an element on a flashcard. The refusals and result lines are
+     `@liveworkspace/edit-operations/wire`, which liveknowledge's api-schema narrows. Still in each of the two: the
+     page changes and article writes (`pages/`), on their page models.
+   - A test of shared code lives once, beside that code. A product's model package keeps only the tests that run code
+     of its own: its factories, renderer, validators and bindings, or a shared function over a kind only it has.
+   - Still in each other product's `edit-operations`: everything on its element union and `EditState`
      (`state`, `selectors`, `placement`, `fields`, `colours`, `labels`, `locks`, `ids`, every operation,
-     `finalise`, `replace`, `results`, `apply`), which reads the same in livediagram, livedocuments and
+     `finalise`, `replace`, `results`, `apply`), which reads the same in livediagram and
      livedesign but moves only once the union is shared; and what is its own vocabulary or refusals
      (`vocabulary`, `types`, `parse-line`, `parse-json`, `rejections`, `format-operation`), its `pages` slice
      and liveplanner's Plan bodies. No stored document or wire shape changed.
