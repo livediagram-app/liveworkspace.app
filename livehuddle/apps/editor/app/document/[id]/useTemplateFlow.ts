@@ -81,11 +81,12 @@ export function useTemplateFlow(opts: {
 
   // `counted: false` for the start's × (docs/specs/007-editor/start-diagramming.md "Bringing it back"): it lands the
   // Blank Space's Avatar Pad, as choosing the blank does, but a close is not a pick, so it counts no Template·Used.
-  // `named: false` for the room behind a Meeting (docs/specs/012-collaboration/meetings.md "The room behind it"): it is
-  // not what the Space is about, so the Space keeps its name.
+  // `behindMeeting` for the room behind a Meeting (docs/specs/012-collaboration/meetings.md "The room behind it"): it is
+  // not what the Space is about, so the Space keeps its name, and it lands behind an open Meeting, so the tool, the walk
+  // and the view are left alone (putting the tool down or judging the walk afresh would leave that Meeting).
   const chooseTemplate = async (
     kind: TemplateKind,
-    opts: { counted?: boolean; named?: boolean } = {},
+    opts: { counted?: boolean; behindMeeting?: boolean } = {},
   ) => {
     // Applying a template REPLACES the tab's elements, and a start only shows on an empty tab, so a pick landing on a
     // tab with work on it (a collaborator drew first) touches nothing rather than wipe the tab.
@@ -147,7 +148,7 @@ export function useTemplateFlow(opts: {
     });
     // The first tab's template names a document still on a default name ("Untitled Flowchart",
     // docs/specs/007-editor/templates-by-mode.md "The document's name"); a name someone gave it stays.
-    if (opts.named !== false && tabs[0]?.id === activeId && isDefaultDocumentName(documentName)) {
+    if (!opts.behindMeeting && tabs[0]?.id === activeId && isDefaultDocumentName(documentName)) {
       const named = untitledNameForTemplate(kind);
       if (named !== documentName) nameDocument(named);
     }
@@ -157,7 +158,7 @@ export function useTemplateFlow(opts: {
     // A scaffold turns the tab into one with content, which opens on Select: a pen picked up for the empty tab is
     // put down, so its style panel doesn't sit over the board and the first click selects.
     const blank = isBlankTemplate(kind);
-    if (elements.length > 0 && !blank) {
+    if (elements.length > 0 && !blank && !opts.behindMeeting) {
       requestFit();
       putToolDown();
       onLanded?.(activeId);

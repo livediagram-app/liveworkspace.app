@@ -101,7 +101,7 @@ export function EditorStartPanels() {
               // Start a Meeting (docs/specs/012-collaboration/meetings.md "Starting a Meeting"): the person's room
               // behind it, the tab set to open as a Meeting, and its Meeting open at once.
               onStartMeeting={() => {
-                void ctx.chooseTemplate(meetingRoom(), { counted: false, named: false });
+                void ctx.chooseTemplate(meetingRoom(), { counted: false, behindMeeting: true });
                 ctx.setTabOpensAs('meeting');
                 startMeeting(activeTab.id);
               }}
