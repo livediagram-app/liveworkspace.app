@@ -26,18 +26,20 @@ No KV: liveplanner's reverse index is not needed, since a delivery names its ins
 
 ## Doors
 
-| Door                                                                      | Who                                           | Does                                                                                                                        |
-| ------------------------------------------------------------------------- | --------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------- |
-| `POST /api/github/webhook`                                                | GitHub, signed                                | Queues a sync for `push` to the default branch, `pull_request`, `installation` and `installation_repositories`; answers 202 |
-| `GET /api/github/callback`                                                | The browser that started                      | Spends the state, exchanges the code, keeps the sign-in, saves the connection; back to the diagram with `#github=<outcome>` |
-| `GET /api/github`                                                         | A signed-in person                            | `{ login, connections }`; 404 with the App off                                                                              |
-| `POST /api/github/connect`, `POST /api/github/sign-in`                    | A signed-in person                            | `{ url }` and the state's cookie                                                                                            |
-| `DELETE /api/github/connections/<installation id>`                        | The person who connected                      | Disconnects                                                                                                                 |
-| `GET /api/documents/<id>/github`                                          | Anyone who may read the diagram               | The state as they may see it                                                                                                |
-| `POST /api/documents/<id>/github/unlock`, `/lock` `{ title }`, `/release` | An Editor of the whole diagram, never a token | The moves                                                                                                                   |
+| Door                                                                      | Who                                                                                    | Does                                                                                                                        |
+| ------------------------------------------------------------------------- | -------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------- |
+| `POST /api/github/webhook`                                                | GitHub, signed                                                                         | Queues a sync for `push` to the default branch, `pull_request`, `installation` and `installation_repositories`; answers 202 |
+| `GET /api/github/callback`                                                | The browser that started                                                               | Spends the state, exchanges the code, keeps the sign-in, saves the connection; back to the diagram with `#github=<outcome>` |
+| `GET /api/github`                                                         | A signed-in person                                                                     | `{ login, connections }`; 404 with the App off                                                                              |
+| `POST /api/github/connect`, `POST /api/github/sign-in`                    | A signed-in person                                                                     | `{ url }` and the state's cookie                                                                                            |
+| `DELETE /api/github/connections/<installation id>`                        | The person who connected                                                               | Disconnects                                                                                                                 |
+| `GET /api/documents/<id>/github`                                          | Anyone who may read the diagram                                                        | The state as they may see it                                                                                                |
+| `POST /api/documents/<id>/github/unlock`, `/lock` `{ title }`, `/release` | An Editor of the whole diagram, never a token                                          | The moves                                                                                                                   |
+| `POST /api/documents/<id>/github/late` `{ tabs, order?, presentation? }`  | An Editor of the whole diagram, signed in or not, never a token or a workbench session | `{ kept: "history" \| "same" \| "open" }`: what they had not saved, as a version in History                                 |
 
 Refusals of the moves, as `{ error, message }`: `github_sign_in` 409, `github_no_push` 403, `github_unavailable` 503, `github_held` 409,
 `github_file_problem` 409, `github_not_holder` 409, `github_busy` 409, `github_refused` 502 (GitHub said no to the write itself), `kept_in_github` 423.
+The late door's: `github_late` 409 (over a day, or the count is full) or 413 (too large).
 
 `GET /api/capabilities` says `githubEnabled`, so the editor offers the GitHub page only where there is an App. A document's own read carries `github: { state }`.
 
@@ -58,6 +60,7 @@ hash of a binder; the cookie `ld_github_<state hash>` holds the binder and the p
 3. Read the root tree for `livediagram.toml`, then the tree at `mirror.dir`, then only the blobs whose sha is new.
 4. For each diagram listed or locked: the connector's access at the index, then `DocumentRoom.githubSync(facts)`.
 5. A failure keeps everything and retries after 30 s, doubling to an hour.
+6. A look asked for while the same repository's pass runs is asked again when it ends, so what the pass writes last can't forget it.
 
 `githubSync` runs on the room's own GitHub queue, one at a time with unlock, lock and release.
 
@@ -67,6 +70,23 @@ hash of a binder; the cookie `ld_github_<state hash>` holds the binder and the p
 `document_tabs`, or sets `document.presentation`, throws `KeptInGithubError`. `keepEnvOf(room)` is the unguarded one, given to: the comment routes, the
 sync, `anonymise` and the title door. `holderEnvOf(room, person)` is the holder's, which asks on every statement whether they still hold it. An action's
 status and assignee are the diagram's own people's: a file never brings a new one in. The route maps the throw to 423, and refuses a content route before running it so no side effect happens first.
+
+## Unsaved when it locks
+
+- `KeepStore.set` stamps `shutAt` on the row whenever it moves from someone editing to nobody (`shutsOut`); `late` lists the versions kept since.
+- `keep-late.ts` takes the edits in the diagram's turn, or at once while a pull request is being made. It runs on `requireEnv()`, the guarded
+  database: only a snapshot and the row are written. Tabs pass the checks of a whole-tab save (`isValidTab`, the size caps, `lockTabWrite`, hidden
+  people put back), stand in for the stored ones, and the text is read back before it is kept. The same content keeps nothing (`same`); a person not
+  shut out gets `open`.
+- In the editor, `github-keep-store.ts` tells `onBeforeGithubShut` just before any flip from open to shut, so every way of locking comes
+  through one place. `useLateEdits` then runs `settleWork` (`lib/settle-work.ts`), compares the tabs and the deck with what was last saved, posts it, puts
+  the stored diagram back and says the outcome.
+- A dialog with a Save registers what it holds with `useSettle` (`@liveworkspace/workbench/lib/settle`): it saves, or answers with its words. New
+  dialogs that hold typed text do the same.
+- A page about to load again (close code 4009, or a fenced save) waits through `onBeforeRevertReload` (`@liveworkspace/snapshots/client`), and leaves the
+  outcome in `sessionStorage` to be said after. The post carries no generation, since it comes from the older copy and writes none of it.
+- A 423 from any call makes the page read where the diagram stands, so a first lock it never heard of is found by its next save.
+- `useTabDrafts` hands a draft to `whileShut` instead of the screen while the diagram is shut.
 
 ## Writing the file
 
@@ -78,7 +98,7 @@ The branch is `livediagram/<file slug>-<8 hex of the document id and unlock time
 ## The App's settings going missing
 
 `KeepStore.get()` answers null with any setting absent, so nothing is locked and people may edit. The row is marked `unsure`; the first sync after the settings
-come back compares the content with the file and keeps any difference in History ("Edits made while GitHub was off") before main's version goes in.
+come back compares the content with the file and keeps any difference in History ("GitHub-off edits") before main's version goes in.
 
 ## The editor
 

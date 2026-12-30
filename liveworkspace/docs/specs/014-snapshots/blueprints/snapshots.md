@@ -179,7 +179,8 @@ no content: a revert's own answer never teaches the reverting page the generatio
 Each app binds it in `lib/api/core.ts` through `createApiCore`'s
 `fence` hook (`stamp` and `note`), so every request, the unload flush included, carries it.
 
-SN20. A 409 `snapshot_reverted`, or the room's close code 4009, reloads the page (`reloadAfterRevert`), once.
+SN20. A 409 `snapshot_reverted`, or the room's close code 4009, reloads the page (`reloadAfterRevert`), once. An editor
+that must keep something first registers it with `onBeforeRevertReload`: the reload waits for it, and with none registered goes at once.
 
 SN21. `snapshotsApi({ apiFetch, apiHeaders, base })`: `list`, `take`, `remove`, `revert`, `read`, each throwing the
 shared `ApiError` shape on refusal with the server's message.

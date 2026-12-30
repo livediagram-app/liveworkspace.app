@@ -75,9 +75,11 @@ Merged and closed are moments, not states: each ends a review and leaves the dia
 ## No lost work
 
 - **Every replacement leaves a version in [History](../013-workspace/snapshots.md) first**, named for its cause. If that version can't be
-  taken (a diagram over the size cap), the content is not replaced and the diagram says why.
+  taken (a diagram over the size cap), the content is not replaced and the diagram says why. A version carries the name of the person whose
+  edits it holds, where that is known, and GitHub's for a change made in the repository; never a repository, a branch, a file or a pull request.
 - **Webhooks only say "look again".** Every sync reads main's head, the file and the pull request from GitHub, so a
-  delivery that comes late, twice or out of order changes nothing by itself. Syncs of one installation run one at a time.
+  delivery that comes late, twice or out of order changes nothing by itself. Syncs of one installation run one at a time, and a delivery that comes
+  while one runs is looked at again when it ends.
 - **Versions are compared, never times.** The file by its git blob, main by its commit: a head older than the one already
   applied is ignored. Content that already matches is not written again.
 - **The pull request starts from the version the edit started from**, so a file that changed on main meanwhile shows as
@@ -85,11 +87,46 @@ Merged and closed are moments, not states: each ends a review and leaves the dia
   new pull request instead of writing over their commit.
 - Comments are livediagram's: they are never written to the file, never taken from it, and stay on their elements through
   every replacement.
-- **History keeps** one "Before main changed" (the newest) and the last five versions holding edits that never merged, beside the
+- **History keeps** one Old GitHub version (the newest) and the last five versions holding edits that never merged, beside the
   versions people take themselves and never in place of one. The next Take Snapshot keeps the newest five of all of them, as ever.
 - A diagram too large for History keeps its content: Give Up is refused with the reason, and an idle unlock stays held until someone else
   unlocks or the diagram gets smaller.
 - A missed webhook is caught by an hourly check of each connected repository that keeps a diagram, and by every unlock.
+
+### The versions' names
+
+Short enough to read whole in the panel, with the telling word first:
+
+| Name               | Holds                                                                   |
+| ------------------ | ----------------------------------------------------------------------- |
+| Pre-GitHub version | The diagram before a repository first locked it, where main's differed  |
+| Old GitHub version | Main's version before the last change to it there                       |
+| Pre-merge version  | What was in review, where the merge brought something else              |
+| Old review version | The pull request's version before someone else pushed to it             |
+| Unmerged edits     | What was in review when the pull request closed                         |
+| Given up edits     | What the holder gave up                                                 |
+| Left open edits    | What the holder had when an idle hour, or a closed account, released it |
+| GitHub-off edits   | Edits made while the App's settings were missing                        |
+| Unsaved edits      | What somebody had not saved when it locked (below)                      |
+
+### Unsaved when it locks
+
+A diagram can lock under someone with it open: the first lock, Give Up or a lock from another tab, the idle hour, the other end of a lost
+connection, a merge or a close. **Nothing they had in hand is lost without a word**, and the diagram still matches the repository.
+
+- Before the editor shuts, it settles what is in hand: a drag is released where the pointer is, a path being drawn is finished, and every open
+  editor (a label, a table cell, a note, a slide's name or notes, a tab's name) commits what it holds. A dialog
+  that waits for Save (code, a link, a quiz, a description, an outline) is saved. One that can't be (it is missing something, text not imported
+  yet, an action, which would tell the person it is for) has its words offered to **copy**.
+- What the server had not saved goes to **History**, as **Unsaved edits**, in that person's name. **It never goes into the diagram.** The door
+  that takes it runs on the guarded database like every other, so it could not write content if it tried.
+- The open editors close, the diagram as it stands comes back on screen, and a toast that stays until closed says where the edits are, with **Open
+  History**. Where the content is replaced, the page waits for this before it loads again, and says it after.
+- **Only an Editor of the whole diagram** may leave such a version, signed in or not, for a day after the lock (a laptop closed overnight), three
+  each and ten in all for one lock. Past that, or for a Participant or a link to one tab, or with no answer, the toast says the edits weren't saved
+  and offers **Copy** (the changed elements, to paste into any diagram), **Copy Text** and, with no answer, **Try Again**.
+- Comments sent this way are ignored, and an element's thread is the diagram's own. The diagram's name is saved as ever.
+- Edits a closed page left in this browser ([Drafts](../006-document/delta-saves.md)) go the same way when the diagram is found locked.
 
 ## Unlocking and locking
 
@@ -118,7 +155,8 @@ Merged and closed are moments, not states: each ends a review and leaves the dia
   Tools stay as the person's role has them.
 - **A toast**, once per person's browser, says a pull request merged or closed, an idle hour locked it, or main changed; with **Open
   History** when edits went there.
-- When the server replaces the content, an open editor loads it again.
+- When the server replaces the content, an open editor loads it again, once what it had not saved is [kept](#unsaved-when-it-locks).
+- On a phone the badge counts among the bottom row's buttons, so they share one row down to 360 px.
 
 ## Read only, on the server
 
@@ -141,6 +179,7 @@ through. A refusal is `423 { error: "kept_in_github", message, … }`.
 | A tab shared into or out of it                                                         | Refused                                      |
 | Action status on an element                                                            | 423                                          |
 | Comments: add, reply, delete, resolve, reopen, and reactions through them              | **Allowed**                                  |
+| What was not saved when it locked (`POST …/github/late`)                               | A version in History, never the diagram      |
 | Taking, naming and deleting a snapshot; presence; reads; exports; copies               | Allowed                                      |
 | The name and folder in the Explorer, sharing, Trash, access                            | Allowed: they are filing, not content        |
 | Removing a closed account's name; purge                                                | Allowed                                      |
@@ -149,14 +188,18 @@ A name changed in the Explorer goes into the file at the next lock. A trashed di
 
 ## Who sees and does what
 
-|                                               | Owner or team            | Editor by link             | Participant              | Viewer                   |
-| --------------------------------------------- | ------------------------ | -------------------------- | ------------------------ | ------------------------ |
-| See that it is kept in GitHub, and its state  | Yes                      | Yes                        | Yes                      | Yes                      |
-| See the repository, file and pull request     | Yes                      | Yes                        | Public repositories only | Public repositories only |
-| Comment                                       | Yes                      | Yes                        | Yes                      | No                       |
-| Unlock and lock, if GitHub says they can push | Yes                      | Yes, for the whole diagram | No                       | No                       |
-| Lock it by connecting a repository            | Yes                      | No                         | No                       | No                       |
-| Disconnect                                    | The person who connected | No                         | No                       | No                       |
+|                                                 | Owner or team            | Editor by link, signed in  | Editor by link, signed out | Participant              | Viewer                   |
+| ----------------------------------------------- | ------------------------ | -------------------------- | -------------------------- | ------------------------ | ------------------------ |
+| See that it is kept in GitHub, and its state    | Yes                      | Yes                        | Yes                        | Yes                      | Yes                      |
+| See the repository, file and pull request       | Yes                      | Yes                        | Public repositories only   | Public repositories only | Public repositories only |
+| Comment                                         | Yes                      | Yes                        | Yes                        | Yes                      | No                       |
+| Unlock and lock, if GitHub says they can push   | Yes                      | Yes, for the whole diagram | No                         | No                       | No                       |
+| Keep what they had not saved, once it is locked | Yes                      | Yes, for the whole diagram | Yes, for the whole diagram | No                       | No                       |
+| Lock it by connecting a repository              | Yes                      | No                         | No                         | No                       | No                       |
+| Disconnect                                      | The person who connected | No                         | No                         | No                       | No                       |
+
+Signed out, an Editor by link gets from the api just what a Viewer gets. A GitHub username is sent only where the panel names one: who changed
+the file, in a clash or a file problem. A notice's id carries no pull request number.
 
 A Community visitor and a workbench session see an ordinary read-only diagram.
 
@@ -198,6 +241,9 @@ A repository's files, paths, branch names, commit messages and pull request text
 | Constant                  | Value          | Why                                                                    |
 | ------------------------- | -------------- | ---------------------------------------------------------------------- |
 | `UNLOCK_IDLE_MS`          | 1 hour         | Settled by the owner                                                   |
+| `LATE_EDITS_MS`           | 24 hours       | A laptop closed overnight; it writes History alone                     |
+| `LATE_EDITS_EACH_MAX`     | 3              | A person's other tabs and devices, for one lock                        |
+| `LATE_EDITS_MAX`          | 10             | Unsaved edits kept in all; an earlier lock's oldest goes first         |
 | `LOCKING_MAX_MS`          | 2 minutes      | Longer than a slow GitHub, short enough that a crash frees the diagram |
 | `REPOSITORY_RECHECK_MS`   | 1 hour         | A missed webhook heals; one read when nothing moved                    |
 | `GITHUB_FILE_MAX_BYTES`   | 8 MB           | Several times our largest diagram                                      |
@@ -220,6 +266,6 @@ A diagram another repository keeps is mirrored as usual by a link without `in_ch
 
 ## Observability and telemetry
 
-- `[github-diagrams] sync | moved | refused | unlock | lock | webhook`, with ids, states and counts; never a token, a title, a path or content.
+- `[github-diagrams] sync | moved | refused | unlock | lock | late | webhook`, with ids, states and counts; never a token, a title, a path or content.
 - Telemetry: category `Github`, actions `Connected`, `Disconnected`, `Unlocked`, `Locked` (`Opened`, `Updated` or `NoChange`), `GaveUp`, sent by
   the api, with no names.
