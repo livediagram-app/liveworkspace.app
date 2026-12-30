@@ -15,7 +15,8 @@ Defaults applied where the spec is silent are ledgered in [DEFAULTS.md](DEFAULTS
 | `apps/cli/src/link/constants.ts`                 | The `REVIEW_*` constants (new)                                                                       |
 | `apps/cli/src/link/review-git.ts`                | `reviewRange`, `changedMirrorPaths`, `fileAt` (new): the git `link review` asks                      |
 | `apps/cli/src/link/review-diff.ts`               | `reviewDocuments` (new, pure): the files at both commits into documents, tabs and element changes    |
-| `apps/cli/src/link/review-picture.ts`            | `reviewSvg` (new, pure): a tab drawn with its changed elements outlined                              |
+| `apps/cli/src/link/review-images.ts`             | `reviewImages`: a tab's saved images from git as data URLs, and why each other is a placeholder      |
+| `apps/cli/src/link/review-picture.ts`            | `reviewSvg` (new, pure): a tab drawn with its images, its changed elements outlined, and the key     |
 | `apps/cli/src/link/review-comment.ts`            | `reviewCommentText` (new, pure): the comment, capped                                                 |
 | `apps/cli/src/commands/review.ts`                | `linkReview` (new): the handler                                                                      |
 | `apps/cli/src/main.ts`                           | `runOffline` routes `link.review`                                                                    |
@@ -60,13 +61,33 @@ in CLI output (the pictures are before and after).
    a tab whose `canonicalJson` is equal at both is skipped; otherwise the element ids split into `added` (head
    only), `removed` (base only) and `changed` (both, `canonicalJson` differs), in each tab's stored order. A document
    with no changed tab is dropped. Documents are in head's path order, removed documents after, by path.
-5. The first `REVIEW_MAX_TABS` tabs, document by document, are drawn: `reviewSvg(tab, marks)` per side present,
+5. The first `REVIEW_MAX_TABS` tabs, document by document, are drawn: `reviewImages(io, tab, own, other)` (below),
+   then `reviewSvg(tab, marks, hrefs)` per side present,
    written with `writePicture(..., 'png', { scale: REVIEW_PNG_SCALE, maxSide: REVIEW_PNG_MAX_SIDE })` to
    `<out>/<first REVIEW_FILE_HEX of sha256(svg)>.png`; a drawing already written this run is not drawn again. The
    rest are listed.
 6. `reviewCommentText` builds the comment; it is written to `<out>/comment.md`.
 7. Output `{ lines, documents, tabs, drawn, listed, skipped, pictures }`: `lines` are `comment.md`'s path, then
    one `pictureLine` per picture.
+
+### Images (`reviewImages`)
+
+For each image id on the tab, the mirror file's record (`livediagramSync.images`, repository link blueprint "Images")
+at the picture's own commit, then at the other: a recorded file is sized with `git cat-file -s <rev>:<path>` and, at
+most `SYNC_IMAGE_MAX_BYTES`, read with `git show` as bytes (`CliIo.runToolBytes`). `embedTabImages` inlines them,
+within `REVIEW_IMAGE_PIXELS` a picture. An image id with no bytes is a placeholder with one reason: the record's
+(`too-large`, `past-limit`, `missing`, `unsupported`), `unsaved` (no record), `uncommitted` (recorded, its file not
+in the commit or unreadable), `too-large` (the committed file is over the limit), `unsupported` (bytes of no accepted
+format) or `past-budget`. A file name from a record is used only when it matches `IMAGE_FILE_NAME`, so a pull
+request's mirror file never names a path outside its `.images` folder.
+
+### Placeholders and the key (`reviewSvg`)
+
+- A placeholder is an inline SVG at the element's size: a dashed slate box with a picture sign, no text (RL51). An
+  image element with no image chosen is drawn the same and not named in the comment.
+- The key is a white strip under the drawing, `Added`, `Changed`, `Removed` beside each mark's own line. Its letter
+  size is the picture's width over `REVIEW_KEY_WIDTHS`, at least `REVIEW_KEY_MIN_SIZE`; a picture narrower than the
+  key is widened to it (RL52).
 
 ### Marks (`reviewSvg`)
 
@@ -84,13 +105,17 @@ in CLI output (the pictures are before and after).
 
 ### Diagram changes
 
-<n> tab(s) changed in <m> document(s). Outlined: green solid is added, amber dashed is changed, red dotted is removed.
+<n> tab(s) changed in <m> document(s). Outlined: green solid is added, amber dashed is changed, red dotted is removed. A changed element is outlined in both pictures.
 
 #### <document name>
 
 [Open in livediagram](<host>/document/<id>) · `<path>`
 
 **<tab name>** · <a> added, <c> changed, <r> removed[ · new tab| · tab removed]
+
+[Images drawn as placeholders:
+
+- <name>[ ×<n>], <name>[ and <k> more]: <why>]
 
 | Before                    | After                    |
 | ------------------------- | ------------------------ |
@@ -106,8 +131,8 @@ Not drawn: `<path>` (<reason>)
 ```
 
 - No changed tab: the marker, the heading, then `No diagram changes in this pull request.`
-- A side that is absent prints `(none)` in its cell. A tab holding an `image` element adds the line
-  `Pictures on this tab are drawn as placeholders.`
+- A side that is absent prints `(none)` in its cell. A tab with placeholder images on either side
+  lists them, one line per reason: at most three names, a shared name counted, an unnamed image as `Image`.
 - Names go through `markdownText`, paths through `codeSpan`; alt text is the name with `[`, `]` and line breaks
   removed.
 - The link is printed only when the mirror file's `livediagramSync.host` parses as an `https:` URL (RL48);
@@ -117,7 +142,7 @@ Not drawn: `<path>` (<reason>)
 
 ### The Action (`review.sh`)
 
-Inputs `token` (default `github.token`), `cli-version` (default the CLI version that ships the command), `base`
+Inputs `token` (default `github.token`), `cli-version` (default `^` and the CLI's source version, so each published patch reaches the Action; a test keeps the two together), `base`
 and `head` (default the event's pull request shas), `branch` (default `livediagram-previews`).
 
 1. Same repository, or a fork (`head.repo.full_name` differs): a fork runs the review without `--image-url`,
@@ -130,9 +155,15 @@ https://github.com/<repo>/blob/<branch>/pr-<n>/{file}?raw=true`; the JSON's `dra
    rebase, which a depth-1 history cannot do), `REVIEW_PUSH_ATTEMPTS` in all, then fails the step.
    3a. **Cleanup on close** (optional: it runs only when the workflow lists `closed` in the `pull_request` types, which
    sets `REVIEW_EVENT_ACTION=closed`). The script does no review: it removes `pr-<n>/` from the previews branch in
-   one commit `livediagram: remove pictures for #<n>` and pushes, with the same retry from the new tip. It removes
-   exactly that one folder (`git rm -r -- pr-<n>`, `n` checked to be digits only before anything runs, so `pr-1`
-   never touches `pr-12`), does nothing when the branch or the folder is absent, and never touches the comment.
+   one commit `livediagram: remove pictures for #<n>[, #<m> (closed)]…` and pushes, with the same retry from the new
+   tip. It removes exactly that folder (`git rm -r -- pr-<n>`, `n` checked to be digits only before anything runs, so
+   `pr-1` never touches `pr-12`) and the leftovers below, does nothing when there is none, and never touches the
+   comment.
+   3b. **The sweep** (`closed_leftovers`), once before 3a's first attempt: the branch's other `pr-<m>` folders
+   (`^pr-[1-9][0-9]*$`), at most `REVIEW_SWEEP_MAX`, starting at `GITHUB_RUN_NUMBER × REVIEW_SWEEP_MAX` modulo their
+   count. Each is asked for with `gh api repos/<repo>/pulls/<m>`; only a call that answers exactly `<m> closed` makes
+   a leftover. A failed call, another state or no answer keeps the folder. It runs only on `closed` runs, so a
+   workflow that leaves `closed` out keeps every picture.
 4. Comment: `gh api --paginate repos/<repo>/issues/<n>/comments` filtered to `user.login == "github-actions[bot]"`
    and a body starting with the marker; the first found is edited (`PATCH`), else, when `tabs > 0`, one is posted.
 
@@ -150,7 +181,8 @@ https://github.com/<repo>/blob/<branch>/pr-<n>/{file}?raw=true`; the JSON's `dra
 Nothing is stored beyond `<out>`. Re-running over the same range writes the same files byte for byte (pictures are
 deterministic; their names are hashes). The previews branch grows while a pull request is open: a picture is never removed
 then, so an edited comment's earlier pictures stay reachable. When the workflow also runs on `closed`, the pull
-request's `pr-<n>/` folder is removed (see "Cleanup on close"); a reopened pull request draws its pictures again on
+request's `pr-<n>/` folder is removed, with those of pull requests that closed with conflicts (see "Cleanup on close"
+and "The sweep"); a reopened pull request draws its pictures again on
 its next push. Deleting the branch is safe at any time and only blanks old pictures.
 
 ## Errors and edge cases
@@ -166,7 +198,10 @@ its next push. Deleting the branch is safe at any time and only blanks old pictu
 | A file moved with its document           | Paired by document id; only changed tabs drawn                                             |
 | Two files at head claiming one document  | The first by path is paired; the second is listed as not drawn (`same document as <path>`) |
 | A tab whose settings alone changed       | Drawn, with no marks                                                                       |
-| An image element                         | Drawn as the export's placeholder; the tab says so                                         |
+| An image element                         | Its saved image, else a placeholder and why                                                |
+| A mirror file with no image record       | Placeholders, `unsaved`; the other commit's copy is used when it has one                   |
+| A pull request closed with conflicts     | Its folder removed by the next `closed` run's sweep                                        |
+| A sweep's lookup fails                   | The folder stays; a later run asks again                                                   |
 | A huge tab                               | Bounded by `REVIEW_PNG_MAX_SIDE` on its longer side                                        |
 | Comment past the cap                     | Remaining tabs listed; the listing itself trimmed to the cap with a closing count          |
 | Fork pull request                        | Artifact and summary, step passes                                                          |
@@ -184,7 +219,9 @@ its next push. Deleting the branch is safe at any time and only blanks old pictu
 
 ## Performance and limits
 
-- Git: two `rev-parse`, one `merge-base`, one `diff`, and two `show` per changed file.
+- Git: two `rev-parse`, one `merge-base`, one `diff`, two `show` per changed file, and a `cat-file` and a `show` per
+  saved image on each drawn picture.
+- GitHub: a `closed` run makes at most `REVIEW_SWEEP_MAX` calls, one per other folder; no other run makes any.
 - Rendering: at most `REVIEW_MAX_TABS` × 2 pictures, each at most `REVIEW_PNG_MAX_SIDE` px on its longer side, so
   the worst run allocates about 2400 × 2400 × 4 bytes per picture, one at a time.
 - The comment is bounded by `REVIEW_COMMENT_MAX_CHARS`.
@@ -199,6 +236,7 @@ its next push. Deleting the branch is safe at any time and only blanks old pictu
 | `[review] file <documentId> <added\|removed\|changed>`      | each paired document   |
 | `[review] skipped <conflicted\|invalid\|duplicate>`         | each file not drawn    |
 | `[review] tab <documentId> <tabId> <status> +<a> ~<c> -<r>` | each changed tab       |
+| `[review] placeholders <documentId> <tabId> <side> <n>`     | images not shown       |
 | `[review] capped <n>`                                       | tabs listed, not drawn |
 
 ## Testing
@@ -208,9 +246,12 @@ its next push. Deleting the branch is safe at any time and only blanks old pictu
 | Range from the merge base; bad ref, no merge base, no repository               | `apps/cli/src/link/review-git.test.ts` (scripted `tool`)                       |
 | Files paired by document id; tabs skipped when equal; element splits           | `apps/cli/src/link/review-diff.test.ts`                                        |
 | Marks per side, styles, hidden layers unmarked                                 | `apps/cli/src/link/review-picture.test.ts`                                     |
+| Images at each commit, swapped, shared, missing, oversized, unsaved            | `apps/cli/src/commands/review.test.ts` "images"                                |
+| Placeholders, the key and its size                                             | `apps/cli/src/link/review-picture.test.ts`                                     |
+| The sweep: a closed leftover goes, an open or unclear one stays, the cap       | `apps/cli/src/link/review-action.test.ts` (real git, a stubbed `gh`)           |
 | Comment shape, marker, link, caps, listing, not drawn, no changes              | `apps/cli/src/link/review-comment.test.ts`                                     |
 | No token, no request; pictures written and named by hash; `--image-url`        | `apps/cli/src/commands/review.test.ts` (real PNGs, empty fetch log)            |
-| `writePicture` scale and max side                                              | `review.test.ts` (a 224×124 drawing written 448×248)                           |
+| `writePicture` scale and max side                                              | `review.test.ts` (a 224×124 drawing and its key written 448×286)               |
 | Console lines kept off stdout                                                  | `liveworkspace/apps/cli/src/bin-runner.test.ts`                                |
 | The Action: post once, edit in place, nothing changed, fork artifact           | Run by hand against a fixture repository and a recording `gh` (PR description) |
 | Cleanup on close: removes only `pr-<n>/`, no-ops, refuses a non-numeric number | `apps/cli/src/link/review-action.test.ts` (real git, a bare origin)            |
@@ -220,18 +261,22 @@ its next push. Deleting the branch is safe at any time and only blanks old pictu
 
 ## Constants and configuration
 
-| Constant                   | Value                         | Provenance | Safe range     |
-| -------------------------- | ----------------------------- | ---------- | -------------- |
-| `REVIEW_MAX_TABS`          | 10                            | Spec       | 4 to 20        |
-| `REVIEW_COMMENT_MAX_CHARS` | 60000                         | Spec       | 30000 to 64000 |
-| `REVIEW_PUSH_ATTEMPTS`     | 3                             | Spec       | 2 to 5         |
-| `REVIEW_OUT_DIR`           | `livediagram-review`          | RL46       | any            |
-| `REVIEW_PNG_SCALE`         | 2                             | RL46       | 1 to 3         |
-| `REVIEW_PNG_MAX_SIDE`      | 2400                          | RL46       | 1200 to 4000   |
-| `REVIEW_FILE_HEX`          | 16                            | RL46       | 12 to 64       |
-| `REVIEW_MARK_OFFSET`       | 6                             | RL47       | 2 to 12        |
-| `REVIEW_MARK_STROKE`       | 3                             | RL47       | 2 to 6         |
-| `REVIEW_MARKER`            | `<!-- livediagram-review -->` | Spec       | fixed          |
+| Constant                         | Value                         | Provenance | Safe range        |
+| -------------------------------- | ----------------------------- | ---------- | ----------------- |
+| `REVIEW_MAX_TABS`                | 10                            | Spec       | 4 to 20           |
+| `REVIEW_COMMENT_MAX_CHARS`       | 60000                         | Spec       | 30000 to 64000    |
+| `REVIEW_PUSH_ATTEMPTS`           | 3                             | Spec       | 2 to 5            |
+| `REVIEW_SWEEP_MAX` (`sweep_max`) | 20                            | Spec       | 5 to 100          |
+| `REVIEW_IMAGE_PIXELS`            | 64000000                      | Spec       | 16 to 100 million |
+| `REVIEW_KEY_WIDTHS`              | 60                            | RL52       | 40 to 80          |
+| `REVIEW_KEY_MIN_SIZE`            | 8                             | RL52       | 8 to 12           |
+| `REVIEW_OUT_DIR`                 | `livediagram-review`          | RL46       | any               |
+| `REVIEW_PNG_SCALE`               | 2                             | RL46       | 1 to 3            |
+| `REVIEW_PNG_MAX_SIDE`            | 2400                          | RL46       | 1200 to 4000      |
+| `REVIEW_FILE_HEX`                | 16                            | RL46       | 12 to 64          |
+| `REVIEW_MARK_OFFSET`             | 6                             | RL47       | 2 to 12           |
+| `REVIEW_MARK_STROKE`             | 3                             | RL47       | 2 to 6            |
+| `REVIEW_MARKER`                  | `<!-- livediagram-review -->` | Spec       | fixed             |
 
 ## Assets and external resources
 
@@ -242,4 +287,4 @@ its next push. Deleting the branch is safe at any time and only blanks old pictu
 
 ## Defaults ledger
 
-RL45 to RL49 in [DEFAULTS.md](DEFAULTS.md).
+RL45 to RL49, RL51 and RL52 in [DEFAULTS.md](DEFAULTS.md).
