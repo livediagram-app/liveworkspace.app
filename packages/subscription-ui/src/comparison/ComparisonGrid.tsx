@@ -21,10 +21,10 @@ import { limitArt } from './limit-art';
 export type ComparisonGridProps = {
   /** The table's accessible name: "What each tier allows". */
   label: string;
-  /** Whose usage the "now" column shows: the person's own or a team's summary. Null leaves the column out (a
+  /** Whose usage the "now" column shows: a space's summary. Null leaves the column out (a
    *  visitor who is not signed in); `loading` keeps its place while the service answers. */
   usage: Pick<SubscriptionSummary, 'limits' | 'usage'> | 'loading' | null;
-  /** The usage column's heading: "Your Usage Now", "Team Usage Now". */
+  /** The usage column's heading: "Your Usage Now". */
   usageHeading?: string;
   /** Whether this person has their own AI key set, for Bring Your Own AI's usage cell (Configured or Not
    *  Configured); `loading` while it is read, null or absent to leave the cell quiet. */
@@ -49,11 +49,11 @@ export const COMPARISON_PHONE_QUERY = '(max-width: 767.98px)';
 // Each row is its own grid on the same tracks, so the columns line up without a table's markup.
 const TRACKS = {
   // Free's column holds its longest figure on one line.
-  full: 'grid-cols-[minmax(0,1fr)_170px_150px_130px_150px]',
+  full: 'grid-cols-[minmax(0,1fr)_minmax(150px,180px)_minmax(130px,170px)_minmax(150px,210px)]',
   // Without the usage column the tiers share the room it leaves, so they do not huddle at the right edge.
-  noUsage: 'grid-cols-[minmax(0,1.5fr)_minmax(140px,1fr)_minmax(130px,1fr)_minmax(150px,1fr)]',
-  // Wide enough for the longest figure ("50,000 a month") and heading ("Pro for Teams") on one line.
-  phone: 'grid-cols-[minmax(0,1fr)_8.5rem]',
+  noUsage: 'grid-cols-[minmax(0,1.6fr)_minmax(140px,1fr)_minmax(160px,1fr)]',
+  // Wide enough for the longest figure ("50,000 a month") and heading on one line.
+  phone: 'grid-cols-[minmax(0,1fr)_9rem]',
 } as const;
 
 const HEAD =
@@ -125,7 +125,7 @@ export function ComparisonGrid({
         <div
           role="table"
           aria-label={label}
-          className={`flex flex-col${phone ? '' : withUsage ? ' min-w-[820px]' : ' min-w-[660px]'}`}
+          className={`flex flex-col${phone ? '' : withUsage ? ' min-w-[700px]' : ' min-w-[540px]'}`}
         >
           <div role="rowgroup" className={stickyHead ? `sticky top-0 z-10 ${stickyBg}` : undefined}>
             <div role="row" className={`${row} ${HEAD}`}>

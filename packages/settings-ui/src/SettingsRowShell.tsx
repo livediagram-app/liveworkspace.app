@@ -41,6 +41,8 @@ export function SettingsRowShell({
   // The description with inline content (a link, a live status), where the plain text of
   // `row.description` is not enough. `row.description` stays the searchable text.
   descriptionContent,
+  // After the label: the Pro badge of a row that is part of Pro.
+  badge,
   // The whole cell answers the pointer: a switch row, whose switch stretches over the cell.
   interactive = false,
   // Greyed: a desktop-only row on a phone.
@@ -64,6 +66,7 @@ export function SettingsRowShell({
   illustrationDisabled?: readonly string[];
   notice?: ReactNode;
   descriptionContent?: ReactNode;
+  badge?: ReactNode;
   interactive?: boolean;
   dimmed?: boolean;
 }) {
@@ -98,11 +101,14 @@ export function SettingsRowShell({
           {marks}
           {leading ? <div className="mr-1 flex shrink-0 items-center">{leading}</div> : null}
           <div className="min-w-[9rem] flex-1">
-            <div
-              id={`${row.key}-label`}
-              className="text-sm font-medium text-slate-800 dark:text-slate-100"
-            >
-              {row.label}
+            <div className="flex items-center gap-2">
+              <div
+                id={`${row.key}-label`}
+                className="text-sm font-medium text-slate-800 dark:text-slate-100"
+              >
+                {row.label}
+              </div>
+              {badge}
             </div>
             {described ? (
               <p

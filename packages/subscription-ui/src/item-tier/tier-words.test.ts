@@ -7,7 +7,7 @@ import { creditsLeftLine, creditsUsedWords, monthResetDay, tierAbove, usedOf } f
 const OWNER: TierVoice = { tier: 'Free', offer: { tier: 'pro', name: 'Pro' }, whose: 'yours' };
 const ADMIN: TierVoice = {
   tier: 'Free',
-  offer: { tier: 'team', name: 'Pro for Teams' },
+  offer: { tier: 'pro', name: 'Pro' },
   whose: 'team',
 };
 const MEMBER: TierVoice = { tier: 'Free', offer: null, whose: 'team' };
@@ -16,10 +16,10 @@ const NOVEMBER = Date.UTC(2026, 10, 20, 12);
 describe('numbers', () => {
   it('writes a meter’s count, and what the tier above allows', () => {
     expect(usedOf(205, 1000)).toBe('205 of 1,000');
-    expect(tierAbove('automationRunsPerMonth', 'pro')).toBe('5,000');
+    expect(tierAbove('automationRunsPerMonth', 'pro')).toBe('2,000 a member');
     // Unlimited on Pro: nothing to say of a number.
-    expect(tierAbove('automationRules', 'pro')).toBeNull();
-    expect(tierAbove('aiCreditsPerMonth', 'team')).toBe('500 a member');
+    expect(tierAbove('spaceMembers', 'pro')).toBeNull();
+    expect(tierAbove('walkthroughsStored', 'pro')).toBe('250');
     expect(tierAbove('ownAiKey', 'pro')).toBeNull();
   });
 });
@@ -33,10 +33,10 @@ describe('AI credits', () => {
   it('says when the month starts again, and what the tier above has to someone who may move to it', () => {
     expect(creditsUsedWords(OWNER, NOVEMBER, false, 'en-GB')).toEqual({
       sentence: 'This month’s AI credits are used. They start again on 1 December.',
-      offer: 'Pro has 500 a month.',
+      offer: 'Pro has 300 a member a month.',
     });
     expect(creditsUsedWords(ADMIN, NOVEMBER, false, 'en-GB').offer).toBe(
-      'Pro for Teams has 500 a member a month.',
+      'Pro has 300 a member a month.',
     );
     expect(creditsUsedWords(PLAIN_VOICE, NOVEMBER, false, 'en-GB').offer).toBe('');
   });

@@ -8,7 +8,6 @@ import {
   TIER_LIMITS,
 } from '@liveworkspace/subscription';
 import { Button } from '@liveworkspace/ui';
-import { upgradeTier } from '../limit-copy';
 import { LimitNotice } from '../LimitNotice';
 import { useOwnerView } from '../provider/hooks';
 import { ownerViewOf } from '../state';
@@ -29,7 +28,7 @@ const ACTION = 'relative touch-target shrink-0';
 /**
  * What every app says when an upload meets a tier's limit (media.md "With Pro on"; the Images design): "This Image Is
  * Over 25 MB" over "Free takes images up to 25 MB." with Choose Another, and "Image Storage Is Full" over
- * "Your images are all safe. Delete some to upload more, or get 25 GB with Pro." with Upgrade to Pro and Manage Images.
+ * "Your images are all safe. Delete some to upload more, or get 5 GB a member with Pro." with Upgrade to Pro and Manage Images.
  * The largest image is the same on every tier, so a file too large has no offer; storage's is only for someone who
  * may upgrade the owner the server named, and anyone else reads the limit and the ways on. Every number is the
  * server's, but what the tier above stores, which is the contract's own table.
@@ -75,8 +74,8 @@ export function ImageLimitNotice({
     );
   }
 
-  const upgradeTo = view && view.action === 'upgrade' ? upgradeTier(view) : null;
-  const storesMore = upgradeTo !== null && TIER_LIMITS[upgradeTo].imageStorageBytes > refusal.limit;
+  const storesMore =
+    view?.action === 'upgrade' && TIER_LIMITS.pro.imageStorageBytes > refusal.limit;
   return (
     <LimitNotice
       limitKey="imageStorageBytes"
@@ -89,8 +88,8 @@ export function ImageLimitNotice({
         storesMore
           ? `Your images are all safe. Delete some to upload more, or get ${formatTierLimit(
               limitRow('imageStorageBytes'),
-              upgradeTo,
-            )} with ${TIER_NAMES[upgradeTo]}.`
+              'pro',
+            )} with ${TIER_NAMES.pro}.`
           : 'Your images are all safe. Delete some to upload more.'
       }
       offer=""

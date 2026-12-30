@@ -7,8 +7,8 @@ import {
   formatTierLimit,
   LIMIT_GROUPS,
   LIMIT_ROWS,
+  priceList,
   PRICES,
-  TEAM_SEATS_MIN,
   type OwnerScope,
 } from '@liveworkspace/subscription';
 import { SubscriptionProvider, preloadUpgradeDialog } from '../provider/SubscriptionProvider';
@@ -20,13 +20,15 @@ import {
   meResponse,
   serviceFetch,
   SIDE,
-  summary,
+  personal,
   team,
   tokenOf,
   withProvider,
   type Service,
 } from '../test/fixture';
+import { spacesOf } from '../spaces';
 import { usageWords } from '../usage';
+import { upgradeAction } from './upgrade-model';
 
 // subscription.md "What people see", "The upgrade dialog".
 
@@ -40,6 +42,11 @@ function Open({ target }: { target?: UpgradeTarget }) {
   return null;
 }
 
+const upgradeActionOf = (paidBy: string) => {
+  const me = meResponse({ teams: [team(GARDEN, 'Garden', 'admin', 'pro', { paidBy })] });
+  return upgradeAction(me, false, spacesOf(me)[1]!);
+};
+
 async function openDialog(service: Service = {}, target: UpgradeTarget = {}) {
   const { fetcher, calls } = serviceFetch(service);
   const navigate = vi.fn();
@@ -49,9 +56,8 @@ async function openDialog(service: Service = {}, target: UpgradeTarget = {}) {
   return { dialog, calls, navigate };
 }
 
-const pressed = (dialog: HTMLElement) =>
-  dialog.querySelector('[role="group"][aria-label="Subscribe For"] [aria-pressed="true"]')
-    ?.textContent;
+const picker = (dialog: HTMLElement) =>
+  within(dialog).getByRole('combobox', { name: 'Space' }) as HTMLSelectElement;
 
 // The rows the comparison draws: every row the tiers differ on (Largest Image is the same on every tier).
 const COMPARED = LIMIT_ROWS.filter((row) => row.compared !== false);
@@ -65,7 +71,7 @@ describe('UpgradeDialog', () => {
         .getAllByRole('columnheader')
         .map((cell) => cell.textContent)
         .filter((text) => !LIMIT_GROUPS.some((group) => group === text)),
-    ).toEqual(['What You Get', 'Your Usage Now', 'Free', 'Pro', 'Pro for Teams']);
+    ).toEqual(['What You Get', 'Your Usage Now', 'Free', 'Pro']);
     // The groups, in the contract's order, each heading its own rows.
     const groups = within(table)
       .getAllByRole('rowgroup')
@@ -89,7 +95,6 @@ describe('UpgradeDialog', () => {
       expect(cells.slice(1).map((cell) => cell.textContent)).toEqual([
         formatTierLimit(row, 'free'),
         formatTierLimit(row, 'pro'),
-        formatTierLimit(row, 'team'),
       ]);
       // Each row carries its app's logo and its explanation behind an info button.
       expect(line.querySelector('svg')).not.toBeNull();
@@ -112,7 +117,7 @@ describe('UpgradeDialog', () => {
       within(table.querySelector(`[data-limit-row="${key}"]`) as HTMLElement).getAllByRole(
         'cell',
       )[0]!.textContent;
-    expect(cell('automationRules')).toBe('6 of 25');
+    expect(cell('publicRoadmaps')).toBe('Not applicable');
     expect(cell('walkthroughMaxMs')).toBe('Not applicable');
     // The same on every tier, so not compared (owner, 2026-11-23).
     expect(table.querySelector('[data-limit-row="imageMaxBytes"]')).toBeNull();
@@ -143,25 +148,23 @@ describe('UpgradeDialog', () => {
     expect(screen.getByRole('dialog', { name: 'One Upgrade, Every App' })).toBeTruthy();
   });
 
-  it('formats the price from the service for the locale: a month, and a member a month for a team', async () => {
+  it('formats the price from the service for the locale, and says what the space chosen would pay', async () => {
     const { dialog } = await openDialog({
       me: meResponse({ teams: [team(GARDEN, 'Garden Club', 'admin')] }),
     });
     const price = () => dialog.querySelector('[data-upgrade-price]') as HTMLElement;
     await waitFor(() =>
       expect(price().textContent).toBe(
-        `${formatPrice(PRICES.GBP.pro, 'GBP')}a month, cancel any time`,
+        `${formatPrice(PRICES.GBP, 'GBP')}a member a month, cancel any time`,
       ),
     );
-    fireEvent.click(within(dialog).getByRole('button', { name: 'A Team' }));
-    expect(price().getAttribute('data-upgrade-price')).toBe('team');
-    expect(price().textContent).toBe(
-      `${formatPrice(PRICES.GBP.team, 'GBP')}a member a month, ${TEAM_SEATS_MIN} or more`,
-    );
-    // What this team would pay: six members, six seats.
+    // My Work, alone in it: one member, one month, no minimum.
+    expect(dialog.textContent).toContain(`Just you, ${formatPrice(PRICES.GBP, 'GBP')} a month.`);
+    fireEvent.change(picker(dialog), { target: { value: GARDEN } });
     expect(dialog.textContent).toContain(
-      `Garden Club has 6 members: 6 seats, ${formatPrice(PRICES.GBP.team * 6, 'GBP')} a month.`,
+      `6 members, ${formatPrice(PRICES.GBP * 6, 'GBP')} a month.`,
     );
+    expect(dialog.textContent).not.toContain('or more');
   });
 
   it('wears the hero header, title and sentence first on a phone, with the price beside the button that buys it', async () => {
@@ -169,7 +172,7 @@ describe('UpgradeDialog', () => {
     const header = dialog.querySelector('[data-dialog-hero="upgrade"]') as HTMLElement;
     await waitFor(() =>
       expect(dialog.querySelector('[data-upgrade-price-phone]')!.textContent).toBe(
-        `${formatPrice(PRICES.GBP.pro, 'GBP')}a month`,
+        `${formatPrice(PRICES.GBP, 'GBP')}a member a month`,
       ),
     );
     // Its note moves into the footer's sentence, so the price stays on one line beside the buttons.
@@ -191,20 +194,19 @@ describe('UpgradeDialog', () => {
 
   it('prices follow the service’s currency', async () => {
     const { dialog } = await openDialog({
-      me: meResponse({ prices: { currency: 'USD', ...PRICES.USD } }),
+      me: meResponse({ prices: priceList('USD') }),
     });
     await waitFor(() =>
       expect(dialog.querySelector('[data-upgrade-price]')!.textContent).toContain(
-        formatPrice(PRICES.USD.pro, 'USD'),
+        formatPrice(PRICES.USD, 'USD'),
       ),
     );
   });
 
-  it('Just Me: Upgrade to Pro starts a checkout for the person and sends the browser to it', async () => {
+  it('My Work: Upgrade to Pro starts its checkout and sends the browser to it', async () => {
     const { dialog, calls, navigate } = await openDialog({
       checkoutUrl: 'https://pay.example/c/1',
     });
-    expect(pressed(dialog)).toBe('Just Me');
     const upgrade = await within(dialog).findByRole('button', { name: 'Upgrade to Pro' });
     await waitFor(() => expect(upgrade.hasAttribute('disabled')).toBe(false));
     // What the button agrees to, by it, before the checkout (Work Tracker 1953).
@@ -230,94 +232,102 @@ describe('UpgradeDialog', () => {
     ).toBe('true');
   });
 
-  it('A Team: the usage is the team’s, the column offered is Pro for Teams, and the checkout is the team’s', async () => {
+  it('another space: the usage is its own, and so is the checkout', async () => {
     const { dialog, calls, navigate } = await openDialog({
       me: meResponse({
-        teams: [team(GARDEN, 'Garden Club', 'admin', 'free', { usage: { rules: { used: 9 } } })],
+        teams: [
+          team(GARDEN, 'Garden Club', 'admin', 'free', { usage: { formResponses: { used: 9 } } }),
+        ],
       }),
     });
     await within(dialog).findByRole('button', { name: 'Upgrade to Pro' });
-    fireEvent.click(within(dialog).getByRole('button', { name: 'A Team' }));
-    expect(pressed(dialog)).toBe('A Team');
+    // It opens on My Work, first in the list.
+    expect([...picker(dialog).options].map((option) => option.textContent)).toEqual([
+      'My Work',
+      'Garden Club',
+    ]);
+    expect(picker(dialog).value).toBe(ME);
+    fireEvent.change(picker(dialog), { target: { value: GARDEN } });
     const table = within(dialog).getByRole('table');
-    expect(within(table).getByRole('columnheader', { name: 'Team Usage Now' })).toBeTruthy();
     expect(
-      within(table.querySelector('[data-limit-row="automationRules"]') as HTMLElement).getAllByRole(
-        'cell',
-      )[0]!.textContent,
-    ).toBe('9 of 25');
-    // One team: named, with no picker.
-    expect(within(dialog).queryByRole('combobox')).toBeNull();
-    fireEvent.click(within(dialog).getByRole('button', { name: 'Get Pro for Teams' }));
+      within(
+        table.querySelector('[data-limit-row="formResponsesPerMonth"]') as HTMLElement,
+      ).getAllByRole('cell')[0]!.textContent,
+    ).toBe('9 of 100 this month');
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Upgrade to Pro' }));
     await waitFor(() => expect(navigate).toHaveBeenCalled());
     expect(
       (calls.find((call) => call.path === '/checkout')!.body as { owner: OwnerScope }).owner,
     ).toBe(GARDEN);
   });
 
-  it('A Team with no team: no usage column left pulsing, and the button waits for a team', async () => {
+  it('only My Work: named, with no picker', async () => {
     const { dialog } = await openDialog();
-    const headers = () =>
-      within(within(dialog).getByRole('table'))
-        .getAllByRole('columnheader')
-        .slice(0, 5)
-        .map((header) => header.textContent);
-    await waitFor(() => expect(headers()).toContain('Your Usage Now'));
-    fireEvent.click(within(dialog).getByRole('button', { name: 'A Team' }));
-    expect(headers()).not.toContain('Team Usage Now');
-    expect(dialog.querySelector('[role="table"] .animate-pulse')).toBeNull();
-    expect(
-      within(dialog).getByRole<HTMLButtonElement>('button', { name: 'Get Pro for Teams' }).disabled,
-    ).toBe(true);
-    expect(dialog.textContent).toContain('Create a team in the Explorer first');
+    await waitFor(() => expect(dialog.textContent).toContain('My Work'));
+    expect(within(dialog).queryByRole('combobox')).toBeNull();
   });
 
-  it('more than one team: a picker, and a team they are only a member of shows Ask an Admin', async () => {
+  it('a space they are only a member of, someone else’s My Work among them, shows Ask an Admin', async () => {
+    const shared = 'p:user_bob' as OwnerScope;
     const { dialog, calls } = await openDialog({
       me: meResponse({
-        teams: [team(SIDE, 'Side Projects', 'member'), team(GARDEN, 'Garden Club', 'admin')],
+        teams: [
+          team(SIDE, 'Side Projects', 'member'),
+          { ...team(shared, 'Bob’s My Work', 'member'), teamId: 'my_user_bob' },
+        ],
       }),
     });
     await within(dialog).findByRole('button', { name: 'Upgrade to Pro' });
-    fireEvent.click(within(dialog).getByRole('button', { name: 'A Team' }));
-    const picker = within(dialog).getByRole('combobox', { name: 'Team' }) as HTMLSelectElement;
-    // It starts on the team they run.
-    expect(picker.value).toBe('team_garden');
-    expect([...picker.options].map((option) => option.textContent)).toEqual([
+    expect([...picker(dialog).options].map((option) => option.textContent)).toEqual([
+      'My Work',
       'Side Projects (member)',
-      'Garden Club',
+      'Bob’s My Work (member)',
     ]);
-    expect(within(dialog).getByRole('button', { name: 'Get Pro for Teams' })).toBeTruthy();
-    fireEvent.change(picker, { target: { value: 'team_side' } });
+    fireEvent.change(picker(dialog), { target: { value: shared } });
+    // What it would cost is its admins' to see.
+    expect(dialog.textContent).not.toContain('6 members');
     fireEvent.click(within(dialog).getByRole('button', { name: 'Ask an Admin' }));
-    expect(await screen.findByRole('dialog', { name: 'Ask an Admin About Pro' })).toBeTruthy();
+    const ask = await screen.findByRole('dialog', { name: 'Ask an Admin About Pro' });
+    fireEvent.click(within(ask).getByRole('button', { name: 'Send Request' }));
+    await waitFor(() =>
+      expect(calls.find((call) => call.path === '/team-request')?.body).toMatchObject({
+        owner: shared,
+      }),
+    );
     expect(calls.some((call) => call.path === '/checkout')).toBe(false);
   });
 
-  it('opens on A Team, on that team, for a team’s item, and points at the limit that was met', async () => {
+  it('a space its organisation pays for sends its admin to the organisation’s billing', async () => {
+    const { dialog } = await openDialog(
+      { me: meResponse({ teams: [team(GARDEN, 'Garden', 'admin', 'pro', { paidBy: 'org_1' })] }) },
+      { owner: GARDEN },
+    );
+    expect(await within(dialog).findByRole('button', { name: 'Manage Billing' })).toBeTruthy();
+    expect(upgradeActionOf('org_1')).toMatchObject({
+      kind: 'organisation',
+      organisationId: 'org_1',
+    });
+  });
+
+  it('opens on the space whose limit was met, and points at that limit', async () => {
     const { dialog } = await openDialog(
       {
         me: meResponse({
           teams: [team(GARDEN, 'Garden Club', 'admin'), team(SIDE, 'Side Projects', 'admin')],
         }),
       },
-      { owner: SIDE, limit: 'automationRules' },
+      { owner: SIDE, limit: 'automationRunsPerMonth' },
     );
-    await waitFor(() => expect(pressed(dialog)).toBe('A Team'));
-    await waitFor(() =>
-      expect(
-        (within(dialog).getByRole('combobox', { name: 'Team' }) as HTMLSelectElement).value,
-      ).toBe('team_side'),
-    );
+    await waitFor(() => expect(picker(dialog).value).toBe(SIDE));
     const used = within(
-      dialog.querySelector('[data-limit-row="automationRules"]') as HTMLElement,
+      dialog.querySelector('[data-limit-row="automationRunsPerMonth"]') as HTMLElement,
     ).getAllByRole('cell')[0]!;
     expect(used.querySelector('.text-amber-800')).not.toBeNull();
   });
 
   it('already on Pro: Manage Billing opens the portal', async () => {
     const { dialog, calls, navigate } = await openDialog({
-      me: meResponse({ personal: summary(ME, 'pro') }),
+      me: meResponse({ personal: personal('pro') }),
     });
     const manage = await within(dialog).findByRole('button', { name: 'Manage Billing' });
     // The portal is no payment: no terms line.
@@ -336,7 +346,7 @@ describe('UpgradeDialog', () => {
     await waitFor(() => expect(upgrade.hasAttribute('disabled')).toBe(false));
     fireEvent.click(upgrade);
     const alert = await within(dialog).findByRole('alert');
-    expect(alert.textContent).toContain('Only a team admin can subscribe this team');
+    expect(alert.textContent).toContain('Only an admin of this space can subscribe it');
     expect(navigate).not.toHaveBeenCalled();
     expect(
       within(dialog).getByRole('button', { name: 'Upgrade to Pro' }).getAttribute('aria-busy'),
@@ -350,7 +360,7 @@ describe('UpgradeDialog', () => {
         503,
         'Subscriptions can’t be bought or changed here yet. Nothing was charged.',
       ],
-      ['accounts_unavailable', 503, 'Couldn’t confirm you’re an admin of this team just now.'],
+      ['accounts_unavailable', 503, 'Couldn’t confirm you’re an admin of this space just now.'],
       ['invalid_state', 409, 'That can’t be done to this subscription as it is now.'],
     ] as const) {
       const { dialog } = await openDialog({ refuse: { status, error } });
@@ -401,7 +411,7 @@ describe('UpgradeDialog', () => {
     );
     await waitFor(() =>
       expect(dialog.querySelector('[data-upgrade-price]')!.textContent).toContain(
-        formatPrice(PRICES.GBP.pro, 'GBP'),
+        formatPrice(PRICES.GBP, 'GBP'),
       ),
     );
   });

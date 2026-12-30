@@ -32,6 +32,12 @@ export const DRIVE_NEEDS_RECONNECT = 'Google Drive needs reconnecting. Your file
 export const DRIVE_NOTICE_TEXT = 'Moved to a Drive folder liveworkspace can’t see.';
 export const DRIVE_NOT_CONNECTED_TEXT =
   'Your work from every app, copied to your Google Drive in matching folders. Renames, moves and deletions sync both ways. liveworkspace only sees files it created.';
+/** On Free, not connected (drive.md "Cloud Sync on Free"). */
+export const DRIVE_NEEDS_PRO_TEXT =
+  'Keep a copy of My Work in Google Drive. Google Drive sync comes with Pro.';
+/** Connected while My Work is on Free. */
+export const DRIVE_PAUSED_TEXT =
+  'Syncing is paused because My Work is on Free. The folder and files already in Google Drive stay, and syncing picks up where it left off once it has Pro.';
 
 export function driveConnectedText(rootName: string | null): string {
   return rootName
@@ -62,10 +68,11 @@ function driveSince(at: number, now: number): string {
   return relativeSince(at, now);
 }
 
-type DriveSyncPhase = 'not-connected' | 'connected' | 'attention';
+type DriveSyncPhase = 'not-connected' | 'connected' | 'attention' | 'paused';
 
 function driveSyncPhase(row: DriveRowConnection): DriveSyncPhase {
   if (row.kind === 'connected') {
+    if (row.connection.reason === 'plan') return 'paused';
     return row.connection.status === 'needs_reconnect' ? 'attention' : 'connected';
   }
   return 'not-connected';
@@ -86,6 +93,7 @@ const STATUS = {
   offline: warn('Offline'),
   notice: warn('Needs attention'),
   reconnect: warn('Needs reconnecting'),
+  paused: warn('Paused'),
 } as const;
 
 const synced = (since: string) => plain(`Last synced ${since}`);
@@ -100,6 +108,8 @@ export function driveStatusOptions(
   switch (phase) {
     case 'not-connected':
       return [STATUS.checking, STATUS.notConnected, STATUS.connecting, STATUS.offline];
+    case 'paused':
+      return [STATUS.paused];
     case 'attention':
       return [STATUS.reconnect, STATUS.connecting];
     case 'connected': {
@@ -153,6 +163,7 @@ export function driveSyncCopy(
           : null;
     return { phase, status, problem };
   }
+  if (phase === 'paused') return { phase, status: STATUS.paused, problem: null };
   if (phase === 'attention') {
     return {
       phase,
@@ -199,6 +210,6 @@ export function driveSyncCopy(
 export function driveRowBusy(row: DriveRowConnection, connect: DriveConnectState): boolean {
   if (row.kind !== 'connected') return connect.returned && row.kind === 'not_connected';
   const { connection } = row;
-  if (connection.status !== 'ok') return false;
+  if (connection.status !== 'ok' || connection.reason === 'plan') return false;
   return connection.syncing || connection.progress !== null || connection.lastSyncedAt === null;
 }

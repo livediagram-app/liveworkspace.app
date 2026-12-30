@@ -1,56 +1,28 @@
 'use client';
 
-import { useEffect, useId, useRef, useState } from 'react';
-import { seatsFor, TIER_NAMES, type PaidTier, type PriceList } from '@liveworkspace/subscription';
-import {
-  Button,
-  buttonClassName,
-  ButtonContent,
-  Dialog,
-  SegmentedToggle,
-  Select,
-  Spinner,
-  type SegmentedOption,
-} from '@liveworkspace/ui';
+import { useEffect, useId, useMemo, useRef, useState } from 'react';
+import { TIER_NAMES, type OwnerScope, type PriceList } from '@liveworkspace/subscription';
+import { Button, buttonClassName, ButtonContent, Dialog, Select, Spinner } from '@liveworkspace/ui';
 import { Callout } from '@liveworkspace/ui/callout';
 import { HeroDialogHeader } from '@liveworkspace/ui/dialog-hero';
 import { upgradeHeroArt } from '@liveworkspace/ui/dialog-hero-art/upgrade';
 import { ComparisonGrid } from '../comparison/ComparisonGrid';
-import { pricePeriod, teamTotal, tierPrice } from '../price';
+import { memberPrice, membersTotal, PRICE_PERIOD } from '../price';
 import type { UpgradeTarget } from '../provider/context';
 import { usePrices, useSubscriptionHost } from '../provider/hooks';
 import { billingErrorMessage } from './billing-errors';
-import {
-  initialSubscribeFor,
-  initialTeam,
-  offeredTier,
-  upgradeAction,
-  usageSource,
-  type SubscribeFor,
-} from './upgrade-model';
+import { initialSpace, membersWords, spacesOf } from '../spaces';
+import { upgradeAction } from './upgrade-model';
 import { ProHelp } from '../ProHelp';
 import { TermsConsent } from '../TermsConsent';
 
-const FOR_OPTIONS: readonly SegmentedOption<SubscribeFor>[] = [
-  {
-    value: 'me',
-    label: 'Just Me',
-    description: 'Pro, for everything in your personal library',
-  },
-  {
-    value: 'team',
-    label: 'A Team',
-    description: 'Pro for Teams, for everything in a team’s library',
-  },
-];
-
-// Wider than the Dialog's widest rung (the comparison has five columns), one steady height so switching between
-// Just Me and A Team never resizes the frame, and the whole screen on a phone.
+// Wider than the Dialog's widest rung (the comparison has four columns), one steady height so choosing another
+// space never resizes the frame, and the whole screen on a phone.
 const FRAME =
-  'max-h-[calc(100dvh-2rem)] overflow-hidden sm:h-[min(54rem,calc(100dvh-4rem))] sm:w-[68rem]';
+  'max-h-[calc(100dvh-2rem)] overflow-hidden sm:h-[min(54rem,calc(100dvh-4rem))] sm:w-[60rem]';
 
 /**
- * The upgrade dialog (subscription.md "What people see"): Subscribe For Just Me or A Team, every limit by tier
+ * The upgrade dialog (subscription.md "What people see"): the space it is for, every limit by tier
  * beside the usage now, the price in the visitor's currency, and the one button that starts the checkout. Mounted by
  * the SubscriptionProvider, and opened from anywhere under it with `useUpgrade().openUpgrade`.
  */
@@ -58,23 +30,18 @@ export function UpgradeDialog({ target, onClose }: { target: UpgradeTarget; onCl
   const host = useSubscriptionHost();
   const prices = usePrices();
   const titleId = useId();
-  const teamFieldId = useId();
+  const spaceFieldId = useId();
   const load = host?.load ?? { status: 'off' as const };
   const me = load.status === 'ready' ? load.me : null;
   const signedOut = load.status === 'signed_out';
   const unread = load.status === 'error';
-  const teams = me?.teams ?? [];
-
-  const [who, setWho] = useState<SubscribeFor>(() => initialSubscribeFor(target));
-  const [pickedTeam, setPickedTeam] = useState<string | null>(null);
-  const team =
-    teams.find((candidate) => candidate.teamId === pickedTeam) ?? initialTeam(teams, target.owner);
+  const spaces = useMemo(() => (me ? spacesOf(me) : []), [me]);
+  const [picked, setPicked] = useState<OwnerScope | null>(null);
+  const space = initialSpace(spaces, picked ?? target.owner ?? me?.personal.owner);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  const tier = offeredTier(who);
-  const action = upgradeAction(me, signedOut, who, team, unread);
-  const source = usageSource(me, who, team);
+  const action = upgradeAction(me, signedOut, space, unread);
 
   // Opened from a limit: its row is brought into view once the comparison is drawn.
   const body = useRef<HTMLDivElement>(null);
@@ -102,6 +69,10 @@ export function UpgradeDialog({ target, onClose }: { target: UpgradeTarget; onCl
       host.openAskAdmin({ owner: action.owner, limit: target.limit ?? null });
       return;
     }
+    if (action.kind === 'organisation') {
+      window.location.assign(host.organisationHref(action.organisationId));
+      return;
+    }
     if (action.kind !== 'checkout' && action.kind !== 'portal') return;
     setBusy(true);
     setError(null);
@@ -114,17 +85,14 @@ export function UpgradeDialog({ target, onClose }: { target: UpgradeTarget; onCl
     }
   };
 
-  const scopeNote =
-    who === 'me'
-      ? 'Covers everything in your personal library. Team libraries have their own subscription.'
-      : 'Its own price and limits, for everything in the team’s library. Only team admins can subscribe.';
-  // What this team would pay: its joined members, never fewer than the smallest team.
-  const teamCost =
-    who === 'team' && team && team.tier === 'free' && prices
-      ? `${team.name} has ${team.members} ${team.members === 1 ? 'member' : 'members'}: ${seatsFor(team.members)} seats, ${teamTotal(prices, team.members)} a month.`
+  // What the space would pay: its joined members, each one's month.
+  const cost =
+    space && space.summary.tier === 'free' && space.admin && prices
+      ? `${membersWords(space)}, ${membersTotal(prices, space.members)} a month.`
       : null;
-
-  const priceNote = who === 'me' ? `${pricePeriod(tier)}, cancel any time` : pricePeriod(tier);
+  const scopeNote = `${cost ? `${cost} ` : ''}Pro covers one space, and everyone in it.${
+    space && !space.admin && space.summary.tier === 'free' ? ' Only an admin can subscribe it.' : ''
+  }`;
 
   return (
     <Dialog
@@ -143,14 +111,13 @@ export function UpgradeDialog({ target, onClose }: { target: UpgradeTarget; onCl
         art={upgradeHeroArt}
         titleId={titleId}
         title="One Upgrade, Every App"
-        subtitle="Pro for you, or Pro for Teams for a shared library."
+        subtitle="Higher limits, and room for everyone, for the space you choose."
         className="[--hero-centre-end:15.5rem]"
         actions={
           <TierPrice
-            tier={tier}
             prices={prices}
-            note={priceNote}
-            data-upgrade-price={tier}
+            note={`${PRICE_PERIOD}, cancel any time`}
+            data-upgrade-price="pro"
             className="mr-1 items-end text-right max-sm:hidden"
             tone="hero"
           />
@@ -160,58 +127,50 @@ export function UpgradeDialog({ target, onClose }: { target: UpgradeTarget; onCl
       />
 
       <div className="flex shrink-0 flex-wrap items-center gap-x-4 gap-y-3 px-5 pt-5 pb-2 sm:px-8">
-        <span className="text-[13px] font-semibold text-slate-800 dark:text-slate-100">
-          Subscribe For
-        </span>
-        <SegmentedToggle
-          label="Subscribe For"
-          value={who}
-          onChange={(next) => {
-            setWho(next);
-            setError(null);
-          }}
-          options={FOR_OPTIONS}
-        />
-        {who === 'team' && teams.length > 1 ? (
-          <span className="inline-flex items-center gap-2 text-[13px] text-slate-600 dark:text-slate-300">
-            <label htmlFor={teamFieldId}>Team</label>
-            <Select
-              id={teamFieldId}
-              value={team?.teamId ?? ''}
-              onChange={(event) => {
-                setPickedTeam(event.target.value);
-                setError(null);
-              }}
-              className="max-w-56"
+        {space ? (
+          <span className="inline-flex min-w-0 items-center gap-2 text-[13px]">
+            <label
+              htmlFor={spaces.length > 1 ? spaceFieldId : undefined}
+              className="font-semibold text-slate-800 dark:text-slate-100"
             >
-              {teams.map((candidate) => (
-                <option key={candidate.teamId} value={candidate.teamId}>
-                  {candidate.role === 'admin' ? candidate.name : `${candidate.name} (member)`}
-                </option>
-              ))}
-            </Select>
-          </span>
-        ) : who === 'team' && team ? (
-          <span className="text-[13px] font-medium text-slate-800 dark:text-slate-100">
-            {team.name}
+              Space
+            </label>
+            {spaces.length > 1 ? (
+              <Select
+                id={spaceFieldId}
+                value={space.owner}
+                onChange={(event) => {
+                  setPicked(event.target.value as OwnerScope);
+                  setError(null);
+                }}
+                className="max-w-56"
+              >
+                {spaces.map((candidate) => (
+                  <option key={candidate.owner} value={candidate.owner}>
+                    {candidate.admin ? candidate.name : `${candidate.name} (member)`}
+                  </option>
+                ))}
+              </Select>
+            ) : (
+              <span className="font-medium text-slate-800 dark:text-slate-100">{space.name}</span>
+            )}
           </span>
         ) : null}
         <p className="min-w-0 flex-[1_1_15rem] text-xs leading-normal text-slate-500 dark:text-slate-400">
           {scopeNote}
-          {teamCost ? ` ${teamCost}` : ''}
         </p>
       </div>
 
       <div ref={body} className="min-h-0 flex-1 overflow-y-auto px-3 sm:px-8">
         <ComparisonGrid
           label="What each tier allows"
-          // No usage column for a visitor, a failed read, or A Team with no team to count: a place kept for figures
-          // that will never come would pulse for ever.
-          usage={signedOut || unread ? null : me ? source : 'loading'}
-          usageHeading={who === 'team' ? 'Team Usage Now' : 'Your Usage Now'}
-          highlight={tier}
+          // No usage column for a visitor, or a failed read: a place kept for figures that will never come
+          // would pulse for ever.
+          usage={signedOut || unread ? null : (space?.summary ?? 'loading')}
+          usageHeading="Your Usage Now"
+          highlight="pro"
           focus={focusKey}
-          // What You Get and the tiers stay at the top as the rows scroll, as Subscribe For does above them.
+          // What You Get and the tiers stay at the top as the rows scroll, as the space does above them.
           stickyHead
         />
       </div>
@@ -240,7 +199,7 @@ export function UpgradeDialog({ target, onClose }: { target: UpgradeTarget; onCl
                   ? `${action.reason}.`
                   : 'Everything on Free stays free. Nothing is deleted when you reach a limit, on any tier.'}
               {/* The phone's footer price has room for its period only: the header says this on wider screens. */}
-              {!signedOut && action.kind !== 'none' && who === 'me' ? (
+              {!signedOut && action.kind !== 'none' ? (
                 <span data-upgrade-cancel-phone className="sm:hidden">
                   {' '}
                   Cancel any time.
@@ -252,10 +211,9 @@ export function UpgradeDialog({ target, onClose }: { target: UpgradeTarget; onCl
           </div>
           <div className="flex items-center gap-2 max-sm:w-full max-sm:justify-end">
             <TierPrice
-              tier={tier}
               prices={prices}
-              note={pricePeriod(tier)}
-              data-upgrade-price-phone={tier}
+              note={PRICE_PERIOD}
+              data-upgrade-price-phone="pro"
               className="mr-auto min-w-0 whitespace-nowrap sm:hidden"
               tone="page"
             />
@@ -293,26 +251,24 @@ export function UpgradeDialog({ target, onClose }: { target: UpgradeTarget; onCl
             )}
           </div>
         </div>
-        {/* What the main button is offering, read out when the side changes. */}
+        {/* What the main button is offering, read out as it opens. */}
         <p role="status" className="sr-only">
-          {TIER_NAMES[tier]}
-          {prices ? `, ${tierPrice(prices, tier)} ${pricePeriod(tier)}` : ''}
+          {TIER_NAMES.pro}
+          {prices ? `, ${memberPrice(prices)} ${PRICE_PERIOD}` : ''}
         </p>
       </footer>
     </Dialog>
   );
 }
 
-/** The chosen tier's price and its period: on the hero header's band, or on the page in the phone's footer. */
+/** Pro's price and its period: on the hero header's band, or on the page in the phone's footer. */
 function TierPrice({
-  tier,
   prices,
   note,
   className,
   tone,
   ...data
 }: {
-  tier: PaidTier;
   prices: PriceList | null;
   note: string;
   className: string;
@@ -329,7 +285,7 @@ function TierPrice({
               : 'text-lg text-slate-900 dark:text-slate-100'
           }`}
         >
-          {tierPrice(prices, tier)}
+          {memberPrice(prices)}
         </span>
       ) : (
         <span
