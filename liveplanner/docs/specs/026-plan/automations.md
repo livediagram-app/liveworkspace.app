@@ -1279,8 +1279,8 @@ time it is put away or comes back ([one-explorer-contracts.md](../../../../livew
   day old, and is **Skipped** otherwise ("The plan was archived or in the Trash when this run was due"). Each
   repeating card makes at most one copy, for today.
 - **Fails open**: a plan that never heard it was put away (the index could not reach it) runs as before. A plan that
-  never heard it came back takes it from the next grant anyone opens it with, so its rules start again the next
-  time the plan is opened.
+  never heard it came back takes it from the next grant anyone opens it with, or from its own daily check with the
+  index, so its rules start again the next time the plan is opened, and within a day if nobody opens it.
 - Archiving a **card**, or trashing one, is not this: it stops only what that card does (above).
 
 ## Where it shows

@@ -557,7 +557,15 @@ In liveworkspace's index (`apps/api/src/forms/form-inbox.ts`): each live link's 
 `index_unavailable`) and taken off when the link is deleted, suspended or its tab goes; and how far each reader has
 seen it (`collab_form_reads`), which the index drops with an account and moves with a guest. Unseen =
 `responses - seen`, the seen count read from the index (`GET /app/items/:id/forms/:tabId/seen/:personId`). A public
-request finds its plan by `GET /app/forms/:code` (cached per isolate for a minute).
+request finds its plan by `GET /app/forms/:code` (cached per isolate for a minute, a miss for 10 s).
+
+**After Archived** (Work Tracker 2091): archiving the plan deletes those rows, codes included, so its links answer as
+missing. The plan's room sends them again when it hears the plan is live: `owePushes` (`plan-room/plan-standing.ts`)
+queues every tab in the outbox, those with a live link first, and the drain (`plan-outbox.ts`) sends each Form tab's row
+with `registerFormInbox`, keeping the tab's key when the index does not take it, so it is tried again. The daily upkeep
+(`maintain`) sends every live link again (`reportFormLinks`), which mends a code the index lost for any other reason,
+including links lost before this was built; a row that already matches is written nowhere. The Trash deletes no rows:
+the room alone answers `form_not_found` while the plan is there. Tests: `plan-room/plan-back.test.ts`.
 
 ### `db/forms.ts`
 
