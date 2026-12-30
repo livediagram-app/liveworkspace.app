@@ -8,6 +8,7 @@ on:
     paths:
       - livediagram/apps/cli/github-action/**
       - .github/workflows/action-lint.yml
+      - .github/workflows/diagram-changes.yml
 
 permissions:
   contents: read
@@ -35,4 +36,4 @@ jobs:
       - name: actionlint
         uses: docker://rhysd/actionlint:1.7.7
         with:
-          args: -color livediagram/apps/cli/github-action/workflow.example.yml .github/workflows/action-lint.yml
+          args: -color livediagram/apps/cli/github-action/workflow.example.yml .github/workflows/action-lint.yml .github/workflows/diagram-changes.yml
