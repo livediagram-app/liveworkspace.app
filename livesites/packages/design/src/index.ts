@@ -266,19 +266,7 @@ export * from '@liveworkspace/element-model/table';
 // the API uses to vet incoming tabs / sites). See validate.ts.
 export * from './validate';
 
-// Every stored field per element type (docs/specs/024-agents/blueprints/edit-operations.md).
-
-// Deterministic auto-layout for agent-built diagrams and the editor's Auto Layout.
-export * from '@liveworkspace/element-model/auto-layout';
-// The editor's Tidy Up profile (docs/specs/008-canvas/layout-cleanup.md): whether a style suits a tab.
-export { tidyLayoutElements, tidyMindmapFits } from '@liveworkspace/element-model/auto-layout-tidy';
-
-// The layout engine's gaps, which edit operations place and make room by.
-export { LAYER_GAP, SIBLING_GAP } from '@liveworkspace/element-model/auto-layout-shared';
-// The nodes a layout leaves loose swept into rows, and the room a container keeps round its members.
-
-// Authoring input shared by the MCP, the api and the CLI (docs/specs/015-api/mcp-server.md §4.7a):
-// raw elements made safe, labels capped and boxes sized to them, and finished tabs built.
+// A finished tab built (the blank tab a new site is made with).
 export * from './tab-builders';
 
 // Headless SVG renderer (docs/specs/015-api/mcp-server.md §5): per-element drawers + renderElementsToSvg,
@@ -404,7 +392,7 @@ export {
 export * from './fonts';
 
 // Refs, slug ids, kind words, derived containment and the style keys (docs/specs/024-agents/site-views.md):
-// how views, edit operations and the lint name and place elements alike.
+// how the comments view, comment verbs and presence name an element.
 export * from './element-refs';
 export * from './text-cut';
 export * from '@liveworkspace/element-model/containment';

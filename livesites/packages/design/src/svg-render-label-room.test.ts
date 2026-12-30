@@ -9,8 +9,8 @@ import { describeBoxedExport } from './svg-render-describe';
 import { defaultPadding } from './colors';
 import { labelBodyInset } from '@liveworkspace/element-model/label-body';
 
-// The headless label measure and the label's room (docs/specs/024-agents/blueprints/page-lint.md LN4, LN5):
-// what the lint and every headless render wrap with.
+// The headless label measure and the label's room (docs/specs/015-api/mcp-server.md §5):
+// what every headless render wraps with.
 
 describe('estimatedLabelMeasure', () => {
   it('measures a share of the font size a character', () => {

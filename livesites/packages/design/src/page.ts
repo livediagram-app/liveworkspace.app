@@ -104,7 +104,7 @@ export type Page = {
   // Started blank (Start From Scratch on its Start From a Layout card): the card is not offered on it
   // again; its panel's Layouts still are. Absent while it may be offered.
   startedBlank?: true;
-  // A Bulk Create template's fields (docs/specs/007-editor/bulk-create.md "Fields"): element id to column name.
+  // A Bulk Create template's fields (docs/specs/007-editor/pages-mode.md "A page"): element id to column name.
   // Absent on every other page.
   bulkFields?: BulkFields;
 };
@@ -154,7 +154,7 @@ function parsePageFields(v: unknown): Page | undefined {
     return undefined;
   const background = parseBackground(p.background);
   const name = typeof p.name === 'string' ? cutText(p.name.trim(), PAGE_NAME_MAX) : '';
-  // A Bulk Create template's fields (docs/specs/007-editor/bulk-create.md) ride with the page's own marks.
+  // A Bulk Create template's fields (docs/specs/007-editor/pages-mode.md "A page") ride with the page's own marks.
   const bulkFields = parseBulkFields(p.bulkFields);
   const lock = {
     ...(p.locked === true ? { locked: true as const } : {}),

@@ -9,9 +9,8 @@ import type { FrontDoor } from './front-door';
 import type { Author } from './write';
 
 // What follows a written changeset, off the response path (docs/specs/024-agents/blueprints/
-// agent-changesets.md "The pipeline" step 11): the new-comment and mention emails exactly as a
+// agent-changesets.md "The pipeline" step 9): the new-comment and mention emails exactly as a
 // save sends them, with the author as the actor (CS29), and the Agent telemetry for a token's changeset.
-// Never for a dry run (CS12).
 
 type AgentAction = 'Applied' | 'Reverted';
 

@@ -1,6 +1,6 @@
 import { defineProject } from '@liveworkspace/vitest-config';
 
-// The engine is pure: every line and branch is covered (docs/specs/024-agents/blueprints/edit-operations.md).
+// The engine is pure: every line and branch is covered (docs/specs/024-agents/site-for-agents.md).
 export default defineProject({
   test: {
     coverage: {

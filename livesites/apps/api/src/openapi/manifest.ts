@@ -292,8 +292,8 @@ export const ROUTE_MANIFEST: RouteSpec[] = [
         tabs: {
           type: 'array',
           description:
-            'The tabs to seed. A tab may give a `template` in place of `elements`, compiled ' +
-            'by the edit-operations engine; a tab it refuses refuses the create (422, with `tabId`).',
+            'The tabs to seed. A tab may give a `template` in place of `elements`; one it does not hold refuses ' +
+            'the create (400 `template_unknown`), as `elements` from an API token do (400 `elements_retired`).',
           items: {
             anyOf: [
               ref('Tab'),

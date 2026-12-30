@@ -7810,9 +7810,6 @@ importers:
       '@liveworkspace/community':
         specifier: workspace:^
         version: link:../../../packages/community
-      '@liveworkspace/edit-operations':
-        specifier: workspace:*
-        version: link:../../../packages/edit-operations
       '@liveworkspace/model-core':
         specifier: workspace:*
         version: link:../../../packages/model-core
