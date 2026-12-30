@@ -34,7 +34,8 @@ describe('Template', () => {
     expect(tiles.map((t) => t.getAttribute('aria-label'))).toEqual(variants.map((v) => v.label));
     for (const [i, t] of tiles.entries()) {
       expect(t.textContent).toBe(variants[i]!.label);
-      expect(t.querySelector('.line-clamp-2')).toBeTruthy();
+      // Its name sits optically centred in its band, trimmed to its cap band, and wraps rather than clips.
+      expect(t.querySelector('.text-optical-line')).toBeTruthy();
     }
     // Each picture is the gallery's, at one height.
     const thumbs = await screen.findAllByText('', { selector: '[data-thumb]' });

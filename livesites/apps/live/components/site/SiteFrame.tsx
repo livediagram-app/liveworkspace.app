@@ -106,6 +106,12 @@ function quietFocus(el: Element): void {
 }
 
 const SELECTION = '#0891b2';
+
+/** Two presses this close in time and place are a double press (the usual double-click's). */
+const DOUBLE_PRESS_MS = 500;
+const DOUBLE_PRESS_PX = 4;
+
+type PressTarget = Pick<FramePick, 'sectionId' | 'nodeId' | 'box'>;
 const NO_UPDATES: readonly UpdatedSection[] = [];
 
 // Comment mode's pointer: a speech bubble with its tip at the pointer's point.
@@ -214,6 +220,56 @@ function SiteFrameImpl(props: Props) {
   const pressed = useRef<FramePick | null>(null);
   /** Where and when the last double press was, so typing it opens starts on the word under it. */
   const editPress = useRef<{ x: number; y: number; at: number } | null>(null);
+  /** The last press: what it picked, where and when. A second press soon after at the same point is a double press of
+   *  what the first one picked, even if the page has moved under the pointer since (the first press selects the
+   *  section, the Design panel opens and Fit glides the frame), so a double press still reaches what was pressed. */
+  const lastPress = useRef<{ target: PressTarget; x: number; y: number; at: number } | null>(null);
+  const pressAgain = (x: number, y: number): PressTarget | null => {
+    const last = lastPress.current;
+    if (!last || Date.now() - last.at > DOUBLE_PRESS_MS) return null;
+    return Math.abs(x - last.x) <= DOUBLE_PRESS_PX && Math.abs(y - last.y) <= DOUBLE_PRESS_PX
+      ? last.target
+      : null;
+  };
+  // A double press's second press can land off the frame: the first selected the section, and the Design panel it
+  // opened now covers the point pressed. That press is still the frame's, a double press of what the first one picked:
+  // it is caught before the panel sees it, and so are its release and click, so nothing in the panel is pressed.
+  useEffect(() => {
+    if (!props.interactive) return;
+    let swallowUntil = 0;
+    const off = (e: Event) => {
+      const host = hostRef.current;
+      return !!host && !e.composedPath().includes(host);
+    };
+    const onDown = (e: PointerEvent) => {
+      // Any other press ends the gesture: only its own release and click are caught.
+      swallowUntil = 0;
+      if (e.button !== 0 || !off(e)) return;
+      const again = pressAgain(e.clientX, e.clientY);
+      if (!again) return;
+      e.preventDefault();
+      e.stopImmediatePropagation();
+      swallowUntil = Date.now() + DOUBLE_PRESS_MS;
+      lastPress.current = { target: again, x: e.clientX, y: e.clientY, at: Date.now() };
+      const p = latest.current;
+      p.onPick({ ...again, breakpoint: p.breakpoint, detail: 2, shift: e.shiftKey });
+    };
+    const onRest = (e: Event) => {
+      if (Date.now() > swallowUntil || !off(e)) return;
+      e.preventDefault();
+      e.stopImmediatePropagation();
+      // The double click ends the gesture.
+      if (e.type === 'dblclick') swallowUntil = 0;
+    };
+    const rest = ['mousedown', 'pointerup', 'mouseup', 'click', 'dblclick'] as const;
+    window.addEventListener('pointerdown', onDown, true);
+    for (const type of rest) window.addEventListener(type, onRest, true);
+    return () => {
+      window.removeEventListener('pointerdown', onDown, true);
+      for (const type of rest) window.removeEventListener(type, onRest, true);
+    };
+    // pressAgain reads refs alone, so the first render's is every render's.
+  }, [props.interactive]);
   const longPress = useLongPress((x, y) => {
     const pick = pressed.current;
     if (pick) latest.current.onMenu?.(pick, { x, y });
@@ -496,15 +552,16 @@ function SiteFrameImpl(props: Props) {
         // The press is kept from moving focus (no text selection, no drag), so a panel or the Pages sidebar that held
         // it would keep the keys: hand them back to the canvas.
         releaseFocus(hostRef.current);
-        if (e.detail >= 2) editPress.current = { x: e.clientX, y: e.clientY, at: Date.now() };
-        props.onPick({
+        const again = pressAgain(e.clientX, e.clientY);
+        const target = again ?? {
           sectionId,
           nodeId,
-          breakpoint: props.breakpoint,
           box: boxOf(nodeEl ?? sectionEl!, hostRef.current, scaleOf()),
-          detail: e.detail,
-          shift: e.shiftKey,
-        });
+        };
+        lastPress.current = { target, x: e.clientX, y: e.clientY, at: Date.now() };
+        const detail = again ? Math.max(2, e.detail) : e.detail;
+        if (detail >= 2) editPress.current = { x: e.clientX, y: e.clientY, at: Date.now() };
+        props.onPick({ ...target, breakpoint: props.breakpoint, detail, shift: e.shiftKey });
       }}
       onDoubleClick={(e) => {
         if (!props.interactive) return;
@@ -513,14 +570,13 @@ function SiteFrameImpl(props: Props) {
         const sectionId = sectionEl?.getAttribute('data-section');
         if (!sectionId || !hostRef.current) return;
         editPress.current = { x: e.clientX, y: e.clientY, at: Date.now() };
-        props.onPick({
+        // What the gesture's first press picked, when the page moved under the pointer between its presses.
+        const target = pressAgain(e.clientX, e.clientY) ?? {
           sectionId,
           nodeId,
-          breakpoint: props.breakpoint,
           box: boxOf(nodeEl ?? sectionEl!, hostRef.current, scaleOf()),
-          detail: 2,
-          shift: false,
-        });
+        };
+        props.onPick({ ...target, breakpoint: props.breakpoint, detail: 2, shift: false });
       }}
       onClick={(e) => {
         // Links and buttons in the site never navigate the editor.

@@ -36,6 +36,10 @@ spec is the site the owner chose from the Work Tracker 1710 illustrations (2026-
   selects what is under the pointer at the depth already selected (with one card's title selected, a press on
   another card's picture selects that picture), or the section on its own space. A press on what is selected keeps
   it. Hovering outlines, faintly, what a press would select: a section that is not selected, or the next level in.
+- Two presses within half a second at the same point are a double press of what the first one pressed, even when the
+  page has moved under the pointer between them (the first press selects the section, the Design panel opens and Fit
+  glides the frame) or the opened panel now covers the point: that second press, its release and its click are the
+  frame's, never the panel's. So a double press on a picture in a section that isn't selected selects the picture.
 - A double press on words (a text, a button, a link) types into them in place in one gesture, however deep the
   selection was (a double press on a heading of a section that is not selected types into the heading), the word
   under the pointer selected as in any text field (Enter on a selected node selects all its words instead); a double
@@ -515,7 +519,8 @@ that is visual is picked by its picture, never by a word list.
 - **Template** (a section; Thomas, 2026-12-29: "Look -> Template"): its kind's variants as small live thumbnails, two
   across (the panel's grid of tiles): each tile the layout drawn by the editor's own render in the site's theme (the
   gallery card's picture, its top 64 px, the rest faded), its name inside the tile under it, wrapping to two lines
-  rather than clipping; the one in use ringed. Choosing one swaps the layout, words kept (Thomas, 2026-12-29: "replace
+  rather than clipping and optically centred in its band, trimmed to its cap band (`text-optical-line`, the optical
+  audit's rule); the one in use ringed. Choosing one swaps the layout, words kept (Thomas, 2026-12-29: "replace
   the word chips with small live thumbnails of each layout").
 - **Add Eyebrow** (a section, or its heading, with no eyebrow): an eyebrow is optional ([Section
   library](../030-site/section-library.md) "Content"), so one without offers it back as a dashed Add Eyebrow button,

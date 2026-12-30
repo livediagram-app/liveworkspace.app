@@ -56,7 +56,8 @@ export function SectionLooks({ site, section }: { site: Site; section: SiteSecti
                     : 'bg-white text-slate-700 group-hover/tile:bg-slate-50 dark:bg-slate-900 dark:text-slate-200 dark:group-hover/tile:bg-slate-800'
                 }`}
               >
-                <span className="line-clamp-2 break-words text-center text-[11px] font-medium leading-4">
+                {/* Trimmed to its cap band, so the name sits optically centred in its band (optical-alignment.md). */}
+                <span className="text-optical-line break-words text-center text-[11px] font-medium leading-4">
                   {v.label}
                 </span>
               </span>
