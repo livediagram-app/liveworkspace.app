@@ -124,7 +124,8 @@ describe('a file problem', () => {
 
 describe('toasts and the page', () => {
   it('offers History only where the edits went there', () => {
-    const say = (kind: string) => noticeWords({ id: '1', at: 1, kind, pull: 7 } as never, 'Shop');
+    const say = (kind: string, editor = true) =>
+      noticeWords({ id: '1', at: 1, kind, pull: 7 } as never, 'Shop', editor);
     expect(say('merged')).toMatchObject({
       message: '#7 merged. "Shop" matches main.',
       history: false,
@@ -132,6 +133,12 @@ describe('toasts and the page', () => {
     expect(say('closed').history).toBe(true);
     expect(say('idle').history).toBe(true);
     expect(say('main_changed').history).toBe(false);
+    // Someone who may not edit it made no edits, and is offered no History.
+    for (const kind of ['closed', 'idle'])
+      expect(say(kind, false)).toMatchObject({
+        message: expect.not.stringContaining('History'),
+        history: false,
+      });
   });
   it('says why a repository locks nothing', () => {
     expect(linkWords('in_charge', 1)).toBe('In charge of 1 diagram');

@@ -53,11 +53,13 @@ export function takeOutcome(): GithubOutcome | null {
 export function useGithubNotices(): void {
   const { documentId, documentName, hydrated } = useEditorContext();
   const toast = useToast();
-  const notice = useGithubKeep(documentId)?.view?.notice;
+  const view = useGithubKeep(documentId)?.view;
+  const notice = view?.notice;
+  const editor = view?.mayUnlock ?? false;
   useEffect(() => {
     if (!notice || !documentId || Date.now() - notice.at > NOTICE_FRESH_MS) return;
     if (seen(documentId, notice.id)) return;
-    const words = noticeWords(notice, documentName.trim() || 'This diagram');
+    const words = noticeWords(notice, documentName.trim() || 'This diagram', editor);
     if (words.history)
       toast.action({
         key: 'github-notice',
@@ -67,7 +69,7 @@ export function useGithubNotices(): void {
         ],
       });
     else toast[words.tone](words.message);
-  }, [notice, documentId, documentName, toast]);
+  }, [notice, editor, documentId, documentName, toast]);
 
   const back = useRef(false);
   useEffect(() => {

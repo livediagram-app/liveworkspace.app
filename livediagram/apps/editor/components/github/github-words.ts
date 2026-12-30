@@ -203,11 +203,14 @@ export function problemWords(problem: NonNullable<GithubKeepView['problem']>): {
   }
 }
 
-/** The toast an open editor shows once for what last happened. `history`: it offers Open History. */
+/** The toast an open editor shows once for what last happened. `editor`: whether this person may unlock it, and so is
+ * told where unmerged edits went. `history`: it offers Open History. */
 export function noticeWords(
   notice: GithubKeepNotice,
   diagram: string,
+  editor: boolean,
 ): { message: string; tone: 'success' | 'info'; history: boolean } {
+  const kept = editor ? ' The edits are in History.' : '';
   const pull = notice.pull ? `#${notice.pull}` : 'The pull request';
   switch (notice.kind) {
     case 'merged':
@@ -218,15 +221,15 @@ export function noticeWords(
       };
     case 'closed':
       return {
-        message: `${pull} was closed, so this is main's version again. Your edits are in History.`,
+        message: `${pull} was closed, so this is main's version again.${kept}`,
         tone: 'info',
-        history: true,
+        history: editor,
       };
     case 'idle':
       return {
-        message: 'Locked after an idle hour. Your edits are in History.',
+        message: `Locked after an idle hour.${kept}`,
         tone: 'info',
-        history: true,
+        history: editor,
       };
     default:
       return {

@@ -515,12 +515,13 @@ function useScreen(view: GithubKeepView | null, onClose: () => void): Screen {
             {onlyEditors}
           </>
         ),
-        foot: (
-          <>
-            {pull ? <OutButton href={pull.url}>View the Clash on GitHub</OutButton> : null}
-            {again}
-          </>
-        ),
+        foot:
+          pull || again ? (
+            <>
+              {pull ? <OutButton href={pull.url}>View the Clash on GitHub</OutButton> : null}
+              {again}
+            </>
+          ) : undefined,
       };
     }
     return {
@@ -540,13 +541,14 @@ function useScreen(view: GithubKeepView | null, onClose: () => void): Screen {
           {onlyEditors}
         </>
       ),
-      foot: (
-        <>
-          {pull ? <OutButton href={pull.url}>View Pull Request</OutButton> : null}
-          {again}
-          {again && pull ? <Hint>More changes update {number}, not a new one.</Hint> : null}
-        </>
-      ),
+      foot:
+        pull || again ? (
+          <>
+            {pull ? <OutButton href={pull.url}>View Pull Request</OutButton> : null}
+            {again}
+            {again && pull ? <Hint>More changes update {number}, not a new one.</Hint> : null}
+          </>
+        ) : undefined,
     };
   }
 

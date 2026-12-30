@@ -28,6 +28,7 @@ const say = (kind: string, id = 'n1', at = Date.now()) =>
   act(() =>
     setGithubView('d1', {
       state: 'locked',
+      mayUnlock: true,
       notice: { id, kind, at, pull: 7 },
     } as unknown as GithubKeepView),
   );

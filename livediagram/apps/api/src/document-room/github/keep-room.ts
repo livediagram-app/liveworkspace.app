@@ -150,7 +150,7 @@ export class RoomGithub {
     if (!first) return { ok: true, changed: false };
     const held = this.heldBy(first, person);
     if (held) return held;
-    const pushes = await this.pushes(first, person);
+    const pushes = await this.pushes(first, person, 'Unlocking');
     if (!pushes.ok) return pushes;
     // Main read again first, so an edit starts from what the repository holds now. Outside this diagram's turn: the
     // sync takes one.
@@ -195,7 +195,11 @@ export class RoomGithub {
 
   // Asked of GitHub every time, as the person: their own token, and the repository by its id, so a name another
   // repository has since taken is never the one written to.
-  private async pushes(keep: Keep, person: KeepPerson): Promise<Pushes> {
+  private async pushes(
+    keep: Keep,
+    person: KeepPerson,
+    doing: 'Unlocking' | 'Locking',
+  ): Promise<Pushes> {
     const config = this.config;
     if (!config) return refused('github_unavailable', UNAVAILABLE);
     const store = personStore(this.room.requireEnv(), person.id);
@@ -221,7 +225,7 @@ export class RoomGithub {
       });
       return refused(
         'github_no_push',
-        `Unlocking needs push access to the repository, and GitHub says ${token.login} doesn't have it.`,
+        `${doing} needs push access to the repository, and GitHub says ${token.login} doesn't have it.`,
         { login: token.login },
       );
     }
@@ -241,7 +245,7 @@ export class RoomGithub {
     if (!first) return { ok: true, changed: false };
     const not = this.notTheirs(first, person);
     if (not) return not;
-    const pushes = await this.pushes(first, person);
+    const pushes = await this.pushes(first, person, 'Locking');
     if (!pushes.ok) return pushes;
     return this.inTurn(() => this.lockNow(documentId, person, title, asReader, pushes));
   }
