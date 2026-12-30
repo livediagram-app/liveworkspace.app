@@ -523,10 +523,20 @@ is in the bar, so nothing keeps it reachable.
   the device chosen) with the section's own padding ("they should show me the current view based on desktop/ wide /
   mobile etc, and be spaced appropriately"), filling the card's width and as tall as it is up to 260 px (less in a
   short window, never under 140 px, so the pane always shows two whole cards rather than one and a cut half), past
-  which it fades out into the site's background with its opening in view. So a header is a short strip and a tall section is
-  cut, never a small picture in empty room ("make the previews size for a category specific"). Drawn only for the
+  which it is drawn up to a quarter smaller to show whole, centred across the card on the site's background. A section
+  taller still is cut round its words, from its first words to its last button: drawn as small as that allows (never more
+  than a quarter smaller) and centred on them, so a tall hero shows its headline and buttons rather than its top padding
+  and half a headline (Thomas, 2026-12-30, decision 5A: the Split card's preview cut its headline and hid
+  its buttons); words that still run past the cap (a long list) show their opening, heading first. A cut edge fades out
+  into the site's background. So a header is a short strip and a tall section is cut, never a small picture in empty
+  room ("make the previews size for a category specific"). Drawn only for the
   open kind, so opening a gallery renders its first kind's few variants and no more. The preview's code loads with the
   first gallery opened.
+- **The flyout's footer** names the pointed-at card and one line (its blurb and what a press does), or at rest "Click
+  one to add it, or drag it onto the page." ("Tap one to add it." on a touch screen). It keeps one height whatever it
+  says, so pointing along the cards never resizes the flyout, but only the name's line and one more: every card shows
+  its own blurb, and the shared three-line footer left a band of empty room over the hint at rest (Thomas,
+  2026-12-30, decision 5A; `footerLines: 1`, livediagram's toolbar-layout.md "The category bar").
 - **Press** a card: the section goes at the aimed place (an Add Section line's), else after the selected section on
   the current page, else at the end of the current page (before the footer) (`placementFor`); it is selected and the
   flyout closes. **Drag** a card onto the page's frame: it lands before the section whose middle is below the

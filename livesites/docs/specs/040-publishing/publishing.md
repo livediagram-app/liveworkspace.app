@@ -354,7 +354,8 @@ fades in and folds away (`row-open` / `row-close`), and simply appears and goes 
    address" (or "Sends visitors to www.example.com" while a custom domain is Live), **Copy Link** and **Open Site**
    as icon buttons, and **Change Address**, which opens the field in place.
 4. **Custom Domain**, offered to every owner, published or not ([Custom domains](custom-domains.md) "The panel").
-   On Free its heading carries the outline Pro badge and the section offers **Upgrade to Pro**.
+   On Free its heading carries the outline Pro badge and **Connect Domain** stays, greyed, with "Part of Pro." and
+   **Upgrade** under its sentence.
 5. **What Gets Published:** the pages that go out ("7 pages: Home, Menu, About and 4 more") and what the editor can
    already see would stop the publish or make the site worse, worked out from the site as it is now (no request but
    the Contact forms' reach check, [Section library](../030-site/section-library.md) "Who chose the plan"):

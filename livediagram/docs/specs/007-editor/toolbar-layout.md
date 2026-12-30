@@ -216,7 +216,10 @@ scrolling when long:
   look underneath" reads "Double-tap to look underneath"; `PointerWords`), each wording shown for its own pointer. It is **one
   fixed height** whatever it says, room for the name and two lines of description (`FLYOUT_FOOTER_HEIGHT`, 69 px),
   a longer description clamped to two lines: a footer that grew and shrank with each tile moved the flyout's edge
-  under the pointer as it travelled.
+  under the pointer as it travelled. A card gallery whose every card already shows its own line (livesites's section galleries,
+  PreviewGalleryTab's `footerLines: 1`) has a footer one line shorter, the name and one line
+  (`FLYOUT_FOOTER_ONE_LINE_HEIGHT`, 53 px), so its hint at rest has no empty band over it (Thomas, 2026-12-30,
+  livesites decision 5A); every other footer keeps the three-line height.
 - Every tile places, arms, drags onto the canvas (with the canvas ghost), shows its armed and refused states and
   draws in the tab theme's tint and finish, as the strip's own tile does (`useTileGlyph`, shared with `IconButton`).
 - **Widths:** 26rem for a picture grid, 36rem for two columns of cards, 19rem for one, 37.5rem for a catalogue's

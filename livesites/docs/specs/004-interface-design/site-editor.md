@@ -28,10 +28,19 @@ spec is the site the owner chose from the Work Tracker 1710 illustrations (2026-
   at screen size, a quiet line names the page and the device, with no size ("Home · iPhone SE"); the route is in the Pages sidebar.
 - A screen reader reads the page as a region named for it ("Home at Phone Width, on iPhone 17"). The page's links, buttons and
   fields take no Tab stop in the frame: Tab moves through the editor.
-- A press selects a node (or, on a section's own space, the section), outlined. A double press on words (a text, a
-  button, a link) types into them in place, the word under the pointer selected as in any text field (Enter on a
-  selected node selects all its words instead); Enter (Shift+Enter for a new line in a paragraph) or a press elsewhere
-  keeps them, Escape puts them back. Words are the page's at every breakpoint.
+- **A press goes one level in at a time**, as in Framer (Thomas, 2026-12-30: "make the first click select the section
+  and a second click go inside it, as Webflow and Framer do"). The levels are the ones Escape steps back out through:
+  the section, then an item ([Items in a section](#items-in-a-section); a plan before its feature), then the part
+  pressed (a picture, a title, a button). A press on a section that is not selected selects the section, outlined;
+  a press inside the selected thing selects the next level under the pointer; a press elsewhere in the same section
+  selects what is under the pointer at the depth already selected (with one card's title selected, a press on
+  another card's picture selects that picture), or the section on its own space. A press on what is selected keeps
+  it. Hovering outlines, faintly, what a press would select: a section that is not selected, or the next level in.
+- A double press on words (a text, a button, a link) types into them in place in one gesture, however deep the
+  selection was (a double press on a heading of a section that is not selected types into the heading), the word
+  under the pointer selected as in any text field (Enter on a selected node selects all its words instead); a double
+  press on anything else selects the deepest part under the pointer. Enter (Shift+Enter for a new line in a
+  paragraph) or a press elsewhere keeps the words, Escape puts them back. Words are the page's at every breakpoint.
 - The page's header and footer are the site's: drawn on every page, edited once.
 - **Page transitions on the canvas** (Thomas, 2026-12-29: "the new page style transitions should also take effect in
   the editor when changing page"): changing page in the editor (the Pages sidebar, its rail, the phone's Pages sheet,
@@ -148,8 +157,9 @@ the hero"). Each can be added, duplicated, removed and reordered.
 What an item is, each layout's limits and what a new one holds are the Section Library's
 ([Items](../030-site/section-library.md#items)); the editor's side is here.
 
-- **On the canvas**: pressing anything inside an item (its title, its picture, its card) marks the item as well as
-  the part: the item has a quiet dashed outline, and a small **item toolbar** sits just above its top-left corner
+- **On the canvas**: with its section selected, a press on an item selects the item, and a press again selects the
+  part pressed ("A press goes one level in at a time" above). A part of an item selected (its title, its picture)
+  marks the item as well as the part: the item has a quiet dashed outline, and a small **item toolbar** sits just above its top-left corner
   (below it when there is no room above, never over it: Thomas, 2026-12-29: "when I click the button in the top
   right, the toolbar covers it"). Like the section toolbar it keeps off the page's words: when above would cover a
   word, button, picture or link of the page (a hero's paragraph over its first button) and below covers none, it sits
@@ -159,7 +169,8 @@ What an item is, each layout's limits and what a new one holds are the Section L
   ("Plan 2 of 3"; pressing it selects the item itself), then **Move Earlier**, **Move Later**, **Duplicate** and,
   after a hairline, **Remove** (not red). The arrows point the way the items run: left and right in a row or grid,
   up and down in a column.
-- **A paragraph or a button is its own item**: pressing a hero's words selects the paragraph itself, so it takes the
+- **A paragraph or a button is its own item**: pressing a hero's words, once the hero is selected, selects the
+  paragraph itself, so it takes the
   item toolbar ("Paragraph 1 of 2", "Button 3 of 3") and the + handles with no dashed outline (the selection's own
   outline is the item's). Enter or a double press still edits its words; Delete removes it while it is not the last.
 - **+ handles**: two small round **+** buttons on the item's edges in the way the items run (the middles of its left
@@ -453,6 +464,11 @@ press that travels more than 4 px pans and closes nothing (`useCanvasClickAway`)
   every size." **Tablet** or **Phone** with nothing of its own: "Changes here override Desktop." With overrides: a dot,
   what it has of its own ("Own alignment and spacing") and **Reset to Desktop**. Each setting overridden at the shown
   breakpoint keeps its dot and its own Reset to Desktop. To edit another breakpoint, choose a device in it.
+- **Example words are quieter than real ones**: every livesites field's placeholder (the Design panel's, Add Page's
+  "Like Menu" and "/menu", Page Settings', Describe New One's, the custom domain's) is slate-400 on white and, in dark,
+  slate-400 at 80% (`PLACEHOLDER`): under the labels' slate-400, which as a placeholder read nearly as bright as typed
+  words, yet still 5:1 on a field's box, since secondary text in dark is never slate-500
+  ([Colour scheme](color-scheme.md)) (Thomas, 2026-12-30, decision 5A).
 - **Groups in containers** (Thomas, 2026-12-29: "related settings should be grouped together, IE all the layout items
   in a container, so its easier to distinguish between categories"): each group of the Design panel (Content, Layout,
   Colour, Frame, Visibility and the rest) sits in a container of its own, a rounded tinted card with a hairline
@@ -839,7 +855,8 @@ story from top to bottom with its button pinned at the foot:
 - **Free Address**: the `livesites.app/live/<name>` address with its availability before the first publish, then
   Copy Link, Open Site and Change Address.
 - **Custom Domain**: offered to every owner. With Pro, connect a domain and see its records and its state (Pending,
-  Verifying, Active or Problem) with Check Again and Remove; on Free, the Pro badge and **Upgrade to Pro**.
+  Verifying, Active or Problem) with Check Again and Remove; on Free, the Pro badge and
+  **Connect Domain** greyed with why ("Part of Pro." and **Upgrade**).
 - **What Gets Published**: the pages that go out, and what would stop the publish or make the site worse (a
   Contact form whose plan isn't chosen, pictures linked from other websites, pictures with no description), each
   with Show Me.
