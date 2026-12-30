@@ -55,4 +55,29 @@ describe('Template', () => {
     fireEvent.click(second!);
     expect(swap).toHaveBeenCalledWith('s1', variants[1]!.id);
   });
+
+  describe('of a Cards section', () => {
+    const cards = (variant: string, sheet?: string) =>
+      ({
+        id: 's2',
+        kind: 'cards',
+        variant,
+        source: { kind: 'cards', show: 'grid', ...(sheet ? { sheet } : {}) },
+      }) as SiteSection;
+    const tile = (name: string) => screen.queryByRole('button', { name });
+
+    it('offers Reminders for a plan’s cards and never for a sheet', () => {
+      render(<SectionLooks site={site} section={cards('cards.connected')} />);
+      expect(tile('Reminders')).toBeTruthy();
+      cleanup();
+      render(<SectionLooks site={site} section={cards('cards.connected', 'sheet1')} />);
+      expect(tile('Reminders')).toBeNull();
+      expect(tile('List')).toBeTruthy();
+    });
+
+    it('presses List for a sheet already set to Reminders', () => {
+      render(<SectionLooks site={site} section={cards('cards.checklist', 'sheet1')} />);
+      expect(tile('List')!.getAttribute('aria-pressed')).toBe('true');
+    });
+  });
 });

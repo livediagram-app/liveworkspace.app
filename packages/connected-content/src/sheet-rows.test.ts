@@ -79,6 +79,17 @@ describe('a sheet as a section', () => {
     expect(rowsQuery(sheet, src({ groupBy: 'b' }))!.has('group')).toBe(false);
   });
 
+  it('reads a sheet stored as Reminders as the List it is drawn as, publishing nothing it did not show', () => {
+    const slots = { title: 'a', badge: '', date: 'd' };
+    const as = (show: string) => src({ show, groupBy: 'b', slots });
+    expect(String(rowsQuery(sheet, as('checklist')))).toBe(String(rowsQuery(sheet, as('list'))));
+    expect(rowsQuery(sheet, as('checklist'))!.get('cols')).toBe('a,d');
+    const answer = { rows: [{ id: 'r', values: { a: 'Ann' } }], total: 1 };
+    expect(sheetRowsOf(sheet, answer, as('checklist'), '')).toEqual(
+      sheetRowsOf(sheet, answer, as('list'), ''),
+    );
+  });
+
   it('shows no rows when the filter column is gone, and leaves a gone sort or group off', () => {
     expect(rowsQuery(sheet, src({ where: 'zz', is: 'On Sale' }))).toBeNull();
     const q = rowsQuery(sheet, src({ show: 'menu', groupBy: 'zz', sortBy: 'yy' }))!;
