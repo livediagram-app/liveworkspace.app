@@ -93,6 +93,17 @@ export function Avatar({
   );
 }
 
+/** The round close well a drawer closes through (the Publish sheet's, `HeaderCloseWell`), `d` across at (x, y). */
+export function CloseWell({ x, y, d = 36 }: { x: number; y: number; d?: number }) {
+  const g = 13;
+  return (
+    <g transform={`translate(${x} ${y})`}>
+      <circle cx={d / 2} cy={d / 2} r={d / 2} className={FAINT} />
+      <Glyph name="x" x={d / 2 - g / 2} y={d / 2 - g / 2} size={g} className={GLYPH_INK} />
+    </g>
+  );
+}
+
 /** The Help and close pill every right panel, sheet and popover closes through, `w` wide at (x, y). */
 export function HelpClose({
   x,

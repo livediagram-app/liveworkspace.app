@@ -55,7 +55,7 @@ export function HeroKit() {
           {SWATCHES.map((c, i) => (
             <span
               key={c}
-              className="relative flex h-6 w-6 items-center justify-center rounded-full ring-1 ring-black/10"
+              className="relative flex h-6 w-6 items-center justify-center rounded-full ring-1 ring-black/10 dark:ring-white/25"
               style={{ background: c }}
             >
               {i === 0 ? (

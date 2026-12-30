@@ -12,11 +12,11 @@ import {
   BRAND,
   BRAND_INK,
   BRAND_SOFT,
+  CloseWell,
   FAINT,
   FIELD,
   GLYPH_MUTED,
   HAIRLINE,
-  HelpClose,
   INK,
   LANE,
   MUTED,
@@ -114,7 +114,8 @@ export function PublishSheet({
           <text x={pad} y={capBandBaselineY(34, 15)} fontSize={15} fontWeight={700} className={INK}>
             {`Publish ${site.name}`}
           </text>
-          <HelpClose x={SHEET_W - pad - 74} y={16} />
+          {/* The real sheet closes through its round well alone, no Help (PublishSheet's HeaderCloseWell). */}
+          <CloseWell x={SHEET_W - pad - 36} y={16} />
 
           {/* The progress card: the bar fills as each step is ticked off, then Published and Open Site. */}
           <g transform={`translate(${pad} 66)`}>
