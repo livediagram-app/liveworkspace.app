@@ -10,8 +10,10 @@
 // already issued runs out on its own (minutes). Then the index is told to purge everything it holds
 // for the person (index-purge.ts): recorded before the user goes, so it can't be lost, and sent again
 // by the cron if the index doesn't take it now (and only once the user is gone). Its workbench goes last: pairings, sessions and the rooms they had
-// open (liveworkspace/docs/specs/011-workbench/workbench.md "Ending access"), and its Google Drive mirror is disconnected, its files left in
-// Drive (liveworkspace/docs/specs/005-drive/drive.md). The account is closed either way.
+// open (liveworkspace/docs/specs/011-workbench/workbench.md "Ending access"). The account is closed either way.
+//
+// First of all, whatever of theirs runs in a space stops (teams/leaving.ts): a Google Drive sync they connected, before
+// the work it copies is taken from it (liveworkspace/docs/specs/005-drive/drive.md "When it stops").
 import { introspectCaller, type CallerConfig } from './app-caller.ts';
 import { checkDeletionCode, underCheckLimit } from './deletion-code.ts';
 import {
@@ -25,6 +27,7 @@ import { deleteProfile } from './profiles.ts';
 import { deleteSettings } from './settings.ts';
 import { deleteAccountAiKey } from './ai-keys/store.ts';
 import { leaveAllTeams } from './teams.ts';
+import { NOTHING_TO_STOP, spacesOf, type StopBefore } from './teams/leaving.ts';
 
 export const DELETE_ACCOUNT_PATH = '/delete-account';
 
@@ -38,8 +41,9 @@ export interface CloseAccountConfig {
   returnTeamsWork?: (teamIds: string[]) => void;
   // The account's workbench: its store dropped and its rooms closed (workbench/revoke.ts). Never fails the close.
   closeWorkbench?: (userId: string) => Promise<void>;
-  // The account's Google Drive mirror: disconnected by the Drive service (drive-disconnect.ts). Never fails the close.
-  disconnectDrive?: (userId: string) => void;
+  // Whatever of theirs runs in a space, stopped before anything ends (teams/leaving.ts). One that can't be confirmed
+  // stopped keeps the account open, its code unspent, to be tried again.
+  stopBefore?: StopBefore;
   // The account's subscription, and those of the teams that closed with it: cancelled by the subscription service
   // (billing-poke.ts). Never fails the close.
   endBilling?: (userId: string, closedTeams: string[]) => void;
@@ -70,10 +74,19 @@ export async function closeAccount(
   if (!(await underCheckLimit(config.checkLimiter, userId))) {
     return Response.json({ error: 'rate_limited' }, { status: 429 });
   }
-  const checked = await checkDeletionCode(db, userId, String(code ?? ''), {
-    spend: true,
+  const check = (spend: boolean) => checkDeletionCode(db, userId, String(code ?? ''), { spend });
+  const right = await check(false);
+  if (right !== 'ok') return Response.json({ error: right }, { status: 403 });
+  // The code is right, and kept until what must stop first has.
+  const stopped = await (config.stopBefore ?? NOTHING_TO_STOP)({
+    userId,
+    spaces: await spacesOf(db, userId),
+    reason: 'closed',
+    actorId: userId,
   });
-  if (checked !== 'ok') return Response.json({ error: checked }, { status: 403 });
+  if (!stopped.ok) return Response.json({ error: stopped.error }, { status: stopped.status });
+  const spent = await check(true);
+  if (spent !== 'ok') return Response.json({ error: spent }, { status: 403 });
 
   // The names the index takes off what keeps no id (a meeting's list, a mention), read while the account and its
   // profile are still here.
@@ -104,7 +117,7 @@ export async function closeAccount(
   await purgeFromIndex(db, config.index ?? {}, userId, Date.now(), names);
   if (closedTeams.length > 0) config.returnTeamsWork?.(closedTeams);
   await config.closeWorkbench?.(userId);
-  config.disconnectDrive?.(userId);
+  await stopped.value();
   config.removeExport?.(userId);
   return Response.json({ deleted: true });
 }

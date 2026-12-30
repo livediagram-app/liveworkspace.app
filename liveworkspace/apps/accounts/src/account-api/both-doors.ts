@@ -28,6 +28,7 @@ import {
   spaceLimitOf,
 } from '../teams.ts';
 import { inviteDaySpent, takeInviteEmails } from '../teams/invite-day.ts';
+import { leavingSteps, stopBeforeLeaving } from '../teams/leaving.ts';
 import { pokeBilling } from '../billing-poke.ts';
 import { apiTokenSource } from '@liveworkspace/api-schema/api-tokens';
 import { tellTokenCreated } from '../token-created.ts';
@@ -262,7 +263,14 @@ export async function teamRoutes(
           return answer(result);
         }
         if (method === 'DELETE') {
-          const result = await removeMember(db, actor, id, subId);
+          const result = await removeMember(
+            db,
+            actor,
+            id,
+            subId,
+            Date.now(),
+            stopBeforeLeaving(leavingSteps(env)),
+          );
           if (result.ok && result.value.teamDeleted) returnTeamsWork(env, [id], waitUntil);
           if (result.ok) {
             reportServerEvent(env, 'Team', 'Removed', REMOVED_TYPES[result.value.removed], home);

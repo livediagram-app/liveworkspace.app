@@ -3,6 +3,7 @@
 // they entered, merging two, and an account's admin rows when it closes. Every check is the database's word now.
 
 import { myWorkOwner } from '@liveworkspace/api-schema/my-work';
+import { NOTHING_TO_STOP, type StopBefore } from '../teams/leaving.ts';
 import { deleteOrganisationLogoStatement } from '../space-logos.ts';
 import {
   type Actor,
@@ -159,21 +160,41 @@ export async function addOrganisationAdmin(
 }
 
 /** Takes an admin's role away (anyone's, their own included), never the last admin's: the count is checked inside
- *  the delete, so two admins removing each other at once can't both pass. */
+ *  the delete, so two admins removing each other at once can't both pass. What they run in the organisation's teams they
+ *  are not in themselves stops first (teams/leaving.ts), as their place in those ends with the role. */
 export async function removeOrganisationAdmin(
   db: D1Database,
   actor: Actor,
   organisationId: string,
   userId: string,
   now = Date.now(),
+  stopBefore: StopBefore = NOTHING_TO_STOP,
 ): Promise<Done> {
   const org = await asAdmin(db, organisationId, actor);
   if (!org.ok) return org;
   const held = await db
-    .prepare('SELECT 1 AS n FROM organisation_admin WHERE organisationId = ? AND userId = ?')
+    .prepare(
+      `SELECT (SELECT COUNT(*) FROM organisation_admin c WHERE c.organisationId = ?1) AS admins
+       FROM organisation_admin WHERE organisationId = ?1 AND userId = ?2`,
+    )
     .bind(organisationId, userId)
-    .first();
+    .first<{ admins: number }>();
   if (!held) return fail(404, 'not_found');
+  if (held.admins <= 1) return fail(409, 'last_admin');
+  const { results: teams } = await db
+    .prepare(
+      `SELECT t.id FROM team t WHERE t.organisationId = ?1 AND t.deletedAt IS NULL AND NOT EXISTS
+         (SELECT 1 FROM team_member m WHERE m.teamId = t.id AND m.userId = ?2 AND m.status = 'joined')`,
+    )
+    .bind(organisationId, userId)
+    .all<{ id: string }>();
+  const stopped = await stopBefore({
+    userId,
+    spaces: teams.map((team) => team.id),
+    reason: 'left',
+    actorId: actor.id,
+  });
+  if (!stopped.ok) return stopped;
   const name = await personName(db, userId);
   const [removed] = await db.batch([
     db
@@ -198,7 +219,9 @@ export async function removeOrganisationAdmin(
       },
     ),
   ]);
-  return removed?.meta.changes ? DONE : fail(409, 'last_admin');
+  if (!removed?.meta.changes) return fail(409, 'last_admin');
+  await stopped.value();
+  return DONE;
 }
 
 async function personName(db: D1Database, userId: string): Promise<string | null> {
