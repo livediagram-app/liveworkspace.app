@@ -1,12 +1,12 @@
 // Sign-in Methods over an app's bearer (liveworkspace/docs/specs/003-accounts/accounts.md "Every account setting in
-// every app"): whether Google is connected, and connecting it from an app's Settings.
+// every app"): whether Google and GitHub are connected, and connecting either from an app's Settings.
 //
 // Connecting is Better Auth's own link-social, which needs the account's session and leaves a state cookie that must
-// be in the browser when Google comes back. Neither reaches an app's address: the app holds only its access token,
-// and its router passes no cookies on /api/workspace/account. So the bearer's call answers a hop on this Worker's own
-// address instead, carrying a short ticket for the session the access token was minted under; the hop starts
-// link-social for that session, hands the browser the state cookie alone, and sends it on to Google, which comes back
-// to Better Auth's callback here as for any link.
+// be in the browser when the provider comes back. Neither reaches an app's address: the app holds only its access
+// token, and its router passes no cookies on /api/workspace/account. So the bearer's call answers a hop on this
+// Worker's own address instead, carrying a short ticket for the session the access token was minted under; the hop
+// starts link-social for that session, hands the browser the state cookie alone, and sends it on to the provider,
+// which comes back to Better Auth's callback here as for any link.
 import { makeSignature } from 'better-auth/crypto';
 import { withWwwTwin } from '@liveworkspace/sites/www';
 import { allAppOrigins, type Auth } from './auth.ts';
@@ -14,34 +14,51 @@ import { REDIRECT_MAX_LENGTH } from './end-session.ts';
 import type { Env } from './env.ts';
 import { sameSecret } from './secrets.ts';
 
-export const LINK_GOOGLE_PATH = '/link-google';
+/** The sign-in methods a person can connect besides the emailed code, by Better Auth's provider id. */
+export const LINK_PROVIDERS = ['google', 'github'] as const;
+export type LinkProvider = (typeof LINK_PROVIDERS)[number];
+
+export const isLinkProvider = (value: unknown): value is LinkProvider =>
+  LINK_PROVIDERS.includes(value as LinkProvider);
+
+/** Each provider's hop on this Worker's address: `/api/auth/link-google`, `/api/auth/link-github`. */
+export const LINK_PATHS: Record<LinkProvider, string> = {
+  google: '/link-google',
+  github: '/link-github',
+};
 // The hop is one click away, so five minutes is generous; one lifted from a log is stale.
 export const LINK_TICKET_TTL_SECONDS = 5 * 60;
 
-type GoogleMethod = 'connected' | 'available' | 'off';
+type MethodState = 'connected' | 'available' | 'off';
 
 const NO_STORE = { 'cache-control': 'no-store' };
 const json = (body: unknown, status = 200) => Response.json(body, { status, headers: NO_STORE });
 const error = (status: number, code: string) => json({ error: code }, status);
 
-const googleOn = (env: Env) => Boolean(env.GOOGLE_CLIENT_ID && env.GOOGLE_CLIENT_SECRET);
+/** Whether this Worker has the provider's client id and secret, the button's condition too (sign-in-options.ts). */
+export function providerOn(env: Env, provider: LinkProvider): boolean {
+  return provider === 'google'
+    ? Boolean(env.GOOGLE_CLIENT_ID && env.GOOGLE_CLIENT_SECRET)
+    : Boolean(env.GITHUB_CLIENT_ID && env.GITHUB_CLIENT_SECRET);
+}
 
-async function hasGoogle(db: D1Database, userId: string): Promise<boolean> {
-  const row = await db
-    .prepare("SELECT 1 AS linked FROM account WHERE userId = ? AND providerId = 'google' LIMIT 1")
+// The providers linked to the account, from one query on `account_userId_idx`.
+async function linkedProviders(db: D1Database, userId: string): Promise<Set<string>> {
+  const { results } = await db
+    .prepare(
+      "SELECT DISTINCT providerId FROM account WHERE userId = ? AND providerId IN ('google', 'github')",
+    )
     .bind(userId)
-    .first<{ linked: number }>();
-  return Boolean(row);
+    .all<{ providerId: string }>();
+  return new Set(results.map((row) => row.providerId));
 }
 
 /** GET /api/account/sign-in-methods: one query on `account_userId_idx`. */
 export async function signInMethods(env: Env, userId: string): Promise<Response> {
-  const google: GoogleMethod = (await hasGoogle(env.AUTH_DB, userId))
-    ? 'connected'
-    : googleOn(env)
-      ? 'available'
-      : 'off';
-  return json({ google });
+  const linked = await linkedProviders(env.AUTH_DB, userId);
+  const state = (provider: LinkProvider): MethodState =>
+    linked.has(provider) ? 'connected' : providerOn(env, provider) ? 'available' : 'off';
+  return json({ google: state('google'), github: state('github') });
 }
 
 /** Where a link may come back to: an absolute http(s) address with no credentials on one of the apps' own origins in
@@ -67,6 +84,8 @@ export function linkCallback(value: unknown, env: Env): string | null {
 
 // ---------- The ticket ---------------------------------------------------------------------------------------------
 
+// The account, the session, the return address and when it lapses. The provider is in its MAC, so a ticket for one
+// provider's hop is no ticket for the other's.
 type Ticket = { u: string; s: string; c: string; e: number };
 
 const encoder = new TextEncoder();
@@ -86,12 +105,17 @@ function fromBase64url(text: string): string | null {
   }
 }
 
-// Prefixed, so the MAC can stand in for no other use of the secret.
-const macOf = (payload: string, secret: string) => makeSignature(`link-google:${payload}`, secret);
+// Prefixed, so the MAC can stand in for no other use of the secret, nor for the other provider's hop.
+const macOf = (payload: string, secret: string, provider: LinkProvider) =>
+  makeSignature(`link-${provider}:${payload}`, secret);
 
-export async function signLinkTicket(ticket: Ticket, secret: string): Promise<string> {
+export async function signLinkTicket(
+  ticket: Ticket,
+  secret: string,
+  provider: LinkProvider = 'google',
+): Promise<string> {
   const payload = base64url(JSON.stringify(ticket));
-  return `${payload}.${await macOf(payload, secret)}`;
+  return `${payload}.${await macOf(payload, secret, provider)}`;
 }
 
 /** The ticket a hop carries, or null when it is missing, forged, malformed or out of date. */
@@ -99,11 +123,13 @@ export async function readLinkTicket(
   value: string | null,
   secret: string,
   now = Date.now(),
+  provider: LinkProvider = 'google',
 ): Promise<Ticket | null> {
   const dot = value?.lastIndexOf('.') ?? -1;
   if (!value || dot <= 0) return null;
   const payload = value.slice(0, dot);
-  if (!(await sameSecret(value.slice(dot + 1), await macOf(payload, secret)))) return null;
+  if (!(await sameSecret(value.slice(dot + 1), await macOf(payload, secret, provider))))
+    return null;
   try {
     const t = JSON.parse(fromBase64url(payload) ?? '') as Partial<Ticket>;
     return typeof t.u === 'string' &&
@@ -138,17 +164,18 @@ async function liveSession(
   return expires > now ? { token: row.token } : null;
 }
 
-/** POST /api/account/sign-in-methods/google { callbackURL } → { url }, the hop that starts connecting Google. */
-export async function startGoogleLink(
+/** POST /api/account/sign-in-methods/<google|github> { callbackURL } → { url }, the hop that starts connecting it. */
+export async function startLink(
+  provider: LinkProvider,
   request: Request,
   env: Env,
   userId: string,
   sessionId: string | null,
   now = Date.now(),
 ): Promise<Response> {
-  if (!googleOn(env)) return error(409, 'google_off');
+  if (!providerOn(env, provider)) return error(409, `${provider}_off`);
   const db = env.AUTH_DB;
-  if (await hasGoogle(db, userId)) return error(409, 'already_connected');
+  if ((await linkedProviders(db, userId)).has(provider)) return error(409, 'already_connected');
   const body: unknown = await request.json().catch(() => ({}));
   const callback = linkCallback(
     body && typeof body === 'object' ? (body as { callbackURL?: unknown }).callbackURL : null,
@@ -161,8 +188,9 @@ export async function startGoogleLink(
   const ticket = await signLinkTicket(
     { u: userId, s: sessionId, c: callback, e: Math.floor(now / 1000) + LINK_TICKET_TTL_SECONDS },
     env.BETTER_AUTH_SECRET,
+    provider,
   );
-  const url = new URL(`${env.BASE_URL}/api/auth${LINK_GOOGLE_PATH}`);
+  const url = new URL(`${env.BASE_URL}/api/auth${LINK_PATHS[provider]}`);
   url.searchParams.set('ticket', ticket);
   return json({ url: url.toString() });
 }
@@ -180,15 +208,22 @@ function back(callback: string, code: string): Response {
 
 const nameOf = (setCookie: string) => setCookie.slice(0, Math.max(setCookie.indexOf('='), 0));
 
-/** GET /api/auth/link-google?ticket=: starts Better Auth's link-social for the ticket's session and goes to Google. */
-export async function linkGoogleHop(
+/** GET /api/auth/link-<provider>?ticket=: starts Better Auth's link-social for the ticket's session and goes on to the
+ *  provider. */
+export async function linkHop(
+  provider: LinkProvider,
   request: Request,
   env: Env,
   auth: Auth,
   now = Date.now(),
 ): Promise<Response> {
   const secret = env.BETTER_AUTH_SECRET;
-  const ticket = await readLinkTicket(new URL(request.url).searchParams.get('ticket'), secret, now);
+  const ticket = await readLinkTicket(
+    new URL(request.url).searchParams.get('ticket'),
+    secret,
+    now,
+    provider,
+  );
   // Checked again on the way out, in case the apps' origins changed since it was signed.
   const callback = ticket ? linkCallback(ticket.c, env) : null;
   if (!ticket || !callback) return error(400, 'invalid_ticket');
@@ -205,7 +240,7 @@ export async function linkGoogleHop(
     started = await auth.api.linkSocialAccount({
       headers: new Headers({ cookie }),
       body: {
-        provider: 'google',
+        provider,
         callbackURL: callback,
         errorCallbackURL: callback,
         disableRedirect: true,
@@ -213,13 +248,13 @@ export async function linkGoogleHop(
       returnHeaders: true,
     });
   } catch (cause) {
-    console.error('[link-google] start failed', cause);
+    console.error(`[link-${provider}] start failed`, cause);
     return back(callback, 'link_failed');
   }
-  const google = started.response.url;
-  if (!google) return back(callback, 'link_failed');
+  const to = started.response.url;
+  if (!to) return back(callback, 'link_failed');
 
-  const headers = new Headers({ location: google, ...NO_STORE, 'referrer-policy': 'no-referrer' });
+  const headers = new Headers({ location: to, ...NO_STORE, 'referrer-policy': 'no-referrer' });
   // Only the flow's state cookie goes to the browser; a session cookie Better Auth refreshed on the way never does.
   const state = new Set(
     ['state', 'oauth_state'].map((name) => context.createAuthCookie(name).name),

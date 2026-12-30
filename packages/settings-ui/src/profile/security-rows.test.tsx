@@ -14,8 +14,9 @@ function security(overrides: Partial<AccountSecurity>): AccountSecurity {
     sessions: vi.fn(async () => []),
     revokeSession: vi.fn(async () => true),
     revokeOtherSessions: vi.fn(async () => true),
-    signInMethods: vi.fn(async () => ({ google: 'available' as const })),
+    signInMethods: vi.fn(async () => ({ google: 'available' as const, github: 'off' as const })),
     connectGoogle: vi.fn(async () => true),
+    connectGitHub: vi.fn(async () => true),
     ...overrides,
   };
 }
@@ -40,12 +41,21 @@ describe('Sign-in and Security load errors', () => {
   });
 
   it('Sign-in Methods offers Try Again when the methods can’t be read', async () => {
-    const signInMethods = flaky({ google: 'available' as const });
+    const signInMethods = flaky({ google: 'available' as const, github: 'available' as const });
     render(<SignInMethodsRows security={security({ signInMethods })} />);
-    expect(await screen.findByRole('alert')).toBeTruthy();
+    // Said once, for the section, though both rows wait on it.
+    expect(await screen.findAllByRole('alert')).toHaveLength(1);
+    expect(screen.getByRole<HTMLButtonElement>('button', { name: 'Connect GitHub' }).disabled).toBe(
+      true,
+    );
     fireEvent.click(screen.getByRole('button', { name: 'Try Again' }));
     await waitFor(() => expect(screen.queryByRole('alert')).toBeNull());
-    expect(screen.getByRole<HTMLButtonElement>('button', { name: 'Connect' }).disabled).toBe(false);
+    expect(screen.getByRole<HTMLButtonElement>('button', { name: 'Connect Google' }).disabled).toBe(
+      false,
+    );
+    expect(screen.getByRole<HTMLButtonElement>('button', { name: 'Connect GitHub' }).disabled).toBe(
+      false,
+    );
     expect(signInMethods).toHaveBeenCalledTimes(2);
   });
 });
@@ -148,12 +158,104 @@ describe('Sign-in and Security over a host without every route', () => {
   it('says a general line for a refusal it has no words for, and nothing without Settings open', async () => {
     window.history.replaceState(null, '', '/?error=whatever');
     const first = render(<SignInMethodsRows security={security({})} />);
-    await screen.findByRole('button', { name: 'Connect' });
+    await screen.findByRole('button', { name: 'Connect Google' });
     expect(screen.queryByRole('alert')).toBeNull();
     first.unmount();
     window.history.replaceState(null, '', '/?settings=profile&error=whatever');
     render(<SignInMethodsRows security={security({})} />);
     expect(await screen.findByText(/Google couldn’t be connected just now/)).toBeTruthy();
+    window.history.replaceState(null, '', '/');
+  });
+});
+
+describe('GitHub in Sign-in Methods', () => {
+  const both = (
+    google: 'connected' | 'available' | 'off',
+    github: 'connected' | 'available' | 'off',
+  ) => vi.fn(async () => ({ google, github }));
+
+  it('sits beside Google, says which GitHub account signs in, and connects', async () => {
+    const host = security({ signInMethods: both('connected', 'available') });
+    render(<SignInMethodsRows security={host} email="ada@example.com" />);
+    expect(
+      await screen.findByText(
+        'Sign in with one click, using the GitHub account whose verified primary email is ada@example.com.',
+      ),
+    ).toBeTruthy();
+    expect(
+      screen.getByText('Connected. Continue with Google signs you in to this account.'),
+    ).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: 'Connect GitHub' }));
+    await waitFor(() => expect(host.connectGitHub).toHaveBeenCalledTimes(1));
+    expect(host.connectGoogle).not.toHaveBeenCalled();
+    expect(await screen.findByRole('button', { name: 'Connect GitHub' })).toHaveProperty(
+      'textContent',
+      'Connecting…',
+    );
+  });
+
+  it('shows GitHub as Connected, and GitHub alone where the deployment has no Google', async () => {
+    render(<SignInMethodsRows security={security({ signInMethods: both('off', 'connected') })} />);
+    expect(
+      await screen.findByText('Connected. Continue with GitHub signs you in to this account.'),
+    ).toBeTruthy();
+    expect(screen.queryByText('Google')).toBeNull();
+  });
+
+  it('hides the section, heading too, only when neither is offered', async () => {
+    const { container } = render(
+      <SignInMethodsRows security={security({ signInMethods: both('off', 'off') })} />,
+    );
+    await waitFor(() =>
+      expect(container.querySelector('[data-settings-hide-section]')).toBeTruthy(),
+    );
+    expect(screen.queryByText('Email Code')).toBeNull();
+  });
+
+  it('says a refusal that couldn’t reach the account under the GitHub row', async () => {
+    const connectGitHub = vi.fn(async () => false);
+    render(
+      <SignInMethodsRows
+        security={security({ signInMethods: both('available', 'available'), connectGitHub })}
+      />,
+    );
+    fireEvent.click(await screen.findByRole('button', { name: 'Connect GitHub' }));
+    expect(
+      await screen.findByText('Couldn’t reach your account just now. Try again in a moment.'),
+    ).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Connect GitHub' }).textContent).toBe('Connect');
+  });
+
+  it('says GitHub’s refusal in GitHub’s words, under its row, once, and takes the method off the address', async () => {
+    window.history.replaceState(
+      null,
+      '',
+      '/document/d1?settings=account%3Aaccount&method=github&error=email_does_not_match',
+    );
+    render(
+      <SignInMethodsRows security={security({ signInMethods: both('available', 'available') })} />,
+    );
+    const alert = await screen.findByRole('alert');
+    expect(alert.textContent).toMatch(/That GitHub account’s primary email is a different address/);
+    // Under GitHub's row, after its label, and Google's says nothing.
+    expect(screen.getAllByRole('alert')).toHaveLength(1);
+    expect(
+      screen.getByText('GitHub').compareDocumentPosition(alert) & Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy();
+    expect(window.location.search).toBe('?settings=account%3Aaccount');
+    window.history.replaceState(null, '', '/');
+  });
+
+  it('takes the method off the address when GitHub came back connected, saying nothing', async () => {
+    window.history.replaceState(null, '', '/explorer?settings=profile&method=github');
+    render(
+      <SignInMethodsRows security={security({ signInMethods: both('available', 'connected') })} />,
+    );
+    expect(
+      await screen.findByText('Connected. Continue with GitHub signs you in to this account.'),
+    ).toBeTruthy();
+    expect(screen.queryByRole('alert')).toBeNull();
+    expect(window.location.search).toBe('?settings=profile');
     window.history.replaceState(null, '', '/');
   });
 });

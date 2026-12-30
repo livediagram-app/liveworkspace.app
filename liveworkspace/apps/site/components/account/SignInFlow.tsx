@@ -6,6 +6,7 @@ import {
   CodeDigits,
   type CodeDigitsHandle,
   EMPTY_CODE,
+  GithubMarkIcon,
   usePageRestore,
 } from '@liveworkspace/ui';
 import {
@@ -38,7 +39,9 @@ import { Pitch } from './Pitch';
 import {
   type Step,
   type Names,
-  GOOGLE_MARK,
+  SOCIAL_MARK,
+  markedProvider,
+  socialNames,
   storage,
   codeDayMessage,
   field,
@@ -47,11 +50,16 @@ import { NameFields, GoogleGlyph } from './SignInFlowParts';
 import { forgetInvitedAddress, invitedAddress } from '@/lib/invited-address';
 import { onboardingDetour, WELCOME_PATH } from '@/lib/onboarding';
 import { sameOriginPath } from '@liveworkspace/auth-client/return-path';
-import { GOOGLE_SAME_EMAIL, googleRefusal } from '@liveworkspace/sites/google-refusals';
+import {
+  PROVIDER_NAMES,
+  sameEmailLine,
+  signInRefusal,
+  type SignInProvider,
+} from '@liveworkspace/sites/sign-in-refusals';
 import { cutText } from '@liveworkspace/model-core/text-cut';
 export { codeDayMessage } from './sign-in-flow-model';
 
-// Signing in and registering (liveworkspace/docs/specs/010-site/site.md "Accounts"): an email code, or Google, and
+// Signing in and registering (liveworkspace/docs/specs/010-site/site.md "Accounts"): an email code, Google or GitHub, and
 // the person's first and last name. The page is static; an app's OAuth request rides in its query,
 // signed by the accounts Worker, and goes back with each step so the sign-in finishes in the app.
 
@@ -59,6 +67,10 @@ type Flow = 'sign-in' | 'sign-up';
 
 // Where a sign-in with nowhere to go back to ends.
 const EXPLORER_HOME = '/explorer';
+
+// Continue with Google and Continue with GitHub: one outlined button each, the provider's mark and its name.
+const SOCIAL_BUTTON =
+  'relative flex min-h-11 w-full cursor-pointer items-center justify-center gap-2 rounded-lg border border-slate-200 px-4 py-2.5 text-sm font-medium text-slate-700 transition-colors hover:border-slate-500 hover:bg-slate-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-slate-500 disabled:cursor-not-allowed disabled:opacity-50 dark:border-slate-700 dark:text-slate-300 dark:hover:border-slate-400 dark:hover:bg-slate-800';
 
 export function SignInFlow({ flow }: { flow: Flow }) {
   const signingUp = flow === 'sign-up';
@@ -167,7 +179,7 @@ export function SignInFlow({ flow }: { flow: Flow }) {
     captchaSpent.current = true;
     if (result.ok) return true;
     setError(
-      codeDayMessage(result.data.code, options?.google === true) ??
+      codeDayMessage(result.data.code, options ? socialNames(options) : null) ??
         (result.status === 429
           ? 'Too many codes requested. Wait a minute and try again.'
           : 'We could not send a code. Check the address and try again.'),
@@ -317,33 +329,35 @@ export function SignInFlow({ flow }: { flow: Flow }) {
     digitBoxes.current?.focus();
   }
 
-  async function google(given: SignInOptions | null = options) {
+  // Continue with Google or GitHub: the page leaves for the provider and comes back to itself (or straight to the app).
+  async function social(provider: SignInProvider, given: SignInOptions | null = options) {
     setError('');
-    setBusy('google');
-    // Under an app's address, until Google may come back to it: the same request on liveworkspace.app's own page,
-    // which starts Google there (`#google`) and signs in there, as it always has.
-    if (onAppAddress() && given && !given.googleOnApps) {
+    setBusy(provider);
+    // Under an app's address, while the provider can't come back to it (GitHub never can: its OAuth app has one
+    // callback, on liveworkspace.app): the same request on liveworkspace.app's own page, which starts it there
+    // (`#google`, `#github`) and signs in there, as Google always has.
+    if (onAppAddress() && given && (provider === 'github' || !given.googleOnApps)) {
       // liveworkspace.app's address for this one when the options name none, so the page always leaves (a bare
       // `#google` on this page would only change the hash).
       const accounts = given.accountsUrl || workspaceOrigin();
       return window.location.assign(
-        `${accounts}${window.location.pathname}${window.location.search}#google`,
+        `${accounts}${window.location.pathname}${window.location.search}#${provider}`,
       );
     }
-    storage((s) => s.setItem(GOOGLE_MARK, '1'));
+    storage((s) => s.setItem(SOCIAL_MARK, provider));
     const here = window.location.pathname + window.location.search;
     const next = nextUrl(
       await call('/sign-in/social', {
-        provider: 'google',
+        provider,
         callbackURL: here,
         errorCallbackURL: here,
         oauth_query: signedOAuthQuery(window.location.search),
       }),
     );
     if (next) return window.location.assign(next);
-    storage((s) => s.removeItem(GOOGLE_MARK));
+    storage((s) => s.removeItem(SOCIAL_MARK));
     setBusy(null);
-    setError('We could not reach Google. Try again, or use your email.');
+    setError(`We could not reach ${PROVIDER_NAMES[provider]}. Try again, or use your email.`);
   }
 
   // Back into this page from the browser's cache: kept as it was when it left, busy. Pressable again.
@@ -352,7 +366,7 @@ export function SignInFlow({ flow }: { flow: Flow }) {
     setBusy(null);
   });
 
-  // Once, on arrival: the deployment's options, and the end of a trip to Google.
+  // Once, on arrival: the deployment's options, and the end of a trip to Google or GitHub.
   useEffect(() => {
     let cancelled = false;
     void call('/sign-in-options').then((result) => {
@@ -361,32 +375,35 @@ export function SignInFlow({ flow }: { flow: Flow }) {
       const given: SignInOptions = {
         turnstileSiteKey: typeof data.turnstileSiteKey === 'string' ? data.turnstileSiteKey : '',
         google: data.google === true,
+        github: data.github === true,
         nameMaxLength: typeof data.nameMaxLength === 'number' ? data.nameMaxLength : 80,
         accountsUrl: typeof data.accountsUrl === 'string' ? data.accountsUrl : '',
         googleOnApps: data.googleOnApps === true,
       };
       setOptions(given);
-      // Sent here from an app's address to sign in with Google (`#google`): start it at once.
-      if (given.google && !onAppAddress() && window.location.hash === '#google') {
+      // Sent here from an app's address to sign in with Google or GitHub (`#google`, `#github`): start it at once.
+      const sent = window.location.hash.slice(1);
+      if ((sent === 'google' || sent === 'github') && given[sent] && !onAppAddress()) {
         window.history.replaceState(null, '', window.location.pathname + window.location.search);
-        void google(given);
+        void social(sent, given);
       }
     });
     // Kept for the tab: the hand-off at the end needs it, whatever pages come between.
     handoffBind(window.location.search);
-    // Back from Google: signed in, or with Google's refusal in the query.
-    if (storage((st) => st.getItem(GOOGLE_MARK)) === '1') {
+    // Back from Google or GitHub: signed in, or with the provider's refusal in the query.
+    const back = markedProvider(storage((st) => st.getItem(SOCIAL_MARK)));
+    if (back) {
       void call('/get-session', undefined, timeZoneHeader()).then((session) => {
         if (cancelled) return;
         // Taken only once answered: a run cut short (React's development double run) leaves it for the next one,
         // which would otherwise say nothing (Work Tracker 1776).
-        storage((st) => st.removeItem(GOOGLE_MARK));
+        storage((st) => st.removeItem(SOCIAL_MARK));
         if (session.ok && session.data.user) void finish();
         else {
-          // Google's refusal, worded for what it is (another address, a cancel, a stale trip), never as an
-          // expired link (Work Tracker 1776).
+          // The provider's refusal, worded for what it is (another address, no verified address, a cancel, a stale
+          // trip), never as an expired link (Work Tracker 1776, 2046).
           const refused = new URLSearchParams(window.location.search).get('error');
-          if (refused !== null) setError(googleRefusal(refused, 'sign-in').body);
+          if (refused !== null) setError(signInRefusal(refused, 'sign-in', back).body);
         }
       });
     }
@@ -407,24 +424,39 @@ export function SignInFlow({ flow }: { flow: Flow }) {
         {error && <Alert tone="error">{error}</Alert>}
         {notice && <Alert tone="notice">{notice}</Alert>}
 
-        {step === 'email' && options?.google && (
+        {step === 'email' && options && (options.google || options.github) && (
           <div className="mb-4 flex flex-col gap-4">
-            <button
-              type="button"
-              onClick={() => void google()}
-              disabled={working}
-              className="relative flex min-h-11 w-full cursor-pointer items-center justify-center gap-2 rounded-lg border border-slate-200 px-4 py-2.5 text-sm font-medium text-slate-700 transition-colors hover:border-slate-500 hover:bg-slate-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-slate-500 disabled:cursor-not-allowed disabled:opacity-50 dark:border-slate-700 dark:text-slate-300 dark:hover:border-slate-400 dark:hover:bg-slate-800"
-            >
-              <GoogleGlyph />
-              <span>{busy === 'google' ? 'Redirecting…' : 'Continue with Google'}</span>
-            </button>
-            {/* Which Google account signs in (Work Tracker 1776): a new account takes Google's own address. */}
+            <div className="flex flex-col gap-3">
+              {options.google && (
+                <button
+                  type="button"
+                  onClick={() => void social('google')}
+                  disabled={working}
+                  className={SOCIAL_BUTTON}
+                >
+                  <GoogleGlyph />
+                  <span>{busy === 'google' ? 'Redirecting…' : 'Continue with Google'}</span>
+                </button>
+              )}
+              {options.github && (
+                <button
+                  type="button"
+                  onClick={() => void social('github')}
+                  disabled={working}
+                  className={SOCIAL_BUTTON}
+                >
+                  <GithubMarkIcon size={20} className="text-slate-900 dark:text-white" />
+                  <span>{busy === 'github' ? 'Redirecting…' : 'Continue with GitHub'}</span>
+                </button>
+              )}
+            </div>
+            {/* Which account signs in (Work Tracker 1776, 2046): a new account takes the provider's own address. */}
             {!signingUp && (
               <p
                 data-google-same-email=""
                 className="-mt-2 text-[13px] leading-[18px] text-slate-600 dark:text-slate-400"
               >
-                {GOOGLE_SAME_EMAIL}
+                {sameEmailLine(options)}
               </p>
             )}
             <div
@@ -552,7 +584,7 @@ export function SignInFlow({ flow }: { flow: Flow }) {
           </p>
         )}
       </AccountCard>
-      <Pitch google={options?.google ?? false} />
+      <Pitch social={options ? socialNames(options) : null} />
     </>
   );
 }

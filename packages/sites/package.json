@@ -17,7 +17,7 @@
     "./app-router-testing": "./src/app-router-testing.ts",
     "./calm-page": "./src/calm-page.ts",
     "./extension": "./src/extension.ts",
-    "./google-refusals": "./src/google-refusals.ts"
+    "./sign-in-refusals": "./src/sign-in-refusals.ts"
   },
   "scripts": {
     "lint": "oxlint",

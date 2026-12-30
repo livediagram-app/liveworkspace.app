@@ -67,8 +67,9 @@ function fakeSecurity(overrides: Partial<AccountSecurity> = {}): AccountSecurity
     ]),
     revokeSession: vi.fn(async () => true),
     revokeOtherSessions: vi.fn(async () => true),
-    signInMethods: vi.fn(async () => ({ google: 'available' as const })),
+    signInMethods: vi.fn(async () => ({ google: 'available' as const, github: 'off' as const })),
     connectGoogle: vi.fn(async () => true),
+    connectGitHub: vi.fn(async () => true),
     ...overrides,
   };
 }
@@ -298,13 +299,13 @@ describe('Sign-in Methods and Where You’re Signed In', () => {
     drawn(profileRows({ ...base, identity: ada, security }).find((r) => r.key === 'signInMethods'));
     expect(screen.getByText('Email Code')).toBeTruthy();
     expect(screen.getByText(/A one-time code sent to ada@example.com/)).toBeTruthy();
-    fireEvent.click(await screen.findByRole('button', { name: 'Connect' }));
+    fireEvent.click(await screen.findByRole('button', { name: 'Connect Google' }));
     await waitFor(() => expect(security.connectGoogle).toHaveBeenCalledTimes(1));
   });
 
   it('shows Google as Connected, and leaves it out where the deployment has no Google', async () => {
     const connected = fakeSecurity({
-      signInMethods: vi.fn(async () => ({ google: 'connected' as const })),
+      signInMethods: vi.fn(async () => ({ google: 'connected' as const, github: 'off' as const })),
     });
     const { unmount } = drawn(
       profileRows({ ...base, identity: ada, security: connected }).find(
@@ -313,7 +314,9 @@ describe('Sign-in Methods and Where You’re Signed In', () => {
     );
     expect(await screen.findByText('Connected')).toBeTruthy();
     unmount();
-    const off = fakeSecurity({ signInMethods: vi.fn(async () => ({ google: 'off' as const })) });
+    const off = fakeSecurity({
+      signInMethods: vi.fn(async () => ({ google: 'off' as const, github: 'off' as const })),
+    });
     drawn(
       profileRows({ ...base, identity: ada, security: off }).find((r) => r.key === 'signInMethods'),
     );

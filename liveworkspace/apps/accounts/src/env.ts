@@ -25,6 +25,10 @@ export interface Env {
   // Both set turns on "Continue with Google"; either missing leaves email codes only.
   GOOGLE_CLIENT_ID?: string;
   GOOGLE_CLIENT_SECRET?: string;
+  // Both set turns on "Continue with GitHub" (github-sign-in.ts): a GitHub OAuth app whose callback is
+  // <BASE_URL>/api/auth/callback/github. Either missing leaves GitHub off.
+  GITHUB_CLIENT_ID?: string;
+  GITHUB_CLIENT_SECRET?: string;
   // Signing in on each app's own address (handoff.ts): "true" sends the sign-in pages to the app's address, which
   // needs every app's router to serve them first. Anything else keeps them on this site.
   SIGN_IN_ON_APP_ORIGINS?: string;

@@ -65,7 +65,7 @@ owner, 2026-12-11).
      this step with `?error=<code>`; Drive's way back brings `?drive=cancelled` or `?drive=failed` (its failures
      return here rather than stopping on `/drive/connected`). The step reopens as it was (the step's address, and the
      10 minutes of "Saved as you go"), takes the parameter off the address, and says what happened inline under the
-     tiles, in the words every Google refusal uses (`@liveworkspace/sites/google-refusals`): another email address is
+     tiles, in the words every Google refusal uses (`@liveworkspace/sites/sign-in-refusals`): another email address is
      "That Google account uses a different email address. To sign in with Google, choose the Google account with the
      same email as your liveworkspace account. Google Drive can use any Google account."
 3. **Your AI.** Its line: "Ask, summarise and draft in every app. Use ours, bring your own key, or turn AI off."

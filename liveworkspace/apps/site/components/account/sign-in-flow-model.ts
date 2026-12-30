@@ -1,5 +1,6 @@
-// Sign-in's plain helpers (SignInFlow.tsx): the Google return-trip mark in this tab's storage, the day's-codes
-// refusal message, and a form field's trimmed value.
+// Sign-in's plain helpers (SignInFlow.tsx): the Google or GitHub return-trip mark in this tab's storage, the
+// day's-codes refusal message, and a form field's trimmed value.
+import type { SignInProvider } from '@liveworkspace/sites/sign-in-refusals';
 
 export type Step = 'email' | 'code' | 'name';
 export interface Names {
@@ -7,10 +8,29 @@ export interface Names {
   familyName: string;
 }
 
-// Google: the page leaves for Google and comes back to itself, or straight to the app when the
-// provider can finish the sign-in on the way. A mark in this tab's storage says which visit is the
-// return trip.
-export const GOOGLE_MARK = 'liveworkspace:google';
+// Google and GitHub: the page leaves for the provider and comes back to itself, or straight to the app when the
+// OAuth provider can finish the sign-in on the way. A mark in this tab's storage says which visit is the return trip,
+// and from which provider (`google`, `github`; `1`, from before GitHub, is Google). Its key is the one it always had,
+// so a trip in flight across a deploy still finishes.
+export const SOCIAL_MARK = 'liveworkspace:google';
+
+/** The provider a return-trip mark names, or null for no mark. */
+export function markedProvider(mark: string | null): SignInProvider | null {
+  if (mark === null) return null;
+  return mark === 'github' ? 'github' : 'google';
+}
+
+/** The providers the page offers, named as a line says them: "Google", "GitHub", "Google or GitHub", or null. */
+export function socialNames({
+  google,
+  github,
+}: {
+  google: boolean;
+  github: boolean;
+}): string | null {
+  if (google && github) return 'Google or GitHub';
+  return google ? 'Google' : github ? 'GitHub' : null;
+}
 
 export function storage<T>(action: (s: Storage) => T): T | null {
   try {
@@ -21,13 +41,13 @@ export function storage<T>(action: (s: Storage) => T): T | null {
 }
 
 // The accounts Worker's refusal once an address has had its day's codes (liveworkspace/docs/specs/003-accounts/sign-in.md
-// "A day's codes per address"). Google still works, and so does a code already sent.
+// "A day's codes per address"). Google and GitHub still work, and so does a code already sent.
 const TOO_MANY_CODES = 'TOO_MANY_CODES';
 
-/** What the page says for that refusal, or null for any other answer. */
-export function codeDayMessage(code: unknown, google: boolean): string | null {
+/** What the page says for that refusal, or null for any other answer. `social`: the providers offered (socialNames). */
+export function codeDayMessage(code: unknown, social: string | null): string | null {
   if (code !== TOO_MANY_CODES) return null;
-  const then = google ? 'Continue with Google, or try again tomorrow.' : 'Try again tomorrow.';
+  const then = social ? `Continue with ${social}, or try again tomorrow.` : 'Try again tomorrow.';
   return `Too many codes sent to this address today. ${then}`;
 }
 

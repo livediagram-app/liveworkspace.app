@@ -52,7 +52,8 @@ type Row = {
   icon: ReactNode;
   title: string;
   line: string;
-  withGoogle?: string;
+  // The line where the page offers Google or GitHub, named as `socialNames` says them.
+  withSocial?: (names: string) => string;
 };
 
 const ROWS: readonly Row[] = [
@@ -79,7 +80,7 @@ const ROWS: readonly Row[] = [
     icon: <MailIcon />,
     title: 'No password',
     line: 'Nothing to remember: we send a code each time you sign in.',
-    withGoogle: 'Nothing to remember: continue with Google, or we email you a code.',
+    withSocial: (names) => `Nothing to remember: continue with ${names}, or we email you a code.`,
   },
 ];
 
@@ -120,19 +121,19 @@ export function ConnectPitch() {
       eyebrow="Connect"
       heading="Your work, wherever you work."
       rows={CONNECT_ROWS}
-      google={false}
+      social={null}
     />
   );
 }
 
 // Beside the card: what a liveworkspace account adds.
-export function Pitch({ google }: { google: boolean }) {
+export function Pitch({ social }: { social: string | null }) {
   return (
     <PitchFrame
       eyebrow="Your liveworkspace account"
       heading="One account for every app."
       rows={ROWS}
-      google={google}
+      social={social}
     />
   );
 }
@@ -142,13 +143,13 @@ function PitchFrame({
   eyebrow,
   heading,
   rows,
-  google,
+  social,
 }: {
   className?: string;
   eyebrow: string;
   heading: string;
   rows: readonly Row[];
-  google: boolean;
+  social: string | null;
 }) {
   return (
     <section className={`flex flex-col gap-4 lg:col-start-1 lg:row-start-1 lg:gap-6 ${className}`}>
@@ -175,7 +176,7 @@ function PitchFrame({
                 {row.title}
               </span>
               <span className="block text-sm text-slate-600 dark:text-slate-400">
-                {(google && row.withGoogle) || row.line}
+                {(social && row.withSocial?.(social)) || row.line}
               </span>
             </span>
           </li>

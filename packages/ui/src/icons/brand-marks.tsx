@@ -1,8 +1,9 @@
 import { Glyph, type IconProps } from './Glyph';
 
 // Other companies' marks, drawn filled on their own grid: GitHub's, for the open-source repository link (livediagram's
-// footer and Explorer menu) and liveplanner's GitHub connection (liveplanner docs/specs/026-plan/automations.md
-// "The GitHub view"). Colour comes from the parent's text colour.
+// footer and Explorer menu), liveplanner's GitHub connection (liveplanner docs/specs/026-plan/automations.md
+// "The GitHub view"), and Continue with GitHub on the sign-in pages and in Settings' Sign-in Methods
+// (liveworkspace/docs/specs/003-accounts/sign-in.md). Colour comes from the parent's text colour.
 export function GithubMarkIcon({ size = 16, ...rest }: IconProps) {
   return (
     <Glyph size={size} units={16} filled {...rest}>

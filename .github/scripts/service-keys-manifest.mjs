@@ -276,6 +276,8 @@ const platform = [
   ),
   pasted('accounts', 'GOOGLE_CLIENT_ID', 'the Google OAuth client for "Continue with Google"'),
   pasted('accounts', 'GOOGLE_CLIENT_SECRET', "that Google client's secret"),
+  pasted('accounts', 'GITHUB_CLIENT_ID', 'the GitHub OAuth app for "Continue with GitHub"'),
+  pasted('accounts', 'GITHUB_CLIENT_SECRET', "that GitHub OAuth app's client secret"),
   manual(
     'accounts',
     'LEGACY_GUEST_ID_HMAC_SECRET',

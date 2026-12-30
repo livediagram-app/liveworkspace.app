@@ -32,8 +32,9 @@ const signedIn: AccountHost = {
   security: {
     sessions: async () => [],
     revokeSession: async () => true,
-    signInMethods: async () => ({ google: 'off' }),
+    signInMethods: async () => ({ google: 'off', github: 'off' }),
     connectGoogle: async () => false,
+    connectGitHub: async () => false,
   },
   renderTokens: () => null,
 };

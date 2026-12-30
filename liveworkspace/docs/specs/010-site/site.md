@@ -382,7 +382,8 @@ footer. They were built from the apps' own policies, which said the same things 
 feature only some apps have (livediagram's sticky-note reader, liveplanner's live sessions, livehuddle's calls,
 the one MCP server, which reaches every app but livehuddle) says which; Google Drive sync and Offline Mode are every app's. The
 privacy policy covers each platform feature that keeps or sends personal data: the account and its Google picture
-([accounts.md "Profile pictures"](../003-accounts/accounts.md#profile-pictures)), teams and their invitations' 28-day
+([accounts.md "Profile pictures"](../003-accounts/accounts.md#profile-pictures)), signing in with Google or GitHub (what
+each hands over: GitHub's public name, its verified primary address and its account id, never its picture), teams and their invitations' 28-day
 expiry, phone notifications ([push.md](../003-accounts/push.md)), connections
 ([webhooks.md](../004-index/webhooks.md)), Download Your Data ([data-export.md](../003-accounts/data-export.md)), the
 Community and its Forum, telemetry and Drive. It also says (Work Tracker 1399, audited against main on 2026-11-23) how
@@ -1508,7 +1509,7 @@ the browser on to the Explorer with the panel open ([Your account](#your-account
     to use the name you signed up with." under it. There is no How Others See You preview: the profile card above shows
     the name, colour and picture. The time zone row is **Time Zone**, "Emails that can wait arrive during your daytime
     hours.", and opening its list scrolls the panel so the list shows whole. Sign-in Methods is left out, heading and all,
-    while the emailed code is the only way in (Google off). **Your Account** holds **Onboarding Screen** ("Go through
+    while the emailed code is the only way in (Google and GitHub both off). **Your Account** holds **Onboarding Screen** ("Go through
     the welcome again, from your profile to your first piece of work."), **Sign Out** and **Delete Account**, each a
     whole-row press with a chevron on its right, no button; there is no Danger Zone. Your Account is one group, its
     three rows together under one heading; **Cloud Sync** (where the deployment offers Drive) comes right after it,
@@ -1546,15 +1547,18 @@ the browser on to the Explorer with the panel open ([Your account](#your-account
     zone, so Automatic follows the browser wherever Settings opens.
   - **Sign-in Methods** and **Where You’re Signed In**, two sections (`AccountHost.security`): the methods (an emailed code to
     the account's address, always; Google, **Connected** or **Connect**, when the deployment has Google, its line
-    saying it needs the Google account with the account's own address and that Google Drive can use any; a refusal
-    that comes back, another address above all, is said under it in place), and
+    saying it needs the Google account with the account's own address and that Google Drive can use any; GitHub under
+    it, its mark in the same tile, **Connected** or **Connect**, when the deployment has GitHub, its line saying it
+    needs the GitHub account whose verified primary email is the account's own address; a provider the deployment
+    doesn't offer and the account hasn't connected has no row; a refusal that comes back, another address above all,
+    is said under its own provider's row in place, and a read that failed once, under the first), and
     **Where You're Signed In** (each session's browser and system, when it was last active, **This device** for the
     current one, **Sign Out** of any other and **Sign Out Everywhere Else**), from Better Auth's own
     `/list-sessions`, `/revoke-session`, `/revoke-other-sessions`, `/list-accounts` and `/link-social` on this origin.
     Signing another device out signs its apps out too ([accounts.md](../003-accounts/accounts.md#signing-out)).
     Either section that can't be read says so with **Try again**.
-    On an app's address and in an editor, the same two sections in place, over the app's token; Google's
-    **Connect** goes to Google and comes back to the app with Settings open.
+    On an app's address and in an editor, the same two sections in place, over the app's token; Google's and GitHub's
+    **Connect** go to the provider and come back to the app with Settings open.
   - **Your Account**: **Sign Out** where the host can sign out (`AccountHost.onSignOut`), and, in an editor's All, the
     editor's Trash, Cloud Sync, Reset All Settings and Delete Account, folded in as above. Under it, a **Danger Zone** with
     **Delete Account** (Work Tracker 1758), as every app's Settings has: "Permanently deletes your liveworkspace account

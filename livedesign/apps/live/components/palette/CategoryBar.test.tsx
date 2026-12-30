@@ -2,8 +2,9 @@
 // The category bar and its flyouts (docs/specs/007-editor/toolbar-layout.md "The category bar"): hover intent, the
 // keyboard, a tile's side panel, and the guards that keep a flyout open mid-drag or mid-search.
 import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react';
-import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { EditorModeProvider } from '@/components/chrome/editor-mode/editor-mode-context';
+import { conceptPreviews } from '@/lib/editor-deferred-code';
 import { PALETTE_ADD_HANDLER_KEYS, type PaletteAddHandlers } from './palette-add-handlers';
 import { ToolbarPalette } from './ToolbarPalette';
 import { HOVER_CLOSE_MS, HOVER_OPEN_MS } from './CategoryBar';
@@ -55,6 +56,11 @@ beforeAll(() => {
     unobserve() {}
     disconnect() {}
   } as unknown as typeof ResizeObserver;
+});
+
+// Opening Concepts starts its pictures loading, which no test here waits for: let them land before jsdom goes.
+afterAll(async () => {
+  await conceptPreviews.load();
 });
 
 beforeEach(() => {

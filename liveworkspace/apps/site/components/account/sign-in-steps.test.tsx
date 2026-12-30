@@ -2,7 +2,7 @@
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { INVITED_ADDRESS_KEY } from '@/lib/invited-address';
-import { GOOGLE_MARK } from './sign-in-flow-model';
+import { SOCIAL_MARK } from './sign-in-flow-model';
 import { SignInFlow } from './SignInFlow';
 
 // The code step (Work Tracker 1001), the end of a sign-in with nowhere to go back to (Work Tracker 1063), and the
@@ -285,7 +285,7 @@ describe('signing in with Google', () => {
   it('words a refusal Google’s way back brought for what it is', async () => {
     answers['/sign-in-options'] = () => respond({ google: true });
     answers['/get-session'] = () => respond(null);
-    sessionStorage.setItem(GOOGLE_MARK, '1');
+    sessionStorage.setItem(SOCIAL_MARK, '1');
     window.history.replaceState(
       null,
       '',
@@ -303,7 +303,7 @@ describe('signing in with Google', () => {
   it('still says the refusal when the page’s first run is cut short', async () => {
     answers['/sign-in-options'] = () => respond({ google: true });
     answers['/get-session'] = () => respond(null);
-    sessionStorage.setItem(GOOGLE_MARK, '1');
+    sessionStorage.setItem(SOCIAL_MARK, '1');
     window.history.replaceState(null, '', '/sign-in?error=email_does_not_match');
     // As React's development double run does: mounted, unmounted before the session answers, mounted again.
     render(<SignInFlow flow="sign-in" />).unmount();
@@ -311,6 +311,164 @@ describe('signing in with Google', () => {
     await settle();
     await settle();
     expect(screen.getByRole('alert').textContent).toMatch(/uses a different email address/);
-    expect(sessionStorage.getItem(GOOGLE_MARK)).toBeNull();
+    expect(sessionStorage.getItem(SOCIAL_MARK)).toBeNull();
+  });
+});
+
+// Work Tracker 2046: Continue with GitHub beside Continue with Google, offered only when the Worker has a GitHub app,
+// its matching-address rule said on /sign-in, and its refusals said in GitHub's words when the browser comes back.
+describe('signing in with GitHub', () => {
+  const social = () =>
+    (vi.mocked(fetch).mock.calls as unknown as [string, RequestInit | undefined][])
+      .filter(([input]) => input.endsWith('/sign-in/social'))
+      .map(
+        ([, init]) =>
+          JSON.parse(typeof init?.body === 'string' ? init.body : '{}') as Record<string, unknown>,
+      );
+
+  it('shows Continue with GitHub only when the Worker offers it, beside Google or alone', async () => {
+    answers['/sign-in-options'] = () => respond({ google: true });
+    render(<SignInFlow flow="sign-in" />);
+    await settle();
+    expect(screen.getByRole('button', { name: 'Continue with Google' })).toBeTruthy();
+    expect(screen.queryByRole('button', { name: 'Continue with GitHub' })).toBeNull();
+    cleanup();
+    answers['/sign-in-options'] = () => respond({ google: true, github: true });
+    render(<SignInFlow flow="sign-up" />);
+    await settle();
+    const buttons = screen.getAllByRole('button', { name: /^Continue with/ });
+    expect(buttons.map((b) => b.textContent)).toEqual([
+      'Continue with Google',
+      'Continue with GitHub',
+    ]);
+    cleanup();
+    answers['/sign-in-options'] = () => respond({ github: true });
+    render(<SignInFlow flow="sign-in" />);
+    await settle();
+    expect(screen.getByRole('button', { name: 'Continue with GitHub' })).toBeTruthy();
+    expect(screen.queryByRole('button', { name: 'Continue with Google' })).toBeNull();
+    expect(
+      screen.getByText(
+        'Signing in with GitHub needs the GitHub account whose verified primary email is the same address as your liveworkspace account.',
+      ),
+    ).toBeTruthy();
+  });
+
+  it('says both rules in one line on /sign-in, and none on /sign-up', async () => {
+    answers['/sign-in-options'] = () => respond({ google: true, github: true });
+    render(<SignInFlow flow="sign-in" />);
+    await settle();
+    expect(document.querySelector('[data-google-same-email]')?.textContent).toMatch(
+      /^Signing in with Google or GitHub needs the account with the same email address as your liveworkspace account \(on GitHub, its verified primary email\)\./,
+    );
+    cleanup();
+    render(<SignInFlow flow="sign-up" />);
+    await settle();
+    expect(document.querySelector('[data-google-same-email]')).toBeNull();
+  });
+
+  it('hands the signed request to GitHub, marking the trip as GitHub’s, and leaves', async () => {
+    answers['/sign-in-options'] = () => respond({ google: true, github: true });
+    answers['/sign-in/social'] = () =>
+      respond({ url: 'https://github.com/login/oauth/authorize?s=1' });
+    window.history.replaceState(null, '', '/sign-in?client_id=livediagram');
+    render(<SignInFlow flow="sign-in" />);
+    await settle();
+    fireEvent.click(screen.getByRole('button', { name: 'Continue with GitHub' }));
+    expect(await screen.findByText('Redirecting…')).toBeTruthy();
+    await settle();
+    expect(social()).toEqual([
+      expect.objectContaining({
+        provider: 'github',
+        callbackURL: '/sign-in?client_id=livediagram',
+        errorCallbackURL: '/sign-in?client_id=livediagram',
+      }),
+    ]);
+    expect(sessionStorage.getItem(SOCIAL_MARK)).toBe('github');
+    expect(assign).toHaveBeenCalledWith('https://github.com/login/oauth/authorize?s=1');
+  });
+
+  it('says so, and lets go, when GitHub can’t be reached', async () => {
+    answers['/sign-in-options'] = () => respond({ github: true });
+    answers['/sign-in/social'] = () => respond({}, 500);
+    render(<SignInFlow flow="sign-in" />);
+    await settle();
+    fireEvent.click(screen.getByRole('button', { name: 'Continue with GitHub' }));
+    expect((await screen.findByRole('alert')).textContent).toBe(
+      'We could not reach GitHub. Try again, or use your email.',
+    );
+    expect(sessionStorage.getItem(SOCIAL_MARK)).toBeNull();
+    expect(
+      screen.getByRole<HTMLButtonElement>('button', { name: 'Continue with GitHub' }).disabled,
+    ).toBe(false);
+  });
+
+  it.each([
+    ['email_not_found', /no verified primary email/],
+    ['access_denied', /GitHub was cancelled before it finished/],
+    ['email_does_not_match', /primary email is a different address/],
+    ['state_mismatch', /took too long, or started in another tab/],
+  ])('words GitHub’s %s for what it is, in GitHub’s name', async (code, words) => {
+    answers['/sign-in-options'] = () => respond({ github: true });
+    answers['/get-session'] = () => respond(null);
+    sessionStorage.setItem(SOCIAL_MARK, 'github');
+    window.history.replaceState(null, '', `/sign-in?error=${code}`);
+    render(<SignInFlow flow="sign-in" />);
+    await settle();
+    await settle();
+    const alert = screen.getByRole('alert').textContent ?? '';
+    expect(alert).toMatch(words);
+    expect(alert).not.toMatch(/Google|expired/);
+    expect(sessionStorage.getItem(SOCIAL_MARK)).toBeNull();
+  });
+
+  it('finishes the sign-in when GitHub came back signed in, as Google does', async () => {
+    answers['/sign-in-options'] = () => respond({ github: true });
+    sessionStorage.setItem(SOCIAL_MARK, 'github');
+    render(<SignInFlow flow="sign-in" />);
+    await settle();
+    await settle();
+    expect(assign).toHaveBeenCalled();
+    expect(sessionStorage.getItem(SOCIAL_MARK)).toBeNull();
+  });
+
+  it('starts GitHub at once when sent here from an app’s address with #github', async () => {
+    answers['/sign-in-options'] = () => respond({ github: true });
+    answers['/sign-in/social'] = () => respond({ url: 'https://github.com/login/oauth/authorize' });
+    window.history.replaceState(null, '', '/sign-in?client_id=x#github');
+    render(<SignInFlow flow="sign-in" />);
+    await settle();
+    await settle();
+    expect(social()).toEqual([expect.objectContaining({ provider: 'github' })]);
+    expect(window.location.hash).toBe('');
+  });
+
+  it('on an app’s address, goes to liveworkspace.app’s own page to sign in with GitHub, even where Google may stay', async () => {
+    const real = window.location;
+    const onApp = Object.create(null) as Location;
+    for (const key of ['href', 'host', 'hostname', 'pathname', 'search', 'hash'] as const)
+      Object.defineProperty(onApp, key, { get: () => real[key] });
+    Object.defineProperty(onApp, 'origin', { get: () => 'https://livediagram.app' });
+    Object.defineProperty(onApp, 'assign', { get: () => assign });
+    vi.spyOn(window, 'location', 'get').mockReturnValue(onApp);
+    vi.stubGlobal(
+      'fetch',
+      vi.fn((input: string) =>
+        new URL(input, 'https://livediagram.app').pathname.endsWith('/sign-in-options')
+          ? respond({
+              github: true,
+              google: true,
+              googleOnApps: true,
+              accountsUrl: 'https://www.liveworkspace.app',
+            })
+          : respond({}, 404),
+      ),
+    );
+    window.history.replaceState(null, '', '/sign-in?client_id=x');
+    render(<SignInFlow flow="sign-in" />);
+    await settle();
+    fireEvent.click(screen.getByRole('button', { name: 'Continue with GitHub' }));
+    await settle();
+    expect(assign).toHaveBeenCalledWith('https://www.liveworkspace.app/sign-in?client_id=x#github');
   });
 });
