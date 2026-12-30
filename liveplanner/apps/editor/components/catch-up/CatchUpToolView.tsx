@@ -1,9 +1,9 @@
 'use client';
 
-// Catch Up inside Tools (docs/specs/026-plan/catch-up.md; blueprint catch-up.md C4): the Since picker, the summary line
-// with Mark All Seen, the optional AI summary, then the cards others changed, grouped. Everyone who can see the plan
-// uses it: it only reads, and the last visit lives on this device.
-import { useEffect, useMemo, useState } from 'react';
+// Catch Up inside Tools (docs/specs/026-plan/catch-up.md; blueprint catch-up.md C4): the Since picker and the status
+// line, then the picture of the range (its keys, chart and cards), and the bar at the foot with Summarise with AI and
+// Mark All Seen. Everyone who can see the plan uses it: it only reads, and the last visit lives on this device.
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { Button, CompactEmptyState, SegmentedToggle, lucideGlyph } from '@liveworkspace/ui';
 import { lucideCircleCheck, lucideCloudUpload } from '@liveworkspace/icons/lucide';
 import type { ToolViewContext } from '@liveworkspace/workbench/components/chrome/ChromeToolsMenu';
@@ -19,8 +19,8 @@ import type { ActivityContext } from '@/components/plan/threads/activity-words';
 import { track } from '@/lib/telemetry';
 import { markAllSeen, useLastVisit } from './catch-up-visit';
 import { catchUpLine } from './catch-up-words';
-import { CatchUpGroups } from './CatchUpGroups';
-import { CatchUpAiSummary } from './CatchUpAiSummary';
+import { CatchUpBar } from './CatchUpBar';
+import { CatchUpPicture, CatchUpSkeleton } from './CatchUpPicture';
 import { useCatchUp } from './useCatchUp';
 
 const DoneIcon = lucideGlyph(lucideCircleCheck, 18);
@@ -33,7 +33,7 @@ const SINCE_OPTIONS: { value: CatchUpSinceChoice; label: string; description: st
     description: 'Since you last closed this plan here.',
   },
   { value: 'yesterday', label: 'Yesterday', description: 'From the start of yesterday.' },
-  { value: 'week', label: 'Last 7 Days', description: 'The last seven days.' },
+  { value: 'week', label: 'Last 7 Days', description: 'Today and the six days before it.' },
 ];
 
 export function CatchUpToolView({ tools }: { tools?: ToolViewContext }) {
@@ -45,6 +45,8 @@ export function CatchUpToolView({ tools }: { tools?: ToolViewContext }) {
   const [choice, setChoice] = useState<CatchUpSinceChoice>('last-visit');
   const [now, setNow] = useState(() => Date.now());
   const [announce, setAnnounce] = useState('');
+  const root = useRef<HTMLDivElement>(null);
+  const phone = !!tools?.sheet;
 
   useEffect(() => {
     track('UI', 'Opened', 'CatchUp');
@@ -81,6 +83,7 @@ export function CatchUpToolView({ tools }: { tools?: ToolViewContext }) {
   const pick = (next: CatchUpSinceChoice) => {
     setChoice(next);
     setNow(Date.now());
+    setAnnounce('');
   };
   const seen = () => {
     if (!personId || !planId) return;
@@ -89,6 +92,8 @@ export function CatchUpToolView({ tools }: { tools?: ToolViewContext }) {
     setChoice('last-visit');
     setNow(Date.now());
     setAnnounce('All caught up');
+    // The bar goes with the changes, so the keyboard stays in the tool rather than falling to the page.
+    root.current?.focus({ preventScroll: true });
   };
   const open = (itemId: string) => {
     // On a phone the drawer covers the card's panel, so Tools closes first.
@@ -108,7 +113,8 @@ export function CatchUpToolView({ tools }: { tools?: ToolViewContext }) {
     );
 
   const ready = state.status === 'ready' ? state : null;
-  const nothing = !!ready && ready.catchUp.cards === 0 && ready.catchUp.counts.comments === 0;
+  const nothing = !!ready && ready.catchUp.cards === 0;
+  const failed = state.status === 'error';
   const line = ready
     ? catchUpLine({
         catchUp: ready.catchUp,
@@ -118,32 +124,47 @@ export function CatchUpToolView({ tools }: { tools?: ToolViewContext }) {
         first: range.first,
         clamped: range.clamped,
       })
-    : '';
+    : failed
+      ? "Couldn't load the changes."
+      : '';
 
   return (
-    <div className="flex min-h-0 flex-1 flex-col" data-catch-up-tool="">
-      <div className="flex flex-col gap-3 px-4 pt-3">
-        <SegmentedToggle label="Since" value={choice} onChange={pick} options={SINCE_OPTIONS} />
+    <div
+      ref={root}
+      tabIndex={-1}
+      className="flex min-h-0 flex-1 flex-col outline-none"
+      data-catch-up-tool=""
+    >
+      <div className="flex shrink-0 flex-col gap-2.5 px-4 pt-3">
+        <SegmentedToggle
+          label="Since"
+          value={choice}
+          onChange={pick}
+          options={SINCE_OPTIONS}
+          fill={phone}
+          className={phone ? '' : 'self-start'}
+        />
         <div
-          className="flex min-h-[2.25rem] items-center gap-2 rounded-xl bg-slate-50 px-3 py-2 dark:bg-white/[0.04]"
-          aria-busy={!ready || undefined}
+          className={`flex min-h-6 items-center gap-2 ${
+            nothing ? 'rounded-xl bg-slate-50 px-3 py-2 dark:bg-white/[0.04]' : ''
+          }`}
+          aria-busy={(!ready && !failed) || undefined}
         >
           <p
             role="status"
-            className="min-w-0 flex-1 text-[13px] font-medium leading-snug text-slate-800 dark:text-slate-100"
+            className="min-w-0 flex-1 text-[13px] font-semibold leading-snug text-slate-800 dark:text-slate-100"
           >
-            {ready ? line : state.status === 'error' ? "Couldn't load the changes." : ''}
-            {!ready && state.status !== 'error' ? (
-              <span className="block h-3.5 w-3/4 animate-pulse rounded bg-slate-200 motion-reduce:animate-none dark:bg-slate-700" />
-            ) : null}
+            {line || (
+              <span className="block h-3.5 w-3/5 animate-pulse rounded bg-slate-200 motion-reduce:animate-none dark:bg-slate-700" />
+            )}
           </p>
-          {choice === 'last-visit' && ready && !nothing && personId ? (
-            <Button variant="ghost" size="xs" onClick={seen} className="shrink-0">
-              Mark All Seen
-            </Button>
-          ) : null}
           {state.status === 'error' ? (
-            <Button variant="secondary" size="xs" onClick={state.retry} className="shrink-0">
+            <Button
+              variant="secondary"
+              size="xs"
+              onClick={state.retry}
+              className="shrink-0 pointer-coarse:min-h-11"
+            >
               Try Again
             </Button>
           ) : null}
@@ -152,31 +173,14 @@ export function CatchUpToolView({ tools }: { tools?: ToolViewContext }) {
           {announce}
         </span>
         {ready?.truncated ? (
-          <p className="text-[12px] text-slate-500 dark:text-slate-400">
+          <p className="text-[12px] text-slate-600 dark:text-slate-400">
             Showing the newest changes.
           </p>
         ) : null}
-        {ready && !nothing && plan?.itemsScope ? (
-          <CatchUpAiSummary
-            scope={plan.itemsScope}
-            catchUp={ready.catchUp}
-            signedIn={!!ctx.accountUserId}
-            key={range.since}
-          />
-        ) : null}
       </div>
-      <div className="min-h-0 flex-1 overflow-y-auto px-4 pb-4 pt-3">
-        {!ready ? (
-          state.status === 'error' ? null : (
-            <div aria-hidden className="flex flex-col gap-2">
-              {[0, 1, 2].map((i) => (
-                <div
-                  key={i}
-                  className="h-12 animate-pulse rounded-xl bg-slate-100 motion-reduce:animate-none dark:bg-white/[0.05]"
-                />
-              ))}
-            </div>
-          )
+      <div className="min-h-0 flex-1 overflow-y-auto px-4 pb-4 pt-2">
+        {failed ? null : !ready ? (
+          <CatchUpSkeleton since={range.since} now={at} />
         ) : nothing ? (
           <CompactEmptyState
             icon={<DoneIcon />}
@@ -184,16 +188,25 @@ export function CatchUpToolView({ tools }: { tools?: ToolViewContext }) {
             description="Changes others make to this plan show here."
           />
         ) : words && plan ? (
-          <CatchUpGroups
+          <CatchUpPicture
+            key={range.since}
             catchUp={ready.catchUp}
-            items={plan.items}
-            types={plan.types}
-            words={words}
-            now={at}
-            onOpen={open}
+            since={range.since}
+            phone={phone}
+            ctx={{ items: plan.items, types: plan.types, words, now: at, onOpen: open }}
           />
         ) : null}
       </div>
+      {failed || nothing ? null : (
+        <CatchUpBar
+          key={range.since}
+          scope={plan?.itemsScope}
+          catchUp={ready?.catchUp ?? null}
+          signedIn={!!ctx.accountUserId}
+          phone={phone}
+          onSeen={choice === 'last-visit' && personId ? seen : null}
+        />
+      )}
     </div>
   );
 }
