@@ -26,9 +26,14 @@ export type FakeIo = Omit<KitFakeIo, 'files'> &
 
 const parentOf = (path: string) => path.slice(0, Math.max(path.lastIndexOf('/'), 1));
 
-export function fakeIo(options: FakeIoOptions & { links?: Record<string, string> } = {}): FakeIo {
+export function fakeIo(
+  options: FakeIoOptions & {
+    links?: Record<string, string>;
+    toolBytes?: (args: readonly string[]) => { code: number; stdout: Uint8Array } | null;
+  } = {},
+): FakeIo {
   const io = kitFakeIo(PRODUCT, options);
-  const { fileMap, dirMap } = io;
+  const { fileMap, dirMap, byteMap } = io;
   const linkMap = new Map(Object.entries(options.links ?? {}));
   const watchers = new Set<{ dir: string; onChange: (path: string) => void }>();
   const alive = new Set<number>();
@@ -39,6 +44,7 @@ export function fakeIo(options: FakeIoOptions & { links?: Record<string, string>
       watchers.add(watcher);
       return () => void watchers.delete(watcher);
     },
+    runToolBytes: async (_command, args) => options.toolBytes?.(args) ?? null,
     pid: 4242,
     hostname: 'test-host',
     processAlive: (pid) => alive.has(pid),
@@ -46,7 +52,7 @@ export function fakeIo(options: FakeIoOptions & { links?: Record<string, string>
       ...io.files,
       list: async (path) => {
         const children = new Map<string, 'file' | 'dir' | 'link'>();
-        for (const p of [...fileMap.keys(), ...dirMap]) {
+        for (const p of [...fileMap.keys(), ...byteMap.keys(), ...dirMap]) {
           if (!under(path, p)) continue;
           const rest = p.slice(path === '/' ? 1 : path.length + 1);
           const name = rest.split('/')[0]!;
@@ -57,7 +63,17 @@ export function fakeIo(options: FakeIoOptions & { links?: Record<string, string>
         if (children.size === 0 && !dirMap.has(path)) return null;
         return [...children].map(([name, kind]) => ({ name, kind }));
       },
+      remove: async (path) => {
+        byteMap.delete(path);
+        await io.files.remove(path);
+      },
       move: async (from, to) => {
+        const bytes = byteMap.get(from);
+        if (bytes) {
+          byteMap.delete(from);
+          byteMap.set(to, bytes);
+          return;
+        }
         const file = fileMap.get(from);
         if (!file) throw Object.assign(new Error(`ENOENT: ${from}`), { code: 'ENOENT' });
         fileMap.delete(from);

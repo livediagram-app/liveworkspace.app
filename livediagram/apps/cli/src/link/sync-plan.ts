@@ -12,6 +12,7 @@ import { mirrorPathCandidates, mirrorPathFor } from './mirror-paths';
 import type { ScannedFile } from './mirror-scan';
 import { recordedStateOf, type RecordedDocument } from './recorded-state';
 import { remoteTabsOf, type RemoteFact } from './remote';
+import type { ImagesDone } from './sync-images';
 import { isLocallyChanged, syncStateOf, type SyncState } from './sync-state';
 
 export type RefuseReason =
@@ -38,6 +39,8 @@ export type SyncAction =
       // Relative to the mirror directory; null at `index` and `none`.
       path: string | null;
       tabs: TabMove[];
+      // What the pass did with the document's images, when it did anything.
+      images?: ImagesDone;
     })
   | (Doc & { kind: 'remove'; path: string | null; reason: 'trashed' | 'outside' })
   | (Doc & { kind: 'lower'; path: string })

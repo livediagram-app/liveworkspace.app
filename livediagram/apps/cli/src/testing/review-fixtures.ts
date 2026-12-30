@@ -3,7 +3,7 @@
 
 import type { Element, Tab } from '@livediagram/document';
 import { mirrorFileText } from '../link/mirror-file';
-import type { PullFile } from '../sync/pull-file';
+import type { PullFile, SavedImages } from '../sync/pull-file';
 
 export const box = (id: string, label: string, x: number, extra: object = {}): Element => ({
   id,
@@ -13,6 +13,17 @@ export const box = (id: string, label: string, x: number, extra: object = {}): E
   x,
   y: 0,
   width: 160,
+  height: 60,
+  ...extra,
+});
+
+export const image = (id: string, imageId: string | null, extra: object = {}): Element => ({
+  id,
+  type: 'image',
+  imageId,
+  x: 0,
+  y: 100,
+  width: 80,
   height: 60,
   ...extra,
 });
@@ -36,6 +47,7 @@ export function pullFileOf(
   name: string,
   tabs: Tab[],
   host = 'https://www.livediagram.app',
+  images?: SavedImages,
 ): PullFile {
   return {
     kind: 'livediagram.document',
@@ -45,6 +57,7 @@ export function pullFileOf(
     livediagramSync: {
       host,
       tabs: Object.fromEntries(tabs.map((t) => [t.id, { rev: 1, hash: 'h', settingsHash: 's' }])),
+      ...(images ? { images } : {}),
     },
   };
 }

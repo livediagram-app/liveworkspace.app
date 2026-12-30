@@ -6,10 +6,10 @@
 
 import { posix } from 'node:path';
 import type { CliIo } from '../io';
-import { sha256 } from '../sync/pull-file';
+import { IMAGE_FILE_NAME, sha256 } from '../sync/pull-file';
 import { gitMove } from './git';
 import type { LinkFile } from './link-file';
-import { outlinePathOf } from './mirror-paths';
+import { imagesDirOf, outlinePathOf } from './mirror-paths';
 import { CliError } from '../output/cli-error';
 import { EXIT } from '@liveworkspace/cli-kit/exit-codes';
 
@@ -25,7 +25,13 @@ export type MirrorTree = {
   writeGenerated(rel: string, text: string): Promise<boolean>;
   // `generated`: only while its first line is the generated line.
   remove(rel: string, generated: boolean): Promise<void>;
-  // A mirror file and its outline file; how they moved. Nothing moves while a file is already at the target that
+  // The names of the images saved beside a mirror file: only names a sync gives, so a person's file is never one.
+  images(mirror: string): Promise<Set<string>>;
+  readImage(mirror: string, name: string): Promise<Uint8Array | null>;
+  writeImage(mirror: string, name: string, bytes: Uint8Array): Promise<void>;
+  // Removes the images saved beside a mirror file but those in `keep`.
+  removeImages(mirror: string, keep: ReadonlySet<string>): Promise<void>;
+  // A mirror file, its outline file and its images; how they moved. Nothing moves while a file is already at the target that
   // is not this mirror's own: any mirror file, or Markdown whose first line is not the generated line (a
   // hand-written `architecture.md` a renamed document would slug onto). That file comes back as `occupied`.
   move(from: string, to: string): Promise<'git' | 'rename' | { occupied: string }>;
@@ -98,6 +104,27 @@ export function mirrorTree(io: CliIo, link: LinkFile): MirrorTree {
       touched.set(abs(rel), null);
       await prune(posix.dirname(abs(rel)));
     },
+    images: async (mirror) => {
+      const entries = (await io.files.list(abs(imagesDirOf(mirror)))) ?? [];
+      return new Set(
+        entries.flatMap((e) => (e.kind === 'file' && IMAGE_FILE_NAME.test(e.name) ? [e.name] : [])),
+      );
+    },
+    readImage: (mirror, name) => io.files.readBytes(abs(posix.join(imagesDirOf(mirror), name))),
+    writeImage: async (mirror, name, bytes) => {
+      const rel = posix.join(imagesDirOf(mirror), name);
+      await guard(rel);
+      await io.files.writeBytes(abs(rel), bytes);
+    },
+    removeImages: async (mirror, keep) => {
+      for (const name of await tree.images(mirror)) {
+        if (keep.has(name)) continue;
+        const rel = posix.join(imagesDirOf(mirror), name);
+        await guard(rel);
+        await io.files.remove(abs(rel));
+        await prune(posix.dirname(abs(rel)));
+      }
+    },
     move: async (from, to) => {
       await guard(from);
       await guard(to);
@@ -124,6 +151,19 @@ export function mirrorTree(io: CliIo, link: LinkFile): MirrorTree {
         }
         touched.set(abs(a), null);
         touched.set(abs(b), await sha256((await io.files.read(abs(b)))!));
+      }
+      for (const name of await tree.images(from)) {
+        const [a, b] = [from, to].map((path) => posix.join(imagesDirOf(path), name)) as [
+          string,
+          string,
+        ];
+        await guard(a);
+        await guard(b);
+        await io.files.mkdir(posix.dirname(abs(b)));
+        // Named by its bytes, so a file already at the target is the same image.
+        if (!(await gitMove(io, link.root, rootRel(a), rootRel(b))))
+          await io.files.move(abs(a), abs(b));
+        await prune(posix.dirname(abs(a)));
       }
       await prune(posix.dirname(abs(from)));
       return how;

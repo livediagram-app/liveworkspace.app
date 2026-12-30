@@ -250,16 +250,29 @@ function runBackground(args: readonly string[]): void {
 }
 
 // A system tool, no shell: its arguments are passed as they are, and the input travels on stdin.
-function runTool(command: string, args: readonly string[], input: string): Promise<ToolRun | null> {
+async function runTool(
+  command: string,
+  args: readonly string[],
+  input: string,
+): Promise<ToolRun | null> {
+  const run = await runToolBytes(command, args, input);
+  return run && { code: run.code, stdout: run.stdout.toString('utf8') };
+}
+
+// As `runTool`, its stdout as the bytes it wrote (a picture `git show` prints).
+export function runToolBytes(
+  command: string,
+  args: readonly string[],
+  input: string,
+): Promise<{ code: number; stdout: Buffer } | null> {
   return new Promise((resolve) => {
     // A git hook's repository variables must not steer git away from the directory it is asked about.
     const env = command === 'git' ? withoutGitRepoEnv(process.env) : process.env;
     const child = spawn(command, [...args], { stdio: ['pipe', 'pipe', 'ignore'], env });
-    let stdout = '';
-    child.stdout.setEncoding('utf8');
-    child.stdout.on('data', (chunk: string) => (stdout += chunk));
+    const chunks: Buffer[] = [];
+    child.stdout.on('data', (chunk: Buffer) => chunks.push(chunk));
     child.once('error', () => resolve(null));
-    child.once('close', (code) => resolve({ code: code ?? 1, stdout }));
+    child.once('close', (code) => resolve({ code: code ?? 1, stdout: Buffer.concat(chunks) }));
     child.stdin.on('error', () => {});
     child.stdin.end(input);
   });
