@@ -1,0 +1,6 @@
+{
+  // Apart from the Worker's own: these tests start wrangler, whose types bring node's URL over the Worker's.
+  "extends": "../tsconfig.json",
+  "include": ["**/*.ts"],
+  "exclude": []
+}

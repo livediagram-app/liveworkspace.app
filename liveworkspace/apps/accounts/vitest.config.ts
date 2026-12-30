@@ -16,6 +16,6 @@ export default defineConfig({
   test: {
     globals: false,
     environment: 'node',
-    include: ['{src,scripts}/**/*.test.ts'],
+    include: ['{src,scripts,test}/**/*.test.ts'],
   },
 });
