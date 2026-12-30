@@ -2,7 +2,7 @@
 
 // The Custom Domain section (docs/specs/040-publishing/custom-domains.md "The panel" and "States"), offered to every
 // owner, published or not: not set up on this deployment, Connect Domain disabled and said so; on Free, the Pro badge
-// and Upgrade to Pro (the account's Subscription settings); with Pro, Connect Domain opening its field in place; once
+// and Connect Domain greyed with why, "Part of Pro." and Upgrade (the account's Subscription settings); with Pro, Connect Domain opening its field in place; once
 // added, its card: a status chip (Pending, Verifying, Active, Problem), the records to add as a table with Copy on
 // each value, Copy Record and Check Again, read again every 30 seconds while the sheet is open and it is not Active.
 import { useEffect, useId, useState, type ReactNode } from 'react';
@@ -53,6 +53,7 @@ export function CustomDomainSection({
   onUpgrade: () => void;
 }) {
   const { available, included } = status.customDomains;
+  const proNote = useId();
   // An Editor who is not the owner sees a connected domain's state and nothing else.
   if (!status.domain && !status.can.manage) return null;
   const free = included === false;
@@ -77,11 +78,25 @@ export function CustomDomainSection({
           }
         />
       ) : free ? (
+        // Visible and greyed with its reason, as Built With's "Pro can hide it. Upgrade" (Thomas, 2026-12-30, 1A).
         <Offer
-          line="Use your own domain, like www.yourname.com."
+          line={OFFER}
+          noteId={proNote}
+          note={
+            <span className="flex items-center gap-1.5">
+              <span>Part of Pro.</span>
+              <button
+                type="button"
+                onClick={onUpgrade}
+                className="cursor-pointer rounded font-medium text-brand-700 underline-offset-2 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-500 dark:text-brand-300"
+              >
+                Upgrade
+              </button>
+            </span>
+          }
           action={
-            <Button size="sm" onClick={onUpgrade}>
-              Upgrade to Pro
+            <Button size="sm" variant="secondary" disabled aria-describedby={proNote}>
+              Connect Domain
             </Button>
           }
         />
@@ -93,7 +108,17 @@ export function CustomDomainSection({
 }
 
 /** The section's row before a domain is connected: a globe, what it does, and its one action. */
-function Offer({ line, note, action }: { line: string; note?: string; action: ReactNode }) {
+function Offer({
+  line,
+  note,
+  noteId,
+  action,
+}: {
+  line: string;
+  note?: ReactNode;
+  noteId?: string;
+  action: ReactNode;
+}) {
   return (
     <div className="flex items-center gap-3 rounded-xl border border-slate-200 p-3.5 dark:border-slate-700">
       <span className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-slate-100 text-slate-500 dark:bg-slate-800 dark:text-slate-400">
@@ -101,7 +126,11 @@ function Offer({ line, note, action }: { line: string; note?: string; action: Re
       </span>
       <div className="min-w-0 flex-1 leading-snug">
         <p className="text-sm text-slate-700 dark:text-slate-200">{line}</p>
-        {note ? <p className="pt-0.5 text-xs text-slate-500 dark:text-slate-400">{note}</p> : null}
+        {note ? (
+          <div id={noteId} className="pt-0.5 text-xs text-slate-500 dark:text-slate-400">
+            {note}
+          </div>
+        ) : null}
       </div>
       {action}
     </div>

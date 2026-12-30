@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 // The Publish sheet's states (docs/specs/040-publishing/blueprints/publish-panel.md "Tests"): never published, a run
 // in progress, live, failed checks, a guest, an Editor who is not the owner, and the custom domain's states.
-import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { DomainStatus, PublishStatus } from '@livesites/api-schema/publish';
 import { PublishSheet } from './PublishSheet';
@@ -294,19 +294,25 @@ describe('the Publish sheet', () => {
     expect(screen.getByRole('button', { name: 'Try Again' })).toBeTruthy();
   });
 
-  it('offers Pro for a custom domain on Free', () => {
+  it('keeps Connect Domain on Free, greyed with why: Part of Pro, and Upgrade', () => {
     show(liveStatus({ customDomains: { available: true, included: false } }));
-    expect(screen.getByRole('button', { name: 'Upgrade to Pro' })).toBeTruthy();
-    expect(screen.queryByRole('button', { name: 'Connect Domain' })).toBeNull();
+    const domain = within(screen.getByRole('region', { name: 'Custom Domain' }));
+    const connect = domain.getByRole<HTMLButtonElement>('button', { name: 'Connect Domain' });
+    expect(connect.disabled).toBe(true);
+    expect(connect.getAttribute('aria-describedby')).toBeTruthy();
+    const why = document.getElementById(connect.getAttribute('aria-describedby')!)!;
+    expect(why.textContent).toMatch(/Part of Pro\./);
+    expect(domain.getByRole('button', { name: 'Upgrade' })).toBeTruthy();
   });
 
-  it('opens Upgrade to Pro on the account’s subscription', () => {
+  it('opens Upgrade on the account’s subscription', () => {
     act(() =>
       acceptStatus('site-1', liveStatus({ customDomains: { available: true, included: false } })),
     );
     const onUpgrade = vi.fn();
     render(<PublishSheet siteName="Harbour & Hearth" onUpgrade={onUpgrade} />);
-    fireEvent.click(screen.getByRole('button', { name: 'Upgrade to Pro' }));
+    const domain = within(screen.getByRole('region', { name: 'Custom Domain' }));
+    fireEvent.click(domain.getByRole('button', { name: 'Upgrade' }));
     expect(onUpgrade).toHaveBeenCalledTimes(1);
   });
 
