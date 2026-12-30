@@ -79,7 +79,6 @@ export * from './knowledge-style-view';
 export * from './chart-ink';
 
 // Every stored field per element type (docs/specs/024-agents/blueprints/edit-operations.md).
-export * from './element-fields';
 export * from './page-looks';
 export * from './continuous-article';
 // What a save changed, merged over the stored tab by id (docs/specs/012-collaboration/collab-race-hardening.md).

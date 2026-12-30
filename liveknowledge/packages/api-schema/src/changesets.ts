@@ -5,6 +5,7 @@
 // shapes live here too and the engine re-exports them.
 
 import type { Element, ElementOp, Finish, Tab } from '@liveknowledge/document';
+import type { EditWarning, FieldChange } from '@liveworkspace/edit-operations/wire';
 import type { LintReport } from '@liveworkspace/api-schema/pages-lint';
 import { MAX_TAB_BYTES } from '@liveworkspace/api-schema/tab-size';
 import { TRASH_DAYS_MAX } from './trash';
@@ -14,7 +15,7 @@ import { TRASH_DAYS_MAX } from './trash';
 // ---------------------------------------------------------------------
 
 // A full tab rebuild of a large diagram fits; a runaway loop does not.
-export const CHANGESET_MAX_OPERATIONS = 500;
+export { CHANGESET_MAX_OPERATIONS } from '@liveworkspace/edit-operations/wire';
 // Under the room's 256 KiB frame cap with room for the op's metadata.
 export const CHANGESET_RELAY_MAX_BYTES = 192 * 1024;
 // How far back a save without `X-Changeset-Seen` (a bundle older than changesets) is merged.
@@ -105,16 +106,6 @@ export const EDIT_REJECTION_CODES = [
 ] as const;
 export type EditRejectionCode = (typeof EDIT_REJECTION_CODES)[number];
 
-const EDIT_WARNING_CODES = [
-  'no_base',
-  'shape_coerced',
-  'value_coerced',
-  'label_capped',
-  'colour_overrides_theme',
-  'arrows_freed',
-] as const;
-export type EditWarningCode = (typeof EDIT_WARNING_CODES)[number];
-
 // A named refusal. `operation` is 1-based among the operations (comments and blank lines not
 // counted); `op` the refused operation in its canonical line form; `line` / `column` for a parse
 // error. `details` and `hint` are the indented lines the formatter prints under the header.
@@ -128,14 +119,14 @@ export type EditRejection = {
   hint?: string;
 };
 
-export type EditWarning = { code: EditWarningCode; ref?: string; message: string };
-
-export type JsonValue =
-  string | number | boolean | null | JsonValue[] | { [key: string]: JsonValue };
-
-// One change on a `~` line. Positions use the key `at` with `[x, y]`, arrow ends `from` / `to`
-// with a ref or `[x, y]` for a free end, fit to label `widened` / `taller` with the sizes.
-export type FieldChange = { key: string; from?: JsonValue; to?: JsonValue };
+// The warnings and field changes are the shared engine's own; its refusals and result lines are narrowed to what this
+// product answers (no `text_only`, no `held`).
+export type {
+  EditWarning,
+  EditWarningCode,
+  FieldChange,
+  JsonValue,
+} from '@liveworkspace/edit-operations/wire';
 
 export type ResultLine =
   | {

@@ -30,6 +30,7 @@
     "@liveworkspace/model-core": "workspace:*"
   },
   "devDependencies": {
+    "@liveworkspace/edit-operations": "workspace:*",
     "@liveworkspace/oxlint-config": "workspace:*",
     "@liveworkspace/vitest-config": "workspace:*",
     "@types/node": "^26.6.11",

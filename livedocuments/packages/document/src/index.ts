@@ -56,7 +56,7 @@ export * from './chart-ink';
 export { BOLD_EM, textAdvanceEm } from '@liveworkspace/model-core/text-advance';
 
 // Every stored field per element type (docs/specs/024-agents/blueprints/edit-operations.md).
-export * from './element-fields';
+export { ELEMENT_FIELD_NAMES, isElementFieldName } from './element-fields';
 export * from '@liveworkspace/element-model/kit-theme';
 // What a save changed, merged over the stored tab by id (docs/specs/012-collaboration/collab-race-hardening.md).
 export * from './tab-save-changes';

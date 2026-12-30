@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { newArticleNote } from './article-notes';
-import { ELEMENT_FIELD_NAMES } from './element-fields';
+import { ELEMENT_FIELD_NAMES } from '@liveworkspace/document-model/element-fields';
 import {
   createArrow,
   createFreehand,

@@ -423,3 +423,4 @@ export * from '@liveworkspace/model-core/drawn-count';
 // The a / an rule for copy built around a name, shared with every package above this one.
 export { indefiniteArticle, withArticle } from '@liveworkspace/model-core/indefinite-article';
 export { linkFromText } from '@liveworkspace/element-model/link-text';
+export * from './element-fields';

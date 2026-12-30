@@ -5356,6 +5356,9 @@ importers:
       '@liveworkspace/document-views':
         specifier: workspace:*
         version: link:../../../packages/document-views
+      '@liveworkspace/edit-operations':
+        specifier: workspace:*
+        version: link:../../../packages/edit-operations
       '@liveworkspace/model-core':
         specifier: workspace:*
         version: link:../../../packages/model-core
@@ -5516,6 +5519,9 @@ importers:
       '@liveworkspace/edit-operations':
         specifier: workspace:*
         version: link:../../../packages/edit-operations
+      '@liveworkspace/element-model':
+        specifier: workspace:*
+        version: link:../../../packages/element-model
       '@liveworkspace/icons':
         specifier: workspace:*
         version: link:../../../packages/icons
@@ -10653,6 +10659,9 @@ importers:
         specifier: workspace:*
         version: link:../model-core
     devDependencies:
+      '@liveworkspace/edit-operations':
+        specifier: workspace:*
+        version: link:../edit-operations
       '@liveworkspace/oxlint-config':
         specifier: workspace:*
         version: link:../oxlint-config
@@ -10812,16 +10821,31 @@ importers:
 
   packages/edit-operations:
     dependencies:
+      '@liveworkspace/document-model':
+        specifier: workspace:*
+        version: link:../document-model
+      '@liveworkspace/element-model':
+        specifier: workspace:*
+        version: link:../element-model
+      '@liveworkspace/icons':
+        specifier: workspace:*
+        version: link:../icons
       '@liveworkspace/model-core':
         specifier: workspace:*
         version: link:../model-core
     devDependencies:
+      '@liveworkspace/document-views':
+        specifier: workspace:*
+        version: link:../document-views
       '@liveworkspace/oxlint-config':
         specifier: workspace:*
         version: link:../oxlint-config
       '@liveworkspace/vitest-config':
         specifier: workspace:*
         version: link:../vitest-config
+      '@types/node':
+        specifier: ^26.6.11
+        version: 26.6.12
       '@vitest/coverage-v8':
         specifier: ^5.1.2
         version: 5.1.2(vitest@5.1.2)

@@ -7,9 +7,9 @@ nothing in liveknowledge makes one any more:
 - no palette tile (Media), quick add, command palette or palette search entry;
 - no Tab Window menu section (Shows, Open), no **Choose a Tab**, no Open button, no element tour;
 - no agent way to add one: `RETIRED_SHAPE_KINDS` (`../packages/document-model/src/tab-window.ts`) keeps it out of the agents'
-  element format and kind list (`packages/edit-operations/src/element-format.ts`) and the MCP schema text
+  element format and kind list (`../packages/edit-operations/src/document/element-format.ts`) and the MCP schema text
   (`packages/agent-verbs/src/mcp/element-docs.ts`), and `add tab-window` is refused ("tab windows are retired",
-  `packages/edit-operations/src/operations/add-kind.ts`). The API's element schema still names the kind, since a stored one is valid;
+  `../packages/edit-operations/src/document/operations/add-kind.ts`). The API's element schema still names the kind, since a stored one is valid;
 - no help article (`pages/tab-windows` is gone), palette description or marketing feature card.
 
 ## A stored window
@@ -43,6 +43,6 @@ element kind.
 - `../packages/document-model/src/tab-window.test.ts`: the frame an export draws, with and without a tab name.
 - `apps/editor/components/canvas/RetiredTabWindowFace.test.tsx`: a stored window loads and draws as a named frame with no
   controls, and as "Tab Window" when its tab is gone.
-- `apps/editor/lib/palette-search.test.ts`, `packages/edit-operations/src/element-format.test.ts` and
-  `packages/edit-operations/src/operations/add-kind.test.ts` hold that no palette tile, search entry or agent `add` offers the kind.
+- `apps/editor/lib/palette-search.test.ts`, `../packages/edit-operations/src/document/element-format.test.ts` and
+  `../packages/edit-operations/src/document/operations/add-kind.test.ts` hold that no palette tile, search entry or agent `add` offers the kind.
 - `apps/editor/lib/element-telemetry.test.ts`: a copied stored window sends no `Element·Added`.

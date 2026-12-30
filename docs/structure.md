@@ -38,7 +38,7 @@ liveworkspace/                 git root, one pnpm workspace, one lockfile, one t
 │  ├─ document-views           the agent views of a document that read no element union (budgets, elision, fields), for livediagram and livedocuments; the views' names and JSON forms (`tab-views`); and, whole, the views of the shared document elements (`document`)
 │  ├─ drive                    the Drive mirror's contract: cadence, formats, the plan, wire shapes, backoff, and the in-memory Google (Drive v3 and OAuth) its tests and the mirror's run against (`fake-google`)
 │  ├─ e2e-kit                  the editors' Playwright measuring sticks: the contrast audit, the optical audit and its snap, the canvas probe's runner (`canvas-probe`, its gestures) and calibration, interactive reading, trace tasks and budget, and the api's answers the specs read back (`stored`)
-│  ├─ edit-operations          the edit engine's parts that read no element union: element text, equality, result lines
+│  ├─ edit-operations          the edit engine's parts that read no element union: element text, equality, result lines; its wire shapes (`wire`); and, whole, the engine over the shared document elements (`document`)
 │  ├─ element-model            the element code products share over any product's union (structural types, generic where it hands elements back): grid, guides, layer order, anchors, auto-layout, finishes, strokes, web components, element defaults, themes, tables, charts, Sankey, entity and sequence rules, wordmarks, arrows and icons in the export, comment threads, fingerprints, stored-data repairs, the white under a picture, element ops and factories, mind maps, the authoring normaliser, element refs, page locks, tab builders, the collaboration index rows, a page's ground under a chart, a tab as seen in one appearance, an image's alt text
 │  ├─ email                    the one caller of Cloudflare Email Service's `send_email` binding, for accounts and every app
 │  ├─ model-core               what every product's model shares and needs nothing of its element union (the Reaction Pad's five bursts and a tab's Details stats among it); each re-exports it
@@ -410,9 +410,16 @@ Each step is its own PR, and both products build and pass their tests after ever
      (liveplanner keeps its own printer: it quotes only labels and its footer has no lint). Each module is
      a subpath, so a product's file became `export * from '@liveworkspace/edit-operations/x'` (or a binding)
      and no caller changed; the shared package is at full coverage. About 600 lines fewer in each product.
-   - Still in each product's `edit-operations`: everything on its element union and `EditState`
+   - `edit-operations`, the document engine: livedocuments and liveknowledge share it whole, as
+     `@liveworkspace/edit-operations/document`. Each binds its rules once in its `engine.ts` (`createEditOperations`):
+     its stored fields, validators and templates, where a text may widen, and the name its hints and revert command
+     say. What only livedocuments does is a rule liveknowledge leaves out: an `rm` of a container takes what it holds,
+     a text's Backdrop, and the refusal of an element on a flashcard. The refusals and result lines are
+     `@liveworkspace/edit-operations/wire`, which liveknowledge's api-schema narrows. Still in each of the two: the
+     page changes and article writes (`pages/`), on their page models.
+   - Still in each other product's `edit-operations`: everything on its element union and `EditState`
      (`state`, `selectors`, `placement`, `fields`, `colours`, `labels`, `locks`, `ids`, every operation,
-     `finalise`, `replace`, `results`, `apply`), which reads the same in livediagram, livedocuments and
+     `finalise`, `replace`, `results`, `apply`), which reads the same in livediagram and
      livedesign but moves only once the union is shared; and what is its own vocabulary or refusals
      (`vocabulary`, `types`, `parse-line`, `parse-json`, `rejections`, `format-operation`), its `pages` slice
      and liveplanner's Plan bodies. No stored document or wire shape changed.

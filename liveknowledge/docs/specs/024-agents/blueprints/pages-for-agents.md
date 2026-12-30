@@ -329,26 +329,26 @@ pageNumbers? }`, behaviour `destructive`, output as `change_pages` plus `article
 
 ## Testing
 
-| Spec rule                                       | Test                                                                                    |
-| ----------------------------------------------- | --------------------------------------------------------------------------------------- |
-| Request read strictly, each refusal by name     | `packages/edit-operations/src/pages/parse.test.ts`                                      |
-| Which tab, switch, locked tab                   | `packages/edit-operations/src/pages/page-changes.test.ts` "which tab"                   |
-| Naming a page (id, place, name, order)          | `page-changes.test.ts` "naming a page", `summary.test.ts`                               |
-| Each change and each refusal, the fresh tab     | `page-changes.test.ts`                                                                  |
-| Pure edits match the editor                     | `packages/document/src/pages-edits.test.ts`, the editor's own page-edit tests           |
-| One kind a tab (`kind_not_offered`)             | `pages-edits.test.ts`, `page-changes.test.ts`, `article-write.test.ts` "one kind a tab" |
-| Article resolution, new, append, style, limits  | `packages/edit-operations/src/pages/article-write.test.ts`                              |
-| Front matter, zones, page breaks, escapes, trip | `../packages/article/src/article-markdown-io.test.ts`                                   |
-| Grow for an absent writer                       | `packages/document/src/article-pages.test.ts`, `room-op-apply.test.ts` (the agent mark) |
-| Route gate, write, changeset, relay, refusals   | `apps/api/src/routes/tab-pages-route.test.ts`                                           |
-| Held paragraphs: which writes meet which holds  | `apps/api/src/changesets/held-paragraphs.test.ts`                                       |
-| Held paragraphs: refused whole, token only      | `apps/api/src/routes/tab-pages-route.test.ts` "held paragraphs"                         |
-| `article set --wait-held`                       | `packages/agent-verbs/src/verbs/pages.test.ts` "wait-held"                              |
-| The `pages` view and header                     | `packages/document-views/src/pages.test.ts`, `render-view.test.ts`                      |
-| Tools, parity, output schema                    | `apps/mcp/src/pages-tools.test.ts`, `verb-parity.test.ts`, `output-schema.test.ts`      |
-| Which tab (verbs), CLI verbs                    | `packages/agent-verbs/src/verbs/pages.test.ts`                                          |
-| Icon ids                                        | `packages/edit-operations/src/fields.test.ts`, `../packages/icons/src/search.test.ts`   |
-| Performance                                     | `page-changes.test.ts` "worst case", `article-markdown-io.test.ts` "worst case"         |
+| Spec rule                                       | Test                                                                                              |
+| ----------------------------------------------- | ------------------------------------------------------------------------------------------------- |
+| Request read strictly, each refusal by name     | `packages/edit-operations/src/pages/parse.test.ts`                                                |
+| Which tab, switch, locked tab                   | `packages/edit-operations/src/pages/page-changes.test.ts` "which tab"                             |
+| Naming a page (id, place, name, order)          | `page-changes.test.ts` "naming a page", `summary.test.ts`                                         |
+| Each change and each refusal, the fresh tab     | `page-changes.test.ts`                                                                            |
+| Pure edits match the editor                     | `packages/document/src/pages-edits.test.ts`, the editor's own page-edit tests                     |
+| One kind a tab (`kind_not_offered`)             | `pages-edits.test.ts`, `page-changes.test.ts`, `article-write.test.ts` "one kind a tab"           |
+| Article resolution, new, append, style, limits  | `packages/edit-operations/src/pages/article-write.test.ts`                                        |
+| Front matter, zones, page breaks, escapes, trip | `../packages/article/src/article-markdown-io.test.ts`                                             |
+| Grow for an absent writer                       | `packages/document/src/article-pages.test.ts`, `room-op-apply.test.ts` (the agent mark)           |
+| Route gate, write, changeset, relay, refusals   | `apps/api/src/routes/tab-pages-route.test.ts`                                                     |
+| Held paragraphs: which writes meet which holds  | `apps/api/src/changesets/held-paragraphs.test.ts`                                                 |
+| Held paragraphs: refused whole, token only      | `apps/api/src/routes/tab-pages-route.test.ts` "held paragraphs"                                   |
+| `article set --wait-held`                       | `packages/agent-verbs/src/verbs/pages.test.ts` "wait-held"                                        |
+| The `pages` view and header                     | `packages/document-views/src/pages.test.ts`, `render-view.test.ts`                                |
+| Tools, parity, output schema                    | `apps/mcp/src/pages-tools.test.ts`, `verb-parity.test.ts`, `output-schema.test.ts`                |
+| Which tab (verbs), CLI verbs                    | `packages/agent-verbs/src/verbs/pages.test.ts`                                                    |
+| Icon ids                                        | `../packages/edit-operations/src/document/fields.test.ts`, `../packages/icons/src/search.test.ts` |
+| Performance                                     | `page-changes.test.ts` "worst case", `article-markdown-io.test.ts` "worst case"                   |
 
 Not unit tested: the route's stale retry and `tab_busy` (they follow the changeset submit's own, tested there).
 
