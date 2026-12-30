@@ -9,12 +9,7 @@ import { checkMotionBudget, formatViolations } from '@liveworkspace/style-guards
 // editor's one copy (@liveworkspace/workbench/styles), named in that package's style-guards.test.ts. The Automations pictures' motion (a content
 // illustration, motion.md "Where durations live") is the platform's now: @liveworkspace/automations-ui's
 // automation-scenes.css, outside this root.
-const CANVAS_STYLESHEETS = [
-  'app/canvas-motion.css',
-  'app/collab-cards.css',
-  // A form cover's animated backgrounds (docs/specs/030-forms/forms.md "The form card, top to bottom").
-  'app/motion-page.css',
-];
+const CANVAS_STYLESHEETS = ['app/canvas-motion.css', 'app/collab-cards.css'];
 
 describe('editor motion budget', () => {
   it('keeps every chrome duration within the budget', () => {

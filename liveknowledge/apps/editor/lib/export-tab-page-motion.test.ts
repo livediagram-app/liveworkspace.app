@@ -8,7 +8,7 @@ import { layOutPages, type Tab } from '@liveknowledge/document';
 // painting itself is page-motion-canvas's; here it is stood in for.
 
 const FRAME = 'data:image/jpeg;base64,AAAA';
-vi.mock('./page-motion-canvas', () => ({
+vi.mock('@liveworkspace/workbench/lib/page-motion-canvas', () => ({
   paintMotionFrame: vi.fn(),
   motionFrameHref: vi.fn(() => FRAME),
 }));
@@ -18,7 +18,8 @@ vi.mock('@liveworkspace/vector-export/pdf', () => ({
   svgPagesToPdf: vi.fn(async () => new Blob(['%PDF'], { type: 'application/pdf' })),
 }));
 const { svgPagesToPdf } = await import('@liveworkspace/vector-export/pdf');
-const { paintMotionFrame, motionFrameHref } = await import('./page-motion-canvas');
+const { paintMotionFrame, motionFrameHref } =
+  await import('@liveworkspace/workbench/lib/page-motion-canvas');
 const { renderTabToCanvas, renderTabToSvg } = await import('./export-tab');
 const { exportPagesAsPdf } = await import('./export-tab-pdf');
 

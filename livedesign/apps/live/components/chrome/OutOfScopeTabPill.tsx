@@ -1,6 +1,6 @@
 import { TabPresenceStack } from '@/components/chrome/TabPresenceStack';
 import { TAB_DASHED_CLASS } from '@liveworkspace/workbench/components/chrome/tab-shape';
-import { TabNotSharedIcon } from '@/components/chrome/tab-bar-icons';
+import { TabNotSharedIcon } from '@liveworkspace/workbench/components/chrome/tab-bar-icons';
 import type { Participant } from '@/lib/identity';
 import { HoverCard } from '@livedesign/ui';
 import type { AccessLevel } from '@livedesign/api-schema';

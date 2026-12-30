@@ -45,7 +45,7 @@ import {
   TABLE_CELL_EDITOR_SELECTOR,
 } from '@/lib/clipboard-payload';
 import { offShutLayers } from '@liveworkspace/document-editor/lib/shut-layers';
-import { pasteTranslation } from '@/lib/paste-placement';
+import { pasteTranslation } from '@liveworkspace/workbench/lib/paste-placement';
 import { addImageFileForDocument } from '@/lib/upload-image';
 import { track } from '@/lib/telemetry';
 import { trackDuplicated } from '@/lib/element-telemetry';

@@ -5,4 +5,4 @@ Deleted on 2026-12-06 (Work Tracker 1596) with the rest of the fork's unreachabl
 knowledgebase page has no Selection mode, no zoom and no slides ([The page surface](../030-knowledgebase/page-surface.md)),
 so nothing could reach it.
 
-What went with it: `lib/laser-config.ts`, `hooks/canvas/useLaserConfig.ts`, `LaserPanel.tsx`, `LaserColourRow.tsx`, the laser trail rows (`lib/presence-rows.ts`, `usePresenceRows.ts`) and `useEditorBroadcast`'s `broadcastLaser`.
+What went with it: `../packages/workbench/src/lib/laser-config.ts`, `hooks/canvas/useLaserConfig.ts`, `LaserPanel.tsx`, `LaserColourRow.tsx`, the laser trail rows (`lib/presence-rows.ts`, `usePresenceRows.ts`) and `useEditorBroadcast`'s `broadcastLaser`.

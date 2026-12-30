@@ -43,7 +43,7 @@ import { liveFiltersRedrawOnRepaint } from '@liveworkspace/workbench/lib/live-fi
 import { ProgressView } from '@/components/canvas/ProgressView';
 import { RatingView } from '@/components/canvas/RatingView';
 import { PieChartView } from '@/components/canvas/PieChartView';
-import { CodeBlockView } from '@/components/canvas/CodeBlockView';
+import { CodeBlockView } from '@liveworkspace/workbench/components/canvas/CodeBlockView';
 import { LegendView } from '@liveworkspace/workbench/components/canvas/LegendView';
 import { ChecklistView } from '@liveworkspace/workbench/components/canvas/ChecklistView';
 import { BarChartView } from '@/components/canvas/BarChartView';
@@ -57,7 +57,7 @@ import { useElementFinish } from '@liveworkspace/workbench/components/canvas/Can
 
 // A Sankey (docs/specs/009-elements/sankey.md) loads only when one is drawn: most boards have none.
 const SankeyView = dynamic(
-  () => import('@/components/canvas/SankeyView').then((m) => m.SankeyView),
+  () => import('@liveworkspace/workbench/components/canvas/SankeyView').then((m) => m.SankeyView),
   { ssr: false },
 );
 

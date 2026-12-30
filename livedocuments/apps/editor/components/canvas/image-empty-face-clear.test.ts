@@ -7,7 +7,7 @@ import {
   type Element,
 } from '@livedocuments/document';
 import { buildPageLayout, SLIDE_LAYOUTS } from '@livedocuments/templates';
-import { imageEmptyFaceSize } from './image-placeholder-look';
+import { imageEmptyFaceSize } from '@liveworkspace/workbench/components/canvas/image-placeholder-look';
 
 // docs/specs/009-elements/images.md "Placeholder rendering" (Work Tracker 1732): a freshly placed layout's empty
 // frames show their face (No image yet and its Select Image button) where it can be seen and pressed. Whatever a

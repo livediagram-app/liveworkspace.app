@@ -46,7 +46,7 @@ import {
   type PageEditsModel,
 } from '@liveworkspace/workbench/hooks/editor/page-edits';
 import { sameFill, withBackgroundPatch } from '@/lib/page-paint';
-import { pageInkMemory, rememberPageInk } from '@/lib/page-ink-memory';
+import { pageInkMemory, rememberPageInk } from '@liveworkspace/workbench/lib/page-ink-memory';
 import { debugLog } from '@liveworkspace/workbench/lib/debug-log';
 import {
   clearLocalPreview,

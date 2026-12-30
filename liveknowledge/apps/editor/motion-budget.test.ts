@@ -10,8 +10,6 @@ import { checkMotionBudget, formatViolations } from '@liveworkspace/style-guards
 const CANVAS_STYLESHEETS = [
   'app/canvas-motion.css',
   'app/collab-cards.css',
-  // A slide's animated backgrounds (docs/specs/007-editor/pages-mode.md "Animated backgrounds").
-  'app/motion-page.css',
   // Edit, Save and Cancel's ripple round the document area: page motion, run once.
   'app/mode-ripple.css',
 ];

@@ -170,7 +170,7 @@ does (no zones, no page breaks are new to it); adding or splitting a card is a p
   anyway). An unmounted card has no `ArticleEditorHandle`: `pageWriting` (exports) and `pageWritingBars` (slide
   thumbnails, Contents, the Map) fall back to `estimateArticle`'s ops for its page (`estimatedPageOps`,
   `lib/article/article-estimate-cache.ts`, cached per writing object and flow), the bars drawn one per estimated line;
-  in the browser the estimate takes a measure (`canvasTextMeasure`, `lib/article/canvas-text-measure.ts`: an
+  in the browser the estimate takes a measure (`canvasTextMeasure`, `../packages/document-editor/src/lib/article/canvas-text-measure.ts`: an
   `OffscreenCanvas` (else a page canvas) 2D context's `measureText` in the block's CSS font, widths kept per font and
   text up to `MEASURE_CACHE_MAX` (20,000), the store and the cache key's `measureGeneration` moved on at each
   `document.fonts` `loadingdone`), and `estimateArticle`'s paragraphs, lists, headings and code wrap by

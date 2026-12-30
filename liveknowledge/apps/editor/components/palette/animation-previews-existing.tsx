@@ -23,7 +23,7 @@ import { IconGlyph } from '@liveworkspace/workbench/components/primitives/icon-g
 import { ProgressView } from '@/components/canvas/ProgressView';
 import { RatingView } from '@liveworkspace/document-editor/components/canvas/RatingView';
 import { PieChartView } from '@/components/canvas/PieChartView';
-import { SankeyView } from '@/components/canvas/SankeyView';
+import { SankeyView } from '@liveworkspace/workbench/components/canvas/SankeyView';
 import { BRAND_RAMP } from '@liveknowledge/ui';
 
 // The tiles' own art wears the app's brand (brand-500), as the palette around them does.

@@ -25,7 +25,7 @@ import {
 import { TableCellView, type TableCellCtx } from '@/components/canvas/TableCellView';
 import { TableCellMenu } from '@/components/canvas/TableCellMenu';
 import { useTableStructure } from '@liveworkspace/document-editor/components/canvas/useTableStructure';
-import { useTableEditing } from '@liveworkspace/document-editor/components/canvas/useTableEditing';
+import { useTableEditing } from '@liveworkspace/workbench/components/canvas/useTableEditing';
 import { useTableCellInput } from '@/components/canvas/useTableCellInput';
 import { useTableAxisResize } from '@liveworkspace/workbench/components/canvas/useTableAxisResize';
 import { useTableAnimation } from '@/components/canvas/useTableAnimation';

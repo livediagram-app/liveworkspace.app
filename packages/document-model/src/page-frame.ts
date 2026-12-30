@@ -4,16 +4,11 @@
 // the page, cut off at its edges by the frame itself; and every element without colours of its own is inked for the
 // page. The background is one SVG fragment, so the editor's SVG export, its PNG / PDF rasteriser and an agent's
 // preview (apps/mcp) paint the same. Pure.
+import { pageGradientLine } from '@liveworkspace/page-background/gradient-line';
 import type { CanvasSurface } from './colors';
 import type { Element } from './index';
 import { endpointPosition } from '@liveworkspace/element-model/geometry';
-import {
-  pageIsDark,
-  pageSurface,
-  type PageBackground,
-  type PageFill,
-  type PageRect,
-} from './page-fill';
+import { pageIsDark, pageSurface, type PageBackground, type PageRect } from './page-fill';
 import {
   pageImageBlurSigma,
   pageImageOverlayColor,
@@ -91,19 +86,6 @@ export type PageExportFrame = {
   // ends, against the tab's elements.
   reaches: (el: Element, elements: readonly Element[]) => boolean;
 };
-
-// A CSS linear-gradient's line (docs: CSS Images 3) as SVG user-space end points: through the
-// box's centre at the angle (0deg runs bottom to top, 90deg left to right), as long as the box's
-// projection onto it.
-export function pageGradientLine(fill: Extract<PageFill, { kind: 'gradient' }>, r: PageRect) {
-  const a = (fill.angle * Math.PI) / 180;
-  const dx = Math.sin(a);
-  const dy = -Math.cos(a);
-  const half = (Math.abs(r.width * dx) + Math.abs(r.height * dy)) / 2;
-  const cx = r.x + r.width / 2;
-  const cy = r.y + r.height / 2;
-  return { x1: cx - dx * half, y1: cy - dy * half, x2: cx + dx * half, y2: cy + dy * half };
-}
 
 function patternTile(pattern: string, ink: string): string {
   const p = PAGE_PATTERN_PITCH;
@@ -207,3 +189,5 @@ export function pageExportFrame(
     },
   };
 }
+
+export { pageGradientLine } from '@liveworkspace/page-background/gradient-line';

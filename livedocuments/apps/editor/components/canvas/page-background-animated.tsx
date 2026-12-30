@@ -16,17 +16,17 @@ import { PagedCarousel } from '@liveworkspace/workbench/components/primitives/Pa
 import { RANGE_SLIDER } from '@liveworkspace/workbench/components/primitives/surface-classes';
 import { CheckIcon } from '@livedocuments/ui';
 import { fillCss, type ThemeBackgroundPreset } from '@/lib/page-paint';
+import { PAGE_MOTION_CATALOGUE } from '@liveworkspace/workbench/lib/page-motion';
 import {
   colouringOf,
   motionColouring,
   motionFill,
-  PAGE_MOTION_CATALOGUE,
   PAGE_MOTION_COLOURINGS,
   type PageMotionColouringId,
-} from '@/lib/page-motion';
+} from '@livedocuments/document';
 import { track } from '@/lib/telemetry';
 import { CustomGradientEditor, RAINBOW } from './page-background-custom';
-import { PageMotionLayer } from './PageMotionLayer';
+import { PageMotionLayer } from '@liveworkspace/workbench/components/canvas/PageMotionLayer';
 import {
   FRAME as DESIGN_FRAME,
   SELECTED as DESIGN_SELECTED,

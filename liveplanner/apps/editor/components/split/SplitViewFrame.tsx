@@ -13,7 +13,7 @@ import { tabHasDrawing } from '@liveplanner/project';
 import { useEditorContext } from '@/app/project/[id]/EditorContext';
 import { useSelectTab } from '@/app/project/[id]/useSelectTab';
 import { useIsMobileViewport } from '@liveworkspace/workbench/hooks/ui/useIsMobileViewport';
-import { useSplitView } from '@/hooks/ui/useSplitView';
+import { useSplitView } from '@liveworkspace/workbench/hooks/ui/useSplitView';
 import { isCanvasCovered } from '@/hooks/plan/plan-cover-store';
 import { handoffAnchor } from '@liveworkspace/workbench/lib/split-view';
 import { useBodyEndAnchor } from '@liveworkspace/workbench/hooks/ui/useBodyEndAnchor';
@@ -89,7 +89,7 @@ export function SplitViewFrame({
     tabs,
     activeId,
     selectTab,
-    projectId,
+    documentId: projectId,
     hydrated,
     loadedTabIds,
     loadTabs: loadAllTabs,

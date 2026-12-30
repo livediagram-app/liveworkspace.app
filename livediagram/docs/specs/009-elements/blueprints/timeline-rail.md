@@ -25,7 +25,7 @@ Scope, by file:
 | `../packages/workbench/src/components/canvas/ConceptTimelineBody.tsx` | The canvas face: spine, arrowhead, a `ConceptRowLayer` per milestone                     |
 | `apps/editor/components/canvas/element-variant.ts`                    | Borderless wrapper via `SELF_PAINTING_SHAPES`                                            |
 | `apps/editor/components/canvas/QuickConnectPluses.tsx`                | The ring's Add Milestone                                                                 |
-| `apps/editor/components/palette/ConceptMenuSection.tsx`               | The menu section's title, "Timeline"                                                     |
+| `../packages/workbench/src/components/palette/ConceptMenuSection.tsx` | The menu section's title, "Timeline"                                                     |
 | `apps/editor/components/palette/tile-defs/concept-tiles.tsx`          | Tile `tools:timeline`, section `concepts`                                                |
 | `apps/editor/lib/palette-tile-keywords.ts`                            | Search words for the tile                                                                |
 | `apps/editor/lib/element-tours.ts`                                    | `elementTourKindOf`: `'timeline'`                                                        |

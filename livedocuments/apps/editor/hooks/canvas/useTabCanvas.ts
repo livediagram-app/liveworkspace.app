@@ -28,7 +28,7 @@ import {
   newPageBackgroundOf,
   type Page,
 } from '@livedocuments/document';
-import { pageInkMemory, rememberPageInk } from '@/lib/page-ink-memory';
+import { pageInkMemory, rememberPageInk } from '@liveworkspace/workbench/lib/page-ink-memory';
 import { everyPageMessage } from '@liveworkspace/page-background/new-page-background-label';
 import { track, titleCaseType } from '@/lib/telemetry';
 import {

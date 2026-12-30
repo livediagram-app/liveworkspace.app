@@ -329,16 +329,16 @@ As livediagram's, with `badges` `Sign In`, `Sync Document`, and the gate's `item
 
 ### Tests
 
-| File                                                         | Holds                                                                |
-| ------------------------------------------------------------ | -------------------------------------------------------------------- |
-| `packages/document/src/automations/templates.test.ts`        | the eleven; each reads once picked; exactly its picks left           |
-| `components/automations/document-automations-lazy.test.ts`   | the editor's first load reaches the door and `…/item/plumbing` alone |
-| `components/automations/document-item.test.tsx`              | the view, its people, its identity through an edit                   |
-| `components/automations/document-plumbing.test.ts`           | every event's call; the routes' address                              |
-| `components/automations/document-automations-roles.test.tsx` | the row by share role, each gate's dialog, the scope's identity      |
-| `components/automations/document-scenes.test.tsx`            | each own kind's picture; the kit builds; the describe examples       |
-| `components/automations/version-panels.test.tsx`             | both panels: their fields, what they save, loading, empty, gone      |
-| `lib/telemetry-coverage.test.ts`                             | the new pairs in the manifest                                        |
+| File                                                                            | Holds                                                                |
+| ------------------------------------------------------------------------------- | -------------------------------------------------------------------- |
+| `packages/document/src/automations/templates.test.ts`                           | the eleven; each reads once picked; exactly its picks left           |
+| `components/automations/document-automations-lazy.test.ts`                      | the editor's first load reaches the door and `…/item/plumbing` alone |
+| `../packages/document-editor/src/components/automations/document-item.test.tsx` | the view, its people, its identity through an edit                   |
+| `components/automations/document-plumbing.test.ts`                              | every event's call; the routes' address                              |
+| `components/automations/document-automations-roles.test.tsx`                    | the row by share role, each gate's dialog, the scope's identity      |
+| `components/automations/document-scenes.test.tsx`                               | each own kind's picture; the kit builds; the describe examples       |
+| `components/automations/version-panels.test.tsx`                                | both panels: their fields, what they save, loading, empty, gone      |
+| `lib/telemetry-coverage.test.ts`                                                | the new pairs in the manifest                                        |
 
 ## Agents
 

@@ -20,7 +20,7 @@ import {
   type Tab,
   type TextSize,
 } from '@livedesign/design';
-import { pageInkMemory, rememberPageInk } from '@/lib/page-ink-memory';
+import { pageInkMemory, rememberPageInk } from '@liveworkspace/workbench/lib/page-ink-memory';
 import { everyPageMessage } from '@liveworkspace/page-background/new-page-background-label';
 import {
   themeApplyOptionsOf,

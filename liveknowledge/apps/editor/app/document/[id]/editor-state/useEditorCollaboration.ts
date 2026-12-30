@@ -5,7 +5,7 @@ import { isPeerDragging } from '@/hooks/collab/peer-drag-previews';
 import { useCallback, useEffect, useMemo, useRef } from 'react';
 import { useCommentMentions } from '@/hooks/collab/useCommentMentions';
 import { useEditorMode } from '@liveworkspace/document-editor/hooks/editor/useEditorMode';
-import { useAddCustomColour } from '@liveworkspace/document-editor/hooks/editor/useAddCustomColour';
+import { useAddCustomColour } from '@liveworkspace/workbench/hooks/editor/useAddCustomColour';
 import { useLivePosterWrite } from '@liveworkspace/workbench/components/live-embed/useLivePosterWrite';
 import { useTagColourSetter } from '@liveworkspace/document-editor/hooks/editor/useTagColourSetter';
 import { useReleaseSelectionLock } from '@liveworkspace/document-editor/hooks/collab/useReleaseSelectionLock';

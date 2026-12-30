@@ -101,7 +101,7 @@ multiSelectedIds.size === 0`. Element views compare the three booleans.
     multi-selected arrow keeps its halo, canvas-performance.md "Grips go on the one selection"); each slot is memoised as the view it wraps
     (plain `memo`, `arrowViewPropsEqual`), so a layer render costs what it did;
   - `showHandles` / `showAnchors` come from `elementGrips(element, single, ctx)` in
-    `lib/canvas-selection.ts`, which `deriveCanvasSelection` also uses, so the rule lives once;
+    `../packages/document-editor/src/lib/canvas-selection.ts`, which `deriveCanvasSelection` also uses, so the rule lives once;
   - `FreeArrowFrame` reads `single` for its arrow and takes no zoom; only the framed arrow's
     `FramedArrow` reads `useCanvasZoom()`, so a zoom renders no other arrow's slot;
   - `LayerSelectionChrome` (the quick-connect pluses and union resize box) and

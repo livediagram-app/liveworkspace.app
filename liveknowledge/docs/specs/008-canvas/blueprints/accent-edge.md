@@ -92,7 +92,7 @@ measurement, no effect, no subscription.
 - Row title **Accent Edge**, tiles **None**, **Left**, **Top**, **Bottom** (glyph: a square outline with the edge
   thickened), in the Border category after Pattern.
 - When an edge is set, a colour row labelled **Edge Colour** (the shared `ColourRow`), and **Match Border** while
-  `accentEdgeColor` is set. Writes go through the menu's generic `ElementStyleOps` (`../packages/document-editor/src/lib/element-style-ops.ts`).
+  `accentEdgeColor` is set. Writes go through the menu's generic `ElementStyleOps` (`../packages/workbench/src/lib/element-style-ops.ts`).
 
 ## Accessibility
 
@@ -106,14 +106,14 @@ path of its own).
 
 ## Testing
 
-| Rule                                     | Test file                                                                |
-| ---------------------------------------- | ------------------------------------------------------------------------ |
-| Supported kinds, resolution, E1, E2      | `../packages/document-model/src/accent-edge.test.ts`                     |
-| Thickness clamp and rects per edge       | same                                                                     |
-| Export draws a clipped bar in the colour | same (`svgAccentEdge`), `svg-render.test.ts`                             |
-| Canvas overlay draws per edge / nothing  | `../packages/workbench/src/components/canvas/AccentEdgeOverlay.test.tsx` |
-| Row writes, hides on unsupported         | `apps/editor/components/palette/AccentEdgeRow.test.tsx`                  |
-| Format painter maps both to Border       | `apps/editor/lib/format-config.test.ts` (exhaustive table)               |
+| Rule                                     | Test file                                                                      |
+| ---------------------------------------- | ------------------------------------------------------------------------------ |
+| Supported kinds, resolution, E1, E2      | `../packages/document-model/src/accent-edge.test.ts`                           |
+| Thickness clamp and rects per edge       | same                                                                           |
+| Export draws a clipped bar in the colour | same (`svgAccentEdge`), `svg-render.test.ts`                                   |
+| Canvas overlay draws per edge / nothing  | `../packages/workbench/src/components/canvas/AccentEdgeOverlay.test.tsx`       |
+| Row writes, hides on unsupported         | `apps/editor/components/palette/AccentEdgeRow.test.tsx`                        |
+| Format painter maps both to Border       | `../packages/document-editor/src/lib/format-config.test.ts` (exhaustive table) |
 
 ## Constants and configuration
 

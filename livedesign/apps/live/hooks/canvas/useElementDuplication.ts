@@ -18,7 +18,7 @@ import {
   detachChip,
 } from '@livedesign/design';
 import { trackDuplicated } from '@/lib/element-telemetry';
-import { PASTE_OFFSET } from '@/lib/paste-placement';
+import { PASTE_OFFSET } from '@liveworkspace/workbench/lib/paste-placement';
 import { offShutLayers } from '@/lib/shut-layers';
 
 export function useElementDuplication(deps: {

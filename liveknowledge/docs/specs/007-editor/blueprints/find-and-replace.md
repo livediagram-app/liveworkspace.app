@@ -18,7 +18,7 @@ painters: a ProseMirror plugin in the writing and a ring overlay on the canvas. 
 | replace scope   | `EditorCapabilities.replace: ReplaceScope` = `'any' \| 'text' \| false` (`lib/editor-capabilities.ts`)                                                                                         |
 | highlights      | `find-highlight-store.ts` (`lib/find/`): `publishFindHighlights`, `getFindHighlights`, `useFindElementMarks`                                                                                   |
 | writing painter | `findHighlightPlugin(flow)` (`packages/workbench/src/lib/article/article-find-plugin.ts`)                                                                                                      |
-| element painter | `FindHighlightOverlay` (`components/find/FindHighlightOverlay.tsx`)                                                                                                                            |
+| element painter | `FindHighlightOverlay` (`../packages/document-editor/src/components/find/FindHighlightOverlay.tsx`)                                                                                            |
 
 ## Constants and configuration
 

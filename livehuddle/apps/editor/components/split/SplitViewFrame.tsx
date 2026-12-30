@@ -14,7 +14,7 @@ import { useEditorContext } from '@/app/document/[id]/EditorContext';
 import { useSelectTab } from '@/app/document/[id]/useSelectTab';
 import { useBodyEndAnchor } from '@liveworkspace/workbench/hooks/ui/useBodyEndAnchor';
 import { useIsMobileViewport } from '@liveworkspace/workbench/hooks/ui/useIsMobileViewport';
-import { useSplitView } from '@/hooks/ui/useSplitView';
+import { useSplitView } from '@liveworkspace/workbench/hooks/ui/useSplitView';
 import { useViewportWidth } from '@liveworkspace/workbench/hooks/ui/useViewportWidth';
 import {
   anchorFromEditorView,

@@ -19,7 +19,7 @@ Scope, by file:
 | `../packages/element-model/src/data-shapes.ts`                                  | `isSelfDrawingShape` membership, `takesChartPalette`                                                                  |
 | `../packages/document-model/src/animation-membership.ts`                        | Sankey owns its animation set                                                                                         |
 | `../packages/document-model/src/colors.ts`                                      | `SELF_PAINTING_SHAPES` member                                                                                         |
-| `apps/editor/components/canvas/SankeyView.tsx`                                  | Canvas view (lazy chunk), hover, animations                                                                           |
+| `../packages/workbench/src/components/canvas/SankeyView.tsx`                    | Canvas view (lazy chunk), hover, animations                                                                           |
 | `apps/editor/components/palette/SankeyMenuSection.tsx`                          | The Sankey flyout: Flows, Bands, Layout, Labels, Leftovers, Text sections                                             |
 | `apps/editor/components/dialogs/SankeyFlowsDialog.tsx`                          | Flows dialog shell, tabs, preview, import                                                                             |
 | `../packages/workbench/src/components/dialogs/SankeyFlowsTable.tsx`             | Table tab: steps, node groups, Add a Flow area, leftover switches                                                     |
@@ -211,7 +211,7 @@ generic `invalid tab` path.
 | Steps, groups, `rowFrom`, colours, budget                         | `../packages/workbench/src/lib/sankey-flow-levels.test.ts`               |
 | Table: steps, Send On, Add a Flow, Enter, paste, leftover switch  | `../packages/workbench/src/components/dialogs/SankeyFlowsTable.test.tsx` |
 | Leftovers: drawn flows, paint, readout, merge, export, validation | `../packages/document-model/src/sankey-render.test.ts`                   |
-| Staggered animations by column                                    | `apps/editor/components/canvas/SankeyView.test.tsx`                      |
+| Staggered animations by column                                    | `../packages/workbench/src/components/canvas/SankeyView.test.tsx`        |
 | Editor gate                                                       | `apps/editor/lib/sankey-edit.test.ts`                                    |
 | Show Me steps, frozen count, Escape, telemetry                    | `apps/editor/components/tour/SankeyFlowsTour.test.tsx`                   |
 

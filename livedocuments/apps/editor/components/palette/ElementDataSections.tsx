@@ -14,9 +14,9 @@
 // handlers; this component only decides which items to show.
 
 import dynamic from 'next/dynamic';
-import { CardMenuSection } from '@liveworkspace/document-editor/components/palette/CardMenuSection';
+import { CardMenuSection } from '@liveworkspace/workbench/components/palette/CardMenuSection';
 import { QuoteMenuSection } from '@liveworkspace/document-editor/components/palette/QuoteMenuSection';
-import { ChipMenuSection } from '@liveworkspace/document-editor/components/palette/ChipMenuSection';
+import { ChipMenuSection } from '@liveworkspace/workbench/components/palette/ChipMenuSection';
 import { PointerNoteMenuSection } from '@liveworkspace/document-editor/components/palette/PointerNoteMenuSection';
 import { TagColoursBlock } from '@/components/palette/TagColoursBlock';
 import { StackMenuSection } from '@liveworkspace/document-editor/components/palette/StackMenuSection';

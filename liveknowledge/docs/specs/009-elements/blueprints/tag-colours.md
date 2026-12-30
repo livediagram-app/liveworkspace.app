@@ -100,12 +100,12 @@ Each colour row is named "<tag> colour"; Clear is "Clear <tag> colour".
 
 ## Testing
 
-| Rule                         | Test file                                                 |
-| ---------------------------- | --------------------------------------------------------- |
-| Map writes, lookup, I1 to I2 | `../packages/document-model/src/tag-colours.test.ts`      |
-| Export (I3)                  | same                                                      |
-| Canvas edge and chips        | `apps/editor/components/canvas/web/CardFace.test.tsx`     |
-| Menu block                   | `apps/editor/components/palette/TagColoursBlock.test.tsx` |
+| Rule                         | Test file                                                                 |
+| ---------------------------- | ------------------------------------------------------------------------- |
+| Map writes, lookup, I1 to I2 | `../packages/document-model/src/tag-colours.test.ts`                      |
+| Export (I3)                  | same                                                                      |
+| Canvas edge and chips        | `../packages/document-editor/src/components/canvas/web/CardFace.test.tsx` |
+| Menu block                   | `apps/editor/components/palette/TagColoursBlock.test.tsx`                 |
 
 ## Constants and configuration
 

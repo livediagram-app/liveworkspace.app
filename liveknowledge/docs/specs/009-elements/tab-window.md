@@ -41,7 +41,7 @@ element kind.
 ## Testing
 
 - `../packages/document-model/src/tab-window.test.ts`: the frame an export draws, with and without a tab name.
-- `../packages/document-editor/src/components/canvas/RetiredTabWindowFace.test.tsx`: a stored window loads and draws as a named frame with no
+- `apps/editor/components/canvas/RetiredTabWindowFace.test.tsx`: a stored window loads and draws as a named frame with no
   controls, and as "Tab Window" when its tab is gone.
 - `apps/editor/lib/palette-search.test.ts`, `../packages/edit-operations/src/document/element-format.test.ts` and
   `../packages/edit-operations/src/document/operations/add-kind.test.ts` hold that no palette tile, search entry or agent `add` offers the kind.

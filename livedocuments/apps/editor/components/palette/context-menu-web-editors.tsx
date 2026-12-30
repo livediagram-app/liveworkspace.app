@@ -23,7 +23,7 @@ import {
   type WebRows,
 } from '@livedocuments/document';
 import { MenuDialogSection } from '@liveworkspace/workbench/components/primitives/MenuDialogSection';
-import { conceptTitle } from '@/components/palette/ConceptMenuSection';
+import { conceptTitle } from '@liveworkspace/workbench/components/palette/ConceptMenuSection';
 import { DataMenuGlyph } from '@liveworkspace/workbench/components/palette/context-menu-data-parts';
 import { useFollowingDraft } from '@liveworkspace/workbench/hooks/ui/useFollowingDraft';
 import { useRowMotion } from '@liveworkspace/workbench/hooks/ui/useRowMotion';

@@ -30,7 +30,7 @@ import { InlineTextLine } from '@liveworkspace/workbench/components/canvas/Inlin
 import { LabelRegion } from '@liveworkspace/workbench/components/canvas/web/LabelRegion';
 import { rectStyle } from '@liveworkspace/workbench/components/canvas/web/web-face-props';
 import { useCanvasZoom } from '@liveworkspace/workbench/components/canvas/CanvasZoomContext';
-import { ChevronStageControls } from '@/components/canvas/ConceptRowBar';
+import { ChevronStageControls } from '@liveworkspace/workbench/components/canvas/ConceptRowBar';
 import { ConceptRowLayer } from '@liveworkspace/workbench/components/canvas/concept-row-layer';
 import { ConceptTimelineBody } from '@liveworkspace/workbench/components/canvas/ConceptTimelineBody';
 

@@ -6,7 +6,7 @@
 // four-dot glyph) that opens the full picker.
 // One Tab stop, the arrows move through the row (the picker's keyboard).
 import { ColourSwatch } from '@liveworkspace/workbench/components/colour/ColourSwatch';
-import { MoreColoursGlyph } from '@/components/colour/MoreColoursGlyph';
+import { MoreColoursGlyph } from '@liveworkspace/workbench/components/colour/MoreColoursGlyph';
 import {
   optionMatches,
   themeOptions,

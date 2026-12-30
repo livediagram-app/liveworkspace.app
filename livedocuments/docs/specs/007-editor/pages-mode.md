@@ -656,7 +656,7 @@ press sets it (`Tab · Changed · PageBackgroundAnimated`).
   frame: every part where it stands as the slide opens, never the bare gradient. The parts are
   described once (`motionParts`, `../packages/page-background/src/motion-parts.ts`), so the moving layer and the
   export draw the same ones; where each stands is its loop evaluated at its start
-  (`openingPose`, `page-motion-frame.ts`, which restates `app/motion-page.css`'s keyframes and
+  (`openingPose`, `page-motion-frame.ts`, which restates `../packages/workbench/src/styles/motion-page.css`'s keyframes and
   matches the browser's own first frame). The PNG and PDF paint it onto the page
   (`paintMotionFrame`, `page-motion-canvas.ts`); the SVG embeds a picture of the gradient with the
   frame over it (a JPEG, 29 to 141 KiB for a 1920 x 1080 slide, about a fiftieth of a see-through

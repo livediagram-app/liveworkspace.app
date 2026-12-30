@@ -703,6 +703,14 @@ Each step is its own PR, and both products build and pass their tests after ever
      reaches only the two editors that run it. Each editor's repo-scan guards, Tailwind sources and telemetry scans read
      it beside `packages/workbench/src`. Still per editor: whatever reads `pages`, the article schema and its plugins
      (liveknowledge's page links, livedocuments' flashcards), the themes (a brand kit's) and the room's messages.
+   - Fourteenth slice, the editor code that reads an element only by its structure. What several editors ran word for word
+     over their own unions is in `@liveworkspace/workbench`, typed by `@liveworkspace/element-model` or by the fields it
+     reads: the code block, Sankey, web component and annotation views, the concept row bar, the table's cell editing, the
+     Chip, Card, Concept and Stack menu sections (over `ElementStyleOps<E>`, which each editor binds to its own element in
+     `lib/element-style-ops.ts`), the empty image face (each editor passes its brand ramp in
+     `components/canvas/image-placeholder-tone.ts`), `useSplitView`, `useAddCustomColour`, and a page's animated
+     background (`PageMotionLayer`, its export frame and `styles/motion-page.css`). Still per editor: the arrow drag
+     handlers and format painter, which lean on each product's own model functions, and `canvas-motion.css`.
 5. **`api-core`** out of the two `apps/api` Workers.
    - First slices, the plumbing every product's api, MCP and CLI had in its own copy, each one copy
      now with the product's own names handed in:

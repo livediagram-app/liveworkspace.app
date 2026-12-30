@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { FINISHES, FONTS, sketchRandom } from '@livedocuments/document';
-import { PATTERNS } from '@liveworkspace/document-editor/components/palette/palette-patterns';
+import { PATTERNS } from '@liveworkspace/workbench/components/palette/palette-patterns';
 import { THEMES } from '@/lib/themes';
 import {
   MASHUP_COMBINATIONS,

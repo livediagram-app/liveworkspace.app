@@ -12,7 +12,7 @@ import { useEffect, useRef, useState } from 'react';
 import { ChevronLeftIcon, ChevronRightIcon, CloseIcon, Glyph } from '@livedocuments/ui';
 
 import type { NoteCard } from '@livedocuments/document';
-import { SettingsIcon } from '@/components/chrome/tab-bar-icons';
+import { SettingsIcon } from '@liveworkspace/workbench/components/chrome/tab-bar-icons';
 import { NoteCardsIcon } from '@/components/slide-notes/NoteCardsIcon';
 import { PresenterNoteCards } from '@/components/slide-notes/PresenterNoteCards';
 

@@ -10,7 +10,7 @@ import { EditorContext } from '@/app/document/[id]/EditorContext';
 import { useDocumentColours } from '@/hooks/ui/useDocumentColours';
 import { useTextContrast } from '@/hooks/ui/useTextContrast';
 import { ColourSwatchButton } from '@/components/colour/ColourSwatchButton';
-import { MoreColoursGlyph } from '@liveworkspace/document-editor/components/colour/MoreColoursGlyph';
+import { MoreColoursGlyph } from '@liveworkspace/workbench/components/colour/MoreColoursGlyph';
 import type {
   ColourGroup,
   ColourOption,

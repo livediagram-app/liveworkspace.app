@@ -25,7 +25,7 @@ export const EMITTED_EVENT_PAIRS: readonly string[] = [
   'Action·Unresolved',
   'Agent·Opened',
   'Canvas·Changed',
-  // Canvas·Used and Element·Searched come from shared workbench code other editors mount (follow-me, image
+  // Canvas·Used, Element·Searched and Element·Used come from shared workbench code other editors mount (follow-me, the empty image face, image
   // search), which the coverage scan reads whole: this editor reaches neither, so neither arrives from it.
   'Canvas·Used',
   'Canvas·Zoomed',
@@ -85,6 +85,7 @@ export const EMITTED_EVENT_PAIRS: readonly string[] = [
   'Element·Toggled',
   'Element·Unlinked',
   'Element·Unlocked',
+  'Element·Used',
   // Playback started on a video element (docs/specs/009-elements/youtube-video.md).
   'Element·Voted',
   'Error·Api',

@@ -12381,6 +12381,9 @@ importers:
         specifier: ^1.44.4
         version: 1.44.4
     devDependencies:
+      '@liveworkspace/document-model':
+        specifier: workspace:^
+        version: link:../document-model
       '@liveworkspace/oxlint-config':
         specifier: workspace:*
         version: link:../oxlint-config

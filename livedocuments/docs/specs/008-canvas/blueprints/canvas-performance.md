@@ -606,7 +606,7 @@ afresh the arrows pinned to a changed box, those pinned to the other end of one 
 pins, those whose reach (`routeBehindQueryRect`) meets a changed rect, and every arrow with an end on another arrow and
 the ones at its pins. No arrow is `structural`: this document has no mind map, and the layer draws every arrow along its
 own ends. The layer's geometry reads nothing but the board, so its `key` is a constant; a new key, or an element with no
-rect, derives the board. `components/canvas/drag-affected-arrows.ts` binds it for the layer (`arrowGeometryCache`);
+rect, derives the board. `../packages/document-editor/src/components/canvas/drag-affected-arrows.ts` binds it for the layer (`arrowGeometryCache`);
 `Minimap.tsx` binds it for the picture's arrows (`minimapParts`), keyed by the render inputs, beside a box markup cache
 keyed by element, the render inputs, the box's page surface and its chart ground. An arrow carried over under another
 page surface is drawn again. `minimapBuild` draws the pages afresh each build. The layer diffs every element, drawn or not, since an arrow's ends resolve against all of them, and keys the cache on the tab's layers (and finish), so showing or hiding a layer derives the board.

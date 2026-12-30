@@ -13,7 +13,7 @@ import {
   GithubIcon,
   ScaleIcon,
   SearchGlyph,
-} from '@/components/chrome/tab-bar-icons';
+} from '@liveworkspace/workbench/components/chrome/tab-bar-icons';
 import { REPO_URL, Glyph } from '@livedocuments/ui';
 import type { ExplorerMenuActions } from '@liveworkspace/document-editor/components/panels/Explorer.types';
 

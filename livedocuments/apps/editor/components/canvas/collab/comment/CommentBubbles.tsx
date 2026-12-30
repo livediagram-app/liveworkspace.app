@@ -10,7 +10,7 @@ import { reactionDef, reactionGroups } from '@liveworkspace/model-core/comment-r
 import { relativeSince } from '@/lib/relative-time';
 import { MentionText } from '@liveworkspace/workbench/components/primitives/MentionText';
 import { firstCharacter } from '@liveworkspace/model-core/text-cut';
-import { tint } from '@/lib/element-tint';
+import { tint } from '@liveworkspace/workbench/lib/element-tint';
 
 // Your own bubbles in the accent, read from `--collab-accent` where a scope sets it.
 const COLLAB_ACCENT = 'var(--collab-accent)';

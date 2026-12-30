@@ -8,7 +8,7 @@ import { useCallback, useEffect, useMemo, useRef } from 'react';
 import type { Element } from '@livedesign/design';
 import { useCommentMentions } from '@/hooks/collab/useCommentMentions';
 import { useEditorMode } from '@/hooks/editor/useEditorMode';
-import { useAddCustomColour } from '@/hooks/editor/useAddCustomColour';
+import { useAddCustomColour } from '@liveworkspace/workbench/hooks/editor/useAddCustomColour';
 import { useLivePosterWrite } from '@liveworkspace/workbench/components/live-embed/useLivePosterWrite';
 import { useTagColourSetter } from '@/hooks/editor/useTagColourSetter';
 import { useReleaseSelectionLock } from '@/hooks/collab/useReleaseSelectionLock';

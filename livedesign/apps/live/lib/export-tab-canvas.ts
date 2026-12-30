@@ -44,7 +44,7 @@ import { drawBoxed } from './export-tab-canvas-draw';
 import { EXPORT_PAPER, pageExportFrame } from './export-page';
 import { pageScreenRect, tabWireframeFrameTheme, tagColoursOf } from '@livedesign/design';
 import { exportChartInk } from './export-chart-ink';
-import { paintMotionFrame } from './page-motion-canvas';
+import { paintMotionFrame } from '@liveworkspace/workbench/lib/page-motion-canvas';
 import { embeddedFontFaceCss } from './export-fonts';
 import { expandForExport } from './component-registry';
 import { backgroundPatternDefs, type ImageExportOpts } from './export-tab-parts';

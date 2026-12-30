@@ -113,7 +113,7 @@ An SVG path `d` in the box's px, every coordinate rounded to 2 decimals:
 - `startImageCrop(id)` sets the store; the store holds one id or null. `ImageCropOverlay` mounts in
   `BoxGripsPortal` from `ElementFaceRouter` while `useImageCropId() === element.id` and the image has a picture.
   `BoxedElementView` passes `showHandles && !cropping`. `useCanvasSelectionView` reads `useImageCropId()` and hands
-  `cropping: id !== null` to `deriveCanvasSelection` (`lib/canvas-selection.ts`), which turns `showPlus` and
+  `cropping: id !== null` to `deriveCanvasSelection` (`../packages/document-editor/src/lib/canvas-selection.ts`), which turns `showPlus` and
   `showPopover` off while it is set; the store ending turns them back on, whichever way it ends.
 - Ends (`endImageCrop()`): Done / Enter (apply), Cancel / Escape (none), Ctrl or Cmd+Z / Y (none; the key is not
   consumed, so the editor's undo or redo runs), a pointer down outside the overlay and

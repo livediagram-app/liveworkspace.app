@@ -6,16 +6,16 @@
 
 import { bpmnSymbolOf, type ShapeElement } from '@livediagram/document';
 import { BpmnMenuSection } from '@/components/palette/BpmnMenuSection';
-import { CardMenuSection } from '@/components/palette/CardMenuSection';
-import { ChipMenuSection } from '@/components/palette/ChipMenuSection';
+import { CardMenuSection } from '@liveworkspace/workbench/components/palette/CardMenuSection';
+import { ChipMenuSection } from '@liveworkspace/workbench/components/palette/ChipMenuSection';
 import { TagColoursBlock } from '@/components/palette/TagColoursBlock';
-import { StackMenuSection } from '@/components/palette/StackMenuSection';
+import { StackMenuSection } from '@liveworkspace/workbench/components/palette/StackMenuSection';
 import { BoundaryMenuSection } from '@/components/palette/BoundaryMenuSection';
 import { SequenceMenuSection } from '@/components/palette/SequenceMenuSection';
 import {
   hasWebRowsSection,
   WebRowsMenuSection,
-} from '@/components/palette/context-menu-web-editors';
+} from '@liveworkspace/workbench/components/palette/context-menu-web-editors';
 import type { EditorContextMenuProps } from './EditorContextMenu.types';
 import type { useContextMenuScaffold } from '@liveworkspace/workbench/components/palette/useContextMenuScaffold';
 

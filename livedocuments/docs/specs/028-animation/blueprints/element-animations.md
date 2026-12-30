@@ -303,17 +303,17 @@ in `../liveworkspace/apps/site/app/telemetry/livedocuments/event-explanations.ts
 
 ## Testing
 
-| Rule                                                                | Test                                                                        |
-| ------------------------------------------------------------------- | --------------------------------------------------------------------------- |
-| Membership, Shape motions, carries words, set order, kept values    | `../packages/document-model/src/animation-membership.test.ts`               |
-| Every option has a rule in its sheet, none orphaned, reduced motion | `apps/editor/app/animation-classes.test.ts`                                 |
-| One category per set present                                        | `apps/editor/components/palette/AnimationSections.test.tsx`                 |
-| Tiles, labels, kept tile                                            | `apps/editor/components/palette/AnimationSetTiles.test.tsx`                 |
-| Writes act on members only; None per section; Text clears legacy    | `../packages/document-editor/src/lib/animation-set-writes.test.ts`          |
-| A motion plays on a photo, a chart, a concept graphic               | `apps/editor/components/canvas/animation-routing.test.ts`                   |
-| Painter copies within a set, a motion to its takers, Text to words  | `../packages/document-editor/src/lib/format-painter.test.ts`                |
-| Granularity, fallbacks, counting, determinism, aria, budget         | `../packages/document-editor/src/components/canvas/animated-words.test.tsx` |
-| New stylesheets kept out of the chrome motion budget                | `apps/editor/motion-budget.test.ts`                                         |
+| Rule                                                                | Test                                                               |
+| ------------------------------------------------------------------- | ------------------------------------------------------------------ |
+| Membership, Shape motions, carries words, set order, kept values    | `../packages/document-model/src/animation-membership.test.ts`      |
+| Every option has a rule in its sheet, none orphaned, reduced motion | `apps/editor/app/animation-classes.test.ts`                        |
+| One category per set present                                        | `apps/editor/components/palette/AnimationSections.test.tsx`        |
+| Tiles, labels, kept tile                                            | `apps/editor/components/palette/AnimationSetTiles.test.tsx`        |
+| Writes act on members only; None per section; Text clears legacy    | `../packages/document-editor/src/lib/animation-set-writes.test.ts` |
+| A motion plays on a photo, a chart, a concept graphic               | `apps/editor/components/canvas/animation-routing.test.ts`          |
+| Painter copies within a set, a motion to its takers, Text to words  | `../packages/document-editor/src/lib/format-painter.test.ts`       |
+| Granularity, fallbacks, counting, determinism, aria, budget         | `apps/editor/components/canvas/animated-words.test.tsx`            |
+| New stylesheets kept out of the chrome motion budget                | `apps/editor/motion-budget.test.ts`                                |
 
 ## Constants and configuration
 

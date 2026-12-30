@@ -22,7 +22,7 @@ export { IconButton, PaletteTintProvider, type PaletteTint } from './PaletteIcon
 export {
   PATTERNS,
   type PatternEntry,
-} from '@liveworkspace/document-editor/components/palette/palette-patterns';
+} from '@liveworkspace/workbench/components/palette/palette-patterns';
 
 const ALIGN_GRID: { x: TextAlignX; y: TextAlignY }[] = [
   { y: 'top', x: 'left' },

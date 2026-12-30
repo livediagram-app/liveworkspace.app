@@ -3,29 +3,17 @@ import {
   contrastRatio,
   getBuiltInTheme,
   pagesOf,
-  PAGE_MOTIONS,
   sameFill,
   type PageFill,
 } from '@liveknowledge/document';
-import {
-  colouringOf,
-  hueTurned,
-  motionFill,
-  motionPaint,
-  motionSeed,
-  PAGE_MOTION_CATALOGUE,
-  PAGE_MOTION_COLOURINGS,
-} from './page-motion';
+import { motionPaint } from '@liveworkspace/workbench/lib/page-motion';
+import { motionSeed } from '@liveworkspace/page-background/motion-paint';
+import { colouringOf, motionFill, PAGE_MOTION_COLOURINGS } from '@liveknowledge/document';
 
 // docs/specs/007-editor/pages-mode.md "Animated backgrounds".
 const theme = getBuiltInTheme('ocean');
 
 describe('animated backgrounds', () => {
-  it('offers every motion once, each with a label and a colouring', () => {
-    expect(PAGE_MOTION_CATALOGUE.map((m) => m.id).sort()).toEqual([...PAGE_MOTIONS].sort());
-    for (const m of PAGE_MOTION_CATALOGUE) expect(m.label.length).toBeGreaterThan(0);
-  });
-
   it('is stored as a gradient with a motion, kept through a reload and told apart from a plain one', () => {
     const fill = motionFill(theme, 'aurora', 'deep');
     expect(fill.kind).toBe('gradient');
@@ -73,8 +61,7 @@ describe('animated backgrounds', () => {
     expect(p.warm).not.toBe(p.cool);
   });
 
-  it('turns a hue round the wheel and keeps the same seeds everywhere', () => {
-    expect(hueTurned('#ff0000', 120, 0.5)).toBe('#20df20');
+  it('keeps the same seeds everywhere', () => {
     expect(motionSeed(3, 7)).toBe(motionSeed(3, 7));
     expect(motionSeed(3, 7)).toBeGreaterThanOrEqual(0);
     expect(motionSeed(3, 7)).toBeLessThan(1);

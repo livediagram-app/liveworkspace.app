@@ -2,7 +2,7 @@
 
 import { useContext, useMemo } from 'react';
 import { EditorContext } from '@/app/document/[id]/EditorContext';
-import { documentColours } from '@liveworkspace/document-editor/lib/document-colours';
+import { documentColours } from '@liveworkspace/workbench/lib/document-colours';
 
 const NONE: readonly string[] = [];
 

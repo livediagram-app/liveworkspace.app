@@ -8,7 +8,7 @@ import {
   type FreehandElement,
 } from '@livediagram/document';
 import type { PendingDraw } from '@/lib/draw-mode';
-import { RECOGNITION_PREVIEW_DWELL_MS } from '@/lib/recognition-preview';
+import { RECOGNITION_PREVIEW_DWELL_MS } from '@liveworkspace/workbench/lib/recognition-preview';
 import type { LiveStroke } from '@/lib/live-stroke';
 import { liveStrokeOf } from '@/lib/live-stroke-test-utils';
 import { FreehandSvg } from '@/components/canvas/boxed-element-overlays';

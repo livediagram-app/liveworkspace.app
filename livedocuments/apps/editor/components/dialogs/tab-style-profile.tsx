@@ -20,7 +20,7 @@ import {
   FINISH_LABELS,
   FinishSwatch,
 } from '@liveworkspace/workbench/components/palette/FinishSection';
-import { patternLabel } from '@liveworkspace/document-editor/components/palette/palette-patterns';
+import { patternLabel } from '@liveworkspace/workbench/components/palette/palette-patterns';
 import { TextSizeControl } from '@liveworkspace/workbench/components/palette/TextSizeControl';
 import { ThemeBrowser } from '@/components/palette/ThemeBrowser';
 import { HelpArticleLink } from '@/components/primitives/HelpArticleLink';
