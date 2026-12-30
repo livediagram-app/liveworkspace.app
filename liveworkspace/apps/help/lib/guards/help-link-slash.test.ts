@@ -27,6 +27,7 @@ const LEFT_OUT = [
   ':(exclude,glob)**/*.test.*',
   ':(exclude,glob)**/test/**',
   ':(exclude,glob)**/tests/**',
+  ':(exclude,glob)**/testing/**',
   ':(exclude,glob)**/*-testing*.ts',
   ':(exclude,glob)**/telemetry/**',
 ];

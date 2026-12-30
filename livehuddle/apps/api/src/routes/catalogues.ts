@@ -1,4 +1,4 @@
-// The public catalogues (docs/specs/015-api/blueprints/cli.md "Catalogue routes", CLI72): @liveworkspace/api-kit's
+// The public catalogues (livediagram/docs/specs/015-api/blueprints/cli.md "Catalogue routes", CLI72): @liveworkspace/api-kit's
 // route over this product's templates, icons and element format.
 
 import { createCataloguesRoute } from '@liveworkspace/api-kit/catalogues-route';
