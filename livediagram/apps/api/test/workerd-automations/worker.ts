@@ -73,9 +73,16 @@ export class Bench extends DurableObject {
     }
     return performance.now() - started;
   }
+
+  // The rows one tab save reads and writes, its triggers' included, as SQLite counts them.
+  async rows(): Promise<{ read: number; written: number }> {
+    const cursor = this.ctx.storage.sql.exec(SAVE, 't1', 'Tab', '{"elements":[]}', 1, 0, 1);
+    cursor.toArray();
+    return { read: cursor.rowsRead, written: cursor.rowsWritten };
+  }
 }
 
-type BenchAsk = { name?: string; setup?: boolean; n?: number; fresh?: boolean };
+type BenchAsk = { name?: string; setup?: boolean; n?: number; fresh?: boolean; rows?: boolean };
 
 // The stub's RPC types wrap every answer for the wire; the shape here is the class's own.
 type Remote = { ask: TestRoom['ask'] };
@@ -86,6 +93,7 @@ const handler = {
       const ask = await request.json<BenchAsk>();
       const bench = env.BENCH.get(env.BENCH.idFromName(ask.name ?? 'doc'));
       if (ask.setup !== undefined) await bench.setup(ask.setup);
+      if (ask.rows) return Response.json(await bench.rows());
       return Response.json({ ms: await bench.saves(ask.n ?? 0, ask.fresh === true) });
     }
     return serveTestRoom(request, (name, path, ask) =>
