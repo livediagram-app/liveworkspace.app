@@ -288,6 +288,88 @@ describe('the pricing page, signed in', () => {
     window.history.replaceState(null, '', '/');
   });
 
+  // Where a Free Plan badge leads (Work Tracker 2104): the space in the address is the one chosen.
+  describe('with a space in the address', () => {
+    const at = (space: string) =>
+      window.history.replaceState(null, '', `/pricing?currency=GBP&get-pro=1&space=${space}`);
+    afterEach(() => window.history.replaceState(null, '', '/'));
+    const me = meResponse({
+      teams: [
+        team('t:team_garden', 'Garden Club', 'admin'),
+        team('t:team_choir', 'Choir', 'member'),
+      ],
+    });
+
+    it('starts on that space for its admin, ready for its checkout, and leaves the address', async () => {
+      at('team_garden');
+      const { calls, navigate } = pricing({ me }, 'in');
+      const dialog = await chooser();
+      expect(checked('team_garden')).toBe(true);
+      await waitFor(() => expect(window.location.search).toBe('?currency=GBP'));
+      expect(checked('team_garden')).toBe(true);
+      fireEvent.click(within(dialog).getByRole('button', { name: /^Get Pro for/ }));
+      await waitFor(() => expect(navigate).toHaveBeenCalled());
+      expect(calls.find((call) => call.path === '/checkout')!.body).toMatchObject({
+        owner: 't:team_garden',
+      });
+    });
+
+    it('brings that space into view in a long list', async () => {
+      const seen: (string | null | undefined)[] = [];
+      Element.prototype.scrollIntoView = function (this: Element) {
+        seen.push(this.querySelector('[data-space-choice]')?.getAttribute('data-space-choice'));
+      };
+      try {
+        at('team_choir');
+        pricing({ me }, 'in');
+        await chooser();
+        expect(seen).toContain('team_choir');
+      } finally {
+        delete (Element.prototype as Partial<Element>).scrollIntoView;
+      }
+    });
+
+    it('starts on that space for a member, who is told why and may ask an admin', async () => {
+      at('team_choir');
+      pricing({ me }, 'in');
+      const dialog = await chooser();
+      expect(checked('team_choir')).toBe(true);
+      expect(dialog.textContent).toContain('Only an admin can subscribe the space');
+      fireEvent.click(within(dialog).getByRole('button', { name: 'Ask an Admin' }));
+      expect(await screen.findByRole('dialog', { name: 'Ask an Admin About Pro' })).toBeTruthy();
+    });
+
+    it('starts on My Work when asked, even where another space would come first', async () => {
+      at('mine');
+      pricing({ me: { ...me, personal: personal('pro') } }, 'in');
+      await chooser();
+      expect(checked('mine')).toBe(true);
+    });
+
+    it('starts as Get Pro does for a space they are not in, and says nothing of it', async () => {
+      at('team_secret');
+      pricing({ me }, 'in');
+      const dialog = await chooser();
+      expect(checked('mine')).toBe(true);
+      expect(screen.queryByRole('alert')).toBeNull();
+      expect(dialog.textContent).not.toContain('team_secret');
+    });
+
+    it('signed out, Get Pro carries the space through signing in, on this site only', () => {
+      at(encodeURIComponent('//evil.example&return=x'));
+      const { card } = pricing({}, 'out');
+      const href = within(card('pro')).getByRole('link', { name: 'Get Pro' }).getAttribute('href')!;
+      const back = new URL(href, 'https://www.liveworkspace.app').searchParams.getAll('return');
+      expect(back).toEqual(['/pricing?get-pro=1&space=%2F%2Fevil.example%26return%3Dx']);
+      cleanup();
+      at('team_garden');
+      const again = pricing({}, 'out').card('pro');
+      expect(within(again).getByRole('link', { name: 'Get Pro' }).getAttribute('href')).toContain(
+        encodeURIComponent('/pricing?get-pro=1&space=team_garden'),
+      );
+    });
+  });
+
   it('manages a space already on Pro, and asks an admin as a member', async () => {
     const { calls, navigate, card } = pricing(
       {
