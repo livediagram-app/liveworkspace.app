@@ -90,13 +90,18 @@ export async function mintEmbedTicket(ctx: WorkbenchContext): Promise<Response> 
 
   const teams =
     person.kind === 'account' ? (await teamsClaim(env.AUTH_DB, personId)).map((t) => t.id) : [];
+  const noun = dialectOf(app).noun;
   const access = await ownerItemAccess(env, {
     app,
-    noun: dialectOf(app).noun,
+    noun,
     personId,
     teams,
     itemId,
   });
+  // A live embed of an archived file says it is no longer there, as one in the Trash does, never "you don't have access"
+  // to someone in its space (live-embeds.md "What a reader sees").
+  if (!access.ok && access.archived && !card)
+    return refused('access', fail(410, `${noun}_archived`));
   if (!access.ok) return refused('access', fail(access.status, access.error));
 
   const store = workbenchStoreOf(env.WORKBENCH!, personId);
