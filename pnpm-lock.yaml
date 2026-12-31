@@ -7606,6 +7606,9 @@ importers:
       '@liveworkspace/e2e-kit':
         specifier: workspace:*
         version: link:../../../packages/e2e-kit
+      '@liveworkspace/editor-suites':
+        specifier: workspace:^
+        version: link:../../../packages/editor-suites
       '@liveworkspace/next-config':
         specifier: workspace:*
         version: link:../../../packages/next-config
@@ -11155,6 +11158,9 @@ importers:
       '@liveworkspace/element-model':
         specifier: workspace:*
         version: link:../element-model
+      '@liveworkspace/icons':
+        specifier: workspace:^
+        version: link:../icons
       '@liveworkspace/model-core':
         specifier: workspace:*
         version: link:../model-core

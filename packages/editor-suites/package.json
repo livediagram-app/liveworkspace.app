@@ -15,6 +15,7 @@
   },
   "dependencies": {
     "@liveworkspace/element-model": "workspace:*",
+    "@liveworkspace/icons": "workspace:^",
     "@liveworkspace/model-core": "workspace:*",
     "@liveworkspace/workbench": "workspace:*",
     "@testing-library/react": "^16.3.3",
