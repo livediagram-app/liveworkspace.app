@@ -89,9 +89,15 @@ const ROOT_VARS = [
   'band-accent',
   'band-accent-ink',
   'band-at',
+  'tint-light-text',
+  'tint-light-muted',
+  'tint-light-accent',
+  'tint-light-accent-ink',
+  'tint-light-border',
+  'tint-light-surface',
 ];
 const COLOUR_VAR =
-  /^--ls-(?:o-)?(?:background|surface|text|muted|accent|accent-ink|border|at|atl|band-accent|band-accent-ink|band-at|btn-ink)$/;
+  /^--ls-(?:o-)?(?:background|surface|text|muted|accent|accent-ink|border|at|atl|band-accent|band-accent-ink|band-at|btn-ink|own-ink)$/;
 const solid = (paint: Paint): Tint => ({ paint, alpha: 1 });
 
 function rootEnv(): Env {
@@ -162,9 +168,11 @@ function classDecls(node: SiteNode): Decls {
           }
         : {};
     case 'link':
-      return node.props.variant === 'ghost' ? {} : { color: 'var(--ls-at)' };
+      return node.props.variant === 'ghost'
+        ? {}
+        : { color: 'var(--ls-at)', '--ls-own-ink': 'var(--ls-at)' };
     case 'icon':
-      return { color: 'var(--ls-accent)' };
+      return { color: 'var(--ls-accent)', '--ls-own-ink': 'var(--ls-accent)' };
     default:
       return {};
   }

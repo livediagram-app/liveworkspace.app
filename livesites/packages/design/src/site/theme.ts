@@ -1,7 +1,15 @@
 // Theme tokens (docs/specs/030-site/site-model.md "The Theme"): the text styles a theme's type derives, the radii its
 // shape gives, its motion's timings, and the CSS custom properties every page's CSS reads them through, so a theme
 // change restyles a page by changing its root's variables alone.
-import { contrastRatio, hexToOklch, isDark, mix, oklchToHex, type Oklch } from './colour';
+import {
+  contrastRatio,
+  hexToOklch,
+  isDark,
+  luminance,
+  mix,
+  oklchToHex,
+  type Oklch,
+} from './colour';
 import { fixPalette, nearestPassing, readablePalette } from './contrast';
 import { bodyFontId, siteFont, snapWeight } from './fonts';
 import type {
@@ -210,6 +218,37 @@ export function colourCss(ref: ColourRef | undefined): string | undefined {
   return 'token' in ref ? roleVar(ref.token) : ref.hex;
 }
 
+/** The lightest a palette's dark colour may be and still read 4.5:1 on every tint that takes it (render-backdrop.ts). */
+const DARK_INK_MAX_LUMINANCE = 0.02;
+
+/** What a light custom overlay's content reads. The tint is the same light colour in every scheme, so a light palette
+ *  gives its own colours and a dark one, whose words are light, the darker of its text and background (near black
+ *  where neither is dark enough), with its buttons filled in that ink. */
+function lightTintVariables(p: ThemePalette): Record<string, string> {
+  let roles = {
+    text: p.text,
+    muted: p.muted,
+    accent: p.accent,
+    'accent-ink': p['accent-ink'],
+    border: mix(p.background, p.text, 0.16),
+    surface: p.surface,
+  };
+  if (isDark(p.background)) {
+    const textIsDarker = luminance(p.text) < luminance(p.background);
+    const [darker, lighter] = textIsDarker ? [p.text, p.background] : [p.background, p.text];
+    const ink = luminance(darker) <= DARK_INK_MAX_LUMINANCE ? darker : '#111111';
+    roles = {
+      text: ink,
+      muted: mix(lighter, ink, 0.82),
+      accent: ink,
+      'accent-ink': lighter,
+      border: mix(lighter, ink, 0.3),
+      surface: mix(lighter, ink, 0.08),
+    };
+  }
+  return Object.fromEntries(Object.entries(roles).map(([k, v]) => [`--ls-tint-light-${k}`, v]));
+}
+
 /** A palette as the CSS custom properties a page reads its colours through, the rule colour included. */
 export function paletteVariables(p: ThemePalette): Record<string, string> {
   return {
@@ -224,6 +263,7 @@ export function paletteVariables(p: ThemePalette): Record<string, string> {
     // that overlay's content, and two properties of one element that name each other are both dropped.
     '--ls-tint-accent': p.accent,
     '--ls-tint-ink': p['accent-ink'],
+    ...lightTintVariables(p),
     ...bandAccent(p),
   };
 }

@@ -220,7 +220,7 @@ describe("a background's look", () => {
     expect(overlayInk({ token: 'muted' })).toBe('inverse');
     expect(overlayInk({ token: 'accent' })).toBe('accent');
     expect(overlayInk({ hex: '#101418' })).toBe('white');
-    expect(overlayInk({ hex: '#f5f1ea' })).toBe('as-is');
+    expect(overlayInk({ hex: '#f5f1ea' })).toBe('light');
     expect(backdropInkDecls({ bgMedia: 'picture', bgOverlay: { token: 'background' } })).toBeNull();
     // No tint, or none of it: the words stay as they are.
     expect(backdropInkDecls({ bgMedia: 'picture' })).toBeNull();

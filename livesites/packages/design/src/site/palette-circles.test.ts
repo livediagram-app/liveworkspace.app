@@ -9,6 +9,8 @@ import {
   contrastRatio,
   darkPalette,
   isDark,
+  paletteVariables,
+  mix,
   renderSitePage,
   type ColourRef,
   type NodeProps,
@@ -402,10 +404,16 @@ function paintedOn(site: Site) {
   return (id: string) => [...done].find(([el]) => el.classes.includes(`n-${id}`))![1];
 }
 
-/** A light custom colour stays as it is where the palette is dark, whose words are light: the spec names it as the one
- *  overlay whose words do not hold (site-model.md "The words follow the overlay"). */
-const LIGHT_ON_DARK = (overlay: ColourRef | undefined, theme: SiteTheme) =>
-  !!overlay && 'hex' in overlay && overlay.hex === LIGHT_TINT && isDark(theme.palette.background);
+/** A light custom colour just light enough for white to lose, one just dark enough for it to win, and a pastel on
+ *  which a palette's muted words fall short. */
+const MID_TINTS = ['#777777', '#757575', '#d9c6d6'];
+const TINTS = [...OVERLAYS, ...MID_TINTS.map((hex) => ({ hex }))];
+
+/** A colour as drawn on `tint`: a see-through one laid over it. */
+const on = (colour: string, tint: string) => {
+  const [hex, share] = colour.split(' ');
+  return share ? mix(tint, hex!, Number(share) / 100) : hex!;
+};
 
 describe('on every overlay, in every preset, light and dark, at no strength, half and the most', () => {
   for (const preset of THEME_PRESETS)
@@ -413,7 +421,7 @@ describe('on every overlay, in every preset, light and dark, at no strength, hal
       it(`${preset.id}, ${mode}`, () => {
         const theme: SiteTheme = { ...preset.theme, darkMode: 'off' };
         if (mode === 'dark') theme.palette = darkPalette(preset.theme);
-        for (const overlay of OVERLAYS)
+        for (const overlay of TINTS)
           for (const strength of [0, 50, 90]) {
             const kids = content();
             const group = content();
@@ -425,7 +433,7 @@ describe('on every overlay, in every preset, light and dark, at no strength, hal
               theme,
             );
             const at = paintedOn(site);
-            for (const [heading, eyebrow, , button] of [kids, group]) {
+            for (const [heading, eyebrow, quiet, button, link] of [kids, group]) {
               const say = `${nameOf(overlay)} at ${strength}`;
               const b = at(button!.id);
               expect(b.fill, `${say}: the button's fill`).toMatch(/^#[0-9a-f]{6}$/i);
@@ -435,10 +443,25 @@ describe('on every overlay, in every preset, light and dark, at no strength, hal
               if (!overlay || strength === 0) continue;
               const tint = 'token' in overlay ? theme.palette[overlay.token] : overlay.hex;
               const words = at(heading!.id).color!;
-              if (LIGHT_ON_DARK(overlay, theme)) continue;
-              expect(contrastRatio(words, tint), `${say}: the words`).toBeGreaterThanOrEqual(4.5);
-              // An Accent overlay: words, accent words and the button's fill are the accent's own ink.
-              if ('token' in overlay && overlay.token === 'accent') {
+              const wordsRatio = contrastRatio(words, tint);
+              const quietRatio = contrastRatio(on(at(quiet!.id).color!, tint), tint);
+              expect(wordsRatio, `${say}: the words`).toBeGreaterThanOrEqual(4.5);
+              expect(quietRatio, `${say}: the quieter words`).toBeGreaterThanOrEqual(4.5);
+              if ('hex' in overlay) {
+                // Accent words too, save a light palette's own accent on a pastel, drawn as the palette has it.
+                const p = theme.palette;
+                if (overlay.hex !== '#d9c6d6' || isDark(p.background))
+                  expect(
+                    contrastRatio(at(link!.id).color!, tint),
+                    `${say}: accent words`,
+                  ).toBeGreaterThanOrEqual(4.5);
+                // A light palette's own colours, exactly, on a pale tint.
+                if (overlay.hex === LIGHT_TINT && !isDark(p.background))
+                  expect([words, at(quiet!.id).color, b.fill, b.color, at(link!.id).color]).toEqual(
+                    [p.text, p.muted, p.accent, p['accent-ink'], p.accent],
+                  );
+              } else if (overlay.token === 'accent') {
+                // An Accent overlay: words, accent words and the button's fill are the accent's own ink.
                 const ink = theme.palette['accent-ink'];
                 expect([words, at(eyebrow!.id).color, b.fill, b.color]).toEqual([
                   ink,
@@ -450,4 +473,14 @@ describe('on every overlay, in every preset, light and dark, at no strength, hal
             }
           }
       });
+
+  it('draws the dark ink of a dark palette, near black where the palette has none', () => {
+    const inkOf = (background: string, text: string) =>
+      paletteVariables({ ...THEME_PRESETS[0]!.theme.palette, background, text })[
+        '--ls-tint-light-text'
+      ];
+    expect(inkOf('#101014', '#eeeeee')).toBe('#101014');
+    expect(inkOf('#333344', '#eeeeee')).toBe('#111111');
+    expect(inkOf('#eeeeee', '#222222')).toBe('#222222');
+  });
 });
