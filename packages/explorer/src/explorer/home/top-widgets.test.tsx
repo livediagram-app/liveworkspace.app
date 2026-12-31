@@ -1,7 +1,7 @@
 // Continue and Pinned as ordinary widgets (liveworkspace/docs/specs/004-index/one-explorer.md "Home's layout" and "Edit
 // layout", Work Tracker 2086): moved, removed and added back; the row they make while they head the columns; their
 // looks and empty panels in any place; what counts them; and a pin made with Pinned off Home.
-import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
+import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { HomeLayout, Item } from '@liveworkspace/index-client';
 import { createFakeIndex, makeItem } from '../../test/fakeClient';
@@ -237,7 +237,7 @@ describe('their looks', () => {
     expect(section('continue')).toBeNull();
     await arrange();
     expect((await found('continue')).textContent).toContain('Nothing to continue yet');
-    act(() => done());
+    done();
     await waitFor(() => expect(section('continue')).toBeNull());
   });
 

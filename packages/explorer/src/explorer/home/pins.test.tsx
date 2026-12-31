@@ -23,7 +23,7 @@ function store(first: Item[] | null) {
   } as unknown as IndexClient;
   const toast = { show: vi.fn(), error: vi.fn() };
   const wrapper = ({ children }: { children: ReactNode }) => (
-    <PinsProvider client={client} toast={toast as never}>
+    <PinsProvider client={client} toast={toast}>
       {children}
     </PinsProvider>
   );

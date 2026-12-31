@@ -485,11 +485,9 @@ export function HomeDashboard({ host = null }: { host?: HomeDashHost | null }) {
     const grow = stretch ? 'flex-1' : '';
     // Its place in the first load's fan: after the top row and the layout bar, row by row across the two columns
     // (main, then side), or down the one.
-    const fanAt = inTop
-      ? 0
-      : two
-        ? 2 + row * 2 + (column === 'main' ? 0 : 1)
-        : 2 + (column === 'main' ? 0 : below.main.length) + row;
+    const fanAt = two
+      ? 2 + row * 2 + (column === 'main' ? 0 : 1)
+      : 2 + (column === 'main' ? 0 : below.main.length) + row;
     // Beside an elastic Recent, a list keeps its full height, so Recent's fit never chases what the list was left.
     const steady = two && columnOf('recent') !== column;
     const ring = editing
@@ -614,8 +612,8 @@ export function HomeDashboard({ host = null }: { host?: HomeDashHost | null }) {
         data-widget={id}
         data-arrived={arrived === id ? '' : undefined}
         onAnimationEnd={arrived === id ? () => setArrived(null) : undefined}
-        className={`flex min-w-0 flex-col ${grow} ${FAN_PIECE} ${arrived === id ? ARRIVE : ''} ${host ? HOST_WIDGET : ''}`}
-        style={fanIndex(fanAt)}
+        className={`flex min-w-0 flex-col ${grow} ${inTop ? '' : FAN_PIECE} ${arrived === id ? ARRIVE : ''} ${host ? HOST_WIDGET : ''}`}
+        style={inTop ? undefined : fanIndex(fanAt)}
         {...host?.widgetProps(id, nameOf(id))}
       >
         {body}
@@ -655,7 +653,12 @@ export function HomeDashboard({ host = null }: { host?: HomeDashHost | null }) {
     return name === 'main' ? 'col-span-7' : 'col-span-5';
   };
   const topRow = top ? (
-    <div key="top" data-home-top="" className="grid grid-cols-12 gap-5">
+    <div
+      key="top"
+      data-home-top=""
+      className={`grid grid-cols-12 gap-5 ${FAN_PIECE}`}
+      style={fanIndex(0)}
+    >
       {(['main', 'side'] as const).map((name) =>
         name === 'main' && alone ? null : (
           <div
