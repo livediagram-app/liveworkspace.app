@@ -1,12 +1,17 @@
+import {
+  describeChangesetChecks,
+  describeRevertChecks,
+} from '@liveworkspace/api-core/testing/changeset-checks-suite';
 import { describeChangesetRoutes } from '@liveworkspace/api-core/testing/changesets-routes-suite';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { sentJson } from '@liveworkspace/vitest-config/sent-request';
-import { CHANGESET_MAX_OPERATIONS } from '@livedesign/api-schema';
+import { CHANGESET_MAX_OPERATIONS, CHANGESET_PART_MAX_BYTES } from '@livedesign/api-schema';
 import { elementFingerprint, type Element } from '@livedesign/design';
 import { testShareLink } from '../test-sqlite-d1';
 import { sqliteD1, type SqliteD1 } from '../test-sqlite-d1';
 import { captureTelemetry, TELEMETRY_ON } from '@liveworkspace/telemetry/testing';
 import type { Env } from '../types';
+import { TabTooLargeError } from '../limits';
 import { makeTestRouteContext } from './test-route-context';
 import { refreshAfterRead } from './changesets';
 import { handleDesigns } from './designs';
@@ -270,4 +275,33 @@ describe('reverting', () => {
       (await call(db, 'POST', `/api/designs/D/changesets/${cs.changeset.id}/revert`)).status,
     ).toBe(404);
   });
+});
+
+const checksKit = {
+  item: 'design',
+  storeOf: (db: SqliteD1) => db.env.DESIGN_DB,
+  linkTable: 'design_tabs',
+  tabTooLarge: () => new TabTooLargeError('t1', 1, 'test'),
+  box,
+  call,
+  setUp,
+  stored,
+  records,
+};
+describeChangesetChecks({
+  ...checksKit,
+  submit,
+  elementComments: true,
+  pagesTemplate: 'blank-logo',
+});
+describeRevertChecks({
+  ...checksKit,
+  partMaxBytes: CHANGESET_PART_MAX_BYTES,
+  change: async (db: SqliteD1, edit = 'label') => {
+    const body =
+      edit === 'swap'
+        ? { replace: { elements: stored(db).toReversed() } }
+        : { operations: [{ op: 'set', target: 'a', fields: { label: 'new' } }] };
+    return (await (await submit(db, body, {})).json<{ changeset: { id: string } }>()).changeset.id;
+  },
 });
