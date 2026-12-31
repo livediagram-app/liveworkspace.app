@@ -144,7 +144,8 @@ describe('the Templates gallery', () => {
     // Unsaved: no On / Off chip until it is saved.
     expect(screen.queryByRole('switch', { name: /On|Off/ })).toBeNull();
     expect(cards()[0]!.textContent).toContain('Every');
-    expect(cards()[0]!.textContent).toContain('Weekday at 9:00');
+    // The hour reads as the machine's locale writes it: 9:00 AM, or 09:00.
+    expect(cards()[0]!.textContent).toMatch(/Weekday at 0?9:00/);
     expect(cards()[1]!.textContent).toContain('For cards where');
     fireEvent.click(screen.getByRole('button', { name: 'Save Rule' }));
     await waitFor(() => expect(client.createRule).toHaveBeenCalled());
