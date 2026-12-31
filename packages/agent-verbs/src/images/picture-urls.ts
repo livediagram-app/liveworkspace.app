@@ -15,9 +15,12 @@ import {
 import { VerbRefusal } from '../define';
 import { addImage } from './upload';
 
-// How the pictures are uploaded: as which tool, the gallery's tools in words, and the fetch's own options (a test's
-// resolver and fetch; the SSRF rules are fetchImageUrl's, never these).
-type UploadOptions = Pick<Parameters<typeof addImage>[2], 'source' | 'words' | 'fetch' | 'file'>;
+// How the pictures are uploaded: as which tool, the gallery's tools in words, what draws an SVG, and the fetch's own
+// options (a test's resolver and fetch; the SSRF rules are fetchImageUrl's, never these).
+type UploadOptions = Pick<
+  Parameters<typeof addImage>[2],
+  'source' | 'words' | 'fetch' | 'file' | 'svg'
+>;
 
 /** The most picture URLs one call fetches. */
 export const PICTURE_URLS_MAX = 20;
