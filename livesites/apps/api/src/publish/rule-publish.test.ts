@@ -8,6 +8,7 @@ import { bakerySite } from '@livesites/site-build/testing';
 import type { Site, SiteNode } from '@livesites/design/site';
 import type { ItemRuleBody } from '@liveworkspace/automations/item';
 import type { PublishStatus } from '@livesites/api-schema/publish';
+import { cpuBudgetMs, cpuMsOfAsync } from '@liveworkspace/vitest-config/cpu-time';
 import type { Env } from '../types';
 import {
   ANA,
@@ -719,5 +720,46 @@ describe('another app’s rule', () => {
         }) as never,
       ),
     ).toMatchObject({ code: 'invalid' });
+  });
+});
+
+// What a rule adds to a site's day (blueprint automations.md "Cost"): a site with none asks the index for nothing and
+// its alarm reads nothing, and one with a rule and nothing new builds nothing.
+describe('its cost', () => {
+  it('is nothing for a site with no rule: a save and an alarm ask the index for no source', async () => {
+    const s = await started();
+    await s.go();
+    s.edit((site) => void site.sections.push(diagram(site.pages[0]!.id) as never));
+    outside.asked = [];
+    outside.grantsSent = [];
+    for (let i = 0; i < 20; i += 1) s.retitle(`Title ${i}`);
+    const cpu = await cpuMsOfAsync(() => s.at(MINUTE));
+    expect(outside.asked.filter((a) => /site-sources|author-reads/.test(a.path))).toEqual([]);
+    expect(outside.grantsSent).toEqual([]);
+    expect(cpu).toBeLessThan(cpuBudgetMs(100));
+  });
+
+  it('reads each source once and builds nothing for ten rules at one moment with nothing new', async () => {
+    const s = await started();
+    await s.go();
+    s.edit((site) => void site.sections.push(diagram(site.pages[0]!.id) as never));
+    for (let i = 0; i < 10; i += 1) await rule(s.w, { name: `Friday ${i}` });
+    // This Friday's first takes the source live; next Friday's have nothing.
+    await s.at(MINUTE);
+    expect(s.builds()).toHaveLength(2);
+    outside.asked = [];
+    const next = 7 * 24 * 60 * MINUTE + MINUTE;
+    const cpu = await cpuMsOfAsync(() => s.at(next));
+    // The runs oldest first: this week's ten after last week's.
+    expect(
+      s
+        .reasons()
+        .slice(10)
+        .map((r) => r.reason),
+    ).toEqual(Array.from({ length: 10 }, () => 'Nothing new to publish'));
+    expect(s.builds()).toHaveLength(2);
+    // One grant for the source, a run, and nothing else asked of the index.
+    expect(outside.asked.filter((a) => a.path.endsWith('/author-reads'))).toHaveLength(10);
+    expect(cpu).toBeLessThan(cpuBudgetMs(300));
   });
 });
