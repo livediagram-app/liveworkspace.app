@@ -71,7 +71,7 @@ export function registerPagesTools(server: McpServer, env: Env): void {
       // Its pictures' https URLs go into the caller's gallery first (pages-for-agents.md "Pictures in an article's
       // Markdown"). A call with no Markdown goes on to the api, whose reader refuses it by name.
       if (typeof write.markdown === 'string') {
-        const pictured = await withArticlePictures(api, write.markdown, 'mcp');
+        const pictured = await withArticlePictures(api, args.documentId, write.markdown, 'mcp');
         if (!pictured.ok) return errorResult(refusalText(pictured));
         write.markdown = pictured.markdown;
       }

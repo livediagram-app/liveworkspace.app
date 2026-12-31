@@ -1,5 +1,6 @@
 // Removing pictures from the user's gallery from an agent (docs/specs/009-elements/images.md "Agents"): the MCP's
-// delete_image and the CLI's `image rm`. Only the caller's own pictures (their gallery, `GET /api/images`), and by
+// delete_image and the CLI's `image rm`. Only the caller's own pictures (their gallery, `GET /api/images`), or a space's
+// for its admins (./spaces.ts), and by
 // default never one still placed: the Image Gallery's own "Used in" (`GET /api/images/usage`) is read once for the
 // call, and a placed picture is kept, naming where it is used, unless the caller forces it. So is one a Library item
 // holds, and one whose uses could not be checked, as the Gallery never calls those unused either. A forced removal
@@ -8,7 +9,8 @@
 import type { ApiClient } from '@liveworkspace/api-client';
 import { ApiError } from '@liveworkspace/api-client';
 import { VerbRefusal } from '../define';
-import { imageName, type GalleryUpload } from './gallery';
+import { imageName } from './gallery';
+import { galleryQuery, galleryToDeleteFrom, readGalleries, type GalleryOf } from './spaces';
 
 // The most pictures one call removes.
 export const IMAGE_REMOVE_MAX = 20;
@@ -41,11 +43,13 @@ type UsageAnswer = {
 
 export type RemovalReport = { results: RemovedImage[]; deleted: number; kept: number };
 
-// Remove each of `ids` (deduplicated, in order) from the caller's gallery, refusing a placed one unless `force`.
+const readOwn = async (api: ApiClient) => (await readGalleries(api))[0]!;
+
+// Remove each of `ids` (deduplicated, in order) from the caller's gallery, or the space's `of` names, refusing a placed one unless `force`.
 export async function removeFromGallery(
   api: ApiClient,
   ids: readonly string[],
-  { force }: { force: boolean },
+  { force, ...of }: { force: boolean } & GalleryOf,
 ): Promise<RemovalReport> {
   const wanted = [...new Set(ids)];
   if (wanted.length === 0 || wanted.length > IMAGE_REMOVE_MAX) {
@@ -57,11 +61,13 @@ export async function removeFromGallery(
     });
   }
   // The gallery and its usage, once for the whole call, side by side.
+  const target = of.file || of.teamId ? await galleryToDeleteFrom(api, of) : null;
+  const space = galleryQuery({ teamId: target?.teamId ?? undefined });
   const [listed, used] = await Promise.all([
-    api.json<{ images?: GalleryUpload[] }>('/images'),
-    api.json<UsageAnswer>('/images/usage'),
+    target ?? readOwn(api),
+    api.json<UsageAnswer>(`/images/usage${space}`),
   ]);
-  const own = new Map((listed.images ?? []).map((i) => [i.id, i]));
+  const own = new Map(listed.images.map((i) => [i.id, i]));
   const usage = used.usage ?? {};
   const library = new Set(used.library ?? []);
   const unchecked = new Set(used.unchecked ?? []);
@@ -79,7 +85,7 @@ export async function removeFromGallery(
       if (reason !== null && !force) return { id, outcome: 'in_use', name, usedIn, reason };
       try {
         // The answer's body is not read: the api's delete says only that it went.
-        await api.text(`/images/${encodeURIComponent(id)}`, { method: 'DELETE' });
+        await api.text(`/images/${encodeURIComponent(id)}${space}`, { method: 'DELETE' });
       } catch (err) {
         // Gone between the listing and the delete: what the caller asked for is true.
         if (err instanceof ApiError && err.status === 404) return { id, outcome: 'not_found' };

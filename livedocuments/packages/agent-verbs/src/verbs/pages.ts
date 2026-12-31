@@ -520,7 +520,12 @@ export const articleSet = defineVerb({
     const at = await where(ctx, input.doc, input.tab);
     // Its pictures' https URLs go into the gallery once, before the first try (pages-for-agents.md "Pictures in an
     // article's Markdown").
-    const pictured = await withArticlePictures(ctx.api, await ctx.readInput(input.file), 'cli');
+    const pictured = await withArticlePictures(
+      ctx.api,
+      at.documentId,
+      await ctx.readInput(input.file),
+      'cli',
+    );
     if (!pictured.ok) throw refusal(pictured);
     const { markdown } = pictured;
     const write = () =>

@@ -163,6 +163,8 @@ export async function handleImages(ctx: RouteContext): Promise<Response> {
       image: imageSummary(image),
       deduped,
       ...(gallery.team ? { team: { id: gallery.team.id, name: gallery.team.name } } : {}),
+      // In the owner's gallery of the My Work the item is in, which its uploader never opens.
+      ...(gallery.shared ? { shared: true } : {}),
     });
   }
 

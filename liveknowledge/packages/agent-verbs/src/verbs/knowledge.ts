@@ -80,11 +80,12 @@ export const aiEditingInCliWords = <T extends { ai_editing_allows: string }>(f: 
 // Each command answers its tool's output, without the line that names the next tool to call.
 const named = (p: { page: string; title: string }) => `"${p.title}" (${p.page})`;
 
-// The Markdown with its pictures' https URLs fetched into the caller's gallery and named by id, as `image add` uploads
+// The Markdown with its pictures' https URLs fetched into the knowledgebase's space's gallery and named by id, as `image add` uploads
 // one (knowledgebase-for-agents.md "Pictures in a page's Markdown").
-const withPictures = (ctx: VerbContext, markdown: string) =>
+const withPictures = (ctx: VerbContext, file: string, markdown: string) =>
   withPictureUrlsUploaded(ctx.api, markdown, {
     source: 'cli',
+    file,
     words: { list: 'liveknowledge image ls', remove: 'liveknowledge image rm' },
   });
 
@@ -387,7 +388,7 @@ export const newPage = defineVerb({
     const sentFrom = sentFromOf(input.sentFrom);
     const id = await knowledgebaseOf(ctx, input.doc);
     const markdown =
-      input.file === undefined ? '' : await withPictures(ctx, await ctx.readInput(input.file));
+      input.file === undefined ? '' : await withPictures(ctx, id, await ctx.readInput(input.file));
     const made = await ctx.api.json<CreatePageResponse & { sentFrom?: SentFromAnswer }>(
       knowledgePath(id, 'pages'),
       jsonBody('POST', {
@@ -463,7 +464,7 @@ export const suggest = defineVerb({
         hint: 'liveknowledge suggest <kb> <page> --reason "..." --old "..." --new "..."',
       });
     const id = await knowledgebaseOf(ctx, input.doc);
-    const after = await withPictures(ctx, input.new ?? (await ctx.readInput(input.newFile!)));
+    const after = await withPictures(ctx, id, input.new ?? (await ctx.readInput(input.newFile!)));
     const made = await ctx.api.json<SuggestEditResponse>(
       knowledgePath(id, 'pages', input.page, 'suggestions'),
       jsonBody('POST', {
@@ -531,7 +532,7 @@ export const write = defineVerb({
     const markdown =
       input.file === undefined
         ? undefined
-        : await withPictures(ctx, await ctx.readInput(input.file));
+        : await withPictures(ctx, id, await ctx.readInput(input.file));
     const done = await ctx.api.json<PagesAnswer & { sentFrom?: SentFromAnswer }>(
       knowledgePath(id, 'pages', input.page),
       jsonBody('PUT', {

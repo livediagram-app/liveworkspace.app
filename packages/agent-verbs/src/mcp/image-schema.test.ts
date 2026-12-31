@@ -3,16 +3,28 @@ import { z } from 'zod';
 import { CONTACT_SHEET_MAX, IMAGE_LIST_MAX_LIMIT } from '../images/gallery';
 import { listImagesOutput, listImagesShape } from './image-schema';
 
+const shape = listImagesShape({ arg: 'documentId', noun: 'document' });
+
 describe('list_images’ shapes', () => {
   it('take a query, a limit up to the gallery’s cap, and the contact sheet', () => {
-    const input = z.object(listImagesShape);
-    expect(input.parse({ query: 'logo', limit: IMAGE_LIST_MAX_LIMIT, image: true })).toEqual({
+    const input = z.object(shape);
+    expect(
+      input.parse({
+        query: 'logo',
+        limit: IMAGE_LIST_MAX_LIMIT,
+        image: true,
+        documentId: 'd',
+        teamId: 't',
+      }),
+    ).toEqual({
+      documentId: 'd',
+      teamId: 't',
       query: 'logo',
       limit: IMAGE_LIST_MAX_LIMIT,
       image: true,
     });
     expect(input.safeParse({ limit: IMAGE_LIST_MAX_LIMIT + 1 }).success).toBe(false);
-    expect(listImagesShape.image.description).toContain(`the first ${CONTACT_SHEET_MAX}`);
+    expect(shape.image.description).toContain(`the first ${CONTACT_SHEET_MAX}`);
   });
 
   it('answer the listing a gallery gives', () => {

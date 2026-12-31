@@ -5,7 +5,17 @@ import { z } from 'zod';
 import { CONTACT_SHEET_MAX, IMAGE_LIST_MAX_LIMIT } from '../images/gallery';
 import { IMAGE_REMOVE_MAX } from '../images/remove';
 
-export const listImagesShape = {
+/** How a product's image tools name the file a picture is for: their argument, as its other tools', and the word. */
+export type FileArg<A extends string = string> = { arg: A; noun: string };
+
+const fileShape = <A extends string>({ arg }: FileArg<A>, description: string) =>
+  ({ [arg]: z.string().optional().describe(description) }) as Record<A, z.ZodOptional<z.ZodString>>;
+
+const teamId = (description: string) => ({ teamId: z.string().optional().describe(description) });
+
+export const listImagesShape = <A extends string>(file: FileArg<A>) => ({
+  ...fileShape(file, `A ${file.noun}: also list its space’s own pictures.`),
+  ...teamId('A space’s id: list its pictures alone.'),
   query: z.string().optional().describe('Only images whose name holds this text.'),
   limit: z
     .number()
@@ -20,7 +30,7 @@ export const listImagesShape = {
     .describe(
       `Also attach a contact sheet: one picture of the listed images (the first ${CONTACT_SHEET_MAX}), each above its place and name.`,
     ),
-};
+});
 
 // One picture as the gallery tools answer it.
 const galleryImage = {
@@ -30,6 +40,8 @@ const galleryImage = {
   height: z.number().describe('Its height in pixels.'),
   size: z.number().describe('Its size in bytes.'),
   uploadedAt: z.string().describe('When it was uploaded, ISO 8601.'),
+  gallery: z.string().optional().describe('The gallery it is in: a space’s name, or My Work.'),
+  teamId: z.string().optional().describe('That space’s id.'),
 };
 
 export const listImagesOutput = {
@@ -37,7 +49,8 @@ export const listImagesOutput = {
   more: z.number().describe('How many more match beyond the limit.'),
 };
 
-export const uploadImageShape = {
+// The picture itself, as liveplanner's upload_image takes it too, beside its plan.
+export const uploadImageFields = {
   data: z
     .string()
     .optional()
@@ -47,9 +60,7 @@ export const uploadImageShape = {
   url: z
     .string()
     .optional()
-    .describe(
-      'A public https URL of the picture itself, which the server fetches (at most 3 redirects, 10 seconds). Give data or url, not both.',
-    ),
+    .describe('A public https URL of the picture itself, which the server fetches.'),
   name: z
     .string()
     .optional()
@@ -57,6 +68,14 @@ export const uploadImageShape = {
       'The name the gallery lists it by, such as "Q3 revenue chart.png". Default: the URL’s file name.',
     ),
 };
+
+export const uploadImageShape = <A extends string>(file: FileArg<A>) => ({
+  ...fileShape(
+    file,
+    `The ${file.noun} the picture is for: it goes to that ${file.noun}’s space. Default: My Work.`,
+  ),
+  ...uploadImageFields,
+});
 
 export const uploadImageOutput = {
   ...galleryImage,
@@ -67,7 +86,9 @@ export const uploadImageOutput = {
     ),
 };
 
-export const deleteImageShape = {
+export const deleteImageShape = <A extends string>(file: FileArg<A>) => ({
+  ...fileShape(file, `A ${file.noun}: remove its space’s pictures, not the user’s own.`),
+  ...teamId('A space’s id: the same.'),
   imageIds: z
     .array(z.string())
     .min(1)
@@ -77,9 +98,9 @@ export const deleteImageShape = {
     .boolean()
     .optional()
     .describe(
-      'true: remove a picture even while items place it; each of those elements then shows a broken picture. Default false: a placed picture is kept and reported in_use.',
+      'true: remove a picture even while items place it. Default false: it is kept, in_use.',
     ),
-};
+});
 
 const imageUse = z.object({
   id: z.string().describe('The item’s id.'),
@@ -95,20 +116,20 @@ export const deleteImageOutput = {
         outcome: z
           .enum(['deleted', 'in_use', 'not_found', 'failed'])
           .describe(
-            'deleted: gone from the gallery. in_use: kept, because the items in usedIn place it, or for reason (force removes it). not_found: not in the user’s gallery (another person’s, or already gone). failed: the delete did not go through though others did; call again for it.',
+            'in_use: kept, as usedIn or reason says (force removes it). not_found: not in that gallery. failed: call again for it.',
           ),
         name: z.string().optional().describe('The picture’s name.'),
         usedIn: z
           .array(imageUse)
           .optional()
           .describe(
-            'The user’s items that place it: why it was kept, or, forced, what now shows it broken.',
+            'The items that place it: why it was kept, or, forced, what now shows it broken.',
           ),
         reason: z
           .enum(['library', 'unchecked'])
           .optional()
           .describe(
-            'Why it was kept when no item is named: library, a Library item holds it; unchecked, where it is used could not be checked (try again later).',
+            'library: a Library item holds it. unchecked: where it is used could not be checked (try again later).',
           ),
       }),
     )
