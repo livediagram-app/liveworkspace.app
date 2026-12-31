@@ -136,7 +136,12 @@ async function routeApiRequest(
   if (segments[1] === 'site-challenge') return handleSiteChallenge(request, env);
   // What one of our own files on a site is now, from the host's `/_file/<code>` (publish/site-file.ts): its name and
   // picture through its site link, limited per network.
-  if (segments[1] === 'site-file') return handleSiteFile(request, env, segments);
+  if (segments[1] === 'site-file' && segments.length <= 5)
+    return handleSiteFile(request, env, {
+      siteId: segments[2],
+      code: segments[3],
+      part: segments[4],
+    });
 
   // Workbench pairing, tickets and sessions are liveworkspace's (liveworkspace/docs/specs/011-workbench/workbench.md): the router sends
   // /api/workbench/* there itself; a caller that reaches this api directly (the CLI against `wrangler dev`) is

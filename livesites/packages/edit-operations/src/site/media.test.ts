@@ -2,9 +2,16 @@
 // tools"): a video or an embed in a picture's place, changed, and taken off again, with what the route found of its link.
 import { describe, expect, it } from 'vitest';
 import type { SiteChange } from '@livesites/api-schema';
-import { walkNodes, type SiteEmbed } from '@livesites/design/site';
+import {
+  defaultSiteTheme,
+  walkNodes,
+  type NodeProps,
+  type Site,
+  type SiteEmbed,
+  type SiteNode,
+} from '@livesites/design/site';
 import { applySiteChanges } from './index';
-import type { FoundMedia } from './media';
+import { setMedia, type FoundMedia } from './media';
 
 const links = { formHref: (code: string) => `https://liveplanner.app/form/${code}` };
 const FILM: FoundMedia = { video: { url: 'https://vimeo.com/76979871', title: 'The Tour' } };
@@ -70,6 +77,12 @@ describe('set_media', () => {
     const line = run([{ url: 'x' }], { embed: file }, 'embed.wide').line!;
     expect(line).toContain('live liveplanner file "Launch", public to anyone who visits the site');
     expect(line).not.toContain('SITELINK');
+    // By its own name until a title is typed, which it needn't be: the page asks the file for its name.
+    const { title: _title, ...untitled } = file;
+    const named = run([{ url: 'x' }], { embed: { ...untitled, name: 'Q3' } }, 'embed.wide').line!;
+    expect(named).toContain('file "Q3", public');
+    expect(named).not.toContain('give it a title');
+    expect(run([{ url: 'x' }], { embed: untitled }, 'embed.wide').line).toContain('file, public');
     expect(
       run([{ url: 'x' }], { embed: { kind: 'card', url: 'https://bank.example/' } }).line,
     ).toContain('link card https://bank.example/');
@@ -80,6 +93,7 @@ describe('set_media', () => {
     expect(out.props!.media).toBeUndefined();
     expect(out.props!.video).toBeUndefined();
     expect(out.line).toContain('a picture again');
+    expect(run([{ url: 'x', height: 500 }], WEB, 'embed.wide').props!.mediaHeight).toBe(500);
   });
 
   it.each<[string, Media, FoundMedia | undefined, string]>([
@@ -109,5 +123,60 @@ describe('set_media', () => {
   it('refuses a section with no picture, saying what to add', () => {
     const none = run([{ url: 'x' }], FILM, 'faq.list');
     expect(none.refusal?.message).toContain('Add a Media section');
+  });
+});
+
+describe('the picture it takes the place of', () => {
+  const pic = (id: string, props: NodeProps = {}): SiteNode => ({ id, type: 'image', props });
+  const words: SiteNode = { id: 'words', type: 'text', props: { text: 'Hi' } };
+  const root: SiteNode = {
+    id: 'root',
+    type: 'section',
+    props: {},
+    children: [
+      pic('hidden', { hidden: true }),
+      words,
+      pic('first'),
+      pic('second', { media: 'embed' }),
+    ],
+  };
+  const section = { id: 's', pageId: 'home', kind: 'text' as const, root };
+  const site: Site = {
+    v: 1,
+    settings: { name: 'Bakery' },
+    theme: defaultSiteTheme(),
+    pages: [{ id: 'home', route: '/', title: 'Home' }],
+    sections: [section],
+  };
+  const put = (c: { node?: string; url?: string; title?: string }, on = site, found = WEB) =>
+    setMedia(
+      on,
+      on.sections[0]!,
+      { op: 'set_media', section: 's', ...c },
+      c.url === undefined ? undefined : found,
+      { sections: [], pages: [], nodes: [] } as never,
+    );
+
+  it('is the one named, else one that waits for it, never a hidden one', () => {
+    expect(put({ url: 'x', node: 'first' }).line).toContain('node first');
+    expect(put({ url: 'x' }).line).toContain('node second');
+  });
+
+  it('is an item’s own, when one is named', () => {
+    const { pictures } = run([{ url: 'x', item: 2, title: 'Second' }], FILM, 'video.tall');
+    expect(pictures!.map((p) => p.props.video?.title)).toEqual([
+      undefined,
+      'Second',
+      ...pictures!.slice(2).map(() => undefined),
+    ]);
+  });
+
+  it('is only ever a picture', () => {
+    expect(() => put({ url: 'x', node: 'words' })).toThrow('takes a picture');
+  });
+
+  it('keeps an embed that is there when only its words change', () => {
+    const { site: on } = put({ url: 'x' });
+    expect(put({ title: 'Book' }, on).line).toContain('embed https://tablebell.example/book');
   });
 });

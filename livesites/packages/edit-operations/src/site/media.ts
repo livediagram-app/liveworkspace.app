@@ -51,7 +51,8 @@ function pictureOf(site: Site, section: SiteSection, c: SetMedia, added: Added):
   const from =
     c.item === undefined
       ? root
-      : (findNode(root, itemRefOf(site, section, c.item, undefined, added).id) ?? root);
+      : // An item is always one of its section's own.
+        findNode(root, itemRefOf(site, section, c.item, undefined, added).id)!;
   const all = pictures(from);
   const hit = all.find((n) => n.props.media) ?? all[0];
   if (hit) return hit;

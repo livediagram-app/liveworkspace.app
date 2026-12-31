@@ -112,14 +112,15 @@ async function still(deps: Deps, code: string): Promise<Response> {
 export async function handleSiteFile(
   request: Request,
   env: Env,
-  segments: readonly string[],
+  /** The address's parts as they came, after `/api/site-file/`. */
+  of: { siteId?: string; code?: string; part?: string },
   deps: Deps = depsOf(env),
 ): Promise<Response> {
   if (request.method !== 'GET' && request.method !== 'HEAD')
     return new Response(null, { status: 405, headers: { ...NO_STORE, Allow: 'GET, HEAD' } });
-  const [, , siteId = '', code = '', part] = segments;
+  const { siteId = '', code = '', part } = of;
   const tab = new URL(request.url).searchParams.get('tab');
-  if (segments.length > 5 || (part !== undefined && part !== 'still')) return nothing(404);
+  if (part !== undefined && part !== 'still') return nothing(404);
   if (
     env.WRITE_RATE_LIMITER &&
     !(await env.WRITE_RATE_LIMITER.limit({ key: `site-file:${clientRateKey(request)}` })).success

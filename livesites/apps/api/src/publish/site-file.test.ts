@@ -34,14 +34,19 @@ function ask(
   const url = `https://api.internal/api/site-file/${path}`;
   const asked = vi.fn(previews);
   const resolveShare = vi.fn(link);
-  const segments = new URL(url).pathname.slice(1).split('/');
+  const [siteId, code, part] = new URL(url).pathname.split('/').slice(3);
   return {
     asked,
     resolveShare,
-    res: handleSiteFile(new Request(url, { method }), env as Env, segments, {
-      index: { resolveShare } as never,
-      previews: asked,
-    }),
+    res: handleSiteFile(
+      new Request(url, { method }),
+      env as Env,
+      { siteId, code, part },
+      {
+        index: { resolveShare } as never,
+        previews: asked,
+      },
+    ),
   };
 }
 

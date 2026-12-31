@@ -1,6 +1,7 @@
 // Videos and embeds on a published page (docs/specs/030-site/video-and-embeds.md): nothing asked of anyone before a
 // press, each page's frames named from its own nodes, tidy when something has gone, and inside the budgets.
 import { Script } from 'node:vm';
+import { gzipSync } from 'node:zlib';
 import { renderSitePage, type MediaState, type NodeProps, type Site } from '@livesites/design/site';
 import { buildSection } from '@livesites/templates/site';
 import { describe, expect, it } from 'vitest';
@@ -194,6 +195,7 @@ describe('the script', () => {
     const script = r.files.find((f) => f.path.startsWith('_assets/media.'))!;
     expect(home(r).body).toContain(`<script src="/${script.path}" defer>`);
     expect(byteLength(script.body)).toBeLessThan(9_000);
+    expect(gzipSync(script.body).length).toBeLessThan(3_584);
     const without = await build(siteWith([]));
     expect(without.files.some((f) => f.path.startsWith('_assets/media.'))).toBe(false);
   });

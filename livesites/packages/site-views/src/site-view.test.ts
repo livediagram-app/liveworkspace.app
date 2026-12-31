@@ -364,6 +364,10 @@ describe('siteView refs', () => {
       }),
       picture('m5', { media: 'embed', embed: { kind: 'card', url: 'https://bank.example/' } }),
       picture('m6', { media: 'embed' }),
+      picture('m7', {
+        media: 'embed',
+        embed: { kind: 'file', app: 'livedesign', itemId: 'd1', code: '', name: 'Home Page' },
+      }),
     ];
     const text = viewText(
       {
@@ -380,6 +384,7 @@ describe('siteView refs', () => {
     expect(text).toContain('embed liveplanner p1 "Launch" tab "Board"');
     expect(text).toContain('link card https://bank.example/');
     expect(text).toContain('embed, none yet');
+    expect(text).toContain('embed livedesign d1 "Home Page" (choose it again)');
     expect(text).not.toContain('SECRETCODE');
   });
 });
