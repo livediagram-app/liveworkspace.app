@@ -115,7 +115,8 @@ describeCommentRoutes({
   handleItems: handleProjects,
   OWNER: 'owner',
   sql: () => sql,
-  onCells: true,
+  setProfile: setTestProfile,
+  onCells: { cell: CELL, host: { shape: 'plan-sheet' } },
 });
 
 describe('add', () => {

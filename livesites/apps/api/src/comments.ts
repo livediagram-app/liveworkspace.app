@@ -3,8 +3,6 @@ import type { CommentThread, Element, Tab } from '@livesites/design';
 import { buildViewModel, commentHosts } from '@livesites/site-views';
 import { createItemComments, ownThread } from '@liveworkspace/api-core/comments';
 
-export { UNKNOWN_AUTHOR_COLOR, UNKNOWN_AUTHOR_NAME } from '@liveworkspace/api-core/comments';
-
 // An element's comment thread, when it has one.
 export function commentThreadOf(el: Element): CommentThread | undefined {
   return (el as { commentThread?: CommentThread }).commentThread;
@@ -13,7 +11,6 @@ export function commentThreadOf(el: Element): CommentThread | undefined {
 // The comments this app's elements hold (@liveworkspace/api-core/comments).
 const comments = createItemComments<Element, Tab>({
   places: ownThread(),
-  keepsEmptyProfile: false,
   announces: () => true,
   hostsOf: (tab) => commentHosts(buildViewModel(tab)),
 });

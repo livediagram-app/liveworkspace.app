@@ -37,11 +37,12 @@ describe('what this app binds', () => {
   };
 
   it('takes an empty profile as none: the comment keeps what it was posted under', () => {
-    expect(authorOf(guest(''))).toMatchObject({
-      authorName: 'Priya',
-      authorColor: '#123456',
-      authorId: 'w',
-    });
+    for (const name of ['', '   '])
+      expect(authorOf(guest(name))).toMatchObject({
+        authorName: 'Priya',
+        authorColor: '#123456',
+        authorId: 'w',
+      });
   });
 
   it('takes no agent’s mark from a save', () => {

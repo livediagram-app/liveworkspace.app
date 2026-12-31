@@ -504,6 +504,44 @@ export function describeRoomOrder<R extends TestRoom>(
         // And a posted comment carries the sender's session name, not its claim.
         expect(received).toContain('"authorName":"Ed"');
       });
+
+      it.each(['', '   '])(
+        'signs a comment as Anonymous when its sender shows the name %j',
+        (name) => {
+          const { room } = newRoom();
+          const editor = makeSocket();
+          const peer = makeSocket();
+          room.acceptSession(asWs(editor), 'edit');
+          room.acceptSession(asWs(peer), 'edit');
+          sendFrame(room, editor, {
+            kind: 'hello',
+            participant: { id: 'e', name, color: '#000' },
+          });
+          sendFrame(room, peer, {
+            kind: 'hello',
+            participant: { id: 'p', name: 'P', color: '#111' },
+          });
+          sendFrame(room, editor, {
+            kind: 'op',
+            op: {
+              kind: 'el-delta',
+              tabId: 't',
+              elementId: 'a',
+              delta: {
+                kind: 'comment-add',
+                comment: {
+                  id: 'c',
+                  text: 'hi',
+                  createdAt: 1,
+                  authorName: name,
+                  authorColor: '#fff',
+                },
+              },
+            },
+          });
+          expect(peer.sent.join('\n')).toContain('"authorName":"Anonymous"');
+        },
+      );
     });
   }
 }
