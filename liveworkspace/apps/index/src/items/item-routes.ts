@@ -28,6 +28,7 @@ import {
   conflict,
 } from '../http';
 import { purgeRows, drainTombstonesSoon } from '../purge';
+import { tellPictures } from '../picture-moves';
 import { clearGoneConnections, settleSoon } from '../connection-trash';
 import { myWorkId, spaceIdOf } from '../my-work';
 import { type ItemRow, type Access, getItemRow, memberAccess } from '../rows';
@@ -231,6 +232,7 @@ async function tryUpdate(
           folderName,
           teamId,
           ...(teamChanged ? { fromTeamId: row.team_id } : {}),
+          ...(ownerId !== row.owner_id ? { fromOwnerId: row.owner_id } : {}),
           ...(archived ? { unarchived: '1' } : {}),
         },
         at: now,
@@ -280,6 +282,9 @@ async function tryUpdate(
     if (!after) return moving ? null : notFound();
     stored = after;
     if (teamId && teamId !== row.team_id) afterMovedToTeam(env, ctx.waitUntil, [id], teamId);
+    // Into another gallery: another team's, or another person's My Work.
+    if (moving && (teamId !== row.team_id || (!teamId && ownerId !== row.owner_id)))
+      ctx.waitUntil(tellPictures(env));
   }
   // Moved out of Archived: its app starts what it runs on its own clock for it again (one-explorer-contracts.md
   // "Where an item stands").

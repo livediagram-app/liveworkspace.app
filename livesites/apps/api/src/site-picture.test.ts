@@ -169,6 +169,8 @@ describe('its pictures', () => {
     const drawn = await render();
     expect(drawn.svg).toContain('<image');
     expect(drawn.facts.notDrawnCount).toBe(0);
+    // Named for the site, which may hold its space's own copy (media.md "Pictures follow their file").
+    expect(media.bytes).toHaveBeenCalledWith('mine', 'd1');
   });
 
   it('at an outside address come through the guarded fetch, held to the picture’s own limit', async () => {

@@ -358,6 +358,9 @@ An assistant places the user's own pictures through the MCP and the CLI, and add
 - **Seeing it.** The MCP's preview embeds placed images ([Preview / live
   image](#preview--live-image-server-rendered-svg)), so the assistant's own picture of the page shows the
   screenshot, not a box.
+- **Whose gallery.** Each of these takes the site the picture is for, so one for a space's site is the space's, and
+  the space's own pictures can be listed and placed in it ([Whose gallery a picture is
+  in](../../../../liveworkspace/docs/specs/021-mcp/mcp.md#whose-gallery-a-picture-is-in)).
 - **Adding a picture.** `upload_image` (MCP, [MCP server §4.5c](../015-api/mcp-server.md#45c-upload_image)) and
   `image add <file|url>` (CLI) upload one picture the assistant made or found (a render, a chart, a logo from a
   repository) to the caller's gallery and answer its id, so it can go straight into a section. Base64 bytes (MCP), a

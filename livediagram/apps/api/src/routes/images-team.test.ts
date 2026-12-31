@@ -26,10 +26,11 @@ const MEMBER: TeamClaim[] = [{ id: 't1', name: 'Design', role: 'member' }];
 const OUTSIDER: TeamClaim[] = [{ id: 't2', name: 'Ops', role: 'admin' }];
 
 let db: SqliteD1;
+let media: ReturnType<typeof mediaServiceFor>;
 
 beforeEach(() => {
   db = sqliteD1();
-  mediaServiceFor(db.env);
+  media = mediaServiceFor(db.env);
   resolveDocumentGrant.mockReset();
   resolveDocumentGrant.mockResolvedValue(null);
   clearMediaOwnersForTests();
@@ -144,5 +145,41 @@ describe("a team's gallery, by role", () => {
     // Someone outside the team, on a link to that canvas, gets their own alone.
     const outside = await call('GET', '/api/images?d=d1', 'user_cy', OUTSIDER);
     expect(await outside.json()).not.toHaveProperty('team');
+  });
+
+  it('a member reads a picture that followed its file to the team, remembered as its uploader’s or not', async () => {
+    const own = await (await upload('/api/images', 'user_cy', OUTSIDER)).json<Uploaded>();
+    const id = own.image.id;
+    expect((await call('GET', `/api/images/${id}`, 'user_bob', MEMBER)).status).toBe(404);
+    media.sql.prepare("UPDATE images SET owner = 'team:t1' WHERE id = ?").run(id);
+    expect((await call('GET', `/api/images/${id}`, 'user_bob', MEMBER)).status).toBe(200);
+    expect((await call('GET', `/api/images/${id}`, 'user_dee', OUTSIDER)).status).toBe(404);
+  });
+
+  it("reads an item's own copy where its content names the original, for the team alone", async () => {
+    const id = (await (await upload('/api/images?team=t1', 'user_bob', MEMBER)).json<Uploaded>())
+      .image.id;
+    media.sql
+      .prepare("INSERT INTO moved_refs (document, image_id, held_id) VALUES ('d1', 'gone', ?)")
+      .run(id);
+    expect((await call('GET', '/api/images/gone?d=d1', 'user_bob', MEMBER)).status).toBe(200);
+    expect((await call('GET', '/api/images/gone', 'user_bob', MEMBER)).status).toBe(404);
+    expect((await call('GET', '/api/images/gone?d=d1', 'user_cy', OUTSIDER)).status).toBe(404);
+  });
+
+  it("says when an upload went to the owner's gallery of a shared My Work, and nothing more of it", async () => {
+    resolveDocumentGrant.mockResolvedValue({
+      item: 'd1',
+      level: 'edit',
+      team: null,
+      owner: 'user_ada',
+      tab: null,
+    });
+    const res = await upload('/api/images?d=d1', 'user_bob', [
+      { id: 'my_user_ada', name: 'Ada', role: 'member' },
+    ]);
+    expect(await res.json()).toMatchObject({ shared: true, deduped: false });
+    const own = await upload('/api/images', 'user_bob', []);
+    expect(await own.json()).not.toHaveProperty('shared');
   });
 });

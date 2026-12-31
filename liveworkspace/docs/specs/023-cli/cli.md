@@ -60,6 +60,11 @@ the profile's is a usage error naming the host (`--host`), so a token is never s
 link, and runs that app's `image get` with it, so one command reaches any app's item on that app's host; anything
 else is a usage error naming the six forms (`liveworkspace <app> image get`).
 
+`image ls`, `image add` and `image rm`, in the apps that have them, work on the person's own gallery, or a space's:
+`image add chart.png --for <file>` files the picture in that file's space, `image ls --for <file>` lists that space's
+pictures with the person's own, and `image ls` and `image rm` take `--space <id>`. Only a space's admin removes its
+pictures. Each prints which gallery a picture is in ([One AI connection](../021-mcp/mcp.md#whose-gallery-a-picture-is-in)).
+
 ## Sign-in
 
 - **One token for every app.** `LIVEWORKSPACE_TOKEN` comes first; an app's own variable (`LIVEDIAGRAM_TOKEN`, …)

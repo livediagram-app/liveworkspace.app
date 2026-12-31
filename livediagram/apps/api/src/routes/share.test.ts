@@ -1,4 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { SITE_VISIT } from '@liveworkspace/community';
 import { IndexError } from '@liveworkspace/index-client';
 import type { Env } from '../types';
 import { makeTestRouteContext } from './test-route-context';
@@ -159,6 +160,19 @@ describe('GET /api/share/<code> (docs/specs/013-workspace/share-roles.md + docs/
         role: 'view',
         tabId: null,
       });
+    });
+  });
+
+  it('opens a website’s link as a visit', async () => {
+    resolveShare.mockResolvedValue({
+      item: { id: 'd1' },
+      level: 'view',
+      tabId: null,
+      siteId: 's1',
+    });
+    expect(await (await call('/api/share/C')).json()).toMatchObject({
+      role: 'view',
+      community: SITE_VISIT,
     });
   });
 });

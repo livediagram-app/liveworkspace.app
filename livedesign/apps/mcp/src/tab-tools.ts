@@ -39,8 +39,9 @@ export function registerTabTools(server: McpServer, env: Env): void {
     mcpAddTab,
     async (args, extra) => {
       const token = requireToken(extra);
-      // An imageId names a picture in the caller's gallery (docs/specs/009-elements/images.md "Agents").
-      const imageIssue = await imageIdIssue(env, token, args);
+      // An imageId names a picture in the caller's gallery or the file's space's (docs/specs/009-elements/images.md
+      // "Agents").
+      const imageIssue = await imageIdIssue(env, token, args, args.designId);
       if (imageIssue) return errorResult(imageIssue);
       const tabId = crypto.randomUUID();
       // Template tab (docs/specs/015-api/mcp-server.md §4.5): resolved up front so an unknown kind
@@ -153,7 +154,7 @@ export function registerTabTools(server: McpServer, env: Env): void {
       if (!loaded) return errorResult('That design has no tabs.');
       const { tab } = loaded;
       // An imageId names a picture in the caller's gallery, or one the tab holds (docs/specs/009-elements/images.md "Agents").
-      const imageIssue = await imageIdIssue(env, token, args, tab.elements);
+      const imageIssue = await imageIdIssue(env, token, args, args.designId, tab.elements);
       if (imageIssue) return errorResult(imageIssue);
       const tabId = tab.id;
       // Both modes are one changeset (docs/specs/015-api/mcp-server.md §4.4): applied, laid out and

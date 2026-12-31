@@ -10,6 +10,7 @@ import {
   type MediaUsageResponse,
 } from '@liveworkspace/media';
 import type { Env } from './env';
+import { galleryOf, heldSql, LEFT_PREFIX } from './picture-moves/held';
 
 export type ImageRow = {
   id: string;
@@ -26,6 +27,10 @@ export type ImageRow = {
   document: string | null;
   // The tool that uploaded it (migrations/0003_image_source.sql), or null for a person's upload.
   source: ImageSource | null;
+  // When it came to its gallery with a file, and when its gallery let it go (migrations/0010_picture_moves.sql); null for
+  // an upload, and for one still in its gallery.
+  arrived_at?: number | null;
+  left_at?: number | null;
 };
 
 // The gallery's view of a row. The owner and the hash never leave the service through it.
@@ -62,10 +67,22 @@ export async function listImages(
   return results.map(rowToImage);
 }
 
-export function getImage(env: Env, id: string): Promise<ImageRow | null> {
-  return env.MEDIA_DB.prepare('SELECT * FROM images WHERE id = ?').bind(id).first<ImageRow>();
+/** One image, as `document` holds it when one is named (media.md "Pictures follow their file"): the picture its space
+ *  keeps in place of `id`. A let-go one is still its old gallery's. */
+export async function getImage(
+  env: Env,
+  id: string,
+  document: string | null = null,
+): Promise<ImageRow | null> {
+  const row = document
+    ? await env.MEDIA_DB.prepare(`SELECT * FROM images WHERE id = ${heldSql('?2', '?1')}`)
+        .bind(id, document)
+        .first<ImageRow>()
+    : await env.MEDIA_DB.prepare('SELECT * FROM images WHERE id = ?').bind(id).first<ImageRow>();
+  return row && { ...row, owner: galleryOf(row.owner) };
 }
 
+/** The owner's picture with these bytes. One their gallery had let go comes back to it (media.md "Letting go"). */
 export async function findBySha(
   env: Env,
   owner: string,
@@ -74,7 +91,14 @@ export async function findBySha(
   const row = await env.MEDIA_DB.prepare('SELECT * FROM images WHERE owner = ? AND sha256 = ?')
     .bind(owner, sha256)
     .first<ImageRow>();
-  return row ? rowToImage(row) : null;
+  if (row) return rowToImage(row);
+  const { results } = await env.MEDIA_DB.prepare(
+    `UPDATE OR IGNORE images SET owner = ?1, left_at = NULL
+      WHERE owner = '${LEFT_PREFIX}' || ?1 AND sha256 = ?2 RETURNING *`,
+  )
+    .bind(owner, sha256)
+    .all<ImageRow>();
+  return results[0] ? rowToImage(results[0]) : null;
 }
 
 export async function ownerTotals(
@@ -99,8 +123,8 @@ export async function insertImage(
 ): Promise<MediaImage | null> {
   const createdAt = Date.now();
   const result = await env.MEDIA_DB.prepare(
-    `INSERT OR IGNORE INTO images (id, owner, app, content_type, byte_size, width, height, sha256, original_name, created_at, document, source)
-     SELECT ?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?12, ?13
+    `INSERT OR IGNORE INTO images (id, owner, app, content_type, byte_size, width, height, sha256, original_name, created_at, document, source, arrived_at)
+     SELECT ?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?12, ?13, ?14
      WHERE (?11 IS NULL OR (SELECT COALESCE(SUM(byte_size), 0) FROM images WHERE owner = ?2) + ?5 <= ?11)`,
   )
     .bind(
@@ -117,6 +141,7 @@ export async function insertImage(
       caps.maxBytes,
       row.document,
       row.source,
+      row.arrived_at ?? null,
     )
     .run();
   if (!result.meta.changes) return null;
@@ -193,7 +218,9 @@ export async function mergeOwner(
 
 // Every image an owner uploaded, in every app: their ids, for R2, then the rows.
 export async function deleteOwnerRows(env: Env, owner: string): Promise<string[]> {
-  const gone = await env.MEDIA_DB.prepare('DELETE FROM images WHERE owner = ? RETURNING id')
+  const gone = await env.MEDIA_DB.prepare(
+    `DELETE FROM images WHERE owner IN (?1, '${LEFT_PREFIX}' || ?1) RETURNING id`,
+  )
     .bind(owner)
     .all<{ id: string }>();
   return gone.results.map((r) => r.id);
@@ -202,7 +229,7 @@ export async function deleteOwnerRows(env: Env, owner: string): Promise<string[]
 // The pictures of a gallery whose team is gone (library/deleted-teams.ts) that nothing places, their rows deleted:
 // answers whose bytes go. In one statement, so a reference that lands meanwhile keeps its picture. Kept: one any
 // reference names, unconfirmed ones included; one newer than `before`, whose item may not have reported it yet; and one
-// from before team galleries began (team-move.ts), which a liveplanner plan that has not reported could still hold.
+// from before team galleries began (picture-moves/run.ts), which a liveplanner plan that has not reported could still hold.
 export async function deleteUnplacedRows(
   env: Env,
   owner: string,

@@ -21,7 +21,7 @@ import {
 import { readConnected } from './connected/publish-connected';
 import { servableImageIds } from './db';
 import { mediaClient } from './media';
-import { fetchWebPicture, mediaIdOf } from './publish/pictures';
+import { fetchWebPicture, mediaIdOf, sourceOfPicture } from './publish/pictures';
 import type { SiteEnv } from './types';
 
 // A Concept Graphic section's picture is drawn by the canvas export's renderer (section-library.md "Concept graphics").
@@ -138,7 +138,9 @@ async function picturesOf(
     if (id) {
       // Only one the site may serve, or one a connected read gave this person.
       if (!servable.has(id) && !connected.has(address)) return null;
-      const object = await media?.bytes(id);
+      // Named for whose picture it is, the connected item or the site: a moved one may hold its space's own copy
+      // (media.md "Pictures follow their file").
+      const object = await media?.bytes(id, sourceOfPicture(address, connected) ?? siteId);
       return object?.body ? new Response(object.body).arrayBuffer() : null;
     }
     if (!reads.web) {

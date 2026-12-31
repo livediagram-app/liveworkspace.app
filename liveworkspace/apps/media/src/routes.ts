@@ -56,6 +56,8 @@ import {
 import { MalformedJpegError, stripJpegMetadata } from './jpeg-strip';
 import { stripImageMetadata } from './image-strip';
 import { deleteItemPreviews } from './previews/store';
+import { heldImages } from './picture-moves/held';
+import { handleMoves, isMovesCaller } from './picture-moves/run';
 import { claimRef, syncRefs } from './refs';
 import { handleLibrary } from './library/routes';
 import {
@@ -68,6 +70,9 @@ import { ownLimits, proOn, uploadLimits } from './tier';
 import { handleOwnersUsage, isSubscriptionCaller } from './owners-usage';
 import { handleEmbedPreview } from './previews/embeds';
 import type { Defer } from './previews/store';
+
+// As many pictures as one document's report may name.
+const HELD_MAX = MEDIA_REFS_PER_DOCUMENT_MAX + MEDIA_REFS_MORE_MAX;
 
 const isId = (value: unknown): value is string =>
   typeof value === 'string' && value.length > 0 && value.length <= MEDIA_ID_MAX;
@@ -118,9 +123,19 @@ async function readJson(request: Request): Promise<unknown> {
 }
 
 // An image's bytes, with whose it is: for an app to serve to someone it has let in, or for the data export.
-async function imageBytes(env: Env, bucket: R2Bucket, id: string): Promise<Response> {
+async function imageBytes(
+  env: Env,
+  bucket: R2Bucket,
+  id: string,
+  document: string | null = null,
+): Promise<Response> {
   // The row and the bytes are asked for together: one wait, not two, on every image an app serves.
-  const [row, object] = await Promise.all([getImage(env, id), bucket.get(id)]);
+  let [row, object] = await Promise.all([getImage(env, id, document), bucket.get(id)]);
+  // The document holds another picture there (media.md "Pictures follow their file"): that one's bytes.
+  if (row && row.id !== id) {
+    await object?.body.cancel().catch(() => {});
+    object = await bucket.get(row.id);
+  }
   if (!row || !object) {
     // Bytes without a row (or the reverse) are never served, and an unread body is let go.
     await object?.body.cancel().catch(() => {});
@@ -179,6 +194,8 @@ export async function handleApp(
   if (await isSubscriptionCaller(request, env)) {
     return handleOwnersUsage(request, env, path, await readJson(request));
   }
+  // The index's one call: files moved, so their pictures follow (media.md "Pictures follow their file").
+  if (await isMovesCaller(request, env, path)) return handleMoves(env, defer);
   const app =
     (await callerApp(request, env)) ??
     ((await isFeedbackUpload(request, env, path)) ? FEEDBACK_APP : null);
@@ -224,14 +241,17 @@ export async function handleApp(
     }
     const id = segments[1];
     if (!isId(id)) return notFound();
-    // GET /app/images/<id>: the image and whose it is.
+    // The document a read is for: it may hold its space's own copy.
+    const named = url.searchParams.get('document');
+    const document = isId(named) ? named : null;
+    // GET /app/images/<id>[?document=]: the image and whose it is.
     if (segments.length === 2 && method === 'GET') {
-      const row = await getImage(env, id);
+      const row = await getImage(env, id, document);
       return row ? json({ image: rowToImage(row), owner: row.owner }) : notFound();
     }
-    // GET /app/images/<id>/bytes: the bytes, for the app to serve to someone it has let in.
+    // GET /app/images/<id>/bytes[?document=]: the bytes, for the app to serve to someone it has let in.
     if (segments.length === 3 && segments[2] === 'bytes' && method === 'GET') {
-      return imageBytes(env, bucket, id);
+      return imageBytes(env, bucket, id, document);
     }
     // DELETE /app/images/<id>?owner=: its owner removes it from their gallery.
     if (segments.length === 2 && method === 'DELETE') {
@@ -251,8 +271,7 @@ export async function handleApp(
     }
     // POST /app/images/<id>/release?document=: the document that claimed it no longer places it (media.md "Releases").
     if (segments.length === 3 && segments[2] === 'release' && method === 'POST') {
-      const document = url.searchParams.get('document');
-      if (!isId(document)) return badRequest('invalid_document');
+      if (!document) return badRequest('invalid_document');
       return json(await releaseImage(env, bucket, app, id, document));
     }
     return notFound();
@@ -306,6 +325,17 @@ export async function handleApp(
     if (!sync) return badRequest('invalid_body');
     await syncRefs(env, app, sync.documents, sync.complete === true, sync.pending);
     return ok();
+  }
+
+  // POST /app/held: which of these pictures a document now holds as another, for a copy of it to name.
+  if (segments[0] === 'held' && segments.length === 1 && method === 'POST') {
+    const body = (await readJson(request)) as { document?: unknown; images?: unknown } | undefined;
+    const images = body?.images;
+    if (!isId(body?.document)) return badRequest('invalid_document');
+    if (!Array.isArray(images) || images.length > HELD_MAX || !images.every(isId)) {
+      return badRequest('invalid_body');
+    }
+    return json({ held: await heldImages(env, body.document, images) });
   }
 
   if (segments[0] === 'owners') {
