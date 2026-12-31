@@ -1273,6 +1273,8 @@ An unset run attribute **inherits** the element field (`run.bold ?? el.textBold`
 
 **Double-clicking the empty canvas** (anywhere not on an element, palette, or popover) with a **mouse, trackpad or pen** drops a new **text element** at the click point and **immediately enters edit mode** on it. The text is centred on the cursor position. Press Enter to commit or Escape to cancel. Escape will leave an empty text element in place, which the user can then delete.
 
+**At every zoom.** The content layer is scaled with the zoom, so zoomed out most of the empty canvas is the surface around that layer (`<main>`). A double-click there adds text exactly as one on the layer does: anywhere on a page, and nowhere off the pages. On that surface it is the Select and Hand tools' gesture only: with another tool, or a tile armed to place or draw, a double-click there adds nothing. A locked tab, a hidden or locked layer and a session that may not add content still add nothing.
+
 ## Double-tap to zoom
 
 On desktop the viewport zooms on **Ctrl- or Cmd-scroll** and on a **trackpad pinch**, focused on the cursor (`useCanvasPinchZoom`). A mouse wheel's notch **eases** to its zoom step in about 180 ms (ease-out) with the point under the cursor held still, and so do the zoom buttons and keys about the canvas's middle; a further notch retargets the ease from where it is, a trackpad or touch pinch follows the fingers at once, and Reduce Motion zooms at once ([Smooth zoom](../../../../liveworkspace/docs/specs/011-workbench/smooth-zoom.md)).
