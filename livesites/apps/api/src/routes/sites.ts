@@ -396,7 +396,7 @@ export async function handleSiteRequest(ctx: SiteRouteContext): Promise<Response
       // first per-tab fetch already has data.
       if (seeded) {
         try {
-          await seedTabs(env, body.id, seeded, savedAt);
+          await seedTabs(env, body.id, seeded, owner, savedAt);
         } catch (error) {
           if (error instanceof TabTooLargeError) return payloadTooLarge();
           throw error;

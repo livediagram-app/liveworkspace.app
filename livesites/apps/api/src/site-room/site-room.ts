@@ -121,6 +121,7 @@ import {
   SITE_SOURCES_KEY,
   type SiteSources,
 } from './automations/site-sources';
+import { newNotedSources } from '../connected/source-people';
 import { LinkChanges } from '@liveworkspace/api-kit/room-link-changes';
 import type { IsOwnId } from '@liveworkspace/api-kit/hidden-people';
 
@@ -259,6 +260,8 @@ export class SiteRoom extends DurableObject<Env> {
   readonly collab: CollabWatch;
   // What the site asks the index to tell it of, for the rules that hear connected content change.
   readonly sources: SiteSources;
+  // Who a connected source came from, noted from the live ops before anyone has saved it (connected/source-people.ts).
+  readonly noted = newNotedSources();
 
   // The tab write queue. Every write this room makes to this site's tabs
   // runs through here ONE AT A TIME. A Durable Object only serialises the

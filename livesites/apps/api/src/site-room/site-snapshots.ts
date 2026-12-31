@@ -28,7 +28,9 @@ import type { SiteEnv } from '../types';
 import { readSiteMeta } from './site-content';
 import { exportSiteFile, readSiteFile } from './site-file';
 
-export function siteSnapshotDoor(env: SiteEnv, siteId: string): SnapshotDoor {
+// `by`: who puts a snapshot back, whom the connected sources it brings are held to (connected/source-people.ts); null for
+// a rule, which nobody is behind.
+export function siteSnapshotDoor(env: SiteEnv, siteId: string, by: string | null): SnapshotDoor {
   return {
     exportFile: async () =>
       snapshotTextOf(await exportSiteFile(env, siteId, null, { keepLinks: true })),
@@ -52,6 +54,7 @@ export function siteSnapshotDoor(env: SiteEnv, siteId: string): SnapshotDoor {
           env,
           siteId,
           revertedTabsOf<Omit<Tab, 'id' | 'name'>, TabConnection>(tabs),
+          by,
         );
       });
       return 'ok';
@@ -90,7 +93,7 @@ export async function serveSiteSnapshots(
     request: ctx.request,
     rest,
     caller: () => snapshotCaller(ctx, siteId),
-    door: () => siteSnapshotDoor(ctx.env, siteId),
+    door: () => siteSnapshotDoor(ctx.env, siteId, ctx.resolveOwner()),
     handle,
     // With Pro on, what the owner's tier keeps (liveworkspace/docs/specs/014-snapshots/snapshots.md "With Pro on"): the
     // owner is the index's grant's, and nothing is asked with Pro off.

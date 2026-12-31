@@ -12,6 +12,7 @@ import {
 import { SITE_TRASHED_CLOSE } from '@livesites/api-schema';
 import { disarmRoomAlarm } from '@liveworkspace/api-kit/room-alarm';
 import { CHANGESET_RETENTION_MS } from '@livesites/api-schema';
+import { dropOldSourcePeople } from '../connected/source-people';
 import { deleteOldChangesets } from '../db/changesets';
 import { forgetSiteMediaRefs } from '../media';
 import { siteShares } from './tab-shares';
@@ -163,6 +164,7 @@ export async function maintain(room: SiteRoom, now: number): Promise<void> {
   if (!env || !siteId || !room.schemaReady) return;
   try {
     const gone = await deleteOldChangesets(env, now - CHANGESET_RETENTION_MS);
+    await dropOldSourcePeople(env.SITE_DB, now);
     if (gone > 0) console.info('[changeset] retention', { siteId, deleted: gone });
   } catch (error) {
     console.warn('[site-room] upkeep failed', { siteId, error: String(error) });

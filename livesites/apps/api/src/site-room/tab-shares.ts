@@ -13,6 +13,7 @@ import { componentRefReplaceFromData } from '../db/components';
 import { servableImageIds } from '../db/image-grants';
 import { tabStatsOfData, tabStatsStatement } from '../db/tab-stats';
 import { tabWriteStatements } from '../db/tabs';
+import { sharedSourceStatements, sourcesMayBeGone } from '../connected/source-people';
 import type { SiteEnv } from '../types';
 import { sharedTabComponents, takeSharedTabComponents } from './component-share';
 import { indexAppClient } from '../index-service';
@@ -29,14 +30,16 @@ export const siteShares = createTabShares<SiteEnv>({
   // tab-share-scopes.ts): the same team, or the same person's own items.
   scopes: (env) => indexScopeLookup(indexAppClient(env)),
   // A tab taken in is stored as any new tab is: body, place, stats, image references, saved time.
-  insertTab: (env, siteId, tab, orderIndex) =>
-    tabWriteStatements(
+  insertTab: (env, siteId, tab, orderIndex) => [
+    ...tabWriteStatements(
       env,
       siteId,
       { ...(JSON.parse(tab.data) as Omit<Tab, 'id' | 'name'>), id: tab.id, name: tab.name },
       orderIndex,
       { advance: true },
     ),
+    ...sharedSourceStatements(env.SITE_DB, tab.data, Date.now()),
+  ],
   // A later body keeps what a local write keeps beside it.
   bodyTaken: (env, siteId, tab, now) => {
     const { stats } = tabStatsOfData(tab.data);
@@ -48,6 +51,8 @@ export const siteShares = createTabShares<SiteEnv>({
       tabStatsStatement(env, tab.id, stats, now),
       ...imageRefReplaceStatements(env, tab.id, tabImageRefIdsFromData(tab.data)),
       ...componentRefReplaceFromData(env, tab.id, tab.data),
+      ...sharedSourceStatements(env.SITE_DB, tab.data, now),
+      sourcesMayBeGone(env.SITE_DB, tab.data, now),
       env.SITE_DB.prepare('UPDATE site SET saved_at = ? WHERE id = ?').bind(now, siteId),
     ];
   },

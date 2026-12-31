@@ -12,6 +12,8 @@ import { componentIdsNamedBy, opFromScopedSender } from '../room-scope';
 import { gateClientOp } from '../room-op-gate';
 import { helloChangesRoster } from '@liveworkspace/api-kit/room-roster';
 import { type SessionAttachment } from '../room-session';
+import { noteLiveSources } from '../connected/source-people';
+import { ensureSchema } from './site-room-content';
 import type { SiteRoom } from './site-room';
 import { sequenceMutation } from '@liveworkspace/index-app/room/sessions/order';
 import { sendTo } from '@liveworkspace/index-app/room/sessions/sockets';
@@ -194,6 +196,15 @@ export function webSocketMessage(
         sender,
         session.reactionPerson ?? null,
       );
+      // Before anyone hears it: a connected source it brings is this sender's, whoever saves it.
+      if (room.storedSchema()) {
+        ensureSchema(room);
+        noteLiveSources(
+          { sql: room.state.storage.sql, writes: room.writes, noted: room.noted },
+          op,
+          session.reactionPerson ?? null,
+        );
+      }
       const seq = sequenceMutation(room, sender.id, op, ws);
       // A Participant's own comment reaction (docs/specs/012-collaboration/comment-reactions.md) is written by
       // the room, as stamped: a Participant never saves a whole tab.

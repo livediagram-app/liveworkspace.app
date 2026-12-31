@@ -69,7 +69,10 @@ export async function writeTabAtRev(
   const site = stampContactChoosers(w.next.site, w.stored.tab.site, w.author.id);
   const next = site === w.next.site ? w.next : { ...w.next, site };
   try {
-    const rev = await upsertTabAtRev(env, w.siteId, next, w.stored.orderIndex, w.stored.rev);
+    const rev = await upsertTabAtRev(env, w.siteId, next, w.stored.orderIndex, w.stored.rev, {
+      by: w.author.id,
+      stored: w.stored.tab,
+    });
     // Agent Made Changes for a write no changeset records (writeChangeset queues its own).
     if (w.tokenId)
       queueAgentChanged(env, {

@@ -187,7 +187,7 @@ describe('component_refs on every tab write', () => {
 
   it('seedTabs indexes every seeded tab', async () => {
     const db = withSiteItem();
-    await seedTabs(db.env, 'A', [tabUsing('t1', 'c1'), tabUsing('t2', 'c2')]);
+    await seedTabs(db.env, 'A', [tabUsing('t1', 'c1'), tabUsing('t2', 'c2')], 'user_ana');
     expect(refs(db.sql)).toEqual(['t1:c1', 't2:c2']);
   });
 
