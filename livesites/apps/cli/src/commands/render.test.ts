@@ -14,6 +14,8 @@ const PNG = [0x89, 0x50, 0x4e, 0x47];
 
 // How many times the tab's render was fetched.
 let renders = 0;
+// The query of the last render asked for.
+let asked = '';
 const host: Route = (_r, url) => {
   const path = url.pathname;
   if (path === '/api/capabilities')
@@ -31,6 +33,7 @@ const host: Route = (_r, url) => {
     });
   if (path === `/api/sites/${DOC}/tabs/main/render.svg`) {
     renders += 1;
+    asked = url.search;
     const page = url.searchParams.get('page');
     if (page === 'Back cover') return new Response('Not found', { status: 404 });
     if (page === '3') return Response.json({ error: 'forbidden' }, { status: 403 });
@@ -75,6 +78,16 @@ describe('tab render', () => {
     const refused = await cli(['tab', 'render', DOC, '--page', '3', '--svg', 'p.svg']);
     expect(refused.code).not.toBe(0);
     expect(refused.err).not.toContain('has no page');
+  });
+
+  it('asks for the width --breakpoint names, and says when a PNG is what it draws', async () => {
+    const svg = await cli(['tab', 'render', DOC, '--breakpoint', 'phone', '--svg', 'p.svg']);
+    expect([svg.code, asked]).toEqual([0, '?breakpoint=phone']);
+    const png = await cli(['tab', 'render', DOC, '--breakpoint', 'tablet', '--png', 'p.png']);
+    expect([png.code, asked]).toEqual([0, '?breakpoint=tablet&for=png']);
+    // Without it the api draws its own default.
+    await cli(['tab', 'render', DOC, '--svg', 'p.svg']);
+    expect(asked).toBe('');
   });
 
   it('needs exactly one of --png and --svg', async () => {
