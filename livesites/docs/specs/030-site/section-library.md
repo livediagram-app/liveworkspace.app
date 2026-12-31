@@ -651,5 +651,6 @@ and with one and with many items (a contact sheet of each kind's layouts side by
 kind are near-duplicates: a picture-and-words zigzag, a row of pictures or a ruled list appears once in a kind, and a
 second kind using one gives it a structure of its own (Case Studies' joined panels, Story's single numbered column,
 Filmstrip's full-width strip). And by tests: each builds from
-its sample, uses only theme tokens for colour, round-trips its content through `extractContent`, and swaps to every
+its sample, reads in every theme preset, light and dark (`section-contrast.test.ts`, by the contrast check itself),
+uses only theme tokens for colour, round-trips its content through `extractContent`, and swaps to every
 other variant of its kind keeping its heading.

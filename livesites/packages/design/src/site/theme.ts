@@ -2,7 +2,7 @@
 // shape gives, its motion's timings, and the CSS custom properties every page's CSS reads them through, so a theme
 // change restyles a page by changing its root's variables alone.
 import { contrastRatio, hexToOklch, isDark, mix, oklchToHex, type Oklch } from './colour';
-import { fixPalette, nearestPassing } from './contrast';
+import { fixPalette, nearestPassing, readablePalette } from './contrast';
 import { bodyFontId, siteFont, snapWeight } from './fonts';
 import type {
   ColourRef,
@@ -224,16 +224,35 @@ export function paletteVariables(p: ThemePalette): Record<string, string> {
   };
 }
 
-/** The accent a band in the text colour (a dark hero on a light page) draws its buttons, links and eyebrows in: the
- *  accent where it stands out from the band (3:1, as large text and controls need), else the page's background
- *  colour with the text colour as its ink, so a primary button never melts into its band. */
-export function bandAccent(p: ThemePalette): Record<string, string> {
-  const shows = contrastRatio(p.accent, p.text) >= 3;
+/** The accent a band draws in, on its `ground`, in its own `words` colour: for buttons, icons and headings the accent
+ *  where it stands out (3:1, as large text and controls need), else the band's words, so a primary button never melts
+ *  into its band; for small accent words (`at`: an eyebrow, a link) the accent only where it reads (4.5:1). */
+export function accentOnBand(p: ThemePalette, ground: string, words: string) {
+  const ratio = contrastRatio(p.accent, ground);
   return {
-    '--ls-band-accent': shows ? p.accent : p.background,
-    '--ls-band-accent-ink': shows ? p['accent-ink'] : p.text,
+    accent: ratio >= 3 ? p.accent : words,
+    ink: ratio >= 3 ? p['accent-ink'] : ground,
+    at: ratio >= 4.5 ? p.accent : words,
   };
 }
+
+const bandVariables = (b: ReturnType<typeof accentOnBand>): Record<string, string> => ({
+  '--ls-band-accent': b.accent,
+  '--ls-band-accent-ink': b.ink,
+  '--ls-band-at': b.at,
+});
+
+/** The accent a band in the text colour (a dark hero on a light page) draws its buttons, links and eyebrows in. */
+export const bandAccent = (p: ThemePalette): Record<string, string> =>
+  bandVariables(accentOnBand(p, p.text, p.background));
+
+/** What a band in the text colour reads where the dark palette `d` is drawn on a light theme (bandDarkCss): the
+ *  palette's surface as its ground and text as its words, with the accent that shows there. */
+export const bandDarkVariables = (d: ThemePalette): Record<string, string> => ({
+  '--ls-text': d.surface,
+  '--ls-background': d.text,
+  ...bandVariables(accentOnBand(d, d.surface, d.text)),
+});
 
 /** The theme as CSS custom properties, for the page root's style. */
 export function themeVariables(theme: SiteTheme): Record<string, string> {
@@ -291,4 +310,14 @@ export function deriveDarkPalette(light: ThemePalette): ThemePalette {
 /** The palette a theme draws in the dark: its own dark pair when it has one, else one made from its light palette. */
 export function darkPalette(theme: Pick<SiteTheme, 'palette' | 'dark'>): ThemePalette {
   return theme.dark ?? deriveDarkPalette(theme.palette);
+}
+
+/** The theme with a dark pair of its own where the one derived for it would leave accent words hard to read: the same
+ *  palette, its accent a step lighter. For a look being made (Shuffle, From a Photo, a preset over locked colours);
+ *  a saved site's derived palette is never moved under it, the contrast check offers this instead. */
+export function withReadableDark(theme: SiteTheme): SiteTheme {
+  if (theme.dark || isDark(theme.palette.background)) return theme;
+  const derived = deriveDarkPalette(theme.palette);
+  const dark = readablePalette(derived);
+  return dark.accent === derived.accent ? theme : { ...theme, dark };
 }

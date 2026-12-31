@@ -1,8 +1,13 @@
 // What the editor flags on a site after a change (docs/specs/024-agents/site-for-agents.md "change_site" answer):
-// each page whose route breaks a rule, and each colour pair of the theme that fails the contrast check.
-import { ROUTE_PROBLEM_TEXT, checkPalette, checkRoutes, type Site } from '@livesites/design/site';
-
-const ratio = (r: number) => `${(Math.floor(r * 10) / 10).toFixed(1)}:1`;
+// each page whose route breaks a rule, and the words that are hard to read where the site draws them.
+import { kindLabel } from '@livesites/templates/site';
+import {
+  ROUTE_PROBLEM_TEXT,
+  checkRoutes,
+  contrastLines,
+  siteContrast,
+  type Site,
+} from '@livesites/design/site';
 
 export function siteChecks(site: Site): string[] {
   const out: string[] = [];
@@ -10,10 +15,9 @@ export function siteChecks(site: Site): string[] {
     const page = site.pages.find((p) => p.id === id)!;
     out.push(`route ${page.route}: ${ROUTE_PROBLEM_TEXT[problem]}`);
   }
-  for (const r of checkPalette(site.theme.palette))
-    if (!r.pass)
-      out.push(
-        `contrast: ${r.label} is ${ratio(r.ratio)}, under ${r.min}:1 (theme fixContrast fixes it)`,
-      );
+  const contrast = contrastLines(site, siteContrast(site), kindLabel);
+  contrast.forEach((line, i) =>
+    out.push(`contrast: ${line}${i === 0 ? '; theme fixContrast fixes what it can' : ''}`),
+  );
   return out;
 }
