@@ -606,6 +606,18 @@ export const articles: Article[] = [
     apps: ['liveplanner'],
   },
   {
+    slug: 'form-rounds',
+    title: 'Repeat a Survey in Rounds',
+    description:
+      'Run the same form again at the same link, each round of answers kept apart, and see what changed since the last one.',
+    keywords:
+      'round rounds repeat survey again recurring regular monthly quarterly weekly pulse check team pulse wave compare comparison change changes trend over time better worse nps last time previous before start new round rename form forms summary results all rounds cannot be compared reworded',
+    category: 'Plan',
+    categorySlug: 'plan',
+    group: 'Forms and Dashboards',
+    apps: ['liveplanner'],
+  },
+  {
     slug: 'dashboards',
     title: 'Dashboards',
     description:

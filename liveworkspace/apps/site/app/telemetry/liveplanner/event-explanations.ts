@@ -769,6 +769,9 @@ export const EXACT: Readonly<Record<string, string>> = {
   'Form|Toggled|Open': 'Someone switched Accepting Responses on for a published form.',
   'Form|Toggled|Closed':
     'Someone switched Accepting Responses off: the link stays, showing the closed message.',
+  'Form|Started|Round':
+    'Someone started a new survey round of a form: the same questions and link, its responses kept apart.',
+  'Form|Renamed|Round': "Someone renamed one of a form's survey rounds.",
   'Form|Opened|Summary':
     "Someone opened a form's Summary: its responses summed up question by question.",
   'Form|Opened|NotTakingSuspended':
@@ -2707,6 +2710,8 @@ export const BY_ACTION: Readonly<Record<string, string>> = {
   'Form|Opened': "Someone pressed a form's Not Taking Responses warning, to see why and fix it.",
   'Form|Moved':
     'Someone synced a project kept Offline from Share Form, so its form could be published.',
+  'Form|Started': 'Someone started a new survey round of a form.',
+  'Form|Renamed': "Someone renamed one of a form's survey rounds.",
   'Form|Sent': 'A response came in through a form link.',
   'Form|Reported': 'Someone reported a form they were sent.',
   'Canvas|Used': 'Someone picked up one of the canvas tools or modes, or used a canvas feature.',

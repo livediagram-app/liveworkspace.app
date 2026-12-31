@@ -104,6 +104,12 @@ export const CLI_COMMANDS: readonly { type: string; command: string; what: strin
     what: 'publishing, closing or deleting a form’s link',
   },
   { type: 'FormTry', command: 'form try', what: 'filling in a form as a preview response' },
+  {
+    type: 'FormResults',
+    command: 'form results',
+    what: 'reading a form’s results, by survey round',
+  },
+  { type: 'FormRound', command: 'form round', what: 'starting or renaming a form’s survey round' },
   { type: 'TypeLs', command: 'type ls', what: 'listing a project’s card types' },
   { type: 'TypeApply', command: 'type apply', what: 'changing card types from a file' },
   { type: 'ChangesetApply', command: 'edit', what: 'applying edit operations from a file' },
