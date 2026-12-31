@@ -311,12 +311,25 @@ describe('Incoming Webhook', () => {
 describe('what the triggers cost a tab save', () => {
   // SQLite codes a table's triggers into every statement that writes the table, as that statement is compiled. A
   // Durable Object's `sql.exec` keeps compiled statements by their text, so a tab save, whose text never changes,
-  // pays for the engine's three triggers once per wake of the object and never again. Measured here, on workerd,
-  // against the same schema with the three dropped; the fresh-text figure (a statement compiled anew every time)
-  // is what a save would pay were nothing kept.
+  // pays for the engine's three triggers once per wake of the object and never again. Held here, on workerd, in two
+  // parts: the rows a save touches, counted by SQLite, against the same schema with the three dropped; and its time
+  // against the same save under a fresh text (a statement compiled anew every time), which is what every save would
+  // pay were nothing kept.
+  beforeAll(async () => {
+    await post('/bench', { name: 'with', setup: true, n: 1 });
+    await post('/bench', { name: 'without', setup: false, n: 1 });
+  });
+
+  it('is one row read while no rule is on, the probe of the empty rules table', async () => {
+    const rows = (name: string) =>
+      post<{ read: number; written: number }>('/bench', { name, rows: true });
+    const without = await rows('without');
+    expect(await rows('with')).toEqual({ read: without.read + 1, written: without.written });
+  });
+
   it('is nothing a save can feel while no rule is on, because exec reuses the compiled statement', async () => {
     // workerd has no CPU clock to read, so the saves are timed by the wall, and a shared runner's other jobs land
-    // on that clock at random. Many short samples, the four kinds taken in turn, each kind's least: whatever lands on
+    // on that clock at random. Many short samples, the three kinds taken in turn, each kind's least: whatever lands on
     // a sample only ever adds to it, so the least is the save's own cost, and every kind had the same quiet moments
     // to find it. (Three long runs of each, one kind after another, read 50 against 28 µs on a busy runner.)
     const N = 1_000;
@@ -324,26 +337,27 @@ describe('what the triggers cost a tab save', () => {
     const per = (ms: number) => (ms * 1000) / N;
     const bench = async (name: string, fresh: boolean) =>
       per((await post<{ ms: number }>('/bench', { name, n: N, fresh })).ms);
-    await post('/bench', { name: 'with', setup: true, n: 1 });
-    await post('/bench', { name: 'without', setup: false, n: 1 });
-    const best = { with: Infinity, without: Infinity, withFresh: Infinity, withoutFresh: Infinity };
+    const best = { with: Infinity, without: Infinity, fresh: Infinity };
     for (let round = 0; round < ROUNDS; round += 1) {
       best.with = Math.min(best.with, await bench('with', false));
       best.without = Math.min(best.without, await bench('without', false));
-      best.withFresh = Math.min(best.withFresh, await bench('with', true));
-      best.withoutFresh = Math.min(best.withoutFresh, await bench('without', true));
+      best.fresh = Math.min(best.fresh, await bench('with', true));
     }
     console.log(
       `[automations] a tab save on workerd, no rule on (µs, least of ${ROUNDS} × ${N}): ` +
         `${best.with.toFixed(1)} with the triggers, ${best.without.toFixed(1)} without; ` +
-        `compiled afresh each time: ${best.withFresh.toFixed(1)} with, ${best.withoutFresh.toFixed(1)} without`,
+        `compiled afresh each time: ${best.fresh.toFixed(1)} with`,
     );
-    // Reused: the triggers add no more than noise to a save (measured 14 against 14 µs, 2026-11-20). Held against what
-    // they add when compiled afresh, on the same runner in the same rounds, since that is what every save would pay were
-    // the statement not kept. A limit in µs, or as a share of the save, failed on a busy runner with nothing changed (40
-    // against 20 µs, and 35 against 17, 2026-12-29), when compiling afresh added 117 and 86.
-    expect(best.with - best.without).toBeLessThan((best.withFresh - best.withoutFresh) / 2);
-    // Compiled afresh they would cost tens of microseconds each time, which is what the reuse saves.
-    expect(best.withFresh).toBeGreaterThan(best.with);
+    // Both limits are shares of one figure, the save compiled afresh on the same runner in the same rounds, so they
+    // move with the runner's speed and are never a difference of two noisy figures (what the triggers add to a fresh
+    // save, once the limit, came out below zero on 2026-12-31: 162 µs with them, 169 without).
+    //
+    // Reused: compiled afresh, a save costs 6 times the reused one or more (258 against 40 µs, 215 against 35 and 162
+    // against 24 on the busiest runners seen, 90 against 11 on a laptop). Were the statement not kept, the two would
+    // be the same work and cost the same.
+    expect(best.with).toBeLessThan(best.fresh / 3);
+    // And the triggers add no more than noise to a reused save: 20, 18 and 7 µs on those runners, 1 on the laptop,
+    // under limits of 52, 43, 32 and 18. Compiling them is about two fifths of a fresh save, twice the limit.
+    expect(best.with - best.without).toBeLessThan(best.fresh / 5);
   }, 120_000);
 });

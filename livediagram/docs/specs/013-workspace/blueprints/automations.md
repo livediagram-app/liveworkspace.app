@@ -344,7 +344,9 @@ The api's tests run the room on node:sqlite (`@liveworkspace/index-app/testing` 
 `test/workerd-automations/automations.workerd.test.ts` runs the real `DocumentRoom` on workerd through wrangler's
 `unstable_dev` (as `packages/api-kit/test/workerd-body` does), with nothing persisted: the schema, the triggers silent
 with no rule on, a tab added and removed with who, a Scheduled rule, an Edited, Then Quiet settle, Take Snapshot and
-Revert to Snapshot, an Incoming Webhook call with a good and a bad signature, and the trigger cost above.
+Revert to Snapshot, an Incoming Webhook call with a good and a bad signature, and the trigger cost above: with no
+rule on, the triggers add one row read and no write to a save, and a save takes less than a third of the time of one
+compiled afresh.
 
 ## Editor
 
