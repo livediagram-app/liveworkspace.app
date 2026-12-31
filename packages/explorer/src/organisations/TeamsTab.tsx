@@ -19,6 +19,7 @@ import { MUTED } from '../ui/classes';
 import { PencilIcon, SparkleIcon, TeamIcon, TrashIcon } from '../ui/icons';
 import { SECONDARY_BUTTON } from './styles';
 import { namesLine, OrgList, OrgRow, StatusPill, Tile } from './org-list';
+import { FreePlanBadge } from '../teams/plan-badge';
 import { LazyTeamPicture } from '../teams/lazy-team-logo';
 
 /** A team's Pro Tier, as its row's Pro column shows it: paying for itself, Pro through the organisation's live
@@ -44,7 +45,7 @@ export function TeamsTab({
   onRename: (team: OrganisationTeam) => void;
   onDelete: (team: OrganisationTeam) => void;
 }) {
-  const { navigate, onWorkspace } = useExplorer();
+  const { navigate, onWorkspace, viewHref } = useExplorer();
   const [find, setFind] = useState('');
   const admin = page.organisation.myRole === 'admin';
   const needle = find.trim().toLowerCase();
@@ -136,7 +137,26 @@ export function TeamsTab({
                 status={
                   // Read only here (owner, 2026-12-12): which teams are Pro is chosen on Billing. Pro is the one Pro
                   // badge used everywhere (owner, 2026-12-12).
-                  billing ? <TierPill tier={teamTier(row, subscribed)} /> : null
+                  billing ? (
+                    <TierPill
+                      tier={teamTier(row, subscribed)}
+                      team={team}
+                      // A team its own admin may subscribe goes to the pricing page; one the reader can't, or any
+                      // while the organisation pays, is turned on in Billing (subscription.md "The Free Plan badge").
+                      billing={
+                        team.myRole === 'admin' && !subscribed
+                          ? null
+                          : {
+                              href: viewHref({
+                                kind: 'organisation',
+                                id: page.organisation.id,
+                                tab: 'billing',
+                              }),
+                              open: onBilling,
+                            }
+                      }
+                    />
+                  ) : null
                 }
                 actions={
                   <>
@@ -199,13 +219,19 @@ export function TeamsTab({
 }
 
 /** The Pro column's pill for a team's tier. */
-function TierPill({ tier }: { tier: TeamTier }) {
+function TierPill({
+  tier,
+  team,
+  billing,
+}: {
+  tier: TeamTier;
+  team: OrganisationTeam;
+  billing: { href: string; open: () => void } | null;
+}) {
   if (tier === 'pays-itself') return <StatusPill tone="neutral">Pays itself</StatusPill>;
   if (tier === 'pro') return <ProBadge size="md" />;
   return (
-    <StatusPill tone="free" data-organisation-team-free="">
-      Free
-    </StatusPill>
+    <FreePlanBadge teamId={team.id} name={team.name} canUpgrade look="row" inExplorer={billing} />
   );
 }
 

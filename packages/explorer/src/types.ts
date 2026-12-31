@@ -81,6 +81,7 @@ export type WorkspaceTelemetryType =
   | 'Widget.Added'
   | 'Widget.Removed'
   | 'Pro.Upgrade'
+  | 'Pro.Badge'
   | 'Invitation.Joined'
   | 'Invitation.Declined'
   | 'Organisation.Restricted'

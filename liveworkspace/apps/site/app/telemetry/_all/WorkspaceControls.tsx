@@ -23,6 +23,7 @@ const NAMES: Record<string, string> = {
   'Widget.Added': 'Widget Added',
   'Widget.Removed': 'Widget Removed',
   'Pro.Upgrade': 'Pro Card: Upgrade',
+  'Pro.Badge': 'Free Plan Badge',
   'Invitation.Joined': 'Team Invitation Joined',
   'Invitation.Declined': 'Team Invitation Declined',
   'Organisation.Restricted': 'Restrict Members On',
