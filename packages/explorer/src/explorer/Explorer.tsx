@@ -55,9 +55,9 @@ import {
   SectionsDrawer,
   ShapeLibrariesView,
   SpaceDashboard,
+  SpacePage,
   WalkthroughsView,
 } from './lazy-panes';
-import { SpacePage } from './space-tabs/SpacePage';
 import { useOwnUsage } from './space-tabs/own-usage';
 import { useOwnPeople } from './space-tabs/own-people';
 import { moveFilesCount, spaceTabOfView } from './space-tabs/space';

@@ -153,6 +153,28 @@ describe('the Explorer’s lists on the first load', () => {
   });
 });
 
+describe('a space’s page on the Explorer’s first load', () => {
+  const explorer = (file: string) => read(join('../../../packages/explorer/src', file));
+
+  it('loads from its own chunk, with the team page and the rules it needs', () => {
+    // Everyone's own space took the team page's shape, and /explorer went to 392.2 KiB (Work Tracker 2078). Home draws no
+    // space's page (packages/explorer/src/explorer/panes-lazy-load.test.ts scans every module).
+    const imports = staticImports(explorer('explorer/Explorer.tsx'));
+    expect(imports).not.toContain('./space-tabs/SpacePage');
+    expect(imports).not.toContain('./TeamPane');
+    const panes = explorer('explorer/lazy-panes.ts');
+    expect(staticImports(panes)).not.toContain('./TeamPane');
+    expect(panes).toContain("import('./space-tabs/SpacePage')");
+  });
+
+  it('the account client takes only New Team’s unconfirmed code, not every team error’s words', () => {
+    // The table is about 3.8 KB of sentences, said only by the dialogs and pages that make a change.
+    const client = explorer('data/teams.ts');
+    expect(client).toContain("import { TEAM_CREATE_UNCONFIRMED } from './team-unconfirmed'");
+    expect(client).not.toMatch(/^import\s[^;]*from '\.\/team-errors'/m);
+  });
+});
+
 describe('opening an item ahead in the Explorer’s first load', () => {
   const explorer = (path: string) => read(join('../../../packages/explorer/src/explorer', path));
 
