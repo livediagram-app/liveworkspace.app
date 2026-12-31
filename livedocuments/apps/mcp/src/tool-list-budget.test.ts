@@ -26,6 +26,8 @@
 // list (127,147 before, 107,090 measured with list_layouts itself). A new layout or category no longer grows it: a
 // category's layouts are only ever in list_layouts' answer.
 // Raised to 108,300 when upload_image took an SVG and the size to draw it at (Work Tracker 2139: 108,232).
+// Raised to 108,700 for On a Date, Approval Given and Publish a Site in change_rules' format (Work Tracker 2112:
+// 108,655 after trimming them).
 import { describe, expect, it, vi } from 'vitest';
 vi.mock('./image-result', () => ({
   imageResult: (value: Record<string, unknown>) => ({
@@ -36,7 +38,7 @@ vi.mock('./image-result', () => ({
 import { compactToolList } from '@liveworkspace/mcp-kit/tool-list-compact';
 import { connectTestClient } from './mcp-test-client';
 
-export const TOOL_LIST_BUDGET_BYTES = 108_300;
+export const TOOL_LIST_BUDGET_BYTES = 108_700;
 const SCHEMA_RESOURCE = 'livedocuments://schema/elements';
 
 type Listed = {

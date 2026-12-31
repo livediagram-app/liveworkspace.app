@@ -81,6 +81,14 @@ describe('sectionTitle', () => {
     };
     expect(of({ root: root({ name: 'Offer' }) })).toBe('Offer');
     expect(of({})).toBe('Winter offer');
+    // Its heading before the small line over it.
+    const text = (id: string, words: string, textStyle?: 'h2'): SiteNode => ({
+      id,
+      type: 'text',
+      props: { text: words, ...(textStyle ? { textStyle } : {}) },
+    });
+    const words = [text('a', 'Bakery and cafe'), text('b', 'Bread at six', 'h2')];
+    expect(of({ root: root({ children: words }) })).toBe('Bread at six');
     expect(of({ root: root({ children: [] }) })).toBe('Cta');
     expect(of({ root: root({ name: 'x'.repeat(90) }) })).toHaveLength(60);
   });

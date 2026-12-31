@@ -57,12 +57,20 @@ export function sectionTitle(site: Pick<Site, 'components'>, section: SiteSectio
   return text.length > NAME_MAX ? `${text.slice(0, NAME_MAX - 1).trimEnd()}…` : text;
 }
 
-function headingOf(node: SiteNode): string {
-  const words = node.type === 'text' ? node.props.text?.replace(/\s+/g, ' ').trim() : '';
-  if (words) return words;
-  for (const child of node.children ?? []) {
-    const found = headingOf(child);
-    if (found) return found;
-  }
-  return '';
+// The words of its first heading, else of its first text: the small line over a heading comes first in most layouts and
+// says less.
+const HEADINGS: ReadonlySet<string> = new Set(['display', 'h1', 'h2', 'h3']);
+function headingOf(root: SiteNode): string {
+  let first = '';
+  const walk = (node: SiteNode): string => {
+    const words = node.type === 'text' ? node.props.text?.replace(/\s+/g, ' ').trim() : '';
+    if (words && HEADINGS.has(node.props.textStyle ?? '')) return words;
+    if (words) first ||= words;
+    for (const child of node.children ?? []) {
+      const found = walk(child);
+      if (found) return found;
+    }
+    return '';
+  };
+  return walk(root) || first;
 }

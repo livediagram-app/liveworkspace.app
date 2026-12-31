@@ -31,12 +31,10 @@ export const onDateTrigger = (ends: boolean): TriggerKind =>
     group: 'Time',
     line: 'one chosen day comes, once',
     format:
-      '{"kind":"on_date","on":"YYYY-MM-DD","at":"HH:MM" on the quarter hour' +
+      '{"kind":"on_date","on":"YYYY-MM-DD","at":"HH:MM"' +
       (ends ? ',"until"?:{"on":"YYYY-MM-DD","at":"HH:MM"}' : '') +
-      '} (once, on that day' +
-      (ends
-        ? '; with until, the rule runs again then, and a step that shows or hides does the opposite'
-        : '') +
+      '} (once' +
+      (ends ? '; again at until, a step that shows or hides doing the opposite' : '') +
       ')',
     hears: [],
     time: true,

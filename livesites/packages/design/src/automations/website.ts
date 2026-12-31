@@ -74,8 +74,8 @@ const connectedTrigger = defineTrigger<ConnectedChanged & ItemPart>({
   group: WEBSITE_GROUP,
   line: 'something the site shows from another app was edited, then left for five minutes',
   format:
-    '{"kind":"connected_changed","source"?:the id of an item the site shows,"name"?:its name} (five minutes after ' +
-    'the last edit; with no source, anything the site shows)',
+    '{"kind":"connected_changed","source"?:id of an item it shows,"name"?} (5 minutes after its last edit; no source: ' +
+    'anything it shows)',
   hears: [],
   personless: true,
   read: (value, path) => ({
@@ -110,9 +110,7 @@ const waitingTrigger = defineTrigger<ChangesWaiting & ItemPart>({
   name: 'Changes Waiting',
   group: WEBSITE_GROUP,
   line: 'changes have waited unpublished for a number of days',
-  format:
-    `{"kind":"changes_waiting","days":1 to ${WAITING_DAYS_MAX},"at":"HH:MM" on the quarter hour} (unpublished for ` +
-    'that many days, checked daily; once each time changes are left that long)',
+  format: `{"kind":"changes_waiting","days":1 to ${WAITING_DAYS_MAX},"at":"HH:MM"} (changes left unpublished that long)`,
   hears: [],
   time: true,
   counts: true,
@@ -162,7 +160,7 @@ const publishSite = defineAction<{ kind: 'publish_site' } & ItemPart>({
   group: WEBSITE_GROUP,
   line: 'sends every waiting change live, with the checks and limits of the Publish button',
   format:
-    '{"kind":"publish_site"} (every waiting change goes live together, as the rule’s author; never a first publish)',
+    '{"kind":"publish_site"} (every waiting change, as the rule’s author; never a first publish)',
   // The site's content is read, never written: an edit made while it publishes is still its person's.
   writes: false,
   read: () => ({ kind: PUBLISH_SITE }),
@@ -201,9 +199,8 @@ const showSection = defineAction<ShowSection & ItemPart>({
   group: WEBSITE_GROUP,
   line: 'shows a section, or hides it, on every device; it goes live with the next publish',
   format:
-    '{"kind":"show_section","section":a section’s id,"show":true to show it or false to hide it,"name"?:its name,' +
-    '"except"?:["tablet","phone"] (devices it stays hidden on)} (follow it with publish_site for visitors to see it; ' +
-    'at the end of an on_date trigger with until it does the opposite)',
+    '{"kind":"show_section","section":section id,"show":true|false,"name"?,"except"?:["tablet","phone"]} (add ' +
+    'publish_site for visitors to see it; undone at an on_date’s until)',
   read: (value, path) => ({
     kind: SHOW_SECTION,
     section: id(value['section'], `${path}.section`),

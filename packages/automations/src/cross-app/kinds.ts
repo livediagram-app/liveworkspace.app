@@ -254,8 +254,8 @@ const sitePublish = defineAction<Part<SitePublishStep>>({
   group: CROSS_APP_GROUP,
   line: 'publishes a livesites site, as you, with every change waiting on it',
   format:
-    `{"kind":"site_publish",${TARGET_FORMAT('"livesites"')}} (every change waiting goes live, with the checks and ` +
-    'limits of its Publish button; never a first publish; top level only)',
+    `{"kind":"site_publish",${TARGET_FORMAT('"livesites"')}} (every waiting change goes live; never a first ` +
+    'publish; top level only)',
   top: true,
   read: (v, path) => readSitePublish(v, path),
   defaults: () => ({ kind: 'site_publish', target: { app: 'livesites', item: '', title: '' } }),

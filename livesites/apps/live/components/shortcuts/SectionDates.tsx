@@ -190,6 +190,7 @@ function DatesWindow({
   );
   const { from, until } = dates;
   const problem = datesProblem(dates, timeZone, now);
+  const hidesNow = !startsNow(from, timeZone, now) && !sectionHidden(site, section);
   const name = useMemo(() => sectionTitle(site, section), [site, section]);
   const shown = rule?.steps.find((s) => s.kind === SHOW_SECTION) as ShowSection | undefined;
   const set = () => {
@@ -261,6 +262,7 @@ function DatesWindow({
           {until
             ? 'The site publishes on both days, with everything else changed by then. Leave Until empty to keep it up.'
             : 'The site publishes that day, with everything else changed by then. Pick Until to take it down again.'}
+          {hidesNow ? ' Until then it is hidden, from visitors with your next publish.' : ''}
           {section.componentId
             ? ' This section is a component, so it shows and hides everywhere it is used.'
             : ''}
