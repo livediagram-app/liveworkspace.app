@@ -14,7 +14,6 @@ import { liveDoc } from '../db/test-image-fixtures';
 import { upsertTab } from '../db/tabs';
 import { clearMediaOwnersForTests, mediaClient, mediaOwner } from '../media';
 import { clearImageGrantCachesForTests } from '../db/image-grants';
-import type { Env } from '../types';
 
 // handleImages over the real media service (liveworkspace/docs/specs/006-media/media.md), in this process. The index's
 // grant on a document and its lookup of items are stood in for.
@@ -72,7 +71,7 @@ describe('the byte read of a PDF', () => {
     // A PDF reaches a gallery only through liveplanner's Email to Board; the owner's read here is any image's
     // (liveworkspace/docs/specs/006-media/media.md "PDFs": never active content wherever an app passes it on).
     const pdf = new TextEncoder().encode('%PDF-1.7\n%%EOF\n');
-    const stored = await mediaClient(db().env as Env)!.upload({
+    const stored = await mediaClient(db().env)!.upload({
       owner: await mediaOwner('user_ada'),
       bytes: pdf.buffer,
       contentType: 'application/pdf',

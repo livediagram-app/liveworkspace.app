@@ -80,7 +80,7 @@ describe('the component library in a Drive file', () => {
       name: 'Nav',
       width: 10,
       height: 10,
-      elements: [box('e1') as ShapeElement],
+      elements: [box('e1')],
       updatedAt: 3,
     };
     await putComponent(db.env as SiteEnv, main);

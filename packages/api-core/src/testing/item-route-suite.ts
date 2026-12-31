@@ -457,7 +457,7 @@ export function describeItemRoute(
         const whole = await time(`/api/${item}s/P`);
         const tabs = await time(`/api/${item}s/P/tabs`);
         // console.info is quiet in this file; the measurement is worth seeing.
-        console.log(
+        console.debug(
           `[tabs] 60 tabs of 150 elements: whole item ${whole.ms.toFixed(1)} ms ${whole.bytes} B, tabs ${tabs.ms.toFixed(1)} ms ${tabs.bytes} B`,
         );
         expect(tabs.bytes).toBeLessThan(whole.bytes);

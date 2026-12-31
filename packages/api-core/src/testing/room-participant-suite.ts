@@ -12,6 +12,9 @@ import {
   wsOf,
 } from './room-participant-kit';
 
+/** An add at the third place, whatever else it carries. */
+const added: unknown = expect.objectContaining({ kind: 'add', at: 2 });
+
 type RoomBinding = Parameters<typeof participantRoom>[0];
 
 // A Participant in the room (docs/specs/013-workspace/share-roles.md "Integrity"): content ops go through the
@@ -52,7 +55,7 @@ export function describeParticipantAdds(
         expect(ops(s)).toEqual([
           expect.objectContaining({
             from: 'system',
-            op: { kind: 'el', tabId: 't1', op: expect.objectContaining({ kind: 'add', at: 2 }) },
+            op: { kind: 'el', tabId: 't1', op: added },
           }),
         ]);
       }
@@ -76,7 +79,7 @@ export function describeParticipantAdds(
         expect(ops(editor)).toEqual([
           expect.objectContaining({
             from: 'P',
-            op: { kind: 'el', tabId: 't1', op: expect.objectContaining({ kind: 'add', at: 2 }) },
+            op: { kind: 'el', tabId: 't1', op: added },
           }),
         ]);
       },
@@ -199,7 +202,9 @@ export function describeParticipantAdds(
       const part = join('P', 'participate', ME);
       const sent = [{ kind: 'el', tabId: 't1', op: { kind: 'remove', id: 'ed' } }, ...f.editorOps];
       for (const op of sent) await send(room, editor, op);
-      expect(ops(part)).toEqual(sent.map((op) => expect.objectContaining({ from: 'E', op })));
+      expect(ops(part)).toEqual(
+        sent.map((op): unknown => expect.objectContaining({ from: 'E', op })),
+      );
       expect(tabStore.writes).toBe(0);
     });
 
@@ -228,7 +233,7 @@ export function describeParticipantAdds(
         expect(ops(editor)).toEqual([expect.objectContaining({ from: 'P', op: dot })]);
         expect(tabStore.writes).toBe(0);
         await vi.advanceTimersByTimeAsync(f.answersFlushMs!);
-        expect(JSON.parse(tabStore.data!)).toHaveProperty('vote.votes', { ed: ['key-P'] });
+        expect(JSON.parse(tabStore.data)).toHaveProperty('vote.votes', { ed: ['key-P'] });
       });
     });
   });
