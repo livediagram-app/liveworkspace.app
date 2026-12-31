@@ -48,7 +48,7 @@ const plan = (id: string, archivedAt: number | null) => ({
   archivedAt,
 });
 
-const handed = () => JSON.parse(screen.getByText(/^\{/).textContent!);
+const handed = () => JSON.parse(screen.getByText(/^\{/).textContent) as unknown;
 
 beforeEach(() => {
   harness.state = {
