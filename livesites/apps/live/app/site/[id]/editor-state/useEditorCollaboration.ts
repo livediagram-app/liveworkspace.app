@@ -2,7 +2,7 @@ import { useModeDefaultTool } from '@liveworkspace/workbench/hooks/editor/useMod
 import { useOpenFilePutAway } from '@liveworkspace/workbench/hooks/persistence/useOpenFilePutAway';
 import { useCallback, useEffect, useMemo, useRef } from 'react';
 import { useCommentMentions } from '@/hooks/collab/useCommentMentions';
-import { useAddCustomColour } from '@/hooks/editor/useAddCustomColour';
+import { useAddCustomColour } from '@liveworkspace/workbench/hooks/editor/useAddCustomColour';
 import { useEditorBroadcast } from '@/hooks/collab/useEditorBroadcast';
 import { useCommentReactionScope } from '@/hooks/collab/useCommentReactionScope';
 import { participantKey } from '@/lib/identity';

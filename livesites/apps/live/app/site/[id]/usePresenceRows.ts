@@ -14,7 +14,7 @@ import type { Participant } from '@/lib/identity';
 import { useOwnPicture } from '@/lib/own-picture';
 import type { PresenceClock } from './usePresenceState';
 import type { AgentPresence } from '@livesites/api-schema';
-import { foldAgentPresence } from '@/lib/agent-presence-rows';
+import { foldAgentPresence } from '@liveworkspace/workbench/lib/agent-presence-rows';
 import { buildParticipantsByTab, buildRemoteCursorRows } from '@/lib/presence-rows';
 
 type PresenceRowsDeps = {

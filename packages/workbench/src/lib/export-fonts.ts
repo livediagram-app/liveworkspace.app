@@ -103,6 +103,29 @@ export function createFontEmbedder({
   return { embeddedFontFaces, embeddedFontFaceCss };
 }
 
+/** A Google Fonts stylesheet's Latin faces with their files inlined, for a caller that names the stylesheet itself (a
+ *  theme's faces). Empty when anything fails; kept per stylesheet, and an empty answer is asked for again next time. */
+const hrefCache = new Map<string, Promise<string>>();
+export function embeddedFaceCssFromHref(href: string, fetchImpl?: FetchLike): Promise<string> {
+  if (!href) return Promise.resolve('');
+  const hit = hrefCache.get(href);
+  if (hit) return hit;
+  const doFetch = fetchImpl ?? fetch;
+  const pending = (async () => {
+    const res = await doFetch(href);
+    if (!res.ok) return '';
+    const blocks = latinFaceBlocks(await res.text());
+    return (await Promise.all(blocks.map((b) => inlineUrls(b, doFetch))))
+      .filter(Boolean)
+      .join('\n');
+  })().catch(() => '');
+  hrefCache.set(href, pending);
+  void pending.then((css) => {
+    if (!css && hrefCache.get(href) === pending) hrefCache.delete(href);
+  });
+  return pending;
+}
+
 /** The embedder over the faces every product shares. */
 export const { embeddedFontFaces, embeddedFontFaceCss } = createFontEmbedder({
   fonts: FONTS,

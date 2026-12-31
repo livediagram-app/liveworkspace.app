@@ -23,7 +23,7 @@ Derived from [New version prompt](../new-version-prompt.md).
 | `apps/api/src/responses.ts`                                        | `CORS_HEADERS` exposes the header                                                                     |
 | `apps/api/src/site-room/site-room.ts`                              | Sends the room format message on `hello`                                                              |
 | `packages/api-schema/src/room-messages.ts`                         | The `format` kind on `ServerMessage` and `RoomIncoming`                                               |
-| `apps/live/lib/server-release.ts`                                  | The page's server release store (format number and build id, docs/specs/016-platform/stale-builds.md) |
+| `../packages/workbench/src/lib/server-release.ts`                  | The page's server release store (format number and build id, docs/specs/016-platform/stale-builds.md) |
 | `apps/live/lib/api/core.ts`                                        | `apiFetch` notes the header                                                                           |
 | `apps/live/lib/api/room.ts`                                        | The room client notes the message                                                                     |
 | `../packages/workbench/src/lib/reload-when-saved.ts`               | `reloadWhenSaved`: wait for a settled save, then reload, or give up                                   |
@@ -45,7 +45,7 @@ export function parseSiteFormat(value: unknown): number | null; // a positive in
 // apps/api/src/server-release-header.ts
 export function withServerRelease(response: Response, buildId: string | null | undefined): Response;
 
-// apps/live/lib/server-release.ts
+// ../packages/workbench/src/lib/server-release.ts
 export function noteServerSiteFormat(value: unknown): void; // ignores anything unparsable
 export function serverSiteFormat(): number | null;
 export function subscribeServerRelease(listener: () => void): () => void;
@@ -201,7 +201,7 @@ The number is not a secret and grants nothing; a forged value can only show a re
 | Format parsing                                                              | `packages/api-schema/src/site-format.test.ts`                           |
 | Header on responses, not on a 101; CORS exposes it                          | `apps/api/src/server-release-header.test.ts`                            |
 | Room sends its format on hello                                              | `apps/api/src/site-room.test.ts`                                        |
-| Store keeps the maximum, notifies on rise, ignores junk                     | `apps/live/lib/server-release.test.ts`                                  |
+| Store keeps the maximum, notifies on rise, ignores junk                     | `../packages/workbench/src/lib/server-release.test.ts`                  |
 | `apiFetch` and the room client note the number                              | `apps/live/lib/api/core.test.ts`, `apps/live/lib/api/room.test.ts`      |
 | Reload waits for a settled save, gives up after the wait                    | `../packages/workbench/src/lib/reload-when-saved.test.ts`               |
 | Build meta read, page check: same, newer, unknown, streaming stops, timeout | `../packages/workbench/src/lib/live-editor-build.test.ts`               |
