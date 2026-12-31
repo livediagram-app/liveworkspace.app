@@ -6,6 +6,7 @@ import {
   CROSS_APP_AUTHOR_DAY_MAX,
   CROSS_APP_HOPS_MAX,
   CROSS_APP_RULE_DAY_MAX,
+  isCrossAppKind,
   type App,
   type CrossAppRefusal,
   type CrossAppTarget,
@@ -49,6 +50,21 @@ export const isAccessPause = (reason: string): boolean =>
 
 /** An access pause's reason after "Paused: ", its own "Stopped: " dropped: "no access to “Notes”". */
 export const accessPauseWords = (reason: string): string => reason.replace(/^Stopped: /, '');
+
+// Whether a step in another app stands anywhere among them, an If / Else's and a branch's own steps included.
+const hasCrossAppStep = (steps: readonly unknown[]): boolean =>
+  steps.some((s) => {
+    const step = s as { kind?: unknown; then?: unknown; else?: unknown };
+    return (
+      isCrossAppKind(step.kind) ||
+      [step.then, step.else].some((inner) => Array.isArray(inner) && hasCrossAppStep(inner))
+    );
+  });
+
+/** Whose rights a paused rule had, after its reason: its steps in other apps', or, for a rule whose own app's step lost
+ *  them (a site's Publish Site) and that has none elsewhere, the whole rule's. */
+export const actsAsWords = (steps: readonly unknown[]): string =>
+  hasCrossAppStep(steps) ? 'Its steps in other apps act as' : 'It acts as';
 
 /** A refusal's words for the step's line: the index's or the target's reason where it gave one. */
 export function refusalWords(

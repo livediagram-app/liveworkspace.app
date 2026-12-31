@@ -99,6 +99,7 @@ export function SitePanel({
   count,
   children,
   footer,
+  opensDialogs = false,
 }: {
   name: string;
   title: string;
@@ -111,6 +112,9 @@ export function SitePanel({
   actions?: ReactNode;
   children: ReactNode;
   footer?: ReactNode;
+  /** It opens a dialog of its own, which on a phone must draw over its sheet: the sheet stands at the dialogs' layer,
+   *  under whatever opens after it. */
+  opensDialogs?: boolean;
 }) {
   const phone = useIsMobileViewport();
   const { canEdit } = useSite();
@@ -137,7 +141,7 @@ export function SitePanel({
   );
   if (phone) {
     return (
-      <PhoneDrawer name={name} onClose={onClose}>
+      <PhoneDrawer name={name} onClose={onClose} layer={opensDialogs ? 'modal' : 'popover'}>
         <div className="flex max-h-[min(78dvh,640px)] min-h-0 flex-col">
           {header}
           <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain">{children}</div>

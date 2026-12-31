@@ -76,7 +76,7 @@ export function SectionDates({ site, section, commit }: SectionDatesProps) {
           onChange={show}
         />
       ) : (
-        <ShortcutSwitch label="Show Between Dates" checked={open} onChange={show} />
+        <ShortcutSwitch size="md" label="Show Between Dates" checked={open} onChange={show} />
       )}
       {open ? (
         <DatesWindow
@@ -304,6 +304,7 @@ function UntilFields({
           <DateInput
             id={id}
             compact
+            className="h-9 rounded-lg"
             value={value?.on}
             invalid={invalid}
             clearLabel="Clear Until"
@@ -326,7 +327,15 @@ function UntilFields({
               ))}
             </PanelSelect>
           ) : (
-            <TextInput id={id} compact disabled value="" placeholder="No end" readOnly />
+            <TextInput
+              id={id}
+              compact
+              className="h-9 rounded-lg"
+              disabled
+              value=""
+              placeholder="No end"
+              readOnly
+            />
           )
         }
       </PanelField>

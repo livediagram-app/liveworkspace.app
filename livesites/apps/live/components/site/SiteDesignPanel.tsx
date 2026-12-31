@@ -158,6 +158,7 @@ export function SiteDesignPanel() {
       title={title}
       help="editingASelection"
       onClose={() => setSiteEditor({ selection: null, panel: null })}
+      opensDialogs
     >
       <EditingLine
         bp={bp}

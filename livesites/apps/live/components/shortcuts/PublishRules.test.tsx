@@ -229,7 +229,9 @@ describe('the line in the foot', () => {
     expect(buttons()).toEqual(['Change', 'Turn Off', 'Open Rule']);
     fireEvent.click(screen.getByRole('button', { name: 'Turn Off' }));
     expect(await screen.findByText('Off. Nothing goes out by itself.')).toBeTruthy();
-    fireEvent.click(screen.getByRole('button', { name: 'Turn On' }));
+    const on = screen.getByRole('button', { name: 'Turn On' });
+    await waitFor(() => expect(on.getAttribute('aria-busy')).toBeNull());
+    fireEvent.click(on);
     await screen.findByText(/Next: /);
     expect(world.client.toggle.mock.calls.map((c) => c[2])).toEqual([false, true]);
   });

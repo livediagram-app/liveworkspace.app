@@ -98,7 +98,14 @@ export function PublishFoot({
           ) : null}
         </div>
       </Reveal>
-      <div className={formOpen ? 'hidden' : 'flex items-center gap-2'}>
+      <div
+        className={
+          formOpen
+            ? 'hidden'
+            : // On a phone the arrow takes the room, so Publish has a row of its own in reach of a thumb.
+              `flex items-center gap-2 ${rules && !confirming ? 'max-sm:flex-wrap' : ''}`
+        }
+      >
         {confirming && canUnpublish ? (
           <>
             <Button
@@ -131,10 +138,10 @@ export function PublishFoot({
             <span className="ml-auto">
               <PreviewButton />
             </span>
-            <span className="flex">
+            <span className={`flex ${rules ? 'max-sm:w-full' : ''}`}>
               <Button
                 size="md"
-                className={`min-w-28 ${rules ? 'rounded-r-none' : ''}`}
+                className={`min-w-28 ${rules ? 'rounded-r-none max-sm:flex-1' : ''}`}
                 variant={upToDate ? 'secondary' : 'primary'}
                 busy={running}
                 disabled={disabled && !running}

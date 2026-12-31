@@ -107,7 +107,7 @@ export function ShortcutCard({
           {actions.map((a) => (
             <ShortcutLink key={a.label} {...a} />
           ))}
-          <span className="ml-auto">
+          <span className="ml-auto flex">
             <ShortcutLink label="Open Rule" onSelect={onOpen} />
           </span>
         </div>
@@ -160,6 +160,7 @@ export function ShortcutSwitch({
   hint,
   checked,
   busy = false,
+  size = 'sm',
   onChange,
   ref,
 }: {
@@ -167,6 +168,8 @@ export function ShortcutSwitch({
   hint?: ReactNode;
   checked: boolean;
   busy?: boolean;
+  /** `md` among a section's Visibility switches, which are. */
+  size?: 'sm' | 'md';
   onChange: (on: boolean) => void;
   ref?: Ref<HTMLDivElement>;
 }) {
@@ -184,7 +187,7 @@ export function ShortcutSwitch({
           {label}
         </span>
         <Switch
-          size="sm"
+          size={size}
           coversRow
           checked={checked}
           busy={busy}

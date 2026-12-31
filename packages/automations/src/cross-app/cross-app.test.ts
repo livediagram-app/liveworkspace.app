@@ -19,6 +19,7 @@ import {
   noAccessWords,
   isAccessPause,
   accessPauseWords,
+  actsAsWords,
   CROSS_APP_NO_AUTHOR,
   refusalWords,
   targetWords,
@@ -282,5 +283,16 @@ describe('a step’s chip for an app whose sentence is its own', () => {
     expect(
       crossAppChip({ kind: 'inbox_notice', to: [{ value: 'a' }, { value: 'b' }] } as never),
     ).toBe('Notify 2 People');
+  });
+});
+
+describe('whose rights a paused rule had', () => {
+  it('is said of its steps in other apps, or of the whole rule where it has none', () => {
+    const away = { kind: 'plan_card' };
+    expect(actsAsWords([away])).toBe('Its steps in other apps act as');
+    expect(actsAsWords([{ kind: 'if', then: [], else: [away] }])).toBe(
+      'Its steps in other apps act as',
+    );
+    expect(actsAsWords([{ kind: 'publish_site' }])).toBe('It acts as');
   });
 });

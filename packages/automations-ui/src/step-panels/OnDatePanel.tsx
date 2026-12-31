@@ -41,6 +41,7 @@ export function DateTimeFields({
           <DateInput
             id={id}
             compact
+            className="h-9 rounded-lg"
             value={value.on || undefined}
             invalid={invalid}
             clearable={false}

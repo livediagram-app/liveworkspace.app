@@ -8,7 +8,7 @@
 
 import { useEffect, useRef, useState, type RefObject } from 'react';
 import type { AutomationResult } from '@liveworkspace/automations';
-import { accessPauseWords, isAccessPause } from '@liveworkspace/automations/cross-app';
+import { accessPauseWords, actsAsWords, isAccessPause } from '@liveworkspace/automations/cross-app';
 import { Button, CompactEmptyState, NoMatches, Select } from '@liveworkspace/ui';
 import { debugLog } from '@liveworkspace/workbench/lib/debug-log';
 import { BoltIcon } from './glyphs';
@@ -153,7 +153,7 @@ export function RunLog({
         >
           <span>
             <span className="font-semibold">Paused:</span>{' '}
-            {accessPauseWords(pausedOn.paused.reason)}. Its steps in other apps act as{' '}
+            {accessPauseWords(pausedOn.paused.reason)}. {actsAsWords(pausedOn.steps)}{' '}
             {pausedOn.edited.by.name}.
           </span>
           {onTakeOver ? (

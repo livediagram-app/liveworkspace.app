@@ -183,7 +183,7 @@ export function PublishArrow({
         onPointerEnter={() => void PublishTimeForm.preload()}
         onFocus={() => void PublishTimeForm.preload()}
         onClick={(e) => setAnchor(anchor ? null : e.currentTarget)}
-        className={`touch-target relative rounded-l-none px-2.5 ${
+        className={`touch-target relative rounded-l-none px-2.5 max-sm:min-w-11 ${
           quiet ? 'border-l-0' : 'border-l-white/30 dark:border-l-white/30'
         }`}
       >

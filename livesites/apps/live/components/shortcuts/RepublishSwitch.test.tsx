@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 // docs/specs/013-workspace/automations.md "Shortcuts", "Connected content": the switch in a connected section's From
 // and in Connect Content.
-import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import {
   acceptStatus,
@@ -53,6 +53,8 @@ describe('in a connected section’s From', () => {
         enabled: true,
       },
     ]);
+    // Held until the save has settled; then it is pressable again.
+    await waitFor(() => expect(toggle()!.getAttribute('aria-busy')).toBeNull());
     fireEvent.click(toggle()!);
     await screen.findByText(/Edits close together/);
     // Off, not gone: it is still listed in Automations.

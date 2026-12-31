@@ -15,7 +15,7 @@ import { lucideGlyph } from '@liveworkspace/ui';
 import { lucideEye, lucideGlobe, lucideX } from '@liveworkspace/icons/lucide';
 import { PANEL, at, type ToneClasses } from '@liveworkspace/ui/tile-picker/tile-scene';
 
-const Globe = lucideGlyph(lucideGlobe, 20);
+const Globe = lucideGlyph(lucideGlobe, 17);
 const Eye = lucideGlyph(lucideEye, 11);
 const Cross = lucideGlyph(lucideX, 8);
 
@@ -38,10 +38,10 @@ function ArtFrame({ children }: { children?: ReactNode }) {
   );
 }
 
-/** The web, as the Publish button's glyph draws it, on a round white tile. */
+/** The web, as the Publish button's glyph draws it, on a white tile. */
 function Web({ tone, children }: { tone: ToneClasses; children?: ReactNode }) {
   return (
-    <div className={`relative grid size-11 shrink-0 place-items-center rounded-full ${PANEL}`}>
+    <div className={`relative grid size-9 shrink-0 place-items-center ${PANEL}`}>
       <span className={tone.label}>
         <Globe aria-hidden />
       </span>
@@ -72,7 +72,8 @@ function Mark({
   );
 }
 
-const PAGE = 'h-[40px] w-[46px]';
+// Small enough that a trigger's picture and a step's stand side by side on a template's tile.
+const PAGE = 'h-[36px] w-[38px]';
 const BAR = 'h-[6px] rounded-[2px]';
 
 export const SITE_TRIGGER_SCENES: Readonly<Record<string, ItemVignette>> = {
@@ -102,7 +103,7 @@ export const SITE_TRIGGER_SCENES: Readonly<Record<string, ItemVignette>> = {
   ),
   // A page rises onto the web, a tick as it lands.
   site_published: ({ tone }) => (
-    <div className="relative flex shrink-0 items-center gap-2">
+    <div className="relative flex shrink-0 items-center gap-1.5">
       <div className="ats-t ats-drag" style={at('none', 'translate(-6px, 12px)', 80)}>
         <Page className={PAGE} />
       </div>
@@ -116,21 +117,21 @@ export const SITE_TRIGGER_SCENES: Readonly<Record<string, ItemVignette>> = {
   ),
   // A page stopped at a barrier, the web behind it untouched.
   publish_failed: ({ tone }) => (
-    <div className="relative flex shrink-0 items-center gap-2">
+    <div className="relative flex shrink-0 items-center gap-1.5">
       <div className="ats-t ats-drag relative" style={at('none', 'translateX(-12px)', 80)}>
         <Page className={PAGE} />
         <Mark solid="bg-red-600 text-white" d={320} className="-bottom-1.5 -right-1.5">
           <Cross aria-hidden />
         </Mark>
       </div>
-      <span className="h-[44px] w-[4px] shrink-0 rounded-full bg-red-300 dark:bg-red-500/60" />
+      <span className="h-[40px] w-[4px] shrink-0 rounded-full bg-red-300 dark:bg-red-500/60" />
       <Web tone={tone} />
       <Fire tone={tone} d={520} />
     </div>
   ),
   // A line is written in one app, then the same line on the site.
   connected_changed: ({ tone }) => (
-    <div className="relative flex shrink-0 items-center gap-3">
+    <div className="relative flex shrink-0 items-center gap-1.5">
       {[120, 420].map((d, i) => (
         <Page key={d} className={PAGE} lines={2}>
           <span
@@ -180,13 +181,13 @@ export const SITE_TRIGGER_SCENES: Readonly<Record<string, ItemVignette>> = {
 export const SITE_ACTION_SCENES: Readonly<Record<string, ItemVignette>> = {
   // Two waiting pages go to the web together.
   publish_site: ({ tone }) => (
-    <div className="relative flex shrink-0 items-center gap-2">
-      <div className="relative h-[48px] w-[54px]">
+    <div className="relative flex shrink-0 items-center gap-1.5">
+      <div className="relative h-[43px] w-[45px]">
         {[0, 1].map((i) => (
           <div
             key={i}
             className="ats-t ats-drag absolute"
-            style={{ left: i * 8, top: i * 8, ...at('none', 'translateX(-14px)', 80 + i * 90) }}
+            style={{ left: i * 7, top: i * 7, ...at('none', 'translateX(-14px)', 80 + i * 90) }}
           >
             <Page className={PAGE} />
           </div>
