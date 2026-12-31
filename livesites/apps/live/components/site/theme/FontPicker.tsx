@@ -57,7 +57,10 @@ export function FontPicker({
   const list = (
     <div
       className={
-        phone ? 'px-3 pb-4 pt-1' : `grid gap-x-3 p-3 ${columns.length > 1 ? 'grid-cols-3' : ''}`
+        // On a phone the list scrolls under the sheet's header, which stays with Back to Type and the close.
+        phone
+          ? 'min-h-0 overflow-y-auto overscroll-contain px-3 pb-4 pt-1'
+          : `grid gap-x-3 p-3 ${columns.length > 1 ? 'grid-cols-3' : ''}`
       }
     >
       {face.retired ? (
