@@ -60,7 +60,7 @@ to subdomains is a change there:
 
 - `publish_builds (id TEXT PRIMARY KEY, at INTEGER NOT NULL, by TEXT NOT NULL, by_name TEXT, kind TEXT NOT NULL CHECK (kind IN ('publish','rollback')), of_build TEXT, pages INTEGER NOT NULL, bytes INTEGER NOT NULL, manifest TEXT NOT NULL, kept INTEGER NOT NULL, rule TEXT)`:
   `rule` is the rule that made it, by id (absent for a person's): the rules' 20 an hour is a count of these. The manifest carries the build's fingerprints (for the changes count), its page weights and vitals, and whether it
-  showed the badge. The hourly count is a count of these rows.
+  showed the badge, and the connected sources it shows (`shown`, for a rule's source check). The hourly count is a count of these rows.
 - `publish_pictures (address TEXT PRIMARY KEY, sha TEXT NOT NULL, width INTEGER NOT NULL, height INTEGER NOT NULL, content_type TEXT NOT NULL, bytes INTEGER NOT NULL)`:
   by the address a node names, so a publish after the first reads no picture again.
 - `publish_meta (key TEXT PRIMARY KEY, value TEXT NOT NULL)`: `fonts:<stylesheet>`, the font files a Theme's faces
@@ -159,14 +159,15 @@ All under `/api/sites/<id>/publish`, answered inside the site's Durable Object a
 (`publish_running`, held from the first line so two presses together can't both begin), the events its rules hear once
 it is live or stopped, and what waited cleared. `rule-publish.ts` `publishByRule` stands before it:
 
-1. The author, asked of the index now (`authorRead`, `editor` on the whole site). No longer one: the run pauses the rule
-   (`NO_SITE_ACCESS`). The index unreachable: a failed run, nothing published, never a pause.
+1. The author, asked of the index now (`authorRead`, `editor` on the whole site). No longer one, or no account (a guest):
+   the run pauses the rule (`NO_SITE_ACCESS`). The index unreachable: a failed run, nothing published, never a pause.
 2. One already under way is waited for (`RUNNING_WAIT_MS`), then Skipped.
 3. `publishIdle`: the site must be live (never published, unpublished by hand, held or taken down are each Skipped with
    why), and something must differ from the live build, a part of the site or a source. Whether it is live is read again
    just before `goLive`, so a site taken down while it built stays down.
 4. The rules' share of the hour (`RULE_PUBLISH_PER_HOUR`, 20 of the site's 60) and the author's own rate limit.
-5. `runPublish` with an `authorReaderFor` reader: each source read by a grant minted for it, at View, as the author.
+5. `runPublish` with an `authorReaderFor` reader behind the source check (reads-and-publish.md "Publishing"): each source
+   read by a grant minted for it, at View, as the author, once it is live already or whoever put it there can open it.
 6. Stopped: `keepStopped` for the panel, and the owner emailed once for each rule and reason until a publish goes live.
 
 `status-for.ts` leaves `stopped` and `republished` out of the status for anyone but an Editor.

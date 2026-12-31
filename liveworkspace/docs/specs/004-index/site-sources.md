@@ -8,8 +8,9 @@ items as the rule's author. This spec is the index's part of both.
 ## Names
 
 - A **source** is an item, or a folder of articles, a site shows. The **author** is the person who last saved the rule.
+- A **connector** is the person who put a source on the site, as the site recorded it.
 - A **watch** is the index's note that a site wants word of a source for a rule of one author.
-- An **author read** is what the site asks the index for while a rule runs, in the author's place.
+- An **author read** is what the site asks the index for while a rule runs, in the author's place, or in a connector's.
 
 ## Word of a change
 
@@ -54,6 +55,14 @@ that began it is not started again.
   when they left the team, lost the link, or their account closed), then the item itself, exactly as if they had
   opened it. An item they can't read, one in the Trash and one that never existed all answer `404`; an archived one
   `409 archived`.
+- **An account only.** A guest's id is `400 invalid_read`, never read as an account, and a closed account's is
+  `403 author_no_access` from the moment its purge is asked for (`person_purges`), however far the purge has got. A watch
+  of theirs is told nothing.
+- **A connector is asked for the same way.** A site's rule may show a source nobody has published yet only when the
+  person who put it there can open it too
+  ([What a rule may publish](../../../../livesites/docs/specs/050-connected-content/connected-content.md#what-a-rule-may-publish)),
+  so the site asks as them with these same reads and the same checks: one who no longer edits the whole site is
+  `author_no_access`. The index does not know which of the two it is asked for, and trusts the site for neither.
 - **Reads only.** The grant is the index's ordinary signed grant (audience the item's app, that one item, the
   author), but always at View, so nothing it opens can write. Only the apps a site shows are granted.
 - **Never kept.** The room holds a grant in memory for the length of one run. It is never stored, logged or sent to a

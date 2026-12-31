@@ -67,7 +67,9 @@ needs an owner who can be reached about it.
 A rule publishes through the button's own path, as the person who made it
 ([Automations "Publish Site"](../013-workspace/automations.md#publish-site)): the same checks, moderation and history,
 at most 20 of the site's 60 an hour, never a first publish, and never while the site is unpublished, held or taken
-down. The panel's foot says when the next one is, and what stopped the last.
+down. A connected source goes out by a rule only when it is live already or whoever put it on the site can open it
+([Connected content "What a rule may publish"](../050-connected-content/connected-content.md#what-a-rule-may-publish)).
+The panel's foot says when the next one is, and what stopped the last.
 
 ### The address
 

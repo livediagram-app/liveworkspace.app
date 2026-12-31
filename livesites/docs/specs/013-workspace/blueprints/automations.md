@@ -101,7 +101,9 @@ both from the saved site, so the Rules list says when one is gone).
   "off" is redundant and dropped, so showing it again would show it there.
 - **One read a run.** `RuleSite` (`publish/rule-publish.ts`) is made for the run and gone with it: the index's answer
   on the author, the saved site and each source are read at most once, so what a condition compared is what the
-  publish sends. A value or condition no rule names reads nothing.
+  publish sends. A value or condition no rule names reads nothing. Every source it reads passes the source check first
+  (050-connected-content/blueprints/reads-and-publish.md "Publishing"), so no value, condition or test reads one the
+  publish would refuse.
 - **Free runs.** `kit.before` answers `free` for a rule whose only steps are Publish Site when `publishIdle` finds
   nothing new, before the owner's run is spent. It answers `later` for one due within 10 minutes of the last publish
   from connected content (`CONNECTED_PUBLISH_EVERY_MS`), and the settle is put off, not lost.

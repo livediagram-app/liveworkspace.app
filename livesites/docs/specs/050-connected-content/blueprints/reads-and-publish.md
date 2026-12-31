@@ -107,6 +107,35 @@ Worker's request, so the bearer is passed into the Durable Object as `X-Publish-
 - A publish a rule makes reads as the rule's author (`reader-env.ts` `authorReaderFor`): the index mints a read-only
   grant at View for each item, made for that run and never kept. `readOnce` shares one read between the check for
   anything new and the publish.
+- **The source check** (connected-content.md "What a rule may publish"), `connected/source-check.ts` `checkedReader`,
+  stands between that reader and everything a rule reads, inside `readOnce`: the publish, what waits, the checks'
+  problems, Test Rule and the values. For each source:
+  - `sourceKey(source)` is its identity: the parsed link as JSON with its keys sorted, without `name` and `submit`.
+  - The live build's manifest has `shown: Record<sourceKey, articleIds>`, written by every publish (a build from before
+    it has none, so nothing in it counts as live). A key in it reads as the author, with no second read.
+  - Otherwise `source_people` says who put it there. None, `''`, or an id that is no account (`user_`) refuses it
+    before any read. Each person but the author reads it first with an `authorReaderFor` of their own, then the author
+    does, and the two `version`s must be equal (both read once more when not, as an edit can land between them). A
+    form's own read asks nothing of the index, so each person's grant on its plan is asked for.
+  - A folder: every article the author reads that is not among its live ids must be among those each person reads.
+  - `SourceRefused` (`why: 'new' | 'unchecked'`) is a `ReadFailure`; `readConnected` words it without the source's name,
+    as `connected_not_by_hand`, grouped by kind alone.
+  - Connected Content Changed names its source only when the source is live, or the index says everyone who put it there
+    can open it (`mayName`); else it reads "Connected content changed".
+- **Who put it there** (`connected/source-people.ts`), in the site's own SQLite (`site-schema.ts` step 24):
+  `source_people (source, person, here, at)`, a row for each person a source is held to, `''` for nobody known; and
+  `source_traces (source, person, at)`, sources a live op carried that no save had stored, by the sender's reaction
+  person (a hash; the room holds no id).
+  - A save compares the site's keys before and after. The same: nothing is written. Else one statement, in the save's own
+    batch: each key added gets the writer's row, and `''` too when someone else's trace holds it; each key gone is marked
+    not `here`, and its people kept 30 days, so putting it back is held to them as well.
+  - The writers: the editor's whole and delta saves (`tab-put-route.ts`), an agent's site and style changes and a rule's
+    Show or Hide a Section (`tab-fields.ts`, `write.ts`), comments (`comment-routes.ts`), a create's tabs (`sites.ts`), a
+    copy, an import and a template (`site-content.ts` `importSiteCopy`), a snapshot put back (`site-snapshots.ts`; a
+    rule's is nobody's), a tab shared from another site (`tab-shares.ts`; nobody's) and a live op (`site-room-frames.ts`).
+    A Participant's writes change elements only.
+  - The daily upkeep drops what has been gone, and traces, for 30 days. Past 1,000 traces one row, `*`, stands for every
+    source. A closed account's rows become `''`.
 - `BuildInput.connected` carries the content by section id; the build never reads.
 - The live build's manifest records `connected: Record<sectionId, version>`; `publishStatus` counts a source whose
   current version differs as one change. The current versions are read the same way, as the person asking, at most

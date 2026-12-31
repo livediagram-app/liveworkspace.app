@@ -102,6 +102,14 @@ The [blueprint](blueprints/automations.md) holds how livesites wires the platfor
   can't pauses the rule at once ("Stopped: no access to this site"), and anyone who can edit the site may **Take Over
   Rule**. Connected content is read as the author too, with a short-lived read-only grant for each item the site
   shows, made when the rule runs and never kept.
+- **Never something only its author can open.** A person publishing looks at the page; a rule does not. So a rule
+  sends a connected source only when that exact source is live already, or when whoever put it on the site can open it
+  themselves at that moment
+  ([Connected content "What a rule may publish"](../050-connected-content/connected-content.md#what-a-rule-may-publish)).
+  Otherwise the publish is stopped: "The Articles section on the home page shows something new that hasn't been
+  published by hand yet. Publish once by hand, and the rule can take it from there." It never says the item's name.
+  Has Unpublished Changes, Has Problems, Test Rule and every value a message uses go through the same check.
+- **An account's rule only.** A guest's rule, or a closed account's, publishes nothing.
 - **It never makes a first publish.** Choosing the address and going public is a person's act: "Publish this site once
   by hand first". An unpublished site stays unpublished, and a held or taken-down one stays as it is. Each is Skipped,
   never a failure.
