@@ -326,6 +326,7 @@ describe('WorkKinds', () => {
       'Space',
       'Knowledgebase',
       'Site',
+      'Person',
     ]);
     expect(tiles.map((t) => t.getAttribute('href'))).toEqual(
       APPS.map((app) => href(app, EXPECTED[app].queries[0]!)),
