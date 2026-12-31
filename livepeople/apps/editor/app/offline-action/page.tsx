@@ -1,0 +1,14 @@
+import type { Metadata } from 'next';
+import { OfflineAction } from '@/components/dialogs/OfflineAction';
+
+// The action page for an Offline site (liveworkspace/docs/specs/004-index/one-explorer.md "Offline on
+// liveworkspace.app"): the Explorer on liveworkspace.app sends Sync, Delete, Move and Archive here, and it goes straight
+// back. No Explorer page: a line saying what it is doing, and a question only where one is needed.
+export const metadata: Metadata = {
+  title: 'Offline | livepeople',
+  robots: { index: false, follow: false },
+};
+
+export default function Page() {
+  return <OfflineAction />;
+}

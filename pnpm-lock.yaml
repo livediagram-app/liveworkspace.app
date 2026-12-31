@@ -6151,9 +6151,15 @@ importers:
       '@liveworkspace/snapshots':
         specifier: workspace:*
         version: link:../../../packages/snapshots
+      '@liveworkspace/subscription':
+        specifier: workspace:*
+        version: link:../../../packages/subscription
       '@liveworkspace/subscription-ui':
         specifier: workspace:*
         version: link:../../../packages/subscription-ui
+      '@liveworkspace/telemetry':
+        specifier: workspace:*
+        version: link:../../../packages/telemetry
       '@liveworkspace/telemetry-client':
         specifier: workspace:*
         version: link:../../../packages/telemetry-client
@@ -6576,6 +6582,9 @@ importers:
       '@liveworkspace/telemetry-client':
         specifier: workspace:*
         version: link:../../../packages/telemetry-client
+      '@liveworkspace/trusted-types':
+        specifier: workspace:*
+        version: link:../../../packages/trusted-types
       '@liveworkspace/ui':
         specifier: workspace:*
         version: link:../../../packages/ui

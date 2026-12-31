@@ -17,3 +17,11 @@ export const PERSON_TRASHED_ERROR = 'person_trashed';
  *  is marked with. */
 export const CLIENT_HEADER = 'X-Livepeople-Client';
 export const AGENT_HEADER = 'X-Livepeople-Agent';
+
+/** `GET /api/capabilities`: what this deployment can do. */
+export type CapabilitiesResponse = {
+  apiBase?: string;
+  authEnabled?: boolean;
+  emailEnabled: boolean;
+  personFormat?: number;
+};

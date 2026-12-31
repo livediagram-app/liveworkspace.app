@@ -376,6 +376,24 @@ export function requestSuite(testPerson: () => PersonRows) {
     });
   });
 
+  describe('a planned catchup', () => {
+    const planned = (record: object) => {
+      const store = testPerson();
+      ask(store, 'edit', 'PATCH', '', { details: { planned: { date: '2026-12-31' } } });
+      const { id, version } = added(store, { ...CATCHUP, date: '2026-12-31', draft: true });
+      expect(store.head()!.details.planned).not.toBeNull();
+      ask(store, 'edit', 'PUT', `records/${id}`, { version, record });
+      return store.head()!.details.planned;
+    };
+    it('is over once one is finished on its day or after', () => {
+      expect(planned({ ...CATCHUP, date: '2026-12-31', draft: false })).toBeNull();
+    });
+    it('is kept while the catchup is a draft, and for one logged from before it', () => {
+      expect(planned({ ...CATCHUP, date: '2026-12-31', draft: true })).not.toBeNull();
+      expect(planned({ ...CATCHUP, date: '2026-12-30', draft: false })).not.toBeNull();
+    });
+  });
+
   describe('an assistant', () => {
     it('is named on what it adds', () => {
       const store = testPerson();

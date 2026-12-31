@@ -109,6 +109,13 @@ function withHumanSharing(record: PersonRecord, held: PersonRecord | null, calle
   };
 }
 
+/** The catchup that was planned has happened once one is finished on its day or after, so the rhythm decides again. */
+function usePlanned(store: PersonRows, record: PersonRecord, now: number) {
+  const { name, details } = store.head()!;
+  if (record.kind !== 'catchup' || record.draft || !details.planned) return;
+  if (record.date >= details.planned.date) store.saveHead(name, { ...details, planned: null }, now);
+}
+
 const addRecord: Route = (asked) => {
   const { store, caller, body, context } = asked;
   // A viewer and a stranger are answered before what they sent is read.
@@ -131,6 +138,7 @@ const addRecord: Route = (asked) => {
     },
     context.now,
   );
+  usePlanned(store, read.record, context.now);
   return answer(201, recordFor(store.record(id)!, caller.id));
 };
 
@@ -154,6 +162,7 @@ const saveRecord: Route = (asked) => {
   if (!read.ok) return invalid(read.why);
   if (read.record.kind !== held.record.kind) return refuse(400, 'kind_fixed');
   store.saveRecord(id, withHumanSharing(read.record, held.record, caller), context.now);
+  usePlanned(store, read.record, context.now);
   return answer(200, recordFor(store.record(id)!, caller.id));
 };
 

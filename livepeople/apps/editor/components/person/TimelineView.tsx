@@ -1,0 +1,194 @@
+'use client';
+
+// The main view. Four layouts from the same cards: nothing is stretched, a wider screen gains columns.
+import { EmptyState, useNearViewport } from '@liveworkspace/ui';
+import { useEffect, useEffectEvent, useRef, useState } from 'react';
+import { monthAndYear, monthName } from '@/lib/person/dates';
+import { byMonth, recordsWords } from '@/lib/person/reading';
+import { Banner } from './Banner';
+import { Press, tintClass } from './bits';
+import { Composer, ComposerBar } from './Composer';
+import { firstName, useCan, usePersonPage } from './context';
+import { FileEmbed } from './FileEmbed';
+import * as Icon from './icons';
+import { NextCatchup } from './NextCatchup';
+import { discIcon, discTint, RecordCard } from './RecordCard';
+import {
+  ActionsCard,
+  ActionsLine,
+  FilesCard,
+  LastSix,
+  PerformanceCard,
+  ThemesCard,
+} from './SideCards';
+import { useBand } from './useBand';
+
+const MONTHS_FIRST = 3;
+const MONTHS_MORE = 6;
+
+function MoreMonths({ onNear }: { onNear: () => void }) {
+  const end = useRef<HTMLDivElement>(null);
+  const near = useNearViewport(end);
+  const onNearEvent = useEffectEvent(onNear);
+  useEffect(() => {
+    if (near) onNearEvent();
+  }, [near]);
+  return <div ref={end} className="h-px" />;
+}
+
+function Records({ spine }: { spine: boolean }) {
+  const { person, today, open } = usePersonPage();
+  const can = useCan();
+  const months = byMonth(person.records);
+  const [shown, setShown] = useState(MONTHS_FIRST);
+  if (months.length === 0)
+    return (
+      <EmptyState
+        icon={<Icon.Catchup size={26} />}
+        title={`Nothing About ${firstName(person.name)} Yet`}
+        description={
+          can('edit')
+            ? 'Log a catchup and it starts the timeline. Only you can see it until you share them.'
+            : 'What is written about them shows here.'
+        }
+      >
+        {can('edit') ? (
+          <Press look="own" onClick={() => open({ kind: 'catchup', id: null })}>
+            <Icon.Catchup />
+            Log Catchup
+          </Press>
+        ) : null}
+      </EmptyState>
+    );
+  return (
+    <>
+      {months.slice(0, shown).map(({ month, rows }) => {
+        const day = `${month}-01`;
+        return (
+          <section
+            key={month}
+            aria-labelledby={`month-${month}`}
+            className="flex flex-col gap-5 [contain-intrinsic-size:auto_600px] [content-visibility:auto]"
+          >
+            <div className="flex items-baseline gap-3 pt-1.5">
+              <h2
+                id={`month-${month}`}
+                className="text-[22px] leading-tight font-bold tracking-tight text-ink"
+              >
+                {day.slice(0, 4) === today.slice(0, 4) ? monthName(day) : monthAndYear(day)}
+              </h2>
+              <p className="text-sm text-muted">{recordsWords(rows.length)}</p>
+            </div>
+            <ol className="flex flex-col gap-5">
+              {rows.map((row) => (
+                <li key={row.id} id={`r-${row.id}`} className="flex scroll-mt-4 gap-[18px]">
+                  {spine ? (
+                    <div aria-hidden className="flex w-11 shrink-0 flex-col items-center">
+                      <span
+                        className={`relative z-[1] mt-3.5 flex size-11 shrink-0 items-center justify-center rounded-full shadow-[0_0_0_5px_var(--page)] ${tintClass(discTint(row.record))}`}
+                      >
+                        {discIcon(row.record, 21)}
+                      </span>
+                      <span className="-mb-8 w-0.5 flex-1 bg-own-spine" />
+                    </div>
+                  ) : null}
+                  <div className="min-w-0 flex-1">
+                    <RecordCard row={row} />
+                  </div>
+                </li>
+              ))}
+            </ol>
+          </section>
+        );
+      })}
+      {shown < months.length ? (
+        <MoreMonths key={shown} onNear={() => setShown((n) => n + MONTHS_MORE)} />
+      ) : null}
+    </>
+  );
+}
+
+const COLUMN = 'flex min-w-0 flex-col gap-5';
+
+export function TimelineView() {
+  const band = useBand();
+  const { person } = usePersonPage();
+  if (band === 'phone')
+    return (
+      <>
+        <Banner band={band} />
+        <div className={`${COLUMN} flex-1 px-4 pt-4 pb-2`}>
+          <NextCatchup stacked />
+          <ActionsLine />
+          <Records spine={false} />
+          <PerformanceCard />
+          <ThemesCard />
+          <FilesCard />
+        </div>
+        <ComposerBar />
+      </>
+    );
+  if (band === 'tablet')
+    return (
+      <>
+        <Banner band={band} />
+        <div className={`${COLUMN} px-6 pt-[22px] pb-10`}>
+          <NextCatchup stacked={false} />
+          <Composer />
+          <div className="grid auto-cols-fr grid-flow-col items-start gap-5 empty:hidden">
+            <ActionsCard />
+            <PerformanceCard />
+          </div>
+          <Records spine />
+          <div className="grid auto-cols-fr grid-flow-col items-start gap-5 empty:hidden">
+            <ThemesCard />
+            <FilesCard />
+          </div>
+        </div>
+      </>
+    );
+  if (band === 'desktop')
+    return (
+      <>
+        <Banner band={band} />
+        <div className="flex items-start gap-6 px-6 pt-[22px] pb-10">
+          <div className={`${COLUMN} flex-1`}>
+            <NextCatchup stacked={false} />
+            <Composer />
+            <Records spine />
+          </div>
+          <div className={`${COLUMN} w-[352px] shrink-0 empty:hidden`}>
+            <ActionsCard />
+            <PerformanceCard />
+            <ThemesCard />
+            <FilesCard />
+          </div>
+        </div>
+      </>
+    );
+  const latest = person.files.at(-1);
+  return (
+    <>
+      <Banner band={band} />
+      <div className="grid grid-cols-[440px_minmax(0,1fr)_420px_420px] items-start gap-8 px-10 pt-7 pb-12">
+        <div className={COLUMN}>
+          <NextCatchup stacked />
+          <ActionsCard />
+        </div>
+        <div className={COLUMN}>
+          <Composer />
+          <Records spine />
+        </div>
+        <div className={COLUMN}>
+          <PerformanceCard />
+          <ThemesCard />
+        </div>
+        <div className={COLUMN}>
+          <FilesCard />
+          <LastSix />
+          {latest ? <FileEmbed file={latest} height={320} /> : null}
+        </div>
+      </div>
+    </>
+  );
+}
