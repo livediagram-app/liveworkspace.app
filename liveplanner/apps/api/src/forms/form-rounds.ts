@@ -17,6 +17,7 @@ import {
   startRound,
   type FormDefinition,
 } from '@liveplanner/forms';
+import { formPatch } from '@liveplanner/project';
 import type { SheetPerson } from '@liveplanner/sheets';
 import {
   formResponseNumber,
@@ -103,10 +104,13 @@ async function writeRound(
         stored.orderIndex,
         stored.rev,
       );
+      const changed = formPatch(form, next.form);
       const op: RoomOp = {
         kind: 'tab-meta',
         tabId,
         patch: { form: next.form },
+        ...(changed ? { formPatch: changed } : {}),
+        // For an editor from before `formPatch`, which takes the rounds alone by this.
         formRounds: true,
       };
       await relayRoomOps(env, projectId, [op], '[forms] round');
