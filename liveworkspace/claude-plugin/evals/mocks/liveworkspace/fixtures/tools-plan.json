@@ -165,12 +165,12 @@
     },
     {
       "name": "archive_plan",
-      "does": "Move a plan the user owns to their Archived.",
+      "does": "Move a plan to its space's Archive, where its people still find it.",
       "readOnly": false
     },
     {
       "name": "unarchive_plan",
-      "does": "Move an archived plan back: to the top of the user's personal library, or into the folder or team named.",
+      "does": "Bring an archived plan back: to the top of its own space, or into the folder or space named.",
       "readOnly": false
     },
     {

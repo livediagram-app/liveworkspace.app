@@ -67,7 +67,7 @@ describe('apiRefusalOf', () => {
     expect(apiRefusalOf(new ApiError(409, JSON.stringify({ error: 'archived' })))).toEqual({
       code: 'archived',
       message:
-        "The api refused it: this sketch is archived, so it can't be opened or changed. Move it out of Archived with unarchive_sketch (or Change Folder in the Explorer) first.",
+        "The api refused it: this sketch is archived, so it can't be opened or changed. Move it out of Archived with unarchive_sketch (or Bring Back in the Explorer) first.",
     });
   });
 

@@ -3,7 +3,7 @@
 import { z } from 'zod';
 import { SITE_DESCRIBE_MAX } from '@livesites/templates/site/describe';
 import { themeIdSchema } from '@liveworkspace/agent-verbs/mcp/theme-id';
-import { findArchived } from './archive-tools';
+import { findArchived, findArchivedIn } from './archive-tools';
 import { TAB_VIEW_NAMES, VIEW_BUDGET_MAX } from '@livesites/api-schema';
 import {
   FINISHES,
@@ -67,6 +67,7 @@ export const findSitesShape = {
     ),
   limit: z.number().int().min(1).max(50).optional().describe('Max results (default 20).'),
   archived: findArchived,
+  archivedIn: findArchivedIn,
 };
 
 // What read_site fits every view to unless told otherwise (docs/specs/024-agents/site-views.md

@@ -4,7 +4,7 @@
 // `document`, so the tool names and `documentId` keep that word; everything a model reads says knowledgebase, and
 // what is inside one is a page. The page tools' shapes are knowledge-schema.ts.
 import { z } from 'zod';
-import { findArchived } from './archive-tools';
+import { findArchived, findArchivedIn } from './archive-tools';
 import { createAiEditingShape } from './ai-editing-tool';
 import { labelNamesInput } from './label-schema';
 import { ARTICLE_MARKDOWN_MAX, NAME_MAX_LENGTH, truncateName } from '@liveknowledge/document';
@@ -22,6 +22,7 @@ export const findDocumentsShape = {
     ),
   limit: z.number().int().min(1).max(50).optional().describe('Max results (default 20).'),
   archived: findArchived,
+  archivedIn: findArchivedIn,
 };
 
 // A knowledgebase or page name (docs/specs/006-document/name-length.md). Shortened with the same truncateName the
