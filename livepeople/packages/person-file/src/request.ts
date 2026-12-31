@@ -42,6 +42,8 @@ export type AskContext = {
   newId: () => string;
   /** Who keeps the file, for the email's own preview. */
   keeper: string | null;
+  /** Where its pictures and links lead, when that isn't livepeople.app. */
+  site?: string;
 };
 
 type Fields = Record<string, unknown>;
@@ -212,7 +214,7 @@ const previewSummary: Route = ({ store, caller, id, context }) => {
   if (record.draft) return none('draft');
   const to = store.head()!.details.email;
   if (!to) return none('no_email');
-  const email = summaryEmail(summaryFacts(record), context.keeper);
+  const email = summaryEmail(summaryFacts(record), context.keeper, { site: context.site });
   return email
     ? answer(200, { ok: true, to, ...email } satisfies SummaryPreview)
     : none('nothing_to_send');

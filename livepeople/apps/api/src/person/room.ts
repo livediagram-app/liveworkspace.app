@@ -55,7 +55,7 @@ import {
 } from '@liveworkspace/snapshots/server';
 import type { ItemTier } from '@liveworkspace/subscription';
 import { canOpen, profileOf, pusher, recipientsOf, teamPeople } from '../accounts';
-import { catchupDueEmail, notifier, recordUrl, sendEmail } from '../email';
+import { appBaseUrl, catchupDueEmail, notifier, recordUrl, sendEmail } from '../email';
 import { indexService } from '../index-service';
 import { json, notFound } from '../responses';
 import type { Env, RoomEnv } from '../types';
@@ -336,6 +336,7 @@ export class PersonRoom extends DurableObject<Env> {
       now: Date.now(),
       newId: () => crypto.randomUUID(),
       keeper,
+      site: appBaseUrl(this.roomEnv!),
       limits: {
         reviews: this.tier.limit('personReviews', null),
         ownScale: this.tier.limit('ownRatingScale', true),

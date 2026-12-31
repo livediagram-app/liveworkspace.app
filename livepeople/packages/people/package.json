@@ -18,7 +18,8 @@
     "clean": "rm -rf node_modules .turbo coverage"
   },
   "dependencies": {
-    "@liveworkspace/automations": "workspace:^"
+    "@liveworkspace/automations": "workspace:^",
+    "@liveworkspace/email": "workspace:^"
   },
   "devDependencies": {
     "@liveworkspace/oxlint-config": "workspace:*",

@@ -26,8 +26,8 @@ A rule can email a summary after a catchup. It is **off until set up**, and sett
 
 - It holds the date, the **agreed actions** and the **parts marked to share**. Nothing else exists in the function that
   writes it: it is given those three, never the catchup.
-- It goes to the one address in the file, after a **finished** catchup, once. It ends with who keeps the file and a link
-  to stop these emails.
+- It goes to the one address in the file, after a **finished** catchup, once. It says who it is from, wears the
+  look of every livepeople email, and ends with a link to stop these emails. It never mentions that a file is kept.
 - It never holds the sentiment, a performance entry, a theme, a reminder or an unmarked part.
 - With no email for the person it isn't sent, and the rule says so.
 - With no action and no marked part there is nothing to send, and nothing is.

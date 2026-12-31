@@ -3,11 +3,13 @@
 // The short questions: delete something, start a review, look at the summary email, move to the Trash.
 import type { SummaryPreview } from '@livepeople/api-schema';
 import { periodOf, type PeriodPreset, type ReviewContent } from '@livepeople/people';
+import { setSrcdoc } from '@liveworkspace/trusted-types';
+import { sanitizedHtml } from '@liveworkspace/trusted-types/sanitize';
 import { DateInput, Spinner } from '@liveworkspace/ui';
 import { ConfirmDialog } from '@liveworkspace/workbench/components/dialogs/ConfirmDialog';
 import { Dialog } from '@liveworkspace/workbench/components/dialogs/Dialog';
 import { explorerHref } from '@liveworkspace/workbench/lib/explorer-href';
-import { useEffect, useId, useState } from 'react';
+import { useEffect, useId, useRef, useState } from 'react';
 import { useToast } from '@/hooks/ui/useToast';
 import { removeKept } from '@/lib/offline/kept';
 import { plural } from '@/lib/person/dates';
@@ -315,12 +317,7 @@ export function SummaryDialog({ recordId, onClose }: { recordId: string; onClose
               <dt className="text-muted">Subject</dt>
               <dd className="font-medium wrap-anywhere text-ink">{preview.subject}</dd>
             </dl>
-            <iframe
-              title="The summary email"
-              sandbox=""
-              srcDoc={preview.html}
-              className="h-96 w-full bg-white"
-            />
+            <EmailFrame html={preview.html} />
           </div>
         ) : (
           <Quiet className="text-[15px]">{NOT_SENT[preview.why]}</Quiet>
@@ -336,5 +333,16 @@ export function SummaryDialog({ recordId, onClose }: { recordId: string; onClose
         </Press>
       </footer>
     </Dialog>
+  );
+}
+
+/** The email as it would arrive. Set through the shared sink: the page's Trusted Types header blocks a bare `srcDoc`. */
+function EmailFrame({ html }: { html: string }) {
+  const frame = useRef<HTMLIFrameElement>(null);
+  useEffect(() => {
+    if (frame.current) setSrcdoc(frame.current, sanitizedHtml(html, 'document'));
+  }, [html]);
+  return (
+    <iframe ref={frame} title="The summary email" sandbox="" className="h-96 w-full bg-white" />
   );
 }

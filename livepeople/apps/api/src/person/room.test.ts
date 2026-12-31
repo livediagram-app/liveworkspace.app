@@ -174,7 +174,9 @@ describe('the summary email', () => {
     expect(w.toPriya()).toHaveLength(1);
     const [sent] = w.toPriya();
     expect(sent!.to).toBe('priya@example.com');
-    expect(sent!.html.startsWith(preview.html)).toBe(true);
+    expect(sent!.html.replace(/href="[^"]*"( style="[^"]*">Stop these emails)/, 'href="#"$1')).toBe(
+      preview.html,
+    );
     expect(sent!.html).toContain('Olive Owner');
     for (const secret of ['Thinking of leaving', 'tough', 'A long month', 'Workload'])
       expect(JSON.stringify(sent).toLowerCase()).not.toContain(secret.toLowerCase());

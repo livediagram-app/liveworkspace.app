@@ -6651,6 +6651,9 @@ importers:
       '@liveworkspace/automations':
         specifier: workspace:^
         version: link:../../../packages/automations
+      '@liveworkspace/email':
+        specifier: workspace:^
+        version: link:../../../packages/email
     devDependencies:
       '@liveworkspace/oxlint-config':
         specifier: workspace:*

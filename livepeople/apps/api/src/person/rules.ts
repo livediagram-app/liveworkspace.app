@@ -14,7 +14,6 @@ import {
   type ItemRoomKit,
   type StepOutcome,
 } from '@liveworkspace/automations/room';
-import { xmlEscape } from '@liveworkspace/icons';
 import { accountsAllowance } from '@liveworkspace/index-app';
 import { accountCredentials, profileOf, recipientsOf, teamPeople } from '../accounts';
 import { appBaseUrl, automationEmailLook, emailEnabled, personUrl, sendEmail } from '../email';
@@ -58,8 +57,9 @@ const emailTheSummary =
     const { email: to } = store.head()!.details;
     if (!to) return failed('This person has no email address');
     const { name } = await profileOf(env, outline.ownerId);
-    const email = summaryEmail(summaryFacts(record), name);
-    if (!email) return failed('Nothing to send: no actions, and no part marked to share');
+    const facts = summaryFacts(record);
+    const written = (stop?: string) => summaryEmail(facts, name, { site: appBaseUrl(env), stop });
+    if (!written()) return failed('Nothing to send: no actions, and no part marked to share');
     const claim = claimAddresses(room.state.storage.sql, [to], now);
     if (claim.unsubscribed.length) return failed('They asked not to get these emails');
     const day = await withinOwnersDay(mailer.allowance, outline.ownerId, claim.send, now);
@@ -70,9 +70,7 @@ const emailTheSummary =
         optOutPage: mailer.optOutPage,
         compose: ({ unsubscribeUrl, unsubscribePage }) => ({
           kind: 'CatchupSummary' as const,
-          subject: email.subject,
-          html: `${email.html}<p><a href="${xmlEscape(unsubscribePage)}">Stop these emails</a></p>`,
-          text: `${email.text}\n\nStop these emails: ${unsubscribePage}`,
+          ...written(unsubscribePage)!,
           unsubscribeUrl,
           oneClick: true,
         }),

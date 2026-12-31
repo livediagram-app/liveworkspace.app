@@ -43,7 +43,7 @@ describe('the summary email', () => {
     expect(mail.subject).toBe('Your catchup on 4 May 2026');
     expect(mail.text).toContain('Book the room (by 11 May 2026)');
     expect(mail.text).toContain('Send the notes');
-    expect(mail.html).toContain('<h3>The launch</h3>');
+    expect(mail.html).toContain('<strong>The launch</strong>');
     expect(mail.text).toContain('We agreed the launch date.');
   });
   it('is not written when there is nothing to send', () => {
@@ -58,11 +58,26 @@ describe('the summary email', () => {
     const parts = [{ heading: '', text: '<img src=x> & "so"', shared: true }];
     const { html } = summaryEmail(summaryFacts({ ...catchup, parts }), null)!;
     expect(html).toContain('&lt;img src=x&gt; &amp; &quot;so&quot;');
-    expect(html).not.toContain('<img');
+    expect(html).not.toContain('<img src=x');
   });
   it('says who it is from, when that is known', () => {
     const mail = summaryEmail(summaryFacts(catchup), 'Olive <Owner>')!;
     expect(mail.text).toContain('From Olive <Owner>');
     expect(mail.html).toContain('From Olive &lt;Owner&gt;');
+  });
+  it('wears the look every livepeople email has, and never tells them a file is kept', () => {
+    const { html, text } = summaryEmail(summaryFacts(catchup), 'Olive', {
+      site: 'https://x.test',
+    })!;
+    expect(html).toContain('https://x.test/email/livepeople-mark-64.png');
+    expect(html + text).not.toMatch(/private|\bfile\b/i);
+  });
+  it('is the same email sent as previewed, but for where stopping it leads', () => {
+    const facts = summaryFacts(catchup);
+    const sent = summaryEmail(facts, 'Olive', { stop: 'https://x.test/stop?a=1&b=2' })!;
+    expect(sent.text).toContain('Stop these emails: https://x.test/stop?a=1&b=2');
+    expect(sent.html.replace('https://x.test/stop?a=1&amp;b=2', '#')).toBe(
+      summaryEmail(facts, 'Olive')!.html,
+    );
   });
 });

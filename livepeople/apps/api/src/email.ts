@@ -1,5 +1,6 @@
 // The emails livepeople sends. What one may say about someone is livepeople/docs/specs/013-workspace/privacy.md: their name,
 // and an action's own text to whoever it is assigned to.
+import { EMAIL_LOOK } from '@livepeople/people';
 import { accountAddresses, isAccountId } from '@liveworkspace/auth-client';
 import type { ItemEmailLook } from '@liveworkspace/automations/room';
 import { withoutTrailingSlashes } from '@liveworkspace/api-schema/url-slashes';
@@ -25,17 +26,7 @@ import {
 import { reportServerEvent } from './telemetry';
 import type { Env, RoomEnv } from './types';
 
-const GOLD = '#7d5a00';
-const layout = createEmailLayout({
-  brand: GOLD,
-  wordmarkAccent: GOLD,
-  bandGradient: 'linear-gradient(90deg,#ffe27a 0%,#f5c518 45%,#8f6800 100%)',
-  canvas: '#faf9f6',
-  logoPath: '/email/livepeople-mark-64.png',
-  wordmarkTail: 'people',
-  tagline: 'A private file for each person you support. Free and open source.',
-  accountFooter: 'You’re receiving this because you have a livepeople account.',
-});
+const layout = createEmailLayout(EMAIL_LOOK);
 
 export const appBaseUrl = (env: Env) =>
   withoutTrailingSlashes(env.APP_BASE_URL ?? 'https://www.livepeople.app');
@@ -134,7 +125,7 @@ export const automationEmailLook = (env: Env): ItemEmailLook => ({
   profileUrl: settingsUrl(env),
   noun: 'person',
   product: 'livepeople',
-  linkColour: GOLD,
+  linkColour: EMAIL_LOOK.brand,
 });
 
 const never = (): never => {
