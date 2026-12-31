@@ -74,7 +74,7 @@ function themeLines(site: Site): string[] {
   const palette = PALETTE_ROLES.map((r) => `${r} ${t.palette[r]}`).join(' ');
   const fails = siteContrast(site);
   return [
-    `theme: ${preset ? `${preset.label} (preset ${preset.id})` : 'custom'}; headings ${fontLabel(t.type.heading)} ${t.type.headingWeight}${t.type.headingUpper ? ' capitals' : ''}, body ${fontLabel(bodyFontId(t.type.body))} ${t.type.baseSize}px, scale ${t.type.scale}; ${t.shape} corners; motion ${t.motion}; dark mode for visitors ${t.darkMode ?? 'off'}; page transition ${t.transition ?? 'none'}${t.transitionSpeed ? ` ${t.transitionSpeed}` : ''}${t.locks?.length ? `; locked ${t.locks.join(', ')}` : ''}`,
+    `theme: ${preset ? `${preset.label} (preset ${preset.id})` : 'custom'}; headings ${fontLabel(t.type.heading)} ${t.type.headingWeight}${t.type.headingUpper ? ' capitals' : ''}${t.type.posterHeadings ? ', poster headings' : ''}, body ${fontLabel(bodyFontId(t.type.body))} ${t.type.baseSize}px, scale ${t.type.scale}; ${t.shape} corners; motion ${t.motion}; dark mode for visitors ${t.darkMode ?? 'off'}; page transition ${t.transition ?? 'none'}${t.transitionSpeed ? ` ${t.transitionSpeed}` : ''}${t.locks?.length ? `; locked ${t.locks.join(', ')}` : ''}`,
     `palette: ${palette}`,
     fails.length
       ? `contrast: ${contrastLines(site, fails, kindLabel).join('; ')}; change_site's theme fixContrast fixes what it can`

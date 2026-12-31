@@ -187,6 +187,8 @@ export type SiteChange =
       body?: string;
       headingWeight?: number;
       capitals?: boolean;
+      /** A hero heading of 24 letters or fewer may be drawn larger than Display. */
+      posterHeadings?: boolean;
       scale?: number;
       baseSize?: number;
       palette?: Record<string, string>;

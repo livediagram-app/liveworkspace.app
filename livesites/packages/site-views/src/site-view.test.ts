@@ -93,7 +93,7 @@ describe('siteView theme and head', () => {
       settings: { ...site.settings, name: '', language: 'en-GB' },
       theme: {
         ...theme,
-        type: { ...theme.type, heading: 'no-such-face', headingUpper: true },
+        type: { ...theme.type, heading: 'no-such-face', headingUpper: true, posterHeadings: true },
         locks: ['muted'],
         palette: { ...theme.palette, muted: theme.palette.surface },
       },
@@ -101,7 +101,7 @@ describe('siteView theme and head', () => {
     const text = viewText(custom);
     expect(text).toMatch(/^site "Untitled Site": \d+ pages, \d+ sections, language en-GB/);
     expect(text).toContain('theme: custom; headings no-such-face');
-    expect(text).toContain(' capitals,');
+    expect(text).toContain(' capitals, poster headings, body');
     expect(text).toContain('; locked muted');
     expect(text).toMatch(/contrast: .*\(needs [\d.]+:1\)/);
   });
