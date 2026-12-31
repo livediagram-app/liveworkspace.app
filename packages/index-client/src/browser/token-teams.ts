@@ -13,8 +13,9 @@ export function teamsOfToken(token: string | null): TokenTeam[] {
     ) as { teams?: unknown };
     if (!Array.isArray(claims.teams)) return [];
     return claims.teams.flatMap((team: unknown) => {
-      const t = team as { id?: unknown; name?: unknown };
-      return typeof t?.id === 'string' && typeof t.name === 'string'
+      const t = team as { id?: unknown; name?: unknown; own?: unknown };
+      // Their own space is no team of the list: it stands on its own there, as it always has.
+      return typeof t?.id === 'string' && typeof t.name === 'string' && t.own !== true
         ? [{ id: t.id, name: t.name }]
         : [];
     });
