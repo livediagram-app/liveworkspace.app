@@ -23,3 +23,13 @@ export function capStoredName(
   }
   return capped;
 }
+
+// A tab-scoped link's whole-tab save keeps the file name stored beside a connected tab's own name, or none when none is
+// stored (liveworkspace/docs/specs/004-index/connected-tabs.md "A tab's own name"): it is structure, as the name is.
+// Changes `body` in place; for a tab type that does not name the field, which a save still carries through.
+export function keepStoredTargetName(body: object, stored: object): void {
+  const next = body as { targetName?: unknown };
+  const { targetName } = stored as { targetName?: unknown };
+  if (targetName === undefined) delete next.targetName;
+  else next.targetName = targetName;
+}

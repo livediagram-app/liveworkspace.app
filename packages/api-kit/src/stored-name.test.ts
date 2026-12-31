@@ -1,6 +1,6 @@
 import { NAME_MAX_LENGTH } from '@liveworkspace/model-core/names';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { capStoredName } from './stored-name';
+import { capStoredName, keepStoredTargetName } from './stored-name';
 
 const long = 'Quarterly platform migration plan for the payments team and friends';
 
@@ -43,5 +43,21 @@ describe('capStoredName', () => {
     const atCap = 'x'.repeat(NAME_MAX_LENGTH);
     expect(capStoredName(atCap, null, 'tab')).toBe(atCap);
     expect([...capStoredName(`${atCap}x`, null, 'tab')].length).toBe(NAME_MAX_LENGTH);
+  });
+});
+
+describe('keepStoredTargetName', () => {
+  it('puts the stored file name back over a sent or missing one', () => {
+    const stored = { name: 'Plan', targetName: 'Launch plan' };
+    for (const body of [{ name: 'Plan', targetName: 'Forged' }, { name: 'Plan' }]) {
+      keepStoredTargetName(body, stored);
+      expect(body).toEqual(stored);
+    }
+  });
+
+  it('drops a sent file name when none is stored', () => {
+    const body = { name: 'Plan', targetName: 'Forged' };
+    keepStoredTargetName(body, { name: 'Plan' });
+    expect(body).toEqual({ name: 'Plan' });
   });
 });
