@@ -248,7 +248,7 @@ describe('drag and drop on the Explorer page', () => {
     expect(index.count('updateItem')).toBe(0);
   });
 
-  it('drags only what the person manages: never a link-shared item, nor a team folder', async () => {
+  it('drags only what the person manages: never a link-shared item; a team’s folder too', async () => {
     const index = createFakeIndex({
       items: [makeItem(1, { sharedVia: 'code1', access: 'view' })],
       folders: [folder('f1'), folder('tf', { teamId: 't1' })],
@@ -271,7 +271,7 @@ describe('drag and drop on the Explorer page', () => {
         hidden: true,
       })[0]!,
     );
-    expect((await findRow('tf')).getAttribute('draggable')).toBeNull();
+    expect((await findRow('tf')).getAttribute('draggable')).toBe('true');
   });
 
   it('wakes the Trash tab for the whole drag, and trashes what is dropped on it with an Undo', async () => {
@@ -378,6 +378,69 @@ describe('drag and drop on the Explorer page', () => {
     const dt = dragOnto(await findRow('Specs'), trashTab());
     expect(dt.types).toContain(FOLDER_DRAG_MIME);
     expect(await screen.findByRole('dialog', { name: /Delete “\u2068Specs\u2069”/ })).toBeTruthy();
+  });
+
+  // Work Tracker 2071: a folder drags as an item does, by Move Folder's rules.
+  const lastFolderUpdate = (index: ReturnType<typeof createFakeIndex>) =>
+    index.calls.filter((c) => c.method === 'updateFolder').at(-1)?.args;
+
+  it('moves a dragged folder quietly in its own space, and Ctrl+Z puts it back once', async () => {
+    const index = createFakeIndex({ folders: [folder('f1'), folder('f2')] });
+    renderPage(index);
+    dragOnto(await findRow('Specs'), rowOf('f2'));
+    await waitFor(() => expect(lastFolderUpdate(index)).toEqual(['f1', { parentId: 'f2' }]));
+    await waitFor(() => expect(said()).toBe('Moved “\u2068Specs\u2069” to \u2068f2\u2069.'));
+    expect(screen.queryByRole('button', { name: 'Undo' })).toBeNull();
+    undoKey();
+    await waitFor(() => expect(lastFolderUpdate(index)).toEqual(['f1', { parentId: null }]));
+    await waitFor(() =>
+      expect(said()).toBe('Moved “\u2068Specs\u2069” back to \u2068My Work\u2069.'),
+    );
+    undoKey();
+    await act(async () => {});
+    expect(index.count('updateFolder')).toBe(2);
+  });
+
+  it('opens what a folder’s move to another space does before anything moves', async () => {
+    const index = createFakeIndex({
+      folders: [folder('f1'), folder('tf', { teamId: 't1', name: 'Q3' })],
+    });
+    index.folderPlan.files = 3;
+    localStorage.setItem(EXPANDED_KEY, JSON.stringify(['my-work', 'team:t1']));
+    renderPage(index);
+    dragOnto(await findRow('Specs'), await findRow('Q3'));
+    const dialog = await screen.findByRole('dialog', { name: 'Move to folder' });
+    expect(await within(dialog).findByText('3 files go with it')).toBeTruthy();
+    expect(index.calls.find((c) => c.method === 'planFolderMove')?.args).toEqual(['f1', 't1']);
+    expect(index.count('updateFolder')).toBe(0);
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Move Folder' }));
+    await waitFor(() =>
+      expect(lastFolderUpdate(index)).toEqual([
+        'f1',
+        { teamId: 't1', parentId: 'tf', expect: 'v1' },
+      ]),
+    );
+  });
+
+  it('shows no target, and moves nothing, over itself, a folder in it or where it already is', async () => {
+    const index = createFakeIndex({
+      folders: [folder('f1'), folder('sub', { parentId: 'f1', name: 'Q3' })],
+    });
+    localStorage.setItem(EXPANDED_KEY, JSON.stringify(['my-work', 'f1']));
+    renderPage(index);
+    const specs = await findRow('Specs');
+    for (const target of [specs, await findRow('Q3'), rowOf('My Work')]) {
+      const dt = transfer();
+      fireEvent.dragStart(specs, { dataTransfer: dt });
+      fireEvent.dragEnter(target, { dataTransfer: dt });
+      fireEvent.dragOver(target, { dataTransfer: dt });
+      expect(target.getAttribute('data-drop-over')).toBeNull();
+      fireEvent.drop(target, { dataTransfer: dt });
+      fireEvent.dragEnd(specs, { dataTransfer: dt });
+    }
+    await act(async () => {});
+    expect(index.count('updateFolder')).toBe(0);
+    expect(screen.queryByRole('dialog')).toBeNull();
   });
 
   it('opens a closed folder a drag rests on', async () => {

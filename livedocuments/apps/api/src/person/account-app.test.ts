@@ -23,8 +23,8 @@ afterEach(() => {
 describe('account-app', () => {
   it('claims a milestone once, and only for an account livedocuments has seen', async () => {
     expect(await claimOwnerMilestone(env, 'user_a', 'firstShare')).toBe(false);
-    expect(await recordOwnerSighting(env, 'user_a')).toEqual({ first: true, method: 'Unknown' });
-    expect(await recordOwnerSighting(env, 'user_a')).toEqual({ first: false, method: 'Unknown' });
+    expect(await recordOwnerSighting(env, 'user_a')).toBe(true);
+    expect(await recordOwnerSighting(env, 'user_a')).toBe(false);
     expect(await claimOwnerMilestone(env, 'user_a', 'firstShare')).toBe(true);
     expect(await claimOwnerMilestone(env, 'user_a', 'firstShare')).toBe(false);
     expect(await claimOwnerMilestone(env, 'user_a', 'milestone')).toBe(true);

@@ -18,9 +18,7 @@ export const SERVER_EMITTED_EVENT_PAIRS: readonly string[] = [
   'Email·Sent',
   'Session·Attributed',
   'Session·SignedIn',
-  'Session·SignedInWith',
   'Session·SignedUp',
-  'Session·SignedUpWith',
   // Teams and API tokens are run on liveworkspace.app: accounts counts these as they happen, under the
   // app the person signed up through. Team·Created, ·Added and ·Removed stay the browser's too (a team
   // made in an app, an item moved into or out of a team); their accounts types (Member, Invite, Self,

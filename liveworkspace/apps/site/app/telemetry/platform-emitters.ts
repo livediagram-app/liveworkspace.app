@@ -12,6 +12,8 @@
 //   Token·Removed), under the app the person acting signed up through, so each app keeps its Team
 //   Activity and API Token charts. An account closed from liveworkspace.app's own Settings counts as
 //   Session·Deleted·Account the same way, in that app's Account Activity chart (Work Tracker 1758).
+//   And it counts each new liveworkspace account and each real sign-in by its method (Session·AccountCreated,
+//   Session·AccountSignedIn), under the app the sign-in was for, for every app's Sign-Ups and Sign-Ins by Method.
 // - The media Worker counts its own crashes and storage outages (`Error·Api·Internal.<Route>` and
 //   `·Unavailable.<Route>`, liveworkspace/apps/media src/telemetry.ts) under the app that called it, so every app's
 //   Server Crashes and Failed Requests charts show the service behind its pictures (Work Tracker 2011).
@@ -33,7 +35,9 @@
 import { existsSync } from 'node:fs';
 import { resolve } from 'node:path';
 import {
+  ACCOUNT_METHOD_EVENTS,
   EXPLORER_TELEMETRY_EVENTS,
+  isAccountMethodPair,
   TEAM_ITEM_TYPES,
   type TelemetryWireEvent,
 } from '@liveworkspace/telemetry';
@@ -62,10 +66,17 @@ function allPlatformEmitters(): Emit[] {
   return cached;
 }
 
+// The accounts Worker's new accounts and sign-ins by method, which the service takes for every app beside its vocabulary.
+const isMethodCount = (e: Emit) =>
+  typeof e.category === 'string' &&
+  typeof e.action === 'string' &&
+  isAccountMethodPair(e.category, e.action);
+
 // Whether an app's vocabulary takes an emit's category and action (its type is checked by the scan's
 // own rules, and may be computed).
 const takes = (vocabulary: Vocabulary | undefined, e: Emit) =>
   !vocabulary ||
+  isMethodCount(e) ||
   (typeof e.category === 'string' &&
     typeof e.action === 'string' &&
     vocabulary({ category: e.category, action: e.action, type: null }));
@@ -152,8 +163,14 @@ export function platformComputedEmitters(
       };
       continue;
     }
-    if (e.type !== COMPUTED || e.path !== EXPLORER_EMITTER) continue;
     const key = `${String(e.category)}·${String(e.action)}`;
+    if (e.type === COMPUTED && isMethodCount(e)) {
+      out[`${e.path} ${key}`] = {
+        values: ACCOUNT_METHOD_EVENTS[key as keyof typeof ACCOUNT_METHOD_EVENTS],
+      };
+      continue;
+    }
+    if (e.type !== COMPUTED || e.path !== EXPLORER_EMITTER) continue;
     const values = (EXPLORER_TELEMETRY_EVENTS as Record<string, readonly (string | null)[]>)[key];
     if (values) out[`${e.path} ${key}`] = { values };
   }

@@ -94,13 +94,16 @@ GitHub's numeric id (`accountSubject`, `account_provider_account_idx`). The call
 
 ### The method, for counting (`sign-in-method.ts`)
 
-- `session.create.after` calls `noteSession` before anything else: `methodOfRoute(ctx)` and `signUpClientId()`, then
-  `onSession` (`auth.ts`: `noteSignIn`, an in-memory queue of at most 1,000).
-- `index.ts` calls `keepSignInNotes(env.AUTH_DB, ctx)` after `auth.handler`: `INSERT OR IGNORE INTO verification`, value
-  `<method> <client id>`, `expiresAt` an hour on (`SIGN_IN_NOTE_TTL_MS`).
-- `takeSignInMethod(db, { sessionId, userId, clientId })`: the session must be that account's (`Unknown` otherwise); a
-  live note for that client is spent with a conditional `UPDATE`, and one changed row answers the method; any other note is
-  `AlreadySignedIn`; no note is `Unknown` under an hour and `AlreadySignedIn` after.
+- `user.create.after` calls `countNewAccount` first: `AuthConfig.onSignIn({ action: 'AccountCreated', method, clientId })`,
+  with `methodOfRoute(ctx)` and `signUpClientId()`. It keeps the user's id in a `WeakMap` keyed by Better Auth's context
+  for the request, the same object in both hooks.
+- `session.create.after` calls `countSignIn` first: `AccountSignedIn`, unless that context made the session's user.
+- `methodOfRoute(ctx)`: `null` with no route (`$context.internalAdapter` outside an endpoint, which is the client
+  registrar's), else the route's method, `Unknown` for one the list doesn't have. `null` counts nothing.
+- `reportSignInMethod(env, db, …)` (`sign-in-report.ts`, `auth.ts`'s `onSignIn`) is one `reportServerEvent`, its app
+  `clientApp(db, clientId) ?? 'liveworkspace.app'`, read when the batch goes. A failed read is liveworkspace.app too.
+- `index.ts` calls `flushServerEventsAfter(env, ctx)` after `auth.handler`.
+- `telemetry.ts` sends liveworkspace.app's batch with the first app key configured.
 
 ### `GET /api/auth/sign-in-options`
 

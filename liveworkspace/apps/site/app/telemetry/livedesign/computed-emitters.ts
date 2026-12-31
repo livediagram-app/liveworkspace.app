@@ -13,7 +13,6 @@
 // counts.
 
 import { SIGNUP_CHANNELS } from '@liveworkspace/attribution';
-import { SIGN_IN_METHOD_TOKENS } from '@liveworkspace/auth-client/sign-in-methods';
 import { WALKTHROUGH_LIMITS } from '../_shared/snapshot-walkthrough-metrics';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
@@ -297,10 +296,7 @@ export const COMPUTED_EMITTERS: Record<string, ComputedValues> = {
   // Where a sign-up came from (liveworkspace/docs/specs/008-telemetry/telemetry.md "Where sign-ups come from"): the
   // channel of the browser's first touch, one of the closed list in @liveworkspace/attribution.
   'apps/api/src/auth/session-telemetry.ts Session·Attributed': { values: SIGNUP_CHANNELS },
-  // How they signed in, and whether a new visitor is likely a person ("How people sign in" and "Likely real and
-  // likely bots" there): each kind of its one shared list.
-  'apps/api/src/auth/session-telemetry.ts Session·SignedUpWith': { values: SIGN_IN_METHOD_TOKENS },
-  'apps/api/src/auth/session-telemetry.ts Session·SignedInWith': { values: SIGN_IN_METHOD_TOKENS },
+  // Whether a new visitor is likely a person ("Likely real and likely bots" there): each kind of its one shared list.
   'apps/live/lib/local-identity.ts Participant·Judged': {
     values: VISITOR_KINDS.map((k) => k.token),
   },

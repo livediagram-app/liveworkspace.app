@@ -1640,8 +1640,8 @@ and the editor's "This Browser" to "Offline" on 2026-11-19. "Browser Storage" re
   own); signed in, the account's places are offered too, and choosing one goes through Sync (below). A drag of a
   Offline item onto a local folder (its sidebar row, its card) or onto Offline's own row moves it there, quietly as
   any drop does ("A drop moves quietly", below); Move to Folder still says "Moved “X” to Y." with an
-  Undo. Onto an account folder, My Work or a team it asks to Sync, as before. Folders
-  are not moved by dragging, as in My Work.
+  Undo. Onto an account folder, My Work or a team it asks to Sync, as before. Offline's
+  folders are not moved by dragging.
 - **The view.** `/explorer/offline` is Offline's root, `/explorer/offline?folder=<id>` one of its folders (an
   unknown id shows the root). The header names it (Offline, or the folder's name) after the header's Back (below), **New Folder**, and the help. The folders show
   first, as folder cards (My Work's card: up to four of its items' local pictures, or the folder glyph while it
@@ -1797,12 +1797,31 @@ liveworkspace.app.
   it can't reach the store, a toast says it couldn't rename. Delete deletes it for good, as any Offline item. On
   liveworkspace.app, which can't read an app's store, Archived lists the account's documents alone, as Offline
   there is a link into the app.
-- **Move Folder.** A folder moves within its own space, so its Move dialog offers that space alone, headed by the
-  space's name (My Work, or the team's), never "Choose a Space" with nothing to choose, and said once: the top
-  level's card under it reads "Top level" ("Not in a folder" in My Work), not the space again; where the person has teams,
-  the line under the title says "Folders move within their space. Pick where in <space> it should live." The move
-  says "Moved “<folder>” to <place>." with an Undo that moves it back, as an item's Change Folder does (a folder moved
-  into a closed one leaves the sidebar's sight, so it never goes unsaid).
+- **Move Folder** offers what Change Folder does: "Choose a Space" (My Work and every space the person can add to, New
+  Team), then the folders of the one chosen, and New Folder. The folder itself and what is under it are never offered,
+  and neither is Archived. It opens on the space the folder is in. A person in no team is shown My Work alone, headed by
+  its name, unless New Team can be made there.
+  - **Within its space** Move Here moves it at once and says "Moved “<folder>” to <place>." with an Undo.
+  - **To another space** everything in it goes too, and who can open it changes, so **Continue** takes the place of Move
+    Here and the dialog turns to its second step, in the same frame, before anything moves. It says what goes and where
+    (the folder, "412 files and 18 subfolders", from one space to the other), **Gains access** and **Loses access** with
+    how many people and the first few names ("Nobody" when there is nobody), and only when they apply: share links keep
+    working, Community posts come down (the file becomes someone else's), what is in the Trash stays in the space's
+    Trash. **Back** returns to the places; **Move Folder** moves it.
+  - **What it says while it can't.** Reading: the step's shape, still, with "Checking what will move…". Files the person
+    may not move: how many, each file by name and why, no Move Folder; nothing moves. No longer in one of the spaces:
+    said, with Back. Accounts can't be reached: "Couldn't check who gains or loses access", and the move is still
+    offered, since the rules hold either way. More than one move holds (5,000 files or 2,000 subfolders): "Move its
+    subfolders one at a time." Changed since it was read (somebody added a file): it reads again, says so, and asks again.
+  - **While it moves** the button is busy and a bar runs with "Moving 412 files…"; the dialog can't be closed. It moves
+    whole or not at all, so there is never a half folder: a failure says nothing moved, with **Try Again**. An answer
+    lost on the way is looked up before anything is said.
+  - **Then** "Moved “<folder>” to <place>." with an **Undo** that puts the folder and everything in it back. Undo is
+    refused, with why, once somebody has added a file to it there. Community posts that came down stay down, as when one
+    file moves.
+  - Who may, what each file becomes and what is logged: [one-explorer-contracts.md "Moving a folder to another
+    space"](one-explorer-contracts.md#moving-a-folder-to-another-space). Offline's folders keep to Offline ("Offline",
+    above), and Archived holds no folders.
 - **Change Folder.** "Choose a Space" lists My Work and each team, then, under a divider, **Archived** ("Out of every
   list, and closed") as a space of its own that holds no folders: choosing it and Move Here archives the document.
   It is offered only where Move to Archived would be. For an archived document Archived is where it is now, so the
@@ -2649,6 +2668,11 @@ for Plan", "Role for Ana").
 to the Trash.", "Delete “Plan” for good?") isolates the name (FSI … PDI, `quoted` and `isolated` in the package): a
 right-to-left name, or one holding a bidi override, stays inside its own run and never turns the words after it
 around.
+
+**A folder drags too**, from its row or card in a list and its row in the sidebar, onto a folder, My Work or a team, by the
+same rules as Move Folder. In its own space it moves quietly, as an item does. Onto another space, or a folder in one,
+Move Folder opens at its second step for that place, so who gains and loses access is read before it goes; nothing moves
+until then. The folder it is, those under it and the one it is already in show no target.
 
 **A drop moves quietly.** Dragging an item onto a folder, My Work, a team or one of Offline's folders moves it with
 no toast: the person put it there and watched it land (Work Tracker 2030, Thomas: "I really don't need a toast to tell

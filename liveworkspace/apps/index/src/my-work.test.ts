@@ -201,6 +201,8 @@ describe('making and moving things in someone’s My Work', () => {
   });
 
   it('moves in and out as a team’s do, each place’s owner owning what lands there', async () => {
+    // A move asks accounts who is in each space now (item-moves.ts), so it says so.
+    accountsSays({ user_bea: [MY_WORK, TEAM] });
     const item = await makeItem(bea.auth, { title: 'Bea’s own' });
     const move = async (who: Who, teamId: string | null) => {
       const res = await call(`/items/${item.id}`, {

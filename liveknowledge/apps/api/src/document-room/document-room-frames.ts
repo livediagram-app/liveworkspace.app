@@ -11,9 +11,10 @@ import {
   levelAtLeast,
   parseBuildId,
   parseStoredLevel,
+  MAX_SELECTION_IDS,
 } from '@liveknowledge/api-schema';
 import { opForTheWire, stampCommentAuthor } from '@liveknowledge/document';
-import { selectionFromOp } from '../room-selections';
+import { selectionFromOp } from '@liveworkspace/api-core/room-selections';
 import type { ClientMessage, ParticipantPresence } from '../types';
 import { MAX_TAB_ID_LEN, admitFrame, helloPresence, resolveCatchup } from '../document-room-rules';
 import { sendCatchup as sendResolvedCatchup } from '@liveworkspace/index-app/room/sessions/order';
@@ -167,7 +168,9 @@ export function webSocketMessage(
     // "Held elements"). The DO's output gate holds
     // what follows until the write lands.
     if (opKind === 'select') {
-      void room.selections.note(sender.id, selectionFromOp(msg.op)).catch(() => {});
+      void room.selections
+        .note(sender.id, selectionFromOp(msg.op, MAX_SELECTION_IDS))
+        .catch(() => {});
     }
     if (opKind === 'tab-focus') {
       const { tabId, besideTabId } = msg.op as { tabId?: unknown; besideTabId?: unknown };

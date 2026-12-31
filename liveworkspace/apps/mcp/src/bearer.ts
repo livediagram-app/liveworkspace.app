@@ -22,6 +22,8 @@ export type Resolved =
 const MINUTE_MS = 60 * 1000;
 const LEGACY_WARN_EVERY_MS = 10 * MINUTE_MS;
 const MAX_KEPT = 500;
+// How long an app's 401 waits for liveworkspace to say whether the token is live.
+const RECHECK_TIMEOUT_MS = 5000;
 
 // Per isolate: liveworkspace's answer for an account token (a minute), and when each legacy token last warned.
 const checked = new Map<string, { at: number; live: boolean }>();
@@ -45,6 +47,40 @@ function warnLegacy(key: string, now: number): void {
   });
 }
 
+/** liveworkspace's answer for an account token, over an app api's own `GET /api/tokens/current`. */
+function askLiveworkspace(api: Fetcher, upstream: string, init: RequestInit = {}) {
+  return api.fetch('https://livediagram-api/api/tokens/current', {
+    ...init,
+    headers: { ...init.headers, Authorization: `Bearer ${upstream}` },
+  });
+}
+
+function keep(key: string, live: boolean, now: number): void {
+  if (checked.size >= MAX_KEPT) checked.clear();
+  checked.set(key, { at: now, live });
+}
+
+/**
+ * Whether liveworkspace says, now, that an account token is live, once an app has refused it (app-refusal.ts): past
+ * this isolate's kept answer and the api's (`no-cache`), as either may be from before a revoke. Only a clear yes
+ * counts: a refusal, an error, no answer or nowhere to ask are all a no.
+ */
+export async function liveNow(env: Env, upstream: string): Promise<boolean> {
+  if (!env.TOKEN_API) return false;
+  try {
+    const response = await askLiveworkspace(env.TOKEN_API, upstream, {
+      headers: { 'Cache-Control': 'no-cache' },
+      signal: AbortSignal.timeout(RECHECK_TIMEOUT_MS),
+    });
+    const live = response.status === 200;
+    if (live || response.status === 401) keep(await tokenHash(upstream), live, Date.now());
+    return live;
+  } catch (err) {
+    console.error('[mcp] account token not rechecked', { err: String(err) });
+    return false;
+  }
+}
+
 /**
  * Whether liveworkspace still knows an account token: an app api's own `GET /api/tokens/current` answers 401 for an
  * unknown, revoked or expired one. Anything else lets the request on (liveworkspace out of reach must not lock
@@ -57,17 +93,14 @@ async function stillLive(env: Env, upstream: string, now: number): Promise<boole
   if (kept && now - kept.at < MINUTE_MS) return kept.live;
   let live: boolean;
   try {
-    const response = await env.TOKEN_API.fetch('https://livediagram-api/api/tokens/current', {
-      headers: { Authorization: `Bearer ${upstream}` },
-    });
+    const response = await askLiveworkspace(env.TOKEN_API, upstream);
     live = response.status !== 401;
     if (!live) console.warn('[mcp] account token refused by liveworkspace');
   } catch (err) {
     console.error('[mcp] account token not checked', { err: String(err) });
     return true;
   }
-  if (checked.size >= MAX_KEPT) checked.clear();
-  checked.set(key, { at: now, live });
+  keep(key, live, now);
   return live;
 }
 

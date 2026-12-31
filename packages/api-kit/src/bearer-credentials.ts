@@ -25,8 +25,25 @@ const invalidBearer = (responses: BearerResponses, error: string): Response =>
 export type TokenBearerDeps<Env, Token> = BearerResponses & {
   hasTokenPrefix: (bearer: string) => boolean;
   isTokenFormat: (bearer: string) => boolean;
-  resolve: (env: Env, bearer: string) => Promise<Token | null>;
+  // `fresh`: past any answer kept from before (asksAfresh).
+  resolve: (env: Env, bearer: string, options?: { fresh: boolean }) => Promise<Token | null>;
 };
+
+// The code of a lookup's error, and of the 503 it becomes, on an api with no accounts client set (auth-client's
+// AccountsNotConfigured): it can tell no good token from a bad one, so it calls none bad.
+const NOT_CONFIGURED = 'sign_in_not_configured';
+
+/**
+ * Whether a request asks what its own token is now, past the minute an api keeps each answer for: the one MCP, before
+ * it blames an app for refusing a token (liveworkspace/docs/specs/021-mcp/mcp.md "One app refusing").
+ */
+export function asksAfresh(request: Request): boolean {
+  return (
+    request.method === 'GET' &&
+    request.headers.get('Cache-Control') === 'no-cache' &&
+    new URL(request.url).pathname === '/api/tokens/current'
+  );
+}
 
 // API token (docs/specs/015-api/public-api-and-tokens.md): a `Bearer lwt_…` resolves to its owner, always an
 // account, via the hashed-token lookup. A bearer that carries the token prefix claims to be a token even when it
@@ -35,13 +52,24 @@ export type TokenBearerDeps<Env, Token> = BearerResponses & {
 // answer, the token is neither good nor bad, 503, so a client retries rather than drops its credential. Unknown,
 // revoked or expired, it is refused (§3.3).
 export function createTokenBearer<Env, Token>(deps: TokenBearerDeps<Env, Token>) {
-  return async (env: Env, bearer: string | null, path: string): Promise<BearerRead<Token>> => {
+  return async (
+    env: Env,
+    bearer: string | null,
+    path: string,
+    fresh = false,
+  ): Promise<BearerRead<Token>> => {
     if (!bearer || !deps.hasTokenPrefix(bearer)) return { ok: true, value: null };
     let token: Token | null;
     try {
-      token = deps.isTokenFormat(bearer) ? await deps.resolve(env, bearer) : null;
+      token = !deps.isTokenFormat(bearer)
+        ? null
+        : await (fresh ? deps.resolve(env, bearer, { fresh }) : deps.resolve(env, bearer));
     } catch (err) {
       if (!deps.isUnavailable(err)) throw err;
+      if ((err as { code?: unknown }).code === NOT_CONFIGURED) {
+        console.error('[tokens] no accounts client is set', { path });
+        return { ok: false, response: deps.json({ error: NOT_CONFIGURED }, { status: 503 }) };
+      }
       return { ok: false, response: deps.unavailable() };
     }
     if (!token) {

@@ -5,6 +5,7 @@ import {
   IndexError,
   type App,
   type Folder,
+  type FolderMovePlan,
   type InboxReadChange,
   type InboxResponse,
   type IndexClient,
@@ -35,8 +36,10 @@ import {
   type SpaceCourses,
   type SpaceDash,
   type SpaceDashLinkLevel,
+  type UpdateFolderInput,
 } from '@liveworkspace/index-client';
 import { trashLeavingSoon, trashPurgeDueAt } from '@liveworkspace/api-schema/trash';
+import { createFakeFolderMoves } from './fakeFolderMoves';
 
 export { madeLater, makeEvent, makeItem } from './fakeItems';
 
@@ -55,6 +58,8 @@ export type FakeIndex = {
   // files Export CSV reads in turn (the cursor is the next file's index).
   audit: (TeamAuditEvent & { team: string })[];
   auditFiles: string[];
+  // What planFolderMove answers.
+  folderPlan: FolderMovePlan;
   calls: Call[];
   // Methods that answer with this refusal until removed.
   fail: Map<string, IndexError>;
@@ -97,6 +102,8 @@ export function createFakeIndex(
   const items = seed.items ?? [];
   const events = seed.events ?? [];
   const folders = seed.folders ?? [];
+  const moves = createFakeFolderMoves(folders, items);
+  const { folderPlan } = moves;
   const spaceCourses = seed.courses ?? [];
   const placementDefaults = new Map(Object.entries(seed.defaults ?? {}));
   const calls: Call[] = [];
@@ -682,12 +689,10 @@ export function createFakeIndex(
         folders.push(folder);
         return { folder: { ...folder } };
       }),
-    updateFolder: (id: string, input: Partial<Folder>) =>
-      answer('updateFolder', [id, input], undefined, () => {
-        const folder = folders.find((f) => f.id === id)!;
-        Object.assign(folder, input);
-        return { folder: { ...folder } };
-      }),
+    updateFolder: (id: string, input: UpdateFolderInput) =>
+      answer('updateFolder', [id, input], undefined, () => moves.updateFolder(id, input)),
+    planFolderMove: (id: string, teamId: string | null, o: { signal?: AbortSignal } = {}) =>
+      answer('planFolderMove', [id, teamId], o.signal, () => ({ plan: { ...folderPlan } })),
     deleteFolder: (id: string) =>
       answer('deleteFolder', [id], undefined, () => {
         // As the index does: the folder's children (folders and items) move up a level.
@@ -742,6 +747,7 @@ export function createFakeIndex(
     client,
     items,
     folders,
+    folderPlan,
     placementDefaults,
     inbox,
     events,

@@ -1,7 +1,5 @@
 // One item's routes, /items/:id and below (items.ts): reading, renaming and moving, the Trash, copies and grants.
 
-import { askNewOrganisation, movedCourseStatements, personalCourseStatement } from '../courses';
-import { inTeamNow } from '../fresh-teams';
 import { copyName } from '@liveworkspace/model-core/names';
 import { loadItem } from '../access';
 import { archiveItem, isArchived, archivedRefusal } from '../archive';
@@ -9,7 +7,13 @@ import { callApp } from '../app-calls';
 import { archivedScope, scopeOf } from '../auth';
 import { touchItem } from '../drive';
 import type { RouteContext } from '../context';
-import { readTitle, getFolderRow } from '../folders';
+import { FOLDER_THERE, getFolderRow, readTitle } from '../folders';
+import {
+  afterMovedToTeam,
+  mayMoveBetween,
+  movedItemStatements,
+  placedAfterMove,
+} from '../item-moves';
 import { mintGrant } from '../grants';
 import {
   notFound,
@@ -23,7 +27,7 @@ import {
 } from '../http';
 import { purgeRows, drainTombstonesSoon } from '../purge';
 import { clearGoneConnections, settleSoon } from '../connection-trash';
-import { myWorkId, placeOf, spaceIdOf } from '../my-work';
+import { myWorkId, spaceIdOf } from '../my-work';
 import { type ItemRow, type Access, getItemRow, memberAccess } from '../rows';
 import { eventStatements } from '../events';
 import { itemHistory } from '../history';
@@ -91,15 +95,6 @@ async function updateItem(ctx: RouteContext, id: string): Promise<Response> {
   return fail(503, 'storage_unavailable');
 }
 
-// The item's public links (a Community post's), when it is `ownerId`'s now.
-const dropPublicLinks = (db: D1Database, itemId: string, ownerId: string): D1PreparedStatement =>
-  db
-    .prepare(
-      `DELETE FROM share_links WHERE item_id = ?1 AND public = 1
-         AND EXISTS (SELECT 1 FROM items WHERE id = ?1 AND owner_id = ?2)`,
-    )
-    .bind(itemId, ownerId);
-
 type Placed = Pick<
   ItemRow,
   'title' | 'owner_id' | 'team_id' | 'scope' | 'folder_id' | 'updated_at' | 'archived_at'
@@ -148,14 +143,9 @@ async function tryUpdate(
   const archived = isArchived(row);
   if (person && body.teamId !== undefined && (body.teamId ?? null) !== from) {
     const target = body.teamId === myWorkId(person.id) ? null : (body.teamId ?? null);
-    // Into or out of a team: joined membership of each team involved.
-    if (from && !(await inTeamNow(env, person, from))) return forbidden('not_team_member');
-    if (target && !(await inTeamNow(env, person, target))) return forbidden('not_team_member');
-    // Leaving a team for their own My Work, it becomes the mover's; into someone else's, that person's (my-work.ts).
-    // Out of someone's My Work into a team, it is the mover's there: its old owner may not be in that team.
-    const place = placeOf(person.id, target);
-    if (place.teamId === null || row.team_id === null) ownerId = place.ownerId;
-    teamId = place.teamId;
+    const refused = await mayMoveBetween(env, person, from, target);
+    if (refused) return refused;
+    ({ ownerId, teamId } = placedAfterMove(person.id, row, target));
     // Its folder was in the old scope.
     folderId = null;
   }
@@ -178,7 +168,11 @@ async function tryUpdate(
   // Each write names only what it changes: a rename never puts back the place it read, nor a move the title, so
   // neither undoes an archive, a move or a rename that landed since the read. A move's events ride the same guard.
   const renamed = title !== row.title;
-  const landed = moving ? { sql: 'scope = ?', args: [scope] } : undefined;
+  const landed = moving
+    ? { sql: 'scope = ? AND folder_id IS ?', args: [scope, folderId] }
+    : undefined;
+  // Filed into a folder: only while that folder is still in the space it was read in (a folder can change space too).
+  const filing = body.folderId !== undefined && folderId !== null;
   if (renamed) {
     events.push(
       ...eventStatements(db, {
@@ -219,7 +213,7 @@ async function tryUpdate(
     const [written] = await db.batch<Placed>([
       db
         .prepare(
-          `UPDATE items SET ${sets.join(', ')} WHERE id = ?${moving ? ' AND scope = ?' : ''}
+          `UPDATE items SET ${sets.join(', ')} WHERE id = ?${moving ? ' AND scope = ?' : ''}${filing ? ` AND ${FOLDER_THERE}` : ''}
            RETURNING title, owner_id, team_id, scope, folder_id, updated_at, archived_at`,
         )
         .bind(
@@ -227,30 +221,26 @@ async function tryUpdate(
           ...(moving ? [ownerId, teamId, scope, folderId, archivedAt] : []),
           id,
           ...(moving ? [row.scope] : []),
+          ...(filing ? [folderId, scope] : []),
         ),
       ...events,
-      // Into another team: its courses are asked of that team now, never of the one it left.
-      ...(teamId && teamId !== row.team_id ? movedCourseStatements(db, id, teamId) : []),
-      // Out of a team, or out of Archived, into their own work: of no team.
-      ...(!teamId && (row.team_id || archived) && moving
-        ? [personalCourseStatement(db, JSON.stringify([id]))]
+      ...(moving
+        ? movedItemStatements(
+            db,
+            [{ id, fromOwnerId: row.owner_id, ownerId }],
+            row.team_id,
+            teamId,
+            archived,
+          )
         : []),
-      // Now someone else's: a Community post was its author's to make, so its public link goes with them
-      // (007-community/community.md "Keeping in step"). Only once the move has landed.
-      ...(ownerId !== row.owner_id ? [dropPublicLinks(db, id, ownerId)] : []),
-      // Renamed or moved: a Space made by Call is its owner's own now, kept when its call ends (item-calls.md).
-      ...(events.length > 0 ? [keepMadeSpace(db, id)] : []),
+      // Renamed: a Space made by Call is its owner's own now, kept when its call ends (item-calls.md).
+      ...(renamed && !moving ? [keepMadeSpace(db, id)] : []),
     ]);
     const after = written?.results[0];
-    // Deleted for good since (a rename), or moved or archived (a move: read again, which finds a deleted one gone).
+    // Deleted for good since (a rename), or moved or archived, or its new folder gone (a move: read again, which finds a deleted one gone).
     if (!after) return moving ? null : notFound();
     stored = after;
-    if (teamId && teamId !== row.team_id)
-      ctx.waitUntil(
-        askNewOrganisation(env, id, teamId).catch((err: unknown) =>
-          console.warn('[index] moved courses not asked', { error: String(err) }),
-        ),
-      );
+    if (teamId && teamId !== row.team_id) afterMovedToTeam(env, ctx.waitUntil, [id], teamId);
   }
   // Moved out of Archived: its app starts what it runs on its own clock for it again (one-explorer-contracts.md
   // "Where an item stands").
@@ -380,7 +370,10 @@ async function restoreItem(ctx: RouteContext, id: string): Promise<Response> {
     }),
     db
       .prepare(
-        `UPDATE items SET trashed_at = NULL, trash_reason = NULL, purge_at = NULL
+        // Back in its folder while that is still in its space: a folder can move to another space without what was in
+        // the Trash (folder-moves.ts), and the item then comes back at the top of its own.
+        `UPDATE items SET trashed_at = NULL, trash_reason = NULL, purge_at = NULL,
+           folder_id = (SELECT f.id FROM folders f WHERE f.id = items.folder_id AND f.scope = items.scope)
          WHERE id = ? AND trashed_at IS NOT NULL`,
       )
       .bind(id),

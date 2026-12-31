@@ -24,6 +24,7 @@
     "@liveknowledge/knowledge": "workspace:^",
     "@liveknowledge/templates": "workspace:*",
     "@liveworkspace/ai": "workspace:^",
+    "@liveworkspace/api-core": "workspace:*",
     "@liveworkspace/api-kit": "workspace:*",
     "@liveworkspace/api-schema": "workspace:*",
     "@liveworkspace/attribution": "workspace:*",

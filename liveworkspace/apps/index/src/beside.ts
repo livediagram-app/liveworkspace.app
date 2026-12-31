@@ -26,7 +26,7 @@ import { askNewOrganisation, movedCourseStatements } from './courses';
 import { touchItem } from './drive';
 import type { Env } from './env';
 import { eventStatements } from './events';
-import { getFolderRow } from './folders';
+import { FOLDER_IN, getFolderRow } from './folders';
 import { badRequest, forbidden, json, notFound, readObject, unauthorized } from './http';
 import { overRunLimit } from './kits';
 import { drainTombstonesSoon, purgeRows } from './purge';
@@ -75,8 +75,14 @@ async function placeInTeam(
   const now = Date.now();
   await db.batch([
     db
-      .prepare('UPDATE items SET team_id = ?, scope = ?, folder_id = ? WHERE id = ?')
-      .bind(teamId, scopeOf(made.owner_id, teamId), folderId, made.id),
+      .prepare(`UPDATE items SET team_id = ?, scope = ?, folder_id = ${FOLDER_IN} WHERE id = ?`)
+      .bind(
+        teamId,
+        scopeOf(made.owner_id, teamId),
+        folderId,
+        scopeOf(made.owner_id, teamId),
+        made.id,
+      ),
     ...eventStatements(db, {
       itemId: made.id,
       type: 'moved',
@@ -86,10 +92,10 @@ async function placeInTeam(
       auditTeams: [teamId],
     }),
     // What its app pushed while it was the person's own asked no team: its courses are asked of this one.
-    ...movedCourseStatements(db, made.id, teamId),
+    ...movedCourseStatements(db, [made.id], teamId),
   ]);
   ctx.waitUntil(
-    askNewOrganisation(env, made.id, teamId).catch((err: unknown) =>
+    askNewOrganisation(env, [made.id], teamId).catch((err: unknown) =>
       console.warn('[index] moved courses not asked', { error: String(err) }),
     ),
   );

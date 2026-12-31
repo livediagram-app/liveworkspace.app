@@ -22,8 +22,6 @@ export type TestAccountsService = {
   // Account ids with an account behind them, and their account names.
   accounts: Map<string, { name: string | null; email: string | null }>;
   sightings: Set<string>;
-  // How each session signed in, by its id: what a sighting that names one answers.
-  signInMethods: Map<string, string>;
   milestones: Set<string>;
   activity: { userId: string; at?: number }[];
   teams: { id: string; name: string; organisation: string | null; admin: string }[];
@@ -52,7 +50,6 @@ export function accountsServiceFor(env: Partial<Env>): TestAccountsService {
     profiles: new Map(),
     accounts: new Map(),
     sightings: new Set(),
-    signInMethods: new Map(),
     milestones: new Set(),
     activity: [],
     teams: [],
@@ -152,12 +149,7 @@ function answer(service: TestAccountsService, route: string, body: Record<string
       const userId = String(body.userId);
       const first = service.accounts.has(userId) && !service.sightings.has(userId);
       service.sightings.add(userId);
-      return json({
-        first,
-        ...(typeof body.sessionId === 'string' && {
-          method: service.signInMethods.get(body.sessionId) ?? 'Unknown',
-        }),
-      });
+      return json({ first });
     }
     case '/milestones/claim': {
       const key = `${String(body.userId)} ${String(body.milestone)}`;

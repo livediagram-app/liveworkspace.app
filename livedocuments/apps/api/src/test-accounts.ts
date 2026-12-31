@@ -29,8 +29,6 @@ export type FakeAccounts = {
   settings: Map<string, { all: Prefs; app: Prefs }>;
   profiles: Map<string, Profile>;
   sightings: Set<string>;
-  // How each session signed in, by its id: what a sighting that names one answers.
-  signInMethods: Map<string, string>;
   milestones: Set<string>;
   emails: Map<string, string>;
   activity: { userId: string; at?: number }[];
@@ -67,7 +65,6 @@ export function stubAccounts(): FakeAccounts {
     settings: new Map(),
     profiles: new Map(),
     sightings: new Set(),
-    signInMethods: new Map(),
     milestones: new Set(),
     emails: new Map(),
     activity: [],
@@ -205,12 +202,7 @@ export function stubAccounts(): FakeAccounts {
         const userId = body.userId as string;
         const first = !fake.sightings.has(userId);
         fake.sightings.add(userId);
-        return answer({
-          first,
-          ...(typeof body.sessionId === 'string' && {
-            method: fake.signInMethods.get(body.sessionId) ?? 'Unknown',
-          }),
-        });
+        return answer({ first });
       }
       case '/milestones/claim': {
         const key = `${String(body.userId)} ${String(body.milestone)}`;

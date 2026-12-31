@@ -22,7 +22,7 @@ import { RoomParticipantWrites } from '../room-participant';
 import type { RoomScopedStructure } from '../room-scoped-structure';
 import { RoomLedgerStore } from '@liveworkspace/api-kit/room-ledger-store';
 import { LEDGER_RULES, type LedgerEntry, type TabLedger } from './plan-room-ledger';
-import { RoomSelectionStore } from '../room-selections';
+import { RoomSelectionStore } from '@liveworkspace/api-core/room-selections';
 import { RoomAgentPresence } from '@liveworkspace/api-kit/room-agent-presence';
 import { armPlanAlarm, wakePlanRoom } from './plan-room-alarm';
 import type { Env, PlanEnv, ServerMessage } from '../types';

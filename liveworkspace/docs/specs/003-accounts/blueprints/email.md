@@ -121,14 +121,14 @@ json_each(?)))` over the outside zones when it is inside. The split is worked ou
 
 ### What apps ask (client credentials)
 
-| Route                                         | Body                                                             | Answer                                                                                                             |
-| --------------------------------------------- | ---------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------ |
-| `POST /api/account/internal/sightings`        | `{ userId, sessionId? }`                                         | `{ first, method? }`: one `INSERT … WHERE EXISTS user … ON CONFLICT DO NOTHING RETURNING`; `403 client_has_no_app` |
-| `POST /api/account/internal/milestones/claim` | `{ userId, milestone }`                                          | `{ claimed }`: true only for the first claim; `400 invalid_milestone`                                              |
-| `POST /api/account/internal/activity`         | `{ userId, at? }`                                                | `{ ok: true }`; `active_at` only moves forward, never past now; a guest is a no-op; `400 invalid_at`               |
-| `POST /api/account/internal/emails`           | `{ ids (≤ 100 account ids) }`                                    | `{ emails: { id: address } }`, verified only                                                                       |
-| `POST /api/account/internal/settings/notify`  | `{ owners (≤ 100), app, keys (1 to 8, ^notify[A-Za-z]{1,58}$) }` | `{ settings: { owner: { all, app } } }`: stored values only (missing reads as on); `403 wrong_app`                 |
-| `POST /api/account/internal/teams/members`    | `{ teamId }`                                                     | a team's joined and invited people ([teams.md](teams.md))                                                          |
+| Route                                         | Body                                                             | Answer                                                                                                    |
+| --------------------------------------------- | ---------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------- |
+| `POST /api/account/internal/sightings`        | `{ userId }`                                                     | `{ first }`: one `INSERT … WHERE EXISTS user … ON CONFLICT DO NOTHING RETURNING`; `403 client_has_no_app` |
+| `POST /api/account/internal/milestones/claim` | `{ userId, milestone }`                                          | `{ claimed }`: true only for the first claim; `400 invalid_milestone`                                     |
+| `POST /api/account/internal/activity`         | `{ userId, at? }`                                                | `{ ok: true }`; `active_at` only moves forward, never past now; a guest is a no-op; `400 invalid_at`      |
+| `POST /api/account/internal/emails`           | `{ ids (≤ 100 account ids) }`                                    | `{ emails: { id: address } }`, verified only                                                              |
+| `POST /api/account/internal/settings/notify`  | `{ owners (≤ 100), app, keys (1 to 8, ^notify[A-Za-z]{1,58}$) }` | `{ settings: { owner: { all, app } } }`: stored values only (missing reads as on); `403 wrong_app`        |
+| `POST /api/account/internal/teams/members`    | `{ teamId }`                                                     | a team's joined and invited people ([teams.md](teams.md))                                                 |
 
 Each app's own rules (`@liveworkspace/auth-client` `notify.ts`): a join notice at most once per item per 15 minutes;
 an assignment or mention once per sender, item, recipient and wording a day, at most 60 a sender an hour, and only to

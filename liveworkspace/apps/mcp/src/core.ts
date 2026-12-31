@@ -12,7 +12,8 @@ import {
   type AppSpec,
 } from './apps';
 import { nameRewriter, rewriteUnquoted, type AppCatalogue, type ListedTool } from './catalogue';
-import { TokenRefused, type ToolResult } from './app-client';
+import type { ToolResult } from './app-client';
+import { TokenRefused } from './app-refusal';
 import { refusalWords } from './grants';
 import { cutText } from '@liveworkspace/model-core/text-cut';
 import { unknownKeyRefusal } from '@liveworkspace/mcp-kit/unknown-keys';
@@ -29,6 +30,8 @@ export type CoreContext = {
   allowed: readonly AppSpec[];
   // The apps out of reach that the connection's approval never offered (grants.ts).
   notOffered?: ReadonlySet<AppId>;
+  // The apps this request went on without, in words (app-refusal.ts); null for none.
+  leftOut?: () => string | null;
   catalogue: (spec: AppSpec) => Promise<AppCatalogue>;
   call: (spec: AppSpec, appTool: string, args: Record<string, unknown>) => Promise<ToolResult>;
   // The app's own MCP guidance, for list_app_tools; absent (the eval), none is given.
@@ -366,8 +369,10 @@ async function callEditingTool(
     const outOfReach = APPS.filter((spec) => !allowedSpec(ctx, spec)).map(
       (spec) => ` ${refusalWords(spec, ctx.notOffered)}`,
     );
+    const leftOut = ctx.leftOut?.();
     return refused(
-      `No tool named "${name}" here. list_app_tools lists each kind’s tools.${outOfReach.join('')}`,
+      `No tool named "${name}" here. list_app_tools lists each kind’s tools.${outOfReach.join('')}` +
+        (leftOut ? ` ${leftOut}` : ''),
     );
   }
   // Reading and changing never share a tool (Claude's connector directory refuses one that does both).
