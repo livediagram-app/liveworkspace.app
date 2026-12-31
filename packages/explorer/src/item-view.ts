@@ -15,7 +15,7 @@ type Placed = Pick<Item, 'ownerId' | 'teamId' | 'folderId' | 'trashedAt'> & {
   archivedAt?: number | null;
 };
 
-/** The view that holds an item the index answered, for this person. First match wins: the Trash, Archived, a team
+/** The view that holds an item the index answered, for this person. First match wins: the Trash, its Archive, a team
  *  they are in (at its folder), their own (its folder, or My Work), and anything else they reach is Shared With Me. */
 export function viewOfItem(item: Placed, viewer: ItemViewer): ExplorerView {
   // Its own space's Trash: a team's the person is in, else My Work's (one-explorer.md "A space's tabs").
@@ -23,7 +23,12 @@ export function viewOfItem(item: Placed, viewer: ItemViewer): ExplorerView {
     return item.teamId && viewer.teamIds.includes(item.teamId)
       ? { kind: 'trash', team: item.teamId }
       : { kind: 'trash' };
-  if (item.archivedAt != null) return { kind: 'archived' };
+  // Its space's Archive, the same way.
+  if (item.archivedAt != null)
+    return {
+      kind: 'archived',
+      team: item.teamId && viewer.teamIds.includes(item.teamId) ? item.teamId : null,
+    };
   if (item.teamId) {
     if (!viewer.teamIds.includes(item.teamId)) return { kind: 'shared' };
     return item.folderId

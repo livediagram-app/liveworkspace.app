@@ -193,10 +193,10 @@ describe('addresses the Explorer used to have', () => {
     expect(arrivalNotice('', 'liveplanner')).toBeNull();
   });
 
-  // one-explorer.md "Archived from elsewhere while open": an editor whose file its owner archived under it.
-  it("says its owner archived the file open here, in the app's words, and nothing for another word", () => {
+  // one-explorer.md "Archived from elsewhere while open": an editor whose file was archived under it.
+  it("says the file open here was archived, in the app's words, and nothing for another word", () => {
     expect(arrivalNotice('?ended=archived', 'livediagram')).toBe(
-      'That canvas was archived by its owner, so it is no longer open to you.',
+      'That canvas was archived, so it is closed. If you’re in its space, it’s in the space’s Archive.',
     );
     expect(arrivalNotice('?ended=archived', null)).toMatch(/^That item was archived/);
     expect(arrivalNotice('?ended=other', 'liveplanner')).toBeNull();

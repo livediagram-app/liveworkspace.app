@@ -58,9 +58,17 @@ describe('viewOfItem', () => {
     });
   });
 
-  it('opens a trashed item on the Trash and an archived one on Archived', () => {
+  it('opens a trashed item on the Trash and an archived one on its space’s Archive', () => {
     expect(viewOfItem(item({ folderId: 'f1', trashedAt: 5 }), ME)).toEqual({ kind: 'trash' });
-    expect(viewOfItem(item({ folderId: 'f1', archivedAt: 5 }), ME)).toEqual({ kind: 'archived' });
+    expect(viewOfItem(item({ folderId: 'f1', archivedAt: 5 }), ME)).toEqual({
+      kind: 'archived',
+      team: null,
+    });
+    const team = ME.teamIds[0]!;
+    expect(viewOfItem(item({ ownerId: 'someone', teamId: team, archivedAt: 5 }), ME)).toEqual({
+      kind: 'archived',
+      team,
+    });
   });
 
   it('reads an item from an index that sends no archivedAt as not archived', () => {

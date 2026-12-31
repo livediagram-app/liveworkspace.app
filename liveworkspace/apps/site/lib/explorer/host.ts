@@ -252,7 +252,7 @@ export function settingsOpening(
 export const ENDED_PARAM = 'ended';
 
 /** `?ended=revoked`, set by an editor whose share link was revoked under it, or `?ended=archived`, by one whose file
- *  its owner archived elsewhere (one-explorer.md "Archived from elsewhere while open"): the toast that explains the
+ *  somebody archived elsewhere (one-explorer.md "Archived from elsewhere while open"): the toast that explains the
  *  arrival. */
 export function arrivalNotice(search: string, app: AppName | null): string | null {
   const ended = new URLSearchParams(search).get(ENDED_PARAM);
@@ -260,7 +260,7 @@ export function arrivalNotice(search: string, app: AppName | null): string | nul
   if (ended === 'revoked')
     return `The link you opened that ${noun} with was revoked, so it is no longer open to you.`;
   if (ended === 'archived')
-    return `That ${noun} was archived by its owner, so it is no longer open to you.`;
+    return `That ${noun} was archived, so it is closed. If you’re in its space, it’s in the space’s Archive.`;
   return null;
 }
 

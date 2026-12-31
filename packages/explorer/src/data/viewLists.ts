@@ -201,15 +201,25 @@ export function viewList(
       };
     }
     case 'archived':
-      // The person's Archived, newest change first.
+      // Offline's Archive is this browser's, which the index never sees.
+      if (view.offline) return null;
+      // One space's Archive, or what is archived in every space the person is in, newest change first.
       return {
-        key: key('archived'),
-        load: items({ view: 'archived' }),
-        belongs: (i) => i.trashedAt === null && Boolean(i.archivedAt) && narrowed(i),
+        key: key('archived', ...(view.team === undefined ? [] : [view.team ?? 'personal'])),
+        load: items(
+          view.team === undefined
+            ? { view: 'archived' }
+            : { view: 'archived', team: view.team ?? 'personal' },
+        ),
+        belongs: (i) =>
+          i.trashedAt === null &&
+          Boolean(i.archivedAt) &&
+          narrowed(i) &&
+          (view.team === undefined || (i.teamId ?? null) === view.team),
         enabled: true,
       };
     case 'search':
-      // Every item the person can open, theirs and shared, and their own Archived, narrowed by the lens; nothing
+      // Every item the person can open, theirs and shared, and what is archived in their spaces, narrowed by the lens; nothing
       // until it narrows.
       return {
         key: key('search'),

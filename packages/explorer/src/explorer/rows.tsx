@@ -25,6 +25,7 @@ import { usePersonName } from '../data/usePeople';
 import { DefaultFolderMarker } from '../defaults/DefaultFolderMarker';
 import { folderCountLabel } from '../words';
 import { SIDEBAR_LABELS } from '../views';
+import { SPACE_TAB_LABELS } from './space-tabs/space';
 
 // Every list row is this tall, so a long list can be windowed by arithmetic.
 export const ROW_HEIGHT = 48;
@@ -77,12 +78,12 @@ export function useItemBits(item: ShownItem) {
   // Where the item lives, for the location chip (livediagram's rowLocation): its folder, its team's library for a
   // team item in no folder, My Work for one of yours in none; nothing for an item reached through a link, which
   // lives in someone else's library.
-  // An archived one lives in Archived (one-explorer.md "Archived").
+  // An archived one lives in its space's Archive (one-explorer.md "Archived"), named by the space.
   const archived = Boolean(item.archivedAt);
   const placeLabel = item.sharedVia
     ? null
     : archived
-      ? SIDEBAR_LABELS.archived
+      ? `${item.teamId ? (teamName(item.teamId) ?? 'Team') : SIDEBAR_LABELS.myWork} · ${SPACE_TAB_LABELS.archive}`
       : folder
         ? folder.name
         : item.folderId
@@ -93,7 +94,7 @@ export function useItemBits(item: ShownItem) {
   const placeTeam = item.teamId;
   const placeFolderId = folder?.id ?? null;
   const open = useCallback(() => {
-    if (archived) navigate({ kind: 'archived' });
+    if (archived) navigate({ kind: 'archived', team: placeTeam });
     else if (placeFolderId)
       navigate(
         placeTeam

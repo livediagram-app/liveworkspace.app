@@ -81,6 +81,7 @@ export function TeamPage({
         // Its Brand (an Assets kind) is drawn by the team view alone: the Dashboard stands in.
         tab={
           tab === 'files' ||
+          tab === 'archive' ||
           tab === 'trash' ||
           (tab === 'assets' && assetKindOfView(view) !== 'brand')
             ? tab

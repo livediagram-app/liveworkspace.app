@@ -5,6 +5,7 @@
 
 import { useCallback, useSyncExternalStore } from 'react';
 import type { IndexClient, SpaceDash } from '@liveworkspace/index-client';
+import { noteArchiveCount } from '../../data/archive-count';
 import { noteTrashCount, trashStamp } from '../../data/trash-count';
 
 /** At most this many spaces' answers are kept for the page. */
@@ -53,7 +54,7 @@ export function useDashSettled(client: IndexClient, key: string | null): boolean
 /** When a dashboard read started, by the Trash count's clock: take it before asking the index. */
 export const dashStamp = (client: IndexClient): number => trashStamp(client);
 
-/** What a dashboard answer says of its space: its Trash count (past the cap it holds at least that many). */
+/** What a dashboard answer says of its space: its Trash count and its Archive's (past the cap it holds at least that many). */
 export function noteDash(
   client: IndexClient,
   key: string,
@@ -61,6 +62,7 @@ export function noteDash(
   startedAt: number,
 ): void {
   if (dash.trash) noteTrashCount(client, key, dash.trash.count.count, startedAt);
+  if (dash.archived) noteArchiveCount(client, key || null, dash.archived.count, startedAt);
   noteDashSettled(client, key);
 }
 

@@ -188,7 +188,7 @@ describe('Move to Archived', () => {
     expect(document.querySelector('[data-item-card="item-2"]')).toBeTruthy();
   });
 
-  it('is not offered for another’s item, or one reached through a link', async () => {
+  it('is offered for a teammate’s item, and never for one reached through a link', async () => {
     const index = createFakeIndex({
       items: [
         makeItem(1, { ownerId: 'user_other', teamId: 'T1' }),
@@ -198,7 +198,7 @@ describe('Move to Archived', () => {
     page(index, { kind: 'search', q: 'Item' });
     fireEvent.click((await screen.findAllByRole('button', { name: 'Menu for Item 1' }))[0]!);
     expect(await screen.findByRole('menuitem', { name: 'Rename' })).toBeTruthy();
-    expect(screen.queryByRole('menuitem', { name: 'Move to Archived' })).toBeNull();
+    expect(screen.getByRole('menuitem', { name: 'Move to Archived' })).toBeTruthy();
     fireEvent.keyDown(document.activeElement!, { key: 'Escape' });
     fireEvent.click((await screen.findAllByRole('button', { name: 'Menu for Item 2' }))[0]!);
     expect(await screen.findByRole('menuitem', { name: 'Open' })).toBeTruthy();
@@ -233,7 +233,9 @@ describe('the Archived view', () => {
     const dialog = await screen.findByRole('dialog');
     expect(within(dialog).getByText('“⁨Item 2⁩” is archived')).toBeTruthy();
     expect(assign).not.toHaveBeenCalled();
-    fireEvent.click(within(dialog).getByRole('button', { name: 'Change Folder' }));
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Cancel' }));
+    fireEvent.click((await screen.findAllByRole('button', { name: 'Menu for Item 2' }))[0]!);
+    fireEvent.click(await screen.findByRole('menuitem', { name: 'Change Folder' }));
     // Change Folder opens on the spaces, Archived chosen.
     const move = await screen.findByRole('dialog', { name: 'Move to folder' });
     const archived = within(move).getByRole('button', { name: /Archived/ });
@@ -250,7 +252,7 @@ describe('the Archived view', () => {
     await waitFor(() => expect(document.querySelector('[data-item-card="item-2"]')).toBeNull());
   });
 
-  it('offers Open, Rename, Change Folder and Delete alone on an archived one', async () => {
+  it('offers Open, Bring Back, its place, Rename, Change Folder and Delete alone on an archived one', async () => {
     const index = createFakeIndex({ items: [makeItem(2, { archivedAt: 5_000 })] });
     page(index, { kind: 'archived' });
     fireEvent.click((await screen.findAllByRole('button', { name: 'Menu for Item 2' }))[0]!);
@@ -259,7 +261,14 @@ describe('the Archived view', () => {
       within(menu)
         .getAllByRole('menuitem')
         .map((m) => m.textContent),
-    ).toEqual(['Open', 'Rename', 'Change Folder', 'Delete Plan']);
+    ).toEqual([
+      'Open',
+      'Bring Back',
+      'Open Containing Folder',
+      'Rename',
+      'Change Folder',
+      'Delete Plan',
+    ]);
     fireEvent.click(within(menu).getByRole('menuitem', { name: 'Open' }));
     expect(await screen.findByText('“⁨Item 2⁩” is archived')).toBeTruthy();
   });
@@ -270,7 +279,7 @@ describe('the Archived view', () => {
       kind: 'archived',
     });
     const band = await screen.findByRole('region', { name: 'Out of the way, kept safe' });
-    expect(band.textContent).toContain('Change Folder');
+    expect(band.textContent).toContain('from every space you are in');
     expect(band.textContent).toContain('1 archived');
   });
 
@@ -314,7 +323,7 @@ describe('Search', () => {
     ).toBeNull();
   });
 
-  it('places an archived one in Archived, and its place chip goes there', async () => {
+  it('places an archived one in its space’s Archive, and its place chip goes there', async () => {
     const index = createFakeIndex({
       items: [makeItem(2, { archivedAt: 5_000, folderId: 'f1' })],
       folders: [folder('f1', 'Plans')],
@@ -323,8 +332,11 @@ describe('Search', () => {
     await waitFor(() => expect(document.querySelector('[data-item-card="item-2"]')).toBeTruthy());
     const card = document.querySelector('[data-item-card="item-2"]') as HTMLElement;
     expect(within(card).queryByRole('button', { name: 'Plans' })).toBeNull();
-    fireEvent.click(within(card).getByRole('button', { name: 'Archived' }));
-    expect(onNavigate).toHaveBeenCalledWith({ kind: 'archived' }, '/explorer/archived');
+    fireEvent.click(within(card).getByRole('button', { name: 'My Work · Archive' }));
+    expect(onNavigate).toHaveBeenCalledWith(
+      { kind: 'archived', team: null },
+      '/explorer/archived?space=mine',
+    );
   });
 
   it('marks an archived link and reads it back', () => {

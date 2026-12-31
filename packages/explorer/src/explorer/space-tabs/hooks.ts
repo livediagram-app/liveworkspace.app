@@ -4,6 +4,7 @@
 // page and the team page read up front, apart from the tab bar (SpaceTabs), which loads from its own chunk.
 
 import { useEffect, useMemo, useState } from 'react';
+import { useArchiveCount } from '../../data/archive-count';
 import { useTrashCount } from '../../data/trash-count';
 import { viewList } from '../../data/viewLists';
 import type { TrashSpace } from '../../drag/drag';
@@ -15,6 +16,7 @@ import { readDashForTabs, useDashSettled } from '../space-dash/dash-cache';
 import { useHostExtras } from '../host';
 import { useThisBrowserFolders } from '../this-browser-store';
 import {
+  archiveViewOf,
   assetKindsOf,
   assetsViewOf,
   filesCountOf,
@@ -58,7 +60,7 @@ export function useOpenSpace(space: TrashSpace): (() => void) | null {
   return () => navigate(filesViewOf(space));
 }
 
-/** Goes to one of a space's own tabs (its Dashboard, Files, Assets, Trash, My Work's People and Usage); false for a tab it doesn't
+/** Goes to one of a space's own tabs (its Dashboard, Files, Assets, Archive, Trash, My Work's People and Usage); false for a tab it doesn't
  *  own (a team's others). */
 export function useSpaceTabNav(space: TrashSpace): (tab: SpaceTab) => boolean {
   const { navigate } = useExplorer();
@@ -67,6 +69,7 @@ export function useSpaceTabNav(space: TrashSpace): (tab: SpaceTab) => boolean {
     const dashboard = tab === 'dashboard' ? dashboardViewOf(space) : null;
     if (dashboard) navigate(dashboard);
     else if (tab === 'files') navigate(filesViewOf(space));
+    else if (tab === 'archive') navigate(archiveViewOf(space));
     else if (tab === 'trash') navigate(trashViewOf(space));
     else if (tab === 'assets') {
       const to = assetsViewOf(kinds, teamOfSpace(space));
@@ -169,4 +172,22 @@ export function useTrashTabCount(space: TrashSpace, tab: SpaceTab): number | nul
     return n;
   }
   return count;
+}
+
+/** How many a space's Archive holds, for its Archive tab, which shows only while it holds something: known and asked as
+ *  the Trash's is (useTrashTabCount), from the same Dashboard answer, so neither tab ever makes the other's read again.
+ *  Null while unknown: the tab stays hidden, as it does with an index that doesn't say. */
+export function useArchiveTabCount(space: TrashSpace, tab: SpaceTab): number | null {
+  const { client } = useExplorer();
+  const { thisBrowser } = useHostExtras();
+  const offline = 'offline' in space;
+  const team = offline ? undefined : (space.team ?? null);
+  const count = useArchiveCount(client, team);
+  const ask = team !== undefined && count === null && tab !== 'dashboard' && tab !== 'archive';
+  useEffect(() => {
+    if (ask) readDashForTabs(client, team);
+  }, [ask, client, team]);
+  return offline
+    ? (thisBrowser?.items ?? []).filter((i) => i.trashedAt === null && i.archivedAt).length
+    : count;
 }

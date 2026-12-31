@@ -27,15 +27,19 @@ export function viewTitle(
       return view.folderId
         ? (folders.byId.get(view.folderId)?.name ?? 'Folder')
         : (teamName(view.id) ?? 'Team');
-    // A space's Assets and Trash are tabs of its page, whose heading names the space (one-explorer.md "A space's
+    // A space's Assets, Archive and Trash are tabs of its page, whose heading names the space (one-explorer.md "A space's
     // tabs").
     case 'gallery':
     case 'shape-libraries':
     case 'walkthroughs':
     case 'trash':
     case 'brand':
+    case 'archived':
       if (view.kind === 'brand') return VIEW_TITLES.all;
-      if (view.kind === 'trash' && view.offline) return VIEW_TITLES.offline;
+      if (view.kind === 'archived' && view.team === undefined && !view.offline)
+        return VIEW_TITLES.archived;
+      if ((view.kind === 'trash' || view.kind === 'archived') && view.offline)
+        return VIEW_TITLES.offline;
       return view.team ? (teamName(view.team) ?? 'Team') : VIEW_TITLES.all;
     default:
       return VIEW_TITLES[view.kind];

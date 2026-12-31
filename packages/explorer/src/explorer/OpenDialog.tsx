@@ -32,8 +32,8 @@ import {
 import { MoveFolderDialog } from './MoveFolderDialog';
 import { LocalSpaceDialog } from './this-browser-space/LocalDialogs';
 import { ArchiveIcon } from '../ui/icons';
-import { canArchive } from './menus';
 import { kindWords } from '../words';
+import { canArchiveItem } from '@liveworkspace/api-schema/archive-rules';
 import { archivedCopy } from './archived-copy';
 import type { ShareTelemetry } from '../dialogs/share/types';
 import type { ExplorerView } from '../views';
@@ -150,7 +150,7 @@ export function OpenDialog() {
       const item = ctx.overlay.apply(dialog.item);
       // Archived is a space of its own, where Move to Archived would be offered, and where the item is now.
       const archived = Boolean(item.archivedAt);
-      const spaces = archived || canArchive(item, ctx.viewerId) ? [ARCHIVED_SPACE] : undefined;
+      const spaces = archived || canArchiveItem(item) ? [ARCHIVED_SPACE] : undefined;
       return (
         <MoveToFolderDialog
           subjectName={item.title || 'Untitled'}
@@ -181,15 +181,15 @@ export function OpenDialog() {
           {...archivedCopy(
             item.title,
             dialog.kind === 'archived' ? kindWords(dialog.item.app).lowerOne : ctx.kind.lowerOne,
+            dialog.kind === 'archived-local',
           )}
           onCancel={close}
-          onConfirm={() =>
-            openDialog(
-              dialog.kind === 'archived'
-                ? { kind: 'move-item', item: dialog.item }
-                : { kind: 'move-local', item: dialog.item },
-            )
-          }
+          onConfirm={() => {
+            if (dialog.kind === 'archived-local')
+              return openDialog({ kind: 'move-local', item: dialog.item });
+            close();
+            void actions.bringBack(ctx.overlay.apply(dialog.item));
+          }}
         />
       );
     }

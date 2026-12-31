@@ -34,7 +34,7 @@ import { useFolderElsewhere } from './FolderInside';
 import { FilteredEmpty, LensBar } from './lazy-lens';
 import { LensIssues } from './LensIssues';
 import { LensAnnouncer } from './LensAnnouncer';
-import { ArchivedIntro, DetailsView, TrashPane } from './lazy-panes';
+import { ArchivedIntro, ArchivePane, DetailsView, TrashPane } from './lazy-panes';
 import { useLensContext } from './SearchField';
 import { ThisBrowserArchivedGroup, useThisBrowserArchived } from './ArchivedThisBrowser';
 import { useArchivedAsk } from './useArchivedAsk';
@@ -59,6 +59,7 @@ import {
 } from './team/library';
 import type { RowOptions } from './rows';
 import { Callout } from '@liveworkspace/ui/callout';
+import { noteArchiveCount } from '../data/archive-count';
 import { noteTrashCount } from '../data/trash-count';
 import { useEndFanInOnChange, useFirstLoadFanIn } from '../ui/first-load';
 
@@ -119,20 +120,28 @@ export function ItemsPane({ view }: { view: ItemsView }) {
   }, [viewKey, folders, lensOn]);
 
   const { title, crumbs } = heading(view, ctx);
-  const layouts = !FIXED_LAYOUT.has(view.kind);
+  // A space's Archive, drawn as its Trash is; left out, the view is every space's at once.
+  const shelfTeam = view.kind === 'archived' ? view.team : undefined;
+  const layouts = !FIXED_LAYOUT.has(view.kind) && shelfTeam === undefined;
   // The Trash keeps its own page, its deleted items as cards or rows (one-explorer.md "The file card: a dog-ear
   // sheet"): Card or List, Details reading as List there.
-  const trashMode = view.kind === 'trash' ? (mode === 'card' ? 'card' : 'list') : null;
+  const trashMode =
+    view.kind === 'trash' || shelfTeam !== undefined ? (mode === 'card' ? 'card' : 'list') : null;
   // Lists that span places name where each item lives (livediagram's location chip) and, on Recent and Search,
   // whose it is.
   // A lensed scope lists its subfolders' items too, so each names its folder.
-  const showFolder = lensOn || ['recent', 'search', 'shared'].includes(view.kind);
+  const showFolder = lensOn || ['recent', 'search', 'shared', 'archived'].includes(view.kind);
   const showOwner = view.kind === 'recent' || view.kind === 'search';
   const options = useMemo<RowOptions>(() => ({ showFolder, showOwner }), [showFolder, showOwner]);
 
   // A team the person is not in (gone, left, never joined): its not-found card stands alone, with no filters, layout
   // toggle or Create, since nothing can be made or found there.
-  const viewTeam = view.kind === 'team' ? view.id : view.kind === 'trash' ? view.team : undefined;
+  const viewTeam =
+    view.kind === 'team'
+      ? view.id
+      : view.kind === 'trash' || view.kind === 'archived'
+        ? (view.team ?? undefined)
+        : undefined;
   const teamGone = viewTeam !== undefined && !ctx.teams.some((t) => t.id === viewTeam);
   const createFolder =
     place && FOLDER_VIEWS.has(view.kind) && !teamGone
@@ -144,9 +153,9 @@ export function ItemsPane({ view }: { view: ItemsView }) {
       : undefined;
   const createItem = place && !teamGone ? createAt(onCreate, place) : undefined;
 
-  // Archived also lists what this browser archived (its own group below); only both empty is empty.
+  // More's Archived also lists what this browser archived (its own group below); only both empty is empty.
   const localArchived = useThisBrowserArchived();
-  const archivedView = view.kind === 'archived';
+  const archivedView = view.kind === 'archived' && shelfTeam === undefined;
   useArchivedAsk(archivedView, state.items, localArchived, state.loading);
   const empty =
     !state.loading &&
@@ -211,8 +220,7 @@ export function ItemsPane({ view }: { view: ItemsView }) {
   // A space's Trash loaded whole, unfiltered, tells its Trash tab how many it holds (data/trash-count.ts): an emptied
   // Trash, or its last item restored, hides the tab.
   const trashTeam = view.kind === 'trash' ? (view.team ?? '') : null;
-  const trashWhole =
-    trashTeam !== null &&
+  const listWhole =
     !lensOn &&
     !only &&
     !apps &&
@@ -220,10 +228,13 @@ export function ItemsPane({ view }: { view: ItemsView }) {
     !state.error &&
     !state.hasMore &&
     !state.moreFailed;
+  // Its Archive tells its Archive tab the same (data/archive-count.ts).
   const trashShown = state.items.length;
   useEffect(() => {
-    if (trashWhole && trashTeam !== null) noteTrashCount(client, trashTeam, trashShown);
-  }, [client, trashWhole, trashTeam, trashShown]);
+    if (!listWhole) return;
+    if (trashTeam !== null) noteTrashCount(client, trashTeam, trashShown);
+    else if (shelfTeam !== undefined) noteArchiveCount(client, shelfTeam, trashShown);
+  }, [client, listWhole, trashTeam, shelfTeam, trashShown]);
   // The Library tab counts what its root lists: the items and the folders beside them (Work Tracker 1504), so a
   // library of folders alone never reads 0. The kind chips count items only, as they filter items.
   // Past the index's cap the tab shows none, and keeps no room for one. While the root reads it counts soon (the tab
@@ -280,6 +291,16 @@ export function ItemsPane({ view }: { view: ItemsView }) {
   ) : archivedView && state.items.length === 0 && !empty ? null : view.kind === 'trash' ? (
     <TrashPane
       team={view.team ?? null}
+      mode={trashMode ?? 'list'}
+      items={state.items}
+      hasMore={state.hasMore}
+      moreFailed={state.moreFailed}
+      loadingMore={state.loadingMore}
+      onLoadMore={state.loadMore}
+    />
+  ) : shelfTeam !== undefined ? (
+    <ArchivePane
+      team={shelfTeam}
       mode={trashMode ?? 'list'}
       items={state.items}
       hasMore={state.hasMore}
@@ -410,14 +431,16 @@ export function ItemsPane({ view }: { view: ItemsView }) {
   // folder is drawn on its space's Files tab, keeping its own title and Back (one-explorer.md "A
   // folder keeps its space's head"); the same page element as the space's Files, so the head never redraws.
   const folderSpace = folderSpaceOf(view, folders);
-  const spaceTab: { space: TrashSpace; tab: 'files' | 'trash' } | null =
+  const spaceTab: { space: TrashSpace; tab: 'files' | 'archive' | 'trash' } | null =
     view.kind === 'all'
       ? { space: { team: null }, tab: 'files' }
       : view.kind === 'trash' && !view.offline && !teamGone
         ? { space: { team: view.team ?? null }, tab: 'trash' }
-        : folderSpace
-          ? { space: folderSpace, tab: 'files' }
-          : null;
+        : shelfTeam !== undefined && !teamGone
+          ? { space: { team: shelfTeam }, tab: 'archive' }
+          : folderSpace
+            ? { space: folderSpace, tab: 'files' }
+            : null;
   const ownTitle = !spaceTab || folderSpace !== null;
   const pane = (
     <>

@@ -36,8 +36,8 @@ export function ThisBrowserSpaceRow({
   const elsewhere = Boolean(useHostExtras().thisBrowser?.elsewhere);
   const menu = useRowMenu({ disabled: elsewhere });
   const onView = view.kind === 'offline';
-  // Its Trash, its page's Trash tab (one-explorer.md "A space's tabs").
-  const onTrash = view.kind === 'trash' && view.offline === true;
+  // Its Archive or Trash, tabs of its page (one-explorer.md "A space's tabs").
+  const onTrash = (view.kind === 'trash' || view.kind === 'archived') && view.offline === true;
   const open = onView ? (view.folder ?? null) : null;
   // The current local folder's rows are open: each folder down to it (itself too). Offline's own row, a space, opens
   // and folds only when the person does it (one-explorer.md, Work Tracker 1420).

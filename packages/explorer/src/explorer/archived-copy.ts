@@ -6,11 +6,15 @@ import { quoted } from '../quoted';
 export function archivedCopy(
   title: string,
   kind: string,
+  // One kept in this browser alone goes back by Change Folder: Offline, or a place in the account.
+  local = false,
 ): { title: string; message: string; confirmLabel: string; cancelLabel: string } {
   return {
     title: `${quoted(title || 'Untitled')} is archived`,
-    message: `An archived ${kind} can't be opened or edited. Move it out of Archived with Change Folder to work on it again.`,
-    confirmLabel: 'Change Folder',
+    message: local
+      ? `An archived ${kind} can't be opened or edited. Move it out of Archived with Change Folder to work on it again.`
+      : `An archived ${kind} can't be opened or edited. Bring it back to its space's Files to work on it again.`,
+    confirmLabel: local ? 'Change Folder' : 'Bring Back',
     cancelLabel: 'Cancel',
   };
 }

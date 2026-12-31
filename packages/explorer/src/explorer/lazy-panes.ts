@@ -65,6 +65,18 @@ export const OfflineTrashPane = lazyPanel(
   { fallback: SkeletonRows },
 );
 
+/** A space's Archive (`/explorer/archived?team=`, `?space=mine`), and Offline's. */
+export const ArchivePane = lazyPanel(
+  'archive',
+  () => import('./ArchivePane').then((m) => m.ArchivePane),
+  { fallback: SkeletonRows },
+);
+export const OfflineArchivePane = lazyPanel(
+  'offline-archive',
+  () => import('./ArchivePane').then((m) => m.OfflineArchivePane),
+  { fallback: SkeletonRows },
+);
+
 /** Archived's band (`/explorer/archived`), above its list. */
 export const ArchivedIntro = lazyPanel('archived-intro', () =>
   import('./ShelfIntro').then((m) => m.ArchivedIntro),
@@ -116,6 +128,8 @@ const PANES = [
   ThisBrowserPane,
   TrashPane,
   OfflineTrashPane,
+  ArchivePane,
+  OfflineArchivePane,
   ArchivedIntro,
   DetailsView,
   SectionsDrawer,
