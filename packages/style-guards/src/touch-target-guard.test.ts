@@ -38,6 +38,15 @@ export const props = { className: 'touch-target-y h-6' };`);
     ).toEqual([]);
   });
 
+  it('accepts a host positioned only where the pad is drawn, and no other variant', () => {
+    expect(
+      scan(`export const A = () => <b className="pointer-coarse:relative touch-target" />;`),
+    ).toEqual([]);
+    expect(
+      scan(`export const A = () => <b className="hover:relative touch-target" />;`),
+    ).toHaveLength(1);
+  });
+
   it('flags touch-target-foot on a static host, and accepts a positioned one', () => {
     expect(scan(`export const A = () => <b className="size-7 touch-target-foot" />;`)).toHaveLength(
       1,

@@ -24,6 +24,15 @@ import {
   ScopedCommentReactions,
 } from '@liveworkspace/workbench/components/comments/CommentReactionsContext';
 import {
+  COMMENT_ROW,
+  COMMENT_ROW_ACTION,
+  COMMENT_ROW_BODY,
+  COMMENT_ROW_CONTENT,
+  COMMENT_ROW_DISC,
+  commentRowActions,
+  commentRowHead,
+} from '@liveworkspace/workbench/components/comments/comment-row-layout';
+import {
   Button,
   GlyphDisc,
   IDENTITY_FILL,
@@ -80,10 +89,10 @@ export function CommentRow({
   return (
     <li
       data-comment-automation={automation ? '' : undefined}
-      className={`group flex ${rail ? 'relative' : ''} ${comfortable ? 'gap-2.5 py-2.5' : 'gap-2 py-2'} ${resolved ? 'opacity-70' : ''} ${automation ? AUTOMATION_SURFACE : ''}`}
+      className={`group flex ${COMMENT_ROW} ${rail ? 'relative' : ''} ${comfortable ? 'gap-2.5 py-2.5' : 'gap-2 py-2'} ${resolved ? 'opacity-70' : ''} ${automation ? AUTOMATION_SURFACE : ''}`}
     >
       {rail ? <span aria-hidden className={conversationRailClass(rail)} /> : null}
-      <span className="relative mt-0.5 inline-flex">
+      <span className={`relative mt-0.5 inline-flex ${COMMENT_ROW_DISC}`}>
         {automation ? (
           <AutomationDisc size={comfortable ? 28 : 24} />
         ) : (
@@ -98,14 +107,16 @@ export function CommentRow({
           </GlyphDisc>
         )}
       </span>
-      <div className="min-w-0 flex-1">
+      <div className={COMMENT_ROW_BODY}>
         <div
-          className={`flex items-baseline gap-1.5 ${comment.agent ? 'flex-wrap gap-y-0.5' : ''} ${comfortable ? 'text-[13px]' : 'text-[11px]'}`}
+          className={`flex items-baseline gap-1.5 ${commentRowHead(density)} ${comment.agent ? 'flex-wrap gap-y-0.5' : ''} ${comfortable ? 'text-[13px]' : 'text-[11px]'}`}
         >
           {automation ? (
             <AutomationAuthorName
               rule={comment.automation?.rule ?? comment.authorName}
               ruleId={comment.automation?.ruleId}
+              // On a narrow row the rule takes a line of its own rather than being cut away.
+              className="pointer-coarse:flex-wrap"
             />
           ) : (
             <span className="truncate font-medium text-slate-900 dark:text-slate-50">
@@ -127,76 +138,80 @@ export function CommentRow({
           </Tooltip>
           {comment.editedAt ? <EditedCommentMark /> : null}
         </div>
-        {comment.ai && !comment.agent ? <AiCommentMark /> : null}
-        {comment.label === 'review' ? <ReviewFeedbackMark /> : null}
-        {editing && onEdit ? (
-          <CommentEditField
-            initial={refused?.text ?? comment.text}
-            mentions={refused?.mentions ?? comment.mentions ?? []}
-            comfortable={comfortable}
-            onCancel={() => {
-              setRefused(null);
-              setEditing(false);
-            }}
-            onSave={(text, mentions) => {
-              setEditing(false);
-              setRefused(null);
-              if (text === comment.text) return;
-              const sent = onEdit(text, mentions);
-              if (!(sent instanceof Promise)) return;
-              void sent.then((ok) => {
-                if (ok !== false) return;
-                setRefused({ text, mentions });
-                setEditing(true);
-              });
-            }}
-          />
-        ) : (
-          <p
-            className={`mt-0.5 whitespace-pre-wrap break-words text-slate-700 dark:text-slate-200 ${
-              comfortable ? 'text-[13px] leading-relaxed' : 'text-xs'
-            }`}
-          >
-            <MentionText
-              text={comment.text}
-              mentions={comment.mentions}
-              chipClassName="bg-brand-50 text-brand-700 dark:bg-brand-500/15 dark:text-brand-300"
+        <div data-comment-content="" className={COMMENT_ROW_CONTENT}>
+          {comment.ai && !comment.agent ? <AiCommentMark /> : null}
+          {comment.label === 'review' ? <ReviewFeedbackMark /> : null}
+          {editing && onEdit ? (
+            <CommentEditField
+              initial={refused?.text ?? comment.text}
+              mentions={refused?.mentions ?? comment.mentions ?? []}
+              comfortable={comfortable}
+              onCancel={() => {
+                setRefused(null);
+                setEditing(false);
+              }}
+              onSave={(text, mentions) => {
+                setEditing(false);
+                setRefused(null);
+                if (text === comment.text) return;
+                const sent = onEdit(text, mentions);
+                if (!(sent instanceof Promise)) return;
+                void sent.then((ok) => {
+                  if (ok !== false) return;
+                  setRefused({ text, mentions });
+                  setEditing(true);
+                });
+              }}
             />
-          </p>
-        )}
-        <ScopedCommentReactions
-          commentId={comment.id}
-          reactions={comment.reactions}
-          tray={tray}
-          density={density}
-          closed={resolved}
-        />
-      </div>
-      <ScopedAddReactionButton tray={tray} density={density} closed={resolved || editing} />
-      {!resolved && !editing && (onEdit || onDelete) ? (
-        <div className="flex shrink-0 gap-0.5 self-start opacity-0 transition focus-within:opacity-100 group-hover:opacity-100 motion-reduce:transition-none [@media(hover:none)]:opacity-100">
-          {onEdit ? (
-            <button
-              type="button"
-              aria-label="Edit comment"
-              onClick={() => setEditing(true)}
-              className={ROW_ACTION}
+          ) : (
+            <p
+              className={`mt-0.5 whitespace-pre-wrap break-words text-slate-700 dark:text-slate-200 ${
+                comfortable ? 'text-[13px] leading-relaxed' : 'text-xs'
+              }`}
             >
-              <EditIcon aria-hidden />
-            </button>
-          ) : null}
-          {onDelete ? (
-            <button
-              type="button"
-              aria-label="Delete comment"
-              onClick={onDelete}
-              className={ROW_ACTION}
-            >
-              <TrashIcon size={12} />
-            </button>
-          ) : null}
+              <MentionText
+                text={comment.text}
+                mentions={comment.mentions}
+                chipClassName="bg-brand-50 text-brand-700 dark:bg-brand-500/15 dark:text-brand-300"
+              />
+            </p>
+          )}
+          <ScopedCommentReactions
+            commentId={comment.id}
+            reactions={comment.reactions}
+            tray={tray}
+            density={density}
+            closed={resolved}
+          />
         </div>
-      ) : null}
+      </div>
+      <div data-comment-actions="" className={commentRowActions(density)}>
+        <ScopedAddReactionButton tray={tray} density={density} closed={resolved || editing} />
+        {!resolved && !editing && (onEdit || onDelete) ? (
+          <div className="flex shrink-0 gap-0.5 self-start opacity-0 pointer-coarse:gap-3 pointer-coarse:opacity-100 transition focus-within:opacity-100 group-hover:opacity-100 motion-reduce:transition-none [@media(hover:none)]:opacity-100">
+            {onEdit ? (
+              <button
+                type="button"
+                aria-label="Edit comment"
+                onClick={() => setEditing(true)}
+                className={ROW_ACTION}
+              >
+                <EditIcon aria-hidden />
+              </button>
+            ) : null}
+            {onDelete ? (
+              <button
+                type="button"
+                aria-label="Delete comment"
+                onClick={onDelete}
+                className={ROW_ACTION}
+              >
+                <TrashIcon size={12} />
+              </button>
+            ) : null}
+          </div>
+        ) : null}
+      </div>
     </li>
   );
 }
@@ -205,10 +220,12 @@ export function CommentRow({
 export const RAIL_RING = 'ring-[3px] ring-white dark:ring-slate-900';
 const RAIL_RING_RESOLVED = 'ring-[3px] ring-slate-50 dark:ring-slate-900';
 
-// A row's Edit and Delete: at least 32 px on a touch screen (docs/specs/026-plan/items.md "Keyboard and screen
-// readers"), quiet until hovered or focused with a mouse.
-const ROW_ACTION =
-  'flex h-6 w-6 cursor-pointer items-center justify-center rounded-md text-slate-400 transition hover:bg-slate-100 hover:text-slate-900 motion-reduce:transition-none pointer-coarse:h-8 pointer-coarse:w-8 dark:text-slate-400 dark:hover:bg-slate-800 dark:hover:text-white';
+// A row's Edit and Delete: drawn at 32 px with a 44 px tap area on a touch screen (docs/specs/026-plan/items.md
+// "Keyboard and screen readers"), quiet until hovered or focused with a mouse.
+const ROW_ACTION = `${COMMENT_ROW_ACTION} flex h-6 w-6 cursor-pointer items-center justify-center rounded-md text-slate-400 transition hover:bg-slate-100 hover:text-slate-900 motion-reduce:transition-none dark:text-slate-400 dark:hover:bg-slate-800 dark:hover:text-white`;
+
+// The edit field's Save and Cancel: 44 px tall on a touch screen.
+const EDIT_ACTION = 'px-3 py-1 text-[11px] pointer-coarse:min-h-11';
 
 // A comment's text, edited in place: Save (or Cmd/Ctrl+Enter) keeps it, Cancel (or Escape) leaves it as it was. The
 // comment's mentions stay while their handles are still in the text.
@@ -266,10 +283,10 @@ function CommentEditField({
         }`}
       />
       <div className="mt-1.5 flex justify-end gap-1.5">
-        <Button size="xs" variant="ghost" onClick={onCancel} className="px-3 py-1 text-[11px]">
+        <Button size="xs" variant="ghost" onClick={onCancel} className={EDIT_ACTION}>
           Cancel
         </Button>
-        <Button size="xs" onClick={save} disabled={!draft.trim()} className="px-3 py-1 text-[11px]">
+        <Button size="xs" onClick={save} disabled={!draft.trim()} className={EDIT_ACTION}>
           Save
         </Button>
       </div>
