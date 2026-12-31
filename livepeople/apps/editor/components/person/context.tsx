@@ -25,6 +25,7 @@ export type Over =
         | 'connect'
         | 'create-file'
         | 'actions'
+        | 'reminder'
         | 'history'
         | 'automations'
         | 'export'

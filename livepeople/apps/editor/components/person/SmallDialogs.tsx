@@ -106,6 +106,60 @@ const OPTIONS: readonly { value: PeriodPreset | 'custom'; label: string }[] = [
   { value: 'custom', label: 'Custom' },
 ];
 
+/** Something to bring up, set between catchups: it waits in the next one. */
+export function AddReminder({ onClose }: { onClose: () => void }) {
+  const { person, change } = usePersonPage();
+  const toast = useToast();
+  const titleId = useId();
+  const [text, setText] = useState('');
+  const [busy, setBusy] = useState(false);
+  const save = async () => {
+    setBusy(true);
+    const added = await change('POST', 'reminders', {
+      text: text.trim(),
+      doneOn: null,
+      after: null,
+    });
+    setBusy(false);
+    if (!added) return;
+    toast.success('It will come up in the next catchup');
+    onClose();
+  };
+  return (
+    <Dialog open onClose={onClose} titleId={titleId} size="md">
+      <FormHead
+        titleId={titleId}
+        title="Add Reminder"
+        subtitle={`Something to bring up with ${firstName(person.name)}. Nobody else is told.`}
+        onClose={onClose}
+      />
+      <form
+        onSubmit={(e) => {
+          e.preventDefault();
+          if (!busy && text.trim()) void save();
+        }}
+      >
+        <div className="p-6 max-sm:p-4">
+          <Field label="Bring Up">
+            {(id) => (
+              <input
+                id={id}
+                autoFocus
+                maxLength={500}
+                placeholder="Ask how it went"
+                value={text}
+                onChange={(e) => setText(e.target.value)}
+                className={LINE_FIELD}
+              />
+            )}
+          </Field>
+        </div>
+        <FormFoot onClose={onClose} save="Add Reminder" disabled={busy || !text.trim()} />
+      </form>
+    </Dialog>
+  );
+}
+
 export function StartReview({ onClose }: { onClose: () => void }) {
   const { person, today, act, openReview } = usePersonPage();
   const toast = useToast();

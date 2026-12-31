@@ -1,4 +1,4 @@
-// Version history: a person's whole file as it stood, taken and put back by whoever may edit it
+// Snapshots: a person's whole file as it stood, taken and put back by whoever may edit it
 // (liveworkspace/docs/specs/004-index/snapshots.md).
 import { readFile, writeFile } from '@livepeople/people';
 import { KINDS } from '@livepeople/people/automations';

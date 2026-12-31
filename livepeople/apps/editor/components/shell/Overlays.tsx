@@ -23,6 +23,7 @@ import { ConnectDialog, CreateFileDialog } from '../person/FileDialogs';
 import { FormHead } from '../person/Form';
 import { RecordDialog } from '../person/RecordDialog';
 import {
+  AddReminder,
   DeleteRecord,
   DeleteReview,
   MoveToTrash,
@@ -67,6 +68,8 @@ export function Overlays() {
       return <ConnectDialog onClose={close} />;
     case 'create-file':
       return <CreateFileDialog onClose={close} />;
+    case 'reminder':
+      return <AddReminder onClose={close} />;
     case 'actions':
       return <ActionsDialog onClose={close} />;
     case 'history':

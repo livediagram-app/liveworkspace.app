@@ -221,6 +221,7 @@ export function useMoreRows(): Row[][] {
           row('Details', <Icon.Edit key="i" />, { kind: 'details' }),
           row('Style', <Icon.Style key="i" />, { kind: 'style' }),
           row('Connect File', <Icon.Link key="i" />, { kind: 'connect' }),
+          row('Add Reminder', <Icon.Reminder key="i" />, { kind: 'reminder' }),
           row('Start a Review', <Icon.Star key="i" size={16} />, { kind: 'review' }),
         ]
       : [],

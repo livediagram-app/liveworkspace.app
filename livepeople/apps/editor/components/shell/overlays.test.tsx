@@ -241,6 +241,23 @@ describe('export and the Trash', () => {
     expect(await net.saved[1]!.text).toContain('Led the migration');
   });
 
+  it('sets a reminder between catchups, for the next one', async () => {
+    const { asked } = onScreen(<Overlays />, { over: { kind: 'reminder' } });
+    fireEvent.change(screen.getByLabelText('Bring Up'), {
+      target: { value: ' Ask about the course ' },
+    });
+    press('Add Reminder');
+    await waitFor(() =>
+      expect(asked).toEqual([
+        {
+          method: 'POST',
+          path: 'reminders',
+          body: { text: 'Ask about the course', doneOn: null, after: null },
+        },
+      ]),
+    );
+  });
+
   it('warns that someone kept only here can’t be brought back', () => {
     onScreen(<Overlays />, { offline: true, over: { kind: 'trash' } });
     expect(screen.getByText(/can’t be undone/)).toBeTruthy();

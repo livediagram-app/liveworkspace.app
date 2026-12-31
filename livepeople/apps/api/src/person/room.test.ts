@@ -132,7 +132,7 @@ describe('a file', () => {
   });
 });
 
-describe('version history', () => {
+describe('snapshots', () => {
   it('puts the file back, each comment still its writer’s, and is for editors alone', async () => {
     const { send } = world();
     const pat = caller('participate', PAT);
