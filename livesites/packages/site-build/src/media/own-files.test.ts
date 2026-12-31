@@ -80,7 +80,7 @@ const build = (site: Site) =>
     ),
   );
 const home = (r: Awaited<ReturnType<typeof build>>) =>
-  r.files.find((f) => f.path === 'index.html')!.body as string;
+  r.files.find((f) => f.path === 'index.html')!.body;
 
 describe('a built page with one of our own files', () => {
   it.each(LAYOUTS)('%s holds no name, tab or picture of it', async (layout) => {

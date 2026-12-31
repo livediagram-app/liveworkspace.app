@@ -2,6 +2,7 @@
 // One of our own files on a published page, as its script runs there (docs/specs/030-site/video-and-embeds.md "What the
 // page carries of a file"): gone the next time the page is loaded in every layout, never for an app or a network that
 // doesn't answer, and as it was while it is shared.
+import { Script } from 'node:vm';
 import { buildSite } from '@livesites/site-build';
 import { bakeryInput, bakerySite } from '@livesites/site-build/testing';
 import { renderSitePage, type NodeProps, type SiteNode } from '@livesites/design/site';
@@ -19,6 +20,7 @@ const file = {
 } as const;
 const LAYOUTS = ['wide', 'beside', 'window', 'panel', 'tabs', 'cover', 'shelf', 'column'];
 
+type Seen = (entries: { isIntersecting: boolean; target: Element }[]) => void;
 let near: (() => void)[] = [];
 let abort: AbortController;
 let fetched: ReturnType<typeof vi.fn>;
@@ -30,7 +32,10 @@ beforeEach(() => {
   vi.stubGlobal(
     'IntersectionObserver',
     class {
-      constructor(private seen: (l: { isIntersecting: boolean; target: Element }[]) => void) {}
+      private seen: Seen;
+      constructor(seen: Seen) {
+        this.seen = seen;
+      }
       observe(target: Element) {
         near.push(() => this.seen([{ isIntersecting: true, target }]));
       }
@@ -88,12 +93,14 @@ async function load(
       site,
     ),
   );
-  const html = files.find((f) => f.path === 'index.html')!.body as string;
-  const script = files.find((f) => f.path.startsWith('_assets/media.'))!.body as string;
+  const html = files.find((f) => f.path === 'index.html')!.body;
+  const script = files.find((f) => f.path.startsWith('_assets/media.'))!.body;
   document.body.innerHTML = /<body[^>]*>([\s\S]*)<\/body>/.exec(html)![1]!;
   fetched = vi.fn(answer);
   vi.stubGlobal('fetch', fetched);
-  new Function('self', script)({ origin: free ? 'null' : 'https://bakery.example' });
+  (new Script(`(self)=>{${script}}`).runInThisContext() as (self: { origin: string }) => void)({
+    origin: free ? 'null' : 'https://bakery.example',
+  });
   return {
     embeds: () => [...document.querySelectorAll('.ls-emb')],
     text: () => document.body.textContent,
