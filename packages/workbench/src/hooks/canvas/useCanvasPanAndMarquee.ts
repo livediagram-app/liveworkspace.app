@@ -264,7 +264,7 @@ export function createCanvasPanAndMarquee<E extends { id: string }>({
         if (!isOwnPointer(e, pan.pointerId)) return;
         const d = depsRef.current;
         // The click-vs-pan judgment is a HAND-motion question, so it uses
-        // raw screen px (like the marquee's click test below) — judging
+        // raw screen px (like the marquee's click test below): judging
         // the zoom-divided delta made jitter read as a pan at low zoom
         // (click-to-deselect broke) and small real pans read as clicks at
         // high zoom (deliberate pans deselected).

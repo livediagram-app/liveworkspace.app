@@ -77,7 +77,7 @@ export type SearchPanelProps<Tab, Add, Door, Own = never> = {
   // where only documents + folders should match.
   tabs?: Tab[];
   // Tab id where the element matches' active state should apply
-  // (the current tab — so the user knows whether a hit is on
+  // (the current tab, so the user knows whether a hit is on
   // their current view).
   currentTabId?: string;
   onSelectItem: (id: string) => void;
@@ -343,7 +343,7 @@ export function createSearchPanel<
 
     // The arrival cascade is for the panel OPENING, not for typing.
     // Results re-mount on every keystroke, so leaving the class on would
-    // slide the whole list on each character — motion fighting the thing
+    // slide the whole list on each character: motion fighting the thing
     // it decorates, and it would make fast typing feel laggy. The panel
     // mounts when it opens, so this window starts there and closes once
     // the cascade has played out.

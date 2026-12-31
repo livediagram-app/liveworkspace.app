@@ -371,8 +371,8 @@ export function describeOfflineConvert({
     });
 
     it('aborts when a tab fails to load, leaving the server copy intact', async () => {
-      // This used to assert the opposite — that the conversion carried on and
-      // deleted the server document — under the name "keeps going … rather than
+      // This used to assert the opposite (that the conversion carried on and
+      // deleted the server document) under the name "keeps going … rather than
       // losing the rest". Carrying on is what loses: the offline record is
       // written from the tabs that survived, the server copy is deleted, and the
       // failed tab's elements exist nowhere. Nothing is recoverable and the user
@@ -463,7 +463,7 @@ export function describeOfflineConvert({
 
   describe('conversions declare themselves to the worker', () => {
     // Both conversions reuse ordinary endpoints, so the worker cannot tell them
-    // from a real delete / a real create unless the request says so — and
+    // from a real delete / a real create unless the request says so, and
     // undeclared it recorded exactly that, telling the owner in danger red that a
     // document they had just moved into this browser was deleted (docs/specs/006-document/offline-mode.md +
     // docs/specs/013-workspace/history.md).
