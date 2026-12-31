@@ -32,7 +32,7 @@ export async function handlePictureLink(
   const got = await fetchPublicBytes(target, {
     maxBytes: MAX_IMAGE_BYTES,
     headers: {
-      Accept: 'image/avif,image/webp,image/png,image/jpeg,image/gif;q=0.8',
+      Accept: 'image/webp,image/png,image/jpeg,image/gif;q=0.8',
       'User-Agent': USER_AGENT,
     },
     ...fetchOptions,

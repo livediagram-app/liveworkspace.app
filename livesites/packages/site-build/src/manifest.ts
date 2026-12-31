@@ -32,6 +32,7 @@ export function manifestOf(
     }
   const assetsBySha = new Map(Object.values(input.assets.images).map((a) => [a.sha, a] as const));
   const images = [...usedShas].sort();
+  const frames = [...new Set(parts.drawn.flatMap((d) => d.frames))].sort();
   return {
     buildVersion: 1,
     routes: parts.routes,
@@ -41,6 +42,7 @@ export function manifestOf(
     fonts: input.assets.fonts.map((f) => f.sha),
     skipped: parts.skipped,
     ...(Object.keys(parts.versions).length ? { connected: parts.versions } : {}),
+    ...(frames.length ? { frames } : {}),
     totalBytes: parts.files.reduce((sum, f) => sum + byteLength(f.body), 0),
     imageBytesOriginal: images.reduce((sum, sha) => sum + (assetsBySha.get(sha)?.bytes ?? 0), 0),
     imageBytesServed: images.reduce((sum, sha) => {

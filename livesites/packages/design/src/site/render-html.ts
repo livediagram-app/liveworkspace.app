@@ -22,6 +22,16 @@ import {
   planItemLink,
   titleLinkHtml,
 } from './item-link';
+import {
+  chapterHtml,
+  embedGo,
+  firstMedia,
+  isMedia,
+  mediaHtml,
+  videoGo,
+  type MediaCtx,
+  type MediaState,
+} from './render-media';
 import { conceptHtml, conceptOf } from './concept-graphic';
 import { darkScope } from './dark-scope';
 import { darkPalette } from './theme';
@@ -46,6 +56,8 @@ export type RenderOptions = {
   connected?: Readonly<Record<string, ConnectedState>>;
   /** The post or docs page being drawn: an Articles section's article on its post page, or a Docs section's page. */
   item?: { sectionId: string; itemId: string };
+  /** What is known of its videos and embeds beyond the site's data (docs/specs/030-site/video-and-embeds.md). */
+  media?: MediaState;
 };
 
 /** A page's headings so far: the last level written, and whether its `<h1>` is. */
@@ -126,6 +138,9 @@ type Ctx = {
   kind?: SiteSection['kind'];
   /** The linked item being drawn's title, and its address when the title holds the link. */
   itemTitle?: { id: string; href: string | null };
+  /** A Media section's layout and its film, which its chapters play; and the item being drawn's own, which a button
+   *  with no link in it opens. */
+  media?: { variant: string; film: SiteNode | null; item?: SiteNode | null };
 };
 
 /** The slots whose words are figures, not headings (site-model.md "A page has one `<h1>`"): a stat's number, a plan's
@@ -281,6 +296,10 @@ function nodeHtml(node: SiteNode, ctx: Ctx, section?: SiteSection): string {
       if (section) {
         ctx.figure = FIGURE_SLOTS[section.kind];
         ctx.kind = section.kind;
+        ctx.media =
+          section.kind === 'video' || section.kind === 'embed'
+            ? { variant: section.variant ?? '', film: firstMedia(node) }
+            : undefined;
       }
       const tag =
         section?.kind === 'header' ? 'header' : section?.kind === 'footer' ? 'footer' : 'section';
@@ -338,11 +357,29 @@ function nodeHtml(node: SiteNode, ctx: Ctx, section?: SiteSection): string {
         // box of its own.
         return `<div class="ls-ct"><div class="ls-cx-sent" id="form-sent-${c.sid}" tabindex="-1"><p class="ls-t-lead">Thanks, your message was sent.</p></div><form ${attrs(node, `ls-stack${eq}`)} data-form="${c.sid}" method="post" action="${contactAction(c.sid)}">${contactHidden(c.sid)}${inner}</form><div class="ls-cx-failed" id="form-error-${c.sid}" role="alert"><p>Your message couldn't be sent. Try again.</p></div></div>`;
       }
-      const look = `${p.bleed ? ' ls-bleed' : ''}${p.ruled ? ' ls-ruled' : ''}${p.marquee ? ' ls-mq' : ''}${inkGround(p) ? ' ls-band' : ''}`;
+      const m = ctx.media;
+      if (m && node.name === 'Item') {
+        m.item = firstMedia(node);
+        const chapter =
+          m.variant === 'video.chapters' ? chapterHtml(node, m.film, mediaCtx(ctx)) : '';
+        const inner = kids();
+        m.item = null;
+        return `<div ${attrs(node, `ls-stack${eq} ls-md-item${chapter ? ' ls-md-row-of' : ''}`)}>${bg()}${inner}${chapter}</div>`;
+      }
+      // What the page's script turns into tabs, or a player with a list beside it; as it stands, each in turn.
+      const part =
+        m && node.name === 'Items' && !ctx.options.editor
+          ? m.variant === 'embed.tabs'
+            ? ' data-tabs'
+            : m.variant === 'video.playlist'
+              ? ' data-list'
+              : ''
+          : '';
+      const look = `${p.over ? ' ls-over' : ''}${p.bleed ? ' ls-bleed' : ''}${p.ruled ? ' ls-ruled' : ''}${p.marquee ? ' ls-mq' : ''}${inkGround(p) ? ' ls-band' : ''}`;
       const href = isLinkableItem(ctx.kind, node) ? hrefOf(p.link, ctx) : null;
       if (href) return linkedItemHtml(node, href, `ls-stack${eq}${look}`, bg, kids, ctx);
       const inner = logoItemHtml(node, ctx) ?? kids();
-      return `<div ${attrs(node, `ls-stack${eq}${look}`)}>${bg()}${p.marquee ? marqueeHtml(inner) : inner}</div>`;
+      return `<div ${attrs(node, `ls-stack${eq}${look}`)}${part}>${bg()}${p.marquee ? marqueeHtml(inner) : inner}</div>`;
     }
     case 'text': {
       const style = p.textStyle ?? 'body';
@@ -378,6 +415,11 @@ function nodeHtml(node: SiteNode, ctx: Ctx, section?: SiteSection): string {
       if (node.type === 'button' && ctx.contact?.inside && !href)
         return `<button ${attrs(node, cls + style)} type="submit">${label}</button>`;
       if (href) return `<a ${attrs(node, cls + style)} href="${escapeHtml(href)}">${label}</a>`;
+      // A button with no link of its own, in an item with a film or an embed, opens it (File Shelf's Open Live).
+      const own = node.type === 'button' && !ctx.options.editor ? ctx.media?.item : null;
+      const go = own ? openerOf(own, ctx) : '';
+      if (go)
+        return `<a ${attrs(node, cls + style)}${go} data-of="${escapeHtml(own!.id)}">${label}</a>`;
       // A link that goes nowhere is its words (site-model.md): a footer line with no link reads as text.
       return node.type === 'link'
         ? `<span ${attrs(node, cls + style)}>${label}</span>`
@@ -386,6 +428,9 @@ function nodeHtml(node: SiteNode, ctx: Ctx, section?: SiteSection): string {
     case 'image': {
       if (p.logo)
         return logoHtml(node, (cls) => attrs(node, cls), p.alt ?? '', escapeHtml, safeSrc);
+      // One with nothing in it yet is the plain picture to a visitor, and says what it waits for in the editor.
+      if (isMedia(p) || (p.media && ctx.options.editor))
+        return mediaHtml(node, { ...mediaCtx(ctx), attrs: (cls) => attrs(node, cls) });
       const src = p.src ? safeSrc(p.src) : null;
       const inner = src
         ? `<img src="${escapeHtml(src)}" alt="${escapeHtml(p.alt ?? '')}" loading="lazy" decoding="async">`
@@ -411,6 +456,21 @@ function nodeHtml(node: SiteNode, ctx: Ctx, section?: SiteSection): string {
       return `<label ${attrs(node, 'ls-field')}><span>${label}</span>${control}</label>`;
     }
   }
+}
+
+const mediaCtx = (ctx: Ctx): Omit<MediaCtx, 'attrs'> => ({
+  editor: !!ctx.options.editor,
+  state: ctx.options.media ?? {},
+  esc: escapeHtml,
+  safeSrc,
+});
+
+/** What a button opens: the film's or embed's own press, large over the page. */
+function openerOf(node: SiteNode, ctx: Ctx): string {
+  const { video, embed, media } = node.props;
+  const at = mediaCtx(ctx);
+  if (media === 'video') return video ? videoGo(video, at, { big: true }) : '';
+  return embed && embed.kind !== 'card' ? embedGo(embed, at, { big: true }) : '';
 }
 
 /** A Work project that links (item-link.ts): its title holds the link, or the item's own cover does. The editor draws

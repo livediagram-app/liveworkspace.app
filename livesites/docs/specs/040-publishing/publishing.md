@@ -260,6 +260,11 @@ shows is what publishes. The build wraps what it draws in the page around it and
   it is the page's first, and the speed estimate counts it, not the video. A phone page never loads the video
   (its `<source>` asks for 640 px and up), so the phone weight and the estimate leave it out.
 
+- A **video a visitor plays**, and an **embed**, publish as a still under a link, with nothing asked of anyone else until
+  a press ([Video and embeds](../030-site/video-and-embeds.md) "What loads, and when"). Each still is copied as a picture
+  is. A publish asks again whether each YouTube or Vimeo video is still there, whether each website still lets others
+  show it, and that each of our own files' links is this site's own.
+
 ### Fonts
 
 - The Theme's heading and body faces are the site's (`SITE_FONTS`, [The site model](../030-site/site-model.md) "The Theme"): the same families,
@@ -280,15 +285,18 @@ cross-document View Transition in the site sheet, under the same media query
 that use them, within the budget below, and work without it: the docs search and a connected form
 ([Connected content](../050-connected-content/connected-content.md)). A page with an animated node links the motion
 script (`_assets/motion.<hash>.js`, under 1 KB), which starts the entrances; without it every node shows where it
-is ([Animation](../030-site/animation.md) "The script").
+is ([Animation](../030-site/animation.md) "The script"). A page with a video or an embed links the media script
+(`_assets/media.<hash>.js`), which plays each in place; without it each is a link to a new tab.
 
 ### Budgets
 
-| Budget                                        | Value              |
-| --------------------------------------------- | ------------------ |
-| The home page's HTML and CSS, before pictures | under 60 KB        |
-| The script, when there is one                 | under 2 KB gzipped |
-| No editor code                                | none, ever         |
+| Budget                                               | Value                                                       |
+| ---------------------------------------------------- | ----------------------------------------------------------- |
+| The home page's HTML and CSS, before pictures        | under 60 KB                                                 |
+| The script, when there is one                        | under 2 KB gzipped                                          |
+| The media script, on a page with a video or an embed | under 3.5 KB gzipped                                        |
+| Asked of another company before a press              | nothing, unless its owner set a website to load As It Nears |
+| No editor code                                       | none, ever                                                  |
 
 `packages/site-build` tests hold each one: a page-weight test over a full template site, and a test that no output
 file names an editor bundle (`/_next/`, React, the editor's packages).

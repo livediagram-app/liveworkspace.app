@@ -259,6 +259,12 @@ const PROP_TAKES: Readonly<Record<keyof NodeProps, string>> = {
   grow: 'a number 0 to 6',
   reverse: 'true or false',
   equalHeight: 'true or false',
+  over: 'true or false: a group whose children lie over each other, centred (words over a film)',
+  media: 'use the set_media change: a video or an embed takes the picture’s place',
+  video: 'use the set_media change',
+  embed: 'use the set_media change',
+  mediaHeight: 'px, 160 to 1600: how tall an embed is (its shape sets it by default)',
+  mediaLook: 'window, cover, wash, row, card or column: how a layout dresses a video or an embed',
   ruled: 'true or false: a grid with hairlines between and round its children, no gap',
   marquee: 'true or false: a row that scrolls sideways without end, pausing under the pointer',
   bleed:
@@ -323,6 +329,11 @@ export function propsOf(site: Site, v: unknown, added: Added): NodeProps {
     );
   const patch: Record<string, unknown> = {};
   for (const [key, value] of Object.entries(v)) {
+    if (key === 'media' || key === 'video' || key === 'embed')
+      throw new SiteRefused(
+        'prop_invalid',
+        'A video or an embed is set with { "op": "set_media", "section", "url" }, which reads the link first.',
+      );
     if (!Object.hasOwn(PROP_TAKES, key))
       throw new SiteRefused(
         'prop_invalid',

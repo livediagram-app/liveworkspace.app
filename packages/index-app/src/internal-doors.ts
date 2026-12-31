@@ -18,6 +18,8 @@ import {
   IMPORT_NAME_MAX,
   type ImportResult,
   type InternalItemHandlers,
+  EXPORT_SITE_VIEW,
+  EXPORT_VIEW_HEADER,
   MAX_ID,
   etagVersion,
   exportEtag,
@@ -169,15 +171,18 @@ export async function exportItem(
   if (appearance !== null && !isExportAppearance(appearance)) {
     return badRequest('appearance must be light or dark');
   }
+  const site = url.searchParams.get('site') === '1';
   const result = await run(id, {
     format,
     tabId: tab,
     code,
+    site,
     appearance,
     ifVersion: etagVersion(request.headers.get('If-None-Match')),
   });
   if (result.status === 'not_found') return notFound();
   const headers = new Headers({ ETag: exportEtag(result.version), 'Cache-Control': 'no-store' });
+  if (site) headers.set(EXPORT_VIEW_HEADER, EXPORT_SITE_VIEW);
   if (result.status === 'unchanged') return new Response(null, { status: 304, headers });
   if (result.status === 'empty') return new Response(null, { status: 204, headers });
   headers.set('Content-Type', result.contentType);

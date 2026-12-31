@@ -141,7 +141,35 @@ export const APP_SECTIONS: LegalSection[] = [
             <strong>Visitors to a published site.</strong> A published site sets no cookies, runs no
             analytics or tracking of ours, and loads its fonts from its own address, not a third
             party. Our servers log an error with the site it happened on, never the visitor&rsquo;s
-            address.
+            address. What a site&rsquo;s owner puts on it from elsewhere is covered next.
+          </li>
+          <li>
+            <strong>YouTube and Vimeo videos on a site.</strong> Nothing is asked of YouTube or
+            Vimeo until a visitor presses play; the still picture comes from the site itself. When
+            they do, the player loads from YouTube (its youtube-nocookie.com address) or Vimeo,
+            which then sees their IP address and may set cookies or use the browser&rsquo;s storage,
+            under its own privacy policy. On a free address, play opens the video on YouTube or
+            Vimeo in a new tab. A video from a file link is copied to the site and asks nothing of
+            anyone else.
+          </li>
+          <li>
+            <strong>Other websites on a site.</strong> A site can show another website inside a
+            page, such as a booking page. It loads when a visitor presses its button, unless the
+            site&rsquo;s owner set it to load as they get near. That website then sees their IP
+            address and may set its own cookies, under its own privacy policy, and what they type
+            into it goes to it, not to us. It can&rsquo;t read the page it is on.
+          </li>
+          <li>
+            <strong>Live files on a site.</strong> A site can show a file from another of our apps.
+            The person adding it must be allowed to share the file, and we make a view-only link on
+            it for that site, which every visitor then uses. Visitors never see its comments or the
+            people on it, nor any tab left out. The link stops when the file is deleted or archived,
+            or someone presses <strong>Stop Sharing</strong>.
+          </li>
+          <li>
+            <strong>Checking a link.</strong> When someone adds a video or a website, and again each
+            time the site is published, our server asks that address for its title, its picture and
+            whether it lets other sites show it.
           </li>
           <li>
             <strong>Forms on a site.</strong> A form placed on a site is a liveplanner form: what a

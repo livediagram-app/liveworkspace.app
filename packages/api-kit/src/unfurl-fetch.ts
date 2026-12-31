@@ -5,7 +5,7 @@
 
 import { dohResolve, type Resolve } from './public-address';
 import { checkPublicHop, discard, isRedirect } from './public-fetch';
-import { buildUnfurlResult, type CollectedMeta, type UnfurlResult } from './unfurl';
+import { buildUnfurlResult, letsFrame, type CollectedMeta, type UnfurlResult } from './unfurl';
 
 export const UNFURL_FETCH_TIMEOUT_MS = 8000;
 export const UNFURL_MAX_HTML_BYTES = 512 * 1024; // only the <head> is needed
@@ -15,6 +15,10 @@ export type UnfurlOptions = {
   resolve?: Resolve;
   fetch?: (request: Request) => Promise<Response>;
 };
+
+/** What the final page answered, apart from its words: its status, and whether any website may show it in a frame. Absent
+ *  when nothing answered. */
+export type PageAnswer = { status: number; frames: boolean };
 
 async function collectMeta(res: Response, maxBytes: number): Promise<CollectedMeta> {
   const collected: CollectedMeta = {};
@@ -77,7 +81,7 @@ export async function unfurl(
   target: URL,
   userAgent: string,
   options: UnfurlOptions = {},
-): Promise<{ result: UnfurlResult } | { disallowed: true }> {
+): Promise<{ result: UnfurlResult; page?: PageAnswer } | { disallowed: true }> {
   const { resolve = dohResolve, fetch: doFetch = (request) => fetch(request) } = options;
   const bare = { result: { url: target.toString() } };
   const controller = new AbortController();
@@ -114,17 +118,21 @@ export async function unfurl(
       }
     }
     const finalUrl = current;
+    const page: PageAnswer = { status: res.status, frames: letsFrame(res.headers) };
 
     if (!(res.headers.get('content-type') ?? '').includes('html')) {
       // Not an HTML page (PDF, image, …): no metadata, but still offer a favicon. Its body is never read.
       await discard(res);
-      return { result: buildUnfurlResult({}, finalUrl) };
+      return { result: buildUnfurlResult({}, finalUrl), page };
     }
     try {
-      return { result: buildUnfurlResult(await collectMeta(res, UNFURL_MAX_HTML_BYTES), finalUrl) };
+      return {
+        result: buildUnfurlResult(await collectMeta(res, UNFURL_MAX_HTML_BYTES), finalUrl),
+        page,
+      };
     } catch {
       // The body failed or ran out of time part way: the card still renders, from the final URL alone.
-      return { result: buildUnfurlResult({}, finalUrl) };
+      return { result: buildUnfurlResult({}, finalUrl), page };
     }
   } finally {
     clearTimeout(timer);

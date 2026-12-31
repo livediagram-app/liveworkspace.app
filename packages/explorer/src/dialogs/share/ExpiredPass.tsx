@@ -35,6 +35,7 @@ export function ExpiredPass({
       level={link.level}
       legacy={legacy}
       community={community}
+      website={!!link.siteId}
       code={link.code}
       expired
       leaving={exit.leaving}

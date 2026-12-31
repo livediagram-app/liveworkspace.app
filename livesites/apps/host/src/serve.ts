@@ -62,6 +62,9 @@ export const hostCss = (request: Request, security: Headers): Response =>
     security,
   );
 
+/** Where the edge's copy of a page keeps its frame origins; never sent on. */
+const FRAMES_HEADER = 'X-Livesites-Frames';
+
 /** A build file: the edge cache first (keyed by site, build and path), then R2. Null when the build has no such file. */
 export async function serveBuildFile(
   request: Request,
@@ -69,7 +72,8 @@ export async function serveBuildFile(
   siteId: string,
   buildId: string,
   path: string,
-  security: Headers,
+  /** The answer's headers, for the frame origins kept beside the file (a page's own `frame-src`). */
+  security: (frames: string | undefined) => Headers,
   waitUntil: (p: Promise<unknown>) => void,
   status = 200,
 ): Promise<Response | null> {
@@ -87,7 +91,7 @@ export async function serveBuildFile(
         size: Number(hit.headers.get('Content-Length')) || null,
         contentType: hit.headers.get('Content-Type') ?? undefined,
       },
-      security,
+      security(hit.headers.get(FRAMES_HEADER) ?? undefined),
       status,
     );
   }
@@ -96,6 +100,7 @@ export async function serveBuildFile(
   // The build's own hash names an HTML file's version; R2's ETag the rest.
   const etag = `"${object.customMetadata?.hash ?? object.etag}"`;
   const contentType = object.httpMetadata?.contentType ?? contentTypeOf(path);
+  const frames = object.customMetadata?.frames;
   let body: ReadableStream = object.body;
   if (cache) {
     const [toCache, toVisitor] = body.tee();
@@ -108,11 +113,18 @@ export async function serveBuildFile(
             'Content-Type': contentType,
             'Content-Length': String(object.size),
             ETag: etag,
+            ...(frames ? { [FRAMES_HEADER]: frames } : {}),
             'Cache-Control': isImmutablePath(path) ? IMMUTABLE : EDGE_HTML,
           },
         }),
       ),
     );
   }
-  return answer(request, body, { path, etag, size: object.size, contentType }, security, status);
+  return answer(
+    request,
+    body,
+    { path, etag, size: object.size, contentType },
+    security(frames),
+    status,
+  );
 }

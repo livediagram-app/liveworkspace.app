@@ -164,6 +164,16 @@ const SHOWN: readonly (keyof NodeProps)[] = [
   'color',
 ];
 
+const named = (title?: string) => (title ? ` ${q(title, 60)}` : '');
+
+/** What an embed shows: never a file's link, which is the site's own. */
+function embedWords(e: NodeProps['embed']): string {
+  if (!e) return 'embed, none yet';
+  if (e.kind !== 'file')
+    return `${e.kind === 'card' ? 'link card' : 'embed'} ${e.url}${named(e.title)}`;
+  return `embed ${e.app} ${e.itemId}${named(e.title ?? e.name)}${e.tab ? ` tab ${q(e.tab.name, 40)}` : ''}${e.code ? '' : ' (choose it again)'}`;
+}
+
 function propsWords(props: NodeProps): string {
   const out: string[] = [];
   for (const k of SHOWN) {
@@ -171,6 +181,11 @@ function propsWords(props: NodeProps): string {
     if (v === undefined) continue;
     out.push(`${k} ${typeof v === 'string' ? cut(v, 60) : JSON.stringify(v)}`);
   }
+  if (props.media === 'video')
+    out.push(
+      props.video ? `video ${props.video.url}${named(props.video.title)}` : 'video, none yet',
+    );
+  if (props.media === 'embed') out.push(embedWords(props.embed));
   if (props.link) {
     const l = props.link;
     out.push(

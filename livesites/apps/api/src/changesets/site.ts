@@ -6,7 +6,12 @@
 import type { RoomOp, SiteChange, SiteChangesAnswer, SiteRefusal } from '@livesites/api-schema';
 import type { Tab } from '@livesites/design';
 import { siteStepsOf } from '@livesites/design/site';
-import { applySiteChanges, siteChecks, sitePageLines } from '@livesites/edit-operations';
+import {
+  applySiteChanges,
+  siteChecks,
+  sitePageLines,
+  type FoundMedia,
+} from '@livesites/edit-operations';
 import { siteOfApp } from '@liveworkspace/sites';
 import { relayRoomOps } from '../room-client';
 import type { SiteDTO, SiteEnv } from '../types';
@@ -22,6 +27,8 @@ type SiteArgs = {
   author: Author;
   tokenId: string | null;
   tokenName?: string | null;
+  /** What its set_media links are (site-media/agent.ts). */
+  media?: ReadonlyMap<number, FoundMedia>;
 };
 
 export type SiteResult = {
@@ -55,7 +62,10 @@ export async function submitSite(args: SiteArgs): Promise<SiteResult> {
   for (let attempt = 1; attempt <= WRITE_ATTEMPTS; attempt += 1) {
     const stored = await readStoredTab(env, siteItem.id, tabId);
     if (!stored) return { status: 404, body: { error: 'not_found', message: 'No such tab.' } };
-    const out = applySiteChanges(stored.tab, changes, { links });
+    const out = applySiteChanges(stored.tab, changes, {
+      links,
+      ...(args.media ? { media: args.media } : {}),
+    });
     if ('refusal' in out) {
       const { code, ...rest } = out.refusal;
       console.info('[site-agent] refused', { ...where, code, change: rest.change ?? null });

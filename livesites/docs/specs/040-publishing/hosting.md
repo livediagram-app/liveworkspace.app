@@ -83,7 +83,7 @@ front of every root path it answers (a path that starts with `/` but not `//`):
 - **HTML** (the build's pages, its `404.html` and the host's own pages), through `HTMLRewriter`: `href`, `src`,
   `action`, `formaction`, `poster`, `data` and `xlink:href`; each candidate of `srcset` and `imagesrcset`; `url(...)`
   in a `style` attribute and in a `<style>` element; and the docs search's `data-docs-search` and `data-docs-root`
-  (the search script puts `data-docs-root` in front of each result's path, so the search index itself stays as built).
+  and an embedded file's `data-ask` (the search script puts `data-docs-root` in front of each result's path, so the search index itself stays as built).
 - **CSS files**: every `url(/...)`, quoted or not.
 - **Redirects**: a `Location` that is a root path. The name-moved redirect goes to `/live/<new>/...` itself.
 - The **Report** page's links and its form, as any HTML.
@@ -94,11 +94,13 @@ already the address they name ([Publishing](publishing.md) "SEO and social"). A 
 
 ## Caching
 
-| What                                             | `Cache-Control`                                   | Edge                                |
-| ------------------------------------------------ | ------------------------------------------------- | ----------------------------------- |
-| `/_assets/`, `/_media/`, `/_fonts/`, `/_social/` | `public, max-age=31536000, immutable`             | cached by its build-independent key |
-| HTML, `sitemap.xml`, `robots.txt`, favicon       | `public, max-age=0, must-revalidate`, with `ETag` | cached under the build's id         |
-| The No Site, Unpublished and Not Available pages | `no-store`                                        | never                               |
+| What                                                 | `Cache-Control`                                   | Edge                                |
+| ---------------------------------------------------- | ------------------------------------------------- | ----------------------------------- |
+| `/_assets/`, `/_media/`, `/_fonts/`, `/_social/`     | `public, max-age=31536000, immutable`             | cached by its build-independent key |
+| HTML, `sitemap.xml`, `robots.txt`, favicon           | `public, max-age=0, must-revalidate`, with `ETag` | cached under the build's id         |
+| `/_file/<code>/still`, one of our own files' picture | `public, max-age=30`                              | never                               |
+| `/_file/<code>`, its name                            | `no-store`                                        | never                               |
+| The No Site, Unpublished and Not Available pages     | `no-store`                                        | never                               |
 
 - HTML is cached at the edge **by build**: the cache key names the build id, so a publish never waits for a purge and
   a visitor can never get the previous build's page after the switch reached their location.
@@ -112,8 +114,10 @@ Every answer carries:
 - `Content-Security-Policy: default-src 'none'; img-src 'self' data:; media-src 'self'; style-src 'self'; font-src 'self'; script-src
 'self'; connect-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'self'; frame-ancestors 'none';
 upgrade-insecure-requests`. No `unsafe-inline` and no third-party origin: a published page carries no inline style
-  or script ([Publishing](publishing.md) "Pages"). A section that embeds another app's content (connected content)
-  widens `frame-src` to that app's origin only, from the build's manifest. On a custom domain `form-action` also
+  or script ([Publishing](publishing.md) "Pages"). A page with a
+  video or an embed ([Video and embeds](../030-site/video-and-embeds.md) "Containment") also has a `frame-src` of the
+  origins that very page uses: kept with its file (`frames` in the object's metadata), and let through only where the
+  site's record (`frameOrigins`) lists it too. No other page has one, and no page on a free address. On a custom domain `form-action` also
   names the app's own origin (`https://www.livesites.app`, staging `https://staging.livesites.app`), since a form's
   post is sent on there for the person check ("The person check" below) and the browser holds a form's redirect to
   `form-action` too. No site page loads anything from Cloudflare.
@@ -158,6 +162,18 @@ SHA-256). The build names its widths as `/_media/<sha>/<width>` and the original
 - A width that is not one of the build's (480, 768, 1080, 1440, 1920) is a `404`, so nobody can make the host resize
   to arbitrary sizes.
 
+## Our own files' names and pictures
+
+An embed of one of our own files ([Video and embeds](../030-site/video-and-embeds.md) "What the page carries of a file")
+asks its name at `/_file/<code>` and its picture at `/_file/<code>/still`, on the site's own address, so the policy
+names no new origin. The host answers only on a live site, and passes the code, the tab and **its own site's id** to the
+api's `GET /api/site-file/<siteId>/<code>[/still]` over the `API` binding, with the visitor's address to limit by.
+`/_file/<code>` is JSON, `no-store`. The still is an image alone (SVG, PNG, JPEG or WebP; any other type is a `404`, and every `404` and `503` of it has an empty picture for its body, so no
+browser draws a broken one), sent
+under `default-src 'none'; style-src 'unsafe-inline'; img-src data:; sandbox`, so a drawing opened on its own runs nothing,
+with `public, max-age=30`; every other answer is `no-store`. Neither is kept at the edge. When the api can't be reached
+both are `503`, which the page reads as "not known", never as gone.
+
 ## Videos
 
 A section's background video ([The site model](../030-site/site-model.md) "Sections and nodes") is stored like a
@@ -165,6 +181,8 @@ picture, once per site at `sites/<siteId>/media/<sha>`, and served as `/_media/<
 own type (`video/mp4` or `video/webm`), never resized. The host answers a `Range` request with `206` and that byte
 range (`Accept-Ranges: bytes`, `Content-Range`), since a browser asks for a video in parts and Safari plays none
 without; a range it cannot serve is `416`. The policy's `media-src 'self'` lets only the site's own copy play.
+A video a visitor plays from a file link is the same copy, and its captions are kept and served the same way
+(`text/vtt`), readable from a free address's sandboxed page as its fonts are.
 
 ## Fonts
 

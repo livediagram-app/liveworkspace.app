@@ -34,9 +34,13 @@ export type SiteRecord = {
   buildId: string | null;
   /** The primary address (`www.example.com` while a custom domain is Live, else the free one's internal key). */
   primary: string;
-  /** Origins a connected section embeds (CSP `frame-src`). */
+  /** Every origin the live build frames (video-and-embeds.md "Checks and reports"): a page's `frame-src` is what it
+   *  uses of these. */
   frameOrigins?: string[];
 };
+
+/** An origin a page's policy may name: https and a plain hostname, nothing that could end a directive. */
+export const FRAME_ORIGIN = /^https:\/\/[a-z0-9.-]+$/i;
 
 function isObject(v: unknown): v is Record<string, unknown> {
   return typeof v === 'object' && v !== null && !Array.isArray(v);
@@ -62,7 +66,9 @@ export function readSiteRecord(value: unknown): SiteRecord | null {
     ...(Array.isArray(value.frameOrigins)
       ? {
           frameOrigins: value.frameOrigins.filter(
-            (o): o is string => typeof o === 'string' && /^https:\/\/[a-z0-9.-]+$/i.test(o),
+            (o): o is string =>
+              typeof o === 'string' &&
+              (FRAME_ORIGIN.test(o) || /^http:\/\/localhost:\d{2,5}$/.test(o)),
           ),
         }
       : {}),
@@ -140,6 +146,10 @@ export type PublishAddress = {
    *  else `freeUrl`. */
   url: string;
 };
+
+/** What a published page is told of one of our own files on it (`/_file/<code>`, video-and-embeds.md "What the page
+ *  carries of a file"): its name while its site link opens it, or that it has gone, and never why. */
+export type SiteFileAnswer = { name: string } | { gone: true };
 
 export type PublishState = 'never' | SiteState;
 

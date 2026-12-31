@@ -34,9 +34,22 @@ describe('the export door', () => {
       format: 'svg',
       tabId: 'T1',
       code: null,
+      site: false,
       appearance: null,
       ifVersion: null,
     });
+  });
+
+  it('asks for a website visitor’s drawing, and says it is one', async () => {
+    const run = vi.fn(async () => ({ status: 'empty' as const, version: 7 }));
+    const ask = (query: string) =>
+      handleInternalItems(exportRequest(`/api/internal/items/A/export?tab=T1${query}`, 'k'), {
+        key: 'k',
+        handlers: handlers(run),
+      });
+    expect((await ask('&site=1')).headers.get('X-Preview-View')).toBe('site');
+    expect(run).toHaveBeenLastCalledWith('A', expect.objectContaining({ site: true }));
+    expect((await ask('')).headers.get('X-Preview-View')).toBeNull();
   });
 
   it('hands the reader’s appearance to the app, and refuses any other', async () => {
@@ -98,6 +111,7 @@ describe('the export door', () => {
       format: 'svg',
       tabId: null,
       code: 'POST',
+      site: false,
       appearance: null,
       ifVersion: 9,
     });

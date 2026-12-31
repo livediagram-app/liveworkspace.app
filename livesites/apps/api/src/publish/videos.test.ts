@@ -19,6 +19,21 @@ const mp4 = () => {
 };
 const webm = () => new Uint8Array([0x1a, 0x45, 0xdf, 0xa3, 1, 2, 3, 4]);
 
+describe('web pictures', () => {
+  it('never asks for AVIF, which a CDN would then send and nothing could keep', async () => {
+    let accept = '';
+    await fetchWebPicture('https://a.example/still', {
+      resolve: publicResolve,
+      fetch: async (request) => {
+        accept = request.headers.get('Accept') ?? '';
+        return new Response(pngHeader(4, 4));
+      },
+    });
+    expect(accept).toContain('image/jpeg');
+    expect(accept).not.toContain('avif');
+  });
+});
+
 describe('background videos', () => {
   it('knows an MP4 and a WebM by their first bytes, and nothing else', () => {
     expect(sniffVideoType(mp4())).toBe('video/mp4');

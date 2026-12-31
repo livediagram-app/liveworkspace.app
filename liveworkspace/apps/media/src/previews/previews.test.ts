@@ -30,8 +30,14 @@ const item = (over: Partial<IndexItem> = {}): IndexItem => ({
 
 let db: TestDb;
 // What the index answers: by item id for a person, by code for a link.
-let people: Map<string, { item: IndexItem; tabId?: string | null; publicCode?: string | null }>;
-let links: Map<string, { item: IndexItem; tabId: string | null; public?: boolean }>;
+let people: Map<
+  string,
+  { item: IndexItem; tabId?: string | null; publicCode?: string | null; site?: true }
+>;
+let links: Map<
+  string,
+  { item: IndexItem; tabId: string | null; public?: boolean; siteId?: string }
+>;
 let indexCalls: Request[];
 // What each app's export door answers, and the calls it got.
 let door: (url: URL, request: Request) => Response;
@@ -292,6 +298,48 @@ describe('a public link (a Community post’s)', () => {
     door = () => new Response(null, { status: 404 });
     expect((await get('/share/POST/image.svg')).status).toBe(404);
     expect((await get('/share/POST/card')).status).toBe(404);
+  });
+});
+
+describe('a site’s link', () => {
+  const asSite = (status = 200) =>
+    new Response(status === 200 ? svg('no comments') : null, {
+      status,
+      headers: { ETag: '"150"', 'X-Preview-View': 'site' },
+    });
+  beforeEach(() => links.set('SITE', { item: item(), tabId: 'T1', siteId: 'site-1' }));
+
+  it('is drawn for a website’s visitor, kept apart, and gone from a browser soon', async () => {
+    door = () => asSite();
+    for (let i = 0; i < 2; i++) {
+      const res = await get('/share/SITE/image.svg');
+      expect(await res.text()).toBe(svg('no comments'));
+      expect(res.headers.get('Cache-Control')).toBe('public, max-age=30');
+    }
+    // Drawn once: the index says each time whether the link opens.
+    expect(doorCalls).toHaveLength(1);
+    expect(new URL(doorCalls[0]!.url).searchParams.get('site')).toBe('1');
+    expect([...db.objects.keys()]).toEqual(['previews/liveplanner/I1/site-T1.svg']);
+    expect((await get('/share/SITE/image.png')).headers.get('Cache-Control')).toBe(
+      'public, max-age=30',
+    );
+    // The same through the item's own address.
+    people.set('I1', { item: item(), tabId: 'T1', publicCode: null, site: true });
+    expect(await (await get('/items/I1', asPerson)).text()).toBe(svg('no comments'));
+  });
+
+  it('takes no drawing from an app that doesn’t say it is one', async () => {
+    expect((await get('/share/SITE/image.svg')).status).toBe(503);
+    expect(db.objects.size).toBe(0);
+  });
+
+  it('tells a tab that is gone from one with nothing on it', async () => {
+    door = () => new Response(null, { status: 404 });
+    expect((await get('/share/SITE/image.svg')).status).toBe(404);
+    door = () => asSite(204);
+    expect((await get('/share/SITE/image.svg')).status).toBe(204);
+    links.set('SITE', { item: item({ summary: { empty: true } }), tabId: null, siteId: 's' });
+    expect((await get('/share/SITE/image.svg')).status).toBe(204);
   });
 });
 

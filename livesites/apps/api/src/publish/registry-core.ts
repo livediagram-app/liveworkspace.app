@@ -28,14 +28,7 @@ import {
   REPORTS_PER_NETWORK_HOUR,
   UNPUBLISHED_RELEASE_MS,
 } from './constants';
-
-// Columns added to a table after it was first made: `CREATE TABLE IF NOT EXISTS` never adds them to a registry that
-// already has the table, so ensure() adds each one missing (the registry's own SQLite, no D1 migration).
-const ADDED_COLUMNS: { table: string; column: string; ddl: string }[] = [
-  { table: 'domains', column: 'added_at', ddl: 'added_at INTEGER' },
-  { table: 'domains', column: 'verified_at', ddl: 'verified_at INTEGER' },
-  { table: 'sites', column: 'trashed_live', ddl: 'trashed_live INTEGER NOT NULL DEFAULT 0' },
-];
+import { ADDED_COLUMNS, SCHEMA } from './registry-schema';
 
 /** The slice of SQLite the registry uses: `SqlStorage.exec` in the Durable Object, node's SQLite in tests. */
 export type RegistrySql = {
@@ -45,63 +38,6 @@ export type RegistrySql = {
 };
 
 type RegistryKv = Pick<KVNamespace, 'put' | 'delete'>;
-
-const SCHEMA = `
-CREATE TABLE IF NOT EXISTS names (
-  name        TEXT PRIMARY KEY,
-  site_id     TEXT NOT NULL,
-  state       TEXT NOT NULL CHECK (state IN ('active', 'held')),
-  held_until  INTEGER,
-  redirect_to TEXT
-);
-CREATE INDEX IF NOT EXISTS names_by_site ON names (site_id);
-CREATE TABLE IF NOT EXISTS domains (
-  hostname   TEXT PRIMARY KEY,
-  site_id    TEXT NOT NULL UNIQUE,
-  cf_id      TEXT,
-  status     TEXT NOT NULL,
-  detail     TEXT,
-  records    TEXT,
-  checked_at INTEGER,
-  added_at   INTEGER,
-  verified_at INTEGER
-);
-CREATE TABLE IF NOT EXISTS sites (
-  site_id        TEXT PRIMARY KEY,
-  owner          TEXT NOT NULL,
-  state          TEXT NOT NULL,
-  build_id       TEXT,
-  name           TEXT,
-  primary_host   TEXT,
-  free           INTEGER NOT NULL DEFAULT 1,
-  show_badge     INTEGER NOT NULL DEFAULT 1,
-  frame_origins  TEXT,
-  version        INTEGER NOT NULL DEFAULT 0,
-  updated_at     INTEGER NOT NULL,
-  unpublished_at INTEGER,
-  trashed_live   INTEGER NOT NULL DEFAULT 0
-);
-CREATE TABLE IF NOT EXISTS reports (
-  id      TEXT PRIMARY KEY,
-  site_id TEXT NOT NULL,
-  reason  TEXT NOT NULL,
-  note    TEXT,
-  email   TEXT,
-  network TEXT NOT NULL,
-  at      INTEGER NOT NULL,
-  UNIQUE (site_id, network)
-);
-CREATE INDEX IF NOT EXISTS reports_by_network ON reports (network, at);
-CREATE INDEX IF NOT EXISTS reports_by_at ON reports (at);
-CREATE TABLE IF NOT EXISTS moderation (
-  id      INTEGER PRIMARY KEY,
-  site_id TEXT NOT NULL,
-  action  TEXT NOT NULL,
-  reason  TEXT,
-  by      TEXT NOT NULL,
-  at      INTEGER NOT NULL
-);
-`;
 
 type SiteRow = {
   site_id: string;
@@ -140,6 +76,8 @@ export type RegistrySite = {
   primary: string | null;
   showBadge: boolean;
   unpublishedAt: number | null;
+  /** The origins the live build frames. */
+  frameOrigins: string[];
   domain: {
     hostname: string;
     cfId: string | null;
@@ -165,6 +103,8 @@ export type GoLive = {
   buildId: string;
   /** The name to claim on a first publish; ignored after. */
   name?: string;
+  /** Every origin the build frames, kept for the host's policies and for whoever looks at a report (abuse.md). */
+  frameOrigins?: string[];
 };
 
 export type GoLiveResult =
@@ -293,6 +233,7 @@ export class RegistryCore {
       primary: row.primary_host,
       showBadge: row.show_badge === 1,
       unpublishedAt: row.unpublished_at,
+      frameOrigins: row.frame_origins ? (JSON.parse(row.frame_origins) as string[]) : [],
       domain: d
         ? {
             hostname: d.hostname,
@@ -411,6 +352,11 @@ export class RegistryCore {
         input.siteId,
       );
     }
+    this.sql.run(
+      'UPDATE sites SET frame_origins = ? WHERE site_id = ?',
+      input.frameOrigins?.length ? JSON.stringify(input.frameOrigins) : null,
+      input.siteId,
+    );
     await this.dropHosts(released);
     await this.syncSite(input.siteId);
     return { ok: true, site: this.site(input.siteId)! };

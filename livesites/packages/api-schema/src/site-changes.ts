@@ -24,6 +24,7 @@ export const SITE_CHANGE_OPS = [
   'move_item',
   'set_node',
   'reset_node',
+  'set_media',
   'theme',
   'settings',
   'connect',
@@ -152,6 +153,34 @@ export type SiteChange =
       keys: string[];
     }
   | {
+      op: 'set_media';
+      section: SiteSectionRef;
+      /** The picture it takes the place of: a node, or an item's. Absent: the section's first. */
+      node?: string;
+      item?: SiteItemRef;
+      /** A video's, a website's or one of our own files' link; absent changes what is there. */
+      url?: string;
+      title?: string;
+      /** A video's: where it starts and its length, in seconds or "4:12"; a file's captions (WebVTT). */
+      start?: string | number;
+      length?: string | number;
+      captions?: string;
+      /** A website's button. */
+      button?: string;
+      load?: 'press' | 'near';
+      large?: boolean;
+      bar?: boolean;
+      /** An embed's height in px; `at` for a smaller size. */
+      height?: number;
+      at?: SiteBreakpointInput;
+      /** One tab of our own file, by its id; absent shows them all. */
+      tab?: string;
+      /** Our own file becomes public: anyone who visits the site can see it. */
+      make_public?: boolean;
+      /** Back to the picture. */
+      remove?: true;
+    }
+  | {
       op: 'theme';
       preset?: string;
       heading?: string;
@@ -223,6 +252,9 @@ export type SiteRefusalCode =
   | 'prop_invalid'
   | 'theme_invalid'
   | 'source_invalid'
+  | 'media_invalid'
+  | 'media_needs_public'
+  | 'media_not_shareable'
   | 'too_long'
   | 'limit'
   | 'not_allowed';

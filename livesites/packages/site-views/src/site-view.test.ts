@@ -352,4 +352,56 @@ describe('siteView refs', () => {
     );
     expect(text).toContain('…');
   });
+
+  it('names a section’s video or embed, and never an embedded file’s link', () => {
+    const site = bakery();
+    const section = sectionsOf(site, site.pages[0]!.id)[0]!;
+    const picture = (id: string, props: SiteNode['props']): SiteNode => ({
+      id,
+      type: 'image',
+      props,
+    });
+    const children = [
+      picture('m1', {
+        media: 'video',
+        video: { url: 'https://vimeo.com/76979871', title: 'Tour' },
+      }),
+      picture('m2', { media: 'video' }),
+      picture('m3', { media: 'embed', embed: { kind: 'web', url: 'https://tablebell.example/' } }),
+      picture('m4', {
+        media: 'embed',
+        embed: {
+          kind: 'file',
+          app: 'liveplanner',
+          itemId: 'p1',
+          code: 'SECRETCODE',
+          title: 'Launch',
+          tab: { id: 't', name: 'Board' },
+        },
+      }),
+      picture('m5', { media: 'embed', embed: { kind: 'card', url: 'https://bank.example/' } }),
+      picture('m6', { media: 'embed' }),
+      picture('m7', {
+        media: 'embed',
+        embed: { kind: 'file', app: 'livedesign', itemId: 'd1', code: '', name: 'Home Page' },
+      }),
+    ];
+    const text = viewText(
+      {
+        ...site,
+        sections: site.sections.map((s) =>
+          s.id === section.id ? { ...s, root: { ...s.root, children } } : s,
+        ),
+      },
+      { budget: 8000, ref: section.id },
+    );
+    expect(text).toContain('video https://vimeo.com/76979871 "Tour"');
+    expect(text).toContain('video, none yet');
+    expect(text).toContain('embed https://tablebell.example/');
+    expect(text).toContain('embed liveplanner p1 "Launch" tab "Board"');
+    expect(text).toContain('link card https://bank.example/');
+    expect(text).toContain('embed, none yet');
+    expect(text).toContain('embed livedesign d1 "Home Page" (choose it again)');
+    expect(text).not.toContain('SECRETCODE');
+  });
 });

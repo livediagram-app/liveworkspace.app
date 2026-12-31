@@ -119,6 +119,7 @@ describe('unfurl', () => {
     expect(aborted).toBe(true);
     await expect(out).resolves.toEqual({
       result: { url: 'https://example.com/slow', favicon: 'https://example.com/favicon.ico' },
+      page: { status: 200, frames: true },
     });
   });
 
@@ -148,6 +149,7 @@ describe('unfurl', () => {
     const out = await unfurl(new URL('https://example.com/a.pdf'), 'test', options);
     expect(out).toEqual({
       result: { url: 'https://example.com/a.pdf', favicon: 'https://example.com/favicon.ico' },
+      page: { status: 200, frames: true },
     });
   });
 
@@ -181,6 +183,7 @@ describe('unfurl', () => {
         image: 'https://example.com/card.png',
         favicon: 'https://example.com/icon.png',
       },
+      page: { status: 200, frames: true },
     });
   });
 
@@ -193,6 +196,7 @@ describe('unfurl', () => {
     const out = await unfurl(new URL('https://example.com/empty'), 'test', options);
     expect(out).toEqual({
       result: { url: 'https://example.com/empty', favicon: 'https://example.com/favicon.ico' },
+      page: { status: 200, frames: true },
     });
   });
 
@@ -223,6 +227,7 @@ describe('unfurl', () => {
     const out = await unfurl(new URL('https://example.com/raw'), 'test', options);
     expect(out).toEqual({
       result: { url: 'https://example.com/raw', favicon: 'https://example.com/favicon.ico' },
+      page: { status: 200, frames: true },
     });
   });
 

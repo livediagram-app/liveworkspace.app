@@ -45,8 +45,23 @@ export function createGrantVerifier(options: GrantVerifierOptions) {
         ...(options.issuer ? { issuer: options.issuer } : {}),
         requiredClaims: ['iss', 'sub', 'exp', 'iat', 'jti'],
       });
-      const { iss, aud, sub, item, level, tab, team, owner, trashed, link, iat, iatMs, exp, jti } =
-        payload as Record<string, unknown>;
+      const {
+        iss,
+        aud,
+        sub,
+        item,
+        level,
+        tab,
+        team,
+        owner,
+        trashed,
+        link,
+        site,
+        iat,
+        iatMs,
+        exp,
+        jti,
+      } = payload as Record<string, unknown>;
       if (
         typeof iss !== 'string' ||
         !isApp(aud) ||
@@ -76,6 +91,7 @@ export function createGrantVerifier(options: GrantVerifierOptions) {
         ...(owner === undefined ? {} : { owner }),
         ...(trashed === true ? { trashed: true as const } : {}),
         ...(link === undefined ? {} : { link }),
+        ...(site === true ? { site: true as const } : {}),
         iat,
         ...(isIatMs(iatMs, iat) ? { iatMs } : {}),
         exp,

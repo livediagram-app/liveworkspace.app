@@ -2,6 +2,7 @@
 // share card and the name on its page's head) is liveworkspace's previews (liveworkspace/docs/specs/006-media/previews.md): the
 // router sends `/api/share/<code>/image.svg|image.png|card` there, and they never reach this api.
 
+import { SITE_VISIT } from '@liveworkspace/community';
 import { planRoom } from '../plan-client';
 import { notFound, json } from '../responses';
 import type { RouteContext } from './context';
@@ -16,11 +17,11 @@ export async function handleShare(ctx: RouteContext): Promise<Response> {
   if (!code || segments.length !== 3 || request.method !== 'GET') return notFound();
   const client = clientFor(ctx);
   if (client instanceof Response) return client;
-  let resolved: { id: string; name: string; level: string; tabId: string | null };
+  let resolved: { id: string; name: string; level: string; tabId: string | null; site: boolean };
   try {
     const password = request.headers.get('X-Share-Password');
-    const { item, level, tabId } = await client.resolveShare(code, password);
-    resolved = { id: item.id, name: item.title, level, tabId };
+    const { item, level, tabId, siteId } = await client.resolveShare(code, password);
+    resolved = { id: item.id, name: item.title, level, tabId, site: siteId !== undefined };
   } catch (err) {
     return refusal(err);
   }
@@ -33,6 +34,6 @@ export async function handleShare(ctx: RouteContext): Promise<Response> {
     project: { id: resolved.id, name: resolved.name },
     role: isCommunity ? 'view' : resolved.level,
     tabId: isCommunity ? null : resolved.tabId,
-    ...(community ? { community } : {}),
+    ...(community ? { community } : resolved.site ? { community: SITE_VISIT } : {}),
   });
 }

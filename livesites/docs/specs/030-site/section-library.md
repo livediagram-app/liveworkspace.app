@@ -1,6 +1,6 @@
 # The Section Library
 
-Where a page's sections come from: the **kinds** of section, gathered into five galleries on the editor's category
+Where a page's sections come from: the **kinds** of section, gathered into six galleries on the editor's category
 bar, and each kind's **variants**, cards in its gallery, each always showing a live preview in the site's own theme
 ([Site editor](../004-interface-design/site-editor.md) "The category bar"). The preview stands alone on a stand-in
 site of four sample pages (Home, Work, About, Contact), so a header's or footer's card lists real-looking links. One press inserts one; a drag drops it
@@ -8,8 +8,8 @@ where the pointer lets go. Code: `packages/templates/src/site/`.
 
 ## Kinds
 
-Hero, Features, Work, Text, Gallery, Testimonials, Team, Pricing, FAQ, Contact, Call to Action, Logos and Stats, then
-Header and Footer (`LIBRARY_KINDS`). Each has a one-word **short name** for the bar (`short`: Testimonials is
+Hero, Features, Work, Text, Gallery, Video, Embed, Testimonials, Team, Pricing, FAQ, Contact, Call to Action, Logos and
+Stats, then Header and Footer (`LIBRARY_KINDS`). Each has a one-word **short name** for the bar (`short`: Testimonials is
 **Quotes**, Call to Action is **Action**, the rest their own name) and a one-line **blurb** saying what it is for
 ("What it does, point by point, each with an icon or a picture."), its flyout's line. A site has one header and one footer, shown on every page
 ([The site model](site-model.md) "Sections"): choosing a Header or Footer variant replaces the site's own, its words
@@ -551,7 +551,7 @@ The library has no panel of its own: the category bar is the library ([Site edit
 "The category bar"). The Section Library panel the toolbar's Add Section used to open is retired; everything it did
 is in the bar, so nothing keeps it reachable.
 
-- **The galleries**: Intro (Header, Hero), Content (Features, Text, Gallery, Work, Team, FAQ), Proof (Testimonials,
+- **The galleries**: Intro (Header, Hero), Content (Features, Text, Gallery, Work, Team, FAQ), Media (Video, Embed: [Video and embeds](video-and-embeds.md) "Layouts"), Proof (Testimonials,
   Logos, Stats), Convert (Pricing, Call to Action, Contact; Thomas, 2026-12-29: "Conversion -> Convert") and Footers (Footer) on the bar, and Connected
   (Articles, Docs, Forms, Sites) in More (`SITE_GALLERIES`, `apps/live/components/site/bar/site-galleries.ts`).
   Every kind is in exactly one gallery.

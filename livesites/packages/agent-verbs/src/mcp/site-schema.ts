@@ -57,6 +57,7 @@ const OPS_GUIDE =
   'add_item {section, item? (after it), content?, group? (items|fields|paragraphs|buttons)}; duplicate_item, remove_item ' +
   '{section, item}; move_item {section, item, to} (item: an Item node’s id or its place); ' +
   'set_node {section, node, props, at?: desktop|tablet|phone}; reset_node {section, node, at: tablet|phone, keys}; ' +
+  'set_media {section, node? | item?, url (YouTube, Vimeo, MP4 or WebM; a website; or one of our files, with make_public: true once the person agrees), title?, start?, load?: press|near, height?, remove?: true}; ' +
   `theme {preset? (${THEME_PRESETS.map((p) => p.id).join(', ')}), heading? (font id), body? (${BODY_FONTS.map((f) => f.id).join(', ')}), headingWeight?, capitals?, ` +
   `scale? (${SCALE_MIN}-${SCALE_MAX}), baseSize? (${BASE_SIZE_MIN}-${BASE_SIZE_MAX}), palette? {${PALETTE_ROLES.join(', ')}: hex}, locks?, ` +
   `shape? (${THEME_SHAPES.join('|')}), motion? (${THEME_MOTIONS.join('|')}), darkMode? (${DARK_MODES.join('|')}), ` +

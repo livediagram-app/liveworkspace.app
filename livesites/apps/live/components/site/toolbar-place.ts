@@ -10,7 +10,7 @@ import type { Box } from './frame-geometry';
 /** The page's leaves: what a person reads or presses, which a toolbar keeps off. A box (a card's padding, a band's
  *  colour) may be covered. */
 export const PAGE_LEAVES =
-  '.ls-text, .ls-btn, .ls-link, .ls-img, .ls-icon, .ls-nav a, .ls-menu, .ls-field, .ls-wordmark';
+  '.ls-text, .ls-btn, .ls-link, .ls-img, .ls-emb, .ls-lc, .ls-icon, .ls-nav a, .ls-menu, .ls-field, .ls-wordmark';
 
 export type ToolbarPlaceInput = {
   /** The frame's width, in frame px. */

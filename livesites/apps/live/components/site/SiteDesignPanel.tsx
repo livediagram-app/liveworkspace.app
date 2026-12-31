@@ -60,6 +60,10 @@ const NODE_LABEL: Record<SiteNode['type'], string> = {
   field: 'Form Field',
 };
 
+/** A picture showing something else is named for that. */
+const mediaLabel = (n: SiteNode) =>
+  n.type === 'image' && n.props.media ? (n.props.media === 'video' ? 'Video' : 'Embed') : null;
+
 export type PropEditor = {
   node: SiteNode;
   props: NodeProps;
@@ -143,7 +147,7 @@ export function SiteDesignPanel() {
   const title =
     node === root
       ? `${kindLabel(section.kind)} Section`
-      : `${selectionName(node.name ?? NODE_LABEL[node.type], item)} in ${kindLabel(section.kind)}`;
+      : `${selectionName(mediaLabel(node) ?? node.name ?? NODE_LABEL[node.type], item)} in ${kindLabel(section.kind)}`;
   return (
     <SitePanel
       name="Design"
@@ -263,6 +267,7 @@ const WORDS: Partial<Record<keyof NodeProps, string>> = {
   anim: 'animation',
   fit: 'picture size',
   imageWidth: 'width',
+  mediaHeight: 'height',
   aspect: 'shape',
   reverse: 'order',
   equalHeight: 'heights',

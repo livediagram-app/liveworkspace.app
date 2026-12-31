@@ -31,6 +31,8 @@ export const API_ROUTE_RESOURCES: ReadonlySet<string> = new Set([
   'openapi.json',
   'unfurl',
   'picture-link',
+  // A video or an embed read for the editor and the AI tools (docs/specs/030-site/video-and-embeds.md).
+  'site-media',
   'events',
   'share',
   'community',

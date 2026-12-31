@@ -25,6 +25,7 @@ import { useOneSiteTab } from './chrome/useOneSiteTab';
 import { RemixSheet } from './RemixSheet';
 import { SiteDesignPanel } from './SiteDesignPanel';
 import { CompareBar } from './CompareBar';
+import { MediaDialogs } from './media/MediaDialogs';
 import { ConnectContentSheet } from './connected/ConnectContentSheet';
 import { useSiteKeys, useSiteViewKeys } from './useSiteKeys';
 import { useSiteNameFollows } from './useSiteNameFollows';
@@ -157,6 +158,7 @@ export function SitePanels() {
       {phone && panel === 'remix' && canEdit ? <RemixSheet /> : null}
       {panel === 'connect' && canEdit ? <ConnectContentSheet /> : null}
       {siteItem ? <SiteDesignPanel /> : null}
+      {canEdit ? <MediaDialogs /> : null}
       {/* The right panel's lane, kept free by an Editor's Fit on a wide window, so selecting never moves the frame
           (site-editor.md "The canvas"). Nothing drawn: Fit measures it. */}
       {lane.lane ? (

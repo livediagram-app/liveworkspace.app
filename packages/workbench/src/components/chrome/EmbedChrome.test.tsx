@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { EmbedChrome, type EmbedChromeProps } from './EmbedChrome';
+import { EMBED_READY_MESSAGE, EmbedChrome, type EmbedChromeProps } from './EmbedChrome';
 
 const ONE = [{ id: 't1', name: 'Overview' }];
 const TWO = [...ONE, { id: 't2', name: 'Details' }];
@@ -170,5 +170,24 @@ describe('EmbedChrome', () => {
     expect(menu.scrollTop).toBe(PAD + 10 * ROW + ROW + PAD - 108);
     act(() => rows[1]!.focus());
     expect(menu.scrollTop).toBe(PAD + ROW - PAD);
+  });
+});
+
+describe('the page a share link’s embed is in', () => {
+  it('is told once the file has opened, and nothing about it', () => {
+    const postMessage = vi.fn();
+    vi.spyOn(window, 'parent', 'get').mockReturnValue({ postMessage } as unknown as Window);
+    // Opening still, or a live embed's frame, which has no share link.
+    const { rerender } = render(chrome());
+    expect(postMessage).not.toHaveBeenCalled();
+    rerender(chrome({ openUrl: '/shared?s=CODE' }));
+    rerender(chrome({ openUrl: '/shared?s=CODE', activeId: 't1' }));
+    expect(postMessage.mock.calls).toEqual([[{ type: EMBED_READY_MESSAGE }, '*']]);
+  });
+
+  it('is told nothing when it is the page itself', () => {
+    const postMessage = vi.spyOn(window, 'postMessage');
+    render(chrome({ openUrl: '/shared?s=CODE' }));
+    expect(postMessage).not.toHaveBeenCalled();
   });
 });
