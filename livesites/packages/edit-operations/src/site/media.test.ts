@@ -10,6 +10,7 @@ import {
   type SiteEmbed,
   type SiteNode,
 } from '@livesites/design/site';
+import { propsOf } from './content';
 import { applySiteChanges } from './index';
 import { setMedia, type FoundMedia } from './media';
 
@@ -36,6 +37,11 @@ function run(changes: Media[], found?: FoundMedia, variant = 'video.stage') {
 }
 
 describe('set_media', () => {
+  it('is the only way in: set_node refuses a video or an embed written as a prop', () => {
+    for (const key of ['media', 'video', 'embed'])
+      expect(() => propsOf({} as Site, { [key]: 'x' }, new Map() as never)).toThrow(/set_media/);
+  });
+
   it('puts a video in the section’s first picture, with its own words and times', () => {
     const out = run([{ url: 'x', title: 'Inside', start: '1:30', length: 200, large: true }], FILM);
     expect(out.props).toMatchObject({
