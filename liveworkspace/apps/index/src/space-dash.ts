@@ -6,8 +6,8 @@
 // One batch of bounded statements over the space's one scope: four counts that stop one row past the cap, the last
 // changed items with their newest edit's actor, and the newest events of the last changed few, each walked through its
 // own index (`items_live` or `items_live_app`, `items_new` or `items_new_app`, `events_item`). Only the space's scope:
-// never Archived (another scope) or anything reached through a link. Its Trash (Work Tracker 1687) is the one its
-// Trash tab lists (a person's own and Archived scopes, a team's), walked through `items_trash`, and its share links
+// never what is archived (another scope), but for how many, which its Archive tab shows by, or anything reached
+// through a link. Its Trash (Work Tracker 1687) is the one its Trash tab lists (the space's own and Archive scopes), walked through `items_trash`, and its share links
 // are those of its own live items, through `share_links_item`: both bounded however large the space. A team answers only to its members,
 // checked now (`inTeamNow`), so a member removed within the token's hour reads nothing.
 
@@ -37,7 +37,8 @@ import {
   type SpaceDashLinks,
   type SpaceDashTrash,
 } from '@liveworkspace/index-client';
-import { ownScopes, personalScope, teamScope, type Person } from './auth';
+import { archivesOf, ownScopes, personalScope, teamScope, withArchives, type Person } from './auth';
+import { archivedCountOf, buildArchivedCountQuery } from './archive-count';
 import { isId } from './codec';
 import type { PersonContext } from './context';
 import { inTeamNow } from './fresh-teams';
@@ -287,15 +288,15 @@ async function scopeOfRequest(
     const teams = person.kind === 'account' && !person.app ? person.teams.filter(isId) : [];
     return {
       scope: [personalScope(person.id), ...teams.map(teamScope)],
-      trash: [...ownScopes(person.id), ...teams.map(teamScope)],
+      trash: withArchives(person.id, [personalScope(person.id), ...teams.map(teamScope)]),
     };
   }
-  // A person's own Trash holds what they archived and then deleted too, as GET /trash lists it.
+  // A space's Trash holds what was archived and then deleted too, as GET /trash lists it.
   if (team === null || team === '')
     return { scope: personalScope(person.id), trash: ownScopes(person.id) };
   if (!isId(team)) return { refused: badRequest('invalid_team') };
   if (!(await inTeamNow(env, person, team))) return { refused: notFound() };
-  return { scope: teamScope(team), trash: [teamScope(team)] };
+  return { scope: teamScope(team), trash: withArchives(person.id, [teamScope(team)]) };
 }
 
 /** GET /space-dash. */
@@ -340,6 +341,7 @@ export async function readSpaceDash(
     // Pinned and Most Used on a space's Dashboard (owner, 2026-12-13): the person's own, in this space's scopes.
     buildPinsQuery(person, now, app, scopeList),
     buildMostUsedQuery(person, { app, scopes: [...scopeList], limit: SPACE_DASH_USED_MAX }, now),
+    buildArchivedCountQuery(archivesOf(person.id, scopeList), app),
   ];
   const answers = await db.batch(queries.map((q) => db.prepare(q.sql).bind(...q.args)));
   const count = (i: number) =>
@@ -386,6 +388,7 @@ export async function readSpaceDash(
         : [];
     }),
     trash: trashOf(count(6), dueRows, nextRows, items, now),
+    archived: archivedCountOf(answers[14]),
     links: linksOf(linkCounts, linkRows, items),
     live: await liveOf(ctx, liveRows, items, now),
     pins: pinRows.flatMap((r) => items.get(r.id) ?? []),

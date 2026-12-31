@@ -22,6 +22,9 @@ export const SPACE_DASH_EVENTS_PER_ITEM = 3;
 export const SPACE_DASH_TRASH_MAX = 4;
 /** How many of a space's trashed items the due order and "leaving soon" walk, the longest there first. */
 export const SPACE_DASH_TRASH_SCAN = 2000;
+/** How far a space's archived items are counted: its Archive tab only asks whether there are any, and keeps the number
+ *  right as the Explorer brings a few back (blueprints/archive.md "The tab"). */
+export const SPACE_DASH_ARCHIVED_CAP = 20;
 /** The most Most Used rows a space's Dashboard lists. */
 export const SPACE_DASH_USED_MAX = 6;
 
@@ -124,6 +127,8 @@ export type SpaceDash = {
   /** Absent from an index older than Work Tracker 1687. */
   trash?: SpaceDashTrash;
   links?: SpaceDashLinks;
+  /** What is in the space's Archive, for its Archive tab (blueprints/archive.md). Absent from an older index. */
+  archived?: SpaceDashCount;
   /** Live Now on a space's Dashboard: its items changed in the past hour. Absent from an older index. */
   live?: LiveNowItem[];
   /** The person's pins in this space, in their order; absent from an older index. */
@@ -135,6 +140,6 @@ export type SpaceDash = {
 };
 
 /** A count read with one row past the cap, as the answer carries it. */
-export function spaceDashCount(n: number): SpaceDashCount {
-  return { count: Math.min(n, SPACE_DASH_COUNT_CAP), more: n > SPACE_DASH_COUNT_CAP };
+export function spaceDashCount(n: number, cap = SPACE_DASH_COUNT_CAP): SpaceDashCount {
+  return { count: Math.min(n, cap), more: n > cap };
 }

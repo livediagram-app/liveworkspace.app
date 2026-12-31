@@ -276,13 +276,30 @@ export const teamScope = (teamId: string) => {
 export const scopeOf = (ownerId: string, teamId: string | null) =>
   teamId ? teamScope(teamId) : personalScope(ownerId);
 
-// Where an owner's archived items live (blueprints/archive.md): in no person's or team's scopes, so no live list
-// reaches them; only the owner's Archived view, Search and Trash read it.
-export const archivedScope = (ownerId: string) => `a:${ownerId}`;
+// Where a space's archived items live (blueprints/archive.md "Which Archive"): `a:` before the space's own scope
+// (`a:t:<team>`, `a:p:<owner>`), so no live list reaches them; the Archive, Search and the Trash read it beside the
+// space's. Everyone in the space reaches what is there.
+export const archiveScopeOf = (spaceScope: string) => `a:${spaceScope}`;
+// What an owner archived before each space had an Archive, and what a deleted space gave back still archived: theirs
+// alone, whoever else is in their My Work, until they bring it back. No id holds a `:`, so it is never a space's.
+export const privateArchiveScope = (ownerId: string) => `a:${ownerId}`;
 
 export function scopesOf(person: Person): string[] {
   return [personalScope(person.id), ...person.teams.map(teamScope)];
 }
 
-// The person's own scopes, their Archived's included: what Search, the Trash and the data export read of their own.
-export const ownScopes = (personId: string) => [personalScope(personId), archivedScope(personId)];
+/** The Archives of these spaces as `personId` reads them: each space's, and beside their own My Work's what is theirs
+ *  alone. Someone else's My Work gives its Archive, never what its owner alone sees. */
+export const archivesOf = (personId: string, scopes: readonly string[]): string[] => [
+  ...scopes.map(archiveScopeOf),
+  ...(scopes.includes(personalScope(personId)) ? [privateArchiveScope(personId)] : []),
+];
+
+/** `scopes` with their Archives beside them: what Search, the Trash and the data export read. */
+export const withArchives = (personId: string, scopes: readonly string[]): string[] => [
+  ...scopes,
+  ...archivesOf(personId, scopes),
+];
+
+// The person's own scopes, their Archive's included.
+export const ownScopes = (personId: string) => withArchives(personId, [personalScope(personId)]);

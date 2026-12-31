@@ -1,30 +1,32 @@
-// Archived (liveworkspace/docs/specs/004-index/one-explorer-contracts.md "Archived", blueprints/archive.md): an item its
-// owner put away. It moves to their archive scope (`a:<owner>`), which no person's or team's list reads, and loses
-// every way anyone else had in (its links, its team) and every row that would list it (opens, use days, the
-// Inbox), in one batch. Its owner still reaches it (directAccess reads owner_id), so its preview draws, but no
-// grant is signed for it: it is moved out first, by a PATCH naming a folder or a team (items.ts).
+// A space's Archive (liveworkspace/docs/specs/004-index/one-explorer-contracts.md "Archived", blueprints/archive.md): an
+// item somebody in the space put away. It stays in its space (its team and owner unchanged) under the space's archive
+// scope (`a:` and the space's own), which no live list reads, and loses its links and every row that would list it
+// (opens, use days, the Inbox), in one batch. Everyone in the space still reaches it, so its preview draws, but no
+// grant is signed for it: it is brought back first, by a PATCH naming a folder or a space (items/item-routes.ts).
 
+import { mayArchive } from '@liveworkspace/api-schema/archive-rules';
 import { loadItem } from './access';
 import { callApp } from './app-calls';
-import { archivedScope } from './auth';
+import { archiveScopeOf } from './auth';
 import type { RouteContext } from './context';
 import { touchItem } from './drive';
 import type { Env } from './env';
 import { conflict, fail, forbidden, json, notFound } from './http';
-import { decorate, getItemRow, type Access, type ItemRow } from './rows';
+import { decorate, getItemRow, memberAccess, type ItemRow } from './rows';
 import { eventStatements } from './events';
 import { tellStanding } from './standing';
 import { keepMadeSpace } from './item-call-sweep';
 
-/** Whether a row is in its owner's Archived. */
+/** Whether a row is in an Archive. */
 export const isArchived = (row: Pick<ItemRow, 'archived_at'>) => row.archived_at != null;
 
-/** The refusal every opening verb answers an archived item's owner (grant, open, copy, share). */
+/** The refusal every opening verb answers whoever reaches an archived item (grant, open, copy, share). */
 export const archivedRefusal = () => conflict('archived');
 
 // The tables that hold an item's Inbox rows, children first. Its app pushes the threads, actions, forms and suggested
-// edits again when the item is back, which gives its owner their Inbox and its forms their links again
-// (blueprints/archive.md "What comes back"). Who had read a form is cleared apart (archiveStatements).
+// edits again when the item is back, which gives its space their Inbox and its forms their links again
+// (blueprints/archive.md "What comes back"). How far each person had read a form stays: only this index holds it, so
+// what they had seen would come back as new.
 const INBOX_TABLES = [
   'collab_thread_people',
   'collab_threads',
@@ -37,7 +39,7 @@ const INBOX_TABLES = [
 ] as const;
 
 /** The statements that archive `row` at `now`, in the order blueprints/archive.md lists them. The first writes only while
- *  the item is still its owner's, in the team read and out of Archived and the Trash; every one after it only once it
+ *  the item is still its owner's, in the space read and out of the Archive and the Trash; every one after it only once it
  *  has, so an item that moved, was trashed or was archived meanwhile keeps its links, its Inbox and its History. */
 function archiveStatements(
   env: Env,
@@ -46,23 +48,28 @@ function archiveStatements(
   now: number,
 ): D1PreparedStatement[] {
   const db = env.INDEX_DB;
-  const to = archivedScope(row.owner_id);
   const landed = 'EXISTS (SELECT 1 FROM items i WHERE i.id = ? AND i.archived_at = ?)';
   const byItem = (table: string) =>
     db.prepare(`DELETE FROM ${table} WHERE item_id = ? AND ${landed}`).bind(row.id, row.id, now);
   return [
     db
       .prepare(
-        `UPDATE items SET archived_at = ?, scope = ?, team_id = NULL, folder_id = NULL
-         WHERE id = ? AND owner_id = ? AND team_id IS ? AND archived_at IS NULL AND trashed_at IS NULL`,
+        `UPDATE items SET archived_at = ?, scope = ?, folder_id = NULL
+         WHERE id = ? AND owner_id = ? AND scope = ? AND archived_at IS NULL AND trashed_at IS NULL`,
       )
-      .bind(now, to, row.id, row.owner_id, row.team_id),
-    // "To Archived", in its team's audit log when it left one.
+      .bind(now, archiveScopeOf(row.scope), row.id, row.owner_id, row.scope),
+    // "To Archived", in its team's audit log. `fromTeamId` as before each space had an Archive: an older Explorer reads
+    // it as out of the team's files, which it is.
     ...eventStatements(db, {
       itemId: row.id,
       type: 'moved',
       actorId,
-      detail: { folderName: 'Archived', teamId: null, fromTeamId: row.team_id, archived: '1' },
+      detail: {
+        folderName: 'Archived',
+        teamId: row.team_id,
+        fromTeamId: row.team_id,
+        archived: '1',
+      },
       at: now,
       auditTeams: row.team_id ? [row.team_id] : [],
       when: { sql: 'archived_at = ?', args: [now] },
@@ -77,17 +84,13 @@ function archiveStatements(
     byItem('use_days'),
     // Its Inbox: threads, the people in them, actions, forms, suggestions, updates and notices.
     ...INBOX_TABLES.map(byItem),
-    // How far its owner had read each form stays: only this index holds it, so what they had seen would come back as new.
-    db
-      .prepare(`DELETE FROM collab_form_reads WHERE item_id = ? AND person_id <> ? AND ${landed}`)
-      .bind(row.id, row.owner_id, row.id, now),
     // The invitations to its calls.
     db
       .prepare(
         `DELETE FROM item_call_invites WHERE call_id IN (SELECT id FROM item_calls WHERE item_id = ?) AND ${landed}`,
       )
       .bind(row.id, row.id, now),
-    // A Space made by Call, put away by its owner, is kept when its call ends (item-calls.md "When a call ends").
+    // A Space made by Call, put away by somebody, is kept when its call ends (item-calls.md "When a call ends").
     keepMadeSpace(db, row.id),
   ];
 }
@@ -95,7 +98,7 @@ function archiveStatements(
 // An item moved, trashed or archived between the read and the write is read again and decided afresh, this many times.
 const ARCHIVE_TRIES = 3;
 
-// POST /items/:id/archive: its owner's alone.
+// POST /items/:id/archive: anyone's in its space who may edit it (api-schema archive-rules.ts).
 export async function archiveItem(ctx: RouteContext, id: string): Promise<Response> {
   for (let i = 0; i < ARCHIVE_TRIES; i++) {
     const res = await tryArchive(ctx, id);
@@ -109,13 +112,13 @@ async function tryArchive(ctx: RouteContext, id: string): Promise<Response | nul
   const { env, caller } = ctx;
   const loaded = await loadItem(env, id, caller, 'edit', { manage: true });
   if (loaded instanceof Response) return loaded;
-  const { row } = loaded;
+  const { row, access } = loaded;
   const person = caller.person;
-  // A team's item is its maker's to archive; another teammate edits it, but it isn't theirs to put away.
-  if (!person || person.id !== row.owner_id) return forbidden('not_owner');
-  const own: Access = { level: 'edit', tabId: null, via: 'owner', code: null };
+  if (!person || !mayArchive({ level: access.level, viaLink: access.via === 'link' }))
+    return forbidden();
   const answer = async (next: ItemRow) => {
-    const [item] = await decorate(env, person, [next], new Map([[next.id, own]]));
+    const known = new Map([[next.id, memberAccess(next, person)]]);
+    const [item] = await decorate(env, person, [next], known);
     return json({ item });
   };
   if (isArchived(row)) return answer(row);
@@ -149,9 +152,8 @@ async function tryArchive(ctx: RouteContext, id: string): Promise<Response | nul
         }),
     );
   }
-  // Its owner's mirror (a team item's leaves no personal mirror behind), naming it: archiving moves it out of its
-  // folder and leaves updatedAt alone.
-  touchItem(ctx.drive, { owner_id: row.owner_id, team_id: null }, row.id);
+  // Its space's mirror, naming it: archiving takes it out of its folder and leaves updatedAt alone.
+  touchItem(ctx.drive, row, row.id);
   console.info('[index] archived', {
     app: row.app,
     team: row.team_id !== null,

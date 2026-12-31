@@ -1,6 +1,7 @@
 // Archived (blueprints/archive.md): who may archive, what the archive deletes for good, the refusals while it lasts,
 // the preview it keeps, the lists it leaves and the ones it stays in, the move out, the Trash, a team's item, the
-// share roles, and the paths beside (the empty clean-up, collab pushes, the guest merge, connected tabs).
+// share roles, and the paths beside (the empty clean-up, collab pushes, connected tabs). Each space's Archive, its
+// roles, a deleted team and the guest merge: space-archive.test.ts.
 import type { Item } from '@liveworkspace/index-client';
 import { describe, expect, it } from 'vitest';
 import { sweepEmpty } from './purge';
@@ -48,7 +49,7 @@ async function visited(itemId: string, code: string, auth: string) {
 }
 
 describe('archiving', () => {
-  it('moves the owner’s item to Archived, out of its folder', async () => {
+  it('moves an item to its space’s Archive, out of its folder', async () => {
     const ada = await person('user_a');
     const folder = await body<{ folder: { id: string } }>(
       await call('/folders', { method: 'POST', auth: ada.auth, body: { name: 'F' } }),
@@ -62,7 +63,7 @@ describe('archiving', () => {
     const row = h.db.sql.prepare('SELECT scope FROM items WHERE id = ?').get(item.id) as {
       scope: string;
     };
-    expect(row.scope).toBe('a:user_a');
+    expect(row.scope).toBe('a:p:user_a');
     // Again: unchanged.
     const again = await body<{ item: Item }>(await archive(ada.auth, item.id));
     expect(again.item.archivedAt).toBe(out.archivedAt);
@@ -226,7 +227,7 @@ describe('archiving', () => {
     expect(await listed()).toEqual([]);
   });
 
-  it('records “To Archived” in its History, which stays its owner’s', async () => {
+  it('records “To Archived” in its History, which stays readable', async () => {
     const ada = await person('user_a');
     const item = await makeItem(ada.auth);
     await archive(ada.auth, item.id);
@@ -242,13 +243,13 @@ describe('archiving', () => {
     expect(history.events.map((e) => e.type)).toEqual(['moved', 'created']);
   });
 
-  it('refuses anyone but the owner, an item in the Trash, and a folder’s id', async () => {
+  it('is any member’s of its space; refuses a stranger, an item in the Trash, and a folder’s id', async () => {
     const ada = await person('user_a', { teams: [{ id: 'team1' }] });
     const bob = await person('user_b', { teams: [{ id: 'team1' }] });
     const eve = await person('user_e');
     const team = await makeItem(ada.auth, { teamId: 'team1' });
-    expect(await body(await archive(bob.auth, team.id))).toEqual({ error: 'not_owner' });
     expect((await archive(eve.auth, team.id)).status).toBe(404);
+    expect((await archive(bob.auth, team.id)).status).toBe(200);
     const trashed = await makeItem(ada.auth);
     await call(`/items/${trashed.id}`, { method: 'DELETE', auth: ada.auth });
     const res = await archive(ada.auth, trashed.id);
@@ -426,14 +427,17 @@ describe('its published forms', () => {
     expect(await code()).toBe(200);
   });
 
-  it('keep what their owner had read, and nobody else’s', async () => {
+  it('keep what each person in its space had read', async () => {
     const ada = await person('user_a', { teams: [{ id: 'team1' }] });
     const item = await makeItem(ada.auth, { teamId: 'team1' });
     await pushForm(item.id);
     await pushSeen(item.id, 'user_a', 3);
     await pushSeen(item.id, 'user_b', 2);
     await archive(ada.auth, item.id);
-    expect(reads(item.id)).toEqual([{ person_id: 'user_a', seen: 3 }]);
+    expect(reads(item.id)).toEqual([
+      { person_id: 'user_a', seen: 3 },
+      { person_id: 'user_b', seen: 2 },
+    ]);
   });
 
   it('write nothing for a push that says what is held', async () => {
@@ -448,7 +452,7 @@ describe('its published forms', () => {
     expect(writes()).toBe(before + 1);
   });
 
-  it('bring back nobody’s access: an Editor link, a teammate and a stranger, before, during and after', async () => {
+  it('bring back no link’s access: an Editor link, a teammate and a stranger, before, during and after', async () => {
     const teams = [{ id: 'team1' }];
     const ada = await person('user_a', { teams });
     const people = {
@@ -473,7 +477,8 @@ describe('its published forms', () => {
     };
     expect(await reach()).toEqual({ owner: 200, teammate: 200, editor: 200, stranger: 404 });
     await archive(ada.auth, item.id);
-    expect(await reach()).toEqual({ owner: 409, teammate: 404, editor: 404, stranger: 404 });
+    expect(await reach()).toEqual({ owner: 409, teammate: 409, editor: 404, stranger: 404 });
+    // Out of the team too, to Ada's own My Work.
     await moveOut(ada.auth, item.id);
     await pushForm(item.id);
     expect(await code()).toBe(200);
@@ -620,33 +625,48 @@ describe('the lists', () => {
     expect(ids(await list(ada.auth, 'view=search&q=roadmap&team=personal'))).toContain(gone.id);
   });
 
-  it('show nobody else an owner’s Archived', async () => {
+  it('show a team’s Archive to everyone in it, in its lists of what is archived alone', async () => {
     const ada = await person('user_a', { teams: [{ id: 'team1' }] });
     const bob = await person('user_b', { teams: [{ id: 'team1' }] });
     const item = await makeItem(ada.auth, { teamId: 'team1', title: 'Team doc' });
     await archive(ada.auth, item.id);
-    expect(ids(await list(bob.auth, 'view=archived'))).toEqual([]);
-    expect(ids(await list(bob.auth, 'view=search&q=team'))).toEqual([]);
-    expect(ids(await list(bob.auth, 'view=all&team=team1'))).toEqual([]);
-    expect(ids(await list(ada.auth, 'view=archived&team=team1'))).toEqual([]);
+    for (const who of [ada, bob]) {
+      for (const query of [
+        'view=archived',
+        'view=archived&team=team1',
+        'view=search&q=team',
+        'view=search&team=team1',
+        'view=search&space=team:team1',
+      ])
+        expect(ids(await list(who.auth, query)), query).toEqual([item.id]);
+      for (const query of [
+        'view=all&team=team1',
+        'view=unsorted&team=team1',
+        'view=archived&team=personal',
+        // It is in a space of theirs, so it was never shared with them.
+        'view=search&space=shared',
+        'view=search&space=mine',
+      ])
+        expect(ids(await list(who.auth, query)), query).toEqual([]);
+    }
   });
 });
 
 describe('a team’s item', () => {
-  it('leaves the team for its maker’s Archived; teammates lose it', async () => {
+  it('stays in the team, in its Archive; its teammates still reach it, and its audit log says so', async () => {
     const ada = await person('user_a', { teams: [{ id: 'team1' }] });
     const bob = await person('user_b', { teams: [{ id: 'team1' }] });
     const item = await makeItem(ada.auth, { teamId: 'team1' });
     const { item: out } = await body<{ item: Item }>(await archive(ada.auth, item.id));
-    expect(out).toMatchObject({ teamId: null, ownerId: 'user_a' });
-    expect((await call(`/items/${item.id}`, { auth: bob.auth })).status).toBe(404);
+    expect(out).toMatchObject({ teamId: 'team1', ownerId: 'user_a' });
+    expect((await call(`/items/${item.id}`, { auth: bob.auth })).status).toBe(200);
     const audit = h.db.sql
       .prepare(`SELECT type FROM team_audit_events WHERE team_id = 'team1' AND item_id = ?`)
       .all(item.id) as { type: string }[];
     expect(audit.map((a) => a.type)).toContain('moved');
   });
 
-  it('can move out into a team its owner is in, and not into one they aren’t', async () => {
+  it('can be brought back into its team, and not into one the person isn’t in', async () => {
     const ada = await person('user_a', { teams: [{ id: 'team1' }] });
     const bob = await person('user_b', { teams: [{ id: 'team1' }] });
     const item = await makeItem(ada.auth, { teamId: 'team1' });
@@ -773,22 +793,5 @@ describe('the Trash', () => {
     );
     expect(emptied.purged).toBe(1);
     expect(h.db.sql.prepare('SELECT id FROM items WHERE id = ?').get(item.id)).toBeUndefined();
-  });
-});
-
-describe('the guest merge', () => {
-  it('keeps a guest’s archived items archived, in the account’s Archived', async () => {
-    const guest = await person('guest_g1', { guest: true });
-    const user = await person('user_u1');
-    const item = await makeItem(guest.auth);
-    await archive(guest.auth, item.id);
-    const res = await call('/internal/merge', {
-      method: 'POST',
-      auth: 'merge-key',
-      body: { guestId: 'guest_g1', userId: 'user_u1' },
-    });
-    expect(res.status).toBe(200);
-    expect(ids(await list(user.auth, 'view=archived'))).toEqual([item.id]);
-    expect(ids(await list(user.auth, 'view=all'))).toEqual([]);
   });
 });

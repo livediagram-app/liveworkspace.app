@@ -257,7 +257,7 @@ export function createIndexClient({
         method: 'POST',
         query: { from: options.fromTrash ? 'trash' : undefined },
       }),
-    // To its owner's Archived; `updateItem` naming a folder or a team moves it out.
+    // To its space's Archive; `updateItem` naming a folder (null: the space's top) or another space brings it back.
     archiveItem: (id: string) =>
       call<{ item: Item }>(`/items/${enc(id)}/archive`, { method: 'POST' }),
     copyItem: (id: string, input: { title?: string } = {}, share?: ShareAccess | null) =>

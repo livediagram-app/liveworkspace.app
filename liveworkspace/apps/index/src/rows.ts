@@ -13,7 +13,7 @@ import {
 import { trashPurgeDueAt } from '@liveworkspace/api-schema/trash';
 import type { Person } from './auth';
 import type { Env } from './env';
-import { spaceIdOf } from './my-work';
+import { isOwnersAlone, spaceIdOf } from './my-work';
 
 export type ItemRow = {
   id: string;
@@ -31,7 +31,7 @@ export type ItemRow = {
   updated_at: number;
   trashed_at: number | null;
   trash_reason: TrashReason | null;
-  // In its owner's Archived since (blueprints/archive.md); its scope is then `a:<owner>`.
+  // In its space's Archive since (blueprints/archive.md); its scope is then `a:` and the space's, or `a:<owner>`.
   archived_at: number | null;
   // When the daily sweep purges it, set from its space's tier as it went into the Trash (trash-retention.ts); NULL
   // out of the Trash, and for an item trashed before dates were stored, which keeps trashed_at + 30 days.
@@ -71,7 +71,7 @@ export const memberAccess = (
 
 // Owner or joined team member: edit everything, no link needed.
 export function directAccess(
-  row: Pick<ItemRow, 'owner_id' | 'team_id' | 'archived_at'>,
+  row: Pick<ItemRow, 'owner_id' | 'team_id' | 'archived_at'> & { scope?: string },
   person: Person | null,
 ): Access | null {
   if (!person) return null;
@@ -80,7 +80,7 @@ export function directAccess(
   if (row.owner_id === person.id && row.team_id === null) {
     return { level: 'edit', tabId: null, via: 'owner', code: null };
   }
-  // A team's, or someone else's My Work they were added to; never what is in its owner's Archived.
+  // A team's, or someone else's My Work they were added to, archived or not; never what its owner alone archived.
   const space = spaceIdOf(row);
   if (space && person.teams.includes(space)) {
     return { level: 'edit', tabId: null, via: 'team', code: null };
@@ -124,6 +124,7 @@ export function toItem(row: ItemRow, access: Access, extras: Extras): Item {
     trashReason: row.trash_reason,
     purgeAt: row.trashed_at === null ? null : trashPurgeDueAt(row.trashed_at, row.purge_at),
     archivedAt: row.archived_at ?? null,
+    ...(isOwnersAlone(row) ? { archivedAlone: true as const } : {}),
     summary: parseSummary(row.summary),
     access: access.level,
     lastOpenedAt: extras.lastOpenedAt,

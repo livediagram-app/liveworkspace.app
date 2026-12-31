@@ -143,7 +143,7 @@ async function joinedMyWork(env: Env, row: SpaceRow, person: Person): Promise<Ac
   return space && (await inTeamNow(env, person, space)) ? memberAccess(row, person) : null;
 }
 
-type SpaceRow = Pick<ItemRow, 'owner_id' | 'team_id' | 'archived_at'>;
+type SpaceRow = Pick<ItemRow, 'owner_id' | 'team_id' | 'archived_at'> & { scope?: string };
 
 // The owner's or a joined member's access, or null for anyone else.
 export async function ownAccess(
@@ -177,6 +177,9 @@ export async function loadItem(
   if (caller.person?.app && caller.person.app !== row.app) return notFound();
   // The Drive mirror reaches the person's personal items only; a team's, or anyone else's, answers as missing.
   if (!driveReaches(caller.person, row)) return notFound();
+  // What is archived is in no mirror: it leaves the folder as a deleted file does.
+  if (caller.person?.drive && row.archived_at !== null && row.trashed_at === null)
+    return notFound();
   const access = await accessTo(env, row, caller);
   if (access instanceof Response) return access;
   if (options.manage && access.via === 'link') return fail(403, 'forbidden');

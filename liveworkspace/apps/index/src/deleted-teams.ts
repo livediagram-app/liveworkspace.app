@@ -11,13 +11,14 @@
 // The move is chunks of CHUNK items, each one batch guarded by the item still being in the team, so an item somebody
 // moved meanwhile stays where they put it, and a run cut short is carried on by the next. Every item lands at the top of
 // My Work (or in the Trash, if it was there, with its purge date), since the team's folders are no one person's; the
-// folders go once the team holds nothing. An item with nobody to go to (its maker's account closed, and the deleter's
+// folders go once the team holds nothing. What was in the team's Archive (blueprints/archive.md) goes the same way and
+// stays archived, its new owner's alone: nobody chose to show it to whoever else is in their My Work. An item with nobody to go to (its maker's account closed, and the deleter's
 // too or unknown) is left exactly as it is, the team's folders with it, and counted in the log.
 
 import { accountsFetch, deadlineSignal } from '@liveworkspace/auth-client';
 import { budgetOf, type Budget } from './account-purge';
 import { NAMES_PER_CALL, TIMEOUT_MS } from './accounts-access';
-import { isMergeCaller, teamScope } from './auth';
+import { archiveScopeOf, isMergeCaller, teamScope } from './auth';
 import { isId } from './codec';
 import { personalCourseStatement } from './courses';
 import { sendDriveSignals, touchItem, type DriveTouched } from './drive';
@@ -167,7 +168,7 @@ async function deleterOf(db: Db, budget: Budget, team: DeletedTeam): Promise<str
 const LIVE = 'scope = ?1 AND trashed_at IS NULL';
 const TRASHED = 'scope = ?1 AND trashed_at IS NOT NULL';
 
-// Whose the team's items are, with how many each has.
+// Whose the items of one of the team's scopes (its own, its Archive's) are, with how many each has.
 async function ownersOf(
   db: Db,
   budget: Budget,
@@ -189,8 +190,8 @@ async function ownersOf(
 // The person an item goes to, by its owner in `?2` (a JSON object, owner to person), or null for one it doesn't name.
 const RECIPIENT = `json_extract(?2, '$."' || owner_id || '"')`;
 
-// Moves the team's items to the people `to` names, a chunk a batch, as items/item-routes.ts moves one to My Work: a
-// `moved` event with nobody's name on it, a Space made by Call kept, then the row, its courses asked of no
+// Moves the items of one of the team's scopes to the people `to` names, a chunk a batch, as items/item-routes.ts moves
+// one to My Work (from its Archive, to what is theirs alone there): a `moved` event with nobody's name on it, a Space made by Call kept, then the row, its courses asked of no
 // team. Answers how many moved, and whether
 // every one did.
 async function moveItems(
@@ -198,9 +199,12 @@ async function moveItems(
   budget: Budget,
   teamId: string,
   to: Readonly<Record<string, string>>,
+  archived: boolean,
 ): Promise<{ items: number; done: boolean }> {
   const db = env.INDEX_DB;
-  const scope = teamScope(teamId);
+  const scope = archived ? archiveScopeOf(teamScope(teamId)) : teamScope(teamId);
+  // auth.ts `privateArchiveScope`, or their My Work.
+  const under = archived ? 'a:' : 'p:';
   const people = JSON.stringify(to);
   const detail = JSON.stringify({ folderName: null, teamId: null, fromTeamId: teamId });
   let items = 0;
@@ -240,7 +244,7 @@ async function moveItems(
       db
         .prepare(
           `UPDATE items SET team_id = NULL, folder_id = NULL, owner_id = ${RECIPIENT},
-             scope = 'p:' || ${RECIPIENT}
+             scope = '${under}' || ${RECIPIENT}
            WHERE ${still}
            RETURNING id, owner_id, trashed_at`,
         )
@@ -295,7 +299,9 @@ async function returnOne(
   out: TeamsReturned,
 ): Promise<void> {
   const db = env.INDEX_DB;
-  const owners = await ownersOf(db, budget, teamScope(team.id));
+  const live = await ownersOf(db, budget, teamScope(team.id));
+  const archived = await ownersOf(db, budget, archiveScopeOf(teamScope(team.id)));
+  const owners = [...live, ...archived];
   let open = await accounts(owners.map((o) => o.owner_id));
   // Who deleted it is asked only when somebody's account is closed.
   let deleter: string | null = null;
@@ -318,10 +324,13 @@ async function returnOne(
   }
   out.left += left;
   if (Object.keys(to).length > 0) {
-    const moved = await moveItems(env, budget, team.id, to);
-    out.items += moved.items;
-    out.done &&= moved.done;
-    if (!moved.done) return;
+    for (const fromArchive of [false, true]) {
+      if ((fromArchive ? archived : live).length === 0) continue;
+      const moved = await moveItems(env, budget, team.id, to, fromArchive);
+      out.items += moved.items;
+      out.done &&= moved.done;
+      if (!moved.done) return;
+    }
   }
   // Someone's work stays: the folders it is filed in stay with it.
   if (left > 0) return;
@@ -384,15 +393,15 @@ export const HELD_SQL = `WITH RECURSIVE held (scope) AS (
     UNION ALL SELECT ${next('held.scope')} FROM held WHERE held.scope < ?2 LIMIT ?3)
   SELECT scope FROM held WHERE scope < ?2`;
 
-// Just past every team's scope: `;` follows `:`.
-const SCOPES_END = 't;';
+// Just past every scope of a kind: `;` follows `:`.
+const pastEvery = (prefix: string) => `${prefix.slice(0, -1)};`;
 
 // Where a run starts, so one that can't reach every team doesn't always leave the same ones: team ids are random, and
 // each quarter hour's fraction of the golden ratio falls in the widest gap the runs before it left.
-const startOf = (now: number): string => {
+const startOf = (prefix: string, now: number): string => {
   const tick = Math.floor(now / (15 * 60 * 1000));
   const at = Math.floor(((tick * 0.6180339887498949) % 1) * 0x100000000);
-  return teamScope(at.toString(16).padStart(8, '0'));
+  return `${prefix}${at.toString(16).padStart(8, '0')}`;
 };
 
 /** The frequent cron: every team the index holds items or folders for, up to TEAMS_PER_RUN, asked about and, where
@@ -401,13 +410,17 @@ export async function sweepDeletedTeams(env: Env, now = Date.now()): Promise<Tea
   const out = none();
   if (!env.MERGE_KEY?.trim()) return { ...out, done: false };
   const budget = budgetOf(CRON_BUDGET);
-  const start = startOf(now);
   let teams = 0;
-  // From the starting point to the end, then from the beginning up to it.
-  for (const [from, to] of [
-    [start, SCOPES_END],
-    ['t:', `${start}!`],
-  ] as const) {
+  // The teams' own scopes, then their Archives' (a team may hold nothing else), each from the starting point to the end,
+  // then from the beginning up to it. One found by its own scope has had its Archive looked at with it.
+  const ranges = [teamScope(''), archiveScopeOf(teamScope(''))].flatMap((prefix) => {
+    const start = startOf(prefix, now);
+    return [
+      { prefix, from: start, to: pastEvery(prefix) },
+      { prefix, from: prefix, to: `${start}!` },
+    ];
+  });
+  for (const { prefix, from, to } of ranges) {
     let after: string = from;
     for (;;) {
       if (spent(budget) || teams >= TEAMS_PER_RUN) return { ...out, done: false };
@@ -416,7 +429,7 @@ export async function sweepDeletedTeams(env: Env, now = Date.now()): Promise<Tea
         .bind(after, to, TEAMS_PER_CALL)
         .all<{ scope: string }>();
       if (results.length > 0) {
-        const asked = results.map((r) => r.scope.slice(teamScope('').length)).filter(isId);
+        const asked = results.map((r) => r.scope.slice(prefix.length)).filter(isId);
         teams += results.length;
         await returnTeamsWork(env, asked, budget, out);
         // Accounts can't say, or the budget is spent: the next run asks again.
