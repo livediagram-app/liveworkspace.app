@@ -87,6 +87,12 @@ const adds: {
     count: 1,
   },
   {
+    way: "an event-storming board's next note",
+    tab: () => [{ ...createSticky(0, 0), id: 'event', esKind: 'domain-event' }],
+    add: (s) => s.editor().notes.addNextNote('event', 'after'),
+    count: 1,
+  },
+  {
     way: 'a text from a double-click on the canvas',
     tab: () => [theirs],
     add: (s) => s.editor().creation.handleCanvasDoubleClick(100, 100),
@@ -137,10 +143,11 @@ describe.each(['participate', 'edit'] as const)('undo of an add, at %s', (level)
     expect(s.notify).not.toHaveBeenCalled();
   });
 
-  it.each(adds)('undoes $way before it was saved, too', ({ tab, add }) => {
+  it.each(adds)('undoes $way before it was saved, too', ({ tab, add, count }) => {
     const before = tab();
     const s = openSharedTab(level, tabOf(before));
     s.run(() => add(s));
+    expect(s.elements()).toHaveLength(before.length + count);
     s.undo();
     s.save();
     expect(json(s.elements())).toEqual(json(before));
@@ -156,7 +163,7 @@ describe.each(['participate', 'edit'] as const)('undo of an add, at %s', (level)
     const target = before[0]!.id;
     const note = { ...createSticky(900, 900), id: 'note', label: 'Added meanwhile' };
     s.peer((els) => [
-      ...els.map((el) => (el.id === target ? ({ ...el, label: 'Renamed' } as Element) : el)),
+      ...els.map((el) => (el.id === target ? { ...el, label: 'Renamed' } : el)),
       note,
     ]);
     s.undo();

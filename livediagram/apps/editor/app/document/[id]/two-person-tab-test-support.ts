@@ -11,6 +11,7 @@ import {
 } from '@livediagram/document';
 import type { AccessLevel, RoomOp } from '@livediagram/api-schema';
 import { createSelectionStore } from '@liveworkspace/workbench/lib/selection-store';
+import { useNoteActions } from '@/hooks/canvas/useNoteActions';
 import { useEditorEditing } from './editor-state/useEditorEditing';
 import { useEditorLayers } from './editor-state/useEditorLayers';
 import { useEditorUndoState } from './editor-state/useEditorUndoState';
@@ -134,6 +135,13 @@ export function openSharedTab(level: AccessLevel, start: Tab) {
       creation,
       flowchart: useFlowchartGrowth(growth),
       mind: useMindGrowth(growth),
+      notes: useNoteActions({
+        activeTab,
+        createBlocked: layers.createBlocked,
+        layerInertIds: layers.layerInertIds,
+        commit: editing.commit,
+        addBoxedAt: layers.addBoxedAt,
+      }),
       tab: activeTab,
     };
   });
@@ -146,7 +154,7 @@ export function openSharedTab(level: AccessLevel, start: Tab) {
   const refused: string[] = [];
 
   // An op from the room: on screen, for the undo snapshots, and in the save baseline, as receiveRoomOp takes it.
-  const receive = (op: RoomElementOp<Element>) => {
+  const receive = (op: RoomElementOp) => {
     const wire = JSON.parse(JSON.stringify({ kind: 'el', tabId: TAB_ID, op })) as RoomOp;
     act(() => editor().history.applyRemoteOp(remoteRoomOp(wire)));
     sent = applyRoomOpToTabs([sent], wire)[0]!;
