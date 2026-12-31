@@ -227,7 +227,7 @@ In-place edits commit on blur (INP); animations are compositor-only except Flow'
 | Export draws rows, notes, arcs                   | same                                                                                         |
 | Face, in-place commit                            | `../packages/workbench/src/components/canvas/ConceptFace.test.tsx`                           |
 | Menu section                                     | `../packages/workbench/src/components/palette/ConceptMenuSection.test.tsx`                   |
-| Chevron stage bars (hover, phone, roles, writes) | `apps/editor/components/canvas/ConceptRowBar.test.tsx`                                       |
+| Chevron stage bars (hover, phone, roles, writes) | `../packages/workbench/src/components/canvas/ConceptRowBar.test.tsx`                         |
 | Timeline layout, export, rail migration          | `../packages/element-model/src/concept-timeline.test.ts`, `concept-timeline-element.test.ts` |
 | No Rows section for chevrons                     | `apps/editor/components/palette/context-menu-web-editors.test.tsx`                           |
 | Motion budget (loops infinite, reduced motion)   | existing CSS motion-budget test                                                              |
