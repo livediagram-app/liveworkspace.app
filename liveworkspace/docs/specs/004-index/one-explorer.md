@@ -1815,6 +1815,18 @@ every app's Explorer and on liveworkspace.app.
   view says "This <noun> was archived." and the CLI's room stream ends. Its links are revoked only once the standing
   push has been answered, so a visitor who came in by a link hears it was archived, not that the link was revoked. A
   move between folders, a bring back and a restore close nothing.
+- **Put away while open in an embed.** An embed is a file shown inside another page: a share link's `/embed` frame, a live
+  embed's frame in another file, and the Inbox's card page. Its reader never asked for an app, so it never leaves for the
+  Explorer (Work Tracker 2121). When its file is archived, **or deleted**, while it is open, the frame stays where it is,
+  the file goes from it, and it shows the card a dead link shows there: **No Longer Shared**, "This <noun> is no longer
+  shared at this link. Ask whoever shared it for a new one." It names no file, space or person, in the frame or its
+  title, and offers no button, whoever is reading: not Bring Back, not Restore. A reload shows the same card, since
+  archiving deletes the link. The room is left for good, with no reconnect. An embed whose connection was down at that
+  moment finds out when it next tries to join, from a link that opens nothing. A live embed's frame also tells its host,
+  whose element says "This file is no longer there." ([live-embeds.md](live-embeds.md#what-a-reader-sees)), and the Inbox's
+  card page says the card can't be opened, as it does for a file already gone. One rule decides
+  for every app (`putAwayAnswer`, `@liveworkspace/workbench/lib/archived`): the full editor, in its own tab or in a
+  developer tool's workbench frame, leaves for the Explorer as above and shows its deleted card as it always has.
 - **Gone from everywhere else.** Home (Most Used, Recent, the hero's count), Recent, Shared With
   Me, the Inbox, every folder and team, and the panel's lists leave it out. Archiving deletes its
   Recent, Most Used and Inbox rows for everyone, so moving it out starts fresh: not in Recent until it is opened

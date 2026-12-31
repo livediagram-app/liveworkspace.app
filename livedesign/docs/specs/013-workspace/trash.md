@@ -175,7 +175,7 @@ with `4010` (`ITEM_ARCHIVED_CLOSE`, reason `item-archived`) through its `/close-
 sending nothing first: an archived design opens for nobody. Each editor stops without reconnecting and leaves for
 the Explorer (`leaveArchivedElsewhere`): its owner's and a team member's with "Moved “<name>” to Archived.", anyone else's with "That
 design was archived, so it is closed. If you’re in its space, it’s in the space’s Archive." An MCP live view says "This design was archived." and the CLI's room stream ends.
-A move between folders, a move out of Archived and a restore close nothing.
+An embed never leaves: archived or deleted, it stays and says **No Longer Shared** ([Embeds](embeds.md#what-renders)). A move between folders, a move out of Archived and a restore close nothing.
 
 ## The purge
 

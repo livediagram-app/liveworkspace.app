@@ -63,6 +63,7 @@ fixed)`, handed to the face by `LiveEmbedTabProvider` (`@liveworkspace/workbench
 | `card` given with a target other than liveplanner, or not 1 to 64 chars  | `400 invalid_value`                                              |
 | `origin` not an app's in this environment (loopback http in development) | `400 invalid_origin`                                             |
 | the reader's own grant: none / trashed / no answer                       | `404 not_found` / `410 <noun>_trashed` / `503 index_unavailable` |
+| the grant refused as `archived` (only its space hears that), no `card`   | `410 <noun>_archived`; with `card`, `404 not_found`              |
 | minted                                                                   | `201 { ticket, path, expiresAt }`                                |
 
 - `path` is `/embed/workbench?d=<itemId>`; the client takes only a path starting `/embed/workbench?`.
@@ -123,7 +124,7 @@ The face (`LiveEmbedView`), from `liveItem`, the slot and the frame hook:
 | loading   | a slot, ticket asked                                            | snapshot, chip with a pulse                                                                                           |
 | live      | a ticket: the frame mounted, `ready` after hello                | frame fading in over the snapshot, Live in the name row, Use the file, Open                                           |
 | no-access | refusal 401/403/404, `ended` revoked/refused, a renewal refused | obscured snapshot (`data-snapshot="obscured"`, `blur-xl`), lock, "Ask its owner to share it with you.", Open in <App> |
-| gone      | 410, `ended` trashed                                            | "This file is no longer there."                                                                                       |
+| gone      | 410, `ended` trashed (sent for an archived file too)            | "This file is no longer there."                                                                                       |
 | failed    | anything else                                                   | "<name> could not be shown just now.", Try Again                                                                      |
 
 - no-access, gone and failed give the slot back (`settledWithoutFrame`) and stand until the link changes or Try Again;
