@@ -6748,6 +6748,9 @@ importers:
       '@liveworkspace/brand':
         specifier: workspace:*
         version: link:../../../packages/brand
+      '@liveworkspace/icons':
+        specifier: workspace:*
+        version: link:../../../packages/icons
       '@liveworkspace/sites':
         specifier: workspace:*
         version: link:../../../packages/sites
@@ -10130,6 +10133,12 @@ importers:
       '@liveknowledge/api-schema':
         specifier: workspace:*
         version: link:../../../liveknowledge/packages/api-schema
+      '@livepeople/api-schema':
+        specifier: workspace:*
+        version: link:../../../livepeople/packages/api-schema
+      '@livepeople/ui':
+        specifier: workspace:*
+        version: link:../../../livepeople/packages/ui
       '@liveplanner/api-schema':
         specifier: workspace:*
         version: link:../../../liveplanner/packages/api-schema
@@ -10293,6 +10302,12 @@ importers:
       '@liveknowledge/templates':
         specifier: workspace:*
         version: link:../../../liveknowledge/packages/templates
+      '@livepeople/agent-verbs':
+        specifier: workspace:*
+        version: link:../../../livepeople/packages/agent-verbs
+      '@livepeople/templates':
+        specifier: workspace:*
+        version: link:../../../livepeople/packages/templates
       '@liveplanner/agent-verbs':
         specifier: workspace:*
         version: link:../../../liveplanner/packages/agent-verbs
@@ -10466,6 +10481,9 @@ importers:
       '@liveknowledge/api-schema':
         specifier: workspace:*
         version: link:../../../liveknowledge/packages/api-schema
+      '@livepeople/api-schema':
+        specifier: workspace:*
+        version: link:../../../livepeople/packages/api-schema
       '@liveplanner/api-schema':
         specifier: workspace:*
         version: link:../../../liveplanner/packages/api-schema

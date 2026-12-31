@@ -148,7 +148,7 @@ test('a folder without an lcov.info is a missing shard', () => {
   ]);
 });
 
-test('the committed floors name the seven editors, each a number with one decimal at most', () => {
+test('the committed floors name the eight editors, each a number with one decimal at most', () => {
   const floors = JSON.parse(readFileSync(FLOORS_FILE, 'utf8'));
   assert.deepEqual(Object.keys(floors).sort(), [
     'livedesign',
@@ -156,6 +156,7 @@ test('the committed floors name the seven editors, each a number with one decima
     'livedocuments',
     'livehuddle',
     'liveknowledge',
+    'livepeople',
     'liveplanner',
     'livesites',
   ]);

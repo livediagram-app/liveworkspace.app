@@ -24,8 +24,15 @@ const MIGRATION = 'The move of old livediagram data, over before the later apps'
 const TOUR = 'livesites and livepeople have no tour yet; the front door shows a scene';
 const CONTENT =
   'The apps a site takes content from; livehuddle has none to give, and a person is private';
-
 const MARKED: Readonly<Record<string, Mark>> = {
+  'livepeople/packages/people/src/file.ts': mark(
+    'The apps whose files a person can hold; never another person',
+    'livepeople',
+  ),
+  'liveplanner/packages/agent-verbs/src/mcp/plan-schema.ts': mark(
+    'The apps with Send to Plan; livepeople keeps its own actions',
+    'livepeople',
+  ),
   'liveworkspace/apps/accounts/src/ai-keys/internal.ts': mark(
     "Apps whose API may read a person's AI key; livepeople never sends a record to a model",
     'livepeople',
@@ -155,7 +162,7 @@ const MARKED: Readonly<Record<string, Mark>> = {
     'livesites',
     'livepeople',
   ),
-  'liveworkspace/apps/site/components/landing/Apps.tsx': mark(TOUR, 'livesites'),
+  'liveworkspace/apps/site/components/landing/Apps.tsx': mark(TOUR, 'livesites', 'livepeople'),
   'liveworkspace/apps/site/components/landing/PromiseArt.tsx': mark(
     'A drawing of one plan with three connected files',
     'livehuddle',
@@ -205,9 +212,10 @@ const MARKED: Readonly<Record<string, Mark>> = {
     'livepeople',
   ),
   'packages/marketing-site/src/components/together/TogetherArt.tsx': mark(
-    'A drawing of the handoffs',
+    'A drawing of the handoffs; a person hands nothing on',
     'livediagram',
     'liveplanner',
+    'livepeople',
   ),
   'packages/marketing-site/src/components/tour/TourDialog.tsx': mark(
     TOUR,
@@ -220,6 +228,7 @@ const MARKED: Readonly<Record<string, Mark>> = {
     'livehuddle',
     'liveknowledge',
     'livesites',
+    'livepeople',
   ),
   'packages/marketing-site/src/lib/tours.ts': mark(TOUR, 'livesites', 'livepeople'),
   'packages/migration/src/contract.ts': mark(
