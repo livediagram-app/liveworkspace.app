@@ -23,6 +23,7 @@ let hook: typeof import('./useBlogSearch');
 beforeEach(async () => {
   vi.resetModules();
   vi.doMock('react', () => React);
+  vi.stubGlobal('location', { host: 'www.livediagram.app' });
   hook = await import('./useBlogSearch');
 });
 afterEach(() => {
@@ -80,6 +81,16 @@ describe('useBlogSearch', () => {
     view.rerender({ q: 'okr' });
     await settle();
     expect(view.result.current.results).toHaveLength(1);
+  });
+
+  it('asks no live site from a page on this machine', async () => {
+    const fetch = vi.fn(async () => answer([guide('okrs', 'OKRs')]));
+    vi.stubGlobal('fetch', fetch);
+    vi.stubGlobal('location', { host: 'localhost:3615' });
+    const view = renderHook(() => hook.useBlogSearch(true, 'okr'));
+    await settle();
+    expect(view.result.current).toEqual({ results: [], pending: false });
+    expect(fetch).not.toHaveBeenCalled();
   });
 });
 

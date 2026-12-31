@@ -8,12 +8,12 @@
 import { useEffect, useMemo, useState } from 'react';
 import {
   blogArticleUrl,
+  blogOriginFor,
   blogSearchUrl,
   loadBlogIndex,
   type BlogSearchEntry,
 } from '@liveworkspace/help-registry/blog';
 import { MIN_QUERY, rankArticles } from '@liveworkspace/help-registry/search';
-import { workspaceOriginFor } from '@liveworkspace/sites';
 
 /** How many articles a Search panel lists before the row for all of them. */
 export const BLOG_GROUP_MAX = 3;
@@ -24,18 +24,18 @@ export type BlogResult = { id: string; title: string; href: string };
 const NONE: readonly BlogResult[] = [];
 
 /** The Blog group for the trimmed query `q`: the best few articles, then the row for all of them, and whether the index
- *  is still on its way (so a panel never says nothing matched too soon). Nothing when `on` is false or the index can't
- *  be read, which is tried again with the next change to the query. */
+ *  is still on its way (so a panel never says nothing matched too soon). Nothing when `on` is false, on a local page
+ *  with no local site to ask (blogOriginFor), or when the index can't be read, which is tried again with the next change to the query. */
 export function useBlogSearch(
   on: boolean,
   q: string,
 ): { results: readonly BlogResult[]; pending: boolean } {
-  const origin = typeof window === 'undefined' ? '' : workspaceOriginFor(window.location.host);
-  const wanted = on && q.length >= MIN_QUERY;
+  const origin = typeof window === 'undefined' ? null : blogOriginFor(window.location.host);
+  const wanted = on && origin !== null && q.length >= MIN_QUERY;
   const [index, setIndex] = useState<readonly BlogSearchEntry[] | null>(null);
   const [failedFor, setFailedFor] = useState<string | null>(null);
   useEffect(() => {
-    if (!wanted || index) return;
+    if (!wanted || index || origin === null) return;
     let live = true;
     loadBlogIndex(origin).then(
       (loaded) => live && setIndex(loaded),
@@ -46,7 +46,7 @@ export function useBlogSearch(
     };
   }, [wanted, index, origin, q]);
   const results = useMemo(() => {
-    if (!wanted || !index) return NONE;
+    if (!wanted || !index || origin === null) return NONE;
     const found = rankArticles(index, q);
     const list: BlogResult[] = found.slice(0, BLOG_GROUP_MAX).map((a) => ({
       id: `blog:${a.slug}`,

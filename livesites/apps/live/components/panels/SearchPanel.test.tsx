@@ -5,7 +5,7 @@
 
 import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import type { IndexClient, Item } from '@liveworkspace/index-client';
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { THIS_BROWSER_DESCRIPTION } from '@liveworkspace/workbench/components/primitives/ThisBrowserPill';
 import { SearchPanel } from './SearchPanel';
 
@@ -173,6 +173,8 @@ describe('SearchPanel', () => {
       );
       return screen.getByRole('combobox', { name: 'Search' });
     };
+    // On the app's own domain: a page on this machine asks no live site (blogOriginFor).
+    beforeEach(() => vi.stubGlobal('location', { host: 'www.livesites.app' }));
     afterEach(() => vi.unstubAllGlobals());
 
     it('comes after the person’s files and help, marked Blog, and opens in a new tab', async () => {

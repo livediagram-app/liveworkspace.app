@@ -1258,7 +1258,9 @@ Every blog page has a search box over every guide, whichever filter the page is 
   on the same search). Each has an open book and ends in the word Blog, and opens in a new tab as a help article does.
   The hook is `useBlogSearch` (`@liveworkspace/explorer/blog-search`). It reads the index from liveworkspace.app, staging's
   from a staging app (`workspaceOriginFor`), so the file is served with `Access-Control-Allow-Origin: *`
-  (`public/_headers`); it is public and holds nothing about anyone. When it can't be read the group is left out and the rest of
+  (`public/_headers`); it is public and holds nothing about anyone. A page on this machine whose build names no local site (a production build
+  run for tests) asks for nothing and has no Blog group, so no test or local run calls the live site (`blogOriginFor`,
+  `@liveworkspace/help-registry/blog`). When it can't be read the group is left out and the rest of
   the panel works. The browser extension's search finds only the person's work, with no help articles, so no guides.
 
 ### Your account (`/account/…`)
