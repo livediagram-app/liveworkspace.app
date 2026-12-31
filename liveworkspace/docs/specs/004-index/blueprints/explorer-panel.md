@@ -94,7 +94,7 @@ EP6b. Who and what (Work Tracker 2144). `explorer/inbox/comment-rules.ts` holds 
 item). The name itself is `commentSigner` (`@liveworkspace/model-core/comment-ai`): the assistant, You, the person, the
 fallback; each app's own comment lists call it with `commentAgentOf(comment)`. The Inbox's rows and pane, Comments Here,
 Waiting on Me, the arrival notices and the extension's popup all read these. `PlaceRow` takes `about`, `line` and
-`when` apart: `about` shrinks first, `line` keeps at most 60% of the width beside it, `when` never shrinks. Its
+`when` apart: `about` shrinks first, to 7ch, `line` next, `when` never. Its
 `aria-label` says all of it, and a `Tooltip` on the line shows it when it is cut.
 
 EP7. Cost: `ItemCards` and `HomeDashboard` are `import()` chunks fetched as the panel mounts; `HomeDashboard` fetches its

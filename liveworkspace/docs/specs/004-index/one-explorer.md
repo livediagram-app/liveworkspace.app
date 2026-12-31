@@ -1444,8 +1444,8 @@ browser extension's popup, an app's Collaborate panel, a card's feed; Work Track
 - **What it is on.** The card's number and name ("WI-12 Fix login"), else the file's name. Comments Here, whose rows
   are all on the open file, names the card alone.
 
-The row's second line gives way in that order when it is too long: what it is on is cut first, then who, each with an
-ellipsis, and **the time is always whole**, down to a 360 px phone. A screen reader hears the full line, and a pointer
+The row's second line gives way in that order when it is too long: what it is on is cut first, down to its card's
+number, then who, each with an ellipsis, and **the time is always whole**, down to a 360 px phone. A screen reader hears the full line, and a pointer
 held on a cut one shows it. Every widget row that opens a place draws this line (`PlaceRow`), so Form Responses,
 Automations and Calls keep their time too.
 
