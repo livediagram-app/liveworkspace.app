@@ -25,6 +25,7 @@ workers_dev = false
 #   SUBSCRIPTION_KEY_LIVEWORKSPACE  shared with the platform's own Workers (media, index, accounts) as SUBSCRIPTION_KEY
 # And, for a team's seats (its joined members, src/seats.ts), an OAuth client at accounts:
 #   ACCOUNTS_CLIENT_ID, ACCOUNTS_CLIENT_SECRET
+# registered with `register-client.ts --no-app`: accounts refuses the billing emails to a client that belongs to an app.
 # Without them a team's seats are 1, or whatever the mock portal set, and a team's checkout, portal and
 # billing changes answer 503 `accounts_unavailable`: who a team's admins are is asked of accounts, never read from a
 # token alone.
