@@ -48,7 +48,7 @@ describe('what this app binds', () => {
   });
 });
 
-// docs/specs/012-collaboration/comment-reactions.md: reactions are public and listed.
+// livediagram/docs/specs/012-collaboration/comment-reactions.md: reactions are public and listed.
 describe('comment reactions', () => {
   const ana = { emoji: 'thumbs-up' as const, by: 'k-ana', name: 'Ana' };
   const withReactions = (reactions: unknown) =>
