@@ -7,10 +7,15 @@ import {
   UNPICKED_NAMES,
   inTabWords,
   itemWordTitle,
+  ownNeedLine,
+  ownRefsOf,
+  type ItemOwnRef,
   type ItemRef,
   type ItemRefKind,
+  type ItemRuleBody,
   type ItemWord,
 } from '@liveworkspace/automations/item';
+import type { ItemOwned } from './types';
 
 // Lines of fixed words, in the item's word for a tab (tab-word.ts).
 const worded = (item: ItemWord, lines: Record<string, string>): Readonly<Record<string, string>> =>
@@ -78,9 +83,37 @@ const GONE_NOUN: Readonly<Record<ItemRefKind, string>> = {
 export const needWord = (need: ItemRef, item: ItemWord = 'document'): string =>
   need.id === '' ? pickWords(need.kind, item) : inTabWords(`${GONE_NOUN[need.kind]} is gone`, item);
 
+/** One need of a rule: something every app's rules name, or the app's own in its own words. */
+export type ItemNeed = ItemRef | { own: string };
+
+/** What a rule names of the app's own (`ItemKinds.ownRefs`) that the item no longer has, or that is still to pick. A
+ *  field the app hands nothing for is not checked. */
+export function ownNeeds(
+  rule: Pick<ItemRuleBody, 'trigger' | 'conditions' | 'steps'>,
+  declared: readonly ItemOwnRef[] | undefined,
+  owned: ItemOwned | undefined,
+): ItemNeed[] {
+  if (!declared || !owned) return [];
+  const { trigger, conditions, steps } = rule;
+  return ownRefsOf({ trigger, conditions, steps }, declared).flatMap((ref) => {
+    const has = owned[ref.field];
+    if (!has || has.some((o) => o.id === ref.id)) return [];
+    return [
+      {
+        own: ownNeedLine(
+          declared.find((o) => o.field === ref.field)!,
+          ref.id,
+        ),
+      },
+    ];
+  });
+}
+
 /** What a rule needs, each kind of need once: "A tab is gone · Pick a snapshot". */
-export const needWords = (attention: readonly ItemRef[], item: ItemWord = 'document'): string =>
-  [...new Set(attention.map((need) => needWord(need, item)))].join(' · ');
+export const needWords = (attention: readonly ItemNeed[], item: ItemWord = 'document'): string =>
+  [...new Set(attention.map((need) => ('own' in need ? need.own : needWord(need, item))))].join(
+    ' · ',
+  );
 
 /** What a template, a copy or a draft left to pick: "Pick a snapshot". A pick the registry lacks reads as it is. */
 export const pickWords = (pick: string, item: ItemWord = 'document'): string => {

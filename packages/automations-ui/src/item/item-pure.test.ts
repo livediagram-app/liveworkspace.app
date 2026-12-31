@@ -34,6 +34,7 @@ import {
   goneLabel,
   needWord,
   needWords,
+  ownNeeds,
   pickWords,
   runRefusalWords,
   runToast,
@@ -464,5 +465,27 @@ describe('the outline', () => {
         { trigger: { kind: 'edited', tab: 't1' } },
       ]),
     ]).toEqual(['snapshot', 'tab']);
+  });
+});
+
+describe('what a rule names of the app’s own', () => {
+  const declared = [
+    { field: 'section', noun: 'a section', title: 'The section', gone: 'Its section is gone' },
+  ];
+  const naming = (section: string) => ({
+    trigger: { kind: 'edited' },
+    conditions: [],
+    steps: [{ kind: 'if', conditions: [], then: [{ kind: 'show', section }] }],
+  });
+  const owned = { section: [{ id: 's1', name: 'Offer' }] };
+  it('is said once it is gone, or is still to pick, in the app’s words', () => {
+    expect(ownNeeds(naming('s1'), declared, owned)).toEqual([]);
+    expect(needWords(ownNeeds(naming('s9'), declared, owned))).toBe('Its section is gone');
+    expect(needWords(ownNeeds(naming(''), declared, owned))).toBe('Pick a section');
+  });
+  it('is not checked where the app hands in nothing', () => {
+    expect(ownNeeds(naming('s9'), declared, undefined)).toEqual([]);
+    expect(ownNeeds(naming('s9'), declared, {})).toEqual([]);
+    expect(ownNeeds(naming('s9'), undefined, owned)).toEqual([]);
   });
 });

@@ -67,6 +67,9 @@ export interface ItemSnapshots {
   retry: () => void;
 }
 
+/** What the item has of the app's own references (`ItemKinds.ownRefs`), by field: a site's sections, what it shows. */
+export type ItemOwned = Readonly<Record<string, readonly { id: string; name: string }[]>>;
+
 /** The item as rules read it in the browser: what the sentence, the panels, the values and the templates take. */
 export interface ItemUiOutline {
   item: ItemView;
@@ -76,6 +79,8 @@ export interface ItemUiOutline {
   have: ItemHave;
   snapshots: ItemSnapshots;
   templates: readonly ItemTabTemplate[];
+  /** The app's own references (`useOwned`): an own kind's panel offers them. None: not known, so not checked. */
+  owned?: ItemOwned;
 }
 
 export interface ItemOwnTrigger {
@@ -106,6 +111,9 @@ export interface ItemAutomationsKitInput {
   /** The item's snapshots, newest first, read as this person (the app's snapshots route). Asked for once per time
    *  the screen is open, and only when a Revert to Snapshot panel shows or a listed rule names a snapshot. */
   snapshots: (item: Pick<ItemView, 'id' | 'shareCode'>) => Promise<readonly ItemSnapshot[]>;
+  /** A hook: what the open item has of the app's own references, for its panels and so the Rules list says when one a
+   *  rule names is gone. The same object while nothing in it changed. */
+  useOwned?: () => ItemOwned;
   /** The templates Add a Tab from a Template offers. Needed when `kinds.tabTemplates`. */
   tabTemplates?: readonly ItemTabTemplate[];
   /** The app's OWN kinds only, by kind: a shared kind named here throws. Every own trigger and action needs an

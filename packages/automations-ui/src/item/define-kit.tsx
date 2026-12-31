@@ -20,7 +20,6 @@ import {
   triggerWords,
   type ItemPart,
   type ItemPick,
-  type ItemRef,
   type ItemRun,
   type ItemTemplate,
 } from '@liveworkspace/automations/item';
@@ -38,7 +37,7 @@ import { itemValueGroups, ruleWantsTab, summarisedBefore } from './rule-reads';
 import { ItemTemplateScene } from './scenes/ItemTemplateScene';
 import { DEFAULT_TONE } from './scenes/tones';
 import type { ItemAutomationsKitInput, ItemUiOutline } from './types';
-import { itemRefusalPicks, needWords, pickWords } from './words';
+import { itemRefusalPicks, needWords, ownNeeds, pickWords, type ItemNeed } from './words';
 
 const NO_TRIGGER: ItemPart = { kind: '' };
 const noRef = () => '';
@@ -116,10 +115,19 @@ export function defineItemAutomationsKit(input: ItemAutomationsKitInput): AnyAut
       picksLabel: 'Only If',
       // What the item lacks is known best here, where its snapshots, connections and templates are read: the api
       // checks tabs, people and snapshots alone. A list not read yet is not checked.
-      attention: (rule, outline) => ruleNeeds(rule, outline.have),
-      needs: (attention: readonly ItemRef[]) => needWords(attention, item),
+      attention: (rule, outline) => [
+        ...ruleNeeds(rule, outline.have),
+        ...ownNeeds(rule, registry.ownRefs, outline.owned),
+      ],
+      needs: (attention: readonly ItemNeed[]) => needWords(attention, item),
       gone: (text) => text,
-      refusalPicks: itemRefusalPicks(item),
+      refusalPicks: {
+        ...itemRefusalPicks(item),
+        // The app's own, where its panels offer them.
+        ...(input.useOwned
+          ? Object.fromEntries((registry.ownRefs ?? []).map((o) => [o.field, o.noun]))
+          : {}),
+      },
       pick: (pick) => pickWords(pick, item),
       picksLeft: (body, picks) =>
         itemPicksLeft(body, picks as readonly AutomationTemplatePickAt<ItemPick>[]),

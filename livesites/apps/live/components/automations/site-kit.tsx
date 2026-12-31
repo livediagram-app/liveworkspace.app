@@ -7,10 +7,32 @@
 // Built ONCE, here at module level: only the lazy screen imports this module (SiteAutomationsScreen), so none of it
 // is in the editor's first load (site-automations-lazy.test.ts).
 
-import { SITE_TEMPLATES, KINDS, TEMPLATE_CATEGORIES } from '@livesites/design/automations';
+import type { ComponentType } from 'react';
+import {
+  CHANGES_WAITING,
+  CONNECTED_CHANGED,
+  KINDS,
+  PUBLISH_FAILED,
+  PUBLISH_SITE,
+  SHOW_SECTION,
+  SITE_PROBLEMS,
+  SITE_PUBLISHED,
+  SITE_TEMPLATES,
+  SITE_UNPUBLISHED,
+  TEMPLATE_CATEGORIES,
+  WEBSITE_GROUP,
+} from '@livesites/design/automations';
 import { WEBHOOK_SIGNATURE_HEADER } from '@liveworkspace/automations';
 import { AGENT_CHANGED_EVENT } from '@liveworkspace/automations/item';
-import { TabTriggerPanel, defineItemAutomationsKit } from '@liveworkspace/automations-ui/item';
+import {
+  TabTriggerPanel,
+  defineItemAutomationsKit,
+  type ItemOwnAction,
+  type ItemOwnCondition,
+  type ItemOwnTrigger,
+} from '@liveworkspace/automations-ui/item';
+import { lucideGlyph } from '@liveworkspace/ui';
+import { lucideEye, lucideGlobe } from '@liveworkspace/icons/lucide';
 import { snapshotsApi } from '@liveworkspace/snapshots/client';
 import { useAuthHrefs } from '@liveworkspace/workbench/components/chrome/auth-routes';
 import { indexClient } from '@liveworkspace/workbench/lib/index-client';
@@ -18,18 +40,37 @@ import { HelpArticleLink } from '@/components/primitives/HelpArticleLink';
 import { API_BASE, apiFetch, apiHeaders } from '@/lib/api/core';
 import { useSiteItem } from './site-item';
 import { SITE_AUTOMATIONS_PLUMBING } from './site-plumbing';
-import { SITE_TRIGGER_SCENES } from './site-scenes';
+import { useSiteRefs } from './site-refs';
+import { SITE_ACTION_SCENES, SITE_TRIGGER_SCENES } from './site-scenes';
+import {
+  ChangesWaitingPanel,
+  ConnectedChangedPanel,
+  ShowSectionPanel,
+  siteConditionPanel,
+} from './website-panels';
+
+// A panel typed for its own part, as the kit holds every panel: over any part (the kit hands each only its own kind's).
+const asPanel = <Held,>(panel: ComponentType<never>) => panel as unknown as NonNullable<Held>;
+const trigger = (kind: string, Panel?: ComponentType<never>): ItemOwnTrigger => ({
+  scene: SITE_TRIGGER_SCENES[kind]!,
+  ...(Panel ? { Panel: asPanel<ItemOwnTrigger['Panel']>(Panel) } : {}),
+});
+const condition = (is: string, isNot: string): ItemOwnCondition => ({
+  Panel: asPanel<ItemOwnCondition['Panel']>(siteConditionPanel(is, isNot)),
+});
+
+// Everything goes together and as whoever made the rule: every form that makes such a rule says so (the spec's
+// "Publish Site").
+export const PUBLISH_NOTE =
+  'Everything waiting goes live together, finished or not, with the checks and limits of the Publish button. It publishes as whoever made this rule, does nothing when nothing is new, and never makes a first publish.';
 
 // Describe a Rule's chips and its box's placeholder: what people ask of a site.
 export const DESCRIBE_EXAMPLES: readonly { label: string; text: string }[] = [
-  {
-    label: 'Agent Edits to Email',
-    text: 'Email me when an agent changes the site',
-  },
-  { label: 'Friday Snapshot', text: 'Every Friday at 5, take a snapshot and email me' },
-  { label: 'Feedback to Slack', text: 'Post every new comment to Slack' },
+  { label: 'Friday Publish', text: 'Publish every Friday at 5 if anything changed' },
+  { label: 'Fresh Articles', text: 'Republish when an article changes' },
+  { label: 'Live Link to Email', text: 'Email me the link when the site goes live' },
 ];
-export const DESCRIBE_PLACEHOLDER = 'Email me when an agent changes the site';
+export const DESCRIBE_PLACEHOLDER = 'Publish every Friday at 5 if anything changed';
 
 // The site's snapshots, newest first, read as this person. The screen opens only for a signed-in account, whose
 // token apiHeaders sends; the owner id there only guards a guest's requests, so none is named.
@@ -47,6 +88,7 @@ export const SITE_AUTOMATIONS_KIT = defineItemAutomationsKit({
   app: 'livesites',
   plumbing: SITE_AUTOMATIONS_PLUMBING,
   useItem: useSiteItem,
+  useOwned: useSiteRefs,
   snapshots,
   own: {
     triggers: {
@@ -55,7 +97,28 @@ export const SITE_AUTOMATIONS_KIT = defineItemAutomationsKit({
         scene: SITE_TRIGGER_SCENES[AGENT_CHANGED_EVENT]!,
         Panel: TabTriggerPanel,
       },
+      [SITE_PUBLISHED]: trigger(SITE_PUBLISHED),
+      [PUBLISH_FAILED]: trigger(PUBLISH_FAILED),
+      [CONNECTED_CHANGED]: trigger(CONNECTED_CHANGED, ConnectedChangedPanel),
+      [CHANGES_WAITING]: trigger(CHANGES_WAITING, ChangesWaitingPanel),
     },
+    conditions: {
+      [SITE_UNPUBLISHED]: condition('Has Unpublished Changes', 'Has No Unpublished Changes'),
+      [SITE_PROBLEMS]: condition('Has Problems', 'Has No Problems'),
+    },
+    actions: {
+      [PUBLISH_SITE]: {
+        scene: SITE_ACTION_SCENES[PUBLISH_SITE]!,
+        glyph: lucideGlyph(lucideGlobe, 16),
+        note: PUBLISH_NOTE,
+      },
+      [SHOW_SECTION]: {
+        scene: SITE_ACTION_SCENES[SHOW_SECTION]!,
+        glyph: lucideGlyph(lucideEye, 16),
+        Panel: asPanel<ItemOwnAction['Panel']>(ShowSectionPanel),
+      },
+    },
+    tones: { [WEBSITE_GROUP]: 'blue' },
   },
   templates: { list: SITE_TEMPLATES, categories: TEMPLATE_CATEGORIES },
   describe: { examples: DESCRIBE_EXAMPLES, placeholder: DESCRIBE_PLACEHOLDER },

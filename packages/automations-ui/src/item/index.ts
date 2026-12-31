@@ -9,6 +9,7 @@ export type {
   ItemOwnAction,
   ItemOwnCondition,
   ItemOwnTrigger,
+  ItemOwned,
   ItemSnapshot,
   ItemSnapshots,
   ItemTabTemplate,
@@ -33,12 +34,14 @@ export {
   goneLabel,
   needWord,
   needWords,
+  ownNeeds,
   pickWords,
   runRefusalWords,
   runToast,
   sharedActionLines,
   startsWhen,
   tileLine,
+  type ItemNeed,
 } from './words';
 export { ItemRunRule, runOffered } from './ItemRunRule';
 export { itemTestRule } from './ItemTestRule';
