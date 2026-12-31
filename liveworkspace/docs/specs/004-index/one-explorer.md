@@ -1422,9 +1422,12 @@ Seven more widgets join the set (owner, 2026-12-13), each off by default and off
 
 - **Waiting on Me**: open comments that mention the reader or an assistant's question to them, open actions on them
   (not a card's), suggested edits on their pages and access requests, the newest first. Each opens its place as its
-  Inbox row does, a card's comment on the card. A row says what it is on, what is asked and when: "WI-12 Fix login ·
-  Priya mentioned you · 5 min ago", the card where it is about one, else the file ([Who and what a row
-  says](#who-and-what-a-row-says)).
+  Inbox row does, a card's comment on the card. A row says what it is on, who and when: "WI-12 Fix login · Priya · 5
+  min ago", the card where it is about one, else the file ([Who and what a row says](#who-and-what-a-row-says)). Its
+  icon says why it waits: **@** for a mention, the Inbox's Needs your response icon for an assistant's question, the
+  action icon for an open action, so the line leaves those words out ("mentioned you", "asks", "Action for you"). The
+  row's accessible name and tooltip still say them: "WI-12 Fix login · Priya mentioned you · 5 min ago". A suggested
+  edit's line stays whole ("Claude suggests an edit").
 - **Due Soon**: the reader's open cards due in the next seven days or already past, the soonest first.
 - **Calls**: the live calls on the work the Dashboard's read holds, the busiest first, then the reader's call invites.
 - **Pinned**: the reader's own pins in the space, in their order (`GET /space-dash` `pins`).
@@ -1445,8 +1448,9 @@ browser extension's popup, an app's Collaborate panel, a card's feed; Work Track
   are all on the open file, names the card alone.
 
 The row's second line gives way in that order when it is too long: what it is on is cut first, down to its card's
-number, then who, each with an ellipsis, and **the time is always whole**, down to a 360 px phone. A screen reader hears the full line, and a pointer
-held on a cut one shows it. Every widget row that opens a place draws this line (`PlaceRow`), so Form Responses,
+number and about ten letters of its name, then who, each with an ellipsis, and **the time is always whole**, down to a
+360 px phone. A screen reader hears the full line, and a pointer held on a cut or shortened one, or keyboard focus on
+its row, shows it. Every widget row that opens a place draws this line (`PlaceRow`), so Form Responses,
 Automations and Calls keep their time too.
 
 The editors' panel is the set's third place ([The editors' panel: Home's dashboard](#the-editors-panel-homes-dashboard)):

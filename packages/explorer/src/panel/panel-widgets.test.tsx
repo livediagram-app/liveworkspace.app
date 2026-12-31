@@ -172,6 +172,7 @@ describe('Comments Here', () => {
     const about = await screen.findByText(`WI-12 ${long}`);
     expect(about.className).toContain('truncate');
     expect(about.className).toContain('shrink-[999999]');
+    expect(about.className).toContain('min-w-[13ch]');
     const line = about.closest('[data-row-line]')!;
     expect(within(line as HTMLElement).getByText('Priya').className).toContain('truncate');
     expect(line.lastElementChild!.textContent).toBe('just now');
@@ -459,6 +460,39 @@ describe('Waiting on Me', () => {
       'Four, WI-12 Fix login, Claude Code asks · just now',
       'Book the room, Item 1, Action for you · just now',
     ]);
+  });
+
+  // The icon says why a row waits, so its line has the room for the card's name.
+  it('draws only who in the line, the reason as its icon, and the phrase on focus', async () => {
+    await waiting(
+      [
+        thread({ elementId: 'a', card, mentionsYou: true, latestText: 'One', latestAt: NOW - 1 }),
+        thread({
+          elementId: 'd',
+          card,
+          asks: true,
+          latestAgent: 'Claude Code',
+          latestText: 'Four',
+          latestAt: NOW - 4,
+        }),
+      ],
+      [action({ updatedAt: NOW - 5 })],
+    );
+    const region = screen.getByRole('region', { name: 'Waiting on Me' });
+    const [mention, ask, act_] = within(region).getAllByRole('link');
+    const line = (l: HTMLElement) => l.querySelector('[data-row-line]')!.textContent;
+    expect(line(mention!)).toBe('WI-12 Fix login · Priya · just now');
+    expect(line(ask!)).toBe('WI-12 Fix login · Claude Code · just now');
+    expect(line(act_!)).toBe('Item 1 · just now');
+    const icon = (l: HTMLElement) => l.querySelector('svg')!.innerHTML;
+    expect(icon(ask!)).not.toBe(icon(mention!));
+    expect(icon(act_!)).not.toBe(icon(mention!));
+
+    act(() => mention!.focus());
+    const tip = await screen.findByRole('tooltip');
+    expect(tip.textContent).toBe('WI-12 Fix login · Priya mentioned you · just now');
+    act(() => mention!.blur());
+    await waitFor(() => expect(screen.queryByRole('tooltip')).toBeNull());
   });
 });
 

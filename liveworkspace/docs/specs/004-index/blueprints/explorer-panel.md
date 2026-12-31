@@ -95,9 +95,11 @@ for the Inbox row's AI chip), `cardOn` and `rowOn` (the card, else the
 item). The name itself is `commentSigner` (`@liveworkspace/model-core/comment-ai`): the assistant, You, the person, the
 fallback; each app's own comment lists call it with `commentAgentOf(comment)`. The Inbox's rows and pane, Comments Here,
 Waiting on Me, the arrival notices and the extension's popup all read these. `PlaceRow` takes `about`, `line` and
-`when` apart: `about` shrinks first, to 7ch, `line` next, `when` never (`about`'s shrink factor is huge, so `line` is
-never cut by a fraction of a pixel while `about` has room). Its
-`aria-label` says all of it, and a `Tooltip` on the line shows it when it is cut.
+`when` apart: `about` shrinks first, to 13ch (a name of up to 17 characters never), `line` next, `when` never
+(`about`'s shrink factor is huge, so `line` is never cut by a fraction of a pixel while `about` has room). `said` is
+the phrase `line` shortens where the icon says the rest (Waiting on Me: `AtSignIcon` a mention, `AskIcon` a question,
+`ActionIcon` an action). The row's `aria-label` says `said`, and a `Tooltip` on the line shows the full line when it
+is cut or shortened, on hover, or on the link's keyboard focus (`focused`).
 
 EP7. Cost: `ItemCards` and `HomeDashboard` are `import()` chunks fetched as the panel mounts; `HomeDashboard` fetches its
 own widgets' chunks as on Home. The dashboard adds no request beside Home's one read.
