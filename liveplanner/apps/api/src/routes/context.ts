@@ -135,9 +135,12 @@ export function grantOn(
   const grant = ctx.grant;
   if (!grant || grant.item !== projectId) return null;
   const post = ctx.community ?? null;
-  const community = grant.shareCode !== null && post !== null && grant.shareCode === post.code;
+  const posted = grant.shareCode !== null && post !== null && grant.shareCode === post.code;
+  // A website's link to the item (liveworkspace/docs/specs/004-index/one-explorer-contracts.md "A site's link") is the
+  // same content-only pass: no comments, no room, no people.
+  const community = posted || grant.site === true;
   // A post hidden after reports, off the Community, or no longer its author's own opens nothing through its link.
-  if (community && (!post.open || !opts.community)) return null;
+  if ((posted && !post.open) || (community && !opts.community)) return null;
   const role = ctx.workbench ? capWorkbenchRole(grant.level, ctx.workbench.level) : grant.level;
   // A Community post's link opens to view, whatever the index's link says.
   return {

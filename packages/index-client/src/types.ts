@@ -124,6 +124,8 @@ export type ShareLink = {
   // A connected tab's pass (connected-tabs.md): the item whose tab it was made for, for the Share dialog's
   // "Connected from <host>". Only on the item's own share list; absent for any other link.
   connection?: ShareLinkConnection;
+  // A site's link: the livesites site it shows the item on, view only and content alone. Absent for any other.
+  siteId?: string;
 };
 
 export type ShareLinkConnection = { hostItemId: string; hostApp: App; hostTitle: string };
@@ -486,6 +488,8 @@ export type GrantClaims = {
   // The share code the access came through, whoever holds the grant (a person who opened the link before
   // included), so an app never has to take the caller's word for it. Absent for the owner and the team.
   link?: string;
+  // The access came through a site's link (one-explorer-contracts.md "A site's link"): content alone.
+  site?: true;
   iat: number;
   // The same moment as `iat` in epoch milliseconds (one-explorer-contracts.md "Grants"). Absent from a grant signed
   // before the index added it: such a grant orders only to the second.
@@ -648,6 +652,8 @@ export type CreateShareLinkInput = {
   expiry?: ShareLinkExpiry;
   // A public link (ShareLink.public): closed, not asking, while the item has a share password.
   public?: boolean;
+  // A site's link (ShareLink.siteId): always `view`, never lapses, closed while the item has a password or a rule.
+  siteId?: string;
 };
 export type UpdateShareLinkInput = { level?: Level; tabId?: string | null };
 
@@ -676,7 +682,13 @@ export type ShareSignInInput = { requireAccount: boolean; domains: readonly stri
 export type ShareAccess = { code: string; password?: string | null };
 
 // `public`: a Community post's link (liveworkspace/docs/specs/006-media/previews.md). Absent from an index that predates it.
-export type ShareResolution = { item: Item; level: Level; tabId: string | null; public?: boolean };
+export type ShareResolution = {
+  item: Item;
+  level: Level;
+  tabId: string | null;
+  public?: boolean;
+  siteId?: string;
+};
 
 // `GET /items/:id`: the item, and how the caller reaches it: the one tab a link confines them to, and the public
 // link's code when that is their only way in (liveworkspace/docs/specs/006-media/previews.md). Absent from an older index.

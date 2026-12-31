@@ -2,7 +2,7 @@
 import { takeRequestIntent } from '../request-access/request-intent';
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { NotFound } from './NotFound';
+import { EMBED_GONE_MESSAGE, NotFound } from './NotFound';
 
 afterEach(() => cleanup());
 
@@ -167,5 +167,24 @@ describe('NotFound', () => {
     expect(screen.getByRole('button', { name: 'Bring Back' })).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: 'Open Explorer' }));
     expect(onOpenExplorer).toHaveBeenCalledOnce();
+  });
+
+  it('tells the page an embed is in that its file has gone, and nothing about the file', () => {
+    const postMessage = vi.fn();
+    const parent = vi
+      .spyOn(window, 'parent', 'get')
+      .mockReturnValue({ postMessage } as unknown as Window);
+    render(<NotFound noun="plan" reason="dead-link" />);
+    expect(postMessage).not.toHaveBeenCalled();
+    render(<NotFound noun="plan" reason="dead-link" embed />);
+    expect(postMessage.mock.calls).toEqual([[{ type: EMBED_GONE_MESSAGE }, '*']]);
+    parent.mockRestore();
+  });
+
+  it('says nothing to anyone when it is the page itself', () => {
+    const postMessage = vi.spyOn(window, 'postMessage');
+    render(<NotFound noun="plan" reason="dead-link" embed />);
+    expect(postMessage).not.toHaveBeenCalled();
+    postMessage.mockRestore();
   });
 });

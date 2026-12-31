@@ -408,7 +408,10 @@ export function EditorView() {
                             // The Community bar leads the header, so the whole header layer starts below it and it spans both panes
                             // side by side (liveworkspace/docs/specs/022-interface-design/blueprints/action-parity.md "Where it sits").
                             header={
-                              sessionCommunity && appChrome && hydrated ? (
+                              sessionCommunity &&
+                              !sessionCommunity.site &&
+                              appChrome &&
+                              hydrated ? (
                                 <>
                                   <CommunityBar
                                     community={sessionCommunity}

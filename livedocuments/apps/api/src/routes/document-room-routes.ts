@@ -79,7 +79,8 @@ export async function handleDocumentRoomRoutes(ctx: RouteContext): Promise<Respo
     if (away) return away;
     // In the Trash (trash.md): its owner's and team's grant says so, and no ticket is minted on it.
     if (grant.trashed) return documentTrashed();
-    if (await isCommunityCode(env, id, grant.shareCode)) return forbidden('community_link');
+    if (grant.site || (await isCommunityCode(env, id, grant.shareCode)))
+      return forbidden('community_link');
     const workbench = ctx.workbench ?? null;
     // The API token minting it (an MCP server's live view, a CLI), outside a workbench session (whose pairing closes
     // with its token already): sealed into the ticket, so revoking the token closes the sockets it opens.
@@ -149,7 +150,8 @@ export async function handleDocumentRoomRoutes(ctx: RouteContext): Promise<Respo
     const linkCode = linkCodeOf(claims.sub);
     const shareCode = claims.link?.slice(0, 64) || linkCode;
     // The grant's own `link` claim names the post's code for a signed-in person who opened it too.
-    if (await isCommunityCode(env, id, shareCode)) return forbidden('community_link');
+    if (claims.site || (await isCommunityCode(env, id, shareCode)))
+      return forbidden('community_link');
     const forwarded = new Request(request);
     // Every trust header is stamped UNCONDITIONALLY: `new Request` copies the client's own headers, and the room
     // believes whatever arrives under these names (room-session.ts).

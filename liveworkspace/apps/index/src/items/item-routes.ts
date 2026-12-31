@@ -453,6 +453,8 @@ async function copyItem(ctx: RouteContext, id: string): Promise<Response> {
   const loaded = await loadItem(env, id, caller, 'view');
   if (loaded instanceof Response) return loaded;
   const { row: from, access } = loaded;
+  // A site's link shows the item and nothing more: never a way to take a copy.
+  if (access.site) return notFound();
   if (isArchived(from)) return archivedRefusal();
   const body = await readObject(request);
   if (!body) return badRequest();
@@ -538,6 +540,7 @@ async function grantItem(ctx: RouteContext, id: string): Promise<Response> {
     teamId: row.team_id,
     trashed: row.trashed_at !== null,
     link: access.via === 'link' ? access.code : null,
+    site: access.site !== undefined,
   });
   if (!grant) return fail(503, 'grants_unavailable');
   // Through a link: Opened by a Visitor, in the owner's History.

@@ -493,8 +493,8 @@ export function ShareDialog({
                         })
                       }
                       onRescope={
-                        // A Community post's link opens what the post shows; the post picks that, not the pass.
-                        multiTab && !link.public
+                        // A Community post's link, or a website's, opens what the post or the site shows; they pick that, not the pass.
+                        multiTab && !link.public && !link.siteId
                           ? (tabId) =>
                               void share.update(link.code, { tabId }).then((ok) => {
                                 if (ok) onTelemetry?.('Shared', 'Rescoped');

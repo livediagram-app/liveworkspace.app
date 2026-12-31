@@ -6,6 +6,7 @@
 import { isIndexRefusal } from '@liveworkspace/index-client';
 import {
   COMMUNITY_UNKNOWN_AUTHOR,
+  SITE_VISIT,
   parseStoredLevel,
   type CommunityShareInfo,
   type DocumentResponse,
@@ -93,6 +94,8 @@ async function apiLoadCommunityPostOf(
 // read as a Community one opens as an ordinary view link.
 export function readCommunityShareInfo(raw: unknown): CommunityShareInfo | null {
   if (!raw || typeof raw !== 'object') return null;
+  // A website showing the file: content alone, with no post to name (one-explorer-contracts.md "A site's link").
+  if ((raw as { site?: unknown }).site === true) return SITE_VISIT;
   const { postId, author } = raw as { postId?: unknown; author?: unknown };
   if (typeof postId !== 'string' || !postId || !author || typeof author !== 'object') return null;
   const a = author as { name?: unknown; color?: unknown; picture?: unknown };
