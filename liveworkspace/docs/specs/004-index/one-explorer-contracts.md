@@ -6,20 +6,20 @@ side imports, so a change here is a change there.
 
 ## Names
 
-| Term   | Meaning                                                                                       |
-| ------ | --------------------------------------------------------------------------------------------- |
-| item   | One Canvas, Plan, Document, Design, Space, Knowledgebase or Site. Its id is a UUID the index  |
-|        | gives it when it is made.                                                                     |
-| app    | `livediagram`, `liveplanner`, `livedocuments`, `livedesign`, `livehuddle`, `liveknowledge` or |
-|        | `livesites` (below).                                                                          |
-| kind   | `canvas`, `plan`, `document`, `design`, `space`, `knowledgebase` or `site`: one per app, the  |
-|        | word people see.                                                                              |
-| person | Who is asking: an account (`user_…`) or a guest (`guest_…`). The same id in every app.        |
-| index  | The service at `liveworkspace.app/api/index` and its database. The only record of everything  |
-|        | about an item except its content.                                                             |
-| grant  | A short-lived token, signed by the index, saying a person (or a link visitor) may open an     |
-|        | item at a level.                                                                              |
-| level  | `view` < `participate` < `edit`, as every app uses.                                           |
+| Term   | Meaning                                                                                                |
+| ------ | ------------------------------------------------------------------------------------------------------ |
+| item   | One Canvas, Plan, Document, Design, Space, Knowledgebase, Site or Person. Its id is a UUID the index   |
+|        | gives it when it is made.                                                                              |
+| app    | `livediagram`, `liveplanner`, `livedocuments`, `livedesign`, `livehuddle`, `liveknowledge`,            |
+|        | `livesites` or `livepeople` (below).                                                                   |
+| kind   | `canvas`, `plan`, `document`, `design`, `space`, `knowledgebase`, `site` or `person`: one per app, the |
+|        | word people see.                                                                                       |
+| person | Who is asking: an account (`user_…`) or a guest (`guest_…`). The same id in every app.                 |
+| index  | The service at `liveworkspace.app/api/index` and its database. The only record of everything           |
+|        | about an item except its content.                                                                      |
+| grant  | A short-lived token, signed by the index, saying a person (or a link visitor) may open an              |
+|        | item at a level.                                                                                       |
+| level  | `view` < `participate` < `edit`, as every app uses.                                                    |
 
 liveknowledge (its kind `knowledgebase`, a person's "Knowledgebase") is an app since its registration
 ([liveknowledge's platform registration](../../../../liveknowledge/docs/specs/016-platform/platform-registration.md)): every link level
@@ -34,6 +34,13 @@ level (Editor, Participant, Viewer), Editor the default, as livedesign, which it
 `site` and its editor route `/site/<id>`. The `items` table takes `livesites` and `site` since
 the third rebuild (`0045_items_livesites.sql`, rehearsed on a production export before it deploys:
 [blueprints/items.md](blueprints/items.md#rebuilding-items)), and nothing pushes one until `INDEX_KEY_LIVESITES` is set.
+
+livepeople (its kind `person`, a person's "Person") is an app since its registration
+([livepeople's platform registration](../../../../livepeople/docs/specs/016-platform/platform-registration.md)): every link level (Editor, Participant,
+Viewer), **Viewer** the default, as what is shared is a private record. Its apiNoun is `person` and its editor route
+`/person/<id>`. The `items` table takes `livepeople` and `person` since the fourth rebuild (`0047_items_livepeople.sql`, to be
+rehearsed on a production export before it deploys: [blueprints/items.md](blueprints/items.md#rebuilding-items)), and nothing
+pushes one until `INDEX_KEY_LIVEPEOPLE` is set. The index is told how many records a file holds, never what is in one.
 
 livehuddle (its kind `space`, a person's "Space") was registered before its launch
 ([Registered before launch](../002-architecture/integrating-an-app.md#registered-before-launch)) and is listed since

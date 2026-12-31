@@ -496,6 +496,7 @@ Migrations, in order:
 - `0046_drive_spaces.sql` (each My Work sync's flag copied from `drive_people` into `drive_teams` as `my_<accountId>`; only
   adds rows)
 - `0045_items_livesites.sql` (the third items rebuild, which lets in livesites's Sites: [items.md](items.md#rebuilding-items))
+- `0047_items_livepeople.sql` (the fourth, which lets in livepeople's People)
 
 | Table                  | Columns                                                                                                                                                                                                                                                                 | Created in                                       |
 | ---------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------ |

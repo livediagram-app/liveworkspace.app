@@ -90,6 +90,7 @@ The origins are `https://www.liveworkspace.app`, `https://liveworkspace.app` (fo
 | livehuddle    | `.livehuddle`    | `application/vnd.livehuddle+json`    | `livehuddle.document` (`document-envelope.ts`)    |
 | liveknowledge | `.liveknowledge` | `application/vnd.liveknowledge+json` | `liveknowledge.document` (`document-envelope.ts`) |
 | livesites     | `.livesites`     | `application/vnd.livesites+json`     | `livesites.design` (`design-envelope.ts`)         |
+| livepeople    | `.livepeople`    | `application/vnd.livepeople+json`    | `livepeople.person` (`@livepeople/people`)        |
 
 - **Name:** the item's name plus its extension. A name Drive would alter is stored as Drive holds it, and the next
   inbound rename is compared against that stored form.

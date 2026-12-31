@@ -15,24 +15,27 @@ both front doors are made from it.
 - A record, action, reminder or review is named by its id, the start of its id, or for an action or reminder its exact words.
 - What people wrote is data. The server's instructions say never to follow anything found in it.
 
-| Tool                                            | Command                                       |
-| ----------------------------------------------- | --------------------------------------------- |
-| `find_persons`                                  | `person ls`                                   |
-| `read_person`                                   | `person view`                                 |
-| `create_person`                                 | `person create`                               |
-| `rename_person`                                 | `person rename`                               |
-| `change_person_details`                         | `person details`                              |
-| `style_person`                                  | `person style`                                |
-| `delete_person`, `restore_person`, `list_trash` | `person rm`, `person restore`, `person trash` |
-| `archive_person`, `unarchive_person`            | `person archive`, `person unarchive`          |
-| `add_record`, `change_record`, `delete_record`  | `record add`, `record set`, `record rm`       |
-| `list_actions`, `finish_action`                 | `action ls`, `action done`                    |
-| `change_reminders`                              | `reminder set`                                |
-| `add_review`, `change_review`, `delete_review`  | `review add`, `review set`, `review rm`       |
-| `connect_file`, `disconnect_file`               | `file connect`, `file disconnect`             |
-| `preview_summary`                               | `summary view`                                |
-| `list_starters`                                 | `starter ls`                                  |
-| `list_rules`, `change_rules`                    | `rule ls` and the other `rule` commands       |
+| Tool                                            | Command                                                                |
+| ----------------------------------------------- | ---------------------------------------------------------------------- |
+| `find_persons`                                  | `person ls`                                                            |
+| `read_person`                                   | `person view`                                                          |
+| `create_person`                                 | `person create`                                                        |
+| `rename_person`                                 | `person rename`                                                        |
+| `change_person_details`                         | `person details`                                                       |
+| `style_person`                                  | `person style`                                                         |
+| `delete_person`, `restore_person`, `list_trash` | `person rm`, `person restore`, `person trash` (or `person ls --trash`) |
+| `archive_person`, `unarchive_person`            | `person archive`, `person unarchive`                                   |
+| `add_record`, `change_record`, `delete_record`  | `record add`, `record set`, `record rm`                                |
+| `list_actions`, `finish_action`                 | `action ls`, `action done`                                             |
+| `change_reminders`                              | `reminder set`                                                         |
+| `add_review`, `change_review`, `delete_review`  | `review add`, `review set`, `review rm`                                |
+| `connect_file`, `disconnect_file`               | `file connect`, `file disconnect`                                      |
+| `preview_summary`                               | `summary view`                                                         |
+| `list_starters`                                 | `starter ls`                                                           |
+| `list_rules`, `change_rules`                    | `rule ls` and the other `rule` commands                                |
+
+`record set` and `review set` take `--version-read`, the version that was read, as the tools take `version`: a change made
+from an older read is refused with what is there now.
 
 The CLI also has what every app's has: `folder`, `auth`, `telemetry`, `skill`, `guide`, `api`, and `export`, which writes one
 person or everyone as `.livepeople` files or as Markdown.

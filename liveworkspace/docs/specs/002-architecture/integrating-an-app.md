@@ -344,7 +344,20 @@ apiNoun is `site` and its editor route `/site/<id>`. Its API resource (`https://
 until its launch change lifted the hold and folded it into the one MCP and the one CLI. It is a help scope of its own
 ([help-centre.md](../017-help/help-centre.md#livesites)).
 
-No app is held today; livesites is hidden in three places ([above](#hidden-in-some-places)). **livehuddle** (`livehuddle.app`, port block 3500, its item a **Space**, its index kind
+**livepeople** (`livepeople.app`, port block 3800, its item a **Person**, its index kind `person`) was registered the same
+way, listed but held, by [livepeople's platform registration](../../../../livepeople/docs/specs/016-platform/platform-registration.md): its row is in `APP_SITES`,
+`TELEMETRY_APPS` and every other list, header, switcher and footer included, with its telemetry dashboard and its Explorer
+hero picture in the same change. It is no fork: one API Worker and one Durable Object a person, on the shared packages. Its
+apiNoun is `person` and its editor route `/person/<id>`. Its API resource (`https://livepeople.app/api`) is in every
+`INDEX_AUDIENCES`, and the services name its keys (`INDEX_KEY_LIVEPEOPLE`, `MEDIA_KEY_LIVEPEOPLE`, `DRIVE_KEY_LIVEPEOPLE`,
+`COMMUNITY_KEY_LIVEPEOPLE`, `DATA_EXPORT_KEY_LIVEPEOPLE`, `TELEMETRY_KEY_LIVEPEOPLE`) and its `APP_ORIGIN_LIVEPEOPLE`. Its
+MCP tools and CLI commands are in the one MCP and the one CLI from the start. What waits is the owner's (its domain,
+accounts client and keys), so its CI group is `held: true` until they exist. It is a help scope of its own
+([help-centre.md](../017-help/help-centre.md#livepeople)). A person is a private record about someone, so the app leaves out
+what would copy one elsewhere: Publish to the Community, embeds, live previews, connected content and every model
+([privacy.md](../../../../livepeople/docs/specs/013-workspace/privacy.md)).
+
+No app is held out of the lists today; livesites is hidden in three places ([above](#hidden-in-some-places)). **livehuddle** (`livehuddle.app`, port block 3500, its item a **Space**, its index kind
 `space`) was registered this way, by
 [livehuddle's platform registration](../../../../livehuddle/docs/specs/016-platform/platform-registration.md), and
 launched with Work Tracker #189: its row is in `APP_SITES`. Its telemetry was held until its dashboard was built

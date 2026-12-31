@@ -106,19 +106,21 @@ app's; the search is the gallery's). The app whose address the page is on is the
 accent colour. Every app's switcher reads it, so adding an app is one row there, not an edit in each
 app. **livesites is hidden here for now**, on staging and in production: the switcher asks for the `switcher` place
 ([Hidden in some places](../002-architecture/integrating-an-app.md#hidden-in-some-places)), so on livesites's own pages
-the preview pane still names it and the list does not. A local stack lists it. It lists livediagram, liveplanner, livedocuments, livedesign, livehuddle, liveknowledge and livesites (`APP_SITES`; livehuddle's
+the preview pane still names it and the list does not. A local stack lists it. It lists livediagram, liveplanner, livedocuments, livedesign, livehuddle, liveknowledge, livesites and livepeople (`APP_SITES`; livehuddle's
 row, pitch "Meet up in shared Spaces", emerald `#10b981`, deep `#047857`, light `#34d399`, since its launch;
 liveknowledge's, pitch "A team knowledgebase, for people and for AI", lime `#84cc16`, deep `#3f6212`, light `#a3e635`,
 since its registration; livesites's, pitch "Build and publish websites from your work", cyan `#06b6d4`, deep `#155e75`,
 light `#22d3ee`, since its registration, though its CI group is held until the owner makes its domain:
-[livesites's platform registration](../../../../livesites/docs/specs/016-platform/platform-registration.md)). An
+[livesites's platform registration](../../../../livesites/docs/specs/016-platform/platform-registration.md);
+livepeople's, pitch "A private file for each person you work with", gold `#f5c518`, deep `#7d5a00`, light `#f7d033`, since its
+registration, its CI group held the same way: [livepeople's platform registration](../../../../livepeople/docs/specs/016-platform/platform-registration.md)). An
 app registered but not yet launched keeps its row in `HELD_APP_SITES` instead, which no switcher reads, so it has no
 row until its launch moves it ([Registered before launch](../002-architecture/integrating-an-app.md#registered-before-launch));
 none is held today.
 
 Running locally, every link between the sites stays on this machine: `siteUrl` gives each site its
 port block's first port (`LOCAL_PORTS`: liveworkspace 3000, livediagram 3100, liveplanner 3200,
-livedocuments 3300, livedesign 3400, livehuddle 3500, liveknowledge 3600, livesites 3700, as in the root AGENTS.md) whenever a dev server renders it
+livedocuments 3300, livedesign 3400, livehuddle 3500, liveknowledge 3600, livesites 3700, livepeople 3800, as in the root AGENTS.md) whenever a dev server renders it
 (`NODE_ENV=development`), and its live address in a build. The switcher, the landing page, the app
 footers' liveworkspace links and the Explorer's cross-app items all read it.
 A stack run in another port block (a verifier's) names its own addresses in `NEXT_PUBLIC_LOCAL_ORIGINS`

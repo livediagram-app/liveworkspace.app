@@ -271,7 +271,13 @@ each child is made again with the DDL it has today. `pins` is the first child wi
 with its table and made again after the refill, beside the indexes. `livesites-migration.test.ts` fails if a table
 that references `items` is missing from it or one that doesn't is in it, and the rehearsal CLI runs this one
 (`LATEST_REBUILD_MIGRATION` in `scripts/items-rebuild-check.ts`). The owner rehearses it on a production export
-before it deploys. Before such a migration deploys it is rehearsed on a copy of
+before it deploys.
+
+The fourth rebuild, `0047_items_livepeople.sql`, lets in livepeople's People (`items.app` takes `livepeople` and `items.kind`
+`person`), made the same way from the schema of its day; it is the one the rehearsal runs now, and
+`livepeople-migration.test.ts` holds it to the same rules.
+
+Before such a migration deploys it is rehearsed on a copy of
 production: `wrangler d1 export liveworkspace-index --remote --output prod.sql` (which only reads), then
 `node scripts/items-rebuild-counts.ts rehearse prod.sql` in `apps/index`, which applies the migration to the copy as
 D1 would and compares every table's row count and rows (a SHA-256 in key order), columns, foreign keys, CHECKs and

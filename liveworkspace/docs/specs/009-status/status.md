@@ -20,7 +20,7 @@ A Cron Trigger runs at minute 7 of every hour (`"7 * * * *"`), in production and
 
 1. **Check.** Every service with a check of its own is checked at once, with a 10 second timeout each. A Worker may
    wait on at most six answers at a time, so the checks go out six at a time and each is timed from when its own
-   request leaves, never from when it was queued. That is 31 requests in all, well under the 50 subrequests a free
+   request leaves, never from when it was queued. That is 34 requests in all, well under the 50 subrequests a free
    Worker may make per run (a test keeps it under 40).
 2. **Judge.** Each answer is **up** (the answer expected, in 1.5 s or less), **slow** (expected, after more than
    1.5 s) or **down** (no answer in 10 s, a network error, or the wrong answer), with its HTTP code, how long it took
@@ -163,12 +163,12 @@ public MCP host. No app group has an MCP row. The per-app hosts (`mcp.<app>`) ar
 five rows for them always moved together and none named the real endpoint; they are no longer probed. The old
 `<app>:mcp` services are retired: they are off the list, their open incidents are closed on the next run, and their history
 is left out of the page (the retired-service path in "Behaviour and state"). Every listed app is on the page, in `APP_SITES`'
-order, so livesites's group is last
-([livesites's platform registration](../../../../livesites/docs/specs/016-platform/platform-registration.md)). A held app
+order, so livepeople's group is last
+([livepeople's platform registration](../../../../livepeople/docs/specs/016-platform/platform-registration.md)), and it reads down until its Workers first deploy. A held app
 ([Registered before launch](../002-architecture/integrating-an-app.md#registered-before-launch)) is not on the page
 until it launches; none is held today (livesites's row went into `APP_SITES` at its registration, so its group showed,
-down, until its Workers first deployed at its launch). One round probes 31 services in production (30 on
-staging, which has no public MCP host) and stores 45 checks, under a Worker's 50 subrequests. The page shows the group of
+down, until its Workers first deployed at its launch). One round probes 34 services in production (33 on
+staging, which has no public MCP host) and stores 50 checks, under a Worker's 50 subrequests. The page shows the group of
 every app listed `elsewhere` ([Hidden in some places](../002-architecture/integrating-an-app.md#hidden-in-some-places)),
 so livesites's is on it, though the site's header, switcher and footer leave livesites out.
 

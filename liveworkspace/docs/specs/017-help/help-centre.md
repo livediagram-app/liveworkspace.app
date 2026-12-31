@@ -35,7 +35,7 @@ and name on an app's own address; on a narrow box it shows the mark alone, its n
 menu: **All Apps** first, then **Apps**, every app with its logo, each row with its guide count and the current
 scope ticked.
 
-The switch, like Pick an App, lists every app, livesites too, each with its guide count: it chooses whose guides are
+The switch, like Pick an App, lists every app, livesites and livepeople too, each with its guide count: it chooses whose guides are
 shown. The site switcher on the header's logo and the footer's Help for Each App leave livesites out for now
 ([Hidden in some places](../002-architecture/integrating-an-app.md#hidden-in-some-places)).
 
@@ -453,7 +453,7 @@ One rule for every public page, shared with the marketing sites' SEO rules; an a
   `/privacy` stay as thin `noindex` redirects to them.
 - **Troubleshooting has one working tool**: Repair This Browser renders the shared browser-repair panel, so a person
   whose editor will not start can clear its stuck settings from the help centre, which shares the editor's origin
-  (livediagram, liveplanner, livedocuments, livedesign, liveknowledge, livesites).
+  (livediagram, liveplanner, livedocuments, livedesign, liveknowledge, livesites, livepeople).
 - **Help never leaves a visible control undocumented**: an article stays while an editor offers what it documents
   (reachable from the palette, the search panel, a menu, a dialog or the Explorer), and leaves with the code that
   cuts it. A shared article drops an app from its `apps` when that app cuts the feature.
@@ -467,6 +467,7 @@ One rule for every public page, shared with the marketing sites' SEO rules; an a
   (including The Library), Canvas, Tabs, Collaboration, Tools, Search Panel.
 - **livedesign**: as livedocuments, with Pages for logos, wireframes, photos and 3D models; no slide deck and no isometric view.
 - **livesites**: Your Site and Publishing first, then the editor guides a site has: User Interface, Explorer, Canvas (follow, undo and redo), Collaboration, Tools and Search Panel. No Pages, Tabs, Palette or Selection Modes.
+- **livepeople**: People, Catchups and Reviews first, then User Interface, Explorer, Collaboration, Tools and Search Panel. It has no canvas, tabs or palette, so it has none of their categories.
 - **livehuddle**: Spaces, the boards (tabs) a Space holds, Avatar mode and the Spaces templates, the meeting palette
   (its groups: Everyday Elements, Layout Kits, Workshop Kits, Palette Settings) and session tools, and meeting
   together live. Its Calls have two articles under Collaboration, Proximity Audio and Cameras and Screen Sharing,
@@ -553,6 +554,18 @@ is its **pages**, one per **route**, and copy never calls a site a design or a d
   entry does; there is no stand-in app any more.
 - **`livesites.app/help`** is served from the livesites build: its router sends `x-help-app: livesites`, and its bare
   help paths (`/site/...` and `/publishing/...` among them) redirect under `/help` like every app's.
+
+### livepeople
+
+livepeople is the eighth app scope: its own edition (`editions/livepeople/`, gold), catalogue, reading order and slice
+(`packages/help-registry/src/slice/livepeople.ts`).
+
+- **What is its own**: the articles on a person's file, its catchups and reviews, who sees what before you share one,
+  Records About People, Automations for People, Assistants and the CLI, livepeople CLI Commands, and five troubleshooting
+  guides. Each with a picture uses invented people only.
+- **What it shares**: every article that is true of a person's file. One that tells of guests, embeds, publishing or live
+  editing leaves livepeople out, or says its own words in `<AppNote app="livepeople">`, as it has none of those.
+- **`livepeople.app/help`** is served from the livepeople build: its router sends `x-help-app: livepeople`.
 
 ## Retired and renamed articles
 
