@@ -34,6 +34,8 @@ export type PublishRun = {
 export type PublishState = {
   siteId: string | null;
   who: PublishWho | null;
+  /** The session holds an Editor's place (lib/publish-access.ts `publish`); without it the panel is one to read. */
+  editor: boolean;
   status: PublishStatus | null;
   /** Why the status could not be read, or null. */
   loadError: PublishError | null;
@@ -45,6 +47,7 @@ export type PublishState = {
 const EMPTY: PublishState = {
   siteId: null,
   who: null,
+  editor: true,
   status: null,
   loadError: null,
   loading: false,
@@ -77,15 +80,24 @@ export function usePublishState<T>(pick: (s: PublishState) => T): T {
   );
 }
 
-/** The site the panel speaks for: a new one starts from nothing. */
-export function bindPublishSite(siteId: string | null, who: PublishWho | null) {
+/** The site the panel speaks for, and whether this session may publish it: a new site starts from nothing. */
+export function bindPublishSite(siteId: string | null, who: PublishWho | null, editor = true) {
   if (siteId !== state.siteId) {
-    state = { ...EMPTY, siteId, who };
+    state = { ...EMPTY, siteId, who, editor };
     for (const l of listeners) l();
     return;
   }
-  if (who?.ownerId !== state.who?.ownerId || who?.shareCode !== state.who?.shareCode) set({ who });
+  if (
+    editor !== state.editor ||
+    who?.ownerId !== state.who?.ownerId ||
+    who?.shareCode !== state.who?.shareCode
+  )
+    set({ who, editor });
 }
+
+/** Refusals that say the session's place on the site has changed: what it was shown no longer holds. */
+export const isRoleRefusal = (error: PublishError | null | undefined): boolean =>
+  error === 'forbidden' || error === 'not_found';
 
 /** A status the server answered (a door's reply, a refresh). Ignored once another site is open. */
 export function acceptStatus(siteId: string, status: PublishStatus) {
@@ -95,7 +107,8 @@ export function acceptStatus(siteId: string, status: PublishStatus) {
 
 let loadSeq = 0;
 
-/** Reads the status again. A failure keeps the last status it had and says why. */
+/** Reads the status again. A failure keeps the last status it had and says why, unless the site is no longer this
+ *  session's to read. */
 export async function refreshPublishStatus(): Promise<void> {
   const { siteId, who } = state;
   if (!siteId || !who) return;
@@ -107,10 +120,8 @@ export async function refreshPublishStatus(): Promise<void> {
     set({ status, loadError: null, loading: false });
   } catch (err) {
     if (seq !== loadSeq || siteId !== state.siteId) return;
-    set({
-      loadError: err instanceof PublishRequestError ? err.refusal.error : 'publish_failed',
-      loading: false,
-    });
+    const error = err instanceof PublishRequestError ? err.refusal.error : 'publish_failed';
+    set({ loadError: error, loading: false, ...(isRoleRefusal(error) ? { status: null } : {}) });
   }
 }
 

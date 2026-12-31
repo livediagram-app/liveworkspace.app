@@ -20,7 +20,14 @@ const TILE: Record<Rating, string> = {
   poor: 'bg-red-50 text-red-800 dark:bg-red-950/40 dark:text-red-200',
 };
 
-export function PublishSpeed({ build }: { build: BuildSummary }) {
+export function PublishSpeed({
+  build,
+  showFixes = true,
+}: {
+  build: BuildSummary;
+  /** What to fix, for someone who can fix it. */
+  showFixes?: boolean;
+}) {
   const id = useId();
   const [all, setAll] = useState(false);
   const home = build.speed[0];
@@ -51,7 +58,7 @@ export function PublishSpeed({ build }: { build: BuildSummary }) {
         Worked out from the published files for a phone on a 4G connection. Real visitors’ numbers
         vary.
       </p>
-      {home.fixes.length > 0 ? (
+      {showFixes && home.fixes.length > 0 ? (
         <ul className="flex list-disc flex-col gap-1 pl-5 text-sm text-slate-600 dark:text-slate-300">
           {home.fixes.map((f) => (
             <li key={f}>{f}</li>

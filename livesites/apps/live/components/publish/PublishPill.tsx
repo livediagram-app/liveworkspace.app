@@ -15,8 +15,15 @@ import {
 } from '@liveworkspace/workbench/components/chrome/EditorCornerActions';
 import { useToolGate } from '@liveworkspace/workbench/components/chrome/tools-door';
 import { openPublish, usePublishState } from './publish-store';
-import { usePublishStatus } from './usePublishStatus';
-import { changesWords, pillDescription, pillLabel, statusTone, type Tone } from './publish-words';
+import { usePublishMode, usePublishStatus } from './usePublishStatus';
+import {
+  changesWords,
+  pillDescription,
+  pillLabel,
+  readerPillWords,
+  statusTone,
+  type Tone,
+} from './publish-words';
 
 const GlobeIcon = lucideGlyph(lucideGlobe, 14);
 
@@ -26,7 +33,13 @@ const FILL: Partial<Record<Tone, string>> = {
   pending: 'bg-amber-700 text-white hover:bg-amber-800',
 };
 
-export function PublishPill() {
+/** `reader`: someone who may open the panel and not publish from it (a Participant). */
+export function PublishPill({ reader = false }: { reader?: boolean }) {
+  const reading = usePublishMode() === 'read' || reader;
+  return reading ? <ReaderPill /> : <EditorPill />;
+}
+
+function EditorPill() {
   const status = usePublishStatus();
   const run = usePublishState((s) => s.run);
   const open = usePublishState((s) => s.open);
@@ -53,6 +66,48 @@ export function PublishPill() {
             class the Apps drawer's tiles undo, so the drawer's Publish tile keeps its name (corner-actions.css). */}
         {running ? <Spinner size={13} /> : <GlobeIcon />}
         <span className="text-optical-centre phone:sr-only [[data-compact]_&]:hidden">{label}</span>
+      </button>
+    </HoverCard>
+  );
+}
+
+const DOT: Record<Tone, string> = {
+  live: 'bg-emerald-500',
+  pending: 'bg-amber-500',
+  idle: 'bg-slate-400 dark:bg-slate-500',
+  warning: 'bg-amber-500',
+  error: 'bg-red-500',
+};
+
+/** The same pill to someone who only reads the panel (publishing.md "What a Participant reads"): the site's state in
+ *  a word or two and a dot in its colour, in Share's plain tone, so it never looks or reads as a way to publish. */
+function ReaderPill() {
+  const words = readerPillWords(usePublishStatus());
+  const open = usePublishState((s) => s.open);
+  return (
+    <HoverCard title="Site Status" description={words.description}>
+      <button
+        type="button"
+        data-publish-pill=""
+        data-publish-reader=""
+        data-publish-tone={words.tone}
+        aria-haspopup="dialog"
+        aria-expanded={open}
+        aria-label={words.label === 'Status' ? 'Site Status' : `Site Status, ${words.label}`}
+        onClick={openPublish}
+        className={`${CORNER_BTN} ${CORNER_TONE} relative`}
+      >
+        {/* On the globe's corner, out of the flow, so the glyph stays centred where the label is not drawn. */}
+        <span className="relative flex">
+          <GlobeIcon />
+          <span
+            aria-hidden
+            className={`absolute -right-0.5 -top-0.5 size-1.5 rounded-full ${DOT[words.tone]}`}
+          />
+        </span>
+        <span className="text-optical-centre whitespace-nowrap phone:sr-only [[data-compact]_&]:hidden">
+          {words.label}
+        </span>
       </button>
     </HoverCard>
   );

@@ -3,7 +3,12 @@
 import { useCallback, useState } from 'react';
 import type { PublishStatus } from '@livesites/api-schema/publish';
 import { PublishRequestError, type PublishWho } from './publish-client';
-import { acceptStatus, getPublishState } from './publish-store';
+import {
+  acceptStatus,
+  getPublishState,
+  isRoleRefusal,
+  refreshPublishStatus,
+} from './publish-store';
 import { ERROR_WORDS } from './publish-words';
 
 export function usePublishAction() {
@@ -27,6 +32,8 @@ export function usePublishAction() {
           key,
           message: refusal?.message || ERROR_WORDS[refusal?.error ?? 'publish_failed'],
         });
+        // The role may have changed under the panel: the status read again takes away what it no longer allows.
+        if (isRoleRefusal(refusal?.error)) void refreshPublishStatus();
         return false;
       } finally {
         setBusy(null);

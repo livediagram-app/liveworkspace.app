@@ -50,6 +50,26 @@ describe('useEditorCommands', () => {
     expect(ids(result.current.commandItems)).not.toContain('undo');
   });
 
+  it('offers Publish to an Editor, Site Status to a Participant, and neither to a Viewer', () => {
+    const site = { pages: [], sections: [], theme: { darkMode: 'always' } };
+    const as = (level: string) => {
+      ctx = editor({
+        can: { level },
+        isReadOnly: level !== 'edit',
+        activeTab: { id: 't1', elements: [], site },
+      });
+      const { result, unmount } = run();
+      const got = ids(result.current.commandItems).filter((id) =>
+        ['site:publish', 'site:status'].includes(id),
+      );
+      unmount();
+      return got;
+    };
+    expect(as('edit')).toEqual(['site:publish']);
+    expect(as('participate')).toEqual(['site:status']);
+    expect(as('view')).toEqual([]);
+  });
+
   it('keeps the catalogue while only the handlers change', () => {
     ctx = editor();
     const { result, rerender } = run();
