@@ -5,7 +5,7 @@
 // comes down, and afterwards says both, with what is wrong when something is. Setting a day still to come hides the
 // section now, as its Visibility switches do, and one rule shows it, hides it again and publishes both times.
 
-import { useId, useMemo, useState } from 'react';
+import { useEffect, useId, useMemo, useRef, useState } from 'react';
 import { Button, ResponsivePopover, TextInput } from '@liveworkspace/ui';
 import { DateInput, HeaderCloseWell } from '@liveworkspace/ui';
 import { addDays, localDay, nextMoment, type AutomationOnDate } from '@liveworkspace/automations';
@@ -56,6 +56,17 @@ export function SectionDates({ site, section, commit }: SectionDatesProps) {
   const stopped = usePublishState((s) => s.status?.stopped);
   const [anchor, setAnchor] = useState<HTMLElement | null>(null);
   const [open, setOpen] = useState(false);
+  // Setting and removing dates swap the switch for the card and back, so the control focus would return to has gone:
+  // it goes to the one in its place rather than being lost.
+  const moved = useRef(false);
+  const dated = shortcut ? !!sectionDatesRuleOf(shortcut.rules, section.id) : false;
+  useEffect(() => {
+    if (open || !moved.current) return;
+    const at = document.activeElement;
+    if (at && at !== document.body) return;
+    moved.current = false;
+    anchor?.querySelector<HTMLElement>('button, [role="switch"]')?.focus();
+  }, [anchor, dated, open]);
   if (!shortcut || shortcut.status !== 'ready') return null;
   const found = sectionDatesRuleOf(shortcut.rules, section.id);
   const show = () => {
@@ -74,6 +85,7 @@ export function SectionDates({ site, section, commit }: SectionDatesProps) {
           now={now}
           stopped={stopped}
           onChange={show}
+          onMove={() => (moved.current = true)}
         />
       ) : (
         <ShortcutSwitch size="md" label="Show Between Dates" checked={open} onChange={show} />
@@ -87,6 +99,7 @@ export function SectionDates({ site, section, commit }: SectionDatesProps) {
           section={section}
           commit={commit}
           now={now}
+          onMove={() => (moved.current = true)}
           onClose={() => setOpen(false)}
         />
       ) : null}
@@ -102,6 +115,7 @@ function DatesCard({
   now,
   stopped,
   onChange,
+  onMove,
 }: {
   shortcut: ShortcutRules;
   rule: ItemListedRule;
@@ -110,6 +124,7 @@ function DatesCard({
   now: number;
   stopped: Parameters<typeof RuleState>[0]['stopped'];
   onChange: () => void;
+  onMove: () => void;
 }) {
   const trigger = rule.trigger as unknown as AutomationOnDate;
   const words = sectionDatesWords(trigger, rule.stats.nextAt, now, up);
@@ -119,7 +134,10 @@ function DatesCard({
   const remove = {
     label: 'Remove Dates',
     busy: shortcut.busy === 'remove',
-    onSelect: () => void shortcut.remove(rule),
+    onSelect: () => {
+      onMove();
+      void shortcut.remove(rule);
+    },
   };
   return (
     <RuleState
@@ -167,12 +185,14 @@ function DatesWindow({
   section,
   commit,
   now,
+  onMove,
   onClose,
 }: SectionDatesProps & {
   anchor: HTMLElement | null;
   shortcut: ShortcutRules;
   rule: ItemListedRule | null;
   now: number;
+  onMove: () => void;
   onClose: () => void;
 }) {
   const titleId = useId();
@@ -204,6 +224,7 @@ function DatesWindow({
     );
     void shortcut.set(rule, body).then((ok) => {
       if (!ok) return;
+      onMove();
       // As it will be until the next of its days: hidden while it is still to go up, shown once it has.
       const up = startsNow(from, timeZone, now);
       commit((s) => setSectionShown(s, section.id, up, up ? except : []));

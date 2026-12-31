@@ -227,9 +227,13 @@ describe('the line in the foot', () => {
     const world = await show([friday()]);
     expect(card().textContent).toMatch(/^Publishes every Friday at .*Next: .*3 changes waiting\./);
     expect(buttons()).toEqual(['Change', 'Turn Off', 'Open Rule']);
-    fireEvent.click(screen.getByRole('button', { name: 'Turn Off' }));
+    const off = screen.getByRole('button', { name: 'Turn Off' });
+    off.focus();
+    fireEvent.click(off);
     expect(await screen.findByText('Off. Nothing goes out by itself.')).toBeTruthy();
     const on = screen.getByRole('button', { name: 'Turn On' });
+    // The button pressed has gone: focus is on the one that took its place.
+    await waitFor(() => expect(document.activeElement).toBe(on));
     await waitFor(() => expect(on.getAttribute('aria-busy')).toBeNull());
     fireEvent.click(on);
     await screen.findByText(/Next: /);

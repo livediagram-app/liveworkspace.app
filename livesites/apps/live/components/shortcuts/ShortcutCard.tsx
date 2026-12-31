@@ -4,7 +4,7 @@
 // words and one thing to press, with Open Rule at the end; never colour alone. The same card in the Publish panel's
 // foot, a connected section's From and a section's Visibility.
 
-import { useId, type ReactNode, type Ref } from 'react';
+import { useEffect, useId, useRef, type ReactNode, type Ref } from 'react';
 import { Spinner, lucideGlyph } from '@livesites/ui';
 import {
   lucideCalendarClock,
@@ -86,8 +86,22 @@ export function ShortcutCard({
   error?: string | null;
 }) {
   const { tone, Glyph } = LOOK[state];
+  // An action that answers is often replaced by another (Turn Off by Turn On): focus goes on to that one rather
+  // than being lost with the button that held it.
+  const root = useRef<HTMLDivElement>(null);
+  const pressed = useRef<string | null>(null);
+  const labels = actions.map((a) => a.label).join('|');
+  useEffect(() => {
+    const was = pressed.current;
+    const card = root.current;
+    if (!was || !card || labels.split('|').includes(was)) return;
+    pressed.current = null;
+    const at = document.activeElement;
+    if (at && at !== document.body && !at.contains(card)) return;
+    card.querySelector<HTMLButtonElement>('button')?.focus();
+  }, [labels]);
   return (
-    <div data-shortcut={state} className="flex items-start gap-3">
+    <div ref={root} data-shortcut={state} className="flex items-start gap-3">
       <span
         aria-hidden
         className={`grid size-8 shrink-0 place-items-center rounded-lg ${TILE[tone]}`}
@@ -105,7 +119,14 @@ export function ShortcutCard({
         ) : null}
         <div className="mt-1.5 flex flex-wrap items-center gap-x-4 gap-y-2">
           {actions.map((a) => (
-            <ShortcutLink key={a.label} {...a} />
+            <ShortcutLink
+              key={a.label}
+              {...a}
+              onSelect={() => {
+                pressed.current = a.label;
+                a.onSelect();
+              }}
+            />
           ))}
           <span className="ml-auto flex">
             <ShortcutLink label="Open Rule" onSelect={onOpen} />

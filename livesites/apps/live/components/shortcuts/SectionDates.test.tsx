@@ -90,6 +90,12 @@ describe('Show Between Dates', () => {
       enabled: true,
     });
     expect(screen.queryByRole('button', { name: 'Set Dates' })).toBeNull();
+    // The switch has gone: focus is on the card that took its place.
+    await waitFor(() =>
+      expect(document.activeElement).toBe(
+        screen.getByRole('button', { name: /^(Change|Set New Dates)$/ }),
+      ),
+    );
   });
 
   it('keeps it off on a device it was switched off on by itself', async () => {
@@ -128,7 +134,8 @@ describe('Show Between Dates', () => {
     expect(screen.getByText(/^Shows .* to /)).toBeTruthy();
     expect(screen.getByText(/^Goes up .*The site publishes both times\.$/)).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: 'Remove Dates' }));
-    expect(await screen.findByRole('switch', { name: 'Show Between Dates' })).toBeTruthy();
+    const back = await screen.findByRole('switch', { name: 'Show Between Dates' });
+    await waitFor(() => expect(document.activeElement).toBe(back));
     expect(world.rules()).toEqual([]);
     expect(hidden()).toBe(true);
   });
