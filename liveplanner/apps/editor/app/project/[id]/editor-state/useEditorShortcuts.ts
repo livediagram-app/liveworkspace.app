@@ -204,7 +204,12 @@ export function useEditorShortcuts(
     reveals: changesetFeed.reveals,
     selfColor: selfParticipant.color,
   });
-  useWorkbenchEnd(workbench, projectTrashed.trashed);
+  // A live embed's host takes the frame away once the file is put away, archived too; the Inbox's card page
+  // says why itself (InboxCardGoneNotice).
+  useWorkbenchEnd(
+    workbench,
+    projectTrashed.trashed || (env.embedMode && planDataSlice.embedUnavailable),
+  );
 
   // Focus zooms in no further than this on a small element.
   const FOCUS_ZOOM_MAX = 1.5;

@@ -223,6 +223,7 @@ export function editorView({
     documentNotFound: documentSlice.documentNotFound,
     loadError: documentSlice.loadError,
     documentTrashed: sessionSlice.documentTrashed,
+    embedUnavailable: collaborationSlice.embedUnavailable,
     spawnConnectSelected: elementsSlice.spawnConnectSelected,
     duplicateMultiSelected: elementsSlice.duplicateMultiSelected,
     duplicateSelected: elementsSlice.duplicateSelected,

@@ -42,5 +42,6 @@ export function useEditorWorkbench({
     revOf: tabRevisions.revOf,
     revealInView: (tabId, ids) => revealChangesetRef.current?.(tabId, ids),
   });
-  useWorkbenchEnd(workbench, siteTrashed.trashed);
+  // A live embed's host takes the frame away once the file is put away, archived too.
+  useWorkbenchEnd(workbench, siteTrashed.trashed || collaborationSlice.embedUnavailable);
 }

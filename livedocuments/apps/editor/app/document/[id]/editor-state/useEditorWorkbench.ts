@@ -47,5 +47,6 @@ export function useEditorWorkbench({
     reveals: changesetFeed.reveals,
     selfColor: selfParticipant.color,
   });
-  useWorkbenchEnd(workbench, documentTrashed.trashed);
+  // A live embed's host takes the frame away once the file is put away, archived too.
+  useWorkbenchEnd(workbench, documentTrashed.trashed || collaborationSlice.embedUnavailable);
 }

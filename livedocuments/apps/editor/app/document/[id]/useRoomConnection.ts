@@ -55,6 +55,7 @@ export function useRoomConnection(opts: RoomConnectionOptions) {
     onWorkbenchEnded,
     onRoomFull,
     onItemArchived,
+    embed = false,
     documentTeamId,
     selfParticipant,
     sessionShareCode,
@@ -198,6 +199,7 @@ export function useRoomConnection(opts: RoomConnectionOptions) {
       documentId,
       selfId: selfParticipant.id,
       shareCode: sessionShareCodeRef.current,
+      embed,
     })
       .then((trashed) => {
         if (trashed) receiveDocumentTrashed();
