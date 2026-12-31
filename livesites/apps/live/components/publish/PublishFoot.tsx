@@ -70,7 +70,8 @@ export function PublishFoot({
   return (
     <div
       data-publish-foot=""
-      className="max-h-[78dvh] shrink-0 overflow-y-auto overscroll-contain border-t border-slate-200 bg-white px-5 py-3.5 sm:px-6 dark:border-slate-800 dark:bg-slate-900"
+      // On a phone it fits the drawer (85dvh) under the handle and title, so its end is never cut off.
+      className="max-h-[78dvh] max-sm:max-h-[calc(85dvh-7.5rem)] landscape-phone:max-h-[calc(85dvh-7.5rem)] shrink-0 overflow-y-auto overscroll-contain border-t border-slate-200 bg-white px-5 py-3.5 sm:px-6 dark:border-slate-800 dark:bg-slate-900"
     >
       {rules ? (
         <Reveal open={formOpen}>
@@ -102,8 +103,9 @@ export function PublishFoot({
         className={
           formOpen
             ? 'hidden'
-            : // On a phone the arrow takes the room, so Publish has a row of its own in reach of a thumb.
-              `flex items-center gap-2 ${rules && !confirming ? 'max-sm:flex-wrap' : ''}`
+            : // Stays in view while the lines above it scroll. On a phone the arrow takes the room, so Publish has a
+              // row of its own in reach of a thumb.
+              `sticky -bottom-3.5 -mb-3.5 flex items-center gap-2 bg-white pb-3.5 dark:bg-slate-900 ${rules && !confirming ? 'max-sm:flex-wrap' : ''}`
         }
       >
         {confirming && canUnpublish ? (
