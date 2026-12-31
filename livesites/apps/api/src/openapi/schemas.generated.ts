@@ -3249,14 +3249,7 @@ export const COMPONENT_SCHEMAS: ComponentSchemas = {
     ]
   },
   "EmbedApp": {
-    "enum": [
-      "livediagram",
-      "liveplanner",
-      "livedocuments",
-      "livedesign",
-      "liveknowledge"
-    ],
-    "type": "string"
+    "$ref": "#/components/schemas/LiveEmbedApp"
   },
   "EmbedProvider": {
     "enum": [
