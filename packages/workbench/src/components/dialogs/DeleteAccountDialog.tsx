@@ -120,6 +120,10 @@ export function DeleteAccountDialog({
   const spaces = useSpacesHere();
   const ownName = spaces.own?.name ?? MY_WORK_NAME;
   const ownStays = spaces.own?.converted === true && isSharedSpace(spaces, null);
+  // Who is in the spaces isn't read yet, or never is on this page: nothing may be said to go that might stay.
+  const whoUnknown = spaces.members === null;
+  // A shared My Work not converted yet closes for everyone in it, so it is no "space other people are in".
+  const sharedMyWork = spaces.own?.converted === false && isSharedSpace(spaces, null);
 
   const [step, setStep] = useState<Step>('confirm');
   const [typed, setTyped] = useState('');
@@ -261,21 +265,27 @@ export function DeleteAccountDialog({
                   every canvas, plan, document, design, space, knowledgebase and site in
                   livediagram, liveplanner, livedocuments, livedesign, livehuddle, liveknowledge and
                   livesites, including the Trash
+                  {sharedMyWork ? null : ', apart from what is in a space other people are in'}
                 </li>
                 <li>your folders, settings and API tokens</li>
                 <li>any team you run on your own</li>
                 <li>
-                  any paid plan for {ownStays ? 'those teams' : `${ownName} or those teams`}, which
-                  ends straight away
+                  any paid plan for{' '}
+                  {whoUnknown
+                    ? 'those teams, or for a space nobody else is in'
+                    : ownStays
+                      ? 'those teams'
+                      : `${ownName} or those teams`}
+                  , which ends straight away
                 </li>
               </ul>
               {ownStays ? (
                 <p>What is in {ownName} stays with the other people in it, your work included.</p>
               ) : null}
               <p>
-                If your card pays for {ownStays ? `${ownName}, ` : ''}a team or an organisation
-                other people are in, it isn’t charged again. They keep what you paid for until it
-                runs out.
+                If your card pays for {ownStays ? `${ownName}, ` : ''}
+                {whoUnknown ? 'a space, ' : ''}a team or an organisation other people are in, it
+                isn’t charged again. They keep what you paid for until it runs out.
               </p>
               <p>
                 You will be signed out of every app.{' '}

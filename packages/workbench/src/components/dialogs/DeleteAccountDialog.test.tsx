@@ -84,9 +84,6 @@ describe('DeleteAccountDialog', () => {
     open();
     expect(screen.getByText(/everything you own in every liveworkspace app/)).toBeTruthy();
     expect(screen.getByText(/not just livediagram/)).toBeTruthy();
-    expect(
-      screen.getByText('any paid plan for My Work or those teams, which ends straight away'),
-    ).toBeTruthy();
     expect(screen.getByText(/Canvases kept Offline stay on this device/)).toBeTruthy();
     // Every app's work goes, so every app is named: the five that share the account today.
     expect(
@@ -94,6 +91,21 @@ describe('DeleteAccountDialog', () => {
         /every canvas, plan, document, design, space, knowledgebase and site in livediagram, liveplanner, livedocuments, livedesign, livehuddle, liveknowledge and livesites/,
       ),
     ).toBeTruthy();
+  });
+
+  // accounts.md "Closing an account": until accounts' list is read, or on a page that never reads it, nothing is said
+  // to go that a shared space would keep.
+  it('says only what is true while who is in the spaces is not known', () => {
+    const { view } = open();
+    const text = view.baseElement.textContent ?? '';
+    expect(text).toContain(
+      'including the Trash, apart from what is in a space other people are in',
+    );
+    expect(text).toContain(
+      'any paid plan for those teams, or for a space nobody else is in, which',
+    );
+    expect(text).toContain('If your card pays for a space, a team or an organisation other people');
+    expect(text).not.toContain('My Work');
   });
 
   // own-space.md "Closing an account", and subscription.md "Whose card pays": the space, its files and its plan stay.
@@ -118,6 +130,9 @@ describe('DeleteAccountDialog', () => {
         expect(gone).toContain('any paid plan for Ada’s Space or those teams, which ends');
         expect(gone).toContain('If your card pays for a team or an organisation');
       }
+      // Only a shared My Work not converted yet goes for the others in it too.
+      expect(said(false, 2)).not.toContain('apart from what is in a space');
+      expect(said(true, 2)).toContain('apart from what is in a space other people are in');
     } finally {
       forgetSpaces();
     }
