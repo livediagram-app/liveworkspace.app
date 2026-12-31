@@ -304,7 +304,8 @@ So the layout moves the way a board's set-up does:
     added.
 - **Applying one** (`applyDashboardPatch`), in this order:
   1. **A removal wins.** Removed rows and slots go first, and a change to a row or slot someone removed is dropped;
-     a slot moved or added into a row someone removed goes with that row.
+     a slot moved or added into a row someone removed goes with that row. A slot moved out of a row that went with
+     it (its only slot, dragged to another row) is kept, where it went.
   2. **Placement.** A row's slot list puts the slots it names in that order, taking a slot out of whichever row it
      was in; a slot the list does not name but the row holds (one added there meanwhile by somebody else) stays
      beside the slot it followed. An added row arrives whole; an added slot joins its row where the row's list puts
