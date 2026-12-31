@@ -2,11 +2,11 @@
 // the link file"): each entry checked, every bound tab updated from its files relative to the link, a refusal named
 // and carried past.
 
+import type { LinkFile } from '@livediagram/repository-link';
 import { describe, expect, it } from 'vitest';
 import { layoutGraph, type Tab } from '@livediagram/document';
 import { drawnRecord, infraGraph, sourceFiles } from '@livediagram/document/infra-code';
 import { run } from '../main';
-import type { LinkFile } from '../link/link-file';
 import { capabilities, fakeIo, NOW, TOKEN, type Route } from '../testing/fake-io';
 import { linkSourcesOf } from './from-code-sources';
 
@@ -18,7 +18,7 @@ const link = (sources: Record<string, unknown>[]): LinkFile => ({
   root: '/work',
   host: null,
   covers: { folder: null, documents: [DOC] },
-  mirror: { level: 'none', images: false, dir: 'diagrams' },
+  mirror: { level: 'none', images: false, inCharge: false, dir: 'diagrams' },
   hooks: { block: false },
   sources,
 });

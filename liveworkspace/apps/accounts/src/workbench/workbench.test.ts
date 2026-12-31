@@ -866,6 +866,13 @@ describe('live embed tickets', () => {
     grantAnswer = () =>
       Response.json({ grant: 'g', level: 'view', tabId: null, expiresAt: 1, trashed: true });
     expect((await embed({})).status).toBe(410);
+    // Archived: the index says so only to someone in its space, and the element then says the file is gone.
+    grantAnswer = () => Response.json({ error: 'archived' }, { status: 409 });
+    const archived = await embed({});
+    expect(archived.status).toBe(410);
+    expect(await archived.json()).toEqual({ error: 'project_archived' });
+    // The Inbox's card page keeps "no access", as for any file the reader can't open.
+    expect((await embed({ card: 'c1' })).status).toBe(404);
     grantAnswer = () => new Response(null, { status: 500 });
     expect((await embed({})).status).toBe(503);
   });

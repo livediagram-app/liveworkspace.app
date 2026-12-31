@@ -178,11 +178,16 @@ export function createApiCore(config: ApiCoreConfig) {
   // sends the request as it is, at once: the unload flush, which adds the grant it holds itself and cannot wait for
   // one (a beforeunload handler runs to its end before anything it awaits). `uploadProgress` is told the bytes sent
   // as they go (an upload's ring): the request goes by XMLHttpRequest (xhr-fetch.ts), which fetch can't report,
-  // with the same grant, confinement, failure report and release signal.
+  // with the same grant, confinement, failure report and release signal. `fenced: false` sends no generation: a request
+  // that writes nothing of the item is good from a page that holds an older copy of it.
   async function apiFetch(
     input: string,
     init?: RequestInit,
-    opts: { grant?: boolean | undefined; uploadProgress?: UploadProgress | undefined } = {},
+    opts: {
+      grant?: boolean | undefined;
+      uploadProgress?: UploadProgress | undefined;
+      fenced?: boolean | undefined;
+    } = {},
   ): Promise<Response> {
     const method = (init?.method ?? 'GET').toUpperCase();
     // A workbench session's request outside its allow-list is refused unsent, and is no network error.
@@ -192,7 +197,8 @@ export function createApiCore(config: ApiCoreConfig) {
     try {
       // A request about one file carries the index's grant on it, fetched once per ten minutes.
       const granted = opts.grant === false ? init : await config.withGrant(API_BASE, input, init);
-      const sent = config.fence ? config.fence.stamp(input, granted) : granted;
+      const sent =
+        config.fence && opts.fenced !== false ? config.fence.stamp(input, granted) : granted;
       const progress = opts.uploadProgress;
       res =
         progress && typeof XMLHttpRequest === 'function'

@@ -2,6 +2,13 @@
 // "`link init`", "`link status` and `link ls`"), and finding the links a command acts on, checked against the
 // profile's host before any request (RL5).
 
+import {
+  LINK_FILE_NAME,
+  type LinkFile,
+  type MirrorLevel,
+  linkFileText,
+  sameHost,
+} from '@livediagram/repository-link';
 import { posix } from 'node:path';
 import {
   documentRows,
@@ -24,12 +31,10 @@ import { debugLog } from '@liveworkspace/cli-kit/debug';
 import type { CliIo } from '../io';
 import { CliError } from '../output/cli-error';
 import { EXIT } from '@liveworkspace/cli-kit/exit-codes';
-import { LINK_FILE_NAME } from '../link/constants';
 import { readCoverage } from '../link/coverage';
 import { linksBelow, nearestLink } from '../link/find-links';
 import { folderNeededError, noFoldersError, pickFolder } from '../link/folder-picker';
 import { gitRemote } from '../link/git';
-import { linkFileText, sameHost, type LinkFile, type MirrorLevel } from '../link/link-file';
 import { linkStateDir } from '../link/local-state';
 import { readRemoteFacts } from '../link/remote';
 import { actionLine } from '../link/sync-lines';

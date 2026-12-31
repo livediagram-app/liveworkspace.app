@@ -1,9 +1,8 @@
+import { type PullFile, mirrorFileText, parsePullFile } from '@livediagram/repository-link';
 import { describe, expect, it } from 'vitest';
 import type { ChangesetRequest } from '@livediagram/api-schema';
 import type { ShapeElement } from '@livediagram/document';
 import { run } from '../main';
-import { mirrorFileText } from '../link/mirror-file';
-import { parsePullFile, type PullFile } from '../sync/pull-file';
 import { fakeIo, NOW, TOKEN, type FakeIo, type Route } from '../testing/fake-io';
 
 // `pull` and `push` through the whole command (docs/specs/015-api/blueprints/cli.md "Pull and push", CLI27, CLI28,
@@ -11,6 +10,9 @@ import { fakeIo, NOW, TOKEN, type FakeIo, type Route } from '../testing/fake-io'
 
 const DOC = 'aaaa1111-0000-4000-8000-000000000001';
 const HOST = 'https://www.livediagram.app';
+// The api's words (apps/api/src/document-room/github/keep-room.ts).
+const KEPT =
+  'This diagram is kept in GitHub, so it is read only here. Open it in livediagram and unlock it to edit it.';
 const square = (id: string, label: string, x = 0): ShapeElement => ({
   id,
   type: 'shape',
@@ -31,6 +33,8 @@ function host(
     fail?: string[];
     unchanged?: string[];
     noEtag?: string[];
+    // Kept in GitHub: every changeset is refused as the api refuses it.
+    kept?: boolean;
   } = {},
 ) {
   const tabs = new Map<string, HostTab>([
@@ -71,6 +75,8 @@ function host(
       const body = JSON.parse(await request.text()) as ChangesetRequest;
       const dryRun = url.searchParams.get('dryRun') === '1';
       requests.push({ tabId: tabId!, body, dryRun });
+      if (options.kept)
+        return Response.json({ error: 'kept_in_github', message: KEPT }, { status: 423 });
       if (options.fail?.includes(tabId!))
         return Response.json({ error: 'forbidden' }, { status: 403 });
       if (options.stale?.includes(tabId!) || (stored && body.base && body.base.rev !== stored.rev))
@@ -385,6 +391,17 @@ describe('push', () => {
     const { code, err } = await cli(['push', path], h.route, io);
     expect(code).toBe(4);
     expect(err).toContain('error:');
+  });
+
+  it('says a diagram is kept in GitHub, exits as refused, and leaves the file alone', async () => {
+    const { h, io, path } = await pulled({ kept: true });
+    edit(io, path, (f) => (f.document.tabs[0]!.elements = []));
+    const before = io.fileMap.get(path)!.data;
+    const { code, out, err } = await cli(['push', path], h.route, io);
+    expect([code, out]).toEqual([1, '']);
+    expect(err).toContain(KEPT);
+    expect(io.fileMap.get(path)!.data).toBe(before);
+    expect(h.tabs.get('main')).toMatchObject({ rev: 3, elements: [square('web', 'Web app')] });
   });
 
   it('lets a stale tab decide the exit over another refusal', async () => {

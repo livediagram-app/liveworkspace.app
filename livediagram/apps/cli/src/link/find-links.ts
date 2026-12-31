@@ -2,13 +2,12 @@
 // livediagram.toml at or above the working directory, or with --all every one below it, walked depth first in
 // byte order of names, skipping `.git`, `node_modules` and dot-directories, never following a symbolic link (RL4).
 
+import { LINK_FILE_NAME, type LinkFile, parseLinkFile } from '@livediagram/repository-link';
 import { posix } from 'node:path';
 import { debugLog } from '@liveworkspace/cli-kit/debug';
 import type { CliIo } from '../io';
 import { CliError } from '../output/cli-error';
 import { EXIT } from '@liveworkspace/cli-kit/exit-codes';
-import { LINK_FILE_NAME } from './constants';
-import { parseLinkFile, type LinkFile } from './link-file';
 import { PRODUCT } from '../product';
 
 const noLink = (cwd: string, where: 'above' | 'below') =>

@@ -3,6 +3,7 @@
 // The field a missing description opens in place (docs/specs/008-canvas/diagram-check.md "Alt text"): type the words,
 // or let AI write them to read and change, then Save. Nothing is written until Save, which is one undo step.
 
+import { useSettle } from '@liveworkspace/workbench/hooks/ui/useSettle';
 import { useEffect, useId, useRef, useState } from 'react';
 import { AiRefusal } from '@liveworkspace/ask/ai-turns';
 import { lucideSparkles } from '@liveworkspace/icons/lucide';
@@ -28,6 +29,9 @@ export function AltTextForm({ target, initial, onSave, onCancel, writeWithAi }: 
   const field = useRef<HTMLTextAreaElement>(null);
   // A field opened by a press is where the person meant to type.
   useEffect(() => field.current?.focus(), []);
+  useSettle(() => {
+    if (text !== initial) onSave(text);
+  });
   const fieldId = useId();
   const errorId = useId();
   const label = target === 'picture' ? 'Describe this picture' : 'Describe this tab';

@@ -4,6 +4,7 @@
 // a rate-limited read waits a minute and tries again, up to three times. A document that fails is reported and the
 // rest still go (CLI84).
 
+import { PULL_FILE_SUFFIX, fileSlug, idSlug } from '@livediagram/repository-link';
 import {
   EXPORT_FORMATS,
   listAllDocuments,
@@ -23,7 +24,6 @@ import type { CliIo } from '../io';
 import { CliError, formatError } from '../output/cli-error';
 import { EXIT, type ExitCode } from '@liveworkspace/cli-kit/exit-codes';
 import { failureOf } from '@liveworkspace/cli-kit/app/failure-of';
-import { fileSlug, idSlug, PULL_FILE_SUFFIX } from '../sync/pull-file';
 import { withoutTrailingSlashes } from '@liveworkspace/api-schema/url-slashes';
 import { PRODUCT } from '../product';
 

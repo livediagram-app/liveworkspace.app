@@ -283,7 +283,7 @@ export function CanvasSelectionToolbars({
             // A Viewer writes no comment (docs/specs/013-workspace/share-roles.md): it reads the thread an
             // element has, behind Show Comments, and gets no button on one with none.
             onOpenComments={
-              readOnly && selected && commentsShown && (props.takePart || hasComments(selected))
+              readOnly && selected && commentsShown && (props.mayComment || hasComments(selected))
                 ? () => onOpenComments(selected.id)
                 : undefined
             }
@@ -292,7 +292,7 @@ export function CanvasSelectionToolbars({
             onSendTo={
               readOnly && selected && sendsTo ? () => openSendTo(sendToAsk([selected])) : undefined
             }
-            commentsReadOnly={!props.takePart}
+            commentsReadOnly={!props.mayComment}
             onOpenContextMenu={
               readOnly
                 ? undefined

@@ -38,7 +38,19 @@ type ParticipantRoomHooks = {
   // Where the ordered stream stands.
   position: () => { epoch: string; seq: number };
   readLedger: (tabId: string) => Promise<TabLedger>;
+  // While a repository keeps the diagram, the env comments are written with, and only they are; null otherwise
+  // (docs/specs/027-repositories/github-diagrams.md).
+  commentsOnly?: () => DocumentEnv | null;
 };
+
+// A tab's ledger with its threads alone: no dot, answer, idea or tick.
+const commentsOf = (ledger: TabLedger): TabLedger => ({
+  elements: Object.fromEntries(
+    Object.entries(ledger.elements).flatMap(([id, e]) =>
+      e.comments ? [[id, { comments: e.comments }]] : [],
+    ),
+  ),
+});
 
 type ParticipantSender = {
   ws: WebSocket;
@@ -171,14 +183,17 @@ export class RoomParticipantWrites {
   }
 
   async flushAnswers(documentId: string, tabId: string): Promise<void> {
-    const env = this.hooks.env;
+    const comments = this.hooks.commentsOnly?.() ?? null;
+    const env = comments ?? this.hooks.env;
     if (!env) return;
     try {
       const result = await this.hooks.enqueue(async () =>
         writeParticipantAnswers(env, {
           documentId,
           tabId,
-          ledger: await this.hooks.readLedger(tabId),
+          ledger: comments
+            ? commentsOf(await this.hooks.readLedger(tabId))
+            : await this.hooks.readLedger(tabId),
         }),
       );
       if (result.ok) console.debug('[participant-write] answers', { documentId, tabId, ok: true });

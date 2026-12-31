@@ -137,7 +137,13 @@ export default function LivePage({ surface = 'app' }: { surface?: EditorSurface 
   // The Inbox's card page (workbench-embeds.md "The card page"): the card alone, or why it can't be shown, said to
   // the Inbox as `card-gone`. Never the editor's status cards: the Inbox draws its own row around it.
   if (surface === 'inbox-card') {
-    if (state.projectTrashed.trashed || projectNotFound || archivedHere || loadError)
+    if (
+      state.projectTrashed.trashed ||
+      state.embedUnavailable ||
+      projectNotFound ||
+      archivedHere ||
+      loadError
+    )
       return (
         <InboxCardGoneNotice reason={state.projectTrashed.trashed ? 'deleted' : 'no-access'}>
           <InboxCardGone reason={state.projectTrashed.trashed ? 'deleted' : 'no-access'} />
@@ -152,6 +158,18 @@ export default function LivePage({ surface = 'app' }: { surface?: EditorSurface 
           </CommentReactionsProvider>
         </MentionContext.Provider>
       </EditorContext.Provider>
+    );
+  }
+
+  // Archived or deleted while open in an embed (one-explorer.md "Put away while open in an embed"): the card a dead
+  // link shows, ahead of every other status, naming nothing and offering nothing to whoever reads it.
+  if (state.embedUnavailable) {
+    return (
+      <EmbedShell title={notFoundTitle('dead-link', 'plan', true)}>
+        <div role="alert">
+          <NotFound reason="dead-link" embed />
+        </div>
+      </EmbedShell>
     );
   }
 

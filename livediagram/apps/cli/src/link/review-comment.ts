@@ -2,8 +2,8 @@
 // comment"): the marker the Action finds it by, then per document its link and file, and per drawn tab its counts
 // and pictures side by side; tabs past REVIEW_MAX_TABS, or past the comment's size cap, are listed instead. Pure.
 
+import { codeSpan, markdownText } from '@livediagram/repository-link';
 import { REVIEW_COMMENT_MAX_CHARS, REVIEW_MARKER } from './constants';
-import { codeSpan, markdownText } from './markdown';
 import type { DocumentReview, SkippedFile, TabReview } from './review-diff';
 import type { PlaceholderReason, Placeholders } from './review-images';
 

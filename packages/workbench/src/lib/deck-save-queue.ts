@@ -15,6 +15,10 @@ export type DeckSaveQueue = {
   save(serialised: string | null, send: DeckSend, opts?: { unload?: boolean }): void;
   /** Whether a save is on the wire, waits to go again, or last went out within `ms`: the stored deck may lack it. */
   unsettled(ms: number): boolean;
+  /** The newest deck not known to be stored, a refused one included; null when all of them landed. */
+  unsaved(): { serialised: string | null } | null;
+  /** Lets go of every deck not stored: kept somewhere else, or the item no longer takes one. */
+  drop(): void;
 };
 
 // 5 s, 10 s, 20 s, 40 s, then a minute between attempts, as a tab's save (useAutosaveCore).
@@ -53,6 +57,8 @@ export function deckSaveQueue(
   let waiting: Save | null = null;
   // The save that failed and goes again, and what brings it back early.
   let owed: Save | null = null;
+  // One refused for good: nothing sends it again, and it is still nowhere but here.
+  let refused: Save | null = null;
   let stopWaiting = () => {};
   let attempt = 0;
   let lastSentAt = -Infinity;
@@ -85,6 +91,7 @@ export function deckSaveQueue(
     stopWaiting();
     const retried = owed === save;
     owed = null;
+    refused = null;
     inFlight = save;
     lastSentAt = Date.now();
     const builtOn = baseOf(save);
@@ -99,17 +106,19 @@ export function deckSaveQueue(
       .catch((err: unknown) => {
         if (!retried) onFailed(err);
         // A newer deck is whole, so it takes this one's place.
-        if (waiting) return;
+        if (waiting || inFlight !== save) return;
         if (worthRetrying(err) && worthKeeping(err)) {
           hold({ ...save, builtOn }, err);
           return;
         }
         attempt = 0;
+        refused = save;
         // Refused: unsaved until a later deck lands, and said for as long. One in the Trash is said by the autosave.
         noteDeckSave(worthKeeping(err) ? refusalOf(err) : null);
         if (retried) onFailed(err);
       })
       .finally(() => {
+        if (inFlight !== save) return;
         inFlight = null;
         const next = waiting;
         waiting = null;
@@ -129,6 +138,13 @@ export function deckSaveQueue(
       }
       if (inFlight) waiting = { serialised, send };
       else run({ serialised, send });
+    },
+    unsaved: () => waiting ?? inFlight ?? owed ?? refused,
+    drop() {
+      stopWaiting();
+      waiting = inFlight = owed = refused = null;
+      attempt = 0;
+      noteDeckSave(null);
     },
     unsettled: (ms) =>
       inFlight !== null || waiting !== null || owed !== null || Date.now() - lastSentAt < ms,

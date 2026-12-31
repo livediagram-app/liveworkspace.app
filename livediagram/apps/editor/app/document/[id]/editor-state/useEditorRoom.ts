@@ -1,6 +1,10 @@
 'use client';
 
-import { leaveArchivedElsewhere } from '@liveworkspace/workbench/lib/archived';
+import { useOpenFilePutAway } from '@liveworkspace/workbench/hooks/persistence/useOpenFilePutAway';
+import { levelAtLeast } from '@livediagram/api-schema';
+import { githubKeepOf, useGithubShut } from '@/lib/github-keep-store';
+import { useLateEdits, type UnsavedDeck } from '@/hooks/github/useLateEdits';
+import { useGithubKeepSync } from '@/hooks/github/useGithubKeepSync';
 import { usePeerEditReveals } from '@liveworkspace/workbench/hooks/collab/usePeerEditReveals';
 import { elementBounds } from '@livediagram/document';
 import { isPeerDragging } from '@/hooks/collab/peer-drag-previews';
@@ -61,6 +65,7 @@ export function useEditorRoom({
   fromPersistence: EditorPersistenceSlice;
 }) {
   const {
+    embedMode,
     countAppliedOp,
     documentId,
     hydrated,
@@ -113,6 +118,8 @@ export function useEditorRoom({
     setRemoteViewports,
   } = fromCollaboration;
   const { documentTrashed, selfParticipantRef, setDocumentName, tabsRef } = fromPersistence;
+  // Kept in GitHub (docs/specs/027-repositories/github-diagrams.md): where it stands, read again when it moves.
+  const refreshKeep = useGithubKeepSync(selfParticipant.id, documentId);
   // Filled in useEditorFollowing, once the viewport they navigate through exists: the changeset feed and the
   // room read them at call time.
   const revealChangesetRef = useRef<((tabId: string, ids: readonly string[]) => void) | null>(null);
@@ -128,6 +135,8 @@ export function useEditorRoom({
   const receiveDeckSlidesRef = useRef<((slides: readonly Slide[]) => void) | null>(null);
   // The same deck, given the stored one a resync read back (useRoomResync).
   const receiveStoredDeckRef = useRef<((presentation: string | null) => void) | null>(null);
+  // What of it was not saved, for a diagram that locks (useLateEdits).
+  const unsavedDeckRef = useRef<UnsavedDeck | null>(null);
   // Live poll (docs/specs/012-collaboration/live-poll.md): the ephemeral pulse-check. Declared before the
   // room connection because that's what feeds it inbound ops. Nothing it
   // holds is persisted — no tab field, no autosave, no change log.
@@ -168,6 +177,31 @@ export function useEditorRoom({
     setDocumentName,
     lastSavedNameRef,
     receiveStoredDeck: (presentation) => receiveStoredDeckRef.current?.(presentation),
+  });
+  // Unsaved when it locks (docs/specs/027-repositories/github-diagrams.md): kept in History, or offered to copy.
+  const keptShut = useGithubShut(documentId);
+  const { sessionLevel } = fromCollaboration.view;
+  const { sendDraft } = useLateEdits({
+    documentId,
+    hydrated,
+    selfId: selfParticipant.id,
+    shareCode: sessionShareCode,
+    edits: levelAtLeast(sessionLevel, 'participate'),
+    editsWhole: sessionLevel === 'edit' && sessionTabScope === null,
+    documentName: fromPersistence.view.documentName,
+    tabsRef,
+    lastSavedTabsRef,
+    lastSavedNameRef,
+    loadedTabIdsRef,
+    deckRef: unsavedDeckRef,
+    resetTabs: fromHistory.resetTabs,
+    resync: () => resyncFromServer(),
+    letGo: () => {
+      setEditingId(null);
+      setSelectedId(null);
+      setMultiSelectedIds(new Set());
+    },
+    setSaved: () => fromPersistence.view.setSaveStatus('saved'),
   });
   // A live element's bounds on a tab, as it is now: the ghost of an element a peer's edit or an agent's changeset
   // removes (liveworkspace/docs/specs/011-workbench/peer-activity.md).
@@ -266,13 +300,22 @@ export function useEditorRoom({
     readBox: readRevealBox,
     isDragging: isPeerDragging,
   });
+  // Archived or deleted elsewhere while open (liveworkspace one-explorer.md "Archived from elsewhere while open"): an
+  // embed stays and says the file isn't available; the full editor leaves for the Explorer, or shows its deleted card.
+  const putAway = useOpenFilePutAway({
+    app: 'livediagram',
+    embed: embedMode,
+    trashed: documentTrashed.trashed,
+  });
   useRoomConnection({
     onAdderKey: participant.setAdderKey,
     hydrated,
     documentId,
     documentServerStored: realtime.documentServerStored,
     // A workbench session that ended stops the room (blueprint "The workbench page" step 6).
-    enabled: realtime.sessionCommunity === null && !workbench?.ended,
+    // A file put away under an embed leaves its room for good.
+    enabled: realtime.sessionCommunity === null && !workbench?.ended && !putAway.unavailable,
+    embed: embedMode,
     onWorkbenchEnded: workbench ? () => workbench.end('revoked') : undefined,
     // docs/specs/015-api/api.md "A room holds at most 100 connections": said once; editing carries on alone.
     onRoomFull: () => toast.warning(ROOM_FULL_NOTICE),
@@ -280,8 +323,7 @@ export function useEditorRoom({
     // space leaves for the Explorer's archived toast, anyone else for the Explorer saying it was archived.
     onItemArchived: () => {
       if (documentId)
-        leaveArchivedElsewhere(
-          'livediagram',
+        putAway.archivedElsewhere(
           { id: documentId, title: lastSavedNameRef.current || null },
           realtime.isOwner || (documentTeamId !== null && sessionShareCode === null),
         );
@@ -335,6 +377,7 @@ export function useEditorRoom({
     receivePeerEdit: peerEdits.receivePeerEdit,
     receivePeers: peerEdits.setPeers,
     receiveServiceStatus: serviceStatuses.receive,
+    receiveGithubChanged: () => void refreshKeep(),
     receiveDeckSlides: (slides) => receiveDeckSlidesRef.current?.(slides),
     // A peer's landed save moves this Editor's delta base copy, when its baseline proves to hold what was stored
     // (docs/specs/006-document/delta-saves.md "A peer's save moves the base copy"). Nobody else saves deltas.
@@ -344,6 +387,8 @@ export function useEditorRoom({
     },
     onRoomJoined: () => {
       void changesetFeed.checkSinceLoad();
+      // A move made while the socket was down said nothing here.
+      if (githubKeepOf(documentId)?.view) void refreshKeep();
     },
   });
 
@@ -360,6 +405,7 @@ export function useEditorRoom({
     loadedTabIds,
     applyLoaded: applyRemoteOp,
     toast,
+    whileShut: keptShut && sessionLevel === 'edit' ? sendDraft : null,
   });
 
   // Broadcast local selection + active-tab focus to peers (presence
@@ -422,8 +468,13 @@ export function useEditorRoom({
     receiveFocusRef,
     receiveDeckSlidesRef,
     receiveStoredDeckRef,
+    unsavedDeckRef,
     revealChangesetRef,
     view: {
+      // An embed whose file was archived or deleted: the page shows nothing of it.
+      embedUnavailable: putAway.unavailable,
+      // Reads where a diagram kept in GitHub stands again, for its panel.
+      refreshGithubKeep: refreshKeep,
       // The outlines relayed changesets draw (useChangesetFeed), for the canvas overlay.
       changesetReveals: changesetFeed.reveals,
       // Brings a reveal's elements into view, for the overlay's off-screen chip.

@@ -1,3 +1,4 @@
+import { isArchivedLoadError } from '@liveworkspace/workbench/lib/archived';
 import { apiLoadDocument, apiLoadShared } from '@/lib/api-client';
 import { isDocumentTrashedError } from '@/lib/document-trashed';
 
@@ -9,12 +10,18 @@ export async function joinRefusedBecauseTrashed(args: {
   documentId: string;
   selfId: string;
   shareCode: string | null;
+  // Shown inside another page: a link that opens nothing any more, or an archived file, counts as gone too
+  // (liveworkspace one-explorer.md "Put away while open in an embed").
+  embed?: boolean;
 }): Promise<boolean> {
   try {
-    if (args.shareCode) await apiLoadShared(args.shareCode, args.selfId, args.documentId);
-    else await apiLoadDocument(args.selfId, args.documentId);
+    if (args.shareCode) {
+      const shared = await apiLoadShared(args.shareCode, args.selfId, args.documentId);
+      return args.embed === true && shared === null;
+    }
+    await apiLoadDocument(args.selfId, args.documentId);
     return false;
   } catch (err) {
-    return isDocumentTrashedError(err);
+    return isDocumentTrashedError(err) || (args.embed === true && isArchivedLoadError(err));
   }
 }

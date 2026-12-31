@@ -139,3 +139,50 @@ describe('deckSaveQueue', () => {
     expect(queue.unsettled(10_000)).toBe(false);
   });
 });
+
+describe('what is not stored', () => {
+  it('is the newest deck: waiting, on the wire, owed or refused, and none once it lands', async () => {
+    const { send, queue } = queueOn('B0');
+    expect(queue.unsaved()).toBeNull();
+    let land = () => {};
+    send.mockImplementationOnce(() => new Promise<void>((r) => (land = r)));
+    queue.save('D1', send);
+    expect(queue.unsaved()?.serialised).toBe('D1');
+    queue.save('D2', send);
+    expect(queue.unsaved()?.serialised).toBe('D2');
+    send.mockRejectedValueOnce(new TypeError('Failed to fetch'));
+    land();
+    await settle();
+    expect(queue.unsaved()?.serialised).toBe('D2');
+    send.mockRejectedValueOnce(new ApiError('save', 423, null));
+    queue.save('D3', send);
+    await settle();
+    expect(queue.unsaved()?.serialised).toBe('D3');
+    queue.save(null, send);
+    await settle();
+    expect(queue.unsaved()).toBeNull();
+  });
+
+  it('is let go of whole: nothing goes again, whatever the one on the wire answers', async () => {
+    const { send, queue, base } = queueOn('B0');
+    send.mockRejectedValueOnce(new TypeError('Failed to fetch'));
+    queue.save('D1', send);
+    await settle();
+    expect(isDeckSaveWaiting()).toBe(true);
+    queue.drop();
+    expect(isDeckSaveWaiting()).toBe(false);
+    await vi.advanceTimersByTimeAsync(120_000);
+    expect(send).toHaveBeenCalledTimes(1);
+
+    let refuse: (err: unknown) => void = () => {};
+    send.mockImplementationOnce(() => new Promise<void>((_, r) => (refuse = r)));
+    queue.save('D2', send);
+    queue.drop();
+    refuse(new TypeError('Failed to fetch'));
+    await vi.advanceTimersByTimeAsync(120_000);
+    expect(send).toHaveBeenCalledTimes(2);
+    expect(queue.unsaved()).toBeNull();
+    expect(isDeckSaveWaiting()).toBe(false);
+    expect(base.current).toBe('B0');
+  });
+});

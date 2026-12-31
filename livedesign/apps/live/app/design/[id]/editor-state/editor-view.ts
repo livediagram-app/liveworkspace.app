@@ -229,6 +229,7 @@ export function editorView({
     designNotFound: designSlice.designNotFound,
     loadError: designSlice.loadError,
     designTrashed: sessionSlice.designTrashed,
+    embedUnavailable: collaborationSlice.embedUnavailable,
     spawnConnectSelected: elementsSlice.spawnConnectSelected,
     duplicateMultiSelected: elementsSlice.duplicateMultiSelected,
     duplicateSelected: elementsSlice.duplicateSelected,

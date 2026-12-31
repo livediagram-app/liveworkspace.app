@@ -2,6 +2,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import {
   createSnapshotFence,
   itemIdOf,
+  onBeforeRevertReload,
   reloadAfterRevert,
   resetRevertReload,
   snapshotsApi,
@@ -115,6 +116,36 @@ describe('reloadAfterRevert', () => {
     reloadAfterRevert(reload);
     reloadAfterRevert(reload);
     expect(reload).toHaveBeenCalledTimes(1);
+  });
+
+  it('waits for what an editor must keep first, and stays when it says so', async () => {
+    const reload = vi.fn();
+    const none = onBeforeRevertReload(() => null);
+    reloadAfterRevert(reload);
+    expect(reload).toHaveBeenCalledTimes(1);
+    resetRevertReload();
+
+    let done: (go: boolean) => void = () => {};
+    const off = onBeforeRevertReload(() => new Promise<boolean>((r) => (done = r)));
+    reloadAfterRevert(reload);
+    reloadAfterRevert(reload);
+    expect(reload).toHaveBeenCalledTimes(1);
+    done(false);
+    await new Promise((r) => setTimeout(r, 0));
+    expect(reload).toHaveBeenCalledTimes(1);
+    reloadAfterRevert(reload);
+    done(true);
+    await new Promise((r) => setTimeout(r, 0));
+    expect(reload).toHaveBeenCalledTimes(2);
+    off();
+    resetRevertReload();
+
+    const failing = onBeforeRevertReload(() => Promise.reject(new Error('no')));
+    reloadAfterRevert(reload);
+    await new Promise((r) => setTimeout(r, 0));
+    expect(reload).toHaveBeenCalledTimes(3);
+    failing();
+    none();
   });
 });
 

@@ -201,7 +201,15 @@ describe('the next load', () => {
     expect(await load(5, [el('a'), el('b', 'theirs')])).toEqual({ kind: 'stale', name: 'Board' });
     expect(map.has(KEY)).toBe(false);
     expect(events).toEqual([
-      { kind: 'stale', ownerId: 'me', itemId: 'd1', tabId: 't1', name: 'Board' },
+      {
+        kind: 'stale',
+        ownerId: 'me',
+        itemId: 'd1',
+        tabId: 't1',
+        name: 'Board',
+        // The only copy left of it.
+        tab: { id: 't1', name: 'Board', elements: [el('a'), el('b', 'mine')] },
+      },
     ]);
   });
 

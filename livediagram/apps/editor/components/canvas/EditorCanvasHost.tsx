@@ -244,6 +244,7 @@ export function EditorCanvasHost() {
               readOnly={isReadOnly}
               participantPalette={participating && can.addContent}
               takePart={can.takePart}
+              mayComment={can.comment}
               canMove={can.move}
               canWriteText={can.writeText}
               canResize={can.resize}

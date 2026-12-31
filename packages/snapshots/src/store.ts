@@ -395,6 +395,12 @@ async function hasStateTable(db: SnapshotDb): Promise<boolean> {
   return row !== null;
 }
 
+/** The generation another handle on the same store moved to: an app that reads one store through two handles tells the
+ *  other, whose kept copy would let a write from before the revert through. */
+export function noteGeneration(db: SnapshotDb, itemId: string, generation: number): void {
+  kept(db).set(itemId, generation);
+}
+
 /** One more revert: the item's generation moved on, stored and kept. */
 export async function advanceGeneration(db: SnapshotDb, itemId: string): Promise<number> {
   await ensureSchema(db);

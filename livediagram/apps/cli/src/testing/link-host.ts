@@ -28,6 +28,8 @@ export type HostDoc = {
   savedAt: number;
   tabs: HostTab[];
   // live, trashed (410), purged or another's (404), or failing with a status or the network.
+  // Kept in GitHub: where it stands (github-diagrams.md).
+  github?: { state: string };
   state: 'live' | 'trashed' | 'purged' | 403 | 429 | 503 | 'network';
 };
 export type HostFolder = {
@@ -173,6 +175,7 @@ export function linkHost(
           document: {
             ...summary(doc),
             presentation: doc.presentation,
+            ...(doc.github ? { github: doc.github } : {}),
             tabs: doc.tabs.map((t, i) => ({
               id: t.id,
               documentId: doc.id,

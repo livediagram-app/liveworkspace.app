@@ -42,6 +42,7 @@ export const ORDER: readonly string[] = [
   'account-and-data/connect-ai-mcp',
   'account-and-data/connect-ai-mcp/ai-clients',
   'account-and-data/google-drive',
+  'account-and-data/diagrams-in-github',
   'account-and-data/email-notifications',
   'account-and-data/phone-notifications',
   'account-and-data/download-your-data',

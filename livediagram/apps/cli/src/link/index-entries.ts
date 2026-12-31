@@ -3,17 +3,26 @@
 // at `files` and from the overview at `index`; a gone one none; any other (refused, unreadable, transient, or not
 // acted on by a narrowed pass) keeps its previous section (RL16).
 
+import {
+  type IndexEntry,
+  type IndexTab,
+  type MirrorLevel,
+  outlinePathOf,
+} from '@livediagram/repository-link';
 import type { Tab } from '@livediagram/document';
 import { headerFactsOf, headerLine } from '@livediagram/document-views';
 import type { Coverage } from './coverage';
-import type { IndexEntry, IndexTab } from './index-file';
-import type { MirrorLevel } from './link-file';
-import { outlinePathOf } from './mirror-paths';
 import { remoteTabsOf, type RemoteFact } from './remote';
 import type { SyncState } from './sync-state';
 
 // What a document's mirror file holds after the pass, and where.
-export type MirrorHeld = { path: string; tabs: readonly Tab[]; revs: Record<string, number> };
+// `name`: a kept document's, whose file and not livediagram says what it is called.
+export type MirrorHeld = {
+  name?: string;
+  path: string;
+  tabs: readonly Tab[];
+  revs: Record<string, number>;
+};
 
 type PassOutcome = {
   level: MirrorLevel;
@@ -60,12 +69,13 @@ export function indexEntriesOf(outcome: PassOutcome): IndexEntry[] {
     if (state === 'gone') return [];
     const fact = remote.get(covered.id);
     const readable = fact?.kind === 'readable' ? fact : null;
-    const name = readable?.overview.document.name ?? covered.name ?? covered.id;
+    const mirror = mirrors.get(covered.id);
+    const name = mirror?.name ?? readable?.overview.document.name ?? covered.name ?? covered.id;
     const entry = { id: covered.id, name, folderPath: covered.folderPath };
     const fresh = state === 'in-step' || state === 'new' || state === 'behind';
-    const mirror = mirrors.get(covered.id);
     const at = mirror?.path ?? planned.get(covered.id) ?? null;
-    if (!fresh || !readable || (level === 'files' && at === null))
+    const kept = state === 'kept' && mirror !== undefined;
+    if (!kept && (!fresh || !readable || (level === 'files' && at === null)))
       return [{ ...entry, section: null }];
     const section = mirror
       ? {
@@ -76,7 +86,7 @@ export function indexEntriesOf(outcome: PassOutcome): IndexEntry[] {
       : {
           indexFolder: covered.indexFolder,
           files: at === null ? null : { mirror: at, outline: outlinePathOf(at) },
-          tabs: remoteTabsOf(readable.overview).map((f) => ({
+          tabs: remoteTabsOf(readable!.overview).map((f) => ({
             name: f.tab.name,
             kind: f.tab.kind,
             elements: f.elements,

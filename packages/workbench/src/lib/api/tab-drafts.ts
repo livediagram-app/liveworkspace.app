@@ -116,6 +116,8 @@ export type TabDraftEvent = {
   itemId: string;
   tabId: string;
   name: string | null;
+  // The tab of a dropped one, as the draft had it: the only copy left.
+  tab?: unknown;
 };
 
 const isIdList = (v: unknown): v is string[] =>
@@ -371,7 +373,14 @@ export function createTabDrafts<T extends { id: string }>(store: TabDraftStore) 
     if (verdict.kind !== 'replay') {
       remove(key);
       if (verdict.kind === 'stale') {
-        emit({ kind: 'stale', ownerId, itemId, tabId, name: verdict.name });
+        emit({
+          kind: 'stale',
+          ownerId,
+          itemId,
+          tabId,
+          name: verdict.name,
+          tab: normalize(draft.tab as unknown as T),
+        });
       }
       return verdict;
     }

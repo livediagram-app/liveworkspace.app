@@ -23,6 +23,7 @@ packages/
   diagram-lint/ checks how a tab is drawn: overlaps, crossings, arrows behind boxes, with a fix each
   board-scene/    board imports' shared landing + the Excalidraw reader (pure; the editor's imports and the MCP's import_document)
   drawio-import/  the draw.io importer with its own XML and HTML label readers (no DOM; the editor's Import and the MCP's import_document)
+  repository-link/ livediagram.toml and the files a repository mirrors diagrams in, read and written (the CLI and the api)
   sticky-vision/  finds sticky notes in a photo of a wall (classical CV, no DOM)
   sticky-model/   the learned boundary model's pure parts (cues, decode) + its training scripts
   telemetry-client/ this product's telemetry facts (app, preferences key, tokens) bound to @liveworkspace/telemetry-client

@@ -87,7 +87,7 @@ with `4010` (`ITEM_ARCHIVED_CLOSE`, reason `item-archived`) through its `/close-
 sending nothing first: an archived canvas opens for nobody. Each editor stops without reconnecting and leaves for
 the Explorer (`leaveArchivedElsewhere`): its owner's and a team member's with "Moved “<name>” to Archived.", anyone else's with "That
 canvas was archived, so it is closed. If you’re in its space, it’s in the space’s Archive." An MCP live view says "This canvas was archived." and the CLI's room stream ends.
-A move between folders, a move out of Archived and a restore close nothing.
+An embed never leaves: archived or deleted, it stays and says **No Longer Shared** ([Embeds](embeds.md#what-renders)). A move between folders, a move out of Archived and a restore close nothing.
 
 When the api answers a canvas as not found, the editor asks the index whether it is in the Trash
 (`isTrashedInIndex`, `@liveworkspace/workbench/lib/editor-arrival`, which `apps/editor/lib/document-trashed.ts` re-exports): the index's item outlives the trashing, so it can tell a

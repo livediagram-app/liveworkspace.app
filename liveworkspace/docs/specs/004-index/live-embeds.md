@@ -158,10 +158,15 @@ Changing the tab reloads the frame on the new tab with a fresh ticket (`tabId`),
 | Can open it, the element off screen or over the cap | The snapshot, with the target's app logo and name                                                                  |
 | The page is itself framed                           | The snapshot, with the name and Open ([The frame](#the-frame))                                                     |
 | Cannot open it (no access, or signed out)           | The snapshot unreadable, "You don't have access to <name>.", **Open in <App>**; signed in, **Request Access** too  |
-| The target is in the Trash, or gone                 | "This file is no longer there." (an Editor: "Double-click to choose another")                                      |
+| The target is in the Trash or its Archive, or gone  | "This file is no longer there." (an Editor: "Double-click to choose another")                                      |
 | Offline, or the ticket could not be had             | The snapshot, "<name> could not be shown just now.", **Try Again**                                                 |
 | A Community copy, or a Community visitor            | The snapshot alone, with no app or item named and no way to open it                                                |
 | A published knowledgebase's visitor (signed out)    | A card: the app logo, the name and **Open in <App>**; the picture only for a file in the knowledgebase's own hands |
+
+**Archived or deleted while it is on screen**: the frame never opens the Explorer (Work Tracker 2121). It shows nothing more
+of the file, tells its host, and the element says "This file is no longer there.", as it does when the page is opened
+afterwards by someone in the file's space. Anyone else is told what a reader without access is, so they never learn it was
+archived ([one-explorer.md "Put away while open in an embed"](one-explorer.md#archived)).
 
 Embeds are read-only for everyone, whatever the role chosen and whatever the reader's own level (owner decision,
 Work Tracker 1375: extend them read-only, never edit in place). A reader who can edit the target works on it through
