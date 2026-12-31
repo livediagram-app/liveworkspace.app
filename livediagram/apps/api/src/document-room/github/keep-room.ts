@@ -496,6 +496,12 @@ export class RoomGithub {
   }
 
   // The installation told what this diagram did, so its next read follows. A failure is caught up by the hourly one.
+  /** Its repository looked at again in a moment: something about the diagram changed that a sync settles. */
+  lookAgain(documentId: string): void {
+    const keep = this.room.keep.get();
+    if (keep) this.note(keep, documentId, keep.pull?.number ?? null);
+  }
+
   private note(keep: Keep, documentId: string, pull: number | null): void {
     const installation = githubInstallation(this.room.requireEnv(), keep.installationId);
     if (!installation) return;

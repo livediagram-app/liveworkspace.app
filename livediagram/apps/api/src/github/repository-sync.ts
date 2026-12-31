@@ -208,8 +208,10 @@ export async function syncRepository(
         continue;
       }
       const included = await deps.access(who.personId).included(documentId);
-      if (included === null) throw new SyncFailure('subscription');
-      if (!included.yes) {
+      // Not known: nothing new locks, and one already kept goes on as it was, so nobody who pays is kept from unlocking it.
+      if (included === null && (before === null || before.state === null))
+        throw new SyncFailure('subscription');
+      if (included?.yes === false) {
         if (before && before.state !== null) await deps.room(documentId).githubRelease(repo.id);
         await not('needs_pro', who.personId, included.space);
         continue;
