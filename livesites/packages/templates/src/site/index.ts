@@ -10,6 +10,8 @@ export * from './section-eyebrow';
 export * from './footer-links';
 export * from './section-library';
 export * from './sample-parts';
+export * from './section-merge';
+export * from './section-fill';
 export { CONNECTED_SHOWS, connectedShowOf, connectedVariantOf } from './variants/connected';
 export * from './section-samples';
 export * from './site-template';

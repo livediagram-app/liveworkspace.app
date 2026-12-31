@@ -47,13 +47,12 @@ import {
   disconnectSection,
   addSectionItem,
   duplicateSectionItem,
-  extractContent,
   fillFromSample,
+  fillSection,
   groupItems,
   itemLimits,
   itemNoun,
   layoutsOf,
-  keepLeftovers,
   moveSectionItem,
   removeSectionItem,
   makeStartSite,
@@ -64,11 +63,13 @@ import {
   unknownSiteTemplateText,
   variantsOf,
   type DisconnectLinks,
+  type GivenContent,
   type SectionContent,
 } from '@livesites/templates/site';
 import { parseDescribedSite, siteFromDescription } from '@livesites/templates/site/describe';
 import type { SiteChange, SiteRefusal } from '@livesites/api-schema';
-import { contentOf, fieldContent, itemOf, propsOf } from './content';
+import { contentOf, fieldContent, givenOf, itemOf, propsOf } from './content';
+import { changedIds } from './changed-ids';
 import { linkNotDrawn, notDrawn } from './not-drawn';
 import { conceptPatchOf, newConcept, withConcept } from './concept';
 import {
@@ -147,6 +148,9 @@ function variantOf(id: unknown) {
   );
 }
 
+/** An agent's change never fills what a section lacks with its kind's sample ("Sample text"). */
+const NO_SAMPLE = { sample: false } as const;
+
 const layoutIds = (section: SiteSection) =>
   layoutsOf(section)
     .map((x) => x.id)
@@ -165,14 +169,24 @@ function newSection(
   added: Added,
 ): Omit<SiteSection, 'pageId'> {
   const v = variantOf(input.variant);
-  const content =
+  const given =
     input.content !== undefined && input.content !== null
-      ? contentOf(site, input.content, added)
-      : chromeContent(site, v.kind);
+      ? givenOf(site, input.content, added)
+      : null;
+  const chrome = chromeContent(site, v.kind);
   // A Concept Graphic's rows over its graphic's sample (./concept.ts).
   const concept = newConcept(v.kind, v.id, conceptPatchOf(input.content));
-  return buildSection(v.id, concept ? { ...content, concept } : content);
+  if (!given && !chrome) return buildSection(v.id, concept ? { concept } : undefined);
+  const said: SectionContent = { ...chrome, ...given?.content };
+  // A header or footer in the place of the site's own is that one laid out again: what it lacked is left out, as a
+  // swap leaves it, never filled from the sample.
+  const content = chrome && hasChrome(site, v.kind) ? said : fillFromSample(v.kind, said);
+  for (const part of given?.without ?? []) delete content[part];
+  return buildSection(v.id, concept ? { ...content, concept } : content, { sample: false });
 }
+
+const hasChrome = (site: Site, kind: SiteSection['kind']) =>
+  site.sections.some((s) => s.pageId === (kind === 'header' ? SITE_HEADER : SITE_FOOTER));
 
 /** What a new section's line ends with: what it was given that its layout can't draw (./not-drawn.ts). */
 const undrawn = (site: Site, input: { variant: unknown; content?: unknown }, added: Added) =>
@@ -185,28 +199,37 @@ function needsRoom(site: Site, sections: number) {
     throw new SiteRefused('limit', `A site holds at most ${SITE_LIMITS.sections} sections.`);
 }
 
-// The section's own look carried over when its words are built again (its background, colours, border and reveal).
-const LOOK = ['background', 'color', 'border', 'reveal', 'spacing', 'tall', 'width'] as const;
-
-/** The section built again in its own variant from its content with `content` laid over it, keeping what the
- *  layout has no place for hidden (as Swap Layout does) and its look. */
-function filled(site: Site, section: SiteSection, content: SectionContent): Site {
+/** The section's words and pictures with what is given laid over them, and the end of its line: the ids of what is new
+ *  and what is gone. */
+function filled(
+  site: Site,
+  section: SiteSection,
+  given: GivenContent,
+): { site: Site; ids: string } {
   const v = section.variant ? sectionVariant(section.variant) : undefined;
   if (!v)
     throw new SiteRefused(
       'not_allowed',
       `Section ${section.id} was not made from the Section Library, so it has no layout to fill: change its nodes with set_node.`,
     );
-  return updateSectionTree(site, section.id, (root) => {
-    const own = extractContent(root);
-    const merged: SectionContent = { ...own, ...content };
-    const built = v.build(fillFromSample(v.kind, merged));
-    const kept = keepLeftovers(built, merged, extractContent(built));
-    const look = Object.fromEntries(
-      LOOK.filter((k) => root.props[k] !== undefined).map((k) => [k, root.props[k]]),
-    );
-    return { ...kept, props: { ...kept.props, ...look } };
-  });
+  const next = updateSectionTree(site, section.id, (root) => fillSection(root, v, given));
+  const now = next.sections.find((s) => s.id === section.id)!;
+  return { site: next, ids: changedIds(sectionRoot(site, section), sectionRoot(next, now)) };
+}
+
+/** What is given to a section already there, each item's `id` made the item it names. */
+function givenTo(site: Site, section: SiteSection, v: unknown, added: Added): GivenContent {
+  const given = givenOf(site, v, added);
+  const items = given.items.map((item) =>
+    item.id === undefined
+      ? item
+      : { ...item, id: itemRefOf(site, section, item.id, 'items', added).id },
+  );
+  const named = items.flatMap((i) => (i.id === undefined ? [] : [i.id]));
+  const twice = named.find((id, i) => named.indexOf(id) !== i);
+  if (twice)
+    throw new SiteRefused('invalid_change', `Two of content.items name the item ${twice}.`);
+  return { ...given, items };
 }
 
 function sourceOf(section: SiteSection, input: unknown): SectionSource {
@@ -528,7 +551,8 @@ function applyOne(state: State, c: SiteChange, tab: Tab): void {
             `${v.id} can't show a sheet, whose rows have nothing to tick: ${layoutIds(section)}.`,
           );
       }
-      const next = swapSectionLayout(site, section.id, c.variant);
+      // What the old layout lacked is left out, never another business's words or address.
+      const next = swapSectionLayout(site, section.id, c.variant, NO_SAMPLE);
       if (next === site)
         throw new SiteRefused(
           'not_allowed',
@@ -542,14 +566,21 @@ function applyOne(state: State, c: SiteChange, tab: Tab): void {
     case 'fill_section': {
       const site = siteOf(state);
       const section = sectionOf(site, c.section, added);
-      const content = contentOf(site, c.content, added);
+      const given = givenTo(site, section, c.content, added);
+      const { content, without } = given;
       // A Concept Graphic's rows are set apart from its words, which stay as they are when none are given.
       const concept = conceptPatchOf(c.content);
       const words = Object.keys(content);
       const next = concept ? withConcept(site, section, concept) : site;
-      state.site = words.length || !concept ? filled(next, section, content) : next;
+      const done =
+        words.length || without.length || !concept
+          ? filled(next, section, given)
+          : { site: next, ids: '' };
+      state.site = done.site;
+      const said = [...words, ...(concept ? ['concept'] : [])].join(', ');
+      const left = without.length ? `${said ? '; ' : ''}left out ${without.join(', ')}` : '';
       lines.push(
-        `~ section ${section.id} ${section.variant}: ${[...words, ...(concept ? ['concept'] : [])].join(', ') || 'nothing new'}${notDrawn(sectionVariant(section.variant), content)}`,
+        `~ section ${section.id} ${section.variant}: ${said + left || 'nothing new'}${done.ids}${notDrawn(sectionVariant(section.variant), content)}`,
       );
       return;
     }
@@ -583,6 +614,7 @@ function applyOne(state: State, c: SiteChange, tab: Tab): void {
         group,
         at: after ? after.index + 1 : count,
         ...(content ? { content } : {}),
+        ...NO_SAMPLE,
       });
       if (!out.id)
         throw new SiteRefused('limit', `Section ${section.id} has no room for another ${one}.`);
@@ -608,7 +640,10 @@ function applyOne(state: State, c: SiteChange, tab: Tab): void {
           'limit',
           `${section.variant ?? section.kind} shows ${counted(limits.max, noun)} at most; it has ${item.count}.`,
         );
-      const out = duplicateSectionItem(site, section.id, item.id, { group: item.group });
+      const out = duplicateSectionItem(site, section.id, item.id, {
+        group: item.group,
+        ...NO_SAMPLE,
+      });
       if (!out.id)
         throw new SiteRefused('limit', `Section ${section.id} has no room for another ${one}.`);
       state.site = out.site;
@@ -630,7 +665,7 @@ function applyOne(state: State, c: SiteChange, tab: Tab): void {
           `${section.variant ?? section.kind} keeps ${counted(limits.min, noun)} at least.`,
         );
       const node = groupItems(sectionRoot(site, section), item.group)[item.index]!;
-      state.site = removeSectionItem(site, section.id, item.id);
+      state.site = removeSectionItem(site, section.id, item.id, NO_SAMPLE);
       lines.push(`- item ${item.id} in ${section.id} (${itemWords(section, node, item.group)})`);
       return;
     }
@@ -639,7 +674,7 @@ function applyOne(state: State, c: SiteChange, tab: Tab): void {
       const section = sectionOf(site, c.section, added);
       const item = itemRefOf(site, section, c.item, groupOf(c.group), added);
       const to = placeOf(c.to, 'to', item.count);
-      state.site = moveSectionItem(site, section.id, item.id, to - 1);
+      state.site = moveSectionItem(site, section.id, item.id, to - 1, NO_SAMPLE);
       lines.push(`~ item ${item.id} in ${section.id} to place ${to} of ${item.count}`);
       return;
     }
