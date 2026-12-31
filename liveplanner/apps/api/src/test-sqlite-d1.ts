@@ -1,14 +1,17 @@
+import {
+  itemSqliteD1,
+  purgeTestItem,
+  testIndexClient,
+  testLevelLink,
+  type ItemSqliteBinding,
+  type ItemSqliteD1,
+} from '@liveworkspace/api-core/testing/item-sqlite-d1';
 import { DatabaseSync } from 'node:sqlite';
-import { ItemDb, type ItemSql } from '@liveworkspace/index-app';
+import { type ItemSql } from '@liveworkspace/index-app';
 import { migratePlanSchema } from './plan-room/plan-schema';
 import {
-  bindTestRooms,
   nodeItemSql,
-  nodeTransaction,
-  testIndexGrant,
   testItemGrant,
-  testListFolders,
-  testOutboxFlush,
   testRequestGrant as requestTestGrant,
   testRoomNamespace,
   type TestGrantCaller,
@@ -42,81 +45,33 @@ function withBoundParameterCap(inner: ItemSql): ItemSql {
   };
 }
 
-export type SqliteD1 = {
-  // The worker's bindings and the plans' (PLAN_DB): every content module runs against it.
-  env: PlanEnv;
-  // The raw handle, for arranging rows and asserting on them directly.
-  sql: DatabaseSync;
-  // Drain what the plans owe the index now (plan-outbox.ts), as a plan's alarm would.
-  flush: () => Promise<void>;
+export { TEST_GRANT_HOOK } from '@liveworkspace/api-core/testing/item-sqlite-d1';
+
+export type SqliteD1 = ItemSqliteD1<PlanEnv>;
+
+export const sqliteD1 = (base: Partial<Env> = {}): SqliteD1 => itemSqliteD1(STORAGE, base);
+
+const STORAGE: ItemSqliteBinding<PlanEnv> = {
+  store: 'plan',
+  linkColumn: 'project_id',
+  rowColumns: ['opens_in', 'tab_kind', 'template_family'],
+  oldColumns: true,
+  links: 'level',
+  trash: false,
+  migrate: migratePlanSchema,
+  wrapSql: withBoundParameterCap,
+  database: 'PLAN_DB',
+  room: 'PLAN_ROOM',
+  flush: 'serial',
+  drain: async (env, id) => (await import('./plan-room/plan-outbox')).drainOutbox(env, id),
+  rooms: testPlanRooms,
+  grantFor: testGrantFor,
 };
-
-export function sqliteD1(base: Partial<Env> = {}): SqliteD1 {
-  const sql = new DatabaseSync(':memory:');
-  sql.exec('PRAGMA foreign_keys = ON');
-  const planSql = withBoundParameterCap(nodeItemSql(sql));
-  migratePlanSchema((q) => planSql.exec(q));
-  // Test scaffolding for what the index holds in production (liveworkspace/docs/specs/004-index/one-explorer.md): `test_plans`
-  // writes a started plan's own row (what a create writes), and `test_share_links` holds the links the index
-  // would grant through. `testGrantFor` (below) reads both, as the index's access rule does.
-  sql.exec(`CREATE TEMP VIEW test_plans AS
-    SELECT id, owner_id, name, team_id, source, saved_at, created_at, opens_in, tab_kind, template_family,
-           0 AS shareable, NULL AS folder_id
-      FROM plan`);
-  sql.exec(`CREATE TEMP TRIGGER test_plans_insert INSTEAD OF INSERT ON test_plans
-    BEGIN
-      INSERT INTO plan (id, owner_id, name, team_id, source, saved_at, created_at, opens_in, tab_kind,
-                        template_family)
-      VALUES (NEW.id, NEW.owner_id, COALESCE(NEW.name, ''), NEW.team_id, NEW.source, COALESCE(NEW.saved_at, 0),
-              MAX(COALESCE(NEW.created_at, 1), 1), NEW.opens_in, NEW.tab_kind, NEW.template_family)
-      ON CONFLICT (id) DO UPDATE SET owner_id = excluded.owner_id, name = excluded.name,
-        team_id = excluded.team_id, source = excluded.source, saved_at = excluded.saved_at,
-        created_at = excluded.created_at;
-    END`);
-  sql.exec(`CREATE TEMP TABLE test_folders (
-    id TEXT PRIMARY KEY, owner_id TEXT NOT NULL, team_id TEXT NULL, parent_id TEXT NULL, name TEXT NOT NULL)`);
-  sql.exec(`CREATE TEMP TABLE test_share_links (
-    code TEXT PRIMARY KEY, project_id TEXT NOT NULL, role TEXT NOT NULL DEFAULT 'edit', level TEXT NULL,
-    tab_id TEXT NULL, created_at INTEGER NOT NULL DEFAULT 0, expires_at INTEGER NULL, expiry TEXT NULL)`);
-
-  // One drain at a time, every plan with keys, until each is empty.
-  const push = testOutboxFlush(sql, {
-    itemColumn: 'plan_id',
-    mode: 'serial',
-    drain: async (id) => (await import('./plan-room/plan-outbox')).drainOutbox(env, id),
-  });
-
-  const planDb = new ItemDb(planSql, {
-    transaction: nodeTransaction(sql),
-    ensureSchema: () => {},
-    onWrite: () => {},
-  });
-  const env = { ...base, PLAN_DB: planDb.asD1() } as unknown as PlanEnv;
-  Object.defineProperty(env, TEST_GRANT_HOOK, {
-    value: (planId: string, who: TestGrantCaller) => testGrantFor(sql, planId, who),
-    enumerable: false,
-  });
-  Object.defineProperty(env, TEST_SQL, { value: sql, enumerable: false });
-  // A test that sets env.PLAN_ROOM later (its relay recorder) gets it wrapped the same way.
-  bindTestRooms(env, 'PLAN_ROOM', base.PLAN_ROOM, (rooms) => testPlanRooms(env, sql, rooms));
-  return { env, sql, flush: push };
-}
-
-const TEST_SQL = '__testSql';
 
 // The index as a test's caller reaches it (index-service.ts `indexFor` and `requestGrant`, mocked with these): its
 // grants by `testGrantFor`'s rule, and the folders in `test_folders` (a person's own, and their teams').
-export function testIndexFor(env: unknown, caller: GrantCaller): IndexClient | null {
-  const sql = (env as Record<string, unknown>)[TEST_SQL] as DatabaseSync | undefined;
-  if (!sql) return null;
-  const person = caller.kind === 'delegate' ? caller.personId : null;
-  const teams = caller.kind === 'delegate' ? caller.teams : [];
-  const client: Partial<IndexClient> = {
-    grant: testIndexGrant((itemId, who) => testGrantFor(sql, itemId, who), person, teams),
-    listFolders: testListFolders(sql, person, teams),
-  };
-  return client as IndexClient;
-}
+export const testIndexFor = (env: unknown, caller: GrantCaller): IndexClient | null =>
+  testIndexClient(env, caller, testGrantFor);
 
 export async function testRequestGrant(
   env: Env,
@@ -130,10 +85,6 @@ export async function testRequestGrant(
 // What the index would grant on a plan in a test (test-route-context.ts): the owner and a member of its team
 // edit; a live `test_share_links` code grants its level, on its tab. A create (no started plan yet) is the
 // caller's own. Null for anything else.
-export const TEST_GRANT_HOOK = '__testGrant';
-
-export type { TestGrantCaller };
-
 function testGrantFor(sql: DatabaseSync, itemId: string, who: TestGrantCaller): PlanGrant | null {
   return testItemGrant(sql, itemId, who, {
     item: 'plan',
@@ -337,26 +288,8 @@ function testPlanRooms(
     importCopy: async (planId: string, copy: unknown) =>
       (await import('./plan-room/plan-content')).importPlanCopy(env, planId, copy as never),
     // Everything the plan stored goes, and the room hears it as it did (its `/purge`).
-    purge: async (planId: string) => {
-      sql.exec('SAVEPOINT purge');
-      try {
-        sql
-          .prepare(`DELETE FROM tabs WHERE id IN (SELECT tab_id FROM plan_tabs WHERE plan_id = ?)`)
-          .run(planId);
-        sql.prepare('DELETE FROM plan WHERE id = ?').run(planId);
-        sql.prepare('DELETE FROM outbox WHERE plan_id = ?').run(planId);
-        sql.exec('RELEASE purge');
-      } catch (err) {
-        sql.exec('ROLLBACK TO purge');
-        sql.exec('RELEASE purge');
-        throw err;
-      }
-      const room = roomOf(id);
-      if (room) {
-        const res = await room.fetch('https://room/purge', { method: 'POST' });
-        if (!res.ok) throw new Error(`status ${res.status}`);
-      }
-    },
+    purge: (planId: string) => purgeTestItem(sql, 'plan', planId, roomOf(id)),
+
     revokeCodes: async () => 0,
     // A room that never heard where the item stands refuses no grant (Work Tracker 1323).
     takeGrantStanding: async () => null,
@@ -389,11 +322,7 @@ export function testShareLink(
   _expiry: string = 'never',
   tabId: string | null = null,
 ): void {
-  db.sql
-    .prepare(
-      'INSERT INTO test_share_links (code, project_id, role, level, tab_id, created_at) VALUES (?, ?, ?, ?, ?, 1)',
-    )
-    .run(code, projectId, role, role, tabId);
+  testLevelLink(db.sql, 'project_id', projectId, code, role, tabId);
 }
 
 // A copy as the index makes one (its `copy-to` call, routes/internal-items.ts), then opened by its new owner, as
