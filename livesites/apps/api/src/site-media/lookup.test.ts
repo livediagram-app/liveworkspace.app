@@ -135,6 +135,30 @@ describe('a website', () => {
     ).not.toHaveProperty('found.refuses');
   });
 
+  it('reads the words of its head, not their references', async () => {
+    vi.stubGlobal(
+      'HTMLRewriter',
+      class {
+        private title: { element?: () => void; text?: (t: { text: string }) => void } = {};
+        on(tag: string, h: never) {
+          if (tag === 'title') this.title = h;
+          return this;
+        }
+        transform(res: Response) {
+          this.title.element?.();
+          this.title.text?.({ text: 'The world&#39;s &quot;best&quot; &#x2014; &amp;lt; tables' });
+          return res;
+        }
+      },
+    );
+    expect(
+      await lookUpMedia(
+        'https://tablebell.example.com/book',
+        web(() => page()),
+      ),
+    ).toMatchObject({ found: { page: { title: 'The world\'s "best" \u2014 &lt; tables' } } });
+  });
+
   it('is kept at the address it leads to, and refused when that is private or ours', async () => {
     const to = (location: string) =>
       web((u) =>
