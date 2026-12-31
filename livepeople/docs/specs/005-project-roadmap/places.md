@@ -1,0 +1,84 @@
+# Places
+
+Every place the newest app before livepeople (livesites) appears outside its own folder: 732 files, taken with
+`git grep -il livesite` on the commit this branch started from. Each group is one row; Status says what livepeople does there.
+
+| Place                              | Files | Status      |
+| ---------------------------------- | ----- | ----------- |
+| `.github/scripts`                  | 11    | Not started |
+| `.github/workflows`                | 2     | Not started |
+| `AGENTS.md`                        | 1     | Not started |
+| `README.md`                        | 1     | Not started |
+| `docs/ci.md`                       | 1     | Not started |
+| `docs/structure.md`                | 1     | Not started |
+| `livedesign/apps/api`              | 1     | Not started |
+| `livedesign/apps/marketing`        | 2     | Not started |
+| `livediagram/apps/api`             | 1     | Not started |
+| `livediagram/docs`                 | 2     | Not started |
+| `livedocuments/AGENTS.md`          | 1     | Not started |
+| `livedocuments/apps/api`           | 1     | Not started |
+| `livedocuments/docs`               | 2     | Not started |
+| `livedocuments/packages/document`  | 1     | Not started |
+| `livehuddle/apps/api`              | 1     | Not started |
+| `livehuddle/apps/editor`           | 2     | Not started |
+| `liveknowledge/apps/api`           | 1     | Not started |
+| `liveknowledge/packages/knowledge` | 1     | Not started |
+| `liveplanner/apps/api`             | 21    | Not started |
+| `liveplanner/apps/editor`          | 1     | Not started |
+| `liveplanner/docs`                 | 1     | Not started |
+| `liveplanner/packages/agent-verbs` | 2     | Not started |
+| `liveplanner/packages/items`       | 2     | Not started |
+| `liveworkspace/apps/accounts`      | 20    | Not started |
+| `liveworkspace/apps/cli`           | 9     | Not started |
+| `liveworkspace/apps/community`     | 3     | Not started |
+| `liveworkspace/apps/drive`         | 3     | Not started |
+| `liveworkspace/apps/export`        | 5     | Not started |
+| `liveworkspace/apps/extension`     | 5     | Not started |
+| `liveworkspace/apps/help`          | 252   | Not started |
+| `liveworkspace/apps/index`         | 11    | Not started |
+| `liveworkspace/apps/mcp`           | 20    | Not started |
+| `liveworkspace/apps/media`         | 4     | Not started |
+| `liveworkspace/apps/site`          | 79    | Not started |
+| `liveworkspace/apps/status`        | 1     | Not started |
+| `liveworkspace/apps/subscription`  | 3     | Not started |
+| `liveworkspace/apps/telemetry`     | 7     | Not started |
+| `liveworkspace/claude-plugin`      | 6     | Not started |
+| `liveworkspace/docs`               | 53    | Not started |
+| `liveworkspace/packages/help-site` | 8     | Not started |
+| `liveworkspace/packages/status`    | 3     | Not started |
+| `package.json`                     | 1     | Not started |
+| `packages/api-core`                | 1     | Not started |
+| `packages/api-kit`                 | 1     | Not started |
+| `packages/api-schema`              | 1     | Not started |
+| `packages/article`                 | 1     | Not started |
+| `packages/auth-client`             | 1     | Not started |
+| `packages/automations`             | 1     | Not started |
+| `packages/brand`                   | 2     | Not started |
+| `packages/community-ui`            | 2     | Not started |
+| `packages/community`               | 4     | Not started |
+| `packages/comparisons`             | 5     | Not started |
+| `packages/connected-content`       | 10    | Not started |
+| `packages/drive`                   | 2     | Not started |
+| `packages/explorer`                | 10    | Not started |
+| `packages/feedback`                | 1     | Not started |
+| `packages/help-registry`           | 17    | Not started |
+| `packages/index-app`               | 1     | Not started |
+| `packages/index-client`            | 7     | Not started |
+| `packages/marketing-site`          | 20    | Not started |
+| `packages/mcp-kit`                 | 3     | Not started |
+| `packages/media`                   | 1     | Not started |
+| `packages/next-config`             | 1     | Not started |
+| `packages/oxlint-config`           | 1     | Not started |
+| `packages/page-designs`            | 1     | Not started |
+| `packages/settings-ui`             | 7     | Not started |
+| `packages/settings`                | 3     | Not started |
+| `packages/sites`                   | 9     | Not started |
+| `packages/subscription`            | 4     | Not started |
+| `packages/tailwind-config`         | 1     | Not started |
+| `packages/telemetry`               | 3     | Not started |
+| `packages/ui`                      | 13    | Not started |
+| `packages/workbench`               | 41    | Not started |
+| `pnpm-lock.yaml`                   | 1     | Not started |
+| `pnpm-workspace.yaml`              | 1     | Not started |
+| `scripts/git-hooks/pre-commit.mjs` | 1     | Not started |
+| `turbo.json`                       | 1     | Not started |
