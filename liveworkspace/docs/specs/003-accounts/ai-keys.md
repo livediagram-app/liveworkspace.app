@@ -1,9 +1,13 @@
 # AI keys
 
 Owner, 2026-11-21: "We can add an AI Key, but I want to be able to use this across all apps not just
-liveworkspace", and "Be very security minded, this is very sensitive information to a customer". A person can bring
-their own AI provider's key once, and a team admin their team's, and every app's server can use it for that person's
-model calls. The keys live in the accounts Worker, beside teams and tokens; no app keeps a copy.
+liveworkspace", and "Be very security minded, this is very sensitive information to a customer". A space's admins can
+bring an AI provider's key for the space, and every app's server uses it for the work in that space. The keys live in
+the accounts Worker, beside teams and tokens; no app keeps a copy.
+
+Owner, 2026-12-30: keys belong to spaces only, and there are no personal keys. Told that anyone added to a space
+spends on its key, and that each space needs its own: "that's okay. Just make sure that that's indicated when you add
+a key."
 
 A customer's AI key is the most sensitive thing the platform holds: it spends the customer's money at a third party,
 and it is a credential we cannot revoke ourselves. Every rule below follows from that. The threat model and the
@@ -11,97 +15,141 @@ engineering detail are in [the blueprint](blueprints/ai-keys.md).
 
 ## What a key is
 
-- **A personal key**, one per account, for the account's own model calls in every app.
-- **A team key**, one per team, set by the team's admins. Every joined member's model calls on the team's work use
-  it; no member, admin or not, ever sees it again once saved.
+- **One kind of key: a space's.** One per space, set by the space's admins, used by every joined member's model calls
+  on the space's work, in every app. No one, admin or not, ever sees it again once saved.
+- **My Work is a space like any other here.** Its key is held under its space id, `my_<account id>`, whether or not
+  its owner has shared it. Until they do, its only admin is its owner. Sharing My Work changes nothing about its key:
+  the same key carries on, and the people in it use it.
 - Each holds a **provider** (`anthropic`, Anthropic's Claude, or `openai`), a **model** (one of the provider's,
   `@liveworkspace/ai` `MODEL_PROVIDERS`), the key itself, **sealed** (below), a **hint** (its last four characters,
   for "Key Ending 4f2a"; a value under 12 characters has no hint), **who set it** and **when**.
-- Built-in AI is never a key. A person or team with no key saved uses whatever the app itself offers (liveknowledge's
-  built-in AI), or nothing where the app offers none.
-- **No AI** is the third AI source, a person's own choice: no AI at all ([No AI](#no-ai)).
+- Built-in AI is never a key. A space with no key uses the AI included with liveworkspace, on its allowances and AI
+  credits, or nothing where the app offers none.
+- **No AI** is a person's own choice to have no AI at all ([No AI](#no-ai)); a space's admins and an organisation's
+  have the same switch for their work.
+- A liveknowledge knowledgebase's own key is apart: it belongs to that one item, not to a person or a space.
 
-## Which key wins
+## Which key is used where
 
-One rule for every app, wherever a model is called for a person (owner's choice, 2026-11-21; the member's choice
-per team, owner 2026-12-29, Work Tracker 2033 "B"):
+One rule for every app, wherever a model is called for a person. The space is the **stored item's**, worked out by the
+app's server on every call, never the caller's own and never an id the request's body names
+([Which space](#which-space-the-items-never-the-callers)):
 
-1. **No AI**, before anything: the person's own ([No AI](#no-ai)), then, in a team's work, the team's or its
-   organisation's ([No AI for a team or an organisation](#no-ai-for-a-team-or-an-organisation)). Nothing runs.
+1. **No AI**, before anything: the person's own ([No AI](#no-ai)), then the space's or its organisation's
+   ([No AI for a team or an organisation](#no-ai-for-a-team-or-an-organisation)). Nothing runs.
 2. **The item's own key**, where an app keeps one (a liveknowledge knowledgebase's own key, kept in its room).
-3. **The team's key**, when the item belongs to a team, the person is a joined member of it now, and the team has a
-   key. Its admins set it for everyone in the team's work, so a member's own choice below does not move it.
-4. **The member's choice for that team's work** ([Your choice in a team's work](#your-choice-in-a-teams-work)):
-   **Built-In AI** skips the person's own key there, so built-in AI answers; **My Own Key** (the default) goes on to
-   step 5.
-5. **The person's own key.**
-6. **Built-in AI**, where the app has it; otherwise the feature says it needs a key.
+3. **The space's key**, when the person is a joined member of the item's space now (its owner, for My Work) and the
+   space has a key.
+4. **Built-in AI**, where the app has it; otherwise the feature says it needs a key.
 
-Accounts answers steps 1 and 3 to 5 in one call (below); the app decides 2 and 6. A member who leaves a team, or is
-removed, stops getting its key at once: membership is read on every call, never from a token's claim.
+| The work                                                            | Which AI answers                     |
+| ------------------------------------------------------------------- | ------------------------------------ |
+| An item in a space the person is in                                 | That space's key, else built-in AI   |
+| An item in the person's own My Work                                 | My Work's key, else built-in AI      |
+| An item in someone else's shared My Work the person is in           | That My Work's key, else built-in AI |
+| An item opened by a share link, in a space the person is not in     | Built-in AI                          |
+| An item in a team an organisation's admin runs but has not joined   | Built-in AI                          |
+| A knowledgebase with its own key                                    | Its own key                          |
+| Nothing stored yet: Describe a Plan, Ask from Search, the extension | Built-in AI                          |
+| An item kept in this browser only, or a guest's                     | Built-in AI                          |
+| An API token, a workbench session, an assistant                     | Built-in AI                          |
+| Work no person's request is behind (an Automation's run)            | The item's own key, else built-in AI |
 
-The order keeps every earlier rule where it stood: a team's key and an admin's No AI still come before anything a
-member picks, and a member who never picks keeps today's behaviour (their own key, else built-in AI). The choice
-only decides between the person's own key and built-in AI, the two things that are the person's to spend.
+Accounts answers steps 1 and 3 in one call (below); the app decides 2 and 4. Work no person's request is behind gets
+no space key: accounts answers a key only for the person a request proves. This is deliberate: storing a person's
+credential to use it later would put the key one stolen row away.
 
-Work no person's request is behind (liveknowledge's background conflict check, an Automation's run) gets no team or
-personal key: accounts answers a key only for the person a request proves, so such work uses the item's own key or
-built-in AI. This is deliberate: storing a person's credential to use it later would put the key one stolen row away.
+### Which space: the item's, never the caller's
 
-### Your choice in a team's work
+- **The space of the stored item**: its team, or `my_<owner's account id>` when it has none (`itemSpaceId`,
+  `@liveworkspace/api-schema/my-work`). A guest's item is in no space.
+- **From the server's own record.** The index's signed grant on the item, or the item's own stored owner and team, says
+  which. An item moved to another space uses that space's key from the next grant (a grant lasts ten minutes at most,
+  as for every other access).
+- **Never a default.** An item whose space the server cannot work out has none: no key is asked for. It never falls
+  back to the caller's own My Work.
+- **A team the page names is only ever a reason to refuse.** Where the page says the item is in a team and the index
+  cannot confirm the item, the call is refused in words, so a team's key and its No AI are never passed over because
+  the index was down.
 
-Owner, 2026-12-29: each member picks, per team, whether their own key or built-in AI answers in that team's work.
+### When people join and leave
 
-- **What it is.** One choice per member and team, **My Own Key** or **Built-In AI**, kept in `ai_team_use`
-  (`user_id`, `team_id`, `source` `'own' | 'built-in'`, `set_at`; migration `0033_ai_team_use.sql`). No row is My
-  Own Key, so nothing changes for anyone until they pick.
-- **Who sets it.** The member themselves, admin or not, for a team they have joined: `PUT
-/api/account/teams/:id/ai-use { use }`. Nobody else can read or set another member's choice; a team's admins see
-  only their own.
-- **Where it counts.** The key door ([How an app's server gets the key](#how-an-apps-server-gets-the-key)) reads it
-  for a request with that `teamId`, so every app's every AI feature in the team's work follows it, for `key` and
-  `which` alike; the page's source line reads it from `GET /api/account/ai-key` ([The source
-  line](#the-source-line-aisource)). A team with a key, or with AI off, is not changed by it (steps 1 and 3 above).
-- **What a choice of built-in AI costs.** Built-in AI's own allowances and credits, as anywhere else.
-- **Where it goes.** With the member: leaving or being removed from the team deletes it in the same batch, deleting
-  the team deletes every member's, and closing the account deletes all of the account's. Download Your Data leaves it
-  out, as it leaves out every key setting.
+- **Joining** a space with a key lets that person use it in every app at once, billed to the key's owner. Whoever adds
+  the key is told so before they save it, and whoever adds the first other person to a space with a key is told again
+  ([What adding a key says](#what-adding-a-key-says)).
+- **Leaving or being removed** ends the person's use of the space's key at once: membership is read on every call,
+  never from a token's claim.
+- **The key goes with the person who added it.** When they leave, are removed, stop running the space as its
+  organisation's admin, or close their account, their key is deleted: their provider bills it, and once out of the
+  space they could no longer remove it. The space's remaining admins are emailed, once
+  ([Changes are deliberate](#changes-are-deliberate)). The space's work then uses built-in AI until an admin adds
+  another. A key another admin added stays.
+- In My Work the owner never leaves, so this applies there only to a key another of its admins added.
+
+### Personal keys, as they were
+
+An account could hold a key of its own until 2026-12-31, stored as an `account` row. Such a row is never handed out as
+a key. The 15-minute cron moves each to its owner's My Work ([Moving a personal key](#moving-a-personal-key)), where it
+works without being typed again. It no longer covers their other spaces, which My Work's row in Settings says.
 
 ## Settings
 
 **AI** is one of the account's categories in the Settings panel, in every app and on liveworkspace.app
 ([site.md](../010-site/site.md#settings)), listed under Account after Accessibility. It is drawn in place over the
 host's door, as API Tokens are, for a signed-in account only (a guest, a workbench and a self-hosted editor show
-none). Owner, 2026-12-29 (Work Tracker 2033): one page, steps in place (design A), so a person can tell what their own
-key is, why they would want one and how to set it up, without leaving the page.
+none). One page, its steps in place.
 
 From the top:
 
-- **In Use Now, in Your Own Work**: one card naming what answers the person's own work this moment, with a mark in
-  its tone (the source line's: built-in AI's sparkle, the provider's key, No AI's slash), its name (**Built-In AI**,
-  **Your Key**, **No AI**), a second line (built-in AI's allowance; "Anthropic · Claude Fable 5.2 · No daily
-  limits"; "No app shows you an AI feature.") and a status pill: **Working**, **Checking**, **Not Working** (a saved
-  key whose last check failed, the card then titled **Your Key Needs Attention** with the failure's words),
-  **Couldn't Check** (the company could not be reached) or **Off**.
-  It changes the moment anything below does.
-- **Which AI Do You Want?**: the three sources as cards, each a radio (`role="radio"` in a `radiogroup`, arrow keys
-  move, Space or Enter picks) with its mark, name and plain description, the one in use badged **In Use**:
-  - **Built-In AI**: "Included with your account." and its allowance: with Pro on, "Each AI answer spends AI
-    credits: 50 a month on Free, 300 a member on Pro." (the numbers read from the tiers, `TIER_LIMITS`); with Pro off, "With
-    daily limits. No key needed."
-  - **Your Own Key**: "Use your own Anthropic or OpenAI account. No AI credits spent and no daily limits; the company
-    bills you." (with Pro off, "No daily limits; the company bills you.").
-  - **No AI**: "Hide every AI feature in every app. Nothing runs AI for you. Turn it back on any time."
-  - With no key saved it starts on Built-In AI; with one saved, on Your Own Key; with No AI on, on No AI. Picking No
-    AI saves it at once and the card opens on what that means ("No app shows Ask AI, Describe or any other AI
-    feature…", and "Your teams and the people you share with keep their AI."); picking either other source while No
-    AI is on turns AI back on first.
-  - **Built-In AI picked while a key is saved asks to remove the key**, in place in that card: "Remove your
-    Anthropic key to use built-in AI?", what then answers where (below), **Remove Key** or **Keep**. Kept, the
-    switch goes back to Your Own Key: a saved key is always used, so the page never says built-in AI while a key
-    answers.
-- **Your Own Key, set up step by step**, opened in place inside its card while no key is saved: five numbered steps,
-  one open at a time, each finished one folded to a line with **Change**:
+- **In Use Now, in My Work**: one card naming what answers in My Work this moment, with a mark in its tone (the source
+  line's: built-in AI's sparkle, the provider's key, No AI's slash), its name (**Built-In AI**, **My Work's Key**,
+  **No AI**), a second line (built-in AI's allowance; "Anthropic · Claude Fable 5.2 · No daily limits"; "No app shows
+  you an AI feature.") and a status pill: **Working**, **Checking**, **Not Working** (a saved key whose last check
+  failed, the card then titled **My Work's Key Needs Attention** with the failure's words), **Couldn't Check** (the
+  company could not be reached) or **Off**. It changes the moment anything below does.
+- **AI for You**: two cards, each a radio (`role="radio"` in a `radiogroup`, arrow keys move, Space or Enter picks), the
+  one in use badged **In Use**:
+  - **Use AI**: "Each space's own key answers in that space. Where a space has none, the AI included with your account
+    does.", and built-in AI's allowance.
+  - **No AI**: "Hide every AI feature in every app. Nothing runs AI for you. Turn it back on any time." Picked, it is
+    saved at once and opens on what that means.
+- **Keys by Space**, under "A key belongs to one space. Everyone in the space uses it, in every app.": My Work first,
+  then each other space the person has joined, one row each and the same row for all: the space's name, **You're an
+  Admin** or **You're a Member**, and **In this space**: what answers the person there now, by [Which key is used
+  where](#which-key-is-used-where). Then:
+  - **The space's key**: its provider and model, and for its admins "Key ending 9c1e · Added 18 Nov 2026" and
+    **Manage**; with none, admins get **Add a Key**. Both open the one key screen in place: the steps, or the saved
+    key's card. A member sees "This space's OpenAI key answers everyone in it. Only its admins can change it.", or
+    "No key. Ask one of this space's admins to add one."
+  - **My Work's row** also says "This key covers My Work only. Each of your other spaces needs its own.", which is how
+    someone whose personal key moved here is told.
+  - **AI in This Space**, its admins' switch ([No AI for a team or an organisation](#no-ai-for-a-team-or-an-organisation));
+    a member reads whether it is off. My Work has none: No AI above is its owner's. With it off, its admins still see
+    the key with **Manage**, under "The key isn't used while AI is off here. You can still replace or remove it."
+- **What's an AI Key?**: four short answers while the person runs no space with a key, open to read, never in a dialog:
+  **What is it?**, **When would I want one?**, **What does it cost?** and **Who can use it?**, the companies' pricing
+  and data pages linked.
+
+### What adding a key says
+
+In place, never in a tooltip, above **Check and Save** and again when a key is replaced:
+
+- **Who can use it**: "Everyone in this space, and anyone who joins later, can use this key in every app."
+- **Who pays**: "Anthropic bills the key's owner for everything they use."
+- For My Work before it is shared: "Only you are in My Work now. Anyone you add later can use this key too, in every
+  app."
+
+The same is said before the **first other person** is added to a space that has a key: where people are invited, where
+the join link is made, and in the warning My Work's owner accepts before sharing it: "This space has an Anthropic key.
+Everyone you add, and anyone who joins later, can use it in every app. Anthropic bills the key's owner for what they
+use."
+
+### The key screen
+
+One screen for every space, opened in its row:
+
+- **Set up step by step** while no key is saved: five numbered steps, one open at a time, each finished one folded to a
+  line with **Change**:
   1. **Choose a company**: Anthropic (Claude) or OpenAI as two option cards, each with what its keys start with and
      its models by name, the name as text, no company logo. "Not sure? Both work in every app. Pick the company you
      already have an account with." **Continue**.
@@ -113,67 +161,40 @@ From the top:
   3. **Paste it**: the masked field for the key (its placeholder the provider's prefix, `sk-ant-…`), in no form and
      never a password field, so no browser offers to save it, with **Paste** beside it where the browser can read the
      clipboard, and the **Model** (the provider's list, its most capable first chosen; "Most capable first. Change it
-     any time."), then **Check and Save**. "One free request to Anthropic proves the key before anything is saved."
-     and "Encrypted when saved. After that only its last four characters show, to you or anyone."
+     any time."), then [who can use it and who pays](#what-adding-a-key-says), then **Check and Save**. "One free
+     request to Anthropic proves the key before anything is saved." and "Encrypted when saved. After that only its last
+     four characters show, to its admins."
   4. **Check it**: **Checking…** while the provider is asked ("Anthropic is reading Claude Fable 5.2's details with
      your key. This costs nothing and takes a few seconds."). A refusal reopens step 3 with what happened and how to
      fix it, in words ([Refusals in words](#refusals-in-words)), the field cleared.
-  5. **Done**: "Your key works", "Every app now uses Anthropic · Claude Fable 5.2 for you. No daily limits, and no AI
-     credits spent.", "We've emailed you that a key was added. If it wasn't you, remove it here and revoke it in the
-     Anthropic Console.", and **Done**, which folds the steps away to the saved key.
+  5. **Done**: "The key works", "Design now uses Anthropic · Claude Fable 5.2 for everyone in it. No daily limits, and
+     no AI credits spent.", who was emailed, and **Done**, which folds the steps away to the saved key.
 - **A key pasted for the other company** is caught in the page before anything is sent: a key starting `sk-ant-`
   with OpenAI picked, or starting `sk-` but not `sk-ant-` with Anthropic picked, says "This looks like an OpenAI key.
   It starts sk- but not sk-ant-. Switch to OpenAI, or paste your Anthropic key." with **Switch to OpenAI**.
-- **Once saved**, the Your Own Key card shows the key's facts in a two-column list: **Company**, **Key** ("•••• 4f2a",
-  read out "Key ending 4f2a", and "Added 3 Nov 2026"), **Health** and **Model** (a select, saved as it is picked:
-  "Saved as you pick it. The next AI answer uses it."), then **Replace Key** and **Remove Key**, and "Anthropic bills
-  you for what it answers. Each change to your key is emailed to you."
-  - **Health** says whether the saved key works now: checked once as the page opens it, and again with **Check
+- **Once saved**, the key's facts in a two-column list: **Company**, **Key** ("•••• 4f2a", read out "Key ending 4f2a",
+  and "Added 3 Nov 2026"), **Health** and **Model** (a select, saved as it is picked: "Saved as you pick it. The next AI
+  answer uses it."), then **Replace Key** and **Remove Key**, who can use it and who pays, and "Each change is emailed to
+  this space's admins."
+  - **Health** says whether the saved key works now: checked once as the screen opens it, and again with **Check
     Now** ([Checking a saved key](#checking-a-saved-key)). **Working · checked just now** (or "· checked 3 minutes
     ago"), **Checking…**, or what failed in a pill (**Not accepted**, **No credit left**, **Model unavailable**,
-    **Couldn't check**, **Can't be read**). A failure also opens a callout at the top of the card that says what
-    happened and how to fix it, with the fix (**Add Credit in the Console**, which opens the company's billing page, **Replace Key**) and **Check Again**;
-    AI features that use it say so and don't run, and never switch to built-in AI by themselves.
+    **Couldn't check**, **Can't be read**). A failure also opens a callout at the top that says what happened and how to
+    fix it, with the fix (**Add Credit in the Console**, which opens the company's billing page, **Replace Key**) and
+    **Check Again**; AI features that use it say so and don't run, and never switch to built-in AI by themselves.
   - **Replace Key** opens step 3 in place, under "Your current key keeps working until the new one is checked and
     saved. If the new one is refused, nothing changes.", with **Cancel**.
-  - **Remove Key** asks in place: "Remove your Anthropic key?", "Every app stops using it at once. AI then answers
-    from:" and a short list, **Your own work** (built-in AI) and each joined team (the team's key; built-in AI by the
-    member's choice; built-in AI with no team key; or AI off there), "We'll email you that it was removed. If you
-    won't use it again, revoke it in the Anthropic Console too: liveworkspace can't revoke it for you.", **Remove
-    Now** or **Keep**. Removed, the card says "Key removed. Every app now uses built-in AI for you." with **Revoke it
-    in the Anthropic Console**, and the switch is back on Built-In AI.
-- **What's Your Own Key?**: four short answers under the choices while no key is saved, open to read, never in a
-  dialog: **What is it?** (a long secret code from an AI company; every app asks that company's AI for you, on your own
-  account with them), **When would I want one?** (no AI credits spent, no daily limits, a particular model, or a company
-  that already pays Anthropic or OpenAI), **What does it cost?** (the company bills you directly at its own prices,
-  liveworkspace adds no charge, with each company's pricing page linked) and **Who can see it?** (nobody once it's
-  saved, only its last four characters show; encrypted, sent only to the company you pick when an app makes a call for
-  you, never kept in a log, an email or your data download; each company's API data policy linked).
-- **Your Teams** lists each team the person has joined, under "A team's key comes before yours in that team's work.",
-  one row each: the team's name, **You're an Admin** or **You're a Member**, and **In this team's work: …**, what
-  answers the person there now, worked out by [Which key wins](#which-key-wins) (the team's OpenAI key; your key;
-  built-in AI; AI off by its admins or its organisation). Then:
-  - **The team's key**: its provider and model, and for its admins "Key ending 9c1e · Added 18 Nov 2026" and
-    **Manage**, which opens the same steps and saved-key card as Your Own Key, for the team ("bills the team
-    Design"), Health and Check Now included; with none, admins get **Add a Team Key**. A member sees "The team's
-    OpenAI key answers everyone in its work. Only its admins can change it.", or "No team key. Its admins can add
-    one."
-  - **AI in This Team's Work**, its admins' switch, as before ([No AI for a team or an
-    organisation](#no-ai-for-a-team-or-an-organisation)); a member reads whether it is off.
-    With it off, its admins still see the team's key with **Manage** (or **Add a Team Key**), under "The team's key
-    isn't used while AI is off in its work. You can still replace or remove it.", so a saved key can always be
-    removed; Your Choice Here is hidden.
-  - **Your Choice Here** ([Your choice in a team's work](#your-choice-in-a-teams-work)): a two-way switch, "In this
-    team's work, use" **My Own Key** or **Built-In AI**, saved as it is picked, with a line saying what it does now: with the team's key, "The team's
-    key is used here, whatever you pick. Your pick applies if its admins remove it."; with no key of the person's own,
-    "You have no key of your own yet, so built-in AI answers either way."; with AI off there, hidden.
+  - **Remove Key** asks in place: "Remove this space's Anthropic key?", "Every app stops using it at once. AI then
+    answers from:" and the space with **Built-in AI**, "We'll email this space's admins that it was removed. If you
+    won't use it again, revoke it with Anthropic too: liveworkspace can't revoke it for you.", **Remove Now** or
+    **Keep**.
 - **The typed key** is held only in its field's own state, read once when sent and cleared in the same turn, whatever
   the answer. It is never kept anywhere else in the page, in a browser store, a log, telemetry or an error message.
   **Paste** reads the clipboard straight into that field's state and nowhere else.
-- **Loading** keeps the page's shape: the In Use Now card and three choice cards as quiet placeholders. **Settings
-  couldn't be read**: the error note with **Try Again**.
+- **Loading** keeps the page's shape as quiet placeholders. **Settings couldn't be read**: the error note with **Try
+  Again**.
 - Without the master secret on the server, a note at the top says "AI keys can't be kept here just now. Built-in AI
-  still works.", Your Own Key is shown but can't be picked, and a save is refused (`503 ai_keys_unavailable`).
+  still works.", no key can be added, and a save is refused (`503 ai_keys_unavailable`).
 - **Touch and phone**: every card, radio and button is at least 44px tall to the touch, the key facts' two columns
   stack, and the steps' buttons fill the width; nothing is drawn smaller for the phone. Light and dark both, with the
   product's slate and brand tokens.
@@ -202,22 +223,23 @@ through an app's router ([Every account setting in every app](accounts.md#every-
 guest's bearer is refused (`401 signed_out`), and an API token (`lwt_…`) or an agent's credential is no bearer, so
 no tool, script or agent can read the state or change a key.
 
-| Route                                                    | Does                                                                                                                                                |
-| -------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `GET /api/account/ai-key`                                | `{ available, key, teams, providers }`: `key` null or `{ provider, model, hint, setAt }`; never the key                                             |
-| `PUT /api/account/ai-key` `{ provider, model?, key }`    | checks, seals and saves it, replacing any; answers the `GET`                                                                                        |
-| `PATCH /api/account/ai-key` `{ model }`                  | changes the model of the saved key; answers the `GET`                                                                                               |
-| `DELETE /api/account/ai-key`                             | removes it; answers the `GET`                                                                                                                       |
-| `GET /api/account/ai-off`                                | `{ off }`: whether the person has No AI on, for every app's page as it loads                                                                        |
-| `PUT /api/account/ai-off` `{ off }`                      | turns No AI on (`true`) or off (`false`); answers the `GET /api/account/ai-key` state; `400 invalid_off` for no boolean                             |
-| `PUT` / `PATCH` / `DELETE /api/account/teams/:id/ai-key` | the same, for the team's key: its admins only (`403 admin_only`; not a joined member: `404 not_found`); answers the `GET`                           |
-| `POST /api/account/ai-key/check`                         | checks the saved key with its provider now ([Checking a saved key](#checking-a-saved-key)); answers `{ health }`                                    |
-| `POST /api/account/teams/:id/ai-key/check`               | the same, for the team's key: its admins only                                                                                                       |
-| `PUT /api/account/teams/:id/ai-use` `{ use }`            | the person's own choice in the team's work, `'own'` or `'built-in'`; any joined member (else `404 not_found`); `400 invalid_use`; answers the `GET` |
+| Route                                                           | Does                                                                                                                                                |
+| --------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `GET /api/account/ai-key`                                       | `{ available, off, key, myWork, teams, providers }`; never a key                                                                                    |
+| `GET /api/account/ai-off`                                       | `{ off }`: whether the person has No AI on, for every app's page as it loads                                                                        |
+| `PUT /api/account/ai-off` `{ off }`                             | turns No AI on (`true`) or off (`false`); answers the `GET /api/account/ai-key` state; `400 invalid_off` for no boolean                             |
+| `PUT /api/account/teams/:id/ai-key` `{ provider, model?, key }` | checks, seals and saves the space's key, replacing any; its admins only (`403 admin_only`; not a joined member: `404 not_found`); answers the `GET` |
+| `PATCH /api/account/teams/:id/ai-key` `{ model }`               | changes the model of the saved key; answers the `GET`                                                                                               |
+| `DELETE /api/account/teams/:id/ai-key`                          | removes it; answers the `GET`                                                                                                                       |
+| `POST /api/account/teams/:id/ai-key/check`                      | checks the saved key with its provider now ([Checking a saved key](#checking-a-saved-key)); its admins only; answers `{ health }`                   |
 
-The `GET /api/account/ai-key` answer also carries `off`, the person's No AI. `teams` is each team the person has joined, `{ id, name, canManage, key, use }`, `canManage` for its admins, `key`
-the team's without `hint` for a member who is not one, and `use` the person's own choice there (`'own'` with none
-saved).
+`:id` is any space's: a team's id, or `my_<account id>` for a My Work, shared or not. An unshared My Work answers its
+owner alone; to anyone else it is `404 not_found`, as any space they are not in.
+
+In the answer, `off` is the person's No AI. `myWork` is their own, `{ id, shared, key }`. `teams` is each other space
+they have joined, someone else's shared My Work included, `{ id, name, canManage, key, noAi, organisationNoAi }`,
+`canManage` for its admins. A `key` is null or `{ provider, model, hint, setAt }`, its `hint` empty for a member who is
+not an admin. The top-level `key` is always null: a page loaded before personal keys went reads it as none.
 
 `available` is false, and every write answers `503 ai_keys_unavailable`, while this deployment has no `AI_KEY_SECRET`:
 it fails closed, and keeps no key it could not seal.
@@ -238,7 +260,7 @@ cannot be pointed at an internal service.
 
 ### Checking a saved key
 
-`POST /api/account/ai-key/check` (and a team's, for its admins) opens the saved key and makes the same cheap call
+`POST /api/account/teams/:id/ai-key/check` (its admins only) opens the saved key and makes the same cheap call
 saving makes ([Saving checks the key](#saving-checks-the-key)): nothing is spent, nothing is saved, and the key goes
 only to its own provider's fixed host, as every call on it does. It answers `{ health: { state, checkedAt } }`,
 `state` one of `working`, `rejected`, `no-credit`, `model-unavailable`, `unreachable` (the provider could not be
@@ -253,16 +275,19 @@ state }`, never the key. Nothing is kept: Settings asks again each time it opens
   (`sid`) is still live, so a change never outlives Sign out (an access token alone lives out its 15 minutes). Never a
   guest, an API token or an agent: the internal door below only reads. An app's server that is sent a person's bearer
   could use it here for those 15 minutes, as for every bearer setting; the change email is the person's warning.
-- A team key, only a team admin.
-- Each team key change goes to the team's audit log as `team_ai_key_changed` ([Team events for the audit
+- Only a space's admin: in My Work, its owner and anyone they made an admin of it.
+- Each change of a key goes to the space's audit log as `team_ai_key_changed` ([Team events for the audit
   log](accounts.md#team-events-for-the-audit-log)), its detail `{ change: 'set' | 'replaced' | 'model' | 'removed',
-provider }`, in the same batch as the change.
-- Each change of a key (set, replaced, removed; not a model change) is emailed, after the answer: a personal key to
-  the account's own verified address, a team key to each of the team's joined admins with a verified address. **Your
-  AI Key Was Changed**: what changed, the provider, who did it and when (in the
+provider }`, in the same batch as the change. An unshared My Work has no audit log.
+- Each change of a key (set, replaced, removed; not a model change) is emailed, after the answer, to each of
+  the space's joined admins with a verified address, and an unshared My Work's to its owner. **A Space's AI Key Was
+  Changed**: the space, what changed, the provider, who did it and when (in the
   reader's own time zone, named), and "If this wasn't you, remove the key in
   Settings and revoke it with the provider". No email holds any part of a key, its hint included. These are account
   messages: they cannot be turned off.
+- A key that goes because the person who added it left, was removed or closed their account is emailed the same way,
+  once, to the admins who remain: the space, the company, who had added it, and that AI there is built-in AI until an
+  admin adds another key (`aiKeyLeavingStep`).
 - Writes are limited to 10 a minute per account and 10 a minute per network range across accounts
   (`AI_KEY_WRITE_LIMITER`), since each save calls a provider: saving is no way to test a list of stolen keys. A body
   over 4 KB is refused unread (`413 too_large`).
@@ -283,29 +308,31 @@ provider }`, in the same batch as the change.
   sent; accounts introspects it itself, and it must be live, an account's (never a guest's), and minted for this very
   client. So an app can only get the key of the person whose request it is serving. There is no way to ask for a key
   by account or team id alone.
-- **A team key only for a member.** `teamId` (optional) names the item's team; accounts reads the person's membership
-  itself, now. Not a joined member, and the team's key is not answered.
+- **A space's key only for a member.** `teamId` names the item's space, a team's id or `my_<account id>`; accounts
+  reads the person's membership itself, now. Someone's own My Work needs no membership row. Anyone else who is not a
+  joined member is answered `{ source: null }`, so the included AI answers.
+- **No space, no key.** A request with no `teamId` is answered `{ source: null }`: accounts never guesses a space, and
+  never answers a personal key.
 - **A key only to an app that calls a model.** `want: 'key'` is answered only to the apps listed in
   `AI_KEY_READERS` (every product: livediagram, liveplanner, livedocuments, livedesign, livehuddle,
   liveknowledge and livesites, since [Every AI feature honours the choice](#every-ai-feature-honours-the-choice); an app that
   adopts the key is added in the same change), else `403 not_a_key_reader`. Every registered app may ask `which`.
 - **No AI first.** A person with No AI on is answered `403 ai_off` for either `want`, before the master secret is
   checked, so it holds on a deployment that keeps no keys too; `aiKeyFor` reads it as `off`.
-- **The member's choice.** With a `teamId` whose team has no key, the person's own key is answered only while their
-  choice in that team's work is My Own Key; Built-In AI answers `{ source: null }`, so the app runs built-in AI
-  ([Your choice in a team's work](#your-choice-in-a-teams-work)).
-- **`want`**: `key` answers `{ source: 'team' | 'account', provider, model, key }`; `which` answers the same without
+- **`want`**: `key` answers `{ source: 'team', provider, model, key }` (`team` for any space, My Work included); `which` answers the same without
   `key` (for a settings view saying which applies); none applies: `{ source: null }`. A key that will not open
   answers `409 ai_key_unreadable` `{ source }`, so the app says so rather than quietly using another.
 - **Limited** to 120 calls a minute per account for each of `key` and `which`, counted apart (`AI_KEY_LIMITER`),
   `429 rate_limited`, so a page reading which key applies never uses up the calls a model needs.
+- **An answer saying `source: 'account'`** comes only from an accounts Worker older than space keys. `aiKeyFor` reads it as
+  no key (`none`), so a personal key is never used while one Worker is deployed before another.
 - **Not cached.** Every answer is `no-store`. The app holds the plain key in the one request's memory and drops it
   when the call ends: never in KV, a Durable Object's storage, a module global, a log or telemetry. A key removed or
   replaced stops being answered at once, so it stops working at the next call.
 
 Unset `AI_KEY_SECRET`, the door answers `503 ai_keys_unavailable`, which `aiKeyFor` reads as no key (`none`): a
 deployment that keeps no keys has none to apply, and Settings already says "Built-in AI still works". An app that cannot get an answer (accounts down,
-slow, rate limited) for a signed-in person refuses the call in words ("Your AI key settings couldn't be reached just
+slow, rate limited) for a signed-in person refuses the call in words ("This space's AI settings couldn't be reached just
 now"), never sending the person's words to built-in AI on a guess; an app with no accounts to ask (self-hosted) has
 no shared keys.
 
@@ -313,11 +340,10 @@ no shared keys.
 
 Owner, 2026-12-12: "I want a work item that allows a user to not use any AI. We should offer this on the Choose your
 AI welcome screen under your own key. When a user sets this setting on their account, they never see the AI features
-like Describe, Ask AI etc in any App. They can then turn the setting off again to get it back". No AI is the third AI
-source beside built-in AI and a key: the person's choice to have no AI at all.
+like Describe, Ask AI etc in any App. They can then turn the setting off again to get it back". No AI is the person's own choice to have no AI at all, whatever key a space has.
 
-- **Where it is set.** Settings › AI's Which AI switch ([Settings](#settings)), and the welcome's Your AI step, where
-  it is the third option, under Your own key, with its own item in the picture ([onboarding.md](onboarding.md)).
+- **Where it is set.** Settings › AI's AI for You ([Settings](#settings)), and the welcome's Your AI step, where
+  it is an option beside built-in AI and a key, with its own item in the picture ([onboarding.md](onboarding.md)).
 - **Where it is kept.** On the account, as `noAi: true` in its `all` settings row (`NO_AI_KEY`,
   `@liveworkspace/settings`), the store every app already reads, so it needs no table or column of its own. Turning
   it off takes the key out. Only `PUT /api/account/ai-off` writes it: any other settings write that names it is
@@ -355,8 +381,8 @@ source beside built-in AI and a key: the person's choice to have no AI at all.
 Owner, 2026-12-13: a team's admins, and an organisation's admins for all of its teams, can turn AI off in that work,
 beside each person's own No AI. A company that keeps AI off its shared work sets it once.
 
-- **Where it is set.** A team's admins: Settings › AI, on the team's row under Your Teams, the **AI in This
-  Team's Work** switch (on by default). An organisation's admins: the organisation page's menu, **AI in Teams**, a
+- **Where it is set.** A team's admins: Settings › AI, on the team's row under Keys by Space, the **AI in This
+  Space** switch (on by default). An organisation's admins: the organisation page's menu, **AI in Teams**, a
   dialog with one switch, **AI in This Organisation's Teams**, covering every team in it, now and as teams join. With
   the organisation's switch off, each of its teams' rows says "Its organisation turned AI off" and its own switch
   can't be turned on.
@@ -364,7 +390,7 @@ beside each person's own No AI. A company that keeps AI off its shared work sets
   `PUT /api/account/teams/:id/ai-off { off }` (the team's admins: `403 admin_only`; not a joined member `404 not_found`) and `PUT /api/account/organisations/:id/ai-off { off }` (its admins). A team's change goes to the team's audit log as `team_ai_off_changed` (`{ off }`); an organisation's to the
   organisation's audit log (organisations.md "AI in Teams").
 - **What it covers.** Only the team's work: an item in the team, for every member and guest in it. AI in it is off
-  while the team's switch or its organisation's is off. Each person's own work (My Work) keeps their own choice. A
+  while the team's switch or its organisation's is off. My Work has no such switch, shared or not: No AI is its owner's own choice. A
   person's No AI still turns AI off everywhere for them.
 - **Hidden and refused, as a person's.** An editor opening a team's item reads the flag for that team
   (`GET /api/account/ai-off?team=<id>`, `{ off, by }`, `by` one of `'account' | 'team' | 'organisation'`, null when on),
@@ -403,21 +429,31 @@ beside each person's own No AI. A company that keeps AI off its shared work sets
 
 Losing the secret makes every stored key unreadable: each person and team saves theirs again. Nothing else breaks.
 
+## Moving a personal key
+
+Every 15 minutes, in the cron that re-seals keys, each `account` row left from when a person could hold a key of their
+own is opened and sealed again as their My Work's (`moveAccountKeys`), with its provider, model, hint and date. A sealed
+key names its owner, so only the Worker can move it, never a migration.
+
+- Saving the new row and removing the old one are one batch, and both happen only if the old row is still the one that was
+  read. Run twice, or at once, it changes nothing the second time.
+- My Work already has a key: that one is kept and the old row is deleted.
+- One that will not open stays where it is, unused, and is counted. Nothing hands it out: no door reads an `account` row.
+- Logged as `[ai-keys] moved { moved, dropped, unreadable }`, never a key.
+
 ## Deletion and export
 
-- **Closing an account** deletes its personal key, in the same steps as its settings ([Closing an
-  account](accounts.md#closing-an-account) step 2). Its team keys stay with their teams; their "set by" reads "Deleted
-  account". A team key the account set goes too (below).
+- **Closing an account** deletes its My Work's key, whoever added it, in the same steps as its settings ([Closing an
+  account](accounts.md#closing-an-account) step 2), and every other space's key the account added.
 - **Deleting a team** (and the last member leaving, and a team closing with the account that ran it alone) deletes the
   team's key in the same batch.
-- **Leaving or being removed** from a team ends the person's use of its key at once (above). A team key the person
-  set goes with them, in the same batch, written to the audit log as removed: their provider bills it, and once out
-  of the team they could no longer remove it. A key another admin set stays.
+- **Leaving or being removed** from a space ends the person's use of its key at once (above). A key the person added
+  goes with them, in the same batch, written to the audit log as removed, and the remaining admins are emailed
+  ([When people join and leave](#when-people-join-and-leave)). So does one an organisation's admin added to a team they
+  never joined, when they stop being its admin. A key another admin added stays.
 - **While the provider is asked about a new key**, the team may be deleted, its admin removed or made a member, or the
   account closed: the write checks again that the person may set it, and a key that may no longer be set is not kept,
   logged or emailed about.
-- **A member's choice in a team's work** goes when they leave or are removed, when the team is deleted, and when the
-  account closes, each in the same batch ([Your choice in a team's work](#your-choice-in-a-teams-work)).
 - **Download Your Data** never includes a key, sealed or not, nor its hint ([data-export.md](data-export.md)).
 
 ## Never readable
@@ -431,16 +467,16 @@ log line, error and email the code paths make for a planted key.
 
 ### Every AI feature honours the choice
 
-Owner, 2026-11-22: every AI touchpoint "tells the user whether it uses the built in AI or their own key, and takes
-them to the settings page on the AI category so they can add their own key". So every model call an app makes for a
-person follows [Which key wins](#which-key-wins), and says which AI it runs on.
+Owner, 2026-11-22: every AI touchpoint tells the person whether it uses built-in AI or a key, and takes them to
+Settings on the AI category. So every model call an app makes for a
+person follows [Which key is used where](#which-key-is-used-where), and says which AI it runs on.
 
 - **Who has a key to use.** A request a signed-in person makes in person (their account's access token, sent as the
   bearer). An API token, a workbench session, a guest and a link visitor have no key: their calls run on built-in
   AI. So does work no person's request is behind (an Automation's AI steps, liveknowledge's conflict check), as
   above.
 - **One door.** The app's server asks accounts `want: 'key'` (`aiKeyFor`) with the person's token and the item's
-  team (none before an item exists, as for Describe a Plan), then hands `@liveworkspace/ai`'s `ownKeyOf` the answer:
+  space (none before an item exists, as for Describe a Plan, so built-in AI), then hands `@liveworkspace/ai`'s `ownKeyOf` the answer:
   a key makes the call on the provider's own API through `callModel` (its address checked where it leaves,
   `providerFetch`), anything else runs on built-in AI. Accounts could not answer: the call is refused in words, as
   above. A key that is set but does not open: refused, `ai_key_unreadable`.
@@ -466,9 +502,8 @@ Page, liveplanner's Add from Photo and liveknowledge's Ask, Describe to Set Up a
 
 - **Built-in AI**: a small sparkle mark, "Built-in AI", and the feature's own allowance as its quiet second line
   ("Plans and forms share 20 drafts a day").
-- **Your Key** (or **Your Team's Key**, **This Knowledgebase's Key**): a mark in the provider's tone, the provider
-  and model ("Anthropic · Claude Sonnet 5.5"), never any part of the key, its hint included. "No daily limits" as the
-  second line.
+- **This Space's Key** (or **This Knowledgebase's Key**): a mark in the provider's tone, the provider and model
+  ("Anthropic · Claude Sonnet 5.5"), never any part of the key, its hint included. "No daily limits" as the second line.
 - **Key Needs Attention**: a warning mark and the failure's fixed words ("Claude did not accept the API key"), with
   **Fix Key**. It shows after a call answered `ai_key_failed`, until the next answer or a change of key. The words are
   drawn once, on the line: the dialog's own refusal callout stays out of sight then, still read out as an alert.
@@ -476,23 +511,22 @@ Page, liveplanner's Add from Photo and liveknowledge's Ask, Describe to Set Up a
   **Change** on a key. It opens the Settings panel on the AI category over the open dialog, which stays open
   underneath with what was typed. Escape closes Settings first.
 - **Who gets the action.** Anyone who can use the feature sees the line. The action is only for someone who can
-  change what applies: a signed-in account for their own key; for a team key, the team's admins (a member sees
-  "Your Team's Key" with the tooltip "Only the team's admins can change it"); for a knowledgebase's own key, its
-  Editors (opening its AI Settings). A guest sees no line: the features are for signed-in people.
+  change what applies: the space's admins (a member sees "Only this space's admins can change it."); for a
+  knowledgebase's own key, its Editors (opening its AI Settings). A guest sees no line: the features are for signed-in
+  people.
 - **Closing Settings re-reads it, with no reload.** Settings › AI announces each change it makes
   (`liveworkspace:ai-key-changed`, carrying no key), and every mounted line reads `GET /api/account/ai-key` again; the
   next request follows the new answer by itself, since the server asks accounts on every call.
 - **Which line applies** is worked out in the page from the same `GET /api/account/ai-key` Settings reads: the item's
-  team's key for a joined member, else the person's own unless their choice in that team's work is Built-In AI, else
-  built-in AI. liveknowledge reads its own `GET ai`
-  instead, which knows the knowledgebase's key.
+  space's key for someone in it, else built-in AI. With no item (Describe a Plan) it is built-in AI. liveknowledge reads
+  its own `GET ai` instead, which knows the knowledgebase's key.
 - **Telemetry.** `UI Opened AiSourceSettings` when the action opens Settings, and `UI Added AiSourceKey` when a line
   that opened Settings turns from built-in AI to a key. Neither carries a provider, model or key.
 
 ### Each app
 
 - **liveknowledge**: Ask, Draft a Page and Describe to Set Up follow the order above (its own knowledgebase key, the
-  knowledgebase's team's, the person's, built-in AI); its background conflict check uses the knowledgebase's key or
+  key of the space it is in, built-in AI); its background conflict check uses the knowledgebase's key or
   built-in AI only. AI Settings and Ask's Answer With say which is in use and link to the shared setting
   ([search-and-ask.md](../../../../liveknowledge/docs/specs/030-knowledgebase/search-and-ask.md#which-key-answers)).
 - **liveplanner**: Describe a Plan, Describe a Form and Describe a Rule
@@ -500,18 +534,19 @@ Page, liveplanner's Add from Photo and liveknowledge's Ask, Describe to Set Up a
   from Photo, whose read sends a photo on Ask's rules and day
   ([card-from-photo.md](../../../../liveplanner/docs/specs/026-plan/card-from-photo.md#which-ai-reads-it); built-in AI
   reads it as [ask.md "Built-in AI reads pictures"](../020-ask/ask.md#built-in-ai-reads-pictures) says).
-- **Every app's Automations**: Describe a Rule runs on the person's key; the AI steps run on built-in AI
+- **Every app's Automations**: Describe a Rule runs on the item's space's key; the AI steps run on built-in AI
   ([automations.md](../018-automations/automations.md#ai)).
 - **Every app but liveknowledge**: Ask AI in the footer's Tools ([ask.md](../020-ask/ask.md)), whose source line is the
   AI pill in its field: which AI the next question runs on, and Answer With to switch between built-in AI and the key.
 - **livedocuments**: Describe a Page, on Ask's rules and day
   ([describe-a-page.md](../../../../livedocuments/docs/specs/007-editor/describe-a-page.md#which-ai-makes-it)).
-- **livediagram**: the photo reader, which sends the diagram's team so its key applies ([note-reader.md](../../../../livediagram/docs/specs/021-event-storming/note-reader.md#which-ai-reads-the-notes)), Send to Knowledge Base's summary ([send-to-knowledge.md](../004-index/send-to-knowledge.md#the-summary)), and Draw with AI, on Ask's rules and day ([ai-drawing.md](../../../../livediagram/docs/specs/024-agents/ai-drawing.md#which-ai-draws-it-and-what-it-costs)).
+- **livediagram**: the photo reader, which sends the diagram so its space's key applies ([note-reader.md](../../../../livediagram/docs/specs/021-event-storming/note-reader.md#which-ai-reads-the-notes)), Send to Knowledge Base's summary ([send-to-knowledge.md](../004-index/send-to-knowledge.md#the-summary)), and Draw with AI, on Ask's rules and day ([ai-drawing.md](../../../../livediagram/docs/specs/024-agents/ai-drawing.md#which-ai-draws-it-and-what-it-costs)).
   Its way in is [Build with AI](../../../../livediagram/docs/specs/019-marketing/build-with-ai.md#your-own-ai-key).
 
 ## What it costs
 
 One extra service-binding call per model call, on the app's server, never on a page load: the client check (kept per
-isolate for five minutes), the token's introspection, one rate-limit count, one indexed read of the key rows (and one
-of the membership, with a team), and one HKDF and AES-GCM open. Settings reads the category's state in one call per open
-of it: the person's key row, and their teams with their keys in one query.
+isolate for five minutes), the token's introspection, one rate-limit count, one read of the person's No AI, one
+indexed read of the space's key row with the membership in the same query, one read of a team's No AI (none for a My
+Work), and one HKDF and AES-GCM open. With no space, the No AI read alone. Settings reads the category's state in one call per open
+of it: their My Work's key and their spaces with their keys, one query each.
