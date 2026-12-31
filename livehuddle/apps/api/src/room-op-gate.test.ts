@@ -281,6 +281,11 @@ describe('gateClientOp', () => {
     expect(
       gateClientOp({ kind: 'tab-meta', tabId: 't1', patch: {}, clear: ['name'] }, scoped),
     ).toEqual(DROP);
+    // A connected tab's file name beside its own (connected-tabs.md "A tab's own name") is its name too.
+    const fileName = { kind: 'tab-meta', tabId: 't1', patch: { targetName: 'Plan' } };
+    expect(gateClientOp(fileName, scoped)).toEqual(DROP);
+    expect(gateClientOp({ ...fileName, patch: {}, clear: ['targetName'] }, scoped)).toEqual(DROP);
+    expect(gateClientOp(fileName, as('edit'))).toEqual(relay(false));
     expect(
       gateClientOp({ kind: 'tab-meta', tabId: 't1', patch: { name: 'Plan' } }, as('edit')),
     ).toEqual(relay(false));

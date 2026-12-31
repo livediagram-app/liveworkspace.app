@@ -45,18 +45,20 @@ listing body uses the ~500-word description).
 ## Tone & brand
 
 Inherits [16](marketing-site.md) and [00-purpose](../001-project-vision/purpose.md): plain,
-confident, understated; multiplayer-from-the-start pages (logos, wireframes
-and photos) for teams who make things together. Lead with the hook:
-the editor works without signing in (open a link, make, share). Be honest about trade-offs (realtime is last-write-wins,
-not CRDT). Say "free, MIT-licensed, almost every feature on the free plan" where the
+confident, understated; a multiplayer-from-the-start website builder for teams who
+already make a site's parts together. It never claims livedesign's logos, wireframes,
+photos or 3D models, except a design placed on a site. Lead with the hook:
+the editor works without signing in (open a link, build, publish), and say that
+publishing asks for a free account. Be honest about trade-offs (realtime is last-write-wins,
+not CRDT). A Pro feature that is built but not switched on, such as custom domains, stays out until it is. Say "free, MIT-licensed, almost every feature on the free plan" where the
 format allows ([03](../002-project-scope/open-source-and-business-model.md)). Product name
-**livesites** (lowercase); brand colour rose `#f43f5e`, text and fills in `#be123c`
-([01-color-scheme](../004-interface-design/color-scheme.md)). No em dashes in the copy.
+**livesites** (lowercase); brand colour cyan `#06b6d4`, text and fills in `#155e75`
+(`packages/tailwind-config/theme.css`). No em dashes in the copy.
 
 ## Media
 
 Binary assets live under `marketing/media/` (see its README for the suggested
 sub-layout and brand guidance). Prefer SVG for logos and optimised PNG / WebP
-for screenshots; screenshots should show a real logo or wireframe with visible
+for screenshots; screenshots should show a real site being built, with visible
 multiplayer cursors, since "no sign-in, real-time" is the pitch. Keep heavy
 binaries out of git where practical.

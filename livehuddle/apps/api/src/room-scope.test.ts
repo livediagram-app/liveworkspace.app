@@ -128,6 +128,18 @@ describe('scopedTabOp (a scoped whole-tab op carries the stored name)', () => {
     });
   });
 
+  // liveworkspace/docs/specs/004-index/connected-tabs.md "A tab's own name": a receiver merges the tab over its own, so
+  // one that says no file name leaves the receiver's as it was.
+  it("drops a connected tab's file name from it, whether or not the store names the tab", () => {
+    const named = { ...op, tab: { ...op.tab, targetName: 'Launch plan' } };
+    expect(scopedTabOp(named, 't1', () => 'Board')).toEqual({
+      ...op,
+      tab: { ...op.tab, name: 'Board' },
+    });
+    expect(scopedTabOp(named, 't1', () => null)).toEqual(op);
+    expect(scopedTabOp(named, null, () => 'Board')).toBe(named);
+  });
+
   it('leaves an unscoped op, another kind, or a tab with no stored name alone', () => {
     const lookup = () => 'Board';
     expect(scopedTabOp(op, null, lookup)).toBe(op);
