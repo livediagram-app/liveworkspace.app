@@ -2,7 +2,7 @@
 
 // A form's Summary (docs/specs/030-forms/forms.md "The Summary"): its responses summed up question by question, in
 // place of the form, read from the cards or the sheet rows they became. Loaded only when Summary is opened.
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import {
   cardRoundResponses,
   nextRoundName,
@@ -89,6 +89,22 @@ function SheetSummary(props: ViewProps) {
   return <SummaryView read={useSheetRows(props.form)} unit="row" {...props} />;
 }
 
+// Start New Round. `onGone`: it left the page with the focus on it, asked as it goes, while that can still be told.
+function StartButton({ onClick, onGone }: { onClick: () => void; onGone: () => void }) {
+  const ref = useRef<HTMLButtonElement>(null);
+  useLayoutEffect(() => {
+    const button = ref.current;
+    return () => {
+      if (button && document.activeElement === button) onGone();
+    };
+  }, [onGone]);
+  return (
+    <Button ref={ref} variant="secondary" size="sm" onClick={onClick}>
+      Start New Round
+    </Button>
+  );
+}
+
 function SummaryView({
   form,
   read,
@@ -105,14 +121,21 @@ function SummaryView({
   const [picked, setPicked] = useState<RoundPick | null>(null);
   const pick: RoundPick =
     picked === null || (picked !== 'all' && picked > current) ? current : picked;
-  const [starting, setStarting] = useState(false);
-  // The first round moves Start New Round beside the picker, so the button the dialog would hand focus back to is
-  // gone: the picker, which then shows the new round, takes it.
+  // The dialog, by what it was opened to start.
+  const [starting, setStarting] = useState<'first' | 'next' | null>(null);
+  // The first round, whoever starts it, moves Start New Round beside the picker, so the button that had the focus, or
+  // the one the dialog would hand it back to, is gone: the picker, which then shows the new round, takes it. Only a
+  // focus left on nothing, so never someone's typing elsewhere.
   const head = useRef<HTMLDivElement>(null);
-  const startedFirst = useRef(false);
+  const handBack = useRef(false);
+  const buttonGone = useCallback(() => {
+    handBack.current = true;
+  }, []);
   useEffect(() => {
-    if (starting || !rounds || !startedFirst.current) return;
-    startedFirst.current = false;
+    if (starting || !handBack.current) return;
+    handBack.current = false;
+    const active = document.activeElement;
+    if (!rounds || (active && active !== document.body)) return;
     head.current?.querySelector('select')?.focus();
   }, [starting, rounds]);
   const summary = useMemo(
@@ -172,9 +195,7 @@ function SummaryView({
   ].filter(Boolean);
   // Beside the picker once there are rounds to pick, and beside Open until then.
   const startButton = actions ? (
-    <Button variant="secondary" size="sm" onClick={() => setStarting(true)}>
-      Start New Round
-    </Button>
+    <StartButton onClick={() => setStarting(rounds ? 'next' : 'first')} onGone={buttonGone} />
   ) : null;
   return (
     <div className="flex flex-col gap-3">
@@ -271,13 +292,13 @@ function SummaryView({
           initial={nextRoundName(form)}
           onSave={async (given) => {
             const failed = await actions.start(current, given);
-            if (failed === null) {
-              setPicked(null);
-              if (!rounds) startedFirst.current = true;
-            }
+            if (failed === null) setPicked(null);
             return failed;
           }}
-          onClose={() => setStarting(false)}
+          onClose={() => {
+            handBack.current = starting === 'first';
+            setStarting(null);
+          }}
         />
       ) : null}
     </div>

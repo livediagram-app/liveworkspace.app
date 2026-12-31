@@ -1108,8 +1108,9 @@ fail (the accounts site down), step 1 has already ended the session in every app
 
 **On liveworkspace.app.** Its Sign out (Better Auth's `POST /api/auth/sign-out`, same site) first deletes every app's
 tokens issued on the session, then Better Auth deletes the session and its cookie. Settings › Security's Sign Out of
-another device and Sign Out Others (Better Auth's `revoke-session`, `revoke-other-sessions`, and `revoke-sessions`)
-do the same for the sessions they end, so that device's apps are signed out with it. When the session can't be read or
+another device and Sign Out Others ([Where You're Signed In](#every-account-setting-in-every-app)) do the same for the
+sessions they end, so that device's apps are signed out with it, and so do Better Auth's own `revoke-session`,
+`revoke-other-sessions` and `revoke-sessions`, which no page calls. When the session can't be read or
 its tokens can't be deleted (the database down), the request fails with `503`, the cookie kept, rather than answer
 signed out with the session and its apps' tokens still alive.
 
@@ -1166,7 +1167,7 @@ The Settings panel shows every account setting in place wherever it opens, so no
 person to liveworkspace.app. Over the app's bearer (the access token the accounts Worker minted for one of the app
 APIs, through the app's router at `/api/workspace/account/…`, [The API](#the-api)) the account API answers, beside
 teams, settings, the profile and phone devices: API tokens, AI keys ([ai-keys.md](ai-keys.md)), Download Your Data, Where You're Signed In and Sign-in
-Methods. API tokens and Download Your Data are the session door's own handlers on both doors; the sessions and
+Methods. API tokens, Download Your Data and the sessions are the session door's own handlers on both doors; the
 sign-in methods routes are the bearer's (liveworkspace.app's Settings uses Better Auth's own endpoints for those).
 
 **The trade-off, accepted.** These routes make an app's access token as strong as the liveworkspace session for them.
@@ -1194,7 +1195,12 @@ account's own sessions (any other id is `404`), and `POST /api/account/sessions/
 the current. Each ends as Sign out ends one ([Signing out](#signing-out)): every app's tokens issued on it go, then
 the session. A token whose session has already gone has no current session, so revoke-others refuses it
 (`409 no_current_session`). Ending the current session signs this app out at its next refresh (its access token
-lasts until then).
+lasts until then). liveworkspace.app's own Settings asks the same three routes with its session cookie, whose session
+is the current one: signed out is `401`, a write must come from the site itself (`403 cross_origin`), and a session's
+token never reaches the page. It never asks Better Auth's own `list-sessions`, which refuses a session over a day old
+(`403 SESSION_NOT_FRESH`) and would leave most people with no list; that rule stays as it is for Better Auth's other
+endpoints. On either door a refusal is logged with its door, route, status and code, never an id or a token, and the
+page logs the status and code of a list or a sign-out that failed.
 
 **Sign-in Methods.** `GET /api/account/sign-in-methods` answers `{ google, github }`, each `connected` when that
 provider's account is linked, `available` when it isn't and this Worker has that provider's client id and secret, `off`
@@ -2254,9 +2260,9 @@ sessions and connects Google, a trade-off accepted on purpose
 | `GET` / `POST /api/account/tokens`                                                        | lists / makes a token (the secret once); bearer too                                                                                                                                                                   |
 | `DELETE /api/account/tokens/:id`                                                          | revokes one; bearer too                                                                                                                                                                                               |
 | `GET` / `POST /api/account/data-export`                                                   | their export and their teams' / starts one ([data-export.md](data-export.md)); bearer too                                                                                                                             |
-| `GET /api/account/sessions`                                                               | bearer only: `{ sessions: [{ id, current, userAgent, createdAt, updatedAt }] }`, never a session's token                                                                                                              |
-| `DELETE /api/account/sessions/:id`                                                        | bearer only: ends one of their sessions and its apps' tokens: `{ id }`                                                                                                                                                |
-| `POST /api/account/sessions/revoke-others`                                                | bearer only: ends every session but the token's own: `{ ended }`                                                                                                                                                      |
+| `GET /api/account/sessions`                                                               | `{ sessions: [{ id, current, userAgent, createdAt, updatedAt }] }`, never a session's token; bearer too                                                                                                               |
+| `DELETE /api/account/sessions/:id`                                                        | ends one of their sessions and its apps' tokens: `{ id }`; bearer too                                                                                                                                                 |
+| `POST /api/account/sessions/revoke-others`                                                | ends every session but the current one: `{ ended }`; bearer too                                                                                                                                                       |
 | `GET /api/account/sign-in-methods`                                                        | bearer only: `{ google: 'connected' \| 'available' \| 'off' }`                                                                                                                                                        |
 | `POST /api/account/sign-in-methods/google` `{ callbackURL }`                              | bearer only: `{ url }`, the hop that starts connecting Google                                                                                                                                                         |
 | `GET /api/account/profile?timeZone=`                                                      | their profile: `{ profile }`, noting the browser's zone when no zone was picked                                                                                                                                       |

@@ -13,15 +13,14 @@ import {
 } from '@liveworkspace/sites/sign-in-refusals';
 
 // The Profile's Sign-in and Security (liveworkspace/docs/specs/010-site/site.md "Settings", "Profile"): how the person signs in and
-// where they are signed in, from the accounts Worker: Better Auth's own session endpoints on liveworkspace.app, the
-// account API's bearer door (bearer-security.ts) in an editor and an app's Explorer. The host hands them over as
+// where they are signed in, from the accounts Worker: liveworkspace.app's session cookie there, the account API's
+// bearer door (bearer-security.ts) in an editor and an app's Explorer. The host hands them over as
 // `AccountSecurity`, and the rows are drawn in place wherever a signed-in account opens Settings.
 
 /** One place the person is signed in. */
 export type AccountSession = {
+  // What signs it out too.
   id: string;
-  // What revokes it: the session's token on liveworkspace.app, its id over the bearer door.
-  token: string;
   current: boolean;
   userAgent: string | null;
   // ISO times.
@@ -38,7 +37,7 @@ export type AccountSignInMethods = { google: SignInMethodState; github: SignInMe
 /** What the host's door can do for Sign-in and Security. Each answers null (or false) when refused. */
 export type AccountSecurity = {
   sessions: () => Promise<AccountSession[] | null>;
-  revokeSession: (token: string) => Promise<boolean>;
+  revokeSession: (id: string) => Promise<boolean>;
   // Signing out of every other session at once, where the host can (else no Sign Out Others).
   revokeOtherSessions?: () => Promise<boolean>;
   signInMethods: () => Promise<AccountSignInMethods | null>;
@@ -505,7 +504,7 @@ export function SessionsRows({ security }: { security: AccountSecurity }) {
                 aria-label={`Sign out of ${deviceName(session.userAgent)}`}
                 data-session-sign-out=""
                 onClick={(e) =>
-                  void act(session.id, () => security.revokeSession(session.token), e.currentTarget)
+                  void act(session.id, () => security.revokeSession(session.id), e.currentTarget)
                 }
               >
                 {busy === session.id ? 'Signing out…' : 'Sign Out'}

@@ -85,6 +85,8 @@ test('Recent heads the menu with what was picked', async ({ page, pageErrors }) 
   const recent = menu(page).getByRole('group', { name: 'Recent' });
   await expect(recent.getByRole('option')).toHaveText([/^Divider/]);
   await expect(highlighted(page)).toHaveAttribute('data-slash-id', 'divider');
+  // The `/` went into the paragraph after the divider, not in its place.
+  await expect(writing(page).locator('.article-divider')).toHaveCount(1);
   expectNoPageErrors(pageErrors);
 });
 

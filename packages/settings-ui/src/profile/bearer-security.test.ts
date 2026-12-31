@@ -46,7 +46,6 @@ describe('bearerAccountSecurity', () => {
     expect(sessions).toEqual([
       {
         id: 's1',
-        token: 's1',
         current: true,
         userAgent: 'Chrome/120',
         createdAt: '2026-11-01T10:00:00.000Z',
@@ -54,14 +53,13 @@ describe('bearerAccountSecurity', () => {
       },
       {
         id: 's 2',
-        token: 's 2',
         current: false,
         userAgent: null,
         createdAt: new Date(1_790_000_000_000).toISOString(),
         updatedAt: new Date(1_790_000_000_000).toISOString(),
       },
     ]);
-    expect(await security.revokeSession(sessions![1]!.token)).toBe(true);
+    expect(await security.revokeSession(sessions![1]!.id)).toBe(true);
     expect(calls.at(-1)).toEqual(['/sessions/s%202', 'DELETE', undefined]);
   });
 
