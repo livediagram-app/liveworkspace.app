@@ -403,6 +403,7 @@ export * from './dashboard-cards';
 export * from './dashboard-embed';
 export * from './dashboard-card-style';
 export * from './dashboard-patch';
+export * from './form-patch';
 export * from './dashboard-ledger';
 export * from './slot-name';
 export * from '@liveworkspace/model-core/tab-names';

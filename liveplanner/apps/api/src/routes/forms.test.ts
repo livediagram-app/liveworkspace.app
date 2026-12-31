@@ -1193,6 +1193,8 @@ describe('an agent’s form write (docs/specs/030-forms/forms.md "Agents")', () 
       kind: 'tab-meta',
       tabId: 'ftab',
       patch: { name: 'Crash Report', form: { heading: 'Crash Report' } },
+      // What it changed, which is all an open editor takes.
+      formPatch: { set: { heading: 'Crash Report' } },
     });
   });
 

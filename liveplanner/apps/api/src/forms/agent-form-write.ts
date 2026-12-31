@@ -4,7 +4,7 @@
 // on but past its Close On or at its Response Limit takes none, so it is not locked (unless the write would open it
 // again). A lost race repeats once from the read.
 import type { RoomOp } from '@liveplanner/api-schema';
-import { THEMES, isTabThemeId, tabKindOf, type Tab } from '@liveplanner/project';
+import { THEMES, formPatch, isTabThemeId, tabKindOf, type Tab } from '@liveplanner/project';
 import {
   changesBeyondSettings,
   closedBySettings,
@@ -127,10 +127,14 @@ export async function writeAgentForm(
       }
       throw err;
     }
+    // With what it changed, so an editor's undo keeps its own edits apart from it (docs/specs/012-collaboration/
+    // collab-race-hardening.md "A form's changes travel with what changed").
+    const changed = formPatch(before, form);
     const op: RoomOp = {
       kind: 'tab-meta',
       tabId,
       patch: { name, form, ...(typeof theme === 'string' ? { theme } : {}) },
+      ...(changed ? { formPatch: changed } : {}),
     };
     await relayRoomOps(env, projectId, [op], '[forms] agent');
     console.info('[forms] agent.written', where);

@@ -8,7 +8,7 @@ import {
 import type { Tab } from '@liveplanner/project';
 import { apiLoadProject, apiLoadShared, apiLoadTabRevisioned } from '@/lib/api-client';
 import { track } from '@/lib/telemetry';
-import { rebaseLocalEdits } from './rebase-local-edits';
+import { rebaseLocalEdits, rebaseSnapshot } from './rebase-local-edits';
 import {
   useResyncRetry,
   type ResyncMissed,
@@ -182,17 +182,17 @@ export function useRoomResync(opts: {
         });
       // The list first, as a peer's `project-meta` op is applied (useRoomConnection): a tab added or deleted here
       // and not saved yet stays as it is here.
-      applyRemoteOp((prev) =>
+      const take = (rebase: typeof rebaseLocalEdits) => (prev: Tab[]) =>
         (list ? applyTabListOnScreen(prev, list, loaded, savedTabs) : prev).map((t) => {
           const next = byId.get(t.id);
           if (!next) return t;
           return {
-            ...rebaseLocalEdits(next, t, savedBefore.get(t.id)),
+            ...rebase(next, t, savedBefore.get(t.id)),
             folder: t.folder,
             folderColor: t.folderColor,
           };
-        }),
-      );
+        });
+      applyRemoteOp(Object.assign(take(rebaseLocalEdits), { onSnapshot: take(rebaseSnapshot) }));
       // The name as a peer's `project-meta` op sets it, except a rename here not saved yet, which
       // stays on screen while the baseline moves (so the autosave still writes it).
       if (list && list.name !== lastSavedNameRef.current) {

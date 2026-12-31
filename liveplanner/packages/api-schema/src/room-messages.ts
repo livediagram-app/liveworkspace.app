@@ -3,7 +3,13 @@ import type { TabSavedOp } from '@liveworkspace/api-schema/tab-delta';
 import type { AgentPresence } from '@liveworkspace/api-schema/agent-presence';
 import type { OpRefusedMessage } from '@liveworkspace/api-schema/room-refusal';
 import type { CollabKeyMessage } from '@liveworkspace/api-schema/collab-key';
-import type { DashboardPatch, ElementDelta, RoomElementOp, Tab } from '@liveplanner/project';
+import type {
+  DashboardPatch,
+  ElementDelta,
+  FormPatch,
+  RoomElementOp,
+  Tab,
+} from '@liveplanner/project';
 import type { ParticipantPresence } from './index';
 import type { DragPreviewPatch } from '@liveworkspace/element-model/drag-preview';
 import type { ChangesetRoomOp } from './changesets';
@@ -313,10 +319,12 @@ export type RoomOp =
       tabId: string;
       patch: Partial<Omit<Tab, 'elements'>>;
       clear?: string[];
-      // Set by the api when `patch.form` starts or renames a survey round and nothing else: a receiver takes the
-      // rounds from it and keeps its own form, and so does each of its undo snapshots, or undo would lose the edit
-      // made before the round (docs/specs/030-forms/forms.md "What else meets rounds"). An older editor takes the
-      // whole form.
+      // What changed in `patch.form` (docs/specs/012-collaboration/collab-race-hardening.md "A form's changes travel
+      // with what changed"): a receiver that has a form applies this alone, on screen and in each undo snapshot. Absent
+      // from an older sender; an older receiver takes the whole form.
+      formPatch?: FormPatch;
+      // Set by the api when `patch.form` starts or renames a survey round and nothing else: an editor that knows this
+      // and not `formPatch` takes the rounds from it and keeps its own form.
       formRounds?: true;
     }
   // ONE dot, placed (`delta: 1`) or taken back (`delta: -1`) by `voter` on

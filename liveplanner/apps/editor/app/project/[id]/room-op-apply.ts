@@ -10,9 +10,12 @@ import {
   settleTabFields,
   applyElementDelta,
   applyElementOps,
+  applyFormPatch,
   applyRoomElementOp,
   applyVoteDelta,
   mergeIncomingElement,
+  formPatch,
+  isFormPatch,
   voteDeltaApplies,
   type ElementDelta,
   type DashboardPatch,
@@ -51,6 +54,19 @@ function applyDashboardDelta(tab: Tab, patch: DashboardPatch): Tab {
   const next = dashboard === tab.dashboard ? tab : { ...tab, dashboard };
   seen.set(tab, next);
   return next;
+}
+
+// A form after a peer's change to it: only what changed (`formPatch`), so our own other edits stay and each undo snapshot
+// keeps what it holds. A whole form without one (or that ours cannot be matched with) is taken whole, never with fewer
+// rounds than ours; an api's from before `formPatch` that says `formRounds` changes the rounds alone.
+function formAfter(
+  mine: Tab['form'],
+  theirs: NonNullable<Tab['form']>,
+  op: Extract<RoomOp, { kind: 'tab-meta' }>,
+): Tab['form'] {
+  const changed = mine && isFormPatch(op.formPatch) ? applyFormPatch(mine, op.formPatch) : null;
+  if (changed) return changed;
+  return op.formRounds && mine ? keepRounds(theirs, mine) : takeRounds(mine, theirs);
 }
 
 export function applyRoomOpToTabs(tabs: Tab[], op: RoomOp): Tab[] {
@@ -134,13 +150,7 @@ export function applyRoomOpToTabs(tabs: Tab[], op: RoomOp): Tab[] {
           if (vote === undefined) delete merged.vote;
           else merged.vote = vote;
         }
-        // A peer on an older build knows nothing of a form's rounds: its copy never takes ours away.
-        // A round started or renamed changes the rounds alone, in the form each undo snapshot holds as well.
-        if (patch.form)
-          merged.form =
-            op.formRounds && tab.form
-              ? keepRounds(patch.form, tab.form)
-              : takeRounds(tab.form, patch.form);
+        if (patch.form) merged.form = formAfter(tab.form, patch.form, op);
         // Fields the sender removed (docs/specs/012-collaboration/collab-race-hardening.md); never one a patch can't touch.
         for (const key of Array.isArray(op.clear) ? op.clear : []) {
           if (!META_SKIP.has(key)) delete (merged as Record<string, unknown>)[key];
@@ -279,4 +289,13 @@ function mergeOpOverLocal(tab: Tab, op: Extract<ElementOp, { kind: 'add' | 'upda
   const local = tab.elements.find((e) => e.id === op.element.id);
   if (!local) return op;
   return { ...op, element: mergeIncomingElement(local, op.element) };
+}
+
+// A whole form from a sender that does not say what changed in it (an older editor or api), with what that is: the
+// difference from `saved`, the tab as everyone last had it. Any other op as it is.
+export function withFormPatch(op: RoomOp, saved: Tab | undefined): RoomOp {
+  if (op.kind !== 'tab-meta' || !op.patch?.form || op.formRounds || isFormPatch(op.formPatch))
+    return op;
+  const patch = formPatch(saved?.form, takeRounds(saved?.form, op.patch.form));
+  return patch ? { ...op, formPatch: patch } : op;
 }

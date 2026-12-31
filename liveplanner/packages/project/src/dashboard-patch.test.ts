@@ -177,6 +177,15 @@ describe('applyDashboardPatch', () => {
       expect(applyDashboardPatch(base, sent(base, after))).toEqual(after);
   });
 
+  it('keeps a row’s only slot when it is dragged into another row', () => {
+    const base = layout();
+    base.rows.push({ id: 'r3', height: 320, slots: [{ id: 's5', span: 12 }] });
+    const target = { kind: 'slot-gap', rowId: 'r1', index: 0 } as const;
+    const after = moveDashboardSlot(base, 's5', target, newId);
+    expect(after.rows.map((r) => r.id)).toEqual(['r1', 'r2']);
+    expect(applyDashboardPatch(base, sent(base, after))).toEqual(after);
+  });
+
   it('keeps the layout itself for a malformed patch or one that changes nothing', () => {
     const base = layout();
     expect(applyDashboardPatch(base, null)).toBe(base);
