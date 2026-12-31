@@ -15,17 +15,17 @@
     },
     {
       "name": "list_site_images",
-      "does": "List the pictures in the user’s image gallery (what they uploaded to livesites), newest first: id, name, width, height, size and when.",
+      "does": "List the pictures in the user’s own image gallery (My Work), and with siteId those of the site’s space, newest first: id, name, width, height, size, when and gallery.",
       "readOnly": true
     },
     {
       "name": "upload_site_image",
-      "does": "Add a picture to the user’s image gallery (the one list_site_images lists, shared by every app they use), so an image element can show it.",
+      "does": "Add a picture to the image gallery of the space the site is in (siteId), or else the user’s own (My Work), so an image element can show it.",
       "readOnly": false
     },
     {
       "name": "delete_site_image",
-      "does": "Remove pictures from the user’s own image gallery, by id from list_site_images (1 to 20 a call).",
+      "does": "Remove pictures from the user’s own image gallery, or a space’s (siteId or teamId; only its admins can), by id from list_site_images (1 to 20 a call).",
       "readOnly": false
     },
     {

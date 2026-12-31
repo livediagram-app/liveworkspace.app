@@ -1,9 +1,6 @@
-import { describe, expect, it, vi } from 'vitest';
+import { describe, expect, it } from 'vitest';
 import { z } from 'zod';
 import { mcpSetAiEditing } from '@liveknowledge/agent-verbs/mcp';
-
-// The wasm rasteriser does not load under Node; none of these tools draws.
-vi.mock('./image-result', () => ({ imageResult: () => ({ content: [] }) }));
 
 import { connectTestClient } from './mcp-test-client';
 

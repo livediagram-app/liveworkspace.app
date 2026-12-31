@@ -11,6 +11,7 @@ import {
   type PageChange,
   type TabResponse,
 } from '@livedocuments/api-schema';
+import type { SvgDrawer } from '@liveworkspace/agent-verbs/images/upload';
 import { withPictureUrlsUploaded } from '@liveworkspace/agent-verbs/images/picture-urls';
 import { defaultTabOf, tabIdNamed } from '@liveworkspace/agent-verbs/tab-named';
 import {
@@ -160,6 +161,8 @@ export async function withArticlePictures(
   documentId: string,
   markdown: string,
   door: PagesDoor,
+  // What draws an SVG a URL names: the MCP's. Without it one is refused.
+  svg?: SvgDrawer,
 ): Promise<{ ok: true; markdown: string } | PagesRefused> {
   try {
     return {
@@ -168,6 +171,7 @@ export async function withArticlePictures(
         source: door,
         words: GALLERY_WORDS[door],
         file: documentId,
+        svg,
       }),
     };
   } catch (err) {

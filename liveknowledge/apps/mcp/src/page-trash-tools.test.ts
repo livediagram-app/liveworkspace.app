@@ -3,9 +3,6 @@ import { z } from 'zod';
 import { MCP_TOOL_VERBS } from '@liveknowledge/agent-verbs/mcp';
 import type { TrashedPage } from '@liveknowledge/api-schema';
 
-// The wasm rasteriser does not load under Node; no knowledgebase tool draws.
-vi.mock('./image-result', () => ({ imageResult: () => ({ content: [] }) }));
-
 import { connectTestClient } from './mcp-test-client';
 import { movedWords } from './page-trash-tools';
 

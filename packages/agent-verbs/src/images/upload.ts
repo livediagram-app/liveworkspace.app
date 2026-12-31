@@ -2,9 +2,10 @@
 // liveworkspace/docs/specs/006-media/media.md "Uploaded by a tool"): the MCP's upload_image and the CLI's `image add`.
 // The bytes arrive as base64 (or a data: URL), as a file the CLI reads, or from a public https URL fetched through
 // api-kit's SSRF-safe fetch. Whatever their source they are judged by their own first bytes, never a declared type:
-// only the formats the media service stores pass (PNG, JPEG, WebP, GIF; never SVG), at most MAX_IMAGE_BYTES (10 MB
+// only the formats the media service stores pass (PNG, JPEG, WebP, GIF), at most MAX_IMAGE_BYTES (10 MB
 // on every tier: an MCP Worker holds the whole body, so a tier's 25 MB is the editor's alone), with a
-// size their header gives. The upload is the api's own (`POST /api/images`, raw bytes), as the caller, naming the
+// size their header gives. An SVG is never stored: a front door that can draw one (`svg`, the MCP's) has it drawn as a
+// PNG first, and without one it is refused. The upload is the api's own (`POST /api/images`, raw bytes), as the caller, naming the
 // tool that sent it so the gallery can say Made by AI.
 
 import type { ApiClient } from '@liveworkspace/api-client';
@@ -70,7 +71,18 @@ export function refusedLimitWords(body: string): string | undefined {
 // transport already bounds the text (MCP_MAX_REQUEST_BYTES, 15 MiB, so at most about 11.8 MB decoded), and decoding
 // it (about 50 ms at the cap) costs less than counting its characters first did (about 190 to 390 ms).
 export function decodeImageData(data: string): Uint8Array {
+  // An SVG is text, so it may be sent as it is, or as the data: URL a page writes it in.
+  if (/^\s*</.test(data)) return new TextEncoder().encode(data.trim());
   const dataUrl = /^data:([^,]*),/i.exec(data);
+  if (dataUrl && /^image\/svg\+xml/i.test(dataUrl[1]!) && !/;base64$/i.test(dataUrl[1]!)) {
+    const text = data.slice(dataUrl[0].length);
+    try {
+      return new TextEncoder().encode(decodeURIComponent(text));
+    } catch {
+      // Not percent-encoded after all: the text as it is.
+      return new TextEncoder().encode(text);
+    }
+  }
   if (dataUrl && !/;base64$/i.test(dataUrl[1]!)) {
     refuse(
       400,
@@ -104,9 +116,18 @@ function fromBase64(text: string): Uint8Array {
   return bytes;
 }
 
+// Draws an SVG's bytes as a PNG, `size` pixels on its longest side; a VerbRefusal says why it can't. `notes`: what the
+// person should know of the drawing, in sentences.
+export type SvgDrawer = (
+  bytes: Uint8Array,
+  size?: number,
+) => Promise<{ png: Uint8Array; notes: readonly string[] }>;
+
 // SVG and other XML: text that opens with a tag, after any whitespace (the decoder drops a byte-order mark).
 const looksLikeMarkup = (bytes: Uint8Array) =>
   /^\s*</.test(new TextDecoder().decode(bytes.subarray(0, 256)));
+
+const isGzip = (bytes: Uint8Array) => bytes[0] === 0x1f && bytes[1] === 0x8b;
 
 export type PreparedImage = {
   bytes: Uint8Array;
@@ -123,6 +144,14 @@ export function prepareImage(bytes: Uint8Array, name: string | null): PreparedIm
   }
   if (bytes.byteLength > MAX_IMAGE_BYTES) tooLarge(sizeText(bytes.byteLength));
   const contentType = sniffImageType(bytes.subarray(0, 16));
+  if (isGzip(bytes)) {
+    refuse(
+      415,
+      'compressed_file',
+      'That is a compressed (gzip) file, such as an .svgz, which is never unpacked here.',
+      'unpack it and send the .svg or the picture itself',
+    );
+  }
   if (!contentType) {
     refuse(
       415,
@@ -177,11 +206,12 @@ const URL_WORDS: Record<PublicFetchRefusal, string> = {
 export async function fetchImageUrl(
   url: string,
   options: Omit<PublicFetchOptions, 'maxBytes'> = {},
+  accept: string = ACCEPTED_IMAGE_TYPES.join(', '),
 ): Promise<{ bytes: Uint8Array; url: string }> {
   const got = await fetchPublicBytes(url, {
     ...options,
     maxBytes: MAX_IMAGE_BYTES,
-    headers: { Accept: ACCEPTED_IMAGE_TYPES.join(', '), ...options.headers },
+    headers: { Accept: accept, ...options.headers },
   });
   if (got.ok) return { bytes: got.bytes, url: got.url };
   const status = got.status ? ` (${got.status})` : '';
@@ -193,7 +223,8 @@ export async function fetchImageUrl(
   );
 }
 
-export type UploadedImage = GalleryImage & { deduped: boolean };
+// `note`: what an SVG's drawing left out or changed.
+export type UploadedImage = GalleryImage & { deduped: boolean; note?: string };
 
 // The gallery's answer to a full gallery: which cap, the cap, and where the owner stands.
 type GalleryFull = { reason?: string; limit?: number; current?: number };
@@ -364,9 +395,14 @@ export async function uploadToGallery(
 }
 
 // Where a picture comes from: base64 text (the MCP's data), a public https URL, or bytes already read (the CLI's
-// file).
+// file). `size`: an SVG's, in pixels on its longest side.
 export type ImageFrom =
-  | { data?: string | undefined; url?: string | undefined; name?: string | undefined }
+  | {
+      data?: string | undefined;
+      url?: string | undefined;
+      name?: string | undefined;
+      size?: number | undefined;
+    }
   | { bytes: Uint8Array; name: string | null };
 
 // The User-Agent a URL fetch names itself by.
@@ -383,6 +419,7 @@ export async function addImage(
     fetch: fetchOptions = {},
     file,
     path = `${GALLERY_UPLOAD_PATH}${galleryQuery({ file })}`,
+    svg,
   }: {
     source: ImageSource;
     words: UploadWords;
@@ -391,10 +428,33 @@ export async function addImage(
     file?: GalleryOf['file'];
     // The upload route, when not the gallery's own (GALLERY_UPLOAD_PATH).
     path?: string;
+    // What draws an SVG; without it one is refused.
+    svg?: SvgDrawer | undefined;
   },
 ): Promise<UploadedImage> {
-  if ('bytes' in from)
-    return uploadToGallery(api, prepareImage(from.bytes, from.name), source, words, path);
+  const { bytes, name } = await sourceOf(from, fetchOptions, svg !== undefined);
+  const size = 'size' in from ? from.size : undefined;
+  if (!svg || !looksLikeMarkup(bytes)) {
+    const stored = await uploadToGallery(api, prepareImage(bytes, name), source, words, path);
+    return size === undefined
+      ? stored
+      : { ...stored, note: 'size is only for an SVG: this picture was stored as it is.' };
+  }
+  const { png, notes } = await svg(bytes, size);
+  const image = prepareImage(png, name?.replace(/\.svg$/i, '.png') ?? null);
+  return {
+    ...(await uploadToGallery(api, image, source, words, path)),
+    note: notes.join(' '),
+  };
+}
+
+// The picture's bytes and the name it comes with, from where the caller said.
+async function sourceOf(
+  from: ImageFrom,
+  fetchOptions: Omit<PublicFetchOptions, 'maxBytes'>,
+  takesSvg: boolean,
+): Promise<{ bytes: Uint8Array; name: string | null }> {
+  if ('bytes' in from) return from;
   const { data, url, name } = from;
   if ((data === undefined) === (url === undefined)) {
     refuse(
@@ -404,24 +464,14 @@ export async function addImage(
       'send data, or url, not both',
     );
   }
-  if (url !== undefined) {
-    const fetched = await fetchImageUrl(url, {
+  if (url === undefined) return { bytes: decodeImageData(data!), name: name ?? null };
+  const fetched = await fetchImageUrl(
+    url,
+    {
       ...fetchOptions,
       headers: { 'User-Agent': IMAGE_FETCH_USER_AGENT, ...fetchOptions.headers },
-    });
-    return uploadToGallery(
-      api,
-      prepareImage(fetched.bytes, name ?? nameFromUrl(fetched.url)),
-      source,
-      words,
-      path,
-    );
-  }
-  return uploadToGallery(
-    api,
-    prepareImage(decodeImageData(data!), name ?? null),
-    source,
-    words,
-    path,
+    },
+    takesSvg ? `${ACCEPTED_IMAGE_TYPES.join(', ')}, image/svg+xml` : undefined,
   );
+  return { bytes: fetched.bytes, name: name ?? nameFromUrl(fetched.url) };
 }

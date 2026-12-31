@@ -25,8 +25,8 @@ export const createGalleryTools = <A extends string>(file: FileArg<A>) => ({
       `Add a picture to the image gallery of the space the ${file.noun} is in (${file.arg}), or else the user’s own ` +
       '(My Work), so an image element can show it. Use it to give what you build its subject’s own pictures (a product ' +
       'shot, a logo, a screenshot) that the person gave you or that you found and they may use: base64 in data, or a ' +
-      `public https URL in url to fetch. PNG, JPEG, WebP or GIF, up to ${MAX_IMAGE_MB} MB; SVG is refused (render it ` +
-      'to PNG first). Answers its id (for an image element’s imageId), size and gallery (where it went); the same ' +
+      `public https URL in url to fetch. PNG, JPEG, WebP or GIF, up to ${MAX_IMAGE_MB} MB, or an SVG, which is stored as ` +
+      'a sharp PNG with its see-through background (size picks its pixels). Answers its id (for an image element’s imageId), size and gallery (where it went); the same ' +
       'bytes again answer the picture already there (deduped). It shows as Made by AI. A full gallery is refused; ' +
       'delete_image makes room.',
     inputSchema: uploadImageShape(file),

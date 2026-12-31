@@ -13,6 +13,7 @@
     "./app-view-step": "./src/app-view-step.ts",
     "./created-folder": "./src/created-folder.ts",
     "./directory": "./src/directory.ts",
+    "./gallery-tools": "./src/gallery-tools.ts",
     "./env": "./src/env.ts",
     "./listing": "./src/listing.ts",
     "./oauth": "./src/oauth.ts",
@@ -53,6 +54,7 @@
     "clean": "rm -rf node_modules .turbo coverage"
   },
   "dependencies": {
+    "@liveworkspace/agent-pictures": "workspace:*",
     "@liveworkspace/agent-verbs": "workspace:*",
     "@liveworkspace/api-client": "workspace:*",
     "@liveworkspace/api-kit": "workspace:*",

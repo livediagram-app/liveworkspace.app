@@ -6,6 +6,7 @@
 // update_design's rev and find_designs' count stopped promising a conflict check and a full match count neither
 // gives (101,077). Raised to 101,400 when the style fields said what a border weight and a padding take, now that a
 // value off either list is refused (101,347).
+// Raised to 101,800 when upload_image took an SVG and the size to draw it at (Work Tracker 2139: 101,745).
 import { describe, expect, it, vi } from 'vitest';
 vi.mock('./image-result', () => ({
   imageResult: (value: Record<string, unknown>) => ({
@@ -16,7 +17,7 @@ vi.mock('./image-result', () => ({
 import { compactToolList } from '@liveworkspace/mcp-kit/tool-list-compact';
 import { connectTestClient } from './mcp-test-client';
 
-export const TOOL_LIST_BUDGET_BYTES = 101_400;
+export const TOOL_LIST_BUDGET_BYTES = 101_800;
 const SCHEMA_RESOURCE = 'livedesign://schema/elements';
 
 type Listed = {

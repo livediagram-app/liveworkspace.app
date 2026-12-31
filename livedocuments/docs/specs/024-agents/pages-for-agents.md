@@ -313,7 +313,7 @@ read and written by the shared `@liveworkspace/article` (`article-markdown-pictu
   block, and one that is a link's whole words (`[![alt](src)](address)`) leaves its alt text as the link's; one in a
   code fence is code; any other source stays the words it was written as.
 - **A URL is fetched first** by the MCP or the CLI, into the caller's gallery, through `upload_image`'s own SSRF-safe
-  fetch and upload ([images](../009-elements/images.md#agents)): PNG, JPEG, WebP or GIF up to 10 MB. Each URL is
+  fetch and upload ([images](../009-elements/images.md#agents)): PNG, JPEG, WebP or GIF up to 10 MB, and by the MCP tool an SVG, stored as the PNG it draws. Each URL is
   fetched once a call, one at a time, at most 20 a call (`PICTURE_URLS_MAX`). A URL that fails refuses the whole call,
   naming it and why, and nothing is written; a picture an earlier URL put in the gallery stays there. The CLI fetches
   before its first try, so `--wait-held` retries fetch nothing again.

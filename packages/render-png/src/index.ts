@@ -46,27 +46,48 @@ export function createPngRenderer(loaders: PngLoaders): {
     // More faces for this render (an element's own font, fetched by the caller); Inter draws whatever they lack.
     extraFonts?: readonly Uint8Array[],
   ): Promise<RenderedPng>;
+  /** Where a drawing's shapes lie, in its own units, for one that states no size of its own; null when it draws none. */
+  drawnBox(
+    svg: string,
+    extraFonts?: readonly Uint8Array[],
+  ): Promise<{ x: number; y: number; width: number; height: number } | null>;
 } {
   let fonts: Promise<Uint8Array[]> | null = null;
+  // The wasm started and the fonts read, once each; what every parse is given.
+  const ready = async (extraFonts: readonly Uint8Array[]) => {
+    await ensureWasm(loaders.wasm);
+    if (!fonts) {
+      const loading = Promise.all([loaders.font(), loaders.bold()]).then((all) =>
+        all.map((bytes) => new Uint8Array(bytes)),
+      );
+      // As with the wasm, a failed load is tried again by the next render rather than kept as broken.
+      loading.catch(() => (fonts = null));
+      fonts = loading;
+    }
+    return {
+      font: {
+        fontBuffers: [...(await fonts), ...extraFonts],
+        loadSystemFonts: false,
+        defaultFontFamily: PNG_FONT_FAMILY,
+      },
+    };
+  };
   return {
+    async drawnBox(svg, extraFonts = []) {
+      const resvg = new Resvg(svg, await ready(extraFonts));
+      try {
+        const box = resvg.getBBox();
+        if (!box) return null;
+        const { x, y, width, height } = box;
+        box.free();
+        return { x, y, width, height };
+      } finally {
+        resvg.free();
+      }
+    },
     async renderPng(given, scale = 1, maxSide, extraFonts = []) {
       const svg = bothDecorations(uprightPictures(given));
-      await ensureWasm(loaders.wasm);
-      if (!fonts) {
-        const loading = Promise.all([loaders.font(), loaders.bold()]).then((all) =>
-          all.map((bytes) => new Uint8Array(bytes)),
-        );
-        // As with the wasm, a failed load is tried again by the next render rather than kept as broken.
-        loading.catch(() => (fonts = null));
-        fonts = loading;
-      }
-      const options = {
-        font: {
-          fontBuffers: [...(await fonts), ...extraFonts],
-          loadSystemFonts: false,
-          defaultFontFamily: PNG_FONT_FAMILY,
-        },
-      };
+      const options = await ready(extraFonts);
       const at = (zoom: number) =>
         new Resvg(svg, zoom === 1 ? options : { ...options, fitTo: { mode: 'zoom', value: zoom } });
       // The SVG's own size (resvg's width / height, before any zoom), read from its root tag when it says it in
