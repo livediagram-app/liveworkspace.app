@@ -242,6 +242,9 @@ export function useSelectionEditing(opts: {
           // round-trips cleanly through API JSON.
           if (isBoxed(el)) {
             const { richText: _prev, ...base } = el as typeof el & { richText?: TextRun[] };
+            // Nothing typed into an element that never had a label: the same element, so the history pushes no
+            // empty step and one undo takes back the add (canvas "Undo / Redo"). An empty `label` key is a change.
+            if (label === '' && el.label === undefined && !_prev && !hugsText(el)) return [el];
             const next = keepRich ? { ...base, label, richText } : { ...base, label };
             // A fixed text sized to its one line of words widens to hold longer ones (canvas "Text sized to its words").
             if (!hugsText(next)) return [growTextToLabel(el, next, roomBoxesOf(els))];

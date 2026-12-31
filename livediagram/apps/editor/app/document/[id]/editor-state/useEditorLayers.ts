@@ -4,7 +4,8 @@ import { contentAddBlocked } from '@/lib/editor-capabilities';
 import { useTourSquare } from '@/hooks/editor/useTourSquare';
 import { isEventStormingTab } from '@livediagram/document';
 import { useLaneSettle } from '@/hooks/canvas/useLaneSettle';
-import { useEditorHistory } from '../useEditorHistory';
+import { strandsAttachedArrow } from '@/lib/stranded-arrow';
+import { STEP_HELD_NOTICE, useEditorHistory } from '../useEditorHistory';
 import { useElementHelpers } from '../useElementHelpers';
 import { usePruneInertSelection } from '@liveworkspace/workbench/hooks/canvas/usePruneInertSelection';
 import { useLayersState } from '../useLayersState';
@@ -43,11 +44,15 @@ export function useEditorLayers({
   const { toast } = fromDocument;
   const {
     activeLayerStampRef,
+    adderStampRef,
     canHistoryRedo,
     canHistoryUndo,
     commitTabs,
     markCheckpoint,
+    peekRedo,
+    peekUndo,
     redoHistory,
+    tabs,
     tickTabs,
     undoHistory,
   } = fromHistory;
@@ -94,6 +99,7 @@ export function useEditorLayers({
   // so the slice refreshes this every render and the closure reads the
   // latest value at commit time.
   useAssignRef(activeLayerStampRef, { tabId: activeId, layerId: activeLayerId });
+  useAssignRef(adderStampRef, participant.participating ? participant.adderKey : null);
 
   // Is this an event-storming board (docs/specs/021-event-storming/event-storming.md)? One layer, so this is just
   // tab data — it drives the palette, the stationery and the note menu.
@@ -131,6 +137,15 @@ export function useEditorLayers({
     undoHistory,
     redoHistory,
     beforeStep: importUndoView.beforeStep,
+    // A Participant's step that would strand someone else's arrow is held back, as its Delete is
+    // (docs/specs/013-workspace/share-roles.md "Undo").
+    holdStep: participant.participating
+      ? (step) => {
+          const held = strandsAttachedArrow(tabs, step === 'undo' ? peekUndo() : peekRedo());
+          if (held) toast.info(STEP_HELD_NOTICE);
+          return held;
+        }
+      : undefined,
     set: { setSelectedId, setEditingId },
   });
   const { tick, undo, redo, canUndo, canRedo } = editorHistory;

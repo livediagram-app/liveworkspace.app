@@ -4,6 +4,9 @@ import { track } from '@/lib/telemetry';
 
 type SetState<T> = (value: T) => void;
 
+// Said when a Participant's undo or redo is held back (holdStep).
+export const STEP_HELD_NOTICE = 'Someone has connected an arrow to what you added, so it stays.';
+
 // Undo / redo handlers plus the active-tab `tick`, lifted out of
 // editor-page.tsx. Undo and redo are pure snapshot moves on the
 // document history (useDocumentHistory); each also clears the editing,
@@ -24,13 +27,15 @@ export function useEditorHistory(opts: {
   // Told just before the person's own undo or redo steps, so an import's undo can bring its view back
   // (hooks/canvas/useImportUndoView).
   beforeStep?: () => void;
+  // Answers whether the step may not be taken: nothing moves, and the history keeps it for later.
+  holdStep?: (step: 'undo' | 'redo') => boolean;
   set: {
     setSelectedId: SetState<string | null>;
     setEditingId: SetState<string | null>;
   };
 }) {
-  const { activeId, editsBlocked, tabLocked, tickTabs, undoHistory, redoHistory, beforeStep, set } =
-    opts;
+  const { activeId, editsBlocked, tabLocked, tickTabs, undoHistory, redoHistory, set } = opts;
+  const { beforeStep, holdStep } = opts;
   const canUndo = opts.canUndo && !tabLocked;
   const canRedo = opts.canRedo && !tabLocked;
   const { setSelectedId, setEditingId } = set;
@@ -49,7 +54,7 @@ export function useEditorHistory(opts: {
   };
 
   const undo = () => {
-    if (!canUndo) return;
+    if (!canUndo || holdStep?.('undo')) return;
     track('Document', 'Undone');
     announce('Undid the last change');
     beforeStep?.();
@@ -58,7 +63,7 @@ export function useEditorHistory(opts: {
   };
 
   const redo = () => {
-    if (!canRedo) return;
+    if (!canRedo || holdStep?.('redo')) return;
     track('Document', 'Redone');
     announce('Redid the last change');
     beforeStep?.();

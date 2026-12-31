@@ -239,6 +239,7 @@ export function useEditorEditing(
     tabId: activeId,
     layerId: activeLayerId,
   });
+  const adderStampRef = useLatest(participant.participating ? participant.adderKey : null);
 
   // Element creation lands on the active layer, so it's additionally
   // blocked while that layer is hidden or locked (docs/specs/006-project/layers.md).
@@ -253,6 +254,7 @@ export function useEditorEditing(
     activeLayerBlocked,
     activeLayerId,
     activeLayerStampRef,
+    adderStampRef,
     activeTabConnected,
     activeTabLoadState,
     activeTabLocked,

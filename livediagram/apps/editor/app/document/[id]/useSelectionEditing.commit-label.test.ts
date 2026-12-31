@@ -150,6 +150,16 @@ describe('commitLabel', () => {
     expect(s.setDocumentName).not.toHaveBeenCalled();
   });
 
+  // An empty `label` key would be a step of its own, so the first undo after an add did nothing.
+  it('leaves an element with no label as it was when nothing is typed', () => {
+    const note = createSticky(0, 0);
+    for (const el of [cylinder, note]) {
+      const s = setup(el, false, el.id);
+      s.editing.commitLabel(el.id, '  ');
+      expect(s.saved()).toBe(el);
+    }
+  });
+
   it('saves a label without newlines or spaces at either end', () => {
     const s = setup(cylinder);
     s.editing.commitLabel(cylinder.id, '\n Testing\ntest\ntest\n  \n');

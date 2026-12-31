@@ -212,6 +212,9 @@ type DocumentHistory = {
   applyRemoteOp: (apply: (tabs: Tab[]) => Tab[]) => void;
   undo: () => void;
   redo: () => void;
+  // The tabs an undo or a redo pressed now would leave, without taking it.
+  peekUndo: () => Tab[];
+  peekRedo: () => Tab[];
 };
 
 export function useDocumentHistory(initialTabs: Tab[]): DocumentHistory {
@@ -295,5 +298,7 @@ export function useDocumentHistory(initialTabs: Tab[]): DocumentHistory {
     applyRemoteOp,
     undo,
     redo,
+    peekUndo: () => historyUndo(history).present,
+    peekRedo: () => historyRedo(history).present,
   };
 }
