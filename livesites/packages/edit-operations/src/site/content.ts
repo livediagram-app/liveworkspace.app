@@ -9,6 +9,7 @@ import {
   SITE_DESIGNS,
   SITE_LIMITS,
   parseProps,
+  safeHref,
   safeSrc,
   type NodeProps,
   type Site,
@@ -92,7 +93,7 @@ export function linkOf(site: Site, v: unknown, field: string, added: Added): Sit
   }
   const url = v.url;
   if (typeof url === 'string') {
-    if (url.length > 2000 || !URL_START.test(url.trim()))
+    if (url.length > 2000 || !URL_START.test(url.trim()) || !safeHref(url))
       throw new SiteRefused(
         'invalid_change',
         `${field}.url is an http(s) address or a path such as /menu.`,
@@ -139,7 +140,7 @@ export function itemOf(site: Site, v: unknown, field: string, added: Added): Ite
   if (!isRecord(v))
     throw new SiteRefused(
       'invalid_change',
-      `${field} is { title, text, meta, image, icon, points, button }.`,
+      `${field} is { title, text, meta, image, icon, points, button, link }.`,
     );
   const out: ItemContent = {};
   const title = words(v.title, `${field}.title`, 300);
@@ -162,6 +163,32 @@ export function itemOf(site: Site, v: unknown, field: string, added: Added): Ite
   if (pointLinks) out.pointLinks = pointLinks;
   if (v.button !== undefined && v.button !== null)
     out.button = buttonOf(site, v.button, `${field}.button`, added);
+  if (v.link !== undefined && v.link !== null)
+    out.link = linkOf(site, v.link, `${field}.link`, added);
+  return out;
+}
+
+/** A new field's words: its label and kind. */
+export function fieldContent(v: unknown): { title?: string; meta?: string } {
+  if (!isRecord(v))
+    throw new SiteRefused('invalid_change', 'A field’s content is { title, meta }.');
+  const out: { title?: string; meta?: string } = {};
+  if (v.title !== undefined) {
+    if (typeof v.title !== 'string' || !v.title.trim() || v.title.length > 120)
+      throw new SiteRefused(
+        'invalid_change',
+        'content.title is the field’s label, 1 to 120 characters.',
+      );
+    out.title = v.title.trim();
+  }
+  if (v.meta !== undefined) {
+    if (v.meta !== 'text' && v.meta !== 'email' && v.meta !== 'textarea' && v.meta !== 'select')
+      throw new SiteRefused(
+        'invalid_change',
+        'content.meta is the field’s kind: text, email, textarea or select.',
+      );
+    out.meta = v.meta;
+  }
   return out;
 }
 

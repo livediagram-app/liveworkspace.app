@@ -33,7 +33,7 @@ import {
   type Breakpoint,
 } from '@livesites/design/site';
 import { useConnectedActions } from './connected/useConnectedActions';
-import { kindLabel, sectionVariant } from '@livesites/templates/site';
+import { kindLabel, sectionVariant, shownVariant } from '@livesites/templates/site';
 import { useSite } from './useSite';
 import { ToolButton } from './site-ui';
 import { useSectionActions } from './useSectionActions';
@@ -118,7 +118,8 @@ export function SectionToolbar({
   const chrome = isChromeSlot(section.pageId);
   const siblings = chrome ? [] : sectionsOf(site, section.pageId);
   const at = siblings.indexOf(section);
-  const variant = sectionVariant(section.variant);
+  // The layout drawn, not only the one stored: a sheet stored as Reminders is a List.
+  const variant = sectionVariant(shownVariant(section));
   const count = openCount(threads.hosts.get(sectionId));
   const threadOpen = openThread?.sectionId === sectionId;
   // Comments on a section (docs/specs/030-site/section-comments.md "On the canvas"): before an Editor's Delete, its

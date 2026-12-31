@@ -128,12 +128,19 @@ batch and nothing is written; the answer names the change (1 first) and why.
   section drawn with sample content until `connect` links it.
 - **Content** (`content`, `fill_section`, `add_section`): the Section Library's `SectionContent`: `eyebrow`,
   `heading`, `body`, `note`, `brand`, `image {src, alt, art}`, `buttons [{text, page | url | email}]`, `items [{title,
-text, meta, image, icon, points, button}]`, `fields [{title, meta}]`. A point is its words, or `{text, page | url
+text, meta, image, icon, points, button, link}]`, `fields [{title, meta}]`. A point is its words, or `{text, page | url
 | email}` for a line that links (a footer column's lines: [Section library](../030-site/section-library.md) "A
   footer column's lines are links"). A button's `page` is a page ref and becomes a link to that page; `url` an https address; a picture's `src` an https address or a gallery picture's address (`/api/images/<id>?d=<site>`), and its `art` a
   built-in picture by id (`BUILT_IN_IMAGES`: shown while there is no `src`; the tool's description lists the ids); a
+  Work item's `link` (`{page | url | email}`) is the whole project's
+  ([Section library](../030-site/section-library.md#a-projects-link)); a
   Logos item's picture may instead name a built-in logo mark, `mark` (`LOGO_MARKS`). Words over the model's limits are
   refused (`too_long`), never cut silently.
+- **What a layout can't draw is said.** `add_section`, `add_page`'s sections, `fill_section` and `add_item` end their line with what they were
+  given that the layout has no place for (`; work.grid does not draw: items' button (give a project link instead)`),
+  and `set_node` says when a `link` is set on a node that draws none. The change still applies.
+- **A link's `url`** passes the renderer's own check (`safeHref`), so one it would not write is refused
+  (`invalid_change`), `//host` included.
 - **A Concept Graphic's rows** (`content.concept`, on a `concept.*` section only: [Section library](../030-site/section-library.md)
   "Concept graphics"): `{rows: [{label, note?}], label?}`, the rows its graphic draws in order and, for a Cycle or a
   Hub, the centre's words. A label is 1 to 60 characters, a note at most 40, the centre at most 60. `rows` replaces

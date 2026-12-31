@@ -64,6 +64,7 @@ function itemLeftover(item: ItemContent, shown: ItemContent | undefined): ItemCo
   const shownPoints = shown?.points?.length ?? 0;
   if (points.length > shownPoints) out.points = points.slice(shownPoints);
   if (item.button?.text && item.button.text !== shown?.button?.text) out.button = item.button;
+  if (item.link && !shown?.link) out.link = item.link;
   return out;
 }
 
@@ -144,8 +145,11 @@ export function keepLeftovers(
       const i = index++;
       const item = shownItems[i];
       if (!item || n.type !== 'stack') return n;
-      const extra = itemFieldNodes(itemLeftover(item, shown.items?.[i]));
-      return extra.length ? { ...n, children: [...(n.children ?? []), ...extra] } : n;
+      const { link, ...left } = itemLeftover(item, shown.items?.[i]);
+      const extra = itemFieldNodes(left);
+      // An item's link is a prop of the item itself, drawn only where the layout draws one (item-link.ts).
+      const own = link ? { ...n, props: { ...n.props, link } } : n;
+      return extra.length ? { ...own, children: [...(own.children ?? []), ...extra] } : own;
     }
     if (!n.children?.length) return n;
     const children = n.children.map(withItems);
@@ -165,7 +169,7 @@ export function keepLeftovers(
       node(
         'stack',
         SLOTS.item,
-        { direction: 'column', ...hide },
+        { direction: 'column', ...hide, ...(item.link ? { link: item.link } : {}) },
         { children: itemFieldNodes(item) },
       ),
     ),

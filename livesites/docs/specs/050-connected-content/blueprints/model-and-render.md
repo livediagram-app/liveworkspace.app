@@ -263,7 +263,8 @@ tabindex="0">` with a scroll-snap track of slides, `data-deck-prev` and `data-de
   an `<a>` through `safeHref`; Menu a group per column with an `<h3>` and rows of name, a dotted leader and price; Table
   a real `<table>` with `<th scope="col">` of the slots' field labels, scrolling sideways on a phone; Board columns
   side by side; Reminders `<details open>` per column, each row a round tick (`role="img"`, "Done" or "Not done"),
-  the title (`<s>` when done), the Badge and the Date; Agenda a heading per date, "No Date" last.
+  the title (`<s>` when done), the Badge and the Date (never a sheet's: `cardsHtml` and the sheet read draw
+  `shownAs(source)`, and `layoutsOf(section)` in `section-library.ts` leaves the variant out); Agenda a heading per date, "No Date" last.
 - `connectedCss(kinds)` is one static block per kind (`connected-css.ts`), named theme variables only, phone and
   tablet rules as container queries, added to a page's CSS only when it draws that kind. The post's body uses
   `.ls-prose`: the theme's text styles for `h2`/`h3`/`h4`, body size and measure, quote, code, table and footnotes.

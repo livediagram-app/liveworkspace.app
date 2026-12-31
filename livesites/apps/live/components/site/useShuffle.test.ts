@@ -1,7 +1,7 @@
 // Shuffle's tiles (docs/specs/030-site/theme-studio.md "Shuffle and Remix"): twelve looks, none the site's, none
 // twice, and no two tiles side by side, nor one over the other in a row of three, named by the same font pairing.
 import { describe, expect, it } from 'vitest';
-import { THEME_PRESETS } from '@livesites/design/site';
+import { THEME_PRESETS, type SectionSource } from '@livesites/design/site';
 import { blankSite, buildSection } from '@livesites/templates/site';
 import { STYLE_PICKS, applyLook, rolledLayouts, rolledLooks } from './useShuffle';
 
@@ -54,5 +54,24 @@ describe('rolledLayouts and applyLook', () => {
     expect(variants(applyLook(onA, theme, b))).toEqual(variants(applyLook(site, theme, b)));
     // Without layouts, the theme alone.
     expect(variants(applyLook(site, theme, null))).toEqual(variants(site));
+  });
+});
+
+describe('Shuffle on a Cards section', () => {
+  const base = blankSite('Shop');
+  const rolled = (sheet?: string) => {
+    const section = {
+      ...buildSection('cards.connected'),
+      pageId: base.pages[0]!.id,
+      source: { kind: 'cards', show: 'grid', ...(sheet ? { sheet } : {}) } as SectionSource,
+    };
+    const site = { ...base, sections: [section] };
+    return new Set(Array.from({ length: 120 }, (_, seed) => rolledLayouts(site, seed)[section.id]));
+  };
+
+  it('never rolls Reminders for a sheet, and still does for cards', () => {
+    expect(rolled('sheet1')).not.toContain('cards.checklist');
+    expect(rolled('sheet1').size).toBeGreaterThan(3);
+    expect(rolled()).toContain('cards.checklist');
   });
 });

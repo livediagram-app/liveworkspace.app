@@ -41,7 +41,7 @@ const content = z
   .record(z.string(), z.unknown())
   .describe(
     `Words and pictures by role: eyebrow, heading, body, note, brand, image {src, alt, art: a built-in picture (${BUILT_IN_IMAGES.map((b) => b.id).join(', ')}) shown while there is no src}, buttons [{text, page|url|email}], ` +
-      "items [{title, text, meta, image, icon, points, button}] (a Logos item's image may name a built-in logo mark: image {mark}; a point is words, or {text, page | url | email} for a footer column's line that links), fields [{title, meta}], " +
+      "items [{title, text, meta, image, icon, points, button, link}] (link {page|url|email}: a Work project's; a Logos item's image may name a built-in logo mark: image {mark}; a point is words, or {text, page | url | email} for a footer column's line that links), fields [{title, meta}], " +
       "concept {rows: [{label, note?}], label?} (a concept.* graphic's rows in order, within its fewest and most, a note where it draws one; label is a cycle's or hub's centre, alone it changes only that). Left out keeps what is there.",
   );
 

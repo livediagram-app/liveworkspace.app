@@ -251,6 +251,16 @@ describe('Cards', () => {
     expect(parseSource('cards', { ...source(), where: 'c2', is: 'x' })).not.toHaveProperty('where');
   });
 
+  it('draws a sheet stored as Reminders as a List, and leaves what is stored', () => {
+    const old = source({ sheet: 's1', show: 'checklist' });
+    const before = structuredClone(old);
+    const html = draw(old);
+    expect(html).toContain('ls-cx-klist');
+    expect(html).not.toContain('ls-cx-tick');
+    expect(old).toEqual(before);
+    expect(draw(source({ show: 'checklist' }))).toContain('ls-cx-tick');
+  });
+
   it('says a sheet has no rows to show', () => {
     const s = source({ sheet: 's1' });
     const none = { ...menu, cards: [] };
