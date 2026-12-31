@@ -1,6 +1,7 @@
 // The doors the platform's own services knock on, each with its key, and the two an outside caller reaches with a secret
 // or an email's link. There is none for a person's text: nothing in a file is read into search or a knowledgebase.
-import { newDetails, readFile, writeFile } from '@livepeople/people';
+import { readFile } from '@livepeople/people';
+import { starterFile } from '@livepeople/templates';
 import { clientRateKey } from '@liveworkspace/api-kit/client-ip';
 import { serviceKeys } from '@liveworkspace/api-kit/service-keys';
 import { capStoredName } from '@liveworkspace/api-kit/stored-name';
@@ -82,22 +83,7 @@ export const internalItems = (
       anonymise: (id, personId, guestIds) => roomOf(env, id).anonymise(id, personId, guestIds),
       import: (input) => importFor(env, input),
       fromTemplate: (input) =>
-        itemFromTemplate(
-          input,
-          // One template, a blank person: a start with anyone's record in it would be made up.
-          (template, name) =>
-            template === 'blank-person'
-              ? writeFile({
-                  name,
-                  details: newDetails(),
-                  records: [],
-                  reviews: [],
-                  reminders: [],
-                  files: [],
-                })
-              : null,
-          (file) => importFor(env, file, 'template'),
-        ),
+        itemFromTemplate(input, starterFile, (file) => importFor(env, file, 'template')),
       // Never a picture of one: a card names who it is and stops there.
       export: async (id, { format, ifVersion }) =>
         format === 'file' ? roomOf(env, id).exported(id, ifVersion) : { status: 'not_found' },

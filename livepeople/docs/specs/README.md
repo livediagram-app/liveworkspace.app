@@ -11,6 +11,7 @@ Follow the references below only as needed; never upfront.
 - ./006-person/records.md - when working on records, reminders, actions and themes
 - ./006-person/reviews.md - when working on performance reviews and rating scales
 - ./006-person/cadence.md - when working on how often to catch up, and the nudge
+- ./006-person/starters.md - when changing what a new person can start from
 - ./006-person/file.md - when exporting, importing, copying or keeping a person offline
 - ./007-editor/screens.md - when building the person page
 - ./007-editor/year.md - when working on the Year tab

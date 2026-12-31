@@ -18,6 +18,7 @@
     "@livepeople/api-schema": "workspace:*",
     "@livepeople/people": "workspace:*",
     "@livepeople/person-file": "workspace:*",
+    "@livepeople/templates": "workspace:*",
     "@liveworkspace/api-core": "workspace:*",
     "@liveworkspace/api-kit": "workspace:*",
     "@liveworkspace/api-schema": "workspace:*",
