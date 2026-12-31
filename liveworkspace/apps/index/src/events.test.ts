@@ -491,6 +491,20 @@ describe('collaboration, from the collab push', () => {
     expect(assigned.id).not.toContain('user_c2');
   });
 
+  // Work Tracker 2144: Activity and History read `detail.agent` as an agent's edit does ("Claude Code for Ada").
+  it('says the assistant that wrote a comment, and none for a person’s', async () => {
+    const next = tick();
+    const ada = await person('user_c1');
+    const item = await makeItem(ada.auth, { title: 'Roadmap' });
+    next();
+    await asApp(`/app/items/${item.id}/collab/tab1`, {
+      threads: [thread(), thread({ elementId: 'el2', latestAgent: 'Claude Code' })],
+      actions: [],
+    });
+    const said = (await history(ada.auth, item.id)).events.filter((e) => e.type === 'commented');
+    expect(said.map((e) => e.detail?.agent ?? null).sort()).toEqual(['Claude Code', null]);
+  });
+
   it("takes a deleted comment's words out of History, and a deleted thread's resolution", async () => {
     const next = tick();
     const ada = await person('user_c4');

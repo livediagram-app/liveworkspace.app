@@ -3,13 +3,18 @@
 // anyone's, never changes who mentioned them. A comment mentioning its own author names no one. One pass over the
 // thread's comments, in any order.
 
-export type ThreadMentioner = { id: string | null; name: string; color?: string };
+import { commentAgentOf } from '@liveworkspace/model-core/comment-ai';
+
+/** `agent`: the assistant, when an AI wrote the comment with that person's token. */
+export type ThreadMentioner = { id: string | null; name: string; color?: string; agent?: string };
 
 type MentioningComment = {
   createdAt: number;
   authorId?: string | null;
   authorName: string;
   authorColor?: string;
+  ai?: boolean;
+  agent?: string;
 };
 
 /** Each mentioned id's mentioner, or undefined when nobody in the thread mentioned anyone else. */
@@ -23,12 +28,14 @@ export function mentionedByOf<C extends MentioningComment>(
       if (!id || id === c.authorId) continue;
       const held = by.get(id);
       if (held && held.at > c.createdAt) continue;
+      const agent = commentAgentOf(c);
       by.set(id, {
         at: c.createdAt,
         who: {
           id: c.authorId || null,
           name: c.authorName,
           ...(c.authorColor ? { color: c.authorColor } : {}),
+          ...(agent ? { agent } : {}),
         },
       });
     }
