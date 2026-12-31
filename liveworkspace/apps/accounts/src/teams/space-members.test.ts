@@ -398,7 +398,7 @@ describe('sharing My Work', () => {
     expect(await teamsClaim(db, idOf('cy'))).toEqual([]);
   });
 
-  it('has no name, logo, kit, AI key or organisation of its own to change, and can’t be deleted', async () => {
+  it('has no name, logo, kit, AI switch or organisation of its own to change, and can’t be deleted', async () => {
     await share();
     await join('ada', MY_WORK, 'bea', 'admin');
     const fixed = { status: 409, body: { error: 'my_work_fixed' } };
@@ -407,9 +407,7 @@ describe('sharing My Work', () => {
       ['DELETE', ''],
       ['PUT', '/logo'],
       ['PUT', '/organisation'],
-      ['PUT', '/ai-key'],
       ['PUT', '/ai-off'],
-      ['PUT', '/ai-use'],
       ['PUT', '/brand-kit'],
     ] as const) {
       for (const who of ['ada', 'bea'] as const)

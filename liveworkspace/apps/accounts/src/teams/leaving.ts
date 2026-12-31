@@ -12,7 +12,7 @@
 
 import { myWorkId } from '@liveworkspace/api-schema/my-work';
 import type { KeyProviderId } from '@liveworkspace/ai';
-import { teamAiKeyEvent } from '../ai-keys/notify.ts';
+import { aiKeyLeavingStep, teamAiKeyEvent } from '../ai-keys/notify.ts';
 import { driveLeavingStep } from '../drive-leaving.ts';
 import type { Env } from '../env.ts';
 import { type Actor, fail, ok, type Result } from './shared.ts';
@@ -39,7 +39,10 @@ export interface LeavingStep {
 }
 
 /** Every step, for a request: what `removeMember`, an organisation's admin's removal and an account's close run. */
-export const leavingSteps = (env: Env): LeavingStep[] => [driveLeavingStep(env)];
+export const leavingSteps = (env: Env): LeavingStep[] => [
+  driveLeavingStep(env),
+  aiKeyLeavingStep(env),
+];
 
 /** Runs `steps` before anything ends: what to run after, or the refusal of one that couldn't be confirmed. */
 export type StopBefore = (leaving: Leaving) => Promise<Result<AfterLeaving>>;
@@ -75,9 +78,9 @@ export async function spacesOf(db: D1Database, userId: string): Promise<string[]
   return [...new Set([myWorkId(userId), ...results.map((row) => row.id)])];
 }
 
-/** The statements for one team, in the batch that removes them, each only if they went (`gone`): a team AI key they set
- *  (ai-keys.md "Deletion and export": their provider bills it, and once out they could no longer remove it), written to
- *  the audit log, and their choice in the team's work (ai-keys.md "Your choice in a team's work"). */
+/** The statements for one team, in the batch that removes them, each only if they went (`gone`): an AI key they
+ *  added (ai-keys.md "When people join and leave": their provider bills it, and once out they could no longer remove it),
+ *  written to the audit log. Its other admins are emailed after (`aiKeyLeavingStep`). */
 export async function leavingStatements(
   db: D1Database,
   who: { teamId: string; teamName: string; userId: string | null; actor: Actor; at: number },
@@ -98,9 +101,6 @@ export async function leavingStatements(
         `DELETE FROM ai_key WHERE owner_kind = 'team' AND owner_id = ? AND set_by = ? AND ${gone.sql}`,
       )
       .bind(teamId, userId, ...gone.args),
-    db
-      .prepare(`DELETE FROM ai_team_use WHERE team_id = ? AND user_id = ? AND ${gone.sql}`)
-      .bind(teamId, userId, ...gone.args),
     ...(key
       ? [
           teamAiKeyEvent(
@@ -119,5 +119,4 @@ export const leavingEveryTeamStatements = (
   userId: string,
 ): D1PreparedStatement[] => [
   db.prepare(`DELETE FROM ai_key WHERE owner_kind = 'team' AND set_by = ?`).bind(userId),
-  db.prepare(`DELETE FROM ai_team_use WHERE user_id = ?`).bind(userId),
 ];

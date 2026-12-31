@@ -3,7 +3,7 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 import { leaveAllTeams, removeMember } from '../teams/members.ts';
 import { addUser } from '../test-d1.ts';
-import { readAiKey } from './store.ts';
+import { readSpaceKey } from './store.ts';
 import {
   KEY,
   TEAM_KEY,
@@ -45,10 +45,10 @@ describe("a team's key", () => {
       )
       .run();
     expect((await removeMember(k.env.AUTH_DB, bea, 'team_1', 'team_1-user_dee')).ok).toBe(true);
-    expect(await readAiKey(k.env.AUTH_DB, 'team', 'team_1')).not.toBeNull();
+    expect(await readSpaceKey(k.env.AUTH_DB, 'team_1')).not.toBeNull();
     // Ada, who set it, is removed by Bea: the key goes, in the audit log as removed by Bea.
     expect((await removeMember(k.env.AUTH_DB, bea, 'team_1', 'team_1-user_ada')).ok).toBe(true);
-    expect(await readAiKey(k.env.AUTH_DB, 'team', 'team_1')).toBeNull();
+    expect(await readSpaceKey(k.env.AUTH_DB, 'team_1')).toBeNull();
     const events = k.sql
       .prepare(`SELECT body FROM index_events_outbox ORDER BY rowid`)
       .all()
@@ -66,7 +66,7 @@ describe("a team's key", () => {
       (await putKey('/teams/team_1/ai-key', { provider: 'openai', key: TEAM_KEY })).status,
     ).toBe(200);
     await leaveAllTeams(k.env.AUTH_DB, 'user_ada');
-    expect(await readAiKey(k.env.AUTH_DB, 'team', 'team_1')).toBeNull();
+    expect(await readSpaceKey(k.env.AUTH_DB, 'team_1')).toBeNull();
   });
 
   it('is set only by an admin, written to the audit log and emailed to the admins, with no key in either', async () => {
@@ -98,9 +98,9 @@ describe("a team's key", () => {
     ]);
     // Only the team's joined admins hear of it.
     expect(k.sent.map((m) => [m.to, m.subject])).toEqual([
-      ['ada@example.com', 'Your team’s AI key was changed'],
-      ['ada@example.com', 'Your team’s AI key was changed'],
-      ['ada@example.com', 'Your team’s AI key was changed'],
+      ['ada@example.com', 'Team team_1’s AI key was changed'],
+      ['ada@example.com', 'Team team_1’s AI key was changed'],
+      ['ada@example.com', 'Team team_1’s AI key was changed'],
     ]);
     const leaked = await everythingThatLeft([saved, removed]);
     expect(leaked).not.toContain(TEAM_KEY);
@@ -139,7 +139,7 @@ describe("a team's key", () => {
   it('goes when the team is deleted', async () => {
     await putKey('/teams/team_1/ai-key', { provider: 'openai', key: TEAM_KEY });
     expect((await call('/teams/team_1', { method: 'DELETE' })).status).toBe(200);
-    expect(await readAiKey(k.env.AUTH_DB, 'team', 'team_1')).toBeNull();
+    expect(await readSpaceKey(k.env.AUTH_DB, 'team_1')).toBeNull();
   });
 
   // The provider's check takes seconds: what changed meanwhile is read as the key is written.
@@ -162,7 +162,7 @@ describe("a team's key", () => {
     };
     const saved = await putKey('/teams/team_1/ai-key', { provider: 'openai', key: TEAM_KEY });
     expect(saved.status).toBe(status);
-    expect(await readAiKey(k.env.AUTH_DB, 'team', 'team_1')).toBeNull();
+    expect(await readSpaceKey(k.env.AUTH_DB, 'team_1')).toBeNull();
     // Nobody is told of a key that was not kept.
     expect(k.sql.prepare('SELECT * FROM index_events_outbox').all()).toEqual([]);
     expect(k.sent).toEqual([]);
@@ -177,6 +177,6 @@ describe("a team's key", () => {
     expect(
       (await putKey('/teams/team_1/ai-key', { provider: 'openai', key: TEAM_KEY })).status,
     ).toBe(200);
-    expect(await readAiKey(k.env.AUTH_DB, 'team', 'team_1')).not.toBeNull();
+    expect(await readSpaceKey(k.env.AUTH_DB, 'team_1')).not.toBeNull();
   });
 });

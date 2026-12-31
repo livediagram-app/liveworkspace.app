@@ -1,8 +1,9 @@
-// The `ai_key` rows (liveworkspace/docs/specs/003-accounts/ai-keys.md; migrations/0025_ai_keys.sql): one per owner, a
-// person's or a team's. Reads never answer `sealed` to anything but the internal door and the reseal sweep, which
+// The `ai_key` rows (liveworkspace/docs/specs/003-accounts/ai-keys.md; migrations/0025_ai_keys.sql): one per space, kept
+// as `team` rows whatever the space is, a My Work's under `my_<account id>` with or without a team row. An `account` row
+// is a personal key from before 2026-12-31: `moveAccountKeys` moves it, and nothing else reads it. Reads never answer `sealed` to anything but the internal door and the reseal sweep, which
 // open it; every other reader takes the row without it (`AiKeyState`).
 import type { KeyProviderId } from '@liveworkspace/ai';
-import { NOT_MY_WORK } from '../teams/my-work.ts';
+import { myWorkId, myWorkOwner } from '@liveworkspace/api-schema/my-work';
 import { MAX_TEAMS_PER_ACCOUNT } from '../teams/shared.ts';
 import {
   openAiKey,
@@ -12,7 +13,7 @@ import {
   type AiKeySecrets,
 } from './seal.ts';
 
-export type AiKeyOwnerKind = 'account' | 'team';
+type AiKeyOwnerKind = 'account' | 'team';
 
 export type AiKeyRow = {
   ownerKind: AiKeyOwnerKind;
@@ -43,139 +44,76 @@ export const stateOf = (row: AiKeyRow): AiKeyState => ({
 const COLUMNS = `k.owner_kind AS ownerKind, k.owner_id AS ownerId, k.provider AS provider, k.model AS model,
   k.sealed AS sealed, k.key_version AS keyVersion, k.hint AS hint, k.set_by AS setBy, k.set_at AS setAt`;
 
-export function readAiKey(
-  db: D1Database,
-  kind: AiKeyOwnerKind,
-  id: string,
-): Promise<AiKeyRow | null> {
+/** A space's key row, a My Work's included. */
+export function readSpaceKey(db: D1Database, spaceId: string): Promise<AiKeyRow | null> {
   return db
-    .prepare(`SELECT ${COLUMNS} FROM ai_key k WHERE k.owner_kind = ? AND k.owner_id = ?`)
-    .bind(kind, id)
+    .prepare(`SELECT ${COLUMNS} FROM ai_key k WHERE k.owner_kind = 'team' AND k.owner_id = ?`)
+    .bind(spaceId)
     .first<AiKeyRow>();
 }
 
-/** A member's choice in a team's work (ai-keys.md "Your choice in a team's work"): no row is `'own'`. */
-export type AiTeamUse = 'own' | 'built-in';
-
-export const isAiTeamUse = (value: unknown): value is AiTeamUse =>
-  value === 'own' || value === 'built-in';
-
-type TeamAiKey = {
+type SpaceAiKey = {
   id: string;
   name: string;
-  role: 'admin' | 'member';
+  /** Its admin, or its organisation's: they may manage the key. */
+  canManage: boolean;
   key: AiKeyRow | null;
-  use: AiTeamUse;
 };
 
-/** Each team the person has joined (at most MAX_TEAMS_PER_ACCOUNT), with its key row if it has one: one query. */
-export async function readTeamAiKeys(db: D1Database, userId: string): Promise<TeamAiKey[]> {
+/** Each space the person has joined but their own My Work (at most MAX_TEAMS_PER_ACCOUNT), someone else's shared My Work
+ *  included, with its key row if it has one: one query. */
+export async function readSpaceKeys(db: D1Database, userId: string): Promise<SpaceAiKey[]> {
   const { results } = await db
     .prepare(
-      `SELECT t.id AS teamId, t.name AS teamName, m.role AS role, u.source AS teamUse, ${COLUMNS}
+      `SELECT t.id AS spaceId, t.name AS spaceName,
+              (m.role = 'admin' OR EXISTS (SELECT 1 FROM organisation_admin a
+                WHERE a.organisationId = t.organisationId AND a.userId = m.userId)) AS canManage, ${COLUMNS}
        FROM team_member m JOIN team t ON t.id = m.teamId
        LEFT JOIN ai_key k ON k.owner_kind = 'team' AND k.owner_id = t.id
-       LEFT JOIN ai_team_use u ON u.user_id = m.userId AND u.team_id = t.id
-       WHERE m.userId = ? AND m.status = 'joined' AND t.deletedAt IS NULL AND ${NOT_MY_WORK('t')}
-       ORDER BY t.name COLLATE NOCASE, t.id LIMIT ?`,
+       WHERE m.userId = ?1 AND m.status = 'joined' AND t.deletedAt IS NULL AND t.id <> ?2
+       ORDER BY t.name COLLATE NOCASE, t.id LIMIT ?3`,
     )
-    .bind(userId, MAX_TEAMS_PER_ACCOUNT)
-    .all<
-      AiKeyRow & {
-        teamId: string;
-        teamName: string;
-        role: 'admin' | 'member';
-        teamUse: AiTeamUse | null;
-      }
-    >();
-  return (results ?? []).map(({ teamId, teamName, role, teamUse, ...key }) => ({
-    id: teamId,
-    name: teamName,
-    role,
+    .bind(userId, myWorkId(userId), MAX_TEAMS_PER_ACCOUNT)
+    .all<AiKeyRow & { spaceId: string; spaceName: string; canManage: number }>();
+  return (results ?? []).map(({ spaceId, spaceName, canManage, ...key }) => ({
+    id: spaceId,
+    name: spaceName,
+    canManage: canManage === 1,
     key: key.ownerKind ? (key as AiKeyRow) : null,
-    use: teamUse === 'built-in' ? 'built-in' : 'own',
   }));
 }
 
-/** The keys that may answer for `userId` now: their own, and the team's if they are a joined member of that
- *  undeleted team. One query; membership is read here, never from a token's claim. */
-export async function readApplyingKeys(
+/** The key that may answer for `userId` in `spaceId`'s work now: the space's, if they are a joined member of that
+ *  undeleted space, or it is their own My Work. One query; membership is read here, never from a token's claim. */
+export function readApplyingKey(
   db: D1Database,
   userId: string,
-  teamId: string | null,
-): Promise<{ team: AiKeyRow | null; account: AiKeyRow | null }> {
-  const { results } = await db
+  spaceId: string,
+): Promise<AiKeyRow | null> {
+  return db
     .prepare(
-      `SELECT ${COLUMNS} FROM ai_key k WHERE k.owner_kind = 'account' AND k.owner_id = ?1
-       UNION ALL
-       SELECT ${COLUMNS}
-         FROM ai_key k JOIN team t ON t.id = k.owner_id
-         JOIN team_member m ON m.teamId = t.id AND m.userId = ?1 AND m.status = 'joined'
-       WHERE k.owner_kind = 'team' AND k.owner_id = ?2 AND t.deletedAt IS NULL`,
+      `SELECT ${COLUMNS} FROM ai_key k
+       WHERE k.owner_kind = 'team' AND k.owner_id = ?1 AND (?1 = ?3 OR EXISTS (
+         SELECT 1 FROM team t JOIN team_member m ON m.teamId = t.id
+         WHERE t.id = ?1 AND t.deletedAt IS NULL AND m.userId = ?2 AND m.status = 'joined'))`,
     )
-    .bind(userId, teamId ?? '')
-    .all<AiKeyRow>();
-  const rows = results ?? [];
-  return {
-    team: rows.find((r) => r.ownerKind === 'team') ?? null,
-    account: rows.find((r) => r.ownerKind === 'account') ?? null,
-  };
+    .bind(spaceId, userId, myWorkId(userId))
+    .first<AiKeyRow>();
 }
 
-/** The person's choice in `teamId`'s work, `'own'` with none saved. Read by the key door only where it decides
- *  something: a team with no key of its own, and a key of the person's own to skip. One primary-key read. */
-export async function readAiTeamUse(
-  db: D1Database,
-  userId: string,
-  teamId: string,
-): Promise<AiTeamUse> {
-  const row = await db
-    .prepare('SELECT source FROM ai_team_use WHERE user_id = ? AND team_id = ?')
-    .bind(userId, teamId)
-    .first<{ source: AiTeamUse }>();
-  return row?.source === 'built-in' ? 'built-in' : 'own';
-}
-
-/** Saves the person's choice in `teamId`'s work, only while they are a joined member of that undeleted team: a write
- *  for any other team changes nothing (`meta.changes` 0). */
-export const setAiTeamUseStatement = (
-  db: D1Database,
-  userId: string,
-  teamId: string,
-  use: AiTeamUse,
-  now: number,
-): D1PreparedStatement =>
-  db
-    .prepare(
-      `INSERT INTO ai_team_use (user_id, team_id, source, set_at)
-       SELECT ?1, ?2, ?3, ?4 WHERE EXISTS (
-         SELECT 1 FROM team_member m JOIN team t ON t.id = m.teamId
-         WHERE m.userId = ?1 AND m.teamId = ?2 AND m.status = 'joined' AND t.deletedAt IS NULL)
-       ON CONFLICT (user_id, team_id) DO UPDATE SET source = excluded.source, set_at = excluded.set_at`,
-    )
-    .bind(userId, teamId, use, now);
-
-/** Every member's choice in a team's work goes in the batch that deletes the team, once it is deleted. */
-export const deleteTeamAiUseStatement = (db: D1Database, teamId: string): D1PreparedStatement =>
-  db
-    .prepare(
-      `DELETE FROM ai_team_use WHERE team_id = ?1
-         AND EXISTS (SELECT 1 FROM team WHERE id = ?1 AND deletedAt IS NOT NULL)`,
-    )
-    .bind(teamId);
-
-/** Whether the key's owner may still hold it as it is written, for the same statement: the account is open, or the team
- *  is and `setBy` still runs it. Checking a key with its provider takes seconds, and the team may be deleted, or the
- *  person removed or their account closed, meanwhile; no later delete would find a key saved after that. */
-function mayHoldKey(row: Pick<AiKeyRow, 'ownerKind' | 'ownerId' | 'setBy'>) {
-  if (row.ownerKind === 'account')
-    return { sql: 'EXISTS (SELECT 1 FROM user WHERE id = ?)', args: [row.ownerId] };
+/** Whether the space may still hold a key as it is written, for the same statement: it is open and `setBy` still runs it,
+ *  or it is `setBy`'s own My Work and their account is open. Checking a key with its provider takes seconds, and the space
+ *  may be deleted, or the person removed or their account closed, meanwhile; no later delete would find a key saved after
+ *  that. */
+function mayHoldKey({ ownerId, setBy }: Pick<AiKeyRow, 'ownerId' | 'setBy'>) {
+  if (myWorkOwner(ownerId) === setBy)
+    return { sql: 'EXISTS (SELECT 1 FROM user WHERE id = ?)', args: [setBy] };
   return {
     sql: `EXISTS (SELECT 1 FROM team t WHERE t.id = ? AND t.deletedAt IS NULL AND (
       EXISTS (SELECT 1 FROM team_member m
         WHERE m.teamId = t.id AND m.userId = ? AND m.status = 'joined' AND m.role = 'admin')
       OR EXISTS (SELECT 1 FROM organisation_admin a WHERE a.organisationId = t.organisationId AND a.userId = ?)))`,
-    args: [row.ownerId, row.setBy, row.setBy],
+    args: [ownerId, setBy, setBy],
   };
 }
 
@@ -213,20 +151,15 @@ export function saveAiKeyStatement(db: D1Database, row: AiKeyRow): D1PreparedSta
 
 export const setAiModelStatement = (
   db: D1Database,
-  kind: AiKeyOwnerKind,
-  id: string,
+  spaceId: string,
   model: string,
 ): D1PreparedStatement =>
   db
-    .prepare('UPDATE ai_key SET model = ? WHERE owner_kind = ? AND owner_id = ?')
-    .bind(model, kind, id);
+    .prepare(`UPDATE ai_key SET model = ? WHERE owner_kind = 'team' AND owner_id = ?`)
+    .bind(model, spaceId);
 
-export const deleteAiKeyStatement = (
-  db: D1Database,
-  kind: AiKeyOwnerKind,
-  id: string,
-): D1PreparedStatement =>
-  db.prepare('DELETE FROM ai_key WHERE owner_kind = ? AND owner_id = ?').bind(kind, id);
+export const deleteSpaceKeyStatement = (db: D1Database, spaceId: string): D1PreparedStatement =>
+  db.prepare(`DELETE FROM ai_key WHERE owner_kind = 'team' AND owner_id = ?`).bind(spaceId);
 
 /** A team's key goes in the batch that deletes the team (teams/manage.ts deleteTeamRows), once it is deleted. */
 export const deleteTeamAiKeyStatement = (db: D1Database, teamId: string): D1PreparedStatement =>
@@ -237,12 +170,88 @@ export const deleteTeamAiKeyStatement = (db: D1Database, teamId: string): D1Prep
     )
     .bind(teamId);
 
-/** An account's own key, and its choices in every team's work, when the account closes (delete-account.ts). */
+/** An account's My Work's key, whoever added it, and any personal key not yet moved there, when the account closes
+ *  (delete-account.ts). */
 export async function deleteAccountAiKey(db: D1Database, userId: string): Promise<void> {
   await db.batch([
-    deleteAiKeyStatement(db, 'account', userId),
-    db.prepare('DELETE FROM ai_team_use WHERE user_id = ?').bind(userId),
+    deleteSpaceKeyStatement(db, myWorkId(userId)),
+    db.prepare(`DELETE FROM ai_key WHERE owner_kind = 'account' AND owner_id = ?`).bind(userId),
   ]);
+}
+
+/** Personal keys looked at a cron run, at most. */
+const MOVE_BATCH = 50;
+
+export type MoveResult = { moved: number; dropped: number; unreadable: number };
+
+/** Each personal key left from before 2026-12-31 becomes its owner's My Work's (ai-keys.md "Moving a personal key"): opened
+ *  and sealed again under the My Work's name, the new row saved and the old one removed in one batch, both only while the
+ *  old row is the one that was read. A My Work with a key keeps it, and the old row goes. One that won't open is counted
+ *  and left, unused. Safe to run again, and by two crons at once. */
+export async function moveAccountKeys(
+  db: D1Database,
+  secrets: AiKeySecrets,
+  batch = MOVE_BATCH,
+): Promise<MoveResult> {
+  const dropped = await db
+    .prepare(
+      `DELETE FROM ai_key WHERE owner_kind = 'account' AND EXISTS (
+         SELECT 1 FROM ai_key n WHERE n.owner_kind = 'team' AND n.owner_id = ? || ai_key.owner_id)`,
+    )
+    .bind(myWorkId(''))
+    .run();
+  const result: MoveResult = { moved: 0, dropped: dropped.meta.changes, unreadable: 0 };
+  // In no order, so rows that won't open never stand in front of ones that will.
+  const { results } = await db
+    .prepare(
+      `SELECT ${COLUMNS} FROM ai_key k WHERE k.owner_kind = 'account' ORDER BY RANDOM() LIMIT ?`,
+    )
+    .bind(batch)
+    .all<AiKeyRow>();
+  for (const row of results ?? []) {
+    let apiKey: string;
+    try {
+      apiKey = await openAiKey(secrets, ownerOf(row), row.provider, row.sealed);
+    } catch (error) {
+      if (!(error instanceof AiKeySealError)) throw error;
+      result.unreadable++;
+      continue;
+    }
+    const ownerId = myWorkId(row.ownerId);
+    const next = await sealAiKey(secrets, `team:${ownerId}`, row.provider, apiKey);
+    const unchanged = `owner_kind = 'account' AND owner_id = ? AND sealed = ? AND model = ?`;
+    const was = [row.ownerId, row.sealed, row.model];
+    const [saved] = await db.batch([
+      db
+        .prepare(
+          `INSERT INTO ai_key (owner_kind, owner_id, provider, model, sealed, key_version, hint, set_by, set_at)
+           SELECT 'team', ?, ?, ?, ?, ?, ?, ?, ? WHERE EXISTS (SELECT 1 FROM ai_key WHERE ${unchanged})
+             AND EXISTS (SELECT 1 FROM user WHERE id = ?)
+           ON CONFLICT (owner_kind, owner_id) DO NOTHING`,
+        )
+        .bind(
+          ownerId,
+          row.provider,
+          row.model,
+          next.sealed,
+          next.version,
+          row.hint,
+          row.setBy,
+          row.setAt,
+          ...was,
+          row.ownerId,
+        ),
+      // Only once their My Work holds a key: this one, or one saved meanwhile.
+      db
+        .prepare(
+          `DELETE FROM ai_key WHERE ${unchanged}
+             AND EXISTS (SELECT 1 FROM ai_key n WHERE n.owner_kind = 'team' AND n.owner_id = ?)`,
+        )
+        .bind(...was, ownerId),
+    ]);
+    if (saved?.meta.changes) result.moved++;
+  }
+  return result;
 }
 
 /** Rows re-sealed a cron run, at most. */
