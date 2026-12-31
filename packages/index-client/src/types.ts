@@ -692,7 +692,13 @@ export type ShareResolution = {
 
 // `GET /items/:id`: the item, and how the caller reaches it: the one tab a link confines them to, and the public
 // link's code when that is their only way in (liveworkspace/docs/specs/006-media/previews.md). Absent from an older index.
-export type ItemRead = { item: Item; tabId?: string | null; publicCode?: string | null };
+// `site`: their way in is a site's link, so its preview is a website visitor's.
+export type ItemRead = {
+  item: Item;
+  tabId?: string | null;
+  publicCode?: string | null;
+  site?: true;
+};
 
 // One event in an item's History: what happened, by whom, as it was then. `title` is the item's name when it
 // happened; `item` is the item as it is now (its name since, its place, its Trash).

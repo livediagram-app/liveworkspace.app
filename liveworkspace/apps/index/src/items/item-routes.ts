@@ -81,11 +81,12 @@ async function getItem(ctx: RouteContext, id: string): Promise<Response> {
   if (loaded instanceof Response) return loaded;
   const { row, access } = loaded;
   // Beside the item, how the caller reaches it, for the previews service (liveworkspace/docs/specs/006-media/previews.md): the
-  // one tab a link confines them to, and the public link's code when that is their only way in.
+  // one tab a link confines them to, the public link's code when that is their only way in, and whether it is a site's.
   return json({
     item: await itemFor(ctx.env, ctx.caller.person, row, access),
     tabId: access.tabId,
-    publicCode: access.public ? access.code : null,
+    publicCode: access.public && !access.site ? access.code : null,
+    ...(access.site ? { site: true as const } : {}),
   });
 }
 

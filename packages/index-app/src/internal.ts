@@ -37,7 +37,7 @@
 //                                                            returning guest of the old livediagram.app claiming
 //                                                            its migrated work, docs/migration.md step 6) `into` may
 //                                                            be a guest too
-//   GET    /api/internal/items/:id/export?format=svg[&tab=][&code=][&appearance=]   the item drawn as a file, for liveworkspace's
+//   GET    /api/internal/items/:id/export?format=svg[&tab=][&code=][&site=1][&appearance=]   the item drawn as a file, for liveworkspace's
 //                                                            previews (liveworkspace/docs/specs/006-media/previews.md). Also takes the
 //                                                            app's MEDIA_KEY (`exportKey`) and DRIVE_KEY (`driveKey`).
 //   GET    /api/internal/items/:id/export?format=file       the item's whole-item envelope, the Drive mirror's file
@@ -124,6 +124,8 @@ import {
 export {
   EXPORT_APPEARANCES,
   EXPORT_FORMATS,
+  EXPORT_SITE_VIEW,
+  EXPORT_VIEW_HEADER,
   IMPORT_MAX_BYTES,
   IMPORT_NAME_MAX,
   JOINED_TELEMETRY_TYPE,

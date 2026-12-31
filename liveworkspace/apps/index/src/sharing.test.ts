@@ -1131,7 +1131,17 @@ describe("a site's link", () => {
     expect((await call(`/share/${code}`)).status).toBe(404);
     await password(null);
     expect((await call(`/share/${code}`)).status).toBe(200);
-    expect((await call(`/share/${code}`, { method: 'DELETE', auth: ada.auth })).status).toBe(204);
+    // Its preview is asked for as a website's visitor's, never as a post's.
+    const read = await call(`/items/${item.id}`, { headers: { 'X-Share-Code': code } });
+    expect(await body(read)).toMatchObject({ site: true, publicCode: null });
+    const archived = await call(`/items/${item.id}/archive`, { method: 'POST', auth: ada.auth });
+    expect(archived.ok).toBe(true);
     expect((await call(`/share/${code}`)).status).toBe(404);
+    const other = await makeItem(ada.auth);
+    const { code: stopped } = await share(ada.auth, other.id, { siteId: 'site-1' } as never);
+    expect((await call(`/share/${stopped}`, { method: 'DELETE', auth: ada.auth })).status).toBe(
+      204,
+    );
+    expect((await call(`/share/${stopped}`)).status).toBe(404);
   });
 });

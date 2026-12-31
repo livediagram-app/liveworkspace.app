@@ -498,6 +498,8 @@ async function resolveShare(ctx: RouteContext, code: string): Promise<Response> 
   if (!link) return notFound();
   const row = await getItemRow(env, link.item_id);
   if (!row || row.trashed_at !== null) return notFound();
+  // A website shows no file that has been put away (one-explorer-contracts.md "A site's link").
+  if (link.site_id && isArchived(row)) return notFound();
   const person = caller.person;
   if (person?.app && person.app !== row.app) return notFound();
   // A public link (a Community post's) opens at its own level for everyone, its author and their team included
