@@ -28,6 +28,7 @@ export const tileLine = sentence;
 export const sharedTriggerLines = (item: ItemWord): Readonly<Record<string, string>> =>
   worded(item, {
     scheduled: 'A time comes round: every day, every weekday, weekly or monthly.',
+    on_date: 'One day you pick comes, once.',
     manual: 'An Editor presses Run Rule on this rule.',
     incoming_webhook:
       'Another tool, such as CI or a form, sends this rule’s address JSON, proved with its secret.',
@@ -38,6 +39,7 @@ export const sharedTriggerLines = (item: ItemWord): Readonly<Record<string, stri
     snapshot_taken: 'Someone takes a snapshot by hand.',
     joined: `A person opens this ${item} through a share link for the first time.`,
     access_requested: `Someone asks for access to this ${item}.`,
+    approval_given: `Everyone asked to approve this ${item} has approved it.`,
     comment_added: 'Someone starts a thread or replies on one.',
     thread_resolved: 'A thread is resolved.',
     threads_resolved: 'The last open thread on a tab is resolved.',

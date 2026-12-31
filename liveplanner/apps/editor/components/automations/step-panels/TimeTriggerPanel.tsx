@@ -29,7 +29,12 @@ import {
   TimeZoneNote,
   withEvery as withScheduledEvery,
 } from '@liveworkspace/automations-ui/step-panels/ScheduledPanel';
+import { onDatePanel } from '@liveworkspace/automations-ui/step-panels/OnDatePanel';
+import { DAY_MS, dayKey } from '@liveworkspace/automations';
 import { Callout } from '@liveworkspace/ui/callout';
+
+// The platform's On a Date, with no end: a plan has no step its opposite undoes.
+const OnDatePanel = onDatePanel(false);
 
 const AlertIcon = lucideGlyph(lucideTriangleAlert, 13);
 const ClockIcon = lucideGlyph(lucideClock, 13);
@@ -39,6 +44,9 @@ type Scheduled = AutomationTimeTrigger & { kind: 'scheduled' };
 /** A time trigger's first form, as picking it from the Trigger list starts it: 9:00, on weekdays, or 2 days ahead. */
 export function freshTimeTrigger(kind: AutomationTimeTrigger['kind']): AutomationTimeTrigger {
   if (kind === 'scheduled') return { kind, every: 'weekday', at: '09:00' };
+  // Tomorrow, until a day is picked.
+  if (kind === 'on_date')
+    return { kind, on: dayKey(Math.floor(Date.now() / DAY_MS) + 1), at: '09:00' };
   if (kind === 'due_in') return { kind, days: 2, at: '09:00' };
   if (kind === 'stuck') return { kind, days: 5, at: '09:00' };
   return { kind, at: '09:00' };
@@ -65,6 +73,19 @@ export function TimeTriggerPanel({
   conditions: number;
 }) {
   const at = (next: string) => onChange({ ...trigger, at: next });
+  if (trigger.kind === 'on_date')
+    return (
+      <div className="flex flex-col gap-4">
+        <OnDatePanel
+          trigger={trigger}
+          onChange={(next) => onChange({ kind: 'on_date', on: next.on, at: next.at })}
+          outline={null}
+          timeZone={timeZone}
+          conditions={conditions}
+        />
+        {conditions === 0 ? <TimeRuleNote /> : null}
+      </div>
+    );
   return (
     <div className="flex flex-col gap-4">
       {trigger.kind === 'scheduled' ? (

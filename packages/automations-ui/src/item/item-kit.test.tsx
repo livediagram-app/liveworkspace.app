@@ -109,6 +109,7 @@ const CROSS_TARGET: Readonly<Record<string, string>> = {
   kb_page: 'Handbook',
   space_post: 'Studio',
   doc_tab: 'Release Notes',
+  site_publish: 'Harbour',
 };
 async function fillCross(key: string) {
   const panel = () => document.querySelector<HTMLElement>('[data-step-panel]')!;
@@ -375,6 +376,7 @@ describe('building a rule', () => {
       'kb_page',
       'space_post',
       'doc_tab',
+      'site_publish',
       'inbox_notice',
       'ai',
     ]);
@@ -400,7 +402,7 @@ describe('building a rule', () => {
       text: 'Look at {{item.name}}',
     });
     // Each target was read once, however often its panel drew.
-    expect(fakes.automationTarget).toHaveBeenCalledTimes(4);
+    expect(fakes.automationTarget).toHaveBeenCalledTimes(5);
     // Revert names the snapshot it picked, and the list was read once for all of it.
     const revert = client.create.mock.calls[1]![1] as ItemRuleBody;
     expect(revert.steps[0]).toEqual({

@@ -20,6 +20,7 @@ const WHAT: Readonly<Record<CrossAppStep['kind'], string>> = {
   kb_page: 'Writes a page',
   space_post: 'Posts a note',
   doc_tab: 'Adds a tab',
+  site_publish: 'Publishes the site',
   inbox_notice: 'Notifies people',
 };
 

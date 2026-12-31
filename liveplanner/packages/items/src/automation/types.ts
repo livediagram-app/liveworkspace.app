@@ -130,6 +130,8 @@ export type AutomationTrigger =
       dayOfMonth?: number;
       at: AutomationClock;
     }
+  // One day, once, on each card its conditions match.
+  | { kind: 'on_date'; on: string; at: AutomationClock }
   | { kind: 'due_in'; days: number; at: AutomationClock }
   | { kind: 'overdue'; at: AutomationClock }
   // Phase 3: another tool's call to the rule's own address, proving it holds the rule's secret (incoming.ts).
@@ -163,6 +165,7 @@ export const AUTOMATION_TRIGGER_KINDS: readonly AutomationTriggerKind[] = [
   'comment_added',
   'manual',
   'scheduled',
+  'on_date',
   'due_in',
   'overdue',
   'incoming_webhook',
@@ -194,11 +197,15 @@ export const isGithubKind = (kind: AutomationTriggerKind): kind is GithubTrigger
 export const isGithubTrigger = (
   t: AutomationTrigger,
 ): t is Extract<AutomationTrigger, { kind: GithubTriggerKind }> => isGithubKind(t.kind);
-export type AutomationTimeTriggerKind = 'scheduled' | 'due_in' | 'overdue' | 'stuck';
+export type AutomationTimeTriggerKind = 'scheduled' | 'on_date' | 'due_in' | 'overdue' | 'stuck';
 export const isTimeTrigger = (
   t: AutomationTrigger,
 ): t is Extract<AutomationTrigger, { kind: AutomationTimeTriggerKind }> =>
-  t.kind === 'scheduled' || t.kind === 'due_in' || t.kind === 'overdue' || t.kind === 'stuck';
+  t.kind === 'scheduled' ||
+  t.kind === 'on_date' ||
+  t.kind === 'due_in' ||
+  t.kind === 'overdue' ||
+  t.kind === 'stuck';
 // A trigger with no person of the plan behind it (a time, another tool's call, GitHub, an email's sender): no Who Did
 // It, nobody to assign or email as whoever triggered it.
 export const isPersonless = (t: AutomationTrigger): boolean =>

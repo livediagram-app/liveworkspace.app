@@ -127,6 +127,28 @@ describe('a Scheduled rule', () => {
     expect(run!.steps[0]).toEqual({ kind: 'trigger', text: `Automation · Every Day at ${words}` });
   });
 
+  it('On a Date runs once on every card its conditions match, and never again', async () => {
+    vi.useFakeTimers({ toFake: ['Date'] });
+    vi.setSystemTime(new Date('2026-11-23T08:50:00Z'));
+    const a = await w.make('A', { title: 'One', labels: ['go'] });
+    const b = await w.make('A', { title: 'Two' });
+    const rule = await daily({
+      name: 'Launch',
+      trigger: { kind: 'on_date', on: '2026-11-23', at: '09:00' },
+      conditions: [{ kind: 'field', field: 'labels', op: 'contains', value: ['go'] }],
+    });
+    expect(nextAt(rule.id)).toBe(Date.parse('2026-11-23T09:00:00Z'));
+    vi.setSystemTime(new Date('2026-11-23T09:00:05Z'));
+    await wake(rule, Date.parse('2026-11-23T09:00:00Z'));
+    expect((await card(a.id)).fields['flagged']).toBe(true);
+    expect((await card(b.id)).fields['flagged']).toBeUndefined();
+    expect(await runs()).toHaveLength(1);
+    // Its day has gone: nothing is kept to come round again.
+    expect(nextAt(rule.id) ?? null).toBeNull();
+    await room().alarm();
+    expect(await runs()).toHaveLength(1);
+  });
+
   it('after missing days runs only the latest moment, once, and drops one more than a day late', async () => {
     const c = await w.make('A', { title: 'Late' });
     const rule = await daily({ steps: [{ kind: 'comment', text: 'Again' }] });

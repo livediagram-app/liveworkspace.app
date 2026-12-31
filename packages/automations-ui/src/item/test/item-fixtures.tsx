@@ -236,6 +236,7 @@ const RECENT = [
   recent('k1', 'liveknowledge', 'Handbook'),
   recent('h1', 'livehuddle', 'Studio'),
   recent('x1', 'livedocuments', 'Release Notes'),
+  recent('w1', 'livesites', 'Harbour'),
 ];
 // What each target offers the step's pickers.
 const TARGETS: Readonly<Record<string, unknown>> = {
@@ -251,6 +252,7 @@ const TARGETS: Readonly<Record<string, unknown>> = {
   },
   h1: { app: 'livehuddle', title: 'Studio', tabs: [{ id: 'st1', name: 'Lobby' }] },
   x1: { app: 'livedocuments', title: 'Release Notes', templates: [{ id: 'notes', name: 'Notes' }] },
+  w1: { app: 'livesites', title: 'Harbour' },
 };
 
 export type ItemFakes = {

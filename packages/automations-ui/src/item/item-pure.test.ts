@@ -118,7 +118,7 @@ describe('the pickers’ groups', () => {
     // The steps in other apps: badged New, saying who they act as.
     expect(groups.find((g) => g.name === 'In Other Apps')).toMatchObject({
       id: 'in-other-apps',
-      kinds: ['plan_card', 'kb_page', 'space_post', 'doc_tab', 'inbox_notice'],
+      kinds: ['plan_card', 'kb_page', 'space_post', 'doc_tab', 'site_publish', 'inbox_notice'],
       badge: 'New',
       footnote: 'Every step acts as you, and only on items you can edit.',
     });

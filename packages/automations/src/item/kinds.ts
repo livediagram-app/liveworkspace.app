@@ -176,6 +176,7 @@ export interface ItemKinds {
   itemWord: ItemWord;
   collab: boolean;
   tabTemplates: boolean;
+  dateEnds?: true;
   ownRefs?: readonly ItemOwnRef[];
   unavailableSteps?: readonly UnavailableStep[];
   triggers: readonly TriggerKind[];
@@ -214,7 +215,7 @@ function byKey<Kind>(list: readonly Kind[], key: (k: Kind) => string): Map<strin
 export function kindsOf(
   input: Pick<
     ItemKindsInput,
-    'itemWord' | 'collab' | 'tabTemplates' | 'ownRefs' | 'unavailableSteps'
+    'itemWord' | 'collab' | 'tabTemplates' | 'dateEnds' | 'ownRefs' | 'unavailableSteps'
   >,
   lists: Pick<ItemKinds, 'triggers' | 'conditions' | 'actions' | 'values'>,
 ): ItemKinds {
@@ -230,6 +231,7 @@ export function kindsOf(
     itemWord: input.itemWord,
     collab: input.collab,
     tabTemplates: input.tabTemplates,
+    ...(input.dateEnds ? { dateEnds: true as const } : {}),
     ...(input.ownRefs && input.ownRefs.length > 0 ? { ownRefs: input.ownRefs } : {}),
     ...(gone.size > 0 ? { unavailableSteps: [...gone.values()] } : {}),
     ...lists,
