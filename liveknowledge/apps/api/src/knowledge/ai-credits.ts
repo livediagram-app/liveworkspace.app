@@ -26,7 +26,7 @@ import { workerTierOf } from './tier-limits';
 const AI_CREDITS_USED_WORDS = "This month's AI credits are used.";
 const AI_CREDITS_UNCHECKED_WORDS = 'AI credits could not be checked. Try again in a moment.';
 const AI_BY_OTHERS_WORDS =
-  'Built-in AI here has had its fill for today. Try again tomorrow, or add your own AI key.';
+  'Built-in AI here has had its fill for today. Try again tomorrow, or add an AI key to this space.';
 
 /**
  * The most built-in AI operations a day that people who are NOT the knowledgebase's owner (or a member of its owning

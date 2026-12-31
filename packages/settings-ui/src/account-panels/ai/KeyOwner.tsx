@@ -1,7 +1,7 @@
 'use client';
 
-// One owner's key in Settings › AI (liveworkspace/docs/specs/003-accounts/ai-keys.md "Settings"): the person's own or a
-// team's for its admins. With none saved, the set-up steps; once saved, the key's card; Replace Key opens step 3 in
+// A space's key in Settings › AI (liveworkspace/docs/specs/003-accounts/ai-keys.md "The key screen"), for its admins: the
+// one screen for My Work and every other space. With none saved, the set-up steps; once saved, the key's card; Replace Key opens step 3 in
 // place while the current key keeps working. Every change answers the whole state, handed up as it comes.
 
 import { useState } from 'react';
@@ -9,39 +9,42 @@ import { useAccountPanelsHost } from '../host';
 import { Callout } from './ai-bits';
 import type { useKeyHealth } from './ai-bits';
 import { KeySetup, type SaveResult } from './KeySetup';
-import { SavedKey, type AfterRemoval } from './SavedKey';
-import { aiKeyPath, type AiKeyState, type AiKeysAnswer, type AiProviderChoice } from './ai-keys';
+import { SavedKey } from './SavedKey';
+import {
+  aiKeyPath,
+  spaceOf,
+  type AiKeyState,
+  type AiKeysAnswer,
+  type AiProviderChoice,
+  type AiSpaceKey,
+} from './ai-keys';
 
 type Flow = 'none' | 'setup' | 'replace';
 
 export function KeyOwner({
-  teamId,
-  teamName,
-  state,
+  space,
+  alone,
   providers,
   health,
-  after,
   onChanged,
   onRemoved,
   onCancelSetup,
 }: {
-  teamId: string | null;
-  teamName: string | null;
-  state: AiKeyState | null;
+  space: AiSpaceKey;
+  // A My Work nobody else has been added to, for who can use the key.
+  alone: boolean;
   providers: readonly AiProviderChoice[];
   health: ReturnType<typeof useKeyHealth>;
-  after: AfterRemoval;
   onChanged: (answer: AiKeysAnswer) => void;
   onRemoved?: (provider: AiKeyState['provider']) => void;
-  // Set up abandoned before any key was saved (a team's Add a Team Key).
-  onCancelSetup?: () => void;
+  // Set up abandoned before any key was saved.
+  onCancelSetup: () => void;
 }) {
   const { request } = useAccountPanelsHost();
+  const state = space.key;
   const [flow, setFlow] = useState<Flow>(state ? 'none' : 'setup');
   const [error, setError] = useState<string | null>(null);
-  const path = aiKeyPath(teamId);
-  const ownerKey = (answer: AiKeysAnswer) =>
-    teamId === null ? answer.key : (answer.teams.find((t) => t.id === teamId)?.key ?? null);
+  const path = aiKeyPath(space.id);
 
   const send = async (
     method: 'PUT' | 'PATCH' | 'DELETE',
@@ -57,7 +60,7 @@ export function KeyOwner({
     const result = await send('PUT', body);
     if (!result.ok) return result;
     // The save checked the key with its company: it works, with no second call.
-    health.markWorking(ownerKey(result.answer), Date.now());
+    health.markWorking(spaceOf(result.answer, space.id)?.key ?? null, Date.now());
     return { ok: true };
   };
 
@@ -76,9 +79,10 @@ export function KeyOwner({
           providers={providers}
           initial={state}
           replacing={replacing}
-          team={teamName}
+          space={space.name}
+          alone={alone}
           onSave={save}
-          onCancel={replacing ? () => setFlow('none') : (onCancelSetup ?? null)}
+          onCancel={replacing ? () => setFlow('none') : onCancelSetup}
           onDone={() => setFlow('none')}
         />
       </div>
@@ -109,11 +113,10 @@ export function KeyOwner({
           return false;
         }
         onRemoved?.(state.provider);
-        setFlow('setup');
         return true;
       }}
-      after={after}
-      billed={teamName ? `the team ${teamName}` : 'you'}
+      space={space.name}
+      alone={alone}
       error={error}
     />
   );

@@ -83,11 +83,20 @@ export function builtInWords(pro: boolean): { choice: string; inUse: string } {
       };
 }
 
-/** Your Own Key's description on its choice. */
-export const ownKeyWords = (pro: boolean): string =>
-  pro
-    ? 'Use your own Anthropic or OpenAI account. No AI credits spent and no daily limits; the company bills you.'
-    : 'Use your own Anthropic or OpenAI account. No daily limits; the company bills you.';
+/** Use AI's description on its choice: what answers where, then built-in AI's allowance. */
+export const aiOnWords = (pro: boolean): string =>
+  `A space with its own key uses it. Everywhere else, built-in AI answers: ${builtInWords(pro).choice.replace(/^I/, 'i')}`;
+
+/** Who may use a space's key and who pays for it, said in place before one is saved and on the saved one (ai-keys.md "What
+ *  adding a key says"). `alone`: a My Work nobody else has been added to. */
+export function whoCanUse(provider: AiProviderId, alone: boolean): { title: string; body: string } {
+  return {
+    title: alone
+      ? 'Only you are in My Work now. Anyone you add later can use this key too, in every app.'
+      : 'Everyone in this space, and anyone who joins later, can use this key in every app.',
+    body: `${COMPANY[provider]} bills the key’s owner for everything they use.`,
+  };
+}
 
 export const NO_AI_WORDS =
   'Hide every AI feature in every app. Nothing runs AI for you. Turn it back on any time.';
@@ -163,7 +172,7 @@ export function healthWords(
     case 'no-credit':
       return {
         pill: 'No credit left',
-        title: 'Your key has run out of credit',
+        title: 'This key has run out of credit',
         body: `The ${company} account for this key has no credit left. AI features that use it say so and don’t run: they never switch to built-in AI by themselves.`,
         fix: 'credit',
       };
@@ -192,7 +201,7 @@ export function healthWords(
       return {
         pill: 'Couldn’t check',
         title: `Couldn’t reach ${company} just now`,
-        body: 'Your key may still work. Check again in a moment.',
+        body: 'The key may still work. Check again in a moment.',
       };
   }
 }
@@ -207,24 +216,24 @@ export function checkedAgo(checkedAt: number, now: number): string {
   return hours === 1 ? 'checked an hour ago' : `checked ${hours} hours ago`;
 }
 
-/** The four answers under the choices while no key is saved. */
+/** The four answers under the spaces while the person runs none with a key. */
 export const EXPLAINER = [
   {
     q: 'What is it?',
-    a: 'An API key is a long secret code from an AI company. Paste it here and every liveworkspace app asks that company’s AI for you, on your own account with them.',
+    a: 'An API key is a long secret code from an AI company. Add one to a space and every liveworkspace app asks that company’s AI for the work in it, on the key owner’s account with them.',
   },
   {
     q: 'When would I want one?',
-    a: 'When you’d rather not spend AI credits, want no daily limits, or want a particular model, such as Claude Opus 5.5. Your company may already pay Anthropic or OpenAI.',
+    a: 'When a space would rather not spend AI credits, wants no daily limits, or wants a particular model, such as Claude Opus 5.5. Your company may already pay Anthropic or OpenAI.',
   },
   {
     q: 'What does it cost?',
-    a: 'The company bills you directly, at its own prices, for what the apps ask. liveworkspace adds no charge, and calls on your key spend none of your AI credits.',
+    a: 'The company bills the key’s owner directly, at its own prices, for what everyone in the space asks. liveworkspace adds no charge, and calls on a key spend no AI credits.',
     links: 'pricing' as const,
   },
   {
-    q: 'Who can see it?',
-    a: 'Nobody, you included, once it’s saved: only its last four characters show. It’s encrypted, sent only to the company you pick when an app makes a call for you, and never kept in a log, an email or your data download.',
+    q: 'Who can use it, and who can see it?',
+    a: 'Everyone in the space can use it, people who join later included. Nobody can see it once it’s saved: only its last four characters show, to the space’s admins. It’s encrypted, sent only to its own company, and never kept in a log, an email or a data download.',
     links: 'data' as const,
   },
 ] as const;

@@ -738,7 +738,7 @@ describe('a failure, in words with the next step', () => {
   });
 
   it.each([
-    ['personal', 'anthropic', 'Claude Did Not Accept the Key'],
+    ['team', 'anthropic', 'Claude Did Not Accept the Key'],
     ['team', 'openai', 'OpenAI Did Not Accept the Key'],
   ] as const)(
     "names the provider of the %s key that answered, never built-in AI's failure",
@@ -766,7 +766,8 @@ describe('a failure, in words with the next step', () => {
         builtIn: false,
         hasKey: false,
         keyHint: '',
-        uses: 'personal',
+        uses: 'team',
+        usesOwn: true,
         usesProvider: 'anthropic',
         usesModel: 'm',
         usesModelLabel: 'M',
@@ -777,7 +778,7 @@ describe('a failure, in words with the next step', () => {
     expect(pill.getAttribute('data-ask-ai')).toBe('failed');
     fireEvent.click(pill);
     const menu = await screen.findByRole('dialog', { name: 'Answer With' });
-    expect(within(menu).getByText('Your Key Needs Attention')).toBeTruthy();
+    expect(within(menu).getByText('This Space’s Key Needs Attention')).toBeTruthy();
     expect(within(menu).getByRole('button', { name: 'Fix Key' })).toBeTruthy();
   });
 

@@ -71,7 +71,7 @@ describe('Your AI', () => {
   ];
   const answer = (key: unknown = null, available = true) => ({
     ok: true as const,
-    data: { available, key, providers },
+    data: { available, myWork: { id: 'my_user_a', shared: false, key }, teams: [], providers },
   });
 
   it('moves on with Built-In AI and keeps nothing', async () => {
@@ -87,11 +87,15 @@ describe('Your AI', () => {
       method === 'PUT' ? answer({ provider: 'anthropic', hint: 'abcd' }) : answer(),
     );
     inStep(<AiStep request={request} />);
-    fireEvent.click(await screen.findByRole('radio', { name: /Your Own Key/ }));
+    fireEvent.click(await screen.findByRole('radio', { name: /My Work’s Key/ }));
     const field = await screen.findByLabelText('Anthropic API key');
+    // Said before it is saved.
+    expect(screen.getByText(/Anyone you add later can use this key too/).textContent).toContain(
+      'Anthropic bills the key’s owner for everything they use.',
+    );
     fireEvent.change(field, { target: { value: ' sk-ant-secret ' } });
     expect(await press()).toBe(true);
-    expect(request).toHaveBeenLastCalledWith('/ai-key', 'PUT', {
+    expect(request).toHaveBeenLastCalledWith('/teams/my_user_a/ai-key', 'PUT', {
       provider: 'anthropic',
       model: 'm',
       key: 'sk-ant-secret',
@@ -105,7 +109,7 @@ describe('Your AI', () => {
       method === 'PUT' ? { ok: false, status: 400, error: 'key_rejected' } : answer(),
     );
     inStep(<AiStep request={request} />);
-    fireEvent.click(await screen.findByRole('radio', { name: /Your Own Key/ }));
+    fireEvent.click(await screen.findByRole('radio', { name: /My Work’s Key/ }));
     const field = await screen.findByLabelText<HTMLInputElement>('Anthropic API key');
     fireEvent.change(field, { target: { value: 'sk-ant-bad' } });
     fireEvent.keyDown(field, { key: 'Enter' });
@@ -124,7 +128,7 @@ describe('Your AI', () => {
       method === 'PUT' ? new Promise((resolve) => (land = resolve)) : Promise.resolve(answer()),
     ) as unknown as SettingsRequest;
     inStep(<AiStep request={request} />);
-    fireEvent.click(await screen.findByRole('radio', { name: /Your Own Key/ }));
+    fireEvent.click(await screen.findByRole('radio', { name: /My Work’s Key/ }));
     const field = await screen.findByLabelText('Anthropic API key');
     fireEvent.change(field, { target: { value: 'sk-ant-x' } });
     fireEvent.keyDown(field, { key: 'Enter' });
@@ -147,17 +151,17 @@ describe('Your AI', () => {
 
   it('offers its two choices in the picture, each picking as its option does', async () => {
     inStep(<AiStep request={requestOf(() => answer())} />);
-    const own = await screen.findByRole('radio', { name: /Your Own Key/ });
+    const own = await screen.findByRole('radio', { name: /My Work’s Key/ });
     expect(ctx.items?.['built-in']).toMatchObject({ label: 'Choose Built-In AI', pressed: true });
     await act(async () => ctx.items!.own!.run());
     expect(own.getAttribute('aria-checked')).toBe('true');
     expect(ctx.items?.own?.pressed).toBe(true);
   });
 
-  it('links Your Own Key to how to get each provider’s key, and the picked console, in new tabs', async () => {
+  it('links My Work’s Key to how to get each provider’s key, and the picked console, in new tabs', async () => {
     inStep(<AiStep request={requestOf(() => answer())} />);
     expect(screen.queryByText('Don’t have a key?')).toBeNull();
-    fireEvent.click(await screen.findByRole('radio', { name: /Your Own Key/ }));
+    fireEvent.click(await screen.findByRole('radio', { name: /My Work’s Key/ }));
     expect(await screen.findByText('Don’t have a key?')).toBeTruthy();
     const anthropic = screen.getByRole('link', { name: /How to get an Anthropic key/ });
     expect(anthropic.getAttribute('href')).toBe(
@@ -179,7 +183,7 @@ describe('Your AI', () => {
     expect(keyRefusal('rate_limited', 'OpenAI')).toMatch(/Nothing was saved\.$/);
   });
 
-  it('offers No AI under Your Own Key, saved as the step is left, in the picture too', async () => {
+  it('offers No AI under My Work’s Key, saved as the step is left, in the picture too', async () => {
     let off = false;
     const request = requestOf((path, method, body) => {
       if (path === '/ai-off' && method === 'PUT') off = (body as { off: boolean }).off;
@@ -188,8 +192,8 @@ describe('Your AI', () => {
     inStep(<AiStep request={request} />);
     const radios = await screen.findAllByRole('radio');
     expect(
-      radios.map((r) => r.textContent?.match(/^(Built-In AI|Your Own Key|No AI)/)?.[1]),
-    ).toEqual(['Built-In AI', 'Your Own Key', 'No AI']);
+      radios.map((r) => r.textContent?.match(/^(Built-In AI|My Work’s Key|No AI)/)?.[1]),
+    ).toEqual(['Built-In AI', 'My Work’s Key', 'No AI']);
     expect(ctx.items?.off).toMatchObject({ label: 'Choose No AI', pressed: false });
     await act(async () => ctx.items!.off!.run());
     expect(radios[2]!.getAttribute('aria-checked')).toBe('true');
@@ -226,11 +230,11 @@ describe('Your AI', () => {
     expect(await press()).toBe(true);
     cleanup();
     inStep(<AiStep request={requestOf(() => ({ ok: false, status: 503, error: 'x' }))} />);
-    fireEvent.click(await screen.findByRole('radio', { name: /Your Own Key/ }));
+    fireEvent.click(await screen.findByRole('radio', { name: /My Work’s Key/ }));
     expect((await screen.findByRole('alert')).textContent).toMatch(/Couldn’t reach/);
     cleanup();
     inStep(<AiStep request={requestOf(() => answer(null, false))} />);
-    fireEvent.click(await screen.findByRole('radio', { name: /Your Own Key/ }));
+    fireEvent.click(await screen.findByRole('radio', { name: /My Work’s Key/ }));
     expect(await screen.findByText(/can’t be kept here/)).toBeTruthy();
   });
 });
@@ -1082,7 +1086,7 @@ describe('The stage', () => {
     const run = vi.fn();
     const items: ArtItems = {
       'built-in': { label: 'Choose Built-In AI', pressed: false, run },
-      own: { label: 'Choose Your Own Key', pressed: true, run: () => {} },
+      own: { label: 'Choose My Work’s Key', pressed: true, run: () => {} },
     };
     const { container } = render(<StageArt screen="ai" me={me} phone={false} items={items} />);
     const group = screen.getByRole('group', { name: 'Your AI, in the picture' });
@@ -1090,7 +1094,7 @@ describe('The stage', () => {
     expect(group.contains(button)).toBe(true);
     expect(button.getAttribute('aria-pressed')).toBe('false');
     expect(
-      screen.getByRole('button', { name: 'Choose Your Own Key' }).getAttribute('aria-pressed'),
+      screen.getByRole('button', { name: 'Choose My Work’s Key' }).getAttribute('aria-pressed'),
     ).toBe('true');
     button.focus();
     expect(document.activeElement).toBe(button);
@@ -1107,7 +1111,7 @@ describe('The stage', () => {
     const run = vi.fn();
     const items: ArtItems = {
       'built-in': { label: 'Choose Built-In AI', pressed: false, run: () => {} },
-      own: { label: 'Choose Your Own Key', pressed: false, run: () => {} },
+      own: { label: 'Choose My Work’s Key', pressed: false, run: () => {} },
       off: { label: 'Choose No AI', pressed: true, run },
     };
     const offMe = { ...me, ai: { own: false, saved: false, off: true } };

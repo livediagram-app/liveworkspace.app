@@ -331,7 +331,7 @@ const aiCreditsArt = (
 
 /** Bring Your Own AI: your own key runs the AI, spending none of the credits. */
 const ownAiKeyArt = (
-  <Art label="Your own AI key running the AI">
+  <Art label="A space’s own AI key running the AI">
     <g className={FLOAT} style={FLOAT_STYLE}>
       <circle cx="74" cy="60" r="20" className={CARD} strokeWidth={2} />
       <circle cx="74" cy="60" r="8" className={SOFT} />

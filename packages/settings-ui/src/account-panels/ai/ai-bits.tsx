@@ -2,7 +2,7 @@
 
 // The small pieces Settings › AI is built from (liveworkspace/docs/specs/003-accounts/ai-keys.md "Settings"): its status
 // pills, its callouts, the radio cards the choices are drawn as, and a saved key's health, read through the check
-// route. Shared by the person's own key and each team's.
+// route. Shared by every space's key.
 
 import {
   useCallback,
@@ -238,7 +238,7 @@ const stampOf = (key: AiKeyState | null) => (key ? `${key.setAt}:${key.model}` :
 
 /** A saved key's health (ai-keys.md "Checking a saved key"): checked once as it is shown (`auto`), again with
  *  `check`, and set at once by a save, which proved the key itself. */
-export function useKeyHealth(teamId: string | null, key: AiKeyState | null, auto: boolean) {
+export function useKeyHealth(spaceId: string, key: AiKeyState | null, auto: boolean) {
   const { request } = useAccountPanelsHost();
   const [read, setRead] = useState<{ stamp: string | null; value: HealthRead }>({
     stamp: null,
@@ -250,7 +250,7 @@ export function useKeyHealth(teamId: string | null, key: AiKeyState | null, auto
   const ask = useCallback(
     async (at: string) => {
       const mine = ++latest.current;
-      const result = await request<{ health: AiKeyHealth }>(aiKeyCheckPath(teamId), 'POST');
+      const result = await request<{ health: AiKeyHealth }>(aiKeyCheckPath(spaceId), 'POST');
       if (mine !== latest.current) return;
       setRead({
         stamp: at,
@@ -259,7 +259,7 @@ export function useKeyHealth(teamId: string | null, key: AiKeyState | null, auto
           : { kind: 'error', error: result.error },
       });
     },
-    [request, teamId],
+    [request, spaceId],
   );
   const check = useCallback(() => {
     if (!stamp) return;

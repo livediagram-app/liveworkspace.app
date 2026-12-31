@@ -1,3 +1,4 @@
+import { sayItemOwner } from '@liveworkspace/workbench/components/ai/ai-source-scope';
 import { readItemTypeCatalogue } from '@liveplanner/items';
 import type { SavedItemTypes } from '@/lib/api/item-types';
 import type { Dispatch, MutableRefObject, SetStateAction } from 'react';
@@ -83,6 +84,7 @@ function showProject(
   deps.setLoadedExistingProject(true);
   deps.setProjectShareable(fetched.shareable);
   setCommunityState(fetched.id, fetched.communityState ?? null);
+  sayItemOwner(fetched.id, fetched.ownerId);
   deps.setProjectTeamId(fetched.teamId ?? null);
   deps.setProjectShareCode(fetched.shareCode);
   deps.setProjectOwnerName(fetched.ownerName ?? null);

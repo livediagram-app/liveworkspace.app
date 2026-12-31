@@ -43,8 +43,8 @@ export const TEXT_ACTION_WORDS = {
   unreadable: "AI's answer couldn't be read. Try again.",
   linksLost: "AI couldn't keep the links in this text. Try again, or select less.",
   notSetUp:
-    "Built-in AI isn't set up on this server. Add your own AI key in Settings to use AI on your writing.",
-  limit: "You have used today's built-in AI. Try again tomorrow, or use your own AI key.",
+    "Built-in AI isn't set up on this server. Add an AI key to this space in Settings to use AI on your writing.",
+  limit: "You have used today's built-in AI. Try again tomorrow, or add an AI key to this space.",
   countFailed: "The built-in AI couldn't answer just now. Try again in a moment.",
   used: "This month's AI credits are used. You can still change the words yourself.",
 } as const;

@@ -249,8 +249,9 @@ export const DATA_SECTIONS: LegalSection[] = [
       <>
         <p>
           The AI features run only when someone uses them, or when an automation or check that
-          someone set up runs them, and only where an AI provider is set up. In Settings, AI, you
-          choose which AI answers: built-in AI or your own key.
+          someone set up runs them, and only where an AI provider is set up. In a space with an AI
+          key that key answers, and anywhere else built-in AI does. In Settings, AI, you can turn AI
+          off for yourself.
         </p>
         <ul>
           <li>
@@ -261,15 +262,16 @@ export const DATA_SECTIONS: LegalSection[] = [
             which is Cloudflare too.
           </li>
           <li>
-            <strong>Your own key, or your team&rsquo;s.</strong> You can save an Anthropic (Claude)
-            or OpenAI key, and a team&rsquo;s admins can save one for the team, for the model calls
-            in every app. When you save it we check it once with that provider, then keep it
-            encrypted in your liveworkspace account: it is never shown to a browser again (only its
-            last four characters, so you can tell keys apart), never included in a download of your
-            data, and deleted with your account (a team&rsquo;s with the team). We email you
-            whenever a key is added, replaced or removed. A call on a key goes to that provider,
-            billed to the key&rsquo;s owner, and is governed by the provider&rsquo;s own terms and
-            privacy policy; a key that fails is never quietly swapped for built-in AI.
+            <strong>A space&rsquo;s AI key.</strong> A space&rsquo;s admins, and you for your My
+            Work, can save an Anthropic (Claude) or OpenAI key for it. Everyone in the space, and
+            anyone who joins later, can then use the key in every app, for the work in that space
+            alone. When it is saved we check it once with that provider, then keep it encrypted: it
+            is never shown to a browser again (only its last four characters, to the space&rsquo;s
+            admins), never included in a download of your data, and deleted when whoever added it
+            leaves the space or closes their account, or with the space. We email the space&rsquo;s
+            admins whenever a key is added, replaced or removed. A call on a key goes to that
+            provider, billed to the key&rsquo;s owner, and is governed by the provider&rsquo;s own
+            terms and privacy policy; a key that fails is never quietly swapped for built-in AI.
           </li>
           <li>
             <strong>What the features send.</strong> Only what that feature needs, to the AI chosen

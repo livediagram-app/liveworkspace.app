@@ -284,7 +284,8 @@ describe('POST /api/ask on built-in AI', () => {
     const capped = await serveAsk(doorOf({ builtIn, spend: async () => false }));
     expect([capped.status, await capped.json()]).toEqual([
       429,
-      { error: 'ask_built_in_limit', message: ASK_WORDS.limit },
+      // Asked about no item: no space's key could answer it, so none is offered.
+      { error: 'ask_built_in_limit', message: ASK_WORDS.limitNoItem },
     ]);
     const down = await serveAsk(doorOf({ builtIn, spend: async () => 'unavailable' }));
     expect([down.status, await down.json()]).toEqual([

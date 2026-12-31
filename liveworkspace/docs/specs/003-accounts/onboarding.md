@@ -68,23 +68,24 @@ owner, 2026-12-11).
      tiles, in the words every Google refusal uses (`@liveworkspace/sites/sign-in-refusals`): another email address is
      "That Google account uses a different email address. To sign in with Google, choose the Google account with the
      same email as your liveworkspace account. Google Drive can use any Google account."
-3. **Your AI.** Its line: "Ask, summarise and draft in every app. Use ours, bring your own key, or turn AI off."
-   Built-In AI, titled **Built-In AI (Recommended)** for anyone unsure what a key is (owner, 2026-12-12) (included, a daily allowance, no key), Your Own Key (Anthropic or OpenAI, billed by the
-   provider, no daily limit), or, under Your Own Key, **No AI** ("No AI features in any app, and nothing runs AI for
+3. **Your AI.** Its line: "Ask, summarise and draft in every app. Use ours, add a key of your own to My Work, or turn AI off."
+   Built-In AI, titled **Built-In AI (Recommended)** for anyone unsure what a key is (owner, 2026-12-12) (included, a daily allowance, no key), My Work's Key (Anthropic or OpenAI, billed by the
+   provider, no daily limit, for My Work alone: other spaces need their own), or, under it, **No AI** ("No AI features in any app, and nothing runs AI for
    you"; [ai-keys.md "No AI"](ai-keys.md#no-ai)), saved as the step is left (`PUT /api/account/ai-off`), and turned
    back off when the step is left on another choice. A step opened with No AI on starts on it. A key goes through the existing AI keys flow and nothing else
    ([ai-keys.md](ai-keys.md)): checked with the provider, sealed, its last four shown, never kept in the page, the
-   onboarding state, telemetry or an address. A refused key says what the provider said and that nothing was saved.
+   onboarding state, telemetry or an address. Above Save it says who can use the key and who pays
+   ([What adding a key says](ai-keys.md#what-adding-a-key-says)). A refused key says what the provider said and that nothing was saved.
    Beside the options, the picked one's panel, tinted in its colour (lime, amber, slate): its icon badge, its name and
    a short line, three points, one full-width row each, its icon on the left and a bold lead (Built-in: free with your account, a daily allowance
-   per app, no key to manage; Your Own Key: no daily limits, billed by the provider, checked then encrypted, with the
+   per app, no key to manage; My Work's Key: no daily limits, billed by the provider, checked then encrypted, with the
    key form under them; No AI: hidden in every app, nothing runs AI for you, others' AI is theirs), and a footer line
    saying where to change it later (Settings › AI).
    In the picture the three orbit the prism, a third of a lap apart and in the options' order round the ring (Built-in
-   AI, Your Own Key, No AI); pressing one picks it, as its option below does. The picked one is lit and beamed to from
+   AI, My Work's Key, No AI); pressing one picks it, as its option below does. The picked one is lit and beamed to from
    the prism; No AI is smaller and takes no beam, only its ring lit when picked. Under the key field, "Don't
    have a key?" links to the help centre's step-by-step sections (How to get an Anthropic key, How to get an OpenAI
-   key, in "Your AI Keys") and to the picked provider's console, each in a new tab; Settings › AI's key editor shows
+   key, in "AI Keys") and to the picked provider's console, each in a new tab; Settings › AI's key editor shows
    the same links, one shared piece (`KeyHelpLinks`).
 4. **Assistant and CLI.** The headline step: the one MCP connection and the one CLI side by side, one account and
    every app. The MCP address and the two CLI commands (`npm i -g liveworkspace`, `liveworkspace auth login`) each
@@ -227,8 +228,7 @@ Help's "Set Up liveworkspace" article (Getting Started) and Settings › Profile
     their ring: one lap in 60 to 90 seconds, each ring at its own pace and direction, the labels upright under their
     item. An item passing behind the prism tucks behind it, smaller and dimmer, and its label fades out until it
     comes round. Driven by the animation frame (paused while the tab is hidden), transform only.
-  - **Title Case.** Every option, tile title, field label, toggle and button in the welcome is in Title Case (Your Own
-    Key, Google Sign-In, Display Name, No Thanks); descriptions and ledes stay sentences.
+  - **Title Case.** Every option, tile title, field label, toggle and button in the welcome is in Title Case (My Work's Key, Google Sign-In, Display Name, No Thanks); descriptions and ledes stay sentences.
   - **Pictures you can press.** Each item in a picture that has a row below is a real button doing what its row
     does: a colour, an AI choice and a Start app are picked; Drive and Google Sign-In start their Connect; Notifications
     turns on. Named for screen readers ("Choose Built-In AI", "Connect Google Drive"), reached by Tab with the focus

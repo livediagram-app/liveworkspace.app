@@ -109,7 +109,7 @@ describe('apiAiReadNotes', () => {
 
   // note-reader.md "On your own key": a failed key stops the run with whose key and how, never the key.
   it('throws ReadKeyFailed with the failure when the person’s key fails', async () => {
-    const aiKey = { source: 'account', provider: 'openai', kind: 'no-credit' };
+    const aiKey = { source: 'team', provider: 'openai', kind: 'no-credit' };
     globalThis.fetch = vi.fn(
       async () =>
         new Response(JSON.stringify({ error: 'ai_key_failed', message: 'x', aiKey }), {

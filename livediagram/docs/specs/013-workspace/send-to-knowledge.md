@@ -35,7 +35,7 @@ The **link back** opens this diagram at the tab with the first element selected 
 ## The summary
 
 `POST /api/documents/<id>/knowledge-summary` `{tabId, selection, focus?, ai?}` answers `{markdown, provider, model}`,
-on the platform's summariser: the diagram's team's key for a joined member, else the person's own, else built-in AI.
+on the platform's summariser: the key of the space the diagram is in for someone in it, else built-in AI.
 
 - **Who**: a signed-in person, in person, who can read the diagram (any role). An API token, a guest or a visitor
   without an account is refused (`summary_needs_account`), since it spends a key or built-in AI.

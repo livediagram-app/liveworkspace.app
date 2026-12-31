@@ -117,12 +117,12 @@ settings)` takes a write's answer. It has no field a key could be put in.
   one line says only an Editor can change these (or, Offline, that there is no Ask).
 - **Which AI** ([Search and Ask](../search-and-ask.md) "Built-in AI"). The first section: a `radiogroup` of two rows
   (`AiSourcePicker`, over the same `AiChoiceRows` the provider uses): **Built-In AI** with an "Included" pill, or,
-  when `GET ai` says `builtIn: false`, "Not set up on this server." and unavailable; and **Your Own Key**. In use is
-  Your Own Key when a key is saved or the server has no built-in AI, else Built-In AI. On Built-In AI the provider,
+  when `GET ai` says `builtIn: false`, "Not set up on this server." and unavailable; and **Its Own Key**. In use is
+  Its Own Key when a key is saved or the server has no built-in AI, else Built-In AI. On Built-In AI the provider,
   key and model sections are not drawn and `BUILT_IN_NOTE` says what it is. Choosing Built-In AI with a key saved
   asks first ("Use Built-In AI Instead?", confirm **Use Built-In AI**) and removes the key. Without `manageAi` the
   choice is its name as text (`data-ai-source-name`).
-- **The provider** ([Search and Ask](../search-and-ask.md) "Providers"). Shown on Your Own Key, **Provider**: a
+- **The provider** ([Search and Ask](../search-and-ask.md) "Providers"). Shown on Its Own Key, **Provider**: a
   `radiogroup` of two bordered rows (`AiProviderPicker`), each a native radio (visually hidden; the row wears the
   focus ring), a generic mark (`ProviderSparkIcon`, `ProviderRingIcon`: Lucide's sparkle and circle-dot, never a
   company's logo) and the provider's name with one line under it. `picked` is the provider chosen here and not yet

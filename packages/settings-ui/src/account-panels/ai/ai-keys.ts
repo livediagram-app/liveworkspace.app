@@ -13,34 +13,26 @@ export type AiProviderChoice = {
   models: { id: string; label: string }[];
 };
 
-export type AiTeamKey = {
+/** A space in Settings › AI: the person's own My Work, or another they have joined, someone else's My Work included. */
+export type AiSpaceKey = {
   id: string;
   name: string;
+  /** Its admin: they add, replace and remove its key. */
   canManage: boolean;
   key: AiKeyState | null;
-  // AI off in the team's work by its admins, or its organisation's (ai-keys.md "No AI for a team or an organisation").
-  // Absent from an older server: on.
+  // AI off in the space's work by its admins, or its organisation's (ai-keys.md "No AI for a team or an organisation").
+  // Absent from an older server, and for a My Work: on.
   noAi?: boolean;
   organisationNoAi?: boolean;
-  // The person's own choice in the team's work (ai-keys.md "Your choice in a team's work"). Absent from an older
-  // server: their own key.
-  use?: AiTeamUse;
 };
-
-/** A member's choice in a team's work: their own key, or built-in AI. */
-export type AiTeamUse = 'own' | 'built-in';
-
-/** Where a member's choice in a team's work is set (`PUT { use }` answers the whole state). */
-export const teamAiUsePath = (teamId: string): string =>
-  `/teams/${encodeURIComponent(teamId)}/ai-use`;
 
 /** A saved key's health (ai-keys.md "Checking a saved key"), as `POST …/ai-key/check` answers it. */
 export type AiKeyHealthState =
   'working' | 'rejected' | 'no-credit' | 'model-unavailable' | 'unreachable' | 'unreadable';
 export type AiKeyHealth = { state: AiKeyHealthState; checkedAt: number };
 
-/** Where one owner's saved key is checked. */
-export const aiKeyCheckPath = (teamId: string | null): string => `${aiKeyPath(teamId)}/check`;
+/** Where a space's saved key is checked. */
+export const aiKeyCheckPath = (spaceId: string): string => `${aiKeyPath(spaceId)}/check`;
 
 /** Where a team's AI switch is set on the account API (`PUT { off }` answers the whole state). */
 export const teamAiOffPath = (teamId: string): string =>
@@ -50,17 +42,39 @@ export type AiKeysAnswer = {
   available: boolean;
   // No AI (ai-keys.md "No AI"): every app hides its AI features for this person. Absent from an older server: on.
   off?: boolean;
-  key: AiKeyState | null;
-  teams: AiTeamKey[];
+  // The person's own My Work and its key. Absent from a server older than space keys, which holds none for it.
+  myWork?: { id: string; shared: boolean; key: AiKeyState | null };
+  teams: AiSpaceKey[];
   providers: AiProviderChoice[];
 };
 
 /** Where No AI is read and set on the account API (`PUT { off }` answers the whole state). */
 export const AI_OFF_ROUTE = '/ai-off';
 
-/** Where one owner's key lives on the account API. */
-export const aiKeyPath = (teamId: string | null): string =>
-  teamId === null ? '/ai-key' : `/teams/${encodeURIComponent(teamId)}/ai-key`;
+/** Where a space's key lives on the account API, a My Work's included. */
+export const aiKeyPath = (spaceId: string): string =>
+  `/teams/${encodeURIComponent(spaceId)}/ai-key`;
+
+/** What the person's own My Work is called. */
+export const MY_WORK_NAME = 'My Work';
+
+/** Every space the answer names, the person's own My Work first. */
+export const spacesOf = (answer: AiKeysAnswer): AiSpaceKey[] => [
+  ...(answer.myWork
+    ? [{ id: answer.myWork.id, name: MY_WORK_NAME, canManage: true, key: answer.myWork.key }]
+    : []),
+  ...answer.teams,
+];
+
+/** The person's own My Work, for a feature that makes something there and holds no account id. */
+export const OWN_MY_WORK = 'own-my-work';
+
+/** The space `spaceId` names, for someone in it; undefined for one they are not in, or none. */
+export function spaceOf(answer: AiKeysAnswer, spaceId: string | null): AiSpaceKey | undefined {
+  if (!spaceId) return undefined;
+  const id = spaceId === OWN_MY_WORK ? answer.myWork?.id : spaceId;
+  return spacesOf(answer).find((space) => space.id === id);
+}
 
 /** "Claude Fable 5.2", or the id itself for a model the list no longer has. */
 export function modelLabel(providers: readonly AiProviderChoice[], key: AiKeyState): string {

@@ -11,16 +11,16 @@ import {
   aiKeyCheckPath,
   aiKeyPath,
   modelLabel,
-  teamAiUsePath,
+  spaceOf,
   type AiKeyHealthState,
   type AiKeysAnswer,
   type AiKeyState,
 } from './ai-keys';
 
-// Settings › AI (liveworkspace/docs/specs/003-accounts/ai-keys.md "Settings"; Work Tracker 2033, design A): what is in
-// use now, the three choices as cards, a key set up step by step and written once, never shown again, its health
-// checked, its model changed, replaced and removed asking first; each team with its key for its admins, a word of it
-// for its members, and each member's own choice in the team's work.
+// Settings › AI (liveworkspace/docs/specs/003-accounts/ai-keys.md "Settings"): what answers in My Work now, AI or No AI for
+// the person, and each space's key, My Work's first, on one screen: set up step by step saying who can use it and who
+// pays, written once and never shown again, its health checked, its model changed, replaced and removed asking first; a
+// member reads which company and who to ask.
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 
 const KEY = 'sk-ant-api03-planted-secret-key-4f2a';
@@ -51,6 +51,8 @@ const SET: AiKeyState = {
   setAt: 1_790_000_000_000,
 };
 
+const mine = (key: AiKeyState | null) => ({ id: 'my_user_ada', shared: false, key });
+
 let state: AiKeysAnswer;
 let refusal: { status: number; error: string } | null;
 let health: AiKeyHealthState;
@@ -62,7 +64,12 @@ const json = (status: number, body: unknown) =>
   Promise.resolve(new Response(JSON.stringify(body), { status }));
 
 beforeEach(() => {
-  state = { available: true, key: null, teams: [], providers: PROVIDERS };
+  state = {
+    available: true,
+    myWork: { id: 'my_user_ada', shared: false, key: null },
+    teams: [],
+    providers: PROVIDERS,
+  };
   refusal = null;
   health = 'working';
   sent = [];
@@ -79,23 +86,17 @@ beforeEach(() => {
       if (url.endsWith('/check'))
         return json(200, { health: { state: health, checkedAt: Date.now() } });
       if (refusal) return json(refusal.status, { error: refusal.error });
-      const using = /teams\/([^/]+)\/ai-use/.exec(url)?.[1];
-      if (using) {
-        const use = (body as unknown as { use: 'own' | 'built-in' }).use;
-        state = { ...state, teams: state.teams.map((t) => (t.id === using ? { ...t, use } : t)) };
-        return json(200, state);
-      }
       if (url.endsWith('/ai-off')) {
         state = { ...state, off: (body as unknown as { off: boolean }).off };
         return json(200, state);
       }
       const team = /teams\/([^/]+)\/ai-key/.exec(url)?.[1];
       const apply = (key: AiKeyState | null) => {
-        if (team)
+        if (team === state.myWork?.id) state = { ...state, myWork: { ...state.myWork!, key } };
+        else
           state = { ...state, teams: state.teams.map((t) => (t.id === team ? { ...t, key } : t)) };
-        else state = { ...state, key };
       };
-      const current = team ? state.teams.find((t) => t.id === team)!.key : state.key;
+      const current = spaceOf(state, team ?? null)?.key;
       if (method === 'PUT')
         apply({
           provider: body!.provider as 'anthropic',
@@ -148,9 +149,9 @@ const render = async () => {
 // What changed something: every call but the reads and the health checks.
 const writes = () => sent.filter((s) => s.method !== 'GET' && !s.url.endsWith('/check'));
 const checks = () => sent.filter((s) => s.url.endsWith('/check'));
-const choice = (value: 'built-in' | 'key' | 'off') =>
+const choice = (value: 'on' | 'off') =>
   container.querySelector<HTMLButtonElement>(`[data-ai-choice="${value}"] [role=radio]`)!;
-const pick = async (value: 'built-in' | 'key' | 'off') => {
+const pick = async (value: 'on' | 'off') => {
   await act(async () => choice(value).click());
   await settle();
 };
@@ -158,7 +159,7 @@ const text = (selector: string) => container.querySelector(selector)?.textConten
 const alert = () => container.querySelector('[role=alert]')?.textContent ?? null;
 /** Through steps 1 and 2 to the field, on the company given. */
 async function toField(company: 'Anthropic (Claude)' | 'OpenAI' = 'Anthropic (Claude)') {
-  await pick('key');
+  await press('Add a Key');
   const card = [
     ...container.querySelectorAll<HTMLButtonElement>('[data-ai-step="1"] [role=radio]'),
   ].find((b) => b.textContent?.startsWith(company))!;
@@ -168,17 +169,17 @@ async function toField(company: 'Anthropic (Claude)' | 'OpenAI' = 'Anthropic (Cl
 }
 
 describe('Settings › AI, what is in use and the choices', () => {
-  it('starts on Built-In AI, in use and working, with the four answers on your own key', async () => {
+  it('starts on AI in use, My Work on built-in AI, with the four answers on what a key is', async () => {
     await render();
-    expect(choice('built-in').getAttribute('aria-checked')).toBe('true');
+    expect(choice('on').getAttribute('aria-checked')).toBe('true');
     expect(container.querySelector('[role=radiogroup]')).not.toBeNull();
     expect(text('[data-ai-now-title]')).toBe('Built-In AI');
     expect(text('[data-ai-now-pill]')).toBe('Working');
-    expect(text('[data-ai-choice="built-in"]')).toContain('In Use');
+    expect(text('[data-ai-choice="on"]')).toContain('In Use');
     expect(text('[data-ai-explainer]')).toContain('What does it cost?');
-    expect(text('[data-ai-explainer]')).toContain('Who can see it?');
+    expect(text('[data-ai-explainer]')).toContain('people who join later included');
     // Pro off: daily limits, never credits.
-    expect(text('[data-ai-choice="built-in"]')).toContain('with daily limits');
+    expect(text('[data-ai-choice="on"]')).toContain('with daily limits');
     expect(field()).toBeNull();
     expect(checks()).toHaveLength(0);
   });
@@ -186,36 +187,30 @@ describe('Settings › AI, what is in use and the choices', () => {
   it('says built-in AI spends credits, read from the tiers, with Pro on', async () => {
     setProForTests(true);
     await render();
-    expect(text('[data-ai-choice="built-in"]')).toContain(
+    expect(text('[data-ai-choice="on"]')).toContain(
       'Each AI answer spends AI credits: 50 a month on Free, 300 a member on Pro.',
     );
-    expect(text('[data-ai-choice="key"]')).toContain('No AI credits spent');
   });
 
   it('moves and picks with the arrow keys, as a radio group does', async () => {
     await render();
-    expect(choice('built-in').tabIndex).toBe(0);
-    expect(choice('key').tabIndex).toBe(-1);
+    expect(choice('on').tabIndex).toBe(0);
+    expect(choice('off').tabIndex).toBe(-1);
     await act(async () => {
-      choice('built-in').dispatchEvent(
-        new KeyboardEvent('keydown', { key: 'ArrowDown', bubbles: true }),
-      );
+      choice('on').dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowDown', bubbles: true }));
     });
     await settle();
-    expect(choice('key').getAttribute('aria-checked')).toBe('true');
-    expect(document.activeElement).toBe(choice('key'));
-    expect(container.querySelector('[data-ai-step="1"]')?.getAttribute('aria-current')).toBe(
-      'step',
-    );
+    expect(choice('off').getAttribute('aria-checked')).toBe('true');
+    expect(document.activeElement).toBe(choice('off'));
+    setAiOff(false);
   });
 
   it("says when keys can't be kept here, and when Settings couldn't be read", async () => {
     state = { ...state, available: false };
     await render();
     expect(container.textContent).toContain('AI keys can’t be kept here just now.');
-    expect(choice('key').getAttribute('aria-disabled')).toBe('true');
-    await pick('key');
-    expect(choice('built-in').getAttribute('aria-checked')).toBe('true');
+    // Nothing to add a key with.
+    expect(buttons('Add a Key')).toHaveLength(0);
     act(() => root.unmount());
     root = createRoot(container);
     vi.mocked(fetch).mockImplementationOnce(() => json(500, { error: 'boom' }));
@@ -232,10 +227,10 @@ describe('Settings › AI, what is in use and the choices', () => {
   });
 });
 
-describe('Settings › AI, setting up your own key', () => {
+describe('Settings › AI, setting up a space’s key', () => {
   it('goes step by step, writes the key once and never shows it again', async () => {
     await render();
-    await pick('key');
+    await press('Add a Key');
     expect(text('[data-ai-step="1"] h3')).toBe('Step 1: Choose a company');
     await press('Continue');
     // Step 2: where to go and what it costs, the console in a new tab.
@@ -254,6 +249,10 @@ describe('Settings › AI, setting up your own key', () => {
     expect(container.querySelector('input[type=password], form')).toBeNull();
     expect(input.className).toContain('[-webkit-text-security:disc]');
     expect(buttons('Check and Save')[0]!.disabled).toBe(true);
+    // Who can use it and who pays, in place before it is saved. My Work is only theirs until they share it.
+    expect(text('[data-ai-who-can-use]')).toBe(
+      'Only you are in My Work now. Anyone you add later can use this key too, in every app.Anthropic bills the key’s owner for everything they use.',
+    );
     type(input, KEY);
     const heard = vi.fn();
     window.addEventListener(AI_KEY_CHANGED_EVENT, heard);
@@ -262,15 +261,15 @@ describe('Settings › AI, setting up your own key', () => {
     expect(heard).toHaveBeenCalledTimes(1);
     expect(writes()).toEqual([
       {
-        url: '/api/account/ai-key',
+        url: '/api/account/teams/my_user_ada/ai-key',
         method: 'PUT',
         body: { provider: 'anthropic', model: 'claude-fable-5-2', key: KEY },
       },
     ]);
     // Step 5, and In Use Now already says so; the save proved the key, so no second check.
-    expect(text('[aria-current=step]')).toContain('Your key works');
+    expect(text('[aria-current=step]')).toContain('The key works');
     expect(text('[aria-current=step]')).toContain('We’ve emailed you that a key was added.');
-    expect(text('[data-ai-now-title]')).toBe('Your Key');
+    expect(text('[data-ai-now-title]')).toBe('My Work’s Key');
     expect(text('[data-ai-now-pill]')).toBe('Working');
     expect(checks()).toHaveLength(0);
     expect(container.innerHTML).not.toContain(KEY);
@@ -363,17 +362,19 @@ describe('Settings › AI, setting up your own key', () => {
 
 describe('Settings › AI, a saved key', () => {
   it('is checked once as the page opens, and says what is wrong and how to fix it', async () => {
-    state = { ...state, key: SET };
+    state = { ...state, myWork: mine(SET) };
     health = 'no-credit';
     await render();
     expect(checks()).toEqual([
-      { url: '/api/account/ai-key/check', method: 'POST', body: undefined },
+      { url: '/api/account/teams/my_user_ada/ai-key/check', method: 'POST', body: undefined },
     ]);
-    expect(choice('key').getAttribute('aria-checked')).toBe('true');
-    expect(text('[data-ai-now-title]')).toBe('Your Key Needs Attention');
+    expect(text('[data-ai-now-title]')).toBe('My Work’s Key Needs Attention');
     expect(text('[data-ai-now-pill]')).toBe('Not Working');
+    await press('Manage');
+    // Opening its screen asks nothing again.
+    expect(checks()).toHaveLength(1);
     const callout = container.querySelector('[data-ai-health-callout]')!;
-    expect(callout.textContent).toContain('Your key has run out of credit');
+    expect(callout.textContent).toContain('This key has run out of credit');
     expect(callout.textContent).toContain('never switch to built-in AI by themselves');
     // Credit is added on the billing page, not the keys page.
     expect(callout.querySelector('a')?.getAttribute('href')).toBe(
@@ -388,9 +389,10 @@ describe('Settings › AI, a saved key', () => {
   });
 
   it('says a key no longer accepted, one that cannot be read, and a check that could not run', async () => {
-    state = { ...state, key: SET };
+    state = { ...state, myWork: mine(SET) };
     health = 'rejected';
     await render();
+    await press('Manage');
     expect(text('[data-ai-health-callout]')).toContain('Anthropic no longer accepts this key');
     health = 'unreadable';
     await press('Check Again');
@@ -404,7 +406,7 @@ describe('Settings › AI, a saved key', () => {
   it('changes the model in place, replaces the key keeping the old one until it passes, and removes it asking first', async () => {
     state = {
       ...state,
-      key: SET,
+      myWork: mine(SET),
       teams: [
         {
           id: 'team_1',
@@ -416,6 +418,11 @@ describe('Settings › AI, a saved key', () => {
       ],
     };
     await render();
+    // How someone whose personal key moved here is told.
+    expect(text('[data-ai-my-work-only]')).toBe(
+      'This key covers My Work only. Each of your other spaces needs its own.',
+    );
+    await press('Manage');
     expect(text('[data-ai-key-provider]')).toBe('Anthropic (Claude)');
     choose(
       container.querySelector<HTMLSelectElement>('[data-ai-saved-key] select')!,
@@ -423,7 +430,7 @@ describe('Settings › AI, a saved key', () => {
     );
     await settle();
     expect(writes().at(-1)).toEqual({
-      url: '/api/account/ai-key',
+      url: '/api/account/teams/my_user_ada/ai-key',
       method: 'PATCH',
       body: { model: 'claude-haiku-5-5' },
     });
@@ -445,43 +452,26 @@ describe('Settings › AI, a saved key', () => {
     await press('Remove Key');
     expect(writes().filter((w) => w.method === 'DELETE')).toHaveLength(0);
     const ask = container.querySelector('[data-ai-remove]')!;
-    expect(ask.textContent).toContain('Remove your Anthropic key?');
-    expect(ask.textContent).toContain('Your own work');
-    expect(ask.textContent).toContain('Still the team’s OpenAI key');
-    expect(ask.textContent).toContain('Built-in AI: the team has no key');
+    expect(ask.textContent).toContain('Remove My Work’s Anthropic key?');
+    expect(ask.textContent).toContain('Built-in AI then answers there.');
+    expect(ask.textContent).toContain('Your other spaces are not changed.');
     expect(document.activeElement?.textContent).toBe('Keep');
     await press('Keep');
     expect(container.querySelector('[data-ai-remove]')).toBeNull();
     await press('Remove Key');
     await press('Remove Now');
-    expect(writes().at(-1)).toMatchObject({ method: 'DELETE', url: '/api/account/ai-key' });
-    expect(choice('built-in').getAttribute('aria-checked')).toBe('true');
-    expect(text('[data-ai-removed]')).toContain('Every app now uses built-in AI for you.');
-    expect(text('[data-ai-removed]')).toContain('Design’s work still uses the team’s key.');
-    expect(text('[data-ai-now-title]')).toBe('Built-In AI');
-  });
-
-  it('asks to remove the key when Built-In AI is picked while one is saved, and Keep goes back', async () => {
-    state = { ...state, key: SET };
-    await render();
-    await pick('built-in');
-    // Still the key in use: nothing has changed yet.
-    expect(text('[data-ai-now-title]')).toBe('Your Key');
-    expect(text('[data-ai-choice="built-in"] [data-ai-remove]')).toContain(
-      'Remove your Anthropic key to use built-in AI?',
-    );
-    await press('Keep');
-    expect(choice('key').getAttribute('aria-checked')).toBe('true');
-    await pick('built-in');
-    await press('Remove Now');
-    expect(writes()).toEqual([{ url: '/api/account/ai-key', method: 'DELETE', body: undefined }]);
-    expect(choice('built-in').getAttribute('aria-checked')).toBe('true');
+    expect(writes().at(-1)).toMatchObject({
+      method: 'DELETE',
+      url: '/api/account/teams/my_user_ada/ai-key',
+    });
+    expect(text('[data-ai-removed]')).toContain('Every app now uses built-in AI in this space.');
     expect(text('[data-ai-now-title]')).toBe('Built-In AI');
   });
 
   it('says why a change was refused and stays as it was', async () => {
-    state = { ...state, key: SET };
+    state = { ...state, myWork: mine(SET) };
     await render();
+    await press('Manage');
     refusal = { status: 429, error: 'rate_limited' };
     choose(
       container.querySelector<HTMLSelectElement>('[data-ai-saved-key] select')!,
@@ -507,7 +497,7 @@ describe('Settings › AI, No AI', () => {
     expect(writes()).toEqual([{ url: '/api/account/ai-off', method: 'PUT', body: { off: true } }]);
     expect(choice('off').getAttribute('aria-checked')).toBe('true');
     expect(text('[data-ai-off]')).toContain(
-      'Your teams and the people you share with keep their AI.',
+      'The people in your spaces and the people you share with keep their AI',
     );
     expect(text('[data-ai-now-title]')).toBe('No AI');
     expect(text('[data-ai-now-pill]')).toBe('Off');
@@ -516,125 +506,100 @@ describe('Settings › AI, No AI', () => {
     expect(container.querySelector('[data-ai-explainer]')).toBeNull();
   });
 
-  it('turns AI back on when Built-In AI or Your Own Key is picked, the steps showing for a key', async () => {
+  it('turns AI back on when Use AI is picked', async () => {
     state = { ...state, off: true };
     await render();
-    await pick('key');
+    await pick('on');
     expect(writes()).toEqual([{ url: '/api/account/ai-off', method: 'PUT', body: { off: false } }]);
     expect(aiEnabledNow()).toBe(true);
-    expect(container.querySelector('[data-ai-step="1"]')).not.toBeNull();
-    await pick('off');
-    await pick('built-in');
-    expect(writes().map((w) => w.body)).toEqual([{ off: false }, { off: true }, { off: false }]);
-    expect(choice('built-in').getAttribute('aria-checked')).toBe('true');
+    expect(choice('on').getAttribute('aria-checked')).toBe('true');
   });
 
   it('keeps a saved key while AI is off, unchecked, and stays put when No AI could not be saved', async () => {
-    state = { ...state, key: SET, off: true };
+    state = { ...state, myWork: mine(SET), off: true };
     await render();
     expect(checks()).toHaveLength(0);
-    expect(container.querySelector('[data-ai-key-state]')).toBeNull();
+    // Still there to manage, and said not to answer.
+    expect(text('[data-ai-key-state]')).toContain('Key ending 4f2a');
+    expect(text('[data-ai-space-now]')).toContain('No AI: you turned AI off');
     act(() => root.unmount());
     root = createRoot(container);
-    state = { ...state, key: null, off: false };
+    state = { ...state, myWork: mine(null), off: false };
     await render();
     refusal = { status: 500, error: 'server_error' };
     await pick('off');
     expect(alert()).not.toBeNull();
-    expect(choice('built-in').getAttribute('aria-checked')).toBe('true');
+    expect(choice('on').getAttribute('aria-checked')).toBe('true');
     expect(aiEnabledNow()).toBe(true);
   });
 });
 
-describe('Settings › AI, your teams', () => {
+describe('Settings › AI, keys by space', () => {
   const teams = (): AiKeysAnswer['teams'] => [
-    { id: 'team_1', name: 'Design', canManage: true, key: null, use: 'own' },
+    { id: 'team_1', name: 'Design', canManage: true, key: null },
     {
       id: 'team_2',
       name: 'Ops',
       canManage: false,
       key: { ...SET, provider: 'openai', model: 'gpt-6.2-astra', hint: '' },
-      use: 'built-in',
     },
-    { id: 'team_3', name: 'Docs', canManage: false, key: null, use: 'own' },
+    { id: 'team_3', name: 'Docs', canManage: false, key: null },
     { id: 'team_4', name: 'Legal', canManage: false, key: null, noAi: true },
+    { id: 'my_user_bea', name: 'Bea’s My Work', canManage: true, key: null, noAi: false },
   ];
-  const row = (id: string) => container.querySelector(`[data-ai-team="${id}"]`)!;
+  const row = (id: string) => container.querySelector(`[data-ai-space="${id}"]`)!;
+  const now = (id: string) => row(id).querySelector('[data-ai-space-now]')?.textContent;
 
-  it('lists each team with its key, who you are in it, and what answers you in its work', async () => {
-    state = { ...state, key: SET, teams: teams() };
+  it('lists My Work first and each other space, who you are in it, and what answers you there', async () => {
+    state = { ...state, myWork: mine(SET), teams: teams() };
     await render();
-    expect(text('#ai-your-teams')).toBe('Your Teams');
+    expect(text('#ai-by-space')).toBe('Keys by Space');
+    expect(container.querySelector('[data-ai-space]')?.getAttribute('data-ai-space')).toBe(
+      'my_user_ada',
+    );
+    expect(now('my_user_ada')).toContain('This space’s Anthropic key · Claude Fable 5.2');
     expect(row('team_1').textContent).toContain('You’re an Admin');
     expect(row('team_2').textContent).toContain('You’re a Member');
-    expect(row('team_1').querySelector('[data-ai-team-now]')?.textContent).toContain(
-      'Your Anthropic key · Claude Fable 5.2',
+    // My Work's key answers in no other space.
+    expect(now('team_1')).toContain('Built-in AI');
+    expect(now('team_2')).toContain('This space’s OpenAI key · GPT-6.2 Astra');
+    expect(row('team_2').querySelector('[data-ai-space-member]')?.textContent).toBe(
+      'This space’s OpenAI key answers everyone in it. Only its admins can change it.',
     );
-    expect(row('team_2').querySelector('[data-ai-team-now]')?.textContent).toContain(
-      'The team’s OpenAI key · GPT-6.2 Astra',
-    );
-    expect(row('team_2').querySelector('[data-ai-team-member]')?.textContent).toBe(
-      'The team’s OpenAI key answers everyone in its work. Only its admins can change it.',
-    );
-    // A member never sees the team key's ending.
+    // A member never sees the key's ending, or anything to manage it with.
     expect(row('team_2').textContent).not.toContain('Key ending');
-    expect(row('team_3').querySelector('[data-ai-team-member]')?.textContent).toBe(
-      'No team key. Its admins can add one.',
+    expect(row('team_2').querySelector('button')).toBeNull();
+    expect(row('team_3').querySelector('[data-ai-space-member]')?.textContent).toBe(
+      'No key. Ask one of this space’s admins to add one.',
     );
-    expect(row('team_4').querySelector('[data-ai-team-now]')?.textContent).toContain(
-      'No AI: its admins turned it off',
-    );
-    expect(row('team_4').querySelector('[data-ai-team-use]')).toBeNull();
-    // The team's key wins, whatever the member picked: said so beside the choice.
-    expect(row('team_2').querySelector('[data-ai-team-use]')?.textContent).toContain(
-      'The team’s key is used here, whatever you pick.',
-    );
+    expect(now('team_4')).toContain('No AI: its admins turned it off');
+    // No My Work has an AI switch, theirs or anyone's.
+    expect(row('my_user_ada').querySelector('[role=switch]')).toBeNull();
+    expect(row('my_user_bea').querySelector('[role=switch]')).toBeNull();
+    expect(row('team_1').querySelector('[role=switch]')).not.toBeNull();
   });
 
-  it('lets each member pick their own key or built-in AI in a team’s work, saved as it is picked', async () => {
-    state = { ...state, key: SET, teams: teams() };
+  it('says everyone in My Work can use its key once it is shared', async () => {
+    state = { ...state, myWork: { ...mine(null), shared: true } };
     await render();
-    const toggle = (label: string) =>
-      [...row('team_3').querySelectorAll('button')].find((b) => b.textContent === label)!;
-    await act(async () => toggle('Built-In AI').click());
-    await settle();
-    expect(writes()).toEqual([
-      { url: `/api/account${teamAiUsePath('team_3')}`, method: 'PUT', body: { use: 'built-in' } },
-    ]);
-    expect(row('team_3').querySelector('[data-ai-team-now]')?.textContent).toContain(
-      'Built-in AI, as you picked',
+    await press('Add a Key');
+    await press('Continue');
+    await press('I Have My Key');
+    expect(text('[data-ai-who-can-use]')).toContain(
+      'Everyone in this space, and anyone who joins later, can use this key in every app.',
     );
-    expect(
-      row('team_3').querySelector('[data-ai-team-use]')?.getAttribute('data-ai-team-use'),
-    ).toBe('built-in');
-    // Removing their key then says what each team's work falls to.
-    await press('Remove Key');
-    expect(text('[data-ai-remove]')).toContain('Built-in AI, as you picked');
-    expect(text('[data-ai-remove]')).toContain('No AI: it’s turned off there');
   });
 
-  it('says a member with no key of their own gets built-in AI either way, and why a pick failed', async () => {
+  it('lets an admin add, check and remove a team’s key on the same screen, saying who can use it and who pays', async () => {
     state = { ...state, teams: teams() };
     await render();
-    expect(row('team_3').querySelector('[data-ai-team-use]')?.textContent).toContain(
-      'You have no key of your own yet, so built-in AI answers either way.',
-    );
-    refusal = { status: 404, error: 'not_found' };
-    const builtIn = [...row('team_3').querySelectorAll('button')].find(
-      (b) => b.textContent === 'Built-In AI',
-    )!;
-    await act(async () => builtIn.click());
-    await settle();
-    expect(row('team_3').querySelector('[role=alert]')).not.toBeNull();
-  });
-
-  it('lets an admin add, check and remove the team’s key, billed to the team', async () => {
-    state = { ...state, teams: teams() };
-    await render();
-    await press('Add a Team Key');
+    await press('Add a Key', 1);
     expect(row('team_1').querySelector('[data-ai-step="1"]')).not.toBeNull();
     await press('Continue');
     await press('I Have My Key');
+    expect(text('[data-ai-who-can-use]')).toBe(
+      'Everyone in this space, and anyone who joins later, can use this key in every app.Anthropic bills the key’s owner for everything they use.',
+    );
     type(field(), TEAM_KEY);
     await press('Check and Save');
     expect(writes()).toEqual([
@@ -644,14 +609,16 @@ describe('Settings › AI, your teams', () => {
         body: expect.objectContaining({ key: TEAM_KEY }),
       },
     ]);
-    expect(row('team_1').textContent).toContain('The team’s key works');
-    expect(row('team_1').textContent).toContain('We’ve emailed the team’s admins');
+    expect(row('team_1').textContent).toContain('The key works');
+    expect(row('team_1').textContent).toContain('We’ve emailed this space’s admins');
     await press('Done');
-    expect(row('team_1').textContent).toContain('Anthropic bills the team Design');
+    expect(row('team_1').textContent).toContain(
+      'Anthropic bills the key’s owner for everything they use.',
+    );
     await press('Check Now');
     expect(checks().at(-1)?.url).toBe('/api/account/teams/team_1/ai-key/check');
     await press('Remove Key');
-    expect(text('[data-ai-remove]')).toContain('Remove the team’s Anthropic key?');
+    expect(text('[data-ai-remove]')).toContain('Remove Design’s Anthropic key?');
     await press('Remove Now');
     expect(writes().at(-1)).toMatchObject({
       method: 'DELETE',
@@ -669,7 +636,7 @@ describe('Settings › AI, your teams', () => {
       ],
     };
     await render();
-    expect(row('team_2').querySelector('[data-ai-team-off]')?.textContent).toContain(
+    expect(row('team_2').querySelector('[data-ai-space-off]')?.textContent).toContain(
       'its organisation turned it off',
     );
     const toggle = row('team_1').querySelector<HTMLElement>('[role=switch]')!;
@@ -691,13 +658,12 @@ describe('Settings › AI, a team with AI off', () => {
       ],
     };
     await render();
-    const admin = container.querySelector('[data-ai-team="team_1"]')!;
-    expect(admin.querySelector('[data-ai-team-key-unused]')?.textContent).toContain(
-      'The team’s key isn’t used while AI is off in its work.',
+    const admin = container.querySelector('[data-ai-space="team_1"]')!;
+    expect(admin.querySelector('[data-ai-space-key-unused]')?.textContent).toContain(
+      'The key isn’t used while AI is off here.',
     );
-    expect(admin.querySelector('[data-ai-team-use]')).toBeNull();
-    const member = container.querySelector('[data-ai-team="team_2"]')!;
-    expect(member.querySelector('[data-ai-team-key-unused]')).toBeNull();
+    const member = container.querySelector('[data-ai-space="team_2"]')!;
+    expect(member.querySelector('[data-ai-space-key-unused]')).toBeNull();
     expect(member.textContent).not.toContain('Manage');
     await press('Manage');
     await press('Remove Key');
@@ -713,8 +679,10 @@ describe('the helpers', () => {
   it('name a path, a model and a provider', () => {
     expect(aiKeyPath('a/b')).toBe('/teams/a%2Fb/ai-key');
     expect(aiKeyCheckPath('a/b')).toBe('/teams/a%2Fb/ai-key/check');
-    expect(aiKeyCheckPath(null)).toBe('/ai-key/check');
-    expect(teamAiUsePath('a/b')).toBe('/teams/a%2Fb/ai-use');
+    const answer = { ...state, myWork: mine(SET) };
+    expect(spaceOf(answer, 'own-my-work')?.key).toEqual(SET);
+    expect(spaceOf(answer, 'my_someone_else')).toBeUndefined();
+    expect(spaceOf({ ...answer, myWork: undefined }, 'own-my-work')).toBeUndefined();
     expect(modelLabel(PROVIDERS, { ...SET, model: 'gone' })).toBe('gone');
     expect(modelLabel([], SET)).toBe('claude-fable-5-2');
   });

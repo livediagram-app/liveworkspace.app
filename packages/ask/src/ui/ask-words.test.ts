@@ -4,14 +4,14 @@ import { answeredBy, askAiView, builtInDetail, itemWords, nothingToReadWords } f
 
 const key: AiSourceLine = {
   kind: 'key',
-  owner: 'you',
+  owner: 'space',
   provider: 'anthropic',
   model: 'Claude Fable 5.2',
   canChange: true,
 };
 const failed: AiSourceLine = {
   kind: 'failed',
-  owner: 'team',
+  owner: 'space',
   provider: 'openai',
   words: 'OpenAI did not accept the API key.',
   canChange: false,
@@ -42,10 +42,13 @@ describe("Ask AI's words", () => {
       label: 'Built-In AI',
       key: null,
     });
-    const row = { label: 'Your Key', detail: 'Anthropic · Claude Fable 5.2 · No daily limits' };
+    const row = {
+      label: 'This Space’s Key',
+      detail: 'Anthropic · Claude Fable 5.2 · No daily limits',
+    };
     expect(askAiView(key, 'key')).toEqual({
       using: 'key',
-      label: 'Claude Fable 5.2 (Your Key)',
+      label: 'Claude Fable 5.2 (This Space’s Key)',
       key: row,
     });
     expect(askAiView(key, 'built-in')).toEqual({
@@ -54,7 +57,7 @@ describe("Ask AI's words", () => {
       key: row,
     });
     const broken = {
-      label: 'Your Team’s Key Needs Attention',
+      label: 'This Space’s Key Needs Attention',
       detail: 'OpenAI did not accept the API key.',
     };
     expect(askAiView(failed, 'key')).toEqual({

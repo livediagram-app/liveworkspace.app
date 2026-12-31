@@ -1,6 +1,6 @@
 'use client';
 
-// The field the team's own key is typed into (docs/specs/030-knowledgebase/search-and-ask.md "Ask", "Providers"). The key
+// The field the knowledgebase's own key is typed into (docs/specs/030-knowledgebase/search-and-ask.md "Ask", "Providers"). The key
 // lives in the input's own DOM value and nowhere else: never in React state, a store, a log or telemetry. It is read
 // once when sent and the field is cleared in the same turn, whatever the answer, so it is never on screen or in
 // memory here after the request leaves.

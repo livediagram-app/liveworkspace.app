@@ -877,7 +877,7 @@ export const EXACT: Readonly<Record<string, string>> = {
   'UI|Opened|AskAiSource': 'Someone went from an Ask AI source to its place in the plan.',
   'UI|Used|AskAiCopy': 'Someone copied an Ask AI answer.',
   'UI|Changed|AskAiBuiltIn': 'Someone switched Ask AI to built-in AI.',
-  'UI|Changed|AskAiKey': 'Someone switched Ask AI to their own AI key.',
+  'UI|Changed|AskAiKey': 'Someone switched Ask AI to the space’s own AI key.',
   'UI|Opened|CalendarFeed': 'Someone opened Subscribe to Calendar from the tab menu.',
   'Plan|Created|CalendarFeed':
     "Someone made a private calendar link for the plan's card dates, to add to their own calendar.",

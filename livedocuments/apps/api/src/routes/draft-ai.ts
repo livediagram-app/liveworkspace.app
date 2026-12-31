@@ -36,8 +36,8 @@ export const PAGE_DRAFT_WORDS = {
     `That doesn't describe ${NOUN[kind]}. Say what it should be about and what it should say.`,
   unreadable: "The AI's answer couldn't be read. Try again, or say it another way.",
   notSetUp:
-    "Built-in AI isn't set up on this server. Add your own AI key in Settings to describe a page.",
-  limit: "You have used today's built-in AI. Try again tomorrow, or use your own AI key.",
+    "Built-in AI isn't set up on this server. Add an AI key to this space in Settings to describe a page.",
+  limit: "You have used today's built-in AI. Try again tomorrow, or add an AI key to this space.",
   countFailed: "The built-in AI couldn't answer just now. Try again in a moment.",
   used: "This month's AI credits are used. You can still add a page and lay it out yourself.",
 } as const;

@@ -387,8 +387,7 @@ each hands over: GitHub's public name, its verified primary address and its acco
 expiry, phone notifications ([push.md](../003-accounts/push.md)), connections
 ([webhooks.md](../004-index/webhooks.md)), Download Your Data ([data-export.md](../003-accounts/data-export.md)), the
 Community and its Forum, telemetry and Drive. It also says (Work Tracker 1399, audited against main on 2026-11-23) how
-AI works: built-in AI on Cloudflare Workers AI, the person's or team's own Anthropic or OpenAI key (sealed, never
-returned, deleted with the account; [ai-keys.md](../003-accounts/ai-keys.md)), what Ask AI, Summarise with AI,
+AI works: built-in AI on Cloudflare Workers AI, a space's own Anthropic or OpenAI key (sealed, never returned, deleted with whoever added it; [ai-keys.md](../003-accounts/ai-keys.md)), what Ask AI, Summarise with AI,
 Describe a Rule, Describe a Plan and liveknowledge's AI send ([ask.md](../020-ask/ask.md)), the Forum's safety check,
 and connected AI tools and the CLI; and how connected tabs, live embeds and Send to Plan link items across apps
 ([connected-tabs.md](../004-index/connected-tabs.md)). Work Tracker 1496 (audited against main on 2026-11-27) added what had changed since: the one MCP server's storage
@@ -1327,8 +1326,7 @@ the browser on to the Explorer with the panel open ([Your account](#your-account
   first, a new livehuddle Space for each call, or one of the person's own or their teams' Spaces, each with its
   preview; then **Room Behind a New Meeting**; A New Space stores an empty choice, `''`, so it overwrites a Space an editor still holds, read from the index through the host's
   `callSpaces` door and listed only where the host has one, `account-panels/calls/`, its own chunk;
-  [item-calls.md](../004-index/item-calls.md#your-calls-space)), **AI** (Built-In AI or the person's own Anthropic or OpenAI key, and their teams'
-  keys, write-only, `account-panels/ai/`, its own chunk; [ai-keys.md](../003-accounts/ai-keys.md#settings)), **API Tokens** (making a token, seeing its
+  [item-calls.md](../004-index/item-calls.md#your-calls-space)), **AI** (No AI for the person, and each space's Anthropic or OpenAI key, write-only, `account-panels/ai/`, its own chunk; [ai-keys.md](../003-accounts/ai-keys.md#settings)), **API Tokens** (making a token, seeing its
   secret once with room to copy it, and revoking one, the AI tools connected in an app among them, a token not used in
   the last 14 days flagged as worth a check ([accounts.md](../003-accounts/accounts.md#api-tokens)),
   `packages/settings-ui/src/account-panels/tokens/`, its own chunk fetched when the category is first shown),
@@ -1628,7 +1626,7 @@ the browser on to the Explorer with the panel open ([Your account](#your-account
   setting's row in the name of the app its wording came from (the app the panel was opened for when it has the
   setting), since it is one write to `all`; a merged row over several apps' own scopes once for each app it writes. An app picks a
   change up the next time it opens: each app reads its settings once per load, and the server's copy wins over its
-  cached one. The AI choice (Built-In AI, Your Own Key or No AI) is the exception: it applies in every app at once,
+  cached one. The AI choice (No AI, and each space's key) is the exception: it applies in every app at once,
   since the servers read it on each AI call and an open app reads No AI again on focus
   ([ai-keys.md "No AI"](../003-accounts/ai-keys.md#no-ai)). The signed-in footer says so: "Saved to your account as
   you change them. Your AI choice applies in every app at once; the rest, the next time each app opens."

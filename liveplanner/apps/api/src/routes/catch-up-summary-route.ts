@@ -34,8 +34,8 @@ export const CATCH_UP_WORDS = {
   needsAccount: 'Sign in to summarise with AI.',
   invalid: "This catch up couldn't be read. Open Catch Up again and try once more.",
   notSetUp:
-    "Built-in AI isn't set up on this server. Add your own AI key in Settings to summarise with AI.",
-  limit: "You have used today's built-in AI. Try again tomorrow, or use your own AI key.",
+    "Built-in AI isn't set up on this server. Add an AI key to this space in Settings to summarise with AI.",
+  limit: "You have used today's built-in AI. Try again tomorrow, or add an AI key to this space.",
   countFailed: "The built-in AI couldn't answer just now. Try again in a moment.",
   failed: "The AI couldn't summarise this. Try again in a moment.",
   used: "This month's AI credits are used. The changes are all listed below.",

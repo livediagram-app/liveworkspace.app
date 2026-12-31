@@ -190,7 +190,7 @@ export const LIMIT_ROWS: readonly LimitRow[] = [
       'Built-in AI spends them, in every app.',
       'Most requests cost one credit, such as an Ask question or a drafted rule.',
       'No daily cap stops you before your credits run out.',
-      'Your own AI key spends none.',
+      'A space’s own AI key spends none.',
     ],
     unit: 'count',
     per: 'a month',
@@ -202,7 +202,7 @@ export const LIMIT_ROWS: readonly LimitRow[] = [
     group: 'AI',
     apps: EVERY_APP,
     info: [
-      'Use your own Claude or OpenAI key for AI.',
+      'Add your own Claude or OpenAI key to a space.',
       'Set it for My Work or any space you run.',
       'Free on every plan. Only a rule’s AI steps still spend AI credits.',
     ],

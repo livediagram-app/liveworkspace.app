@@ -57,9 +57,9 @@ export const SUMMARY_WORDS = {
   invalid: "These items couldn't be read. Select them again and try once more.",
   nothing: 'Select items with words on them to summarise.',
   notSetUp:
-    "Built-in AI isn't set up on this server. Add your own AI key in Settings, or add the items without a summary.",
+    "Built-in AI isn't set up on this server. Add an AI key to this space in Settings, or add the items without a summary.",
   limit:
-    "You have used today's built-in AI. Try again tomorrow, use your own AI key, or add the items without a summary.",
+    "You have used today's built-in AI. Try again tomorrow, add an AI key to this space, or add the items without a summary.",
   countFailed: "The built-in AI couldn't answer just now. Try again in a moment.",
   failed:
     "The AI couldn't write a summary of these items. Try again, or add them without a summary.",

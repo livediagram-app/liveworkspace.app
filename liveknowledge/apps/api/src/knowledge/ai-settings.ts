@@ -27,7 +27,7 @@ import {
   type KeyAnswer,
   type KeyProviderId,
 } from '@liveworkspace/ai';
-import { itemSpaceId } from '@liveworkspace/api-schema/my-work';
+import { itemSpaceId, myWorkId } from '@liveworkspace/api-schema/my-work';
 import { aiKeyFor, aiOffFor, type AiKeyAnswer } from '@liveworkspace/auth-client/ai-key';
 import type { KnowledgeAiSettings } from '@liveknowledge/api-schema';
 import { accountCredentials } from '../auth/accounts';
@@ -128,7 +128,12 @@ export async function openAi(
 /** Whose request may reach a shared key (search-and-ask.md "Which key answers"): a signed-in person's own, with their
  *  access token, in the space the knowledgebase is in. An API token, a workbench session, a guest and a link visitor have no
  *  asker: they get the knowledgebase's key or built-in AI. */
-type AiAsker = { accessToken: string; spaceId: string | null };
+type AiAsker = {
+  accessToken: string;
+  spaceId: string | null;
+  /** That space is the asker's own My Work, whose key is theirs to manage. */
+  own?: boolean;
+};
 
 /** What says which space the knowledgebase is in: its own stored owner and team. */
 type Placed = { ownerId?: string | null; teamId?: string | null };
@@ -138,7 +143,12 @@ export function askerOf(
   item: Placed,
 ): AiAsker | null {
   if (!ctx.accountUserId || ctx.token || ctx.workbench || !ctx.bearer) return null;
-  return { accessToken: ctx.bearer, spaceId: itemSpaceId(item) };
+  const spaceId = itemSpaceId(item);
+  return {
+    accessToken: ctx.bearer,
+    spaceId,
+    ...(spaceId === myWorkId(ctx.accountUserId) ? { own: true } : {}),
+  };
 }
 
 /** The shared key's door (tests hand in a stand-in). */
@@ -262,7 +272,9 @@ export async function whichAi(
   settings: KnowledgeAiSettings,
   asker: AiAsker | null,
   door: SharedKeyDoor = aiKeyFor,
-): Promise<Pick<KnowledgeAiSettings, 'uses' | 'usesModel' | 'usesModelLabel' | 'usesProvider'>> {
+): Promise<
+  Pick<KnowledgeAiSettings, 'uses' | 'usesModel' | 'usesModelLabel' | 'usesProvider' | 'usesOwn'>
+> {
   if (settings.hasKey) {
     const model = providerModel(settings.provider, settings.model);
     return {
@@ -273,16 +285,18 @@ export async function whichAi(
     };
   }
   const shared = await sharedKey(env, asker, 'which', door);
+  const own = asker?.own ? { usesOwn: true } : {};
   if (shared.status === 'key') {
     const model = providerModel(shared.provider, shared.model);
     return {
       uses: 'team',
+      ...own,
       usesModel: model.id,
       usesModelLabel: model.name,
       usesProvider: shared.provider,
     };
   }
-  if (shared.status === 'unreadable') return { uses: 'team' };
+  if (shared.status === 'unreadable') return { uses: 'team', ...own };
   return { uses: 'built-in' };
 }
 

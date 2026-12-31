@@ -81,7 +81,7 @@ describe('DescribePageDialog', () => {
       )
       .mockRejectedValueOnce(
         new PageDraftRefusal(422, 'ai_key_failed', 'Claude did not accept the API key.', {
-          source: 'account',
+          source: 'team',
           provider: 'anthropic',
           kind: 'bad-key',
         }),

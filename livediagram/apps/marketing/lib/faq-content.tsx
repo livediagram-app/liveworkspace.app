@@ -475,7 +475,7 @@ export const FAQ_CATEGORIES: FaqCategory[] = [
         a:
           'Yes, once you sign in. Open Tools, then Ask AI, and ask anything about the canvas: a summary, the main steps, what looks unclear. The answer comes from the canvas’s own words, with numbered sources that take you to the shape each came from, and asking never changes the canvas. Built-in AI answers within ' +
           AI_CREDITS_ALLOWANCE +
-          ', or you can use your own AI key.',
+          ', or on a space’s own AI key.',
       },
       {
         q: 'Can I connect my own AI assistant, like Claude?',

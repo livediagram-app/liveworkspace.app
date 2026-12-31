@@ -28,15 +28,13 @@ import { aiInUse } from '@/lib/knowledge-ask/ai-settings-words';
 import { track } from '@/lib/telemetry';
 import { openAiSettingsFrom } from './AiSettingsButton';
 
-const OWNER: Record<'knowledgebase' | 'team' | 'personal', AiSourceOwner> = {
+const OWNER: Record<'knowledgebase' | 'team', AiSourceOwner> = {
   knowledgebase: 'item',
-  team: 'team',
-  personal: 'you',
+  team: 'space',
 };
-const SOURCE: Record<'knowledgebase' | 'team' | 'personal', AiKeySource> = {
+const SOURCE: Record<'knowledgebase' | 'team', AiKeySource> = {
   knowledgebase: 'item',
   team: 'team',
-  personal: 'account',
 };
 
 /** What the knowledgebase's own key is called, on the line and on Ask's AI pill. */
@@ -47,6 +45,7 @@ type LineSettings = Pick<
   | 'hasKey'
   | 'builtIn'
   | 'uses'
+  | 'usesOwn'
   | 'provider'
   | 'model'
   | 'models'
@@ -73,10 +72,11 @@ export function knowledgeAiLine(
   if (uses === null) return null;
   if (uses === 'built-in') return { kind: 'built-in', canChange: true };
   const owner = OWNER[uses];
-  // A team's or a person's key may be another provider's than the knowledgebase's own.
+  // The space's key may be another provider's than the knowledgebase's own.
   const provider = settings.usesProvider ?? settings.provider;
-  // A team's key is its admins' (Settings › AI, Teams); the knowledgebase's, its managers'; the person's, theirs.
-  const canChange = uses === 'knowledgebase' ? manageAi : uses === 'personal';
+  // A space's key is its admins', in Settings › AI: `GET ai` knows only that a My Work's is its owner's. The
+  // knowledgebase's own is its managers'.
+  const canChange = uses === 'knowledgebase' ? manageAi : settings.usesOwn === true;
   // `usesModel` is absent for a key that will not open (search-and-ask.md "Which key answers").
   if (!settings.usesModel && settings.uses !== undefined)
     return {

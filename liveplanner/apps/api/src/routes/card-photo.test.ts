@@ -382,7 +382,7 @@ describe('Ask’s count and credit', () => {
     pro.refusal = {
       status: 429,
       error: 'ai_credits_used',
-      message: "This month's AI credits are used. Your own AI key still answers.",
+      message: "This month's AI credits are used. A space with its own AI key still answers.",
       more: { limit: 'aiCreditsPerMonth' },
     };
     const res = await read();

@@ -44,7 +44,11 @@ export const FREE_FEATURES: readonly PricingFeatureGroup[] = [
       counted('automationRunsPerMonth', 'free', (n) => `${n} automation runs`),
       counted('callMinutesPerMonth', 'free', (n) => `${n} call minutes`),
       counted('formResponsesPerMonth', 'free', (n) => `${n} form responses`),
-      counted('aiCreditsPerMonth', 'free', (n) => `${n} AI credits, or bring your own key`),
+      counted(
+        'aiCreditsPerMonth',
+        'free',
+        (n) => `${n} AI credits, or add your own key to a space`,
+      ),
     ],
   },
 ];
@@ -56,7 +60,11 @@ export const PRO_FEATURES: readonly PricingFeatureGroup[] = [
       counted('automationRunsPerMonth', 'pro', (n) => `${n} automation runs a month`),
       counted('callMinutesPerMonth', 'pro', (n) => `${n} call minutes a month`),
       counted('formResponsesPerMonth', 'pro', (n) => `${n} form responses a month`),
-      counted('aiCreditsPerMonth', 'pro', (n) => `${n} AI credits a month, or bring your own key`),
+      counted(
+        'aiCreditsPerMonth',
+        'pro',
+        (n) => `${n} AI credits a month, or add your own key to a space`,
+      ),
       counted('imageStorageBytes', 'pro', (n) => `${n} of images`),
     ],
   },

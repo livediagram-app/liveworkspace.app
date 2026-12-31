@@ -518,8 +518,7 @@ Page, liveplanner's Add from Photo and liveknowledge's Ask, Describe to Set Up a
   (`liveworkspace:ai-key-changed`, carrying no key), and every mounted line reads `GET /api/account/ai-key` again; the
   next request follows the new answer by itself, since the server asks accounts on every call.
 - **Which line applies** is worked out in the page from the same `GET /api/account/ai-key` Settings reads: the item's
-  space's key for someone in it, else built-in AI. With no item (Describe a Plan) it is built-in AI. liveknowledge reads
-  its own `GET ai` instead, which knows the knowledgebase's key.
+  space's key for someone in it, else built-in AI. With no item (Describe a Plan) it is built-in AI. liveknowledge reads its own `GET ai` instead, which knows the knowledgebase's key; it can't say who runs a space, so on built-in AI anyone signed in may open Settings from it, and on a space's key only a My Work's owner.
 - **Telemetry.** `UI Opened AiSourceSettings` when the action opens Settings, and `UI Added AiSourceKey` when a line
   that opened Settings turns from built-in AI to a key. Neither carries a provider, model or key.
 
@@ -541,7 +540,7 @@ Page, liveplanner's Add from Photo and liveknowledge's Ask, Describe to Set Up a
 - **livedocuments**: Describe a Page, on Ask's rules and day
   ([describe-a-page.md](../../../../livedocuments/docs/specs/007-editor/describe-a-page.md#which-ai-makes-it)).
 - **livediagram**: the photo reader, which sends the diagram so its space's key applies ([note-reader.md](../../../../livediagram/docs/specs/021-event-storming/note-reader.md#which-ai-reads-the-notes)), Send to Knowledge Base's summary ([send-to-knowledge.md](../004-index/send-to-knowledge.md#the-summary)), and Draw with AI, on Ask's rules and day ([ai-drawing.md](../../../../livediagram/docs/specs/024-agents/ai-drawing.md#which-ai-draws-it-and-what-it-costs)).
-  Its way in is [Build with AI](../../../../livediagram/docs/specs/019-marketing/build-with-ai.md#your-own-ai-key).
+  Its way in is [Build with AI](../../../../livediagram/docs/specs/019-marketing/build-with-ai.md#a-spaces-own-ai-key).
 
 ## What it costs
 

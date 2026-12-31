@@ -19,18 +19,25 @@ vi.mock('../../bindings', () => ({
 vi.mock('../../lib/open-settings', () => ({ requestOpenSettings: hoisted.open }));
 
 import { WorkbenchAiSource } from './WorkbenchAiSource';
-import { aiKeyApplies, editorAiTeamId, useAiSourceScope } from './ai-source-scope';
+import { aiKeyApplies, editorAiTeamId, sayItemOwner, useAiSourceScope } from './ai-source-scope';
 
 function Editor({
   teamId,
+  ownerId = 'user_ada',
   signedIn,
   children,
 }: {
   teamId: string | null;
+  ownerId?: string;
   signedIn: boolean;
   children: React.ReactNode;
 }) {
-  useAiSourceScope(teamId, signedIn);
+  useAiSourceScope({
+    itemId: 'item_1',
+    teamId,
+    own: ownerId === 'user_ada',
+    accountId: signedIn ? 'user_ada' : null,
+  });
   return <>{children}</>;
 }
 
@@ -44,6 +51,7 @@ const PROVIDERS = [
     models: [{ id: 'claude-fable-5-2', label: 'Claude Fable 5.2' }],
   },
 ];
+const MY_WORK = { id: 'my_user_ada', shared: false, key: null };
 let held: Record<string, unknown>;
 let off = false;
 const fetchSpy = vi.fn(async (url: string, _init?: RequestInit) =>
@@ -53,7 +61,7 @@ const fetchSpy = vi.fn(async (url: string, _init?: RequestInit) =>
 const keyCalls = () => fetchSpy.mock.calls.filter(([url]) => !url.endsWith('/ai-off'));
 
 beforeEach(() => {
-  held = { available: true, key: null, teams: [], providers: PROVIDERS };
+  held = { available: true, myWork: MY_WORK, teams: [], providers: PROVIDERS };
   off = false;
   vi.stubGlobal('fetch', fetchSpy);
 });
@@ -95,9 +103,9 @@ describe('WorkbenchAiSource', () => {
     expect(hoisted.open).toHaveBeenCalledWith('ai');
     expect(hoisted.track).toHaveBeenCalledWith('UI', 'Opened', 'AiSourceSettings');
 
-    held = { ...held, key: KEY };
+    held = { ...held, myWork: { ...MY_WORK, key: KEY } };
     await act(async () => announceAiKeyChanged());
-    expect(screen.getByText('Your Key')).toBeTruthy();
+    expect(screen.getByText('This Space’s Key')).toBeTruthy();
     expect(screen.getByText('Anthropic · Claude Fable 5.2 · No daily limits')).toBeTruthy();
     expect(hoisted.track).toHaveBeenCalledWith('UI', 'Added', 'AiSourceKey');
     expect(document.body.textContent).not.toContain('4f2a');
@@ -122,12 +130,12 @@ describe('WorkbenchAiSource', () => {
     );
     await settle();
     expect(kinds.at(-1)).toBe('built-in');
-    held = { ...held, key: KEY };
+    held = { ...held, myWork: { ...MY_WORK, key: KEY } };
     await act(async () => announceAiKeyChanged());
     expect(kinds.at(-1)).toBe('key');
   });
 
-  it('names the item’s team’s key from the scope, or the team a dialog says', async () => {
+  it('names the key of the item’s space from the scope, or the space a dialog says', async () => {
     held = {
       ...held,
       teams: [{ id: 't1', name: 'Design', canManage: false, key: KEY }],
@@ -135,11 +143,11 @@ describe('WorkbenchAiSource', () => {
     render(
       <Editor teamId="t1" signedIn>
         <WorkbenchAiSource />
-        <WorkbenchAiSource teamId={null} />
+        <WorkbenchAiSource spaceId={null} />
       </Editor>,
     );
     await settle();
-    expect(screen.getByText('Your Team’s Key')).toBeTruthy();
+    expect(screen.getByText('This Space’s Key')).toBeTruthy();
     expect(screen.getByText('Built-in AI')).toBeTruthy();
   });
 
@@ -147,46 +155,62 @@ describe('WorkbenchAiSource', () => {
     render(
       <WorkbenchAiSource
         signedIn
-        failure={{ source: 'account', provider: 'anthropic', kind: 'no-credit' }}
+        spaceId="my_user_ada"
+        failure={{ source: 'team', provider: 'anthropic', kind: 'no-credit' }}
       />,
     );
     await settle();
-    expect(screen.getByText('Your Key Needs Attention')).toBeTruthy();
+    expect(screen.getByText('This Space’s Key Needs Attention')).toBeTruthy();
     expect(screen.getByRole('button', { name: 'Fix Key, in Settings › AI' })).toBeTruthy();
   });
 });
 
 describe('aiKeyApplies', () => {
-  it('is whether the person has a key of their own, false on any failure to read', async () => {
+  const open = (teamId: string | null, ownerId = 'user_ada') =>
+    render(
+      <Editor teamId={teamId} ownerId={ownerId} signedIn>
+        <p />
+      </Editor>,
+    );
+
+  it('is whether My Work has a key for an item in it, false on any failure to read', async () => {
+    open(null);
     expect(await aiKeyApplies()).toBe(false);
-    held = { ...held, key: KEY };
+    held = { ...held, myWork: { ...MY_WORK, key: KEY } };
     expect(await aiKeyApplies()).toBe(true);
     hoisted.bearer.mockResolvedValueOnce(null);
     expect(await aiKeyApplies()).toBe(false);
   });
 
-  it('is false when the keys come back in a shape the line cannot read', async () => {
-    held = { available: true, key: KEY };
-    render(
-      <Editor teamId="team_1" signedIn>
-        <p />
-      </Editor>,
-    );
+  it('is never My Work’s key for an item in someone else’s, or with nothing open', async () => {
+    held = {
+      ...held,
+      myWork: { ...MY_WORK, key: KEY },
+      teams: [{ id: 'my_user_bea', name: 'Bea’s My Work', canManage: false, key: KEY }],
+    };
+    expect(await aiKeyApplies()).toBe(false);
+    // Someone else's item, before its fetch says whose; then in Bea's My Work, which has a key of its own.
+    open(null, 'user_bea');
+    expect(await aiKeyApplies()).toBe(false);
+    act(() => sayItemOwner('item_1', 'user_bea'));
+    expect(await aiKeyApplies()).toBe(true);
+    act(() => sayItemOwner('item_1', 'user_cy'));
     expect(await aiKeyApplies()).toBe(false);
   });
 
-  it('counts the open item’s team’s key, and built-in AI picked for that team’s work', async () => {
-    const team = { id: 'team_1', name: 'Payments', canManage: false, use: 'own', key: KEY };
-    held = { ...held, teams: [team] };
+  it('is false when the keys come back in a shape the line cannot read', async () => {
+    held = { available: true };
+    open('team_1');
     expect(await aiKeyApplies()).toBe(false);
-    render(
-      <Editor teamId="team_1" signedIn>
-        <p />
-      </Editor>,
-    );
+  });
+
+  it('counts the open item’s team’s key, and no other space’s', async () => {
+    const team = { id: 'team_1', name: 'Payments', canManage: false, key: KEY };
+    held = { ...held, teams: [team] };
+    open('team_1');
     expect(editorAiTeamId()).toBe('team_1');
     expect(await aiKeyApplies()).toBe(true);
-    held = { ...held, key: KEY, teams: [{ ...team, key: null, use: 'built-in' }] };
+    held = { ...held, myWork: { ...MY_WORK, key: KEY }, teams: [{ ...team, key: null }] };
     expect(await aiKeyApplies()).toBe(false);
   });
 });

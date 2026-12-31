@@ -162,7 +162,7 @@ A limit of "none" means unlimited. Days are UTC days and months are UTC calendar
   has 300. **Image Storage** pools too: one seat keeps 5 GB, three 15 GB, ten 50 GB. Storage is bytes only, never a
   count of images. A space that holds more than its pool (fewer seats, or a larger figure it had before) keeps every
   image; only new uploads wait until it is under.
-- **Bring Your Own AI** is free on every tier (owner, 2026-11-22): your own Claude or OpenAI key, set in My Work
+- **Bring Your Own AI** is free on every tier (owner, 2026-11-22): a space's own Claude or OpenAI key, set in My Work
   or another space, runs the AI that takes one, in every app, and spends no AI credits. An automation rule's AI steps
   always use the built-in AI and spend credits (018-automations "Which AI"), and the row's note says so.
 - **An AI operation costs what its work does** ("What an AI operation costs" below): most cost one credit, the
@@ -302,7 +302,7 @@ out of reach, which lets a spend through unmetered) or a script cannot run built
   Pro off every cap is as it was.
 - **A key spends nothing and meets no built-in cap**, as before: the caps and ceilings count built-in AI alone.
 - **The words.** The month used is said as it always is ("This month's AI credits are used."). A ceiling met says
-  so without a figure ("Built-in AI has done all it can for you today. Try again tomorrow, or use your own AI key."),
+  so without a figure ("Built-in AI has done all it can for you today. Try again tomorrow, or add an AI key to this space."),
   so nobody with credits left is told of today's 10. The quiet line before an operation says its cost in credits
   with Pro on, and the daily allowance with it off.
 - **Public copy says credits** (Work Tracker 1954). Every marketing site, help article and comparison that states a
@@ -706,7 +706,7 @@ Designed on the owner's canvas (2026-11-20). All of it is absent with the flag o
     run, and funds what we build next.", See Limits, which scrolls to the comparison, and What's Free?, which scrolls
     to Everything Else Is Completely Free (`#free`). The cards sit in the same band, one hero.
   - **Free**, £0 always: What You Get (members in a space, every app with unlimited items, version history, images) and
-    Each Month (automation runs, call minutes, form responses, AI credits or your own key), and **Start Free**.
+    Each Month (automation runs, call minutes, form responses, AI credits or a space's own key), and **Start Free**.
   - **Pro**, twice as wide, inked and wearing the solid badge, "£6 a member a month", lists **every** Pro feature in
     four groups: Each Member Adds, for Everyone to Share; Only on Pro; Unlimited; More Room, Kept for Longer. Then **Get
     Pro**. On a phone the cards stack, Free first, and Pro's groups with them.

@@ -23,12 +23,11 @@ a share-link password gate ([Share password](../013-workspace/share-password.md)
 
 ## Which AI reads the notes
 
-| Who reads            | When                                                                                 | What it costs                                  |
-| -------------------- | ------------------------------------------------------------------------------------ | ---------------------------------------------- |
-| The team's key       | The diagram is a team's, the team has a key, and the reader is a signed-in member    | Its owner's bill with the provider; no credits |
-| The person's own key | They have one, and did not pick built-in AI for that team's work                     | Their bill with the provider; no credits       |
-| Built-in AI          | No key applies: the default, for guests too                                          | The day's cap; with Pro on, AI credits         |
-| This device          | No AI, no `AI` binding, the cap or the credits used, or chosen before a charged read | Nothing                                        |
+| Who reads       | When                                                                                      | What it costs                                  |
+| --------------- | ----------------------------------------------------------------------------------------- | ---------------------------------------------- |
+| The space's key | The space the diagram is in has a key, and the reader is a signed-in person in that space | Its owner's bill with the provider; no credits |
+| Built-in AI     | No key applies: the default, for guests too                                               | The day's cap; with Pro on, AI credits         |
+| This device     | No AI, no `AI` binding, the cap or the credits used, or chosen before a charged read      | Nothing                                        |
 
 - **Every read goes through the shared client** (`callModel` in `@liveworkspace/ai`), with the same prompt and the
   same checks of the answer whichever AI reads.
@@ -43,11 +42,10 @@ a share-link password gate ([Share password](../013-workspace/share-password.md)
 - **The log never carries content.** A failed read logs codes, counts and lengths (the provider, the crops sent, the
   length of an answer that could not be read), never the model's reply: it holds the author's handwriting.
 
-## On your own key
+## On the space's key
 
-- **Whose key.** The request names the diagram's team (`teamId`), and accounts decides which key applies, by
-  [Which key wins](../../../../liveworkspace/docs/specs/003-accounts/ai-keys.md#which-key-wins). A team the person is
-  not in changes nothing.
+- **Whose key.** The request names the diagram (`documentId`); the api reads the space it is in from the index's grant on it, and accounts decides whether that space's key applies, by
+  [Which key is used where](../../../../liveworkspace/docs/specs/003-accounts/ai-keys.md#which-key-is-used-where). Someone not in that space (a link visitor with an account, say) gets built-in AI. The `teamId` the page sends picks nothing: where the index can't confirm the diagram it only has the read refused.
 - **Only in person.** Accounts is asked only for a signed-in person's own request, after the gate and the crops' checks.
 - **It spends nothing of built-in AI's**: neither the day's cap (`AI_DAILY_CAP`) nor AI credits. The gate's origin
   allow-list, sign-in check and per-network rate limiter still run.
@@ -57,8 +55,7 @@ a share-link password gate ([Share password](../013-workspace/share-password.md)
 - **A key that fails** (`ai_key_failed`) is said once in the review, by the source line with **Fix Key**, and the
   notes are never sent to built-in AI or read on the device instead: refused, out of credit, a model it can't use, or **a model that can't
   read pictures** (`no-pictures`: "The chosen model cannot read pictures. Choose another in Settings.").
-- **The review shows the source line** (`AiSource`) under its reading progress: **Built-in AI**, or **Your Key** (or
-  **Your Team's Key**) with the provider and model, and **Setup Key** or **Change**, which opens Settings on its AI
+- **The review shows the source line** (`AiSource`) under its reading progress: **Built-in AI**, or **This Space's Key** with the provider and model, and **Setup Key** or **Change**, which opens Settings on its AI
   category over the review.
 
 ## No AI
@@ -260,7 +257,7 @@ max? }` and the model is not called. `used` and `max` are the payer's own number
 
 **Before the read: the choice.** With Pro on, once the stickies are found and before anything is sent, a read the
 editor expects to be charged asks how to read. Charged means: the reader is signed in, the server reader is available
-(`aiEnabled`), no key applies ([On your own key](#on-your-own-key)), and the diagram is not a guest's (its owner, as the document load named it, is an account or a team;
+(`aiEnabled`), no key applies ([On the space's key](#on-the-spaces-key)), and the diagram is not a guest's (its owner, as the document load named it, is an account or a team;
 `itemPayer` in `@liveworkspace/subscription`). Above the review's Cancel and Add, a panel:
 
 - **Read 30 Notes with AI · Uses 2 AI credits** (the primary; the cost is `usesAiCredits`). Under it, what is left

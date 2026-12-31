@@ -147,7 +147,7 @@ The Describe with AI family's dialog, the size of Describe a Page's, in three st
 
 ## Which AI makes it, and what it costs
 
-Describe a Page's ([describe-a-page.md](./describe-a-page.md) "Which AI makes it"): the team's or the person's key,
+Describe a Page's ([describe-a-page.md](./describe-a-page.md) "Which AI makes it"): the space's key,
 else built-in AI. Every ask is one **step**, enforced by the api on each request: the outline, one row regenerated,
 one page made. On built-in AI each step is one of the day's built-in questions (Ask's count), and with Pro on each
 costs **1 AI credit** (`AI_CREDIT_COSTS.pageDraft`), spent only once its words are in hand: a refused, failed or

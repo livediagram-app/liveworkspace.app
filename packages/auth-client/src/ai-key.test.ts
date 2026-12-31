@@ -26,7 +26,7 @@ function credentials(
 
 afterEach(() => vi.useRealTimers());
 
-describe("asking accounts for the person's AI key", () => {
+describe("asking accounts for the space's AI key", () => {
   it('goes over the binding with the client credentials and the person’s own token, and reads the answer', async () => {
     const { creds, sent } = credentials(() =>
       Response.json({ source: 'team', provider: 'openai', model: 'gpt-6-luna', key: KEY }),

@@ -53,7 +53,7 @@ export default function CardAskAi({ cardRef }: { cardRef: string }) {
   const newest = turns[turns.length - 1];
   const { line, act } = useAiSource({
     request: accountDoor(),
-    teamId: scope.teamId,
+    spaceId: scope.spaceId,
     failure: newest?.failure?.aiKey ?? null,
     openSettings: openAiSettings,
     track: trackSource,

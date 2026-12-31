@@ -1675,7 +1675,7 @@ export const ROUTE_MANIFEST: RouteSpec[] = [
     segment: 'projects',
     tag: 'Items',
     summary:
-      "Catch Up's AI summary: two plain sentences on what mattered most in a range, from its counts and up to 12 cards (ids and the group each is in), whose numbers, titles and columns are read from the plan, only those the caller may see. Runs on the caller's own AI key, or their team's, unless built-in AI is picked, else on built-in AI, sharing Ask's questions a day. With Pro on, each spends an AI credit. Nothing is saved. Signed in only (a guest is refused); anyone who may read the plan.",
+      "Catch Up's AI summary: two plain sentences on what mattered most in a range, from its counts and up to 12 cards (ids and the group each is in), whose numbers, titles and columns are read from the plan, only those the caller may see. Runs on the AI key of the space the item is in, for someone in that space, unless built-in AI is picked, else on built-in AI, sharing Ask's questions a day. With Pro on, each spends an AI credit. Nothing is saved. Signed in only (a guest is refused); anyone who may read the plan.",
     auth: 'clerk',
     query: [ITEM_TAB_QUERY],
     requestSchema: 'CatchUpSummaryRequest',
@@ -2691,7 +2691,7 @@ export const ROUTE_MANIFEST: RouteSpec[] = [
     segment: 'ask',
     tag: 'Plans',
     summary:
-      'Ask AI: a question (up to 1,000 characters) answered from the passages of an open plan that are sent with it (up to 200, 24,000 characters), streamed as server-sent events: `delta` pieces of the answer, then `done` with the passages it cites, or `error`. Runs on the caller’s own AI key, or their team’s, when one applies, else on built-in AI. Nothing is saved. Signed in only (a guest is refused); an account asks up to 30 questions a day on built-in AI. With Pro on, each spends an AI credit and the credits are the limit: the 30 is then an abuse ceiling of 1,000.',
+      'Ask AI: a question (up to 1,000 characters) answered from the passages of an open plan that are sent with it (up to 200, 24,000 characters), streamed as server-sent events: `delta` pieces of the answer, then `done` with the passages it cites, or `error`. Runs on the AI key of the space the item is in, for someone in that space, else on built-in AI. Nothing is saved. Signed in only (a guest is refused); an account asks up to 30 questions a day on built-in AI. With Pro on, each spends an AI credit and the credits are the limit: the 30 is then an abuse ceiling of 1,000.',
     auth: 'clerk',
     statuses: [200, 400, 401, 403, 405, 422, 429, 503],
   },
@@ -2768,7 +2768,7 @@ export const ROUTE_MANIFEST: RouteSpec[] = [
     segment: 'plan-ai',
     tag: 'Plans',
     summary:
-      'Plan AI: an instruction or question (up to 1,000 characters) about one Board, Sheet, Form or Dashboard tab, sent as the editor reads it, answered with words and the changes the caller’s role on the plan may make, for the editor to make as the person’s own edits. Runs on the caller’s own AI key, or their team’s, unless built-in AI is picked, else on built-in AI, sharing Ask’s 30 questions a day. With Pro on, each spends an AI credit and the credits are the limit: the 30 is then an abuse ceiling of 1,000. Nothing is saved. Signed in only (a guest is refused).',
+      'Plan AI: an instruction or question (up to 1,000 characters) about one Board, Sheet, Form or Dashboard tab, sent as the editor reads it, answered with words and the changes the caller’s role on the plan may make, for the editor to make as the person’s own edits. Runs on the AI key of the space the item is in, for someone in that space, unless built-in AI is picked, else on built-in AI, sharing Ask’s 30 questions a day. With Pro on, each spends an AI credit and the credits are the limit: the 30 is then an abuse ceiling of 1,000. Nothing is saved. Signed in only (a guest is refused).',
     auth: 'clerk',
     statuses: [200, 400, 401, 403, 405, 422, 429, 503],
   },
@@ -2778,7 +2778,7 @@ export const ROUTE_MANIFEST: RouteSpec[] = [
     segment: 'card-photo',
     tag: 'Plans',
     summary:
-      'Add from Photo: one photo of an object, made small (a JPEG data URL of at most 600 KB, without its location), read for a new card of one card type: a title, a short description, labels, and the type’s fields the photo plainly shows, for the person to check before anything is made; or why the photo can’t be read. The type’s fields and the labels are read from the plan. Runs on the caller’s own AI key, or their team’s, unless built-in AI is picked, else on built-in AI, sharing Ask’s 30 questions a day. With Pro on, each spends an AI credit. Nothing is saved, and the photo is never kept. Signed in only (a guest is refused); an Editor or a Participant of the plan.',
+      'Add from Photo: one photo of an object, made small (a JPEG data URL of at most 600 KB, without its location), read for a new card of one card type: a title, a short description, labels, and the type’s fields the photo plainly shows, for the person to check before anything is made; or why the photo can’t be read. The type’s fields and the labels are read from the plan. Runs on the AI key of the space the item is in, for someone in that space, unless built-in AI is picked, else on built-in AI, sharing Ask’s 30 questions a day. With Pro on, each spends an AI credit. Nothing is saved, and the photo is never kept. Signed in only (a guest is refused); an Editor or a Participant of the plan.',
     auth: 'clerk',
     statuses: [200, 400, 401, 403, 405, 413, 422, 429, 503],
   },

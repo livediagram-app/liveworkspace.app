@@ -57,7 +57,7 @@ export function AiCreditsNotice({
   const upgrade = useUpgrade();
   if (!tier || !credits?.usedUp) return null;
   const view = owner.status === 'ready' ? owner.view : null;
-  // An owner already on Pro has nowhere to move to: its own key is the way on.
+  // An owner already on Pro has nowhere to move to: a key is the way on.
   const paid = view?.tier === 'pro';
   const action = view && !paid ? view.action : 'none';
   const target = isOwnerScope(tier.owner)

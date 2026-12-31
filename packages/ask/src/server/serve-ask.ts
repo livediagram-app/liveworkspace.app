@@ -74,6 +74,8 @@ export const ASK_WORDS = {
   nothingToFind: 'Nothing to look through for that. Try other words.',
   notSetUp: ASK_NOT_SET_UP,
   limit: `You have used today's ${ASK_BUILT_IN_PER_PERSON_PER_DAY} built-in questions. Try again tomorrow, or add an AI key to this space.`,
+  /** Asked from Search, about no item: no space's key could answer it. */
+  limitNoItem: `You have used today's ${ASK_BUILT_IN_PER_PERSON_PER_DAY} built-in questions. Try again tomorrow.`,
   countFailed: "The built-in AI couldn't answer just now. Try again in a moment.",
   ceiling: ASK_CREDITS_WORDS.ceiling,
 } as const;
@@ -176,7 +178,11 @@ export async function serveAsk(door: AskDoor): Promise<Response> {
     const spent = await door.spend(accountId, now, askDayCap(payer));
     if (spent === 'unavailable') return refuse(503, 'ask_unavailable', ASK_WORDS.countFailed);
     if (!spent)
-      return refuse(429, 'ask_built_in_limit', payer ? ASK_WORDS.ceiling : ASK_WORDS.limit);
+      return refuse(
+        429,
+        'ask_built_in_limit',
+        payer ? ASK_WORDS.ceiling : itemId ? ASK_WORDS.limit : ASK_WORDS.limitNoItem,
+      );
     // With Pro on, the question's AI credit too, beside the day's count and after it, before the model is called.
     if (door.credits) {
       const refused = await chargePayer(door.credits, payer, now);

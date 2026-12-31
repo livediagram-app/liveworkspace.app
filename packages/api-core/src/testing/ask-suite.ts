@@ -9,7 +9,7 @@ export function describeAskRoute(
   f: ItemNoun &
     Pick<RouteBindings, 'makeTestRouteContext'> & {
       handleAsk: Bound<[ctx: unknown], Promise<Response>>;
-      /** The person's own AI key, as the product's mocked settings answer it. */
+      /** The space's AI key, as the product's mocked settings answer it. */
       keyFor: Mock<(...args: unknown[]) => Promise<unknown>>;
       /** What the product's mocked grant answers, and the items it was asked about. */
       granted: { level: string | null; team: string | null; asked: string[] };

@@ -1,3 +1,4 @@
+import { sayItemOwner } from '@liveworkspace/workbench/components/ai/ai-source-scope';
 import { knowledgeSettingsStore } from '@/lib/knowledge-settings/knowledge-settings-store';
 import { setCommunityState } from '@liveworkspace/document-editor/lib/community-state-store';
 import { knowledgeStyleStore } from '@/lib/knowledge-style/knowledge-style-store';
@@ -113,6 +114,7 @@ function showDocument(
   setLoadedExistingDocument(true);
   setDocumentShareable(fetched.shareable);
   setCommunityState(fetched.id, fetched.communityState ?? null);
+  sayItemOwner(fetched.id, fetched.ownerId);
   setDocumentTeamId(fetched.teamId ?? null);
   setDocumentShareCode(fetched.shareCode);
   setDocumentOwnerName(fetched.ownerName ?? null);
