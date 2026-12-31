@@ -61,12 +61,15 @@ export default function PricingSpaceDialog({
   const titleId = useId();
   const lineId = useId();
   const listRef = useRef<HTMLUListElement>(null);
-  // Someone in many spaces sees the one it opened on, wherever it stands in the list.
+  // Someone in many spaces sees the one it opened on, wherever it stands in the list. Where the dialog put focus on
+  // another of them (its first control), focus goes to that one too, so a keyboard starts on the space chosen. Never
+  // onto a choice from elsewhere: on a touch screen the dialog itself holds focus.
   useEffect(() => {
-    listRef.current
-      ?.querySelector(':checked')
-      ?.closest('li')
-      ?.scrollIntoView?.({ block: 'nearest' });
+    const list = listRef.current;
+    const chosen = list?.querySelector<HTMLInputElement>('input:checked');
+    if (!chosen) return;
+    if (list?.contains(document.activeElement)) chosen.focus({ preventScroll: true });
+    chosen.closest('li')?.scrollIntoView?.({ block: 'nearest' });
   }, []);
   const action = upgradeAction(me, false, space);
   const leaving = busy !== null;

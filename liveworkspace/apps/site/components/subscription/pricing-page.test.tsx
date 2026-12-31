@@ -329,6 +329,22 @@ describe('the pricing page, signed in', () => {
       }
     });
 
+    it('puts a keyboard on that space, not on the first in the list', async () => {
+      // jsdom lays nothing out, so no control counts as visible to the dialog's focus without this.
+      const visible = vi.spyOn(HTMLElement.prototype, 'offsetParent', 'get');
+      visible.mockImplementation(() => document.body);
+      try {
+        at('team_choir');
+        pricing({ me }, 'in');
+        const dialog = await chooser();
+        await waitFor(() =>
+          expect(document.activeElement).toBe(dialog.querySelector('input:checked')),
+        );
+      } finally {
+        visible.mockRestore();
+      }
+    });
+
     it('starts on that space for a member, who is told why and may ask an admin', async () => {
       at('team_choir');
       pricing({ me }, 'in');
