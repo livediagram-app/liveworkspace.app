@@ -5,7 +5,7 @@ import { describe, expect, it } from 'vitest';
 // Where every editor draws the Community bar (liveworkspace/docs/specs/022-interface-design/blueprints/action-parity.md
 // "Where it sits"): it leads the header handed to SplitViewFrame, so the zero-height header layer, and the corner
 // card hanging from it, start below the bar. A bar drawn after `{headerInColumn}` sat under the corner card
-// (Work Tracker 1546).
+// (Work Tracker 1546). Livesites has no split: its EditorFrame takes the header, bar first, among its children.
 const EDITOR_VIEWS = [
   'livediagram/apps/editor/app/document/[id]/EditorView.tsx',
   'livedesign/apps/live/app/design/[id]/EditorView.tsx',
@@ -29,10 +29,12 @@ describe('the Community bar in every editor', () => {
     it(`${path} draws it ahead of the header, not under it`, () => {
       const text = source(path);
       const bar = text.indexOf('<CommunityBar');
-      const frameHeader = text.indexOf('header={', text.indexOf('<SplitViewFrame'));
+      const splitFrame = text.indexOf('<SplitViewFrame');
+      const frameHeader =
+        splitFrame === -1 ? text.indexOf('<EditorFrame') : text.indexOf('header={', splitFrame);
       const header = text.indexOf('{header}', frameHeader);
       expect(bar, 'a CommunityBar').toBeGreaterThan(-1);
-      // Inside SplitViewFrame's header prop, before the header itself.
+      // In the frame's header (SplitViewFrame's prop), before the header itself.
       expect(frameHeader).toBeGreaterThan(-1);
       expect(bar).toBeGreaterThan(frameHeader);
       expect(bar).toBeLessThan(header);
