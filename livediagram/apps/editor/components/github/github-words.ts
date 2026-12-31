@@ -246,6 +246,10 @@ export const NOT_KEPT_WORDS: Record<GithubNotKeptReason, { label: string; line: 
     label: "Can't Be Managed",
     line: 'whoever connected the repository may not manage it here.',
   },
+  needs_pro: {
+    label: 'Needs Pro',
+    line: 'its space is on Free. It locks by itself once the space has Pro.',
+  },
   no_file: { label: 'No File Yet', line: 'run livediagram sync once to write its file.' },
   file_problem: { label: 'File Problem', line: "its file can't be read." },
   other_repository: { label: 'Kept Elsewhere', line: 'another repository already keeps it.' },

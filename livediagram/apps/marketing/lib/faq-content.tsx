@@ -120,7 +120,7 @@ export const FAQ_CATEGORIES: FaqCategory[] = [
     items: [
       {
         q: 'Is it really free?',
-        a: 'Yes. Almost every feature works on the free plan, with no trial and no card. Pro adds Google Drive sync and raises a few limits.',
+        a: 'Yes. Almost every feature works on the free plan, with no trial and no card. Pro adds Google Drive sync and diagrams kept in GitHub, and raises a few limits.',
       },
       {
         q: 'Is the code open source?',

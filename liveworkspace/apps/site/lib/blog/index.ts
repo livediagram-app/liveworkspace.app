@@ -9,6 +9,7 @@ import { clientOnboarding } from './articles/client-onboarding';
 import { connectClaude } from './articles/connect-claude-to-project-board';
 import { contentCalendar } from './articles/content-calendar';
 import { customerJourneyMap } from './articles/customer-journey-map';
+import { diagramVersionControl } from './articles/diagram-version-control';
 import { erDiagram } from './articles/er-diagram';
 import { fishboneDiagram } from './articles/fishbone-diagram';
 import { ganttChart } from './articles/gantt-chart';
@@ -83,6 +84,7 @@ export const BLOG_TOPICS: readonly BlogTopic[] = [
 
 /** Every guide, newest first: the first is the blog's lead guide. */
 export const BLOG_ARTICLES: readonly BlogArticle[] = [
+  diagramVersionControl,
   moveFromLucidchart,
   terraformDiagram,
   openVisioFile,

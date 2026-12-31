@@ -12,6 +12,11 @@ export const metadata = helpMetadata({
 
 If your diagrams describe your code, you may want a change to a diagram reviewed like a change to the code. Put your repository in charge of a diagram and it **locks** in livediagram. Everyone can still open it and comment on it. To change it, someone **unlocks** it, edits it, and **locks** it again, which opens a pull request. The diagram matches the repository again once that is merged.
 
+<Note>
+  Keeping diagrams in GitHub comes with **Pro** on the space each diagram is in, My Work included. See
+  [Pro](/help/account-and-data/pro/).
+</Note>
+
 ## Set It Up
 
 You need the diagrams in your repository first. [Diagrams in Your Repository](/help/developers/repositories/) shows how to link one with the CLI.
@@ -22,6 +27,7 @@ You need the diagrams in your repository first. [Diagrams in Your Repository](/h
 Each diagram the file lists locks within a minute. The GitHub page lists them, and says why if one didn't lock. The usual reasons:
 
 - **Can't Be Managed:** the person who connected the repository doesn't own the diagram and isn't in the team that does. A share link isn't enough. Ask its owner to connect instead.
+- **Needs Pro:** the diagram's space is on Free. Upgrade the space and it locks by itself.
 - **No File Yet:** run `livediagram sync` and merge the file it writes.
 - **Shares a Tab:** one of its tabs is also in another diagram, where an edit would change both.
 
@@ -66,8 +72,9 @@ Boxes, arrows, tabs and slides, for everyone, wherever they work: the editor, th
 
 - **One diagram:** take it out of `livediagram.toml` and merge that.
 - **Everything you connected:** open **Tools**, **GitHub**, and press **Disconnect**.
+- **Your space goes back to Free:** its diagrams unlock within an hour. Once it has Pro again they lock, and anything that differs from your repository goes to [History](/help/collaboration/snapshots/) first.
 
-Either way the diagrams unlock and stay in livediagram as they are. Open pull requests stay open on GitHub.
+However they unlock, the diagrams stay in livediagram as they are. Open pull requests stay open on GitHub.
 
 ## What livediagram Can Do in Your Repository
 

@@ -4825,6 +4825,7 @@ export const COMPONENT_SCHEMAS: ComponentSchemas = {
   "GithubNotKeptReason": {
     "enum": [
       "no_access",
+      "needs_pro",
       "no_file",
       "file_problem",
       "other_repository",
@@ -4853,6 +4854,9 @@ export const COMPONENT_SCHEMAS: ComponentSchemas = {
             },
             "reason": {
               "$ref": "#/components/schemas/GithubNotKeptReason"
+            },
+            "space": {
+              "type": "string"
             },
             "state": {
               "$ref": "#/components/schemas/GithubKeepState"

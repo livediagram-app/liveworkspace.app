@@ -18,7 +18,7 @@ describe('blogFeed', () => {
     );
     expect(links).toEqual(BLOG_ARTICLES.map((a) => `https://www.liveworkspace.app/blog/${a.slug}`));
     expect(feed).toContain('<category>Better Meetings</category>');
-    expect(feed).toContain('<lastBuildDate>Wed, 30 Dec 2026 00:00:00 GMT</lastBuildDate>');
+    expect(feed).toContain('<lastBuildDate>Thu, 31 Dec 2026 00:00:00 GMT</lastBuildDate>');
   });
 
   it('escapes what XML would read as markup', () => {

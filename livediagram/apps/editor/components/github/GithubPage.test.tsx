@@ -16,7 +16,9 @@ vi.mock('@liveworkspace/ui/toast', () => ({ useToast: () => toast }));
 const confirm = vi.hoisted(() => vi.fn(async () => true));
 vi.mock('@liveworkspace/workbench/hooks/ui/useConfirm', () => ({ useConfirm: () => confirm }));
 
-import { GithubPage } from './GithubPage';
+import { ownerOf, proService, withPro, type Who } from '@/test/pro';
+import { setProForTests } from '@liveworkspace/subscription-ui/testing';
+import { GITHUB_TIER_MS, GithubPage } from './GithubPage';
 
 const account = (over: object = {}): GithubAccountResponse =>
   ({
@@ -69,6 +71,63 @@ describe('the GitHub page', () => {
     expect(
       screen.getByRole('link', { name: 'Open livediagram.toml in acme/shop' }).getAttribute('href'),
     ).toBe('https://github.com/acme/shop/blob/main/livediagram.toml');
+  });
+  it('says what needs Pro before anybody connects, with Pro on alone', async () => {
+    api.account.mockResolvedValue({ login: null, connections: [] });
+    page();
+    await screen.findByRole('button', { name: 'Connect GitHub' });
+    expect(screen.queryByText('For diagrams in a space with Pro.')).toBeNull();
+    cleanup();
+    setProForTests(true);
+    try {
+      page();
+      expect(await screen.findByText('For diagrams in a space with Pro.')).toBeTruthy();
+    } finally {
+      setProForTests(null);
+    }
+  });
+  const needsPro = (who: Who) => {
+    setProForTests(true);
+    api.account.mockResolvedValue(
+      account({ diagrams: [{ id: 'd1', reason: 'needs_pro', space: ownerOf(who) }] }),
+    );
+    const { fetcher } = proService(who);
+    render(withPro(<GithubPage ownerId="ana" documentId="d1" onLeave={() => {}} />, fetcher, who));
+  };
+  it('offers Pro for the team the diagram is in, not for My Work', async () => {
+    try {
+      needsPro('admin');
+      fireEvent.click(await screen.findByRole('button', { name: 'Upgrade to Pro' }));
+      expect((await screen.findByRole('dialog')).textContent).toContain('Garden');
+      expect(screen.getByText('Needs Pro')).toBeTruthy();
+      // Theirs, so never called one they can't manage.
+      expect(screen.getByRole('link', { name: 'One of your diagrams' })).toBeTruthy();
+    } finally {
+      setProForTests(null);
+    }
+  });
+  it('has a team’s member ask an admin', async () => {
+    try {
+      needsPro('member');
+      expect(await screen.findByRole('button', { name: 'Ask an Admin' })).toBeTruthy();
+      expect(screen.queryByRole('button', { name: 'Upgrade to Pro' })).toBeNull();
+    } finally {
+      setProForTests(null);
+    }
+  });
+  it('looks once more at a diagram that needs Pro, and only once', async () => {
+    vi.useFakeTimers({ shouldAdvanceTime: true });
+    try {
+      api.account.mockResolvedValue(
+        account({ diagrams: [{ id: 'd1', name: 'Shop', reason: 'needs_pro' }] }),
+      );
+      page();
+      await screen.findByText('Needs Pro');
+      await vi.advanceTimersByTimeAsync(GITHUB_TIER_MS * 3);
+      expect(api.account).toHaveBeenCalledTimes(2);
+    } finally {
+      vi.useRealTimers();
+    }
   });
   it('says a repository without the setting locks nothing', async () => {
     api.account.mockResolvedValue(account({ link: 'not_in_charge', diagrams: [] }));

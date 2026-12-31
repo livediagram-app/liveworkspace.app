@@ -85,6 +85,17 @@ describe('lapsedChanges', () => {
     expect(what(lapsedChanges(mine('pro')), 'calendar')).toBeUndefined();
   });
 
+  it('says diagrams kept in GitHub unlock and stay', () => {
+    expect(lapsedChanges(garden()).find((change) => change.key === 'github-diagrams')).toEqual({
+      key: 'github-diagrams',
+      name: 'Diagrams Kept in GitHub',
+      what: 'Diagrams a repository kept unlock and stay as they are. They lock again when Pro is back. Files and pull requests on GitHub stay.',
+      state: 'Paused',
+      waiting: false,
+    });
+    expect(what(lapsedChanges(mine('pro')), 'github-diagrams')).toBeUndefined();
+  });
+
   // Work Tracker 1973, 2069.
   it('says any space’s Google Drive sync is paused, its folder kept', () => {
     expect(lapsedChanges(garden()).find((change) => change.key === 'drive')).toEqual({
