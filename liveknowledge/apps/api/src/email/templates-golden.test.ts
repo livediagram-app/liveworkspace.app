@@ -45,11 +45,22 @@ const FIXTURES: Record<string, unknown[][]> = {
       },
     ],
     [{ requesterName: null, item: { id: 'x', name: ' ' }, note: null, due: null }],
+    [
+      {
+        requesterName: 'Bo',
+        item: { id: 'x', name: 'N' },
+        note: `${'y'.repeat(199)}😀 more`,
+        due: null,
+      },
+    ],
   ],
   actionAssignedEmail: [
     ['Bo <b>', { id: 'a b', name: 'N<' }, 'Do it', 'desc & more'],
     [null, null, ' X ', null],
     ['Bo', { id: 'x', name: ' ' }, 'a', 'y'.repeat(250)],
+    // A due day, and an emoji the preview's cut falls in.
+    ['Bo', { id: 'x', name: 'N' }, 'a', `${'y'.repeat(199)}😀 more`, '2026-12-03'],
+    [null, null, 'a', null, 'soon'],
   ],
   mentionedEmail: [
     ['Al', 'Name <1>', 'id/1', 'hi <b>there</b>'],
@@ -60,6 +71,7 @@ const FIXTURES: Record<string, unknown[][]> = {
   commentNotificationEmail: [
     ['N\nline <x>', 'i d', 'C & D'],
     ['', 'x', null],
+    ['N', 'x', 'Al', true],
   ],
   milestoneEmail: [[10], [250]],
   firstShareEmail: [[]],
@@ -69,10 +81,10 @@ const FIXTURES: Record<string, unknown[][]> = {
 const EXPECTED: Record<string, string> = {
   accessRequestedEmail: '26439a2b6ed369bb85b6852e95d118501bf5d091ca07c2f7165ef28cbf10644a',
   accessGrantedEmail: 'ad193722578cb349dcbce5e69362beb339a2260985b8d159e815ea392adc9834',
-  approvalRequestedEmail: '3694c76997965158f4776eeee181fcc3ec797bc2cf466ee96872d69ec38b726b',
+  approvalRequestedEmail: '7211fa3be4af301af69309178ce204c9c6af17a9ac92eb18a58518bdd2cb2638',
   accountDeletedEmail: '60b0b5f53af515ed960cca310d1d58c27ed9f7d833e8f5dd25bbb6d11bfabbf6',
-  actionAssignedEmail: '7e2f68cf1f0354d8cbcafae1a076c342ac9e077c6e5841b8d9a0c939fdd5b76a',
-  commentNotificationEmail: 'e32ed669cd23989d89b3c90c994453e29f598127b039410068b333219f5fe19c',
+  actionAssignedEmail: '947755fa183e805ec06562455bb8ccb08657ded6a5a031d026a4a7abc99dbbfc',
+  commentNotificationEmail: '4cf80a2cd2ed3ddc26032d3b228bf7cf18d20dafc21790f42b257287bff04514',
   documentJoinedEmail: 'e33e4ae11e7ae464bc39d2a7d6c00d7c87f113d291e8c4381dfdd0706afa592a',
   firstShareEmail: '10cf06ec0efa054c01866a2f39cf83b64bbc7710619ee418fc3fc831adfb0e8c',
   mentionQuote: '8d3f68955246da293e50ef5ebbe33ecdd4a4b7e9d61945db180b8771a547ead9',
