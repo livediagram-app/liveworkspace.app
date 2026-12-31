@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { Article } from '@liveworkspace/help-registry';
 import { groupResults, OTHER_APPS_MAX } from './search-groups';
-import { locationWithQuery, queryFromLocation } from './search-query';
+import { locationWithQuery, queryFromLocation } from '@liveworkspace/help-registry/query';
 
 const a = (slug: string, apps: Article['apps']): Article => ({
   slug,

@@ -3,6 +3,8 @@
 // members. The single-element menu passes one element; the multi-select menu passes the whole
 // selection, so the two menus cannot drift.
 
+import { SpeedAndRepeatRows } from '@/components/palette/context-menu-tiles';
+import { AnimationSetPreview, previewFrame } from '@/components/palette/animation-set-previews';
 import {
   ANIMATION_SET_NAME,
   DEFAULT_ANIMATION_SPEED,
@@ -37,7 +39,7 @@ import {
   SankeyAnimTiles,
 } from '@/components/palette/context-menu-data-rows';
 import { ConceptAnimTiles, SequenceAnimTiles } from '@/components/palette/ElementAnimationTiles';
-import { AnimationSetTiles } from '@/components/palette/AnimationSetTiles';
+import { AnimationSetTiles } from '@liveworkspace/workbench/components/palette/AnimationSetTiles';
 import { setAnimationState } from '@/lib/animation-set-writes';
 import type { EditorContextMenuProps } from './EditorContextMenu.types';
 
@@ -294,6 +296,9 @@ function CategoryBody({
   if (!state) return null;
   return (
     <AnimationSetTiles
+      SpeedAndRepeatRows={SpeedAndRepeatRows}
+      AnimationSetPreview={AnimationSetPreview}
+      previewFrame={previewFrame}
       set={set}
       // Shape offers what every member takes: a boundary only the motions that leave it in place
       // (docs/specs/009-elements/boundary.md), a photo or a note only the motions (element-animations.md "Shape motions").

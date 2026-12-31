@@ -16,6 +16,7 @@ export {
   editColour,
   editTheme,
   editType,
+  ratioWords as ratioText,
   setCapitals,
   setDarkMode,
   toggleLock,
@@ -66,9 +67,6 @@ export function takeName(theme: SiteTheme, index: number): string {
   const preset = theme.preset ? THEME_PRESETS.find((p) => p.id === theme.preset) : undefined;
   return preset?.label ?? `Take ${index + 1}`;
 }
-
-/** "4.5:1", the way the check prints a ratio. */
-export const ratioText = (ratio: number) => `${(Math.floor(ratio * 10) / 10).toFixed(1)}:1`;
 
 /** A colour the picker handed back, as `#rrggbb`, or null when it is not one. */
 export function pickedHex(id: string): string | null {

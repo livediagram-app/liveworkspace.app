@@ -84,7 +84,7 @@ import {
 } from './refs';
 import { SiteRefused } from './refused';
 import { pictureAddress, settingsAfter } from './settings';
-import { themeAfter } from './theme';
+import { fixedContrast, themeAfter } from './theme';
 import { setMedia, type FoundMedia } from './media';
 
 export type SiteChangesOutcome = { tab: Tab; lines: string[] } | { refusal: SiteRefusal };
@@ -694,6 +694,11 @@ function applyOne(state: State, c: SiteChange, tab: Tab): void {
       const site = siteOf(state);
       const { theme, said } = themeAfter(site.theme, c);
       state.site = setTheme(site, theme);
+      if (c.fixContrast) {
+        const fixed = fixedContrast(state.site);
+        state.site = fixed.site;
+        said.push(fixed.said);
+      }
       lines.push(`~ theme: ${said.join(', ')} (every page restyled)`);
       return;
     }

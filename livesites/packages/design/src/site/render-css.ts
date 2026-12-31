@@ -180,6 +180,34 @@ function layoutDecls(node: SiteNode, p: NodeProps, bp: Breakpoint, out: Decls): 
 /** The colour words in the accent take: the accent (`--ls-at`, "accent text", short for the page budget: the root's default, reset by a band), unless a design background
  *  under them sets one that shows. */
 const ACCENT_TEXT = 'var(--ls-at)';
+/** A heading's: on a band, the accent wherever it stands out at all (`--ls-atl`, large text needs 3:1), where small
+ *  accent words need it to read (4.5:1). Anywhere else it is unset, and a heading takes `--ls-at`. */
+const ACCENT_HEADING = 'var(--ls-atl,var(--ls-at))';
+const HEADING_STYLES: ReadonlySet<string> = new Set(['display', 'h1', 'h2', 'h3']);
+
+/** The colours a node paints: its background, the accent a band under its words draws in, and its words' colour. What
+ *  the contrast check reads too (drawn-text.ts), so it judges the colours the page draws. A `mark` (an icon) takes the
+ *  accent a heading does. */
+export function paintDecls(p: NodeProps, out: Decls, mark = false): void {
+  // One colour, or a gradient, design or pattern (fills.ts).
+  fillDecls(p.background, out);
+  // A band in the text colour: its accent is one that shows on it (bandAccent).
+  const ground = groundOf(p.background);
+  if (ground && 'token' in ground && ground.token === 'text') {
+    out['--ls-accent'] = 'var(--ls-band-accent)';
+    out['--ls-accent-ink'] = 'var(--ls-band-accent-ink)';
+    out['--ls-at'] = 'var(--ls-band-at)';
+    out['--ls-atl'] = 'var(--ls-band-accent)';
+  }
+  // Words in the accent take the accent words' colour, which a design background sets (designAccent).
+  const fg =
+    p.color && 'token' in p.color && p.color.token === 'accent'
+      ? mark || HEADING_STYLES.has(p.textStyle ?? '')
+        ? ACCENT_HEADING
+        : ACCENT_TEXT
+      : colourCss(p.color);
+  if (fg) out.color = fg;
+}
 
 /** Whether a node holds the navigation, whose dropdowns hang below it and must not be clipped. */
 function holdsNav(node: SiteNode): boolean {
@@ -194,20 +222,9 @@ function boxDecls(
   out: Decls,
   kind: 'box' | 'leaf',
   canClip = true,
+  mark = false,
 ): void {
-  // One colour, or a gradient, design or pattern (fills.ts).
-  fillDecls(p.background, out);
-  // A band in the text colour: its accent is one that shows on it (bandAccent).
-  const ground = groundOf(p.background);
-  if (ground && 'token' in ground && ground.token === 'text') {
-    out['--ls-accent'] = 'var(--ls-band-accent)';
-    out['--ls-accent-ink'] = 'var(--ls-band-accent-ink)';
-    out['--ls-at'] = 'var(--ls-band-accent)';
-  }
-  // Words in the accent take the accent words' colour, which a design background sets (designAccent).
-  const fg =
-    p.color && 'token' in p.color && p.color.token === 'accent' ? ACCENT_TEXT : colourCss(p.color);
-  if (fg) out.color = fg;
+  paintDecls(p, out, mark);
   const border = colourCss(p.border);
   if (border) out.border = `1px solid ${border}`;
   if (p.radius === 'theme') out['border-radius'] = 'var(--ls-r)';
@@ -322,12 +339,14 @@ export function nodeDecls(node: SiteNode, bp: Breakpoint, parentDirection?: stri
       }
       boxDecls(p, bp, out, 'leaf');
       break;
+    case 'icon':
+      boxDecls(p, bp, out, 'box', true, true);
+      break;
     case 'button':
     case 'link':
-    case 'icon':
     case 'divider':
     case 'field':
-      boxDecls(p, bp, out, node.type === 'icon' ? 'box' : 'leaf');
+      boxDecls(p, bp, out, 'leaf');
       break;
   }
   // Grow shares a row's width; in a column or a grid it would squash a picture's height to nothing.

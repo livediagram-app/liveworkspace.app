@@ -3,7 +3,8 @@
 import { useMemo, type ReactNode } from 'react';
 import { HelpClientProvider, type HelpClient } from '@liveworkspace/help-site/client';
 import type { HelpFacts } from '@liveworkspace/help-site/site';
-import { rankArticles, type SearchEntry } from '@liveworkspace/help-registry/registry';
+import type { SearchEntry } from '@liveworkspace/help-registry/registry';
+import { fetchIndex, rankArticles } from '@liveworkspace/help-registry/search';
 import { helpPathTelemetryId, helpTrack, installErrorTracking } from './bindings.generated';
 
 // The browser half of the help centre's binding (lib/help-site.tsx is the server half), mounted once by the root
@@ -15,9 +16,7 @@ import { helpPathTelemetryId, helpTrack, installErrorTracking } from './bindings
 // the reader's first search, every app's only when an app's "From Other Apps" group is wanted. A page ships neither.
 // The basePath is the help centre's `/help` (withHelpSite).
 const fetchSearch = (file: string) => async () => {
-  const res = await fetch(`/help/${file}`);
-  if (!res.ok) throw new Error(`[help-search] ${file}: ${res.status}`);
-  const index = (await res.json()) as SearchEntry[];
+  const index = await fetchIndex<SearchEntry>(`/help/${file}`);
   return (query: string) => rankArticles(index, query);
 };
 const loadSearch = fetchSearch('search-index.json');

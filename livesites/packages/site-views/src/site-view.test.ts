@@ -106,6 +106,23 @@ describe('siteView theme and head', () => {
     expect(text).toMatch(/contrast: .*\(needs [\d.]+:1\)/);
   });
 
+  it('names the section and words a failing pair is drawn in, and says how to fix it', () => {
+    const site = bakery();
+    const hero = sectionsOf(site, site.pages[0]!.id)[0]!;
+    const faint: Site = {
+      ...site,
+      sections: site.sections.map((s) =>
+        s.id === hero.id
+          ? { ...s, root: { ...s.root, props: { ...s.root.props, background: { token: 'text' } } } }
+          : s,
+      ),
+    };
+    const text = viewText(faint);
+    expect(text).toMatch(/contrast: “[^”]+” in the Hero on Home is [\d.]+:1 \(needs [\d.]+:1\)/);
+    expect(text).toContain(`section ${hero.id} node `);
+    expect(text).toContain("change_site's theme fixContrast fixes what it can");
+  });
+
   it('names the page transition and its speed, and none for a site without one', () => {
     const site = bakery();
     const { transition: _t, transitionSpeed: _s, ...still } = site.theme;

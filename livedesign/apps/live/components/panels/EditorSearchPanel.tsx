@@ -148,6 +148,7 @@ export function EditorSearchPanel() {
         else assignAppLocation(itemHref({ ...item, kind: APP_KINDS[item.app] }));
       }}
       helpItems={HELP_SEARCH_ITEMS}
+      searchBlog
       settingItems={settingItems}
       onSelectSetting={openSettingsAt}
       onClose={() => setSearchOpen(false)}

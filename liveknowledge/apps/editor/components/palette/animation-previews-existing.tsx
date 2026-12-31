@@ -20,7 +20,7 @@ import {
   FLOW_PATH_DASH,
 } from '@liveworkspace/workbench/components/canvas/arrow-flow';
 import { IconGlyph } from '@liveworkspace/workbench/components/primitives/icon-glyph';
-import { ProgressView } from '@/components/canvas/ProgressView';
+import { ProgressView } from '@liveworkspace/workbench/components/canvas/ProgressView';
 import { RatingView } from '@liveworkspace/document-editor/components/canvas/RatingView';
 import { PieChartView } from '@/components/canvas/PieChartView';
 import { SankeyView } from '@liveworkspace/workbench/components/canvas/SankeyView';

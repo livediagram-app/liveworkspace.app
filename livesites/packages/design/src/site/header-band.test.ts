@@ -43,7 +43,7 @@ describe('the Bar header on a dark palette', () => {
   it('draws it in the surface under the dark palette, the accent the page’s again', () => {
     const rule = headerBandCss(withMode('always'));
     expect(rule).toBe(
-      'html .ls-site .ls-hd-band{background:var(--ls-surface);color:var(--ls-text);--ls-accent:inherit;--ls-accent-ink:inherit}',
+      'html .ls-site .ls-hd-band{background:var(--ls-surface);color:var(--ls-text);--ls-accent:inherit;--ls-accent-ink:inherit;--ls-at:inherit;--ls-atl:inherit}',
     );
     expect(headerBandCss(withMode('system'))).toMatch(
       /^@media \(prefers-color-scheme: dark\)\{html \.ls-site \.ls-hd-band\{/,

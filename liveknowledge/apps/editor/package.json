@@ -85,6 +85,7 @@
     "@liveknowledge/tailwind-config": "workspace:*",
     "@liveworkspace/ai": "workspace:^",
     "@liveworkspace/e2e-kit": "workspace:*",
+    "@liveworkspace/editor-suites": "workspace:*",
     "@liveworkspace/next-config": "workspace:*",
     "@liveworkspace/oxlint-config": "workspace:*",
     "@liveworkspace/source-ast": "workspace:*",

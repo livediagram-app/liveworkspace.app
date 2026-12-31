@@ -23,7 +23,7 @@ export const CONSULTANCY_SITE: SiteTemplate = {
       surface: '#ebe5d8',
       text: '#14213d',
       muted: '#4b5163',
-      accent: '#8a6420',
+      accent: '#86601c',
       'accent-ink': '#ffffff',
     },
     dark: {

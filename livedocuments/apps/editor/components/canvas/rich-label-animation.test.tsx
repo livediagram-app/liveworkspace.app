@@ -7,7 +7,7 @@ import { describe, expect, it } from 'vitest';
 import type { BoxedElement, ShapeElement } from '@livedocuments/document';
 import { renderLabel } from './element-labels';
 import { ShapeInlineIconLayout } from './shape-inline-icon-layout';
-import { textAnimationView } from './useTextAnimation';
+import { textAnimationView } from '@/components/canvas/useTextAnimation';
 
 const el = {
   id: 't',

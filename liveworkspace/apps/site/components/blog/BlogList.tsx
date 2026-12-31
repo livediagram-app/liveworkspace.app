@@ -6,13 +6,16 @@ import { ClosingBanner } from '@/components/landing/ClosingBanner';
 import { BLOG_FEED_PATH, type BlogArticle } from '@/lib/blog';
 import { BlogBreadcrumb } from './BlogBreadcrumb';
 import { BlogClosingActions } from './BlogClosing';
-import { BlogHero, GuideCard, LeadGuide, listedApp } from './BlogParts';
+import { BlogHero, GuideCard, LeadGuide } from './BlogParts';
+import { listedApp } from './GuideCardParts';
+import { BlogSearch, BlogSearchResults } from './search/BlogSearch';
 import { AppMark } from '@/components/landing/AppLogo';
 import { BUTTON } from './ArticleBody';
 
-// A list of guides (liveworkspace/docs/specs/010-site/site.md "The Blog", Front page): the breadcrumb bar, the hero with its filters,
+// A list of guides (liveworkspace/docs/specs/010-site/site.md "The Blog", Front page): the breadcrumb bar, the hero with its search and filters,
 // the lead guide the width of the page, then Latest Guides two to a row (one on a phone), and the closing banner. The
-// front page, each app's filter and each topic are this page with their own guides; an app with none yet says so.
+// front page, each app's filter and each topic are this page with their own guides; an app with none yet says so. A
+// search's results take the guides' place (search/BlogSearch.tsx).
 
 const GRADIENT =
   'bg-gradient-to-r from-sky-600 via-indigo-500 to-violet-600 bg-clip-text text-transparent dark:from-sky-400 dark:via-indigo-300 dark:to-violet-400';
@@ -55,35 +58,39 @@ export function BlogList({
         <JsonLd key={i} data={data} />
       ))}
       <main>
-        <BlogHero eyebrow={eyebrow} title={title} lede={lede} current={current} />
-        {lead ? (
-          <>
-            <section aria-label="Lead guide" className="mx-auto max-w-7xl px-4 pb-8 sm:px-6">
-              <LeadGuide article={lead} />
-            </section>
-            {rest.length ? (
-              <section className="mx-auto max-w-7xl px-4 pt-8 sm:px-6">
-                <div className="mb-7 flex flex-wrap items-baseline justify-between gap-x-6 gap-y-2">
-                  <h2 className="text-[1.7rem] leading-[1.15] font-semibold tracking-[-0.02em] text-slate-900 sm:text-[2rem] dark:text-white">
-                    Latest Guides
-                  </h2>
-                  <FeedLink />
-                </div>
-                <div className="grid gap-5 sm:grid-cols-2 lg:gap-8">
-                  {rest.map((article) => (
-                    <GuideCard key={article.slug} article={article} />
-                  ))}
-                </div>
-              </section>
-            ) : (
-              <div className="mx-auto flex max-w-7xl justify-end px-4 sm:px-6">
-                <FeedLink />
-              </div>
-            )}
-          </>
-        ) : emptyApp ? (
-          <EmptyApp app={emptyApp} />
-        ) : null}
+        <BlogSearch>
+          <BlogHero eyebrow={eyebrow} title={title} lede={lede} current={current} />
+          <BlogSearchResults>
+            {lead ? (
+              <>
+                <section aria-label="Lead guide" className="mx-auto max-w-7xl px-4 pb-8 sm:px-6">
+                  <LeadGuide article={lead} />
+                </section>
+                {rest.length ? (
+                  <section className="mx-auto max-w-7xl px-4 pt-8 sm:px-6">
+                    <div className="mb-7 flex flex-wrap items-baseline justify-between gap-x-6 gap-y-2">
+                      <h2 className="text-[1.7rem] leading-[1.15] font-semibold tracking-[-0.02em] text-slate-900 sm:text-[2rem] dark:text-white">
+                        Latest Guides
+                      </h2>
+                      <FeedLink />
+                    </div>
+                    <div className="grid gap-5 sm:grid-cols-2 lg:gap-8">
+                      {rest.map((article) => (
+                        <GuideCard key={article.slug} article={article} />
+                      ))}
+                    </div>
+                  </section>
+                ) : (
+                  <div className="mx-auto flex max-w-7xl justify-end px-4 sm:px-6">
+                    <FeedLink />
+                  </div>
+                )}
+              </>
+            ) : emptyApp ? (
+              <EmptyApp app={emptyApp} />
+            ) : null}
+          </BlogSearchResults>
+        </BlogSearch>
         <ClosingBanner title="Try it on your own work.">
           <BlogClosingActions />
         </ClosingBanner>

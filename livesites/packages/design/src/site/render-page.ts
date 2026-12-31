@@ -14,7 +14,7 @@ import { postHtml } from './connected-html';
 import { googleFontsHref } from './fonts';
 import { darkScope } from './dark-scope';
 import { conceptCss } from './concept-graphic';
-import { contrastRatio, isDark } from './colour';
+import { isDark } from './colour';
 import { designCss, designFillsIn, type SiteDesignFill } from './site-designs';
 import { animationCss, treeAnimates } from './animation';
 import { LINKED_ITEM_MARK } from './item-link';
@@ -23,7 +23,13 @@ import { treeHasMedia } from './render-media';
 import { atMost, baseCss, BASE_LAYER, ROOT_CLASS, sectionCss, textStylesCss } from './render-css';
 import { escapeHtml, renderSectionHtml, type RenderOptions } from './render-html';
 import { HOME_ROUTE } from './routes';
-import { darkPalette, paletteVariables, themeFonts, themeVariables } from './theme';
+import {
+  bandDarkVariables,
+  darkPalette,
+  paletteVariables,
+  themeFonts,
+  themeVariables,
+} from './theme';
 import { sectionRoot } from './tree';
 import {
   SITE_FOOTER,
@@ -88,7 +94,7 @@ export function darkModeCss(theme: SiteTheme, options: { editor?: boolean } = {}
  *  again (the band's would be picked for a dark band). Always for a theme whose own palette is dark; under the dark
  *  palette's scope otherwise. */
 const HEADER_BAND_DARK =
-  'background:var(--ls-surface);color:var(--ls-text);--ls-accent:inherit;--ls-accent-ink:inherit';
+  'background:var(--ls-surface);color:var(--ls-text);--ls-accent:inherit;--ls-accent-ink:inherit;--ls-at:inherit;--ls-atl:inherit';
 export function headerBandCss(theme: SiteTheme, options: { editor?: boolean } = {}): string {
   if (isDark(theme.palette.background)) return `.${ROOT_CLASS} .ls-hd-band{${HEADER_BAND_DARK}}`;
   return darkScope(theme, options)?.(HEADER_BAND_DARK, '.ls-hd-band') ?? '';
@@ -103,12 +109,8 @@ export function bandDarkCss(theme: SiteTheme, options: { editor?: boolean } = {}
   if (isDark(theme.palette.background)) return '';
   const scope = darkScope(theme, options);
   if (!scope) return '';
-  const d = darkPalette(theme);
-  const shows = contrastRatio(d.accent, d.surface) >= 3;
-  return scope(
-    `--ls-text:${d.surface};--ls-background:${d.text};--ls-band-accent:${shows ? d.accent : d.text};--ls-band-accent-ink:${shows ? d['accent-ink'] : d.surface}`,
-    '.ls-band',
-  );
+  const decls = Object.entries(bandDarkVariables(darkPalette(theme)));
+  return scope(decls.map(([k, v]) => `${k}:${v}`).join(';'), '.ls-band');
 }
 
 /** A Concept Graphic section's rules (section-library.md "Concept graphics"): its picture's width, and its dark

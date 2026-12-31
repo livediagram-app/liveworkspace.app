@@ -1,5 +1,5 @@
-import { renderUnits } from '@liveworkspace/document-editor/components/canvas/animated-words';
-import type { TextAnimView } from './useTextAnimation';
+import { renderUnits } from '@liveworkspace/workbench/components/canvas/animated-words';
+import type { TextAnimView } from '@liveworkspace/workbench/components/canvas/useTextAnimation';
 import type { ReactNode } from 'react';
 import {
   hasRichFormatting,

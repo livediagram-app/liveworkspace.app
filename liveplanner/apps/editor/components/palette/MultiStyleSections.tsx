@@ -39,7 +39,7 @@ import { FinishSection } from '@liveworkspace/workbench/components/palette/Finis
 import type { EditorContextMenuProps } from './EditorContextMenu.types';
 import type { useContextMenuScaffold } from '@liveworkspace/workbench/components/palette/useContextMenuScaffold';
 import { BorderControls } from '@/components/palette/BorderControls';
-import { AccentEdgeRow } from '@/components/palette/AccentEdgeRow';
+import { AccentEdgeRow } from '@liveworkspace/workbench/components/palette/AccentEdgeRow';
 import { useCanvasSurface } from '@/components/canvas/CanvasSurfaceContext';
 import { inkSwatch, shownColour } from '@liveworkspace/workbench/components/palette/ink-row';
 
@@ -211,6 +211,7 @@ export function MultiStyleSections({
           />
           {accentEdgeSrc ? (
             <AccentEdgeRow
+              ColourRow={ColourRow}
               target={accentEdgeSrc}
               ops={props.elementStyle}
               borderColour={accentEdgeSrc.strokeColor ?? defaultStrokeColor(accentEdgeSrc, surface)}

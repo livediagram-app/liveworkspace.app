@@ -10,6 +10,8 @@ export * from './routes';
 export * from './site-map';
 export * from './colour';
 export * from './contrast';
+export * from './site-contrast';
+export * from './contrast-words';
 export * from './fonts';
 export * from './theme';
 export * from './presets';
