@@ -662,6 +662,26 @@ Designed on the owner's canvas (2026-11-20). All of it is absent with the flag o
   none: it names the folder, and the breadcrumb above it leads back to My Work. So anyone in a team can see it is on Pro from the library; a Free team's header
   keeps "Free Plan".
   Joining or making a team reads the subscription again with the renewed token, so the badge shows at once.
+- **The Free Plan badge leads to upgrading** (Thomas, 2026-12-30, Work Tracker 2104). Every badge that says a space is
+  on Free is a real link to where that space can be upgraded, with the space already chosen: beside My Work's name and a
+  team's at the top of their pages (inside their folders too), and a Free team's pill on its organisation's Teams tab.
+  - **Where it goes:** [the pricing page](#what-people-see) with Choose a Space open and that space picked:
+    `/pricing?get-pro=1&space=<team id>`, `space=mine` for My Work. Only the space's id is in the address, never its
+    name.
+  - **An organisation's Teams tab** is read by the organisation's admins. A Free team they are an admin of goes to the
+    pricing page as above. One they are not an admin of, or any Free team once the organisation has Pro, goes to the
+    organisation's Billing tab, where that team's Pro is turned on.
+  - **Someone who can't upgrade the space** gets the same link and lands on the same page with the space picked. Its
+    row says "Only an admin can subscribe", and the button is **Ask an Admin**. The badge's name for a screen reader
+    says so first: "Free Plan: Ask an Admin to Upgrade Garden to Pro", against "Free Plan: Upgrade Garden to Pro".
+  - **No work is lost:** no editor shows the badge, and the Explorer lives on liveworkspace.app alone, so there it
+    opens in the same tab. Drawn on another site's page or inside a frame, it opens in a new tab, always at
+    liveworkspace.app's full address, and a screen reader hears that.
+  - It is one shared badge (`FreePlanBadge`), so a new place gets the link by drawing it. Inside a row or card that is
+    itself pressed, a press on the badge opens only the upgrade page. It keeps the pill's size and has a tap area 44px
+    tall on a touch screen. A paid space's Pro badge is no link.
+  - The words "Free Plan" in a card with its own upgrade button (the Plan card, the Usage tab, a space's Dashboard,
+    Settings' Your Spaces) are no badge: the button beside them is the way.
 - **A space's Dashboard** (Work Tracker 1757): a Free space's Dashboard, My Work's or a team's, carries a slim
   Upgrade to Pro card under its stats, with the three limits Pro raises there (Image Storage, Trash, AI Credits) in
   the comparison's own figures: Upgrade to Pro for My Work's owner or a team's admin (Open Teams, to the
@@ -708,6 +728,10 @@ Designed on the owner's canvas (2026-11-20). All of it is absent with the flag o
     in its place, and the space made comes back chosen, without leaving the page.
   - **Signed out, Get Pro** goes to sign in or up and comes back to `/pricing?get-pro=1`, which opens Choose a Space, not
     just the page. The address loses the word as it opens, so a reload doesn't open it again.
+  - **A space in the address** (`&space=<team id>`, or `mine`) is the one Choose a Space starts on, scrolled into view:
+    the Free Plan badge's link. It leaves the address with the word. Signed out, Get Pro carries it through signing in.
+    It only ever picks from the person's own spaces: one that doesn't exist, or that they aren't in, starts where Get
+    Pro always does, and nothing says which it was.
   - **Free and Pro, Compared** is a section of its own below: "What a space gets on each plan, the same in every app.
     Pro's monthly limits are shared by everyone in the space." Signed in, the line beside it says whose usage is
     compared.

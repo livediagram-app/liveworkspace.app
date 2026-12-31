@@ -4,7 +4,7 @@
 // signed in. My Work and every space the person is in, one choice each with what it would pay or where it stands, the
 // one button for the space chosen, and Create a New Space. Loaded only when Get Pro is pressed.
 
-import { useId } from 'react';
+import { useEffect, useId, useRef } from 'react';
 import { TeamTile } from '@liveworkspace/account-menu/team-tile';
 import { lucidePlus } from '@liveworkspace/icons/lucide';
 import type { MeResponse, OwnerScope, PriceList } from '@liveworkspace/subscription';
@@ -60,6 +60,17 @@ export default function PricingSpaceDialog({
 }) {
   const titleId = useId();
   const lineId = useId();
+  const listRef = useRef<HTMLUListElement>(null);
+  // Someone in many spaces sees the one it opened on, wherever it stands in the list. Where the dialog put focus on
+  // another of them (its first control), focus goes to that one too, so a keyboard starts on the space chosen. Never
+  // onto a choice from elsewhere: on a touch screen the dialog itself holds focus.
+  useEffect(() => {
+    const list = listRef.current;
+    const chosen = list?.querySelector<HTMLInputElement>('input:checked');
+    if (!chosen) return;
+    if (list?.contains(document.activeElement)) chosen.focus({ preventScroll: true });
+    chosen.closest('li')?.scrollIntoView?.({ block: 'nearest' });
+  }, []);
   const action = upgradeAction(me, false, space);
   const leaving = busy !== null;
   // What the button does for the space chosen; null where nothing can be done (said in the line over the footer).
@@ -107,6 +118,7 @@ export default function PricingSpaceDialog({
           Your Spaces
         </legend>
         <ul
+          ref={listRef}
           data-space-choices={spaces.length}
           className="clear-left m-0 flex max-h-[min(20rem,45dvh)] list-none flex-col gap-2 overflow-y-auto p-0.5"
         >

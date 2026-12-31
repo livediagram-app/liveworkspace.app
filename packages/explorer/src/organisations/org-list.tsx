@@ -125,13 +125,13 @@ export function OrgRow({
   );
 }
 
-/** A status pill: Pro in the brand with its spark, Free quiet, anything else neutral. */
+/** A status pill: Pro in the brand with its spark, anything else neutral. Free's is the shared FreePlanBadge. */
 export function StatusPill({
   tone,
   children,
   ...data
 }: {
-  tone: 'pro' | 'free' | 'neutral' | 'admin';
+  tone: 'pro' | 'neutral' | 'admin';
   children: ReactNode;
 } & Record<`data-${string}`, string>) {
   const look =
@@ -139,9 +139,7 @@ export function StatusPill({
       ? 'bg-gradient-to-r from-brand-600 to-indigo-600 text-white ring-transparent shadow-sm'
       : tone === 'admin'
         ? 'bg-brand-50 text-brand-700 ring-brand-200 dark:bg-brand-500/15 dark:text-brand-200 dark:ring-brand-500/40'
-        : tone === 'free'
-          ? 'bg-transparent text-slate-500 ring-slate-300 dark:text-slate-400 dark:ring-slate-600'
-          : 'bg-slate-100 text-slate-600 ring-slate-200 dark:bg-slate-700 dark:text-slate-300 dark:ring-slate-600';
+        : 'bg-slate-100 text-slate-600 ring-slate-200 dark:bg-slate-700 dark:text-slate-300 dark:ring-slate-600';
   return (
     <span
       className={`inline-flex h-6 shrink-0 items-center whitespace-nowrap rounded-full px-2.5 text-[11.5px] font-semibold ring-1 ${look}`}
