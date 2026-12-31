@@ -177,8 +177,8 @@ A Contact section with fields is a working form on the published site (Thomas, 2
 form that posts to the site's own address (`/_contact/<section id>`, [Hosting](../040-publishing/hosting.md) "Contact
 answers"), and its button with no link of its own sends it. The form is the innermost block holding every field and
 that button, so a details panel beside it (the address, the phone, the hours) is never part of it. The visitor sees the
-section's thanks in place of the form's fields and button only, at their width, the details staying, or why it couldn't be sent, in a notice under the whole form at its full width (never a column beside its fields, however
-the section lays them out). In the editor the form stays a drawing and sends nothing. Its section's Design panel has
+section's thanks in place of the form's fields and button only, in a box with the form's own padding, width and ground and no taller than its words, the details staying, or why it couldn't be sent, in a notice inside the form's own box, under its button and as wide as the form (never a
+column beside it, however the section lays it out). In the editor the form stays a drawing and sends nothing. Its section's Design panel has
 **Send Answers To** under Look, one or the other, never both (`sendTo`, absent is Email):
 
 - **Email** (the default): each message is emailed to the site owner's own account email, the verified address they
@@ -205,11 +205,20 @@ writer's. What the client sends there is never read, and a copy of the site carr
 owner is asked for. A form saved before the stamp existed has none, and is read as its owner's.
 
 - When a message arrives, its card is written for the chooser only while they can still edit that plan whole (the
-  plan's grant for them, which liveplanner checks on every card). An Editor who made a plan for the answers (below)
+  plan's grant for them, which liveplanner checks on every card): a plan of their own, one in a team's space while they
+  are in that team, or one in a My Work shared with them. An Editor who made a plan for the answers (below)
   is that plan's chooser, so their own plan is never refused for not being the site owner's.
 - When the chooser can't (they left the plan, it was trashed, they left the team), no card is made: the message is
   emailed to the site owner's verified account email instead, as an Email form's is, saying the plan couldn't be
   reached, and the visitor is told it was sent.
+- When liveplanner can't tell whether they can (accounts or the index out of reach) and so makes no card (its 503
+  `not_checked`), the message is emailed the same way, saying only that the card couldn't be added just now, and the
+  visitor is told it was sent. Nothing else is taken as that answer: a request to liveplanner that fails or times out,
+  or any other refusal of its, may have come after the card was written, so the visitor is told it couldn't be sent and
+  nothing is emailed. The owner's address is read from accounts, so while accounts is out of reach there is nothing to
+  email: the visitor is told it couldn't be sent.
+- A Contact form's message is only ever said to be sent once its card is made or its email is accepted: an email that
+  fails is a message that couldn't be sent.
 - The editor says so before a message is lost to it: the form's **Send Answers To** shows "The plan this form sends to
   can't be reached." under its dropdowns, in the notice style, and What Gets Published lists it
   ([Publishing](../040-publishing/publishing.md) "The Publish panel" 5), both from the api's reach check

@@ -130,8 +130,7 @@ async function routeApiRequest(
     return handleSiteReports(request, env, (p) => executionCtx?.waitUntil(p));
   if (segments[1] === 'moderation') return handleModeration(request, env);
   // A published Contact form's answers, from the host (publish/site-contact.ts): limited per network and per site.
-  if (segments[1] === 'site-contact')
-    return handleSiteContact(request, env, (p) => executionCtx?.waitUntil(p));
+  if (segments[1] === 'site-contact') return handleSiteContact(request, env);
   // A Form section's person check, from the host (publish/challenge.ts): limited per network.
   if (segments[1] === 'site-challenge') return handleSiteChallenge(request, env);
   // What one of our own files on a site is now, from the host's `/_file/<code>` (publish/site-file.ts): its name and

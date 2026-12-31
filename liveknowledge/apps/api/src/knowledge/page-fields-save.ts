@@ -6,6 +6,8 @@
 // rule (`silently`); what it changed starts the knowledgebase's own triggers (Page Verified, Page Owner Changed).
 import { silently } from '@liveworkspace/automations/room';
 import type { KnowledgeFields } from '@liveknowledge/knowledge';
+import { accountsTeamReader, createTeamAccess } from '@liveworkspace/index-app';
+import { accountCredentials } from '../auth/accounts';
 import {
   queueFieldsChanged,
   type KnowledgeWho,
@@ -75,17 +77,20 @@ export async function savePageFields<Refusal>(
   return { kind: 'busy' };
 }
 
+const teamAccess = createTeamAccess();
+
 /** Whether a person may own a page: they can open the knowledgebase. Its own owner can; anyone else is asked of
- *  the index, as that person with no team named. */
+ *  the index, as that person with the teams accounts has them in now (the index takes the teams an app names). */
 export async function personCanOpen(
   env: DocumentEnv,
   document: { id: string; ownerId: string },
   person: string,
 ): Promise<boolean> {
   if (person === document.ownerId) return true;
+  const teams = await teamAccess.teamsOf(accountsTeamReader(accountCredentials(env)), person, null);
   const outcome = await requestGrant(
     env,
-    { kind: 'delegate', personId: person, teams: [] },
+    { kind: 'delegate', personId: person, teams: teams.map((t) => t.id) },
     document.id,
     null,
   );

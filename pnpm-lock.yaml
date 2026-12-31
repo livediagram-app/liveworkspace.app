@@ -6100,6 +6100,9 @@ importers:
       '@liveworkspace/community-service':
         specifier: workspace:^
         version: link:../../../liveworkspace/apps/community
+      '@liveworkspace/index-service':
+        specifier: workspace:*
+        version: link:../../../liveworkspace/apps/index
       '@liveworkspace/oxlint-config':
         specifier: workspace:*
         version: link:../../../packages/oxlint-config
