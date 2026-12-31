@@ -654,6 +654,7 @@
     "./lib/composed-key": "./src/lib/composed-key.ts",
     "./lib/connect-arrow-key": "./src/lib/connect-arrow-key.ts",
     "./lib/concept-tour-preview": "./src/lib/concept-tour-preview.ts",
+    "./lib/concept-row-edit": "./src/lib/concept-row-edit.ts",
     "./lib/contents-sidebar": "./src/lib/contents-sidebar.ts",
     "./lib/keep-unchanged-elements": "./src/lib/keep-unchanged-elements.ts",
     "./lib/page-snap-scope": "./src/lib/page-snap-scope.ts",

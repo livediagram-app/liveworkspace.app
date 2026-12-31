@@ -19,7 +19,9 @@ export interface Env {
   // "Billing").
   BILLING_PROVIDER?: string;
   // The Stripe provider (subscription.md "Stripe"). Secrets (wrangler secret put): a restricted key with write access
-  // to Checkout Sessions, Customer Portal sessions and Subscriptions and read access to Invoices, and the webhook
+  // to Checkout Sessions, Customer Portal sessions, Subscriptions and Invoices (to void a leaver's unpaid one, and drop
+  // the seat changes one set to end would still bill), read access to Customers and PaymentMethods (to work out who pays
+  // for a subscription from before that was kept: without it, by who started its checkout), and the webhook
   // endpoint's signing secret. Vars: Pro's monthly Price, the Prices it was sold at before (comma separated), and optionally the portal configuration (bpc_...)
   // to open, else the account's default.
   STRIPE_SECRET_KEY?: string;

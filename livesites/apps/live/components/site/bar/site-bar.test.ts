@@ -134,7 +134,7 @@ describe('siteBarCategories', () => {
     drawn.set(id, groups);
     return null;
   };
-  it('puts the five galleries on the bar, each kind in exactly one, its layouts its cards', () => {
+  it('puts the six galleries on the bar, each kind in exactly one, its layouts its cards', () => {
     const { kinds } = siteBarCategories({
       site,
       inUse: new Set(),
@@ -142,7 +142,14 @@ describe('siteBarCategories', () => {
       describe: false,
       gallery,
     });
-    expect(kinds.map((k) => k.label)).toEqual(['Intro', 'Content', 'Proof', 'Convert', 'Footers']);
+    expect(kinds.map((k) => k.label)).toEqual([
+      'Intro',
+      'Content',
+      'Media',
+      'Proof',
+      'Convert',
+      'Footers',
+    ]);
     const every = [...SITE_GALLERIES, CONNECTED_GALLERY].flatMap((g) => g.kinds);
     expect(new Set(every).size).toBe(every.length);
     expect([...every].sort()).toEqual(

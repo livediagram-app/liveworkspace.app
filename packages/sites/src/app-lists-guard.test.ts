@@ -92,6 +92,12 @@ const MARKED: Readonly<Record<string, Mark>> = {
     'livesites',
     'livepeople',
   ),
+  'livesites/packages/design/src/site/render-media.ts': mark(
+    NO_FRAME,
+    'livehuddle',
+    'livesites',
+    'livepeople',
+  ),
   'livesites/apps/marketing/components/feature-art/site-kit.tsx': mark(
     'The colours of the apps its scenes draw',
     'livediagram',
@@ -178,6 +184,10 @@ const MARKED: Readonly<Record<string, Mark>> = {
     'livehuddle',
   ),
   'packages/api-kit/src/mcp-apps.ts': mark(NO_MCP, 'livehuddle'),
+  'packages/workbench/src/components/connect/ConnectRailEntry.tsx': mark(
+    'The apps whose files connect into another; a person is private',
+    'livepeople',
+  ),
   'packages/connected-content/src/types.ts': mark(CONTENT, 'livehuddle', 'livesites', 'livepeople'),
   'packages/element-model/src/live-item.ts': mark(
     NO_FRAME,

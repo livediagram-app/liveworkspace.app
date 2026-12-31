@@ -1,7 +1,7 @@
 // The static build's input and output (docs/specs/040-publishing/blueprints/site-build.md "The input", "The output").
 // The site itself is the site model's (`@livesites/design/site`); everything else here is the build's own.
 
-import type { Site } from '@livesites/design/site';
+import type { MediaState, Site } from '@livesites/design/site';
 import type { ConnectedContent } from '@liveworkspace/connected-content';
 
 /** What the site model's one renderer draws for a page (docs/specs/030-site/site-model.md "Rendering"). */
@@ -21,6 +21,8 @@ export type RenderedPage = {
 export type RenderExtras = {
   connected?: Readonly<Record<string, ConnectedContent>>;
   item?: { sectionId: string; itemId: string };
+  /** What is known of the page's videos and embeds (video-and-embeds.md). */
+  media?: MediaState;
 };
 
 /** The renderer's signature (`renderSitePage`), injected so the build draws with the editor's one renderer. */
@@ -54,6 +56,8 @@ export type BuildAssets = {
   images: Record<string, ImageAsset>;
   /** By the address a background's `bgVideo` names. Absent or missing: the video is left out, its poster shown. */
   videos?: Record<string, VideoAsset>;
+  /** By the address a video file's `captions` names: its WebVTT file. */
+  captions?: Record<string, { sha: string }>;
   /** Empty when the font source could not be reached: system faces stand in. */
   fonts: FontFile[];
 };
@@ -77,6 +81,9 @@ export type BuildInput = {
   /** The person check's Turnstile site key (hosting.md "The person check"), for the host's check page; absent, the
    *  form script sends in place and the host takes no post. */
   challenge?: { siteKey: string };
+  /** What the api found of the site's videos and embeds at this publish, and where our own files' embeds are
+   *  (docs/specs/030-site/video-and-embeds.md "At a publish"). */
+  media?: MediaState;
 };
 
 export type CacheClass = 'immutable' | 'revalidate';
@@ -89,6 +96,8 @@ export type BuildFile = {
   cache: CacheClass;
   /** The first 10 hex characters of the body's SHA-256. */
   hash: string;
+  /** The origins a page's frames may show, for its policy (hosting.md "Headers"): kept beside the file. */
+  frames?: string[];
 };
 
 export type ProblemCode =
@@ -105,7 +114,12 @@ export type ProblemCode =
   | 'h1_count'
   | 'no_pages'
   | 'route_clash'
-  | 'connected_unreadable';
+  | 'connected_unreadable'
+  | 'media_gone'
+  | 'embed_refuses'
+  | 'embed_untitled'
+  | 'embed_unsafe'
+  | 'too_many_embeds';
 
 export type BuildProblem = {
   code: ProblemCode;
@@ -172,6 +186,8 @@ export type BuildManifest = {
   skipped: string[];
   /** Each connected section's content version at this build, for Changes to Publish. */
   connected?: Record<string, string>;
+  /** Every origin a page of the build frames, for the registry and its reports (abuse.md); absent for none. */
+  frames?: string[];
   totalBytes: number;
   /** Bytes of the pictures' originals the build names, and at a phone's width: "1.8 MB down to 412 KB". */
   imageBytesOriginal: number;

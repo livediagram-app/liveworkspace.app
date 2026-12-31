@@ -50,6 +50,8 @@ export type Access = {
   code: string | null;
   // Reached through a public link (a Community post's): what the app shows such a link is its own to decide.
   public?: true;
+  // Reached through a site's link: the site it was made for. `public` is set with it.
+  site?: string;
 };
 
 export async function getItemRow(env: Env, id: string): Promise<ItemRow | null> {

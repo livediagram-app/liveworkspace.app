@@ -11,6 +11,7 @@ import type { MeResponse, OwnerScope, PriceList } from '@liveworkspace/subscript
 import {
   memberPrice,
   membersTotal,
+  payerNotice,
   ProBadge,
   ProHelp,
   spaceLine,
@@ -72,6 +73,8 @@ export default function PricingSpaceDialog({
     chosen.closest('li')?.scrollIntoView?.({ block: 'nearest' });
   }, []);
   const action = upgradeAction(me, false, space);
+  // On Pro already, so its checkout is for another card (subscription.md "Whose card pays").
+  const paid = space && space.summary.tier !== 'free' ? space.summary : null;
   const leaving = busy !== null;
   // What the button does for the space chosen; null where nothing can be done (said in the line over the footer).
   const press =
@@ -86,15 +89,17 @@ export default function PricingSpaceDialog({
   const line =
     action.kind === 'none'
       ? `${action.reason}.`
-      : action.kind === 'checkout'
-        ? `${prices ? `${memberPrice(prices)} for each member, monthly. ` : ''}The price changes as people join or leave.`
-        : action.kind === 'portal'
-          ? 'Change payment or cancel in Manage Billing. The price follows the space’s members.'
-          : action.kind === 'organisation'
-            ? 'Its organisation pays for it, with its other spaces.'
-            : 'Only an admin can subscribe the space: ask them, and they see it in Settings.';
+      : action.kind === 'checkout' && paid
+        ? (payerNotice(paid)?.body ?? '')
+        : action.kind === 'checkout'
+          ? `${prices ? `${memberPrice(prices)} for each member, monthly. ` : ''}The price changes as people join or leave.`
+          : action.kind === 'portal'
+            ? 'Change payment or cancel in Manage Billing. The price follows the space’s members.'
+            : action.kind === 'organisation'
+              ? 'Its organisation pays for it, with its other spaces.'
+              : 'Only an admin can subscribe the space: ask them, and they see it in Settings.';
   const label =
-    action.kind === 'checkout'
+    action.kind === 'checkout' && !paid
       ? space && prices
         ? `Get Pro for ${membersTotal(prices, space.members)} a Month`
         : 'Get Pro'
@@ -111,7 +116,7 @@ export default function PricingSpaceDialog({
         onClose={onClose}
       />
       <fieldset
-        className="m-0 flex min-h-0 flex-col gap-3 border-0 px-6 pt-5 pb-4"
+        className="m-0 flex min-h-0 min-w-0 flex-col gap-3 border-0 px-6 pt-5 pb-4"
         aria-describedby={lineId}
       >
         <legend className="float-left p-0 text-[13px] font-semibold text-slate-800 dark:text-slate-100">

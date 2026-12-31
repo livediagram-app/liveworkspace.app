@@ -27,10 +27,15 @@ import {
   type Coverage,
 } from './organisations';
 import { withinBudget } from './rate';
-import { isLive, stateAt } from './subscriptions/state';
+import { payerShown } from './payers/rules';
+import { payerOf } from './payers/store';
+import { accountNames } from './seats';
+import { isLive, liveUntil, stateAt } from './subscriptions/state';
 import { readSubscription } from './subscriptions/store';
 
 const ID = /^[A-Za-z0-9_-]{1,128}$/;
+/** How long after two organisations' billing is joined its payer is left unasked about: accounts joins them next. */
+const MERGE_SETTLES_MS = 10 * 60 * 1000;
 const NO_STORE = { headers: { 'Cache-Control': 'no-store' } };
 
 type Admitted = { read: OrganisationBillingRead; coverage: Coverage };
@@ -67,6 +72,14 @@ export async function organisationView(
   const owners: OwnerScope[] = read.teams.map((team) => teamScope(team.id));
   const [row, rows] = await Promise.all([readSubscription(db, owner), rowsOf(db, owners)]);
   const live = row && isLive(row, now) ? row : null;
+  const payer = await payerOf(db, live);
+  const names =
+    payer?.account && payer.account !== caller.userId
+      ? await accountNames(env, [payer.account])
+      : new Map<string, string>();
+  const shown = live
+    ? payerShown(live, payer, { account: caller.userId, admin: true }, names, now)
+    : undefined;
   const currency = live ? live.currency : currencyOf(request, env, url);
   const unitAmount = live ? live.unit_amount : PRICES[currency];
   const chosen = new Set(coverage.chosen);
@@ -82,7 +95,13 @@ export async function organisationView(
     unitAmount,
     seats,
     amount: seats * unitAmount,
-    periodEnd: live ? live.period_end : null,
+    // Set to end, the day Pro does, as a space's own summary has it.
+    periodEnd: live
+      ? stateAt(live, now) === 'cancelling'
+        ? liveUntil(live)
+        : live.period_end
+      : null,
+    ...(shown ? { payer: shown } : {}),
     teams: read.teams.map((team) => {
       const included = coverage.all || chosen.has(team.id);
       return {
@@ -215,6 +234,14 @@ export async function organisationMerge(
           `UPDATE subscriptions SET provider_ref = ? WHERE provider = 'organisation' AND provider_ref = ?`,
         )
         .bind(intoOwner, fromOwner),
+      // Whose card it is comes too. Accounts makes them an admin of the receiving one as it merges the two, right after
+      // this, so they are not asked about until it has.
+      db
+        .prepare(
+          `UPDATE subscription_payers SET owner = ?1, checked_at = ?2
+           WHERE owner = ?3 AND subscription = ?4`,
+        )
+        .bind(intoOwner, now + MERGE_SETTLES_MS, fromOwner, fromRow.provider_ref),
       db.prepare('DELETE FROM stripe_customers WHERE owner = ?').bind(intoOwner),
       db
         .prepare('UPDATE stripe_customers SET owner = ? WHERE owner = ?')

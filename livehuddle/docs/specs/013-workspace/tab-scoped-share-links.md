@@ -44,7 +44,8 @@ slide deck spans tabs). The canvas's name, owner name and colour stay.
 **A tab's name is structure.** Like the canvas's name and its tab order, a scoped visitor's own tab's name is not
 theirs to change. The rename door answers 403 (`apps/api/src/routes/tab-name-route.ts`), and their whole-tab save
 keeps the stored name whatever name it carries (`apps/api/src/routes/tab-put-route.ts`), so an editor holding a name
-from before an owner's rename never writes it back.
+from before an owner's rename never writes it back. The file name a connected tab keeps beside its own (`targetName`,
+[Connected tabs](../../../../liveworkspace/docs/specs/004-index/connected-tabs.md#a-tabs-own-name)) is kept the same way.
 
 **The tab must still belong to the canvas.** A grant whose tab is no longer in the canvas reaches nothing, and a
 scoped editor never makes a tab: once the owner deletes its tab, its whole-tab save
@@ -61,9 +62,9 @@ The room confines a scoped session to its tab (`apps/api/src/room-scope.ts`), bo
   addressed to it (it names a person, never a tab) still reach it.
 - **Inbound**: the room drops any op from it that carries another `tabId`, a `select` with no `tabId`, and
   `document-meta`. A follow and a nudge, which name a person, go through. Anything unknown fails closed.
-- **No rename from a scoped session.** The room drops its `tab-meta` patch that sets or clears `name`, and stamps its
-  whole-`tab` op with the stored name (`scopedTabOp` in `apps/api/src/room-scope.ts`), so no receiver takes a new name
-  from it. The owner's renames still reach it.
+- **No rename from a scoped session.** The room drops its `tab-meta` patch that sets or clears `name` or `targetName`,
+  and relays its whole-`tab` op with the stored name and no `targetName` (`scopedTabOp` in
+  `apps/api/src/room-scope.ts`), so no receiver takes a new name from it. The owner's renames still reach it.
 - **A tab op's payload keeps to the tab it names**, from anyone (`apps/api/src/room-op-gate.ts`): the room drops a
   whole-tab op whose tab carries another id, and a `tab-meta` patch that names an id, elements or articles. An editor
   receiving one keeps its tab's own id. A receiver merges the payload over its tab, so a payload naming another id

@@ -53,15 +53,22 @@ export function scopedSenderMayRelay(op: unknown, tabScope: string | null): bool
 }
 
 // A tab's name is structure, like the tabs around it: a scoped session never renames its own tab.
-// A `tab-meta` patch that sets or clears `name` is refused whole.
+// A `tab-meta` patch that sets or clears `name`, or a connected tab's `targetName` (the file's name kept beside a name
+// of its own, liveworkspace/docs/specs/004-index/connected-tabs.md "A tab's own name"), is refused whole.
+const NAME_FIELDS = ['name', 'targetName'];
 function renamesTab(op: unknown): boolean {
   const { patch, clear } = op as { patch?: unknown; clear?: unknown };
-  if (typeof patch === 'object' && patch !== null && Object.hasOwn(patch, 'name')) return true;
-  return Array.isArray(clear) && clear.includes('name');
+  if (
+    typeof patch === 'object' &&
+    patch !== null &&
+    NAME_FIELDS.some((f) => Object.hasOwn(patch, f))
+  )
+    return true;
+  return Array.isArray(clear) && NAME_FIELDS.some((f) => clear.includes(f));
 }
 
 // The op as the room relays it from a session scoped to `tabScope`. A whole `tab` op is content and
-// relays, but without its `name`: a receiving editor keeps the name it has, so a scoped session's
+// relays, but without its `name` or `targetName`: a receiving editor keeps the name it has, so a scoped session's
 // bulk edit can never rename the tab on its peers (whose next save would store it).
 // Its page's place in the tree is structure too (docs/specs/030-knowledgebase/links-and-embeds.md "Share roles"): a
 // receiving editor takes a whole tab's `parent` as sent and a `tab-meta` patch's as set or cleared, and its next save
@@ -82,13 +89,14 @@ export function opFromScopedSender(
   };
   if (o.kind === 'tab-meta') return withoutParentPatch(o);
   if (o.kind !== 'tab' || typeof o.tab !== 'object' || o.tab === null) return op;
-  const { name: _name, ...tab } = o.tab as Record<string, unknown>;
+  const { name: _name, targetName: _targetName, ...tab } = o.tab as Record<string, unknown>;
   void _name;
+  void _targetName;
   const stored = typeof o.tabId === 'string' ? storedParent(o.tabId) : null;
   if (stored) {
     delete tab.parent;
     if (stored.parent !== undefined) tab.parent = stored.parent;
-  } else if (!Object.hasOwn(o.tab, 'name')) return op;
+  } else if (!NAME_FIELDS.some((f) => Object.hasOwn(o.tab as object, f))) return op;
   return { ...o, tab };
 }
 

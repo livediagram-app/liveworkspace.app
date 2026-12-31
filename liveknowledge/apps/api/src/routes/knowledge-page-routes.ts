@@ -265,8 +265,7 @@ export async function handleVerify(
 }
 
 // Whether a person may own a page: they can open the knowledgebase. The caller and the knowledgebase's own owner
-// can; anyone else is asked of the index, as that person with no team named (a member who reaches it only through
-// a team is therefore refused: the index has no "who can open this" read yet).
+// can; anyone else is asked of the index, as that person with their teams now (page-fields-save.ts personCanOpen).
 async function hasAccess(
   ctx: DocumentRouteContext,
   document: DocumentDTO,

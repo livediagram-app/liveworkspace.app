@@ -6,6 +6,7 @@ export const CLI_COMMANDS: readonly { type: string; command: string; what: strin
   { type: 'SiteLs', command: 'site ls', what: 'listing sites' },
   { type: 'SiteView', command: 'site view', what: 'reading a site’s overview' },
   { type: 'SiteOutline', command: 'site outline', what: 'reading the site view' },
+  { type: 'SiteLayouts', command: 'site layouts', what: 'reading what section layouts hold' },
   {
     type: 'SiteChange',
     command: 'site change',

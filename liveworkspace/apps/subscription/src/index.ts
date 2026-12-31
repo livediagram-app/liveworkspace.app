@@ -41,6 +41,7 @@ const ROUTE_WORDS = new Set([
   'stripe',
   'webhook',
   'owners-gone',
+  'pays',
 ]);
 
 function routeLabel(request: Request): string {

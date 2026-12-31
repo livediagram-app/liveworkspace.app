@@ -35,9 +35,14 @@ import {
 } from '@liveplanner/agent-verbs/mcp';
 import { clientFor } from './api';
 import type { Env } from '@liveworkspace/mcp-kit/env';
+import { svgDrawer } from '@liveworkspace/mcp-kit/gallery-tools';
+import { PREVIEW_FONT_TABLE } from './preview-fonts';
 import { registerTool } from './tool-annotations';
 import { VIEW_TOOL_META } from './view-tab';
 import { appBase, deepLink, errorResult, requireToken, stopped, textResult } from './tool-helpers';
+
+// An SVG is stored as the PNG it draws (docs/specs/015-api/mcp-server.md §4.5b).
+const drawSvg = svgDrawer(PREVIEW_FONT_TABLE);
 
 export function registerPlanTools(server: McpServer, env: Env): void {
   registerTool(
@@ -104,7 +109,7 @@ export function registerPlanTools(server: McpServer, env: Env): void {
           '{ image, deduped }; place image.id with change_items ({"add": ["<id>"]}).',
       });
     }
-    return textResult(await uploadForPlan(api, projectId, from, 'mcp'));
+    return textResult(await uploadForPlan(api, projectId, from, 'mcp', drawSvg));
   });
 
   // A card's comment threads (docs/specs/026-plan/plan-agents.md "Comment threads"): read with the cards, so a

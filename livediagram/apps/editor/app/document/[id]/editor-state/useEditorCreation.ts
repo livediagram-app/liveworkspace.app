@@ -555,8 +555,10 @@ export function useEditorCreation({
       restoreOriginal,
       selectMarquee,
       growMindNode,
-      // Who may grow a map from a node: what puts its ghosts on the canvas (mind-node.md "Ghost child and sibling").
+      // Who may grow a map or a flowchart, and a step grown from a ghost: what puts their ghosts on the canvas
+      // (next-item-ghosts.md).
       canGrowMindNode,
+      growFlowchartStep: flowchartGrowth.growFlowchartStep,
       abandonMindNode,
       mindOutline,
       setNote,

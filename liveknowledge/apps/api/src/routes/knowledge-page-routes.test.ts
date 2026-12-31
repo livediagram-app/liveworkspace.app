@@ -1,5 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { knowledgeKit, OWNER, page, type Kit, type Who } from './knowledge-test-kit';
+import { ACCOUNTS_ON, stubAccounts } from '../test-accounts';
 import { clearTestProfiles, setTestProfile } from '../test-profiles';
 import { personToken } from '../knowledge/viewer-people';
 
@@ -242,6 +243,27 @@ describe('PUT pages/:tab/knowledge', () => {
       expect(stored(kit, 'holidays').knowledge).toBeUndefined();
     },
   );
+
+  it("takes a teammate as the owner of a page in a team's knowledgebase, and nobody outside the team", async () => {
+    const kit = await knowledgeKit({ ...ACCOUNTS_ON });
+    kit.db.sql.exec("UPDATE document SET team_id = 'team_1' WHERE id = 'kb'");
+    const accounts = stubAccounts();
+    const person = (userId: string) => ({
+      id: `m_${userId}`,
+      userId,
+      email: `${userId}@x.test`,
+      name: null,
+      role: 'member' as const,
+      status: 'joined' as const,
+    });
+    accounts.teams.set('team_1', [person(OWNER), person('user_mate')]);
+    const put = (owner: string) =>
+      kit.call('editor', 'PUT', '/api/documents/kb/pages/deploys/knowledge', { owner });
+    expect((await put('user_mate')).status).toBe(200);
+    expect(stored(kit).knowledge).toEqual({ owner: 'user_mate' });
+    expect((await put('user_outside')).status).toBe(400);
+    vi.unstubAllGlobals();
+  });
 
   it('takes only an owner who can open the knowledgebase, and only the listed values', async () => {
     const kit = await knowledgeKit();

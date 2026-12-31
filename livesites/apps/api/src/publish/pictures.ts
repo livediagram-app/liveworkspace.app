@@ -51,9 +51,10 @@ export const mediaPictures =
 
 export type PicturesResult = { images: Record<string, ImageAsset>; failed: string[] };
 
-/** An https picture, refused past 25 MB, after 15 s, or when it isn't one. */
+/** An https picture, refused past 25 MB, after 15 s, or when it isn't one. AVIF isn't asked for: it can't be kept,
+ *  and a CDN that offers it (Vimeo's stills) would answer with it. */
 export const fetchWebPicture = (url: string, options?: Partial<PublicFetchOptions>) =>
-  fetchWebFile(url, 'image/avif,image/webp,image/png,image/jpeg,image/gif;q=0.8', options);
+  fetchWebFile(url, 'image/webp,image/png,image/jpeg,image/gif;q=0.8', options);
 
 /** The picture id a site-relative or livesites address names, or null for one from elsewhere. */
 export function mediaIdOf(address: string, ownOrigins: readonly string[]): string | null {
@@ -61,6 +62,16 @@ export function mediaIdOf(address: string, ownOrigins: readonly string[]): strin
   if (/^https?:\/\//i.test(a) && !ownOrigins.some((o) => a.startsWith(`${o}/`))) return null;
   if (!a.includes('/api/images/')) return null;
   return parsePictureAddress(a)?.imageId ?? null;
+}
+
+/** The bytes of a `data:` picture, or null. */
+function fromDataUrl(address: string): Uint8Array | null {
+  const at = address.indexOf(';base64,');
+  try {
+    return at < 0 ? null : Uint8Array.from(atob(address.slice(at + 8)), (c) => c.charCodeAt(0));
+  } catch {
+    return null;
+  }
 }
 
 type Cached = {
@@ -108,7 +119,10 @@ export async function ensurePictures(
     }
     let bytes: Uint8Array | null = null;
     const id = mediaIdOf(address, ownOrigins);
-    if (id) {
+    if (address.startsWith('data:image/')) {
+      // A small picture of one of our own files (an embed's), kept as any other is.
+      bytes = fromDataUrl(address);
+    } else if (id) {
       const got = await source.media(id, sourceOfPicture(address, source.connected ?? new Set()));
       // Only the site owner's pictures, or ones the site places: an address can't publish someone else's.
       if (got && (source.owners.has(got.owner) || source.placed.has(id))) bytes = got.bytes;

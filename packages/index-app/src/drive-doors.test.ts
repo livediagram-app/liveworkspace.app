@@ -53,6 +53,7 @@ describe('the Drive key', () => {
       format: 'file',
       tabId: null,
       code: null,
+      site: false,
       appearance: null,
       ifVersion: null,
     });

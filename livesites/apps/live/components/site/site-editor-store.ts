@@ -3,7 +3,7 @@
 // the site itself lives on the tab (docs/specs/030-site/site-model.md). One small store, so the canvas frames, the
 // toolbar and the panels read it without passing it down, and a hover redraws only what reads it.
 import { useSyncExternalStore } from 'react';
-import type { Breakpoint, Site } from '@livesites/design/site';
+import type { Breakpoint, MediaMode, Site } from '@livesites/design/site';
 import type { ShuffleKeep } from '@livesites/design/site';
 import { DEFAULT_FRAME, type FrameDevice } from './devices';
 import { typing } from './site-keys';
@@ -57,6 +57,9 @@ export type SiteEditorState = {
   keep: ShuffleKeep;
   /** The section Connect Content links (panel `connect`). */
   connectFor: string | null;
+  /** The picture Add a Video or Add an Embed is open for (media/MediaDialogs.tsx); `choosing` starts on the person's
+   *  own files. */
+  mediaFor: { sectionId: string; nodeId: string; mode: MediaMode; choosing?: boolean } | null;
   /** Which palette the frames draw while the theme has Dark Mode for Visitors: the preview's Light and Dark switch.
    *  It changes nothing on the site. */
   scheme: 'light' | 'dark';
@@ -125,6 +128,7 @@ const initial = (): SiteEditorState => ({
   compare: null,
   keep: readKeep(),
   connectFor: null,
+  mediaFor: null,
   scheme: 'light',
   thread: null,
   commenting: false,

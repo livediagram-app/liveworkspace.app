@@ -297,6 +297,10 @@ client is recorded as its app ([accounts.md](accounts.md#which-app-a-client-is))
 `ADMIN_TOKEN=local-admin-token` is: the fixture only ever writes a `--local` database, and production and staging take
 no `http://localhost/api` resource, so the ids mean nothing there.
 
+The subscription Worker has one too, `local-subscription` (secret `local-subscription-client-secret`), recorded as **no
+app**, as a platform service is ([accounts.md](accounts.md#which-app-a-client-is)): an app's client is refused the billing
+emails. Its `.dev.vars.example` names it.
+
 **The accounts Worker's `dev` script** runs three steps before `wrangler dev`:
 
 1. **`.dev.vars`.** When there is none, it is copied from `.dev.vars.example` (`packages/api-kit/scripts/dev-vars.ts`).

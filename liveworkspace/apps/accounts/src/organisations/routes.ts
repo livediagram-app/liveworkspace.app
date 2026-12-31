@@ -35,6 +35,8 @@ export async function organisationRoutes(
   env: Env,
   actor: Actor,
   parts: string[],
+  // Told of each team that moved into this organisation from another place.
+  onMoved: (teamId: string) => void = () => {},
 ): Promise<Response | null> {
   const { method } = request;
   const db = env.AUTH_DB;
@@ -125,7 +127,9 @@ export async function organisationRoutes(
   }
   if (sub === 'teams') {
     if (!subId && method === 'POST') {
-      return answer(await addTeamToOrganisation(db, actor, id, (await readBody(request)).teamId));
+      const added = await addTeamToOrganisation(db, actor, id, (await readBody(request)).teamId);
+      if (added.ok) onMoved(added.value.teamId);
+      return answer(added);
     }
     if (subId && action === 'join' && method === 'POST') {
       return answer(await joinEnteredTeam(db, actor, id, subId, Date.now(), spaceLimitOf(env)));
@@ -138,6 +142,7 @@ export async function organisationRoutes(
       // A team asking in: its admins need not be in the organisation (Change Organisation's request).
       if (body.kind === 'add_team') {
         const asked = await askToAddTeam(db, actor, id, body.teamId);
+        if (asked.ok && asked.value.moved) onMoved(String(body.teamId));
         return answer(
           asked.ok
             ? { ok: true, value: { id: asked.value.requestId, added: asked.value.moved } }
@@ -148,17 +153,23 @@ export async function organisationRoutes(
       return answer(await requestForOrganisation(db, actor, id, body.kind, body.teamId), 201);
     }
     if (subId && (action === 'accept' || action === 'refuse') && method === 'POST') {
-      return answer(
-        await answerOrganisationRequest(
-          db,
-          actor,
-          id,
-          subId,
-          action === 'accept',
-          Date.now(),
-          spaceLimitOf(env),
-        ),
+      const answered = await answerOrganisationRequest(
+        db,
+        actor,
+        id,
+        subId,
+        action === 'accept',
+        Date.now(),
+        spaceLimitOf(env),
       );
+      if (answered.ok && action === 'accept') {
+        const team = await db
+          .prepare(`SELECT teamId FROM organisation_request WHERE id = ? AND kind = 'add_team'`)
+          .bind(subId)
+          .first<string>('teamId');
+        if (team) onMoved(team);
+      }
+      return answer(answered);
     }
     return null;
   }

@@ -652,18 +652,14 @@ export async function leaveAllTeams(
     db.prepare(BUMP),
     db
       .prepare(
-        `UPDATE team_member SET email = ?, updatedAt = ?, rev = ${REV},
+        // Another account's row it left has the day it left (account-api/payers.ts), which this doesn't move.
+        `UPDATE team_member SET email = ?1, rev = ${REV},
+           updatedAt = CASE WHEN status = 'removed' AND userId IS NOT NULL AND userId != ?3 THEN updatedAt ELSE ?2 END,
            status = CASE WHEN status = 'invited' THEN 'removed' ELSE status END
-         WHERE (userId = ? OR (email = ? AND status IN ('invited', 'declined', 'removed')))
-           AND email != ?`,
+         WHERE (userId = ?3 OR (email = ?4 AND status IN ('invited', 'declined', 'removed')))
+           AND email != ?1`,
       )
-      .bind(
-        DELETED_MEMBER_EMAIL,
-        now,
-        userId,
-        user?.email.toLowerCase() ?? '',
-        DELETED_MEMBER_EMAIL,
-      ),
+      .bind(DELETED_MEMBER_EMAIL, now, userId, user?.email.toLowerCase() ?? ''),
     db
       .prepare('UPDATE team_member SET invitedBy = ? WHERE invitedBy = ?')
       .bind(ANONYMISED_PERSON, userId),

@@ -79,6 +79,9 @@ type GrantSubject = {
   // The share code the access came through, or null for the owner and the team: signed in, so an app reads link
   // access from the grant and never from a header the caller may leave off.
   link?: string | null;
+  // The access came through a site's link: its app answers with content alone (one-explorer-contracts.md "A site's
+  // link"). Signed in, so no caller can leave it off.
+  site?: boolean;
 };
 
 export async function mintGrant(env: Env, subject: GrantSubject): Promise<GrantResponse | null> {
@@ -97,6 +100,7 @@ export async function mintGrant(env: Env, subject: GrantSubject): Promise<GrantR
     owner: subject.ownerId,
     ...(subject.trashed ? { trashed: true } : {}),
     ...(subject.link ? { link: subject.link } : {}),
+    ...(subject.site ? { site: true } : {}),
     iatMs,
   })
     .setProtectedHeader({ alg: GRANT_ALG, kid: key.kid, typ: 'JWT' })

@@ -82,11 +82,12 @@ async function getItem(ctx: RouteContext, id: string): Promise<Response> {
   if (loaded instanceof Response) return loaded;
   const { row, access } = loaded;
   // Beside the item, how the caller reaches it, for the previews service (liveworkspace/docs/specs/006-media/previews.md): the
-  // one tab a link confines them to, and the public link's code when that is their only way in.
+  // one tab a link confines them to, the public link's code when that is their only way in, and whether it is a site's.
   return json({
     item: await itemFor(ctx.env, ctx.caller.person, row, access),
     tabId: access.tabId,
-    publicCode: access.public ? access.code : null,
+    publicCode: access.public && !access.site ? access.code : null,
+    ...(access.site ? { site: true as const } : {}),
   });
 }
 
@@ -458,6 +459,8 @@ async function copyItem(ctx: RouteContext, id: string): Promise<Response> {
   const loaded = await loadItem(env, id, caller, 'view');
   if (loaded instanceof Response) return loaded;
   const { row: from, access } = loaded;
+  // A site's link shows the item and nothing more: never a way to take a copy.
+  if (access.site) return notFound();
   if (isArchived(from)) return archivedRefusal();
   const body = await readObject(request);
   if (!body) return badRequest();
@@ -543,6 +546,7 @@ async function grantItem(ctx: RouteContext, id: string): Promise<Response> {
     teamId: row.team_id,
     trashed: row.trashed_at !== null,
     link: access.via === 'link' ? access.code : null,
+    site: access.site !== undefined,
   });
   if (!grant) return fail(503, 'grants_unavailable');
   // Through a link: Opened by a Visitor, in the owner's History.

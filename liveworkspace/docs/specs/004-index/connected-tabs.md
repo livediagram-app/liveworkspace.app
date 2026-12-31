@@ -396,7 +396,8 @@ nothing more: the target keeps its own name, and nothing is written to it.
   takes the target's name and follows it again.
 - **Who may.** Whoever may change the host's tabs (an Editor's session, not a tab-scoped link's, an embed's or a
   workbench's), as for any rename. A tab-scoped link's save keeps both the stored name and `targetName`, and its room
-  patch of either is refused.
+  patch of either is refused. Every app keeps this, livehuddle and liveknowledge included, though they offer no Rename
+  of a connected tab.
 - **Syncing.** It is a tab edit like any rename: saved with the tab, sent to everyone with the host open, kept by an
   Offline copy, undone by Undo.
 

@@ -41,7 +41,9 @@ describe('hubTourSteps', () => {
     const sel = (id: string) => steps.find((s) => s.id === id)!.selector!(api());
     expect(sel('hub')).toBe('[data-element-id="hb"] [data-tour-part="concept-centre"]');
     expect(sel('edit')).toBe('[data-element-id="hb"] [data-concept-row="0"]');
-    expect(sel('add')).toBe('[data-quick-ring] button[aria-label="Add Satellite"]');
+    expect(sel('add')).toBe(
+      '[data-next-ghost][aria-label="Add Satellite"], [data-quick-ring] button[aria-label="Add Satellite"]',
+    );
     expect(steps.find((s) => s.id === 'satellites')!.body).toContain('Its 5 satellites');
   });
 

@@ -15,6 +15,9 @@
 // rows and centre (section-library.md "Concept graphics") and the theme's transition and transitionSpeed (theme-studio.md
 // "Page Transitions"), 91,650 after shortening the concept clause. Lowered to 59,500 when the tools that
 // drew elements went (update_site, change_pages, change_components and create_site's elements; §4.3a), 58,722 after.
+// Raised to 59,700 when upload_image took an SVG and the size to draw it at (Work Tracker 2139: 59,598).
+// Kept at 59,700 for list_site_layouts (Work Tracker 2137): create_site's, share_site's and read_site's descriptions said
+// their rules twice, and give it the room.
 import { describe, expect, it, vi } from 'vitest';
 vi.mock('./image-result', () => ({
   imageResult: (value: Record<string, unknown>) => ({
@@ -25,7 +28,7 @@ vi.mock('./image-result', () => ({
 import { compactToolList } from '@liveworkspace/mcp-kit/tool-list-compact';
 import { connectTestClient } from './mcp-test-client';
 
-export const TOOL_LIST_BUDGET_BYTES = 59_500;
+export const TOOL_LIST_BUDGET_BYTES = 59_700;
 
 type Listed = {
   name: string;

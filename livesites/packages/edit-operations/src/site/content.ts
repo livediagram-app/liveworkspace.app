@@ -17,6 +17,8 @@ import {
 } from '@livesites/design/site';
 import type {
   ButtonContent,
+  GivenContent,
+  GivenItem,
   ImageContent,
   ItemContent,
   SectionContent,
@@ -206,8 +208,48 @@ const CONTENT_KEYS = new Set([
   'concept',
 ]);
 
-/** An agent's content as the Section Library's. */
-export function contentOf(site: Site, v: unknown, added: Added): SectionContent {
+// The parts null (or empty words) takes away, of a section and of an item: as a null prop is cleared by set_node.
+const SECTION_WORDS = ['eyebrow', 'heading', 'body', 'note', 'brand'] as const;
+const SECTION_PARTS = [...SECTION_WORDS, 'image', 'buttons', 'items', 'fields'] as const;
+const ITEM_WORDS = ['title', 'text', 'meta', 'icon'] as const;
+const ITEM_PARTS = [...ITEM_WORDS, 'image', 'points', 'button', 'link'] as const;
+
+/** Which of `parts` are given as null, or as empty words. */
+function takenAway<K extends string>(
+  v: Record<string, unknown>,
+  parts: readonly K[],
+  words: readonly K[],
+): K[] {
+  return parts.filter(
+    (k) => v[k] === null || (words.includes(k) && typeof v[k] === 'string' && !v[k].trim()),
+  );
+}
+
+const without = <T extends object>(content: T, parts: readonly (keyof T)[]): T => {
+  const out = { ...content };
+  for (const k of parts) delete out[k];
+  return out;
+};
+
+/** An item of a section's list as it is given: its content, the item its `id` names and what it takes away. */
+function givenItemOf(site: Site, v: unknown, field: string, added: Added): GivenItem {
+  const content = itemOf(site, v, field, added);
+  const raw = v as Record<string, unknown>;
+  const gone = takenAway(raw, ITEM_PARTS, ITEM_WORDS);
+  if (raw.id !== undefined && raw.id !== null && typeof raw.id !== 'string')
+    throw new SiteRefused(
+      'invalid_change',
+      `${field}.id is an item's node id, as the site view's ref prints it.`,
+    );
+  return {
+    content: without(content, gone),
+    without: gone,
+    ...(raw.id ? { id: raw.id.trim() } : {}),
+  };
+}
+
+/** An agent's content as the Section Library's, with the parts it takes away and the items it names. */
+export function givenOf(site: Site, v: unknown, added: Added): GivenContent {
   if (!isRecord(v))
     throw new SiteRefused(
       'invalid_change',
@@ -220,7 +262,7 @@ export function contentOf(site: Site, v: unknown, added: Added): SectionContent 
       `content takes eyebrow, heading, body, note, brand, image, buttons, items, fields and concept, not ${unknown.join(', ')}.`,
     );
   const out: SectionContent = {};
-  for (const k of ['eyebrow', 'heading', 'body', 'note', 'brand'] as const) {
+  for (const k of SECTION_WORDS) {
     const w = words(
       v[k],
       `content.${k}`,
@@ -234,8 +276,9 @@ export function contentOf(site: Site, v: unknown, added: Added): SectionContent 
     buttonOf(site, x, at, added),
   );
   if (buttons) out.buttons = buttons;
-  const items = list(v.items, 'content.items', ITEMS_MAX, (x, at) => itemOf(site, x, at, added));
-  if (items) out.items = items;
+  const items =
+    list(v.items, 'content.items', ITEMS_MAX, (x, at) => givenItemOf(site, x, at, added)) ?? [];
+  if (v.items !== undefined && v.items !== null) out.items = items.map((i) => i.content);
   const fields = list(v.fields, 'content.fields', ITEMS_MAX, (x, at) => {
     if (!isRecord(x)) throw new SiteRefused('invalid_change', `${at} is { title, meta }.`);
     const title = words(x.title, `${at}.title`, 120);
@@ -243,8 +286,13 @@ export function contentOf(site: Site, v: unknown, added: Added): SectionContent 
     return { ...(title ? { title } : {}), ...(meta ? { meta } : {}) };
   });
   if (fields) out.fields = fields;
-  return out;
+  const gone = takenAway(v, SECTION_PARTS, SECTION_WORDS);
+  return { content: without(out, gone), without: gone, items };
 }
+
+/** An agent's content as the Section Library's. */
+export const contentOf = (site: Site, v: unknown, added: Added): SectionContent =>
+  givenOf(site, v, added).content;
 
 // What each prop takes, for a refusal (the model's NodeProps, docs/specs/030-site/site-model.md "Sections and nodes").
 const PROP_TAKES: Readonly<Record<keyof NodeProps, string>> = {
@@ -259,6 +307,12 @@ const PROP_TAKES: Readonly<Record<keyof NodeProps, string>> = {
   grow: 'a number 0 to 6',
   reverse: 'true or false',
   equalHeight: 'true or false',
+  over: 'true or false: a group whose children lie over each other, centred (words over a film)',
+  media: 'use the set_media change: a video or an embed takes the picture’s place',
+  video: 'use the set_media change',
+  embed: 'use the set_media change',
+  mediaHeight: 'px, 160 to 1600: how tall an embed is (its shape sets it by default)',
+  mediaLook: 'window, cover, wash, row, card or column: how a layout dresses a video or an embed',
   ruled: 'true or false: a grid with hairlines between and round its children, no gap',
   marquee: 'true or false: a row that scrolls sideways without end, pausing under the pointer',
   bleed:
@@ -323,6 +377,11 @@ export function propsOf(site: Site, v: unknown, added: Added): NodeProps {
     );
   const patch: Record<string, unknown> = {};
   for (const [key, value] of Object.entries(v)) {
+    if (key === 'media' || key === 'video' || key === 'embed')
+      throw new SiteRefused(
+        'prop_invalid',
+        'A video or an embed is set with { "op": "set_media", "section", "url" }, which reads the link first.',
+      );
     if (!Object.hasOwn(PROP_TAKES, key))
       throw new SiteRefused(
         'prop_invalid',

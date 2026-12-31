@@ -80,6 +80,7 @@ export const ROOT_TYPES = [
   'TemplateCatalogueResponse',
   'IconSearchResponse',
   'UnfurlResult',
+  'SiteMediaAnswer',
   // Automations (docs/specs/013-workspace/automations.md): the rule as a save sends it, and each route's body.
   'AutomationsListResponse',
   'AutomationRuleResponse',

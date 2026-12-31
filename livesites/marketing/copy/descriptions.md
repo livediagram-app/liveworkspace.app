@@ -2,12 +2,13 @@
 
 Longer blurbs grouped by budget, for the description fields on directories, app
 stores, GitHub, Product Hunt, and similar. Pick the one whose limit matches the
-field, then trim to taste. Counts in brackets are approximate (characters for
-the short ones, words for the long ones).
+field, then trim to taste. Counts in brackets are exact, with each blurb joined
+into plain lines (characters for the short ones, words for the long ones).
 
 Built from [`facts.md`](facts.md) and the site pitch (`SITE_PITCH`, "a real-time
-editor for logos and wireframes"). No em dashes. livesites makes logos,
-wireframes, photos and 3D models: never describe it as a diagram, whiteboard or slide tool.
+website builder that publishes from what your team already makes"). No em
+dashes. livesites makes websites: never describe it as a tool for logos,
+wireframes, photos or 3D models (that is livedesign), or as an online shop.
 
 ---
 
@@ -15,13 +16,13 @@ wireframes, photos and 3D models: never describe it as a diagram, whiteboard or 
 
 For HTML `<meta name="description">` and search snippets.
 
-> A real-time editor for logos, wireframes, photos and 3D models that works
-> without signing in. Live cursors, comments, share links. Free and open source. [152]
+> A real-time website builder for teams. Start without signing in, fill pages
+> from your articles, docs and forms, and publish at a free address. [142]
 
 Alternate:
 
-> Design logos, wireframes, photos and 3D models with your team, live. No sign-in
-> wall, no trial. Free and open source. [117]
+> Build a website with your team, live, and publish it free. No sign-in wall to
+> start, no trial. Open source. [107]
 
 ---
 
@@ -29,9 +30,10 @@ Alternate:
 
 For social posts and short "about" fields.
 
-> livesites is a multiplayer page editor in the browser: logos, wireframes,
-> photos and 3D models. Open a link and design with your team, with live cursors
-> and comments, then export your pages. No sign-in wall. MIT-licensed and free. [231]
+> livesites is a multiplayer website builder in the browser. Open a link and build
+> with your team, with live cursors and comments, then publish at a free address.
+> A blog can come from your articles, and docs from your knowledgebase.
+> MIT-licensed and free to start. [262]
 
 ---
 
@@ -39,10 +41,10 @@ For social posts and short "about" fields.
 
 For directory cards and "short pitch" fields.
 
-> livesites is a real-time editor for logos, wireframes, photos and 3D models
-> that works without signing in. Open a link and design with your team: live
-> cursors, comments, templates for each kind of page, and undo that never touches
-> anyone else's work. MIT-licensed and free to start. [47 words]
+> livesites is a real-time website builder that works without signing in. Open a
+> link and build with your team: pages made of sections, one theme for the whole
+> site, live cursors and comments. Fill it from your articles, docs and forms,
+> then publish at a free address. MIT-licensed. [48 words]
 
 ---
 
@@ -50,17 +52,19 @@ For directory cards and "short pitch" fields.
 
 For Product Hunt, app store short descriptions, README intros.
 
-> livesites is a collaborative page editor in the browser for logos, wireframes,
-> photos and 3D models. The editor never sits behind a sign-in wall, so getting started is
-> as simple as opening a link. Teams work on the same pages in real time: live
-> cursors, selection awareness, comments with mentions, and Follow.
+> livesites is a collaborative website builder in the browser. The editor never
+> sits behind a sign-in wall, so getting started is as simple as opening a link.
+> Teams work on the same site in real time, with live cursors, comments with
+> mentions, and Follow.
 >
-> Draw a logo on an artboard and export its Logo Kit, lay out the screens of an
-> app as wireframes, touch up a photo in layers with adjustments and filters, or
-> build a part to 3D print and export it for your slicer.
-> Start from a template and export your pages as PDF, PNG or SVG.
+> Start from one of 64 templates or a blank page. Build each page from sections,
+> check it at desktop, tablet and phone, and give the whole site one theme.
 >
-> It is MIT-licensed and free to use, with almost every feature on the free plan. [123 words]
+> Fill sections from work you already have: livedocuments articles as a blog, a
+> liveknowledge knowledgebase as docs, liveplanner forms. Then publish at a free
+> livesites.app address.
+>
+> It is MIT-licensed, with almost every feature on the free plan. [110 words]
 
 ---
 
@@ -68,32 +72,33 @@ For Product Hunt, app store short descriptions, README intros.
 
 For longer listing bodies and "about this project" sections.
 
-> livesites is a collaborative page editor that runs entirely in the browser,
-> made for four kinds of page: logos, wireframes, photos and 3D models. Its defining
-> choice: the editor always works without signing in. A visitor can open a link
-> and make a real site before being asked to create anything.
+> livesites is a collaborative website builder that runs in the browser. Its
+> defining choice: the editor always works without signing in. A visitor can open
+> a link and build a real site before being asked to create anything. Publishing
+> asks for a free account, so every site has an owner.
 >
-> Collaboration is real time and built in, not bolted on. Everyone on a site
-> sees live cursors and selections, and comment threads with mentions; Follow
-> keeps a group on the same view. Each site gets its own realtime room, so
-> presence and edits stay snappy.
+> Collaboration is real time and built in. Everyone on a site sees live cursors
+> and edits as they are made, comments sit on the section they are about, and
+> Follow keeps a group on the same view.
 >
-> Each kind of page has the tools it needs. A logo artboard has guides,
-> mirroring and shape combining, and exports a Logo Kit. A wireframe page is a
-> screen sized to its device, with ready-made layouts and web components that
-> lay themselves out. A photo page is a layered pixel editor with adjustments
-> and filters, exported as PNG, JPEG, WebP or PSD. A 3D model page puts parts,
-> holes and fixings on a real printer's build plate, estimates the print, and
-> exports a 3MF or STL. On any page go text, shapes,
-> images, charts, tables, icons and embeds.
+> A site is a set of pages, each with its own address and each made of sections:
+> a hero, a gallery, pricing, questions, a contact form. Every page is drawn at
+> desktop, tablet and phone. A change at desktop flows down to the others, and a
+> change made only for the phone is marked. One theme sets the type, colours,
+> corners and motion of the whole site, and a contrast check keeps the words
+> readable.
 >
-> When it is time to show the work, point with a laser or a spotlight, or hide
-> the toolbars in Zen mode. Export pages as PDF, PNG or SVG, share links as an
-> Editor, Participant or Viewer and revoke them whenever you like, and keep everything in tabs
-> and nested folders.
+> Sections can be filled from the other liveworkspace apps. Articles from
+> livedocuments become a blog, a liveknowledge knowledgebase becomes docs, and a
+> liveplanner form collects answers in its sheet. Change the source, publish
+> again, and the site follows.
 >
-> livesites is MIT-licensed, free to use, with almost every
-> feature on the free plan. [259 words]
+> Publish checks the site and puts it online at a free livesites.app address. The
+> pages are static, with no editor code in them, and come with a sitemap and
+> social cards. The last ten publishes are kept, so you can roll back.
+>
+> livesites is MIT-licensed, with almost every feature on the free plan.
+> [253 words]
 
 ---
 
@@ -102,54 +107,63 @@ For longer listing bodies and "about this project" sections.
 For directories with a generous body field, a landing-page "about" block, or a
 detailed GitHub / Product Hunt write-up.
 
-> ### livesites: design together, no sign-in required
+> ### livesites: build a website together, no sign-in to start
 >
-> livesites is a collaborative page editor that lives in the browser, for
-> logos, wireframes, photos and 3D models. It is built around one stubborn principle: the
-> editor always works without signing in. A visitor can open a link and make a
-> real site before being asked to create an account, because the easiest way
-> to get a team building together is to remove every step between them and the
-> page.
+> livesites is a collaborative website builder that lives in the browser. It is
+> built around two ideas. The editor always works without signing in, because the
+> easiest way to get a team building together is to remove every step between
+> them and the page. And a website should come from the work a team already does,
+> not from a second copy of it.
 >
 > #### Real-time multiplayer, built in
 >
-> Collaboration is the product, not a feature. Everyone on a site sees live
-> cursors, selections and comment threads as they happen, with mentions to pull
-> someone in, and Follow to keep a group on one view. Each site runs in its
-> own realtime room, and concurrent edits merge per element, so nobody clobbers
-> anyone else.
+> Everyone on a site sees live cursors, edits and comment threads as they happen,
+> with mentions to pull someone in and Follow to keep a group on one view. Edits
+> to different sections merge. If two people change the same thing at the same
+> moment, the latest change is the one that stays.
 >
-> #### Three kinds of page
+> #### Pages made of sections
 >
-> A site holds tabs, and every tab is a run of pages of one kind. A logo
-> artboard gives you guides, mirroring and shape combining, and exports a Logo
-> Kit: the files a brand needs. A wireframe page is a screen of an app or a
-> site, sized to its device, with ready-made layouts and web components that lay
-> themselves out. A photo page is a layered pixel editor with adjustments and
-> filters, for touching up a picture, a banner or a social image without a
-> desktop tool. On any page you can place text, shapes, images, charts, tables,
-> icons, stickers and embeds.
+> Each page has its own address and is made of sections: a hero, features, your
+> work, a gallery, a team, pricing, questions, a contact form. Every kind has
+> several layouts, previewed in your site's own theme. Pages are drawn at desktop,
+> tablet and phone, one switch apart. A style set at desktop flows down to the
+> smaller sizes, and one set only for the phone is marked so you can find it.
 >
-> #### Start fast, show it well
+> #### A look of your own
 >
-> Start from a template for each kind of page, or start blank, and restyle a
-> whole tab with a theme. When the work is ready, walk people through it with a
-> laser pointer and a spotlight, or clear the screen with Zen mode. Export pages
-> as PDF, PNG or SVG, a photo as PNG, JPEG, WebP or PSD, and a tab as JSON.
+> Start from one of 64 whole-site templates, from a blank page, or from a
+> wireframe made in livedesign. Then set the type, palette, corners and motion for
+> the whole site in one place. Lock the colours you want to keep and Shuffle the
+> rest. A contrast check lists any words that are hard to read and can fix them.
+>
+> #### Filled from work you already have
+>
+> Connect livedocuments articles as a blog, a liveknowledge knowledgebase as docs
+> with its own search, or a liveplanner form whose answers land in its sheet.
+> Diagrams, slide decks and designs can sit on a page too. Publishing reads each
+> source again, so the site shows the current version.
+>
+> #### Published fast
+>
+> Preview the site, then publish it at a free livesites.app address over HTTPS.
+> The pages are static, with no editor code in them. Each has a title, a
+> description and a social card, and the site has a sitemap. Every publish shows
+> how heavy each page is and what to fix. The last ten publishes are kept, so
+> rolling back takes one press.
 >
 > #### Nothing gets lost
 >
-> Every change saves on its own as you work, and undo and redo step back and
-> forth through your own recent edits without touching anyone else's work. Share
-> a site with Editor, Participant or Viewer links and revoke them whenever you want.
+> Every change saves on its own, and undo and redo are personal to you. Share a
+> site with Editor, Participant or Viewer links and revoke them whenever you want.
 > Teams get a shared library of sites, and AI tools can read and write sites
 > through the MCP server, the CLI or the REST API.
 >
-> #### Free, open, and yours
+> #### Free and open
 >
 > livesites is MIT-licensed and publicly viewable. The hosted version at
-> livesites.app is free to use, with almost every feature on the free plan and
-> no trial. The open-source core never calls home and never gates features behind
-> a license check.
+> livesites.app has almost every feature on the free plan, with no trial. The
+> open-source core never calls home and never gates features behind a license
+> check.
 >
-> Open a link, design together, show it. That is the whole pitch. [444 words]
+> Open a link, build together, publish. [490 words]

@@ -151,6 +151,29 @@ export const SPEND_AMOUNT_MAX = 1000;
 
 // --- A person's browser ---
 
+/**
+ * Whose card pays for a subscription, as its admins and the payer themself see it (subscription.md "Whose card pays").
+ * A name and nothing more: never the card, its digits or an address.
+ */
+export type SpacePayer = {
+  /** `you`: the reader, even once they have left and come back (`left`). `unknown`: from before it was kept, and not
+   *  worked out. Any admin manages the billing of such a one, as before. */
+  who: 'you' | 'other' | 'unknown';
+  /** The other person's name, or null when accounts has none (a closed account). Always null for `you` and `unknown`. */
+  name: string | null;
+  /** They left, or closed their account: their card is not charged again, and Pro ends with the paid period. */
+  left: boolean;
+  /** Whether the reader may open the billing page. */
+  manage: boolean;
+  /** Whether the reader may add a card of their own. */
+  addCard: boolean;
+  /** When a card added now is first charged, in ms: the day the paid period ends. Null for at once, when no paid period
+   *  is left, and where none may be added. */
+  chargedFrom: number | null;
+  /** An organisation takes the space on when this ends, so nobody needs to add one. */
+  takenOn: boolean;
+};
+
 /** One owner's subscription as its owner, or a member of its team, sees it. */
 export type SubscriptionSummary = {
   owner: OwnerScope;
@@ -173,6 +196,9 @@ export type SubscriptionSummary = {
   /** Only on Free, for an owner whose Pro ended within `ENDED_SHOWN_MS` and who has not dismissed the word
    *  of it: when it ended, in ms. Never for a team's member who is not one of its admins. */
   endedAt?: number;
+  /** Whose card pays. Absent on Free, for a space its organisation pays for, and for a member who neither pays nor is
+   *  an admin. */
+  payer?: SpacePayer;
 };
 
 /** How long after a paid tier ended its owner is still told so ("You're Back on Free"). */
@@ -249,6 +275,8 @@ export type OrganisationBilling = {
   seats: number;
   amount: number;
   periodEnd: number | null;
+  /** Whose card pays. Absent while it is not subscribed. */
+  payer?: SpacePayer;
   teams: OrganisationTeamBilling[];
 };
 
@@ -316,6 +344,8 @@ export const SUBSCRIPTION_ERRORS = [
   'not_organisation_admin',
   /** Two organisations that both pay can't be merged: one would pay twice. */
   'both_subscribed',
+  /** The billing page is only for whoever's card pays (subscription.md "Whose card pays"). */
+  'not_payer',
 ] as const;
 export type SubscriptionError = (typeof SUBSCRIPTION_ERRORS)[number];
 
@@ -334,6 +364,8 @@ export type MockCheckout = {
   /** One seat, and the whole month. */
   unitAmount: number;
   amount: number;
+  /** When the first payment is taken: the end of a month someone else already paid for. Null when it is now. */
+  startsAt: number | null;
   returnTo: string;
 };
 

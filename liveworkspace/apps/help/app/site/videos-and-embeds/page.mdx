@@ -1,0 +1,80 @@
+import { ArticleLayout } from '@/components/ArticleLayout';
+import { helpMetadata } from '@/lib/seo';
+
+export const metadata = helpMetadata({
+  title: 'Videos and Embeds',
+  description:
+    'Add a YouTube, Vimeo or MP4 video to a livesites page, show another website such as a booking page, or embed a live file from your other apps.',
+  path: '/help/site/videos-and-embeds/',
+});
+
+<ArticleLayout path="site/videos-and-embeds" title="Videos and Embeds" description="Put a video visitors can play on a page, another website such as a booking page, or a live file from your apps." categoryTitle="Your Site" categorySlug="site">
+
+A page can hold a **video** a visitor plays, and an **embed**: another website, or a live file from your other apps. Both take the place of a picture, so they keep its place and its shape.
+
+## Adding One
+
+- **As a section.** Open **Media** on the [bar along the top](/help/site/section-library/), choose **Video** or **Embed**, and press a layout. Each has eight, drawn in your site's own [Style](/help/site/style/).
+- **In a section you have.** Select any picture and press **Video** or **Embed** on the switch at the top of its settings in the Design panel. Press **Picture** to go back; nothing is lost.
+
+**Swap Layout** changes how the section is laid out and keeps your video or embed, and your words.
+
+## Videos
+
+Paste a link in **Add a Video**. These work:
+
+| Link                | Example                                       |
+| ------------------- | --------------------------------------------- |
+| **YouTube**         | A video, a Short or a live stream             |
+| **Vimeo**           | A video, or a private link that anyone can open |
+| **A video file**    | An address starting `https://` that ends in `.mp4`, `.m4v` or `.webm`, up to 25 MB |
+
+There is no uploading a video file. Put it on YouTube or Vimeo, or link to where it is.
+
+A video never plays by itself. A visitor sees a still picture with a play button, and the player, with its sound and controls, opens when they press it. In the Design panel you can set:
+
+- **Title**, read out by screen readers.
+- **Still Picture**: From the Video, or My Own.
+- **When Played**: In Place, or Opens Large over the page.
+- **Start, Captions and Length**: where it starts, captions on from the start for YouTube and Vimeo, or a link to a WebVTT captions file for a video file.
+
+In **Chapters**, each row starts with a time such as `1:05`. Pressing it plays the video from there.
+
+## Another Website
+
+Paste its address in **Add an Embed**. Booking pages and forms you already have elsewhere often work. If a website doesn't let other sites show it, you are told so and offered a **link card** instead: its picture, title and address, which opens it in a new tab.
+
+The website loads only when a visitor presses its button, unless you set **Loads** to As It Nears. The button says which website it is from, and that it may set cookies. An embedded website can't move your page, read it, or open pop-ups.
+
+You can't embed a website whose address is made to look like another company's sign-in page.
+
+## A Live File
+
+Choose **Choose One of My Files**, or paste a link to a file of yours. Diagrams, plans, documents, designs and knowledgebases all work. A livehuddle Space is a place to meet, so it gets a link card.
+
+- Visitors see the file as it is when they open the page, for looking only. They never see comments, or the people on it.
+- With **This Tab Only**, they can open no other tab.
+- **Everyone who visits the site can see the file**, even one that was private, so you need to be allowed to share it. If you aren't, ask someone who can share it to add it.
+- **Stop Sharing** in the Design panel takes the file off the site at once, with no need to publish again. The next time someone loads the page it says **This isn't available any more**, with nothing of the file. The same happens when the file is deleted or archived, or gets a share password. A page already open keeps what it shows until it is loaded again.
+- The file's name and picture come from the file each time. Until they arrive, or if they can't be reached, the page says only what it is, such as **A plan from liveplanner**. Type a **Title** to use your own words instead.
+- A file with a share password can't be embedded.
+
+To put a file's words and pictures into the page in your own Style, as they are when you publish, use [Connected Content](/help/site/connected-content/) instead.
+
+## Free Addresses and Your Own Domain
+
+On a free address (`www.livesites.app/live/your-name`), YouTube and Vimeo videos, other websites and live files open in a new tab when a visitor presses them. On your [own domain](/help/publishing/custom-domains/) they open in the page. A video from a file link plays in the page on both.
+
+## Height and Shape
+
+**Shape** sets how wide a video or an embed is for its height. An embed can have its own **Height** too, and a different one on tablets and phones: pick the device first.
+
+## If a Video or Website Goes Away
+
+A video that has been removed or made private shows **This video isn't available** in its place, and the words and buttons around it still work. Publishing checks every video, website and file again and tells you about any that have gone.
+
+## What Your Visitors' Browsers Load
+
+Until a visitor presses play, nothing is asked of YouTube or Vimeo: the still picture comes from your site. After they press, YouTube or Vimeo sees their IP address and may set its own cookies. The same goes for a website you embed. If you need a cookie notice for those, it is yours to add. The [Privacy Policy](https://www.liveworkspace.app/privacy#livesites-published-sites) says more.
+
+</ArticleLayout>

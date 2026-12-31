@@ -104,6 +104,14 @@ describe('scopedSenderMayRelay (what a scoped session may send)', () => {
     expect(scopedSenderMayRelay(rename, null)).toBe(true);
   });
 
+  // liveworkspace/docs/specs/004-index/connected-tabs.md "A tab's own name".
+  it("refuses a change of a connected tab's file name, set or cleared", () => {
+    const patch = { kind: 'tab-meta', tabId: SCOPE, patch: { targetName: 'Plan' } };
+    expect(scopedSenderMayRelay(patch, SCOPE)).toBe(false);
+    expect(scopedSenderMayRelay({ ...patch, patch: {}, clear: ['targetName'] }, SCOPE)).toBe(false);
+    expect(scopedSenderMayRelay(patch, null)).toBe(true);
+  });
+
   it('fails closed on anything else', () => {
     expect(scopedSenderMayRelay({ kind: 'something-new' }, SCOPE)).toBe(false);
     expect(scopedSenderMayRelay(undefined, SCOPE)).toBe(false);
@@ -119,6 +127,19 @@ describe('opFromScopedSender (a scoped whole-tab op keeps no name)', () => {
       tabId: SCOPE,
       tab: { id: SCOPE, elements: [] },
     });
+  });
+
+  it("drops a connected tab's file name too, with or without a name beside it", () => {
+    const bare = { kind: 'tab', tabId: SCOPE, tab: { id: SCOPE, elements: [] } };
+    const named = { ...op, tab: { ...op.tab, targetName: 'Launch plan' } };
+    expect(opFromScopedSender(named, SCOPE)).toEqual(bare);
+    const only = { ...bare, tab: { ...bare.tab, targetName: 'Launch plan' } };
+    expect(opFromScopedSender(only, SCOPE)).toEqual(bare);
+    expect(opFromScopedSender(only, SCOPE, () => ({ parent: 'top' }))).toEqual({
+      ...bare,
+      tab: { ...bare.tab, parent: 'top' },
+    });
+    expect(opFromScopedSender(only, null)).toBe(only);
   });
 
   it('passes everything else through untouched', () => {

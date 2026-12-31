@@ -16,6 +16,7 @@ import {
   hashedSecret,
   LOCAL_CLIENTS,
   LOCAL_RESOURCE,
+  LOCAL_SERVICE_CLIENT,
   localClientsSql,
   parseExtraOrigins,
   redirectUrisFor,
@@ -103,6 +104,26 @@ describe('localClientsSql', () => {
     expect(await refreshAs(design.clientId, 'wrong')).toBe('invalid_client');
   });
 
+  it("makes the subscription Worker's client one with no app, the one it names", async () => {
+    sql.exec(localClientsSql(NOW));
+    // Filed as an app by an earlier seed or by hand: put back to none.
+    sql.exec(
+      `INSERT INTO oauth_client_app (clientId, app) VALUES ('local-subscription', 'liveplanner.app')`,
+    );
+    sql.exec(localClientsSql(NOW));
+    const { clientId, clientSecret } = LOCAL_SERVICE_CLIENT;
+    expect(
+      sql.prepare('SELECT app FROM oauth_client_app WHERE clientId = ?').get(clientId),
+    ).toBeUndefined();
+    expect(await refreshAs(clientId, clientSecret)).toBe('invalid_grant');
+    const example = readFileSync(
+      fileURLToPath(new URL('../../subscription/.dev.vars.example', import.meta.url).href),
+      'utf8',
+    );
+    expect(example).toContain(`\nACCOUNTS_CLIENT_ID=${clientId}\n`);
+    expect(example).toContain(`\nACCOUNTS_CLIENT_SECRET=${clientSecret}\n`);
+  });
+
   it('runs again over itself, putting a changed client back and leaving registered ones alone', async () => {
     sql.exec(localClientsSql(NOW));
     sql.exec(
@@ -120,7 +141,7 @@ describe('localClientsSql', () => {
         'SELECT (SELECT count(*) FROM oauthClientResource) AS resources, (SELECT count(*) FROM oauthResource) AS apis',
       )
       .get() as { resources: number; apis: number };
-    expect(counts).toEqual({ resources: LOCAL_CLIENTS.length, apis: 1 });
+    expect(counts).toEqual({ resources: LOCAL_CLIENTS.length + 1, apis: 1 });
     const handMade = sql
       .prepare(`SELECT redirectUris FROM oauthClient WHERE clientId = 'hand-made'`)
       .get() as {

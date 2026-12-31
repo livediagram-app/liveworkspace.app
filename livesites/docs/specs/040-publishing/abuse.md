@@ -27,6 +27,10 @@ On every address, whatever the tier:
   form, or its owner's inbox or plan, by posting straight to it. The check is made on livesites's own check page on
   the app's host, never on a site's address, so the token can only come from there; the page a visitor is sent back
   to afterwards is always the site's own address, read from what the host kept, never from the request.
+- An **embedded website**'s address is held to what a link's is, on every address, a custom domain's too: `https` only,
+  no name or password in it, no address of a private network, and never one that reads as another company's sign-in
+  page ("Names that look like someone else's", over its whole hostname). A person is told as they paste it, and a build
+  leaves one out whoever wrote the site ([Video and embeds](../030-site/video-and-embeds.md) "Which links work").
 
 ## Names that look like someone else's
 
@@ -41,7 +45,8 @@ brand from the list (`paypal`, `apple`, `icloud`, `google`, `gmail`, `microsoft`
 `refund`, `confirm`, `auth`), or is a brand alone. "This address looks like it belongs to another company. Choose
 another." The lists are data (`packages/site-build/src/checks/brand-names.ts`) and grow with what is reported.
 
-A site on a custom domain is not held to this: the domain itself shows whose it is.
+A site on a custom domain is not held to this for its own name: the domain itself shows whose it is. The websites it
+embeds are, but for a brand's own address (`paypal.com`), which is no imitation.
 
 ## Reporting a site
 
@@ -53,6 +58,8 @@ A site on a custom domain is not held to this: the domain itself shows whose it 
 - The page asks why (Phishing or Fraud, Malware, Spam, Hate or Harassment, Sexual Content, Impersonation, Copyright,
   Something Else), an optional note (500 characters) and an optional email for a reply; it says the site's owner is
   not told who reported it. It has no script: a plain form posting to the api, which answers with a thank-you page.
+- A report's email, and the moderation door, name the websites the live build embeds (`frameOrigins`), since what is
+  reported may be one of them.
 - Reports are limited per network (5 an hour, IPv4 /24 and IPv6 /56, as the Community's are) and count once per
   network per site.
 

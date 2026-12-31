@@ -11,6 +11,7 @@ import type { ConceptShape } from '@liveworkspace/element-model/concept';
 import type { ShapeElement } from '@liveworkspace/element-model/element';
 import type { WebRows } from '@liveworkspace/element-model/web-components';
 import { ConceptFace } from './ConceptFace';
+import { requestConceptRowEdit } from '../../lib/concept-row-edit';
 import { setConceptTourPreview } from '../../lib/concept-tour-preview';
 
 afterEach(cleanup);
@@ -54,6 +55,48 @@ describe('ConceptFace', () => {
     expect(onSetRows).toHaveBeenCalledWith({
       conceptRows: expect.arrayContaining([{ label: 'UI', note: 'Next.js' }]),
     });
+  });
+
+  // A row just added from the canvas (lib/concept-row-edit.ts) opens once it is drawn, and only then.
+  it('opens a row asked for, its words selected, as soon as it is drawn', () => {
+    const stack = make('layer-stack', { id: 'st' });
+    const face = (element: typeof stack, editable = true) => (
+      <ConceptFace
+        element={element}
+        labelNode={null}
+        accent="#1d4ed8"
+        fill="#ffffff"
+        ink="#0f172a"
+        fontFamily={undefined}
+        editable={editable}
+        onSetRows={vi.fn()}
+      />
+    );
+    const view = render(face(stack));
+    requestConceptRowEdit('st', stack.conceptRows!.length);
+    view.rerender(face({ ...stack }));
+    expect(document.activeElement).toBe(document.body);
+    const grown = { ...stack, conceptRows: [...stack.conceptRows!, { label: 'Layer 5' }] };
+    view.rerender(face(grown));
+    expect(document.activeElement).toBe(screen.getByRole('textbox', { name: 'Layer 5' }));
+    expect(document.getSelection()!.toString()).toBe('Layer 5');
+  });
+
+  it('opens no row on another graphic, on one not editable, or once the request has lapsed', () => {
+    vi.useFakeTimers();
+    try {
+      requestConceptRowEdit('other', 0);
+      show(make('layer-stack', { id: 'st' }));
+      cleanup();
+      requestConceptRowEdit('st', 0);
+      show(make('layer-stack', { id: 'st' }), false);
+      cleanup();
+      vi.advanceTimersByTime(3000);
+      show(make('layer-stack', { id: 'st' }));
+      expect(document.activeElement).toBe(document.body);
+    } finally {
+      vi.useRealTimers();
+    }
   });
 
   it('draws a funnel value beside its tier', () => {

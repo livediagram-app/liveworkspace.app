@@ -2857,6 +2857,10 @@ export const COMPONENT_SCHEMAS: ComponentSchemas = {
       },
       "postId": {
         "type": "string"
+      },
+      "site": {
+        "const": true,
+        "type": "boolean"
       }
     },
     "required": [

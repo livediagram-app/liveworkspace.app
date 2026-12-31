@@ -44,6 +44,8 @@ export async function handleWalkthroughs(ctx: RouteContext): Promise<Response> {
         closed:
           grant.trashed === true ||
           grant.tab !== null ||
+          // A website's link (one-explorer-contracts.md "A site's link"): no recordings, no people.
+          grant.site === true ||
           (post !== null && post.code === grant.shareCode),
       };
     },

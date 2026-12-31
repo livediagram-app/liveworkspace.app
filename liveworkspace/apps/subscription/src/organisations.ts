@@ -26,6 +26,7 @@ import { SERVICE_CALL_TIMEOUT_MS } from './config';
 import { accountsUrl, type Env } from './env';
 import { endGoneOwners } from './gone-owners';
 import { refusal } from './http';
+import { handedToStatements } from './payers/store';
 import { isLive, stateAt, type SubscriptionRow } from './subscriptions/state';
 import {
   applyChange,
@@ -260,7 +261,11 @@ export async function syncOrganisation(
   };
 
   if (!live) {
-    await db.batch([endMirrorsStatement(db, owner, [], now), touch]);
+    await db.batch([
+      endMirrorsStatement(db, owner, [], now),
+      ...handedToStatements(db, owner, []),
+      touch,
+    ]);
     await heard();
     return { covered: [], waiting: [], seats: 0, read: null };
   }
@@ -272,7 +277,11 @@ export async function syncOrganisation(
   );
   if (first === 'unknown') return 'unknown';
   if (first === 'not_found') {
-    await db.batch([endMirrorsStatement(db, owner, [], now), touch]);
+    await db.batch([
+      endMirrorsStatement(db, owner, [], now),
+      ...handedToStatements(db, owner, []),
+      touch,
+    ]);
     // Its own subscription goes too, once accounts says outright that it was deleted: a 404 alone could be a door that
     // is not there.
     await endGoneOwners(env, [owner], now, fetcher);
@@ -317,9 +326,13 @@ export async function syncOrganisation(
       ),
     ),
     endMirrorsStatement(db, owner, keep, now),
+    // The ones it takes on when their own subscription ends: nobody there is asked for a card (payers/notices.ts).
+    ...handedToStatements(db, owner, live.state === 'cancelling' ? [] : waiting.map(teamScope)),
     touch,
   ]);
-  if (seats !== live.seats) await setSeats(env, stripe, live, seats, now);
+  // One set to end keeps the seats it was paid for: nothing more is billed for it.
+  if (seats !== live.seats && live.cancel_at_period_end === 0)
+    await setSeats(env, stripe, live, seats, now);
   await heard();
   return { covered: covered.map((team) => team.id), waiting, seats, read };
 }

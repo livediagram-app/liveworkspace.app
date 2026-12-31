@@ -6,6 +6,7 @@ import type { Currency, PayerScope, PaidTier } from '@liveworkspace/subscription
 import { MOCK_CHECKOUT_TTL_MS, MOCK_PORTAL_TTL_MS } from '../config';
 import { siteOrigin, type Env } from '../env';
 import type { BillingProvider } from './provider';
+import type { PayerAsked } from '@liveworkspace/auth-client';
 
 export const MOCK = 'mock';
 
@@ -48,16 +49,41 @@ export function isSessionId(value: string): boolean {
   return SESSION_ID.test(value);
 }
 
-/** A checkout that has not expired, or null. */
-export function readMockCheckout(
-  db: D1Database,
-  id: string,
-  now: number,
-): Promise<MockCheckoutRow | null> {
+/** A checkout, expired or not: one that is stays until the sweep drops it. */
+export function readMockCheckout(db: D1Database, id: string): Promise<MockCheckoutRow | null> {
   return db
-    .prepare('SELECT * FROM mock_checkout_sessions WHERE id = ? AND expires_at > ?')
-    .bind(id, now)
+    .prepare('SELECT * FROM mock_checkout_sessions WHERE id = ?')
+    .bind(id)
     .first<MockCheckoutRow>();
+}
+
+/** The checkouts these people have open for spaces, and since when, as accounts is asked about them. */
+export const openMockCheckoutsBy = (
+  db: D1Database,
+  people: readonly string[],
+  now: number,
+  limit: number,
+) =>
+  db
+    .prepare(
+      `SELECT id AS session, owner, created_by AS account, created_at AS since FROM mock_checkout_sessions
+       WHERE created_by IN (SELECT value FROM json_each(?)) AND expires_at > ? AND owner NOT LIKE 'p:%' LIMIT ?`,
+    )
+    .bind(JSON.stringify(people), now, limit)
+    .all<PayerAsked & { session: string }>();
+
+/** The statement that expires one checkout, or whatever an owner has open, as Stripe's are. */
+export function closeMockCheckouts(
+  db: D1Database,
+  which: { session: string } | { owner: PayerScope },
+  now: number,
+): D1PreparedStatement {
+  const [column, value] = 'session' in which ? ['id', which.session] : ['owner', which.owner];
+  return db
+    .prepare(
+      `UPDATE mock_checkout_sessions SET expires_at = ?1 WHERE ${column} = ?2 AND expires_at > ?1`,
+    )
+    .bind(now, value);
 }
 
 /** The statement that ends a checkout, for a batch or on its own. */
@@ -84,7 +110,7 @@ export function mockProvider(env: Env): BillingProvider {
     name: MOCK,
     async startCheckout(start, now) {
       const id = sessionId();
-      await db
+      const opened = db
         .prepare(
           `INSERT INTO mock_checkout_sessions
              (id, owner, owner_name, tier, seats, currency, unit_amount, return_to, created_by, created_at, expires_at)
@@ -102,8 +128,9 @@ export function mockProvider(env: Env): BillingProvider {
           start.by,
           now,
           now + MOCK_CHECKOUT_TTL_MS,
-        )
-        .run();
+        );
+      // One open for an owner at a time, as at Stripe: the last is closed as this one opens.
+      await db.batch([closeMockCheckouts(db, { owner: start.owner }, now), opened]);
       return { url: `${site}/subscription/checkout?session=${id}` };
     },
     async openPortal(open, now) {

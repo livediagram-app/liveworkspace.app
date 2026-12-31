@@ -1,5 +1,5 @@
 // The category bar's galleries (docs/specs/004-interface-design/site-editor.md "The category bar"): the Section
-// Library's kinds gathered into five galleries on the bar, and Connected and Concepts in More, each a gallery whose kinds are its
+// Library's kinds gathered into six galleries on the bar, and Connected and Concepts in More, each a gallery whose kinds are its
 // sub-categories down the side. Every kind is in exactly one gallery. Pure: the bar, its requests and the tests read it.
 import { CONNECTED_KINDS, type SectionKind } from '@livesites/design/site';
 import { APP_SITES } from '@liveworkspace/sites';
@@ -31,6 +31,13 @@ export const SITE_GALLERIES: readonly SiteGallery[] = [
     icon: 'layers',
     blurb: 'What you do and show: features, words, pictures, work, people, answers.',
     kinds: ['features', 'text', 'gallery', 'work', 'team', 'faq'],
+  },
+  {
+    id: 'media',
+    label: 'Media',
+    icon: 'play',
+    blurb: 'A film to play, another website, or a live file from your apps.',
+    kinds: ['video', 'embed'],
   },
   {
     id: 'proof',

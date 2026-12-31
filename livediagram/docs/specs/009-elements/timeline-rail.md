@@ -11,7 +11,8 @@ spec's "Timeline".
 - **Milestones**: 2 to 8 rows (`conceptRows`), each a name (`label`) and an optional when (`note`): a date, a quarter, a
   sprint. A new Timeline is 720 × 240 with four: Kick-off · Jan, First prototype · Mar, Beta with customers · Jun,
   Launch · Sep.
-- **Add Milestone** on the quick-connect "+" ring adds one at the end, up to 8.
+- **Add Milestone**, from its ghost at the end of the line ([Next-item ghosts](../008-canvas/next-item-ghosts.md)) or its
+  toolbar, adds one at the end, up to 8.
 - **Borderless**: the Timeline paints its own spine, dots and words, so it takes no border, fill or label of its own;
   the Border controls are not offered (`SELF_PAINTING_SHAPES`).
 - **Point fields read once**: an element of this kind that carries `railCount` and `railLabels` and no rows opens with

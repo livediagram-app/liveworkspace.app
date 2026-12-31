@@ -13,7 +13,7 @@ import {
 } from '../scripts/items-rebuild-check';
 import { body, call, makeItem, person, useHarness } from './test-support';
 
-// 0047_items_livepeople.sql (livepeople/docs/specs/016-platform/platform-registration.md,
+// 0048_items_livepeople.sql (livepeople/docs/specs/016-platform/platform-registration.md,
 // liveworkspace/docs/specs/004-index/blueprints/items.md "Rebuilding items"): items takes livepeople's People, and
 // the rebuild keeps every row of items and of every table that cascades from it, with their indexes, foreign keys
 // and cascades.

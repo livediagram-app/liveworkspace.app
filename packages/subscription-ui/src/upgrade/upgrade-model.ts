@@ -1,6 +1,7 @@
 // What can be done about Pro for the space chosen (subscription.md "Billing": only a space's admins may subscribe it or
 // manage its billing). Plain data from the person's own subscription, so the dialogs only draw it.
 import type { MeResponse, OwnerScope } from '@liveworkspace/subscription';
+import { askPayer, mayManageBilling } from '../payer/payer-copy';
 import type { Space } from '../spaces';
 
 export type UpgradeAction =
@@ -37,9 +38,19 @@ export function upgradeAction(
     return admin
       ? { kind: 'checkout', owner, label: UPGRADE_LABEL }
       : { kind: 'ask_admin', owner, label: 'Ask an Admin' };
-  if (!admin)
-    return { kind: 'none', label: UPGRADE_LABEL, reason: `${space.name} is already on Pro` };
-  return space.paidBy
-    ? { kind: 'organisation', organisationId: space.paidBy, label: 'Manage Billing' }
-    : { kind: 'portal', owner, label: 'Manage Billing' };
+  if (admin && space.paidBy)
+    return { kind: 'organisation', organisationId: space.paidBy, label: 'Manage Billing' };
+  if (mayManageBilling(space.summary, admin))
+    return { kind: 'portal', owner, label: 'Manage Billing' };
+  const { payer } = space.summary;
+  // Somebody else's card pays (subscription.md "Whose card pays"): an admin may add their own once theirs is to stop.
+  if (admin && payer?.addCard) return { kind: 'checkout', owner, label: 'Add a Card' };
+  return {
+    kind: 'none',
+    label: UPGRADE_LABEL,
+    reason:
+      admin && payer && !payer.left
+        ? askPayer(payer, space.name)
+        : `${space.name} is already on Pro`,
+  };
 }

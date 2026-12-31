@@ -6,6 +6,7 @@
 import { isIndexRefusal } from '@liveworkspace/index-client';
 import {
   COMMUNITY_UNKNOWN_AUTHOR,
+  SITE_VISIT,
   parseStoredLevel,
   type CommunityShareInfo,
   type DocumentResponse,
@@ -54,8 +55,8 @@ async function _apiLoadShared(
       documentGrantRefusal(id, share),
       documentGrantRefusalDomains(id, share),
     );
-  // A community link is a view link to every tab, so only such a link can be one: its post is asked beside the read.
-  const maybeCommunity = grant.level === 'view' && grant.tabId === null;
+  // A community link and a website's link (which may hold one tab) are view links, so only a view link is asked about.
+  const maybeCommunity = grant.level === 'view';
   const [res, community] = await Promise.all([
     apiFetch(`${API_BASE}/documents/${encodeURIComponent(id)}`, {
       headers: await apiHeaders(ownerId, { share: code }),
@@ -95,6 +96,8 @@ async function apiLoadCommunityPostOf(
 // read as a Community one opens as an ordinary view link.
 export function readCommunityShareInfo(raw: unknown): CommunityShareInfo | null {
   if (!raw || typeof raw !== 'object') return null;
+  // A website showing the file: content alone, with no post to name (one-explorer-contracts.md "A site's link").
+  if ((raw as { site?: unknown }).site === true) return SITE_VISIT;
   const { postId, author } = raw as { postId?: unknown; author?: unknown };
   if (typeof postId !== 'string' || !postId || !author || typeof author !== 'object') return null;
   const a = author as { name?: unknown; color?: unknown; picture?: unknown };

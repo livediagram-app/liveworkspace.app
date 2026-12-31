@@ -18,6 +18,7 @@ import type { SectionRole } from './page-shell';
 import { preloadLink, rewritePictures, type PictureUse } from './pictures';
 import { elementRanges, sectionRanges } from './tree';
 import { rewriteVideos } from './videos';
+import { pageFrames, rewriteVideoFiles } from './media/media';
 import type { BuildInput, BuildProblem, PageWeight } from './types';
 
 export type DrawnPage = {
@@ -26,6 +27,8 @@ export type DrawnPage = {
   pageId: string;
   /** The connected kinds it draws, for its scripts. */
   kinds: Set<string>;
+  /** The origins its frames may show (media/media.ts). */
+  frames: string[];
   /** Background videos the build had no copy of: left out, their posters shown. */
   videosMissing: string[];
   /** The body after pictures, unsafe links and hoisted styles. */
@@ -109,6 +112,7 @@ export function drawPage(
   const rendered = input.render(site, target.pageId, {
     ...(connected ? { connected } : {}),
     ...(target.item ? { item: target.item } : {}),
+    ...(input.media ? { media: input.media } : {}),
   });
   const roles = rolesOf(site, target.pageId);
   let html = rendered.html;
@@ -127,7 +131,8 @@ export function drawPage(
   const pictures = rewritePictures(html, imgTags, assets, sizes, heroRange, headerRange);
   // Background videos play the site's own copy, or are left out for their poster (videos.ts).
   const videos = rewriteVideos(pictures.html, assets);
-  const safe = withoutUnsafeLinks(videos.html, scanTags(videos.html));
+  const played = rewriteVideoFiles(videos.html, assets);
+  const safe = withoutUnsafeLinks(played, scanTags(played));
   html = safe.html;
   const hoisted = hoist(html);
   html = hoisted.html;
@@ -153,6 +158,7 @@ export function drawPage(
     lcpImageBytes: hero ? hero.phoneBytes : 0,
     missing: pictures.missing,
     videosMissing: videos.missing,
+    frames: pageFrames(site, target.pageId, input.media ?? {}),
     unlabelled: pictures.unlabelled,
     unsafe: safe.dropped,
   };

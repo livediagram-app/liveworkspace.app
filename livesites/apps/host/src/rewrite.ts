@@ -3,7 +3,8 @@
 // `/live/<name>` in front of each one it answers, in HTML, CSS and redirects. Builds stay the same files at every
 // address. Absolute URLs (canonical, og, sitemap) are never touched: the build's origin already names them.
 
-/** Attributes that hold one URL. `data-docs-search` and `data-docs-root` are the docs search's (connected-docs.ts). */
+/** Attributes that hold one URL. `data-docs-search` and `data-docs-root` are the docs search's (connected-docs.ts),
+ *  `data-ask` one of our own files' (site-file.ts). */
 const URL_ATTRIBUTES = [
   'href',
   'src',
@@ -14,6 +15,7 @@ const URL_ATTRIBUTES = [
   'xlink:href',
   'data-docs-search',
   'data-docs-root',
+  'data-ask',
 ] as const;
 /** Attributes that hold a list of `<url> <descriptor>` candidates. */
 const SRCSET_ATTRIBUTES = ['srcset', 'imagesrcset'] as const;

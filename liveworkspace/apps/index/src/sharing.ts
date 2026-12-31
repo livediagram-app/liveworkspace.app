@@ -9,6 +9,7 @@ import {
   isApp,
   isLevel,
   linkLevelOffered,
+  SITE_LINK_APPS,
   SHARE_LINK_EXPIRIES,
   SHARE_LINK_EXPIRY_MS,
   SHARE_LINKS_PER_ITEM,
@@ -72,6 +73,8 @@ type LinkRow = {
   expires_at: number | null;
   created_at: number;
   public: number;
+  // A site's link (one-explorer-contracts.md "A site's link"): the site it shows the item on.
+  site_id: string | null;
 };
 
 const toLink = (row: LinkRow): ShareLink => ({
@@ -83,9 +86,11 @@ const toLink = (row: LinkRow): ShareLink => ({
   expiresAt: row.expires_at,
   createdAt: row.created_at,
   public: row.public === 1,
+  ...(row.site_id ? { siteId: row.site_id } : {}),
 });
 
-const LINK_COLUMNS = 'code, item_id, level, tab_id, expiry, expires_at, created_at, public';
+const LINK_COLUMNS =
+  'code, item_id, level, tab_id, expiry, expires_at, created_at, public, site_id';
 const LINK_COLUMNS_SL = LINK_COLUMNS.split(', ')
   .map((column) => `sl.${column}`)
   .join(', ');
@@ -267,9 +272,19 @@ export async function handleItemShare(ctx: RouteContext, id: string): Promise<Re
     if (body.level !== undefined && !isLevel(body.level)) return badRequest('invalid_level');
     const isPublic = body.public === true;
     if (isPublic && isPrivateFile(row.app)) return badRequest('private_file');
+    // A site's link names its site, is always `view`, never lapses and is never a Community post's.
+    if (body.siteId !== undefined && (!isId(body.siteId) || isPublic)) return badRequest();
+    const siteId = (body.siteId as string | undefined) ?? null;
+    // An app that doesn't read the grant's `site` would open a site's link as an ordinary one, comments and people shown.
+    if (siteId && !SITE_LINK_APPS.includes(row.app)) return badRequest();
     // A level the item's app no longer offers (livehuddle's Viewer) is refused, never mapped; a public link is
     // always `view`, outside the table.
-    if (body.level !== undefined && !isPublic && !linkLevelOffered(row.app, body.level as Level))
+    if (
+      body.level !== undefined &&
+      !isPublic &&
+      !siteId &&
+      !linkLevelOffered(row.app, body.level as Level)
+    )
       return badRequest('level_not_offered');
     const tab = readTab(body.tabId);
     if (tab === INVALID) return badRequest('invalid_tab');
@@ -279,25 +294,29 @@ export async function handleItemShare(ctx: RouteContext, id: string): Promise<Re
       !(SHARE_LINK_EXPIRIES as readonly unknown[]).includes(body.expiry)
     )
       return badRequest('invalid_expiry');
-    const expiry: ShareLinkExpiry = (body.expiry as ShareLinkExpiry | undefined) ?? 'never';
+    const expiry: ShareLinkExpiry = siteId
+      ? 'never'
+      : ((body.expiry as ShareLinkExpiry | undefined) ?? 'never');
     const now = Date.now();
     const link: LinkRow = {
       code: generateShareCode(),
       item_id: id,
-      level: isPublic
-        ? 'view'
-        : ((body.level as Level | undefined) ?? APP_DEFAULT_LINK_LEVEL[row.app]),
+      level:
+        isPublic || siteId
+          ? 'view'
+          : ((body.level as Level | undefined) ?? APP_DEFAULT_LINK_LEVEL[row.app]),
       tab_id: tab ?? null,
       expiry,
       expires_at: expiry === 'never' ? null : now + SHARE_LINK_EXPIRY_MS[expiry],
       created_at: now,
       public: isPublic ? 1 : 0,
+      site_id: siteId,
     };
     // The cap is checked inside the insert; the event only when it made one.
     const [res] = await db.batch([
       db
         .prepare(
-          `INSERT INTO share_links (${LINK_COLUMNS}) SELECT ?, ?, ?, ?, ?, ?, ?, ?
+          `INSERT INTO share_links (${LINK_COLUMNS}) SELECT ?, ?, ?, ?, ?, ?, ?, ?, ?
          WHERE (SELECT COUNT(*) FROM share_links WHERE item_id = ?) < ?`,
         )
         .bind(
@@ -309,6 +328,7 @@ export async function handleItemShare(ctx: RouteContext, id: string): Promise<Re
           link.expires_at,
           now,
           link.public,
+          link.site_id,
           id,
           SHARE_LINKS_PER_ITEM,
         ),
@@ -397,8 +417,8 @@ export async function handleShareCode(ctx: RouteContext): Promise<Response> {
       !linkLevelOffered(loaded.row.app, body.level as Level)
     )
       return badRequest('level_not_offered');
-    // A public link (a Community post's) is always `view`.
-    if (link.public && body.level !== undefined && body.level !== 'view')
+    // A public link (a Community post's) and a site's link are always `view`.
+    if ((link.public || link.site_id) && body.level !== undefined && body.level !== 'view')
       return badRequest('level_not_offered');
     const tab = readTab(body.tabId);
     if (tab === INVALID) return badRequest('invalid_tab');
@@ -461,7 +481,7 @@ export async function handleShareCode(ctx: RouteContext): Promise<Response> {
 async function resolveShare(ctx: RouteContext, code: string): Promise<Response> {
   const { env, caller } = ctx;
   const link = await env.INDEX_DB.prepare(
-    `SELECT sl.code, sl.item_id, sl.level, sl.tab_id, sl.public, sp.hash, ${SIGN_IN_COLUMNS}
+    `SELECT sl.code, sl.item_id, sl.level, sl.tab_id, sl.public, sl.site_id, sp.hash, ${SIGN_IN_COLUMNS}
      FROM share_links sl
      LEFT JOIN share_passwords sp ON sp.item_id = sl.item_id
      ${SIGN_IN_JOIN('sl')}
@@ -476,16 +496,20 @@ async function resolveShare(ctx: RouteContext, code: string): Promise<Response> 
         tab_id: string | null;
         hash: string | null;
         public: number;
+        site_id: string | null;
       } & SignInColumns
     >();
   if (!link) return notFound();
   const row = await getItemRow(env, link.item_id);
   if (!row || row.trashed_at !== null) return notFound();
+  // A website shows no file that has been put away (one-explorer-contracts.md "A site's link").
+  if (link.site_id && isArchived(row)) return notFound();
   const person = caller.person;
   if (person?.app && person.app !== row.app) return notFound();
   // A public link (a Community post's) opens at its own level for everyone, its author and their team included
   // (access.ts accessTo).
-  let access: Access | Response | null = link.public ? null : await ownAccess(env, row, person);
+  let access: Access | Response | null =
+    link.public || link.site_id ? null : await ownAccess(env, row, person);
   if (!access) {
     // The code is in the path, so the password header may come alone.
     const password = ctx.request.headers.get(SHARE_PASSWORD_HEADER) || null;
@@ -500,7 +524,7 @@ async function resolveShare(ctx: RouteContext, code: string): Promise<Response> 
     );
     if (access instanceof Response) return access;
     // A public link (a Community post's) is not kept under Shared, and its author is not told of the visit.
-    if (person && !link.public) {
+    if (person && !link.public && !link.site_id) {
       const [visit] = await env.INDEX_DB.batch([
         firstVisitStatement(env, person.id, row.id),
         sharedWithUpsert(env, person.id, row.id, code, Date.now()),
@@ -517,7 +541,13 @@ async function resolveShare(ctx: RouteContext, code: string): Promise<Response> 
   }
   const [item] = await decorate(env, person, [row], new Map([[row.id, access]]));
   // `public`: a Community post's link, whose live image and card its app decides on (liveworkspace/docs/specs/006-media/previews.md).
-  return json({ item, level: access.level, tabId: access.tabId, public: link.public === 1 });
+  return json({
+    item,
+    level: access.level,
+    tabId: access.tabId,
+    public: link.public === 1,
+    ...(link.site_id ? { siteId: link.site_id } : {}),
+  });
 }
 
 // GET /shared and DELETE /shared/:itemId.

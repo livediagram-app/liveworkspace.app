@@ -2,14 +2,11 @@
 // connector directory"): a title, the read-only or destructive hint, a name of 64 characters or fewer and a
 // description that says what it does. Read from the server card, which lists exactly what /mcp offers, so a new tool
 // that misses one fails here before review would.
-import { describe, expect, it, vi } from 'vitest';
+import { describe, expect, it } from 'vitest';
 import type { Tool } from '@modelcontextprotocol/sdk/types.js';
 import { directoryProblems } from '@liveworkspace/mcp-kit/directory';
 import { serverCard } from '@liveworkspace/mcp-kit/listing';
 import type { Env } from '@liveworkspace/mcp-kit/env';
-
-// The resvg WASM renderer cannot load in plain node (see tools.test.ts); listing never renders.
-vi.mock('./image-result', () => ({ imageResult: () => ({ content: [] }) }));
 
 import { LISTING } from './listing';
 import { buildServer } from './server';

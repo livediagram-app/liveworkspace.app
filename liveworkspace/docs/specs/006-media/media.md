@@ -368,7 +368,8 @@ The MCP's `upload_image` reads a picture's width and height from its bytes, as t
 browser's decode: `@liveworkspace/media`'s `imageDimensions` parses the PNG `IHDR`, a JPEG's first frame header, the
 GIF screen descriptor and the WebP `VP8 `, `VP8L` and `VP8X` headers, without decoding a pixel, and turns that size by the
 JPEG's or PNG's Orientation, so a phone's portrait photo is as tall as it is shown. A picture whose size it cannot read
-is refused before it is sent.
+is refused before it is sent. An SVG never reaches the service: the MCP makes it safe and sends the PNG it draws ([An SVG
+logo](../021-mcp/mcp.md#an-svg-logo)).
 
 ## With Pro on
 

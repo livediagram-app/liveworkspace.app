@@ -143,6 +143,9 @@ arrows' space from the first frame ([Canvas and palette](../008-canvas/canvas-an
 
 ## Rows that come and go
 
+**A next-item ghost** fades in over 500 ms ([Next-item ghosts](../008-canvas/next-item-ghosts.md) "Fade"): canvas motion,
+slower than the chrome on purpose, so a suggestion is never taken for a real item arriving.
+
 **On the canvas too** (owner, 2026-11-23). A concept graphic's row (a chevron stage, a pyramid tier, a cycle step, a
 layer) eases in about its own middle when it is added, and the rows that stay settle when one is removed. Only a
 change to the graphic's own rows moves anything: selecting it, or its first paint, moves nothing. Reduced motion

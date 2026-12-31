@@ -58,7 +58,7 @@ describe('folder cards on the Explorer page', () => {
     expect(asked[0]!.args[1]).toEqual({});
     const f1 = document.querySelector('[data-folder-card="f1"]')!;
     // Five items and a subfolder: the newest three stand as papers, and the pocket counts them all.
-    expect(f1.querySelectorAll('[data-thumb]')).toHaveLength(3);
+    await waitFor(() => expect(f1.querySelectorAll('[data-thumb]')).toHaveLength(3));
     expect(f1.querySelector('[data-folder-count]')!.textContent).toBe('1 folder · 5 files');
     expect(document.querySelector('[data-folder-card="f3"] [data-folder-count]')!.textContent).toBe(
       'Empty',

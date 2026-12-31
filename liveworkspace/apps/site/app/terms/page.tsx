@@ -267,6 +267,13 @@ const SECTIONS: LegalSection[] = [
           details, or use an address made to look like another company&rsquo;s.
         </p>
         <p>
+          That includes what you show from elsewhere. Embed only a video or website you may show,
+          follow its provider&rsquo;s terms, and tell your visitors about its cookies where the law
+          asks you to. A file you embed from another of our apps can be seen by everyone who visits
+          the site, so embed only what you are allowed to make public. The video or website itself
+          is its provider&rsquo;s, not ours, and may change or stop working.
+        </p>
+        <p>
           Anyone can report a published site from the Report page every site has. A site on a free
           address reported for phishing, fraud or malware from several networks within a day may be
           put on hold until we look at it. We may take down a site that breaks these terms: it stops
@@ -361,6 +368,14 @@ const SECTIONS: LegalSection[] = [
                 paid for, and you can resume before then. If a renewal payment fails, Pro carries on
                 for 7 days (or to the end of the month already paid for, if later) while you update
                 your card; then the subscription ends.
+              </li>
+              <li>
+                <strong>If you leave a space you pay for,</strong> are removed from it or close your
+                account, your card is not charged for it again. Pro stays on for the space to the
+                end of the month you paid for. Another admin can keep Pro by adding their own card,
+                which is first charged when that month ends. The same applies to an organisation
+                when you stop being one of its admins. Staying in the space without being an admin
+                does not stop your subscription: cancel it in Manage Billing.
               </li>
               <li>
                 <strong>When Pro ends</strong> you move to Free. Nothing you made is deleted, but

@@ -53,7 +53,8 @@ Banned synonyms: "point", "node" or "tick" for a milestone; "date" as an identif
 2. **Rows.** Every row write goes through the concept graphics path (`boundConceptRows`, the Rows section, in-place
    editing), within `CONCEPT_ROWS['timeline-rail']` = `{ min: 2, max: 8, noun: 'Milestone', noteNoun: 'When' }` (D13).
    An added row is named `Milestone n`; the when's placeholder is "When".
-3. **Add Milestone.** The quick-connect ring offers "Add Milestone" ("Add another milestone to the end.") while the
+3. **Add Milestone.** The ghost past the last milestone (`lib/concept-ghosts.ts`), or, while none shows, the
+   quick-connect ring, offers "Add Milestone" ("Add another milestone to the end.") while the
    Timeline has fewer than 8 rows.
 4. **Read.** `normaliseConcept` runs on every stored element: with `conceptRows`, the list is cut to 8 and filled to 2
    with `Milestone n`; without them, `railToTimeline` makes them from the point fields.

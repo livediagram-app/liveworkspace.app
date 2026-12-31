@@ -34,6 +34,8 @@ type LinkRow = {
   tab_id: string | null;
   hash: string | null;
   public: number;
+  // The site it was made for: a site's link (sharing.ts).
+  site_id: string | null;
 } & Partial<SignInColumns>;
 
 // The live link a caller holds for an item: the code they sent, or else the one they opened it through
@@ -42,7 +44,7 @@ async function linkFor(env: Env, itemId: string, caller: Caller): Promise<LinkRo
   const now = Date.now();
   if (caller.share) {
     return env.INDEX_DB.prepare(
-      `SELECT sl.code, sl.level, sl.tab_id, sl.public, sp.hash, ${SIGN_IN_COLUMNS} FROM share_links sl
+      `SELECT sl.code, sl.level, sl.tab_id, sl.public, sl.site_id, sp.hash, ${SIGN_IN_COLUMNS} FROM share_links sl
        LEFT JOIN share_passwords sp ON sp.item_id = sl.item_id
        ${SIGN_IN_JOIN('sl')}
        WHERE sl.code = ? AND sl.item_id = ? AND ${LIVE_LINK('sl')}`,
@@ -52,7 +54,7 @@ async function linkFor(env: Env, itemId: string, caller: Caller): Promise<LinkRo
   }
   if (!caller.person) return null;
   return env.INDEX_DB.prepare(
-    `SELECT sl.code, sl.level, sl.tab_id, sl.public, sp.hash, ${SIGN_IN_COLUMNS} FROM shared_with sw
+    `SELECT sl.code, sl.level, sl.tab_id, sl.public, sl.site_id, sp.hash, ${SIGN_IN_COLUMNS} FROM shared_with sw
      JOIN share_links sl ON sl.code = sw.share_code AND sl.item_id = sw.item_id
      LEFT JOIN share_passwords sp ON sp.item_id = sl.item_id
      ${SIGN_IN_JOIN('sl')}
@@ -80,7 +82,9 @@ export async function linkAccess(
   person: Person | null = null,
 ): Promise<Access | Response> {
   const itemId = row.id;
-  if ((link.hash || ruleIsOn(row.app, link)) && link.public) return notFound();
+  // A site's link is a viewing surface for everyone too, closed the same way behind a password or a rule.
+  const open = !!link.public || link.site_id !== null;
+  if ((link.hash || ruleIsOn(row.app, link)) && open) return notFound();
   // A team's, while its organisation has Community publishing off: closed as well (community-spaces.ts).
   if (link.public && !(await publicLinkOpens(env, row))) return notFound();
   const outside = signInRefusal(row.app, link, person);
@@ -101,11 +105,12 @@ export async function linkAccess(
   }
   return {
     // A public link is a viewing surface for everyone, whatever level its row holds.
-    level: link.public ? 'view' : link.level,
+    level: open ? 'view' : link.level,
     tabId: link.tab_id,
     via: 'link',
     code: link.code,
-    ...(link.public ? { public: true as const } : {}),
+    ...(open ? { public: true as const } : {}),
+    ...(link.site_id ? { site: link.site_id } : {}),
   };
 }
 
@@ -124,7 +129,7 @@ export async function accessTo(env: Env, row: ItemRow, caller: Caller): Promise<
   // Nobody's link opens it: someone added to its owner's My Work since their token was minted is in that space now.
   // Asked only here, so a link's visitor waits on nothing.
   if (!own && !link && caller.person) own = await joinedMyWork(env, row, caller.person);
-  if (own && !link?.public) return own;
+  if (own && !link?.public && !link?.site_id) return own;
   // An item the caller can't reach answers as missing, revealing nothing. The code they sent for it is a wrong one.
   if (row.trashed_at !== null || !link) {
     return (caller.share && (await wrongCodeRefusal(env, caller.share))) || notFound();

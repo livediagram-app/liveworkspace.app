@@ -38,7 +38,7 @@ the third rebuild (`0045_items_livesites.sql`, rehearsed on a production export 
 livepeople (its kind `person`, a person's "Person") is an app since its registration
 ([livepeople's platform registration](../../../../livepeople/docs/specs/016-platform/platform-registration.md)): every link level (Editor, Participant,
 Viewer), **Viewer** the default, as what is shared is a private record. Its apiNoun is `person` and its editor route
-`/person/<id>`. The `items` table takes `livepeople` and `person` since the fourth rebuild (`0047_items_livepeople.sql`, to be
+`/person/<id>`. The `items` table takes `livepeople` and `person` since the fourth rebuild (`0048_items_livepeople.sql`, to be
 rehearsed on a production export before it deploys: [blueprints/items.md](blueprints/items.md#rebuilding-items)), and nothing
 pushes one until `INDEX_KEY_LIVEPEOPLE` is set. The index is told how many records a file holds, never what is in one.
 
@@ -955,6 +955,20 @@ level, tabId, expiry, expiresAt, createdAt, public}`. Managing them needs the ow
   removes it with the post. Restoring an item from the Trash deletes it in the restore's own batch, and tells the app
   (`/revoke`): the item's other links come back with it, a post never does
   ([community.md](../007-community/community.md#what-lives-where)).
+- **A site's link** (`POST /items/:id/share {siteId}`, Work Tracker 2110): the link a livesites site
+  embeds a file by ([Video and embeds](../../../../livesites/docs/specs/030-site/video-and-embeds.md) "Our own files").
+  It is always `view`, never expires, and belongs to that one site (`share_links.site_id`). Making one needs what making
+  any link does, on an item of an app that answers it with content alone (`SITE_LINK_APPS`: livediagram, liveplanner,
+  livedocuments, livedesign, liveknowledge); for any other app's item, a livehuddle Space's among them, it is a 400,
+  since that app would open it as an ordinary view link. The site named isn't checked here: a publish refuses a link that isn't its own site's, so naming another
+  gains nothing. It opens as a public link does: content alone, for
+  everyone the same, whoever they are; no Shared entry, no notice and no visit in the History; closed while the item has
+  a share password or a sign-in rule. Its grant carries `site: true`, which the item's app reads as it reads a Community
+  post's: comments, their authors and the people on actions leave on the server, the realtime room refuses it, and it
+  copies nothing. `GET /share/:code` answers its `siteId`, so a publish can tell the site's own link from any other, and is a 404 once the
+  item is archived. `GET /items/:id` through one answers `site: true` and no `publicCode`, so its preview is drawn for a
+  website's visitor ([previews.md](../006-media/previews.md) "A site's link"). The
+  Share dialog lists it as **On a Website**, with Revoke, which takes the file off the site at once.
 - `GET /items/:id/community`: where the item and the caller stand for the Community, for the item's app to decide by
   ([community.md](../007-community/community.md#who-may-publish-edit-and-remove)): `{joined, admin, space, spaceName,
 organisation, organisationName, publishing, putAway}`, as accounts says now. Only for its owner or a member: a link's

@@ -41,7 +41,9 @@ describe('cycleTourSteps', () => {
     const sel = (id: string) => steps.find((s) => s.id === id)!.selector!(api());
     expect(sel('first')).toBe('[data-element-id="cy"] [data-concept-row="0"]');
     expect(sel('centre')).toBe('[data-element-id="cy"] [data-tour-part="concept-centre"]');
-    expect(sel('add')).toBe('[data-quick-ring] button[aria-label="Add Step"]');
+    expect(sel('add')).toBe(
+      '[data-next-ghost][aria-label="Add Step"], [data-quick-ring] button[aria-label="Add Step"]',
+    );
     expect(steps[0]!.body).toContain('Its 4 steps');
   });
 

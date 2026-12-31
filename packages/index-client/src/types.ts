@@ -124,6 +124,8 @@ export type ShareLink = {
   // A connected tab's pass (connected-tabs.md): the item whose tab it was made for, for the Share dialog's
   // "Connected from <host>". Only on the item's own share list; absent for any other link.
   connection?: ShareLinkConnection;
+  // A site's link: the livesites site it shows the item on, view only and content alone. Absent for any other.
+  siteId?: string;
 };
 
 export type ShareLinkConnection = { hostItemId: string; hostApp: App; hostTitle: string };
@@ -468,45 +470,7 @@ export type CalendarCard = {
   updatedAt: number;
 };
 
-// The grant: an ES256 JWT signed by the index.
-export type GrantClaims = {
-  iss: string;
-  // The item's app.
-  aud: App;
-  // `user_…`, `guest_…`, or `link:<code>` for a link visitor with no identity.
-  sub: string;
-  item: string;
-  level: Level;
-  tab: string | null;
-  team: string | null;
-  // The item's owner as the index has it now. Absent from a grant signed before the index named it.
-  owner?: string;
-  // Set on a grant for an item in the Trash (only its owner and team are granted one): the app answers it as
-  // trashed (410 `document_trashed` on livediagram), not as missing.
-  trashed?: true;
-  // The share code the access came through, whoever holds the grant (a person who opened the link before
-  // included), so an app never has to take the caller's word for it. Absent for the owner and the team.
-  link?: string;
-  iat: number;
-  // The same moment as `iat` in epoch milliseconds (one-explorer-contracts.md "Grants"). Absent from a grant signed
-  // before the index added it: such a grant orders only to the second.
-  iatMs?: number;
-  exp: number;
-  jti: string;
-};
-
-export type GrantResponse = {
-  grant: string;
-  level: Level;
-  tabId: string | null;
-  // Epoch ms.
-  expiresAt: number;
-  // The item is in the Trash (as the grant's `trashed` claim says).
-  trashed?: true;
-  // The share code the access came through (the grant's `link` claim), sent or not: a visitor reopening the item by
-  // its own address is still that link's visitor. Absent for the owner and the team.
-  link?: string;
-};
+export type { GrantClaims, GrantResponse } from './grant-types';
 
 export type Page<T, K extends string> = { [key in K]: T[] } & { nextCursor: string | null };
 
@@ -651,6 +615,8 @@ export type CreateShareLinkInput = {
   expiry?: ShareLinkExpiry;
   // A public link (ShareLink.public): closed, not asking, while the item has a share password.
   public?: boolean;
+  // A site's link (ShareLink.siteId): always `view`, never lapses, closed while the item has a password or a rule.
+  siteId?: string;
 };
 export type UpdateShareLinkInput = { level?: Level; tabId?: string | null };
 
@@ -679,11 +645,23 @@ export type ShareSignInInput = { requireAccount: boolean; domains: readonly stri
 export type ShareAccess = { code: string; password?: string | null };
 
 // `public`: a Community post's link (liveworkspace/docs/specs/006-media/previews.md). Absent from an index that predates it.
-export type ShareResolution = { item: Item; level: Level; tabId: string | null; public?: boolean };
+export type ShareResolution = {
+  item: Item;
+  level: Level;
+  tabId: string | null;
+  public?: boolean;
+  siteId?: string;
+};
 
 // `GET /items/:id`: the item, and how the caller reaches it: the one tab a link confines them to, and the public
 // link's code when that is their only way in (liveworkspace/docs/specs/006-media/previews.md). Absent from an older index.
-export type ItemRead = { item: Item; tabId?: string | null; publicCode?: string | null };
+// `site`: their way in is a site's link, so its preview is a website visitor's.
+export type ItemRead = {
+  item: Item;
+  tabId?: string | null;
+  publicCode?: string | null;
+  site?: true;
+};
 
 // One event in an item's History: what happened, by whom, as it was then. `title` is the item's name when it
 // happened; `item` is the item as it is now (its name since, its place, its Trash).

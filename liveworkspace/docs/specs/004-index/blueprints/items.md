@@ -273,7 +273,7 @@ that references `items` is missing from it or one that doesn't is in it, and the
 (`LATEST_REBUILD_MIGRATION` in `scripts/items-rebuild-check.ts`). The owner rehearses it on a production export
 before it deploys.
 
-The fourth rebuild, `0047_items_livepeople.sql`, lets in livepeople's People (`items.app` takes `livepeople` and `items.kind`
+The fourth rebuild, `0048_items_livepeople.sql`, lets in livepeople's People (`items.app` takes `livepeople` and `items.kind`
 `person`), made the same way from the schema of its day; it is the one the rehearsal runs now, and
 `livepeople-migration.test.ts` holds it to the same rules.
 

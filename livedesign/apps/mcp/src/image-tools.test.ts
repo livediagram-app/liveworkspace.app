@@ -3,20 +3,20 @@
 import { describe, expect, it, vi } from 'vitest';
 import type { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import type { Env } from '@liveworkspace/mcp-kit/env';
-import { contactSheetTab, IMAGES_UNAVAILABLE } from './image-tools';
+import { IMAGES_UNAVAILABLE } from './image-tools';
+import { fixture, pixelsOf, quartersOf } from '@liveworkspace/agent-pictures/testing/pictures';
 import { registerTools } from './tools';
 
-// The SVG each preview drew, so a test reads what the contact sheet holds (resvg's wasm does not load here).
-const drawn: string[] = [];
-vi.mock('@liveworkspace/mcp-kit/render', () => ({
-  svgToPngBase64: async (svg: string) => {
-    drawn.push(svg);
-    return 'cG5n';
-  },
-}));
+// What draws pictures, as Node runs it: the real renderer and decoders.
+vi.mock(
+  '@liveworkspace/agent-pictures/worker',
+  () => import('@liveworkspace/agent-pictures/testing/node-worker'),
+);
+// A tab's own preview is not drawn here.
+vi.mock('@liveworkspace/mcp-kit/render', () => ({ svgToPngBase64: async () => 'cG5n' }));
 
 type Handler = (args: unknown, extra: unknown) => Promise<unknown>;
-type Result = { isError?: boolean; content: { type: string; text?: string }[] };
+type Result = { isError?: boolean; content: { type: string; text?: string; data?: string }[] };
 
 // A 1x1 transparent PNG, the bytes an image read answers.
 const PNG = Uint8Array.from(
@@ -77,7 +77,9 @@ function harness(images: 'ok' | 'none' = 'ok') {
             ? Response.json(GALLERY)
             : Response.json({ error: 'images_unavailable' }, { status: 503 });
         if (url.pathname.startsWith('/api/images/'))
-          return new Response(PNG, { headers: { 'Content-Type': 'image/png' } });
+          return new Response(
+            fixture(url.pathname.endsWith('shot-1') ? 'large.webp' : 'large.png').slice().buffer,
+          );
         // The item and its one tab, which holds a teammate's picture.
         if (request.method === 'GET' && url.pathname === '/api/designs/d1')
           return Response.json({
@@ -120,16 +122,21 @@ describe('list_images', () => {
     expect(result.content.some((c) => c.type === 'image')).toBe(false);
   });
 
-  it('attaches a contact sheet drawn with each picture’s bytes', async () => {
+  // The whole gallery on one sheet, in cells of its own: never a page of this app, which cut most of it off
+  // (Work Tracker 2136).
+  it('attaches a contact sheet of every listed picture, whatever its size', async () => {
     const { calls, call } = harness();
     const result = await call('list_images', { image: true });
     expect(calls).toContain('GET /api/images/shot-1');
     expect(calls).toContain('GET /api/images/shot-2');
-    expect(result.content.at(-1)).toMatchObject({ type: 'image', mimeType: 'image/png' });
-    const svg = drawn.at(-1)!;
-    expect(svg.match(/data:image\/png;base64/g)).toHaveLength(2);
-    expect(svg).toContain('1. Screenshot dashboard.png');
-    expect(svg).toContain('2. Logo.png');
+    const sheet = result.content.at(-1)!;
+    expect(sheet).toMatchObject({ type: 'image', mimeType: 'image/png' });
+    const pixels = await pixelsOf(Uint8Array.from(atob(sheet.data!), (c) => c.charCodeAt(0)));
+    // Two cells side by side, each showing its picture's four blocks.
+    expect([pixels.width, pixels.height]).toEqual([712, 298]);
+    for (const left of [104, 448])
+      expect(quartersOf(pixels, [left, 34, 160, 200])).toEqual(['red', 'green', 'blue', 'white']);
+    expect(result.content).toHaveLength(2);
   });
 
   it('takes back a picture the tab already holds, whoever uploaded it', async () => {
@@ -217,88 +224,6 @@ describe('the imageId check on writes', () => {
   });
 });
 
-describe('contactSheetTab', () => {
-  it('lays pictures four a row, each above its place and name, at most twelve', () => {
-    const many = Array.from({ length: 14 }, (_, i) => ({
-      id: `p${i}`,
-      name:
-        i === 0
-          ? 'A very long screenshot name that goes on and on.png'
-          : i === 2
-            ? `${'x'.repeat(35)}📷.png`
-            : `p${i}.png`,
-      width: 10,
-      height: 10,
-      size: 1,
-      uploadedAt: '',
-      gallery: 'My Work',
-    }));
-    const tab = contactSheetTab(many);
-    const pictures = tab.elements.filter((e) => e.type === 'image');
-    expect(pictures).toHaveLength(12);
-    expect(pictures.map((p) => [p.x, p.y]).slice(0, 5)).toEqual([
-      [0, 0],
-      [344, 0],
-      [688, 0],
-      [1032, 0],
-      [0, 288],
-    ]);
-    const captions = tab.elements.filter((e) => e.type === 'text').map((e) => e.label);
-    expect(pictures.every((p) => p.type === 'image' && p.imageId)).toBe(true);
-    expect(captions[0]).toBe('1. A very long screenshot name that goe…');
-    expect(captions[1]).toBe('2. p1.png');
-    // An emoji across the cut goes whole, never half of it drawn as a box.
-    expect(captions[2]).toBe(`3. ${'x'.repeat(35)}…`);
-  });
-
-  const drawnIds = (tab: ReturnType<typeof contactSheetTab>) =>
-    tab.elements.flatMap((e) => (e.type === 'image' ? [e.imageId] : []));
-
-  it("draws pictures within the preview's pixel budget, and captions the rest as too large", () => {
-    // A retina screenshot of a 1440x900 screen (5.2 megapixels) fits eight megapixels once; a 1464x784 one still fits
-    // after it, a second retina one does not.
-    const shot = (id: string, width: number, height: number) => ({
-      id,
-      name: `${id}.png`,
-      width,
-      height,
-      size: 1,
-      uploadedAt: '',
-      gallery: 'My Work',
-    });
-    const tab = contactSheetTab([
-      shot('r0', 2880, 1800),
-      shot('r1', 2880, 1800),
-      shot('s2', 1464, 784),
-    ]);
-    expect(drawnIds(tab)).toEqual(['r0', null, 's2']);
-    expect(tab.elements.find((e) => e.id === 'caption-2')?.label).toBe(
-      '2. r1.png\n(too large to draw here)',
-    );
-  });
-
-  it("keeps to the preview's byte limits: 2 MB a picture, 6 MB together", () => {
-    const mb = 1024 * 1024;
-    const file = (id: string, size: number) => ({
-      id,
-      name: id,
-      width: 10,
-      height: 10,
-      size,
-      uploadedAt: '',
-      gallery: 'My Work',
-    });
-    const tab = contactSheetTab([
-      file('huge', 2 * mb + 1),
-      file('a', 2 * mb),
-      file('b', 2 * mb),
-      file('c', 2 * mb),
-      file('d', 1),
-    ]);
-    expect(drawnIds(tab)).toEqual([null, 'a', 'b', 'c', null]);
-  });
-});
-
 // upload_image and delete_image (docs/specs/015-api/mcp-server.md §4.5c, §4.5d): wired to the caller's own api, as
 // they are; a refusal answers as a tool error in words.
 function galleryHarness() {
@@ -361,11 +286,27 @@ describe('upload_image', () => {
     expect(post!.headers.get('X-Image-Width')).toBe('1');
   });
 
-  it('refuses SVG and a private URL in words, sending nothing', async () => {
+  it('stores an SVG as the PNG it draws, at the size asked for, and says what it left out', async () => {
+    const { calls, call } = galleryHarness();
+    const svg =
+      '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 2 1" onload="alert(1)"><path d="M0 0h1v1z"/></svg>';
+    const result = await call('upload_image', { data: svg, name: 'Logo.svg', size: 64 });
+    expect(result.isError).toBeUndefined();
+    expect(result.structuredContent?.note).toBe(
+      'Drawn from the SVG as a PNG of 64 x 32 pixels. Left out of the drawing: a script.',
+    );
+    const [post] = calls;
+    expect(post!.headers.get('Content-Type')).toBe('image/png');
+    expect(post!.headers.get('X-Image-Width')).toBe('64');
+    expect(post!.headers.get('X-Image-Height')).toBe('32');
+    expect(decodeURIComponent(post!.headers.get('X-Image-Original-Name')!)).toBe('Logo.png');
+  });
+
+  it('refuses an SVG that can’t be drawn and a private URL in words, sending nothing', async () => {
     const { calls, call } = galleryHarness();
     const svg = await call('upload_image', { data: btoa('<svg onload="alert(1)"/>') });
     expect(svg.isError).toBe(true);
-    expect(svg.content[0]!.text).toMatch(/^That is SVG or other markup/);
+    expect(svg.content[0]!.text).toContain('it states no size, and draws nothing');
     const inward = await call('upload_image', { url: 'https://169.254.169.254/latest/meta-data' });
     expect(inward.isError).toBe(true);
     expect(inward.content[0]!.text).toContain('private, loopback, link-local or internal address');

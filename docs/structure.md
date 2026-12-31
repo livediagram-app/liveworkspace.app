@@ -49,6 +49,7 @@ liveworkspace/                 git root, one pnpm workspace, one lockfile, one t
 │  ├─ model-core               what every product's model shares and needs nothing of its element union (the Reaction Pad's five bursts and a tab's Details stats among it); each re-exports it
 │  ├─ licences                 the /licences generator, its contract and the one pool of licence texts; each product binds its tables
 │  ├─ marketing-site           the marketing pages every product shares (hero, Build with AI, FAQ, licences)
+│  ├─ agent-pictures           what an app's MCP draws for an assistant: list_images' contact sheet (every picture shrunk within a Worker's memory), and an uploaded SVG made safe and drawn as a PNG
 │  ├─ mcp-kit                  the app MCPs' shared parts and liveworkspace's one MCP's app: the Streamable-HTTP transport and CORS, the OAuth 2.1 server with the device grant, request and tool scopes, tool results and fixable errors; each product hands in its server and OAuth config; and the MCP benchmark's client, report and shared diagram tasks
 │  ├─ media                    the media contract: apps, upload limits, wire shapes, a client, the Library
 │  ├─ migration                the move from the historical livediagram.app: the payload contract and the splitter

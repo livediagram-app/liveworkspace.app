@@ -326,6 +326,7 @@ export * from './workbench-messages';
 export * from './tab-style';
 export * from './tab-save-header';
 export * from './site-ai';
+export * from './site-media';
 export * from './site-changes';
 export * from './mcp-origin';
 

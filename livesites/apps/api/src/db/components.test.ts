@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import type { DatabaseSync } from 'node:sqlite';
 import { MAX_COMPONENTS, type CanvasComponent, type Tab } from '@livesites/design';
 import { sqliteD1, type SqliteD1 } from '../test-sqlite-d1';
-import { exportSiteCopy, importSiteCopy } from '../site-room/site-content';
+import { exportSiteCopy, importSiteCopy, withoutFileLinksInData } from '../site-room/site-content';
 import {
   componentInsertStatements,
   componentTabIds,
@@ -286,5 +286,25 @@ describe('a copy of a site', () => {
     expect(owner.components).toEqual([withThread]);
     const community = (await exportSiteCopy(source.env, 'A', null, 'visitor', true))!;
     expect(community.components![0]!.elements[0]).not.toHaveProperty('commentThread');
+  });
+});
+
+describe('a copy and its embedded files', () => {
+  it('carries no file embed’s link, which is the copied site’s own', () => {
+    const embed = {
+      kind: 'file',
+      app: 'liveplanner',
+      itemId: 'p1',
+      code: 'SITELINK',
+      title: 'Plan',
+    };
+    const data = JSON.stringify({ id: 't1', elements: [], site: { sections: [{ embed }] } });
+    const read = JSON.parse(withoutFileLinksInData(data)) as {
+      site: { sections: { embed: unknown }[] };
+    };
+    expect(read.site.sections[0]!.embed).toEqual({ ...embed, code: '' });
+    const plain = JSON.stringify({ id: 't1', site: { sections: [] } });
+    expect(withoutFileLinksInData(plain)).toBe(plain);
+    expect(withoutFileLinksInData('"embed" "code" {')).toBe('"embed" "code" {');
   });
 });
