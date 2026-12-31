@@ -4470,10 +4470,10 @@ export const COMPONENT_SCHEMAS: ComponentSchemas = {
   },
   "CatchUpGroupId": {
     "enum": [
+      "overdue",
+      "back",
       "finished",
       "new",
-      "back",
-      "overdue",
       "discussed",
       "other"
     ],

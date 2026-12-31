@@ -14,8 +14,7 @@ describe('rightPanelContent', () => {
   it('puts Connect Content in its place while open', () => {
     expect(rightPanelContent({ panel: 'connect', selection: sel }, true)).toBe('connect');
   });
-  it('never holds Style, a popover of its own: Design stays beside it', () => {
-    expect(rightPanelContent({ panel: 'style', selection: sel }, true)).toBe('design');
+  it('never holds Style, a popover of its own', () => {
     expect(rightPanelContent({ panel: 'style', selection: null }, true)).toBeNull();
   });
   it('is never open for a Participant or a Viewer', () => {

@@ -131,11 +131,19 @@ describe('the right panel', () => {
     expect(has('popover') && has('menu') && has('pill')).toBe(true);
   });
 
-  it('keeps Design beside Style, a popover of its own, while something is selected', () => {
+  it.each([false, true])('gives way to Style, and back to a new selection (phone: %s)', (phone) => {
+    state.phone = phone;
     render(<SitePanels />);
-    act(() => setSiteEditor({ selection: { sectionId: 's1' } }));
+    const select = () =>
+      setSiteEditor({ selection: { sectionId: 's1' }, ...(phone ? { panel: 'design' } : {}) });
+    act(select);
+    expect(has('design')).toBe(true);
     act(() => setSiteEditor({ panel: 'style' }));
-    expect(has('style') && has('design')).toBe(true);
+    expect(has('style')).toBe(true);
+    expect(has('design')).toBe(false);
+    act(select);
+    expect(has('style')).toBe(false);
+    expect(has('design')).toBe(true);
   });
 
   it('opens none of them for anyone who cannot edit', () => {
