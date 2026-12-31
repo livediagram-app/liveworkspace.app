@@ -13,6 +13,7 @@ import type { PlanCursorSpace } from '@/lib/plan-cursors';
 import type { CursorAnchor } from '@/lib/content-cursor';
 import { useEffect, useEffectEvent, useRef } from 'react';
 import type { RoomOutgoing } from '@liveplanner/api-schema';
+import { useSharedSpace } from '@liveworkspace/workbench/hooks/collab/useSharedSpace';
 
 const BROADCAST_THROTTLE_MS = 33;
 
@@ -62,6 +63,8 @@ type EditorBroadcastApi = {
 };
 
 export function useEditorBroadcast(deps: EditorBroadcastDeps): EditorBroadcastApi {
+  // Published while anyone else can be here: a link, or a space with others in it.
+  const sharedSpace = useSharedSpace(deps.projectTeamId);
   const { roomRef, cursorsHidden, activeId } = deps;
   const lastCursorSentRef = useRef(0);
   // The cursor position a throttle window held back, sent when the window ends: the last move of a quick drag or
@@ -98,8 +101,7 @@ export function useEditorBroadcast(deps: EditorBroadcastDeps): EditorBroadcastAp
 
   const broadcastCursor = (pos: SentCursor | null, space: PlanCursorSpace = 'canvas') => {
     if (deps.cursorsHidden || space !== deps.cursorSpace) return;
-    if (!deps.hydrated || !deps.projectId || (!deps.projectShareable && !deps.projectTeamId))
-      return;
+    if (!deps.hydrated || !deps.projectId || (!deps.projectShareable && !sharedSpace)) return;
     const send = (at: SentCursor | null) => {
       lastCursorSentRef.current = performance.now();
       deps.roomRef.current?.send({

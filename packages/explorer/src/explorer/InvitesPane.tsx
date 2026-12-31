@@ -10,7 +10,7 @@ import { teamErrorMessage, type PendingInvitation } from '../data/teams';
 import { useTeams } from '../teams/context';
 import { initialsOf } from '../teams/team-details';
 import { NewTeamDialog } from './lazy-dialogs';
-import { Button, ButtonContent, buttonClassName } from '@liveworkspace/ui';
+import { Button } from '@liveworkspace/ui';
 import { EmptyState } from '@liveworkspace/ui';
 import { MailIcon } from '../ui/library-icons';
 import { useToast } from '../ui/Toasts';
@@ -20,6 +20,7 @@ import { useExplorer } from './context';
 import { EmptyPane, SkeletonRows } from './EmptyPane';
 import { useExtras } from './extras';
 import { PaneHeader } from './PaneHeader';
+import { SignInOrUp } from './SignInOrUp';
 
 const members = (n: number) => `${n} ${n === 1 ? 'member' : 'members'}`;
 
@@ -34,14 +35,7 @@ function SignedOutInvites({ signInHref, signUpHref }: { signInHref: string; sign
       description="Sign in with the email address your invitation was sent to and they show up here, to accept or decline. New to liveworkspace? Create a free account with that address."
     >
       <div data-invites-signed-out="" className="flex flex-wrap items-center justify-center gap-2">
-        <a href={signInHref} className={buttonClassName({ size: 'sm', className: 'shadow-sm' })}>
-          <ButtonContent>Sign In</ButtonContent>
-        </a>
-        {signUpHref ? (
-          <a href={signUpHref} className={buttonClassName({ variant: 'secondary', size: 'sm' })}>
-            <ButtonContent>Create Account</ButtonContent>
-          </a>
-        ) : null}
+        <SignInOrUp signInHref={signInHref} signUpHref={signUpHref} />
       </div>
     </EmptyState>
   );

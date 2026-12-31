@@ -87,9 +87,9 @@ export const memberDriveText = (connection: MemberDriveConnection): string =>
     ? `Files in this space are copied to ${whoseDrive(connection.connectedBy)}. Syncing is paused for now.`
     : `Files in this space are copied to ${whoseDrive(connection.connectedBy)}.`;
 
-/** The line Share My Work? adds while a sync is on: what is added there goes to that Drive too. */
-export const sharingDriveText = (by: { name: string; you: boolean }): string =>
-  `Google Drive sync is on: everything in My Work, what they add included, is copied to ${whoseDrive(by)}.`;
+/** The line the first-share warning adds while a sync is on: what is added there goes to that Drive too. */
+export const sharingDriveText = (by: { name: string; you: boolean }, space: string): string =>
+  `Google Drive sync is on: everything in ${space}, what they add included, is copied to ${whoseDrive(by)}.`;
 
 const plain = (text: string): TeamDriveStatus => ({ text, warn: false });
 const warn = (text: string): TeamDriveStatus => ({ text, warn: true });

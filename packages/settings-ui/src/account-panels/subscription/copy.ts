@@ -1,6 +1,7 @@
 // The Subscription category's sentences (liveworkspace/docs/specs/019-subscription/subscription.md "States",
 // "Billing states"). Amounts are the subscription's own, in the currency it was taken in; days are written for the
 // reader's locale.
+import { MY_WORK_NAME } from '@liveworkspace/ui/own-space';
 import {
   formatAmount,
   formatTierLimit,
@@ -46,8 +47,9 @@ export function cancellingBody(summary: SubscriptionSummary): string {
  *  what it pays and when that renews; when its members have changed since, that the seats update within the hour. */
 export function spaceStanding(space: Space, prices: PriceList): string {
   const { summary, admin } = space;
-  // The person's own My Work needs no word of who runs it.
-  const role = space.mine ? null : admin ? 'You’re an admin' : 'You’re a member';
+  // The person's own space needs no word of who runs it while it is a My Work, or nobody else is in it.
+  const theirs = space.mine && (space.members <= 1 || space.name === MY_WORK_NAME);
+  const role = theirs ? null : admin ? 'You’re an admin' : 'You’re a member';
   const line = (...parts: (string | null)[]) => parts.filter(Boolean).join(' · ');
   if (summary.tier === 'free') {
     const cost = admin ? `Pro is ${membersTotal(prices, space.members)} a month` : null;
@@ -104,7 +106,9 @@ type LapsedChange = {
  * from the figure the service enforces now and the contract's figure for Pro. Nothing in it is deleted, and the list
  * says so by what it calls each state.
  */
-export function lapsedChanges(space: Pick<Space, 'summary' | 'members' | 'mine'>): LapsedChange[] {
+export function lapsedChanges(
+  space: Pick<Space, 'summary' | 'members' | 'mine' | 'name'>,
+): LapsedChange[] {
   const { summary, members } = space;
   const now = (key: LimitKey): string => {
     const value = summary.limits[key];
@@ -112,8 +116,8 @@ export function lapsedChanges(space: Pick<Space, 'summary' | 'members' | 'mine'>
   };
   // A pooled figure is for one member: the space's seats multiplied it.
   const before = (key: LimitKey): string => formatTierLimit(limitRow(key), 'pro');
-  const whose = space.mine ? 'My Work’s' : 'the space’s';
-  const where = space.mine ? 'My Work' : 'the space';
+  const whose = space.mine ? `${space.name}’s` : 'the space’s';
+  const where = space.mine ? space.name : 'the space';
   const back = `${TIER_NAMES.pro} is back`;
   const free = summary.limits.spaceMembers;
   const stored = summary.usage.imageStorageBytes?.used ?? 0;

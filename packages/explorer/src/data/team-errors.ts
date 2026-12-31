@@ -12,6 +12,9 @@ const MESSAGES: Record<string, string> = {
   my_work_not_shared: 'My Work isn’t shared yet. Accept what sharing it means first.',
   warning_not_accepted: 'My Work isn’t shared yet. Accept what sharing it means first.',
   owner_of_my_work: 'This is their My Work, so they’re always in it, as its admin.',
+  own_space: 'This is your own space, so you can’t leave it.',
+  made_for_person:
+    'This space was made for somebody, so it can’t be deleted or put in an organisation.',
   my_work_fixed: 'That can’t be changed for someone’s My Work.',
   team_limit_reached: 'You can be in up to 50 teams.',
   last_admin: 'A team needs an admin. Make someone else an admin first.',

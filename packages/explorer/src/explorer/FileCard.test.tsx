@@ -256,7 +256,7 @@ describe('a List row', () => {
     );
     const row = document.querySelector('[data-item-row="item-1"]')!;
     expect(markNames(row, '[data-file-marks] [data-file-mark]')).toEqual([
-      'Team: everyone in the team can open it',
+      'Team: everyone in its space can open it',
       'Made by AI',
     ]);
     expect(row.querySelector('[data-file-line]')!.textContent).toBe('Canvas · 2 hours ago');

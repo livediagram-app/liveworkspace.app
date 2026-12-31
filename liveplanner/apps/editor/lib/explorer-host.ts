@@ -4,7 +4,8 @@
 // its own app, a share link's, where New goes, and the person's teams from their token
 // (liveworkspace/docs/specs/004-index/one-explorer.md). The Explorer page and the editor's panel both use these.
 
-import { teamsOfToken } from '@liveworkspace/index-client/browser';
+import { ownSpaceOfToken, teamsOfToken } from '@liveworkspace/index-client/browser';
+import { sayTokenOwnSpace } from '@liveworkspace/ui/own-space';
 import { useEffect, useState } from 'react';
 import type { App } from '@liveworkspace/index-client';
 import type {
@@ -56,7 +57,10 @@ export function useTokenTeams(signedIn: boolean | undefined): TeamRef[] {
     if (!signedIn) return;
     let live = true;
     void currentBearer().then((token) => {
-      if (live) setTeams(teamsOfToken(token));
+      if (!live) return;
+      setTeams(teamsOfToken(token));
+      // Their own space's name, everywhere the page says it.
+      sayTokenOwnSpace(ownSpaceOfToken(token));
     });
     return () => {
       live = false;

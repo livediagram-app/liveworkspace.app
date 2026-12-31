@@ -12,6 +12,7 @@
 // Then `deleteAccount()` ends this app's session, and `onDeleted` goes to liveworkspace.app's Sorry to See You Go page
 // (`goodbyeUrlFor` in @liveworkspace/sites; Work Tracker 1759).
 
+import { ownSpaceName } from '@liveworkspace/ui/own-space';
 import { intoView } from '../../lib/into-view';
 import {
   Button,
@@ -256,7 +257,7 @@ export function DeleteAccountDialog({
                 </li>
                 <li>your folders, settings and API tokens</li>
                 <li>any team you run on your own</li>
-                <li>any paid plan for My Work or those teams, which ends straight away</li>
+                <li>any paid plan for {ownSpaceName()} or those teams, which ends straight away</li>
               </ul>
               <p>
                 If your card pays for a team or an organisation other people are in, it isn’t

@@ -316,7 +316,7 @@ export const BUILT_IN_ROLES: Partial<Record<ItemFieldId, string>> = {
   due: 'On the calendar and the Gantt chart',
   priority: 'Urgent to Low, for sorting and swimlanes',
   labels: 'Filters, swimlanes and coloured chips',
-  assignee: 'Notifies them, and fills My Work and Workload',
+  assignee: 'Notifies them, and fills their Inbox and Workload',
   checklist: 'Progress on the card, like 2/5',
   color: 'A dot on the card, and its bar on the Gantt chart',
   comments: 'Threads on the card, and mentions in the Inbox',

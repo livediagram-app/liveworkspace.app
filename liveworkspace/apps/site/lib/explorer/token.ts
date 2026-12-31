@@ -9,6 +9,8 @@ import type { AppName } from '@liveworkspace/sites';
 import { ACCOUNT_ROUTE } from '@liveworkspace/sites/workspace-proxy';
 import { appAccountAnswer, appGuestTokens, APP_TOKEN_TIMEOUT_MS } from './app-session';
 import { pageApp } from './page-app';
+import { ownSpaceOfToken, teamsOfToken } from '@liveworkspace/index-client/browser';
+import { forgetSpaces, sayTokenOwnSpace } from '@liveworkspace/ui/own-space';
 
 export type WorkspaceIdentity = {
   token: string;
@@ -27,6 +29,8 @@ let pending: Promise<WorkspaceIdentity | null> | null = null;
 // Moved each time what was asked is no longer good enough (a team made since): an older ask still on its way is then
 // never kept.
 let turn = 0;
+// Whose token last named the page's own space.
+let said: string | null = null;
 
 async function appIdentity(app: AppName): Promise<WorkspaceIdentity | null> {
   const { account, reached } = await appAccountAnswer();
@@ -100,7 +104,14 @@ export function workspaceIdentity(now = Date.now()): Promise<WorkspaceIdentity |
   pending = fetchIdentity().then((identity) => {
     if (mine !== turn) return pending ?? current ?? identity;
     pending = null;
-    if (identity) current = identity;
+    if (identity) {
+      // Somebody else here than before: what the page said of the last one's spaces goes.
+      if (said !== identity.sub) forgetSpaces();
+      said = identity.sub;
+      // Their own space's name, everywhere the page says it (liveworkspace/docs/specs/003-accounts/own-space.md).
+      sayTokenOwnSpace(ownSpaceOfToken(identity.token));
+      current = identity;
+    }
     return identity;
   });
   return pending;
@@ -138,18 +149,5 @@ export function resetWorkspaceIdentity() {
   pending = null;
 }
 
-/** The teams an account's token names (its `teams` claim); none for a guest. */
-export function teamsOfToken(token: string | null): { id: string; name: string }[] {
-  try {
-    const claims = claimsOf(token);
-    if (!Array.isArray(claims.teams)) return [];
-    return claims.teams.flatMap((team: unknown) => {
-      const t = team as { id?: unknown; name?: unknown };
-      return typeof t?.id === 'string' && typeof t.name === 'string'
-        ? [{ id: t.id, name: t.name }]
-        : [];
-    });
-  } catch {
-    return [];
-  }
-}
+/** The teams an account's token names, their own space aside; none for a guest. */
+export { teamsOfToken };

@@ -8,14 +8,14 @@
 // Drive state (drive-context.tsx) and asks nothing of its own.
 
 import { useCallback, useId, useRef, useState, useSyncExternalStore } from 'react';
-import { myWorkId } from '@liveworkspace/api-schema/my-work';
+import { useOwnSpaceName } from '@liveworkspace/ui/own-space';
+import { ownSpaceId } from './own-space-id';
 import { Button, HoverCard, ResponsivePopover } from '@liveworkspace/ui';
 import type { DriveMarkState, DrivePendingChange } from '@liveworkspace/drive';
 import { relativeSince, useNow } from '../time';
 import { useOptionalExplorer } from '../explorer/context';
 import { DriveCloud } from './DriveMarkView';
 import { useTeams } from '../teams/context';
-import { SIDEBAR_LABELS } from '../views';
 import { spaceTabOfView } from '../explorer/space-tabs/space';
 import type { ExplorerView } from '../views';
 import { driveCardView } from './drive-card-view';
@@ -169,13 +169,14 @@ function SyncButton({ marks, className }: { marks: DriveMarks; className: string
   const needs = needsAdmin(marks);
   const times = syncTimes(marks);
   const words = syncWords(phase, needs?.trouble ?? null, times, count, now);
-  const own = explorer?.viewerId ? myWorkId(explorer.viewerId) : null;
+  const ownName = useOwnSpaceName();
+  const own = ownSpaceId(explorer?.viewerId ?? null);
   const settingsSpace = settingsSpaceOf(marks, explorer ? spaceOnScreen(explorer.view, own) : null);
   const runs = canSyncNow(marks);
   const reason = notSyncingWords(
     needs?.trouble ?? (phase === 'paused' ? 'admin' : 'failed'),
     settingsSpace === own
-      ? SIDEBAR_LABELS.myWork
+      ? ownName
       : (teams.find((t) => t.id === settingsSpace)?.name ?? 'this space'),
   );
   const [open, setOpen] = useState(false);

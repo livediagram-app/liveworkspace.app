@@ -43,6 +43,7 @@ import {
   searchMoreFor,
   retiredAddressOf,
   sameSpacePage,
+  ownSpaceView,
   viewFromLocation,
   type ExplorerView,
   type NavigateOptions,
@@ -62,6 +63,7 @@ import {
   type AppName,
 } from '@liveworkspace/sites';
 import { signInHref, signUpHref } from '@/lib/accounts';
+import { useSpacesHere } from '@liveworkspace/ui/own-space';
 import { useSession } from '@/lib/session';
 import { workspaceHref } from '@/lib/explorer/page-app';
 import { WELCOME_PATH, welcomeHref } from '@/lib/onboarding';
@@ -249,9 +251,12 @@ export function ExplorerShell() {
     if (identityKind) void takeInviteFromAddress(identityKind !== 'account');
   }, [identityKind]);
 
+  // A link that names the reader's own space by its id opens it at the addresses it always had.
+  const { own } = useSpacesHere();
+  const ownId = own?.converted ? own.id : null;
   const view: ExplorerView = useMemo(
-    () => viewFromLocation(pathname, searchParams.toString()),
-    [pathname, searchParams],
+    () => ownSpaceView(viewFromLocation(pathname, searchParams.toString()), ownId),
+    [pathname, searchParams, ownId],
   );
   // A list's code is not in the page's first load (Home's is): landing on one fetches it now, beside the sign-in the
   // skeleton waits on, so the list draws as soon as the person is known (Work Tracker 1791).

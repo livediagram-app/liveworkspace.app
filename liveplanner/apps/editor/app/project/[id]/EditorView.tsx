@@ -111,6 +111,7 @@ import { AreaErrorBoundary } from '@/components/primitives/AreaErrorBoundary';
 import { EditorStartPanels } from '@/components/start/EditorStartPanels';
 import { PlanSheetsArea } from '@/components/plan/PlanSheetsArea';
 import { ContentCursorsProvider } from '@/components/plan/PlanContentCursors';
+import { useSharedSpace } from '@liveworkspace/workbench/hooks/collab/useSharedSpace';
 
 // Loaded when first drawn (docs/specs/016-platform/web-performance.md): search while it is open. Its code is
 // fetched once the editor is idle (EDITOR_SURFACE_CODE), so opening it does not wait.
@@ -154,6 +155,8 @@ export function EditorView() {
   useEffect(() => registerUnsavedWork(hasUnsavedChanges), [hasUnsavedChanges]);
   // F6 moves between the header, palette, canvas, controls and tab bar (canvas-accessibility.md).
   useRegionCycle();
+  // The space of the open item, while anyone else is in it.
+  const sharedSpace = useSharedSpace(ctx.projectTeamId);
   // Which team the item is in, for every AI feature's source line (ai-keys.md "The source line").
   useAiSourceScope({
     itemId: ctx.projectId ?? null,
@@ -275,7 +278,7 @@ export function EditorView() {
       ctx.canShareProject && !sessionShareCode && !sessionCommunity && offlineOwnerId && projectId,
     ),
     offline: isOffline,
-    team: !!ctx.projectTeamId,
+    team: sharedSpace !== null,
     community: !!headerCommunity,
     sync: projectId
       ? () => void syncToCloud({ id: projectId, name: projectName?.trim() || 'Untitled plan' })
@@ -284,6 +287,7 @@ export function EditorView() {
     openCommunity: () => ctx.openShareOn('app'),
   });
   const header = renderEditorHeader(ctx, {
+    shared: sharedSpace !== null,
     isOffline,
     headerCommunity,
     onTakeOffline,
@@ -309,7 +313,7 @@ export function EditorView() {
     workbench: ctx.workbench,
     accountId: accountUserId ?? null,
     itemId: ctx.projectId,
-    teamId: ctx.projectTeamId ?? null,
+    teamId: sharedSpace,
     level: ctx.can.level,
     isStructureReadOnly: ctx.isStructureReadOnly,
     shareCode: ctx.sessionShareCode,

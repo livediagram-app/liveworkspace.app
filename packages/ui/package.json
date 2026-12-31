@@ -56,6 +56,7 @@
     "./agent-for-person": "./src/ai-writer/agent-for-person.ts",
     "./voice-input": "./src/voice-input/index.ts",
     "./voice-input-testing": "./src/voice-input/fake-speech.ts",
+    "./own-space": "./src/own-space.ts",
     "./consent": "./src/consent/index.ts",
     "./consent-cover": "./src/consent/covered.ts"
   },

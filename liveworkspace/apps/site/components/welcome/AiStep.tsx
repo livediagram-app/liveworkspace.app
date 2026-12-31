@@ -31,6 +31,7 @@ import {
   UsersIcon,
 } from './icons';
 import { FAINT, INK, MUTED, Pill } from './ui';
+import { useOwnSpaceName } from '@liveworkspace/ui/own-space';
 
 type Choice = 'built-in' | 'own' | 'off';
 
@@ -226,6 +227,7 @@ export function AiStep({ request }: { request: SettingsRequest }) {
   }, [request]);
 
   const saved = answer?.myWork?.key ?? null;
+  const name = useOwnSpaceName();
   useEffect(() => {
     setArt({ ai: { own: choice === 'own', saved: saved !== null, off: choice === 'off' } });
   }, [setArt, choice, saved]);
@@ -310,7 +312,7 @@ export function AiStep({ request }: { request: SettingsRequest }) {
       pressed: choice === 'built-in',
       run: () => pick('built-in'),
     },
-    own: { label: 'Choose My Work’s Key', pressed: choice === 'own', run: () => pick('own') },
+    own: { label: `Choose ${name}’s Key`, pressed: choice === 'own', run: () => pick('own') },
     off: { label: 'Choose No AI', pressed: choice === 'off', run: () => pick('off') },
   });
   // Which of the right-hand column's states shows: a change cross-fades it while the dock's height eases.
@@ -351,7 +353,7 @@ export function AiStep({ request }: { request: SettingsRequest }) {
           picked={choice === 'own'}
           onPick={() => pick('own')}
           icon={<KeyIcon size={16} className="text-amber-700 dark:text-amber-300" />}
-          title="My Work’s Key"
+          title={`${name}’s Key`}
           body="Anthropic or OpenAI bills you directly. No daily limit. Your other spaces need their own."
         />
         <Option
@@ -386,7 +388,7 @@ export function AiStep({ request }: { request: SettingsRequest }) {
                 body: 'Nothing to copy, keep or renew.',
               },
             ]}
-            foot="Want no limits? Pick My Work’s Key or subscribe to Pro"
+            foot={`Want no limits? Pick ${name}’s Key or subscribe to Pro`}
           >
             {refusalLine}
           </Detail>
@@ -421,8 +423,8 @@ export function AiStep({ request }: { request: SettingsRequest }) {
           <Detail
             tone="amber"
             icon={<KeyIcon size={20} strokeWidth={2.1} />}
-            title="My Work’s Key"
-            line="Your provider, your bill, for My Work only."
+            title={`${name}’s Key`}
+            line={`Your provider, your bill, for ${name} only.`}
             points={OWN_POINTS}
           >
             {failed ? (

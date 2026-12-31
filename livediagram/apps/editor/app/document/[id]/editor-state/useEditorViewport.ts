@@ -18,6 +18,7 @@ import type { EditorCollaborationSlice } from './useEditorCollaboration';
 import type { EditorRoomSlice } from './useEditorRoom';
 import type { EditorCommentsSlice } from './useEditorComments';
 import type { EditorModesSlice } from './useEditorModes';
+import { useSharedSpace } from '@liveworkspace/workbench/hooks/collab/useSharedSpace';
 
 // The viewport (pan, zoom, the canvas element) and what is broadcast beside it: cursors, lasers, drags,
 // reactions and Bring Focus. A slice of useEditorState (../useEditorState.ts): it takes the slices composed
@@ -73,10 +74,11 @@ export function useEditorViewport({
     // A vote hides them.
     cursorsHidden: voteCursorsHidden,
   });
+  const sharedSpace = useSharedSpace(documentTeamId);
   // Our drags, live for collaborators (docs/specs/008-canvas/drag-preview.md), whenever the room is open.
   useDragPreviewBroadcast({
     roomRef,
-    live: hydrated && !!documentId && (documentShareable || !!documentTeamId),
+    live: hydrated && !!documentId && (documentShareable || !!sharedSpace),
     activeId,
   });
   // Viewport state (pan offset, zoom, the canvas wrapper ref the

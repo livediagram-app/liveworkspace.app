@@ -15,6 +15,7 @@ import type { RoomOutgoing } from '@livediagram/api-schema';
 import type { CanvasTool } from '@/components/palette/palette.types';
 import { trimLaserBuffer, type LaserPoint } from '@liveworkspace/workbench/lib/laser-buffer';
 import type { LaserConfig } from '@/lib/laser-config';
+import { useSharedSpace } from '@liveworkspace/workbench/hooks/collab/useSharedSpace';
 
 const BROADCAST_THROTTLE_MS = 33;
 // The viewport (docs/specs/012-collaboration/follow-me-viewport.md) publishes at ~10 Hz, a third of the cursor's rate: a
@@ -97,6 +98,8 @@ type ViewportSample = {
 };
 
 export function useEditorBroadcast(deps: EditorBroadcastDeps): EditorBroadcastApi {
+  // Published while anyone else can be here: a link, or a space with others in it.
+  const sharedSpace = useSharedSpace(deps.documentTeamId);
   const { roomRef, cursorsHidden, activeId, canvasTool } = deps;
   const [localLaserTrail, setLocalLaserTrail] = useState<LaserPoint[]>([]);
   const lastCursorSentRef = useRef(0);
@@ -162,8 +165,7 @@ export function useEditorBroadcast(deps: EditorBroadcastDeps): EditorBroadcastAp
 
   const broadcastCursor = (pos: { x: number; y: number } | null) => {
     if (deps.cursorsHidden) return;
-    if (!deps.hydrated || !deps.documentId || (!deps.documentShareable && !deps.documentTeamId))
-      return;
+    if (!deps.hydrated || !deps.documentId || (!deps.documentShareable && !sharedSpace)) return;
     const send = (at: { x: number; y: number } | null) => {
       lastCursorSentRef.current = performance.now();
       deps.roomRef.current?.send({
@@ -218,8 +220,7 @@ export function useEditorBroadcast(deps: EditorBroadcastDeps): EditorBroadcastAp
     // Your own trail still draws locally (it's your own pointer); only the
     // outbound half is withheld while a hide-cursors vote is open.
     if (deps.cursorsHidden) return;
-    if (!deps.hydrated || !deps.documentId || (!deps.documentShareable && !deps.documentTeamId))
-      return;
+    if (!deps.hydrated || !deps.documentId || (!deps.documentShareable && !sharedSpace)) return;
     deps.roomRef.current?.send({
       kind: 'op',
       // The pen rides the sample (docs/specs/008-canvas/laser-panel.md) so peers draw MY laser, not
@@ -236,8 +237,7 @@ export function useEditorBroadcast(deps: EditorBroadcastDeps): EditorBroadcastAp
     size: { width: number; height: number },
   ) => {
     if (deps.cursorsHidden) return;
-    if (!deps.hydrated || !deps.documentId || (!deps.documentShareable && !deps.documentTeamId))
-      return;
+    if (!deps.hydrated || !deps.documentId || (!deps.documentShareable && !sharedSpace)) return;
     const send = (view: ViewportSample) => {
       lastViewportSentRef.current = performance.now();
       deps.roomRef.current?.send({
@@ -270,7 +270,7 @@ export function useEditorBroadcast(deps: EditorBroadcastDeps): EditorBroadcastAp
   // only one here rather than watching a button do nothing.
   const broadcastFocusHere = (at: { x: number; y: number }, zoom: number): boolean => {
     if (deps.cursorsHidden) return false;
-    if (!deps.hydrated || !deps.documentId || (!deps.documentShareable && !deps.documentTeamId))
+    if (!deps.hydrated || !deps.documentId || (!deps.documentShareable && !sharedSpace))
       return false;
     const room = deps.roomRef.current;
     if (!room) return false;
@@ -282,8 +282,7 @@ export function useEditorBroadcast(deps: EditorBroadcastDeps): EditorBroadcastAp
   // throttled, never dropped, same presence gate.
   const broadcastReaction = (elementId: string, reaction: string) => {
     if (deps.cursorsHidden) return;
-    if (!deps.hydrated || !deps.documentId || (!deps.documentShareable && !deps.documentTeamId))
-      return;
+    if (!deps.hydrated || !deps.documentId || (!deps.documentShareable && !sharedSpace)) return;
     deps.roomRef.current?.send({
       kind: 'op',
       op: { kind: 'reaction', tabId: deps.activeId, elementId, reaction },

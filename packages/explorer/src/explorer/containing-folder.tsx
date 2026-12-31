@@ -25,6 +25,7 @@ export const CONTAINING_RING_MS = 6_000;
 
 type Placed = Pick<Item, 'ownerId' | 'teamId' | 'folderId' | 'trashedAt'> & {
   archivedAt?: number | null;
+  sharedVia?: string | null;
 };
 
 /** The place that holds `item` for this person, or null where Open Containing Folder is not theirs to offer: an item

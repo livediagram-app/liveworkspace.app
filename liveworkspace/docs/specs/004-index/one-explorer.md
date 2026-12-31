@@ -197,7 +197,7 @@ The lines say what the option makes, or, where it matters more, where it lands:
 | ----------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | An app's New                  | The app's (`APP_LINES`): livediagram "Diagrams, flows and whiteboards", liveplanner "Boards, sheets and forms", livedocuments "Decks, articles and infographics", livedesign "Graphics, photos and 3D", livehuddle "Rooms for calls and huddles", liveknowledge "Pages your team can search", livesites "Websites from your work" |
 | An app's New, in a team       | "Shared with everyone in the team"                                                                                                                                                                                                                                                                                                |
-| An app's New, without folders | "Saved to My Work" (Recent, Search, Home: what is made there lands in My Work)                                                                                                                                                                                                                                                    |
+| An app's New, without folders | "Saved to My Work", by the space's name (Recent, Search, Home: what is made there lands in My Work)                                                                                                                                                                                                                               |
 | New Subfolder                 | "Inside this folder" (a folder, or a team's folder)                                                                                                                                                                                                                                                                               |
 | New Folder at My Work         | "Keep files together"                                                                                                                                                                                                                                                                                                             |
 | New Folder in a team          | "A folder the whole team sees"                                                                                                                                                                                                                                                                                                    |
@@ -1202,7 +1202,25 @@ between them, the same on every space and in every app's Explorer:
 | **Courses**                          | none                                                     | `/explorer/team?id=<id>&tab=courses`, while it has any open course ([A space's Courses tab](#a-spaces-courses-tab)) | none                                                        |
 | **People**, **Usage**, **Audit Log** | People `/explorer/people`, Usage `/explorer/usage`       | as before ([A team's page](#a-teams-page))                                                                          | none                                                        |
 
-- **My Work's People** (Thomas, Work Tracker 2069), at `/explorer/people`: the owner first ("You, owner", with no
+- **The person's own space** ([own-space.md](../003-accounts/own-space.md)). Once it is an ordinary space it has a name
+  of its own ("Ada’s Space"), said wherever this spec says My Work names that space, and its page is any space's: a
+  team's header, People, Audit Log and ⋯ menu (Edit Space, Space Logo, Invite Link), with nothing to delete it, leave it
+  or put it in an organisation. It stands where My Work does, first in Spaces, at My Work's addresses, which a link
+  naming it by its id opens too; its Audit Log is at `/explorer/team?id=<id>&tab=audit`. Until it has a logo it wears
+  My Work's disc. Its files name no space to the person whose own it is. While they are alone in it its Dashboard is My
+  Work's; with others it is a team's, People included. Someone else's own space is a team in every way but those three.
+  The first time it has taken a name, a notice over whatever page is open says "My Work is now called Ada’s Space.
+  Nothing in it has changed, and nobody new can see it.", with **Rename Space** for its admins, until it is closed.
+- **Private or shared, by who is in the space.** A file's badge, marks and Share words, Empty Trash's warning, the
+  Archive's line and New's line go by whether anyone else is in its space, never by which space it is: with one person
+  in it a file is Private, with more it is Team. A space in an organisation is never private, since its admins can open
+  it. In an editor so do live cursors, presence, mentions and the start screen's Sync switch, from the same list.
+- **Adding the first other person** to a space made for someone, by an invitation or the join link, first opens
+  **Share Ada’s Space?**: everyone added sees and edits everything in it, how many items that is, and that nobody owns
+  it, so any admin can change roles or remove people. **Share This Space** goes on; Cancel adds nobody.
+- **A guest's People** is My Work's with only them in it. Sending an invitation or turning the link on opens **Sign In to
+  Add People**, whose Sign In and Create Account both come back to People.
+- **My Work's People**, before that (Thomas, Work Tracker 2069), at `/explorer/people`: the owner first ("You, owner", with no
   controls), then everyone they have added, with the same list, roles, Invite People, join link and invitations as a
   team's People. The first press of Invite People or Turn On Link opens **Share My Work?**, which says what anyone added
   will see and edit, everything already in it included, and how many items that is; **Share My Work** goes on to the
@@ -1447,7 +1465,7 @@ the rows on the page, the counts staying every app's.
 - **Where each is offered.** Recently Changed, Shared by Link, Trash and Activity are offered everywhere; on Home they
   read every space at once (`GET /space-dash?all=1`, one bounded read, contracts "[A space's
   dashboard](one-explorer-contracts.md#a-spaces-dashboard)"), their headings leading to Recent and the Trash. Folder
-  and Ask Knowledge are offered everywhere too. **People** is a team's only; the **Inbox**, **Live Now** and **My
+  and Ask Knowledge are offered everywhere too. **People** is for a space others can be in (the person's own once somebody is); the **Inbox**, **Live Now** and **My
   Cards** are Home's only, as they belong to a person, not a space. Most Used Images and Image Storage stay a
   space's, as no read spans every space's gallery.
 - **Edit Layout on a space's Dashboard**, as Home's ([Edit layout](#edit-layout)), from two columns (a pane 42rem and
@@ -1553,7 +1571,8 @@ the tab that holds its detail (`explorer/space-dash/`, from its own chunk, `lazy
     Roadmap**", and when (the clock time today, "Yesterday", the weekday this week, else the date, in the reader's
     locale). The item's name opens it. **Audit Log ›** for a team's admins; nothing for anyone else, whose way to more
     is each item's History.
-- **No stats on a team's Dashboard** (owner, 2026-12-12: its cards say the same, better); My Work keeps its row.
+- **No stats on a Dashboard with People** (owner, 2026-12-12: its cards say the same, better); the person's own space
+  keeps its row while they are alone in it.
 - **Lit cards** (owner, 2026-12-12: illustrated, modern, on brand, never tacky): no pictures of things. Each card is
   lit in one app's colour as the Living Prism is: a hairline of it along the top edge, a soft glow from the top right
   corner, and the prism's isometric lattice faintly over the glow, only where the light reaches
@@ -2542,7 +2561,7 @@ The journeys, one way each:
      (anyone but the only admin while others remain; leaving alone deletes the team, and says so), Delete Team
      (admins). Both ways to delete it say where its work goes: "Work kept in the team goes to whoever made it, or to you
      if their account is closed." **Leave Team** also stands under the side cards, off with why for the only admin. Each asks once.
-     Leaving or deleting goes to My Work, with a toast, and the keyboard lands on My Work's row in the sidebar.
+     Leaving or deleting goes to the person's own space, with a toast, and the keyboard lands on its row in the sidebar.
    - **Removed elsewhere.** A team the person is removed from (by an admin, or from another device) leaves the
      sidebar without a reload: the page reads the person's teams again when they come back to the tab (at most
      once in 30 seconds, as the Inbox does), and a team's page that finds they are no longer in it drops the team

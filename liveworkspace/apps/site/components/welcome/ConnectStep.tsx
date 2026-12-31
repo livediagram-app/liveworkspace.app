@@ -38,6 +38,7 @@ import { safeDestination } from './destinations';
 import { useArtItems, useStep } from './flow-context';
 import { BellIcon, DriveMark, GoogleMark, PhoneIcon } from './icons';
 import { FAINT, INK, MUTED, Pill, StatusPill, TILE, Toggle } from './ui';
+import { useOwnSpaceName } from '@liveworkspace/ui/own-space';
 
 /** Marks a trip out to Google, so coming back reopens the step without "Welcome back". */
 export const AWAY_KEY = 'lw-welcome-away';
@@ -179,7 +180,8 @@ export function ConnectStep({
   here = hereNow,
 }: ConnectProps) {
   const { setArt, announce } = useStep();
-  // My Work's id, which Drive's Connect names.
+  const name = useOwnSpaceName();
+  // Their own space's id, which Drive's Connect names.
   const [myWork, setMyWork] = useState<string | null>(null);
   const [driveState, setDriveState] = useState<RowState>(drive ? 'loading' : 'hidden');
   const [google, setGoogle] = useState<RowState>('loading');
@@ -309,7 +311,7 @@ export function ConnectStep({
     drive && myWork
       ? driveConnectUrl(drive.workspaceOrigin, here(), {
           teamId: myWork,
-          folderName: driveTeamFolderName('My Work'),
+          folderName: driveTeamFolderName(name),
         })
       : null;
 
@@ -393,8 +395,8 @@ export function ConnectStep({
             state={driveState}
             description={
               driveState === 'pro'
-                ? 'Keep a copy of everything in My Work in your Drive. Comes with Pro: connect it on My Work’s People tab once you have it.'
-                : 'Keep a copy of everything in My Work in your Drive. Any Google account works.'
+                ? `Keep a copy of everything in ${name} in your Drive. Comes with Pro: connect it on ${name}’s People tab once you have it.`
+                : `Keep a copy of everything in ${name} in your Drive. Any Google account works.`
             }
             control={
               driveState === 'on' ? (

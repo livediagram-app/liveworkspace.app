@@ -16,7 +16,6 @@ import { HeroDialogHeader } from '@liveworkspace/ui/dialog-hero';
 import { useAsDefaultHeroArt } from '@liveworkspace/ui/dialog-hero-art/use-as-default';
 import { Dialog, DialogFooter } from '../ui/Dialog';
 import { useExplorer } from '../explorer/context';
-import { SIDEBAR_LABELS } from '../views';
 import { quoted } from '../quoted';
 import { ExplorerHelp } from '../help-articles';
 
@@ -27,12 +26,12 @@ export function UseAsDefaultDialog({
   folderId: string | null;
   onClose: () => void;
 }) {
-  const { folders, defaults, defaultEntries, kind, openDialog } = useExplorer();
+  const { folders, defaults, defaultEntries, kind, openDialog, spaceName } = useExplorer();
   const titleId = useId();
   const groupId = useId();
   const folder = folderId === null ? null : folders.byId.get(folderId);
   if (folderId !== null && !folder) return null;
-  const name = folder ? folder.name : SIDEBAR_LABELS.myWork;
+  const name = folder ? folder.name : spaceName(null);
   const ready = defaults.status === 'ready';
   // Whether a key's default points at a folder still there (a dangling one files at the root).
   const working = (key: string) => {

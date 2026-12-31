@@ -706,7 +706,9 @@ describe('<Explorer>', () => {
       />,
     );
     fireEvent.click(await screen.findByRole('button', { name: 'Empty Trash: Design' }));
-    expect(screen.getByText(/Design’s Trash is deleted for good, for the whole team/)).toBeTruthy();
+    expect(
+      screen.getByText(/Design’s Trash is deleted for good, for everyone in the space/),
+    ).toBeTruthy();
     await act(async () => {
       fireEvent.click(
         within(screen.getByRole('dialog')).getByRole('button', { name: 'Empty Trash' }),

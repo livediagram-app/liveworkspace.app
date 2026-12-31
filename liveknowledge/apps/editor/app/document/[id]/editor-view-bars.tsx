@@ -23,6 +23,7 @@ import {
 import { AreaErrorBoundary } from '@/components/primitives/AreaErrorBoundary';
 import { useEditorChrome, useEditorChromeStore } from './EditorContext';
 import { sameTabExcept } from '@liveworkspace/document-editor/lib/editor-chrome-equal';
+import { useSharedSpace } from '@liveworkspace/workbench/hooks/collab/useSharedSpace';
 
 // The document in a full tab, by its link when the frame opened it by one.
 const workbenchDocumentHref = (documentId: string, shareCode: string | null) =>
@@ -50,7 +51,7 @@ export const EditorViewHeader = memo(function EditorViewHeader(view: {
   const canShareDocument = useEditorChrome((s) => s.canShareDocument);
   const communityVisitor = useEditorChrome((s) => s.sessionCommunity !== null);
   const copying = useEditorChrome((s) => s.copying);
-  const teamDocument = useEditorChrome((s) => !!s.documentTeamId);
+  const teamDocument = useSharedSpace(useEditorChrome((s) => s.documentTeamId ?? null)) !== null;
   if (hidden) return null;
   // Share (or a visitor's Make a Copy) and the account button, at the right end of the top row whichever view shows
   // (docs/specs/030-knowledgebase/page-surface.md "The footer"). The name and its visibility badge ride the Share

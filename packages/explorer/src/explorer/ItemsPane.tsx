@@ -613,7 +613,7 @@ function heading(
   view: ExplorerView,
   ctx: ReturnType<typeof useExplorer>,
 ): { title: string; crumbs: Crumb[] } {
-  const { folders, teamName, navigate } = ctx;
+  const { folders, teamName, spaceName, navigate } = ctx;
   const crumbsFor = (folderId: string | null, root: Crumb): Crumb[] => [
     root,
     ...folderPath(folders.byId, folderId).map<Crumb>((f) => ({
@@ -665,7 +665,7 @@ function heading(
                 name: teamName(view.team) ?? 'Team',
                 onClick: () => navigate(teamFilesView(view.team!)),
               }
-            : { name: SIDEBAR_LABELS.myWork, onClick: () => navigate({ kind: 'all' }) },
+            : { name: spaceName(null), onClick: () => navigate({ kind: 'all' }) },
           { name: SIDEBAR_LABELS.trash },
         ],
       };

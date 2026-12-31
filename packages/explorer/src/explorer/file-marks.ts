@@ -2,6 +2,7 @@
 // each a glyph with its name, and the one line under its name. Pure: the card reads the pins store, the viewer and the
 // clock, and hands them in.
 
+import { isSharedSpace, spacesHere } from '@liveworkspace/ui/own-space';
 import type { Item } from '@liveworkspace/index-client';
 import { relativeSince } from '../time';
 import { kindWords } from '../words';
@@ -19,13 +20,18 @@ type Marked = Pick<
 > & { hasLinks?: boolean };
 
 /**
- * The item's marks, in their order: where it lives (Team; then Public, which wins over Shared), Made by AI, Pinned to
+ * The item's marks, in their order: whether others are in its space (Team; then Public, which wins over Shared), Made by AI, Pinned to
  * Home, View only and Archived. Private has no mark: most files are. A deleted item wears none.
  */
-export function fileMarks(item: Marked, pinned: boolean): FileMark[] {
+export function fileMarks(
+  item: Marked,
+  pinned: boolean,
+  // Whether anyone else is in its space.
+  shared: boolean = isSharedSpace(spacesHere(), item.teamId),
+): FileMark[] {
   if (item.trashedAt) return [];
   const out: FileMark[] = [];
-  if (item.teamId) out.push({ key: 'team', label: 'Team: everyone in the team can open it' });
+  if (shared) out.push({ key: 'team', label: 'Team: everyone in its space can open it' });
   if (item.summary?.public === true)
     out.push({ key: 'public', label: 'Public: anyone can find it' });
   else if (item.sharedVia)
@@ -40,9 +46,13 @@ export function fileMarks(item: Marked, pinned: boolean): FileMark[] {
   return out;
 }
 
-/** Whether only its owner reaches it: no team, no link either way, not public. Said on hover, never marked. */
-export function onlyYou(item: Marked): boolean {
-  return !item.teamId && !item.sharedVia && !item.hasLinks && item.summary?.public !== true;
+/** Whether only the reader reaches it: nobody else in its space, no link either way, not public. Said on hover, never
+ *  marked. */
+export function onlyYou(
+  item: Marked,
+  shared: boolean = isSharedSpace(spacesHere(), item.teamId),
+): boolean {
+  return !shared && !item.sharedVia && !item.hasLinks && item.summary?.public !== true;
 }
 
 // A livedocuments document's leading page kind (`summary.pageKind`), as the card names it.
