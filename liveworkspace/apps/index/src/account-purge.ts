@@ -155,7 +155,12 @@ async function purgeOwnItems(
 }
 
 // Everything else that is theirs, or names them. Each entry is one chunked statement.
-function personalStatements(db: Db, person: string): (() => D1PreparedStatement)[] {
+function personalStatements(
+  db: Db,
+  person: string,
+  // The spaces that close with them, as JSON.
+  teams: string,
+): (() => D1PreparedStatement)[] {
   const byPerson = (table: string) => () =>
     db
       .prepare(
@@ -326,9 +331,20 @@ function personalStatements(db: Db, person: string): (() => D1PreparedStatement)
         .bind(person, CHUNK),
     // The guests merged into them (person-aliases.ts): with the account gone, no grant names their keys again.
     byPerson('person_aliases'),
-    // My Work's Drive sync's flag, and the one it had before syncs belonged to spaces
-    // (liveworkspace/docs/specs/005-drive/drive.md): accounts stopped the sync itself before the account closed.
-    () => db.prepare('DELETE FROM drive_teams WHERE team_id = ?').bind(myWorkId(person)),
+    // The Drive sync's flag of each space that closes with them, and the one they had before syncs belonged to spaces
+    // (liveworkspace/docs/specs/005-drive/drive.md): accounts stopped the sync itself before the account closed. The
+    // space made for them keeps its own while others are in it: something in it still names it.
+    () =>
+      db
+        .prepare(
+          `DELETE FROM drive_teams WHERE team_id IN (${IN_TEAMS}) OR (team_id = ? AND NOT EXISTS (
+             SELECT 1 FROM items WHERE scope IN ('t:' || drive_teams.team_id, 'a:t:' || drive_teams.team_id)
+               AND trashed_at IS NULL))`,
+        )
+        .bind(teams, myWorkId(person)),
+    // Which space was their own, and what putting it back would need (own-spaces.ts).
+    byPerson('own_space_undo'),
+    byPerson('own_spaces'),
     byPerson('drive_people'),
     anonymiseAction('assignee'),
     anonymiseAction('assigner'),
@@ -419,7 +435,10 @@ export async function purgePerson(
   given: readonly string[] = [],
 ): Promise<PurgeOutcome> {
   const db = env.INDEX_DB;
-  const teams = JSON.stringify(teamIds);
+  // A guest's own space ends with them, whether or not the request names it: nobody else can be in it.
+  const teams = JSON.stringify(
+    person.startsWith('guest_') ? [...new Set([...teamIds, myWorkId(person)])] : teamIds,
+  );
   // What each app must hear (person-notices.ts), recorded before the rows that name them are rewritten.
   if (spent(budget)) return { done: false, items: 0, purged: [] };
   budget.calls--;
@@ -438,7 +457,7 @@ export async function purgePerson(
   if (!own.done) return { done: false, items: own.purged.length, purged: own.purged };
   // Then the team audit log (team-audit.ts): a closed team's goes, their name comes off the rest.
   for (const statement of [
-    ...personalStatements(db, person),
+    ...personalStatements(db, person, teams),
     ...teamAuditPurgeStatements(db, person, teams, ANONYMISED_PERSON, CHUNK),
   ]) {
     if (!(await untilDone(budget, statement)))

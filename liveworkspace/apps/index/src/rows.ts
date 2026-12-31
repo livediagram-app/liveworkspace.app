@@ -11,9 +11,10 @@ import {
   type TrashReason,
 } from '@liveworkspace/index-client';
 import { trashPurgeDueAt } from '@liveworkspace/api-schema/trash';
+import { myWorkOwner } from '@liveworkspace/api-schema/my-work';
 import type { Person } from './auth';
 import type { Env } from './env';
-import { isOwnersAlone, spaceIdOf } from './my-work';
+import { isInOwnSpace, isOwnersAlone, spaceIdOf, spaceSeenBy } from './my-work';
 
 export type ItemRow = {
   id: string;
@@ -61,11 +62,11 @@ export async function getItemRow(env: Env, id: string): Promise<ItemRow | null> 
 /** The access of someone known to be in the item's space: what answers a create, a move or a copy. */
 export const memberAccess = (
   row: Pick<ItemRow, 'owner_id' | 'team_id'>,
-  person: Pick<Person, 'id'> | null,
+  person: Pick<Person, 'id' | 'own'> | null,
 ): Access => ({
   level: 'edit',
   tabId: null,
-  via: row.team_id === null && row.owner_id !== person?.id ? 'team' : 'owner',
+  via: row.team_id === null && !(person && isInOwnSpace(row, person)) ? 'team' : 'owner',
   code: null,
 });
 
@@ -80,8 +81,11 @@ export function directAccess(
   if (row.owner_id === person.id && row.team_id === null) {
     return { level: 'edit', tabId: null, via: 'owner', code: null };
   }
-  // A team's, or someone else's My Work they were added to, archived or not; never what its owner alone archived.
+  // A space's they are in, archived or not; never what its owner alone archived.
   const space = spaceIdOf(row);
+  if (space && space === person.own) {
+    return { level: 'edit', tabId: null, via: 'owner', code: null };
+  }
   if (space && person.teams.includes(space)) {
     return { level: 'edit', tabId: null, via: 'team', code: null };
   }
@@ -106,15 +110,22 @@ type Extras = {
   hasLinks?: boolean;
 };
 
-export function toItem(row: ItemRow, access: Access, extras: Extras): Item {
+// The space an answer names. A link's visitor is told of none that was made for a person; everyone else, by spaceSeenBy.
+const teamIdFor = (row: ItemRow, access: Access, person: Person | null): string | null =>
+  access.via === 'link'
+    ? myWorkOwner(row.team_id) === null
+      ? row.team_id
+      : null
+    : spaceSeenBy(row, person);
+
+export function toItem(row: ItemRow, access: Access, extras: Extras, person: Person | null): Item {
   return {
     id: row.id,
     app: row.app,
     kind: row.kind,
     title: row.title,
     ownerId: row.owner_id,
-    // Someone else's My Work reads as a team to the people in it (my-work.ts); a link's visitor is told of no space.
-    teamId: row.team_id ?? (access.via === 'team' ? spaceIdOf(row) : null),
+    teamId: teamIdFor(row, access, person),
     folderId: row.folder_id,
     source: row.source,
     intent: row.intent,
@@ -160,7 +171,7 @@ export async function decorate(
   if (!person) {
     return rows.flatMap((row) => {
       const a = access.get(row.id);
-      return a ? [toItem(row, a, none)] : [];
+      return a ? [toItem(row, a, none, person)] : [];
     });
   }
 
@@ -214,11 +225,16 @@ export async function decorate(
     const a = access.get(row.id);
     if (!a) return [];
     return [
-      toItem(row, a, {
-        lastOpenedAt: opened.get(row.id) ?? null,
-        hiddenFromRecent: hidden.has(row.id),
-        hasLinks: withLinks.has(row.id),
-      }),
+      toItem(
+        row,
+        a,
+        {
+          lastOpenedAt: opened.get(row.id) ?? null,
+          hiddenFromRecent: hidden.has(row.id),
+          hasLinks: withLinks.has(row.id),
+        },
+        person,
+      ),
     ];
   });
 }

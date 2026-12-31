@@ -19,7 +19,7 @@ import {
 import type { TemplateConnect } from '@liveworkspace/index-app';
 import { isListedApp } from '@liveworkspace/sites';
 import { callAppForJson, eachLimited } from './app-calls';
-import { personalScope, type Person } from './auth';
+import type { Person } from './auth';
 import { isId } from './codec';
 import { APP_CALL_CONCURRENCY, KIT_CREATE_TIMEOUT_MS, KIT_RUN_RETRY_AFTER_S } from './config';
 import { isDelegate } from './connections';
@@ -29,6 +29,8 @@ import type { Env } from './env';
 import { getFolderRow, type FolderRow } from './folders';
 import { badRequest, forbidden, json, noContent, notFound, readObject } from './http';
 import { connectKitParts } from './kit-connections';
+import { isInOwnSpace } from './my-work';
+import { placeOf, settleOwnSpace } from './own-spaces';
 import { drainTombstonesSoon, purgeRows } from './purge';
 import { getItemRow, type ItemRow } from './rows';
 
@@ -47,28 +49,33 @@ export async function handleKits(ctx: PersonContext): Promise<Response> {
 // A folder of the person's own: personal, theirs.
 async function ownFolder(env: Env, person: Person, id: string): Promise<FolderRow | null> {
   const row = await getFolderRow(env, id);
-  return row && row.scope === personalScope(person.id) ? row : null;
+  return row && isInOwnSpace(row, person) ? row : null;
 }
 
 // A new folder at the top of the person's My Work, as POST /folders makes one.
 async function newFolder(env: Env, person: Person, name: string): Promise<FolderRow> {
   const now = Date.now();
+  const place = await placeOf(env, person.id, null);
   const row: FolderRow = {
     id: crypto.randomUUID(),
     name,
     parent_id: null,
-    owner_id: person.id,
-    team_id: null,
-    scope: personalScope(person.id),
+    owner_id: place.ownerId,
+    team_id: place.teamId,
+    scope: place.scope,
     created_at: now,
     updated_at: now,
   };
-  await env.INDEX_DB.prepare(
-    `INSERT INTO folders (id, name, parent_id, owner_id, team_id, scope, created_at, updated_at)
-     VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
-  )
-    .bind(row.id, row.name, null, row.owner_id, null, row.scope, now, now)
-    .run();
+  const db = env.INDEX_DB;
+  await db.batch([
+    db
+      .prepare(
+        `INSERT INTO folders (id, name, parent_id, owner_id, team_id, scope, created_at, updated_at)
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
+      )
+      .bind(row.id, row.name, null, row.owner_id, row.team_id, row.scope, now, now),
+    settleOwnSpace(db, 'folders', [row.id]),
+  ]);
   return row;
 }
 
@@ -81,7 +88,7 @@ const isOwnPart = (
 ): row is ItemRow =>
   !!row &&
   row.owner_id === person.id &&
-  row.team_id === null &&
+  isInOwnSpace(row, person) &&
   row.folder_id === folderId &&
   row.app === part.app &&
   row.trashed_at === null &&

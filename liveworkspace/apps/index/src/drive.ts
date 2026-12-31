@@ -7,12 +7,7 @@
 // good while live, and once it has answered, one indexed read finds which of them are flagged and each is signalled
 // once. Without the DRIVE binding nothing is read or sent, so a deployment with no one connected pays nothing.
 
-import {
-  personScope,
-  subscriptionClientOf,
-  teamScope,
-  type OwnerScope,
-} from '@liveworkspace/subscription';
+import { subscriptionClientOf, teamScope } from '@liveworkspace/subscription';
 import {
   accountsAccount,
   accountsPeopleNames,
@@ -26,6 +21,7 @@ import { isDriveCaller } from './auth';
 import { isId } from './codec';
 import { APP_CALL_CONCURRENCY } from './config';
 import { myWorkId, myWorkOwner } from './my-work';
+import { ownSpaceRow } from './own-spaces';
 import type { Env } from './env';
 import { badRequest, json, noContent, notFound, readObject, unauthorized } from './http';
 import { driveAuditStatement } from './team-audit';
@@ -138,15 +134,10 @@ export async function handleDriveSpaces(request: Request, env: Env): Promise<Res
  *  a card read asks the service at most once a minute a space. */
 export type DriveIncluded = (spaceId: string) => Promise<boolean | null>;
 
-const payerOf = (spaceId: string): OwnerScope => {
-  const owner = myWorkOwner(spaceId);
-  return owner === null ? teamScope(spaceId) : personScope(owner);
-};
-
 export function driveIncluded(env: Env): DriveIncluded {
   return async (spaceId) => {
     const client = subscriptionClientOf(env, 'liveworkspace.app');
-    const entitlement = await client.confirmedEntitlement(payerOf(spaceId));
+    const entitlement = await client.confirmedEntitlement(teamScope(spaceId));
     if (entitlement === null) return true;
     if (entitlement === 'unknown') return null;
     return entitlement.limits.driveSync;
@@ -184,10 +175,10 @@ export async function handleTeamDriveFlag(
     const person = query.get('person') ?? '';
     if (!isId(person) || person.includes(':') || person.startsWith('guest_')) return badRequest();
     const named = query.get('name') === '1';
-    // A My Work's owner is in no team for it: they run it while they have an account, asked with their name in one call.
+    // Until it is converted, a My Work's owner is in no team for it: they run it while they have an account, asked with their name in one call.
     // Closed, they are out of it, so a sync no stop reached ends at its next pass, before it reads an emptied space.
     const standingOf = async () => {
-      if (myWorkOwner(teamId) === person) {
+      if (myWorkOwner(teamId) === person && !(await ownSpaceRow(env, person))) {
         const account = await accountNow(person);
         if (account === null || account === 'none') return { standing: account, name: null };
         return { standing: 'admin' as const, name: account.name };

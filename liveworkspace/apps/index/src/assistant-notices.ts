@@ -12,7 +12,7 @@
 
 import type { App } from '@liveworkspace/index-client';
 import { callApp } from './app-calls';
-import { isMergeCaller, teamScope } from './auth';
+import { isMergeCaller, spaceScopes } from './auth';
 import { isId } from './codec';
 import type { Env } from './env';
 import { badRequest, json, notFound, readObject, unauthorized } from './http';
@@ -70,7 +70,7 @@ function recordAssistantNotices(
         now,
         apps,
         ASSISTANT_RECORD_MAX,
-        JSON.stringify(teamIds.map(teamScope)),
+        JSON.stringify(teamIds.flatMap(spaceScopes)),
       ),
     from('SELECT item_id FROM shared_with WHERE person_id = ?1 LIMIT ?5'),
     from('SELECT item_id FROM opens WHERE person_id = ?1 LIMIT ?5'),

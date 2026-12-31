@@ -15,7 +15,8 @@
 //     personal items, or one team's they administer (X-Index-Teams), in every app
 //     (liveworkspace/docs/specs/003-accounts/data-export.md "Contracts > The index").
 
-import { myWorkOwner } from '@liveworkspace/api-schema/my-work';
+import { myWorkId, myWorkOwner } from '@liveworkspace/api-schema/my-work';
+import { otherSpaces } from '@liveworkspace/api-schema/own-space';
 import { matchesServiceKey, serviceKeys } from '@liveworkspace/api-kit/service-keys';
 import { createPersonVerifier } from '@liveworkspace/auth-client';
 import {
@@ -32,12 +33,16 @@ import {
 import { isId, isShareCode } from './codec';
 import { codeVisitorOf, guessVisitorOf } from './share-guesses';
 import { accountsUrl, appKeys, audiences, type Env } from './env';
+import { ownSpaceRow } from './own-spaces';
 
 export type Person = {
   id: string;
   kind: 'account' | 'guest';
-  // The teams the person has joined, from their token's claim. A guest has none.
+  // The spaces the person has joined beside their own, from their token's claim. A guest has none.
   teams: string[];
+  // Their own space (own-spaces.ts), once it is an ordinary one they are in: from their token's claim, or, for an app
+  // acting for them, the index's own record of it. Absent, their work is in the old form alone.
+  own?: string;
   // Each joined team's name, by id, as the token's claim gives it: what a team item's Share dialog calls its team
   // (sharing.ts GET). Absent where the token names no names (a guest, a delegated person).
   teamNames?: Readonly<Record<string, string>>;
@@ -108,12 +113,20 @@ async function personOf(request: Request, env: Env): Promise<Person | null> {
   const claims = await verify(token);
   if (!claims) return null;
   if (claims.kind === 'guest')
-    return { id: claims.guestId, kind: 'guest', teams: [], browser: claims.guestId };
+    return {
+      id: claims.guestId,
+      kind: 'guest',
+      teams: [],
+      own: myWorkId(claims.guestId),
+      browser: claims.guestId,
+    };
+  const own = (claims.teams ?? []).find((team) => team.own)?.id;
   return {
     id: claims.userId,
     kind: 'account',
     ...(claims.sessionId ? { browser: claims.sessionId } : {}),
-    teams: (claims.teams ?? []).map((team) => team.id),
+    teams: otherSpaces(claims.teams).map((team) => team.id),
+    ...(own ? { own } : {}),
     teamNames: Object.fromEntries(
       (claims.teams ?? []).flatMap((team) => (team.name ? [[team.id, team.name]] : [])),
     ),
@@ -165,10 +178,12 @@ async function delegatedPersonOf(
     if (!isId(personId) || personId.includes(':')) return 'refused';
     // One team at most: the export's scope is one space.
     const named = (request.headers.get(INDEX_TEAMS_HEADER) ?? '').trim();
-    // Someone's My Work is in their own export alone.
-    if (named !== '' && (!isId(named) || named.includes(',') || myWorkOwner(named)))
-      return 'refused';
-    return { id: personId, kind: 'account', teams: named ? [named] : [], export: true };
+    if (named !== '' && (!isId(named) || named.includes(','))) return 'refused';
+    if (!named) return { ...(await withOwn(env, personId)), teams: [], export: true };
+    // A My Work still in the old form is in its owner's own export alone.
+    const whose = myWorkOwner(named);
+    if (whose !== null && !(await ownSpaceRow(env, whose))) return 'refused';
+    return { id: personId, kind: 'account', teams: [named], export: true };
   }
   // The app's own key, or accounts' (its workbench service acting for a token's account on one app's items,
   // liveworkspace/docs/specs/011-workbench/workbench.md).
@@ -179,7 +194,14 @@ async function delegatedPersonOf(
   // route from them (index.ts); a guest has no teams, so X-Index-Teams is ignored.
   if (personId.startsWith('guest_')) {
     if (!GUEST_ID.test(personId)) return 'refused';
-    return { id: personId, kind: 'guest', teams: [], app, grantOnly: true };
+    return {
+      id: personId,
+      kind: 'guest',
+      teams: [],
+      own: myWorkId(personId),
+      app,
+      grantOnly: true,
+    };
   }
   // Otherwise an account: a guest has no API token, and a link visitor is no person.
   if (!isId(personId) || personId.includes(':')) return 'refused';
@@ -188,7 +210,16 @@ async function delegatedPersonOf(
     .map((t) => t.trim())
     .filter(Boolean);
   if (teams.length > DELEGATED_TEAMS_MAX || !teams.every(isId)) return 'refused';
-  return { id: personId, kind: 'account', teams, app };
+  const person = await withOwn(env, personId);
+  return { ...person, teams: teams.filter((id) => id !== person.own), app };
+}
+
+// An account a service acts for, with its own space as the index has it: the service may know nothing of it, and what
+// the person has there is theirs all the same. Accounts moves it here before anyone is taken out of one (own-spaces.ts
+// pointOwnSpace), so it never names a space they have left.
+async function withOwn(env: Env, personId: string): Promise<Pick<Person, 'id' | 'kind' | 'own'>> {
+  const held = await ownSpaceRow(env, personId);
+  return { id: personId, kind: 'account', ...(held ? { own: held.space_id } : {}) };
 }
 
 // The caller, null for a refused delegate (401), or `guest` for the Drive mirror naming a guest (403).
@@ -261,15 +292,31 @@ export function driveReaches(
   return (row.archived_at ?? null) === null && myWorkOwner(person.driveSpace) === row.owner_id;
 }
 
-// The spaces a person's own things live in: theirs, and each team they have joined.
+// The scope what a person made alone is in until they are converted (own-spaces.ts): the old form of their own space.
 export const personalScope = (personId: string) => `p:${personId}`;
-// Someone's shared My Work is their own scope (my-work.ts): nothing is ever stored under `t:my_…`.
-export const teamScope = (teamId: string) => {
-  const owner = myWorkOwner(teamId);
-  return owner === null ? `t:${teamId}` : personalScope(owner);
-};
+// A space's scope, as a row in it stores.
+export const teamScope = (teamId: string) => `t:${teamId}`;
 export const scopeOf = (ownerId: string, teamId: string | null) =>
   teamId ? teamScope(teamId) : personalScope(ownerId);
+
+/** Every scope a space's rows can be in: its own, and for one made for a person, the old form of what was theirs. */
+export function spaceScopes(spaceId: string): string[] {
+  const whose = myWorkOwner(spaceId);
+  return whose === null ? [teamScope(spaceId)] : [personalScope(whose), teamScope(spaceId)];
+}
+
+/** The scopes of a person's own space, whichever form it is in. */
+export const ownLiveScopes = (person: Pick<Person, 'id' | 'own'>): string[] => [
+  ...new Set([personalScope(person.id), ...(person.own ? spaceScopes(person.own) : [])]),
+];
+
+/** The id of a person's own space, by which everyone else in it names it. */
+export const ownSpaceOf = (person: Pick<Person, 'id' | 'own'>): string =>
+  person.own ?? myWorkId(person.id);
+
+/** Every space a person is in, their own first. */
+export const spacesIn = (person: Pick<Person, 'own' | 'teams'>): string[] =>
+  person.own ? [person.own, ...person.teams] : person.teams;
 
 // Where a space's archived items live (blueprints/archive.md "Which Archive"): `a:` before the space's own scope
 // (`a:t:<team>`, `a:p:<owner>`), so no live list reaches them; the Archive, Search and the Trash read it beside the
@@ -280,7 +327,7 @@ export const archiveScopeOf = (spaceScope: string) => `a:${spaceScope}`;
 export const privateArchiveScope = (ownerId: string) => `a:${ownerId}`;
 
 export function scopesOf(person: Person): string[] {
-  return [personalScope(person.id), ...person.teams.map(teamScope)];
+  return [...new Set([...ownLiveScopes(person), ...person.teams.flatMap(spaceScopes)])];
 }
 
 /** The Archives of these spaces as `personId` reads them: each space's, and beside their own My Work's what is theirs
@@ -297,4 +344,5 @@ export const withArchives = (personId: string, scopes: readonly string[]): strin
 ];
 
 // The person's own scopes, their Archive's included.
-export const ownScopes = (personId: string) => withArchives(personId, [personalScope(personId)]);
+export const ownScopes = (person: Pick<Person, 'id' | 'own'>) =>
+  withArchives(person.id, ownLiveScopes(person));

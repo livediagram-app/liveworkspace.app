@@ -1,23 +1,10 @@
-// A shared My Work in the index (liveworkspace/docs/specs/004-index/one-explorer-contracts.md "A shared My Work"): on the
-// wire it is a team called `my_<ownerId>`; a row in it stays its owner's own (`owner_id` them, `team_id` null, scope
-// `p:<owner>`), and its id is never stored. Everything that turns one into the other is here.
+// Which space a row is in, in either form (own-spaces.ts; liveworkspace/docs/specs/003-accounts/blueprints/own-space.md):
+// an item or folder with no team is in the space made for its owner. Everything that turns one into the other is here.
 
 import { myWorkId, myWorkOwner } from '@liveworkspace/api-schema/my-work';
-import { privateArchiveScope, scopeOf } from './auth';
+import { ownSpaceOf, privateArchiveScope, type Person } from './auth';
 
 export { myWorkId, myWorkOwner };
-
-/** What a row made by `personId` in `teamId` stores: a team's names its maker and the team; one in a My Work, its
- *  owner and no team. */
-export function placeOf(
-  personId: string,
-  teamId: string | null,
-): { ownerId: string; teamId: string | null; scope: string } {
-  const owner = teamId === null ? personId : myWorkOwner(teamId);
-  return owner === null
-    ? { ownerId: personId, teamId, scope: scopeOf(personId, teamId) }
-    : { ownerId: owner, teamId: null, scope: scopeOf(owner, null) };
-}
 
 type Placed = {
   owner_id: string;
@@ -39,6 +26,12 @@ export const isOwnersAlone = (row: Placed): boolean =>
 export const spaceIdOf = (row: Placed): string | null =>
   row.team_id ?? (isOwnersAlone(row) ? null : myWorkId(row.owner_id));
 
-/** A row's space as `personId` names it: null for their own My Work, as it always was. */
-export const spaceSeenBy = (row: Placed, personId: string | null): string | null =>
-  row.team_id === null && row.owner_id === personId ? null : spaceIdOf(row);
+/** Whether a row is in the person's own space, in either form, or is theirs alone. */
+export const isInOwnSpace = (row: Placed, person: Pick<Person, 'id' | 'own'>): boolean =>
+  (row.team_id === null && row.owner_id === person.id) || spaceIdOf(row) === ownSpaceOf(person);
+
+/** A row's space as `person` names it: null for their own, as it always was. */
+export const spaceSeenBy = (
+  row: Placed,
+  person: Pick<Person, 'id' | 'own'> | null,
+): string | null => (person && isInOwnSpace(row, person) ? null : spaceIdOf(row));

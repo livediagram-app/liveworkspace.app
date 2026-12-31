@@ -10,7 +10,7 @@ import {
   type ItemSource,
 } from '@liveworkspace/index-client';
 import type { Person } from '../auth';
-import { placeOf } from '../my-work';
+import { placeOf, settleOwnSpace } from '../own-spaces';
 import { isId } from '../codec';
 import { defaultPlacement } from '../default-placement';
 import { touchItem } from '../drive';
@@ -62,8 +62,7 @@ export async function createItem(ctx: PersonContext): Promise<Response> {
   if (agent === undefined) return badRequest('invalid_agent');
   const teamId = body.teamId ?? null;
   if (teamId && !(await inTeamNow(env, person, teamId))) return forbidden('not_team_member');
-  // In someone's My Work it is made theirs, so it stays when its maker leaves (my-work.ts).
-  let place = placeOf(person.id, teamId);
+  let place = await placeOf(env, person.id, teamId);
   let folderId = body.folderId ?? null;
   if (folderId) {
     const folder = await getFolderRow(env, folderId);
@@ -209,6 +208,8 @@ export async function insertItem(
       detail,
       at: row.created_at,
     }),
+    // Converted between the read of its place and this write: it takes the new form with the rest.
+    settleOwnSpace(db, 'items', [row.id]),
   ]);
   const placed = made?.results[0];
   if (!placed) throw new ItemPurgingError();
