@@ -157,6 +157,27 @@ describe('PlanRoom: a Participant adds and writes', () => {
     }
   });
 
+  // Its undo keeps what comes from someone else, so its own add must not come back as that.
+  it('never sends an add already stamped back to its sender, even one whose place was clamped', async () => {
+    const { room, join } = newRoom();
+    const editor = join('E', 'edit');
+    const part = join('P', 'participate', ME);
+    // Two elements are stored: someone deleted others since the Participant last heard.
+    await send(room, part, {
+      kind: 'el',
+      tabId: 't1',
+      op: { kind: 'add', element: sticky('n', { addedBy: ME }), at: 9 },
+    });
+    expect(storedElements()[2]).toMatchObject({ id: 'n', addedBy: ME });
+    expect(ops(part)).toEqual([]);
+    expect(ops(editor)).toEqual([
+      expect.objectContaining({
+        from: 'P',
+        op: { kind: 'el', tabId: 't1', op: expect.objectContaining({ kind: 'add', at: 2 }) },
+      }),
+    ]);
+  });
+
   it('relays only the fields it changed, from the Participant, and answers its cursor', async () => {
     const { room, join } = newRoom();
     const editor = join('E', 'edit');
