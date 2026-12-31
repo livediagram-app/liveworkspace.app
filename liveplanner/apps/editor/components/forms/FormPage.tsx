@@ -240,11 +240,11 @@ export function FormPage({
   useEffect(() => {
     scrollRef.current?.scrollTo?.({ top: 0 });
   }, [preview, summarising]);
-  // Escape leaves Preview, and the Summary.
+  // Escape leaves Preview, and the Summary. A press a dialog over them has claimed closes the dialog alone.
   useEffect(() => {
     if (!preview && !summarising) return;
     const key = (e: KeyboardEvent) => {
-      if (e.key !== 'Escape' || isComposingKey(e)) return;
+      if (e.key !== 'Escape' || e.defaultPrevented || isComposingKey(e)) return;
       setPreview(false);
       setSummary(false);
     };
