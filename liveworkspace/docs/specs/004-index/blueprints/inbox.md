@@ -166,7 +166,8 @@ do) and reloads, since a client router only moves the hash and the editors read
 their deep link once on mount. An href with no query on the same path is this page too, whatever query the page has: the
 page's share code (`s`) is kept on the address loaded, any other query dropped. `PlaceRow` (with a `place`) and
 `CardRow` go through it as well, and take their place from `entryPlace` (`inbox-entry-place.ts`), a row's kind from its
-`threadKind` and `actionKind`, which `inboxEntries` uses too. Modified and non-primary clicks, and any other href, are the host `Link`'s.
+`threadKind` and `actionKind`, which `inboxEntries` uses too. Modified and non-primary clicks, and any other href, are
+the host `Link`'s.
 
 An element part's thread (a Sheet cell's, `elementId` `<elementId>:<cell>`) is found in the item's listing
 (`GET …/comments?status=all`) by `listedThreadKey` (`inbox-actions.ts`: `elementId`, then `:cell` when the listing

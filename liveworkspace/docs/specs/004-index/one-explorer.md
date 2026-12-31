@@ -2239,7 +2239,8 @@ Libraries and Trash, and Offline are the full Explorer's, one link away in the p
   and actions on it from the Explorer's one Inbox read, the newest first, each opening the exact place it is on, as its
   Inbox row does: a card's comment opens the card on that thread, whichever column and tab the card is in; only where
   the app has an Inbox. A row about a card names it, "WI-12 Fix login", before who wrote and when, and a long card name
-  is cut with an ellipsis, never who and when; Work Tracker 2123) and **Here Now** (its live call, who is in it and Join, from `GET /items/:id/calls`; and who else edited it
+  is cut with an ellipsis, never who and when; Work Tracker 2123) and **Here Now** (its live call, who is in it and
+  Join, from `GET /items/:id/calls`; and who else edited it
   in the past hour, from the every-space Dashboard read). They make no sense on Home, so they are never in its layout,
   never moved or removed, and have no widget menu. With nothing to show each is one quiet line ("No open comments
   here", "Nobody else here now"), so the dashboard stays in sight. An item kept only in this browser has This <Kind>
