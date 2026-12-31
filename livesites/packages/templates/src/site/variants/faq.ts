@@ -23,6 +23,7 @@ export const FAQ_VARIANTS: readonly SectionVariant[] = [
     kind: 'faq',
     label: 'Side Intro',
     blurb: 'An intro on the left, the questions beside it.',
+    goodFor: 'A handful of questions with a line of introduction.',
     build: (c) =>
       section({ spacing: 'normal', width: 'wide' }, [
         row(
@@ -65,6 +66,7 @@ export const FAQ_VARIANTS: readonly SectionVariant[] = [
     kind: 'faq',
     label: 'Two Columns',
     blurb: 'Questions and answers in two columns.',
+    goodFor: 'Many short questions and answers.',
     build: (c) =>
       section({ spacing: 'normal', width: 'wide', gap: '3xl' }, [
         row({ gap: '2xl', align: 'end', justify: 'between' }, [
@@ -95,6 +97,7 @@ export const FAQ_VARIANTS: readonly SectionVariant[] = [
     kind: 'faq',
     label: 'Centred',
     blurb: 'One centred column of questions.',
+    goodFor: 'Longer answers, read one after another.',
     build: (c) =>
       section({ spacing: 'normal', width: 'narrow', align: 'center', gap: '2xl' }, [
         intro(c, { align: 'center', measure: 20 }),
@@ -121,6 +124,7 @@ export const FAQ_VARIANTS: readonly SectionVariant[] = [
     kind: 'faq',
     label: 'Numbered',
     blurb: 'Each question numbered large on its own ruled line.',
+    goodFor: 'A few questions in an order that matters.',
     build: (c) =>
       section({ spacing: 'normal', width: 'wide', gap: '3xl' }, [
         row({ gap: '2xl', align: 'end', justify: 'between' }, [
@@ -163,6 +167,7 @@ export const FAQ_VARIANTS: readonly SectionVariant[] = [
     kind: 'faq',
     label: 'Tiles',
     blurb: 'Questions in tiles three across, each with a mark.',
+    goodFor: 'Three to six very short answers.',
     build: (c) =>
       section({ spacing: 'normal', width: 'wide', gap: '2xl' }, [
         intro(c, { align: 'center', measure: 20 }),
@@ -198,6 +203,7 @@ export const FAQ_VARIANTS: readonly SectionVariant[] = [
     kind: 'faq',
     label: 'Accent Panel',
     blurb: 'The intro on an accent panel, the answers beside it.',
+    goodFor: 'A few questions on a page that needs colour.',
     build: (c) =>
       section({ spacing: 'normal', width: 'wide' }, [
         row(

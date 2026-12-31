@@ -51,6 +51,7 @@ export const FEATURES_VARIANTS: readonly SectionVariant[] = [
     kind: 'features',
     label: 'Icon Grid',
     blurb: 'Three to six points in a grid, each with an icon.',
+    goodFor: 'Three to six short points that need no picture.',
     // The wide width, as its neighbours are, so the section's edges line up down the page.
     build: (c) =>
       section({ gap: '3xl', width: 'wide' }, [
@@ -80,6 +81,7 @@ export const FEATURES_VARIANTS: readonly SectionVariant[] = [
     kind: 'features',
     label: 'Side List',
     blurb: 'An intro on the left, the points listed beside it.',
+    goodFor: 'Points that need a sentence or two each.',
     build: (c) =>
       section({ width: 'wide' }, [
         row(
@@ -119,6 +121,7 @@ export const FEATURES_VARIANTS: readonly SectionVariant[] = [
     kind: 'features',
     label: 'Alternating',
     blurb: 'Picture and words, swapping sides row by row.',
+    goodFor: 'Two to four points, each with a screenshot or a photo.',
     build: (c) =>
       section({ gap: '3xl', width: 'wide' }, [
         intro(c, { align: 'center', measure: 20 }),
@@ -148,6 +151,7 @@ export const FEATURES_VARIANTS: readonly SectionVariant[] = [
     kind: 'features',
     label: 'Cards',
     blurb: 'Each point in its own card, three across.',
+    goodFor: 'Three or six points of equal weight, pictured or not.',
     // Pictured cards when any point has a picture, each one that has none drawing art no other card does; with no
     // picture at all, each card leads with its icon on an accent tile instead of repeating built-in art.
     build: (c) => {
@@ -204,6 +208,7 @@ export const FEATURES_VARIANTS: readonly SectionVariant[] = [
     kind: 'features',
     label: 'Bento',
     blurb: 'Tiles of mixed widths, pictures and accent colour.',
+    goodFor: 'Four to six points where the first matters most.',
     build: (c) => {
       const items = c.items ?? [];
       // A tile: the icon at its head, the words, then its picture at its foot. The lead (wide) tile sets its picture
@@ -285,6 +290,7 @@ export const FEATURES_VARIANTS: readonly SectionVariant[] = [
     kind: 'features',
     label: 'Steps',
     blurb: 'Numbered steps joined by a line, left to right.',
+    goodFor: 'How something works, in order.',
     build: (c) => {
       const items = c.items ?? [];
       const columns = stepColumns(items.length);

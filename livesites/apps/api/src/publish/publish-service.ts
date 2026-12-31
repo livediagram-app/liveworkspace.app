@@ -332,14 +332,14 @@ export function badgeShown(pc: Pick<PublishContext, 'pro'>, reg: RegistrySite | 
 
 // --- the publish ---------------------------------------------------------------------------------------------------
 
-/** Publishes the site's saved site, calling `emit` at each step. Throws a PublishFailure when it stops; the live
+/** Publishes the site's saved site, calling `emit` at each step, and answers the site it published. Throws a PublishFailure when it stops; the live
  *  site is untouched until the registry has said yes. */
 export async function publishSite(
   pc: PublishContext,
   // `rule`: the rule publishing, for one of the site's or another app's rules.
   input: { name?: string; by: string; byName: string | null; rule?: string },
   emit: (e: PublishEvent) => void,
-): Promise<{ warnings: PublishProblem[]; buildId: string }> {
+): Promise<{ warnings: PublishProblem[]; buildId: string; site: Site }> {
   await ensurePublishSchema(pc.db);
   const now = pc.now();
   const recent = await pc.db
@@ -375,7 +375,7 @@ export async function publishSite(
           });
   }
 
-  const { result, warnings, badge } = await buildChecked(pc, reg, input.name, emit);
+  const { result, warnings, badge, site } = await buildChecked(pc, reg, input.name, emit);
   const buildId = newBuildId();
   emit({ type: 'step', step: 'upload', detail: `Uploading ${result.files.length} files` });
   for (let i = 0; i < result.files.length; i += UPLOAD_BATCH) {
@@ -446,7 +446,7 @@ export async function publishSite(
     )
     .run();
   await prune(pc, buildId);
-  return { warnings, buildId };
+  return { warnings, buildId, site };
 }
 
 type Emit = (e: PublishEvent) => void;
@@ -615,7 +615,7 @@ async function buildChecked(
       ? `Every link checked, ${plural(warnings.length, 'thing')} worth a look`
       : 'Every link checked, none broken',
   });
-  return { result, warnings, badge };
+  return { result, warnings, badge, site };
 }
 
 /** What would stop a publish of the site as it is saved now: nothing is uploaded and nothing goes live. */

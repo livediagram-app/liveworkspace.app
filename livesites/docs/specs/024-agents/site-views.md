@@ -32,7 +32,9 @@ words, each pointing at the `site` view.
   passes another.
 - A view never truncates silently: it ends with one line naming what it left out and the command that shows it, in the
   syntax of the door it was read through (`… 2 resolved threads hidden: view --all` in the CLI,
-  `read_site {"all":true}` in the MCP).
+  `read_site {"all":true}` in the MCP). The site view prints one page or section in full when it fits, and past its
+  budget shortens the longest texts first, counting them
+  ([The site view](site-for-agents.md#the-site-view)).
 
 ## Where views are made
 

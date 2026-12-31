@@ -9,6 +9,7 @@ describe('the MCP tool verbs', () => {
   it('name each tool once, under an id of its own, with words and a behaviour', () => {
     expect(MCP_TOOL_VERBS.map((v) => v.mcp.tool)).toEqual([
       'change_site',
+      'list_site_layouts',
       'publish_site',
       'list_images',
       'upload_image',
@@ -53,6 +54,7 @@ describe('the MCP tool verbs', () => {
   it('read only where a read-only token could call them', () => {
     const reads = MCP_TOOL_VERBS.filter((v) => v.behaviour === 'read').map((v) => v.mcp.tool);
     expect(reads).toEqual([
+      'list_site_layouts',
       'list_images',
       'find_sites',
       'read_site',

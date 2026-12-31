@@ -317,7 +317,7 @@ function fillForSwap(kind: SectionKind, content: SectionContent): SectionContent
 export function buildSection(
   variantId: string,
   content?: SectionContent,
-  opts: { sample?: boolean } = {},
+  opts: SampleOption = {},
 ): Omit<SiteSection, 'pageId'> {
   const v = BY_ID.get(variantId);
   if (!v) throw new Error(`Unknown section variant ${variantId}`);
@@ -343,10 +343,18 @@ const sourceWithShow = (source: SectionSource, show: string): SectionSource =>
     ...(source.kind === 'cards' ? { slots: slotsForShow(source.slots, source.show, show) } : {}),
   }) as SectionSource;
 
+/** Whether a kind's sample may fill what a section lacks. An agent's change says `false`: a part nobody gave is left
+ *  out, never filled with another business's (docs/specs/024-agents/site-for-agents.md "Sample text"). */
+export type SampleOption = { sample?: boolean };
+
 /** The section laid out as another variant of its kind (the next, or `variantId`), keeping its words and pictures.
- *  The section keeps its id and page. Null for a section with no other variant, or a variant it can't take
+ *  The section keeps its id and page. With `sample: false` nothing it lacks is filled from the sample. Null for a section with no other variant, or a variant it can't take
  *  (layoutsOf). */
-export function swapLayout(section: SiteSection, variantId?: string): SiteSection | null {
+export function swapLayout(
+  section: SiteSection,
+  variantId?: string,
+  opts: SampleOption = {},
+): SiteSection | null {
   const options = layoutsOf(section);
   if (options.length < 2 && !variantId) return null;
   const shown = shownVariant(section);
@@ -361,7 +369,8 @@ export function swapLayout(section: SiteSection, variantId?: string): SiteSectio
   const held = contentWithBackdrop(section.root, current, extractContent(section.root));
   // A Media layout of several shows the one film as its first, and one of one the first of several.
   const content = isMediaKind(next.kind) ? mediaFor(next.id, held) : held;
-  const built = carryBackdrop(section.root, current, next.build(fillForSwap(next.kind, content)));
+  const filled = opts.sample === false ? content : fillForSwap(next.kind, content);
+  const built = carryBackdrop(section.root, current, next.build(filled));
   // A connected section's Look is its link's Show (connected-content.md "Layouts"): the two move together.
   const show = connectedShowOf(next.id);
   const source = section.source && show ? sourceWithShow(section.source, show) : section.source;

@@ -102,7 +102,7 @@ export async function runPublish(
   pc: PublishContext,
   input: RunInput,
   emit: (e: PublishEvent) => void,
-): Promise<{ warnings: PublishProblem[]; buildId: string }> {
+): Promise<Awaited<ReturnType<typeof publishSite>>> {
   // Two presses at the same moment: checked where the first is noted, with nothing awaited between.
   if (running.has(pc.siteId))
     throw new PublishFailure('publish_running', 'This site is being published already.', 409);
@@ -120,7 +120,7 @@ async function publish(
   pc: PublishContext,
   input: RunInput,
   emit: (e: PublishEvent) => void,
-): Promise<{ warnings: PublishProblem[]; buildId: string }> {
+): Promise<Awaited<ReturnType<typeof publishSite>>> {
   // What is live before it, read only when a rule will be told what changed.
   const hears = (kind: string) => env.AUTOMATIONS?.kinds.has(kind) === true;
   const before = hears(SITE_PUBLISHED) ? await liveManifest(pc) : null;

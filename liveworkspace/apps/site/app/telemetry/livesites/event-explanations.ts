@@ -323,6 +323,8 @@ export const EXACT: Readonly<Record<string, string>> = {
   'Mcp|Used|CreateSite': 'An AI tool connected over MCP created a new site.',
   'Mcp|Used|FindSites': "An AI tool connected over MCP searched for one of the user's sites.",
   'Mcp|Used|ReadSite': "An AI tool connected over MCP read a site's contents.",
+  'Mcp|Used|ListSiteLayouts':
+    'An AI tool connected over MCP read what a kind of section’s layouts hold.',
   'Mcp|Used|RenameSite': 'An AI tool connected over MCP renamed a site.',
   'Mcp|Used|StyleSite': 'An AI tool connected over MCP changed a site’s theme, font or finish.',
   'Mcp|Used|ShareSite': 'An AI tool connected over MCP generated a share link for a site.',

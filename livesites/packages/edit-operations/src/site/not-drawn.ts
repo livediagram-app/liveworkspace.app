@@ -4,7 +4,6 @@ import { drawsItemLinks, isLinkableItem, nodePath } from '@livesites/design/site
 import type { SectionKind, SiteNode } from '@livesites/design/site';
 import {
   extractContent,
-  fillFromSample,
   leftoverContent,
   type SectionContent,
   type SectionVariant,
@@ -15,7 +14,7 @@ const ITEM_PARTS = ['title', 'text', 'meta', 'image', 'icon', 'points', 'button'
 /** What `variant` leaves out of `given`, as the end of a change's line; empty when it draws all of it. */
 export function notDrawn(variant: SectionVariant | undefined, given: SectionContent): string {
   if (!variant) return '';
-  const shown = extractContent(variant.build(fillFromSample(variant.kind, given)));
+  const shown = extractContent(variant.build(given));
   const { items: more, ...left } = leftoverContent(given, shown);
   const parts: string[] = Object.keys(left);
   const drawn = shown.items ?? [];
