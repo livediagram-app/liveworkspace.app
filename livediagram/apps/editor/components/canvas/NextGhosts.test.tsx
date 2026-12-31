@@ -1,45 +1,50 @@
 // @vitest-environment jsdom
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { CHIP_LAYER, MIND_GHOST_CHIP_PAD_PX, MindGhosts } from './MindGhosts';
-import { MIND_GHOST_CHIP_PX, MIND_GHOST_TOUCH_PX } from '@/lib/mind-ghosts';
-import type { MindGhost } from '@/lib/mind-ghosts';
+import { CHIP_LAYER, GHOST_CHIP_PAD_PX, NextGhosts } from './NextGhosts';
+import { GHOST_CHIP_PX, GHOST_TOUCH_PX, type NextGhost } from '@/lib/next-ghosts';
 
-// docs/specs/009-elements/mind-node.md "Ghost child and sibling": a ghost is a button named for its growth;
-// a press grows the node from it (opening the label on touch), commits a label being typed first, and never
+// docs/specs/008-canvas/next-item-ghosts.md: a ghost is a button named for what it adds;
+// a press adds it (opening the label on touch), commits a label being typed first, and never
 // reaches the canvas behind it.
 
-const child: MindGhost = {
-  kind: 'child',
+const child: NextGhost = {
+  key: 'child',
+  action: { type: 'mind', kind: 'child' },
+  name: 'Add Child',
+  label: 'Add Child',
   side: 'right',
   form: 'node',
   rect: { x: 314, y: 0, width: 250, height: 80 },
-  round: false,
+  outline: 'M 315 1 h 248 v 78 h -248 Z',
   connector: 'M 250 40 C 282 40, 282 40, 314 40',
 };
-const chip: MindGhost = {
-  kind: 'sibling',
+const chip: NextGhost = {
+  key: 'sibling',
+  action: { type: 'mind', kind: 'sibling' },
+  name: 'Add Sibling',
+  label: 'Add Sibling',
   side: 'below',
   form: 'chip',
   rect: { x: 111, y: 86, width: 28, height: 28 },
-  round: true,
+  outline: '',
   connector: '',
 };
 
 afterEach(cleanup);
 
-function draw(ghosts: MindGhost[], zoom = 1) {
-  const onGrow = vi.fn();
+function draw(ghosts: NextGhost[], zoom = 1) {
+  const onAdd = vi.fn();
   const onCanvasPress = vi.fn();
   const view = render(
     <div onPointerDown={onCanvasPress}>
-      <MindGhosts nodeId="n1" ghosts={ghosts} zoom={zoom} onGrow={onGrow} />
+      <NextGhosts nodeId="n1" ghosts={ghosts} zoom={zoom} onAdd={onAdd} />
     </div>,
   );
-  return { onGrow, onCanvasPress, ...view };
+  return { onAdd, onCanvasPress, ...view };
 }
 
-describe('MindGhosts', () => {
+describe('NextGhosts', () => {
   it('draws nothing without ghosts', () => {
     const { container } = draw([]);
     expect(container.querySelector('button')).toBeNull();
@@ -50,9 +55,9 @@ describe('MindGhosts', () => {
     const ghost = screen.getByRole('button', { name: 'Add Child' });
     expect(ghost.textContent).toContain('Add Child');
     expect(ghost.getAttribute('tabindex')).toBe('-1');
-    expect(container.querySelectorAll('[data-mind-ghost-connectors] path')).toHaveLength(1);
+    expect(container.querySelectorAll('[data-next-ghost-connectors] path')).toHaveLength(1);
     const sibling = screen.getByRole('button', { name: 'Add Sibling' });
-    expect(sibling.getAttribute('data-mind-ghost-form')).toBe('chip');
+    expect(sibling.getAttribute('data-next-ghost-form')).toBe('chip');
     expect(sibling.textContent).toBe('');
   });
 
@@ -70,20 +75,20 @@ describe('MindGhosts', () => {
   });
 
   it('grows from a mouse click without opening the label, and the canvas never sees the press', () => {
-    const { onGrow, onCanvasPress } = draw([child]);
+    const { onAdd, onCanvasPress } = draw([child]);
     const ghost = screen.getByRole('button', { name: 'Add Child' });
     fireEvent.pointerDown(ghost, { pointerType: 'mouse' });
     fireEvent.click(ghost);
-    expect(onGrow).toHaveBeenCalledWith('n1', 'child', { edit: false });
+    expect(onAdd).toHaveBeenCalledWith('n1', child, { edit: false });
     expect(onCanvasPress).not.toHaveBeenCalled();
   });
 
   it('opens the new label from a tap', () => {
-    const { onGrow } = draw([chip]);
+    const { onAdd } = draw([chip]);
     const ghost = screen.getByRole('button', { name: 'Add Sibling' });
     fireEvent.pointerDown(ghost, { pointerType: 'touch' });
     fireEvent.click(ghost);
-    expect(onGrow).toHaveBeenCalledWith('n1', 'sibling', { edit: true });
+    expect(onAdd).toHaveBeenCalledWith('n1', chip, { edit: true });
   });
 
   it('commits a label being typed before the growth', () => {
@@ -108,7 +113,7 @@ describe('MindGhosts', () => {
     const onMenu = vi.fn();
     render(
       <div onDoubleClick={onDouble} onContextMenu={onMenu}>
-        <MindGhosts nodeId="n1" ghosts={[child]} zoom={1} onGrow={vi.fn()} />
+        <NextGhosts nodeId="n1" ghosts={[child]} zoom={1} onAdd={vi.fn()} />
       </div>,
     );
     const ghost = screen.getByRole('button', { name: 'Add Child' });
@@ -122,17 +127,15 @@ describe('MindGhosts', () => {
     // The grips layer paints the element's grips after its own children, so the chip lifts above them.
     const tree = render(
       <div data-selection-grips="" style={{ position: 'absolute', zIndex: 5 }}>
-        <MindGhosts nodeId="n1" ghosts={[chip]} zoom={1} onGrow={vi.fn()} />
+        <NextGhosts nodeId="n1" ghosts={[chip]} zoom={1} onAdd={vi.fn()} />
         <div data-ride-plane="" className="absolute inset-0">
           <div aria-label="Resize height" className="absolute" />
         </div>
       </div>,
     );
     const ghost = screen.getByRole('button', { name: 'Add Sibling' });
-    expect(MIND_GHOST_CHIP_PX + MIND_GHOST_CHIP_PAD_PX * 2).toBeGreaterThanOrEqual(
-      MIND_GHOST_TOUCH_PX,
-    );
-    expect(ghost.className).toContain(`pointer-coarse:before:-inset-[${MIND_GHOST_CHIP_PAD_PX}px]`);
+    expect(GHOST_CHIP_PX + GHOST_CHIP_PAD_PX * 2).toBeGreaterThanOrEqual(GHOST_TOUCH_PX);
+    expect(ghost.className).toContain(`pointer-coarse:before:-inset-[${GHOST_CHIP_PAD_PX}px]`);
     expect(ghost.className).toContain(CHIP_LAYER);
     // Positioned with a z-index in the layer, so it stacks over the later, z-auto grip host.
     expect(ghost.className).toMatch(/\babsolute\b/);
@@ -144,8 +147,60 @@ describe('MindGhosts', () => {
     expect(screen.getByRole('button', { name: 'Add Child' }).textContent).toContain('Add Child');
   });
 
-  it('rounds a ghost whose level is round', () => {
-    draw([{ ...child, round: true }]);
-    expect(screen.getByRole('button', { name: 'Add Child' }).className).toContain('rounded-full');
+  it('draws the outline it is given, and says nothing its shape has no room for', () => {
+    const diamond: NextGhost = {
+      ...child,
+      key: 'decision',
+      action: { type: 'flowchart', step: 'decision' },
+      name: 'Add Decision',
+      label: 'Decision',
+      room: 0.3,
+      outline: 'M 1 1 L 2 2 Z',
+    };
+    const { container } = draw([diamond]);
+    expect(container.querySelector('path[d="M 1 1 L 2 2 Z"]')).not.toBeNull();
+    expect(screen.getByRole('button', { name: 'Add Decision' }).textContent).toBe('');
+  });
+
+  it("keeps a Decision's branch where its whole name does not fit, and on its chip", () => {
+    const yes: NextGhost = {
+      ...child,
+      rect: { x: 0, y: 0, width: 90, height: 80 },
+      name: 'Add Yes: Process',
+      label: 'Yes: Process',
+      short: 'Yes',
+    };
+    draw([yes, { ...yes, key: 'chip', form: 'chip', chipFace: { text: 'Yes' } }]);
+    for (const b of screen.getAllByRole('button', { name: 'Add Yes: Process' }))
+      expect(b.textContent).toBe('Yes');
+  });
+
+  it('fades every part in by the one animation, only where motion is welcome', () => {
+    const { container } = draw([child, chip]);
+    const faded = [
+      ...container.querySelectorAll('[data-next-ghost]'),
+      ...container.querySelectorAll('[data-next-ghost-connectors] path'),
+    ];
+    expect(faded).toHaveLength(3);
+    for (const el of faded) {
+      expect(el.getAttribute('class')).toContain('motion-safe:animate-ghost-in');
+      // Its opacity is the fade's alone: a transition on it would fight the animation.
+      expect(el.getAttribute('class')).not.toMatch(/\btransition(?!-)|opacity/);
+      expect(el.getAttribute('class')).not.toContain('pointer-events-none');
+    }
+  });
+
+  it('keeps its nodes, and so its fade, through a zoom or a re-render; another item gets new ones', () => {
+    const view = render(<NextGhosts nodeId="n1" ghosts={[child]} zoom={1} onAdd={vi.fn()} />);
+    const line = () => view.container.querySelector('[data-next-ghost-connectors] path');
+    const before = screen.getByRole('button', { name: 'Add Child' });
+    const lineBefore = line();
+    view.rerender(<NextGhosts nodeId="n1" ghosts={[{ ...child }]} zoom={0.5} onAdd={vi.fn()} />);
+    expect(screen.getByRole('button', { name: 'Add Child' })).toBe(before);
+    expect(line()).toBe(lineBefore);
+    view.rerender(<NextGhosts nodeId="n2" ghosts={[child]} zoom={0.5} onAdd={vi.fn()} />);
+    expect(screen.getByRole('button', { name: 'Add Child' })).not.toBe(before);
+    expect(line()).not.toBe(lineBefore);
+    expect(before.isConnected).toBe(false);
   });
 });
