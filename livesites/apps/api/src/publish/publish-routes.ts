@@ -58,6 +58,7 @@ import {
   type RegistryApi,
 } from './publish-service';
 import { unreachablePlans } from './site-contact';
+import { samplePublishWarnings } from '@livesites/edit-operations';
 import { siteRegistry } from './site-registry';
 import { statusFor } from './status-for';
 
@@ -259,7 +260,12 @@ export async function handlePublishRoutes(ctx: SiteRouteContext): Promise<Respon
       if (!streamed) {
         try {
           const done = await publishSite(pc, { name, by, byName }, () => {});
-          return json({ status: await status(), warnings: done.warnings });
+          // Only an agent asks for one answer: the Publish panel streams, and shows its own notes. Sample text and
+          // buttons with no link are the agent's to hear of (site-for-agents.md "publish_site").
+          return json({
+            status: await status(),
+            warnings: [...done.warnings, ...samplePublishWarnings(done.site)],
+          });
         } finally {
           running.delete(siteId);
         }

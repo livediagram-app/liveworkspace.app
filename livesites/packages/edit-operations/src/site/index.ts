@@ -5,3 +5,4 @@ export { applySiteChanges, type SiteChangeOptions, type SiteChangesOutcome } fro
 export { sitePageLines } from './page-lines';
 export type { FoundMedia } from './media';
 export { siteChecks } from './checks';
+export { samplePublishWarnings } from './sample-notes';

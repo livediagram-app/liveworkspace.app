@@ -1,5 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { bakerySite } from '@livesites/site-build/testing';
+import { buildSection } from '@livesites/templates/site';
 import type { Site, SiteNode } from '@livesites/design/site';
 import type { PublishEvent, PublishStatus } from '@livesites/api-schema/publish';
 import { makeTestRouteContext } from '../routes/test-route-context';
@@ -259,6 +260,33 @@ describe('the publish doors', () => {
       'live',
     ]);
     expect(events.at(-1)).toMatchObject({ type: 'done', status: { state: 'live' } });
+  });
+
+  it('warns an agent of sample text and buttons with no link, never the panel, and publishes all the same', async () => {
+    vi.stubGlobal('fetch', fonts.fetch);
+    const { call, db } = await setUp();
+    const site = plainSite();
+    site.sections.push({ ...buildSection('cta.band'), pageId: site.pages[0]!.id });
+    db.sql
+      .prepare("UPDATE tabs SET data = ?, rev = rev + 1 WHERE id = 't1'")
+      .run(JSON.stringify({ id: 't1', name: 'Site', elements: [], site }));
+    const codes = (warnings: { code: string }[]) =>
+      warnings.map((w) => w.code).filter((c) => c === 'sample_text' || c === 'button_no_link');
+    const answer = await call('owner', 'POST', '', { name: 'sampled' });
+    expect(answer.status).toBe(200);
+    const body = await answer.json<{
+      status: PublishStatus;
+      warnings: { code: string; message: string }[];
+    }>();
+    expect(body.status.state).toBe('live');
+    expect(codes(body.warnings)).toEqual(['sample_text', 'button_no_link']);
+    expect(body.warnings.find((w) => w.code === 'sample_text')!.message).toContain(
+      '"Have a building in mind?"',
+    );
+    const streamed = await call('owner', 'POST', '', {}, { Accept: 'application/x-ndjson' });
+    const done = JSON.parse((await streamed.text()).trim().split('\n').at(-1)!) as PublishEvent;
+    expect(done.type).toBe('done');
+    expect(codes((done as { warnings: { code: string }[] }).warnings)).toEqual([]);
   });
 
   it('streams a refusal as failed, with its problems', async () => {

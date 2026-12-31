@@ -399,6 +399,7 @@ describe('siteChecks', () => {
       pages: site.pages.map((p, i) => (i === 1 ? { ...p, route: '/Bad Route' } : p)),
     };
     expect(siteChecks(bad).some((c) => c.startsWith('route /Bad Route:'))).toBe(true);
-    expect(siteChecks(site)).toEqual([]);
+    // Nothing the call left as it was is checked for sample text.
+    expect(siteChecks(site, site)).toEqual([]);
   });
 });
