@@ -437,14 +437,16 @@ whole plan (the index's delegate grant for them: edit, no tab, not in the Trash)
 emails the message to the site's owner instead. The grant is asked with the teams accounts has them in at that moment
 (someone else's My Work they were added to among them), on every message and with nothing remembered: a plan in a
 team's space takes cards while its chooser is in that space, and none from the next message after they leave or are
-removed. When accounts or the index can't say, the answer is 503 `unavailable`, never 403. With `check: true` the door stops there: 200 `{ reachable: true }` and
+removed. When accounts or the index can't say, no card is made and the answer is 503 `not_checked`, never 403: livesites
+emails the message instead, so `not_checked` is only ever answered before the plan's object is asked, and no other
+failure uses it. With `check: true` the door stops there: 200 `{ reachable: true }` and
 no card, the editor's reach check; the type and status must still be on a board of the
 plan, as an Email to Board address's are, else 409 `gone`. Then the plan's object makes one card at the foot of that
 column (title on one line, the answers as its description, `replyTo` as its From email, and each of `answers?`
 (`[{ label, value }]`, at most 50) in the custom field of the card's type whose label is the same, ignoring case and
 spaces at the ends: a text, long text or email field, an email only when it reads as an address), made by "<site name>
 contact form", relayed to everyone with the plan open, its history begun as a form's. 201 `{ made: true }`; 400 `invalid`; 413
-`full` at the plan's item limit; 429 `busy`; 503 `unavailable`. The editor finds a plan's targets through
+`full` at the plan's item limit; 429 `busy`; 503 `not_checked` (no card, see above) or `unavailable` (the plan's object didn't answer). The editor finds a plan's targets through
 `GET /api/projects/:id/card-targets` (an Editor of the whole plan): `{ types: [{ id, label, columns: [{ status, name }] }] }`,
 the card types the plan's boards show with their columns.
 

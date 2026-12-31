@@ -211,6 +211,14 @@ owner is asked for. A form saved before the stamp existed has none, and is read 
 - When the chooser can't (they left the plan, it was trashed, they left the team), no card is made: the message is
   emailed to the site owner's verified account email instead, as an Email form's is, saying the plan couldn't be
   reached, and the visitor is told it was sent.
+- When liveplanner can't tell whether they can (accounts or the index out of reach) and so makes no card (its 503
+  `not_checked`), the message is emailed the same way, saying only that the card couldn't be added just now, and the
+  visitor is told it was sent. Nothing else is taken as that answer: a request to liveplanner that fails or times out,
+  or any other refusal of its, may have come after the card was written, so the visitor is told it couldn't be sent and
+  nothing is emailed. The owner's address is read from accounts, so while accounts is out of reach there is nothing to
+  email: the visitor is told it couldn't be sent.
+- A Contact form's message is only ever said to be sent once its card is made or its email is accepted: an email that
+  fails is a message that couldn't be sent.
 - The editor says so before a message is lost to it: the form's **Send Answers To** shows "The plan this form sends to
   can't be reached." under its dropdowns, in the notice style, and What Gets Published lists it
   ([Publishing](../040-publishing/publishing.md) "The Publish panel" 5), both from the api's reach check

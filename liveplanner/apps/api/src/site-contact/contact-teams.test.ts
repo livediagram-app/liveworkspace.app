@@ -118,17 +118,22 @@ describe("a Contact form's plan, through the real index", () => {
     expect(siteContact).toHaveBeenCalledTimes(1);
   });
 
-  it("says it couldn't tell, never that they can't edit, when accounts or the index doesn't answer", async () => {
+  it("says no card was made, never that they can't edit, when accounts or the index doesn't answer", async () => {
     accounts.teams.set('team_1', [joined(ADA)]);
     const planId = await planIn(ADA, 'team_1');
+    const notChecked = async (check = false) => {
+      const res = await send(ADA, planId, check);
+      expect([res.status, await res.json()]).toEqual([503, { error: 'not_checked' }]);
+    };
     accounts.failWith = 500;
-    expect((await send(ADA, planId, true)).status).toBe(503);
+    await notChecked();
+    await notChecked(true);
     accounts.failWith = null;
     env.INDEX = {
       fetch: async () => new Response(null, { status: 503 }),
     } as unknown as Env['INDEX'];
-    expect((await send(ADA, planId)).status).toBe(503);
-    expect((await send(ADA, planId, true)).status).toBe(503);
+    await notChecked();
+    await notChecked(true);
     expect(siteContact).not.toHaveBeenCalled();
   });
 

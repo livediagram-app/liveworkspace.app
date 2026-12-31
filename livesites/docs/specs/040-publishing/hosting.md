@@ -271,7 +271,10 @@ and per site (`CONTACT_RATE_LIMITER`, 5 a minute each), and either emails the si
 (`EMAIL`, Reply-To the visitor) or asks liveplanner's internal `POST /api/internal/site-contact` for one card with
 livesites's key (`LIVEPLANNER_KEY`, liveplanner's `LIVEPLANNER_KEY_LIVESITES`), with each answer by its field's label
 (`answers: [{ label, value }]`) so the card fills the fields its type has of the same names. Nothing is kept by livesites beyond
-the 10 minutes the check page holds the answers. The visitor is sent back to the page at the form's sent or
+the 10 minutes the check page holds the answers. A card refused (403), or one liveplanner says it never made because
+it couldn't tell whether it may (503 `not_checked`), is emailed instead ([Section library](../030-site/section-library.md)
+"Who chose the plan"); the api sends a Contact email before it answers, and one that fails is refused (503). The visitor
+is sent back to the page at the form's sent or
 failed message (its `Referer`'s path on the same host, and never one that starts `//`, else the home page) (`#form-sent-<section id>`, `#form-error-<section id>`). A page with a Contact form carries the one form
 script a Form section's does.
 
