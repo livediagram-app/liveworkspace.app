@@ -9,6 +9,7 @@ import {
 } from '@livediagram/document';
 import { cutText } from '@liveworkspace/model-core/text-cut';
 import { track } from '@/lib/telemetry';
+import { conceptGrowth } from '@/lib/concept-ghosts';
 import { elementTelemetryType } from '@/lib/element-telemetry';
 
 type WebComponentSetterDeps = {
@@ -38,11 +39,17 @@ export function useWebComponentSetters({
   // The canvas "+": one more row on one element.
   // Whether a row is added is read from the elements as they are, not from inside the commit's updater, which React
   // may run after this returns (so the event would be lost).
-  const appendWebRowTo = (elementId: string) => {
+  // `grow`: a concept graphic added to from its ghost (docs/specs/008-canvas/next-item-ghosts.md) grows by the row, so
+  // the rows it had keep their size and the new one lands on the ghost. Otherwise the row fits inside its box.
+  const appendWebRowTo = (elementId: string, opts?: { grow?: boolean }) => {
     const el = elements().find((e) => e.id === elementId);
     if (!el || el.type !== 'shape' || appendWebRow(el) === el) return;
     commit((els) =>
-      els.map((e) => (e.id === elementId && e.type === 'shape' ? appendWebRow(e) : e)),
+      els.map((e) =>
+        e.id === elementId && e.type === 'shape'
+          ? { ...appendWebRow(e), ...(opts?.grow ? conceptGrowth(e)?.box : undefined) }
+          : e,
+      ),
     );
     track('Element', 'Changed', elementTelemetryType(el));
   };

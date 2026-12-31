@@ -53,7 +53,9 @@ describe('funnelTourSteps', () => {
     const sel = (id: string) => steps.find((s) => s.id === id)!.selector!(api());
     expect(sel('values')).toBe('[data-element-id="fu"] [data-concept-note="0"]');
     expect(sel('colours')).toBe('[data-element-id="fu"] [data-concept-row="2"]');
-    expect(sel('add')).toBe('[data-quick-ring] button[aria-label="Add Tier"]');
+    expect(sel('add')).toBe(
+      '[data-next-ghost][aria-label="Add Tier"], [data-quick-ring] button[aria-label="Add Tier"]',
+    );
   });
 
   it('previews Build from the top down', async () => {

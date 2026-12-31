@@ -31,7 +31,7 @@ export function QuickConnectPluses({
   onAddEntityField,
   onAddRelatedEntity,
   onAddNextStep,
-  mindGhostSides,
+  ghostSides,
 }: {
   selectedElement: Element | undefined;
   bounds: Rect;
@@ -51,9 +51,9 @@ export function QuickConnectPluses({
   onAddRelatedEntity?: (side: QuickConnectDirection) => void;
   // Next Step (docs/specs/008-canvas/canvas-and-palette.md "Next Step"): absent in read-only.
   onAddNextStep?: (elementId: string, side: QuickConnectDirection) => void;
-  // The sides a selected mind node's ghosts grow toward (docs/specs/009-elements/mind-node.md "Ghost child and
-  // sibling"): no "+" there, since the ghost is that side's control.
-  mindGhostSides?: ReadonlySet<QuickConnectDirection>;
+  // The sides the selection's ghosts grow toward (docs/specs/008-canvas/next-item-ghosts.md): no "+" there, since the
+  // ghost is that side's control. Absent when it shows none.
+  ghostSides?: ReadonlySet<QuickConnectDirection>;
 }) {
   const growMind = useMindGrow();
   const selectedIsTable = selectedElement?.type === 'table';
@@ -80,12 +80,13 @@ export function QuickConnectPluses({
     { placement: 'above', x: bounds.x + bounds.width / 2, y: bounds.y },
   ] as const;
   // Full (no room for another row): nothing to offer, so no "+" at all.
+  // Nor while its ghost offers the same add.
   const sides = rowOnly
-    ? webRow
+    ? webRow && !ghostSides
       ? allSides.filter((s) => s.placement === 'below')
       : []
-    : selectedIsMind && mindGhostSides
-      ? allSides.filter((s) => !mindGhostSides.has(s.placement))
+    : (selectedIsMind || selectedIsStep) && ghostSides
+      ? allSides.filter((s) => !ghostSides.has(s.placement))
       : allSides;
   return (
     <>
@@ -122,6 +123,8 @@ export function QuickConnectPluses({
               : undefined
           }
           growing={selectedIsStep ? 'flowchart' : 'mind'}
+          // A step's ghosts are its next steps, so while they show the ring leaves Add Step to them.
+          ghosted={selectedIsStep && ghostSides !== undefined}
           duplicateOnly={selectedIsMind}
           // An entity's ring (docs/specs/009-elements/entity.md): Add Related Entity on every side, Add
           // Field on the bottom one.
