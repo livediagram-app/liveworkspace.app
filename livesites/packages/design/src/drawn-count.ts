@@ -4,7 +4,7 @@
 // sections, which are what a site tab draws.
 import { drawnCountWithForm } from '@liveworkspace/model-core/drawn-count';
 import { isSectionThreadHost } from './site/section-threads';
-import type { Element } from './element-union';
+import type { Element } from './element-types';
 
 export { drawnCountOfData } from '@liveworkspace/model-core/drawn-count';
 

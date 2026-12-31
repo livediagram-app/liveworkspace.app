@@ -1,7 +1,7 @@
 'use client';
 // Where a site's panels open (docs/specs/004-interface-design/site-editor.md "The chrome"): on a desktop the right
-// panel, one at a time (Connect Content, Style, else Design while something is selected); on a
-// phone each is a bottom sheet, Pages among them. The Pages sidebar is the chrome's (CanvasChrome). Also the Compare
+// panel, one at a time (Connect Content, else Design while something is selected), or Style, a popover that is never
+// open with it (site-editor-store.ts); on a phone each is a bottom sheet, Pages among them. The Pages sidebar is the chrome's (CanvasChrome). Also the Compare
 // bar while the look before a theme change is shown, and Start a Site on a tab with no site yet. The breakpoint the
 // site was left at comes back as it opens.
 import dynamic from 'next/dynamic';

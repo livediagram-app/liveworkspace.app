@@ -16,7 +16,7 @@ import { getChangeset, getChangesetPart, getSite, listChangesets } from '../db';
 import { getParticipant } from '../accounts/profiles';
 import type { ChangesetRecord } from '../db';
 import { elementsRetired, json, notFound } from '../responses';
-import { personTagFor } from '../person-tag';
+import { personTagFor } from '@liveworkspace/api-kit/person-tag';
 import { refreshAgentPresence } from '../room-client';
 import { agentPresenceStamps } from '@liveworkspace/api-kit/agent-presence-stamps';
 import { frontDoorOf } from '../changesets/front-door';

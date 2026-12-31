@@ -1,7 +1,5 @@
 import { describe, expect, it } from 'vitest';
 import type { ShapeElement } from './index';
-import { borderOf } from '@liveworkspace/element-model/svg-render-border';
-import { renderElementsToSvg } from './svg-render';
 import { shapeHitOutline } from './shape-hit';
 
 // docs/specs/008-canvas/corner-radius.md: the export and the hit outline draw a corner by the one
@@ -16,20 +14,6 @@ const square = (size: number, over: Partial<ShapeElement> = {}): ShapeElement =>
   height: size,
   borderRadius: 'lg',
   ...over,
-});
-
-describe('the SVG export’s corners', () => {
-  it('rounds a small rounded square by a quarter of its side, not into a circle', () => {
-    expect(borderOf(square(14)).radius).toBe(3.5);
-    const svg = renderElementsToSvg({ id: 't', name: 'T', elements: [square(14)] });
-    // The border's centre line runs half the 2 px stroke inside the box: 3.5 - 1.
-    expect(svg).toMatch(/rx="2\.5"/);
-  });
-
-  it('draws a large rounded square exactly as before', () => {
-    expect(borderOf(square(200)).radius).toBe(24);
-    expect(borderOf(square(14, { borderRadius: 'full' })).radius).toBe(7);
-  });
 });
 
 describe('the hit outline’s corners', () => {

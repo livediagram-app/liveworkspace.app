@@ -240,10 +240,7 @@ export const TELEMETRY_ACTIONS = [
   // Session·Attributed·<Channel>: the channel of the browser's first touch, sent with every SignedUp by the api
   // (liveworkspace/docs/specs/008-telemetry/telemetry.md "Where sign-ups come from").
   'Attributed',
-  // How a sign-up or a sign-in was made, and whether a new visitor is likely a person or a bot
-  // (liveworkspace/docs/specs/008-telemetry/telemetry.md).
-  'SignedUpWith',
-  'SignedInWith',
+  // Whether a new visitor is likely a person or a bot (liveworkspace/docs/specs/008-telemetry/telemetry.md).
   'Judged',
   'SignedOut',
   // Something run started or ended: a tour, the facilitator baton, a Timer or Stopwatch piece

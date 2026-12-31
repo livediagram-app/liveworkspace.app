@@ -11,9 +11,9 @@ import {
   type ArrowLabelLayoutOptions,
 } from '@liveworkspace/element-model/arrow-label-layout';
 import { arrowPolyline } from '@liveworkspace/element-model/arrow-path-hits';
-import { createArrow, createPinnedArrow } from './factories';
+import { createArrow, createPinnedArrow } from '@liveworkspace/design-model/factories';
 import { elementIndexFor } from '@liveworkspace/element-model/geometry';
-import { createShape } from './shape-factory';
+import { createShape } from '@liveworkspace/design-model/shape-factory';
 import type { Element } from './index';
 
 // docs/specs/008-canvas/canvas-performance.md "Arrow labels ask their neighbourhood": the label pass asks grids of

@@ -1,12 +1,16 @@
 // Catch Up (docs/specs/026-plan/catch-up.md; blueprint catch-up.md C1): what other people changed on a plan in a
 // range, from the cards' own history entries, the threads' comments and the cards as they stand, each card listed once
-// under the first group it belongs to. Pure: the editor hands in what it read and holds.
+// under the first group it belongs to. A card's group follows where it stands now, so a look it no longer needs is not
+// asked for. Pure: the editor hands in what it read and holds.
 
+import { isFlagged } from './board';
 import { isArchived, isTrashed, type PlanBoardSetup } from './board-model';
 import { doneColumnsOf } from './done-columns';
 import { itemStatus, type Item } from './item';
 import type { ItemHistoryChange, ItemHistoryTag } from './item-history';
-import { dayKey, dayNumber, todayNumber } from './plan-view-dates';
+import { dayKey, dayNumber, dayParts, todayNumber } from './plan-view-dates';
+import { AUTOMATION_PERSON_ID } from './automation/types';
+import { GITHUB_PERSON_ID } from './pull-request-state';
 import { dayLabel } from './card-text';
 import { timeOfDayText } from './date-time-fields';
 import type { StatusPhase } from './plan-views';
@@ -15,27 +19,29 @@ const DAY_MS = 86_400_000;
 
 /** The most days back a read covers: an older last visit reads this far (DEFAULTS D188). */
 export const CATCH_UP_DAYS_MAX = 30;
-/** A first visit's range, and Last 7 Days (D189). */
+/** A first visit's range, and Last 7 Days: today and the days before it, whole (D189). */
 export const CATCH_UP_FIRST_DAYS = 7;
 /** The most entries one read answers, newest first (D190). */
 export const CATCH_UP_ENTRIES_MAX = 5_000;
 /** How many cards the AI summary is told about (D191). */
 export const CATCH_UP_SUMMARY_CARDS_MAX = 12;
 
+/** A card's one kind is the first of these it qualifies for, as it stands now: what needs a look, then what is moving
+ *  along. A card finished in the range and still done needs no look, so it is Finished. */
 export const CATCH_UP_GROUPS = [
+  'overdue',
+  'back',
   'finished',
   'new',
-  'back',
-  'overdue',
   'discussed',
   'other',
 ] as const;
 export type CatchUpGroupId = (typeof CATCH_UP_GROUPS)[number];
 export const CATCH_UP_GROUP_LABELS: Readonly<Record<CatchUpGroupId, string>> = {
+  overdue: 'Now Overdue',
+  back: 'Moved Back or Flagged',
   finished: 'Finished',
   new: 'New',
-  back: 'Moved Back or Blocked',
-  overdue: 'Now Overdue',
   discussed: 'Discussed',
   other: 'Other Changes',
 };
@@ -52,8 +58,12 @@ export type CatchUpEntry = {
   changes: ItemHistoryChange[];
 };
 
+/** Someone a row names: their name and colour, and an id only for who is drawn by a mark of their own (Automation,
+ *  GitHub, an assigned AI assistant). */
+export type CatchUpPerson = { name: string; color: string; id?: string };
+
 /** One comment counted in the range, someone else's. */
-export type CatchUpComment = { itemId: string; at: number; by: string };
+export type CatchUpComment = { itemId: string; at: number; by: CatchUpPerson };
 
 /** What a row says happened. */
 export type CatchUpNote =
@@ -66,10 +76,10 @@ export type CatchUpNote =
 
 export type CatchUpRow = {
   itemId: string;
-  // The newest change that put it in its group (an Overdue row's: its due day's end).
+  // The newest change that put it in its group (an Overdue row's: the viewer's midnight after its due day).
   at: number;
   // Who made those changes, newest first, each once; an Overdue row's assignee.
-  who: string[];
+  who: CatchUpPerson[];
   note: CatchUpNote;
 };
 
@@ -83,7 +93,13 @@ export type CatchUpCounts = {
   comments: number;
 };
 
-export type CatchUp = { groups: CatchUpGroup[]; counts: CatchUpCounts; cards: number };
+export type CatchUp = {
+  groups: CatchUpGroup[];
+  counts: CatchUpCounts;
+  cards: number;
+  // Every comment counted, on the cards listed: the chart counts them by day.
+  comments: CatchUpComment[];
+};
 
 /** Where each status sits: its phase's rank, and its column on each board that shows it. */
 export type CatchUpColumnOrder = {
@@ -141,26 +157,44 @@ const isDone = (order: CatchUpColumnOrder, status: string | null | undefined) =>
 type Found = {
   group: CatchUpGroupId;
   at: number;
-  who: string[];
+  who: CatchUpPerson[];
   note: CatchUpNote;
 };
 
-const RANK: Readonly<Record<CatchUpGroupId, number>> = {
-  finished: 0,
-  new: 1,
-  back: 2,
-  overdue: 3,
-  discussed: 4,
-  other: 5,
+const RANK = Object.fromEntries(CATCH_UP_GROUPS.map((id, i) => [id, i])) as Readonly<
+  Record<CatchUpGroupId, number>
+>;
+
+// Each person once, the newest first.
+const addWho = (who: CatchUpPerson[], person: CatchUpPerson) => {
+  const at = who.findIndex((w) => w.name === person.name);
+  if (at >= 0) who.splice(at, 1);
+  who.unshift(person);
 };
 
-const addWho = (who: string[], name: string) => {
-  if (!who.includes(name)) who.unshift(name);
-  else {
-    who.splice(who.indexOf(name), 1);
-    who.unshift(name);
+// Who an entry is by: a rule's and GitHub's changes carry the id their own marks are drawn by.
+const entryBy = ({ by, tag }: CatchUpEntry): CatchUpPerson =>
+  tag === 'github' || tag === 'automation_github'
+    ? { ...by, id: GITHUB_PERSON_ID }
+    : tag === 'automation' || tag === 'automation_ai'
+      ? { ...by, id: AUTOMATION_PERSON_ID }
+      : by;
+
+/** One row per card commented on, newest first: how many comments, and who wrote them. */
+export function discussedRows(comments: readonly CatchUpComment[]): CatchUpRow[] {
+  const byCard = new Map<string, { row: CatchUpRow; count: number }>();
+  for (const c of [...comments].sort((a, b) => a.at - b.at)) {
+    const held = byCard.get(c.itemId);
+    const count = (held?.count ?? 0) + 1;
+    const who = held?.row.who ?? [];
+    addWho(who, c.by);
+    byCard.set(c.itemId, {
+      count,
+      row: { itemId: c.itemId, at: c.at, who, note: { kind: 'comments', count } },
+    });
   }
-};
+  return [...byCard.values()].map((v) => v.row).sort((a, b) => b.at - a.at);
+}
 
 // What one change says about its card: its group, and the note a row shows.
 function classify(
@@ -187,11 +221,68 @@ function classify(
   }
 }
 
+// The cards moved into Done in the range and still done: whatever needed a look on them before has been dealt with.
+function finishedSince(
+  sorted: readonly CatchUpEntry[],
+  items: ReadonlyMap<string, Item>,
+  order: CatchUpColumnOrder,
+  since: number,
+): ReadonlySet<string> {
+  const out = new Set<string>();
+  for (const { itemId, at, changes } of sorted) {
+    const item = items.get(itemId);
+    if (at < since || !item || !isDone(order, itemStatus(item))) continue;
+    if (changes.some((c) => c.kind === 'moved' && classify(c, order).group === 'finished'))
+      out.add(itemId);
+  }
+  return out;
+}
+
+// A change's group as its card stands now: a finish counts only while the card is still done, a move back only while
+// the card is still behind where it was, a flag only while it is still flagged. Otherwise it is an Other Change.
+function standing(
+  change: ItemHistoryChange,
+  item: Item,
+  order: CatchUpColumnOrder,
+  finished: boolean,
+): { group: CatchUpGroupId; note: CatchUpNote } {
+  const said = classify(change, order);
+  // A card in the Trash is listed under Other Changes, whatever else happened to it in the range.
+  if (isTrashed(item)) return { ...said, group: 'other' };
+  const status = itemStatus(item);
+  if (said.group === 'finished' && !isDone(order, status)) return { ...said, group: 'other' };
+  if (said.group !== 'back') return said;
+  const flag = change.kind === 'flagged';
+  const holds =
+    !finished &&
+    (change.kind === 'moved' ? movedBack(order, change.from, status ?? null) : isFlagged(item));
+  if (holds) return said;
+  // A flag since cleared (by the reader, whose own entries are left out) is never said as a flag still up.
+  return flag && !isFlagged(item)
+    ? { group: 'other', note: { kind: 'changed', change: { kind: 'unflagged' } } }
+    : { ...said, group: 'other' };
+}
+
+// Who an overdue card is assigned to, none when unassigned.
+function assigneeOf(item: Item): CatchUpPerson[] {
+  const a = item.fields['assignee'];
+  if (!a || typeof a !== 'object' || Array.isArray(a)) return [];
+  const { id, name, color } = a;
+  if (typeof name !== 'string' || !name) return [];
+  return [
+    {
+      name,
+      color: typeof color === 'string' ? color : '',
+      ...(typeof id === 'string' ? { id } : {}),
+    },
+  ];
+}
+
 /**
  * The range's catch up: `entries` (anyone's but the reader's, any order), `comments` (the same), the cards as they
  * stand, the boards' order, and the range `[since, now]`. Each card is listed once, under the first group of
- * CATCH_UP_GROUPS it qualifies for; a card not among `items` (deleted for good) is left out. Finished needs the card
- * still done, and a card in the Trash is listed under Other Changes.
+ * CATCH_UP_GROUPS it qualifies for as it stands now; a card not among `items` (deleted for good) is left out. A card
+ * in the Trash is listed under Other Changes.
  */
 export function catchUpOf(input: {
   entries: readonly CatchUpEntry[];
@@ -203,7 +294,13 @@ export function catchUpOf(input: {
 }): CatchUp {
   const { entries, comments, items, order, since, now } = input;
   const found = new Map<string, Found>();
-  const note = (itemId: string, group: CatchUpGroupId, at: number, by: string, n: CatchUpNote) => {
+  const note = (
+    itemId: string,
+    group: CatchUpGroupId,
+    at: number,
+    by: CatchUpPerson,
+    n: CatchUpNote,
+  ) => {
     const held = found.get(itemId);
     if (!held || RANK[group] < RANK[held.group]) {
       found.set(itemId, { group, at, who: [by], note: n });
@@ -218,18 +315,15 @@ export function catchUpOf(input: {
   };
   // Oldest first, so a later change of the same group is the row's note.
   const sorted = [...entries].sort((a, b) => a.at - b.at);
+  const finished = finishedSince(sorted, items, order, since);
   for (const entry of sorted) {
     if (entry.at < since) continue;
     const item = items.get(entry.itemId);
     if (!item) continue;
-    // A card in the Trash is listed under Other Changes, whatever else happened to it in the range.
-    const trashed = isTrashed(item);
+    const by = entryBy(entry);
     for (const change of entry.changes) {
-      const { group, note: n } = classify(change, order);
-      // A finish counts only while the card is still done.
-      const g =
-        trashed || (group === 'finished' && !isDone(order, itemStatus(item))) ? 'other' : group;
-      note(entry.itemId, g, entry.at, entry.by.name, n);
+      const { group, note: n } = standing(change, item, order, finished.has(entry.itemId));
+      note(entry.itemId, group, entry.at, by, n);
     }
   }
   // Now Overdue: a due day in [the range's first day, today) on a live card not done.
@@ -241,43 +335,28 @@ export function catchUpOf(input: {
     if (due === undefined || due < firstDay || due >= today) continue;
     const held = found.get(item.id);
     if (held && RANK[held.group] <= RANK.overdue) continue;
-    const assignee = item.fields['assignee'];
-    const name =
-      assignee && typeof assignee === 'object' && !Array.isArray(assignee)
-        ? assignee['name']
-        : undefined;
+    const { year, month, date } = dayParts(due);
     found.set(item.id, {
       group: 'overdue',
-      at: (due + 1) * DAY_MS,
-      who: typeof name === 'string' && name ? [name] : [],
+      // Overdue from the viewer's own midnight after the day it was due.
+      at: new Date(year, month, date + 1).getTime(),
+      who: assigneeOf(item),
       note: { kind: 'due', day: due },
     });
   }
   // Discussed: the comments in the range, per card.
-  let commentCount = 0;
-  const talk = new Map<string, { count: number; at: number; who: string[] }>();
-  for (const c of comments) {
-    if (c.at < since || !items.has(c.itemId)) continue;
-    commentCount++;
-    const t = talk.get(c.itemId) ?? { count: 0, at: 0, who: [] };
-    t.count++;
-    if (c.at >= t.at) {
-      t.at = c.at;
-      addWho(t.who, c.by);
-    } else if (!t.who.includes(c.by)) t.who.push(c.by);
-    talk.set(c.itemId, t);
-  }
-  for (const [itemId, t] of talk) {
-    const held = found.get(itemId);
+  const counted = comments.filter((c) => c.at >= since && items.has(c.itemId));
+  for (const row of discussedRows(counted)) {
+    const held = found.get(row.itemId);
     if (held && RANK[held.group] <= RANK.discussed) continue;
-    // A card in the Trash is listed under Other Changes, its comments still counted in the summary line.
-    const trashed = isTrashed(items.get(itemId)!);
+    // A card in the Trash is listed under Other Changes, its comments still counted.
+    const trashed = isTrashed(items.get(row.itemId)!);
     if (held && trashed) continue;
-    found.set(itemId, {
+    found.set(row.itemId, {
       group: trashed ? 'other' : 'discussed',
-      at: t.at,
-      who: t.who,
-      note: { kind: 'comments', count: t.count },
+      at: row.at,
+      who: row.who,
+      note: row.note,
     });
   }
   const byGroup = new Map<CatchUpGroupId, CatchUpRow[]>();
@@ -301,26 +380,27 @@ export function catchUpOf(input: {
       new: size('new'),
       back: size('back'),
       overdue: size('overdue'),
-      comments: commentCount,
+      comments: counted.length,
     },
     cards: found.size,
+    comments: counted,
   };
 }
 
 /** The range's start for a Since choice. Last Visit with none yet reads the last 7 days (`first`); a last visit older
- *  than CATCH_UP_DAYS_MAX reads that far (`clamped`). Yesterday starts at the viewer's own midnight before today. */
+ *  than CATCH_UP_DAYS_MAX reads that far (`clamped`). Yesterday and the last 7 days start at the viewer's own midnight. */
 export function catchUpSince(
   choice: CatchUpSinceChoice,
   lastVisit: number | null,
   now: number,
 ): { since: number; first: boolean; clamped: boolean } {
-  const week = now - CATCH_UP_FIRST_DAYS * DAY_MS;
-  if (choice === 'week') return { since: week, first: false, clamped: false };
-  if (choice === 'yesterday') {
+  const midnight = (daysAgo: number) => {
     const d = new Date(now);
-    const start = new Date(d.getFullYear(), d.getMonth(), d.getDate() - 1).getTime();
-    return { since: start, first: false, clamped: false };
-  }
+    return new Date(d.getFullYear(), d.getMonth(), d.getDate() - daysAgo).getTime();
+  };
+  const week = midnight(CATCH_UP_FIRST_DAYS - 1);
+  if (choice === 'week') return { since: week, first: false, clamped: false };
+  if (choice === 'yesterday') return { since: midnight(1), first: false, clamped: false };
   if (lastVisit === null || !(lastVisit > 0) || lastVisit > now)
     return { since: week, first: lastVisit === null, clamped: false };
   const floor = now - CATCH_UP_DAYS_MAX * DAY_MS;
@@ -341,23 +421,4 @@ export function catchUpStartWords(since: number, now: number): string {
   if (days < 7) return WEEKDAYS[s.getDay()]!;
   const thisYear = s.getFullYear() === new Date(now).getFullYear();
   return dayLabel(dayKey(todayNumber(s)), thisYear ? 'short' : 'medium');
-}
-
-const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
-
-/** The summary line's parts: "9 cards finished, 4 new, 3 moved back, 2 now overdue, 12 comments", parts at 0 left
- *  out; empty when everything is 0. */
-export function catchUpCountWords(counts: CatchUpCounts): string {
-  const parts: string[] = [];
-  const cards = (n: number, rest: string) =>
-    parts.length === 0 ? `${plural(n, 'card', 'cards')} ${rest}` : `${n} ${rest}`;
-  if (counts.finished) parts.push(cards(counts.finished, 'finished'));
-  if (counts.new)
-    parts.push(
-      parts.length === 0 ? plural(counts.new, 'new card', 'new cards') : `${counts.new} new`,
-    );
-  if (counts.back) parts.push(cards(counts.back, 'moved back'));
-  if (counts.overdue) parts.push(cards(counts.overdue, 'now overdue'));
-  if (counts.comments) parts.push(plural(counts.comments, 'comment', 'comments'));
-  return parts.join(', ');
 }

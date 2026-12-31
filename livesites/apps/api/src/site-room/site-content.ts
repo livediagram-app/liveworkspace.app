@@ -40,7 +40,7 @@ import {
   type CopiedRules,
 } from '@liveworkspace/automations/room';
 import { tabFolderColourOf } from '@liveworkspace/api-schema/tab-folder-colour';
-import { capStoredName } from '../names';
+import { capStoredName } from '@liveworkspace/api-kit/stored-name';
 
 // What the site knows of itself (site-schema.ts): its name, owner, team, provenance and creation intent. Null
 // until the site is started, by a create or by its first open with a grant (startSiteItem).

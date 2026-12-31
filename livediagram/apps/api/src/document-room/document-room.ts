@@ -17,7 +17,7 @@ import {
   type TabLedger,
 } from '@livediagram/document';
 import { RoomLivePoll } from '../room-live-poll';
-import { RoomSelectionStore } from '../room-selections';
+import { RoomSelectionStore } from '@liveworkspace/api-core/room-selections';
 import { RoomAgentPresence } from '@liveworkspace/api-kit/room-agent-presence';
 import type { DocumentEnv, Env, ServerMessage } from '../types';
 import type { LoggedOp } from '../document-room-rules';

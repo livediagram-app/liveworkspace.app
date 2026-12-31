@@ -1,7 +1,7 @@
 // Who is in the room (plan-room.ts): the roster frames, agent presence, a session leaving, the live sessions and the
 // people a phone notification skips, and the multiplayer count. Each takes the room.
 import { sendFollowers } from './plan-room-follows';
-import { type LiveSession } from '../room-selections';
+import { type LiveSession } from '@liveworkspace/api-core/room-selections';
 import { answerAgentPresence, clearAgentsForOp } from '@liveworkspace/api-kit/room-agent-presence';
 import { reportServerEvent } from '../server-telemetry';
 import { multiplayerDecision } from '@liveworkspace/api-kit/room-multiplayer';
@@ -56,7 +56,13 @@ export function liveSessions(room: PlanRoom): Map<string, LiveSession> {
     const session = room.readSession(ws);
     const p = session?.presence;
     if (!p) continue;
-    live.set(p.id, { name: p.name, color: p.color, personTag: session.personTag ?? null });
+    // Whatever their role, a person holds what they select (docs/specs/024-agents/agent-changesets.md "Held elements").
+    live.set(p.id, {
+      name: p.name,
+      color: p.color,
+      personTag: session.personTag ?? null,
+      holds: true,
+    });
   }
   return live;
 }

@@ -14,6 +14,7 @@ import {
 import type { LinkFile } from '@livediagram/repository-link';
 import { DOCUMENT_FORMAT } from '@livediagram/api-schema';
 import type { Tab } from '@livediagram/document';
+import { fileReadCopies } from '@liveworkspace/cli-kit/app/read-copies';
 import { createRun } from '@liveworkspace/cli-kit/app/run';
 import { inputReader } from '@liveworkspace/cli-kit/input';
 import { exportAll, type ExportInput } from './commands/export';
@@ -83,6 +84,7 @@ export const run = createRun<CliIo, Tab, readonly LinkFile[]>({
     }
     return null;
   },
+  readCopies: fileReadCopies,
   // A link's host is checked against the profile's before any request (repository-link blueprint RL5).
   prepare: async (io, verb, input, profile, config) =>
     LINKED_VERBS.includes(verb.id)

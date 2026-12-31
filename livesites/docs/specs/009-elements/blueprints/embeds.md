@@ -7,19 +7,19 @@ ledgered in [DEFAULTS.md](DEFAULTS.md) and cited as `Dn`.
 
 Scope, by file:
 
-| File                                         | Role                                                                            |
-| -------------------------------------------- | ------------------------------------------------------------------------------- |
-| `../packages/model-core/src/youtube.ts`      | `youtubeVideoId`, the URL builders, `createEmbedTargetFor`, provider tables     |
-| `packages/design/src/youtube.ts`             | `embedTargetFor`: the shared rules bound to the host Figma is told, `livesites` |
-| `packages/design/src/element-types.ts`       | `VideoElement`                                                                  |
-| `packages/design/src/factories.ts`           | `createVideo`: 480×270, `aspectLocked`, optional `embedProvider`                |
-| `packages/design/src/element-union.ts`       | `isBoxed` includes `video`                                                      |
-| `packages/design/src/colors.ts`              | Default fill / stroke / text, `supportsColours`, paper-independent ink          |
-| `packages/design/src/themes.ts`              | `THEME_COLOUR_FIELDS.video` is empty                                            |
-| `../packages/element-model/src/shadow.ts`    | `supportsShadow` includes `video`                                               |
-| `packages/design/src/validate.ts`            | `ELEMENT_TYPES` has `video`; `embedProvider` must be in `EMBED_PROVIDERS`       |
-| `packages/design/src/svg-render-describe.ts` | Headless export: the generic rect branch [QC2]                                  |
-| `../packages/ui/src/Tooltip.tsx`             | `Tooltip`: names each player control button                                     |
+| File                                                  | Role                                                                            |
+| ----------------------------------------------------- | ------------------------------------------------------------------------------- |
+| `../packages/model-core/src/youtube.ts`               | `youtubeVideoId`, the URL builders, `createEmbedTargetFor`, provider tables     |
+| `packages/design/src/youtube.ts`                      | `embedTargetFor`: the shared rules bound to the host Figma is told, `livesites` |
+| `packages/design/src/element-types.ts`                | `VideoElement`                                                                  |
+| `../packages/design-model/src/factories.ts`           | `createVideo`: 480×270, `aspectLocked`, optional `embedProvider`                |
+| `../packages/design-model/src/element-union.ts`       | `isBoxed` includes `video`                                                      |
+| `../packages/design-model/src/colors.ts`              | Default fill / stroke / text, `supportsColours`, paper-independent ink          |
+| `../packages/design-model/src/themes.ts`              | `THEME_COLOUR_FIELDS.video` is empty                                            |
+| `../packages/element-model/src/shadow.ts`             | `supportsShadow` includes `video`                                               |
+| `../packages/design-model/src/validate.ts`            | `ELEMENT_TYPES` has `video`; `embedProvider` must be in `EMBED_PROVIDERS`       |
+| `../packages/design-model/src/svg-render-describe.ts` | Headless export: the generic rect branch [QC2]                                  |
+| `../packages/ui/src/Tooltip.tsx`                      | `Tooltip`: names each player control button                                     |
 
 ## Domain and naming
 
@@ -161,25 +161,25 @@ renders the generic empty-state copy. JSON export round-trips through `validate.
 
 ## Testing
 
-| Rule                                                                                              | Test                                                                | File                                                  |
-| ------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------- | ----------------------------------------------------- |
-| Every YouTube URL form and host                                                                   | watch, other params, youtu.be, embed/shorts/live/v, alternate hosts | `../packages/model-core/src/youtube.test.ts`          |
-| Host case-insensitive, id case-sensitive                                                          | `is case-insensitive about the host but not the id`                 | `youtube.test.ts`                                     |
-| `?v=` only on a YouTube host; lookalikes refused                                                  | two `returns null` cases                                            | `youtube.test.ts`                                     |
-| Id is exactly 11 URL-safe chars                                                                   | wrong length or alphabet                                            | `youtube.test.ts`                                     |
-| Dangerous schemes refused                                                                         | `javascript:` / `data:` for both parsers                            | `youtube.test.ts`                                     |
-| Poster on `i.ytimg.com`, player on no-cookie with autoplay                                        | `url builders`                                                      | `youtube.test.ts`                                     |
-| Vimeo, Loom, Figma, Google resolution                                                             | one test each                                                       | `youtube.test.ts`                                     |
-| Google Form is not a site                                                                         | `returns null for a Google host that is not an embeddable doc`      | `youtube.test.ts`                                     |
-| Website catch-all, host label, no poster                                                          | `treats any other http(s) host as a plain website embed`            | `youtube.test.ts`                                     |
-| Lookalike is a website, never the provider                                                        | `does not mistake a lookalike host ...`                             | `youtube.test.ts`                                     |
-| Malformed known-provider link is `null`                                                           | `still refuses a malformed link ...` (Vimeo, Google only) [QC1]     | `youtube.test.ts`                                     |
-| `video` is in the element vocabulary                                                              | vocabulary fixture                                                  | `packages/design/src/element-type-vocabulary.test.ts` |
-| Pointer-inert iframe; sandbox on website only; controls; load card; empty and unembeddable states | none (GC2)                                                          | none                                                  |
-| `reset()` clears the verdict                                                                      | none (GC3)                                                          | none                                                  |
-| Picker: URL only, validated as typed and at commit, on normalised URL                             | none (GC4)                                                          | none                                                  |
-| `createVideo` 480×270 locked; `embedProvider` closed set                                          | none (GC6)                                                          | none                                                  |
-| Export representation                                                                             | none [QC2] (GC10)                                                   | none                                                  |
+| Rule                                                                                              | Test                                                                | File                                                           |
+| ------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------- | -------------------------------------------------------------- |
+| Every YouTube URL form and host                                                                   | watch, other params, youtu.be, embed/shorts/live/v, alternate hosts | `../packages/model-core/src/youtube.test.ts`                   |
+| Host case-insensitive, id case-sensitive                                                          | `is case-insensitive about the host but not the id`                 | `youtube.test.ts`                                              |
+| `?v=` only on a YouTube host; lookalikes refused                                                  | two `returns null` cases                                            | `youtube.test.ts`                                              |
+| Id is exactly 11 URL-safe chars                                                                   | wrong length or alphabet                                            | `youtube.test.ts`                                              |
+| Dangerous schemes refused                                                                         | `javascript:` / `data:` for both parsers                            | `youtube.test.ts`                                              |
+| Poster on `i.ytimg.com`, player on no-cookie with autoplay                                        | `url builders`                                                      | `youtube.test.ts`                                              |
+| Vimeo, Loom, Figma, Google resolution                                                             | one test each                                                       | `youtube.test.ts`                                              |
+| Google Form is not a site                                                                         | `returns null for a Google host that is not an embeddable doc`      | `youtube.test.ts`                                              |
+| Website catch-all, host label, no poster                                                          | `treats any other http(s) host as a plain website embed`            | `youtube.test.ts`                                              |
+| Lookalike is a website, never the provider                                                        | `does not mistake a lookalike host ...`                             | `youtube.test.ts`                                              |
+| Malformed known-provider link is `null`                                                           | `still refuses a malformed link ...` (Vimeo, Google only) [QC1]     | `youtube.test.ts`                                              |
+| `video` is in the element vocabulary                                                              | vocabulary fixture                                                  | `../packages/design-model/src/element-type-vocabulary.test.ts` |
+| Pointer-inert iframe; sandbox on website only; controls; load card; empty and unembeddable states | none (GC2)                                                          | none                                                           |
+| `reset()` clears the verdict                                                                      | none (GC3)                                                          | none                                                           |
+| Picker: URL only, validated as typed and at commit, on normalised URL                             | none (GC4)                                                          | none                                                           |
+| `createVideo` 480×270 locked; `embedProvider` closed set                                          | none (GC6)                                                          | none                                                           |
+| Export representation                                                                             | none [QC2] (GC10)                                                   | none                                                           |
 
 ## Constants and configuration
 

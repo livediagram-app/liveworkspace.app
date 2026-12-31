@@ -5,7 +5,8 @@ import { tabOf, tabPath, type VerbContext } from '@livesites/agent-verbs';
 import type { CliIo } from '@liveworkspace/cli-kit/io';
 import { CliError } from '../output/cli-error';
 import { EXIT } from '@liveworkspace/cli-kit/exit-codes';
-import { pictureLine, writePicture } from '../render/png';
+import { pictureLine, writePicture } from '@liveworkspace/cli-kit/png';
+import { PRODUCT } from '../product';
 
 type PictureFlags = { png?: string; svg?: string };
 
@@ -43,5 +44,9 @@ export async function renderTab(
         });
       throw err;
     });
-  return { lines: [pictureLine(await writePicture(io, target.path, body, target.format))] };
+  return {
+    lines: [
+      pictureLine(await writePicture(io, target.path, body, target.format, PRODUCT.npmPackage)),
+    ],
+  };
 }

@@ -14,11 +14,10 @@
 // telemetry is on, since this app's milestone emails can only be claimed for an account it has seen.
 
 import { recordSighting } from '@liveworkspace/auth-client';
-import type { SignInMethodToken } from '@liveworkspace/auth-client/sign-in-methods';
 import { signupChannelFromCookies } from '@liveworkspace/attribution';
 import type { Env } from '../types';
 import { accountCredentials } from './accounts';
-import { reportServerEvents, telemetryEnabled } from '../server-telemetry';
+import { reportServerEvent, reportServerEvents, telemetryEnabled } from '../server-telemetry';
 
 type AuthSighting = 'SignedUp' | 'SignedIn' | null;
 
@@ -28,19 +27,13 @@ export async function reportSignIn(
   env: Env,
   userId: string,
   request?: Request,
-  sessionId?: string | null,
 ): Promise<AuthSighting> {
   const credentials = accountCredentials(env);
   if (!credentials) return null;
   try {
-    const counting = telemetryEnabled(env);
-    const { first, method } = await recordSighting(credentials, {
-      userId,
-      sessionId: counting ? sessionId : null,
-    });
-    if (!counting) return null;
-    const action = first ? 'SignedUp' : 'SignedIn';
-    await reportSession(env, action, method, request);
+    const action = (await recordSighting(credentials, userId)) ? 'SignedUp' : 'SignedIn';
+    if (!telemetryEnabled(env)) return null;
+    await reportSession(env, action, request);
     return action;
   } catch {
     return null;
@@ -49,20 +42,13 @@ export async function reportSignIn(
 
 // A sign-up goes with the channel of this browser's first touch on the app, in the same batch, so the channels add
 // up to the sign-ups (liveworkspace/docs/specs/008-telemetry/telemetry.md "Where sign-ups come from"). Only the
-// channel token leaves: never the cookie's source, campaign or referrer. Each also goes with how the person signed
-// in, a token of the shared list, so the methods add up too ("How people sign in" there).
+// channel token leaves: never the cookie's source, campaign or referrer.
 async function reportSession(
   env: Env,
   action: 'SignedUp' | 'SignedIn',
-  method: SignInMethodToken,
   request: Request | undefined,
 ): Promise<void> {
-  if (action === 'SignedIn') {
-    return reportServerEvents(env, [
-      { category: 'Session', action: 'SignedIn', type: null },
-      { category: 'Session', action: 'SignedInWith', type: method },
-    ]);
-  }
+  if (action === 'SignedIn') return reportServerEvent(env, 'Session', 'SignedIn');
   return reportServerEvents(env, [
     { category: 'Session', action: 'SignedUp', type: null },
     {
@@ -70,6 +56,5 @@ async function reportSession(
       action: 'Attributed',
       type: signupChannelFromCookies(request?.headers.get('Cookie')),
     },
-    { category: 'Session', action: 'SignedUpWith', type: method },
   ]);
 }

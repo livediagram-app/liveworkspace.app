@@ -680,8 +680,8 @@ must settle.
 - Local, read-only measurements: installed `gh`, `kubectl`, `wrangler`, `git`, `jq`; `@livesites/templates`
   `buildTemplate`; `apps/mcp` `registerTools` via `mcp-test-client.ts`; `js-tiktoken` `o200k_base`.
 - Repo context: `docs/specs/015-api/mcp-server.md`, `docs/specs/015-api/public-api-and-tokens.md`,
-  `docs/specs/015-api/api.md` (tab `PUT` row), `apps/api/src/room-client.ts`, `packages/design/src/comments.ts`,
-  `packages/design/src/validate.ts`.
+  `docs/specs/015-api/api.md` (tab `PUT` row), `apps/api/src/room-client.ts`, `../packages/design-model/src/comments.ts`,
+  `../packages/design-model/src/validate.ts`.
 
 Unreachable during research (DNS): Armin Ronacher's "Tools: code is all you need", Simon Willison's skills post,
 and clig.dev. Their arguments overlap with the sources above and are not relied on.

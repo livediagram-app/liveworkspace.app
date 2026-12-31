@@ -9,10 +9,10 @@ Scope, by file:
 | File                                                       | Role                                                                         |
 | ---------------------------------------------------------- | ---------------------------------------------------------------------------- |
 | `packages/design/src/element-types.ts`                     | `ImageElement`                                                               |
-| `packages/design/src/factories.ts`                         | `createImage`: the 200×150 placeholder, `aspectLocked: true`                 |
-| `packages/design/src/validate.ts`                          | Structural check of an image element in a tab body                           |
+| `../packages/design-model/src/factories.ts`                | `createImage`: the 200×150 placeholder, `aspectLocked: true`                 |
+| `../packages/design-model/src/validate.ts`                 | Structural check of an image element in a tab body                           |
 | `packages/design/src/svg-render-describe.ts`               | `describeBoxedExport`: image `ExportShape` with `href` / fit / radius        |
-| `packages/design/src/svg-render-boxed.ts`                  | Image branch: `svgImageShape`, else the dashed placeholder rect              |
+| `../packages/design-model/src/svg-render-boxed.ts`         | Image branch: `svgImageShape`, else the dashed placeholder rect              |
 | `../packages/element-model/src/svg-render-image-icon.ts`   | `svgImageShape`: clipped `<image>` over a white backing rect                 |
 | `../packages/api-schema/src/image-limits.ts`               | `MAX_IMAGE_BYTES`, `ACCEPTED_IMAGE_TYPES` and their derived copy             |
 | `../packages/api-schema/src/image-sniff.ts`                | `sniffImageType`: magic-number table                                         |
@@ -526,7 +526,7 @@ O1 exists. O2 to O5 do not; Observability stays unchecked until GB5 lands.
 | Usage and share read from the index                  | `imageUsageByOwner`, `designServesImage`                 | apps/api/src/db/images.test.ts (removed)             |
 | Snapshot embeds, missing keeps placeholder           | two `drawDesign` tests                                   | `apps/api/src/thumbnail.test.ts`                     |
 | Embed budget in document order                       | `spends a total budget in document order…`               | `packages/api-schema/src/embed-images.test.ts`       |
-| Export embeds `<image>`, placeholder without href    | `image elements` suite                                   | `packages/design/src/svg-render.test.ts`             |
+| Export embeds `<image>`, placeholder without href    | `image elements` suite                                   | `../packages/design-model/src/svg-render.test.ts`    |
 | Client gate: type, size, empty, error mapping        | `uploadImageFile` suites                                 | `../packages/workbench/src/lib/upload-image.test.ts` |
 | Upload headers, 503 → null                           | `apiUploadImage`, `apiListImages` suites                 | `apps/live/lib/api-client.test.ts`                   |
 | Placeholder factory, aspect lock on                  | `createImage drops a 200x150 placeholder…`               | `packages/design/src/factories.test.ts`              |

@@ -6,16 +6,16 @@ spec decides; this file adds engineering precision. Defaults are ledgered in [DE
 
 Scope, by file:
 
-| File                                               | Role                                                                     |
-| -------------------------------------------------- | ------------------------------------------------------------------------ |
-| `../packages/element-model/src/retired-schemes.ts` | Frozen retired colours; `retiredSchemeOf`; `migrateRetiredScheme`        |
-| `packages/design/src/stored-tab.ts`                | `migrateStoredTab`: retired scheme + stored-element migrations, one call |
-| `packages/design/src/themes-data.ts`, `themes.ts`  | `LEGACY_THEMES` and the `'charcoal'` `ThemeId` are removed               |
-| `apps/live/lib/themes.ts`, `themes-taxonomy.ts`    | Drop the legacy lookup and Charcoal's taxonomy rows                      |
-| `apps/api/src/tab-row.ts`                          | `rowToTab` runs `migrateStoredTab`                                       |
-| `apps/api/src/thumbnail.ts`                        | `renderTabDataToSvg` runs `migrateStoredTab` on the parsed body          |
-| `apps/live/lib/offline/offline-store.ts`           | `offlineLoadTab` runs `migrateStoredTab`                                 |
-| `apps/live/lib/import-merge.ts`                    | `mergeImportedTab` runs `migrateStoredTab` on the imported tab first     |
+| File                                                       | Role                                                                     |
+| ---------------------------------------------------------- | ------------------------------------------------------------------------ |
+| `../packages/element-model/src/retired-schemes.ts`         | Frozen retired colours; `retiredSchemeOf`; `migrateRetiredScheme`        |
+| `packages/design/src/stored-tab.ts`                        | `migrateStoredTab`: retired scheme + stored-element migrations, one call |
+| `../packages/design-model/src/themes-data.ts`, `themes.ts` | `LEGACY_THEMES` and the `'charcoal'` `ThemeId` are removed               |
+| `apps/live/lib/themes.ts`, `themes-taxonomy.ts`            | Drop the legacy lookup and Charcoal's taxonomy rows                      |
+| `apps/api/src/tab-row.ts`                                  | `rowToTab` runs `migrateStoredTab`                                       |
+| `apps/api/src/thumbnail.ts`                                | `renderTabDataToSvg` runs `migrateStoredTab` on the parsed body          |
+| `apps/live/lib/offline/offline-store.ts`                   | `offlineLoadTab` runs `migrateStoredTab`                                 |
+| `apps/live/lib/import-merge.ts`                            | `mergeImportedTab` runs `migrateStoredTab` on the imported tab first     |
 
 ## Domain and naming
 
@@ -132,7 +132,7 @@ a tab with nothing to migrate.
 | Choices kept (I2), untouched kinds, table cell fill    | `retired-schemes.test.ts`                                                  |
 | Previous dark half → current; single-colour match kept | `retired-schemes.test.ts`, "Default's previous dark half"                  |
 | Idempotent (I1), same object (I3)                      | `retired-schemes.test.ts`                                                  |
-| Composition (I4)                                       | `packages/design/src/stored-tab.test.ts`                                   |
+| Composition (I4)                                       | `../packages/design-model/src/stored-tab.test.ts`                          |
 | Charcoal no longer resolves or is offered              | `../packages/element-model/src/default-scheme.test.ts`                     |
 | api read path                                          | `apps/api/src/tab-row.test.ts`                                             |
 | Thumbnail path                                         | `apps/api/src/thumbnail.test.ts`                                           |
@@ -156,15 +156,15 @@ See [DEFAULTS.md](DEFAULTS.md), rows D7 and D8.
 
 Derived from [Retired colour schemes, UML](../retired-schemes.md#uml). Scope, by file:
 
-| File                                               | Role                                                                                                                             |
-| -------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------- |
-| `packages/element-model/src/retired-themes.ts`     | `bindRetiredThemes(retired, deps?)`, the role-by-role rewrite; `UML_AS_RETIRED`, frozen                                          |
-| `packages/element-model/src/retired-uml.ts`        | `RETIRED_THEME_IDS` (`uml`), `THEMES` (the shared catalogue less UML), `RETIRED_THEMES` (`uml` to `mono`), `migrateRetiredTheme` |
-| `packages/design/src/themes-data.ts`, `themes.ts`  | Re-export `THEMES` (and `RETIRED_THEME_IDS`) from `retired-uml` over the shared modules                                          |
-| `packages/design/src/retired-themes.ts`            | `packages/design/src/retired-themes.ts` binds Autumn, Jewel and `RETIRED_UML` over the shared engine                             |
-| `packages/design/src/stored-tab.ts`                | `migrateStoredTab` runs `migrateRetiredTheme` on every read                                                                      |
-| `apps/live/lib/tab-looks.ts`                       | Textbook and Schematic wear `mono`; Textbook sits before Spectrum, Whiteboard after it                                           |
-| `../packages/workbench/src/lib/themes-taxonomy.ts` | `THEME_DESCRIPTIONS` is `Record<Exclude<ThemeId, 'uml'>, string>`: UML has no blurb                                              |
+| File                                                       | Role                                                                                                                             |
+| ---------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------- |
+| `packages/element-model/src/retired-themes.ts`             | `bindRetiredThemes(retired, deps?)`, the role-by-role rewrite; `UML_AS_RETIRED`, frozen                                          |
+| `packages/element-model/src/retired-uml.ts`                | `RETIRED_THEME_IDS` (`uml`), `THEMES` (the shared catalogue less UML), `RETIRED_THEMES` (`uml` to `mono`), `migrateRetiredTheme` |
+| `../packages/design-model/src/themes-data.ts`, `themes.ts` | Re-export `THEMES` (and `RETIRED_THEME_IDS`) from `retired-uml` over the shared modules                                          |
+| `../packages/design-model/src/retired-themes.ts`           | `../packages/design-model/src/retired-themes.ts` binds Autumn, Jewel and `RETIRED_UML` over the shared engine                    |
+| `packages/design/src/stored-tab.ts`                        | `migrateStoredTab` runs `migrateRetiredTheme` on every read                                                                      |
+| `apps/live/lib/tab-looks.ts`                               | Textbook and Schematic wear `mono`; Textbook sits before Spectrum, Whiteboard after it                                           |
+| `../packages/workbench/src/lib/themes-taxonomy.ts`         | `THEME_DESCRIPTIONS` is `Record<Exclude<ThemeId, 'uml'>, string>`: UML has no blurb                                              |
 
 Behaviour, `migrateRetiredTheme(tab)`:
 
@@ -199,6 +199,6 @@ Testing:
 | ------------------------------------------------------------ | ----------------------------------------------------------------------- |
 | Role-by-role rewrite, halves, arrowheads, kept colours, deps | `packages/element-model/src/retired-themes.test.ts`                     |
 | The catalogue less UML, every retired id migrated            | `packages/element-model/src/retired-uml.test.ts`                        |
-| UML gone here, a stored tab moves to Mono on read            | `packages/design/src/retired-themes.test.ts`                            |
+| UML gone here, a stored tab moves to Mono on read            | `../packages/design-model/src/retired-themes.test.ts`                   |
 | No look wears UML; Textbook and Schematic draw in Mono       | `apps/live/lib/tab-looks.test.ts`, `apps/live/lib/look-preview.test.ts` |
 | The editor resolves no theme from `uml`                      | `apps/live/lib/themes.test.ts`                                          |

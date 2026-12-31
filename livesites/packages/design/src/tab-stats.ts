@@ -2,7 +2,7 @@
 // the Explorer's Details view sums over a site, counted the same way by the api (every tab
 // write, the backfill) and by the browser (sites saved only in this browser).
 import { drawnCount } from './drawn-count';
-import { opensInOf, type EditorMode } from './editor-mode';
+import { opensInOf, type EditorMode } from '@liveworkspace/design-model/editor-mode';
 
 export type TabStats = {
   mode: EditorMode;

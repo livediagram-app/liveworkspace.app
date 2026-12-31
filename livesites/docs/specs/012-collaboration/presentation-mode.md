@@ -31,4 +31,4 @@ the deck is never read, served, written or copied:
 - Presenter settings in a person's preferences (a `presentation` object) are not read and are left in place.
 - A slide page made in livedocuments reads as a page whose kind is not chosen yet: its elements and background stay,
   and its first page offers the choice of kind ([Pages](../007-editor/pages-mode.md) "Page kinds";
-  `packages/design/src/page.test.ts`).
+  `../packages/design-model/src/page.test.ts`).

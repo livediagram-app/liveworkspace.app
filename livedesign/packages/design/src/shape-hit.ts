@@ -16,7 +16,7 @@ import {
   DEFAULT_BORDER_STROKE,
   cornerRadiusPx,
 } from '@liveworkspace/model-core/border-style';
-import { defaultFillColor } from './colors';
+import { defaultFillColor } from '@liveworkspace/design-model/colors';
 import type { Point } from '@liveworkspace/model-core/geometry-primitives';
 import type { Element, ShapeElement } from './index';
 import { SHAPE_GEOMETRY_KINDS } from './shape-kind';

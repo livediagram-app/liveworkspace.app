@@ -8,7 +8,7 @@ import {
   DEFAULT_BACKGROUND_COLOR,
 } from '@liveworkspace/model-core/canvas-colors';
 import { PEN_INK } from '@liveworkspace/element-model/pen-colours';
-import type { Appearance } from './themes';
+import type { Appearance } from '@liveworkspace/design-model/themes';
 import type { BackgroundPattern } from './index';
 
 // The Default theme's canvas per appearance: the off-white in light, the editor's own dark canvas

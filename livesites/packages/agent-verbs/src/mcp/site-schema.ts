@@ -51,7 +51,7 @@ const OPS_GUIDE =
   `start {template (an id from list_templates: ${SITE_TEMPLATE_EXAMPLES}, ...) | blank: true | describe: words; name?, replace?}; ` +
   'add_page {title, route?, at?, nav?, sections?: [{variant, content?}]}; ' +
   'set_page {page, title?, route?, home?: true, nav?, description?, noIndex?}; move_page {page, to}; ' +
-  'duplicate_page {page}; remove_page {page}; add_section {variant, page?, content?, at?}; ' +
+  'duplicate_page {page}; remove_page {page}; add_section {variant, page? (needed on a site of several pages; not for header or footer), content?, at?}; ' +
   'move_section {section, to, page?}; duplicate_section {section}; remove_section {section}; ' +
   'swap_section {section, variant?} (another layout of its kind; none: the next); fill_section {section, content}; ' +
   'add_item {section, item? (after it), content?, group? (items|fields|paragraphs|buttons)}; duplicate_item, remove_item ' +

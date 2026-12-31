@@ -4,7 +4,11 @@ import { Fragment, useState } from 'react';
 import { cascadeDelayMs } from '@liveworkspace/style-guards/motion';
 import { Glyph } from '@livediagram/ui';
 import { useSiteAppearance } from '@/lib/appearance/appearance-hooks';
-import type { TelemetrySummary, TelemetryWindowKey } from '@liveworkspace/telemetry';
+import type {
+  TelemetryDaily,
+  TelemetrySummary,
+  TelemetryWindowKey,
+} from '@liveworkspace/telemetry';
 import { MetricCard } from './MetricCard';
 import { MetricStackCard } from './MetricStackCard';
 import { useTelemetryApp } from './app';
@@ -19,11 +23,12 @@ import {
   windowCount,
   type Metric,
 } from './metric-series';
+import { methodsBeganNote, useMethodsCounted } from './methods-counted';
 import type { DetailKey } from './view-keys';
 import { previousSpanLabel, windowDays, windowHighlightFrom } from './windows';
 
 export type { Metric } from './metric-series';
-import type { MetricGroup } from './metric-series';
+import type { MetricGroup, MetricStack } from './metric-series';
 
 // Curated metrics rendered as cards: the selected-window count + a 30-day
 // trend line each (MetricCard), or a chart stack (MetricStackCard) whose
@@ -59,6 +64,7 @@ export function MetricGroups({
   const close = () => setOpen(null);
   const { appearance } = useSiteAppearance();
   const { categoryColors } = useTelemetryApp();
+  const methods = useMethodsCounted();
 
   return (
     <div className="mt-6 flex flex-col gap-8">
@@ -68,7 +74,8 @@ export function MetricGroups({
             {group.title}
           </h2>
           <div className={`mt-3 ${GRID}`}>
-            {group.metrics.map((item) => {
+            {group.metrics.map((each) => {
+              const item = isStack(each) ? withoutEmpty(each, daily) : each;
               if (!isStack(item)) {
                 return (
                   <MetricCard
@@ -85,6 +92,9 @@ export function MetricGroups({
               }
               const key = `${group.title}|${item.title}`;
               const opened = open?.key === key ? open : null;
+              // A stack counted from a day of its own says which, and isn't compared with a span from before it.
+              const since = item.since === 'methods' ? methods : null;
+              const stackAgainst = since && !since.comparable[active] ? null : against;
               const counts = item.members.map((m) => windowCount(summary, active, m));
               const lines = stackDrawsLines(item.members.length);
               const colors = stackMemberColors(item.members, categoryColors, appearance);
@@ -105,7 +115,8 @@ export function MetricGroups({
                     days={daily?.days}
                     highlightFromIndex={highlightFromIndex}
                     previousCounts={item.members.map(previousOf)}
-                    against={against}
+                    against={stackAgainst}
+                    note={since ? methodsBeganNote(since.began) : null}
                     expanded={opened !== null}
                     onToggle={(anchor) => setOpen(opened ? null : { key, anchor })}
                   />
@@ -143,7 +154,7 @@ export function MetricGroups({
                             days={daily?.days}
                             highlightFromIndex={highlightFromIndex}
                             previous={previousOf(m)}
-                            against={against}
+                            against={stackAgainst}
                             color={lines ? series[i]?.color : undefined}
                           />
                         </div>
@@ -158,6 +169,13 @@ export function MetricGroups({
       ))}
     </div>
   );
+}
+
+// A stack without the members that show only when counted (Metric.hideEmpty) and weren't in the 30 days.
+function withoutEmpty(stack: MetricStack, daily: TelemetryDaily | undefined): MetricStack {
+  const shown = (m: Metric) =>
+    !m.hideEmpty || (daily !== undefined && dailySeries(daily, m).some((n) => n > 0));
+  return stack.members.every(shown) ? stack : { ...stack, members: stack.members.filter(shown) };
 }
 
 // The full-width link at the foot of a stack's modal into a tab that goes

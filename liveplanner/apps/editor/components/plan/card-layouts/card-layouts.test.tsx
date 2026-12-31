@@ -230,6 +230,13 @@ describe('Bento Hero', () => {
     expect(document.querySelector('[data-card-description-tile]')).toBeNull();
   });
 
+  it('links an address in the newest comment on its Conversation tile (linked-text.md)', async () => {
+    const t = thread('t-l', { comments: [comment('c-l', { text: 'https://example.com/new' })] });
+    open(cardOf({}), 'bento-hero', { threads: [t] });
+    const tile = await screen.findByRole('region', { name: 'Conversation' });
+    expect(within(tile).getByRole('link').getAttribute('href')).toBe('https://example.com/new');
+  });
+
   it('shows the description and its pictures as a tile, edited on its tab', async () => {
     const pictures = Array.from({ length: 6 }, (_, i) => ({
       id: `img-${i}`,
@@ -335,6 +342,21 @@ describe('Work and Conversation', () => {
     expect(within(chat).getByText('Which limit should uploads keep?')).toBeTruthy();
     fireEvent.click(within(chat).getByRole('button', { name: 'Raise to 20 MB' }));
     expect(act).toHaveBeenCalledWith({ kind: 'reply', threadId: 't-ai', text: 'Raise to 20 MB' });
+  });
+
+  it('links the addresses in the chat, an AI’s Markdown among them (linked-text.md)', async () => {
+    const linked = thread('t-links', {
+      comments: [
+        comment('c-a', { text: 'See https://example.com/a.' }),
+        comment('c-b', { text: 'Done: [the PR](https://example.com/pr)', ai: true }),
+      ],
+    });
+    open(cardOf({}), 'work-conversation', { threads: [linked] });
+    const chat = await screen.findByRole('region', { name: 'Chat' });
+    const links = within(chat).getAllByRole('link');
+    expect(links.map((a) => a.textContent).sort()).toEqual(['https://example.com/a', 'the PR']);
+    // The bubble's own colour: the brand blue would vanish on the reader's own.
+    for (const a of links) expect(a.className).toContain('text-inherit');
   });
 
   it('points the composer at a thread with Reply', async () => {

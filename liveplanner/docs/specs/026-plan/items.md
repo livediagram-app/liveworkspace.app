@@ -636,7 +636,9 @@ A card holds **comment threads**: as many conversations as it needs, each with i
 its own resolved state. Most cards have none; a busy card has a handful (about five is what the panel is drawn
 for), and nothing stops one having many more. A thread is made of the canvas's own `Comment` values
 ([Canvas and palette](../008-canvas/canvas-and-palette.md), [Comment mentions](../012-collaboration/comment-mentions.md)):
-the same text, mentions, author stamp and author redaction, drawn with the same comment rows and composer.
+the same text, mentions, author stamp and author redaction, drawn with the same comment rows and composer. A web address
+in a comment is a link, in a thread and in every card layout; a closed thread's one-line preview, part of its button,
+keeps it as text ([Links in written text](../../../../liveworkspace/docs/specs/022-interface-design/linked-text.md)).
 
 | Term          | Means                                                                                          | Never called                    |
 | ------------- | ---------------------------------------------------------------------------------------------- | ------------------------------- |

@@ -15,7 +15,7 @@ something it cannot.
    is gated by `gateClientOp` (`apps/api/src/room-op-gate.ts`) on its kind from `packages/api-schema/src/room-messages.ts`: a
    presence op (`PRESENCE_OP_KINDS`) passes from anyone (a Viewer's reaction is dropped), and every other op needs
    edit, except a Participant's `el` op, which goes through the participant content rule. A Participant's element change goes through `applyParticipantOp` in
-   `packages/design/src/participant-content.ts`: a new field a Participant may write is added to that file's lists
+   `../packages/design-model/src/participant-content.ts`: a new field a Participant may write is added to that file's lists
    and to the leak test's table (`participant-content.leak.test.ts`) in the same change.
 4. **Pick the editor gate.** Never gate on `isReadOnly` alone: it is true for a Participant too. Use the session's
    `can` (`apps/live/lib/editor-capabilities.ts`): `can.takePart` for taking part, `can.addContent`, `can.move`,

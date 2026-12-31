@@ -22,8 +22,8 @@ interchangeable. These are design decisions, taken before any feature that uses 
 ### Mode
 
 - livedesign has one **editor mode**, Pages: every tab is a run of pages on a surround
-  ([Pages mode](../007-editor/pages-mode.md)). The mode stays a named value (`EDITOR_MODE_CATALOGUE` in
-  `packages/design/src/editor-mode.ts`) so a stored mode reads through one place.
+  ([Pages mode](../007-editor/pages-mode.md)). The mode stays a named value (`EDITOR_MODES` in
+  `../packages/design-model/src/editor-mode.ts`) so a stored mode reads through one place.
 - A tab stores the mode it **opens in**. A stored mode from livediagram (Diagram, Draw, Workshop, Plan, or Pages'
   old names Illustrate and Infographic), a `/new?mode=` link or an `opens-in:` filter all read as Pages
   (`parseEditorMode`).

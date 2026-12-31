@@ -42,7 +42,7 @@ research) or **recalled** (from general knowledge; treat as indicative, check be
 
 | Asset                                                                | Where                                                  | Why it matters here                                                         |
 | -------------------------------------------------------------------- | ------------------------------------------------------ | --------------------------------------------------------------------------- |
-| Element-level ops `add / update / remove / reorder`, applied by id   | `packages/design/src/element-ops.ts`                   | The unit an agent changeset is made of; `diffToElementOps` derives them     |
+| Element-level ops `add / update / remove / reorder`, applied by id   | `../packages/design-model/src/element-ops.ts`          | The unit an agent changeset is made of; `diffToElementOps` derives them     |
 | Per-field deltas (`comment-add`, `comment-resolve`, `check`, ...)    | `packages/design/src/element-deltas.ts`                | Comments from the agent travel as deltas and merge, never clobber           |
 | Ordered room: `seq` within a persisted `epoch`, bounded op log (256) | `apps/api/src/design-room/design-room.ts`              | Gives every agent change a total order and a cursor                         |
 | Collaboration ledger merged into tab PUTs after `X-Room-Cursor`      | `room-client.ts` `mergeRoomLedger`, `collab-ledger.ts` | The exact mechanism that can keep an agent's change alive through a race    |
@@ -383,7 +383,7 @@ Webber decided these four forks; specs should record them when this work is spec
   `docs/specs/015-api/mcp-server.md`, `public-api-and-tokens.md`;
   `apps/api/src/design-room/design-room.ts`, `room-client.ts`, `routes/design-room-routes.ts`,
   `routes/design-subresource-routes.ts`; `apps/live/app/design/[id]/useRoomConnection.ts`;
-  `packages/design/src/element-ops.ts`, `element-deltas.ts`, `comments.ts`;
+  `../packages/design-model/src/element-ops.ts`, `element-deltas.ts`, `comments.ts`;
   `packages/api-schema/src/room-messages.ts`, `index.ts` (`ParticipantPresence`).
 - Liveblocks (verified): <https://liveblocks.io/docs/products/sync/agentic-editing>,
   <https://liveblocks.io/docs/use-cases/agentic-users>,

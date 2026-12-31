@@ -16,7 +16,7 @@ import {
   tabLedgerFrom,
   type TabLedger,
 } from '@livedesign/design';
-import { RoomSelectionStore } from '../room-selections';
+import { RoomSelectionStore } from '@liveworkspace/api-core/room-selections';
 import { agentPresenceLog, RoomAgentPresence } from '@liveworkspace/api-kit/room-agent-presence';
 import { armRoomAlarm } from '@liveworkspace/api-kit/room-alarm';
 import type { Env, DesignEnv, ServerMessage } from '../types';

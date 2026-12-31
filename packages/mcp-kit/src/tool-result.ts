@@ -145,9 +145,15 @@ export function oversizeRefusal(chars: number): ToolResult {
   );
 }
 
+/** The words for an api that can check no token (`503 sign_in_not_configured`): no retry or new sign-in helps. The one
+ *  MCP reads them as that app being unavailable, and names it (liveworkspace/apps/mcp/src/app-client.ts). */
+export const SIGN_IN_NOT_CONFIGURED_WORDS =
+  'The service behind this tool can’t check who is asking at the moment. Signing in again won’t help.';
+
 /** A failure the caller cannot fix, in words: an api that answered 5xx, or anything else that went wrong. */
 export function failureWords(err: unknown): string {
-  const status = (err as { status?: unknown } | null)?.status;
+  const { status, code } = (err ?? {}) as { status?: unknown; code?: unknown };
+  if (status === 503 && code === 'sign_in_not_configured') return SIGN_IN_NOT_CONFIGURED_WORDS;
   if (typeof status === 'number' && status >= 500)
     return `The service behind this tool did not finish the call (HTTP ${status}). Try again in a moment.`;
   const detail = err instanceof Error && err.message ? ` (${err.message})` : '';

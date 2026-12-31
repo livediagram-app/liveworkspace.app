@@ -142,24 +142,26 @@ in rather than handing back the session it already holds.
 
 ## Counting how people sign in
 
-Telemetry shows sign-ups and sign-ins by the method used ([telemetry.md](../008-telemetry/telemetry.md#how-people-sign-in)).
-The method is known where the session is made, here, and counted by the app, so `sign-in-method.ts` carries it over:
+Telemetry shows new accounts and sign-ins by the method used
+([telemetry.md](../008-telemetry/telemetry.md#how-people-sign-in)). This Worker counts both, because every account and every
+session is made here, whichever app or page the person came from (`sign-in-method.ts`):
 
-1. **Noted.** When Better Auth makes a session, the route that made it says how: `/sign-in/email-otp` is Email,
-   `/callback/google` Google, `/callback/github` GitHub. Never the account's connected providers. Connecting one makes
-   no session, so it is never noted.
-2. **Kept**, after the response, as a row of the `verification` table: `sign-in-method:<session id>`, holding the method
-   and the OAuth client the sign-in was for (none on liveworkspace.app itself). It lasts an hour, long enough for a new
-   account's welcome, and the daily sweep deletes it.
-3. **Spent.** The app reports the sign-in with its access token's `sid` (`POST internal/sightings`), and the first report
-   from that client takes the method and spends the note.
+1. **A new account** is counted as Better Auth makes it, by the route that made it: `/sign-in/email-otp` is Email,
+   `/callback/google` Google, `/callback/github` GitHub. Never the account's connected providers.
+2. **A sign-in** is counted as Better Auth makes a session, by the same rule, unless the same request has just made the
+   account: that is the sign-up, already counted.
+3. **The app** is the one whose OAuth client the sign-in was for, or liveworkspace.app when there is none or the client
+   is no app's.
+4. **Sent** after the response, with the other events this Worker reports (`telemetry.ts`).
 
-**An existing session.** A report from any other app, or a later one from the same app, is `AlreadySignedIn`: the person
-used no method that time. So is a session older than the hour. A session younger than that with no note is `Unknown`: the
-note failed.
+**What counts nothing.** Anything that makes no session: opening an app from a session already here, by a click or
+silently; the hand-off that brings a session from an app's address; a session renewed; connecting Google or GitHub, in
+Settings or the welcome. Nor does the client registrar, the one account and session that is nobody's.
 
-Nothing here can slow or fail a sign-in: the note is written in `waitUntil`, and every failure is swallowed with a log line
-that names nobody.
+A route or provider that isn't in the list is `Unknown`, so a new way in shows as Not Known rather than going missing.
+
+Nothing here can slow or fail a sign-in: during it there is one push to a list in memory, and every failure is swallowed
+with a log line that names nobody. Nothing about the method is stored here, and only its name is sent.
 
 ## Closing an account
 

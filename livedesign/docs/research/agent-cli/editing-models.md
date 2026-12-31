@@ -72,7 +72,7 @@ Gaps an agent will hit, each verified in the code:
 
 ### 2.2 The realtime op model
 
-- `packages/design/src/element-ops.ts`: `ElementOp` is `add` (with z-index `at`), `update` (whole
+- `../packages/design-model/src/element-ops.ts`: `ElementOp` is `add` (with z-index `at`), `update` (whole
   element by id), `remove`, `reorder` (full id order). `diffToElementOps(before, after)` derives
   them; `applyElementOp` applies by id, and an op for a removed id is a safe no-op.
 - Element-level last-writer-wins in room order; different elements merge
@@ -649,7 +649,7 @@ When this becomes a spec, the deltas are:
 - VS Code `WorkspaceEdit`: <https://code.visualstudio.com/api/references/vscode-api#WorkspaceEdit>
 - Kubernetes declarative management, three-way merge: <https://kubernetes.io/docs/tasks/manage-kubernetes-objects/declarative-config/>
 - livedesign: `apps/mcp/src/tools.ts`, `packages/design/src/element-normalise.ts`, `packages/agent-verbs/src/mcp/schema.ts`,
-  `packages/design/src/element-ops.ts`, `element-deltas.ts`, `collab-ledger.ts`, `validate.ts`,
+  `../packages/design-model/src/element-ops.ts`, `element-deltas.ts`, `collab-ledger.ts`, `validate.ts`,
   `mermaid-serialise.ts`, `arrow-rebind.ts`, `anchor-choice.ts`, `graph-authoring.ts`,
   `apps/api/src/routes/design-subresource-routes.ts`, `apps/api/src/db/tabs.ts`,
   [API app](../../specs/015-api/api.md), [MCP server](../../specs/015-api/mcp-server.md),

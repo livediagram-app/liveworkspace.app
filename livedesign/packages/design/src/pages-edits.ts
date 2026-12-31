@@ -36,14 +36,14 @@ import { blankPhoto, photoOfPage, roomForPhotoPage, withPhoto, type Photo } from
 import { modelOfPage, roomForModelPage, withModel } from './model-pages';
 import { emptyModel } from '@livedesign/model-engine';
 import { newPageBackgroundOf } from './tab-new-page-background';
-import { sameFill, withBackgroundPatch } from './page-paint';
+import { sameFill, withBackgroundPatch } from '@liveworkspace/design-model/page-paint';
 import {
   WIREFRAME_DEVICES,
   deviceHasSystemBars,
   type WireframeDeviceId,
   type WireframeFrameLook,
 } from './wireframe-device';
-import { cutText } from './text-cut';
+import { cutText } from '@liveworkspace/model-core/text-cut';
 
 export type PageEditRefusal =
   | 'unknown_page'

@@ -343,7 +343,9 @@ fills, state it consumes, or a cold first call that is the thing being held to t
 Coverage slows waiting too. A coverage run gives a test 30 s in place of 5, but Testing Library's `find` and `waitFor`
 still give up after one second, which a page's first draw can pass on a busy runner. A suite that meets it raises
 `asyncUtilTimeout` under coverage in its setup file, as the browser extension's does
-(`liveworkspace/apps/extension/src/test/setup.ts`), rather than one `find` at a time.
+(`liveworkspace/apps/extension/src/test/setup.ts`), rather than one `find` at a time. One whose panels and dialogs load on
+demand can pass it in a plain run too, and raises it there as well, inside the test's 5 s
+(`packages/settings-ui/src/test/setup.ts`).
 
 Coverage never judges a budget. Instrumentation runs the same work several times slower, and budgets read
 under it were the commonest red on CI (15 of 25 failed runs in November 2026, each a miss of 1% to 50%). In a

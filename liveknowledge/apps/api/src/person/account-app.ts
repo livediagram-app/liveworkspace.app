@@ -5,7 +5,7 @@
 // guest has no address, sign-up or milestone. None of these throw: without the accounts Worker, or
 // when it can't be reached, each answers as though there were nothing (and logs).
 
-import { accountEmails, recordSighting, type Sighting } from '@liveworkspace/auth-client';
+import { accountEmails, recordSighting } from '@liveworkspace/auth-client';
 import { reportOwnerActivity as reportActivityOf } from '@liveworkspace/index-app';
 import { accountCredentials } from '../auth/accounts';
 import type { Env } from '../types';
@@ -32,17 +32,13 @@ export async function ownerEmail(env: Env, ownerId: string): Promise<string | nu
   return (await ownerEmails(env, [ownerId])).get(ownerId) ?? null;
 }
 
-// Records that liveknowledge has seen this account sign in: `first` only the first time, which counts
-// as a liveknowledge sign-up, with how they signed in when `sessionId` is given (@liveworkspace/auth-client recordSighting). Null when it couldn't be recorded (no accounts Worker, or a failure).
-export async function recordOwnerSighting(
-  env: Env,
-  ownerId: string,
-  sessionId?: string | null,
-): Promise<Sighting | null> {
+// Records that liveknowledge has seen this account sign in: true only the first time, which counts as a
+// liveknowledge sign-up. Null when it couldn't be recorded (no accounts Worker, or a failure).
+export async function recordOwnerSighting(env: Env, ownerId: string): Promise<boolean | null> {
   const credentials = accountCredentials(env);
   if (!credentials || !isAccountOwner(ownerId)) return null;
   try {
-    return await recordSighting(credentials, { userId: ownerId, sessionId });
+    return await recordSighting(credentials, ownerId);
   } catch (error) {
     console.warn('[account-app] sighting_failed', { error: String(error) });
     return null;

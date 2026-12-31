@@ -7,14 +7,14 @@ ledgered in [DEFAULTS.md](DEFAULTS.md) and cited as `Dn`.
 
 Scope, by file:
 
-| File                                           | Role                                                                                                        |
-| ---------------------------------------------- | ----------------------------------------------------------------------------------------------------------- |
-| `../packages/element-model/src/data-shapes.ts` | `ChecklistItem`, `CHECKLIST_MAX_ITEMS`, `CHECKLIST_MAX_TEXT`, `CHECKLIST_DEFAULT_ITEMS`, `isChecklistShape` |
-| `packages/design/src/shape-factory.ts`         | Size 240 × 180; seeds the three rows                                                                        |
-| `packages/design/src/validate.ts`              | Row count, row text and `done` type checks                                                                  |
-| `packages/design/src/element-deltas.ts`        | The `check` delta, `checklistDeltaFor`, `keepLocalTicks`, `mergeIncomingElement`                            |
-| `packages/design/src/collab-ledger.ts`         | Wire validation of an incoming `check` delta                                                                |
-| `packages/design/src/svg-render-shapes.ts`     | `svgChecklistShape`: the headless render                                                                    |
+| File                                                | Role                                                                                                        |
+| --------------------------------------------------- | ----------------------------------------------------------------------------------------------------------- |
+| `../packages/element-model/src/data-shapes.ts`      | `ChecklistItem`, `CHECKLIST_MAX_ITEMS`, `CHECKLIST_MAX_TEXT`, `CHECKLIST_DEFAULT_ITEMS`, `isChecklistShape` |
+| `../packages/design-model/src/shape-factory.ts`     | Size 240 × 180; seeds the three rows                                                                        |
+| `../packages/design-model/src/validate.ts`          | Row count, row text and `done` type checks                                                                  |
+| `../packages/design-model/src/element-deltas.ts`    | The `check` delta, `checklistDeltaFor`, `keepLocalTicks`, `mergeIncomingElement`                            |
+| `../packages/design-model/src/collab-ledger.ts`     | Wire validation of an incoming `check` delta                                                                |
+| `../packages/design-model/src/svg-render-shapes.ts` | `svgChecklistShape`: the headless render                                                                    |
 
 ## Domain and naming
 
@@ -119,18 +119,18 @@ dropped delta (no match) is silent [GE12].
 
 ## Testing
 
-| Rule                                   | Test                                                    | File                                         |
-| -------------------------------------- | ------------------------------------------------------- | -------------------------------------------- |
-| Guard matches only `checklist`         | checklist matches only its own kind                     | `packages/design/src/data-shapes.test.ts`    |
-| Bounds                                 | bounds the code block + checklist fields                | `packages/design/src/validate.test.ts`       |
-| Two ticks on different rows both land  | ticks different checklist rows from two people          | `packages/design/src/element-deltas.test.ts` |
-| Row found by text after a move         | finds a checklist row by its text when the rows moved   | `packages/design/src/element-deltas.test.ts` |
-| Whole-element update keeps ticks       | keeps our ticks and our comments, takes their row edits | `packages/design/src/element-deltas.test.ts` |
-| Tick-only change is delta-only         | is true for an answer, a tick or a comment alone        | `packages/design/src/element-deltas.test.ts` |
-| Export: rows, strike-through, footer   | renders a checklist as rows with ticked boxes           | `packages/design/src/svg-render.test.ts`     |
-| Starter rows all unchecked, no footer  | none [GE11]                                             |                                              |
-| Lock and layer gating of ticks         | none [GE6]                                              |                                              |
-| Ticks are not undoable and not tracked | none [GE11]                                             |                                              |
+| Rule                                   | Test                                                    | File                                                  |
+| -------------------------------------- | ------------------------------------------------------- | ----------------------------------------------------- |
+| Guard matches only `checklist`         | checklist matches only its own kind                     | `../packages/design-model/src/data-shapes.test.ts`    |
+| Bounds                                 | bounds the code block + checklist fields                | `../packages/design-model/src/validate.test.ts`       |
+| Two ticks on different rows both land  | ticks different checklist rows from two people          | `../packages/design-model/src/element-deltas.test.ts` |
+| Row found by text after a move         | finds a checklist row by its text when the rows moved   | `../packages/design-model/src/element-deltas.test.ts` |
+| Whole-element update keeps ticks       | keeps our ticks and our comments, takes their row edits | `../packages/design-model/src/element-deltas.test.ts` |
+| Tick-only change is delta-only         | is true for an answer, a tick or a comment alone        | `../packages/design-model/src/element-deltas.test.ts` |
+| Export: rows, strike-through, footer   | renders a checklist as rows with ticked boxes           | `../packages/design-model/src/svg-render.test.ts`     |
+| Starter rows all unchecked, no footer  | none [GE11]                                             |                                                       |
+| Lock and layer gating of ticks         | none [GE6]                                              |                                                       |
+| Ticks are not undoable and not tracked | none [GE11]                                             |                                                       |
 
 ## Constants and configuration
 

@@ -104,10 +104,10 @@ bounding-circle reject, on pointer-up only.
 
 ## Testing
 
-| Rule                                | Test file                                  |
-| ----------------------------------- | ------------------------------------------ |
-| Settling (I1, I2, deletes, carries) | `packages/design/src/pointer-note.test.ts` |
-| Leader, snapping, export (I3)       | same                                       |
+| Rule                                | Test file                                           |
+| ----------------------------------- | --------------------------------------------------- |
+| Settling (I1, I2, deletes, carries) | `../packages/design-model/src/pointer-note.test.ts` |
+| Leader, snapping, export (I3)       | same                                                |
 
 ## Constants and configuration
 

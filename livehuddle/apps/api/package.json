@@ -21,6 +21,7 @@
     "@livehuddle/document-views": "workspace:*",
     "@livehuddle/edit-operations": "workspace:*",
     "@livehuddle/templates": "workspace:*",
+    "@liveworkspace/api-core": "workspace:*",
     "@liveworkspace/api-kit": "workspace:*",
     "@liveworkspace/api-schema": "workspace:*",
     "@liveworkspace/ask": "workspace:^",

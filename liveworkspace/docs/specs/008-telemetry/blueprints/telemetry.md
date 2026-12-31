@@ -52,8 +52,8 @@ Scope, by file:
 | Window          | `TelemetryWindowKey` `today` / `last7` / `last30`                                                   | 1, 7 or 30 UTC calendar days ending today (`TELEMETRY_WINDOW_DAYS`)                                                                                         |
 | Metric key      | `metricKey(category, action, type)` = `category\|action\|type`                                      | One event's series key; `type` null is `''`                                                                                                                 |
 | Audience key    | `TelemetryAudienceKey`: `newVisitors`, `returningGuests`, `returningSignedIn`, `signUps`, `signIns` | `Participant·Created`, `Participant·Returned·Anonymous` / `Authenticated`, `Session·SignedUp`, `Session·SignedIn` (`audienceKeyOf`; any other type is none) |
-| Split           | `TelemetrySplitKey`: `signUps`, `signIns`, `newVisitors`                                            | `Session·SignedUpWith`, `Session·SignedInWith`, `Participant·Judged` (`audienceSplitOf`; an unlisted type counts as `Unknown`)                              |
-| Sign-in method  | `SignInMethodToken`, from `SIGN_IN_METHODS`                                                         | `Email`, `Google`, `GitHub`, plus `AlreadySignedIn` and `Unknown`                                                                                           |
+| Split           | `TelemetrySplitKey`: `signUps`, `signIns`, `newVisitors`                                            | `Session·AccountCreated`, `Session·AccountSignedIn`, `Participant·Judged` (`audienceSplitOf`; an unlisted type counts as `Unknown`)                         |
+| Sign-in method  | `SignInMethodToken`, from `SIGN_IN_METHODS`                                                         | `Email`, `Google`, `GitHub`, plus `Unknown`                                                                                                                 |
 | Visitor kind    | `VisitorKind`, from `VISITOR_KINDS`                                                                 | `Real` or `Bot`                                                                                                                                             |
 | Server-only     | `isServerEmittedEvent` (each app's `api-schema`)                                                    | Events only the app's Workers may count (a sign-up, an email sent)                                                                                          |
 | First touch     | `FirstTouch` `{ source, medium, campaign, ref, referrer, landing }` in the `lw_first_touch` cookie  | A browser's first landing on an app (or liveworkspace.app), kept once, never overwritten                                                                    |
@@ -227,21 +227,27 @@ draws it as a table under the comparison. `apps/site/app/telemetry/_shared/signu
 
 ### How people sign in, and likely real or bot
 
-- **Method.** `app-auth.ts` passes `reportSignIn(env, userId, request, sessionId)`, the access token's `sid`, inside
-  `waitUntil`, with a rejection, a throw or a missing `sid` swallowed. `reportSession` sends `SignedUp`, `Attributed`,
-  `SignedUpWith` or `SignedIn`, `SignedInWith` in one `reportServerEvents`. `recordSighting` turns any answer outside the
-  list into `Unknown`. `sessionId` isn't sent with telemetry off.
+- **Method.** `ACCOUNT_METHOD_EVENTS` (`packages/telemetry/src/account-methods.ts`) has the two events and their types;
+  `isAccountMethodEvent` checks one. The ingest takes them for every sender beside its
+  own vocabulary, and only from a Worker.
+  The accounts Worker sends them ([sign-in.md](../../003-accounts/blueprints/sign-in.md)).
+- **In liveworkspace.app's name.** `senderOf` answers `'server'` for `liveworkspace.app` when the key is any app's, and
+  the ingest then keeps only `isAccountMethodEvent` events.
 - **Visitor kind.** `reportParticipantCreated` tracks `Created`, then `Judged` with `visitorKind()`
   (`@liveworkspace/telemetry-client`). `judgeVisitors(request, events)` (`apps/telemetry/src/visitor-kind.ts`) runs
   after the vocabulary filters: each `Judged` gets `visitorKindOf(request, type)`, and any past the batch's `Created`
   count is dropped. `DATA_CENTRES` is its list of AS numbers; `LIKELY_AUTOMATED_BELOW` is 30.
 - **Summary.** `audience.splits` (`packages/telemetry/src/audience-splits.ts`): sparse, per app, split and kind, for
   `daily`, `windows` and `previousWindows`. Optional, as `audience` is.
-- **Dashboard.** `_all/audience-splits.ts` (pure): `splitView` (rows, Not Known as the total less the known kinds,
-  `comparable` when 95% of the span before has a kind), `splitSeries`, `countingSince`. `_all/AudienceSplits.tsx` draws
-  them; `_shared/signup-splits.ts` has each app's stacks. `_shared/split-lines.ts` gives a method its colour and dash:
-  the bar and rows read it, and a stack's member as `Metric.line` (`StackSeries.dash`, drawn by the line and `Swatch`).
-  A member without one keeps its shade from `stackMemberColors`.
+- **Dashboard.** `_all/audience-splits.ts` (pure): `visitorView` (Not Known is New Visitors less the known kinds,
+  comparable when 95% of the span before has a kind), `methodView` (a total of its own, shares of the known methods,
+  comparable when the span before is wholly after the count began), `visitorSeries`, `visitorsSince`. When the methods began
+  is `_shared/methods-began.ts` (`methods-counted.ts` hands it to the charts): the first day with one of the events, when an earlier day has a retired one, or the tiles
+  counted at least 10 before it. `_all/AudienceSplits.tsx` draws them; `_shared/signup-splits.ts` has each app's stacks,
+  whose `since` adds the day to the blurb. `_shared/retired-sign-in-methods.ts` drops the old events from an app's
+  dashboard. `_shared/split-lines.ts` gives a method its colour and dash: the bar and rows read it, and a stack's member as
+  `Metric.line` (`StackSeries.dash`, drawn by the line and `Swatch`). A member without one keeps its shade from
+  `stackMemberColors`. `_shared/event-explanation.ts` has the events' sentences for every app.
 
 ### Retention (`scheduled`)
 
@@ -346,7 +352,7 @@ today, and the windows holding it, are short by those few seconds' events.
 | ------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------ |
 | Telemetry off                                                                                                | ingest `204`, nothing stored; summary `{ enabled: false }`   |
 | Body over 64 KiB (header or bytes read), no body, not JSON, wrong shape                                      | `204`, nothing stored                                        |
-| A key for `liveworkspace.app`, a wrong key, an unset key                                                     | `204`, nothing stored                                        |
+| A wrong key, an unset key; an app's key for `liveworkspace.app` with any event but the two methods'          | `204`, nothing stored                                        |
 | An app page naming another app; a foreign origin                                                             | `204`, nothing stored                                        |
 | A localhost page outside development                                                                         | `204`, nothing stored                                        |
 | Over the per-network limit                                                                                   | `204`, nothing stored (Workers are never limited)            |
@@ -362,7 +368,8 @@ today, and the windows holding it, are short by those few seconds' events.
 - The `Origin` check is spoofable by any non-browser client; the bound is the per-network limit (120 a minute, both
   environments) and the closed vocabulary, so a forger adds only plausible counts.
 - Keys: one secret per app (`TELEMETRY_KEY_LIVEDIAGRAM`, `_LIVEPLANNER`, `_LIVEDOCUMENTS`, `_LIVEDESIGN`, `_LIVEHUDDLE`), compared
-  with `@liveworkspace/index-app/timing-safe` `timingSafeEqual`; a key never speaks for `liveworkspace.app`.
+  with `@liveworkspace/index-app/timing-safe` `timingSafeEqual`; a key speaks for
+  `liveworkspace.app` only to send `ACCOUNT_METHOD_EVENTS`, so the worst a leaked one adds there is method counts.
 - `compatibility_flags = ["global_fetch_strictly_public"]`; `workers_dev = false` in both environments.
 
 ## Performance and limits

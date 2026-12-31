@@ -525,6 +525,11 @@ export const INDEX_ERRORS = [
   'item_purging',
   'folder_not_found',
   'cycle',
+  // A folder's move to another space (one-explorer-contracts.md "Moving a folder to another space"): what is in it
+  // changed since the person was shown it, some of its files may not move (409, with them), more than one move holds.
+  'folder_changed',
+  'folder_blocked',
+  'folder_too_large',
   'password_required',
   'password_invalid',
   'never_expires',
@@ -602,6 +607,15 @@ export const INDEX_ERRORS = [
   'invalid_layout',
 ] as const;
 export type IndexErrorCode = (typeof INDEX_ERRORS)[number];
+
+// A folder's move to another space is one write, all of it or none: at most this many files and subfolders.
+export const FOLDER_MOVE_FILES_MAX = 5_000;
+export const FOLDER_MOVE_FOLDERS_MAX = 2_000;
+// What its plan names: files that may not move, and people.
+export const FOLDER_MOVE_BLOCKED_MAX = 50;
+export const FOLDER_MOVE_NAMES_MAX = 6;
+// How long after it a move can be undone.
+export const FOLDER_MOVE_UNDO_MS = 60 * 60 * 1000;
 
 // Default folders: where a person's new items land when they are made without a place
 // (`/placement-defaults`). Per person and per app. A creation intent is `<mode>:<kind>[:<family>]` (what it opens

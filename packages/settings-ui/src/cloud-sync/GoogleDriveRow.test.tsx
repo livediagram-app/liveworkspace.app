@@ -1,9 +1,9 @@
 // @vitest-environment jsdom
 import { act, fireEvent, screen, waitFor } from '@testing-library/react';
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 import type { DriveClient, DriveResult } from '@liveworkspace/drive/client';
 import type { DriveConfigAnswer, DriveConnectionAnswer } from '@liveworkspace/drive';
-import { SubscriptionProvider } from '@liveworkspace/subscription-ui';
+import { preloadUpgradeDialog, SubscriptionProvider } from '@liveworkspace/subscription-ui';
 import {
   meResponse,
   personal,
@@ -92,6 +92,11 @@ describe('GoogleDriveRow on Free and Pro', () => {
       </SubscriptionProvider>,
     );
   };
+  // The plan's reader and the upgrade dialog are chunks of their own: in before the tests, since their first import can
+  // outlast a find's one second on a busy machine.
+  beforeAll(async () => {
+    await preloadUpgradeDialog();
+  }, 60_000);
   afterEach(() => setProForTests(null));
 
   it('on Free, not connected: the Pro badge and Upgrade to Pro in place of Connect', async () => {

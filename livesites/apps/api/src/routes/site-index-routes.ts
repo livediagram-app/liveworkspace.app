@@ -13,7 +13,7 @@ import {
 } from '@liveworkspace/index-app';
 import { communityService } from '../community-service';
 import { siteRoom } from '../site-client';
-import { capStoredName } from '../names';
+import { capStoredName } from '@liveworkspace/api-kit/stored-name';
 import { json, noContent } from '../responses';
 import { purgeAtHeaders } from '@livesites/api-schema';
 import { readOptionalBody, requireOwner, shareAccessOf, type RouteContext } from './context';

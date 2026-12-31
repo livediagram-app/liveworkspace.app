@@ -4,6 +4,7 @@
 
 import { matchesServiceKey } from '@liveworkspace/api-kit/service-keys';
 import {
+  isAccountMethodEvent,
   isExplorerTelemetryEvent,
   isPlatformOwnTelemetryEvent,
   isPlatformOrigin,
@@ -11,9 +12,11 @@ import {
   isTelemetrySender,
   PLATFORM_TELEMETRY_APP,
   telemetryAppOfOrigin,
+  TELEMETRY_APPS,
   TELEMETRY_BATCH_MAX,
   TELEMETRY_KEY_HEADER,
   type TelemetrySender,
+  type TelemetryWireEvent,
 } from '@liveworkspace/telemetry';
 import { clientRateKey } from '@liveworkspace/api-kit/client-ip';
 import { readCappedBody } from '@liveworkspace/api-kit/request-body';
@@ -55,9 +58,12 @@ export async function handleIngest(request: Request, env: Env): Promise<Response
 
   const vocabulary = VOCABULARIES[app];
   const valid = events
-    .filter(vocabulary.isValid)
+    // The accounts Worker's two method events are in no app's vocabulary, since they are sent for every one.
+    .filter((e): e is TelemetryWireEvent => isAccountMethodEvent(e) || vocabulary.isValid(e))
     // What only the app's Workers count, a browser can't add to: a stale bundle would count it twice.
-    .filter((e) => sender === 'server' || !vocabulary.isServerOnly(e))
+    .filter((e) => sender === 'server' || !(isAccountMethodEvent(e) || vocabulary.isServerOnly(e)))
+    // A Worker speaks for liveworkspace.app only to count new accounts and sign-ins by method.
+    .filter((e) => sender !== 'server' || app !== PLATFORM_TELEMETRY_APP || isAccountMethodEvent(e))
     // liveworkspace.app speaks for an app only through its Explorer and the app's settings changed there, so only
     // those events.
     .filter(
@@ -79,7 +85,8 @@ export async function handleIngest(request: Request, env: Env): Promise<Response
 }
 
 // Who sent the batch, or null when it can't speak for `app`:
-//   - 'server': it carries that app's own Worker key (Workers send no Origin);
+//   - 'server': it carries that app's own Worker key (Workers send no Origin). liveworkspace.app has none, so any app's
+//     will do for it, and only the accounts Worker's two events are then taken;
 //   - 'browser': its Origin is one of that app's pages, or a localhost page in development;
 //   - 'platform': its Origin is liveworkspace.app, whose Explorer speaks for the app it is filtered to,
 //     or for liveworkspace.app itself (All Apps), and for an app whose settings are changed there. Only the
@@ -93,8 +100,10 @@ async function senderOf(
 ): Promise<'server' | 'browser' | 'platform' | null> {
   const key = request.headers.get(TELEMETRY_KEY_HEADER);
   if (key !== null) {
-    if (!isTelemetryApp(app)) return null;
-    return (await matchesServiceKey(key, appKeys(env, app))) ? 'server' : null;
+    const keys = isTelemetryApp(app)
+      ? appKeys(env, app)
+      : TELEMETRY_APPS.flatMap((each) => appKeys(env, each));
+    return (await matchesServiceKey(key, keys)) ? 'server' : null;
   }
   const origin = request.headers.get('Origin');
   if (origin === null) return null;

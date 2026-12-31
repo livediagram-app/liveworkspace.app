@@ -17,7 +17,7 @@ import { touchItem } from '../drive';
 import { INTENT_MAX } from '../config';
 import type { PersonContext } from '../context';
 import type { Env } from '../env';
-import { readTitle, getFolderRow } from '../folders';
+import { FOLDER_IN, readTitle, getFolderRow } from '../folders';
 import { signingKey, mintGrant } from '../grants';
 import { readObject, badRequest, forbidden, notFound, fail, conflict, json } from '../http';
 import { type ItemRow, type Access, decorate, memberAccess } from '../rows';
@@ -165,7 +165,8 @@ const isPurging = async (env: Env, id: string): Promise<boolean> =>
 // The row, and its `created` event (`synced` for an offline item put back) in the same batch. The migration's
 // handoff makes its items with it too (migration-handoff.ts). The row is made only when its id has no tombstone, in
 // the insert itself, so a purge landing at the same moment cannot slip a row in (ItemPurgingError); the event reads
-// the row, so none is written without it.
+// the row, so none is written without it. Its folder is looked up in the insert too: one that left for another space
+// since it was read files the row at the top of its own space instead, and `row` says so.
 export async function insertItem(
   env: Env,
   row: ItemRow,
@@ -178,8 +179,9 @@ export async function insertItem(
   const insert = db
     .prepare(
       `INSERT INTO items (id, app, kind, owner_id, team_id, scope, folder_id, title, source, intent, summary,
-       created_at, updated_at) SELECT ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?
-       WHERE NOT EXISTS (SELECT 1 FROM purge_tombstones WHERE item_id = ?)`,
+       created_at, updated_at) SELECT ?, ?, ?, ?, ?, ?, ${FOLDER_IN}, ?, ?, ?, ?, ?, ?
+       WHERE NOT EXISTS (SELECT 1 FROM purge_tombstones WHERE item_id = ?)
+       RETURNING folder_id`,
     )
     .bind(
       row.id,
@@ -189,6 +191,7 @@ export async function insertItem(
       row.team_id,
       row.scope,
       row.folder_id,
+      row.scope,
       row.title,
       row.source,
       row.intent,
@@ -197,7 +200,7 @@ export async function insertItem(
       row.updated_at,
       row.id,
     );
-  const [made] = await db.batch([
+  const [made] = await db.batch<{ folder_id: string | null }>([
     insert,
     ...eventStatements(db, {
       itemId: row.id,
@@ -207,7 +210,9 @@ export async function insertItem(
       at: row.created_at,
     }),
   ]);
-  if ((made?.meta.changes ?? 0) === 0) throw new ItemPurgingError();
+  const placed = made?.results[0];
+  if (!placed) throw new ItemPurgingError();
+  row.folder_id = placed.folder_id;
 }
 
 // /items/:id and below.

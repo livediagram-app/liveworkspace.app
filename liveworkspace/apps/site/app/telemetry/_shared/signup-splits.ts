@@ -3,6 +3,7 @@
 // one shared list, so the stacks are the same for every app and another method adds itself.
 
 import {
+  METHOD_NOT_KNOWN,
   SIGN_IN_METHOD_TITLES,
   SIGN_IN_METHOD_TOKENS,
 } from '@liveworkspace/auth-client/sign-in-methods';
@@ -17,22 +18,26 @@ const byMethod = (action: string): Metric[] =>
     type,
     title: SIGN_IN_METHOD_TITLES[type],
     line: methodLine(type),
+    // Only when a method truly couldn't be read.
+    hideEmpty: type === METHOD_NOT_KNOWN,
   }));
 
 const SIGN_UPS_BY_METHOD: MetricStack = {
   stack: true,
   title: 'Sign-Ups by Method',
   blurb:
-    'Each sign-up by how the person signed in that time. Already Signed In is someone with a liveworkspace session open who came to this app for the first time.',
-  members: byMethod('SignedUpWith'),
+    'New liveworkspace accounts made from this app, each counted once, by the method that made it. The total isn’t this app’s sign-ups, which also count people who already had an account.',
+  since: 'methods',
+  members: byMethod('AccountCreated'),
 };
 
 const SIGN_INS_BY_METHOD: MetricStack = {
   stack: true,
   title: 'Sign-Ins by Method',
   blurb:
-    'Each sign-in by how the person signed in that time. Already Signed In is someone with a liveworkspace session open, so no method was used.',
-  members: byMethod('SignedInWith'),
+    'Each time someone signed in with a method from this app, counted once. The total isn’t this app’s sign-ins, which also count people who opened it already signed in.',
+  since: 'methods',
+  members: byMethod('AccountSignedIn'),
 };
 
 const NEW_VISITORS_BY_KIND: MetricStack = {
