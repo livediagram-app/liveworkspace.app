@@ -43,6 +43,8 @@ export type RowOptions = {
   showFolder: boolean;
   // The Owner column, and the owner line on a card (Recent, Search): You, the team, or Shared with you.
   showOwner?: boolean;
+  // "Only you can see it" on a card, where the list is one space's Archive (ArchivePane).
+  showAlone?: boolean;
 };
 
 type ItemPlace = { label: string; open: () => void };

@@ -162,6 +162,21 @@ export function MadeByAiChip({ iconOnly = false }: { iconOnly?: boolean }) {
   );
 }
 
+/** On a file only its maker sees in its space's Archive, though others are in the space (blueprints/archive.md "Which
+ *  Archive"): on its row, and on its card. */
+export function OnlyYou({ className = '' }: { className?: string }) {
+  return (
+    <Tooltip label="Archived before this space had an Archive, or given back by a deleted one. Bringing it back shows it to everyone in the space.">
+      <span
+        data-archived-alone=""
+        className={`font-medium text-slate-600 dark:text-slate-300 ${className}`}
+      >
+        Only you can see it
+      </span>
+    </Tooltip>
+  );
+}
+
 /** An archived document, where Search lists it among live ones (one-explorer.md "Archived"): slate, no status
  *  colour, the archive box and its word, so it never reads by colour alone. */
 export function ArchivedBadge({ item }: { item: Pick<Item, 'archivedAt'> }) {

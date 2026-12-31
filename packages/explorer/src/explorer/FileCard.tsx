@@ -27,7 +27,7 @@ import { CheckIcon, RestoreIcon } from '../ui/icons';
 import { siteOf } from '../words';
 import { useExplorer } from './context';
 import { useExtras } from './extras';
-import { FolderChip } from './badges';
+import { FolderChip, OnlyYou } from './badges';
 import { Faces } from './faces';
 import type { FileLine, FileMark } from './file-marks';
 import { AppCoin, ChangedDot, FileLineText, MarkBare, MarkCoin, useFileFacts } from './FileMarks';
@@ -392,6 +392,11 @@ export const FileCard = memo(function FileCard({
           ) : (
             <span className="h-4 sm:h-[18px]" />
           )}
+          {options.showAlone && item.archivedAlone ? (
+            <span className="pointer-events-auto text-[11.5px] leading-4">
+              <OnlyYou />
+            </span>
+          ) : null}
           {(options.showFolder && bits.place) || owner ? (
             <span className="pointer-events-auto flex min-w-0 items-center gap-1 text-[11.5px] leading-4 text-slate-600 dark:text-slate-300">
               {options.showFolder && bits.place ? (

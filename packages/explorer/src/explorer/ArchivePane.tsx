@@ -8,7 +8,7 @@
 // browser archived.
 
 import { memo, useCallback, useMemo, useRef } from 'react';
-import { Button, Tooltip } from '@liveworkspace/ui';
+import { Button } from '@liveworkspace/ui';
 import { DAY_MONTH } from '@liveworkspace/ui/date-format';
 import type { ShownItem } from '../data/overlay';
 import {
@@ -26,7 +26,7 @@ import { EllipsisTriggerButton, useRowMenu } from '../ui/RowMenu';
 import { rowKeys, useFocusAfterRemoval } from '../ui/useFocusAfterRemoval';
 import { firstControl, useFocusHandOver } from '../ui/useFocusHandOver';
 import { ThisBrowserArchivedGroup, useThisBrowserArchived } from './ArchivedThisBrowser';
-import { AppMark } from './badges';
+import { AppMark, OnlyYou } from './badges';
 import { useExplorer } from './context';
 import { EmptyPane } from './EmptyPane';
 import { FileCard } from './FileCard';
@@ -101,19 +101,8 @@ const ArchiveRow = memo(function ArchiveRow({
   );
 });
 
-/** On a file only its maker sees here, though others are in the space (blueprints/archive.md "Which Archive"). */
-function OnlyYou() {
-  return (
-    <Tooltip label="Archived before this space had an Archive, or given back by a deleted one. Bringing it back shows it to everyone in the space.">
-      <span data-archived-alone="" className="font-medium text-slate-600 dark:text-slate-300">
-        Only you can see it
-      </span>
-    </Tooltip>
-  );
-}
-
 // A card here names no place or owner: it is in its space's Archive.
-const CARD_OPTIONS = { showFolder: false, showOwner: false };
+const CARD_OPTIONS = { showFolder: false, showOwner: false, showAlone: true };
 
 export function ArchivePane({
   team,

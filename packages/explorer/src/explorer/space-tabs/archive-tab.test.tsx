@@ -186,6 +186,14 @@ describe('a space’s Archive', () => {
     expect(await screen.findByRole('link', { name: 'New name' })).toBeTruthy();
   });
 
+  it('says on a card which only the person can see', async () => {
+    localStorage.setItem('liveworkspace:explorer-view-mode', 'card');
+    const index = createFakeIndex({ items: [put(1, { archivedAlone: true }), put(2)] });
+    page({ kind: 'archived', team: null }, index);
+    expect(await screen.findAllByText('Only you can see it')).toHaveLength(1);
+    expect(document.querySelector('[data-archive-cards]')).toBeTruthy();
+  });
+
   it('draws cards in Card, with Bring Back in their menu', async () => {
     localStorage.setItem('liveworkspace:explorer-view-mode', 'card');
     page({ kind: 'archived', team: 't1' }, createFakeIndex({ items: items() }));

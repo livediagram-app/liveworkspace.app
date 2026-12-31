@@ -1747,7 +1747,7 @@ every app's Explorer and on liveworkspace.app.
   kept safe", what is kept here and who can bring one back, and how many), then one card under the space's header with its
   disc, name and count. In List each row is the file's picture, the app's mark, its name, "Archived 3 Oct", **Bring Back**, and
   its ⋯ menu; in Card, file cards whose menu holds Bring Back. There is no time limit, so no meter. In someone's own My
-  Work a file only they can see there says **Only you can see it**, its tooltip why ("A file only its maker sees there" in
+  Work a file only they can see there says **Only you can see it**, on its row and on its card, its tooltip why ("A file only its maker sees there" in
   the contracts).
 - **Archived, in the sidebar** (under More, after Recent, `ArchiveIcon`) is **everything archived that the person can
   reach**, every space's at once, newest change first, each named by its space ("Design · Archive", which opens that
