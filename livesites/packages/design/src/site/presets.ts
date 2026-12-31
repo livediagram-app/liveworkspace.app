@@ -106,14 +106,14 @@ export const THEME_PRESETS: readonly ThemePreset[] = [
         accent: '#141414',
         'accent-ink': '#ffffff',
       },
-      // Its own dark pair: the derived one, its accent lifted until small words in it read.
+      // Its own dark pair: the accent is the ink, as in light. A grey one reads muddy as a band or a button.
       dark: {
         background: '#141414',
         surface: '#1f1f1f',
         text: '#eeeeee',
         muted: '#b7b7b7',
-        accent: '#858684',
-        'accent-ink': '#1f1f1f',
+        accent: '#eeeeee',
+        'accent-ink': '#141414',
       },
       shape: 'square',
       motion: 'calm',
