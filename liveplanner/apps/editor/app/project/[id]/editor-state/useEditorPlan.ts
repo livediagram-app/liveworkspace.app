@@ -19,6 +19,7 @@ import { useTeamPeople } from '@/hooks/plan/useTeamPeople';
 import { useMemo } from 'react';
 import { announce } from '@liveworkspace/workbench/lib/announcer';
 import { createTab } from '../editor-page-helpers';
+import { useArrivedCard } from '../useArrivedCard';
 import { useCardAddress } from '../useCardAddress';
 import { cardLink } from '@/lib/card-address';
 import { warmRightsOf } from '@/lib/last-seen-plan';
@@ -50,7 +51,7 @@ export function useEditorPlan(
   editingSlice: EditorEditingSlice,
 ) {
   const { accountUserId, authLoaded, workbenchMode } = env;
-  const { activeId, setActiveId, setSelectedId } = selectionSlice;
+  const { activeId, sessionTabScope, setActiveId, setSelectedId } = selectionSlice;
   const {
     commitTabs,
     hydrated,
@@ -269,6 +270,18 @@ export function useEditorPlan(
       collaborationSlice.livePresence.find((p) => p.id === by)?.name ?? 'An Editor',
     ),
   );
+  // A card opened by its address that can't be shown says so (docs/specs/026-plan/plan-board.md "Its address"). Before
+  // useCardAddress, which lets the arrival go.
+  useArrivedCard({
+    openItemId: plan.openItemId,
+    arrivingRef: arrivingCardRef,
+    items: planItems.items,
+    loaded: hydrated && planItems.status === 'ready' && planItems.store !== warmPlan?.cards,
+    failed: planItems.status === 'error',
+    tabScoped: sessionTabScope !== null,
+    closeItem: plan.closeItem,
+    say: toast.info,
+  });
   // The open card in the address, and Back and Forward over it (docs/specs/026-plan/plan-board.md "Its address").
   useCardAddress({
     hydrated,

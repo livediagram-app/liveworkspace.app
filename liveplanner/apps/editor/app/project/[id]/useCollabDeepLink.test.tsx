@@ -22,7 +22,7 @@ const board = {
 
 function arrive(
   link: CollabDeepLink,
-  over: { activeId?: string; state?: TabLoadState; elements?: Element[] } = {},
+  over: { activeId?: string; state?: TabLoadState; elements?: Element[]; tabs?: string[] } = {},
 ) {
   const calls = {
     select: vi.fn(),
@@ -38,6 +38,7 @@ function arrive(
     activeId: over.activeId ?? 't1',
     activeTabLoadState: over.state ?? 'ready',
     elements: over.elements ?? [board],
+    canShowTab: (id: string) => (over.tabs ?? ['t1', 't2']).includes(id),
     ...calls,
   };
   const hook = renderHook((p: typeof props) => useCollabDeepLink(p), { initialProps: props });
@@ -89,12 +90,22 @@ describe('useCollabDeepLink', () => {
     expect(calls.openItem).toHaveBeenCalledTimes(1);
   });
 
-  it('opens nothing when the tab failed to load', () => {
+  // Work Tracker 2123: never the bare plan.
+  it('opens the card on the first tab when its own is gone or out of the share', () => {
+    const { calls } = arrive(
+      { at: { tabId: 't2', elementId: 'b1' }, open: null, itemId: 'it1', threadId: 'th-1' },
+      { activeId: 't1', tabs: ['t1'] },
+    );
+    expect(calls.openItem).toHaveBeenCalledWith('it1', 'th-1');
+    expect(calls.select).not.toHaveBeenCalled();
+  });
+
+  it('opens the card alone when its tab failed to load', () => {
     const { calls } = arrive(
       { at: { tabId: 't1', elementId: 'b1' }, open: null, itemId: 'it1' },
       { state: 'error' },
     );
-    expect(calls.openItem).not.toHaveBeenCalled();
+    expect(calls.openItem).toHaveBeenCalledWith('it1', undefined);
     expect(calls.select).not.toHaveBeenCalled();
   });
 

@@ -94,6 +94,7 @@ import { tabFieldsWithInserted } from './tab-fields-with-inserted';
 import { track } from '@/lib/telemetry';
 import { CardActivityTab } from './threads/CardActivity';
 import { CardThreads } from './threads/CardThreads';
+import { useFocusedThreadTab } from './threads/useFocusedThreadTab';
 import { usePlan } from './PlanContext';
 import { CardLayoutView, type CardParts } from './card-layouts/card-parts';
 import { CardComposer, type ComposerMode, type ReplyTo } from './card-layouts/CardComposer';
@@ -346,6 +347,7 @@ function ItemPanelContent({
   // The tab a field is on, for a part that opens where it is edited (the checklist, the conversation).
   const tabOf = (f: string): string | null =>
     shownTabs.find((t) => t.fields.includes(f))?.id ?? null;
+  useFocusedThreadTab(item, type, tabOf, setPicked);
   // The card's layout (docs/specs/026-plan/item-types.md "Card layouts"): a practice card and a Session tab's card
   // keep Command Center, as they keep their one look; the Inbox's card keeps its type's.
   const layout = practice || (embedded && !ownLayout) ? 'command-center' : cardPanelLayoutOf(type);
