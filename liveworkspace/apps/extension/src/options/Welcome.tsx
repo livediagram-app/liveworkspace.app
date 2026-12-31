@@ -62,8 +62,8 @@ export function Welcome() {
             Welcome to <Wordmark className="font-extrabold" />
           </h1>
           <p className="mt-2 max-w-[520px] text-[15px] text-slate-600 dark:text-slate-400">
-            Your diagrams, plans, docs, designs, spaces and pages, one shortcut from any tab. Set it
-            up your way: every choice saves as you make it, and lives on in Settings.
+            Your diagrams, plans, docs, designs, spaces, pages and sites, one shortcut from any tab.
+            Set it up your way: every choice saves as you make it, and lives on in Settings.
           </p>
           <div className="mt-5 flex items-center gap-2" aria-hidden="true">
             {APPS.map((app) => (

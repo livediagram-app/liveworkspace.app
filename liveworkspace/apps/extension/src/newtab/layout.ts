@@ -54,6 +54,7 @@ export const BACKDROPS: readonly { kind: Backdrop; name: string; app: AppName }[
   { kind: 'shapes', name: 'Shape Kit', app: 'livedesign' },
   { kind: 'huddle', name: 'Huddle', app: 'livehuddle' },
   { kind: 'tree', name: 'Tree', app: 'liveknowledge' },
+  { kind: 'columns', name: 'Columns', app: 'livesites' },
 ];
 
 export const backdropApp = (kind: Backdrop): AppName =>

@@ -273,11 +273,11 @@ laid out the same way and arranged by the person:
 - **Top bar:** the liveworkspace mark and wordmark (a link to liveworkspace.app), the space menu (its list opens over
   the hero), **Customise** and Settings (the options page, in this tab).
 - **Hero:** a rounded band over a backdrop the person picks. At first it is the new tab's own, **Workspace**
-  (`newtab/WorkspaceBackdrop`): six threads, one per app in its own colour, rise out of the calm left where the words
+  (`newtab/WorkspaceBackdrop`): seven threads, one per app in its own colour, rise out of the calm left where the words
   sit, each carrying a small piece of its app's work (a flowchart, a board, a page, shapes, a table of people, a page
-  tree) along the open strip under the box, then sweep up and away behind What you can make. The pieces show only
+  tree, a website) along the open strip under the box, then sweep up and away behind What you can make. The pieces show only
   once the band is 64rem wide, so they never sit under the box or the tiles. The others are the Explorer's (the All
-  Apps dots, Blueprint, Board lanes, Typesetter, Shape kit, Huddle, Tree; `HeroBackdrop` in `@liveworkspace/explorer`),
+  Apps dots, Blueprint, Board lanes, Typesetter, Shape kit, Huddle, Tree, Columns; `HeroBackdrop` in `@liveworkspace/explorer`),
   each in its app's colours. On it: the day (with the space when one is chosen), a greeting by the account's first
   name, and one box that searches the workspace, asks AI, or takes a web address. Tab switches the box between Search
   and Ask AI, typed or not (Shift+Tab leaves it), and so does the chip at its right (**Ask AI**, or **Search
