@@ -2,6 +2,7 @@
 // variant of a kind is built from, and what is read back out of a section by its slots, so Swap Layout and Shuffle keep
 // what a person wrote.
 import type { NodeProps, SiteConcept, SiteLink, SiteNode } from '@livesites/design/site';
+import { lookOf, type SectionLook } from './section-look';
 import { SLOTS, mediaOf, type ButtonContent, type ImageContent } from './section-kit';
 
 export type ItemContent = {
@@ -41,6 +42,8 @@ export type SectionContent = {
   fields?: ItemContent[];
   /** A Logos section's Colours and Logo Height (section-library.md "A logo may be a picture"). */
   logoLook?: LogoLook;
+  /** The section's own look, whichever layout draws it (section-look.ts). */
+  look?: SectionLook;
   /** A Concept Graphic's rows, which a new one is built with (section-library.md "Concept graphics"); not in its tree,
    *  so never read back out of one. */
   concept?: SiteConcept;
@@ -145,6 +148,8 @@ export function extractContent(root: SiteNode): SectionContent {
     ...(root.props.logoHeight ? { height: root.props.logoHeight } : {}),
   };
   if (Object.keys(look).length) out.logoLook = look;
+  const own = lookOf(root);
+  if (own) out.look = own;
   return out;
 }
 

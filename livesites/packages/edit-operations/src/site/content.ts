@@ -320,6 +320,7 @@ const PROP_TAKES: Readonly<Record<keyof NodeProps, string>> = {
   spacing: 'none, tight, compact, normal or roomy',
   width: 'narrow, normal, wide, wider or full',
   tall: 'true or false',
+  sticky: 'true or false: a header that stays in view (set_header does this)',
   background: `a colour { "token": <palette role> } or { "hex": "#rrggbb" }; or { "kind": "gradient", "from": <colour>, "to": <colour>, "angle"?: degrees, "moving"?: true }, { "kind": "design", "design": ${SITE_DESIGNS.map((d) => `"${d}"`).join(' | ')}, "variant"?: <one of the design's styles>, "intensity"?: 0.1 to 1, "moving"?: true (a design that moves) }, { "kind": "pattern", "pattern": "dots" | "grid" | "lines", "ground"?: <colour>, "ink"?: <colour> }`,
   color: '{ "token": <palette role> } or { "hex": "#rrggbb" }',
   border: '{ "token": <palette role> } or { "hex": "#rrggbb" }',

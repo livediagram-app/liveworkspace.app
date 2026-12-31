@@ -23,6 +23,7 @@ import {
   replaceSection,
   sectionRoot,
   SITE_FOOTER,
+  SITE_HEADER,
 } from '@livesites/design/site';
 import { kindLabel } from '@livesites/templates/site';
 import { setSiteEditor, useSiteEditor } from './site-editor-store';
@@ -219,6 +220,7 @@ export function SiteDesignPanel() {
         editor={editor}
         main={main ? editorFor(main) : null}
         logo={logo}
+        header={node === root && section.pageId === SITE_HEADER ? editorFor(root, 'desktop') : null}
         base={bp === 'desktop' ? editor : editorFor(node, 'desktop')}
       />
       {/* Motion is the same at every size: it is set on the node's Desktop base (animation.md). */}
@@ -271,6 +273,7 @@ const WORDS: Partial<Record<keyof NodeProps, string>> = {
   aspect: 'shape',
   reverse: 'order',
   equalHeight: 'heights',
+  sticky: 'when scrolling',
   bgMedia: 'background',
   bgFit: 'background fit',
   bgFocus: 'background position',

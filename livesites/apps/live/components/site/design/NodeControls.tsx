@@ -15,6 +15,7 @@ import { PanelSection } from '../site-ui';
 import { BackgroundControls } from './BackgroundControls';
 import { ColourField, Field, PictureChoice, SwitchField } from './fields';
 import { AlignCentreGlyph, AlignEndGlyph, AlignStartGlyph } from './glyphs';
+import { HeaderScrolling } from './HeaderScrolling';
 import { IconChoice } from './IconChoice';
 import { ImageControls } from './ImageControls';
 import { MediaControls, MediaSwitch } from '../media/MediaControls';
@@ -67,12 +68,15 @@ export function NodeControls({
   editor,
   main,
   logo,
+  header,
   base,
 }: {
   editor: PropEditor;
   main?: PropEditor | null;
   /** The header's brand at Desktop, for its Logo: given when a header or its brand is selected. */
   logo?: PropEditor | null;
+  /** The whole header at Desktop, for its When Scrolling. */
+  header?: PropEditor | null;
   /** The node at Desktop, for what is the same at every size (a background's picture and video). */
   base?: PropEditor | null;
 }) {
@@ -144,6 +148,7 @@ export function NodeControls({
         </PanelSection>
       ) : null}
       {logo ? <LogoControls editor={logo} /> : null}
+      {header ? <HeaderScrolling editor={header} /> : null}
       {node.type === 'button' || node.type === 'link' ? (
         <PanelSection title="Link">
           {/* Where it goes is the same at every size: Desktop's base, which is all the page draws. */}

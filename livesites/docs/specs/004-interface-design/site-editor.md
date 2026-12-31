@@ -564,6 +564,10 @@ that is visual is picked by its picture, never by a word list.
   **Replace** and **Remove**; Replace opens the same image picker, without Built In (a logo is the person's own
   picture), and Use a Link takes a web address. Remove takes the logo away, leaving the name. The logo is the same
   at every size, so it is set on the brand's Desktop base whichever breakpoint is shown.
+- **When Scrolling** (a header selected, under its Logo): **Scrolls Away** or **Stays in View**, drawn as two small pages
+  scrolled part way, with a line on what the choice does and **See It in Preview**, which opens the site's Preview tab,
+  since the canvas does not scroll as a site does. The same at every size
+  ([Section library](../030-site/section-library.md#a-header-that-stays-in-view)).
 - **Logo** (a logo in a Logos section, its picture or its name selected; [Section library](../030-site/section-library.md)
   "A logo may be a picture"): the same thumbnail card as Image, a built-in mark drawn in the site's colours with
   its name, the person's picture, or **Shown as Words** while it has neither. **Replace** opens the image picker,

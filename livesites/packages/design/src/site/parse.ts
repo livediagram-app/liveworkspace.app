@@ -109,6 +109,7 @@ export function parseProps(v: unknown): NodeProps {
   set('spacing', oneOf(SECTION_SPACINGS, v.spacing));
   set('width', oneOf(CONTENT_WIDTHS, v.width));
   if (typeof v.tall === 'boolean') out.tall = v.tall;
+  if (typeof v.sticky === 'boolean') out.sticky = v.sticky;
   set('background', parseBackground(v.background));
   set('color', parseColour(v.color));
   set('border', parseColour(v.border));
@@ -181,6 +182,8 @@ function parseOverrides(v: unknown): NodeOverrides | undefined {
     delete p.video;
     delete p.embed;
     delete p.mediaLook;
+    // A header stays in view at every size or at none.
+    delete p.sticky;
     if (Object.keys(p).length) out[bp] = p;
   }
   return Object.keys(out).length ? out : undefined;

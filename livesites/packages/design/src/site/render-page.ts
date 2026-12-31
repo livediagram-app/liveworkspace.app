@@ -30,6 +30,7 @@ import {
   themeFonts,
   themeVariables,
 } from './theme';
+import { stickyHeaderCss } from './sticky-header';
 import { sectionRoot } from './tree';
 import {
   SITE_FOOTER,
@@ -290,9 +291,17 @@ export function renderSitePage(
   // A published Contact form's messages (contact.ts).
   const contact =
     !options.editor && sections.some((s) => isContactForm(site, s)) ? contactFormCss() : '';
+  const header = sections.find((s) => s.pageId === SITE_HEADER);
   const css = [
     shared,
     connectedCss(kinds),
+    // A header that stays in view, only on a site that has one (sticky-header.ts).
+    header
+      ? stickyHeaderCss(sectionRoot(site, header), {
+          editor: options.editor,
+          columns: kinds.has('docs') || kinds.has('form'),
+        })
+      : '',
     concepts,
     contact,
     designRules,

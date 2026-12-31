@@ -17,6 +17,7 @@ export const SITE_CHANGE_OPS = [
   'duplicate_section',
   'remove_section',
   'swap_section',
+  'set_header',
   'fill_section',
   'add_item',
   'duplicate_item',
@@ -120,6 +121,8 @@ export type SiteChange =
   | { op: 'duplicate_section'; section: SiteSectionRef }
   | { op: 'remove_section'; section: SiteSectionRef }
   | { op: 'swap_section'; section: SiteSectionRef; variant?: string }
+  /** The header on every page: whether it stays in view as visitors scroll. */
+  | { op: 'set_header'; sticky: boolean }
   | { op: 'fill_section'; section: SiteSectionRef; content: SiteContentInput }
   | {
       op: 'add_item';

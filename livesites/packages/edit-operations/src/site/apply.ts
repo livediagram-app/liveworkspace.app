@@ -79,6 +79,7 @@ import {
   sectionOf,
   type Added,
 } from './refs';
+import { headerAfter } from './header';
 import { SiteRefused } from './refused';
 import { pictureAddress, settingsAfter } from './settings';
 import { sourceOf } from './source';
@@ -519,6 +520,12 @@ function applyOne(state: State, c: SiteChange, tab: Tab): void {
       state.site = next;
       const now = next.sections.find((s) => s.id === section.id)!;
       lines.push(`~ section ${section.id} laid out as ${now.variant}, its words and pictures kept`);
+      return;
+    }
+    case 'set_header': {
+      const { site, line } = headerAfter(siteOf(state), c);
+      state.site = site;
+      lines.push(line);
       return;
     }
     case 'fill_section': {

@@ -342,6 +342,40 @@ press), and a picture can be chosen for any of them.
   does for a visitor, and while it or one of its logos is selected, so a logo can be picked and its toolbar stays on
   it. A press on the repeat picks the Marquee itself.
 
+### A header that stays in view
+
+A header may stay in view as visitors scroll (Work Tracker 2132): `NodeProps.sticky` on the header's root, the same at
+every size, chosen as **When Scrolling** in the Design panel. A new site's header has it; absent, it scrolls away, so a
+site saved before is as it was. Swap Layout, Shuffle, a new header in its place and an agent's fill all keep it
+(`section-look.ts`). Code: `sticky-header.ts`, `header-script.ts`.
+
+- **One row stays**, slimmer once the page moves, never more than 74 px while its words keep to a line:
+
+  | Layout                              | At rest, Desktop | Scrolled | At rest, phone | Scrolled |
+  | ----------------------------------- | ---------------- | -------- | -------------- | -------- |
+  | Classic, Bar, Centred Links         | 88 px            | 64 px    | 72 px          | 56 px    |
+  | Floating Pill                       | 128 px           | 74 px    | 88 px          | 60 px    |
+  | Centred, Two Rows (the links alone) | their own        | 65 px    | 72 px          | 56 px    |
+
+  In Centred and Two Rows the first row scrolls away and the links stay; on a phone they are one row, as every layout is.
+
+- **Nothing on the page moves.** The header slims by the page's own scroll (`animation-timeline: scroll()`): what it
+  gives up in padding it takes back as margin under it, over as many pixels of scroll as it gives up, so what follows
+  stays where it was to the pixel. The height is worked out from the header's own spacing and its bar's padding, not
+  written down, so a header a person has made roomier slims as exactly. A browser without scroll timelines keeps the
+  full height and still sticks. With reduced motion it slims in one step. On paper it prints once, at the top.
+- **Its words stay readable over anything**: it stands on the page's background (Bar on its band, the pill on its own
+  surface, any other on the background it was given), solid, over whatever scrolls beneath, with a hairline under it, or a
+  shadow under the pill.
+- **Jump links and the keyboard's focus stop clear of it** (`scroll-padding-top`, 16 px more than its height), and a Docs
+  section's side column and a Split form's intro stick 24 px under it.
+- **The phone menu** opens under it and scrolls inside itself, never off the screen. It closes on a second press, on Escape
+  (the focus back on its button), on a press outside it and on a link within the page: the header's script
+  (`_assets/header.<hash>.js`), on such a page alone, which also measures a header whose words wrap. Without the script
+  the menu opens and closes by its button.
+- The canvas is zoomed and panned rather than scrolled, so it draws the header at rest; **See It in Preview** shows it
+  sticking.
+
 ### A project's link
 
 A project in a Work section can go somewhere: a page of the site, a web address, or an email (Work Tracker 2101). It is
@@ -387,6 +421,8 @@ A section's words and pictures (`SectionContent`: eyebrow, heading, body and mor
 image, buttons, items, brand, the brand's logo, fields) live in its nodes, each named by its **slot** (Heading, Body,
 Item, Item Title, ...: `SLOTS`). `extractContent` reads them back. So:
 
+- **A section's own look** (a header's When Scrolling) is not its layout's: it is kept on the section's root and goes with
+  the section to every layout (`section-look.ts`).
 - **Swap Layout** (the section toolbar) rebuilds the section as its kind's next variant from its own content. The
   section keeps its id, page and place; one undo step.
 - **Swap Layout keeps everything.** Content moves across by its role (eyebrow, heading, body, note, picture,

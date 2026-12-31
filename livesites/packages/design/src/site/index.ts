@@ -38,6 +38,8 @@ export * from './render-html';
 export * from './animation';
 export * from './animation-runtime';
 export * from './render-page';
+export * from './sticky-header';
+export * from './header-script';
 export * from './contact';
 export * from './connected';
 export * from './connected-html';

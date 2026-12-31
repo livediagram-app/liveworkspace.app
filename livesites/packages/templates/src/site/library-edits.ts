@@ -62,5 +62,7 @@ export function chromeContent(site: Site, kind: SectionKind): SectionContent | u
   if (kind !== 'header' && kind !== 'footer') return undefined;
   const slot = kind === 'header' ? SITE_HEADER : SITE_FOOTER;
   const own = site.sections.find((s) => s.pageId === slot);
-  return own ? extractContent(sectionRoot(site, own)) : { brand: site.settings.name, buttons: [] };
+  return own
+    ? extractContent(sectionRoot(site, own))
+    : { brand: site.settings.name, buttons: [], look: { sticky: true } };
 }

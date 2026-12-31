@@ -24,6 +24,7 @@ import {
   isChromeSlot,
   rootOpenTag,
   sectionCss,
+  stickyHeaderCss,
   sectionRoot,
   siteSharedCss,
   type Breakpoint,
@@ -98,7 +99,9 @@ function renderSection(
     id: section.id,
     kind: section.kind,
     html: renderSectionHtml(site, section, { ...OPTIONS, pageId, connected, h1 }),
-    css: sectionCss(root),
+    css: [sectionCss(root), section.kind === 'header' ? stickyHeaderCss(root, OPTIONS) : '']
+      .filter(Boolean)
+      .join('\n'),
   };
   const hiddenAt = hiddenAtOf(root);
   if (hiddenAt) out.hiddenAt = hiddenAt;

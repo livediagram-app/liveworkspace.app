@@ -35,6 +35,7 @@ import {
 import { conceptHtml, conceptOf } from './concept-graphic';
 import { darkScope } from './dark-scope';
 import { darkPalette, isPoster, LONG_HEADING } from './theme';
+import { stickyClasses } from './sticky-header';
 import { sectionRoot } from './tree';
 import type { SiteLink, SiteNode, SiteSection, Site, SitePage } from './types';
 
@@ -348,7 +349,8 @@ function nodeHtml(node: SiteNode, ctx: Ctx, section?: SiteSection): string {
           : inner;
       // A Concept Graphic section's picture after its words (concept-graphic.ts).
       const graphic = section?.kind === 'concept' ? conceptBlock(section, ctx) : '';
-      return `<${tag} ${attrs(node, `ls-sec${width}${band}`)}${sid}>${bg()}<div class="ls-in">${body}${graphic}</div></${tag}>`;
+      const stick = section?.kind === 'header' ? stickyClasses(node) : '';
+      return `<${tag} ${attrs(node, `ls-sec${width}${band}${stick}`)}${sid}>${bg()}<div class="ls-in">${body}${graphic}</div></${tag}>`;
     }
     case 'stack': {
       // Equal heights pin each child's last button or link to its foot (baseCss), at whichever width asks for it.

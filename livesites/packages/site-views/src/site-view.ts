@@ -137,6 +137,7 @@ function sectionLine(
       words(s.source.name, max(SOURCE_NAME_MAX)),
       ` (${s.source.itemId})`,
     ]);
+  if (root.props.sticky) parts.push(['stays in view']);
   if (hasOverrides(root)) parts.push(['overrides']);
   if (s.kind === 'concept') parts.push(...conceptWords(site, s, max(CONCEPT_TEXT_MAX)));
   return joined(parts, ', ');

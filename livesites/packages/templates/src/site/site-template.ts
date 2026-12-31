@@ -104,6 +104,9 @@ function relink<T>(value: T, ids: Map<string, string>): T {
   return Object.fromEntries(Object.entries(o).map(([k, v]) => [k, relink(v, ids)])) as T;
 }
 
+/** A new site's header stays in view (section-library.md "A header that stays in view"). */
+const NEW_HEADER = { sticky: true } as const;
+
 /** The site a template makes: its theme, pages, header, footer and sections, every id fresh. With `sample: false`
  *  no section takes its kind's sample words for what it leaves out. */
 export function buildSiteFromTemplate(t: SiteTemplate, opts: { sample?: boolean } = {}): Site {
@@ -120,7 +123,7 @@ export function buildSiteFromTemplate(t: SiteTemplate, opts: { sample?: boolean 
     pageId,
   });
   const sections: SiteSection[] = [
-    build(t.header, SITE_HEADER),
+    build({ ...t.header, content: { ...t.header.content, look: NEW_HEADER } }, SITE_HEADER),
     ...t.pages.flatMap((p) => p.sections.map((s) => build(s, ids.get(p.key)!))),
     build(t.footer, SITE_FOOTER),
   ];
@@ -142,7 +145,10 @@ export function blankSite(name = 'Untitled Site'): Site {
     theme: defaultSiteTheme(),
     pages: [{ id: home, route: '/', title: 'Home' }],
     sections: [
-      { ...buildSection('header.classic', { brand: name, buttons: [] }), pageId: SITE_HEADER },
+      {
+        ...buildSection('header.classic', { brand: name, buttons: [], look: NEW_HEADER }),
+        pageId: SITE_HEADER,
+      },
       {
         ...buildSection('footer.simple', { brand: name, note: `\u00a9 ${name}`, items: [] }),
         pageId: SITE_FOOTER,

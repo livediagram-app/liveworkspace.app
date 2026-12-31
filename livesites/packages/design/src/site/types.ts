@@ -363,6 +363,8 @@ export type NodeProps = {
   width?: ContentWidth;
   /** The section fills the window's height (a hero). */
   tall?: boolean;
+  /** A header that stays in view as visitors scroll (sticky-header.ts), at every size. Absent scrolls away. */
+  sticky?: boolean;
   // Background picture or video (section, stack): behind the content, over the background colour
   /** Picture or video behind the content; absent is none (the other bg props are kept, unshown). */
   bgMedia?: BgMedia;
