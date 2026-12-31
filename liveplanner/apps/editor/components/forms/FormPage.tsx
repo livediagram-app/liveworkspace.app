@@ -35,6 +35,7 @@ import { usePlan } from '@/components/plan/PlanContext';
 import { useCanvasLayerInsets } from '@/hooks/ui/useCanvasLayerInsets';
 import type { FormActions } from '@/hooks/forms/useFormActions';
 import { useFormLink } from '@/hooks/forms/useFormLink';
+import { useFormRounds } from '@/hooks/forms/useFormRounds';
 import { sendPreview } from '@/hooks/forms/form-preview';
 import { apiSendFormPreview } from '@/lib/api/forms';
 import { FormBuilderContext, type FormBuilderValue } from './builder/form-builder-context';
@@ -144,6 +145,16 @@ export function FormPage({
     ownerId,
     share,
     enabled: online && !!projectId,
+  });
+  // Starting and renaming its survey rounds, an Editor's (docs/specs/030-forms/forms.md "Survey rounds").
+  const rounds = useFormRounds({
+    projectId: online ? projectId : null,
+    tabId: tab.id,
+    ownerId,
+    share,
+    canEdit: canEdit && !tab.locked,
+    published: !!link.link?.link,
+    changeFormQuietly: actions.changeFormQuietly,
   });
   // With Pro on, live but paused until its month starts again: the lock strip says so (FormLockedStrip).
   const monthFull = useFormMonth(link.link).full;
@@ -400,6 +411,7 @@ export function FormPage({
                             destinationName={destTab.name}
                             onOpenResponses={() => openTab(destTab.id)}
                             onShare={canEdit ? () => setShareOpen(true) : undefined}
+                            rounds={rounds}
                           />
                         </div>
                       ) : null}
