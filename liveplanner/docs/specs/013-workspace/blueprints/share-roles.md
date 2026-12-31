@@ -174,7 +174,7 @@ passes `guardCommit`, which runs `participantTabChange(before, after, adderKey)`
 stamped on what it adds, only when the rule would take it unchanged; anything the room would refuse or trim is
 held back. Running a session stays shut through `sessionStartBlocked` (`isReadOnly`, `EditorCanvasHost`).
 
-An add that lands through `commitTabs` itself (a tile dragged from the palette) does not pass `guardCommit`, so
+An add that lands through `commitTabs` itself (a tile dragged from the palette, a double-click) does not pass `guardCommit`, so
 `commitTabs` stamps every element a Participant's commit adds (`stampNewAdder`,
 `../packages/model-core/src/adder.ts`; `useEditorProject`, `adderStampRef` filled in `useEditorEditing`).
 An add sent unstamped would come back to its sender from the room, be taken as a peer's op by its undo snapshots, and
