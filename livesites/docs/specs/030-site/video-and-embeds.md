@@ -115,6 +115,9 @@ publish and served from its own address, as pictures are.
 | A website         | A cover, a button, "From tablebell.example, which may set cookies." | On a press, or As It Nears                         |
 | Our own file      | Quiet grey blocks                                                   | As the visitor gets near (400 px), or When Pressed |
 
+In the Cover layout our own file waits for a press unless its owner chooses As It Nears. One that opens large (File
+Shelf, or set to) is never loading: it keeps its cover, with no grey blocks.
+
 An owner may change Loads for an embed, never for a video: a video never plays by itself. One small script does it all
 (`site-build/src/media/script.ts`, about 7 KB, 3 KB gzipped), on a page that has one and no other. Without script every video and
 embed is a link that opens in a new tab.
@@ -187,7 +190,7 @@ stacks to one column on a phone. A section's Template swaps them, keeping the fi
 | Browser Window | On a tinted band, words centred; the embed in a drawn window whose bar shows its address |
 | Accent Panel   | A rounded accent panel: words, three numbered steps, the embed on the right              |
 | Tabs           | Words centred, a row of pills naming several embeds, one shown at a time                 |
-| Cover          | Words centred, a softened cover with one accent button; it opens in place                |
+| Cover          | Words centred, a softened cover with one accent button; it opens in place, on a press    |
 | File Shelf     | Live files as three cards; each opens large over the page                                |
 | Reading Column | One narrow centred column, "Open Book a Table in its own tab" under it                   |
 

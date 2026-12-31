@@ -160,9 +160,14 @@ export function parseEmbed(v: unknown): SiteEmbed | undefined {
   return set<SiteEmbed>({ kind: 'file', app: v.app, itemId: v.itemId, code, tab, ...choice });
 }
 
-/** When an embed loads: its own choice, else a website's on a press and a file's as the visitor gets near. */
-export const embedLoads = (e: SiteEmbed): 'press' | 'near' =>
-  e.kind === 'card' ? 'press' : (e.load ?? (e.kind === 'file' ? 'near' : 'press'));
+/**
+ * When an embed loads: its own choice, else a website's on a press and a file's as the visitor gets near. A Cover
+ * layout waits for a press, or its cover would never be seen.
+ */
+export const embedLoads = (e: SiteEmbed, look?: string): 'press' | 'near' =>
+  e.kind === 'card'
+    ? 'press'
+    : (e.load ?? (e.kind === 'file' && look !== 'cover' ? 'near' : 'press'));
 
 /** "4:12", "1:02:05". */
 export function clock(total: number): string {

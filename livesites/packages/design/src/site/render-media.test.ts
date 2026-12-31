@@ -205,6 +205,15 @@ describe('an embed on a page', () => {
     }
   });
 
+  it('waits for a press in a Cover layout, unless its owner says As It Nears', () => {
+    const covered = draw({ media: 'embed', embed: file, mediaLook: 'cover' });
+    expect(covered).not.toContain('data-near');
+    expect(covered).not.toContain('data-soon');
+    expect(covered).toContain('Open Live');
+    const near = { ...file, load: 'near' as const };
+    expect(draw({ media: 'embed', embed: near, mediaLook: 'cover' })).toContain('data-near');
+  });
+
   it('says nothing of a file that has gone', () => {
     for (const html of [
       draw(

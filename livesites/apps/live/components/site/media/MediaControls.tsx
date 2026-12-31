@@ -400,7 +400,7 @@ function EmbedControls({
           <Field label="Loads">
             <WordChoice
               label="Loads"
-              value={embedLoads(embed)}
+              value={embedLoads(embed, base.props.mediaLook)}
               options={[
                 ['press', 'When Pressed'],
                 ['near', 'As It Nears'],

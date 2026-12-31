@@ -169,7 +169,7 @@ export const embedName = (e: SiteEmbed): string =>
 export function embedGo(
   e: Exclude<SiteEmbed, { kind: 'card' }>,
   ctx: Pick<MediaCtx, 'state' | 'esc'>,
-  opts: { big?: boolean } = {},
+  opts: { big?: boolean; look?: string } = {},
 ): string {
   const at = e.kind === 'web' ? { frame: e.url, open: e.url } : ctx.state.fileHref?.(e.app, e.code);
   if (!at) return '';
@@ -179,7 +179,7 @@ export function embedGo(
       {
         v: e.kind,
         f: at.frame,
-        near: embedLoads(e) === 'near' && !opts.big && !e.large ? true : null,
+        near: embedLoads(e, opts.look) === 'near' && !opts.big && !e.large ? true : null,
         big: opts.big || e.large ? true : null,
         name: embedName(e),
       },
@@ -208,9 +208,9 @@ function embedHtml(node: SiteNode, e: SiteEmbed | undefined, ctx: MediaCtx): str
   const name = embedName(e);
   const file = e.kind === 'file';
   // Only one that loads in its place waits: one that opens large keeps its cover until the press.
-  const near = file && embedLoads(e) === 'near' && look !== 'card' && !e.large;
+  const near = file && embedLoads(e, look) === 'near' && look !== 'card' && !e.large;
   const domain = file ? '' : domainOf(e.url);
-  const go = embedGo(e, ctx, { big: look === 'card' });
+  const go = embedGo(e, ctx, { big: look === 'card', look });
   const open = file ? `Open in ${e.app}` : 'Open';
   const button = file ? 'Open Live' : (e.button ?? `Open ${name}`);
   const cover = `<a class="ls-emb-go"${go}><span class="ls-btn ls-btn-primary">${ctx.esc(button)}<span class="ls-md-sr ls-md-away"> (opens in a new tab)</span></span>${file ? '' : `<span class="ls-emb-ck">From ${ctx.esc(domain)}, which may set cookies.</span>`}</a>`;
