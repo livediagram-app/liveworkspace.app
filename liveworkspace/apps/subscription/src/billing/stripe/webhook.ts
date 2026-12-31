@@ -4,6 +4,7 @@
 // not be read or the write failed, so Stripe sends it again. Server to server: no CORS, no account.
 
 import { afterPayerChanged } from '../../organisations';
+import { payerJustPaid } from '../../payers/leaving';
 import { readCappedBody } from '@liveworkspace/api-kit/request-body';
 import { STRIPE_WEBHOOK_MAX_BYTES } from '../../config';
 import type { Env } from '../../env';
@@ -78,7 +79,12 @@ export async function handleStripeWebhook(
       now,
     );
     // An organisation's teams follow its subscription at once (organisations.ts).
-    if (typeof synced !== 'string') await afterPayerChanged(env, synced.owner, now, fetcher);
+    if (typeof synced !== 'string') {
+      await afterPayerChanged(env, synced.owner, now, fetcher);
+      // Whoever paid may have left while their checkout was open.
+      if (event.type === 'checkout.session.completed')
+        await payerJustPaid(env, synced.owner, now, fetcher);
+    }
     return json({ received: true, synced: typeof synced === 'string' ? synced : 'written' });
   } catch (error) {
     console.error('[subscription] a Stripe webhook could not be written', {

@@ -2,6 +2,9 @@
 // index under every statement on a hot path or in the sweep, so none of them walks a whole table.
 import { describe, expect, it } from 'vitest';
 import { COUNT_HELD, PAGE_HELD } from './gone-owners';
+import { PAYERS_DUE, PAYERS_NAMED, STOPS_DUE } from './payers/leaving';
+import { NOTICES_DUE } from './payers/notices';
+import { UNKNOWN_DUE } from './payers/work-out';
 import { ENDS_RUN_OUT, ENDS_UNRENEWED, SEATS_DUE } from './sweep';
 import { ownRequests, requestsOfTeams } from './team-requests';
 import { testDb } from './test-sqlite-d1';
@@ -21,6 +24,8 @@ const fullScans = (steps: string[]) =>
       // A subquery's own rows, already narrowed by the search inside it.
       !/^SCAN \(subquery-\d+\)/.test(step) &&
       !/USING (COVERING )?INDEX/.test(step) &&
+      // A short list handed in with the query, not a table.
+      !/json_each VIRTUAL TABLE/.test(step) &&
       !/CONSTANT ROW/.test(step),
   );
 
@@ -41,6 +46,7 @@ describe('the schema', () => {
       'organisation_teams',
       'spend_counters',
       'stripe_customers',
+      'subscription_payers',
       'subscriptions',
       'team_requests',
     ]);
@@ -89,6 +95,11 @@ describe('the schema', () => {
       [1, 'mock', 200],
     ],
     ['the seat check', SEATS_DUE, [1, 200]],
+    ['the payers to ask accounts about', PAYERS_DUE, [1, 500]],
+    ['what the people named in a nudge pay for', PAYERS_NAMED, ['["a"]', 500]],
+    ['the payers who left, to stop or look at again', STOPS_DUE, [1, 20]],
+    ['the payers to work out', UNKNOWN_DUE, [1, 20]],
+    ['the emails due', NOTICES_DUE, [1, 50]],
     ['expired checkouts', 'DELETE FROM mock_checkout_sessions WHERE expires_at <= ?', [1]],
     ['expired portal sessions', 'DELETE FROM mock_portal_sessions WHERE expires_at <= ?', [1]],
     ['old spend counters', 'DELETE FROM spend_counters WHERE month < ?', ['2025-11']],

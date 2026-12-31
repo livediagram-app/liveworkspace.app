@@ -1,0 +1,62 @@
+// What each person may do about a subscription somebody's card pays for (subscription.md "Whose card pays"), and what
+// they are shown of it. Pure: the routes check with these, and `/me` draws from them, so a button and its route agree.
+
+import type { SpacePayer } from '@liveworkspace/subscription';
+import { STRIPE_CHECKOUT_TTL_MS } from '../config';
+import { stateAt, type SubscriptionRow } from '../subscriptions/state';
+import type { PayerRow } from './store';
+
+/** Whether another admin may put their own card on it: it is set to end, somebody else paid for it, and no organisation
+ *  is about to take it on. */
+export function mayAddCard(
+  row: SubscriptionRow,
+  payer: PayerRow | null,
+  account: string,
+  now: number,
+): boolean {
+  return (
+    stateAt(row, now) === 'cancelling' &&
+    payer !== null &&
+    payer.account !== null &&
+    payer.handed_to === null &&
+    // Someone who only cancelled resumes in Manage Billing. Someone who left and came back adds a card like anyone.
+    (payer.account !== account || payer.left_at !== null)
+  );
+}
+
+// How far past a checkout's own hour a first charge is held off, so the anchor is still ahead when it is paid.
+const ANCHOR_MARGIN_MS = 5 * 60 * 1000;
+
+/** When a card added now is first charged: when the month already paid for ends, never before. Null for at once: that
+ *  month was never paid, and only grace is left of it. */
+export function firstChargeAt(row: SubscriptionRow, now: number): number | null {
+  if (row.grace_end !== null || row.period_end <= now) return null;
+  return Math.max(row.period_end, now + STRIPE_CHECKOUT_TTL_MS + ANCHOR_MARGIN_MS);
+}
+
+/** Whether `account` may open the billing page: the payer alone, or any admin where nobody knows who pays. */
+export function mayManage(payer: PayerRow | null, account: string, admin: boolean): boolean {
+  if (!payer?.account) return admin;
+  return payer.account === account && payer.left_at === null;
+}
+
+/** Who pays, as `account` is shown it, or undefined for someone who has nothing to do with it. */
+export function payerShown(
+  row: SubscriptionRow,
+  payer: PayerRow | null,
+  reader: { account: string; admin: boolean },
+  names: ReadonlyMap<string, string>,
+  now: number,
+): SpacePayer | undefined {
+  if (!payer) return undefined;
+  const { account, admin } = reader;
+  const mine = payer.account === account && payer.left_at === null;
+  if (!admin && !mine) return undefined;
+  return {
+    who: payer.account === null ? 'unknown' : mine ? 'you' : 'other',
+    name: mine || !payer.account ? null : (names.get(payer.account) ?? null),
+    left: payer.left_at !== null,
+    manage: mayManage(payer, account, admin),
+    addCard: admin && mayAddCard(row, payer, account, now),
+  };
+}

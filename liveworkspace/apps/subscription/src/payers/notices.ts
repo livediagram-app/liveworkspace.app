@@ -1,0 +1,128 @@
+// The emails about a payer who left (subscription.md "Whose card pays", Who is told), sent by accounts, which has the
+// addresses. Each is claimed before it is asked for, so two runs at once, or an answer lost on the way, never send one
+// twice: a claim is let go only when accounts says that nobody was sent it.
+
+import { sendBillingNotice, type BillingNotice } from '@liveworkspace/auth-client';
+import { accountCredentials } from '@liveworkspace/auth-client/api-tokens';
+import { NOTICE_TIMEOUT_MS, NOTICES_PER_RUN, REMIND_BEFORE_MS } from '../config';
+import { accountsUrl, type Env } from '../env';
+import { liveUntil, type SubscriptionRow } from '../subscriptions/state';
+import { readSubscription } from '../subscriptions/store';
+import type { PayerRow } from './store';
+
+/** Those with an email still to go: confirmed stopped, never before, since that is what it says. */
+export const NOTICES_DUE = `SELECT p.* FROM subscription_payers p
+  LEFT JOIN subscriptions s ON s.owner = p.owner AND s.provider_ref = p.subscription
+  WHERE p.left_at IS NOT NULL AND p.stopped_at IS NOT NULL
+    AND (p.told_payer_at IS NULL OR (p.handed_to IS NULL AND (p.told_admins_at IS NULL
+      OR (p.reminded_at IS NULL AND MAX(s.period_end, COALESCE(s.grace_end, 0)) <= ?))))
+  ORDER BY p.left_at LIMIT ?`;
+
+type Column = 'told_payer_at' | 'told_admins_at' | 'reminded_at';
+
+async function claim(
+  db: D1Database,
+  payer: PayerRow,
+  columns: readonly Column[],
+  now: number,
+): Promise<boolean> {
+  const claimed = await db
+    .prepare(
+      `UPDATE subscription_payers SET ${columns.map((c) => `${c} = ?2`).join(', ')}
+       WHERE subscription = ?1 AND ${columns[0]} IS NULL`,
+    )
+    .bind(payer.subscription, now)
+    .run();
+  return claimed.meta.changes === 1;
+}
+
+async function send(
+  env: Env,
+  payer: PayerRow,
+  kind: BillingNotice['kind'],
+  columns: readonly Column[],
+  endsAt: number,
+  now: number,
+  fetcher: typeof fetch,
+): Promise<boolean> {
+  const db = env.SUBSCRIPTION_DB;
+  const credentials = accountCredentials({ ...env, ACCOUNTS_URL: accountsUrl(env) });
+  if (!credentials || !(await claim(db, payer, columns, now))) return false;
+  try {
+    const sent = await sendBillingNotice(
+      credentials,
+      { kind, owner: payer.owner, payer: payer.account!, endsAt },
+      (input, init) => fetcher(input, { ...init, signal: AbortSignal.timeout(NOTICE_TIMEOUT_MS) }),
+    );
+    if (sent) return true;
+    await db
+      .prepare(
+        `UPDATE subscription_payers SET ${columns.map((c) => `${c} = NULL`).join(', ')} WHERE subscription = ?`,
+      )
+      .bind(payer.subscription)
+      .run();
+    console.warn('[subscription] a billing email was not sent: trying again next run', { kind });
+  } catch (error) {
+    console.error('[subscription] a billing email may not have been sent, and is not repeated', {
+      kind,
+      error: String(error),
+    });
+  }
+  return false;
+}
+
+/** Sends one payer's due emails. Answers how many went. */
+async function tell(
+  env: Env,
+  payer: PayerRow,
+  row: SubscriptionRow | null,
+  now: number,
+  fetcher: typeof fetch,
+): Promise<number> {
+  const db = env.SUBSCRIPTION_DB;
+  const until = row ? liveUntil(row) : 0;
+  let told = 0;
+  // Pro over by the time it could be said: it was paid until the day they left, as far as they are concerned.
+  if (
+    payer.told_payer_at === null &&
+    (await send(env, payer, 'stopped', ['told_payer_at'], until || payer.left_at!, now, fetcher))
+  )
+    told++;
+  // An organisation takes the space on: they are asked for a card only if it no longer does.
+  if (payer.handed_to !== null) return told;
+  // Nothing to ask the admins for: another card pays already, or the space is on Free.
+  if (!row || until <= now) {
+    await claim(db, payer, ['told_admins_at'], now);
+    await claim(db, payer, ['reminded_at'], now);
+    return told;
+  }
+  const soon = until - now <= REMIND_BEFORE_MS;
+  if (payer.told_admins_at === null) {
+    // Within the week already, the first is the reminder too.
+    const columns: Column[] = soon ? ['told_admins_at', 'reminded_at'] : ['told_admins_at'];
+    if (await send(env, payer, 'card_needed', columns, until, now, fetcher)) told++;
+  } else if (payer.reminded_at === null && soon) {
+    if (await send(env, payer, 'reminder', ['reminded_at'], until, now, fetcher)) told++;
+  }
+  return told;
+}
+
+/** Sends every email due about payers who left, up to a run's most. Answers how many went. */
+export async function tellAboutLeavers(
+  env: Env,
+  now: number,
+  fetcher: typeof fetch = fetch,
+): Promise<number> {
+  const db = env.SUBSCRIPTION_DB;
+  const { results } = await db
+    .prepare(NOTICES_DUE)
+    .bind(now + REMIND_BEFORE_MS, NOTICES_PER_RUN)
+    .all<PayerRow>();
+  let told = 0;
+  for (const payer of results) {
+    const held = await readSubscription(db, payer.owner);
+    const row = held?.provider_ref === payer.subscription ? held : null;
+    told += await tell(env, payer, row, now, fetcher);
+  }
+  return told;
+}

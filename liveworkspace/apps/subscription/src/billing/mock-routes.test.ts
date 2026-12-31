@@ -87,6 +87,7 @@ describe('the mock checkout', () => {
       currency: 'USD',
       unitAmount: 8,
       amount: 24,
+      startsAt: null,
       returnTo: BACK,
     });
   });

@@ -51,6 +51,24 @@ export const GONE_CANCELS_PER_RUN = 20;
  *  accounts asked about (src/gone-owners.ts). */
 export const GONE_ACCOUNTS_TRUSTED = 5;
 
+/** The sweep asks accounts about no more payers than this in one run, the ones asked about longest ago first. */
+export const PAYER_CHECKS_PER_SWEEP = 500;
+/** One run stops, or checks again, no more payers' subscriptions than this. */
+export const PAYER_STOPS_PER_RUN = 20;
+/** One stopped for someone who left is looked at again this often until its provider says it is over, and one whose payer
+ *  is unknown is tried again. */
+export const PAYER_RECHECK_EVERY_MS = DAY_MS;
+/** One sweep works out no more payers from before they were kept than this. */
+export const PAYERS_WORKED_OUT_PER_SWEEP = 20;
+/** How long before Pro ends its admins are reminded that nobody's card is on it. */
+export const REMIND_BEFORE_MS = 7 * DAY_MS;
+/** One run sends the emails of no more payers who left than this. */
+export const NOTICES_PER_RUN = 50;
+/** Accounts sends the emails before it answers, so it is given longer than a read. */
+export const NOTICE_TIMEOUT_MS = 20 * 1000;
+/** One nudge names no more people than this. */
+export const PEOPLE_PER_POKE = 20;
+
 /** How long a browser may keep the prices it was shown. Never a shared cache: the answer follows the visitor's country. */
 export const PRICES_MAX_AGE_SECONDS = 300;
 

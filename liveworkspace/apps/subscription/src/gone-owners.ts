@@ -21,13 +21,18 @@ import {
   GONE_CANCELS_PER_RUN,
   GONE_CHECK_EVERY_MS,
   GONE_CHECKS_PER_SWEEP,
+  PEOPLE_PER_POKE,
 } from './config';
 import { accountsUrl, type Env } from './env';
 import { json, methodNotAllowed, notFound, badRequest, readObject } from './http';
+import { peopleMayHaveLeft } from './payers/leaving';
 import { endMirrorsStatement, ORGANISATION_PROVIDER } from './subscriptions/store';
 
 /** Where accounts pokes (`${API_PATH}/owners-gone`; liveworkspace/apps/accounts/src/billing-poke.ts). */
 export const OWNERS_GONE_PATH = '/owners-gone';
+
+const isAccountId = (value: unknown): value is string =>
+  typeof value === 'string' && /^[A-Za-z0-9_-]{1,128}$/.test(value);
 
 /** A row not ended, as far as this file reads it. */
 type Held = { owner: PayerScope; provider: string; provider_ref: string | null };
@@ -228,7 +233,8 @@ export async function sweepGoneOwners(
 }
 
 /**
- * `POST /owners-gone` `{ owners }`: accounts' word that these may be gone, taken only as a reason to ask it. It carries
+ * `POST /owners-gone` `{ owners?, people? }`: accounts' word that these owners may be gone, or that these people may have
+ * left something their card pays for (./payers/leaving.ts), taken only as a reason to ask it. It carries
  * no key, so it says nothing back about any owner, and it is no route for the internet: Cloudflare puts
  * CF-Connecting-IP on every request from outside, and a service binding's has none.
  */
@@ -241,9 +247,16 @@ export async function handleOwnersGone(
   if (request.headers.has('CF-Connecting-IP')) return notFound();
   if (request.method !== 'POST') return methodNotAllowed('POST');
   const body = await readObject(request);
-  if (!Array.isArray(body?.owners)) return badRequest();
-  const owners = [...new Set(body.owners.filter(isPayerScope))].slice(0, MAX_OWNER_STANDINGS);
-  const work = endGoneOwners(env, owners, Date.now(), fetcher).catch((error: unknown) =>
+  const named = Array.isArray(body?.owners) ? body.owners : null;
+  const people = Array.isArray(body?.people) ? [...new Set(body.people.filter(isAccountId))] : null;
+  if (!named && !people) return badRequest();
+  const owners = [...new Set((named ?? []).filter(isPayerScope))].slice(0, MAX_OWNER_STANDINGS);
+  const now = Date.now();
+  // One after the other: what an owner that is gone paid for ends at once, whoever else has left.
+  const work = (async () => {
+    if (owners.length > 0) await endGoneOwners(env, owners, now, fetcher);
+    await peopleMayHaveLeft(env, (people ?? []).slice(0, PEOPLE_PER_POKE), now, fetcher);
+  })().catch((error: unknown) =>
     console.error('[subscription] a gone owner’s check failed', { error: String(error) }),
   );
   if (waitUntil) waitUntil(work);

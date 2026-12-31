@@ -21,9 +21,10 @@ import { badRequest, json, methodNotAllowed, notFound, readObject, refusal } fro
 import { addToGauge, removeFromGauge } from './meters/gauges';
 import { spend } from './meters/spend';
 import { readCoverage, syncOrganisation } from './organisations';
+import { paidBy } from './payers/leaving';
 import { ownerNamed, payerNamed } from './spaces';
 import { entitlementAt } from './subscriptions/entitlement';
-import { isLive } from './subscriptions/state';
+import { isLive, liveUntil } from './subscriptions/state';
 import { readSubscription } from './subscriptions/store';
 
 /** The app this request speaks for, or null when it doesn't carry that app's key. */
@@ -90,6 +91,19 @@ async function organisationCovers(env: Env, organisation: unknown, now: number):
   return json({ covered: true, all });
 }
 
+async function paysFor(env: Env, account: unknown): Promise<Response> {
+  if (!isText(account, 128)) return badRequest();
+  const db = env.SUBSCRIPTION_DB;
+  const spaces = [];
+  for (const { owner } of await paidBy(db, account)) {
+    const row = await readSubscription(db, owner);
+    // When it will end once they have gone: a renewing one's paid period, without the days a renewal is waited for.
+    if (row && isLive(row, Date.now()))
+      spaces.push({ owner, endsAt: row.state === 'active' ? row.period_end : liveUntil(row) });
+  }
+  return json({ spaces });
+}
+
 const ROUTES: Record<string, (env: Env, body: Body, now: number) => Promise<Response>> = {
   '/entitlement': entitlement,
   '/spend': spending,
@@ -103,6 +117,11 @@ export async function handleInternal(request: Request, env: Env, path: string): 
   if (path === '/organisation' && app === 'liveworkspace.app') {
     if (request.method !== 'POST') return methodNotAllowed('POST');
     return organisationCovers(env, (await readObject(request))?.organisation, Date.now());
+  }
+  // What a closing account pays for, for accounts to tell it (subscription.md "Whose card pays"): only its key asks.
+  if (path === '/pays' && app === 'liveworkspace.app') {
+    if (request.method !== 'POST') return methodNotAllowed('POST');
+    return paysFor(env, (await readObject(request))?.account);
   }
   const route = Object.hasOwn(ROUTES, path) ? ROUTES[path] : undefined;
   if (!route) return notFound();

@@ -14,7 +14,14 @@ import {
   type SubscriptionState,
 } from '@liveworkspace/subscription';
 import { clearTeamRequests } from '../../team-requests';
-import { isLive, type SubscriptionRow } from '../../subscriptions/state';
+import {
+  keepProUntil,
+  notePayerStatement,
+  readPayer,
+  replacedStatement,
+  type PayerRow,
+} from '../../payers/store';
+import { isLive, liveUntil, type SubscriptionRow } from '../../subscriptions/state';
 import { readSubscription, writeSubscriptionStatement } from '../../subscriptions/store';
 import {
   StripeError,
@@ -24,6 +31,7 @@ import {
 } from './api';
 import { STRIPE, isOurPrice, type StripeConfig } from './config';
 import { clearOpenCheckout, rememberCustomer } from './customers';
+import { dropWaitingItems, endsByItself, holdRetries, stopCharging } from './stop';
 
 const STATES: Record<StripeSubscriptionStatus, Exclude<SubscriptionState, 'cancelling'> | null> = {
   active: 'active',
@@ -38,7 +46,7 @@ const STATES: Record<StripeSubscriptionStatus, Exclude<SubscriptionState, 'cance
 };
 
 /** Why a subscription read from Stripe wrote nothing. */
-type Unsynced = 'not_ours' | 'not_used' | 'another_is_live' | 'duplicate';
+type Unsynced = 'not_ours' | 'not_used' | 'another_is_live' | 'duplicate' | 'replaced';
 
 /**
  * The row Stripe's subscription makes for its owner, given what the owner's row holds now, or why it makes none.
@@ -48,32 +56,43 @@ type Unsynced = 'not_ours' | 'not_used' | 'another_is_live' | 'duplicate';
  * - `not_used`: a state this service has no use for (never paid, paused).
  * - `another_is_live`: the owner's live row is another subscription's, and this one has ended: an old one's late word.
  * - `duplicate`: the owner's live row is another Stripe subscription's, and this one is live too. The caller cancels it.
+ *   Not one that takes over from the row's, set to end: the row is this one's from now on.
+ *
+ * `proUntil`: how long Pro lasts for one cancelled at once because its payer left with the last month unpaid.
  */
 export function rowFromStripe(
   config: StripeConfig,
   sub: StripeSubscription,
   held: SubscriptionRow | null,
   now: number,
+  proUntil: number | null = null,
 ): { row: SubscriptionRow; owner: PayerScope } | Unsynced {
   const owner = sub.metadata?.owner;
   const item = sub.items?.data?.[0];
   if (!isPayerScope(owner) || !item || !isOurPrice(config, item.price.id)) return 'not_ours';
-  const stored = STATES[sub.status];
-  if (stored === null) return 'not_used';
+  const atStripe = STATES[sub.status];
+  if (atStripe === null) return 'not_used';
   const same = held?.provider === STRIPE && held.provider_ref === sub.id;
-  if (held && !same && isLive(held, now))
-    return stored === 'ended' ? 'another_is_live' : 'duplicate';
+  if (held && !same && isLive(held, now)) {
+    if (atStripe === 'ended') return 'another_is_live';
+    if (!takesOver(sub, held)) return 'duplicate';
+  }
   const mine = same ? held : null;
+  // Stopped for someone who left while a renewal was unpaid: over at Stripe, and Pro until the day it was promised.
+  const kept = atStripe === 'ended' && mine !== null && proUntil !== null && proUntil > now;
+  const stored = kept ? 'active' : atStripe;
 
-  const cancelling = sub.cancel_at_period_end || sub.cancel_at !== null;
+  const cancelling = kept || sub.cancel_at_period_end || sub.cancel_at !== null;
   const state: SubscriptionState = stored !== 'ended' && cancelling ? 'cancelling' : stored;
   // Grace is ours: from the first failure we heard of, kept while it is past due or cancelled while past due.
   const failing = sub.status === 'past_due';
-  const grace_end = failing
-    ? (mine?.grace_end ?? now + GRACE_MS)
-    : stored === 'ended'
-      ? (mine?.grace_end ?? null)
-      : null;
+  const grace_end = kept
+    ? proUntil
+    : failing
+      ? (mine?.grace_end ?? now + GRACE_MS)
+      : stored === 'ended'
+        ? (mine?.grace_end ?? null)
+        : null;
   const currency = sub.currency?.toUpperCase();
   const known = isCurrency(currency) ? currency : (mine?.currency ?? 'GBP');
   // Pro's own Price is what the contract says it is. One it was sold at before is whatever that checkout charged, which
@@ -85,7 +104,8 @@ export function rowFromStripe(
   // paid for ended where that one starts (seats change with prorations on the next invoice, never a bill of their
   // own, so nothing else makes a subscription past due mid-period).
   const periodStart = item.current_period_start * 1000;
-  const paidEnd = failing ? periodStart : item.current_period_end * 1000;
+  const unpaidMonth = failing || kept;
+  const paidEnd = unpaidMonth ? periodStart : item.current_period_end * 1000;
   const ended = state === 'ended';
   const endedAt = ended ? (mine?.ended_at ?? (sub.ended_at ? sub.ended_at * 1000 : now)) : null;
   const row: SubscriptionRow = {
@@ -95,7 +115,7 @@ export function rowFromStripe(
     seats: seatsFor(item.quantity ?? 1),
     currency: known,
     unit_amount: unitAmount,
-    period_start: failing ? Math.min(mine?.period_start ?? paidEnd, paidEnd) : periodStart,
+    period_start: unpaidMonth ? Math.min(mine?.period_start ?? paidEnd, paidEnd) : periodStart,
     period_end: paidEnd,
     anchor_day: anchorDayOf(sub.billing_cycle_anchor * 1000),
     grace_end,
@@ -114,7 +134,14 @@ export function rowFromStripe(
   return { row, owner };
 }
 
+/** Whether `sub` was bought to take over from the subscription `held`, which is set to end. */
+const takesOver = (sub: StripeSubscription, held: SubscriptionRow): boolean =>
+  held.state === 'cancelling' &&
+  held.provider_ref !== null &&
+  sub.metadata.takes_over === held.provider_ref;
+
 type Synced = { owner: PayerScope; row: SubscriptionRow } | Unsynced;
+type Read = { synced: Synced; sub: StripeSubscription | null; payer: PayerRow | null };
 
 // How often a sync starts again because the owner's row was written under it, before it gives up.
 const SYNC_TRIES = 3;
@@ -150,10 +177,63 @@ export async function syncSubscription(
   now: number,
 ): Promise<Synced> {
   for (let tries = 0; tries < SYNC_TRIES; tries++) {
-    const synced = await trySync(db, config, call, subscriptionId, now);
-    if (synced) return synced;
+    const read = await trySync(db, config, call, subscriptionId, now);
+    if (!read) continue;
+    // Stopped again just now: what Stripe holds changed, so it is read and written once more.
+    if (await keepStopped(db, call, read, now)) continue;
+    return read.synced;
   }
   throw new Error('the subscription kept changing while it was written');
+}
+
+/**
+ * Holds Stripe to what was promised of a subscription (subscription.md "Whose card pays", and "Stripe": one set to end
+ * bills nothing more), each time it is read, so a change made in a billing page left open or by hand never starts a
+ * charge again. Answers whether it stopped one that was renewing.
+ */
+async function keepStopped(
+  db: D1Database,
+  call: StripeCall,
+  { synced, sub, payer }: Read,
+  now: number,
+): Promise<boolean> {
+  if (!sub) return false;
+  if (synced === 'replaced') {
+    if (!endsByItself(sub)) await stopCharging(call, sub.id);
+    return false;
+  }
+  if (typeof synced === 'string' || STATES[sub.status] === 'ended') return false;
+  if (payer?.left_at) {
+    if (endsByItself(sub)) return false;
+    await stopLeaver(db, call, payer.subscription, synced.row, now);
+    return true;
+  }
+  const ending = synced.row.state === 'cancelling';
+  try {
+    if (ending) await dropWaitingItems(call, sub);
+    if (sub.status === 'past_due') await holdRetries(call, sub, ending);
+  } catch (error) {
+    // A key that may not: said once a read, and Stripe is not asked to send the event again for it.
+    if (!(error instanceof StripeError) || error.status >= 500) throw error;
+    console.error('[subscription] a subscription set to end may still be billed: check it', {
+      subscription: sub.id,
+      error: String(error),
+    });
+  }
+  return false;
+}
+
+/** Stops a subscription for the payer who left it (./stop.ts), keeping how long its space stays on Pro where that is
+ *  past the month paid for: what is left of grace, or a failed renewal's 7 days for one not yet paid. */
+export function stopLeaver(
+  db: D1Database,
+  call: StripeCall,
+  subscription: string,
+  row: SubscriptionRow | null,
+  now: number,
+): Promise<{ over: boolean }> {
+  const until = row && (row.grace_end ?? 0) > now ? liveUntil(row) : now + GRACE_MS;
+  return stopCharging(call, subscription, () => keepProUntil(db, subscription, until));
 }
 
 /** One go at it: null when the owner's row was written by another sync meanwhile, so nothing was written here. */
@@ -163,9 +243,9 @@ async function trySync(
   call: StripeCall,
   subscriptionId: string,
   now: number,
-): Promise<Synced | null> {
+): Promise<Read | null> {
   let sub = await readFromStripe(call, subscriptionId);
-  if (!sub) return 'not_ours';
+  if (!sub) return { synced: 'not_ours', sub, payer: null };
   // Whose it is comes from Stripe, so the row is read after it.
   const owner = sub.metadata?.owner;
   const held = isPayerScope(owner) ? await readSubscription(db, owner) : null;
@@ -173,10 +253,14 @@ async function trySync(
   // what is written is never older than what the row says.
   if (held?.provider === STRIPE && held.provider_ref === sub.id) {
     sub = await readFromStripe(call, subscriptionId);
-    if (!sub) return 'not_ours';
+    if (!sub) return { synced: 'not_ours', sub, payer: null };
     if (sub.metadata?.owner !== owner) return null;
   }
-  const made = rowFromStripe(config, sub, held, now);
+  const payer = await readPayer(db, sub.id);
+  const unsynced = (synced: Unsynced): Read => ({ synced, sub, payer });
+  // Another person's card has taken its place, so it says nothing of the space any more.
+  if (payer?.replaced_at) return unsynced('replaced');
+  const made = rowFromStripe(config, sub, held, now, payer?.pro_until ?? null);
   if (made === 'duplicate') {
     console.error(
       '[subscription] a second live Stripe subscription for one owner: cancelled, refund it',
@@ -192,23 +276,36 @@ async function trySync(
         idempotencyKey: `cancel-duplicate-${sub.id}`,
       },
     );
-    return made;
+    return unsynced(made);
   }
   if (typeof made === 'string') {
     if (made === 'not_ours')
       console.warn('[subscription] a Stripe subscription that is not ours', {
         subscription: sub.id,
       });
-    return made;
+    return unsynced(made);
   }
+  const took = held !== null && held.provider_ref !== sub.id && isLive(held, now) ? held : null;
+  const by = { subscription: sub.id, provider: STRIPE };
   const becameLive =
     isLive(made.row, now) && !(held && held.provider_ref === sub.id && isLive(held, now));
   const [written] = await db.batch([
     writeSubscriptionStatement(db, made.row, held),
     rememberCustomer(db, made.owner, sub.customer, now),
+    // Both land only with the row.
+    ...(sub.metadata.payer
+      ? [
+          notePayerStatement(
+            db,
+            { ...by, owner: made.owner, account: sub.metadata.payer, customer: sub.customer },
+            now,
+          ),
+        ]
+      : []),
+    ...(took ? [replacedStatement(db, took, by, now)] : []),
     ...(becameLive
       ? [clearOpenCheckout(db, made.owner, now), clearTeamRequests(db, made.owner)]
       : []),
   ]);
-  return written!.meta.changes === 1 ? made : null;
+  return written!.meta.changes === 1 ? { synced: made, sub, payer } : null;
 }

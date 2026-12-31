@@ -554,6 +554,65 @@ export async function readOwnerStandings(
   return standings;
 }
 
+/** How someone whose card pays stands to what it pays for: they run it, they are only in it, they are out of it (or
+ *  closed their account), or accounts can't tell. */
+export type PayerStanding = 'admin' | 'member' | 'gone' | 'unknown';
+
+const PAYER_STANDINGS: readonly unknown[] = [
+  'admin',
+  'member',
+  'gone',
+  'unknown',
+] satisfies PayerStanding[];
+
+// How each payer (`account`, of the space or organisation `owner`; at most MAX_OWNER_STANDINGS) stands now, in the order
+// asked. Anything the answer leaves out or garbles is `unknown`. Throws on any answer but a well-formed one.
+export async function readPayerStandings(
+  credentials: ClientCredentials,
+  payers: readonly { owner: string; account: string }[],
+  fetcher: typeof fetch = fetch,
+): Promise<PayerStanding[]> {
+  const response = await call(
+    credentials,
+    '/payers/standing',
+    { method: 'POST', body: { payers: payers.map(({ owner, account }) => ({ owner, account })) } },
+    fetcher,
+  );
+  if (!response.ok) throw new Error(`payer standings failed: ${response.status}`);
+  const answer = ((await response.json()) as { payers?: unknown } | null)?.payers;
+  if (!Array.isArray(answer) || answer.length !== payers.length)
+    throw new Error('payer standings failed: malformed answer');
+  return answer.map((standing: unknown) =>
+    PAYER_STANDINGS.includes(standing) ? (standing as PayerStanding) : 'unknown',
+  );
+}
+
+export type BillingNotice = {
+  kind: 'stopped' | 'card_needed' | 'reminder';
+  owner: string;
+  /** The account whose card it was. */
+  payer: string;
+  /** The day Pro ends, in ms. */
+  endsAt: number;
+};
+
+// Asks accounts to email people about a payer who left. True once it has, false when it says nobody was sent one, so it
+// may be asked again. Throws when it did not answer: then nobody knows, and asking again could send it twice.
+export async function sendBillingNotice(
+  credentials: ClientCredentials,
+  notice: BillingNotice,
+  fetcher: typeof fetch = fetch,
+): Promise<boolean> {
+  const response = await call(
+    credentials,
+    '/billing/notice',
+    { method: 'POST', body: notice },
+    fetcher,
+  );
+  await response.body?.cancel();
+  return response.ok;
+}
+
 // A billing change for the organisation's audit log (`organisation_changed`, `billing_changed`). Throws when accounts
 // can't take it.
 export async function tellOrganisationBilling(

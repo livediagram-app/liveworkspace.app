@@ -75,6 +75,15 @@ export function accountsStub(keys: Signer, teams: Record<string, TeamPersonStub[
     names: {} as Record<string, string>,
     /** The teams each account reaches as its organisation's admin (`teams/of`, `via: 'organisation'`). */
     entered: {} as Record<string, string[]>,
+    /** Each organisation's admins (`o:` payers). */
+    organisationAdmins: {} as Record<string, string[]>,
+    /** Every billing email asked for, and what each is answered: sent, unless told otherwise. */
+    notices: [] as { kind: string; owner: string; payer: string; endsAt: number }[],
+    notice: () => Response.json({ sent: 1 }) as Response | Promise<Response>,
+    /** In place of `payers/standing`'s own answer. */
+    standing: null as (() => Response | Promise<Response>) | null,
+    /** Every payer asked about, a list a call. */
+    standingsAsked: [] as { owner: string; account: string }[][],
   };
   const env: Pick<Env, 'ACCOUNTS' | 'ACCOUNTS_CLIENT_ID' | 'ACCOUNTS_CLIENT_SECRET'> = {
     ACCOUNTS_CLIENT_ID: 'client-1',
@@ -102,6 +111,30 @@ export function accountsStub(keys: Signer, teams: Record<string, TeamPersonStub[
             profiles: ids
               .filter((id) => state.names[id] !== undefined)
               .map((id) => ({ id, name: state.names[id], color: null })),
+          });
+        }
+        if (url.endsWith('/billing/notice')) {
+          state.notices.push(JSON.parse(String(init?.body)));
+          return state.notice();
+        }
+        if (url.endsWith('/payers/standing')) {
+          const { payers } = JSON.parse(String(init?.body)) as {
+            payers: { owner: string; account: string }[];
+          };
+          state.standingsAsked.push(payers);
+          if (state.down) return new Response(null, { status: 503 });
+          if (state.standing) return state.standing();
+          return Response.json({
+            payers: payers.map(({ owner, account }) => {
+              const id = owner.slice(2);
+              if (owner.startsWith('o:'))
+                return state.organisationAdmins[id]?.includes(account) ? 'admin' : 'gone';
+              const people = state.teams[id];
+              if (!people) return 'unknown';
+              const person = people.find((p) => p.userId === account && p.status !== 'invited');
+              if (person?.role === 'admin' || state.entered[account]?.includes(id)) return 'admin';
+              return person ? 'member' : 'gone';
+            }),
           });
         }
         if (url.endsWith('/teams/of')) {

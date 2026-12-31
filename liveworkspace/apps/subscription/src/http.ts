@@ -24,6 +24,7 @@ const STATUS: Record<SubscriptionError, number> = {
   paid_by_organisation: 409,
   not_organisation_admin: 403,
   both_subscribed: 409,
+  not_payer: 403,
 };
 
 /** A refusal, as `{ error }` with the status that goes with it. */
