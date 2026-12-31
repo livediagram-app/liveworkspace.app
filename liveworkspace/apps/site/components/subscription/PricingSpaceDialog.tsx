@@ -116,7 +116,7 @@ export default function PricingSpaceDialog({
         onClose={onClose}
       />
       <fieldset
-        className="m-0 flex min-h-0 flex-col gap-3 border-0 px-6 pt-5 pb-4"
+        className="m-0 flex min-h-0 min-w-0 flex-col gap-3 border-0 px-6 pt-5 pb-4"
         aria-describedby={lineId}
       >
         <legend className="float-left p-0 text-[13px] font-semibold text-slate-800 dark:text-slate-100">
