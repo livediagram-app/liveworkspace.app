@@ -91,6 +91,10 @@ export function handleCapabilities({ env, request, segments, url }: RouteContext
     authEnabled: Boolean(env.ACCOUNTS_URL && env.API_RESOURCE),
     emailEnabled: emailEnabled(env),
     personFormat: PERSON_FORMAT,
+    // Where the CLI signs in (packages/cli-kit). Only ever an https address.
+    ...(env.OAUTH_ISSUER?.startsWith('https://')
+      ? { oauthIssuer: new URL(env.OAUTH_ISSUER).origin }
+      : {}),
   });
 }
 

@@ -17,6 +17,8 @@ port = 9487
 PRO_ENABLED = "false"
 # The sender for this app's email (see EMAIL below).
 EMAIL_FROM = "livepeople <hello@livepeople.app>"
+# Where the CLI signs in: the one MCP's OAuth server, named in /api/capabilities.
+OAUTH_ISSUER = "https://mcp.liveworkspace.app"
 
 # Writes, per account or token.
 [[unsafe.bindings]]
@@ -93,6 +95,7 @@ preview_urls = false
 [env.staging.vars]
 PRO_ENABLED = "false"
 SUBSCRIPTION_URL = "https://staging.liveworkspace.app/api/subscription"
+OAUTH_ISSUER = "https://mcp-staging.liveworkspace.app"
 EMAIL_FROM = "livepeople <hello@livepeople.app>"
 
 [[env.staging.unsafe.bindings]]
