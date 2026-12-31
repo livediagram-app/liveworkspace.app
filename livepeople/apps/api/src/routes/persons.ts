@@ -237,7 +237,9 @@ async function grantFor(ctx: RouteContext, id: string): Promise<ItemGrant | Resp
   );
   if (grant instanceof Response) return grant;
   // A grant signed for someone else opens nothing for whoever sent it.
-  return grant?.sub === ctx.personId ? grant : notFound();
+  if (grant?.sub !== ctx.personId) return notFound();
+  // Its owner and team still hold a grant on someone in the Trash, which says so.
+  return grant.trashed ? PUT_AWAY_ANSWERS.trashed() : grant;
 }
 
 /** `/api/share/<code>`: whose link it is, for someone signed in. What is in the file is asked for as theirs. */

@@ -28,7 +28,7 @@ const GAP_WEEKS = 5;
 /** The widest gap a tough catchup came after, in words. */
 function toughGap(points: readonly MoodPoint[]) {
   const gaps = points.slice(1).flatMap((point, i) => {
-    const weeks = Math.round(daysBetween(points[i]!.date, point.date) / 7);
+    const weeks = Math.floor(daysBetween(points[i]!.date, point.date) / 7);
     return point.level <= 1 && weeks >= GAP_WEEKS ? [{ point, weeks }] : [];
   });
   return gaps.toSorted((a, b) => b.weeks - a.weeks)[0] ?? null;

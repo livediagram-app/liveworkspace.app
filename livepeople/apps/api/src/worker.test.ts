@@ -82,6 +82,7 @@ vi.mock('./index-service', async (original) => {
       owner: row.ownerId,
       exp: 9e9,
       iat: 1,
+      ...(row.trashedAt === null ? {} : { trashed: true }),
     };
   };
   const clientFor = (_env: Env, caller: Parameters<typeof whoIs>[0]) => {
@@ -150,6 +151,7 @@ type Reply = {
   record: { parts: { shared: boolean }[] };
   persons: { name: string }[];
   actions: { action: { text: string } }[];
+  error?: string;
   paths: Record<string, unknown>;
 };
 type Sent = { status: number; body: Reply; headers: Headers };
@@ -349,6 +351,20 @@ describe('who may do what', () => {
     });
     world.levels.set(`${PAT} p1`, 'view tab1');
     expect((await send('pat', 'GET', 'persons/p1')).status).toBeGreaterThanOrEqual(403);
+  });
+  it('someone in the Trash is opened, changed and listed by nobody, their owner included', async () => {
+    world.items.get('p1')!.trashedAt = 5;
+    for (const [method, path, body] of ROUTES.filter(([, path]) => !/copy|share/.test(path))) {
+      if (method === 'DELETE' && path === 'persons/p1') continue;
+      const answer = await send('owner', method, path, body);
+      expect([method, path, answer.status, answer.body.error]).toEqual([
+        method,
+        path,
+        410,
+        'person_trashed',
+      ]);
+    }
+    expect((await send('owner', 'GET', 'actions')).body.actions).toEqual([]);
   });
   it('a grant signed for the owner opens nothing for someone else who sends it', async () => {
     const sent = { 'X-Index-Grant': `${OWNER} p1` };

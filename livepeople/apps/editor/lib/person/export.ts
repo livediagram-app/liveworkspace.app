@@ -38,6 +38,7 @@ export function timelineText(person: PersonDTO): string {
           `## ${day}: ${record.good ? 'Good' : 'Bad'} Performance`,
           record.title,
           record.text,
+          record.themes.length ? `Themes: ${record.themes.join(', ')}` : '',
         ];
       case 'meeting':
         return [`## ${day}: Meeting`, record.title, record.text];

@@ -25,24 +25,28 @@ async function readFromAccount(id: string, who: Who): Promise<PersonDTO> {
   return (await res.json()) as PersonDTO;
 }
 
-export const syncToAccount = (id: string, who: Who): Promise<void> =>
+/** Answers the id they have in the account: the same one, unless another copy already had it. */
+export const syncToAccount = (id: string, who: Who): Promise<string> =>
   oneConversion(id, async () => {
     const rec = await readKept(id);
-    if (!rec) return;
+    if (!rec) return id;
     const ask = { file: new MemoryPerson(rec.person).file(), folderId: rec.folderId };
     // The same id, so the address still opens them.
-    await createPerson(who, ask, id).catch(async (err: unknown) => {
+    const synced = await createPerson(who, ask, id).catch(async (err: unknown) => {
       if (!(err instanceof ApiError && err.status === 409)) throw err;
       // Taken: by this same upload where its answer was lost, else by an older copy, which this one must not vanish into.
       const there = await readFromAccount(id, who).catch(() => null);
-      if (!there || writeFile(fileOf(there)) !== writeFile(ask.file)) await createPerson(who, ask);
+      return there && writeFile(fileOf(there)) === writeFile(ask.file)
+        ? id
+        : createPerson(who, ask);
     });
     const now = await readKept(id);
     if (now && now.savedAt !== rec.savedAt) {
-      await apiDelete(`${API_BASE}/persons/${id}?permanent=1`, who.id, { action: 'undo sync' });
+      await apiDelete(`${API_BASE}/persons/${synced}?permanent=1`, who.id, { action: 'undo sync' });
       throw new StillChangingError();
     }
     await removeKept(id);
+    return synced;
   });
 
 export const takeOffline = (id: string, who: Who): Promise<void> =>

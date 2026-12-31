@@ -21,10 +21,13 @@ import { Choice, Field, FormFoot, FormHead } from './Form';
 import { PlanLimit } from './PlanLimit';
 import { KINDS } from './Composer';
 
-const NO_UNDO = 'You can’t undo this, except by going back to a snapshot you took.';
+const noUndo = (offline: boolean) =>
+  offline
+    ? 'You can’t undo this.'
+    : 'You can’t undo this, except by going back to a snapshot you took.';
 
 export function DeleteRecord({ id, onClose }: { id: string; onClose: () => void }) {
-  const { person, change } = usePersonPage();
+  const { person, change, offline } = usePersonPage();
   const row = person.records.find((r) => r.id === id);
   if (!row) return null;
   const { word } = KINDS[row.record.kind];
@@ -33,7 +36,11 @@ export function DeleteRecord({ id, onClose }: { id: string; onClose: () => void 
     <ConfirmDialog
       open
       title={`Delete This ${word}?`}
-      message={actions ? `Its ${plural(actions, 'action')} go with it. ${NO_UNDO}` : NO_UNDO}
+      message={
+        actions
+          ? `Its ${plural(actions, 'action')} go with it. ${noUndo(offline)}`
+          : noUndo(offline)
+      }
       onCancel={onClose}
       onConfirm={() => {
         onClose();
@@ -44,12 +51,12 @@ export function DeleteRecord({ id, onClose }: { id: string; onClose: () => void 
 }
 
 export function DeleteReview({ id, onClose }: { id: string; onClose: () => void }) {
-  const { change } = usePersonPage();
+  const { change, offline } = usePersonPage();
   return (
     <ConfirmDialog
       open
       title="Delete This Review?"
-      message={`Its records stay. ${NO_UNDO}`}
+      message={`Its records stay. ${noUndo(offline)}`}
       onCancel={onClose}
       onConfirm={() => {
         onClose();
