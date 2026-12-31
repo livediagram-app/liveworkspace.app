@@ -163,6 +163,8 @@ const publishSite = defineAction<{ kind: 'publish_site' } & ItemPart>({
   line: 'sends every waiting change live, with the checks and limits of the Publish button',
   format:
     '{"kind":"publish_site"} (every waiting change goes live together, as the rule’s author; never a first publish)',
+  // The site's content is read, never written: an edit made while it publishes is still its person's.
+  writes: false,
   read: () => ({ kind: PUBLISH_SITE }),
   defaults: () => ({ kind: PUBLISH_SITE }),
   words: () => [{ chip: 'Publish Site' }],

@@ -118,6 +118,8 @@ export interface ActionKind<Action extends ItemPart = ItemPart> extends KindBase
   needsPerson?: true;
   // The rule's top level only.
   top?: true;
+  // It writes nothing of the item's content, however long it takes, so what people write meanwhile stays theirs.
+  writes?: false;
 }
 
 export interface ItemValueContext {

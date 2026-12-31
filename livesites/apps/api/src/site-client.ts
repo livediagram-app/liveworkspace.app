@@ -5,7 +5,13 @@
 // `localNamespace`), so code shared by the worker and the room (getSite's outline, the room relays) costs no
 // hop there.
 
-import type { ItemStanding, SourceChange } from '@liveworkspace/index-client';
+import type {
+  AutomationStepAnswer,
+  AutomationStepDoorCall,
+  ItemStanding,
+  ShownChange,
+  SourceChange,
+} from '@liveworkspace/index-client';
 import type { HookAnswer, HookCall } from '@liveworkspace/automations/room';
 import type { AccessLevel, CommunityShareInfo } from '@livesites/api-schema';
 import type { SiteCopy, SiteItemOutline } from './site-room/site-content';
@@ -102,6 +108,10 @@ type SiteRoomClient = {
   standingRefusal(grant: StandingGrant): Promise<PutAwayRefusal | null>;
   // A Sheet a linked chart reads changed (the index's source-changed door): the room tells every open session.
   sourceChanged(change: SourceChange): Promise<void>;
+  // Something the site shows from another app changed (the index's notice), for the rules that hear it.
+  shownChanged(change: ShownChange): Promise<void>;
+  // A step from another app's rule on this site: Publish a Site (site-room/automations/cross-app-door.ts).
+  automationStep(call: AutomationStepDoorCall): Promise<AutomationStepAnswer>;
   // A closed account's name off the site (site-anonymise.ts), and the guests merged into it (`guestIds`) as its
   // own: answers the rows changed.
   anonymise(personId: string, guestIds?: readonly string[]): Promise<number>;
@@ -146,6 +156,8 @@ export function siteRoom(env: Pick<Env, 'SITE_ROOM'>, siteId: string): SiteRoomC
     takeStanding: (standing) => room.takeStanding(siteId, standing),
     standingRefusal: (grant) => room.takeGrantStanding(grant),
     sourceChanged: (change) => room.sourceChanged(siteId, change),
+    shownChanged: (change) => room.shownChanged(siteId, change),
+    automationStep: (call) => room.automationStep(siteId, call),
     anonymise: (personId, guestIds = []) => room.anonymise(siteId, personId, guestIds),
     sharedTabCopy: (tabId) => room.sharedTabCopy(siteId, tabId),
     shareJoined: (tabId, member, seen) => room.shareJoined(siteId, tabId, member, seen),
@@ -187,6 +199,8 @@ type SiteRoomRpc = {
   takeStanding(siteId: string, standing: ItemStanding): Promise<void>;
   takeGrantStanding(grant: StandingGrant): Promise<PutAwayRefusal | null>;
   sourceChanged(siteId: string, change: SourceChange): Promise<void>;
+  shownChanged(siteId: string, change: ShownChange): Promise<void>;
+  automationStep(siteId: string, call: AutomationStepDoorCall): Promise<AutomationStepAnswer>;
   anonymise(siteId: string, personId: string, guestIds: readonly string[]): Promise<number>;
   sharedTabCopy(siteId: string, tabId: string): Promise<SharedTabCopy | null>;
   shareJoined(

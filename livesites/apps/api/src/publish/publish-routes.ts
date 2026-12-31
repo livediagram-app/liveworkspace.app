@@ -3,7 +3,6 @@
 // grant's: a Participant reads the panel, an Editor publishes and rolls back, and only the owner (a grant without a
 // share code: the owner, or a team member through the team) changes the address, unpublishes or adds a domain.
 
-import { personScope, subscriptionClientOf, teamScope } from '@liveworkspace/subscription';
 import {
   DOMAIN_REFUSAL_TEXT,
   NAME_REFUSAL_TEXT,
@@ -19,9 +18,8 @@ import {
 } from '@livesites/api-schema/publish';
 import { getParticipant } from '../accounts/profiles';
 import { getSiteMeta, publishablePlacedImageIds } from '../db';
-import { mediaClient, mediaOwner } from '../media';
 import { json } from '../responses';
-import type { Env, SiteEnv } from '../types';
+import type { Env } from '../types';
 import { grantOn, readOptionalBody, type SiteRouteContext } from '../routes/context';
 import {
   createCustomHostname,
@@ -36,33 +34,21 @@ import {
   type CustomHostname,
   type SaasConfig,
 } from './cloudflare-saas';
-import { mediaPictures } from './pictures';
 import { DOMAIN_CHECK_FLOOR_MS } from './constants';
-import { appBaseUrl } from '../email/client';
 import { readerFor } from '../connected/reader-env';
 import { indexFor } from '../index-service';
-import {
-  cnameTargetOf,
-  customDomainsOn,
-  ourDomains,
-  publishingOn,
-  sitesDomainOf,
-} from './publish-env';
+import { cnameTargetOf, customDomainsOn, ourDomains, publishingOn } from './publish-env';
 import {
   PublishFailure,
-  publishSite,
   publishStatus,
   rollBack,
   savedSite,
-  type PublishContext,
   type RegistryApi,
 } from './publish-service';
 import { unreachablePlans } from './site-contact';
-import { siteRegistry } from './site-registry';
+import { publishContextOf } from './publish-context';
+import { publishRunning, runPublish } from './run-publish';
 import { statusFor } from './status-for';
-
-/** Publishes under way, by design: one at a time per site. */
-const running = new Set<string>();
 
 const alreadyRunning = () =>
   refuse(409, { error: 'publish_running', message: 'This site is being published already.' });
@@ -108,57 +94,11 @@ function accessOf(ctx: SiteRouteContext, siteId: string): Access {
   };
 }
 
-async function proOf(
-  env: SiteEnv,
-  owner: { ownerId: string; teamId: string | null },
-): Promise<boolean | null> {
-  const client = subscriptionClientOf(env, 'livesites.app');
-  if (!client.enabled) return null;
-  const scope = owner.teamId ? teamScope(owner.teamId) : personScope(owner.ownerId);
-  const entitlement = await client.entitlement(scope);
-  return entitlement === null ? null : entitlement.limits.customDomains;
-}
-
 export function saasOf(
   env: Pick<Env, 'CUSTOM_DOMAINS' | 'SAAS_ZONE_ID' | 'CLOUDFLARE_SAAS_TOKEN'>,
 ): SaasConfig | null {
   if (!customDomainsOn(env)) return null;
   return { zoneId: env.SAAS_ZONE_ID!, token: env.CLOUDFLARE_SAAS_TOKEN! };
-}
-
-function contextOf(
-  env: SiteEnv,
-  siteId: string,
-  registry: RegistryApi,
-  meta: { ownerId: string; teamId: string | null },
-  pro: boolean | null,
-  owners: Set<string>,
-  placed: Set<string>,
-): PublishContext {
-  const media = mediaClient(env);
-  return {
-    db: env.SITE_DB,
-    bucket: env.SITES_BUCKET!,
-    registry,
-    siteId: siteId,
-    sitesDomain: sitesDomainOf(env),
-    appOrigin: appBaseUrl(env),
-    ...(env.TURNSTILE_SITE_KEY ? { challengeSiteKey: env.TURNSTILE_SITE_KEY } : {}),
-    owner: meta.ownerId,
-    pro,
-    now: Date.now,
-    fetch: (input, init) => fetch(input, init),
-    pictures: {
-      media: mediaPictures(media, siteId),
-      owners,
-      placed,
-    },
-    ownOrigins: [
-      env.APP_BASE_URL ?? 'https://www.livesites.app',
-      'https://livesites.app',
-      'https://www.livesites.app',
-    ],
-  };
 }
 
 type NameRefused = NameRefusal | 'taken';
@@ -197,9 +137,7 @@ export async function handlePublishRoutes(ctx: SiteRouteContext): Promise<Respon
     return refuse(503, { error: 'publishing_off', message: "Publishing isn't set up here." });
   const meta = await getSiteMeta(env, siteId);
   if (!meta) return refuse(404, { error: 'not_found', message: 'No such site.' });
-  const registry = siteRegistry(env) as unknown as RegistryApi;
-  const [pro, ownerMedia] = await Promise.all([proOf(env, meta), mediaOwner(meta.ownerId)]);
-  const pc = contextOf(env, siteId, registry, meta, pro, new Set([ownerMedia]), new Set());
+  const { pc, registry, pro } = await publishContextOf(env, siteId, meta);
   const can: PublishStatus['can'] = {
     publish: access.edit && access.signedIn,
     manage: access.manage,
@@ -239,7 +177,7 @@ export async function handlePublishRoutes(ctx: SiteRouteContext): Promise<Respon
           message: 'Too many publishes. Try again in a minute.',
           retryAfter: 60,
         });
-      if (running.has(siteId)) return alreadyRunning();
+      if (publishRunning(siteId)) return alreadyRunning();
       const body = await readOptionalBody(request);
       const name = typeof body.name === 'string' ? body.name : undefined;
       // A first publish's address may be changed only by the owner later; claiming one is an Editor's first publish.
@@ -255,14 +193,10 @@ export async function handlePublishRoutes(ctx: SiteRouteContext): Promise<Respon
       const by = ctx.verifiedUserId!;
       const byName = await nameOf(env, by);
       const streamed = (request.headers.get('accept') ?? '').includes(PUBLISH_EVENTS_TYPE);
-      running.add(siteId);
+      const input = { name, by, byName };
       if (!streamed) {
-        try {
-          const done = await publishSite(pc, { name, by, byName }, () => {});
-          return json({ status: await status(), warnings: done.warnings });
-        } finally {
-          running.delete(siteId);
-        }
+        const done = await runPublish(env, pc, input, () => {});
+        return json({ status: await status(), warnings: done.warnings });
       }
       const { readable, writable } = new TransformStream<Uint8Array, Uint8Array>();
       const writer = writable.getWriter();
@@ -271,7 +205,7 @@ export async function handlePublishRoutes(ctx: SiteRouteContext): Promise<Respon
         writer.write(encoder.encode(`${JSON.stringify(e)}\n`)).catch(() => {});
       const run = (async () => {
         try {
-          const done = await publishSite(pc, { name, by, byName }, (e) => void send(e));
+          const done = await runPublish(env, pc, input, (e) => void send(e));
           await send({ type: 'done', status: await status(), warnings: done.warnings });
         } catch (err) {
           const f = err instanceof PublishFailure ? err : null;
@@ -286,7 +220,6 @@ export async function handlePublishRoutes(ctx: SiteRouteContext): Promise<Respon
             ...(f?.extra.retryAfter ? { retryAfter: f.extra.retryAfter } : {}),
           });
         } finally {
-          running.delete(siteId);
           await writer.close().catch(() => {});
         }
       })();
@@ -313,7 +246,7 @@ export async function handlePublishRoutes(ctx: SiteRouteContext): Promise<Respon
       const body = await readOptionalBody(request);
       if (typeof body.buildId !== 'string')
         return refuse(400, { error: 'not_found', message: 'Choose a version.' });
-      if (running.has(siteId)) return alreadyRunning();
+      if (publishRunning(siteId)) return alreadyRunning();
       const by = ctx.verifiedUserId!;
       const byName = await nameOf(env, by);
       await rollBack(pc, { buildId: body.buildId, by, byName });

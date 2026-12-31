@@ -26,6 +26,9 @@ const STEPS: readonly string[] = [
      bytes        INTEGER NOT NULL
    )`,
   'CREATE TABLE IF NOT EXISTS publish_meta (key TEXT PRIMARY KEY, value TEXT NOT NULL)',
+  // The rule that published, by id (another app's as `<app>:<item>:<rule>`); null for a person. Rules' share of the
+  // hour's publishes is counted by it (docs/specs/013-workspace/automations.md "Publish Site").
+  'ALTER TABLE publish_builds ADD COLUMN rule TEXT',
 ];
 
 const ready = new WeakSet<D1Database>();
@@ -64,6 +67,12 @@ export async function metaSet(db: D1Database, key: string, value: string): Promi
     .run();
 }
 
+export const metaDelete = (db: D1Database, ...keys: string[]): Promise<unknown> =>
+  db
+    .prepare('DELETE FROM publish_meta WHERE key IN (SELECT value FROM json_each(?))')
+    .bind(JSON.stringify(keys))
+    .run();
+
 export type BuildRow = {
   id: string;
   at: number;
@@ -75,4 +84,5 @@ export type BuildRow = {
   bytes: number;
   manifest: string;
   kept: number;
+  rule: string | null;
 };

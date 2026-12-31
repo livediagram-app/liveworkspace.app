@@ -40,7 +40,7 @@ import {
 import { reportServerEvent } from '../server-telemetry';
 import { importSiteFileFor } from './internal-file';
 import { siteFromTemplate } from './internal-template';
-import { indexAppClient } from '../index-service';
+import { indexAppClient, indexService } from '../index-service';
 import { capStoredName } from '@liveworkspace/api-kit/stored-name';
 import type { Env } from '../types';
 import { relaySiteRename } from '../room-client';
@@ -60,6 +60,8 @@ export function handleInternalItems(
     // The Community's sweep calls its door with the same key this api publishes with (liveworkspace community.md).
     communityKey: serviceKeys(env, 'COMMUNITY_KEY'),
     waitUntil,
+    // A step from another app's rule carries its author's grant, checked here before the room is asked.
+    verifyGrant: (grant, id) => indexService.verifyGrant(env, grant, id),
     handlers: {
       // Where Community posts' items stand, as the index reads them, for the Community's sweep.
       communityStates: (posts) => askIndexCommunityStates(indexAppClient(env), posts),
@@ -105,6 +107,12 @@ export function handleInternalItems(
       // A Sheet a chart in the site reads changed (liveworkspace/docs/specs/004-index/sheet-sources.md): the
       // room tells every open session, which reads it again with its own access.
       sourceChanged: (id, change) => siteRoom(env, id).sourceChanged(change),
+      // Something the site shows from another app changed (liveworkspace/docs/specs/004-index/site-sources.md): its
+      // rules at Connected Content Changed hear it. Ids alone, and nothing is answered.
+      shownChanged: (id, change) => siteRoom(env, id).shownChanged(change),
+      // Publish a Site from another app's rule, and nothing to pick of a site but itself.
+      automationStep: (id, call) => siteRoom(env, id).automationStep(call),
+      automationTarget: () => Promise.resolve({}),
       // A closed account, wherever it was closed: what livesites keeps for them beside their sites (their images),
       // and their name off each site of someone else's that names them.
       personClosed: (personId) => deleteAccount(env, personId),

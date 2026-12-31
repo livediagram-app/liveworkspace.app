@@ -7,8 +7,11 @@ import {
   fixtureReader,
   type ConnectedApp,
   type ConnectedReader,
+  type ReaderDeps,
 } from '@liveworkspace/connected-content';
+import type { AuthorRead } from '@liveworkspace/index-client';
 import { getParticipant } from '../accounts/profiles';
+import { indexAppClient } from '../index-service';
 import type { Env } from '../types';
 
 const BINDING: Readonly<Record<ConnectedApp, keyof Env>> = {
@@ -55,8 +58,65 @@ export function readerFor(env: Env, bearer: string | null | undefined): Connecte
     headers.set('Authorization', `Bearer ${bearer}`);
     return { ...init, headers };
   };
-  return connectedReader({
-    index: (path, init) => index(path, withToken(init)),
+  return readerOver(env, (path, init) => index(path, withToken(init)));
+}
+
+const json = (body: unknown, status = 200) => Response.json(body, { status });
+
+/** The reader of a rule's author, for one run (liveworkspace/docs/specs/004-index/site-sources.md "Reading as the
+ *  author"): each question the reader asks the index is one author read, which the index answers only while the author
+ *  can edit the site and open the item, with a grant at View on that item alone. Only `sources`, what the site shows,
+ *  and the articles in a folder it shows are ever asked for. Nothing of it outlives the run. */
+export function authorReaderFor(
+  env: Env,
+  siteId: string,
+  author: string,
+  sources: readonly string[],
+): ConnectedReader | null {
+  if (connectedFixturesOn(env)) return fixtureReader();
+  const client = indexAppClient(env);
+  if (!client) return null;
+  const shown = new Set(sources);
+  const ask = (read: AuthorRead) => client.authorRead(siteId, author, read);
+  return readerOver(env, async (path, init) => {
+    const url = new URL(path, 'https://index');
+    const grant = /^\/api\/index\/items\/([^/]+)\/grant$/.exec(url.pathname);
+    if (grant) {
+      const item = decodeURIComponent(grant[1]!);
+      return shown.has(item) ? ask({ ask: 'grant', item }) : json({ error: 'not_found' }, 404);
+    }
+    if (url.pathname === '/api/index/items/lookup') {
+      const { ids } = JSON.parse(String(init?.body ?? '{}')) as { ids?: string[] };
+      return ask({ ask: 'lookup', items: (ids ?? []).filter((id) => shown.has(id)) });
+    }
+    const folder = url.pathname === '/api/index/items' ? url.searchParams.get('folder') : null;
+    if (!folder || !shown.has(folder)) return json({ error: 'not_found' }, 404);
+    const res = await ask({ ask: 'folder', folder });
+    if (!res.ok) return res;
+    // The articles in a folder the site shows are what it shows.
+    const body = await res.json<{ items?: { id: string }[] }>();
+    for (const item of body.items ?? []) shown.add(item.id);
+    return json(body);
+  });
+}
+
+/** A reader that reads each source once, so what a run compares is what it publishes. */
+export function readOnce(reader: ConnectedReader): ConnectedReader {
+  const reads = new Map<string, ReturnType<ConnectedReader['read']>>();
+  return {
+    ...reader,
+    read: (source) => {
+      const key = JSON.stringify(source);
+      let read = reads.get(key);
+      if (!read) reads.set(key, (read = reader.read(source)));
+      return read;
+    },
+  };
+}
+
+const readerOver = (env: Env, index: ReaderDeps['index']): ConnectedReader =>
+  connectedReader({
+    index,
     app: (app, path, init) =>
       via(
         env[BINDING[app]] as Fetcher | undefined,
@@ -73,4 +133,3 @@ export function readerFor(env: Env, bearer: string | null | undefined): Connecte
       return out;
     },
   });
-}

@@ -360,7 +360,7 @@ export async function runItemRule(
           sql,
           { who: source, own: true },
           () => (runner ? runner(step, ctx, shared) : mine!(step, ctx)),
-          deps.fed(),
+          def.writes !== false && deps.fed(),
         );
         if (!outcome.ok) answered = outcome;
         return action(outcome.ok, outcome.text, outcome.ok ? undefined : outcome.gone);

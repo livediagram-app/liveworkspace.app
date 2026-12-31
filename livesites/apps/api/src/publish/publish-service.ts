@@ -220,7 +220,10 @@ function freeHost(pc: Pick<PublishContext, 'sitesDomain'>, name: string) {
 }
 
 /** The primary address's URL: the custom domain while it is primary, else the free address. */
-function urlOf(pc: Pick<PublishContext, 'sitesDomain' | 'appOrigin'>, reg: RegistrySite): string {
+export function urlOf(
+  pc: Pick<PublishContext, 'sitesDomain' | 'appOrigin'>,
+  reg: RegistrySite,
+): string {
   const free = reg.name ? freeHost(pc, reg.name) : null;
   if (reg.name && (!reg.primary || reg.primary === free))
     return freeAddressUrl(pc.appOrigin, reg.name);
@@ -309,10 +312,20 @@ export async function publishStatus(
     freeAddressBase: freeAddressBase(pc.appOrigin),
     skipped,
     ...(connected ? { connected } : {}),
+    ...(await rulesSaid(pc.db)),
   };
 }
 
-function badgeShown(pc: Pick<PublishContext, 'pro'>, reg: RegistrySite | null): boolean {
+/** What the site's rules last did, for the panel and a connected section: a stopped publish nothing has gone live
+ *  since, and the last one connected content made (rule-publish.ts, site-publish-kit.ts keep them). */
+async function rulesSaid(db: D1Database): Promise<Pick<PublishStatus, 'stopped' | 'republished'>> {
+  const { results } = await db
+    .prepare("SELECT key, value FROM publish_meta WHERE key IN ('stopped', 'republished')")
+    .all<{ key: 'stopped' | 'republished'; value: string }>();
+  return Object.fromEntries(results.map((r) => [r.key, JSON.parse(r.value) as unknown]));
+}
+
+export function badgeShown(pc: Pick<PublishContext, 'pro'>, reg: RegistrySite | null): boolean {
   if (pc.pro === false) return true;
   return reg ? reg.showBadge : true;
 }
@@ -323,7 +336,8 @@ function badgeShown(pc: Pick<PublishContext, 'pro'>, reg: RegistrySite | null): 
  *  site is untouched until the registry has said yes. */
 export async function publishSite(
   pc: PublishContext,
-  input: { name?: string; by: string; byName: string | null },
+  // `rule`: the rule publishing, for one of the site's or another app's rules.
+  input: { name?: string; by: string; byName: string | null; rule?: string },
   emit: (e: PublishEvent) => void,
 ): Promise<{ warnings: PublishProblem[]; buildId: string }> {
   await ensurePublishSchema(pc.db);
@@ -361,6 +375,91 @@ export async function publishSite(
           });
   }
 
+  const { result, warnings, badge } = await buildChecked(pc, reg, input.name, emit);
+  const buildId = newBuildId();
+  emit({ type: 'step', step: 'upload', detail: `Uploading ${result.files.length} files` });
+  for (let i = 0; i < result.files.length; i += UPLOAD_BATCH) {
+    await Promise.all(
+      result.files.slice(i, i + UPLOAD_BATCH).map((f) =>
+        pc.bucket.put(`sites/${pc.siteId}/${buildId}/${f.path}`, f.body, {
+          httpMetadata: {
+            contentType: f.contentType,
+            cacheControl:
+              f.cache === 'immutable'
+                ? 'public, max-age=31536000, immutable'
+                : 'public, max-age=0, must-revalidate',
+          },
+          // A page's frame origins ride with its file, for its policy (hosting.md "Headers").
+          customMetadata: { hash: f.hash, ...(f.frames ? { frames: f.frames.join(' ') } : {}) },
+        }),
+      ),
+    );
+  }
+
+  emit({
+    type: 'step',
+    step: 'upload',
+    detail: `${plural(result.files.length, 'file')} sent to 300 cities worldwide`,
+  });
+  emit({ type: 'step', step: 'live', detail: 'Going live' });
+  // A rule never puts back a site a person took offline while it was being built.
+  if (input.rule && (await pc.registry.site(pc.siteId))?.state !== 'live') {
+    await deletePrefix(pc.bucket, `sites/${pc.siteId}/${buildId}/`);
+    throw new PublishFailure('not_published', 'This site was taken offline meanwhile.', 409);
+  }
+  const live = await pc.registry.goLive({
+    siteId: pc.siteId,
+    owner: pc.owner,
+    buildId,
+    ...(input.name ? { name: input.name.trim().toLowerCase() } : {}),
+    ...(result.manifest.frames ? { frameOrigins: result.manifest.frames } : {}),
+  });
+  if (!live.ok) {
+    await deletePrefix(pc.bucket, `sites/${pc.siteId}/${buildId}/`);
+    if (live.error === 'taken_down')
+      throw new PublishFailure('taken_down', "This site can't be published.", 403);
+    if (live.error === 'name_taken')
+      throw new PublishFailure('name_taken', 'That address is taken. Try another.', 409);
+    throw new PublishFailure('name_invalid', "That address can't be used.", 400, {
+      reason: live.reason ?? 'length',
+    });
+  }
+  const totalBytes = result.files.reduce(
+    (n, f) => n + new TextEncoder().encode(f.body).byteLength,
+    0,
+  );
+  const stored: StoredManifest = { ...result.manifest, badge };
+  await pc.db
+    .prepare(
+      `INSERT INTO publish_builds (id, at, by, by_name, kind, of_build, pages, bytes, manifest, kept, rule)
+       VALUES (?, ?, ?, ?, 'publish', NULL, ?, ?, ?, 1, ?)`,
+    )
+    .bind(
+      buildId,
+      now,
+      input.by,
+      input.byName,
+      result.manifest.routes.length,
+      totalBytes,
+      JSON.stringify(stored),
+      input.rule ?? null,
+    )
+    .run();
+  await prune(pc, buildId);
+  return { warnings, buildId };
+}
+
+type Emit = (e: PublishEvent) => void;
+
+/** The saved site read, its content gathered, built and checked: everything a publish does before anything is
+ *  uploaded. Throws a PublishFailure at the first check that would stop it. */
+async function buildChecked(
+  pc: PublishContext,
+  reg: RegistrySite | null,
+  name: string | undefined,
+  emit: Emit,
+) {
+  const now = pc.now();
   emit({ type: 'step', step: 'snapshot', detail: 'Reading the saved site' });
   const site = await savedSite(pc.db, pc.siteId);
   if (!site) throw new PublishFailure('not_a_site', 'This site has no site to publish.', 409);
@@ -458,7 +557,7 @@ export async function publishSite(
   });
   // The build's origin is its primary address: the custom domain's root while it is primary, else the free address's
   // path on the app's origin, so canonical links, the sitemap and og:url name the address the host serves.
-  const freeName = (reg?.name ?? input.name ?? '').trim().toLowerCase();
+  const freeName = (reg?.name ?? name ?? '').trim().toLowerCase();
   const origin =
     reg?.primary && reg.primary !== freeHost(pc, freeName)
       ? `https://${reg.primary}`
@@ -516,72 +615,21 @@ export async function publishSite(
       ? `Every link checked, ${plural(warnings.length, 'thing')} worth a look`
       : 'Every link checked, none broken',
   });
+  return { result, warnings, badge };
+}
 
-  const buildId = newBuildId();
-  emit({ type: 'step', step: 'upload', detail: `Uploading ${result.files.length} files` });
-  for (let i = 0; i < result.files.length; i += UPLOAD_BATCH) {
-    await Promise.all(
-      result.files.slice(i, i + UPLOAD_BATCH).map((f) =>
-        pc.bucket.put(`sites/${pc.siteId}/${buildId}/${f.path}`, f.body, {
-          httpMetadata: {
-            contentType: f.contentType,
-            cacheControl:
-              f.cache === 'immutable'
-                ? 'public, max-age=31536000, immutable'
-                : 'public, max-age=0, must-revalidate',
-          },
-          // A page's frame origins ride with its file, for its policy (hosting.md "Headers").
-          customMetadata: { hash: f.hash, ...(f.frames ? { frames: f.frames.join(' ') } : {}) },
-        }),
-      ),
+/** What would stop a publish of the site as it is saved now: nothing is uploaded and nothing goes live. */
+export async function siteProblems(pc: PublishContext): Promise<PublishProblem[]> {
+  await ensurePublishSchema(pc.db);
+  try {
+    await buildChecked(pc, await pc.registry.site(pc.siteId), undefined, () => {});
+    return [];
+  } catch (err) {
+    if (!(err instanceof PublishFailure)) throw err;
+    return (
+      err.extra.problems ?? [{ code: err.error, route: null, message: err.message, blocking: true }]
     );
   }
-
-  emit({
-    type: 'step',
-    step: 'upload',
-    detail: `${plural(result.files.length, 'file')} sent to 300 cities worldwide`,
-  });
-  emit({ type: 'step', step: 'live', detail: 'Going live' });
-  const live = await pc.registry.goLive({
-    siteId: pc.siteId,
-    owner: pc.owner,
-    buildId,
-    ...(input.name ? { name: input.name.trim().toLowerCase() } : {}),
-    ...(result.manifest.frames ? { frameOrigins: result.manifest.frames } : {}),
-  });
-  if (!live.ok) {
-    await deletePrefix(pc.bucket, `sites/${pc.siteId}/${buildId}/`);
-    if (live.error === 'taken_down')
-      throw new PublishFailure('taken_down', "This site can't be published.", 403);
-    if (live.error === 'name_taken')
-      throw new PublishFailure('name_taken', 'That address is taken. Try another.', 409);
-    throw new PublishFailure('name_invalid', "That address can't be used.", 400, {
-      reason: live.reason ?? 'length',
-    });
-  }
-  const totalBytes = result.files.reduce(
-    (n, f) => n + new TextEncoder().encode(f.body).byteLength,
-    0,
-  );
-  const stored: StoredManifest = { ...result.manifest, badge };
-  await pc.db
-    .prepare(
-      `INSERT INTO publish_builds (id, at, by, by_name, kind, of_build, pages, bytes, manifest, kept)
-       VALUES (?, ?, ?, ?, 'publish', NULL, ?, ?, ?, 1)`,
-    )
-    .bind(
-      buildId,
-      now,
-      input.by,
-      input.byName,
-      result.manifest.routes.length,
-      totalBytes,
-      JSON.stringify(stored),
-    )
-    .run();
-  await prune(pc, buildId);
-  return { warnings, buildId };
 }
 
 function problemOf(p: BuildProblem): PublishProblem {

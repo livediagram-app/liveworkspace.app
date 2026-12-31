@@ -8,6 +8,14 @@ const DAY = 24 * HOUR;
 export const KEEP_BUILDS = 10;
 /** Publishes (and Roll Backs) one site may make in an hour. */
 export const PUBLISH_PER_HOUR = 60;
+/** Of those, how many the site's rules may make, so a person can always publish (automations.md "Publish Site"). */
+export const RULE_PUBLISH_PER_HOUR = 20;
+/** At most one publish from connected content changing in this long, whichever of the site's rules hears it. */
+export const CONNECTED_PUBLISH_EVERY_MS = 10 * MINUTE;
+/** How long a rule waits for a publish already under way. */
+export const RUNNING_WAIT_MS = 2 * MINUTE;
+/** Problems kept of a stopped publish, for the panel. */
+export const STOPPED_PROBLEMS_MAX = 10;
 /** How long a name given up by Change Address redirects, and stays the site's. */
 export const NAME_HOLD_MS = 30 * DAY;
 /** How long an unpublished site keeps its name. */
