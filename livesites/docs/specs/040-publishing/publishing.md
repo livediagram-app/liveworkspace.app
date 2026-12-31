@@ -304,7 +304,9 @@ that use them, within the budget below, and work without it: the docs search and
 ([Connected content](../050-connected-content/connected-content.md)). A page with an animated node links the motion
 script (`_assets/motion.<hash>.js`, under 1 KB), which starts the entrances; without it every node shows where it
 is ([Animation](../030-site/animation.md) "The script"). A page with a video or an embed links the media script
-(`_assets/media.<hash>.js`), which plays each in place; without it each is a link to a new tab.
+(`_assets/media.<hash>.js`), which plays each in place; without it each is a link to a new tab. A site whose header
+stays in view links the header script (`_assets/header.<hash>.js`, under 1 KB gzipped), which closes the phone menu on
+Escape and on a press outside it ([Section library](../030-site/section-library.md#a-header-that-stays-in-view)).
 
 ### Budgets
 

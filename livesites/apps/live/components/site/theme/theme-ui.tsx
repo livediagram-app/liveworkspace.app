@@ -55,6 +55,8 @@ export function CommitSlider({
   max,
   step,
   format,
+  ends,
+  note,
   onCommit,
 }: {
   label: string;
@@ -63,6 +65,10 @@ export function CommitSlider({
   max: number;
   step: number;
   format: (v: number) => string;
+  /** What each end of the slider is, under it. */
+  ends?: readonly [string, string];
+  /** What the value comes to, in a line under the slider that follows the drag. */
+  note?: (v: number) => string;
   onCommit: (v: number) => void;
 }) {
   // The value while dragging; null at rest, so the slider shows the theme's own value (an undo moves it too).
@@ -92,22 +98,52 @@ export function CommitSlider({
         onBlur={commit}
         className="h-11 w-full cursor-pointer accent-brand-600 md:h-6"
       />
+      {ends ? (
+        <span
+          aria-hidden
+          className="flex justify-between text-[11px] text-slate-500 dark:text-slate-400"
+        >
+          <span>{ends[0]}</span>
+          <span>{ends[1]}</span>
+        </span>
+      ) : null}
+      {note ? (
+        <span className="mt-1.5 block text-xs tabular-nums text-slate-700 dark:text-slate-200">
+          {note(local)}
+        </span>
+      ) : null}
     </label>
   );
 }
 
-/** An on/off switch with its label: the house SwitchRow, its words named by a hover card. */
+/** An on/off switch with its label: the house SwitchRow, its words named by a hover card, or in a line under the label
+ *  (`showDescription`). */
 export function Switch({
   label,
   description,
+  showDescription = false,
   on,
   onChange,
 }: {
   label: string;
   description: string;
+  showDescription?: boolean;
   on: boolean;
   onChange: (on: boolean) => void;
 }) {
+  if (showDescription)
+    return (
+      <SwitchRow
+        checked={on}
+        onChange={onChange}
+        className="min-h-11 text-xs text-slate-600 md:min-h-8 dark:text-slate-300"
+      >
+        <span className="flex min-w-0 flex-col">
+          <span className="font-medium">{label}</span>
+          <span className="text-[11px] text-slate-500 dark:text-slate-400">{description}</span>
+        </span>
+      </SwitchRow>
+    );
   return (
     <HoverCard title={label} description={description} block>
       <SwitchRow

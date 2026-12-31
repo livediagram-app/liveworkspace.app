@@ -26,8 +26,9 @@ export const BAND_SITE: SiteTemplate = {
   category: 'Creative',
   keywords: ['band', 'musician', 'tour dates', 'gigs', 'album', 'folk', 'music', 'epk'],
   theme: templateTheme({
-    type: themeType('anton', 'archivo', 400, 1.41, {
+    type: themeType('anton', 'archivo', 400, 1.4, {
       headingUpper: true,
+      posterHeadings: true,
       headingTracking: 0.01,
       baseSize: 17,
     }),

@@ -10,6 +10,7 @@ import {
   drawsItemLinks,
   hiddenEverywhere,
   isConnectedKind,
+  PICTURE_KINDS,
   walkNodes,
   type NodeProps,
   type SectionKind,
@@ -77,6 +78,7 @@ const PART_OF_SLOT: Readonly<Record<string, string>> = {
   [SLOTS.note]: 'note',
   [SLOTS.brand]: 'brand',
   [SLOTS.itemTitle]: "items' title",
+  [SLOTS.itemSubtitle]: "items' subtitle",
   [SLOTS.itemText]: "items' text",
   [SLOTS.itemMeta]: "items' meta",
   [SLOTS.itemPoint]: "items' points",
@@ -97,6 +99,7 @@ function everyPart(v: SectionVariant): SectionContent {
   const image = { src: '/given', alt: 'Given', ...media };
   const item = (k: number): ItemContent => ({
     title: `Title ${k}`,
+    subtitle: `Subtitle ${k}`,
     text: `Text ${k}`,
     meta: `Meta ${k}`,
     icon: 'star',
@@ -142,7 +145,12 @@ const shapes = (nodes: readonly SiteNode[]) => [...new Set(nodes.map(shapeOf))].
 const groundOf = (p: NodeProps): string | undefined =>
   p.background && 'token' in p.background ? GROUND[p.background.token] : undefined;
 
-function pictureOf(nodes: readonly SiteNode[], behind: SiteNode | null, bare: SiteNode[]) {
+function pictureOf(
+  kind: SectionKind,
+  nodes: readonly SiteNode[],
+  behind: SiteNode | null,
+  bare: SiteNode[],
+) {
   const own = nodes.filter((n) => n.name === SLOTS.image);
   const items = nodes.filter((n) => n.name === SLOTS.itemImage);
   const parts = [
@@ -153,7 +161,11 @@ function pictureOf(nodes: readonly SiteNode[], behind: SiteNode | null, bare: Si
   if (!parts.length) return undefined;
   // What it draws in a picture's place when none is given.
   const fills = bare.some((n) => n.type === 'image') || (!!behind && !own.length);
-  return `${parts.join('; ')}${fills ? '; draws a built-in one where none is given' : ''}`;
+  const chosen = (n: SiteNode) => PICTURE_KINDS.has(kind) && !n.props.imageWidth && !behind;
+  const look = [...own, ...items].some(chosen)
+    ? `; ${kind === 'work' ? 'whole in the frame' : 'cut to fill it'} unless content.pictures says`
+    : '';
+  return `${parts.join('; ')}${look}${fills ? '; draws a built-in one where none is given' : ''}`;
 }
 
 function largestOf(nodes: readonly SiteNode[]): string {
@@ -207,7 +219,17 @@ function comesWith(v: SectionVariant): string | undefined {
   return said.length ? said.join(', ') : undefined;
 }
 
-const ITEM_PARTS = ['title', 'text', 'meta', 'image', 'icon', 'points', 'button', 'link'] as const;
+const ITEM_PARTS = [
+  'title',
+  'subtitle',
+  'text',
+  'meta',
+  'image',
+  'icon',
+  'points',
+  'button',
+  'link',
+] as const;
 
 function itemsOf(v: SectionVariant, root: SiteNode, content: SectionContent) {
   if (v.kind === 'concept') {
@@ -246,7 +268,7 @@ function read(v: SectionVariant): LayoutFacts {
     ...(buttons ? [buttons === 1 ? '1 button' : `up to ${buttons} buttons`] : []),
     ...(content.fields?.length ? ['form fields'] : []),
   ];
-  const picture = pictureOf(nodes, behind, shown(v.build({ items: [{ title: '-' }] })));
+  const picture = pictureOf(v.kind, nodes, behind, shown(v.build({ items: [{ title: '-' }] })));
   const background = backgroundOf(root, nodes, behind);
   const comes = comesWith(v);
   return {

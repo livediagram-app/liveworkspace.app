@@ -1,6 +1,7 @@
 'use client';
 // An image's groups in the Design panel (site-editor.md "Right panel", Image): the picture and its Alt Text, then its
 // Frame: Fit as pictures named inside their tiles, Shape as pictures, Width as a slider from Column (no fixed width) to 1280px.
+// In a section with a choice for all its pictures (PicturesControls.tsx), Show, the part kept and Shape stand in for them.
 import type { MediaMode } from '@livesites/design/site';
 import type { PropEditor } from '../SiteDesignPanel';
 import { PanelSection } from '../site-ui';
@@ -8,6 +9,7 @@ import { Field, PictureChoice } from './fields';
 import { AspectGlyph, FitGlyph } from './glyphs';
 import { ImageField } from './ImageField';
 import { LiveText } from './LiveText';
+import { PictureFrame, type InSection } from './PicturesControls';
 import { StepSlider, stepReadout } from './StepSlider';
 
 const FITS = [
@@ -48,7 +50,19 @@ const VIDEO_SHAPES = [
   { value: '21/9', label: 'Banner' },
 ] as const;
 
-export function ImageControls({ editor, media }: { editor: PropEditor; media?: MediaMode }) {
+export function ImageControls({
+  editor,
+  media,
+  base = editor,
+  within,
+}: {
+  editor: PropEditor;
+  media?: MediaMode;
+  /** The picture at Desktop, for what is the same at every size. */
+  base?: PropEditor;
+  /** The section's choice for all its pictures, where it has one. */
+  within?: InSection | null;
+}) {
   const { node, props: p, set } = editor;
   const fit = p.fit ?? 'cover';
   const aspect = p.aspect ?? '4/3';
@@ -78,7 +92,8 @@ export function ImageControls({ editor, media }: { editor: PropEditor; media?: M
         </PanelSection>
       )}
       <PanelSection title="Frame">
-        {media ? null : (
+        {within ? <PictureFrame base={base} within={within} /> : null}
+        {media || within ? null : (
           <Field label="Fit" k="fit" editor={editor} inside>
             <PictureChoice
               inside="Fit"
@@ -94,18 +109,20 @@ export function ImageControls({ editor, media }: { editor: PropEditor; media?: M
             />
           </Field>
         )}
-        <Field label="Shape" k="aspect" editor={editor} inside>
-          <PictureChoice
-            inside="Shape"
-            label="Shape"
-            value={aspect}
-            options={(media ? VIDEO_SHAPES : SHAPES).map((s) => ({
-              ...s,
-              picture: <AspectGlyph aspect={s.value} />,
-            }))}
-            onChange={(v) => set({ aspect: v })}
-          />
-        </Field>
+        {within ? null : (
+          <Field label="Shape" k="aspect" editor={editor} inside>
+            <PictureChoice
+              inside="Shape"
+              label="Shape"
+              value={aspect}
+              options={(media ? VIDEO_SHAPES : SHAPES).map((s) => ({
+                ...s,
+                picture: <AspectGlyph aspect={s.value} />,
+              }))}
+              onChange={(v) => set({ aspect: v })}
+            />
+          </Field>
+        )}
         <Field
           label="Width"
           k="imageWidth"

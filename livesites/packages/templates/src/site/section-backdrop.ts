@@ -3,7 +3,7 @@
 // between the background and an Image as the layout changes, and the person's own choices (a video, the overlay,
 // Fit, Position) go with the section. A background the person set on a layout that has none stays as it is.
 import { hasBackdrop, isFill, type NodeProps, type SiteNode } from '@livesites/design/site';
-import type { ImageContent } from './section-kit';
+import { frameOf, type ImageContent } from './section-kit';
 import type { SectionContent } from './section-content';
 import type { SectionVariant } from './section-variant';
 
@@ -61,6 +61,8 @@ export function contentWithBackdrop(
   const image: ImageContent = {
     ...(p.bgSrc ? { src: p.bgSrc } : { art: p.bgArt! }),
     ...(alt ? { alt } : {}),
+    // Its own place in a frame waits, unused behind the words, for the next layout with one.
+    ...(same ? frameOf(kept) : {}),
   };
   return { ...content, image };
 }

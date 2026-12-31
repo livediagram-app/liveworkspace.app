@@ -13,7 +13,8 @@ function matchMediaAs(wide: boolean) {
     (query: string) =>
       ({
         media: query,
-        matches: wide,
+        // A wide screen with a mouse, or a narrow one with a finger.
+        matches: query.includes('coarse') ? !wide : wide,
         addEventListener: () => {},
         removeEventListener: () => {},
       }) as unknown as MediaQueryList,
@@ -159,6 +160,17 @@ describe('ResponsivePopover', () => {
     expect(panel.contains(document.activeElement)).toBe(true);
     fireEvent.keyDown(document.activeElement!, { key: 'Escape' });
     expect(document.activeElement).toBe(opener);
+  });
+
+  it('takes the focus as it opens', () => {
+    matchMediaAs(true);
+    // jsdom lays nothing out, so nothing has an offsetParent: every control counts as drawn here.
+    const drawn = vi
+      .spyOn(HTMLElement.prototype, 'offsetParent', 'get')
+      .mockReturnValue(document.body);
+    render(<Host />);
+    expect(document.activeElement).toBe(screen.getByLabelText('Title'));
+    drawn.mockRestore();
   });
 
   it('closes on a press outside it, but not on its anchor', () => {

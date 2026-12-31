@@ -173,7 +173,7 @@ export const LANDING_SECTIONS: LandingSection[] = [
         group: 'Type and colour',
         title: 'Type, and the contrast between sizes',
         description:
-          'Pick a heading face and a body face, each shown in itself, then set the Contrast Between Sizes: how far each text style steps up from the body, across the whole site at once.',
+          'Pick a heading face and a body face, each shown in itself, then set the Heading Sizes: how far each text style steps up from the body, across the whole site at once.',
       },
       {
         art: <PaletteLocksArt />,

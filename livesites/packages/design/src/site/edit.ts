@@ -4,6 +4,7 @@
 import { resetOverride, setPropsAt } from './breakpoints';
 import type { SiteConcept } from './concept-graphic';
 import { siteNodeId } from './parse';
+import { withOneDisplay } from './one-display';
 import { mapNode, walkNodes } from './tree';
 import { checkRoute, HOME_ROUTE, homePageOf, makeHomePage, suggestRoute } from './routes';
 import {
@@ -38,15 +39,20 @@ export function sectionsOf(site: Pick<Site, 'sections'>, pageId: string): SiteSe
   return site.sections.filter((s) => s.pageId === pageId);
 }
 
-/** The section with `index` among `pageId`'s, inserted at that place in the site's list. */
+/** A new section with `index` among `pageId`'s, inserted at that place in the site's list. On a page that has its one
+ *  Display heading already, the new one's is a Heading 1 (one-display.ts). */
 export function insertSection(
   site: Site,
   pageId: string,
   section: Omit<SiteSection, 'pageId'>,
   index?: number,
 ): Site {
+  return insertAsIs(site, withOneDisplay(site, { ...section, pageId }), index);
+}
+
+function insertAsIs(site: Site, placed: SiteSection, index?: number): Site {
+  const { pageId } = placed;
   if (site.sections.length >= SITE_LIMITS.sections) return site;
-  const placed: SiteSection = { ...section, pageId };
   if (isChromeSlot(pageId)) {
     // One header and one footer: a new one replaces the old.
     return { ...site, sections: [...site.sections.filter((s) => s.pageId !== pageId), placed] };
@@ -86,7 +92,7 @@ export function placeSection(site: Site, sectionId: string, pageId: string, inde
   if (!s || isChromeSlot(s.pageId) || isChromeSlot(pageId)) return site;
   const without = { ...site, sections: site.sections.filter((x) => x.id !== sectionId) };
   const { pageId: _old, ...rest } = s;
-  return insertSection(without, pageId, rest, index);
+  return insertAsIs(without, { ...rest, pageId }, index);
 }
 
 /** `id` names the copy, so a caller that selects it can choose it before the commit runs. */
@@ -98,7 +104,7 @@ export function duplicateSection(
   const s = site.sections.find((x) => x.id === sectionId);
   if (!s || isChromeSlot(s.pageId) || site.sections.length >= SITE_LIMITS.sections)
     return { site, id: null };
-  const copy: SiteSection = { ...s, id, root: cloneTree(s.root) };
+  const copy = withOneDisplay(site, { ...s, id, root: cloneTree(s.root) });
   const sections = [...site.sections];
   sections.splice(sections.indexOf(s) + 1, 0, copy);
   return { site: { ...site, sections }, id: copy.id };

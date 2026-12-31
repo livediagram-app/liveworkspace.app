@@ -25,7 +25,7 @@ export function editTheme(theme: SiteTheme, patch: Partial<Omit<SiteTheme, 'pres
  *  no edit sets paragraphs in a display face (theme-studio.md "Readable type"). */
 export function editType(
   theme: SiteTheme,
-  patch: Partial<Omit<ThemeType, 'headingUpper'>>,
+  patch: Partial<Omit<ThemeType, 'headingUpper' | 'posterHeadings'>>,
 ): SiteTheme {
   const type = { ...theme.type, ...patch };
   return editTheme(theme, { type: { ...type, body: bodyFontId(type.body) } });
@@ -35,6 +35,12 @@ export function editType(
 export function setCapitals(theme: SiteTheme, on: boolean): SiteTheme {
   const { headingUpper: _upper, ...type } = theme.type;
   return editTheme(theme, { type: on ? { ...type, headingUpper: true } : type });
+}
+
+/** Poster Headings, on or off. */
+export function setPosterHeadings(theme: SiteTheme, on: boolean): SiteTheme {
+  const { posterHeadings: _poster, ...type } = theme.type;
+  return editTheme(theme, { type: on ? { ...type, posterHeadings: true } : type });
 }
 
 /** The theme with one palette role's colour changed. */

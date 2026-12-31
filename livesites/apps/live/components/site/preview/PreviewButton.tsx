@@ -27,9 +27,8 @@ export function previewStartRoute(site: Site | null, pageId: string | null): str
   return pages.find((p) => p.id === pageId)?.route ?? '/';
 }
 
-/** `square`: the classes of the square control it stands among (the Pages foot row's, the rail's); the glyph alone,
- *  named by its aria-label. Left out, the Publish foot's labelled secondary button. */
-export function PreviewButton({ square }: { square?: string } = {}) {
+/** Opens the draft in the site's one Preview tab, on the page the editor shows; off, and why, while it can't. */
+export function usePreview(): { open: () => void; disabled: boolean; empty: boolean } {
   // Optional: the Publish panel's own tests draw the foot with no editor around it, where Preview is simply off.
   const ctx = useOptionalEditorContext();
   const siteId = ctx?.siteId ?? null;
@@ -37,7 +36,6 @@ export function PreviewButton({ square }: { square?: string } = {}) {
   const pageId = useSiteEditor((s) => s.pageId);
   const site = siteOfTabs(tabs);
   const empty = !site || publishablePages(site).pages.length === 0;
-  const disabled = !siteId || empty;
   const open = () => {
     if (!siteId || empty) return;
     track('UI', 'Opened', 'SitePreview');
@@ -45,6 +43,13 @@ export function PreviewButton({ square }: { square?: string } = {}) {
     // to return here.
     window.open(previewHref(siteId, previewStartRoute(site, pageId)), previewWindowName(siteId));
   };
+  return { open, disabled: !siteId || empty, empty };
+}
+
+/** `square`: the classes of the square control it stands among (the Pages foot row's, the rail's); the glyph alone,
+ *  named by its aria-label. Left out, the Publish foot's labelled secondary button. */
+export function PreviewButton({ square }: { square?: string } = {}) {
+  const { open, disabled, empty } = usePreview();
   return (
     <HoverCard title="Preview" description={empty ? PREVIEW_NO_PAGES : PREVIEW_DESCRIPTION}>
       {/* aria-disabled, not disabled: a disabled button takes no hover, and its hover card says why it is off. */}

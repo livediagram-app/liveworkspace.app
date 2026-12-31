@@ -66,6 +66,7 @@ import { parseDescribedSite, siteFromDescription } from '@livesites/templates/si
 import type { SiteChange, SiteRefusal } from '@livesites/api-schema';
 import { contentOf, fieldContent, givenOf, itemOf, propsOf } from './content';
 import { changedIds } from './changed-ids';
+import { withGivenParts } from './item-parts';
 import { linkNotDrawn, notDrawn } from './not-drawn';
 import { conceptPatchOf, newConcept, withConcept } from './concept';
 import {
@@ -79,6 +80,7 @@ import {
   sectionOf,
   type Added,
 } from './refs';
+import { headerAfter } from './header';
 import { SiteRefused } from './refused';
 import { pictureAddress, settingsAfter } from './settings';
 import { sourceOf } from './source';
@@ -521,6 +523,12 @@ function applyOne(state: State, c: SiteChange, tab: Tab): void {
       lines.push(`~ section ${section.id} laid out as ${now.variant}, its words and pictures kept`);
       return;
     }
+    case 'set_header': {
+      const { site, line } = headerAfter(siteOf(state), c);
+      state.site = site;
+      lines.push(line);
+      return;
+    }
     case 'fill_section': {
       const site = siteOf(state);
       const section = sectionOf(site, c.section, added);
@@ -576,7 +584,10 @@ function applyOne(state: State, c: SiteChange, tab: Tab): void {
       });
       if (!out.id)
         throw new SiteRefused('limit', `Section ${section.id} has no room for another ${one}.`);
-      state.site = out.site;
+      state.site =
+        content && group === 'items'
+          ? withGivenParts(out.site, section, out.id, content)
+          : out.site;
       added.item = out.id;
       const place = (after ? after.index + 1 : count) + 1;
       const left =

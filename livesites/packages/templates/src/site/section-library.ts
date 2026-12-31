@@ -34,6 +34,7 @@ import { CONNECTED_VARIANTS, connectedShowOf, connectedVariantOf } from './varia
 import { CONCEPT_VARIANTS } from './variants/concept';
 import { VIDEO_VARIANTS } from './variants/video';
 import { EMBED_VARIANTS } from './variants/embed';
+import { NEW_LOOK } from './section-look';
 import { isMediaKind, mediaFor } from './section-media';
 import { withMore } from './section-more';
 import { SECTION_SAMPLES } from './section-samples';
@@ -326,7 +327,9 @@ export function buildSection(
     : opts.sample === false
       ? content
       : fillFromSample(v.kind, content);
-  const c = isMediaKind(v.kind) ? mediaFor(v.id, given) : given;
+  const look = NEW_LOOK[v.kind];
+  const dressed = look ? { ...given, look: { ...look, ...given.look } } : given;
+  const c = isMediaKind(v.kind) ? mediaFor(v.id, dressed) : dressed;
   const built = { id: siteNodeId('s'), kind: v.kind, variant: v.id, root: v.build(c) };
   // A Concept Graphic starts from the rows it is given, else its graphic's own (section-library.md "Concept graphics").
   return v.kind === 'concept'

@@ -19,12 +19,16 @@ import {
   editColour,
   editTheme,
   BODY_FONTS,
+  HEADING_FONTS,
   editType,
   fixSiteContrast,
   normaliseHex,
   setCapitals,
   setDarkMode,
+  setPosterHeadings,
   setTransition,
+  siteFont,
+  textStyleSpec,
   type DarkMode,
   type PageTransition,
   type PaletteRole,
@@ -49,8 +53,23 @@ function oneOf<T extends string>(list: readonly T[], v: unknown, field: string):
 
 function fontOf(id: unknown, field: string) {
   const font = SITE_FONTS.find((f) => f.id === id);
-  if (!font) throw refuse(`${field} takes a face: ${SITE_FONTS.map((f) => f.id).join(', ')}.`);
+  if (font?.retired)
+    throw refuse(
+      `${font.label} is no longer offered; the nearest is ${siteFont(font.instead).label} (${font.instead}).`,
+    );
+  if (!font) throw refuse(`${field} takes a face: ${HEADING_FONTS.map((f) => f.id).join(', ')}.`);
   return font;
+}
+
+/** From this size at Desktop, px, a theme's biggest heading is very large for most sites. */
+const VERY_LARGE_PX = 60;
+
+/** What to say where a change leaves headings very large, or null. */
+function largeHeadings(t: SiteTheme): string | null {
+  const { desktop, phone } = textStyleSpec(t, 'display');
+  return desktop >= VERY_LARGE_PX
+    ? `headings come out very large (the biggest ${Math.round(desktop)} px on a desktop, ${Math.round(phone)} px on a phone): most sites suit a scale of 1.25 to 1.33`
+    : null;
 }
 
 function numberIn(v: unknown, min: number, max: number, field: string): number {
@@ -88,7 +107,7 @@ export function themeAfter(theme: SiteTheme, c: ThemeChange): { theme: SiteTheme
     said.push(`body in ${font.label}`);
   }
   if (c.headingWeight !== undefined) {
-    const font = fontOf(t.type.heading, 'heading');
+    const font = siteFont(t.type.heading);
     if (!font.weights.includes(c.headingWeight))
       throw refuse(`headingWeight takes ${font.label}'s weights: ${font.weights.join(', ')}.`);
     t = editType(t, { headingWeight: c.headingWeight });
@@ -106,6 +125,15 @@ export function themeAfter(theme: SiteTheme, c: ThemeChange): { theme: SiteTheme
   if (c.baseSize !== undefined) {
     t = editType(t, { baseSize: numberIn(c.baseSize, BASE_SIZE_MIN, BASE_SIZE_MAX, 'baseSize') });
     said.push(`body size ${c.baseSize}`);
+  }
+  if (c.scale !== undefined || c.baseSize !== undefined) {
+    const large = largeHeadings(t);
+    if (large) said.push(large);
+  }
+  if (c.posterHeadings !== undefined) {
+    if (typeof c.posterHeadings !== 'boolean') throw refuse('posterHeadings takes true or false.');
+    t = setPosterHeadings(t, c.posterHeadings);
+    said.push(c.posterHeadings ? 'poster headings on' : 'poster headings off');
   }
   if (c.palette !== undefined) {
     if (typeof c.palette !== 'object' || c.palette === null)

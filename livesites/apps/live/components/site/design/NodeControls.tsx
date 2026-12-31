@@ -16,6 +16,7 @@ import { PanelSection } from '../site-ui';
 import { BackgroundControls } from './BackgroundControls';
 import { ColourField, Field, PictureChoice, SwitchField } from './fields';
 import { AlignCentreGlyph, AlignEndGlyph, AlignStartGlyph } from './glyphs';
+import { HeaderScrolling } from './HeaderScrolling';
 import { IconChoice } from './IconChoice';
 import { ImageControls } from './ImageControls';
 import { MediaControls, MediaSwitch } from '../media/MediaControls';
@@ -24,6 +25,7 @@ import { LinkField } from './LinkField';
 import { LogoControls } from './LogoControls';
 import { LiveText } from './LiveText';
 import { OpacityField } from './OpacityField';
+import type { InSection } from './PicturesControls';
 import { TextStylePicker } from './TextStylePicker';
 
 const ALIGN = [
@@ -68,17 +70,23 @@ export function NodeControls({
   editor,
   main,
   logo,
+  header,
   base,
   dates,
+  within,
 }: {
   editor: PropEditor;
   main?: PropEditor | null;
   /** The header's brand at Desktop, for its Logo: given when a header or its brand is selected. */
   logo?: PropEditor | null;
+  /** The whole header at Desktop, for its When Scrolling. */
+  header?: PropEditor | null;
   /** The node at Desktop, for what is the same at every size (a background's picture and video). */
   base?: PropEditor | null;
   /** Under Opacity: a whole section's Show Between Dates. */
   dates?: ReactNode;
+  /** A picture's section, where it has a choice for all its pictures. */
+  within?: InSection | null;
 }) {
   const { node, props: p, set, bp } = editor;
   const box = node.type === 'stack' || node.type === 'section';
@@ -148,6 +156,7 @@ export function NodeControls({
         </PanelSection>
       ) : null}
       {logo ? <LogoControls editor={logo} /> : null}
+      {header ? <HeaderScrolling editor={header} /> : null}
       {node.type === 'button' || node.type === 'link' ? (
         <PanelSection title="Link">
           {/* Where it goes is the same at every size: Desktop's base, which is all the page draws. */}
@@ -172,7 +181,12 @@ export function NodeControls({
         <>
           <MediaSwitch base={base ?? editor} />
           <MediaControls editor={editor} base={base ?? editor} />
-          <ImageControls editor={editor} media={node.props.media} />
+          <ImageControls
+            editor={editor}
+            media={node.props.media}
+            base={base ?? editor}
+            within={within}
+          />
         </>
       ) : null}
       {box ? <LayoutControls editor={editor} main={main} /> : null}

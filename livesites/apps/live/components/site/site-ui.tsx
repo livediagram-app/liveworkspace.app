@@ -17,6 +17,7 @@ import { useSite } from './useSite';
 import { setPanelFolded, usePanelFolded } from './panel-folds';
 import { prefersReducedMotion } from '@liveworkspace/workbench/lib/motion-preference';
 import {
+  lucideArrowUpDown,
   lucideBrush,
   lucideChevronDown,
   lucideCrop,
@@ -194,6 +195,10 @@ const GROUP_GLYPHS: Record<string, ReturnType<typeof lucideGlyph>> = {
   Link: lucideGlyph(lucideLink, 14),
   Links: lucideGlyph(lucideLink, 14),
   Logo: lucideGlyph(lucideShapes, 14),
+  'Details Sit': lucideGlyph(lucideLayoutGrid, 14),
+  Pictures: lucideGlyph(lucideImage, 14),
+  'Item Parts': lucideGlyph(lucideType, 14),
+  'When Scrolling': lucideGlyph(lucideArrowUpDown, 14),
   'Logo Style': lucideGlyph(lucideBuilding2, 14),
   Template: lucideGlyph(lucideBrush, 14),
   Motion: lucideGlyph(lucideSparkles, 14),

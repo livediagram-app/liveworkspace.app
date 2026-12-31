@@ -103,12 +103,12 @@ export const CTA_VARIANTS: readonly SectionVariant[] = [
     id: 'cta.type',
     kind: 'cta',
     label: 'Big Type',
-    blurb: 'The ask set very large, a rule, then the buttons.',
+    blurb: 'The ask alone over a rule, then a line and the buttons.',
     goodFor: 'A very short ask that can carry the page on its own.',
     build: (c) =>
       section({ spacing: 'roomy', width: 'wide', gap: '2xl' }, [
         text(SLOTS.eyebrow, c.eyebrow, 'eyebrow', { color: { token: 'accent' } }),
-        text(SLOTS.heading, c.heading, 'display', { measure: 18 }, { phone: { textStyle: 'h1' } }),
+        text(SLOTS.heading, c.heading, 'h2', { measure: 22 }),
         divider(),
         row(
           { gap: '3xl', align: 'center', justify: 'between' },

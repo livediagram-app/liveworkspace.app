@@ -3,7 +3,16 @@
 // queries on the page root, so an editor frame and a published page follow the same rules at the same widths.
 import { resolveProps } from './breakpoints';
 import { ANIM_IN_CLASS, ANIM_READY_CLASS, ANIM_SEEN_CLASS, animNodeRules } from './animation';
-import { colourCss, fluidSize, TEXT_STYLE_LABELS, textStyleSpec } from './theme';
+import {
+  colourCss,
+  fluidSize,
+  isBigHeading,
+  LONG_HEADING,
+  longHeading,
+  posterSizes,
+  TEXT_STYLE_LABELS,
+  textStyleSpec,
+} from './theme';
 import { fillBaseRules, fillDecls, groundOf, patternBaseRules } from './fills';
 import {
   backdropBaseRules,
@@ -12,8 +21,10 @@ import {
   backdropRestoreDecls,
   backdropSavedDecls,
   boxesWithGround,
+  FOCUS_POSITION,
   hasBackdrop,
 } from './render-backdrop';
+import { framedTree, pictureRules, type FramedNode } from './pictures';
 import { itemLinkRules } from './item-link';
 import { mediaRules } from './media-css';
 import { logoBaseRules, logoLookDecls, marqueeDecls } from './render-logo';
@@ -116,6 +127,7 @@ const ALIGN: Readonly<Record<string, string>> = {
   center: 'center',
   end: 'flex-end',
   stretch: 'stretch',
+  baseline: 'baseline',
 };
 const JUSTIFY: Readonly<Record<string, string>> = {
   start: 'flex-start',
@@ -254,6 +266,40 @@ function boxDecls(
 export const opacityCss = (pct: number | undefined): string | null =>
   pct === undefined || pct >= 100 ? null : String(Math.max(0, Math.round(pct)) / 100);
 
+/** The step a section's heading takes for the length of its words (theme-studio.md "Long headings"), or null. An
+ *  item's title keeps its row's size, so a row of cards stays even. */
+export const longStep = (node: Pick<SiteNode, 'type' | 'name' | 'props'>) =>
+  node.type === 'text' &&
+  isBigHeading(node.props.textStyle) &&
+  !/^(Item|Number)/.test(node.name ?? '')
+    ? longHeading(node.props.text)
+    : null;
+
+/** The classes that draw a heading at its step's size (textStylesCss), longest first as LONG_HEADING is. */
+export const LONG_CLASSES = ['ls-longer', 'ls-long'] as const;
+/** The class that draws a short hero heading as a poster. */
+export const POSTER_CLASS = 'ls-poster';
+
+/** A picture's own frame, and the part of one cut to its frame that is kept (pictures.ts). */
+function pictureDecls(
+  node: FramedNode,
+  p: NodeProps,
+  parentDirection: string | undefined,
+  out: Decls,
+): void {
+  if (p.show === 'own') {
+    out['aspect-ratio'] = 'auto';
+    out['--ls-fit'] = 'contain';
+    // Beside words that are taller, it keeps its shape rather than stretching to them.
+    if (parentDirection === 'row') out['align-self'] = 'center';
+  }
+  if (p.show === 'whole') {
+    if (node.most) out['--ls-pm'] = `${node.most}px`;
+    // Flush in a card or a panel, the card's own colour is its ground.
+    if (p.radius === 'none') out.background = 'none';
+  } else if (p.focus && p.focus !== 'center') out['--ls-pk'] = FOCUS_POSITION[p.focus];
+}
+
 /** A node's declarations at one breakpoint. */
 export function nodeDecls(node: SiteNode, bp: Breakpoint, parentDirection?: string): Decls {
   const p = resolveProps(node, bp);
@@ -298,7 +344,10 @@ export function nodeDecls(node: SiteNode, bp: Breakpoint, parentDirection?: stri
       // Never past the column, however wide the measure (site-model.md "Words never break mid-letter").
       // A heading in Capitals reads its style's wider measure (`--ls-mk`, theme-studio.md "Headings in Capitals keep
       // their lines"): `ch` is a lower-case figure's width, and capitals run wider.
-      if (p.measure) out['max-width'] = `min(${p.measure}ch*var(--ls-mk,1),100%)`;
+      // A very long heading's runs wider still (`longStep`).
+      if (p.measure)
+        out['max-width'] =
+          `min(${Math.round(p.measure * (longStep(node)?.measure ?? 1))}ch*var(--ls-mk,1),100%)`;
       if (p.nowrap) {
         out['white-space'] = 'nowrap';
         out['flex-shrink'] = '0';
@@ -317,6 +366,7 @@ export function nodeDecls(node: SiteNode, bp: Breakpoint, parentDirection?: stri
         out['aspect-ratio'] = p.media && p.aspect === 'auto' ? '16 / 9' : shapeOf(p.aspect);
       // Fit shows the whole picture inside the frame; Fill (the default) crops it to fill the frame.
       if (p.fit === 'contain') out['--ls-fit'] = 'contain';
+      pictureDecls(node, p, parentDirection, out);
       if (p.imageWidth) {
         // A fixed width, never wider than the space it sits in; it no longer grows or stretches to fill.
         out.width = `min(100%, ${p.imageWidth}px)`;
@@ -394,8 +444,10 @@ export function hiddenEverywhere(node: Pick<SiteNode, 'props' | 'overrides'>): b
   );
 }
 
-/** Every rule of a section's tree: Desktop rules, then Tablet's and Phone's changes as container queries. */
-export function sectionCss(root: SiteNode): string {
+/** Every rule of a section's tree, drawn in the layout `variant`: Desktop rules, then Tablet's and Phone's changes as container queries. */
+export function sectionCss(section: SiteNode, variant?: string): string {
+  // Each picture's Show, Shape and Size settled on it, as the HTML draws it (pictures.ts).
+  const root = framedTree(section, variant);
   const base: string[] = [];
   const tablet: string[] = [];
   const phone: string[] = [];
@@ -463,7 +515,11 @@ export const UPPER_MEASURE = 1.3;
 /** A text style's declarations, from the variables textStylesCss sets. */
 function textStyleDecls(id: string): string {
   const v = `--ls-t-${id}`;
-  return `font-family:var(${v}-ff);font-size:var(${v}-fs);line-height:var(${v}-lh);font-weight:var(${v}-fw);letter-spacing:var(${v}-ls);text-transform:var(${v}-tt);--ls-mk:var(${v}-mk,1)`;
+  // A long heading is drawn at a share of its size, never under its least (`--ls-hs`, LONG_CLASSES).
+  const size = isBigHeading(id)
+    ? `max(var(${v}-fl),calc(var(${v}-fs)*var(--ls-hs,1)))`
+    : `var(${v}-fs)`;
+  return `font-family:var(${v}-ff);font-size:${size};line-height:var(${v}-lh);font-weight:var(${v}-fw);letter-spacing:var(${v}-ls);text-transform:var(${v}-tt);--ls-mk:var(${v}-mk,1)`;
 }
 
 /** The theme's text styles as classes (`.ls-t-h1`), fluid through their Phone, Tablet and Desktop sizes. */
@@ -473,8 +529,17 @@ export function textStylesCss(theme: SiteTheme): string {
     // As variables too, so a node whose style changes at Tablet or Phone takes that style there (textStyleDecls).
     const v = `--ls-t-${id}`;
     const mk = s.heading && s.upper ? `;${v}-mk:${UPPER_MEASURE}` : '';
-    return `.${ROOT_CLASS}{${v}-ff:var(${s.heading ? '--ls-heading-font' : '--ls-body-font'});${v}-fs:${fluidSize(s.phone, s.desktop, s.tablet)};${v}-lh:${s.lineHeight};${v}-fw:${s.weight};${v}-ls:${s.tracking}em;${v}-tt:${s.upper ? 'uppercase' : 'none'}${mk}}\n.${ROOT_CLASS} .ls-t-${id}{${textStyleDecls(id)}}`;
+    return `.${ROOT_CLASS}{${v}-ff:var(${s.heading ? '--ls-heading-font' : '--ls-body-font'});${v}-fs:${fluidSize(s.phone, s.desktop, s.tablet)};${isBigHeading(id) ? `${v}-fl:${s.floor}px;` : ''}${v}-lh:${s.lineHeight};${v}-fw:${s.weight};${v}-ls:${s.tracking}em;${v}-tt:${s.upper ? 'uppercase' : 'none'}${mk}}\n.${ROOT_CLASS} .ls-t-${id}{${textStyleDecls(id)}}`;
   });
+  rules.push(
+    LONG_HEADING.map((l, i) => `.${ROOT_CLASS} .${LONG_CLASSES[i]}{--ls-hs:${l.size}}`).join(''),
+  );
+  if (theme.type.posterHeadings) {
+    const p = posterSizes(theme);
+    rules.push(
+      `.${ROOT_CLASS} .ls-t-display.${POSTER_CLASS}{font-size:${fluidSize(p.phone, p.desktop, p.tablet)}}`,
+    );
+  }
   return `@layer ${BASE_LAYER}{${rules.join('\n')}}`;
 }
 
@@ -486,6 +551,7 @@ export function baseCss(options: {
   media?: boolean;
   logos?: boolean;
   itemLinks?: boolean;
+  pictures?: boolean;
   editor?: boolean;
 }): string {
   const R = `.${ROOT_CLASS}`;
@@ -576,6 +642,8 @@ export function baseCss(options: {
       : []),
     // Videos and embeds, only on a page that draws one (media-css.ts).
     ...(options.media ? mediaRules(R, CONTAINER_NAME, options) : []),
+    // A picture shown whole, or kept to a part, only on a page that draws one (pictures.ts).
+    ...(options.pictures ? pictureRules(R) : []),
     // A Work project's link, only on a page that draws one (item-link.ts).
     ...(options.itemLinks ? itemLinkRules(R, options.motion) : []),
   ];

@@ -222,15 +222,7 @@ export const PRICING_VARIANTS: readonly SectionVariant[] = [
                         text(SLOTS.itemTitle, item.title, 'h3'),
                         text(SLOTS.itemText, item.text, 'body'),
                       ]),
-                      text(
-                        SLOTS.itemMeta,
-                        item.meta,
-                        'display',
-                        { nowrap: true },
-                        {
-                          phone: { textStyle: 'h1' },
-                        },
-                      ),
+                      text(SLOTS.itemMeta, item.meta, 'h1', { nowrap: true }),
                       buttons([
                         button(
                           item.button,
