@@ -5,8 +5,8 @@
 import type { Item } from '@liveworkspace/index-client';
 import { relativeSince } from '../time';
 import { kindWords } from '../words';
-import { trashPurgeDueAt } from '@liveworkspace/api-schema/trash';
-import { daysLeft } from './trash-days';
+import { isTrashExpired, trashPurgeDueAt } from '@liveworkspace/api-schema/trash';
+import { daysLeft, NEXT_CLEAN_UP } from './trash-days';
 
 const DAY_MS = 86_400_000;
 
@@ -59,8 +59,9 @@ export function kindWordOf(item: Pick<Item, 'app' | 'summary'>): string {
   return (typeof page === 'string' && PAGE_KIND_WORDS[page]) || kindWords(item.app).one;
 }
 
-/** "Deletes in 12 days", "Deletes in 1 day", "Deletes today": a deleted item's countdown to its own `purgeAt`. */
+/** "Deletes in 12 days", "Deletes in 1 day", "Deletes today", "Removed at the next clean-up": a deleted item's countdown to its own `purgeAt`. */
 export function deletesIn(item: Pick<Item, 'trashedAt' | 'purgeAt'>, now: number): string {
+  if (isTrashExpired(item.trashedAt ?? now, now, item.purgeAt)) return NEXT_CLEAN_UP;
   // Its last day is the last 24 hours before it goes: the day count rounds up, so it would still say "1 day" there.
   if (trashPurgeDueAt(item.trashedAt ?? now, item.purgeAt) - now < DAY_MS) return 'Deletes today';
   const days = daysLeft(item.trashedAt ?? now, now, item.purgeAt);

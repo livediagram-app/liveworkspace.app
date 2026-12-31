@@ -11,7 +11,7 @@
 // are those of its own live items, through `share_links_item`: both bounded however large the space. A team answers only to its members,
 // checked now (`inTeamNow`), so a member removed within the token's hour reads nothing.
 
-import { trashLeavingSoon } from '@liveworkspace/api-schema/trash';
+import { isTrashExpired, trashLeavingSoon } from '@liveworkspace/api-schema/trash';
 import {
   LIVE_NOW_MINUTES,
   SPACE_ACTIVITY_TYPES,
@@ -52,7 +52,14 @@ import {
 } from './home-dash';
 import { badRequest, json, notFound } from './http';
 import { decorate, ITEM_COLUMNS, LIVE_LINK, type ItemRow } from './rows';
-import { PURGE_DUE_SQL } from './trash-retention';
+import {
+  longerStays,
+  staysArg,
+  trashDueSql,
+  trashNameSql,
+  type ShortStay,
+  type TrashStays,
+} from './trash-list';
 
 const ACTIVITY_TYPES = JSON.stringify(SPACE_ACTIVITY_TYPES);
 
@@ -169,34 +176,53 @@ export function buildTrashCountQuery(scopes: readonly string[], app: App | undef
   return { sql, args: [JSON.stringify(scopes), ...(app ? [app] : [])] };
 }
 
-/** Each scope's trashed items, at most SPACE_DASH_TRASH_SCAN of each through `items_trash`, as `cols` with their due
- *  date (`due`). One bounded walk a scope, so a vast Trash costs the same; the scopes are one parameter (`liveScan`). */
-function trashScan(scopes: readonly string[], app: App | undefined, cols: string) {
+/** Each scope's trashed items, at most `limit` of each through `items_trash`, as `cols` with their due date (`due`, the
+ *  one the Trash shows: trash-list.ts). One bounded walk a scope, so a vast Trash costs the same; the scopes are one
+ *  parameter (`liveScan`). */
+function trashScan(
+  scopes: readonly string[],
+  app: App | undefined,
+  cols: string,
+  limit: number,
+  stays?: TrashStays,
+) {
   const inApp = app ? ' AND y.app = ?' : '';
   return {
-    sql: `SELECT ${cols}, ${PURGE_DUE_SQL.replace(/(purge_at|trashed_at)/g, 'x.$1')} AS due
+    sql: `SELECT ${cols}, ${trashDueSql('x')} AS due
       FROM json_each(?) s JOIN items x ON x.id IN (
         SELECT y.id FROM items y INDEXED BY items_trash
-        WHERE y.scope = s.value AND y.trashed_at IS NOT NULL${inApp}
-        ORDER BY y.updated_at ASC, y.id ASC LIMIT ${SPACE_DASH_TRASH_SCAN})`,
-    args: [JSON.stringify(scopes), ...(app ? [app] : [])],
+        WHERE y.scope = s.key AND y.trashed_at IS NOT NULL${inApp}
+        ORDER BY y.updated_at ASC, y.id ASC LIMIT ${limit})`,
+    args: [staysArg(scopes, stays), ...(app ? [app] : [])],
   };
 }
 
-/** Every walked trashed item's dates, the soonest due first: for the next date and the "leaving soon" count. */
-export function buildTrashDueQuery(scopes: readonly string[], app: App | undefined): BuiltQuery {
-  const scan = trashScan(scopes, app, 'x.trashed_at, x.purge_at');
-  return {
-    sql: `SELECT trashed_at, purge_at, due FROM (${scan.sql}) ORDER BY due ASC`,
-    args: scan.args,
-  };
+/** Every walked trashed item's dates, for the next date and how many go at the next clean-up or are leaving soon: one
+ *  row a scope past the walk, which says there are more. */
+export function buildTrashDueQuery(
+  scopes: readonly string[],
+  app: App | undefined,
+  stays?: TrashStays,
+): BuiltQuery {
+  return trashScan(
+    scopes,
+    app,
+    'x.scope, x.trashed_at, x.purge_at',
+    SPACE_DASH_TRASH_SCAN + 1,
+    stays,
+  );
 }
 
-/** The next SPACE_DASH_TRASH_MAX to go, whole. */
-export function buildTrashNextQuery(scopes: readonly string[], app: App | undefined): BuiltQuery {
-  const scan = trashScan(scopes, app, 'x.id');
-  const sql = `SELECT ${ITEM_COLUMNS} FROM (SELECT id, due FROM (${scan.sql}) ORDER BY due ASC, id ASC LIMIT ${SPACE_DASH_TRASH_MAX}) t
-    JOIN items i ON i.id = t.id ORDER BY t.due ASC, t.id ASC`;
+/** The next SPACE_DASH_TRASH_MAX to go, whole, in the Trash's own order. */
+export function buildTrashNextQuery(
+  scopes: readonly string[],
+  app: App | undefined,
+  stays?: TrashStays,
+): BuiltQuery {
+  const cols = `x.id, ${trashNameSql('x')} AS name`;
+  const scan = trashScan(scopes, app, cols, SPACE_DASH_TRASH_SCAN, stays);
+  const sql = `SELECT ${ITEM_COLUMNS} FROM (SELECT id, name, due FROM (${scan.sql}) ORDER BY due, name, id LIMIT ${SPACE_DASH_TRASH_MAX}) t
+    JOIN items i ON i.id = t.id ORDER BY t.due, t.name, t.id`;
   return { sql, args: scan.args };
 }
 
@@ -260,7 +286,7 @@ const LEVEL_OF_RANK: Record<number, SpaceDashLinkLevel> = {
 };
 
 type RecentRow = ItemRow & { editor: string | null };
-type DueRow = { trashed_at: number; purge_at: number | null; due: number };
+type DueRow = { scope: string; trashed_at: number; purge_at: number | null; due: number };
 type LinkRow = ItemRow & {
   link_public: number;
   link_rank: number;
@@ -348,8 +374,20 @@ export async function readSpaceDash(
   const activityRows = (answers[5] as D1Result<ActivityRow>).results.filter((r) =>
     isSpaceActivityType(r.event_type),
   );
-  const dueRows = (answers[7] as D1Result<DueRow>).results;
-  const nextRows = (answers[8] as D1Result<ItemRow>).results;
+  let dueRows = (answers[7] as D1Result<DueRow>).results;
+  let nextRows = (answers[8] as D1Result<ItemRow>).results;
+  // A space whose tier now keeps longer than its stored dates (an upgrade): the Trash shows the later ones, so its
+  // figures and next few are read again by those. Nothing is stored here (trash-retention.ts).
+  const stays = await longerStays(ctx.env, shortestStays(dueRows));
+  if (stays) {
+    const again = [
+      buildTrashDueQuery(trashScopes, app, stays),
+      buildTrashNextQuery(trashScopes, app, stays),
+    ];
+    const read = await db.batch(again.map((q) => db.prepare(q.sql).bind(...q.args)));
+    dueRows = (read[0] as D1Result<DueRow>).results;
+    nextRows = (read[1] as D1Result<ItemRow>).results;
+  }
   const linkCounts = (answers[9] as D1Result<{ k: keyof SpaceDashLinks; n: number }>).results;
   const linkRows = (answers[10] as D1Result<LinkRow>).results;
   const liveRows = (answers[11] as D1Result<LiveNowRow>).results;
@@ -370,6 +408,11 @@ export async function readSpaceDash(
   const items = new Map(
     (await decorate(ctx.env, person, [...rows.values()])).map((i) => [i.id, i]),
   );
+  for (const r of stays ? nextRows : []) {
+    const item = items.get(r.id);
+    if (item?.trashedAt && item.purgeAt)
+      item.purgeAt = Math.max(item.purgeAt, item.trashedAt + (stays![r.scope] ?? 0));
+  }
   return {
     items: count(0),
     added: count(1),
@@ -398,7 +441,18 @@ export async function readSpaceDash(
   };
 }
 
-/** The Trash's figures from its rows: when the next goes, how many are leaving soon and by when. */
+/** The shortest stay stored in each scope the due walk read. */
+function shortestStays(rows: readonly DueRow[]): ShortStay[] {
+  const shortest = new Map<string, number>();
+  for (const { scope, trashed_at, purge_at } of rows) {
+    if (purge_at === null) continue;
+    shortest.set(scope, Math.min(shortest.get(scope) ?? Infinity, purge_at - trashed_at));
+  }
+  return [...shortest].map(([scope, stay]) => ({ scope, stay }));
+}
+
+/** The Trash's figures from its rows: when the next goes, how many go at the next clean-up (`isTrashExpired`, the rule
+ *  the Trash's own words follow), and how many are leaving soon and by when. */
 export function trashOf(
   count: SpaceDash['items'],
   due: readonly DueRow[],
@@ -408,16 +462,30 @@ export function trashOf(
 ): SpaceDashTrash {
   let soon = 0;
   let soonBy: number | null = null;
+  let nextAt: number | null = null;
+  let going = 0;
+  let more = false;
+  const walked = new Map<string, number>();
   for (const row of due) {
-    if (!trashLeavingSoon(row.trashed_at, now, row.purge_at)) continue;
+    const n = (walked.get(row.scope) ?? 0) + 1;
+    walked.set(row.scope, n);
+    // The row past the walk only says there are more.
+    if (n > SPACE_DASH_TRASH_SCAN) {
+      more = true;
+      continue;
+    }
+    nextAt = Math.min(nextAt ?? row.due, row.due);
+    if (isTrashExpired(row.trashed_at, now, row.due)) going += 1;
+    if (!trashLeavingSoon(row.trashed_at, now, row.due)) continue;
     soon += 1;
     soonBy = Math.max(soonBy ?? 0, row.due);
   }
   return {
     count,
+    due: { count: going, more },
     soon,
     soonBy,
-    nextAt: due[0]?.due ?? null,
+    nextAt,
     items: next.flatMap((r) => {
       const item = items.get(r.id);
       return item ? [item] : [];

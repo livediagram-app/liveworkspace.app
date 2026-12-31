@@ -301,6 +301,24 @@ describe('Offline in the Explorer', () => {
     expect(screen.queryByRole('region', { name: 'Offline' })).toBeNull();
   });
 
+  it('lists Offline’s Trash in the order things go, ties by name (Work Tracker 2089)', async () => {
+    const at = Date.now();
+    const day = 24 * 60 * 60 * 1000;
+    const kept = host([
+      local(1, { title: 'Last', trashedAt: at - day }),
+      local(2, { title: 'beta', trashedAt: at - 9 * day }),
+      local(3, { title: 'Alpha', trashedAt: at - 9 * day }),
+      local(4, { title: 'First', trashedAt: at - 29 * day }),
+    ]);
+    page({ kind: 'trash', offline: true }, kept);
+    const group = await screen.findByRole('region', { name: 'Offline' });
+    expect(
+      within(group)
+        .getAllByRole('link')
+        .map((a) => a.getAttribute('href')),
+    ).toEqual(['/project/local-4', '/project/local-3', '/project/local-2', '/project/local-1']);
+  });
+
   it('keeps Offline in the sidebar while only its Trash holds something, its Trash a tab of its page', async () => {
     const onNavigate = vi.fn();
     render(

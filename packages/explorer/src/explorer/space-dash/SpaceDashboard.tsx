@@ -99,7 +99,7 @@ const AddWidgetDialog = lazy(() =>
 export function SpaceDashboard({ team }: { team: string | null }) {
   const { viewerId, onCreate, client, onWorkspace } = useExplorer();
   const dashTeam = useDashTeam();
-  const { dash, error, retry } = useSpaceDash(team);
+  const { dash, dueTaken, error, retry } = useSpaceDash(team);
   const { hasInbox } = useExplorer();
   // Where this Dashboard's Inbox-based widgets narrow to: this space (owner, 2026-12-13).
   const dashSpace = useMemo<DashSpace>(() => ({ all: false, team }), [team]);
@@ -260,7 +260,7 @@ export function SpaceDashboard({ team }: { team: string | null }) {
   }
   // Left out against an index older than the Trash card, as any number that can't be known is.
   if (!dash || trash) {
-    const line = trash && now ? trashLine(trash, trashCount, now, keepDays) : null;
+    const line = trash && now ? trashLine(trash, trashCount, now, keepDays, dueTaken) : null;
     stats.push({
       id: 'trash',
       label: 'Trash',

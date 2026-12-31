@@ -11,6 +11,7 @@ Scope, by file:
 | `liveworkspace/apps/index/src/items/item-routes.ts`, `liveworkspace/apps/index/src/items/list-routes.ts` | `DELETE /items/:id`, `POST /items/:id/restore` (`item-routes.ts`), `GET`/`DELETE /trash` (`list-routes.ts`)                                                        |
 | `liveworkspace/apps/index/src/purge.ts`                                                                  | `purgeRows`, `drainTombstones`, `drainTombstonesSoon`, `sweepEmpty`, `sweep`, `sweepLooseEvents`                                                                   |
 | `liveworkspace/apps/index/src/trash-retention.ts`                                                        | `trashDaysOfHeads`, `stampPurgeDates`, `extendTrashDates`, `purgeDueOf`: the Trash's days by tier (Work Tracker 1582)                                              |
+| `liveworkspace/apps/index/src/trash-list.ts`                                                             | `buildTrashQuery`, `buildShortStayQuery`, `longerStays`: the Trash in the order it goes (Work Tracker 2089)                                                        |
 | `packages/subscription/src/trash-retention.ts`                                                           | `trashDaysOf`, `trashDaysForHeads`: the one helper turning an owner's tier into Trash days                                                                         |
 | `liveworkspace/apps/index/src/account-purge.ts`                                                          | `POST /internal/purge-person`, `purgePerson`, `continuePurges`                                                                                                     |
 | `liveworkspace/apps/index/src/account-purge-names.ts`                                                    | `readPurgeNames`, `namesOf`, `callNameStatements`, `scrubThreadMentions` (with `mentionTokens`, `scrubMentions` from `@liveworkspace/model-core/comment-mentions`) |
@@ -69,7 +70,19 @@ room refuses it as trashed on the next call, as it refuses an archived item's (W
 
 ### The Trash routes
 
-- `GET /trash`: the `trash` view ([items.md](items.md)).
+- `GET /trash`: the `trash` view ([items.md](items.md)), in the order items are purged (`trash-list.ts`, Work Tracker
+  2089). `buildTrashQuery` joins `json_each({scope: ms})` to `items INDEXED BY items_trash` on the scope, orders by
+  `MAX(PURGE_DUE_SQL, trashed_at + ms)`, `lower(substr(title, 1, 60))`, `id`, keeps `limit + 1` ids and joins their rows.
+  `ms` is what the scope's tier keeps, 0 while nothing is to be extended. The page's batch also reads each scope's
+  shortest stay (`buildShortStayQuery`); only where one is under 30 days is a tier asked (`longerStays`, the minute
+  cache), and only where that tier keeps longer is the page read again with the stays.
+  `items_purge_due` has no scope, so it would walk every space's Trash: a space's list reads its own `items_trash`
+  range instead and sorts it, the sorter holding one page.
+  The cursor is `[due, name, id]` (`decodeTrashCursor`); one of `[updated_at, id]` pages on in `updated_at DESC, id DESC`.
+- `GET /space-dash`'s `trash.due` (`trashOf`, `space-dash.ts`, Work Tracker 2090): how many rows of the due walk
+  `isTrashExpired` says go at the next clean-up. The walk (`buildTrashDueQuery`) reads `SPACE_DASH_TRASH_SCAN` + 1 rows
+  a scope; the one past it says `more`. Where a tier keeps longer than a stored date (`longerStays`), the dates are
+  moved out in the answer and the card's next four read again, nothing stored.
 - `DELETE /trash?app=&team=`: purges up to 1,000 (`EMPTY_TRASH_MAX`, `@liveworkspace/index-client`) trashed items of
   the scope (the team's when `team` is joined, else the person's), newest first; `app` narrows, and a delegate must
   name its own (`403 wrong_app`); the first 25 drained at once; `{ purged }`. A caller empties a whole Trash with
@@ -239,6 +252,8 @@ at risk, and one shared limit letting one queue starve the others.
 | `packages/index-app/src/purge.test.ts`, `anonymise.test.ts`    | each app dropping rooms and anonymising                                                                                                                                         |
 | `liveworkspace/apps/index/src/notice-queue.test.ts`            | the shared retry: give-up, due rows, confirm and mark scopes, `app_not_configured` confirmed                                                                                    |
 | `liveworkspace/apps/index/src/standing.test.ts`                | the app told on trash and restore, once, a failed call retried once                                                                                                             |
+| `liveworkspace/apps/index/src/trash-list.test.ts`              | the order over mixed stays, ties and pages, after an upgrade, an old cursor, the plans                                                                                          |
+| `liveworkspace/apps/index/src/space-dash-trash-due.test.ts`    | how many go at the next clean-up: over the whole Trash, as the Trash marks them, `more` past the walk                                                                           |
 | `packages/index-app/src/standing-door.test.ts`                 | the app's `standing` door: the body, no handler, a handler that throws                                                                                                          |
 
 ## Constants and configuration

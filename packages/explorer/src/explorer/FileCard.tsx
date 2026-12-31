@@ -386,6 +386,7 @@ export const FileCard = memo(function FileCard({
           {line ? (
             <FileLineText
               line={line}
+              wrap={item.trashedAt !== null}
               className="text-xs leading-4 sm:text-[12.5px] sm:leading-[18px]"
             />
           ) : (
