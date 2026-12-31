@@ -1,3 +1,4 @@
+import { describeViewsRoute } from '@liveworkspace/api-core/testing/views-route-suite';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { OVERVIEW_TAB_BATCH } from '@liveplanner/project-views';
 import type { Element } from '@liveplanner/project';
@@ -8,7 +9,6 @@ import type { Env } from '../types';
 import { getProject } from '../db/projects';
 import { answerOverview, parseViewQuery, type ParsedView } from './project-views-route';
 import { handleProjects } from './projects';
-import { personTagFor } from '@liveworkspace/api-kit/person-tag';
 import { makeTestRouteContext } from './test-route-context';
 
 // Project views over REST on real SQLite (docs/specs/024-agents/project-views.md; blueprint "REST",
@@ -120,6 +120,25 @@ const quiet = () => {
 };
 const logged = (fingerprint: string) => infos.find((args) => args[0] === fingerprint)?.[1];
 
+describeViewsRoute({
+  item: 'project',
+  getItem: getProject,
+  answerOverview,
+  parseViewQuery: (url, scope) =>
+    scope === 'tab' ? parseViewQuery(url, 'tab') : parseViewQuery(url, 'project'),
+  makeTestRouteContext,
+  box,
+  ELEMENTS,
+  settled,
+  call,
+  setUp,
+  viewed,
+  shape: 'square',
+  lints: false,
+  drawn: false,
+  arrows: true,
+});
+
 describe('tab views over REST (R23)', () => {
   it('answers the outline as text with the tab revision, logs it and counts it (R26)', async () => {
     quiet();
@@ -142,20 +161,6 @@ describe('tab views over REST (R23)', () => {
     expect(viewed()).toEqual(['Outline']);
   });
 
-  it('answers JSON with json=1, never carrying a person id', async () => {
-    quiet();
-    const db = await setUp();
-    const res = await tabView(db, 'view=show&ref=orders&json=1');
-    expect(res.headers.get('Content-Type')).toBe('application/json');
-    const body = await res.json<Record<string, unknown>>();
-    expect(body).toMatchObject({
-      ref: 'orders',
-      kind: 'square',
-      omitted: ['commentThread.comments[].authorId'],
-    });
-    expect(JSON.stringify(body)).not.toContain('user_sam_secret');
-  });
-
   it('serves every tab view and counts each by name', async () => {
     quiet();
     const db = await setUp();
@@ -170,128 +175,9 @@ describe('tab views over REST (R23)', () => {
     await settled();
     expect(viewed()).toEqual(['Comments', 'Find', 'Outline']);
   });
-
-  it('leaves the plain tab read as it was', async () => {
-    const db = await setUp();
-    const res = await call(db, 'GET', '/api/projects/D/tabs/t1');
-    expect((await res.json<{ tab: { id: string } }>()).tab.id).toBe('t1');
-  });
-
-  it('logs unknown kinds without dropping them', async () => {
-    quiet();
-    const db = await setUp();
-    const data = JSON.stringify({
-      elements: [
-        ...ELEMENTS,
-        { id: 'holo', type: 'hologram', label: 'x' },
-        { ...box('blob', 'b'), shape: 'blob' },
-      ],
-    });
-    db.sql.prepare("UPDATE tabs SET data = ?, rev = rev + 1 WHERE id = 't1'").run(data);
-    const text = await (await tabView(db, 'view=outline')).text();
-    expect(text).toContain('? hologram holo "x"');
-    expect(logged('[views] unknown kinds')).toEqual({ tab: 't1', hologram: 1, 'shape:blob': 1 });
-  });
-});
-
-type Selection = { elementIds: string[]; name: string; color: string; mine: boolean };
-
-// A room answering /selections, recording what it was asked.
-function room(selections: Selection[] | 'down') {
-  const asked: string[] = [];
-  const binding = {
-    idFromName: (name: string) => name,
-    get: () => ({
-      fetch: async (input: string) => {
-        asked.push(input);
-        if (selections === 'down') return new Response('no', { status: 500 });
-        return Response.json({ selections });
-      },
-    }),
-  };
-  return { asked, binding };
-}
-
-describe('show selected over REST (R27)', () => {
-  const mine = (elementIds: string[]): Selection => ({
-    elementIds,
-    name: 'Webber',
-    color: '#000',
-    mine: true,
-  });
-
-  it("shows what the owner has selected, never anyone else's selection, and logs the read", async () => {
-    quiet();
-    const r = room([mine(['payments']), { ...mine(['orders']), mine: false }]);
-    const db = await setUp(0, r.binding);
-    const res = await tabView(db, 'view=show&ref=selected');
-    expect(res.status).toBe(200);
-    const text = await res.text();
-    expect(text).toContain('square payments "Payments"');
-    expect(text).not.toContain('square orders');
-    expect(r.asked).toHaveLength(1);
-    expect(r.asked[0]).toContain('/selections?tab=t1&person=');
-    expect(r.asked[0]).toContain(await personTagFor('D', OWNER));
-    expect(logged('[views] selection')).toEqual({ doc: 'D', tab: 't1', read: true, count: 1 });
-    await settled();
-    expect(viewed()).toEqual(['Show']);
-  });
-
-  it('answers 404 when nothing is selected, or the room cannot be read', async () => {
-    quiet();
-    const empty = await tabView(await setUp(0, room([]).binding), 'view=show&ref=selected');
-    expect(empty.status).toBe(404);
-    expect(await empty.json()).toMatchObject({
-      error: 'target_not_found',
-      message: 'nothing is selected',
-    });
-    quiet();
-    const down = await tabView(await setUp(0, room('down').binding), 'view=show&ref=selected');
-    expect(down.status).toBe(404);
-    expect(await down.json()).toMatchObject({ message: 'the selection could not be read' });
-    expect(logged('[views] selection')).toEqual({ doc: 'D', tab: 't1', read: false, count: 0 });
-  });
-
-  it('asks the room for no other view, and for no other ref', async () => {
-    quiet();
-    const r = room([mine(['payments'])]);
-    const db = await setUp(0, r.binding);
-    expect((await tabView(db, 'view=outline')).status).toBe(200);
-    expect((await tabView(db, 'view=show&ref=orders')).status).toBe(200);
-    expect(r.asked).toEqual([]);
-  });
 });
 
 describe('ref refusals over REST (R4, R5, E17, E18)', () => {
-  it('answers 404 with the nearest refs for a ref that names nothing', async () => {
-    quiet();
-    const db = await setUp();
-    const res = await tabView(db, 'view=show&ref=paymnts');
-    expect(res.status).toBe(404);
-    expect(await res.json()).toMatchObject({
-      error: 'target_not_found',
-      input: 'paymnts',
-      candidates: [{ ref: 'payments' }],
-    });
-    expect(logged('[views] ref refused')).toEqual({
-      error: 'target_not_found',
-      stale: false,
-      candidates: 1,
-    });
-  });
-
-  it('answers 400 with every candidate for an ambiguous prefix, marking a stale one', async () => {
-    quiet();
-    const db = await setUp();
-    const res = await tabView(db, 'view=outline&only=0bcd');
-    expect(res.status).toBe(400);
-    expect(await res.json()).toMatchObject({
-      error: 'target_ambiguous',
-      stale: true,
-      candidates: [{ ref: '0bcd0001' }, { ref: '0bcd0002' }],
-    });
-  });
-
   it('refuses an arrow as a subtree (VW41)', async () => {
     quiet();
     const db = await setUp();
@@ -350,33 +236,6 @@ describe('parseViewQuery (VW43)', () => {
     });
     expect(logged('[views] invalid request')).toEqual({ parameter: 'view', error: 'unknown_view' });
   });
-
-  it('refuses every malformed parameter', async () => {
-    quiet();
-    const cases: [string, string][] = [
-      ['view=outline&q=x', 'q does not apply to view outline'],
-      ['view=outline&colour=1', 'colour does not apply to view outline'],
-      ['view=outline&json=true', 'json takes 1'],
-      ['view=outline&budget=0', 'budget takes a whole number from 1 to 1000000'],
-      ['view=outline&budget=1.5', 'budget takes a whole number from 1 to 1000000'],
-      ['view=outline&budget=1000001', 'budget takes a whole number from 1 to 1000000'],
-      ['view=outline&door=web', 'door takes cli or mcp'],
-      ['view=outline&only=', 'only takes a ref of 1 to 256 characters'],
-      [`view=show&ref=${'a'.repeat(257)}`, 'ref takes a ref of 1 to 256 characters'],
-      ['view=find&q=', 'q takes 1 to 200 characters'],
-      [`view=find&q=${'a'.repeat(201)}`, 'q takes 1 to 200 characters'],
-      ['view=show', 'view show needs ref'],
-      ['view=find', 'view find needs q'],
-    ];
-    for (const [query, message] of cases)
-      expect(await refusal(query)).toEqual({ error: 'invalid_value', message });
-  });
-
-  it('counts q in code points', () => {
-    expect(parse(`view=find&q=${encodeURIComponent('😀'.repeat(200))}`)).not.toBeInstanceOf(
-      Response,
-    );
-  });
 });
 
 describe('the overview over REST', () => {
@@ -394,25 +253,6 @@ describe('the overview over REST', () => {
     expect(logged('[views] overview')).toMatchObject({ doc: 'D', tabs: 10, batches: 2 });
     await settled();
     expect(viewed()).toEqual(['Overview']);
-  });
-
-  it('answers JSON with json=1 and a budget', async () => {
-    quiet();
-    const db = await setUp();
-    const body = await (
-      await docView(db, 'view=overview&json=1&budget=40&door=mcp')
-    ).json<{
-      project: Record<string, unknown>;
-      elision: { command: string } | null;
-    }>();
-    expect(Object.keys(body.project).sort()).toEqual(['id', 'name', 'savedAt', 'tabs']);
-    expect(body.elision?.command).toMatch(/^read_project \{"budget":\d+\}$/);
-  });
-
-  it('leaves the plain project read as it was', async () => {
-    const db = await setUp();
-    const res = await call(db, 'GET', '/api/projects/D');
-    expect((await res.json<{ project: { id: string } }>()).project.id).toBe('D');
   });
 });
 
@@ -448,18 +288,6 @@ describe('views at the edges of time', () => {
 });
 
 describe('views behind the read gate (E22, E23, E25)', () => {
-  it('gives a stranger exactly what the plain read gives', async () => {
-    quiet();
-    const db = await setUp();
-    const stranger = { owner: 'stranger' };
-    const plainTab = await call(db, 'GET', '/api/projects/D/tabs/t1', undefined, stranger);
-    expect(plainTab.status).toBeGreaterThanOrEqual(403);
-    expect((await tabView(db, 'view=outline', stranger)).status).toBe(plainTab.status);
-    expect((await docView(db, 'view=overview', stranger)).status).toBe(404);
-    await settled();
-    expect(viewed()).toEqual([]);
-  });
-
   it('scopes a tab-scoped visitor to its tab, never reading the others', async () => {
     quiet();
     const db = await setUp();

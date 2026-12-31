@@ -1,3 +1,4 @@
+import { describeWorkspaceSession } from '@liveworkspace/api-core/testing/workbench-workspace-suite';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 // A workspace session at the front door (docs/specs/013-workspace/blueprints/workbench-embeds.md "The choke point
@@ -43,7 +44,7 @@ vi.mock('./routes/drive', () => stub('handleDrive'));
 vi.mock('./routes/tokens', () => stub('handleTokens'));
 
 import worker from './index';
-import type { RouteContext, WorkbenchContext } from './routes/context';
+import type { WorkbenchContext } from './routes/context';
 import type { Env } from './types';
 
 const LVW = `lvw_${'w'.repeat(43)}.${'0f'.repeat(32)}`;
@@ -70,96 +71,33 @@ const call = (method: string, path: string, headers: Record<string, string> = {}
     {} as unknown as Env,
   );
 
+describeWorkspaceSession({
+  item: 'document',
+  worker,
+  resolveWorkbenchSessionMock,
+  reached,
+  alsoReached: [
+    ['PUT', 'documents/any-doc/folder', 'handleDocuments'],
+    ['POST', 'folders', 'handleFolders'],
+    ['DELETE', 'folders/f1', 'handleFolders'],
+    ['GET', 'images', 'handleImages'],
+    ['POST', 'images', 'handleImages'],
+    ['PUT', 'shape-libraries/lib1', 'handleShapeLibraries'],
+  ],
+  alsoRefused: [
+    ['POST', 'ai/read-notes'],
+    ['GET', 'drive'],
+    ['GET', 'community'],
+    ['POST', 'documents/any-doc/community'],
+  ],
+});
+
 describe('a workspace session at the front door', () => {
   beforeEach(() => {
     reached.mockClear();
     resolveWorkbenchSessionMock.mockReset();
     resolveWorkbenchSessionMock.mockResolvedValue({ ok: true, workbench: SESSION });
     vi.spyOn(console, 'warn').mockImplementation(() => {});
-  });
-
-  it.each([
-    ['GET', 'capabilities', 'handleCapabilities'],
-    ['GET', 'templates/kanban', 'handleCatalogues'],
-    ['GET', 'preferences', 'handlePreferences'],
-    ['GET', 'participants/user_1', 'handleParticipants'],
-    ['GET', 'share/CODE2345', 'handleShare'],
-    ['GET', 'documents', 'handleDocuments'],
-    ['POST', 'documents', 'handleDocuments'],
-    ['GET', 'documents/any-doc', 'handleDocuments'],
-    ['PUT', 'documents/any-doc/tabs/t1', 'handleDocuments'],
-    ['PUT', 'documents/any-doc/folder', 'handleDocuments'],
-    ['POST', 'documents/any-doc/copy', 'handleDocuments'],
-    ['POST', 'documents/any-doc/share', 'handleDocuments'],
-    ['DELETE', 'documents/any-doc', 'handleDocuments'],
-    ['POST', 'documents/any-doc/room-ticket', 'handleDocuments'],
-    ['GET', 'folders', 'handleFolders'],
-    ['POST', 'folders', 'handleFolders'],
-    ['DELETE', 'folders/f1', 'handleFolders'],
-    ['GET', 'trash', 'handleTrash'],
-    ['POST', 'trash/doc1/restore', 'handleTrash'],
-    ['GET', 'images', 'handleImages'],
-    ['POST', 'images', 'handleImages'],
-    ['PUT', 'shape-libraries/lib1', 'handleShapeLibraries'],
-    ['GET', 'teams', 'handleTeams'],
-    ['GET', 'teams/team1/library', 'handleTeams'],
-  ])('lets %s %s reach its route as the person', async (method, path, handler) => {
-    const res = await call(method, path);
-
-    expect(res.status).toBe(204);
-    expect(reached).toHaveBeenCalledWith(handler, expect.anything());
-    const ctx = reached.mock.calls[0]![1] as RouteContext;
-    expect(ctx.workbench).toEqual(SESSION);
-    expect(ctx.accountUserId).toBeNull();
-    expect(ctx.token).toBeNull();
-    expect(ctx.resolveOwner()).toBe('user_1');
-    expect(ctx.verifiedUserId).toBe('user_1');
-  });
-
-  it.each([
-    ['GET', 'account'],
-    ['DELETE', 'account'],
-    ['GET', 'tokens'],
-    ['POST', 'tokens'],
-    ['DELETE', 'tokens/current'],
-    ['PUT', 'preferences'],
-    ['PUT', 'participants/user_1'],
-    ['GET', 'participants/user_2'],
-    ['POST', 'ai/read-notes'],
-    ['GET', 'drive'],
-    ['POST', 'teams'],
-    ['GET', 'teams/invites'],
-    ['POST', 'teams/team1/members'],
-    ['DELETE', 'teams/team1/members/user_2'],
-    ['GET', 'teams/team1/invite-link'],
-    ['GET', 'community'],
-    ['POST', 'documents/any-doc/community'],
-    ['PUT', 'documents/any-doc/tabs/t1/presence'],
-    ['GET', 'forms/abc'],
-  ])('refuses %s %s as workbench_confined before any route runs', async (method, path) => {
-    const res = await call(method, path);
-
-    expect(res.status).toBe(403);
-    expect(await res.json()).toEqual({ error: 'workbench_confined' });
-    expect(reached).not.toHaveBeenCalled();
-  });
-
-  // Workbenches are liveworkspace's (liveworkspace/docs/specs/011-workbench/workbench.md): /api/workbench/* goes there before the
-  // session is looked at, and accounts takes a session for nothing but ending itself.
-  it('leaves /api/workbench/* to liveworkspace without resolving the session', async () => {
-    const res = await call('GET', 'workbench/pairings');
-
-    expect(res.status).toBe(503);
-    expect(resolveWorkbenchSessionMock).not.toHaveBeenCalled();
-    expect(reached).not.toHaveBeenCalled();
-  });
-
-  it('refuses the guest header but lets a share link reach the route', async () => {
-    const guest = await call('GET', 'documents/any-doc', { 'X-Owner-Id': 'guest-1' });
-    const link = await call('GET', 'documents/any-doc', { 'X-Share-Code': 'CODE2345' });
-
-    expect(guest.status).toBe(403);
-    expect(link.status).toBe(204);
   });
 
   it('keeps a view session to browsing and reading', async () => {

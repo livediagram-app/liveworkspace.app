@@ -813,9 +813,14 @@ Each step is its own PR, and both products build and pass their tests after ever
      check of a browser's token (`person-identity`), and two whole routes, an agent's presence
      (`routes/agent-presence`) and linking a tab into another item (`routes/tab-link`). The modules that decide access
      are held at full coverage in api-core's `vitest.config.ts`. A product keeps its telemetry call in its binding, so
-     the emitter scan still finds it. Left, largest first: the item room's, index's, manifest's, changesets' and
-     connected tabs' tests; then `index-adapters`, `item-views-route`, the email templates, `comments`, the changeset
-     request, submit and revert modules, `tab-row`, `comment-routes` and `items`.
+     the emitter scan still finds it.
+   - Ninth slice, the largest tests still repeated, one suite each in `api-core/testing`: the manifest and its schemas
+     (`manifest-suite`), the Worker's front door (`front-door-suite`, `workbench-workspace-suite`), signing in
+     (`auth-routes-suite`), closing an account (`account-suite`), the item room's tickets and trust headers
+     (`room-routes-suite`), connected tabs, the comment routes and the index's older doors (`connected-tabs-suite`,
+     `comment-routes-suite`, `index-adapters-suite`), views over REST (`views-route-suite`) and changesets end to end
+     (`changesets-routes-suite`). A product keeps its mocks, the one call and its own cases, and
+     the bindings say where it differs.
 
 6. **Avatar mode out of livediagram's editor**, so a second product (livehuddle) can walk the same characters.
    `@liveworkspace/avatar` (`packages/avatar` then) held the parts of Avatar mode that read no element union: the sprite
