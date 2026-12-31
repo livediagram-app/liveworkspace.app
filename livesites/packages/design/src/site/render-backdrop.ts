@@ -66,13 +66,19 @@ export function backdropHtml(
 
 type Decls = Record<string, string>;
 
+/** An Accent overlay's colour and the ink on it, from the root (theme.ts paletteVariables). The accent and its ink swap
+ *  on that overlay's content, and two properties of one element that name each other are both dropped, so neither side
+ *  is read from a property set below the root: not on the host either, which can itself be another overlay's content. */
+const TINT_ACCENT = 'var(--ls-tint-accent)';
+const TINT_INK = 'var(--ls-tint-ink)';
+
 /** The host's own declarations at one breakpoint: a stacking context the background sits at the back of, and the
  *  tint, fit and position its children read. */
 export function backdropDecls(p: NodeProps, out: Decls): void {
   if (!hasBackdrop(p)) return;
   out.position = 'relative';
   out.isolation = 'isolate';
-  const tint = colourCss(p.bgOverlay);
+  const tint = overlayInk(p.bgOverlay) === 'accent' ? TINT_ACCENT : colourCss(p.bgOverlay);
   if (tint) {
     out['--ls-ov'] = tint;
     out['--ls-ov-o'] = String(overlayStrength(p) / 100);
@@ -108,10 +114,8 @@ export function backdropInkDecls(p: NodeProps): Decls | null {
   if (!hasBackdrop(p) || !p.bgOverlay || overlayStrength(p) === 0) return null;
   const ink = overlayInk(p.bgOverlay);
   if (ink === 'as-is') return null;
-  const on =
-    ink === 'inverse' ? 'var(--ls-background)' : ink === 'accent' ? 'var(--ls-accent-ink)' : '#fff';
-  const accent =
-    ink === 'accent' ? 'var(--ls-accent-ink)' : ink === 'white' ? '#fff' : 'var(--ls-band-accent)';
+  const on = ink === 'inverse' ? 'var(--ls-background)' : ink === 'accent' ? TINT_INK : '#fff';
+  const accent = ink === 'accent' ? TINT_INK : ink === 'white' ? '#fff' : 'var(--ls-band-accent)';
   const out: Decls = {
     '--ls-text': on,
     '--ls-muted': veil(on, 82),
@@ -127,13 +131,10 @@ export function backdropInkDecls(p: NodeProps): Decls | null {
     '--ls-at': ink === 'inverse' ? on : accent,
     '--ls-atl': 'initial',
     '--ls-accent-ink':
-      ink === 'accent'
-        ? 'var(--ls-accent)'
-        : ink === 'white'
-          ? '#111'
-          : 'var(--ls-band-accent-ink)',
+      ink === 'accent' ? TINT_ACCENT : ink === 'white' ? '#111' : 'var(--ls-band-accent-ink)',
   };
-  if (!p.color) out.color = 'var(--ls-text)';
+  // A main button straight inside a group takes this rule itself: its label keeps the ink made for its fill.
+  if (!p.color) out.color = 'var(--ls-btn-ink,var(--ls-text))';
   return out;
 }
 
@@ -175,6 +176,7 @@ export function backdropBaseRules(R: string, container: string): string[] {
     `${R} .ls-bg{position:absolute;inset:0;z-index:-1;overflow:hidden;border-radius:inherit;pointer-events:none}`,
     `${R} .ls-bg>:is(img,video,svg){position:absolute;inset:0;display:block;width:100%;height:100%;object-fit:var(--ls-bg-fit,cover);object-position:var(--ls-bg-pos,50% 50%);opacity:var(--ls-bgo,1)}`,
     `${R} .ls-bg-tint{position:absolute;inset:0;background:var(--ls-ov,transparent);opacity:var(--ls-ov-o,0.5)}`,
+    `${R} .ls-btn-primary{--ls-btn-ink:var(--ls-accent-ink)}`,
     `@container ${container} (max-width: ${BREAKPOINT_MAX_WIDTH.phone}px){${R} .ls-bg>video{display:none}}`,
     `@media (prefers-reduced-motion: reduce){${R} .ls-bg>video{display:none}}`,
   ];

@@ -220,6 +220,10 @@ export function paletteVariables(p: ThemePalette): Record<string, string> {
     '--ls-accent': p.accent,
     '--ls-accent-ink': p['accent-ink'],
     '--ls-border': mix(p.background, p.text, 0.16),
+    // An Accent overlay's tint and the ink on it (render-backdrop.ts). Set here only: the accent and its ink swap on
+    // that overlay's content, and two properties of one element that name each other are both dropped.
+    '--ls-tint-accent': p.accent,
+    '--ls-tint-ink': p['accent-ink'],
     ...bandAccent(p),
   };
 }
