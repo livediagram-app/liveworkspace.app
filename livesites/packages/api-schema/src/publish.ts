@@ -147,6 +147,10 @@ export type PublishAddress = {
   url: string;
 };
 
+/** What a published page is told of one of our own files on it (`/_file/<code>`, video-and-embeds.md "What the page
+ *  carries of a file"): its name while its site link opens it, or that it has gone, and never why. */
+export type SiteFileAnswer = { name: string } | { gone: true };
+
 export type PublishState = 'never' | SiteState;
 
 export type PublishStatus = {

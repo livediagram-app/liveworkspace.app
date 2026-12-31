@@ -24,6 +24,7 @@ import { handleModeration } from './publish/moderation';
 import { handleSiteReports } from './publish/site-reports';
 import { handleSiteContact } from './publish/site-contact';
 import { handleSiteChallenge } from './publish/challenge';
+import { handleSiteFile } from './publish/site-file';
 import { CORS_HEADERS, forbidden, json, notFound, payloadTooLarge, rateLimited } from './responses';
 import { handleEvents } from './routes/events';
 import { handleImages } from './routes/images';
@@ -133,6 +134,9 @@ async function routeApiRequest(
     return handleSiteContact(request, env, (p) => executionCtx?.waitUntil(p));
   // A Form section's person check, from the host (publish/challenge.ts): limited per network.
   if (segments[1] === 'site-challenge') return handleSiteChallenge(request, env);
+  // What one of our own files on a site is now, from the host's `/_file/<code>` (publish/site-file.ts): its name and
+  // picture through its site link, limited per network.
+  if (segments[1] === 'site-file') return handleSiteFile(request, env, segments);
 
   // Workbench pairing, tickets and sessions are liveworkspace's (liveworkspace/docs/specs/011-workbench/workbench.md): the router sends
   // /api/workbench/* there itself; a caller that reaches this api directly (the CLI against `wrangler dev`) is

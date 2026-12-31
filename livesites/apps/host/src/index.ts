@@ -22,6 +22,7 @@ import { CHECK_PREFIX } from './challenge';
 import { answerCheck, appOrigin } from './check';
 import { underPrefix } from './rewrite';
 import { hostCss, serveBuildFile } from './serve';
+import { serveSiteFile } from './site-file';
 
 type Ctx = { waitUntil(p: Promise<unknown>): void };
 
@@ -198,6 +199,8 @@ async function answerSite(
       return hostPage(noSitePage(), 400, security);
     case 'redirect':
       return new Response(null, { status: 301, headers: { Location: path.to + url.search } });
+    case 'site-file':
+      return serveSiteFile(request, env, siteId, path, url.searchParams.get('tab'), security);
     case 'media': {
       const res = await serveMedia(
         request,
