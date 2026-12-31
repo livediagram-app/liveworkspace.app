@@ -148,39 +148,43 @@ describe('closing an account whose own space others are in, before it is convert
     await keptForBea(...files);
   });
 
-  it('keeps what someone makes there who joins as it closes', async () => {
-    const adas = await s.makes('ada');
-    s.picture('pic');
-    await s.makesSpace();
-    const link = await s.asks('ada', 'POST', `/teams/${SPACE}/members`, {
-      email: PEOPLE.bea.email,
-      role: 'member',
+  for (const back of [false, true])
+    it(`keeps what someone makes there who joins as it closes, the services ${back ? 'back by then' : 'still away'}`, async () => {
+      const adas = await s.makes('ada');
+      s.picture('pic');
+      await s.makesSpace();
+      const link = await s.asks('ada', 'POST', `/teams/${SPACE}/members`, {
+        email: PEOPLE.bea.email,
+        role: 'member',
+      });
+      const invited = String(link.body['id']);
+      // Every service is away, so nothing is converted, and Bea says yes after the last look at who is in it.
+      s.drop = (sent) => sent.path === 'own-space';
+      const real = s.accounts.AUTH_DB.batch.bind(s.accounts.AUTH_DB);
+      let joined = false;
+      s.accounts.AUTH_DB.batch = (async (statements: D1PreparedStatement[]) => {
+        if (!joined && statements.length > 6) {
+          joined = true;
+          s.sql
+            .prepare(`UPDATE team_member SET status = 'joined', userId = ? WHERE id = ?`)
+            .run(BEA, invited);
+          if (back) s.drop = null;
+        }
+        return real(statements);
+      }) as D1Database['batch'];
+      const first = await close();
+      s.accounts.AUTH_DB.batch = real;
+      expect(joined).toBe(true);
+      if (!back) {
+        expect(first).toEqual({ status: 503, body: { error: 'own_space_unavailable' } });
+        expect(userLeft()).toBe(true);
+        expect(await s.reads('bea', adas)).toBe(200);
+        s.drop = null;
+        expect((await close()).status).toBe(200);
+      } else expect(first.status).toBe(200);
+      await cronsRun();
+      await keptForBea(adas);
     });
-    const invited = String(link.body['id']);
-    // Every service is away, so nothing is converted, and Bea says yes after the last look at who is in it.
-    s.drop = (sent) => sent.path === 'own-space';
-    const real = s.accounts.AUTH_DB.batch.bind(s.accounts.AUTH_DB);
-    let joined = false;
-    s.accounts.AUTH_DB.batch = (async (statements: D1PreparedStatement[]) => {
-      if (!joined && statements.length > 6) {
-        joined = true;
-        s.sql
-          .prepare(`UPDATE team_member SET status = 'joined', userId = ? WHERE id = ?`)
-          .run(BEA, invited);
-      }
-      return real(statements);
-    }) as D1Database['batch'];
-    const first = await close();
-    s.accounts.AUTH_DB.batch = real;
-    expect(joined).toBe(true);
-    expect(first).toEqual({ status: 503, body: { error: 'own_space_unavailable' } });
-    expect(userLeft()).toBe(true);
-    expect(await s.reads('bea', adas)).toBe(200);
-    s.drop = null;
-    expect((await close()).status).toBe(200);
-    await cronsRun();
-    await keptForBea(adas);
-  });
 
   it('goes on being a space they make files in', async () => {
     await s.makes('ada');

@@ -237,6 +237,81 @@ describe('converting', () => {
   });
 });
 
+describe('media, which accounts reaches through here', () => {
+  const tell = (env: Partial<typeof h.db.env>) =>
+    call('/internal/own-space', {
+      method: 'POST',
+      auth: 'merge-key',
+      body: { personId: ADA, ownSpaceId: SPACE, op: 'convert', service: 'media' },
+      env: { ...h.db.env, ...env },
+    });
+  const media = (answer: () => Response) => {
+    const heard: { auth: string | null; body: unknown }[] = [];
+    const fetcher = {
+      fetch: async (_url: string, init: RequestInit) => {
+        const auth = new Headers(init.headers).get('authorization');
+        heard.push({ auth, body: JSON.parse(String(init.body)) });
+        return answer();
+      },
+    } as unknown as Fetcher;
+    return { heard, env: { MEDIA: fetcher, INDEX_KEY_MEDIA: 'media-key' } };
+  };
+
+  it('is told with the key the two share, and its own answer comes back', async () => {
+    const { heard, env } = media(() => Response.json({ counts: { images: 2 } }));
+    const res = await tell(env);
+    expect([res.status, await res.json()]).toEqual([200, { counts: { images: 2 } }]);
+    expect(heard).toEqual([
+      { auth: 'Bearer media-key', body: { personId: ADA, ownSpaceId: SPACE, op: 'convert' } },
+    ]);
+  });
+
+  it('is away when it refuses, breaks or isn’t here, and nothing here moves for it', async () => {
+    const id = (await makeItem(ada.auth!)).id;
+    const broken = media(() => {
+      throw new Error('down');
+    });
+    const refuses = media(() => new Response(null, { status: 500 }));
+    for (const env of [broken.env, refuses.env, { INDEX_KEY_MEDIA: 'media-key' }]) {
+      const res = await tell(env);
+      expect([res.status, await res.json()]).toEqual([503, { error: 'media_unavailable' }]);
+    }
+    expect(rowOf(id)).toMatchObject({ team_id: null });
+    // Nor is anything deleted for a closed account whose space lives on, until media has kept its part.
+    const purge = (env: Partial<typeof h.db.env>) =>
+      call('/internal/purge-person', {
+        method: 'POST',
+        auth: 'merge-key',
+        body: { personId: ADA, ownSpaceOpen: true },
+        env: { ...h.db.env, ...env },
+      });
+    expect((await purge(refuses.env)).status).toBe(503);
+    expect(rowOf(id)).toMatchObject({ owner_id: ADA, team_id: null });
+    expect(sql('SELECT * FROM person_purges')).toEqual([]);
+    expect((await purge(media(() => Response.json({})).env)).status).toBe(200);
+    expect(rowOf(id)).toMatchObject({ owner_id: 'deleted', team_id: SPACE });
+    await settle();
+  });
+});
+
+it('names a space in the Inbox to those added to it and never to the person whose it is, in either form', async () => {
+  const id = (await makeItem(ada.auth!)).id;
+  for (const who of [ADA, bea.id])
+    h.db.sql
+      .exec(`INSERT INTO collab_actions (app, item_id, tab_id, element_id, action_id, element_label, name, status, assignee_id,
+        assigner_id, created_at, updated_at)
+      VALUES ('liveplanner', '${id}', 't', 'e', 'a-${who}', 'Box', 'Do it', 'open', '${who}', '${who}', 1, 1)`);
+  const named = async (who: Who) =>
+    (await ok<{ actions: { itemTeamId: string | null }[] }>(await ask(who, '/inbox'))).actions.map(
+      (row) => row.itemTeamId,
+    );
+  const after = async () => [await named(await adaWith(SPACE)), await named(bea)];
+  expect(await named(ada)).toEqual([null]);
+  expect(await named(bea)).toEqual([SPACE]);
+  await convert();
+  expect(await after()).toEqual([[null], [SPACE]]);
+});
+
 describe('what is made once a person is converted', () => {
   it('never takes the old form, whoever makes it and however the request names the space', async () => {
     const folder = await makeFolder(ada, { name: 'Plans' });

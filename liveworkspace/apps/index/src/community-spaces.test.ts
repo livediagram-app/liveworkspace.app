@@ -154,6 +154,50 @@ describe('GET /items/:id/community', () => {
   });
 });
 
+describe('an answer of accounts’ that says less than it should', () => {
+  const answers = (sent: unknown) => {
+    h.appAnswer = (c: AppCall) =>
+      c.url.endsWith('/index/community-spaces')
+        ? Response.json(sent)
+        : new Response(null, { status: 200 });
+  };
+
+  it('is no answer where it says nothing of publishing, and gives no standing it doesn’t name', async () => {
+    const { ada } = await people();
+    const { id } = await makeItem(ada.auth, { teamId: 'team1' });
+    for (const sent of [
+      {},
+      { spaces: 'none' },
+      { spaces: [null, { id: 'team1' }, { off: false }] },
+    ]) {
+      answers(sent);
+      expect(await standing(ada.auth, id)).toBe(503);
+    }
+    answers({ spaces: [{ id: 'team1', off: false }] });
+    expect(await standing(ada.auth, id)).toEqual({
+      space: 'team',
+      spaceName: null,
+      organisation: null,
+      organisationName: null,
+      publishing: true,
+      putAway: false,
+      joined: false,
+      admin: false,
+    });
+  });
+
+  it('is none without the key accounts takes', async () => {
+    const { ada } = await people();
+    const { id } = await makeItem(ada.auth, { teamId: 'team1' });
+    const res = await call(`/items/${id}/community`, {
+      auth: ada.auth,
+      env: { ...h.db.env, MERGE_KEY: ' ' },
+    });
+    expect(res.status).toBe(503);
+    expect(asked()).toHaveLength(0);
+  });
+});
+
 describe('a team’s public link', () => {
   const open = async (code: string) => (await call(`/share/${code}`)).status;
 
