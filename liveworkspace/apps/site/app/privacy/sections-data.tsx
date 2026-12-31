@@ -63,10 +63,11 @@ export const DATA_SECTIONS: LegalSection[] = [
             and nobody is added until you agree. From then on, everyone in it can see and edit
             everything in My Work, including what you made while it was only yours, and can see your
             name, your email address and who else is in it. They never see your Inbox, your
-            settings, your AI key, your image gallery, or anything you have in Archived or in
-            another space. What they make there belongs to your My Work. You can remove someone at
-            any time, and they lose access within 15 minutes. We keep the same details about them as
-            about a team&rsquo;s members.
+            settings, your AI key, your image gallery, anything in another space, or anything you
+            archived before My Work had an Archive of its own, unless you bring it back. What they
+            make there belongs to your My Work. You can remove someone at any time, and they lose
+            access within 15 minutes. We keep the same details about them as about a team&rsquo;s
+            members.
           </li>
           <li>
             <strong>API tokens, if you create them.</strong> We store a one-way hash of each token
