@@ -6,7 +6,7 @@
 //   the writing (to the block boundary nearest the drop), rather than leaving it;
 // - a zone that left the writing takes its elements with it;
 // - zones are fitted to their elements (an object zone hugs its object; a drawing zone grows to
-//   keep its elements inside).
+//   keep its elements inside, when this edit gave it need of more room; one nobody touched keeps its size).
 // Only after a local edit: a collaborator's client settles their own, and an undo restores a whole
 // step that was already settled. A drag, resize or reshape lands frame by frame without counting as
 // an edit, so the end of this person's element gesture counts as one, measured from its start.
@@ -41,6 +41,7 @@ import {
 import { useElementGestureActive } from '@liveworkspace/workbench/lib/canvas-gesture';
 import { articleTextBox } from '@/lib/article/article-flow-geometry';
 import { lockedArticleFlows } from '@/lib/article/article-lock';
+import { drawingsToGrow } from '@/lib/article/article-zone-model';
 import { intakeHasWork } from '@/lib/article/intake-has-work';
 import { debugLog } from '@liveworkspace/workbench/lib/debug-log';
 import { track } from '@/lib/telemetry';
@@ -68,6 +69,7 @@ export function useArticleIntake({
     tabId,
     elements: activeTab.elements,
     articles: activeTab.articles,
+    tab: activeTab,
     seq: 0,
   });
 
@@ -85,7 +87,13 @@ export function useArticleIntake({
     const seq = localEditSeq.current ?? 0;
     const local = seq !== was.seq || gestureEdit.current;
     gestureEdit.current = false;
-    seen.current = { tabId, elements: activeTab.elements, articles: activeTab.articles, seq };
+    seen.current = {
+      tabId,
+      elements: activeTab.elements,
+      articles: activeTab.articles,
+      tab: activeTab,
+      seq,
+    };
     if (was.tabId !== tabId || !on || !editable || !pages) return;
     if (!local) return;
     if (was.elements === activeTab.elements && was.articles === activeTab.articles) return;
@@ -158,6 +166,8 @@ export function useArticleIntake({
     // render of the editor on each commit (blueprints/article-pages.md "Zones", step 6).
     const pending = relocations.length + goneZones.size + intakes.length;
     if (!intakeHasWork({ was, now: activeTab, held, pending })) return;
+    // The drawings this edit gave something to hold: only they may grow. The ones just taken in fit as planned.
+    const growing = drawingsToGrow(was.tab, activeTab);
     tickTabs((ts) => {
       const out = ts.map((t) => {
         if (t.id !== tabId || t.locked === true) return t;
@@ -222,7 +232,9 @@ export function useArticleIntake({
         for (const [flow, doc] of Object.entries(articlesOf(next)))
           if (!heldNow.has(flow) && hasZoneBlock(doc)) {
             const box = textBoxOf(laid, flow, doc);
-            next = withZonesFitted(next, flow, box.width, box.height, laid);
+            next = withZonesFitted(next, flow, box.width, box.height, laid, {
+              grows: (id) => growing.has(id),
+            });
           }
         return next;
       });
