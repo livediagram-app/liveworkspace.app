@@ -18,6 +18,7 @@ import { isDark } from './colour';
 import { designCss, designFillsIn, type SiteDesignFill } from './site-designs';
 import { animationCss, treeAnimates } from './animation';
 import { LINKED_ITEM_MARK } from './item-link';
+import { PICTURE_MARK } from './pictures';
 import { treeHasLogos } from './render-logo';
 import { treeHasMedia } from './render-media';
 import { atMost, baseCss, BASE_LAYER, ROOT_CLASS, sectionCss, textStylesCss } from './render-css';
@@ -129,6 +130,7 @@ export function siteSharedCss(
     animation?: boolean;
     logos?: boolean;
     itemLinks?: boolean;
+    pictures?: boolean;
     media?: boolean;
   },
 ): string {
@@ -265,6 +267,7 @@ export function renderSitePage(
     animation: sections.some((s) => treeAnimates(sectionRoot(site, s))),
     logos: sections.some((s) => treeHasLogos(sectionRoot(site, s))),
     itemLinks: body.includes(LINKED_ITEM_MARK),
+    pictures: PICTURE_MARK.test(body),
     media: sections.some((s) => treeHasMedia(sectionRoot(site, s))),
   });
   const own: string[] = [];
@@ -276,7 +279,7 @@ export function renderSitePage(
     // A component's tree is shared by every section that shows it: its rules once.
     if (seen.has(root.id)) continue;
     seen.add(root.id);
-    own.push(sectionCss(root));
+    own.push(sectionCss(root, s.variant));
     designFillsIn(root, designs);
   }
   // The Design backgrounds' pictures, in the theme's colours (site-designs.ts).

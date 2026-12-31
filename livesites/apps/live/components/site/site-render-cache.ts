@@ -99,7 +99,10 @@ function renderSection(
     id: section.id,
     kind: section.kind,
     html: renderSectionHtml(site, section, { ...OPTIONS, pageId, connected, h1 }),
-    css: [sectionCss(root), section.kind === 'header' ? stickyHeaderCss(root, OPTIONS) : '']
+    css: [
+      sectionCss(root, section.variant),
+      section.kind === 'header' ? stickyHeaderCss(root, OPTIONS) : '',
+    ]
       .filter(Boolean)
       .join('\n'),
   };
@@ -159,7 +162,7 @@ export function renderEditorPage(
     // The animation rules too, so entrances, Play and a changed animation play on the canvas, and the theme's Motion
     // as the published page draws it (animation.md "The editor and Preview").
     const motion = site.theme.motion !== 'none';
-    shared = `${siteSharedCss(site, { motion, editor: true, animation: true, logos: true, itemLinks: true, media: true })}\n${connectedCss(ALL_CONNECTED)}\n${conceptSectionCss(site.theme, { editor: true })}`;
+    shared = `${siteSharedCss(site, { motion, editor: true, animation: true, logos: true, itemLinks: true, pictures: true, media: true })}\n${connectedCss(ALL_CONNECTED)}\n${conceptSectionCss(site.theme, { editor: true })}`;
     sharedCache.set(site.theme, shared);
   }
   // One `<h1>` a page, as published (site-model.md): its first section after the header's, none on a post page.

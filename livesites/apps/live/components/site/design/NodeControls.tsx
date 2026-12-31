@@ -24,6 +24,7 @@ import { LinkField } from './LinkField';
 import { LogoControls } from './LogoControls';
 import { LiveText } from './LiveText';
 import { OpacityField } from './OpacityField';
+import type { InSection } from './PicturesControls';
 import { TextStylePicker } from './TextStylePicker';
 
 const ALIGN = [
@@ -70,6 +71,7 @@ export function NodeControls({
   logo,
   header,
   base,
+  within,
 }: {
   editor: PropEditor;
   main?: PropEditor | null;
@@ -79,6 +81,8 @@ export function NodeControls({
   header?: PropEditor | null;
   /** The node at Desktop, for what is the same at every size (a background's picture and video). */
   base?: PropEditor | null;
+  /** A picture's section, where it has a choice for all its pictures. */
+  within?: InSection | null;
 }) {
   const { node, props: p, set, bp } = editor;
   const box = node.type === 'stack' || node.type === 'section';
@@ -173,7 +177,12 @@ export function NodeControls({
         <>
           <MediaSwitch base={base ?? editor} />
           <MediaControls editor={editor} base={base ?? editor} />
-          <ImageControls editor={editor} media={node.props.media} />
+          <ImageControls
+            editor={editor}
+            media={node.props.media}
+            base={base ?? editor}
+            within={within}
+          />
         </>
       ) : null}
       {box ? <LayoutControls editor={editor} main={main} /> : null}

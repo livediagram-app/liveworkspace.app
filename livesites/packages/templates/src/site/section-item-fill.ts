@@ -10,7 +10,7 @@ import {
   type SiteNode,
 } from '@livesites/design/site';
 import { columnLines } from './footer-links';
-import { SLOTS, mediaOf, type ImageContent } from './section-kit';
+import { SLOTS, frameOf, mediaOf, type ImageContent } from './section-kit';
 import type { ItemContent } from './section-content';
 import { pointRows, setPointWords } from './section-points';
 import type { ItemGroup } from './section-items';
@@ -56,7 +56,16 @@ export function placeholderItem(kind: SectionKind): ItemContent {
 
 /** A picture node's props showing `image`: its address, description, art, mark and film or embed. */
 export function withPicture(props: NodeProps, image: ImageContent): NodeProps {
-  const { src: _src, alt: _alt, video: _video, embed: _embed, ...rest } = props;
+  const {
+    src: _src,
+    alt: _alt,
+    video: _video,
+    embed: _embed,
+    show: _show,
+    shape: _shape,
+    focus: _focus,
+    ...rest
+  } = props;
   return {
     ...rest,
     ...(image.src ? { src: image.src } : {}),
@@ -64,6 +73,7 @@ export function withPicture(props: NodeProps, image: ImageContent): NodeProps {
     ...(image.art ? { art: image.art } : {}),
     ...(image.mark && props.logo ? { mark: image.mark } : {}),
     ...mediaOf(image),
+    ...frameOf(image),
   };
 }
 
@@ -103,6 +113,10 @@ export function fillItem(item: SiteNode, content: ItemContent, fresh: boolean): 
           // Still a film or an embed, with none chosen yet.
           delete props.video;
           delete props.embed;
+          // How its sibling's picture sits is that picture's: a new one follows the section.
+          delete props.show;
+          delete props.shape;
+          delete props.focus;
         }
         break;
       case SLOTS.itemIcon:

@@ -32,6 +32,7 @@ import {
   type MediaCtx,
   type MediaState,
 } from './render-media';
+import { framedTree, pictureClass } from './pictures';
 import { conceptHtml, conceptOf } from './concept-graphic';
 import { darkScope } from './dark-scope';
 import { darkPalette, isPoster, LONG_HEADING } from './theme';
@@ -448,7 +449,7 @@ function nodeHtml(node: SiteNode, ctx: Ctx, section?: SiteSection): string {
         ? `<img src="${escapeHtml(src)}" alt="${escapeHtml(p.alt ?? '')}" loading="lazy" decoding="async">`
         : artSvg(p.art ?? 'blob', node.id);
       const label = !src && p.alt ? ` role="img" aria-label="${escapeHtml(p.alt)}"` : '';
-      return `<figure ${attrs(node, 'ls-img')}${label}>${inner}</figure>`;
+      return `<figure ${attrs(node, `ls-img${pictureClass(p)}`)}${label}>${inner}</figure>`;
     }
     case 'icon':
       return `<span ${attrs(node, 'ls-icon')}>${iconSvg(p.icon)}</span>`;
@@ -604,5 +605,9 @@ export function renderSectionHtml(
   section: SiteSection,
   options: RenderOptions = {},
 ): string {
-  return nodeHtml(sectionRoot(site, section), ctxOf(site, options), section);
+  return nodeHtml(
+    framedTree(sectionRoot(site, section), section.variant),
+    ctxOf(site, options),
+    section,
+  );
 }

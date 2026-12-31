@@ -21,8 +21,10 @@ import {
   backdropRestoreDecls,
   backdropSavedDecls,
   boxesWithGround,
+  FOCUS_POSITION,
   hasBackdrop,
 } from './render-backdrop';
+import { framedTree, pictureRules, type FramedNode } from './pictures';
 import { itemLinkRules } from './item-link';
 import { mediaRules } from './media-css';
 import { logoBaseRules, logoLookDecls, marqueeDecls } from './render-logo';
@@ -278,6 +280,26 @@ export const LONG_CLASSES = ['ls-longer', 'ls-long'] as const;
 /** The class that draws a short hero heading as a poster. */
 export const POSTER_CLASS = 'ls-poster';
 
+/** A picture's own frame, and the part of one cut to its frame that is kept (pictures.ts). */
+function pictureDecls(
+  node: FramedNode,
+  p: NodeProps,
+  parentDirection: string | undefined,
+  out: Decls,
+): void {
+  if (p.show === 'own') {
+    out['aspect-ratio'] = 'auto';
+    out['--ls-fit'] = 'contain';
+    // Beside words that are taller, it keeps its shape rather than stretching to them.
+    if (parentDirection === 'row') out['align-self'] = 'center';
+  }
+  if (p.show === 'whole') {
+    if (node.most) out['--ls-pm'] = `${node.most}px`;
+    // Flush in a card or a panel, the card's own colour is its ground.
+    if (p.radius === 'none') out.background = 'none';
+  } else if (p.focus && p.focus !== 'center') out['--ls-pk'] = FOCUS_POSITION[p.focus];
+}
+
 /** A node's declarations at one breakpoint. */
 export function nodeDecls(node: SiteNode, bp: Breakpoint, parentDirection?: string): Decls {
   const p = resolveProps(node, bp);
@@ -344,6 +366,7 @@ export function nodeDecls(node: SiteNode, bp: Breakpoint, parentDirection?: stri
         out['aspect-ratio'] = p.media && p.aspect === 'auto' ? '16 / 9' : shapeOf(p.aspect);
       // Fit shows the whole picture inside the frame; Fill (the default) crops it to fill the frame.
       if (p.fit === 'contain') out['--ls-fit'] = 'contain';
+      pictureDecls(node, p, parentDirection, out);
       if (p.imageWidth) {
         // A fixed width, never wider than the space it sits in; it no longer grows or stretches to fill.
         out.width = `min(100%, ${p.imageWidth}px)`;
@@ -421,8 +444,10 @@ export function hiddenEverywhere(node: Pick<SiteNode, 'props' | 'overrides'>): b
   );
 }
 
-/** Every rule of a section's tree: Desktop rules, then Tablet's and Phone's changes as container queries. */
-export function sectionCss(root: SiteNode): string {
+/** Every rule of a section's tree, drawn in the layout `variant`: Desktop rules, then Tablet's and Phone's changes as container queries. */
+export function sectionCss(section: SiteNode, variant?: string): string {
+  // Each picture's Show, Shape and Size settled on it, as the HTML draws it (pictures.ts).
+  const root = framedTree(section, variant);
   const base: string[] = [];
   const tablet: string[] = [];
   const phone: string[] = [];
@@ -526,6 +551,7 @@ export function baseCss(options: {
   media?: boolean;
   logos?: boolean;
   itemLinks?: boolean;
+  pictures?: boolean;
   editor?: boolean;
 }): string {
   const R = `.${ROOT_CLASS}`;
@@ -616,6 +642,8 @@ export function baseCss(options: {
       : []),
     // Videos and embeds, only on a page that draws one (media-css.ts).
     ...(options.media ? mediaRules(R, CONTAINER_NAME, options) : []),
+    // A picture shown whole, or kept to a part, only on a page that draws one (pictures.ts).
+    ...(options.pictures ? pictureRules(R) : []),
     // A Work project's link, only on a page that draws one (item-link.ts).
     ...(options.itemLinks ? itemLinkRules(R, options.motion) : []),
   ];

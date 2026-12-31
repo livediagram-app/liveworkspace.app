@@ -6,7 +6,14 @@
 // them again. The section-level leftovers sit in one hidden group at the section's end; an item's own leftovers (a
 // portrait the layout leaves out) sit hidden inside that item.
 import type { SectionKind, SiteNode } from '@livesites/design/site';
-import { SLOTS, mediaOf, node, type ButtonContent, type ImageContent } from './section-kit';
+import {
+  SLOTS,
+  frameOf,
+  mediaOf,
+  node,
+  type ButtonContent,
+  type ImageContent,
+} from './section-kit';
 import type { ItemContent, SectionContent } from './section-content';
 
 /** The hidden group a section keeps the rest of its content in. */
@@ -24,6 +31,7 @@ const imageNode = (slot: string, img: ImageContent | undefined): SiteNode | null
         ...(img.art ? { art: img.art } : {}),
         ...(img.mark ? { mark: img.mark } : {}),
         ...mediaOf(img),
+        ...frameOf(img),
         ...hide,
       })
     : null;
@@ -52,6 +60,7 @@ const sameImage = (a: ImageContent | undefined, b: ImageContent | undefined) =>
     (a.src ?? '') === (b.src ?? '') &&
     (a.alt ?? '') === (b.alt ?? '') &&
     JSON.stringify(mediaOf(a)) === JSON.stringify(mediaOf(b)) &&
+    JSON.stringify(frameOf(a)) === JSON.stringify(frameOf(b)) &&
     (!a.art || a.src || a.art === b.art) &&
     (!a.mark || a.src || a.mark === b.mark));
 

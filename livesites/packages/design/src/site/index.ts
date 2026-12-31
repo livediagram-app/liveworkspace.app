@@ -27,6 +27,7 @@ export * from './theme-edit';
 export * from './page-transition';
 export * from './site-steps';
 export * from './site-pictures';
+export * from './pictures';
 export * from './render-art';
 export * from './render-css';
 export * from './render-backdrop';

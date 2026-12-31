@@ -5,15 +5,23 @@ import type { NodeProps, SectionKind, SiteNode } from '@livesites/design/site';
 /** Each kind's own, by the root's props. */
 const LOOK_KEYS: Partial<Record<SectionKind, readonly (keyof NodeProps)[]>> = {
   header: ['sticky'],
-  features: ['details'],
+  features: ['details', 'pictures'],
+  work: ['pictures'],
+  gallery: ['pictures'],
+  hero: ['pictures'],
 };
 
-export type SectionLook = Pick<NodeProps, 'sticky' | 'details'>;
+export type SectionLook = Pick<NodeProps, 'sticky' | 'details' | 'pictures'>;
 
 const EVERY = [...new Set(Object.values(LOOK_KEYS).flat())];
 
 const pick = (from: NodeProps, keys: readonly (keyof NodeProps)[]): SectionLook =>
   Object.fromEntries(keys.flatMap((k) => (from[k] === undefined ? [] : [[k, from[k]]])));
+
+/** What a new section of a kind starts with: a project's picture is shown whole. */
+export const NEW_LOOK: Partial<Record<SectionKind, SectionLook>> = {
+  work: { pictures: { show: 'whole' } },
+};
 
 /** The look a section's root holds, or undefined for none. */
 export function lookOf(root: SiteNode): SectionLook | undefined {

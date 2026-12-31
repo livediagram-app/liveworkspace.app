@@ -25,7 +25,7 @@ import type {
 } from '@livesites/templates/site';
 import type { SiteButtonInput } from '@livesites/api-schema';
 import { pageOf, sectionOf, type Added } from './refs';
-import { lookOf } from './look';
+import { frameGiven, lookOf } from './look';
 import { SiteRefused } from './refused';
 
 const ITEMS_MAX = 24;
@@ -50,7 +50,11 @@ function words(
 
 function picture(v: unknown, field: string): ImageContent | undefined {
   if (v === undefined || v === null) return undefined;
-  if (!isRecord(v)) throw new SiteRefused('invalid_change', `${field} is { src, alt, art, mark }.`);
+  if (!isRecord(v))
+    throw new SiteRefused(
+      'invalid_change',
+      `${field} is { src, alt, art, mark, show, keep, shape }.`,
+    );
   const src = words(v.src, `${field}.src`, 2000);
   if (src !== undefined && src !== '' && !safeSrc(src))
     throw new SiteRefused('invalid_change', `${field}.src is an https address of a picture.`);
@@ -80,6 +84,7 @@ function picture(v: unknown, field: string): ImageContent | undefined {
     ...(alt ? { alt } : {}),
     ...(art ? { art } : {}),
     ...(mark ? { mark } : {}),
+    ...frameGiven(v, field),
   };
 }
 
@@ -211,6 +216,7 @@ const CONTENT_KEYS = new Set([
   'concept',
   // A section's own look (./look.ts).
   'details',
+  'pictures',
 ]);
 
 // The parts null (or empty words) takes away, of a section and of an item: as a null prop is cleared by set_node.
@@ -258,13 +264,13 @@ export function givenOf(site: Site, v: unknown, added: Added): GivenContent {
   if (!isRecord(v))
     throw new SiteRefused(
       'invalid_change',
-      'content is { eyebrow, heading, body, note, brand, image, buttons, items, fields, concept, details }.',
+      'content is { eyebrow, heading, body, note, brand, image, buttons, items, fields, concept, details, pictures }.',
     );
   const unknown = Object.keys(v).filter((k) => !CONTENT_KEYS.has(k));
   if (unknown.length)
     throw new SiteRefused(
       'invalid_change',
-      `content takes eyebrow, heading, body, note, brand, image, buttons, items, fields, concept and details, not ${unknown.join(', ')}.`,
+      `content takes eyebrow, heading, body, note, brand, image, buttons, items, fields, concept, details and pictures, not ${unknown.join(', ')}.`,
     );
   const out: SectionContent = {};
   for (const k of SECTION_WORDS) {
@@ -327,6 +333,7 @@ const PROP_TAKES: Readonly<Record<keyof NodeProps, string>> = {
   spacing: 'none, tight, compact, normal or roomy',
   width: 'narrow, normal, wide, wider or full',
   tall: 'true or false',
+  pictures: 'use fill_section with content.pictures { show, shape, size }',
   details: 'use fill_section with content.details: a Features section lays its items out for it',
   sticky: 'true or false: a header that stays in view (set_header does this)',
   background: `a colour { "token": <palette role> } or { "hex": "#rrggbb" }; or { "kind": "gradient", "from": <colour>, "to": <colour>, "angle"?: degrees, "moving"?: true }, { "kind": "design", "design": ${SITE_DESIGNS.map((d) => `"${d}"`).join(' | ')}, "variant"?: <one of the design's styles>, "intensity"?: 0.1 to 1, "moving"?: true (a design that moves) }, { "kind": "pattern", "pattern": "dots" | "grid" | "lines", "ground"?: <colour>, "ink"?: <colour> }`,
@@ -350,6 +357,11 @@ const PROP_TAKES: Readonly<Record<keyof NodeProps, string>> = {
   art: `a built-in picture: ${BUILT_IN_IMAGES.map((b) => b.id).join(', ')}`,
   aspect: '"16/9", "4/3", "1/1", "3/4", "21/9" (any w/h) or "auto"',
   fit: 'cover or contain',
+  show: "whole, own or fill: this picture's own choice in a section with one for all of them (null follows the section's)",
+  shape:
+    '"16/9", "4/3", "1/1", "4/5" (any w/h): this frame whatever its layout (null follows the section)',
+  focus:
+    'the part kept when the picture is cut to its frame: top-left, top, top-right, left, center, right, bottom-left, bottom or bottom-right',
   imageWidth: 'px, 24 to 1280',
   logo: "true: the picture is drawn as a logo (a Logos section's), as tall as its section's logoHeight",
   mark: `a built-in logo mark a logo draws while it has no picture: ${LOGO_MARKS.map((m) => m.id).join(', ')}`,
@@ -391,8 +403,8 @@ export function propsOf(site: Site, v: unknown, added: Added): NodeProps {
         'prop_invalid',
         'A video or an embed is set with { "op": "set_media", "section", "url" }, which reads the link first.',
       );
-    if (key === 'details')
-      throw new SiteRefused('prop_invalid', `details: ${PROP_TAKES.details}.`);
+    if (key === 'details' || key === 'pictures')
+      throw new SiteRefused('prop_invalid', `${key}: ${PROP_TAKES[key]}.`);
     if (!Object.hasOwn(PROP_TAKES, key))
       throw new SiteRefused(
         'prop_invalid',

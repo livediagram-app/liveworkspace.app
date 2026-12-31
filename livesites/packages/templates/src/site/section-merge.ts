@@ -122,7 +122,15 @@ export function mergeContent(
   for (const k of ['eyebrow', 'heading', 'body', 'note', 'brand'] as const) {
     if (g[k] !== undefined) out[k] = g[k];
   }
-  if (g.look) out.look = { ...own.look, ...g.look };
+  if (g.look) {
+    const pictures = Object.fromEntries(
+      Object.entries({ ...own.look?.pictures, ...g.look.pictures }).filter(
+        ([, v]) => v !== undefined,
+      ),
+    );
+    const { pictures: _pictures, ...look } = { ...own.look, ...g.look };
+    out.look = { ...look, ...(Object.keys(pictures).length ? { pictures } : {}) };
+  }
   if (g.image) out.image = mergePicture(own.image, g.image, films);
   if (g.buttons) out.buttons = g.buttons.map((b, i) => mergeButton(own.buttons?.[i], b));
   if (g.fields) out.fields = g.fields.map((f, i) => mergeField(kind, own.fields?.[i], f));

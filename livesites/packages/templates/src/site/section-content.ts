@@ -4,7 +4,7 @@
 import { hiddenEverywhere } from '@livesites/design/site';
 import type { NodeProps, SiteConcept, SiteLink, SiteNode } from '@livesites/design/site';
 import { lookOf, type SectionLook } from './section-look';
-import { SLOTS, mediaOf, type ButtonContent, type ImageContent } from './section-kit';
+import { SLOTS, frameOf, mediaOf, type ButtonContent, type ImageContent } from './section-kit';
 
 export type ItemContent = {
   title?: string;
@@ -64,6 +64,7 @@ const imageOf = (n: SiteNode): ImageContent => ({
   ...(n.props.art ? { art: n.props.art } : {}),
   ...(n.props.mark ? { mark: n.props.mark } : {}),
   ...mediaOf(n.props),
+  ...frameOf(n.props),
 });
 const buttonOf = (n: SiteNode): ButtonContent => ({
   text: textOf(n),

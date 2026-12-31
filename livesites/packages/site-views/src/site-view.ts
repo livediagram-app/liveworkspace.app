@@ -138,9 +138,20 @@ function sectionLine(
       ` (${s.source.itemId})`,
     ]);
   if (root.props.sticky) parts.push(['stays in view']);
+  parts.push(...lookWords(root.props));
   if (hasOverrides(root)) parts.push(['overrides']);
   if (s.kind === 'concept') parts.push(...conceptWords(site, s, max(CONCEPT_TEXT_MAX)));
   return joined(parts, ', ');
+}
+
+/** A section's own look: how its pictures sit in their frames, and where its items' details do. */
+function lookWords({ pictures, details }: NodeProps): Line[] {
+  const { show, shape, size } = pictures ?? {};
+  const said = [show, shape && `shape ${shape}`, size && `size ${size}`].filter(Boolean);
+  return [
+    ...(said.length ? [[`pictures ${said.join(' ')}`]] : []),
+    ...(details ? [[`details ${details}`]] : []),
+  ];
 }
 
 /** A Concept Graphic's rows in order (each note where its graphic draws one) and its centre where it draws one. */
@@ -188,6 +199,9 @@ const SHOWN: readonly (keyof NodeProps)[] = [
   'icon',
   'fieldKind',
   'placeholder',
+  'show',
+  'shape',
+  'focus',
   'hidden',
   'background',
   'color',

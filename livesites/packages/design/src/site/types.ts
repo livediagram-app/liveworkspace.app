@@ -8,6 +8,7 @@
 
 import type { SiteConcept } from './concept-graphic';
 import type { CardSlot } from '@liveworkspace/connected-content/cards-slots';
+import type { PicturesLook, PictureShow } from './pictures';
 import type { MediaLook, MediaMode, SiteEmbed, SiteVideo } from './media';
 
 // --- Breakpoints --------------------------------------------------------------------------------------------------
@@ -368,6 +369,8 @@ export type NodeProps = {
   width?: ContentWidth;
   /** The section fills the window's height (a hero). */
   tall?: boolean;
+  /** How the section's pictures sit in their frames (pictures.ts), at every size. Absent is as the layout draws them. */
+  pictures?: PicturesLook;
   /** Where a Features section's items show their detail (a date, a price): on the section's root, for the layouts
    *  that build from it. Absent is `above`. */
   details?: FeatureDetails;
@@ -426,6 +429,13 @@ export type NodeProps = {
   aspect?: string;
   /** `cover` fills the frame, cropping the picture (Fill); `contain` shows all of it (Fit). Absent is cover. */
   fit?: 'cover' | 'contain';
+  /** This picture's own choice in a section that has one for all of them: whole in its frame, a frame of its own shape,
+   *  or filling it. Absent follows the section's, else `fit`. */
+  show?: PictureShow;
+  /** The frame's shape chosen for this picture, whatever its layout's (`aspect`); absent is the layout's. */
+  shape?: string;
+  /** The part kept in view when the picture is cut to its frame. Absent is center. */
+  focus?: BgFocus;
   /** A fixed width in px (at most the space it sits in); absent fills the width it is given. */
   imageWidth?: number;
   // A video or an embed in the picture's place (./media.ts), the same at every size but for its height
