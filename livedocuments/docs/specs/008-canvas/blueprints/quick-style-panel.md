@@ -148,7 +148,7 @@ ownerId })` → `{ overrides, setOverride(role, slot, hex), clearOverride(role, 
   **Clear override** while the slot is overridden, else the theme note. **Use** (or Enter in the
   editor's hex field with a valid colour) calls `onSave(hex)` lower-cased and closes; an invalid hex
   does nothing. Portalled to `body`,
-  `fixed`, `z-[calc(var(--z-popover)+2)]`; placed right of the row's popover (`[data-anchored-popover]`, 8 px from it), else left of it when the viewport has no room there, top at the
+  `fixed`, `z-[calc(var(--z-menu)+2)]`; placed right of the row's popover (`[data-anchored-popover]`, 8 px from it), else left of it when the viewport has no room there, top at the
   swatch's top, clamped into the viewport. Opens with focus on the editor's square; Escape, Use or a
   pointer-down outside closes it and returns focus to the swatch.
 - Opening: `contextmenu` on a slot 1-6 swatch (mouse, the context-menu key and Shift+F10 all
@@ -325,7 +325,7 @@ popover (each `TitlePopoverButton`'s) and the swatch being edited.
 - Three-option rows: three equal buttons, 28 px tall, glyph-only; selected = `bg-brand-50
 text-brand-700 ring-brand-300`, dark `bg-brand-500/15 text-brand-200`.
 - `SwatchOverridePopover` sits beside `[data-anchored-popover]` (the row's popover), above popovers
-  (`z-[calc(var(--z-popover)+2)]`), and joins the popover stack (`usePopoverLayer`), so Escape closes
+  (`z-[calc(var(--z-menu)+2)]`), and joins the popover stack (`usePopoverLayer`), so Escape closes
   it alone and a press in it is not outside the row's popover.
 
 Copy: buttons "Stroke", "Fill", "Text", "Width", "Line", "Align", "Icon"; popover titles "Stroke",

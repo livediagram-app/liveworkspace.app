@@ -78,7 +78,7 @@ export function LockedElementMenu({
             onClick={(e) => e.stopPropagation()}
             onDoubleClick={(e) => e.stopPropagation()}
             style={{ left, top, width: WIDTH }}
-            className="fixed z-[var(--z-overlay,50)] rounded-lg outline-none border border-slate-200 bg-white py-1.5 shadow-lg dark:border-slate-700 dark:bg-slate-900"
+            className="fixed z-[var(--z-menu)] rounded-lg outline-none border border-slate-200 bg-white py-1.5 shadow-lg dark:border-slate-700 dark:bg-slate-900"
           >
             <p
               {...{ [MENU_LABEL_ATTR]: '' }}

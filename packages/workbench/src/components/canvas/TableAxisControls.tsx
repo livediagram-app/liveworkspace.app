@@ -269,7 +269,7 @@ export function TableAxisMenuPortal({
           ref={attach}
           {...surfaceProps}
           data-table-ui
-          className={`pointer-events-auto fixed z-[var(--z-overlay)] ${
+          className={`pointer-events-auto fixed z-[var(--z-menu)] ${
             // The menu is wider where it carries the Highlight Column row.
             onToggleHighlight ? 'w-40' : 'w-36'
           } animate-pop-in rounded-lg border border-slate-200 bg-white/90 p-1 shadow-lg backdrop-blur-sm dark:border-slate-700 dark:bg-slate-800/90 ${

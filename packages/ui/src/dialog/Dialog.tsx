@@ -12,6 +12,8 @@ import {
   type ViewTransitionClassPerType,
 } from 'react';
 import { Portal } from '../Portal';
+import { useMenuKind } from '../menu/menu-tree';
+import { FROM_MENU_ATTR } from '../menu/useCloseForDialog';
 import { useBackCloses } from '../useBackCloses';
 import { useEscape } from '../useEscape';
 import { useFocusTrap, type FocusTrapInitial } from '../useFocusTrap';
@@ -209,6 +211,8 @@ export function Dialog({
   // drawn in Tools is a modal, as is any dialog opened with no slot waiting.
   const slot = useDialogSlot();
   const insideInline = useContext(DialogInlineContext);
+  // Drawn by a menu, which has to stay for it: over that menu, where any other dialog closes it.
+  const inMenu = useMenuKind() !== null;
   const waiting = insideInline || modal ? 0 : openSlotSeq(slot);
   // A modal-only dialog opening from Tools: Tools closes behind it.
   useEffect(() => {
@@ -340,6 +344,7 @@ export function Dialog({
       role="dialog"
       aria-modal="true"
       data-dialog-panel=""
+      {...(inMenu ? { [FROM_MENU_ATTR]: '' } : null)}
       aria-labelledby={titleId}
       aria-label={ariaLabel}
       tabIndex={-1}
@@ -407,7 +412,7 @@ export function Dialog({
               }
             : fitted.layer
         }
-        className={`fixed inset-0 z-[var(--z-modal)] flex animate-fade-in items-center justify-center ${
+        className={`fixed inset-0 ${inMenu ? 'z-[calc(var(--z-menu)+1)]' : 'z-[var(--z-modal)]'} flex animate-fade-in items-center justify-center ${
           phoneSheet ? 'max-sm:items-end ' : ''
         }${BACKDROPS[backdrop]}`}
         onClick={(e) => {

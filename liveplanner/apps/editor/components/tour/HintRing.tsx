@@ -76,7 +76,7 @@ export function HintRing({
     <span
       aria-hidden
       data-hint-ring=""
-      className="pointer-events-none fixed z-[var(--z-toast)] animate-fade-in rounded-[10px] border-2 border-brand-500 shadow-[0_0_0_4px_color-mix(in_srgb,var(--color-brand-500)_22%,transparent)] dark:border-brand-400"
+      className="pointer-events-none fixed z-[calc(var(--z-menu)+1)] animate-fade-in rounded-[10px] border-2 border-brand-500 shadow-[0_0_0_4px_color-mix(in_srgb,var(--color-brand-500)_22%,transparent)] dark:border-brand-400"
       style={box}
     />
   );

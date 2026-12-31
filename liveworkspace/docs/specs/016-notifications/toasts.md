@@ -300,8 +300,8 @@ chrome/bar-gaps`) checks every editor's cluster, the Explorer's bottom bar and t
   over toasts** (`--z-menu`; owner, Work Tracker 2088: "It should appear on top of toasts"): a right-click or ⋯ menu, its
   submenus, the Create menu and an editor's menus, so every item can be pressed, and a toast that arrives while one is
   open stays behind it. What a menu opens in place stands over the menu: a submenu or a picker, then a confirmation, then
-  a hint. A dialog opened from a menu closes the menu first. A menu drawn in its page's header, not over the page,
-  keeps the header's place.
+  a hint. A dialog opened from a menu closes the menu first. A menu drawn in place in its bar (a site header's
+  account menu, the zoom levels), not over the page, keeps the bar's place.
 - **One stack per page.** A page has one toast stack and one list: the Explorer panel inside an editor raises its
   toasts into the editor's stack, never a second one.
 

@@ -170,7 +170,7 @@ export function ToolbarDropdown({
               top: at?.top ?? 0,
               visibility: at ? 'visible' : 'hidden',
             }}
-            className={`fixed z-[var(--z-popover)] rounded-md border border-slate-200 bg-white py-1 text-sm shadow-lg dark:border-slate-700 dark:bg-slate-900 ${menuClassName}`}
+            className={`fixed z-[calc(var(--z-menu)+1)] rounded-md border border-slate-200 bg-white py-1 text-sm shadow-lg dark:border-slate-700 dark:bg-slate-900 ${menuClassName}`}
           >
             {children}
           </div>

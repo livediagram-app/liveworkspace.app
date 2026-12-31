@@ -322,7 +322,7 @@ export function TabMenu({
           data-tour-id="tab-menu"
           onContextMenu={(e) => e.preventDefault()}
           onClose={onClose}
-          zClassName="z-[var(--z-modal)]"
+          zClassName="z-[var(--z-menu)]"
           // It stands for the whole tab, as the other phone sheets stand for a panel: the canvas dims behind it, and a
           // tap there closes it (Work Tracker 1799).
           scrim
@@ -353,7 +353,7 @@ export function TabMenu({
         onContextMenu={(e) => e.preventDefault()}
         // lvd-menu-stagger cascades the direct children in one at a time, the element context menu's falling-stack
         // entrance; animate-fade-in matches its whole-menu fade (each editor's globals.css).
-        className="lvd-menu-stagger animate-fade-in fixed z-[var(--z-modal)] flex w-56 outline-none flex-col rounded-md border border-slate-200 bg-white py-1 text-sm shadow-lg dark:border-slate-700 dark:bg-slate-900 dark:shadow-slate-950/40"
+        className="lvd-menu-stagger animate-fade-in fixed z-[var(--z-menu)] flex w-56 outline-none flex-col rounded-md border border-slate-200 bg-white py-1 text-sm shadow-lg dark:border-slate-700 dark:bg-slate-900 dark:shadow-slate-950/40"
         style={{
           // Anchor mode pins the menu's right edge to the ⋯ and grows up-left; point mode pins its top-left to the
           // cursor and grows down (or up, with openUp).

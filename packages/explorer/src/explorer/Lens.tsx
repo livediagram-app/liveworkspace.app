@@ -314,7 +314,7 @@ function ChipListbox({
           aria-activedescendant={optionId(active)}
           tabIndex={0}
           onKeyDown={onKeyDown}
-          className="fixed z-50 w-56 rounded-md border border-slate-200 bg-white py-1 text-sm shadow-lg focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 dark:border-slate-700 dark:bg-slate-900 dark:shadow-slate-950/40"
+          className="fixed z-(--z-menu) w-56 rounded-md border border-slate-200 bg-white py-1 text-sm shadow-lg focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 dark:border-slate-700 dark:bg-slate-900 dark:shadow-slate-950/40"
           style={{ left: pos.left, top: pos.top }}
         >
           {chip.options.map((option, index) => (
