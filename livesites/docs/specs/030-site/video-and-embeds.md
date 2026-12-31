@@ -88,9 +88,9 @@ is open, because the realtime room carries comments and presence, which a site's
 - **Never comments.** A site link is a content-only pass: the file's app answers it as it answers a Community post's
   link, with comments, comment authors, assignees and mentions taken out on the server, and never lets it in the
   realtime room. It can't be used to copy the file, or to find the file in Shared With Me.
-- **It says so first.** The window's line is "Shown live on your site, for looking only. Publishing lets every visitor
-  see it.", and the settings keep a note, "Anyone who visits the site can see this file.", with **Stop Sharing**, which
-  removes the link at once, on the live site too.
+- **It says so first.** The window's line is "Publishing lets every visitor see it, for looking only.", short enough
+  to be read whole on a phone, and the settings keep a note, "Anyone who visits the site can see this file.", with
+  **Stop Sharing**, which removes the link at once, on the live site too.
 - **A share password or a sign-in rule** on the file closes its site link, as it does a Community post's. The person
   is told when they add it, and again at a publish.
 - **Gone.** A file that is deleted, archived, or no longer shared opens nothing. At a publish the page is built with

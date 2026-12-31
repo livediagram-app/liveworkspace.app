@@ -28,8 +28,8 @@ const LiveEmbedPicker = dynamic(
   { ssr: false },
 );
 
-export const FILE_LINE =
-  'Shown live on your site, for looking only. Publishing lets every visitor see it.';
+/** Read whole in the window's two-line header on a phone. */
+export const FILE_LINE = 'Publishing lets every visitor see it, for looking only.';
 
 export function AddEmbedDialog({
   ownerId,
