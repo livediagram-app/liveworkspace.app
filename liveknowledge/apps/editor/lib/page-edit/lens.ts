@@ -5,6 +5,7 @@
 // runs and lowered back after it (useEditorDocument), which is how the draft is written. Pure.
 import {
   DRAFT_FLOW,
+  draftHavingMade,
   draftOf,
   holdsDraft,
   pagesOf,
@@ -63,6 +64,21 @@ export function pageReadLens(tab: Tab, lock: boolean): Tab {
 /** Who is changing the draft, and when, for its record. */
 export type LensWriter = { by: string; now: () => number };
 
+// The elements a change added to the page, by id. Not a margin note's marker: that goes with its words (withDraftDiscarded).
+function addedElements(before: Tab, after: Tab): string[] {
+  if (after.elements === before.elements) return [];
+  // A drag's frames change elements and add none: told apart without a set of ids.
+  if (
+    after.elements.length === before.elements.length &&
+    after.elements.every((el, i) => el.id === before.elements[i]!.id)
+  )
+    return [];
+  const had = new Set(before.elements.map((el) => el.id));
+  return after.elements
+    .filter((el) => !had.has(el.id) && el.type !== 'article-note')
+    .map((el) => el.id);
+}
+
 /**
  * The real tab after a change made through the edit lens. The saved writing and the saved page's height are put
  * back; what the change wrote under the saved flow's id and the page height it laid out go to the draft, which the
@@ -80,8 +96,9 @@ export function lowerPage(real: Tab, lifted: Tab, mapped: Tab, writer: LensWrite
   const heightAfter = heightOf(mapped, flow);
   const heightChanged = heightAfter !== undefined && heightAfter !== heightBefore;
   const draft = draftOf(real);
+  const made = addedElements(lifted, mapped);
   // No draft and only the saved page's own height settled: that is the saved page's, as it always was.
-  if (!draft && !writingChanged) return mapped;
+  if (!draft && !writingChanged && made.length === 0) return mapped;
   const savedHeight = heightOf(real, flow);
   const keptPages =
     savedHeight !== undefined
@@ -97,18 +114,25 @@ export function lowerPage(real: Tab, lifted: Tab, mapped: Tab, writer: LensWrite
   };
   delete base.draft;
   if (!draft) {
-    return withDraftMade(
+    // Something added and no word changed (a picture dropped on the page) makes one too: Cancel then takes it off.
+    const writing = now ?? savedWriting;
+    if (!writing) return mapped;
+    const drafted = withDraftMade(
       base,
-      now!,
+      writing,
       writer.by,
       writer.now(),
       heightChanged ? heightAfter : undefined,
     );
+    return made.length === 0
+      ? drafted
+      : { ...drafted, draft: draftHavingMade(drafted.draft!, made) };
   }
   // The record moves only as far as the change asks: a typing stream within a minute keeps it as it is.
-  const touched = writingChanged
-    ? touchedDraft(draft.record, writer.by, writer.now())
-    : draft.record;
+  const touched = draftHavingMade(
+    writingChanged ? touchedDraft(draft.record, writer.by, writer.now()) : draft.record,
+    made,
+  );
   // Unmoved, the stored record itself, so the sync sees nothing to send for it.
   const record = heightChanged
     ? { ...touched, height: heightAfter }

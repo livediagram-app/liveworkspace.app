@@ -5,6 +5,7 @@ import {
   draftOf,
   holdsDraft,
   savedArticleOf,
+  withDraftDiscarded,
   withDraftMade,
   withDraftSaved,
   type ArticleBlock,
@@ -176,5 +177,49 @@ describe('lifting and lowering the tabs', () => {
     // A tab the map added comes through as it is.
     const added = lowerTabs(ts, lifted, [...lifted, { ...page(), id: 't3' }], 't1', writer());
     expect(added).toHaveLength(3);
+  });
+});
+
+describe('elements added while editing', () => {
+  const el = (id: string, type = 'shape') =>
+    ({ id, type, shape: 'square', x: 0, y: 0, width: 10, height: 10 }) as Tab['elements'][number];
+  const add = (real: Tab, ...els: Tab['elements']) => {
+    const lifted = pageEditLens(real);
+    return lowerPage(real, lifted, { ...lifted, elements: [...lifted.elements, ...els] }, writer());
+  };
+
+  it('make a draft that names them, so Cancel leaves the page as it was', () => {
+    const real = { ...page(), elements: [el('was')] };
+    const once = add(real, el('a'));
+    expect(draftOf(once)!.record.made).toEqual(['a']);
+    expect(textOf(draftOf(once)!.flow)).toEqual(['Saved']);
+    const twice = add(once, el('b'), el('note', 'article-note'));
+    expect(draftOf(twice)!.record.made).toEqual(['a', 'b']);
+    // Added with words, in one change, as a paste does.
+    const lifted = pageEditLens(real);
+    const both = lowerPage(
+      real,
+      lifted,
+      typed({ ...lifted, elements: [el('was'), el('c')] }, 'New'),
+      writer(),
+    );
+    expect(draftOf(both)!.record.made).toEqual(['c']);
+    expect(withDraftDiscarded(both)).toEqual(real);
+  });
+
+  it('are not the ones moved, changed or taken away', () => {
+    const real = { ...page(), elements: [el('one'), el('two')] };
+    const lifted = pageEditLens(real);
+    for (const elements of [
+      [{ ...el('one'), x: 9 }, el('two')],
+      [el('two')],
+      [el('two'), el('one')],
+    ] as Tab['elements'][])
+      expect(holdsDraft(lowerPage(real, lifted, { ...lifted, elements }, writer()))).toBe(false);
+  });
+
+  it('are kept as made on a page whose writing is gone', () => {
+    const real = { ...page(), articles: {} };
+    expect(holdsDraft(add(real, el('a')))).toBe(false);
   });
 });

@@ -13,6 +13,7 @@ import { withEmptyNoteMarkersRemoved } from './article-note-anchors';
 import { articleNoteIds, withNoteMarkersRemoved } from './article-notes';
 import { withArticleFlow } from './article-pages';
 import { withArticlePageHeight } from './knowledgebase-page';
+import { withMadeRemoved, withZonesAsSaved } from './page-draft-elements';
 import { pagesOf } from './page';
 import { titleNameOf } from './page-title';
 import type { Tab } from './tab-type';
@@ -25,6 +26,8 @@ export const DRAFT_KEEP_MS = 30 * 24 * 60 * 60 * 1000;
 export const DRAFT_TOUCH_MS = 60_000;
 /** A person's display name, cut as presence cuts it. */
 export const DRAFT_BY_MAX = 80;
+/** The most added elements a draft's record names, the newest kept: the record is sent whole each time it changes. */
+export const DRAFT_MADE_MAX = 2_000;
 
 export type TabDraft = {
   // Who last changed the draft (their display name) and when (ms since the epoch).
@@ -34,6 +37,9 @@ export type TabDraft = {
   height?: number;
   // Each saved block's print when the draft was made, by block id: what Save merges an agent's write against.
   base: Record<string, string>;
+  // The elements added to the page while it was edited (a picture, a drawing's shapes), by id: they are the page's own,
+  // not the draft's writing, so throwing the draft away takes them off. Absent with none.
+  made?: string[];
 };
 
 export const isDraftFlow = (flow: string): boolean => flow === DRAFT_FLOW;
@@ -58,7 +64,17 @@ export function parseTabDraft(v: unknown): TabDraft | undefined {
   const out: TabDraft = { by: cutText(v.by, DRAFT_BY_MAX), at: v.at, base };
   if (typeof v.height === 'number' && Number.isFinite(v.height) && v.height > 0)
     out.height = v.height;
+  if (Array.isArray(v.made)) {
+    const made = v.made.filter((id): id is string => typeof id === 'string' && id.length > 0);
+    if (made.length > 0) out.made = made.slice(-DRAFT_MADE_MAX);
+  }
   return out;
+}
+
+/** The record with `ids` among the elements added while editing: the same record for none. */
+export function draftHavingMade(record: TabDraft, ids: readonly string[]): TabDraft {
+  if (ids.length === 0) return record;
+  return { ...record, made: [...(record.made ?? []), ...ids].slice(-DRAFT_MADE_MAX) };
 }
 
 const savedCache = new WeakMap<object, Readonly<Record<string, ArticleFlow>>>();
@@ -188,8 +204,20 @@ export function touchedDraft(record: TabDraft, by: string, at: number): TabDraft
   return { ...record, by: name, at };
 }
 
+// The page's elements as they were before the draft: the ones added while editing gone, the zones' back where the saved
+// writing has them. The same tab when the draft touched none.
+function withElementsAsSaved(tab: Tab, draft: { flow: ArticleFlow; record: TabDraft }): Tab {
+  const kept = withMadeRemoved(tab.elements, draft.record.made ?? []);
+  const elements = withZonesAsSaved(
+    kept === tab.elements ? tab : { ...tab, elements: kept },
+    draft.flow,
+    savedArticleOf(tab),
+  );
+  return elements === tab.elements ? tab : { ...tab, elements };
+}
+
 /**
- * The tab without its draft, both halves, and without the margin notes (a comment or an action on some words) only
+ * The tab without its draft, both halves, without the elements added while it was edited (`TabDraft.made`), and without the margin notes (a comment or an action on some words) only
  * the draft's writing marked: a note's marker is an element, written as made, while its mark is in the draft, so
  * discarding the writing alone left the marker beside words that no longer carry it (sweep 2026-11-21). The same tab
  * when it has none.
@@ -205,8 +233,9 @@ export function withDraftDiscarded(tab: Tab): Tab {
 // so on saved words, not on words only the draft held.
 function withDraftDropped(tab: Tab, saving: boolean): Tab {
   const draft = draftOf(tab);
-  const next = withoutDraft(tab);
-  if (!draft) return next;
+  const bare = withoutDraft(tab);
+  if (!draft) return bare;
+  const next = saving ? bare : withElementsAsSaved(bare, draft);
   const kept = articleNoteIds(savedArticlesOf(next));
   const gone = new Set([...articleNoteIds({ draft: draft.flow })].filter((id) => !kept.has(id)));
   if (gone.size === 0) return next;
@@ -283,10 +312,13 @@ export function savedChangesUnderDraft(tab: Tab): number {
   return savedMovedBlocks(draft.record.base, saved);
 }
 
-/** Whether the open draft says anything the saved page does not. False with no draft. */
+/** Whether the open draft says anything the saved page does not, or added something to it that still stands there. False
+ *  with no draft. */
 export function draftDiffers(tab: Tab): boolean {
   const draft = draftOf(tab);
   if (!draft) return false;
+  const made = new Set(draft.record.made);
+  if (made.size > 0 && tab.elements.some((el) => made.has(el.id))) return true;
   const saved = savedArticleOf(tab);
   return !saved || !sameArticleValue(draft.flow, saved);
 }
