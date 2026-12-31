@@ -844,6 +844,9 @@ Each step is its own PR, and both products build and pass their tests after ever
      An item's Community post is tested through `community-kit` (the index stood in for the service's half) and
      `community-suite`. Bound: the category and body a product posts, whether publishing reads the first tab, whether a
      link's answer is the item whole, and the product's own drawing and component routes.
+     The editor's whole-tab save is tested through `tab-save-kit` and `tab-save-suite`. Bound: what the schema gate
+     refuses, what a token is told to do instead, who holds a tab-scoped link, and whether the item places images,
+     keeps a component library, merges pages or keeps a connected tab's file name.
 
 6. **Avatar mode out of livediagram's editor**, so a second product (livehuddle) can walk the same characters.
    `@liveworkspace/avatar` (`packages/avatar` then) held the parts of Avatar mode that read no element union: the sprite
