@@ -11,6 +11,8 @@ import {
   PRICES,
   type MeResponse,
   type OwnerScope,
+  type SpacePayer,
+  type TeamSubscription,
 } from '@liveworkspace/subscription';
 import {
   formatDay,
@@ -530,6 +532,87 @@ describe('Settings › Subscription, every other space', () => {
         GARDEN,
       ),
     );
+  });
+
+  // subscription.md "Whose card pays".
+  const ENDS = Date.UTC(2027, 1, 10);
+  const ada: SpacePayer = {
+    who: 'other',
+    name: 'Ada Byron',
+    left: false,
+    manage: false,
+    addCard: false,
+    chargedFrom: null,
+    takenOn: false,
+  };
+  const paidBy = async (
+    payer: SpacePayer,
+    role: 'admin' | 'member' = 'admin',
+    over: Partial<TeamSubscription> = {},
+  ) => {
+    const shown = await panel({
+      me: meResponse({ teams: [team(GARDEN, 'Garden', role, 'pro', { payer, ...over })] }),
+    });
+    await screen.findAllByText('Garden');
+    const row = document.querySelector(`[data-subscription-space="team_garden"]`) as HTMLElement;
+    return { ...shown, row };
+  };
+
+  it('names whose card pays to its other admins, who have no billing page to open', async () => {
+    const { row } = await paidBy(ada);
+    expect(row.textContent).toContain('Ada Byron’s card pays for this space');
+    expect(within(row).queryByRole('button')).toBeNull();
+    expect(within(row).queryByRole('status')).toBeNull();
+  });
+
+  it('gives the payer Manage Billing, and says how to stop to one who is no longer an admin', async () => {
+    const you = { ...ada, who: 'you', name: null, manage: true } as const;
+    const { row, calls } = await paidBy(you, 'member');
+    expect(row.textContent).toContain(
+      'Your card pays for this space. Cancel in Manage Billing to stop paying',
+    );
+    expect(row.textContent).toContain('£18 a month');
+    fireEvent.click(within(row).getByRole('button', { name: 'Manage Billing: Garden' }));
+    await waitFor(() => expect(calls.some((call) => call.path === '/portal')).toBe(true));
+  });
+
+  it('tells one who stayed, no longer its admin, how to stop only where they are no admin at all', async () => {
+    const you = { ...ada, who: 'you', name: null, manage: true } as const;
+    // The space's organisation is theirs to run, so they are its admin still, and are offered what an admin is.
+    const { row } = await paidBy(you, 'admin');
+    expect(row.textContent).toContain('Your card pays for this space');
+    expect(row.textContent).not.toContain('to stop paying');
+    expect(within(row).getByRole('button', { name: 'Manage Billing: Garden' })).toBeTruthy();
+  });
+
+  it('after the payer leaves: the day Pro ends, and Add a Card opens a checkout, with the terms', async () => {
+    const { row, calls } = await paidBy(
+      { ...ada, left: true, addCard: true, chargedFrom: ENDS },
+      'admin',
+      { state: 'cancelling', periodEnd: ENDS, members: 2 },
+    );
+    const notice = within(row).getByRole('status');
+    expect(notice.textContent).toContain(`Pro Ends on ${formatDay(ENDS)}`);
+    expect(notice.textContent).toContain(
+      `Ada Byron paid for it and has left, so their card won’t be charged again. Add a card to keep Pro: nothing is charged today, and the first payment is on ${formatDay(ENDS)}.`,
+    );
+    expect(notice.querySelector('[data-terms-consent]')).not.toBeNull();
+    // Its seats stay as they were paid for, so they are not said to be catching up.
+    expect(row.textContent).not.toContain('seats update');
+    fireEvent.click(within(row).getByRole('button', { name: 'Add a Card: Garden' }));
+    await waitFor(() =>
+      expect(calls.find((call) => call.path === '/checkout')?.body).toMatchObject({
+        owner: GARDEN,
+      }),
+    );
+  });
+
+  it('a payment that failed is the payer’s to put right: another admin is told whom to ask', async () => {
+    const { row } = await paidBy(ada, 'admin', { state: 'past_due', graceEnds: GRACE_ENDS });
+    expect(within(row).getByRole('status').textContent).toContain(
+      'Ask Ada Byron to update their card in Manage Billing.',
+    );
+    expect(within(row).queryByRole('button')).toBeNull();
   });
 
   it('a member: Ask an Admin, and never the team’s billing', async () => {

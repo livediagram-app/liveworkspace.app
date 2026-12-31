@@ -10,6 +10,8 @@ import {
   readProfiles,
   readSettings,
   readOwnerStandings,
+  readPayerStandings,
+  sendBillingNotice,
   readTeamMemberCounts,
   recordSighting,
   reportActivity,
@@ -318,6 +320,59 @@ describe('readTeamMemberCounts', () => {
     );
     const empty = fakeFetch(() => Response.json({}));
     expect(await readTeamMemberCounts(CREDENTIALS, ['t1'], empty.fetcher)).toEqual({});
+  });
+});
+
+describe('readPayerStandings', () => {
+  const asked = [
+    { owner: 't:a', account: 'user_1', since: 5 },
+    { owner: 'o:b', account: 'user_2', since: null },
+  ];
+  it('answers in the order asked, and reads anything else as unknown', async () => {
+    const { fetcher, calls } = fakeFetch(() =>
+      Response.json({ payers: ['gone', 'left'], recorded: [true, true] }),
+    );
+    expect(await readPayerStandings(CREDENTIALS, asked, fetcher)).toEqual([
+      { standing: 'gone', recorded: true },
+      { standing: 'unknown', recorded: false },
+    ]);
+    expect(JSON.parse(String(calls[0]!.init?.body))).toEqual({ payers: asked });
+  });
+  it('takes a leaving nothing is said of as not recorded', async () => {
+    const { fetcher } = fakeFetch(() => Response.json({ payers: ['gone', 'admin'] }));
+    expect(await readPayerStandings(CREDENTIALS, asked, fetcher)).toEqual([
+      { standing: 'gone', recorded: false },
+      { standing: 'admin', recorded: false },
+    ]);
+  });
+  it('throws on an answer that is not one', async () => {
+    for (const answer of [
+      new Response(null, { status: 503 }),
+      Response.json(null),
+      Response.json({ payers: ['gone'] }),
+    ])
+      await expect(
+        readPayerStandings(CREDENTIALS, asked, fakeFetch(() => answer).fetcher),
+      ).rejects.toThrow('payer standings failed');
+  });
+});
+
+describe('sendBillingNotice', () => {
+  const notice = {
+    kind: 'stopped',
+    owner: 't:a',
+    payer: 'user_1',
+    endsAt: 1,
+    paidUntilThen: true,
+  } as const;
+  it.each([
+    [200, 'sent'],
+    [502, 'not_sent'],
+    [401, 'refused'],
+    [403, 'refused'],
+  ])('says what accounts did with it (%i)', async (status, said) => {
+    const { fetcher } = fakeFetch(() => Response.json({}, { status }));
+    expect(await sendBillingNotice(CREDENTIALS, notice, fetcher)).toBe(said);
   });
 });
 

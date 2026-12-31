@@ -8,6 +8,10 @@ import { useState } from 'react';
 import { TIER_NAMES } from '@liveworkspace/subscription';
 import {
   billingErrorMessage,
+  mayManageBilling,
+  payerLine,
+  payerNotice,
+  PayerNotice,
   ProBadge,
   proOn,
   seatsCatchingUp,
@@ -53,11 +57,11 @@ export function TeamPlan({
     ? (organisations.find((o) => o.id === space.paidBy)?.name ?? 'its organisation')
     : null;
   const paidLine = paidBy ? `Pro, paid by ${paidBy}.` : null;
-  const portal = () => {
+  const leave = (how: 'portal' | 'checkout') => {
     if (!billing) return;
     setOpening(true);
     setError(null);
-    billing.portal(owner).catch((failure: unknown) => {
+    billing[how](owner).catch((failure: unknown) => {
       setOpening(false);
       setError(billingErrorMessage(failure));
     });
@@ -72,12 +76,24 @@ export function TeamPlan({
         Ask an Admin
       </Button>
     )
-  ) : admin && billing ? (
-    <Button variant="secondary" size="sm" busy={opening} onClick={portal}>
+  ) : mayManageBilling(team, admin) && billing ? (
+    <Button variant="secondary" size="sm" busy={opening} onClick={() => leave('portal')}>
       {opening ? <Spinner /> : null}
       Manage Billing
     </Button>
   ) : null;
+  // Whose card pays, and what an admin can do once somebody else's stops (subscription.md "Whose card pays").
+  const pays = paidBy ? null : payerLine(team, { admin });
+  const notice =
+    !paidBy && admin && payerNotice(team, team.graceEnds) ? (
+      <PayerNotice
+        paid={team}
+        graceEnds={team.graceEnds}
+        name={space.name}
+        busy={opening}
+        onAddCard={billing ? () => leave('checkout') : null}
+      />
+    ) : null;
   if (look === 'card') {
     return (
       <section
@@ -116,6 +132,15 @@ export function TeamPlan({
             <bdi>{paidLine}</bdi>
           </p>
         ) : null}
+        {pays ? (
+          <p
+            data-team-payer={team.payer?.who}
+            className="m-0 text-[13px] leading-normal text-slate-600 dark:text-slate-300"
+          >
+            <bdi>{pays}.</bdi>
+          </p>
+        ) : null}
+        {notice}
         {error ? (
           <p role="alert" className="m-0 text-xs text-red-600 dark:text-red-400">
             {error}
@@ -146,6 +171,14 @@ export function TeamPlan({
             <bdi>{paidLine}</bdi>
           </p>
         ) : null}
+        {pays ? (
+          <p
+            data-team-payer={team.payer?.who}
+            className="text-xs leading-normal text-slate-500 dark:text-slate-400"
+          >
+            <bdi>{pays}.</bdi>
+          </p>
+        ) : null}
         {error ? (
           <p role="alert" className="text-xs text-red-600 dark:text-red-400">
             {error}
@@ -153,6 +186,7 @@ export function TeamPlan({
         ) : null}
       </div>
       {action}
+      {notice ? <div className="basis-full">{notice}</div> : null}
     </div>
   );
 }

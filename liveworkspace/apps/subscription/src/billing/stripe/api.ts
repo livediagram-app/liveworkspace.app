@@ -112,6 +112,23 @@ export type StripeSubscription = {
   created: number;
   metadata: Record<string, string>;
   items: { data: StripeSubscriptionItem[] };
+  pause_collection?: { behavior: string } | null;
+  /** The card it is charged to, when asked for whole (`expand`): its id otherwise. */
+  default_payment_method?: string | { id: string; created: number } | null;
+};
+
+export type StripeInvoice = {
+  id: string;
+  status: 'draft' | 'open' | 'paid' | 'uncollectible' | 'void';
+  /** Whether Stripe goes on to finalise it, charge it and try again by itself. */
+  auto_advance?: boolean;
+  metadata?: Record<string, string> | null;
+};
+
+export type StripeInvoiceItem = {
+  id: string;
+  subscription?: string | null;
+  parent?: { subscription_details?: { subscription?: string | null } | null } | null;
 };
 
 export type StripeCheckoutSession = {

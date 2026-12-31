@@ -15,6 +15,7 @@ const POKE_OWNERS_MAX = 80;
 const JUST_CLOSED_MS = 60_000;
 const JUST_CLOSED_MAX = 20;
 
+/** `teams`: deleted, or moved between organisations, which may leave whoever pays for one out of it. */
 type Gone = { person?: string; teams?: readonly string[] };
 
 /** Names the owners that went, with any organisation closed just now. Never throws, and never holds the answer up. */
@@ -25,6 +26,35 @@ export function pokeBilling(
 ): void {
   if (env.SUBSCRIPTION) waitUntil(sendPoke(env, env.SUBSCRIPTION, gone));
 }
+
+/** Names people who may have left something their card pays for (accounts.md "Telling billing"): whoever left a space, was
+ *  removed, lost admin or closed their account. Accounts doesn't know who pays, so it names them all. Never throws. */
+export async function nudgeAboutPeople(env: Env, people: readonly string[]): Promise<void> {
+  if (!env.SUBSCRIPTION || people.length === 0) return;
+  try {
+    await post(env.SUBSCRIPTION, { people });
+  } catch (error) {
+    warnFailed(error);
+  }
+}
+
+async function post(service: Fetcher, body: { owners?: string[]; people?: readonly string[] }) {
+  const response = await service.fetch(POKE_URL, {
+    method: 'POST',
+    headers: { 'content-type': 'application/json' },
+    body: JSON.stringify(body),
+    signal: AbortSignal.timeout(POKE_TIMEOUT_MS),
+  });
+  await response.body?.cancel();
+  // 404: Pro is off there, so nobody has a subscription.
+  if (!response.ok && response.status !== 404)
+    console.warn('[accounts] billing poke not taken', { status: response.status });
+}
+
+const warnFailed = (error: unknown) =>
+  console.warn('[accounts] billing poke failed', {
+    error: error instanceof Error ? error.name : 'fetch_failed',
+  });
 
 async function sendPoke(env: Env, service: Fetcher, gone: Gone, now = Date.now()): Promise<void> {
   try {
@@ -39,19 +69,8 @@ async function sendPoke(env: Env, service: Fetcher, gone: Gone, now = Date.now()
       ...(gone.teams ?? []).map((id) => `t:${id}`),
     ].slice(0, POKE_OWNERS_MAX);
     if (owners.length === 0) return;
-    const response = await service.fetch(POKE_URL, {
-      method: 'POST',
-      headers: { 'content-type': 'application/json' },
-      body: JSON.stringify({ owners }),
-      signal: AbortSignal.timeout(POKE_TIMEOUT_MS),
-    });
-    await response.body?.cancel();
-    // 404: Pro is off there, so nobody has a subscription.
-    if (!response.ok && response.status !== 404)
-      console.warn('[accounts] billing poke not taken', { status: response.status });
+    await post(service, { owners });
   } catch (error) {
-    console.warn('[accounts] billing poke failed', {
-      error: error instanceof Error ? error.name : 'fetch_failed',
-    });
+    warnFailed(error);
   }
 }

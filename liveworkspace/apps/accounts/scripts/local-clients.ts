@@ -39,6 +39,14 @@ export const LOCAL_CLIENTS: readonly LocalClient[] = [
   local('livesites', 3700),
 ];
 
+// The subscription Worker's: a platform service, so no app (accounts.md "Which app a client is"). Its billing emails are
+// refused to any app's client. It signs nobody in; its redirect is never used.
+export const LOCAL_SERVICE_CLIENT = {
+  clientId: 'local-subscription',
+  clientSecret: 'local-subscription-client-secret',
+  redirect: 'https://subscription.liveworkspace.invalid/unused',
+} as const;
+
 // A loopback http origin and nothing else: these become redirect URIs, so a typo must not widen them.
 function loopbackOrigin(value: string): string | null {
   try {
@@ -87,6 +95,17 @@ export function hashedSecret(secret: string): string {
 
 const quote = (value: string) => `'${value.replaceAll("'", "''")}'`;
 
+// The platform service's client: as an app's, but with no oauth_client_app row.
+function serviceClientSql(at: string): string[] {
+  const { clientId, clientSecret, redirect } = LOCAL_SERVICE_CLIENT;
+  const id = quote(clientId);
+  return [
+    `INSERT INTO oauthClient (id, clientId, clientSecret, disabled, skipConsent, scopes, clientCredentialsScopes, createdAt, updatedAt, name, redirectUris, tokenEndpointAuthMethod, applicationType, grantTypes, responseTypes, requirePKCE, dpopBoundAccessTokens, referenceId) VALUES (${id}, ${id}, ${quote(hashedSecret(clientSecret))}, 0, 1, '["openid","profile","email","offline_access"]', '[]', ${at}, ${at}, 'subscription-local', ${quote(JSON.stringify([redirect]))}, 'client_secret_basic', 'web', '["authorization_code","refresh_token"]', '["code"]', 1, 0, 'liveworkspace') ON CONFLICT (clientId) DO UPDATE SET clientSecret = excluded.clientSecret, disabled = 0, updatedAt = excluded.updatedAt;`,
+    `INSERT INTO oauthClientResource (id, clientId, resourceId, createdAt) SELECT ${quote(`${clientId}-resource`)}, ${id}, ${quote(LOCAL_RESOURCE)}, ${at} WHERE NOT EXISTS (SELECT 1 FROM oauthClientResource WHERE clientId = ${id} AND resourceId = ${quote(LOCAL_RESOURCE)});`,
+    `DELETE FROM oauth_client_app WHERE clientId = ${id};`,
+  ];
+}
+
 // One batch that upserts every local client as POST /api/auth/internal/clients registers one (src/clients.ts): a
 // confidential "native" client (its redirects are loopback), PKCE, no consent, the development resource, and its app.
 // A client already there gets the fixture's secret and redirects back; clients registered by hand are never touched.
@@ -107,5 +126,6 @@ export function localClientsSql(
       `INSERT INTO oauth_client_app (clientId, app) VALUES (${id}, ${quote(client.app)}) ON CONFLICT (clientId) DO UPDATE SET app = excluded.app;`,
     );
   }
+  lines.push(...serviceClientSql(at));
   return `${lines.join('\n')}\n`;
 }

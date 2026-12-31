@@ -14,6 +14,8 @@
     "test": "vitest run",
     "typecheck": "tsc --noEmit",
     "stripe:setup": "node scripts/stripe-setup.ts",
+    "stripe:clock": "vitest run --config scripts/stripe-clock.config.ts",
+    "payers:unknown": "node scripts/unknown-payers.ts",
     "db:migrate:local": "wrangler d1 migrations apply liveworkspace-subscription --local",
     "db:migrate:remote": "wrangler d1 migrations apply liveworkspace-subscription --remote"
   },

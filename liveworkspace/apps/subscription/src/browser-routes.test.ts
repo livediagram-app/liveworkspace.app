@@ -302,8 +302,8 @@ describe('/me', () => {
     const { body } = await get<MeResponse>('/me', many);
     expect(body.teams).toHaveLength(50);
     expect(batch).toHaveBeenCalledTimes(1);
-    // The three owner reads and the two of requests for Pro, in that one batch.
-    expect(prepare).toHaveBeenCalledTimes(5);
+    // The three owner reads, whose card pays, and the two of requests for Pro, in that one batch.
+    expect(prepare).toHaveBeenCalledTimes(6);
     // And accounts for every space's members together, fifty a call, the person's own My Work first: never once a team.
     expect(accounts.state.asked).toEqual([]);
     expect(accounts.state.counted).toEqual([

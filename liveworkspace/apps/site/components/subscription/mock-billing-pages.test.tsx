@@ -68,6 +68,7 @@ const TEAM_CHECKOUT: MockCheckout = {
   currency: 'GBP',
   unitAmount: 6,
   amount: 36,
+  startsAt: null,
   returnTo: 'https://www.liveplanner.app/plan/abc?subscribed=1',
 };
 
@@ -86,6 +87,14 @@ describe('the mock checkout', () => {
     // No card fields, and Test Mode said twice: the band and the payment panel.
     expect(document.querySelector('input')).toBeNull();
     expect(screen.getAllByText(TEST_MODE)).toHaveLength(2);
+  });
+
+  it('taking over a month someone else paid for: nothing today, and the day of the first payment', async () => {
+    serve(() => ({ body: { ...TEAM_CHECKOUT, startsAt: RENEWS } }));
+    window.history.replaceState(null, '', '/subscription/checkout?session=chk_1');
+    render(<MockCheckoutPage />);
+    const line = await screen.findByText(/Nothing is charged today/);
+    expect(line.textContent).toContain(`The first payment is on ${formatDay(RENEWS)}`);
   });
 
   it('My Work is charged for one member, with no minimum, in the subscription’s own currency', async () => {
@@ -167,6 +176,37 @@ describe('the mock checkout', () => {
       screen.getByRole('button', { name: 'Pay and Subscribe' }).getAttribute('aria-busy'),
     ).toBeNull();
     expect(left.to).toEqual([]);
+  });
+
+  it.each([
+    [409, 'already_subscribed', 'Someone has already added a card for'],
+    [403, 'not_team_admin', 'you are no longer one'],
+  ])(
+    'says why it was refused, never that the connection failed (%i)',
+    async (status, error, said) => {
+      window.history.replaceState(null, '', '/subscription/checkout?session=chk_1');
+      serve((call) =>
+        call.method === 'POST' ? { status, body: { error } } : { body: TEAM_CHECKOUT },
+      );
+      render(<MockCheckoutPage />);
+      fireEvent.click(await screen.findByRole('button', { name: 'Pay and Subscribe' }));
+      const alert = await screen.findByRole('alert');
+      expect(alert.textContent).toContain(said);
+      expect(alert.textContent).toContain('Nothing was charged');
+      expect(alert.textContent).not.toContain('connection');
+    },
+  );
+
+  it('says it has closed when another was opened for the space meanwhile', async () => {
+    window.history.replaceState(null, '', '/subscription/checkout?session=chk_1');
+    serve((call) =>
+      call.method === 'POST'
+        ? { status: 404, body: { error: 'not_found' } }
+        : { body: TEAM_CHECKOUT },
+    );
+    render(<MockCheckoutPage />);
+    fireEvent.click(await screen.findByRole('button', { name: 'Pay and Subscribe' }));
+    expect(await screen.findByRole('heading', { name: 'This Checkout Has Closed' })).toBeTruthy();
   });
 
   it('an unknown, used or missing session says the checkout has closed', async () => {

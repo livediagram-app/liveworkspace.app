@@ -197,6 +197,26 @@ export async function accountName(
   }
 }
 
+/** The names accounts shows for several accounts, by id. One it has none for, or can't say, is absent. Never throws. */
+export async function accountNames(
+  env: Env,
+  ids: readonly string[],
+  fetcher: typeof fetch = fetch,
+): Promise<Map<string, string>> {
+  const names = new Map<string, string>();
+  const credentials = accountCredentials({ ...env, ACCOUNTS_URL: accountsUrl(env) });
+  if (!credentials || ids.length === 0) return names;
+  try {
+    for (const profile of await readProfiles(credentials, [...ids], withTimeout(fetcher))) {
+      const name = profile.name?.trim();
+      if (name) names.set(profile.id, name);
+    }
+  } catch (error) {
+    console.warn('[subscription] account names failed', { error: String(error) });
+  }
+  return names;
+}
+
 /** A fetch that gives up after a moment, so a billing request never hangs on accounts. */
 function withTimeout(fetcher: typeof fetch): typeof fetch {
   return (input, init) =>

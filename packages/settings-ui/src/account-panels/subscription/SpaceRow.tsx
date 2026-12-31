@@ -2,7 +2,14 @@
 
 import { TeamTile } from '@liveworkspace/account-menu/team-tile';
 import { TIER_NAMES, type PriceList, type SubscriptionSummary } from '@liveworkspace/subscription';
-import { ProBadge, UPGRADE_LABEL, type Space } from '@liveworkspace/subscription-ui';
+import {
+  mayManageBilling,
+  payerLine,
+  PayerNotice,
+  ProBadge,
+  UPGRADE_LABEL,
+  type Space,
+} from '@liveworkspace/subscription-ui';
 import { Button, Spinner } from '@liveworkspace/ui';
 import { Callout } from '@liveworkspace/ui/callout';
 import { SETTINGS_CARD_SLOT } from '../../SettingsGroup';
@@ -24,6 +31,7 @@ type Actions = {
   onUpgrade: () => void;
   onAsk: () => void;
   onBilling: () => void;
+  onAddCard: () => void;
 };
 
 /** One space under Your Spaces: its tier and members, what it pays for whoever pays, and what this person may do. */
@@ -35,6 +43,8 @@ export function SpaceRow({
 }: Actions & { space: Space; prices: PriceList; onDismissEnded: () => void }) {
   const { summary, name, admin } = space;
   const paid = summary.tier !== 'free';
+  const manages = mayManageBilling(summary, admin);
+  const pays = space.paidBy ? null : payerLine(summary, { admin });
   const asked = askedLine(space);
   // The space's paid tier ended lately: the service says so to its admins alone, until one dismisses it.
   const lapsed = admin && !paid && summary.endedAt !== undefined;
@@ -45,13 +55,24 @@ export function SpaceRow({
       data-subscription-state={summary.state ?? 'none'}
       className={`flex flex-wrap items-center gap-x-4 gap-y-2.5 px-4 py-3.5 ${SETTINGS_CARD_SLOT}`}
     >
-      {admin && !space.paidBy ? (
+      {space.paidBy ? null : manages ? (
         <BillingBanner
           summary={summary}
           name={name}
           busy={actions.busy}
           onPortal={actions.onBilling}
         />
+      ) : admin ? (
+        // Somebody else's card pays (subscription.md "Whose card pays"): nothing to open, and what can be done.
+        <div className="basis-full empty:hidden">
+          <PayerNotice
+            paid={summary}
+            graceEnds={summary.graceEnds}
+            name={name}
+            busy={actions.busy}
+            onAddCard={actions.onAddCard}
+          />
+        </div>
       ) : null}
       {lapsed ? (
         <div className="basis-full">
@@ -65,6 +86,11 @@ export function SpaceRow({
           {paid ? <ProBadge form="solid" size="sm" label={`${name} Is on Pro`} /> : null}
         </span>
         <span className={QUIET}>{spaceStanding(space, prices)}</span>
+        {pays ? (
+          <span data-space-payer={summary.payer?.who} className={QUIET}>
+            <bdi>{pays}</bdi>
+          </span>
+        ) : null}
         {asked ? (
           <span data-space-asked className={QUIET}>
             {asked}
@@ -79,14 +105,13 @@ export function SpaceRow({
 
 // Each button names its space for a screen reader, as a list of the same words would say nothing.
 function SpaceAction({
-  space: { admin, name, summary },
+  space: { admin, name, summary, paidBy },
   busy,
   onUpgrade,
   onAsk,
   onBilling,
 }: Actions & { space: Space }) {
   const free = summary.tier === 'free';
-  if (!admin && !free) return null;
   if (free) {
     const label = admin ? UPGRADE_LABEL : 'Ask an Admin';
     return (
@@ -100,6 +125,8 @@ function SpaceAction({
       </Button>
     );
   }
+  // Its organisation's page, or a billing page that is only the payer's.
+  if (paidBy ? !admin : !mayManageBilling(summary, admin)) return null;
   return (
     <Button
       variant="secondary"

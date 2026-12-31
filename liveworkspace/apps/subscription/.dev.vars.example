@@ -27,10 +27,11 @@ SUBSCRIPTION_KEY_LIVEWORKSPACE=dev-liveworkspace-subscription-key
 # resource (API_RESOURCE in each api's .dev.vars), as the Community's and the Drive service's .dev.vars have them.
 ACCOUNTS_URL=http://localhost:3000
 INDEX_AUDIENCES=http://localhost/api
-# A team's seats are its joined members, asked of accounts with an OAuth client (src/seats.ts). Locally this borrows
-# liveplanner's fixed local client (liveworkspace/apps/accounts/scripts/local-clients.ts); without it seats are 1.
-ACCOUNTS_CLIENT_ID=local-liveplanner
-ACCOUNTS_CLIENT_SECRET=local-liveplanner-client-secret
+# A team's seats are its joined members, asked of accounts with an OAuth client (src/seats.ts). Locally it is the fixed
+# client with no app (liveworkspace/apps/accounts/scripts/local-clients.ts); without it seats are 1. A .dev.vars made
+# earlier still names liveplanner's, which accounts refuses the billing emails: change these two lines.
+ACCOUNTS_CLIENT_ID=local-subscription
+ACCOUNTS_CLIENT_SECRET=local-subscription-client-secret
 # Development only, off unless set: lowers Free's limits so each one can be met by hand (src/dev-limits.ts).
 # Uncomment it to try a limit; left as is, a local run shows Free's real figures.
 # DEV_FREE_LIMITS='{"automationRunsPerMonth":5,"emailToBoardPerMonth":3,"formResponsesPerMonth":3,"aiCreditsPerMonth":3,"callMinutesPerMonth":5,"walkthroughsStored":2}'

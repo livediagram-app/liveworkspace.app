@@ -49,6 +49,7 @@ const REFUSED: Record<string, string> = {
     'That can’t be done to this subscription as it is now. A renewal, for one, is only taken within a few days of the period’s end.',
   not_subscribed: 'There is no subscription here to change.',
   not_team_admin: 'Only an admin of this space can change its billing, and you are no longer one.',
+  not_payer: 'Only the person whose card pays can change this, and it is no longer you.',
   accounts_unavailable:
     'Couldn’t confirm you’re an admin of this space just now. Try again in a moment.',
   bad_request: 'That change wasn’t understood. Seats are a whole number, from 1 up.',
@@ -58,6 +59,16 @@ const REFUSED: Record<string, string> = {
 export function actionRefused(error: unknown): string {
   const code = error instanceof SubscriptionRequestError ? error.code : '';
   return REFUSED[code] ?? 'That didn’t go through. Check your connection and try again.';
+}
+
+/** Why paying at the mock checkout did not happen. The one that can't be tried again: a card is on it already. */
+export function payRefused(error: unknown, name: string): string {
+  const code = error instanceof SubscriptionRequestError ? error.code : '';
+  if (code === 'already_subscribed')
+    return `Someone has already added a card for ${name}, so there’s nothing left to pay. Nothing was charged to yours.`;
+  if (code === 'not_team_admin')
+    return `Only an admin of ${name} can pay for it, and you are no longer one. Nothing was charged.`;
+  return 'That didn’t go through. Check your connection and try again. Nothing was charged.';
 }
 
 /** Under the subscription, beside Cancel or Resume: what pressing it means from the state it is in. */
