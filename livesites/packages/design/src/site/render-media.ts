@@ -171,6 +171,8 @@ export function embedGo(
   ctx: Pick<MediaCtx, 'state' | 'esc'>,
   opts: { big?: boolean; look?: string } = {},
 ): string {
+  // A file that has gone opens from nowhere, its name and its dead link included.
+  if (e.kind === 'file' && (!e.code || ctx.state.gone?.has(fileKey(e)))) return '';
   const at = e.kind === 'web' ? { frame: e.url, open: e.url } : ctx.state.fileHref?.(e.app, e.code);
   if (!at) return '';
   return (

@@ -227,6 +227,27 @@ describe('an embed on a page', () => {
       expect(html).not.toContain('SITECODE');
     }
   });
+
+  it('leaves a button beside a gone file neither its link nor its name', () => {
+    const item: SiteNode = {
+      id: 'item',
+      type: 'stack',
+      name: 'Item',
+      props: {},
+      children: [
+        picture({ media: 'embed', embed: file }),
+        { id: 'go', type: 'button', props: { text: 'Open Live' } },
+      ],
+    };
+    const root: SiteNode = { id: 'root', type: 'section', props: {}, children: [item] };
+    const shelf = site({}, { kind: 'embed', root });
+    const page = (media: MediaState) => renderSitePage(shelf, 'home', { media }).html;
+    expect(page(state)).toContain('data-of="pic"');
+    const gone = page({ ...state, gone: new Set(['file:liveplanner:SITECODE']) });
+    expect(gone).toContain('Open Live');
+    expect(gone).not.toContain('Launch Plan');
+    expect(gone).not.toContain('SITECODE');
+  });
 });
 
 describe('a page’s frames', () => {
