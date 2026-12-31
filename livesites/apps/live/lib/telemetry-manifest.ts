@@ -80,6 +80,9 @@ export const EMITTED_EVENT_PAIRS: readonly string[] = [
   // A search submitted in the image picker (docs/specs/009-elements/image-search.md).
   'Element·Searched',
   'Element·Unlinked',
+  // From the shared empty image face (@liveworkspace/workbench), which the coverage scan reads whole: a site draws no
+  // elements, so it never arrives from here.
+  'Element·Used',
   'Error·Api',
   'Error·Client',
   // A degradation the load was carried through rather than stopped by (lib/api/error-report.ts).
