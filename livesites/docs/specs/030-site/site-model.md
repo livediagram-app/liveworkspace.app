@@ -69,7 +69,8 @@ note? }[], label? }` (at most 8 rows, a label at most 60 characters and a note 4
   - a picture's **Size**: **Fill** (`fit: 'cover'`, the default: it fills its frame, cropped) or **Fit**
     (`fit: 'contain'`: all of it shows); a **Fixed Width** in px (`imageWidth`, never wider than the space it sits
     in; absent, it fills the width it is given); and its **Shape** (`aspect`: Original keeps the picture's own, else
-    1:1, 4:3, 4:5, 16:9 or 21:9).
+    1:1, 4:3, 4:5, 16:9 or 21:9). In a section with a choice for all its pictures (`pictures` on its root) a picture's
+    own `show`, `shape` and `focus` take their place ([Section library](section-library.md#pictures-whole-or-filling));
   - a grid's **Ruled** (`ruled`): no gap, hairlines in the rule colour between and round its children (a wall of
     logo tiles);
   - a row's **Marquee** (`marquee`): one line that scrolls sideways without end, its children repeated (the repeat

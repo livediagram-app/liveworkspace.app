@@ -65,8 +65,8 @@ the floor described):
   Desktop; a project with no picture is a row of words alone, as a CV's jobs, a programme or a list of essays read, and
   built-in art never stands in), Feature, Swipe Row (up to four across, more wrapping to a new row; two at Tablet; a row
   to swipe on a phone), **Case Studies** (each project one tinted panel, its picture flush
-  to one edge and its meta, title and story padded beside it, sides turning) and **Showcase** (projects one under another, each picture the full width, its
-  title beside its line). A project may link to a page or an address: "A project's link" below.
+  to one edge and its meta, title and story padded beside it, sides turning) and **Showcase** (projects one under another, each on the full width, its
+  picture at the section's Size, its title beside its line). How their pictures sit: "Pictures, whole or filling" below. A project may link to a page or an address: "A project's link" below.
 - **Team**: Portraits, List, Cards, **Circles** (round portraits, the names centred under them), **Side Intro** (the
   intro at the left, portraits two across beside it) and **Lead and List** (one person large, the rest as ruled rows
   with small round portraits, level with the lead's name).
@@ -375,6 +375,49 @@ site saved before is as it was. Swap Layout, Shuffle, a new header in its place 
   the menu opens and closes by its button.
 - The canvas is zoomed and panned rather than scrolled, so it draws the header at rest; **See It in Preview** shows it
   sticking.
+
+### A feature's subtitle and detail
+
+A Features item may also have a **Subtitle** (`subtitle`: a company, a place; the text node `Item Subtitle`, under the
+title in the words' colour) and a **Detail** (`meta`: dates, a price, a time; `Item Meta`, small and quiet) (Work Tracker
+2133). Each is optional, and an item without one has no gap where it would be. Code: `variants/features-words.ts` lays an
+item's words out, `item-parts.ts` reads and adds the parts.
+
+- **All seven layouts draw both.** `NodeProps.details` on the section's root says where the details sit, the same for
+  every item: **Above** the title (`above`, and absent), **Beside** it at the end of its line (`beside`; under the title
+  where four stand across and on a phone), or in their **Own Column** to its left (`column`). Only Side List has room for
+  a column; every other layout, and a phone, draws it Above. An item with no detail keeps the column's room, so the
+  titles stay in one line.
+- **Words wrap between words**, never inside one, and a short detail (16 letters or fewer) keeps to one line.
+- **A detail that was never drawn stays hidden.** Before this, a Features item kept a `meta` its layouts had no place for
+  (from another kind, or an agent). It is kept as a hidden node and never appears by itself, through any Swap Layout or
+  fill; the panel offers it by its own words (**Show 2018 to 2022**). One given by `change_site` from now on is drawn.
+- **Swap Layout and Shuffle keep** every part's words and where the details sit, also through a layout that can't show
+  one.
+
+### Pictures, whole or filling
+
+A **Work**, **Gallery**, **Features** or **Hero** section has one choice for all its pictures, `NodeProps.pictures` on
+its root, and a picture may have its own (`show`, `shape`, `focus`); both are the same at every size (Work Tracker 2134).
+Code: `pictures.ts` (`framedTree` settles the choice on each picture before the section is drawn, for the HTML, the CSS
+and the published picture sizes alike).
+
+- **Show**: **Whole** (`whole`), all of the picture inside its frame, at its own shape and never enlarged past its own
+  size, on a soft ground; **Own Shape** (`own`), a frame of the picture's own shape; **Fill** (`fill`), the frame filled
+  and the picture cut to it. The ground is 8% of the words' colour, so it suits a light or dark theme, a band or a card;
+  in a card whose picture runs to its edges the card itself is the ground.
+- **Shape** (`shape`): the frame's shape in place of the layout's: Square, 4:3, Tall, Wide or Banner. Auto, held as
+  absent, is the layout's own.
+- **Size** (`size`), in Showcase alone: the widest a picture is drawn, **480**, **720**, **960** or **Full** (the
+  section's width). It starts at 720. Another layout remembers it and draws as it does.
+- **Keep in View** (`focus`), one of nine places, for a picture that fills its frame: the part its frame does not cut.
+- **A new Work section starts Whole**, so no layout cuts the words or the logo off a picture until someone chooses Fill.
+  Any section saved before, and every new Gallery, Features and Hero (which mostly hold photos), has no choice and draws
+  as it always has.
+- **A video or an embed** takes Shape and Size only, since its player fits its own frame. **Built-in art** always fills:
+  it is drawn for its frame and has no words to lose.
+- **Swap Layout, Shuffle and `fill_section` keep** the section's choice and each picture's own, which goes wherever its
+  picture does. The rules (`ls-whole`, `ls-keep`) are on a page only when a picture there needs them.
 
 ### A project's link
 
