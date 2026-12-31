@@ -225,7 +225,8 @@ start of their lane. The first step never moves, connected or not.
 - **Editor**: everything above.
 - **Participant**: grows the chart (Tab, Enter, Add Step, Add Branch) and writes on its steps, as
   a Participant grows a mind map; the growth's layout moves the chart's steps, connectors and lanes in
-  the same change. A Participant does not change a step's type, the direction or the lanes, and does
+  the same change, and Undo takes the step, its connector and that layout back together
+  ([Undo](../013-workspace/share-roles.md#what-a-participant-changes)). A Participant does not change a step's type, the direction or the lanes, and does
   not use the quick-connect ring (an Editor's).
 - **Viewer**: looks only. No step toolbar actions, no keys.
 

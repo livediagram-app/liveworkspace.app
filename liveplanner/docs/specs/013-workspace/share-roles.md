@@ -73,7 +73,8 @@ A Participant changes the board's **content**, never its **shape**.
 - **The server is the rule.** A Participant's content changes travel as element changes the server applies one by
   one against the stored tab: a permitted change lands, a forbidden field is left as stored, a forbidden add or
   delete is refused. A stale screen therefore never writes an old copy of the board over a newer one.
-- **Undo** takes back the Participant's own steps; an undo that would make a forbidden change is refused like any
+- **Undo** takes back the Participant's own steps, a sticky or text dragged from the palette as well as one
+  pressed, and redo brings it back; an undo that would make a forbidden change is refused like any
   other.
 - **A chord the role may not run stays the canvas's.** A Viewer's or Participant's Cmd/Ctrl+A, +D, +Shift+L and the
   z-order chords do nothing rather than reaching the browser, which selected the page's text or opened the bookmark
