@@ -3,6 +3,7 @@
 // the ordinary rules they write, and the line in the foot in every state.
 import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
+import { AutomationRefusal } from '@liveworkspace/automations-ui/automations-client';
 import type { PublishStatus } from '@livesites/api-schema/publish';
 import { PublishSheet } from '@/components/publish/PublishSheet';
 import {
@@ -275,6 +276,16 @@ describe('the line in the foot', () => {
     expect(
       await screen.findByText(/^Last \w+ was skipped: nothing new to publish\.$/),
     ).toBeTruthy();
+  });
+
+  it('goes when someone else has deleted its rule, rather than staying stuck on it', async () => {
+    const world = await show([friday()]);
+    world.client.toggle.mockRejectedValueOnce(
+      new AutomationRefusal(404, { error: 'automation_not_found' }),
+    );
+    world.client.list.mockResolvedValue({ rules: [], runsToday: 0, runsPerDay: 1000 });
+    fireEvent.click(screen.getByRole('button', { name: 'Turn Off' }));
+    await waitFor(() => expect(document.querySelector('[data-shortcut]')).toBeNull());
   });
 
   it('says why it is paused, and resumes it', async () => {

@@ -12,7 +12,13 @@ import { Button } from '@livesites/ui';
 import { PreviewButton } from '@/components/site/preview/PreviewButton';
 import { freeAddressLabel, type PublishStatus } from '@livesites/api-schema/publish';
 import { unpublishSite } from './publish-client';
-import { openPublishForm, startPublish, usePublishState, type PublishForm } from './publish-store';
+import {
+  clearPublishRun,
+  openPublishForm,
+  startPublish,
+  usePublishState,
+  type PublishForm,
+} from './publish-store';
 import { PublishTimeForm } from '@/components/shortcuts/publish-form-panel';
 import { PublishArrow, PublishRuleLines } from '@/components/shortcuts/PublishRules';
 import { useShortcutRules } from '@/components/shortcuts/use-shortcut-rules';
@@ -116,7 +122,12 @@ export function PublishFoot({
               busy={action.busy === 'unpublish'}
               disabled={running}
               onClick={() =>
-                void action.run('unpublish', unpublishSite).then((ok) => ok && setConfirming(false))
+                void action.run('unpublish', unpublishSite).then((ok) => {
+                  if (!ok) return;
+                  setConfirming(false);
+                  // The last publish's "Your Site Is Live" is not so any more.
+                  clearPublishRun();
+                })
               }
             >
               {action.busy === 'unpublish' ? 'Unpublishing' : 'Unpublish Site'}

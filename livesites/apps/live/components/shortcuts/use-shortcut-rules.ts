@@ -81,6 +81,8 @@ export function useShortcutRules(): ShortcutRules | null {
         return true;
       } catch (err) {
         setError(changeErrorWords(err));
+        // Deleted by someone else: the rules are read again, so its line goes and the next press sets a new one.
+        if (err instanceof AutomationRefusal && err.code === 'automation_not_found') api.reload();
         return false;
       } finally {
         setBusy(null);
