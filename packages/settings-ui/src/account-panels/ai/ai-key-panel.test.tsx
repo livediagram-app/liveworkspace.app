@@ -5,6 +5,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { withAccountHost } from '../../test/account-host';
 import { AI_KEY_CHANGED_EVENT } from '../../ai-source/ai-source-model';
 import { aiEnabledNow, setAiOff } from '../../ai-enabled';
+import { LINK_BUTTON } from './ai-bits';
 import { AiKeyPanel } from './AiKeyPanel';
 import { setProForTests } from '@liveworkspace/subscription-ui/testing';
 import {
@@ -685,5 +686,12 @@ describe('the helpers', () => {
     expect(spaceOf({ ...answer, myWork: undefined }, 'own-my-work')).toBeUndefined();
     expect(modelLabel(PROVIDERS, { ...SET, model: 'gone' })).toBe('gone');
     expect(modelLabel([], SET)).toBe('claude-fable-5-2');
+  });
+});
+
+describe('Settings › AI, the quiet text buttons on a touch screen', () => {
+  // `touch-target-y` pads through an absolute ::before: unpositioned, Change covered the step's own buttons.
+  it('keeps each tap pad on its own button', () => {
+    expect(LINK_BUTTON.split(' ')).toEqual(expect.arrayContaining(['relative', 'touch-target-y']));
   });
 });

@@ -113,7 +113,7 @@ export function GapArt() {
   );
 }
 
-/** AI Settings: Built-In AI or Your Own Key, the key's last four characters with Replace and Remove. */
+/** AI Settings: Built-In AI or Its Own Key, the key's last four characters with Replace and Remove. */
 export function OwnKeyArt() {
   return (
     <Scene>
@@ -125,7 +125,7 @@ export function OwnKeyArt() {
           Built-In AI
         </Pill>
         <Pill x={104} y={25} w={54} tone="brand">
-          Your Own Key
+          Its Own Key
         </Pill>
         <rect
           x={50}

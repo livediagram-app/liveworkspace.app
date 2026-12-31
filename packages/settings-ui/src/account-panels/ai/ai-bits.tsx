@@ -99,8 +99,10 @@ export function Callout({
 }
 
 /** A quiet text button, for Check Now and Change. */
+// `relative`: `touch-target-y` pads through an absolute ::before, which otherwise covers the nearest positioned
+// ancestor and takes every tap on it.
 export const LINK_BUTTON =
-  'inline-flex min-h-8 cursor-pointer items-center gap-1 rounded-md px-1.5 text-sm font-semibold text-brand-700 transition-colors duration-micro hover:bg-brand-50 hover:text-brand-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-500 disabled:cursor-not-allowed disabled:opacity-50 touch-target-y dark:text-brand-200 dark:hover:bg-brand-500/15 dark:hover:text-brand-100';
+  'relative inline-flex min-h-8 cursor-pointer items-center gap-1 rounded-md px-1.5 text-sm font-semibold text-brand-700 transition-colors duration-micro hover:bg-brand-50 hover:text-brand-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-500 disabled:cursor-not-allowed disabled:opacity-50 touch-target-y dark:text-brand-200 dark:hover:bg-brand-500/15 dark:hover:text-brand-100';
 
 /** A link styled as the secondary button, for a company's console in a new tab. */
 export const LINK_AS_BUTTON =
