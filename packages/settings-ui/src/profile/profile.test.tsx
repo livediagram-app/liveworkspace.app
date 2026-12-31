@@ -44,7 +44,6 @@ const drawn = (row: SettingsRow | undefined) => {
 
 const session = (id: string, current: boolean, userAgent: string): AccountSession => ({
   id,
-  token: `token-${id}`,
   current,
   userAgent,
   createdAt: '2026-10-20T10:00:00Z',
@@ -323,7 +322,7 @@ describe('Sign-in Methods and Where You’re Signed In', () => {
     expect(await screen.findByText('Chrome on macOS')).toBeTruthy();
     expect(screen.getByText('This device')).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: 'Sign out of Safari on iOS' }));
-    await waitFor(() => expect(security.revokeSession).toHaveBeenCalledWith('token-phone'));
+    await waitFor(() => expect(security.revokeSession).toHaveBeenCalledWith('phone'));
     live = [mine, pc];
     // Read again after the change.
     await waitFor(() => expect(security.sessions).toHaveBeenCalledTimes(2));

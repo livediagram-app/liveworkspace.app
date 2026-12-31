@@ -64,7 +64,10 @@ export function seatsCatchingUp(space: {
   tier: string;
   members: number;
   seats: number;
+  state?: string | null;
 }): string | null {
+  // One set to end keeps the seats it was paid for.
+  if (space.state === 'cancelling') return null;
   if (space.tier === 'free' || seatsFor(space.members) === space.seats) return null;
   return `${space.members} ${space.members === 1 ? 'member' : 'members'} now, seats update within the hour`;
 }

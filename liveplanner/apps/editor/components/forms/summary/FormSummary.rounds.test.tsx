@@ -145,6 +145,95 @@ describe('a form never run in rounds', () => {
     await waitFor(() => expect(document.activeElement).toBe(select));
   });
 
+  // Work Tracker 2147: another Editor's first round takes the button this one's dialog would hand focus back to.
+  describe('when someone else starts the first round', () => {
+    const setUp = () => {
+      respond(undefined, 9);
+      const before = form();
+      const rounds = actions();
+      const view = (f: FormDefinition) => (
+        <>
+          <input aria-label="Elsewhere" />
+          <FormSummary
+            form={f}
+            tabId="form"
+            destinationName="Answers"
+            onOpenResponses={vi.fn()}
+            rounds={rounds}
+          />
+        </>
+      );
+      const { rerender } = render(view(before));
+      const button = screen.getByRole('button', { name: 'Start New Round' });
+      button.focus();
+      return { rounds, button, arrive: () => rerender(view(start(before, 'Round 2'))) };
+    };
+
+    it.each([
+      ['Cancel', () => fireEvent.click(screen.getByRole('button', { name: 'Cancel' }))],
+      ['Escape', () => fireEvent.keyDown(document.activeElement!, { key: 'Escape' })],
+    ])('leaves focus on the picker after %s', async (_, close) => {
+      const { button, arrive } = setUp();
+      fireEvent.click(button);
+      await screen.findByRole('dialog', { name: 'Start a New Round?' });
+      arrive();
+      expect(button.isConnected).toBe(false);
+      expect(screen.getByRole('dialog').contains(document.activeElement)).toBe(true);
+      close();
+      await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
+      const select = picker();
+      await waitFor(() => expect(document.activeElement).toBe(select));
+    });
+
+    it('leaves focus on the picker after starting the next one from the dialog still open', async () => {
+      const { rounds, button, arrive } = setUp();
+      fireEvent.click(button);
+      await screen.findByRole('dialog', { name: 'Start a New Round?' });
+      arrive();
+      fireEvent.change(await screen.findByRole('textbox', { name: 'Round Name' }), {
+        target: { value: 'March' },
+      });
+      fireEvent.click(screen.getByRole('button', { name: 'Start Round' }));
+      await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
+      expect(rounds.start).toHaveBeenCalledWith(2, 'March');
+      const select = picker();
+      await waitFor(() => expect(document.activeElement).toBe(select));
+    });
+
+    it('goes back to Start New Round on Cancel with nothing changed, and to the picker if that then goes', async () => {
+      const { button, arrive } = setUp();
+      fireEvent.click(button);
+      fireEvent.click(await screen.findByRole('button', { name: 'Cancel' }));
+      await waitFor(() => expect(document.activeElement).toBe(button));
+      arrive();
+      const select = picker();
+      await waitFor(() => expect(document.activeElement).toBe(select));
+    });
+
+    it('takes no focus from someone typing elsewhere, the dialog closed', async () => {
+      const { button, arrive } = setUp();
+      fireEvent.click(button);
+      fireEvent.click(await screen.findByRole('button', { name: 'Cancel' }));
+      const elsewhere = screen.getByRole('textbox', { name: 'Elsewhere' });
+      elsewhere.focus();
+      arrive();
+      expect(picker()).toBeTruthy();
+      expect(document.activeElement).toBe(elsewhere);
+    });
+
+    it('takes no focus from someone who typed on while their own first round was arriving', async () => {
+      const { button, arrive } = setUp();
+      fireEvent.click(button);
+      fireEvent.click(await screen.findByRole('button', { name: 'Start Round' }));
+      await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
+      const elsewhere = screen.getByRole('textbox', { name: 'Elsewhere' });
+      elsewhere.focus();
+      arrive();
+      expect(picker()).toBeTruthy();
+      expect(document.activeElement).toBe(elsewhere);
+    });
+  });
+
   it('starts nothing on Cancel, with a bad name, or when it is refused, saying why', async () => {
     respond(undefined, 9);
     const rounds = actions();

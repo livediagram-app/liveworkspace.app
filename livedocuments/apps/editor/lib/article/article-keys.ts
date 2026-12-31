@@ -12,6 +12,7 @@ import {
   deleteFootnoteForward,
 } from '@liveworkspace/article/article-footnote-editor';
 import { articleSchema } from './article-schema';
+import { wholeBlockKeysPlugin } from '@liveworkspace/workbench/lib/article/article-whole-block';
 import {
   backspaceAtStart,
   clearFormatting,
@@ -153,6 +154,8 @@ export function articleKeymap(host: {
       return true;
     };
   return [
+    // Before the input rules, so no key typed over a zone, a divider, a contents block or a page break replaces it.
+    wholeBlockKeysPlugin,
     keymap({
       Enter: enter,
       'Shift-Enter': lineBreak,
