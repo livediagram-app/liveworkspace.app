@@ -98,6 +98,9 @@ function folderRows(folders: readonly ThisBrowserFolder[]) {
   return rows;
 }
 
+/** How long the send of the pointers waits to hear who is here, then goes as it can. */
+export const IDENTITY_WAIT_MS = 5000;
+
 export function OfflineActionPage({
   app,
   noun,
@@ -120,6 +123,21 @@ export function OfflineActionPage({
   const [back, setBack] = useState('');
 
   const finish = () => read.current?.at?.replace(read.current.back);
+
+  // The pointers go as whoever is here (lib/offline-pointers.ts). Before the account has answered, a signed-in person's
+  // Bearer isn't in place yet, and the list would be sent as nobody and skipped: so the send waits for it, a little.
+  const [known] = useState(() => {
+    let settle = () => {};
+    const promise = new Promise<void>((resolve) => (settle = resolve));
+    return { promise, settle };
+  });
+  useEffect(() => {
+    if (identity) known.settle();
+  }, [identity, known]);
+  const sendPointers = async () => {
+    await Promise.race([known.promise, new Promise((r) => setTimeout(r, IDENTITY_WAIT_MS))]);
+    await resend(app);
+  };
 
   const run = async (
     action: OfflineAction,
@@ -151,7 +169,7 @@ export function OfflineActionPage({
       return;
     }
     // The Explorer reads the pointers as it loads: sent before going back, a failure left to the next visit.
-    await resend(app).catch(() => {});
+    await sendPointers().catch(() => {});
     // Committed before going back, so the done frame is what shows while the browser leaves: one render, no wait.
     flushSync(() => setStep({ kind: 'done', action, item }));
     finish();
@@ -174,7 +192,7 @@ export function OfflineActionPage({
     const item = readThisBrowserStore(app).items.find((i) => i.id === asked.id);
     if (!item) {
       // The Explorer still listed it: send the list as it is now, so the entry goes.
-      void resend(app).catch(() => {});
+      void sendPointers().catch(() => {});
       setStep({ kind: 'stopped', message: `Couldn’t find that ${noun} in this browser.` });
       return;
     }

@@ -229,6 +229,24 @@ describe('Delete', () => {
   });
 });
 
+describe('the pointers', () => {
+  it('wait for the person before they go, so an account’s list is sent as the account’s', async () => {
+    keep([item('d1')]);
+    const { props, rerender, replace } = mount(
+      { do: 'archive', id: 'd1', return: RETURN },
+      { identity: null },
+    );
+    await settle();
+    expect(readThisBrowserStore(APP).items[0]!.archivedAt).toBeTruthy();
+    expect(props.resend).not.toHaveBeenCalled();
+    expect(replace).not.toHaveBeenCalled();
+    rerender(<OfflineActionPage {...props} identity={{ ownerId: 'u9', signedIn: true }} />);
+    await settle();
+    expect(props.resend).toHaveBeenCalledWith(APP);
+    expect(replace).toHaveBeenCalledWith(RETURN);
+  });
+});
+
 describe('Sync', () => {
   it('waits for the person, then syncs into their account', async () => {
     keep([item('d1')]);

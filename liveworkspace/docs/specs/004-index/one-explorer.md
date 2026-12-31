@@ -1973,7 +1973,8 @@ the address's fragment (Work Tracker 2018) was fragile and is gone.
   `<app origin>/offline-action?do=sync|delete|move|archive|unarchive&id=<id>&return=<the Explorer's address>`
   (`offlineActionHref`, `@liveworkspace/explorer/offline-action`). It is no Explorer page: it says what it is doing
   ("Deleting…"), does the one thing on the app's storage, sends the app's entry again, and goes straight back to
-  `return`. `return` must be one of liveworkspace.app's addresses as seen from that app's environment
+  `return`. The entry is sent only once the page knows who is here (at most `IDENTITY_WAIT_MS`, 5 s), so a signed-in
+  person's list goes as theirs. `return` must be one of liveworkspace.app's addresses as seen from that app's environment
   (`platformOrigins`: production's two hosts, staging's, the local site's) under `/explorer`, else the page goes back
   to liveworkspace.app's Offline instead, so it is no open redirect; `do` must be one of the five, and `id` one this
   browser keeps, else it does nothing and says so with the way back. Delete keeps the Explorer's own confirmation
