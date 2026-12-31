@@ -549,7 +549,7 @@ where the zone stands (`at`), and leave with the block (`withZoneContentsRemoved
   - `take`, asked after every change of the writing (nothing to do unless a paste was just read), gives each new zone its
     own id and a size that fits the text (two thirds of its width when beside it), and puts the caret in the text block
     after it, made when there is none.
-- **The tab's side**, `@liveworkspace/document-editor/hooks/article/useZonePaste` over `lib/article/zone-paste.ts` (no
+- **The tab's side**, `@liveworkspace/document-editor/hooks/article/useZonePaste` over `../packages/document-editor/src/lib/article/zone-paste.ts` (no
   ProseMirror), given `ZONE_MODEL` (`lib/article/article-zone-model.ts`), this product's reading of zones.
   - `contents`: `zoneMemberIds` in the zone's box, margin note markers left out, an arrow's end on anything else made free
     at `endpointPosition`; then `stripIdentity`.
