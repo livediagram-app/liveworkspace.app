@@ -343,6 +343,14 @@ const SECTIONS: LegalSection[] = [
                 your card; then the subscription ends.
               </li>
               <li>
+                <strong>If you leave a space you pay for,</strong> are removed from it or close your
+                account, your card is not charged for it again. Pro stays on for the space to the
+                end of the month you paid for. Another admin can keep Pro by adding their own card,
+                which is first charged when that month ends. The same applies to an organisation
+                when you stop being one of its admins. Staying in the space without being an admin
+                does not stop your subscription: cancel it in Manage Billing.
+              </li>
+              <li>
                 <strong>When Pro ends</strong> you move to Free. Nothing you made is deleted, but
                 you cannot add more than Free allows (people included: everyone already in the space
                 stays), syncing to Google Drive pauses, and earlier versions older than Free keeps

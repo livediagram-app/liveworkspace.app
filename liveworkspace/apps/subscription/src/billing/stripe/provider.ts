@@ -17,12 +17,10 @@ import { readStripeCustomer, rememberOpenCheckout } from './customers';
 import { customerOfPayer } from '../../payers/store';
 import { syncSubscription } from './sync';
 
-/** The fields of a new Checkout Session. Pure, for the tests to read. */
-function checkoutFields(
-  config: StripeConfig,
-  start: CheckoutStart,
-  customer: string | null,
-  now: number,
+/** What a checkout tells Stripe of the subscription it makes: whose it is, whose card, and when it is first charged.
+ *  Apart from the rest, so scripts/stripe-clock.ts makes its subscriptions with exactly these. */
+export function sendsAtCheckout(
+  start: Pick<CheckoutStart, 'owner' | 'by' | 'spaceName' | 'unitAmount' | 'takesOver'>,
 ) {
   const anchor = start.takesOver?.firstChargeAt;
   const firstCharge = anchor ? Math.ceil(anchor / 1000) : undefined;
@@ -36,6 +34,24 @@ function checkoutFields(
     first_charge_at: firstCharge,
   };
   return {
+    metadata,
+    description: `Pro: ${start.spaceName}`,
+    // Taking over from someone's paid month: nothing is charged for what is left of it.
+    ...(firstCharge
+      ? { billing_cycle_anchor: firstCharge, proration_behavior: 'none' as const }
+      : {}),
+  };
+}
+
+/** The fields of a new Checkout Session. Pure, for the tests to read. */
+function checkoutFields(
+  config: StripeConfig,
+  start: CheckoutStart,
+  customer: string | null,
+  now: number,
+) {
+  const subscription = sendsAtCheckout(start);
+  return {
     mode: 'subscription',
     line_items: [{ price: config.price, quantity: start.seats }],
     currency: start.currency.toLowerCase(),
@@ -48,13 +64,8 @@ function checkoutFields(
     success_url: start.returnTo,
     cancel_url: cancelUrl(start.returnTo),
     expires_at: Math.floor((now + STRIPE_CHECKOUT_TTL_MS) / 1000),
-    metadata,
-    subscription_data: {
-      metadata,
-      description: `Pro: ${start.spaceName}`,
-      // Taking over from someone's paid month: nothing is charged for what is left of it.
-      ...(firstCharge ? { billing_cycle_anchor: firstCharge, proration_behavior: 'none' } : {}),
-    },
+    metadata: subscription.metadata,
+    subscription_data: subscription,
   };
 }
 
