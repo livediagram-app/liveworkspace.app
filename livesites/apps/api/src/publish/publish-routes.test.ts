@@ -24,7 +24,14 @@ function plainSite(): Site {
   return site;
 }
 
-type Who = 'owner' | 'editor-link' | 'participant' | 'viewer' | 'guest-editor';
+type Who =
+  | 'owner'
+  | 'editor-link'
+  | 'participant'
+  | 'viewer'
+  | 'guest-editor'
+  | 'guest-participant'
+  | 'one-tab-participant';
 
 function grantFor(who: Who): SiteGrant {
   const base = { item: 'D', tab: null, team: null, exp: 9e9, token: 't' };
@@ -39,6 +46,10 @@ function grantFor(who: Who): SiteGrant {
       return { ...base, level: 'view', sub: 'user_v', shareCode: 'code-v' };
     case 'guest-editor':
       return { ...base, level: 'edit', sub: 'guest_g', shareCode: 'code-e' };
+    case 'guest-participant':
+      return { ...base, level: 'participate', sub: 'guest_g', shareCode: 'code-p' };
+    case 'one-tab-participant':
+      return { ...base, level: 'participate', sub: 'user_p', shareCode: 'code-t', tab: 't1' };
   }
 }
 
@@ -48,6 +59,8 @@ const ids: Record<Who, string | null> = {
   participant: 'user_p',
   viewer: 'user_v',
   'guest-editor': null,
+  'guest-participant': null,
+  'one-tab-participant': 'user_p',
 };
 
 async function setUp(extra: Partial<Env> = {}) {
@@ -174,6 +187,51 @@ describe('the publish doors', () => {
     const res = await call('guest-editor', 'POST', '', { name: 'guest-site' });
     expect(res.status).toBe(403);
     expect(await res.json()).toMatchObject({ error: 'sign_in_required' });
+  });
+
+  // Every door that changes something, as each role that may not (publishing.md "Who may publish").
+  const CHANGES: [string, string, unknown?][] = [
+    ['POST', '', { name: 'not-mine' }],
+    ['POST', '/rollback', { buildId: 'b_1' }],
+    ['POST', '/unpublish', {}],
+    ['PUT', '/address', { name: 'not-mine' }],
+    ['PUT', '/badge', { show: false }],
+  ];
+
+  it('shows a Participant, signed in or a guest, the address and history, and refuses every change', async () => {
+    vi.stubGlobal('fetch', fonts.fetch);
+    const { call } = await setUp();
+    await call('owner', 'POST', '', { name: 'read-only-bakery' });
+    for (const who of ['participant', 'guest-participant'] as const) {
+      const status = await (await call(who, 'GET', '')).json<PublishStatus>();
+      expect(status).toMatchObject({
+        state: 'live',
+        address: { name: 'read-only-bakery' },
+        can: { publish: false, manage: false, signedIn: who === 'participant' },
+        customDomains: { included: null },
+        badge: { canHide: false },
+      });
+      expect(status.history).toHaveLength(1);
+      for (const [method, path, body] of CHANGES) {
+        const res = await call(who, method, path, body);
+        expect(res.status, `${who} ${method} ${path}`).toBe(403);
+        // Never "Sign in to publish": a Participant could not publish after it.
+        expect(await res.json()).toMatchObject({ error: 'forbidden' });
+      }
+      expect((await call(who, 'GET', '/address?name=free-name')).status).toBe(403);
+    }
+    const after = await (await call('owner', 'GET', '')).json<PublishStatus>();
+    expect(after).toMatchObject({ state: 'live', address: { name: 'read-only-bakery' } });
+    expect(after.history).toHaveLength(1);
+  });
+
+  it('answers a Viewer and a link to one tab as if the site were not there, at every door', async () => {
+    vi.stubGlobal('fetch', fonts.fetch);
+    const { call } = await setUp();
+    await call('owner', 'POST', '', { name: 'unseen-bakery' });
+    for (const who of ['viewer', 'one-tab-participant'] as const)
+      for (const [method, path, body] of [['GET', ''], ...CHANGES] as typeof CHANGES)
+        expect((await call(who, method, path, body)).status, `${who} ${method} ${path}`).toBe(404);
   });
 
   it('streams the steps as NDJSON, ending in done', async () => {
@@ -319,11 +377,11 @@ describe('custom domains', () => {
       records: [{ type: 'CNAME', name: 'www', value: 'sites.livesites.app' }],
     });
     // Check Again waits 10 s between asks.
-    const soon = await call('participant', 'POST', '/domain/check');
+    const soon = await call('editor-link', 'POST', '/domain/check');
     expect(soon.headers.get('retry-after')).not.toBeNull();
     vi.spyOn(Date, 'now').mockReturnValue(Date.now() + 60_000);
     const checked = await (
-      await call('participant', 'POST', '/domain/check')
+      await call('editor-link', 'POST', '/domain/check')
     ).json<PublishStatus>();
     expect(checked.domain?.state).toBe('live');
     expect(checked.address?.url).toBe('https://www.bakery.co.uk');
@@ -332,6 +390,37 @@ describe('custom domains', () => {
     const removed = await (await call('owner', 'DELETE', '/domain')).json<PublishStatus>();
     expect(removed.domain).toBeNull();
     expect(cf.calls.at(-1)?.method).toBe('DELETE');
+  });
+
+  it("keeps a domain's set-up the owner's, and names it to a Participant once it is Live", async () => {
+    const cf = cloudflare([
+      { status: 'pending', ssl: 'initializing' },
+      { status: 'active', ssl: 'active' },
+    ]);
+    vi.stubGlobal('fetch', cf.fetch);
+    const { call } = await setUp(SAAS);
+    await call('owner', 'POST', '', { name: 'bakery-set-up' });
+    await call('owner', 'POST', '/domain', { hostname: 'www.bakery.co.uk' });
+    const read = async (who: Who) => (await call(who, 'GET', '')).json<PublishStatus>();
+    expect((await read('owner')).domain?.records).toHaveLength(1);
+    expect((await read('editor-link')).domain).toMatchObject({
+      hostname: 'www.bakery.co.uk',
+      state: 'waiting_dns',
+      records: [],
+      detail: null,
+      releasesAt: null,
+    });
+    expect((await read('participant')).domain).toBeNull();
+    const asked = cf.calls.length;
+    expect((await call('participant', 'POST', '/domain/check')).status).toBe(403);
+    expect(cf.calls).toHaveLength(asked);
+    vi.spyOn(Date, 'now').mockReturnValue(Date.now() + 60_000);
+    await call('owner', 'POST', '/domain/check');
+    expect((await read('participant')).domain).toMatchObject({
+      hostname: 'www.bakery.co.uk',
+      state: 'live',
+      records: [],
+    });
   });
 
   it('leaves nothing published when the site is deleted for good', async () => {
