@@ -31,6 +31,15 @@ export function timePassed(
   return !!date && nextMoment(date, rule.timeZone, now) === null;
 }
 
+/** The stop was that of the rule's own time as it stands, not of a day it has since been moved from. */
+export function stoppedAtItsTime(
+  rule: Pick<ItemListedRule, 'trigger' | 'timeZone'>,
+  stop: StoppedPublish,
+): boolean {
+  const date = onDate(rule);
+  return !!date && stop.at >= dateMoments(date, rule.timeZone)[0]!;
+}
+
 // Its rule was given a new day since, which is somebody's answer to it.
 const answered = (rule: ItemListedRule, stop: StoppedPublish, now: number): boolean =>
   !!onDate(rule) && rule.edited.at > stop.at && !timePassed(rule, now);

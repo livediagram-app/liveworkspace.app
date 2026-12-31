@@ -131,6 +131,8 @@ export function shortcutState(
     skip?: Skip | null;
     spent?: boolean;
     lapsed?: boolean;
+    /** Its one time was tried and stopped, whatever has been done with the rule since. */
+    stoppedThen?: StoppedPublish | undefined;
   },
   now: number,
   locale?: string,
@@ -139,7 +141,9 @@ export function shortcutState(
     return {
       kind: 'lapsed',
       line: !rule.paused
-        ? 'It was off, so nothing was published.'
+        ? facts.stoppedThen
+          ? 'Its publish was stopped, so nothing was published.'
+          : 'It was off, so nothing was published.'
         : isAccessPause(rule.paused.reason)
           ? `${rule.edited.by.name} can’t edit this site now, so nothing was published.`
           : 'It was paused, so nothing was published.',

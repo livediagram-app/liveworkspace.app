@@ -262,7 +262,8 @@ longer its own, and the place then offers a new one, or, where the rule still do
   because its author lost access or it kept failing, can't run once its day has gone. Its line says so in place of
   Take Over Rule, Resume or Turn On, and offers **Pick a New Time** (Publish Later's form on tomorrow, and the rule is
   then this person's and on) and **Publish Now**. Nothing is ever published late by itself. A section's dates in the
-  same state offer **Set New Dates**.
+  same state offer **Set New Dates**. One turned off after its publish was stopped says its publish was stopped, not
+  that it was off.
 - **Connected content.** "Visitors see an edit within a few minutes. Edits close together make one publish." and "It
   sends your other waiting changes too." The switch is the whole setting, so what it offers besides is **Open Rule**.
   Changing the section's source takes its rule along, once nothing else on the site shows the old one.

@@ -2,7 +2,7 @@
 import { describe, expect, it } from 'vitest';
 import { RUNS_USED } from '@liveworkspace/automations';
 import type { StoppedPublish } from '@livesites/api-schema/publish';
-import { otherStops, publishRulesOf, stopOf, timePassed } from './publish-rules';
+import { otherStops, publishRulesOf, stopOf, stoppedAtItsTime, timePassed } from './publish-rules';
 import { republishPlan } from './republish';
 import { changedRule } from './rule-edit';
 import { sectionTags } from './section-tags';
@@ -211,11 +211,23 @@ describe('a one-time rule whose time has gone', () => {
     expect(state({ paused: { reason: 'x', at: 1 } })).toMatchObject({ kind: 'lapsed' });
     expect(state({})).toEqual({ kind: 'lapsed', line: 'It was off, so nothing was published.' });
   });
+  it('says what stopped its time, not that it was off, when turned off afterwards', () => {
+    const stoppedThen = { at: later } as StoppedPublish;
+    expect(
+      shortcutState(onDate({ enabled: false }), { lapsed: true, stoppedThen }, later, GB),
+    ).toEqual({ kind: 'lapsed', line: 'Its publish was stopped, so nothing was published.' });
+  });
   it('is told by its last moment, in its own time zone', () => {
     expect(timePassed(onDate(), later)).toBe(true);
     expect(timePassed(onDate(), NOW)).toBe(false);
     expect(timePassed(onDate({}, { until: { on: '2027-02-14', at: '09:00' } }), later)).toBe(false);
     expect(timePassed(weekly(), later)).toBe(false);
+  });
+  it('keeps a stop to the time it happened at', () => {
+    const stop = (when: number) => ({ at: when }) as StoppedPublish;
+    expect(stoppedAtItsTime(onDate(), stop(at(2027, 1, 14, 9)))).toBe(true);
+    expect(stoppedAtItsTime(onDate(), stop(at(2027, 1, 13, 9)))).toBe(false);
+    expect(stoppedAtItsTime(weekly(), stop(later))).toBe(false);
   });
   it('leaves the panel once a publish since has sent what it would have', () => {
     const rule = onDate({ enabled: false, paused: access });

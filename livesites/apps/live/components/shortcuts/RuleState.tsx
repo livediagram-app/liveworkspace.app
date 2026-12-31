@@ -8,7 +8,7 @@ import type { ReactNode } from 'react';
 import type { ItemListedRule } from '@liveworkspace/automations-ui/item/plumbing';
 import type { StoppedPublish } from '@livesites/api-schema/publish';
 import { ShortcutCard, SpentNotice, monthSpent, type CardAction } from './ShortcutCard';
-import { timePassed } from './publish-rules';
+import { stoppedAtItsTime, timePassed } from './publish-rules';
 import { shortcutState, type Skip } from './shortcut-words';
 import type { ShortcutRules } from './use-shortcut-rules';
 
@@ -43,6 +43,7 @@ export function RuleState({
     rule,
     {
       stopped,
+      stoppedThen: stopped && stoppedAtItsTime(rule, stopped) ? stopped : undefined,
       skip,
       spent: monthSpent(shortcut),
       lapsed: !!lapsed && (lapsed.now || timePassed(rule, now)),
