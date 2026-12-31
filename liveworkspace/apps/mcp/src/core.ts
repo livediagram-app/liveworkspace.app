@@ -500,7 +500,7 @@ function styleCall(
     Promise.resolve({ content: [{ type: 'text' as const, text }], isError: true });
   if (Object.keys(given).length === 0)
     return refuse('Give at least one of theme, font, finish and style.');
-  if (spec.kind === 'person')
+  if (!spec.core.style)
     return refuse(
       'A person has a colour and a backdrop, not a theme: change them with style_person (change_with_app_tool).',
     );

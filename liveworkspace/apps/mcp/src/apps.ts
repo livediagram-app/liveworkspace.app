@@ -44,7 +44,8 @@ export type AppSpec = {
     restore: string;
     listTrash: string;
     // Its theme and look at any time (style_item).
-    style: string;
+    // Null for an item with no theme.
+    style: string | null;
   };
   // Names that read better by hand than by the rules.
   overrides: Readonly<Record<string, string>>;
@@ -191,7 +192,7 @@ export const APPS: readonly AppSpec[] = [
       trash: 'delete_person',
       restore: 'restore_person',
       listTrash: 'list_trash',
-      style: 'style_person',
+      style: null,
     },
     overrides: {},
   },
