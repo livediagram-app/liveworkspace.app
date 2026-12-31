@@ -1,11 +1,12 @@
 'use client';
 
 import { STYLE_BACKDROPS, STYLE_COLOURS, type PersonStyle } from '@livepeople/people';
-import { DialogCloseButton } from '@liveworkspace/ui';
 import { Dialog } from '@liveworkspace/workbench/components/dialogs/Dialog';
 import { useId } from 'react';
 import { track } from '@/lib/telemetry';
 import { Quiet } from './bits';
+import { FormHead } from './Form';
+import { styleHeroArt } from './hero-art';
 import { firstName, usePersonPage } from './context';
 
 const word = (name: string) => name[0]!.toUpperCase() + name.slice(1);
@@ -32,13 +33,8 @@ export function StylePanel({ onClose }: { onClose: () => void }) {
   );
   return (
     <Dialog open onClose={onClose} titleId={id} size="sm" className="!w-[420px] !rounded-[20px]">
-      <div className="flex flex-col gap-5 p-5">
-        <div className="flex items-center justify-between">
-          <h2 id={id} className="text-xl font-bold tracking-tight text-ink">
-            Style
-          </h2>
-          <DialogCloseButton onClick={onClose} />
-        </div>
+      <FormHead titleId={id} title="Style" art={styleHeroArt} help="style" onClose={onClose} />
+      <div className="flex flex-col gap-5 overflow-y-auto p-5">
         <div role="group" aria-label="Colour" className="flex flex-col gap-2">
           <h3 className="text-sm font-semibold text-ink">Colour</h3>
           <div className="grid grid-cols-4 gap-2">

@@ -1,8 +1,10 @@
 'use client';
 
 // A small form's head and foot, in the person's colours.
-import { DialogCloseButton, DialogHeader } from '@liveworkspace/ui';
+import { HeroDialogHeader, type HeroArt } from '@liveworkspace/ui/dialog-hero';
 import { useId, type ReactNode } from 'react';
+import { HelpArticleLink } from '@/components/primitives/HelpArticleLink';
+import type { HelpArticleKey } from '@/lib/help-articles';
 import { Press } from './bits';
 
 export const Field = ({
@@ -54,20 +56,30 @@ export function Choice<T extends string>({
   );
 }
 
+/** Every dialog's head: the platform's illustrated band, with Help and the close in one pill. */
 export const FormHead = ({
   titleId,
   title,
   subtitle,
+  art,
+  help,
   onClose,
 }: {
   titleId: string;
   title: string;
   subtitle?: string;
+  art: HeroArt;
+  help: HelpArticleKey;
   onClose: () => void;
 }) => (
-  <DialogHeader subtitle={subtitle} title={<span id={titleId}>{title}</span>}>
-    <DialogCloseButton onClick={onClose} />
-  </DialogHeader>
+  <HeroDialogHeader
+    art={art}
+    titleId={titleId}
+    title={title}
+    subtitle={subtitle}
+    help={<HelpArticleLink article={help} />}
+    onClose={onClose}
+  />
 );
 
 export const FormFoot = ({

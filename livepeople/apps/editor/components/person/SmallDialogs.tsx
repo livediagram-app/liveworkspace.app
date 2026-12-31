@@ -18,6 +18,7 @@ import { track } from '@/lib/telemetry';
 import { LINE_FIELD, Press, Quiet } from './bits';
 import { firstName, usePersonPage } from './context';
 import { Choice, Field, FormFoot, FormHead } from './Form';
+import { reminderHeroArt, reviewHeroArt, summaryHeroArt } from './hero-art';
 import { PlanLimit } from './PlanLimit';
 import { KINDS } from './Composer';
 
@@ -130,6 +131,8 @@ export function AddReminder({ onClose }: { onClose: () => void }) {
       <FormHead
         titleId={titleId}
         title="Add Reminder"
+        art={reminderHeroArt}
+        help="reminders"
         subtitle={`Something to bring up with ${firstName(person.name)}. Nobody else is told.`}
         onClose={onClose}
       />
@@ -196,6 +199,8 @@ export function StartReview({ onClose }: { onClose: () => void }) {
       <FormHead
         titleId={titleId}
         title="Start a Review"
+        art={reviewHeroArt}
+        help="startReview"
         subtitle={`It gathers what you wrote about ${firstName(person.name)} in a period. Nobody else is told.`}
         onClose={onClose}
       />
@@ -290,6 +295,8 @@ export function SummaryDialog({ recordId, onClose }: { recordId: string; onClose
       <FormHead
         titleId={titleId}
         title="Catchup Summary"
+        art={summaryHeroArt}
+        help="summaryEmail"
         subtitle="Only actions and the topics you marked. Never how it felt, performance or anything else."
         onClose={onClose}
       />

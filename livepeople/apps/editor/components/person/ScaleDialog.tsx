@@ -9,6 +9,7 @@ import { track } from '@/lib/telemetry';
 import { GlyphButton, LINE_FIELD, Press, Quiet } from './bits';
 import { usePersonPage } from './context';
 import { FormFoot, FormHead } from './Form';
+import { scaleHeroArt } from './hero-art';
 import * as Icon from './icons';
 import { PlanLimit } from './PlanLimit';
 
@@ -39,6 +40,8 @@ export function ScaleDialog({ onClose }: { onClose: () => void }) {
       <FormHead
         titleId={titleId}
         title="Customise Scale"
+        art={scaleHeroArt}
+        help="scales"
         subtitle="From 2 to 10 steps, lowest first. Completed reviews keep the scale they were rated on."
         onClose={onClose}
       />

@@ -9,6 +9,7 @@ import { refusalWords } from '@/lib/person/usePerson';
 import { LINE_FIELD, Press, Quiet } from './bits';
 import { firstName, usePersonPage } from './context';
 import { Choice, Field, FormFoot, FormHead } from './Form';
+import { detailsHeroArt, planHeroArt } from './hero-art';
 
 export const RHYTHM_OPTIONS: readonly { value: Rhythm; label: string }[] = [
   { value: 'weekly', label: 'Weekly' },
@@ -116,6 +117,8 @@ export function DetailsDialog({ plan = false, onClose }: { plan?: boolean; onClo
       <FormHead
         titleId={titleId}
         title={plan ? 'Plan the Next Catchup' : 'Details'}
+        art={plan ? planHeroArt : detailsHeroArt}
+        help={plan ? 'nextCatchup' : 'details'}
         subtitle={plan ? 'A note for you. It invites nobody.' : 'Only a name is needed.'}
         onClose={onClose}
       />

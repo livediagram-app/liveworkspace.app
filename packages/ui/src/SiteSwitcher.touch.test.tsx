@@ -82,6 +82,7 @@ describe('a tap on the logo', () => {
       'https://www.livehuddle.app',
       'https://www.liveknowledge.app',
       'https://www.livesites.app',
+      'https://www.livepeople.app',
       'https://www.liveworkspace.app',
     ]);
   });

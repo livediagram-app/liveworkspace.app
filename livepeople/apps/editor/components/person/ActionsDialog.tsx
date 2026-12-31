@@ -15,6 +15,7 @@ import { ActionRows, useWhose } from './ActionRows';
 import { LINE_FIELD, Press, Quiet, TickBox } from './bits';
 import { usePersonPage } from './context';
 import { Choice, FormHead } from './Form';
+import { checklistHeroArt } from '@liveworkspace/ui/dialog-hero-art/checklist';
 
 type Status = 'open' | 'overdue' | 'done' | 'all';
 const STATUSES: readonly { value: Status; label: string }[] = [
@@ -90,7 +91,9 @@ export function ActionsDialog({ onClose }: { onClose: () => void }) {
       <FormHead
         titleId={titleId}
         title="Actions"
-        subtitle="Everything agreed in a catchup, for everyone whose file you can open."
+        art={checklistHeroArt}
+        help="actionList"
+        subtitle="Agreed in catchups with anyone whose file you can open."
         onClose={onClose}
       />
       <div className="flex flex-wrap gap-3 px-6 pt-5 pb-3 max-sm:px-4">

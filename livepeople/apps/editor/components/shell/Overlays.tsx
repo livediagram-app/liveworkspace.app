@@ -21,6 +21,7 @@ import { useCan, usePersonPage } from '../person/context';
 import { DetailsDialog } from '../person/DetailsDialog';
 import { ConnectDialog, CreateFileDialog } from '../person/FileDialogs';
 import { FormHead } from '../person/Form';
+import { exportHeroArt } from '@liveworkspace/ui/dialog-hero-art/export';
 import { RecordDialog } from '../person/RecordDialog';
 import {
   AddReminder,
@@ -156,6 +157,8 @@ function Export({ onClose }: { onClose: () => void }) {
       <FormHead
         titleId={titleId}
         title={`Export ${person.name}`}
+        art={exportHeroArt}
+        help="exportImport"
         subtitle="Both hold everything, private notes included. Keep them somewhere safe."
         onClose={onClose}
       />

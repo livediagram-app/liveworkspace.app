@@ -105,6 +105,7 @@ function PRODUCT_APPS(): string[] {
     'livehuddle',
     'liveknowledge',
     'livesites',
+    'livepeople',
   ].map((p) => `${p}/apps`);
 }
 

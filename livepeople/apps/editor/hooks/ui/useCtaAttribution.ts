@@ -11,7 +11,7 @@ export function useCtaAttribution(): () => void {
     if (!url.searchParams.has('via')) return;
     const found = ctaSourceFromSearch(url.search);
     url.searchParams.delete('via');
-    window.history.replaceState(window.history.state, '', url);
+    window.history.replaceState(null, '', url);
     source.current = found;
     if (found) track('Cta', 'Opened', found);
   }, []);

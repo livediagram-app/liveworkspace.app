@@ -1,7 +1,7 @@
 'use client';
 
 // The frame around a person's page: who it is and who can see it above, the views below.
-import { lucideGlyph, Tooltip } from '@liveworkspace/ui';
+import { lucideGlyph, prefersReducedMotion, Tooltip } from '@liveworkspace/ui';
 import {
   lucideBell,
   lucideLock,
@@ -248,7 +248,10 @@ export function PersonShell({ children }: { children: ReactNode }) {
                   onClick={(e) => {
                     e.preventDefault();
                     if (on)
-                      document.getElementById('person')?.scrollTo({ top: 0, behavior: 'smooth' });
+                      document.getElementById('person')?.scrollTo({
+                        top: 0,
+                        behavior: prefersReducedMotion() ? 'auto' : 'smooth',
+                      });
                     else setView(name);
                   }}
                   className={`flex h-full items-center rounded-t-xl text-[15px] focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-own-ink ${on ? 'pr-1 pl-5 font-semibold text-own-ink' : 'px-5 font-medium text-body'}`}

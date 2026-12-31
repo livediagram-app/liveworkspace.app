@@ -42,6 +42,13 @@ function callsOf(text: string, fn: string): string[] {
   return out;
 }
 
+// livepeople's room is handed the agent its route already read (person's `Caller`), so its one call names that instead;
+// and it takes no changesets, each record being its own request.
+const READ_AT_THE_ROUTE: Readonly<Record<string, string>> = {
+  'livepeople/apps/api/src/person/room.ts': 'livepeople/apps/api/src/routes/persons.ts',
+};
+const NO_CHANGESETS = new Set(['livepeople']);
+
 describe("every app's write path names its agent", () => {
   it('finds the apps', () => {
     expect(apis.length).toBeGreaterThanOrEqual(6);
@@ -55,7 +62,13 @@ describe("every app's write path names its agent", () => {
       for (const fn of ['recordItemEditor', 'createItemGrant'])
         for (const call of callsOf(text, fn)) {
           seen++;
-          if (!call.includes('itemAgentOf(')) missing.push(`${file.slice(ROOT.length + 1)}: ${fn}`);
+          const path = file.slice(ROOT.length + 1);
+          const route = READ_AT_THE_ROUTE[path];
+          const named = route
+            ? /\bagent\b/.test(call) &&
+              readFileSync(join(ROOT, route), 'utf8').includes('itemAgentOf(')
+            : call.includes('itemAgentOf(');
+          if (!named) missing.push(`${path}: ${fn}`);
         }
     }
     expect(missing).toEqual([]);
@@ -87,6 +100,7 @@ describe("every app's changeset marks an agent's comments", () => {
     const missing: string[] = [];
     let seen = 0;
     for (const dir of apis) {
+      if (NO_CHANGESETS.has(dir.slice(ROOT.length + 1).split('/')[0]!)) continue;
       const file = join(dir, 'routes/changesets.ts');
       const text = readFileSync(file, 'utf8');
       for (const call of callsOf(text, 'submitChangeset')) {

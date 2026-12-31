@@ -22,7 +22,7 @@ const CAPABILITIES: readonly AiCapability[] = [
   {
     icon: lucideGlyph(lucideMessagesSquare, 20),
     title: 'Records',
-    body: 'Reads the timeline and adds catchups, performance entries, meetings and comments, as drafts if you ask.',
+    body: 'Reads the timeline and adds catchups, as drafts if you ask, performance entries, meetings and comments.',
   },
   {
     icon: lucideGlyph(lucideBell, 20),

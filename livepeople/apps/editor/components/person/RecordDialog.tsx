@@ -8,6 +8,7 @@ import { Dialog } from '@liveworkspace/workbench/components/dialogs/Dialog';
 import { useId, useState } from 'react';
 import { track } from '@/lib/telemetry';
 import { Field, FormFoot, FormHead } from './Form';
+import { recordHeroArt } from './hero-art';
 import { GoodOrBad } from './CatchupDrawer';
 import { GlyphButton, LINE_FIELD, NOTE_FIELD, Quiet } from './bits';
 import { KINDS } from './Composer';
@@ -77,6 +78,8 @@ export function RecordDialog({
       <FormHead
         titleId={titleId}
         title={row ? (mayEdit ? `Edit ${word}` : word) : `New ${word}`}
+        art={recordHeroArt}
+        help={kind === 'performance' ? 'performance' : 'meetings'}
         onClose={onClose}
       />
       <form

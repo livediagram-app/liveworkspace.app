@@ -22,6 +22,8 @@ import { track } from '@/lib/telemetry';
 import { Press, Quiet } from './bits';
 import { firstName, usePersonPage } from './context';
 import { FormHead } from './Form';
+import { connectFileHeroArt } from '@liveworkspace/ui/dialog-hero-art/connect-file';
+import { createFileHeroArt } from './hero-art';
 import * as Icon from './icons';
 
 const connectable = (item: Item) =>
@@ -83,6 +85,8 @@ export function ConnectDialog({ onClose }: { onClose: () => void }) {
       <FormHead
         titleId={titleId}
         title="Connect a File"
+        art={connectFileHeroArt}
+        help="files"
         subtitle={`Keep it with ${firstName(person.name)}. Who can open it doesn’t change.`}
         onClose={onClose}
       />
@@ -90,6 +94,7 @@ export function ConnectDialog({ onClose }: { onClose: () => void }) {
         <SearchInput
           value={typed}
           onChange={setTyped}
+          size="lg"
           placeholder="Search every app"
           ariaLabel="Search files"
           clearAriaLabel="Clear search"
@@ -189,6 +194,8 @@ export function CreateFileDialog({ onClose }: { onClose: () => void }) {
       <FormHead
         titleId={titleId}
         title="Create a File"
+        art={createFileHeroArt}
+        help="files"
         subtitle={
           person.teamId
             ? 'It is made in the same team, so everyone in it can open it.'

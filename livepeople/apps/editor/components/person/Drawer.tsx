@@ -1,12 +1,19 @@
 'use client';
 
 // A panel over the right of the page; the whole screen on a phone.
-import { Portal, useBackCloses, useEscape, useFocusTrap } from '@liveworkspace/ui';
+import {
+  HeaderCloseWell,
+  Portal,
+  useBackCloses,
+  useEscape,
+  useFocusTrap,
+  useMediaQuery,
+} from '@liveworkspace/ui';
 import { useId, useRef, type ReactNode } from 'react';
+import { HelpArticleLink } from '@/components/primitives/HelpArticleLink';
 import { firstName, usePersonPage } from './context';
 import { useMood } from './Banner';
 import { Portrait } from './bits';
-import * as Icon from './icons';
 import { MoodRibbon } from './MoodRibbon';
 
 export function Drawer({
@@ -22,6 +29,7 @@ export function Drawer({
 }) {
   const { person } = usePersonPage();
   const points = useMood();
+  const phone = useMediaQuery('(max-width: 639px)');
   const panel = useRef<HTMLDivElement>(null);
   const titleId = useId();
   useFocusTrap(panel, true, 'container');
@@ -65,14 +73,13 @@ export function Drawer({
             >
               {title.replace('{name}', firstName(person.name))}
             </h2>
-            <button
-              type="button"
-              aria-label="Close"
-              onClick={onClose}
-              className="relative flex size-11 cursor-pointer items-center justify-center rounded-xl text-white hover:bg-[rgb(6_16_36/0.6)] focus-visible:outline-2 focus-visible:outline-current max-sm:-mr-2 max-sm:text-muted max-sm:hover:bg-inner sm:bg-[rgb(6_16_36/0.38)]"
-            >
-              <Icon.Close />
-            </button>
+            <div className="relative flex max-sm:-mr-1.5">
+              <HeaderCloseWell
+                tone={phone ? 'light' : 'dark'}
+                help={<HelpArticleLink article="logCatchup" />}
+                onClose={onClose}
+              />
+            </div>
           </header>
           <div
             data-person-backdrop={backdrop}

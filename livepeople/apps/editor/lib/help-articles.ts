@@ -12,6 +12,17 @@ export const HELP_ARTICLES = {
   firstPerson: 'getting-started/add-your-first-person',
   summaryEmail: 'catchups/summary-email',
   exportImport: 'people/export-and-import-a-person',
+  logCatchup: 'catchups/log-a-catchup',
+  actionList: 'catchups/the-action-list',
+  reminders: 'catchups/catchup-reminders',
+  nextCatchup: 'catchups/next-catchup',
+  startReview: 'reviews/start-a-review',
+  scales: 'reviews/rating-scales',
+  performance: 'people/performance-entries',
+  meetings: 'people/meetings-and-comments',
+  details: 'people/person-details',
+  files: 'people/person-files',
+  style: 'people/person-style',
 } as const;
 export type HelpArticleKey = keyof typeof HELP_ARTICLES;
 

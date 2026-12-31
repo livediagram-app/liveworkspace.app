@@ -15,6 +15,17 @@ const TITLES: Readonly<Record<HelpArticleKey, string>> = {
   firstPerson: 'Add Your First Person',
   summaryEmail: 'The Summary Email',
   exportImport: 'Export and Import',
+  logCatchup: 'Log a Catchup',
+  actionList: 'The Action List',
+  reminders: 'Reminders',
+  nextCatchup: 'The Next Catchup',
+  startReview: 'Start a Review',
+  scales: 'Rating Scales',
+  performance: 'Performance Entries',
+  meetings: 'Meetings and Comments',
+  details: 'A Person’s Details',
+  files: 'Files From Other Apps',
+  style: 'Style',
 };
 
 export function HelpArticleLink({

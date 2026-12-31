@@ -22,6 +22,7 @@ const ROOTS = [
     'livehuddle',
     'liveknowledge',
     'livesites',
+    'livepeople',
   ].flatMap((p) => [`${p}/apps`, `${p}/packages`]),
 ];
 const SKIP_DIRS = new Set([

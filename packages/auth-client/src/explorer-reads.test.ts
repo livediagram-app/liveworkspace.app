@@ -15,6 +15,7 @@ describe('appApiResources', () => {
       'https://livehuddle.app/api',
       'https://liveknowledge.app/api',
       'https://livesites.app/api',
+      'https://livepeople.app/api',
     ]);
   });
 
@@ -27,6 +28,7 @@ describe('appApiResources', () => {
       'https://staging.livehuddle.app/api',
       'https://staging.liveknowledge.app/api',
       'https://staging.livesites.app/api',
+      'https://staging.livepeople.app/api',
     ]);
   });
 
@@ -60,7 +62,7 @@ describe('isExplorerRead', () => {
 describe('audiencesFor', () => {
   it('widens the audience for the Explorer’s reads only', () => {
     const resource = 'https://livediagram.app/api';
-    expect(audiencesFor(get('/api/documents/abc/tabs'), resource, 'documents')).toHaveLength(7);
+    expect(audiencesFor(get('/api/documents/abc/tabs'), resource, 'documents')).toHaveLength(8);
     expect(audiencesFor(get('/api/documents/abc'), resource, 'documents')).toBe(resource);
   });
 });
