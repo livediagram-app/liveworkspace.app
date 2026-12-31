@@ -784,7 +784,7 @@ not its whole height, so it shows where the panel starts rather than half a scre
 | Inbox     | an open tray, a tick over it              | You're all caught up        | Mentions, replies and anything assigned to you land here.                     | none (Open Inbox is in the heading)           |
 | Live Now  | a quiet screen with a calm pulse, a clock | All quiet right now         | Nothing else was edited in your spaces in the past hour.                      | none                                          |
 | Most Used | day bars growing, a star on the tallest   | Your favourites gather here | What you open most over two weeks rises to the top, with a chart of each day. | none                                          |
-| Recent    | a stack of cards and a clock              | Nothing more to show        | What you opened lately is already above. Recent lists every one.              | **See All Recent**                            |
+| Recent    | a stack of cards and a clock              | Nothing more to show        | What you opened lately is already on Home. Recent lists every one.            | **See All Recent**                            |
 
 A short Recent in a tall panel fills the room under its cards the same way ("More lands here as you work"), once at
 least 200px is left. A failed read keeps its plain line with what to do.
