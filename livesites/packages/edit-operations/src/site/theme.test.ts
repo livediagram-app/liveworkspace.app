@@ -143,6 +143,12 @@ describe('colour and the rest', () => {
     expect(after({ fixContrast: true })).toEqual({ theme, said: [] });
   });
 
+  it('counts one fixed pair as one', () => {
+    const palette = { ...theme.palette, 'accent-ink': theme.palette.accent };
+    const site = { ...blankSite('Shop'), theme: { ...theme, palette } };
+    expect(fixedContrast(site).said).toBe('contrast fixed for 1 colour pair');
+  });
+
   it('says plainly what it can’t fix', () => {
     const p = theme.palette;
     const locked: SiteTheme = {
